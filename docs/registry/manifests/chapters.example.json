@@ -1,0 +1,128 @@
+{
+  "manifestVersion": 1,
+  "id": "module.chapters",
+  "kind": "module",
+  "version": "1.0.0",
+  "owner": "Community",
+  "contexts": [
+    "chapter"
+  ],
+  "permissions": [
+    "chapter.read",
+    "chapter.manage"
+  ],
+  "provides": [
+    "chapters.registry",
+    "chapters.context"
+  ],
+  "dependencies": {
+    "required": [
+      {
+        "capability": "core.authentication",
+        "version": "^1.0.0",
+        "connector": "connector.core.authentication"
+      },
+      {
+        "capability": "core.identity",
+        "version": "^1.0.0",
+        "connector": "connector.core.identity"
+      },
+      {
+        "capability": "core.membership",
+        "version": "^1.0.0",
+        "connector": "connector.core.membership"
+      },
+      {
+        "capability": "core.permissions",
+        "version": "^1.0.0",
+        "connector": "connector.core.permissions"
+      },
+      {
+        "capability": "core.data",
+        "version": "^1.0.0",
+        "connector": "connector.core.data"
+      },
+      {
+        "capability": "core.configuration",
+        "version": "^1.0.0",
+        "connector": "connector.core.configuration"
+      },
+      {
+        "capability": "framework.modules",
+        "version": "^1.0.0"
+      },
+      {
+        "capability": "framework.connectors",
+        "version": "^1.0.0"
+      },
+      {
+        "capability": "framework.addons",
+        "version": "^1.0.0"
+      },
+      {
+        "capability": "framework.context",
+        "version": "^1.0.0"
+      },
+      {
+        "capability": "framework.approval",
+        "version": "^1.0.0"
+      }
+    ],
+    "optional": [
+      {
+        "capability": "locations.search",
+        "version": "^1.0.0",
+        "connector": "connector.addon.location-library"
+      },
+      {
+        "capability": "addon.gear-exchange",
+        "version": "^1.0.0",
+        "connector": "connector.addon.gear-exchange"
+      },
+      {
+        "capability": "addon.partnerships",
+        "version": "^1.0.0",
+        "connector": "connector.addon.partnerships"
+      },
+      {
+        "capability": "addon.volunteer-management",
+        "version": "^1.0.0",
+        "connector": "connector.addon.volunteer-management"
+      },
+      {
+        "capability": "addon.advanced-analytics",
+        "version": "^1.0.0",
+        "connector": "connector.addon.advanced-analytics"
+      },
+      {
+        "capability": "addon.resource-directory",
+        "version": "^1.0.0",
+        "connector": "connector.addon.resource-directory"
+      },
+      {
+        "capability": "addon.newsletter",
+        "version": "^1.0.0",
+        "connector": "connector.addon.newsletter"
+      }
+    ],
+    "conditional": [
+      {
+        "capability": "core.spark-score",
+        "version": "^1.0.0",
+        "connector": "connector.core.spark-score",
+        "when": "chapter-score",
+        "fallback": "Chapter remains available; hide chapter score until provider supports chapter scope"
+      }
+    ],
+    "external": [
+      {
+        "capability": "ecosystem.indiemdb.credits",
+        "version": "^1.0.0",
+        "connector": "connector.ecosystem.indiemdb",
+        "mode": "conditional",
+        "when": "filmography-showcase",
+        "fallback": "Hide filmography showcase when its provider is unavailable"
+      }
+    ]
+  }
+}

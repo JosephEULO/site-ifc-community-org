@@ -1,14 +1,19 @@
 // Accounts, profiles, onboarding steps, settings and the member list: piece 1 of moving the app to Cloudflare.
 // Each route stands in for the Supabase function or table read named next to it, with the same rules and words.
 import { anyone, member } from '../policies.js';
+import { autoPlace } from './chapters.js';
 import { forgetFilmStatements } from './films.js';
 import { forgetLiveStatements } from './live.js';
 import { forgetGuideChatsStatements } from './guides.js';
+import { forgetEngagementStatements, exportEngagement } from './engagement.js';
+import { forgetChapterStatements } from './chapters.js';
+import { forgetCrewStatements } from './crews.js';
 import { json, readJson, HttpError, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { staffMayEditProfile } from '../policies.js';
 import { moduleOn } from '../modules.js';
-import { PROFILE_COLUMNS, fromRow, rolesOf, loadProfileRow, demoOn, seesFullProfile, profileIsPublic, memberCard, locationFor } from '../profiles.js';
+import { LOOK_COLUMNS, lookJson, bannerBadgesJson } from './profileBanner.js';
+import { PROFILE_COLUMNS, fromRow, rolesOf, loadProfileRow, demoOn, seesFullProfile, profileIsPublic, memberCards, locationFor } from '../profiles.js';
 import {
   Problems, raiseProblems, btrim, plainLength, basicsProblems, bioProblems, pictureProblem, cleanLinks, linksProblems, cleanPortfolio,
   portfolioProblems, roleSelectionProblems, replaceRolesStatements, handleChangeProblems, profileLayoutOk, profileCardOrderOk,
@@ -110,21 +115,23 @@ async function saveProfile({ env, request, actor }) {
     const next = {
       display_name: btrim(profile.displayName), pronouns: btrim(profile.pronouns ?? '') || null, location: btrim(profile.location),
       bio: btrim(profile.bio ?? ''), open_to_collaborate: profile.openToCollaborate, links: nextLinks, portfolio: cleanPortfolio(nextPortfolio),
+      // The banner's title (migrations/0038): kept as it is unless this save sends one; empty clears it.
+      title: 'title' in profile ? btrim(profile.title ?? '') || null : old.title ?? null,
     };
     const stmts = [];
     if (handleChanges) stmts.push(...handleChangeStatements(env, actor, target, old.display_name, old.handle, nextHandle));
-    stmts.push(env.DB.prepare('update profiles set display_name = ?2, pronouns = ?3, location = ?4, bio = ?5, open_to_collaborate = ?6, links = ?7, portfolio = ?8, updated_at = ?9 where id = ?1')
-      .bind(target, next.display_name, next.pronouns, next.location, next.bio, next.open_to_collaborate ? 1 : 0, JSON.stringify(next.links), JSON.stringify(next.portfolio), nowIso()));
+    stmts.push(env.DB.prepare('update profiles set display_name = ?2, pronouns = ?3, location = ?4, bio = ?5, open_to_collaborate = ?6, links = ?7, portfolio = ?8, updated_at = ?9, title = ?10 where id = ?1')
+      .bind(target, next.display_name, next.pronouns, next.location, next.bio, next.open_to_collaborate ? 1 : 0, JSON.stringify(next.links), JSON.stringify(next.portfolio), nowIso(), next.title));
     stmts.push(...replaceRolesStatements(env, target, profile.roles));
 
     // A moderator or the Super Admin editing someone else's profile is logged with what changed (Joey, 2026-11-14).
     if (target !== actor.id) {
       const newRoles = profile.roles.map((e) => [e.roleId, e.rank, typeof e.displayLabel === 'string' ? e.displayLabel : null]).sort((a, b) => a[1] - b[1]);
-      const before = { displayName: old.display_name, handle: old.handle, pronouns: old.pronouns, location: old.location, bio: old.bio,
+      const before = { displayName: old.display_name, handle: old.handle, pronouns: old.pronouns, title: old.title ?? null, location: old.location, bio: old.bio,
         openToCollaborate: old.open_to_collaborate === 1, links: JSON.parse(old.links), portfolio: oldPortfolio, roles: oldRoles };
-      const after = { displayName: next.display_name, handle: nextHandle, pronouns: next.pronouns, location: next.location, bio: next.bio,
+      const after = { displayName: next.display_name, handle: nextHandle, pronouns: next.pronouns, title: next.title, location: next.location, bio: next.bio,
         openToCollaborate: next.open_to_collaborate, links: next.links, portfolio: next.portfolio, roles: newRoles };
-      const names = { displayName: 'name', handle: 'handle', pronouns: 'pronouns', location: 'location', bio: 'bio', openToCollaborate: 'open to collaborate', links: 'links', portfolio: 'portfolio', roles: 'roles' };
+      const names = { displayName: 'name', handle: 'handle', pronouns: 'pronouns', title: 'title', location: 'location', bio: 'bio', openToCollaborate: 'open to collaborate', links: 'links', portfolio: 'portfolio', roles: 'roles' };
       const changed = Object.keys(names).filter((k) => JSON.stringify(before[k]) !== JSON.stringify(after[k])).map((k) => names[k]);
       if (changed.length) {
         stmts.push(auditStatement(env, actor.id, 'member', `Edited ${old.display_name}'s profile`, { kind: 'member', target,
@@ -214,17 +221,19 @@ async function resolveHandle(env, h) {
 async function profilePage({ env, actor, params }) {
   const current = await resolveHandle(env, params.handle.replace(/^@/, ''));
   if (!current) return json(null);
-  const p = await env.DB.prepare(`select ${PROFILE_COLUMNS.join(', ')} from profiles where handle = ?1 collate nocase and deleted_at is null and trashed_at is null`).bind(current).first();
+  const p = await env.DB.prepare(`select ${PROFILE_COLUMNS.join(', ')}, ${LOOK_COLUMNS.join(', ')} from profiles where handle = ?1 collate nocase and deleted_at is null and trashed_at is null`).bind(current).first();
   if (!p || (p.is_demo === 1 && !(await demoOn(env)))) return json(null);
   const full = await seesFullProfile(env, actor, p.id);
   const roles = (await rolesOf(env, [p.id])).get(p.id);
   const r = fromRow(p);
   const card = { id: r.id, handle: r.handle, display_name: r.display_name, avatar: r.avatar, platform_role: r.platform_role, profile_roles: roles };
-  const profile = full ? { ...card, pronouns: r.pronouns, location: await locationFor(env, actor, p), bio: r.bio, banner: r.banner, show_avatar: r.show_avatar,
+  const profile = full ? { ...card, pronouns: r.pronouns, title: r.title ?? null, member_since_year: p.member_since_year ?? null, location: await locationFor(env, actor, p), bio: r.bio, banner: r.banner, show_avatar: r.show_avatar,
     open_to_collaborate: r.open_to_collaborate, links: r.links, portfolio: r.portfolio, layout: r.layout, skills: r.skills,
     handle_changed_at: r.handle_changed_at, created_at: r.created_at, is_ai: r.is_ai, ai_tag: r.ai_tag, is_demo: r.is_demo,
     // Room moderators' profiles are protected from other staff, so the app can hide Edit for them (Joey, Nov 27).
-    moderates_room: Boolean(await env.DB.prepare('select 1 from space_moderators where profile_id = ?1 limit 1').bind(p.id).first()) } : card;
+    moderates_room: Boolean(await env.DB.prepare('select 1 from space_moderators where profile_id = ?1 limit 1').bind(p.id).first()),
+    // Profile banner v2 (migrations/0038): the crop and overlay, and the badges the banner may show.
+    banner_look: lookJson(p), banner_badges: await bannerBadgesJson(env, p.id, p.featured_badge) } : card;
   return json({ full, membersOnly: !(await profileIsPublic(env, p.id)), profile });
 }
 
@@ -237,17 +246,24 @@ async function findMembers({ env, request, actor }) {
   const sk = btrim(b.skill ?? '').toLowerCase();
   const skip = Math.max(0, Math.min(Number(b.skip) || 0, 100000));
   const demo = await demoOn(env);
-  const people = (await env.DB.prepare(`select ${PROFILE_COLUMNS.join(', ')} from profiles where deleted_at is null and trashed_at is null
-    and (is_ai = 0 or is_demo = 1) and (is_demo = 0 or ?1) order by display_name, handle`).bind(demo ? 1 : 0).all()).results;
-  const roleRows = (await env.DB.prepare(`select pr.profile_id, pr.rank, pr.display_label, r.id, r.label, r.category_id, r.department_id, r.aliases, r.display_labels, c.label as category_label
-    from profile_roles pr join roles r on r.id = pr.role_id left join role_categories c on c.id = r.category_id`).all()).results;
+  // The people, their roles, who is public and who hides their location: four reads in one trip to the database.
+  const [peopleRows, roleRowsRes, publicRows, hiddenRows] = await env.DB.batch([
+    env.DB.prepare(`select ${PROFILE_COLUMNS.join(', ')} from profiles where deleted_at is null and trashed_at is null
+    and (is_ai = 0 or is_demo = 1) and (is_demo = 0 or ?1) order by display_name, handle`).bind(demo ? 1 : 0),
+    env.DB.prepare(`select pr.profile_id, pr.rank, pr.display_label, r.id, r.label, r.category_id, r.department_id, r.aliases, r.display_labels, c.label as category_label
+    from profile_roles pr join roles r on r.id = pr.role_id left join role_categories c on c.id = r.category_id`),
+    env.DB.prepare("select profile_id from account_settings where profile_visible_to = 'everyone'"),
+    env.DB.prepare('select profile_id from account_settings where show_location = 0'),
+  ]);
+  const people = peopleRows.results;
+  const roleRows = roleRowsRes.results;
   const byPerson = new Map();
   for (const r of roleRows) { if (!byPerson.has(r.profile_id)) byPerson.set(r.profile_id, []); byPerson.get(r.profile_id).push(r); }
-  const publicIds = new Set((await env.DB.prepare("select profile_id from account_settings where profile_visible_to = 'everyone'").all()).results.map((r) => r.profile_id));
+  const publicIds = new Set(publicRows.results.map((r) => r.profile_id));
   const full = (id) => actor.signedIn || publicIds.has(id);
   // The location is matched only where this viewer would see it (locationFor): signed in, and their own, staff, or a
   // member who hasn't hidden it. Stricter than find_members, which matched hidden locations too.
-  const hiddenLocation = new Set((await env.DB.prepare('select profile_id from account_settings where show_location = 0').all()).results.map((r) => r.profile_id));
+  const hiddenLocation = new Set(hiddenRows.results.map((r) => r.profile_id));
   const showsLocation = (id) => actor.signedIn && (staff(actor) || id === actor.id || !hiddenLocation.has(id));
   const has = (s) => String(s ?? '').toLowerCase().includes(q);
   const wanted = people.filter((p) => {
@@ -260,9 +276,7 @@ async function findMembers({ env, request, actor }) {
     return true;
   }).slice(skip, skip + 500);
   const roles = await rolesOf(env, wanted.map((p) => p.id));
-  const cards = [];
-  for (const p of wanted) cards.push(await memberCard(env, actor, p, roles.get(p.id)));
-  return json(cards);
+  return json(await memberCards(env, actor, wanted, roles));
 }
 
 /** getMembersByIds: author cards (id, handle, name, picture, level, AI flags, roles), which visitors may read too. */
@@ -335,6 +349,8 @@ async function saveOnboardingStep({ env, request, actor }) {
     stmts.push(env.DB.prepare('update profiles set onboarding_done = ?2, onboarding_skipped = ?3, onboarding_finished_at = ?4, updated_at = ?5 where id = ?1')
       .bind(actor.id, JSON.stringify(done), JSON.stringify(skipped), finished, nowIso()));
     await env.DB.batch(stmts);
+    // Sign-up just finished: chapter auto-join, when the member already gave their place (switch chapter_auto_join).
+    if (finished && !p.onboarding_finished_at) await autoPlace(env, actor.id);
     return json(onboardingJson({ onboarding_done: JSON.stringify(done), onboarding_skipped: JSON.stringify(skipped), onboarding_finished_at: finished }));
   });
 }
@@ -412,6 +428,11 @@ async function exportData({ env, actor }) {
       join guides g on g.profile_id = other.profile_id join profiles p on p.id = g.profile_id
       join direct_messages d on d.conversation_id = mine.conversation_id and d.hidden_at is null
       where mine.profile_id = ?1 order by d.created_at`, me)).map((c) => ({ guide: c.guide, at: c.at, from: c.sender, body: c.body })),
+    // Guide Memory (migration 0032): the notes guides keep about you from your chats with them.
+    guideMemory: (await allRows(env, `select p.display_name as guide, m.note, m.created_at from guide_memories m join guides g on g.id = m.guide_id
+      join profiles p on p.id = g.profile_id where m.profile_id = ?1 order by m.created_at`, me)).map((m) => ({ guide: m.guide, note: m.note, at: m.created_at })),
+    // Engagement Tracker (Code check M2): check-ins with places, cards shared and received, the location setting.
+    engagement: await exportEngagement(env, me),
   };
   return json(out);
 }
@@ -429,16 +450,19 @@ async function deleteAccount({ env, request, actor }) {
   const now = nowIso();
   await env.DB.batch([
     del('posts', 'author_id'), del('comments', 'author_id'), del('reactions'), del('profile_reels'), del('profile_roles'), del('space_moderators'),
-    del('space_members'), del('account_settings'), del('member_invites'), del('support_conversations', 'member_id'), del('member_places'), del('onboarding_signups'),
+    del('space_members'), del('account_settings'), del('member_invites'), del('support_conversations', 'member_id'), del('member_places'), del('onboarding_signups'), del('member_badges'),
     ...forgetFilmStatements(env, me),
     ...forgetLiveStatements(env, me),
     ...forgetGuideChatsStatements(env, me),
+    ...forgetEngagementStatements(env, me),
+    ...forgetChapterStatements(env, me),
+    ...forgetCrewStatements(env, me),
     env.DB.prepare(`update lab_applications set answers = '{"removed": "Deleted with the account"}', reviewer_message = null where profile_id = ?1`).bind(me),
     env.DB.prepare('update lab_application_events set note = null where application_id in (select id from lab_applications where profile_id = ?1)').bind(me),
     del('private_handle_holds'),
     env.DB.prepare(`insert into private_handle_holds (handle, profile_id, held_until) values (?1, ?2, ?3)
       on conflict (handle) do update set profile_id = excluded.profile_id, held_until = excluded.held_until`).bind(String(p.handle).toLowerCase(), me, new Date(Date.now() + 90 * 86400e3).toISOString()),
-    env.DB.prepare(`update profiles set handle = ?2, email = ?3, display_name = 'Deleted member', pronouns = null, location = '', bio = '', avatar = null, banner = null,
+    env.DB.prepare(`update profiles set handle = ?2, email = ?3, display_name = 'Deleted member', pronouns = null, title = null, member_since_year = null, location = '', bio = '', avatar = null, banner = null,
       open_to_collaborate = 0, platform_role = 'member', tier = 'community', deleted_at = ?4, trashed_at = null, trashed_by = null, updated_at = ?4 where id = ?1`)
       .bind(me, 'deleted-' + me.replace(/-/g, '').slice(0, 12), `${me}@deleted.invalid`, now),
     env.DB.prepare('insert or ignore into account_deletions (profile_id, sign_in_removed_at) values (?1, ?2)').bind(me, now),

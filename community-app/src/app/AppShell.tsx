@@ -12,6 +12,7 @@ import { AccountMenu, SessionSync } from '@/features/account/SessionSync';
 import { AccountSwitcher } from './AccountSwitcher';
 import { ThemeController, useTheme } from '@/core/settings/useTheme';
 import { LayoutController, useLayout } from '@/core/layout';
+import { MobileLayoutController } from '@/core/layout/mobileV2';
 import { AccentController } from '@/core/settings/accent';
 import { CalmNav } from './CalmNav';
 import { StudioNav } from './studio/StudioSidebar';
@@ -36,6 +37,8 @@ import { useT } from '@/core/i18n';
 import { useNavLabels } from './navLabels';
 import { useSession } from '@/core/auth/session';
 import { ViewAsBanner, ViewAsSync } from './ViewAs';
+import { MaintenanceBanner } from './MaintenanceBanner';
+import { SessionExpiredRedirect } from './SessionExpiredRedirect';
 import { PendingCheckInRedirect } from '@/features/engagement/pendingCheckIn';
 import { ChapterSiteGate, useChapterSite } from '@/features/chapters/ChapterSite';
 import { onboardingUrl } from '@/core/chapters/site';
@@ -184,6 +187,7 @@ export function AppShell() {
       <ThemeController />
       <LayoutController />
       <AccentController />
+      <MobileLayoutController />
       <QuietBoundary name="SessionSync"><SessionSync /></QuietBoundary>
       <QuietBoundary name="LiveStatusSync"><LiveStatusSync /></QuietBoundary>
       <QuietBoundary name="ModuleSync"><ModuleSync /></QuietBoundary>
@@ -193,12 +197,16 @@ export function AppShell() {
       <QuietBoundary name="OutreachSync"><OutreachSync /></QuietBoundary>
       <QuietBoundary name="LastPageTracker"><LastPageTracker /></QuietBoundary>
       <QuietBoundary name="PendingCheckIn"><PendingCheckInRedirect /></QuietBoundary>
+      {/* Audit M3: a session that has ended sends the member to Sign in once, with a note there. */}
+      <QuietBoundary name="SessionExpired"><SessionExpiredRedirect /></QuietBoundary>
       <QuietBoundary name="ViewAsSync"><ViewAsSync /></QuietBoundary>
       <a href="#main" className="sr-only z-[70] rounded-[var(--radius-card)] bg-tungsten px-4 py-2 text-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
         {t('AppShell.skip')}
       </a>
       {/* View as a member level: the gold bar pinned above every page while a Super Admin views the site as a level. */}
       <QuietBoundary name="ViewAsBanner"><ViewAsBanner /></QuietBoundary>
+      {/* The maintenance write-pause: "Back soon", read-only, while the data service refuses changes. */}
+      <QuietBoundary name="MaintenanceBanner"><MaintenanceBanner /></QuietBoundary>
       {BACKEND === 'mock' && <DemoBanner />}
       <div className={clsx('mx-auto flex', studio ? 'max-w-[1600px]' : 'max-w-[1400px]')}>
         {/* Desktop sidebar */}

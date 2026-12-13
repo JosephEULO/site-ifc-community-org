@@ -210,6 +210,35 @@ test('profile pages: visitors see a card unless the member is public; locations 
   assert.equal((await w.call('/profile-page/nobody-here')).body, null);
 });
 
+test('member list: the same cards in a few database trips (verified, activity, hidden and public locations)', async () => {
+  const v = await person({ name: 'Vera Verified', handle: 'veraverified' });
+  const h = await person({ name: 'Hal Hidden', handle: 'halhidden' });
+  const pub = await person({ name: 'Pat Public', handle: 'patpublic' });
+  await w.db.prepare('insert into member_verifications (member_id, verified_by) values (?1, ?1)').bind(v.id).run();
+  const recent = new Date(Date.now() - 2 * 86400e3).toISOString();
+  const old = new Date(Date.now() - 40 * 86400e3).toISOString();
+  for (const at of [recent, recent, old]) {
+    await w.db.prepare("insert into posts (id, author_id, visibility, body, created_at) values (?1, ?2, 'members', 'hi', ?3)").bind(crypto.randomUUID(), v.id, at).run();
+  }
+  await w.db.prepare("update account_settings set show_location = 0 where profile_id = ?1").bind(h.id).run();
+  await w.db.prepare("update account_settings set profile_visible_to = 'everyone' where profile_id = ?1").bind(pub.id).run();
+  const other = await person();
+  const byHandle = async (token) => Object.fromEntries((await w.call('/members/find', { method: 'POST', token, body: {} })).body.map((c) => [c.handle, c]));
+  const seen = await byHandle(other.token);
+  assert.equal(seen.veraverified.verified, true);
+  assert.equal(seen.halhidden.verified, false);
+  assert.equal(seen.veraverified.active_score, 2, 'only the last 30 days count');
+  assert.equal(seen.halhidden.location, '', 'hidden from other members');
+  assert.equal(seen.veraverified.location, 'Brooklyn, NY');
+  assert.equal((await byHandle(await tokenOf(MOD))).halhidden.location, 'Brooklyn, NY', 'moderators see it');
+  assert.equal((await byHandle(h.token)).halhidden.location, 'Brooklyn, NY', 'and so does the member');
+  const visitor = await byHandle();
+  assert.equal(visitor.halhidden.location, undefined, 'visitors get the card only');
+  assert.equal(visitor.patpublic.location, '', 'a public profile is full, but visitors never get a location');
+  assert.equal(visitor.patpublic.active_score, 0);
+  assert.equal(visitor.veraverified.verified, true);
+});
+
 test('member list: filters, search and demo people only while demo content is on (find_members)', async () => {
   const d = await person({ name: 'Dora Director', handle: 'doradirector' });
   await w.db.prepare("insert into profile_roles (profile_id, role_id, rank) values (?1, 'director', 1)").bind(d.id).run();

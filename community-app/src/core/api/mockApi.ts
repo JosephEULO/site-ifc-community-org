@@ -378,6 +378,7 @@ export function updateProfile(claimed: Viewer, memberId: string, input: ProfileW
     displayName: input.displayName.trim(),
     handle: input.handle.trim(),
     pronouns: input.pronouns?.trim() || undefined,
+    title: input.title === undefined ? existing.title : input.title.trim() || undefined,
     location: input.location.trim(),
     bio: input.bio.trim(),
     openToCollaborate: input.openToCollaborate,
@@ -1339,7 +1340,7 @@ export function setCommunityModule(claimed: Viewer, id: CommunityModuleId, on: b
     return delay({ ok: false, errors: [SERVICE_MODULE_NEEDS[id as ServiceModuleId]] });
   }
   adminStore.setModule(id, on);
-  adminStore.log({ actorId: admin.actorId, area: 'module', summary: `Turned ${on ? 'on' : 'off'} ${def.label}`, detail: 'Community-wide' });
+  adminStore.log({ actorId: admin.actorId, area: 'module', summary: `Turned ${on ? 'on' : 'off'} ${def.label}`, detail: 'Community-wide', before: { module: id, on: !on }, after: { module: id, on } });
   return delay({ ok: true, value: true });
 }
 

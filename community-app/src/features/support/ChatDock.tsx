@@ -146,7 +146,7 @@ export function ChatDock() {
   const helperName = help?.helperName ?? t('SupportChats.defaultHelper');
 
   return (
-    <div className={clsx('fixed z-40 flex flex-col items-end gap-3', docked ? 'bottom-0 right-[5.5rem]' : 'bottom-20 right-3 sm:right-5 lg:bottom-5')}>
+    <div data-chat-dock data-open={open || undefined} className={clsx('ifc-chat-dock fixed z-40 flex flex-col items-end gap-3', docked ? 'bottom-0 right-[5.5rem]' : 'bottom-20 right-3 sm:right-5 lg:bottom-5')}>
       <AnimatePresence>
         {open && (
           <m.div
@@ -242,7 +242,7 @@ export function ChatDock() {
         onClick={() => (open ? close() : openDock())}
         aria-expanded={open}
         aria-label={open ? t('ChatDock.minimiseChats') : unread > 0 ? t('ChatDock.openChatsUnread', { count: unread }) : t('ChatDock.openChats')}
-        className="relative flex size-14 items-center justify-center rounded-full bg-tungsten text-ink shadow-lg shadow-black/40 transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tungsten"
+        className="ifc-chat-fab relative flex size-14 items-center justify-center rounded-full bg-tungsten text-ink shadow-lg shadow-black/40 transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tungsten"
       >
         <Icon name={open ? 'chevron' : 'messages'} className="size-6" />
         {!open && unread > 0 && <span aria-hidden className="absolute -right-0.5 -top-0.5 flex size-5 items-center justify-center rounded-full border-2 border-ink bg-text text-[10px] font-bold text-ink">{unread > 9 ? '9+' : unread}</span>}

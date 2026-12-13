@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
-import { getProfilePage, saveProfileSkills, updateProfile } from '@/core/api';
+import { getProfilePage, isModuleOn, saveProfileSkills, updateProfile } from '@/core/api';
 import { sameSkills } from '@/core/profile/skills';
-import { canEditMemberProfile, canManageSignIn } from '@/core/permissions';
+import { canEditMemberProfile, canManageSignIn, isSuperAdmin } from '@/core/permissions';
 import { useViewer } from '@/core/auth/useViewer';
 import { portfolioSections, portfolioSectionsFor, sectionText } from '@/core/taxonomy';
 import { useT } from '@/core/i18n';
@@ -17,6 +17,7 @@ import { LinksFields } from './LinksFields';
 import { SkillsField } from './SkillsField';
 import { ImportCredits } from './ImportCredits';
 import { PicturesSection } from './PicturesSection';
+import { MemberSinceSection } from '../banner/MemberSince';
 import { basicsFrom, useProfileDraft } from './useProfileDraft';
 import { useAfterWrite } from '@/core/useAfterWrite';
 
@@ -94,7 +95,7 @@ function Editor({ member }: { member: Member }) {
   }
 
   return (
-    <div className="flex flex-col gap-10">
+    <div className="ifc-reading flex flex-col gap-10">
       {isOwn ? (
         <PageHeader eyebrow={t('ProfileEditorPage.ownEyebrow')} title={t('ProfileEditorPage.ownTitle')} actions={<MockBadge>{t('ProfileEditorPage.savedLocally')}</MockBadge>}>
           {t('ProfileEditorPage.ownIntro')}
@@ -107,6 +108,9 @@ function Editor({ member }: { member: Member }) {
 
       {/* Banner and picture save on their own, so they sit outside the profile form (Joey, Nov 27). */}
       <PicturesSection member={member} />
+
+      {/* The year the new banner says they've been a member since: the Super Admin only (migration 0042). */}
+      {isSuperAdmin(viewer) && isModuleOn('profile_banner_v2') && <MemberSinceSection member={member} />}
 
       <form onSubmit={save} noValidate className="flex flex-col gap-10">
         <section aria-labelledby="basics-h" className="flex flex-col gap-4">

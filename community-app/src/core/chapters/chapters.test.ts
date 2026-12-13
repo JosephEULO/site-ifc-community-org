@@ -11,6 +11,7 @@ import {
   openDemoChapters, removeChapter, removeCoordinator, saveChapter, setChapterArchived, setChapterModule, slugFor, type ChapterDraft,
 } from './index';
 import { resetDemoChapters } from './mockChapters';
+import { SEEDED_CHAPTERS, TESTVILLE_AREA, TESTVILLE_SLUG, addTestville } from '@/test/chapterFixtures';
 
 const as = (id: string | null) => buildViewer(id);
 const admin = () => as('m-joseph');
@@ -20,8 +21,9 @@ const on = (yes = true) => adminStore.replaceModules({ chapters: yes });
 const draft: ChapterDraft = {
   slug: 'boston', name: 'Boston', area: 'Boston, MA', description: '', spaceId: null, timeZone: 'America/New_York', language: 'en', isOpen: false, guestPreview: false,
 };
-const TEN = ['New York City', 'New Jersey', 'Chicago', 'Philadelphia', 'Orlando', 'Las Vegas', 'London', 'Paris', 'Bangkok', 'Brazil'];
-const SLUGS = ['nyc', 'newjersey', 'chicago', 'philly', 'orlando', 'vegas', 'london', 'paris', 'bangkok', 'brazil'];
+// Joey's ten as migration 0029 seeds them; tests work on Testville (src/test/chapterFixtures.ts), never on a real chapter.
+const TEN = SEEDED_CHAPTERS.map((c) => c.name);
+const SLUGS = SEEDED_CHAPTERS.map((c) => c.slug);
 
 describe('chapter rules', () => {
   it('shows chapters to everyone once on, and only to the Super Admin while off', () => {
@@ -70,14 +72,14 @@ describe('chapter rules', () => {
   });
 
   it('matches a member’s place against the chapter’s places: a city, a whole state, a whole country', () => {
-    const nyc = [{ countryCode: 'US', region: 'New York', city: 'Brooklyn' }];
+    const testville = [TESTVILLE_AREA];
     const nj = [{ countryCode: 'US', region: 'New Jersey', city: '' }];
     const br = [{ countryCode: 'BR', region: '', city: '' }];
     const paris = [{ countryCode: 'FR', region: 'Île-de-France', city: '' }];
-    expect(placeInArea({ countryCode: 'US', region: 'New York', city: 'brooklyn' }, nyc)).toBe(true);
-    expect(placeInArea({ countryCode: 'US', region: 'New York', city: 'Buffalo' }, nyc)).toBe(false);
+    expect(placeInArea({ countryCode: 'US', region: 'Test State', city: 'testville' }, testville)).toBe(true);
+    expect(placeInArea({ countryCode: 'US', region: 'Test State', city: 'Otherton' }, testville)).toBe(false);
     expect(placeInArea({ countryCode: 'US', region: 'New Jersey', city: 'Asbury Park' }, nj)).toBe(true);
-    expect(placeInArea({ countryCode: 'US', region: 'New York', city: 'Jersey City' }, nj)).toBe(false);
+    expect(placeInArea({ countryCode: 'US', region: 'Test State', city: 'Jersey City' }, nj)).toBe(false);
     expect(placeInArea({ countryCode: 'BR', region: 'São Paulo', city: 'Campinas' }, br)).toBe(true);
     expect(placeInArea({ countryCode: 'FR', region: 'Ile-de-France', city: 'Montreuil' }, paris)).toBe(true);
     expect(placeInArea(null, br)).toBe(false);
@@ -95,11 +97,11 @@ describe('chapter rules', () => {
     expect(chapterProblems(draft)).toEqual([]);
     expect(chapterProblems({ ...draft, name: 'B' })).toHaveLength(1);
     for (const slug of ['Boston MA', '-boston', 'boston-', 'www', 'api', 'festivals', 'a'.repeat(33), 'são']) expect(chapterProblems({ ...draft, slug })).toHaveLength(1);
-    for (const slug of ['nyc', 'new-jersey', 'x', 'a'.repeat(32)]) expect(isChapterSubdomain(slug)).toBe(true);
+    for (const slug of ['testville', 'new-jersey', 'x', 'a'.repeat(32)]) expect(isChapterSubdomain(slug)).toBe(true);
     expect(chapterProblems({ ...draft, description: 'x'.repeat(1001) })).toHaveLength(1);
     expect(chapterProblems({ ...draft, area: 'x'.repeat(81) })).toHaveLength(1);
     expect(chapterProblems({ ...draft, timeZone: 'Mars/Olympus' })).toHaveLength(1);
-    expect(chapterProblems({ ...draft, timeZone: 'New York' })).toHaveLength(1);
+    expect(chapterProblems({ ...draft, timeZone: 'Test Zone' })).toHaveLength(1);
     expect(chapterProblems({ ...draft, language: 'th' as ChapterDraft['language'] })).toHaveLength(1);
     expect(slugFor('  São Paulo & Rio! ')).toBe('saopaulorio');
     expect(slugFor('Las Vegas')).toBe('lasvegas');
@@ -111,6 +113,7 @@ describe('chapters in the preview', () => {
     resetDemoChapters();
     on();
     const all = await listChapters(admin());
+    expect(SEEDED_CHAPTERS).toHaveLength(10);
     expect(all.map((c) => c.name)).toEqual(TEN);
     expect(all.map((c) => c.slug)).toEqual(SLUGS);
     expect(all.every((c) => !c.isOpen && !c.guestPreview)).toBe(true);
@@ -118,7 +121,8 @@ describe('chapters in the preview', () => {
     expect(all.find((c) => c.slug === 'brazil')).toMatchObject({ language: 'pt', area: 'Countrywide' });
     expect(await listChapters(maya())).toEqual([]);
     expect(await listChapters(as(null))).toEqual([]);
-    expect((await joinChapter(maya(), 'chapter-nyc')).ok).toBe(false);
+    const testville = await addTestville();
+    expect((await joinChapter(maya(), testville.id)).ok).toBe(false);
   });
 
   it('hides them from members while off, even once open', async () => {
@@ -196,7 +200,7 @@ describe('chapters in the preview', () => {
     if (added.ok) expect(added.value.modules).toEqual({});
     expect((await saveChapter(admin(), null, { ...draft, name: 'Boston two' })).ok).toBe(false);
     expect((await moveChapter(admin(), 'chapter-chi', 'up')).ok).toBe(true);
-    expect((await listChapters(admin())).map((c) => c.slug).slice(0, 3)).toEqual(['nyc', 'chicago', 'newjersey']);
+    expect((await listChapters(admin())).map((c) => c.slug).slice(0, 3)).toEqual([SLUGS[0], 'chicago', 'newjersey']);
     expect((await listChapters(admin())).at(-1)?.slug).toBe('boston');
     if (!added.ok) throw new Error('Boston chapter was not created');
     const id = added.value.id;
@@ -214,35 +218,36 @@ describe('chapters in the preview', () => {
   it('lets only the Super Admin switch a chapter’s pages, and logs it', async () => {
     resetDemoChapters();
     on();
-    expect((await setChapterModule(maya(), 'chapter-nyc', 'jobs', false)).ok).toBe(false);
-    expect((await setChapterModule(admin(), 'chapter-nyc', 'jobs', false)).ok).toBe(true);
-    expect((await getChapter(admin(), 'nyc'))?.modules.jobs).toBe(false);
+    const testville = await addTestville();
+    expect((await setChapterModule(maya(), testville.id, 'jobs', false)).ok).toBe(false);
+    expect((await setChapterModule(admin(), testville.id, 'jobs', false)).ok).toBe(true);
+    expect((await getChapter(admin(), TESTVILLE_SLUG))?.modules.jobs).toBe(false);
     expect((await getChapter(admin(), 'newjersey'))?.modules.jobs).toBe(true);
-    expect(adminStore.audit()[0]?.summary).toBe('Turned jobs off for the New York City chapter');
+    expect(adminStore.audit().at(-1)?.summary).toBe(`Turned jobs off for the ${testville.name} chapter`);
   });
 
   it('gives a coordinator their closed chapter’s page and its Space’s moderation, and takes back only what it gave', async () => {
     resetDemoChapters();
     on();
     const space = spaceStore.byId('space-writers')!;
-    const nyc = (await listChapters(admin()))[0]!;
-    expect((await saveChapter(admin(), nyc.id, { ...draftOf(nyc), spaceId: space.id })).ok).toBe(true);
-    expect((await addCoordinator(maya(), nyc.id, 'm-maya')).ok).toBe(false);
-    expect((await addCoordinator(admin(), nyc.id, 'm-maya')).ok).toBe(true);
+    const testville = await addTestville();
+    expect((await saveChapter(admin(), testville.id, { ...draftOf(testville), spaceId: space.id })).ok).toBe(true);
+    expect((await addCoordinator(maya(), testville.id, 'm-maya')).ok).toBe(false);
+    expect((await addCoordinator(admin(), testville.id, 'm-maya')).ok).toBe(true);
     expect(spaceStore.byId(space.id)!.moderatorIds).toContain('m-maya');
     // A closed chapter shows to its coordinator, and to nobody else.
-    expect((await listChapters(maya())).map((c) => c.slug)).toEqual(['nyc']);
+    expect((await listChapters(maya())).map((c) => c.slug)).toEqual([TESTVILLE_SLUG]);
     expect(await listChapters(sam())).toEqual([]);
     // The coordinator edits the description, not the name, the settings, or another chapter.
-    const mine = { ...draftOf(nyc), spaceId: space.id };
-    expect((await saveChapter(maya(), nyc.id, { ...mine, description: 'Brooklyn and beyond.' })).ok).toBe(true);
-    expect((await saveChapter(maya(), nyc.id, { ...mine, name: 'NYC!' })).ok).toBe(false);
-    expect((await saveChapter(maya(), nyc.id, { ...mine, isOpen: true })).ok).toBe(false);
-    expect((await saveChapter(maya(), nyc.id, { ...mine, guestPreview: true })).ok).toBe(false);
-    expect((await saveChapter(maya(), nyc.id, { ...mine, timeZone: 'Europe/London' })).ok).toBe(false);
+    const mine = { ...draftOf(testville), spaceId: space.id };
+    expect((await saveChapter(maya(), testville.id, { ...mine, description: 'Testville and beyond.' })).ok).toBe(true);
+    expect((await saveChapter(maya(), testville.id, { ...mine, name: 'Testville!' })).ok).toBe(false);
+    expect((await saveChapter(maya(), testville.id, { ...mine, isOpen: true })).ok).toBe(false);
+    expect((await saveChapter(maya(), testville.id, { ...mine, guestPreview: true })).ok).toBe(false);
+    expect((await saveChapter(maya(), testville.id, { ...mine, timeZone: 'Europe/London' })).ok).toBe(false);
     const nj = (await listChapters(admin()))[1]!;
     expect((await saveChapter(maya(), nj.id, { ...draftOf(nj), description: 'Not mine' })).ok).toBe(false);
-    expect((await removeCoordinator(admin(), nyc.id, 'm-maya')).ok).toBe(true);
+    expect((await removeCoordinator(admin(), testville.id, 'm-maya')).ok).toBe(true);
     expect(spaceStore.byId(space.id)!.moderatorIds ?? []).not.toContain('m-maya');
   });
 });

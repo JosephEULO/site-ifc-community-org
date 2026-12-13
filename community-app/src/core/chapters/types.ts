@@ -56,6 +56,8 @@ export interface Chapter {
   /** The header picture, or a gradient while there's none. */
   cover: MockStill;
   hasCover: boolean;
+  /** Its own picture (square, like an avatar), or null while there's none (migration 0040). */
+  picture: MockStill | null;
   /** Times on its site show in this zone ("America/New_York"). */
   timeZone: string;
   /** The language its site opens in until a visitor picks one. */
@@ -81,6 +83,73 @@ export interface Chapter {
   memberCount: number;
   /** The viewer has joined it. */
   joined: boolean;
+}
+
+/** Chapter auto-join, for the member's notice: where they were placed, where they can switch to, and a suggestion. */
+export interface ChapterPlacement {
+  joined: Pick<Chapter, 'id' | 'slug' | 'name'> | null;
+  switchTo: Pick<Chapter, 'id' | 'slug' | 'name'>[];
+  suggested: Pick<Chapter, 'id' | 'slug' | 'name'> | null;
+}
+export const NO_PLACEMENT: ChapterPlacement = Object.freeze({ joined: null, switchTo: [], suggested: null }) as ChapterPlacement;
+
+/** Chapter Rooms: the dry run (which Rooms the backfill would make) and what the backfill made. */
+export interface ChapterRoomPlan { on: boolean; chapters: { chapterId: string; name: string; moderators: number; members: number }[] }
+export interface ChapterRoomsMade { created: number }
+// Chapter leadership (switches chapter_roles and chapter_leadership_calls) --------------------------------------------
+
+export const LEADERSHIP_ROLES = ['chapter', 'events', 'outreach', 'challenge'] as const;
+export type LeadershipRole = (typeof LEADERSHIP_ROLES)[number];
+/** The titles the roles start with; the Super Admin can rename them (chapter_role_settings). A title left as it started
+ *  shows in the reader's language; a renamed one shows as written. */
+export const DEFAULT_ROLE_TITLES: Record<LeadershipRole, string> = {
+  chapter: 'Chapter Producer', events: 'Events Producer', outreach: 'Outreach Producer', challenge: 'Challenge Producer',
+};
+export interface LeadershipRoleState {
+  role: LeadershipRole; title: string; holders: { profileId: string; endsAt: string | null }[]; max: number;
+  /** "This chapter is looking for a Chapter Producer — step in?": the threshold is reached and nobody holds the role. */
+  call: boolean;
+}
+export interface ChapterLeadership {
+  roles: LeadershipRoleState[]; pending: { id: string; role: LeadershipRole }[]; canApply: boolean; agreement: string;
+  /** Chapter elections are on (switch chapter_elections): roles are filled by eligibility, offers and a secret vote. */
+  elections: boolean;
+}
+export interface LeadershipApplicationInput { role: LeadershipRole; why: string; availability: string; agreed: boolean }
+export interface LeadershipApplication {
+  id: string; chapterId: string; chapterName: string; chapterSlug: string; role: LeadershipRole; title: string; profileId: string;
+  name: string | null; handle: string | null; why: string; availability: string; status: 'pending' | 'approved' | 'declined' | 'withdrawn'; createdAt: string;
+  /** Chapter elections: the opening the application is in (it is made eligible rather than approved), and whether it is. */
+  openingId: string | null; eligible: boolean;
+}
+export interface LeadershipSettings {
+  titles: Record<LeadershipRole, string>; callProducerAt: number; callOthersAt: number; termMonths: number; perRole: number; remindDays: number;
+  /** Chapter elections: days applications stay open, days voting lasts, how old a voter's account must be, and the fewest votes that decide. */
+  applyDays: number; voteDays: number; voterMinAgeDays: number; minVotes: number;
+}
+export const DEFAULT_LEADERSHIP_SETTINGS: LeadershipSettings = {
+  titles: { ...DEFAULT_ROLE_TITLES }, callProducerAt: 15, callOthersAt: 30, termMonths: 6, perRole: 2, remindDays: 30,
+  applyDays: 7, voteDays: 7, voterMinAgeDays: 30, minVotes: 3,
+};
+
+// Chapter elections (switch chapter_elections; cloudflare/data/src/modules/chapterElections.js) ---------------------------
+
+export type ElectionState = 'applying' | 'offer' | 'voting' | 'confirm' | 'deciding' | 'done';
+/** An offer to co-produce: two eligible candidates ('pre'), a tie ('tie'), or the runner-up after the result ('runner_up'). */
+export type LeadershipOfferKind = 'pre' | 'tie' | 'runner_up';
+/** A live opening as a chapter member sees it. The ballot carries no counts, and nothing anywhere says who voted for whom. */
+export interface ChapterElection {
+  id: string; role: LeadershipRole; title: string; state: ElectionState; applicationsCloseAt: string; votingClosesAt: string | null;
+  ballot: { applicationId: string; name: string; craft: string | null; why: string }[];
+  canVote: boolean; hasVoted: boolean; myOffer: LeadershipOfferKind | null;
+}
+/** An opening as the Super Admin sees it: candidates, and each one's count only once voting has closed. */
+export interface ElectionOpening {
+  id: string; chapterId: string; chapterName: string; chapterSlug: string; role: LeadershipRole; title: string; state: ElectionState;
+  outcome: string | null; applicationsCloseAt: string; votingClosesAt: string | null; winnerApplication: string | null;
+  /** How many have voted so far, while voting (a number only). */
+  votesCast: number | null;
+  candidates: { applicationId: string; name: string; status: LeadershipApplication['status']; eligible: boolean; votes: number | null }[];
 }
 
 export interface ChapterDetail extends Chapter {
@@ -178,3 +247,37 @@ export function chapterProblems(d: ChapterDraft): string[] {
 
 /** A chapter's subdomain from its name: "Las Vegas" → "lasvegas". Joey's are shorter ("vegas"); the field can be changed. */
 export const slugFor = (name: string) => name.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '').slice(0, CHAPTER_LIMITS.slug);
+
+// Part F (migration 0041): the production guide, partner venues, the monthly meetup and chapter vs chapter challenges.
+// Each has its own switch, off to start: chapter_production_guide, chapter_venues, chapter_meetup_rhythm, chapter_challenges_vs.
+
+export const GUIDE_KINDS = ['permits', 'gear', 'labs', 'locations'] as const;
+export type GuideKind = (typeof GUIDE_KINDS)[number];
+export interface GuideEntry {
+  id: string; kind: GuideKind; name: string; link: string; note: string; status: 'pending' | 'approved' | 'declined';
+  /** Only for signed-in members of the chapter (its Producers and the Super Admin too); null for everyone else. */
+  area: string | null;
+  mine: boolean;
+  /** Who suggested a pending entry, for the people who decide. */
+  suggestedByName: string | null;
+}
+export interface ChapterGuide { entries: GuideEntry[]; canSuggest: boolean; canDecide: boolean; seesArea: boolean }
+export interface GuideEntryInput { kind: GuideKind; name: string; link: string; area: string; note: string }
+
+export interface ChapterVenue { id: string; name: string; address: string; kind: string; notes: string; contactLink: string }
+export type ChapterVenueInput = Omit<ChapterVenue, 'id'> & { id?: string };
+export interface ChapterVenues { venues: ChapterVenue[]; canEdit: boolean }
+
+/** The nth weekday of the month (1–4, or -1 for the last), at a local time in the chapter's time zone. */
+export interface MeetupRule { week: 1 | 2 | 3 | 4 | -1; weekday: number; time: string; title: string; venueId: string | null; location: string; active: boolean }
+export interface ChapterMeetup {
+  rule: MeetupRule | null;
+  /** The next dates the daily job has made into events, with who's going. */
+  upcoming: { occursOn: string; eventId: string; startsAt: string; location: string; going: number }[];
+  canEdit: boolean; hasRoom: boolean;
+}
+
+/** One chapter on a challenge's leaderboard: its counted entries, and only the names entrants chose to show. */
+export interface ChapterBoardRow { chapterId: string; chapterName: string; chapterSlug: string; entries: number; shownNames: string[] }
+/** A chapter's entries to inter-chapter challenges, for its Challenge Producer. */
+export interface ChapterChallengeEntry { id: string; title: string; challengeId: string; challengeTitle: string; entrantName: string; counted: boolean; hidden: boolean }

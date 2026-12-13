@@ -29,6 +29,7 @@ import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { Problems, btrim, chars } from '../rules/profile.js';
 import { serviceModuleReady } from './services.js';
+import { gateOpen } from '../modules.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -92,7 +93,7 @@ const VISITOR_AUDIENCE_SQL = `select s.id from newsletter_subscribers s where s.
 /** private.newsletter_signup_on */
 async function signupOn(env) {
   if (!(await serviceModuleOn(env, 'newsletter')) || !(await serviceModuleOn(env, 'turnstile'))) return false;
-  return ((await env.DB.prepare("select enabled from community_modules where id = 'newsletter_signup'").first())?.enabled ?? 0) === 1;
+  return ((await env.DB.prepare("select enabled from community_modules where id = 'newsletter_signup'").first())?.enabled ?? 0) === 1 && (await gateOpen(env, 'newsletter_signup'));
 }
 
 /** private.newsletter_status_json */

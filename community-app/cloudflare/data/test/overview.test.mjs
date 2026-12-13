@@ -82,3 +82,54 @@ test('/admin/overview: counts members as Community at a Glance does, and groups 
   assert.deepEqual(o.roles.filter((x) => x.id.startsWith('ov-')).map((x) => [x.label, x.members]).sort(), [['Actors', 1], ['Camera', 1]], 'by each member\'s first role: its department, or its group when it has none');
   assert.equal(o.noRole, 2);
 });
+
+test('placeText: typed places become state and city, online stays online', async () => {
+  const { placeText } = await import('../src/modules/overview.js');
+  assert.deepEqual(placeText('Bergenfield, NJ'), { countryCode: 'US', region: 'New Jersey', city: 'Bergenfield' });
+  assert.deepEqual(placeText('Chicago, Illinois'), { countryCode: 'US', region: 'Illinois', city: 'Chicago' });
+  assert.deepEqual(placeText('NJ'), { countryCode: 'US', region: 'New Jersey', city: '' });
+  assert.deepEqual(placeText('Austin, TX, USA'), { countryCode: 'US', region: 'Texas', city: 'Austin' });
+  assert.deepEqual(placeText('Online (Zoom)'), { online: true });
+  assert.deepEqual(placeText('Collective-Wide (Online)'), { online: true });
+  assert.deepEqual(placeText('Lyon, France'), { countryCode: '', region: '', city: 'Lyon, France' });
+  assert.equal(placeText('  '), null);
+  assert.deepEqual(placeText('Brooklyn, NY 11201'), { countryCode: 'US', region: 'New York', city: 'Brooklyn' });
+  assert.deepEqual(placeText('Virtual Reality Lab, Newark, NJ'), { countryCode: 'US', region: 'New Jersey', city: 'Virtual Reality Lab, Newark' });
+  assert.deepEqual(placeText('Hollywood, LA'), { countryCode: 'US', region: 'California', city: 'Hollywood' });
+  assert.deepEqual(placeText('New Orleans, LA'), { countryCode: 'US', region: 'Louisiana', city: 'New Orleans' });
+});
+
+test('/admin/overview/places: demo members, events, projects, jobs, casting calls and screenings by their own place (Super Admin only)', async () => {
+  const demo = await person({ name: 'Demo Dee', created: ago(4), extra: { is_demo: 1, location: 'Hoboken, NJ' } });
+  const typed = await person({ name: 'Typed Tia', created: ago(4), extra: { location: 'Brooklyn, NY' } });
+  await person({ name: 'Gone Gus', created: ago(4), extra: { location: 'Hoboken, NJ', deleted_at: ago(1) } });
+  const picked = await person({ name: 'Picked Pat', created: ago(4), extra: { location: 'ignored, CA' } });
+  const proj = crypto.randomUUID();
+  await w.db.batch([
+    w.db.prepare("insert into member_places (profile_id, country_code, region, city, from_list) values (?1, 'US', 'New Jersey', 'Hoboken', 1)").bind(picked.id),
+    w.db.prepare("insert into events (id, title, kind, starts_at, location, summary, is_demo) values (?1, 'Meetup', 'meetup', '2027-01-01T00:00:00.000Z', 'Hoboken, NJ', 'y', 1)").bind(crypto.randomUUID()),
+    w.db.prepare("insert into events (id, title, kind, starts_at, location, summary, online) values (?1, 'Talk', 'meetup', '2027-01-01T00:00:00.000Z', 'Our Zoom room', 'y', 1)").bind(crypto.randomUUID()),
+    w.db.prepare("insert into events (id, title, kind, starts_at, location, summary, trashed_at) values (?1, 'Old', 'meetup', '2027-01-01T00:00:00.000Z', 'Hoboken, NJ', 'y', '2026-01-01')").bind(crypto.randomUUID()),
+    w.db.prepare("insert into projects (id, kind, title, stage, summary, status, created_at, location) values (?1, 'challenge', 'Winter Shorts', 'Open', 'A winter shorts challenge.', 'open', '2026-11-01', 'Brooklyn, NY')").bind(proj),
+    w.db.prepare("insert into projects (id, kind, title, stage, summary, status, created_at, location) values (?1, 'challenge', 'Nowhere Shorts', 'Open', 'A shorts challenge.', 'open', '2026-11-01', '')").bind(crypto.randomUUID()),
+    w.db.prepare("insert into casting_calls (id, project_id, title, role_name, description, created_by, location) values (?1, ?2, 'Lead', 'Lead', 'x', ?3, 'Hoboken, NJ')").bind(crypto.randomUUID(), proj, typed.id),
+    w.db.prepare("insert into rough_cut_events (id, title, description, starts_at, place, status, created_by, created_at, updated_at) values (?1, 'Screening night', '', '2027-01-01T00:00:00.000Z', 'Online Screening Room', 'open', ?2, '2026-11-01', '2026-11-01')").bind(crypto.randomUUID(), typed.id),
+  ]);
+  assert.equal((await get('/admin/overview/places', mod.token)).status, 403);
+  const r = await get('/admin/overview/places', admin.token);
+  assert.equal(r.status, 200);
+  const body = await r.json();
+  const hob = body.places.find((p) => p.region === 'New Jersey');
+  assert.equal(hob.city, undefined, 'no city text in the answer');
+  assert.equal(hob.members, 1, 'the picked place wins over the typed one, and deleted people are left out');
+  assert.equal(hob.demoMembers, 1);
+  assert.equal(hob.events, 1, 'trashed events are left out');
+  assert.equal(hob.castingCalls, 1);
+  const bk = body.places.find((p) => p.region === 'New York');
+  assert.equal(bk.members, 1);
+  assert.equal(bk.projects, 1);
+  assert.equal(body.online.events, 1);
+  assert.equal(body.online.screenings, 1);
+  assert.equal(body.noPlace.projects, 1);
+  assert.ok(demo.id);
+});

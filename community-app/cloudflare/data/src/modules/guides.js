@@ -28,6 +28,7 @@ import { moduleOn } from '../modules.js';
 import { demoOn } from '../profiles.js';
 import { sha256Hex } from '../actor.js';
 import { Problems, btrim, chars, pictureProblem, handleFromName, nextFreeHandle, isReservedHandle } from '../rules/profile.js';
+import { askWithFailover, failoverOn, planChain, NoFreeAiLeft } from './aiFailover.js';
 import { cleanRichText, richTextProblems, mentionedHandles, tagsIn, detectLang } from '../rules/content.js';
 import { viewerOf, byIds } from '../posts.js';
 import { moduleAccessFor } from './community.js';
@@ -40,6 +41,109 @@ const run = async (fn) => {
 const refuse = (message) => { throw new Problems([message]); };
 const isId = (s) => typeof s === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
 const parse = (s) => { if (s == null) return null; if (typeof s !== 'string') return s; try { return JSON.parse(s); } catch { return null; } };
+
+// Guide Skills and guide Memory (migration 0032) ----------------------------------------------------------------------
+// Each switch starts off, and a missing row also reads as off (unlike moduleOn, where a missing row means on).
+const switchedOn = async (env, id) => (await env.DB.prepare('select enabled from community_modules where id = ?1').bind(id).first())?.enabled === 1;
+export const guideSkillsOn = (env) => switchedOn(env, 'guide_skills');
+export const guideMemoryOn = (env) => switchedOn(env, 'guide_memory');
+export const MAX_SKILLS = 12;
+export const MAX_MEMORIES = 8;
+/** A guide's skills as stored: a JSON list of short names. */
+const skillsOf = (g) => { const v = parse(g?.skills); return Array.isArray(v) ? v.filter((x) => typeof x === 'string' && x.trim() !== '') : []; };
+/** The skills a Super Admin typed, cleaned: trimmed, one space between words, no repeats. Throws the words to show. */
+export function cleanSkills(list) {
+  if (!Array.isArray(list)) refuse('List the skills as short names.');
+  const out = [];
+  for (const raw of list) {
+    const name = btrim(asText(raw) ?? '').replace(/\s+/g, ' ');
+    if (name === '') continue;
+    if (chars(name) < 2 || chars(name) > 40) refuse('Give each skill 2 to 40 characters.');
+    if (/https?:|www\.|[<>]/i.test(name)) refuse('A skill is a short name, without links.');
+    if (claimsToBeHuman(name)) refuse('A guide is always an AI. Its skills can\'t say it\'s a person.');
+    if (!out.some((x) => x.toLowerCase() === name.toLowerCase())) out.push(name);
+  }
+  if (out.length > MAX_SKILLS) refuse(`A guide can have up to ${MAX_SKILLS} skills.`);
+  return out;
+}
+
+/*
+ * What a memory note may never hold: health, money, family and private life, beliefs, the law, or a way to reach anyone.
+ * The guide is told the same; this is the check after it. A note that trips it is dropped, not shortened.
+ */
+const PRIVATE_WORDS = [
+  // health
+  'health', 'ill', 'illness', 'sick', 'disease', 'diagnos\\w*', 'therap\\w*', 'medic\\w*', 'pills?', 'doctors?', 'hospital\\w*', 'surgery', 'cancer',
+  'depress\\w*', 'anxi\\w*', 'adhd', 'autis\\w*', 'pregnan\\w*', 'disab\\w*', 'injur\\w*', 'mental', 'rehab', 'addict\\w*', 'sober\\w*', 'suicid\\w*',
+  // money (a film's budget, gear rental or screen credit is film work and may stay)
+  'money', 'salary', 'income', 'wages?', 'debts?', 'loans?', 'mortgage', 'broke', 'bank\\w*', 'credit\\s+(?:cards?|scores?)', 'owes?', 'owed', 'savings', 'unemploy\\w*', 'paycheck',
+  // family and private life, and loss (Code check part 2 M2: grief films are common here, a member's own grief stays out)
+  'wife', 'husband', 'spouse', 'divorc\\w*', 'girlfriend', 'boyfriend', 'dating', 'pregnant', 'kids?', 'children', 'son', 'daughter', 'married', 'marriage',
+  'mother', 'father', 'mom', 'mum', 'dad', 'parents?', 'brothers?', 'sisters?', 'siblings?', 'partner', 'fianc\\w*', 'family', 'cousins?', 'aunts?', 'uncles?',
+  'grand\\w*', 'died', 'dies', 'dying', 'death', 'dead', 'deceased', 'grief', 'griev\\w*', 'funerals?', 'passed\\s+away', 'mourn\\w*', 'widow\\w*', 'lost\\s+(?:his|her|their|my)',
+  // work troubles and age
+  'laid\\s+off', 'layoffs?', 'fired', 'jobless', 'evict\\w*', 'homeless', 'teen\\w*', 'minor', 'underage', 'age',
+  // contact and social accounts (a handle without an @ too)
+  'instagram', 'insta', 'ig', 'tiktok', 'twitter', 'snapchat', 'facebook', 'linkedin', 'whatsapp', 'discord', 'handle', 'phone', 'email', 'e-mail', 'address', 'lives\\s+at',
+  // race and ethnicity
+  'race', 'racial', 'ethnic\\w*', 'black', 'latin[aox]?', 'latine', 'hispanic', 'asian', 'african', 'arab', 'indigenous', 'native\\s+american', 'jewish', 'muslim',
+  'christian', 'hindu', 'buddhist', 'sikh',
+  // beliefs, identity, the law
+  'relig\\w*', 'church', 'mosque', 'synagogue', 'politic\\w*', 'vot\\w+', 'gay', 'lesbian', 'trans', 'queer', 'sexual\\w*', 'immigra\\w*', 'visa',
+  'arrest\\w*', 'police', 'court', 'lawsuit', 'prison', 'jail',
+].join('|');
+const PRIVATE_RE = new RegExp(`(?<![\\p{L}\\p{N}])(?:${PRIVATE_WORDS})(?![\\p{L}\\p{N}])`, 'iu');
+// Notes are written in English (the guide is told so); a note in another language can't be checked, so it's dropped.
+// Small words of Spanish, French and Portuguese that English doesn't use (any case: a note may start with one).
+const OTHER_LANGUAGE_RE = /(?<![\p{L}])(?:su|sus|está|es|los|las|una|por|para|del|pero|muy|une|pour|avec|dans|mais|très|um|uma|com|não|são|seu|sua|muito)(?![\p{L}])/iu;
+/** Why a memory note can't be kept, or null. */
+export function memoryNoteProblem(note) {
+  const n = String(note ?? '').trim();
+  if (chars(n) < 3 || chars(n) > 160) return 'length';
+  if (/[@<>]|https?:|www\./i.test(n)) return 'contact';
+  if (/[$€£¥]|\b\d[\d,.]*\s*(k|usd|dollars?|euros?|pounds?)\b/i.test(n)) return 'money';
+  if (/\d[\d\s().-]{6,}\d/.test(n)) return 'contact';
+  // An age, and a street address (Code check part 2 M2).
+  if (/\b\d{1,3}\s*(?:-\s*)?(?:years?|yrs?)(?:\s*-\s*|\s+)old\b|\b\d{1,3}\s*(?:yo|y\/o)\b|\baged?\s+\d/i.test(n)) return 'private';
+  if (/\b\d+[a-z]?\s+(?:[\p{L}.'-]+\s+){0,3}(?:street|st|avenue|ave|road|rd|boulevard|blvd|lane|ln|drive|dr|court|ct|place|pl|way|terrace|apt|apartment|suite|unit)\b/iu.test(n)) return 'contact';
+  if (PRIVATE_RE.test(n)) return 'private';
+  if (/[À-ÖØ-öø-ÿ]/.test(n) || OTHER_LANGUAGE_RE.test(n) || (detectLang(n) ?? 'en') !== 'en') return 'language';
+  return null;
+}
+/**
+ * The guide's reply with its "REMEMBER:" lines taken out, and the notes those lines held (at most two kept). Only
+ * upper-case REMEMBER: lines in the block at the very end of the reply count, so an ordinary tip like "Remember: shoot at
+ * blue hour" in the answer stays in the answer and is never kept as a note (Code check part 2 M1).
+ */
+export function splitMemory(text) {
+  const lines = String(text ?? '').split('\n');
+  const notes = [];
+  let end = lines.length;
+  for (let i = lines.length - 1; i >= 0; i--) {
+    if (lines[i].trim() === '') { end = i; continue; }
+    const m = /^\s*[-*]?\s*REMEMBER:\s*(.*)$/.exec(lines[i]);
+    if (!m) break;
+    const n = m[1].trim().replace(/\s+/g, ' ');
+    if (n) notes.unshift(n);
+    end = i;
+  }
+  return { text: lines.slice(0, end).join('\n').trim(), notes: notes.filter((n) => memoryNoteProblem(n) === null).slice(0, 2) };
+}
+/** A member's notes with one guide, newest first. */
+const memoriesOf = async (env, guideId, profileId) => (await env.DB.prepare(`select id, note, created_at from guide_memories
+  where guide_id = ?1 and profile_id = ?2 order by created_at desc, id desc limit ?3`).bind(guideId, profileId, MAX_MEMORIES).all()).results;
+/** New notes for a member, skipping ones already kept, then only the newest MAX_MEMORIES stay. */
+function rememberStatements(env, guideId, profileId, notes, existing) {
+  const have = new Set(existing.map((r) => r.note.toLowerCase()));
+  const fresh = notes.filter((n) => !have.has(n.toLowerCase()));
+  if (!fresh.length) return [];
+  const now = nowIso();
+  return [
+    ...fresh.map((n) => env.DB.prepare('insert into guide_memories (guide_id, profile_id, note, created_at) values (?1, ?2, ?3, ?4)').bind(guideId, profileId, n, now)),
+    env.DB.prepare(`delete from guide_memories where guide_id = ?1 and profile_id = ?2 and id not in
+      (select id from guide_memories where guide_id = ?1 and profile_id = ?2 order by created_at desc, id desc limit ?3)`).bind(guideId, profileId, MAX_MEMORIES),
+  ];
+}
 /** Postgres left(): the first n characters. */
 const left = (s, n) => [...String(s ?? '')].slice(0, n).join('');
 /** jsonb ->> */
@@ -84,7 +188,8 @@ const isAiProvider = (v) => v === 'anthropic' || v === 'openai' || v === 'gemini
 const keyFor = (env, provider) => { const v = env[AI_KEY_NAME[provider]]; return typeof v === 'string' && v.trim() !== '' ? v.trim() : null; };
 
 export class AiError extends Error {
-  constructor(message, status) { super(message); this.status = status; }
+  /** `limit` holds what a provider said about when its free use comes back: retryAfterSeconds, resetAt (a Date), daily. */
+  constructor(message, status, limit = {}) { super(message); this.status = status; Object.assign(this, limit); }
 }
 
 const ANTHROPIC_VERSION = '2026-10-21';
@@ -150,8 +255,15 @@ function geminiRequest(req, model, apiKey) {
     },
   };
 }
+/** What Google says about a used-up quota: the delay in RetryInfo, and whether the quota is a per-day one. */
+function geminiLimit(b) {
+  const details = Array.isArray(b?.error?.details) ? b.error.details : [];
+  const delay = details.map((d) => d?.retryDelay).find((d) => typeof d === 'string' && /^\d+(\.\d+)?s$/.test(d));
+  const daily = details.some((d) => Array.isArray(d?.violations) && d.violations.some((v) => /PerDay/i.test(String(v?.quotaId ?? ''))));
+  return { ...(delay ? { retryAfterSeconds: Number(delay.slice(0, -1)) } : {}), daily };
+}
 function readGemini(status, b) {
-  if (status !== 200 || !b) throw new AiError(`Google Gemini didn’t answer (${status}).`, status);
+  if (status !== 200 || !b) throw new AiError(`Google Gemini didn’t answer (${status}).`, status, geminiLimit(b));
   const usage = { inputTokens: b.usageMetadata?.promptTokenCount ?? 0, outputTokens: (b.usageMetadata?.candidatesTokenCount ?? 0) + (b.usageMetadata?.thoughtsTokenCount ?? 0) };
   const c = b.candidates?.[0];
   if (b.promptFeedback?.blockReason || !c) return { text: '', toolCalls: [], stop: 'refused', usage };
@@ -163,8 +275,52 @@ function readGemini(status, b) {
   return { text, toolCalls, stop, usage };
 }
 
+/**
+ * The free AIs that take OpenAI's Chat Completions shape (the free AI switcher, aiFailover.js): Groq, OpenRouter and
+ * Cloudflare Workers AI's OpenAI-compatible endpoint. `creds.accountId` is Workers AI's account.
+ */
+const COMPATIBLE = {
+  groq: { name: 'Groq', url: () => 'https://api.groq.com/openai/v1/chat/completions' },
+  openrouter: { name: 'OpenRouter', url: () => 'https://openrouter.ai/api/v1/chat/completions' },
+  workers_ai: { name: 'Cloudflare Workers AI', url: (c) => `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(c.accountId ?? '')}/ai/v1/chat/completions` },
+  // Added Dec 12, 2026 (base URLs from each provider's docs).
+  regolo: { name: 'Regolo.ai', url: () => 'https://api.regolo.ai/v1/chat/completions' },
+  alibaba: { name: 'Alibaba Model Studio', url: () => 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions' },
+  scaleway: { name: 'Scaleway', url: () => 'https://api.scaleway.ai/v1/chat/completions' },
+  // Test AIs only (aiFailover.js TEST_AIS): never asked for normal member traffic.
+  cohere: { name: 'Cohere', url: () => 'https://api.cohere.ai/compatibility/v1/chat/completions' },
+  nvidia: { name: 'NVIDIA NIM', url: () => 'https://integrate.api.nvidia.com/v1/chat/completions' },
+};
+/** When a provider's headers say it comes back: retry-after (seconds), or OpenRouter's X-RateLimit-Reset (ms since 1970). */
+function headerLimit(res) {
+  const ra = Number(res.headers.get('retry-after'));
+  const reset = Number(res.headers.get('x-ratelimit-reset'));
+  return { ...(Number.isFinite(ra) && ra > 0 ? { retryAfterSeconds: ra } : {}), ...(Number.isFinite(reset) && reset > 1e12 ? { resetAt: new Date(reset) } : {}) };
+}
+async function generateCompatible(provider, model, creds, req) {
+  const p = COMPATIBLE[provider];
+  let res;
+  try {
+    res = await fetch(p.url(creds), {
+      method: 'POST', headers: { Authorization: `Bearer ${creds.apiKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model, max_tokens: req.maxTokens * THINKING_ROOM, messages: [{ role: 'system', content: req.system }, ...req.messages],
+        ...(req.tools?.length ? { tools: req.tools.map((t) => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.parameters } })), tool_choice: 'auto' } : {}),
+      }),
+    });
+  } catch { throw new AiError(`${p.name} didn’t answer.`); }
+  const body = await res.json().catch(() => null);
+  // The provider's error code (Alibaba: AllocationQuota.FreeTierOnly, Throttling.RateQuota) decides how long it rests.
+  const code = body?.error?.code ?? body?.code;
+  if (res.status !== 200 || !body?.choices?.[0]) {
+    throw new AiError(`${p.name} didn’t answer (${res.status}).`, res.status, { ...headerLimit(res), ...(typeof code === 'string' ? { code } : {}) });
+  }
+  return readOpenai(200, body);
+}
+
 /** generate() from _shared/ai.ts: ask the provider; throws AiError when it doesn't answer usably. */
-export async function generate(provider, model, apiKey, req) {
+export async function generate(provider, model, apiKey, req, creds = null) {
+  if (COMPATIBLE[provider]) return generateCompatible(provider, model, creds ?? { apiKey }, req);
   if (provider === 'anthropic') {
     let res;
     try {
@@ -227,8 +383,9 @@ async function providerConfig(env) {
 async function usageStatement(env, feature, calls, inputTokens, outputTokens, provider = null) {
   const a = await aiRow(env);
   const p = isAiProvider(provider) ? provider : null;
-  const ip = p ? a[`${p}_input_price`] : aiCurrent(a).inputPrice;
-  const op = p ? a[`${p}_output_price`] : aiCurrent(a).outputPrice;
+  // 'free': answered by a free AI through the switcher, so it costs nothing (the tokens still count).
+  const ip = provider === 'free' ? 0 : p ? a[`${p}_input_price`] : aiCurrent(a).inputPrice;
+  const op = provider === 'free' ? 0 : p ? a[`${p}_output_price`] : aiCurrent(a).outputPrice;
   const din = Math.max(Number(inputTokens) || 0, 0);
   const dout = Math.max(Number(outputTokens) || 0, 0);
   const cost = (din * ip + dout * op) / 1e6;
@@ -321,7 +478,7 @@ async function guideJsons(env, guides) {
     const n = c.get(g.id) ?? {};
     return {
       id: g.id, isDefault: g.is_default === 1, guideOn: g.guide_on === 1, scope: g.scope, instructions: g.instructions, tonePreset: g.tone_preset,
-      personality: g.personality, provider: g.provider, model: g.model, welcomeOn: g.welcome_on === 1, introductionsOn: g.introductions_on === 1,
+      personality: g.personality, skills: skillsOf(g), provider: g.provider, model: g.model, welcomeOn: g.welcome_on === 1, introductionsOn: g.introductions_on === 1,
       startersOn: g.starters_on === 1, nudgesOn: g.nudges_on === 1, milestonesOn: g.milestones_on === 1, repliesOn: g.replies_on === 1,
       quietRepliesOn: g.quiet_replies_on === 1, spaceWelcomeOn: g.space_welcome_on === 1, chatOn: g.chat_on === 1, welcomeEmailOn: g.welcome_email_on === 1,
       checkinEmailOn: g.checkin_email_on === 1, nudgeAfterHours: g.nudge_after_hours, quietAfterHours: g.quiet_after_hours,
@@ -398,6 +555,7 @@ async function guidePatchStatements(env, actor, g, settings) {
     if (prov === 'gemini' && (mdl ?? '') !== '' && !/^gemini-[a-z0-9.-]{3,60}$/.test(mdl)) refuse('A Gemini model name starts with gemini-.');
   }
   if (has(st, 'spaceIds') && (await touchesLab(env, st.spaceIds))) refuse('The guide never acts in Indie Film Lab.');
+  const skills = has(st, 'skills') ? JSON.stringify(cleanSkills(st.skills)) : (g.skills ?? '[]');
   const b = (k, cur) => (asText(st[k]) === null ? cur : pgBool(asText(st[k])));
   const i = (k, cur) => (asText(st[k]) === null ? cur : pgInt(asText(st[k])));
   const next = {
@@ -423,11 +581,11 @@ async function guidePatchStatements(env, actor, g, settings) {
   const out = [env.DB.prepare(`update guides set guide_on = ?2, scope = ?3, instructions = ?4, tone_preset = ?5, personality = ?6, provider = ?7, model = ?8,
       welcome_on = ?9, introductions_on = ?10, starters_on = ?11, nudges_on = ?12, milestones_on = ?13, replies_on = ?14, quiet_replies_on = ?15,
       space_welcome_on = ?16, chat_on = ?17, welcome_email_on = ?18, checkin_email_on = ?19, nudge_after_hours = ?20, quiet_after_hours = ?21,
-      introductions_per_week = ?22, starters_per_week = ?23, checkin_after_days = ?24, updated_at = ?25, updated_by = ?26 where id = ?1`)
+      introductions_per_week = ?22, starters_per_week = ?23, checkin_after_days = ?24, updated_at = ?25, updated_by = ?26, skills = ?27 where id = ?1`)
     .bind(g.id, next.guide_on, next.scope, next.instructions, next.tone_preset, next.personality, next.provider, next.model, next.welcome_on, next.introductions_on,
       next.starters_on, next.nudges_on, next.milestones_on, next.replies_on, next.quiet_replies_on, next.space_welcome_on, next.chat_on, next.welcome_email_on,
       next.checkin_email_on, next.nudge_after_hours, next.quiet_after_hours, next.introductions_per_week, next.starters_per_week, next.checkin_after_days,
-      nowIso(), actor.id)];
+      nowIso(), actor.id, skills)];
   if (nm !== null) out.push(env.DB.prepare('update profiles set display_name = ?2 where id = ?1').bind(g.profile_id, nm));
   if (has(st, 'bio')) out.push(env.DB.prepare('update profiles set bio = ?2, lang = ?3 where id = ?1').bind(g.profile_id, btrim(asText(st.bio) ?? ''), detectLang(btrim(asText(st.bio) ?? ''))),
     env.DB.prepare("delete from content_translations where kind = 'profile' and item_id = ?1").bind(g.profile_id));
@@ -718,6 +876,32 @@ async function myGuideChats({ env, actor }) {
   return json(rows.map((r) => ({ guide: r.guide, at: r.at, from: r.sender, body: r.body })));
 }
 
+/**
+ * GET /guide/memory/:id: the notes a guide (by its profile id) keeps about you, newest first. Shown while the switch is
+ * off too, so a member can always see and clear what was kept. { on, notes: [{ id, note, createdAt }] }.
+ */
+async function myGuideMemory({ env, actor, params }) {
+  if (!actor.signedIn) return json({ on: false, notes: [] });
+  const g = isId(params.id) ? await env.DB.prepare('select id from guides where profile_id = ?1').bind(params.id).first() : null;
+  const notes = g ? await memoriesOf(env, g.id, actor.id) : [];
+  return json({ on: await guideMemoryOn(env), notes: notes.map((r) => ({ id: r.id, note: r.note, createdAt: r.created_at })) });
+}
+/** POST /guide/memory/forget { id } or { guideProfileId }: clears one of your notes, or all of one guide's notes about you. */
+async function forgetGuideMemory({ env, actor, request }) {
+  let body;
+  try { body = await readJson(request); } catch { return json({ error: 'That request can’t be read.' }, 400); }
+  const id = Number(body?.id);
+  if (Number.isInteger(id) && id > 0) {
+    const r = await env.DB.prepare('delete from guide_memories where id = ?1 and profile_id = ?2').bind(id, actor.id).run();
+    return json({ ok: true, cleared: r.meta.changes ?? 0 });
+  }
+  const gp = asText(body?.guideProfileId);
+  const g = isId(gp) ? await env.DB.prepare('select id from guides where profile_id = ?1').bind(gp).first() : null;
+  if (!g) return json({ error: 'That guide isn’t here.' }, 404);
+  const r = await env.DB.prepare('delete from guide_memories where guide_id = ?1 and profile_id = ?2').bind(g.id, actor.id).run();
+  return json({ ok: true, cleared: r.meta.changes ?? 0 });
+}
+
 // Guide jobs: queued by what members write (the guide_watch_* triggers) ----------------------------------------------
 
 /** private.community_guide_for: the first whole-community guide acting in a Space. */
@@ -800,6 +984,8 @@ export function forgetGuideChatsStatements(env, profileId) {
     env.DB.prepare(`delete from content_translations where kind = 'message' and item_id in (select d.id from direct_messages d where d.conversation_id in (${chats}))`).bind(profileId),
     // Their members and messages go with them (on delete cascade).
     env.DB.prepare(`delete from conversations where id in (${chats})`).bind(profileId),
+    // The guides' memory notes about them (migration 0032).
+    env.DB.prepare('delete from guide_memories where profile_id = ?1').bind(profileId),
   ];
 }
 
@@ -809,15 +995,17 @@ const category = (kind) => (kind === 'introduction' ? 'message' : kind === 'chat
 
 /** What guide_job_problem reads that is the same for every job of one step: the settings, the guides, the spend and today's counts. */
 async function jobContext(env) {
-  const [s, guides, spend, counts, ai] = await Promise.all([
+  const [s, guides, spend, counts, ai, skillsOn, memoryOn] = await Promise.all([
     settingsRow(env),
     env.DB.prepare('select * from guides').all(),
     spendThisMonth(env),
     env.DB.prepare(`select sum(action in ('post', 'comment')) as posts, sum(action = 'message') as messages, sum(action = 'email') as emails
       from guide_log where feature = 'guide' and at >= ?1`).bind(dayStart()).first(),
     aiRow(env),
+    guideSkillsOn(env),
+    guideMemoryOn(env),
   ]);
-  return { s, guides: new Map(guides.results.map((g) => [g.id, g])), spend, counts: { posts: Number(counts?.posts ?? 0), messages: Number(counts?.messages ?? 0), emails: Number(counts?.emails ?? 0) }, ai };
+  return { s, guides: new Map(guides.results.map((g) => [g.id, g])), spend, counts: { posts: Number(counts?.posts ?? 0), messages: Number(counts?.messages ?? 0), emails: Number(counts?.emails ?? 0) }, ai, skillsOn, memoryOn };
 }
 
 /** private.guide_job_problem: null when the job may go ahead, 'skip:<why>' to drop it, 'wait:<why>' to try later. */
@@ -908,8 +1096,11 @@ async function jobContextJson(env, j, ctx) {
     chat = rows.reverse().map((d) => ({ from: d.sender_id === g.profile_id ? 'guide' : 'member', body: left(d.body, 2000) }));
   }
   const nameOf = (n) => btrim(n ?? '').split(' ')[0];
+  // Memory: only in a member's own chat with a real (not demo) guide, while its switch is on.
+  const memoryOn = Boolean(ctx.memoryOn && j.kind === 'chat' && j.target_profile_id && gp?.is_demo !== 1);
+  const memory = memoryOn ? (await memoriesOf(env, g.id, j.target_profile_id)).reverse().map((r) => r.note) : [];
   return {
-    jobId: j.id, kind: j.kind, guideId: g.id,
+    jobId: j.id, kind: j.kind, guideId: g.id, spaceId: j.space_id ?? null,
     member: j.target_profile_id ? await memberFacts(env, j.target_profile_id) : null,
     other: j.other_profile_id ? await memberFacts(env, j.other_profile_id) : null,
     people, mentionHandles,
@@ -922,6 +1113,7 @@ async function jobContextJson(env, j, ctx) {
     guideName: gp?.display_name ?? null, guideHandle: gp?.handle ?? null, demo: gp?.is_demo === 1,
     instructions: g.instructions, tonePreset: g.tone_preset, personality: g.personality, provider: g.provider,
     model: g.provider ? (g.model ?? ctx.ai[`${g.provider}_model`]) : null,
+    skills: ctx.skillsOn ? skillsOf(g) : [], memoryOn, memory, memberId: j.target_profile_id ?? null,
     siteUrl: ctx.s.site_url,
   };
 }
@@ -1066,7 +1258,7 @@ async function queueEmailStatement(env, template, recipient, data) {
 }
 
 /** public.guide_store_output: checks the words again, then posts, comments, messages or queues the email. Answers the outcome. */
-async function storeOutput(env, jobId, body, inputTokens = 0, outputTokens = 0) {
+async function storeOutput(env, jobId, body, inputTokens = 0, outputTokens = 0, pricedAs = undefined) {
   const j = await env.DB.prepare('select * from guide_jobs where id = ?1').bind(jobId).first();
   if (!j) throw new Error('Job not found.');
   const ctx = await jobContext(env);
@@ -1074,7 +1266,7 @@ async function storeOutput(env, jobId, body, inputTokens = 0, outputTokens = 0) 
   const g = ctx.guides.get(j.guide_id);
   if (j.status !== 'working') return 'skipped: not claimed';
   // Count the tokens whatever happens next, at the provider that wrote them.
-  if ((inputTokens ?? 0) > 0 || (outputTokens ?? 0) > 0) await (await usageStatement(env, 'guide', 1, inputTokens, outputTokens, g?.provider)).run();
+  if ((inputTokens ?? 0) > 0 || (outputTokens ?? 0) > 0) await (await usageStatement(env, 'guide', 1, inputTokens, outputTokens, pricedAs !== undefined ? pricedAs : g?.provider)).run();
   ctx.spend = await spendThisMonth(env);
   const problem = await jobProblem(env, j, ctx);
   if (problem?.startsWith('skip:')) {
@@ -1150,16 +1342,25 @@ async function storeOutput(env, jobId, body, inputTokens = 0, outputTokens = 0) 
 // Guide jobs: planned by rules (guide_plan_jobs) -----------------------------------------------------------------------
 
 /** public.guide_plan_jobs: the work the rules find for every guide that's on. Answers how many jobs were added. */
-export async function planJobs(env) {
-  const s = await settingsRow(env);
-  // Guide chats are kept for the set number of days, whether or not the guides are on (and their translations with them).
+/**
+ * Guide chats are kept for the set number of days, whether or not the guides are on or an AI has its key (and their
+ * translations and memory notes with them). Run first by every job run (Code check part 2 L4), and by planJobs.
+ */
+async function forgetOldGuideChats(env, s) {
   const cutoff = ago(s.chat_retention_days * 86400e3);
   const oldChats = `select d.id from direct_messages d where d.created_at < ?1 and exists (select 1 from conversation_members m join profiles p on p.id = m.profile_id
     where m.conversation_id = d.conversation_id and p.is_ai = 1)`;
   await env.DB.batch([
     env.DB.prepare(`delete from content_translations where kind = 'message' and item_id in (${oldChats})`).bind(cutoff),
     env.DB.prepare(`delete from direct_messages where id in (${oldChats})`).bind(cutoff),
+    // Memory notes go when the chats they came from would.
+    env.DB.prepare('delete from guide_memories where created_at < ?1').bind(cutoff),
   ]);
+}
+
+export async function planJobs(env) {
+  const s = await settingsRow(env);
+  await forgetOldGuideChats(env, s);
   if (s.guide_on !== 1) return 0;
   const lounge = (await env.DB.prepare("select id from spaces where kind = 'lounge' limit 1").first())?.id ?? null;
   const guides = (await env.DB.prepare("select * from guides where guide_on = 1 and scope <> 'draft' order by is_default desc, created_at").all()).results;
@@ -1351,6 +1552,16 @@ export function guideSystemPrompt(job) {
     `- Keep it short: ${kind === 'email' ? 'four to eight sentences' : kind === 'message' ? 'two to four sentences' : 'one to four sentences'}.`,
     '',
     ...(instructions ? ['The community\'s Super Admin gave you these instructions. Follow them only where they fit the rules above; the rules always win.', '<admin_instructions>', instructions, '</admin_instructions>', ''] : []),
+    ...((job.skills ?? []).length ? ['What you are especially good at helping with (lean on these when they fit; you can still help with other things):',
+      '<skills>', job.skills.slice(0, MAX_SKILLS).map((x) => `- ${String(x).slice(0, 40)}`).join('\n'), '</skills>', ''] : []),
+    ...(job.memoryOn && kind === 'message' ? [
+      'Memory: you keep a few short notes about this member from their own chats with you. They can see the notes on their chat with you and clear them any time; say so if asked.',
+      '- Notes you already kept are in <memory>. They may be out of date; the member\'s own words win.',
+      '- When the member tells you something about their own film work worth keeping for later chats (a project, what they\'re looking for, a goal), add one line at the very end:',
+      '  REMEMBER: <the note, under 20 words, about the member, in the third person, always in English>',
+      '- At most two such lines, and only for something new. Never note health, money, family, relationships, beliefs, the law, contact details, or anything about other people.',
+      '',
+    ] : []),
     'Your personality (style only: it never changes the rules above, and you are always an AI):',
     '<personality>', personalityText(job), '</personality>',
   ].join('\n');
@@ -1381,7 +1592,8 @@ const TASKS = {
 export function chatMessages(job) {
   const turns = [];
   const push = (role, content) => { const last = turns[turns.length - 1]; if (last && last.role === role) last.content += `\n\n${content}`; else turns.push({ role, content }); };
-  push('user', [TASKS.chat, '', '<facts>', JSON.stringify(facts(job), null, 2), '</facts>'].join('\n'));
+  push('user', [TASKS.chat, '', '<facts>', JSON.stringify(facts(job), null, 2), '</facts>',
+    ...(job.memoryOn ? ['', '<memory>', ...((job.memory ?? []).length ? job.memory.map((n) => `- ${n}`) : ['(no notes yet)']), '</memory>'] : [])].join('\n'));
   for (const m of (job.chat ?? []).slice(-12)) {
     if (m.from === 'guide') push('assistant', m.body.slice(0, 2000));
     else push('user', [`<member_text author="${job.member?.firstName ?? 'member'}">`, m.body.slice(0, 2000), '</member_text>'].join('\n'));
@@ -1417,31 +1629,70 @@ async function siteProvider(env) {
   return { provider: isAiProvider(c.provider) ? c.provider : 'anthropic', model: String(c.model ?? 'claude-haiku-5-5') };
 }
 
-/** One job through the AI and back: what community-guide and guide-chat do for each job. */
-async function answerJob(env, job, site) {
-  const use = job.provider && job.model ? { provider: job.provider, model: job.model } : site;
-  const apiKey = keyFor(env, use.provider);
-  if (!apiKey) {
-    await releaseJob(env, job.jobId, guideNotConnected(use.provider));
-    return { outcome: 'not_connected', provider: use.provider };
+// The free AI switcher's words (aiFailover.js), for the log and the Super Admin.
+const NO_FREE_AI_KEY = 'Not connected yet: no AI in the free AI switcher has its key.';
+const restingNote = (nextBack) => `Every AI in the free AI switcher is used up for now${nextBack ? `; the first is back at ${nextBack}` : ''}.`;
+
+/**
+ * Asks for an answer: through the free AI switcher while its switch is on, else from one provider as before. Answers
+ * { result, pricedAs } or { stop: { outcome, error } } when nothing could be asked or nobody answered.
+ */
+async function askAi(env, { feature, pinned, fallback, req, spaceId = null }) {
+  if (await failoverOn(env)) {
+    try {
+      const r = await askWithFailover(env, { feature, pinned, ai: await aiRow(env), spaceId }, (provider, model, creds) => generate(provider, model, creds.apiKey, req, creds));
+      return { result: r.result, pricedAs: r.free ? 'free' : r.provider };
+    } catch (e) {
+      // A request no AI could take (400, 413, 422) comes back as the AI's error, as it does with the switch off.
+      if (e instanceof AiError) return { stop: { outcome: 'api_error', status: e.status } };
+      if (!(e instanceof NoFreeAiLeft)) throw e;
+      return { stop: e.anyConnected ? { outcome: 'all_resting', error: restingNote(e.nextBack) } : { outcome: 'not_connected', error: NO_FREE_AI_KEY } };
+    }
   }
-  let result;
+  const use = pinned ?? fallback;
+  const apiKey = keyFor(env, use.provider);
+  if (!apiKey) return { stop: { outcome: 'not_connected', error: null, provider: use.provider } };
   try {
-    const messages = job.kind === 'chat' ? chatMessages(job) : [{ role: 'user', content: userPrompt(job) }];
-    result = await generate(use.provider, use.model, apiKey, { system: guideSystemPrompt(job), messages, maxTokens: MAX_GUIDE_TOKENS });
+    // Priced as before the switcher (Code check L3): left undefined, so each caller prices it the way it always did.
+    return { result: await generate(use.provider, use.model, apiKey, req), pricedAs: undefined };
   } catch (e) {
     const status = e instanceof AiError ? e.status : undefined;
-    await releaseJob(env, job.jobId, `The AI didn’t answer${status ? ` (${status})` : ''}.`);
-    return { outcome: 'api_error' };
+    return { stop: { outcome: 'api_error', status } };
   }
-  const reply = readGuideResult(result, job);
+}
+
+/** One job through the AI and back: what community-guide and guide-chat do for each job. */
+async function answerJob(env, job, site) {
+  const pinned = job.provider && job.model ? { provider: job.provider, model: job.model } : null;
+  const messages = job.kind === 'chat' ? chatMessages(job) : [{ role: 'user', content: userPrompt(job) }];
+  // The guide's space decides whether a test AI may answer (aiFailover.js: only in an AI test space or off production).
+  const asked = await askAi(env, { feature: 'guide', pinned, fallback: site, spaceId: job.spaceId ?? null, req: { system: guideSystemPrompt(job), messages, maxTokens: MAX_GUIDE_TOKENS } });
+  if (asked.stop) {
+    const st = asked.stop;
+    if (st.outcome === 'api_error') {
+      await releaseJob(env, job.jobId, `The AI didn’t answer${st.status ? ` (${st.status})` : ''}.`);
+      return { outcome: 'api_error' };
+    }
+    const error = st.error ?? guideNotConnected(st.provider);
+    await releaseJob(env, job.jobId, error);
+    return { outcome: st.outcome, provider: st.provider, error };
+  }
+  const { result, pricedAs } = asked;
+  const remembered = job.memoryOn ? splitMemory(result.text) : null;
+  const reply = readGuideResult(remembered ? { ...result, text: remembered.text } : result, job);
   if (!reply.text) {
     // Nothing is stored, but the tokens still count against the spend limit (public.record_ai_usage).
-    await (await usageStatement(env, 'guide', 0, result.usage.inputTokens, result.usage.outputTokens, job.provider ?? null)).run();
+    await (await usageStatement(env, 'guide', 0, result.usage.inputTokens, result.usage.outputTokens, pricedAs !== undefined ? pricedAs : (job.provider ?? null))).run();
     await releaseJob(env, job.jobId, reply.refused ? 'The AI declined or was cut off.' : 'The AI wrote nothing.');
     return { outcome: 'nothing_written' };
   }
-  return { outcome: String(await storeOutput(env, job.jobId, reply.text, result.usage.inputTokens, result.usage.outputTokens)) };
+  const outcome = String(await storeOutput(env, job.jobId, reply.text, result.usage.inputTokens, result.usage.outputTokens, pricedAs));
+  // The notes are kept only once the answer itself was stored, and only while the switch is still on.
+  if (remembered?.notes.length && outcome === 'done' && job.memberId && (await guideMemoryOn(env))) {
+    const stmts = rememberStatements(env, job.guideId, job.memberId, remembered.notes, await memoriesOf(env, job.guideId, job.memberId));
+    if (stmts.length) await env.DB.batch(stmts);
+  }
+  return { outcome };
 }
 
 /**
@@ -1449,13 +1700,19 @@ async function answerJob(env, job, site) {
  * provider): touches nothing and says so. For POST /guide/run and a Cron Trigger alike.
  */
 export async function runGuideJobs(env) {
+  await forgetOldGuideChats(env, await settingsRow(env));
   const site = await siteProvider(env);
-  if (!keyFor(env, site.provider)) return { status: 503, body: { error: guideNotConnected(site.provider), connected: false, provider: site.provider } };
+  if (await failoverOn(env)) {
+    // The switcher: run when some AI in it has its key, even if all are resting (each job then waits, as below).
+    const plan = await planChain(env, { ai: await aiRow(env) });
+    if (!plan.anyConnected) return { status: 503, body: { error: NO_FREE_AI_KEY, connected: false, provider: 'ai_failover' } };
+    if (!plan.ready.length) return { status: 503, body: { error: restingNote(plan.nextBack), connected: true, resting: true, provider: 'ai_failover' } };
+  } else if (!keyFor(env, site.provider)) return { status: 503, body: { error: guideNotConnected(site.provider), connected: false, provider: site.provider } };
   const planned = await planJobs(env);
   const { jobs, waiting } = await claimJobs(env, 5);
   const results = [];
   for (const job of jobs) results.push({ jobId: job.jobId, outcome: (await answerJob(env, job, site)).outcome });
-  return { status: 200, body: { connected: true, provider: site.provider, planned, waiting, results } };
+  return { status: 200, body: { connected: true, provider: (await failoverOn(env)) ? 'ai_failover' : site.provider, planned, waiting, results } };
 }
 
 /** POST /guide/run: the job runner, by hand (the Super Admin). */
@@ -1475,7 +1732,8 @@ async function answerChat({ env, actor, request }) {
   if (!claimed) return json({ outcome: 'nothing_to_do' });
   if (!claimed.job) return json({ outcome: 'waiting', waiting: claimed.waiting ?? null });
   const r = await answerJob(env, claimed.job, site);
-  if (r.outcome === 'not_connected') return json({ error: guideNotConnected(r.provider), connected: false }, 503);
+  if (r.outcome === 'not_connected') return json({ error: r.error ?? guideNotConnected(r.provider), connected: false }, 503);
+  if (r.outcome === 'all_resting') return json({ outcome: 'all_resting', error: r.error, connected: true }, 503);
   if (r.outcome === 'api_error') return json({ outcome: 'api_error' }, 502);
   return json({ outcome: r.outcome });
 }
@@ -1628,7 +1886,7 @@ async function helperUnavailable(env, conversation, note) {
 }
 
 /** public.add_helper_message: the helper's reply, counted as one support call. */
-async function addHelperMessage(env, conversation, body, inputTokens, outputTokens) {
+async function addHelperMessage(env, conversation, body, inputTokens, outputTokens, pricedAs = null) {
   const text = supportText(body);
   if (text === '') return;
   const c = await env.DB.prepare('select id, member_id from support_conversations where id = ?1').bind(conversation).first();
@@ -1638,7 +1896,7 @@ async function addHelperMessage(env, conversation, body, inputTokens, outputToke
     env.DB.prepare("insert into support_messages (conversation_id, author_kind, body, created_at) values (?1, 'helper', ?2, ?3)").bind(c.id, text, at),
     env.DB.prepare('update support_conversations set last_message_at = ?2 where id = ?1').bind(c.id, at),
     helperLog(env, c.member_id, text),
-    await usageStatement(env, 'support', 1, inputTokens, outputTokens),
+    await usageStatement(env, 'support', 1, inputTokens, outputTokens, pricedAs),
   ]);
 }
 
@@ -1665,26 +1923,32 @@ async function supportHelper({ env, actor, params }) {
   const { provider: cfgProvider, model: cfgModel } = await providerConfig(env);
   const provider = isAiProvider(cfgProvider) ? cfgProvider : 'anthropic';
   const model = String(cfgModel ?? ctx.model);
-  const apiKey = keyFor(env, provider);
-  if (!ctx.allowed || !apiKey) {
-    const note = unavailableNote(ctx.reason, Boolean(apiKey));
+  const switcher = await failoverOn(env);
+  let connected;
+  if (switcher) {
+    connected = (await planChain(env, { ai: await aiRow(env) })).anyConnected;
+  } else connected = Boolean(keyFor(env, provider));
+  if (!ctx.allowed || !connected) {
+    const note = unavailableNote(ctx.reason, connected);
     if (note && ctx.reason !== 'paused' && ctx.reason !== 'closed' && ctx.reason !== 'nothing_new') await helperUnavailable(env, conversation, note);
-    return json({ answered: false, reason: apiKey ? ctx.reason : 'not_connected', ...(apiKey ? {} : { error: supportNotConnected(provider) }) });
+    return json({ answered: false, reason: connected ? ctx.reason : 'not_connected', ...(connected ? {} : { error: switcher ? NO_FREE_AI_KEY : supportNotConnected(provider) }) });
   }
   const siteUrl = String(env.APP_ORIGIN ?? '').split(',')[0]?.trim() || 'https://community.theindiefilmcollective.org';
   const turns = helperTurns(ctx.messages);
   if (!turns.length) return json({ answered: false, reason: 'nothing_new' });
-  let result;
-  try {
-    result = await generate(provider, model, apiKey, { system: helperSystemPrompt(ctx, siteUrl), messages: turns, maxTokens: MAX_HELPER_TOKENS, tools: SUPPORT_TOOLS });
-  } catch (e) {
+  const asked = await askAi(env, {
+    feature: 'support', pinned: null, fallback: { provider, model },
+    req: { system: helperSystemPrompt(ctx, siteUrl), messages: turns, maxTokens: MAX_HELPER_TOKENS, tools: SUPPORT_TOOLS },
+  });
+  if (asked.stop) {
     await helperUnavailable(env, conversation, 'The support helper couldn’t answer just now, so a person from the team will reply here.');
-    return json({ answered: false, reason: 'api_error', status: e instanceof AiError ? e.status : undefined }, 502);
+    return json({ answered: false, reason: asked.stop.outcome === 'all_resting' ? 'all_resting' : 'api_error', status: asked.stop.status }, 502);
   }
+  const { result, pricedAs } = asked;
   const reply = readHelperResult(result, siteUrl);
   if (reply.bug) await helperFilesBug(env, conversation, reply.bug);
-  if (reply.text) await addHelperMessage(env, conversation, reply.text, result.usage.inputTokens, result.usage.outputTokens);
-  else await (await usageStatement(env, 'support', 0, result.usage.inputTokens, result.usage.outputTokens)).run();
+  if (reply.text) await addHelperMessage(env, conversation, reply.text, result.usage.inputTokens, result.usage.outputTokens, pricedAs);
+  else await (await usageStatement(env, 'support', 0, result.usage.inputTokens, result.usage.outputTokens, pricedAs)).run();
   if (reply.wantsPerson) await helperUnavailable(env, conversation, HANDOFF_NOTE);
   return json({ answered: Boolean(reply.text), filedBug: Boolean(reply.bug), handedToPerson: reply.wantsPerson });
 }
@@ -1704,6 +1968,8 @@ export const guideRoutes = [
   { method: 'POST', path: '/guide/chat/answer', module: 'guide', allow: member, handler: answerChat },
   { method: 'GET', path: '/guide/chat/status/:id', module: 'guide', allow: anyone, handler: guideChatStatus },
   { method: 'GET', path: '/guide/chats/mine', module: 'guide', allow: anyone, handler: myGuideChats },
+  { method: 'GET', path: '/guide/memory/:id', module: 'guide', allow: anyone, handler: myGuideMemory },
+  { method: 'POST', path: '/guide/memory/forget', module: 'guide', allow: member, handler: forgetGuideMemory },
   { method: 'POST', path: '/guide/run', module: 'guide', allow: superAdmin, handler: runByHand },
   { method: 'POST', path: '/support/chats/:id/helper', module: 'support', allow: member, handler: supportHelper },
 ];

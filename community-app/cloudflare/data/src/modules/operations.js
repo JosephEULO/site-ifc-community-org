@@ -14,10 +14,13 @@
 // - Ending a trashed member's sign-in deletes their data-service sessions (Supabase deleted auth.sessions).
 // - "Stripe connected" in site health means the STRIPE_SECRET_KEY secret is set on the data service (the owner types
 //   secrets into Cloudflare's dashboard), not a Vault id in billing_settings.
-import { anyone, member } from '../policies.js';
+import { anyone, member, superAdmin } from '../policies.js';
 import { forgetFilmStatements } from './films.js';
 import { forgetLiveStatements } from './live.js';
 import { forgetGuideChatsStatements } from './guides.js';
+import { forgetEngagementStatements } from './engagement.js';
+import { forgetChapterStatements } from './chapters.js';
+import { forgetCrewStatements } from './crews.js';
 import { json, readJson, nowIso, HttpError } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { sha256Hex } from '../actor.js';
@@ -178,6 +181,9 @@ async function eraseStatements(env, target) {
     ...forgetFilmStatements(env, target),
     ...forgetLiveStatements(env, target),
     ...forgetGuideChatsStatements(env, target),
+    ...forgetEngagementStatements(env, target),
+    ...forgetChapterStatements(env, target),
+    ...forgetCrewStatements(env, target),
     env.DB.prepare(`update lab_applications set answers = '{"removed": "Deleted with the account"}', reviewer_message = null where profile_id = ?1`).bind(target),
     env.DB.prepare('update lab_application_events set note = null where application_id in (select id from lab_applications where profile_id = ?1)').bind(target),
     del('private_handle_holds'),
@@ -539,6 +545,60 @@ async function saveRetention({ env, actor, request }) {
 }
 
 /**
+ * What one upkeep run deletes, after the trash that is due: one entry per table and rule, shared by runUpkeep (delete)
+ * and previewUpkeep (count). counted: the run records its count in retention_runs (as before; the two tidy-ups of the
+ * upkeep's own bookkeeping are not counted there). Audit lines only when audit_days is set (audit lines written by the
+ * Worker itself, sign-ins, have no `at`, only created_at).
+ */
+export function retentionSweeps(r, now = Date.now()) {
+  const daysAgo = (n) => new Date(now - n * DAY).toISOString();
+  const list = [
+    { key: 'notificationsRead', table: 'notifications', where: 'read_at is not null and created_at < ?1', binds: [daysAgo(r.notifications_read_days)], counted: true },
+    { key: 'notificationsOld', table: 'notifications', where: 'created_at < ?1', binds: [daysAgo(r.notifications_unread_days)], counted: true },
+    { key: 'emails', table: 'email_outbox', where: "status in ('sent', 'cancelled', 'failed') and created_at < ?1", binds: [daysAgo(r.emails_days)], counted: true },
+    { key: 'supportChats', table: 'support_conversations', where: "status = 'closed' and closed_at < ?1", binds: [daysAgo(r.support_days)], counted: true },
+    { key: 'bugReports', table: 'bug_reports', where: "status in ('fixed', 'closed') and updated_at < ?1", binds: [daysAgo(r.bug_reports_days)], counted: true },
+    { key: 'errorReports', table: 'client_errors', where: 'last_at < ?1', binds: [daysAgo(r.client_errors_days)], counted: true },
+    { key: 'stripeEvents', table: 'stripe_events', where: 'received_at < ?1', binds: [daysAgo(r.stripe_events_days)], counted: true },
+    { key: 'trashStubs', table: 'trash_items', where: 'purged_at < ?1', binds: [daysAgo(90)], counted: false },
+    { key: 'upkeepRuns', table: 'retention_runs', where: 'at < ?1', binds: [daysAgo(365)], counted: false },
+  ];
+  if (r.audit_days !== null && r.audit_days !== undefined) {
+    list.push({ key: 'auditLines', table: 'audit_log', where: 'coalesce(at, created_at) < ?1', binds: [daysAgo(r.audit_days)], counted: true });
+  }
+  return list;
+}
+
+/**
+ * The upkeep's dry run (audit M5, the rehearsal): what runUpkeep would remove right now, per table, without changing
+ * anything. Counts only (and the due trash by kind), never names or content. The real run's own counts may differ by
+ * what changes in between, and notifications are counted by both rules (a read notification past 365 days is in both).
+ */
+export async function previewUpkeep(env) {
+  const r = await retentionRow(env);
+  const at = nowIso();
+  const due = (await env.DB.prepare(`select kind, count(*) as n from trash_items where restored_at is null and purged_at is null and purge_after <= ?1
+    group by kind order by kind`).bind(at).all()).results;
+  const wouldRemove = { trash: due.reduce((n, row) => n + Number(row.n), 0) };
+  const rules = [];
+  for (const s of retentionSweeps(r, Date.parse(at))) {
+    const n = Number((await env.DB.prepare(`select count(*) as n from ${s.table} where ${s.where}`).bind(...s.binds).first())?.n ?? 0);
+    wouldRemove[s.key] = n;
+    rules.push({ key: s.key, table: s.table, olderThan: s.binds[0], n });
+  }
+  const { id: _i, updated_by: _u, ...retention } = r;
+  return { at, retention, wouldRemove, trashDueByKind: Object.fromEntries(due.map((row) => [row.kind, Number(row.n)])), rules };
+}
+
+/** GET /upkeep/preview: the dry run, for the Super Admin only. A read: it changes nothing and works while paused. */
+async function previewUpkeepNow({ env, actor }) {
+  return run(async () => {
+    if (!isSuperAdmin(actor)) refuse('Only the Super Admin sees the upkeep preview.');
+    return json(await previewUpkeep(env));
+  });
+}
+
+/**
  * private.run_retention: trash past its 30 days goes for good, then old data under the retention settings, in one
  * batch. The run's counts are written into its retention_runs row inside the same batch with SQLite's changes()
  * (rows each delete removed itself, not rows that went with them, like Postgres's row_count). Answers the counts.
@@ -557,20 +617,10 @@ export async function runUpkeep(env, { byHand = false, actorId = null } = {}) {
     out.push(env.DB.prepare(sql).bind(...binds),
       env.DB.prepare(`update retention_runs set removed = json_set(removed, '$.${key}', changes()) where id = (select max(id) from retention_runs)`));
   };
-  const daysAgo = (n) => ago(n * DAY);
-  sweep('notificationsRead', 'delete from notifications where read_at is not null and created_at < ?1', daysAgo(r.notifications_read_days));
-  sweep('notificationsOld', 'delete from notifications where created_at < ?1', daysAgo(r.notifications_unread_days));
-  sweep('emails', "delete from email_outbox where status in ('sent', 'cancelled', 'failed') and created_at < ?1", daysAgo(r.emails_days));
-  sweep('supportChats', "delete from support_conversations where status = 'closed' and closed_at < ?1", daysAgo(r.support_days));
-  sweep('bugReports', "delete from bug_reports where status in ('fixed', 'closed') and updated_at < ?1", daysAgo(r.bug_reports_days));
-  sweep('errorReports', 'delete from client_errors where last_at < ?1', daysAgo(r.client_errors_days));
-  sweep('stripeEvents', 'delete from stripe_events where received_at < ?1', daysAgo(r.stripe_events_days));
-  out.push(
-    env.DB.prepare('delete from trash_items where purged_at < ?1').bind(daysAgo(90)),
-    env.DB.prepare('delete from retention_runs where at < ?1').bind(daysAgo(365)),
-  );
-  // Audit lines written by the Worker itself (sign-ins) have no `at`, only created_at.
-  if (r.audit_days !== null && r.audit_days !== undefined) sweep('auditLines', 'delete from audit_log where coalesce(at, created_at) < ?1', daysAgo(r.audit_days));
+  for (const s of retentionSweeps(r)) {
+    const sql = `delete from ${s.table} where ${s.where}`;
+    if (s.counted) sweep(s.key, sql, ...s.binds); else out.push(env.DB.prepare(sql).bind(...s.binds));
+  }
   if (byHand) {
     out.push(env.DB.prepare(`insert into audit_log (actor_id, area, action, detail, created_at, at, summary, after)
       select ?1, 'operations', 'upkeep', '{}', ?2, ?2, 'Ran the data upkeep by hand', removed from retention_runs where id = (select max(id) from retention_runs)`).bind(actorId, nowIso()));
@@ -606,5 +656,6 @@ export const operationsRoutes = [
   { method: 'GET', path: '/retention', module: 'operations', allow: member, handler: readRetention },
   { method: 'POST', path: '/retention', module: 'operations', allow: anyone, handler: saveRetention },
   { method: 'POST', path: '/upkeep/run', module: 'operations', allow: anyone, handler: runUpkeepNow },
+  { method: 'GET', path: '/upkeep/preview', module: 'operations', allow: superAdmin, handler: previewUpkeepNow },
 ];
 

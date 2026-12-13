@@ -1,0 +1,302 @@
+# Module switches
+
+Every part of the community that can be turned on or off has a **switch**. Super Admins flip switches in two places, which share the same route and the same audit log:
+
+- the community app, at Admin › Modules;
+- the Super Admin site (`superadmin/`).
+
+The owner's rule (Dec 13, 2026): **every new module or addition ships with a switch in both Super Admin areas, defaulting to a safe state, with tests.**
+
+## The pieces
+
+| What | Where |
+|---|---|
+| The list of switches: id, label, description | `src/core/api/adminStore.ts` (`COMMUNITY_MODULES`) |
+| Switches that start off | `src/core/api/adminStore.ts` (`MODULES_OFF_BY_DEFAULT`) |
+| Level and parent | `src/core/modules/hierarchy.ts` (`HIERARCHY`) |
+| Menu group | `src/core/modules/groups.ts` (`MODULE_GROUPS`) |
+| Catalog that the data service reads | `cloudflare/data/src/moduleCatalog.js` (**generated**, never edit by hand) |
+| Server checks | `cloudflare/data/src/modules.js` (`moduleOn`, `gateOpen`), `cloudflare/data/src/moduleGate.js`, and each module's own reader |
+| Labels and descriptions in other languages | `src/locales/{en,es,fr,pt}/admin.json` → `modules.<id>` |
+
+Switches are stored in the D1 table `community_modules (id, enabled)`. `GET /modules` is public. `POST /admin/modules/:id` is Super Admin only, and each change is audited with before and after values.
+
+## Levels and codes
+
+| Level | Code | What it is |
+|---|---|---|
+| core | `K-` | Always on, no switch. Sign-in, profiles, feed, Spaces, guides, Admin. |
+| module | `M-` | A big area with its own switch. |
+| feature | `F-` | A smaller switch inside a module or a core area (its *parent*). |
+| connector | `C-` | An outside service that needs keys or settings first. |
+| app | `A-` | A satellite site run from here (`app_*` switches). |
+| lab | `L-` | Experiments and new looks. Off until tried. |
+
+A code is the level letter plus the id, for example `M-ROUGH-CUTS`, `F-CHAT-PHOTOS`, `C-TURNSTILE`.
+
+## Adding a module
+
+1. **Pick the id, level and parent.** The parent is a module or a core area (`core_*`).
+2. **Register it.**
+   - Add it to `COMMUNITY_MODULES` with a plain-language label and description.
+   - Add it to `HIERARCHY`. Typing makes a missing entry a type error.
+   - Add it to a group in `MODULE_GROUPS`.
+3. **Choose a safe default.**
+   - Anything new starts **off**: add it to `MODULES_OFF_BY_DEFAULT`, and on the server treat a missing row as off.
+   - Exception: a switch added to a feature that is **already live keeps its current state**. It starts on, either because a missing row reads as on (`moduleOn`) or because a migration seeds the row on. The site must not change when the switch ships.
+4. **Run `pnpm gen:modules`.** This regenerates `moduleCatalog.js`. CI fails while the two disagree.
+5. **Check it on the server.**
+   - For a whole module, add it to `SWITCHES` in `moduleGate.js`. Its routes then answer `404 module_off` while it is off (moderators and the Super Admin still get through).
+   - For a smaller check inside a handler, read it with `moduleOn(env, '<id>')`, or with a literal `community_modules where id = '<id>'` query plus `gateOpen(env, '<id>')`.
+   - Every route declares `module: '<id>'`.
+6. **Hide it in the app** behind `adminStore.isModuleOn('<id>')`.
+7. **Translate it.** Add `modules.<id>.label` and `modules.<id>.description` in all four languages, then run `pnpm check:i18n`.
+8. **Write tests:** switch off → refused or hidden, switch on → works, both in the app and in `cloudflare/data/test`.
+
+## Nested switches (parent off = children off)
+
+A feature or connector whose parent is a **module** folds under that module, which is its *gate* (`gate` in the catalog, `gateOf()` in `hierarchy.ts` and `modules.js`). Core areas and the Grouped-menu group switches are never gates.
+
+- **Enforced everywhere.**
+  - In the app, `adminStore.isModuleOn(child)` is false while the gate is off.
+  - On the data service, `moduleOn`, every gated reader and `moduleGate` treat the child as off.
+- **The child's own setting is never touched.** Switching the parent back on restores exactly what was set. Admin shows the stored setting (`isModuleSwitchOn`, catalog `on`) next to the result (`effective` = own switch AND gate).
+- **A gate with no row** reads as the app reads it: on, unless the module starts off.
+- **In Admin**, children fold out under their parent with an arrow and "3 of 4 on". While the parent is off, they are greyed and held.
+
+## Admin › Modules, "View by"
+
+The same views appear on both sites. The choice is remembered per browser.
+
+1. **Menu group:** the menu layout. With Grouped menu on, each group is a card with its own switch.
+2. **Level:** Core, Modules with their features, Connectors, Apps, Lab, each with codes.
+3. **Status:** On / Off / Needs setup, using `effective`. A feature held by its parent is listed under Off.
+4. **Recently changed:** who switched what and when, with Undo. Undo uses the same audited route.
+5. **Not on (n)**: one list of every switch that is not in effect.
+   - **Sorted:** needs setup first, then switched off, then off because its module is off.
+   - **Each row shows** the level, the menu group, and who last turned it off and when.
+   - **Turn on** uses the same audited route. For a feature held by its module, it turns the module on, after naming the other features that come back with it.
+
+## App switches (`app_*`)
+
+Satellite sites (festivals, member cards, Studio, IndieMDb) each have an `app_*` switch at level `app`. While one is off, the data service refuses requests that come from that app's origin with `403 app_off` (`cloudflare/data/src/apps.js`). Calls made server-to-server carry no Origin, so the caller names itself with the header `X-IFC-App`:
+
+| Caller | Header to send on every call to the data service |
+|---|---|
+| Studio Worker (`ifc-production`, through `COMMUNITY_API_URL`) | `X-IFC-App: studio` |
+| Card API (`ifc-card-api`, through its service binding) | `X-IFC-App: member_cards` |
+| Festivals, IndieMDb (when they call server-to-server) | `X-IFC-App: festivals` / `X-IFC-App: indiemdb` |
+
+The header can only cut a caller off, never give it more access, so it needs no secret. An unknown value is ignored. `/health` always answers.
+
+## Chapter directory by place (`chapter_directory`, `F-CHAPTER-DIRECTORY`) and gap hints (`chapter_gap_hints`, `F-CHAPTER-GAP-HINTS`)
+
+Both are features under **chapters**, so they are off while chapters is off.
+
+**Hubs are automatic.** Nothing links one chapter to another by hand: there is no parent column. Every chapter is placed from its own areas (`chapter_areas`, Admin › Chapters), by `src/core/chapters/directory.ts`:
+
+| Area | The chapter is |
+|---|---|
+| country only (no region, no city) | that country's **countrywide chapter** |
+| country and region, no city | that region's **statewide chapter** |
+| a city | a local chapter in that city's region |
+
+A chapter with areas in several places is listed under each, once per place. A chapter with no area yet is listed under "More chapters".
+
+- **`chapter_directory`** starts **on**.
+  - **On:**
+    - The Chapters page lists Country (localised name) → Region → chapters. Regions fold on phones.
+    - A city chapter shows a breadcrumb (United States › New Jersey). Each step links to the chapter that covers that place, or to the place on the directory.
+    - A countrywide or statewide chapter lists the **Local chapters here** that fall inside it, with members and open or closed.
+  - **Off:** the plain list of chapters, as before.
+  - This is presentation only: the data service already sends each chapter's areas, and nothing is refused.
+- **`chapter_gap_hints`** starts **off** (lab-style; a missing row reads as off on the server).
+  - **On:** `GET /chapters/gaps` gives the top 10 places (city, or region when a member gave no city) where members' places are covered by no live chapter. It returns **counts only, never names**.
+  - **Who sees it:** the Super Admin and chapter coordinators only. Everyone else gets `403`, and `404 module_off` while off.
+  - **Not counted:** members who hide their location (`show_location = 0`), and deleted, binned, demo and AI accounts.
+  - The Chapters page shows the counts to those people only.
+- **Tests.** Made-up places only (country `ZZ`, Testlandia, Teststate, Testcity):
+  - `cloudflare/data/test/chapter-gaps.test.mjs`;
+  - `src/features/chapters/chapterDirectory.ui.test.tsx`.
+## Chapter Archive and Restore (`chapter_archive_ui`)
+
+A feature under **Chapters**. It starts **off**. On, Admin › Chapters shows **Archive** (with a confirm) in place of **Remove**; an archived chapter is marked **Archived** with a **Restore** button, and its other controls are hidden until it is restored. Off, Admin › Chapters shows **Remove** as before. Either way the data service only archives (`POST /chapters/:id/archive`, `/restore`, and the older `/remove`; migration `0033_chapter_archive.sql`): members, coordinators, the Room, posts and events are kept. Super Admin only, and each change is in the Audit log. Tests: `src/features/admin/chapterArchive.ui.test.tsx`, `src/core/chapters/chapters.test.ts`.
+
+## Chapter Rooms (`chapter_rooms`, `F-CHAPTER-ROOMS`)
+
+A feature under **chapters**. It starts **on** (the owner approved Rooms for every chapter), and a missing row reads as on. Every chapter gets its own Room, linked through `chapters.space_id`. The data service handles it all (`src/modules/chapters.js`); there is no migration.
+
+- **New chapters.** When the Super Admin adds a chapter without picking a Space, its Room is made and linked straight away.
+  - **Name:** the chapter's name. **Address:** the chapter's subdomain, or with `-2`, `-3`… if that is taken.
+  - **Private.** It shows in the Rooms list only to the chapter's members, its coordinators and the Super Admin, and everyone else reaches it through the chapter. This is because chapters start closed: a Room open to all members would show a closed chapter to everyone.
+  - **Room features.** Activity, Events, Members and Discussions are on. Welcome, Resources, Rough Cuts, Challenges, Casting & Jobs, Live, Room chat and Showcase are off: no `space_modules` rows, so each reads its own default.
+- **Coordinators** (later "Chapter Producers") moderate the Room. Removing one takes away only what the role added.
+- **Joining the chapter joins the Room, and leaving leaves it.** A coordinator who leaves the chapter's members keeps moderating until they step down. The Room can't be joined directly. `chapterWriteRefusal` is unchanged.
+- **Archiving** keeps the Room, its posts and the link. Restoring brings the chapter back with the same Room.
+- **Off:** new chapters get no Room, and joining or leaving a chapter doesn't change Rooms. Rooms already made stay.
+- **Existing chapters:**
+  - `GET /chapters/rooms/backfill` (Super Admin) is a **dry run**. It lists each live chapter without a Room, with the Room it would make and its moderator and member counts. It writes nothing.
+  - `POST /chapters/rooms/backfill` makes them. It is **idempotent**: chapters that already have a `space_id` are skipped, and each link is only written while the chapter still has none. Archived chapters (the NYC chapter among them) are left alone. Each Room is logged ("Created the Room for the X chapter").
+- **In Admin › Chapters**, "Rooms for chapters" runs the same two steps with one click each: **Check chapters without a Room** shows the dry run (each Room with its moderator and member counts), and **Create n Rooms** runs the backfill. Super Admin only. Shown while `chapter_rooms` is on.
+- **The preview** (mock backend) doesn't make Rooms; the data service does.
+- **Tests.** `cloudflare/data/test/chapter-rooms.test.mjs`, with made-up chapters only.
+
+## Chapter auto-join (`chapter_auto_join`, `F-CHAPTER-AUTO-JOIN`)
+
+A feature under **chapters**. It starts **off**: a missing row reads as off on the server, and it is in `MODULES_OFF_BY_DEFAULT`. Migration `0036_chapter_auto_join.sql` adds `chapter_placements`, with one row per member and chapter, ever.
+
+- **When it runs.** When a member saves their **own** place (`POST /places/:id`), and when they **finish sign-up** with a place already given. Staff correcting someone's place doesn't place them.
+- **Where to.** The most local live chapter whose areas cover the place: **city**, then **state or region**, then **country**. Ties go to Admin's order. The match uses the existing `placeInArea` (the one chapter area matcher on the server, the same rule as the app's directory), with `areaFit` for how close each area is.
+- **Never placed:**
+  - members who hide their location;
+  - deleted, binned, demo and AI accounts;
+  - an **archived** chapter (NYC stays archived).
+- **Open or closed:**
+  - **Open:** the member joins it, and its Room under `chapter_rooms`. They get one notification ("You've joined X. Switch or leave anytime."), and the placement is logged.
+  - **Closed:** it is kept as a **suggestion** and logged. The member sees "Suggested for you: X" only once it opens, because a closed chapter isn't shown to members.
+- **Never twice.** A member is placed in a given chapter at most once, so **leaving is respected** and isn't undone by a later move.
+- **The notice** on the Chapters page offers **Switch to Y** for each other open chapter covering their place, **Leave X**, and **Close this note**. Each takes one click. `POST /chapters/:id/switch` is a plain leave plus join.
+- **No backfill.** `GET /chapters/auto-join/dry-run` (Super Admin) returns, per chapter, how many existing members **would join** or **would be suggested** it, plus how many hide their location, have no chapter or are already placed. Counts only; it writes nothing.
+- **Tests.** `cloudflare/data/test/chapter-auto-join.test.mjs` and `src/features/chapters/chapterAutoJoin.ui.test.tsx`. They use made-up places only (the region "Testlandia").
+
+## Chapter leadership (`chapter_roles`, `F-CHAPTER-ROLES`) and leadership calls (`chapter_leadership_calls`, `F-CHAPTER-LEADERSHIP-CALLS`)
+
+Both are features under **chapters**, and both start **off** (a missing row reads as off on the server). Migration `0037_chapter_roles.sql` adds settings, applications, terms and call markers. The server side is in `cloudflare/data/src/modules/chapterRoles.js`.
+
+- **Roles.** Four per chapter, with plain titles: **Chapter Producer, Events Producer, Outreach Producer, Challenge Producer**.
+  - The titles live in `chapter_role_settings`. The Super Admin renames them in Admin › Chapters, with no code change. A title left as it started shows in each member's language; a renamed one shows as written.
+  - The **Chapter Producer is the existing chapter coordinator role** (`chapter_coordinators`), not a second one. Approving one makes them a coordinator, who moderates the chapter's Room. Stepping down, an expired term, or Admin removing the coordinator ends both.
+- **Applying.** A member of the chapter (taking part in it) applies with a short "why you" note (10–600 characters), their availability, and the **Chapter Leadership Agreement**. The agreement is a draft for owner review: `docs/chapters/leadership-agreement.md`. The accepted version is stored with each application. One pending application per role.
+- **Deciding: the Super Admin only** (owner rule).
+  - The routes `/admin/chapter-leadership/*` are `superAdmin`. Coordinators and Chapter Producers (the chapter's own included), Room moderators and site moderators get **403**.
+  - The approve and decline controls exist only in Admin › Chapters, which is the Super Admin's.
+  - Each decision is audited with the Super Admin as the actor, and the applicant gets a notification.
+- **Terms.** 6 months by default (`term_months`), up to **2 people per role** (`per_role`).
+  - The daily job (`chapter-roles` on `0 9 * * *`) sends one reminder `remind_days` (30) before a term ends, then ends expired terms.
+  - **Step down** is one click.
+- **Leadership calls.** "Active member" means a member of the chapter whose session was used in the last 90 days, or who posted or commented in the last 90 days. Sessions roll forward 30 days when used, so this is "expires later than 60 days ago".
+  - At **15** active members (`call_producer_at`), the chapter page shows "*{Chapter} · Chapter leadership* — This chapter is looking for a Chapter Producer — step in?" while nobody holds the role.
+  - At **30** (`call_others_at`), the Events, Outreach and Challenge Producer roles open the same way.
+  - Members get **one notification per threshold, ever** (`chapter_role_calls`). A chapter that dips below and comes back isn't announced again.
+  - Calls are checked when someone joins, when the panel is read, and daily. They need `chapter_roles` on too.
+- **Wording.** No "crew" in this feature's wording. `src/features/chapters/leadershipWording.test.ts` checks the en strings and the agreement.
+- **Tests.**
+  - `cloudflare/data/test/chapter-roles.test.mjs`, including the 403 checks and the audited approver.
+  - `src/features/chapters/chapterLeadership.ui.test.tsx`.
+  - They use made-up chapters only.
+
+## New profile banner (`profile_banner_v2`)
+
+A feature under **Profiles and accounts**, in the **You** group. It starts **off**: a missing row reads as off, and it is in `MODULES_OFF_BY_DEFAULT`. Off, the profile shows the old banner exactly as before. Migration `0038_profile_banner.sql` adds nullable columns to `profiles`; null means the default.
+
+- **Crop and overlay** (`banner_zoom` 100–250, `banner_x` / `banner_y` 0–100, `banner_overlay` 0–100; `picture_zoom` 100–250, `picture_x` / `picture_y` 0–100). The defaults are banner 100/50/30/100 and picture 100/50/50.
+  - `POST /profile/banner-look` saves them for **the profile's owner only**; staff are refused.
+  - Every value is rounded and clamped into its range, and `null` puts the default back. The migration's checks hold the same ranges.
+  - The images themselves still go through the picture upload and its checks.
+- **Featured badge** (`featured_badge`). It is either `ambassador`, while the member is one, or a badge they earned **and pinned** that shows now. It is checked when saved and again when the profile is read, so a badge they unpin or lose is simply not featured; the first one they show takes its place.
+- **Title** (`title`). Optional plain text, trimmed, at most 40 characters, edited in Edit profile (`POST /profile/save`; a save that doesn't send it keeps it, and an empty one clears it). The meta line is "<title> · since <year>" when it is set, otherwise "Member since <year>".
+- **Member since** (`member_since_year`, migration `0042_member_since.sql`). Nullable; null means the year they joined. The year shows on the meta line in place of the join year.
+  - `POST /profile/member-since { member, year }` is for **the Super Admin only**, for any member; members get 403, even for themselves.
+  - The year is a whole number from 2000 to the current year. The migration checks the lower bound; the data service checks both.
+  - Each change goes in the audit log with the Super Admin as the actor. The Super Admin sets it from the banner's ⋯ (Member since year…) or the member's profile editor.
+- **On a phone** (under 640px, `iPhone.dc.html`). The banner is compact, so the tabs show on the first screen:
+  - a 120px rounded banner, with the 76px picture overlapping it;
+  - one small action beside the picture (Invite, or Connect and Message); the staff links (Edit, Banner and picture) move into ⋯;
+  - small badge pills, the roles on one line, and place, title and year on one muted line;
+  - the link tiles in one row that scrolls sideways;
+  - the online dot only, with no "Online now" line.
+  The profile tabs are one row that scrolls sideways. SparkScore starts as one line and opens to the full card on tap. The Overview's Links card is hidden, because the banner row shows the same links. Wider screens are unchanged.
+- **`GET /profile-page/:handle`** adds `title`, `member_since_year`, `banner_look` and `banner_badges` (`{ featured, all }`) to a full profile only.
+- **Tests.** `cloudflare/data/test/profile-banner.test.mjs`, `src/features/profiles/profileBannerV2.ui.test.tsx` and `src/features/profiles/profileBannerPhone.ui.test.tsx`, with made-up people only.
+## Chapter elections (`chapter_elections`, `F-CHAPTER-ELECTIONS`)
+
+A feature under **chapters** that starts **off**. The server also needs `chapter_roles` on: nested switches are one level deep, so the catalog parent is `chapters` and `chapterElectionsOn` checks `chapter_roles` too. Migration `0039_chapter_elections.sql` (additive) adds openings, offers, the voter list and the tallies. The server side is in `cloudflare/data/src/modules/chapterElections.js`.
+
+- **Off:** the Super Admin picks among applicants, as before.
+- **Applying.** The first application for a role opens an *opening*. Applications stay open `apply_days` (7). Meanwhile the Super Admin marks who is **eligible**. Approving directly is refused while a role is filled by election.
+- **After applications close** (the daily job):
+  - 1 eligible candidate: they get the role.
+  - 2 eligible and 2 free places: both are offered to co-produce. Both accept: no election. Either declines: the chapter votes.
+  - 3 or more: the chapter votes.
+- **Voting.** Lasts `vote_days` (7).
+  - Voters are members of the chapter who are active (the same 90-day signal as leadership calls) and whose accounts are at least `voter_min_age_days` (30) old. Candidates can vote.
+  - One vote each. Voters get one notice when voting opens, and one reminder in the last 24 hours if they haven't voted.
+  - The ballot shows each candidate's name, craft and "why you" note.
+- **Secret ballot.** It is secret by design, not by a rule.
+  - `chapter_election_voters` holds only *who has voted* (opening, profile; no candidate, no time).
+  - `chapter_election_tallies` holds only *counts* (opening, candidate, votes; no voter).
+  - Nothing links the two: not the API, not Admin, not the audit. The audit says only "Voted in the … election", and after closing it records the final tallies.
+  - While voting, Admin sees only how many have voted.
+- **Result: the Super Admin confirms.**
+  - The top candidate wins on confirmation. The runner-up (a clear second) is offered co-producing if a place is free.
+  - A tie: the tied candidates are offered to co-produce. If one declines, the Super Admin decides.
+  - Fewer than `min_votes` (3) votes: the Super Admin decides.
+- **Super Admin only.** Mark eligible, the openings list and confirm are `superAdmin` routes; everyone else gets 403. The controls exist only in Admin › Chapters.
+- **Settings.** The four numbers are in Admin › Chapters next to the leadership settings.
+- **Agreement.** It adds a fourth point for candidates: no buying votes, no gifts, no pressure (version `2026-12-13-draft.2`).
+- **Activity.** Anyone who can call the API has a live session, so the activity rule mostly decides who gets the notices. Voting itself also checks the account's age and membership.
+- **Preview.** The preview doesn't run elections: its daily job lives on the data service. There, the Super Admin approves directly.
+- **Tests.**
+  - `cloudflare/data/test/chapter-elections.test.mjs` covers ballot secrecy, the eligibility cutoffs, the tie, low turnout and the 403s.
+  - `src/features/chapters/chapterElections.ui.test.tsx` covers the app.
+
+## Chapter part F: production guide, partner venues, chapter vs chapter, monthly meetup
+
+Four features under **chapters**, each with its own switch that starts **off** (a missing row reads as off). Migration `0041_chapter_part_f.sql` is additive. "The chapter's Producers" means its coordinators (the Chapter Producer role) always, and its Events, Outreach and Challenge Producers while `chapter_roles` is on.
+
+- **Production guide** (`chapter_production_guide`, `F-CHAPTER-PRODUCTION-GUIDE`; `cloudflare/data/src/modules/chapterLocal.js`).
+  - Entries come in four kinds: film office & permits, gear rental, labs, and locations & venues. Each has a name, link, area and note.
+  - Members of the chapter suggest entries, up to 10 waiting at a time. The chapter's Producers and the Super Admin approve or decline them. Everyone else gets 403.
+  - Everyone who can see the chapter sees approved entries.
+  - The **area** (free text) is shown only to signed-in members of the chapter, its Producers and the Super Admin. Everyone else gets `area: null`.
+- **Partner venues** (`chapter_venues`, `F-CHAPTER-VENUES`; `chapterLocal.js`).
+  - Each card has a name, address, kind, notes and a contact link (https or mailto).
+  - The chapter's **Events Producer** and the Super Admin keep them. Everyone else gets 403.
+  - In the event form for a chapter's Room, its keepers can pick a venue to fill the event's location. Nothing else about events changes.
+- **Chapter vs chapter** (`chapter_challenges_vs`, `F-CHAPTER-CHALLENGES-VS`; `chapterChallenges.js`).
+  - **Marking a challenge:** only the Super Admin can mark a challenge inter-chapter.
+  - **Which chapter an entry counts for:** the entrant's most local joined chapter, meaning the best area fit for their place, otherwise the first one they joined. It is written once, when the entry is first made, and **never moves**.
+  - **The leaderboard** (`GET /challenges/:id/chapter-board`) shows chapter names and counts. It never shows members' names, except entrants who ticked "Show my name on the chapter leaderboard". Editing an entry without the box keeps their choice.
+  - **Managing a chapter's entries:** the chapter's **Challenge Producer** and the Super Admin can take an entry out of the count or count it again. Everyone else gets 403.
+- **Monthly meetup** (`chapter_meetup_rhythm`, `F-CHAPTER-MEETUP-RHYTHM`; `chapterMeetups.js`).
+  - **The rule:** one per chapter, set by the **Events Producer** and the Super Admin. It names the 1st to 4th or last weekday of the month, a local time in the chapter's time zone, a title, and a venue or a place.
+  - **The daily job** (`chapter-meetups` on `0 9 * * *`): makes each date in the next 30 days an **ordinary event** (kind meetup, approved) in the chapter's Room. RSVPs and "who's coming" are the existing event ones. Chapters without a Room are skipped.
+  - **Never two events for the same date:** `chapter_meetup_occurrences` has one row per chapter and date as its primary key. That row is written in the same batch as the event, so a second or concurrent run fails on the key and rolls the event back too.
+  - **Reminders:** members who are going get one reminder about a day before. The occurrence is claimed first, so a reminder is sent only once.
+  - **Off:** no new dates and no reminders. Events already made stay. Removing the rule or pausing it does the same.
+  - Changing a rule leaves dates already made as they are.
+- **Preview:** the guide, venues and the meetup rule work in the preview. Meetup dates and the chapter leaderboard come from the data service only.
+- **Tests:** `cloudflare/data/test/chapter-part-f.test.mjs` covers permissions and 403s, the area rule, the frozen chapter, names only when chosen, the date maths across daylight saving, the idempotent job (including concurrent runs), reminders and switching off. App tests are `src/features/chapters/chapterPartF.ui.test.tsx` and `chapterBoard.ui.test.tsx`. Made-up chapters only.
+
+## The CI tests that hold it together
+
+| Test | What it fails on |
+|---|---|
+| `src/core/modules/catalog.sync.test.ts` | `moduleCatalog.js` differs from the app's definitions, or a parent doesn't exist. Fix with `pnpm gen:modules`. |
+| `cloudflare/data/test/module-catalog.test.mjs` | A route's `module:` is a switch that no server code reads, or isn't a switch at all and isn't listed as infrastructure. |
+| `cloudflare/data/test/module-gate.test.mjs` | The modules in `moduleGate.js` stop answering `module_off` while off. |
+| `cloudflare/data/test/nested-switches.test.mjs` and `src/core/modules/nested.test.ts` | Parent off doesn't turn a child off, or changes the child's own setting. |
+| `src/features/admin/modulesViews.ui.test.tsx` and `superadmin/src/views.test.tsx` | The views, fold-outs and held children break on either site. |
+
+## Consistent phone and tablet layout (`mobile_layout_v2`)
+
+A lab switch (`L-MOBILE-LAYOUT-V2`) in the **Staff & site** group, with no parent. It starts **off**: it is in `MODULES_OFF_BY_DEFAULT`, and the catalog has `defaultOn: false`. It comes from the mobile audit (`docs/audits/mobile-2026-12-13`), which the owner approved on Dec 13, 2026.
+
+- **How it works.** `MobileLayoutController` (`src/core/layout/mobileV2.ts`) puts `data-m2="on"` on `<html>`, plus:
+  - `data-m2-page`: `home`, `messages` or `other`;
+  - `data-m2-typing`: set while focus is in a text field.
+
+  The rules are in `styles.css` under `[data-m2]`. The shared pieces only add class names, and those classes do nothing while the switch is off, so the site is unchanged until it is switched on. Theme and accent tokens are not touched.
+- **The shared pieces:**
+  - **Page titles** (`.ifc-page-title`, on `PageHeader` and the studio `PhotoHeader`): 32px on a phone, 40px on a tablet, 48px on a computer.
+  - **Hero** (`Hero`, `.ifc-hero`): at most 220px tall on a phone and 300px on a tablet. The intro is kept to two lines and the actions to one line. With no picture there is no empty block, and with nothing at all it renders nothing.
+  - **ChipRow** (`ChipRow`, `.ifc-chip-row`, also on `TabList` and `StudioTabs`): one line that scrolls sideways, with an edge fade. The chosen chip is kept in view.
+  - **Button sizes** (`Button`/`ButtonLink`/`ButtonAnchor` `size`, or `.ifc-btn-sm/md/lg`): 36, 44 and 52px. The studio `goldButton`/`outlineButton` are 44px and `smallOutline` is 36px.
+  - **Hit area** (`.ifc-hit`): a 44pt tap target drawn around the element, so the visuals stay the same size. Tabs and chips in a `ChipRow` are 44px tall themselves.
+  - **Chat button** (`.ifc-chat-fab`):
+    - it sits above the tab bar;
+    - `#main` keeps room for it at the foot of every page;
+    - while the chat window is closed, it is hidden in Messages and while you type.
+  - **Tablet** (40rem–64rem, so an upright iPad mini): `.ifc-grid-2` gives two columns, and `.ifc-reading` gives a centred 680px column.
+  - **Live now**: a 48px strip on every page except Home, which keeps the full card.
+- **Tests:** `src/core/layout/mobileLayoutV2.ui.test.tsx`.

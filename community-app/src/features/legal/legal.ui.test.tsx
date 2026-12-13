@@ -12,6 +12,7 @@ import { publicText } from '@/core/legal/publicText';
 
 globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
 const W = { timeout: 5000 };
+const SLOW = { timeout: 20000, interval: 100 };
 function renderAt(path: string, accountId: string) {
   useSession.setState({ accountId });
   const router = createMemoryRouter(routes, { initialEntries: [path] });
@@ -76,7 +77,7 @@ describe('Legal policies module (built switched off, 2026-11-20)', () => {
     expect(within(footer).getByRole('link', { name: 'Account Deactivation & Deletion' })).toHaveAttribute('href', '/account-deletion');
   });
 
-  it('switched on: Join needs the unticked Terms box, for email and for Google', { timeout: 30000 }, async () => {
+  it('switched on: Join needs the unticked Terms box, for email and for Google', { timeout: 45000 }, async () => {
     adminStore.setModule('legal_policies', true);
     const user = userEvent.setup();
     const router = renderAt('/join', 'visitor');
@@ -86,7 +87,7 @@ describe('Legal policies module (built switched off, 2026-11-20)', () => {
     expect(within(box.closest('div')!.parentElement!).getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute('href', '/privacy-policy');
 
     await user.click(screen.getByRole('button', { name: /Google/ }));
-    expect(await screen.findByText('Tick the box to accept the Terms of Service before you continue.')).toBeInTheDocument();
+    expect(await screen.findByText('Tick the box to accept the Terms of Service before you continue.', undefined, W)).toBeInTheDocument();
 
     await user.type(screen.getByLabelText('First name'), 'Ana');
     await user.type(screen.getByLabelText('Last name'), 'Ruiz');
@@ -96,9 +97,11 @@ describe('Legal policies module (built switched off, 2026-11-20)', () => {
     expect(router.state.location.pathname).toBe('/join');
 
     await user.click(box);
-    expect(screen.queryByText('Tick the box to accept the Terms of Service before you continue.')).not.toBeInTheDocument();
+    await vi.waitFor(() => expect(box).toBeChecked(), W);
+    await vi.waitFor(() => expect(screen.queryByText('Tick the box to accept the Terms of Service before you continue.')).not.toBeInTheDocument(), W);
     await user.click(screen.getByRole('button', { name: /Create/ }));
-    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/welcome'), W);
+    // Making the preview account, recording the acceptance and the guided-setup redirect can take several seconds under a loaded CI runner.
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/welcome'), SLOW);
     expect(pendingAcceptance()).toBeNull(); // the preview records it straight away
   });
 

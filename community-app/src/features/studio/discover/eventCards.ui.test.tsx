@@ -3,7 +3,7 @@
 import { render, screen, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { routes } from '@/app/router';
 import { adminStore } from '@/core/api/adminStore';
 import { MODULES_OFF_BY_DEFAULT } from '@/core/api/adminStore';
@@ -17,10 +17,12 @@ function renderAt(path: string) {
   render(<QueryClientProvider client={new QueryClient()}><RouterProvider router={router} /></QueryClientProvider>);
 }
 const W = { timeout: 5000 };
+// A fixed clock: the sample events are dated (Nov 19 to Dec 12, 2026), so "upcoming" must not depend on today.
+const NOW = new Date('2026-12-01T12:00:00Z');
 
 describe('event cards and the date box with the year', () => {
-  beforeEach(() => useSession.setState({ accountId: 'member' }));
-  afterEach(() => adminStore.setModule('event_cards', false));
+  beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'], now: NOW }); useSession.setState({ accountId: 'member' }); });
+  afterEach(() => { vi.useRealTimers(); adminStore.setModule('event_cards', false); });
 
   it('is its own switch, off to start, in the Meetups group', () => {
     expect(MODULES_OFF_BY_DEFAULT.has('event_cards')).toBe(true);

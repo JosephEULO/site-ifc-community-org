@@ -62,12 +62,12 @@ function LabPageClassic() {
   return (
     <div className="flex flex-col gap-12">
       {/* i18n-ignore: "Indie Film Lab" is a name, the same in every language */}
-      <HeroBanner banner={banner} shade={bannerShade(banner)} hero={hero} label="Indie Film Lab" showAdminNotes={isSuperAdmin(viewer)} className="min-h-[380px] w-full border border-line sm:letterbox sm:min-h-0">
-        <div className="absolute inset-0 flex flex-col justify-end gap-4 p-6 sm:p-10">
+      <HeroBanner banner={banner} shade={bannerShade(banner)} hero={hero} label="Indie Film Lab" showAdminNotes={isSuperAdmin(viewer)} className="ifc-hero ifc-hero-flow min-h-[380px] w-full border border-line sm:letterbox sm:min-h-0">
+        <div className="ifc-hero-body absolute inset-0 flex flex-col justify-end gap-4 p-6 sm:p-10">
           <p className="label-caps text-tungsten">{t('LabPage.eyebrow')}</p>
           {/* i18n-ignore: the Lab's name */}
           <h1 className="font-display text-5xl leading-[1.02] sm:text-7xl">Indie Film <em className="text-tungsten">Lab</em></h1>
-          <p className="max-w-xl text-text/85">{t('LabPage.intro')}</p>
+          <p className="ifc-hero-intro max-w-xl text-text/85">{t('LabPage.intro')}</p>
           <StatusPanel status={viewer.labApplication} signedIn={Boolean(viewer.member)} staff={labStaff} />
         </div>
       </HeroBanner>

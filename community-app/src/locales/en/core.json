@@ -285,7 +285,8 @@
     "sectionMax": "{{section}} holds at most {{max}} items.",
     "required": "{{section}}, item {{n}}: {{field}} is required.",
     "itemProblem": "{{section}}, item {{n}}: {{problem}}",
-    "handleReserved": "That handle is reserved. Try another."
+    "handleReserved": "That handle is reserved. Try another.",
+    "titleLong": "Keep your title to 40 characters or fewer."
   },
   "ProfileSections": {
     "unreadable": "The layout couldn’t be read. Try again.",

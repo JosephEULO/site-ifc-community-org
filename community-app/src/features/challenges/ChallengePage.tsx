@@ -9,6 +9,7 @@ import {
 import { Avatar, Button, ButtonLink, Card, EmptyState, ErrorList, fieldLabelClass, inputClass, Notice, Skeleton } from '@/design-system';
 import { ChallengeFormDialog } from './ChallengeFormDialog';
 import { CrewEnterAs, CrewOnEntry } from '@/features/crews/CrewEnterAs';
+import { ChapterBoard, InterChapterToggle, ShowOnBoardBox } from '@/features/chapters/ChapterBoard';
 import { useT } from '@/core/i18n';
 import { ChallengesGate, kindLabel, PhaseBadge, PlainText, useChallenges, when } from './ChallengeParts';
 
@@ -43,6 +44,7 @@ export function ChallengePage() {
               {c.brief && <section aria-labelledby="ch-brief" className="flex flex-col gap-2"><h2 id="ch-brief" className="font-display text-2xl">{t('ChallengePage.brief')}</h2><PlainText text={c.brief} /></section>}
               {c.rules && <section aria-labelledby="ch-rules" className="flex flex-col gap-2"><h2 id="ch-rules" className="font-display text-2xl">{t('ChallengePage.rules')}</h2><PlainText text={c.rules} /></section>}
               <Gallery challenge={c} entries={entries.data ?? []} loading={entries.isLoading} />
+              <ChapterBoard challenge={c} />
             </div>
             <aside className="flex flex-col gap-6">
               <Calendar challenge={c} />
@@ -109,6 +111,8 @@ function EntryForm({ challenge: c, mine }: { challenge: Challenge; mine: Challen
   const [rights, setRights] = useState(Boolean(mine));
   // Independent Crews: a crew's Producer or a Co-lead can enter for the crew.
   const [crewId, setCrewId] = useState(mine?.crew?.id ?? '');
+  // Chapter vs chapter: whether the entrant's name shows on the leaderboard (left out until touched, so it keeps their choice).
+  const [showOnBoard, setShowOnBoard] = useState<boolean | undefined>(undefined);
   const [errors, setErrors] = useState<string[]>([]);
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -119,7 +123,7 @@ function EntryForm({ challenge: c, mine }: { challenge: Challenge; mine: Challen
       <form className="flex flex-col gap-3" onSubmit={async (e) => {
         e.preventDefault();
         setBusy(true);
-        const r = await submitChallengeEntry(viewer, c.id, { title, logline, credits, filmUrl, scriptFile, rightsConfirmed: rights, crewId });
+        const r = await submitChallengeEntry(viewer, c.id, { title, logline, credits, filmUrl, scriptFile, rightsConfirmed: rights, crewId, ...(showOnBoard !== undefined ? { showOnChapterBoard: showOnBoard } : {}) });
         setBusy(false);
         setErrors(r.ok ? [] : r.errors); setSaved(r.ok);
         if (r.ok) { setScriptFile(null); void refresh(); }
@@ -140,6 +144,7 @@ function EntryForm({ challenge: c, mine }: { challenge: Challenge; mine: Challen
           <input type="checkbox" checked={rights} onChange={(e) => setRights(e.target.checked)} className="mt-1" />
           <span>{script ? t('EntryForm.rightsScript') : t('EntryForm.rightsFilm')}</span>
         </label>
+        <ShowOnBoardBox challenge={c} value={showOnBoard} onChange={setShowOnBoard} />
         {script && <p className="text-xs text-muted">{t('EntryForm.scriptPrivacy')}</p>}
         <ErrorList errors={errors} />
         {saved && <Notice tone="success">{t('EntryForm.saved')}</Notice>}
@@ -277,6 +282,7 @@ function StaffBar({ challenge: c, onEdit }: { challenge: Challenge; onEdit: () =
           if (!r.ok) return setErrors(r.errors);
           void refresh(); void navigate('/challenges');
         }}>{t('common:remove')}</Button>
+        <InterChapterToggle challenge={c} onChanged={() => void refresh()} />
       </div>
       {closed && !c.resultsPublished && <p className="text-xs text-muted">{t('StaffBar.awardsHint')}</p>}
       {closed && c.resultsPublished && !isScript(c) && <p className="text-xs text-muted">{t('StaffBar.takeDownHint')}</p>}

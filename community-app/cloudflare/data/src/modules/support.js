@@ -15,6 +15,7 @@ import { auditStatement } from '../audit.js';
 import { demoOn } from '../profiles.js';
 import { byIds } from '../posts.js';
 import { Problems, btrim, chars } from '../rules/profile.js';
+import { gateOpen } from '../modules.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -87,7 +88,11 @@ const chatBinds = (actor) => [actor.id, canModerate(actor) ? 1 : 0];
 /** BUG_SELECT: every bug_reports column with reporter:profiles!bug_reports_reporter_id_fkey(display_name). */
 async function bugRows(env, actor, rows) {
   const who = await names(env, actor, rows.map((r) => r.reporter_id));
-  return rows.map((r) => ({ ...r, filed_by_helper: r.filed_by_helper === 1, reporter: r.reporter_id ? who.get(r.reporter_id) ?? null : null }));
+  const shots = new Map();
+  for (const s of await byIds(env, 'select bug_id, path from bug_report_screenshots where bug_id in ({ids}) order by position', rows.map((r) => r.id))) {
+    shots.set(s.bug_id, [...(shots.get(s.bug_id) ?? []), s.path]);
+  }
+  return rows.map((r) => ({ ...r, filed_by_helper: r.filed_by_helper === 1, reporter: r.reporter_id ? who.get(r.reporter_id) ?? null : null, screenshots: shots.get(r.id) ?? [] }));
 }
 
 /** The bug_reports read rule ("your own bug reports, or all for the support team"), as SQL. */
@@ -237,11 +242,17 @@ async function inbox({ env, actor }) {
 // Bug reports ---------------------------------------------------------------------------------------------------
 
 const SCREENSHOT = /^bug\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(webp|png|jpg)$/;
+/** Screenshots on the Report a Bug form (switch bug_screenshots, off until its row says 1): up to 3 images the media
+ *  Worker stored as post images in the reporter's own folder (post-images/{reporter}/{file}). */
+const MAX_SHOTS = 3;
+const shotPath = (owner, p) => typeof p === 'string' && p.startsWith(`${owner}/`) && /^[0-9a-f-]{36}\/[A-Za-z0-9_-]{8,64}\.(webp|gif|png|jpg|jpeg)$/.test(p);
+const screenshotsOn = async (env) => (await env.DB.prepare("select enabled from community_modules where id = 'bug_screenshots'").first())?.enabled === 1
+  && (await gateOpen(env, 'bug_screenshots'));
 
 /** public.file_bug_report, as a member files it (the helper's path waits for the helper to move): answers the id. */
 async function fileBug({ env, actor, request }) {
   return run(async () => {
-    const { what_happened: what = null, where_seen: where = '', device = '', steps = '', conversation = null, screenshot = null } = await readJson(request);
+    const { what_happened: what = null, where_seen: where = '', device = '', steps = '', conversation = null, screenshot = null, screenshots = [] } = await readJson(request);
     if (!actor.signedIn) refuse('Sign in to report a bug.');
     if (await accountGone(env, actor.id)) refuse('This account was deleted.');
     if (conversation !== null && !(isId(conversation) && await env.DB.prepare('select 1 from support_conversations where id = ?1 and member_id = ?2').bind(conversation, actor.id).first())) {
@@ -255,6 +266,11 @@ async function fileBug({ env, actor, request }) {
     if (chars(whatText) === 0) refuse('Say what happened.');
     // The bug_reports_screenshot_check constraint, in Postgres's words.
     if (shot !== null && !SCREENSHOT.test(shot)) refuse('new row for relation "bug_reports" violates check constraint "bug_reports_screenshot_check"');
+    const shots = Array.isArray(screenshots) ? screenshots : null;
+    if (shots === null) refuse('Those screenshots can\'t be used.');
+    if (shots.length > 0 && !(await screenshotsOn(env))) refuse('Screenshots are switched off right now.');
+    if (shots.length > MAX_SHOTS) refuse(`Add up to ${MAX_SHOTS} screenshots.`);
+    if (shots.some((p) => !shotPath(actor.id, p)) || new Set(shots).size !== shots.length) refuse('That screenshot isn\'t yours.');
     const id = crypto.randomUUID();
     const at = nowIso();
     const whereText = left(btrim(asText(where) ?? ''), 300);
@@ -262,6 +278,7 @@ async function fileBug({ env, actor, request }) {
       env.DB.prepare(`insert into bug_reports (id, reporter_id, conversation_id, what_happened, where_seen, device, steps, screenshot, filed_by_helper, created_at, updated_at)
         values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, 0, ?9, ?9)`)
         .bind(id, actor.id, conversation, left(whatText, 2000), whereText, left(btrim(asText(device) ?? ''), 300), left(btrim(asText(steps) ?? ''), 2000), shot, at),
+      ...shots.map((p, i) => env.DB.prepare('insert into bug_report_screenshots (bug_id, path, position, created_at) values (?1, ?2, ?3, ?4)').bind(id, p, i, at)),
       queueTeamEmail(env, 'bug_report', { reporterName: await displayName(env, actor.id), what: left(whatText, 300), whereSeen: whereText }, at),
     ]);
     return json(id);

@@ -9,9 +9,10 @@ import { memberCard } from '../profiles.js';
 import { notifyStatements } from '../notify.js';
 import { Problems, raiseProblems, btrim, chars } from '../rules/profile.js';
 import { cleanRichText, richTextProblems } from '../rules/content.js';
-import { viewerOf, spaceRows, authorCards, byIds } from '../posts.js';
+import { viewerOf, looksAfterSpace, spaceRows, authorCards, byIds } from '../posts.js';
 import { canEditProfile } from './members.js';
 import { pushForNotificationStatements } from '../push.js';
+import { gateOpen } from '../modules.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -31,18 +32,20 @@ const liveSpace = (env, id) => env.DB.prepare('select * from spaces where id = ?
 /** private.can_see_space, with the demo and trash rules on spaces. */
 async function canSeeSpace(env, v, s) {
   if (!s || s.trashed_at || (s.is_demo === 1 && !v.demo)) return false;
-  return s.visibility !== 'private' || v.superAdmin || (await isMember(env, v, s.id));
+  return s.visibility !== 'private' || v.superAdmin || looksAfterSpace(v, s.id) || (await isMember(env, v, s.id));
 }
 
 /** private.can_see_space_members */
 async function canSeeMembers(env, v, s) {
   if (v.superAdmin) return true;
   if (!(await moduleOnFor(env, s.id, 'members_list'))) return false;
-  return (await isMember(env, v, s.id)) || ((s.visibility === 'public' || s.visibility === 'members') && v.signedIn);
+  return looksAfterSpace(v, s.id) || (await isMember(env, v, s.id)) || ((s.visibility === 'public' || s.visibility === 'members') && v.signedIn);
 }
 
 /** private.can_manage_invites */
-const canManageInvites = (v, s) => (s.kind === 'group' || s.kind === 'lab') && (v.superAdmin || v.moderates.has(s.id));
+// A crew's Room (crew_id set) follows the crew's members only, so nobody makes invites for it (src/modules/crews.js).
+const canManageInvites = (v, s) => (s.kind === 'group' || s.kind === 'lab') && !s.crew_id && (v.superAdmin || v.moderates.has(s.id));
+const CREW_ROOM = "This is a crew's private group. People join it by joining the crew.";
 
 /** private.meets_tier, without paid plans (none for a year): an active grant, else the profile's tier. */
 async function meetsTier(env, v, needed) {
@@ -221,6 +224,7 @@ async function acceptInvite({ env, actor, request }) {
     const s = await env.DB.prepare('select * from spaces where id = ?1').bind(i.space_id).first();
     if (s.kind === 'lab') refuse('This link can\'t be used to join Indie Film Lab. It opens the application, and Joseph reviews every application.');
     if (s.kind !== 'group') refuse('This invite link can\'t be used.');
+    if (s.crew_id) refuse(CREW_ROOM);
     if (await isMember(env, v, s.id)) return json({ spaceId: s.id, slug: s.slug, name: s.name, alreadyMember: true });
     if (v.isAi) refuse('AI accounts don\'t join or moderate Spaces.');
     const now = nowIso();
@@ -466,6 +470,7 @@ async function inviteMember({ env, actor, request, params }) {
     const s = isId(params.id) ? await liveSpace(env, params.id) : null;
     if (!s) refuse('That Space isn\'t here.');
     if (s.kind !== 'group' || !(v.superAdmin || v.moderates.has(s.id))) refuse('Only this Space\'s moderators can invite people to it.');
+    if (s.crew_id) refuse(CREW_ROOM);
     const p = isId(target) ? await env.DB.prepare('select is_ai from profiles where id = ?1 and deleted_at is null and trashed_at is null').bind(target).first() : null;
     if (!p || p.is_ai === 1) refuse('Choose a member to invite.');
     if (await env.DB.prepare('select 1 from space_members where space_id = ?1 and profile_id = ?2').bind(s.id, target).first()) refuse('They\'re in this Space already.');
@@ -519,6 +524,10 @@ async function respondInvite({ env, actor, request, params }) {
     if (!s) {
       await env.DB.prepare("update space_member_invites set status = 'cancelled', responded_at = ?2 where id = ?1").bind(i.id, now).run();
       refuse('That Space is gone.');
+    }
+    if (accept && s.crew_id) {
+      await env.DB.prepare("update space_member_invites set status = 'cancelled', responded_at = ?2 where id = ?1").bind(i.id, now).run();
+      refuse(CREW_ROOM);
     }
     await env.DB.batch([
       env.DB.prepare('update space_member_invites set status = ?2, responded_at = ?3 where id = ?1').bind(i.id, accept ? 'accepted' : 'declined', now),
@@ -590,6 +599,18 @@ async function markNoticesRead({ env, actor, request }) {
   return json({ count: r.meta.changes });
 }
 
+/** Delete some of your notifications, or all of them (delete_notifications_messages, off unless its row says on). */
+async function deleteNotices({ env, actor, request }) {
+  const on = ((await env.DB.prepare("select enabled from community_modules where id = 'delete_notifications_messages'").first())?.enabled ?? 0) === 1
+    && (await gateOpen(env, 'delete_notifications_messages'));
+  if (!on) return fail('Deleting notifications is switched off right now.');
+  const { ids = null } = await readJson(request);
+  const r = Array.isArray(ids)
+    ? await env.DB.prepare('delete from notifications where profile_id = ?1 and id in (select value from json_each(?2))').bind(actor.id, JSON.stringify(ids.map(Number).filter(Number.isFinite))).run()
+    : await env.DB.prepare('delete from notifications where profile_id = ?1').bind(actor.id).run();
+  return json({ count: r.meta.changes });
+}
+
 export const spaceRoutes = [
   { method: 'GET', path: '/spaces', module: 'spaces', allow: anyone, handler: listSpaces },
   { method: 'GET', path: '/spaces/directory', module: 'spaces', allow: anyone, handler: directory },
@@ -619,4 +640,5 @@ export const spaceRoutes = [
   { method: 'GET', path: '/notifications', module: 'notifications', allow: member, handler: notifications },
   { method: 'GET', path: '/notifications/unread', module: 'notifications', allow: member, handler: unreadCount },
   { method: 'POST', path: '/notifications/read', module: 'notifications', allow: member, handler: markNoticesRead },
+  { method: 'POST', path: '/notifications/delete', module: 'notifications', allow: member, handler: deleteNotices },
 ];

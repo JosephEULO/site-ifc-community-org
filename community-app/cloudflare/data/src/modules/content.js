@@ -12,8 +12,9 @@ import { Problems, raiseProblems, chars } from '../rules/profile.js';
 import {
   cleanRichText, richTextProblems, postMediaProblems, postMediaPaths, mentionedHandles, tagsIn, clip, detectLang, POST_MAX, COMMENT_MAX, REASON_LABELS,
 } from '../rules/content.js';
-import { viewerOf, canModerateSpace, readablePosts, seePost, hydratePosts, loadPost, authorCards, commentRow, byIds } from '../posts.js';
+import { viewerOf, canModerateSpace, looksAfterSpace, readablePosts, seePost, hydratePosts, loadPost, authorCards, commentRow, byIds } from '../posts.js';
 import { pushForNotificationStatements } from '../push.js';
+import { chapterWriteRefusal } from './chapters.js';
 
 export const FEED_PAGE = 50;
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
@@ -120,7 +121,7 @@ async function feed({ env, actor, url }) {
   const v = await viewerOf(env, actor);
   const space = url.searchParams.get('space');
   const rows = await readablePosts(env, v, space ? 'p.space_id = ?2' : '', space ? [space] : [],
-    `order by p.pinned desc, p.created_at desc, p.id desc limit ${FEED_PAGE}`);
+    `order by p.pinned desc, p.created_at desc, p.id desc limit ${FEED_PAGE}`, { ownRooms: !space });
   return json({ rows: await hydratePosts(env, v, rows) });
 }
 
@@ -132,7 +133,7 @@ async function olderPosts({ env, actor, url }) {
   const space = url.searchParams.get('space');
   const rows = await readablePosts(env, v,
     `p.pinned = 0 and (p.created_at < ?2 or (p.created_at = ?2 and p.id < ?3))${space ? ' and p.space_id = ?4' : ''}`,
-    space ? [at, id, space] : [at, id], `order by p.created_at desc, p.id desc limit ${FEED_PAGE}`);
+    space ? [at, id, space] : [at, id], `order by p.created_at desc, p.id desc limit ${FEED_PAGE}`, { ownRooms: !space });
   const last = rows.at(-1);
   return json({ rows: await hydratePosts(env, v, rows), more: rows.length >= FEED_PAGE, next: last ? { at: last.created_at, id: last.id } : null });
 }
@@ -149,6 +150,7 @@ const TIERS = ['community', 'storyteller', 'talent', 'filmmaker', 'studio'];
 /** private.effective_tier, without paid plans (none for a year): an active grant, else the profile's tier. */
 async function effectiveTier(env, v) {
   if (!v.signedIn) return 'community';
+  if (v.viewAs) return v.viewAs; // Super Admin "View as" a member level (Joey, Nov 28)
   const g = await env.DB.prepare('select tier, ends_at from tier_grants where profile_id = ?1').bind(v.id).first();
   if (g && (!g.ends_at || g.ends_at > nowIso())) return g.tier;
   return v.tier ?? 'community';
@@ -158,7 +160,7 @@ async function effectiveTier(env, v) {
 async function canParticipate(env, v, space) {
   if (!v.signedIn) return false;
   const isMember = Boolean(await env.DB.prepare('select 1 from space_members where space_id = ?1 and profile_id = ?2').bind(space.id, v.id).first());
-  if (space.visibility === 'private' || space.visibility === 'application') return isMember;
+  if (space.visibility === 'private' || space.visibility === 'application') return isMember || looksAfterSpace(v, space.id);
   if (isMember || !space.min_tier || v.superAdmin) return true;
   return TIERS.indexOf(await effectiveTier(env, v)) >= TIERS.indexOf(space.min_tier);
 }
@@ -181,6 +183,8 @@ async function createPost({ env, actor, request }) {
       const space = isId(input.audience) ? await env.DB.prepare('select id, visibility, min_tier from spaces where id = ?1 and trashed_at is null').bind(input.audience).first() : null;
       if (!space) refuse("You can't post in that Space.");
       if (!(await canParticipate(env, v, space)) || !(await activityOn(env, space.id))) refuse(NOT_HERE);
+      // The chapter area rule (Chapters, migration 0029): only while its switch is on and the Space is a chapter's.
+      { const no = await chapterWriteRefusal(env, v, space.id); if (no) refuse(no); }
       spaceId = space.id;
       visibility = space.visibility === 'public' ? 'public' : space.visibility === 'members' ? 'members' : 'space';
     }
@@ -214,6 +218,8 @@ async function addComment({ env, actor, request, params }) {
     raiseProblems(richTextProblems(body, COMMENT_MAX, 'Comments'));
     const post = isId(params.id) ? await seePost(env, v, params.id) : null;
     if (!post) refuse(NOT_HERE);
+    // The chapter area rule (Chapters, migration 0029): only while its switch is on and the Space is a chapter's.
+    { const no = await chapterWriteRefusal(env, v, post.space_id); if (no) refuse(no); }
     const id = crypto.randomUUID();
     const now = nowIso();
     const asker = post.kind === 'question' ? post.author_id : null;
@@ -254,6 +260,8 @@ async function toggleReaction({ env, actor, request, params }) {
     } else {
       if (!post) refuse(NOT_HERE);
       if (v.gone) refuse('This account was deleted.');
+      // The chapter area rule (Chapters, migration 0029): only while its switch is on and the Space is a chapter's.
+      { const no = await chapterWriteRefusal(env, v, post.space_id); if (no) refuse(no); }
       await env.DB.batch([
         env.DB.prepare('insert into reactions (post_id, profile_id, kind, created_at) values (?1, ?2, ?3, ?4)').bind(post.id, v.id, kind, nowIso()),
         ...notifyStatements(env, post.author_id, 'reaction', v.id, { post: post.id, reaction: kind }),
@@ -285,6 +293,8 @@ async function toggleCommentReaction({ env, actor, request, params }) {
     } else {
       if (v.gone) refuse('This account was deleted.');
       if (c.hidden_at !== null) refuse('Restore the comment before reacting to it.');
+      // The chapter area rule (Chapters, migration 0029): only while its switch is on and the Space is a chapter's.
+      { const no = await chapterWriteRefusal(env, v, post.space_id); if (no) refuse(no); }
       await env.DB.prepare('insert into comment_reactions (comment_id, profile_id, kind, created_at) values (?1, ?2, ?3, ?4)').bind(c.id, v.id, kind, nowIso()).run();
     }
     const out = await loadPost(env, v, post.id);

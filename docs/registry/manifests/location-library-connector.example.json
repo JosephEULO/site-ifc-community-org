@@ -1,0 +1,33 @@
+{
+  "manifestVersion": 1,
+  "id": "connector.addon.location-library",
+  "kind": "connector",
+  "category": "addon",
+  "version": "1.0.0",
+  "owner": "Community",
+  "provider": "addon.location-library",
+  "consumers": [
+    "module.chapters"
+  ],
+  "contexts": [
+    "chapter"
+  ],
+  "permissions": [
+    "locations.read"
+  ],
+  "provides": [
+    "locations.search"
+  ],
+  "dependencies": {
+    "required": [
+      {
+        "capability": "locations.search",
+        "version": "^1.0.0"
+      }
+    ],
+    "optional": [],
+    "conditional": [],
+    "external": []
+  },
+  "failure": "Hide the optional location search when unavailable. Keep the Chapter Space usable."
+}

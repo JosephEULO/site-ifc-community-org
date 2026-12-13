@@ -386,7 +386,7 @@ test('the upkeep: due trash goes for good, old data goes, the run is recorded an
 
 test('every operations route declares its module and access rule', async () => {
   const { operationsRoutes } = await import('../src/modules/operations.js');
-  assert.equal(operationsRoutes.length, 14);
+  assert.equal(operationsRoutes.length, 15); // 14, plus GET /upkeep/preview (DEV-PROD-001 rehearsal)
   for (const r of operationsRoutes) {
     assert.equal(r.module, 'operations');
     assert.equal(typeof r.allow, 'function');

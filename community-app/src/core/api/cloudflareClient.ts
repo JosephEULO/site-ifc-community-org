@@ -5,6 +5,8 @@
  * (#ifc_handoff=...), swapped here for a session and then wiped from the address bar.
  */
 import { viewAsLevelForCall } from '../viewAs';
+import { noteMaintenanceRefusal } from './maintenance';
+import { noteSessionExpired } from './sessionExpiry';
 
 const TOKEN_KEY = 'ifc.dataSession';
 
@@ -90,6 +92,10 @@ export async function call<T>(path: string, init: { method?: string; body?: unkn
   // Not while viewing the site as a Visitor: those answers ask to sign in on purpose, and the session is fine.
   if (res.status === 401 && token && viewing['X-View-As'] !== 'visitor') setSessionToken(null);
   const error = String(body?.error ?? body?.result ?? 'server_error');
+  // Audit M3: the session reached its maximum age (or sat idle too long). The member is sent to sign in again.
+  if (res.status === 401 && token) noteSessionExpired(error);
+  // The maintenance write-pause: the bar at the top says the Collective is read-only for now.
+  noteMaintenanceRefusal(error);
   const errors = Array.isArray(body?.errors) ? body.errors.map(String) : [plainError(error)];
   return { ok: false, error: { status: res.status, error, errors, ...(typeof body?.reason === 'string' ? { reason: body.reason } : {}) } };
 }
@@ -103,6 +109,7 @@ export async function read<T>(path: string, body?: unknown): Promise<T> {
 
 const PLAIN: Record<string, string> = {
   sign_in_needed: 'Sign in first.',
+  session_expired: 'For your security, you were signed out. Sign in again to pick up where you left off.',
   forbidden: "You can't do that here.",
   not_found: 'Not found.',
   join_closed: 'Joining is closed right now. Members can still sign in.',
@@ -131,5 +138,6 @@ const PLAIN: Record<string, string> = {
   invalid: 'Check the email address and the code.',
   expired: 'That code has expired. Ask for a new one.',
   wrong_code: 'That code isn’t right. Check the email and try again.',
+  read_only_maintenance: 'The Collective is read-only for a short while for maintenance. You can still look around; changes are paused. We’ll be back soon.',
 };
 export const plainError = (code: string) => PLAIN[code] ?? 'Something went wrong. Try again.';

@@ -14,6 +14,9 @@
 //   * daily-upkeep: run_retention (operations.js runUpkeep), refresh_tiers, queue_health_alert and, on Mondays in New
 //     York, queue_weekly_digest.
 //   * community-guide: guides.js runGuideJobs, every 10 minutes (Supabase planned every 15).
+//   * front-site-signups: frontSiteSync.js, every 10 minutes: copies new front-site sign-up cards (FRONT_DB) into onboarding_signups.
+//   * listing-archive: listings.js runListingArchive, daily with daily-upkeep: archives casting calls and jobs closed 90
+//     days ago or more, only while the listing_archive switch is on (not gated by DAILY_UPKEEP; it removes nothing).
 //   * onboarding-invite and onboarding-signup: the Super Admin's INVITE button (with public.onboarding_invite_link and
 //     mark_onboarding_invited) and the front site's sign-up card behind Turnstile (onboarding_signup_checked, which
 //     hands the card to onboarding.js).
@@ -51,6 +54,11 @@ import { runUpkeep, issueMemberInviteToken } from './operations.js';
 import { runGuideJobs, issueGuideUnsubscribe } from './guides.js';
 import { intakeCard } from './onboarding.js';
 import { outreachRoutes } from './outreach.js';
+import { syncFrontSiteSignups } from './frontSiteSync.js';
+import { runListingArchive } from './listings.js';
+import { runChapterRoles } from './chapterRoles.js';
+import { runChapterMeetups } from './chapterMeetups.js';
+import { sendTransactionalEmail, fallbackReady, senderOrder, primaryOf, providerReady, brevoKey, senderOf, storedMessageId, RESEND_ID_PREFIX, CLOUDFLARE_ID_PREFIX } from '../email.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const parse = (s) => { if (s == null) return null; if (typeof s !== 'string') return s; try { return JSON.parse(s); } catch { return null; } };
@@ -97,7 +105,10 @@ const nyMonday = (d = new Date()) => d.toLocaleDateString('en-US', { weekday: 'l
  */
 export async function brevoRoom(env) {
   const d = await env.DB.prepare('select sent, confirms, invites from newsletter_daily where day = ?1').bind(nyToday()).first();
-  const outbox = await env.DB.prepare("select count(*) as n from email_outbox where status = 'sent' and sent_at >= ?1").bind(nyDayStart()).first();
+  // Outbox emails a fallback sent (Resend or Cloudflare, src/email.js) don't use Brevo's allowance.
+  const outbox = await env.DB.prepare(`select count(*) as n from email_outbox where status = 'sent' and sent_at >= ?1
+    and (provider_message_id is null or (provider_message_id not like ?2 and provider_message_id not like ?3))`)
+    .bind(nyDayStart(), `${RESEND_ID_PREFIX}%`, `${CLOUDFLARE_ID_PREFIX}%`).first();
   return 300 - ((d?.sent ?? 0) + (d?.confirms ?? 0) + (d?.invites ?? 0)) - (outbox?.n ?? 0);
 }
 
@@ -1094,7 +1105,7 @@ async function prepareEmail(env, row, data, site) {
  */
 export async function runEmailOutbox(env) {
   const cfg = brevoConfig(env);
-  if (!cfg) {
+  if (!cfg && !fallbackReady(env)) {
     const waiting = (await env.DB.prepare("select count(*) as n from email_outbox where status = 'queued'").first())?.n ?? 0;
     return { status: 503, body: { error: BREVO_NOT_CONNECTED, connected: false, waiting } };
   }
@@ -1107,7 +1118,8 @@ export async function runEmailOutbox(env) {
   const mark = (sql, ...binds) => env.DB.prepare(sql).bind(...binds).run();
   for (const row of rows) {
     if (stopped) break;
-    if (room <= 0) { stopped = 'Today’s 300 emails through Brevo are used up, so the rest wait for tomorrow.'; break; }
+    // Brevo's day is full: with a fallback ready, the rest go through it; otherwise they wait for tomorrow.
+    if (room <= 0 && !fallbackReady(env)) { stopped = 'Today’s 300 emails through Brevo are used up, so the rest wait for tomorrow.'; break; }
     if (!ALL_TEMPLATES.includes(row.template)) {
       await mark("update email_outbox set status = 'failed', last_error = ?2 where id = ?1 and status = 'queued'", row.id, 'Unknown email template.');
       results.push({ id: row.id, outcome: 'failed', error: 'Unknown email template.' });
@@ -1128,12 +1140,16 @@ export async function runEmailOutbox(env) {
       continue;
     }
     const email = renderEmail(row.template, data, { siteUrl: site });
-    const r = await brevoSend(cfg, { email: to }, email, { headers: email.listUnsubscribe ? { 'List-Unsubscribe': `<${email.listUnsubscribe}>` } : null, tags: [row.template] });
+    // Brevo first, then the fallbacks in EMAIL_FALLBACK (src/email.js). The provider is kept in
+    // provider_message_id: Resend's ids start with "resend:", Cloudflare's with "cloudflare:".
+    const r = await sendTransactionalEmail(env, { kind: row.template, to: { email: to }, subject: email.subject, html: email.html, text: email.text,
+      headers: email.listUnsubscribe ? { 'List-Unsubscribe': `<${email.listUnsubscribe}>` } : null, tags: [row.template] }, { skipBrevo: !cfg || room <= 0 });
+    if (r.outcome === 'not_configured') r.outcome = 'retry';
     if (r.outcome === 'sent') {
       await mark("update email_outbox set status = 'sent', sent_at = ?2, provider_message_id = ?3, attempts = attempts + 1, last_error = null where id = ?1 and status = 'queued'",
-        row.id, nowIso(), r.messageId === null ? null : left(r.messageId, 200));
-      results.push({ id: row.id, outcome: 'sent', providerId: r.messageId });
-      room -= 1;
+        row.id, nowIso(), storedMessageId(r));
+      results.push({ id: row.id, outcome: 'sent', provider: r.provider, providerId: r.messageId });
+      if (r.provider === 'brevo') room -= 1;
       inARow = 0;
     } else if (r.outcome === 'failed') {
       await mark("update email_outbox set status = 'failed', last_error = ?2, attempts = attempts + 1 where id = ?1 and status = 'queued'", row.id, r.error.slice(0, 500));
@@ -1492,14 +1508,13 @@ export async function healthAlerts(env) {
   const errors24h = Number((await one('select coalesce(sum(times), 0) as v from client_errors where last_at > ?1', ago(DAY))) ?? 0);
   const emailsFailed7d = await one("select count(*) as v from email_outbox where status = 'failed' and created_at > ?1", ago(7 * DAY));
   const oldestWaiting = await one("select min(created_at) as v from email_outbox where status = 'queued'");
-  const lastBackupAt = await one('select max(at) as v from backup_runs where ok = 1');
   const lastUpkeepAt = await one('select max(at) as v from retention_runs');
   const longAgo = (iso, ms) => iso != null && iso < ago(ms);
   return [
     errors24h >= 50 ? `${errors24h} errors reported in the last day.` : null,
     emailsFailed7d > 0 ? `${emailsFailed7d} emails failed to send this week.` : null,
     longAgo(oldestWaiting, DAY) ? 'Emails have been waiting to send for over a day.' : null,
-    lastBackupAt == null ? 'No nightly backup has been recorded yet.' : longAgo(lastBackupAt, 36 * 3600e3) ? 'The last good backup is more than a day and a half old.' : null,
+    // Backups are not in this daily email: the backup-check job sends its own alert, once until the next success.
     lastUpkeepAt == null || longAgo(lastUpkeepAt, 36 * 3600e3) ? 'The daily upkeep hasn\'t run in the last day and a half.' : null,
   ].filter(Boolean);
 }
@@ -1651,7 +1666,8 @@ async function onboardingInvite({ env, actor, request }) {
   const signupId = String(body?.signupId ?? '');
   if (!UUID.test(signupId)) return json({ error: 'That sign-up can’t be found.' }, 400);
   if (!isSuperAdmin(actor)) return json({ error: 'Only the Super Admin can send invites.' }, 403);
-  if ((await brevoRoom(env)) <= 0) return json({ error: 'Today’s 300 emails through Brevo are used up. Try again tomorrow.' }, 429);
+  const brevoFull = (await brevoRoom(env)) <= 0;
+  if (brevoFull && !fallbackReady(env)) return json({ error: 'Today’s 300 emails through Brevo are used up. Try again tomorrow.' }, 429);
   let l;
   try { l = await onboardingLinkFor(env, signupId, body.fresh === true); } catch (e) {
     if (e instanceof Refusal) return json({ error: e.message || 'That invite couldn’t be made.' }, 400);
@@ -1660,8 +1676,11 @@ async function onboardingInvite({ env, actor, request }) {
   const url = inviteLink(env.APP_ORIGIN, String(l.token ?? ''));
   if (!url || !l.email) return json({ error: 'The site’s address isn’t set, so the link can’t be made.' }, 500);
   const cfg = brevoConfig(env);
-  if (!cfg) return json({ error: 'Brevo isn’t connected yet (its keys go in the data service’s settings in the Cloudflare dashboard). Copy the invite link and send it yourself for now.' }, 503);
-  const sent = await brevoSend(cfg, { email: l.email, name: String(l.firstName ?? '') || null }, renderInviteEmail(String(l.firstName ?? ''), url), { tags: ['newsletter-confirm'] });
+  if (!cfg && !fallbackReady(env)) return json({ error: 'Brevo isn’t connected yet (its keys go in the data service’s settings in the Cloudflare dashboard). Copy the invite link and send it yourself for now.' }, 503);
+  // An invite the person asked for: transactional, so a fallback may take it when Brevo can't (src/email.js).
+  const invite = renderInviteEmail(String(l.firstName ?? ''), url);
+  const sent = await sendTransactionalEmail(env, { kind: 'onboarding-invite', to: { email: l.email, name: String(l.firstName ?? '') || null },
+    subject: invite.subject, html: invite.html, text: invite.text, tags: ['newsletter-confirm'] }, { skipBrevo: !cfg || brevoFull });
   if (sent.outcome !== 'sent') {
     console.error(`onboarding-invite: the invite wasn't sent. ${sent.error}`);
     return json({ error: 'Brevo didn’t take the email. Try again in a moment, or copy the invite link.' }, 502);
@@ -1670,7 +1689,8 @@ async function onboardingInvite({ env, actor, request }) {
   const [marked] = await env.DB.batch([
     env.DB.prepare(`update onboarding_signups set status = case when status = 'joined' then status else 'invited' end,
       invited_at = ?2, invited_by = ?3, invite_count = invite_count + 1, updated_at = ?2 where id = ?1`).bind(signupId, now, actor.id),
-    env.DB.prepare('insert into newsletter_daily (day, invites) values (?1, 1) on conflict (day) do update set invites = newsletter_daily.invites + 1').bind(nyToday()),
+    // Counts against Brevo's daily room, so only an invite Brevo sent.
+    ...(sent.provider === 'brevo' ? [env.DB.prepare('insert into newsletter_daily (day, invites) values (?1, 1) on conflict (day) do update set invites = newsletter_daily.invites + 1').bind(nyToday())] : []),
   ]);
   if (!marked.meta.changes) return json({ error: 'The email went out, but the card couldn’t be marked invited.' }, 500);
   return json({ ok: true, signup: signupRow(await env.DB.prepare('select * from onboarding_signups where id = ?1').bind(signupId).first()) });
@@ -1758,10 +1778,68 @@ async function oneClickUnsubscribe({ env, request, url }) {
 // The scheduled entry point ---------------------------------------------------------------------------------------------
 
 /** Which jobs each Cron Trigger runs (wrangler "triggers": { "crons": Object.keys(JOBS) }). */
+// Nightly D1 backup: trigger and check (DEV-OPS-006) ----------------------------------------------------------------
+// GitHub's scheduler runs nightly-d1-backup.yml late or not at all, so the 07:37 UTC cron asks GitHub to run it
+// (workflow_dispatch); the workflow's own schedule stays as a fallback, and a second run the same day skips (the day's
+// copy is already in R2). The 10-minute cron records successful runs in backup_runs (which the site health page shows)
+// and, once the last success is more than 26 hours old, emails the Super Admin one alert, not again until a newer
+// success. Both need the Worker secret GITHUB_BACKUP_DISPATCH_TOKEN: a fine-grained token for this one repository with
+// Actions: Read and write and nothing else. Without it both do nothing (503), as the other jobs do without their keys.
+const BACKUP_REPO = 'JosephEULO/site-ifc-community-org';
+const BACKUP_WORKFLOW = 'nightly-d1-backup.yml';
+const BACKUP_RECENT_MS = 24 * 3600e3; // while the last success is newer than this, GitHub isn't asked
+const BACKUP_STALE_MS = 26 * 3600e3;
+const backupToken = (env) => String(env.GITHUB_BACKUP_DISPATCH_TOKEN ?? '').trim();
+const github = (env, path, init = {}) => fetch(`https://api.github.com/repos/${BACKUP_REPO}${path}`, {
+  ...init,
+  headers: { Authorization: `Bearer ${backupToken(env)}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28',
+    'User-Agent': 'ifc-data-worker', ...(init.body ? { 'Content-Type': 'application/json' } : {}) },
+});
+
+/** backup-dispatch: asks GitHub to run nightly-d1-backup.yml on main. */
+export async function dispatchBackup(env) {
+  if (!backupToken(env)) return { status: 503, body: { error: 'GITHUB_BACKUP_DISPATCH_TOKEN is not set' } };
+  const r = await github(env, `/actions/workflows/${BACKUP_WORKFLOW}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main' }) });
+  return r.status === 204 ? { status: 200, body: { dispatched: true } } : { status: 502, body: { dispatched: false, github: r.status } };
+}
+
+/** backup-check: records the latest successful backup run and alerts once when the last success is over 26 hours old. */
+export async function checkBackups(env, at = new Date()) {
+  if (!backupToken(env)) return { status: 503, body: { error: 'GITHUB_BACKUP_DISPATCH_TOKEN is not set' } };
+  const now = at.getTime();
+  // Rows copied from the Supabase era may use another date format: compare times, keep ISO text.
+  const iso = (v) => (v != null && !Number.isNaN(Date.parse(v)) ? new Date(v).toISOString() : null);
+  const oks = (await env.DB.prepare('select at from backup_runs where ok = 1 order by id desc limit 50').all()).results.map((r) => iso(r.at)).filter(Boolean);
+  let last = oks.length ? oks.reduce((a, b) => (a > b ? a : b)) : null;
+  let asked = null;
+  if (last == null || now - Date.parse(last) > BACKUP_RECENT_MS) {
+    const r = await github(env, `/actions/workflows/${BACKUP_WORKFLOW}/runs?status=success&per_page=1`);
+    asked = r.status;
+    const run = r.ok ? (await r.json())?.workflow_runs?.[0] : null;
+    const doneAt = iso(run?.updated_at);
+    if (doneAt && (last == null || doneAt > last)) {
+      await env.DB.prepare('insert into backup_runs (at, ok, note) values (?1, 1, ?2)').bind(doneAt, `${BACKUP_WORKFLOW} run ${Number(run.id) || 0}`).run();
+      last = doneAt;
+    }
+  }
+  const stale = last == null || now - Date.parse(last) > BACKUP_STALE_MS;
+  if (!stale) return { status: 200, body: { stale: false, lastOk: last, asked, alerted: false } };
+  // One alert per stale spell: none if one was already queued after the last success.
+  if (await env.DB.prepare("select 1 from email_outbox where template = 'health_alert' and json_extract(data, '$.kind') = 'backup_stale' and created_at > ?1")
+    .bind(last ?? '').first()) return { status: 200, body: { stale: true, lastOk: last, asked, alerted: false } };
+  const alerts = [last == null ? 'No successful nightly database backup has been recorded.'
+    : `The last successful nightly database backup finished at ${last}, more than 26 hours ago.`];
+  if (asked != null && asked !== 200) alerts.push(`GitHub could not be asked about backups (it answered ${asked}); check the GITHUB_BACKUP_DISPATCH_TOKEN secret.`);
+  const admins = (await env.DB.prepare("select id from profiles where platform_role = 'super_admin' and deleted_at is null").all()).results;
+  if (admins.length) await env.DB.batch(admins.map((a) => queueEmailStatement(env, 'health_alert', a.id, { kind: 'backup_stale', alerts })));
+  return { status: 200, body: { stale: true, lastOk: last, asked, alerted: admins.length > 0 } };
+}
+
 export const JOBS = {
   '* * * * *': ['send-emails', 'send-push'],
-  '*/10 * * * *': ['send-newsletter', 'community-guide'],
-  '0 9 * * *': ['daily-upkeep'],
+  '*/10 * * * *': ['send-newsletter', 'community-guide', 'front-site-signups', 'backup-check'],
+  '0 9 * * *': ['daily-upkeep', 'listing-archive', 'chapter-roles', 'chapter-meetups'],
+  '37 7 * * *': ['backup-dispatch'],
 };
 /** DAILY_UPKEEP: 'on' (or 'cloudflare', the scheduler's word) runs the daily job from its cron; anything else is off. */
 export const dailyUpkeepOn = (env) => env.DAILY_UPKEEP === 'on' || env.DAILY_UPKEEP === 'cloudflare';
@@ -1772,6 +1850,12 @@ const RUNNERS = {
   'send-newsletter': (env) => runNewsletter(env),
   'community-guide': (env) => runGuideJobs(env),
   'daily-upkeep': (env, at) => runDaily(env, at),
+  'front-site-signups': (env) => syncFrontSiteSignups(env),
+  'listing-archive': (env, at) => runListingArchive(env, at),
+  'chapter-roles': (env, at) => runChapterRoles(env, at),
+  'chapter-meetups': (env, at) => runChapterMeetups(env, at),
+  'backup-dispatch': (env) => dispatchBackup(env),
+  'backup-check': (env, at) => checkBackups(env, at),
 };
 
 /**
@@ -1806,12 +1890,87 @@ async function runCronByHand({ env, request }) {
   return json({ cron, jobs: await runScheduled(env, cron) });
 }
 
+// Email senders gauge (Super Admin, read-only) -----------------------------------------------------------------------
+
+/** The plan limits the gauge measures against; a plan change is a setting, not code. */
+const limitOf = (env, name, fallback) => {
+  const n = Number(String(env?.[name] ?? '').trim());
+  return Number.isInteger(n) && n > 0 ? n : fallback;
+};
+export const EMAIL_LIMITS = (env) => ({
+  brevoDay: limitOf(env, 'EMAIL_LIMIT_BREVO_DAY', 300),
+  resendDay: limitOf(env, 'EMAIL_LIMIT_RESEND_DAY', 100),
+  resendMonth: limitOf(env, 'EMAIL_LIMIT_RESEND_MONTH', 3000),
+  cloudflareMonth: limitOf(env, 'EMAIL_LIMIT_CLOUDFLARE_MONTH', 3000),
+  // Optional: Cloudflare raises a new sender's daily quota over time, so there's no fixed default.
+  cloudflareDay: limitOf(env, 'EMAIL_LIMIT_CLOUDFLARE_DAY', null),
+});
+
+/**
+ * GET /admin/email-usage: emails sent today and this month (New York days) by each sender, against its limit; how often
+ * a fallback sent instead of Brevo; and the attempts no sender could send today. Counts only, never an address.
+ * Sources: email_send_counts (every transactional email through src/email.js, kept since migration 0034) and
+ * newsletter_daily (the newsletter and its confirm emails, which go through Brevo alone).
+ */
+export async function emailUsage(env) {
+  const day = nyToday();
+  const monthStart = `${day.slice(0, 7)}-01`;
+  const rows = (await env.DB.prepare(`select provider, outcome,
+      sum(case when day = ?1 then n else 0 end) as today, sum(n) as month
+    from email_send_counts where day >= ?2 and day <= ?1 group by provider, outcome`).bind(day, monthStart).all()).results;
+  const tally = (provider, outcome) => {
+    const r = rows.find((x) => x.provider === provider && x.outcome === outcome);
+    return { day: Number(r?.today ?? 0), month: Number(r?.month ?? 0) };
+  };
+  const nl = await env.DB.prepare(`select coalesce(sum(case when day = ?1 then sent + confirms else 0 end), 0) as today,
+      coalesce(sum(sent + confirms), 0) as month from newsletter_daily where day >= ?2 and day <= ?1`).bind(day, monthStart).first();
+  const since = (await env.DB.prepare('select min(day) as d from email_send_counts').first())?.d ?? null;
+  const limits = EMAIL_LIMITS(env);
+  const order = senderOrder(env);
+  const primary = primaryOf(env);
+  const roleOf = (id) => (id === primary ? 'primary' : 'fallback');
+  const brevo = tally('brevo', 'sent');
+  const resend = tally('resend', 'sent');
+  const cloudflare = tally('cloudflare', 'sent');
+  const sent = { brevo, resend, cloudflare };
+  // Sent by a sender other than the primary: Brevo failed (or its day was full) and another sent instead, or the reverse
+  // when Cloudflare is primary. The newsletter's own sends never count here.
+  const fallbackSends = Object.entries(sent).filter(([id]) => id !== primary)
+    .reduce((acc, [, c]) => ({ day: acc.day + c.day, month: acc.month + c.month }), { day: 0, month: 0 });
+  return {
+    day, month: day.slice(0, 7), countingSince: since, primary,
+    providers: [
+      { id: 'brevo', label: 'Brevo', role: roleOf('brevo'), inChain: true, connected: Boolean(brevoKey(env) && senderOf(env)),
+        day: { sent: brevo.day + Number(nl?.today ?? 0), limit: limits.brevoDay }, month: { sent: brevo.month + Number(nl?.month ?? 0), limit: null },
+        exact: true, note: 'Includes the newsletter and its confirm emails (always Brevo), from the newsletter’s own tally; sign-in codes, notices and invites from the send tally.' },
+      { id: 'cloudflare', label: 'Cloudflare Email', role: roleOf('cloudflare'), inChain: order.includes('cloudflare'), connected: providerReady(env, 'cloudflare'),
+        day: { sent: cloudflare.day, limit: limits.cloudflareDay }, month: { sent: cloudflare.month, limit: limits.cloudflareMonth },
+        exact: false, note: 'Workers Paid includes 3,000 a month, then $0.35 per 1,000. Cloudflare raises a new sender’s daily quota over time, so the daily limit is shown only when EMAIL_LIMIT_CLOUDFLARE_DAY is set. Its month follows the Cloudflare billing cycle.' },
+      { id: 'resend', label: 'Resend', role: roleOf('resend'), inChain: order.includes('resend'), connected: providerReady(env, 'resend'),
+        day: { sent: resend.day, limit: limits.resendDay }, month: { sent: resend.month, limit: limits.resendMonth },
+        exact: false, note: 'Counted by New York day and calendar month; Resend’s day resets at midnight UTC and its month may follow the billing cycle.' },
+    ],
+    fallbackSends,
+    notSent: {
+      failed: tally('none', 'failed').day,
+      waiting: tally('none', 'retry').day,
+      notConfigured: tally('none', 'not_configured').day,
+    },
+    exactness: [
+      'Sent counts are exact from the first counted day on (countingSince); emails sent before then aren’t in them.',
+      'Fallback sends: every email a sender other than the primary sent, because the primary failed or its day was full.',
+      'Not sent today counts attempts: an outbox email that waits is tried again every minute and counted each time. Refused ("failed") is one per email.',
+    ],
+  };
+}
+
 export const senderRoutes = [
   { method: 'POST', path: '/senders/emails/run', module: 'senders', allow: superAdmin, handler: async ({ env }) => answer(await runEmailOutbox(env)) },
   { method: 'POST', path: '/senders/newsletter/run', module: 'senders', allow: superAdmin, handler: async ({ env }) => answer(await runNewsletter(env)) },
   { method: 'POST', path: '/senders/push/run', module: 'senders', allow: superAdmin, handler: async ({ env }) => answer(await runPush(env)) },
   { method: 'POST', path: '/senders/daily/run', module: 'senders', allow: superAdmin, handler: async ({ env }) => answer(await runDaily(env)) },
   { method: 'POST', path: '/senders/run', module: 'senders', allow: superAdmin, handler: runCronByHand },
+  { method: 'GET', path: '/admin/email-usage', module: 'senders', allow: superAdmin, handler: async ({ env }) => json(await emailUsage(env)) },
   { method: 'POST', path: '/admin/onboarding/invite', module: 'onboarding', allow: anyone, handler: onboardingInvite },
   { method: 'POST', path: '/admin/onboarding/link', module: 'onboarding', allow: anyone, handler: onboardingInviteLinkRoute },
   { method: 'POST', path: '/onboarding-signup/checked', module: 'onboarding', allow: anyone, handler: onboardingSignupChecked },

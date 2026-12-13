@@ -14,7 +14,7 @@ import {
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { canModerate } from '@/core/permissions';
-import { Icon } from '@/design-system';
+import { Icon, ChipRow } from '@/design-system';
 import { goldButton, Pill, SectionTitle, StudioCard, type PillTone } from '../kit';
 import { shortDate } from '@/features/collab/shared';
 import { applicationText, deadlineText } from './labels';
@@ -27,7 +27,7 @@ export function PillTabs<T extends string>({ tabs, current, onChange, label }: {
   tabs: readonly { id: T; label: string; icon: IconName; count?: number }[]; current: T; onChange: (id: T) => void; label: string;
 }) {
   return (
-    <div role="group" aria-label={label} className="flex flex-wrap gap-1 rounded-xl border border-line bg-surface p-1.5">
+    <ChipRow label={label} className="flex flex-wrap gap-1 rounded-xl border border-line bg-surface p-1.5">
       {tabs.map((t) => {
         const on = t.id === current;
         return (
@@ -39,7 +39,7 @@ export function PillTabs<T extends string>({ tabs, current, onChange, label }: {
           </button>
         );
       })}
-    </div>
+    </ChipRow>
   );
 }
 

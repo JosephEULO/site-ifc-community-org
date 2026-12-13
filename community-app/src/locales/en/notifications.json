@@ -86,6 +86,16 @@
       "invite_accepted": "{{who}} accepted the invite and joined your crew.",
       "producer": "{{who}} made you the Producer of a crew.",
       "other": "There’s news from one of your crews."
-    }
+    },
+    "chapterJoined": "You’ve joined {{chapter}}. Switch or leave anytime.",
+    "chapterCallProducer": "Your chapter is looking for a Chapter Producer — step in?",
+    "chapterCallOthers": "Your chapter now has Events, Outreach and Challenge Producer roles open — step in?",
+    "chapterRoleApproved": "You’re now {{title}} of your chapter.",
+    "chapterRoleDeclined": "Your application for {{title}} wasn’t accepted this time.",
+    "chapterRoleRenew": "Your term as {{title}} ends on {{date}}. Apply again to renew.",
+    "chapterVoteOpen": "Voting is open for {{title}} in your chapter. Your vote is secret.",
+    "chapterVoteRemind": "Voting for {{title}} in your chapter closes in a day.",
+    "chapterRoleOffer": "You’re offered to co-produce as {{title}} of your chapter. Answer on the chapter page.",
+    "chapterMeetup": "Your chapter’s meetup “{{title}}” is coming up. See you there."
   }
 }

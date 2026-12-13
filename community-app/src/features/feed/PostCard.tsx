@@ -78,7 +78,7 @@ function WritingMenu({ label, items }: { label: string; items: { key: string; la
   if (!items.length) return null;
   return (
     <Dropdown.Root>
-      <Dropdown.Trigger aria-label={label} className="shrink-0 px-2 py-1 text-muted transition hover:bg-surface-2 hover:text-text data-[state=open]:bg-surface-2">
+      <Dropdown.Trigger aria-label={label} className="ifc-btn-sm shrink-0 px-2 py-1 text-muted transition hover:bg-surface-2 hover:text-text data-[state=open]:bg-surface-2">
         <span aria-hidden className="text-base leading-none tracking-widest">···</span>
       </Dropdown.Trigger>
       <Dropdown.Portal>
@@ -214,9 +214,9 @@ function PostCardInner({ item, spaceSlug, openComments = false }: PostCardProps)
           {studio ? (
             // Studio layout (Joey's mockups): name with the primary role as a gold pill, and "In <Space>" in gold.
             <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <Link to={`/members/${author.handle}`} className="text-[17px] font-semibold hover:underline">{author.displayName}</Link>{showsAiTag(author) && <AiBadge />}
+              <Link to={`/members/${author.handle}`} className="ifc-hit text-[17px] font-semibold hover:underline">{author.displayName}</Link>{showsAiTag(author) && <AiBadge />}
               {primaryRole && (
-                <Link to={spaceSlug ? `/spaces/${spaceSlug}?tab=members&role=${primaryRole.role.id}` : `/members?role=${primaryRole.role.id}`} className="rounded-full border border-tungsten/70 px-2 py-px text-[11px] font-medium text-tungsten hover:bg-tungsten/10">
+                <Link to={spaceSlug ? `/spaces/${spaceSlug}?tab=members&role=${primaryRole.role.id}` : `/members?role=${primaryRole.role.id}`} className="ifc-hit rounded-full border border-tungsten/70 px-2 py-px text-[11px] font-medium text-tungsten hover:bg-tungsten/10">
                   <span className="sr-only">{t('PostCard.primaryRole')} </span>{primaryRole.label}
                 </Link>
               )}
@@ -272,7 +272,7 @@ function PostCardInner({ item, spaceSlug, openComments = false }: PostCardProps)
           type="button"
           aria-expanded={showComments}
           onClick={() => setShowComments((s) => !s)}
-          className="ms-auto inline-flex items-center gap-1.5 px-3 py-1.5 text-sm text-muted transition hover:bg-surface-2 hover:text-text"
+          className="ifc-btn-sm ms-auto inline-flex items-center gap-1.5 px-3 py-1.5 text-sm text-muted transition hover:bg-surface-2 hover:text-text"
         >
           <Icon name="comment" className="size-4" />
           {post.kind === 'question' ? t('PostCard.answers', { count: comments.length }) : t('PostCard.comments', { count: comments.length })}

@@ -26,8 +26,9 @@
 import { anyone, member } from '../policies.js';
 import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
-import { Problems, btrim } from '../rules/profile.js';
+import { Problems, btrim, isReservedHandle } from '../rules/profile.js';
 import { demoOn } from '../profiles.js';
+import { gateOpen } from '../modules.js';
 
 const fail = (message, status = 400, extra = {}) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean), ...extra }, status);
 const run = async (fn) => {
@@ -616,31 +617,88 @@ async function sha256HexOf(text) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
-/** private.invite_hash, compared as hex (referral_links.token_hash is the SHA-256 digest's bytes). */
-const linkByToken = async (env, token, extra = '') => env.DB.prepare(`select * from referral_links where token_hash = unhex(?1) ${extra}`).bind(await sha256HexOf(String(token ?? ''))).first();
+// Short referral links (migrations/0026_short_referral_links.sql; Joey, Nov 29, 2026). A short code is the member's handle,
+// or six random letters and digits; it never changes once given. Long tokens are 43 characters, so they never look like one.
+const SHORT_CODE = /^[a-z0-9_-]{3,30}$/i;
+const CODE_LETTERS = 'abcdefghjkmnpqrstuvwxyz23456789';
+const randomCode = () => [...crypto.getRandomValues(new Uint8Array(6))].map((b) => CODE_LETTERS[b % CODE_LETTERS.length]).join('');
+
+/** The switch short_referral_links: on only when its row says so (it starts off). It decides who gets a code; a code already
+ * given keeps working when the switch is off, so links people shared never break. */
+async function shortLinksOn(env) {
+  const row = await env.DB.prepare("select enabled from community_modules where id = 'short_referral_links'").first();
+  return row?.enabled === 1 && (await gateOpen(env, 'short_referral_links'));
+}
+
+/** Another member's link has this code (any case). */
+const codeHeldByOther = async (env, code, owner) => Boolean(await env.DB.prepare(
+  'select 1 from referral_links where short_code is not null and lower(short_code) = lower(?1) and owner_id is not ?2').bind(code, owner).first());
+
+/** The member's short code: the one an earlier link of theirs had, else their handle, else a random code that is neither
+ * another link's code nor anyone's handle. */
+async function shortCodeFor(env, owner) {
+  const mine = await env.DB.prepare('select short_code from referral_links where owner_id = ?1 and short_code is not null order by created_at desc limit 1').bind(owner).first();
+  if (mine) return mine.short_code;
+  const p = await profileOf(env, owner);
+  const handle = String(p?.handle ?? '').toLowerCase();
+  if (SHORT_CODE.test(handle) && !isReservedHandle(handle) && !(await codeHeldByOther(env, handle, owner))) return handle;
+  for (let i = 0; i < 8; i++) {
+    const code = randomCode();
+    if (await codeHeldByOther(env, code, owner)) continue;
+    if (await env.DB.prepare('select 1 from profiles where handle = ?1 collate nocase').bind(code).first()) continue;
+    return code;
+  }
+  refuse('Something went wrong making your link. Try again.');
+}
+
+/** A link by its short code (any case), else by its long token: private.invite_hash, compared as hex (referral_links.token_hash
+ * is the SHA-256 digest's bytes). */
+const linkByToken = async (env, token, extra = '') => {
+  const t = String(token ?? '');
+  if (SHORT_CODE.test(t)) {
+    const byCode = await env.DB.prepare(`select * from referral_links where short_code is not null and lower(short_code) = lower(?1) ${extra}`).bind(t).first();
+    if (byCode) return byCode;
+  }
+  return env.DB.prepare(`select * from referral_links where token_hash = unhex(?1) ${extra}`).bind(await sha256HexOf(t)).first();
+};
 
 /** public.my_referral_link */
 async function myReferralLink({ env, actor }) {
   if (!actor.signedIn) return json(null);
   const l = await env.DB.prepare('select * from referral_links where owner_id = ?1 and revoked_at is null').bind(actor.id).first();
-  return json(l ? { id: l.id, tokenHint: l.token_hint, createdAt: l.created_at, clicks: l.clicks, signups: l.signups } : null);
+  return json(l ? { id: l.id, tokenHint: l.token_hint, shortCode: l.short_code ?? null, createdAt: l.created_at, clicks: l.clicks, signups: l.signups } : null);
 }
 
-/** public.create_referral_link: the token is shown once; only its hash and last 4 characters are kept. */
+/** public.create_referral_link: the token is shown once; only its hash and last 4 characters are kept. With the
+ * short_referral_links switch on, the link gets a short code instead: a member who has a link keeps it (and its counts, and its
+ * long token) and gets the code added; a member with none gets a new link carrying their code. */
 async function createReferralLink({ env, actor }) {
   return run(async () => {
     if (!actor.signedIn) refuse('Sign in to get a referral link.');
     if (!(await mayHaveReferralLink(env, actor.id))) refuse('Referral links are for Ambassadors right now.');
+    const short = await shortLinksOn(env);
+    const active = await env.DB.prepare('select * from referral_links where owner_id = ?1 and revoked_at is null').bind(actor.id).first();
+    const shape = (l, extra = {}) => ({ id: l.id, tokenHint: l.token_hint, shortCode: l.short_code ?? null, createdAt: l.created_at, clicks: l.clicks, signups: l.signups, ...extra });
+    if (short && active?.short_code) return json(shape(active));
+    // A code moves from the member's older link, so this goes first in each batch (codes are unique).
+    const freeMine = (keep) => env.DB.prepare('update referral_links set short_code = null where owner_id = ?1 and short_code is not null and id is not ?2').bind(actor.id, keep);
+    if (short && active) {
+      const code = await shortCodeFor(env, actor.id);
+      await env.DB.batch([freeMine(active.id), env.DB.prepare('update referral_links set short_code = ?2 where id = ?1').bind(active.id, code)]);
+      return json(shape({ ...active, short_code: code }));
+    }
     const bytes = crypto.getRandomValues(new Uint8Array(32));
     const token = btoa(String.fromCharCode(...bytes)).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
     const id = crypto.randomUUID();
     const now = nowIso();
+    const code = short ? await shortCodeFor(env, actor.id) : null;
     await env.DB.batch([
       env.DB.prepare('update referral_links set revoked_at = ?2 where owner_id = ?1 and revoked_at is null').bind(actor.id, now),
-      env.DB.prepare('insert into referral_links (id, owner_id, token_hash, token_hint, created_at) values (?1, ?2, unhex(?3), ?4, ?5)')
-        .bind(id, actor.id, await sha256HexOf(token), token.slice(-4), now),
+      ...(code ? [freeMine(id)] : []),
+      env.DB.prepare('insert into referral_links (id, owner_id, token_hash, token_hint, short_code, created_at) values (?1, ?2, unhex(?3), ?4, ?5, ?6)')
+        .bind(id, actor.id, await sha256HexOf(token), token.slice(-4), code, now),
     ]);
-    return json({ id, token, tokenHint: token.slice(-4), createdAt: now, clicks: 0, signups: 0 });
+    return json({ id, token, tokenHint: token.slice(-4), shortCode: code, createdAt: now, clicks: 0, signups: 0 });
   });
 }
 
@@ -694,7 +752,7 @@ async function ambassadorDashboard({ env, actor, url }) {
     if (!a && !(await mayHaveReferralLink(env, who))) refuse('This is for Ambassadors.');
     const quietBefore = new Date(Date.now() - 30 * 86400e3).toISOString();
     const [link, referrals, rewards] = await Promise.all([
-      env.DB.prepare('select token_hint, clicks, signups, created_at from referral_links where owner_id = ?1 and revoked_at is null').bind(who).first(),
+      env.DB.prepare('select token_hint, short_code, clicks, signups, created_at from referral_links where owner_id = ?1 and revoked_at is null').bind(who).first(),
       env.DB.prepare(`select p.display_name, p.handle, r.joined_at, r.first_paid_at, (select max(x.created_at) from posts x where x.author_id = r.referred_id) as last_post
         from referrals r join profiles p on p.id = r.referred_id and p.deleted_at is null where r.referrer_id = ?1 order by r.joined_at desc`).bind(who).all(),
       env.DB.prepare(`select w.kind, w.amount_cents, w.status, w.created_at, coalesce(p.display_name, 'a member') as for_name
@@ -703,7 +761,7 @@ async function ambassadorDashboard({ env, actor, url }) {
     return json({
       ambassador: Boolean(a),
       spaceId: a?.space_id ?? null,
-      link: link ? { tokenHint: link.token_hint, clicks: link.clicks, signups: link.signups, createdAt: link.created_at } : null,
+      link: link ? { tokenHint: link.token_hint, shortCode: link.short_code ?? null, clicks: link.clicks, signups: link.signups, createdAt: link.created_at } : null,
       referrals: referrals.results.map((r) => ({ name: r.display_name, handle: r.handle, joinedAt: r.joined_at, paid: r.first_paid_at !== null, lastPostAt: r.last_post,
         quiet: (r.last_post ?? r.joined_at) < quietBefore })),
       rewards: rewards.results.map((w) => ({ kind: w.kind, amountCents: w.amount_cents, status: w.status, createdAt: w.created_at, for: w.for_name })),

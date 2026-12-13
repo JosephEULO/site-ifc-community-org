@@ -29,7 +29,7 @@ export function ReactionButton({ reaction, name, label, count, active, disabled,
       onClick={onClick}
       data-reaction={reaction}
       className={clsx(
-        'group relative inline-flex items-center transition disabled:cursor-default',
+        'ifc-btn-sm group relative inline-flex items-center transition disabled:cursor-default',
         small ? 'gap-1 px-2 py-1 text-xs' : 'gap-1.5 px-3 py-1.5 text-sm',
         active ? 'font-semibold enabled:hover:bg-surface-2' : 'enabled:hover:bg-surface-2',
         love ? 'text-love' : active ? 'text-tungsten' : 'text-muted enabled:hover:text-text',

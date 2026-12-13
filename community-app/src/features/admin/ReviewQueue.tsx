@@ -12,7 +12,7 @@ import { useViewer } from '@/core/auth/useViewer';
 import { timeAgo } from '@/core/format';
 import { MAX_REVIEW_NOTE } from '@/core/lab/applicationSchema';
 import type { ApplicationAction, LabApplication } from '@/core/types';
-import { Avatar, Button, Card, EmptyState, Icon, MockBadge, Pill, RoleLine } from '@/design-system';
+import { Avatar, Button, Card, EmptyState, Icon, MockBadge, Pill, RoleLine, ChipRow } from '@/design-system';
 import { AnswerList } from '../lab/ApplyPage';
 import { useMembersById } from '@/core/members/useMembersById';
 import { useAfterWrite } from '@/core/useAfterWrite';
@@ -215,7 +215,7 @@ export function ReviewQueue() {
         <h2 id="queue" className="font-display text-3xl">{t('ReviewQueue.title')}</h2>
         <p className="mt-1 text-sm text-muted">{t('ReviewQueue.intro')}</p>
       </div>
-      <div className="flex flex-wrap gap-2" role="group" aria-label={t('ReviewQueue.filter')}>
+      <ChipRow label={t('ReviewQueue.filter')} className="flex flex-wrap gap-2">
         {filters.map((f) => {
           const count = (all ?? []).filter((r) => r.application.status === f.status).length;
           return (
@@ -225,7 +225,7 @@ export function ReviewQueue() {
             </button>
           );
         })}
-      </div>
+      </ChipRow>
       {rows.length === 0
         ? <EmptyState title={t('ReviewQueue.emptyTitle')}>{t('ReviewQueue.emptyBody')}</EmptyState>
         : <div className="flex flex-col gap-4">{rows.map((r) => <ApplicationCard key={r.application.id} row={r} />)}</div>}

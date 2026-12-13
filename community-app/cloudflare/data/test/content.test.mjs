@@ -101,7 +101,11 @@ test('who sees what: public, members, a private Space, hidden, trashed and demo 
   const benSees = await feedIds(ben);
   assert.ok(benSees.includes(mem) && !benSees.includes(club));
   assert.ok((await feedIds(ana)).includes(club));
-  assert.ok((await feedIds(admin)).includes(club) === false, 'staff still need to be in a private Space to read it');
+  // Super Admins look after every Room, so they read inside it like a member on its own page (Joey, Nov 29), not on their
+  // home feed; community moderators still need to be in a private Space (or moderate it) to read it.
+  assert.ok((await feedIds(admin)).includes(club) === false, 'the home feed: Rooms he is a member of');
+  assert.ok((await feedIds(admin, `?space=${CLUB}`)).includes(club), 'a Super Admin reads inside a private Room on its page');
+  assert.ok((await feedIds(mod, `?space=${CLUB}`)).includes(club) === false, 'a community moderator still needs to be in a private Space to read it');
   assert.ok((await feedIds(ana, `?space=${CLUB}`)).every((id) => id === club));
   const hide = await w.call(`/posts/${mem}/edit`, { method: 'POST', token: mod.token, body: { hidden: true } });
   assert.ok(hide.body.hidden_at);

@@ -12,6 +12,7 @@ import { useViewer } from '@/core/auth/useViewer';
 import { fmtNumber, useT } from '@/core/i18n';
 import { getMyMemberScore, MEMBER_SCORE_NAME, nextSteps, SCORE_GROUPS, type MemberScore, type ScorePartKey } from '@/core/memberScore';
 import { FilmIcon, Icon, type FilmArt } from '@/design-system';
+import { usePhone } from '@/core/useMediaQuery';
 import { StudioCard } from '../studio/kit';
 
 /** Where each tip takes the member. */
@@ -27,14 +28,45 @@ export function useMemberScoreName(): string {
   return t('name', { defaultValue: MEMBER_SCORE_NAME });
 }
 
-export function MemberScoreCard({ className }: { className?: string }) {
+/**
+ * `compactOnPhone` (the profile's Overview with the new banner; iPhone.dc.html): under 640px the score starts as one line
+ * (a small ring, the name and the level) and taps open to the full card. Wider screens always get the full card.
+ */
+export function MemberScoreCard({ className, compactOnPhone = false }: { className?: string; compactOnPhone?: boolean }) {
   const { viewer } = useViewer();
+  const phone = usePhone();
+  const [open, setOpen] = useState(false);
   const on = isModuleOn('member_score') && Boolean(viewer.member);
   const { data } = useQuery({
     queryKey: ['member-score', viewer.member?.id], queryFn: () => getMyMemberScore(viewer), enabled: on, staleTime: 60_000,
   });
   if (!on || !data) return null;
+  if (compactOnPhone && phone && !open) return <CompactScore score={data} className={className} onOpen={() => setOpen(true)} />;
   return <ScoreCard score={data} className={className} />;
+}
+
+/** The phone's one-line score: a small ring with the number, the name, the level and who sees it. Taps open the full card. */
+function CompactScore({ score, className, onOpen }: { score: MemberScore; className?: string; onOpen: () => void }) {
+  const { t } = useT('memberScore');
+  const name = useMemberScoreName();
+  const pct = Math.max(0, Math.min(100, score.score));
+  return (
+    <StudioCard as="div" className={clsx('p-0', className)}>
+      <button type="button" onClick={onOpen} aria-expanded={false} data-score-compact
+        className="flex min-h-11 w-full items-center gap-3 px-3.5 py-3 text-start text-text">
+        <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full text-sm font-bold tabular-nums"
+          style={{ background: `radial-gradient(closest-side, var(--color-surface) 76%, transparent 78% 100%), conic-gradient(var(--color-score-ring-to) ${pct}%, color-mix(in srgb, var(--color-text) 12%, transparent) 0)` }}>
+          {fmtNumber(score.score)}
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate text-[15px] font-semibold">{t('title', { name })}</span>
+          <span className="truncate text-xs text-muted">{t(`levels.${scoreLevel(score.score)}`)} · {t('compactPrivate')}</span>
+        </span>
+        <span className="sr-only">{t('meter', { name, score: score.score })}</span>
+        <Icon name="arrow" className="size-4 shrink-0 text-muted rtl:-scale-x-100" />
+      </button>
+    </StudioCard>
+  );
 }
 
 /**

@@ -8,7 +8,7 @@ import { useViewer } from '@/core/auth/useViewer';
 import { timeAgo } from '@/core/format';
 import type { AppNotification } from '@/core/types';
 import { Avatar, Button, ButtonLink, Card, EmptyState, Icon, PageHeader, Skeleton } from '@/design-system';
-import { t as tr, Trans, useT } from '@/core/i18n';
+import { fmtDate, t as tr, Trans, useT } from '@/core/i18n';
 
 /**
  * One line saying what happened, in plain words, in the language on screen. The words for each kind are in
@@ -47,6 +47,21 @@ export function notificationText(n: AppNotification): string {
     case 'live_now': return n.space ? t('liveIn', { who, space: n.space.name }) : t('live', { who });
     // Independent Crews: one line per detail (approved, declined, invite, request, request_accepted, request_declined, invite_accepted, producer).
     case 'crew': return t(`crew.${n.detail && CREW_DETAILS.has(n.detail) ? n.detail : 'other'}`, { who });
+    case 'chapter_joined': return t('chapterJoined', { chapter: n.detail ?? '' });
+    case 'chapter_call': return t(n.detail === 'producer' ? 'chapterCallProducer' : 'chapterCallOthers');
+    // The monthly meetup (chapter_meetup_rhythm): a reminder a day before, to members going. Its detail is the event's title.
+    case 'chapter_meetup': return t('chapterMeetup', { title: n.detail ?? '' });
+    case 'chapter_role': {
+      const [what = '', role = 'chapter', date = ''] = (n.detail ?? '').split(':');
+      const title = tr(`chapters:Leadership.titles.${role}`);
+      if (what === 'approved') return t('chapterRoleApproved', { title });
+      // Chapter elections: voting opened, a reminder a day before it closes, an offer to co-produce.
+      if (what === 'vote_open') return t('chapterVoteOpen', { title });
+      if (what === 'vote_remind') return t('chapterVoteRemind', { title });
+      if (what === 'offer') return t('chapterRoleOffer', { title });
+      if (what === 'renew') return t('chapterRoleRenew', { title, date: date ? fmtDate(date, { month: 'long', day: 'numeric', year: 'numeric' }) : '' });
+      return t('chapterRoleDeclined', { title });
+    }
     default: return t('fallback');
   }
 }
@@ -152,7 +167,7 @@ export function NotificationsPage() {
   if (isLoading || !data) return <Skeleton className="h-64" />;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="ifc-reading flex flex-col gap-6">
       <PageHeader eyebrow={t('NotificationsPage.eyebrow')} title={t('NotificationsPage.title')} actions={unread > 0 || (canDelete && data.length > 0) ? (
         <div className="flex flex-wrap gap-2">
           {unread > 0 && <Button type="button" variant="secondary" onClick={() => markRead()}>{t('NotificationsPage.markAllRead')}</Button>}

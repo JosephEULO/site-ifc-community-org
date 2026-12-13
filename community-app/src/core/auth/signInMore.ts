@@ -106,3 +106,46 @@ export async function removePasskey(id: string): Promise<Result<true>> {
   const r = await call(`/auth/passkeys/${encodeURIComponent(id)}`, { method: 'DELETE' });
   return r.ok ? { ok: true, value: true } : { ok: false, errors: say(r.error.error, r.error.errors) };
 }
+
+// Settings > Sign-in methods (Dec 12, 2026) ------------------------------------------------------------------------
+
+export type LinkProvider = 'google' | 'facebook' | 'apple';
+export const LINK_PROVIDERS: LinkProvider[] = ['google', 'facebook', 'apple'];
+export interface ProviderMethod { connected: boolean; available: boolean; email: string | null; connectedAt: string | null; lastUsedAt: string | null }
+/** linking: the signin_linking switch (Admin > Modules). Off hides Connect; disconnecting still works. */
+export interface SignInMethods { email: { address: string | null; works: boolean }; providers: Record<LinkProvider, ProviderMethod>; passkeys: number; linking?: boolean }
+/** A refusal's fixed code (the screen words it), with the service's own words as a fallback. */
+export type CodeResult<T> = { ok: true; value: T } | { ok: false; code: string; errors: string[] };
+
+/** The member's own ways in (Cloudflare only; null elsewhere or on a refusal). */
+export async function getSignInMethods(): Promise<SignInMethods | null> {
+  if (BACKEND !== 'cloudflare') return null;
+  const r = await call<SignInMethods>('/auth/methods');
+  return r.ok ? r.value : null;
+}
+
+/**
+ * Step 1 of connecting Google, Facebook or Apple to the signed-in account: a one-time ticket for this member, inside the
+ * address to send the browser to. The data service brings the browser back to redirectTo with #ifc_linked=<provider> or
+ * #ifc_error=<code>.
+ */
+export async function startConnect(provider: LinkProvider, redirectTo: string): Promise<CodeResult<{ url: string }>> {
+  const r = await call<{ url: string }>('/auth/link/start', { body: { provider, redirect_to: redirectTo } });
+  return r.ok ? { ok: true, value: { url: r.value.url } } : { ok: false, code: r.error.error, errors: r.error.errors };
+}
+
+export async function disconnectMethod(provider: LinkProvider): Promise<CodeResult<true>> {
+  const r = await call(`/auth/methods/${provider}`, { method: 'DELETE' });
+  return r.ok ? { ok: true, value: true } : { ok: false, code: r.error.error, errors: r.error.errors };
+}
+
+/** What a connect brought back in the address (#ifc_linked=... or #ifc_error=...), read once and wiped. */
+export function takeConnectResult(): { linked: LinkProvider } | { error: string } | null {
+  if (typeof window === 'undefined') return null;
+  const params = new URLSearchParams(window.location.hash.slice(1));
+  const linked = params.get('ifc_linked'), error = params.get('ifc_error');
+  if (!linked && !error) return null;
+  window.history.replaceState(null, '', window.location.pathname + window.location.search);
+  if (linked && (LINK_PROVIDERS as string[]).includes(linked)) return { linked: linked as LinkProvider };
+  return { error: error ?? 'unknown' };
+}

@@ -33,6 +33,9 @@ export function basicsProblems(d) {
   if (chars(name) < 2) problems.push('Add your name (at least 2 characters).');
   else if (chars(name) > 60) problems.push('Keep your name under 60 characters.');
   if (chars(pron) > 30) problems.push('Keep your pronouns under 30 characters.');
+  // The banner's title (migrations/0038): optional, up to 40 characters once trimmed.
+  if (d && 'title' in d && (d.title !== null && typeof d.title !== 'string')) problems.push('Your title is plain text.');
+  else if (chars(btrim(d?.title ?? '')) > 40) problems.push('Keep your title to 40 characters or fewer.');
   if (chars(place) < 2) problems.push('Add a city or region.');
   else if (chars(place) > 60) problems.push('Keep your location under 60 characters.');
   return problems;

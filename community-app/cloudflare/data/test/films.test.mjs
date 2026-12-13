@@ -401,7 +401,7 @@ test('Rough Cuts Insight: sharing, reading, private notes, versions, views and m
 
 test('a logline and a synopsis of up to 4,000 characters (Joey, 2026-11-26)', async () => {
   const synopsis = 'Walt works the overnight booth.\n\nOn Monday a grey sedan pays in exact change.';
-  assert.deepEqual((await post(cy, '/insight-films', insightFilm({ title: 'Booth', synopsis: 's'.repeat(4001) }))).body.errors, ['Keep the synopsis to 4,000 characters.']);
+  assert.deepEqual((await post(cy, '/insight-films', insightFilm({ title: 'Booth', synopsis: 's'.repeat(4001) }))).body.errors, ['The synopsis is up to 4,000 characters.']);
   assert.deepEqual((await post(cy, '/insight-films', insightFilm({ title: 'Booth', logline: 'l'.repeat(301), synopsis: 'ok' }))).body.errors, ['Write a logline of 10 to 300 characters.'],
     'the logline keeps its own 300-character limit');
   const made = await post(cy, '/insight-films', insightFilm({ title: 'Booth', synopsis: `  ${synopsis}  ` }));
@@ -414,7 +414,7 @@ test('a logline and a synopsis of up to 4,000 characters (Joey, 2026-11-26)', as
   assert.equal((await post(cy, '/insight-films', insightFilm({ title: 'Booth Two', synopsis: full }))).status, 200, 'exactly 4,000 is fine');
 
   const edit = { title: 'Booth', logline: insightFilm().logline, runtimeMinutes: 20, credits: '', feedbackWanted: '' };
-  assert.deepEqual((await post(cy, `/films/${id}/edit`, { ...edit, synopsis: 'y'.repeat(4001) })).body.errors, ['Keep the synopsis to 4,000 characters.']);
+  assert.deepEqual((await post(cy, `/films/${id}/edit`, { ...edit, synopsis: 'y'.repeat(4001) })).body.errors, ['The synopsis is up to 4,000 characters.']);
   assert.equal((await post(cy, `/films/${id}/edit`, edit)).status, 200);
   assert.equal((await w.db.prepare('select synopsis from films where id = ?1').bind(id).first()).synopsis, synopsis, 'left out of an edit: kept');
   assert.equal((await post(mod, `/films/${id}/edit`, { ...edit, synopsis: 'A shorter synopsis.' })).status, 200);

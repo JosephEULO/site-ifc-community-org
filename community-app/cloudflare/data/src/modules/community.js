@@ -2,7 +2,7 @@
 // to Cloudflare (the resource library is in resources.js; event RSVPs and registration live with the events routes).
 // Each route stands in for the Supabase function, row rule or trigger named next to it
 // (20261113120000_community_features.sql, 20261117152000_module_switches.sql and later changes), with the same words.
-import { anyone, member } from '../policies.js';
+import { anyone, member, ownsOrSuperAdmin, superAdminPasses } from '../policies.js';
 import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { notifyStatements } from '../notify.js';
@@ -10,7 +10,8 @@ import { moduleOn } from '../modules.js';
 import { rolesOf } from '../profiles.js';
 import { Problems, btrim, chars } from '../rules/profile.js';
 import { detectLang } from '../rules/content.js';
-import { viewerOf, canModerateSpace, readablePostSql, readablePosts, seePost, hydratePosts, byIds } from '../posts.js';
+import { viewerOf, canModerateSpace, looksAfterSpace, readablePostSql, readablePosts, seePost, hydratePosts, byIds } from '../posts.js';
+import { chapterWriteRefusal } from './chapters.js';
 
 export const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 export const run = async (fn) => {
@@ -29,25 +30,26 @@ export const TIERS = ['community', 'storyteller', 'talent', 'filmmaker', 'studio
 export const tierRank = (t) => TIERS.indexOf(t);
 
 /** private.effective_tier, without paid plans (none for a year): an active grant, else the profile's tier. */
-async function effectiveTierOf(env, id, profileTier) {
+async function effectiveTierOf(env, id, profileTier, viewAs = null) {
   if (!id) return 'community';
+  if (viewAs) return viewAs; // Super Admin "View as" a member level (Joey, Nov 28)
   const g = await env.DB.prepare('select tier, ends_at from tier_grants where profile_id = ?1').bind(id).first();
   if (g && (!g.ends_at || g.ends_at > nowIso())) return g.tier;
   return profileTier ?? 'community';
 }
-export const effectiveTier = (env, v) => (v.signedIn ? effectiveTierOf(env, v.id, v.tier) : Promise.resolve('community'));
+export const effectiveTier = (env, v) => (v.signedIn ? effectiveTierOf(env, v.id, v.tier, v.viewAs) : Promise.resolve('community'));
 
 /** private.module_access_for: 'full', 'view' or 'locked' for a module, for anyone ({ id, role, tier } or null). */
 async function accessOf(env, who, module) {
   if (who?.id && who.role === 'super_admin') return 'full';
   const rule = parse((await env.DB.prepare('select rule from module_access where module_id = ?1').bind(module).first())?.rule);
   if (!rule) return 'full';
-  const tier = who?.id ? await effectiveTierOf(env, who.id, who.tier) : 'community';
+  const tier = who?.id ? await effectiveTierOf(env, who.id, who.tier, who.viewAs) : 'community';
   const allowed = rule.kind === 'min' ? tierRank(tier) >= tierRank(rule.tier) : (Array.isArray(rule.tiers) ? rule.tiers : []).includes(tier);
   if (allowed) return 'full';
   return rule.below === 'view' ? 'view' : 'locked';
 }
-export const moduleAccessFor = (env, v, module) => accessOf(env, v.signedIn ? { id: v.id, role: v.role, tier: v.tier } : null, module);
+export const moduleAccessFor = (env, v, module) => accessOf(env, v.signedIn ? { id: v.id, role: v.role, tier: v.tier, viewAs: v.viewAs } : null, module);
 
 /** private.meets_tier */
 export async function meetsTier(env, v, needed) {
@@ -83,7 +85,7 @@ async function canParticipate(env, v, spaceId) {
   const space = await env.DB.prepare('select id, visibility, min_tier from spaces where id = ?1 and trashed_at is null').bind(spaceId).first();
   if (!space) return false;
   const isMember = Boolean(await env.DB.prepare('select 1 from space_members where space_id = ?1 and profile_id = ?2').bind(space.id, v.id).first());
-  if (space.visibility === 'private' || space.visibility === 'application') return isMember;
+  if (space.visibility === 'private' || space.visibility === 'application') return isMember || looksAfterSpace(v, space.id);
   return isMember || (await meetsTier(env, v, space.min_tier));
 }
 
@@ -148,7 +150,7 @@ async function search({ env, actor, url }) {
   // Posts the reader may see, hidden ones left out.
   {
     const pf = prefilter("coalesce(p.title, '') || ' ' || p.body", 'p.body', q, 2);
-    const rows = await readablePosts(env, v, `p.hidden_at is null and ${pf.sql}`, [...pf.binds, like], 'order by p.created_at desc limit 1000');
+    const rows = await readablePosts(env, v, `p.hidden_at is null and ${pf.sql}`, [...pf.binds, like], 'order by p.created_at desc limit 1000', { ownRooms: true });
     const hits = rows.map((p) => {
       const text = `${p.title ?? ''} ${p.body}`;
       const ts = q.matches(text);
@@ -176,7 +178,7 @@ async function search({ env, actor, url }) {
     const tagLike = `${term.replace(/^#+/, '')}%`;
     const { results } = await env.DB.prepare(`select pt.tag as tag, count(*) as uses from post_tags pt join posts p on p.id = pt.post_id
       join profiles a on a.id = p.author_id left join spaces s on s.id = p.space_id
-      where ${readablePostSql(v)} and pt.tag like ?2 group by pt.tag order by 2 desc, 1 limit ?3`).bind(v.id, tagLike, lim).all();
+      where ${readablePostSql(v, { ownRooms: true })} and pt.tag like ?2 group by pt.tag order by 2 desc, 1 limit ?3`).bind(v.id, tagLike, lim).all();
     result.tags = results.map((t) => ({ tag: t.tag, uses: Number(t.uses) }));
   }
   return json(result);
@@ -247,7 +249,7 @@ async function popularTags({ env, actor, url }) {
   const since = new Date(Date.now() - 30 * 86400e3).toISOString();
   const { results } = await env.DB.prepare(`select pt.tag as tag, count(*) as uses from post_tags pt join posts p on p.id = pt.post_id
     join profiles a on a.id = p.author_id left join spaces s on s.id = p.space_id
-    where ${readablePostSql(v)} and p.created_at > ?2 group by pt.tag order by 2 desc, 1 limit ?3`).bind(v.id, since, max).all();
+    where ${readablePostSql(v, { ownRooms: true })} and p.created_at > ?2 group by pt.tag order by 2 desc, 1 limit ?3`).bind(v.id, since, max).all();
   return json(results.map((t) => ({ tag: t.tag, uses: Number(t.uses) })));
 }
 
@@ -491,7 +493,7 @@ async function createPoll({ env, actor, params, request }) {
     const d = await readJson(request);
     const v = await viewerOf(env, actor);
     const p = isId(params.id) ? await env.DB.prepare('select id, author_id from posts where id = ?1').bind(params.id).first() : null;
-    if (!p || !v.signedIn || p.author_id !== v.id) refuse("Only the post's author can add a poll.");
+    if (!p || !ownsOrSuperAdmin(v, p.author_id)) refuse("Only the post's author can add a poll.");
     if (await env.DB.prepare('select 1 from poll_options where post_id = ?1').bind(p.id).first()) refuse('This post already has a poll.');
     const options = Array.isArray(d.options) ? d.options.map((o) => String(o ?? '')) : [];
     if (options.length < 2 || options.length > 10) refuse('A poll needs 2 to 10 choices.');
@@ -529,6 +531,8 @@ async function voteInPoll({ env, actor, params, request }) {
       refuse("That isn't one of the choices.");
     }
     await guardModule(env, v, 'polls');
+    // The chapter area rule (Chapters, migration 0029): only while its switch is on and the Space is a chapter's.
+    { const no = await chapterWriteRefusal(env, v, p.space_id); if (no) refuse(no); }
     await env.DB.prepare(`insert into poll_votes (post_id, profile_id, idx, created_at) values (?1, ?2, ?3, ?4)
       on conflict (post_id, profile_id) do update set idx = excluded.idx, created_at = excluded.created_at`).bind(p.id, v.id, choice, nowIso()).run();
     return json(null);
@@ -542,7 +546,8 @@ async function pollResults({ env, actor, params }) {
   if (!p || p.kind !== 'poll') return json(null);
   const mine = v.signedIn ? (await env.DB.prepare('select idx from poll_votes where post_id = ?1 and profile_id = ?2').bind(p.id, v.id).first())?.idx ?? null : null;
   const closed = Boolean(p.closes_at && Date.parse(p.closes_at) < Date.now());
-  const showing = mine !== null || (v.signedIn && p.author_id === v.id) || closed;
+  // The Super Admin sees the counts and results like the author, never who voted for what (secret ballot).
+  const showing = mine !== null || ownsOrSuperAdmin(v, p.author_id) || closed;
   const [options, votes] = await Promise.all([
     env.DB.prepare('select idx, label from poll_options where post_id = ?1 order by idx').bind(p.id).all(),
     env.DB.prepare('select idx, count(*) as n from poll_votes where post_id = ?1 group by idx').bind(p.id).all(),
@@ -558,8 +563,9 @@ async function pollResults({ env, actor, params }) {
 /** public.ask_question */
 async function askQuestion({ env, actor, params }) {
   return run(async () => {
+    // The author, or the Super Admin on anyone's post.
     const res = actor.signedIn && isId(params.id)
-      ? await env.DB.prepare("update posts set kind = 'question' where id = ?1 and author_id = ?2 and kind = 'post'").bind(params.id, actor.id).run()
+      ? await env.DB.prepare("update posts set kind = 'question' where id = ?1 and (author_id = ?2 or ?3 = 1) and kind = 'post'").bind(params.id, actor.id, superAdminPasses(actor) ? 1 : 0).run()
       : null;
     if (!res?.meta.changes) refuse("Only the post's author can make it a question.");
     return json(null);
@@ -591,6 +597,8 @@ async function voteAnswer({ env, actor, params, request }) {
     const p = c ? await seePost(env, v, c.post_id) : null;
     const seen = c && p && (await env.DB.prepare(`select 1 from comments c where c.id = ?1 and ${commentSeenSql(v, p.space_id)}`).bind(c.id).first());
     if (!seen || p.kind !== 'question' || c.author_id === v.id) refuse('You can’t vote up your own answer.');
+    // The chapter area rule (Chapters, migration 0029): only while its switch is on and the Space is a chapter's.
+    { const no = await chapterWriteRefusal(env, v, p.space_id); if (no) refuse(no); }
     await env.DB.prepare('insert into answer_votes (comment_id, profile_id, created_at) values (?1, ?2, ?3) on conflict do nothing').bind(c.id, v.id, nowIso()).run();
     return json(true);
   });

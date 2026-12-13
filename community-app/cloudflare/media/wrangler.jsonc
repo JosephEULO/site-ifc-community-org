@@ -10,7 +10,8 @@
     "SUPABASE_URL": "https://puajnxvcjwaptzwfbabx.supabase.co",
     // The public (anon) key, the same one the app ships to every browser. Not a secret.
     "SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB1YWpueHZjandhcHR6d2ZiYWJ4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ0NjE2ODgsImV4cCI6MjExMDAzNzY4OH0.uM0L7N8XuHA25ioWv6SC6Sh-RsnilDulEhjNt_QgoxQ",
-    "APP_ORIGINS": "https://community.theindiefilmcollective.org,https://ifc-staging.pages.dev,http://localhost:5173",
+    // The community only: no *.pages.dev, no localhost (audit M1). A laptop uses the dev Worker (env.dev) instead.
+    "APP_ORIGINS": "https://community.theindiefilmcollective.org",
     // Who checks sign-ins and permissions: "supabase" (Supabase Auth and can_upload_media / can_read_media) or "data"
     // (the Cloudflare data service, for the app on VITE_BACKEND=cloudflare). See src/checks.ts.
     "MEDIA_AUTH": "data"
@@ -30,6 +31,36 @@
         "MEDIA_AUTH": "supabase"
       }
       // For MEDIA_AUTH=data, after a comma: "services": [{ "binding": "DATA", "service": "ifc-data-dev" }]
+    },
+    // REHEARSAL (DEV-PROD-001 Phase 2 step 3). Uploads and media reads for the walk-through, on workers.dev only, against
+    // the rehearsal bucket (a copy of staging's objects) and the rehearsal data Worker. Deployed only by
+    // .github/workflows/deploy-rehearsal.yml.
+    "rehearsal": {
+      "name": "ifc-media-rehearsal",
+      "workers_dev": true,
+      "routes": [],
+      "images": { "binding": "IMAGES" },
+      "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "ifc-media-rehearsal" }],
+      "vars": {
+        "APP_ORIGINS": "https://ifc-web-rehearsal.josepheulo72.workers.dev",
+        "MEDIA_AUTH": "data"
+      },
+      "services": [{ "binding": "DATA", "service": "ifc-data-rehearsal" }]
+    },
+    // PRODUCTION (DEV-PROD-001 Phase 0 step 3). Deployed only by .github/workflows/deploy-production.yml (manual, owner
+    // approval, inert until G0/G1). Checks sign-ins with the production data Worker only: no Supabase settings, so
+    // nothing is ever copied from Supabase Storage (MEDIA_AUTH=data never does).
+    "production": {
+      "name": "ifc-media-prod",
+      "images": { "binding": "IMAGES" },
+      "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "ifc-media-prod" }],
+      "routes": [{ "pattern": "media.theindiefilmcollective.org", "custom_domain": true }],
+      "vars": {
+        // The community only: no *.pages.dev, no localhost (audit M1).
+        "APP_ORIGINS": "https://community.theindiefilmcollective.org",
+        "MEDIA_AUTH": "data"
+      },
+      "services": [{ "binding": "DATA", "service": "ifc-data-prod" }]
     }
   }
   // MEDIA_SIGNING_KEY is a Worker secret, made once by the deploy workflow.

@@ -42,6 +42,11 @@ export default defineConfig(({ mode }) => ({
         test: { name: 'edge-functions', include: ['supabase/functions/**/*.test.ts'], environment: 'node' },
       },
       {
+        // The separate Super Admin site (superadmin/), in a browser-like page.
+        extends: true,
+        test: { name: 'superadmin', include: ['superadmin/**/*.test.{ts,tsx}'], environment: 'jsdom', globals: true, setupFiles: ['./superadmin/src/test-setup.ts'], css: false },
+      },
+      {
         // The Cloudflare Workers (cloudflare/), with their bindings faked, in Node.
         extends: true,
         test: { name: 'cloudflare', include: ['cloudflare/**/*.test.ts'], environment: 'node' },

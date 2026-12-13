@@ -12,6 +12,7 @@ import { viewerOf, byIds } from '../posts.js';
 import {
   run, refuse, isId, parse, left, meetsTier, moduleAccessFor, moduleOpen, guardModule, projectCtx, projectSql, cards,
 } from './projects.js';
+import { gateOpen } from '../modules.js';
 
 const ago = (ms) => new Date(Date.now() - ms).toISOString();
 const DAY = 86400e3;
@@ -50,7 +51,83 @@ async function jobsOk(env, v) {
 }
 const jobSql = (a = 'j') => `not exists (select 1 from profiles tx where tx.id = ${a}.created_by and tx.trashed_at is not null)`;
 
+// The listing archive (Joey, Nov 28, 2026: "Build it") ------------------------------------------------------------------
+
+export const ARCHIVE_AFTER_DAYS = 90;
+/** The listing_archive switch: on only when its row says so (a missing row is off). */
+export async function archiveOn(env) {
+  const row = await env.DB.prepare("select enabled from community_modules where id = 'listing_archive'").first();
+  return row?.enabled === 1 && (await gateOpen(env, 'listing_archive'));
+}
+/** While the switch is on, an archived listing is seen only by its owner, the team and anyone who saved it. `me` is the
+ *  bind that holds the reader's id; an empty string when the switch is off. */
+const archiveSql = (on, v, col, a, me) => (on && !v.staff
+  ? `(${a}.archived_at is null or ${a}.created_by = ${me} or exists (select 1 from saved_listings sv where sv.owner_id = ${me} and sv.${col} = ${a}.id))`
+  : '');
+/** When a listing is saved: closed_at is set the first time it leaves 'open' and kept while it stays closed or filled.
+ *  An open listing has no closed_at; it stays archived only while its apply-by date is still past (a listing whose
+ *  apply-by date has passed counts as closed, as on the site), so moving the date on or clearing it brings it back. */
+const closedDates = (old, status, applyBy, now) => (status === 'open'
+  ? { closed_at: null, archived_at: applyBy && applyBy < now.slice(0, 10) ? old.archived_at ?? null : null }
+  : { closed_at: old.status === 'open' || !old.closed_at ? now : old.closed_at, archived_at: old.archived_at ?? null });
+
+/** The daily job (cron '0 9 * * *'): archives casting calls and jobs closed (or filled) 90 days ago or more, and open
+ *  ones whose apply-by date passed 90 days ago or more (they show as Closed on the site). Nothing while the switch is
+ *  off. Answers { status, body } like the other scheduled jobs. */
+export async function runListingArchive(env, at = new Date()) {
+  if (!(await archiveOn(env))) return { status: 200, body: { skipped: 'The listing archive is switched off.' } };
+  const cutoff = new Date(at.getTime() - ARCHIVE_AFTER_DAYS * DAY).toISOString();
+  const now = at.toISOString();
+  const [calls, jobs] = await env.DB.batch(['casting_calls', 'jobs'].map((t) => env.DB.prepare(
+    `update ${t} set archived_at = ?2 where archived_at is null and ((status <> 'open' and closed_at is not null and closed_at <= ?1)
+      or (status = 'open' and apply_by is not null and apply_by <> '' and apply_by <= ?3))`).bind(cutoff, now, cutoff.slice(0, 10))));
+  return { status: 200, body: { calls: calls.meta.changes, jobs: jobs.meta.changes } };
+}
+
 /** The applications Module switch rule: casting applications follow Casting calls, the rest the Job board. */
+// Images on job posts (Joey, Nov 28, 2026: "Allow Jobs to have images attached") ------------------------------------------
+
+const MAX_JOB_IMAGES = 5;
+/** The job_images switch: on only when its row says so (a missing row is off). */
+export async function jobImagesOn(env) {
+  return (await env.DB.prepare("select enabled from community_modules where id = 'job_images'").first())?.enabled === 1
+    && (await gateOpen(env, 'job_images'));
+}
+/** An image the media Worker stored for a post upload: {owner}/{file id}.{type}, in the uploader's own folder. */
+const imagePath = (p) => typeof p === 'string' && /^[0-9a-f-]{36}\/[A-Za-z0-9_-]{8,64}\.(webp|png|jpg|jpeg)$/.test(p);
+/** Each job's images in order, while the switch is on (an empty list otherwise). */
+async function imagesOf(env, ids) {
+  const out = new Map(ids.map((id) => [id, []]));
+  if (!ids.length || !(await jobImagesOn(env))) return out;
+  const rows = await byIds(env, 'select job_id, path, position from job_images where job_id in ({ids}) order by job_id, position', ids);
+  for (const r of rows) out.get(r.job_id)?.push(r.path);
+  return out;
+}
+/** The images a save asks for, checked: a list of up to 5, no repeats, each one the saver's own upload or already on
+ *  the job. Answers null when the save leaves the images as they are. */
+async function imagesToSave(env, v, d, jobId) {
+  if (!has(d, 'images')) return null;
+  const list = d.images ?? [];
+  if (!Array.isArray(list)) refuse('Those images can\'t be used.');
+  if (!(await jobImagesOn(env))) {
+    if (list.length) refuse('Job images are switched off right now.');
+    return null;
+  }
+  if (list.length > MAX_JOB_IMAGES) refuse(`Add up to ${MAX_JOB_IMAGES} images.`);
+  if (list.some((p) => !imagePath(p)) || new Set(list).size !== list.length) refuse('Those images can\'t be used.');
+  const kept = new Set(jobId ? (await env.DB.prepare('select path from job_images where job_id = ?1').bind(jobId).all()).results.map((r) => r.path) : []);
+  if (list.some((p) => !kept.has(p) && !p.startsWith(`${v.id}/`))) refuse('That image isn\'t yours.');
+  return list;
+}
+const imageStatements = (env, jobId, list) => [
+  env.DB.prepare('delete from job_images where job_id = ?1').bind(jobId),
+  ...list.map((p, i) => env.DB.prepare('insert into job_images (job_id, path, position) values (?1, ?2, ?3)').bind(jobId, p, i)),
+];
+/** Whether the reader may see a job, by the same rules as the Job board (switches, trash and the listing archive). */
+export async function canSeeJob(env, v, id) {
+  return (await readJobs(env, v, 'j.id = ?1', [id], '')).length > 0;
+}
+
 async function applicationSwitches(env, v) {
   return { casting: await moduleOpen(env, v, 'casting'), jobs: await moduleOpen(env, v, 'jobs') };
 }
@@ -62,27 +139,34 @@ const callRow = (c, people) => ({
   id: c.id, project_id: c.project_id, title: c.title, role_name: c.role_name, description: c.description, paid: c.paid === 1, pay: c.pay,
   shoot_dates: c.shoot_dates, location: c.location, remote: c.remote === 1, apply_by: c.apply_by, status: c.status, created_at: c.created_at,
   roles: parse(c.roles), union_status: c.union_status, production_type: c.production_type, audition: c.audition, audition_notes: c.audition_notes,
-  featured_at: c.featured_at, poster: people.get(c.created_by) ?? null,
+  featured_at: c.featured_at, closed_at: c.closed_at ?? null, archived_at: c.archived_at ?? null, poster: people.get(c.created_by) ?? null,
 });
-const jobRow = (j, people) => ({
+const jobRow = (j, people, images) => ({
   id: j.id, title: j.title, kind: j.kind, department: j.department, rate: j.rate, dates: j.dates, location: j.location, remote: j.remote === 1,
   description: j.description, apply_by: j.apply_by, status: j.status, created_at: j.created_at, positions: j.positions, experience: j.experience,
-  pay_type: j.pay_type, union_status: j.union_status, featured_at: j.featured_at, poster: people.get(j.created_by) ?? null,
+  pay_type: j.pay_type, union_status: j.union_status, featured_at: j.featured_at, closed_at: j.closed_at ?? null, archived_at: j.archived_at ?? null,
+  poster: people.get(j.created_by) ?? null, images: images?.get(j.id) ?? [],
 });
 
 async function readCalls(env, v, extra = '', binds = [], tail = 'order by c.created_at desc limit 100') {
   const ctx = await castingCtx(env, v);
   if (!ctx) return [];
-  const { results } = await env.DB.prepare(`select c.* from casting_calls c where ${castingSql(v, ctx)} ${extra ? 'and ' + extra : ''} ${tail}`).bind(v.id, ...binds).all();
+  const arch = archiveSql(await archiveOn(env), v, 'casting_call_id', 'c', '?1');
+  const where = [castingSql(v, ctx), arch, extra].filter(Boolean).join(' and ');
+  const { results } = await env.DB.prepare(`select c.* from casting_calls c where ${where} ${tail}`).bind(v.id, ...binds).all();
   const people = await cards(env, v, results.map((c) => c.created_by));
   return results.map((c) => callRow(c, people));
 }
 /** Jobs the reader may see; `extra` numbers its own binds from ?1. */
 async function readJobs(env, v, extra = '', binds = [], tail = 'order by j.created_at desc limit 100') {
   if (!(await jobsOk(env, v))) return [];
-  const { results } = await env.DB.prepare(`select j.* from jobs j where ${jobSql()} ${extra ? 'and ' + extra : ''} ${tail}`).bind(...binds).all();
+  // The reader's id goes after the caller's own binds, so `extra` keeps numbering from ?1.
+  const arch = archiveSql(await archiveOn(env), v, 'job_id', 'j', `?${binds.length + 1}`);
+  const where = [jobSql(), arch, extra].filter(Boolean).join(' and ');
+  const { results } = await env.DB.prepare(`select j.* from jobs j where ${where} ${tail}`).bind(...binds, ...(arch ? [v.id] : [])).all();
   const people = await cards(env, v, results.map((j) => j.created_by));
-  return results.map((j) => jobRow(j, people));
+  const images = await imagesOf(env, results.map((j) => j.id));
+  return results.map((j) => jobRow(j, people, images));
 }
 
 // Casting calls ---------------------------------------------------------------------------------------------------
@@ -264,10 +348,12 @@ async function saveCall({ env, actor, request }) {
     audition_notes: has(d, 'auditionNotes') ? btrim(txt(d.auditionNotes) ?? '') : c.audition_notes,
     updated_at: now,
   };
+  const dates = closedDates(c, next.status, next.apply_by, now);
   const out = [env.DB.prepare(`update casting_calls set title = ?2, role_name = ?3, description = ?4, paid = ?5, pay = ?6, shoot_dates = ?7, location = ?8, remote = ?9,
-      apply_by = ?10, status = ?11, roles = ?12, union_status = ?13, production_type = ?14, audition = ?15, audition_notes = ?16, updated_at = ?17 where id = ?1`)
+      apply_by = ?10, status = ?11, roles = ?12, union_status = ?13, production_type = ?14, audition = ?15, audition_notes = ?16, updated_at = ?17,
+      closed_at = ?18, archived_at = ?19 where id = ?1`)
     .bind(c.id, next.title, next.role_name, next.description, next.paid, next.pay, next.shoot_dates, next.location, next.remote, next.apply_by, next.status,
-      next.roles, next.union_status, next.production_type, next.audition, next.audition_notes, now)];
+      next.roles, next.union_status, next.production_type, next.audition, next.audition_notes, now, dates.closed_at, dates.archived_at)];
   // A moderator's or the Super Admin's edit to someone else's casting call is logged (Joey, 2026-11-14).
   if (c.created_by !== v.id) {
     const BOOLS = ['paid', 'remote', 'is_demo'];
@@ -309,15 +395,18 @@ async function saveJob({ env, actor, request }) {
   if (job === null) {
     if (!(await meetsTier(env, v, 'filmmaker'))) refuse('Posting on the Job board starts at the Filmmaker tier.');
     await guardModule(env, v, 'jobs');
+    const images = await imagesToSave(env, v, d, null);
     const id = crypto.randomUUID();
-    await env.DB.prepare(`insert into jobs (id, title, kind, department, rate, dates, location, remote, description, apply_by, positions, experience, pay_type, union_status,
+    await env.DB.batch([env.DB.prepare(`insert into jobs (id, title, kind, department, rate, dates, location, remote, description, apply_by, positions, experience, pay_type, union_status,
         created_by, created_at, updated_at) values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?16)`)
       .bind(id, fields.title, fields.kind, fields.department, fields.rate, fields.dates, fields.location, fields.remote, fields.description, fields.apply_by,
-        has(d, 'positions') ? d.positions : 1, nullif(txt(d.experience)), nullif(txt(d.payType)), nullif(txt(d.unionStatus)), v.id, now).run();
+        has(d, 'positions') ? d.positions : 1, nullif(txt(d.experience)), nullif(txt(d.payType)), nullif(txt(d.unionStatus)), v.id, now),
+      ...(images ? imageStatements(env, id, images) : [])]);
     return json(id);
   }
   const j = isId(job) ? await env.DB.prepare('select * from jobs where id = ?1').bind(job).first() : null;
   if (!j || (j.created_by !== v.id && !v.staff)) refuse("That job isn't yours to edit.");
+  const images = await imagesToSave(env, v, d, j.id);
   const next = {
     ...j, ...fields,
     status: ['open', 'filled', 'closed'].includes(txt(d.status)) ? txt(d.status) : j.status,
@@ -327,10 +416,12 @@ async function saveJob({ env, actor, request }) {
     union_status: has(d, 'unionStatus') ? nullif(txt(d.unionStatus)) : j.union_status,
     updated_at: now,
   };
+  const dates = closedDates(j, next.status, next.apply_by, now);
   const out = [env.DB.prepare(`update jobs set title = ?2, kind = ?3, department = ?4, rate = ?5, dates = ?6, location = ?7, remote = ?8, description = ?9, apply_by = ?10,
-      status = ?11, positions = ?12, experience = ?13, pay_type = ?14, union_status = ?15, updated_at = ?16 where id = ?1`)
+      status = ?11, positions = ?12, experience = ?13, pay_type = ?14, union_status = ?15, updated_at = ?16, closed_at = ?17, archived_at = ?18 where id = ?1`)
     .bind(j.id, next.title, next.kind, next.department, next.rate, next.dates, next.location, next.remote, next.description, next.apply_by, next.status,
-      next.positions, next.experience, next.pay_type, next.union_status, now)];
+      next.positions, next.experience, next.pay_type, next.union_status, now, dates.closed_at, dates.archived_at)];
+  if (images) out.push(...imageStatements(env, j.id, images));
   if (j.created_by !== v.id) {
     const line = staffEditStatement(env, v, 'job', j.id, `Edited the job ${j.title}`, asJsonb(j, ['remote'], []), asJsonb(next, ['remote'], []));
     if (line) out.push(line);
@@ -484,6 +575,21 @@ async function setFeatured({ env, actor, request }) {
   return json(true);
 }
 
+/** Deleting a casting call or job (with the listing archive switch on): only its owner or the Super Admin, never by the
+ *  daily job. The foreign keys take its applications and every member's saved copy with it. The Super Admin deleting
+ *  someone else's listing is logged. */
+const deleteListing = (table, kind, words) => async ({ env, actor, params }) => {
+  const v = await viewerOf(env, actor);
+  if (!v.signedIn) refuse('Sign in first.');
+  if (!(await archiveOn(env))) refuse('Deleting listings is switched off right now.');
+  const row = isId(params.id) ? await env.DB.prepare(`select id, title, created_by from ${table} where id = ?1`).bind(params.id).first() : null;
+  if (!row || (row.created_by !== v.id && !v.superAdmin)) refuse(`That ${words} isn't yours to delete.`);
+  const out = [env.DB.prepare(`delete from ${table} where id = ?1`).bind(row.id)];
+  if (row.created_by !== v.id) out.push(auditStatement(env, v.id, 'content', `Deleted the ${words} ${row.title}`, { kind, target: row.id, action: 'delete' }));
+  await env.DB.batch(out);
+  return json(true);
+};
+
 /** "members read only their own saved listings" */
 async function savedListings({ env, actor }) {
   const v = await viewerOf(env, actor);
@@ -532,9 +638,11 @@ export const listingRoutes = [
   { method: 'GET', path: '/casting-calls', module: 'casting', allow: anyone, handler: wrap(listCalls) },
   { method: 'POST', path: '/casting-calls/save', module: 'casting', allow: anyone, handler: wrap(saveCall) },
   { method: 'GET', path: '/casting-calls/:id', module: 'casting', allow: anyone, handler: wrap(getCall) },
+  { method: 'POST', path: '/casting-calls/:id/delete', module: 'casting', allow: anyone, handler: wrap(deleteListing('casting_calls', 'casting_call', 'casting call')) },
   { method: 'GET', path: '/jobs', module: 'jobs', allow: anyone, handler: wrap(listJobs) },
   { method: 'POST', path: '/jobs/save', module: 'jobs', allow: anyone, handler: wrap(saveJob) },
   { method: 'GET', path: '/jobs/:id', module: 'jobs', allow: anyone, handler: wrap(getJob) },
+  { method: 'POST', path: '/jobs/:id/delete', module: 'jobs', allow: anyone, handler: wrap(deleteListing('jobs', 'job', 'job')) },
   { method: 'POST', path: '/applications', module: 'casting', allow: anyone, handler: wrap(apply) },
   { method: 'GET', path: '/applications', module: 'casting', allow: anyone, handler: wrap(listApplications) },
   { method: 'GET', path: '/applications/mine', module: 'casting', allow: anyone, handler: wrap(myApplications) },

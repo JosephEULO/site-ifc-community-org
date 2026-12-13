@@ -9,7 +9,7 @@ describe('4 x 3 pass layout (Governor, report 42)', () => {
   it('keeps the QR in the area above the role band, and the pass number in one piece', () => {
     const { container } = render(
       <PassFront
-        person={{ key: 'p', name: 'Bartholomew Featherstonehaugh', roles: [{ roleId: 'production-designer', text: 'Production Designer' }], chapter: 'New York City', qrUrl: 'https://community.theindiefilmcollective.org/members/bart' }}
+        person={{ key: 'p', name: 'Bartholomew Featherstonehaugh', roles: [{ roleId: 'production-designer', text: 'Production Designer' }], chapter: 'Testville Test Chapter', qrUrl: 'https://community.theindiefilmcollective.org/members/bart' }}
         group={DEFAULT_SETTINGS.groups[0]!}
         event={{ name: 'Winter Rooftop Mixer and Financing Your First Feature Panel', when: 'Thursday, December 4, 7 PM' }}
         options={options}

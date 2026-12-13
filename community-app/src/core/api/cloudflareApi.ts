@@ -33,6 +33,7 @@ import { createCloudflareStreamAdapter, type StreamAdapter } from '../media/stre
 import { dataServiceFunctions } from '../live/cloudflareLive';
 import * as mockApi from './mockApi';
 import { call, read, dataUrl, setSessionToken, onSessionChange, type DataError } from './cloudflareClient';
+import { logViewAsEnd } from './viewAsAudit';
 import type * as Mock from './mockApi';
 
 const fail = <T>(e: DataError | string): WriteResult<T> => ({ ok: false, errors: typeof e === 'string' ? [e] : e.errors });
@@ -82,6 +83,7 @@ export const setNewPassword: typeof Mock.setNewPassword = async () => fail(NO_PA
 export const changeEmail: typeof Mock.changeEmail = async () => fail('Changing your email address isn’t available yet. Contact support and we’ll change it for you.');
 
 export const signOut: typeof Mock.signOut = async () => {
+  await logViewAsEnd().catch(() => undefined); // audit M4: while the session still works
   await call('/auth/sign-out', { body: {} });
   setSessionToken(null);
 };
@@ -128,6 +130,7 @@ export const updateProfile: typeof Mock.updateProfile = async (_claimed, memberI
   const profile = {
     displayName: input.displayName, handle: input.handle, pronouns: input.pronouns ?? '', location: input.location,
     bio: normalizeRichText(input.bio), openToCollaborate: input.openToCollaborate,
+    ...(input.title === undefined ? {} : { title: input.title }),
     ...(input.links === undefined ? {} : { links: cleanLinks(input.links) }),
     portfolio: Object.fromEntries(Object.entries(input.portfolio).map(([section, entries]) => [section, entries.map((e) => ({ id: e.id, values: e.values }))])),
     roles: input.roles.map((r) => ('displayLabel' in r && r.displayLabel ? { roleId: r.roleId, rank: r.rank, displayLabel: r.displayLabel } : { roleId: r.roleId, rank: r.rank })),

@@ -9,8 +9,10 @@
     "build": "tsc -p tsconfig.json && vite build",
     "build:preview": "tsc -p tsconfig.json && vite build --mode preview",
     "preview": "vite preview",
-    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json && tsc -p cloudflare/media/tsconfig.json && tsc -p cloudflare/functions/tsconfig.json && tsc -p cloudflare/scheduler/tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json && tsc -p cloudflare/media/tsconfig.json && tsc -p cloudflare/functions/tsconfig.json && tsc -p cloudflare/scheduler/tsconfig.json && tsc -p superadmin/tsconfig.json",
     "test": "vitest run",
+    "build:superadmin": "vite build --config superadmin/vite.config.ts",
+    "gen:modules": "UPDATE_MODULE_CATALOG=1 vitest run src/core/modules/catalog.sync.test.ts",
     "test:watch": "vitest",
     "test:db": "vitest run --config vitest.db.config.ts",
     "db:gen-reference": "jiti scripts/gen-reference-data.ts",
@@ -66,5 +68,10 @@
     "vite": "^8.3.8",
     "vite-plugin-singlefile": "^2.3.4",
     "vitest": "^5.1.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "dompurify": "3.5.0"
+    }
   }
 }

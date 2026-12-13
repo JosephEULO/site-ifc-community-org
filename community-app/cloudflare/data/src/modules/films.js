@@ -4,7 +4,7 @@
 // 20261114160000_staff_edits.sql and 20261117152000_module_switches.sql), with the same refusal words and row shapes.
 // Not here, on purpose: the AI guide's milestone job when a film is listed (private.guide_watch_films, piece 9, guides),
 // and push notifications (off). Video links are checked with private.is_reel_link only; nothing calls YouTube or Vimeo.
-import { anyone, member } from '../policies.js';
+import { anyone, member, superAdminPasses } from '../policies.js';
 import { guideJobStatements } from './guides.js';
 import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
@@ -12,6 +12,7 @@ import { notifyStatements } from '../notify.js';
 import { Problems, btrim, chars } from '../rules/profile.js';
 import { viewerOf, byIds } from '../posts.js';
 import { moduleOn } from '../modules.js';
+import { filmDetailsOn, detailsToSave, detailsRow, linkedMembers } from './filmDetails.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -85,11 +86,11 @@ async function guardFilmModule(env, v, kind) {
 }
 
 /** Everything private.can_watch_film needs about the reader, worked out once. */
-async function watcher(env, v) {
+export async function watcher(env, v) {
   const staff = canModerate(v);
   const open = { rough_cuts: staff || (await moduleOn(env, 'rough_cuts')), screening: staff || (await moduleOn(env, 'screening')) };
   if (!v.signedIn) return { id: null, staff: false, rough: false, screening: false, filmmaker: false, open, demo: v.demo };
-  const tier = await effectiveTier(env, v.id);
+  const tier = v.viewAs ?? (await effectiveTier(env, v.id));
   return {
     id: v.id, staff, open, demo: v.demo,
     rough: (await moduleAccessFor(env, v, 'rough_cuts', tier)) !== 'locked',
@@ -108,7 +109,7 @@ const SWITCH = '(case when f.kind = \'screening\' then ?6 else ?7 end) = 1';
 const watchBinds = (c) => [c.id, c.staff ? 1 : 0, c.rough ? 1 : 0, c.screening ? 1 : 0, c.filmmaker ? 1 : 0, c.open.screening ? 1 : 0, c.open.rough_cuts ? 1 : 0];
 
 /** Films the reader may read through the row rules (can_watch_film and the module switch); extra SQL binds from ?8. */
-async function readableFilms(env, c, extra, binds = [], tail = '') {
+export async function readableFilms(env, c, extra, binds = [], tail = '') {
   return (await env.DB.prepare(`select f.* ${FROM} where ${WATCH} and ${SWITCH} ${extra ? 'and ' + extra : ''} ${tail}`)
     .bind(...watchBinds(c), ...binds).all()).results;
 }
@@ -116,6 +117,16 @@ async function readableFilms(env, c, extra, binds = [], tail = '') {
 async function canWatch(env, c, filmId) {
   if (!isId(filmId)) return false;
   return Boolean(await env.DB.prepare(`select 1 ${FROM} where f.id = ?8 and ${WATCH}`).bind(...watchBinds(c), filmId).first());
+}
+/** A film's poster (screening_film_details, Joey, Nov 28): anyone who may watch a film that has it, while the switch is
+ *  on. The uploader reads their own file anyway (post-images, their own folder). */
+export async function canReadFilmPoster(env, v, path) {
+  if (!path || !(await filmDetailsOn(env))) return false;
+  const { results } = await env.DB.prepare("select id from films where poster_path = ?1 and kind = 'screening' and status <> 'withdrawn'").bind(path).all();
+  if (!results.length) return false;
+  const c = await watcher(env, v);
+  for (const f of results) if (await canWatch(env, c, f.id)) return true;
+  return false;
 }
 const ownsFilm = async (env, v, filmId) => v.signedIn && isId(filmId)
   && Boolean(await env.DB.prepare('select 1 from films where id = ?1 and owner_id = ?2').bind(filmId, v.id).first());
@@ -144,21 +155,25 @@ async function cards(env, c, ids) {
 }
 
 /** Film rows as supabaseCollab.ts reads them (FILM with the owner card and awards), with public.film_vote_counts folded in. */
-async function filmRows(env, c, films) {
+export async function filmRows(env, c, films) {
   if (!films.length) return [];
   const ids = films.map((f) => f.id);
-  const [owners, awards, votes] = await Promise.all([
+  // screening_film_details (Joey, Nov 28): a Screening Room film's details, while the switch is on.
+  const detailsOn = films.some((f) => f.kind === 'screening') && (await filmDetailsOn(env));
+  const [owners, awards, votes, linked] = await Promise.all([
     cards(env, c, films.map((f) => f.owner_id)),
     byIds(env, 'select id, film_id, title from film_awards where film_id in ({ids}) order by created_at, rowid', ids),
     byIds(env, 'select film_id, count(*) as n, max(profile_id = ?1) as mine from film_votes where film_id in ({ids}) group by film_id', ids, [c.id]),
+    detailsOn ? cards(env, c, linkedMembers(films.filter((f) => f.kind === 'screening'))) : new Map(),
   ]);
   const byFilm = new Map(votes.map((x) => [x.film_id, x]));
   return films.map((f) => ({
-    id: f.id, kind: f.kind, title: f.title, logline: f.logline, synopsis: f.synopsis ?? '', video_url: f.video_url, runtime_minutes: f.runtime_minutes, credits: f.credits,
+    id: f.id, kind: f.kind, title: f.title, logline: f.logline, video_url: f.video_url, runtime_minutes: f.runtime_minutes, credits: f.credits,
     feedback_wanted: f.feedback_wanted, audience: f.audience, challenge_id: f.challenge_id, status: f.status, review_note: f.review_note,
     created_at: f.created_at, listed_at: f.listed_at, insight: f.insight === 1, owner: owners.get(f.owner_id) ?? null,
     awards: awards.filter((a) => a.film_id === f.id).map((a) => ({ id: a.id, title: a.title })),
-    votes: Number(byFilm.get(f.id)?.n ?? 0), mine: byFilm.get(f.id)?.mine === 1,
+    votes: Number(byFilm.get(f.id)?.n ?? 0), mine: byFilm.get(f.id)?.mine === 1, synopsis: f.synopsis ?? '',
+    ...(detailsOn && f.kind === 'screening' ? { details: detailsRow(f, linked) } : {}),
   }));
 }
 
@@ -190,9 +205,6 @@ async function challengeEntries(env, actor, params) {
 
 // Sharing a film ---------------------------------------------------------------------------------------------------
 
-/** Joey, 2026-11-26: a film's synopsis is up to 4,000 characters (the logline stays 10 to 300). */
-const SYNOPSIS_MAX = 4000;
-
 /** public.submit_film's checks; the film's id and the insert, for the caller's batch. */
 async function newFilm(env, v, c, d) {
   const kind = txt(d.kind);
@@ -207,7 +219,6 @@ async function newFilm(env, v, c, d) {
   const problems = [];
   if (t < 2 || t > 100) problems.push('Give the film a title (2 to 100 characters).');
   if (l < 10 || l > 300) problems.push('Write a logline of 10 to 300 characters.');
-  if (chars(btrim(txt(d.synopsis) ?? '')) > SYNOPSIS_MAX) problems.push('Keep the synopsis to 4,000 characters.');
   if (!isReelLink(url)) problems.push('Add a YouTube or Vimeo link. Films are shown from those sites, never uploaded here.');
   const rt = txt(d.runtimeMinutes);
   if (rt !== null && (!/^\d{1,3}$/.test(rt) || Number(rt) < 1 || Number(rt) > 300)) problems.push('Runtime is 1 to 300 minutes.');
@@ -223,6 +234,11 @@ async function newFilm(env, v, c, d) {
   const today = await env.DB.prepare('select count(*) as n from films where owner_id = ?1 and created_at > ?2').bind(v.id, ago(86400e3)).first();
   if (today.n >= 5) refuse("You've shared 5 films today. Try again tomorrow.");
   await guardFilmModule(env, v, kind);
+  // The synopsis is kept for every film (Rough Cuts' box, Nov 26); the other details only for a Screening Room film
+  // while screening_film_details is on (Joey, Nov 28).
+  const details = kind === 'screening' && (await filmDetailsOn(env))
+    ? await detailsToSave(env, v, d)
+    : await detailsToSave(env, v, Object.prototype.hasOwnProperty.call(d, 'synopsis') ? { synopsis: d.synopsis } : {});
   const id = crypto.randomUUID();
   const now = nowIso();
   const listed = kind === 'rough_cut';
@@ -230,12 +246,13 @@ async function newFilm(env, v, c, d) {
     id, kind, url, runtime: rt === null ? null : Number(rt),
     insert: (extra = {}) => env.DB.prepare(`insert into films (id, kind, owner_id, title, logline, video_url, runtime_minutes, credits, feedback_wanted, audience,
         challenge_id, consent_rights, consent_people, status, created_at, listed_at, insight, genre, film_format, stage, director, statement, feedback_opens_at, feedback_closes_at,
-        synopsis)
-      values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, 1, 1, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21, ?22, ?23)`)
+        synopsis, poster_path, release_year, film_people, laurels, trailer_url, film_language, subtitles, content_advisory)
+      values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, 1, 1, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21, ?22, ?23, ?24, ?25, ?26, ?27, ?28, ?29, ?30, ?31)`)
       .bind(id, kind, v.id, btrim(txt(d.title)), btrim(txt(d.logline)), url, rt === null ? null : Number(rt), left(btrim(txt(d.credits) ?? ''), 1500),
         left(btrim(txt(d.feedbackWanted) ?? ''), 500), audience, challenge, listed ? 'listed' : 'pending', now, listed ? now : null,
-        extra.insight ? 1 : 0, extra.genre ?? '', extra.format ?? '', extra.stage ?? '', extra.director ?? '', extra.statement ?? '', extra.opens ?? null, extra.closes ?? null,
-        btrim(txt(d.synopsis) ?? '')),
+        extra.insight ? 1 : 0, extra.genre ?? details.genre ?? '', extra.format ?? details.film_format ?? '', extra.stage ?? '', extra.director ?? '', extra.statement ?? '',
+        extra.opens ?? null, extra.closes ?? null, details.synopsis ?? '', details.poster_path ?? null, details.release_year ?? null, details.film_people ?? '[]',
+        details.laurels ?? '[]', details.trailer_url ?? '', details.film_language ?? '', details.subtitles ?? '', details.content_advisory ?? ''),
   };
 }
 
@@ -271,14 +288,15 @@ async function reviewFilm(env, actor, params, request) {
 /** public.withdraw_film */
 async function withdrawFilm(env, actor, params) {
   const v = await viewerOf(env, actor);
-  const r = isId(params.id) ? await env.DB.prepare("update films set status = 'withdrawn', listed_at = null where id = ?1 and owner_id = ?2 and status <> 'withdrawn'")
-    .bind(params.id, v.id).run() : null;
+  const r = isId(params.id) && v.signedIn ? await env.DB.prepare("update films set status = 'withdrawn', listed_at = null where id = ?1 and (owner_id = ?2 or ?3 = 1) and status <> 'withdrawn'")
+    .bind(params.id, v.id, superAdminPasses(v) ? 1 : 0).run() : null;
   if (!r?.meta.changes) refuse("That film isn't yours to take down.");
   return json(true);
 }
 
 /** The columns update_film can change, as to_jsonb shows them; private.log_staff_edit compares these. */
-const EDITABLE = ['title', 'logline', 'runtime_minutes', 'credits', 'feedback_wanted', 'genre', 'film_format', 'stage', 'director', 'statement', 'synopsis'];
+const EDITABLE = ['title', 'logline', 'runtime_minutes', 'credits', 'feedback_wanted', 'genre', 'film_format', 'stage', 'director', 'statement',
+  'synopsis', 'poster_path', 'release_year', 'film_people', 'laurels', 'trailer_url', 'film_language', 'subtitles', 'content_advisory'];
 /** jsonb keeps an object's keys shortest first, then in byte order; "Changed the ..." lists them that way. */
 const jsonbOrder = (a, b) => a.length - b.length || (a < b ? -1 : a > b ? 1 : 0);
 
@@ -305,23 +323,28 @@ async function updateFilm(env, actor, params, request) {
   if (len('stage') > 40) problems.push('Stage is up to 40 characters.');
   if (len('director') > 100) problems.push('Director is up to 100 characters.');
   if (len('statement') > 1500) problems.push("The filmmaker's statement is up to 1,500 characters.");
-  if (len('synopsis') > SYNOPSIS_MAX) problems.push('Keep the synopsis to 4,000 characters.');
   if (problems.length) throw new Problems(problems);
   const insight = f.insight === 1;
   const given = (k) => Object.prototype.hasOwnProperty.call(d, k);
+  // The synopsis on any film; a Screening Room film's other details while screening_film_details is on (Joey, Nov 28).
+  const screeningDetails = f.kind === 'screening' && (await filmDetailsOn(env));
+  const det = await detailsToSave(env, v, screeningDetails ? d : (given('synopsis') ? { synopsis: d.synopsis } : {}), f);
+  const keep = (col) => (Object.prototype.hasOwnProperty.call(det, col) ? det[col] : f[col]);
   const n = {
     title: btrim(txt(d.title)), logline: btrim(txt(d.logline)), runtime_minutes: rt === null ? null : Number(rt), credits: btrim(txt(d.credits) ?? ''),
     feedback_wanted: insight ? f.feedback_wanted : btrim(txt(d.feedbackWanted) ?? ''),
-    genre: insight && given('genre') ? btrim(txt(d.genre) ?? '') : f.genre,
-    film_format: insight && given('format') ? btrim(txt(d.format) ?? '') : f.film_format,
+    genre: insight && given('genre') ? btrim(txt(d.genre) ?? '') : keep('genre'),
+    film_format: insight && given('format') ? btrim(txt(d.format) ?? '') : keep('film_format'),
     stage: insight && given('stage') ? btrim(txt(d.stage) ?? '') : f.stage,
     director: insight && given('director') ? btrim(txt(d.director) ?? '') : f.director,
     statement: insight && given('statement') ? btrim(txt(d.statement) ?? '') : f.statement,
-    // Left out of the request: kept as it is (the Screening room's edit form has no synopsis box).
-    synopsis: given('synopsis') ? btrim(txt(d.synopsis) ?? '') : f.synopsis,
+    synopsis: keep('synopsis') ?? '', poster_path: keep('poster_path') ?? null, release_year: keep('release_year') ?? null, film_people: keep('film_people') ?? '[]',
+    laurels: keep('laurels') ?? '[]', trailer_url: keep('trailer_url') ?? '', film_language: keep('film_language') ?? '', subtitles: keep('subtitles') ?? '',
+    content_advisory: keep('content_advisory') ?? '',
   };
   const out = [env.DB.prepare(`update films set title = ?2, logline = ?3, runtime_minutes = ?4, credits = ?5, feedback_wanted = ?6, genre = ?7, film_format = ?8,
-    stage = ?9, director = ?10, statement = ?11, synopsis = ?12 where id = ?1`).bind(f.id, ...EDITABLE.map((k) => n[k]))];
+    stage = ?9, director = ?10, statement = ?11, synopsis = ?12, poster_path = ?13, release_year = ?14, film_people = ?15, laurels = ?16, trailer_url = ?17,
+    film_language = ?18, subtitles = ?19, content_advisory = ?20 where id = ?1`).bind(f.id, ...EDITABLE.map((k) => n[k]))];
   if (f.owner_id !== v.id) {
     // private.log_staff_edit: only what changed, nothing when nothing did.
     const changed = EDITABLE.filter((k) => f[k] !== n[k]).sort(jsonbOrder);
@@ -496,8 +519,9 @@ async function submitInsightFilm(env, actor, request) {
   if (closes !== null && closes <= (opens ?? nowIso())) refuse('Feedback has to close after it opens.');
   // The usual checks for a Rough Cut (tier, title, logline, link, consent, five a day) are submit_film's.
   const f = await newFilm(env, v, await watcher(env, v), {
-    kind: 'rough_cut', title: d.title, logline: d.logline, synopsis: d.synopsis, videoUrl: d.videoUrl, runtimeMinutes: d.runtimeMinutes, credits: d.credits,
+    kind: 'rough_cut', title: d.title, logline: d.logline, videoUrl: d.videoUrl, runtimeMinutes: d.runtimeMinutes, credits: d.credits,
     feedbackWanted: '', audience: d.audience ?? 'members', consentRights: d.consentRights, consentPeople: d.consentPeople,
+    ...(Object.prototype.hasOwnProperty.call(d, 'synopsis') ? { synopsis: d.synopsis } : {}),
   });
   const now = nowIso();
   await env.DB.batch([
@@ -543,11 +567,12 @@ const noteRow = (n, viewer) => ({
   question_id: n.question_id, body: n.body, at_seconds: n.at_seconds, created_at: n.created_at, updated_at: n.updated_at, hidden_at: n.hidden_at, viewer,
 });
 
-/** "your own notes, or all notes on your film": moderators are not let in here. Time code first (none first), then age. */
+/** "your own notes, or all notes on your film": moderators are not let in here; the Super Admin is (read only). Time code first (none first), then age. */
 async function listInsightNotes(env, actor, params) {
   const v = await viewerOf(env, actor);
   if (!v.signedIn || !isId(params.id)) return json([]);
-  const mine = await ownsFilm(env, v, params.id);
+  // The filmmaker reads every note; so does the Super Admin, read only (the owner, Dec 13, 2026). View as drops it.
+  const mine = (await ownsFilm(env, v, params.id)) || superAdminPasses(v);
   const { results } = await env.DB.prepare(`select * from insight_notes where film_id = ?1 and (viewer_id = ?2 or ?3 = 1)
     order by at_seconds is not null, at_seconds, created_at, rowid`).bind(params.id, v.id, mine ? 1 : 0).all();
   const viewers = await cards(env, { id: v.id, demo: v.demo }, results.map((n) => n.viewer_id));
@@ -572,7 +597,7 @@ async function markInsightViewed(env, actor, params, request) {
 /** public.insight_view_counts: for the film's owner, how many people opened each version (counts only). */
 async function insightViewCounts(env, actor, params) {
   const v = await viewerOf(env, actor);
-  if (!(await ownsFilm(env, v, params.id))) refuse('Only the filmmaker sees who opened their film.');
+  if (!superAdminPasses(v) && !(await ownsFilm(env, v, params.id))) refuse('Only the filmmaker sees who opened their film.');
   const { results } = await env.DB.prepare(`select v.id, (select count(*) from insight_views x where x.version_id = v.id) as n
     from film_versions v where v.film_id = ?1`).bind(params.id).all();
   return json(Object.fromEntries(results.map((r) => [r.id, Number(r.n)])));
@@ -656,7 +681,7 @@ async function deleteInsightNote(env, actor, params) {
 async function setInsightConfig(env, actor, params, request) {
   const v = await viewerOf(env, actor);
   const d = await readJson(request, 64 * 1024);
-  if (!v.signedIn || !isId(params.id) || !(await env.DB.prepare('select 1 from films where id = ?1 and insight = 1 and owner_id = ?2').bind(params.id, v.id).first())) {
+  if (!v.signedIn || !isId(params.id) || !(await env.DB.prepare('select 1 from films where id = ?1 and insight = 1 and (owner_id = ?2 or ?3 = 1)').bind(params.id, v.id, superAdminPasses(v) ? 1 : 0).first())) {
     refuse('Only the filmmaker changes the questions.');
   }
   const cfg = cleanInsightConfig(d.categories, d.questions);
@@ -673,7 +698,7 @@ async function addFilmVersion(env, actor, params, request) {
   const l = btrim(txt(d.label) ?? '');
   const u = btrim(txt(d.url) ?? '');
   const f = v.signedIn && isId(params.id)
-    ? await env.DB.prepare("select id, kind from films where id = ?1 and insight = 1 and owner_id = ?2 and status <> 'withdrawn'").bind(params.id, v.id).first() : null;
+    ? await env.DB.prepare("select id, kind from films where id = ?1 and insight = 1 and (owner_id = ?2 or ?3 = 1) and status <> 'withdrawn'").bind(params.id, v.id, superAdminPasses(v) ? 1 : 0).first() : null;
   if (!f) refuse('Only the filmmaker adds versions.');
   if (chars(l) < 1 || chars(l) > 30) refuse('Name the version in up to 30 characters, like V2.');
   if (await env.DB.prepare('select 1 from film_versions where film_id = ?1 and lower(label) = lower(?2)').bind(f.id, l).first()) refuse('That version name is taken.');

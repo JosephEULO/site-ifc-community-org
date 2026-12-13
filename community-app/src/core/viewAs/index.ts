@@ -76,6 +76,8 @@ export function activeViewAs(): ViewAsTier | null {
  *  signed in carry no Visitor level, so a Super Admin viewing as a Visitor stays signed in. */
 export function viewAsLevelForCall(path: string): ViewAsTier | null {
   const tier = activeViewAs();
+  // Logging View as itself (audit M4) is the real Super Admin speaking, never the level being viewed.
+  if (path.startsWith('/admin/view-as/')) return null;
   if (tier === 'visitor' && REAL_SESSION_PATHS.has(path.split('?')[0]!)) return null;
   return tier;
 }

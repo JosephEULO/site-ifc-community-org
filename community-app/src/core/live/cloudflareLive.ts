@@ -12,6 +12,7 @@
 import type { WriteResult } from '../profile/schema';
 import { pictureSrc } from '../api/supabaseApi';
 import { call, completeHandoff, dataUrl, sessionToken, setSessionToken, viewAsHeaders, type DataError } from '../api/cloudflareClient';
+import { noteSessionExpired } from '../api/sessionExpiry';
 import type { MemberCard } from '../collab/types';
 import type { FunctionsClient } from '../media/stream';
 import { passCameraAdapter, type CameraAdapter } from './camera';
@@ -226,6 +227,7 @@ export async function functionCall(path: string, body: Record<string, unknown>):
   const answer: unknown = await res.json().catch(() => null);
   // A session that has ended is dropped, as cloudflareClient's call() does.
   if (res.status === 401 && token && viewing['X-View-As'] !== 'visitor') setSessionToken(null);
+  if (res.status === 401 && token && answer && typeof answer === 'object') noteSessionExpired(String((answer as { error?: unknown }).error ?? ''));
   return { status: res.status, body: answer && typeof answer === 'object' && !Array.isArray(answer) ? answer as Record<string, unknown> : {} };
 }
 

@@ -13,6 +13,7 @@ import { cleanRichText, richTextProblems, detectLang, REASON_LABELS } from '../r
 import { viewerOf, byIds } from '../posts.js';
 import { moduleOn } from '../modules.js';
 import { memberCard, rolesOf } from '../profiles.js';
+import { detailsToSave, detailsStatement } from './projectDetails.js';
 
 export const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 export const run = async (fn) => {
@@ -60,7 +61,7 @@ export async function effectiveTier(env, who) {
 /** private.meets_tier */
 export async function meetsTier(env, v, needed) {
   if (!needed || v.superAdmin) return true;
-  return rank(await effectiveTier(env, v.id)) >= rank(needed);
+  return rank(v.viewAs ?? (await effectiveTier(env, v.id))) >= rank(needed);
 }
 
 /** private.module_access_for: 'full', 'view' or 'locked', by the rule in module_access. */
@@ -68,7 +69,7 @@ export async function moduleAccessFor(env, v, module) {
   if (v.signedIn && v.superAdmin) return 'full';
   const rule = parse((await env.DB.prepare('select rule from module_access where module_id = ?1').bind(module).first())?.rule);
   if (!rule) return 'full';
-  const tier = await effectiveTier(env, v.id);
+  const tier = v.viewAs ?? (await effectiveTier(env, v.id));
   const allowed = rule.kind === 'min' ? rank(tier) >= rank(rule.tier) : (Array.isArray(rule.tiers) ? rule.tiers : []).includes(tier);
   if (allowed) return 'full';
   return rule.below === 'view' ? 'view' : 'locked';
@@ -241,6 +242,7 @@ async function createProject({ env, actor, request }) {
   const input = d && typeof d === 'object' ? d : {};
   checkProjectInput(input);
   await guardModule(env, v, 'projects');
+  const details = await detailsToSave(env, v, input, null); // image, banner, video and the rest, while project_details is on
   const f = projectFields(input);
   const id = crypto.randomUUID();
   const now = nowIso();
@@ -249,6 +251,7 @@ async function createProject({ env, actor, request }) {
       values (?1, ?2, 'project', ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?13)`)
       .bind(id, f.title, f.stage, f.stage_key, f.summary, f.looking_for, f.genre, f.format, f.location, f.needs, v.id, f.lang, now),
     env.DB.prepare("insert or ignore into project_members (project_id, profile_id, role, joined_at) values (?1, ?2, 'Creator', ?3)").bind(id, v.id, now),
+    ...(details ? [detailsStatement(env, id, details)] : []),
   ]);
   return json(id);
 }
@@ -262,11 +265,13 @@ async function saveProject({ env, actor, params, request }) {
   if (!(v.staff || (v.signedIn && p.owner_id === v.id))) refuse("Only the project's owner or the team can edit it.");
   const input = d && typeof d === 'object' ? d : {};
   checkProjectInput(input);
+  const details = await detailsToSave(env, v, input, p.id);
   const f = projectFields(input);
   const out = [env.DB.prepare(`update projects set title = ?2, summary = ?3, stage_key = ?4, stage = ?5, looking_for = ?6, genre = ?7, format = ?8,
       location = ?9, needs = ?10, lang = ?11, updated_at = ?12 where id = ?1`)
     .bind(p.id, f.title, f.summary, f.stage_key, p.kind === 'project' ? f.stage : p.stage, f.looking_for, f.genre, f.format, f.location, f.needs, f.lang, nowIso())];
   if (f.summary !== p.summary || f.lang !== p.lang) out.push(env.DB.prepare("delete from content_translations where kind = 'project' and item_id = ?1").bind(p.id));
+  if (details) out.push(detailsStatement(env, p.id, details));
   await env.DB.batch(out);
   return json(true);
 }

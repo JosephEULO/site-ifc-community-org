@@ -6,7 +6,7 @@ const BOOL = ['open_to_collaborate', 'show_avatar', 'is_ai', 'ai_tag', 'is_demo'
 const JSONS = ['avatar', 'banner', 'onboarding_done', 'onboarding_skipped', 'links', 'portfolio', 'layout', 'skills', 'card_order'];
 export const PROFILE_COLUMNS = ['id', 'handle', 'display_name', 'pronouns', 'location', 'bio', 'avatar', 'banner', 'platform_role', 'tier', 'open_to_collaborate',
   'handle_changed_at', 'created_at', 'onboarding_done', 'onboarding_skipped', 'onboarding_finished_at', 'deleted_at', 'show_avatar', 'is_ai',
-  'trashed_at', 'trashed_by', 'ai_tag', 'links', 'portfolio', 'layout', 'skills', 'availability', 'is_demo', 'card_order'];
+  'trashed_at', 'trashed_by', 'ai_tag', 'links', 'portfolio', 'layout', 'skills', 'availability', 'is_demo', 'card_order', 'title', 'member_since_year'];
 
 /** private.demo_on(): off unless its row says on (a missing row means off here, unlike other modules). */
 export async function demoOn(env) {
@@ -92,4 +92,45 @@ export async function memberCard(env, actor, p, roles) {
   // Stricter than Supabase's member_card, which showed the location even when its owner had hidden it.
   return { ...card, location: await locationFor(env, actor, p), pronouns: p.pronouns, open_to_collaborate: p.open_to_collaborate === 1, created_at: p.created_at,
     availability: p.availability, skills: JSON.parse(p.skills || '[]'), active_score: score?.n ?? 0 };
+}
+
+/**
+ * memberCard for many people at once (the member directory): the same cards, field for field, in one round trip for
+ * every 90 people instead of three or four queries each, one after another. The directory sent 3 queries per member
+ * (verified, activity, hidden location), so 34 members took over 100 trips to the database (Joey, 2026-11-28: "There
+ * is a noticeable delay when searching for members").
+ */
+export async function memberCards(env, actor, people, rolesById) {
+  const verified = new Set(); const publicIds = new Set(); const hidden = new Set(); const scores = new Map();
+  const since = new Date(Date.now() - 30 * 86400e3).toISOString();
+  for (let i = 0; i < people.length; i += 90) {
+    const ids = people.slice(i, i + 90).map((p) => p.id);
+    const list = ids.map((_, k) => '?' + (k + 1)).join(',');
+    const inList = ids.map((_, k) => '?' + (k + 2)).join(',');
+    const [v, pub, hid, act] = await env.DB.batch([
+      env.DB.prepare(`select member_id from member_verifications where member_id in (${list})`).bind(...ids),
+      env.DB.prepare(`select s.profile_id from account_settings s join profiles p on p.id = s.profile_id where s.profile_id in (${list}) and s.profile_visible_to = 'everyone' and p.deleted_at is null`).bind(...ids),
+      env.DB.prepare(`select profile_id from account_settings where profile_id in (${list}) and show_location = 0`).bind(...ids),
+      env.DB.prepare(`select author_id, count(*) as n from (select author_id from posts where created_at > ?1 and author_id in (${inList})
+        union all select author_id from comments where created_at > ?1 and author_id in (${inList})) group by author_id`).bind(since, ...ids),
+    ]);
+    for (const r of v.results) verified.add(r.member_id);
+    for (const r of pub.results) publicIds.add(r.profile_id);
+    for (const r of hid.results) hidden.add(r.profile_id);
+    for (const r of act.results) scores.set(r.author_id, r.n);
+  }
+  const staff = actor.role === 'moderator' || actor.role === 'super_admin';
+  // locationFor, from the hidden set.
+  const location = (p) => {
+    if (!actor.signedIn) return '';
+    if (p.id !== actor.id && !staff && (p.deleted_at || p.trashed_at || hidden.has(p.id))) return '';
+    return p.location ?? '';
+  };
+  return people.map((p) => {
+    const card = { id: p.id, handle: p.handle, display_name: p.display_name, avatar: p.avatar ? JSON.parse(p.avatar) : null, platform_role: p.platform_role,
+      is_ai: p.is_ai === 1, ai_tag: p.ai_tag === 1, is_demo: p.is_demo === 1, verified: verified.has(p.id), profile_roles: rolesById.get(p.id) };
+    if (!(actor.signedIn || publicIds.has(p.id))) return card;
+    return { ...card, location: location(p), pronouns: p.pronouns, open_to_collaborate: p.open_to_collaborate === 1, created_at: p.created_at,
+      availability: p.availability, skills: JSON.parse(p.skills || '[]'), active_score: scores.get(p.id) ?? 0 };
+  });
 }

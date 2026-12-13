@@ -86,6 +86,16 @@
       "invite_accepted": "{{who}} aceitou o convite e entrou na sua equipe.",
       "producer": "{{who}} tornou você produtor de uma equipe.",
       "other": "Há novidades em uma das suas equipes."
-    }
+    },
+    "chapterJoined": "Você entrou em {{chapter}}. Troque ou saia quando quiser.",
+    "chapterCallProducer": "Seu capítulo procura um(a) Produtor(a) do capítulo: topa?",
+    "chapterCallOthers": "Seu capítulo abriu os papéis de Produtor(a) de eventos, de divulgação e de desafios: topa?",
+    "chapterRoleApproved": "Agora você é {{title}} do seu capítulo.",
+    "chapterRoleDeclined": "Sua candidatura para {{title}} não foi aceita desta vez.",
+    "chapterRoleRenew": "Seu mandato como {{title}} termina em {{date}}. Candidate-se de novo para renovar.",
+    "chapterVoteOpen": "A votação para {{title}} está aberta no seu capítulo. Seu voto é secreto.",
+    "chapterVoteRemind": "A votação para {{title}} no seu capítulo fecha em um dia.",
+    "chapterRoleOffer": "Você recebeu a oferta de coproduzir como {{title}} do seu capítulo. Responda na página do capítulo.",
+    "chapterMeetup": "O encontro do seu capítulo “{{title}}” está chegando. Até lá."
   }
 }

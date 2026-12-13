@@ -57,6 +57,13 @@ async function listResources({ env, actor }) {
   return json(results.map((r) => resourceRow(r, versions.filter((x) => x.resource_id === r.id).map(versionRow))));
 }
 
+/** Room features (Nov 29): the Room a resource is filed under (space_id), or null for the whole community. */
+async function roomOf(env, d) {
+  const room = d.space_id == null || d.space_id === '' ? null : String(d.space_id);
+  if (room !== null && !(await env.DB.prepare('select 1 from spaces where id = ?1 and trashed_at is null').bind(room).first())) refuse('Choose a Room that still exists.');
+  return room;
+}
+
 async function categoryOk(env, id) {
   return typeof id === 'string' && Boolean(await env.DB.prepare('select 1 from resource_categories where id = ?1').bind(id).first());
 }
@@ -93,13 +100,14 @@ async function addResource({ env, actor, request }) {
     if (!v.staff) refuse(TEAM_ADDS);
     const problems = [...(await editProblems(env, d)), ...versionProblems(d)];
     if (problems.length) refuse(problems.join('\n'));
+    const room = await roomOf(env, d);
     const id = crypto.randomUUID();
     const now = nowIso();
     const title = String(d.title).trim();
-    const row = { id, title, description: String(d.description ?? '').trim(), category_id: d.category_id, min_tier: d.min_tier ?? null, current_version: 1, updated_at: now, image: null, space_id: null };
+    const row = { id, title, description: String(d.description ?? '').trim(), category_id: d.category_id, min_tier: d.min_tier ?? null, current_version: 1, updated_at: now, image: null, space_id: room ?? null };
     await env.DB.batch([
-      env.DB.prepare(`insert into resources (id, title, description, category_id, min_tier, current_version, created_by, created_at, updated_at)
-        values (?1, ?2, ?3, ?4, ?5, 1, ?6, ?7, ?7)`).bind(id, title, row.description, row.category_id, row.min_tier, v.id, now),
+      env.DB.prepare(`insert into resources (id, title, description, category_id, min_tier, current_version, created_by, created_at, updated_at, space_id)
+        values (?1, ?2, ?3, ?4, ?5, 1, ?6, ?7, ?7, ?8)`).bind(id, title, row.description, row.category_id, row.min_tier, v.id, now, row.space_id),
       env.DB.prepare(`insert into resource_versions (resource_id, version, link_url, file_name, note, created_by, created_at) values (?1, 1, ?2, ?3, ?4, ?5, ?6)`)
         .bind(id, String(d.link_url).trim(), String(d.file_name ?? '').trim() || title, String(d.note ?? '').trim(), v.id, now),
       auditStatement(env, v.id, 'content', `Added the resource ${title}`),
@@ -118,9 +126,12 @@ async function updateResource({ env, actor, params, request }) {
     const old = v.staff ? await listedResource(env, v, params.id) : null;
     if (!old) refuse(TEAM_EDITS);
     const next = { title: String(d.title).trim(), description: String(d.description ?? '').trim(), category_id: d.category_id, min_tier: d.min_tier ?? null };
-    const changed = next.title !== old.title || next.description !== old.description || next.category_id !== old.category_id || next.min_tier !== (old.min_tier ?? null);
+    // Room features (Nov 29): the Room a resource belongs to; left out of the request, it stays as it is.
+    const room = 'space_id' in d ? await roomOf(env, d) : old.space_id ?? null;
+    const changed = next.title !== old.title || next.description !== old.description || next.category_id !== old.category_id || next.min_tier !== (old.min_tier ?? null)
+      || room !== (old.space_id ?? null);
     await env.DB.batch([
-      env.DB.prepare('update resources set title = ?2, description = ?3, category_id = ?4, min_tier = ?5 where id = ?1').bind(old.id, next.title, next.description, next.category_id, next.min_tier),
+      env.DB.prepare('update resources set title = ?2, description = ?3, category_id = ?4, min_tier = ?5, space_id = ?6 where id = ?1').bind(old.id, next.title, next.description, next.category_id, next.min_tier, room),
       ...(changed ? [auditStatement(env, v.id, 'content', `Edited the resource ${next.title}`, { detail: next.title !== old.title ? `Was ${old.title}` : null })] : []),
     ]);
     return json(true);

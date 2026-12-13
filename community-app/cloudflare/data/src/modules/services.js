@@ -21,6 +21,7 @@ import { anyone, member } from '../policies.js';
 import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { Problems, btrim } from '../rules/profile.js';
+import { gateOpen } from '../modules.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -96,7 +97,7 @@ export const serviceModuleReady = (env, module) => Boolean(SERVICE_MODULE_KEYS[m
 /** private.service_module_on: its switch is on (a missing row is off, as on Supabase) and its keys are set. */
 export async function serviceModuleOn(env, module) {
   const row = await env.DB.prepare('select enabled from community_modules where id = ?1').bind(module).first();
-  return (row?.enabled ?? 0) === 1 && serviceModuleReady(env, module);
+  return (row?.enabled ?? 0) === 1 && serviceModuleReady(env, module) && (await gateOpen(env, module));
 }
 
 /** private.is_super_admin() and not private.is_ai_account(auth.uid()) */

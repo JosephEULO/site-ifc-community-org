@@ -48,6 +48,8 @@ export interface Challenge {
   myEntry: boolean;
   /** The Room the challenge belongs to (Room features: Challenges tab). Null: community-wide. */
   spaceId?: string | null;
+  /** Chapter vs chapter (switch chapter_challenges_vs): entries count toward the entrant's chapter; a leaderboard by chapter. */
+  interChapter?: boolean;
 }
 
 export interface ChallengeEntry {
@@ -107,6 +109,8 @@ export interface EntryDraft {
   rightsConfirmed: boolean;
   /** Enter for a crew the member leads (Producer or Co-lead); empty or left out: their own entry. */
   crewId?: string;
+  /** Chapter vs chapter: show the entrant's name on the leaderboard by chapter (otherwise only the count). */
+  showOnChapterBoard?: boolean;
 }
 
 export type ChallengePhase = 'upcoming' | 'open' | 'judging' | 'results';

@@ -173,7 +173,8 @@
       "site": "Site banners",
       "trash": "Trash",
       "support": "Support",
-      "operations": "Upkeep and settings"
+      "operations": "Upkeep and settings",
+      "access": "Sign-in & View as"
     },
     "recent": "Recent activity",
     "title": "Audit Log",
@@ -201,6 +202,84 @@
     "talent": "Talent",
     "filmmaker": "Filmmaker",
     "studio": "Studio"
+  },
+  "ModulesViews": {
+    "viewBy": "View by",
+    "views": {
+      "menu": "Menu group",
+      "level": "Level",
+      "status": "Status",
+      "recent": "Recently changed",
+      "notOn": "Not on"
+    },
+    "levels": {
+      "core": "Core",
+      "module": "Modules",
+      "feature": "Features",
+      "connector": "Connectors",
+      "app": "Apps",
+      "lab": "Lab"
+    },
+    "levelHints": {
+      "core": "Always on, no switch. Features that belong to them are listed underneath.",
+      "module": "Big areas of the site, each with the smaller features that belong to it.",
+      "feature": "Smaller switches inside a module.",
+      "connector": "Outside services that need keys or settings saved before they can be turned on.",
+      "app": "Satellite sites run from here.",
+      "lab": "Experiments and new looks. Off until you try them."
+    },
+    "core": {
+      "core_signin": "Sign-in",
+      "core_profiles": "Profiles and accounts",
+      "core_feed": "Home feed",
+      "core_spaces": "Spaces",
+      "core_guides": "Guides",
+      "core_admin": "Admin"
+    },
+    "featuresOf": "Features of {{name}}",
+    "parentOff": "Has no effect while {{parent}} is off.",
+    "notOn": {
+      "tab": "Not on ({{n}})",
+      "empty": "Everything is on.",
+      "needsSetup": "Needs setup (keys missing)",
+      "switchedOff": "Switched off",
+      "parentOff": "Off because {{parent}} is off",
+      "by": "Turned off by {{who}}",
+      "turnOn": "Turn on",
+      "turnOnLabel": "Turn on {{module}}",
+      "turnOnParent": "Turn on {{parent}}",
+      "confirmLabel": "Turn on {{parent}}?",
+      "confirmOthers": "Turning on {{parent}} also brings back: {{others}}.",
+      "confirmAlone": "Turning on {{parent}} brings this back.",
+      "cancel": "Cancel",
+      "level": {
+        "module": "Module",
+        "feature": "Feature",
+        "connector": "Connector",
+        "app": "App",
+        "lab": "Lab"
+      }
+    },
+    "fold": {
+      "count": "{{on}} of {{total}} on",
+      "toggle": "{{name}} features: {{summary}}",
+      "held": "{{parent}} is off, so these are off too. Each keeps its own setting for when {{parent}} is back on."
+    },
+    "status": {
+      "on": "On",
+      "off": "Off",
+      "needsSetup": "Needs setup",
+      "none": "None."
+    },
+    "recent": {
+      "loading": "Loading recent changes…",
+      "empty": "No switch has been changed yet.",
+      "someone": "Someone",
+      "turnedOn": "{{who}} turned on {{module}}",
+      "turnedOff": "{{who}} turned off {{module}}",
+      "undo": "Undo",
+      "undoLabel": "Undo the change to {{module}}"
+    }
   },
   "ModulesPanel": {
     "communityTitle": "Community modules",
@@ -406,7 +485,7 @@
       "description": "Discounts from local businesses and gear houses, members-only screenings and other perks the team lists, each with a code or link. Members only."
     },
     "member_score": {
-      "label": "{{name}}",
+      "label": "{{name}} activity score",
       "description": "A private activity score for each member, on their own profile and home page, with a breakdown and tips to raise it. Only the member sees their own: no one else, and no rankings. Demo people and AI accounts never count. Starts off."
     },
     "turnstile": {
@@ -445,6 +524,22 @@
       "label": "Luminary badge",
       "description": "The top badge, Luminary: a gold festival laurel around a star, earned the first time a member’s SparkScore reaches 100 and kept even if the score dips later. It shows in Your badges (in grey, with how to earn it, until then) and on a member’s profile once they pin it; tapping it opens a pop-up saying what it means and when it was earned. Needs Badges and the SparkScore on too. Starts off: while it’s off, nobody earns it."
     },
+    "app_festivals": {
+      "label": "Festivals site",
+      "description": "The festivals site (festivals.theindiefilmcollective.org) signs members in and reads from the community. On by default. Off: the data service refuses every call from that site (it can say it’s switched off); nothing is deleted."
+    },
+    "app_member_cards": {
+      "label": "Member cards site",
+      "description": "The member card site (card.theindiefilmcollective.org) signs members in and shows their cards. On by default. Off: the data service refuses every call from that site; nothing is deleted."
+    },
+    "app_studio": {
+      "label": "Studio site",
+      "description": "The Studio production workflow (studio.theindiefilmcollective.org) signs members in through the community. On by default. Off: the data service refuses every call from that site; nothing is deleted."
+    },
+    "app_indiemdb": {
+      "label": "IndieMDb site",
+      "description": "The IndieMDb film database. On by default. It doesn’t call the data service yet, so this switch has no effect until it does; then, off refuses every call from that site."
+    },
     "front_site": {
       "label": "Front site panel",
       "description": "Admin, Front site: a switch for each section of the public front site (www.theindiefilmcollective.org), from Our purpose to Join. Turning this off only hides the panel; the front site keeps the last saved choices. Starts on."
@@ -454,7 +549,7 @@
       "description": "Local chapters, each with its own site: New York City, New Jersey, Chicago, Philadelphia, Orlando, Las Vegas, London, Paris, Bangkok and Brazil. Each starts closed. Turning this off hides them; nothing is deleted."
     },
     "independent_crews": {
-      "label": "indie crews",
+      "label": "Indie crews",
       "description": "Standing teams of members who make projects and film challenges together, listed by the role each takes on. Any member can ask to start a crew; it shows only once you approve it in Admin, Crews, which opens its private group. Crews list gear, locations, resources and props, and share a calendar. A crew types where it’s based or works remotely; it has no chapter. Discover shows crews near a member (by the city on their profile, never device location) and crews looking for people like them. Starts off: only you see crews until you switch this on."
     },
     "ai_failover": {
@@ -488,6 +583,10 @@
     "lab_page_look": {
       "label": "Indie Film Lab page: new look",
       "description": "The cinematic Indie Film Lab page from your mockup: a big photo banner, picture cards for the previews, photo-backed member quotes and a locked discussions band, always dark. Same apply flow, invite links and members-only discussions. Off: the current layout. Starts off; you can try it first at /lab?look=new."
+    },
+    "mobile_layout_v2": {
+      "label": "Consistent phone and tablet layout",
+      "description": "On phones and the iPad mini every page follows the same rules: one page title size (32px on a phone, 40px on an iPad, 48px on a computer); photo headers no taller than 220px on a phone and 300px on an iPad, and no empty picture blocks; filter and tab rows on one line that slides sideways; three button heights (36, 44 and 52px); everything you tap at least 44 points; the chat button kept clear of the page and hidden in Messages and while you type; two columns and a centred reading column on an upright iPad mini; and the Live now card as a slim strip on every page but Home. Light and dark, and your colours, stay as they are. Off: the current layout. Starts off."
     },
     "admin_overview_look": {
       "label": "Admin Overview: new look",
@@ -528,6 +627,10 @@
     "signin_apple": {
       "label": "Sign in with Apple",
       "description": "A “Continue with Apple” button beside Google and Facebook on Sign in and Join, and in Settings. Apple may hide the member’s email behind a relay address; those accounts are never joined to another account by email. Starts off: switch it on once the Apple settings are saved in Cloudflare."
+    },
+    "signin_linking": {
+      "label": "Connect sign-in methods",
+      "description": "Members connect Google, Facebook or Apple to their own account from Settings, Sign-in methods, even when that account uses a different email, and disconnect one (never the last way in). A provider account that already belongs to another member is never moved. On by default. Off: the Connect buttons are hidden and the data service refuses new connections; methods already connected keep working and can still be disconnected."
     },
     "facebook_email_fallback": {
       "label": "Facebook email fallback",
@@ -570,15 +673,15 @@
       "description": "On computers, recent conversations sit as a column of photo bubbles on the right edge, with unread counts, a +N for the rest, the chat window button and New message. A click opens a small chat window docked along the bottom; up to three stay open side by side, each can be minimised back to its bubble or closed, and they stay put as members move around the site. Each window shows date dividers, link previews, emoji and a heart button beside the Aa box. Phones keep the tabbed chat window. Starts off."
     },
     "chat_photos": {
-      "label": "Photos in messages",
+      "label": "Send photos in messages",
       "description": "A photo button in docked desktop chat windows. Members send pictures (images only, up to 10 MB), stored privately so only the two people in the conversation can see them. Needs Docked chat on desktop and the chat photos database update. Starts off."
     },
     "message_reactions": {
-      "label": "Message reactions",
+      "label": "Reactions on messages",
       "description": "Members react to a message in docked desktop chat with one of six emoji (heart, thumbs up, laugh, wow, sad, fire). Counts show under the message; tap your own reaction again to take it back. Needs Docked chat on desktop and the chat photos database update. Starts off."
     },
     "read_receipts": {
-      "label": "Seen photo",
+      "label": "Read receipts",
       "description": "In docked desktop chat, the other member's small photo appears under your last message once they've read it, like Facebook's seen dot. Uses the read time conversations already keep; not shown for the AI guide. Needs Docked chat on desktop. Starts off."
     },
     "messenger_notifications_help": {
@@ -656,6 +759,58 @@
     "guide_memory": {
       "label": "Guide memory",
       "description": "An AI guide keeps up to 8 short notes about each member from that member’s own chats with it (their project, what they’re looking for), and reads them at the start of the next chat, whichever AI answers. Never health, money, family or anything private. Members see the notes on their chat with the guide and can clear them any time; they go with the chats and with the account. Off: no notes are kept or sent, and members can still see and clear old ones. Needs the Cloudflare data service. Starts off."
+    },
+    "chapter_directory": {
+      "label": "Chapter directory by place",
+      "description": "The Chapters page as a directory by place: country, then state or region, then the chapters there, worked out from each chapter’s areas in Admin, Chapters. A chapter that covers a whole country or a whole state is listed as its countrywide or statewide chapter, and its page lists the local chapters inside it; a city chapter shows where it sits (United States › New Jersey). Nothing to link by hand. Off: the plain list of chapters, as before. Starts on."
+    },
+    "chapter_gap_hints": {
+      "label": "No chapter yet hints",
+      "description": "For you and chapter coordinators only, never shown to members: the places with the most members and no chapter yet (top 10), as counts, never names. Members who hide their location aren’t counted. Starts off."
+    },
+    "chapter_rooms": {
+      "label": "Chapter Rooms",
+      "description": "Every chapter gets its own Room, named after it: Activity, Events, Members and Discussions on, the other Room features off. Its coordinators moderate it, and joining or leaving the chapter joins or leaves the Room. Chapter Rooms are private: they show in the Rooms list only to the chapter’s members, and the Room is reached from the chapter. Archiving a chapter keeps its Room and posts. Off: new chapters get no Room, and joining a chapter doesn’t change Rooms. Starts on."
+    },
+    "chapter_auto_join": {
+      "label": "Chapter auto-join",
+      "description": "When a member sets their place (or finishes sign-up with one), they join the most local chapter whose areas cover it: their city’s, else their state’s, else their country’s. A chapter that isn’t open yet is kept as a suggestion until it opens. They get a notice and can switch or leave in one click; leaving is never undone by a later move. Members who hide their location are never placed, and archived chapters never take anyone. Existing members aren’t moved: Admin has a read-only count of who would join. Starts off."
+    },
+    "chapter_roles": {
+      "label": "Chapter leadership",
+      "description": "Chapter leadership: four roles in each chapter, Chapter Producer (the chapter coordinator role), Events Producer, Outreach Producer and Challenge Producer, with titles you can rename in Admin, Chapters. Chapter members apply with a short note, their availability and the Chapter Leadership Agreement; only you approve or decline. Terms are 6 months with a reminder before they end, up to 2 people per role, and anyone can step down in one click. Off: the Chapter leadership panel and applications are hidden; coordinators stay as they are. Starts off."
+    },
+    "chapter_leadership_calls": {
+      "label": "Chapter leadership calls",
+      "description": "When a chapter reaches 15 active members (active in the last 90 days), its page says it is looking for a Chapter Producer, and its members get one notice. At 30, the Events, Outreach and Challenge Producer roles open the same way. One notice per threshold, ever. You can change both numbers in Admin, Chapters. Needs Chapter leadership on. Starts off."
+    },
+    "profile_banner_v2": {
+      "label": "New profile banner",
+      "description": "A new banner at the top of every member profile: the banner picture with a dark overlay, the picture as a rounded square with a gold border (and the green dot while they’re online, if they show it), their name, the year they joined, their roles and their city and state as links (to that place’s chapter when a live chapter covers it, else to the members from there), one featured badge with “+N badges” for the rest, and their links as small brand icons, starting with their IFC member card. Everything else sits in a ⋯ menu: members change, crop and darken their own banner and picture and choose their featured badge there; visitors only get Share and Copy link. Off: the old banner, unchanged. Starts off."
+    },
+    "chapter_elections": {
+      "label": "Chapter elections",
+      "description": "Chapter leadership by election. Applications for a role stay open 7 days and you mark who is eligible. One eligible candidate gets the role; two are offered to co-produce, and if either declines, the chapter votes; three or more go to a vote. Voting lasts 7 days, is secret and is open to active chapter members whose accounts are at least 30 days old, candidates included. You confirm the result; a tie or fewer than 3 votes comes back to you. You can change these numbers in Admin, Chapters. Off: you pick among applicants. Needs Chapter leadership on. Starts off."
+    },
+    "chapter_production_guide": {
+      "label": "Chapter production guide",
+      "description": "A local production guide on each chapter's page: film office and permits, gear rental, labs, and locations and venues. Members of the chapter suggest entries; the chapter's Producers (or you) approve or decline them, and only approved entries show. The area of an entry shows only to signed-in members of the chapter. Off: the guide is hidden; nothing is deleted. Starts off."
+    },
+    "chapter_venues": {
+      "label": "Chapter partner venues",
+      "description": "Partner venue cards on each chapter's page: name, address, kind, notes and a contact link. The chapter's Events Producer and you keep them, and pick one to fill an event's location when making an event in the chapter's Room. Off: the cards are hidden; events keep their locations. Starts off."
+    },
+    "chapter_challenges_vs": {
+      "label": "Chapter vs chapter challenges",
+      "description": "You can mark a challenge inter-chapter. Each entry counts toward the entrant's most local chapter, fixed when they enter, and the challenge page shows a leaderboard by chapter: chapter names and counts only, never members' names unless an entrant chose to show theirs. The chapter's Challenge Producer can take an entry out of the chapter's count or count it again. Off: no leaderboard; entries stay as they are. Starts off."
+    },
+    "chapter_meetup_rhythm": {
+      "label": "Chapter monthly meetup",
+      "description": "A repeating monthly meetup per chapter, for example the first Thursday at 7pm at a partner venue. The chapter's Events Producer (or you) sets it; each date becomes an ordinary event in the chapter's Room about 30 days ahead, with the usual RSVPs and who's coming, and members who said they're going get a reminder a day before. Off: no new dates are made; events already made stay. Starts off."
+    },
+    "chapter_archive_ui": {
+      "label": "Chapter Archive and Restore",
+      "description": "Archive and Restore in Admin › Chapters, in place of Remove. Archiving hides a chapter from members and keeps everything: its members, coordinators, Room, posts and events. An archived chapter shows as Archived with a Restore button, and restoring brings it back as it was. Only the Super Admin archives and restores, and each is in the Audit log. Off: Admin › Chapters shows Remove as before (which also only archives now). Starts off."
     }
   },
   "spaceModules": {
@@ -1405,13 +1560,23 @@
       "workers_ai": "Cloudflare Workers AI",
       "openrouter": "OpenRouter free models",
       "anthropic": "The Claude API",
-      "openai": "OpenAI"
+      "openai": "OpenAI",
+      "regolo": "Regolo.ai",
+      "alibaba": "Alibaba Model Studio",
+      "scaleway": "Scaleway",
+      "cohere": "Cohere (trial)",
+      "nvidia": "NVIDIA NIM"
     },
     "about": {
       "gemini": "Free tier. Use a key from a Google project with billing turned off: with billing on, Google charges instead of saying the free use is up. Google may use members’ questions to improve its products.",
       "groq": "Free plan, about 1,000 answers a day. Doesn’t keep questions by default.",
       "workers_ai": "10,000 free units a day, shared with translation. Free only on Cloudflare’s Workers Free plan: on Workers Paid, use past that is billed. Cloudflare doesn’t train on questions.",
-      "openrouter": "50 free answers a day. Keep model training off in OpenRouter’s privacy settings, so only free models that don’t train are used."
+      "openrouter": "50 free answers a day. Keep model training off in OpenRouter’s privacy settings, so only free models that don’t train are used.",
+      "regolo": "Free 30-day trial, no card. Runs in the EU and keeps no questions.",
+      "alibaba": "Free quota per model for new accounts (Singapore). When one model’s free quota is used up it rests for a day.",
+      "scaleway": "One-time 1,000,000 free tokens, then it bills instead of stopping. Runs in the EU and keeps no questions. The switcher stops using it at the monthly token budget (SCALEWAY_TOKEN_BUDGET_MONTH).",
+      "cohere": "Trial key with small limits. Asked only in AI test spaces, or on dev.",
+      "nvidia": "Free developer access. Asked only in AI test spaces, or on dev."
     },
     "chip": {
       "answering": "Answering now",
@@ -1444,11 +1609,40 @@
       "gemini": "A Gemini model name starts with gemini-, like gemini-3.5-flash.",
       "groq": "A Groq model name is written like openai/gpt-oss-120b.",
       "workers_ai": "A Workers AI model name starts with @cf/, like @cf/meta/llama-3.3-70b-instruct-fp8-fast.",
-      "openrouter": "Use openrouter/free or a model name ending in :free, so OpenRouter never charges."
+      "openrouter": "Use openrouter/free or a model name ending in :free, so OpenRouter never charges.",
+      "regolo": "A Regolo model name is written like gpt-oss-20b.",
+      "alibaba": "An Alibaba model name is written like qwen-flash.",
+      "scaleway": "A Scaleway model name is written like mistral-small-3.2-24b-instruct-2506.",
+      "cohere": "A Cohere model name is written like command-r7b-12-2024.",
+      "nvidia": "An NVIDIA model name is written like meta/llama-3.1-8b-instruct."
     },
     "eachOnce": "List each free AI once.",
     "onlySuperAdmin": "Only the Super Admin changes the free AI switcher.",
-    "needsDataService": "The free AI switcher needs the Cloudflare data service."
+    "needsDataService": "The free AI switcher needs the Cloudflare data service.",
+    "note": {
+      "gemini": "Gemini’s free tier may use prompts for training.",
+      "openrouter": "OpenRouter free models may use prompts for training.",
+      "regolo": "Trial ends after 30 days.",
+      "alibaba": "Turn on Free Quota Only in Alibaba’s console first, or it bills automatically.",
+      "scaleway": "Paid backup (EU, private) — set a spending cap in Scaleway too.",
+      "cohere": "Testing only — not for member content in public spaces.",
+      "nvidia": "Testing only — test accounts only. NVIDIA keeps what you send to improve its AI; never real member content."
+    },
+    "budget": "{{used}} of {{limit}} tokens used this month.",
+    "budgetReached": "Budget reached: not used again until next month.",
+    "trialEnded": "Trial ended? It failed 3 times in a row. Check your Regolo account.",
+    "test": {
+      "title": "Test AIs",
+      "intro": "For trying things out only. They answer only while this is on, and only in a private group marked below as an AI test space, or on dev. Never in normal spaces on the live site.",
+      "envAllowed": "This is a dev copy: while they’re on, the test AIs may answer anywhere here.",
+      "envLive": "This is the live site: the test AIs only answer in the marked test spaces.",
+      "turnOn": "Turn on the test AIs",
+      "spaces": "AI test spaces",
+      "spacesHelp": "Only private groups can be marked. Use them with test accounts.",
+      "noGroups": "No private groups yet.",
+      "markSpace": "Mark {{name}} as an AI test space",
+      "onlyPrivate": "Only a private group can be an AI test space."
+    }
   },
   "newTab": "(opens in a new tab)",
   "keysNotKept": "Preview: keys aren’t kept",
@@ -1554,7 +1748,7 @@
         }
       },
       "turnstile": {
-        "about": "The quiet “I’m human” check on sign-up, sign-in, password reset, new posts and comments. Free. Make a widget for ifc-staging.pages.dev and localhost in Managed mode, save both keys, then switch Turnstile on in Admin, Modules. Last, put the same secret key in Supabase (Authentication, Attack Protection, Enable CAPTCHA protection, Cloudflare Turnstile).",
+        "about": "The quiet “I’m human” check on sign-up, sign-in, password reset, new posts and comments. Free. Make a widget for your site address (e.g. community.theindiefilmcollective.org) and localhost in Managed mode, save both keys, then switch Turnstile on in Admin, Modules. Last, put the same secret key in Supabase (Authentication, Attack Protection, Enable CAPTCHA protection, Cloudflare Turnstile).",
         "links": {
           "0": "Cloudflare: Turnstile widgets",
           "1": "Supabase: CAPTCHA protection"
@@ -1817,7 +2011,7 @@
         "link": "OneSignal dashboard",
         "steps": {
           "0": "Sign up for OneSignal’s free plan and create an app named IFC staging.",
-          "1": "Set up Web push with Custom Code and the site address https://ifc-staging.pages.dev.",
+          "1": "Set up Web push with Custom Code and your site address (e.g. https://community.theindiefilmcollective.org).",
           "2": "Open Settings, Keys & IDs and copy the OneSignal App ID."
         }
       },
@@ -1848,7 +2042,7 @@
         "link": "Cloudflare: Turnstile",
         "steps": {
           "0": "Open Turnstile and click Add widget. Name it IFC staging.",
-          "1": "Add the hostnames ifc-staging.pages.dev and localhost, choose Managed, then Create.",
+          "1": "Add your site address (e.g. community.theindiefilmcollective.org) and localhost as hostnames, choose Managed, then Create.",
           "2": "Copy the Site Key (it starts with 0x)."
         }
       },
@@ -1901,7 +2095,7 @@
         "problem": "Paste only the token from the Web Analytics snippet: the letters and digits after \"token\":, without the quotes.",
         "link": "Cloudflare: Web Analytics",
         "steps": {
-          "0": "Click Add a site, type ifc-staging.pages.dev, then Done.",
+          "0": "Click Add a site, type your site address (e.g. community.theindiefilmcollective.org), then Done.",
           "1": "On the site’s card, click Manage site.",
           "2": "In the snippet, copy only the value after \"token\": (without the quotes).",
           "3": "Don’t also switch on Web Analytics in the Pages project."
@@ -2178,6 +2372,46 @@
     "guestsOn": "Guests can look around",
     "guestsOff": "Members only",
     "previewHere": "Preview here",
-    "guestModuleOff": "Guest preview is switched off, so guests see each chapter’s front page only."
+    "guestModuleOff": "Guest preview is switched off, so guests see each chapter’s front page only.",
+    "roomsTitle": "Rooms for chapters",
+    "roomsIntro": "New chapters get their own Room. Chapters made before that have none yet: check which ones, then create their Rooms. Chapters that already have a Room, and archived chapters, are left as they are.",
+    "roomsCheck": "Check chapters without a Room",
+    "roomsNone": "Every live chapter has a Room.",
+    "roomsWould_one": "{{n}} Room would be created:",
+    "roomsWould_other": "{{n}} Rooms would be created:",
+    "roomsListLabel": "Rooms to create",
+    "roomsLine": "{{name}}: {{moderators}} moderators, {{members}} members",
+    "roomsConfirm_one": "Create {{n}} Room",
+    "roomsConfirm_other": "Create {{n}} Rooms",
+    "roomsDone_one": "Created {{n}} Room.",
+    "roomsDone_other": "Created {{n}} Rooms.",
+    "roomsPreviewOnly": "Rooms are created by the data service. The preview only lists them.",
+    "coverButton": "Cover",
+    "pictureButton": "Picture",
+    "subdomainLive": "Subdomain connected",
+    "subdomainNotYet": "Subdomain not connected yet",
+    "restoreLabel": "Restore the {{name}} chapter"
+  },
+  "EmailSendersCard": {
+    "title": "Email senders",
+    "intro": "Emails sent by each sender today ({{day}}, New York time) and this month, against each plan’s limit. Brevo sends first; the fallbacks send only when Brevo can’t.",
+    "senders": "Senders",
+    "primary": "main sender",
+    "fallback": "fallback",
+    "connected": "Connected",
+    "notConnected": "Not connected",
+    "off": "Off / not connected",
+    "exact": "exact count",
+    "approx": "approximate",
+    "today": "Today",
+    "thisMonth": "This month",
+    "ofLimit": "{{sent}} of {{limit}}",
+    "sentOnly": "{{sent}} sent",
+    "fallbackSends": "Sent by a fallback instead of Brevo",
+    "todayMonth": "{{day}} today, {{month}} this month",
+    "notSent": "Not sent today",
+    "notSentCounts": "{{failed}} refused, {{waiting}} tries still waiting, {{notConfigured}} with no sender set up",
+    "howCounted": "How these are counted",
+    "countingSince": "Counting since {{day}}."
   }
 }

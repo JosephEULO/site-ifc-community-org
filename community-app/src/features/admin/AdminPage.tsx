@@ -114,7 +114,7 @@ export function AdminPage() {
       <PageHeader eyebrow={t('AdminPage.eyebrow')} title={t('AdminPage.title')}>
         {t('AdminPage.intro')}
       </PageHeader>
-      <nav aria-label={t('AdminPage.sectionsNav')} className="no-scrollbar -mt-2 flex gap-x-1 overflow-x-auto border-b border-line sm:flex-wrap sm:overflow-visible">
+      <nav aria-label={t('AdminPage.sectionsNav')} className="ifc-chip-row no-scrollbar -mt-2 flex gap-x-1 overflow-x-auto border-b border-line sm:flex-wrap sm:overflow-visible">
         {shown.map((s) => (
           <button key={s.id} type="button" aria-current={current === s.id ? 'page' : undefined}
             onClick={() => setParams(s.id === 'overview' ? {} : { tab: s.id })}

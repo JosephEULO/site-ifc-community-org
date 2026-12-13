@@ -1,0 +1,18 @@
+// The rehearsal site (DEV-PROD-001 Phase 2): the built app (community-app/dist) served as static assets by a Worker on
+// workers.dev, https://ifc-web-rehearsal.josepheulo72.workers.dev. Assets only: no script, no bindings, no routes, no
+// vars, so it can read or send nothing; the app it serves talks to ifc-data-rehearsal and ifc-media-rehearsal only
+// (deploy-rehearsal.yml builds it that way and checks the bundle). Deployed only by .github/workflows/deploy-rehearsal.yml:
+//   wrangler deploy --config cloudflare/web-rehearsal/wrangler.jsonc   (run from community-app/, after the build)
+// Checked by cloudflare/data/test/rehearsal-config.test.mjs.
+{
+  "name": "ifc-web-rehearsal",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "routes": [],
+  "assets": {
+    // Relative to this file: community-app/dist.
+    "directory": "../../dist",
+    // Every path the app routes itself (/spaces, /admin, /auth/callback ...) answers with index.html.
+    "not_found_handling": "single-page-application"
+  }
+}

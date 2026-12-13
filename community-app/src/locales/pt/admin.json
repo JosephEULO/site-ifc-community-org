@@ -173,7 +173,8 @@
       "site": "Banners do site",
       "trash": "Lixeira",
       "support": "Suporte",
-      "operations": "Manutenção e configurações"
+      "operations": "Manutenção e configurações",
+      "access": "Login e Ver como"
     },
     "recent": "Atividade recente",
     "title": "Registro de auditoria",
@@ -201,6 +202,84 @@
     "talent": "Talent",
     "filmmaker": "Filmmaker",
     "studio": "Studio"
+  },
+  "ModulesViews": {
+    "viewBy": "Ver por",
+    "views": {
+      "menu": "Grupo do menu",
+      "level": "Nível",
+      "status": "Estado",
+      "recent": "Mudanças recentes",
+      "notOn": "Não ativado"
+    },
+    "levels": {
+      "core": "Base",
+      "module": "Módulos",
+      "feature": "Recursos",
+      "connector": "Conectores",
+      "app": "Apps",
+      "lab": "Lab"
+    },
+    "levelHints": {
+      "core": "Sempre ligadas, sem chave. Os recursos que pertencem a elas aparecem abaixo.",
+      "module": "Grandes áreas do site, cada uma com os recursos menores que pertencem a ela.",
+      "feature": "Chaves menores dentro de um módulo.",
+      "connector": "Serviços externos que precisam de chaves ou configurações salvas antes de serem ligados.",
+      "app": "Sites satélites gerenciados daqui.",
+      "lab": "Experimentos e novos visuais. Desligados até você testar."
+    },
+    "core": {
+      "core_signin": "Login",
+      "core_profiles": "Perfis e contas",
+      "core_feed": "Início",
+      "core_spaces": "Espaços",
+      "core_guides": "Guias",
+      "core_admin": "Admin"
+    },
+    "featuresOf": "Recursos de {{name}}",
+    "parentOff": "Não tem efeito enquanto {{parent}} estiver desligado.",
+    "notOn": {
+      "tab": "Não ativado ({{n}})",
+      "empty": "Tudo está ativado.",
+      "needsSetup": "Falta configurar (faltam chaves)",
+      "switchedOff": "Desativado",
+      "parentOff": "Desativado porque {{parent}} está desativado",
+      "by": "Desativado por {{who}}",
+      "turnOn": "Ativar",
+      "turnOnLabel": "Ativar {{module}}",
+      "turnOnParent": "Ativar {{parent}}",
+      "confirmLabel": "Ativar {{parent}}?",
+      "confirmOthers": "Ativar {{parent}} também traz de volta: {{others}}.",
+      "confirmAlone": "Ativar {{parent}} traz isto de volta.",
+      "cancel": "Cancelar",
+      "level": {
+        "module": "Módulo",
+        "feature": "Recurso",
+        "connector": "Conector",
+        "app": "App",
+        "lab": "Lab"
+      }
+    },
+    "fold": {
+      "count": "{{on}} de {{total}} ativadas",
+      "toggle": "Recursos de {{name}}: {{summary}}",
+      "held": "{{parent}} está desativado, então estes também. Cada um mantém sua configuração para quando {{parent}} voltar a ser ativado."
+    },
+    "status": {
+      "on": "Ligado",
+      "off": "Desligado",
+      "needsSetup": "Falta configurar",
+      "none": "Nenhum."
+    },
+    "recent": {
+      "loading": "Carregando mudanças recentes…",
+      "empty": "Nenhuma chave foi mudada ainda.",
+      "someone": "Alguém",
+      "turnedOn": "{{who}} ligou {{module}}",
+      "turnedOff": "{{who}} desligou {{module}}",
+      "undo": "Desfazer",
+      "undoLabel": "Desfazer a mudança em {{module}}"
+    }
   },
   "ModulesPanel": {
     "communityTitle": "Módulos da comunidade",
@@ -406,7 +485,7 @@
       "description": "Descontos de negócios locais e locadoras de equipamento, exibições só para membros e outros benefícios que a equipe lista, cada um com um código ou link. Só para membros."
     },
     "member_score": {
-      "label": "{{name}}",
+      "label": "Pontuação de atividade {{name}}",
       "description": "Uma pontuação de atividade privada para cada membro, no próprio perfil e na página inicial, com o detalhamento e dicas para aumentá-la. Só o membro vê a sua: mais ninguém, e sem rankings. Pessoas de demonstração e contas de IA nunca contam. Começa desligado."
     },
     "turnstile": {
@@ -445,6 +524,22 @@
       "label": "Selo Luminary",
       "description": "O selo mais alto, Luminary: um louro dourado de festival em volta de uma estrela, ganho na primeira vez que o SparkScore de um membro chega a 100 e mantido mesmo se a pontuação cair depois. Aparece em Seus selos (em cinza, com como ganhá-lo, até lá) e no perfil do membro quando ele o fixa; ao tocar, abre uma janela que diz o que significa e quando foi ganho. Também precisa de Selos e do SparkScore ligados. Começa desligado: enquanto estiver desligado, ninguém o ganha."
     },
+    "app_festivals": {
+      "label": "Site de festivais",
+      "description": "O site de festivais (festivals.theindiefilmcollective.org) faz o login dos membros e lê dados da comunidade. Ligado por padrão. Desligado: o serviço de dados recusa todas as chamadas desse site (que pode avisar que está desligado); nada é apagado."
+    },
+    "app_member_cards": {
+      "label": "Site de cartões de membro",
+      "description": "O site de cartões (card.theindiefilmcollective.org) faz o login dos membros e mostra seus cartões. Ligado por padrão. Desligado: o serviço de dados recusa todas as chamadas desse site; nada é apagado."
+    },
+    "app_studio": {
+      "label": "Site do Studio",
+      "description": "O fluxo de produção do Studio (studio.theindiefilmcollective.org) faz o login dos membros pela comunidade. Ligado por padrão. Desligado: o serviço de dados recusa todas as chamadas desse site; nada é apagado."
+    },
+    "app_indiemdb": {
+      "label": "Site do IndieMDb",
+      "description": "O banco de dados de filmes IndieMDb. Ligado por padrão. Ele ainda não chama o serviço de dados, então esta chave não tem efeito até que chame; aí, desligada recusa todas as chamadas desse site."
+    },
     "front_site": {
       "label": "Painel do site público",
       "description": "Administração, Site público: um interruptor para cada seção do site público (www.theindiefilmcollective.org), de Nosso propósito a Participe. Desligar só esconde o painel; o site público mantém as últimas escolhas salvas. Começa ligado."
@@ -454,7 +549,7 @@
       "description": "Capítulos locais, cada um com seu próprio site: New York City, New Jersey, Chicago, Philadelphia, Orlando, Las Vegas, London, Paris, Bangkok e Brazil. Cada um começa fechado. Desligar esconde os capítulos; nada é apagado."
     },
     "independent_crews": {
-      "label": "indie crews",
+      "label": "Indie crews",
       "description": "Equipes fixas de membros que fazem projetos e desafios de cinema juntos, listados pela função de cada um. Qualquer membro pode pedir para criar uma equipe; ela só aparece depois que você aprova em Admin, Equipes, o que abre seu grupo privado. As equipes listam equipamento, locações, recursos e objetos de cena, e compartilham um calendário. Uma equipe escreve onde tem base ou trabalha remotamente; não tem capítulo. Descobrir mostra equipes perto de um membro (pela cidade do perfil, nunca a localização do aparelho) e equipes procurando pessoas como ele. Começa desativado: só você vê as equipes até ativar."
     },
     "ai_failover": {
@@ -488,6 +583,10 @@
     "lab_page_look": {
       "label": "Página do Indie Film Lab: novo visual",
       "description": "A página cinematográfica do Indie Film Lab do seu mockup: um grande banner com foto, cartões com imagem para as prévias, citações de membros sobre fotos e uma faixa de discussões bloqueada, sempre escura. O mesmo fluxo de candidatura, links de convite e discussões só para membros. Desligado: o layout atual. Começa desligado; você pode testar antes em /lab?look=new."
+    },
+    "mobile_layout_v2": {
+      "label": "Layout consistente no celular e no tablet",
+      "description": "No celular e no iPad mini, todas as páginas seguem as mesmas regras: um só tamanho de título (32px no celular, 40px no iPad, 48px no computador); cabeçalhos com foto de no máximo 220px no celular e 300px no iPad, sem blocos de imagem vazios; fileiras de filtros e abas em uma só linha que desliza para o lado; três alturas de botão (36, 44 e 52px); tudo o que se toca tem pelo menos 44 pontos; o botão do chat não cobre a página e some em Mensagens e enquanto você digita; duas colunas e uma coluna de leitura centralizada no iPad mini em pé; e o cartão Ao vivo vira uma faixa fina em todas as páginas menos a Início. Os temas claro e escuro, e suas cores, continuam iguais. Desligado: o layout atual. Começa desligado."
     },
     "admin_overview_look": {
       "label": "Visão geral do Admin: novo visual",
@@ -528,6 +627,10 @@
     "signin_apple": {
       "label": "Entrar com a Apple",
       "description": "Um botão “Continuar com a Apple” ao lado do Google e do Facebook em Entrar e Participar, e em Configurações. A Apple pode esconder o email do membro atrás de um endereço de retransmissão; essas contas nunca são unidas a outra conta pelo email. Começa desligado: ligue depois que as configurações da Apple estiverem salvas no Cloudflare."
+    },
+    "signin_linking": {
+      "label": "Conectar métodos de login",
+      "description": "Os membros conectam Google, Facebook ou Apple à própria conta em Configurações, Métodos de login, mesmo que essa conta use outro e-mail, e podem desconectar um (nunca a última forma de entrar). Uma conta de provedor que já pertence a outro membro nunca é movida. Ativado por padrão. Desativado: os botões Conectar ficam ocultos e o serviço de dados recusa novas conexões; os métodos já conectados continuam funcionando e ainda podem ser desconectados."
     },
     "facebook_email_fallback": {
       "label": "Alternativa para o email do Facebook",
@@ -570,15 +673,15 @@
       "description": "No computador, as conversas recentes ficam numa coluna de bolhas com foto na borda direita, com não lidas, um +N para o resto, o botão da janela de chat e Nova mensagem. Um clique abre uma pequena janela de chat fixa embaixo; até três ficam abertas lado a lado, cada uma pode ser minimizada para a bolha ou fechada, e elas ficam no lugar enquanto os membros navegam. Cada janela mostra divisores de data, prévias de links, emojis e um botão de coração ao lado da caixa Aa. No celular fica a janela de chat com abas. Começa desligado."
     },
     "chat_photos": {
-      "label": "Fotos nas mensagens",
+      "label": "Enviar fotos nas mensagens",
       "description": "Um botão de foto nas janelas de chat fixo no computador. Os membros enviam imagens (só imagens, até 10 MB), guardadas em privado para que só as duas pessoas da conversa as vejam. Precisa do chat fixo no computador e da atualização do banco de dados de fotos no chat. Começa desligado."
     },
     "message_reactions": {
-      "label": "Reações às mensagens",
+      "label": "Reações nas mensagens",
       "description": "Os membros reagem a uma mensagem no chat fixo com um de seis emojis (coração, joinha, risada, surpresa, tristeza, fogo). As contagens aparecem sob a mensagem; toque de novo na sua reação para tirá-la. Precisa do chat fixo no computador e da atualização do banco de dados de fotos no chat. Começa desligado."
     },
     "read_receipts": {
-      "label": "Foto de visto",
+      "label": "Confirmações de leitura",
       "description": "No chat fixo, a pequena foto do outro membro aparece sob a sua última mensagem quando ele a lê, como o ponto de visto do Facebook. Usa a hora de leitura que as conversas já guardam; não aparece para o guia de IA. Precisa do chat fixo no computador. Começa desligado."
     },
     "messenger_notifications_help": {
@@ -656,6 +759,58 @@
     "guide_memory": {
       "label": "Memória do guia",
       "description": "Um guia de IA guarda até 8 notas curtas sobre cada membro a partir das próprias conversas dele com o guia (o projeto, o que procura) e as lê no início da conversa seguinte, seja qual for a IA que responde. Nunca saúde, dinheiro, família ou nada privado. Os membros veem as notas na conversa com o guia e podem apagá-las quando quiserem; elas vão embora com as conversas e com a conta. Desligado: nenhuma nota é guardada nem enviada, e os membros ainda podem ver e apagar as antigas. Precisa do serviço de dados da Cloudflare. Começa desligado."
+    },
+    "chapter_directory": {
+      "label": "Diretório de capítulos por lugar",
+      "description": "A página de Capítulos como um diretório por lugar: país, depois estado ou região, depois os capítulos de lá, a partir das áreas de cada capítulo em Admin, Capítulos. Um capítulo que cobre um país inteiro ou um estado inteiro aparece como o capítulo nacional ou estadual, e a página dele lista os capítulos locais dentro dele; um capítulo de cidade mostra onde fica (United States › New Jersey). Nada para ligar à mão. Desligado: a lista simples de capítulos, como antes. Começa ligado."
+    },
+    "chapter_gap_hints": {
+      "label": "Avisos de lugares sem capítulo",
+      "description": "Só para você e os coordenadores de capítulos, nunca mostrado aos membros: os lugares com mais membros e ainda sem capítulo (os 10 primeiros), em números, nunca nomes. Membros que ocultam a localização não são contados. Começa desligado."
+    },
+    "chapter_rooms": {
+      "label": "Rooms dos capítulos",
+      "description": "Cada capítulo ganha o próprio Room, com o nome dele: Atividade, Eventos, Membros e Discussões ligados, os outros recursos do Room desligados. Os coordenadores o moderam, e entrar no capítulo ou sair dele faz o mesmo no Room. Os Rooms dos capítulos são privados: na lista de Rooms só os membros do capítulo os veem, e o Room é acessado pelo capítulo. Arquivar um capítulo mantém o Room e as publicações. Desligado: os capítulos novos não ganham Room, e entrar num capítulo não muda os Rooms. Começa ligado."
+    },
+    "chapter_auto_join": {
+      "label": "Entrada automática em capítulos",
+      "description": "Quando um membro informa o lugar dele (ou termina o cadastro com um), entra no capítulo mais local cujas áreas o cobrem: o da cidade, senão o do estado, senão o do país. Um capítulo ainda não aberto fica como sugestão até abrir. Ele recebe um aviso e pode trocar ou sair com um clique; sair nunca é desfeito por uma mudança depois. Membros que ocultam a localização nunca são colocados, e capítulos arquivados não recebem ninguém. Membros atuais não são movidos: o Admin tem uma contagem só de leitura de quem entraria. Começa desligado."
+    },
+    "chapter_roles": {
+      "label": "Liderança dos capítulos",
+      "description": "Liderança dos capítulos: quatro papéis em cada capítulo, Produtor(a) do capítulo (o papel de coordenação do capítulo), Produtor(a) de eventos, de divulgação e de desafios, com títulos que você pode renomear em Admin, Capítulos. Membros do capítulo se candidatam com uma nota curta, a disponibilidade e o Acordo de Liderança do Capítulo; só você aprova ou recusa. Os mandatos duram 6 meses com um lembrete antes do fim, até 2 pessoas por papel, e qualquer um pode sair com um clique. Desligado: o painel de liderança e as candidaturas ficam ocultos; os coordenadores continuam como estão. Começa desligado."
+    },
+    "chapter_leadership_calls": {
+      "label": "Chamadas de liderança",
+      "description": "Quando um capítulo chega a 15 membros ativos (ativos nos últimos 90 dias), a página dele diz que procura um(a) Produtor(a) do capítulo, e os membros recebem um aviso. Com 30, os papéis de Produtor(a) de eventos, de divulgação e de desafios abrem do mesmo jeito. Um aviso por limite, uma única vez. Você pode mudar os dois números em Admin, Capítulos. Precisa da Liderança dos capítulos ligada. Começa desligado."
+    },
+    "profile_banner_v2": {
+      "label": "Novo banner de perfil",
+      "description": "Um banner novo no topo de cada perfil: a imagem do banner com uma camada escura, a foto como um quadrado arredondado com borda dourada (e o ponto verde enquanto a pessoa está online, se ela mostra), o nome, o ano em que entrou, as funções e a cidade e o estado como links (para o capítulo desse lugar quando um capítulo ativo o cobre; senão, para os membros de lá), um selo em destaque com «+N selos» para os demais, e os links como pequenos ícones de marca, começando pelo cartão de membro IFC. Todo o resto fica num menu ⋯: os membros trocam, recortam e escurecem o próprio banner e foto e escolhem ali o selo em destaque; visitantes só têm Compartilhar e Copiar link. Desligado: o banner antigo, sem mudanças. Começa desligado."
+    },
+    "chapter_elections": {
+      "label": "Eleições de capítulo",
+      "description": "Liderança dos capítulos por eleição. As candidaturas a um papel ficam abertas por 7 dias e você marca quem é elegível. Uma candidatura elegível recebe o papel; duas recebem a oferta de coproduzir, e se alguém recusar, o capítulo vota; com três ou mais, há votação. A votação dura 7 dias, é secreta e aberta a membros ativos do capítulo com contas de pelo menos 30 dias, incluindo as candidaturas. Você confirma o resultado; um empate ou menos de 3 votos volta para você. Você pode mudar esses números em Admin, Capítulos. Desligado: você escolhe entre as candidaturas. Precisa da Liderança dos capítulos ligada. Começa desligado."
+    },
+    "chapter_production_guide": {
+      "label": "Guia de produção do capítulo",
+      "description": "Um guia de produção local na página de cada capítulo: escritório de cinema e licenças, aluguel de equipamento, laboratórios, e locações e espaços. Os membros do capítulo sugerem entradas; os Produtores do capítulo (ou você) aprovam ou recusam, e só as aprovadas aparecem. A região de uma entrada só aparece para membros do capítulo com sessão iniciada. Desligado: o guia fica oculto; nada é apagado. Começa desligado."
+    },
+    "chapter_venues": {
+      "label": "Espaços parceiros do capítulo",
+      "description": "Cartões de espaços parceiros na página de cada capítulo: nome, endereço, tipo, notas e um link de contato. O Produtor de eventos do capítulo e você os mantêm, e escolhem um para preencher o local ao criar um evento na Sala do capítulo. Desligado: os cartões ficam ocultos; os eventos mantêm o local. Começa desligado."
+    },
+    "chapter_challenges_vs": {
+      "label": "Desafios entre capítulos",
+      "description": "Você pode marcar um desafio como entre capítulos. Cada inscrição conta para o capítulo mais local de quem participa, fixado na inscrição, e a página do desafio mostra um ranking por capítulo: só nomes de capítulos e totais, nunca nomes de membros, a menos que quem participa escolha mostrar o seu. O Produtor de desafios do capítulo pode tirar uma inscrição do total do capítulo ou contá-la de novo. Desligado: sem ranking; as inscrições ficam como estão. Começa desligado."
+    },
+    "chapter_meetup_rhythm": {
+      "label": "Encontro mensal do capítulo",
+      "description": "Um encontro mensal que se repete em cada capítulo, por exemplo a primeira quinta-feira às 19h em um espaço parceiro. O Produtor de eventos do capítulo (ou você) o configura; cada data vira um evento comum na Sala do capítulo cerca de 30 dias antes, com as confirmações e quem vai de sempre, e quem disse que vai recebe um lembrete um dia antes. Desligado: nenhuma data nova é criada; os eventos já criados ficam. Começa desligado."
+    },
+    "chapter_archive_ui": {
+      "label": "Arquivar e restaurar capítulos",
+      "description": "Arquivar e Restaurar em Admin › Capítulos, no lugar de Remover. Arquivar esconde um capítulo dos membros e mantém tudo: membros, coordenadores, Sala, publicações e eventos. Um capítulo arquivado aparece como Arquivado com um botão Restaurar, e restaurá-lo o traz de volta como estava. Só o Super Admin arquiva e restaura, e cada ação fica no registro de auditoria. Desligado: Admin › Capítulos mostra Remover como antes (que agora também só arquiva). Começa desligado."
     }
   },
   "spaceModules": {
@@ -1405,13 +1560,23 @@
       "workers_ai": "Cloudflare Workers AI",
       "openrouter": "Modelos grátis do OpenRouter",
       "anthropic": "A API do Claude",
-      "openai": "OpenAI"
+      "openai": "OpenAI",
+      "regolo": "Regolo.ai",
+      "alibaba": "Alibaba Model Studio",
+      "scaleway": "Scaleway",
+      "cohere": "Cohere (teste)",
+      "nvidia": "NVIDIA NIM"
     },
     "about": {
       "gemini": "Plano gratuito. Use uma chave de um projeto do Google com o faturamento desligado: com o faturamento ligado, o Google cobra em vez de avisar que o uso gratuito acabou. O Google pode usar as perguntas dos membros para melhorar seus produtos.",
       "groq": "Plano grátis, cerca de 1.000 respostas por dia. Não guarda as perguntas por padrão.",
       "workers_ai": "10.000 unidades grátis por dia, compartilhadas com a tradução. Grátis só no plano Workers Free da Cloudflare: no Workers Paid, o que passar disso é cobrado. A Cloudflare não treina com as perguntas.",
-      "openrouter": "50 respostas grátis por dia. Deixe o treinamento de modelos desligado na privacidade do OpenRouter, para usar só modelos grátis que não treinam."
+      "openrouter": "50 respostas grátis por dia. Deixe o treinamento de modelos desligado na privacidade do OpenRouter, para usar só modelos grátis que não treinam.",
+      "regolo": "Teste grátis de 30 dias, sem cartão. Funciona na UE e não guarda perguntas.",
+      "alibaba": "Cota grátis por modelo para contas novas (Singapura). Quando a cota grátis de um modelo acaba, ele descansa um dia.",
+      "scaleway": "1.000.000 de tokens grátis uma única vez; depois cobra em vez de parar. Funciona na UE e não guarda perguntas. O seletor para de usá-lo ao atingir o orçamento mensal de tokens (SCALEWAY_TOKEN_BUDGET_MONTH).",
+      "cohere": "Chave de teste com limites pequenos. Usada só em espaços de teste de IA, ou em dev.",
+      "nvidia": "Acesso grátis para desenvolvedores. Usado só em espaços de teste de IA, ou em dev."
     },
     "chip": {
       "answering": "Respondendo agora",
@@ -1444,11 +1609,40 @@
       "gemini": "Um modelo do Gemini começa com gemini-, como gemini-3.5-flash.",
       "groq": "Um modelo do Groq se escreve como openai/gpt-oss-120b.",
       "workers_ai": "Um modelo do Workers AI começa com @cf/, como @cf/meta/llama-3.3-70b-instruct-fp8-fast.",
-      "openrouter": "Use openrouter/free ou um modelo que termine em :free, para o OpenRouter nunca cobrar."
+      "openrouter": "Use openrouter/free ou um modelo que termine em :free, para o OpenRouter nunca cobrar.",
+      "regolo": "Um modelo da Regolo se escreve como gpt-oss-20b.",
+      "alibaba": "Um modelo da Alibaba se escreve como qwen-flash.",
+      "scaleway": "Um modelo da Scaleway se escreve como mistral-small-3.2-24b-instruct-2506.",
+      "cohere": "Um modelo da Cohere se escreve como command-r7b-12-2024.",
+      "nvidia": "Um modelo da NVIDIA se escreve como meta/llama-3.1-8b-instruct."
     },
     "eachOnce": "Liste cada IA grátis uma vez só.",
     "onlySuperAdmin": "Só o Super Admin muda a troca automática de IA.",
-    "needsDataService": "A troca automática de IA precisa do serviço de dados da Cloudflare."
+    "needsDataService": "A troca automática de IA precisa do serviço de dados da Cloudflare.",
+    "note": {
+      "gemini": "O plano grátis do Gemini pode usar as perguntas para treinamento.",
+      "openrouter": "Os modelos grátis do OpenRouter podem usar as perguntas para treinamento.",
+      "regolo": "O teste termina após 30 dias.",
+      "alibaba": "Ative primeiro «Free Quota Only» no console da Alibaba, ou ele cobra automaticamente.",
+      "scaleway": "Reserva paga (UE, privada): defina também um limite de gastos na Scaleway.",
+      "cohere": "Só para testes: não para conteúdo de membros em espaços públicos.",
+      "nvidia": "Só para testes: só contas de teste. A NVIDIA guarda o que você envia para melhorar a IA dela; nunca conteúdo real de membros."
+    },
+    "budget": "{{used}} de {{limit}} tokens usados este mês.",
+    "budgetReached": "Orçamento atingido: não é usado de novo até o mês que vem.",
+    "trialEnded": "O teste acabou? Falhou 3 vezes seguidas. Confira sua conta da Regolo.",
+    "test": {
+      "title": "IAs de teste",
+      "intro": "Só para experimentar. Respondem só enquanto isto está ligado, e só num grupo privado marcado abaixo como espaço de teste de IA, ou em dev. Nunca em espaços normais do site ao vivo.",
+      "envAllowed": "Esta é uma cópia de desenvolvimento (dev): enquanto estiverem ligadas, as IAs de teste podem responder em qualquer lugar aqui.",
+      "envLive": "Este é o site ao vivo: as IAs de teste só respondem nos espaços de teste marcados.",
+      "turnOn": "Ligar as IAs de teste",
+      "spaces": "Espaços de teste de IA",
+      "spacesHelp": "Só grupos privados podem ser marcados. Use-os com contas de teste.",
+      "noGroups": "Ainda não há grupos privados.",
+      "markSpace": "Marcar {{name}} como espaço de teste de IA",
+      "onlyPrivate": "Só um grupo privado pode ser um espaço de teste de IA."
+    }
   },
   "newTab": "(abre em uma nova aba)",
   "keysNotKept": "Prévia: as chaves não são guardadas",
@@ -1554,7 +1748,7 @@
         }
       },
       "turnstile": {
-        "about": "A verificação discreta de “sou humano” no cadastro, no login, na redefinição de senha e em novas publicações e comentários. Grátis. Crie um widget para ifc-staging.pages.dev e localhost no modo Managed, salve as duas chaves e depois ative o Turnstile em Administração, Módulos. Por último, coloque a mesma chave secreta no Supabase (Authentication, Attack Protection, Enable CAPTCHA protection, Cloudflare Turnstile).",
+        "about": "A verificação discreta de “sou humano” no cadastro, no login, na redefinição de senha e em novas publicações e comentários. Grátis. Crie um widget para o endereço do seu site (ex.: community.theindiefilmcollective.org) e localhost no modo Managed, salve as duas chaves e depois ative o Turnstile em Administração, Módulos. Por último, coloque a mesma chave secreta no Supabase (Authentication, Attack Protection, Enable CAPTCHA protection, Cloudflare Turnstile).",
         "links": {
           "0": "Cloudflare: widgets do Turnstile",
           "1": "Supabase: proteção CAPTCHA"
@@ -1817,7 +2011,7 @@
         "link": "Painel do OneSignal",
         "steps": {
           "0": "Cadastre-se no plano gratuito do OneSignal e crie um app chamado IFC staging.",
-          "1": "Configure o Web push com Custom Code e o endereço do site https://ifc-staging.pages.dev.",
+          "1": "Configure o Web push com Custom Code e o endereço do seu site (ex.: https://community.theindiefilmcollective.org).",
           "2": "Abra Settings, Keys & IDs e copie o OneSignal App ID."
         }
       },
@@ -1848,7 +2042,7 @@
         "link": "Cloudflare: Turnstile",
         "steps": {
           "0": "Abra o Turnstile e clique em Add widget. Chame de IFC staging.",
-          "1": "Adicione os hostnames ifc-staging.pages.dev e localhost, escolha Managed e depois Create.",
+          "1": "Adicione como hostnames o endereço do seu site (ex.: community.theindiefilmcollective.org) e localhost, escolha Managed e depois Create.",
           "2": "Copie a Site Key (começa com 0x)."
         }
       },
@@ -1901,7 +2095,7 @@
         "problem": "Cole só o token do trecho do Web Analytics: as letras e números depois de \"token\":, sem as aspas.",
         "link": "Cloudflare: Web Analytics",
         "steps": {
-          "0": "Clique em Add a site, digite ifc-staging.pages.dev e depois Done.",
+          "0": "Clique em Add a site, digite o endereço do seu site (ex.: community.theindiefilmcollective.org) e depois Done.",
           "1": "No cartão do site, clique em Manage site.",
           "2": "No trecho de código, copie só o valor depois de \"token\": (sem as aspas).",
           "3": "Não ative também o Web Analytics no projeto do Pages."
@@ -2178,6 +2372,46 @@
     "guestsOn": "Convidados podem ver",
     "guestsOff": "Só membros",
     "previewHere": "Ver aqui",
-    "guestModuleOff": "A visita de convidado está desligada, então os convidados só veem a página inicial de cada capítulo."
+    "guestModuleOff": "A visita de convidado está desligada, então os convidados só veem a página inicial de cada capítulo.",
+    "roomsTitle": "Rooms dos capítulos",
+    "roomsIntro": "Capítulos novos ganham o próprio Room. Os criados antes ainda não têm: veja quais e depois crie os Rooms deles. Capítulos que já têm Room e os arquivados ficam como estão.",
+    "roomsCheck": "Ver capítulos sem Room",
+    "roomsNone": "Todos os capítulos ativos têm Room.",
+    "roomsWould_one": "{{n}} Room seria criado:",
+    "roomsWould_other": "{{n}} Rooms seriam criados:",
+    "roomsListLabel": "Rooms a criar",
+    "roomsLine": "{{name}}: {{moderators}} moderadores, {{members}} membros",
+    "roomsConfirm_one": "Criar {{n}} Room",
+    "roomsConfirm_other": "Criar {{n}} Rooms",
+    "roomsDone_one": "{{n}} Room criado.",
+    "roomsDone_other": "{{n}} Rooms criados.",
+    "roomsPreviewOnly": "Os Rooms são criados pelo serviço de dados. A prévia só os lista.",
+    "coverButton": "Capa",
+    "pictureButton": "Imagem",
+    "subdomainLive": "Subdomínio conectado",
+    "subdomainNotYet": "Subdomínio ainda não conectado",
+    "restoreLabel": "Restaurar o capítulo {{name}}"
+  },
+  "EmailSendersCard": {
+    "title": "Remetentes de e-mail",
+    "intro": "E-mails enviados por cada remetente hoje ({{day}}, horário de Nova York) e neste mês, em relação ao limite de cada plano. A Brevo envia primeiro; os reservas só enviam quando a Brevo não consegue.",
+    "senders": "Remetentes",
+    "primary": "remetente principal",
+    "fallback": "reserva",
+    "connected": "Conectado",
+    "notConnected": "Não conectado",
+    "off": "Desligado / não conectado",
+    "exact": "contagem exata",
+    "approx": "aproximado",
+    "today": "Hoje",
+    "thisMonth": "Este mês",
+    "ofLimit": "{{sent}} de {{limit}}",
+    "sentOnly": "{{sent}} enviados",
+    "fallbackSends": "Enviados por um reserva no lugar da Brevo",
+    "todayMonth": "{{day}} hoje, {{month}} neste mês",
+    "notSent": "Não enviados hoje",
+    "notSentCounts": "{{failed}} recusados, {{waiting}} tentativas ainda aguardando, {{notConfigured}} sem remetente configurado",
+    "howCounted": "Como são contados",
+    "countingSince": "Contando desde {{day}}."
   }
 }
