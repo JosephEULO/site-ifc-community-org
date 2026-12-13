@@ -79,7 +79,15 @@ The same views appear on both sites. The choice is remembered per browser.
 
 ## App switches (`app_*`)
 
-Satellite sites (festivals, member cards, Studio, IndieMDb) each have an `app_*` switch at level `app`. While one is off, the data service refuses requests that come from that app's origin with `403 app_off` (`cloudflare/data/src/apps.js`). Calls made server-to-server carry no Origin, so they need an explicit identifying header. That is a follow-up.
+Satellite sites (festivals, member cards, Studio, IndieMDb) each have an `app_*` switch at level `app`. While one is off, the data service refuses requests that come from that app's origin with `403 app_off` (`cloudflare/data/src/apps.js`). Calls made server-to-server carry no Origin, so the caller names itself with the header `X-IFC-App`:
+
+| Caller | Header to send on every call to the data service |
+|---|---|
+| Studio Worker (`ifc-production`, through `COMMUNITY_API_URL`) | `X-IFC-App: studio` |
+| Card API (`ifc-card-api`, through its service binding) | `X-IFC-App: member_cards` |
+| Festivals, IndieMDb (when they call server-to-server) | `X-IFC-App: festivals` / `X-IFC-App: indiemdb` |
+
+The header can only cut a caller off, never give it more access, so it needs no secret. An unknown value is ignored. `/health` always answers.
 
 ## The CI tests that hold it together
 
