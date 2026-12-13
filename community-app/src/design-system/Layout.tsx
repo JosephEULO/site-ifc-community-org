@@ -1,6 +1,11 @@
 import clsx from 'clsx';
 import { m } from 'motion/react';
 
+/**
+ * The shared page header: small label, title, one intro line and actions. With the consistent phone and tablet layout
+ * on (mobile_layout_v2) the title is 32px on a phone, 40px on an iPad and 48px on a computer (styles.css,
+ * .ifc-page-title); every other page title uses the same class.
+ */
 export function PageHeader({ eyebrow, title, children, actions }: { eyebrow?: string; title: string; children?: React.ReactNode; actions?: React.ReactNode }) {
   return (
     <header className="ifc-page-header mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">

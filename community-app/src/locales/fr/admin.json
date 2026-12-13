@@ -584,6 +584,10 @@
       "label": "Page Indie Film Lab : nouveau look",
       "description": "La page cinématographique d’Indie Film Lab de ta maquette : une grande bannière photo, des cartes illustrées pour les aperçus, des citations de membres sur photo et un bandeau de discussions verrouillé, toujours en sombre. Même candidature, mêmes liens d’invitation et discussions réservées aux membres. Désactivé : la mise en page actuelle. Désactivé au départ ; tu peux l’essayer d’abord sur /lab?look=new."
     },
+    "mobile_layout_v2": {
+      "label": "Mise en page cohérente sur téléphone et tablette",
+      "description": "Sur téléphone et sur iPad mini, chaque page suit les mêmes règles : une seule taille de titre (32px sur téléphone, 40px sur iPad, 48px sur ordinateur) ; des bandeaux photo de 220px au plus sur téléphone et 300px sur iPad, sans bloc d’image vide ; des rangées de filtres et d’onglets sur une seule ligne qui défile de côté ; trois hauteurs de bouton (36, 44 et 52px) ; tout ce qu’on touche fait au moins 44 points ; le bouton du chat ne cache plus la page et disparaît dans Messages et pendant la saisie ; deux colonnes et une colonne de lecture centrée sur l’iPad mini à la verticale ; et la carte En direct devient une fine bande sur toutes les pages sauf l’Accueil. Les thèmes clair et sombre, et vos couleurs, ne changent pas. Désactivé : la mise en page actuelle. Désactivé au départ."
+    },
     "admin_overview_look": {
       "label": "Vue d’ensemble Admin : nouveau look",
       "description": "La vue d’ensemble Admin repensée : d’abord ce qui t’attend, les chiffres clés avec courbes de tendance, les membres sur les 12 derniers mois, les inscriptions du site public de l’invitation à l’adhésion, des jauges pour les modules, les profils complétés et les acceptations au Lab, où sont les membres et ce qu’ils font, et les candidatures au Lab par statut. Suit les thèmes clair et sombre. Désactivé : la vue d’ensemble actuelle. Désactivé au départ ; tu peux l’essayer d’abord sur /admin?look=new."

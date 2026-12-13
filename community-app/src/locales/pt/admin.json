@@ -584,6 +584,10 @@
       "label": "Página do Indie Film Lab: novo visual",
       "description": "A página cinematográfica do Indie Film Lab do seu mockup: um grande banner com foto, cartões com imagem para as prévias, citações de membros sobre fotos e uma faixa de discussões bloqueada, sempre escura. O mesmo fluxo de candidatura, links de convite e discussões só para membros. Desligado: o layout atual. Começa desligado; você pode testar antes em /lab?look=new."
     },
+    "mobile_layout_v2": {
+      "label": "Layout consistente no celular e no tablet",
+      "description": "No celular e no iPad mini, todas as páginas seguem as mesmas regras: um só tamanho de título (32px no celular, 40px no iPad, 48px no computador); cabeçalhos com foto de no máximo 220px no celular e 300px no iPad, sem blocos de imagem vazios; fileiras de filtros e abas em uma só linha que desliza para o lado; três alturas de botão (36, 44 e 52px); tudo o que se toca tem pelo menos 44 pontos; o botão do chat não cobre a página e some em Mensagens e enquanto você digita; duas colunas e uma coluna de leitura centralizada no iPad mini em pé; e o cartão Ao vivo vira uma faixa fina em todas as páginas menos a Início. Os temas claro e escuro, e suas cores, continuam iguais. Desligado: o layout atual. Começa desligado."
+    },
     "admin_overview_look": {
       "label": "Visão geral do Admin: novo visual",
       "description": "A Visão geral do Admin renovada: primeiro o que precisa de você, números principais com linhas de tendência, membros nos últimos 12 meses, cadastros do site público do convite até a entrada, medidores de módulos, perfis completos e aprovações do Lab, onde estão os membros e o que fazem, e candidaturas ao Lab por status. Segue os temas claro e escuro. Desligado: a Visão geral atual. Começa desligado; você pode testar antes em /admin?look=new."

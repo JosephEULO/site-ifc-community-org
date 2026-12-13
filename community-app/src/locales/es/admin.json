@@ -584,6 +584,10 @@
       "label": "Página de Indie Film Lab: nuevo diseño",
       "description": "La página cinematográfica de Indie Film Lab de tu maqueta: un gran banner con foto, tarjetas con imagen para los avances, citas de miembros sobre fotos y una franja de debates cerrada, siempre en oscuro. El mismo proceso de solicitud, enlaces de invitación y debates solo para miembros. Apagado: el diseño actual. Empieza apagado; puedes probarlo antes en /lab?look=new."
     },
+    "mobile_layout_v2": {
+      "label": "Diseño coherente en teléfono y tableta",
+      "description": "En teléfonos y en el iPad mini todas las páginas siguen las mismas reglas: un solo tamaño de título (32px en el teléfono, 40px en el iPad, 48px en el ordenador); cabeceras con foto de no más de 220px en el teléfono y 300px en el iPad, sin bloques de imagen vacíos; filas de filtros y pestañas en una sola línea que se desliza de lado; tres alturas de botón (36, 44 y 52px); todo lo que se toca mide al menos 44 puntos; el botón del chat no tapa la página y se oculta en Mensajes y mientras escribes; dos columnas y una columna de lectura centrada en el iPad mini en vertical; y la tarjeta En directo como una franja fina en todas las páginas menos Inicio. El tema claro y oscuro, y tus colores, no cambian. Apagado: el diseño actual. Empieza apagado."
+    },
     "admin_overview_look": {
       "label": "Resumen de Admin: nuevo diseño",
       "description": "El Resumen de Admin renovado: primero lo que te necesita, cifras principales con líneas de tendencia, miembros en los últimos 12 meses, registros del sitio público desde la invitación hasta la unión, indicadores de módulos, perfiles completos y aprobaciones del Lab, dónde están los miembros y a qué se dedican, y las solicitudes del Lab por estado. Sigue los temas claro y oscuro. Apagado: el Resumen actual. Empieza apagado; puedes probarlo antes en /admin?look=new."
