@@ -1,7 +1,13 @@
-# Nightly backup of the Cloudflare D1 database ifc-community-staging (DEV-OPS-006, owner-approved 2026-12-11).
-# Exports it with wrangler 4.165.0 (export only: no execute, no migrations), gzips it, uploads it to the private
-# R2 bucket ifc-db-backups under d1-staging/ and keeps 14 days there. Only folders under d1-staging/ are ever
-# deleted. See community-app/scripts/backup/README.md for the token permissions and how to restore.
+# Nightly backup of the Cloudflare D1 databases (DEV-OPS-006, owner-approved 2026-12-11): ifc-community-prod (live
+# since the 2026-12-12 cutover) into d1-prod/, and ifc-community-staging (frozen for the rollback window) into
+# d1-staging/. Each is exported with wrangler 4.165.0 (export only: no execute, no migrations), gzipped, uploaded to the
+# private R2 bucket ifc-db-backups and kept 14 days. Each run only ever deletes old folders of its own database,
+# under its own fixed folder (d1-backup.sh refuses any other database or folder). See
+# community-app/scripts/backup/README.md for the token permissions and how to restore.
+#
+# A remote D1 export blocks other queries to that database while it runs, so the production export pauses the live
+# site's database for a few seconds at today's size; it runs at the quietest hour. backup-freshness.yml alerts when
+# the newest copy in R2 of either database is older than 26 hours.
 #
 # It does nothing, and finishes green with a notice, until all four secrets exist (the owner creates them):
 #   CLOUDFLARE_ACCOUNT_ID        already saved
@@ -14,7 +20,7 @@ name: nightly-d1-backup
 
 on:
   schedule:
-    - cron: '37 7 * * *' # 07:37 UTC, after nightly-backup (07:00)
+    - cron: '37 7 * * *' # 07:37 UTC (2:37 AM in New York in winter), the quietest hour
   workflow_dispatch:
 
 permissions:
@@ -29,6 +35,11 @@ jobs:
     runs-on: ubuntu-latest
     environment: staging
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        database: [ifc-community-prod, ifc-community-staging]
     steps:
       - name: Check it is set up
         id: ready
@@ -68,9 +79,8 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_D1_BACKUP_TOKEN }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_BACKUP_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_BACKUP_SECRET_ACCESS_KEY }}
-          D1_DATABASE: ifc-community-staging
+          D1_DATABASE: ${{ matrix.database }}
           R2_BUCKET: ifc-db-backups
-          R2_PREFIX: d1-staging
           RETENTION_DAYS: '14'
         run: |
           export WRANGLER="$GITHUB_WORKSPACE/community-app/cloudflare/data/node_modules/.bin/wrangler"

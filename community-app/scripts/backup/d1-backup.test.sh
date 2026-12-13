@@ -91,5 +91,23 @@ run nocreds CLOUDFLARE_API_TOKEN=
 run badprefix R2_PREFIX=../staging
 [ "$(cat "$t/badprefix.rc")" = 2 ] && pass "unsafe prefix refused" || fail "unsafe prefix refused"
 
+# 4. Only the allowlisted databases, each in its own folder.
+run baddb D1_DATABASE=ifc-community-rehearsal
+[ "$(cat "$t/baddb.rc")" = 2 ] && [ ! -e "$t/log-baddb/wrangler.args" ] && pass "a database outside the allowlist is refused" || fail "a database outside the allowlist is refused"
+run crossprefix D1_DATABASE=ifc-community-prod R2_PREFIX=d1-staging
+[ "$(cat "$t/crossprefix.rc")" = 2 ] && [ ! -e "$t/log-crossprefix/wrangler.args" ] && pass "production can't use staging's folder" || fail "production can't use staging's folder"
+run crossprefix2 R2_PREFIX=d1-prod
+[ "$(cat "$t/crossprefix2.rc")" = 2 ] && pass "staging can't use production's folder" || fail "staging can't use production's folder"
+oldp="$t/bucket/d1-prod/ifc-community-prod-${old}T0737Z"; recentp="$t/bucket/d1-prod/ifc-community-prod-${recent}T0737Z"
+mkdir -p "$oldp" "$recentp"; touch "$oldp/x"
+stag_before="$(find "$t/bucket/d1-staging" -mindepth 1 -maxdepth 1 | sort)"
+run prod D1_DATABASE=ifc-community-prod
+newp="$(ls -d "$t"/bucket/d1-prod/ifc-community-prod-"$(date -u +%Y-%m-%d)"T*Z 2>/dev/null | head -1)"
+[ "$(cat "$t/prod.rc")" = 0 ] && [ -n "$newp" ] && (cd "$newp" && sha256sum -c SHA256SUMS --quiet) && pass "production backup lands in d1-prod/ with a valid checksum" || { fail "production backup lands in d1-prod/ with a valid checksum"; cat "$t/prod.out"; }
+[ ! -e "$oldp" ] && [ -e "$recentp" ] && pass "production pruning keeps 14 days in d1-prod/" || fail "production pruning keeps 14 days in d1-prod/"
+[ "$(find "$t/bucket/d1-staging" -mindepth 1 -maxdepth 1 | sort)" = "$stag_before" ] && pass "a production run leaves d1-staging/ untouched" || fail "a production run leaves d1-staging/ untouched"
+grep -q -- "d1 export ifc-community-prod --remote --output" "$t/log-prod/wrangler.args" && pass "wrangler exports ifc-community-prod" || fail "wrangler exports ifc-community-prod"
+no_leaks prod && pass "production run prints no data, secrets or links" || fail "production run prints no data, secrets or links"
+
 echo
 [ "$fails" = 0 ] && echo "All d1-backup tests passed" || { echo "$fails d1-backup test(s) failed"; exit 1; }

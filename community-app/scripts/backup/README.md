@@ -24,6 +24,20 @@ private R2 bucket `ifc-db-backups` under `d1-staging/`, keeping 14 days. Each ni
 Only folders named like that, directly under `d1-staging/`, are ever deleted; `staging/` and `dev/`
 are never touched.
 
+**Production (added after the 2026-12-12 cutover).** The same workflow also backs up `ifc-community-prod`
+into `d1-prod/ifc-community-prod-YYYY-MM-DDTHHMMZ/`, with the same 14 days. It runs first, then staging, which
+stays backed up while it is frozen for the rollback window. `d1-backup.sh` accepts only these two databases, each
+with its own fixed folder (`d1-prod/`, `d1-staging/`), so one database's pruning can never reach the other's copies.
+A remote D1 export blocks other queries to that database while it runs (Cloudflare's D1 documentation), so the
+production export pauses the live site's database for its duration: a few seconds at today's size, at 07:37 UTC.
+The media bucket `ifc-media-prod` is **not** covered by this backup.
+
+**Freshness alert.** `.github/workflows/backup-freshness.yml` runs at 13:13 and 21:43 UTC. It lists R2 and fails
+when the newest copy of either database is older than 26 hours, incomplete (missing `SHA256SUMS` or the dump) or
+missing. It also opens the issue "Nightly D1 backup is stale", or comments on it if it is already open, and closes it
+once the copies are fresh again. It reads R2 itself rather than GitHub's run history, and only lists
+(`backup-freshness.sh`, `backup-freshness-alert.sh`, tested offline by `backup-freshness.test.sh`).
+
 It only exports: no `d1 execute`, no migrations. The export stays in a temporary folder on the runner
 and never goes to the log or an artifact. Wrangler prints a one-hour signed download link for the
 export; the script hides every line with a link, so the log shows counts and sizes only. The script

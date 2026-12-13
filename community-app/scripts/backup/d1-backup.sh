@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Nightly backup of the Cloudflare D1 database ifc-community-staging (DEV-OPS-006, owner-approved 2026-12-11).
+# Nightly backup of a Cloudflare D1 database: ifc-community-staging (DEV-OPS-006, owner-approved 2026-12-11) or, since
+# the production cutover, ifc-community-prod. Each goes to its own fixed folder in R2 (d1-staging/ or d1-prod/).
 # Run by .github/workflows/nightly-d1-backup.yml. See README.md in this folder for the token and the restore.
 #
 # What it does, stopping on the first error:
@@ -19,10 +20,13 @@
 #   CLOUDFLARE_API_TOKEN     token with D1 Edit on that account (wrangler reads it). Required unless DRY_RUN=1.
 #   R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY
 #                            R2 token with Object Read & Write on the bucket. Required unless DRY_RUN=1.
-#   D1_DATABASE              default ifc-community-staging
+#   D1_DATABASE              ifc-community-staging (default) or ifc-community-prod; nothing else is accepted
 #   R2_BUCKET                default ifc-db-backups
-#   R2_PREFIX                default d1-staging (letters, digits and dashes only)
+#   R2_PREFIX                d1-staging for staging, d1-prod for production (fixed; a different value is refused)
 #   RETENTION_DAYS           default 14
+#
+# A remote D1 export blocks other queries to that database while it runs (Cloudflare's D1 documentation), so the
+# production export pauses the live site's database for its duration: a few seconds at today's size.
 #   WRANGLER                 wrangler command (default: wrangler on PATH). The workflow points it at 4.165.0.
 #   DRY_RUN=1                export, check and gzip only; print what would be uploaded and deleted, change nothing.
 set -euo pipefail
@@ -31,7 +35,15 @@ umask 077
 : "${CLOUDFLARE_ACCOUNT_ID:?Set CLOUDFLARE_ACCOUNT_ID}"
 DB="${D1_DATABASE:-ifc-community-staging}"
 BUCKET="${R2_BUCKET:-ifc-db-backups}"
-PREFIX="${R2_PREFIX:-d1-staging}"
+# Only these databases are backed up, each into its own fixed folder, so one database's pruning can never reach
+# another's copies. R2_PREFIX, if given, must match.
+case "$DB" in
+  ifc-community-staging) want_prefix=d1-staging ;;
+  ifc-community-prod) want_prefix=d1-prod ;;
+  *) echo "D1_DATABASE must be ifc-community-staging or ifc-community-prod" >&2; exit 2 ;;
+esac
+PREFIX="${R2_PREFIX:-$want_prefix}"
+[ "$PREFIX" = "$want_prefix" ] || { echo "R2_PREFIX for $DB must be $want_prefix" >&2; exit 2; }
 DAYS="${RETENTION_DAYS:-14}"
 DRY_RUN="${DRY_RUN:-0}"
 read -r -a WRANGLER_CMD <<< "${WRANGLER:-wrangler}"
