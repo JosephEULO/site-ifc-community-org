@@ -90,6 +90,10 @@ export interface ChapterPlacement {
 }
 export const NO_PLACEMENT: ChapterPlacement = Object.freeze({ joined: null, switchTo: [], suggested: null }) as ChapterPlacement;
 
+/** Chapter Rooms: the dry run (which Rooms the backfill would make) and what the backfill made. */
+export interface ChapterRoomPlan { on: boolean; chapters: { chapterId: string; name: string; moderators: number; members: number }[] }
+export interface ChapterRoomsMade { created: number }
+
 export interface ChapterDetail extends Chapter {
   /** Members who joined, as the viewer may see them (none for visitors). */
   memberIds: string[];

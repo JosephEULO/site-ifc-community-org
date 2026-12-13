@@ -37,6 +37,8 @@ const supabase: typeof mock = {
   getChapterPlacement: async () => NO_PLACEMENT,
   dismissChapterPlacement: async () => notHere,
   switchChapter: async () => notHere,
+  planChapterRooms: async () => null,
+  createChapterRooms: async () => notHere,
   listChapterGaps: async () => [],
 };
 
@@ -60,6 +62,8 @@ export const listChapterAccess = api.listChapterAccess;
 export const getChapterPlacement = api.getChapterPlacement;
 export const dismissChapterPlacement = api.dismissChapterPlacement;
 export const switchChapter = api.switchChapter;
+export const planChapterRooms = api.planChapterRooms;
+export const createChapterRooms = api.createChapterRooms;
 export const placeDemoMember = mock.placeDemoMember;
 export const listChapterGaps = api.listChapterGaps;
 export const setChapterAccess = api.setChapterAccess;

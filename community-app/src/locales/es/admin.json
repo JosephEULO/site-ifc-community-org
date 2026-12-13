@@ -2327,7 +2327,20 @@
     "guestsOn": "Los invitados pueden mirar",
     "guestsOff": "Solo miembros",
     "previewHere": "Ver aquí",
-    "guestModuleOff": "La vista de invitado está desactivada, así que los invitados solo ven la portada de cada capítulo."
+    "guestModuleOff": "La vista de invitado está desactivada, así que los invitados solo ven la portada de cada capítulo.",
+    "roomsTitle": "Rooms de los capítulos",
+    "roomsIntro": "Los capítulos nuevos tienen su propio Room. Los creados antes todavía no tienen: revisa cuáles y luego crea sus Rooms. Los capítulos que ya tienen Room y los archivados quedan como están.",
+    "roomsCheck": "Revisar capítulos sin Room",
+    "roomsNone": "Todos los capítulos activos tienen Room.",
+    "roomsWould_one": "Se crearía {{n}} Room:",
+    "roomsWould_other": "Se crearían {{n}} Rooms:",
+    "roomsListLabel": "Rooms por crear",
+    "roomsLine": "{{name}}: {{moderators}} moderadores, {{members}} miembros",
+    "roomsConfirm_one": "Crear {{n}} Room",
+    "roomsConfirm_other": "Crear {{n}} Rooms",
+    "roomsDone_one": "Se creó {{n}} Room.",
+    "roomsDone_other": "Se crearon {{n}} Rooms.",
+    "roomsPreviewOnly": "Los Rooms los crea el servicio de datos. La vista previa solo los muestra."
   },
   "EmailSendersCard": {
     "title": "Remitentes de correo",

@@ -11,7 +11,7 @@ import { getSpaces, isModuleOn, listAllMembers } from '@/core/api';
 import { useViewer } from '@/core/auth/useViewer';
 import {
   BASE_DOMAIN, CHAPTER_LANGUAGES, CHAPTER_MODULE_IDS, addCoordinator, chapterPreviewPath, chapterSiteUrl, draftOf, listChapters, moveChapter,
-  removeChapter, removeCoordinator, saveChapter, setChapterModule, slugFor, timeZones, type Chapter, type ChapterDraft,
+  createChapterRooms, planChapterRooms, removeChapter, removeCoordinator, saveChapter, setChapterModule, slugFor, timeZones, type Chapter, type ChapterDraft,
 } from '@/core/chapters';
 import { fmtNumber, languageMeta, useT } from '@/core/i18n';
 import { isSuperAdmin } from '@/core/permissions';
@@ -170,6 +170,55 @@ function Coordinators({ chapter, onChanged }: { chapter: Chapter; onChanged: () 
   );
 }
 
+/**
+ * Chapter Rooms for chapters made before Rooms (owner, Dec 13: "one click, nobody runs SQL"): shows which Rooms would be
+ * made, with their moderator and member counts (the dry run, which writes nothing), then makes them on a confirm. Safe to
+ * press twice: chapters that have a Room are skipped. The Super Admin only (so is the data service's route).
+ */
+function ChapterRoomsBackfill() {
+  const { t } = useT('admin');
+  const { viewer } = useViewer();
+  const qc = useQueryClient();
+  const [plan, setPlan] = useState<Awaited<ReturnType<typeof planChapterRooms>>>(null);
+  const [done, setDone] = useState<number | null>(null);
+  const [errors, setErrors] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
+  if (!isModuleOn('chapter_rooms')) return null;
+  const check = async () => { setBusy(true); setErrors([]); setDone(null); setPlan(await planChapterRooms(viewer)); setBusy(false); };
+  const create = async () => {
+    setBusy(true); setErrors([]);
+    const r = await createChapterRooms(viewer);
+    setBusy(false);
+    if (!r.ok) return setErrors(r.errors);
+    setDone(r.value.created); setPlan(null);
+    void qc.invalidateQueries({ queryKey: ['chapters'] }); void qc.invalidateQueries({ queryKey: ['spaces'] });
+  };
+  return (
+    <section aria-labelledby="chapter-rooms-h" className="mt-4 flex flex-col gap-3 border border-line p-4">
+      <h3 id="chapter-rooms-h" className="font-medium">{t('Chapters.roomsTitle')}</h3>
+      <p className="text-sm text-muted">{t('Chapters.roomsIntro')}</p>
+      {!plan && <Button type="button" variant="secondary" className="self-start px-3 py-2" disabled={busy} onClick={() => void check()}>{t('Chapters.roomsCheck')}</Button>}
+      {plan && plan.chapters.length === 0 && <p className="text-sm">{t('Chapters.roomsNone')}</p>}
+      {plan && plan.chapters.length > 0 && (
+        <>
+          <p className="text-sm">{t('Chapters.roomsWould', { count: plan.chapters.length, n: fmtNumber(plan.chapters.length) })}</p>
+          <ul className="flex flex-col gap-1 text-sm" aria-label={t('Chapters.roomsListLabel')}>
+            {plan.chapters.map((c) => (
+              <li key={c.chapterId} className="break-words">{t('Chapters.roomsLine', { name: c.name, moderators: fmtNumber(c.moderators), members: fmtNumber(c.members) })}</li>
+            ))}
+          </ul>
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" className="px-3 py-2" disabled={busy} onClick={() => void create()}>{t('Chapters.roomsConfirm', { count: plan.chapters.length, n: fmtNumber(plan.chapters.length) })}</Button>
+            <Button type="button" variant="ghost" className="px-3 py-2" disabled={busy} onClick={() => setPlan(null)}>{t('common:cancel')}</Button>
+          </div>
+        </>
+      )}
+      {done !== null && <p role="status" className="text-sm">{t('Chapters.roomsDone', { count: done, n: fmtNumber(done) })}</p>}
+      <Errors errors={errors} />
+    </section>
+  );
+}
+
 export function ChaptersPanel() {
   const { t } = useT('admin');
   const { viewer } = useViewer();
@@ -196,6 +245,7 @@ export function ChaptersPanel() {
       </div>
       {!isModuleOn('chapters') && <p className="mt-3 text-sm">{t('Chapters.off')} <Link to="/admin?tab=modules" className="text-tungsten hover:underline">{t('FrontSite.openModules')}</Link></p>}
       {!isModuleOn('guest_preview') && <p className="mt-2 text-sm text-muted">{t('Chapters.guestModuleOff')} <Link to="/admin?tab=modules" className="text-tungsten hover:underline">{t('FrontSite.openModules')}</Link></p>}
+      <ChapterRoomsBackfill />
       <Errors errors={errors} />
       {isLoading || !data ? <Skeleton className="mt-4 h-48" /> : (
         <ol className="mt-4 divide-y divide-line" aria-label={t('Chapters.listLabel')}>
