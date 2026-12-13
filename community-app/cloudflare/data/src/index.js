@@ -50,6 +50,7 @@ import { senderRoutes, runScheduled } from './modules/senders.js';
 import { legalRoutes } from './modules/legal.js';
 import { handlePresence, PresenceRoom } from './presence.js';
 import { maintenanceOn, routeWrites, maintenanceResponse, maintenanceStatus } from './maintenance.js';
+import { moduleOffResponse } from './moduleGate.js';
 
 export { PresenceRoom };
 
@@ -92,6 +93,9 @@ export default {
       if (actor.viewAs && request.method !== 'GET' && !VIEW_AS_READS.has(route.path)) {
         return send(json({ error: 'viewing_as', errors: [actor.viewAs === 'visitor' ? "You're viewing the site as a visitor. Exit View as to make changes." : "You're viewing the site as a member. Exit View as to make changes."] }, 403));
       }
+      // A switched-off module answers 404 module_off (moduleGate.js); the team still gets through where the Admin screens need it.
+      const off = await moduleOffResponse(env, route, actor);
+      if (off) return send(off);
       if (!route.allow(actor)) {
         // Audit M3: the token's session has ended (idle, or past SESSION_MAX_DAYS). The app asks the member to sign in again.
         if (actor.sessionExpired) return send(json({ error: 'session_expired', errors: ['For your security, you were signed out. Sign in again to pick up where you left off.'] }, 401));

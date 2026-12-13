@@ -21,7 +21,7 @@ const PER_SPACE = new Set(['discussions']);
  * Catalog switches whose routes don't read the switch on the data service yet (the app hides them when off, the API still
  * answers). Each needs a check; remove it from here when it gets one (this test then insists). Never add to this list.
  */
-const KNOWN_GAPS = new Set(['casting', 'discovery', 'front_site', 'jobs', 'lounge_chat', 'polls', 'resources', 'talent']);
+const KNOWN_GAPS = new Set([]); // emptied by R-001: casting, discovery, front_site, jobs, lounge_chat, polls, resources and talent are read in src/moduleGate.js
 
 const sources = () => {
   const files = [];
