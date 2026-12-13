@@ -118,6 +118,23 @@ A chapter with areas in several places is listed under each, once per place. A c
 - **Tests.** Made-up places only (country `ZZ`, Testlandia, Teststate, Testcity):
   - `cloudflare/data/test/chapter-gaps.test.mjs`;
   - `src/features/chapters/chapterDirectory.ui.test.tsx`.
+## Chapter Rooms (`chapter_rooms`, `F-CHAPTER-ROOMS`)
+
+A feature under **chapters**. It starts **on** (the owner approved Rooms for every chapter), and a missing row reads as on. Every chapter gets its own Room, linked through `chapters.space_id`. The data service handles it all (`src/modules/chapters.js`); there is no migration.
+
+- **New chapters.** When the Super Admin adds a chapter without picking a Space, its Room is made and linked straight away.
+  - **Name:** the chapter's name. **Address:** the chapter's subdomain, or with `-2`, `-3`… if that is taken.
+  - **Private.** It shows in the Rooms list only to the chapter's members, its coordinators and the Super Admin, and everyone else reaches it through the chapter. This is because chapters start closed: a Room open to all members would show a closed chapter to everyone.
+  - **Room features.** Activity, Events, Members and Discussions are on. Welcome, Resources, Rough Cuts, Challenges, Casting & Jobs, Live, Room chat and Showcase are off: no `space_modules` rows, so each reads its own default.
+- **Coordinators** (later "Chapter Producers") moderate the Room. Removing one takes away only what the role added.
+- **Joining the chapter joins the Room, and leaving leaves it.** A coordinator who leaves the chapter's members keeps moderating until they step down. The Room can't be joined directly. `chapterWriteRefusal` is unchanged.
+- **Archiving** keeps the Room, its posts and the link. Restoring brings the chapter back with the same Room.
+- **Off:** new chapters get no Room, and joining or leaving a chapter doesn't change Rooms. Rooms already made stay.
+- **Existing chapters:**
+  - `GET /chapters/rooms/backfill` (Super Admin) is a **dry run**. It lists each live chapter without a Room, with the Room it would make and its moderator and member counts. It writes nothing.
+  - `POST /chapters/rooms/backfill` makes them. It is **idempotent**: chapters that already have a `space_id` are skipped, and each link is only written while the chapter still has none. Archived chapters (the NYC chapter among them) are left alone. Each Room is logged ("Created the Room for the X chapter").
+- **The preview** (mock backend) doesn't make Rooms; the data service does.
+- **Tests.** `cloudflare/data/test/chapter-rooms.test.mjs`, with made-up chapters only.
 
 ## The CI tests that hold it together
 

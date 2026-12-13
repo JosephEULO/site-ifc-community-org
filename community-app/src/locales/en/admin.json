@@ -763,6 +763,10 @@
     "chapter_gap_hints": {
       "label": "No chapter yet hints",
       "description": "For you and chapter coordinators only, never shown to members: the places with the most members and no chapter yet (top 10), as counts, never names. Members who hide their location aren’t counted. Starts off."
+    },
+    "chapter_rooms": {
+      "label": "Chapter Rooms",
+      "description": "Every chapter gets its own Room, named after it: Activity, Events, Members and Discussions on, the other Room features off. Its coordinators moderate it, and joining or leaving the chapter joins or leaves the Room. Chapter Rooms are private: they show in the Rooms list only to the chapter’s members, and the Room is reached from the chapter. Archiving a chapter keeps its Room and posts. Off: new chapters get no Room, and joining a chapter doesn’t change Rooms. Starts on."
     }
   },
   "spaceModules": {

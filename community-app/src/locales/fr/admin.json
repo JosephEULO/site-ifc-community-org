@@ -763,6 +763,10 @@
     "chapter_gap_hints": {
       "label": "Indices « pas encore d’antenne »",
       "description": "Pour vous et les coordinateurs d’antenne uniquement, jamais montré aux membres : les lieux qui comptent le plus de membres sans antenne (les 10 premiers), en nombres, jamais en noms. Les membres qui masquent leur localisation ne sont pas comptés. Désactivé au départ."
+    },
+    "chapter_rooms": {
+      "label": "Rooms des antennes",
+      "description": "Chaque antenne a son propre Room, à son nom : Activité, Événements, Membres et Discussions activés, les autres fonctions du Room désactivées. Ses coordinateurs le modèrent, et rejoindre ou quitter l’antenne fait de même pour le Room. Les Rooms des antennes sont privés : dans la liste des Rooms, seuls les membres de l’antenne les voient, et on y accède depuis l’antenne. Archiver une antenne conserve son Room et ses publications. Désactivé : les nouvelles antennes n’ont pas de Room, et rejoindre une antenne ne change pas les Rooms. Activé au départ."
     }
   },
   "spaceModules": {
