@@ -31,6 +31,7 @@ import { detectLang } from '../rules/content.js';
 import { viewerOf, byIds } from '../posts.js';
 import { pushForNotificationStatements } from '../push.js';
 import { crewEntryRefusal, crewNames } from './crews.js';
+import { entryChapterStatement } from './chapterChallenges.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -184,6 +185,8 @@ const challengeRow = (c, entryCount, mine) => ({
   production_starts_at: c.production_starts_at, production_ends_at: c.production_ends_at, deadline_at: c.deadline_at, screening_at: c.screening_at,
   kickoff_location: c.kickoff_location, screening_location: c.screening_location, kickoff_event_id: c.kickoff_event_id, screening_event_id: c.screening_event_id,
   space_id: c.space_id ?? null,
+  // Chapter vs chapter (migration 0041): the Super Admin's flag; the leaderboard shows while chapter_challenges_vs is on.
+  inter_chapter: c.inter_chapter === 1,
   ...Object.fromEntries(BOOLS.map((k) => [k, c[k] === 1])), entry_count: entryCount, my_entry: mine,
 });
 
@@ -450,6 +453,9 @@ async function submitEntry({ env, actor, request, params }) {
         returning id`)
         .bind(crypto.randomUUID(), c.id, v.id, t, btrim(txt(d.logline) ?? ''), btrim(txt(d.credits) ?? ''), url, path, left(btrim(txt(d.scriptName) ?? ''), 160), nowIso(), crewId),
     ]);
+    // Chapter vs chapter: the entry's chapter, set once at first entry (never moved), and whether the entrant shows their name.
+    const chapterStatement = await entryChapterStatement(env, v, c, res.results[0].id, boolArg(d.showOnChapterBoard) ?? false);
+    if (chapterStatement) await chapterStatement.run();
     return json(res.results[0].id);
   });
 }

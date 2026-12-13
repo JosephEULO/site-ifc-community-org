@@ -787,6 +787,22 @@
     "chapter_elections": {
       "label": "Élections d’antenne",
       "description": "La direction des antennes par élection. Les candidatures à un rôle restent ouvertes 7 jours et vous indiquez qui est éligible. Une seule candidature éligible obtient le rôle ; deux se voient proposer de coproduire, et si l’une refuse, l’antenne vote ; à partir de trois, on vote. Le vote dure 7 jours, il est secret et ouvert aux membres actifs de l’antenne dont le compte a au moins 30 jours, candidatures comprises. Vous confirmez le résultat ; une égalité ou moins de 3 votes vous revient. Vous pouvez changer ces nombres dans Admin, Antennes. Désactivé : vous choisissez parmi les candidatures. Nécessite la direction des antennes. Désactivé au départ."
+    },
+    "chapter_production_guide": {
+      "label": "Guide de production de l’antenne",
+      "description": "Un guide de production local sur la page de chaque antenne : bureau du cinéma et autorisations, location de matériel, laboratoires, lieux de tournage et salles. Les membres de l’antenne proposent des fiches ; les Producteur·rices de l’antenne (ou vous) les approuvent ou les refusent, et seules les fiches approuvées s’affichent. Le quartier d’une fiche n’est visible que des membres connectés de l’antenne. Désactivé : le guide est masqué ; rien n’est supprimé. Désactivé au départ."
+    },
+    "chapter_venues": {
+      "label": "Lieux partenaires de l’antenne",
+      "description": "Des fiches de lieux partenaires sur la page de chaque antenne : nom, adresse, type, notes et un lien de contact. Le·la Producteur·rice des événements de l’antenne et vous les tenez à jour, et en choisissez une pour remplir le lieu d’un événement créé dans le Salon de l’antenne. Désactivé : les fiches sont masquées ; les événements gardent leur lieu. Désactivé au départ."
+    },
+    "chapter_challenges_vs": {
+      "label": "Défis entre antennes",
+      "description": "Vous pouvez marquer un défi comme inter-antennes. Chaque participation compte pour l’antenne la plus locale du·de la participant·e, fixée au moment de participer, et la page du défi affiche un classement par antenne : noms d’antennes et totaux seulement, jamais de noms de membres sauf si un·e participant·e a choisi d’afficher le sien. Le·la Producteur·rice des défis de l’antenne peut retirer une participation du total ou la compter à nouveau. Désactivé : pas de classement ; les participations restent telles quelles. Désactivé au départ."
+    },
+    "chapter_meetup_rhythm": {
+      "label": "Rencontre mensuelle de l’antenne",
+      "description": "Une rencontre mensuelle récurrente par antenne, par exemple le premier jeudi à 19 h dans un lieu partenaire. Le·la Producteur·rice des événements de l’antenne (ou vous) la règle ; chaque date devient un événement ordinaire dans le Salon de l’antenne environ 30 jours avant, avec les réponses et la liste des participant·es habituelles, et les personnes qui viennent reçoivent un rappel la veille. Désactivé : aucune nouvelle date n’est créée ; les événements déjà créés restent. Désactivé au départ."
     }
   },
   "spaceModules": {

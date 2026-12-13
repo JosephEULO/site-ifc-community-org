@@ -787,6 +787,22 @@
     "chapter_elections": {
       "label": "Eleições de capítulo",
       "description": "Liderança dos capítulos por eleição. As candidaturas a um papel ficam abertas por 7 dias e você marca quem é elegível. Uma candidatura elegível recebe o papel; duas recebem a oferta de coproduzir, e se alguém recusar, o capítulo vota; com três ou mais, há votação. A votação dura 7 dias, é secreta e aberta a membros ativos do capítulo com contas de pelo menos 30 dias, incluindo as candidaturas. Você confirma o resultado; um empate ou menos de 3 votos volta para você. Você pode mudar esses números em Admin, Capítulos. Desligado: você escolhe entre as candidaturas. Precisa da Liderança dos capítulos ligada. Começa desligado."
+    },
+    "chapter_production_guide": {
+      "label": "Guia de produção do capítulo",
+      "description": "Um guia de produção local na página de cada capítulo: escritório de cinema e licenças, aluguel de equipamento, laboratórios, e locações e espaços. Os membros do capítulo sugerem entradas; os Produtores do capítulo (ou você) aprovam ou recusam, e só as aprovadas aparecem. A região de uma entrada só aparece para membros do capítulo com sessão iniciada. Desligado: o guia fica oculto; nada é apagado. Começa desligado."
+    },
+    "chapter_venues": {
+      "label": "Espaços parceiros do capítulo",
+      "description": "Cartões de espaços parceiros na página de cada capítulo: nome, endereço, tipo, notas e um link de contato. O Produtor de eventos do capítulo e você os mantêm, e escolhem um para preencher o local ao criar um evento na Sala do capítulo. Desligado: os cartões ficam ocultos; os eventos mantêm o local. Começa desligado."
+    },
+    "chapter_challenges_vs": {
+      "label": "Desafios entre capítulos",
+      "description": "Você pode marcar um desafio como entre capítulos. Cada inscrição conta para o capítulo mais local de quem participa, fixado na inscrição, e a página do desafio mostra um ranking por capítulo: só nomes de capítulos e totais, nunca nomes de membros, a menos que quem participa escolha mostrar o seu. O Produtor de desafios do capítulo pode tirar uma inscrição do total do capítulo ou contá-la de novo. Desligado: sem ranking; as inscrições ficam como estão. Começa desligado."
+    },
+    "chapter_meetup_rhythm": {
+      "label": "Encontro mensal do capítulo",
+      "description": "Um encontro mensal que se repete em cada capítulo, por exemplo a primeira quinta-feira às 19h em um espaço parceiro. O Produtor de eventos do capítulo (ou você) o configura; cada data vira um evento comum na Sala do capítulo cerca de 30 dias antes, com as confirmações e quem vai de sempre, e quem disse que vai recebe um lembrete um dia antes. Desligado: nenhuma data nova é criada; os eventos já criados ficam. Começa desligado."
     }
   },
   "spaceModules": {

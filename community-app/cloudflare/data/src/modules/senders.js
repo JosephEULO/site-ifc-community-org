@@ -57,6 +57,7 @@ import { outreachRoutes } from './outreach.js';
 import { syncFrontSiteSignups } from './frontSiteSync.js';
 import { runListingArchive } from './listings.js';
 import { runChapterRoles } from './chapterRoles.js';
+import { runChapterMeetups } from './chapterMeetups.js';
 import { sendTransactionalEmail, fallbackReady, senderOrder, primaryOf, providerReady, brevoKey, senderOf, storedMessageId, RESEND_ID_PREFIX, CLOUDFLARE_ID_PREFIX } from '../email.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
@@ -1781,7 +1782,7 @@ async function oneClickUnsubscribe({ env, request, url }) {
 export const JOBS = {
   '* * * * *': ['send-emails', 'send-push'],
   '*/10 * * * *': ['send-newsletter', 'community-guide', 'front-site-signups'],
-  '0 9 * * *': ['daily-upkeep', 'listing-archive', 'chapter-roles'],
+  '0 9 * * *': ['daily-upkeep', 'listing-archive', 'chapter-roles', 'chapter-meetups'],
 };
 /** DAILY_UPKEEP: 'on' (or 'cloudflare', the scheduler's word) runs the daily job from its cron; anything else is off. */
 export const dailyUpkeepOn = (env) => env.DAILY_UPKEEP === 'on' || env.DAILY_UPKEEP === 'cloudflare';
@@ -1795,6 +1796,7 @@ const RUNNERS = {
   'front-site-signups': (env) => syncFrontSiteSignups(env),
   'listing-archive': (env, at) => runListingArchive(env, at),
   'chapter-roles': (env, at) => runChapterRoles(env, at),
+  'chapter-meetups': (env, at) => runChapterMeetups(env, at),
 };
 
 /**
