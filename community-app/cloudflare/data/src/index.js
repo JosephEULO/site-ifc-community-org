@@ -11,6 +11,7 @@ import { authRoutes } from './modules/auth.js';
 import { tryPageRoutes } from './modules/tryPage.js';
 import { signinMoreRoutes } from './modules/signinMore.js';
 import { signinLinkRoutes } from './modules/signinLink.js';
+import { appRefusal } from './apps.js';
 import { memberRoutes } from './modules/members.js';
 import { contentRoutes } from './modules/content.js';
 import { labRoutes } from './modules/lab.js';
@@ -74,6 +75,9 @@ export default {
     const cors = corsHeaders(request, env);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     const url = new URL(request.url);
+    // A satellite app switched off in Admin > Modules (src/apps.js): its calls are refused, readable by the site.
+    const appOff = await appRefusal(env, request, url);
+    if (appOff) { for (const [k, v] of Object.entries(cors)) appOff.headers.set(k, v); return appOff; }
     const paused = maintenanceOn(env);
     // Read by the app on start, so it can say the Collective is read-only before anyone tries a change.
     if (url.pathname === '/maintenance' && request.method === 'GET') {

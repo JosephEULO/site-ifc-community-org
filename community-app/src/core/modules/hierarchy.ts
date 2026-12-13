@@ -5,7 +5,7 @@
  *   module    a big feature area with its own switch
  *   feature   a smaller switch inside a module or a core area (parent); it only matters while its parent is on
  *   connector an outside service that needs keys or settings (Apple, Turnstile, PostHog, Brevo, OneSignal...)
- *   app       a satellite site run from here (the front site; festivals, member cards, Studio, IndieMDb come later)
+ *   app       a satellite site run from here (the front site, festivals, member cards, Studio, IndieMDb); off refuses its calls
  *   lab       experiments and new looks; off until a Super Admin tries them
  *
  * Each entry gets a short display code: the level's letter and the id, e.g. M-ROUGH-CUTS, F-CHAT-PHOTOS, C-TURNSTILE.
@@ -64,7 +64,7 @@ export const HIERARCHY: Record<CommunityModuleId, Entry> = {
   signin_apple: c('core_signin'), turnstile: c('core_signin'), posthog: c(), web_analytics: c(), realtime_video: c('live'),
   ai_failover: c('core_guides'), newsletter: c(), push_notifications: c(),
   // Apps: satellite sites
-  front_site: a(),
+  front_site: a(), app_festivals: a(), app_member_cards: a(), app_studio: a(), app_indiemdb: a(),
   // Lab: experiments and new looks
   grouped_menu: l(), lab_page_look: l(), admin_overview_look: l(), film_icons: l(), logo_hover: l(),
   cinematic_event_page: l('events'), event_cards: l('events'), events_one_line_filters: l('events'), guest_preview: l(),

@@ -501,6 +501,22 @@
       "label": "Badge Luminary",
       "description": "Le badge le plus haut, Luminary : un laurier doré de festival autour d’une étoile, gagné la première fois que le SparkScore d’un membre atteint 100 et gardé même si le score baisse ensuite. Il apparaît dans Vos badges (en gris, avec comment le gagner, jusque-là) et sur le profil d’un membre une fois épinglé ; un toucher ouvre une fenêtre qui dit ce qu’il signifie et quand il a été gagné. Nécessite aussi Badges et le SparkScore. Désactivé au départ : tant qu’il l’est, personne ne le gagne."
     },
+    "app_festivals": {
+      "label": "Site des festivals",
+      "description": "Le site des festivals (festivals.theindiefilmcollective.org) connecte les membres et lit les données de la communauté. Activé par défaut. Désactivé : le service de données refuse tous les appels de ce site (qui peut l’indiquer) ; rien n’est supprimé."
+    },
+    "app_member_cards": {
+      "label": "Site des cartes de membre",
+      "description": "Le site des cartes (card.theindiefilmcollective.org) connecte les membres et affiche leurs cartes. Activé par défaut. Désactivé : le service de données refuse tous les appels de ce site ; rien n’est supprimé."
+    },
+    "app_studio": {
+      "label": "Site Studio",
+      "description": "Le flux de production Studio (studio.theindiefilmcollective.org) connecte les membres via la communauté. Activé par défaut. Désactivé : le service de données refuse tous les appels de ce site ; rien n’est supprimé."
+    },
+    "app_indiemdb": {
+      "label": "Site IndieMDb",
+      "description": "La base de données de films IndieMDb. Activé par défaut. Elle n’appelle pas encore le service de données ; cet interrupteur n’a donc aucun effet jusque-là, puis désactivé refuse tous les appels de ce site."
+    },
     "front_site": {
       "label": "Panneau du site public",
       "description": "Administration, Site public : un interrupteur pour chaque section du site public (www.theindiefilmcollective.org), de Notre raison d’être à Rejoindre. L’éteindre masque seulement le panneau ; le site public garde les derniers choix enregistrés. Activé au départ."

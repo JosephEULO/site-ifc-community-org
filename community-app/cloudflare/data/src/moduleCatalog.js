@@ -517,6 +517,54 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": "events"
     },
     {
+      "id": "app_festivals",
+      "label": "Festivals site",
+      "description": "The festivals site (festivals.theindiefilmcollective.org) signs members in and reads from the community. On by default. Off: the data service refuses every call from that site (it can say it’s switched off); nothing is deleted.",
+      "group": "staff",
+      "defaultOn": true,
+      "optIn": false,
+      "level": "app",
+      "code": "A-APP-FESTIVALS",
+      "parent": null,
+      "gate": null
+    },
+    {
+      "id": "app_member_cards",
+      "label": "Member cards site",
+      "description": "The member card site (card.theindiefilmcollective.org) signs members in and shows their cards. On by default. Off: the data service refuses every call from that site; nothing is deleted.",
+      "group": "staff",
+      "defaultOn": true,
+      "optIn": false,
+      "level": "app",
+      "code": "A-APP-MEMBER-CARDS",
+      "parent": null,
+      "gate": null
+    },
+    {
+      "id": "app_studio",
+      "label": "Studio site",
+      "description": "The Studio production workflow (studio.theindiefilmcollective.org) signs members in through the community. On by default. Off: the data service refuses every call from that site; nothing is deleted.",
+      "group": "staff",
+      "defaultOn": true,
+      "optIn": false,
+      "level": "app",
+      "code": "A-APP-STUDIO",
+      "parent": null,
+      "gate": null
+    },
+    {
+      "id": "app_indiemdb",
+      "label": "IndieMDb site",
+      "description": "The IndieMDb film database. On by default. It doesn’t call the data service yet, so this switch has no effect until it does; then, off refuses every call from that site.",
+      "group": "staff",
+      "defaultOn": true,
+      "optIn": false,
+      "level": "app",
+      "code": "A-APP-INDIEMDB",
+      "parent": null,
+      "gate": null
+    },
+    {
       "id": "front_site",
       "label": "Front site panel",
       "description": "Admin, Front site: a switch for each section of the public front site (www.theindiefilmcollective.org), from Our purpose to Join. Turning this off only hides the panel; the front site keeps the last saved choices. Starts on.",
