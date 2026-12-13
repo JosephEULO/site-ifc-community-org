@@ -779,6 +779,10 @@
     "chapter_leadership_calls": {
       "label": "Chapter leadership calls",
       "description": "When a chapter reaches 15 active members (active in the last 90 days), its page says it is looking for a Chapter Producer, and its members get one notice. At 30, the Events, Outreach and Challenge Producer roles open the same way. One notice per threshold, ever. You can change both numbers in Admin, Chapters. Needs Chapter leadership on. Starts off."
+    },
+    "profile_banner_v2": {
+      "label": "New profile banner",
+      "description": "A new banner at the top of every member profile: the banner picture with a dark overlay, the picture as a rounded square with a gold border (and the green dot while they’re online, if they show it), their name, the year they joined, their roles and their city and state as links (to that place’s chapter when a live chapter covers it, else to the members from there), one featured badge with “+N badges” for the rest, and their links as small brand icons, starting with their IFC member card. Everything else sits in a ⋯ menu: members change, crop and darken their own banner and picture and choose their featured badge there; visitors only get Share and Copy link. Off: the old banner, unchanged. Starts off."
     }
   },
   "spaceModules": {

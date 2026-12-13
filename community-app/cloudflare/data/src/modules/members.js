@@ -12,6 +12,7 @@ import { json, readJson, HttpError, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { staffMayEditProfile } from '../policies.js';
 import { moduleOn } from '../modules.js';
+import { LOOK_COLUMNS, lookJson, bannerBadgesJson } from './profileBanner.js';
 import { PROFILE_COLUMNS, fromRow, rolesOf, loadProfileRow, demoOn, seesFullProfile, profileIsPublic, memberCards, locationFor } from '../profiles.js';
 import {
   Problems, raiseProblems, btrim, plainLength, basicsProblems, bioProblems, pictureProblem, cleanLinks, linksProblems, cleanPortfolio,
@@ -218,7 +219,7 @@ async function resolveHandle(env, h) {
 async function profilePage({ env, actor, params }) {
   const current = await resolveHandle(env, params.handle.replace(/^@/, ''));
   if (!current) return json(null);
-  const p = await env.DB.prepare(`select ${PROFILE_COLUMNS.join(', ')} from profiles where handle = ?1 collate nocase and deleted_at is null and trashed_at is null`).bind(current).first();
+  const p = await env.DB.prepare(`select ${PROFILE_COLUMNS.join(', ')}, ${LOOK_COLUMNS.join(', ')} from profiles where handle = ?1 collate nocase and deleted_at is null and trashed_at is null`).bind(current).first();
   if (!p || (p.is_demo === 1 && !(await demoOn(env)))) return json(null);
   const full = await seesFullProfile(env, actor, p.id);
   const roles = (await rolesOf(env, [p.id])).get(p.id);
@@ -228,7 +229,9 @@ async function profilePage({ env, actor, params }) {
     open_to_collaborate: r.open_to_collaborate, links: r.links, portfolio: r.portfolio, layout: r.layout, skills: r.skills,
     handle_changed_at: r.handle_changed_at, created_at: r.created_at, is_ai: r.is_ai, ai_tag: r.ai_tag, is_demo: r.is_demo,
     // Room moderators' profiles are protected from other staff, so the app can hide Edit for them (Joey, Nov 27).
-    moderates_room: Boolean(await env.DB.prepare('select 1 from space_moderators where profile_id = ?1 limit 1').bind(p.id).first()) } : card;
+    moderates_room: Boolean(await env.DB.prepare('select 1 from space_moderators where profile_id = ?1 limit 1').bind(p.id).first()),
+    // Profile banner v2 (migrations/0037): the crop and overlay, and the badges the banner may show.
+    banner_look: lookJson(p), banner_badges: await bannerBadgesJson(env, p.id, p.featured_badge) } : card;
   return json({ full, membersOnly: !(await profileIsPublic(env, p.id)), profile });
 }
 

@@ -147,6 +147,10 @@ export interface Member {
   activeScore?: number;
   /** Sample content from Joey's mockups (Demo Content module, 2026-11-16): never a real account. */
   isDemo?: boolean;
+  /** Profile banner v2 (migration 0037): how the banner and picture sit. Full profiles on the data service only. */
+  bannerLook?: import('./profileBanner/types').BannerLook;
+  /** Profile banner v2: the badges the banner may show and the featured one. Full profiles on the data service only. */
+  bannerBadges?: import('./profileBanner/types').BannerBadges;
 }
 
 export type MemberAvailability = 'available' | 'open' | 'unavailable';

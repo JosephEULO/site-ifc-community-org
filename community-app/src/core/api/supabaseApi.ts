@@ -39,6 +39,8 @@ import type * as Mock from './mockApi';
 const { FEED_PAGE } = mockApi;
 import { signUpAcceptanceMetadata } from '../legal';
 import { supabase } from './supabaseClient';
+import { normalizeLook, type BannerBadgeId, type BannerBadges } from '../profileBanner/types';
+import { isBadgeId } from '../badges/types';
 import { RESEND_NOT_CONNECTED } from '../email/labEmails';
 import { currentServiceConfig, ensureHumanPass, HUMAN_CHECK_FIRST, isHumanCheckError, setHumanPass, takeHumanToken } from '../services';
 
@@ -51,6 +53,8 @@ export interface ProfileRow {
   handle_changed_at: string | null; created_at: string; show_avatar?: boolean; is_ai?: boolean; ai_tag?: boolean; is_demo?: boolean;
   /** The Cloudflare data service only: the member moderates a Room. */
   moderates_room?: boolean;
+  /** The Cloudflare data service only (profile banner v2, migration 0037). */
+  banner_look?: unknown; banner_badges?: { featured: string | null; all: string[] } | null;
   links?: ProfileLink[];
   layout?: unknown;
   card_order?: unknown;
@@ -98,6 +102,12 @@ interface ApplicationRow {
 
 // Mapping rows to the app's types ------------------------------------------------------------------
 
+/** The banner's badges as the data service sent them: only known badge ids, the featured one among them. */
+function bannerBadgesOf(raw: { featured: string | null; all: string[] }): BannerBadges {
+  const all = (Array.isArray(raw.all) ? raw.all : []).filter((id): id is BannerBadgeId => id === 'ambassador' || isBadgeId(id));
+  return { featured: raw.featured && (all as string[]).includes(raw.featured) ? (raw.featured as BannerBadgeId) : all[0] ?? null, all };
+}
+
 /** The project's public address (only the URL and anon key ever reach the browser). */
 const supabaseUrl = () => (import.meta.env.VITE_SUPABASE_URL as string | undefined) ?? '';
 
@@ -132,6 +142,8 @@ export function toMember(r: ProfileRow | ProfileCardRow): Member {
     ...(r.verified ? { verified: true } : {}),
     ...(r.availability ? { availability: r.availability } : {}),
     ...(typeof r.active_score === 'number' ? { activeScore: r.active_score } : {}),
+    ...('banner_look' in r && r.banner_look ? { bannerLook: normalizeLook(r.banner_look) } : {}),
+    ...('banner_badges' in r && r.banner_badges ? { bannerBadges: bannerBadgesOf(r.banner_badges) } : {}),
   };
 }
 

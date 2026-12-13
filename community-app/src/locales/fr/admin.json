@@ -779,6 +779,10 @@
     "chapter_leadership_calls": {
       "label": "Appels à la direction",
       "description": "Quand une antenne atteint 15 membres actifs (actifs ces 90 derniers jours), sa page indique qu’elle cherche un·e Producteur·rice d’antenne, et ses membres reçoivent un avis. À 30, les rôles de Producteur·rice des événements, de la communication et des défis s’ouvrent de la même façon. Un avis par seuil, une seule fois. Vous pouvez changer les deux nombres dans Admin, Antennes. Nécessite la direction des antennes. Désactivé au départ."
+    },
+    "profile_banner_v2": {
+      "label": "Nouvelle bannière de profil",
+      "description": "Une nouvelle bannière en haut de chaque profil : l’image de bannière avec un voile sombre, la photo en carré arrondi avec une bordure dorée (et le point vert quand la personne est en ligne, si elle l’affiche), son nom, l’année où elle a rejoint, ses rôles et sa ville et son état en liens (vers le chapitre de ce lieu quand un chapitre actif le couvre, sinon vers les membres de là-bas), un badge mis en avant avec « +N badges » pour les autres, et ses liens en petites icônes de marque, en commençant par sa carte de membre IFC. Tout le reste est dans un menu ⋯ : les membres y changent, recadrent et assombrissent leur bannière et leur photo et choisissent leur badge mis en avant ; les visiteurs n’ont que Partager et Copier le lien. Désactivé : l’ancienne bannière, inchangée. Désactivé au départ."
     }
   },
   "spaceModules": {

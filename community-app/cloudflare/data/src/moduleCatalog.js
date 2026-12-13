@@ -961,6 +961,18 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": "report_bug"
     },
     {
+      "id": "profile_banner_v2",
+      "label": "New profile banner",
+      "description": "A new banner at the top of every member profile: the banner picture with a dark overlay, the picture as a rounded square with a gold border (and the green dot while they’re online, if they show it), their name, the year they joined, their roles and their city and state as links (to that place’s chapter when a live chapter covers it, else to the members from there), one featured badge with “+N badges” for the rest, and their links as small brand icons, starting with their IFC member card. Everything else sits in a ⋯ menu: members change, crop and darken their own banner and picture and choose their featured badge there; visitors only get Share and Copy link. Off: the old banner, unchanged. Starts off.",
+      "group": "you",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-PROFILE-BANNER-V2",
+      "parent": "core_profiles",
+      "gate": null
+    },
+    {
       "id": "member_card",
       "label": "Member card",
       "description": "Adds “Member card” to the menu under each member’s photo at the top right, on computers and phones. It opens their own card in the IFC member card app, in a new tab, at the card app’s address followed by their handle. Until that address is set on the site (once you pick the card app’s domain), the item shows as Soon and does nothing. Nothing else changes and nothing is shared. Starts off.",

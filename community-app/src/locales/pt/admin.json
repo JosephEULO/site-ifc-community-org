@@ -779,6 +779,10 @@
     "chapter_leadership_calls": {
       "label": "Chamadas de liderança",
       "description": "Quando um capítulo chega a 15 membros ativos (ativos nos últimos 90 dias), a página dele diz que procura um(a) Produtor(a) do capítulo, e os membros recebem um aviso. Com 30, os papéis de Produtor(a) de eventos, de divulgação e de desafios abrem do mesmo jeito. Um aviso por limite, uma única vez. Você pode mudar os dois números em Admin, Capítulos. Precisa da Liderança dos capítulos ligada. Começa desligado."
+    },
+    "profile_banner_v2": {
+      "label": "Novo banner de perfil",
+      "description": "Um banner novo no topo de cada perfil: a imagem do banner com uma camada escura, a foto como um quadrado arredondado com borda dourada (e o ponto verde enquanto a pessoa está online, se ela mostra), o nome, o ano em que entrou, as funções e a cidade e o estado como links (para o capítulo desse lugar quando um capítulo ativo o cobre; senão, para os membros de lá), um selo em destaque com «+N selos» para os demais, e os links como pequenos ícones de marca, começando pelo cartão de membro IFC. Todo o resto fica num menu ⋯: os membros trocam, recortam e escurecem o próprio banner e foto e escolhem ali o selo em destaque; visitantes só têm Compartilhar e Copiar link. Desligado: o banner antigo, sem mudanças. Começa desligado."
     }
   },
   "spaceModules": {

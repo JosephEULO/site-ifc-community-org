@@ -21,6 +21,8 @@ import { AiBadge, showsAiTag, Avatar, ButtonLink, Card, EmptyState, Pill, Skelet
 import { MessageButton } from '../collab/MessageButton';
 import type { Member } from '@/core/types';
 import { ProfileSections } from './ProfileSections';
+import { ProfileBannerV2 } from './banner/ProfileBannerV2';
+import { isModuleOn } from '@/core/api';
 import { InviteFriendsButton } from '@/features/billing/InviteFriendsButton';
 
 
@@ -49,8 +51,22 @@ export function ProfilePage() {
   // The banner, slides and picture moved from the Admin tab to Edit Profile (Joey, Nov 27): old links land there.
   if (params.get('tab') === 'admin' && canEditPictures) return <Navigate to={`${isOwner ? '/me/edit' : `/members/${member.handle}/edit`}#pictures-h`} replace />;
 
+  // The new banner (switch profile_banner_v2, off to start): Edit profile moves into its ⋯ menu; the rest stays beside it.
+  const bannerV2 = isModuleOn('profile_banner_v2');
+  const v2Actions = (
+    <>
+      {member.platformRole === 'moderator' && <Pill tone="tungsten">{t('common:moderator')}</Pill>}
+      {member.openToCollaborate && <Pill tone="tungsten">{t('openToCollaborate')}</Pill>}
+      {isOwner && <InviteFriendsButton />}
+      {!isOwner && canEditMemberProfile(viewer, member) && <ButtonLink to={`/members/${member.handle}/edit`} variant="secondary">{t('ProfilePage.editProfile')}</ButtonLink>}
+      {!isOwner && <ConnectButton member={member} className="inline-flex items-center gap-1.5 rounded-lg border border-current px-4 py-2 text-sm hover:border-tungsten hover:text-tungsten disabled:opacity-60" fallback={null} showConnected />}
+      {!isOwner && <MessageButton member={member} />}
+    </>
+  );
+
   return (
     <div className="flex flex-col gap-8">
+      {bannerV2 ? <ProfileBannerV2 member={member} isOwner={isOwner} actions={v2Actions} /> : (
       <Card className="overflow-hidden">
         <HeroBanner banner={member.banner} hero={member.hero} label={member.displayName} showAdminNotes={isSuperAdmin(viewer)} decorative className="h-36 sm:h-52" />
         <div className={clsx('flex flex-col gap-5 px-6 pb-6 sm:flex-row sm:items-start sm:px-8', showAvatar ? '-mt-14' : 'pt-6')}>
@@ -82,6 +98,7 @@ export function ProfilePage() {
           </div>
         </div>
       </Card>
+      )}
 
       {/* The member's own private score (Joey, Nov 17); never on anyone else's profile. */}
       {isOwner && <MemberScoreCard />}
