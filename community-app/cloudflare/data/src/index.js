@@ -2,7 +2,7 @@
 import { createRouter } from './router.js';
 import { resolveActor, applyViewAs } from './actor.js';
 import { guardOutbound } from './outbound.js';
-import { json, corsHeaders, HttpError } from './http.js';
+import { json, corsHeadersFor, HttpError } from './http.js';
 import { coreRoutes } from './modules/core.js';
 import { onboardingRoutes } from './modules/onboarding.js';
 import { onboardingCardRoutes } from './modules/onboardingCards.js';
@@ -74,7 +74,7 @@ export default {
   },
   async fetch(request, rawEnv) {
     const env = guardOutbound(rawEnv); // rehearsal (OUTBOUND off): no sending credential reaches any route
-    const cors = corsHeaders(request, env);
+    const cors = await corsHeadersFor(request, env);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     const url = new URL(request.url);
     // A satellite app switched off in Admin > Modules (src/apps.js): its calls are refused, readable by the site.
