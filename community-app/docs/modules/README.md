@@ -225,6 +225,34 @@ A feature under **chapters** that starts **off**. The server also needs `chapter
   - `cloudflare/data/test/chapter-elections.test.mjs` covers ballot secrecy, the eligibility cutoffs, the tie, low turnout and the 403s.
   - `src/features/chapters/chapterElections.ui.test.tsx` covers the app.
 
+## Chapter part F: production guide, partner venues, chapter vs chapter, monthly meetup
+
+Four features under **chapters**, each with its own switch that starts **off** (a missing row reads as off). Migration `0041_chapter_part_f.sql` is additive. "The chapter's Producers" means its coordinators (the Chapter Producer role) always, and its Events, Outreach and Challenge Producers while `chapter_roles` is on.
+
+- **Production guide** (`chapter_production_guide`, `F-CHAPTER-PRODUCTION-GUIDE`; `cloudflare/data/src/modules/chapterLocal.js`).
+  - Entries come in four kinds: film office & permits, gear rental, labs, and locations & venues. Each has a name, link, area and note.
+  - Members of the chapter suggest entries, up to 10 waiting at a time. The chapter's Producers and the Super Admin approve or decline them. Everyone else gets 403.
+  - Everyone who can see the chapter sees approved entries.
+  - The **area** (free text) is shown only to signed-in members of the chapter, its Producers and the Super Admin. Everyone else gets `area: null`.
+- **Partner venues** (`chapter_venues`, `F-CHAPTER-VENUES`; `chapterLocal.js`).
+  - Each card has a name, address, kind, notes and a contact link (https or mailto).
+  - The chapter's **Events Producer** and the Super Admin keep them. Everyone else gets 403.
+  - In the event form for a chapter's Room, its keepers can pick a venue to fill the event's location. Nothing else about events changes.
+- **Chapter vs chapter** (`chapter_challenges_vs`, `F-CHAPTER-CHALLENGES-VS`; `chapterChallenges.js`).
+  - **Marking a challenge:** only the Super Admin can mark a challenge inter-chapter.
+  - **Which chapter an entry counts for:** the entrant's most local joined chapter, meaning the best area fit for their place, otherwise the first one they joined. It is written once, when the entry is first made, and **never moves**.
+  - **The leaderboard** (`GET /challenges/:id/chapter-board`) shows chapter names and counts. It never shows members' names, except entrants who ticked "Show my name on the chapter leaderboard". Editing an entry without the box keeps their choice.
+  - **Managing a chapter's entries:** the chapter's **Challenge Producer** and the Super Admin can take an entry out of the count or count it again. Everyone else gets 403.
+- **Monthly meetup** (`chapter_meetup_rhythm`, `F-CHAPTER-MEETUP-RHYTHM`; `chapterMeetups.js`).
+  - **The rule:** one per chapter, set by the **Events Producer** and the Super Admin. It names the 1st to 4th or last weekday of the month, a local time in the chapter's time zone, a title, and a venue or a place.
+  - **The daily job** (`chapter-meetups` on `0 9 * * *`): makes each date in the next 30 days an **ordinary event** (kind meetup, approved) in the chapter's Room. RSVPs and "who's coming" are the existing event ones. Chapters without a Room are skipped.
+  - **Never two events for the same date:** `chapter_meetup_occurrences` has one row per chapter and date as its primary key. That row is written in the same batch as the event, so a second or concurrent run fails on the key and rolls the event back too.
+  - **Reminders:** members who are going get one reminder about a day before. The occurrence is claimed first, so a reminder is sent only once.
+  - **Off:** no new dates and no reminders. Events already made stay. Removing the rule or pausing it does the same.
+  - Changing a rule leaves dates already made as they are.
+- **Preview:** the guide, venues and the meetup rule work in the preview. Meetup dates and the chapter leaderboard come from the data service only.
+- **Tests:** `cloudflare/data/test/chapter-part-f.test.mjs` covers permissions and 403s, the area rule, the frozen chapter, names only when chosen, the date maths across daylight saving, the idempotent job (including concurrent runs), reminders and switching off. App tests are `src/features/chapters/chapterPartF.ui.test.tsx` and `chapterBoard.ui.test.tsx`. Made-up chapters only.
+
 ## The CI tests that hold it together
 
 | Test | What it fails on |

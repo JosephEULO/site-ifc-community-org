@@ -787,6 +787,22 @@
     "chapter_elections": {
       "label": "Chapter elections",
       "description": "Chapter leadership by election. Applications for a role stay open 7 days and you mark who is eligible. One eligible candidate gets the role; two are offered to co-produce, and if either declines, the chapter votes; three or more go to a vote. Voting lasts 7 days, is secret and is open to active chapter members whose accounts are at least 30 days old, candidates included. You confirm the result; a tie or fewer than 3 votes comes back to you. You can change these numbers in Admin, Chapters. Off: you pick among applicants. Needs Chapter leadership on. Starts off."
+    },
+    "chapter_production_guide": {
+      "label": "Chapter production guide",
+      "description": "A local production guide on each chapter's page: film office and permits, gear rental, labs, and locations and venues. Members of the chapter suggest entries; the chapter's Producers (or you) approve or decline them, and only approved entries show. The area of an entry shows only to signed-in members of the chapter. Off: the guide is hidden; nothing is deleted. Starts off."
+    },
+    "chapter_venues": {
+      "label": "Chapter partner venues",
+      "description": "Partner venue cards on each chapter's page: name, address, kind, notes and a contact link. The chapter's Events Producer and you keep them, and pick one to fill an event's location when making an event in the chapter's Room. Off: the cards are hidden; events keep their locations. Starts off."
+    },
+    "chapter_challenges_vs": {
+      "label": "Chapter vs chapter challenges",
+      "description": "You can mark a challenge inter-chapter. Each entry counts toward the entrant's most local chapter, fixed when they enter, and the challenge page shows a leaderboard by chapter: chapter names and counts only, never members' names unless an entrant chose to show theirs. The chapter's Challenge Producer can take an entry out of the chapter's count or count it again. Off: no leaderboard; entries stay as they are. Starts off."
+    },
+    "chapter_meetup_rhythm": {
+      "label": "Chapter monthly meetup",
+      "description": "A repeating monthly meetup per chapter, for example the first Thursday at 7pm at a partner venue. The chapter's Events Producer (or you) sets it; each date becomes an ordinary event in the chapter's Room about 30 days ahead, with the usual RSVPs and who's coming, and members who said they're going get a reminder a day before. Off: no new dates are made; events already made stay. Starts off."
     }
   },
   "spaceModules": {

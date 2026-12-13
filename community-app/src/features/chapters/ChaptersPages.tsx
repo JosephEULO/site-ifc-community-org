@@ -21,6 +21,7 @@ import { AdminDialog, inputClass, labelClass } from '@/features/admin/AdminDialo
 import { PictureEditButton } from '@/features/media/PictureEditor';
 import { GuestJoinLink, useChapterSite } from './ChapterSite';
 import { ChapterLeadershipPanel } from './ChapterLeadership';
+import { ChapterGuidePanel, ChapterMeetupPanel, ChapterVenuesPanel, ChapterVersusEntries } from './ChapterLocal';
 import { ChapterInvites } from './ChapterAccess';
 import { useChaptersKey } from './useChaptersKey';
 import { countryName } from '@/core/location';
@@ -425,6 +426,10 @@ function ChapterView({ slug, home = false }: { slug: string; /** The chapter's o
         </Card>
       )}
       <ChapterLeadershipPanel chapter={chapter} />
+      <ChapterMeetupPanel chapter={chapter} />
+      <ChapterVenuesPanel chapter={chapter} />
+      <ChapterGuidePanel chapter={chapter} />
+      <ChapterVersusEntries chapter={chapter} />
       {chapter.description && <p className="max-w-3xl whitespace-pre-line break-words">{chapter.description}</p>}
       <p className="text-sm text-muted">{t('memberCount', { count: chapter.memberCount, n: fmtNumber(chapter.memberCount) })}</p>
 

@@ -787,6 +787,22 @@
     "chapter_elections": {
       "label": "Elecciones de capítulo",
       "description": "Liderazgo de capítulos por elección. Las solicitudes para un rol quedan abiertas 7 días y tú marcas quién es elegible. Si hay una candidatura elegible, recibe el rol; si hay dos, se les ofrece coproducir, y si alguien no acepta, el capítulo vota; con tres o más, se vota. La votación dura 7 días, es secreta y está abierta a miembros activos del capítulo con cuentas de al menos 30 días, incluidas las candidaturas. Tú confirmas el resultado; un empate o menos de 3 votos vuelve a ti. Puedes cambiar estos números en Admin, Capítulos. Apagado: tú eliges entre las solicitudes. Necesita Liderazgo de capítulos encendido. Empieza apagado."
+    },
+    "chapter_production_guide": {
+      "label": "Guía de producción del capítulo",
+      "description": "Una guía de producción local en la página de cada capítulo: oficina de cine y permisos, alquiler de equipo, laboratorios, y locaciones y espacios. Los miembros del capítulo sugieren entradas; los Productores del capítulo (o tú) las aprueban o rechazan, y solo se muestran las aprobadas. La zona de una entrada solo la ven los miembros del capítulo con sesión iniciada. Apagado: la guía se oculta; no se borra nada. Empieza apagado."
+    },
+    "chapter_venues": {
+      "label": "Espacios aliados del capítulo",
+      "description": "Tarjetas de espacios aliados en la página de cada capítulo: nombre, dirección, tipo, notas y un enlace de contacto. El Productor de eventos del capítulo y tú las mantienen, y eligen una para completar el lugar al crear un evento en la Sala del capítulo. Apagado: las tarjetas se ocultan; los eventos conservan su lugar. Empieza apagado."
+    },
+    "chapter_challenges_vs": {
+      "label": "Retos entre capítulos",
+      "description": "Puedes marcar un reto como entre capítulos. Cada entrada cuenta para el capítulo más local de quien participa, fijado al participar, y la página del reto muestra una tabla por capítulo: solo nombres de capítulos y totales, nunca nombres de miembros salvo que quien participa elija mostrar el suyo. El Productor de retos del capítulo puede sacar una entrada del total del capítulo o volver a contarla. Apagado: sin tabla; las entradas quedan como están. Empieza apagado."
+    },
+    "chapter_meetup_rhythm": {
+      "label": "Encuentro mensual del capítulo",
+      "description": "Un encuentro mensual que se repite en cada capítulo, por ejemplo el primer jueves a las 7 p. m. en un espacio aliado. El Productor de eventos del capítulo (o tú) lo configura; cada fecha se vuelve un evento normal en la Sala del capítulo unos 30 días antes, con las confirmaciones y quién va de siempre, y quienes dijeron que van reciben un recordatorio un día antes. Apagado: no se crean fechas nuevas; los eventos ya creados se quedan. Empieza apagado."
     }
   },
   "spaceModules": {

@@ -95,6 +95,7 @@
     "chapterRoleRenew": "Seu mandato como {{title}} termina em {{date}}. Candidate-se de novo para renovar.",
     "chapterVoteOpen": "A votação para {{title}} está aberta no seu capítulo. Seu voto é secreto.",
     "chapterVoteRemind": "A votação para {{title}} no seu capítulo fecha em um dia.",
-    "chapterRoleOffer": "Você recebeu a oferta de coproduzir como {{title}} do seu capítulo. Responda na página do capítulo."
+    "chapterRoleOffer": "Você recebeu a oferta de coproduzir como {{title}} do seu capítulo. Responda na página do capítulo.",
+    "chapterMeetup": "O encontro do seu capítulo “{{title}}” está chegando. Até lá."
   }
 }

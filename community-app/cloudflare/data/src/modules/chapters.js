@@ -598,7 +598,7 @@ async function liveChaptersWithAreas(env) {
 }
 
 /** The member's place, or null when they have none, hide it, or can't be placed (deleted, binned, demo, AI). */
-async function placeToUse(env, profileId) {
+export async function placeToUse(env, profileId) {
   return env.DB.prepare(`select mp.country_code, mp.region, mp.city, p.display_name from member_places mp
     join profiles p on p.id = mp.profile_id left join account_settings s on s.profile_id = p.id
     where mp.profile_id = ?1 and p.deleted_at is null and p.trashed_at is null and p.is_ai = 0 and coalesce(p.is_demo, 0) = 0

@@ -1237,6 +1237,54 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": "chapters"
     },
     {
+      "id": "chapter_production_guide",
+      "label": "Chapter production guide",
+      "description": "A local production guide on each chapter's page: film office and permits, gear rental, labs, and locations and venues. Members of the chapter suggest entries; the chapter's Producers (or you) approve or decline them, and only approved entries show. The area of an entry shows only to signed-in members of the chapter. Off: the guide is hidden; nothing is deleted. Starts off.",
+      "group": "rooms_events",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-CHAPTER-PRODUCTION-GUIDE",
+      "parent": "chapters",
+      "gate": "chapters"
+    },
+    {
+      "id": "chapter_venues",
+      "label": "Chapter partner venues",
+      "description": "Partner venue cards on each chapter's page: name, address, kind, notes and a contact link. The chapter's Events Producer and you keep them, and pick one to fill an event's location when making an event in the chapter's Room. Off: the cards are hidden; events keep their locations. Starts off.",
+      "group": "rooms_events",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-CHAPTER-VENUES",
+      "parent": "chapters",
+      "gate": "chapters"
+    },
+    {
+      "id": "chapter_challenges_vs",
+      "label": "Chapter vs chapter challenges",
+      "description": "You can mark a challenge inter-chapter. Each entry counts toward the entrant's most local chapter, fixed when they enter, and the challenge page shows a leaderboard by chapter: chapter names and counts only, never members' names unless an entrant chose to show theirs. The chapter's Challenge Producer can take an entry out of the chapter's count or count it again. Off: no leaderboard; entries stay as they are. Starts off.",
+      "group": "rooms_events",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-CHAPTER-CHALLENGES-VS",
+      "parent": "chapters",
+      "gate": "chapters"
+    },
+    {
+      "id": "chapter_meetup_rhythm",
+      "label": "Chapter monthly meetup",
+      "description": "A repeating monthly meetup per chapter, for example the first Thursday at 7pm at a partner venue. The chapter's Events Producer (or you) sets it; each date becomes an ordinary event in the chapter's Room about 30 days ahead, with the usual RSVPs and who's coming, and members who said they're going get a reminder a day before. Off: no new dates are made; events already made stay. Starts off.",
+      "group": "rooms_events",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-CHAPTER-MEETUP-RHYTHM",
+      "parent": "chapters",
+      "gate": "chapters"
+    },
+    {
       "id": "independent_crews",
       "label": "Indie crews",
       "description": "Standing teams of members who make projects and film challenges together. Members are listed by the role they take on in the crew; the Producer leads, a Co-lead has the same powers and a Guest joins for one project or challenge. Any member can ask to start a crew; it shows only once you approve it in Admin, Crews, which makes its private group. Each crew lists its members’ gear, its locations, resources and props, and a shared calendar. A crew types where it’s based, or works remotely; it has no chapter. Discover shows crews near a member (by the city on their profile, never device location) and crews looking for people like them. Off: only you see crews; nothing is deleted. Starts off.",

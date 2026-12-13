@@ -27,7 +27,7 @@ interface ChallengeRow {
   id: string; slug: string; title: string; kind: ChallengeKind; summary: string; brief: string; rules: string; prize: string; kickoff_at: string;
   production_starts_at: string; production_ends_at: string; deadline_at: string; screening_at: string | null; kickoff_location: string; screening_location: string;
   kickoff_event_id: string | null; screening_event_id: string | null; published: boolean; results_published: boolean; is_demo: boolean; entry_count: number; my_entry: boolean;
-  space_id?: string | null;
+  space_id?: string | null; inter_chapter?: boolean;
 }
 /** The same mapping as supabaseChallenges.ts. */
 const toChallenge = (r: ChallengeRow): Challenge => ({
@@ -35,6 +35,7 @@ const toChallenge = (r: ChallengeRow): Challenge => ({
   productionStartsAt: r.production_starts_at, productionEndsAt: r.production_ends_at, deadlineAt: r.deadline_at, screeningAt: r.screening_at,
   kickoffLocation: r.kickoff_location, screeningLocation: r.screening_location, kickoffEventId: r.kickoff_event_id, screeningEventId: r.screening_event_id,
   published: r.published, resultsPublished: r.results_published, isDemo: r.is_demo, entryCount: r.entry_count, myEntry: r.my_entry, spaceId: r.space_id ?? null,
+  interChapter: Boolean(r.inter_chapter),
 });
 interface EntryRow {
   id: string; title: string; logline: string; credits: string; film_url: string; script_name: string; script_path: string; award: string; placement: number | null;
@@ -112,6 +113,7 @@ export const submitChallengeEntry: typeof Mock.submitChallengeEntry = async (cla
       title: d.title, logline: d.logline, credits: d.credits, filmUrl: script ? '' : d.filmUrl,
       scriptPath: script ? scriptPath : '', scriptName: script ? scriptName : '', rightsConfirmed: d.rightsConfirmed,
       ...(d.crewId ? { crewId: d.crewId } : {}),
+      ...(d.showOnChapterBoard !== undefined ? { showOnChapterBoard: d.showOnChapterBoard } : {}),
     },
   });
   return r.ok ? { ok: true, value: r.value } : fail(r.error);

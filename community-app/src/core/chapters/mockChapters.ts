@@ -12,7 +12,8 @@ import type { MockStill, Viewer } from '../types';
 import {
   CHAPTER_MODULE_IDS, areaLabel, areaProblems, canEditChapterPage, canInviteToChapter, canJoinChapter, canManageChapters, canSeeChapter,
   chapterProblems, chapterStill, placeInArea, takesPartIn,
-  DEFAULT_LEADERSHIP_SETTINGS, LEADERSHIP_ROLES, NO_PLACEMENT, type ChapterElection, type ChapterLeadership, type ElectionOpening, type LeadershipApplication, type LeadershipApplicationInput,
+  DEFAULT_LEADERSHIP_SETTINGS, GUIDE_KINDS, LEADERSHIP_ROLES, NO_PLACEMENT, type ChapterBoardRow, type ChapterChallengeEntry, type ChapterElection, type ChapterGuide, type ChapterMeetup,
+  type ChapterVenue, type ChapterVenueInput, type ChapterVenues, type GuideEntry, type GuideEntryInput, type MeetupRule, type ChapterLeadership, type ElectionOpening, type LeadershipApplication, type LeadershipApplicationInput,
   type LeadershipRole, type LeadershipSettings, type Chapter, type ChapterAccess, type ChapterPlacement, type ChapterRoomPlan, type ChapterRoomsMade, type ChapterArea, type ChapterDetail, type ChapterDraft, type ChapterLanguage, type ChapterModuleId,
 } from './types';
 
@@ -512,3 +513,135 @@ export async function listElectionOpenings(_v: Viewer): Promise<ElectionOpening[
 export async function confirmElection(v: Viewer, _openingId: string, _applicationId: string): Promise<WriteResult<true>> {
   return no(t(canManageChapters(v) ? 'chapters:Leadership.electionsPreviewOnly' : 'chapters:Leadership.adminOnly'));
 }
+
+// Part F in the preview, with the data service's rules (chapterLocal.js, chapterMeetups.js, chapterChallenges.js). The
+// production guide and venues work here; the meetup rule is kept but its dates are made by the data service's daily job,
+// and the chapter leaderboard is the data service's too (the preview shows none).
+type GuideRow = GuideEntry & { chapterId: string; area: string; suggestedBy: string };
+let guideRows: GuideRow[] = [];
+let venueRows: (ChapterVenue & { chapterId: string })[] = [];
+let meetupRules: (MeetupRule & { chapterId: string })[] = [];
+const switchOn = (id: Parameters<typeof adminStore.isModuleOn>[0]) => on() && adminStore.isModuleOn(id);
+const isMember = (chapterId: string, who?: string | null) => Boolean(who && members.some((m) => m.chapterId === chapterId && m.profileId === who));
+/** The chapter's Producers: its coordinators always; the other roles while chapter leadership is on. */
+const isProducerOf = (chapterId: string, who: string | undefined, roles: LeadershipRole[] = [...LEADERSHIP_ROLES]) =>
+  Boolean(who && roles.some((r) => (r === 'chapter' || leadOn()) && roleHolders(chapterId, r).some((h) => h.profileId === who)));
+const keepsVenues = (v: Viewer, chapterId: string) => canManageChapters(v) || isProducerOf(chapterId, v.member?.id, ['events']);
+const httpsLink = (x: string) => /^https:\/\/\S+$/.test(x);
+
+export async function getChapterGuide(v: Viewer, chapterId: string): Promise<ChapterGuide | null> {
+  const r = rows.find((x) => x.id === chapterId);
+  if (!switchOn('chapter_production_guide') || !r || !canSeeChapter(v, toChapter(r, v), on())) return null;
+  const me = v.member?.id;
+  const decides = canManageChapters(v) || isProducerOf(chapterId, me);
+  const seesArea = decides || isMember(chapterId, me);
+  const shownRows = guideRows.filter((e) => e.chapterId === chapterId && (e.status === 'approved' || (e.status === 'pending' && (decides || e.suggestedBy === me))));
+  return {
+    entries: shownRows.sort((a, b) => a.kind.localeCompare(b.kind) || a.name.localeCompare(b.name)).map(({ chapterId: _c, suggestedBy, ...e }) => ({
+      ...e, area: seesArea ? e.area : null, mine: suggestedBy === me,
+      suggestedByName: decides && e.status === 'pending' ? store.byId(suggestedBy)?.displayName ?? null : null,
+    })),
+    canSuggest: isMember(chapterId, me) && !v.member?.isAi, canDecide: decides, seesArea,
+  };
+}
+export async function suggestGuideEntry(v: Viewer, chapterId: string, input: GuideEntryInput): Promise<WriteResult<string>> {
+  if (!switchOn('chapter_production_guide')) return no(t('chapters:Guide.off'));
+  const me = v.member?.id;
+  if (!me || !isMember(chapterId, me)) return no(t('chapters:Guide.joinFirst'));
+  const e = { kind: input.kind, name: input.name.trim(), link: input.link.trim(), area: input.area.trim(), note: input.note.trim() };
+  const problems: string[] = [];
+  if (!(GUIDE_KINDS as readonly string[]).includes(e.kind)) problems.push(t('chapters:Guide.pickKind'));
+  if (e.name.length < 2 || e.name.length > 120) problems.push(t('chapters:Guide.nameLength'));
+  if (e.link && !httpsLink(e.link)) problems.push(t('chapters:Guide.linkHttps'));
+  if (e.area.length > 120 || e.note.length > 600) problems.push(t('chapters:Guide.tooLong'));
+  if (problems.length) return { ok: false, errors: problems };
+  const id = `guide-${Date.now().toString(36)}-${++seq}`;
+  guideRows = [...guideRows, { ...e, id, chapterId, status: 'pending', suggestedBy: me, mine: true, suggestedByName: null }];
+  log(v, `Suggested ${e.name} for a chapter’s production guide`);
+  return ok(id);
+}
+export async function decideGuideEntry(v: Viewer, chapterId: string, entryId: string, approve: boolean): Promise<WriteResult<true>> {
+  if (!switchOn('chapter_production_guide')) return no(t('chapters:Guide.off'));
+  if (!canManageChapters(v) && !isProducerOf(chapterId, v.member?.id)) return no(t('chapters:Guide.producersOnly'));
+  const e = guideRows.find((x) => x.id === entryId && x.chapterId === chapterId);
+  if (!e) return no(t('core:Chapters.notHere'));
+  if (e.status !== 'pending') return no(t('chapters:Leadership.answered'));
+  guideRows = guideRows.map((x) => (x.id === entryId ? { ...x, status: approve ? 'approved' : 'declined' } : x));
+  log(v, `${approve ? 'Approved' : 'Declined'} ${e.name} for a chapter’s production guide`);
+  return ok(true);
+}
+export async function removeGuideEntry(v: Viewer, chapterId: string, entryId: string): Promise<WriteResult<true>> {
+  if (!canManageChapters(v) && !isProducerOf(chapterId, v.member?.id)) return no(t('chapters:Guide.producersOnly'));
+  guideRows = guideRows.filter((x) => !(x.id === entryId && x.chapterId === chapterId));
+  return ok(true);
+}
+
+export async function getChapterVenues(v: Viewer, chapterId: string): Promise<ChapterVenues | null> {
+  const r = rows.find((x) => x.id === chapterId);
+  if (!switchOn('chapter_venues') || !r || !canSeeChapter(v, toChapter(r, v), on())) return null;
+  return { venues: venueRows.filter((x) => x.chapterId === chapterId).map(({ chapterId: _c, ...x }) => x).sort((a, b) => a.name.localeCompare(b.name)), canEdit: keepsVenues(v, chapterId) };
+}
+export async function saveChapterVenue(v: Viewer, chapterId: string, venue: ChapterVenueInput): Promise<WriteResult<string>> {
+  if (!switchOn('chapter_venues')) return no(t('chapters:Venues.off'));
+  if (!keepsVenues(v, chapterId)) return no(t('chapters:Venues.keepersOnly'));
+  const x = { name: venue.name.trim(), address: venue.address.trim(), kind: venue.kind.trim(), notes: venue.notes.trim(), contactLink: venue.contactLink.trim() };
+  if (x.name.length < 2 || x.name.length > 120) return no(t('chapters:Venues.nameLength'));
+  if (x.contactLink && !(httpsLink(x.contactLink) || /^mailto:[^\s@]+@[^\s@]+$/.test(x.contactLink))) return no(t('chapters:Venues.contactLink'));
+  if (venue.id) {
+    if (!venueRows.some((y) => y.id === venue.id && y.chapterId === chapterId)) return no(t('core:Chapters.notHere'));
+    venueRows = venueRows.map((y) => (y.id === venue.id ? { ...y, ...x } : y));
+    return ok(venue.id);
+  }
+  const id = `venue-${Date.now().toString(36)}-${++seq}`;
+  venueRows = [...venueRows, { ...x, id, chapterId }];
+  log(v, `Added the venue ${x.name} to a chapter`);
+  return ok(id);
+}
+export async function removeChapterVenue(v: Viewer, chapterId: string, venueId: string): Promise<WriteResult<true>> {
+  if (!keepsVenues(v, chapterId)) return no(t('chapters:Venues.keepersOnly'));
+  venueRows = venueRows.filter((x) => !(x.id === venueId && x.chapterId === chapterId));
+  return ok(true);
+}
+export async function venuesForSpace(v: Viewer, spaceId: string): Promise<ChapterVenue[]> {
+  const r = rows.find((x) => x.spaceId === spaceId);
+  if (!switchOn('chapter_venues') || !r || !keepsVenues(v, r.id)) return [];
+  return venueRows.filter((x) => x.chapterId === r.id).map(({ chapterId: _c, ...x }) => x);
+}
+
+export async function getChapterMeetup(v: Viewer, chapterId: string): Promise<ChapterMeetup | null> {
+  const r = rows.find((x) => x.id === chapterId);
+  if (!switchOn('chapter_meetup_rhythm') || !r || !canSeeChapter(v, toChapter(r, v), on())) return null;
+  const rule = meetupRules.find((x) => x.chapterId === chapterId);
+  return { rule: rule ? (({ chapterId: _c, ...x }) => x)(rule) : null, upcoming: [], canEdit: keepsVenues(v, chapterId), hasRoom: Boolean(r.spaceId) };
+}
+export async function setChapterMeetup(v: Viewer, chapterId: string, rule: MeetupRule): Promise<WriteResult<true>> {
+  if (!switchOn('chapter_meetup_rhythm')) return no(t('chapters:Meetup.off'));
+  if (!keepsVenues(v, chapterId)) return no(t('chapters:Venues.keepersOnly'));
+  const problems: string[] = [];
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(rule.time)) problems.push(t('chapters:Meetup.pickTime'));
+  if (rule.title.trim().length < 2 || rule.title.trim().length > 120) problems.push(t('chapters:Meetup.titleLength'));
+  const venue = rule.venueId ? venueRows.find((x) => x.id === rule.venueId && x.chapterId === chapterId) : null;
+  const location = venue ? [venue.name, venue.address].filter(Boolean).join(', ') : rule.location.trim();
+  if (location.length < 2) problems.push(t('chapters:Meetup.where'));
+  if (problems.length) return { ok: false, errors: problems };
+  meetupRules = [...meetupRules.filter((x) => x.chapterId !== chapterId), { ...rule, title: rule.title.trim(), location, chapterId }];
+  log(v, 'Set a chapter’s monthly meetup');
+  return ok(true);
+}
+export async function removeChapterMeetup(v: Viewer, chapterId: string): Promise<WriteResult<true>> {
+  if (!keepsVenues(v, chapterId)) return no(t('chapters:Venues.keepersOnly'));
+  meetupRules = meetupRules.filter((x) => x.chapterId !== chapterId);
+  return ok(true);
+}
+
+export async function getChapterBoard(_v: Viewer, _challengeId: string): Promise<ChapterBoardRow[]> { return []; }
+export async function setInterChapter(v: Viewer, _challengeId: string, _on: boolean): Promise<WriteResult<true>> {
+  return no(t(canManageChapters(v) ? 'chapters:Versus.previewOnly' : 'chapters:Leadership.adminOnly'));
+}
+export async function setShowOnChapterBoard(_v: Viewer, _entryId: string, _show: boolean): Promise<WriteResult<true>> { return no(t('chapters:Versus.previewOnly')); }
+export async function listChapterChallengeEntries(_v: Viewer, _chapterId: string): Promise<ChapterChallengeEntry[]> { return []; }
+export async function setEntryChapterCounted(_v: Viewer, _entryId: string, _counted: boolean): Promise<WriteResult<true>> { return no(t('chapters:Versus.previewOnly')); }
+
+/** Tests: forget the preview's part F data. */
+export function resetDemoPartF() { guideRows = []; venueRows = []; meetupRules = []; }
+
