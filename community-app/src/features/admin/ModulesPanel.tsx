@@ -20,7 +20,7 @@ import { ruleWords, tierLabel } from './adminFormat';
 import { fmtList, fmtNumber, useT } from '@/core/i18n';
 import { LanguagesAdmin } from '@/features/languages/LanguagesAdmin';
 import { SweatEquityLinkSetting } from '@/features/projects/SweatEquityLinkSetting';
-import { LevelView, RecentView, StatusView, ViewByToggle, nestedRows, useModuleWords, useModulesView, type RenderRow } from './ModulesViews';
+import { LevelView, NotOnView, RecentView, StatusView, ViewByToggle, nestedRows, notOnList, useModuleWords, useModulesView, type RenderRow } from './ModulesViews';
 
 type ModuleSetting = { id: CommunityModuleId; label: string; description: string; on: boolean };
 
@@ -65,9 +65,10 @@ export function ModulesPanel() {
       <Card as="section" className="p-6">
         <h2 className="font-display text-3xl">{t('ModulesPanel.communityTitle')}</h2>
         <p className="mt-1 text-sm text-muted">{t('ModulesPanel.communityIntro')}</p>
-        <ViewByToggle view={view} onChange={setView} />
+        <ViewByToggle view={view} onChange={setView} notOnCount={notOnList(data.modules, undefined).length} />
         {view === 'level' ? <LevelView modules={data.modules} renderRow={renderRow} />
           : view === 'status' ? <StatusView modules={data.modules} renderRow={renderRow} />
+          : view === 'notOn' ? <NotOnView viewer={viewer} modules={data.modules} pending={community.pending} onTurnOn={(id) => community.run({ id, on: true })} />
           : view === 'recent' ? <RecentView viewer={viewer} modules={data.modules} pending={community.pending} onUndo={(id, on) => community.run({ id, on })} />
           : grouped ? (
           <GroupedModules modules={data.modules} renderRow={renderRow} pending={community.pending} onGroup={(id, on) => community.run({ id, on })} />

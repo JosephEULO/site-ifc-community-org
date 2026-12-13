@@ -72,7 +72,10 @@ The same views appear on both sites. The choice is remembered per browser.
 2. **Level:** Core, Modules with their features, Connectors, Apps, Lab, each with codes.
 3. **Status:** On / Off / Needs setup, using `effective`. A feature held by its parent is listed under Off.
 4. **Recently changed:** who switched what and when, with Undo. Undo uses the same audited route.
-5. **Not on** *(coming next)*: every switch that is not effectively on, and why.
+5. **Not on (n)**: one list of every switch that is not in effect.
+   - **Sorted:** needs setup first, then switched off, then off because its module is off.
+   - **Each row shows** the level, the menu group, and who last turned it off and when.
+   - **Turn on** uses the same audited route. For a feature held by its module, it turns the module on, after naming the other features that come back with it.
 
 ## App switches (`app_*`, arriving with PR #46)
 

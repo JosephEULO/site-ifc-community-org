@@ -4,6 +4,7 @@
  *   Level             Core, then Modules with their Features under them, Connectors, Apps and Lab, with codes
  *   Status            On, Off and Needs setup, with counts
  *   Recently changed  the last switch changes, who made them and when, each with Undo (the same switch, so it is audited)
+ *   Not on            every switch that is not in effect, and why: needs setup, switched off, or off because its module is
  * The choice is remembered per admin in this browser.
  *
  * Nested switches (Dec 13, 2026): in every view a module's features fold out under it (an arrow, and "3 of 4 on"). While
@@ -17,14 +18,15 @@ import { getModuleChanges, getModuleSetup } from '@/core/api';
 import type { CommunityModuleId } from '@/core/api/adminStore';
 import { buildModuleCatalog, type CatalogModule } from '@/core/modules/catalog';
 import type { ModuleLevel } from '@/core/modules/hierarchy';
+import { GROUP_OF_MODULE } from '@/core/modules/groups';
 import { fmtDateTime, fmtNumber, useT } from '@/core/i18n';
 import { useLayoutStore } from '@/core/layout';
 import { MEMBER_SCORE_NAME } from '@/core/memberScore';
 import { Button, Icon } from '@/design-system';
 import type { Viewer } from '@/core/types';
 
-export type ModulesView = 'menu' | 'level' | 'status' | 'recent';
-export const MODULES_VIEWS: ModulesView[] = ['menu', 'level', 'status', 'recent'];
+export type ModulesView = 'menu' | 'level' | 'status' | 'recent' | 'notOn';
+export const MODULES_VIEWS: ModulesView[] = ['menu', 'level', 'status', 'recent', 'notOn'];
 export type ModuleSetting = { id: CommunityModuleId; label: string; description: string; on: boolean };
 /** ModulesPanel's own row (the switch, its description, and any extra under the name, such as the code). */
 export type RenderRow = (m: ModuleSetting, held?: boolean, extra?: ReactNode) => ReactNode;
@@ -38,7 +40,7 @@ export function useModulesView(accountId: string): [ModulesView, (v: ModulesView
   return [view, (v) => { setView(v); try { window.localStorage.setItem(viewKey(accountId), v); } catch { /* not remembered */ } }];
 }
 
-export function ViewByToggle({ view, onChange }: { view: ModulesView; onChange: (v: ModulesView) => void }) {
+export function ViewByToggle({ view, onChange, notOnCount }: { view: ModulesView; onChange: (v: ModulesView) => void; notOnCount?: number }) {
   const { t } = useT('admin');
   return (
     <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -47,7 +49,7 @@ export function ViewByToggle({ view, onChange }: { view: ModulesView; onChange: 
         {MODULES_VIEWS.map((v) => (
           <button key={v} type="button" aria-pressed={view === v} onClick={() => onChange(v)}
             className={clsx('rounded-md px-3 py-1.5 text-sm font-semibold transition-colors', view === v ? 'bg-surface-2 text-text' : 'text-muted hover:text-text')}>
-            {t(`ModulesViews.views.${v}`)}
+            {v === 'notOn' && notOnCount !== undefined ? t('ModulesViews.notOn.tab', { n: fmtNumber(notOnCount) }) : t(`ModulesViews.views.${v}`)}
           </button>
         ))}
       </div>
@@ -265,5 +267,88 @@ export function RecentView({ viewer, modules, pending, onUndo }: { viewer: Viewe
         );
       })}
     </ol>
+  );
+}
+
+/** Why a switch is not in effect, in the order "Not on" lists them. */
+export type NotOnReason = 'needsSetup' | 'switchedOff' | 'parentOff';
+const REASON_ORDER: NotOnReason[] = ['needsSetup', 'switchedOff', 'parentOff'];
+
+/** Every switch that is not in effect (its own switch off, or its module off), for the "Not on" count and list. */
+export function notOnList(modules: ModuleSetting[], setup: Set<string> | undefined) {
+  const nest = nestingOf(modules);
+  const rows: { m: ModuleSetting; reason: NotOnReason; parent?: ModuleSetting }[] = [];
+  for (const m of modules) {
+    const parent = nest.gateOf(m.id);
+    if (!m.on) rows.push({ m, reason: setup?.has(m.id) ? 'needsSetup' : 'switchedOff' });
+    else if (parent && !parent.on) rows.push({ m, reason: 'parentOff', parent });
+  }
+  return rows.sort((a, b) => REASON_ORDER.indexOf(a.reason) - REASON_ORDER.indexOf(b.reason));
+}
+
+/**
+ * Not on (Dec 13, 2026, the owner): one list of every switch not in effect, needs setup first, then switched off, then
+ * off because its module is off. Each says why, and who last turned it (or its module) off and when. Turn on uses the
+ * same audited switch; for a feature held by its module it turns the module on, after naming the others that come back.
+ */
+export function NotOnView({ viewer, modules, pending, onTurnOn }: {
+  viewer: Viewer; modules: ModuleSetting[]; pending: boolean; onTurnOn: (id: CommunityModuleId) => void;
+}) {
+  const { t } = useT('admin');
+  const { data: setup } = useQuery({ queryKey: ['module-setup'], queryFn: getModuleSetup, staleTime: 60_000 });
+  const { data: changes } = useQuery({ queryKey: ['module-changes', viewer.member?.id], queryFn: () => getModuleChanges(viewer) });
+  const { meta } = useCatalogRows(modules);
+  const { label } = useModuleWords();
+  const nest = nestingOf(modules);
+  const [confirming, setConfirming] = useState<string | null>(null);
+  const rows = notOnList(modules, setup);
+  if (!rows.length) return <p className="mt-6 text-sm text-muted">{t('ModulesViews.notOn.empty')}</p>;
+  /** The last change that switched this one off, if it is still the latest. */
+  const offBy = (id: string) => { const c = changes?.find((x) => x.module === id); return c && !c.on ? c : undefined; };
+  return (
+    <ul data-view="notOn" aria-label={t('ModulesViews.views.notOn')} className="mt-6 divide-y divide-line">
+      {rows.map(({ m, reason, parent }) => {
+        const info = meta.get(m.id);
+        const group = GROUP_OF_MODULE.get(m.id);
+        const off = offBy(parent?.id ?? m.id);
+        const target = parent ?? m;
+        const others = parent ? nest.kidsOf(parent.id).filter((k) => k.on && k.id !== m.id).map(label) : [];
+        const asking = confirming === m.id;
+        return (
+          <li key={m.id} className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 py-3">
+            <div className="min-w-0 flex-1 break-words">
+              <p className="font-medium">{label(m)}{info && <Code code={info.code} />}</p>
+              <p className="text-xs text-muted">
+                {info && t(`ModulesViews.notOn.level.${info.level}`)}{group && <> · {t(`ModulesPanel.groups.${group}`, { defaultValue: group })}</>}
+              </p>
+              <p className={clsx('mt-0.5 text-sm', reason === 'needsSetup' ? 'text-tungsten' : 'text-muted')}>
+                {reason === 'parentOff' ? t('ModulesViews.notOn.parentOff', { parent: label(parent!) }) : t(`ModulesViews.notOn.${reason}`)}
+              </p>
+              {off && (
+                <p className="text-xs text-muted">
+                  {t('ModulesViews.notOn.by', { who: off.actor?.name || t('ModulesViews.recent.someone') })} · <time dateTime={off.at}>{fmtDateTime(off.at)}</time>
+                </p>
+              )}
+              {asking && (
+                <div role="group" aria-label={t('ModulesViews.notOn.confirmLabel', { parent: label(target) })} className="mt-2 rounded-lg border border-line bg-surface-2 p-3 text-sm">
+                  <p>{others.length ? t('ModulesViews.notOn.confirmOthers', { parent: label(target), others: others.join(', ') }) : t('ModulesViews.notOn.confirmAlone', { parent: label(target) })}</p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <Button type="button" disabled={pending} onClick={() => { setConfirming(null); onTurnOn(target.id); }}>{t('ModulesViews.notOn.turnOnParent', { parent: label(target) })}</Button>
+                    <Button type="button" variant="ghost" onClick={() => setConfirming(null)}>{t('ModulesViews.notOn.cancel')}</Button>
+                  </div>
+                </div>
+              )}
+            </div>
+            {reason !== 'needsSetup' && !asking && (
+              <Button type="button" variant="ghost" disabled={pending}
+                aria-label={reason === 'parentOff' ? t('ModulesViews.notOn.turnOnParent', { parent: label(target) }) : t('ModulesViews.notOn.turnOnLabel', { module: label(m) })}
+                onClick={() => (reason === 'parentOff' ? setConfirming(m.id) : onTurnOn(m.id))}>
+                {reason === 'parentOff' ? t('ModulesViews.notOn.turnOnParent', { parent: label(target) }) : t('ModulesViews.notOn.turnOn')}
+              </Button>
+            )}
+          </li>
+        );
+      })}
+    </ul>
   );
 }
