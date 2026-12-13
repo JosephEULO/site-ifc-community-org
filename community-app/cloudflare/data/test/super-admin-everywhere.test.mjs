@@ -140,6 +140,20 @@ test('films: the Super Admin takes down anyoneâ€™s film and changes a Rough Cutâ
   assert.equal((await post(boss, `/films/${f}/insight/config`, cfg)).status, 200);
   assert.deepEqual(errors(await post(stranger, `/films/${f}/versions`, { label: 'V2', url: YT, minutes: 19 })), ['Only the filmmaker adds versions.']);
   assert.equal((await post(boss, `/films/${f}/versions`, { label: 'V2', url: YT, minutes: 19 })).status, 200);
+  // Read only: every viewer's notes and how many opened each version (the owner, Dec 13). A plain member sees only their own.
+  const note = await post(stranger, `/films/${f}/insight/notes`, { categoryKey: 'story', sentiment: 'concern', rating: 3, body: 'The middle drags a little.', atSeconds: 120 });
+  assert.equal(note.status, 200, JSON.stringify(note.body));
+  await post(stranger, `/films/${f}/insight/viewed`, { versionId: (await get(stranger, `/films/${f}/insight`)).body.versions?.[0]?.id });
+  const third = await person({ name: 'Test Third Member', tier: 'filmmaker' });
+  assert.deepEqual((await get(third, `/films/${f}/insight/notes`)).body, [], 'a plain member sees only their own notes');
+  assert.equal((await get(boss, `/films/${f}/insight/notes`)).body.length, 1, 'the Super Admin reads every note');
+  assert.deepEqual(errors(await get(third, `/films/${f}/insight/views`)), ['Only the filmmaker sees who opened their film.']);
+  const views = await get(boss, `/films/${f}/insight/views`);
+  assert.equal(views.status, 200, JSON.stringify(views.body));
+  assert.equal(typeof views.body, 'object');
+  await setModule('view_as', true);
+  const asMember = await w.call(`/films/${f}/insight/views`, { token: boss.token, headers: { 'X-View-As': 'filmmaker' } });
+  assert.notEqual(asMember.status, 200, 'View as drops it');
   assert.deepEqual(errors(await post(stranger, `/films/${f}/withdraw`)), ["That film isn't yours to take down."]);
   assert.equal((await post(boss, `/films/${f}/withdraw`)).status, 200);
   assert.equal((await w.db.prepare('select status from films where id = ?1').bind(f).first()).status, 'withdrawn');

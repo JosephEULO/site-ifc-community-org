@@ -14,7 +14,7 @@ import {
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { useT } from '@/core/i18n';
-import { canModerate } from '@/core/permissions';
+import { canModerate, isSuperAdmin } from '@/core/permissions';
 import { Button, Pill, Skeleton } from '@/design-system';
 import { AdminDialog, Errors, inputClass, labelClass } from '../admin/AdminDialog';
 import { useAdminMutation } from '../admin/useAdminMutation';
@@ -41,8 +41,11 @@ export function InsightPanel({ film, children }: { film: Film; children?: React.
   const [versionId, setVersionId] = useState<string | null>(null);
   const shownId = info ? (info.versions.find((v) => v.id === versionId) ?? info.versions.find((v) => v.current) ?? info.versions[info.versions.length - 1])?.id : undefined;
   // Opening a version counts you once among the people who watched it (part 2's denominator). The filmmaker never counts.
-  useEffect(() => { if (info && !info.isOwner && me && shownId) void markInsightViewed(viewer, film.id, shownId); }, [info?.isOwner, me, shownId, film.id]); // eslint-disable-line react-hooks/exhaustive-deps
-  const { data: opened } = useQuery({ queryKey: ['insight-views', film.id, me, version], queryFn: () => insightViewCounts(viewer, film.id), enabled: Boolean(info?.isOwner) });
+  // The Super Admin sees the filmmaker's view (every note, who opened each version, questions and versions), read only
+  // for notes (the owner, Dec 13, 2026). View as drops it (isSuperAdmin). They aren't counted as a viewer either.
+  const manages = Boolean(info?.isOwner) || isSuperAdmin(viewer);
+  useEffect(() => { if (info && !manages && me && shownId) void markInsightViewed(viewer, film.id, shownId); }, [manages, me, shownId, film.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const { data: opened } = useQuery({ queryKey: ['insight-views', film.id, me, version], queryFn: () => insightViewCounts(viewer, film.id), enabled: manages });
   if (isLoading) return <Skeleton className="h-80" />;
   if (!info) return null;
   const current = info.versions.find((v) => v.current) ?? info.versions[info.versions.length - 1]!;
@@ -78,8 +81,8 @@ export function InsightPanel({ film, children }: { film: Film; children?: React.
         {children}
         {info.director && <p className="mt-2 text-sm text-muted">{t('InsightPanel.directedBy', { name: info.director })}</p>}
         {info.statement && <p className="mt-3 whitespace-pre-line border-s-2 border-tungsten ps-3 text-sm">{info.statement}</p>}
-        {selected && <ClusterNotes cluster={selected} info={info} owner={info.isOwner} onSeek={seek} onClose={() => setSelected(null)} />}
-        {info.isOwner
+        {selected && <ClusterNotes cluster={selected} info={info} owner={manages} onSeek={seek} onClose={() => setSelected(null)} />}
+        {manages
           ? <OwnerView film={film} info={info} notes={versionNotes} allNotes={notes ?? []} versionLabel={shown.label} runtime={runtime} opened={opened?.[shown.id] ?? null} onSeek={seek} />
           : <ViewerView film={film} info={info} notes={versionNotes} now={now} onSeek={seek} canWrite={Boolean(me) && info.open && shown.current} />}
         {canModerate(viewer) && !info.isOwner && <ModerationPanel film={film} info={info} />}

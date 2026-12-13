@@ -1357,7 +1357,7 @@ export function markInsightViewed(claimed: Viewer, filmId: string, versionId: st
 export function insightViewCounts(claimed: Viewer, filmId: string): Promise<InsightViewCounts | null> {
   const v = trusted(claimed);
   const f = state.films.find((x) => x.id === filmId);
-  if (!f || !f.insight || !v.member || f.ownerId !== v.member.id) return delay(null);
+  if (!f || !f.insight || !v.member || (f.ownerId !== v.member.id && !isSuperAdmin(v))) return delay(null);
   return delay(Object.fromEntries(state.versions.filter((x) => x.filmId === filmId).map((x) => [x.id, state.views.filter((w) => w.versionId === x.id && active(w.viewerId)).length])));
 }
 
@@ -1366,7 +1366,8 @@ export function listInsightNotes(claimed: Viewer, filmId: string): Promise<Insig
   const me = v.member?.id;
   const f = state.films.find((x) => x.id === filmId);
   if (!me || !f || !f.insight) return delay([]);
-  const mine = f.ownerId === me;
+  // The filmmaker reads every note; so does the Super Admin, read only (the owner, Dec 13, 2026).
+  const mine = f.ownerId === me || isSuperAdmin(v);
   return delay(state.notes.filter((n) => n.filmId === filmId && (mine || n.viewerId === me) && active(n.viewerId))
     .sort((a, b) => (a.atSeconds ?? -1) - (b.atSeconds ?? -1) || a.createdAt.localeCompare(b.createdAt)).map(noteView));
 }
