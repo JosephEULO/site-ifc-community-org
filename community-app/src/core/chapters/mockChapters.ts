@@ -12,7 +12,8 @@ import type { MockStill, Viewer } from '../types';
 import {
   CHAPTER_MODULE_IDS, areaLabel, areaProblems, canEditChapterPage, canInviteToChapter, canJoinChapter, canManageChapters, canSeeChapter,
   chapterProblems, chapterStill, placeInArea, takesPartIn,
-  NO_PLACEMENT, type Chapter, type ChapterAccess, type ChapterPlacement, type ChapterRoomPlan, type ChapterRoomsMade, type ChapterArea, type ChapterDetail, type ChapterDraft, type ChapterLanguage, type ChapterModuleId,
+  DEFAULT_LEADERSHIP_SETTINGS, LEADERSHIP_ROLES, NO_PLACEMENT, type ChapterLeadership, type LeadershipApplication, type LeadershipApplicationInput,
+  type LeadershipRole, type LeadershipSettings, type Chapter, type ChapterAccess, type ChapterPlacement, type ChapterRoomPlan, type ChapterRoomsMade, type ChapterArea, type ChapterDetail, type ChapterDraft, type ChapterLanguage, type ChapterModuleId,
 } from './types';
 
 interface Row {
@@ -61,6 +62,7 @@ function keep() {
 }
 export function resetDemoChapters() {
   rows = SEED.map(copy); members = []; coordinators = []; access = []; placements = [];
+  leadSettings = structuredClone(DEFAULT_LEADERSHIP_SETTINGS); terms = []; applications = [];
   try { localStorage.removeItem(KEY); } catch { /* ignore */ }
 }
 /** Tests and the preview: open every chapter (and let guests look around when asked), as the Super Admin would in Admin. */
@@ -367,4 +369,112 @@ export async function planChapterRooms(v: Viewer): Promise<ChapterRoomPlan | nul
 export async function createChapterRooms(v: Viewer): Promise<WriteResult<ChapterRoomsMade>> {
   if (!canManageChapters(v)) return no(t('core:Chapters.adminModules'));
   return no(t('admin:Chapters.roomsPreviewOnly'));
+}
+
+// Chapter leadership in the preview, with the data service's rules (src/modules/chapterRoles.js): the Chapter Producer is
+// the coordinator role; only the Super Admin approves or declines; up to perRole people; terms; one-click step down.
+// Leadership calls here count members who joined (the data service counts those active in the last 90 days).
+let leadSettings: LeadershipSettings = structuredClone(DEFAULT_LEADERSHIP_SETTINGS);
+let terms: { chapterId: string; profileId: string; role: LeadershipRole; endsAt: string }[] = [];
+let applications: (LeadershipApplication & { agreedAt: string })[] = [];
+const leadOn = () => adminStore.isModuleOn('chapter_roles');
+const roleHolders = (chapterId: string, role: LeadershipRole) => role === 'chapter'
+  ? coordinators.filter((c) => c.chapterId === chapterId).map((c) => ({ profileId: c.profileId, endsAt: terms.find((x) => x.chapterId === chapterId && x.role === 'chapter' && x.profileId === c.profileId)?.endsAt ?? null }))
+  : terms.filter((x) => x.chapterId === chapterId && x.role === role).map((x) => ({ profileId: x.profileId, endsAt: x.endsAt }));
+
+export async function getChapterLeadership(v: Viewer, chapterId: string): Promise<ChapterLeadership | null> {
+  const r = rows.find((x) => x.id === chapterId);
+  if (!leadOn() || !r || !canSeeChapter(v, toChapter(r, v), on())) return null;
+  const me = v.member?.id;
+  const count = members.filter((m) => m.chapterId === chapterId && shown(m.profileId)).length;
+  const calls = adminStore.isModuleOn('chapter_leadership_calls');
+  return {
+    roles: LEADERSHIP_ROLES.map((role) => {
+      const holders = roleHolders(chapterId, role);
+      return { role, title: leadSettings.titles[role], holders, max: leadSettings.perRole,
+        call: calls && holders.length === 0 && count >= (role === 'chapter' ? leadSettings.callProducerAt : leadSettings.callOthersAt) };
+    }),
+    pending: me ? applications.filter((a) => a.chapterId === chapterId && a.profileId === me && a.status === 'pending').map((a) => ({ id: a.id, role: a.role })) : [],
+    canApply: Boolean(me && members.some((m) => m.chapterId === chapterId && m.profileId === me) && !v.member?.isAi),
+    agreement: '2026-12-13-draft',
+  };
+}
+
+export async function applyForChapterRole(v: Viewer, chapterId: string, input: LeadershipApplicationInput): Promise<WriteResult<string>> {
+  if (!leadOn()) return no(t('chapters:Leadership.off'));
+  const r = rows.find((x) => x.id === chapterId);
+  const me = v.member?.id;
+  if (!r || !me) return no(t('core:Chapters.notHere'));
+  const problems: string[] = [];
+  if (!(LEADERSHIP_ROLES as readonly string[]).includes(input.role)) problems.push(t('chapters:Leadership.pickRole'));
+  if (input.why.trim().length < 10 || input.why.trim().length > 600) problems.push(t('chapters:Leadership.whyLength'));
+  if (input.availability.trim().length < 2 || input.availability.trim().length > 200) problems.push(t('chapters:Leadership.availabilityLength'));
+  if (!input.agreed) problems.push(t('chapters:Leadership.agreeFirst'));
+  if (problems.length) return { ok: false, errors: problems };
+  if (!members.some((m) => m.chapterId === chapterId && m.profileId === me)) return no(t('chapters:Leadership.joinFirst'));
+  if (roleHolders(chapterId, input.role).some((h) => h.profileId === me)) return no(t('chapters:Leadership.alreadyHold'));
+  if (applications.some((a) => a.chapterId === chapterId && a.profileId === me && a.role === input.role && a.status === 'pending')) return no(t('chapters:Leadership.alreadyApplied'));
+  const m = store.byId(me);
+  const id = `lead-${Date.now().toString(36)}-${++seq}`;
+  applications = [{ id, chapterId, chapterName: r.name, chapterSlug: r.slug, role: input.role, title: leadSettings.titles[input.role], profileId: me,
+    name: m?.displayName ?? null, handle: m?.handle ?? null, why: input.why.trim(), availability: input.availability.trim(), status: 'pending',
+    createdAt: new Date().toISOString(), agreedAt: new Date().toISOString() }, ...applications];
+  log(v, `Applied to be ${leadSettings.titles[input.role]} of the ${r.name} chapter`);
+  return ok(id);
+}
+
+export async function stepDownFromChapterRole(v: Viewer, chapterId: string, role: LeadershipRole): Promise<WriteResult<true>> {
+  const r = rows.find((x) => x.id === chapterId);
+  const me = v.member?.id;
+  if (!leadOn() || !r || !me) return no(t('core:Chapters.notHere'));
+  if (!roleHolders(chapterId, role).some((h) => h.profileId === me)) return no(t('chapters:Leadership.dontHold'));
+  terms = terms.filter((x) => !(x.chapterId === chapterId && x.profileId === me && x.role === role));
+  if (role === 'chapter') {
+    for (const c of coordinators.filter((x) => x.chapterId === chapterId && x.profileId === me)) if (c.madeSpaceModerator) setSpaceModerator(r.spaceId, me, false);
+    coordinators = coordinators.filter((x) => !(x.chapterId === chapterId && x.profileId === me));
+  }
+  log(v, `Stepped down as ${leadSettings.titles[role]} of the ${r.name} chapter`);
+  return ok(true);
+}
+
+export async function listLeadershipApplications(v: Viewer): Promise<LeadershipApplication[]> {
+  if (!canManageChapters(v)) return [];
+  return applications.map(({ agreedAt: _a, ...a }) => a);
+}
+
+/** The Super Admin only (owner rule), as on the data service. */
+export async function decideLeadershipApplication(v: Viewer, applicationId: string, approve: boolean): Promise<WriteResult<true>> {
+  if (!canManageChapters(v)) return no(t('chapters:Leadership.adminOnly'));
+  if (!leadOn()) return no(t('chapters:Leadership.off'));
+  const a = applications.find((x) => x.id === applicationId);
+  if (!a) return no(t('core:Chapters.notHere'));
+  if (a.status !== 'pending') return no(t('chapters:Leadership.answered'));
+  const r = rows.find((x) => x.id === a.chapterId);
+  if (!r) return no(t('core:Chapters.notHere'));
+  if (approve) {
+    if (roleHolders(r.id, a.role).length >= leadSettings.perRole) return no(t('chapters:Leadership.full', { title: leadSettings.titles[a.role], n: leadSettings.perRole }));
+    terms.push({ chapterId: r.id, profileId: a.profileId, role: a.role, endsAt: new Date(Date.now() + leadSettings.termMonths * 30.44 * 86400e3).toISOString() });
+    if (a.role === 'chapter' && !coordinators.some((c) => c.chapterId === r.id && c.profileId === a.profileId)) {
+      coordinators.push({ chapterId: r.id, profileId: a.profileId, madeSpaceModerator: setSpaceModerator(r.spaceId, a.profileId, true) });
+    }
+  }
+  applications = applications.map((x) => (x.id === a.id ? { ...x, status: approve ? 'approved' : 'declined' } : x));
+  log(v, `${approve ? 'Approved' : 'Declined'} ${a.name ?? 'a member'} as ${leadSettings.titles[a.role]} of the ${r.name} chapter`);
+  return ok(true);
+}
+
+export async function getLeadershipSettings(v: Viewer): Promise<LeadershipSettings | null> {
+  return canManageChapters(v) ? structuredClone(leadSettings) : null;
+}
+export async function saveLeadershipSettings(v: Viewer, next: LeadershipSettings): Promise<WriteResult<true>> {
+  if (!canManageChapters(v)) return no(t('chapters:Leadership.adminOnly'));
+  const problems: string[] = [];
+  if (LEADERSHIP_ROLES.some((x) => next.titles[x].trim().length < 2 || next.titles[x].trim().length > 60)) problems.push(t('chapters:Leadership.titleLength'));
+  if (!Number.isInteger(next.termMonths) || next.termMonths < 1 || next.termMonths > 36) problems.push(t('chapters:Leadership.termRange'));
+  if (![next.callProducerAt, next.callOthersAt].every((x) => Number.isInteger(x) && x >= 1)) problems.push(t('chapters:Leadership.thresholdWhole'));
+  if (!Number.isInteger(next.perRole) || next.perRole < 1 || next.perRole > 5) problems.push(t('chapters:Leadership.perRoleRange'));
+  if (problems.length) return { ok: false, errors: problems };
+  leadSettings = { ...structuredClone(next), titles: Object.fromEntries(LEADERSHIP_ROLES.map((x) => [x, next.titles[x].trim()])) as LeadershipSettings['titles'] };
+  log(v, 'Changed the chapter leadership settings');
+  return ok(true);
 }

@@ -13,6 +13,7 @@ import { auditStatement } from '../audit.js';
 import { Problems, btrim, chars } from '../rules/profile.js';
 import { viewerOf, byIds } from '../posts.js';
 import { gateOpen, moduleOn } from '../modules.js';
+import { checkLeadershipCalls, endProducerTermStatement } from './chapterRoles.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -81,7 +82,7 @@ export async function chaptersOn(env) {
   return row?.enabled === 1;
 }
 
-const isCoordinator = async (env, chapterId, who) => Boolean(who
+export const isCoordinator = async (env, chapterId, who) => Boolean(who
   && (await env.DB.prepare('select 1 from chapter_coordinators where chapter_id = ?1 and profile_id = ?2').bind(chapterId, who).first()));
 
 /** Whether `who` (a profile id) takes part in the chapter, read from the database. */
@@ -132,7 +133,7 @@ async function shownIds(env, v, ids) {
 }
 
 /** Who may see one chapter: the Super Admin always; others while it's on, open ones, and closed ones they coordinate. */
-const canSee = (v, c, on, coordinatorIds) => v.superAdmin || (!c.archived_at && on && (c.is_open === 1 || (v.signedIn && coordinatorIds.includes(v.id))));
+export const canSee = (v, c, on, coordinatorIds) => v.superAdmin || (!c.archived_at && on && (c.is_open === 1 || (v.signedIn && coordinatorIds.includes(v.id))));
 
 /** Everything around the chapter rows, for those the reader may see. */
 async function shape(env, v, rows, { withMembers = false } = {}) {
@@ -209,7 +210,7 @@ async function chaptersOf(env, actor, params) {
 
 // Joining ------------------------------------------------------------------------------------------------------------
 
-async function loadChapter(env, id) {
+export async function loadChapter(env, id) {
   const c = isId(id) ? await env.DB.prepare('select * from chapters where id = ?1').bind(id).first() : null;
   if (!c) refuse(NOT_HERE);
   return c;
@@ -234,6 +235,8 @@ async function joinChapter(env, actor, params) {
       ? [env.DB.prepare('insert or ignore into space_members (space_id, profile_id, joined_at) select ?1, ?2, ?3 where exists (select 1 from chapter_members where chapter_id = ?4 and profile_id = ?2)').bind(c.space_id, v.id, now, c.id)]
       : []),
   ]);
+  // Chapter leadership calls: a join can take the chapter over a threshold (one notice per threshold, ever).
+  await checkLeadershipCalls(env, c.id);
   return json(true);
 }
 
@@ -287,7 +290,7 @@ async function checkUnique(env, draft, id) {
 
 /** The Space side of the coordinator role: moderate the chapter's Space (and be a member of it), adding only what isn't
  *  there already; the flags say what the role added (file 72's give_coordinator_space). */
-async function giveSpaceStatements(env, chapterId, spaceId, who) {
+export async function giveSpaceStatements(env, chapterId, spaceId, who) {
   if (!spaceId) return [];
   const [mod, mem] = await Promise.all([
     env.DB.prepare('select 1 from space_moderators where space_id = ?1 and profile_id = ?2').bind(spaceId, who).first(),
@@ -301,7 +304,7 @@ async function giveSpaceStatements(env, chapterId, spaceId, who) {
   ];
 }
 /** Takes away only what the role added (take_coordinator_space). */
-const takeSpaceStatements = (env, spaceId, k) => (spaceId ? [
+export const takeSpaceStatements = (env, spaceId, k) => (spaceId ? [
   ...(k.made_space_moderator === 1 ? [env.DB.prepare('delete from space_moderators where space_id = ?1 and profile_id = ?2').bind(spaceId, k.profile_id)] : []),
   ...(k.made_space_member === 1 ? [env.DB.prepare('delete from space_members where space_id = ?1 and profile_id = ?2').bind(spaceId, k.profile_id)] : []),
 ] : []);
@@ -735,6 +738,8 @@ async function removeCoordinator(env, actor, params) {
   await env.DB.batch([
     ...takeSpaceStatements(env, c.space_id, k),
     env.DB.prepare('delete from chapter_coordinators where chapter_id = ?1 and profile_id = ?2').bind(c.id, k.profile_id),
+    // Chapter leadership: the coordinator role is the Chapter Producer role, so its term ends too.
+    endProducerTermStatement(env, c.id, k.profile_id, nowIso()),
     auditStatement(env, v.id, 'site', `${name} no longer coordinates the ${c.name} chapter`, { kind: 'profile', target: k.profile_id }),
   ]);
   return json(true);

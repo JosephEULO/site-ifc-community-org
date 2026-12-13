@@ -155,6 +155,32 @@ A feature under **chapters**. It starts **off**: a missing row reads as off on t
 - **No backfill.** `GET /chapters/auto-join/dry-run` (Super Admin) returns, per chapter, how many existing members **would join** or **would be suggested** it, plus how many hide their location, have no chapter or are already placed. Counts only; it writes nothing.
 - **Tests.** `cloudflare/data/test/chapter-auto-join.test.mjs` and `src/features/chapters/chapterAutoJoin.ui.test.tsx`. They use made-up places only (the region "Testlandia").
 
+## Chapter leadership (`chapter_roles`, `F-CHAPTER-ROLES`) and leadership calls (`chapter_leadership_calls`, `F-CHAPTER-LEADERSHIP-CALLS`)
+
+Both are features under **chapters**, and both start **off** (a missing row reads as off on the server). Migration `0037_chapter_roles.sql` adds settings, applications, terms and call markers. The server side is in `cloudflare/data/src/modules/chapterRoles.js`.
+
+- **Roles.** Four per chapter, with plain titles: **Chapter Producer, Events Producer, Outreach Producer, Challenge Producer**.
+  - The titles live in `chapter_role_settings`. The Super Admin renames them in Admin › Chapters, with no code change. A title left as it started shows in each member's language; a renamed one shows as written.
+  - The **Chapter Producer is the existing chapter coordinator role** (`chapter_coordinators`), not a second one. Approving one makes them a coordinator, who moderates the chapter's Room. Stepping down, an expired term, or Admin removing the coordinator ends both.
+- **Applying.** A member of the chapter (taking part in it) applies with a short "why you" note (10–600 characters), their availability, and the **Chapter Leadership Agreement**. The agreement is a draft for owner review: `docs/chapters/leadership-agreement.md`. The accepted version is stored with each application. One pending application per role.
+- **Deciding: the Super Admin only** (owner rule).
+  - The routes `/admin/chapter-leadership/*` are `superAdmin`. Coordinators and Chapter Producers (the chapter's own included), Room moderators and site moderators get **403**.
+  - The approve and decline controls exist only in Admin › Chapters, which is the Super Admin's.
+  - Each decision is audited with the Super Admin as the actor, and the applicant gets a notification.
+- **Terms.** 6 months by default (`term_months`), up to **2 people per role** (`per_role`).
+  - The daily job (`chapter-roles` on `0 9 * * *`) sends one reminder `remind_days` (30) before a term ends, then ends expired terms.
+  - **Step down** is one click.
+- **Leadership calls.** "Active member" means a member of the chapter whose session was used in the last 90 days, or who posted or commented in the last 90 days. Sessions roll forward 30 days when used, so this is "expires later than 60 days ago".
+  - At **15** active members (`call_producer_at`), the chapter page shows "*{Chapter} · Chapter leadership* — This chapter is looking for a Chapter Producer — step in?" while nobody holds the role.
+  - At **30** (`call_others_at`), the Events, Outreach and Challenge Producer roles open the same way.
+  - Members get **one notification per threshold, ever** (`chapter_role_calls`). A chapter that dips below and comes back isn't announced again.
+  - Calls are checked when someone joins, when the panel is read, and daily. They need `chapter_roles` on too.
+- **Wording.** No "crew" in this feature's wording. `src/features/chapters/leadershipWording.test.ts` checks the en strings and the agreement.
+- **Tests.**
+  - `cloudflare/data/test/chapter-roles.test.mjs`, including the 403 checks and the audited approver.
+  - `src/features/chapters/chapterLeadership.ui.test.tsx`.
+  - They use made-up chapters only.
+
 ## The CI tests that hold it together
 
 | Test | What it fails on |

@@ -771,6 +771,14 @@
     "chapter_auto_join": {
       "label": "Chapter auto-join",
       "description": "When a member sets their place (or finishes sign-up with one), they join the most local chapter whose areas cover it: their city’s, else their state’s, else their country’s. A chapter that isn’t open yet is kept as a suggestion until it opens. They get a notice and can switch or leave in one click; leaving is never undone by a later move. Members who hide their location are never placed, and archived chapters never take anyone. Existing members aren’t moved: Admin has a read-only count of who would join. Starts off."
+    },
+    "chapter_roles": {
+      "label": "Chapter leadership",
+      "description": "Chapter leadership: four roles in each chapter, Chapter Producer (the chapter coordinator role), Events Producer, Outreach Producer and Challenge Producer, with titles you can rename in Admin, Chapters. Chapter members apply with a short note, their availability and the Chapter Leadership Agreement; only you approve or decline. Terms are 6 months with a reminder before they end, up to 2 people per role, and anyone can step down in one click. Off: the Chapter leadership panel and applications are hidden; coordinators stay as they are. Starts off."
+    },
+    "chapter_leadership_calls": {
+      "label": "Chapter leadership calls",
+      "description": "When a chapter reaches 15 active members (active in the last 90 days), its page says it is looking for a Chapter Producer, and its members get one notice. At 30, the Events, Outreach and Challenge Producer roles open the same way. One notice per threshold, ever. You can change both numbers in Admin, Chapters. Needs Chapter leadership on. Starts off."
     }
   },
   "spaceModules": {

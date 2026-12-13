@@ -93,6 +93,32 @@ export const NO_PLACEMENT: ChapterPlacement = Object.freeze({ joined: null, swit
 /** Chapter Rooms: the dry run (which Rooms the backfill would make) and what the backfill made. */
 export interface ChapterRoomPlan { on: boolean; chapters: { chapterId: string; name: string; moderators: number; members: number }[] }
 export interface ChapterRoomsMade { created: number }
+// Chapter leadership (switches chapter_roles and chapter_leadership_calls) --------------------------------------------
+
+export const LEADERSHIP_ROLES = ['chapter', 'events', 'outreach', 'challenge'] as const;
+export type LeadershipRole = (typeof LEADERSHIP_ROLES)[number];
+/** The titles the roles start with; the Super Admin can rename them (chapter_role_settings). A title left as it started
+ *  shows in the reader's language; a renamed one shows as written. */
+export const DEFAULT_ROLE_TITLES: Record<LeadershipRole, string> = {
+  chapter: 'Chapter Producer', events: 'Events Producer', outreach: 'Outreach Producer', challenge: 'Challenge Producer',
+};
+export interface LeadershipRoleState {
+  role: LeadershipRole; title: string; holders: { profileId: string; endsAt: string | null }[]; max: number;
+  /** "This chapter is looking for a Chapter Producer — step in?": the threshold is reached and nobody holds the role. */
+  call: boolean;
+}
+export interface ChapterLeadership { roles: LeadershipRoleState[]; pending: { id: string; role: LeadershipRole }[]; canApply: boolean; agreement: string }
+export interface LeadershipApplicationInput { role: LeadershipRole; why: string; availability: string; agreed: boolean }
+export interface LeadershipApplication {
+  id: string; chapterId: string; chapterName: string; chapterSlug: string; role: LeadershipRole; title: string; profileId: string;
+  name: string | null; handle: string | null; why: string; availability: string; status: 'pending' | 'approved' | 'declined' | 'withdrawn'; createdAt: string;
+}
+export interface LeadershipSettings {
+  titles: Record<LeadershipRole, string>; callProducerAt: number; callOthersAt: number; termMonths: number; perRole: number; remindDays: number;
+}
+export const DEFAULT_LEADERSHIP_SETTINGS: LeadershipSettings = {
+  titles: { ...DEFAULT_ROLE_TITLES }, callProducerAt: 15, callOthersAt: 30, termMonths: 6, perRole: 2, remindDays: 30,
+};
 
 export interface ChapterDetail extends Chapter {
   /** Members who joined, as the viewer may see them (none for visitors). */

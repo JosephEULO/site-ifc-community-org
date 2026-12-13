@@ -771,6 +771,14 @@
     "chapter_auto_join": {
       "label": "Adhésion automatique aux antennes",
       "description": "Quand un membre indique son lieu (ou termine son inscription avec un lieu), il rejoint l’antenne la plus locale dont les zones le couvrent : celle de sa ville, sinon de sa région, sinon de son pays. Une antenne pas encore ouverte reste une suggestion jusqu’à son ouverture. Il reçoit un avis et peut changer ou partir en un clic ; partir n’est jamais annulé par un déménagement ultérieur. Les membres qui masquent leur localisation ne sont jamais placés, et les antennes archivées n’accueillent personne. Les membres actuels ne sont pas déplacés : Admin a un décompte en lecture seule de qui rejoindrait. Désactivé au départ."
+    },
+    "chapter_roles": {
+      "label": "Direction des antennes",
+      "description": "Direction des antennes : quatre rôles dans chaque antenne, Producteur·rice d’antenne (le rôle de coordination de l’antenne), Producteur·rice des événements, de la communication et des défis, avec des titres que vous pouvez renommer dans Admin, Antennes. Les membres de l’antenne postulent avec une courte note, leurs disponibilités et l’Accord de direction de l’antenne ; vous seul approuvez ou refusez. Les mandats durent 6 mois avec un rappel avant la fin, jusqu’à 2 personnes par rôle, et chacun peut se retirer en un clic. Désactivé : le panneau de direction et les candidatures sont masqués ; les coordinateurs restent tels quels. Désactivé au départ."
+    },
+    "chapter_leadership_calls": {
+      "label": "Appels à la direction",
+      "description": "Quand une antenne atteint 15 membres actifs (actifs ces 90 derniers jours), sa page indique qu’elle cherche un·e Producteur·rice d’antenne, et ses membres reçoivent un avis. À 30, les rôles de Producteur·rice des événements, de la communication et des défis s’ouvrent de la même façon. Un avis par seuil, une seule fois. Vous pouvez changer les deux nombres dans Admin, Antennes. Nécessite la direction des antennes. Désactivé au départ."
     }
   },
   "spaceModules": {

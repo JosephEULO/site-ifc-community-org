@@ -296,7 +296,10 @@ export type NotificationKind = 'mention' | 'reply' | 'reaction' | 'report_outcom
   // invite_accepted or producer; the link is the crew's page (/crews/<slug>).
   | 'crew'
   // Chapter auto-join (Dec 13, 2026): you were placed in a chapter; detail is its name, the link the Chapters page.
-  | 'chapter_joined';
+  | 'chapter_joined'
+  // Chapter leadership (Dec 13, 2026): a leadership call (detail producer or others), and an application's answer or a
+  // term's reminder (detail approved:<role>, declined:<role> or renew:<role>:<date>).
+  | 'chapter_call' | 'chapter_role';
 
 export interface AppNotification {
   id: string;

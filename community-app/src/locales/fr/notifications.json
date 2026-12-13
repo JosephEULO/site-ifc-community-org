@@ -87,6 +87,11 @@
       "producer": "{{who}} vous a nommé producteur d’une équipe.",
       "other": "Du nouveau dans l’une de vos équipes."
     },
-    "chapterJoined": "Vous avez rejoint {{chapter}}. Changez ou partez quand vous voulez."
+    "chapterJoined": "Vous avez rejoint {{chapter}}. Changez ou partez quand vous voulez.",
+    "chapterCallProducer": "Votre antenne cherche un·e Producteur·rice d’antenne : partant·e ?",
+    "chapterCallOthers": "Votre antenne a ouvert les rôles de Producteur·rice des événements, de la communication et des défis : partant·e ?",
+    "chapterRoleApproved": "Vous êtes maintenant {{title}} de votre antenne.",
+    "chapterRoleDeclined": "Votre candidature pour {{title}} n’a pas été retenue cette fois.",
+    "chapterRoleRenew": "Votre mandat de {{title}} se termine le {{date}}. Postulez à nouveau pour le renouveler."
   }
 }
