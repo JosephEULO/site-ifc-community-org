@@ -2327,7 +2327,20 @@
     "guestsOn": "Guests can look around",
     "guestsOff": "Members only",
     "previewHere": "Preview here",
-    "guestModuleOff": "Guest preview is switched off, so guests see each chapter’s front page only."
+    "guestModuleOff": "Guest preview is switched off, so guests see each chapter’s front page only.",
+    "roomsTitle": "Rooms for chapters",
+    "roomsIntro": "New chapters get their own Room. Chapters made before that have none yet: check which ones, then create their Rooms. Chapters that already have a Room, and archived chapters, are left as they are.",
+    "roomsCheck": "Check chapters without a Room",
+    "roomsNone": "Every live chapter has a Room.",
+    "roomsWould_one": "{{n}} Room would be created:",
+    "roomsWould_other": "{{n}} Rooms would be created:",
+    "roomsListLabel": "Rooms to create",
+    "roomsLine": "{{name}}: {{moderators}} moderators, {{members}} members",
+    "roomsConfirm_one": "Create {{n}} Room",
+    "roomsConfirm_other": "Create {{n}} Rooms",
+    "roomsDone_one": "Created {{n}} Room.",
+    "roomsDone_other": "Created {{n}} Rooms.",
+    "roomsPreviewOnly": "Rooms are created by the data service. The preview only lists them."
   },
   "EmailSendersCard": {
     "title": "Email senders",

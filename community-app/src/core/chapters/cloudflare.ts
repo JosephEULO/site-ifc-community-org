@@ -140,3 +140,16 @@ export const dismissChapterPlacement: typeof Mock.dismissChapterPlacement = asyn
 /** One click: leave one chapter and join another. */
 export const switchChapter: typeof Mock.switchChapter = async (_claimed, fromId, toId) =>
   done(await call(`/chapters/${id(fromId)}/switch`, { body: { to: toId } }));
+
+/** Chapter Rooms: which Rooms the backfill would make (the Super Admin; writes nothing). */
+export const planChapterRooms: typeof Mock.planChapterRooms = async () => {
+  const r = await call<{ on: boolean; chapters: { chapter_id: string; name: string; moderators: number; members: number }[] }>('/chapters/rooms/backfill');
+  return r.ok && r.value
+    ? { on: Boolean(r.value.on), chapters: r.value.chapters.map((c) => ({ chapterId: c.chapter_id, name: c.name, moderators: Number(c.moderators), members: Number(c.members) })) }
+    : null;
+};
+/** Chapter Rooms: makes the missing Rooms (idempotent on the data service: chapters with a Room are skipped). */
+export const createChapterRooms: typeof Mock.createChapterRooms = async () => {
+  const r = await call<{ created: number }>('/chapters/rooms/backfill', { body: {} });
+  return r.ok ? { ok: true, value: { created: Number(r.value.created) } } : fail(r.error);
+};

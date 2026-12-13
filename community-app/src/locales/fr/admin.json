@@ -2327,7 +2327,20 @@
     "guestsOn": "Les invités peuvent parcourir",
     "guestsOff": "Membres seulement",
     "previewHere": "Voir ici",
-    "guestModuleOff": "L’aperçu invité est désactivé : les invités ne voient que la page d’accueil de chaque antenne."
+    "guestModuleOff": "L’aperçu invité est désactivé : les invités ne voient que la page d’accueil de chaque antenne.",
+    "roomsTitle": "Rooms des antennes",
+    "roomsIntro": "Les nouvelles antennes ont leur propre Room. Celles créées avant n’en ont pas encore : vérifiez lesquelles, puis créez leurs Rooms. Les antennes qui ont déjà un Room et les antennes archivées restent telles quelles.",
+    "roomsCheck": "Vérifier les antennes sans Room",
+    "roomsNone": "Chaque antenne active a un Room.",
+    "roomsWould_one": "{{n}} Room serait créé :",
+    "roomsWould_other": "{{n}} Rooms seraient créés :",
+    "roomsListLabel": "Rooms à créer",
+    "roomsLine": "{{name}} : {{moderators}} modérateurs, {{members}} membres",
+    "roomsConfirm_one": "Créer {{n}} Room",
+    "roomsConfirm_other": "Créer {{n}} Rooms",
+    "roomsDone_one": "{{n}} Room créé.",
+    "roomsDone_other": "{{n}} Rooms créés.",
+    "roomsPreviewOnly": "Les Rooms sont créés par le service de données. L’aperçu les liste seulement."
   },
   "EmailSendersCard": {
     "title": "Expéditeurs d’e-mails",

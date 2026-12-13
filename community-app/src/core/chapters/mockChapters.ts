@@ -12,7 +12,7 @@ import type { MockStill, Viewer } from '../types';
 import {
   CHAPTER_MODULE_IDS, areaLabel, areaProblems, canEditChapterPage, canInviteToChapter, canJoinChapter, canManageChapters, canSeeChapter,
   chapterProblems, chapterStill, placeInArea, takesPartIn,
-  NO_PLACEMENT, type Chapter, type ChapterAccess, type ChapterPlacement, type ChapterArea, type ChapterDetail, type ChapterDraft, type ChapterLanguage, type ChapterModuleId,
+  NO_PLACEMENT, type Chapter, type ChapterAccess, type ChapterPlacement, type ChapterRoomPlan, type ChapterRoomsMade, type ChapterArea, type ChapterDetail, type ChapterDraft, type ChapterLanguage, type ChapterModuleId,
 } from './types';
 
 interface Row {
@@ -349,4 +349,22 @@ export async function switchChapter(v: Viewer, fromId: string, toId: string): Pr
   if (!canJoinChapter(v, toChapter(target, v), on())) return no(t('core:Chapters.areaOnly'));
   await leaveChapter(v, fromId);
   return joinChapter(v, toId);
+}
+
+// Chapter Rooms: the data service makes them (src/modules/chapters.js). The preview lists the chapters without a Space
+// the same way, and says the Rooms are made by the data service.
+export async function planChapterRooms(v: Viewer): Promise<ChapterRoomPlan | null> {
+  if (!canManageChapters(v)) return null;
+  return {
+    on: adminStore.isModuleOn('chapter_rooms'),
+    chapters: ordered().filter((r) => !r.spaceId).map((r) => {
+      const coords = coordinators.filter((c) => c.chapterId === r.id).map((c) => c.profileId);
+      const people = new Set([...coords, ...members.filter((m) => m.chapterId === r.id).map((m) => m.profileId)]);
+      return { chapterId: r.id, name: r.name, moderators: coords.length, members: people.size };
+    }),
+  };
+}
+export async function createChapterRooms(v: Viewer): Promise<WriteResult<ChapterRoomsMade>> {
+  if (!canManageChapters(v)) return no(t('core:Chapters.adminModules'));
+  return no(t('admin:Chapters.roomsPreviewOnly'));
 }

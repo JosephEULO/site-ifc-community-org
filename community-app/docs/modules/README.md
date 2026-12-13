@@ -133,6 +133,7 @@ A feature under **chapters**. It starts **on** (the owner approved Rooms for eve
 - **Existing chapters:**
   - `GET /chapters/rooms/backfill` (Super Admin) is a **dry run**. It lists each live chapter without a Room, with the Room it would make and its moderator and member counts. It writes nothing.
   - `POST /chapters/rooms/backfill` makes them. It is **idempotent**: chapters that already have a `space_id` are skipped, and each link is only written while the chapter still has none. Archived chapters (the NYC chapter among them) are left alone. Each Room is logged ("Created the Room for the X chapter").
+- **In Admin › Chapters**, "Rooms for chapters" runs the same two steps with one click each: **Check chapters without a Room** shows the dry run (each Room with its moderator and member counts), and **Create n Rooms** runs the backfill. Super Admin only. Shown while `chapter_rooms` is on.
 - **The preview** (mock backend) doesn't make Rooms; the data service does.
 - **Tests.** `cloudflare/data/test/chapter-rooms.test.mjs`, with made-up chapters only.
 
