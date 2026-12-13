@@ -87,3 +87,26 @@ test('GET /admin/modules/catalog: Super Admin only; each switch with its group, 
   const pub = (await w.call('/modules')).body;
   assert.deepEqual(pub.find((m) => m.id === 'signin_linking'), { id: 'signin_linking', enabled: false });
 });
+
+test('catalog levels: codes, parents, core areas; a feature is effective only while its parent is on; connectors say what needs setup', async () => {
+  const r = (await w.call('/admin/modules/catalog', { token: admin })).body;
+  assert.deepEqual(r.levels, ['core', 'module', 'feature', 'connector', 'app', 'lab']);
+  assert.ok(r.core.some((c) => c.id === 'core_signin' && c.code === 'K-SIGNIN'));
+  const by = (body) => new Map(body.modules.map((m) => [m.id, m]));
+  let m = by(r);
+  assert.deepEqual([m.get('chat_photos').level, m.get('chat_photos').parent, m.get('chat_photos').code], ['feature', 'messages', 'F-CHAT-PHOTOS']);
+  // No Turnstile keys in this test Worker: it needs setup. Apple isn't set up either.
+  assert.equal(m.get('turnstile').needsSetup, true);
+  assert.equal(m.get('signin_apple').needsSetup, true);
+  assert.equal(m.get('messages').needsSetup, false);
+  // chat_photos switched on, but Messages off: not effective.
+  await w.call('/admin/modules/chat_photos', { method: 'POST', token: admin, body: { on: true } });
+  await w.call('/admin/modules/messages', { method: 'POST', token: admin, body: { on: false } });
+  m = by((await w.call('/admin/modules/catalog', { token: admin })).body);
+  assert.deepEqual([m.get('chat_photos').on, m.get('chat_photos').effective], [true, false]);
+  await w.call('/admin/modules/messages', { method: 'POST', token: admin, body: { on: true } });
+  m = by((await w.call('/admin/modules/catalog', { token: admin })).body);
+  assert.equal(m.get('chat_photos').effective, true);
+  // A feature under a core area follows only its own switch.
+  assert.equal(m.get('signin_linking').effective, m.get('signin_linking').on);
+});

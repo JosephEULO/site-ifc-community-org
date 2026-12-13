@@ -407,7 +407,7 @@
       "description": "Descontos de negócios locais e locadoras de equipamento, exibições só para membros e outros benefícios que a equipe lista, cada um com um código ou link. Só para membros."
     },
     "member_score": {
-      "label": "{{name}}",
+      "label": "Pontuação de atividade {{name}}",
       "description": "Uma pontuação de atividade privada para cada membro, no próprio perfil e na página inicial, com o detalhamento e dicas para aumentá-la. Só o membro vê a sua: mais ninguém, e sem rankings. Pessoas de demonstração e contas de IA nunca contam. Começa desligado."
     },
     "turnstile": {
@@ -455,7 +455,7 @@
       "description": "Capítulos locais, cada um com seu próprio site: New York City, New Jersey, Chicago, Philadelphia, Orlando, Las Vegas, London, Paris, Bangkok e Brazil. Cada um começa fechado. Desligar esconde os capítulos; nada é apagado."
     },
     "independent_crews": {
-      "label": "indie crews",
+      "label": "Indie crews",
       "description": "Equipes fixas de membros que fazem projetos e desafios de cinema juntos, listados pela função de cada um. Qualquer membro pode pedir para criar uma equipe; ela só aparece depois que você aprova em Admin, Equipes, o que abre seu grupo privado. As equipes listam equipamento, locações, recursos e objetos de cena, e compartilham um calendário. Uma equipe escreve onde tem base ou trabalha remotamente; não tem capítulo. Descobrir mostra equipes perto de um membro (pela cidade do perfil, nunca a localização do aparelho) e equipes procurando pessoas como ele. Começa desativado: só você vê as equipes até ativar."
     },
     "ai_failover": {
@@ -575,15 +575,15 @@
       "description": "No computador, as conversas recentes ficam numa coluna de bolhas com foto na borda direita, com não lidas, um +N para o resto, o botão da janela de chat e Nova mensagem. Um clique abre uma pequena janela de chat fixa embaixo; até três ficam abertas lado a lado, cada uma pode ser minimizada para a bolha ou fechada, e elas ficam no lugar enquanto os membros navegam. Cada janela mostra divisores de data, prévias de links, emojis e um botão de coração ao lado da caixa Aa. No celular fica a janela de chat com abas. Começa desligado."
     },
     "chat_photos": {
-      "label": "Fotos nas mensagens",
+      "label": "Enviar fotos nas mensagens",
       "description": "Um botão de foto nas janelas de chat fixo no computador. Os membros enviam imagens (só imagens, até 10 MB), guardadas em privado para que só as duas pessoas da conversa as vejam. Precisa do chat fixo no computador e da atualização do banco de dados de fotos no chat. Começa desligado."
     },
     "message_reactions": {
-      "label": "Reações às mensagens",
+      "label": "Reações nas mensagens",
       "description": "Os membros reagem a uma mensagem no chat fixo com um de seis emojis (coração, joinha, risada, surpresa, tristeza, fogo). As contagens aparecem sob a mensagem; toque de novo na sua reação para tirá-la. Precisa do chat fixo no computador e da atualização do banco de dados de fotos no chat. Começa desligado."
     },
     "read_receipts": {
-      "label": "Foto de visto",
+      "label": "Confirmações de leitura",
       "description": "No chat fixo, a pequena foto do outro membro aparece sob a sua última mensagem quando ele a lê, como o ponto de visto do Facebook. Usa a hora de leitura que as conversas já guardam; não aparece para o guia de IA. Precisa do chat fixo no computador. Começa desligado."
     },
     "messenger_notifications_help": {

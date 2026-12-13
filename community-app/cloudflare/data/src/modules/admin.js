@@ -7,6 +7,7 @@
 import { MODULE_CATALOG } from '../moduleCatalog.js';
 import { anyone, superAdmin } from '../policies.js';
 import { serviceModuleReady } from './services.js';
+import { appleSetUp } from './signinMore.js';
 import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { demoOn, loadProfileRow } from '../profiles.js';
@@ -63,10 +64,25 @@ async function moduleSwitches({ env }) {
 async function moduleCatalog({ env }) {
   const { results } = await env.DB.prepare('select id, enabled from community_modules').all();
   const rows = new Map(results.map((r) => [r.id, r.enabled === 1]));
+  const on = (id) => (rows.has(id) ? rows.get(id) : MODULE_CATALOG.modules.find((m) => m.id === id)?.defaultOn ?? true);
+  const byId = new Map(MODULE_CATALOG.modules.map((m) => [m.id, m]));
+  // A feature counts only while its parent does (core areas are always on). Shown, not enforced, here.
+  const effective = (id, seen = 0) => {
+    const m = byId.get(id);
+    if (!m) return true; // a core area
+    return on(id) && (!m.parent || seen > 5 || effective(m.parent, seen + 1));
+  };
   return json({
-    groups: MODULE_CATALOG.groups,
-    modules: MODULE_CATALOG.modules.map((m) => ({ ...m, on: rows.has(m.id) ? rows.get(m.id) : m.defaultOn, set: rows.has(m.id) })),
+    levels: MODULE_CATALOG.levels, groups: MODULE_CATALOG.groups, core: MODULE_CATALOG.core,
+    modules: MODULE_CATALOG.modules.map((m) => ({ ...m, on: on(m.id), set: rows.has(m.id), effective: effective(m.id), needsSetup: needsSetup(env, m.id) })),
   });
+}
+
+/** A connector whose keys or settings aren't saved in Cloudflare yet (it can't be switched on until they are). */
+function needsSetup(env, id) {
+  if (SERVICE_MODULE_KEYS[id]) return !serviceModuleReady(env, id);
+  if (id === 'signin_apple') return !appleSetUp(env);
+  return false;
 }
 
 /** private.service_module_keys and the words of private.guard_service_module. */
