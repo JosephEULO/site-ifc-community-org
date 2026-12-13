@@ -1339,7 +1339,7 @@ export function setCommunityModule(claimed: Viewer, id: CommunityModuleId, on: b
     return delay({ ok: false, errors: [SERVICE_MODULE_NEEDS[id as ServiceModuleId]] });
   }
   adminStore.setModule(id, on);
-  adminStore.log({ actorId: admin.actorId, area: 'module', summary: `Turned ${on ? 'on' : 'off'} ${def.label}`, detail: 'Community-wide' });
+  adminStore.log({ actorId: admin.actorId, area: 'module', summary: `Turned ${on ? 'on' : 'off'} ${def.label}`, detail: 'Community-wide', before: { module: id, on: !on }, after: { module: id, on } });
   return delay({ ok: true, value: true });
 }
 

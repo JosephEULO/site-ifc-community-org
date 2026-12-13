@@ -20,6 +20,7 @@ import { ruleWords, tierLabel } from './adminFormat';
 import { fmtList, fmtNumber, useT } from '@/core/i18n';
 import { LanguagesAdmin } from '@/features/languages/LanguagesAdmin';
 import { SweatEquityLinkSetting } from '@/features/projects/SweatEquityLinkSetting';
+import { LevelView, RecentView, StatusView, ViewByToggle, useModulesView } from './ModulesViews';
 
 type ModuleSetting = { id: CommunityModuleId; label: string; description: string; on: boolean };
 
@@ -31,6 +32,7 @@ export function ModulesPanel() {
   const { data } = useQuery({ queryKey: ['admin-settings', account.id, version], queryFn: () => getAdminSettings(viewer), placeholderData: keepPreviousData });
   const community = useAdminMutation(({ id, on }: { id: CommunityModuleId; on: boolean }) => setCommunityModule(viewer, id, on));
   const perSpace = useAdminMutation(({ spaceId, id, on }: { spaceId: string; id: SpaceModuleId; on: boolean }) => setSpaceModule(viewer, spaceId, id, on));
+  const [view, setView] = useModulesView(account.id);
 
   if (!data) return <Skeleton className="h-64" />;
   const errors = [...community.errors, ...perSpace.errors];
@@ -38,12 +40,12 @@ export function ModulesPanel() {
   // Grouped menu (Joey, 2026-11-28): the switches in groups, each with a switch for the whole group (core/modules/groups.ts).
   const grouped = data.modules.find((m) => m.id === 'grouped_menu')?.on ?? false;
   /** One switch's row. `held`: its group is off, so the switch keeps its setting and can't be changed until the group is on. */
-  const renderRow = (m: ModuleSetting, held = false) => {
+  const renderRow = (m: ModuleSetting, held = false, extra?: ReactNode) => {
     const label = t(`modules.${m.id}.label`, { defaultValue: m.label, name: MEMBER_SCORE_NAME });
     return (
       <li key={m.id} className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 py-4">
         <div className={clsx('min-w-0 flex-1 break-words', held && 'opacity-60')}>
-          <p className="font-medium">{label}</p>
+          <p className="font-medium">{label}{extra}</p>
           <p id={`mod-${m.id}`} className="mt-0.5 text-sm text-muted">{t(`modules.${m.id}.description`, { defaultValue: m.description, name: MEMBER_SCORE_NAME })}</p>
         </div>
         <div className="flex shrink-0 flex-col items-end gap-2">
@@ -62,7 +64,11 @@ export function ModulesPanel() {
       <Card as="section" className="p-6">
         <h2 className="font-display text-3xl">{t('ModulesPanel.communityTitle')}</h2>
         <p className="mt-1 text-sm text-muted">{t('ModulesPanel.communityIntro')}</p>
-        {grouped ? (
+        <ViewByToggle view={view} onChange={setView} />
+        {view === 'level' ? <LevelView modules={data.modules} renderRow={renderRow} />
+          : view === 'status' ? <StatusView modules={data.modules} renderRow={renderRow} />
+          : view === 'recent' ? <RecentView viewer={viewer} modules={data.modules} pending={community.pending} onUndo={(id, on) => community.run({ id, on })} />
+          : grouped ? (
           <GroupedModules modules={data.modules} renderRow={renderRow} pending={community.pending} onGroup={(id, on) => community.run({ id, on })} />
         ) : (
           <ul className="mt-4 divide-y divide-line">

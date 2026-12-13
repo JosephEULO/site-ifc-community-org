@@ -88,7 +88,9 @@ function show(v: unknown): string {
 /** The old and new values of an admin edit, one line per field, behind a toggle. */
 function BeforeAfter({ before, after }: { before?: Record<string, unknown> | null; after?: Record<string, unknown> | null }) {
   const { t } = useT('admin');
-  const keys = [...new Set([...Object.keys(before ?? {}), ...Object.keys(after ?? {})])];
+  // Fields that didn't change (such as which module a switch line is about) add nothing here.
+  const keys = [...new Set([...Object.keys(before ?? {}), ...Object.keys(after ?? {})])]
+    .filter((k) => !(before && after && k in before && k in after && JSON.stringify(before[k]) === JSON.stringify(after[k])));
   if (!keys.length) return null;
   return (
     <details className="mt-1 text-xs">

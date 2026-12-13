@@ -25,6 +25,7 @@ export const getAdminOverview: typeof mock.getAdminOverview = BACKEND === 'cloud
   : BACKEND === 'supabase' ? async () => null : mock.getAdminOverview;
 export const getPlacesOverview: typeof mock.getPlacesOverview = BACKEND === 'cloudflare' ? cfOverview.getPlacesOverview
   : BACKEND === 'supabase' ? async () => null : mock.getPlacesOverview;
+export { getModuleChanges, getModuleSetup, type ModuleChange } from './moduleChanges';
 /** The functions that answer from Cloudflare, for the coverage check (cloudflareCoverage.test.ts). */
 export const MOVED_TO_CLOUDFLARE = new Set(Object.keys(cf));
 

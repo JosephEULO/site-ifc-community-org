@@ -78,6 +78,33 @@ async function moduleCatalog({ env }) {
   });
 }
 
+/**
+ * Admin > Modules, "Recently changed": the last 50 community switch changes (audit area 'module'), newest first, with
+ * who made each. Older rows have no structured after, so their "Turned on/off <id>" summary is read instead; rows that
+ * aren't a switch change (who can use a module) are skipped.
+ */
+async function moduleChanges({ env }) {
+  const { results } = await env.DB.prepare(`select id, coalesce(at, created_at) as at, summary, after, actor_id from audit_log
+    where area = 'module' order by coalesce(at, created_at) desc, id desc limit 80`).all();
+  const known = new Set(MODULE_CATALOG.modules.map((m) => m.id));
+  const rows = [];
+  for (const r of results) {
+    const after = parse(r.after);
+    let id = after && typeof after === 'object' ? after.module : null, on = after && typeof after === 'object' ? after.on : null;
+    if (typeof id !== 'string' || typeof on !== 'boolean') {
+      const m = /^Turned (on|off) ([a-z][a-z0-9_]*)$/.exec(String(r.summary || ''));
+      if (!m) continue;
+      on = m[1] === 'on'; id = m[2];
+    }
+    if (!known.has(id)) continue;
+    rows.push({ id: r.id, at: r.at, module: id, on, actorId: r.actor_id });
+    if (rows.length === 50) break;
+  }
+  const people = await byIds(env, 'select id, display_name from profiles where id in ({ids})', rows.map((r) => r.actorId).filter(Boolean));
+  const names = new Map(people.map((p) => [p.id, p.display_name]));
+  return json(rows.map(({ actorId, ...r }) => ({ ...r, actor: actorId ? { id: actorId, name: names.get(actorId) ?? null } : null })));
+}
+
 /** A connector whose keys or settings aren't saved in Cloudflare yet (it can't be switched on until they are). */
 function needsSetup(env, id) {
   if (SERVICE_MODULE_KEYS[id]) return !serviceModuleReady(env, id);
@@ -122,7 +149,7 @@ async function setCommunityModule({ env, actor, params, request }) {
         on conflict (id) do update set enabled = excluded.enabled, updated_at = excluded.updated_at`).bind(id, next ? 1 : 0, nowIso()),
     ];
     if (next !== was) {
-      out.push(auditStatement(env, actor.id, 'module', `${next ? 'Turned on ' : 'Turned off '}${id}`));
+      out.push(auditStatement(env, actor.id, 'module', `${next ? 'Turned on ' : 'Turned off '}${id}`, { before: { module: id, on: was }, after: { module: id, on: next } }));
       if (id === 'demo_content') {
         out.push(env.DB.prepare('update guides set guide_on = ?1, updated_at = ?2 where exists (select 1 from profiles p where p.id = guides.profile_id and p.is_demo = 1)')
           .bind(next ? 1 : 0, nowIso()));
@@ -654,6 +681,7 @@ async function viewAsEnd({ env, actor, request }) {
 export const adminRoutes = [
   { method: 'GET', path: '/modules', module: 'admin', allow: anyone, handler: moduleSwitches },
   { method: 'GET', path: '/admin/modules/catalog', module: 'admin', allow: superAdmin, handler: moduleCatalog },
+  { method: 'GET', path: '/admin/modules/changes', module: 'admin', allow: superAdmin, handler: moduleChanges },
   { method: 'GET', path: '/admin/settings', module: 'admin', allow: superAdmin, handler: adminSettings },
   { method: 'POST', path: '/admin/modules/:id', module: 'admin', allow: superAdmin, handler: setCommunityModule },
   { method: 'GET', path: '/module-access', module: 'admin', allow: anyone, handler: moduleAccessRules },

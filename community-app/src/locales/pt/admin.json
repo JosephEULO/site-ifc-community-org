@@ -203,6 +203,56 @@
     "filmmaker": "Filmmaker",
     "studio": "Studio"
   },
+  "ModulesViews": {
+    "viewBy": "Ver por",
+    "views": {
+      "menu": "Grupo do menu",
+      "level": "Nível",
+      "status": "Estado",
+      "recent": "Mudanças recentes"
+    },
+    "levels": {
+      "core": "Base",
+      "module": "Módulos",
+      "feature": "Recursos",
+      "connector": "Conectores",
+      "app": "Apps",
+      "lab": "Lab"
+    },
+    "levelHints": {
+      "core": "Sempre ligadas, sem chave. Os recursos que pertencem a elas aparecem abaixo.",
+      "module": "Grandes áreas do site, cada uma com os recursos menores que pertencem a ela.",
+      "feature": "Chaves menores dentro de um módulo.",
+      "connector": "Serviços externos que precisam de chaves ou configurações salvas antes de serem ligados.",
+      "app": "Sites satélites gerenciados daqui.",
+      "lab": "Experimentos e novos visuais. Desligados até você testar."
+    },
+    "core": {
+      "core_signin": "Login",
+      "core_profiles": "Perfis e contas",
+      "core_feed": "Início",
+      "core_spaces": "Espaços",
+      "core_guides": "Guias",
+      "core_admin": "Admin"
+    },
+    "featuresOf": "Recursos de {{name}}",
+    "parentOff": "Não tem efeito enquanto {{parent}} estiver desligado.",
+    "status": {
+      "on": "Ligado",
+      "off": "Desligado",
+      "needsSetup": "Falta configurar",
+      "none": "Nenhum."
+    },
+    "recent": {
+      "loading": "Carregando mudanças recentes…",
+      "empty": "Nenhuma chave foi mudada ainda.",
+      "someone": "Alguém",
+      "turnedOn": "{{who}} ligou {{module}}",
+      "turnedOff": "{{who}} desligou {{module}}",
+      "undo": "Desfazer",
+      "undoLabel": "Desfazer a mudança em {{module}}"
+    }
+  },
   "ModulesPanel": {
     "communityTitle": "Módulos da comunidade",
     "communityIntro": "Desativar um módulo o esconde para todos e mantém todo o seu conteúdo. Início, Salas, a prévia do Lab e Administração estão sempre ativos. “Quem pode usar” define quais níveis têm cada módulo; você sempre tem acesso total.",

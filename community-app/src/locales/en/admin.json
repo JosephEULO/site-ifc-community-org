@@ -203,6 +203,56 @@
     "filmmaker": "Filmmaker",
     "studio": "Studio"
   },
+  "ModulesViews": {
+    "viewBy": "View by",
+    "views": {
+      "menu": "Menu group",
+      "level": "Level",
+      "status": "Status",
+      "recent": "Recently changed"
+    },
+    "levels": {
+      "core": "Core",
+      "module": "Modules",
+      "feature": "Features",
+      "connector": "Connectors",
+      "app": "Apps",
+      "lab": "Lab"
+    },
+    "levelHints": {
+      "core": "Always on, no switch. Features that belong to them are listed underneath.",
+      "module": "Big areas of the site, each with the smaller features that belong to it.",
+      "feature": "Smaller switches inside a module.",
+      "connector": "Outside services that need keys or settings saved before they can be turned on.",
+      "app": "Satellite sites run from here.",
+      "lab": "Experiments and new looks. Off until you try them."
+    },
+    "core": {
+      "core_signin": "Sign-in",
+      "core_profiles": "Profiles and accounts",
+      "core_feed": "Home feed",
+      "core_spaces": "Spaces",
+      "core_guides": "Guides",
+      "core_admin": "Admin"
+    },
+    "featuresOf": "Features of {{name}}",
+    "parentOff": "Has no effect while {{parent}} is off.",
+    "status": {
+      "on": "On",
+      "off": "Off",
+      "needsSetup": "Needs setup",
+      "none": "None."
+    },
+    "recent": {
+      "loading": "Loading recent changes…",
+      "empty": "No switch has been changed yet.",
+      "someone": "Someone",
+      "turnedOn": "{{who}} turned on {{module}}",
+      "turnedOff": "{{who}} turned off {{module}}",
+      "undo": "Undo",
+      "undoLabel": "Undo the change to {{module}}"
+    }
+  },
   "ModulesPanel": {
     "communityTitle": "Community modules",
     "communityIntro": "Switching a module off hides it for everyone and keeps all of its content. Home, Rooms, the Lab preview and Admin are always on. \"Who can use it\" sets which tiers get each module; you always have full use.",
