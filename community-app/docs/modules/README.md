@@ -74,7 +74,7 @@ The same views appear on both sites. The choice is remembered per browser.
 4. **Recently changed:** who switched what and when, with Undo. Undo uses the same audited route.
 5. **Not on** *(coming next)*: every switch that is not effectively on, and why.
 
-## App switches (`app_*`, arriving with PR #46)
+## App switches (`app_*`)
 
 Satellite sites (festivals, member cards, Studio, IndieMDb) each have an `app_*` switch at level `app`. While one is off, the data service refuses requests that come from that app's origin with `403 app_off` (`cloudflare/data/src/apps.js`). Calls made server-to-server carry no Origin, so they need an explicit identifying header. That is a follow-up.
 

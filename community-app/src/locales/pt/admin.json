@@ -501,6 +501,22 @@
       "label": "Selo Luminary",
       "description": "O selo mais alto, Luminary: um louro dourado de festival em volta de uma estrela, ganho na primeira vez que o SparkScore de um membro chega a 100 e mantido mesmo se a pontuação cair depois. Aparece em Seus selos (em cinza, com como ganhá-lo, até lá) e no perfil do membro quando ele o fixa; ao tocar, abre uma janela que diz o que significa e quando foi ganho. Também precisa de Selos e do SparkScore ligados. Começa desligado: enquanto estiver desligado, ninguém o ganha."
     },
+    "app_festivals": {
+      "label": "Site de festivais",
+      "description": "O site de festivais (festivals.theindiefilmcollective.org) faz o login dos membros e lê dados da comunidade. Ligado por padrão. Desligado: o serviço de dados recusa todas as chamadas desse site (que pode avisar que está desligado); nada é apagado."
+    },
+    "app_member_cards": {
+      "label": "Site de cartões de membro",
+      "description": "O site de cartões (card.theindiefilmcollective.org) faz o login dos membros e mostra seus cartões. Ligado por padrão. Desligado: o serviço de dados recusa todas as chamadas desse site; nada é apagado."
+    },
+    "app_studio": {
+      "label": "Site do Studio",
+      "description": "O fluxo de produção do Studio (studio.theindiefilmcollective.org) faz o login dos membros pela comunidade. Ligado por padrão. Desligado: o serviço de dados recusa todas as chamadas desse site; nada é apagado."
+    },
+    "app_indiemdb": {
+      "label": "Site do IndieMDb",
+      "description": "O banco de dados de filmes IndieMDb. Ligado por padrão. Ele ainda não chama o serviço de dados, então esta chave não tem efeito até que chame; aí, desligada recusa todas as chamadas desse site."
+    },
     "front_site": {
       "label": "Painel do site público",
       "description": "Administração, Site público: um interruptor para cada seção do site público (www.theindiefilmcollective.org), de Nosso propósito a Participe. Desligar só esconde o painel; o site público mantém as últimas escolhas salvas. Começa ligado."
