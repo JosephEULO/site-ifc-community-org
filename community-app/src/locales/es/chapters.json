@@ -362,5 +362,6 @@
     "takeOutLabel": "Sacar {{title}} del total del capítulo",
     "countLabel": "Contar {{title}} para el capítulo",
     "previewOnly": "Los retos entre capítulos funcionan en el servicio de datos; la vista previa no muestra tabla."
-  }
+  },
+  "changePicture": "Cambiar imagen"
 }

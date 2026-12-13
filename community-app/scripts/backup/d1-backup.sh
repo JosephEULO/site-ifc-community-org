@@ -29,6 +29,10 @@
 # production export pauses the live site's database for its duration: a few seconds at today's size.
 #   WRANGLER                 wrangler command (default: wrangler on PATH). The workflow points it at 4.165.0.
 #   DRY_RUN=1                export, check and gzip only; print what would be uploaded and deleted, change nothing.
+#   FORCE=1                  take a copy even if today's (UTC) copy of this database is already in R2. Without it a
+#                            second run the same day (the Worker's 07:37 dispatch and GitHub's own schedule can both
+#                            fire) finds today's complete copy and stops before exporting, so production isn't paused
+#                            twice.
 set -euo pipefail
 umask 077
 
@@ -67,6 +71,23 @@ mkdir -p "$out"
 # downloads the whole database for an hour.
 show_log() { grep -v -i -E 'https?://|signed' "$1" | sed -e 's/[[:cntrl:]]\[[0-9;]*[A-Za-z]//g' || true; }
 
+export AWS_ACCESS_KEY_ID="${R2_ACCESS_KEY_ID:-}" AWS_SECRET_ACCESS_KEY="${R2_SECRET_ACCESS_KEY:-}" AWS_DEFAULT_REGION=auto
+s3=(aws s3 --endpoint-url "https://$CLOUDFLARE_ACCOUNT_ID.r2.cloudflarestorage.com" --only-show-errors)
+
+# Already backed up today? A complete copy (the dump and SHA256SUMS) of this database dated today (UTC) means done.
+if [ "$DRY_RUN" != "1" ] && [ "${FORCE:-0}" != "1" ]; then
+  today="$(date -u +%Y-%m-%d)"
+  while read -r dir; do
+    if [[ "$dir" =~ ^$DB-${today}T[0-9]{4}Z/$ ]]; then
+      files="$("${s3[@]}" ls "s3://$BUCKET/$PREFIX/$dir" 2>/dev/null | awk '{ print $NF }' | grep -c -x -E "$DB\.sql\.gz|SHA256SUMS" || true)"
+      if [ "$files" = 2 ]; then
+        echo "Today's copy of $DB is already in R2 ($PREFIX/$dir): nothing to do. Set FORCE=1 to take another."
+        exit 0
+      fi
+    fi
+  done < <("${s3[@]}" ls "s3://$BUCKET/$PREFIX/" 2>/dev/null | awk '$1 == "PRE" { print $2 }' || true)
+fi
+
 echo "1. Exporting $DB (remote, read only)"
 if ! (cd "$work" && WRANGLER_SEND_METRICS=false "${WRANGLER_CMD[@]}" d1 export "$DB" --remote --output "$out/$DB.sql" \
       > "$work/wrangler.log" 2>&1 < /dev/null); then
@@ -87,8 +108,6 @@ gzip -t "$sql.gz"
 (cd "$out" && sha256sum "$DB.sql.gz" > SHA256SUMS)
 echo "Export: $tables tables, $inserts row statements, $(du -h "$sql.gz" | cut -f1) compressed"
 
-export AWS_ACCESS_KEY_ID="${R2_ACCESS_KEY_ID:-}" AWS_SECRET_ACCESS_KEY="${R2_SECRET_ACCESS_KEY:-}" AWS_DEFAULT_REGION=auto
-s3=(aws s3 --endpoint-url "https://$CLOUDFLARE_ACCOUNT_ID.r2.cloudflarestorage.com" --only-show-errors)
 dest="s3://$BUCKET/$PREFIX/$name/"
 
 if [ "$DRY_RUN" = "1" ]; then

@@ -1,4 +1,5 @@
 // Accounts, sessions, hand-offs, request limits and the code email.
+import { isAllowedOrigin } from '../origins.js';
 import { sha256Hex } from '../actor.js';
 import { randomToken, keyedHash } from './crypto.js';
 import { moduleOn } from '../modules.js';
@@ -130,6 +131,18 @@ export async function createHandoff(env, profileId, isNew) {
 // Join's Terms box is ticked). Only then may a sign-in with an unknown account make one.
 export function joinIntent(redirectTo) {
   try { return new URL(redirectTo).searchParams.get('join') === '1'; } catch { return false; }
+}
+
+/** allowedRedirect, or a live chapter's own site (origins.js). */
+export async function allowedRedirectFor(env, value) {
+  const listed = allowedRedirect(env, value);
+  if (listed) return listed;
+  try {
+    const u = new URL(value);
+    if (u.username || u.password || !(await isAllowedOrigin(env, u.origin))) return null;
+    u.hash = '';
+    return u.toString();
+  } catch { return null; }
 }
 
 export function allowedRedirect(env, value) {

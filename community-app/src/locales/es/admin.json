@@ -2372,7 +2372,11 @@
     "roomsConfirm_other": "Crear {{n}} Rooms",
     "roomsDone_one": "Se creó {{n}} Room.",
     "roomsDone_other": "Se crearon {{n}} Rooms.",
-    "roomsPreviewOnly": "Los Rooms los crea el servicio de datos. La vista previa solo los muestra."
+    "roomsPreviewOnly": "Los Rooms los crea el servicio de datos. La vista previa solo los muestra.",
+    "coverButton": "Portada",
+    "pictureButton": "Imagen",
+    "subdomainLive": "Subdominio conectado",
+    "subdomainNotYet": "Subdominio aún sin conectar"
   },
   "EmailSendersCard": {
     "title": "Remitentes de correo",

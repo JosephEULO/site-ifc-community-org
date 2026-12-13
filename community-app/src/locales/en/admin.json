@@ -2372,7 +2372,11 @@
     "roomsConfirm_other": "Create {{n}} Rooms",
     "roomsDone_one": "Created {{n}} Room.",
     "roomsDone_other": "Created {{n}} Rooms.",
-    "roomsPreviewOnly": "Rooms are created by the data service. The preview only lists them."
+    "roomsPreviewOnly": "Rooms are created by the data service. The preview only lists them.",
+    "coverButton": "Cover",
+    "pictureButton": "Picture",
+    "subdomainLive": "Subdomain connected",
+    "subdomainNotYet": "Subdomain not connected yet"
   },
   "EmailSendersCard": {
     "title": "Email senders",

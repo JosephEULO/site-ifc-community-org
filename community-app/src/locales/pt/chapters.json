@@ -362,5 +362,6 @@
     "takeOutLabel": "Tirar {{title}} do total do capítulo",
     "countLabel": "Contar {{title}} para o capítulo",
     "previewOnly": "Os desafios entre capítulos rodam no serviço de dados; a prévia não mostra ranking."
-  }
+  },
+  "changePicture": "Trocar imagem"
 }

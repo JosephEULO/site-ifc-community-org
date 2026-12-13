@@ -11,7 +11,7 @@
 //
 // Switch independent_crews starts off, and a missing row also reads as off: while it's off only the Super Admin sees
 // crews, and nothing else changes. D1 has no row security, so every rule is checked here.
-import { member, superAdmin } from '../policies.js';
+import { member, superAdmin, ownsOrSuperAdmin, superAdminPasses } from '../policies.js';
 import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { notifyStatements } from '../notify.js';
@@ -706,7 +706,7 @@ async function changeGear({ env, actor, request, params }) {
       if (!(leads(v, m) || g.owner_id === v.id || g.out_to === v.id)) refuse('Only whoever has it, its owner, the Producer or a Co-lead can sign it back in.');
       await env.DB.prepare("update crew_gear set out_to = null, out_for = '', out_at = null where id = ?1").bind(g.id).run();
     } else if (action === 'edit') {
-      if (g.owner_id !== v.id) refuse('Only whoever offered the gear can change it.');
+      if (!ownsOrSuperAdmin(v, g.owner_id)) refuse('Only whoever offered the gear can change it.');
       const item = clean(d.item);
       if (chars(item) < 1 || chars(item) > CREW_LIMITS.item) refuse(`Name the gear in up to ${CREW_LIMITS.item} characters.`);
       await env.DB.prepare('update crew_gear set item = ?2, notes = ?3 where id = ?1').bind(g.id, item, cappedText(d.notes, CREW_LIMITS.notes, 'notes')).run();
@@ -722,7 +722,7 @@ async function addAreaItem({ env, actor, request, params }) {
     const d = await readJson(request);
     const v = await viewerOf(env, actor);
     const { c, m } = await openCrew(env, v, params.key);
-    if (!m) refuse('Only crew members can add to the crew area.');
+    if (!m && !superAdminPasses(v)) refuse('Only crew members can add to the crew area.');
     const kind = clean(d.kind);
     if (!['location', 'resource', 'prop'].includes(kind)) refuse('Pick location, resource or prop.');
     const name = clean(d.name);

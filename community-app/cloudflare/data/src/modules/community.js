@@ -2,7 +2,7 @@
 // to Cloudflare (the resource library is in resources.js; event RSVPs and registration live with the events routes).
 // Each route stands in for the Supabase function, row rule or trigger named next to it
 // (20261113120000_community_features.sql, 20261117152000_module_switches.sql and later changes), with the same words.
-import { anyone, member } from '../policies.js';
+import { anyone, member, ownsOrSuperAdmin, superAdminPasses } from '../policies.js';
 import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { notifyStatements } from '../notify.js';
@@ -493,7 +493,7 @@ async function createPoll({ env, actor, params, request }) {
     const d = await readJson(request);
     const v = await viewerOf(env, actor);
     const p = isId(params.id) ? await env.DB.prepare('select id, author_id from posts where id = ?1').bind(params.id).first() : null;
-    if (!p || !v.signedIn || p.author_id !== v.id) refuse("Only the post's author can add a poll.");
+    if (!p || !ownsOrSuperAdmin(v, p.author_id)) refuse("Only the post's author can add a poll.");
     if (await env.DB.prepare('select 1 from poll_options where post_id = ?1').bind(p.id).first()) refuse('This post already has a poll.');
     const options = Array.isArray(d.options) ? d.options.map((o) => String(o ?? '')) : [];
     if (options.length < 2 || options.length > 10) refuse('A poll needs 2 to 10 choices.');
@@ -546,7 +546,8 @@ async function pollResults({ env, actor, params }) {
   if (!p || p.kind !== 'poll') return json(null);
   const mine = v.signedIn ? (await env.DB.prepare('select idx from poll_votes where post_id = ?1 and profile_id = ?2').bind(p.id, v.id).first())?.idx ?? null : null;
   const closed = Boolean(p.closes_at && Date.parse(p.closes_at) < Date.now());
-  const showing = mine !== null || (v.signedIn && p.author_id === v.id) || closed;
+  // The Super Admin sees the counts and results like the author, never who voted for what (secret ballot).
+  const showing = mine !== null || ownsOrSuperAdmin(v, p.author_id) || closed;
   const [options, votes] = await Promise.all([
     env.DB.prepare('select idx, label from poll_options where post_id = ?1 order by idx').bind(p.id).all(),
     env.DB.prepare('select idx, count(*) as n from poll_votes where post_id = ?1 group by idx').bind(p.id).all(),
@@ -562,8 +563,9 @@ async function pollResults({ env, actor, params }) {
 /** public.ask_question */
 async function askQuestion({ env, actor, params }) {
   return run(async () => {
+    // The author, or the Super Admin on anyone's post.
     const res = actor.signedIn && isId(params.id)
-      ? await env.DB.prepare("update posts set kind = 'question' where id = ?1 and author_id = ?2 and kind = 'post'").bind(params.id, actor.id).run()
+      ? await env.DB.prepare("update posts set kind = 'question' where id = ?1 and (author_id = ?2 or ?3 = 1) and kind = 'post'").bind(params.id, actor.id, superAdminPasses(actor) ? 1 : 0).run()
       : null;
     if (!res?.meta.changes) refuse("Only the post's author can make it a question.");
     return json(null);

@@ -5,7 +5,7 @@
 import { member } from '../policies.js';
 import { json, readJson } from '../http.js';
 import { keyedHash } from '../auth/crypto.js';
-import { authSecret, takeRequest, allowedRedirect, newLinkTicket, waysIn, LINK_PROVIDERS, PROVIDER_LABEL } from '../auth/accounts.js';
+import { authSecret, takeRequest, allowedRedirectFor, newLinkTicket, waysIn, LINK_PROVIDERS, PROVIDER_LABEL } from '../auth/accounts.js';
 import { auditStatement } from '../audit.js';
 import { moduleOn } from '../modules.js';
 import { switchOn, needRecentSignIn, appleSetUp } from './signinMore.js';
@@ -38,7 +38,7 @@ async function linkStart({ env, request, actor }) {
   if (!LINK_PROVIDERS.includes(provider)) return json({ error: 'bad_provider' }, 400);
   // Admin > Modules "Connect sign-in methods" (signin_linking). On unless switched off (a missing row reads as on).
   if (!(await moduleOn(env, 'signin_linking'))) return json({ error: 'linking_off' }, 404);
-  const redirectTo = allowedRedirect(env, String(b.redirect_to ?? ''));
+  const redirectTo = await allowedRedirectFor(env, String(b.redirect_to ?? ''));
   if (!redirectTo) return json({ error: 'bad_redirect' }, 400);
   if (!(await providersReady(env))[provider]) return json({ error: `${provider}_not_set_up` }, 503);
   await needRecentSignIn(env, request, actor);

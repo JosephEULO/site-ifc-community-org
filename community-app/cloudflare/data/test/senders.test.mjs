@@ -387,6 +387,10 @@ test('daily-upkeep: the retention run, tiers whose grant or subscription ended, 
     w.db.prepare("insert into subscriptions (profile_id, stripe_subscription_id, tier, status) values (?1, 'sub_1', 'storyteller', 'active')").bind(paying.id),
     w.db.prepare("insert into subscriptions (profile_id, stripe_subscription_id, tier, status, grace_until) values (?1, 'sub_2', 'talent', 'past_due', ?2)").bind(lapsed.id, earlier),
   ]);
+  // A failed email this week means site health needs a look. (Backups are no longer in this email: backup-check
+  // sends its own alert, once per stale spell; see backup-watch.test.mjs.)
+  await w.db.prepare("insert into email_outbox (template, profile_id, data, status, created_at) values ('lab_received', ?1, '{}', 'failed', ?2)")
+    .bind(ana.id, new Date().toISOString()).run();
   const r = await post(w, admin, '/senders/daily/run');
   assert.equal(r.status, 200);
   assert.deepEqual(r.body.errors, []);
@@ -397,9 +401,10 @@ test('daily-upkeep: the retention run, tiers whose grant or subscription ended, 
   assert.deepEqual([await tier(ended), await tier(granted), await tier(paying), await tier(lapsed)], ['community', 'studio', 'storyteller', 'community']);
   const line = await w.db.prepare("select actor_id, summary, detail from audit_log where area = 'billing' and summary like 'Tier for Grant Ended%'").first();
   assert.deepEqual([line.actor_id, line.summary, JSON.parse(line.detail)], [null, 'Tier for Grant Ended is now community', 'Was filmmaker.']);
-  // No backup has ever been recorded here, so site health needs a look: one email to the Super Admin.
+  // One email to the Super Admin; no backup line in it.
   assert.equal(r.body.health.queued, true);
-  assert.ok(r.body.health.alerts.includes('No nightly backup has been recorded yet.'));
+  assert.ok(r.body.health.alerts.includes('1 emails failed to send this week.'));
+  assert.ok(!r.body.health.alerts.some((a) => /backup/i.test(a)), 'backups are left to backup-check');
   const alert = await w.db.prepare("select profile_id, data from email_outbox where template = 'health_alert'").all();
   assert.deepEqual(alert.results.map((x) => x.profile_id), [admin.id]);
   assert.deepEqual(JSON.parse(alert.results[0].data), { firstName: 'Joseph', alerts: r.body.health.alerts });
@@ -454,7 +459,7 @@ test('weekly digest: each Weekly member gets the posts and events they can see; 
 // The scheduled entry point ---------------------------------------------------------------------------------------------
 
 test('the Cron Triggers: every minute sends emails and pushes; the daily job runs only while DAILY_UPKEEP is on (scheduler JOBS, DAILY_UPKEEP)', async () => {
-  assert.deepEqual(Object.keys(JOBS), ['* * * * *', '*/10 * * * *', '0 9 * * *']);
+  assert.deepEqual(Object.keys(JOBS), ['* * * * *', '*/10 * * * *', '0 9 * * *', '37 7 * * *']);
   replies['api.brevo.com'] = BREVO_OK;
   const id = await queue(w, 'lab_received', ana.id, { firstName: 'Ana' });
   const worker = await w.mf.getWorker();
@@ -466,9 +471,10 @@ test('the Cron Triggers: every minute sends emails and pushes; the daily job run
   const r = await post(w, admin, '/senders/run', { cron: '0 9 * * *' });
   assert.deepEqual(r.body, { cron: '0 9 * * *', jobs: [{ job: 'listing-archive', status: 200 }, { job: 'chapter-roles', status: 200 }, { job: 'chapter-meetups', status: 200 }] },
     'the listing archive, the chapter leadership job and the chapter meetups run daily on their own switches (off here)');
-  assert.deepEqual((await post(w, admin, '/senders/run', { cron: 'nope' })).body.errors, ['Pick one of: * * * * *, */10 * * * *, 0 9 * * *.']);
+  assert.deepEqual((await post(w, admin, '/senders/run', { cron: 'nope' })).body.errors, ['Pick one of: * * * * *, */10 * * * *, 0 9 * * *, 37 7 * * *.']);
   const r2 = await post(w, admin, '/senders/run', { cron: '*/10 * * * *' });
-  assert.deepEqual(r2.body.jobs.map((j) => j.job), ['send-newsletter', 'community-guide', 'front-site-signups']);
+  assert.deepEqual(r2.body.jobs.map((j) => j.job), ['send-newsletter', 'community-guide', 'front-site-signups', 'backup-check']);
+  assert.equal(r2.body.jobs[3].status, 503, 'no GitHub token here: the backup check does nothing');
   assert.equal(r2.body.jobs[1].status, 503, 'no AI key here: the guide does nothing');
   assert.equal(r2.body.jobs[2].status, 503, 'no front-site database bound here: nothing copied');
   const on = await startWorker({ bindings: { ...KEYS, DAILY_UPKEEP: 'on' }, outbound });

@@ -362,5 +362,6 @@
     "takeOutLabel": "Take {{title}} out of the chapter’s count",
     "countLabel": "Count {{title}} for the chapter",
     "previewOnly": "Chapter vs chapter runs on the data service; the preview shows no leaderboard."
-  }
+  },
+  "changePicture": "Change picture"
 }

@@ -103,7 +103,7 @@ test('scheduled(): every cron skips all jobs while paused', async () => {
   await paused.db.prepare('delete from retention_runs').run();
   const worker = await paused.mf.getWorker();
   const sentBefore = brevoSent.length;
-  for (const cron of ['* * * * *', '*/10 * * * *', '0 9 * * *']) await worker.scheduled({ cron });
+  for (const cron of ['* * * * *', '*/10 * * * *', '0 9 * * *', '37 7 * * *']) await worker.scheduled({ cron });
   assert.equal(await outboxStatus(paused, id), 'queued', 'the email waits');
   assert.equal(brevoSent.length, sentBefore, 'nothing was sent');
   assert.equal(await paused.db.prepare('select 1 from retention_runs').first(), null);

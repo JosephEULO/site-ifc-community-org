@@ -11,7 +11,8 @@ import { getSpaces, isModuleOn, listAllMembers } from '@/core/api';
 import { useViewer } from '@/core/auth/useViewer';
 import {
   BASE_DOMAIN, CHAPTER_LANGUAGES, CHAPTER_MODULE_IDS, addCoordinator, chapterPreviewPath, chapterSiteUrl, draftOf, listChapters, moveChapter,
-  createChapterRooms, planChapterRooms, removeChapter, removeCoordinator, saveChapter, setChapterModule, slugFor, timeZones, type Chapter, type ChapterDraft,
+  createChapterRooms, planChapterRooms, removeChapter, removeCoordinator, saveChapter, setChapterCover, setChapterModule, setChapterPicture, slugFor, timeZones,
+  type Chapter, type ChapterDraft,
 } from '@/core/chapters';
 import { fmtNumber, languageMeta, useT } from '@/core/i18n';
 import { isSuperAdmin } from '@/core/permissions';
@@ -19,8 +20,26 @@ import type { WriteResult } from '@/core/profile/schema';
 import { Button, Card, Skeleton } from '@/design-system';
 import { ChapterAreas, ChapterInvites } from '@/features/chapters/ChapterAccess';
 import { useChaptersKey } from '@/features/chapters/useChaptersKey';
+import { PictureEditButton } from '@/features/media/PictureEditor';
 import { AdminDialog, Errors, inputClass, labelClass } from './AdminDialog';
 import { ChapterLeadershipAdmin } from './ChapterLeadershipAdmin';
+
+/**
+ * Whether a chapter's subdomain answers yet. The browser asks the address itself (no Cloudflare API key needed): an
+ * answer means its DNS and certificate are in place. A new or renamed chapter's address is connected in Cloudflare
+ * (Pages custom domain); until then this says so. Only on the real domain: elsewhere there are no chapter subdomains.
+ */
+function SubdomainStatus({ slug }: { slug: string }) {
+  const { t } = useT('admin');
+  const host = typeof window === 'undefined' ? '' : window.location.hostname.toLowerCase();
+  const onDomain = host === BASE_DOMAIN || host.endsWith(`.${BASE_DOMAIN}`);
+  const { data } = useQuery({
+    queryKey: ['chapters', 'subdomain', slug], enabled: onDomain, staleTime: 5 * 60e3, retry: false,
+    queryFn: async () => { try { await fetch(`${chapterSiteUrl(slug)}/`, { mode: 'no-cors', cache: 'no-store' }); return true; } catch { return false; } },
+  });
+  if (!onDomain || data === undefined) return null;
+  return <span className={data ? 'text-tungsten' : undefined}>{data ? t('Chapters.subdomainLive') : t('Chapters.subdomainNotYet')}</span>;
+}
 
 function ChapterForm({ chapter, onClose, onSaved }: { chapter: Chapter | null; onClose: () => void; onSaved: () => void }) {
   const { t } = useT('admin');
@@ -263,12 +282,19 @@ export function ChaptersPanel() {
                   <p className="mt-0.5 text-xs break-all">
                     <a href={chapterSiteUrl(c.slug)} className="text-tungsten hover:underline">{`${c.slug}.${BASE_DOMAIN}`}</a>
                     {' · '}<a href={chapterPreviewPath(c.slug)} className="text-tungsten hover:underline">{t('Chapters.previewHere')}</a>
+                    {' · '}<SubdomainStatus slug={c.slug} />
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-1">
                   <Button type="button" variant="ghost" className="px-2 py-1" disabled={i === 0} aria-label={t('Chapters.moveUp', { name: c.name })} onClick={() => void run(() => moveChapter(viewer, c.id, 'up'))}>↑</Button>
                   <Button type="button" variant="ghost" className="px-2 py-1" disabled={i === data.length - 1} aria-label={t('Chapters.moveDown', { name: c.name })} onClick={() => void run(() => moveChapter(viewer, c.id, 'down'))}>↓</Button>
                   <Button type="button" variant="secondary" className="px-3 py-1" aria-label={t('Chapters.editLabel', { name: c.name })} onClick={() => setEditing({ chapter: c })}>{t('Chapters.edit')}</Button>
+                  <PictureEditButton slot="banner" trigger="button" label={t('Chapters.coverButton')} ownerLabel={t('chapters:coverOwner', { name: c.name })}
+                    owner={{ kind: 'chapter', id: c.id }} current={c.cover}
+                    onSave={async (p) => { const r = await setChapterCover(viewer, c.id, p); refresh(); return r; }} />
+                  <PictureEditButton slot="avatar" shape="round" trigger="button" label={t('Chapters.pictureButton')} ownerLabel={t('chapters:coverOwner', { name: c.name })}
+                    owner={{ kind: 'chapter', id: c.id }} current={c.picture ?? c.cover}
+                    onSave={async (p) => { const r = await setChapterPicture(viewer, c.id, p); refresh(); return r; }} />
                   <Button type="button" variant="ghost" className="px-3 py-1" aria-label={t('Chapters.removeLabel', { name: c.name })} onClick={() => setRemoving(c.id)}>{t('Chapters.remove')}</Button>
                 </div>
               </div>

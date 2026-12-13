@@ -362,5 +362,6 @@
     "takeOutLabel": "Retirer {{title}} du total de l’antenne",
     "countLabel": "Compter {{title}} pour l’antenne",
     "previewOnly": "Les défis inter-antennes tournent sur le service de données ; l’aperçu n’affiche pas de classement."
-  }
+  },
+  "changePicture": "Changer l’image"
 }

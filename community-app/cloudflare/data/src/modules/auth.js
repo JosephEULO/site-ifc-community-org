@@ -4,7 +4,7 @@
 import { anyone, member } from '../policies.js';
 import { json, readJson, HttpError } from '../http.js';
 import { keyedHash, randomToken, sixDigitCode, pkceChallenge } from '../auth/crypto.js';
-import { authSecret, clientIp, takeRequest, tidy, signInProven, createSession, createHandoff, allowedRedirect, joinIntent, sendCodeEmail, isMemberEmail, MEMBER_EMAIL_SQL,
+import { authSecret, clientIp, takeRequest, tidy, signInProven, createSession, createHandoff, allowedRedirectFor, joinIntent, sendCodeEmail, isMemberEmail, MEMBER_EMAIL_SQL,
   takeLinkTicket, bindLinkToState, takeLinkState, linkIdentity } from '../auth/accounts.js';
 import { verifyHuman } from '../auth/turnstile.js';
 import { serviceModuleOn } from './services.js';
@@ -137,7 +137,7 @@ const stateHash = (secret, provider, state, browser) => keyedHash(secret, 'state
 async function startGoogle({ env, request, url }) {
   const secret = authSecret(env);
   if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET || !env.AUTH_CALLBACK_URL) throw new HttpError(503, 'google_not_set_up');
-  const redirectTo = allowedRedirect(env, url.searchParams.get('redirect_to') || '');
+  const redirectTo = await allowedRedirectFor(env, url.searchParams.get('redirect_to') || '');
   if (!redirectTo) return json({ error: 'bad_redirect' }, 400);
   if (!(await takeRequest(env, 'google_ip', await keyedHash(secret, 'ip', clientIp(request)), LIMITS.oauthPerIpHour))) return json({ result: 'slow_down' }, 429);
   const linkTo = await linkFromStart(env, 'google', url);
@@ -256,7 +256,7 @@ const fbError = (body) => (body && typeof body.error === 'object' ? { type: body
 async function startFacebook({ env, request, url }) {
   const secret = authSecret(env);
   if (!env.FACEBOOK_APP_ID || !env.FACEBOOK_APP_SECRET || !fbCallbackUrl(env)) throw new HttpError(503, 'facebook_not_set_up');
-  const redirectTo = allowedRedirect(env, url.searchParams.get('redirect_to') || '');
+  const redirectTo = await allowedRedirectFor(env, url.searchParams.get('redirect_to') || '');
   if (!redirectTo) return json({ error: 'bad_redirect' }, 400);
   if (!(await takeRequest(env, 'facebook_ip', await keyedHash(secret, 'ip', clientIp(request)), LIMITS.oauthPerIpHour))) return json({ result: 'slow_down' }, 429);
   const linkTo = await linkFromStart(env, 'facebook', url);

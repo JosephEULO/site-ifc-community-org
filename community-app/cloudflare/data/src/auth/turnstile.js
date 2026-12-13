@@ -1,6 +1,8 @@
 // The "I'm human" check (Cloudflare Turnstile) for sign-in, with the same words and siteverify reading as
 // _shared/turnstile.ts and the onboarding card's check in senders.js.
 
+import { isChapterHost } from '../origins.js';
+
 const SITEVERIFY = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 export const TURNSTILE_NOT_CONNECTED = 'The “I’m human” check isn’t set up yet.';
 export const HUMAN_CHECK_FIRST = 'Finish the quick “I’m human” check first.';
@@ -43,6 +45,8 @@ export async function verifyHuman(env, token, ip, actions) {
   }
   if (typeof b.action === 'string' && b.action !== '' && !actions.includes(b.action)) return { ok: false, status: 403, message: DIDNT_PASS };
   const hostnames = hostnamesOf(env.ALLOWED_ORIGINS, env.APP_ORIGIN);
-  if (hostnames.length && typeof b.hostname === 'string' && !hostnames.includes(b.hostname)) return { ok: false, status: 403, message: DIDNT_PASS };
+  if (hostnames.length && typeof b.hostname === 'string' && !hostnames.includes(b.hostname) && !(await isChapterHost(env, b.hostname))) {
+    return { ok: false, status: 403, message: DIDNT_PASS };
+  }
   return { ok: true };
 }
