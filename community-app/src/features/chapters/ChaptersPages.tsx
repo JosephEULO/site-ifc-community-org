@@ -11,7 +11,7 @@ import { useViewer } from '@/core/auth/useViewer';
 import {
   FESTIVAL_SITE_URL, canEditChapterPage, canJoinChapter, canManageChapters, canSeeChapters, chapterDirectory, chapterPreviewPath, chapterSiteUrl,
   chapterTrail, dismissChapterPlacement, draftOf, getChapter, getChapterPlacement, joinChapter, leaveChapter, listChapterGaps, listChapters, localChaptersIn, placeAnchor, saveChapter,
-  setChapterCover, switchChapter, type Chapter, type ChapterDetail,
+  setChapterCover, setChapterPicture, switchChapter, type Chapter, type ChapterDetail,
 } from '@/core/chapters';
 import { getEventDirectory } from '@/core/eventsDir';
 import { fmtDateTime, fmtNumber, useT } from '@/core/i18n';
@@ -381,7 +381,9 @@ function ChapterView({ slug, home = false }: { slug: string; /** The chapter's o
       {!chapter.isOpen && <p role="note" className="rounded-[var(--radius-card)] border border-tungsten/40 px-4 py-3 text-sm">{t('closedNote')}</p>}
       <Still still={chapter.cover} className="h-44 w-full rounded-[var(--radius-card)] sm:h-64" shade={35} />
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="min-w-0">
+        <div className="flex min-w-0 items-end gap-4">
+          {chapter.picture && <Still still={chapter.picture} className="size-16 shrink-0 rounded-full sm:size-20" />}
+          <div className="min-w-0">
           <p className="label-caps mb-2 text-tungsten"><Link to="/chapters" className="hover:underline">{home ? t('allChapters') : t('eyebrow')}</Link></p>
           <h1 className="font-display text-4xl break-words sm:text-5xl">{chapter.name}</h1>
           {chapter.area && <p className="mt-1 break-words text-muted">{chapter.area}</p>}
@@ -397,6 +399,7 @@ function ChapterView({ slug, home = false }: { slug: string; /** The chapter's o
               ))}
             </nav>
           )}
+          </div>
         </div>
         <div className="flex flex-wrap items-start gap-2">
           <JoinButton chapter={chapter} onChanged={refresh} />
@@ -406,6 +409,9 @@ function ChapterView({ slug, home = false }: { slug: string; /** The chapter's o
               <PictureEditButton slot="banner" trigger="button" label={t('changeCover')} ownerLabel={t('coverOwner', { name: chapter.name })}
                 owner={{ kind: 'chapter', id: chapter.id }} current={chapter.cover}
                 onSave={async (p) => { const r = await setChapterCover(viewer, chapter.id, p); if (r.ok) refresh(); return r; }} />
+              <PictureEditButton slot="avatar" shape="round" trigger="button" label={t('changePicture')} ownerLabel={t('coverOwner', { name: chapter.name })}
+                owner={{ kind: 'chapter', id: chapter.id }} current={chapter.picture ?? chapter.cover}
+                onSave={async (p) => { const r = await setChapterPicture(viewer, chapter.id, p); if (r.ok) refresh(); return r; }} />
             </>
           )}
         </div>

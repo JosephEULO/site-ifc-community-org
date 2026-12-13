@@ -98,8 +98,9 @@ async function canWritePicture(env, v, kind, owner, slot) {
     case 'resource': return uuid && (await exists(env, 'resources', owner)) && v.staff;
     // Rough Cuts Events (migration 0024): an event's cover picture, the Super Admin's to change.
     case 'rough_cut_event': return uuid && (await exists(env, 'rough_cut_events', owner)) && v.superAdmin;
-    // Chapters (migration 0029): a chapter's header picture, the Super Admin's and, while the switch is on, its coordinators'.
-    case 'chapter': return uuid && slot === 'banner' && (await exists(env, 'chapters', owner))
+    // Chapters (migrations 0029, 0040): a chapter's header picture (banner) and its own picture (avatar), the Super Admin's
+    // and, while the switch is on, its coordinators'.
+    case 'chapter': return uuid && (await exists(env, 'chapters', owner))
       && (v.superAdmin || ((await chaptersOn(env)) && Boolean(await env.DB.prepare('select 1 from chapter_coordinators where chapter_id = ?1 and profile_id = ?2').bind(owner, v.id).first())));
     default: return false;
   }
