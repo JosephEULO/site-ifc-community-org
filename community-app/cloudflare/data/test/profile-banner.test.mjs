@@ -1,4 +1,4 @@
-// Profile banner v2 (migrations/0037_profile_banner_v2.sql, src/modules/profileBanner.js): only the owner sets how their
+// Profile banner v2 (migrations/0038_profile_banner.sql, src/modules/profileBanner.js): only the owner sets how their
 // banner and picture sit, every value is clamped into its range, the profile page carries the look with defaults, and
 // the featured badge is one the member really shows. Made-up people only; no real member data.
 import { test, before, after } from 'node:test';
@@ -111,4 +111,31 @@ test('the migration’s checks hold the same ranges, so nothing out of range can
   await assert.rejects(w.db.prepare('update profiles set banner_zoom = 251 where id = ?1').bind(ana.id).run());
   await assert.rejects(w.db.prepare('update profiles set picture_y = -1 where id = ?1').bind(ana.id).run());
   await assert.rejects(w.db.prepare("update profiles set featured_badge = '' where id = ?1").bind(ana.id).run());
+});
+
+test('title: optional, trimmed, up to 40 characters, saved with Edit profile; kept when a save leaves it out', async () => {
+  await w.db.batch([
+    w.db.prepare("insert or ignore into role_categories (id, label, sort_order) values ('pb-filmmaker', 'Filmmaker', 1)"),
+    w.db.prepare(`insert or ignore into roles (id, label, category_id, department_id, aliases, display_labels, portfolio_sections, active)
+      values ('pb-director', 'Director', 'pb-filmmaker', null, '[]', '[]', '[]', 1)`),
+  ]);
+  const base = { displayName: 'Ben Sample', handle: ben.handle, pronouns: '', location: 'Testville, Testlandia', bio: '', openToCollaborate: true,
+    links: [], portfolio: {}, roles: [{ roleId: 'pb-director', rank: 1 }] };
+  const saved = await post(ben, '/profile/save', { member: ben.id, profile: { ...base, title: '  Founder & Community Dir  ' } });
+  assert.equal(saved.status, 200, JSON.stringify(saved.body));
+  assert.equal((await one('select title from profiles where id = ?1', ben.id)).title, 'Founder & Community Dir');
+  assert.equal((await get(ana, `/profile-page/${ben.handle}`)).body.profile.title, 'Founder & Community Dir');
+  // A save without a title (an older screen) keeps it.
+  assert.equal((await post(ben, '/profile/save', { member: ben.id, profile: base })).status, 200);
+  assert.equal((await one('select title from profiles where id = ?1', ben.id)).title, 'Founder & Community Dir');
+  // 40 characters is fine; 41 is refused; empty clears it.
+  assert.equal((await post(ben, '/profile/save', { member: ben.id, profile: { ...base, title: 'x'.repeat(40) } })).status, 200);
+  const long = await post(ben, '/profile/save', { member: ben.id, profile: { ...base, title: 'y'.repeat(41) } });
+  assert.equal(long.status, 400);
+  assert.deepEqual(long.body.errors, ['Keep your title to 40 characters or fewer.']);
+  assert.equal((await one('select title from profiles where id = ?1', ben.id)).title, 'x'.repeat(40));
+  assert.equal((await post(ben, '/profile/save', { member: ben.id, profile: { ...base, title: '   ' } })).status, 200);
+  assert.equal((await one('select title from profiles where id = ?1', ben.id)).title, null);
+  assert.equal((await post(ben, '/profile/save', { member: ben.id, profile: { ...base, title: 7 } })).status, 400);
+  await assert.rejects(w.db.prepare('update profiles set title = ?2 where id = ?1').bind(ben.id, 'z'.repeat(41)).run(), 'the column check holds too');
 });

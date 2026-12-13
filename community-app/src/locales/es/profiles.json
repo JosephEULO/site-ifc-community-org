@@ -222,7 +222,9 @@
     "openToCollaborate": "Mostrar “Abierto a colaborar” en mi perfil",
     "locationHint": "Se elige de la lista de ciudades y se guarda al instante.",
     "locationNotSet": "Todavía sin definir",
-    "changeLocation": "Cambiar ubicación"
+    "changeLocation": "Cambiar ubicación",
+    "title": "Título",
+    "titleHint": "p. ej., Fundador y Dir. de Comunidad"
   },
   "LinksFields": {
     "none": "Todavía no hay enlaces.",
@@ -357,6 +359,7 @@
     "ambassadorAbout": "Representa al Collective y trae a nuevos cineastas.",
     "onlyOwner": "Solo el miembro puede cambiar cómo se ve su banner.",
     "badgeNotYours": "Destaca una insignia que tengas y muestres en tu perfil.",
-    "needsDataService": "El nuevo banner de perfil necesita el servicio de datos de Cloudflare."
+    "needsDataService": "El nuevo banner de perfil necesita el servicio de datos de Cloudflare.",
+    "titleSince": "{{title}} · desde {{year}}"
   }
 }

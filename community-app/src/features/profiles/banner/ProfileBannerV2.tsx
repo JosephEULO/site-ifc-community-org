@@ -69,7 +69,8 @@ export function ProfileBannerV2({ member, isOwner, actions, fallbackBanner }: {
   const roles = rankedRoleLabels(member.roles);
   const places = placeLinks(member.location, chaptersOn ? chapters ?? [] : []);
   const links = bannerLinks(member.links);
-  const meta = t('BannerV2.since', { year: member.joinedYear });
+  // "<title> · since <year>" when they gave a title, otherwise "Member since <year>".
+  const meta = member.title?.trim() ? t('BannerV2.titleSince', { title: member.title.trim(), year: member.joinedYear }) : t('BannerV2.since', { year: member.joinedYear });
   const showAvatar = member.showAvatar !== false;
   const canEditPictures = isOwner && canEditMemberImages(viewer, member);
   const initials = member.displayName.split(' ').map((p) => p[0]).slice(0, 2).join('');

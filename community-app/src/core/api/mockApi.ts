@@ -378,6 +378,7 @@ export function updateProfile(claimed: Viewer, memberId: string, input: ProfileW
     displayName: input.displayName.trim(),
     handle: input.handle.trim(),
     pronouns: input.pronouns?.trim() || undefined,
+    title: input.title === undefined ? existing.title : input.title.trim() || undefined,
     location: input.location.trim(),
     bio: input.bio.trim(),
     openToCollaborate: input.openToCollaborate,

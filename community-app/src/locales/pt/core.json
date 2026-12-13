@@ -285,7 +285,8 @@
     "sectionMax": "{{section}} comporta no máximo {{max}} itens.",
     "required": "{{section}}, item {{n}}: {{field}} é obrigatório.",
     "itemProblem": "{{section}}, item {{n}}: {{problem}}",
-    "handleReserved": "Esse nome de usuário é reservado. Tente outro."
+    "handleReserved": "Esse nome de usuário é reservado. Tente outro.",
+    "titleLong": "Seu título pode ter até 40 caracteres."
   },
   "ProfileSections": {
     "unreadable": "Não foi possível ler o layout. Tente de novo.",

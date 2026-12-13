@@ -1,4 +1,4 @@
-// Profile banner v2 (switch profile_banner_v2, off to start; owner-approved, Dec 13, 2026; migrations/0037). How a
+// Profile banner v2 (switch profile_banner_v2, off to start; owner-approved, Dec 13, 2026; migrations/0038). How a
 // member's banner and picture sit in the new banner (zoom, position, overlay darkness) and which badge it features.
 //
 //  - Only the profile's owner writes these, never staff (other members' pictures stay with Edit profile's own checks).

@@ -1,7 +1,7 @@
 /**
  * Profile banner v2 (switch profile_banner_v2, off to start; owner-approved, Dec 13, 2026). How a member's banner and
  * picture sit in the new banner, the badges it may show, and the rules both the app and the data service follow
- * (cloudflare/data/src/modules/profileBanner.js, migrations/0037_profile_banner_v2.sql).
+ * (cloudflare/data/src/modules/profileBanner.js, migrations/0038_profile_banner.sql).
  */
 import type { BadgeId } from '../badges/types';
 

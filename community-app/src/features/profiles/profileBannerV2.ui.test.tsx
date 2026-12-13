@@ -14,6 +14,8 @@ import { buildViewer } from '@/core/api/mockApi';
 import { getMemberById } from '@/core/api/mockApi';
 import { clampLookValue, getBannerExtras, normalizeLook, resetDemoBanner, safeExternalUrl, saveBannerLook } from '@/core/profileBanner';
 import { GROUP_OF_MODULE } from '@/core/modules/groups';
+import { store } from '@/core/api/store';
+import { basicsSchema } from '@/core/profile/schema';
 import { bannerLinks } from './banner/BannerLinks';
 import { placeLinks, splitLocation, type PlaceChapter } from './banner/place';
 
@@ -199,5 +201,30 @@ describe('profile banner v2: links and places', () => {
       { text: 'Otherland', to: '/members?location=Otherland', chapter: null },
     ]);
     expect(placeLinks('', chapters)).toEqual([]);
+  });
+});
+
+describe('profile banner v2: the title', () => {
+  beforeEach(() => adminStore.setModule('profile_banner_v2', true));
+  afterEach(() => { const m = getMemberById('m-maya')!; store.upsert({ ...m, title: undefined }); });
+
+  it('the meta line is “<title> · since <year>” when set, otherwise “Member since <year>”', async () => {
+    const m = getMemberById('m-maya')!;
+    store.upsert({ ...m, title: 'Testing Lead' });
+    renderAt('/members/maya-okafor', 'lab');
+    const b = await banner();
+    expect(b.querySelector('[data-banner-meta]')!.textContent).toBe(`Testing Lead · since ${m.joinedYear}`);
+  });
+
+  it('is edited in Edit profile, labelled Title with its hint, and kept to 40 characters', async () => {
+    renderAt('/me/edit', 'member');
+    const field = await screen.findByLabelText('Title', undefined, W);
+    expect(field).toHaveAttribute('maxLength', '40');
+    expect(screen.getByText('e.g. Founder & Community Dir')).toBeInTheDocument();
+    const base = { displayName: 'Maya Okafor', handle: 'maya-okafor', pronouns: '', location: 'Newark, NJ', bio: '', openToCollaborate: true };
+    expect(basicsSchema.safeParse({ ...base, title: '  Founder & Community Dir  ' })).toMatchObject({ success: true, data: { title: 'Founder & Community Dir' } });
+    const long = basicsSchema.safeParse({ ...base, title: 'x'.repeat(41) });
+    expect(long.success).toBe(false);
+    expect(long.error!.issues[0]!.message).toBe('Keep your title to 40 characters or fewer.');
   });
 });

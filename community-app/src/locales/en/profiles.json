@@ -222,7 +222,9 @@
     "openToCollaborate": "Show “Open to collaborate” on my profile",
     "locationHint": "Picked from the city list and saved straight away.",
     "locationNotSet": "Not set yet",
-    "changeLocation": "Change location"
+    "changeLocation": "Change location",
+    "title": "Title",
+    "titleHint": "e.g. Founder & Community Dir"
   },
   "LinksFields": {
     "none": "No links yet.",
@@ -357,6 +359,7 @@
     "ambassadorAbout": "Represents the Collective and brings new filmmakers in.",
     "onlyOwner": "Only the member can change how their banner looks.",
     "badgeNotYours": "Feature a badge you have and show on your profile.",
-    "needsDataService": "The new profile banner needs the Cloudflare data service."
+    "needsDataService": "The new profile banner needs the Cloudflare data service.",
+    "titleSince": "{{title}} · since {{year}}"
   }
 }

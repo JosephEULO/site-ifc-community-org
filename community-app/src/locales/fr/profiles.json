@@ -222,7 +222,9 @@
     "openToCollaborate": "Afficher « Ouvert aux collaborations » sur mon profil",
     "locationHint": "Choisie dans la liste des villes et enregistrée tout de suite.",
     "locationNotSet": "Pas encore indiquée",
-    "changeLocation": "Changer de lieu"
+    "changeLocation": "Changer de lieu",
+    "title": "Titre",
+    "titleHint": "p. ex. Fondateur et dir. de la communauté"
   },
   "LinksFields": {
     "none": "Pas encore de liens.",
@@ -357,6 +359,7 @@
     "ambassadorAbout": "Représente le Collective et fait venir de nouveaux cinéastes.",
     "onlyOwner": "Seul le membre peut changer l’apparence de sa bannière.",
     "badgeNotYours": "Mettez en avant un badge que vous avez et affichez sur votre profil.",
-    "needsDataService": "La nouvelle bannière de profil a besoin du service de données Cloudflare."
+    "needsDataService": "La nouvelle bannière de profil a besoin du service de données Cloudflare.",
+    "titleSince": "{{title}} · depuis {{year}}"
   }
 }
