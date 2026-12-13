@@ -8,7 +8,7 @@ import { useViewer } from '@/core/auth/useViewer';
 import { castNeeded, listCastingCalls } from '@/core/collab';
 import { canModerate } from '@/core/permissions';
 import { FORMATS, getProjectAllowance, getProjectDirectory, NEEDS, type NeedKey, type StageKey } from '@/core/projectsDir';
-import { EmptyState, Icon, Skeleton } from '@/design-system';
+import { EmptyState, Icon, Skeleton, ChipRow } from '@/design-system';
 import { outlineButton, PhotoHeader } from '../kit';
 import {
   CreateProjectButton, FeaturedProjects, MyProjectsCard, OpportunitiesCard, ProjectDialog, ProjectItem, ProjectSpotlight, projectPath, type DirProject,
@@ -115,7 +115,7 @@ export function StudioProjects() {
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_21rem]">
         <div className="flex min-w-0 flex-col gap-5">
-          <div role="group" aria-label={t('Page.stages')} className="flex flex-wrap gap-1 rounded-xl border border-line bg-surface p-1.5">
+          <ChipRow label={t('Page.stages')} className="flex flex-wrap gap-1 rounded-xl border border-line bg-surface p-1.5">
             {tabs.map((x) => (
               <button key={x.id} type="button" aria-pressed={x.id === tab} onClick={() => chooseTab(x.id)}
                 className={clsx('inline-flex min-w-0 items-center gap-2 rounded-lg px-4 py-2.5 text-start text-[15px] transition',
@@ -123,7 +123,7 @@ export function StudioProjects() {
                 <Icon name={x.icon} className="size-5 shrink-0 [stroke-width:1.45]" /><span className="min-w-0 break-words">{t(`Page.tabs.${x.id}`)}</span>
               </button>
             ))}
-          </div>
+          </ChipRow>
 
           <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center">
             <label className="relative min-w-[14rem] flex-1 basis-64">

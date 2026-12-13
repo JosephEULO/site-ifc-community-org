@@ -1,3 +1,4 @@
+import clsx from 'clsx';
 /**
  * Chapters (Joey, Nov 18: "Build it", "Add Chicago too"): the list of chapters and each chapter's page. A chapter
  * page gathers what already exists: its Space, that Space's upcoming events, its members and its Chapter
@@ -380,7 +381,8 @@ function ChapterView({ slug, home = false }: { slug: string; /** The chapter's o
     <div className="flex flex-col gap-6">
       {!on && <OffNote />}
       {!chapter.isOpen && <p role="note" className="rounded-[var(--radius-card)] border border-tungsten/40 px-4 py-3 text-sm">{t('closedNote')}</p>}
-      <Still still={chapter.cover} className="h-44 w-full rounded-[var(--radius-card)] sm:h-64" shade={35} />
+      {/* With the consistent phone and tablet layout on, a cover with no uploaded picture is a placeholder, not shown. */}
+      <Still still={chapter.cover} className={clsx('h-44 w-full rounded-[var(--radius-card)] sm:h-64', !chapter.cover.src && 'ifc-hero-placeholder')} shade={35} />
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex min-w-0 items-end gap-4">
           {chapter.picture && <Still still={chapter.picture} className="size-16 shrink-0 rounded-full sm:size-20" />}

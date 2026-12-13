@@ -43,15 +43,15 @@ function LoungeHeader({ space }: { space: Space }) {
   const vis = visibilityLabel[space.visibility];
   const { t } = useT('studioLounge');
   return (
-    <header className="studio-photo-header relative isolate overflow-hidden rounded-xl border border-line">
+    <header className="studio-photo-header ifc-hero relative isolate overflow-hidden rounded-xl border border-line">
       <div className="absolute inset-0 -z-10"><PhotoImg photo={photo} /></div>
       <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-ink via-ink/60 to-transparent" />
-      <div className="flex min-h-[150px] flex-col justify-center gap-2 p-6 sm:p-8">
+      <div className="ifc-hero-body flex min-h-[150px] flex-col justify-center gap-2 p-6 sm:p-8">
         <h1 className="flex items-center gap-3 font-display text-4xl leading-tight sm:text-5xl">
           <Icon name="lounge" className="size-9 shrink-0 text-tungsten" />{t('Page.title')}
         </h1>
-        <p className="max-w-xl text-[15px] leading-relaxed text-text/85">{t('Page.intro')}</p>
-        <div className="mt-2 flex flex-wrap items-center gap-3">
+        <p className="ifc-hero-intro max-w-xl text-[15px] leading-relaxed text-text/85">{t('Page.intro')}</p>
+        <div className="ifc-hero-actions mt-2 flex flex-wrap items-center gap-3">
           <JoinButton space={space} compact />
           {viewer.member && (
             <button type="button" onClick={() => useChatDock.getState().openTab('lounge')} className={`${outlineButton} px-4 py-2`}>

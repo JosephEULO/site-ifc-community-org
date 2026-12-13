@@ -96,7 +96,7 @@ function MoreLive({ sessions }: { sessions: LiveSession[] }) {
         aria-expanded={open}
         aria-controls={listId}
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex items-center gap-1.5 rounded-full border border-live-text/40 bg-[#dc1820]/15 px-2.5 py-0.5 text-xs font-medium text-live-text-strong hover:border-live-text/70 hover:text-live-text-hover"
+        className="ifc-btn-sm inline-flex items-center gap-1.5 rounded-full border border-live-text/40 bg-[#dc1820]/15 px-2.5 py-0.5 text-xs font-medium text-live-text-strong hover:border-live-text/70 hover:text-live-text-hover"
       >
         <LiveDot className="size-1.5" />{t('MoreLive.more', { count: sessions.length })}
       </button>

@@ -12,7 +12,7 @@ import { SKILL_GROUPS } from '@/core/profile/skills';
 import { categories, departments, roles } from '@/core/taxonomy';
 import { groupRoleIds, MEMBER_GROUPS, memberGroup } from '@/core/taxonomy/groups';
 import { AVAILABILITY_LABELS, type Member, type MemberAvailability } from '@/core/types';
-import { EmptyState, Icon, inputClass } from '@/design-system';
+import { EmptyState, Icon, inputClass, ChipRow } from '@/design-system';
 import { goldButton, outlineButton, PhotoHeader, SectionTitle, StudioCard } from '../kit';
 import { availabilityText, MemberCard, MemberCardSkeletons, MemberSpotlight, PeopleNearYou, StatsRow } from '../members/MembersParts';
 import { filterDirectory, LOCAL_DIRECTORY_MAX } from '../members/localMembers';
@@ -231,7 +231,7 @@ export function StudioMembers() {
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_21rem]">
         <div className="flex min-w-0 flex-col gap-5">
-          <div role="group" aria-label={t('Page.groups')} className="flex flex-wrap gap-1 rounded-xl border border-line bg-surface p-1.5">
+          <ChipRow label={t('Page.groups')} className="flex flex-wrap gap-1 rounded-xl border border-line bg-surface p-1.5">
             {tabs.map((x) => {
               const on = x.id === currentTab;
               return (
@@ -242,7 +242,7 @@ export function StudioMembers() {
                 </button>
               );
             })}
-          </div>
+          </ChipRow>
 
           {stats && <StatsRow stats={stats} />}
 

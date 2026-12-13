@@ -12,7 +12,7 @@ import { useViewer } from '@/core/auth/useViewer';
 import { COMMUNITY_IS_DEMO } from '@/core/community';
 import { EVENT_TAB_LIST, getEventDirectory, inTab, myEventHostMode, type EventDirEntry, type EventTabId } from '@/core/eventsDir';
 import type { CommunityEvent } from '@/core/types';
-import { Icon, MockBadge, Skeleton } from '@/design-system';
+import { Icon, MockBadge, Skeleton, ChipRow } from '@/design-system';
 import { EventFormDialog } from '@/features/events/EventFormDialog';
 import { PhotoHeader, StudioCard } from '../kit';
 import { EventRow } from './EventRow';
@@ -120,7 +120,7 @@ export function StudioEventsPage() {
         <div className="flex min-w-0 flex-col gap-5">
           {/* Classic row beside the calendar while events_one_line_filters is off. */}
           {!oneLine && (
-            <div role="group" aria-label={t('Page.types')} className="flex flex-wrap gap-1 rounded-xl border border-line bg-surface p-1.5">
+            <ChipRow label={t('Page.types')} className="flex flex-wrap gap-1 rounded-xl border border-line bg-surface p-1.5">
               {EVENT_TAB_LIST.map((x) => {
                 const on = x.id === tab;
                 return (
@@ -131,7 +131,7 @@ export function StudioEventsPage() {
                   </button>
                 );
               })}
-            </div>
+            </ChipRow>
           )}
 
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">

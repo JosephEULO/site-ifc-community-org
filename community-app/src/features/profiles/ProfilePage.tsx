@@ -80,7 +80,7 @@ export function ProfilePage() {
             {category && (
               <p className="text-xs font-medium uppercase tracking-[0.2em]" style={{ color: `var(${category.accentVar})` }}>{categoryText(category)}</p>
             )}
-            <h1 className="font-display text-3xl sm:text-4xl">{member.displayName}{showsAiTag(member) && <AiBadge className="text-xs" />}</h1>
+            <h1 data-keep-title className="font-display text-3xl sm:text-4xl">{member.displayName}{showsAiTag(member) && <AiBadge className="text-xs" />}</h1>
             <RoleLine roles={member.roles} size="md" className="mt-1" />
             <p className="mt-1 text-sm text-muted">
               {[member.pronouns, member.location, t('ProfilePage.memberSince', { year: member.joinedYear })].filter(Boolean).join(' · ')}
@@ -132,7 +132,7 @@ function ProfileCardView({ member }: { member: Member }) {
           <Avatar member={member} size="xl" className="ring-4 ring-surface" />
           <div className="flex-1 sm:pt-[4.5rem]">
             {category && <p className="text-xs font-medium uppercase tracking-[0.2em]" style={{ color: `var(${category.accentVar})` }}>{categoryText(category)}</p>}
-            <h1 className="font-display text-3xl sm:text-4xl">{member.displayName}</h1>
+            <h1 data-keep-title className="font-display text-3xl sm:text-4xl">{member.displayName}</h1>
             <RoleLine roles={member.roles} size="md" className="mt-1" />
             <p className="mt-1 text-sm text-muted">@{member.handle}</p>
           </div>

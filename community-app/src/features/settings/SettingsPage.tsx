@@ -321,7 +321,7 @@ export function SettingsPage() {
       <PageHeader eyebrow={t('SettingsPage.eyebrow')} title={t('SettingsPage.title')} actions={BACKEND === 'mock' ? <MockBadge>{t('SettingsPage.previewBadge')}</MockBadge> : undefined}>
         {t('SettingsPage.intro')}
       </PageHeader>
-      <div className="flex max-w-3xl flex-col gap-6">
+      <div className="ifc-reading flex max-w-3xl flex-col gap-6">
         {member ? (
           loaded ? (
             <MemberSettingsView key={member.id} member={member} loaded={loaded} onDeleted={() => { setDeleted(true); void queryClient.invalidateQueries(); }} />
