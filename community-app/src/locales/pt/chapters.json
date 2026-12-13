@@ -106,5 +106,19 @@
     "heldOut": "O Super Admin mantém este membro fora deste capítulo.",
     "invitedNote": "{{name}} agora pode participar do capítulo {{chapter}}.",
     "revokedNote": "O convite de {{name}} para o capítulo {{chapter}} foi desfeito."
-  }
+  },
+  "countrywide": "Capítulo nacional",
+  "regional": "Capítulo estadual",
+  "placesLabel": "Capítulos por lugar",
+  "regionLabel": "Capítulos em {{name}}",
+  "unplaced": "Mais capítulos",
+  "localHere": "Capítulos locais aqui",
+  "localHereLabel": "Capítulos locais em {{name}}",
+  "trailNav": "Onde este capítulo fica",
+  "openTag": "Aberto",
+  "gapsTitle": "Ainda sem capítulo",
+  "gapsIntro": "Os lugares com mais membros e sem um capítulo que os cubra. Só você e os coordenadores de capítulos veem isto. Membros que ocultam a localização não são contados.",
+  "gapsNone": "O lugar de cada membro está coberto por um capítulo.",
+  "gapsMembers_one": "{{n}} membro",
+  "gapsMembers_other": "{{n}} membros"
 }

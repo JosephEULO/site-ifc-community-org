@@ -89,6 +89,36 @@ Satellite sites (festivals, member cards, Studio, IndieMDb) each have an `app_*`
 
 The header can only cut a caller off, never give it more access, so it needs no secret. An unknown value is ignored. `/health` always answers.
 
+## Chapter directory by place (`chapter_directory`, `F-CHAPTER-DIRECTORY`) and gap hints (`chapter_gap_hints`, `F-CHAPTER-GAP-HINTS`)
+
+Both are features under **chapters**, so they are off while chapters is off.
+
+**Hubs are automatic.** Nothing links one chapter to another by hand: there is no parent column. Every chapter is placed from its own areas (`chapter_areas`, Admin › Chapters), by `src/core/chapters/directory.ts`:
+
+| Area | The chapter is |
+|---|---|
+| country only (no region, no city) | that country's **countrywide chapter** |
+| country and region, no city | that region's **statewide chapter** |
+| a city | a local chapter in that city's region |
+
+A chapter with areas in several places is listed under each, once per place. A chapter with no area yet is listed under "More chapters".
+
+- **`chapter_directory`** starts **on**.
+  - **On:**
+    - The Chapters page lists Country (localised name) → Region → chapters. Regions fold on phones.
+    - A city chapter shows a breadcrumb (United States › New Jersey). Each step links to the chapter that covers that place, or to the place on the directory.
+    - A countrywide or statewide chapter lists the **Local chapters here** that fall inside it, with members and open or closed.
+  - **Off:** the plain list of chapters, as before.
+  - This is presentation only: the data service already sends each chapter's areas, and nothing is refused.
+- **`chapter_gap_hints`** starts **off** (lab-style; a missing row reads as off on the server).
+  - **On:** `GET /chapters/gaps` gives the top 10 places (city, or region when a member gave no city) where members' places are covered by no live chapter. It returns **counts only, never names**.
+  - **Who sees it:** the Super Admin and chapter coordinators only. Everyone else gets `403`, and `404 module_off` while off.
+  - **Not counted:** members who hide their location (`show_location = 0`), and deleted, binned, demo and AI accounts.
+  - The Chapters page shows the counts to those people only.
+- **Tests.** Made-up places only (country `ZZ`, Testlandia, Teststate, Testcity):
+  - `cloudflare/data/test/chapter-gaps.test.mjs`;
+  - `src/features/chapters/chapterDirectory.ui.test.tsx`.
+
 ## The CI tests that hold it together
 
 | Test | What it fails on |

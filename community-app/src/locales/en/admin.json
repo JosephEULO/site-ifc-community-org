@@ -755,6 +755,14 @@
     "guide_memory": {
       "label": "Guide memory",
       "description": "An AI guide keeps up to 8 short notes about each member from that member’s own chats with it (their project, what they’re looking for), and reads them at the start of the next chat, whichever AI answers. Never health, money, family or anything private. Members see the notes on their chat with the guide and can clear them any time; they go with the chats and with the account. Off: no notes are kept or sent, and members can still see and clear old ones. Needs the Cloudflare data service. Starts off."
+    },
+    "chapter_directory": {
+      "label": "Chapter directory by place",
+      "description": "The Chapters page as a directory by place: country, then state or region, then the chapters there, worked out from each chapter’s areas in Admin, Chapters. A chapter that covers a whole country or a whole state is listed as its countrywide or statewide chapter, and its page lists the local chapters inside it; a city chapter shows where it sits (United States › New Jersey). Nothing to link by hand. Off: the plain list of chapters, as before. Starts on."
+    },
+    "chapter_gap_hints": {
+      "label": "No chapter yet hints",
+      "description": "For you and chapter coordinators only, never shown to members: the places with the most members and no chapter yet (top 10), as counts, never names. Members who hide their location aren’t counted. Starts off."
     }
   },
   "spaceModules": {

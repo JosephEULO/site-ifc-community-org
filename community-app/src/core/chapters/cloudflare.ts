@@ -8,6 +8,7 @@ import type { WriteResult } from '../profile/schema';
 import { call, type DataError } from '../api/cloudflareClient';
 import { still, toPictureJson, type PictureJson } from '../api/supabaseApi';
 import type * as Mock from './mockChapters';
+import type { ChapterGap } from './directory';
 import {
   CHAPTER_LANGUAGES, CHAPTER_MODULE_IDS, areaProblems, chapterProblems, chapterStill,
   type Chapter, type ChapterAccess, type ChapterArea, type ChapterDetail, type ChapterDraft, type ChapterLanguage,
@@ -117,4 +118,13 @@ export const setChapterAccess: typeof Mock.setChapterAccess = async (_claimed, c
 export const chaptersOf: typeof Mock.chaptersOf = async (_claimed, profileId) => {
   const r = await call<string[]>(`/members/${id(profileId)}/chapters`);
   return r.ok && Array.isArray(r.value) ? r.value : [];
+};
+
+/** "No chapter yet": counts of members by place with no chapter covering it (Super Admin and coordinators; switch
+ *  chapter_gap_hints). Empty when the switch is off or the reader may not see them. */
+export const listChapterGaps: typeof Mock.listChapterGaps = async () => {
+  const r = await call<{ country_code: string; region: string; city: string; members: number }[]>('/chapters/gaps');
+  return r.ok && Array.isArray(r.value)
+    ? r.value.map((g): ChapterGap => ({ countryCode: g.country_code, region: g.region, city: g.city, members: Number(g.members) }))
+    : [];
 };

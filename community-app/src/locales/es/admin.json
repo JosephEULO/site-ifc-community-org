@@ -755,6 +755,14 @@
     "guide_memory": {
       "label": "Memoria de la guía",
       "description": "Una guía de IA guarda hasta 8 notas breves sobre cada miembro a partir de sus propios chats con ella (su proyecto, lo que busca) y las lee al empezar el siguiente chat, responda la IA que responda. Nunca salud, dinero, familia ni nada privado. Los miembros ven las notas en su chat con la guía y pueden borrarlas cuando quieran; se van con los chats y con la cuenta. Apagado: no se guardan ni se envían notas, y los miembros pueden seguir viendo y borrando las antiguas. Necesita el servicio de datos de Cloudflare. Empieza apagado."
+    },
+    "chapter_directory": {
+      "label": "Directorio de capítulos por lugar",
+      "description": "La página de Capítulos como un directorio por lugar: país, luego estado o región, luego los capítulos de allí, a partir de las áreas de cada capítulo en Admin, Capítulos. Un capítulo que cubre todo un país o todo un estado aparece como su capítulo nacional o estatal, y su página muestra los capítulos locales dentro de él; un capítulo de ciudad muestra dónde está (United States › New Jersey). No hay que vincular nada a mano. Apagado: la lista simple de capítulos, como antes. Empieza encendido."
+    },
+    "chapter_gap_hints": {
+      "label": "Avisos de lugares sin capítulo",
+      "description": "Solo para ti y los coordinadores de capítulos, nunca se muestra a los miembros: los lugares con más miembros y sin capítulo todavía (los 10 primeros), como números, nunca nombres. No se cuentan los miembros que ocultan su ubicación. Empieza apagado."
     }
   },
   "spaceModules": {

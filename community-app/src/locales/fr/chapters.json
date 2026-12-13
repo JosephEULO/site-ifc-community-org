@@ -106,5 +106,19 @@
     "heldOut": "Le Super Admin tient ce membre à l’écart de cette antenne.",
     "invitedNote": "{{name}} peut maintenant participer à l’antenne {{chapter}}.",
     "revokedNote": "L’invitation de {{name}} à l’antenne {{chapter}} est retirée."
-  }
+  },
+  "countrywide": "Antenne nationale",
+  "regional": "Antenne régionale",
+  "placesLabel": "Antennes par lieu",
+  "regionLabel": "Antennes en {{name}}",
+  "unplaced": "Autres antennes",
+  "localHere": "Antennes locales ici",
+  "localHereLabel": "Antennes locales de {{name}}",
+  "trailNav": "Où se situe cette antenne",
+  "openTag": "Ouverte",
+  "gapsTitle": "Pas encore d’antenne",
+  "gapsIntro": "Les lieux qui comptent le plus de membres sans antenne qui les couvre. Seuls vous et les coordinateurs d’antenne voyez ceci. Les membres qui masquent leur localisation ne sont pas comptés.",
+  "gapsNone": "Le lieu de chaque membre est couvert par une antenne.",
+  "gapsMembers_one": "{{n}} membre",
+  "gapsMembers_other": "{{n}} membres"
 }

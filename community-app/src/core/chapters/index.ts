@@ -10,6 +10,7 @@ import * as cf from './cloudflare';
 
 export * from './types';
 export * from './site';
+export * from './directory';
 
 const notHere = { ok: false as const, errors: ['Chapters need the new data service.'] };
 const supabase: typeof mock = {
@@ -31,6 +32,7 @@ const supabase: typeof mock = {
   listChapterAccess: async () => [],
   setChapterAccess: async () => notHere,
   chaptersOf: async () => [],
+  listChapterGaps: async () => [],
 };
 
 const api = chooseBackend(mock as typeof mock, supabase, cf as Partial<typeof mock>);
@@ -50,6 +52,7 @@ export const setChapterModule = api.setChapterModule;
 export const addChapterArea = api.addChapterArea;
 export const removeChapterArea = api.removeChapterArea;
 export const listChapterAccess = api.listChapterAccess;
+export const listChapterGaps = api.listChapterGaps;
 export const setChapterAccess = api.setChapterAccess;
 export const resetDemoChapters = mock.resetDemoChapters;
 export const openDemoChapters = mock.openDemoChapters;

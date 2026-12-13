@@ -755,6 +755,14 @@
     "guide_memory": {
       "label": "Mémoire du guide",
       "description": "Un guide IA garde jusqu’à 8 courtes notes sur chaque membre, tirées de ses propres discussions avec lui (son projet, ce qu’il cherche), et les lit au début de la discussion suivante, quelle que soit l’IA qui répond. Jamais la santé, l’argent, la famille ni rien de privé. Les membres voient les notes dans leur discussion avec le guide et peuvent les effacer à tout moment ; elles partent avec les discussions et avec le compte. Désactivé : aucune note n’est gardée ni envoyée, et les membres peuvent toujours voir et effacer les anciennes. Nécessite le service de données Cloudflare. Désactivé au départ."
+    },
+    "chapter_directory": {
+      "label": "Annuaire des antennes par lieu",
+      "description": "La page Antennes sous forme d’annuaire par lieu : pays, puis État ou région, puis les antennes qui s’y trouvent, d’après les zones de chaque antenne dans Admin, Antennes. Une antenne qui couvre tout un pays ou toute une région apparaît comme son antenne nationale ou régionale, et sa page liste les antennes locales qu’elle contient ; une antenne de ville indique où elle se situe (United States › New Jersey). Rien à relier à la main. Désactivé : la simple liste des antennes, comme avant. Activé au départ."
+    },
+    "chapter_gap_hints": {
+      "label": "Indices « pas encore d’antenne »",
+      "description": "Pour vous et les coordinateurs d’antenne uniquement, jamais montré aux membres : les lieux qui comptent le plus de membres sans antenne (les 10 premiers), en nombres, jamais en noms. Les membres qui masquent leur localisation ne sont pas comptés. Désactivé au départ."
     }
   },
   "spaceModules": {

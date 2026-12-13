@@ -12,6 +12,7 @@ import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { Problems, btrim, chars } from '../rules/profile.js';
 import { viewerOf, byIds } from '../posts.js';
+import { gateOpen } from '../modules.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -413,6 +414,46 @@ async function setChapterArchived(env, actor, params, archived) {
   return json(true);
 }
 
+// "No chapter yet" hints (switch chapter_gap_hints) ------------------------------------------------------------------
+
+/** A lab-style switch under chapters: starts off, so a missing row reads as off; off too while chapters is off. */
+export async function chapterGapHintsOn(env) {
+  const row = await env.DB.prepare("select enabled from community_modules where id = 'chapter_gap_hints'").first();
+  return row?.enabled === 1 && (await gateOpen(env, 'chapter_gap_hints'));
+}
+export const GAP_HINTS_TOP = 10;
+
+/**
+ * Where members are with no chapter yet (owner, Dec 13): per city (or region, when a member gave no city), how many
+ * members' places no live chapter's area covers. Counts only, never names; the top 10. For the Super Admin and chapter
+ * coordinators only, never public. Members who hide their location, and deleted, binned, demo and AI accounts, aren't
+ * counted. Closed chapters count as covering their area (they exist; they just aren't open yet).
+ */
+async function chapterGaps(env, actor) {
+  if (!(await chapterGapHintsOn(env))) return json({ error: 'module_off' }, 404);
+  const v = await viewerOf(env, actor);
+  const coordinates = v.signedIn && !v.superAdmin && (await chaptersOn(env)) && Boolean(await env.DB.prepare(
+    'select 1 from chapter_coordinators k join chapters c on c.id = k.chapter_id where k.profile_id = ?1 and c.archived_at is null').bind(v.id).first());
+  if (!v.superAdmin && !coordinates) return json({ error: 'forbidden' }, 403);
+  const [places, areas] = await Promise.all([
+    env.DB.prepare(`select mp.country_code, mp.region, mp.city from member_places mp
+      join profiles p on p.id = mp.profile_id left join account_settings s on s.profile_id = p.id
+      where p.deleted_at is null and p.trashed_at is null and p.is_ai = 0 and coalesce(p.is_demo, 0) = 0 and coalesce(s.show_location, 1) = 1`).all(),
+    env.DB.prepare('select a.country_code, a.region, a.city from chapter_areas a join chapters c on c.id = a.chapter_id where c.archived_at is null').all(),
+  ]);
+  const groups = new Map();
+  for (const place of places.results) {
+    if (placeInArea(place, areas.results)) continue;
+    const key = [place.country_code, foldText(place.region.trim()), foldText(place.city.trim())].join('|');
+    const g = groups.get(key) ?? { country_code: place.country_code, region: place.region.trim(), city: place.city.trim(), members: 0 };
+    g.members++;
+    groups.set(key, g);
+  }
+  const top = [...groups.values()].sort((a, b) => b.members - a.members
+    || `${a.country_code}${a.region}${a.city}`.localeCompare(`${b.country_code}${b.region}${b.city}`)).slice(0, GAP_HINTS_TOP);
+  return json(top);
+}
+
 async function pickMember(env, profileId) {
   const p = isId(profileId) ? await env.DB.prepare('select id, display_name, is_ai, deleted_at, trashed_at from profiles where id = ?1').bind(profileId).first() : null;
   if (!p || p.deleted_at || p.trashed_at) refuse('Pick a member of the Collective.');
@@ -552,6 +593,7 @@ async function setAccess(env, actor, params, request) {
 const R = (method, path, allow, fn) => ({ method, path, module: 'chapters', allow, handler: (c) => run(() => fn(c.env, c.actor, c.params, c.request, c.url)) });
 export const chapterRoutes = [
   R('GET', '/chapters', anyone, (env, actor) => listChapters(env, actor)),
+  R('GET', '/chapters/gaps', member, (env, actor) => chapterGaps(env, actor)),
   R('GET', '/chapters/slug/:slug', anyone, (env, actor, params) => getChapter(env, actor, params)),
   R('POST', '/chapters', superAdmin, (env, actor, _p, request) => createChapter(env, actor, request)),
   R('POST', '/chapters/:id/edit', member, editChapter),
