@@ -2352,7 +2352,11 @@
     "roomsConfirm_other": "Criar {{n}} Rooms",
     "roomsDone_one": "{{n}} Room criado.",
     "roomsDone_other": "{{n}} Rooms criados.",
-    "roomsPreviewOnly": "Os Rooms são criados pelo serviço de dados. A prévia só os lista."
+    "roomsPreviewOnly": "Os Rooms são criados pelo serviço de dados. A prévia só os lista.",
+    "coverButton": "Capa",
+    "pictureButton": "Imagem",
+    "subdomainLive": "Subdomínio conectado",
+    "subdomainNotYet": "Subdomínio ainda não conectado"
   },
   "EmailSendersCard": {
     "title": "Remetentes de e-mail",

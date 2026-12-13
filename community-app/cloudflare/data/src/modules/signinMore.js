@@ -4,7 +4,7 @@
 import { anyone, member } from '../policies.js';
 import { json, readJson, HttpError } from '../http.js';
 import { keyedHash, randomToken } from '../auth/crypto.js';
-import { authSecret, clientIp, takeRequest, tidy, signInProven, createSession, createHandoff, allowedRedirect, joinIntent, bindLinkToState, takeLinkState, waysIn } from '../auth/accounts.js';
+import { authSecret, clientIp, takeRequest, tidy, signInProven, createSession, createHandoff, allowedRedirectFor, joinIntent, bindLinkToState, takeLinkState, waysIn } from '../auth/accounts.js';
 import { linkFromStart, linkExpired, finishLink } from './auth.js';
 import { verifyRegistration, verifyAssertion, bytesToB64url, b64urlToBytes } from '../auth/webauthn.js';
 import { sha256Hex } from '../actor.js';
@@ -198,7 +198,7 @@ async function startApple({ env, request, url }) {
   if (!(await switchOn(env, 'signin_apple'))) throw new HttpError(404, 'apple_off');
   if (!appleSetUp(env)) throw new HttpError(503, 'apple_not_set_up');
   const secret = authSecret(env);
-  const redirectTo = allowedRedirect(env, url.searchParams.get('redirect_to') || '');
+  const redirectTo = await allowedRedirectFor(env, url.searchParams.get('redirect_to') || '');
   if (!redirectTo) return json({ error: 'bad_redirect' }, 400);
   if (!(await takeRequest(env, 'apple_ip', await keyedHash(secret, 'ip', clientIp(request)), LIMITS.applePerIpHour))) return json({ result: 'slow_down' }, 429);
   const linkTo = await linkFromStart(env, 'apple', url);

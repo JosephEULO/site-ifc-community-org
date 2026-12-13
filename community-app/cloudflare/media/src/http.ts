@@ -6,8 +6,9 @@ export function allowedOrigin(origin: string | null, appOrigins: string): string
   return list.includes(origin.replace(/\/$/, '')) ? origin : null;
 }
 
-export function corsHeaders(origin: string | null, appOrigins: string): Record<string, string> {
-  const allowed = allowedOrigin(origin, appOrigins);
+/** `extra`: an origin outside APP_ORIGINS that is allowed anyway (a live chapter's site, checks.ts). */
+export function corsHeaders(origin: string | null, appOrigins: string, extra = false): Record<string, string> {
+  const allowed = allowedOrigin(origin, appOrigins) ?? (extra ? origin : null);
   if (!allowed) return { Vary: 'Origin' };
   return {
     'Access-Control-Allow-Origin': allowed,

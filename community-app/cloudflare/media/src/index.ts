@@ -31,10 +31,10 @@
  */
 import { MediaError, type MediaBucket } from '../../../supabase/functions/_shared/media';
 import type { Env } from './env';
-import { bearer, corsHeaders, json, viewAs } from './http';
+import { allowedOrigin, bearer, corsHeaders, json, viewAs } from './http';
 import { optimiseOnCloudflare, type MakeWebp } from './optimise';
 import { signFile, verifyFile } from './signing';
-import { checkerFor, ChecksUnavailable, ViewingAs, type Checker, type FileBucket } from './checks';
+import { checkerFor, ChecksUnavailable, originAllowedByData, ViewingAs, type Checker, type FileBucket } from './checks';
 
 const MAX_BODY = 10 * 1024 * 1024;
 const PRIVATE_BUCKETS = ['post-images', 'portfolio', 'originals', 'resources'] as const;
@@ -159,10 +159,13 @@ async function privateFile(env: Env, deps: Deps, checks: Checker, bucket: string
 
 export async function handle(req: Request, env: Env, deps: Deps): Promise<Response> {
   const url = new URL(req.url);
-  const cors = corsHeaders(req.headers.get('Origin'), env.APP_ORIGINS);
+  const origin = req.headers.get('Origin');
+  const checks = checkerFor(env, deps.fetch);
+  // A live chapter's own site (https://<slug>.<base>) is one of the app's sites too; the data service knows which.
+  const chapterSite = Boolean(origin) && !allowedOrigin(origin, env.APP_ORIGINS) && checks.mode === 'data' && (await originAllowedByData(env, deps.fetch, origin!));
+  const cors = corsHeaders(origin, env.APP_ORIGINS, chapterSite);
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
   const decoded = (p: string) => { try { return p.split('/').map(decodeURIComponent).join('/'); } catch { return ''; } };
-  const checks = checkerFor(env, deps.fetch);
   try {
     if (req.method === 'POST' && url.pathname === '/upload') return await upload(req, env, checks, cors);
     if (req.method === 'POST' && url.pathname === '/file' && checks.mode === 'data') return await uploadFile(req, env, checks, cors);
