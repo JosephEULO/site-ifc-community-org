@@ -9,6 +9,7 @@
 //   - Members are listed only while "Show when I'm online" is on (the page sends {"type":"show","on":true}).
 // Free plan: SQLite-backed Durable Objects only (no storage is used here), 100,000 requests a day and 13,000 GB-s a
 // day of awake time; past either, new connections fail and the app falls back by itself (presenceSocket.ts).
+import { isAllowedOrigin } from './origins.js';
 import { sha256Hex, sessionHardEnd } from './actor.js';
 
 export const PRESENCE_PROTOCOL = 'ifc-presence';
@@ -112,8 +113,7 @@ export async function handlePresence(req, env) {
   if (!env.PRESENCE) return Response.json({ error: 'presence_not_set_up' }, { status: 503 });
   if (req.headers.get('Upgrade')?.toLowerCase() !== 'websocket') return Response.json({ error: 'use_websocket' }, { status: 426 });
   const origin = req.headers.get('Origin') ?? '';
-  const allowed = String(env.ALLOWED_ORIGINS ?? '').split(',').map((o) => o.trim()).filter(Boolean);
-  if (!allowed.includes(origin)) return Response.json({ error: 'forbidden' }, { status: 403 });
+  if (!(await isAllowedOrigin(env, origin))) return Response.json({ error: 'forbidden' }, { status: 403 });
   const member = await memberFor(env, offeredToken(req));
   const headers = new Headers(req.headers);
   headers.delete(MEMBER_HEADER);

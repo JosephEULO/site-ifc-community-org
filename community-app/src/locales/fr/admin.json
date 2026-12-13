@@ -2356,7 +2356,11 @@
     "roomsConfirm_other": "Créer {{n}} Rooms",
     "roomsDone_one": "{{n}} Room créé.",
     "roomsDone_other": "{{n}} Rooms créés.",
-    "roomsPreviewOnly": "Les Rooms sont créés par le service de données. L’aperçu les liste seulement."
+    "roomsPreviewOnly": "Les Rooms sont créés par le service de données. L’aperçu les liste seulement.",
+    "coverButton": "Couverture",
+    "pictureButton": "Image",
+    "subdomainLive": "Sous-domaine connecté",
+    "subdomainNotYet": "Sous-domaine pas encore connecté"
   },
   "EmailSendersCard": {
     "title": "Expéditeurs d’e-mails",

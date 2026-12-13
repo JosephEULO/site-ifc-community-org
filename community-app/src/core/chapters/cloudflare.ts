@@ -20,7 +20,7 @@ const done = (r: { ok: true; value: unknown } | { ok: false; error: DataError })
 
 interface AreaRow { id: string; country_code: string; region: string; city: string }
 export interface ChapterRow {
-  id: string; slug: string; name: string; area: string; description: string; cover: PictureJson | null; space_id: string | null; position: number;
+  id: string; slug: string; name: string; area: string; description: string; cover: PictureJson | null; picture?: PictureJson | null; space_id: string | null; position: number;
   time_zone: string; language: string; is_open: boolean; guest_preview: boolean; modules: Record<string, boolean>; areas: AreaRow[];
   coordinator_ids: string[]; member_count: number; joined: boolean; takes_part: boolean; member_ids?: string[];
 }
@@ -33,6 +33,7 @@ export function toChapter(r: ChapterRow): Chapter {
   return {
     id: r.id, slug: r.slug, name: r.name, area: r.area, description: r.description,
     cover: r.cover ? { ...still(r.cover, r.name, base.from, base.to), angle: base.angle } : base, hasCover: Boolean(r.cover),
+    picture: r.picture ? still(r.picture, r.name, base.from, base.to) : null,
     timeZone: r.time_zone, language: ((CHAPTER_LANGUAGES as readonly string[]).includes(r.language) ? r.language : 'en') as ChapterLanguage,
     isOpen: Boolean(r.is_open), guestPreview: Boolean(r.guest_preview), modules, areas: (r.areas ?? []).map(toArea), takesPart: Boolean(r.takes_part),
     spaceId: r.space_id, position: r.position, coordinatorIds: r.coordinator_ids ?? [], memberCount: Number(r.member_count ?? 0), joined: Boolean(r.joined),
@@ -85,6 +86,12 @@ export const saveChapter: typeof Mock.saveChapter = async (_claimed, chapterId, 
 /** The header picture, after uploading it with the picture editor (kind chapter); null takes it away. */
 export const setChapterCover: typeof Mock.setChapterCover = async (_claimed, chapterId, picture) => {
   const r = await call(`/chapters/${id(chapterId)}/cover`, { body: { cover: picture ? toPictureJson(picture) : null } });
+  return r.ok ? reload(chapterId) : fail(r.error);
+};
+
+/** The chapter's own picture (its avatar), after uploading it with the picture editor (kind chapter); null takes it away. */
+export const setChapterPicture: typeof Mock.setChapterPicture = async (_claimed, chapterId, picture) => {
+  const r = await call(`/chapters/${id(chapterId)}/picture`, { body: { picture: picture ? toPictureJson(picture) : null } });
   return r.ok ? reload(chapterId) : fail(r.error);
 };
 

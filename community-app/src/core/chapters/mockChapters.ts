@@ -17,7 +17,7 @@ import {
 } from './types';
 
 interface Row {
-  id: string; slug: string; name: string; area: string; description: string; cover: MockStill | null; spaceId: string | null; position: number;
+  id: string; slug: string; name: string; area: string; description: string; cover: MockStill | null; picture?: MockStill | null; spaceId: string | null; position: number;
   timeZone: string; language: ChapterLanguage; isOpen: boolean; guestPreview: boolean; modules: Partial<Record<ChapterModuleId, boolean>>;
   areas: ChapterArea[];
 }
@@ -82,6 +82,7 @@ function toChapter(r: Row, v: Viewer): Chapter {
   const mine = me ? access.find((a) => a.chapterId === r.id && a.profileId === me)?.allowed : undefined;
   return {
     id: r.id, slug: r.slug, name: r.name, area: r.area, description: r.description, cover: r.cover ?? chapterStill(r.name), hasCover: Boolean(r.cover?.src),
+    picture: r.picture ?? null,
     timeZone: r.timeZone, language: r.language, isOpen: r.isOpen, guestPreview: r.guestPreview, modules: { ...r.modules },
     spaceId: r.spaceId, position: r.position,
     coordinatorIds, areas, takesPart: takesPartIn(v, { coordinatorIds, areas }, me ? placeForChapters(me) : null, mine),
@@ -163,6 +164,17 @@ export async function setChapterCover(v: Viewer, chapterId: string, picture: { s
   const next: Row = { ...r, cover: picture ? { ...chapterStill(r.name), src: picture.src, focusX: Math.round(picture.focusX), focusY: Math.round(picture.focusY), zoom: Math.round(picture.zoom * 100) / 100 } : null };
   rows = rows.map((x) => (x.id === r.id ? next : x));
   log(v, `Edited the ${r.name} chapter`, 'Changed cover picture');
+  return ok(toChapter(next, v));
+}
+
+/** The chapter's own picture (its avatar): the Super Admin, member or not, and its coordinators while the switch is on. */
+export async function setChapterPicture(v: Viewer, chapterId: string, picture: { src: string; focusX: number; focusY: number; zoom: number } | null): Promise<WriteResult<Chapter>> {
+  const r = rows.find((x) => x.id === chapterId);
+  if (!r) return no(t('core:Chapters.notHere'));
+  if (!canEditChapterPage(v, toChapter(r, v), on())) return no(t('core:Chapters.editorsOnly'));
+  const next: Row = { ...r, picture: picture ? { ...chapterStill(r.name), src: picture.src, focusX: Math.round(picture.focusX), focusY: Math.round(picture.focusY), zoom: Math.round(picture.zoom * 100) / 100 } : null };
+  rows = rows.map((x) => (x.id === r.id ? next : x));
+  log(v, `Edited the ${r.name} chapter`, 'Changed chapter picture');
   return ok(toChapter(next, v));
 }
 

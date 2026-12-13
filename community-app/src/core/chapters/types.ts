@@ -56,6 +56,8 @@ export interface Chapter {
   /** The header picture, or a gradient while there's none. */
   cover: MockStill;
   hasCover: boolean;
+  /** Its own picture (square, like an avatar), or null while there's none (migration 0040). */
+  picture: MockStill | null;
   /** Times on its site show in this zone ("America/New_York"). */
   timeZone: string;
   /** The language its site opens in until a visitor picks one. */

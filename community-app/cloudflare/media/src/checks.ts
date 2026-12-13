@@ -81,6 +81,27 @@ async function askDataService(env: Env, f: Fetch, token: string | null, route: '
   return { allowed: answer?.allowed === true, user_id: typeof answer?.user_id === 'string' ? answer.user_id : null };
 }
 
+const originCache = new Map<string, { allowed: boolean; until: number }>();
+/**
+ * Whether an origin outside APP_ORIGINS is one of the app's own sites, by the data service's rule (a live chapter's
+ * site, https://<slug>.<base>). Remembered for a minute. No data service, or no answer: not allowed.
+ */
+export async function originAllowedByData(env: Env, f: Fetch, origin: string, now = Date.now()): Promise<boolean> {
+  const hit = originCache.get(origin);
+  if (hit && hit.until > now) return hit.allowed;
+  const base = env.DATA ? 'https://data.internal' : String(env.DATA_URL ?? '').trim().replace(/\/+$/, '');
+  if (!/^https?:\/\//.test(base)) return false;
+  let allowed = false;
+  try {
+    const req = new Request(`${base}/origins/allowed?origin=${encodeURIComponent(origin)}`);
+    const res = env.DATA ? await env.DATA.fetch(req) : await f(req);
+    allowed = res.ok && ((await res.json().catch(() => null)) as { allowed?: unknown } | null)?.allowed === true;
+  } catch { return false; }
+  originCache.set(origin, { allowed, until: now + 60e3 });
+  return allowed;
+}
+export const forgetOrigins = () => originCache.clear();
+
 function dataChecker(env: Env, f: Fetch): Checker {
   return {
     mode: 'data',

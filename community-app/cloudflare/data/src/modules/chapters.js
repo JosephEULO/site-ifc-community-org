@@ -10,6 +10,7 @@
 import { anyone, member, superAdmin } from '../policies.js';
 import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
+import { forgetChapterOrigins } from '../origins.js';
 import { Problems, btrim, chars } from '../rules/profile.js';
 import { viewerOf, byIds } from '../posts.js';
 import { gateOpen, moduleOn } from '../modules.js';
@@ -17,9 +18,11 @@ import { checkLeadershipCalls, endProducerTermStatement } from './chapterRoles.j
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
-  try { return await fn(); } catch (e) { if (e instanceof Problems) return fail(e.message); throw e; }
+  try { return await fn(); } catch (e) { if (e instanceof Problems) return fail(e.message, e.status ?? 400); throw e; }
 };
 const refuse = (message) => { throw new Problems([message]); };
+/** A refusal for who is asking (403), not for what was sent. */
+const forbid = (message) => { const e = new Problems([message]); e.status = 403; throw e; };
 const isId = (s) => typeof s === 'string' && /^[0-9a-f-]{36}$/i.test(s);
 const parse = (s) => { if (s == null) return null; try { return JSON.parse(s); } catch { return null; } };
 
@@ -158,7 +161,7 @@ async function shape(env, v, rows, { withMembers = false } = {}) {
       superAdmin: v.superAdmin, coordinator: rawCoordinators.includes(v.id), access: accessBy.get(r.id) ?? null, place, areas: myAreas,
     });
     return {
-      id: r.id, slug: r.slug, name: r.name, area: r.area, description: r.description, cover: parse(r.cover), space_id: r.space_id, position: r.position,
+      id: r.id, slug: r.slug, name: r.name, area: r.area, description: r.description, cover: parse(r.cover), picture: parse(r.picture), space_id: r.space_id, position: r.position,
       time_zone: r.time_zone, language: r.language, archived_at: r.archived_at, is_open: !r.archived_at && r.is_open === 1, guest_preview: !r.archived_at && r.guest_preview === 1,
       modules: Object.fromEntries(modules.filter((m) => m.chapter_id === r.id && CHAPTER_MODULE_IDS.includes(m.module_id)).map((m) => [m.module_id, m.enabled === 1])),
       areas: myAreas.map((a) => ({ id: a.id, country_code: a.country_code, region: a.region, city: a.city })),
@@ -418,7 +421,7 @@ async function editChapter(env, actor, params, request) {
   const v = await viewerOf(env, actor);
   const c = await loadChapter(env, params.id);
   const on = await chaptersOn(env);
-  if (!v.superAdmin && !(on && !c.archived_at && (await isCoordinator(env, c.id, v.id)))) refuse(EDITORS_ONLY);
+  if (!v.superAdmin && !(on && !c.archived_at && (await isCoordinator(env, c.id, v.id)))) forbid(EDITORS_ONLY);
   const draft = cleanDraft(await readJson(request));
   if (!v.superAdmin && ADMIN_KEYS.some((k) => draft[k] !== c[k])) refuse(ADMIN_FIELDS);
   await checkUnique(env, draft, c.id);
@@ -449,6 +452,7 @@ async function editChapter(env, actor, params, request) {
   }
   out.push(auditStatement(env, v.id, 'site', `Edited the ${draft.name} chapter`, { kind: 'chapter', target: c.id, detail: { changed: `Changed ${changes.join(', ')}` } }));
   await env.DB.batch(out);
+  forgetChapterOrigins(); // a new address works (and the old one stops) at once
   return json(true);
 }
 
@@ -465,18 +469,23 @@ function cleanCover(p, chapterId) {
   return { ...where, focusX: num(p.focusX, 0, 100, 50), focusY: num(p.focusY, 0, 100, 50), zoom: num(p.zoom, 1, 3, 1) };
 }
 
-/** The Super Admin, and the chapter's coordinators while the switch is on, set or remove its cover (uploaded with media.js, kind chapter). */
-async function setCover(env, actor, params, request) {
+/**
+ * The Super Admin (always, member or not: owner rule), and the chapter's coordinators while the switch is on, set or
+ * remove its cover (the banner) or its picture (the avatar), uploaded with media.js, kind chapter.
+ */
+const setChapterPicture = (column, words) => async (env, actor, params, request) => {
   const v = await viewerOf(env, actor);
   const c = await loadChapter(env, params.id);
-  if (!v.superAdmin && !(!c.archived_at && (await chaptersOn(env)) && (await isCoordinator(env, c.id, v.id)))) refuse(EDITORS_ONLY);
-  const cover = cleanCover((await readJson(request)).cover, c.id);
+  if (!v.superAdmin && !(!c.archived_at && (await chaptersOn(env)) && (await isCoordinator(env, c.id, v.id)))) forbid(EDITORS_ONLY);
+  const picture = cleanCover((await readJson(request))[column], c.id);
   await env.DB.batch([
-    env.DB.prepare('update chapters set cover = ?2, updated_at = ?3, updated_by = ?4 where id = ?1').bind(c.id, cover ? JSON.stringify(cover) : null, nowIso(), v.id),
-    auditStatement(env, v.id, 'site', `Edited the ${c.name} chapter`, { kind: 'chapter', target: c.id, detail: { changed: 'Changed cover picture' } }),
+    env.DB.prepare(`update chapters set ${column} = ?2, updated_at = ?3, updated_by = ?4 where id = ?1`).bind(c.id, picture ? JSON.stringify(picture) : null, nowIso(), v.id),
+    auditStatement(env, v.id, 'site', `Edited the ${c.name} chapter`, { kind: 'chapter', target: c.id, detail: { changed: words } }),
   ]);
   return json(true);
-}
+};
+const setCover = setChapterPicture('cover', 'Changed cover picture');
+const setPicture = setChapterPicture('picture', 'Changed chapter picture');
 
 /** The Super Admin moves a chapter up or down the list (numbering them in order first, so equal positions still swap). */
 async function moveChapter(env, actor, params, request) {
@@ -507,6 +516,7 @@ async function setChapterArchived(env, actor, params, archived) {
       .bind(c.id, archived ? now : null, now, v.id),
     auditStatement(env, v.id, 'site', `${archived ? 'Archived' : 'Restored'} the ${c.name} chapter`, { kind: 'chapter', target: c.id }),
   ]);
+  forgetChapterOrigins();
   return json(true);
 }
 
@@ -860,6 +870,7 @@ export const chapterRoutes = [
   R('POST', '/chapters', superAdmin, (env, actor, _p, request) => createChapter(env, actor, request)),
   R('POST', '/chapters/:id/edit', member, editChapter),
   R('POST', '/chapters/:id/cover', member, setCover),
+  R('POST', '/chapters/:id/picture', member, setPicture),
   R('POST', '/chapters/:id/move', superAdmin, moveChapter),
   R('POST', '/chapters/:id/archive', superAdmin, (env, actor, params) => setChapterArchived(env, actor, params, true)),
   R('POST', '/chapters/:id/restore', superAdmin, (env, actor, params) => setChapterArchived(env, actor, params, false)),

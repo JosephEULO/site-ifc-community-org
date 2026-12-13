@@ -266,7 +266,7 @@ export function FilmPage({ kind }: { kind: FilmKind }) {
             : viewer.member && <Button type="button" variant={film.votedByMe ? 'secondary' : 'primary'} aria-pressed={film.votedByMe} onClick={() => vote.run(!film.votedByMe)}>{film.votedByMe ? t('FilmPage.voted') : t('FilmPage.vote')} · {film.votes}</Button>
         )}
         {(mine || canModerate(viewer)) && <Button type="button" variant="secondary" onClick={() => setEditing(true)}>{t('FilmPage.edit')}</Button>}
-        {mine && <Button type="button" variant="ghost" onClick={() => { if (window.confirm(t('FilmPage.confirmTakeDown', { title: film.title }))) withdraw.run(undefined); }}>{t('FilmPage.takeDown')}</Button>}
+        {(mine || isSuperAdmin(viewer)) && <Button type="button" variant="ghost" onClick={() => { if (window.confirm(t('FilmPage.confirmTakeDown', { title: film.title }))) withdraw.run(undefined); }}>{t('FilmPage.takeDown')}</Button>}
       </div>
       <Errors errors={[...vote.errors, ...withdraw.errors]} />
       {kind === 'screening' && canModerate(viewer) && !mine && <ReviewPanel film={film} />}
