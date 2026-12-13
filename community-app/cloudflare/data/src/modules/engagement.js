@@ -25,7 +25,7 @@ import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { btrim, chars } from '../rules/profile.js';
 import { viewerOf, byIds } from '../posts.js';
-import { moduleOn } from '../modules.js';
+import { moduleOn, gateOpen } from '../modules.js';
 
 const isId = (s) => typeof s === 'string' && /^[0-9a-f-]{36}$/i.test(s);
 const HOUR = 3600e3, DAY = 24 * HOUR;
@@ -41,7 +41,7 @@ const OFF = () => refused('switched_off', 'Event check-in is switched off right 
 /** On only when its row says so (a missing row is off). */
 export async function engagementOn(env) {
   const row = await env.DB.prepare("select enabled from community_modules where id = 'engagement_tracker'").first();
-  return row?.enabled === 1;
+  return row?.enabled === 1 && (await gateOpen(env, 'engagement_tracker'));
 }
 
 /** A new check-in token: 24 random bytes as base64url (32 characters). */

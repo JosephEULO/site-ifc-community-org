@@ -107,6 +107,8 @@ export type Level = 'core' | 'module' | 'feature' | 'connector' | 'app' | 'lab';
 export interface CatalogModule {
   id: string; label: string; description: string; group: string; defaultOn: boolean; optIn: boolean;
   level: Exclude<Level, 'core'>; code: string; parent: string | null;
+  /** The module this switch folds under: while it is off this one counts as off, keeping its own setting. */
+  gate: string | null;
   on: boolean; set: boolean; effective: boolean; needsSetup: boolean;
 }
 export interface CoreArea { id: string; label: string; description: string; level: 'core'; code: string }

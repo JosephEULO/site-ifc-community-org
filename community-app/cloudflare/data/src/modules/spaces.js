@@ -12,6 +12,7 @@ import { cleanRichText, richTextProblems } from '../rules/content.js';
 import { viewerOf, looksAfterSpace, spaceRows, authorCards, byIds } from '../posts.js';
 import { canEditProfile } from './members.js';
 import { pushForNotificationStatements } from '../push.js';
+import { gateOpen } from '../modules.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -600,7 +601,8 @@ async function markNoticesRead({ env, actor, request }) {
 
 /** Delete some of your notifications, or all of them (delete_notifications_messages, off unless its row says on). */
 async function deleteNotices({ env, actor, request }) {
-  const on = ((await env.DB.prepare("select enabled from community_modules where id = 'delete_notifications_messages'").first())?.enabled ?? 0) === 1;
+  const on = ((await env.DB.prepare("select enabled from community_modules where id = 'delete_notifications_messages'").first())?.enabled ?? 0) === 1
+    && (await gateOpen(env, 'delete_notifications_messages'));
   if (!on) return fail('Deleting notifications is switched off right now.');
   const { ids = null } = await readJson(request);
   const r = Array.isArray(ids)

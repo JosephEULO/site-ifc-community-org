@@ -9,7 +9,7 @@
  */
 import { COMMUNITY_MODULES, MODULES_OFF_BY_DEFAULT } from '../api/adminStore';
 import { GROUP_OF_MODULE, GROUP_SWITCH_IDS, MODULE_GROUPS } from './groups';
-import { CORE_AREAS, HIERARCHY, LEVELS, moduleCode, type ModuleLevel } from './hierarchy';
+import { CORE_AREAS, HIERARCHY, LEVELS, gateOf, moduleCode, type ModuleLevel } from './hierarchy';
 
 export interface CatalogModule {
   id: string;
@@ -27,6 +27,8 @@ export interface CatalogModule {
   code: string;
   /** The module or core area a feature (or some connectors and lab entries) belongs to; it matters only while that is on. */
   parent: string | null;
+  /** The parent switch whose OFF turns this one off too (enforced in the app and the data service), or null. */
+  gate: string | null;
 }
 export interface CoreArea { id: string; label: string; description: string; level: 'core'; code: string }
 export interface ModuleCatalog { levels: readonly ModuleLevel[]; groups: { id: string; label: string }[]; core: CoreArea[]; modules: CatalogModule[] }
@@ -38,7 +40,7 @@ export function buildModuleCatalog(): ModuleCatalog {
     const group = GROUP_OF_MODULE.get(m.id) ?? (groupSwitches.has(m.id) ? 'group_switches' : 'menu');
     const h = HIERARCHY[m.id];
     return { id: m.id, label: m.label, description: m.description, group, defaultOn, optIn: !defaultOn,
-      level: h.level, code: moduleCode(h.level, m.id), parent: h.parent ?? null };
+      level: h.level, code: moduleCode(h.level, m.id), parent: h.parent ?? null, gate: gateOf(m.id) };
   });
   const core = CORE_AREAS.map((a) => ({ id: a.id, label: a.label, description: a.description, level: 'core' as const, code: moduleCode('core', a.id) }));
   return { levels: LEVELS, groups: MODULE_GROUPS.map((g) => ({ id: g.id, label: g.label })), core, modules };

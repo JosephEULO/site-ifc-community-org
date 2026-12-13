@@ -1,5 +1,5 @@
 /** Admin > Modules, "View by" (Dec 13): Menu group, Level, Status and Recently changed, over the same switches. */
-import { act, render, screen, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router';
@@ -12,7 +12,13 @@ function renderModules() {
   const router = createMemoryRouter(routes, { initialEntries: ['/admin?tab=modules'] });
   return render(<QueryClientProvider client={new QueryClient()}><RouterProvider router={router} /></QueryClientProvider>);
 }
-const viewButton = (name: string) => screen.findByRole('button', { name });
+// The first render loads the admin page lazily: allow it time on a busy machine.
+const viewButton = (name: string) => screen.findByRole('button', { name }, { timeout: 10000 });
+/** Switches wait while a change is being saved: click one only once it is ready. */
+const clickSwitch = async (user: ReturnType<typeof userEvent.setup>, el: HTMLElement) => {
+  await waitFor(() => expect(el).toBeEnabled());
+  await user.click(el);
+};
 
 describe('Admin > Modules, View by', () => {
   beforeEach(() => { useSession.setState({ accountId: 'admin' }); try { localStorage.clear(); } catch { /* none */ } });
@@ -43,8 +49,8 @@ describe('Admin > Modules, View by', () => {
     // Connect sign-in methods hangs under the always-on Sign-in area.
     expect(within(screen.getByRole('list', { name: 'Features of Sign-in' })).getByRole('switch', { name: 'Connect sign-in methods' })).toBeInTheDocument();
     // A feature says when its module is off.
-    await user.click(screen.getByRole('switch', { name: 'Messages' }));
-    expect(await within(screen.getByRole('list', { name: 'Features of Messages' })).findAllByText('Has no effect while Messages is off.')).not.toHaveLength(0);
+    await clickSwitch(user, screen.getByRole('switch', { name: 'Messages' }));
+    expect(await within(screen.getByRole('list', { name: 'Features of Messages' })).findByText(/^Messages is off, so these are off too\./)).toBeInTheDocument();
   });
 
   it('Status: On and Off columns with counts, side by side on a computer and stacked on a phone', async () => {
@@ -55,17 +61,56 @@ describe('Admin > Modules, View by', () => {
     const off = screen.getByRole('heading', { level: 3, name: /^Off · \d+$/ });
     expect(screen.getByRole('heading', { level: 3, name: /^Needs setup · 0$/ })).toBeInTheDocument();
     const onBefore = Number(on.textContent!.split('·')[1]);
-    await user.click(within(on.closest('section')!).getByRole('switch', { name: 'Events' }));
-    expect(await screen.findByRole('heading', { level: 3, name: `On · ${onBefore - 1}` })).toBeInTheDocument();
+    await clickSwitch(user, within(on.closest('section')!).getByRole('switch', { name: 'Events' }));
+    // Events and the features under it that were on move to Off (they count as off while Events is off).
+    await screen.findByRole('switch', { name: 'Events', checked: false });
+    const onAfter = Number(screen.getByRole('heading', { level: 3, name: /^On · \d+$/ }).textContent!.split('·')[1]);
+    expect(onAfter).toBeLessThan(onBefore);
     expect(within(off.closest('section')!).getByRole('switch', { name: 'Events' })).not.toBeChecked();
+    expect(within(off.closest('section')!).getByRole('list', { name: 'Features of Events' })).toBeInTheDocument();
     // One column below md (phones), three from md up.
     expect(container.querySelector('[data-view="status"]')!.className).toMatch(/(^|\s)grid(\s|$).*md:grid-cols-3/);
+  });
+
+  it('nested switches: features fold under their module with "X of Y on"; module off holds them as set; back on restores them', async () => {
+    const user = userEvent.setup();
+    renderModules();
+    await user.click(await viewButton('Level'));
+    const toggle = screen.getByRole('button', { name: /^Messages features: \d+ of \d+ on$/ });
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    const photos = () => within(screen.getByRole('list', { name: 'Features of Messages' })).getByRole('switch', { name: 'Send photos in messages' });
+    const set = (photos() as HTMLButtonElement).getAttribute('aria-checked');
+    await waitFor(() => expect(photos()).toBeEnabled());
+
+    await clickSwitch(user, screen.getByRole('switch', { name: 'Messages' }));
+    expect(await within(screen.getByRole('list', { name: 'Features of Messages' })).findByText(/^Messages is off, so these are off too\./)).toBeInTheDocument();
+    expect(photos()).toBeDisabled();
+    expect(photos()).toHaveAttribute('aria-checked', set);
+
+    await clickSwitch(user, screen.getByRole('switch', { name: 'Messages' }));
+    await screen.findByRole('switch', { name: 'Messages', checked: true });
+    // Every switch waits while a change is being saved.
+    await waitFor(() => expect(photos()).toBeEnabled());
+    expect(photos()).toHaveAttribute('aria-checked', set);
+
+    // The arrow folds them away (and back).
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('list', { name: 'Features of Messages' })).not.toBeInTheDocument();
+    await user.click(toggle);
+    expect(screen.getByRole('list', { name: 'Features of Messages' })).toBeInTheDocument();
+  });
+
+  it('Menu group: features fold under their module too', async () => {
+    renderModules();
+    expect(await screen.findByRole('button', { name: /^Events features: \d+ of \d+ on$/ })).toBeInTheDocument();
+    expect(within(screen.getByRole('list', { name: 'Features of Events' })).getByRole('switch', { name: 'Engagement Tracker' })).toBeInTheDocument();
   });
 
   it('Recently changed: who changed what, newest first, and Undo flips it back (itself a change)', async () => {
     const user = userEvent.setup();
     renderModules();
-    await user.click(await screen.findByRole('switch', { name: 'Polls and questions' }));
+    await clickSwitch(user, await screen.findByRole('switch', { name: 'Polls and questions' }));
     expect(await screen.findByRole('switch', { name: 'Polls and questions', checked: false })).toBeInTheDocument();
     await user.click(await viewButton('Recently changed'));
     const list = await screen.findByRole('list', { name: 'Recently changed' });

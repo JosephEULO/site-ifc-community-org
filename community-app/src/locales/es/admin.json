@@ -237,6 +237,11 @@
     },
     "featuresOf": "Funciones de {{name}}",
     "parentOff": "No tiene efecto mientras {{parent}} esté desactivado.",
+    "fold": {
+      "count": "{{on}} de {{total}} activadas",
+      "toggle": "Funciones de {{name}}: {{summary}}",
+      "held": "{{parent}} está desactivado, así que estas también. Cada una conserva su ajuste para cuando {{parent}} vuelva a activarse."
+    },
     "status": {
       "on": "Activado",
       "off": "Desactivado",

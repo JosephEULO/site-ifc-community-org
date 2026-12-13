@@ -18,7 +18,7 @@ import { auditStatement } from '../audit.js';
 import { notifyStatements } from '../notify.js';
 import { Problems, btrim, chars } from '../rules/profile.js';
 import { viewerOf, byIds, authorCards, canModerateSpace, readablePosts } from '../posts.js';
-import { moduleOn } from '../modules.js';
+import { moduleOn, gateOpen } from '../modules.js';
 import { seesFullProfile, demoOn } from '../profiles.js';
 import { moduleAccessFor, moduleOpen } from './community.js';
 import { serviceModuleReady } from './services.js';
@@ -782,7 +782,8 @@ async function realtimeGbThisMonth(env, l) {
   return Math.round((Number(u?.stream_minutes ?? 0) * Number(l.realtime_gb_per_stream_hour) / 60) * 100) / 100;
 }
 /** private.service_module_on('realtime_video'): its switch is on and its keys are set. */
-const realtimeModuleOn = async (env) => ((await env.DB.prepare("select enabled from community_modules where id = 'realtime_video'").first())?.enabled ?? 0) === 1 && serviceModuleReady(env, 'realtime_video');
+const realtimeModuleOn = async (env) => ((await env.DB.prepare("select enabled from community_modules where id = 'realtime_video'").first())?.enabled ?? 0) === 1 && serviceModuleReady(env, 'realtime_video')
+  && (await gateOpen(env, 'realtime_video'));
 /** private.realtime_meetings_on */
 const realtimeMeetingsOn = async (env, l) => l.meeting_provider === 'cloudflare_realtime' && (await realtimeModuleOn(env));
 

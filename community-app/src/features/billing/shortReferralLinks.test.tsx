@@ -6,7 +6,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi, beforeEach } from 'vitest';
 import { buildViewer } from '@/core/api';
 import { adminStore, COMMUNITY_MODULES, MODULES_OFF_BY_DEFAULT } from '@/core/api/adminStore';
 import { useSession } from '@/core/auth/session';
@@ -28,8 +28,11 @@ const wrap = (ui: React.ReactNode) => (
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter>{ui}</MemoryRouter></QueryClientProvider>
 );
 
+// Short referral links fold under Onboarding (nested switches), which starts off: these tests run with it on.
+beforeEach(() => adminStore.setModule('onboarding', true));
 afterEach(() => {
   adminStore.setModule('short_referral_links', false);
+  adminStore.setModule('onboarding', false);
   useSession.setState({ accountId: firstAccount });
   vi.unstubAllGlobals();
 });

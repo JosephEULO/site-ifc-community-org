@@ -35,6 +35,9 @@ src/
   features/       feed, spaces, lab, profiles, events, projects, admin
 ```
 
+Module switches (adding a module, levels, nested switches, the Admin views and the CI tests that enforce them):
+see [docs/modules/README.md](docs/modules/README.md).
+
 Design tokens (colors, fonts, motion timing) are in `src/styles.css`. Motion respects the
 operating system's reduced-motion setting.
 

@@ -28,6 +28,7 @@ import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { Problems, btrim, isReservedHandle } from '../rules/profile.js';
 import { demoOn } from '../profiles.js';
+import { gateOpen } from '../modules.js';
 
 const fail = (message, status = 400, extra = {}) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean), ...extra }, status);
 const run = async (fn) => {
@@ -626,7 +627,7 @@ const randomCode = () => [...crypto.getRandomValues(new Uint8Array(6))].map((b) 
  * given keeps working when the switch is off, so links people shared never break. */
 async function shortLinksOn(env) {
   const row = await env.DB.prepare("select enabled from community_modules where id = 'short_referral_links'").first();
-  return row?.enabled === 1;
+  return row?.enabled === 1 && (await gateOpen(env, 'short_referral_links'));
 }
 
 /** Another member's link has this code (any case). */

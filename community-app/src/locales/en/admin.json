@@ -237,6 +237,11 @@
     },
     "featuresOf": "Features of {{name}}",
     "parentOff": "Has no effect while {{parent}} is off.",
+    "fold": {
+      "count": "{{on}} of {{total}} on",
+      "toggle": "{{name}} features: {{summary}}",
+      "held": "{{parent}} is off, so these are off too. Each keeps its own setting for when {{parent}} is back on."
+    },
     "status": {
       "on": "On",
       "off": "Off",

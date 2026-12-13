@@ -105,7 +105,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": false,
       "level": "module",
       "code": "M-LAB-APPLICATIONS",
-      "parent": null
+      "parent": null,
+      "gate": null
     },
     {
       "id": "members",
@@ -116,7 +117,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": false,
       "level": "module",
       "code": "M-MEMBERS",
-      "parent": null
+      "parent": null,
+      "gate": null
     },
     {
       "id": "member_location",
@@ -127,7 +129,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": false,
       "level": "feature",
       "code": "F-MEMBER-LOCATION",
-      "parent": "members"
+      "parent": "members",
+      "gate": "members"
     },
     {
       "id": "events",
@@ -138,7 +141,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": false,
       "level": "module",
       "code": "M-EVENTS",
-      "parent": null
+      "parent": null,
+      "gate": null
     },
     {
       "id": "projects",
@@ -149,7 +153,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": false,
       "level": "module",
       "code": "M-PROJECTS",
-      "parent": null
+      "parent": null,
+      "gate": null
     },
     {
       "id": "member_projects",
@@ -160,7 +165,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": false,
       "level": "feature",
       "code": "F-MEMBER-PROJECTS",
-      "parent": "projects"
+      "parent": "projects",
+      "gate": "projects"
     },
     {
       "id": "talent",
@@ -171,7 +177,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": false,
       "level": "module",
       "code": "M-TALENT",
-      "parent": null
+      "parent": null,
+      "gate": null
     },
     {
       "id": "discovery",
@@ -182,7 +189,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": false,
       "level": "module",
       "code": "M-DISCOVERY",
-      "parent": null
+      "parent": null,
+      "gate": null
     },
     {
       "id": "polls",
@@ -193,7 +201,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": false,
       "level": "module",
       "code": "M-POLLS",
-      "parent": null
+      "parent": null,
+      "gate": null
     },
     {
       "id": "resources",
@@ -204,7 +213,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": false,
       "level": "module",
       "code": "M-RESOURCES",
-      "parent": null
+      "parent": null,
+      "gate": null
     },
     {
       "id": "messages",
@@ -215,7 +225,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": false,
       "level": "module",
       "code": "M-MESSAGES",
-      "parent": null
+      "parent": null,
+      "gate": null
     },
     {
       "id": "lounge_chat",
@@ -226,7 +237,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": false,
       "level": "module",
       "code": "M-LOUNGE-CHAT",
-      "parent": null
+      "parent": null,
+      "gate": null
     },
     {
       "id": "casting",
@@ -237,7 +249,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": false,
       "level": "module",
       "code": "M-CASTING",
-      "parent": null
+      "parent": null,
+      "gate": null
     },
     {
       "id": "jobs",
@@ -248,7 +261,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": false,
       "level": "module",
       "code": "M-JOBS",
-      "parent": null
+      "parent": null,
+      "gate": null
     },
     {
       "id": "rough_cuts",
@@ -259,7 +273,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": false,
       "level": "module",
       "code": "M-ROUGH-CUTS",
-      "parent": null
+      "parent": null,
+      "gate": null
     },
     {
       "id": "screening_film_details",
@@ -270,7 +285,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "feature",
       "code": "F-SCREENING-FILM-DETAILS",
-      "parent": "screening"
+      "parent": "screening",
+      "gate": "screening"
     },
     {
       "id": "rough_cut_events",
@@ -281,7 +297,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "feature",
       "code": "F-ROUGH-CUT-EVENTS",
-      "parent": "rough_cuts"
+      "parent": "rough_cuts",
+      "gate": "rough_cuts"
     },
     {
       "id": "screening",
@@ -292,7 +309,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": false,
       "level": "module",
       "code": "M-SCREENING",
-      "parent": null
+      "parent": null,
+      "gate": null
     },
     {
       "id": "live",
@@ -303,7 +321,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": false,
       "level": "module",
       "code": "M-LIVE",
-      "parent": null
+      "parent": null,
+      "gate": null
     },
     {
       "id": "demo_content",
@@ -314,7 +333,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "feature",
       "code": "F-DEMO-CONTENT",
-      "parent": "core_admin"
+      "parent": "core_admin",
+      "gate": null
     },
     {
       "id": "fiscal_sponsorship",
@@ -325,7 +345,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "module",
       "code": "M-FISCAL-SPONSORSHIP",
-      "parent": null
+      "parent": null,
+      "gate": null
     },
     {
       "id": "distributor_report_card",
@@ -336,7 +357,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": false,
       "level": "module",
       "code": "M-DISTRIBUTOR-REPORT-CARD",
-      "parent": null
+      "parent": null,
+      "gate": null
     },
     {
       "id": "challenges",
@@ -347,7 +369,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": false,
       "level": "module",
       "code": "M-CHALLENGES",
-      "parent": null
+      "parent": null,
+      "gate": null
     },
     {
       "id": "connections",
@@ -358,7 +381,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": false,
       "level": "module",
       "code": "M-CONNECTIONS",
-      "parent": null
+      "parent": null,
+      "gate": null
     },
     {
       "id": "newsletter",
@@ -369,7 +393,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "connector",
       "code": "C-NEWSLETTER",
-      "parent": null
+      "parent": null,
+      "gate": null
     },
     {
       "id": "newsletter_signup",
@@ -380,7 +405,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": false,
       "level": "feature",
       "code": "F-NEWSLETTER-SIGNUP",
-      "parent": "newsletter"
+      "parent": "newsletter",
+      "gate": "newsletter"
     },
     {
       "id": "push_notifications",
@@ -391,7 +417,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "connector",
       "code": "C-PUSH-NOTIFICATIONS",
-      "parent": null
+      "parent": null,
+      "gate": null
     },
     {
       "id": "languages",
@@ -402,7 +429,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": false,
       "level": "module",
       "code": "M-LANGUAGES",
-      "parent": null
+      "parent": null,
+      "gate": null
     },
     {
       "id": "member_perks",
@@ -413,7 +441,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": false,
       "level": "module",
       "code": "M-MEMBER-PERKS",
-      "parent": null
+      "parent": null,
+      "gate": null
     },
     {
       "id": "member_score",
@@ -424,7 +453,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "module",
       "code": "M-MEMBER-SCORE",
-      "parent": null
+      "parent": null,
+      "gate": null
     },
     {
       "id": "badges",
@@ -435,7 +465,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "module",
       "code": "M-BADGES",
-      "parent": null
+      "parent": null,
+      "gate": null
     },
     {
       "id": "luminary_badge",
@@ -446,7 +477,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "feature",
       "code": "F-LUMINARY-BADGE",
-      "parent": "badges"
+      "parent": "badges",
+      "gate": "badges"
     },
     {
       "id": "role_colors",
@@ -457,7 +489,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "feature",
       "code": "F-ROLE-COLORS",
-      "parent": "members"
+      "parent": "members",
+      "gate": "members"
     },
     {
       "id": "event_networking",
@@ -468,7 +501,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "feature",
       "code": "F-EVENT-NETWORKING",
-      "parent": "events"
+      "parent": "events",
+      "gate": "events"
     },
     {
       "id": "engagement_tracker",
@@ -479,7 +513,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "feature",
       "code": "F-ENGAGEMENT-TRACKER",
-      "parent": "events"
+      "parent": "events",
+      "gate": "events"
     },
     {
       "id": "front_site",
@@ -490,7 +525,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": false,
       "level": "app",
       "code": "A-FRONT-SITE",
-      "parent": null
+      "parent": null,
+      "gate": null
     },
     {
       "id": "legal_policies",
@@ -501,7 +537,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "module",
       "code": "M-LEGAL-POLICIES",
-      "parent": null
+      "parent": null,
+      "gate": null
     },
     {
       "id": "member_accent",
@@ -512,7 +549,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "feature",
       "code": "F-MEMBER-ACCENT",
-      "parent": "core_profiles"
+      "parent": "core_profiles",
+      "gate": null
     },
     {
       "id": "comment_reactions",
@@ -523,7 +561,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "feature",
       "code": "F-COMMENT-REACTIONS",
-      "parent": "core_feed"
+      "parent": "core_feed",
+      "gate": null
     },
     {
       "id": "lab_page_look",
@@ -534,7 +573,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "lab",
       "code": "L-LAB-PAGE-LOOK",
-      "parent": null
+      "parent": null,
+      "gate": null
     },
     {
       "id": "admin_in_profile_menu",
@@ -545,7 +585,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "feature",
       "code": "F-ADMIN-IN-PROFILE-MENU",
-      "parent": "core_admin"
+      "parent": "core_admin",
+      "gate": null
     },
     {
       "id": "short_referral_links",
@@ -556,7 +597,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "feature",
       "code": "F-SHORT-REFERRAL-LINKS",
-      "parent": "onboarding"
+      "parent": "onboarding",
+      "gate": "onboarding"
     },
     {
       "id": "view_as",
@@ -567,7 +609,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "feature",
       "code": "F-VIEW-AS",
-      "parent": "core_admin"
+      "parent": "core_admin",
+      "gate": null
     },
     {
       "id": "film_icons",
@@ -578,7 +621,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "lab",
       "code": "L-FILM-ICONS",
-      "parent": null
+      "parent": null,
+      "gate": null
     },
     {
       "id": "cinematic_event_page",
@@ -589,7 +633,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "lab",
       "code": "L-CINEMATIC-EVENT-PAGE",
-      "parent": "events"
+      "parent": "events",
+      "gate": "events"
     },
     {
       "id": "event_cards",
@@ -600,7 +645,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "lab",
       "code": "L-EVENT-CARDS",
-      "parent": "events"
+      "parent": "events",
+      "gate": "events"
     },
     {
       "id": "logo_hover",
@@ -611,7 +657,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "lab",
       "code": "L-LOGO-HOVER",
-      "parent": null
+      "parent": null,
+      "gate": null
     },
     {
       "id": "events_one_line_filters",
@@ -622,7 +669,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "lab",
       "code": "L-EVENTS-ONE-LINE-FILTERS",
-      "parent": "events"
+      "parent": "events",
+      "gate": "events"
     },
     {
       "id": "signin_passkeys",
@@ -633,7 +681,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "feature",
       "code": "F-SIGNIN-PASSKEYS",
-      "parent": "core_signin"
+      "parent": "core_signin",
+      "gate": null
     },
     {
       "id": "signin_apple",
@@ -644,7 +693,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "connector",
       "code": "C-SIGNIN-APPLE",
-      "parent": "core_signin"
+      "parent": "core_signin",
+      "gate": null
     },
     {
       "id": "signin_linking",
@@ -655,7 +705,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": false,
       "level": "feature",
       "code": "F-SIGNIN-LINKING",
-      "parent": "core_signin"
+      "parent": "core_signin",
+      "gate": null
     },
     {
       "id": "facebook_email_fallback",
@@ -666,7 +717,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "feature",
       "code": "F-FACEBOOK-EMAIL-FALLBACK",
-      "parent": "core_signin"
+      "parent": "core_signin",
+      "gate": null
     },
     {
       "id": "online_dots",
@@ -677,7 +729,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "feature",
       "code": "F-ONLINE-DOTS",
-      "parent": "members"
+      "parent": "members",
+      "gate": "members"
     },
     {
       "id": "member_card_links",
@@ -688,7 +741,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "feature",
       "code": "F-MEMBER-CARD-LINKS",
-      "parent": "members"
+      "parent": "members",
+      "gate": "members"
     },
     {
       "id": "saved_everything",
@@ -699,7 +753,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "feature",
       "code": "F-SAVED-EVERYTHING",
-      "parent": "core_profiles"
+      "parent": "core_profiles",
+      "gate": null
     },
     {
       "id": "listing_archive",
@@ -710,7 +765,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "feature",
       "code": "F-LISTING-ARCHIVE",
-      "parent": "jobs"
+      "parent": "jobs",
+      "gate": "jobs"
     },
     {
       "id": "project_details",
@@ -721,7 +777,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "feature",
       "code": "F-PROJECT-DETAILS",
-      "parent": "projects"
+      "parent": "projects",
+      "gate": "projects"
     },
     {
       "id": "job_images",
@@ -732,7 +789,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": false,
       "level": "feature",
       "code": "F-JOB-IMAGES",
-      "parent": "jobs"
+      "parent": "jobs",
+      "gate": "jobs"
     },
     {
       "id": "search_member_cards",
@@ -743,7 +801,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "feature",
       "code": "F-SEARCH-MEMBER-CARDS",
-      "parent": "members"
+      "parent": "members",
+      "gate": "members"
     },
     {
       "id": "message_member_search",
@@ -754,7 +813,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "feature",
       "code": "F-MESSAGE-MEMBER-SEARCH",
-      "parent": "messages"
+      "parent": "messages",
+      "gate": "messages"
     },
     {
       "id": "delete_notifications_messages",
@@ -765,7 +825,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "feature",
       "code": "F-DELETE-NOTIFICATIONS-MESSAGES",
-      "parent": "messages"
+      "parent": "messages",
+      "gate": "messages"
     },
     {
       "id": "docked_desktop_chat",
@@ -776,7 +837,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "feature",
       "code": "F-DOCKED-DESKTOP-CHAT",
-      "parent": "messages"
+      "parent": "messages",
+      "gate": "messages"
     },
     {
       "id": "chat_photos",
@@ -787,7 +849,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "feature",
       "code": "F-CHAT-PHOTOS",
-      "parent": "messages"
+      "parent": "messages",
+      "gate": "messages"
     },
     {
       "id": "message_reactions",
@@ -798,7 +861,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "feature",
       "code": "F-MESSAGE-REACTIONS",
-      "parent": "messages"
+      "parent": "messages",
+      "gate": "messages"
     },
     {
       "id": "read_receipts",
@@ -809,7 +873,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "feature",
       "code": "F-READ-RECEIPTS",
-      "parent": "messages"
+      "parent": "messages",
+      "gate": "messages"
     },
     {
       "id": "staff_message_anyone",
@@ -820,7 +885,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "feature",
       "code": "F-STAFF-MESSAGE-ANYONE",
-      "parent": "messages"
+      "parent": "messages",
+      "gate": "messages"
     },
     {
       "id": "messenger_notifications_help",
@@ -831,7 +897,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "feature",
       "code": "F-MESSENGER-NOTIFICATIONS-HELP",
-      "parent": "messages"
+      "parent": "messages",
+      "gate": "messages"
     },
     {
       "id": "bug_screenshots",
@@ -842,7 +909,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "feature",
       "code": "F-BUG-SCREENSHOTS",
-      "parent": "report_bug"
+      "parent": "report_bug",
+      "gate": "report_bug"
     },
     {
       "id": "member_card",
@@ -853,7 +921,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "module",
       "code": "M-MEMBER-CARD",
-      "parent": null
+      "parent": null,
+      "gate": null
     },
     {
       "id": "report_bug",
@@ -864,7 +933,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "module",
       "code": "M-REPORT-BUG",
-      "parent": null
+      "parent": null,
+      "gate": null
     },
     {
       "id": "grouped_menu",
@@ -875,7 +945,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "lab",
       "code": "L-GROUPED-MENU",
-      "parent": null
+      "parent": null,
+      "gate": null
     },
     {
       "id": "group_everyday",
@@ -886,7 +957,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": false,
       "level": "feature",
       "code": "F-GROUP-EVERYDAY",
-      "parent": "grouped_menu"
+      "parent": "grouped_menu",
+      "gate": null
     },
     {
       "id": "group_people",
@@ -897,7 +969,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": false,
       "level": "feature",
       "code": "F-GROUP-PEOPLE",
-      "parent": "grouped_menu"
+      "parent": "grouped_menu",
+      "gate": null
     },
     {
       "id": "group_rooms_events",
@@ -908,7 +981,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": false,
       "level": "feature",
       "code": "F-GROUP-ROOMS-EVENTS",
-      "parent": "grouped_menu"
+      "parent": "grouped_menu",
+      "gate": null
     },
     {
       "id": "group_work",
@@ -919,7 +993,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": false,
       "level": "feature",
       "code": "F-GROUP-WORK",
-      "parent": "grouped_menu"
+      "parent": "grouped_menu",
+      "gate": null
     },
     {
       "id": "group_showcase",
@@ -930,7 +1005,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": false,
       "level": "feature",
       "code": "F-GROUP-SHOWCASE",
-      "parent": "grouped_menu"
+      "parent": "grouped_menu",
+      "gate": null
     },
     {
       "id": "group_learn",
@@ -941,7 +1017,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": false,
       "level": "feature",
       "code": "F-GROUP-LEARN",
-      "parent": "grouped_menu"
+      "parent": "grouped_menu",
+      "gate": null
     },
     {
       "id": "group_you",
@@ -952,7 +1029,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": false,
       "level": "feature",
       "code": "F-GROUP-YOU",
-      "parent": "grouped_menu"
+      "parent": "grouped_menu",
+      "gate": null
     },
     {
       "id": "group_staff",
@@ -963,7 +1041,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": false,
       "level": "feature",
       "code": "F-GROUP-STAFF",
-      "parent": "grouped_menu"
+      "parent": "grouped_menu",
+      "gate": null
     },
     {
       "id": "group_signin",
@@ -974,7 +1053,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": false,
       "level": "feature",
       "code": "F-GROUP-SIGNIN",
-      "parent": "grouped_menu"
+      "parent": "grouped_menu",
+      "gate": null
     },
     {
       "id": "group_outreach",
@@ -985,7 +1065,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": false,
       "level": "feature",
       "code": "F-GROUP-OUTREACH",
-      "parent": "grouped_menu"
+      "parent": "grouped_menu",
+      "gate": null
     },
     {
       "id": "admin_overview_look",
@@ -996,7 +1077,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "lab",
       "code": "L-ADMIN-OVERVIEW-LOOK",
-      "parent": null
+      "parent": null,
+      "gate": null
     },
     {
       "id": "chapters",
@@ -1007,7 +1089,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "module",
       "code": "M-CHAPTERS",
-      "parent": null
+      "parent": null,
+      "gate": null
     },
     {
       "id": "independent_crews",
@@ -1018,7 +1101,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "module",
       "code": "M-INDEPENDENT-CREWS",
-      "parent": null
+      "parent": null,
+      "gate": null
     },
     {
       "id": "ai_failover",
@@ -1029,7 +1113,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "connector",
       "code": "C-AI-FAILOVER",
-      "parent": "core_guides"
+      "parent": "core_guides",
+      "gate": null
     },
     {
       "id": "guide_skills",
@@ -1040,7 +1125,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "feature",
       "code": "F-GUIDE-SKILLS",
-      "parent": "core_guides"
+      "parent": "core_guides",
+      "gate": null
     },
     {
       "id": "guide_memory",
@@ -1051,7 +1137,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "feature",
       "code": "F-GUIDE-MEMORY",
-      "parent": "core_guides"
+      "parent": "core_guides",
+      "gate": null
     },
     {
       "id": "guest_preview",
@@ -1062,7 +1149,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "lab",
       "code": "L-GUEST-PREVIEW",
-      "parent": null
+      "parent": null,
+      "gate": null
     },
     {
       "id": "onboarding",
@@ -1073,7 +1161,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "module",
       "code": "M-ONBOARDING",
-      "parent": null
+      "parent": null,
+      "gate": null
     },
     {
       "id": "turnstile",
@@ -1084,7 +1173,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "connector",
       "code": "C-TURNSTILE",
-      "parent": "core_signin"
+      "parent": "core_signin",
+      "gate": null
     },
     {
       "id": "posthog",
@@ -1095,7 +1185,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "connector",
       "code": "C-POSTHOG",
-      "parent": null
+      "parent": null,
+      "gate": null
     },
     {
       "id": "web_analytics",
@@ -1106,7 +1197,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "connector",
       "code": "C-WEB-ANALYTICS",
-      "parent": null
+      "parent": null,
+      "gate": null
     },
     {
       "id": "realtime_video",
@@ -1117,7 +1209,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "connector",
       "code": "C-REALTIME-VIDEO",
-      "parent": "live"
+      "parent": "live",
+      "gate": "live"
     }
   ]
 });
