@@ -8,7 +8,7 @@ import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { getMySpaceInvites, getMySpaceRequests, getSpaceDirectory } from '@/core/spacesDir';
 import type { Space } from '@/core/types';
-import { EmptyState, Icon, Skeleton } from '@/design-system';
+import { EmptyState, Icon, Skeleton, ChipRow } from '@/design-system';
 import { outlineButton, PhotoHeader } from '../kit';
 import {
   AboutSpaces, CreateSpaceButton, FeaturedSpaces, InvitesList, MyRequestsList, MySpacesCard, SpaceCard, UpcomingSpaceEvents, type DirSpace,
@@ -99,7 +99,7 @@ export function StudioSpaces() {
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_21rem]">
         <div className="flex min-w-0 flex-col gap-5">
-          <div role="group" aria-label={t('Page.views')} className="flex flex-wrap gap-1 rounded-xl border border-line bg-surface p-1.5">
+          <ChipRow label={t('Page.views')} className="flex flex-wrap gap-1 rounded-xl border border-line bg-surface p-1.5">
             {tabs.map((x) => {
               const on = x.id === tab;
               const count = x.id === 'invites' ? invites.length : 0;
@@ -112,7 +112,7 @@ export function StudioSpaces() {
                 </button>
               );
             })}
-          </div>
+          </ChipRow>
 
           {tab === 'invites' ? <InvitesList /> : tab === 'requests' ? <MyRequestsList requests={requests} /> : (
             <>

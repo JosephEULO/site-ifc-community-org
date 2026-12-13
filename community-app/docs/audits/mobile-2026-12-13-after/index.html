@@ -1,0 +1,126 @@
+<meta charset="utf-8">
+<title>Phone and iPad, after</title>
+<meta name="claude:search" content="A before-and-after contact sheet of the community app on an iPhone-sized and an iPad mini-sized screen, with the consistent phone and tablet layout switched off and on, and the measured change beside each screen. It looks like a proof sheet: rows of phone and tablet screenshots side by side with small measurement notes. Also called a mobile UI audit or responsive review.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: the before/after review sheet for the owner
+   IDEA a photographer's proof sheet: frames in rows, grease-pencil notes beside them
+   PICTURE the screenshots themselves, phone | iPad | iPad landscape per screen
+   COLOUR white / near-black, cobalt #1240e0 for structure, carmine #c1121f marks problems
+   TYPE Space Grotesk 600 + Inter
+   LAYOUT laptop: fix list then rows of frames with notes at the right; phone: frames scroll sideways, notes below */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0d14);--ink:light-dark(#10131a,#e9ecf4);--muted:light-dark(#5a6070,#9aa1b2);--line:light-dark(#e2e5ee,#262a36);--soft:light-dark(#eef2ff,#141a2e);--blue:light-dark(#1240e0,#7d9bff);--red:light-dark(#c1121f,#ff6b74);--ok:light-dark(#11734b,#4fd49a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1320px;margin:0 auto}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,4vw,46px)}
+h2{font-size:clamp(22px,2.6vw,30px);margin-bottom:14px}
+h3{font-size:19px}
+.lede{max-width:70ch;margin:12px 0 0;color:var(--muted)}
+.strip{background:var(--blue);color:#fff}
+.strip .lede{color:#dbe3ff}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-top:22px}
+.fact{border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:12px 14px}
+.fact b{display:block;font:600 30px/1 "Space Grotesk",sans-serif}
+.fact span{font-size:13px}
+ol.fixes{margin:0;padding:0;list-style:none;display:grid;gap:10px;counter-reset:f}
+ol.fixes li{counter-increment:f;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+ol.fixes li::before{content:counter(f);font:600 22px/1 "Space Grotesk",sans-serif;color:var(--blue);padding-top:2px}
+.fixes p{margin:4px 0 0}
+.ev{font-size:14px;color:var(--muted)}
+.prop{font-weight:500}
+.good{border-left:3px solid var(--ok);padding:8px 12px;margin-top:14px;background:var(--soft);border-radius:0 8px 8px 0;font-size:15px}
+.screen{border-top:1px solid var(--line);padding-block:22px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px}
+.frames{display:flex;gap:14px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+figure{margin:0;flex:none;scroll-snap-align:start}
+figure img{display:block;border:1px solid var(--line);border-radius:10px;background:#000}
+.ph img{width:180px}.pd img{width:250px}.pl img{width:380px}
+.pair{display:flex;gap:8px;align-items:flex-start}.pair figure+figure img{outline:2px solid var(--blue);outline-offset:-2px}
+.devgroup{flex:none;padding-right:10px;border-right:1px dashed var(--line)}.devgroup:last-child{border-right:0}
+.tag{font:600 11px/1 Inter,sans-serif;text-transform:uppercase;letter-spacing:.08em}
+.after-t{color:var(--blue)}
+figcaption{font-size:13px;color:var(--muted);margin-top:6px}
+.notes{font-size:14px}
+.notes ul{margin:6px 0 0;padding-left:18px}
+.flag{color:var(--red);font-weight:600}
+.okk{color:var(--ok);font-weight:600}
+.small{font-size:13px;color:var(--muted)}
+nav.jump{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:14px;margin-top:10px}
+nav.jump a{color:var(--blue)}
+@media(max-width:900px){.screen{grid-template-columns:minmax(0,1fr)}.ph img{width:150px}.pd img{width:210px}.pl img{width:300px}}
+</style>
+
+<header class="band strip">
+  <div class="wrap">
+    <h1>Phone and iPad mini, before and after</h1>
+    <p class="lede">The same 23 screens of the community app's preview (sample data) at iPhone 390×844 and iPad mini 744×1133, with iPad mini landscape for six screens and a light spot check. <b>Before</b> is the switch off; <b>after</b> is "Consistent phone and tablet layout" (<code>mobile_layout_v2</code>) switched on. Switched off, every title size matched the December 13 audit exactly, so before is today's site.</p>
+    <div class="facts">
+      <div class="fact"><b>1</b><span>page-title size per screen: 32px phone, 40px iPad, 48px landscape (was 4, 6 and 3)</span></div>
+      <div class="fact"><b>12 → 0</b><span>phone screens with a filter or tab row wrapping (3 tag lists still wrap)</span></div>
+      <div class="fact"><b>1,142 → 77</b><span>taps under 44pt on phone and iPad, of about 2,000; most left are links inside sentences</span></div>
+      <div class="fact"><b>380 → 208</b><span>Lab hero height on a phone (px); Home's words section is compact, the chapter placeholder is gone</span></div>
+      <div class="fact"><b>0</b><span>screens that scroll sideways, before or after</span></div>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="wrap">
+    <h2>What changed, and what didn't</h2>
+    <ol class="fixes" id="fixes"></ol>
+    <p class="good"><b>Unchanged on purpose:</b> the profile header keeps its own title sizes (it was redesigned separately, #62); light and dark themes and accent colours are untouched; nothing changes while the switch is off.</p>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>Screen by screen</h2>
+    <p class="small">Each device shows before, then after (outlined). The notes compare the two, measured in the browser: title size, taps under 44pt, filter rows that wrap, hero height.</p>
+    <nav class="jump" id="jump" aria-label="Jump to a screen"></nav>
+    <div id="screens"></div>
+  </div>
+</section>
+
+<script>
+{
+const FIXES = [
+  ['"Live now" as a slim strip', 'A 48px strip (picture, "Live now", title, Watch) on every page but Home, which keeps the full card.'],
+  ['One page title size per screen size', 'Every page\u2019s title is 32px on a phone, 40px on an iPad and 48px on a computer. Before: 24 to 72px.'],
+  ['Capped heroes, no empty blocks', 'Photo headers are compact (two-line intro, one line of actions). The Lab hero is 208px on a phone instead of 380px; Home keeps its section tiles under a compact greeting; a chapter with no uploaded cover shows no dark block.'],
+  ['Filter and tab rows on one line', 'Rooms, Members, Projects, Casting, Jobs, Events, Challenges, Room tabs and Admin rows scroll sideways with an edge fade and keep the chosen chip in view. Still wrapping: three lists of tags (a chapter\u2019s areas, Admin role lists), which are content rather than filters.'],
+  ['Chat button kept clear', 'It sits above the tab bar with room kept at the foot of every page, and is hidden in Messages and while typing (never while its window is open).'],
+  ['44pt tap targets', 'Every control gets a 44pt tap area without looking bigger; text fields, menus and checkbox rows are 44px. Left under 44: links inside sentences (as accessibility guidance allows) and a few cards with whole-card links.'],
+  ['Three button heights', 'Shared buttons are 36, 44 or 52px; post actions and live chips are 36px; outlined actions 44px. Still varied: one-off controls on some pages (the profile editor, the post box, list rows), which the measurement also counts.'],
+  ['iPad mini portrait as a tablet', 'Card grids that split at 768px now split at 640px, so an upright iPad mini gets two columns (Challenges, for one); Settings, Edit profile and Notifications are a centred reading column.'],
+];
+document.getElementById('fixes').innerHTML = FIXES.map(([t, p]) => `<li><div><h3>${t}</h3><p class="prop">${p}</p></div></li>`).join('');
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const DEV = { phone: 'iPhone', ipad: 'iPad mini', ipadL: 'iPad mini landscape' };
+const cls = { phone: 'ph', ipad: 'pd', ipadL: 'pl' };
+fetch('screens.json').then((r) => r.json()).then((rows) => {
+  document.getElementById('jump').innerHTML = rows.map((r) => `<a href="#s-${esc(r.key)}">${esc(r.title)}</a>`).join('');
+  document.getElementById('screens').innerHTML = rows.map((r) => {
+    const groups = r.shots.map((s) => `<div class="devgroup"><div class="pair">
+      <figure class="${cls[s.dev]}"><img loading="lazy" src="${esc(s.before.file)}" alt="${esc(r.title)}, ${esc(DEV[s.dev])}, ${esc(s.theme)} theme, before"><figcaption><span class="tag">Before</span> · ${esc(DEV[s.dev])}${s.theme === 'light' ? ' · light' : ''}</figcaption></figure>
+      <figure class="${cls[s.dev]}"><img loading="lazy" src="${esc(s.after.file)}" alt="${esc(r.title)}, ${esc(DEV[s.dev])}, ${esc(s.theme)} theme, after"><figcaption><span class="tag after-t">After</span> · ${esc(DEV[s.dev])}${s.theme === 'light' ? ' · light' : ''}</figcaption></figure>
+    </div></div>`).join('');
+    const line = (s) => {
+      if (!s || s.theme !== 'dark') return '';
+      const b = s.before, a = s.after, bits = [];
+      bits.push(`title ${esc(b.h1 ?? 'none')} → <b>${esc(a.h1 ?? 'none')}</b>`);
+      bits.push(`taps under 44pt ${b.small} → <b>${a.small}</b> of ${a.taps}`);
+      if (b.hero || a.hero) bits.push(`hero ${b.hero ?? '–'} → <b>${a.hero ?? 'none'}</b>px`);
+      if (b.wrapped.length || a.wrapped.length) bits.push(a.wrapped.length ? `<span class="flag">still wraps: ${a.wrapped.map(esc).join(', ')}</span>` : `<span class="okk">rows on one line</span>`);
+      return `<li><b>${esc(DEV[s.dev])}:</b> ${bits.join(' · ')}</li>`;
+    };
+    return `<article class="screen" id="s-${esc(r.key)}"><div><h3>${esc(r.title)}</h3><p class="small">${esc(r.url)}</p><div class="frames">${groups}</div></div>
+      <div class="notes"><ul>${r.shots.map(line).join('')}</ul>${r.key === 'profile' ? '<p class="small">The profile header is out of scope; the row shows the page below it.</p>' : ''}</div></article>`;
+  }).join('');
+}).catch(() => { document.getElementById('screens').innerHTML = '<p class="small">The screenshot list could not load.</p>'; });
+}
+</script>

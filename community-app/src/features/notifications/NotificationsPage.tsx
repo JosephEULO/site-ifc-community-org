@@ -167,7 +167,7 @@ export function NotificationsPage() {
   if (isLoading || !data) return <Skeleton className="h-64" />;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="ifc-reading flex flex-col gap-6">
       <PageHeader eyebrow={t('NotificationsPage.eyebrow')} title={t('NotificationsPage.title')} actions={unread > 0 || (canDelete && data.length > 0) ? (
         <div className="flex flex-wrap gap-2">
           {unread > 0 && <Button type="button" variant="secondary" onClick={() => markRead()}>{t('NotificationsPage.markAllRead')}</Button>}

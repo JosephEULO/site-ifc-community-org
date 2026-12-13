@@ -95,7 +95,7 @@ function Editor({ member }: { member: Member }) {
   }
 
   return (
-    <div className="flex flex-col gap-10">
+    <div className="ifc-reading flex flex-col gap-10">
       {isOwn ? (
         <PageHeader eyebrow={t('ProfileEditorPage.ownEyebrow')} title={t('ProfileEditorPage.ownTitle')} actions={<MockBadge>{t('ProfileEditorPage.savedLocally')}</MockBadge>}>
           {t('ProfileEditorPage.ownIntro')}

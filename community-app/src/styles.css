@@ -587,9 +587,10 @@ body {
 @media (min-width: 40rem) { [data-m2] { --m2-hero-max: 300px; } }
 
 /* 1. One title size per screen size: 32px phone, 40px tablet, 48px computer. */
-[data-m2] .ifc-page-title { font-size: 2rem; line-height: 1.1; }
-@media (min-width: 40rem) { [data-m2] .ifc-page-title { font-size: 2.5rem; } }
-@media (min-width: 64rem) { [data-m2] .ifc-page-title { font-size: 3rem; } }
+/* Every page's own title (the one h1 in #main) follows it too, except the profile headers, which keep their own. */
+[data-m2] .ifc-page-title, [data-m2] #main h1:not([data-keep-title]):not([data-profile-banner] h1) { font-size: 2rem; line-height: 1.1; }
+@media (min-width: 40rem) { [data-m2] .ifc-page-title, [data-m2] #main h1:not([data-keep-title]):not([data-profile-banner] h1) { font-size: 2.5rem; } }
+@media (min-width: 64rem) { [data-m2] .ifc-page-title, [data-m2] #main h1:not([data-keep-title]):not([data-profile-banner] h1) { font-size: 3rem; } }
 [data-m2] .ifc-page-header { margin-bottom: 1.5rem; }
 
 /* 2. Photo headers: capped height, two-line intro, one line of actions; no empty picture blocks. */
@@ -601,6 +602,11 @@ body {
   [data-m2] .ifc-hero .ifc-hero-actions::-webkit-scrollbar { display: none; }
   [data-m2] .ifc-hero .ifc-hero-actions > * { flex-shrink: 0; }
 }
+/* A hero with more below its words (Home's section tiles): only the words part is compacted, nothing is cut off. */
+[data-m2] .ifc-hero.ifc-hero-split { max-height: none; }
+/* A hero whose words sit over the picture with a panel to act on (the Lab): the box grows to its words, no taller. */
+[data-m2] .ifc-hero.ifc-hero-flow { min-height: 0; max-height: none; aspect-ratio: auto; }
+[data-m2] .ifc-hero.ifc-hero-flow .ifc-hero-body { position: relative; inset: auto; }
 [data-m2] .ifc-hero[data-hero-empty] { max-height: none; background: none; border-color: transparent; }
 [data-m2] .ifc-hero[data-hero-empty] .ifc-hero-body { padding-inline: 0; }
 [data-m2] .ifc-hero-placeholder { display: none; }
@@ -623,15 +629,30 @@ body {
 [data-m2] .ifc-btn-lg { min-height: 52px; }
 @media (min-width: 40rem) { [data-m2] .ifc-btn-lg { min-height: 44px; } }
 
-/* 5. A 44pt hit area without bigger visuals: the tap target grows around the element. On phones and tablets. */
-@media (max-width: 63.999rem) {
+/* 5. A 44pt hit area without bigger visuals: the tap target grows around the element. On phones and tablets, and on
+   any touch screen (an iPad held sideways is wider than 64rem but still tapped with a finger). */
+@media (max-width: 63.999rem), (pointer: coarse) {
   [data-m2] .ifc-hit { position: relative; }
   [data-m2] .ifc-hit::after {
     content: ''; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
     width: max(100%, 44px); height: max(100%, 44px);
   }
+  /* The same 44pt tap target for every control on the page, without changing how it looks: links, buttons, tabs and
+     switches. Left alone: controls that already draw an ::after (their classes say after:), hidden skip links, links
+     inside running text, and anything marked data-no-hit. Positioned controls keep their position (they already hold
+     the hit area). Text fields and menus are simply 44px tall. */
+  [data-m2] :is(#main, header, nav, [data-chat-dock], [role='dialog']) :is(a[href], button, [role='button'], [role='switch'], [role='tab'], summary):not([class*='after:']):not(.sr-only):not(p a):not([data-no-hit]):not([class*='absolute']):not([class*='fixed']):not([class*='sticky']) { position: relative; }
+  [data-m2] :is(#main, header, nav, [data-chat-dock], [role='dialog']) :is(a[href], button, [role='button'], [role='switch'], [role='tab'], summary):not([class*='after:']):not(.sr-only):not(p a):not([data-no-hit])::after {
+    content: ''; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: max(100%, 44px); height: max(100%, 44px);
+  }
+  /* A checkbox or radio with its words: the whole label is the target, 44px tall. */
+  [data-m2] #main label:has(> input:is([type='checkbox'], [type='radio'])) { min-height: 44px; display: flex; align-items: center; }
+  /* Outlined action buttons in capitals (the older look) take the default 44px. */
+  [data-m2] #main :is(button, a).label-caps[class*='border ']:not(.ifc-btn-sm):not([role='tab']) { min-height: 44px; padding-block: 0; display: inline-flex; align-items: center; }
+  [data-m2] #main :is(select, input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='hidden']):not([type='file'])) { min-height: 44px; }
   /* Tabs and chips in a one-line row: the row has room, so their own box is 44px tall. */
-  [data-m2] .ifc-chip-row > [role='tab'], [data-m2] .ifc-chip-row > button[aria-pressed], [data-m2] .ifc-chip-row > a { min-height: 44px; display: inline-flex; align-items: center; }
+  [data-m2] .ifc-chip-row > [role='tab'], [data-m2] .ifc-chip-row > button[aria-pressed], [data-m2] .ifc-chip-row > a, [data-m2] .ifc-chip-row > button { min-height: 44px; padding-block: 0; display: inline-flex; align-items: center; }
   [data-m2] .ifc-hit-row { min-height: 44px; display: flex; align-items: center; }
 }
 
@@ -647,4 +668,8 @@ body {
 @media (min-width: 40rem) and (max-width: 63.999rem) {
   [data-m2] .ifc-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
   [data-m2] .ifc-reading { max-width: 680px; margin-inline: auto; width: 100%; }
+}
+/* Card grids that only split at 768px (md:) split from 640px, so an upright iPad mini (744px) gets two columns too. */
+@media (min-width: 40rem) and (max-width: 47.999rem) {
+  [data-m2] #main .grid:is(.md\:grid-cols-2, .md\:grid-cols-3, .md\:grid-cols-4) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
