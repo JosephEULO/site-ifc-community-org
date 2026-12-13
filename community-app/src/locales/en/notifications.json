@@ -87,6 +87,11 @@
       "producer": "{{who}} made you the Producer of a crew.",
       "other": "There’s news from one of your crews."
     },
-    "chapterJoined": "You’ve joined {{chapter}}. Switch or leave anytime."
+    "chapterJoined": "You’ve joined {{chapter}}. Switch or leave anytime.",
+    "chapterCallProducer": "Your chapter is looking for a Chapter Producer — step in?",
+    "chapterCallOthers": "Your chapter now has Events, Outreach and Challenge Producer roles open — step in?",
+    "chapterRoleApproved": "You’re now {{title}} of your chapter.",
+    "chapterRoleDeclined": "Your application for {{title}} wasn’t accepted this time.",
+    "chapterRoleRenew": "Your term as {{title}} ends on {{date}}. Apply again to renew."
   }
 }

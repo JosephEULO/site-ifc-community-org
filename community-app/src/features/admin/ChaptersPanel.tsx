@@ -20,6 +20,7 @@ import { Button, Card, Skeleton } from '@/design-system';
 import { ChapterAreas, ChapterInvites } from '@/features/chapters/ChapterAccess';
 import { useChaptersKey } from '@/features/chapters/useChaptersKey';
 import { AdminDialog, Errors, inputClass, labelClass } from './AdminDialog';
+import { ChapterLeadershipAdmin } from './ChapterLeadershipAdmin';
 
 function ChapterForm({ chapter, onClose, onSaved }: { chapter: Chapter | null; onClose: () => void; onSaved: () => void }) {
   const { t } = useT('admin');
@@ -286,6 +287,7 @@ export function ChaptersPanel() {
           ))}
         </ol>
       )}
+      <ChapterLeadershipAdmin />
       {editing && <ChapterForm chapter={editing.chapter} onClose={() => setEditing(null)} onSaved={refresh} />}
     </Card>
   );

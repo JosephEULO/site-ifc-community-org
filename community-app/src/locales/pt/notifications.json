@@ -87,6 +87,11 @@
       "producer": "{{who}} tornou você produtor de uma equipe.",
       "other": "Há novidades em uma das suas equipes."
     },
-    "chapterJoined": "Você entrou em {{chapter}}. Troque ou saia quando quiser."
+    "chapterJoined": "Você entrou em {{chapter}}. Troque ou saia quando quiser.",
+    "chapterCallProducer": "Seu capítulo procura um(a) Produtor(a) do capítulo: topa?",
+    "chapterCallOthers": "Seu capítulo abriu os papéis de Produtor(a) de eventos, de divulgação e de desafios: topa?",
+    "chapterRoleApproved": "Agora você é {{title}} do seu capítulo.",
+    "chapterRoleDeclined": "Sua candidatura para {{title}} não foi aceita desta vez.",
+    "chapterRoleRenew": "Seu mandato como {{title}} termina em {{date}}. Candidate-se de novo para renovar."
   }
 }

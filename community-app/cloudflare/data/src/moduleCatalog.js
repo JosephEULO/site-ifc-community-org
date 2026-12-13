@@ -1189,6 +1189,30 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": "chapters"
     },
     {
+      "id": "chapter_roles",
+      "label": "Chapter leadership",
+      "description": "Chapter leadership: four roles in each chapter, Chapter Producer (the chapter coordinator role), Events Producer, Outreach Producer and Challenge Producer, with titles you can rename in Admin, Chapters. Chapter members apply with a short note, their availability and the Chapter Leadership Agreement; only you approve or decline. Terms are 6 months with a reminder before they end, up to 2 people per role, and anyone can step down in one click. Off: the Chapter leadership panel and applications are hidden; coordinators stay as they are. Starts off.",
+      "group": "rooms_events",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-CHAPTER-ROLES",
+      "parent": "chapters",
+      "gate": "chapters"
+    },
+    {
+      "id": "chapter_leadership_calls",
+      "label": "Chapter leadership calls",
+      "description": "When a chapter reaches 15 active members (active in the last 90 days), its page says it is looking for a Chapter Producer, and its members get one notice. At 30, the Events, Outreach and Challenge Producer roles open the same way. One notice per threshold, ever. You can change both numbers in Admin, Chapters. Needs Chapter leadership on. Starts off.",
+      "group": "rooms_events",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-CHAPTER-LEADERSHIP-CALLS",
+      "parent": "chapters",
+      "gate": "chapters"
+    },
+    {
       "id": "independent_crews",
       "label": "Indie crews",
       "description": "Standing teams of members who make projects and film challenges together. Members are listed by the role they take on in the crew; the Producer leads, a Co-lead has the same powers and a Guest joins for one project or challenge. Any member can ask to start a crew; it shows only once you approve it in Admin, Crews, which makes its private group. Each crew lists its members’ gear, its locations, resources and props, and a shared calendar. A crew types where it’s based, or works remotely; it has no chapter. Discover shows crews near a member (by the city on their profile, never device location) and crews looking for people like them. Off: only you see crews; nothing is deleted. Starts off.",

@@ -771,6 +771,14 @@
     "chapter_auto_join": {
       "label": "Entrada automática em capítulos",
       "description": "Quando um membro informa o lugar dele (ou termina o cadastro com um), entra no capítulo mais local cujas áreas o cobrem: o da cidade, senão o do estado, senão o do país. Um capítulo ainda não aberto fica como sugestão até abrir. Ele recebe um aviso e pode trocar ou sair com um clique; sair nunca é desfeito por uma mudança depois. Membros que ocultam a localização nunca são colocados, e capítulos arquivados não recebem ninguém. Membros atuais não são movidos: o Admin tem uma contagem só de leitura de quem entraria. Começa desligado."
+    },
+    "chapter_roles": {
+      "label": "Liderança dos capítulos",
+      "description": "Liderança dos capítulos: quatro papéis em cada capítulo, Produtor(a) do capítulo (o papel de coordenação do capítulo), Produtor(a) de eventos, de divulgação e de desafios, com títulos que você pode renomear em Admin, Capítulos. Membros do capítulo se candidatam com uma nota curta, a disponibilidade e o Acordo de Liderança do Capítulo; só você aprova ou recusa. Os mandatos duram 6 meses com um lembrete antes do fim, até 2 pessoas por papel, e qualquer um pode sair com um clique. Desligado: o painel de liderança e as candidaturas ficam ocultos; os coordenadores continuam como estão. Começa desligado."
+    },
+    "chapter_leadership_calls": {
+      "label": "Chamadas de liderança",
+      "description": "Quando um capítulo chega a 15 membros ativos (ativos nos últimos 90 dias), a página dele diz que procura um(a) Produtor(a) do capítulo, e os membros recebem um aviso. Com 30, os papéis de Produtor(a) de eventos, de divulgação e de desafios abrem do mesmo jeito. Um aviso por limite, uma única vez. Você pode mudar os dois números em Admin, Capítulos. Precisa da Liderança dos capítulos ligada. Começa desligado."
     }
   },
   "spaceModules": {

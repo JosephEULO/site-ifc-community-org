@@ -39,6 +39,13 @@ const supabase: typeof mock = {
   switchChapter: async () => notHere,
   planChapterRooms: async () => null,
   createChapterRooms: async () => notHere,
+  getChapterLeadership: async () => null,
+  applyForChapterRole: async () => notHere,
+  stepDownFromChapterRole: async () => notHere,
+  listLeadershipApplications: async () => [],
+  decideLeadershipApplication: async () => notHere,
+  getLeadershipSettings: async () => null,
+  saveLeadershipSettings: async () => notHere,
   listChapterGaps: async () => [],
 };
 
@@ -64,6 +71,13 @@ export const dismissChapterPlacement = api.dismissChapterPlacement;
 export const switchChapter = api.switchChapter;
 export const planChapterRooms = api.planChapterRooms;
 export const createChapterRooms = api.createChapterRooms;
+export const getChapterLeadership = api.getChapterLeadership;
+export const applyForChapterRole = api.applyForChapterRole;
+export const stepDownFromChapterRole = api.stepDownFromChapterRole;
+export const listLeadershipApplications = api.listLeadershipApplications;
+export const decideLeadershipApplication = api.decideLeadershipApplication;
+export const getLeadershipSettings = api.getLeadershipSettings;
+export const saveLeadershipSettings = api.saveLeadershipSettings;
 export const placeDemoMember = mock.placeDemoMember;
 export const listChapterGaps = api.listChapterGaps;
 export const setChapterAccess = api.setChapterAccess;

@@ -8,7 +8,7 @@ import { useViewer } from '@/core/auth/useViewer';
 import { timeAgo } from '@/core/format';
 import type { AppNotification } from '@/core/types';
 import { Avatar, Button, ButtonLink, Card, EmptyState, Icon, PageHeader, Skeleton } from '@/design-system';
-import { t as tr, Trans, useT } from '@/core/i18n';
+import { fmtDate, t as tr, Trans, useT } from '@/core/i18n';
 
 /**
  * One line saying what happened, in plain words, in the language on screen. The words for each kind are in
@@ -48,6 +48,14 @@ export function notificationText(n: AppNotification): string {
     // Independent Crews: one line per detail (approved, declined, invite, request, request_accepted, request_declined, invite_accepted, producer).
     case 'crew': return t(`crew.${n.detail && CREW_DETAILS.has(n.detail) ? n.detail : 'other'}`, { who });
     case 'chapter_joined': return t('chapterJoined', { chapter: n.detail ?? '' });
+    case 'chapter_call': return t(n.detail === 'producer' ? 'chapterCallProducer' : 'chapterCallOthers');
+    case 'chapter_role': {
+      const [what = '', role = 'chapter', date = ''] = (n.detail ?? '').split(':');
+      const title = tr(`chapters:Leadership.titles.${role}`);
+      if (what === 'approved') return t('chapterRoleApproved', { title });
+      if (what === 'renew') return t('chapterRoleRenew', { title, date: date ? fmtDate(date, { month: 'long', day: 'numeric', year: 'numeric' }) : '' });
+      return t('chapterRoleDeclined', { title });
+    }
     default: return t('fallback');
   }
 }

@@ -771,6 +771,14 @@
     "chapter_auto_join": {
       "label": "Unión automática a capítulos",
       "description": "Cuando un miembro indica su lugar (o termina el registro con uno), se une al capítulo más local cuyas áreas lo cubren: el de su ciudad, si no el de su estado, si no el de su país. Un capítulo que aún no está abierto queda como sugerencia hasta que abra. Recibe un aviso y puede cambiar o salir con un clic; salir nunca se deshace con una mudanza posterior. Los miembros que ocultan su ubicación nunca se asignan, y los capítulos archivados nunca reciben a nadie. Los miembros actuales no se mueven: Admin tiene un recuento de solo lectura de quién se uniría. Empieza apagado."
+    },
+    "chapter_roles": {
+      "label": "Liderazgo de capítulos",
+      "description": "Liderazgo de capítulos: cuatro roles en cada capítulo, Productor(a) del capítulo (el rol de coordinación del capítulo), Productor(a) de eventos, Productor(a) de difusión y Productor(a) de retos, con títulos que puedes cambiar en Admin, Capítulos. Los miembros del capítulo se postulan con una nota breve, su disponibilidad y el Acuerdo de Liderazgo del Capítulo; solo tú apruebas o rechazas. Los períodos duran 6 meses con un recordatorio antes de terminar, hasta 2 personas por rol, y cualquiera puede dejar el rol con un clic. Apagado: el panel de liderazgo y las postulaciones se ocultan; los coordinadores siguen igual. Empieza apagado."
+    },
+    "chapter_leadership_calls": {
+      "label": "Convocatorias de liderazgo",
+      "description": "Cuando un capítulo llega a 15 miembros activos (activos en los últimos 90 días), su página dice que busca un(a) Productor(a) del capítulo y sus miembros reciben un aviso. Con 30, se abren igual los roles de Productor(a) de eventos, de difusión y de retos. Un aviso por umbral, una sola vez. Puedes cambiar los dos números en Admin, Capítulos. Necesita Liderazgo de capítulos encendido. Empieza apagado."
     }
   },
   "spaceModules": {
