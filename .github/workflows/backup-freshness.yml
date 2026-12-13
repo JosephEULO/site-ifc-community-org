@@ -1,0 +1,74 @@
+# Alert when the nightly D1 backups go stale (DEV-OPS-006). Twice a day it lists the R2 bucket ifc-db-backups and
+# checks that the newest copy of ifc-community-prod (d1-prod/) and of ifc-community-staging (d1-staging/) is at most
+# 26 hours old and complete (community-app/scripts/backup/backup-freshness.sh). It reads R2 itself, not GitHub's run
+# history, so a backup run that never started, failed, or finished without leaving a copy is all caught.
+#
+# Alert: while stale, the run fails (GitHub's failed-run notification) and the issue "Nightly D1 backup is stale" is
+# opened, or commented on if already open; once fresh again it is commented and closed. Ages and counts only.
+#
+# Why GitHub and twice a day: GitHub schedules can be late or skipped, so this runs at two times far from the backup
+# (07:37 UTC); both would have to be missed for an alert to slip. No Cloudflare Worker calls GitHub (it would need a
+# GitHub token there). Read-only on R2; the only write is the issue, with this run's own GITHUB_TOKEN.
+#
+# Secrets (environment "staging", the same R2 token nightly-d1-backup.yml uses; this workflow only lists):
+#   CLOUDFLARE_ACCOUNT_ID, R2_BACKUP_ACCESS_KEY_ID, R2_BACKUP_SECRET_ACCESS_KEY
+name: backup-freshness
+
+on:
+  schedule:
+    - cron: '13 13 * * *' # 13:13 UTC, about 5.5 hours after the nightly backup
+    - cron: '43 21 * * *' # 21:43 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: backup-freshness
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 10
+    steps:
+      - name: Check the secrets
+        env:
+          HAS_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+          HAS_KEY_ID: ${{ secrets.R2_BACKUP_ACCESS_KEY_ID != '' }}
+          HAS_SECRET: ${{ secrets.R2_BACKUP_SECRET_ACCESS_KEY != '' }}
+        run: |
+          if [ "$HAS_ACCOUNT" != true ] || [ "$HAS_KEY_ID" != true ] || [ "$HAS_SECRET" != true ]; then
+            echo "::error::Needs CLOUDFLARE_ACCOUNT_ID, R2_BACKUP_ACCESS_KEY_ID and R2_BACKUP_SECRET_ACCESS_KEY in the staging environment"
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Self-test (offline)
+        run: bash community-app/scripts/backup/backup-freshness.test.sh
+      - name: Check the newest copies in R2
+        id: fresh
+        continue-on-error: true
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_BACKUP_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_BACKUP_SECRET_ACCESS_KEY }}
+          REPORT_FILE: ${{ runner.temp }}/freshness.txt
+        run: bash community-app/scripts/backup/backup-freshness.sh
+      - name: Open, update or close the alert issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          STATUS: ${{ steps.fresh.outcome == 'success' && 'ok' || 'stale' }}
+          REPORT_FILE: ${{ runner.temp }}/freshness.txt
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: bash community-app/scripts/backup/backup-freshness-alert.sh
+      - name: Fail while stale
+        if: steps.fresh.outcome != 'success'
+        run: |
+          cat "$RUNNER_TEMP/freshness.txt" 2>/dev/null || true
+          echo "::error::A nightly D1 backup is stale, incomplete or missing"
+          exit 1
