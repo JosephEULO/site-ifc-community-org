@@ -175,7 +175,9 @@
       // BREVO_API_KEY, FACEBOOK_APP_SECRET, GOOGLE_CLIENT_SECRET.
       "vars": {
         // The community and the real sites that sign in through it. No *.pages.dev, no localhost (audit M1).
-        "ALLOWED_ORIGINS": "https://community.theindiefilmcollective.org,https://www.theindiefilmcollective.org,https://theindiefilmcollective.org,https://studio.theindiefilmcollective.org,https://card.theindiefilmcollective.org,https://festivals.theindiefilmcollective.org",
+        // superadmin.: the separate Super Admin site (Dec 13, production only). Its pages answer only a super_admin; every
+        // /admin/* route here refuses anyone else.
+        "ALLOWED_ORIGINS": "https://community.theindiefilmcollective.org,https://www.theindiefilmcollective.org,https://theindiefilmcollective.org,https://studio.theindiefilmcollective.org,https://card.theindiefilmcollective.org,https://festivals.theindiefilmcollective.org,https://superadmin.theindiefilmcollective.org",
         "PUBLIC_URL": "https://api.theindiefilmcollective.org",
         "AUTH_CALLBACK_URL": "https://api.theindiefilmcollective.org/auth/google/callback",
         "FACEBOOK_CALLBACK_URL": "https://api.theindiefilmcollective.org/auth/facebook/callback",
@@ -189,7 +191,7 @@
         // Audit M3: no session lives longer than this many days from sign-in, however often it was renewed.
         "SESSION_MAX_DAYS": "90",
         "PASSKEY_RP_ID": "theindiefilmcollective.org",
-        "PASSKEY_ORIGINS": "https://community.theindiefilmcollective.org",
+        "PASSKEY_ORIGINS": "https://community.theindiefilmcollective.org,https://superadmin.theindiefilmcollective.org",
         "BREVO_SENDER_EMAIL": "support@theindiefilmcollective.org",
         // Transactional email senders (src/email.js); the newsletter always goes through Brevo. EMAIL_PRIMARY sends first:
         // "brevo" (default) or "cloudflare" (then Brevo is the backup). EMAIL_FALLBACK: further senders tried in order when
