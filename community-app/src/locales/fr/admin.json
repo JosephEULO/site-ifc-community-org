@@ -755,6 +755,10 @@
     "guide_memory": {
       "label": "Mémoire du guide",
       "description": "Un guide IA garde jusqu’à 8 courtes notes sur chaque membre, tirées de ses propres discussions avec lui (son projet, ce qu’il cherche), et les lit au début de la discussion suivante, quelle que soit l’IA qui répond. Jamais la santé, l’argent, la famille ni rien de privé. Les membres voient les notes dans leur discussion avec le guide et peuvent les effacer à tout moment ; elles partent avec les discussions et avec le compte. Désactivé : aucune note n’est gardée ni envoyée, et les membres peuvent toujours voir et effacer les anciennes. Nécessite le service de données Cloudflare. Désactivé au départ."
+    },
+    "chapter_hubs": {
+      "label": "Antennes régionales",
+      "description": "Une antenne régionale (New Jersey) liste les antennes locales qui en dépendent (Newark, Elizabeth), et chaque antenne locale indique de laquelle elle fait partie. Vous placez une antenne sous une autre dans Admin, Antennes. L’adhésion ne change pas : un membre peut appartenir à l’antenne régionale et à une antenne locale. Désactivé : les listes et les liens sont masqués et les liens définis sont conservés. Activé au départ ; rien ne s’affiche tant que vous n’avez pas placé une antenne sous une autre."
     }
   },
   "spaceModules": {
@@ -2311,7 +2315,15 @@
     "guestsOn": "Les invités peuvent parcourir",
     "guestsOff": "Membres seulement",
     "previewHere": "Voir ici",
-    "guestModuleOff": "L’aperçu invité est désactivé : les invités ne voient que la page d’accueil de chaque antenne."
+    "guestModuleOff": "L’aperçu invité est désactivé : les invités ne voient que la page d’accueil de chaque antenne.",
+    "parent": "Fait partie de",
+    "noParent": "Ne fait partie d’aucune autre antenne",
+    "parentHint": "Placez une antenne locale sous une antenne régionale (New Jersey). Un seul niveau : une antenne qui a des antennes en dessous ne peut pas aller sous une autre.",
+    "parentOf": "Fait partie de, pour {{name}}",
+    "partOfName": "Fait partie de {{name}}",
+    "hubOf_one": "Regroupe {{n}} antenne",
+    "hubOf_other": "Regroupe {{n}} antennes",
+    "hubsOff": "Antennes régionales est désactivé : les membres ne voient ni les listes régionales ni les liens Fait partie de. Les liens définis sont conservés."
   },
   "EmailSendersCard": {
     "title": "Expéditeurs d’e-mails",

@@ -106,5 +106,9 @@
     "heldOut": "O Super Admin mantém este membro fora deste capítulo.",
     "invitedNote": "{{name}} agora pode participar do capítulo {{chapter}}.",
     "revokedNote": "O convite de {{name}} para o capítulo {{chapter}} foi desfeito."
-  }
+  },
+  "hubTitle": "Capítulos locais",
+  "hubLabel": "Capítulos locais em {{name}}",
+  "partOf": "Faz parte de {{name}}",
+  "openTag": "Aberto"
 }

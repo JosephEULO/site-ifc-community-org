@@ -666,7 +666,12 @@
     "areaThere": "That place is already on the list.",
     "inviteWho": "Only the Super Admin and the chapter’s coordinators invite members.",
     "holdAdmin": "Only the Super Admin keeps members out or lets them back.",
-    "areaOnly": "This chapter is for filmmakers in its area. Its coordinators can invite you."
+    "areaOnly": "This chapter is for filmmakers in its area. Its coordinators can invite you.",
+    "parentPick": "Pick a chapter from the list.",
+    "parentSelf": "A chapter can’t be part of itself.",
+    "parentNested": "{{name}} is already part of another chapter. Hubs are one level: pick a chapter that isn’t under one.",
+    "parentHasChildren": "{{name}} has local chapters under it, so it can’t go under another chapter.",
+    "adminParent": "Only the Super Admin can put a chapter under another."
   },
   "FilmDetails": {
     "genre": "Choose a genre from the list.",

@@ -10,7 +10,7 @@ import { getMembersByIds, getSpaces, isModuleOn } from '@/core/api';
 import { useViewer } from '@/core/auth/useViewer';
 import {
   FESTIVAL_SITE_URL, canEditChapterPage, canJoinChapter, canManageChapters, canSeeChapters, chapterPreviewPath, chapterSiteUrl, draftOf, getChapter,
-  joinChapter, leaveChapter, listChapters, saveChapter, setChapterCover, type Chapter, type ChapterDetail,
+  groupByHub, hubChildren, hubOf, joinChapter, leaveChapter, listChapters, saveChapter, setChapterCover, type Chapter, type ChapterDetail,
 } from '@/core/chapters';
 import { getEventDirectory } from '@/core/eventsDir';
 import { fmtDateTime, fmtNumber, useT } from '@/core/i18n';
@@ -68,21 +68,52 @@ export function JoinButton({ chapter, onChanged }: { chapter: Pick<Chapter, 'id'
   );
 }
 
+/**
+ * A hub's local chapters (Chapter hubs, Joey Dec 13: New Jersey as the statewide directory of Newark, Elizabeth and the
+ * rest): name, area, open or closed, members, and a link. Only chapters the reader may see are listed.
+ */
+export function LocalChapters({ hub, locals, compact = false }: { hub: Pick<Chapter, 'name'>; locals: Chapter[]; compact?: boolean }) {
+  const { t } = useT('chapters');
+  if (!locals.length) return null;
+  return (
+    <ul className={compact ? 'flex flex-col gap-2' : 'grid gap-3 sm:grid-cols-2'} aria-label={t('hubLabel', { name: hub.name })}>
+      {locals.map((c) => (
+        <li key={c.id} className="min-w-0 border border-line px-3 py-2">
+          <Link to={`/chapters/${c.slug}`} className="block break-words font-medium hover:underline">{c.name}</Link>
+          <span className="block break-words text-xs text-muted">
+            {[c.area, c.isOpen ? t('openTag') : t('closedTag'), t('memberCount', { count: c.memberCount, n: fmtNumber(c.memberCount) })].filter(Boolean).join(' · ')}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** "Part of New Jersey" on a local chapter, linking back to its hub. */
+export function PartOfLink({ hub }: { hub: Pick<Chapter, 'name' | 'slug'> | null }) {
+  const { t } = useT('chapters');
+  if (!hub) return null;
+  return <p className="mt-1 text-sm"><Link to={`/chapters/${hub.slug}`} className="text-tungsten hover:underline">{t('partOf', { name: hub.name })}</Link></p>;
+}
+
 export function ChaptersPage() {
   const { t } = useT('chapters');
   const { viewer } = useViewer();
   const key = useChaptersKey();
   const qc = useQueryClient();
   const on = isModuleOn('chapters');
+  const hubsOn = isModuleOn('chapter_hubs');
   const { data, isLoading } = useQuery({ queryKey: ['chapters', 'list', ...key], queryFn: () => listChapters(viewer) });
   if (!canSeeChapters(viewer, on)) return <EmptyState page title={t('unavailable')}>{t('unavailableBody')}</EmptyState>;
+  // Local chapters sit under their hub's card while Chapter hubs is on; off, every chapter has its own card.
+  const groups = !data ? [] : hubsOn ? groupByHub(data) : data.map((chapter) => ({ chapter, children: [] as Chapter[] }));
   return (
     <div>
       {!on && <OffNote />}
       <PageHeader eyebrow={t('eyebrow')} title={t('title')}>{t('intro')}</PageHeader>
       {isLoading || !data ? <Skeleton className="h-72" /> : data.length === 0 ? <EmptyState title={t('none')}>{t('noneBody')}</EmptyState> : (
         <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3" aria-label={t('listLabel')}>
-          {data.map((c) => (
+          {groups.map(({ chapter: c, children }) => (
             <li key={c.id}>
               <Card className="flex h-full flex-col overflow-hidden">
                 <Link to={`/chapters/${c.slug}`} className="block">
@@ -93,6 +124,12 @@ export function ChaptersPage() {
                   {c.area && <p className="text-sm text-muted break-words">{c.area}</p>}
                   {!c.isOpen && <p className="text-xs font-semibold uppercase tracking-[0.14em] text-tungsten">{t('closedTag')}</p>}
                   <p className="text-sm break-words">{c.description}</p>
+                  {children.length > 0 && (
+                    <div className="flex flex-col gap-2 pt-1">
+                      <h3 className="label-caps text-muted">{t('hubTitle')}</h3>
+                      <LocalChapters hub={c} locals={children} compact />
+                    </div>
+                  )}
                   <p className="mt-auto pt-2 text-xs text-muted">{t('memberCount', { count: c.memberCount, n: fmtNumber(c.memberCount) })}</p>
                   <div className="flex flex-wrap items-center gap-2 pt-1">
                     <JoinButton chapter={c} onChanged={() => void qc.invalidateQueries({ queryKey: ['chapters'] })} />
@@ -205,12 +242,17 @@ function ChapterView({ slug, home = false }: { slug: string; /** The chapter's o
   const [editing, setEditing] = useState(false);
   const { data: chapter, isLoading } = useQuery({ queryKey: ['chapters', 'one', slug, ...key], queryFn: () => getChapter(viewer, slug) });
   const { data: spaces } = useQuery({ queryKey: ['spaces', ...key], queryFn: () => getSpaces(viewer), enabled: Boolean(chapter?.spaceId) });
+  // Chapter hubs: the list says which local chapters sit under this one, and which hub this one is part of.
+  const hubsOn = isModuleOn('chapter_hubs');
+  const { data: all } = useQuery({ queryKey: ['chapters', 'list', ...key], queryFn: () => listChapters(viewer), enabled: hubsOn && Boolean(chapter) });
   if (!canSeeChapters(viewer, on)) return <EmptyState page title={t('unavailable')}>{t('unavailableBody')}</EmptyState>;
   if (isLoading) return <Skeleton className="h-96" />;
   if (!chapter) return <EmptyState page title={t('notFound')} action={<ButtonLink to="/chapters" variant="secondary">{t('allChapters')}</ButtonLink>}>{t('notFoundBody')}</EmptyState>;
   const refresh = () => void qc.invalidateQueries({ queryKey: ['chapters'] });
   const canEdit = canEditChapterPage(viewer, chapter, on);
   const space = spaces?.find((s) => s.id === chapter.spaceId);
+  const locals = hubsOn && all ? hubChildren(all, chapter.id) : [];
+  const hub = hubsOn && all ? hubOf(all, chapter) : null;
 
   return (
     <div className="flex flex-col gap-6">
@@ -222,6 +264,7 @@ function ChapterView({ slug, home = false }: { slug: string; /** The chapter's o
           <p className="label-caps mb-2 text-tungsten"><Link to="/chapters" className="hover:underline">{home ? t('allChapters') : t('eyebrow')}</Link></p>
           <h1 className="font-display text-4xl break-words sm:text-5xl">{chapter.name}</h1>
           {chapter.area && <p className="mt-1 break-words text-muted">{chapter.area}</p>}
+          <PartOfLink hub={hub} />
         </div>
         <div className="flex flex-wrap items-start gap-2">
           <JoinButton chapter={chapter} onChanged={refresh} />
@@ -235,6 +278,12 @@ function ChapterView({ slug, home = false }: { slug: string; /** The chapter's o
           )}
         </div>
       </div>
+      {locals.length > 0 && (
+        <Card as="section" aria-labelledby="chapter-locals" className="p-5">
+          <h2 id="chapter-locals" className="font-display text-2xl">{t('hubTitle')}</h2>
+          <div className="mt-3"><LocalChapters hub={chapter} locals={locals} /></div>
+        </Card>
+      )}
       {chapter.description && <p className="max-w-3xl whitespace-pre-line break-words">{chapter.description}</p>}
       <p className="text-sm text-muted">{t('memberCount', { count: chapter.memberCount, n: fmtNumber(chapter.memberCount) })}</p>
 

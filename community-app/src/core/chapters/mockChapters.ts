@@ -8,7 +8,7 @@ import type { WriteResult } from '../profile/schema';
 import type { MockStill, Viewer } from '../types';
 import {
   CHAPTER_MODULE_IDS, areaLabel, areaProblems, canEditChapterPage, canInviteToChapter, canJoinChapter, canManageChapters, canSeeChapter,
-  chapterProblems, chapterStill, takesPartIn,
+  chapterProblems, chapterStill, parentProblem, takesPartIn,
   type Chapter, type ChapterAccess, type ChapterArea, type ChapterDetail, type ChapterDraft, type ChapterLanguage, type ChapterModuleId,
 } from './types';
 
@@ -16,6 +16,8 @@ interface Row {
   id: string; slug: string; name: string; area: string; description: string; cover: MockStill | null; spaceId: string | null; position: number;
   timeZone: string; language: ChapterLanguage; isOpen: boolean; guestPreview: boolean; modules: Partial<Record<ChapterModuleId, boolean>>;
   areas: ChapterArea[];
+  /** The hub it's under (Chapter hubs); missing in rows kept before hubs. */
+  parentId?: string | null;
 }
 interface Coordinator { chapterId: string; profileId: string; madeSpaceModerator: boolean }
 
@@ -64,6 +66,8 @@ export function resetDemoChapters() {
 export function openDemoChapters(guestPreview = false) { rows = rows.map((r) => ({ ...r, isOpen: true, guestPreview })); keep(); }
 
 const on = () => adminStore.isModuleOn('chapters');
+/** The hub link shows while Chapter hubs is on (it folds under chapters); the Super Admin always sees it. */
+const hubsShown = (v: Viewer) => canManageChapters(v) || adminStore.isModuleOn('chapter_hubs');
 /** Every write that went through ends here, so it's kept for the next reload. */
 const ok = <T,>(value: T): WriteResult<T> => { keep(); return { ok: true, value }; };
 const no = <T,>(error: string): WriteResult<T> => ({ ok: false, errors: [error] });
@@ -82,6 +86,7 @@ function toChapter(r: Row, v: Viewer): Chapter {
     coordinatorIds, areas, takesPart: takesPartIn(v, { coordinatorIds, areas }, me ? placeForChapters(me) : null, mine),
     memberCount: members.filter((m) => m.chapterId === r.id && shown(m.profileId)).length,
     joined: Boolean(me && members.some((m) => m.chapterId === r.id && m.profileId === me)),
+    parentId: hubsShown(v) ? r.parentId ?? null : null,
   };
 }
 
@@ -174,12 +179,26 @@ export async function moveChapter(v: Viewer, chapterId: string, direction: 'up' 
   return ok(true);
 }
 
+/** Puts a chapter under a hub, or takes it out (null): the Super Admin, one level only (parentProblem). */
+export async function setChapterParent(v: Viewer, chapterId: string, parentId: string | null): Promise<WriteResult<true>> {
+  if (!canManageChapters(v)) return no(t('core:Chapters.adminParent'));
+  const r = rows.find((x) => x.id === chapterId);
+  if (!r) return no(t('core:Chapters.notHere'));
+  const problem = parentProblem(rows.map((x) => ({ id: x.id, name: x.name, parentId: x.parentId ?? null })), chapterId, parentId);
+  if (problem) return no(t(`core:Chapters.${problem.key}`, { name: problem.name ?? '' }));
+  if ((r.parentId ?? null) === parentId) return ok(true);
+  const hub = rows.find((x) => x.id === (parentId ?? r.parentId));
+  rows = rows.map((x) => (x.id === r.id ? { ...x, parentId } : x));
+  log(v, parentId ? `Put the ${r.name} chapter under ${hub?.name ?? 'a hub'}` : `Took the ${r.name} chapter out of ${hub?.name ?? 'its hub'}`);
+  return ok(true);
+}
+
 export async function removeChapter(v: Viewer, chapterId: string): Promise<WriteResult<true>> {
   if (!canManageChapters(v)) return no(t('core:Chapters.adminRemove'));
   const r = rows.find((x) => x.id === chapterId);
   if (!r) return no(t('core:Chapters.notHere'));
   for (const c of coordinators.filter((x) => x.chapterId === r.id)) if (c.madeSpaceModerator) setSpaceModerator(r.spaceId, c.profileId, false);
-  rows = rows.filter((x) => x.id !== r.id);
+  rows = rows.filter((x) => x.id !== r.id).map((x) => (x.parentId === r.id ? { ...x, parentId: null } : x));
   members = members.filter((m) => m.chapterId !== r.id);
   coordinators = coordinators.filter((c) => c.chapterId !== r.id);
   access = access.filter((a) => a.chapterId !== r.id);

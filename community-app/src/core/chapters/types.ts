@@ -80,6 +80,11 @@ export interface Chapter {
   memberCount: number;
   /** The viewer has joined it. */
   joined: boolean;
+  /**
+   * The hub it is part of (Chapter hubs, migration 0036): Newark and Elizabeth under New Jersey. One level only. Null while
+   * the chapter_hubs switch is off, except for the Super Admin, who sets it in Admin > Chapters.
+   */
+  parentId: string | null;
 }
 
 export interface ChapterDetail extends Chapter {
@@ -143,6 +148,36 @@ export function areaProblems(a: Omit<ChapterArea, 'id'>): string[] {
   if (a.region.trim().length > 80 || a.city.trim().length > 80) out.push(t('core:Chapters.areaLong'));
   if (a.city.trim() && !a.region.trim()) out.push(t('core:Chapters.areaRegion'));
   return out;
+}
+
+// Chapter hubs ---------------------------------------------------------------------------------------------------------
+
+/** The local chapters under a hub, in the list's order (only those the reader may see). */
+export const hubChildren = (list: readonly Chapter[], hubId: string) => list.filter((c) => c.parentId === hubId);
+/** The hub a chapter is part of, when the reader may see it. */
+export const hubOf = (list: readonly Chapter[], c: Pick<Chapter, 'parentId'>) => (c.parentId ? list.find((x) => x.id === c.parentId) ?? null : null);
+/**
+ * The list grouped for the directory: hubs and lone chapters in order, each hub with its local chapters. A chapter whose
+ * hub the reader can't see stands on its own.
+ */
+export function groupByHub(list: readonly Chapter[]): { chapter: Chapter; children: Chapter[] }[] {
+  const ids = new Set(list.map((c) => c.id));
+  return list.filter((c) => !c.parentId || !ids.has(c.parentId)).map((chapter) => ({ chapter, children: hubChildren(list, chapter.id) }));
+}
+/**
+ * Why `childId` can't go under `parentId` (a translation key and its values), or null when it can. One level only: the hub
+ * isn't under another, and a chapter with chapters under it stays a hub. The data Worker's setParent checks the same.
+ */
+export function parentProblem(list: readonly Pick<Chapter, 'id' | 'name' | 'parentId'>[], childId: string, parentId: string | null):
+  { key: 'parentPick' | 'parentSelf' | 'parentNested' | 'parentHasChildren'; name?: string } | null {
+  if (parentId === null) return null;
+  const child = list.find((c) => c.id === childId);
+  const hub = list.find((c) => c.id === parentId);
+  if (!child || !hub) return { key: 'parentPick' };
+  if (hub.id === child.id) return { key: 'parentSelf' };
+  if (hub.parentId) return { key: 'parentNested', name: hub.name };
+  if (list.some((c) => c.parentId === child.id)) return { key: 'parentHasChildren', name: child.name };
+  return null;
 }
 
 /** Guests (signed out) may look around a chapter's site. */

@@ -755,6 +755,10 @@
     "guide_memory": {
       "label": "Memoria de la guía",
       "description": "Una guía de IA guarda hasta 8 notas breves sobre cada miembro a partir de sus propios chats con ella (su proyecto, lo que busca) y las lee al empezar el siguiente chat, responda la IA que responda. Nunca salud, dinero, familia ni nada privado. Los miembros ven las notas en su chat con la guía y pueden borrarlas cuando quieran; se van con los chats y con la cuenta. Apagado: no se guardan ni se envían notas, y los miembros pueden seguir viendo y borrando las antiguas. Necesita el servicio de datos de Cloudflare. Empieza apagado."
+    },
+    "chapter_hubs": {
+      "label": "Capítulos centrales",
+      "description": "Un capítulo estatal (New Jersey) muestra los capítulos locales que tiene debajo (Newark, Elizabeth), y cada capítulo local dice de cuál forma parte. Pones un capítulo debajo de otro en Admin, Capítulos. La membresía no cambia: un miembro puede pertenecer al central y a un capítulo local. Apagado: las listas y los enlaces se ocultan y los vínculos que pusiste se guardan. Empieza encendido; no se ve nada hasta que pongas un capítulo debajo de otro."
     }
   },
   "spaceModules": {
@@ -2311,7 +2315,15 @@
     "guestsOn": "Los invitados pueden mirar",
     "guestsOff": "Solo miembros",
     "previewHere": "Ver aquí",
-    "guestModuleOff": "La vista de invitado está desactivada, así que los invitados solo ven la portada de cada capítulo."
+    "guestModuleOff": "La vista de invitado está desactivada, así que los invitados solo ven la portada de cada capítulo.",
+    "parent": "Forma parte de",
+    "noParent": "No forma parte de otro capítulo",
+    "parentHint": "Pon un capítulo local debajo de uno estatal (New Jersey). Solo un nivel: un capítulo con capítulos debajo no puede ir debajo de otro.",
+    "parentOf": "Forma parte de, para {{name}}",
+    "partOfName": "Forma parte de {{name}}",
+    "hubOf_one": "Central de {{n}} capítulo",
+    "hubOf_other": "Central de {{n}} capítulos",
+    "hubsOff": "Capítulos centrales está apagado, así que los miembros no ven las listas de los centrales ni los enlaces de Forma parte de. Los vínculos que pusiste se guardan."
   },
   "EmailSendersCard": {
     "title": "Remitentes de correo",

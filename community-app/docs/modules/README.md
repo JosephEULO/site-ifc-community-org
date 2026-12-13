@@ -89,6 +89,18 @@ Satellite sites (festivals, member cards, Studio, IndieMDb) each have an `app_*`
 
 The header can only cut a caller off, never give it more access, so it needs no secret. An unknown value is ignored. `/health` always answers.
 
+## Chapter hubs (`chapter_hubs`, `F-CHAPTER-HUBS`)
+
+A feature under **chapters** (so it is off while chapters is off). A statewide chapter, New Jersey, acts as a directory of the local chapters under it, such as Newark and Elizabeth.
+
+- **Data.** `chapters.parent_id` (migration `0036_chapter_hubs.sql`) links a local chapter to its hub. It is set by the Super Admin only, in Admin › Chapters, through `POST /chapters/:id/parent` with `{ parentId }` (`null` clears it). Every change is logged.
+- **One level only.** A hub can't have a parent, and a chapter with chapters under it can't go under another, so there are no cycles. The data service (`setParent`) and the app (`parentProblem`) check the same rules.
+- **Membership is unchanged.** Areas may overlap, and a member can belong to the hub and to a local chapter.
+- **On.** A hub's page shows a "Local chapters" section (name, area, open or closed, members, link). Each local chapter shows "Part of New Jersey". The directory lists local chapters inside their hub's card.
+- **Off.** The data service sends `parent_id: null` to everyone but the Super Admin, and the app hides the sections and links. The stored links are kept.
+- **Default.** On (a missing row reads as on). Nothing shows until a Super Admin puts a chapter under another.
+- **Tests.** `cloudflare/data/test/chapter-hubs.test.mjs` and `src/features/chapters/chapterHubs.ui.test.tsx`.
+
 ## The CI tests that hold it together
 
 | Test | What it fails on |

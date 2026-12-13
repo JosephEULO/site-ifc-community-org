@@ -106,5 +106,9 @@
     "heldOut": "Le Super Admin tient ce membre à l’écart de cette antenne.",
     "invitedNote": "{{name}} peut maintenant participer à l’antenne {{chapter}}.",
     "revokedNote": "L’invitation de {{name}} à l’antenne {{chapter}} est retirée."
-  }
+  },
+  "hubTitle": "Antennes locales",
+  "hubLabel": "Antennes locales de {{name}}",
+  "partOf": "Fait partie de {{name}}",
+  "openTag": "Ouverte"
 }

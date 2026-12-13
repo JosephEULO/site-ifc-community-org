@@ -755,6 +755,10 @@
     "guide_memory": {
       "label": "Memória do guia",
       "description": "Um guia de IA guarda até 8 notas curtas sobre cada membro a partir das próprias conversas dele com o guia (o projeto, o que procura) e as lê no início da conversa seguinte, seja qual for a IA que responde. Nunca saúde, dinheiro, família ou nada privado. Os membros veem as notas na conversa com o guia e podem apagá-las quando quiserem; elas vão embora com as conversas e com a conta. Desligado: nenhuma nota é guardada nem enviada, e os membros ainda podem ver e apagar as antigas. Precisa do serviço de dados da Cloudflare. Começa desligado."
+    },
+    "chapter_hubs": {
+      "label": "Capítulos centrais",
+      "description": "Um capítulo estadual (New Jersey) lista os capítulos locais abaixo dele (Newark, Elizabeth), e cada capítulo local diz de qual faz parte. Você coloca um capítulo abaixo de outro em Admin, Capítulos. A participação não muda: um membro pode pertencer ao central e a um capítulo local. Desligado: as listas e os links ficam ocultos e os vínculos definidos são mantidos. Começa ligado; nada aparece até você colocar um capítulo abaixo de outro."
     }
   },
   "spaceModules": {
@@ -2311,7 +2315,15 @@
     "guestsOn": "Convidados podem ver",
     "guestsOff": "Só membros",
     "previewHere": "Ver aqui",
-    "guestModuleOff": "A visita de convidado está desligada, então os convidados só veem a página inicial de cada capítulo."
+    "guestModuleOff": "A visita de convidado está desligada, então os convidados só veem a página inicial de cada capítulo.",
+    "parent": "Faz parte de",
+    "noParent": "Não faz parte de outro capítulo",
+    "parentHint": "Coloque um capítulo local abaixo de um estadual (New Jersey). Só um nível: um capítulo com capítulos abaixo dele não pode ir abaixo de outro.",
+    "parentOf": "Faz parte de, para {{name}}",
+    "partOfName": "Faz parte de {{name}}",
+    "hubOf_one": "Central de {{n}} capítulo",
+    "hubOf_other": "Central de {{n}} capítulos",
+    "hubsOff": "Capítulos centrais está desligado, então os membros não veem as listas dos centrais nem os links de Faz parte de. Os vínculos definidos são mantidos."
   },
   "EmailSendersCard": {
     "title": "Remetentes de e-mail",

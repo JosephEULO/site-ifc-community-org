@@ -11,7 +11,7 @@ import { getSpaces, isModuleOn, listAllMembers } from '@/core/api';
 import { useViewer } from '@/core/auth/useViewer';
 import {
   BASE_DOMAIN, CHAPTER_LANGUAGES, CHAPTER_MODULE_IDS, addCoordinator, chapterPreviewPath, chapterSiteUrl, draftOf, listChapters, moveChapter,
-  removeChapter, removeCoordinator, saveChapter, setChapterModule, slugFor, timeZones, type Chapter, type ChapterDraft,
+  parentProblem, removeChapter, removeCoordinator, saveChapter, setChapterModule, setChapterParent, slugFor, timeZones, type Chapter, type ChapterDraft,
 } from '@/core/chapters';
 import { fmtNumber, languageMeta, useT } from '@/core/i18n';
 import { isSuperAdmin } from '@/core/permissions';
@@ -126,6 +126,31 @@ function ChapterModules({ chapter, onChanged }: { chapter: Chapter; onChanged: (
   );
 }
 
+/**
+ * Chapter hubs (Joey, Dec 13): which chapter this one is part of. One level only, so hubs-of-hubs and a chapter's own
+ * local chapters aren't offered, and a hub can't be put under another.
+ */
+function ChapterParent({ chapter, list, onChanged }: { chapter: Chapter; list: Chapter[]; onChanged: () => void }) {
+  const { t } = useT('admin');
+  const { viewer } = useViewer();
+  const [errors, setErrors] = useState<string[]>([]);
+  const isHub = list.some((c) => c.parentId === chapter.id);
+  const choices = list.filter((c) => c.id !== chapter.id && !parentProblem(list, chapter.id, c.id));
+  return (
+    <div className="flex flex-col gap-1">
+      <label className={`${labelClass} sm:max-w-md`}>{t('Chapters.parent')}
+        <select className={inputClass} value={chapter.parentId ?? ''} disabled={isHub} aria-label={t('Chapters.parentOf', { name: chapter.name })}
+          onChange={async (e) => { setErrors([]); const r = await setChapterParent(viewer, chapter.id, e.target.value || null); if (!r.ok) setErrors(r.errors); onChanged(); }}>
+          <option value="">{t('Chapters.noParent')}</option>
+          {choices.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+        </select>
+        <span className="normal-case tracking-normal text-xs font-normal text-muted">{t('Chapters.parentHint')}</span>
+      </label>
+      <Errors errors={errors} />
+    </div>
+  );
+}
+
 function Coordinators({ chapter, onChanged }: { chapter: Chapter; onChanged: () => void }) {
   const { t } = useT('admin');
   const { viewer } = useViewer();
@@ -195,6 +220,7 @@ export function ChaptersPanel() {
         <Button type="button" onClick={() => setEditing({ chapter: null })}>{t('Chapters.addChapter')}</Button>
       </div>
       {!isModuleOn('chapters') && <p className="mt-3 text-sm">{t('Chapters.off')} <Link to="/admin?tab=modules" className="text-tungsten hover:underline">{t('FrontSite.openModules')}</Link></p>}
+      {!isModuleOn('chapter_hubs') && <p className="mt-2 text-sm text-muted">{t('Chapters.hubsOff')} <Link to="/admin?tab=modules" className="text-tungsten hover:underline">{t('FrontSite.openModules')}</Link></p>}
       {!isModuleOn('guest_preview') && <p className="mt-2 text-sm text-muted">{t('Chapters.guestModuleOff')} <Link to="/admin?tab=modules" className="text-tungsten hover:underline">{t('FrontSite.openModules')}</Link></p>}
       <Errors errors={errors} />
       {isLoading || !data ? <Skeleton className="mt-4 h-48" /> : (
@@ -204,6 +230,11 @@ export function ChaptersPanel() {
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0 flex-1 break-words">
                   <p className="font-medium"><Link to={`/chapters/${c.slug}`} className="hover:underline">{c.name}</Link>{c.area && <span className="text-muted"> · {c.area}</span>}</p>
+                  {(() => {
+                    const hub = data.find((x) => x.id === c.parentId);
+                    const n = data.filter((x) => x.parentId === c.id).length;
+                    return hub || n ? <p className="mt-0.5 text-xs text-tungsten">{hub ? t('Chapters.partOfName', { name: hub.name }) : t('Chapters.hubOf', { count: n, n: fmtNumber(n) })}</p> : null;
+                  })()}
                   <p className="mt-0.5 text-xs text-muted">
                     <span className={c.isOpen ? 'text-tungsten' : undefined}>{c.isOpen ? t('Chapters.isOpen') : t('Chapters.isClosed')}</span>
                     {' · '}{c.guestPreview ? t('Chapters.guestsOn') : t('Chapters.guestsOff')}
@@ -228,6 +259,7 @@ export function ChaptersPanel() {
                   <Button type="button" variant="ghost" className="px-3 py-2" onClick={() => setRemoving(null)}>{t('common:cancel')}</Button>
                 </div>
               )}
+              <ChapterParent chapter={c} list={data} onChanged={refresh} />
               <ChapterModules chapter={c} onChanged={refresh} />
               <ChapterAreas chapter={c} onChanged={refresh} />
               <ChapterInvites chapter={c} onChanged={refresh} />

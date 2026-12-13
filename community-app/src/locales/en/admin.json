@@ -755,6 +755,10 @@
     "guide_memory": {
       "label": "Guide memory",
       "description": "An AI guide keeps up to 8 short notes about each member from that member’s own chats with it (their project, what they’re looking for), and reads them at the start of the next chat, whichever AI answers. Never health, money, family or anything private. Members see the notes on their chat with the guide and can clear them any time; they go with the chats and with the account. Off: no notes are kept or sent, and members can still see and clear old ones. Needs the Cloudflare data service. Starts off."
+    },
+    "chapter_hubs": {
+      "label": "Chapter hubs",
+      "description": "A statewide chapter (New Jersey) lists the local chapters under it (Newark, Elizabeth), and each local chapter says which one it is part of. You put a chapter under a hub in Admin, Chapters. Membership doesn’t change: a member can belong to the hub and a local chapter. Off: the lists and links are hidden and the links you set are kept. Starts on; nothing shows until you put a chapter under another."
     }
   },
   "spaceModules": {
@@ -2311,7 +2315,15 @@
     "guestsOn": "Guests can look around",
     "guestsOff": "Members only",
     "previewHere": "Preview here",
-    "guestModuleOff": "Guest preview is switched off, so guests see each chapter’s front page only."
+    "guestModuleOff": "Guest preview is switched off, so guests see each chapter’s front page only.",
+    "parent": "Part of",
+    "noParent": "Not part of another chapter",
+    "parentHint": "Put a local chapter under a statewide one (New Jersey). One level only: a chapter with chapters under it can’t go under another.",
+    "parentOf": "Part of, for {{name}}",
+    "partOfName": "Part of {{name}}",
+    "hubOf_one": "Hub for {{n}} chapter",
+    "hubOf_other": "Hub for {{n}} chapters",
+    "hubsOff": "Chapter hubs is switched off, so members don’t see the hub lists or the Part of links. The links you set are kept."
   },
   "EmailSendersCard": {
     "title": "Email senders",

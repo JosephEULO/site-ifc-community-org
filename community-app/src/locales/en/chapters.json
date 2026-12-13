@@ -106,5 +106,9 @@
     "heldOut": "The Super Admin keeps them out of this chapter.",
     "invitedNote": "{{name}} can now take part in the {{chapter}} chapter.",
     "revokedNote": "{{name}}’s invite to the {{chapter}} chapter is taken back."
-  }
+  },
+  "hubTitle": "Local chapters",
+  "hubLabel": "Local chapters in {{name}}",
+  "partOf": "Part of {{name}}",
+  "openTag": "Open"
 }

@@ -1141,6 +1141,18 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": null
     },
     {
+      "id": "chapter_hubs",
+      "label": "Chapter hubs",
+      "description": "A statewide chapter (New Jersey) lists the local chapters under it (Newark, Elizabeth), and each local chapter says which one it is part of. You put a chapter under a hub in Admin, Chapters. Membership doesn’t change: a member can belong to the hub and a local chapter. Off: the lists and links are hidden and the links you set are kept. Starts on; nothing shows until you put a chapter under another.",
+      "group": "rooms_events",
+      "defaultOn": true,
+      "optIn": false,
+      "level": "feature",
+      "code": "F-CHAPTER-HUBS",
+      "parent": "chapters",
+      "gate": "chapters"
+    },
+    {
       "id": "independent_crews",
       "label": "Indie crews",
       "description": "Standing teams of members who make projects and film challenges together. Members are listed by the role they take on in the crew; the Producer leads, a Co-lead has the same powers and a Guest joins for one project or challenge. Any member can ask to start a crew; it shows only once you approve it in Admin, Crews, which makes its private group. Each crew lists its members’ gear, its locations, resources and props, and a shared calendar. A crew types where it’s based, or works remotely; it has no chapter. Discover shows crews near a member (by the city on their profile, never device location) and crews looking for people like them. Off: only you see crews; nothing is deleted. Starts off.",

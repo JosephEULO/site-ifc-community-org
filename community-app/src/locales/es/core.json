@@ -666,7 +666,12 @@
     "areaThere": "Ese lugar ya está en la lista.",
     "inviteWho": "Solo el Super Admin y los coordinadores del capítulo invitan a miembros.",
     "holdAdmin": "Solo el Super Admin excluye a miembros o los vuelve a admitir.",
-    "areaOnly": "Este capítulo es para cineastas de su zona. Sus coordinadores pueden invitarte."
+    "areaOnly": "Este capítulo es para cineastas de su zona. Sus coordinadores pueden invitarte.",
+    "parentPick": "Elige un capítulo de la lista.",
+    "parentSelf": "Un capítulo no puede formar parte de sí mismo.",
+    "parentNested": "{{name}} ya forma parte de otro capítulo. Los centrales tienen un solo nivel: elige un capítulo que no esté debajo de otro.",
+    "parentHasChildren": "{{name}} tiene capítulos locales debajo, así que no puede ir debajo de otro capítulo.",
+    "adminParent": "Solo el Super Admin puede poner un capítulo debajo de otro."
   },
   "FilmDetails": {
     "genre": "Elige un género de la lista.",

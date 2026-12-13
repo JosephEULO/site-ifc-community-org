@@ -12,6 +12,7 @@ import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { Problems, btrim, chars } from '../rules/profile.js';
 import { viewerOf, byIds } from '../posts.js';
+import { moduleOn } from '../modules.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -80,6 +81,9 @@ export async function chaptersOn(env) {
   return row?.enabled === 1;
 }
 
+/** Chapter hubs (migration 0036): a feature under chapters, so it's off while chapters is. A missing row reads as on. */
+export const chapterHubsOn = (env) => moduleOn(env, 'chapter_hubs');
+
 const isCoordinator = async (env, chapterId, who) => Boolean(who
   && (await env.DB.prepare('select 1 from chapter_coordinators where chapter_id = ?1 and profile_id = ?2').bind(chapterId, who).first()));
 
@@ -137,6 +141,8 @@ const canSee = (v, c, on, coordinatorIds) => v.superAdmin || (!c.archived_at && 
 async function shape(env, v, rows, { withMembers = false } = {}) {
   if (!rows.length) return [];
   const ids = rows.map((r) => r.id);
+  // The hub link shows while Chapter hubs is on; the Super Admin always sees it, to set it in Admin > Chapters.
+  const hubs = v.superAdmin || (await chapterHubsOn(env));
   const [coords, members, modules, areas, access, place] = await Promise.all([
     byIds(env, 'select chapter_id, profile_id from chapter_coordinators where chapter_id in ({ids}) order by added_at', ids),
     byIds(env, 'select chapter_id, profile_id from chapter_members where chapter_id in ({ids}) order by joined_at', ids),
@@ -157,7 +163,7 @@ async function shape(env, v, rows, { withMembers = false } = {}) {
     });
     return {
       id: r.id, slug: r.slug, name: r.name, area: r.area, description: r.description, cover: parse(r.cover), space_id: r.space_id, position: r.position,
-      time_zone: r.time_zone, language: r.language, archived_at: r.archived_at, is_open: !r.archived_at && r.is_open === 1, guest_preview: !r.archived_at && r.guest_preview === 1,
+      time_zone: r.time_zone, language: r.language, archived_at: r.archived_at, parent_id: hubs ? r.parent_id ?? null : null, is_open: !r.archived_at && r.is_open === 1, guest_preview: !r.archived_at && r.guest_preview === 1,
       modules: Object.fromEntries(modules.filter((m) => m.chapter_id === r.id && CHAPTER_MODULE_IDS.includes(m.module_id)).map((m) => [m.module_id, m.enabled === 1])),
       areas: myAreas.map((a) => ({ id: a.id, country_code: a.country_code, region: a.region, city: a.city })),
       coordinator_ids: coordinatorIds, member_count: memberIds.length,
@@ -413,6 +419,42 @@ async function setChapterArchived(env, actor, params, archived) {
   return json(true);
 }
 
+/**
+ * The Super Admin puts a chapter under a hub (parentId) or takes it out (null). One level only: the hub can't itself be
+ * under one, and a chapter with chapters under it can't go under another, so there are no cycles. Logged.
+ */
+async function setParent(env, actor, params, request) {
+  const v = await viewerOf(env, actor);
+  const c = await loadChapter(env, params.id);
+  const { parentId = null } = await readJson(request);
+  if (parentId === null || parentId === '') {
+    if (!c.parent_id) return json(true);
+    const hub = await env.DB.prepare('select name from chapters where id = ?1').bind(c.parent_id).first();
+    await env.DB.batch([
+      env.DB.prepare('update chapters set parent_id = null, updated_at = ?2, updated_by = ?3 where id = ?1').bind(c.id, nowIso(), v.id),
+      auditStatement(env, v.id, 'site', `Took the ${c.name} chapter out of ${hub?.name ?? 'its hub'}`, { kind: 'chapter', target: c.id }),
+    ]);
+    return json(true);
+  }
+  if (!isId(parentId)) refuse('Pick a chapter from the list.');
+  if (parentId === c.id) refuse('A chapter can’t be part of itself.');
+  const hub = await env.DB.prepare('select id, name, parent_id, archived_at from chapters where id = ?1').bind(parentId).first();
+  if (!hub || hub.archived_at) refuse('Pick a chapter from the list.');
+  if (hub.parent_id) refuse(`${hub.name} is already part of another chapter. Hubs are one level: pick a chapter that isn’t under one.`);
+  if (await env.DB.prepare('select 1 from chapters where parent_id = ?1').bind(c.id).first()) {
+    refuse(`${c.name} has local chapters under it, so it can’t go under another chapter.`);
+  }
+  if (c.parent_id === hub.id) return json(true);
+  await env.DB.batch([
+    // The where clause keeps the one-level rule if two changes cross.
+    env.DB.prepare(`update chapters set parent_id = ?2, updated_at = ?3, updated_by = ?4 where id = ?1
+      and not exists (select 1 from chapters k where k.parent_id = ?1)
+      and exists (select 1 from chapters h where h.id = ?2 and h.parent_id is null)`).bind(c.id, hub.id, nowIso(), v.id),
+    auditStatement(env, v.id, 'site', `Put the ${c.name} chapter under ${hub.name}`, { kind: 'chapter', target: c.id, detail: { parent: hub.id } }),
+  ]);
+  return json(true);
+}
+
 async function pickMember(env, profileId) {
   const p = isId(profileId) ? await env.DB.prepare('select id, display_name, is_ai, deleted_at, trashed_at from profiles where id = ?1').bind(profileId).first() : null;
   if (!p || p.deleted_at || p.trashed_at) refuse('Pick a member of the Collective.');
@@ -557,6 +599,7 @@ export const chapterRoutes = [
   R('POST', '/chapters/:id/edit', member, editChapter),
   R('POST', '/chapters/:id/cover', member, setCover),
   R('POST', '/chapters/:id/move', superAdmin, moveChapter),
+  R('POST', '/chapters/:id/parent', superAdmin, setParent),
   R('POST', '/chapters/:id/archive', superAdmin, (env, actor, params) => setChapterArchived(env, actor, params, true)),
   R('POST', '/chapters/:id/restore', superAdmin, (env, actor, params) => setChapterArchived(env, actor, params, false)),
   // Older admin clients use this route. Retain the URL with non-destructive behavior.
