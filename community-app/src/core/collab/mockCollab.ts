@@ -1177,8 +1177,10 @@ export function updateFilm(claimed: Viewer, id: string, input: FilmEdit): Promis
 }
 
 export function withdrawFilm(claimed: Viewer, id: string): Promise<WriteResult<true>> {
-  const me = trusted(claimed).member?.id;
-  const f = state.films.find((x) => x.id === id && x.ownerId === me && x.status !== 'withdrawn');
+  const v = trusted(claimed);
+  const me = v.member?.id;
+  // The filmmaker, or the Super Admin on anyone's film (the owner's rule, Dec 13, 2026).
+  const f = state.films.find((x) => x.id === id && (x.ownerId === me || isSuperAdmin(v)) && x.status !== 'withdrawn');
   if (!f) return fail('That film isn’t yours to take down.');
   set({ films: state.films.map((x) => (x.id === id ? { ...x, status: 'withdrawn', listedAt: null } : x)) });
   return ok(true);

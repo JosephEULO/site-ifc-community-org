@@ -4,7 +4,7 @@
 // 20261114160000_staff_edits.sql and 20261117152000_module_switches.sql), with the same refusal words and row shapes.
 // Not here, on purpose: the AI guide's milestone job when a film is listed (private.guide_watch_films, piece 9, guides),
 // and push notifications (off). Video links are checked with private.is_reel_link only; nothing calls YouTube or Vimeo.
-import { anyone, member } from '../policies.js';
+import { anyone, member, superAdminPasses } from '../policies.js';
 import { guideJobStatements } from './guides.js';
 import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
@@ -288,8 +288,8 @@ async function reviewFilm(env, actor, params, request) {
 /** public.withdraw_film */
 async function withdrawFilm(env, actor, params) {
   const v = await viewerOf(env, actor);
-  const r = isId(params.id) ? await env.DB.prepare("update films set status = 'withdrawn', listed_at = null where id = ?1 and owner_id = ?2 and status <> 'withdrawn'")
-    .bind(params.id, v.id).run() : null;
+  const r = isId(params.id) && v.signedIn ? await env.DB.prepare("update films set status = 'withdrawn', listed_at = null where id = ?1 and (owner_id = ?2 or ?3 = 1) and status <> 'withdrawn'")
+    .bind(params.id, v.id, superAdminPasses(v) ? 1 : 0).run() : null;
   if (!r?.meta.changes) refuse("That film isn't yours to take down.");
   return json(true);
 }
@@ -680,7 +680,7 @@ async function deleteInsightNote(env, actor, params) {
 async function setInsightConfig(env, actor, params, request) {
   const v = await viewerOf(env, actor);
   const d = await readJson(request, 64 * 1024);
-  if (!v.signedIn || !isId(params.id) || !(await env.DB.prepare('select 1 from films where id = ?1 and insight = 1 and owner_id = ?2').bind(params.id, v.id).first())) {
+  if (!v.signedIn || !isId(params.id) || !(await env.DB.prepare('select 1 from films where id = ?1 and insight = 1 and (owner_id = ?2 or ?3 = 1)').bind(params.id, v.id, superAdminPasses(v) ? 1 : 0).first())) {
     refuse('Only the filmmaker changes the questions.');
   }
   const cfg = cleanInsightConfig(d.categories, d.questions);
@@ -697,7 +697,7 @@ async function addFilmVersion(env, actor, params, request) {
   const l = btrim(txt(d.label) ?? '');
   const u = btrim(txt(d.url) ?? '');
   const f = v.signedIn && isId(params.id)
-    ? await env.DB.prepare("select id, kind from films where id = ?1 and insight = 1 and owner_id = ?2 and status <> 'withdrawn'").bind(params.id, v.id).first() : null;
+    ? await env.DB.prepare("select id, kind from films where id = ?1 and insight = 1 and (owner_id = ?2 or ?3 = 1) and status <> 'withdrawn'").bind(params.id, v.id, superAdminPasses(v) ? 1 : 0).first() : null;
   if (!f) refuse('Only the filmmaker adds versions.');
   if (chars(l) < 1 || chars(l) > 30) refuse('Name the version in up to 30 characters, like V2.');
   if (await env.DB.prepare('select 1 from film_versions where film_id = ?1 and lower(label) = lower(?2)').bind(f.id, l).first()) refuse('That version name is taken.');
