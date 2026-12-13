@@ -23,6 +23,8 @@ export const basicsSchema = z.object({
   handle: z.string().trim().min(3, say('handleShort')).max(30, say('handleLong'))
     .regex(HANDLE_PATTERN, say('handlePattern')),
   pronouns: z.string().trim().max(30).optional(),
+  /** The profile banner v2's title (migration 0038): optional, up to 40 characters. */
+  title: z.string().trim().max(40, say('titleLong')).optional(),
   location: z.string().trim().min(2, say('location')).max(60),
   bio: z.string().transform(normalizeRichText).refine((v) => richTextLength(v) <= BIO_MAX && v.length <= BIO_MAX * 3, say('bioLong')),
   openToCollaborate: z.boolean(),

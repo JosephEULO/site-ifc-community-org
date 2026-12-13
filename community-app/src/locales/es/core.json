@@ -285,7 +285,8 @@
     "sectionMax": "{{section}} admite hasta {{max}} elementos.",
     "required": "{{section}}, elemento {{n}}: {{field}} es obligatorio.",
     "itemProblem": "{{section}}, elemento {{n}}: {{problem}}",
-    "handleReserved": "Ese nombre de usuario está reservado. Prueba otro."
+    "handleReserved": "Ese nombre de usuario está reservado. Prueba otro.",
+    "titleLong": "Tu título puede tener hasta 40 caracteres."
   },
   "ProfileSections": {
     "unreadable": "No se pudo leer el diseño. Inténtalo de nuevo.",

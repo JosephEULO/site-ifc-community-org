@@ -30,6 +30,9 @@ export function BasicsFields({ value, onChange, errors = {}, member }: {
       <Field label={t('BasicsFields.pronouns')}>
         {({ id }) => <input id={id} value={value.pronouns ?? ''} onChange={(e) => set('pronouns', e.target.value)} placeholder={t('BasicsFields.pronounsPlaceholder')} className={inputClass} />}
       </Field>
+      <Field label={t('BasicsFields.title')} hint={t('BasicsFields.titleHint')} error={errors.title}>
+        {({ id, describedBy }) => <input id={id} aria-describedby={describedBy} aria-invalid={Boolean(errors.title)} maxLength={40} value={value.title ?? ''} onChange={(e) => set('title', e.target.value)} className={inputClass} />}
+      </Field>
       {picker ? (
         <Field label={t('BasicsFields.location')} hint={t('BasicsFields.locationHint')} error={errors.location}>
           {({ id, describedBy }) => (

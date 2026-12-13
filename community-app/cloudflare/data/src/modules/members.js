@@ -12,6 +12,7 @@ import { json, readJson, HttpError, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { staffMayEditProfile } from '../policies.js';
 import { moduleOn } from '../modules.js';
+import { LOOK_COLUMNS, lookJson, bannerBadgesJson } from './profileBanner.js';
 import { PROFILE_COLUMNS, fromRow, rolesOf, loadProfileRow, demoOn, seesFullProfile, profileIsPublic, memberCards, locationFor } from '../profiles.js';
 import {
   Problems, raiseProblems, btrim, plainLength, basicsProblems, bioProblems, pictureProblem, cleanLinks, linksProblems, cleanPortfolio,
@@ -114,21 +115,23 @@ async function saveProfile({ env, request, actor }) {
     const next = {
       display_name: btrim(profile.displayName), pronouns: btrim(profile.pronouns ?? '') || null, location: btrim(profile.location),
       bio: btrim(profile.bio ?? ''), open_to_collaborate: profile.openToCollaborate, links: nextLinks, portfolio: cleanPortfolio(nextPortfolio),
+      // The banner's title (migrations/0038): kept as it is unless this save sends one; empty clears it.
+      title: 'title' in profile ? btrim(profile.title ?? '') || null : old.title ?? null,
     };
     const stmts = [];
     if (handleChanges) stmts.push(...handleChangeStatements(env, actor, target, old.display_name, old.handle, nextHandle));
-    stmts.push(env.DB.prepare('update profiles set display_name = ?2, pronouns = ?3, location = ?4, bio = ?5, open_to_collaborate = ?6, links = ?7, portfolio = ?8, updated_at = ?9 where id = ?1')
-      .bind(target, next.display_name, next.pronouns, next.location, next.bio, next.open_to_collaborate ? 1 : 0, JSON.stringify(next.links), JSON.stringify(next.portfolio), nowIso()));
+    stmts.push(env.DB.prepare('update profiles set display_name = ?2, pronouns = ?3, location = ?4, bio = ?5, open_to_collaborate = ?6, links = ?7, portfolio = ?8, updated_at = ?9, title = ?10 where id = ?1')
+      .bind(target, next.display_name, next.pronouns, next.location, next.bio, next.open_to_collaborate ? 1 : 0, JSON.stringify(next.links), JSON.stringify(next.portfolio), nowIso(), next.title));
     stmts.push(...replaceRolesStatements(env, target, profile.roles));
 
     // A moderator or the Super Admin editing someone else's profile is logged with what changed (Joey, 2026-11-14).
     if (target !== actor.id) {
       const newRoles = profile.roles.map((e) => [e.roleId, e.rank, typeof e.displayLabel === 'string' ? e.displayLabel : null]).sort((a, b) => a[1] - b[1]);
-      const before = { displayName: old.display_name, handle: old.handle, pronouns: old.pronouns, location: old.location, bio: old.bio,
+      const before = { displayName: old.display_name, handle: old.handle, pronouns: old.pronouns, title: old.title ?? null, location: old.location, bio: old.bio,
         openToCollaborate: old.open_to_collaborate === 1, links: JSON.parse(old.links), portfolio: oldPortfolio, roles: oldRoles };
-      const after = { displayName: next.display_name, handle: nextHandle, pronouns: next.pronouns, location: next.location, bio: next.bio,
+      const after = { displayName: next.display_name, handle: nextHandle, pronouns: next.pronouns, title: next.title, location: next.location, bio: next.bio,
         openToCollaborate: next.open_to_collaborate, links: next.links, portfolio: next.portfolio, roles: newRoles };
-      const names = { displayName: 'name', handle: 'handle', pronouns: 'pronouns', location: 'location', bio: 'bio', openToCollaborate: 'open to collaborate', links: 'links', portfolio: 'portfolio', roles: 'roles' };
+      const names = { displayName: 'name', handle: 'handle', pronouns: 'pronouns', title: 'title', location: 'location', bio: 'bio', openToCollaborate: 'open to collaborate', links: 'links', portfolio: 'portfolio', roles: 'roles' };
       const changed = Object.keys(names).filter((k) => JSON.stringify(before[k]) !== JSON.stringify(after[k])).map((k) => names[k]);
       if (changed.length) {
         stmts.push(auditStatement(env, actor.id, 'member', `Edited ${old.display_name}'s profile`, { kind: 'member', target,
@@ -218,17 +221,19 @@ async function resolveHandle(env, h) {
 async function profilePage({ env, actor, params }) {
   const current = await resolveHandle(env, params.handle.replace(/^@/, ''));
   if (!current) return json(null);
-  const p = await env.DB.prepare(`select ${PROFILE_COLUMNS.join(', ')} from profiles where handle = ?1 collate nocase and deleted_at is null and trashed_at is null`).bind(current).first();
+  const p = await env.DB.prepare(`select ${PROFILE_COLUMNS.join(', ')}, ${LOOK_COLUMNS.join(', ')} from profiles where handle = ?1 collate nocase and deleted_at is null and trashed_at is null`).bind(current).first();
   if (!p || (p.is_demo === 1 && !(await demoOn(env)))) return json(null);
   const full = await seesFullProfile(env, actor, p.id);
   const roles = (await rolesOf(env, [p.id])).get(p.id);
   const r = fromRow(p);
   const card = { id: r.id, handle: r.handle, display_name: r.display_name, avatar: r.avatar, platform_role: r.platform_role, profile_roles: roles };
-  const profile = full ? { ...card, pronouns: r.pronouns, location: await locationFor(env, actor, p), bio: r.bio, banner: r.banner, show_avatar: r.show_avatar,
+  const profile = full ? { ...card, pronouns: r.pronouns, title: r.title ?? null, location: await locationFor(env, actor, p), bio: r.bio, banner: r.banner, show_avatar: r.show_avatar,
     open_to_collaborate: r.open_to_collaborate, links: r.links, portfolio: r.portfolio, layout: r.layout, skills: r.skills,
     handle_changed_at: r.handle_changed_at, created_at: r.created_at, is_ai: r.is_ai, ai_tag: r.ai_tag, is_demo: r.is_demo,
     // Room moderators' profiles are protected from other staff, so the app can hide Edit for them (Joey, Nov 27).
-    moderates_room: Boolean(await env.DB.prepare('select 1 from space_moderators where profile_id = ?1 limit 1').bind(p.id).first()) } : card;
+    moderates_room: Boolean(await env.DB.prepare('select 1 from space_moderators where profile_id = ?1 limit 1').bind(p.id).first()),
+    // Profile banner v2 (migrations/0038): the crop and overlay, and the badges the banner may show.
+    banner_look: lookJson(p), banner_badges: await bannerBadgesJson(env, p.id, p.featured_badge) } : card;
   return json({ full, membersOnly: !(await profileIsPublic(env, p.id)), profile });
 }
 
@@ -457,7 +462,7 @@ async function deleteAccount({ env, request, actor }) {
     del('private_handle_holds'),
     env.DB.prepare(`insert into private_handle_holds (handle, profile_id, held_until) values (?1, ?2, ?3)
       on conflict (handle) do update set profile_id = excluded.profile_id, held_until = excluded.held_until`).bind(String(p.handle).toLowerCase(), me, new Date(Date.now() + 90 * 86400e3).toISOString()),
-    env.DB.prepare(`update profiles set handle = ?2, email = ?3, display_name = 'Deleted member', pronouns = null, location = '', bio = '', avatar = null, banner = null,
+    env.DB.prepare(`update profiles set handle = ?2, email = ?3, display_name = 'Deleted member', pronouns = null, title = null, location = '', bio = '', avatar = null, banner = null,
       open_to_collaborate = 0, platform_role = 'member', tier = 'community', deleted_at = ?4, trashed_at = null, trashed_by = null, updated_at = ?4 where id = ?1`)
       .bind(me, 'deleted-' + me.replace(/-/g, '').slice(0, 12), `${me}@deleted.invalid`, now),
     env.DB.prepare('insert or ignore into account_deletions (profile_id, sign_in_removed_at) values (?1, ?2)').bind(me, now),

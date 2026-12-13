@@ -123,6 +123,17 @@ async function pinMyBadge({ env, actor, request }) {
 }
 
 /**
+ * The ids of the badges a member pinned that show right now (the badges switch on, the badge's feature on), in the app's
+ * order. For the profile banner v2's featured badge (profileBanner.js); visibility of the profile is the caller's check.
+ */
+export async function shownPinnedBadgeIds(env, id) {
+  if (!(await moduleOn(env, 'badges')) || !(await countsAsPerson(env, id))) return [];
+  const shown = await shownBadges(env);
+  const { results } = await env.DB.prepare('select badge from member_badges where profile_id = ?1 and pinned = 1').bind(id).all();
+  return results.map((r) => r.badge).filter((b) => shown.has(b)).sort((a, z) => BADGES.indexOf(a) - BADGES.indexOf(z));
+}
+
+/**
  * public.member_pinned_badges: the badges a member pinned, for their profile. They're part of the full profile, so they
  * follow the member's "Who can see my profile" setting: signed-in members see them, visitors only when it's public.
  */

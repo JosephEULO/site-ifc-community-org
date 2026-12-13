@@ -181,6 +181,19 @@ Both are features under **chapters**, and both start **off** (a missing row read
   - `src/features/chapters/chapterLeadership.ui.test.tsx`.
   - They use made-up chapters only.
 
+## New profile banner (`profile_banner_v2`)
+
+A feature under **Profiles and accounts**, in the **You** group. It starts **off**: a missing row reads as off, and it is in `MODULES_OFF_BY_DEFAULT`. Off, the profile shows the old banner exactly as before. Migration `0038_profile_banner.sql` adds nullable columns to `profiles`; null means the default.
+
+- **Crop and overlay** (`banner_zoom` 100–250, `banner_x` / `banner_y` 0–100, `banner_overlay` 0–100; `picture_zoom` 100–250, `picture_x` / `picture_y` 0–100). The defaults are banner 100/50/30/100 and picture 100/50/50.
+  - `POST /profile/banner-look` saves them for **the profile's owner only**; staff are refused.
+  - Every value is rounded and clamped into its range, and `null` puts the default back. The migration's checks hold the same ranges.
+  - The images themselves still go through the picture upload and its checks.
+- **Featured badge** (`featured_badge`). It is either `ambassador`, while the member is one, or a badge they earned **and pinned** that shows now. It is checked when saved and again when the profile is read, so a badge they unpin or lose is simply not featured; the first one they show takes its place.
+- **Title** (`title`). Optional plain text, trimmed, at most 40 characters, edited in Edit profile (`POST /profile/save`; a save that doesn't send it keeps it, and an empty one clears it). The meta line is "<title> · since <year>" when it is set, otherwise "Member since <year>".
+- **`GET /profile-page/:handle`** adds `title`, `banner_look` and `banner_badges` (`{ featured, all }`) to a full profile only.
+- **Tests.** `cloudflare/data/test/profile-banner.test.mjs` and `src/features/profiles/profileBannerV2.ui.test.tsx`, with made-up people only.
+
 ## The CI tests that hold it together
 
 | Test | What it fails on |

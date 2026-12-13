@@ -1,0 +1,54 @@
+/**
+ * DEMO profile banner v2 for the preview: the same rules as the data service, kept in this tab only. Badges come from the
+ * demo badges and Ambassador lists, so the banner can be tried.
+ */
+import { buildViewer } from '../api/mockApi';
+import { getPinnedBadges } from '../badges';
+import { isAmbassador } from '../billing';
+import { t } from '@/core/i18n';
+import type { WriteResult } from '../profile/schema';
+import type { Member, Viewer } from '../types';
+import { BANNER_LOOK_DEFAULTS, BANNER_LOOK_RANGES, clampLookValue, type BannerBadgeId, type BannerBadges, type BannerLook, type BannerLookPatch } from './types';
+
+const LATENCY_MS = import.meta.env.MODE === 'test' ? 0 : 120;
+const delay = <T,>(value: T): Promise<T> => new Promise((resolve) => setTimeout(() => resolve(value), LATENCY_MS));
+const trusted = (claimed: Viewer): Viewer => buildViewer(claimed.member?.id ?? null);
+
+const looks = new Map<string, BannerLook>();
+const featured = new Map<string, BannerBadgeId | null>();
+
+async function badgesOf(memberId: string): Promise<BannerBadges> {
+  const all: BannerBadgeId[] = [...((await isAmbassador(memberId)) ? ['ambassador' as const] : []), ...(await getPinnedBadges(memberId)).map((b) => b.id)];
+  const chosen = featured.get(memberId);
+  return { featured: chosen && all.includes(chosen) ? chosen : all[0] ?? null, all };
+}
+
+export async function getBannerExtras(_claimed: Viewer, member: Member): Promise<{ look: BannerLook; badges: BannerBadges }> {
+  return { look: looks.get(member.id) ?? BANNER_LOOK_DEFAULTS, badges: await badgesOf(member.id) };
+}
+
+export async function saveBannerLook(claimed: Viewer, memberId: string, patch: BannerLookPatch): Promise<WriteResult<{ look: BannerLook; badges: BannerBadges }>> {
+  const viewer = trusted(claimed);
+  if (!viewer.member || viewer.member.id !== memberId) return delay({ ok: false, errors: [t('profiles:BannerV2.onlyOwner')] });
+  const next: BannerLook = structuredClone(looks.get(memberId) ?? BANNER_LOOK_DEFAULTS);
+  for (const p of ['banner', 'picture'] as const) {
+    const given = patch[p];
+    if (given === undefined) continue;
+    const d = BANNER_LOOK_DEFAULTS[p] as Record<string, number>;
+    const ranges = BANNER_LOOK_RANGES[p] as Record<string, readonly [number, number]>;
+    const target = next[p] as Record<string, number>;
+    for (const k of Object.keys(d)) {
+      if (given === null) target[k] = d[k]!;
+      else if (k in given) target[k] = clampLookValue((given as Record<string, unknown>)[k], ranges[k]!, d[k]!);
+    }
+  }
+  if (patch.featuredBadge !== undefined) {
+    if (patch.featuredBadge !== null && !(await badgesOf(memberId)).all.includes(patch.featuredBadge)) return delay({ ok: false, errors: [t('profiles:BannerV2.badgeNotYours')] });
+    featured.set(memberId, patch.featuredBadge);
+  }
+  looks.set(memberId, next);
+  return delay({ ok: true, value: { look: next, badges: await badgesOf(memberId) } });
+}
+
+/** Tests: back to the defaults. */
+export function resetDemoBanner(): void { looks.clear(); featured.clear(); }

@@ -285,7 +285,8 @@
     "sectionMax": "{{section}} contient au maximum {{max}} éléments.",
     "required": "{{section}}, élément {{n}} : {{field}} est obligatoire.",
     "itemProblem": "{{section}}, élément {{n}} : {{problem}}",
-    "handleReserved": "Cet identifiant est réservé. Essayez-en un autre."
+    "handleReserved": "Cet identifiant est réservé. Essayez-en un autre.",
+    "titleLong": "Votre titre doit faire 40 caractères au plus."
   },
   "ProfileSections": {
     "unreadable": "La disposition n’a pas pu être lue. Réessayez.",
