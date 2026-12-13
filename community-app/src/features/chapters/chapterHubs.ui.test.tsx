@@ -105,6 +105,21 @@ describe('chapter hubs: the pages', () => {
     expect((await listChapters(admin())).find((c) => c.id === a.id)?.parentId).toBe(hub.id);
   });
 
+  it('works for a country hub with city chapters (made-up country and cities)', { timeout: 20000 }, async () => {
+    adminStore.replaceModules({ chapters: true });
+    const country = await made('testlandia', 'Testlandia');
+    const city = await made('testcitya', 'Testcity A');
+    expect(await setChapterParent(admin(), city.id, country.id)).toEqual({ ok: true, value: true });
+    expect(await setChapterParent(admin(), country.id, (await made('testlone', 'Testlone')).id)).toMatchObject({ ok: false });
+    useSession.setState({ accountId: 'member' });
+    renderAt('/chapters/testlandia');
+    const section = await screen.findByRole('region', { name: 'Local chapters' }, W);
+    expect(within(section).getByRole('link', { name: 'Testcity A' })).toHaveAttribute('href', '/chapters/testcitya');
+    cleanup();
+    renderAt('/chapters/testcitya');
+    expect(await screen.findByRole('link', { name: 'Part of Testlandia' }, W)).toBeInTheDocument();
+  });
+
   it('lets the Super Admin put a chapter under a hub in Admin, Chapters', { timeout: 20000 }, async () => {
     await hubs();
     useSession.setState({ accountId: 'admin' });

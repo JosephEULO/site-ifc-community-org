@@ -91,7 +91,7 @@ The header can only cut a caller off, never give it more access, so it needs no 
 
 ## Chapter hubs (`chapter_hubs`, `F-CHAPTER-HUBS`)
 
-A feature under **chapters** (so it is off while chapters is off). A statewide chapter, New Jersey, acts as a directory of the local chapters under it, such as Newark and Elizabeth.
+A feature under **chapters** (so it is off while chapters is off). A wider chapter acts as a directory of the local chapters under it. This can be a state (New Jersey → Newark, Elizabeth) or a country (United Kingdom → London, France → Paris). Any chapter can be a hub; the rules are the same.
 
 - **Data.** `chapters.parent_id` (migration `0036_chapter_hubs.sql`) links a local chapter to its hub. It is set by the Super Admin only, in Admin › Chapters, through `POST /chapters/:id/parent` with `{ parentId }` (`null` clears it). Every change is logged.
 - **One level only.** A hub can't have a parent, and a chapter with chapters under it can't go under another, so there are no cycles. The data service (`setParent`) and the app (`parentProblem`) check the same rules.

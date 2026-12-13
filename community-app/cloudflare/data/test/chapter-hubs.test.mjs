@@ -115,3 +115,21 @@ test('membership is unchanged: a member joins the hub and a local chapter', asyn
   const list = (await get(ana, '/chapters')).body;
   assert.deepEqual([HUB, LOCAL_A].map((id) => list.find((c) => c.id === id).joined), [true, true]);
 });
+
+test('a country hub with city chapters under it, the same one-level rule (made-up country and cities)', async () => {
+  const country = await chapter('testlandia', 'Testlandia');
+  const cityA = await chapter('testcitya', 'Testcity A');
+  const cityB = await chapter('testcityb', 'Testcity B');
+  await post(admin, `/chapters/${country}/areas`, { countryCode: 'ZZ', region: '', city: '' });
+  await post(admin, `/chapters/${cityA}/areas`, { countryCode: 'ZZ', region: 'Testshire', city: 'Testcity A' });
+  for (const c of [cityA, cityB]) assert.equal((await setParent(admin, c, country)).body, true);
+  const list = (await get(ana, '/chapters')).body;
+  assert.deepEqual(list.filter((c) => c.parent_id === country).map((c) => c.name).sort(), ['Testcity A', 'Testcity B']);
+  // A city can't take chapters under it while it's under the country, and the country can't go under a state hub.
+  assert.equal((await setParent(admin, OTHER, cityA)).status, 400);
+  assert.equal((await setParent(admin, country, HUB)).status, 400);
+  // Areas overlap (the country covers the city): both keep their own areas.
+  const areas = (id) => list.find((c) => c.id === id).areas.map((a) => [a.country_code, a.region, a.city]);
+  assert.deepEqual(areas(country), [['ZZ', '', '']]);
+  assert.deepEqual(areas(cityA), [['ZZ', 'Testshire', 'Testcity A']]);
+});
