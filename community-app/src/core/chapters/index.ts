@@ -7,6 +7,7 @@
 import { chooseBackend } from '../api/chooseBackend';
 import * as mock from './mockChapters';
 import * as cf from './cloudflare';
+import { NO_PLACEMENT } from './types';
 
 export * from './types';
 export * from './site';
@@ -16,6 +17,7 @@ const notHere = { ok: false as const, errors: ['Chapters need the new data servi
 const supabase: typeof mock = {
   resetDemoChapters: () => undefined,
   openDemoChapters: () => undefined,
+  placeDemoMember: () => undefined,
   listChapters: async () => [],
   getChapter: async () => null,
   joinChapter: async () => notHere,
@@ -32,6 +34,9 @@ const supabase: typeof mock = {
   listChapterAccess: async () => [],
   setChapterAccess: async () => notHere,
   chaptersOf: async () => [],
+  getChapterPlacement: async () => NO_PLACEMENT,
+  dismissChapterPlacement: async () => notHere,
+  switchChapter: async () => notHere,
   listChapterGaps: async () => [],
 };
 
@@ -52,6 +57,10 @@ export const setChapterModule = api.setChapterModule;
 export const addChapterArea = api.addChapterArea;
 export const removeChapterArea = api.removeChapterArea;
 export const listChapterAccess = api.listChapterAccess;
+export const getChapterPlacement = api.getChapterPlacement;
+export const dismissChapterPlacement = api.dismissChapterPlacement;
+export const switchChapter = api.switchChapter;
+export const placeDemoMember = mock.placeDemoMember;
 export const listChapterGaps = api.listChapterGaps;
 export const setChapterAccess = api.setChapterAccess;
 export const resetDemoChapters = mock.resetDemoChapters;

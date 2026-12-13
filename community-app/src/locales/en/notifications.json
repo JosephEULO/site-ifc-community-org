@@ -86,6 +86,7 @@
       "invite_accepted": "{{who}} accepted the invite and joined your crew.",
       "producer": "{{who}} made you the Producer of a crew.",
       "other": "There’s news from one of your crews."
-    }
+    },
+    "chapterJoined": "You’ve joined {{chapter}}. Switch or leave anytime."
   }
 }

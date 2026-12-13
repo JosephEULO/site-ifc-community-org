@@ -120,5 +120,12 @@
   "gapsIntro": "Les lieux qui comptent le plus de membres sans antenne qui les couvre. Seuls vous et les coordinateurs d’antenne voyez ceci. Les membres qui masquent leur localisation ne sont pas comptés.",
   "gapsNone": "Le lieu de chaque membre est couvert par une antenne.",
   "gapsMembers_one": "{{n}} membre",
-  "gapsMembers_other": "{{n}} membres"
+  "gapsMembers_other": "{{n}} membres",
+  "placedNote": "Vous avez rejoint {{name}}. Changez ou partez quand vous voulez.",
+  "switchTo": "Passer à {{name}}",
+  "leaveIt": "Quitter {{name}}",
+  "closeNote": "Fermer cet avis",
+  "suggested": "Suggérée pour vous : {{name}} — demandez à rejoindre",
+  "joinSuggested": "Rejoindre {{name}}",
+  "noThanks": "Non merci"
 }

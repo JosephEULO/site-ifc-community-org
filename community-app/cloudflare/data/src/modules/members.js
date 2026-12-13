@@ -1,6 +1,7 @@
 // Accounts, profiles, onboarding steps, settings and the member list: piece 1 of moving the app to Cloudflare.
 // Each route stands in for the Supabase function or table read named next to it, with the same rules and words.
 import { anyone, member } from '../policies.js';
+import { autoPlace } from './chapters.js';
 import { forgetFilmStatements } from './films.js';
 import { forgetLiveStatements } from './live.js';
 import { forgetGuideChatsStatements } from './guides.js';
@@ -343,6 +344,8 @@ async function saveOnboardingStep({ env, request, actor }) {
     stmts.push(env.DB.prepare('update profiles set onboarding_done = ?2, onboarding_skipped = ?3, onboarding_finished_at = ?4, updated_at = ?5 where id = ?1')
       .bind(actor.id, JSON.stringify(done), JSON.stringify(skipped), finished, nowIso()));
     await env.DB.batch(stmts);
+    // Sign-up just finished: chapter auto-join, when the member already gave their place (switch chapter_auto_join).
+    if (finished && !p.onboarding_finished_at) await autoPlace(env, actor.id);
     return json(onboardingJson({ onboarding_done: JSON.stringify(done), onboarding_skipped: JSON.stringify(skipped), onboarding_finished_at: finished }));
   });
 }

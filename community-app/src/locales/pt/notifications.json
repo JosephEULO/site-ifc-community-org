@@ -86,6 +86,7 @@
       "invite_accepted": "{{who}} aceitou o convite e entrou na sua equipe.",
       "producer": "{{who}} tornou você produtor de uma equipe.",
       "other": "Há novidades em uma das suas equipes."
-    }
+    },
+    "chapterJoined": "Você entrou em {{chapter}}. Troque ou saia quando quiser."
   }
 }

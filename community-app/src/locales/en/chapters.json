@@ -120,5 +120,12 @@
   "gapsIntro": "Places with the most members and no chapter covering them. Only you and chapter coordinators see this. Members who hide their location aren’t counted.",
   "gapsNone": "Every member’s place is covered by a chapter.",
   "gapsMembers_one": "{{n}} member",
-  "gapsMembers_other": "{{n}} members"
+  "gapsMembers_other": "{{n}} members",
+  "placedNote": "You’ve joined {{name}}. Switch or leave anytime.",
+  "switchTo": "Switch to {{name}}",
+  "leaveIt": "Leave {{name}}",
+  "closeNote": "Close this note",
+  "suggested": "Suggested for you: {{name}} — ask to join",
+  "joinSuggested": "Join {{name}}",
+  "noThanks": "No thanks"
 }

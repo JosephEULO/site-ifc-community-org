@@ -294,7 +294,9 @@ export type NotificationKind = 'mention' | 'reply' | 'reaction' | 'report_outcom
   | 'usage_alert'
   // Independent Crews (Dec 2, 2026): detail is approved, declined, invite, request, request_accepted, request_declined,
   // invite_accepted or producer; the link is the crew's page (/crews/<slug>).
-  | 'crew';
+  | 'crew'
+  // Chapter auto-join (Dec 13, 2026): you were placed in a chapter; detail is its name, the link the Chapters page.
+  | 'chapter_joined';
 
 export interface AppNotification {
   id: string;

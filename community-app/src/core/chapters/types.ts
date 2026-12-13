@@ -82,6 +82,14 @@ export interface Chapter {
   joined: boolean;
 }
 
+/** Chapter auto-join, for the member's notice: where they were placed, where they can switch to, and a suggestion. */
+export interface ChapterPlacement {
+  joined: Pick<Chapter, 'id' | 'slug' | 'name'> | null;
+  switchTo: Pick<Chapter, 'id' | 'slug' | 'name'>[];
+  suggested: Pick<Chapter, 'id' | 'slug' | 'name'> | null;
+}
+export const NO_PLACEMENT: ChapterPlacement = Object.freeze({ joined: null, switchTo: [], suggested: null }) as ChapterPlacement;
+
 export interface ChapterDetail extends Chapter {
   /** Members who joined, as the viewer may see them (none for visitors). */
   memberIds: string[];

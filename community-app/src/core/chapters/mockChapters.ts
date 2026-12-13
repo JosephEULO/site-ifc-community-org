@@ -12,7 +12,7 @@ import type { MockStill, Viewer } from '../types';
 import {
   CHAPTER_MODULE_IDS, areaLabel, areaProblems, canEditChapterPage, canInviteToChapter, canJoinChapter, canManageChapters, canSeeChapter,
   chapterProblems, chapterStill, placeInArea, takesPartIn,
-  type Chapter, type ChapterAccess, type ChapterArea, type ChapterDetail, type ChapterDraft, type ChapterLanguage, type ChapterModuleId,
+  NO_PLACEMENT, type Chapter, type ChapterAccess, type ChapterPlacement, type ChapterArea, type ChapterDetail, type ChapterDraft, type ChapterLanguage, type ChapterModuleId,
 } from './types';
 
 interface Row {
@@ -60,7 +60,7 @@ function keep() {
   try { localStorage.setItem(KEY, JSON.stringify({ rows, members, coordinators, access } satisfies Saved)); } catch { /* private window: memory only */ }
 }
 export function resetDemoChapters() {
-  rows = SEED.map(copy); members = []; coordinators = []; access = [];
+  rows = SEED.map(copy); members = []; coordinators = []; access = []; placements = [];
   try { localStorage.removeItem(KEY); } catch { /* ignore */ }
 }
 /** Tests and the preview: open every chapter (and let guests look around when asked), as the Super Admin would in Admin. */
@@ -314,4 +314,39 @@ export async function listChapterGaps(v: Viewer): Promise<ChapterGap[]> {
     groups.set(key, g);
   }
   return [...groups.values()].sort((a, b) => b.members - a.members || `${a.countryCode}${a.region}${a.city}`.localeCompare(`${b.countryCode}${b.region}${b.city}`)).slice(0, 10);
+}
+
+// Chapter auto-join in the preview. The data service places members itself (src/modules/chapters.js, autoPlace); the
+// preview keeps placements made with placeDemoMember (tests and the demo), with the same notice, switch and leave.
+let placements: { profileId: string; chapterId: string; kind: 'joined' | 'suggested'; dismissed: boolean }[] = [];
+/** The preview's stand-in for the data service placing a member (joined adds them to the chapter). */
+export function placeDemoMember(profileId: string, chapterId: string, kind: 'joined' | 'suggested') {
+  placements = [{ profileId, chapterId, kind, dismissed: false }, ...placements.filter((p) => !(p.profileId === profileId && p.chapterId === chapterId))];
+  if (kind === 'joined' && !members.some((m) => m.chapterId === chapterId && m.profileId === profileId)) members.push({ chapterId, profileId });
+}
+
+export async function getChapterPlacement(v: Viewer): Promise<ChapterPlacement> {
+  const me = v.member?.id;
+  if (!me || !adminStore.isModuleOn('chapter_auto_join')) return NO_PLACEMENT;
+  const card = (id: string) => { const r = rows.find((x) => x.id === id); return r ? { id: r.id, slug: r.slug, name: r.name } : null; };
+  const inIt = (id: string) => members.some((m) => m.chapterId === id && m.profileId === me);
+  const mine = placements.filter((p) => p.profileId === me && !p.dismissed);
+  const joined = mine.find((p) => p.kind === 'joined' && inIt(p.chapterId));
+  const suggested = mine.find((p) => p.kind === 'suggested' && !inIt(p.chapterId) && rows.find((r) => r.id === p.chapterId)?.isOpen);
+  const place = placeForChapters(me);
+  const switchTo = joined && place
+    ? rows.filter((r) => r.id !== joined.chapterId && r.isOpen && !inIt(r.id) && placeInArea(place, r.areas)).map((r) => ({ id: r.id, slug: r.slug, name: r.name }))
+    : [];
+  return { joined: joined ? card(joined.chapterId) : null, switchTo, suggested: suggested ? card(suggested.chapterId) : null };
+}
+export async function dismissChapterPlacement(v: Viewer, chapterId: string): Promise<WriteResult<true>> {
+  placements = placements.map((p) => (p.profileId === v.member?.id && p.chapterId === chapterId ? { ...p, dismissed: true } : p));
+  return ok(true);
+}
+export async function switchChapter(v: Viewer, fromId: string, toId: string): Promise<WriteResult<true>> {
+  const target = rows.find((r) => r.id === toId);
+  if (!target || toId === fromId) return no(t('core:Chapters.notHere'));
+  if (!canJoinChapter(v, toChapter(target, v), on())) return no(t('core:Chapters.areaOnly'));
+  await leaveChapter(v, fromId);
+  return joinChapter(v, toId);
 }

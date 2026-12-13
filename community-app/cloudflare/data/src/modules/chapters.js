@@ -547,6 +547,164 @@ async function chapterGaps(env, actor) {
   return json(top);
 }
 
+// Auto-join (switch chapter_auto_join, off to start; migration 0036) ----------------------------------------------------
+
+/** Off to start: a missing row reads as off; off too while chapters is off. */
+export async function chapterAutoJoinOn(env) {
+  const row = await env.DB.prepare("select enabled from community_modules where id = 'chapter_auto_join'").first();
+  return row?.enabled === 1 && (await gateOpen(env, 'chapter_auto_join'));
+}
+
+/** How closely one area fits a place: 3 its city, 2 its whole region, 1 its whole country, 0 not at all (placeInArea). */
+export function areaFit(place, a) {
+  if (!placeInArea(place, [a])) return 0;
+  return String(a.city ?? '').trim() ? 3 : String(a.region ?? '').trim() ? 2 : 1;
+}
+
+/**
+ * The most local live chapter for a place (city, then region, then country; ties go to Admin's order), with how closely
+ * it fits, or null. `chapters` are rows with their `areas`, in Admin's order; archived ones never count.
+ */
+export function bestChapterFor(place, chapters) {
+  let best = null;
+  for (const c of chapters) {
+    if (c.archived_at) continue;
+    const fit = Math.max(0, ...c.areas.map((a) => areaFit(place, a)));
+    if (fit > (best?.fit ?? 0)) best = { chapter: c, fit };
+  }
+  return best;
+}
+
+/** Live chapters with their areas, in Admin's order. */
+async function liveChaptersWithAreas(env) {
+  const [{ results: chapters }, { results: areas }] = await Promise.all([
+    env.DB.prepare('select id, slug, name, is_open, space_id, archived_at from chapters where archived_at is null order by position, name').all(),
+    env.DB.prepare('select chapter_id, country_code, region, city from chapter_areas').all(),
+  ]);
+  return chapters.map((c) => ({ ...c, areas: areas.filter((a) => a.chapter_id === c.id) }));
+}
+
+/** The member's place, or null when they have none, hide it, or can't be placed (deleted, binned, demo, AI). */
+async function placeToUse(env, profileId) {
+  return env.DB.prepare(`select mp.country_code, mp.region, mp.city, p.display_name from member_places mp
+    join profiles p on p.id = mp.profile_id left join account_settings s on s.profile_id = p.id
+    where mp.profile_id = ?1 and p.deleted_at is null and p.trashed_at is null and p.is_ai = 0 and coalesce(p.is_demo, 0) = 0
+      and coalesce(s.show_location, 1) = 1`).bind(profileId).first();
+}
+
+/**
+ * Places one member (sign-up finished, or they set their place): joins the best open chapter, or keeps a closed one as a
+ * suggestion. Never twice for the same chapter (leaving is respected), never an archived chapter, never someone hiding
+ * their location. Joining also joins the chapter's Room (chapter_rooms). Logged; the member gets one notice when joined.
+ * Returns what happened, for tests.
+ */
+export async function autoPlace(env, profileId) {
+  if (!profileId || !(await chapterAutoJoinOn(env))) return null;
+  const place = await placeToUse(env, profileId);
+  if (!place) return null;
+  const best = bestChapterFor(place, await liveChaptersWithAreas(env));
+  if (!best) return null;
+  const c = best.chapter;
+  if (await env.DB.prepare('select 1 from chapter_placements where profile_id = ?1 and chapter_id = ?2').bind(profileId, c.id).first()) return null;
+  if (await env.DB.prepare('select 1 from chapter_members where profile_id = ?1 and chapter_id = ?2').bind(profileId, c.id).first()) return null;
+  const now = nowIso();
+  if (c.is_open !== 1) {
+    await env.DB.batch([
+      env.DB.prepare("insert or ignore into chapter_placements (profile_id, chapter_id, kind, placed_at) values (?1, ?2, 'suggested', ?3)").bind(profileId, c.id, now),
+      auditStatement(env, profileId, 'site', `Suggested the ${c.name} chapter to ${place.display_name} (auto-join)`, { kind: 'profile', target: profileId, detail: { chapter: c.id } }),
+    ]);
+    return { kind: 'suggested', chapter_id: c.id };
+  }
+  const rooms = c.space_id && (await chapterRoomsOn(env));
+  await env.DB.batch([
+    env.DB.prepare("insert or ignore into chapter_placements (profile_id, chapter_id, kind, placed_at) values (?1, ?2, 'joined', ?3)").bind(profileId, c.id, now),
+    env.DB.prepare('insert or ignore into chapter_members (chapter_id, profile_id, joined_at) values (?1, ?2, ?3)').bind(c.id, profileId, now),
+    ...(rooms ? [env.DB.prepare('insert or ignore into space_members (space_id, profile_id, joined_at) values (?1, ?2, ?3)').bind(c.space_id, profileId, now)] : []),
+    env.DB.prepare("insert into notifications (profile_id, kind, detail, link, created_at) values (?1, 'chapter_joined', ?2, '/chapters', ?3)").bind(profileId, c.name, now),
+    auditStatement(env, profileId, 'site', `Placed ${place.display_name} in the ${c.name} chapter (auto-join)`, { kind: 'profile', target: profileId, detail: { chapter: c.id } }),
+  ]);
+  return { kind: 'joined', chapter_id: c.id };
+}
+
+const chapterCard = (c) => ({ id: c.id, slug: c.slug, name: c.name });
+
+/**
+ * For the member's notice on the Chapters page: the chapter they were last placed in (while they're still in it and
+ * haven't closed the notice), the other open chapters covering their place to switch to in one click, and a suggestion
+ * (a chapter that was closed when they were placed) once it's open and they haven't joined or closed it.
+ */
+async function myPlacement(env, actor) {
+  const v = await viewerOf(env, actor);
+  const empty = { joined: null, switch_to: [], suggested: null };
+  if (!v.signedIn || v.gone || !(await chapterAutoJoinOn(env))) return json(empty);
+  const { results } = await env.DB.prepare(`select pl.chapter_id, pl.kind from chapter_placements pl join chapters c on c.id = pl.chapter_id
+    where pl.profile_id = ?1 and pl.dismissed_at is null and c.archived_at is null order by pl.placed_at desc`).bind(v.id).all();
+  const chapters = await liveChaptersWithAreas(env);
+  const byId = new Map(chapters.map((c) => [c.id, c]));
+  const mine = new Set((await env.DB.prepare('select chapter_id from chapter_members where profile_id = ?1').bind(v.id).all()).results.map((r) => r.chapter_id));
+  const joinedRow = results.find((r) => r.kind === 'joined' && mine.has(r.chapter_id));
+  const suggestedRow = results.find((r) => r.kind === 'suggested' && !mine.has(r.chapter_id) && byId.get(r.chapter_id)?.is_open === 1);
+  const place = joinedRow ? await placeToUse(env, v.id) : null;
+  const switchTo = place
+    ? chapters.filter((c) => c.id !== joinedRow.chapter_id && c.is_open === 1 && !mine.has(c.id) && c.areas.some((a) => areaFit(place, a) > 0)).map(chapterCard)
+    : [];
+  return json({
+    joined: joinedRow ? chapterCard(byId.get(joinedRow.chapter_id)) : null,
+    switch_to: switchTo,
+    suggested: suggestedRow ? chapterCard(byId.get(suggestedRow.chapter_id)) : null,
+  });
+}
+
+/** Closes the notice or the suggestion for one chapter. */
+async function dismissPlacement(env, actor, params) {
+  const v = await viewerOf(env, actor);
+  if (!isId(params.id)) refuse(NOT_HERE);
+  await env.DB.prepare('update chapter_placements set dismissed_at = ?3 where profile_id = ?1 and chapter_id = ?2 and dismissed_at is null').bind(v.id, params.id, nowIso()).run();
+  return json(true);
+}
+
+/** One click: leave this chapter and join another the member takes part in (both logged as plain join and leave). */
+async function switchChapter(env, actor, params, request) {
+  const v = await viewerOf(env, actor);
+  const { to } = await readJson(request);
+  const from = await loadChapter(env, params.id);
+  if (!isId(to) || to === from.id) refuse('Pick a chapter from the list.');
+  const target = await loadChapter(env, to);
+  if (target.archived_at || target.is_open !== 1 || !(await chaptersOn(env))) refuse(NOT_HERE);
+  if (!(await canTakePart(env, target.id, v.id))) refuse(AREA_ONLY);
+  await leaveChapter(env, actor, { id: from.id }, new Request('https://x/', { method: 'POST', body: '{}' }));
+  return joinChapter(env, actor, { id: target.id });
+}
+
+/**
+ * The dry run for existing members (read-only; there's no backfill in this change): for each chapter, how many members
+ * would join it and how many would get it as a suggestion, counts only. Members already in their best chapter, already
+ * placed there, hiding their place or with none aren't counted.
+ */
+async function autoJoinDryRun(env) {
+  const chapters = await liveChaptersWithAreas(env);
+  const { results: people } = await env.DB.prepare(`select mp.profile_id, mp.country_code, mp.region, mp.city, coalesce(s.show_location, 1) as shows
+    from member_places mp join profiles p on p.id = mp.profile_id left join account_settings s on s.profile_id = p.id
+    where p.deleted_at is null and p.trashed_at is null and p.is_ai = 0 and coalesce(p.is_demo, 0) = 0`).all();
+  const [members, placed] = await Promise.all([
+    env.DB.prepare('select chapter_id, profile_id from chapter_members').all(),
+    env.DB.prepare('select chapter_id, profile_id from chapter_placements').all(),
+  ]);
+  const has = new Set([...members.results, ...placed.results].map((r) => `${r.chapter_id}|${r.profile_id}`));
+  const counts = new Map();
+  let hidden = 0; let noMatch = 0; let already = 0;
+  for (const p of people) {
+    if (p.shows !== 1) { hidden++; continue; }
+    const best = bestChapterFor(p, chapters);
+    if (!best) { noMatch++; continue; }
+    if (has.has(`${best.chapter.id}|${p.profile_id}`)) { already++; continue; }
+    const row = counts.get(best.chapter.id) ?? { chapter_id: best.chapter.id, slug: best.chapter.slug, name: best.chapter.name, open: best.chapter.is_open === 1, would_join: 0, would_suggest: 0 };
+    if (row.open) row.would_join++; else row.would_suggest++;
+    counts.set(best.chapter.id, row);
+  }
+  return json({ on: await chapterAutoJoinOn(env), chapters: [...counts.values()], hidden_location: hidden, no_chapter: noMatch, already_placed: already });
+}
+
 async function pickMember(env, profileId) {
   const p = isId(profileId) ? await env.DB.prepare('select id, display_name, is_ai, deleted_at, trashed_at from profiles where id = ?1').bind(profileId).first() : null;
   if (!p || p.deleted_at || p.trashed_at) refuse('Pick a member of the Collective.');
@@ -689,6 +847,10 @@ export const chapterRoutes = [
   R('GET', '/chapters/gaps', member, (env, actor) => chapterGaps(env, actor)),
   R('GET', '/chapters/rooms/backfill', superAdmin, (env) => roomsDryRun(env)),
   R('POST', '/chapters/rooms/backfill', superAdmin, (env, actor) => roomsBackfill(env, actor)),
+  R('GET', '/chapters/placement', member, (env, actor) => myPlacement(env, actor)),
+  R('GET', '/chapters/auto-join/dry-run', superAdmin, (env) => autoJoinDryRun(env)),
+  R('POST', '/chapters/:id/placement/dismiss', member, dismissPlacement),
+  R('POST', '/chapters/:id/switch', member, switchChapter),
   R('GET', '/chapters/slug/:slug', anyone, (env, actor, params) => getChapter(env, actor, params)),
   R('POST', '/chapters', superAdmin, (env, actor, _p, request) => createChapter(env, actor, request)),
   R('POST', '/chapters/:id/edit', member, editChapter),

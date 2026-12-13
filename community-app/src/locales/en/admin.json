@@ -767,6 +767,10 @@
     "chapter_rooms": {
       "label": "Chapter Rooms",
       "description": "Every chapter gets its own Room, named after it: Activity, Events, Members and Discussions on, the other Room features off. Its coordinators moderate it, and joining or leaving the chapter joins or leaves the Room. Chapter Rooms are private: they show in the Rooms list only to the chapter’s members, and the Room is reached from the chapter. Archiving a chapter keeps its Room and posts. Off: new chapters get no Room, and joining a chapter doesn’t change Rooms. Starts on."
+    },
+    "chapter_auto_join": {
+      "label": "Chapter auto-join",
+      "description": "When a member sets their place (or finishes sign-up with one), they join the most local chapter whose areas cover it: their city’s, else their state’s, else their country’s. A chapter that isn’t open yet is kept as a suggestion until it opens. They get a notice and can switch or leave in one click; leaving is never undone by a later move. Members who hide their location are never placed, and archived chapters never take anyone. Existing members aren’t moved: Admin has a read-only count of who would join. Starts off."
     }
   },
   "spaceModules": {

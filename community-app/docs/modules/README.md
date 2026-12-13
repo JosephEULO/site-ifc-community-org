@@ -136,6 +136,24 @@ A feature under **chapters**. It starts **on** (the owner approved Rooms for eve
 - **The preview** (mock backend) doesn't make Rooms; the data service does.
 - **Tests.** `cloudflare/data/test/chapter-rooms.test.mjs`, with made-up chapters only.
 
+## Chapter auto-join (`chapter_auto_join`, `F-CHAPTER-AUTO-JOIN`)
+
+A feature under **chapters**. It starts **off**: a missing row reads as off on the server, and it is in `MODULES_OFF_BY_DEFAULT`. Migration `0036_chapter_auto_join.sql` adds `chapter_placements`, with one row per member and chapter, ever.
+
+- **When it runs.** When a member saves their **own** place (`POST /places/:id`), and when they **finish sign-up** with a place already given. Staff correcting someone's place doesn't place them.
+- **Where to.** The most local live chapter whose areas cover the place: **city**, then **state or region**, then **country**. Ties go to Admin's order. The match uses the existing `placeInArea` (the one chapter area matcher on the server, the same rule as the app's directory), with `areaFit` for how close each area is.
+- **Never placed:**
+  - members who hide their location;
+  - deleted, binned, demo and AI accounts;
+  - an **archived** chapter (NYC stays archived).
+- **Open or closed:**
+  - **Open:** the member joins it, and its Room under `chapter_rooms`. They get one notification ("You've joined X. Switch or leave anytime."), and the placement is logged.
+  - **Closed:** it is kept as a **suggestion** and logged. The member sees "Suggested for you: X" only once it opens, because a closed chapter isn't shown to members.
+- **Never twice.** A member is placed in a given chapter at most once, so **leaving is respected** and isn't undone by a later move.
+- **The notice** on the Chapters page offers **Switch to Y** for each other open chapter covering their place, **Leave X**, and **Close this note**. Each takes one click. `POST /chapters/:id/switch` is a plain leave plus join.
+- **No backfill.** `GET /chapters/auto-join/dry-run` (Super Admin) returns, per chapter, how many existing members **would join** or **would be suggested** it, plus how many hide their location, have no chapter or are already placed. Counts only; it writes nothing.
+- **Tests.** `cloudflare/data/test/chapter-auto-join.test.mjs` and `src/features/chapters/chapterAutoJoin.ui.test.tsx`. They use made-up places only (the region "Testlandia").
+
 ## The CI tests that hold it together
 
 | Test | What it fails on |

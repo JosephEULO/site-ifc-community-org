@@ -767,6 +767,10 @@
     "chapter_rooms": {
       "label": "Rooms dos capítulos",
       "description": "Cada capítulo ganha o próprio Room, com o nome dele: Atividade, Eventos, Membros e Discussões ligados, os outros recursos do Room desligados. Os coordenadores o moderam, e entrar no capítulo ou sair dele faz o mesmo no Room. Os Rooms dos capítulos são privados: na lista de Rooms só os membros do capítulo os veem, e o Room é acessado pelo capítulo. Arquivar um capítulo mantém o Room e as publicações. Desligado: os capítulos novos não ganham Room, e entrar num capítulo não muda os Rooms. Começa ligado."
+    },
+    "chapter_auto_join": {
+      "label": "Entrada automática em capítulos",
+      "description": "Quando um membro informa o lugar dele (ou termina o cadastro com um), entra no capítulo mais local cujas áreas o cobrem: o da cidade, senão o do estado, senão o do país. Um capítulo ainda não aberto fica como sugestão até abrir. Ele recebe um aviso e pode trocar ou sair com um clique; sair nunca é desfeito por uma mudança depois. Membros que ocultam a localização nunca são colocados, e capítulos arquivados não recebem ninguém. Membros atuais não são movidos: o Admin tem uma contagem só de leitura de quem entraria. Começa desligado."
     }
   },
   "spaceModules": {
