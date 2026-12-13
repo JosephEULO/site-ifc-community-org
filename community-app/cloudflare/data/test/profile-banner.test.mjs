@@ -139,3 +139,43 @@ test('title: optional, trimmed, up to 40 characters, saved with Edit profile; ke
   assert.equal((await post(ben, '/profile/save', { member: ben.id, profile: { ...base, title: 7 } })).status, 400);
   await assert.rejects(w.db.prepare('update profiles set title = ?2 where id = ?1').bind(ben.id, 'z'.repeat(41)).run(), 'the column check holds too');
 });
+
+// Member since (migrations/0042_member_since.sql): the Super Admin only, range checked, audited, shown on the profile.
+test('member since: the Super Admin sets it for someone else, audited; the profile page carries it', async () => {
+  const r = await post(boss, '/profile/member-since', { member: ana.id, year: 2011 });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal(r.body.memberSinceYear, 2011);
+  assert.equal((await one('select member_since_year from profiles where id = ?1', ana.id)).member_since_year, 2011);
+  const a = await one(`select actor_id, target_id, before, after from audit_log where target_id = ?1 and summary like '%member-since%' order by id desc limit 1`, ana.id);
+  assert.equal(a.actor_id, boss.id);
+  assert.deepEqual(JSON.parse(a.before), { member_since_year: null });
+  assert.deepEqual(JSON.parse(a.after), { member_since_year: 2011 });
+  assert.equal((await get(ben, `/profile-page/${ana.handle}`)).body.profile.member_since_year, 2011);
+  // Clearing it puts the join year back.
+  const c = await post(boss, '/profile/member-since', { member: ana.id, year: null });
+  assert.equal(c.status, 200);
+  assert.equal((await one('select member_since_year from profiles where id = ?1', ana.id)).member_since_year, null);
+});
+
+test('member since: members cannot change it, not even their own (403); signed-out visitors cannot either', async () => {
+  const self = await post(ana, '/profile/member-since', { member: ana.id, year: 2005 });
+  assert.equal(self.status, 403);
+  const other = await post(ana, '/profile/member-since', { member: ben.id, year: 2005 });
+  assert.equal(other.status, 403);
+  const visitor = await post(null, '/profile/member-since', { member: ana.id, year: 2005 });
+  assert.ok([401, 403].includes(visitor.status), String(visitor.status));
+  assert.equal((await one('select member_since_year from profiles where id = ?1', ana.id)).member_since_year, null);
+});
+
+test('member since: the year is a whole number from 2000 to this year', async () => {
+  const thisYear = new Date().getUTCFullYear();
+  for (const bad of [1999, thisYear + 1, 2010.5, '2010', true, {}]) {
+    const r = await post(boss, '/profile/member-since', { member: ben.id, year: bad });
+    assert.equal(r.status, 400, `${JSON.stringify(bad)}: ${r.status}`);
+  }
+  assert.equal((await post(boss, '/profile/member-since', { member: ben.id })).status, 400);
+  assert.equal((await post(boss, '/profile/member-since', { year: 2010 })).status, 400);
+  for (const ok of [2000, thisYear]) assert.equal((await post(boss, '/profile/member-since', { member: ben.id, year: ok })).status, 200, String(ok));
+  // The database refuses a year before 2000 even if something skipped the service's check.
+  await assert.rejects(w.db.prepare('update profiles set member_since_year = 1990 where id = ?1').bind(ben.id).run());
+});

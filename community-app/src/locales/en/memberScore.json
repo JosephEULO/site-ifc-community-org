@@ -40,5 +40,6 @@
     "roll": "On a roll",
     "spotlight": "In the spotlight",
     "lit": "Fully lit"
-  }
+  },
+  "compactPrivate": "only you see this"
 }

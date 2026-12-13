@@ -98,6 +98,8 @@ export interface Member {
   pronouns?: string;
   /** Their own short title for the banner v2's meta line ("Founder & Community Dir"); up to 40 characters. Data service only. */
   title?: string;
+  /** The year the banner v2 says they've been a member since (migration 0042), set only by the Super Admin; else the join year. */
+  memberSinceYear?: number;
   location: string;
   bio: string;
   avatar: MockStill;

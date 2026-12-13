@@ -6,7 +6,8 @@
 //  - The featured badge is 'ambassador' (only while they are one) or a badge they earned and pinned that shows now.
 //    It is checked when saved and again when read, so one they unpin or lose is simply not featured.
 // The images themselves still go through the picture upload (/profiles/:id/picture) and its checks.
-import { member } from '../policies.js';
+import { member, superAdminPasses } from '../policies.js';
+import { auditStatement } from '../audit.js';
 import { json, readJson, nowIso } from '../http.js';
 import { shownPinnedBadgeIds } from './badges.js';
 
@@ -91,6 +92,44 @@ async function saveBannerLook({ env, actor, request }) {
   return json({ look: lookJson(next), badges: await bannerBadgesJson(env, actor.id, next.featured_badge) });
 }
 
+/** The earliest year a banner may say; the latest is the current year. */
+export const MEMBER_SINCE_MIN = 2000;
+
+/** The year as saved: a whole number from 2000 to this year, or null for the join year. Anything else is undefined (refused). */
+export function memberSinceYear(value, now = new Date()) {
+  if (value === null) return null;
+  if (typeof value !== 'number' || !Number.isInteger(value)) return undefined;
+  return value >= MEMBER_SINCE_MIN && value <= now.getUTCFullYear() ? value : undefined;
+}
+
+/**
+ * POST /profile/member-since { member, year: number | null } (migrations/0042). The Super Admin only, for any member,
+ * themselves included; members can't change their own (403). Null clears it, so the banner shows the join year again.
+ * Audited with the Super Admin as the actor.
+ */
+async function saveMemberSince({ env, actor, request }) {
+  if (!superAdminPasses(actor)) return fail('Only the Super Admin can change the year a member has been a member since.', 403);
+  let body;
+  try { body = await readJson(request); } catch { return fail('That request can’t be read.'); }
+  const target = typeof body?.member === 'string' ? body.member : null;
+  if (!target) return fail('Choose a member.');
+  if (!('year' in (body ?? {}))) return fail('Give a year, or null to use the year they joined.');
+  const year = memberSinceYear(body.year);
+  if (year === undefined) return fail(`The year is a whole number from ${MEMBER_SINCE_MIN} to ${new Date().getUTCFullYear()}.`);
+  const p = await env.DB.prepare('select id, display_name, deleted_at, member_since_year from profiles where id = ?1').bind(target).first();
+  if (!p || p.deleted_at) return fail('Profile not found.', 404);
+  const old = p.member_since_year ?? null;
+  if (old !== year) {
+    await env.DB.batch([
+      env.DB.prepare('update profiles set member_since_year = ?2, updated_at = ?3 where id = ?1').bind(target, year, nowIso()),
+      auditStatement(env, actor.id, 'member', year === null ? `Cleared ${p.display_name}'s member-since year` : `Set ${p.display_name}'s member-since year to ${year}`,
+        { kind: 'member', target, before: { member_since_year: old }, after: { member_since_year: year }, detail: { field: 'member_since_year' } }),
+    ]);
+  }
+  return json({ member: target, memberSinceYear: year });
+}
+
 export const profileBannerRoutes = [
   { method: 'POST', path: '/profile/banner-look', module: 'accounts', allow: member, handler: saveBannerLook },
+  { method: 'POST', path: '/profile/member-since', module: 'accounts', allow: member, handler: saveMemberSince },
 ];

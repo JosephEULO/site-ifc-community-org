@@ -24,6 +24,19 @@ import { ActivityPanel, PortfolioCards, ProjectsPanel, SkillsPanel } from '../pr
 import { sectionsOf, useMemberProjects, WORK_LAYOUTS } from '../profile/profileData';
 import { Trans, useT } from '@/core/i18n';
 
+/**
+ * The phone's small buttons beside the picture (iPhone.dc.html): 34px pills in the theme's line colour, each with a 44px hit
+ * area. Applied to whatever buttons and links the page puts there (Invite, or Connect and Message).
+ */
+const PHONE_PILLS = [
+  '[&_:is(button,a)]:relative [&_:is(button,a)]:inline-flex [&_:is(button,a)]:h-[34px] [&_:is(button,a)]:items-center [&_:is(button,a)]:rounded-[17px]',
+  '[&_:is(button,a)]:border [&_:is(button,a)]:border-line [&_:is(button,a)]:bg-transparent [&_:is(button,a)]:px-3.5 [&_:is(button,a)]:py-0',
+  '[&_:is(button,a)]:text-sm [&_:is(button,a)]:font-semibold [&_:is(button,a)]:normal-case [&_:is(button,a)]:tracking-normal [&_:is(button,a)]:text-text',
+  '[&_:is(button,a):hover]:border-tungsten [&_:is(button,a):hover]:text-tungsten',
+  '[&_:is(button,a)]:after:absolute [&_:is(button,a)]:after:-inset-[5px] [&_:is(button,a)]:after:content-[""]',
+  'flex items-center gap-2 [&_[role=status]:empty]:hidden',
+].join(' ');
+
 /** Tab labels are studioProfile.json Page.tabs.<id>. */
 
 /**
@@ -73,13 +86,29 @@ export function StudioProfile() {
     ...(posts.length || isOwner ? ['activity' as const] : []),
   ];
   const current = shown.includes(tab) ? tab : 'overview';
+  // The new banner (profile_banner_v2) also brings the phone layout: compact SparkScore, and its link row stands in for
+  // the Overview's Links card on a phone.
+  const bannerV2 = isModuleOn('profile_banner_v2');
   const panel = (id: ProfileTabId) => ({ role: 'tabpanel', 'aria-label': t(`Page.tabs.${id}`) }) as const;
 
   return (
     <div className="flex flex-col gap-5">
       {/* The new banner (switch profile_banner_v2, off to start). Off: the Studio header, unchanged. */}
-      {isModuleOn('profile_banner_v2') ? (
-        <ProfileBannerV2 member={member} isOwner={isOwner} fallbackBanner={cover.src} actions={(
+      {bannerV2 ? (
+        <ProfileBannerV2 member={member} isOwner={isOwner} fallbackBanner={cover.src}
+          // On a phone: one small action (Invite, or Connect and Message) beside the picture; the staff links go into ⋯.
+          compactActions={(
+            <span className={PHONE_PILLS}>
+              {isOwner && <InviteFriendsButton />}
+              {!isOwner && <ConnectButton member={member} className="" fallback={null} showConnected />}
+              {!isOwner && <MessageButton member={member} />}
+            </span>
+          )}
+          menuLinks={[
+            ...(!isOwner && editTo ? [{ label: t('Header.edit'), to: editTo }] : []),
+            ...(!isOwner && picturesTo ? [{ label: t('Header.admin'), to: picturesTo }] : []),
+          ]}
+          actions={(
           <>
             {isOwner && <InviteFriendsButton />}
             {!isOwner && editTo && <Link to={editTo} className={outlineButton}>{t('Header.edit')}</Link>}
@@ -102,9 +131,10 @@ export function StudioProfile() {
         />
       )}
 
-      <StudioTabs tabs={shown.map((id) => ({ id, label: t(`Page.tabs.${id}`) }))} current={current} onChange={setTab} label={t('Page.tabsLabel', { name: member.displayName })} />
+      {/* One row that scrolls sideways on a phone, so the tabs stay on the first screen. */}
+      <StudioTabs tabs={shown.map((id) => ({ id, label: t(`Page.tabs.${id}`) }))} current={current} onChange={setTab} label={t('Page.tabsLabel', { name: member.displayName })} scrollOnPhone />
 
-      {current === 'overview' && <div {...panel('overview')}>{isOwner && <MemberScoreCard className="mb-5" />}<EngagementCard memberId={member.id} className="mb-5" /><PinnedBadges memberId={member.id} className="mb-5" />{isOwner && <MyBadgesCard className="mb-5" />}<ProfileChapters memberId={member.id} isOwner={isOwner} className="mb-5" /><ProfileOverview member={member} isOwner={isOwner} editTo={editTo} projects={projects} onTab={setTab} canArrange={canEdit} startArranging={params.get('arrange') === '1'} /></div>}
+      {current === 'overview' && <div {...panel('overview')}>{isOwner && <MemberScoreCard className="mb-5" compactOnPhone={bannerV2} />}<EngagementCard memberId={member.id} className="mb-5" /><PinnedBadges memberId={member.id} className="mb-5" />{isOwner && <MyBadgesCard className="mb-5" />}<ProfileChapters memberId={member.id} isOwner={isOwner} className="mb-5" /><ProfileOverview member={member} isOwner={isOwner} editTo={editTo} projects={projects} onTab={setTab} canArrange={canEdit} hideLinksOnPhone={bannerV2} startArranging={params.get('arrange') === '1'} /></div>}
       {current === 'projects' && <div {...panel('projects')}><ProjectsPanel projects={projects} isOwner={isOwner} /></div>}
       {current === 'work' && (
         <div {...panel('work')}>

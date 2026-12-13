@@ -14,10 +14,12 @@ export * from './types';
 const supabase: typeof mock = {
   getBannerExtras: async () => ({ look: BANNER_LOOK_DEFAULTS, badges: { featured: null, all: [] } }),
   saveBannerLook: async () => ({ ok: false, errors: [t('profiles:BannerV2.needsDataService')] }),
+  setMemberSince: async () => ({ ok: false, errors: [t('profiles:BannerV2.needsDataService')] }),
   resetDemoBanner: () => undefined,
 };
 const api = chooseBackend(mock, supabase, cf as Partial<typeof mock>);
 
 export const getBannerExtras = api.getBannerExtras;
 export const saveBannerLook = api.saveBannerLook;
+export const setMemberSince = api.setMemberSince;
 export const resetDemoBanner = api.resetDemoBanner;

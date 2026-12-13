@@ -54,6 +54,7 @@ export interface ProfileRow {
   /** The Cloudflare data service only: the member moderates a Room. */
   moderates_room?: boolean;
   /** The Cloudflare data service only (profile banner v2, migration 0038). */
+  member_since_year?: number | null;
   banner_look?: unknown; banner_badges?: { featured: string | null; all: string[] } | null;
   links?: ProfileLink[];
   layout?: unknown;
@@ -142,6 +143,7 @@ export function toMember(r: ProfileRow | ProfileCardRow): Member {
     ...(r.verified ? { verified: true } : {}),
     ...(r.availability ? { availability: r.availability } : {}),
     ...(typeof r.active_score === 'number' ? { activeScore: r.active_score } : {}),
+    ...(typeof r.member_since_year === 'number' ? { memberSinceYear: r.member_since_year } : {}),
     ...('banner_look' in r && r.banner_look ? { bannerLook: normalizeLook(r.banner_look) } : {}),
     ...('banner_badges' in r && r.banner_badges ? { bannerBadges: bannerBadgesOf(r.banner_badges) } : {}),
   };

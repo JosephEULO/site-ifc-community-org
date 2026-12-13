@@ -360,6 +360,19 @@
     "onlyOwner": "Seul le membre peut changer l’apparence de sa bannière.",
     "badgeNotYours": "Mettez en avant un badge que vous avez et affichez sur votre profil.",
     "needsDataService": "La nouvelle bannière de profil a besoin du service de données Cloudflare.",
-    "titleSince": "{{title}} · depuis {{year}}"
+    "titleSince": "{{title}} · depuis {{year}}",
+    "memberSince": {
+      "menu": "Année d’adhésion…",
+      "heading": "Membre depuis",
+      "intro": "L’année depuis laquelle la bannière de {{name}} indique qu’il ou elle est membre. Laissez vide pour afficher l’année d’inscription sur ce site.",
+      "label": "Année",
+      "hint": "Une année de {{min}} à {{max}}. Vide : l’année d’inscription ({{year}}).",
+      "save": "Enregistrer l’année",
+      "useJoinYear": "Utiliser l’année d’inscription",
+      "saved": "Enregistré. La bannière indique maintenant depuis {{year}}.",
+      "cleared": "Effacé. La bannière affiche l’année d’inscription ({{year}}).",
+      "onlySuperAdmin": "Seul le Super Admin peut changer l’année d’adhésion d’un membre.",
+      "range": "L’année est un nombre entier de {{min}} à {{max}}."
+    }
   }
 }

@@ -71,3 +71,14 @@ export function safeExternalUrl(raw: unknown): string | null {
 }
 
 export const BANNER_BADGE_IDS_OK = (all: readonly string[], id: unknown): id is BannerBadgeId => typeof id === 'string' && all.includes(id);
+
+/** The earliest year the banner may say a member has been one since (migration 0042); the latest is the current year. */
+export const MEMBER_SINCE_MIN = 2000;
+/** A year the Super Admin may set: a whole number from 2000 to this year. */
+export function validMemberSinceYear(year: unknown, now = new Date()): year is number {
+  return typeof year === 'number' && Number.isInteger(year) && year >= MEMBER_SINCE_MIN && year <= now.getFullYear();
+}
+/** The year on the banner: the Super Admin's year when set, else the year they joined. */
+export function sinceYear(member: { memberSinceYear?: number; joinedYear: number }): number {
+  return member.memberSinceYear ?? member.joinedYear;
+}

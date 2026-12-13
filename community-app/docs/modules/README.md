@@ -191,8 +191,19 @@ A feature under **Profiles and accounts**, in the **You** group. It starts **off
   - The images themselves still go through the picture upload and its checks.
 - **Featured badge** (`featured_badge`). It is either `ambassador`, while the member is one, or a badge they earned **and pinned** that shows now. It is checked when saved and again when the profile is read, so a badge they unpin or lose is simply not featured; the first one they show takes its place.
 - **Title** (`title`). Optional plain text, trimmed, at most 40 characters, edited in Edit profile (`POST /profile/save`; a save that doesn't send it keeps it, and an empty one clears it). The meta line is "<title> · since <year>" when it is set, otherwise "Member since <year>".
-- **`GET /profile-page/:handle`** adds `title`, `banner_look` and `banner_badges` (`{ featured, all }`) to a full profile only.
-- **Tests.** `cloudflare/data/test/profile-banner.test.mjs` and `src/features/profiles/profileBannerV2.ui.test.tsx`, with made-up people only.
+- **Member since** (`member_since_year`, migration `0042_member_since.sql`). Nullable; null means the year they joined. The year shows on the meta line in place of the join year.
+  - `POST /profile/member-since { member, year }` is for **the Super Admin only**, for any member; members get 403, even for themselves.
+  - The year is a whole number from 2000 to the current year. The migration checks the lower bound; the data service checks both.
+  - Each change goes in the audit log with the Super Admin as the actor. The Super Admin sets it from the banner's ⋯ (Member since year…) or the member's profile editor.
+- **On a phone** (under 640px, `iPhone.dc.html`). The banner is compact, so the tabs show on the first screen:
+  - a 120px rounded banner, with the 76px picture overlapping it;
+  - one small action beside the picture (Invite, or Connect and Message); the staff links (Edit, Banner and picture) move into ⋯;
+  - small badge pills, the roles on one line, and place, title and year on one muted line;
+  - the link tiles in one row that scrolls sideways;
+  - the online dot only, with no "Online now" line.
+  The profile tabs are one row that scrolls sideways. SparkScore starts as one line and opens to the full card on tap. The Overview's Links card is hidden, because the banner row shows the same links. Wider screens are unchanged.
+- **`GET /profile-page/:handle`** adds `title`, `member_since_year`, `banner_look` and `banner_badges` (`{ featured, all }`) to a full profile only.
+- **Tests.** `cloudflare/data/test/profile-banner.test.mjs`, `src/features/profiles/profileBannerV2.ui.test.tsx` and `src/features/profiles/profileBannerPhone.ui.test.tsx`, with made-up people only.
 ## Chapter elections (`chapter_elections`, `F-CHAPTER-ELECTIONS`)
 
 A feature under **chapters** that starts **off**. The server also needs `chapter_roles` on: nested switches are one level deep, so the catalog parent is `chapters` and `chapterElectionsOn` checks `chapter_roles` too. Migration `0039_chapter_elections.sql` (additive) adds openings, offers, the voter list and the tallies. The server side is in `cloudflare/data/src/modules/chapterElections.js`.
