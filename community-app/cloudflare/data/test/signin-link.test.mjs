@@ -235,3 +235,31 @@ test('disconnect: needs a recent sign-in, is audited, and never removes the last
   assert.equal(last.body.error, 'last_method');
   assert.equal((await identities(only.id)).length, 1);
 });
+
+test('signin_linking switch: on with no row; off refuses new connections and a callback already under way, disconnect still works', async () => {
+  assert.equal(await w.db.prepare("select count(*) as n from community_modules where id = 'signin_linking'").first('n'), 0, 'no row: on by default');
+  const m = await member('switch@example.test');
+  assert.equal((await w.call('/auth/methods', { token: m.token })).body.linking, true);
+  await googleLink(m, 'g-switch', 'switch.google@example.test');
+
+  // A connect started while on, finished after the switch went off: nothing is connected.
+  const other = await member('switch.two@example.test');
+  const s = await linkStart(other, 'google');
+  const start = await openStart(s.body.url);
+  const g = new URL(start.headers.get('location'));
+  await setModule('signin_linking', false);
+  googleClaims = { iss: 'https://accounts.google.com', aud: 'client-123.apps.googleusercontent.com', exp: Math.floor(Date.now() / 1000) + 600,
+    nonce: g.searchParams.get('nonce'), sub: 'g-switch-2', email: 'switch.two.google@example.test', email_verified: true };
+  const cb = await w.call(`/auth/google/callback?state=${g.searchParams.get('state')}&code=abc`, { headers: cookieOf(start) });
+  assert.equal(fragOf(cb).get('ifc_error'), 'linking_off');
+  assert.deepEqual(await identities(other.id), []);
+
+  const off = await linkStart(other, 'facebook');
+  assert.equal(off.status, 404);
+  assert.equal(off.body.error, 'linking_off');
+  assert.equal((await w.call('/auth/methods', { token: m.token })).body.linking, false);
+  // Already connected methods keep working and can still be disconnected.
+  assert.equal((await w.call('/auth/methods/google', { method: 'DELETE', token: m.token })).body.result, 'ok');
+  await setModule('signin_linking', true);
+  assert.equal((await linkStart(other, 'facebook')).status, 200);
+});

@@ -7,6 +7,7 @@ import { json, readJson } from '../http.js';
 import { keyedHash } from '../auth/crypto.js';
 import { authSecret, takeRequest, allowedRedirect, newLinkTicket, waysIn, LINK_PROVIDERS, PROVIDER_LABEL } from '../auth/accounts.js';
 import { auditStatement } from '../audit.js';
+import { moduleOn } from '../modules.js';
 import { switchOn, needRecentSignIn, appleSetUp } from './signinMore.js';
 
 const LINK_STARTS_PER_HOUR = 20;
@@ -27,7 +28,7 @@ async function methods({ env, actor }) {
     const row = ways.identities.find((r) => r.provider === p);
     return [p, { connected: Boolean(row), available: ready[p], email: row?.email ?? null, connectedAt: row?.connectedAt ?? null, lastUsedAt: row?.lastUsedAt ?? null }];
   }));
-  return json({ email: { address: ways.email, works: ways.emailWorks }, providers, passkeys: ways.passkeys });
+  return json({ email: { address: ways.email, works: ways.emailWorks }, providers, passkeys: ways.passkeys, linking: await moduleOn(env, 'signin_linking') });
 }
 
 /** Step 1 of connecting: a one-time ticket for this member, and the address to send the browser to. */
@@ -35,6 +36,8 @@ async function linkStart({ env, request, actor }) {
   const b = await readJson(request);
   const provider = String(b.provider ?? '');
   if (!LINK_PROVIDERS.includes(provider)) return json({ error: 'bad_provider' }, 400);
+  // Admin > Modules "Connect sign-in methods" (signin_linking). On unless switched off (a missing row reads as on).
+  if (!(await moduleOn(env, 'signin_linking'))) return json({ error: 'linking_off' }, 404);
   const redirectTo = allowedRedirect(env, String(b.redirect_to ?? ''));
   if (!redirectTo) return json({ error: 'bad_redirect' }, 400);
   if (!(await providersReady(env))[provider]) return json({ error: `${provider}_not_set_up` }, 503);

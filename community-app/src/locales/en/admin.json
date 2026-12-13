@@ -530,6 +530,10 @@
       "label": "Sign in with Apple",
       "description": "A “Continue with Apple” button beside Google and Facebook on Sign in and Join, and in Settings. Apple may hide the member’s email behind a relay address; those accounts are never joined to another account by email. Starts off: switch it on once the Apple settings are saved in Cloudflare."
     },
+    "signin_linking": {
+      "label": "Connect sign-in methods",
+      "description": "Members connect Google, Facebook or Apple to their own account from Settings, Sign-in methods, even when that account uses a different email, and disconnect one (never the last way in). A provider account that already belongs to another member is never moved. On by default. Off: the Connect buttons are hidden and the data service refuses new connections; methods already connected keep working and can still be disconnected."
+    },
     "facebook_email_fallback": {
       "label": "Facebook email fallback",
       "description": "Facebook sometimes signs a person in but keeps their email back. With this on, the site asks them to type their email and confirm it with the usual 6-digit code; only then is their Facebook login linked (to the account with that email, or a new one). Nobody is stuck, and an email is never guessed. Off: they are told Facebook didn’t share an email and can use an emailed code instead. Starts off."

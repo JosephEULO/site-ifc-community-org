@@ -58,7 +58,7 @@ export const MODULE_GROUPS: readonly ModuleGroup[] = [
     moduleIds: ['staff_message_anyone', 'admin_in_profile_menu', 'admin_overview_look', 'view_as', 'front_site', 'ai_failover', 'guide_skills', 'guide_memory', 'demo_content'],
     menuIds: ['moderation', 'support', 'admin'] },
   { id: 'signin', label: 'Sign-in & safety',
-    moduleIds: ['signin_passkeys', 'signin_apple', 'facebook_email_fallback', 'turnstile', 'legal_policies'],
+    moduleIds: ['signin_passkeys', 'signin_apple', 'signin_linking', 'facebook_email_fallback', 'turnstile', 'legal_policies'],
     menuIds: [] },
   { id: 'outreach', label: 'Outreach & analytics',
     moduleIds: ['newsletter', 'newsletter_signup', 'onboarding', 'short_referral_links', 'posthog', 'web_analytics'],

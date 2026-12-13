@@ -82,4 +82,12 @@ describe('SignInMethodsPanel', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Connect Google' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(/sign out and sign in again/);
   });
+
+  it('hides Connect while Admin > Modules "Connect sign-in methods" is off, but keeps Disconnect', async () => {
+    getSignInMethods.mockResolvedValue({ ...methods({ google: true }), linking: false });
+    show();
+    expect(await screen.findByRole('button', { name: 'Disconnect Google' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Connect Apple' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Connect Facebook' })).toBeNull();
+  });
 });
