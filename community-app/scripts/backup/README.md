@@ -1,5 +1,12 @@
 # Database backups and restore
 
+> **2026-12-13: the Supabase-era nightly workflow (`nightly-backup.yml`) is retired.** The community's data lives
+> in Cloudflare D1, and `nightly-d1-backup.yml` backs it up (see below). The old job targeted the Supabase Postgres
+> databases, which no build reads any more (`VITE_BACKEND=cloudflare`), and it had never produced a copy: its only run
+> (2026-12-12, run 49037501366) failed at its first step. `backup.sh` and `restore.sh` stay, to restore the older
+> Supabase-era copies (R2 `staging/` and `dev/`, Hostinger) or to take one final archive by hand before the Supabase
+> projects are deleted. The sections from "What a backup is" on describe that Supabase era.
+
 Decided by Joey on 2026-11-12: the database stays on Supabase, and every night a full copy goes
 to his Hostinger storage, where the last 30 days are kept.
 
@@ -135,9 +142,9 @@ Each night `backup.sh` makes one folder, `ifc-YYYY-MM-DDTHHMMZ`, holding:
 - `schema.sql.gz`: the full structure, kept as a safety net.
 - `COUNTS` and `SHA256SUMS`: row counts and checksums, checked when restoring.
 
-The GitHub workflow `.github/workflows/nightly-backup.yml` runs it at 3 AM New York time, copies
-the folder to Hostinger over SSH, checks the copy, and deletes copies older than 30 days there.
-It does nothing until its secrets are set (listed at the top of the workflow).
+Until 2026-12-13 the GitHub workflow `.github/workflows/nightly-backup.yml` ran it at 3 AM New York
+time and copied the folder to Hostinger and R2. That workflow is retired (see the top of this file);
+to take a copy now, run `backup.sh` by hand with `SOURCE_DB_URL` set.
 
 ## Setting it up (once Joey has opened the accounts)
 
@@ -147,8 +154,7 @@ It does nothing until its secrets are set (listed at the top of the workflow).
    folder outside the website, for example `~/ifc-backups`.
 3. Add the secrets `HOSTINGER_HOST`, `HOSTINGER_PORT`, `HOSTINGER_USER`, `HOSTINGER_PATH`,
    `HOSTINGER_SSH_KEY` and `HOSTINGER_KNOWN_HOSTS`.
-4. Run the workflow once by hand (Actions, nightly-backup, Run workflow) and check the folder
-   appears on Hostinger.
+4. (Retired 2026-12-13: there is no nightly-backup workflow any more; run `backup.sh` by hand.)
 
 ## Restoring
 
