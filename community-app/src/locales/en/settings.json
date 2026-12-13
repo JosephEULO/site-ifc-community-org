@@ -142,6 +142,7 @@
     "passkeyCount_other": "{{count}} passkeys",
     "thatAccount": "that account",
     "error": {
+      "linking_off": "Connecting sign-in methods is switched off right now.",
       "linked_elsewhere": "That {{provider}} account already belongs to another Collective account, so it can’t be connected here. If both accounts are yours, <a>contact support</a> and we’ll help.",
       "already_connected": "A {{provider}} account is already connected. Disconnect it first to connect a different one.",
       "last_method": "You can’t disconnect your only way to sign in. Add another one first.",

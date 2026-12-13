@@ -112,7 +112,8 @@ export async function removePasskey(id: string): Promise<Result<true>> {
 export type LinkProvider = 'google' | 'facebook' | 'apple';
 export const LINK_PROVIDERS: LinkProvider[] = ['google', 'facebook', 'apple'];
 export interface ProviderMethod { connected: boolean; available: boolean; email: string | null; connectedAt: string | null; lastUsedAt: string | null }
-export interface SignInMethods { email: { address: string | null; works: boolean }; providers: Record<LinkProvider, ProviderMethod>; passkeys: number }
+/** linking: the signin_linking switch (Admin > Modules). Off hides Connect; disconnecting still works. */
+export interface SignInMethods { email: { address: string | null; works: boolean }; providers: Record<LinkProvider, ProviderMethod>; passkeys: number; linking?: boolean }
 /** A refusal's fixed code (the screen words it), with the service's own words as a fallback. */
 export type CodeResult<T> = { ok: true; value: T } | { ok: false; code: string; errors: string[] };
 

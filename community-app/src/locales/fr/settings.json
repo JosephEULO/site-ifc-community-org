@@ -142,6 +142,7 @@
     "passkeyCount_other": "{{count}} clés d’accès",
     "thatAccount": "ce compte",
     "error": {
+      "linking_off": "La connexion de méthodes de connexion est désactivée pour le moment.",
       "linked_elsewhere": "Ce compte {{provider}} appartient déjà à un autre compte du Collective ; il ne peut donc pas être connecté ici. Si les deux comptes sont à vous, <a>contactez le support</a> et nous vous aiderons.",
       "already_connected": "Un compte {{provider}} est déjà connecté. Déconnectez-le d’abord pour en connecter un autre.",
       "last_method": "Vous ne pouvez pas déconnecter votre seule façon de vous connecter. Ajoutez-en une autre d’abord.",

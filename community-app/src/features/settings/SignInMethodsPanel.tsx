@@ -14,7 +14,7 @@ import { Row } from './SettingsParts';
 
 const LABEL: Record<LinkProvider, string> = { google: 'Google', facebook: 'Facebook', apple: 'Apple' };
 /** Refusals the screen words itself; anything else uses the data service's plain words. */
-const KNOWN = ['linked_elsewhere', 'already_connected', 'last_method', 'sign_in_again', 'link_expired', 'account_paused', 'slow_down', 'not_set_up'];
+const KNOWN = ['linking_off', 'linked_elsewhere', 'already_connected', 'last_method', 'sign_in_again', 'link_expired', 'account_paused', 'slow_down', 'not_set_up'];
 
 export function SignInMethodsPanel() {
   const { t } = useT('settings');
@@ -70,7 +70,8 @@ export function SignInMethodsPanel() {
       </Row>
       {LINK_PROVIDERS.map((p) => {
         const m = methods.providers[p];
-        if (!m.connected && !m.available) return null;
+        // Not connected: shown only while it can be connected (set up, and Admin > Modules "Connect sign-in methods" on).
+        if (!m.connected && (!m.available || methods.linking === false)) return null;
         const hint = m.connected
           ? [m.email, m.lastUsedAt ? t('SignInMethodsPanel.lastUsed', { date: fmtDate(m.lastUsedAt) }) : m.connectedAt ? t('SignInMethodsPanel.connectedOn', { date: fmtDate(m.connectedAt) }) : null].filter(Boolean).join(' · ')
           : t('SignInMethodsPanel.notConnected');

@@ -8,6 +8,7 @@ import { authSecret, clientIp, takeRequest, tidy, signInProven, createSession, c
   takeLinkTicket, bindLinkToState, takeLinkState, linkIdentity } from '../auth/accounts.js';
 import { verifyHuman } from '../auth/turnstile.js';
 import { serviceModuleOn } from './services.js';
+import { moduleOn } from '../modules.js';
 import { sha256Hex } from '../actor.js';
 
 const EMAIL = /^[a-z0-9._%+'-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/;
@@ -188,6 +189,8 @@ export const linkExpired = (redirectTo) => new Response(null, { status: 302, hea
 
 /** Settings > Sign-in methods: the proven identity joins the member who started it, or the reason it can't. */
 export async function finishLink(env, back, provider, who, profileId) {
+  // Switched off between the start and the callback: nothing is connected.
+  if (!(await moduleOn(env, 'signin_linking'))) return back('ifc_error=linking_off');
   try {
     await linkIdentity(env, { provider, subject: who.subject, email: who.email, profileId });
     return back('ifc_linked=' + provider);
