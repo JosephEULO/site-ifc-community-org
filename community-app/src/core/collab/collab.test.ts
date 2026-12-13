@@ -208,7 +208,7 @@ describe('Rough Cuts Insight (Joey, 2026-11-14)', () => {
     expect((await note('m-maya', id, { categoryKey: 'cinematography' })).ok).toBe(false);
   });
 
-  it('each viewer reads only their own notes; the filmmaker reads all; another filmmaker reads none', async () => {
+  it('each viewer reads only their own notes; the filmmaker and the Super Admin read all; another filmmaker reads none', async () => {
     const id = await share();
     const maya = await note('m-maya', id);
     expect(maya.ok).toBe(true);
@@ -216,7 +216,10 @@ describe('Rough Cuts Insight (Joey, 2026-11-14)', () => {
     expect((await c.listInsightNotes(as('m-maya'), id)).map((n) => n.body)).toEqual(['m-maya: the middle drags']);
     expect((await c.listInsightNotes(as('m-theo'), id)).map((n) => n.body)).toEqual(['Theo: sharp lines']);
     expect((await c.listInsightNotes(as('m-rosa'), id)).map((n) => n.body).sort()).toEqual(['Theo: sharp lines', 'm-maya: the middle drags']);
-    expect(await c.listInsightNotes(as('m-joseph'), id)).toEqual([]);
+    // The Super Admin (m-joseph in the preview) reads every note, read only (the owner, Dec 13, 2026).
+    expect((await c.listInsightNotes(as('m-joseph'), id)).map((n) => n.body).sort()).toEqual(['Theo: sharp lines', 'm-maya: the middle drags']);
+    expect(await c.insightViewCounts(as('m-joseph'), id)).not.toBeNull();
+    expect(await c.insightViewCounts(as('m-theo'), id)).toBeNull();
     expect(await c.listInsightNotes(as('m-sam'), id)).toEqual([]);
     // Theo can't change or delete Maya's note; moderators look only through the logged review.
     const mayaId = maya.ok ? maya.value : '';
