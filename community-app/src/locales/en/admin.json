@@ -783,6 +783,10 @@
     "profile_banner_v2": {
       "label": "New profile banner",
       "description": "A new banner at the top of every member profile: the banner picture with a dark overlay, the picture as a rounded square with a gold border (and the green dot while they’re online, if they show it), their name, the year they joined, their roles and their city and state as links (to that place’s chapter when a live chapter covers it, else to the members from there), one featured badge with “+N badges” for the rest, and their links as small brand icons, starting with their IFC member card. Everything else sits in a ⋯ menu: members change, crop and darken their own banner and picture and choose their featured badge there; visitors only get Share and Copy link. Off: the old banner, unchanged. Starts off."
+    },
+    "chapter_elections": {
+      "label": "Chapter elections",
+      "description": "Chapter leadership by election. Applications for a role stay open 7 days and you mark who is eligible. One eligible candidate gets the role; two are offered to co-produce, and if either declines, the chapter votes; three or more go to a vote. Voting lasts 7 days, is secret and is open to active chapter members whose accounts are at least 30 days old, candidates included. You confirm the result; a tie or fewer than 3 votes comes back to you. You can change these numbers in Admin, Chapters. Off: you pick among applicants. Needs Chapter leadership on. Starts off."
     }
   },
   "spaceModules": {

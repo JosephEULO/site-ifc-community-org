@@ -193,6 +193,37 @@ A feature under **Profiles and accounts**, in the **You** group. It starts **off
 - **Title** (`title`). Optional plain text, trimmed, at most 40 characters, edited in Edit profile (`POST /profile/save`; a save that doesn't send it keeps it, and an empty one clears it). The meta line is "<title> · since <year>" when it is set, otherwise "Member since <year>".
 - **`GET /profile-page/:handle`** adds `title`, `banner_look` and `banner_badges` (`{ featured, all }`) to a full profile only.
 - **Tests.** `cloudflare/data/test/profile-banner.test.mjs` and `src/features/profiles/profileBannerV2.ui.test.tsx`, with made-up people only.
+## Chapter elections (`chapter_elections`, `F-CHAPTER-ELECTIONS`)
+
+A feature under **chapters** that starts **off**. The server also needs `chapter_roles` on: nested switches are one level deep, so the catalog parent is `chapters` and `chapterElectionsOn` checks `chapter_roles` too. Migration `0039_chapter_elections.sql` (additive) adds openings, offers, the voter list and the tallies. The server side is in `cloudflare/data/src/modules/chapterElections.js`.
+
+- **Off:** the Super Admin picks among applicants, as before.
+- **Applying.** The first application for a role opens an *opening*. Applications stay open `apply_days` (7). Meanwhile the Super Admin marks who is **eligible**. Approving directly is refused while a role is filled by election.
+- **After applications close** (the daily job):
+  - 1 eligible candidate: they get the role.
+  - 2 eligible and 2 free places: both are offered to co-produce. Both accept: no election. Either declines: the chapter votes.
+  - 3 or more: the chapter votes.
+- **Voting.** Lasts `vote_days` (7).
+  - Voters are members of the chapter who are active (the same 90-day signal as leadership calls) and whose accounts are at least `voter_min_age_days` (30) old. Candidates can vote.
+  - One vote each. Voters get one notice when voting opens, and one reminder in the last 24 hours if they haven't voted.
+  - The ballot shows each candidate's name, craft and "why you" note.
+- **Secret ballot.** It is secret by design, not by a rule.
+  - `chapter_election_voters` holds only *who has voted* (opening, profile; no candidate, no time).
+  - `chapter_election_tallies` holds only *counts* (opening, candidate, votes; no voter).
+  - Nothing links the two: not the API, not Admin, not the audit. The audit says only "Voted in the … election", and after closing it records the final tallies.
+  - While voting, Admin sees only how many have voted.
+- **Result: the Super Admin confirms.**
+  - The top candidate wins on confirmation. The runner-up (a clear second) is offered co-producing if a place is free.
+  - A tie: the tied candidates are offered to co-produce. If one declines, the Super Admin decides.
+  - Fewer than `min_votes` (3) votes: the Super Admin decides.
+- **Super Admin only.** Mark eligible, the openings list and confirm are `superAdmin` routes; everyone else gets 403. The controls exist only in Admin › Chapters.
+- **Settings.** The four numbers are in Admin › Chapters next to the leadership settings.
+- **Agreement.** It adds a fourth point for candidates: no buying votes, no gifts, no pressure (version `2026-12-13-draft.2`).
+- **Activity.** Anyone who can call the API has a live session, so the activity rule mostly decides who gets the notices. Voting itself also checks the account's age and membership.
+- **Preview.** The preview doesn't run elections: its daily job lives on the data service. There, the Super Admin approves directly.
+- **Tests.**
+  - `cloudflare/data/test/chapter-elections.test.mjs` covers ballot secrecy, the eligibility cutoffs, the tie, low turnout and the 403s.
+  - `src/features/chapters/chapterElections.ui.test.tsx` covers the app.
 
 ## The CI tests that hold it together
 

@@ -3,14 +3,17 @@
  * until when, the open places, the leadership call while a threshold is reached and nobody holds the role (switch
  * chapter_leadership_calls), an application form with the Chapter Leadership Agreement, and a one-click step down.
  * Only the Super Admin approves (Admin > Chapters); nobody gets a role automatically.
+ *
+ * With Chapter elections on (switch chapter_elections): each live opening, its secret ballot (name, craft and "why you";
+ * never a count while voting, never anyone's choice), and the reader's own offer to co-produce, to accept or decline.
  */
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { getMembersByIds, isModuleOn } from '@/core/api';
 import { useViewer } from '@/core/auth/useViewer';
 import {
-  DEFAULT_ROLE_TITLES, applyForChapterRole, getChapterLeadership, stepDownFromChapterRole,
-  type ChapterDetail, type LeadershipRole, type LeadershipRoleState,
+  DEFAULT_ROLE_TITLES, answerLeadershipOffer, applyForChapterRole, getChapterElections, getChapterLeadership, stepDownFromChapterRole, voteInElection,
+  type ChapterDetail, type ChapterElection, type LeadershipRole, type LeadershipRoleState,
 } from '@/core/chapters';
 import { fmtDate, useT } from '@/core/i18n';
 import { Button, Card, ErrorList } from '@/design-system';
@@ -23,7 +26,7 @@ export function useRoleTitle() {
   return (role: LeadershipRole, title: string) => (title === DEFAULT_ROLE_TITLES[role] ? t(`Leadership.titles.${role}`) : title);
 }
 
-function ApplyDialog({ chapter, role, onClose, onSent }: { chapter: ChapterDetail; role: LeadershipRoleState; onClose: () => void; onSent: () => void }) {
+function ApplyDialog({ chapter, role, elections, onClose, onSent }: { chapter: ChapterDetail; role: LeadershipRoleState; elections: boolean; onClose: () => void; onSent: () => void }) {
   const { t } = useT('chapters');
   const { viewer } = useViewer();
   const title = useRoleTitle()(role.role, role.title);
@@ -57,6 +60,7 @@ function ApplyDialog({ chapter, role, onClose, onSent }: { chapter: ChapterDetai
             <li>{t('Leadership.agreement1')}</li>
             <li>{t('Leadership.agreement2')}</li>
             <li>{t('Leadership.agreement3')}</li>
+            {elections && <li>{t('Leadership.agreement4')}</li>}
           </ul>
           <label className="flex items-start gap-2">
             <input type="checkbox" className="mt-1 size-4 accent-tungsten" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
@@ -70,6 +74,81 @@ function ApplyDialog({ chapter, role, onClose, onSent }: { chapter: ChapterDetai
         </div>
       </form>
     </AdminDialog>
+  );
+}
+
+const dateOf = (iso: string) => fmtDate(iso, { month: 'short', day: 'numeric', year: 'numeric' });
+
+/** One live opening: the reader's offer, the ballot while voting, or where it stands. */
+function Election({ chapter, e, onDone }: { chapter: ChapterDetail; e: ChapterElection; onDone: () => void }) {
+  const { t } = useT('chapters');
+  const { viewer } = useViewer();
+  const title = useRoleTitle()(e.role, e.title);
+  const [pick, setPick] = useState('');
+  const [errors, setErrors] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
+  const act = async (go: () => Promise<{ ok: boolean; errors?: string[] }>) => {
+    setErrors([]); setBusy(true);
+    const r = await go();
+    setBusy(false);
+    if (!r.ok) setErrors(r.errors ?? []);
+    onDone();
+  };
+  return (
+    <li className="flex min-w-0 flex-col gap-2 border border-line p-3 text-sm">
+      {e.myOffer && (
+        <div role="note" className="flex flex-wrap items-center gap-2">
+          <p className="min-w-0 flex-1 break-words">{t(`Leadership.offer_${e.myOffer}`, { title })}</p>
+          <Button type="button" className="px-3 py-1 text-xs" disabled={busy} onClick={() => void act(() => answerLeadershipOffer(viewer, chapter.id, e.id, true))}>{t('Leadership.acceptOffer')}</Button>
+          <Button type="button" variant="ghost" className="px-3 py-1 text-xs" disabled={busy} onClick={() => void act(() => answerLeadershipOffer(viewer, chapter.id, e.id, false))}>{t('Leadership.declineOffer')}</Button>
+        </div>
+      )}
+      {e.state === 'applying' && <p>{t('Leadership.applyingUntil', { title, date: dateOf(e.applicationsCloseAt) })}</p>}
+      {e.state === 'offer' && !e.myOffer && <p>{t('Leadership.waitingOffer')}</p>}
+      {(e.state === 'confirm' || e.state === 'deciding') && <p>{t('Leadership.counting')}</p>}
+      {e.state === 'voting' && (
+        <form className="flex flex-col gap-2" onSubmit={(ev) => {
+          ev.preventDefault();
+          if (!pick) return setErrors([t('Leadership.pickCandidate')]);
+          void act(() => voteInElection(viewer, chapter.id, e.id, pick));
+        }}>
+          <p>{t('Leadership.votingUntil', { title, date: e.votingClosesAt ? dateOf(e.votingClosesAt) : '' })}</p>
+          <fieldset className="flex flex-col gap-2" disabled={!e.canVote || busy}>
+            <legend className="sr-only">{t('Leadership.ballotLabel', { title })}</legend>
+            {e.ballot.map((b) => (
+              <label key={b.applicationId} className="flex items-start gap-2 border border-line p-2">
+                {e.canVote && <input type="radio" name={`ballot-${e.id}`} className="mt-1 size-4 accent-tungsten" checked={pick === b.applicationId} onChange={() => setPick(b.applicationId)} />}
+                <span className="min-w-0 flex-1">
+                  <span className="block break-words font-medium">{b.name}{b.craft && <span className="font-normal text-muted"> · {b.craft}</span>}</span>
+                  <span className="block whitespace-pre-line break-words text-muted">{b.why}</span>
+                </span>
+              </label>
+            ))}
+          </fieldset>
+          {e.canVote && <Button type="submit" className="self-start px-3 py-1 text-xs" disabled={busy}>{t('Leadership.castVote')}</Button>}
+          {e.hasVoted && <p role="status">{t('Leadership.voted')}</p>}
+          {!e.canVote && !e.hasVoted && viewer.member && <p className="text-muted">{t('Leadership.cannotVote')}</p>}
+        </form>
+      )}
+      {errors.length > 0 && <ErrorList errors={errors} />}
+    </li>
+  );
+}
+
+function Elections({ chapter }: { chapter: ChapterDetail }) {
+  const { t } = useT('chapters');
+  const { viewer } = useViewer();
+  const key = useChaptersKey();
+  const qc = useQueryClient();
+  const { data = [] } = useQuery({ queryKey: ['chapters', 'elections', chapter.id, ...key], queryFn: () => getChapterElections(viewer, chapter.id) });
+  if (data.length === 0) return null;
+  return (
+    <section aria-labelledby="chapter-elections" className="flex flex-col gap-2">
+      <h3 id="chapter-elections" className="font-medium">{t('Leadership.electionsTitle')}</h3>
+      <ul className="flex flex-col gap-2">
+        {data.map((e) => <Election key={e.id} chapter={chapter} e={e} onDone={() => void qc.invalidateQueries({ queryKey: ['chapters'] })} />)}
+      </ul>
+    </section>
   );
 }
 
@@ -139,9 +218,10 @@ export function ChapterLeadershipPanel({ chapter }: { chapter: ChapterDetail }) 
           );
         })}
       </ul>
+      {data.elections && <Elections chapter={chapter} />}
       {sent && <p role="status" className="text-sm">{t('Leadership.sent')}</p>}
       {errors.length > 0 && <ErrorList errors={errors} />}
-      {applying && <ApplyDialog chapter={chapter} role={applying} onClose={() => setApplying(null)} onSent={() => { setSent(true); refresh(); }} />}
+      {applying && <ApplyDialog chapter={chapter} role={applying} elections={data.elections} onClose={() => setApplying(null)} onSent={() => { setSent(true); refresh(); }} />}
     </Card>
   );
 }

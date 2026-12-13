@@ -47,6 +47,12 @@ const supabase: typeof mock = {
   decideLeadershipApplication: async () => notHere,
   getLeadershipSettings: async () => null,
   saveLeadershipSettings: async () => notHere,
+  getChapterElections: async () => [],
+  voteInElection: async () => notHere,
+  answerLeadershipOffer: async () => notHere,
+  markLeadershipEligible: async () => notHere,
+  listElectionOpenings: async () => [],
+  confirmElection: async () => notHere,
   listChapterGaps: async () => [],
 };
 
@@ -80,6 +86,12 @@ export const listLeadershipApplications = api.listLeadershipApplications;
 export const decideLeadershipApplication = api.decideLeadershipApplication;
 export const getLeadershipSettings = api.getLeadershipSettings;
 export const saveLeadershipSettings = api.saveLeadershipSettings;
+export const getChapterElections = api.getChapterElections;
+export const voteInElection = api.voteInElection;
+export const answerLeadershipOffer = api.answerLeadershipOffer;
+export const markLeadershipEligible = api.markLeadershipEligible;
+export const listElectionOpenings = api.listElectionOpenings;
+export const confirmElection = api.confirmElection;
 export const placeDemoMember = mock.placeDemoMember;
 export const listChapterGaps = api.listChapterGaps;
 export const setChapterAccess = api.setChapterAccess;

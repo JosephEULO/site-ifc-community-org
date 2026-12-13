@@ -12,7 +12,7 @@ import type { MockStill, Viewer } from '../types';
 import {
   CHAPTER_MODULE_IDS, areaLabel, areaProblems, canEditChapterPage, canInviteToChapter, canJoinChapter, canManageChapters, canSeeChapter,
   chapterProblems, chapterStill, placeInArea, takesPartIn,
-  DEFAULT_LEADERSHIP_SETTINGS, LEADERSHIP_ROLES, NO_PLACEMENT, type ChapterLeadership, type LeadershipApplication, type LeadershipApplicationInput,
+  DEFAULT_LEADERSHIP_SETTINGS, LEADERSHIP_ROLES, NO_PLACEMENT, type ChapterElection, type ChapterLeadership, type ElectionOpening, type LeadershipApplication, type LeadershipApplicationInput,
   type LeadershipRole, type LeadershipSettings, type Chapter, type ChapterAccess, type ChapterPlacement, type ChapterRoomPlan, type ChapterRoomsMade, type ChapterArea, type ChapterDetail, type ChapterDraft, type ChapterLanguage, type ChapterModuleId,
 } from './types';
 
@@ -408,7 +408,9 @@ export async function getChapterLeadership(v: Viewer, chapterId: string): Promis
     }),
     pending: me ? applications.filter((a) => a.chapterId === chapterId && a.profileId === me && a.status === 'pending').map((a) => ({ id: a.id, role: a.role })) : [],
     canApply: Boolean(me && members.some((m) => m.chapterId === chapterId && m.profileId === me) && !v.member?.isAi),
-    agreement: '2026-12-13-draft',
+    agreement: '2026-12-13-draft.2',
+    // The preview doesn't run elections (the data service's daily job does); here the Super Admin approves directly.
+    elections: false,
   };
 }
 
@@ -430,7 +432,7 @@ export async function applyForChapterRole(v: Viewer, chapterId: string, input: L
   const id = `lead-${Date.now().toString(36)}-${++seq}`;
   applications = [{ id, chapterId, chapterName: r.name, chapterSlug: r.slug, role: input.role, title: leadSettings.titles[input.role], profileId: me,
     name: m?.displayName ?? null, handle: m?.handle ?? null, why: input.why.trim(), availability: input.availability.trim(), status: 'pending',
-    createdAt: new Date().toISOString(), agreedAt: new Date().toISOString() }, ...applications];
+    createdAt: new Date().toISOString(), agreedAt: new Date().toISOString(), openingId: null, eligible: false }, ...applications];
   log(v, `Applied to be ${leadSettings.titles[input.role]} of the ${r.name} chapter`);
   return ok(id);
 }
@@ -485,8 +487,28 @@ export async function saveLeadershipSettings(v: Viewer, next: LeadershipSettings
   if (!Number.isInteger(next.termMonths) || next.termMonths < 1 || next.termMonths > 36) problems.push(t('chapters:Leadership.termRange'));
   if (![next.callProducerAt, next.callOthersAt].every((x) => Number.isInteger(x) && x >= 1)) problems.push(t('chapters:Leadership.thresholdWhole'));
   if (!Number.isInteger(next.perRole) || next.perRole < 1 || next.perRole > 5) problems.push(t('chapters:Leadership.perRoleRange'));
+  if (![next.applyDays, next.voteDays].every((x) => Number.isInteger(x) && x >= 1 && x <= 60)) problems.push(t('chapters:Leadership.daysRange'));
+  if (!Number.isInteger(next.voterMinAgeDays) || next.voterMinAgeDays < 0 || next.voterMinAgeDays > 365) problems.push(t('chapters:Leadership.voterAgeRange'));
+  if (!Number.isInteger(next.minVotes) || next.minVotes < 1 || next.minVotes > 1000) problems.push(t('chapters:Leadership.minVotesRange'));
   if (problems.length) return { ok: false, errors: problems };
   leadSettings = { ...structuredClone(next), titles: Object.fromEntries(LEADERSHIP_ROLES.map((x) => [x, next.titles[x].trim()])) as LeadershipSettings['titles'] };
   log(v, 'Changed the chapter leadership settings');
   return ok(true);
+}
+
+// Chapter elections run on the data service (its daily job opens, closes and counts). The preview shows no openings,
+// and its writes say so; the Super Admin-only rule is checked first, as on the data service.
+export async function getChapterElections(_v: Viewer, _chapterId: string): Promise<ChapterElection[]> { return []; }
+export async function voteInElection(_v: Viewer, _chapterId: string, _openingId: string, _applicationId: string): Promise<WriteResult<true>> {
+  return no(t('chapters:Leadership.electionsPreviewOnly'));
+}
+export async function answerLeadershipOffer(_v: Viewer, _chapterId: string, _openingId: string, _accept: boolean): Promise<WriteResult<true>> {
+  return no(t('chapters:Leadership.electionsPreviewOnly'));
+}
+export async function markLeadershipEligible(v: Viewer, _applicationId: string, _eligible: boolean): Promise<WriteResult<true>> {
+  return no(t(canManageChapters(v) ? 'chapters:Leadership.electionsPreviewOnly' : 'chapters:Leadership.adminOnly'));
+}
+export async function listElectionOpenings(_v: Viewer): Promise<ElectionOpening[]> { return []; }
+export async function confirmElection(v: Viewer, _openingId: string, _applicationId: string): Promise<WriteResult<true>> {
+  return no(t(canManageChapters(v) ? 'chapters:Leadership.electionsPreviewOnly' : 'chapters:Leadership.adminOnly'));
 }

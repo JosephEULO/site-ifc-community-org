@@ -783,6 +783,10 @@
     "profile_banner_v2": {
       "label": "Novo banner de perfil",
       "description": "Um banner novo no topo de cada perfil: a imagem do banner com uma camada escura, a foto como um quadrado arredondado com borda dourada (e o ponto verde enquanto a pessoa está online, se ela mostra), o nome, o ano em que entrou, as funções e a cidade e o estado como links (para o capítulo desse lugar quando um capítulo ativo o cobre; senão, para os membros de lá), um selo em destaque com «+N selos» para os demais, e os links como pequenos ícones de marca, começando pelo cartão de membro IFC. Todo o resto fica num menu ⋯: os membros trocam, recortam e escurecem o próprio banner e foto e escolhem ali o selo em destaque; visitantes só têm Compartilhar e Copiar link. Desligado: o banner antigo, sem mudanças. Começa desligado."
+    },
+    "chapter_elections": {
+      "label": "Eleições de capítulo",
+      "description": "Liderança dos capítulos por eleição. As candidaturas a um papel ficam abertas por 7 dias e você marca quem é elegível. Uma candidatura elegível recebe o papel; duas recebem a oferta de coproduzir, e se alguém recusar, o capítulo vota; com três ou mais, há votação. A votação dura 7 dias, é secreta e aberta a membros ativos do capítulo com contas de pelo menos 30 dias, incluindo as candidaturas. Você confirma o resultado; um empate ou menos de 3 votos volta para você. Você pode mudar esses números em Admin, Capítulos. Desligado: você escolhe entre as candidaturas. Precisa da Liderança dos capítulos ligada. Começa desligado."
     }
   },
   "spaceModules": {

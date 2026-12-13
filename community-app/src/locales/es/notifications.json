@@ -92,6 +92,9 @@
     "chapterCallOthers": "Tu capítulo abrió los roles de Productor(a) de eventos, de difusión y de retos: ¿te animas?",
     "chapterRoleApproved": "Ahora eres {{title}} de tu capítulo.",
     "chapterRoleDeclined": "Tu postulación para {{title}} no fue aceptada esta vez.",
-    "chapterRoleRenew": "Tu período como {{title}} termina el {{date}}. Vuelve a postularte para renovarlo."
+    "chapterRoleRenew": "Tu período como {{title}} termina el {{date}}. Vuelve a postularte para renovarlo.",
+    "chapterVoteOpen": "La votación para {{title}} está abierta en tu capítulo. Tu voto es secreto.",
+    "chapterVoteRemind": "La votación para {{title}} en tu capítulo cierra en un día.",
+    "chapterRoleOffer": "Te ofrecen coproducir como {{title}} de tu capítulo. Responde en la página del capítulo."
   }
 }
