@@ -25,10 +25,11 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 const catalog = (signinLinkingOn = true) => ({
+  levels: ['core', 'module', 'feature', 'connector', 'app', 'lab'], core: [],
   groups: [{ id: 'signin', label: 'Sign-in & safety' }],
   modules: [
-    { id: 'signin_apple', label: 'Sign in with Apple', description: 'Apple button.', group: 'signin', defaultOn: false, optIn: true, on: false, set: true },
-    { id: 'signin_linking', label: 'Connect sign-in methods', description: 'Connect providers.', group: 'signin', defaultOn: true, optIn: false, on: signinLinkingOn, set: !signinLinkingOn },
+    { id: 'signin_apple', label: 'Sign in with Apple', description: 'Apple button.', group: 'signin', defaultOn: false, optIn: true, on: false, set: true, level: 'connector', code: 'C-SIGNIN-APPLE', parent: 'core_signin', effective: false, needsSetup: true },
+    { id: 'signin_linking', label: 'Connect sign-in methods', description: 'Connect providers.', group: 'signin', defaultOn: true, optIn: false, on: signinLinkingOn, set: !signinLinkingOn, level: 'feature', code: 'F-SIGNIN-LINKING', parent: 'core_signin', effective: signinLinkingOn, needsSetup: false },
   ],
 });
 const admin = { profile: { display_name: 'Test Admin', platform_role: 'super_admin' } };

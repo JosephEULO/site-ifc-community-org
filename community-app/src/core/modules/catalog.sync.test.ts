@@ -31,4 +31,24 @@ describe('module catalog', () => {
     for (const id of ['signin_apple', 'signin_passkeys', 'facebook_email_fallback', 'demo_content']) expect(byId.get(id)?.defaultOn, id).toBe(false);
     expect(byId.get('signin_linking')?.defaultOn).toBe(true);
   });
+
+  it('gives every switch a level and a unique code, and every parent exists (a module or a core area)', () => {
+    const { core, modules } = buildModuleCatalog();
+    const codes = [...core, ...modules].map((m) => m.code);
+    expect(new Set(codes).size).toBe(codes.length);
+    const ids = new Set([...core.map((c) => c.id), ...modules.map((m) => m.id)]);
+    for (const m of modules) {
+      expect(['module', 'feature', 'connector', 'app', 'lab'], m.id).toContain(m.level);
+      expect(m.code, m.id).toMatch(/^[MFCAL]-[A-Z0-9-]+$/);
+      if (m.level === 'feature') expect(m.parent, `${m.id} is a feature without a parent`).not.toBeNull();
+      if (m.parent) {
+        expect(ids.has(m.parent), `${m.id}: unknown parent ${m.parent}`).toBe(true);
+        expect(modules.find((p) => p.id === m.parent)?.level ?? 'core', `${m.id}: a parent must be a module, a core area or Grouped menu`).toMatch(/^(module|core|lab|connector)$/);
+      }
+      if (m.level === 'lab') expect(m.defaultOn, `${m.id}: lab entries start off`).toBe(false);
+    }
+    const level = (id: string) => modules.find((m) => m.id === id)?.level;
+    expect([level('signin_apple'), level('turnstile'), level('front_site'), level('grouped_menu'), level('chat_photos')]).toEqual(['connector', 'connector', 'app', 'lab', 'feature']);
+    expect(modules.find((m) => m.id === 'chat_photos')?.parent).toBe('messages');
+  });
 });

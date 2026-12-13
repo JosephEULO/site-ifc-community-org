@@ -407,7 +407,7 @@
       "description": "Réductions auprès de commerces locaux et de loueurs de matériel, projections réservées aux membres et autres avantages proposés par l’équipe, chacun avec un code ou un lien. Réservé aux membres."
     },
     "member_score": {
-      "label": "{{name}}",
+      "label": "Score d’activité {{name}}",
       "description": "Un score d’activité privé pour chaque membre, sur son propre profil et sa page d’accueil, avec le détail et des conseils pour l’augmenter. Seul le membre voit le sien : personne d’autre, et aucun classement. Les personnes de démonstration et les comptes IA ne comptent jamais. Désactivé au départ."
     },
     "turnstile": {
@@ -455,7 +455,7 @@
       "description": "Antennes locales, chacune avec son propre site : New York City, New Jersey, Chicago, Philadelphia, Orlando, Las Vegas, London, Paris, Bangkok et Brazil. Chacune commence fermée. Les désactiver les masque ; rien n’est supprimé."
     },
     "independent_crews": {
-      "label": "indie crews",
+      "label": "Indie crews",
       "description": "Des équipes fixes de membres qui font des projets et des défis de cinéma ensemble, listés par le poste de chacun. Tout membre peut demander à créer une équipe ; elle ne s’affiche qu’une fois approuvée par vous dans Admin, Équipes, ce qui ouvre son groupe privé. Les équipes listent leur matériel, leurs lieux, ressources et accessoires, et partagent un calendrier. Une équipe indique où elle est basée ou travaille à distance ; elle n’a pas d’antenne. Découvrir montre les équipes près d’un membre (selon la ville de son profil, jamais la position de l’appareil) et celles qui cherchent des profils comme le sien. Désactivé au départ : vous seul voyez les équipes tant que vous ne l’activez pas."
     },
     "ai_failover": {
@@ -575,7 +575,7 @@
       "description": "Sur ordinateur, les conversations récentes forment une colonne de bulles photo sur le bord droit, avec les non-lus, un +N pour le reste, le bouton de la fenêtre de chat et Nouveau message. Un clic ouvre une petite fenêtre de chat ancrée en bas ; jusqu’à trois restent ouvertes côte à côte, chacune peut être réduite en bulle ou fermée, et elles restent en place quand les membres naviguent. Chaque fenêtre montre des séparateurs de date, des aperçus de liens, des emojis et un bouton cœur à côté de la case Aa. Sur téléphone, la fenêtre de chat à onglets reste. Désactivé au départ."
     },
     "chat_photos": {
-      "label": "Photos dans les messages",
+      "label": "Envoyer des photos dans les messages",
       "description": "Un bouton photo dans les fenêtres de chat ancré sur ordinateur. Les membres envoient des images (images seulement, jusqu’à 10 Mo), gardées en privé pour que seules les deux personnes de la conversation les voient. Nécessite le chat ancré sur ordinateur et la mise à jour de la base de données des photos du chat. Désactivé au départ."
     },
     "message_reactions": {
@@ -583,7 +583,7 @@
       "description": "Les membres réagissent à un message dans le chat ancré avec l’un de six emojis (cœur, pouce levé, rire, surprise, tristesse, feu). Les nombres s’affichent sous le message ; touchez à nouveau votre réaction pour la retirer. Nécessite le chat ancré sur ordinateur et la mise à jour de la base de données des photos du chat. Désactivé au départ."
     },
     "read_receipts": {
-      "label": "Photo « vu »",
+      "label": "Accusés de lecture",
       "description": "Dans le chat ancré, la petite photo de l’autre membre apparaît sous votre dernier message une fois qu’il l’a lu, comme le point « vu » de Facebook. Utilise l’heure de lecture que les conversations gardent déjà ; pas affichée pour le guide IA. Nécessite le chat ancré sur ordinateur. Désactivé au départ."
     },
     "messenger_notifications_help": {

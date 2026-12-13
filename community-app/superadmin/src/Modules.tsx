@@ -48,9 +48,9 @@ export function Modules() {
               {items.map((m) => (
                 <li key={m.id}>
                   <div className="text">
-                    <p className="label">{m.label} <code>{m.id}</code></p>
+                    <p className="label">{m.label} <code>{m.code}</code></p>
                     <p className="muted" id={`d-${m.id}`}>{m.description}</p>
-                    <p className="muted small">Default: {m.defaultOn ? 'on' : 'off (opt-in)'}{m.set ? '' : ' · not set yet'}</p>
+                    <p className="muted small">Default: {m.defaultOn ? 'on' : 'off (opt-in)'}{m.set ? '' : ' · not set yet'}{m.needsSetup ? ' · needs setup' : ''}{m.on && !m.effective ? ' · has no effect while its parent is off' : ''}</p>
                   </div>
                   <label className="switch">
                     <input type="checkbox" role="switch" aria-label={m.label} aria-describedby={`d-${m.id}`} checked={m.on}

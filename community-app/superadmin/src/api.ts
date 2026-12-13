@@ -103,8 +103,14 @@ export async function whoAmI(): Promise<{ name: string; superAdmin: boolean } | 
 
 // Modules ------------------------------------------------------------------------------------------------------------
 
-export interface CatalogModule { id: string; label: string; description: string; group: string; defaultOn: boolean; optIn: boolean; on: boolean; set: boolean }
-export interface Catalog { groups: { id: string; label: string }[]; modules: CatalogModule[] }
+export type Level = 'core' | 'module' | 'feature' | 'connector' | 'app' | 'lab';
+export interface CatalogModule {
+  id: string; label: string; description: string; group: string; defaultOn: boolean; optIn: boolean;
+  level: Exclude<Level, 'core'>; code: string; parent: string | null;
+  on: boolean; set: boolean; effective: boolean; needsSetup: boolean;
+}
+export interface CoreArea { id: string; label: string; description: string; level: 'core'; code: string }
+export interface Catalog { levels: Level[]; groups: { id: string; label: string }[]; core: CoreArea[]; modules: CatalogModule[] }
 
 export const loadCatalog = () => call<Catalog>('/admin/modules/catalog');
 /** The same switch the community app's Admin > Modules uses (audited there as "Turned on/off <id>"). */
