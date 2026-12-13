@@ -8,7 +8,7 @@ import { notifyStatements } from '../notify.js';
 import { Problems, btrim, chars } from '../rules/profile.js';
 import { detectLang } from '../rules/content.js';
 import { viewerOf, byIds } from '../posts.js';
-import { moduleOn } from '../modules.js';
+import { moduleOn, gateOpen } from '../modules.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -66,7 +66,8 @@ const connectionsOn = async (env) => ((await env.DB.prepare("select enabled from
  * The delete_notifications_messages switch (Joey, 2026-11-28: "Allow members to delete notifications and messages"): on only
  * when its row says so (a missing row is off). Its columns come with migration 0017, so nothing reads them while it's off.
  */
-export const deleteForMeOn = async (env) => ((await env.DB.prepare("select enabled from community_modules where id = 'delete_notifications_messages'").first())?.enabled ?? 0) === 1;
+export const deleteForMeOn = async (env) => ((await env.DB.prepare("select enabled from community_modules where id = 'delete_notifications_messages'").first())?.enabled ?? 0) === 1
+  && (await gateOpen(env, 'delete_notifications_messages'));
 
 /** SQL for "message d is still there for member ?1": not hidden by a moderator, and (with the switch on) not deleted for
  *  them, one by one or with the whole conversation (mine.cleared_at, from conversation_members mine). */
@@ -76,7 +77,8 @@ const shownToMe = (on) => (on
 
 /** chat_photos, message_reactions and read_receipts (docked desktop chat extras): each off unless its row says on. Their
  *  columns and table come with migration 0019, so nothing reads them while the switch is off. */
-const extraOn = async (env, id) => ((await env.DB.prepare('select enabled from community_modules where id = ?1').bind(id).first())?.enabled ?? 0) === 1;
+const extraOn = async (env, id) => ((await env.DB.prepare('select enabled from community_modules where id = ?1').bind(id).first())?.enabled ?? 0) === 1
+  && (await gateOpen(env, id));
 export const chatPhotosOn = (env) => extraOn(env, 'chat_photos');
 /** The reactions a member can leave on a message. */
 export const REACTIONS = ['❤️', '👍', '😂', '😮', '😢', '🔥'];
@@ -89,7 +91,8 @@ const isChatImagePath = (path, owner) => typeof path === 'string' && path.length
  * that member's "Who can message me". Blocks and AI accounts still stop them.
  */
 const staffMessageAnyone = async (env, v) => canModerate(v)
-  && ((await env.DB.prepare("select enabled from community_modules where id = 'staff_message_anyone'").first())?.enabled ?? 0) === 1;
+  && ((await env.DB.prepare("select enabled from community_modules where id = 'staff_message_anyone'").first())?.enabled ?? 0) === 1
+  && (await gateOpen(env, 'staff_message_anyone'));
 
 /** private.can_message: who may start or carry on a conversation with whom. staff: staffMessageAnyone for the sender. */
 async function canMessage(env, actor, target, staff = false) {

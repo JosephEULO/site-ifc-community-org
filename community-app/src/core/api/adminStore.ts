@@ -12,6 +12,7 @@ import { DEMO_SPACES } from '../demo/content';
 import type { HeroSlider, MockStill, Space, SpaceVisibility } from '../types';
 import { DEFAULT_ACCESS, type AccessRule, type TieredModuleId } from '../membership/moduleAccess';
 import { GROUP_OF_MODULE, groupSwitchId } from '../modules/groups';
+import { gateOf } from '../modules/hierarchy';
 
 /** Community-wide switches. Home, Spaces, the Lab preview and Admin itself are always on. */
 export const COMMUNITY_MODULES = [
@@ -264,6 +265,9 @@ export const adminStore = {
   isModuleOn(id: CommunityModuleId): boolean {
     if (!modulesKnown) return false;
     if (!switchOn(id)) return false;
+    // A feature counts as off while its parent is off (hierarchy.ts gateOf); its own setting is kept.
+    const gate = gateOf(id);
+    if (gate && !adminStore.isModuleOn(gate)) return false;
     return adminStore.groupAllows(id);
   },
   /**

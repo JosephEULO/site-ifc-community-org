@@ -69,3 +69,15 @@ export const HIERARCHY: Record<CommunityModuleId, Entry> = {
   grouped_menu: l(), lab_page_look: l(), admin_overview_look: l(), film_icons: l(), logo_hover: l(),
   cinematic_event_page: l('events'), event_cards: l('events'), events_one_line_filters: l('events'), guest_preview: l(),
 };
+
+/**
+ * The switch whose OFF really turns this one off (Dec 13, owner: "parent off really turns the children off"): its parent,
+ * when the parent is a switch. Core areas are never off, so features under them follow only their own switch. Not the
+ * menu group switches: Grouped menu already decides whether they apply (groups.ts), and gating them on it would switch
+ * every module in a group off. The child's own stored setting is never changed; turning the parent back on restores it.
+ */
+export function gateOf(id: CommunityModuleId): CommunityModuleId | null {
+  const parent = HIERARCHY[id]?.parent;
+  if (!parent || parent.startsWith('core_') || parent === 'grouped_menu') return null;
+  return parent as CommunityModuleId;
+}

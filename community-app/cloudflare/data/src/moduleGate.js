@@ -4,7 +4,7 @@
 // Who still gets through: the team (moderators and the Super Admin), the same rule as moduleOpen() and the insert guards in
 // community.js and projects.js, so the Admin screens and moderation keep working while a module is off. A Super Admin
 // viewing the site as a member level is a member here. A missing switch row means on (moduleOn), so defaults don't change.
-import { moduleOn } from './modules.js';
+import { moduleOn, gateOf, gateOpen } from './modules.js';
 import { json } from './http.js';
 
 /** One literal read per switch, so the module-catalog test can see each one is read. */
@@ -43,6 +43,7 @@ const WORDS = {
   resources: 'The resource library is switched off right now.', lounge_chat: 'Lounge chat is switched off right now.',
   discovery: 'Discover is switched off right now.', front_site: 'The Front site panel is switched off right now.',
 };
+const GATE_WORDS = 'This feature is switched off right now.';
 const SHARED_WORDS = 'Casting calls and the job board are switched off right now.';
 
 const isTeam = (actor) => actor.signedIn && (actor.role === 'moderator' || actor.role === 'super_admin');
@@ -51,6 +52,11 @@ const isTeam = (actor) => actor.signedIn && (actor.role === 'moderator' || actor
 export async function moduleOffResponse(env, route, actor) {
   const check = SWITCHES[route.module];
   const key = `${route.method} ${route.path}`;
+  // Nested switches: a feature's routes (Member location, Engagement Tracker...) close while the module it folds under is
+  // off, for everyone but the team, whatever the feature's own switch says. Its own setting is kept for when the gate opens.
+  if (!check && gateOf(route.module) && !isTeam(actor) && !(await gateOpen(env, route.module))) {
+    return json({ error: 'module_off', errors: [GATE_WORDS] }, 404);
+  }
   if (!check || OPEN.has(key)) return null;
   if (isTeam(actor) && !NO_TEAM_PASS.has(key)) return null;
   const on = CASTING_OR_JOBS.has(route.path)

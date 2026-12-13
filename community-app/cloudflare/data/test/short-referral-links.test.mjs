@@ -33,6 +33,9 @@ before(async () => {
   cy = await person({ name: 'Cy Long', handle: 'cy' });
   dee = await person({ name: 'Dee New', handle: 'deenew' });
   eve = await person({ name: 'Eve New', handle: 'evenew' });
+  // Short referral links fold under Onboarding (nested switches): with Onboarding off they count as off whatever their own
+  // switch says (nested-switches.test.mjs), so these tests run with Onboarding on.
+  await w.db.prepare("insert or replace into community_modules (id, enabled) values ('onboarding', 1)").run();
 });
 after(async () => { await w?.mf.dispose(); });
 

@@ -12,6 +12,7 @@ import { notifyStatements } from '../notify.js';
 import { Problems, btrim, chars } from '../rules/profile.js';
 import { viewerOf, byIds } from '../posts.js';
 import { watcher, readableFilms, filmRows } from './films.js';
+import { gateOpen } from '../modules.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -40,7 +41,7 @@ const LINK = (id) => `/rough-cuts/events/${id}`;
 /** The switch: on only when its row says so (it starts off). */
 async function eventsOn(env) {
   const row = await env.DB.prepare("select enabled from community_modules where id = 'rough_cut_events'").first();
-  return row?.enabled === 1;
+  return row?.enabled === 1 && (await gateOpen(env, 'rough_cut_events'));
 }
 
 /** A date from the app (ISO text), as ISO; null when empty; undefined when it isn't a date. */

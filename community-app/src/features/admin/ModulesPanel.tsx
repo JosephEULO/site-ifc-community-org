@@ -20,7 +20,7 @@ import { ruleWords, tierLabel } from './adminFormat';
 import { fmtList, fmtNumber, useT } from '@/core/i18n';
 import { LanguagesAdmin } from '@/features/languages/LanguagesAdmin';
 import { SweatEquityLinkSetting } from '@/features/projects/SweatEquityLinkSetting';
-import { LevelView, RecentView, StatusView, ViewByToggle, useModulesView } from './ModulesViews';
+import { LevelView, RecentView, StatusView, ViewByToggle, nestedRows, useModuleWords, useModulesView, type RenderRow } from './ModulesViews';
 
 type ModuleSetting = { id: CommunityModuleId; label: string; description: string; on: boolean };
 
@@ -33,6 +33,7 @@ export function ModulesPanel() {
   const community = useAdminMutation(({ id, on }: { id: CommunityModuleId; on: boolean }) => setCommunityModule(viewer, id, on));
   const perSpace = useAdminMutation(({ spaceId, id, on }: { spaceId: string; id: SpaceModuleId; on: boolean }) => setSpaceModule(viewer, spaceId, id, on));
   const [view, setView] = useModulesView(account.id);
+  const words = useModuleWords();
 
   if (!data) return <Skeleton className="h-64" />;
   const errors = [...community.errors, ...perSpace.errors];
@@ -72,7 +73,7 @@ export function ModulesPanel() {
           <GroupedModules modules={data.modules} renderRow={renderRow} pending={community.pending} onGroup={(id, on) => community.run({ id, on })} />
         ) : (
           <ul className="mt-4 divide-y divide-line">
-            {data.modules.filter((m) => !GROUP_SWITCH_IDS.includes(m.id)).map((m) => renderRow(m))}
+            {nestedRows(data.modules.filter((m) => !GROUP_SWITCH_IDS.includes(m.id)), data.modules, renderRow, words.label, { offNote: words.offNote })}
           </ul>
         )}
       </Card>
@@ -167,9 +168,10 @@ function PerRoomSwitches({ spaces, pending, onChange }: {
  * as they are; a switch not yet in a group shows under More.
  */
 function GroupedModules({ modules, renderRow, pending, onGroup }: {
-  modules: ModuleSetting[]; renderRow: (m: ModuleSetting, held?: boolean) => ReactNode; pending: boolean; onGroup: (id: CommunityModuleId, on: boolean) => void;
+  modules: ModuleSetting[]; renderRow: RenderRow; pending: boolean; onGroup: (id: CommunityModuleId, on: boolean) => void;
 }) {
   const { t } = useT('admin');
+  const words = useModuleWords();
   const [find, setFind] = useState('');
   const openGroups = useLayoutStore((s) => s.openGroups);
   const setGroupOpen = useLayoutStore((s) => s.setGroupOpen);
@@ -223,7 +225,7 @@ function GroupedModules({ modules, renderRow, pending, onGroup }: {
               <ul id={listId} className="divide-y divide-line border-t border-line px-4">
                 {!groupOn && <li className="py-3 text-xs text-muted">{t('ModulesPanel.grouped.held')}</li>}
                 {always.length > 0 && !q && <li className="py-3 text-xs text-muted">{t('ModulesPanel.grouped.always', { pages: fmtList(always) })}</li>}
-                {s.mods.map((m) => renderRow(m, !groupOn))}
+                {q ? s.mods.map((m) => renderRow(m, !groupOn)) : nestedRows(s.mods, modules, renderRow, words.label, { held: !groupOn, offNote: words.offNote })}
               </ul>
             )}
           </section>

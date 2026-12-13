@@ -12,6 +12,7 @@ import { viewerOf, byIds } from '../posts.js';
 import {
   run, refuse, isId, parse, left, meetsTier, moduleAccessFor, moduleOpen, guardModule, projectCtx, projectSql, cards,
 } from './projects.js';
+import { gateOpen } from '../modules.js';
 
 const ago = (ms) => new Date(Date.now() - ms).toISOString();
 const DAY = 86400e3;
@@ -56,7 +57,7 @@ export const ARCHIVE_AFTER_DAYS = 90;
 /** The listing_archive switch: on only when its row says so (a missing row is off). */
 export async function archiveOn(env) {
   const row = await env.DB.prepare("select enabled from community_modules where id = 'listing_archive'").first();
-  return row?.enabled === 1;
+  return row?.enabled === 1 && (await gateOpen(env, 'listing_archive'));
 }
 /** While the switch is on, an archived listing is seen only by its owner, the team and anyone who saved it. `me` is the
  *  bind that holds the reader's id; an empty string when the switch is off. */
@@ -89,7 +90,8 @@ export async function runListingArchive(env, at = new Date()) {
 const MAX_JOB_IMAGES = 5;
 /** The job_images switch: on only when its row says so (a missing row is off). */
 export async function jobImagesOn(env) {
-  return (await env.DB.prepare("select enabled from community_modules where id = 'job_images'").first())?.enabled === 1;
+  return (await env.DB.prepare("select enabled from community_modules where id = 'job_images'").first())?.enabled === 1
+    && (await gateOpen(env, 'job_images'));
 }
 /** An image the media Worker stored for a post upload: {owner}/{file id}.{type}, in the uploader's own folder. */
 const imagePath = (p) => typeof p === 'string' && /^[0-9a-f-]{36}\/[A-Za-z0-9_-]{8,64}\.(webp|png|jpg|jpeg)$/.test(p);

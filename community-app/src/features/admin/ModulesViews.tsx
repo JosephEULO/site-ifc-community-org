@@ -5,6 +5,10 @@
  *   Status            On, Off and Needs setup, with counts
  *   Recently changed  the last switch changes, who made them and when, each with Undo (the same switch, so it is audited)
  * The choice is remembered per admin in this browser.
+ *
+ * Nested switches (Dec 13, 2026): in every view a module's features fold out under it (an arrow, and "3 of 4 on"). While
+ * the module is off its features are greyed and held: each keeps its own setting, and counts as off (the app and the data
+ * service both enforce it), until the module is back on.
  */
 import { useQuery } from '@tanstack/react-query';
 import clsx from 'clsx';
@@ -14,7 +18,9 @@ import type { CommunityModuleId } from '@/core/api/adminStore';
 import { buildModuleCatalog, type CatalogModule } from '@/core/modules/catalog';
 import type { ModuleLevel } from '@/core/modules/hierarchy';
 import { fmtDateTime, fmtNumber, useT } from '@/core/i18n';
-import { Button } from '@/design-system';
+import { useLayoutStore } from '@/core/layout';
+import { MEMBER_SCORE_NAME } from '@/core/memberScore';
+import { Button, Icon } from '@/design-system';
 import type { Viewer } from '@/core/types';
 
 export type ModulesView = 'menu' | 'level' | 'status' | 'recent';
@@ -49,6 +55,88 @@ export function ViewByToggle({ view, onChange }: { view: ModulesView; onChange: 
   );
 }
 
+/** Nested switches: which features fold under which module (the catalog's gate), among the switches shown. */
+export function nestingOf(modules: ModuleSetting[]) {
+  const catalog = buildModuleCatalog();
+  const shown = new Set<string>(modules.map((m) => m.id));
+  const gate = new Map<string, string>(catalog.modules.filter((m) => m.gate && shown.has(m.id) && shown.has(m.gate)).map((m) => [m.id, m.gate!]));
+  const byId = new Map<string, ModuleSetting>(modules.map((m) => [m.id, m]));
+  return {
+    /** The module this switch folds under, when that module is shown too. */
+    gateOf: (id: string) => byId.get(gate.get(id) ?? ''),
+    /** The switches that fold under this one. */
+    kidsOf: (id: string) => modules.filter((m) => gate.get(m.id) === id),
+    /** Shown at the top level: not folded under another switch. */
+    isTop: (id: string) => !gate.has(id),
+  };
+}
+
+/**
+ * A module and the features that fold under it: its own row, then an arrow with "3 of 4 on" that opens and shuts the list
+ * (open to start; remembered in this browser). While the module is off its features are greyed and held as they are.
+ * `head` replaces the row for an always-on core area, which has no switch.
+ */
+export function FoldOut({ id, name, parentOn, head, kids, counted = kids, renderRow, held = false, extra }: {
+  id: string; name: string; parentOn: boolean; head: ReactNode; kids: ModuleSetting[]; renderRow: RenderRow; held?: boolean;
+  extra?: (m: ModuleSetting) => ReactNode;
+  /** The features the count is over, when only some of them are listed here (a Status column, a menu group). */
+  counted?: ModuleSetting[];
+}) {
+  const { t } = useT('admin');
+  const key = `admin-modules-fold-${id}`;
+  const open = useLayoutStore((s) => s.openGroups[key] ?? true);
+  const setOpen = useLayoutStore((s) => s.setGroupOpen);
+  const on = counted.filter((k) => k.on).length;
+  const count = t('ModulesViews.fold.count', { on: fmtNumber(on), total: fmtNumber(counted.length) });
+  const listId = `fold-${id}`;
+  return (
+    <li key={id} className="list-none" data-fold={id}>
+      {head}
+      <button type="button" aria-expanded={open} aria-controls={listId} onClick={() => setOpen(key, !open)}
+        aria-label={t('ModulesViews.fold.toggle', { name, summary: count })}
+        className="-mt-2 mb-3 inline-flex items-center gap-1.5 rounded text-sm text-muted hover:text-text">
+        <Icon name="chevron" className={clsx('size-4 shrink-0 transition-transform duration-150', open ? '' : '-rotate-90 rtl:rotate-90')} />
+        <span>{count}</span>
+      </button>
+      {open && (
+        <ul id={listId} aria-label={t('ModulesViews.featuresOf', { name })} className="ms-4 mb-2 divide-y divide-line border-s border-line ps-4 sm:ms-6">
+          {!parentOn && <li className="py-3 text-xs text-muted">{t('ModulesViews.fold.held', { parent: name })}</li>}
+          {kids.map((k) => renderRow(k, held || !parentOn, extra?.(k)))}
+        </ul>
+      )}
+    </li>
+  );
+}
+
+/**
+ * Rows for a list of switches with nesting: each module with the features in the same list folded under it. A feature
+ * whose module is listed elsewhere (another menu group or column) stays where it is, greyed and held while that module is
+ * off. `all` is every switch (for the module's state); `extra` adds to a row (its code, say); `held` holds every row.
+ */
+export function nestedRows(modules: ModuleSetting[], all: ModuleSetting[], renderRow: RenderRow, label: (m: ModuleSetting) => string,
+  opts: { held?: boolean; extra?: (m: ModuleSetting) => ReactNode; offNote?: (module: ModuleSetting) => ReactNode } = {}): ReactNode[] {
+  const nest = nestingOf(all);
+  const listed = new Set<string>(modules.map((m) => m.id));
+  return modules.filter((m) => nest.isTop(m.id) || !listed.has(nest.gateOf(m.id)?.id ?? '')).map((m) => {
+    const kids = nest.kidsOf(m.id).filter((k) => listed.has(k.id));
+    const gate = nest.gateOf(m.id);
+    const held = opts.held || Boolean(gate && !gate.on);
+    const extra = <>{opts.extra?.(m)}{gate && !gate.on && opts.offNote?.(gate)}</>;
+    return kids.length
+      ? <FoldOut key={m.id} id={m.id} name={label(m)} parentOn={m.on} kids={kids} counted={nest.kidsOf(m.id)} renderRow={renderRow} held={opts.held} extra={opts.extra}
+        head={<ul>{renderRow(m, held, extra)}</ul>} />
+      : renderRow(m, held, extra);
+  });
+}
+
+/** A switch's name as Admin shows it, and the note under a feature whose module is off. */
+export function useModuleWords() {
+  const { t } = useT('admin');
+  const label = (m: ModuleSetting) => t(`modules.${m.id}.label`, { defaultValue: m.label, name: MEMBER_SCORE_NAME });
+  const offNote = (module: ModuleSetting) => <span className="mt-0.5 block text-xs text-tungsten">{t('ModulesViews.parentOff', { parent: label(module) })}</span>;
+  return { label, offNote };
+}
+
 const Code = ({ code }: { code: string }) => <span className="ms-2 rounded border border-line px-1.5 py-0.5 align-middle font-mono text-[11px] text-muted">{code}</span>;
 
 function useCatalogRows(modules: ModuleSetting[]) {
@@ -58,29 +146,26 @@ function useCatalogRows(modules: ModuleSetting[]) {
   return { catalog, setting, meta };
 }
 
-/** Level: Core areas (no switch), Modules with their Features, Connectors, Apps, Lab. */
+/** Level: Core areas (no switch), Modules with their Features folded under them, Connectors, Apps, Lab. */
 export function LevelView({ modules, renderRow }: { modules: ModuleSetting[]; renderRow: RenderRow }) {
   const { t } = useT('admin');
   const { catalog, setting, meta } = useCatalogRows(modules);
-  const label = (id: string) => setting.get(id as CommunityModuleId)?.label ?? catalog.core.find((c) => c.id === id)?.label ?? id;
-  const childrenOf = (id: string) => catalog.modules.filter((m) => m.parent === id && m.level === 'feature');
-  const extra = (m: CatalogModule) => {
-    const parent = m.parent ? setting.get(m.parent as CommunityModuleId) : undefined;
-    return <>
-      <Code code={m.code} />
-      {parent && !parent.on && <span className="mt-0.5 block text-xs text-tungsten">{t('ModulesViews.parentOff', { parent: parent.label })}</span>}
-    </>;
-  };
+  const { label: nameOf, offNote } = useModuleWords();
+  const nest = nestingOf(modules);
+  const label = (id: string) => { const s = setting.get(id as CommunityModuleId); return s ? nameOf(s) : catalog.core.find((c) => c.id === id)?.label ?? id; };
+  /** The features listed under a module or core area (connectors, apps and lab keep their own sections). */
+  const featuresOf = (id: string) => catalog.modules.filter((m) => m.parent === id && m.level === 'feature')
+    .map((m) => setting.get(m.id as CommunityModuleId)).filter((m): m is ModuleSetting => Boolean(m));
+  const extra = (m: ModuleSetting) => <Code code={meta.get(m.id)?.code ?? m.id} />;
   const row = (m: CatalogModule): ReactNode => {
     const s = setting.get(m.id as CommunityModuleId);
     if (!s) return null;
-    const kids = childrenOf(m.id);
-    return kids.length ? (
-      <li key={m.id} className="list-none">
-        <ul>{renderRow(s, false, extra(m))}</ul>
-        <ul aria-label={t('ModulesViews.featuresOf', { name: s.label })} className="ms-4 divide-y divide-line border-s border-line ps-4 sm:ms-6">{kids.map(row)}</ul>
-      </li>
-    ) : renderRow(s, false, extra(m));
+    const gate = nest.gateOf(s.id);
+    const head = renderRow(s, Boolean(gate && !gate.on), <>{extra(s)}{gate && !gate.on && offNote(gate)}</>);
+    const kids = featuresOf(m.id);
+    return kids.length
+      ? <FoldOut key={m.id} id={m.id} name={label(m.id)} parentOn={s.on} kids={kids} renderRow={renderRow} extra={extra} head={<ul>{head}</ul>} />
+      : head;
   };
   const section = (level: ModuleLevel, body: ReactNode, count: number) => (
     <section key={level} aria-labelledby={`level-${level}`} className="mt-6">
@@ -96,14 +181,14 @@ export function LevelView({ modules, renderRow }: { modules: ModuleSetting[]; re
     <div data-view="level">
       {section('core', (
         <ul className="mt-2 divide-y divide-line">
-          {catalog.core.map((c) => (
-            <li key={c.id} className="list-none py-3">
-              <p className="font-medium">{t(`ModulesViews.core.${c.id}`, { defaultValue: label(c.id) })}<Code code={c.code} /></p>
-              {childrenOf(c.id).length > 0 && (
-                <ul aria-label={t('ModulesViews.featuresOf', { name: label(c.id) })} className="ms-4 mt-2 divide-y divide-line border-s border-line ps-4 sm:ms-6">{childrenOf(c.id).map(row)}</ul>
-              )}
-            </li>
-          ))}
+          {catalog.core.map((c) => {
+            const name = t(`ModulesViews.core.${c.id}`, { defaultValue: label(c.id) });
+            const head = <p className="py-3 font-medium">{name}<Code code={c.code} /></p>;
+            const kids = featuresOf(c.id);
+            return kids.length
+              ? <FoldOut key={c.id} id={c.id} name={name} parentOn kids={kids} renderRow={renderRow} extra={extra} head={head} />
+              : <li key={c.id} className="list-none">{head}</li>;
+          })}
         </ul>
       ), catalog.core.length)}
       {(['module', 'connector', 'app', 'lab'] as const).map((level) => {
@@ -115,17 +200,24 @@ export function LevelView({ modules, renderRow }: { modules: ModuleSetting[]; re
   );
 }
 
-/** Status: On, Off and Needs setup (a connector whose keys or settings aren't saved; it can't be turned on yet). */
+/**
+ * Status: On, Off and Needs setup (a connector whose keys or settings aren't saved; it can't be turned on yet). A feature
+ * counts as on only while its module is on too, so one switched on under a module that is off is listed under Off, held.
+ */
 export function StatusView({ modules, renderRow }: { modules: ModuleSetting[]; renderRow: RenderRow }) {
   const { t } = useT('admin');
   const { data: setup } = useQuery({ queryKey: ['module-setup'], queryFn: getModuleSetup, staleTime: 60_000 });
   const { meta } = useCatalogRows(modules);
+  const { label, offNote } = useModuleWords();
+  const nest = nestingOf(modules);
+  const effective = (m: ModuleSetting) => m.on && (nest.gateOf(m.id)?.on ?? true);
   const needs = (m: ModuleSetting) => !m.on && Boolean(setup?.has(m.id));
   const columns = [
-    { id: 'on', items: modules.filter((m) => m.on) },
-    { id: 'off', items: modules.filter((m) => !m.on && !needs(m)) },
+    { id: 'on', items: modules.filter(effective) },
+    { id: 'off', items: modules.filter((m) => !effective(m) && !needs(m)) },
     { id: 'needsSetup', items: modules.filter(needs) },
   ] as const;
+  const extra = (m: ModuleSetting) => <Code code={meta.get(m.id)?.code ?? m.id} />;
   return (
     <div data-view="status" className="mt-6 grid gap-6 md:grid-cols-3">
       {columns.map((c) => (
@@ -134,7 +226,7 @@ export function StatusView({ modules, renderRow }: { modules: ModuleSetting[]; r
             {t(`ModulesViews.status.${c.id}`)} · {fmtNumber(c.items.length)}
           </h3>
           {c.items.length ? (
-            <ul className="mt-2 divide-y divide-line">{c.items.map((m) => renderRow(m, false, <Code code={meta.get(m.id)?.code ?? m.id} />))}</ul>
+            <ul className="mt-2 divide-y divide-line">{nestedRows([...c.items], modules, renderRow, label, { extra, offNote })}</ul>
           ) : <p className="mt-2 text-sm text-muted">{t('ModulesViews.status.none')}</p>}
         </section>
       ))}

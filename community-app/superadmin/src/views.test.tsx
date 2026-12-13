@@ -7,7 +7,7 @@ import { DATA_URL } from './api';
 
 const mod = (id: string, label: string, extra: Record<string, unknown>) => ({
   id, label, description: `${label} description.`, group: 'everyday', defaultOn: true, optIn: false, level: 'module', code: 'M-' + id.toUpperCase(),
-  parent: null, on: true, set: false, effective: true, needsSetup: false, ...extra,
+  parent: null, gate: null, on: true, set: false, effective: true, needsSetup: false, ...extra,
 });
 let state: Record<string, boolean>;
 let changes: { id: string; at: string; module: string; on: boolean; actor: { id: string; name: string } | null }[];
@@ -29,7 +29,7 @@ beforeEach(() => {
       core: [{ id: 'core_signin', label: 'Sign-in', description: 'Codes.', level: 'core', code: 'K-SIGNIN' }],
       modules: [
         mod('messages', 'Messages', { on: state.messages }),
-        mod('chat_photos', 'Send photos in messages', { level: 'feature', parent: 'messages', code: 'F-CHAT-PHOTOS', on: state.chat_photos, defaultOn: false, optIn: true }),
+        mod('chat_photos', 'Send photos in messages', { level: 'feature', parent: 'messages', gate: 'messages', code: 'F-CHAT-PHOTOS', on: state.chat_photos, effective: state.chat_photos && state.messages, defaultOn: false, optIn: true }),
         mod('turnstile', 'Cloudflare Turnstile', { level: 'connector', parent: 'core_signin', code: 'C-TURNSTILE', on: state.turnstile, needsSetup: true, group: 'signin' }),
         mod('grouped_menu', 'Grouped menu', { level: 'lab', code: 'L-GROUPED-MENU', on: state.grouped_menu, group: 'menu' }),
       ],
@@ -54,21 +54,42 @@ describe('Super Admin site views', () => {
     expect(screen.getByRole('heading', { name: 'Core · 1' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Connectors · 1' })).toBeInTheDocument();
     expect(within(screen.getByRole('list', { name: 'Features of Messages' })).getByRole('switch', { name: 'Send photos in messages' })).toBeInTheDocument();
-    expect(screen.getByText(/has no effect while Messages is off/)).toBeInTheDocument();
+    expect(within(screen.getByRole('list', { name: 'Features of Messages' })).getByText(/^Messages is off, so these are off too\./)).toBeInTheDocument();
     expect(screen.getByText('K-SIGNIN')).toBeInTheDocument();
     first.unmount();
     render(<App />);
     expect(await screen.findByRole('button', { name: 'Level' })).toHaveAttribute('aria-pressed', 'true');
   });
 
-  it('Status: On / Off / Needs setup with counts', async () => {
+  it('Status: On / Off / Needs setup with counts; a feature held by its module counts as off', async () => {
     const user = userEvent.setup();
     render(<App />);
     await user.click(await screen.findByRole('button', { name: 'Status' }));
-    expect(screen.getByRole('heading', { name: 'On · 1' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Off · 2' })).toBeInTheDocument();
+    // Send photos is switched on, but Messages is off: it is listed under Off, folded under Messages.
+    expect(screen.getByRole('heading', { name: 'On · 0' })).toBeInTheDocument();
+    const off = screen.getByRole('heading', { name: 'Off · 3' }).closest('section')!;
+    expect(within(within(off).getByRole('list', { name: 'Features of Messages' })).getByRole('switch', { name: 'Send photos in messages' })).toBeChecked();
     const needs = screen.getByRole('heading', { name: 'Needs setup · 1' }).closest('section')!;
     expect(within(needs).getByRole('switch', { name: 'Cloudflare Turnstile' })).toBeInTheDocument();
+  });
+
+  it('nested switches: features fold under their module with "X of Y on"; module off holds them as set; back on restores', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const toggle = await screen.findByRole('button', { name: 'Messages features: 1 of 1 on' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    const photos = () => within(screen.getByRole('list', { name: 'Features of Messages' })).getByRole('switch', { name: 'Send photos in messages' });
+    expect(photos()).toBeDisabled();
+    expect(photos()).toBeChecked();
+    await user.click(screen.getByRole('switch', { name: 'Messages' }));
+    expect(posts).toEqual([{ path: '/admin/modules/messages', body: { on: true } }]);
+    await screen.findByRole('switch', { name: 'Messages', checked: true });
+    expect(photos()).toBeEnabled();
+    expect(photos()).toBeChecked();
+    expect(screen.queryByText(/so these are off too/)).not.toBeInTheDocument();
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('list', { name: 'Features of Messages' })).not.toBeInTheDocument();
   });
 
   it('Recently changed: who, what and when, and Undo uses the same switch route', async () => {

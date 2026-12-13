@@ -18,6 +18,7 @@ export function Modules() {
   const [pending, setPending] = useState<string | null>(null);
   const [filter, setFilter] = useState('');
   const [view, setViewState] = useState<View>(savedView);
+  const [open, setOpen] = useState<Record<string, boolean>>({});
   const setView = (v: View) => { setViewState(v); try { localStorage.setItem(VIEW_KEY, v); } catch { /* not remembered */ } };
 
   const load = async () => {
@@ -46,20 +47,23 @@ export function Modules() {
   const q = filter.trim().toLowerCase();
   const matches = (m: CatalogModule) => !q || m.id.includes(q) || m.label.toLowerCase().includes(q) || m.description.toLowerCase().includes(q) || m.code.toLowerCase().includes(q);
   const byId = new Map(catalog.modules.map((m) => [m.id, m]));
-  const row = (m: CatalogModule, children?: ReactNode) => {
-    const parent = m.parent ? byId.get(m.parent) : undefined;
+  /** Nested switches: a feature folds under its gate module; while that is off it is held (greyed, its setting kept). */
+  const gateOff = (m: CatalogModule) => Boolean(m.gate && byId.get(m.gate) && !byId.get(m.gate)!.on);
+  const row = (m: CatalogModule, children?: ReactNode, underOffParent = false) => {
+    const gate = m.gate ? byId.get(m.gate) : undefined;
+    const held = gateOff(m);
     return (
       <li key={m.id}>
-        <div className="item">
+        <div className={held ? 'item held' : 'item'}>
           <div className="text">
             <p className="label">{m.label} <code>{m.code}</code></p>
             <p className="muted" id={`d-${m.id}`}>{m.description}</p>
             <p className="muted small">Default: {m.defaultOn ? 'on' : 'off (opt-in)'}{m.set ? '' : ' · not set yet'}{m.needsSetup ? ' · needs setup' : ''}
-              {parent && !parent.on ? ` · has no effect while ${parent.label} is off` : ''}</p>
+              {gate && held && !underOffParent ? ` · off while ${gate.label} is off (its own setting is kept)` : ''}</p>
           </div>
           <label className="switch">
             <input type="checkbox" role="switch" aria-label={m.label} aria-describedby={`d-${m.id}`} checked={m.on}
-              disabled={pending !== null} onChange={(e) => void flip(m.id, e.target.checked)} />
+              disabled={pending !== null || held} onChange={(e) => void flip(m.id, e.target.checked)} />
             <span>{m.on ? 'On' : 'Off'}</span>
           </label>
         </div>
@@ -67,9 +71,38 @@ export function Modules() {
       </li>
     );
   };
-  const features = (parentId: string, name: string) => {
+  /**
+   * The features listed under a module or core area, folding open and shut with an arrow and "3 of 4 on" (the count is
+   * over all its features). While the module is off they are greyed and held.
+   */
+  const fold = (id: string, name: string, parentOn: boolean, kids: CatalogModule[], all: CatalogModule[] = kids) => {
+    if (!kids.length) return null;
+    const isOpen = open[id] ?? true;
+    const count = `${all.filter((k) => k.on).length} of ${all.length} on`;
+    return <>
+      <button type="button" className="fold" aria-expanded={isOpen} aria-controls={`fold-${id}`} aria-label={`${name} features: ${count}`}
+        onClick={() => setOpen((o) => ({ ...o, [id]: !isOpen }))}>
+        <span className="arrow" aria-hidden="true">▾</span>{count}
+      </button>
+      {isOpen && (
+        <ul className="children" id={`fold-${id}`} aria-label={`Features of ${name}`}>
+          {!parentOn && <li className="muted small">{name} is off, so these are off too. Each keeps its own setting for when {name} is back on.</li>}
+          {kids.map((k) => row(k, undefined, true))}
+        </ul>
+      )}
+    </>;
+  };
+  /** Rows for a list: each module with the listed features that fold under it; a feature whose module is listed elsewhere stays put. */
+  const nested = (items: CatalogModule[]) => {
+    const listed = new Set(items.map((m) => m.id));
+    return items.filter((m) => !m.gate || !listed.has(m.gate)).map((m) => {
+      const kids = items.filter((k) => k.gate === m.id);
+      return row(m, fold(m.id, m.label, m.on, kids, catalog.modules.filter((k) => k.gate === m.id)));
+    });
+  };
+  const features = (parentId: string, name: string, parentOn = true) => {
     const kids = catalog.modules.filter((m) => m.parent === parentId && m.level === 'feature' && matches(m));
-    return kids.length ? <ul className="children" aria-label={`Features of ${name}`}>{kids.map((k) => row(k, features(k.id, k.label)))}</ul> : null;
+    return fold(parentId, name, parentOn, kids, catalog.modules.filter((m) => m.parent === parentId && m.level === 'feature'));
   };
 
   let body: ReactNode;
@@ -77,7 +110,7 @@ export function Modules() {
     const groups = [...catalog.groups, ...Object.entries(EXTRA_GROUPS).map(([id, label]) => ({ id, label }))];
     body = groups.map((g) => {
       const items = catalog.modules.filter((m) => m.group === g.id && matches(m));
-      return items.length ? <div key={g.id} className="card"><h3>{g.label}</h3><ul>{items.map((m) => row(m))}</ul></div> : null;
+      return items.length ? <div key={g.id} className="card"><h3>{g.label}</h3><ul>{nested(items)}</ul></div> : null;
     });
   } else if (view === 'level') {
     const levels = (['module', 'connector', 'app', 'lab'] as const);
@@ -89,14 +122,15 @@ export function Modules() {
       </div>
       {levels.map((level) => {
         const items = catalog.modules.filter((m) => m.level === level && (matches(m) || catalog.modules.some((k) => k.parent === m.id && matches(k))));
-        return items.length ? <div key={level} className="card"><h3>{LEVEL_NAMES[level]} · {items.length}</h3><ul>{items.map((m) => row(m, features(m.id, m.label)))}</ul></div> : null;
+        return items.length ? <div key={level} className="card"><h3>{LEVEL_NAMES[level]} · {items.length}</h3><ul>{items.map((m) => row(m, features(m.id, m.label, m.on)))}</ul></div> : null;
       })}
     </>;
   } else if (view === 'status') {
     const needs = (m: CatalogModule) => !m.on && m.needsSetup;
     const cols = [
-      { id: 'on', label: 'On', items: catalog.modules.filter((m) => m.on) },
-      { id: 'off', label: 'Off', items: catalog.modules.filter((m) => !m.on && !needs(m)) },
+      // A feature counts as on only while its module is on too (effective), so one held by its module is under Off.
+      { id: 'on', label: 'On', items: catalog.modules.filter((m) => m.on && !gateOff(m)) },
+      { id: 'off', label: 'Off', items: catalog.modules.filter((m) => (!m.on || gateOff(m)) && !needs(m)) },
       { id: 'needs', label: 'Needs setup', items: catalog.modules.filter(needs) },
     ].map((c) => ({ ...c, items: c.items.filter(matches) }));
     body = (
@@ -104,7 +138,7 @@ export function Modules() {
         {cols.map((c) => (
           <section key={c.id} className="card" aria-labelledby={`st-${c.id}`}>
             <h3 id={`st-${c.id}`}>{c.label} · {c.items.length}</h3>
-            {c.items.length ? <ul>{c.items.map((m) => row(m))}</ul> : <p className="muted">None.</p>}
+            {c.items.length ? <ul>{nested(c.items)}</ul> : <p className="muted">None.</p>}
           </section>
         ))}
       </div>

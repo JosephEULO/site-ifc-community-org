@@ -237,6 +237,11 @@
     },
     "featuresOf": "Recursos de {{name}}",
     "parentOff": "Não tem efeito enquanto {{parent}} estiver desligado.",
+    "fold": {
+      "count": "{{on}} de {{total}} ativadas",
+      "toggle": "Recursos de {{name}}: {{summary}}",
+      "held": "{{parent}} está desativado, então estes também. Cada um mantém sua configuração para quando {{parent}} voltar a ser ativado."
+    },
     "status": {
       "on": "Ligado",
       "off": "Desligado",

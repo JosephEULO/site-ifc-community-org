@@ -15,6 +15,7 @@ import { auditStatement } from '../audit.js';
 import { demoOn } from '../profiles.js';
 import { byIds } from '../posts.js';
 import { Problems, btrim, chars } from '../rules/profile.js';
+import { gateOpen } from '../modules.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -245,7 +246,8 @@ const SCREENSHOT = /^bug\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(webp|png|jpg)$/;
  *  Worker stored as post images in the reporter's own folder (post-images/{reporter}/{file}). */
 const MAX_SHOTS = 3;
 const shotPath = (owner, p) => typeof p === 'string' && p.startsWith(`${owner}/`) && /^[0-9a-f-]{36}\/[A-Za-z0-9_-]{8,64}\.(webp|gif|png|jpg|jpeg)$/.test(p);
-const screenshotsOn = async (env) => (await env.DB.prepare("select enabled from community_modules where id = 'bug_screenshots'").first())?.enabled === 1;
+const screenshotsOn = async (env) => (await env.DB.prepare("select enabled from community_modules where id = 'bug_screenshots'").first())?.enabled === 1
+  && (await gateOpen(env, 'bug_screenshots'));
 
 /** public.file_bug_report, as a member files it (the helper's path waits for the helper to move): answers the id. */
 async function fileBug({ env, actor, request }) {

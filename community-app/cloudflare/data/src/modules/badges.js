@@ -12,6 +12,7 @@ import { anyone, member } from '../policies.js';
 import { json, readJson, nowIso } from '../http.js';
 import { seesFullProfile } from '../profiles.js';
 import { computeMemberScore } from './extras.js';
+import { gateOpen } from '../modules.js';
 
 /** Every badge, in the order the app shows them. Luminary, the top badge, comes last. */
 export const BADGES = ['profile_ready', 'first_post', 'ten_comments', 'first_connection', 'first_project', 'joined_crew',
@@ -19,9 +20,11 @@ export const BADGES = ['profile_ready', 'first_post', 'ten_comments', 'first_con
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: [message] }, status);
 /** private.module_on: a missing row means on. */
-const moduleOn = async (env, id) => ((await env.DB.prepare('select enabled from community_modules where id = ?1').bind(id).first())?.enabled ?? 1) === 1;
+const moduleOn = async (env, id) => ((await env.DB.prepare('select enabled from community_modules where id = ?1').bind(id).first())?.enabled ?? 1) === 1
+  && (await gateOpen(env, id));
 /** Luminary's own switch: a missing row means off, like the app's MODULES_OFF_BY_DEFAULT. */
-const luminaryOn = async (env) => (await env.DB.prepare("select enabled from community_modules where id = 'luminary_badge'").first())?.enabled === 1;
+const luminaryOn = async (env) => (await env.DB.prepare("select enabled from community_modules where id = 'luminary_badge'").first())?.enabled === 1
+  && (await gateOpen(env, 'luminary_badge'));
 
 /** private.counts_as_person */
 async function countsAsPerson(env, id) {
