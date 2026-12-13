@@ -1225,6 +1225,18 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": "chapters"
     },
     {
+      "id": "chapter_elections",
+      "label": "Chapter elections",
+      "description": "Chapter leadership by election. Applications for a role stay open 7 days and you mark who is eligible. One eligible candidate gets the role; two are offered to co-produce, and if either declines, the chapter votes; three or more go to a vote. Voting lasts 7 days, is secret and is open to active chapter members whose accounts are at least 30 days old, candidates included. You confirm the result; a tie or fewer than 3 votes comes back to you. You can change these numbers in Admin, Chapters. Off: you pick among applicants. Needs Chapter leadership on. Starts off.",
+      "group": "rooms_events",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-CHAPTER-ELECTIONS",
+      "parent": "chapters",
+      "gate": "chapters"
+    },
+    {
       "id": "independent_crews",
       "label": "Indie crews",
       "description": "Standing teams of members who make projects and film challenges together. Members are listed by the role they take on in the crew; the Producer leads, a Co-lead has the same powers and a Guest joins for one project or challenge. Any member can ask to start a crew; it shows only once you approve it in Admin, Crews, which makes its private group. Each crew lists its members’ gear, its locations, resources and props, and a shared calendar. A crew types where it’s based, or works remotely; it has no chapter. Discover shows crews near a member (by the city on their profile, never device location) and crews looking for people like them. Off: only you see crews; nothing is deleted. Starts off.",

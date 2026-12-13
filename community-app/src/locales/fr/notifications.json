@@ -92,6 +92,9 @@
     "chapterCallOthers": "Votre antenne a ouvert les rôles de Producteur·rice des événements, de la communication et des défis : partant·e ?",
     "chapterRoleApproved": "Vous êtes maintenant {{title}} de votre antenne.",
     "chapterRoleDeclined": "Votre candidature pour {{title}} n’a pas été retenue cette fois.",
-    "chapterRoleRenew": "Votre mandat de {{title}} se termine le {{date}}. Postulez à nouveau pour le renouveler."
+    "chapterRoleRenew": "Votre mandat de {{title}} se termine le {{date}}. Postulez à nouveau pour le renouveler.",
+    "chapterVoteOpen": "Le vote pour {{title}} est ouvert dans votre antenne. Votre vote est secret.",
+    "chapterVoteRemind": "Le vote pour {{title}} dans votre antenne ferme dans un jour.",
+    "chapterRoleOffer": "On vous propose de coproduire comme {{title}} de votre antenne. Répondez sur la page de l’antenne."
   }
 }

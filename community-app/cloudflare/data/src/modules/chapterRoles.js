@@ -19,6 +19,7 @@ import { Problems, btrim, chars } from '../rules/profile.js';
 import { viewerOf, byIds } from '../posts.js';
 import { gateOpen } from '../modules.js';
 import { canSee, canTakePart, chaptersOn, giveSpaceStatements, isCoordinator, loadChapter, takeSpaceStatements } from './chapters.js';
+import { advanceOpenings, attachApplication, chapterElectionsOn, decidedByElection, roleBeingDecided } from './chapterElections.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -30,7 +31,7 @@ const DAY = 86400e3;
 
 export const ROLES = Object.freeze(['chapter', 'events', 'outreach', 'challenge']);
 /** The agreement members accept to apply (docs/chapters/leadership-agreement.md, the owner's draft to review). */
-export const AGREEMENT_VERSION = '2026-12-13-draft';
+export const AGREEMENT_VERSION = '2026-12-13-draft.2';
 
 /** Both switches start off: on only when their row says so, and while chapters is on. */
 export async function chapterRolesOn(env) {
@@ -46,9 +47,10 @@ export async function roleSettings(env) {
   return (await env.DB.prepare('select * from chapter_role_settings where id = 1').first()) ?? {
     title_chapter: 'Chapter Producer', title_events: 'Events Producer', title_outreach: 'Outreach Producer', title_challenge: 'Challenge Producer',
     call_producer_at: 15, call_others_at: 30, term_months: 6, per_role: 2, remind_days: 30,
+    apply_days: 7, vote_days: 7, voter_min_age_days: 30, min_votes: 3,
   };
 }
-const titleOf = (s, role) => s[`title_${role}`];
+export const titleOf = (s, role) => s[`title_${role}`];
 
 /** Members of the chapter active in the last 90 days (see the top of this file). */
 export async function activeMembers(env, chapterId, at = new Date()) {
@@ -63,7 +65,7 @@ export async function activeMembers(env, chapterId, at = new Date()) {
 }
 
 /** Who holds each role now: the Chapter Producer from chapter_coordinators (with its term when it has one), the others from chapter_roles. */
-async function holders(env, chapterId) {
+export async function holders(env, chapterId) {
   const [coords, terms] = await Promise.all([
     env.DB.prepare('select profile_id from chapter_coordinators where chapter_id = ?1 order by added_at').bind(chapterId).all(),
     env.DB.prepare('select profile_id, role, ends_at from chapter_roles where chapter_id = ?1 and ended_at is null').bind(chapterId).all(),
@@ -116,7 +118,7 @@ async function leadership({ env, actor, params }) {
   return run(async () => {
     const v = await viewerOf(env, actor);
     const c = await visibleChapter(env, v, params.id);
-    const [s, held, calls] = await Promise.all([roleSettings(env), holders(env, c.id), checkLeadershipCalls(env, c.id)]);
+    const [s, held, calls, elections] = await Promise.all([roleSettings(env), holders(env, c.id), checkLeadershipCalls(env, c.id), chapterElectionsOn(env)]);
     const mine = v.signedIn
       ? (await env.DB.prepare("select id, role, status, created_at from chapter_role_applications where chapter_id = ?1 and profile_id = ?2 and status = 'pending'").bind(c.id, v.id).all()).results
       : [];
@@ -130,6 +132,8 @@ async function leadership({ env, actor, params }) {
       pending: mine,
       can_apply: joined && !v.gone && !v.isAi,
       agreement: AGREEMENT_VERSION,
+      // Chapter elections (chapterElections.js): the panel shows the ballot and the candidates' agreement point.
+      elections,
     });
   });
 }
@@ -156,6 +160,8 @@ async function apply({ env, actor, params, request }) {
     const held = await holders(env, c.id);
     if (held[role].some((h) => h.profile_id === v.id)) refuse('You already hold this role.');
     const s = await roleSettings(env);
+    // Elections (chapter_elections): while a role is past applying (an offer, a vote, a decision), new applications wait.
+    if (await roleBeingDecided(env, c.id, role)) refuse('This role is being decided right now. You can apply when it opens again.');
     if (await env.DB.prepare("select 1 from chapter_role_applications where chapter_id = ?1 and profile_id = ?2 and role = ?3 and status = 'pending'").bind(c.id, v.id, role).first()) {
       refuse('You’ve already applied. The Super Admin will answer.');
     }
@@ -166,6 +172,7 @@ async function apply({ env, actor, params, request }) {
         values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?8)`).bind(id, c.id, v.id, role, why, availability, AGREEMENT_VERSION, now),
       auditStatement(env, v.id, 'site', `Applied to be ${titleOf(s, role)} of the ${c.name} chapter`, { kind: 'chapter', target: c.id, detail: { application: id } }),
     ]);
+    await attachApplication(env, c.id, role, id);
     return json(id);
   });
 }
@@ -210,6 +217,8 @@ async function applications({ env }) {
     id: a.id, chapter_id: a.chapter_id, chapter_name: a.chapter_name, chapter_slug: a.chapter_slug, role: a.role, title: titleOf(s, a.role),
     profile_id: a.profile_id, name: people.get(a.profile_id)?.display_name ?? null, handle: people.get(a.profile_id)?.handle ?? null,
     why: a.why, availability: a.availability, agreement: a.agreement, status: a.status, created_at: a.created_at, decided_at: a.decided_at,
+    // Chapter elections: an application in an opening is made eligible, not approved.
+    opening_id: a.opening_id ?? null, eligible: Boolean(a.eligible_at),
   })));
 }
 
@@ -228,6 +237,7 @@ async function decide({ env, actor, params, request }) {
     const a = isId(params.id) ? await env.DB.prepare('select * from chapter_role_applications where id = ?1').bind(params.id).first() : null;
     if (!a) refuse('That application isn’t here.');
     if (a.status !== 'pending') refuse('That application was already answered.');
+    if (approve && (await decidedByElection(env, a))) refuse('This role is filled by election: mark them eligible instead.');
     const c = await loadChapter(env, a.chapter_id);
     const s = await roleSettings(env);
     const title = titleOf(s, a.role);
@@ -245,20 +255,28 @@ async function decide({ env, actor, params, request }) {
     const held = await holders(env, c.id);
     if (held[a.role].some((h) => h.profile_id === a.profile_id)) refuse('They already hold this role.');
     if (held[a.role].length >= s.per_role) refuse(`${title} already has ${s.per_role} people. Someone has to step down first.`);
-    const ends = new Date(Date.now() + s.term_months * 30.44 * DAY).toISOString();
-    const out = [
-      answered, notice,
-      env.DB.prepare('insert into chapter_roles (id, chapter_id, profile_id, role, started_at, ends_at, granted_by) values (?1, ?2, ?3, ?4, ?5, ?6, ?7)')
-        .bind(crypto.randomUUID(), c.id, a.profile_id, a.role, now, ends, v.id),
-    ];
-    if (a.role === 'chapter' && !(await isCoordinator(env, c.id, a.profile_id))) {
-      out.push(env.DB.prepare('insert or ignore into chapter_coordinators (chapter_id, profile_id, added_at) values (?1, ?2, ?3)').bind(c.id, a.profile_id, now));
-      out.push(...(await giveSpaceStatements(env, c.id, c.space_id, a.profile_id)));
-    }
+    const { ends, statements } = await grantStatements(env, c, a.profile_id, a.role, v.id, s);
+    const out = [answered, notice, ...statements];
     out.push(auditStatement(env, v.id, 'site', `Approved ${who.display_name} as ${title} of the ${c.name} chapter`, { kind: 'chapter', target: c.id, detail: { application: a.id, until: ends } }));
     await env.DB.batch(out);
     return json(true);
   });
+}
+
+/**
+ * The statements that give a member a role for one term: the term row, and for the Chapter Producer the coordinator role
+ * with its Room moderation. Used by approving (here) and by elections (chapterElections.js).
+ */
+export async function grantStatements(env, c, profileId, role, actorId, s) {
+  const now = nowIso();
+  const ends = new Date(Date.now() + s.term_months * 30.44 * DAY).toISOString();
+  const statements = [env.DB.prepare('insert into chapter_roles (id, chapter_id, profile_id, role, started_at, ends_at, granted_by) values (?1, ?2, ?3, ?4, ?5, ?6, ?7)')
+    .bind(crypto.randomUUID(), c.id, profileId, role, now, ends, actorId)];
+  if (role === 'chapter' && !(await isCoordinator(env, c.id, profileId))) {
+    statements.push(env.DB.prepare('insert or ignore into chapter_coordinators (chapter_id, profile_id, added_at) values (?1, ?2, ?3)').bind(c.id, profileId, now));
+    statements.push(...(await giveSpaceStatements(env, c.id, c.space_id, profileId)));
+  }
+  return { ends, statements };
 }
 
 /** GET/PUT /admin/chapter-leadership/settings: titles, thresholds, term, cap and reminder (the Super Admin). */
@@ -286,12 +304,17 @@ async function putSettings({ env, actor, request }) {
     num('term_months', 1, 36, 'Terms are 1 to 36 months.');
     num('per_role', 1, 5, 'Each role can have 1 to 5 people.');
     num('remind_days', 1, 180, 'Reminders go 1 to 180 days before a term ends.');
+    num('apply_days', 1, 60, 'Applications stay open 1 to 60 days.');
+    num('vote_days', 1, 60, 'Voting lasts 1 to 60 days.');
+    num('voter_min_age_days', 0, 365, 'Voters’ accounts need to be 0 to 365 days old.');
+    num('min_votes', 1, 1000, 'The fewest votes for a result is 1 to 1000.');
     if (problems.length) throw new Problems([...new Set(problems)]);
     await env.DB.batch([
       env.DB.prepare(`update chapter_role_settings set title_chapter = ?1, title_events = ?2, title_outreach = ?3, title_challenge = ?4, call_producer_at = ?5,
-        call_others_at = ?6, term_months = ?7, per_role = ?8, remind_days = ?9, updated_at = ?10, updated_by = ?11 where id = 1`)
+        call_others_at = ?6, term_months = ?7, per_role = ?8, remind_days = ?9, updated_at = ?10, updated_by = ?11, apply_days = ?12, vote_days = ?13,
+        voter_min_age_days = ?14, min_votes = ?15 where id = 1`)
         .bind(next.title_chapter, next.title_events, next.title_outreach, next.title_challenge, next.call_producer_at, next.call_others_at, next.term_months,
-          next.per_role, next.remind_days, nowIso(), actor.id),
+          next.per_role, next.remind_days, nowIso(), actor.id, next.apply_days ?? 7, next.vote_days ?? 7, next.voter_min_age_days ?? 30, next.min_votes ?? 3),
       auditStatement(env, actor.id, 'settings', 'Changed the chapter leadership settings', { before: s, after: next }),
     ]);
     return json(true);
@@ -326,6 +349,7 @@ export async function runChapterRoles(env, at = new Date()) {
   }
   const { results: open } = await env.DB.prepare('select id from chapters where archived_at is null and is_open = 1').all();
   for (const c of open) await checkLeadershipCalls(env, c.id, at);
+  await advanceOpenings(env, at);
   return { status: 200, body: { reminded: due.length, ended: over.length } };
 }
 

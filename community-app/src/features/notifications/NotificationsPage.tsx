@@ -53,6 +53,10 @@ export function notificationText(n: AppNotification): string {
       const [what = '', role = 'chapter', date = ''] = (n.detail ?? '').split(':');
       const title = tr(`chapters:Leadership.titles.${role}`);
       if (what === 'approved') return t('chapterRoleApproved', { title });
+      // Chapter elections: voting opened, a reminder a day before it closes, an offer to co-produce.
+      if (what === 'vote_open') return t('chapterVoteOpen', { title });
+      if (what === 'vote_remind') return t('chapterVoteRemind', { title });
+      if (what === 'offer') return t('chapterRoleOffer', { title });
       if (what === 'renew') return t('chapterRoleRenew', { title, date: date ? fmtDate(date, { month: 'long', day: 'numeric', year: 'numeric' }) : '' });
       return t('chapterRoleDeclined', { title });
     }

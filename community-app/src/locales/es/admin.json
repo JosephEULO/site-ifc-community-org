@@ -783,6 +783,10 @@
     "profile_banner_v2": {
       "label": "Nuevo banner de perfil",
       "description": "Un banner nuevo en la parte superior de cada perfil: la imagen del banner con una capa oscura, la foto como un cuadrado redondeado con borde dorado (y el punto verde mientras está en línea, si lo muestra), su nombre, el año en que se unió, sus roles y su ciudad y estado como enlaces (al capítulo de ese lugar cuando un capítulo activo lo cubre; si no, a los miembros de allí), una insignia destacada con «+N insignias» para el resto, y sus enlaces como pequeños iconos de marca, empezando por su tarjeta de miembro IFC. Todo lo demás está en un menú ⋯: los miembros cambian, recortan y oscurecen su propio banner y foto y eligen ahí su insignia destacada; los visitantes solo tienen Compartir y Copiar enlace. Desactivado: el banner anterior, sin cambios. Empieza desactivado."
+    },
+    "chapter_elections": {
+      "label": "Elecciones de capítulo",
+      "description": "Liderazgo de capítulos por elección. Las solicitudes para un rol quedan abiertas 7 días y tú marcas quién es elegible. Si hay una candidatura elegible, recibe el rol; si hay dos, se les ofrece coproducir, y si alguien no acepta, el capítulo vota; con tres o más, se vota. La votación dura 7 días, es secreta y está abierta a miembros activos del capítulo con cuentas de al menos 30 días, incluidas las candidaturas. Tú confirmas el resultado; un empate o menos de 3 votos vuelve a ti. Puedes cambiar estos números en Admin, Capítulos. Apagado: tú eliges entre las solicitudes. Necesita Liderazgo de capítulos encendido. Empieza apagado."
     }
   },
   "spaceModules": {

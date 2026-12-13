@@ -11,7 +11,7 @@ import type * as Mock from './mockChapters';
 import type { ChapterGap } from './directory';
 import {
   CHAPTER_LANGUAGES, CHAPTER_MODULE_IDS, LEADERSHIP_ROLES, NO_PLACEMENT, areaProblems, chapterProblems, chapterStill,
-  type Chapter, type ChapterAccess, type LeadershipApplication, type LeadershipRole, type LeadershipSettings, type ChapterArea, type ChapterDetail, type ChapterDraft, type ChapterLanguage,
+  type Chapter, type ChapterAccess, type ElectionState, type LeadershipOfferKind, type LeadershipApplication, type LeadershipRole, type LeadershipSettings, type ChapterArea, type ChapterDetail, type ChapterDraft, type ChapterLanguage,
 } from './types';
 
 const id = (s: string) => encodeURIComponent(s);
@@ -156,14 +156,14 @@ export const createChapterRooms: typeof Mock.createChapterRooms = async () => {
 // Chapter leadership (cloudflare/data/src/modules/chapterRoles.js) ------------------------------------------------------
 
 interface LeadershipRow { roles: { role: LeadershipRole; title: string; holders: { profile_id: string; ends_at: string | null }[]; max: number; call: boolean }[];
-  pending: { id: string; role: LeadershipRole }[]; can_apply: boolean; agreement: string }
+  pending: { id: string; role: LeadershipRole }[]; can_apply: boolean; agreement: string; elections?: boolean }
 /** The Chapter leadership panel; null while the switch is off (or the chapter isn't there for the reader). */
 export const getChapterLeadership: typeof Mock.getChapterLeadership = async (_claimed, chapterId) => {
   const r = await call<LeadershipRow>(`/chapters/${id(chapterId)}/leadership`);
   if (!r.ok || !r.value) return null;
   return {
     roles: r.value.roles.map((x) => ({ role: x.role, title: x.title, max: x.max, call: Boolean(x.call), holders: x.holders.map((h) => ({ profileId: h.profile_id, endsAt: h.ends_at })) })),
-    pending: r.value.pending ?? [], canApply: Boolean(r.value.can_apply), agreement: r.value.agreement,
+    pending: r.value.pending ?? [], canApply: Boolean(r.value.can_apply), agreement: r.value.agreement, elections: Boolean(r.value.elections),
   };
 };
 export const applyForChapterRole: typeof Mock.applyForChapterRole = async (_claimed, chapterId, input) => {
@@ -173,25 +173,61 @@ export const applyForChapterRole: typeof Mock.applyForChapterRole = async (_clai
 export const stepDownFromChapterRole: typeof Mock.stepDownFromChapterRole = async (_claimed, chapterId, role) =>
   done(await call(`/chapters/${id(chapterId)}/leadership/${id(role)}/step-down`, { body: {} }));
 type AppRow = { id: string; chapter_id: string; chapter_name: string; chapter_slug: string; role: LeadershipRole; title: string; profile_id: string;
-  name: string | null; handle: string | null; why: string; availability: string; status: LeadershipApplication['status']; created_at: string };
+  name: string | null; handle: string | null; why: string; availability: string; status: LeadershipApplication['status']; created_at: string;
+  opening_id?: string | null; eligible?: boolean };
 /** The Super Admin's queue of applications (the data service refuses everyone else). */
 export const listLeadershipApplications: typeof Mock.listLeadershipApplications = async () => {
   const r = await call<AppRow[]>('/admin/chapter-leadership/applications');
   return r.ok && Array.isArray(r.value) ? r.value.map((a) => ({ id: a.id, chapterId: a.chapter_id, chapterName: a.chapter_name, chapterSlug: a.chapter_slug, role: a.role,
-    title: a.title, profileId: a.profile_id, name: a.name, handle: a.handle, why: a.why, availability: a.availability, status: a.status, createdAt: a.created_at })) : [];
+    title: a.title, profileId: a.profile_id, name: a.name, handle: a.handle, why: a.why, availability: a.availability, status: a.status, createdAt: a.created_at,
+    openingId: a.opening_id ?? null, eligible: Boolean(a.eligible) })) : [];
 };
 export const decideLeadershipApplication: typeof Mock.decideLeadershipApplication = async (_claimed, applicationId, approve) =>
   done(await call(`/admin/chapter-leadership/applications/${id(applicationId)}/decide`, { body: { approve } }));
-type SettingsRow = Record<`title_${LeadershipRole}`, string> & { call_producer_at: number; call_others_at: number; term_months: number; per_role: number; remind_days: number };
+type SettingsRow = Record<`title_${LeadershipRole}`, string> & { call_producer_at: number; call_others_at: number; term_months: number; per_role: number; remind_days: number;
+  apply_days?: number; vote_days?: number; voter_min_age_days?: number; min_votes?: number };
 export const getLeadershipSettings: typeof Mock.getLeadershipSettings = async () => {
   const r = await call<SettingsRow>('/admin/chapter-leadership/settings');
   if (!r.ok || !r.value) return null;
   const v = r.value;
   return { titles: Object.fromEntries(LEADERSHIP_ROLES.map((x) => [x, v[`title_${x}`]])) as LeadershipSettings['titles'],
-    callProducerAt: v.call_producer_at, callOthersAt: v.call_others_at, termMonths: v.term_months, perRole: v.per_role, remindDays: v.remind_days };
+    callProducerAt: v.call_producer_at, callOthersAt: v.call_others_at, termMonths: v.term_months, perRole: v.per_role, remindDays: v.remind_days,
+    applyDays: v.apply_days ?? 7, voteDays: v.vote_days ?? 7, voterMinAgeDays: v.voter_min_age_days ?? 30, minVotes: v.min_votes ?? 3 };
 };
 export const saveLeadershipSettings: typeof Mock.saveLeadershipSettings = async (_claimed, s) =>
   done(await call('/admin/chapter-leadership/settings', { method: 'PUT', body: {
     ...Object.fromEntries(LEADERSHIP_ROLES.map((x) => [`title_${x}`, s.titles[x].trim()])),
     call_producer_at: s.callProducerAt, call_others_at: s.callOthersAt, term_months: s.termMonths, per_role: s.perRole, remind_days: s.remindDays,
+    apply_days: s.applyDays, vote_days: s.voteDays, voter_min_age_days: s.voterMinAgeDays, min_votes: s.minVotes,
   } }));
+
+// Chapter elections (cloudflare/data/src/modules/chapterElections.js) ----------------------------------------------------
+
+type ElectionRow = { id: string; role: LeadershipRole; title: string; state: ElectionState; applications_close_at: string; voting_closes_at: string | null;
+  ballot: { application_id: string; name: string; craft: string | null; why: string }[]; can_vote: boolean; has_voted: boolean; my_offer: LeadershipOfferKind | null };
+/** The chapter's live openings: the ballot while voting, and the reader's own offer to answer. Empty while the switch is off. */
+export const getChapterElections: typeof Mock.getChapterElections = async (_claimed, chapterId) => {
+  const r = await call<ElectionRow[]>(`/chapters/${id(chapterId)}/leadership/elections`);
+  return r.ok && Array.isArray(r.value) ? r.value.map((o) => ({ id: o.id, role: o.role, title: o.title, state: o.state, applicationsCloseAt: o.applications_close_at,
+    votingClosesAt: o.voting_closes_at, ballot: o.ballot.map((b) => ({ applicationId: b.application_id, name: b.name, craft: b.craft, why: b.why })),
+    canVote: Boolean(o.can_vote), hasVoted: Boolean(o.has_voted), myOffer: o.my_offer ?? null })) : [];
+};
+export const voteInElection: typeof Mock.voteInElection = async (_claimed, chapterId, openingId, applicationId) =>
+  done(await call(`/chapters/${id(chapterId)}/leadership/elections/${id(openingId)}/vote`, { body: { application: applicationId } }));
+export const answerLeadershipOffer: typeof Mock.answerLeadershipOffer = async (_claimed, chapterId, openingId, accept) =>
+  done(await call(`/chapters/${id(chapterId)}/leadership/offers/${id(openingId)}`, { body: { accept } }));
+export const markLeadershipEligible: typeof Mock.markLeadershipEligible = async (_claimed, applicationId, eligible) =>
+  done(await call(`/admin/chapter-leadership/applications/${id(applicationId)}/eligible`, { body: { eligible } }));
+type OpeningRow = { id: string; chapter_id: string; chapter_name: string; chapter_slug: string; role: LeadershipRole; title: string; state: ElectionState;
+  outcome: string | null; applications_close_at: string; voting_closes_at: string | null; winner_application: string | null; votes_cast: number | null;
+  candidates: { application_id: string; name: string; status: LeadershipApplication['status']; eligible: boolean; votes: number | null }[] };
+/** The Super Admin's openings (the data service refuses everyone else). */
+export const listElectionOpenings: typeof Mock.listElectionOpenings = async () => {
+  const r = await call<OpeningRow[]>('/admin/chapter-leadership/openings');
+  return r.ok && Array.isArray(r.value) ? r.value.map((o) => ({ id: o.id, chapterId: o.chapter_id, chapterName: o.chapter_name, chapterSlug: o.chapter_slug,
+    role: o.role, title: o.title, state: o.state, outcome: o.outcome, applicationsCloseAt: o.applications_close_at, votingClosesAt: o.voting_closes_at,
+    winnerApplication: o.winner_application, votesCast: o.votes_cast ?? null,
+    candidates: o.candidates.map((c) => ({ applicationId: c.application_id, name: c.name, status: c.status, eligible: Boolean(c.eligible), votes: c.votes ?? null })) })) : [];
+};
+export const confirmElection: typeof Mock.confirmElection = async (_claimed, openingId, applicationId) =>
+  done(await call(`/admin/chapter-leadership/openings/${id(openingId)}/confirm`, { body: { application: applicationId } }));

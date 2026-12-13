@@ -107,18 +107,47 @@ export interface LeadershipRoleState {
   /** "This chapter is looking for a Chapter Producer — step in?": the threshold is reached and nobody holds the role. */
   call: boolean;
 }
-export interface ChapterLeadership { roles: LeadershipRoleState[]; pending: { id: string; role: LeadershipRole }[]; canApply: boolean; agreement: string }
+export interface ChapterLeadership {
+  roles: LeadershipRoleState[]; pending: { id: string; role: LeadershipRole }[]; canApply: boolean; agreement: string;
+  /** Chapter elections are on (switch chapter_elections): roles are filled by eligibility, offers and a secret vote. */
+  elections: boolean;
+}
 export interface LeadershipApplicationInput { role: LeadershipRole; why: string; availability: string; agreed: boolean }
 export interface LeadershipApplication {
   id: string; chapterId: string; chapterName: string; chapterSlug: string; role: LeadershipRole; title: string; profileId: string;
   name: string | null; handle: string | null; why: string; availability: string; status: 'pending' | 'approved' | 'declined' | 'withdrawn'; createdAt: string;
+  /** Chapter elections: the opening the application is in (it is made eligible rather than approved), and whether it is. */
+  openingId: string | null; eligible: boolean;
 }
 export interface LeadershipSettings {
   titles: Record<LeadershipRole, string>; callProducerAt: number; callOthersAt: number; termMonths: number; perRole: number; remindDays: number;
+  /** Chapter elections: days applications stay open, days voting lasts, how old a voter's account must be, and the fewest votes that decide. */
+  applyDays: number; voteDays: number; voterMinAgeDays: number; minVotes: number;
 }
 export const DEFAULT_LEADERSHIP_SETTINGS: LeadershipSettings = {
   titles: { ...DEFAULT_ROLE_TITLES }, callProducerAt: 15, callOthersAt: 30, termMonths: 6, perRole: 2, remindDays: 30,
+  applyDays: 7, voteDays: 7, voterMinAgeDays: 30, minVotes: 3,
 };
+
+// Chapter elections (switch chapter_elections; cloudflare/data/src/modules/chapterElections.js) ---------------------------
+
+export type ElectionState = 'applying' | 'offer' | 'voting' | 'confirm' | 'deciding' | 'done';
+/** An offer to co-produce: two eligible candidates ('pre'), a tie ('tie'), or the runner-up after the result ('runner_up'). */
+export type LeadershipOfferKind = 'pre' | 'tie' | 'runner_up';
+/** A live opening as a chapter member sees it. The ballot carries no counts, and nothing anywhere says who voted for whom. */
+export interface ChapterElection {
+  id: string; role: LeadershipRole; title: string; state: ElectionState; applicationsCloseAt: string; votingClosesAt: string | null;
+  ballot: { applicationId: string; name: string; craft: string | null; why: string }[];
+  canVote: boolean; hasVoted: boolean; myOffer: LeadershipOfferKind | null;
+}
+/** An opening as the Super Admin sees it: candidates, and each one's count only once voting has closed. */
+export interface ElectionOpening {
+  id: string; chapterId: string; chapterName: string; chapterSlug: string; role: LeadershipRole; title: string; state: ElectionState;
+  outcome: string | null; applicationsCloseAt: string; votingClosesAt: string | null; winnerApplication: string | null;
+  /** How many have voted so far, while voting (a number only). */
+  votesCast: number | null;
+  candidates: { applicationId: string; name: string; status: LeadershipApplication['status']; eligible: boolean; votes: number | null }[];
+}
 
 export interface ChapterDetail extends Chapter {
   /** Members who joined, as the viewer may see them (none for visitors). */
