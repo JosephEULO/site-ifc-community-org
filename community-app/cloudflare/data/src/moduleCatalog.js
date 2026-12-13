@@ -1141,6 +1141,30 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": null
     },
     {
+      "id": "chapter_directory",
+      "label": "Chapter directory by place",
+      "description": "The Chapters page as a directory by place: country, then state or region, then the chapters there, worked out from each chapter’s areas in Admin, Chapters. A chapter that covers a whole country or a whole state is listed as its countrywide or statewide chapter, and its page lists the local chapters inside it; a city chapter shows where it sits (United States › New Jersey). Nothing to link by hand. Off: the plain list of chapters, as before. Starts on.",
+      "group": "rooms_events",
+      "defaultOn": true,
+      "optIn": false,
+      "level": "feature",
+      "code": "F-CHAPTER-DIRECTORY",
+      "parent": "chapters",
+      "gate": "chapters"
+    },
+    {
+      "id": "chapter_gap_hints",
+      "label": "No chapter yet hints",
+      "description": "For you and chapter coordinators only, never shown to members: the places with the most members and no chapter yet (top 10), as counts, never names. Members who hide their location aren’t counted. Starts off.",
+      "group": "rooms_events",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-CHAPTER-GAP-HINTS",
+      "parent": "chapters",
+      "gate": "chapters"
+    },
+    {
       "id": "independent_crews",
       "label": "Indie crews",
       "description": "Standing teams of members who make projects and film challenges together. Members are listed by the role they take on in the crew; the Producer leads, a Co-lead has the same powers and a Guest joins for one project or challenge. Any member can ask to start a crew; it shows only once you approve it in Admin, Crews, which makes its private group. Each crew lists its members’ gear, its locations, resources and props, and a shared calendar. A crew types where it’s based, or works remotely; it has no chapter. Discover shows crews near a member (by the city on their profile, never device location) and crews looking for people like them. Off: only you see crews; nothing is deleted. Starts off.",

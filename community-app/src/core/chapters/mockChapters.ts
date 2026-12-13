@@ -3,12 +3,15 @@ import { t } from '@/core/i18n';
 import { adminStore, spaceStore } from '../api/adminStore';
 import { store } from '../api/store';
 import { placeForChapters } from '../location/mockLocation';
+import { foldText } from '../location/places';
+import { settingsFor, useSettingsStore } from '../settings/settingsStore';
+import type { ChapterGap } from './directory';
 import { seedAreasFor } from './seedAreas';
 import type { WriteResult } from '../profile/schema';
 import type { MockStill, Viewer } from '../types';
 import {
   CHAPTER_MODULE_IDS, areaLabel, areaProblems, canEditChapterPage, canInviteToChapter, canJoinChapter, canManageChapters, canSeeChapter,
-  chapterProblems, chapterStill, takesPartIn,
+  chapterProblems, chapterStill, placeInArea, takesPartIn,
   type Chapter, type ChapterAccess, type ChapterArea, type ChapterDetail, type ChapterDraft, type ChapterLanguage, type ChapterModuleId,
 } from './types';
 
@@ -287,4 +290,28 @@ export async function chaptersOf(v: Viewer, profileId: string): Promise<string[]
   if (!v.member || !shown(profileId)) return [];
   const visible = new Set((await listChapters(v)).map((c) => c.id));
   return members.filter((m) => m.profileId === profileId && visible.has(m.chapterId)).map((m) => m.chapterId);
+}
+
+/**
+ * "No chapter yet" (switch chapter_gap_hints, off to start): per city, how many members' places no chapter covers, top
+ * 10, counts only. The Super Admin and chapter coordinators only; members who hide their location aren't counted. The
+ * data service's GET /chapters/gaps does the same.
+ */
+export async function listChapterGaps(v: Viewer): Promise<ChapterGap[]> {
+  if (!adminStore.isModuleOn('chapter_gap_hints')) return [];
+  const me = v.member?.id;
+  if (!canManageChapters(v) && !(me && on() && coordinators.some((c) => c.profileId === me))) return [];
+  const areas = rows.flatMap((r) => r.areas);
+  const byMember = useSettingsStore.getState().byMember;
+  const groups = new Map<string, ChapterGap>();
+  for (const m of store.all()) {
+    if (m.deletedAt || m.isAi || !settingsFor(byMember, m.id).privacy.showLocation) continue;
+    const place = placeForChapters(m.id);
+    if (!place || placeInArea(place, areas)) continue;
+    const key = [place.countryCode, foldText(place.region), foldText(place.city)].join('|');
+    const g = groups.get(key) ?? { countryCode: place.countryCode, region: place.region.trim(), city: place.city.trim(), members: 0 };
+    g.members++;
+    groups.set(key, g);
+  }
+  return [...groups.values()].sort((a, b) => b.members - a.members || `${a.countryCode}${a.region}${a.city}`.localeCompare(`${b.countryCode}${b.region}${b.city}`)).slice(0, 10);
 }

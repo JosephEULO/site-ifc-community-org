@@ -106,5 +106,19 @@
     "heldOut": "The Super Admin keeps them out of this chapter.",
     "invitedNote": "{{name}} can now take part in the {{chapter}} chapter.",
     "revokedNote": "{{name}}’s invite to the {{chapter}} chapter is taken back."
-  }
+  },
+  "countrywide": "Countrywide chapter",
+  "regional": "Statewide chapter",
+  "placesLabel": "Chapters by place",
+  "regionLabel": "Chapters in {{name}}",
+  "unplaced": "More chapters",
+  "localHere": "Local chapters here",
+  "localHereLabel": "Local chapters in {{name}}",
+  "trailNav": "Where this chapter is",
+  "openTag": "Open",
+  "gapsTitle": "No chapter yet",
+  "gapsIntro": "Places with the most members and no chapter covering them. Only you and chapter coordinators see this. Members who hide their location aren’t counted.",
+  "gapsNone": "Every member’s place is covered by a chapter.",
+  "gapsMembers_one": "{{n}} member",
+  "gapsMembers_other": "{{n}} members"
 }
