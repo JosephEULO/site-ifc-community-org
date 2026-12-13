@@ -4,6 +4,7 @@
 // migrations it relies on), with the same refusal words. Everything here but reading the switches is Super Admin only.
 // There are no passwords on Cloudflare: members sign in with an emailed code, Google or Facebook, so an invited member
 // simply signs in with the address the Super Admin gave, and "send a reset link" is refused plainly.
+import { MODULE_CATALOG } from '../moduleCatalog.js';
 import { anyone, superAdmin } from '../policies.js';
 import { serviceModuleReady } from './services.js';
 import { json, readJson, nowIso } from '../http.js';
@@ -52,6 +53,20 @@ async function adminSpaceRows(env, ids, withCount = true) {
 async function moduleSwitches({ env }) {
   const { results } = await env.DB.prepare('select id, enabled from community_modules order by id').all();
   return json(results.map((r) => ({ id: r.id, enabled: r.enabled === 1 })));
+}
+
+/**
+ * The module catalog for the Super Admin site (superadmin.theindiefilmcollective.org): every switch with its label,
+ * description, group and default, and whether it is on now (its row, or the default when there is none). Generated
+ * from the app's definitions (src/moduleCatalog.js, `pnpm gen:modules`), so both Super Admin screens list the same.
+ */
+async function moduleCatalog({ env }) {
+  const { results } = await env.DB.prepare('select id, enabled from community_modules').all();
+  const rows = new Map(results.map((r) => [r.id, r.enabled === 1]));
+  return json({
+    groups: MODULE_CATALOG.groups,
+    modules: MODULE_CATALOG.modules.map((m) => ({ ...m, on: rows.has(m.id) ? rows.get(m.id) : m.defaultOn, set: rows.has(m.id) })),
+  });
 }
 
 /** private.service_module_keys and the words of private.guard_service_module. */
@@ -622,6 +637,7 @@ async function viewAsEnd({ env, actor, request }) {
 
 export const adminRoutes = [
   { method: 'GET', path: '/modules', module: 'admin', allow: anyone, handler: moduleSwitches },
+  { method: 'GET', path: '/admin/modules/catalog', module: 'admin', allow: superAdmin, handler: moduleCatalog },
   { method: 'GET', path: '/admin/settings', module: 'admin', allow: superAdmin, handler: adminSettings },
   { method: 'POST', path: '/admin/modules/:id', module: 'admin', allow: superAdmin, handler: setCommunityModule },
   { method: 'GET', path: '/module-access', module: 'admin', allow: anyone, handler: moduleAccessRules },

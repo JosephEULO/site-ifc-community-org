@@ -20,6 +20,9 @@ const REAL_SITES = [
   'https://card.theindiefilmcollective.org',
   'https://festivals.theindiefilmcollective.org',
 ];
+/** The separate Super Admin site (Dec 13): production only, never staging. */
+const SUPERADMIN = 'https://superadmin.theindiefilmcollective.org';
+const SITES = { staging: REAL_SITES, production: [...REAL_SITES, SUPERADMIN] };
 const isPreviewOrLocal = (o) => /\.pages\.dev$/i.test(new URL(o).hostname) || /^(localhost|127\.0\.0\.1)$/i.test(new URL(o).hostname) || !o.startsWith('https://');
 
 const data = read('../wrangler.jsonc');
@@ -29,7 +32,7 @@ for (const envName of ['staging', 'production']) {
   test(`data ${envName}: ALLOWED_ORIGINS is exactly the real sites (no pages.dev, no localhost)`, () => {
     const origins = list(data.env[envName].vars.ALLOWED_ORIGINS);
     assert.deepEqual(origins.filter(isPreviewOrLocal), []);
-    assert.deepEqual([...origins].sort(), [...REAL_SITES].sort());
+    assert.deepEqual([...origins].sort(), [...SITES[envName]].sort());
   });
 
   test(`data ${envName}: a pages.dev or localhost address gets no CORS and no sign-in hand-off`, () => {
@@ -39,12 +42,19 @@ for (const envName of ['staging', 'production']) {
       assert.deepEqual(corsHeaders(new Request('https://api.test/health', { headers: { Origin: bad } }), env), {}, bad);
       assert.equal(allowedRedirect(env, `${bad}/auth/callback`), null, bad);
     }
-    for (const good of REAL_SITES) {
+    for (const good of SITES[envName]) {
       assert.equal(corsHeaders(new Request('https://api.test/health', { headers: { Origin: good } }), env)['Access-Control-Allow-Origin'], good);
       assert.equal(allowedRedirect(env, `${good}/auth/callback`), `${good}/auth/callback`);
     }
   });
 }
+
+test('superadmin.: allowed (CORS, sign-in hand-offs, passkeys) in production only, never in staging', () => {
+  assert.ok(list(data.env.production.vars.ALLOWED_ORIGINS).includes(SUPERADMIN));
+  assert.ok(!list(data.env.staging.vars.ALLOWED_ORIGINS).includes(SUPERADMIN));
+  assert.deepEqual(list(data.env.production.vars.PASSKEY_ORIGINS), ['https://community.theindiefilmcollective.org', SUPERADMIN]);
+  assert.deepEqual(list(data.env.staging.vars.PASSKEY_ORIGINS), ['https://community.theindiefilmcollective.org']);
+});
 
 test('media staging and production: APP_ORIGINS is the community only', () => {
   for (const vars of [media.vars, media.env.production.vars]) {

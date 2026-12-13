@@ -14,8 +14,8 @@ This PR only adds configuration. Nothing in it deploys anything or touches Cloud
 | Deploy | `.github/workflows/deploy-production.yml` | manual, sha must be on main, environment `production` limited to branch `main`; enabled 2026-12-12 (Phase 1) |
 
 ## Data Worker variables (`env.production.vars`)
-- `ALLOWED_ORIGINS`: `community.`, `www.`, the apex, `studio.`, `card.` and `festivals.` (all `https://`). No `*.pages.dev`, no localhost (audit M1).
-- `APP_ORIGIN` and `PASSKEY_ORIGINS`: `https://community.theindiefilmcollective.org`. `PASSKEY_RP_ID`: `theindiefilmcollective.org` (unchanged, so member passkeys keep working).
+- `ALLOWED_ORIGINS`: `community.`, `www.`, the apex, `studio.`, `card.`, `festivals.` and (since Dec 13, production only) `superadmin.`, the separate Super Admin site (all `https://`). No `*.pages.dev`, no localhost (audit M1).
+- `APP_ORIGIN`: `https://community.theindiefilmcollective.org`. `PASSKEY_ORIGINS`: the community and `https://superadmin.theindiefilmcollective.org`. `PASSKEY_RP_ID`: `theindiefilmcollective.org` (unchanged, so member passkeys keep working).
 - Callbacks: `AUTH_CALLBACK_URL`, `FACEBOOK_CALLBACK_URL` and `APPLE_CALLBACK_URL`, all on `https://api.theindiefilmcollective.org/auth/...`. `PUBLIC_URL` is `https://api.theindiefilmcollective.org`.
 - `DAILY_UPKEEP=on` since cutover (M5: tested on the rehearsal, where the one-time run removed 0). `SIGNIN_TEST_PAGE=off`.
 - **`MAINTENANCE_MODE=off` (the Phase 1 lock is lifted).** The write-pause was on through Phase 1 and the rehearsal, so the empty production database refused every write until the member data was imported. Cutover (G3) happened on 2026-12-12; production now takes writes. The setting is changed only by a reviewed PR, never in the dashboard.
