@@ -1,13 +1,39 @@
-# Checks for the Indie Film Collective app (community-app/). Runs on every push to a feature
-# branch and on pull requests. Nothing here deploys anything.
+# Checks for the Indie Film Collective app (community-app/) on pull requests. Nothing here deploys anything.
+#
+# Sized to stay inside the free 2,000 Actions minutes a month (2026-12-13). Measured: about 205 PR runs a month, and
+# the full suites take 13-16 billed minutes a run, so full suites on every push would need about 3,000 minutes.
+# So, by default, each push gets QUICK checks:
+#   - types, the production-style build, a dry-run bundle of the data Worker, and only the test files the PR itself
+#     adds or changes (app and data Worker);
+#   - a few minutes a run.
+# The FULL suites (all app tests, all data Worker tests) run:
+#   - when the PR has the label `full-tests` (adding the label starts a run);
+#   - on a manual run of this workflow (Run workflow, pick the branch);
+#   - always before production, in the Cloudflare release builds (community-app/scripts/release/RELEASE.md), which
+#     use Cloudflare's free build minutes, not these.
+# Also:
+#   - pull requests only (no separate push run), and not while a PR is a draft;
+#   - a newer push to the same PR cancels the run still going;
+#   - docs-only changes (*.md, docs/) do not run it.
+# The old Supabase jobs (PostgreSQL access rules, local Supabase stack) moved to supabase-legacy.yml, manual only.
 name: community-app
 
 on:
-  push:
-    branches: ['feature/**']
-    paths: ['community-app/**', '.github/workflows/community-app.yml']
   pull_request:
-    paths: ['community-app/**', '.github/workflows/community-app.yml']
+    types: [opened, synchronize, reopened, ready_for_review, labeled]
+    paths:
+      - 'community-app/**'
+      - '!community-app/**/*.md'
+      - '!community-app/docs/**'
+      - '.github/workflows/community-app.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: community-app-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
 
 defaults:
   run:
@@ -16,75 +42,91 @@ defaults:
 jobs:
   app:
     name: Types, app tests and build
+    # Skip drafts, and skip label events other than adding full-tests.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (!github.event.pull_request.draft &&
+       (github.event.action != 'labeled' || github.event.label.name == 'full-tests'))
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v6
-      - uses: pnpm/action-setup@v5
         with:
-          version: 10.28.0
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 22
-          cache: pnpm
-          cache-dependency-path: community-app/pnpm-lock.yaml
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm typecheck
-      - run: pnpm test
-      - run: pnpm build
-
-  database:
-    name: Database access rules (PostgreSQL 16)
-    runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:16
+          fetch-depth: 0
+      - name: What to run
+        id: parts
         env:
-          POSTGRES_PASSWORD: postgres
-        ports: ['5432:5432']
-        options: >-
-          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
-    env:
-      DATABASE_URL: postgresql://postgres:postgres@localhost:5432
-    steps:
-      - uses: actions/checkout@v6
+          BASE: ${{ github.event.pull_request.base.sha }}
+          FULL: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-tests') }}
+        run: |
+          if [ "$FULL" = true ]; then
+            { echo "full=true"; echo "app=true"; echo "data=true"; } >> "$GITHUB_OUTPUT"
+            echo "full suites"; exit 0
+          fi
+          # Filter into variables (no grep -q at the end of a pipe: with pipefail an early exit can read as no match).
+          changed=$(git diff --name-only --diff-filter=d "$BASE" HEAD)
+          code=$(printf '%s\n' "$changed" | grep '^community-app/' | grep -vE '\.md$|^community-app/docs/' || true)
+          wf=$(printf '%s\n' "$changed" | grep -x '.github/workflows/community-app.yml' || true)
+          app_files=$(printf '%s\n' "$code" | grep -v '^community-app/cloudflare/data/' || true)
+          data_files=$(printf '%s\n' "$code" | grep '^community-app/cloudflare/data/' || true)
+          # Test files this PR adds or changes, relative to their package.
+          app_tests=$(printf '%s\n' "$app_files" | grep -E '\.test\.(ts|tsx)$' | grep -v '^community-app/supabase/tests/' | sed 's|^community-app/||' | tr '\n' ' ' || true)
+          data_tests=$(printf '%s\n' "$data_files" | grep -E '^community-app/cloudflare/data/test/.*\.test\.mjs$' | sed 's|^community-app/cloudflare/data/||' | tr '\n' ' ' || true)
+          app=false; data=false
+          if [ -n "$wf" ] || [ -n "$app_files" ]; then app=true; fi
+          if [ -n "$wf" ] || [ -n "$data_files" ]; then data=true; fi
+          { echo "full=false"; echo "app=$app"; echo "data=$data"; echo "app_tests=$app_tests"; echo "data_tests=$data_tests"; } >> "$GITHUB_OUTPUT"
+          echo "quick checks: app=$app (tests: ${app_tests:-none}), data Worker tests: ${data_tests:-none}"
       - uses: pnpm/action-setup@v5
+        if: steps.parts.outputs.app == 'true'
         with:
           version: 10.28.0
       - uses: actions/setup-node@v6
         with:
           node-version: 22
-          cache: pnpm
-          cache-dependency-path: community-app/pnpm-lock.yaml
-      - run: pnpm install --frozen-lockfile
-      # Migrations plus every access-rule test, and the undo steps.
-      - run: pnpm test:db
-
-  supabase-local:
-    name: Same tests on a local Supabase stack
-    runs-on: ubuntu-latest
-    # Not blocking until its first green run: the plain PostgreSQL job above is the required check.
-    continue-on-error: true
-    steps:
-      - uses: actions/checkout@v6
-      - uses: supabase/setup-cli@v2
-        with:
-          version: latest
-      - uses: pnpm/action-setup@v5
-        with:
-          version: 10.28.0
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 22
-          cache: pnpm
-          cache-dependency-path: community-app/pnpm-lock.yaml
-      - run: pnpm install --frozen-lockfile
-      - run: supabase db start
-      # The access-rule tests only: the backup test needs a second database and pg_dump matching
-      # the stack's Postgres version, which the plain PostgreSQL job covers. media.test.ts runs the
-      # storage rules against Supabase's real storage schema (the plain job uses a stand-in).
-      # lab.test.ts runs the Lab guards (the only way into Indie Film Lab) on the real stack too.
-      - run: pnpm test:db supabase/tests/access.test.ts supabase/tests/content.test.ts supabase/tests/media.test.ts supabase/tests/lab.test.ts
+          cache: ${{ steps.parts.outputs.app == 'true' && 'pnpm' || 'npm' }}
+          cache-dependency-path: ${{ steps.parts.outputs.app == 'true' && 'community-app/pnpm-lock.yaml' || 'community-app/cloudflare/data/package-lock.json' }}
+      - name: App install
+        if: steps.parts.outputs.app == 'true'
+        run: pnpm install --frozen-lockfile
+      - name: Types
+        if: steps.parts.outputs.app == 'true'
+        run: pnpm typecheck
+      - name: App tests (all)
+        if: steps.parts.outputs.app == 'true' && steps.parts.outputs.full == 'true'
+        run: pnpm test
+      - name: App tests (the test files this PR changed)
+        if: steps.parts.outputs.app == 'true' && steps.parts.outputs.full != 'true' && steps.parts.outputs.app_tests != ''
         env:
-          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:54322
-          TEST_DB: postgres
-          SKIP_APPLY: '1'
+          CHANGED_TESTS: ${{ steps.parts.outputs.app_tests }}
+        run: |
+          read -ra files <<< "$CHANGED_TESTS"
+          pnpm exec vitest run "${files[@]}"
+      - name: Build
+        if: steps.parts.outputs.app == 'true'
+        run: pnpm build
+      - name: Data Worker install
+        if: steps.parts.outputs.data == 'true'
+        working-directory: community-app/cloudflare/data
+        run: npm ci --no-audit --no-fund
+      - name: Data Worker bundles for production (dry run, nothing deployed)
+        if: steps.parts.outputs.data == 'true'
+        working-directory: community-app/cloudflare/data
+        env:
+          WRANGLER_SEND_METRICS: "false"
+        run: npx wrangler deploy --dry-run --env production --outdir "$RUNNER_TEMP/data-bundle"
+      - name: Data Worker tests (all; local runtime and local D1 only)
+        if: steps.parts.outputs.data == 'true' && steps.parts.outputs.full == 'true'
+        working-directory: community-app/cloudflare/data
+        # The same files as npm test, two at a time (Node runs one at a time on a 2-core runner).
+        run: |
+          read -ra files <<< "$(node -e 'process.stdout.write(require("./package.json").scripts.test.replace(/^node --test /, ""))')"
+          node --test --test-concurrency=2 "${files[@]}"
+      - name: Data Worker tests (the test files this PR changed)
+        if: steps.parts.outputs.data == 'true' && steps.parts.outputs.full != 'true' && steps.parts.outputs.data_tests != ''
+        working-directory: community-app/cloudflare/data
+        env:
+          CHANGED_TESTS: ${{ steps.parts.outputs.data_tests }}
+        run: |
+          read -ra files <<< "$CHANGED_TESTS"
+          node --test --test-concurrency=2 "${files[@]}"

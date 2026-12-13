@@ -6,7 +6,7 @@
 # ("Owner setup"), including pasting the real ifc-community-prod database_id into cloudflare/data/wrangler.jsonc.
 #
 # What a run does: checks that the given 40-hex sha is exactly the checked-out commit and is on main; refuses while the
-# production database_id is still the placeholder; runs the app and data Worker tests; builds the app with the
+# production database_id is still the placeholder; runs the app and data Worker tests only with run_tests; builds the app with the
 # production settings below and refuses if the bundle names a Supabase host; then deploys ifc-data-prod, ifc-media-prod
 # and the Pages project ifc-community-prod. There is NO database migration or data import step: the production schema
 # and data are loaded by the separate, owner-approved import (Phase 2), never by this workflow.
@@ -16,6 +16,12 @@
 #   CLOUDFLARE_ACCOUNT_ID  the Cloudflare account id
 # Worker secrets are not passed through GitHub: AUTH_SECRET and MEDIA_SIGNING_KEY are generated here once and never
 # printed; BREVO_API_KEY, FACEBOOK_APP_SECRET and GOOGLE_CLIENT_SECRET are set by the owner on ifc-data-prod.
+#
+# 2026-12-13: production releases now run on Cloudflare Workers Builds (community-app/scripts/release/RELEASE.md),
+# which run the app and data Worker suites before deploying. This workflow is the FALLBACK for when Cloudflare builds
+# are unavailable. It no longer runs the suites by default, so a release never runs them twice; set run_tests when the
+# commit has not passed a Cloudflare release build (or its PR checks) already. Its building and deploying steps are
+# unchanged.
 name: deploy-production
 
 on:
@@ -25,6 +31,11 @@ on:
         description: 'Full 40-character commit SHA on main to deploy'
         required: true
         type: string
+      run_tests:
+        description: 'Run the app and data Worker test suites first (about 25 minutes). Leave off if this commit already passed a Cloudflare release build.'
+        required: false
+        type: boolean
+        default: false
 
 concurrency:
   group: deploy-production
@@ -73,13 +84,17 @@ jobs:
           node-version: 22
           cache: pnpm
           cache-dependency-path: community-app/pnpm-lock.yaml
-      - name: App install, types and tests
+      - name: App install
+        working-directory: community-app
+        run: pnpm install --frozen-lockfile
+      - name: App types and tests (only with run_tests)
+        if: inputs.run_tests
         working-directory: community-app
         run: |
-          pnpm install --frozen-lockfile
           pnpm typecheck
           pnpm test
-      - name: Data Worker tests (local runtime and local D1 only)
+      - name: Data Worker tests (only with run_tests; local runtime and local D1 only)
+        if: inputs.run_tests
         working-directory: community-app/cloudflare/data
         run: |
           npm ci
@@ -109,7 +124,11 @@ jobs:
       - name: Make the production sign-in secret once (never printed)
         working-directory: community-app/cloudflare/data
         run: |
-          if $WRANGLER secret list --env production --format json | grep -q '"AUTH_SECRET"'; then
+          # A failed or unreadable listing stops here: it must never be read as "missing" and replace the live secret.
+          list=$($WRANGLER secret list --env production --format json) || { echo "::error::could not list the production secrets; AUTH_SECRET left unchanged"; exit 1; }
+          names=$(printf '%s' "$list" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const a=JSON.parse(s);if(!Array.isArray(a))throw 1;for(const x of a){if(!x||typeof x.name!=="string")throw 1;console.log(x.name)}})') \
+            || { echo "::error::could not read the production secret list; AUTH_SECRET left unchanged"; exit 1; }
+          if printf '%s\n' "$names" | grep -qx AUTH_SECRET; then
             echo "AUTH_SECRET already set"
           else
             openssl rand -base64 48 | tr -d '\n' | $WRANGLER secret put AUTH_SECRET --env production
@@ -119,7 +138,13 @@ jobs:
         working-directory: community-app/cloudflare/media
         run: |
           $WRANGLER deploy --env production
-          if ! $WRANGLER secret list --env production | grep -q '"MEDIA_SIGNING_KEY"'; then
+          # A failed or unreadable listing stops here: it must never be read as "missing" and replace the live secret.
+          list=$($WRANGLER secret list --env production --format json) || { echo "::error::could not list the production secrets; MEDIA_SIGNING_KEY left unchanged"; exit 1; }
+          names=$(printf '%s' "$list" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const a=JSON.parse(s);if(!Array.isArray(a))throw 1;for(const x of a){if(!x||typeof x.name!=="string")throw 1;console.log(x.name)}})') \
+            || { echo "::error::could not read the production secret list; MEDIA_SIGNING_KEY left unchanged"; exit 1; }
+          if printf '%s\n' "$names" | grep -qx MEDIA_SIGNING_KEY; then
+            echo "MEDIA_SIGNING_KEY already set"
+          else
             openssl rand -base64 48 | tr -d '\n' | $WRANGLER secret put MEDIA_SIGNING_KEY --env production
           fi
 
