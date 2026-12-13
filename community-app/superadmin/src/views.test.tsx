@@ -1,5 +1,5 @@
 /** The Super Admin site's four views over the catalog: Menu group, Level, Status, Recently changed with Undo. */
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
@@ -30,6 +30,7 @@ beforeEach(() => {
       modules: [
         mod('messages', 'Messages', { on: state.messages }),
         mod('chat_photos', 'Send photos in messages', { level: 'feature', parent: 'messages', gate: 'messages', code: 'F-CHAT-PHOTOS', on: state.chat_photos, effective: state.chat_photos && state.messages, defaultOn: false, optIn: true }),
+        ...('read_receipts' in state ? [mod('read_receipts', 'Read receipts', { level: 'feature', parent: 'messages', gate: 'messages', code: 'F-READ-RECEIPTS', on: state.read_receipts })] : []),
         mod('turnstile', 'Cloudflare Turnstile', { level: 'connector', parent: 'core_signin', code: 'C-TURNSTILE', on: state.turnstile, needsSetup: true, group: 'signin' }),
         mod('grouped_menu', 'Grouped menu', { level: 'lab', code: 'L-GROUPED-MENU', on: state.grouped_menu, group: 'menu' }),
       ],
@@ -90,6 +91,50 @@ describe('Super Admin site views', () => {
     await user.click(toggle);
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryByRole('list', { name: 'Features of Messages' })).not.toBeInTheDocument();
+  });
+
+  it('Not on: every switch not in effect, with why, level, group and who turned it off; sorted; Turn on', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(await screen.findByRole('button', { name: 'Not on (4)' }));
+    const list = await screen.findByRole('list', { name: 'Not on' });
+    const rows = within(list).getAllByRole('listitem');
+    expect(rows.map((r) => r.querySelector('.label')!.textContent)).toEqual([
+      'Cloudflare Turnstile C-TURNSTILE', 'Messages M-MESSAGES', 'Grouped menu L-GROUPED-MENU', 'Send photos in messages F-CHAT-PHOTOS',
+    ]);
+    expect(rows[0]).toHaveTextContent('Needs setup (keys missing)');
+    expect(within(rows[0]!).queryByRole('button')).not.toBeInTheDocument();
+    expect(rows[1]).toHaveTextContent('Switched off');
+    expect(rows[1]).toHaveTextContent('Module · Everyday');
+    expect(rows[1]).toHaveTextContent('Turned off by Test Admin');
+    expect(rows[3]).toHaveTextContent('Off because Messages is off');
+
+    await user.click(within(rows[2]!).getByRole('button', { name: 'Turn on Grouped menu' }));
+    expect(posts).toEqual([{ path: '/admin/modules/grouped_menu', body: { on: true } }]);
+    expect(await screen.findByRole('button', { name: 'Not on (3)' })).toBeInTheDocument();
+  });
+
+  it('Not on: a held feature turns its module on, after naming the others that come back', async () => {
+    state.read_receipts = true;
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(await screen.findByRole('button', { name: /^Not on \(\d+\)$/ }));
+    const row = within(await screen.findByRole('list', { name: 'Not on' })).getByText('Send photos in messages', { exact: false }).closest('li')!;
+    await user.click(within(row).getByRole('button', { name: 'Turn on Messages' }));
+    const confirm = within(row).getByRole('group', { name: 'Turn on Messages?' });
+    expect(confirm).toHaveTextContent('Turning on Messages also brings back: Read receipts.');
+    expect(posts).toEqual([]);
+    await user.click(within(confirm).getByRole('button', { name: 'Turn on Messages' }));
+    expect(posts).toEqual([{ path: '/admin/modules/messages', body: { on: true } }]);
+    await waitFor(() => expect(screen.queryByText('Off because Messages is off')).not.toBeInTheDocument());
+  });
+
+  it('Not on: "Everything is on." when nothing is off', async () => {
+    state = { messages: true, chat_photos: true, turnstile: true, grouped_menu: true };
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(await screen.findByRole('button', { name: 'Not on (0)' }));
+    expect(screen.getByText('Everything is on.')).toBeInTheDocument();
   });
 
   it('Recently changed: who, what and when, and Undo uses the same switch route', async () => {

@@ -209,7 +209,8 @@
       "menu": "Grupo del menú",
       "level": "Nivel",
       "status": "Estado",
-      "recent": "Cambios recientes"
+      "recent": "Cambios recientes",
+      "notOn": "Sin activar"
     },
     "levels": {
       "core": "Base",
@@ -237,6 +238,28 @@
     },
     "featuresOf": "Funciones de {{name}}",
     "parentOff": "No tiene efecto mientras {{parent}} esté desactivado.",
+    "notOn": {
+      "tab": "Sin activar ({{n}})",
+      "empty": "Todo está activado.",
+      "needsSetup": "Falta configurar (faltan claves)",
+      "switchedOff": "Desactivado",
+      "parentOff": "Desactivado porque {{parent}} está desactivado",
+      "by": "Lo desactivó {{who}}",
+      "turnOn": "Activar",
+      "turnOnLabel": "Activar {{module}}",
+      "turnOnParent": "Activar {{parent}}",
+      "confirmLabel": "¿Activar {{parent}}?",
+      "confirmOthers": "Al activar {{parent}} también vuelven: {{others}}.",
+      "confirmAlone": "Al activar {{parent}} vuelve esto.",
+      "cancel": "Cancelar",
+      "level": {
+        "module": "Módulo",
+        "feature": "Función",
+        "connector": "Conector",
+        "app": "App",
+        "lab": "Lab"
+      }
+    },
     "fold": {
       "count": "{{on}} de {{total}} activadas",
       "toggle": "Funciones de {{name}}: {{summary}}",

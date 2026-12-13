@@ -2,10 +2,14 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { loadCatalog, loadChanges, setModule, type Catalog, type CatalogModule, type Level, type ModuleChange } from './api';
 
 /** The same four views as Admin, Modules in the community app, over the catalog. */
-type View = 'menu' | 'level' | 'status' | 'recent';
+type View = 'menu' | 'level' | 'status' | 'recent' | 'notOn';
 const VIEWS: { id: View; label: string }[] = [
   { id: 'menu', label: 'Menu group' }, { id: 'level', label: 'Level' }, { id: 'status', label: 'Status' }, { id: 'recent', label: 'Recently changed' },
+  { id: 'notOn', label: 'Not on' },
 ];
+const LEVEL_ONE: Record<Exclude<Level, 'core'>, string> = { module: 'Module', feature: 'Feature', connector: 'Connector', app: 'App', lab: 'Lab' };
+type NotOnReason = 'needsSetup' | 'switchedOff' | 'parentOff';
+const REASON_ORDER: NotOnReason[] = ['needsSetup', 'switchedOff', 'parentOff'];
 const LEVEL_NAMES: Record<Level, string> = { core: 'Core', module: 'Modules', feature: 'Features', connector: 'Connectors', app: 'Apps', lab: 'Lab' };
 const EXTRA_GROUPS: Record<string, string> = { group_switches: 'Group switches', menu: 'Menu' };
 const VIEW_KEY = 'ifc.superadmin.modulesView';
@@ -32,7 +36,8 @@ export function Modules() {
     setChanges(r.value);
   };
   useEffect(() => { void load(); }, []);
-  useEffect(() => { if (view === 'recent') void loadRecent(); }, [view]);
+  useEffect(() => { if (view === 'recent' || view === 'notOn') void loadRecent(); }, [view]);
+  const [confirming, setConfirming] = useState<string | null>(null);
 
   async function flip(id: string, on: boolean) {
     setPending(id); setProblem(null);
@@ -40,7 +45,7 @@ export function Modules() {
     setPending(null);
     if (!r.ok) return setProblem(r.message);
     await load();
-    if (view === 'recent') await loadRecent();
+    if (view === 'recent' || view === 'notOn') await loadRecent();
   }
 
   if (!catalog) return problem ? <p role="alert" className="error">{problem}</p> : <p role="status" className="muted">Loading modules…</p>;
@@ -105,6 +110,11 @@ export function Modules() {
     return fold(parentId, name, parentOn, kids, catalog.modules.filter((m) => m.parent === parentId && m.level === 'feature'));
   };
 
+  /** Every switch not in effect, and why: needs setup, then switched off, then off because its module is off. */
+  const notOn = catalog.modules.flatMap((m): { m: CatalogModule; reason: NotOnReason }[] =>
+    !m.on ? [{ m, reason: m.needsSetup ? 'needsSetup' : 'switchedOff' }] : gateOff(m) ? [{ m, reason: 'parentOff' }] : [])
+    .sort((a, b) => REASON_ORDER.indexOf(a.reason) - REASON_ORDER.indexOf(b.reason));
+
   let body: ReactNode;
   if (view === 'menu') {
     const groups = [...catalog.groups, ...Object.entries(EXTRA_GROUPS).map(([id, label]) => ({ id, label }))];
@@ -143,6 +153,45 @@ export function Modules() {
         ))}
       </div>
     );
+  } else if (view === 'notOn') {
+    const groupLabel = (id: string) => [...catalog.groups, ...Object.entries(EXTRA_GROUPS).map(([gid, label]) => ({ id: gid, label }))].find((g) => g.id === id)?.label ?? id;
+    const offBy = (id: string) => { const c = changes?.find((x) => x.module === id); return c && !c.on ? c : undefined; };
+    body = !notOn.length ? <p className="muted">Everything is on.</p> : (
+      <ul className="card" aria-label="Not on" data-view="notOn">
+        {notOn.filter(({ m }) => matches(m)).map(({ m, reason }) => {
+          const parent = reason === 'parentOff' ? byId.get(m.gate!)! : undefined;
+          const target = parent ?? m;
+          const off = offBy(target.id);
+          const others = parent ? catalog.modules.filter((k) => k.gate === parent.id && k.on && k.id !== m.id).map((k) => k.label) : [];
+          const asking = confirming === m.id;
+          return (
+            <li key={m.id}>
+              <div className="item">
+                <div className="text">
+                  <p className="label">{m.label} <code>{m.code}</code></p>
+                  <p className="muted small">{LEVEL_ONE[m.level]} · {groupLabel(m.group)}</p>
+                  <p>{reason === 'needsSetup' ? 'Needs setup (keys missing)' : reason === 'switchedOff' ? 'Switched off' : `Off because ${parent!.label} is off`}</p>
+                  {off && <p className="muted small">Turned off by {off.actor?.name || 'Someone'} · <time dateTime={off.at}>{new Date(off.at).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}</time></p>}
+                  {asking && (
+                    <div role="group" aria-label={`Turn on ${target.label}?`} className="confirm">
+                      <p>{others.length ? `Turning on ${target.label} also brings back: ${others.join(', ')}.` : `Turning on ${target.label} brings this back.`}</p>
+                      <button type="button" disabled={pending !== null} onClick={() => { setConfirming(null); void flip(target.id, true); }}>Turn on {target.label}</button>{' '}
+                      <button type="button" className="ghost" onClick={() => setConfirming(null)}>Cancel</button>
+                    </div>
+                  )}
+                </div>
+                {reason !== 'needsSetup' && !asking && (
+                  <button type="button" className="ghost" disabled={pending !== null}
+                    aria-label={`Turn on ${target.label}`} onClick={() => (parent ? setConfirming(m.id) : void flip(m.id, true))}>
+                    {parent ? `Turn on ${parent.label}` : 'Turn on'}
+                  </button>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    );
   } else {
     body = !changes ? <p role="status" className="muted">Loading recent changes…</p> : !changes.length ? <p className="muted">No switch has been changed yet.</p> : (
       <ol className="card" aria-label="Recently changed" data-view="recent">
@@ -174,7 +223,7 @@ export function Modules() {
       <div className="row">
         <span id="view-by" className="muted">View by</span>
         <div role="group" aria-labelledby="view-by" className="toggle">
-          {VIEWS.map((v) => <button key={v.id} type="button" aria-pressed={view === v.id} className={view === v.id ? '' : 'ghost'} onClick={() => setView(v.id)}>{v.label}</button>)}
+          {VIEWS.map((v) => <button key={v.id} type="button" aria-pressed={view === v.id} className={view === v.id ? '' : 'ghost'} onClick={() => setView(v.id)}>{v.id === 'notOn' ? `Not on (${notOn.length})` : v.label}</button>)}
         </div>
       </div>
       {problem && <p role="alert" className="error">{problem}</p>}

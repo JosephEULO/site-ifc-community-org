@@ -209,7 +209,8 @@
       "menu": "Menu group",
       "level": "Level",
       "status": "Status",
-      "recent": "Recently changed"
+      "recent": "Recently changed",
+      "notOn": "Not on"
     },
     "levels": {
       "core": "Core",
@@ -237,6 +238,28 @@
     },
     "featuresOf": "Features of {{name}}",
     "parentOff": "Has no effect while {{parent}} is off.",
+    "notOn": {
+      "tab": "Not on ({{n}})",
+      "empty": "Everything is on.",
+      "needsSetup": "Needs setup (keys missing)",
+      "switchedOff": "Switched off",
+      "parentOff": "Off because {{parent}} is off",
+      "by": "Turned off by {{who}}",
+      "turnOn": "Turn on",
+      "turnOnLabel": "Turn on {{module}}",
+      "turnOnParent": "Turn on {{parent}}",
+      "confirmLabel": "Turn on {{parent}}?",
+      "confirmOthers": "Turning on {{parent}} also brings back: {{others}}.",
+      "confirmAlone": "Turning on {{parent}} brings this back.",
+      "cancel": "Cancel",
+      "level": {
+        "module": "Module",
+        "feature": "Feature",
+        "connector": "Connector",
+        "app": "App",
+        "lab": "Lab"
+      }
+    },
     "fold": {
       "count": "{{on}} of {{total}} on",
       "toggle": "{{name}} features: {{summary}}",

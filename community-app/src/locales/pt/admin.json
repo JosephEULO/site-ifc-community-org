@@ -209,7 +209,8 @@
       "menu": "Grupo do menu",
       "level": "Nível",
       "status": "Estado",
-      "recent": "Mudanças recentes"
+      "recent": "Mudanças recentes",
+      "notOn": "Não ativado"
     },
     "levels": {
       "core": "Base",
@@ -237,6 +238,28 @@
     },
     "featuresOf": "Recursos de {{name}}",
     "parentOff": "Não tem efeito enquanto {{parent}} estiver desligado.",
+    "notOn": {
+      "tab": "Não ativado ({{n}})",
+      "empty": "Tudo está ativado.",
+      "needsSetup": "Falta configurar (faltam chaves)",
+      "switchedOff": "Desativado",
+      "parentOff": "Desativado porque {{parent}} está desativado",
+      "by": "Desativado por {{who}}",
+      "turnOn": "Ativar",
+      "turnOnLabel": "Ativar {{module}}",
+      "turnOnParent": "Ativar {{parent}}",
+      "confirmLabel": "Ativar {{parent}}?",
+      "confirmOthers": "Ativar {{parent}} também traz de volta: {{others}}.",
+      "confirmAlone": "Ativar {{parent}} traz isto de volta.",
+      "cancel": "Cancelar",
+      "level": {
+        "module": "Módulo",
+        "feature": "Recurso",
+        "connector": "Conector",
+        "app": "App",
+        "lab": "Lab"
+      }
+    },
     "fold": {
       "count": "{{on}} de {{total}} ativadas",
       "toggle": "Recursos de {{name}}: {{summary}}",
