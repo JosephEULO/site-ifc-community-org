@@ -21,3 +21,9 @@ li:first-child { border-top: 0; }
 .text { min-width: 0; flex: 1; overflow-wrap: anywhere; } .label { font-weight: 600; margin: 0; } .text p { margin: 2px 0; }
 code { color: var(--muted); font-size: .8rem; }
 .switch { display: flex; align-items: center; gap: 8px; } .switch input { width: 20px; height: 20px; }
+.item { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; width: 100%; }
+li { flex-direction: column; }
+.children { margin: 8px 0 0 16px; padding-left: 12px; border-left: 1px solid var(--line); }
+.toggle { display: flex; flex-wrap: wrap; gap: 4px; }
+.columns { display: grid; gap: 16px; grid-template-columns: 1fr; }
+@media (min-width: 768px) { .columns { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

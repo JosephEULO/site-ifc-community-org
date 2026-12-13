@@ -115,3 +115,7 @@ export interface Catalog { levels: Level[]; groups: { id: string; label: string 
 export const loadCatalog = () => call<Catalog>('/admin/modules/catalog');
 /** The same switch the community app's Admin > Modules uses (audited there as "Turned on/off <id>"). */
 export const setModule = (id: string, on: boolean) => call<true>(`/admin/modules/${encodeURIComponent(id)}`, { body: { on } });
+
+export interface ModuleChange { id: string; at: string; module: string; on: boolean; actor: { id: string; name: string | null } | null }
+/** The last switch changes, newest first (audit area 'module'). */
+export const loadChanges = () => call<ModuleChange[]>('/admin/modules/changes');

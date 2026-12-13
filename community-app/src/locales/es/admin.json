@@ -203,6 +203,56 @@
     "filmmaker": "Filmmaker",
     "studio": "Studio"
   },
+  "ModulesViews": {
+    "viewBy": "Ver por",
+    "views": {
+      "menu": "Grupo del menú",
+      "level": "Nivel",
+      "status": "Estado",
+      "recent": "Cambios recientes"
+    },
+    "levels": {
+      "core": "Base",
+      "module": "Módulos",
+      "feature": "Funciones",
+      "connector": "Conectores",
+      "app": "Apps",
+      "lab": "Lab"
+    },
+    "levelHints": {
+      "core": "Siempre activas, sin interruptor. Las funciones que les pertenecen aparecen debajo.",
+      "module": "Grandes áreas del sitio, cada una con las funciones más pequeñas que le pertenecen.",
+      "feature": "Interruptores más pequeños dentro de un módulo.",
+      "connector": "Servicios externos que necesitan claves o ajustes guardados antes de poder activarse.",
+      "app": "Sitios satélite que se gestionan desde aquí.",
+      "lab": "Experimentos y nuevos aspectos. Desactivados hasta que los pruebes."
+    },
+    "core": {
+      "core_signin": "Inicio de sesión",
+      "core_profiles": "Perfiles y cuentas",
+      "core_feed": "Inicio",
+      "core_spaces": "Espacios",
+      "core_guides": "Guías",
+      "core_admin": "Admin"
+    },
+    "featuresOf": "Funciones de {{name}}",
+    "parentOff": "No tiene efecto mientras {{parent}} esté desactivado.",
+    "status": {
+      "on": "Activado",
+      "off": "Desactivado",
+      "needsSetup": "Falta configurar",
+      "none": "Ninguno."
+    },
+    "recent": {
+      "loading": "Cargando cambios recientes…",
+      "empty": "Todavía no se ha cambiado ningún interruptor.",
+      "someone": "Alguien",
+      "turnedOn": "{{who}} activó {{module}}",
+      "turnedOff": "{{who}} desactivó {{module}}",
+      "undo": "Deshacer",
+      "undoLabel": "Deshacer el cambio en {{module}}"
+    }
+  },
   "ModulesPanel": {
     "communityTitle": "Módulos de la comunidad",
     "communityIntro": "Desactivar un módulo lo oculta para todos y conserva todo su contenido. Inicio, Salas, la vista previa del Lab y Administración siempre están activos. «Quién puede usarlo» define qué niveles tienen cada módulo; tú siempre tienes acceso completo.",
