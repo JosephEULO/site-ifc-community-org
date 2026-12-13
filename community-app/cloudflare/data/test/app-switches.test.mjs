@@ -3,7 +3,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { startWorker } from './helpers.mjs';
-import { SATELLITE_APPS, appForOrigin } from '../src/apps.js';
+import { SATELLITE_APPS, appForOrigin, appForRequest } from '../src/apps.js';
 import { MODULE_CATALOG } from '../src/moduleCatalog.js';
 
 const FEST = 'https://festivals.theindiefilmcollective.org';
@@ -49,4 +49,25 @@ test('off: the festivals site is refused (readable by it), everyone else is not;
   assert.equal((await w.call('/auth/options')).status, 200, 'no Origin: not an app call');
   await setModule('app_festivals', true);
   assert.equal((await w.call('/auth/options', { headers: { Origin: FEST } })).status, 200);
+});
+
+test('server-to-server callers name themselves with X-IFC-App: Studio and the card API are cut off while switched off', async () => {
+  const req = (headers) => new Request('https://data.local/x', { headers });
+  assert.equal(appForRequest(req({ 'X-IFC-App': 'studio' }))?.id, 'app_studio');
+  assert.equal(appForRequest(req({ 'X-IFC-App': ' Member_Cards ' }))?.id, 'app_member_cards');
+  assert.equal(appForRequest(req({ 'X-IFC-App': 'app_festivals' }))?.id, 'app_festivals');
+  assert.equal(appForRequest(req({ 'X-IFC-App': 'something-else' })), null, 'unknown: ignored');
+  assert.equal(appForRequest(req({})), null);
+
+  for (const [id, key] of [['app_studio', 'studio'], ['app_member_cards', 'member_cards']]) {
+    assert.equal((await w.call('/auth/options', { headers: { 'X-IFC-App': key } })).status, 200, `${key}: on by default`);
+    await w.db.prepare('insert or replace into community_modules (id, enabled) values (?1, 0)').bind(id).run();
+    const off = await w.call('/auth/options', { headers: { 'X-IFC-App': key } });
+    assert.equal(off.status, 403, `${key}: off`);
+    assert.equal(off.body.error, 'app_off');
+    assert.equal((await w.call('/health', { headers: { 'X-IFC-App': key } })).status, 200);
+    assert.equal((await w.call('/auth/options')).status, 200, 'callers that do not name themselves are unaffected');
+    await w.db.prepare('update community_modules set enabled = 1 where id = ?1').bind(id).run();
+    assert.equal((await w.call('/auth/options', { headers: { 'X-IFC-App': key } })).status, 200, `${key}: back on`);
+  }
 });
