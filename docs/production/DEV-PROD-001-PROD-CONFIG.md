@@ -12,6 +12,7 @@ This PR only adds configuration. Nothing in it deploys anything or touches Cloud
 | Media Worker | `community-app/cloudflare/media/wrangler.jsonc`, `env.production` | `ifc-media-prod` at `media.theindiefilmcollective.org`, R2 `ifc-media-prod`, `MEDIA_AUTH=data`, service `DATA` → `ifc-data-prod`, no `SUPABASE_*` |
 | App (Pages) | `.github/workflows/deploy-production.yml` build step | project `ifc-community-prod`, branch `main` |
 | Deploy | `.github/workflows/deploy-production.yml` | manual, sha must be on main, environment `production` limited to branch `main`; enabled 2026-12-12 (Phase 1) |
+| Release (since 2026-12-13) | Cloudflare Workers Builds of `ifc-data-prod` and `ifc-media-prod` (`community-app/scripts/release/RELEASE.md`) | manual through the Cloudflare API for one sha on main; no D1 migrations; `deploy-production.yml` stays as the fallback (tests only with `run_tests`) |
 
 ## Data Worker variables (`env.production.vars`)
 - `ALLOWED_ORIGINS`: `community.`, `www.`, the apex, `studio.`, `card.`, `festivals.` and (since Dec 13, production only) `superadmin.`, the separate Super Admin site (all `https://`). No `*.pages.dev`, no localhost (audit M1).
