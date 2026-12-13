@@ -629,8 +629,9 @@ body {
 [data-m2] .ifc-btn-lg { min-height: 52px; }
 @media (min-width: 40rem) { [data-m2] .ifc-btn-lg { min-height: 44px; } }
 
-/* 5. A 44pt hit area without bigger visuals: the tap target grows around the element. On phones and tablets. */
-@media (max-width: 63.999rem) {
+/* 5. A 44pt hit area without bigger visuals: the tap target grows around the element. On phones and tablets, and on
+   any touch screen (an iPad held sideways is wider than 64rem but still tapped with a finger). */
+@media (max-width: 63.999rem), (pointer: coarse) {
   [data-m2] .ifc-hit { position: relative; }
   [data-m2] .ifc-hit::after {
     content: ''; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
