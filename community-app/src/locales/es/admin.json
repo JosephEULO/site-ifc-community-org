@@ -763,6 +763,10 @@
     "chapter_gap_hints": {
       "label": "Avisos de lugares sin capítulo",
       "description": "Solo para ti y los coordinadores de capítulos, nunca se muestra a los miembros: los lugares con más miembros y sin capítulo todavía (los 10 primeros), como números, nunca nombres. No se cuentan los miembros que ocultan su ubicación. Empieza apagado."
+    },
+    "chapter_rooms": {
+      "label": "Rooms de los capítulos",
+      "description": "Cada capítulo tiene su propio Room, con su nombre: Actividad, Eventos, Miembros y Debates encendidos, y las demás funciones del Room apagadas. Sus coordinadores lo moderan, y unirse al capítulo o dejarlo hace lo mismo con el Room. Los Rooms de los capítulos son privados: en la lista de Rooms solo los ven los miembros del capítulo, y al Room se llega desde el capítulo. Archivar un capítulo conserva su Room y sus publicaciones. Apagado: los capítulos nuevos no reciben Room, y unirse a un capítulo no cambia los Rooms. Empieza encendido."
     }
   },
   "spaceModules": {
