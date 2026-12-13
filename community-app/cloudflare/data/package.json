@@ -9,7 +9,7 @@
     "migrate:dev": "wrangler d1 migrations apply ifc-community-dev --remote"
   },
   "devDependencies": {
-    "miniflare": "4.20260730.0",
+    "miniflare": "5.20261208.1",
     "wrangler": "4.165.0"
   }
 }
