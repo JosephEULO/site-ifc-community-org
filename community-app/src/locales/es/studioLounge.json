@@ -16,21 +16,21 @@
     "photoLabel": "Encabezado de la página de The Lounge",
     "nothing": "Todavía no hay nada aquí",
     "nothingBody": "Inicia una conversación en esta categoría desde la pestaña Conversaciones.",
-    "unavailable": "Este Espacio no está disponible",
-    "browse": "Explorar Espacios",
-    "unavailableBody": "Puede ser privado o puede que no exista. Los Espacios privados solo son visibles para sus miembros.",
+    "unavailable": "Esta Sala no está disponible",
+    "browse": "Explorar Salas",
+    "unavailableBody": "Puede ser privada o puede que no exista. Las Salas privadas solo son visibles para sus miembros.",
     "tabs": {
       "activity": "Actividad",
       "discussions": "Conversaciones",
       "questions": "Preguntas"
     },
     "membersOnly": "Solo para miembros",
-    "joinSpace": "Únete a este Espacio para leer y compartir publicaciones.",
+    "joinSpace": "Únete a esta Sala para leer y compartir publicaciones.",
     "joinCollective": "Únete gratis al Colectivo para ver lo que comparten los miembros aquí.",
     "sections": "Secciones de The Lounge",
     "moreSections": "Más secciones de The Lounge",
     "paused": "La actividad está en pausa",
-    "pausedBody": "Publicar en este Espacio está desactivado por ahora. No se borró nada.",
+    "pausedBody": "Publicar en esta Sala está desactivado por ahora. No se borró nada.",
     "quiet": "Todo tranquilo por ahora",
     "quietBody": "Sé el primero en iniciar una conversación.",
     "noQuestions": "Todavía no hay preguntas",
@@ -67,14 +67,12 @@
     "rule2": "Comparte solo material, imagen de personas y datos de contacto que tengas permiso para compartir.",
     "rule3": "Da crédito a tus colaboradores.",
     "private": "La lista de miembros es privada",
-    "privateBody": "Solo los miembros de este Espacio pueden ver quién más está aquí.",
+    "privateBody": "Solo los miembros de esta Sala pueden ver quién más está aquí.",
     "showingRole": "Mostrando a todos los que son <strong>{{role}}</strong> ({{count}})",
     "showEveryone": "Mostrar a todos",
     "noMembers": "Todavía no hay miembros para mostrar.",
     "noEvents": "No hay eventos programados",
     "noEventsBody": "Los eventos de The Lounge aparecerán aquí.",
-    "owner": "{{name}}",
-    "showPicture": "Mostrar la foto del Espacio sobre el banner",
-    "showPictureHint": "Activado de forma predeterminada. Desactivado: el banner se muestra sin la foto cuadrada del Espacio."
+    "owner": "{{name}}"
   }
 }

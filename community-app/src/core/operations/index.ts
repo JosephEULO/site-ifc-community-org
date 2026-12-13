@@ -53,5 +53,5 @@ export const resetDemoOperations = api.resetDemoOperations;
 
 /** What a trash entry's kind is called on screen. */
 export const TRASH_KIND_LABEL: Record<import('./types').TrashKind, string> = {
-  space: 'Space', event: 'Event', project: 'Project', post: 'Post', comment: 'Comment', member: 'Member',
+  space: 'Room', event: 'Event', project: 'Project', post: 'Post', comment: 'Comment', member: 'Member',
 };

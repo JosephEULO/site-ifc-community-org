@@ -1,0 +1,53 @@
+# Read-only smoke test of PRODUCTION. Manual only, no schedule. Input mode: live (default, after cutover 2026-12-12:
+# /maintenance read_only:false, /auth/options 200, an anonymous member write answers 401, community. bundle checked) or
+# locked (the Phase 1 write-pause, as described below). Live mode sends no sign-in and no write beyond that refused one.
+#
+# It sends no secrets: no Cloudflare token, no Access service token, no sign-in. Every request is a read, except a
+# malformed POST /auth/email/start (reserved address smoke@example.invalid) and GET /auth/{google,facebook,apple}/start,
+# which are sent only after GET /maintenance reports {"read_only": true}; the data Worker then refuses them with
+# 503 read_only_maintenance before any handler runs (cloudflare/data/src/index.js, maintenance.js), so nothing is sent
+# or stored. Staging is only read (/health). The checks live in .github/scripts/smoke-production.sh.
+#
+# Until the member data import, production's D1 is empty and /auth/options answers 500: that is a WARN unless the
+# expect_data input is set. Mentions of ifc-staging.pages.dev (admin help text) are an INFO row, never a failure.
+#
+# The job prints a PASS/FAIL table to the run summary and fails on any FAIL. A check it cannot verify (a host still
+# behind Cloudflare Access, tolerated as in deploy-production.yml) is shown as SKIP/WARN, never PASS.
+name: smoke-production
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'live (after cutover: writes open, anonymous member write must be 401) or locked (Phase 1 write-pause)'
+        required: false
+        type: choice
+        options: [live, locked]
+        default: live
+      expect_data:
+        description: 'The member data has been imported: a 500 from routes that read the database is a FAIL, not a WARN'
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: smoke-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: Production smoke test (read-only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Run the read-only checks
+        env:
+          EXPECT_DATA: ${{ inputs.expect_data && '1' || '0' }}
+          MODE: ${{ inputs.mode || 'live' }}
+        run: bash .github/scripts/smoke-production.sh

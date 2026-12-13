@@ -109,7 +109,7 @@ describe('the Stripe connection, off by default', () => {
   });
 });
 
-describe('codes, tiers, Ambassadors, referrals and a Space’s tier', () => {
+describe('codes, tiers, Ambassadors, referrals and a Room’s tier', () => {
   it('maps discount codes and checks', async () => {
     const row = { id: 'c1', code: 'FEST', percent_off: 10, amount_off_cents: null, ends_at: null, max_uses: null, use_count: 0, space_ids: ['s1'], stripe_promotion_code_id: null, active: true, created_at: '2026-11-20T00:00:00.000Z' };
     const code = { id: 'c1', code: 'FEST', percentOff: 10, amountOffCents: null, endsAt: null, maxUses: null, useCount: 0, spaceIds: ['s1'], stripePromotionCodeId: null, active: true, createdAt: '2026-11-20T00:00:00.000Z' };
@@ -175,7 +175,7 @@ describe('codes, tiers, Ambassadors, referrals and a Space’s tier', () => {
     expect(await cf.getAmbassadorDashboard(me)).toBeNull();
   });
 
-  it('a Space’s tier: read into the cache, set by the Super Admin', async () => {
+  it('a Room’s tier: read into the cache, set by the Super Admin', async () => {
     expect(cf.getSpaceMinTier('s1')).toBeNull();
     script['GET /billing/spaces/s1/min-tier'] = { body: 'talent' };
     expect(await cf.loadSpaceMinTier('s1')).toBe('talent');
@@ -184,8 +184,8 @@ describe('codes, tiers, Ambassadors, referrals and a Space’s tier', () => {
     script['GET /billing/spaces/s1/min-tier'] = { body: null };
     expect(await cf.setSpaceMinTier(admin, 's1', 'community')).toEqual({ ok: true, value: null });
     expect(calls.find((c) => c.method === 'POST')!.body).toEqual({ tier: null });
-    script['POST /billing/spaces/s1/min-tier'] = refusal('Only the Super Admin sets the tier a Space needs.');
-    expect(await cf.setSpaceMinTier(me, 's1', 'talent')).toEqual({ ok: false, errors: ['Only the Super Admin sets the tier a Space needs.'] });
+    script['POST /billing/spaces/s1/min-tier'] = refusal('Only the Super Admin sets the tier a Room needs.');
+    expect(await cf.setSpaceMinTier(me, 's1', 'talent')).toEqual({ ok: false, errors: ['Only the Super Admin sets the tier a Room needs.'] });
     expect(() => { cf.refreshDemoTiers(); cf.resetDemoBilling(); }).not.toThrow();
   });
 });

@@ -43,6 +43,35 @@ describe('the composer', () => {
     expect(accept).not.toMatch(/video|audio/);
   });
 
+  it('moderators get images only too, and a video file they pick anyway is turned away with the link hint (Joey, Nov 27)', async () => {
+    const { dialog } = await openComposer('moderator');
+    expect(within(dialog).queryByText('Not connected yet: Cloudflare Stream')).not.toBeInTheDocument();
+    expect(within(dialog).queryByText(/one video \(500 MB\)/)).not.toBeInTheDocument();
+    const input = within(dialog).getByLabelText('Choose files to share');
+    expect(input.getAttribute('accept')).not.toMatch(/video/);
+    // Past the file picker's filter (a drag and drop, or a browser that ignores accept): still refused.
+    const user = userEvent.setup({ applyAccept: false });
+    await user.upload(input, new File([new Uint8Array(4096)], 'reel.mp4', { type: 'video/mp4' }));
+    expect(await within(dialog).findByText(/reel\.mp4 can’t be uploaded: video is shared as a link/)).toBeInTheDocument();
+    expect(within(dialog).queryByRole('progressbar')).not.toBeInTheDocument();
+  });
+
+  it('the Super Admin can still pick a video file', async () => {
+    const { dialog } = await openComposer('admin');
+    const user = userEvent.setup({ applyAccept: false });
+    await user.upload(within(dialog).getByLabelText('Choose files to share'), new File([new Uint8Array(4096)], 'reel.mp4', { type: 'video/mp4' }));
+    expect(within(dialog).queryByText(/can’t be uploaded/)).not.toBeInTheDocument();
+    expect(await within(dialog).findByRole('progressbar', { name: /uploading reel\.mp4/i })).toBeInTheDocument();
+  });
+
+  it('the writing area is a lighter, taller box than the card around it (Joey, Nov 27)', async () => {
+    const { dialog } = await openComposer('member');
+    const box = within(dialog).getByTestId('composer-body');
+    expect(box).toHaveClass('bg-field', 'border-field-line');
+    await waitFor(() => expect(box.querySelector('.rich-editor')).not.toBeNull());
+    expect((box.querySelector('.rich-editor') as HTMLElement).style.getPropertyValue('--rich-min-height')).toBe('13rem');
+  });
+
   it('shows the real player as a preview before a video link is posted', async () => {
     const { user, dialog } = await openComposer('member');
     await richEditor('What are you working on?', dialog);

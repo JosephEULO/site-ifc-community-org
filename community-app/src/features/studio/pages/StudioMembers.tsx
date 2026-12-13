@@ -1,6 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
-import { useDeferredValue, useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { getCommunityStats, getMembers } from '@/core/api';
 import { SavedMemberRows } from '../members/SavedMembers';
@@ -12,9 +12,10 @@ import { SKILL_GROUPS } from '@/core/profile/skills';
 import { categories, departments, roles } from '@/core/taxonomy';
 import { groupRoleIds, MEMBER_GROUPS, memberGroup } from '@/core/taxonomy/groups';
 import { AVAILABILITY_LABELS, type Member, type MemberAvailability } from '@/core/types';
-import { EmptyState, Icon, inputClass, Skeleton } from '@/design-system';
+import { EmptyState, Icon, inputClass, ChipRow } from '@/design-system';
 import { goldButton, outlineButton, PhotoHeader, SectionTitle, StudioCard } from '../kit';
-import { availabilityText, MemberCard, MemberSpotlight, PeopleNearYou, StatsRow } from '../members/MembersParts';
+import { availabilityText, MemberCard, MemberCardSkeletons, MemberSpotlight, PeopleNearYou, StatsRow } from '../members/MembersParts';
+import { filterDirectory, LOCAL_DIRECTORY_MAX } from '../members/localMembers';
 import { fmtNumber, useT } from '@/core/i18n';
 
 const PAGE = 12;
@@ -22,6 +23,17 @@ type Sort = 'active' | 'newest' | 'name';
 type IconName = Parameters<typeof Icon>[0]['name'];
 const TAB_ICONS: Record<string, IconName> = { all: 'members', actors: 'masks', 'above-the-line': 'chair', 'below-the-line': 'clapper', location: 'globe', spotlight: 'spark' };
 const cityOf = (location: string) => location.split(',')[0]?.trim() ?? '';
+/** How long typing pauses before a big directory (one the page doesn't filter itself) asks the server. */
+const SEARCH_PAUSE_MS = 250;
+
+function useSettled<T>(value: T, ms: number): T {
+  const [settled, setSettled] = useState(value);
+  useEffect(() => {
+    const t = setTimeout(() => setSettled(value), ms);
+    return () => clearTimeout(t);
+  }, [value, ms]);
+  return settled;
+}
 
 interface Filters { scope: string; location: string; skill: string; availability: '' | MemberAvailability }
 const EMPTY: Filters = { scope: '', location: '', skill: '', availability: '' };
@@ -124,11 +136,26 @@ export function StudioMembers() {
   const [query, setQuery] = useState(params.get('q') ?? '');
   const [sort, setSort] = useState<Sort>('active');
   const [layout, setLayout] = useState<'grid' | 'list'>('grid');
-  const [filters, setFilters] = useState<Filters>({ ...EMPTY, skill: params.get('skill') ?? '' });
+  const [filters, setFilters] = useState<Filters>({ ...EMPTY, skill: params.get('skill') ?? '', location: params.get('location') ?? '' });
   const [shown, setShown] = useState(PAGE);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  // A role or city link on a member card (switch member_card_links) opens this page with ?role= or ?location=, also while
+  // it's already open: the link's choice replaces the filter's.
+  const roleLink = params.get('role'), locationLink = params.get('location');
+  useEffect(() => {
+    if (roleLink === null && locationLink === null) return;
+    setFilters((f) => ({ ...f, ...(roleLink !== null ? { scope: '' } : {}), ...(locationLink !== null ? { location: locationLink } : {}) }));
+    setShown(PAGE);
+  }, [roleLink, locationLink]);
+  // The filter panel takes over from a card link's ?role= / ?location=, so they don't keep filtering on top of it (code check L3).
+  const dropLinkParams = () => {
+    if (roleLink === null && locationLink === null) return;
+    const next = new URLSearchParams(params);
+    next.delete('role'); next.delete('location');
+    setParams(next, { replace: true });
+  };
   const sortId = useId();
-  const deferred = useDeferredValue(query);
+  const settledQuery = useSettled(query, SEARCH_PAUSE_MS);
   const signedIn = Boolean(viewer.member);
   const { t } = useT('studioMembers');
   const groupLabel = (g: { id: string; label: string }) => t(`studio:Nav.${g.id}`, { defaultValue: g.label });
@@ -136,16 +163,25 @@ export function StudioMembers() {
   const roleParam = roles.find((r) => r.id === params.get('role'))?.id;
   const scopeRole = filters.scope.startsWith('role:') ? filters.scope.slice(5) : roleParam ?? null;
   const scopeDept = filters.scope.startsWith('dept:') ? filters.scope.slice(5) : null;
-  const apiFilters = {
-    query: deferred, roleId: scopeRole, departmentId: scopeDept, skill: filters.skill.trim() || null,
-    roleIds: group ? groupRoleIds(group.id, partId) : null,
-  };
-  const { data, isLoading } = useQuery({ queryKey: ['studio-members', apiFilters, version, account.id], queryFn: () => getMembers(apiFilters, viewer), enabled: signedIn });
+  // Memoised on the group and part, so the filtered list below only changes when they do.
+  const roleIds = useMemo(() => (group ? groupRoleIds(group.id, partId) : null), [group, partId]);
+  const skill = filters.skill.trim() || null;
+  // The whole directory, loaded once. Tabs, parts, search and filters are worked out from it in the browser, so they
+  // show at once instead of fetching the directory again and showing a blank box (Joey, 2026-11-28).
+  const { data: everyone = [], isLoading: everyoneLoading, isSuccess: everyoneLoaded } = useQuery({ queryKey: ['studio-members', 'all', version, account.id], queryFn: () => getMembers({}, viewer), enabled: signedIn });
+  const local = everyoneLoaded && everyone.length < LOCAL_DIRECTORY_MAX;
+  const localResults = useMemo(() => (local ? filterDirectory(everyone, { query, roleId: scopeRole, departmentId: scopeDept, skill, roleIds }) : null),
+    [local, everyone, query, scopeRole, scopeDept, skill, roleIds]);
+  // A directory too big to filter here asks the server, once typing pauses, and keeps the last results showing meanwhile.
+  const apiFilters = { query: settledQuery, roleId: scopeRole, departmentId: scopeDept, skill, roleIds };
+  const { data: served, isLoading: servedLoading } = useQuery({ queryKey: ['studio-members', apiFilters, version, account.id], queryFn: () => getMembers(apiFilters, viewer),
+    enabled: signedIn && everyoneLoaded && !local, placeholderData: keepPreviousData });
+  const data = localResults ?? served;
+  const isLoading = everyoneLoading || (!local && everyoneLoaded && servedLoading);
   const { data: stats } = useQuery({ queryKey: ['community-stats', version], queryFn: () => getCommunityStats() });
   const { data: saved = [] } = useQuery({ queryKey: ['saved-members', account.id, version], queryFn: () => getSavedMembers(viewer), enabled: signedIn });
   const { data: spotlight = [] } = useQuery({ queryKey: ['member-spotlight', account.id, version], queryFn: () => getSpotlight(viewer), enabled: signedIn });
   const { data: near = [] } = useQuery({ queryKey: ['near', account.id], queryFn: () => membersNear(viewer), enabled: signedIn });
-  const { data: everyone = [] } = useQuery({ queryKey: ['studio-members', 'all', version, account.id], queryFn: () => getMembers({}, viewer), enabled: signedIn });
 
   const all = data ?? [];
   const loc = filters.location.trim().toLowerCase();
@@ -195,18 +231,18 @@ export function StudioMembers() {
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_21rem]">
         <div className="flex min-w-0 flex-col gap-5">
-          <div role="group" aria-label={t('Page.groups')} className="flex flex-wrap gap-1 rounded-xl border border-line bg-surface p-1.5">
+          <ChipRow label={t('Page.groups')} className="flex flex-wrap gap-1 rounded-xl border border-line bg-surface p-1.5">
             {tabs.map((x) => {
               const on = x.id === currentTab;
               return (
                 <button key={x.id} type="button" aria-pressed={on} onClick={() => chooseTab(x.id)}
                   className={clsx('inline-flex min-w-0 items-center gap-2 text-start rounded-lg px-4 py-2.5 text-[15px] transition',
-                    on ? 'bg-gradient-to-b from-[#e8b94f] to-[#c9952f] font-semibold text-ink' : 'text-text hover:bg-surface-2')}>
+                    on ? 'bg-pick font-semibold text-on-pick' : 'text-text hover:bg-surface-2')}>
                   <Icon name={TAB_ICONS[x.id] ?? 'members'} className="size-5 shrink-0 [stroke-width:1.45]" /><span className="min-w-0 break-words">{x.label}</span>
                 </button>
               );
             })}
-          </div>
+          </ChipRow>
 
           {stats && <StatsRow stats={stats} />}
 
@@ -267,7 +303,7 @@ export function StudioMembers() {
                 </div>
               )}
 
-              {isLoading ? <Skeleton className="h-96" /> : results.length === 0 ? (
+              {isLoading ? <MemberCardSkeletons layout={layout} /> : results.length === 0 ? (
                 bySpotlight
                   ? <EmptyState level="h3" title={t('Page.noSpotlight')}>{t('Page.noSpotlightBody')}</EmptyState>
                   : <EmptyState level="h3" title={t('Page.noMatch')}>{t('Page.noMatchBody')}</EmptyState>
@@ -288,7 +324,7 @@ export function StudioMembers() {
 
         {signedIn && (
           <aside aria-label={t('Page.find')} className={clsx('flex-col gap-5', filtersOpen ? 'flex' : 'hidden xl:flex')}>
-            <FilterPanel value={filters} cities={cities.map(([c]) => c)} onApply={(f) => { setFilters(f); setShown(PAGE); }} onReset={() => { setFilters(EMPTY); setShown(PAGE); }} />
+            <FilterPanel value={filters} cities={cities.map(([c]) => c)} onApply={(f) => { dropLinkParams(); setFilters(f); setShown(PAGE); }} onReset={() => { dropLinkParams(); setFilters(EMPTY); setShown(PAGE); }} />
             <MyAvailability />
             {near.length > 0 && <PeopleNearYou people={near} myCity={viewer.member?.location ?? ''} />}
             <MemberSpotlight picks={spotlight} members={everyone} />

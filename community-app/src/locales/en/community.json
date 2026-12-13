@@ -56,7 +56,7 @@
       "near": "Members near you",
       "calls": "Open calls for actors and crew",
       "posts": "Top posts this week",
-      "spaces": "New Spaces"
+      "spaces": "New Rooms"
     },
     "postKinds": {
       "question": "Question",
@@ -78,7 +78,7 @@
     "start": "Start a discussion",
     "emptyTitle": "No discussions yet",
     "emptyStart": "Start the first one.",
-    "emptyJoin": "Join this Space to start one.",
+    "emptyJoin": "Join this Room to start one.",
     "pinned": "Pinned",
     "repliesWord_one": "reply",
     "repliesWord_other": "replies",
@@ -159,15 +159,15 @@
     "results_other": "{{count}} results for “{{query}}”",
     "tags": "Tags",
     "posts": "Posts",
-    "spaces": "Spaces",
+    "spaces": "Rooms",
     "events": "Events",
     "projects": "Projects and challenges",
     "resources": "Resources",
     "eyebrow": "Find",
-    "intro": "Posts, members, Spaces, events, projects, resources and #tags. You only ever see what you’re allowed to see.",
+    "intro": "Posts, members, Rooms, events, projects, resources and #tags. You only ever see what you’re allowed to see.",
     "searchLabel": "Search the community",
     "placeholder": "Try “gaffer”, “Tráfico” or “#shorts”",
-    "signedOut": "Signed out, search covers public posts, Spaces and tags. <a>Join free</a> to search members, events and more.",
+    "signedOut": "Signed out, search covers public posts, Rooms and tags. <a>Join free</a> to search members, events and more.",
     "popularTags": "Popular tags",
     "popularTagsMonth": "Popular tags this month"
   },
@@ -179,18 +179,25 @@
     "savedMembers": "Saved members",
     "savedPosts": "Saved posts",
     "noneTitle": "No saved posts yet",
-    "noneBody": "Tap Save under a post you want to come back to."
+    "noneBody": "Tap Save under a post you want to come back to.",
+    "introAll": "Only you can see what you saved. Anything with a Save button or a bookmark lands here, grouped by kind.",
+    "savedProjects": "Saved projects",
+    "savedCasting": "Saved casting calls",
+    "savedCrews": "Saved crews",
+    "savedJobs": "Saved jobs",
+    "remote": "Remote",
+    "closed": "Closed"
   },
   "Welcome": {
     "finishProfile": "Finish your profile",
     "finishProfileBody": "Add your roles, a picture and your work.",
-    "joinSpace": "Join a Space",
+    "joinSpace": "Join a Room",
     "joinSpaceBody": "Writers, sound, producers and more.",
     "comeToEvent": "Come to an event",
     "comeToEventBody": "Workshops, screenings and meetups.",
     "joinFree": "Join free",
     "joinFreeBody": "Community membership is free forever.",
-    "lookAround": "Look around the Spaces",
+    "lookAround": "Look around the Rooms",
     "lookAroundBody": "See what members talk about.",
     "seeEvents": "See upcoming events",
     "seeEventsBody": "Workshops, screenings and meetups."
@@ -268,7 +275,9 @@
     "whatChanged": "What changed",
     "uploadNote": "Uploading PDFs and Word files straight into the private library comes with the live site; for now add a link.",
     "addVersion": "Add version",
-    "addResource": "Add resource"
+    "addResource": "Add resource",
+    "room": "Room",
+    "wholeCommunity": "The whole community"
   },
   "EditResourceDialog": {
     "title": "Edit {{title}}",

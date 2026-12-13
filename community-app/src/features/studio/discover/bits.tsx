@@ -5,7 +5,7 @@
  */
 import clsx from 'clsx';
 import type { Member } from '@/core/types';
-import { LiveBadge, LiveNote, PhotoLink, UploadedPicture, useLiveAvatar } from '@/design-system';
+import { LiveBadge, LiveNote, OnlineCornerDot, PhotoLink, UploadedPicture, useLiveAvatar } from '@/design-system';
 import { fmtNumber } from '@/core/i18n';
 
 const MINI = {
@@ -33,10 +33,19 @@ export function MiniIcon({ name, className = 'size-4' }: { name: MiniIconName; c
  * Never a face from the mockups. Decorative: the member's name is always written next to it. Shows LIVE while the
  * member is live (Joey, 2026-11-15); `liveInside` keeps the outline and badge inside the tile, for tiles in clipped cards.
  */
-export function MemberPhoto({ member, className, initialsClass = 'text-4xl', liveInside = false, to, ownBadge = false }: {
+export function MemberPhoto({ member, className, initialsClass = 'text-4xl', liveInside = false, to, ownBadge = false, dot = 'corner', dotClass = 'size-4', dotPlace }: {
   member: Pick<Member, 'displayName' | 'avatar'> & { id?: string }; className?: string; initialsClass?: string; liveInside?: boolean; to?: string;
   /** The card draws its own (bigger, tappable) LIVE badge, so the photo keeps only the red outline. */
   ownBadge?: boolean;
+  /**
+   * The online dot (online_dots switch): on the rounded corner, tucked inside a big flat-edged card photo, or none
+   * where the screen shows its own Online sign on the photo.
+   */
+  dot?: 'corner' | 'inside' | false;
+  /** The dot's size. */
+  dotClass?: string;
+  /** Where the dot sits, for a photo whose corner needs it nudged (the big profile photo). */
+  dotPlace?: string;
 }) {
   const initials = member.displayName.split(' ').map((p) => p[0]).slice(0, 2).join('');
   const live = useLiveAvatar(member.id ? { type: 'member', id: member.id } : null, true);
@@ -48,6 +57,7 @@ export function MemberPhoto({ member, className, initialsClass = 'text-4xl', liv
           {member.avatar.src && <UploadedPicture still={member.avatar} />}
         </span>
         {live.live && !ownBadge && <LiveBadge size="md" />}
+        {dot && !live.live && <OnlineCornerDot memberId={member.id} className={dotClass} place={dotPlace ?? (dot === 'inside' ? 'bottom-2 end-2' : '-bottom-0.5 -end-0.5')} />}
       </span>
       {live.live && <LiveNote title={live.title} />}
     </PhotoLink>

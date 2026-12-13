@@ -4,7 +4,8 @@
 import { anyone, member } from '../policies.js';
 import { json, readJson, HttpError } from '../http.js';
 import { keyedHash, randomToken } from '../auth/crypto.js';
-import { authSecret, clientIp, takeRequest, tidy, signInProven, createSession, createHandoff, allowedRedirect, joinIntent } from '../auth/accounts.js';
+import { authSecret, clientIp, takeRequest, tidy, signInProven, createSession, createHandoff, allowedRedirectFor, joinIntent, bindLinkToState, takeLinkState, waysIn } from '../auth/accounts.js';
+import { linkFromStart, linkExpired, finishLink } from './auth.js';
 import { verifyRegistration, verifyAssertion, bytesToB64url, b64urlToBytes } from '../auth/webauthn.js';
 import { sha256Hex } from '../actor.js';
 
@@ -57,7 +58,7 @@ const takeChallenge = (env, purpose) => async (challenge) =>
     .bind(await challengeHash(env, challenge), purpose, iso()).first();
 
 /** Adding or removing a way in needs this request's session to have been made in the last few minutes. */
-async function needRecentSignIn(env, request, actor) {
+export async function needRecentSignIn(env, request, actor) {
   const token = (request.headers.get('Authorization') || '').replace(/^Bearer /, '');
   const fresh = await env.DB.prepare('select 1 as yes from sessions where token_hash = ?1 and profile_id = ?2 and created_at > ?3')
     .bind(await sha256Hex(token), actor.id, iso(-RECENT_SIGN_IN_MINUTES * 60e3)).first('yes');
@@ -129,6 +130,10 @@ async function renamePasskey({ env, request, actor, params }) {
 /** Remove one of the member's own passkeys (needs a recent sign-in). Works even while the switch is off. */
 async function removePasskey({ env, request, actor, params }) {
   await needRecentSignIn(env, request, actor);
+  // Never the last way in (Settings > Sign-in methods).
+  const ways = await waysIn(env, actor.id);
+  const mine = await env.DB.prepare('select 1 as yes from passkeys where credential_id = ?1 and profile_id = ?2').bind(params.id, actor.id).first('yes');
+  if (mine && !ways.emailWorks && ways.identities.length === 0 && ways.passkeys <= 1) return json({ error: 'last_method' }, 409);
   const r = await env.DB.prepare('delete from passkeys where credential_id = ?1 and profile_id = ?2 returning name').bind(params.id, actor.id).first();
   if (!r) return json({ error: 'not_found' }, 404);
   await audit(env, actor.id, 'passkey_removed', { name: r.name });
@@ -172,7 +177,7 @@ async function signInFinish({ env, request }) {
 // Settings Joey adds in Cloudflare (never in chat): APPLE_SERVICES_ID (the web sign-in id), APPLE_TEAM_ID, APPLE_KEY_ID
 // as text, and APPLE_PRIVATE_KEY (the .p8 file's contents) as a secret. APPLE_CALLBACK_URL is in wrangler.jsonc.
 const appleCallbackUrl = (env) => env.APPLE_CALLBACK_URL || String(env.AUTH_CALLBACK_URL || '').replace(/\/auth\/google\/callback$/, '/auth/apple/callback');
-const appleSetUp = (env) => Boolean(env.APPLE_SERVICES_ID && env.APPLE_TEAM_ID && env.APPLE_KEY_ID && env.APPLE_PRIVATE_KEY && appleCallbackUrl(env));
+export const appleSetUp = (env) => Boolean(env.APPLE_SERVICES_ID && env.APPLE_TEAM_ID && env.APPLE_KEY_ID && env.APPLE_PRIVATE_KEY && appleCallbackUrl(env));
 const appleLog = (step, detail = {}) => console.log(JSON.stringify({ where: 'apple_signin', step, ...detail }));
 
 // Apple answers with a POST from appleid.apple.com (form_post), a cross-site request, so the browser-binding cookie
@@ -193,12 +198,15 @@ async function startApple({ env, request, url }) {
   if (!(await switchOn(env, 'signin_apple'))) throw new HttpError(404, 'apple_off');
   if (!appleSetUp(env)) throw new HttpError(503, 'apple_not_set_up');
   const secret = authSecret(env);
-  const redirectTo = allowedRedirect(env, url.searchParams.get('redirect_to') || '');
+  const redirectTo = await allowedRedirectFor(env, url.searchParams.get('redirect_to') || '');
   if (!redirectTo) return json({ error: 'bad_redirect' }, 400);
   if (!(await takeRequest(env, 'apple_ip', await keyedHash(secret, 'ip', clientIp(request)), LIMITS.applePerIpHour))) return json({ result: 'slow_down' }, 429);
+  const linkTo = await linkFromStart(env, 'apple', url);
+  if (linkTo === false) return linkExpired(redirectTo);
   const state = randomToken(24), nonce = randomToken(24), browser = randomToken(32);
   await env.DB.prepare('insert into oauth_states (state_hash, verifier, nonce, redirect_to, expires_at) values (?1, ?2, ?3, ?4, ?5)')
     .bind(await keyedHash(secret, 'state', 'apple', state, browser), '-', nonce, redirectTo, iso(STATE_MINUTES * 60e3)).run();
+  if (linkTo) await bindLinkToState(env, 'apple', state, linkTo, STATE_MINUTES * 60);
   const a = new URL('https://appleid.apple.com/auth/authorize');
   a.search = new URLSearchParams({
     client_id: env.APPLE_SERVICES_ID, redirect_uri: appleCallbackUrl(env), response_type: 'code', response_mode: 'form_post',
@@ -237,6 +245,7 @@ async function appleCallback({ env, request }) {
   const st = await env.DB.prepare('delete from oauth_states where state_hash = ?1 and expires_at > ?2 returning nonce, redirect_to')
     .bind(await keyedHash(secret, 'state', 'apple', field('state'), browser), iso()).first();
   if (!st) return expired();
+  const linkTo = await takeLinkState(env, 'apple', field('state'));
   // 303: the browser follows with a GET back to the app.
   const back = (frag) => redirect(st.redirect_to + '#' + frag, appleCookie('', 0), 303);
   if (!(await switchOn(env, 'signin_apple')) || !appleSetUp(env)) return back('ifc_error=apple_failed');
@@ -265,9 +274,11 @@ async function appleCallback({ env, request }) {
   let name;
   try { const u = JSON.parse(field('user') || '{}'); name = [u?.name?.firstName, u?.name?.lastName].filter((s) => typeof s === 'string').join(' ').trim() || undefined; } catch { /* no name */ }
   const email = String(claims.email);
+  // Connecting from Settings: Apple joins the member who started it, whatever address Apple shares (relay or not).
+  if (linkTo) return finishLink(env, back, 'apple', { subject: String(claims.sub), email }, linkTo);
   try {
     // A hidden-email (relay) address is never matched to an existing account by email: it can only reach the account it
-    // made, or the account it was linked to while signed in.
+    // made, or the account it was connected to from Settings > Sign-in methods (linkTo above).
     // Only Join's Apple button (join=1, after its Terms box) may make an account; from Sign in it's no_account.
     const { profileId, isNew } = await signInProven(env, { provider: 'apple', subject: String(claims.sub), email, name, matchByEmail: !isRelay(email),
       mayCreate: joinIntent(st.redirect_to) });

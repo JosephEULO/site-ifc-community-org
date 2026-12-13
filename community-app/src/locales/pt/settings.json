@@ -29,6 +29,21 @@
     "legend": "Layout",
     "default": "Padrão"
   },
+  "AccentPicker": {
+    "legend": "Cor de destaque",
+    "hint": "Muda botões, links e destaques só para você. O logotipo e as cores de função continuam iguais.",
+    "default": "Padrão"
+  },
+  "Accents": {
+    "gold": "Dourado letreiro",
+    "amber": "Hora dourada",
+    "rose": "Rosa neon",
+    "violet": "Violeta",
+    "blue": "Hora azul",
+    "cyan": "Noite americana",
+    "emerald": "Esmeralda",
+    "silver": "Tela prateada"
+  },
   "AppearanceSection": {
     "title": "Aparência",
     "description": "O modo escuro é o padrão. Sua escolha fica salva nesta conta.",
@@ -45,9 +60,9 @@
   },
   "Audiences": {
     "everyone": "Qualquer membro",
-    "shared": "Pessoas dos meus Espaços",
+    "shared": "Pessoas das minhas Salas",
     "nobody": "Ninguém",
-    "sharedAndConnections": "Pessoas dos meus Espaços e minhas conexões"
+    "sharedAndConnections": "Pessoas das minhas Salas e minhas conexões"
   },
   "NotificationsSection": {
     "title": "Notificações",
@@ -59,10 +74,10 @@
     "commentsHint": "Nos seus posts e nas conversas de que você participa.",
     "events": "Eventos e oficinas",
     "eventsHint": "Lembretes dos eventos em que você confirmou presença.",
-    "spaceActivity": "Novos posts nos meus Espaços",
+    "spaceActivity": "Novos posts nas minhas Salas",
     "messages": "Novas mensagens",
-    "live": "Transmissões ao vivo nos meus Espaços",
-    "liveHint": "Quando alguém entra ao vivo em um Espaço de que você faz parte.",
+    "live": "Transmissões ao vivo nas minhas Salas",
+    "liveHint": "Quando alguém entra ao vivo em uma Sala de que você faz parte.",
     "lab": "Novidades da candidatura ao Lab",
     "labHint": "Sempre ativado, para você nunca perder uma decisão.",
     "digest": "Resumo por e-mail",
@@ -109,6 +124,54 @@
     "connected": "Conectado",
     "connect": "Conectar {{provider}}"
   },
+  "SignInMethodsPanel": {
+    "title": "Métodos de login",
+    "hint": "As formas de entrar nesta conta. Conecte Google, Facebook ou Apple aqui para que sempre abram esta conta, mesmo que usem outro e-mail.",
+    "email": "Código por e-mail",
+    "connected": "Conectado",
+    "notConnected": "Não conectado",
+    "connect": "Conectar {{provider}}",
+    "disconnect": "Desconectar {{provider}}",
+    "connectedNow": "{{provider}} está conectado. Agora você pode entrar com ele.",
+    "disconnected": "{{provider}} foi desconectado.",
+    "connectedOn": "Conectado em {{date}}",
+    "lastUsed": "Último uso: {{date}}",
+    "passkeys": "Chaves de acesso",
+    "passkeysHint": "Adicione ou remova abaixo.",
+    "passkeyCount_one": "{{count}} chave de acesso",
+    "passkeyCount_other": "{{count}} chaves de acesso",
+    "thatAccount": "essa conta",
+    "error": {
+      "linking_off": "Conectar métodos de login está desativado no momento.",
+      "linked_elsewhere": "Essa conta do {{provider}} já pertence a outra conta do Collective, então não pode ser conectada aqui. Se as duas contas forem suas, <a>fale com o suporte</a> e vamos ajudar.",
+      "already_connected": "Já há uma conta do {{provider}} conectada. Desconecte-a primeiro para conectar outra.",
+      "last_method": "Você não pode desconectar sua única forma de entrar. Adicione outra primeiro.",
+      "sign_in_again": "Para sua segurança, saia e entre de novo; depois tente nos próximos 15 minutos.",
+      "link_expired": "Esse link para conectar expirou. Tente de novo.",
+      "account_paused": "Esta conta está pausada. Fale com o suporte se achar que é um engano.",
+      "slow_down": "Tentativas demais. Espere um pouco e tente de novo.",
+      "not_set_up": "O login com {{provider}} não está disponível agora."
+    }
+  },
+  "Passkeys": {
+    "title": "Chaves de acesso",
+    "hint": "Entre com Face ID, digital ou o bloqueio do seu aparelho em vez de um código. O código por email também continua funcionando.",
+    "added": "Adicionada em {{date}}",
+    "lastUsed": "Último uso: {{date}}",
+    "rename": "Renomear",
+    "remove": "Remover",
+    "removed": "Chave de acesso removida.",
+    "renamed": "Chave de acesso renomeada.",
+    "newName": "Novo nome",
+    "save": "Salvar",
+    "nameLabel": "Nome para este aparelho",
+    "namePlaceholder": "Por exemplo: Meu celular",
+    "defaultName": "Chave de acesso",
+    "add": "Adicionar uma chave de acesso",
+    "addedNow": "Chave de acesso adicionada. Da próxima vez, escolha “Entrar com uma chave de acesso”.",
+    "waiting": "Aguardando seu aparelho…",
+    "notSupported": "Este navegador não consegue criar chaves de acesso. Tente um navegador mais recente ou seu celular."
+  },
   "SignInSection": {
     "title": "E-mail, senha e login",
     "description": "Como você entra no Collective. Os membros nunca veem seu e-mail.",
@@ -119,7 +182,7 @@
     "title": "Seus dados",
     "description": "Baixe tudo o que o Collective guarda sobre você ou exclua sua conta.",
     "download": "Baixar meus dados",
-    "downloadHint": "Seu perfil, configurações, Espaços, posts, comentários e candidatura ao Lab, em um único arquivo JSON.",
+    "downloadHint": "Seu perfil, configurações, Salas, posts, comentários e candidatura ao Lab, em um único arquivo JSON.",
     "preparing": "Preparando…",
     "delete": "Excluir minha conta",
     "deleteHint": "Exclui sua conta para sempre. Vamos pedir uma confirmação.",
@@ -135,7 +198,7 @@
       "profile": "Seu perfil: nome, foto, capa, bio, localização, funções e reels",
       "posts": "Seus posts, com todos os comentários e respostas",
       "comments": "Seus comentários e reações nos posts de outras pessoas",
-      "memberships": "Sua participação em Espaços, suas configurações e seu login",
+      "memberships": "Sua participação em Salas, suas configurações e seu login",
       "labAnswers": "Suas respostas na candidatura ao Indie Film Lab"
     },
     "stays": {

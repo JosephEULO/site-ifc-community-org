@@ -87,3 +87,10 @@ export async function getProjectReviewState(claimed: Viewer, projectId: string):
   const { data, error } = await supabase().rpc('project_review_state', { project: projectId });
   return error || (data !== 'in_review' && data !== 'hidden') ? null : data;
 }
+
+// Project details live on the Cloudflare data service only (Joey, 2026-11-28).
+const notHere = { ok: false as const, errors: ['Project details are on the new data service only.'] };
+export const uploadLookbook = async (_claimed: Viewer, _file: File) => notHere;
+export const lookbookLink = async (_path: string, _name?: string): Promise<string | null> => null;
+export const getProjectSettings = async () => ({ sweatEquityUrl: '' });
+export const saveProjectSettings = async (_claimed: Viewer, _settings: { sweatEquityUrl: string }) => notHere;

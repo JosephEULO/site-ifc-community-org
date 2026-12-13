@@ -14,13 +14,15 @@ import { viewerOf } from '../posts.js';
 import { auditStatement } from '../audit.js';
 import { playerSite } from './media.js';
 import { run, refuse, parse, projectCtx, projectSql } from './projects.js';
+import { gateOpen } from '../modules.js';
 
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const text = (x) => (typeof x === 'string' ? btrim(x) : x == null ? '' : null);
 
 /** The project_details switch: on only when its row says so (a missing row is off). */
 export async function projectDetailsOn(env) {
-  return (await env.DB.prepare("select enabled from community_modules where id = 'project_details'").first())?.enabled === 1;
+  return (await env.DB.prepare("select enabled from community_modules where id = 'project_details'").first())?.enabled === 1
+    && (await gateOpen(env, 'project_details'));
 }
 
 export const PAY_TYPES = ['paid', 'deferred', 'sweat_equity'];

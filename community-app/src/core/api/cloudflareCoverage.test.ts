@@ -23,7 +23,7 @@ const PIECE_11_EXTRAS = ['findCredits', 'getCommunityStats', 'listAllMembers'];
 const PIECE_11_MEDIA = ['uploadAdapterFor', 'getSignedUrlCache', 'checkVideoLink', 'setMemberPicture', 'setSpacePicture'];
 const PIECE_5 = [
   'getAdminSettings', 'setCommunityModule', 'setSpaceModule', 'updateSpaceSettings', 'getAuditLog', 'addRole', 'setRoleRetired', 'editRole',
-  'renameRoleGroup', 'addMember', 'changeMemberSignIn', 'createSpace',
+  'renameRoleGroup', 'addMember', 'changeMemberSignIn', 'createSpace', 'setModuleAccess',
 ];
 
 afterEach(() => { vi.unstubAllEnvs(); vi.resetModules(); });
@@ -92,7 +92,7 @@ describe('piece 6 with VITE_BACKEND=cloudflare', () => {
 });
 
 describe('VITE_BACKEND=cloudflare', () => {
-  it('pieces 1 to 3 have moved: accounts, profiles, the feed, moderation, the Lab, Spaces, invite links and notifications', async () => {
+  it('pieces 1 to 3 have moved: accounts, profiles, the feed, moderation, the Lab, Rooms, invite links and notifications', async () => {
     vi.stubEnv('VITE_BACKEND', 'cloudflare');
     vi.resetModules();
     const api = await import('./index');

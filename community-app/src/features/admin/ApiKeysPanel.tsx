@@ -11,6 +11,7 @@ import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { Button, Card, MockBadge, Notice, Skeleton } from '@/design-system';
 import { Errors, inputClass, labelClass } from './AdminDialog';
+import { EmailSendersCard } from './EmailSendersCard';
 import { useAdminMutation } from './useAdminMutation';
 import { useT } from '@/core/i18n';
 
@@ -37,6 +38,7 @@ export function ApiKeysPanel() {
         </div>
         {API_KEYS_IS_DEMO && <MockBadge>{t('keysNotKept')}</MockBadge>}
       </div>
+      <EmailSendersCard />
       {SERVICES.map((s) => <ServiceCard key={s.id} service={s} status={data} />)}
       <StripeCard />
       <CustomKeys status={data} />

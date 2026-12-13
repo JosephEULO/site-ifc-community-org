@@ -8,8 +8,8 @@ import { tierFor } from '@/core/membership/tiers';
 const admin = buildViewer('m-joseph');
 const maya = buildViewer('m-maya');
 
-describe('super-admin creates Spaces', () => {
-  it('creates a Space with its switches and moderators, and logs it', async () => {
+describe('super-admin creates Rooms', () => {
+  it('creates a Room with its switches and moderators, and logs it', async () => {
     const result = await createSpace(admin, { name: 'Sound Department', tagline: 'Boom ops, mixers and editors', description: 'A place for **sound** people.', visibility: 'members', moderatorIds: ['m-rosa'], modules: { events: false } });
     expect(result.ok).toBe(true);
     if (!result.ok) return;
@@ -17,7 +17,7 @@ describe('super-admin creates Spaces', () => {
     expect(spaceStore.bySlug('sound-department')?.name).toBe('Sound Department');
     expect(adminStore.isSpaceModuleOn(result.value.id, 'events')).toBe(false);
     expect(membershipStore.has('m-rosa', result.value.id)).toBe(true);
-    expect(adminStore.audit().at(-1)?.summary).toBe('Created the Space Sound Department');
+    expect(adminStore.audit().at(-1)?.summary).toBe('Created the Room Sound Department');
   });
 
   it('is super-admin only and validated', async () => {
@@ -38,7 +38,7 @@ describe('super-admin creates events', () => {
 });
 
 describe('super-admin adds members', () => {
-  it('makes the handle from the name, sets the tier, joins the Lounge and chosen Spaces, and keeps the invite pending', async () => {
+  it('makes the handle from the name, sets the tier, joins the Lounge and chosen Rooms, and keeps the invite pending', async () => {
     const result = await addMember(admin, { displayName: 'Ana Ruiz', email: 'ana@example.com', primaryRoleId: 'editor', otherRoleIds: ['director'], tierId: 'filmmaker', spaceIds: ['space-crew'] });
     expect(result.ok).toBe(true);
     if (!result.ok) return;

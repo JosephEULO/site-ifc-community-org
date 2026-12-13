@@ -4,8 +4,10 @@
 // migrations it relies on), with the same refusal words. Everything here but reading the switches is Super Admin only.
 // There are no passwords on Cloudflare: members sign in with an emailed code, Google or Facebook, so an invited member
 // simply signs in with the address the Super Admin gave, and "send a reset link" is refused plainly.
+import { MODULE_CATALOG } from '../moduleCatalog.js';
 import { anyone, superAdmin } from '../policies.js';
 import { serviceModuleReady } from './services.js';
+import { appleSetUp } from './signinMore.js';
 import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { demoOn, loadProfileRow } from '../profiles.js';
@@ -14,6 +16,7 @@ import { Problems, btrim, chars, handleTaken, isReservedHandle } from '../rules/
 import { cleanRichText, richTextProblems } from '../rules/content.js';
 import { spaceRows, byIds } from '../posts.js';
 import { ROOM_FEATURE_IDS } from './roomFeatures.js';
+import { VIEW_AS_LEVELS } from '../actor.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -53,6 +56,58 @@ async function moduleSwitches({ env }) {
   return json(results.map((r) => ({ id: r.id, enabled: r.enabled === 1 })));
 }
 
+/**
+ * The module catalog for the Super Admin site (superadmin.theindiefilmcollective.org): every switch with its label,
+ * description, group and default, and whether it is on now (its row, or the default when there is none). Generated
+ * from the app's definitions (src/moduleCatalog.js, `pnpm gen:modules`), so both Super Admin screens list the same.
+ */
+async function moduleCatalog({ env }) {
+  const { results } = await env.DB.prepare('select id, enabled from community_modules').all();
+  const rows = new Map(results.map((r) => [r.id, r.enabled === 1]));
+  const on = (id) => (rows.has(id) ? rows.get(id) : MODULE_CATALOG.modules.find((m) => m.id === id)?.defaultOn ?? true);
+  // A feature counts only while the switch it folds under (its gate) is on; the data service enforces the same rule
+  // (gateOpen in modules.js). Core areas and the menu groups are never gates. Its own row (`on`, `set`) is untouched.
+  const effective = (m) => on(m.id) && (!m.gate || on(m.gate));
+  return json({
+    levels: MODULE_CATALOG.levels, groups: MODULE_CATALOG.groups, core: MODULE_CATALOG.core,
+    modules: MODULE_CATALOG.modules.map((m) => ({ ...m, on: on(m.id), set: rows.has(m.id), effective: effective(m), needsSetup: needsSetup(env, m.id) })),
+  });
+}
+
+/**
+ * Admin > Modules, "Recently changed": the last 50 community switch changes (audit area 'module'), newest first, with
+ * who made each. Older rows have no structured after, so their "Turned on/off <id>" summary is read instead; rows that
+ * aren't a switch change (who can use a module) are skipped.
+ */
+async function moduleChanges({ env }) {
+  const { results } = await env.DB.prepare(`select id, coalesce(at, created_at) as at, summary, after, actor_id from audit_log
+    where area = 'module' order by coalesce(at, created_at) desc, id desc limit 80`).all();
+  const known = new Set(MODULE_CATALOG.modules.map((m) => m.id));
+  const rows = [];
+  for (const r of results) {
+    const after = parse(r.after);
+    let id = after && typeof after === 'object' ? after.module : null, on = after && typeof after === 'object' ? after.on : null;
+    if (typeof id !== 'string' || typeof on !== 'boolean') {
+      const m = /^Turned (on|off) ([a-z][a-z0-9_]*)$/.exec(String(r.summary || ''));
+      if (!m) continue;
+      on = m[1] === 'on'; id = m[2];
+    }
+    if (!known.has(id)) continue;
+    rows.push({ id: r.id, at: r.at, module: id, on, actorId: r.actor_id });
+    if (rows.length === 50) break;
+  }
+  const people = await byIds(env, 'select id, display_name from profiles where id in ({ids})', rows.map((r) => r.actorId).filter(Boolean));
+  const names = new Map(people.map((p) => [p.id, p.display_name]));
+  return json(rows.map(({ actorId, ...r }) => ({ ...r, actor: actorId ? { id: actorId, name: names.get(actorId) ?? null } : null })));
+}
+
+/** A connector whose keys or settings aren't saved in Cloudflare yet (it can't be switched on until they are). */
+function needsSetup(env, id) {
+  if (SERVICE_MODULE_KEYS[id]) return !serviceModuleReady(env, id);
+  if (id === 'signin_apple') return !appleSetUp(env);
+  return false;
+}
+
 /** private.service_module_keys and the words of private.guard_service_module. */
 const SERVICE_MODULE_KEYS = {
   turnstile: ['TURNSTILE_SITE_KEY', 'TURNSTILE_SECRET_KEY'],
@@ -90,7 +145,7 @@ async function setCommunityModule({ env, actor, params, request }) {
         on conflict (id) do update set enabled = excluded.enabled, updated_at = excluded.updated_at`).bind(id, next ? 1 : 0, nowIso()),
     ];
     if (next !== was) {
-      out.push(auditStatement(env, actor.id, 'module', `${next ? 'Turned on ' : 'Turned off '}${id}`));
+      out.push(auditStatement(env, actor.id, 'module', `${next ? 'Turned on ' : 'Turned off '}${id}`, { before: { module: id, on: was }, after: { module: id, on: next } }));
       if (id === 'demo_content') {
         out.push(env.DB.prepare('update guides set guide_on = ?1, updated_at = ?2 where exists (select 1 from profiles p where p.id = guides.profile_id and p.is_demo = 1)')
           .bind(next ? 1 : 0, nowIso()));
@@ -540,7 +595,8 @@ const NO_RESET_LINK = 'Members sign in with a code we email them, so there’s n
  *  it and the old address stops working. Stricter than Supabase, so the change can lock out whoever took over the
  *  account: every session of the member ends and their Google and Facebook sign-ins are unlinked (they link again by
  *  signing in with Google or Facebook on the new address). Demo people (like AI guides) are refused, and so is another
- *  Super Admin's sign-in. No email goes to the old address. */
+ *  Super Admin's sign-in. No email goes to the old address.
+ *  Audit M4: logged in the "access" area as action sign_in_takeover, with the member as the target. */
 async function changeMemberSignIn({ env, actor, params, request }) {
   return run(async () => {
     const body = await readJson(request);
@@ -562,11 +618,56 @@ async function changeMemberSignIn({ env, actor, params, request }) {
       env.DB.prepare('delete from auth_identities where profile_id = ?1').bind(member),
       env.DB.prepare('delete from sessions where profile_id = ?1').bind(member),
       env.DB.prepare('delete from auth_handoffs where profile_id = ?1').bind(member),
-      auditStatement(env, actor.id, 'member', `Changed ${p.display_name}'s sign-in email`, {
-        kind: 'member', target: member, before: { email: old }, after: { email },
+      auditStatement(env, actor.id, 'access', `Changed ${p.display_name}'s sign-in email`, {
+        kind: 'member', target: member, before: { email: old }, after: { email }, action: 'sign_in_takeover',
         detail: 'Signed them out everywhere and unlinked Google and Facebook. No email was sent to the old address.',
       }),
     ]);
+    return json({ ok: true });
+  });
+}
+
+// View as, in the audit log (audit M4) ------------------------------------------------------------------------------------
+// "View as" lets a Super Admin see the site as a level (Visitor or a member tier), not as one person. The site reports
+// each start and end here, so the audit log shows who viewed as which level, when, and when it ended. The log is
+// append-only: the end is its own line that points at the start line.
+
+// The level names the site shows (core.json Tiers).
+const VIEW_AS_LABELS = { visitor: 'Visitor', community: 'Community Member', storyteller: 'Emerging Storyteller', talent: 'Talent',
+  filmmaker: 'Filmmaker', studio: 'Studio' };
+
+/** POST /admin/view-as/start { level }: answers { id } (the audit line), to be sent back on the end. */
+async function viewAsStart({ env, actor, request }) {
+  return run(async () => {
+    const body = await readJson(request);
+    const level = String(body.level ?? '');
+    if (!VIEW_AS_LEVELS.includes(level)) refuse('Choose a level to view the site as.');
+    const at = nowIso();
+    const row = await auditStatement(env, actor.id, 'access', `Started View as: ${VIEW_AS_LABELS[level]}`, {
+      kind: 'view_as', target: level, after: { level, started_at: at }, action: 'view_as_start',
+    }).run();
+    return json({ id: row.meta?.last_row_id ?? null, startedAt: at });
+  });
+}
+
+/** POST /admin/view-as/end { id }: the end of the view the start line id opened (once; only the Super Admin who began it). */
+async function viewAsEnd({ env, actor, request }) {
+  return run(async () => {
+    const body = await readJson(request);
+    const id = Number(body.id);
+    if (!Number.isInteger(id) || id <= 0) refuse('That View as session was not found.');
+    const start = await env.DB.prepare("select id, actor_id, target_id, after from audit_log where id = ?1 and action = 'view_as_start'").bind(id).first();
+    if (!start || start.actor_id !== actor.id) refuse('That View as session was not found.');
+    if (await env.DB.prepare("select 1 from audit_log where action = 'view_as_end' and target_kind = 'view_as_start' and target_id = ?1").bind(String(id)).first()) {
+      return json({ ok: true, already: true });
+    }
+    let startedAt = null; try { startedAt = JSON.parse(start.after ?? '{}').started_at ?? null; } catch { /* keep null */ }
+    const level = VIEW_AS_LEVELS.includes(start.target_id) ? start.target_id : 'visitor';
+    const endedAt = nowIso();
+    const minutes = startedAt ? Math.max(0, Math.round((Date.parse(endedAt) - Date.parse(startedAt)) / 60000)) : null;
+    await auditStatement(env, actor.id, 'access', `Ended View as: ${VIEW_AS_LABELS[level]}${minutes === null ? '' : ` (after ${minutes} min)`}`, {
+      kind: 'view_as_start', target: String(id), before: { level, started_at: startedAt }, after: { ended_at: endedAt }, action: 'view_as_end',
+    }).run();
     return json({ ok: true });
   });
 }
@@ -575,6 +676,8 @@ async function changeMemberSignIn({ env, actor, params, request }) {
 
 export const adminRoutes = [
   { method: 'GET', path: '/modules', module: 'admin', allow: anyone, handler: moduleSwitches },
+  { method: 'GET', path: '/admin/modules/catalog', module: 'admin', allow: superAdmin, handler: moduleCatalog },
+  { method: 'GET', path: '/admin/modules/changes', module: 'admin', allow: superAdmin, handler: moduleChanges },
   { method: 'GET', path: '/admin/settings', module: 'admin', allow: superAdmin, handler: adminSettings },
   { method: 'POST', path: '/admin/modules/:id', module: 'admin', allow: superAdmin, handler: setCommunityModule },
   { method: 'GET', path: '/module-access', module: 'admin', allow: anyone, handler: moduleAccessRules },
@@ -583,6 +686,8 @@ export const adminRoutes = [
   { method: 'POST', path: '/admin/spaces/:id/settings', module: 'admin', allow: superAdmin, handler: updateSpaceSettings },
   { method: 'POST', path: '/admin/spaces/:id/modules/:module', module: 'admin', allow: superAdmin, handler: setSpaceModule },
   { method: 'GET', path: '/admin/audit', module: 'admin', allow: superAdmin, handler: auditLog },
+  { method: 'POST', path: '/admin/view-as/start', module: 'admin', allow: superAdmin, handler: viewAsStart },
+  { method: 'POST', path: '/admin/view-as/end', module: 'admin', allow: superAdmin, handler: viewAsEnd },
   { method: 'POST', path: '/admin/roles', module: 'admin', allow: superAdmin, handler: addRole },
   { method: 'POST', path: '/admin/roles/:id', module: 'admin', allow: superAdmin, handler: editRole },
   { method: 'POST', path: '/admin/roles/:id/retired', module: 'admin', allow: superAdmin, handler: setRoleRetired },

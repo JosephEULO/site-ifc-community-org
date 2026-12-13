@@ -16,7 +16,7 @@ import { emailSchema, issues, onboardingProgress, signUpSchema, type AccountSess
 import { DEFAULT_SETTINGS, settingsProblems } from '../settings/settingsStore';
 import { normalizeRichText } from '../richtext';
 import type { WriteResult } from '../profile/schema';
-import type { Member, Viewer, LabApplication, LabEmail, Post, Comment, InvitePreview, Space } from '../types';
+import type { Member, Viewer, LabApplication, LabEmail, Post, Comment, InvitePreview, Space, ProjectPreview } from '../types';
 import {
   toMember, toSettings, toSettingsRow, toStepData, toPost, toSpace, toComment, toApplication, toModerationItem, toNotification, toInvite,
   type ProfileRow, type ProfileCardRow, type SettingsRow, type PostRow, type CommentRow, type SpaceRow,
@@ -33,6 +33,7 @@ import { createCloudflareStreamAdapter, type StreamAdapter } from '../media/stre
 import { dataServiceFunctions } from '../live/cloudflareLive';
 import * as mockApi from './mockApi';
 import { call, read, dataUrl, setSessionToken, onSessionChange, type DataError } from './cloudflareClient';
+import { logViewAsEnd } from './viewAsAudit';
 import type * as Mock from './mockApi';
 
 const fail = <T>(e: DataError | string): WriteResult<T> => ({ ok: false, errors: typeof e === 'string' ? [e] : e.errors });
@@ -48,13 +49,20 @@ export async function startEmailCode(email: string): Promise<WriteResult<true>> 
   return r.ok ? { ok: true, value: true } : fail(r.error);
 }
 
-/** Step two: the code. A first sign-in makes the account (with the name from Join, when given). */
-export async function verifyEmailCode(email: string, code: string, name?: string): Promise<WriteResult<{ isNew: boolean }>> {
+/**
+ * Step two: the code. Only Join makes an account (join: true, once its Terms box is ticked; the name from Join names it).
+ * From Sign in, an address with no account answers noAccount: nobody is signed in, nothing is made, and the same code
+ * still works on Join for the rest of its 10 minutes.
+ */
+export async function verifyEmailCode(email: string, code: string, name?: string, join = false): Promise<WriteResult<{ isNew: boolean; noAccount?: true }>> {
   const parsed = emailSchema.safeParse(email);
   const digits = code.replace(/\s+/g, '');
   if (!parsed.success) return { ok: false, errors: issues(parsed) };
   if (!/^\d{6}$/.test(digits)) return fail('Enter the 6-digit code from the email.');
-  const r = await call<{ token: string; isNew: boolean }>('/auth/email/verify', { body: { email: parsed.data, code: digits, ...(name?.trim() ? { name: name.trim() } : {}) } });
+  const r = await call<{ token: string; isNew: boolean }>('/auth/email/verify', {
+    body: { email: parsed.data, code: digits, ...(name?.trim() ? { name: name.trim() } : {}), ...(join ? { join: true } : {}) },
+  });
+  if (!r.ok && r.error.error === 'no_account') return { ok: true, value: { isNew: false, noAccount: true } };
   if (!r.ok) return fail(r.error);
   setSessionToken(r.value.token);
   return { ok: true, value: { isNew: r.value.isNew } };
@@ -75,6 +83,7 @@ export const setNewPassword: typeof Mock.setNewPassword = async () => fail(NO_PA
 export const changeEmail: typeof Mock.changeEmail = async () => fail('Changing your email address isn’t available yet. Contact support and we’ll change it for you.');
 
 export const signOut: typeof Mock.signOut = async () => {
+  await logViewAsEnd().catch(() => undefined); // audit M4: while the session still works
   await call('/auth/sign-out', { body: {} });
   setSessionToken(null);
 };
@@ -121,6 +130,7 @@ export const updateProfile: typeof Mock.updateProfile = async (_claimed, memberI
   const profile = {
     displayName: input.displayName, handle: input.handle, pronouns: input.pronouns ?? '', location: input.location,
     bio: normalizeRichText(input.bio), openToCollaborate: input.openToCollaborate,
+    ...(input.title === undefined ? {} : { title: input.title }),
     ...(input.links === undefined ? {} : { links: cleanLinks(input.links) }),
     portfolio: Object.fromEntries(Object.entries(input.portfolio).map(([section, entries]) => [section, entries.map((e) => ({ id: e.id, values: e.values }))])),
     roles: input.roles.map((r) => ('displayLabel' in r && r.displayLabel ? { roleId: r.roleId, rank: r.rank, displayLabel: r.displayLabel } : { roleId: r.roleId, rank: r.rank })),
@@ -222,7 +232,9 @@ export const getMySettings: typeof Mock.getMySettings = async () => {
 export const saveMySettings: typeof Mock.saveMySettings = async (_claimed, settings) => {
   const problems = settingsProblems(settings);
   if (problems.length) return { ok: false, errors: problems };
-  const r = await call<SettingsRow>('/settings', { method: 'PUT', body: toSettingsRow(settings) });
+  // The accent colour is saved on Cloudflare only (account_settings.accent, D1 migration 0012); toSettingsRow stays
+  // as Supabase has it, so a rollback to Supabase doesn't send a column it lacks.
+  const r = await call<SettingsRow>('/settings', { method: 'PUT', body: { ...toSettingsRow(settings), accent: settings.accent } });
   return r.ok ? { ok: true, value: toSettings(r.value) } : fail(r.error);
 };
 
@@ -281,6 +293,9 @@ export const addComment: typeof Mock.addComment = async (_claimed, postId, body)
 
 export const toggleReaction: typeof Mock.toggleReaction = async (_claimed, postId, key) =>
   asPost(await call<PostRow>(`/posts/${encodeURIComponent(postId)}/react`, { body: { kind: key } }));
+
+export const toggleCommentReaction: typeof Mock.toggleCommentReaction = async (_claimed, commentId, key) =>
+  asPost(await call<PostRow>(`/comments/${encodeURIComponent(commentId)}/react`, { body: { kind: key } }));
 
 const changePost = async (postId: string, change: Record<string, unknown>) => asPost(await call<PostRow>(`/posts/${encodeURIComponent(postId)}/edit`, { body: change }));
 const changeComment = async (commentId: string, change: Record<string, unknown>): Promise<WriteResult<Comment>> => {
@@ -392,6 +407,16 @@ type NotificationRow = Parameters<typeof toNotification>[0];
 
 export const getSpaces: typeof Mock.getSpaces = async () => (await read<SpaceRow[]>('/spaces')).map(toSpace);
 
+/**
+ * Projects and challenges with their details, from the data service while the project_details switch is on (Joey,
+ * 2026-11-28). The data service answers null while it is off, and the list then comes from where it always has.
+ */
+export const getProjects: typeof Mock.getProjects = async () => {
+  if (!mockApi.isModuleOn('projects')) return [];
+  const rows = await read<ProjectPreview[] | null>('/project-previews').catch(() => null);
+  return rows ?? mockApi.getProjects();
+};
+
 /** A Space by its address. Who may take part is worked out for the screen; the data service decides again on every write. */
 export const getSpace: typeof Mock.getSpace = async (claimed, slug) => {
   const row = await read<SpaceRow | null>(`/spaces/by-slug/${encodeURIComponent(slug)}`);
@@ -403,7 +428,7 @@ export const getSpace: typeof Mock.getSpace = async (claimed, slug) => {
 };
 
 const asSpace = (r: { ok: true; value: SpaceRow | null } | { ok: false; error: DataError }): WriteResult<Space> =>
-  !r.ok ? fail(r.error) : r.value ? { ok: true, value: toSpace(r.value) } : fail('Space not found.');
+  !r.ok ? fail(r.error) : r.value ? { ok: true, value: toSpace(r.value) } : fail('Room not found.');
 
 export const joinSpace: typeof Mock.joinSpace = async (claimed, spaceId) => {
   if (!claimed.member) return fail('Join the Collective first. It is free.');
@@ -492,8 +517,14 @@ export const markNotificationsRead: typeof Mock.markNotificationsRead = async (_
   return r.ok ? { ok: true, value: r.value.count } : fail(r.error);
 };
 
+/** Delete some of your notifications, or all of them (delete_notifications_messages; the data service checks the switch). */
+export const deleteNotifications: typeof Mock.deleteNotifications = async (_claimed, ids) => {
+  const r = await call<{ count: number }>('/notifications/delete', { body: { ids: ids ?? null } });
+  return r.ok ? { ok: true, value: r.value.count } : fail(r.error);
+};
+
 // Piece 5: the Super Admin's settings (module switches, Space settings, roles, the audit log, adding members).
-export { addMember, changeMemberSignIn, addRole, createSpace, editRole, getAdminSettings, getAuditLog, renameRoleGroup, setCommunityModule, setRoleRetired, setSpaceModule, updateSpaceSettings } from './cloudflareAdmin';
+export { addMember, changeMemberSignIn, addRole, createSpace, editRole, getAdminSettings, getAuditLog, renameRoleGroup, setCommunityModule, setModuleAccess, setRoleRetired, setSpaceModule, updateSpaceSettings } from './cloudflareAdmin';
 
 // Piece 8: Cloudflare Stream videos play through the data service's stream-video step instead of Supabase's function.
 // Uploads, pictures and signed links move with the media piece (11).

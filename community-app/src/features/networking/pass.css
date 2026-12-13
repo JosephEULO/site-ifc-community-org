@@ -8,7 +8,7 @@
 .ifc-pass.s46 { width: 4in; height: 6in; }
 .ifc-pass.rounded { border-radius: 2.2cqw; box-shadow: 0 10px 30px rgb(0 0 0 / 0.45); }
 .ifc-pass.ink { background: #fff; color: #111; }
-.ifc-pass .slate { height: 3.2cqw; background: repeating-linear-gradient(120deg, #FCC11A 0 4cqw, #0b0a08 4cqw 8cqw); }
+.ifc-pass .slate { height: 3.2cqw; background: repeating-linear-gradient(120deg, var(--color-gold) 0 4cqw, #0b0a08 4cqw 8cqw); }
 .ifc-pass.ink .slate { background: repeating-linear-gradient(120deg, #111 0 4cqw, #fff 4cqw 8cqw); }
 .ifc-pass .hole { position: absolute; top: 4.4cqw; left: 50%; transform: translateX(-50%); width: 14cqw; height: 2.6cqw;
   border-radius: 2cqw; border: 1px dashed rgb(255 255 255 / 0.35); }
@@ -16,8 +16,8 @@
 .ifc-pass .inner { position: absolute; inset: 3.2cqw 0 0 0; display: grid; }
 .ifc-pass .head { display: flex; justify-content: space-between; align-items: center; gap: 2cqw; }
 .ifc-pass .logo { display: block; height: auto; }
-.ifc-pass .kicker { font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: #FCC11A; text-align: end; line-height: 1.15; }
-.ifc-pass.ink .kicker { color: #6b4d00; }
+.ifc-pass .kicker { font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-gold); text-align: end; line-height: 1.15; }
+.ifc-pass.ink .kicker { color: var(--color-gold-ink); }
 .ifc-pass .evt { font-weight: 600; color: #e9e3d6; line-height: 1.2; overflow-wrap: anywhere; }
 .ifc-pass.ink .evt { color: #222; }
 .ifc-pass .name { font-weight: 900; line-height: 0.95; text-transform: uppercase; letter-spacing: -0.01em; overflow-wrap: break-word; }
@@ -33,26 +33,31 @@
 .ifc-pass .more { color: #cfc7b6; line-height: 1.3; overflow-wrap: anywhere; }
 .ifc-pass.ink .more { color: #333; }
 .ifc-pass .meta { font-family: ui-monospace, Menlo, Consolas, monospace; color: #a39b8a; letter-spacing: 0.05em; overflow-wrap: anywhere; }
+/* The pass number never splits across lines (Governor, report 42). */
+.ifc-pass .num { white-space: nowrap; }
 .ifc-pass.ink .meta { color: #555; }
-.ifc-pass .qr { background: #fff; border-radius: 1.2cqw; padding: 1.4cqw; }
+.ifc-pass .qr { background: #fff; border-radius: 1.2cqw; }
 .ifc-pass .qr svg { display: block; width: 100%; height: auto; }
 .ifc-pass .qrcap { text-transform: uppercase; letter-spacing: 0.1em; color: #a39b8a; text-align: center; margin-top: 0.8cqw; }
 .ifc-pass.ink .qr { outline: 1px solid #ddd; }
 
 /* 4 × 3 */
-.ifc-pass.s43 .inner { grid-template-columns: 1fr 28cqw; grid-template-rows: auto auto 1fr auto auto; padding: 7cqw 4cqw 3cqw; column-gap: 4cqw; }
-.ifc-pass.s43 .head { grid-column: 1 / -1; }
+.ifc-pass.s43 .inner { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr) auto auto; padding: 7cqw 4cqw 3cqw; }
 .ifc-pass.s43 .logo { width: 13cqw; }
 .ifc-pass.s43 .kicker { font-size: 2.4cqw; }
-.ifc-pass.s43 .evt { grid-column: 1; font-size: 3cqw; margin-top: 2.2cqw; }
-.ifc-pass.s43 .name { grid-column: 1; font-size: calc(8.6cqw * var(--fit, 1)); align-self: end; margin-top: 1.2cqw; }
-.ifc-pass.s43 .qrbox { grid-column: 2; grid-row: 2 / 4; align-self: start; margin-top: 1.6cqw; }
-.ifc-pass.s43 .qrcap { font-size: 1.8cqw; }
-.ifc-pass.s43 .band { grid-column: 1 / -1; margin: 2cqw -4cqw 0; padding: 1.8cqw 4cqw; min-height: 12.5cqw; }
+.ifc-pass.s43 .top { display: flex; gap: 4cqw; min-height: 0; margin-top: 1.6cqw; }
+.ifc-pass.s43 .who { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1.2cqw; }
+.ifc-pass.s43 .evt { font-size: 2.7cqw; margin-top: 0.6cqw; }
+.ifc-pass.s43 .name { font-size: calc(8.6cqw * var(--fit, 1)); margin-top: auto; }
+.ifc-pass.s43 .qrbox { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; min-height: 0; max-width: 28cqw; }
+.ifc-pass.s43 .qr { flex: 0 1 28cqw; min-height: 12cqw; aspect-ratio: 1 / 1; }
+.ifc-pass.s43 .qr svg { width: 100%; height: 100%; }
+.ifc-pass.s43 .qrcap { font-size: 1.8cqw; flex: none; white-space: nowrap; }
+.ifc-pass.s43 .band { margin: 2cqw -4cqw 0; padding: 1.8cqw 4cqw; min-height: 12.5cqw; }
 .ifc-pass.s43 .code { font-size: 3cqw; }
 .ifc-pass.s43 .role { font-size: calc(6.6cqw * var(--fit, 1)); }
 .ifc-pass.s43 .glow { font-size: 2cqw; }
-.ifc-pass.s43 .bottom { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: flex-end; gap: 2cqw; margin-top: 1.8cqw; }
+.ifc-pass.s43 .bottom { display: flex; justify-content: space-between; align-items: flex-end; gap: 2cqw; margin-top: 1.8cqw; }
 .ifc-pass.s43 .more { font-size: 2.8cqw; }
 .ifc-pass.s43 .meta { font-size: 2.3cqw; text-align: end; }
 
@@ -80,7 +85,11 @@
 .ifc-pass.back .inner { grid-template-columns: 1fr; grid-template-rows: none; display: grid; place-items: center; align-content: center; gap: 2.4cqw; text-align: center; padding: 8cqw 6cqw 5cqw; }
 .ifc-pass.back .qr { width: 36cqw; }
 .ifc-pass.back.s34 .qr, .ifc-pass.back.s46 .qr { width: 54cqw; }
-.ifc-pass.back .big { font-weight: 900; text-transform: uppercase; font-size: 5.6cqw; line-height: 1; color: #FCC11A; }
+.ifc-pass.back.s43 .inner { align-content: safe center; padding-top: 10cqw; gap: 1.6cqw; }
+.ifc-pass.back.s43 .qr { width: 27cqw; }
+.ifc-pass.back.s43 .big { font-size: 4.8cqw; }
+.ifc-pass.back.s43 .sub { font-size: 2.6cqw; }
+.ifc-pass.back .big { font-weight: 900; text-transform: uppercase; font-size: 5.6cqw; line-height: 1; color: var(--color-gold); }
 .ifc-pass.ink.back .big { color: #111; }
 .ifc-pass.back .sub { color: #cfc7b6; font-size: 3cqw; max-width: 82cqw; line-height: 1.3; }
 .ifc-pass.ink.back .sub { color: #333; }

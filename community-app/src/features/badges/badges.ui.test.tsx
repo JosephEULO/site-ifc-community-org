@@ -62,3 +62,36 @@ describe('badges', () => {
     await waitFor(() => expect(screen.queryByRole('region', { name: 'Badges' })).not.toBeInTheDocument(), W);
   });
 });
+
+describe('the Luminary badge', () => {
+  it('is off until its own switch is on, even with Badges and the SparkScore on', { timeout: 20000 }, async () => {
+    adminStore.replaceModules({ badges: true, member_score: true });
+    renderAt('/members/maya-okafor', 'member');
+    const card = await screen.findByRole('region', { name: 'Your badges' }, W);
+    expect(within(card).queryByText('Luminary')).not.toBeInTheDocument();
+    expect(within(card).getByText(/^\d+ of 8 earned$/)).toBeInTheDocument();
+  });
+
+  it('shows in grey with how to earn it, and opens its pop-up', { timeout: 30000 }, async () => {
+    adminStore.replaceModules({ badges: true, member_score: true, luminary_badge: true });
+    const user = userEvent.setup();
+    renderAt('/members/maya-okafor', 'member');
+    const card = await screen.findByRole('region', { name: 'Your badges' }, W);
+    expect(within(card).getByText(/^\d+ of 9 earned$/)).toBeInTheDocument();
+    expect(within(card).getByText('Reach a SparkScore of 100.')).toBeInTheDocument();
+    await user.click(within(card).getByRole('button', { name: 'About the Luminary badge' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Luminary' }, W);
+    expect(within(dialog).getByText('You light the way for others.')).toBeInTheDocument();
+    expect(within(dialog).getByText('Not earned yet')).toBeInTheDocument();
+    expect(within(dialog).queryByRole('button', { name: /Pin Luminary/ })).not.toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Close' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument(), W);
+  });
+
+  it('needs the SparkScore on to show', { timeout: 20000 }, async () => {
+    adminStore.replaceModules({ badges: true, luminary_badge: true });
+    renderAt('/members/maya-okafor', 'member');
+    const card = await screen.findByRole('region', { name: 'Your badges' }, W);
+    expect(within(card).queryByText('Luminary')).not.toBeInTheDocument();
+  });
+});

@@ -176,7 +176,8 @@ test('Actors & Crew: access, your listing and its checks (my_talent_access, tale
 
   await setModule('talent', false);
   assert.deepEqual(errors(await post(ana, '/talent/listing', listing)), ['Actors & Crew is switched off right now.']);
-  assert.equal((await get(ana, '/talent/listing')).body, null, 'the switch hides the listing too');
+  const hidden = await get(ana, '/talent/listing');
+  assert.deepEqual([hidden.status, hidden.body.error], [404, 'module_off'], 'the switch hides the listing too (R-001: refused on the data service)');
   await setModule('talent', true);
 });
 

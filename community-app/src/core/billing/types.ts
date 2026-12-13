@@ -112,6 +112,8 @@ export interface ReferralLink {
   id: string;
   token?: string;
   tokenHint: string;
+  /** The short code (short_referral_links): the member's handle, or 6 random characters. Null for a long-token-only link. */
+  shortCode?: string | null;
   createdAt: string;
   clicks: number;
   signups: number;
@@ -120,7 +122,7 @@ export interface ReferralLink {
 export interface AmbassadorDashboard {
   ambassador: boolean;
   spaceId: string | null;
-  link: { tokenHint: string; clicks: number; signups: number; createdAt: string } | null;
+  link: { tokenHint: string; shortCode?: string | null; clicks: number; signups: number; createdAt: string } | null;
   referrals: { name: string; handle: string; joinedAt: string; paid: boolean; lastPostAt: string | null; quiet: boolean }[];
   rewards: { kind: 'credit' | 'discount'; amountCents: number; status: 'pending' | 'applied' | 'void'; createdAt: string; for: string }[];
 }

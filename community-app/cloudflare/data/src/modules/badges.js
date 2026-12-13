@@ -12,6 +12,7 @@ import { anyone, member } from '../policies.js';
 import { json, readJson, nowIso } from '../http.js';
 import { seesFullProfile } from '../profiles.js';
 import { computeMemberScore } from './extras.js';
+import { gateOpen } from '../modules.js';
 
 /** Every badge, in the order the app shows them. Luminary, the top badge, comes last. */
 export const BADGES = ['profile_ready', 'first_post', 'ten_comments', 'first_connection', 'first_project', 'joined_crew',
@@ -19,9 +20,11 @@ export const BADGES = ['profile_ready', 'first_post', 'ten_comments', 'first_con
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: [message] }, status);
 /** private.module_on: a missing row means on. */
-const moduleOn = async (env, id) => ((await env.DB.prepare('select enabled from community_modules where id = ?1').bind(id).first())?.enabled ?? 1) === 1;
+const moduleOn = async (env, id) => ((await env.DB.prepare('select enabled from community_modules where id = ?1').bind(id).first())?.enabled ?? 1) === 1
+  && (await gateOpen(env, id));
 /** Luminary's own switch: a missing row means off, like the app's MODULES_OFF_BY_DEFAULT. */
-const luminaryOn = async (env) => (await env.DB.prepare("select enabled from community_modules where id = 'luminary_badge'").first())?.enabled === 1;
+const luminaryOn = async (env) => (await env.DB.prepare("select enabled from community_modules where id = 'luminary_badge'").first())?.enabled === 1
+  && (await gateOpen(env, 'luminary_badge'));
 
 /** private.counts_as_person */
 async function countsAsPerson(env, id) {
@@ -117,6 +120,17 @@ async function pinMyBadge({ env, actor, request }) {
   const r = await env.DB.prepare('update member_badges set pinned = ?3 where profile_id = ?1 and badge = ?2')
     .bind(actor.id, b.badge, b.pin === true ? 1 : 0).run();
   return json((r.meta?.changes ?? 0) > 0);
+}
+
+/**
+ * The ids of the badges a member pinned that show right now (the badges switch on, the badge's feature on), in the app's
+ * order. For the profile banner v2's featured badge (profileBanner.js); visibility of the profile is the caller's check.
+ */
+export async function shownPinnedBadgeIds(env, id) {
+  if (!(await moduleOn(env, 'badges')) || !(await countsAsPerson(env, id))) return [];
+  const shown = await shownBadges(env);
+  const { results } = await env.DB.prepare('select badge from member_badges where profile_id = ?1 and pinned = 1').bind(id).all();
+  return results.map((r) => r.badge).filter((b) => shown.has(b)).sort((a, z) => BADGES.indexOf(a) - BADGES.indexOf(z));
 }
 
 /**

@@ -35,6 +35,22 @@
     "signInScreens": "Écrans de connexion",
     "signInScreensHint": "À quoi ressemble la connexion sur le vrai site"
   },
+  "ViewAs": {
+    "menuLabel": "Voir en tant que",
+    "visitor": "Visiteur (non connecté)",
+    "choose": "Choisir une vue",
+    "stop": "Arrêter de voir en tant que {{level}}",
+    "banner": "Vue en tant que {{level}}",
+    "bannerHint": "Lecture seule : les modifications sont désactivées.",
+    "exit": "Quitter",
+    "exitLabel": "Quitter Voir en tant que",
+    "region": "Voir en tant que"
+  },
+  "Maintenance": {
+    "banner": "De retour bientôt",
+    "bannerHint": "Le Collective est en lecture seule pendant une courte maintenance. Vous pouvez consulter le site ; les modifications sont suspendues.",
+    "region": "Maintenance"
+  },
   "BuildInfo": {
     "title": "Détails de la version. Touchez pour copier.",
     "build": "Version :",
@@ -50,7 +66,7 @@
   "Modules": {
     "feed": "Accueil",
     "discover": "Découvrir",
-    "spaces": "Espaces",
+    "spaces": "Salons",
     "lounge": "Lounge",
     "lab": "Indie Film Lab",
     "members": "Membres",
@@ -72,15 +88,18 @@
     "search": "Rechercher",
     "saved": "Enregistrés",
     "help": "Aide",
-    "admin": "Admin"
+    "report-bug": "Signaler un bug",
+    "admin": "Admin",
+    "chapters": "Antennes",
+    "crews": "indie crews"
   },
   "ModulesShort": {
     "lab": "Lab"
   },
   "NavGroups": {
     "community": "Communauté",
-    "create": "Créer et travailler",
-    "learn": "Apprendre",
+    "create": "Créer et missions",
+    "learn": "Progresser",
     "staff": "Équipe",
     "more": "Plus"
   }

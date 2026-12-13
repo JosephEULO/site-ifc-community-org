@@ -26,6 +26,9 @@ export const SCORE_PARTS = [
   { key: 'challenge_entries', each: 5, cap: 2 },
   { key: 'challenge_votes', each: 1, cap: 5 },
   { key: 'events', each: 2, cap: 5 },
+  // Check-ins (Joey, Nov 30: "a new spark score category for check ins"): in-person events checked in to with the
+  // Engagement Tracker, only while its switch is on.
+  { key: 'check_ins', each: 3, cap: 5 },
 ] as const;
 export type ScorePartKey = (typeof SCORE_PARTS)[number]['key'];
 
@@ -45,6 +48,7 @@ export const SCORE_GROUPS: { id: string; parts: ScorePartKey[] }[] = [
   { id: 'projects', parts: ['projects_started', 'projects_joined'] },
   { id: 'challenges', parts: ['challenge_entries', 'challenge_votes'] },
   { id: 'events', parts: ['events'] },
+  { id: 'check_ins', parts: ['check_ins'] },
 ];
 
 /**

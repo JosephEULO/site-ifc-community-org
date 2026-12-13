@@ -57,7 +57,7 @@ describe('Live', () => {
     expect(within(bar).queryByRole('list', { name: 'More live now' })).not.toBeInTheDocument();
   });
 
-  it('LIVE badges (Joey, 2026-11-15): a live host, event and Space show LIVE; ending clears it everywhere and viewers see it has ended', { timeout: 20000 }, async () => {
+  it('LIVE badges (Joey, 2026-11-15): a live host, event and Room show LIVE; ending clears it everywhere and viewers see it has ended', { timeout: 20000 }, async () => {
     renderAt('/live/live-lounge', 'lab');
     expect(await screen.findByRole('heading', { level: 1, name: 'Friday Q&A: budgets and permits' }, W)).toBeInTheDocument();
     await waitFor(() => expect(document.querySelector('header .live-avatar .live-badge')).not.toBeNull(), W);
@@ -143,7 +143,7 @@ describe('Live', () => {
     await user.click(screen.getByRole('button', { name: 'End session' }));
     const end = await screen.findByRole('dialog', { name: 'End this session?' }, W);
     await user.click(within(end).getByRole('button', { name: 'End session' }));
-    expect(await within(end).findByText(/The replay is in the Space’s library/, undefined, W)).toBeInTheDocument();
+    expect(await within(end).findByText(/The replay is in the Room’s library/, undefined, W)).toBeInTheDocument();
   });
 
   it('a meeting link gets a “Join live” button, and members who can’t host don’t see “Go live”', async () => {

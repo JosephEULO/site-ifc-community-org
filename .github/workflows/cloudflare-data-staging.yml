@@ -10,28 +10,48 @@
 #
 # Example (MAIN, after Joey's yes): git push origin feature/d1-data-worker:run/d1-staging-dry-run
 # The report kept with the run holds table names and counts only, never member data.
+# Manual only (DEV-INTEGRATION-001 T-01/T-02, owner-approved 2026-12-10): no push trigger; run by hand from the
+# Actions tab with a full commit SHA; the job waits for the 'staging' environment's required reviewers.
 name: cloudflare-data-staging
 
 on:
-  push:
-    branches: ['run/d1-staging-dry-run', 'run/d1-staging-deploy', 'run/d1-staging-load']
+  workflow_dispatch:
+    inputs:
+      step:
+        description: 'dry-run | deploy | load'
+        required: true
+        type: choice
+        options: ['dry-run', 'deploy', 'load']
+      sha:
+        description: 'Full 40-character commit SHA to deploy (must be on the expected branch)'
+        required: true
+        type: string
 
 concurrency:
   group: cloudflare-data-staging
   cancel-in-progress: false
 
 env:
-  STEP: ${{ github.ref_name }}
+  STEP: run/d1-staging-${{ inputs.step }}
   SUPABASE_URL: https://puajnxvcjwaptzwfbabx.supabase.co
 
 jobs:
   staging:
     runs-on: ubuntu-latest
+    environment: staging
     defaults:
       run:
         working-directory: community-app/cloudflare/data
     steps:
+      - name: Check the requested commit
+        working-directory: .
+        env:
+          SHA: ${{ inputs.sha }}
+        run: |
+          echo "$SHA" | grep -Eq '^[0-9a-f]{40}$' || { echo "::error::inputs.sha must be a full 40-character commit SHA"; exit 1; }
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22

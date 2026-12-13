@@ -91,8 +91,8 @@
     "check": "Check",
     "percentOff": "{{percent}}% off",
     "amountOff": "{{amount}} off",
-    "addsToSpaces_one": ", and it adds you to {{count}} Space once you’ve paid",
-    "addsToSpaces_other": ", and it adds you to {{count}} Spaces once you’ve paid",
+    "addsToSpaces_one": ", and it adds you to {{count}} Room once you’ve paid",
+    "addsToSpaces_other": ", and it adds you to {{count}} Rooms once you’ve paid",
     "skipsTrial": ". A code skips the free trial.",
     "continue": "Continue to payment",
     "notNow": "Not now",
@@ -123,6 +123,15 @@
     "signups_other": "{{count}} sign-ups",
     "newLink": "Make a new link",
     "getLink": "Get my referral link",
-    "turnOff": "Turn off my link"
+    "turnOff": "Turn off my link",
+    "shortIntro": "Share it with filmmakers you know. It counts clicks and sign-ups. It never gives anyone Lab access, a tier or a role.",
+    "copyLink": "Copy link",
+    "shortStats": "{{clicks}}, {{signups}}.",
+    "getShortLink": "Get my short link"
+  },
+  "InviteFriends": {
+    "button": "Invite friends",
+    "copied": "Link copied. Paste it anywhere.",
+    "failed": "Your link couldn’t be made just now. Try again."
   }
 }

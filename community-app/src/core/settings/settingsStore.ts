@@ -5,12 +5,15 @@
 import { t } from '@/core/i18n';
 import { create } from 'zustand';
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
+import { DEFAULT_ACCENT, isAccent, type AccentChoice } from './accentColors';
 
 export type ThemeChoice = 'dark' | 'light' | 'system';
 export type Audience = 'everyone' | 'shared' | 'nobody';
 
 export interface MemberSettings {
   theme: ThemeChoice;
+  /** Accent colour (member_accent module, Joey 2026-11-27). Gold unless they pick another. */
+  accent: AccentChoice;
   notifications: {
     mentions: boolean;
     comments: boolean;
@@ -45,6 +48,7 @@ export interface MemberSettings {
 
 export const DEFAULT_SETTINGS: MemberSettings = {
   theme: 'dark',
+  accent: DEFAULT_ACCENT,
   notifications: { mentions: true, comments: true, events: true, spaceActivity: false, messages: true, live: true, digest: 'weekly' },
   privacy: { profileVisibleTo: 'members', whoCanTag: 'everyone', whoCanMessage: 'shared', showLocation: true, showOnline: true },
   guide: { mention: true, introduce: true, message: true, email: true },
@@ -81,6 +85,7 @@ export function settingsFor(byMember: Record<string, MemberSettings>, memberKey:
   if (!saved) return DEFAULT_SETTINGS;
   return {
     theme: saved.theme ?? DEFAULT_SETTINGS.theme,
+    accent: isAccent(saved.accent) ? saved.accent : DEFAULT_ACCENT,
     notifications: { ...DEFAULT_SETTINGS.notifications, ...saved.notifications },
     privacy: { ...DEFAULT_SETTINGS.privacy, ...saved.privacy },
     guide: { ...DEFAULT_SETTINGS.guide, email: saved.guide?.email ?? true },
@@ -102,7 +107,7 @@ export function settingsProblems(s: MemberSettings): string[] {
   const g = s.guide ?? DEFAULT_SETTINGS.guide;
   const bools = [n.mentions, n.comments, n.events, n.spaceActivity, n.messages, n.live ?? true, p.showLocation, p.showOnline, g.mention, g.introduce, g.message, g.email]
     .every((b) => typeof b === 'boolean');
-  return ok(SETTING_CHOICES.theme, s.theme) && ok(SETTING_CHOICES.digest, n.digest) && ok(SETTING_CHOICES.profileVisibleTo, p.profileVisibleTo)
+  return ok(SETTING_CHOICES.theme, s.theme) && isAccent(s.accent ?? DEFAULT_ACCENT) && ok(SETTING_CHOICES.digest, n.digest) && ok(SETTING_CHOICES.profileVisibleTo, p.profileVisibleTo)
     && ok(SETTING_CHOICES.audience, p.whoCanTag) && ok(SETTING_CHOICES.audience, p.whoCanMessage) && bools
     ? [] : [t('core:Settings.cantSave')];
 }

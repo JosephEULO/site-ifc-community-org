@@ -1,8 +1,10 @@
 import clsx from 'clsx';
 
 /** The id of a tab and of the panel it controls, so pages can label their panels. */
-export const tabId = (tab: string) => `tab-${tab}`;
-export const panelId = (tab: string) => `panel-${tab}`;
+/** Element ids from a tab's name: anything but letters and digits becomes "-", so a name with spaces ("Rough Cuts") still makes one id. */
+const idPart = (tab: string) => tab.replace(/[^\p{L}\p{N}_-]+/gu, '-');
+export const tabId = (tab: string) => `tab-${idPart(tab)}`;
+export const panelId = (tab: string) => `panel-${idPart(tab)}`;
 
 /**
  * A row of page tabs (Spaces, profiles). Arrow keys move between tabs; only the current tab is in
@@ -19,7 +21,7 @@ export function TabList<T extends string>({ tabs, current, onChange, label, clas
   labelOf?: (tab: T) => string;
 }) {
   return (
-    <div role="tablist" aria-label={label} className={clsx('flex flex-wrap gap-1 border-b border-line', className)}>
+    <div role="tablist" aria-label={label} className={clsx('ifc-chip-row flex flex-wrap gap-1 border-b border-line', className)}>
       {tabs.map((t) => (
         <button
           key={t}

@@ -6,7 +6,7 @@ import clsx from 'clsx';
 import { AnimatePresence, m } from 'motion/react';
 import { useId, useState } from 'react';
 import { Link } from 'react-router';
-import { addComment, canEditWriting, removePostVideo, restorePostVideo, editComment, editPost, isTaggedIn, removeMyTag, setCommentHidden, setPostHidden, setPostPinned, taggedHandles, visibleComments, hasReacted, reactionCount, toggleReaction, type FeedItem } from '@/core/api';
+import { addComment, canEditWriting, removePostVideo, restorePostVideo, editComment, editPost, isTaggedIn, removeMyTag, setCommentHidden, setPostHidden, setPostPinned, taggedHandles, visibleComments, hasReacted, reactionCount, toggleReaction, toggleCommentReaction, commentReactionCount, hasReactedToComment, isModuleOn, BACKEND, type FeedItem } from '@/core/api';
 import { useViewer } from '@/core/auth/useViewer';
 import { canModerate, canModerateInSpace, isSuperAdmin } from '@/core/permissions';
 import { TrashConfirm } from '@/features/admin/MoveToTrash';
@@ -24,6 +24,7 @@ import { HumanCheck } from '@/features/services/HumanCheck';
 import { useMembersById } from '@/core/members/useMembersById';
 import { Trans, useT } from '@/core/i18n';
 import { TranslatedRichText } from '@/features/languages/Translated';
+import { ReactionButton } from './ReactionButton';
 
 // Each reaction's name is in locales/<lang>/feed.json (Reactions.<key>).
 const reactionMeta: Record<ReactionKey, { icon: 'applause' | 'insight' | 'heart' }> = {
@@ -77,7 +78,7 @@ function WritingMenu({ label, items }: { label: string; items: { key: string; la
   if (!items.length) return null;
   return (
     <Dropdown.Root>
-      <Dropdown.Trigger aria-label={label} className="shrink-0 px-2 py-1 text-muted transition hover:bg-surface-2 hover:text-text data-[state=open]:bg-surface-2">
+      <Dropdown.Trigger aria-label={label} className="ifc-btn-sm shrink-0 px-2 py-1 text-muted transition hover:bg-surface-2 hover:text-text data-[state=open]:bg-surface-2">
         <span aria-hidden className="text-base leading-none tracking-widest">···</span>
       </Dropdown.Trigger>
       <Dropdown.Portal>
@@ -185,6 +186,13 @@ function PostCardInner({ item, spaceSlug, openComments = false }: PostCardProps)
     onSuccess: (result) => { if (result.ok) setPost(result.value); },
   });
 
+  // Reactions on comments (Joey, Nov 27): the comment_reactions module, off by default, on the Cloudflare data service only.
+  const commentReactionsOn = isModuleOn('comment_reactions') && BACKEND !== 'supabase';
+  const reactToComment = useMutation({
+    mutationFn: ({ id, key }: { id: string; key: ReactionKey }) => toggleCommentReaction(viewer, id, key),
+    onSuccess: (result) => { if (result.ok) setPost(result.value); },
+  });
+
   const comment = useMutation({
     mutationFn: (body: string) => addComment(viewer, post.id, body),
     onSuccess: (result) => {
@@ -206,9 +214,9 @@ function PostCardInner({ item, spaceSlug, openComments = false }: PostCardProps)
           {studio ? (
             // Studio layout (Joey's mockups): name with the primary role as a gold pill, and "In <Space>" in gold.
             <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <Link to={`/members/${author.handle}`} className="text-[17px] font-semibold hover:underline">{author.displayName}</Link>{showsAiTag(author) && <AiBadge />}
+              <Link to={`/members/${author.handle}`} className="ifc-hit text-[17px] font-semibold hover:underline">{author.displayName}</Link>{showsAiTag(author) && <AiBadge />}
               {primaryRole && (
-                <Link to={spaceSlug ? `/spaces/${spaceSlug}?tab=members&role=${primaryRole.role.id}` : `/members?role=${primaryRole.role.id}`} className="rounded-full border border-tungsten/70 px-2 py-px text-[11px] font-medium text-tungsten hover:bg-tungsten/10">
+                <Link to={spaceSlug ? `/spaces/${spaceSlug}?tab=members&role=${primaryRole.role.id}` : `/members?role=${primaryRole.role.id}`} className="ifc-hit rounded-full border border-tungsten/70 px-2 py-px text-[11px] font-medium text-tungsten hover:bg-tungsten/10">
                   <span className="sr-only">{t('PostCard.primaryRole')} </span>{primaryRole.label}
                 </Link>
               )}
@@ -248,29 +256,23 @@ function PostCardInner({ item, spaceSlug, openComments = false }: PostCardProps)
       {reporting && <ReportDialog postId={post.id} commentId={reporting.commentId} authorName={reporting.authorName} onClose={() => setReporting(null)} />}
 
       <footer className="ifc-post-footer mt-4 flex flex-wrap items-center gap-1 border-t border-line pt-3">
-        {(Object.keys(reactionMeta) as ReactionKey[]).map((key) => {
-          const active = hasReacted(post, key, me);
-          return (
-            <button
-              key={key}
-              type="button"
-              aria-pressed={active}
-              disabled={!me || react.isPending}
-              title={me ? t(`Reactions.${key}`) : t('PostCard.joinToReact')}
-              onClick={() => react.mutate(key)}
-              className={clsx('inline-flex items-center gap-1.5 px-3 py-1.5 text-sm transition disabled:cursor-default', active ? 'font-semibold text-tungsten enabled:hover:bg-surface-2' : 'text-muted enabled:hover:bg-surface-2 enabled:hover:text-text')}
-            >
-              <Icon name={reactionMeta[key].icon} className="size-4" />
-              <span className={clsx('tabular-nums', reactionCount(post, key) === 0 && 'ifc-zero')}>{reactionCount(post, key)}</span>
-              <span className="sr-only">{t(`Reactions.${key}`)}</span>
-            </button>
-          );
-        })}
+        {(Object.keys(reactionMeta) as ReactionKey[]).map((key) => (
+          <ReactionButton
+            key={key}
+            reaction={key}
+            name={t(`Reactions.${key}`)}
+            label={me ? t(`Reactions.${key}`) : t('PostCard.joinToReact')}
+            count={reactionCount(post, key)}
+            active={hasReacted(post, key, me)}
+            disabled={!me || react.isPending}
+            onClick={() => react.mutate(key)}
+          />
+        ))}
         <button
           type="button"
           aria-expanded={showComments}
           onClick={() => setShowComments((s) => !s)}
-          className="ms-auto inline-flex items-center gap-1.5 px-3 py-1.5 text-sm text-muted transition hover:bg-surface-2 hover:text-text"
+          className="ifc-btn-sm ms-auto inline-flex items-center gap-1.5 px-3 py-1.5 text-sm text-muted transition hover:bg-surface-2 hover:text-text"
         >
           <Icon name="comment" className="size-4" />
           {post.kind === 'question' ? t('PostCard.answers', { count: comments.length }) : t('PostCard.comments', { count: comments.length })}
@@ -313,6 +315,23 @@ function PostCardInner({ item, spaceSlug, openComments = false }: PostCardProps)
                         ? <EditWriting label={t('CommentMenu.edit')} initial={c.body} maxLength={MAX_COMMENT_CHARS} variant="compact" size="sm" onSave={saveComment(c)} onCancel={() => setEditing(null)} />
                         : <TranslatedRichText kind="comment" id={c.id} text={c.body} size="sm" tagged={taggedHandles(post, c.id)} className="mt-0.5 text-text/90" />}
                       {post.kind === 'question' && !c.hiddenAt && <AnswerControls post={post} comment={c} />}
+                      {commentReactionsOn && !c.hiddenAt && editing !== c.id && (
+                        <div data-testid="comment-reactions" className="-ms-2 mt-1 flex flex-wrap items-center">
+                          {(Object.keys(reactionMeta) as ReactionKey[]).map((key) => (
+                            <ReactionButton
+                              key={key}
+                              small
+                              reaction={key}
+                              name={t(`Reactions.${key}`)}
+                              label={me ? t(`Reactions.${key}`) : t('PostCard.joinToReact')}
+                              count={commentReactionCount(c, key)}
+                              active={hasReactedToComment(c, key, me)}
+                              disabled={!me || reactToComment.isPending}
+                              onClick={() => reactToComment.mutate({ id: c.id, key })}
+                            />
+                          ))}
+                        </div>
+                      )}
                     </div>
                   </li>
                 );
@@ -324,7 +343,9 @@ function PostCardInner({ item, spaceSlug, openComments = false }: PostCardProps)
                 onSubmit={(e) => { e.preventDefault(); comment.mutate(draft); }}
               >
                 <Avatar member={viewer.member} size="sm" />
-                <div className="flex-1">
+                {/* min-w-0 keeps a wide video-link card inside the box; Post sits under the box (Joey, Nov 27), so a
+                    player card can never push it out of sight. */}
+                <div className="min-w-0 flex-1">
                   <label id={commentId} className="sr-only">{t('PostCard.writeComment')}</label>
                   <RichTextField
                     labelId={commentId}
@@ -338,8 +359,10 @@ function PostCardInner({ item, spaceSlug, openComments = false }: PostCardProps)
                   />
                   <HumanCheck action="comment" className="mt-2" />
                   {commentError && <p role="alert" className="mt-1 text-xs text-danger">{commentError}</p>}
+                  <div className="mt-2 flex justify-end">
+                    <Button type="submit" disabled={!richTextLength(draft) || comment.isPending} className="px-4 py-2.5">{t('common:post')}</Button>
+                  </div>
                 </div>
-                <Button type="submit" disabled={!richTextLength(draft) || comment.isPending} className="px-4 py-2.5">{t('common:post')}</Button>
               </form>
             ) : (
               <p className="mt-3 text-sm text-muted"><Trans t={t} i18nKey="PostCard.joinToComment" components={{ a: <Link to="/join" className="text-tungsten hover:underline" /> }} /></p>

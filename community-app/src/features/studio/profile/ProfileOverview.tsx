@@ -208,8 +208,10 @@ function LinksCard({ links }: { links: ProfileLink[] }) {
   );
 }
 
-export function ProfileOverview({ member, isOwner, editTo, projects, onTab, canArrange = false, startArranging = false }: {
+export function ProfileOverview({ member, isOwner, editTo, projects, onTab, canArrange = false, startArranging = false, hideLinksOnPhone = false }: {
   member: Member; isOwner: boolean; editTo?: string; projects: MemberProject[]; onTab: (t: ProfileTabId) => void;
+  /** Under 640px, no Links card: the new banner's link row shows the same links (profile_banner_v2). */
+  hideLinksOnPhone?: boolean;
   /** The member, moderators and the Super Admin. */
   canArrange?: boolean;
   /** Opened from the profile editor's "Arrange sections" link. */
@@ -236,7 +238,7 @@ export function ProfileOverview({ member, isOwner, editTo, projects, onTab, canA
     projects: <RecentProjects projects={projects} onAll={() => onTab('projects')} />,
     glance: <Glance member={member} />,
     roles: <RolesSkillsCard member={member} editTo={editTo} />,
-    links: member.links && member.links.length > 0 ? <LinksCard links={member.links} /> : null,
+    links: member.links && member.links.length > 0 ? (hideLinksOnPhone && !draft ? <div className="max-sm:hidden" data-links-card><LinksCard links={member.links} /></div> : <LinksCard links={member.links} />) : null,
   };
   async function save() {
     if (!draft) return;

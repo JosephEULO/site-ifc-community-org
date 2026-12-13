@@ -29,6 +29,21 @@
     "legend": "Diseño",
     "default": "Predeterminado"
   },
+  "AccentPicker": {
+    "legend": "Color de acento",
+    "hint": "Cambia los botones, enlaces y resaltados solo para ti. El logotipo y los colores de rol no cambian.",
+    "default": "Predeterminado"
+  },
+  "Accents": {
+    "gold": "Dorado marquesina",
+    "amber": "Hora dorada",
+    "rose": "Rosa neón",
+    "violet": "Violeta",
+    "blue": "Hora azul",
+    "cyan": "Noche americana",
+    "emerald": "Esmeralda",
+    "silver": "Pantalla plateada"
+  },
   "AppearanceSection": {
     "title": "Apariencia",
     "description": "El modo oscuro es el predeterminado. Tu elección se recuerda en esta cuenta.",
@@ -45,9 +60,9 @@
   },
   "Audiences": {
     "everyone": "Cualquier miembro",
-    "shared": "Personas de mis Espacios",
+    "shared": "Personas de mis Salas",
     "nobody": "Nadie",
-    "sharedAndConnections": "Personas de mis Espacios y mis conexiones"
+    "sharedAndConnections": "Personas de mis Salas y mis conexiones"
   },
   "NotificationsSection": {
     "title": "Notificaciones",
@@ -59,10 +74,10 @@
     "commentsHint": "En tus publicaciones y en los hilos en los que participas.",
     "events": "Eventos y talleres",
     "eventsHint": "Recordatorios de los eventos a los que confirmas asistencia.",
-    "spaceActivity": "Publicaciones nuevas en mis Espacios",
+    "spaceActivity": "Publicaciones nuevas en mis Salas",
     "messages": "Mensajes nuevos",
-    "live": "Sesiones en vivo en mis Espacios",
-    "liveHint": "Cuando alguien sale en vivo en un Espacio del que formas parte.",
+    "live": "Sesiones en vivo en mis Salas",
+    "liveHint": "Cuando alguien sale en vivo en una Sala de la que formas parte.",
     "lab": "Novedades de tu solicitud al Lab",
     "labHint": "Siempre activado, para que nunca te pierdas una decisión.",
     "digest": "Resumen por correo",
@@ -109,6 +124,54 @@
     "connected": "Conectado",
     "connect": "Conectar {{provider}}"
   },
+  "SignInMethodsPanel": {
+    "title": "Métodos de inicio de sesión",
+    "hint": "Las formas en que puedes iniciar sesión en esta cuenta. Conecta Google, Facebook o Apple aquí para que siempre abran esta cuenta, aunque usen otro correo.",
+    "email": "Código por correo",
+    "connected": "Conectado",
+    "notConnected": "No conectado",
+    "connect": "Conectar {{provider}}",
+    "disconnect": "Desconectar {{provider}}",
+    "connectedNow": "{{provider}} está conectado. Ya puedes iniciar sesión con él.",
+    "disconnected": "{{provider}} está desconectado.",
+    "connectedOn": "Conectado el {{date}}",
+    "lastUsed": "Último uso: {{date}}",
+    "passkeys": "Llaves de acceso",
+    "passkeysHint": "Agrégalas o quítalas abajo.",
+    "passkeyCount_one": "{{count}} llave de acceso",
+    "passkeyCount_other": "{{count}} llaves de acceso",
+    "thatAccount": "esa cuenta",
+    "error": {
+      "linking_off": "Conectar métodos de inicio de sesión está desactivado ahora mismo.",
+      "linked_elsewhere": "Esa cuenta de {{provider}} ya pertenece a otra cuenta del Collective, así que no se puede conectar aquí. Si ambas cuentas son tuyas, <a>contacta con soporte</a> y te ayudaremos.",
+      "already_connected": "Ya hay una cuenta de {{provider}} conectada. Desconéctala primero para conectar otra.",
+      "last_method": "No puedes desconectar tu única forma de iniciar sesión. Agrega otra primero.",
+      "sign_in_again": "Por tu seguridad, cierra sesión y vuelve a iniciarla; luego inténtalo en los próximos 15 minutos.",
+      "link_expired": "Ese enlace para conectar caducó. Inténtalo de nuevo.",
+      "account_paused": "Esta cuenta está en pausa. Contacta con soporte si crees que es un error.",
+      "slow_down": "Demasiados intentos. Espera un poco y vuelve a intentarlo.",
+      "not_set_up": "El inicio de sesión con {{provider}} no está disponible ahora."
+    }
+  },
+  "Passkeys": {
+    "title": "Llaves de acceso",
+    "hint": "Inicia sesión con Face ID, una huella o el bloqueo de tu dispositivo en lugar de un código. El código por email también sigue funcionando.",
+    "added": "Añadida el {{date}}",
+    "lastUsed": "Último uso: {{date}}",
+    "rename": "Renombrar",
+    "remove": "Quitar",
+    "removed": "Llave de acceso quitada.",
+    "renamed": "Llave de acceso renombrada.",
+    "newName": "Nuevo nombre",
+    "save": "Guardar",
+    "nameLabel": "Nombre para este dispositivo",
+    "namePlaceholder": "Por ejemplo: Mi teléfono",
+    "defaultName": "Llave de acceso",
+    "add": "Añadir una llave de acceso",
+    "addedNow": "Llave de acceso añadida. La próxima vez, elige “Iniciar sesión con una llave de acceso”.",
+    "waiting": "Esperando a tu dispositivo…",
+    "notSupported": "Este navegador no puede crear llaves de acceso. Prueba un navegador más reciente o tu teléfono."
+  },
   "SignInSection": {
     "title": "Correo, contraseña e inicio de sesión",
     "description": "Cómo inicias sesión en el Collective. Los miembros nunca ven tu correo.",
@@ -119,7 +182,7 @@
     "title": "Tus datos",
     "description": "Descarga todo lo que el Collective guarda sobre ti, o elimina tu cuenta.",
     "download": "Descargar mis datos",
-    "downloadHint": "Tu perfil, configuración, Espacios, publicaciones, comentarios y solicitud al Lab, en un solo archivo JSON.",
+    "downloadHint": "Tu perfil, configuración, Salas, publicaciones, comentarios y solicitud al Lab, en un solo archivo JSON.",
     "preparing": "Preparando…",
     "delete": "Eliminar mi cuenta",
     "deleteHint": "Elimina tu cuenta para siempre. Te pediremos que lo confirmes.",
@@ -135,7 +198,7 @@
       "profile": "Tu perfil: nombre, foto, portada, biografía, ubicación, roles y reels",
       "posts": "Tus publicaciones, con todos los comentarios y respuestas",
       "comments": "Tus comentarios y reacciones en publicaciones de otras personas",
-      "memberships": "Tus membresías de Espacios, tu configuración y tu inicio de sesión",
+      "memberships": "Tus membresías de Salas, tu configuración y tu inicio de sesión",
       "labAnswers": "Tus respuestas en la solicitud a Indie Film Lab"
     },
     "stays": {

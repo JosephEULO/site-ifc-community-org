@@ -129,7 +129,7 @@
     }
   },
   "Operations": {
-    "draftHelpText": "Sobre o Indie Film Collective\nO Indie Film Collective é uma comunidade para cineastas independentes: atores, roteiristas, equipe técnica e todo mundo que faz cinema. A assinatura começa grátis.\n\nAssinatura e níveis\nA assinatura da comunidade é grátis para sempre. Quatro níveis pagos (Emerging Storyteller, Talent, Filmmaker e Studio) liberam mais partes do site, como Projetos e Elenco e equipe. Escolha ou mude seu nível em Configurações, Assinatura.\n\nCobrança\nPara mudar de nível, atualizar seu cartão, ver recibos ou cancelar, abra Configurações, Assinatura e depois Gerenciar cobrança. Os pagamentos são processados pela Stripe; os dados do seu cartão nunca chegam ao site da comunidade. Se você cancelar, mantém seu nível até o fim do período pago. Se um pagamento falhar, você mantém seu nível por um curto período de carência enquanto atualiza seu cartão.\n\nIndie Film Lab\nO Indie Film Lab é um Espaço privado para cineastas que se candidatam e são aceitos. Candidate-se pela página do Lab. Cada candidatura é lida e decidida pelo fundador da comunidade; não há aprovação automática, e o suporte não consegue acelerar nem antecipar uma decisão. Você vai receber um e-mail quando houver novidades e pode ver o status da sua candidatura na página do Lab.\n\nSeu perfil e suas configurações\nEdite seu perfil pela sua página de perfil. Em Configurações, escolha quem pode ver seu perfil, marcar você e enviar mensagens. Você pode baixar seus dados ou excluir sua conta em Configurações, Conta.\n\nEspaços\nEspaços são grupos para um ofício, um lugar ou um projeto. Entre nos Espaços abertos pela página Espaços. Espaços privados precisam de um link de convite de um moderador.\n\nRelatar um problema\nPara denunciar uma publicação ou um comentário, use o menu dela e escolha Denunciar. Para relatar um erro no site, use Relatar um erro na página de Ajuda, ou conte ao assistente de suporte o que aconteceu.",
+    "draftHelpText": "Sobre o Indie Film Collective\nO Indie Film Collective é uma comunidade para cineastas independentes: atores, roteiristas, equipe técnica e todo mundo que faz cinema. A assinatura começa grátis.\n\nAssinatura e níveis\nA assinatura da comunidade é grátis para sempre. Quatro níveis pagos (Emerging Storyteller, Talent, Filmmaker e Studio) liberam mais partes do site, como Projetos e Elenco e equipe. Escolha ou mude seu nível em Configurações, Assinatura.\n\nCobrança\nPara mudar de nível, atualizar seu cartão, ver recibos ou cancelar, abra Configurações, Assinatura e depois Gerenciar cobrança. Os pagamentos são processados pela Stripe; os dados do seu cartão nunca chegam ao site da comunidade. Se você cancelar, mantém seu nível até o fim do período pago. Se um pagamento falhar, você mantém seu nível por um curto período de carência enquanto atualiza seu cartão.\n\nIndie Film Lab\nO Indie Film Lab é uma Sala privada para cineastas que se candidatam e são aceitos. Candidate-se pela página do Lab. Cada candidatura é lida e decidida pelo fundador da comunidade; não há aprovação automática, e o suporte não consegue acelerar nem antecipar uma decisão. Você vai receber um e-mail quando houver novidades e pode ver o status da sua candidatura na página do Lab.\n\nSeu perfil e suas configurações\nEdite seu perfil pela sua página de perfil. Em Configurações, escolha quem pode ver seu perfil, marcar você e enviar mensagens. Você pode baixar seus dados ou excluir sua conta em Configurações, Conta.\n\nSalas\nSalas são grupos para um ofício, um lugar ou um projeto. Entre nas Salas abertas pela página Salas. Salas privadas precisam de um link de convite de um moderador.\n\nRelatar um problema\nPara denunciar uma publicação ou um comentário, use o menu dela e escolha Denunciar. Para relatar um erro no site, use Relatar um erro na página de Ajuda, ou conte ao assistente de suporte o que aconteceu.",
     "demoHelper": "Prévia: uma demonstração roteirizada do assistente de IA que cita o texto de ajuda. No site real, o Claude escreve as respostas.",
     "acceptInviteDemo": "Esta prévia usa contas de demonstração, então os links de convite não fazem login de ninguém. No site real, este link faz o login do novo membro e pede que ele escolha uma senha."
   },
@@ -285,7 +285,8 @@
     "sectionMax": "{{section}} comporta no máximo {{max}} itens.",
     "required": "{{section}}, item {{n}}: {{field}} é obrigatório.",
     "itemProblem": "{{section}}, item {{n}}: {{problem}}",
-    "handleReserved": "Esse nome de usuário é reservado. Tente outro."
+    "handleReserved": "Esse nome de usuário é reservado. Tente outro.",
+    "titleLong": "Seu título pode ter até 40 caracteres."
   },
   "ProfileSections": {
     "unreadable": "Não foi possível ler o layout. Tente de novo.",
@@ -432,6 +433,7 @@
     "link": "Adicione um link que comece com https://, ou deixe em branco.",
     "filmTitle": "Dê um título ao filme (de 2 a 100 caracteres).",
     "logline": "Escreva uma logline de 10 a 300 caracteres.",
+    "synopsis": "A sinopse pode ter até 4.000 caracteres.",
     "filmLink": "Adicione um link do YouTube ou Vimeo. Os filmes são exibidos a partir desses sites, nunca enviados aqui.",
     "runtime": "A duração vai de 1 a 300 minutos.",
     "rights": "Confirme que você tem os direitos para compartilhar este filme.",
@@ -458,7 +460,9 @@
       "questions": "Faça até 10 perguntas.",
       "questionLength": "Cada pergunta tem de 5 a 300 caracteres.",
       "questionCategory": "Uma pergunta pertence a uma das categorias escolhidas ou ao filme inteiro."
-    }
+    },
+    "jobImages": "Adicione até {{max}} imagens.",
+    "jobImagesBad": "Essas imagens não podem ser usadas."
   },
   "Community": {
     "headline": "O título pode ter até 120 caracteres.",
@@ -475,14 +479,15 @@
     "resourceDescription": "As descrições podem ter até 1.000 caracteres.",
     "resourceCategory": "Escolha uma categoria.",
     "discussionTitle": "Uma discussão precisa de um título (de 3 a 140 caracteres).",
-    "discussionBody": "Escreva algo para começar a discussão."
+    "discussionBody": "Escreva algo para começar a discussão.",
+    "resourceRoom": "Escolha uma Sala que ainda exista."
   },
   "Spaces": {
-    "name": "Nomes de Espaços precisam de 3 a 60 caracteres.",
+    "name": "Nomes de Salas precisam de 3 a 60 caracteres.",
     "tagline": "Os slogans precisam de 5 a 120 caracteres.",
-    "description": "Conte para que serve o Espaço em 10 caracteres ou mais.",
+    "description": "Conte para que serve a Sala em 10 caracteres ou mais.",
     "visibility": "Escolha quem pode entrar.",
-    "topics": "Um Espaço pode ter até 5 temas.",
+    "topics": "Uma Sala pode ter até 5 temas.",
     "reason": "O motivo pode ter até 1.000 caracteres."
   },
   "CardLayout": {
@@ -577,7 +582,7 @@
       "note_email": "Nota sua",
       "support_chat": "Chat de suporte",
       "quiet": "Publicação sem resposta",
-      "space_welcome": "Novo membro do Espaço",
+      "space_welcome": "Novo membro da Sala",
       "chat": "Chat"
     },
     "chat": {
@@ -585,7 +590,11 @@
       "limit": "Você chegou ao limite de hoje de mensagens para guias. Tente de novo amanhã.",
       "spend_limit": "Os guias chegaram ao limite deste mês, então não podem responder agora."
     },
-    "chatPerson": "Você ainda pode falar com uma pessoa pela Ajuda."
+    "chatPerson": "Você ainda pode falar com uma pessoa pela Ajuda.",
+    "skillLength": "Dê a cada habilidade de 2 a 40 caracteres.",
+    "skillCount": "Um guia pode ter até {{n}} habilidades.",
+    "skillLinks": "Uma habilidade é um nome curto, sem links.",
+    "skillAi": "Um guia é sempre uma IA. Suas habilidades não podem dizer que é uma pessoa."
   },
   "Settings": {
     "cantSave": "Essas configurações não podem ser salvas."
@@ -629,5 +638,51 @@
     "buttonLabel": "O rótulo do botão pode ter até {{max}} caracteres.",
     "shade": "O degradê vai de 0 a {{max}}%.",
     "interval": "Cada slide aparece de {{min}} a {{max}} segundos."
+  },
+  "Chapters": {
+    "name": "O nome do capítulo tem de 2 a {{max}} caracteres.",
+    "slug": "O subdomínio tem de 1 a 32 letras minúsculas, números ou hífens (não no início nem no fim), e não pode ser um que o Collective reserva, como www ou api.",
+    "description": "A descrição pode ter até {{max}} caracteres.",
+    "signInToJoin": "Entre para participar de um capítulo.",
+    "notHere": "Esse capítulo não está aqui.",
+    "signIn": "Entre primeiro.",
+    "editorsOnly": "Só o Super Admin e os coordenadores deste capítulo podem alterá-lo.",
+    "adminFields": "Só o Super Admin pode mudar o nome, o subdomínio, a área, o Space, a ordem ou as configurações de um capítulo.",
+    "slugTaken": "Outro capítulo já usa esse endereço.",
+    "spaceTaken": "Esse Space já pertence a outro capítulo.",
+    "adminOrder": "Só o Super Admin pode reordenar os capítulos.",
+    "adminRemove": "Só o Super Admin pode remover um capítulo.",
+    "adminCoordinators": "Só o Super Admin escolhe os coordenadores de um capítulo.",
+    "pickMember": "Escolha um membro do Collective.",
+    "noAi": "Contas de IA não podem coordenar um capítulo.",
+    "tryAgain": "Não deu certo. Tente de novo.",
+    "area": "A área pode ter até {{max}} caracteres.",
+    "timeZone": "Escolha um fuso horário da lista.",
+    "language": "Escolha um dos idiomas do site.",
+    "adminModules": "Só o Super Admin liga as páginas de um capítulo.",
+    "areaCountry": "Escolha um país.",
+    "areaLong": "O estado e a cidade podem ter até 80 caracteres cada.",
+    "areaRegion": "Adicione o estado ou a região da cidade.",
+    "adminAreas": "Só o Super Admin muda os lugares que um capítulo cobre.",
+    "areaThere": "Esse lugar já está na lista.",
+    "inviteWho": "Só o Super Admin e os coordenadores do capítulo convidam membros.",
+    "holdAdmin": "Só o Super Admin mantém membros fora ou deixa voltar.",
+    "areaOnly": "Este capítulo é para cineastas da região. Os coordenadores podem convidar você."
+  },
+  "FilmDetails": {
+    "genre": "Escolha um gênero da lista.",
+    "format": "Escolha um formato da lista.",
+    "year": "O ano vai de 1888 a {{max}}.",
+    "people": "Adicione até {{max}} créditos.",
+    "role": "Escolha direção, roteiro ou direção de fotografia para cada crédito.",
+    "name": "Dê um nome a cada crédito (até {{max}} caracteres).",
+    "laurels": "Adicione até {{max}} festivais e prêmios.",
+    "festival": "Dê nome a cada festival (de 2 a {{max}} caracteres).",
+    "award": "Cada prêmio ou seleção tem até {{max}} caracteres.",
+    "laurelYear": "O ano de um festival vai de 1888 a {{max}}.",
+    "trailer": "O link do trailer é um endereço do YouTube ou Vimeo.",
+    "language": "O idioma tem até {{max}} caracteres.",
+    "subtitles": "As legendas têm até {{max}} caracteres.",
+    "advisory": "O aviso de conteúdo tem até {{max}} caracteres."
   }
 }

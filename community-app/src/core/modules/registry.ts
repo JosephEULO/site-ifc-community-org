@@ -7,8 +7,9 @@ import type { Viewer } from '../types';
 import { canAccessAdmin, canModerate, isSuperAdmin } from '../permissions';
 import { adminStore, type CommunityModuleId } from '../api/adminStore';
 import { canReviewReports } from '../api/mockApi';
+import { chapterModuleOn, type Chapter } from '../chapters/types';
 
-export type IconName = 'home' | 'spaces' | 'lounge' | 'lab' | 'members' | 'projects' | 'events' | 'talent' | 'messages' | 'moderation' | 'admin' | 'help' | 'support' | 'search' | 'saved' | 'discover' | 'resources' | 'casting' | 'jobs' | 'screening' | 'challenges' | 'roughcuts' | 'heart' | 'masks' | 'chair' | 'gear' | 'spark' | 'link';
+export type IconName = 'home' | 'spaces' | 'lounge' | 'lab' | 'members' | 'projects' | 'events' | 'talent' | 'messages' | 'moderation' | 'admin' | 'help' | 'support' | 'search' | 'saved' | 'discover' | 'resources' | 'casting' | 'jobs' | 'screening' | 'challenges' | 'roughcuts' | 'heart' | 'masks' | 'chair' | 'gear' | 'spark' | 'link' | 'bug';
 
 export interface FeatureModule {
   id: string;
@@ -31,7 +32,7 @@ export interface FeatureModule {
 export const featureModules: FeatureModule[] = [
   { id: 'feed', label: 'Home', path: '/', icon: 'home', enabled: true, mobileTab: true, status: 'live-demo' },
   { id: 'discover', switchId: 'discovery', label: 'Discover', path: '/discover', icon: 'discover', enabled: true, status: 'live-demo' },
-  { id: 'spaces', label: 'Spaces', path: '/spaces', icon: 'spaces', enabled: true, mobileTab: true, status: 'live-demo' },
+  { id: 'spaces', label: 'Rooms', path: '/spaces', icon: 'spaces', enabled: true, mobileTab: true, status: 'live-demo' },
   // The community's open Space, pinned to the menu above Indie Film Lab (Joey, 2026-11-11).
   { id: 'lounge', label: 'Lounge', path: '/spaces/lounge', icon: 'lounge', enabled: true, status: 'live-demo' },
   { id: 'lab', label: 'Indie Film Lab', shortLabel: 'Lab', path: '/lab', icon: 'lab', enabled: true, mobileTab: true, status: 'live-demo' },
@@ -44,6 +45,10 @@ export const featureModules: FeatureModule[] = [
   { id: 'screening', switchId: 'screening', label: 'Screening room', path: '/screening', icon: 'screening', enabled: true, status: 'live-demo' },
   { id: 'rough-cuts', switchId: 'rough_cuts', label: 'Rough Cuts', path: '/rough-cuts', icon: 'roughcuts', enabled: true, status: 'live-demo', visibleTo: (v) => Boolean(v.member) },
   { id: 'events', switchId: 'events', label: 'Events', path: '/events', icon: 'events', enabled: true, status: 'live-demo' },
+  // Chapters (Joey, Nov 18): local chapters of the one Collective. Starts off; the Super Admin sees it to set it up.
+  { id: 'chapters', switchId: 'chapters', label: 'Chapters', path: '/chapters', icon: 'spaces', enabled: true, status: 'live-demo', previewWhenOff: isSuperAdmin },
+  // Independent Crews (Joey, Dec 2, 2026): members only; starts off, and the Super Admin sees it while it's off, to set it up.
+  { id: 'crews', switchId: 'independent_crews', label: 'Crews', path: '/crews', icon: 'talent', enabled: true, status: 'live-demo', visibleTo: (v) => Boolean(v.member), previewWhenOff: isSuperAdmin },
   // One page with Actors and Crew tabs (Joey, 2026-11-13: "cast" means people already picked for roles).
   { id: 'talent', switchId: 'talent', label: 'Actors & Crew', path: '/talent', icon: 'talent', enabled: true, status: 'live-demo' },
   { id: 'resources', switchId: 'resources', label: 'Resources', path: '/resources', icon: 'resources', enabled: true, status: 'live-demo' },
@@ -60,6 +65,8 @@ export const featureModules: FeatureModule[] = [
   { id: 'search', label: 'Search', path: '/search', icon: 'search', enabled: true, status: 'live-demo' },
   { id: 'saved', label: 'Saved', path: '/saved', icon: 'saved', enabled: true, status: 'live-demo', visibleTo: (v) => Boolean(v.member) },
   { id: 'help', label: 'Help', path: '/help', icon: 'help', enabled: true, status: 'live-demo' },
+  // Report a Bug (Joey, 2026-11-28): signed-in members only; starts off, and the Super Admin sees it while it's off, to try it.
+  { id: 'report-bug', switchId: 'report_bug', label: 'Report a Bug', path: '/report-bug', icon: 'bug', enabled: true, status: 'live-demo', visibleTo: (v) => Boolean(v.member), previewWhenOff: isSuperAdmin },
   { id: 'admin', label: 'Admin', path: '/admin', icon: 'admin', enabled: true, status: 'live-demo', visibleTo: canAccessAdmin },
 ];
 
@@ -69,6 +76,31 @@ export function activeModuleId(pathname: string, modules: FeatureModule[]): stri
   return matches.sort((a, b) => b.path.length - a.path.length)[0]?.id;
 }
 
-export function visibleModules(viewer: Viewer): FeatureModule[] {
-  return featureModules.filter((m) => m.enabled && (!m.switchId || adminStore.isModuleOn(m.switchId) || Boolean(m.previewWhenOff?.(viewer))) && (m.visibleTo ? m.visibleTo(viewer) : true));
+/**
+ * The menu for this viewer. On a chapter's site (Chapters, Nov 20), a page also needs the chapter's own switch: the
+ * community switch and the chapter's both on. Rough Cuts and Challenges link to the festival site instead.
+ */
+export function visibleModules(viewer: Viewer, chapter?: Pick<Chapter, 'modules'> | null): FeatureModule[] {
+  return featureModules.filter((m) => m.enabled && (!m.switchId || adminStore.isModuleOn(m.switchId) || Boolean(m.previewWhenOff?.(viewer))) && (m.visibleTo ? m.visibleTo(viewer) : true)
+    && (!chapter || (chapterModuleOn(chapter, m.id) && !FESTIVAL_MODULES.has(m.id))));
 }
+
+/**
+ * Joey (2026-11-27): "What about moving the Super Admin Panel to my profile menu". While the admin_in_profile_menu switch
+ * is on, a Super Admin finds Admin in the menu under their photo instead of the main menu. Who can open Admin is unchanged
+ * (canAccessAdmin); this only moves the link, and only for people who can open it.
+ */
+export function adminInProfileMenu(viewer: Viewer): boolean {
+  return canAccessAdmin(viewer) && adminStore.isModuleOn('admin_in_profile_menu');
+}
+
+/**
+ * The main menu's entries (sidebar and the phone tab bar's More sheet): visibleModules, minus Admin while it sits in the
+ * profile menu. `profileMenuShowsAdmin` is false where the header has no menu with the Admin link (the preview's
+ * account switcher outside the Studio layout), so Admin is never left without a way in.
+ */
+export function menuModules(viewer: Viewer, profileMenuShowsAdmin = true, chapter?: Pick<Chapter, 'modules'> | null): FeatureModule[] {
+  const modules = visibleModules(viewer, chapter);
+  return profileMenuShowsAdmin && adminInProfileMenu(viewer) ? modules.filter((m) => m.id !== 'admin') : modules;
+}
+const FESTIVAL_MODULES = new Set(['rough-cuts', 'challenges']);

@@ -1,7 +1,29 @@
-// Module switches: a missing row means on, like private.module_on().
+import { MODULE_CATALOG } from './moduleCatalog.js';
+
+// Nested switches: a feature's gate is the module it folds under in Admin > Modules (the catalog's `gate`; core areas and
+// the menu groups are never gates). While the gate is off the feature counts as off everywhere, but its own row is left
+// as it is, so switching the gate back on brings back exactly what was set before.
+const GATES = new Map(MODULE_CATALOG.modules.filter((m) => m.gate).map((m) => [m.id, m.gate]));
+const DEFAULT_ON = new Map(MODULE_CATALOG.modules.map((m) => [m.id, m.defaultOn]));
+
+/** The switch a feature folds under, or null (for tests and the catalog endpoint). */
+export const gateOf = (id) => GATES.get(id) ?? null;
+
+/**
+ * Whether the switch `id` folds under is on. True for a switch with no gate. A gate with no row reads as the app reads
+ * it: on unless the module starts off (its catalog defaultOn). Gates are one level deep, so this is one read.
+ */
+export async function gateOpen(env, id) {
+  const gate = GATES.get(id);
+  if (!gate) return true;
+  const row = await env.DB.prepare('select enabled from community_modules where id = ?1').bind(gate).first();
+  return row ? row.enabled === 1 : DEFAULT_ON.get(gate) !== false;
+}
+
+// Module switches: a missing row means on, like private.module_on(). A feature also needs its gate on (gateOpen).
 export async function moduleOn(env, id) {
   const row = await env.DB.prepare('select enabled from community_modules where id = ?1').bind(id).first();
-  return row ? row.enabled === 1 : true;
+  return (row ? row.enabled === 1 : true) && (await gateOpen(env, id));
 }
 
 /**

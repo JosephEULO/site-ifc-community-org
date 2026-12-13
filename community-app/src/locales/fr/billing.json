@@ -91,8 +91,8 @@
     "check": "Vérifier",
     "percentOff": "{{percent}} % de réduction",
     "amountOff": "{{amount}} de réduction",
-    "addsToSpaces_one": ", et il vous ajoute à {{count}} Espace une fois le paiement effectué",
-    "addsToSpaces_other": ", et il vous ajoute à {{count}} Espaces une fois le paiement effectué",
+    "addsToSpaces_one": ", et il vous ajoute à {{count}} Salon une fois le paiement effectué",
+    "addsToSpaces_other": ", et il vous ajoute à {{count}} Salons une fois le paiement effectué",
     "skipsTrial": ". Un code remplace l’essai gratuit.",
     "continue": "Continuer vers le paiement",
     "notNow": "Pas maintenant",
@@ -123,6 +123,15 @@
     "signups_other": "{{count}} inscriptions",
     "newLink": "Créer un nouveau lien",
     "getLink": "Obtenir mon lien de parrainage",
-    "turnOff": "Désactiver mon lien"
+    "turnOff": "Désactiver mon lien",
+    "shortIntro": "Partagez-le avec les cinéastes que vous connaissez. Il compte les clics et les inscriptions. Il ne donne jamais accès au Lab, à un niveau ou à un rôle.",
+    "copyLink": "Copier le lien",
+    "shortStats": "{{clicks}}, {{signups}}.",
+    "getShortLink": "Obtenir mon lien court"
+  },
+  "InviteFriends": {
+    "button": "Inviter des amis",
+    "copied": "Lien copié. Collez-le où vous voulez.",
+    "failed": "Votre lien n’a pas pu être créé pour l’instant. Réessayez."
   }
 }

@@ -42,7 +42,7 @@ describe('calm layout (Joey, 2026-11-15: "cluttered", "busy")', () => {
     expect(document.documentElement.dataset.layout).toBe('calm');
     expect(within(menu).getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
     expect(within(menu).queryByRole('link', { name: 'Job board' })).not.toBeInTheDocument();
-    fireEvent.click(within(menu).getByRole('button', { name: 'Make and work' }));
+    fireEvent.click(within(menu).getByRole('button', { name: 'Make and gigs' }));
     expect(within(menu).getByRole('link', { name: 'Job board' })).toBeInTheDocument();
     expect(useLayoutStore.getState().openGroups.create).toBe(true);
   });
@@ -51,17 +51,17 @@ describe('calm layout (Joey, 2026-11-15: "cluttered", "busy")', () => {
     renderAt('/jobs');
     const menu = await screen.findByRole('navigation', { name: 'Main' }, W);
     expect(within(menu).getByRole('link', { name: 'Job board' })).toHaveAttribute('aria-current', 'page');
-    expect(within(menu).getByRole('button', { name: 'Make and work' })).toHaveAttribute('aria-expanded', 'true');
+    expect(within(menu).getByRole('button', { name: 'Make and gigs' })).toHaveAttribute('aria-expanded', 'true');
   });
 
-  it('Home: a short greeting, no banner and no Lab card; events and Spaces as plain lists', async () => {
+  it('Home: a short greeting, no banner and no Lab card; events and Rooms as plain lists', async () => {
     useSession.setState({ accountId: 'member' });
     renderAt('/');
     expect(await screen.findByRole('heading', { level: 1, name: /Welcome back/ }, W)).toBeInTheDocument();
     expect(screen.queryByText('Lights. Camera. Community.')).not.toBeInTheDocument();
     expect(screen.queryByText('Enter the Lab')).not.toBeInTheDocument();
     expect(await screen.findByRole('heading', { name: 'Coming up' }, W)).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Your Spaces' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Your Rooms' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Community feed' })).toBeInTheDocument();
   });
 

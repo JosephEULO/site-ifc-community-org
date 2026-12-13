@@ -36,7 +36,7 @@ export function MeetingPage() {
     <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-3">
         <p className="label-caps inline-flex flex-wrap items-center gap-2 text-muted">
-          {meeting.status === 'live' ? <><LiveDot /><span className="text-[#ff8a8d]">{t('MeetingPage.onNow')}</span></> : meeting.status === 'ended' ? t('LivePage.ended') : t('MeetingPage.meeting')}
+          {meeting.status === 'live' ? <><LiveDot /><span className="text-live-text">{t('MeetingPage.onNow')}</span></> : meeting.status === 'ended' ? t('LivePage.ended') : t('MeetingPage.meeting')}
           {meeting.privateFor?.length ? <span>· {t('MeetingPage.private')}</span> : <span>· <Link to={`/spaces/${meeting.space.slug}`} className="hover:text-tungsten">{meeting.space.name}</Link></span>}
           {LIVE_IS_DEMO && <MockBadge>{t('MeetingPage.demo')}</MockBadge>}
         </p>

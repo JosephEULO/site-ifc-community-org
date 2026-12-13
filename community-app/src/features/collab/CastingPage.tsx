@@ -12,6 +12,7 @@ import { ApplicationsPanel, ApplyDialog } from './Applications';
 import { CastingCallForm } from './CastingCallForm';
 import { listingStill, MemberChip, Poster, shortDate } from './shared';
 import { Trans, useT } from '@/core/i18n';
+import { DeleteListingButton } from '@/features/studio/opportunities/parts';
 
 /** The casting call form (Casting Calls module, 2026-11-16): the call and its roles. */
 export const CastingCallDialog = CastingCallForm;
@@ -92,6 +93,7 @@ export function CastingCallPage() {
           <div className="mt-5 flex flex-wrap gap-3">
             {!isPoster && !closed && (access.canApplyCasting ? <Button type="button" onClick={() => setApplying(true)}>{t('JobPage.apply')}</Button> : <p className="text-sm text-muted">{t('CastingCallPage.tier')} <Link to="/settings#membership" className="text-tungsten hover:underline">{t('CastingCallPage.seeTiers')}</Link></p>)}
             {canEdit && <Button type="button" variant="secondary" onClick={() => setEditing(true)}>{t('CastingCallPage.edit')}</Button>}
+            <DeleteListingButton target={{ castingCallId: call.id }} canDelete={isPoster} title={call.title} />
           </div>
           {callRoles(call).length > 1 && (
             <ul className="mt-4 flex flex-col gap-1 text-sm">{callRoles(call).map((r) => <li key={r.id}><span className="font-medium">{r.name}</span>{[r.ageRange, r.gender].filter(Boolean).length ? <span className="text-muted"> · {[r.ageRange, r.gender].filter(Boolean).join(' · ')}</span> : null}</li>)}</ul>

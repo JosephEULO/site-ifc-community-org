@@ -5,6 +5,7 @@
  * Names, prices and what each tier opens are worded in the member's language when read (core.json, Tiers).
  */
 import { fmtMoney, t } from '@/core/i18n';
+import { viewAsTierFor } from '../viewAs';
 
 export interface Tier {
   id: 'community' | 'storyteller' | 'talent' | 'filmmaker' | 'studio';
@@ -65,9 +66,16 @@ export function resetTierOverrides() {
   try { window.localStorage.removeItem(OVERRIDES_KEY); } catch { /* ignore */ }
 }
 
-export function tierFor(memberId: string): Tier {
+/** The member's own tier, ignoring View as (for keeping the demo's stored tiers in step). */
+export function baseTierFor(memberId: string): Tier {
   const id = overrides[memberId] ?? DEMO_TIERS[memberId] ?? 'community';
   return TIERS.find((t) => t.id === id)!;
+}
+
+/** The tier the site treats this member as: the level a Super Admin is viewing as (core/viewAs), else their own. */
+export function tierFor(memberId: string): Tier {
+  const viewing = viewAsTierFor(memberId);
+  return viewing ? TIERS.find((t) => t.id === viewing)! : baseTierFor(memberId);
 }
 
 /** Where a tier sits in the ladder (0 = free). Each tier includes everything below it. */

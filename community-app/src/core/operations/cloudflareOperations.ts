@@ -211,10 +211,11 @@ export const supportInbox: typeof Mock.supportInbox = async () => {
     .sort((a, b) => Number(b.wantsPerson && b.status === 'open') - Number(a.wantsPerson && a.status === 'open'));
 };
 
-interface BugRow { id: string; reporter_id: string | null; conversation_id: string | null; what_happened: string; where_seen: string; device: string; steps: string; filed_by_helper: boolean; status: BugStatus; staff_note: string; created_at: string; reporter: { display_name: string } | null }
+interface BugRow { id: string; reporter_id: string | null; conversation_id: string | null; what_happened: string; where_seen: string; device: string; steps: string; filed_by_helper: boolean; status: BugStatus; staff_note: string; created_at: string; reporter: { display_name: string } | null; screenshots?: string[] }
 const toBug = (r: BugRow): BugReport => ({
   id: r.id, reporterId: r.reporter_id, reporterName: r.reporter?.display_name ?? null, chatId: r.conversation_id, whatHappened: r.what_happened, whereSeen: r.where_seen,
   device: r.device, steps: r.steps, filedByHelper: r.filed_by_helper, status: r.status, staffNote: r.staff_note, createdAt: r.created_at,
+  screenshots: r.screenshots ?? [],
 });
 const oneBug = async (bugId: string): Promise<BugReport | null> => {
   const r = await call<BugRow | null>(`/bug-reports/${id(bugId)}`);
@@ -223,7 +224,7 @@ const oneBug = async (bugId: string): Promise<BugReport | null> => {
 
 export const fileBugReport: typeof Mock.fileBugReport = async (_claimed, input) => {
   const r = await call<string>('/bug-reports', {
-    body: { what_happened: input.whatHappened, where_seen: input.whereSeen, device: input.device, steps: input.steps, conversation: input.chatId ?? null, screenshot: null },
+    body: { what_happened: input.whatHappened, where_seen: input.whereSeen, device: input.device, steps: input.steps, conversation: input.chatId ?? null, screenshot: null, screenshots: input.screenshots ?? [] },
   });
   if (!r.ok) return fail(r.error);
   const bug = await oneBug(r.value);

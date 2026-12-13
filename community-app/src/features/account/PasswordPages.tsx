@@ -1,7 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { BACKEND, getAccountSession, getOnboarding, getSessionViewer, requestPasswordReset, setNewPassword } from '@/core/api';
+import { BACKEND, getAccountSession, getOnboarding, getSessionViewer, requestPasswordReset, setNewPassword, startEmailCode } from '@/core/api';
+import { facebookPendingInfo, finishFacebookEmail, takeFacebookPending } from '@/core/auth/facebookEmail';
+import { EmailCodeStep } from './EmailCode';
 import { RESET_PASSWORD_PATH, passwordProblems } from '@/core/auth/account';
 import { useLiveSession } from '@/core/auth/liveSession';
 import { Button, ButtonLink, ErrorList, Notice, Skeleton, TextField } from '@/design-system';
@@ -113,14 +115,26 @@ export function AuthCallbackPage() {
   const queryClient = useQueryClient();
   const setLiveViewer = useLiveSession((s) => s.setViewer);
   const [problem, setProblem] = useState<string | null>(null);
+  // Facebook signed the person in but kept their email back: ask for it (Facebook email fallback).
+  const [fbPending] = useState(() => (BACKEND === 'cloudflare' ? takeFacebookPending() : null));
+
+  async function finishSignIn() {
+    const viewer = await getSessionViewer();
+    setLiveViewer(viewer);
+    await queryClient.invalidateQueries();
+    const setup = await getOnboarding(viewer);
+    navigate(setup?.next ? '/welcome' : '/', { replace: true });
+  }
 
   useEffect(() => {
-    if (BACKEND === 'mock') return;
+    if (BACKEND === 'mock' || fbPending) return;
     const params = new URLSearchParams(window.location.hash.slice(1) || window.location.search);
     const error = params.get('error_description');
     if (error) return setProblem(error);
     // Cloudflare: Google or Facebook came back refused (joining closed, or a paused account).
     const refused = handoffError();
+    // Google or Facebook from Sign in, with no account yet: nothing was made. Join, where the Terms box comes first.
+    if (refused === 'no_account') return void navigate('/join', { replace: true, state: { oauthNoAccount: true } });
     if (refused) return setProblem(plainError(refused));
     let cancelled = false;
     void (async () => {
@@ -134,7 +148,10 @@ export function AuthCallbackPage() {
       if (!cancelled) navigate(setup?.next ? '/welcome' : '/', { replace: true });
     })();
     return () => { cancelled = true; };
-  }, [navigate, queryClient, setLiveViewer]);
+  }, [navigate, queryClient, setLiveViewer, fbPending]);
+
+  if (fbPending) return <FacebookEmailStep pending={fbPending} onSignedIn={finishSignIn} />;
+
 
   if (BACKEND === 'mock') {
     return (
@@ -154,6 +171,57 @@ export function AuthCallbackPage() {
       ) : (
         <div role="status" aria-label={t('AuthCallbackPage.signingIn')}><Skeleton className="h-12" /></div>
       )}
+    </AuthLayout>
+  );
+}
+
+/** Facebook kept the email back: type it, get the usual code, and the right code links Facebook (switch facebook_email_fallback). */
+function FacebookEmailStep({ pending, onSignedIn }: { pending: string; onSignedIn: () => Promise<void> }) {
+  const { t } = useT('account');
+  const navigate = useNavigate();
+  const [info, setInfo] = useState<{ firstName: string | null } | null | undefined>(pending === 'refused' ? null : undefined);
+  const [email, setEmail] = useState('');
+  const [sentTo, setSentTo] = useState<string | null>(null);
+  const [errors, setErrors] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (pending === 'refused') return;
+    let on = true;
+    void facebookPendingInfo(pending).then((r) => { if (on) setInfo(r); });
+    return () => { on = false; };
+  }, [pending]);
+
+  if (sentTo) {
+    // Started on Sign in with an email that has no account: nothing was made. Join, where the Terms box comes first.
+    return <EmailCodeStep email={sentTo} onSignedIn={onSignedIn} onChangeEmail={() => setSentTo(null)} checkCode={(e, c) => finishFacebookEmail(pending, e, c)}
+      onNoAccount={() => navigate('/join', { replace: true, state: { oauthNoAccount: true } })} />;
+  }
+  async function send(e: React.FormEvent) {
+    e.preventDefault();
+    setErrors([]);
+    setBusy(true);
+    const r = await startEmailCode(email);
+    setBusy(false);
+    if (!r.ok) return setErrors(r.errors);
+    setSentTo(email.trim().toLowerCase());
+  }
+  if (info === null) {
+    return (
+      <AuthLayout eyebrow={t('SignInPage.yourAccount')} title={t('AuthCallbackPage.failed')}>
+        <ErrorList errors={[t('FacebookEmail.expired')]} />
+        <ButtonLink to="/sign-in" className="self-start">{t('SignInPage.title')}</ButtonLink>
+      </AuthLayout>
+    );
+  }
+  return (
+    <AuthLayout eyebrow={t('SignInPage.yourAccount')} title={info?.firstName ? t('FacebookEmail.titleNamed', { name: info.firstName }) : t('FacebookEmail.title')} intro={t('FacebookEmail.intro')}>
+      <form onSubmit={send} noValidate className="flex flex-col gap-4">
+        <TextField label={t('SignInPage.email')} type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <ErrorList errors={errors} />
+        <div className="flex justify-end"><Button type="submit" disabled={busy || !email.trim() || info === undefined}>{busy ? t('SignInPage.sending') : t('SignInPage.sendCode')}</Button></div>
+      </form>
+      <p className="text-xs text-muted">{t('FacebookEmail.why')}</p>
     </AuthLayout>
   );
 }

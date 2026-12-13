@@ -120,7 +120,7 @@ describe('the Other provider: any https link', () => {
 });
 
 describe('Meetings', () => {
-  it('a host starts a meeting in a Space and joins; in the preview no one is on video', { timeout: 20000 }, async () => {
+  it('a host starts a meeting in a Room and joins; in the preview no one is on video', { timeout: 20000 }, async () => {
     await saveLiveSettings(admin(), { meetingsOn: true });
     const user = userEvent.setup();
     const router = renderAt('/spaces/crew-call', 'admin');

@@ -178,7 +178,7 @@ export function startSession(claimed: Viewer, input: NewLiveSession): Promise<Wr
   if (mode === 'camera' && state.settings.cameraProvider === 'other') mode = 'other';
   const camera = mode !== 'link';
   if (!v.member) return fail('Sign in to go live.');
-  if (!canGoLive(v, space, camera)) return fail('Only the Super Admin, community moderators and this Space’s moderators can go live here.');
+  if (!canGoLive(v, space, camera)) return fail('Only the Super Admin, community moderators and this Room’s moderators can go live here.');
   const problems = liveSessionProblems(input);
   if (problems.length) return fail(...problems);
   if (state.sessions.some((s) => s.hostId === v.member!.id && s.status === 'live')) return fail('You’re already live. End that session first.');
@@ -360,7 +360,7 @@ export function scheduleMeeting(claimed: Viewer, input: NewMeeting): Promise<Wri
   const space = spaceStore.byId(input.spaceId);
   if (!v.member) return fail('Sign in first.');
   if (!meetingsOn()) return fail('Meetings aren’t switched on.');
-  if (!canHostMeeting(v, space)) return fail('Only the Super Admin, community moderators and this Space’s moderators can start meetings here.');
+  if (!canHostMeeting(v, space)) return fail('Only the Super Admin, community moderators and this Room’s moderators can start meetings here.');
   const problems = meetingProblems(input);
   if (problems.length) return fail(...problems);
   const now = input.startsAt === null;

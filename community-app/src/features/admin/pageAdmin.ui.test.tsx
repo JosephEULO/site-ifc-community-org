@@ -27,7 +27,7 @@ async function writeAbout(name: string, text: string) {
   act(() => { editor.commands.focus(); editor.commands.selectAll(); editor.commands.insertContent(text); });
 }
 
-describe('a Space’s Admin tab', () => {
+describe('a Room’s Admin tab', () => {
   it('members see no Admin tab and no edit controls, on the banner or in About', async () => {
     const user = userEvent.setup();
     open('/spaces/crew-call', 'member');
@@ -35,11 +35,11 @@ describe('a Space’s Admin tab', () => {
     expect(screen.queryByRole('tab', { name: 'Admin' })).toBeNull();
     expect(screen.queryByRole('button', { name: /Change banner|Change picture|Edit slides/ })).toBeNull();
     await user.click(screen.getByRole('tab', { name: 'About' }));
-    expect(await screen.findByRole('heading', { name: 'About this Space' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'About this Room' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Edit About/ })).toBeNull();
   });
 
-  it('a Space’s own moderator (not a community moderator) sees it, with every control; the banner itself stays clean', async () => {
+  it('a Room’s own moderator (not a community moderator) sees it, with every control; the banner itself stays clean', async () => {
     adminStore.setSpaceSettings('space-crew', { moderatorIds: ['m-maya'] });
     const user = userEvent.setup();
     open('/spaces/crew-call', 'member');
@@ -48,9 +48,11 @@ describe('a Space’s Admin tab', () => {
     await user.click(screen.getByRole('tab', { name: 'Admin' }));
     const panel = screen.getByRole('tabpanel');
     expect(within(panel).getByRole('button', { name: /^Change banner/ })).toBeInTheDocument();
-    expect(within(panel).getByRole('button', { name: /^Change picture/ })).toBeInTheDocument();
     expect(within(panel).getByRole('button', { name: /^Edit slides/ })).toBeInTheDocument();
-    expect(within(panel).getByRole('switch', { name: 'Show the Space picture over the banner' })).toHaveAttribute('aria-checked', 'true');
+    // A Room's picture is its banner (Joey, 2026-11-28), so there is no separate picture or Show picture switch.
+    expect(within(panel).queryByRole('button', { name: /^Change picture/ })).toBeNull();
+    expect(within(panel).queryByRole('switch', { name: 'Show the Room picture over the banner' })).toBeNull();
+    expect(within(panel).getByText(/To change a Room’s picture, change its banner/)).toBeInTheDocument();
   });
 
   it('community moderators and Super Admins see it too', async () => {
@@ -62,15 +64,10 @@ describe('a Space’s Admin tab', () => {
     }
   });
 
-  it('the switch hides the Space picture over the banner, and is logged', async () => {
-    const user = userEvent.setup();
-    open('/spaces/crew-call?tab=admin', 'moderator');
+  it('the Room page shows its banner without a picture over it (Joey, 2026-11-28: the Room picture is its banner)', async () => {
+    open('/spaces/crew-call', 'moderator');
     await spaceHeading();
-    expect(pagePicture()).toBeInTheDocument();
-    await user.click(await screen.findByRole('switch', { name: 'Show the Space picture over the banner' }));
-    await waitFor(() => expect(pagePicture()).toBeNull());
-    expect(screen.getByRole('switch', { name: 'Show the Space picture over the banner' })).toHaveAttribute('aria-checked', 'false');
-    expect(adminStore.audit().at(-1)).toMatchObject({ actorId: 'm-sam', summary: 'Turned off the Space picture on the banner of Crew Call' });
+    expect(pagePicture()).toBeNull();
   });
 
   it('Edit About in the Admin tab opens the About editor; saving shows the new text and logs it', async () => {
@@ -183,39 +180,54 @@ describe('event and project Admin sections', () => {
   });
 });
 
-describe('a profile’s Admin tab', () => {
-  it('the owner, moderators and Super Admins see it; other members and visitors see no tabs and no controls', async () => {
+describe('a profile’s banner and picture, in Edit Profile (Joey, Nov 27)', () => {
+  it('the profile page has no Admin tab; the owner and staff find the controls in Edit Profile', async () => {
     for (const account of ['member', 'moderator', 'admin']) {
       open('/members/maya-okafor', account);
       await screen.findByRole('heading', { level: 1, name: 'Maya Okafor' });
-      expect(screen.getByRole('tab', { name: 'Admin' })).toBeInTheDocument();
+      expect(screen.queryByRole('tab', { name: 'Admin' })).toBeNull();
       expect(screen.queryByRole('button', { name: /Change banner|Change picture|Edit slides/ })).toBeNull();
       cleanup();
     }
-    for (const account of ['member', 'visitor']) {
-      open('/members/rosa-delgado', account);
-      await screen.findByRole('heading', { level: 1, name: 'Rosa Delgado' });
-      expect(screen.queryByRole('tablist')).toBeNull();
-      expect(screen.queryByRole('button', { name: /Change banner|Change picture|Edit slides/ })).toBeNull();
+    for (const [account, path] of [['member', '/me/edit'], ['moderator', '/members/maya-okafor/edit'], ['admin', '/members/maya-okafor/edit']] as const) {
+      open(path, account);
+      const section = (await screen.findByRole('heading', { name: 'Banner and picture' })).closest('section')!;
+      expect(within(section).getByRole('button', { name: /^Change banner/ })).toBeInTheDocument();
+      expect(within(section).getByRole('button', { name: /^Change picture/ })).toBeInTheDocument();
       cleanup();
     }
+    open('/members/rosa-delgado/edit', 'member');
+    await screen.findByRole('heading', { level: 1 });
+    expect(screen.queryByRole('heading', { name: 'Banner and picture' })).toBeNull();
+    cleanup();
+  });
+
+  it('staff never get another member of staff’s banner and picture: the Super Admin on a Moderator’s profile', async () => {
+    open('/members/sam-whitlock', 'admin');
+    await screen.findByRole('heading', { level: 1, name: 'Sam Whitlock' });
+    expect(screen.queryByRole('link', { name: /Edit profile/i })).toBeNull();
+    cleanup();
+    open('/members/sam-whitlock/edit', 'admin');
+    await screen.findByRole('heading', { level: 1 });
+    expect(screen.queryByRole('heading', { name: 'Banner and picture' })).toBeNull();
   });
 
   it('holds Change banner, Change picture, Edit slides and the switch, which hides the profile picture (logged)', async () => {
     const user = userEvent.setup();
-    open('/members/maya-okafor', 'moderator');
+    open('/members/maya-okafor/edit', 'moderator');
+    const section = (await screen.findByRole('heading', { name: 'Banner and picture' })).closest('section')!;
+    expect(within(section).getByRole('button', { name: /^Edit slides/ })).toBeInTheDocument();
+    await user.click(within(section).getByRole('switch', { name: 'Show the profile picture over the banner' }));
+    await waitFor(() => expect(adminStore.audit().at(-1)).toMatchObject({ actorId: 'm-sam', area: 'member', summary: 'Turned off the profile picture on the banner of Maya Okafor' }));
+    cleanup();
+    open('/members/maya-okafor', 'member');
     await screen.findByRole('heading', { level: 1, name: 'Maya Okafor' });
-    expect(pagePicture()).toBeInTheDocument();
-    await user.click(screen.getByRole('tab', { name: 'Admin' }));
-    const panel = screen.getByRole('tabpanel');
-    expect(within(panel).getByRole('button', { name: /^Change banner/ })).toBeInTheDocument();
-    expect(within(panel).getByRole('button', { name: /^Change picture/ })).toBeInTheDocument();
-    expect(within(panel).getByRole('button', { name: /^Edit slides/ })).toBeInTheDocument();
-    await user.click(within(panel).getByRole('switch', { name: 'Show the profile picture over the banner' }));
-    await waitFor(() => expect(pagePicture()).toBeNull());
-    expect(adminStore.audit().at(-1)).toMatchObject({ actorId: 'm-sam', area: 'member', summary: 'Turned off the profile picture on the banner of Maya Okafor' });
-    await user.click(screen.getByRole('tab', { name: 'Profile' }));
-    expect(await screen.findByRole('heading', { name: 'Portfolio' })).toBeInTheDocument();
+    expect(pagePicture()).toBeNull();
+  });
+
+  it('an old link to the Admin tab opens Edit Profile’s banner and picture', async () => {
+    open('/members/maya-okafor?tab=admin', 'member');
+    expect(await screen.findByRole('heading', { name: 'Banner and picture' })).toBeInTheDocument();
   });
 });
 

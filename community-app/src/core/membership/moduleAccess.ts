@@ -6,6 +6,7 @@
  * Indie Film Lab is never tier-controlled: Lab access always needs an approved application.
  */
 import { TIERS, tierFor, tierRank, type Tier } from './tiers';
+import { viewAsTierFor } from '../viewAs';
 
 export type TierId = Tier['id'];
 
@@ -75,11 +76,11 @@ export function describeRule(rule: AccessRule): string {
 }
 
 /**
- * What a member can do with a module. The super-admin always has full use. People who
- * aren't signed in count as the free tier.
+ * What a member can do with a module. The super-admin always has full use, except while viewing the site as a member
+ * level (core/viewAs), when the chosen tier decides. People who aren't signed in count as the free tier.
  */
 export function accessFor(rule: AccessRule, memberId: string | null, isSuperAdmin: boolean): ModuleAccess {
-  if (isSuperAdmin) return 'full';
+  if (isSuperAdmin && !viewAsTierFor(memberId)) return 'full';
   const tier = memberId ? tierFor(memberId).id : 'community';
   if (tierAllowed(rule, tier)) return 'full';
   return rule.below;

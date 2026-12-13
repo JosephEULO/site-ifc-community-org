@@ -69,11 +69,30 @@ function FeatureToggle({ space, featured, featuredIds }: { space: DirSpace; feat
     await qc.invalidateQueries();
   };
   return (
-    <div className="text-xs">
-      <button type="button" className={smallOutline} disabled={busy || (!featured && featuredIds.length >= FEATURED_LIMIT)} onClick={() => void toggle()}>
+    <div className="shrink-0 text-xs">
+      <button type="button" className={tightOutline} disabled={busy || (!featured && featuredIds.length >= FEATURED_LIMIT)} onClick={() => void toggle()}>
         {featured ? t('Parts.unfeature') : t('Parts.feature')}<span className="sr-only">: {space.name}</span>
       </button>
-      {error && <p role="alert" className="mt-1 text-danger">{error}</p>}
+      {error && <p role="alert" className="mt-1 max-w-48 text-danger">{error}</p>}
+    </div>
+  );
+}
+
+/** A small button on a Room card, a little tighter than the kit's so two fit side by side on a narrow card. */
+// Swap the kit's px-3 rather than add px-2 beside it: without tailwind-merge, px-3 would still win.
+const tightOutline = clsx(smallOutline.replace('px-3', 'px-1.5'), 'whitespace-nowrap tracking-tight');
+
+/**
+ * The Room card's small buttons (See Challenges, Feature / Unfeature) sit together on one line
+ * (Joey, 2026-11-29): next to Join Room when there's room, otherwise as one row under it. They only
+ * stack if a longer language can't fit both on the card at all, rather than spill off it.
+ */
+function SmallActions({ space, challenges, featured, featuredIds }: { space: DirSpace; challenges: string | null; featured: boolean; featuredIds: string[] }) {
+  const { t } = useT('studioSpaces');
+  return (
+    <div className="flex flex-wrap items-start gap-1 empty:hidden">
+      {challenges && <Link to={challenges} className={clsx(tightOutline, 'shrink-0')}>{t('Parts.seeChallenges')}</Link>}
+      <FeatureToggle space={space} featured={featured} featuredIds={featuredIds} />
     </div>
   );
 }
@@ -82,7 +101,6 @@ export function SpaceCard({ space, layout = 'grid', featuredIds }: { space: DirS
   const featured = space.dir?.featuredRank != null;
   const topics = space.dir?.topics ?? [];
   const challenges = challengesLink(space);
-  const { t } = useT('studioSpaces');
   if (layout === 'list') {
     return (
       <li>
@@ -98,8 +116,7 @@ export function SpaceCard({ space, layout = 'grid', featuredIds }: { space: DirS
             <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
               <Faces space={space} />
               <div className="flex flex-wrap items-center gap-2">
-                {challenges && <Link to={challenges} className={smallOutline}>{t('Parts.seeChallenges')}</Link>}
-                <FeatureToggle space={space} featured={featured} featuredIds={featuredIds} />
+                <SmallActions space={space} challenges={challenges} featured={featured} featuredIds={featuredIds} />
                 <JoinButton space={space} compact />
               </div>
             </div>
@@ -121,10 +138,9 @@ export function SpaceCard({ space, layout = 'grid', featuredIds }: { space: DirS
           {topics.length > 0 && <TopicPills topics={topics.slice(0, 3)} name={space.name} />}
           <div className="mt-auto flex flex-col gap-2 pt-2">
             <Faces space={space} />
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-x-1.5 gap-y-2">
               <JoinButton space={space} compact />
-              {challenges && <Link to={challenges} className={smallOutline}>{t('Parts.seeChallenges')}</Link>}
-              <FeatureToggle space={space} featured={featured} featuredIds={featuredIds} />
+              <SmallActions space={space} challenges={challenges} featured={featured} featuredIds={featuredIds} />
             </div>
           </div>
         </div>

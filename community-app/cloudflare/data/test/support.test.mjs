@@ -278,6 +278,10 @@ test('screenshots on a bug report: off by default, up to 3 of your own images, s
   const mine = (n) => `${ben.id}/shotfile0${n}.webp`;
   assert.deepEqual(errors(await post(ben, '/bug-reports', { ...input, screenshots: [mine(1)] })), ['Screenshots are switched off right now.']);
   await w.db.prepare("insert or replace into community_modules (id, enabled) values ('bug_screenshots', 1)").run();
+  // Screenshots fold under Report a bug: with it off they count as off too (nested switches).
+  await w.db.prepare("insert or replace into community_modules (id, enabled) values ('report_bug', 0)").run();
+  assert.deepEqual(errors(await post(ben, '/bug-reports', { ...input, screenshots: [mine(1)] })), ['Screenshots are switched off right now.']);
+  await w.db.prepare("insert or replace into community_modules (id, enabled) values ('report_bug', 1)").run();
   try {
     assert.deepEqual(errors(await post(ben, '/bug-reports', { ...input, screenshots: [mine(1), mine(2), mine(3), mine(4)] })), ['Add up to 3 screenshots.']);
     assert.deepEqual(errors(await post(ben, '/bug-reports', { ...input, screenshots: [`${ana.id}/shotfile01.webp`] })), ['That screenshot isn\'t yours.']);

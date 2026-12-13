@@ -31,7 +31,7 @@ describe('role line under names', () => {
     expect((screen.getByLabelText('Role') as HTMLSelectElement).value).toBe(second.role.id);
   });
 
-  it('inside a Space, a role opens that Space’s member list filtered to the role', async () => {
+  it('inside a Room, a role opens that Room’s member list filtered to the role', async () => {
     useSession.setState({ accountId: 'member' });
     const user = userEvent.setup();
     const router = renderAt('/spaces/lounge?tab=members');

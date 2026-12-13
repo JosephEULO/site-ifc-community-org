@@ -16,7 +16,7 @@ export function StudioTopBar({ logo }: { logo: React.ReactNode }) {
   const navigate = useNavigate();
   const [q, setQ] = useState('');
   return (
-    <header className="sticky top-0 z-40 flex h-16 items-center gap-3 border-b border-line bg-ink/90 px-4 backdrop-blur-md sm:px-6">
+    <header className="sticky top-[var(--view-as-h,0px)] z-40 flex h-16 items-center gap-3 border-b border-line bg-ink/90 px-4 backdrop-blur-md sm:px-6">
       <div className="lg:hidden">{logo}</div>
       <form
         role="search"
@@ -32,7 +32,7 @@ export function StudioTopBar({ logo }: { logo: React.ReactNode }) {
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder={t('TopBar.searchPlaceholder')}
-          className="h-10 w-full rounded-full border border-line bg-surface/70 ps-11 pe-4 text-sm text-text placeholder:text-muted focus:border-tungsten/70 focus:outline-none"
+          className="h-10 w-full rounded-full border border-line bg-[var(--color-input)] ps-11 pe-4 text-sm text-text placeholder:text-muted focus:border-tungsten/70 focus:outline-none"
         />
       </form>
       <div className="ml-auto flex items-center gap-1.5 md:ml-0">

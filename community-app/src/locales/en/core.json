@@ -129,7 +129,7 @@
     }
   },
   "Operations": {
-    "draftHelpText": "About the Indie Film Collective\nThe Indie Film Collective is a community for independent filmmakers: actors, writers, crew and everyone who makes films. Membership starts free.\n\nMembership and tiers\nCommunity membership is free forever. Four paid tiers (Emerging Storyteller, Talent, Filmmaker and Studio) open more of the site, like Projects and Actors & Crew. Choose or change your tier in Settings, Membership.\n\nBilling\nTo change tier, update your card, see receipts or cancel, open Settings, Membership, then Manage billing. Payments are handled by Stripe; card details never reach the community site. If you cancel, you keep your tier until the end of the period you paid for. If a payment fails, you keep your tier for a short grace period while you update your card.\n\nIndie Film Lab\nIndie Film Lab is a private Space for filmmakers who apply and are accepted. Apply from the Lab page. Every application is read and decided by the community's founder; there is no automatic approval, and support can't speed it up or tell you a decision early. You'll get an email when there's news, and you can see your application's status on the Lab page.\n\nYour profile and settings\nEdit your profile from your profile page. Choose who can see your profile, tag you and message you in Settings. You can download your data or delete your account in Settings, Account.\n\nSpaces\nSpaces are groups for a craft, a place or a project. Join open Spaces from the Spaces page. Private Spaces need an invite link from a moderator.\n\nReporting a problem\nTo report a post or comment, use its menu and choose Report. To report a bug with the site, use Report a bug on the Help page, or tell the support helper what happened.",
+    "draftHelpText": "About the Indie Film Collective\nThe Indie Film Collective is a community for independent filmmakers: actors, writers, crew and everyone who makes films. Membership starts free.\n\nMembership and tiers\nCommunity membership is free forever. Four paid tiers (Emerging Storyteller, Talent, Filmmaker and Studio) open more of the site, like Projects and Actors & Crew. Choose or change your tier in Settings, Membership.\n\nBilling\nTo change tier, update your card, see receipts or cancel, open Settings, Membership, then Manage billing. Payments are handled by Stripe; card details never reach the community site. If you cancel, you keep your tier until the end of the period you paid for. If a payment fails, you keep your tier for a short grace period while you update your card.\n\nIndie Film Lab\nIndie Film Lab is a private Room for filmmakers who apply and are accepted. Apply from the Lab page. Every application is read and decided by the community's founder; there is no automatic approval, and support can't speed it up or tell you a decision early. You'll get an email when there's news, and you can see your application's status on the Lab page.\n\nYour profile and settings\nEdit your profile from your profile page. Choose who can see your profile, tag you and message you in Settings. You can download your data or delete your account in Settings, Account.\n\nRooms\nRooms are groups for a craft, a place or a project. Join open Rooms from the Rooms page. Private Rooms need an invite link from a moderator.\n\nReporting a problem\nTo report a post or comment, use its menu and choose Report. To report a bug with the site, use Report a bug on the Help page, or tell the support helper what happened.",
     "demoHelper": "Preview: a scripted demo of the AI helper that quotes the help text. On the live site Claude writes the answers.",
     "acceptInviteDemo": "This preview uses demo accounts, so invite links don’t sign anyone in. On the live site this link signs the new member in and asks them to choose a password."
   },
@@ -285,7 +285,8 @@
     "sectionMax": "{{section}} holds at most {{max}} items.",
     "required": "{{section}}, item {{n}}: {{field}} is required.",
     "itemProblem": "{{section}}, item {{n}}: {{problem}}",
-    "handleReserved": "That handle is reserved. Try another."
+    "handleReserved": "That handle is reserved. Try another.",
+    "titleLong": "Keep your title to 40 characters or fewer."
   },
   "ProfileSections": {
     "unreadable": "The layout couldn’t be read. Try again.",
@@ -432,6 +433,7 @@
     "link": "Add a link that starts with https://, or leave it empty.",
     "filmTitle": "Give the film a title (2 to 100 characters).",
     "logline": "Write a logline of 10 to 300 characters.",
+    "synopsis": "Keep the synopsis to 4,000 characters.",
     "filmLink": "Add a YouTube or Vimeo link. Films are shown from those sites, never uploaded here.",
     "runtime": "Runtime is 1 to 300 minutes.",
     "rights": "Confirm you have the rights to share this film.",
@@ -458,7 +460,9 @@
       "questions": "Ask up to 10 questions.",
       "questionLength": "Each question is 5 to 300 characters.",
       "questionCategory": "A question belongs to one of the chosen categories, or to the whole film."
-    }
+    },
+    "jobImages": "Add up to {{max}} images.",
+    "jobImagesBad": "Those images can’t be used."
   },
   "Community": {
     "headline": "Keep the headline to 120 characters.",
@@ -475,14 +479,15 @@
     "resourceDescription": "Descriptions can be up to 1,000 characters.",
     "resourceCategory": "Choose a category.",
     "discussionTitle": "A discussion needs a title (3 to 140 characters).",
-    "discussionBody": "Write something to start the discussion."
+    "discussionBody": "Write something to start the discussion.",
+    "resourceRoom": "Choose a Room that still exists."
   },
   "Spaces": {
-    "name": "Space names need 3 to 60 characters.",
+    "name": "Room names need 3 to 60 characters.",
     "tagline": "Taglines need 5 to 120 characters.",
-    "description": "Tell us what the Space is for in 10 characters or more.",
+    "description": "Tell us what the Room is for in 10 characters or more.",
     "visibility": "Choose who can join.",
-    "topics": "A Space can have up to 5 topics.",
+    "topics": "A Room can have up to 5 topics.",
     "reason": "Keep the reason to 1,000 characters."
   },
   "CardLayout": {
@@ -577,7 +582,7 @@
       "note_email": "Note from you",
       "support_chat": "Support chat",
       "quiet": "Quiet post",
-      "space_welcome": "New Space member",
+      "space_welcome": "New Room member",
       "chat": "Chat"
     },
     "chat": {
@@ -585,7 +590,11 @@
       "limit": "You’ve reached today’s limit for messages to guides. Try again tomorrow.",
       "spend_limit": "The guides have reached this month’s limit, so they can’t answer right now."
     },
-    "chatPerson": "You can still reach a person through Help."
+    "chatPerson": "You can still reach a person through Help.",
+    "skillLength": "Give each skill 2 to 40 characters.",
+    "skillCount": "A guide can have up to {{n}} skills.",
+    "skillLinks": "A skill is a short name, without links.",
+    "skillAi": "A guide is always an AI. Its skills can’t say it’s a person."
   },
   "Settings": {
     "cantSave": "Those settings can’t be saved."
@@ -629,5 +638,51 @@
     "buttonLabel": "Keep the button label to {{max}} characters.",
     "shade": "The gradient goes from 0 to {{max}}%.",
     "interval": "Each slide shows for {{min}} to {{max}} seconds."
+  },
+  "Chapters": {
+    "name": "A chapter name is 2 to {{max}} characters.",
+    "slug": "The subdomain is 1 to 32 lowercase letters, numbers or dashes (not at the start or end), and not one the Collective keeps, like www or api.",
+    "description": "Keep the description to {{max}} characters.",
+    "signInToJoin": "Sign in to join a chapter.",
+    "notHere": "That chapter isn’t here.",
+    "signIn": "Sign in first.",
+    "editorsOnly": "Only the Super Admin and this chapter’s coordinators can change it.",
+    "adminFields": "Only the Super Admin can change a chapter’s name, subdomain, area, Space, order or settings.",
+    "slugTaken": "Another chapter already uses that address.",
+    "spaceTaken": "That Space already belongs to another chapter.",
+    "adminOrder": "Only the Super Admin can reorder chapters.",
+    "adminRemove": "Only the Super Admin can remove a chapter.",
+    "adminCoordinators": "Only the Super Admin picks chapter coordinators.",
+    "pickMember": "Pick a member of the Collective.",
+    "noAi": "AI accounts can’t coordinate a chapter.",
+    "tryAgain": "That didn’t work. Try again.",
+    "area": "Keep the area to {{max}} characters.",
+    "timeZone": "Pick a time zone from the list.",
+    "language": "Pick one of the site’s languages.",
+    "adminModules": "Only the Super Admin switches a chapter’s pages.",
+    "areaCountry": "Pick a country.",
+    "areaLong": "Keep the state and city to 80 characters each.",
+    "areaRegion": "Add the state or region the city is in.",
+    "adminAreas": "Only the Super Admin changes the places a chapter covers.",
+    "areaThere": "That place is already on the list.",
+    "inviteWho": "Only the Super Admin and the chapter’s coordinators invite members.",
+    "holdAdmin": "Only the Super Admin keeps members out or lets them back.",
+    "areaOnly": "This chapter is for filmmakers in its area. Its coordinators can invite you."
+  },
+  "FilmDetails": {
+    "genre": "Choose a genre from the list.",
+    "format": "Choose a format from the list.",
+    "year": "The year is 1888 to {{max}}.",
+    "people": "Add up to {{max}} credits.",
+    "role": "Choose director, writer or DoP for each credit.",
+    "name": "Give each credit a name (up to {{max}} characters).",
+    "laurels": "Add up to {{max}} festivals and awards.",
+    "festival": "Name each festival (2 to {{max}} characters).",
+    "award": "Each award or selection is up to {{max}} characters.",
+    "laurelYear": "A festival year is 1888 to {{max}}.",
+    "trailer": "The trailer link is a YouTube or Vimeo address.",
+    "language": "Language is up to {{max}} characters.",
+    "subtitles": "Subtitles is up to {{max}} characters.",
+    "advisory": "The content advisory is up to {{max}} characters."
   }
 }

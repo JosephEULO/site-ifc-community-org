@@ -92,7 +92,9 @@ describe('member location (Joey, Nov 16: required, worldwide)', () => {
     const admin = buildViewer('m-joseph');
     await saveMemberPlace(admin, 'm-maya', { countryCode: 'US', region: 'New Jersey', city: 'Newark' });
     await saveMemberPlace(admin, 'm-rosa', { countryCode: 'US', region: 'New Jersey', city: 'Newark' });
-    await saveMemberPlace(admin, 'm-sam', { countryCode: 'NG', region: 'Lagos', city: 'Ikeja' });
+    // Sam is a moderator, so staff can't change Sam's place (Joey, Nov 27); Theo is a member.
+    await saveMemberPlace(admin, 'm-theo', { countryCode: 'NG', region: 'Lagos', city: 'Ikeja' });
+    expect((await saveMemberPlace(admin, 'm-sam', { countryCode: 'NG', region: 'Lagos', city: 'Ikeja' })).ok).toBe(false);
     const user = userEvent.setup();
     renderAt('/admin', 'admin');
     const section = await screen.findByRole('region', { name: 'Where members are' }, W);

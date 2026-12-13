@@ -1,10 +1,12 @@
 /**
  * The preview's badges, worked out from the preview's own profile, posts, comments, connections and projects the way
- * the database does (supabase/migrations/20261118000000_member_badges.sql). Pins live in this browser tab.
+ * the database does (supabase/migrations/20261118000000_member_badges.sql; Luminary as cloudflare/data/src/modules/badges.js
+ * does). Pins live in this browser tab.
  */
 import { adminStore } from '../api/adminStore';
 import { buildViewer, getFeed, getMemberById, getProjects } from '../api/mockApi';
 import { getMyConnections } from '../connections/mockConnections';
+import { getMyMemberScore } from '../memberScore/mockMemberScore';
 import type { WriteResult } from '../profile/schema';
 import type { Viewer } from '../types';
 import { BADGE_IDS, type BadgeId, type MyBadge, type PinnedBadge } from './types';
@@ -21,6 +23,7 @@ const shown = (id: BadgeId) => {
     case 'joined_crew': return on('projects');
     case 'first_challenge_entry': return on('challenges');
     case 'first_event': return on('events');
+    case 'luminary': return on('luminary_badge') && on('member_score');
     default: return true;
   }
 };
@@ -45,6 +48,10 @@ async function award(memberId: string) {
     first_project: projects.length ? new Date().toISOString() : null,
   };
   const mine = kept.get(memberId) ?? new Map();
+  // Luminary: the first time the SparkScore is 100, only while its switch and the SparkScore are both on (0027).
+  if (!mine.has('luminary') && on('luminary_badge') && on('member_score') && (await getMyMemberScore(viewer))?.score === 100) {
+    found.luminary = new Date().toISOString();
+  }
   for (const id of BADGE_IDS) { const at = found[id]; if (at && !mine.has(id)) mine.set(id, { earnedAt: at, pinned: false }); }
   kept.set(memberId, mine);
 }

@@ -1,4 +1,5 @@
 export * from './Icon';
+export * from './FilmIcon';
 export * from './Still';
 export * from './Avatar';
 export * from './LiveBadge';
@@ -11,3 +12,5 @@ export * from './Form';
 export * from './Tabs';
 export * from './DateTile';
 export * from './QuietBoundary';
+export * from './ChipRow';
+export * from './Hero';

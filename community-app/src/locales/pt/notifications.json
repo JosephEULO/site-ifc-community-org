@@ -19,7 +19,11 @@
     "emptyTitle": "Nada por enquanto",
     "emptyBody": "Quando alguém marcar você, comentar no seu post ou reagir a ele, você verá aqui.",
     "unreadPrefix": "Não lida:",
-    "markRead": "Marcar como lida"
+    "markRead": "Marcar como lida",
+    "deleteOne": "Apagar notificação",
+    "deleteOneConfirm": "Apagar esta notificação?",
+    "clearAll": "Limpar tudo",
+    "clearAllConfirm": "Limpar todas as suas notificações? Não dá para desfazer."
   },
   "Text": {
     "someone": "Alguém",
@@ -40,7 +44,7 @@
     "reportKeptComment": "Os moderadores analisaram o comentário que você denunciou e o mantiveram no ar.",
     "inviteJoined": "{{who}} entrou em {{space}} pelo seu link de convite",
     "inviteAccepted": "{{who}} aceitou seu convite para {{space}}",
-    "inviteAcceptedYourSpace": "{{who}} aceitou seu convite para o seu Espaço",
+    "inviteAcceptedYourSpace": "{{who}} aceitou seu convite para a sua Sala",
     "message": "{{who}} enviou uma mensagem para você",
     "applicationJob": "{{who}} se candidatou à sua vaga",
     "applicationCasting": "{{who}} se candidatou ao seu teste de elenco",
@@ -57,11 +61,11 @@
     "everyonePost": "{{who}} mencionou @everyone em um post",
     "everyoneComment": "{{who}} mencionou @everyone em um comentário",
     "spaceInvite": "{{who}} convidou você para entrar em {{space}}",
-    "spaceInviteASpace": "{{who}} convidou você para entrar em um Espaço",
-    "spaceRequest": "{{who}} pediu um novo Espaço",
-    "spaceRequestNamed": "{{who}} pediu um novo Espaço: {{name}}",
-    "spaceRequestApproved": "Seu pedido de Espaço foi aprovado. Seu novo Espaço está pronto.",
-    "spaceRequestDeclined": "Seu pedido de Espaço não foi aprovado desta vez",
+    "spaceInviteASpace": "{{who}} convidou você para entrar em uma Sala",
+    "spaceRequest": "{{who}} pediu uma nova Sala",
+    "spaceRequestNamed": "{{who}} pediu uma nova Sala: {{name}}",
+    "spaceRequestApproved": "Seu pedido de Sala foi aprovado. Sua nova Sala está pronta.",
+    "spaceRequestDeclined": "Seu pedido de Sala não foi aprovado desta vez",
     "connectionRequest": "{{who}} quer se conectar com você",
     "connectionAccepted": "{{who}} aceitou seu pedido de conexão",
     "usageAlertDetail": "{{detail}}. Confira o limite em Admin, Ao vivo.",
@@ -71,6 +75,27 @@
     "fallback": "Novidade para você",
     "reportOwnProjectHidden": "Os moderadores ocultaram seu projeto após uma denúncia. Só você e os moderadores podem vê-lo.",
     "reportHiddenProject": "Os moderadores ocultaram o projeto que você denunciou. Obrigado.",
-    "reportKeptProject": "Os moderadores analisaram o projeto que você denunciou e o mantiveram no ar."
+    "reportKeptProject": "Os moderadores analisaram o projeto que você denunciou e o mantiveram no ar.",
+    "crew": {
+      "approved": "Sua equipe foi aprovada. O grupo dela está aberto.",
+      "declined": "Sua equipe não foi aprovada. Abra para ver a nota.",
+      "invite": "{{who}} convidou você para entrar em uma equipe.",
+      "request": "{{who}} pediu para entrar na sua equipe.",
+      "request_accepted": "{{who}} aceitou você na equipe.",
+      "request_declined": "Seu pedido para entrar em uma equipe não foi aceito.",
+      "invite_accepted": "{{who}} aceitou o convite e entrou na sua equipe.",
+      "producer": "{{who}} tornou você produtor de uma equipe.",
+      "other": "Há novidades em uma das suas equipes."
+    },
+    "chapterJoined": "Você entrou em {{chapter}}. Troque ou saia quando quiser.",
+    "chapterCallProducer": "Seu capítulo procura um(a) Produtor(a) do capítulo: topa?",
+    "chapterCallOthers": "Seu capítulo abriu os papéis de Produtor(a) de eventos, de divulgação e de desafios: topa?",
+    "chapterRoleApproved": "Agora você é {{title}} do seu capítulo.",
+    "chapterRoleDeclined": "Sua candidatura para {{title}} não foi aceita desta vez.",
+    "chapterRoleRenew": "Seu mandato como {{title}} termina em {{date}}. Candidate-se de novo para renovar.",
+    "chapterVoteOpen": "A votação para {{title}} está aberta no seu capítulo. Seu voto é secreto.",
+    "chapterVoteRemind": "A votação para {{title}} no seu capítulo fecha em um dia.",
+    "chapterRoleOffer": "Você recebeu a oferta de coproduzir como {{title}} do seu capítulo. Responda na página do capítulo.",
+    "chapterMeetup": "O encontro do seu capítulo “{{title}}” está chegando. Até lá."
   }
 }

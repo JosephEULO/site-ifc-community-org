@@ -22,10 +22,12 @@ describe('page changes', () => {
     renderAt('/');
     await screen.findAllByRole('heading', { level: 1 });
     const nav = screen.getByRole('navigation', { name: 'Main' });
-    await user.click(within(nav).getByRole('link', { name: /Spaces/ }));
-    const heading = await screen.findByRole('heading', { level: 1, name: /Spaces/ });
+    await user.click(within(nav).getByRole('link', { name: /Rooms/ }));
+    const heading = await screen.findByRole('heading', { level: 1, name: /Rooms/ });
     await waitFor(() => expect(document.activeElement).toBe(heading));
-    expect(document.title).toMatch(/^Spaces · Indie Film Collective$/);
+    expect(document.title).toMatch(/^Rooms · Indie Film Collective$/);
+    // Marked so styles.css draws no focus ring around the heading (it is not a control).
+    expect(heading).toHaveAttribute('data-page-focus');
   });
 
   it('leaves focus in a box someone is already typing in when the new page heading appears', async () => {
@@ -44,6 +46,7 @@ describe('page changes', () => {
     box.blur();
     const stop2 = announcePage(true);
     await waitFor(() => expect(document.activeElement).toBe(heading));
+    expect(heading).toHaveAttribute('data-page-focus');
     stop(); stop2(); main.remove();
   });
 
@@ -54,7 +57,7 @@ describe('page changes', () => {
 });
 
 describe('Lounge', () => {
-  it('sits in the menu right above Indie Film Lab and opens the Lounge Space, marked as the current page', async () => {
+  it('sits in the menu right above Indie Film Lab and opens the Lounge Room, marked as the current page', async () => {
     const user = userEvent.setup();
     renderAt('/');
     await screen.findAllByRole('heading', { level: 1 });
@@ -64,6 +67,6 @@ describe('Lounge', () => {
     await user.click(within(nav).getByRole('link', { name: 'Lounge' }));
     expect(await screen.findByRole('heading', { level: 1, name: 'Lounge' })).toBeInTheDocument();
     expect(within(nav).getByRole('link', { name: 'Lounge' })).toHaveAttribute('aria-current', 'page');
-    expect(within(nav).getByRole('link', { name: 'Spaces' })).not.toHaveAttribute('aria-current');
+    expect(within(nav).getByRole('link', { name: 'Rooms' })).not.toHaveAttribute('aria-current');
   });
 });

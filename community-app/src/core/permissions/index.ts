@@ -4,23 +4,38 @@
  * In Phase 2 the same rules move to the server; this module is the reference.
  */
 import type { CommunityEvent, Member, Post, Space, Viewer } from '../types';
+import { viewAsTierFor } from '../viewAs';
+
+/**
+ * While a Super Admin views the site as a member level (core/viewAs), every role check below answers as it would for a
+ * plain member of that tier, so admin and moderator links, buttons and menus go away. Ownership (your own posts, events
+ * and profile) still counts. The View as switcher and banner use isRealSuperAdmin instead.
+ */
+const viewingAs = (viewer: Viewer): boolean => viewAsTierFor(viewer.member?.id) !== null;
 
 export function isSignedIn(viewer: Viewer): boolean {
   return viewer.member !== null;
 }
 
-export function isSuperAdmin(viewer: Viewer): boolean {
+/** The account's real role, even while it views the site as a member level: only for View as itself (its menu and banner). */
+export function isRealSuperAdmin(viewer: Viewer): boolean {
   return viewer.member?.platformRole === 'super_admin';
+}
+
+export function isSuperAdmin(viewer: Viewer): boolean {
+  return isRealSuperAdmin(viewer) && !viewingAs(viewer);
 }
 
 /** Community moderators (made by the super-admin) and the super-admin: hide, pin and edit posts, change pictures. */
 export function canModerate(viewer: Viewer): boolean {
+  if (viewingAs(viewer)) return false;
   const role = viewer.member?.platformRole;
   return role === 'moderator' || role === 'super_admin';
 }
 
 /** @everyone notifies every member who can read the post: admins and moderators only (Joey, 2026-11-14). */
-export function canMentionEveryone(member: Pick<Member, 'platformRole'> | null | undefined): boolean {
+export function canMentionEveryone(member: (Pick<Member, 'platformRole'> & { id?: string }) | null | undefined): boolean {
+  if (viewAsTierFor(member?.id)) return false;
   return member?.platformRole === 'moderator' || member?.platformRole === 'super_admin';
 }
 
@@ -32,11 +47,28 @@ export function canMentionEveryone(member: Pick<Member, 'platformRole'> | null |
 export function canModerateInSpace(viewer: Viewer, space: Pick<Space, 'moderatorIds'> | undefined): boolean {
   if (canModerate(viewer)) return true;
   const me = viewer.member?.id;
-  return Boolean(me && space?.moderatorIds?.includes(me));
+  return Boolean(me && !viewingAs(viewer) && space?.moderatorIds?.includes(me));
 }
 
 export function isSpaceMember(viewer: Viewer, spaceId: string): boolean {
   return viewer.spaceIds.includes(spaceId);
+}
+
+/**
+ * Inside a Room the way a member is, even without a membership row: its members, its own moderators (its "Room Admin")
+ * and Super Admins (Joey, Nov 29: "I am the admin for Indie film lab section. its asking me to Apply to Join the Lab").
+ * They never see Join or Apply and they see the members-only content; member counts and "My Rooms" still count real
+ * members only. View as drops it, like every other team right. The server holds the same rule (posts.js insideSpaceSql).
+ */
+export function isSpaceInsider(viewer: Viewer, space: Pick<Space, 'id' | 'moderatorIds'>): boolean {
+  if (isSpaceMember(viewer, space.id)) return true;
+  if (canManageSpace(viewer, space)) return true;
+  return Boolean(viewer.member && !viewingAs(viewer) && viewer.moderatedSpaceIds?.includes(space.id));
+}
+
+/** Looks after a Room without being one of its members: shown as the Room's admin, never offered Join or Apply. */
+export function isSpaceStaffOnly(viewer: Viewer, space: Pick<Space, 'id' | 'moderatorIds'>): boolean {
+  return !isSpaceMember(viewer, space.id) && isSpaceInsider(viewer, space);
 }
 
 export function canReadPost(viewer: Viewer, post: Post): boolean {
@@ -46,15 +78,15 @@ export function canReadPost(viewer: Viewer, post: Post): boolean {
     case 'members':
       return isSignedIn(viewer);
     case 'space':
-      // Space content requires actual membership. For Indie Film Lab, membership exists only
-      // after a super-admin approval; a pending application is not access.
-      return isSpaceMember(viewer, post.visibility.spaceId);
+      // Space content requires membership, or looking after the Room (its moderators and Super Admins). For Indie Film
+      // Lab, membership exists only after a super-admin approval; a pending application is not access.
+      return isSpaceInsider(viewer, { id: post.visibility.spaceId });
   }
 }
 
 /** Can the viewer see that a Space exists (directory listing, preview page)? */
 export function canDiscoverSpace(viewer: Viewer, space: Space): boolean {
-  if (space.visibility === 'private') return isSpaceMember(viewer, space.id) || isSuperAdmin(viewer);
+  if (space.visibility === 'private') return isSpaceInsider(viewer, space);
   return true; // public, members-only and application-only Spaces are discoverable
 }
 
@@ -67,7 +99,7 @@ export function canParticipateInSpace(viewer: Viewer, space: Space): boolean {
       return isSignedIn(viewer);
     case 'private':
     case 'application':
-      return isSpaceMember(viewer, space.id);
+      return isSpaceInsider(viewer, space);
   }
 }
 
@@ -76,30 +108,37 @@ export function canAccessAdmin(viewer: Viewer): boolean {
 }
 
 /** Space moderators (listed on the Space) and the super-admin look after a Space. */
-export function canManageSpace(viewer: Viewer, space: Space): boolean {
+export function canManageSpace(viewer: Viewer, space: Pick<Space, 'moderatorIds'>): boolean {
   if (isSuperAdmin(viewer)) return true;
   const me = viewer.member?.id;
-  return Boolean(me && space.moderatorIds?.includes(me));
-}
-
-/** A member changes their own profile pictures; the super-admin can change anyone's. */
-/** Members change their own pictures; moderators and the super-admin can change anyone's (Joey, 2026-11-12). */
-export function canEditMemberImages(viewer: Viewer, member: Member): boolean {
-  return canModerate(viewer) || viewer.member?.id === member.id;
+  return Boolean(me && !viewingAs(viewer) && space.moderatorIds?.includes(me));
 }
 
 /**
- * Editing a member's profile (basics, roles, portfolio): the member themselves, community moderators and the
- * Super Admin (Joey, 2026-11-14). Moderators can't edit the Super Admin's profile. AI guides are edited in
- * Admin, Guides, and a deleted member's profile stays as it is. Sign-in details are separate (Super Admin only).
+ * Staff profiles nobody else edits (Joey, Nov 27): Super Admins, Moderators and Room moderators (his "Room Admin").
+ * Crew and Chapter Admins join this when those roles exist. The server holds the same rule.
  */
-export function canEditMemberProfile(viewer: Viewer, member: Pick<Member, 'id' | 'platformRole' | 'isAi' | 'deletedAt'>): boolean {
+export function isEditProtected(member: Pick<Member, 'platformRole' | 'moderatesRoom'>): boolean {
+  return (member.platformRole ?? 'member') !== 'member' || member.moderatesRoom === true;
+}
+
+/** Members change their own pictures; Moderators and the Super Admin change members' pictures, never other staff's (Joey, Nov 27). */
+export function canEditMemberImages(viewer: Viewer, member: Pick<Member, 'id' | 'platformRole' | 'moderatesRoom'>): boolean {
+  if (viewer.member?.id === member.id) return true;
+  return canModerate(viewer) && !isEditProtected(member);
+}
+
+/**
+ * Editing a member's profile (basics, roles, portfolio): the member themselves, or Moderators and the Super Admin for
+ * members who aren't staff themselves (Joey, Nov 27). AI guides are edited in Admin, Guides, and a deleted member's
+ * profile stays as it is. Sign-in details are separate (Super Admin only).
+ */
+export function canEditMemberProfile(viewer: Viewer, member: Pick<Member, 'id' | 'platformRole' | 'isAi' | 'deletedAt' | 'moderatesRoom'>): boolean {
   const me = viewer.member;
   if (!me) return false;
   if (me.id === member.id) return true;
   if (member.isAi || member.deletedAt) return false;
-  if (isSuperAdmin(viewer)) return true;
-  return canModerate(viewer) && member.platformRole !== 'super_admin';
+  return canModerate(viewer) && !isEditProtected(member);
 }
 
 /** Changing a member's sign-in email or password: the Super Admin only, through the server (Joey, 2026-11-14). */
@@ -121,7 +160,7 @@ export function canManageEvent(viewer: Viewer, event: CommunityEvent, space?: Sp
   const me = viewer.member?.id;
   if (!me) return false;
   if (event.createdBy === me) return true;
-  return Boolean(space && space.moderatorIds?.includes(me));
+  return Boolean(space && !viewingAs(viewer) && space.moderatorIds?.includes(me));
 }
 
 /** Space banners and pictures: the Space's own moderators, community moderators and the super-admin (Joey, 2026-11-12). */

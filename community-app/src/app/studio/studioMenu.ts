@@ -1,5 +1,6 @@
 import type { FeatureModule } from '@/core/modules/registry';
 import { groupPath, MEMBER_GROUPS } from '@/core/taxonomy/groups';
+import { DESKTOP_MENU_GROUPS, PHONE_MENU_GROUPS } from '@/core/modules/groups';
 
 /**
  * The Studio side menu, one order on every page (Joey's mockups, 2026-11-15). Labels follow the mockups.
@@ -8,16 +9,16 @@ import { groupPath, MEMBER_GROUPS } from '@/core/taxonomy/groups';
  */
 export const STUDIO_MENU: { id: string; moduleIds: string[] }[] = [
   // Joey's Discover mockup (2026-11-16): Connections sits under Members.
-  { id: 'main', moduleIds: ['feed', 'lounge', 'discover', 'members', 'connections'] },
-  { id: 'browse', moduleIds: ['actors', 'above-the-line', 'below-the-line', 'spaces', 'projects', 'events', 'rough-cuts', 'lab'] },
+  { id: 'main', moduleIds: ['feed', 'lounge', 'discover', 'members', 'crews', 'connections'] },
+  { id: 'browse', moduleIds: ['actors', 'above-the-line', 'below-the-line', 'spaces', 'projects', 'events', 'chapters', 'rough-cuts', 'lab'] },
   { id: 'work', moduleIds: ['challenges', 'casting', 'jobs', 'screening', 'resources', 'talent', 'fiscal'] },
-  { id: 'you', moduleIds: ['messages', 'notifications', 'saved', 'perks', 'help'] },
+  { id: 'you', moduleIds: ['saved', 'perks', 'help', 'report-bug'] },
   { id: 'staff', moduleIds: ['moderation', 'support', 'admin'] },
 ];
 
 export const STUDIO_LABELS: Record<string, string> = {
   lounge: 'The Lounge', casting: 'Casting Calls', jobs: 'Job Board', screening: 'Screening Room',
-  help: 'Help & Support', support: 'Support Inbox',
+  help: 'Help & Support', 'report-bug': 'Report a Bug', support: 'Support Inbox',
 };
 
 /** Not a module of its own, but in the Studio menu. */
@@ -41,7 +42,12 @@ export function studioActiveId(activeId: string | undefined, pathname: string, s
   return GROUP_ITEMS.some((g) => g.id === group) ? group! : activeId;
 }
 
-const TOP_BAR_ONLY = ['search'];
+/**
+ * In the top bar instead of the side menu: Search, Messages and Notifications (Joey, 2026-12-03: remove Messages and
+ * Notifications from the side menu). The top bar's search, bell and messages icons show on every screen size, so phones
+ * still reach all three. Admin stays in the side menu unless admin_in_profile_menu moves it.
+ */
+export const TOP_BAR_ONLY = ['search', 'messages', 'notifications'];
 
 export function studioMenuGroups(modules: FeatureModule[], signedIn: boolean): { id: string; items: FeatureModule[] }[] {
   const withGroups = modules.some((m) => m.id === 'members') ? [...modules, ...GROUP_ITEMS] : modules;
@@ -55,4 +61,29 @@ export function studioMenuGroups(modules: FeatureModule[], signedIn: boolean): {
       ...(g.id === 'work' ? extra : []),
     ],
   })).filter((g) => g.items.length > 0);
+}
+
+export type StudioMenuVariant = 'desktop' | 'phone';
+
+/** A heading's group: label null for the top of the menu, which has no heading. */
+export interface StudioHeadedGroup { id: string; label: string | null; items: FeatureModule[] }
+
+/**
+ * The grouped menu (grouped_menu switch, core/modules/groups.ts): the same entries as studioMenuGroups, under headings.
+ * Computers get option B (the sidebar), phones option A (the tab bar's More sheet, which lists what isn't a tab). An entry
+ * not in any group shows under "More" at the end, so switching a new module on never hides it.
+ */
+export function groupedStudioMenu(modules: FeatureModule[], signedIn: boolean, variant: StudioMenuVariant): StudioHeadedGroup[] {
+  const withGroups = modules.some((m) => m.id === 'members') ? [...modules, ...GROUP_ITEMS] : modules;
+  const all = signedIn ? [...withGroups, NOTIFICATIONS_ITEM] : withGroups;
+  const defs = variant === 'phone' ? PHONE_MENU_GROUPS : DESKTOP_MENU_GROUPS;
+  const listed = new Set(defs.flatMap((g) => g.menuIds).concat(TOP_BAR_ONLY));
+  const groups: StudioHeadedGroup[] = defs.map((g) => ({
+    id: g.id,
+    label: g.label,
+    items: g.menuIds.map((id) => all.find((m) => m.id === id)).filter((m): m is FeatureModule => Boolean(m)),
+  }));
+  const extra = all.filter((m) => !listed.has(m.id));
+  if (extra.length) groups.push({ id: 'more', label: 'More', items: extra });
+  return groups.filter((g) => g.items.length > 0);
 }

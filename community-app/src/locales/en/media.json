@@ -67,10 +67,15 @@
     "audience": "Who can see this",
     "audiencePublic": "Public preview (anyone)",
     "audienceMembers": "Collective members",
-    "audienceSpaces": "A Space you belong to",
+    "audienceSpaces": "A Room you belong to",
     "simulateFailure": "Demo: make the next upload fail",
     "uploadingNote": "Uploading… you can keep writing.",
-    "privacyNote": "Only you and the people you choose will see this.",
+    "privacyPublic": "Anyone can see this, even people who aren't signed in.",
+    "privacyMembers": "Only Collective members will see this.",
+    "privacyRoomPublic": "Posted in {{room}}. It's an open Room, so anyone can see it.",
+    "privacyRoomMembers": "Posted in {{room}}. All Collective members can see it.",
+    "privacyRoom": "Only members of {{room}} will see this.",
+    "privacyRoomUnknown": "Only people who can see this Room will see this.",
     "posting": "Posting…"
   },
   "AttachmentRow": {
@@ -134,7 +139,7 @@
     "topBottom": "Top to bottom",
     "zoom": "Zoom",
     "gradient": "Gradient",
-    "gradientHint": "Darkens the bottom of the banner so the Space name stays easy to read.",
+    "gradientHint": "Darkens the bottom of the banner so the Room name stays easy to read.",
     "saveGradient": "Save gradient"
   },
   "StreamVideo": {

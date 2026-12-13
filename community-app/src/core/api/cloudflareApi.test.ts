@@ -5,6 +5,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as cf from './cloudflareApi';
 import { completeHandoff, sessionToken, setSessionToken } from './cloudflareClient';
+import { finishFacebookEmail } from '@/core/auth/facebookEmail';
 
 type Answer = { status?: number; body: unknown };
 let calls: { url: string; method: string; body: unknown; auth: string | null }[] = [];
@@ -46,6 +47,23 @@ describe('sign-in by emailed code', () => {
     expect(viewer.member?.roles).toEqual([{ roleId: 'director', rank: 1 }]);
     expect(viewer.spaceIds).toEqual(['s1']);
     expect(viewer.labApplication).toBe('not_applied');
+  });
+
+  it('Sign in with an address that has no account: noAccount, no session; Join sends join: true', async () => {
+    script['/auth/email/verify'] = { status: 404, body: { result: 'no_account' } };
+    expect(await cf.verifyEmailCode('new@b.test', '123456')).toEqual({ ok: true, value: { isNew: false, noAccount: true } });
+    expect(calls[0]!.body).toEqual({ email: 'new@b.test', code: '123456' });
+    expect(sessionToken()).toBeNull();
+    script['/auth/email/verify'] = { body: { result: 'ok', token: 'J'.repeat(43), isNew: true } };
+    expect(await cf.verifyEmailCode('new@b.test', '123456', 'Nia Brooks', true)).toEqual({ ok: true, value: { isNew: true } });
+    expect(calls[1]!.body).toEqual({ email: 'new@b.test', code: '123456', name: 'Nia Brooks', join: true });
+    expect(sessionToken()).toBe('J'.repeat(43));
+  });
+
+  it('Facebook email fallback started on Sign in, an email with no account: noAccount, no session', async () => {
+    script['/auth/facebook/email/finish'] = { status: 404, body: { result: 'no_account' } };
+    expect(await finishFacebookEmail('S' + 'a'.repeat(43), 'new@b.test', '123456')).toEqual({ ok: true, value: { isNew: false, noAccount: true } });
+    expect(sessionToken()).toBeNull();
   });
 
   it('words a wrong code and a short one plainly, and passwords are refused', async () => {
@@ -112,6 +130,20 @@ describe('profiles, setup and settings', () => {
     const s = await cf.getMySettings({ member: null, spaceIds: [], labApplication: 'not_applied' });
     expect(s.theme).toBe('light');
     expect(s.privacy.showLocation).toBe(false);
+  });
+
+  it('the accent colour is read and saved on Cloudflare only (0012_member_accent)', async () => {
+    const row = { theme: 'dark', notify_mentions: true, notify_comments: true, notify_events: true, notify_space_activity: false, email_digest: 'weekly',
+      profile_visible_to: 'members', who_can_tag: 'everyone', who_can_message: 'shared', show_location: true, show_online: true, notify_messages: true, notify_live: true, guide_email: true };
+    script['/settings'] = { body: { ...row, accent: 'cyan' } };
+    const viewer = { member: { id: 'm1' } as never, spaceIds: [], labApplication: 'not_applied' as const };
+    const s = await cf.getMySettings(viewer);
+    expect(s.accent).toBe('cyan');
+    const saved = await cf.saveMySettings(viewer, { ...s, accent: 'violet' });
+    expect(saved.ok).toBe(true);
+    expect((calls.at(-1)!.body as { accent?: string }).accent).toBe('violet');
+    script['/settings'] = { body: row };
+    expect((await cf.getMySettings(viewer)).accent).toBe('gold');
   });
 
   it('deleting the account signs out in this browser', async () => {

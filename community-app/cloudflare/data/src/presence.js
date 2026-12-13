@@ -9,7 +9,8 @@
 //   - Members are listed only while "Show when I'm online" is on (the page sends {"type":"show","on":true}).
 // Free plan: SQLite-backed Durable Objects only (no storage is used here), 100,000 requests a day and 13,000 GB-s a
 // day of awake time; past either, new connections fail and the app falls back by itself (presenceSocket.ts).
-import { sha256Hex } from './actor.js';
+import { isAllowedOrigin } from './origins.js';
+import { sha256Hex, sessionHardEnd } from './actor.js';
 
 export const PRESENCE_PROTOCOL = 'ifc-presence';
 /** Who the Worker says this is. Set only by the Worker, after it checked the session; a client's copy is dropped. */
@@ -100,9 +101,11 @@ export function offeredToken(req) {
 /** The member a data service session belongs to; null for a visitor or a session that has ended. */
 export async function memberFor(env, token) {
   if (!token) return null;
-  const row = await env.DB.prepare(`select s.profile_id from sessions s join profiles p on p.id = s.profile_id
+  const row = await env.DB.prepare(`select s.profile_id, s.created_at from sessions s join profiles p on p.id = s.profile_id
     where s.token_hash = ?1 and s.expires_at > strftime('%Y-%m-%dT%H:%M:%fZ', 'now') and p.deleted_at is null and p.is_ai = 0 and p.is_demo = 0`).bind(await sha256Hex(token)).first();
-  return row?.profile_id ?? null;
+  // Audit M3: a session older than SESSION_MAX_DAYS is over here too.
+  if (!row || sessionHardEnd(env, row.created_at) <= new Date().toISOString()) return null;
+  return row.profile_id;
 }
 
 /** GET /presence: only pages from the app's own addresses, session checked, then on to the one Object. */
@@ -110,8 +113,7 @@ export async function handlePresence(req, env) {
   if (!env.PRESENCE) return Response.json({ error: 'presence_not_set_up' }, { status: 503 });
   if (req.headers.get('Upgrade')?.toLowerCase() !== 'websocket') return Response.json({ error: 'use_websocket' }, { status: 426 });
   const origin = req.headers.get('Origin') ?? '';
-  const allowed = String(env.ALLOWED_ORIGINS ?? '').split(',').map((o) => o.trim()).filter(Boolean);
-  if (!allowed.includes(origin)) return Response.json({ error: 'forbidden' }, { status: 403 });
+  if (!(await isAllowedOrigin(env, origin))) return Response.json({ error: 'forbidden' }, { status: 403 });
   const member = await memberFor(env, offeredToken(req));
   const headers = new Headers(req.headers);
   headers.delete(MEMBER_HEADER);

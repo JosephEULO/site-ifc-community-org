@@ -29,6 +29,21 @@
     "legend": "Layout",
     "default": "Default"
   },
+  "AccentPicker": {
+    "legend": "Accent color",
+    "hint": "Changes buttons, links and highlights for you only. The logo and role colors stay the same.",
+    "default": "Default"
+  },
+  "Accents": {
+    "gold": "Marquee Gold",
+    "amber": "Golden Hour",
+    "rose": "Neon Pink",
+    "violet": "Violet",
+    "blue": "Blue Hour",
+    "cyan": "Day for Night",
+    "emerald": "Emerald",
+    "silver": "Silver Screen"
+  },
   "AppearanceSection": {
     "title": "Appearance",
     "description": "Dark is the default. Your choice is remembered for this account.",
@@ -45,9 +60,9 @@
   },
   "Audiences": {
     "everyone": "Any member",
-    "shared": "People in my Spaces",
+    "shared": "People in my Rooms",
     "nobody": "Nobody",
-    "sharedAndConnections": "People in my Spaces and my connections"
+    "sharedAndConnections": "People in my Rooms and my connections"
   },
   "NotificationsSection": {
     "title": "Notifications",
@@ -59,10 +74,10 @@
     "commentsHint": "On your posts and threads you joined.",
     "events": "Events and workshops",
     "eventsHint": "Reminders for events you RSVP to.",
-    "spaceActivity": "New posts in my Spaces",
+    "spaceActivity": "New posts in my Rooms",
     "messages": "New messages",
-    "live": "Live sessions in my Spaces",
-    "liveHint": "When someone goes live in a Space you belong to.",
+    "live": "Live sessions in my Rooms",
+    "liveHint": "When someone goes live in a Room you belong to.",
     "lab": "Lab application updates",
     "labHint": "Always on, so you never miss a decision.",
     "digest": "Email summary",
@@ -109,6 +124,54 @@
     "connected": "Connected",
     "connect": "Connect {{provider}}"
   },
+  "SignInMethodsPanel": {
+    "title": "Sign-in methods",
+    "hint": "The ways you can sign in to this account. Connect Google, Facebook or Apple here so they always open this account, even if they use a different email.",
+    "email": "Emailed code",
+    "connected": "Connected",
+    "notConnected": "Not connected",
+    "connect": "Connect {{provider}}",
+    "disconnect": "Disconnect {{provider}}",
+    "connectedNow": "{{provider}} is connected. You can now sign in with it.",
+    "disconnected": "{{provider}} is disconnected.",
+    "connectedOn": "Connected {{date}}",
+    "lastUsed": "Last used {{date}}",
+    "passkeys": "Passkeys",
+    "passkeysHint": "Add or remove them below.",
+    "passkeyCount_one": "{{count}} passkey",
+    "passkeyCount_other": "{{count}} passkeys",
+    "thatAccount": "that account",
+    "error": {
+      "linking_off": "Connecting sign-in methods is switched off right now.",
+      "linked_elsewhere": "That {{provider}} account already belongs to another Collective account, so it can’t be connected here. If both accounts are yours, <a>contact support</a> and we’ll help.",
+      "already_connected": "A {{provider}} account is already connected. Disconnect it first to connect a different one.",
+      "last_method": "You can’t disconnect your only way to sign in. Add another one first.",
+      "sign_in_again": "For your safety, sign out and sign in again, then try this within 15 minutes.",
+      "link_expired": "That connect link expired. Try again.",
+      "account_paused": "This account is paused. Contact support if you think that’s a mistake.",
+      "slow_down": "Too many tries. Wait a little and try again.",
+      "not_set_up": "{{provider}} sign-in isn’t available right now."
+    }
+  },
+  "Passkeys": {
+    "title": "Passkeys",
+    "hint": "Sign in with Face ID, a fingerprint or your device lock instead of a code. The emailed code still works too.",
+    "added": "Added {{date}}",
+    "lastUsed": "Last used {{date}}",
+    "rename": "Rename",
+    "remove": "Remove",
+    "removed": "Passkey removed.",
+    "renamed": "Passkey renamed.",
+    "newName": "New name",
+    "save": "Save",
+    "nameLabel": "Name for this device",
+    "namePlaceholder": "For example: My phone",
+    "defaultName": "Passkey",
+    "add": "Add a passkey",
+    "addedNow": "Passkey added. Next time, choose “Sign in with a passkey”.",
+    "waiting": "Waiting for your device…",
+    "notSupported": "This browser can’t make passkeys. Try a newer browser or your phone."
+  },
   "SignInSection": {
     "title": "Email, password and sign-in",
     "description": "How you sign in to the Collective. Members never see your email.",
@@ -119,7 +182,7 @@
     "title": "Your data",
     "description": "Download everything the Collective holds about you, or delete your account.",
     "download": "Download my data",
-    "downloadHint": "Your profile, settings, Spaces, posts, comments and Lab application, as one JSON file.",
+    "downloadHint": "Your profile, settings, Rooms, posts, comments and Lab application, as one JSON file.",
     "preparing": "Preparing…",
     "delete": "Delete my account",
     "deleteHint": "Removes your account for good. You’ll be asked to confirm.",
@@ -135,7 +198,7 @@
       "profile": "Your profile: name, photo, cover, bio, location, roles and reels",
       "posts": "Your posts, with all the comments and replies under them",
       "comments": "Your comments and reactions on other people’s posts",
-      "memberships": "Your Space memberships, settings and sign-in",
+      "memberships": "Your Room memberships, settings and sign-in",
       "labAnswers": "Your Indie Film Lab application answers"
     },
     "stays": {

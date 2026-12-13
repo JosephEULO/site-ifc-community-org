@@ -8,11 +8,12 @@ import clsx from 'clsx';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { setRsvp } from '@/core/community';
+import { isModuleOn } from '@/core/api';
 import { useViewer } from '@/core/auth/useViewer';
 import { EVENT_TAB_LIST, FEATURED_EVENT_LIMIT, KIND_PILL, reviewEvent, saveFeaturedEvents, type EventDirEntry, type EventTabId, type HostMode } from '@/core/eventsDir';
 import { canModerate } from '@/core/permissions';
 import type { CommunityEvent, EventKind } from '@/core/types';
-import { Icon } from '@/design-system';
+import { DateTile, Icon } from '@/design-system';
 import { goldButton, Pill, PhotoImg, smallOutline, StudioCard, type PillTone } from '../kit';
 import { EventPhotoWithTile, EventStaffMenu, useEventPhoto } from './EventRow';
 import { RegisterButton } from './RegisterButton';
@@ -183,6 +184,7 @@ function MyEventRow({ entry, onCancel }: { entry: EventDirEntry; onCancel: () =>
   const short = fmtDate(e.startsAt, { month: 'short', day: 'numeric' });
   return (
     <li className="flex items-center gap-3">
+      {isModuleOn('event_cards') && <DateTile iso={e.startsAt} size="sm" eventId={e.id} />}
       <Link to={`/events/${e.id}`} tabIndex={-1} aria-hidden className="block h-11 w-16 shrink-0 overflow-hidden rounded-md border border-line"><PhotoImg photo={photo} /></Link>
       <div className="min-w-0 flex-1">
         <Link to={`/events/${e.id}`} className="block break-words text-sm font-medium leading-tight hover:text-tungsten">{e.title}</Link>

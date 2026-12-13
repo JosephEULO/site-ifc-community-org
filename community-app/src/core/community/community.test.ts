@@ -33,13 +33,9 @@ describe('tags, search and saved posts', () => {
 });
 
 describe('RSVPs and the waitlist', () => {
-  // Keep registration tests independent of the calendar date on the CI runner.
-  beforeEach(() => {
-    const event = eventStore.byId('e5')!;
-    vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(new Date(Date.parse(event.startsAt) - 24 * 60 * 60 * 1000));
-  });
-  afterEach(() => vi.useRealTimers());
+  // The seeded Self-Tape Clinic (e5) is dated 2026-11-25; RSVPs close once an event has passed, so pin "now" before it.
+  beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-11-20T15:00:00Z')); });
+  afterEach(() => { vi.useRealTimers(); });
 
   it('a full event waitlists, and a freed place moves the first person up', async () => {
     const ev = eventStore.byId('e5')!; // not a Lab event: those take RSVPs from the Lab only
@@ -144,7 +140,7 @@ describe('library, discussions, Discover and who’s online', () => {
     expect((await c.listResources(as('m-sam')))!.find((r) => r.id === 'r-call-sheet')?.currentVersion).toBe(2);
   });
 
-  it('discussions have a title and use their Space’s categories', async () => {
+  it('discussions have a title and use their Room’s categories', async () => {
     const cat = await c.addDiscussionCategory(as('m-joseph'), 'space-crew', 'Gear');
     expect(cat.ok).toBe(true);
     expect((await c.addDiscussionCategory(as('m-theo'), 'space-crew', 'Other')).ok).toBe(false);

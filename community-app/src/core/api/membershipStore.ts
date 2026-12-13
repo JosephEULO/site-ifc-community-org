@@ -51,7 +51,7 @@ export const membershipStore = {
     return this.spacesOf(memberId).includes(spaceId);
   },
   add(memberId: string, spaceId: string) {
-    if (isApplicationSpace(spaceId)) throw new Error('Application-only Spaces are granted by an approved application, never added directly.');
+    if (isApplicationSpace(spaceId)) throw new Error('Application-only Rooms are granted by an approved application, never added directly.');
     put(memberId, spaceId);
   },
   /** Every new member joins the Lounge (and, in Phase 2, the Space of the invite link they used). */

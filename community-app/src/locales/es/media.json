@@ -67,10 +67,15 @@
     "audience": "Quién puede verlo",
     "audiencePublic": "Vista previa pública (cualquiera)",
     "audienceMembers": "Miembros del Collective",
-    "audienceSpaces": "Un Espacio del que formas parte",
+    "audienceSpaces": "Una Sala de la que formas parte",
     "simulateFailure": "Demo: hacer que la próxima subida falle",
     "uploadingNote": "Subiendo… puedes seguir escribiendo.",
-    "privacyNote": "Solo tú y las personas que elijas lo verán.",
+    "privacyPublic": "Cualquiera puede verlo, incluso quien no haya iniciado sesión.",
+    "privacyMembers": "Solo los miembros del Collective lo verán.",
+    "privacyRoomPublic": "Publicado en {{room}}. Es una Sala abierta, así que cualquiera puede verlo.",
+    "privacyRoomMembers": "Publicado en {{room}}. Todos los miembros del Collective pueden verlo.",
+    "privacyRoom": "Solo los miembros de {{room}} lo verán.",
+    "privacyRoomUnknown": "Solo quienes pueden ver esta Sala lo verán.",
     "posting": "Publicando…"
   },
   "AttachmentRow": {
@@ -134,7 +139,7 @@
     "topBottom": "De arriba abajo",
     "zoom": "Zoom",
     "gradient": "Degradado",
-    "gradientHint": "Oscurece la parte inferior del banner para que el nombre del Espacio se lea bien.",
+    "gradientHint": "Oscurece la parte inferior del banner para que el nombre de la Sala se lea bien.",
     "saveGradient": "Guardar degradado"
   },
   "StreamVideo": {

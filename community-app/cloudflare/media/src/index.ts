@@ -31,10 +31,10 @@
  */
 import { MediaError, type MediaBucket } from '../../../supabase/functions/_shared/media';
 import type { Env } from './env';
-import { bearer, corsHeaders, json } from './http';
+import { allowedOrigin, bearer, corsHeaders, json, viewAs } from './http';
 import { optimiseOnCloudflare, type MakeWebp } from './optimise';
 import { signFile, verifyFile } from './signing';
-import { checkerFor, ChecksUnavailable, type Checker, type FileBucket } from './checks';
+import { checkerFor, ChecksUnavailable, originAllowedByData, ViewingAs, type Checker, type FileBucket } from './checks';
 
 const MAX_BODY = 10 * 1024 * 1024;
 const PRIVATE_BUCKETS = ['post-images', 'portfolio', 'originals', 'resources'] as const;
@@ -68,7 +68,7 @@ function makeWebpWith(env: Env): MakeWebp {
 async function upload(req: Request, env: Env, checks: Checker, cors: Record<string, string>): Promise<Response> {
   const token = bearer(req);
   const path = req.headers.get('X-Upload-Path') ?? '';
-  const { userId, allowed } = await checks.upload(token, path);
+  const { userId, allowed } = await checks.upload(token, path, undefined, viewAs(req));
   if (!userId) return json({ error: 'Sign in to upload.' }, 401, cors);
   if (Number(req.headers.get('Content-Length') ?? 0) > MAX_BODY) return json({ error: 'Images can be up to 10 MB. Try exporting a smaller one.' }, 413, cors);
   if (!allowed) return json({ error: 'You can’t upload that here.' }, 403, cors);
@@ -91,7 +91,7 @@ async function uploadFile(req: Request, env: Env, checks: Checker, cors: Record<
   const path = req.headers.get('X-Upload-Path') ?? '';
   if (!Object.hasOwn(FILE_BUCKETS, bucket)) return json({ error: 'You can’t upload that here.' }, 403, cors);
   const rule = FILE_BUCKETS[bucket as FileBucket];
-  const { userId, allowed } = await checks.upload(token, path, bucket as FileBucket);
+  const { userId, allowed } = await checks.upload(token, path, bucket as FileBucket, viewAs(req));
   if (!userId) return json({ error: 'Sign in to upload.' }, 401, cors);
   if (Number(req.headers.get('Content-Length') ?? 0) > MAX_BODY) return json({ error: rule.tooBig }, 413, cors);
   if (!rule.path.test(path) || path.split('/')[rule.owner] !== userId) return json({ error: 'That upload can’t be used.' }, 400, cors);
@@ -111,7 +111,7 @@ async function sign(req: Request, env: Env, deps: Deps, checks: Checker, cors: R
   const path = String(body.path ?? '');
   if (!privateBuckets(checks).includes(bucket) || !isSafePath(path)) return json({ error: 'That file can’t be shown.' }, 400, cors);
   const token = bearer(req);
-  if (!(await checks.read(token, bucket, path))) return json({ error: 'That file can’t be shown.' }, 403, cors);
+  if (!(await checks.read(token, bucket, path, viewAs(req)))) return json({ error: 'That file can’t be shown.' }, 403, cors);
   if (!(await ensureInR2(env, checks, bucket, path, token))) return json({ error: 'That file can’t be found.' }, 404, cors);
   const ttl = Math.min(Math.max(Math.round(Number(body.ttl) || 3600), 60), 3600);
   const exp = Math.floor(deps.now() / 1000) + ttl;
@@ -159,16 +159,20 @@ async function privateFile(env: Env, deps: Deps, checks: Checker, bucket: string
 
 export async function handle(req: Request, env: Env, deps: Deps): Promise<Response> {
   const url = new URL(req.url);
-  const cors = corsHeaders(req.headers.get('Origin'), env.APP_ORIGINS);
+  const origin = req.headers.get('Origin');
+  const checks = checkerFor(env, deps.fetch);
+  // A live chapter's own site (https://<slug>.<base>) is one of the app's sites too; the data service knows which.
+  const chapterSite = Boolean(origin) && !allowedOrigin(origin, env.APP_ORIGINS) && checks.mode === 'data' && (await originAllowedByData(env, deps.fetch, origin!));
+  const cors = corsHeaders(origin, env.APP_ORIGINS, chapterSite);
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
   const decoded = (p: string) => { try { return p.split('/').map(decodeURIComponent).join('/'); } catch { return ''; } };
-  const checks = checkerFor(env, deps.fetch);
   try {
     if (req.method === 'POST' && url.pathname === '/upload') return await upload(req, env, checks, cors);
     if (req.method === 'POST' && url.pathname === '/file' && checks.mode === 'data') return await uploadFile(req, env, checks, cors);
     if (req.method === 'POST' && url.pathname === '/sign') return await sign(req, env, deps, checks, cors);
   } catch (e) {
     if (e instanceof ChecksUnavailable) return json({ error: UNAVAILABLE }, 503, cors);
+    if (e instanceof ViewingAs) return json({ error: e.message, code: 'viewing_as' }, 403, cors);
     throw e;
   }
   if (req.method === 'GET' && url.pathname.startsWith('/pictures/')) return picture(req, env, deps, checks, decoded(url.pathname.slice('/pictures/'.length)));

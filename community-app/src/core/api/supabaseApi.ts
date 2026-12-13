@@ -17,6 +17,7 @@ import { cleanLinks, type FoundCredit, type ProfileLink } from '../profile/links
 import type { AuthError, PostgrestError, User } from '@supabase/supabase-js';
 import { emailSchema, issues, onboardingProgress, passwordProblems, signUpSchema, type AccountSession, type OnboardingData, type OnboardingProgress, type OnboardingStep, type PictureInput, type SignInMethod } from '../auth/account';
 import { DEFAULT_SETTINGS, settingsProblems, type MemberSettings } from '../settings/settingsStore';
+import { DEFAULT_ACCENT, isAccent } from '../settings/accentColors';
 import { normalizeRichText, richTextLength } from '../richtext';
 import { validatePostContent, MAX_COMMENT_CHARS } from '../profile/postSchema';
 import type { WriteResult } from '../profile/schema';
@@ -38,6 +39,8 @@ import type * as Mock from './mockApi';
 const { FEED_PAGE } = mockApi;
 import { signUpAcceptanceMetadata } from '../legal';
 import { supabase } from './supabaseClient';
+import { normalizeLook, type BannerBadgeId, type BannerBadges } from '../profileBanner/types';
+import { isBadgeId } from '../badges/types';
 import { RESEND_NOT_CONNECTED } from '../email/labEmails';
 import { currentServiceConfig, ensureHumanPass, HUMAN_CHECK_FIRST, isHumanCheckError, setHumanPass, takeHumanToken } from '../services';
 
@@ -45,9 +48,14 @@ import { currentServiceConfig, ensureHumanPass, HUMAN_CHECK_FIRST, isHumanCheckE
 
 export interface PictureJson { path?: string; url?: string; focusX?: number; focusY?: number; zoom?: number }
 export interface ProfileRow {
-  id: string; handle: string; display_name: string; pronouns: string | null; location: string; bio: string;
+  id: string; handle: string; display_name: string; pronouns: string | null; title?: string | null; location: string; bio: string;
   avatar: PictureJson | null; banner: PictureJson | null; platform_role: PlatformRole; open_to_collaborate: boolean;
   handle_changed_at: string | null; created_at: string; show_avatar?: boolean; is_ai?: boolean; ai_tag?: boolean; is_demo?: boolean;
+  /** The Cloudflare data service only: the member moderates a Room. */
+  moderates_room?: boolean;
+  /** The Cloudflare data service only (profile banner v2, migration 0038). */
+  member_since_year?: number | null;
+  banner_look?: unknown; banner_badges?: { featured: string | null; all: string[] } | null;
   links?: ProfileLink[];
   layout?: unknown;
   card_order?: unknown;
@@ -63,11 +71,13 @@ export interface SpaceRow {
   visibility: Space['visibility']; accent: Space['accent']; cover: PictureJson | null; icon: PictureJson | null;
   kind?: 'group' | 'lounge' | 'lab'; banner_shade?: number; show_avatar?: boolean;
   space_moderators?: { profile_id: string }[];
-  space_modules?: { module_id: 'activity' | 'events' | 'members_list' | 'discussions'; enabled: boolean }[];
+  space_modules?: { module_id: keyof NonNullable<Space['modules']>; enabled: boolean }[];
   space_members?: { count: number }[];
+  /** Room features (Cloudflare only, migration 0025). */
+  welcome_body?: string | null; job_departments?: string | string[] | null;
 }
 export interface MentionRow { profile_id: string; comment_id: string | null; removed_at: string | null; profile?: { handle: string } | null }
-export interface CommentRow { id: string; author_id: string; body: string; created_at: string; edited_at: string | null; hidden_at: string | null; author?: ProfileCardRow | null }
+export interface CommentRow { id: string; author_id: string; body: string; created_at: string; edited_at: string | null; hidden_at: string | null; author?: ProfileCardRow | null; reactions?: { profile_id: string; kind: ReactionKey }[] }
 export interface PostRow {
   id: string; author_id: string; space_id: string | null; visibility: 'public' | 'members' | 'space'; body: string;
   media: Post['media'] | null; pinned: boolean; hidden_at: string | null; edited_at: string | null; created_at: string;
@@ -93,6 +103,12 @@ interface ApplicationRow {
 
 // Mapping rows to the app's types ------------------------------------------------------------------
 
+/** The banner's badges as the data service sent them: only known badge ids, the featured one among them. */
+function bannerBadgesOf(raw: { featured: string | null; all: string[] }): BannerBadges {
+  const all = (Array.isArray(raw.all) ? raw.all : []).filter((id): id is BannerBadgeId => id === 'ambassador' || isBadgeId(id));
+  return { featured: raw.featured && (all as string[]).includes(raw.featured) ? (raw.featured as BannerBadgeId) : all[0] ?? null, all };
+}
+
 /** The project's public address (only the URL and anon key ever reach the browser). */
 const supabaseUrl = () => (import.meta.env.VITE_SUPABASE_URL as string | undefined) ?? '';
 
@@ -112,11 +128,12 @@ export function toMember(r: ProfileRow | ProfileCardRow): Member {
     .map((pr) => ({ roleId: pr.role_id, rank: pr.rank, ...(pr.display_label ? { displayLabel: pr.display_label } : {}) }))
     .sort((a, b) => a.rank - b.rank);
   return {
-    id: r.id, handle: r.handle, displayName: r.display_name, pronouns: r.pronouns ?? undefined, location: r.location ?? '', bio: r.bio ?? '',
+    id: r.id, handle: r.handle, displayName: r.display_name, pronouns: r.pronouns ?? undefined, ...(r.title ? { title: r.title } : {}), location: r.location ?? '', bio: r.bio ?? '',
     avatar: still(r.avatar, r.display_name), banner: still(r.banner ?? null, `${r.display_name}'s banner`), roles,
     platformRole: r.platform_role, openToCollaborate: r.open_to_collaborate ?? false, joinedYear: r.created_at ? new Date(r.created_at).getFullYear() : 0,
     portfolio: r.portfolio ?? {}, fictional: false, handleChangedAt: r.handle_changed_at ?? undefined,
     ...(r.show_avatar === false ? { showAvatar: false } : {}),
+    ...('moderates_room' in r && r.moderates_room ? { moderatesRoom: true } : {}),
     ...(Array.isArray(r.links) && r.links.length ? { links: r.links } : {}),
     ...(r.layout && typeof r.layout === 'object' && Object.keys(r.layout).length ? { layout: normalizeLayout(r.layout) } : {}),
     ...(r.card_order && typeof r.card_order === 'object' && Object.keys(r.card_order).length ? { cardOrder: normalizeCardOrder(r.card_order) } : {}),
@@ -126,6 +143,9 @@ export function toMember(r: ProfileRow | ProfileCardRow): Member {
     ...(r.verified ? { verified: true } : {}),
     ...(r.availability ? { availability: r.availability } : {}),
     ...(typeof r.active_score === 'number' ? { activeScore: r.active_score } : {}),
+    ...(typeof r.member_since_year === 'number' ? { memberSinceYear: r.member_since_year } : {}),
+    ...('banner_look' in r && r.banner_look ? { bannerLook: normalizeLook(r.banner_look) } : {}),
+    ...('banner_badges' in r && r.banner_badges ? { bannerBadges: bannerBadgesOf(r.banner_badges) } : {}),
   };
 }
 
@@ -138,7 +158,16 @@ export function toSpace(r: SpaceRow): Space {
     icon: r.icon ? still(r.icon, r.name) : undefined, memberCount: r.space_members?.[0]?.count ?? 0, accent: r.accent,
     moderatorIds: (r.space_moderators ?? []).map((m) => m.profile_id), modules,
     ...(r.show_avatar === false ? { showAvatar: false } : {}),
+    ...(r.welcome_body !== undefined ? { welcomeBody: r.welcome_body } : {}),
+    ...(r.job_departments !== undefined ? { jobDepartments: departmentList(r.job_departments) } : {}),
   };
+}
+
+/** A Room's job departments as the data service keeps them (a JSON list), or none. */
+function departmentList(v: string | string[] | null | undefined): string[] {
+  if (Array.isArray(v)) return v.filter((x) => typeof x === 'string');
+  if (!v) return [];
+  try { const parsed: unknown = JSON.parse(v); return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : []; } catch { return []; }
 }
 
 /** Tags as the database keeps them: only these @handles link to a profile. */
@@ -148,8 +177,18 @@ export function toTags(rows: MentionRow[] | undefined): PostTag[] {
   }));
 }
 
+/** Reaction rows grouped by kind, as reactedBy. */
+function byKind(rows: { profile_id: string; kind: ReactionKey }[]): Partial<Record<ReactionKey, string[]>> {
+  const out: Partial<Record<ReactionKey, string[]>> = {};
+  for (const x of rows) (out[x.kind] ??= []).push(x.profile_id);
+  return out;
+}
+
 export function toComment(r: CommentRow): Comment {
-  return { id: r.id, authorId: r.author_id, body: r.body, createdAt: r.created_at, editedAt: r.edited_at ?? undefined, hiddenAt: r.hidden_at ?? undefined, ...(r.author ? { author: toMember(r.author) } : {}) };
+  return {
+    id: r.id, authorId: r.author_id, body: r.body, createdAt: r.created_at, editedAt: r.edited_at ?? undefined, hiddenAt: r.hidden_at ?? undefined,
+    ...(r.author ? { author: toMember(r.author) } : {}), ...(r.reactions ? { reactedBy: byKind(r.reactions) } : {}),
+  };
 }
 
 export function toPost(r: PostRow): Post {
@@ -253,7 +292,7 @@ export const createPost: typeof Mock.createPost = async (_claimed, input) => {
   let visibility: PostRow['visibility'] = input.audience === 'public' ? 'public' : 'members';
   if (input.audience !== 'public' && input.audience !== 'members') {
     const { data: space } = await supabase().from('spaces').select('id, visibility').eq('id', input.audience).single<{ id: string; visibility: Space['visibility'] }>();
-    if (!space) return fail("You can't post in that Space.");
+    if (!space) return fail("You can't post in that Room.");
     spaceId = space.id;
     visibility = space.visibility === 'public' ? 'public' : space.visibility === 'members' ? 'members' : 'space';
   }
@@ -289,6 +328,9 @@ export const toggleReaction: typeof Mock.toggleReaction = async (_claimed, postI
     : await supabase().from('reactions').insert(mine);
   return error ? fail(error) : loadPost(postId);
 };
+
+/** Reactions on comments live only on the Cloudflare data service (no new Supabase tables during the move). */
+export const toggleCommentReaction: typeof Mock.toggleCommentReaction = async () => fail('Reactions on comments need the Cloudflare data service.');
 
 /** An update that the access rules quietly filtered out changes no rows: say so plainly. */
 async function updateOne<T>(table: 'posts' | 'comments', id: string, change: Record<string, unknown>, map: (row: never) => T, refused: string): Promise<WriteResult<T>> {
@@ -640,11 +682,14 @@ export interface SettingsRow {
   email_digest: MemberSettings['notifications']['digest']; profile_visible_to: MemberSettings['privacy']['profileVisibleTo'];
   who_can_tag: MemberSettings['privacy']['whoCanTag']; who_can_message: MemberSettings['privacy']['whoCanMessage']; show_location: boolean; show_online?: boolean; notify_messages?: boolean;
   notify_live?: boolean; guide_mention?: boolean; guide_introduce?: boolean; guide_message?: boolean; guide_email?: boolean;
+  /** Cloudflare only (D1 migration 0012_member_accent); Supabase has no such column. */
+  accent?: string;
 }
 
 export function toSettings(r: SettingsRow): MemberSettings {
   return {
     theme: r.theme,
+    accent: isAccent(r.accent) ? r.accent : DEFAULT_ACCENT,
     notifications: { mentions: r.notify_mentions, comments: r.notify_comments, events: r.notify_events, spaceActivity: r.notify_space_activity, messages: r.notify_messages ?? true, live: r.notify_live ?? true, digest: r.email_digest },
     privacy: { profileVisibleTo: r.profile_visible_to, whoCanTag: r.who_can_tag, whoCanMessage: r.who_can_message, showLocation: r.show_location, showOnline: r.show_online ?? true },
     // The guide is on for everyone (Joey, 2026-11-15); only the Super Admin's site-wide switch turns it off.
@@ -809,19 +854,19 @@ export const joinSpace: typeof Mock.joinSpace = async (_claimed, spaceId) => {
   const { error } = await supabase().from('space_members').insert({ space_id: spaceId, profile_id: auth.user.id });
   // Joining twice is fine (staging, 2026-11-16): a second click, or a button that hadn't caught up yet, used to fail on
   // space_members_pkey. Already a member (23505) counts as joined.
-  if (error && error.code !== '23505') return fail(/row-level security/i.test(error.message) ? 'This Space is invite only.' : friendly(error));
+  if (error && error.code !== '23505') return fail(/row-level security/i.test(error.message) ? 'This Room is invite only.' : friendly(error));
   const { data } = await supabase().from('spaces').select(SPACE_SELECT).eq('id', spaceId).single<SpaceRow>();
-  return data ? { ok: true, value: toSpace(data) } : fail('Space not found.');
+  return data ? { ok: true, value: toSpace(data) } : fail('Room not found.');
 };
 
 export const leaveSpace: typeof Mock.leaveSpace = async (_claimed, spaceId) => {
   const { data: auth } = await supabase().auth.getUser();
-  if (!auth.user) return fail('Space not found.');
+  if (!auth.user) return fail('Room not found.');
   const { data, error } = await supabase().from('space_members').delete().match({ space_id: spaceId, profile_id: auth.user.id }).select('space_id');
   if (error) return fail(error);
   if (!data?.length) return fail('Everyone in the Collective is part of the Lounge.');
   const { data: space } = await supabase().from('spaces').select(SPACE_SELECT).eq('id', spaceId).single<SpaceRow>();
-  return space ? { ok: true, value: toSpace(space) } : fail('Space not found.');
+  return space ? { ok: true, value: toSpace(space) } : fail('Room not found.');
 };
 
 /** Member cards by id (code check M4): the same card columns a post's author carries, so visitors can read them too. */
@@ -930,6 +975,9 @@ export const markNotificationsRead: typeof Mock.markNotificationsRead = async (_
   const { data, error } = await supabase().rpc('mark_notifications_read', { ids: ids ? ids.map(Number) : null });
   return error ? fail(error) : { ok: true, value: (data as number) ?? 0 };
 };
+
+/** Not on Supabase: no new Supabase changes while the community moves to Cloudflare (Joey, 2026-11-27). */
+export const deleteNotifications: typeof Mock.deleteNotifications = async () => fail('Deleting notifications isn’t available here.');
 
 // Reports and the moderation queue ---------------------------------------------------------------
 
@@ -1127,7 +1175,7 @@ export const setSpacePicture: typeof Mock.setSpacePicture = async (_claimed, spa
   if (slot === 'banner' && picture?.shade !== undefined) changes.banner_shade = Math.round(picture.shade);
   const { data, error } = await supabase().from('spaces').update(changes).eq('id', spaceId).select(SPACE_SELECT).returns<SpaceRow[]>();
   if (error) return fail(error);
-  if (!data?.length) return fail('Only moderators and the super-admin can change this Space’s pictures.');
+  if (!data?.length) return fail('Only moderators and the super-admin can change this Room’s pictures.');
   return { ok: true, value: toSpace(data[0]!) };
 };
 

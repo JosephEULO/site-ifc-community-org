@@ -9,9 +9,9 @@ export interface NavGroupDef { id: string; label: string | null; moduleIds: stri
 
 export const NAV_GROUPS: NavGroupDef[] = [
   { id: 'main', label: null, moduleIds: ['feed', 'discover', 'messages', 'saved'] },
-  { id: 'community', label: 'Community', moduleIds: ['spaces', 'lounge', 'members', 'connections', 'talent', 'events', 'perks'] },
-  { id: 'create', label: 'Make and work', moduleIds: ['projects', 'challenges', 'casting', 'jobs', 'screening', 'rough-cuts', 'fiscal'] },
-  { id: 'learn', label: 'Learn', moduleIds: ['lab', 'resources', 'help'] },
+  { id: 'community', label: 'Community', moduleIds: ['spaces', 'lounge', 'members', 'crews', 'connections', 'talent', 'events', 'chapters', 'perks'] },
+  { id: 'create', label: 'Make and gigs', moduleIds: ['projects', 'challenges', 'casting', 'jobs', 'screening', 'rough-cuts', 'fiscal'] },
+  { id: 'learn', label: 'Level-Up', moduleIds: ['lab', 'resources', 'help', 'report-bug'] },
   { id: 'staff', label: 'Staff', moduleIds: ['moderation', 'support', 'admin'] },
 ];
 

@@ -29,11 +29,15 @@ import { callRoles, castingRoleProblems, cleanRoles, isAudition, isClosed, isExp
 import type { WriteResult } from '../profile/schema';
 import type { Member, NotificationKind, Viewer } from '../types';
 import {
-  MESSAGE_LIMITS, type Application, type ApplicationStatus, type CastingCall, type ChatReportItem, type Conversation, type DirectMessage,
-  type Film, type FilmEdit, type FilmFeedback, type FilmKind, type Job, type JoinRequest, type LoungeMessage, type MemberCard, type NewCastingCall, type NewFilm,
-  type NewJob, type MyApplication, type MyPostings, type ListingRef, listingKey, CASTING_ROLE_LIMITS, type ProjectDetail, type TeamMember, INSIGHT_CATEGORIES, type FilmVersion, type InsightCategory, type InsightConfig,
+  MESSAGE_LIMITS, MESSAGE_REACTIONS, LOGLINE_MAX, SYNOPSIS_MAX, type Application, type ApplicationStatus, type CastingCall, type ChatReportItem, type Conversation, type DirectMessage,
+  type Film, type FilmEdit, type FilmFeedback, type FilmKind, type Job, type JoinRequest, type LoungeMessage, type MemberCard, type RecipientCard, type ChatImageInput, type MessageReaction, type NewCastingCall, type NewFilm,
+  type NewJob, type MyApplication, type MyPostings, type ListingRef, listingKey, CASTING_ROLE_LIMITS, JOB_IMAGE_LIMITS, type ProjectDetail, type TeamMember, INSIGHT_CATEGORIES, type FilmVersion, type InsightCategory, type InsightConfig,
   type InsightFilm, type InsightNote, type InsightQuestion, type InsightViewCounts, type NewInsightFilm, type NoteInput,
+  type FilmDetails, type FilmDetailsInput, type FilmPerson,
 } from './types';
+import { cleanFilmDetails, EMPTY_DETAILS, FILM_DETAILS_SWITCH, filmDetailsProblems } from './filmDetails';
+import lateShiftPoster from '../../assets/demo/poster-late-shift.svg';
+import lastFerryPoster from '../../assets/demo/poster-last-ferry.svg';
 
 const LATENCY_MS = import.meta.env.MODE === 'test' ? 0 : 120;
 const delay = <T,>(value: T): Promise<T> => new Promise((resolve) => setTimeout(() => resolve(value), LATENCY_MS));
@@ -56,8 +60,9 @@ const meets = (v: Viewer, t: TierId) => Boolean(v.member) && (isSuperAdmin(v) ||
 const access = (v: Viewer, m: TieredModuleId) => accessFor(adminStore.moduleAccess(m), v.member?.id ?? null, isSuperAdmin(v));
 const pairKey = (a: string, b: string) => [a, b].sort().join(':');
 
-interface StoredConversation { id: string; pair: [string, string]; createdAt: string; lastMessageAt: string; read: Record<string, string | null>; archived: Record<string, boolean> }
-interface StoredMessage { id: string; conversationId: string; senderId: string; body: string; createdAt: string; hidden?: boolean }
+// cleared / hiddenFor: what a member deleted for themselves (delete_notifications_messages); the other person keeps it.
+interface StoredConversation { id: string; pair: [string, string]; createdAt: string; lastMessageAt: string; read: Record<string, string | null>; archived: Record<string, boolean>; cleared?: Record<string, string> }
+interface StoredMessage { id: string; conversationId: string; senderId: string; body: string; createdAt: string; hidden?: boolean; hiddenFor?: string[]; image?: ChatImageInput; reactions?: Record<string, string> }
 interface StoredLounge { id: string; authorId: string; body: string; createdAt: string; hidden?: boolean }
 interface StoredReport { id: string; loungeMessageId: string | null; directMessageId: string | null; reporterId: string; authorId: string; body: string; reason: string; note: string; createdAt: string; status: 'open' | 'dismissed' | 'actioned' }
 interface StoredTeam { projectId: string; memberId: string; role: string; joinedAt: string }
@@ -65,7 +70,9 @@ interface StoredRequest { id: string; projectId: string; requesterId: string; ro
 interface StoredCall extends Omit<CastingCall, 'postedBy'> { postedById: string }
 interface StoredJob extends Omit<Job, 'postedBy'> { postedById: string }
 interface StoredApplication extends Omit<Application, 'applicant'> { applicantId: string }
-interface StoredFilm extends Omit<Film, 'owner' | 'votes' | 'votedByMe' | 'awards'> { ownerId: string }
+/** screening_film_details: credits keep the linked member's id; the view turns it into their card. */
+interface StoredDetails extends Omit<FilmDetails, 'people'> { people: { role: FilmPerson['role']; name: string; memberId: string | null }[] }
+interface StoredFilm extends Omit<Film, 'owner' | 'votes' | 'votedByMe' | 'awards' | 'details'> { ownerId: string; details?: StoredDetails }
 interface StoredFeedback { id: string; filmId: string; authorId: string; body: string; atSeconds: number | null; createdAt: string; hidden?: boolean }
 interface StoredInsight { filmId: string; genre: string; format: string; stage: string; director: string; statement: string; opensAt: string | null; closesAt: string | null }
 interface StoredVersion extends FilmVersion { filmId: string }
@@ -158,13 +165,25 @@ function sample(): State {
     applications: [],
     savedListings: [],
     films: [
-      { id: 'film-late-shift', kind: 'screening', ownerId: 'm-amara', title: 'Late Shift', logline: 'A diner waitress has one night to decide whether to leave town.', videoUrl: REEL, runtimeMinutes: 11, credits: 'Written and directed by Amara Lin', feedbackWanted: '', audience: 'members', challengeId: null, status: 'listed', reviewNote: null, createdAt: ago(9 * DAY), listedAt: ago(8 * DAY) },
-      { id: 'film-ferry', kind: 'screening', ownerId: 'm-dev', title: 'Last Ferry', logline: 'Two strangers miss the last ferry to Staten Island and talk until dawn.', videoUrl: REEL, runtimeMinutes: 14, credits: 'Directed by Dev Patel-Rios', feedbackWanted: '', audience: 'members', challengeId: challenge?.id ?? null, status: 'listed', reviewNote: null, createdAt: ago(6 * DAY), listedAt: ago(5 * DAY) },
+      { id: 'film-late-shift', kind: 'screening', ownerId: 'm-amara', title: 'Late Shift', logline: 'A diner waitress has one night to decide whether to leave town.', videoUrl: REEL, runtimeMinutes: 11, credits: 'Written and directed by Amara Lin', feedbackWanted: '', audience: 'members', challengeId: null, status: 'listed', reviewNote: null, createdAt: ago(9 * DAY), listedAt: ago(8 * DAY),
+        // Sample details for screening_film_details (shown only while it's on). The festivals are made up, like the film.
+        synopsis: 'Nadia has waited tables at the Starlite Diner for six years. Tonight her brother calls from a bus station two states away with a seat saved beside him. Between the last regulars and the first delivery truck, she has until sunrise to decide whether to go.',
+        details: { poster: { bucket: 'post-images', path: lateShiftPoster, url: lateShiftPoster }, genre: 'drama', format: 'short', releaseYear: 2025,
+          people: [{ role: 'director', name: 'Amara Lin', memberId: 'm-amara' }, { role: 'writer', name: 'Amara Lin', memberId: 'm-amara' }, { role: 'dop', name: 'Rosa Delgado', memberId: 'm-rosa' }],
+          laurels: [{ festival: 'Hudson Shorts Night', award: 'Official Selection', year: 2025 }, { festival: 'Garden State Film Days', award: 'Best Short', year: 2025 }],
+          trailerUrl: '', language: 'English', subtitles: 'Spanish', contentAdvisory: 'Brief strong language' } },
+      { id: 'film-ferry', kind: 'screening', ownerId: 'm-dev', title: 'Last Ferry', logline: 'Two strangers miss the last ferry to Staten Island and talk until dawn.', videoUrl: REEL, runtimeMinutes: 14, credits: 'Directed by Dev Patel-Rios', feedbackWanted: '', audience: 'members', challengeId: challenge?.id ?? null, status: 'listed', reviewNote: null, createdAt: ago(6 * DAY), listedAt: ago(5 * DAY),
+        details: { poster: { bucket: 'post-images', path: lastFerryPoster, url: lastFerryPoster }, genre: 'romance', format: 'short', releaseYear: 2024,
+          people: [{ role: 'director', name: 'Dev Patel-Rios', memberId: 'm-dev' }, { role: 'writer', name: 'Jo Marsh', memberId: null }],
+          laurels: [{ festival: 'Harbor Lights Festival', award: 'Audience Award', year: 2024 }], trailerUrl: '', language: 'English', subtitles: '', contentAdvisory: '' } },
       // Four finished films for the Screening room (Joey, 2026-11-14): Blender Foundation open movies, free to show
       // with credit under Creative Commons Attribution, shared as sample entries.
-      { id: 'film-sintel', kind: 'screening', ownerId: 'm-joseph', title: 'Sintel', logline: 'A young woman searches a harsh world for the baby dragon she raised and lost.', videoUrl: 'https://www.youtube.com/watch?v=eRsGyueVLvQ', runtimeMinutes: 15, credits: 'Directed by Colin Levy. A Blender Foundation open movie (2010), licensed CC BY 3.0. Sample entry shared by the Indie Film Collective.', feedbackWanted: '', audience: 'members', challengeId: null, status: 'listed', reviewNote: null, createdAt: ago(4 * DAY), listedAt: ago(4 * DAY) },
-      { id: 'film-tears-of-steel', kind: 'screening', ownerId: 'm-joseph', title: 'Tears of Steel', logline: 'In a future Amsterdam, a group of scientists try to save the world by reliving one painful breakup.', videoUrl: 'https://www.youtube.com/watch?v=R6MlUcmOul8', runtimeMinutes: 12, credits: 'Directed by Ian Hubert. A Blender Foundation open movie (2012), licensed CC BY 3.0. Sample entry shared by the Indie Film Collective.', feedbackWanted: '', audience: 'members', challengeId: null, status: 'listed', reviewNote: null, createdAt: ago(3 * DAY), listedAt: ago(3 * DAY) },
-      { id: 'film-cosmos-laundromat', kind: 'screening', ownerId: 'm-joseph', title: 'Cosmos Laundromat', logline: 'A suicidal sheep on a desolate island meets a salesman who offers him the gift of a lifetime.', videoUrl: 'https://www.youtube.com/watch?v=Y-rmzh0PI3c', runtimeMinutes: 12, credits: 'Directed by Mathieu Auvray. A Blender Institute open movie (2015), licensed CC BY 4.0. Sample entry shared by the Indie Film Collective.', feedbackWanted: '', audience: 'members', challengeId: null, status: 'listed', reviewNote: null, createdAt: ago(2 * DAY), listedAt: ago(2 * DAY) },
+      { id: 'film-sintel', kind: 'screening', ownerId: 'm-joseph', title: 'Sintel', logline: 'A young woman searches a harsh world for the baby dragon she raised and lost.', videoUrl: 'https://www.youtube.com/watch?v=eRsGyueVLvQ', runtimeMinutes: 15, credits: 'Directed by Colin Levy. A Blender Foundation open movie (2010), licensed CC BY 3.0. Sample entry shared by the Indie Film Collective.', feedbackWanted: '', audience: 'members', challengeId: null, status: 'listed', reviewNote: null, createdAt: ago(4 * DAY), listedAt: ago(4 * DAY),
+        details: { poster: null, genre: 'fantasy', format: 'short', releaseYear: 2010, people: [{ role: 'director', name: 'Colin Levy', memberId: null }], laurels: [], trailerUrl: '', language: 'English', subtitles: '', contentAdvisory: '' } },
+      { id: 'film-tears-of-steel', kind: 'screening', ownerId: 'm-joseph', title: 'Tears of Steel', logline: 'In a future Amsterdam, a group of scientists try to save the world by reliving one painful breakup.', videoUrl: 'https://www.youtube.com/watch?v=R6MlUcmOul8', runtimeMinutes: 12, credits: 'Directed by Ian Hubert. A Blender Foundation open movie (2012), licensed CC BY 3.0. Sample entry shared by the Indie Film Collective.', feedbackWanted: '', audience: 'members', challengeId: null, status: 'listed', reviewNote: null, createdAt: ago(3 * DAY), listedAt: ago(3 * DAY),
+        details: { poster: null, genre: 'sci_fi', format: 'short', releaseYear: 2012, people: [{ role: 'director', name: 'Ian Hubert', memberId: null }], laurels: [], trailerUrl: '', language: 'English', subtitles: '', contentAdvisory: '' } },
+      { id: 'film-cosmos-laundromat', kind: 'screening', ownerId: 'm-joseph', title: 'Cosmos Laundromat', logline: 'A suicidal sheep on a desolate island meets a salesman who offers him the gift of a lifetime.', videoUrl: 'https://www.youtube.com/watch?v=Y-rmzh0PI3c', runtimeMinutes: 12, credits: 'Directed by Mathieu Auvray. A Blender Institute open movie (2015), licensed CC BY 4.0. Sample entry shared by the Indie Film Collective.', feedbackWanted: '', audience: 'members', challengeId: null, status: 'listed', reviewNote: null, createdAt: ago(2 * DAY), listedAt: ago(2 * DAY),
+        details: { poster: null, genre: 'animation', format: 'short', releaseYear: 2015, people: [{ role: 'director', name: 'Mathieu Auvray', memberId: null }], laurels: [], trailerUrl: '', language: 'English', subtitles: '', contentAdvisory: '' } },
       { id: 'film-spring', kind: 'screening', ownerId: 'm-joseph', title: 'Spring', logline: 'A shepherd girl and her dog face ancient spirits to bring back the cycle of life.', videoUrl: 'https://www.youtube.com/watch?v=WhWc3b3KhnY', runtimeMinutes: 8, credits: 'Directed by Andy Goralczyk. A Blender Animation Studio open movie (2019), licensed CC BY 4.0. Sample entry shared by the Indie Film Collective.', feedbackWanted: '', audience: 'members', challengeId: null, status: 'listed', reviewNote: null, createdAt: ago(DAY), listedAt: ago(DAY) },
       sampleInsight().film,
       { id: 'film-pending', kind: 'screening', ownerId: 'm-june', title: 'Signal', logline: 'A radio host gets a call from herself, twenty years older.', videoUrl: REEL, runtimeMinutes: 9, credits: 'June Park', feedbackWanted: '', audience: 'members', challengeId: null, status: 'pending', reviewNote: null, createdAt: ago(DAY), listedAt: null },
@@ -191,7 +210,7 @@ function insightState(): Pick<State, 'insight' | 'versions' | 'configs' | 'notes
  */
 function sampleInsight(): Pick<State, 'insight' | 'versions' | 'configs' | 'notes' | 'views'> & { film: StoredFilm } {
   const filmId = 'film-tollbooth';
-  const film: StoredFilm = { id: filmId, kind: 'rough_cut', ownerId: 'm-joseph', title: 'Tollbooth (rough cut, sample)', logline: 'A night-shift toll collector notices the same car three nights running, and starts to wonder who is watching whom.', videoUrl: REEL, runtimeMinutes: 10, credits: 'Sample entry for Rough Cuts Insight. Placeholder video: Big Buck Bunny (Blender Foundation, CC BY 3.0).', feedbackWanted: '', audience: 'members', challengeId: null, status: 'listed', reviewNote: null, createdAt: ago(3 * DAY), listedAt: ago(3 * DAY), insight: true };
+  const film: StoredFilm = { id: filmId, kind: 'rough_cut', ownerId: 'm-joseph', title: 'Tollbooth (rough cut, sample)', logline: 'A night-shift toll collector notices the same car three nights running, and starts to wonder who is watching whom.', synopsis: 'Walt has worked the overnight booth on Route 9 for eleven years. On Monday a grey sedan pays in exact change at 3:12 a.m. On Tuesday it comes back at 3:12. By Wednesday Walt is writing down the plate, and the driver has started writing something down too.', videoUrl: REEL, runtimeMinutes: 10, credits: 'Sample entry for Rough Cuts Insight. Placeholder video: Big Buck Bunny (Blender Foundation, CC BY 3.0).', feedbackWanted: '', audience: 'members', challengeId: null, status: 'listed', reviewNote: null, createdAt: ago(3 * DAY), listedAt: ago(3 * DAY), insight: true };
   const v1: StoredVersion = { id: 'ver-tollbooth-1', filmId, label: 'V1', videoUrl: REEL, runtimeSeconds: 596, current: true, createdAt: ago(3 * DAY) };
   const cfg: StoredConfig = {
     id: 'cfg-tollbooth-1', filmId, revision: 1, createdAt: ago(3 * DAY),
@@ -281,9 +300,16 @@ function notify(memberId: string | null | undefined, kind: NotificationKind, act
 const blockedBetween = (a: string, b: string) => state.blocks.some((x) => (x.blocker === a && x.blocked === b) || (x.blocker === b && x.blocked === a));
 const sharesSpace = (a: string, b: string) => membershipStore.spacesOf(a).some((s) => s !== 'space-collective' && spaceStore.byId(s)?.slug !== 'lounge' && membershipStore.has(b, s));
 
-function canMessageAs(actor: string | null, target: string): boolean {
+/**
+ * The staff_message_anyone switch (off to start): Super Admins and Moderators may message any member, past that member's
+ * "Who can message me". Blocks and AI accounts still stop them.
+ */
+const staffAnyone = (v: Viewer) => canModerate(v) && adminStore.isModuleOn('staff_message_anyone');
+
+function canMessageAs(actor: string | null, target: string, staff = false): boolean {
   if (!actor || actor === target || !active(actor) || !active(target)) return false;
   if (store.byId(target)?.isAi || blockedBetween(actor, target)) return false;
+  if (staff) return true;
   const conv = state.conversations.find((c) => c.id && pairKey(...c.pair) === pairKey(actor, target));
   if (conv && state.messages.some((m) => m.conversationId === conv.id && m.senderId === target)) return true;
   const who = settingsFor(useSettingsStore.getState().byMember, target).privacy.whoCanMessage;
@@ -298,22 +324,75 @@ export function messageAccess(claimed: Viewer): { canUse: boolean } {
 
 export function canMessage(claimed: Viewer, memberId: string): Promise<boolean> {
   const v = trusted(claimed);
-  return delay(messageAccess(v).canUse && canMessageAs(v.member?.id ?? null, memberId));
+  return delay(messageAccess(v).canUse && canMessageAs(v.member?.id ?? null, memberId, staffAnyone(v)));
 }
 
-function toConversation(c: StoredConversation, me: string): Conversation | null {
+/** The text a New message search matches on: a leading @ is ignored, case doesn't matter (message_member_search). */
+export const recipientQuery = (query: string) => query.trim().replace(/^@+/, '').trim().toLowerCase().slice(0, 60);
+
+/**
+ * The New message box's search (message_member_search, Joey 2026-11-27): every member whose name or @handle matches (Joey,
+ * 2026-11-28: "Everyone thats in the community need to show up in the new message boxes"), best matches first, each with
+ * whether they take messages from you. A demo person always takes messages while Demo content shows them, as on a profile.
+ */
+export function findMessageRecipients(claimed: Viewer, query: string): Promise<RecipientCard[]> {
+  const v = trusted(claimed);
+  const me = v.member?.id ?? null;
+  const q = recipientQuery(query);
+  if (!me || !q || !messageAccess(v).canUse || !adminStore.isModuleOn('members')) return delay([]);
+  const score = (m: Member) => {
+    const h = m.handle.toLowerCase(); const n = m.displayName.toLowerCase();
+    if (h === q) return 4;
+    if (h.startsWith(q) || n.startsWith(q)) return 3;
+    return n.split(/[\s-]+/).some((w) => w.startsWith(q)) ? 2 : 1;
+  };
+  const staff = staffAnyone(v);
+  const open = (m: Member) => Boolean(m.isDemo) || canMessageAs(me, m.id, staff);
+  const found = store.all()
+    .filter((m) => m.id !== me && !m.isAi && active(m.id) && !blockedBetween(me, m.id)
+      && (m.handle.toLowerCase().includes(q) || m.displayName.toLowerCase().includes(q)))
+    .map((m) => ({ m, s: score(m), can: open(m) }))
+    // People you can write to come first within the same match strength.
+    .sort((a, b) => b.s - a.s || Number(b.can) - Number(a.can) || a.m.displayName.localeCompare(b.m.displayName))
+    .slice(0, 8);
+  return delay(found.map(({ m, can }) => ({ ...card(m), canMessage: can })));
+}
+
+/** The delete_notifications_messages switch: deleting messages for yourself counts only while it's on. */
+const deleteOn = () => adminStore.isModuleOn('delete_notifications_messages');
+/** The messages of a conversation that member `me` still has: not hidden by a moderator nor deleted for themselves. */
+function shownTo(c: StoredConversation, me: string) {
+  const cleared = deleteOn() ? c.cleared?.[me] : undefined;
+  return state.messages.filter((m) => m.conversationId === c.id && !m.hidden
+    && !(deleteOn() && m.hiddenFor?.includes(me)) && (!cleared || m.createdAt > cleared));
+}
+
+/** chat_photos, message_reactions and read_receipts (docked desktop chat extras), each off to start. */
+const extra = (id: 'chat_photos' | 'message_reactions' | 'read_receipts') => adminStore.isModuleOn(id);
+function reactionsOf(m: StoredMessage, me: string): MessageReaction[] | undefined {
+  if (!extra('message_reactions') || !m.reactions || !Object.keys(m.reactions).length) return undefined;
+  const out = new Map<string, MessageReaction>();
+  for (const [who, emoji] of Object.entries(m.reactions)) {
+    const r = out.get(emoji) ?? { emoji, count: 0, mine: false };
+    out.set(emoji, { ...r, count: r.count + 1, mine: r.mine || who === me });
+  }
+  return [...out.values()];
+}
+
+function toConversation(c: StoredConversation, me: string, staff = false): Conversation | null {
   const otherId = c.pair.find((x) => x !== me)!;
   const other = store.byId(otherId);
   // A conversation with an AI guide (custom guides): guides aren't in the member store.
   const guide = other ? null : guideCard(otherId);
   if ((!other && !guide) || trashedStore.has('member', otherId) || blockedBetween(me, otherId)) return null;
-  const visible = state.messages.filter((m) => m.conversationId === c.id && !m.hidden);
+  const visible = shownTo(c, me);
   const last = visible[visible.length - 1];
   const read = c.read[me];
   return {
     id: c.id, member: other ? card(other) : guide!, lastBody: last?.body ?? null, lastFromMe: last?.senderId === me, lastMessageAt: c.lastMessageAt,
     unread: visible.filter((m) => m.senderId !== me && (!read || m.createdAt > read)).length, archived: Boolean(c.archived[me]),
-    canReply: guide ? guideChatOpen(otherId) : other?.isDemo ? true : canMessageAs(me, otherId),
+    canReply: guide ? guideChatOpen(otherId) : other?.isDemo ? true : canMessageAs(me, otherId, staff),
+    ...(extra('read_receipts') && !guide ? { theirReadAt: c.read[otherId] ?? null } : {}),
   };
 }
 
@@ -352,7 +431,9 @@ export function listConversations(claimed: Viewer, includeArchived = false): Pro
   const v = trusted(claimed);
   const me = v.member?.id;
   if (!me) return delay([]);
-  return delay(state.conversations.filter((c) => c.pair.includes(me)).map((c) => toConversation(c, me)).filter((c): c is Conversation => Boolean(c) && (includeArchived || !c!.archived))
+  // A conversation you deleted for yourself stays out of your list until a newer message.
+  const kept = (c: StoredConversation) => !deleteOn() || !c.cleared?.[me] || c.lastMessageAt > c.cleared[me];
+  return delay(state.conversations.filter((c) => c.pair.includes(me) && kept(c)).map((c) => toConversation(c, me, staffAnyone(v))).filter((c): c is Conversation => Boolean(c) && (includeArchived || !c!.archived))
     .sort((a, b) => b.lastMessageAt.localeCompare(a.lastMessageAt)));
 }
 
@@ -365,9 +446,16 @@ export function getConversation(claimed: Viewer, id: string): Promise<{ conversa
   const me = v.member?.id;
   const c = state.conversations.find((x) => x.id === id);
   if (!me || !c || !c.pair.includes(me)) return delay(null);
-  const conversation = toConversation(c, me);
+  const conversation = toConversation(c, me, staffAnyone(v));
   if (!conversation) return delay(null);
-  return delay({ conversation, messages: state.messages.filter((m) => m.conversationId === id && !m.hidden).map((m) => ({ id: m.id, senderId: m.senderId, body: m.body, createdAt: m.createdAt })) });
+  return delay({ conversation, messages: shownTo(c, me).map((m) => {
+    const reactions = reactionsOf(m, me);
+    return {
+      id: m.id, senderId: m.senderId, body: m.body, createdAt: m.createdAt,
+      ...(m.image && extra('chat_photos') ? { image: { bucket: 'post-images' as const, ...m.image } } : {}),
+      ...(reactions ? { reactions } : {}),
+    };
+  }) });
 }
 
 /** The conversation you already have with someone, if any (to open it from their profile). */
@@ -377,16 +465,17 @@ export function conversationWith(claimed: Viewer, memberId: string): Promise<str
   return delay(state.conversations.find((c) => pairKey(...c.pair) === pairKey(me, memberId))?.id ?? null);
 }
 
-export function sendMessage(claimed: Viewer, memberId: string, body: string): Promise<WriteResult<string>> {
+export function sendMessage(claimed: Viewer, memberId: string, body: string, image?: ChatImageInput): Promise<WriteResult<string>> {
   const v = trusted(claimed);
   const me = v.member?.id;
   if (!me) return fail('Sign in to send messages.');
   if (access(v, 'messages') !== 'full') return fail('Messages aren’t part of your membership.');
   if (memberId === me) return fail('You can’t message yourself.');
   const words = body.trim();
-  if (!words) return fail('Write a message first.');
+  if (image && !extra('chat_photos')) return fail('Photos in messages are switched off right now.');
+  if (!words && !image) return fail('Write a message first.');
   if (words.length > MESSAGE_LIMITS.body) return fail('Keep a message to 2,000 characters.');
-  if (!canMessageAs(me, memberId)) return fail('This member isn’t taking messages from you.');
+  if (!canMessageAs(me, memberId, staffAnyone(v))) return fail('This member isn’t taking messages from you.');
   if (state.messages.filter((m) => m.senderId === me && Date.parse(m.createdAt) > Date.now() - 10 * MIN).length >= MESSAGE_LIMITS.perTenMinutes) {
     return fail('You’re sending messages very fast. Wait a few minutes and try again.');
   }
@@ -404,7 +493,7 @@ export function sendMessage(claimed: Viewer, memberId: string, body: string): Pr
   const earlierUnread = state.messages.some((m) => m.conversationId === conv!.id && m.senderId === me && !m.hidden && (!theirRead || m.createdAt > theirRead));
   const at = now();
   const updated: StoredConversation = { ...conv, lastMessageAt: at, read: { ...conv.read, [me]: at }, archived: {} };
-  set({ conversations: conversations.map((c) => (c.id === conv!.id ? updated : c)), messages: [...state.messages, { id: newId('dm'), conversationId: conv.id, senderId: me, body: words, createdAt: at }] });
+  set({ conversations: conversations.map((c) => (c.id === conv!.id ? updated : c)), messages: [...state.messages, { id: newId('dm'), conversationId: conv.id, senderId: me, body: words, createdAt: at, ...(image ? { image } : {}) }] });
   if (isNew || !earlierUnread) notify(memberId, 'message', me, `/messages/${conv.id}`);
   return ok(conv.id);
 }
@@ -423,6 +512,45 @@ export function archiveConversation(claimed: Viewer, id: string, archived: boole
   const c = state.conversations.find((x) => x.id === id);
   if (!me || !c || !c.pair.includes(me)) return fail('That conversation isn’t yours.');
   set({ conversations: state.conversations.map((x) => (x.id === id ? { ...x, archived: { ...x.archived, [me]: archived } } : x)) });
+  return ok(true);
+}
+
+/** Delete one message for yourself (delete_notifications_messages): the other person keeps their copy. */
+export function deleteMessageForMe(claimed: Viewer, conversationId: string, messageId: string): Promise<WriteResult<true>> {
+  const me = trusted(claimed).member?.id;
+  if (!deleteOn()) return fail('Deleting messages is switched off right now.');
+  const c = state.conversations.find((x) => x.id === conversationId);
+  if (!me || !c || !c.pair.includes(me)) return fail('That conversation isn’t yours.');
+  if (!state.messages.some((m) => m.id === messageId && m.conversationId === conversationId)) return fail('That message is already gone.');
+  set({ messages: state.messages.map((m) => (m.id === messageId ? { ...m, hiddenFor: [...new Set([...(m.hiddenFor ?? []), me])] } : m)) });
+  return ok(true);
+}
+
+/** Delete a whole conversation for yourself (delete_notifications_messages): it leaves your list and its messages so far
+ *  go from your side; the other person keeps theirs. A newer message brings it back with only what came after. */
+export function deleteConversationForMe(claimed: Viewer, conversationId: string): Promise<WriteResult<true>> {
+  const me = trusted(claimed).member?.id;
+  if (!deleteOn()) return fail('Deleting messages is switched off right now.');
+  const c = state.conversations.find((x) => x.id === conversationId);
+  if (!me || !c || !c.pair.includes(me)) return fail('That conversation isn’t yours.');
+  const at = now();
+  set({ conversations: state.conversations.map((x) => (x.id === conversationId ? { ...x, cleared: { ...x.cleared, [me]: at }, read: { ...x.read, [me]: at } } : x)) });
+  communityStore.updateNotifications((n) => n.memberId === me && n.kind === 'message' && !n.readAt && n.link === `/messages/${conversationId}`, (n) => ({ ...n, readAt: at }));
+  return ok(true);
+}
+
+/** React to a message in your conversation (message_reactions), change it, or take it back with null. */
+export function reactToMessage(claimed: Viewer, conversationId: string, messageId: string, emoji: string | null): Promise<WriteResult<true>> {
+  const me = trusted(claimed).member?.id;
+  if (!extra('message_reactions')) return fail('Reactions are switched off right now.');
+  const c = state.conversations.find((x) => x.id === conversationId);
+  if (!me || !c || !c.pair.includes(me)) return fail('That conversation isn’t yours.');
+  if (emoji !== null && !(MESSAGE_REACTIONS as readonly string[]).includes(emoji)) return fail('Pick one of the reactions shown.');
+  const m = state.messages.find((x) => x.id === messageId && x.conversationId === conversationId && !x.hidden);
+  if (!m) return fail('That message is gone.');
+  const next = { ...(m.reactions ?? {}) };
+  if (emoji === null) delete next[me]; else next[me] = emoji;
+  set({ messages: state.messages.map((x) => (x.id === messageId ? { ...x, reactions: next } : x)) });
   return ok(true);
 }
 
@@ -633,11 +761,21 @@ export function jobProblems(j: NewJob): string[] {
   if (j.experience != null && !isExperience(j.experience)) e.push(t('core:Collab.experience'));
   if (j.payType != null && !isPayType(j.payType)) e.push(t('core:Collab.payType'));
   if (j.unionStatus != null && !isUnion(j.unionStatus)) e.push(t('core:Collab.union'));
+  if (j.images !== undefined) {
+    if (!Array.isArray(j.images) || j.images.some((p) => typeof p !== 'string' || !p.trim() || p.length > 500) || new Set(j.images).size !== j.images.length) e.push(t('core:Collab.jobImagesBad'));
+    else if (j.images.length > JOB_IMAGE_LIMITS.max) e.push(t('core:Collab.jobImages', { max: JOB_IMAGE_LIMITS.max }));
+  }
   return e;
 }
 
 const callView = (c: StoredCall): CastingCall => { const { postedById, ...rest } = c; return { ...rest, roles: callRoles(c), postedBy: cardOf(postedById) }; };
-const jobView = (j: StoredJob): Job => { const { postedById, ...rest } = j; return { positions: 1, ...rest, postedBy: cardOf(postedById) }; };
+const jobView = (j: StoredJob): Job => {
+  const { postedById, ...rest } = j;
+  // Images on jobs: the data service sends none while the switch is off (they're kept for when it's back on).
+  return { positions: 1, ...rest, images: adminStore.isModuleOn('job_images') ? [...(j.images ?? [])] : [], postedBy: cardOf(postedById) };
+};
+/** An image the saver may put on a job: one they uploaded (stored under their id; the demo keeps local addresses) or one the job has already. */
+const mayUseImage = (path: string, me: string, kept: readonly string[]) => kept.includes(path) || path.startsWith(`${me}/`) || /^(blob|data):/.test(path);
 const seeCalls = (v: Viewer) => Boolean(v.member) && access(v, 'projects') !== 'locked';
 const seeJobs = (v: Viewer) => Boolean(v.member) && access(v, 'jobs') !== 'locked';
 
@@ -721,7 +859,13 @@ export function saveJob(claimed: Viewer, id: string | null, input: NewJob): Prom
     ...(input.experience !== undefined ? { experience: input.experience } : {}),
     ...(input.payType !== undefined ? { payType: input.payType } : {}),
     ...(input.unionStatus !== undefined ? { unionStatus: input.unionStatus } : {}),
+    ...(input.images !== undefined ? { images: [...input.images] } : {}),
   };
+  if (input.images !== undefined) {
+    if (!adminStore.isModuleOn('job_images')) return fail('Job images are switched off right now.');
+    const kept = id ? state.jobs.find((x) => x.id === id)?.images ?? [] : [];
+    if (input.images.some((p) => !mayUseImage(p, me, kept))) return fail('That image isn’t yours.');
+  }
   if (!id) {
     if (!meets(v, 'filmmaker')) return fail('Posting on the Job board starts at the Filmmaker tier.');
     const jid = newId('job');
@@ -771,6 +915,25 @@ export function toggleSavedListing(claimed: Viewer, target: ListingRef): Promise
   const on = state.savedListings.some((x) => x.memberId === me && x.key === key);
   set({ savedListings: on ? state.savedListings.filter((x) => !(x.memberId === me && x.key === key)) : [...state.savedListings, { memberId: me, key }] });
   return ok(!on);
+}
+
+/** Listing archive module: the owner or the Super Admin deletes a casting call or job, with its applications and saves. */
+export function deleteListing(claimed: Viewer, target: ListingRef): Promise<WriteResult<true>> {
+  const v = trusted(claimed);
+  const me = v.member?.id;
+  if (!me) return fail('Sign in first.');
+  if (!adminStore.isModuleOn('listing_archive')) return fail('Deleting listings is switched off right now.');
+  const words = 'castingCallId' in target ? 'casting call' : 'job';
+  const row = 'castingCallId' in target ? state.calls.find((c) => c.id === target.castingCallId) : state.jobs.find((j) => j.id === target.jobId);
+  if (!row || (row.postedById !== me && !isSuperAdmin(v))) return fail(`That ${words} isn’t yours to delete.`);
+  const key = listingKey(target);
+  set({
+    calls: state.calls.filter((c) => !('castingCallId' in target && c.id === target.castingCallId)),
+    jobs: state.jobs.filter((j) => !('jobId' in target && j.id === target.jobId)),
+    applications: state.applications.filter((a) => ('castingCallId' in target ? a.castingCallId !== target.castingCallId : a.jobId !== target.jobId)),
+    savedListings: state.savedListings.filter((x) => x.key !== key),
+  });
+  return ok(true);
 }
 
 /** Everything you applied to, newest first, with what it was for. */
@@ -890,7 +1053,7 @@ export function setApplicationStatus(claimed: Viewer, applicationId: string, sta
 export function filmProblems(f: NewFilm): string[] {
   const e: string[] = [];
   if (f.title.trim().length < 2 || f.title.trim().length > 100) e.push(t('core:Collab.filmTitle'));
-  if (f.logline.trim().length < 10 || f.logline.trim().length > 300) e.push(t('core:Collab.logline'));
+  if (f.logline.trim().length < 10 || f.logline.trim().length > LOGLINE_MAX) e.push(t('core:Collab.logline'));
   if (!isReel(f.videoUrl.trim())) e.push(t('core:Collab.filmLink'));
   if (f.runtimeMinutes !== null && (!Number.isInteger(f.runtimeMinutes) || f.runtimeMinutes < 1 || f.runtimeMinutes > 300)) e.push(t('core:Collab.runtime'));
   if (!f.consentRights) e.push(t('core:Collab.rights'));
@@ -906,10 +1069,28 @@ function canWatch(v: Viewer, f: StoredFilm): boolean {
   return f.audience === 'members' ? true : f.audience === 'filmmakers' ? meets(v, 'filmmaker') : false;
 }
 
+const detailsOn = () => adminStore.isModuleOn(FILM_DETAILS_SWITCH);
+
 function filmView(v: Viewer, f: StoredFilm): Film {
-  const { ownerId, ...rest } = f;
+  const { ownerId, details, ...rest } = f;
   const votes = state.votes.filter((x) => x.filmId === f.id);
-  return { ...rest, owner: cardOf(ownerId)!, votes: votes.length, votedByMe: votes.some((x) => x.memberId === v.member?.id), awards: state.awards.filter((a) => a.filmId === f.id).map((a) => ({ id: a.id, title: a.title })) };
+  const shown: FilmDetails | undefined = f.kind === 'screening' && detailsOn()
+    ? { ...EMPTY_DETAILS, ...details, people: (details?.people ?? []).map((p) => ({ role: p.role, name: p.name, member: p.memberId ? cardOf(p.memberId) : null })) }
+    : undefined;
+  return { ...rest, owner: cardOf(ownerId)!, votes: votes.length, votedByMe: votes.some((x) => x.memberId === v.member?.id), awards: state.awards.filter((a) => a.filmId === f.id).map((a) => ({ id: a.id, title: a.title })), ...(shown ? { details: shown } : {}) };
+}
+
+/** screening_film_details: the stored details after a save (each field left out stays as it was). */
+function mergeDetails(before: StoredDetails | undefined, d: FilmDetailsInput): StoredDetails {
+  const b: StoredDetails = before ?? { ...EMPTY_DETAILS, people: [] };
+  const c = cleanFilmDetails(d);
+  return {
+    poster: c.posterPath === undefined ? b.poster : c.posterPath ? { bucket: 'post-images', path: c.posterPath, url: c.posterPath } : null,
+    genre: c.genre ?? b.genre, format: c.format ?? b.format, releaseYear: c.releaseYear === undefined ? b.releaseYear : c.releaseYear,
+    people: c.people ? c.people.map((p) => ({ role: p.role, name: p.name || (p.memberId ? cardOf(p.memberId)?.displayName ?? '' : ''), memberId: p.memberId && cardOf(p.memberId) ? p.memberId : null })) : b.people,
+    laurels: c.laurels ?? b.laurels, trailerUrl: c.trailerUrl ?? b.trailerUrl, language: c.language ?? b.language, subtitles: c.subtitles ?? b.subtitles,
+    contentAdvisory: c.contentAdvisory ?? b.contentAdvisory,
+  };
 }
 
 /** Listed films of one kind, plus your own (any status), plus pending ones for moderators. */
@@ -930,19 +1111,21 @@ export function challengeEntries(claimed: Viewer, challengeId: string): Promise<
   return delay(state.films.filter((f) => f.challengeId === challengeId && f.status === 'listed' && canWatch(v, f)).map((f) => filmView(v, f)));
 }
 
-export function submitFilm(claimed: Viewer, input: NewFilm): Promise<WriteResult<string>> {
+export function submitFilm(claimed: Viewer, input: NewFilm & FilmDetailsInput): Promise<WriteResult<string>> {
   const v = trusted(claimed);
   const me = v.member?.id;
   if (!me) return fail('Sign in to share a film.');
   if (input.kind === 'rough_cut' && !meets(v, 'filmmaker')) return fail('Sharing Rough Cuts starts at the Filmmaker tier.');
   if (input.kind === 'screening' && access(v, 'screening') === 'locked') return fail('The Screening room isn’t part of your membership.');
-  const e = filmProblems(input);
+  const withDetails = input.kind === 'screening' && detailsOn();
+  const e = [...filmProblems(input), ...(withDetails ? filmDetailsProblems(cleanFilmDetails(input)) : [])];
   if (input.challengeId) { const c = projectStore.byId(input.challengeId); if (!c || c.kind !== 'Challenge' || c.status === 'closed') e.push('That challenge isn’t open.'); }
   if (e.length) return fail(...e);
   if (state.films.filter((f) => f.ownerId === me && Date.parse(f.createdAt) > Date.now() - DAY).length >= 5) return fail('You’ve shared 5 films today. Try again tomorrow.');
   const id = newId('film');
   const listed = input.kind === 'rough_cut';
-  set({ films: [...state.films, { id, kind: input.kind, ownerId: me, title: input.title.trim(), logline: input.logline.trim(), videoUrl: input.videoUrl.trim(), runtimeMinutes: input.runtimeMinutes, credits: input.credits.trim().slice(0, 1500), feedbackWanted: input.feedbackWanted.trim().slice(0, 500), audience: input.audience, challengeId: input.challengeId, status: listed ? 'listed' : 'pending', reviewNote: null, createdAt: now(), listedAt: listed ? now() : null }] });
+  set({ films: [...state.films, { id, kind: input.kind, ownerId: me, title: input.title.trim(), logline: input.logline.trim(), videoUrl: input.videoUrl.trim(), runtimeMinutes: input.runtimeMinutes, credits: input.credits.trim().slice(0, 1500), feedbackWanted: input.feedbackWanted.trim().slice(0, 500), audience: input.audience, challengeId: input.challengeId, status: listed ? 'listed' : 'pending', reviewNote: null, createdAt: now(), listedAt: listed ? now() : null,
+    ...(withDetails ? { synopsis: (input.synopsis ?? '').trim(), details: mergeDetails(undefined, input) } : {}) }] });
   return ok(id);
 }
 
@@ -959,7 +1142,8 @@ export function reviewFilm(claimed: Viewer, id: string, decision: 'listed' | 'de
 export function filmEditProblems(f: FilmEdit): string[] {
   const e: string[] = [];
   if (f.title.trim().length < 2 || f.title.trim().length > 100) e.push(t('core:Collab.filmTitle'));
-  if (f.logline.trim().length < 10 || f.logline.trim().length > 300) e.push(t('core:Collab.logline'));
+  if (f.logline.trim().length < 10 || f.logline.trim().length > LOGLINE_MAX) e.push(t('core:Collab.logline'));
+  if ((f.synopsis ?? '').trim().length > SYNOPSIS_MAX) e.push(t('core:Collab.synopsis'));
   if (f.runtimeMinutes !== null && (!Number.isInteger(f.runtimeMinutes) || f.runtimeMinutes < 1 || f.runtimeMinutes > 300)) e.push(t('core:Collab.runtime'));
   if (f.credits.trim().length > 1500) e.push(t('core:Collab.credits'));
   if (f.feedbackWanted.trim().length > 500) e.push(t('core:Collab.feedbackWanted'));
@@ -977,14 +1161,15 @@ export function updateFilm(claimed: Viewer, id: string, input: FilmEdit): Promis
   if (!f || !me) return fail('That film isn’t here.');
   const staff = f.ownerId !== me;
   if (staff && !canModerate(v)) return fail('Only the filmmaker, moderators and the Super Admin can edit this film.');
-  const e = filmEditProblems(input);
+  const withDetails = f.kind === 'screening' && detailsOn();
+  const e = [...filmEditProblems(input), ...(withDetails ? filmDetailsProblems(cleanFilmDetails(input)) : [])];
   if (e.length) return fail(...e);
-  const next = { ...f, title: input.title.trim(), logline: input.logline.trim(), runtimeMinutes: input.runtimeMinutes, credits: input.credits.trim(), feedbackWanted: f.insight ? f.feedbackWanted : input.feedbackWanted.trim() };
+  const next: StoredFilm = { ...f, ...(withDetails ? { details: mergeDetails(f.details, input) } : {}), title: input.title.trim(), logline: input.logline.trim(), synopsis: input.synopsis === undefined ? (f.synopsis ?? '') : input.synopsis.trim(), runtimeMinutes: input.runtimeMinutes, credits: input.credits.trim(), feedbackWanted: f.insight ? f.feedbackWanted : input.feedbackWanted.trim() };
   const i = insightOf(id);
   const nextInsight = i && f.insight ? { ...i, genre: (input.genre ?? i.genre).trim(), format: (input.format ?? i.format).trim(), stage: (input.stage ?? i.stage).trim(), director: (input.director ?? i.director).trim(), statement: (input.statement ?? i.statement).trim() } : i;
   set({ films: state.films.map((x) => (x.id === id ? next : x)), insight: state.insight.map((x) => (x.filmId === id && nextInsight ? nextInsight : x)) });
   if (staff) {
-    const words = (x: typeof f, y?: StoredInsight) => ({ title: x.title, logline: x.logline, runtimeMinutes: x.runtimeMinutes, credits: x.credits, feedbackWanted: x.feedbackWanted, ...(y ? { genre: y.genre, format: y.format, stage: y.stage, director: y.director, statement: y.statement } : {}) });
+    const words = (x: typeof f, y?: StoredInsight) => ({ title: x.title, logline: x.logline, synopsis: x.synopsis ?? '', runtimeMinutes: x.runtimeMinutes, credits: x.credits, feedbackWanted: x.feedbackWanted, ...(y ? { genre: y.genre, format: y.format, stage: y.stage, director: y.director, statement: y.statement } : {}) });
     const diff = auditDiff(words(f, i), words(next, nextInsight));
     if (Object.keys(diff.after).length) adminStore.log({ actorId: me, area: 'content', summary: `Edited the film ${f.title}`, detail: `Changed the ${Object.keys(diff.after).join(', ')}`, ...diff });
   }
@@ -992,8 +1177,10 @@ export function updateFilm(claimed: Viewer, id: string, input: FilmEdit): Promis
 }
 
 export function withdrawFilm(claimed: Viewer, id: string): Promise<WriteResult<true>> {
-  const me = trusted(claimed).member?.id;
-  const f = state.films.find((x) => x.id === id && x.ownerId === me && x.status !== 'withdrawn');
+  const v = trusted(claimed);
+  const me = v.member?.id;
+  // The filmmaker, or the Super Admin on anyone's film (the owner's rule, Dec 13, 2026).
+  const f = state.films.find((x) => x.id === id && (x.ownerId === me || isSuperAdmin(v)) && x.status !== 'withdrawn');
   if (!f) return fail('That film isn’t yours to take down.');
   set({ films: state.films.map((x) => (x.id === id ? { ...x, status: 'withdrawn', listedAt: null } : x)) });
   return ok(true);
@@ -1101,6 +1288,7 @@ export const customCategoryKey = (label: string) => `custom-${label.toLowerCase(
 
 export function insightProblems(input: NewInsightFilm): string[] {
   const e = filmProblems({ ...input, kind: 'rough_cut', feedbackWanted: '', challengeId: null });
+  if ((input.synopsis ?? '').trim().length > SYNOPSIS_MAX) e.push(t('core:Collab.synopsis'));
   const cfg = cleanInsightConfig(input.categories, input.questions);
   if (!cfg.ok) e.push(...cfg.errors);
   const label = input.versionLabel.trim();
@@ -1126,7 +1314,7 @@ export function submitInsightFilm(claimed: Viewer, input: NewInsightFilm): Promi
   const id = newId('film');
   const url = input.videoUrl.trim();
   set({
-    films: [...state.films, { id, kind: 'rough_cut', ownerId: me, title: input.title.trim(), logline: input.logline.trim(), videoUrl: url, runtimeMinutes: input.runtimeMinutes, credits: input.credits.trim().slice(0, 1500), feedbackWanted: '', audience: input.audience, challengeId: null, status: 'listed', reviewNote: null, createdAt: now(), listedAt: now(), insight: true }],
+    films: [...state.films, { id, kind: 'rough_cut', ownerId: me, title: input.title.trim(), logline: input.logline.trim(), synopsis: (input.synopsis ?? '').trim().slice(0, SYNOPSIS_MAX), videoUrl: url, runtimeMinutes: input.runtimeMinutes, credits: input.credits.trim().slice(0, 1500), feedbackWanted: '', audience: input.audience, challengeId: null, status: 'listed', reviewNote: null, createdAt: now(), listedAt: now(), insight: true }],
     insight: [...state.insight, { filmId: id, genre: input.genre.trim().slice(0, 40), format: input.format.trim().slice(0, 40), stage: input.stage.trim().slice(0, 40), director: input.director.trim().slice(0, 100), statement: input.statement.trim().slice(0, 1500), opensAt: input.opensAt, closesAt: input.closesAt }],
     versions: [...state.versions, { id: newId('ver'), filmId: id, label: input.versionLabel.trim(), videoUrl: url, runtimeSeconds: input.runtimeMinutes ? input.runtimeMinutes * 60 : null, current: true, createdAt: now() }],
     configs: [...state.configs, { id: newId('cfg'), filmId: id, revision: 1, categories: cfg.categories, questions: cfg.questions, createdAt: now() }],
@@ -1169,7 +1357,7 @@ export function markInsightViewed(claimed: Viewer, filmId: string, versionId: st
 export function insightViewCounts(claimed: Viewer, filmId: string): Promise<InsightViewCounts | null> {
   const v = trusted(claimed);
   const f = state.films.find((x) => x.id === filmId);
-  if (!f || !f.insight || !v.member || f.ownerId !== v.member.id) return delay(null);
+  if (!f || !f.insight || !v.member || (f.ownerId !== v.member.id && !isSuperAdmin(v))) return delay(null);
   return delay(Object.fromEntries(state.versions.filter((x) => x.filmId === filmId).map((x) => [x.id, state.views.filter((w) => w.versionId === x.id && active(w.viewerId)).length])));
 }
 
@@ -1178,7 +1366,8 @@ export function listInsightNotes(claimed: Viewer, filmId: string): Promise<Insig
   const me = v.member?.id;
   const f = state.films.find((x) => x.id === filmId);
   if (!me || !f || !f.insight) return delay([]);
-  const mine = f.ownerId === me;
+  // The filmmaker reads every note; so does the Super Admin, read only (the owner, Dec 13, 2026).
+  const mine = f.ownerId === me || isSuperAdmin(v);
   return delay(state.notes.filter((n) => n.filmId === filmId && (mine || n.viewerId === me) && active(n.viewerId))
     .sort((a, b) => (a.atSeconds ?? -1) - (b.atSeconds ?? -1) || a.createdAt.localeCompare(b.createdAt)).map(noteView));
 }

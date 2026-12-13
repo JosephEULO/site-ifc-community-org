@@ -5,7 +5,7 @@
       "modules": "Modules",
       "members": "Members",
       "billing": "Billing",
-      "spaces": "Spaces",
+      "spaces": "Rooms",
       "events": "Events",
       "roles": "Roles",
       "audit": "Audit Log",
@@ -18,21 +18,89 @@
       "outreach": "Newsletter & push",
       "keys": "API keys",
       "frontsite": "Front site",
+      "chapters": "Chapters",
+      "crews": "Crews",
       "rolecolors": "Role colors",
-      "networking": "Event Networking"
+      "networking": "Event Networking",
+      "engagement": "Engagement"
     },
     "adminsOnly": "Admins only",
     "adminsOnlyBody": "This area is for the community super-admin.",
     "eyebrow": "Super-admin",
     "title": "Community Dashboard",
-    "intro": "Lab approvals, members, billing, Spaces, events, module switches, the role list, the trash, site health, support, the AI guides, Live, the newsletter and API keys. Every change is logged, and switching something off never deletes it.",
+    "intro": "Lab approvals, members, billing, Rooms, events, module switches, the role list, the trash, site health, support, the AI guides, Live, the newsletter and API keys. Every change is logged, and switching something off never deletes it.",
     "sectionsNav": "Admin sections"
   },
   "Overview": {
     "pendingApplications": "Pending Lab applications",
     "labMembers": "Lab members",
     "members": "Members",
-    "spaces": "Spaces"
+    "spaces": "Rooms"
+  },
+  "OverviewV2": {
+    "otherPlaces": "Everywhere else",
+    "noRegion": "No state given",
+    "needsTitle": "What needs you",
+    "needs": {
+      "lab_one": "Lab application waiting for your decision",
+      "lab_other": "Lab applications waiting for your decision",
+      "signups_one": "front-site sign-up waiting for an invite",
+      "signups_other": "front-site sign-ups waiting for an invite"
+    },
+    "glance": "At a glance",
+    "notCounted": "AI and test accounts aren’t counted.",
+    "thisWeek_one": "{{count}} new this week",
+    "thisWeek_other": "{{count}} new this week",
+    "membersTrend": "Members over the last 12 months",
+    "newMembers": "New members this week",
+    "newNote_one": "{{count}} in the last 30 days",
+    "newNote_other": "{{count}} in the last 30 days",
+    "weeksTrend": "New members each week for 12 weeks",
+    "needsYou": "Needs you",
+    "signups": "Front-site sign-ups",
+    "waiting_one": "{{count}} waiting",
+    "waiting_other": "{{count}} waiting",
+    "noneWaiting": "None waiting",
+    "membersYear": "Members, last 12 months",
+    "membersUnit": "members",
+    "funnel": "Front-site sign-ups to members",
+    "ofBefore": "{{pct}}% of the step before",
+    "signedUp": "Signed up",
+    "invited": "Invited",
+    "joined": "Joined",
+    "funnelNote": "Everyone who signed up on the front site, how many got an invite, and how many joined.",
+    "modulesOn": "Modules switched on",
+    "ofTotal": "{{n}} of {{total}}",
+    "modulesOff_one": "{{count}} switched off",
+    "modulesOff_other": "{{count}} switched off",
+    "profiles": "Profiles finished",
+    "profilesNote": "{{n}} of {{total}} members",
+    "approval": "Lab approval rate",
+    "approvalNote": "{{n}} approved of {{total}} decided",
+    "noneDecided": "No decisions yet",
+    "where": "Where members are",
+    "what": "What members do",
+    "everyoneElse": "Everyone else",
+    "noRole": "No role yet",
+    "labStatus": "Lab applications by status",
+    "status": {
+      "pending": "Waiting",
+      "info": "More information asked",
+      "approved": "Approved",
+      "declined": "Declined"
+    },
+    "online": "Online",
+    "placeKinds": {
+      "members": "Members",
+      "demoMembers": "Demo members",
+      "events": "Events",
+      "projects": "Projects",
+      "jobs": "Jobs",
+      "castingCalls": "Casting calls",
+      "screenings": "Rough Cuts screenings"
+    },
+    "noPlace_one": "{{count}} more has no place given.",
+    "noPlace_other": "{{count}} more have no place given."
   },
   "keepIt": "Keep it",
   "EventsPanel": {
@@ -52,7 +120,7 @@
     }
   },
   "trashKinds": {
-    "space": "Space",
+    "space": "Room",
     "event": "Event",
     "project": "Project",
     "post": "Post",
@@ -65,7 +133,7 @@
   },
   "TrashConfirm": {
     "body": {
-      "space": "This space disappears for everyone now. You can restore it from Admin, Trash for 30 days.",
+      "space": "This room disappears for everyone now. You can restore it from Admin, Trash for 30 days.",
       "event": "This event disappears for everyone now. You can restore it from Admin, Trash for 30 days.",
       "project": "This project disappears for everyone now. You can restore it from Admin, Trash for 30 days.",
       "post": "This post disappears for everyone now. You can restore it from Admin, Trash for 30 days.",
@@ -78,7 +146,7 @@
     "title": "Trash",
     "intro": "Anything moved to the trash disappears for everyone at once. It can be restored for 30 days, then it’s removed for good by the daily upkeep. Indie Film Lab, The Lounge and super-admin accounts can’t be trashed.",
     "emptyTitle": "The trash is empty",
-    "emptyBody": "Use “Move to trash” on a post, comment, event, project, Space or member to remove it.",
+    "emptyBody": "Use “Move to trash” on a post, comment, event, project, Room or member to remove it.",
     "listLabel": "In the trash",
     "moved": "Moved {{date}}.",
     "movedBy": "Moved {{date}} by {{name}}.",
@@ -95,7 +163,7 @@
       "all": "Everything",
       "lab": "Lab applications",
       "module": "Modules",
-      "space": "Spaces",
+      "space": "Rooms",
       "role": "Roles",
       "event": "Events",
       "project": "Projects & Challenges",
@@ -105,7 +173,8 @@
       "site": "Site banners",
       "trash": "Trash",
       "support": "Support",
-      "operations": "Upkeep and settings"
+      "operations": "Upkeep and settings",
+      "access": "Sign-in & View as"
     },
     "recent": "Recent activity",
     "title": "Audit Log",
@@ -119,7 +188,7 @@
     "none": "none",
     "fields": {
       "startsAt": "date and time",
-      "spaceId": "Space",
+      "spaceId": "Room",
       "moderatorIds": "moderators",
       "lookingFor": "looking for",
       "displayName": "name",
@@ -134,13 +203,91 @@
     "filmmaker": "Filmmaker",
     "studio": "Studio"
   },
+  "ModulesViews": {
+    "viewBy": "View by",
+    "views": {
+      "menu": "Menu group",
+      "level": "Level",
+      "status": "Status",
+      "recent": "Recently changed",
+      "notOn": "Not on"
+    },
+    "levels": {
+      "core": "Core",
+      "module": "Modules",
+      "feature": "Features",
+      "connector": "Connectors",
+      "app": "Apps",
+      "lab": "Lab"
+    },
+    "levelHints": {
+      "core": "Always on, no switch. Features that belong to them are listed underneath.",
+      "module": "Big areas of the site, each with the smaller features that belong to it.",
+      "feature": "Smaller switches inside a module.",
+      "connector": "Outside services that need keys or settings saved before they can be turned on.",
+      "app": "Satellite sites run from here.",
+      "lab": "Experiments and new looks. Off until you try them."
+    },
+    "core": {
+      "core_signin": "Sign-in",
+      "core_profiles": "Profiles and accounts",
+      "core_feed": "Home feed",
+      "core_spaces": "Spaces",
+      "core_guides": "Guides",
+      "core_admin": "Admin"
+    },
+    "featuresOf": "Features of {{name}}",
+    "parentOff": "Has no effect while {{parent}} is off.",
+    "notOn": {
+      "tab": "Not on ({{n}})",
+      "empty": "Everything is on.",
+      "needsSetup": "Needs setup (keys missing)",
+      "switchedOff": "Switched off",
+      "parentOff": "Off because {{parent}} is off",
+      "by": "Turned off by {{who}}",
+      "turnOn": "Turn on",
+      "turnOnLabel": "Turn on {{module}}",
+      "turnOnParent": "Turn on {{parent}}",
+      "confirmLabel": "Turn on {{parent}}?",
+      "confirmOthers": "Turning on {{parent}} also brings back: {{others}}.",
+      "confirmAlone": "Turning on {{parent}} brings this back.",
+      "cancel": "Cancel",
+      "level": {
+        "module": "Module",
+        "feature": "Feature",
+        "connector": "Connector",
+        "app": "App",
+        "lab": "Lab"
+      }
+    },
+    "fold": {
+      "count": "{{on}} of {{total}} on",
+      "toggle": "{{name}} features: {{summary}}",
+      "held": "{{parent}} is off, so these are off too. Each keeps its own setting for when {{parent}} is back on."
+    },
+    "status": {
+      "on": "On",
+      "off": "Off",
+      "needsSetup": "Needs setup",
+      "none": "None."
+    },
+    "recent": {
+      "loading": "Loading recent changes…",
+      "empty": "No switch has been changed yet.",
+      "someone": "Someone",
+      "turnedOn": "{{who}} turned on {{module}}",
+      "turnedOff": "{{who}} turned off {{module}}",
+      "undo": "Undo",
+      "undoLabel": "Undo the change to {{module}}"
+    }
+  },
   "ModulesPanel": {
     "communityTitle": "Community modules",
-    "communityIntro": "Switching a module off hides it for everyone and keeps all of its content. Home, Spaces, the Lab preview and Admin are always on. \"Who can use it\" sets which tiers get each module; you always have full use.",
+    "communityIntro": "Switching a module off hides it for everyone and keeps all of its content. Home, Rooms, the Lab preview and Admin are always on. \"Who can use it\" sets which tiers get each module; you always have full use.",
     "labApproval": "Who can use it: approval only. Lab access always comes from your approval, whatever someone's tier.",
-    "perSpaceTitle": "Per Space",
-    "perSpaceIntro": "Turn parts of a single Space off without touching the rest of the community.",
-    "space": "Space",
+    "perSpaceTitle": "Per Room",
+    "perSpaceIntro": "Turn parts of a single Room off without touching the rest of the community.",
+    "space": "Room",
     "inSpace": "{{module}} in {{space}}",
     "actions": {
       "projects": {
@@ -158,7 +305,36 @@
         "talent": "An Actors & Crew listing",
         "filmmaker": "Searching Actors & Crew"
       }
-    }
+    },
+    "grouped": {
+      "find": "Find a switch",
+      "openAll": "Open all",
+      "closeAll": "Close all",
+      "noMatch": "No switch matches that.",
+      "count": "{{on}} of {{total}} on",
+      "off": "Group off",
+      "menu": "Menu: {{pages}}",
+      "noMenu": "No menu pages",
+      "always": "Always in the menu: {{pages}}",
+      "held": "This group is off: its pages and features are hidden, and each switch below keeps its setting. Turn the group on to change them.",
+      "wholeGroup": "{{group}}: whole group"
+    },
+    "groups": {
+      "everyday": "Everyday",
+      "people": "People",
+      "rooms_events": "Meetups",
+      "work": "Gigs",
+      "showcase": "Showcase",
+      "learn": "Level-Up",
+      "you": "You",
+      "staff": "Staff & site",
+      "signin": "Sign-in & safety",
+      "outreach": "Outreach & analytics",
+      "more": "More"
+    },
+    "perRoomGroups": "Which switches to show",
+    "perRoomCore": "Room basics",
+    "perRoomFeatures": "Room features"
   },
   "RemoveDemo": {
     "counts": {
@@ -166,8 +342,8 @@
       "people_other": "{{n}} people",
       "projects_one": "{{n}} project",
       "projects_other": "{{n}} projects",
-      "spaces_one": "{{n}} Space",
-      "spaces_other": "{{n}} Spaces",
+      "spaces_one": "{{n}} Room",
+      "spaces_other": "{{n}} Rooms",
       "events_one": "{{n}} event",
       "events_other": "{{n}} events",
       "castingCalls_one": "{{n}} casting call",
@@ -186,7 +362,7 @@
     "removed": "Removed {{people}}, {{projects}}, {{spaces}}, {{events}} and {{castingCalls}}.",
     "kept": "Kept members' {{posts}}, {{resources}} and {{castingCalls}}.",
     "removedWith": "Removed with the demo: {{chats}}, {{rsvps}} and {{applications}}.",
-    "intro": "Done with the demo? Removing it deletes every demo person, project, Space, event and casting call. Members’ own posts and resources in demo Spaces, and their casting calls on demo projects, are kept and moved out first. Their chats with demo people (their own messages in those chats included), RSVPs to demo events, applications to demo casting calls, saved demo items, and live rooms and meetings held in demo Spaces are deleted with the demo.",
+    "intro": "Done with the demo? Removing it deletes every demo person, project, Room, event and casting call. Members’ own posts and resources in demo Rooms, and their casting calls on demo projects, are kept and moved out first. Their chats with demo people (their own messages in those chats included), RSVPs to demo events, applications to demo casting calls, saved demo items, and live sessions and meetings held in demo Rooms are deleted with the demo.",
     "confirm": "Remove all demo content for good? Members’ chats with demo people (their own messages too), and their RSVPs and applications to demo items, are deleted with it. This can’t be undone.",
     "button": "Remove demo content"
   },
@@ -260,17 +436,25 @@
       "label": "Rough Cuts",
       "description": "Works in progress shared for feedback by embedded link. Filmmaker tier and up share them."
     },
+    "rough_cut_events": {
+      "label": "Rough Cuts events",
+      "description": "The Super Admin makes screening events on the Rough Cuts page. Members send one of their Rough Cuts shared with feedback; the Super Admin approves or declines each one, and approved films make the event’s lineup in the order set. Members can withdraw their own film. Nothing is deleted: past events are archived. Off: no events show and none can be sent. Starts off."
+    },
+    "screening_film_details": {
+      "label": "Film details in the Screening Room",
+      "description": "On the Screening Room’s Submit a film form, and when editing a Screening Room film, members can add optional details: a poster image, a synopsis (up to 4,000 characters), genre and format from dropdowns, year, credits for director, writer and DoP (linked to a member’s profile when they’re in the community, a typed name otherwise), festivals and awards, a trailer link, language and subtitles, and a content advisory. The film page shows them, with the festivals as laurels and the poster beside the title, and the Screening Room can be filtered by genre, format, runtime and year. Off: the form and pages look as before; details already added are kept for when it’s back on. Starts off."
+    },
     "screening": {
       "label": "Screening room",
       "description": "Finished films by embedded link, listed by a moderator, with feedback, votes and awards."
     },
     "live": {
       "label": "Live",
-      "description": "Live sessions in Spaces: a pasted stream link or a join link, with a chat and questions. The Super Admin, community moderators and a Space’s moderators go live."
+      "description": "Live sessions in Rooms: a pasted stream link or a join link, with a chat and questions. The Super Admin, community moderators and a Room’s moderators go live."
     },
     "demo_content": {
       "label": "Demo content",
-      "description": "Sample people, projects, Spaces, events and casting calls from your mockups, with their pictures, so the site looks lived-in while it grows. Members can message demo people, and an AI replies as them. Turning it off hides every demo item at once; real members and their content are never touched."
+      "description": "Sample people, projects, Rooms, events and casting calls from your mockups, with their pictures, so the site looks lived-in while it grows. Members can message demo people, and an AI replies as them. Turning it off hides every demo item at once; real members and their content are never touched."
     },
     "fiscal_sponsorship": {
       "label": "Fiscal Sponsorship",
@@ -301,7 +485,7 @@
       "description": "Discounts from local businesses and gear houses, members-only screenings and other perks the team lists, each with a code or link. Members only."
     },
     "member_score": {
-      "label": "{{name}}",
+      "label": "{{name}} activity score",
       "description": "A private activity score for each member, on their own profile and home page, with a breakdown and tips to raise it. Only the member sees their own: no one else, and no rankings. Demo people and AI accounts never count. Starts off."
     },
     "turnstile": {
@@ -336,9 +520,45 @@
       "label": "Badges",
       "description": "Badges members earn for things they do: a first post, ten comments on others’ work, a first project, joining a crew, a first Challenge entry, a first event and more. Each badge is private to its member until they pin it to their profile. Demo people and AI accounts never earn them. Starts off."
     },
+    "luminary_badge": {
+      "label": "Luminary badge",
+      "description": "The top badge, Luminary: a gold festival laurel around a star, earned the first time a member’s SparkScore reaches 100 and kept even if the score dips later. It shows in Your badges (in grey, with how to earn it, until then) and on a member’s profile once they pin it; tapping it opens a pop-up saying what it means and when it was earned. Needs Badges and the SparkScore on too. Starts off: while it’s off, nobody earns it."
+    },
+    "app_festivals": {
+      "label": "Festivals site",
+      "description": "The festivals site (festivals.theindiefilmcollective.org) signs members in and reads from the community. On by default. Off: the data service refuses every call from that site (it can say it’s switched off); nothing is deleted."
+    },
+    "app_member_cards": {
+      "label": "Member cards site",
+      "description": "The member card site (card.theindiefilmcollective.org) signs members in and shows their cards. On by default. Off: the data service refuses every call from that site; nothing is deleted."
+    },
+    "app_studio": {
+      "label": "Studio site",
+      "description": "The Studio production workflow (studio.theindiefilmcollective.org) signs members in through the community. On by default. Off: the data service refuses every call from that site; nothing is deleted."
+    },
+    "app_indiemdb": {
+      "label": "IndieMDb site",
+      "description": "The IndieMDb film database. On by default. It doesn’t call the data service yet, so this switch has no effect until it does; then, off refuses every call from that site."
+    },
     "front_site": {
       "label": "Front site panel",
       "description": "Admin, Front site: a switch for each section of the public front site (www.theindiefilmcollective.org), from Our purpose to Join. Turning this off only hides the panel; the front site keeps the last saved choices. Starts on."
+    },
+    "chapters": {
+      "label": "Chapters",
+      "description": "Local chapters, each with its own site: New York City, New Jersey, Chicago, Philadelphia, Orlando, Las Vegas, London, Paris, Bangkok and Brazil. Each starts closed. Turning this off hides them; nothing is deleted."
+    },
+    "independent_crews": {
+      "label": "Indie crews",
+      "description": "Standing teams of members who make projects and film challenges together, listed by the role each takes on. Any member can ask to start a crew; it shows only once you approve it in Admin, Crews, which opens its private group. Crews list gear, locations, resources and props, and share a calendar. A crew types where it’s based or works remotely; it has no chapter. Discover shows crews near a member (by the city on their profile, never device location) and crews looking for people like them. Starts off: only you see crews until you switch this on."
+    },
+    "ai_failover": {
+      "label": "Free AI switcher",
+      "description": "The AI guides and the support helper ask the free AIs in the order set in Admin, AI guide (Google Gemini, Groq, Cloudflare Workers AI, OpenRouter’s free models), and move to the next when one is used up for the day. A used-up AI comes back when its free use resets. A paid AI answers only if you allow it there. Off: only the AI provider card’s provider answers, as before. Needs the Cloudflare data service. Starts off."
+    },
+    "guest_preview": {
+      "label": "Guest preview",
+      "description": "Visitors who aren’t signed in can look around the chapter sites you allow in Admin, Chapters. They can’t post, comment, react, message or join a Space, and every join button goes to the public site’s sign-up."
     },
     "role_colors": {
       "label": "Role colors",
@@ -347,24 +567,296 @@
     "event_networking": {
       "label": "Event Networking",
       "description": "Backstage passes for in-person events: Admin, Event Networking prints them in batches (4 × 3, 3 × 4 or 4 × 6 inches) from member profiles or a spreadsheet, with each person’s role color, code and necklace color, and a QR code to their profile. Also prints a glow-necklace test card. Starts off."
+    },
+    "engagement_tracker": {
+      "label": "Engagement Tracker",
+      "description": "Check-in at in-person events. Each in-person event gets a QR code its hosts show or print (Check-in code, on the event page) and can swap for a new one. Members scan it with the IFC member card app, or with their phone camera into the site, and are checked in once, with the time and, if they allow it, roughly where they were. The card app also tells the site when a member shares their contact card, and with whom. Members see their own check-ins, shares and who they met in Settings, and can stop their location being kept. Hosts see who checked in to their events; Admin, Engagement shows everything by event, member and month (Super Admin only). Needs the Cloudflare data service. Starts off."
+    },
+    "comment_reactions": {
+      "label": "Reactions on comments",
+      "description": "Applause, Insightful and Love under each comment, the same three reactions posts have, with the heart in red. Members react as themselves and a second press takes it back. Needs the Cloudflare data service (not on the old Supabase backend). Starts off."
+    },
+    "member_accent": {
+      "label": "Member accent colors",
+      "description": "Members pick their own accent color in Settings, Appearance, from eight colors that are each checked for readability in dark and light. It changes only their own view: buttons, links, highlights and the selected menu item. Your logo, badges, passes and role colors stay gold. Off: everyone sees gold and the picker is hidden; saved picks come back when it is switched on. Starts off."
+    },
+    "lab_page_look": {
+      "label": "Indie Film Lab page: new look",
+      "description": "The cinematic Indie Film Lab page from your mockup: a big photo banner, picture cards for the previews, photo-backed member quotes and a locked discussions band, always dark. Same apply flow, invite links and members-only discussions. Off: the current layout. Starts off; you can try it first at /lab?look=new."
+    },
+    "mobile_layout_v2": {
+      "label": "Consistent phone and tablet layout",
+      "description": "On phones and the iPad mini every page follows the same rules: one page title size (32px on a phone, 40px on an iPad, 48px on a computer); photo headers no taller than 220px on a phone and 300px on an iPad, and no empty picture blocks; filter and tab rows on one line that slides sideways; three button heights (36, 44 and 52px); everything you tap at least 44 points; the chat button kept clear of the page and hidden in Messages and while you type; two columns and a centred reading column on an upright iPad mini; and the Live now card as a slim strip on every page but Home. Light and dark, and your colours, stay as they are. Off: the current layout. Starts off."
+    },
+    "admin_overview_look": {
+      "label": "Admin Overview: new look",
+      "description": "The restyled Admin Overview: what needs you first, headline counts with trend lines, members over the last 12 months, front-site sign-ups from invite to joined, gauges for modules, finished profiles and Lab approvals, where members are and what they do, and Lab applications by status. Follows the light and dark themes. Off: the current Overview. Starts off; you can try it first at /admin?look=new."
+    },
+    "film_icons": {
+      "label": "Film-style icons",
+      "description": "Illustrated film icons in logo gold: a slate, stopwatch, film reel and signed contract on the Indie Film Lab cards, a velvet rope on the members-only discussions band, and pictures on the Discover page’s Browse by Category tiles (masks, director’s chair, camera, Rooms stage door, film strip, ticket, megaphone, call sheet). Rooms also gets the stage-door icon in the menu. Off: the current line icons."
+    },
+    "event_cards": {
+      "label": "Event cards and date box with year",
+      "description": "Every event in Discover shows as a picture card (a stand-in picture when it has none), and the red date box shows the year in a slim strip along the bottom wherever an event appears: Discover, Events, Home, Rooms, search and the Lounge. Off: Discover keeps its event lines and the date box shows the month and day only. Starts off."
+    },
+    "logo_hover": {
+      "label": "Logo hover animation",
+      "description": "When a mouse moves over the logo at the top of the menu, the clapper’s top arm opens and snaps shut with a quick gold glow, the same clap as on the front site. A soft gold glow sits behind the logo. Phones, tablets and anyone who has asked their device for less motion see the logo still. The logo itself is not changed. Off: the current still logo. Starts off."
+    },
+    "events_one_line_filters": {
+      "label": "Events filters on one line",
+      "description": "The Events page’s type filters (All, Workshops, The Lab and the rest) sit in one row across the page above the calendar, and swipe sideways on phones. Off: the current wrapping row beside the calendar."
+    },
+    "admin_in_profile_menu": {
+      "label": "Super Admin panel in the profile menu",
+      "description": "Moves the link to this Admin panel out of the main menu and into the menu under your photo at the top right, where only Super Admins see it. Nobody else’s menu changes, and who can open Admin stays the same. Off: Admin stays in the main menu. Starts off."
+    },
+    "short_referral_links": {
+      "label": "Short referral links",
+      "description": "Each member’s referral link becomes short and readable: theindiefilmcollective.org/r/ and their handle (or 6 letters and digits when that handle is already a link). Settings › Membership shows the whole link with a Copy button, and members get an Invite friends button on their own profile. Older long links keep working, and a short link keeps working if this is turned off later. Who gets a link is set in Admin › Billing (Ambassadors only, or everyone). Before turning this on, the main site must forward /r/ links here. Starts off."
+    },
+    "view_as": {
+      "label": "View as a member level",
+      "description": "Adds “View as” to the menu under your photo, for Super Admins only: pick Community Member, Emerging Storyteller, Talent, Filmmaker or Studio and the site shows itself exactly as a member of that level sees it, with no admin links or buttons. A gold bar at the top of every page says which level you’re viewing as, with an Exit button. It’s look-only: every change is refused until you exit. It lasts across pages and reloads until you exit or sign out. Starts off."
+    },
+    "signin_passkeys": {
+      "label": "Passkeys",
+      "description": "Members add a passkey in Settings, Sign-in (Face ID, a fingerprint or the device lock), then sign in with one tap, no code needed. Several devices each, named and removable. The emailed code always stays as the way back in. Starts off."
+    },
+    "signin_apple": {
+      "label": "Sign in with Apple",
+      "description": "A “Continue with Apple” button beside Google and Facebook on Sign in and Join, and in Settings. Apple may hide the member’s email behind a relay address; those accounts are never joined to another account by email. Starts off: switch it on once the Apple settings are saved in Cloudflare."
+    },
+    "signin_linking": {
+      "label": "Connect sign-in methods",
+      "description": "Members connect Google, Facebook or Apple to their own account from Settings, Sign-in methods, even when that account uses a different email, and disconnect one (never the last way in). A provider account that already belongs to another member is never moved. On by default. Off: the Connect buttons are hidden and the data service refuses new connections; methods already connected keep working and can still be disconnected."
+    },
+    "facebook_email_fallback": {
+      "label": "Facebook email fallback",
+      "description": "Facebook sometimes signs a person in but keeps their email back. With this on, the site asks them to type their email and confirm it with the usual 6-digit code; only then is their Facebook login linked (to the account with that email, or a new one). Nobody is stuck, and an email is never guessed. Off: they are told Facebook didn’t share an email and can use an emailed code instead. Starts off."
+    },
+    "online_dots": {
+      "label": "Online dot on every photo",
+      "description": "A small green dot on a member’s photo while they’re online, everywhere their photo shows: search, posts, comments, member lists, messages and the top bar, not only their profile. Members who turn off “Show when I’m online” in Settings never get the dot. Starts off."
+    },
+    "member_card_links": {
+      "label": "Role and city links on member cards",
+      "description": "On the Members page and member cards in search, a member’s primary role and their city become links: the role shows everyone with that role, the city everyone from there. A short title like DoP still links to the full role. Off: plain text. Starts off."
+    },
+    "saved_everything": {
+      "label": "Everything saved on Saved",
+      "description": "Saved (in the menu) also lists the projects, casting calls and jobs a member saved, each in its own group with a count, beside saved members and posts. Each group shows only while its page is switched on. Off: Saved shows members and posts only. Starts off."
+    },
+    "listing_archive": {
+      "label": "Archive closed listings",
+      "description": "Every day, casting calls and jobs that closed or were filled 90 days ago or more, or whose apply-by date passed 90 days ago or more, are archived: they leave browsing, but their poster, the team and anyone who saved them still see them, marked Archived. Nothing is deleted on its own. The poster or the Super Admin can delete a casting call or job, after a confirm step; that also takes it out of everyone’s Saved and removes its applications. Off: nothing is archived and there is no Delete button. Starts off."
+    },
+    "search_member_cards": {
+      "label": "Member cards in search",
+      "description": "Search shows the members it finds as the same cards as the Members page: a big photo, the Online sign, their name, role and city, their skills and a Connect button. Off: one short line per member. Starts off."
+    },
+    "message_member_search": {
+      "label": "New message: find members",
+      "description": "A New message button in the chat window’s Messages tab, shown even before a member has any conversations. Its To box finds every member as you type a name or @handle. People who don’t take messages from you, under the same rules as the Message button on a profile, still show, marked, with no way to write to them. Starts off."
+    },
+    "staff_message_anyone": {
+      "label": "Staff can message anyone",
+      "description": "Super Admins and Moderators can message any member, even when that member’s “Who can message me” setting would stop other members. Blocks still stop them. Starts off."
+    },
+    "delete_notifications_messages": {
+      "label": "Delete notifications and messages",
+      "description": "Members can delete a notification, or clear them all, and delete one message or a whole conversation. Deleting messages is for themselves only: the other person keeps their copy, and a new message brings a deleted conversation back. A confirm step comes first. Starts off."
+    },
+    "docked_desktop_chat": {
+      "label": "Docked chat on desktop",
+      "description": "On computers, recent conversations sit as a column of photo bubbles on the right edge, with unread counts, a +N for the rest, the chat window button and New message. A click opens a small chat window docked along the bottom; up to three stay open side by side, each can be minimised back to its bubble or closed, and they stay put as members move around the site. Each window shows date dividers, link previews, emoji and a heart button beside the Aa box. Phones keep the tabbed chat window. Starts off."
+    },
+    "chat_photos": {
+      "label": "Send photos in messages",
+      "description": "A photo button in docked desktop chat windows. Members send pictures (images only, up to 10 MB), stored privately so only the two people in the conversation can see them. Needs Docked chat on desktop and the chat photos database update. Starts off."
+    },
+    "message_reactions": {
+      "label": "Reactions on messages",
+      "description": "Members react to a message in docked desktop chat with one of six emoji (heart, thumbs up, laugh, wow, sad, fire). Counts show under the message; tap your own reaction again to take it back. Needs Docked chat on desktop and the chat photos database update. Starts off."
+    },
+    "read_receipts": {
+      "label": "Read receipts",
+      "description": "In docked desktop chat, the other member's small photo appears under your last message once they've read it, like Facebook's seen dot. Uses the read time conversations already keep; not shown for the AI guide. Needs Docked chat on desktop. Starts off."
+    },
+    "messenger_notifications_help": {
+      "label": "Notifications and Help in the chat window",
+      "description": "Two more tabs in the chat window, beside Lounge, Messages and Support: Notifications (the same list and unread count as the bell, with Mark all as read; a tap opens the item) and Help (the questions and answers from the Help & Support page, a button into the Support chat, and a link to the full page for Report a bug). The tabs show icons. On phones the window keeps four tabs and Help sits at the top of Support, above Contact the team. Starts off."
+    },
+    "bug_screenshots": {
+      "label": "Screenshots on Report a Bug",
+      "description": "Report a Bug lets members add up to 3 screenshots (PNG, JPG, WebP or GIF, up to 5 MB each), with a preview and a remove button before sending. Only the member who sent the report and the support team (moderators and the Super Admin) can see them; the team sees them with the report in Support, under Bug reports. Off: no screenshots. Starts off."
+    },
+    "member_card": {
+      "label": "Member card",
+      "description": "Adds “Member card” to the menu under each member’s photo at the top right, on computers and phones. It opens their own card in the IFC member card app, in a new tab, at the card app’s address followed by their handle. Until that address is set on the site (once you pick the card app’s domain), the item shows as Soon and does nothing. Nothing else changes and nothing is shared. Starts off."
+    },
+    "report_bug": {
+      "label": "Report a Bug",
+      "description": "A “Report a Bug” item in the menu, below Help & Support, on computers and phones. Signed-in members say what went wrong and, if they like, what they expected; the page they were on, their browser and device and the site version are added for them. Reports land in the Support inbox and Admin, Support, under Bug reports, and the team gets the usual email. Starts off; you see it while it’s off, to try it."
+    },
+    "grouped_menu": {
+      "label": "Grouped menu",
+      "description": "Sorts these switches into groups, each with a switch for the whole group, and gives the side menu matching headings that open and close: seven on computers (People, Meetups, Gigs, Showcase, Level-Up, You, Staff) and five on phones (Community, Make & Gigs, Level-Up, You, Staff). Turning a group off hides its pages and features in the app and keeps every switch inside as it was. Off: one list here and the menu as it is. Starts off."
+    },
+    "group_everyday": {
+      "label": "Group: Everyday",
+      "description": "The whole Everyday group. Off hides its pages and features in the app; each switch in it keeps its own setting."
+    },
+    "group_people": {
+      "label": "Group: People",
+      "description": "The whole People group. Off hides its pages and features in the app; each switch in it keeps its own setting."
+    },
+    "group_rooms_events": {
+      "label": "Group: Meetups",
+      "description": "The whole Meetups group. Off hides its pages and features in the app; each switch in it keeps its own setting."
+    },
+    "group_work": {
+      "label": "Group: Gigs",
+      "description": "The whole Gigs group. Off hides its pages and features in the app; each switch in it keeps its own setting."
+    },
+    "group_showcase": {
+      "label": "Group: Showcase",
+      "description": "The whole Showcase group. Off hides its pages and features in the app; each switch in it keeps its own setting."
+    },
+    "group_learn": {
+      "label": "Group: Level-Up",
+      "description": "The whole Level-Up group. Off hides its pages and features in the app; each switch in it keeps its own setting."
+    },
+    "group_you": {
+      "label": "Group: You",
+      "description": "The whole You group. Off hides its pages and features in the app; each switch in it keeps its own setting."
+    },
+    "group_staff": {
+      "label": "Group: Staff & site",
+      "description": "The whole Staff & site group. Off hides its pages and features in the app; each switch in it keeps its own setting."
+    },
+    "group_signin": {
+      "label": "Group: Sign-in & safety",
+      "description": "The whole Sign-in & safety group. Off hides its pages and features in the app; each switch in it keeps its own setting."
+    },
+    "group_outreach": {
+      "label": "Group: Outreach & analytics",
+      "description": "The whole Outreach & analytics group. Off hides its pages and features in the app; each switch in it keeps its own setting."
+    },
+    "project_details": {
+      "label": "Project details and media",
+      "description": "Create a Project and Edit project also take an image (on project cards), a banner (across the top of the project’s page), a YouTube or Vimeo link (played on the page), a logline and synopsis, a timeline (shoot month and dates), pay type (paid, deferred or sweat equity, which links the Sweat Equity Agreement), a lookbook or pitch deck PDF, a budget range (micro, low or mid), the production company, a crowdfunding or website link and target festivals. All optional. Projects gets Pay type and Shoot month filters. On the live site the project list is read from the database while this is on. Off: the form and pages stay as before; details already added are kept for when it’s back on. Starts off."
+    },
+    "job_images": {
+      "label": "Images on jobs",
+      "description": "Job posts can have up to 5 images (PNG, JPG or WebP, 5 MB each). The poster adds, reorders and removes them in the job form. The first image shows on the job’s card on the Job board, and the job’s page shows them all. Off: no image controls and no images shown; images already added are kept for when it’s back on. Starts on."
+    },
+    "guide_skills": {
+      "label": "Guide skills",
+      "description": "Each AI guide can have up to 12 skills, set in Admin, AI guide (like “Finding crew” or “Festival tips”). They go with every answer the guide writes, whichever AI answers, so it leans on them. Off: the skills stay saved but aren’t sent. Needs the Cloudflare data service. Starts off."
+    },
+    "guide_memory": {
+      "label": "Guide memory",
+      "description": "An AI guide keeps up to 8 short notes about each member from that member’s own chats with it (their project, what they’re looking for), and reads them at the start of the next chat, whichever AI answers. Never health, money, family or anything private. Members see the notes on their chat with the guide and can clear them any time; they go with the chats and with the account. Off: no notes are kept or sent, and members can still see and clear old ones. Needs the Cloudflare data service. Starts off."
+    },
+    "chapter_directory": {
+      "label": "Chapter directory by place",
+      "description": "The Chapters page as a directory by place: country, then state or region, then the chapters there, worked out from each chapter’s areas in Admin, Chapters. A chapter that covers a whole country or a whole state is listed as its countrywide or statewide chapter, and its page lists the local chapters inside it; a city chapter shows where it sits (United States › New Jersey). Nothing to link by hand. Off: the plain list of chapters, as before. Starts on."
+    },
+    "chapter_gap_hints": {
+      "label": "No chapter yet hints",
+      "description": "For you and chapter coordinators only, never shown to members: the places with the most members and no chapter yet (top 10), as counts, never names. Members who hide their location aren’t counted. Starts off."
+    },
+    "chapter_rooms": {
+      "label": "Chapter Rooms",
+      "description": "Every chapter gets its own Room, named after it: Activity, Events, Members and Discussions on, the other Room features off. Its coordinators moderate it, and joining or leaving the chapter joins or leaves the Room. Chapter Rooms are private: they show in the Rooms list only to the chapter’s members, and the Room is reached from the chapter. Archiving a chapter keeps its Room and posts. Off: new chapters get no Room, and joining a chapter doesn’t change Rooms. Starts on."
+    },
+    "chapter_auto_join": {
+      "label": "Chapter auto-join",
+      "description": "When a member sets their place (or finishes sign-up with one), they join the most local chapter whose areas cover it: their city’s, else their state’s, else their country’s. A chapter that isn’t open yet is kept as a suggestion until it opens. They get a notice and can switch or leave in one click; leaving is never undone by a later move. Members who hide their location are never placed, and archived chapters never take anyone. Existing members aren’t moved: Admin has a read-only count of who would join. Starts off."
+    },
+    "chapter_roles": {
+      "label": "Chapter leadership",
+      "description": "Chapter leadership: four roles in each chapter, Chapter Producer (the chapter coordinator role), Events Producer, Outreach Producer and Challenge Producer, with titles you can rename in Admin, Chapters. Chapter members apply with a short note, their availability and the Chapter Leadership Agreement; only you approve or decline. Terms are 6 months with a reminder before they end, up to 2 people per role, and anyone can step down in one click. Off: the Chapter leadership panel and applications are hidden; coordinators stay as they are. Starts off."
+    },
+    "chapter_leadership_calls": {
+      "label": "Chapter leadership calls",
+      "description": "When a chapter reaches 15 active members (active in the last 90 days), its page says it is looking for a Chapter Producer, and its members get one notice. At 30, the Events, Outreach and Challenge Producer roles open the same way. One notice per threshold, ever. You can change both numbers in Admin, Chapters. Needs Chapter leadership on. Starts off."
+    },
+    "profile_banner_v2": {
+      "label": "New profile banner",
+      "description": "A new banner at the top of every member profile: the banner picture with a dark overlay, the picture as a rounded square with a gold border (and the green dot while they’re online, if they show it), their name, the year they joined, their roles and their city and state as links (to that place’s chapter when a live chapter covers it, else to the members from there), one featured badge with “+N badges” for the rest, and their links as small brand icons, starting with their IFC member card. Everything else sits in a ⋯ menu: members change, crop and darken their own banner and picture and choose their featured badge there; visitors only get Share and Copy link. Off: the old banner, unchanged. Starts off."
+    },
+    "chapter_elections": {
+      "label": "Chapter elections",
+      "description": "Chapter leadership by election. Applications for a role stay open 7 days and you mark who is eligible. One eligible candidate gets the role; two are offered to co-produce, and if either declines, the chapter votes; three or more go to a vote. Voting lasts 7 days, is secret and is open to active chapter members whose accounts are at least 30 days old, candidates included. You confirm the result; a tie or fewer than 3 votes comes back to you. You can change these numbers in Admin, Chapters. Off: you pick among applicants. Needs Chapter leadership on. Starts off."
+    },
+    "chapter_production_guide": {
+      "label": "Chapter production guide",
+      "description": "A local production guide on each chapter's page: film office and permits, gear rental, labs, and locations and venues. Members of the chapter suggest entries; the chapter's Producers (or you) approve or decline them, and only approved entries show. The area of an entry shows only to signed-in members of the chapter. Off: the guide is hidden; nothing is deleted. Starts off."
+    },
+    "chapter_venues": {
+      "label": "Chapter partner venues",
+      "description": "Partner venue cards on each chapter's page: name, address, kind, notes and a contact link. The chapter's Events Producer and you keep them, and pick one to fill an event's location when making an event in the chapter's Room. Off: the cards are hidden; events keep their locations. Starts off."
+    },
+    "chapter_challenges_vs": {
+      "label": "Chapter vs chapter challenges",
+      "description": "You can mark a challenge inter-chapter. Each entry counts toward the entrant's most local chapter, fixed when they enter, and the challenge page shows a leaderboard by chapter: chapter names and counts only, never members' names unless an entrant chose to show theirs. The chapter's Challenge Producer can take an entry out of the chapter's count or count it again. Off: no leaderboard; entries stay as they are. Starts off."
+    },
+    "chapter_meetup_rhythm": {
+      "label": "Chapter monthly meetup",
+      "description": "A repeating monthly meetup per chapter, for example the first Thursday at 7pm at a partner venue. The chapter's Events Producer (or you) sets it; each date becomes an ordinary event in the chapter's Room about 30 days ahead, with the usual RSVPs and who's coming, and members who said they're going get a reminder a day before. Off: no new dates are made; events already made stay. Starts off."
     }
   },
   "spaceModules": {
     "activity": {
       "label": "Activity",
-      "description": "Posts and sharing in this Space."
+      "description": "Posts and sharing in this Room."
     },
     "events": {
       "label": "Events",
-      "description": "This Space's events."
+      "description": "This Room's events."
     },
     "members_list": {
       "label": "Member list",
-      "description": "Who belongs to this Space, for people allowed to see it."
+      "description": "Who belongs to this Room, for people allowed to see it."
     },
     "discussions": {
       "label": "Discussions",
       "description": "Titled threads in categories, for longer conversations."
+    },
+    "welcome": {
+      "label": "Welcome",
+      "description": "A welcome note and house rules pinned at the top of the Room by its moderators."
+    },
+    "resources": {
+      "label": "Resources",
+      "description": "The Resource library's files and links that belong to this Room."
+    },
+    "rough_cuts": {
+      "label": "Rough Cuts",
+      "description": "Rough cuts shared by this Room's members, with the usual feedback."
+    },
+    "challenges": {
+      "label": "Challenges",
+      "description": "Challenges the team puts in this Room."
+    },
+    "casting_jobs": {
+      "label": "Casting & Jobs",
+      "description": "Open jobs in the departments this Room's moderators pick, and casting calls."
+    },
+    "live": {
+      "label": "Live",
+      "description": "This Room's live sessions, meetings and replays on a tab of their own."
+    },
+    "room_chat": {
+      "label": "Room Chat",
+      "description": "One group chat for this Room's members."
+    },
+    "showcase": {
+      "label": "Showcase",
+      "description": "Reels from this Room's members' profiles."
     }
   },
   "visibility": {
@@ -376,7 +868,7 @@
   "visibilityExplainer": {
     "public": "Anyone can read along. Collective members can join and post.",
     "members": "Any Collective member can join. Posts are visible to signed-in members only.",
-    "private": "Invite only. The Space and its posts are visible to its members alone.",
+    "private": "Invite only. The Room and its posts are visible to its members alone.",
     "application": "Visible to everyone as a preview. Joining requires an application, reviewed and approved by hand."
   },
   "SpaceForm": {
@@ -387,14 +879,14 @@
     "moderators": "Moderators"
   },
   "CreateSpaceDialog": {
-    "title": "Create a Space",
-    "description": "It appears in Spaces straight away. Every member is still in the Lounge; this adds a new place to gather.",
+    "title": "Create a Room",
+    "description": "It appears in Rooms straight away. Every member is still in the Lounge; this adds a new place to gather.",
     "taglinePlaceholder": "One line on what it's for",
-    "noApplication": "Application-only Spaces aren't offered: Indie Film Lab is the only one.",
+    "noApplication": "Application-only Rooms aren't offered: Indie Film Lab is the only one.",
     "switches": "Switches",
-    "moderatorsJoin": "Moderators join the Space automatically.",
+    "moderatorsJoin": "Moderators join the Room automatically.",
     "creating": "Creating…",
-    "submit": "Create Space"
+    "submit": "Create Room"
   },
   "SpaceEditor": {
     "title": "Edit {{name}}",
@@ -402,15 +894,15 @@
     "labOnly": "Application only. Indie Film Lab always stays application only, so access only ever comes from your approval.",
     "tierNeeded": "Tier needed to join",
     "everyMember": "Every member",
-    "tierHint": "Members below it can see the Space but can’t join it themselves. People you or its moderators add, and people added by an invite link or a discount code, keep access.",
-    "confirmVisibility": "Changing who can join from <strong>{{from}}</strong> to <strong>{{to}}</strong> changes who can see this Space's posts. Save again to confirm.",
+    "tierHint": "Members below it can see the Room but can’t join it themselves. People you or its moderators add, and people added by an invite link or a discount code, keep access.",
+    "confirmVisibility": "Changing who can join from <strong>{{from}}</strong> to <strong>{{to}}</strong> changes who can see this Room's posts. Save again to confirm.",
     "confirmSave": "Confirm and save",
     "saveChanges": "Save changes"
   },
   "SpacesPanel": {
-    "title": "Spaces",
-    "intro": "Create Spaces, and edit each one's details, who can join, and its moderators. Moderator powers are still an open decision, so for now they're listed on the Space's About tab.",
-    "create": "Create a Space",
+    "title": "Rooms",
+    "intro": "Create Rooms, and edit each one's details, who can join, and its moderators. Moderator powers are still an open decision, so for now they're listed on the Room's About tab.",
+    "create": "Create a Room",
     "memberCount_one": "{{n}} member",
     "memberCount_other": "{{n}} members",
     "moderators": "Moderators: {{names}}",
@@ -418,15 +910,15 @@
     "editLabel": "Edit {{name}}"
   },
   "SpaceRequests": {
-    "title": "Space requests",
-    "none": "No requests waiting. Members ask for a Space from the Spaces page.",
+    "title": "Room requests",
+    "none": "No requests waiting. Members ask for a Room from the Rooms page.",
     "recent": "Recently answered",
     "approved": "approved",
     "declined": "declined",
     "askedBy": "asked by {{name}}",
     "topics": "Topics: {{topics}}",
     "why": "Why: {{reason}}",
-    "askedOn": "Asked by {{name}} on {{date}}. Approving makes the Space with them as its moderator.",
+    "askedOn": "Asked by {{name}} on {{date}}. Approving makes the Room with them as its moderator.",
     "aMember": "a member",
     "note": "Note to them (optional)",
     "noteLabel": "Note about {{name}}",
@@ -464,7 +956,7 @@
   },
   "AddMemberDialog": {
     "addedTitle": "{{name}} is in",
-    "addedDescription": "They're a member now, in the Lounge and any Spaces you chose.",
+    "addedDescription": "They're a member now, in the Lounge and any Rooms you chose.",
     "addedBody": "They get an email invite that signs them in and asks them to choose their own password. Nobody chooses a password for them. The link works for 7 days; you can send it again from Members.",
     "noEmail": "No email is sent in the preview",
     "seeProfile": "See their profile",
@@ -481,7 +973,7 @@
     "thirdRole": "Third role",
     "tier": "Tier",
     "free": "Free forever",
-    "spaces": "Spaces",
+    "spaces": "Rooms",
     "lounge": "Lounge (everyone)",
     "noLab": "Indie Film Lab isn't listed: Lab access only comes from an approved application.",
     "adding": "Adding…",
@@ -489,7 +981,7 @@
   },
   "MembersPanel": {
     "title": "Members",
-    "intro": "Everyone, A to Z by first name. Add people yourself, or make someone a moderator: moderators can hide, pin and edit posts and comments, and change profile, event and Space pictures. They can't change members, modules or tiers.",
+    "intro": "Everyone, A to Z by first name. Add people yourself, or make someone a moderator: moderators can hide, pin and edit posts and comments, and change profile, event and Room pictures. They can't change members, modules or tiers.",
     "add": "Add a member",
     "superAdmin": "Super Admin",
     "moderator": "Moderator",
@@ -651,7 +1143,7 @@
   },
   "GuideSettingsForm": {
     "title": "AI guides: shared settings",
-    "intro": "Every guide is an AI account with no powers, shown with an “AI” tag unless you turn it off for that guide: it can’t approve anything, change settings, hide posts or read private Spaces and other people’s messages. Rules choose its work; it only writes the words, and every word is checked first. Each guide’s name, personality and Spaces are in <a>Admin, Guides</a>. These limits are shared by all of them.",
+    "intro": "Every guide is an AI account with no powers, shown with an “AI” tag unless you turn it off for that guide: it can’t approve anything, change settings, hide posts or read private Rooms and other people’s messages. Rules choose its work; it only writes the words, and every word is checked first. Each guide’s name, personality and Rooms are in <a>Admin, Guides</a>. These limits are shared by all of them.",
     "preview": "Preview: nothing is written",
     "notConnected": "Not connected yet: the AI provider. Add its key in Admin, API keys (a server secret works too). The guides write nothing until then and until you switch them on.",
     "stats": {
@@ -719,7 +1211,7 @@
       "note_email": "Note from you",
       "support_chat": "Support chat",
       "quiet": "Quiet post",
-      "space_welcome": "New Space member",
+      "space_welcome": "New Room member",
       "chat": "Chat"
     }
   },
@@ -826,7 +1318,7 @@
     "cameraOn": "Camera Live is on",
     "hosts": "Who may go live from the camera",
     "hostOptions": {
-      "same_as_embedded": "Same as embedded Live (the Super Admin, community moderators and a Space’s moderators)",
+      "same_as_embedded": "Same as embedded Live (the Super Admin, community moderators and a Room’s moderators)",
       "moderators": "Community moderators and the Super Admin",
       "super_admin": "Only the Super Admin"
     },
@@ -837,7 +1329,7 @@
     "deleteAfter": "Delete replays after a number of days",
     "daysToKeep": "Days to keep",
     "meetings": "Meetings",
-    "meetingsIntro": "Group video in a Space, like workshops and Lounge calls: several members on camera at once, inside the page. Hosts are the people who can go live in that Space; members who can see the Space and have Live’s tier can join. Meetings run on Zoom’s Video SDK, or on Cloudflare Realtime once its module is on in Admin, Modules; each needs its keys in Admin, API keys.",
+    "meetingsIntro": "Group video in a Room, like workshops and Lounge calls: several members on camera at once, inside the page. Hosts are the people who can go live in that Room; members who can see the Room and have Live’s tier can join. Meetings run on Zoom’s Video SDK, or on Cloudflare Realtime once its module is on in Admin, Modules; each needs its keys in Admin, API keys.",
     "meetingProvider": "Meetings provider",
     "meetingProviders": {
       "zoom": "Zoom (Video SDK)",
@@ -879,7 +1371,7 @@
   "GuidesPanel": {
     "adminOnly": "Only the Super Admin sees the guides.",
     "title": "Guides",
-    "intro": "Each guide is its own AI account with a name, a personality, instructions and the Spaces it works in. It never acts in Indie Film Lab, and has no powers. Its “AI” tag is on unless you turn it off. All guides share the limits and the spend limit in Admin, AI guide.",
+    "intro": "Each guide is its own AI account with a name, a personality, instructions and the Rooms it works in. It never acts in Indie Film Lab, and has no powers. Its “AI” tag is on unless you turn it off. All guides share the limits and the spend limit in Admin, AI guide.",
     "new": "New guide",
     "list": "Your guides",
     "default": "Default",
@@ -908,14 +1400,14 @@
     "scopes": {
       "community": {
         "label": "The whole community",
-        "hint": "Welcomes, introductions, milestones and emails, plus the Spaces you choose."
+        "hint": "Welcomes, introductions, milestones and emails, plus the Rooms you choose."
       },
       "all_open": {
-        "label": "All open Spaces",
-        "hint": "Every public and members-only Space, new ones too, plus private Spaces you choose."
+        "label": "All open Rooms",
+        "hint": "Every public and members-only Room, new ones too, plus private Rooms you choose."
       },
       "spaces": {
-        "label": "Only the Spaces I choose",
+        "label": "Only the Rooms I choose",
         "hint": "Nowhere else."
       },
       "draft": {
@@ -923,9 +1415,9 @@
         "hint": "It can’t act anywhere."
       }
     },
-    "privateSpaces": "Private Spaces it also works in",
-    "itsSpaces": "Its Spaces",
-    "neverLab": "Never Indie Film Lab. Private Spaces only if you tick them.",
+    "privateSpaces": "Private Rooms it also works in",
+    "itsSpaces": "Its Rooms",
+    "neverLab": "Never Indie Film Lab. Private Rooms only if you tick them.",
     "instructions": "Instructions",
     "instructionsHint": "What this guide is for. They come after the fixed safety rules and can’t change them.",
     "personality": "Personality",
@@ -970,7 +1462,7 @@
     "behaviours": {
       "welcomeOn": {
         "label": "Welcome newcomers",
-        "hint": "A short post that mentions them and suggests people and Spaces."
+        "hint": "A short post that mentions them and suggests people and Rooms."
       },
       "introductionsOn": {
         "label": "Introduce members",
@@ -990,7 +1482,7 @@
       },
       "startersOn": {
         "label": "Start conversations",
-        "hint": "An open question a few times a week in each of its Spaces."
+        "hint": "An open question a few times a week in each of its Rooms."
       },
       "nudgesOn": {
         "label": "Nudge unanswered questions",
@@ -1001,8 +1493,8 @@
         "hint": "A friendly word on a post nobody has answered yet."
       },
       "spaceWelcomeOn": {
-        "label": "Welcome new Space members",
-        "hint": "A short welcome when someone joins one of its Spaces."
+        "label": "Welcome new Room members",
+        "hint": "A short welcome when someone joins one of its Rooms."
       },
       "repliesOn": {
         "label": "Reply when mentioned",
@@ -1015,7 +1507,15 @@
     },
     "communityOnly": "Welcomes, introductions, milestones and emails are for a whole-community guide.",
     "make": "Make guide",
-    "save": "Save guide"
+    "save": "Save guide",
+    "skills": "Skills",
+    "skillsHint": "What this guide is especially good at, in a few words each. Up to {{n}}.",
+    "skillsOff": "Guide skills is off, so these are saved but not sent yet.",
+    "addSkill": "Add a skill",
+    "skillPlaceholder": "Festival tips",
+    "add": "Add",
+    "removeSkill": "Remove {{name}}",
+    "skillsFull": "That’s {{n}} skills, the most a guide can have."
   },
   "AiProviderCard": {
     "title": "AI provider",
@@ -1044,6 +1544,101 @@
     "outputPrice": "Output price ($ per million tokens)",
     "pricesNote": "Prices are estimates from each provider’s price list on 13 November 2026, for the default models. If you change the model, check its price.",
     "save": "Save AI provider"
+  },
+  "AiFailoverCard": {
+    "title": "Free AI switcher",
+    "intro": "When one free AI is used up for the day, the guides and the support helper move to the next one on this list. A used-up AI comes back on its own when its free use resets. While the switch is on, a guide set to its own AI also starts with the free ones.",
+    "off": "The switcher is off, so only the AI provider above answers.",
+    "settings": "Free AI switcher settings",
+    "names": {
+      "gemini": "Google Gemini",
+      "groq": "Groq",
+      "workers_ai": "Cloudflare Workers AI",
+      "openrouter": "OpenRouter free models",
+      "anthropic": "The Claude API",
+      "openai": "OpenAI",
+      "regolo": "Regolo.ai",
+      "alibaba": "Alibaba Model Studio",
+      "scaleway": "Scaleway",
+      "cohere": "Cohere (trial)",
+      "nvidia": "NVIDIA NIM"
+    },
+    "about": {
+      "gemini": "Free tier. Use a key from a Google project with billing turned off: with billing on, Google charges instead of saying the free use is up. Google may use members’ questions to improve its products.",
+      "groq": "Free plan, about 1,000 answers a day. Doesn’t keep questions by default.",
+      "workers_ai": "10,000 free units a day, shared with translation. Free only on Cloudflare’s Workers Free plan: on Workers Paid, use past that is billed. Cloudflare doesn’t train on questions.",
+      "openrouter": "50 free answers a day. Keep model training off in OpenRouter’s privacy settings, so only free models that don’t train are used.",
+      "regolo": "Free 30-day trial, no card. Runs in the EU and keeps no questions.",
+      "alibaba": "Free quota per model for new accounts (Singapore). When one model’s free quota is used up it rests for a day.",
+      "scaleway": "One-time 1,000,000 free tokens, then it bills instead of stopping. Runs in the EU and keeps no questions. The switcher stops using it at the monthly token budget (SCALEWAY_TOKEN_BUDGET_MONTH).",
+      "cohere": "Trial key with small limits. Asked only in AI test spaces, or on dev.",
+      "nvidia": "Free developer access. Asked only in AI test spaces, or on dev."
+    },
+    "chip": {
+      "answering": "Answering now",
+      "ready": "Ready",
+      "skipped": "Skipped",
+      "noKey": "No key yet",
+      "usedUp": "Used up, back {{time}}",
+      "keyRefused": "Key refused, tried again {{time}}",
+      "trouble": "Not answering, tried again {{time}}"
+    },
+    "addKey": "Add {{keys}} in the data service’s settings in the Cloudflare dashboard (Variables and Secrets).",
+    "model": "Model",
+    "use": "Use",
+    "up": "Move {{name}} up",
+    "down": "Move {{name}} down",
+    "allowPaid": "Use a paid AI if every free one is used up",
+    "allowPaidHelp": "Off: the guides rest until the first free AI comes back, and nothing is charged. On: a paid AI with a key answers last, at its prices.",
+    "training": "Free limits and data rules are from each provider’s own pages, read December 3, 2026. They can change.",
+    "save": "Save switcher",
+    "wake": "Try every AI again now",
+    "logTitle": "What happened",
+    "log": {
+      "answered": "{{name}} answered.",
+      "limit": "{{name}} hit its free limit.",
+      "trouble": "{{name}} didn’t answer.",
+      "key": "{{name}} refused its key.",
+      "none_left": "No AI was left to answer."
+    },
+    "modelProblem": {
+      "gemini": "A Gemini model name starts with gemini-, like gemini-3.5-flash.",
+      "groq": "A Groq model name is written like openai/gpt-oss-120b.",
+      "workers_ai": "A Workers AI model name starts with @cf/, like @cf/meta/llama-3.3-70b-instruct-fp8-fast.",
+      "openrouter": "Use openrouter/free or a model name ending in :free, so OpenRouter never charges.",
+      "regolo": "A Regolo model name is written like gpt-oss-20b.",
+      "alibaba": "An Alibaba model name is written like qwen-flash.",
+      "scaleway": "A Scaleway model name is written like mistral-small-3.2-24b-instruct-2506.",
+      "cohere": "A Cohere model name is written like command-r7b-12-2024.",
+      "nvidia": "An NVIDIA model name is written like meta/llama-3.1-8b-instruct."
+    },
+    "eachOnce": "List each free AI once.",
+    "onlySuperAdmin": "Only the Super Admin changes the free AI switcher.",
+    "needsDataService": "The free AI switcher needs the Cloudflare data service.",
+    "note": {
+      "gemini": "Gemini’s free tier may use prompts for training.",
+      "openrouter": "OpenRouter free models may use prompts for training.",
+      "regolo": "Trial ends after 30 days.",
+      "alibaba": "Turn on Free Quota Only in Alibaba’s console first, or it bills automatically.",
+      "scaleway": "Paid backup (EU, private) — set a spending cap in Scaleway too.",
+      "cohere": "Testing only — not for member content in public spaces.",
+      "nvidia": "Testing only — test accounts only. NVIDIA keeps what you send to improve its AI; never real member content."
+    },
+    "budget": "{{used}} of {{limit}} tokens used this month.",
+    "budgetReached": "Budget reached: not used again until next month.",
+    "trialEnded": "Trial ended? It failed 3 times in a row. Check your Regolo account.",
+    "test": {
+      "title": "Test AIs",
+      "intro": "For trying things out only. They answer only while this is on, and only in a private group marked below as an AI test space, or on dev. Never in normal spaces on the live site.",
+      "envAllowed": "This is a dev copy: while they’re on, the test AIs may answer anywhere here.",
+      "envLive": "This is the live site: the test AIs only answer in the marked test spaces.",
+      "turnOn": "Turn on the test AIs",
+      "spaces": "AI test spaces",
+      "spacesHelp": "Only private groups can be marked. Use them with test accounts.",
+      "noGroups": "No private groups yet.",
+      "markSpace": "Mark {{name}} as an AI test space",
+      "onlyPrivate": "Only a private group can be an AI test space."
+    }
   },
   "newTab": "(opens in a new tab)",
   "keysNotKept": "Preview: keys aren’t kept",
@@ -1149,7 +1744,7 @@
         }
       },
       "turnstile": {
-        "about": "The quiet “I’m human” check on sign-up, sign-in, password reset, new posts and comments. Free. Make a widget for ifc-staging.pages.dev and localhost in Managed mode, save both keys, then switch Turnstile on in Admin, Modules. Last, put the same secret key in Supabase (Authentication, Attack Protection, Enable CAPTCHA protection, Cloudflare Turnstile).",
+        "about": "The quiet “I’m human” check on sign-up, sign-in, password reset, new posts and comments. Free. Make a widget for your site address (e.g. community.theindiefilmcollective.org) and localhost in Managed mode, save both keys, then switch Turnstile on in Admin, Modules. Last, put the same secret key in Supabase (Authentication, Attack Protection, Enable CAPTCHA protection, Cloudflare Turnstile).",
         "links": {
           "0": "Cloudflare: Turnstile widgets",
           "1": "Supabase: CAPTCHA protection"
@@ -1412,7 +2007,7 @@
         "link": "OneSignal dashboard",
         "steps": {
           "0": "Sign up for OneSignal’s free plan and create an app named IFC staging.",
-          "1": "Set up Web push with Custom Code and the site address https://ifc-staging.pages.dev.",
+          "1": "Set up Web push with Custom Code and your site address (e.g. https://community.theindiefilmcollective.org).",
           "2": "Open Settings, Keys & IDs and copy the OneSignal App ID."
         }
       },
@@ -1443,7 +2038,7 @@
         "link": "Cloudflare: Turnstile",
         "steps": {
           "0": "Open Turnstile and click Add widget. Name it IFC staging.",
-          "1": "Add the hostnames ifc-staging.pages.dev and localhost, choose Managed, then Create.",
+          "1": "Add your site address (e.g. community.theindiefilmcollective.org) and localhost as hostnames, choose Managed, then Create.",
           "2": "Copy the Site Key (it starts with 0x)."
         }
       },
@@ -1496,7 +2091,7 @@
         "problem": "Paste only the token from the Web Analytics snippet: the letters and digits after \"token\":, without the quotes.",
         "link": "Cloudflare: Web Analytics",
         "steps": {
-          "0": "Click Add a site, type ifc-staging.pages.dev, then Done.",
+          "0": "Click Add a site, type your site address (e.g. community.theindiefilmcollective.org), then Done.",
           "1": "On the site’s card, click Manage site.",
           "2": "In the snippet, copy only the value after \"token\": (without the quotes).",
           "3": "Don’t also switch on Web Analytics in the Pages project."
@@ -1518,7 +2113,7 @@
       "1": "Stripe: webhooks"
     }
   },
-  "aSpace": "a Space",
+  "aSpace": "a Room",
   "StripeConnection": {
     "intro": "Connect the Collective’s Stripe account here. The secret key and webhook signing secret are stored encrypted, never shown again (only their last 4 characters), and only the server uses them. Start with test keys; switch to live keys when you’re ready to take payments.",
     "status": "Status",
@@ -1578,7 +2173,7 @@
   },
   "DiscountCodes": {
     "title": "Discount codes",
-    "intro": "Percent or amount off, with an optional end date and use limit. A code can also add the member to chosen Spaces (private ones too) once Stripe confirms the payment. A code can never add anyone to Indie Film Lab. Make the matching promotion code in Stripe (Products, Coupons) and paste its ID.",
+    "intro": "Percent or amount off, with an optional end date and use limit. A code can also add the member to chosen Rooms (private ones too) once Stripe confirms the payment. A code can never add anyone to Indie Film Lab. Make the matching promotion code in Stripe (Products, Coupons) and paste its ID.",
     "new": "New discount code",
     "code": "Code",
     "kind": "Kind",
@@ -1588,7 +2183,7 @@
     "amount": "Amount ($)",
     "useLimit": "Use limit (optional)",
     "promoId": "Stripe promotion code ID",
-    "alsoAdd": "Also add to these Spaces (optional)",
+    "alsoAdd": "Also add to these Rooms (optional)",
     "make": "Make code",
     "none": "No codes yet.",
     "used": "used {{used}}",
@@ -1603,10 +2198,10 @@
   },
   "Ambassadors": {
     "title": "Ambassadors",
-    "intro": "Members you invite into the referral program. Each gets an Ambassador badge, a referral link and a small dashboard, and can host one group Space as its moderator, nothing more. Being an Ambassador never gives Lab access, a tier or a role.",
+    "intro": "Members you invite into the referral program. Each gets an Ambassador badge, a referral link and a small dashboard, and can host one group Room as its moderator, nothing more. Being an Ambassador never gives Lab access, a tier or a role.",
     "add": "Add an Ambassador",
     "hosts": "Hosts (optional)",
-    "noSpace": "No Space",
+    "noSpace": "No Room",
     "none": "No Ambassadors yet.",
     "hostsSpace": "hosts {{space}}",
     "removeLabel": "Remove {{name}} from the Ambassador program"
@@ -1682,8 +2277,8 @@
         "description": "Upcoming events from the community."
       },
       "community": {
-        "label": "A Space for Every One",
-        "description": "The community's Spaces."
+        "label": "A Room for Every One",
+        "description": "The community's Rooms."
       },
       "preview": {
         "label": "A look inside",
@@ -1715,5 +2310,98 @@
       },
       "ownPreview": "No custom header yet: the front site shows its own."
     }
+  },
+  "Chapters": {
+    "title": "Chapters",
+    "intro": "Local chapters of the Collective, each with its own site on the same app and database. Set each one up, open it when it has founding members, pick which pages its site shows and its Coordinators. Coordinators edit their chapter’s description and cover, and moderate its Space while they coordinate it.",
+    "off": "Chapters are switched off, so only you can see them.",
+    "addChapter": "Add chapter",
+    "addTitle": "Add a chapter",
+    "editTitle": "Edit the {{name}} chapter",
+    "formDescription": "The subdomain is the chapter’s own address. Its Space holds the chapter’s posts and events. Times on its site show in its time zone, and it opens in its language until a visitor picks one.",
+    "name": "Name",
+    "slug": "Subdomain",
+    "description": "Description",
+    "space": "Chapter Space",
+    "noSpace": "No Space yet",
+    "spaceHint": "Coordinators become moderators of this Space, so they can pin posts and create its events.",
+    "save": "Save",
+    "add": "Add chapter",
+    "listLabel": "Chapters in order",
+    "memberCount_one": "{{n}} member",
+    "memberCount_other": "{{n}} members",
+    "linkedSpace": "Space: {{name}}",
+    "noSpaceYet": "No Space yet",
+    "moveUp": "Move {{name}} up",
+    "moveDown": "Move {{name}} down",
+    "edit": "Edit",
+    "editLabel": "Edit the {{name}} chapter",
+    "remove": "Remove",
+    "removeLabel": "Remove the {{name}} chapter",
+    "removeConfirm": "Remove the {{name}} chapter? Its members and coordinators are let go, and its Space and events stay.",
+    "removeYes": "Yes, remove it",
+    "coordinators": "Coordinators",
+    "noCoordinators": "No coordinators yet.",
+    "coordinatorsOf": "Coordinators of the {{name}} chapter",
+    "aMember": "A member",
+    "removeCoordinator": "Remove {{name}} as coordinator",
+    "addCoordinator": "Add a coordinator",
+    "pickMember": "Pick a member",
+    "makeCoordinator": "Make coordinator",
+    "area": "Area",
+    "timeZone": "Time zone",
+    "language": "Language",
+    "open": "Open",
+    "openHint": "Closed chapters show only to you and their coordinators. Open it once it has founding members.",
+    "guestPreview": "Guest preview",
+    "guestPreviewHint": "Visitors who aren’t signed in can look around its site (with the Guest preview module on). They can’t post, comment or join anything, and every join button goes to the public site’s sign-up.",
+    "pages": "Pages on its site ({{on}} of {{all}})",
+    "pagesHint": "A page shows on the chapter’s site when it’s on here and on in Modules. Rough Cuts and Challenges live on the festival site.",
+    "pagesOf": "Pages on the {{name}} chapter’s site",
+    "isOpen": "Open",
+    "isClosed": "Closed",
+    "guestsOn": "Guests can look around",
+    "guestsOff": "Members only",
+    "previewHere": "Preview here",
+    "guestModuleOff": "Guest preview is switched off, so guests see each chapter’s front page only.",
+    "roomsTitle": "Rooms for chapters",
+    "roomsIntro": "New chapters get their own Room. Chapters made before that have none yet: check which ones, then create their Rooms. Chapters that already have a Room, and archived chapters, are left as they are.",
+    "roomsCheck": "Check chapters without a Room",
+    "roomsNone": "Every live chapter has a Room.",
+    "roomsWould_one": "{{n}} Room would be created:",
+    "roomsWould_other": "{{n}} Rooms would be created:",
+    "roomsListLabel": "Rooms to create",
+    "roomsLine": "{{name}}: {{moderators}} moderators, {{members}} members",
+    "roomsConfirm_one": "Create {{n}} Room",
+    "roomsConfirm_other": "Create {{n}} Rooms",
+    "roomsDone_one": "Created {{n}} Room.",
+    "roomsDone_other": "Created {{n}} Rooms.",
+    "roomsPreviewOnly": "Rooms are created by the data service. The preview only lists them.",
+    "coverButton": "Cover",
+    "pictureButton": "Picture",
+    "subdomainLive": "Subdomain connected",
+    "subdomainNotYet": "Subdomain not connected yet"
+  },
+  "EmailSendersCard": {
+    "title": "Email senders",
+    "intro": "Emails sent by each sender today ({{day}}, New York time) and this month, against each plan’s limit. Brevo sends first; the fallbacks send only when Brevo can’t.",
+    "senders": "Senders",
+    "primary": "main sender",
+    "fallback": "fallback",
+    "connected": "Connected",
+    "notConnected": "Not connected",
+    "off": "Off / not connected",
+    "exact": "exact count",
+    "approx": "approximate",
+    "today": "Today",
+    "thisMonth": "This month",
+    "ofLimit": "{{sent}} of {{limit}}",
+    "sentOnly": "{{sent}} sent",
+    "fallbackSends": "Sent by a fallback instead of Brevo",
+    "todayMonth": "{{day}} today, {{month}} this month",
+    "notSent": "Not sent today",
+    "notSentCounts": "{{failed}} refused, {{waiting}} tries still waiting, {{notConfigured}} with no sender set up",
+    "howCounted": "How these are counted",
+    "countingSince": "Counting since {{day}}."
   }
 }

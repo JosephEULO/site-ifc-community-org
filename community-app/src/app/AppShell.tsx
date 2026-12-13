@@ -4,23 +4,26 @@ import { m } from 'motion/react';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router';
 import { useViewer } from '@/core/auth/useViewer';
-import { activeModuleId, visibleModules, type FeatureModule } from '@/core/modules/registry';
-import { ButtonLink, Icon, IfcLogo, QuietBoundary, Skeleton } from '@/design-system';
+import { activeModuleId, menuModules, type FeatureModule } from '@/core/modules/registry';
+import { ButtonAnchor, ButtonLink, Icon, IfcLogo, QuietBoundary, Skeleton } from '@/design-system';
+import { navIcon } from './navIcon';
 import { BACKEND } from '@/core/api/backend';
 import { AccountMenu, SessionSync } from '@/features/account/SessionSync';
 import { AccountSwitcher } from './AccountSwitcher';
 import { ThemeController, useTheme } from '@/core/settings/useTheme';
 import { LayoutController, useLayout } from '@/core/layout';
+import { MobileLayoutController } from '@/core/layout/mobileV2';
+import { AccentController } from '@/core/settings/accent';
 import { CalmNav } from './CalmNav';
 import { StudioNav } from './studio/StudioSidebar';
 import { StudioTopBar } from './studio/StudioTopBar';
 import { ChatDock } from '@/features/support/ChatDock';
+import { DockedChats } from '@/features/support/DockedChats';
 import { OnlinePresence } from '@/features/community/OnlinePresence';
 import { NotificationBell } from '@/features/notifications/NotificationBell';
 import { LiveNowBar } from '@/features/live/LiveParts';
 import { LocationPrompt } from '@/features/location/LocationPrompt';
 import { LiveStatusSync } from '@/features/live/LiveStatusSync';
-import { BuildInfo } from './BuildInfo';
 import { LanguageSync } from '@/features/languages/LanguageSync';
 import { LanguagePicker } from '@/features/languages/LanguagePicker';
 import { ModuleSync } from '@/features/account/ModuleSync';
@@ -29,8 +32,16 @@ import { ServiceSync } from '@/features/services/ServiceSync';
 import { OutreachSync } from '@/features/outreach/OutreachSync';
 import { SiteFooter } from '@/features/outreach/SiteFooter';
 import { FooterPolicyLinks } from '@/features/legal/LegalLinks';
+import { LastPageTracker } from '@/features/support/LastPageTracker';
 import { useT } from '@/core/i18n';
 import { useNavLabels } from './navLabels';
+import { useSession } from '@/core/auth/session';
+import { ViewAsBanner, ViewAsSync } from './ViewAs';
+import { MaintenanceBanner } from './MaintenanceBanner';
+import { SessionExpiredRedirect } from './SessionExpiredRedirect';
+import { PendingCheckInRedirect } from '@/features/engagement/pendingCheckIn';
+import { ChapterSiteGate, useChapterSite } from '@/features/chapters/ChapterSite';
+import { onboardingUrl } from '@/core/chapters/site';
 
 const SITE_NAME = 'Indie Film Collective';
 
@@ -38,6 +49,7 @@ const SITE_NAME = 'Indie Film Collective';
  * After each page change: name the browser tab after the page's heading, and move keyboard and
  * screen-reader focus to that heading so the new page is announced (not on the first load).
  * Pages can load their data a moment later, so this waits briefly for the heading.
+ * The heading is marked data-page-focus so it shows no focus ring (it is not something to press).
  */
 export function announcePage(moveFocus: boolean) {
   let tries = 0;
@@ -51,6 +63,9 @@ export function announcePage(moveFocus: boolean) {
       const typing = !!active?.closest('#main') && active.matches('input, textarea, select, [contenteditable]:not([contenteditable="false"])');
       if (moveFocus && !typing) {
         if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1');
+        // The heading only takes focus so screen readers announce the new page. It is not a
+        // control, so it gets no focus ring (styles.css); buttons and links keep theirs.
+        heading.setAttribute('data-page-focus', '');
         heading.focus({ preventScroll: true });
       }
       return;
@@ -77,6 +92,7 @@ function PageLoading() {
  * The Indie Film Collective logo (Joey's clapper artwork), linking home. It is a tall, stacked logo, so it is sized by
  * height. Its white words need a dark background: the Studio side menu is always dark, so it shows there on either
  * theme; elsewhere the light theme keeps his light-background logo, which is wide and sized by width.
+ * With the logo_hover switch on, the dark logo claps like the front site's when a mouse moves onto it (see IfcLogo).
  */
 function Wordmark({ size = 'sidebar', small = false, alwaysDark = false }: { size?: 'sidebar' | 'header'; small?: boolean; alwaysDark?: boolean }) {
   const { theme } = useTheme();
@@ -86,6 +102,7 @@ function Wordmark({ size = 'sidebar', small = false, alwaysDark = false }: { siz
     <Link to="/" aria-label={t('Wordmark.home')} className="group block">
       <IfcLogo
         onLight={onLight}
+        hoverClap
         className={clsx(
           'block max-w-full transition-opacity duration-200 group-hover:opacity-90',
           // Centred over the side menu (Joey, Nov 17: "Center the logo over the Menu Column").
@@ -118,7 +135,7 @@ function NavItem({ module, active, compact = false, dense = false, onNavigate }:
       {active && !compact && (
         <m.span layoutId={dense ? undefined : 'nav-active'} className={clsx('absolute start-0 w-0.5 bg-tungsten', 'inset-y-1.5')} />
       )}
-      <Icon name={module.icon} className={clsx('size-5 shrink-0', active && 'text-tungsten')} />
+      <Icon name={navIcon(module)} className={clsx('size-5 shrink-0', active && 'text-tungsten')} />
       <span className="min-w-0 break-words">{compact ? names.shortLabel(module) : names.label(module)}</span>
       {module.status === 'coming-soon' && !compact && (
         <span className="ms-auto shrink-0 border border-line px-1.5 py-px text-[9px] tracking-[0.14em] text-muted">{t('Nav.soon')}</span>
@@ -140,7 +157,15 @@ function DemoBanner() {
 export function AppShell() {
   const { t } = useT('app');
   const { viewer } = useViewer();
-  const modules = visibleModules(viewer);
+  useSession((s) => s.storeVersion); // re-read the menu after the Super Admin flips a switch
+  const layout = useLayout();
+  const calm = layout === 'calm';
+  const studio = layout === 'studio';
+  const site = useChapterSite();
+  // The header's menu carries the Admin link in the Studio layout (UserMenu) and on the live site (AccountMenu); the
+  // preview's account switcher outside Studio doesn't, so Admin stays in the main menu there. On a chapter's site the
+  // chapter's own page switches count too.
+  const modules = menuModules(viewer, studio || BACKEND !== 'mock', site.slug ? site.chapter : null);
   // Four tabs plus More; if a tab module is switched off, the next module moves up.
   const ordered = [...modules.filter((m) => m.mobileTab), ...modules.filter((m) => !m.mobileTab)];
   const tabs = ordered.slice(0, 4);
@@ -148,9 +173,6 @@ export function AppShell() {
   const location = useLocation();
   const activeId = activeModuleId(location.pathname, modules);
   const [moreOpen, setMoreOpen] = useState(false);
-  const layout = useLayout();
-  const calm = layout === 'calm';
-  const studio = layout === 'studio';
 
   const firstPage = useRef(true);
   useEffect(() => {
@@ -164,6 +186,8 @@ export function AppShell() {
     <div className="min-h-dvh bg-ink text-text">
       <ThemeController />
       <LayoutController />
+      <AccentController />
+      <MobileLayoutController />
       <QuietBoundary name="SessionSync"><SessionSync /></QuietBoundary>
       <QuietBoundary name="LiveStatusSync"><LiveStatusSync /></QuietBoundary>
       <QuietBoundary name="ModuleSync"><ModuleSync /></QuietBoundary>
@@ -171,26 +195,33 @@ export function AppShell() {
       <QuietBoundary name="LanguageSync"><LanguageSync /></QuietBoundary>
       <QuietBoundary name="ServiceSync"><ServiceSync /></QuietBoundary>
       <QuietBoundary name="OutreachSync"><OutreachSync /></QuietBoundary>
+      <QuietBoundary name="LastPageTracker"><LastPageTracker /></QuietBoundary>
+      <QuietBoundary name="PendingCheckIn"><PendingCheckInRedirect /></QuietBoundary>
+      {/* Audit M3: a session that has ended sends the member to Sign in once, with a note there. */}
+      <QuietBoundary name="SessionExpired"><SessionExpiredRedirect /></QuietBoundary>
+      <QuietBoundary name="ViewAsSync"><ViewAsSync /></QuietBoundary>
       <a href="#main" className="sr-only z-[70] rounded-[var(--radius-card)] bg-tungsten px-4 py-2 text-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
         {t('AppShell.skip')}
       </a>
+      {/* View as a member level: the gold bar pinned above every page while a Super Admin views the site as a level. */}
+      <QuietBoundary name="ViewAsBanner"><ViewAsBanner /></QuietBoundary>
+      {/* The maintenance write-pause: "Back soon", read-only, while the data service refuses changes. */}
+      <QuietBoundary name="MaintenanceBanner"><MaintenanceBanner /></QuietBoundary>
       {BACKEND === 'mock' && <DemoBanner />}
       <div className={clsx('mx-auto flex', studio ? 'max-w-[1600px]' : 'max-w-[1400px]')}>
         {/* Desktop sidebar */}
         {studio ? (
-          <aside aria-label={t('AppShell.siteNavigation')} className="sticky top-0 hidden h-dvh w-[216px] shrink-0 flex-col gap-6 overflow-y-auto overscroll-contain border-r border-line bg-[#0b0b0c] px-3 pb-6 pt-5 lg:flex">
-            <div className="px-1"><Wordmark alwaysDark /></div>
+          <aside aria-label={t('AppShell.siteNavigation')} className="sticky top-[var(--view-as-h,0px)] hidden h-[calc(100dvh_-_var(--view-as-h,0px))] w-[216px] shrink-0 flex-col gap-6 overflow-y-auto overscroll-contain border-r border-line bg-sidebar px-3 pb-6 pt-5 lg:flex">
+            <div className="px-1"><Wordmark /></div>
             <StudioNav modules={modules} activeId={activeId} />
-            <BuildInfo className="mt-auto" />
           </aside>
         ) : calm ? (
-          <aside aria-label={t('AppShell.siteNavigation')} className="sticky top-0 hidden h-dvh w-[200px] shrink-0 flex-col gap-7 overflow-y-auto overscroll-contain border-r border-line/60 bg-ink px-3 py-6 lg:flex">
+          <aside aria-label={t('AppShell.siteNavigation')} className="sticky top-[var(--view-as-h,0px)] hidden h-[calc(100dvh_-_var(--view-as-h,0px))] w-[200px] shrink-0 flex-col gap-7 overflow-y-auto overscroll-contain border-r border-line/60 bg-ink px-3 py-6 lg:flex">
             <div className="px-3"><Wordmark small /></div>
             <CalmNav modules={modules} activeId={activeId} />
-            <BuildInfo className="mt-auto" />
           </aside>
         ) : (
-          <aside aria-label={t('AppShell.siteNavigation')} className="sticky top-0 hidden h-dvh w-52 shrink-0 flex-col gap-8 border-r border-line bg-ink px-4 py-6 lg:flex">
+          <aside aria-label={t('AppShell.siteNavigation')} className="sticky top-[var(--view-as-h,0px)] hidden h-[calc(100dvh_-_var(--view-as-h,0px))] w-52 shrink-0 flex-col gap-8 border-r border-line bg-ink px-4 py-6 lg:flex">
             <Wordmark />
             <nav aria-label={t('AppShell.main')} className="flex flex-col gap-0.5">
               {modules.map((m) => <NavItem key={m.id} module={m} active={m.id === activeId} />)}
@@ -198,18 +229,19 @@ export function AppShell() {
             <p className="mt-auto px-3 text-xs leading-relaxed text-muted">
               {t('AppShell.tagline')}
             </p>
-            <BuildInfo className="-mt-6" />
           </aside>
         )}
 
         <div className="min-w-0 flex-1">
           {studio ? <QuietBoundary name="StudioTopBar"><StudioTopBar logo={<Wordmark size="header" />} /></QuietBoundary> : (
-          <header className={clsx('sticky top-0 z-40 flex items-center justify-between gap-4 bg-ink/85 px-4 backdrop-blur-md sm:px-6', calm ? 'border-b border-line/60 py-2' : 'border-b border-line py-3')}>
+          <header className={clsx('sticky top-[var(--view-as-h,0px)] z-40 flex items-center justify-between gap-4 bg-ink/85 px-4 backdrop-blur-md sm:px-6', calm ? 'border-b border-line/60 py-2' : 'border-b border-line py-3')}>
             <div className="lg:hidden"><Wordmark size="header" /></div>
             <div className="hidden lg:block" />
             <div className="flex items-center gap-3">
               {!viewer.member && <Link to="/sign-in" className="label-caps hidden text-muted hover:text-tungsten md:inline">{t('AppShell.signIn')}</Link>}
-              {!viewer.member && <ButtonLink to="/join" className="hidden px-4 py-2.5 sm:inline-flex">{t('AppShell.joinFree')}</ButtonLink>}
+              {!viewer.member && (site.slug
+                ? <ButtonAnchor href={onboardingUrl(site.slug)} className="hidden px-4 py-2.5 sm:inline-flex">{t('AppShell.joinFree')}</ButtonAnchor>
+                : <ButtonLink to="/join" className="hidden px-4 py-2.5 sm:inline-flex">{t('AppShell.joinFree')}</ButtonLink>)}
               {viewer.member && !calm && (
                 <Link to={`/members/${viewer.member.handle}`} className="label-caps hidden text-muted hover:text-tungsten md:inline">{t('AppShell.myProfile')}</Link>
               )}
@@ -230,7 +262,7 @@ export function AppShell() {
               <QuietBoundary name="LocationPrompt"><LocationPrompt /></QuietBoundary>
               <QuietBoundary name="LiveNowBar"><LiveNowBar /></QuietBoundary>
               <Suspense fallback={<PageLoading />}>
-                <Outlet />
+                <ChapterSiteGate><Outlet /></ChapterSiteGate>
               </Suspense>
               <QuietBoundary name="SiteFooter"><SiteFooter /></QuietBoundary>
             </m.div>
@@ -244,6 +276,7 @@ export function AppShell() {
       </div>
 
       <QuietBoundary name="ChatDock"><ChatDock /></QuietBoundary>
+      <QuietBoundary name="DockedChats"><DockedChats /></QuietBoundary>
       <QuietBoundary name="OnlinePresence"><OnlinePresence /></QuietBoundary>
 
       {/* Mobile tab bar */}
@@ -263,7 +296,7 @@ export function AppShell() {
                 <Dialog.Description className="sr-only">{t('AppShell.moreDescription')}</Dialog.Description>
                 {studio ? (
                   <div className="-mx-1 min-h-0 overflow-y-auto overscroll-contain px-1 pb-2">
-                    <StudioNav modules={overflow} activeId={activeId} label={t('AppShell.moreSections')} onNavigate={() => setMoreOpen(false)} />
+                    <StudioNav modules={overflow} activeId={activeId} label={t('AppShell.moreSections')} onNavigate={() => setMoreOpen(false)} variant="phone" />
                   </div>
                 ) : calm ? (
                   <div className="-mx-1 min-h-0 overflow-y-auto overscroll-contain px-1 pb-2">
@@ -274,7 +307,6 @@ export function AppShell() {
                     {overflow.map((m) => <NavItem key={m.id} module={m} active={m.id === activeId} dense onNavigate={() => setMoreOpen(false)} />)}
                   </nav>
                 )}
-                <BuildInfo className="mt-1 shrink-0 border-t border-line/60 pt-2" />
               </Dialog.Content>
             </Dialog.Portal>
           </Dialog.Root>

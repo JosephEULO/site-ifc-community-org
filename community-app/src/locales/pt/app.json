@@ -35,6 +35,22 @@
     "signInScreens": "Telas de login",
     "signInScreensHint": "Como fica o login no site real"
   },
+  "ViewAs": {
+    "menuLabel": "Ver como",
+    "visitor": "Visitante (sem sessão)",
+    "choose": "Escolha uma visualização",
+    "stop": "Parar de ver como {{level}}",
+    "banner": "Vendo como {{level}}",
+    "bannerHint": "Só para olhar: as alterações estão desativadas.",
+    "exit": "Sair",
+    "exitLabel": "Sair de Ver como",
+    "region": "Ver como"
+  },
+  "Maintenance": {
+    "banner": "Voltamos em breve",
+    "bannerHint": "O Collective está em modo somente leitura por uma breve manutenção. Você pode navegar; as alterações estão pausadas.",
+    "region": "Manutenção"
+  },
   "BuildInfo": {
     "title": "Detalhes da versão. Toque para copiar.",
     "build": "Versão:",
@@ -50,7 +66,7 @@
   "Modules": {
     "feed": "Início",
     "discover": "Descobrir",
-    "spaces": "Espaços",
+    "spaces": "Salas",
     "lounge": "Lounge",
     "lab": "Indie Film Lab",
     "members": "Membros",
@@ -72,15 +88,18 @@
     "search": "Pesquisar",
     "saved": "Salvos",
     "help": "Ajuda",
-    "admin": "Admin"
+    "report-bug": "Relatar um erro",
+    "admin": "Admin",
+    "chapters": "Capítulos",
+    "crews": "indie crews"
   },
   "ModulesShort": {
     "lab": "Lab"
   },
   "NavGroups": {
     "community": "Comunidade",
-    "create": "Criar e trabalhar",
-    "learn": "Aprender",
+    "create": "Criar e gigs",
+    "learn": "Suba de nível",
     "staff": "Equipe",
     "more": "Mais"
   }

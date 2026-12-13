@@ -1,0 +1,154 @@
+# REHEARSAL deploy (DEV-PROD-001 Phase 2 step 3). Manual only, one commit on main at a time.
+#
+# Deploys the rehearsal copy of the community for the owner's walk-through, all on workers.dev: ifc-data-rehearsal,
+# ifc-media-rehearsal, and ifc-web-rehearsal (the built app as static assets, cloudflare/web-rehearsal/wrangler.jsonc).
+# They run against D1 ifc-community-rehearsal and R2
+# ifc-media-rehearsal (a copy of staging's data, loaded by the coordinator, never by this workflow), and they can send
+# nothing: the data Worker's env.rehearsal sets OUTBOUND "off" (src/outbound.js), has no crons, no email binding and no
+# front-site database. test/rehearsal-config.test.mjs checks all of that, and that this file never migrates or imports.
+#
+# What a run does: checks the given 40-hex sha is exactly the checked-out commit and is on main; refuses while the
+# rehearsal database_id is still the placeholder; runs the app and data Worker tests; builds the app against the
+# rehearsal hosts and refuses if the bundle names a real API, media or Supabase host; deploys the data and media Workers
+# with `--env rehearsal` and the site Worker with its own config; checks /health and the site. There is NO migration,
+# import or d1 execute step (the copy is loaded by restore-d1-rehearsal.yml and prepared by prepare-d1-rehearsal.yml).
+#
+# Secrets: the repository's CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID, read through the "staging" environment as
+# cloudflare-media.yml and cloudflare-data-staging.yml read them (that environment's reviewers gate the run). The token
+# is the "Edit Cloudflare Workers" template plus Cloudflare Images Edit; it has no Pages permission, which is why the
+# site is a Worker with static assets and not a Pages project. Nothing here deploys anything but the three rehearsal
+# Workers (test/rehearsal-config.test.mjs checks every deploy line).
+# Worker secrets are made here once and never printed: AUTH_SECRET (data) and MEDIA_SIGNING_KEY (media). No Brevo,
+# OneSignal, AI or Stripe key is ever set on the rehearsal Workers; even if one were, OUTBOUND "off" removes it.
+name: deploy-rehearsal
+
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: 'Full 40-character commit SHA on main to deploy'
+        required: true
+        type: string
+      oauth_providers:
+        description: 'VITE_OAUTH_PROVIDERS for the rehearsal app: empty (email code and passkeys only) or "google" / "google,facebook" once their callbacks are set up'
+        required: false
+        default: ''
+        type: string
+
+concurrency:
+  group: deploy-rehearsal
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy rehearsal (data, media, site)
+    runs-on: ubuntu-latest
+    environment: staging
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      WRANGLER: npx --yes wrangler@4.165.0
+      SHA: ${{ inputs.sha }}
+      OAUTH: ${{ inputs.oauth_providers }}
+      DATA_URL: https://ifc-data-rehearsal.josepheulo72.workers.dev
+      MEDIA_URL: https://ifc-media-rehearsal.josepheulo72.workers.dev
+      SITE_URL: https://ifc-web-rehearsal.josepheulo72.workers.dev
+    steps:
+      - name: Check the inputs
+        run: |
+          echo "$SHA" | grep -Eq '^[0-9a-f]{40}$' || { echo "::error::inputs.sha must be a full 40-character commit SHA"; exit 1; }
+          echo "$OAUTH" | grep -Eq '^(|google|facebook|google,facebook|facebook,google)$' || { echo "::error::oauth_providers must be empty, google, facebook or google,facebook"; exit 1; }
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.sha }}
+          fetch-depth: 0
+      - name: Check the checked-out commit is that sha and is on main
+        run: |
+          test "$(git rev-parse HEAD)" = "$SHA" || { echo "::error::checked-out commit is not $SHA"; exit 1; }
+          git fetch --no-tags origin main
+          git merge-base --is-ancestor "$SHA" origin/main || { echo "::error::$SHA is not on main"; exit 1; }
+      - name: Refuse while the rehearsal database id is still the placeholder
+        run: |
+          if grep -q '"database_name": "ifc-community-rehearsal", "database_id": "00000000-0000-0000-0000-000000000000"' community-app/cloudflare/data/wrangler.jsonc; then
+            echo "::error::ifc-community-rehearsal database_id is still the placeholder"; exit 1
+          fi
+      - name: Stop if the Cloudflare secrets are missing
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "::error::CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID is not set for the staging environment"; exit 1; }
+
+      - uses: pnpm/action-setup@v5
+        with:
+          version: 10.28.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: community-app/pnpm-lock.yaml
+      - name: App install, types and tests
+        working-directory: community-app
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm typecheck
+          pnpm test
+      - name: Data Worker tests (local runtime and local D1 only)
+        working-directory: community-app/cloudflare/data
+        run: |
+          npm ci
+          npm test
+
+      - name: Build the app against the rehearsal hosts
+        working-directory: community-app
+        env:
+          VITE_BACKEND: cloudflare
+          VITE_DATA_URL: ${{ env.DATA_URL }}
+          VITE_MEDIA_BACKEND: r2
+          VITE_MEDIA_URL: ${{ env.MEDIA_URL }}
+          VITE_OAUTH_PROVIDERS: ${{ inputs.oauth_providers }}
+          VITE_SITE_ENV: rehearsal
+          # Deliberately unset: VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY, VITE_FUNCTIONS_BACKEND, VITE_FUNCTIONS_URL,
+          # VITE_FUNCTIONS_ON_CLOUDFLARE, VITE_PRESENCE_BACKEND, VITE_PRESENCE_URL, VITE_STRIPE_WEBHOOK_BACKEND.
+        run: |
+          pnpm build
+          # The rehearsal app may only call the rehearsal Workers: no Supabase project, no real api./media. host.
+          if grep -rhoE 'https://[a-z0-9]{20}\.supabase\.co' dist | grep -q .; then echo "::error::the bundle names a Supabase project"; exit 1; fi
+          if grep -rhoE 'https://(api|api-staging|api-dev|media)\.theindiefilmcollective\.org' dist | grep -q .; then echo "::error::the bundle names a real API or media host"; exit 1; fi
+          grep -rqF "$DATA_URL" dist || { echo "::error::the bundle does not call $DATA_URL"; exit 1; }
+
+      - name: Deploy ifc-data-rehearsal (no migrations, no crons)
+        working-directory: community-app/cloudflare/data
+        run: $WRANGLER deploy --env rehearsal
+      - name: Make the rehearsal sign-in secret once (never printed)
+        working-directory: community-app/cloudflare/data
+        run: |
+          if $WRANGLER secret list --env rehearsal --format json | grep -q '"AUTH_SECRET"'; then
+            echo "AUTH_SECRET already set"
+          else
+            openssl rand -base64 48 | tr -d '\n' | $WRANGLER secret put AUTH_SECRET --env rehearsal
+          fi
+
+      - name: Deploy ifc-media-rehearsal
+        working-directory: community-app/cloudflare/media
+        run: |
+          $WRANGLER deploy --env rehearsal
+          if ! $WRANGLER secret list --env rehearsal | grep -q '"MEDIA_SIGNING_KEY"'; then
+            openssl rand -base64 48 | tr -d '\n' | $WRANGLER secret put MEDIA_SIGNING_KEY --env rehearsal
+          fi
+
+      - name: Deploy the site (ifc-web-rehearsal, the built app as static assets)
+        working-directory: community-app
+        run: $WRANGLER deploy --config cloudflare/web-rehearsal/wrangler.jsonc
+
+      - name: Check rehearsal health and the site
+        run: |
+          ok=""
+          for _ in 1 2 3 4 5 6; do
+            if curl -fsS "$DATA_URL/health" | grep -q '"ok":true'; then ok=1; break; fi
+            sleep 20
+          done
+          [ -n "$ok" ] || { echo "::error::$DATA_URL did not answer /health"; exit 1; }
+          # A deep link answers with the app (single-page-application), not a 404.
+          curl -fsS "$SITE_URL/sign-in" | grep -qi '<div id="root"' || { echo "::error::$SITE_URL/sign-in did not serve the app"; exit 1; }
+          echo "healthy: $DATA_URL and $SITE_URL"

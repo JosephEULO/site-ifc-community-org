@@ -60,22 +60,22 @@ export function markSpaceRead(claimed: Viewer, spaceId: string): Promise<void> {
 export function saveSpaceTopics(claimed: Viewer, spaceId: string, topics: string[]): Promise<WriteResult<string[]>> {
   const v = trusted(claimed);
   const space = spaceStore.byId(spaceId);
-  if (!space) return fail('That Space isn’t here.');
-  if (!canModerateInSpace(v, space)) return fail('Only the team or this Space’s moderators can set its topics.');
+  if (!space) return fail('That Room isn’t here.');
+  if (!canModerateInSpace(v, space)) return fail('Only the team or this Room’s moderators can set its topics.');
   const cleaned = cleanTopics(topics);
-  if (cleaned.length > TOPIC_LIMIT) return fail('A Space can have up to 5 topics.');
+  if (cleaned.length > TOPIC_LIMIT) return fail('A Room can have up to 5 topics.');
   saveSpacesDirState({ topics: { ...spacesDirState().topics, [spaceId]: cleaned } });
   return ok(cleaned);
 }
 
 export function saveFeaturedSpaces(claimed: Viewer, spaceIds: string[]): Promise<WriteResult<void>> {
   const v = trusted(claimed);
-  if (!canModerate(v)) return fail('Only the team can pick featured Spaces.');
+  if (!canModerate(v)) return fail('Only the team can pick featured Rooms.');
   const picked = [...new Set(spaceIds)];
-  if (picked.length > FEATURED_LIMIT) return fail('Feature up to 8 Spaces.');
-  if (picked.some((id) => { const s = spaceStore.byId(id); return !s || s.slug === 'lab' || s.id === 'space-collective'; })) return fail('Only Spaces (not the Lounge or the Lab) can be featured.');
+  if (picked.length > FEATURED_LIMIT) return fail('Feature up to 8 Rooms.');
+  if (picked.some((id) => { const s = spaceStore.byId(id); return !s || s.slug === 'lab' || s.id === 'space-collective'; })) return fail('Only Rooms (not the Lounge or the Lab) can be featured.');
   saveSpacesDirState({ featured: picked });
-  adminStore.log({ actorId: v.member!.id, area: 'space', summary: 'Changed featured Spaces', detail: `${picked.length} featured` });
+  adminStore.log({ actorId: v.member!.id, area: 'space', summary: 'Changed featured Rooms', detail: `${picked.length} featured` });
   return ok(undefined);
 }
 
@@ -88,14 +88,14 @@ const toRequest = (r: ReturnType<typeof spacesDirState>['requests'][number]): Sp
 export function requestSpace(claimed: Viewer, input: SpaceRequestInput): Promise<WriteResult<string>> {
   const v = trusted(claimed);
   const me = v.member;
-  if (!me || me.isAi) return fail('Join the Collective to request a Space.');
+  if (!me || me.isAi) return fail('Join the Collective to request a Room.');
   const problems = requestProblems(input);
   if (problems.length) return delay({ ok: false, errors: problems });
   const st = spacesDirState();
   if (st.requests.filter((r) => r.requestedBy === me.id && r.status === 'pending').length >= PENDING_REQUEST_LIMIT) {
     return fail('You have 3 requests waiting already. The team will answer those first.');
   }
-  if (spaceStore.all().some((s) => s.name.toLowerCase() === input.name.trim().toLowerCase())) return fail('A Space with that name already exists.');
+  if (spaceStore.all().some((s) => s.name.toLowerCase() === input.name.trim().toLowerCase())) return fail('A Room with that name already exists.');
   const id = newId('sreq');
   saveSpacesDirState({ requests: [...st.requests, {
     id, requestedBy: me.id, name: input.name.trim(), tagline: input.tagline.trim(), description: input.description.trim(), visibility: input.visibility,
@@ -118,7 +118,7 @@ export function listSpaceRequests(claimed: Viewer): Promise<SpaceRequest[]> {
 
 export async function reviewSpaceRequest(claimed: Viewer, requestId: string, approve: boolean, note: string): Promise<WriteResult<{ status: 'approved' | 'declined'; slug?: string }>> {
   const v = trusted(claimed);
-  if (!isSuperAdmin(v)) return fail('Only the Super Admin answers Space requests.');
+  if (!isSuperAdmin(v)) return fail('Only the Super Admin answers Room requests.');
   if (note.length > 500) return fail('Keep the note to 500 characters.');
   const st = spacesDirState();
   const r = st.requests.find((x) => x.id === requestId);
@@ -127,7 +127,7 @@ export async function reviewSpaceRequest(claimed: Viewer, requestId: string, app
   if (!approve) {
     saveSpacesDirState({ requests: st.requests.map((x) => (x.id === r.id ? { ...x, status: 'declined', note: note.trim() } : x)) });
     notify(r.requestedBy, 'space_request_answer', v.member!.id, '/spaces/requests', 'declined');
-    adminStore.log({ actorId: v.member!.id, area: 'space', summary: 'Declined a Space request', detail: r.name });
+    adminStore.log({ actorId: v.member!.id, area: 'space', summary: 'Declined a Room request', detail: r.name });
     return { ok: true, value: { status: 'declined' } };
   }
   const made = await createSpace(v, { name: r.name, tagline: r.tagline, description: r.description, visibility: r.visibility, moderatorIds: [r.requestedBy], modules: {} });
@@ -148,13 +148,13 @@ const canInviteTo = (v: Viewer, spaceId: string) => {
 
 export function inviteToSpace(claimed: Viewer, spaceId: string, memberId: string, note: string): Promise<WriteResult<string>> {
   const v = trusted(claimed);
-  if (!canInviteTo(v, spaceId)) return fail('Only this Space’s moderators can invite people to it.');
+  if (!canInviteTo(v, spaceId)) return fail('Only this Room’s moderators can invite people to it.');
   const who = store.byId(memberId);
   if (!who || who.isAi || who.deletedAt) return fail('Choose a member to invite.');
-  if (membershipStore.has(memberId, spaceId)) return fail('They’re in this Space already.');
+  if (membershipStore.has(memberId, spaceId)) return fail('They’re in this Room already.');
   if (note.length > 300) return fail('Keep the note to 300 characters.');
   const st = spacesDirState();
-  if (st.invites.some((i) => i.spaceId === spaceId && i.inviteeId === memberId && i.status === 'pending')) return fail('They have an invite to this Space waiting already.');
+  if (st.invites.some((i) => i.spaceId === spaceId && i.inviteeId === memberId && i.status === 'pending')) return fail('They have an invite to this Room waiting already.');
   const id = newId('sinv');
   saveSpacesDirState({ invites: [...st.invites, { id, spaceId, inviteeId: memberId, invitedBy: v.member!.id, note: note.trim(), status: 'pending', createdAt: new Date().toISOString() }] });
   notify(memberId, 'space_invite', v.member!.id, '/spaces/invites', spaceStore.byId(spaceId)?.name);
@@ -185,7 +185,7 @@ export function respondSpaceInvite(claimed: Viewer, inviteId: string, accept: bo
   if (!i) return fail('That invite isn’t here.');
   if (i.status !== 'pending') return fail('That invite has been answered already.');
   const s = spaceStore.byId(i.spaceId);
-  if (!s) return fail('That Space is gone.');
+  if (!s) return fail('That Room is gone.');
   saveSpacesDirState({ invites: st.invites.map((x) => (x.id === i.id ? { ...x, status: accept ? 'accepted' : 'declined' } : x)) });
   if (accept) {
     membershipStore.add(v.member!.id, s.id);

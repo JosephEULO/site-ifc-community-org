@@ -4,9 +4,11 @@
 import { anyone, member } from '../policies.js';
 import { json, readJson, HttpError } from '../http.js';
 import { keyedHash, randomToken, sixDigitCode, pkceChallenge } from '../auth/crypto.js';
-import { authSecret, clientIp, takeRequest, tidy, signInProven, createSession, createHandoff, allowedRedirect, joinIntent, sendCodeEmail, isMemberEmail, MEMBER_EMAIL_SQL } from '../auth/accounts.js';
+import { authSecret, clientIp, takeRequest, tidy, signInProven, createSession, createHandoff, allowedRedirectFor, joinIntent, sendCodeEmail, isMemberEmail, MEMBER_EMAIL_SQL,
+  takeLinkTicket, bindLinkToState, takeLinkState, linkIdentity } from '../auth/accounts.js';
 import { verifyHuman } from '../auth/turnstile.js';
 import { serviceModuleOn } from './services.js';
+import { moduleOn } from '../modules.js';
 import { sha256Hex } from '../actor.js';
 
 const EMAIL = /^[a-z0-9._%+'-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/;
@@ -135,12 +137,15 @@ const stateHash = (secret, provider, state, browser) => keyedHash(secret, 'state
 async function startGoogle({ env, request, url }) {
   const secret = authSecret(env);
   if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET || !env.AUTH_CALLBACK_URL) throw new HttpError(503, 'google_not_set_up');
-  const redirectTo = allowedRedirect(env, url.searchParams.get('redirect_to') || '');
+  const redirectTo = await allowedRedirectFor(env, url.searchParams.get('redirect_to') || '');
   if (!redirectTo) return json({ error: 'bad_redirect' }, 400);
   if (!(await takeRequest(env, 'google_ip', await keyedHash(secret, 'ip', clientIp(request)), LIMITS.oauthPerIpHour))) return json({ result: 'slow_down' }, 429);
+  const linkTo = await linkFromStart(env, 'google', url);
+  if (linkTo === false) return linkExpired(redirectTo);
   const state = randomToken(24), verifier = randomToken(48), nonce = randomToken(24), browser = randomToken(32);
   await env.DB.prepare('insert into oauth_states (state_hash, verifier, nonce, redirect_to, expires_at) values (?1, ?2, ?3, ?4, ?5)')
     .bind(await stateHash(secret, 'google', state, browser), verifier, nonce, redirectTo, iso(STATE_MINUTES * 60e3)).run();
+  if (linkTo) await bindLinkToState(env, 'google', state, linkTo, STATE_MINUTES * 60);
   const g = new URL('https://accounts.google.com/o/oauth2/v2/auth');
   g.search = new URLSearchParams({
     client_id: env.GOOGLE_CLIENT_ID, redirect_uri: env.AUTH_CALLBACK_URL, response_type: 'code',
@@ -164,13 +169,41 @@ const expiredPage = (provider) => new Response('This sign-in link has expired. P
 async function takeState(env, secret, provider, state, request) {
   const browser = browserValue(request, provider);
   if (!browser) return null;
-  return env.DB.prepare('delete from oauth_states where state_hash = ?1 and expires_at > ?2 returning verifier, nonce, redirect_to')
+  const st = await env.DB.prepare('delete from oauth_states where state_hash = ?1 and expires_at > ?2 returning verifier, nonce, redirect_to')
     .bind(await stateHash(secret, provider, state, browser), iso()).first();
+  // Connecting from Settings: the member this sign-in was started for (see linkFromStart), read once.
+  if (st) st.linkTo = await takeLinkState(env, provider, state);
+  return st;
+}
+
+/**
+ * A start address with ?link=<ticket> comes from Settings > Sign-in methods. Answers the member the ticket was made for,
+ * null when there is no ticket (a plain sign-in), or false when the ticket is unknown, used or expired.
+ */
+export async function linkFromStart(env, provider, url) {
+  const ticket = url.searchParams.get('link');
+  if (ticket === null) return null;
+  return (await takeLinkTicket(env, provider, ticket)) ?? false;
+}
+export const linkExpired = (redirectTo) => new Response(null, { status: 302, headers: { Location: redirectTo + '#ifc_error=link_expired', 'Cache-Control': 'no-store' } });
+
+/** Settings > Sign-in methods: the proven identity joins the member who started it, or the reason it can't. */
+export async function finishLink(env, back, provider, who, profileId) {
+  // Switched off between the start and the callback: nothing is connected.
+  if (!(await moduleOn(env, 'signin_linking'))) return back('ifc_error=linking_off');
+  try {
+    await linkIdentity(env, { provider, subject: who.subject, email: who.email, profileId });
+    return back('ifc_linked=' + provider);
+  } catch (e) {
+    if (e instanceof HttpError && ['linked_elsewhere', 'already_connected', 'account_paused'].includes(e.code)) return back('ifc_error=' + e.code);
+    throw e;
+  }
 }
 const backTo = (provider, st) => (frag) => redirectSetting(st.redirect_to + '#' + frag, cookieLine(provider, '', 0));
 
 // From Sign in (no join=1, see joinIntent) an unknown account comes back as ifc_error=no_account, nothing made.
 async function finishOAuth(env, back, provider, who, st) {
+  if (st?.linkTo) return finishLink(env, back, provider, who, st.linkTo);
   try {
     const { profileId, isNew } = await signInProven(env, { provider, ...who, mayCreate: joinIntent(st?.redirect_to) });
     return back('ifc_handoff=' + (await createHandoff(env, profileId, isNew)));
@@ -223,12 +256,15 @@ const fbError = (body) => (body && typeof body.error === 'object' ? { type: body
 async function startFacebook({ env, request, url }) {
   const secret = authSecret(env);
   if (!env.FACEBOOK_APP_ID || !env.FACEBOOK_APP_SECRET || !fbCallbackUrl(env)) throw new HttpError(503, 'facebook_not_set_up');
-  const redirectTo = allowedRedirect(env, url.searchParams.get('redirect_to') || '');
+  const redirectTo = await allowedRedirectFor(env, url.searchParams.get('redirect_to') || '');
   if (!redirectTo) return json({ error: 'bad_redirect' }, 400);
   if (!(await takeRequest(env, 'facebook_ip', await keyedHash(secret, 'ip', clientIp(request)), LIMITS.oauthPerIpHour))) return json({ result: 'slow_down' }, 429);
+  const linkTo = await linkFromStart(env, 'facebook', url);
+  if (linkTo === false) return linkExpired(redirectTo);
   const state = randomToken(24), verifier = randomToken(48), browser = randomToken(32);
   await env.DB.prepare('insert into oauth_states (state_hash, verifier, nonce, redirect_to, expires_at) values (?1, ?2, ?3, ?4, ?5)')
     .bind(await stateHash(secret, 'facebook', state, browser), verifier, '-', redirectTo, iso(STATE_MINUTES * 60e3)).run();
+  if (linkTo) await bindLinkToState(env, 'facebook', state, linkTo, STATE_MINUTES * 60);
   const f = new URL(fbBase(env, 'www.facebook.com') + '/dialog/oauth');
   f.search = new URLSearchParams({
     client_id: env.FACEBOOK_APP_ID, redirect_uri: fbCallbackUrl(env), response_type: 'code', scope: 'email,public_profile',
@@ -264,6 +300,8 @@ async function facebookCallback({ env, url, request }) {
   // Facebook only gives a confirmed email, and none at all if the person declined it or has none.
   // An account needs one (sign-in codes, invites, matching the same person across ways in).
   if (!me.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(me.email)) {
+    // Connecting from Settings needs no email: the member is already known, and the account keeps its own address.
+    if (st.linkTo) return finishLink(env, back, 'facebook', { subject: String(me.id), email: null }, st.linkTo);
     // Say which: the email permission was turned off, or Facebook didn't share an email for this account.
     const pr = await graph('/me/permissions');
     const perms = await pr.json().catch(() => ({}));

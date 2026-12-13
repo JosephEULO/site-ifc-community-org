@@ -7,7 +7,7 @@
  */
 import { store } from '../api/store';
 import { buildViewer } from '../api/mockApi';
-import { spaceStore } from '../api/adminStore';
+import { adminStore, spaceStore } from '../api/adminStore';
 import { LAB_SPACE_ID } from '../api/seed';
 import { isSuperAdmin } from '../permissions';
 import { settingsFor, useSettingsStore } from '../settings/settingsStore';
@@ -17,7 +17,7 @@ import type { Viewer } from '../types';
 import type { MemberCard } from '../collab/types';
 import { guideById, guideByProfile, guideChatOpen, guideIsLive, guideSpaceIds, guideState, memberSeesSpace, type StoredGuide } from './mockGuideState';
 import {
-  type Guide, type GuideChatResult, type GuideLogEntry, type GuideOverview, type GuidePatch, type GuideProfile, type GuideSettingsPatch,
+  type Guide, type GuideChatResult, type GuideLogEntry, type GuideMemory, type GuideMemoryNote, type GuideOverview, type GuidePatch, type GuideProfile, type GuideSettingsPatch,
   guideProblems, guideSettingsProblems, NEW_GUIDE,
 } from './types';
 
@@ -28,13 +28,13 @@ const card = (id: string): MemberCard | null => { const m = store.byId(id); retu
 const isAdmin = (v: Viewer) => isSuperAdmin(v) && !v.member?.isAi;
 const ADMIN_ONLY = 'Only the Super Admin sees the guide’s settings.';
 
-export function resetDemoGuide() { guideState.reset(); }
+export function resetDemoGuide() { guideState.reset(); demoNotes = []; }
 
 const today = () => new Date(new Date().toDateString()).toISOString();
 function asGuide(g: StoredGuide): Guide {
   const lines = guideState.get().log.filter((l) => l.guideId === g.id && l.at >= today());
   return {
-    ...g, aiTagOn: g.aiTagOn !== false, live: guideIsLive(g),
+    ...g, skills: g.skills ?? [], aiTagOn: g.aiTagOn !== false, live: guideIsLive(g),
     today: { posts: lines.filter((l) => l.action === 'post' || l.action === 'comment').length, messages: lines.filter((l) => l.action === 'message').length, chats: lines.filter((l) => l.action === 'chat').length },
   };
 }
@@ -162,3 +162,26 @@ export function chatWithGuide(claimed: Viewer, guideProfileId: string, body: str
 }
 
 export const GUIDE_ADMIN_ONLY = ADMIN_ONLY;
+
+// Guide memory (Joey, Dec 3, 2026). In the preview no AI writes back, so no notes are ever made; the list below is only
+// filled by rememberDemoGuideNote (tests). Kept for this page load only.
+let demoNotes: (GuideMemoryNote & { memberId: string; guideProfileId: string })[] = [];
+let demoNoteId = 0;
+/** Tests only: a note a guide keeps about a member. */
+export function rememberDemoGuideNote(memberId: string, guideProfileId: string, note: string) {
+  demoNotes = [{ id: ++demoNoteId, note, createdAt: new Date(Date.now() + demoNoteId).toISOString(), memberId, guideProfileId }, ...demoNotes];
+}
+/** The notes a guide keeps about you, newest first, and whether the switch is on (shown while it's off too). */
+export function guideMemory(claimed: Viewer, guideProfileId: string): Promise<GuideMemory> {
+  const me = trusted(claimed).member;
+  const notes = me ? demoNotes.filter((n) => n.memberId === me.id && n.guideProfileId === guideProfileId).slice(0, 8) : [];
+  return delay({ on: adminStore.isModuleOn('guide_memory'), notes: notes.map(({ id, note, createdAt }) => ({ id, note, createdAt })) });
+}
+/** Clears one of your notes ({ id }), or all of one guide's notes about you ({ guideProfileId }). */
+export function forgetGuideMemory(claimed: Viewer, target: { id: number } | { guideProfileId: string }): Promise<WriteResult<number>> {
+  const me = trusted(claimed).member;
+  if (!me) return delay({ ok: false, errors: ['Sign in to chat with a guide.'] });
+  const before = demoNotes.length;
+  demoNotes = demoNotes.filter((n) => n.memberId !== me.id || ('id' in target ? n.id !== target.id : n.guideProfileId !== target.guideProfileId));
+  return delay({ ok: true, value: before - demoNotes.length });
+}

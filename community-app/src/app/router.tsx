@@ -11,6 +11,7 @@ import { NotFound } from '@/features/misc/NotFound';
 import { RouteError } from '@/features/misc/RouteError';
 import { ModuleGate } from '@/features/misc/ModuleGate';
 import { ByLayout } from './studio/ByLayout';
+import { ChapterJoinRedirect, ChapterSiteProvider, useChapterSite } from '@/features/chapters/ChapterSite';
 const StudioHome = lazy(() => import('@/features/studio/pages/StudioHome').then((m) => ({ default: m.StudioHome })));
 const StudioLounge = lazy(() => import('@/features/studio/pages/StudioLounge').then((m) => ({ default: m.StudioLounge })));
 const StudioMembers = lazy(() => import('@/features/studio/pages/StudioMembers').then((m) => ({ default: m.StudioMembers })));
@@ -47,9 +48,11 @@ const NotificationsPage = lazy(() => import('@/features/notifications/Notificati
 const ModerationPage = lazy(() => import('@/features/moderation/ModerationPage').then((m) => ({ default: m.ModerationPage })));
 const InvitePage = lazy(() => import('@/features/spaces/InvitePage').then((m) => ({ default: m.InvitePage })));
 const PostPage = lazy(() => import('@/features/feed/PostPage').then((m) => ({ default: m.PostPage })));
+const CheckInPage = lazy(() => import('@/features/engagement/CheckInPage').then((m) => ({ default: m.CheckInPage })));
 const ReferralLanding = lazy(() => import('@/features/billing/ReferralLanding').then((m) => ({ default: m.ReferralLanding })));
 const AmbassadorPage = lazy(() => import('@/features/billing/AmbassadorPage').then((m) => ({ default: m.AmbassadorPage })));
 const HelpPage = lazy(() => import('@/features/support/HelpPage').then((m) => ({ default: m.HelpPage })));
+const ReportBugPage = lazy(() => import('@/features/support/ReportBugPage').then((m) => ({ default: m.ReportBugPage })));
 const SupportTeamPage = lazy(() => import('@/features/support/SupportInbox').then((m) => ({ default: m.SupportTeamPage })));
 const GuideProfilePage = lazy(() => import('@/features/profiles/GuideProfilePage').then((m) => ({ default: m.GuideProfilePage })));
 const MessagesPage = lazy(() => import('@/features/collab/MessagesPage').then((m) => ({ default: m.MessagesPage })));
@@ -62,6 +65,7 @@ const JobsPage = lazy(() => import('@/features/collab/JobsPage').then((m) => ({ 
 const JobPage = lazy(() => import('@/features/collab/JobsPage').then((m) => ({ default: m.JobPage })));
 const FilmsPage = lazy(() => import('@/features/collab/FilmsPage').then((m) => ({ default: m.FilmsPage })));
 const FilmPage = lazy(() => import('@/features/collab/FilmsPage').then((m) => ({ default: m.FilmPage })));
+const RoughCutEventPage = lazy(() => import('@/features/insight/events/RoughCutEventPage').then((m) => ({ default: m.RoughCutEventPage })));
 const AcceptInvitePage = lazy(() => import('@/features/account/AcceptInvitePage').then((m) => ({ default: m.AcceptInvitePage })));
 const LivePage = lazy(() => import('@/features/live/LivePage').then((m) => ({ default: m.LivePage })));
 const MeetingPage = lazy(() => import('@/features/live/MeetingPage').then((m) => ({ default: m.MeetingPage })));
@@ -73,6 +77,17 @@ const FiscalPage = lazy(() => import('@/features/fiscal/FiscalPage').then((m) =>
 const FiscalApplyPage = lazy(() => import('@/features/fiscal/FiscalApplyPage').then((m) => ({ default: m.FiscalApplyPage })));
 const FiscalProjectPage = lazy(() => import('@/features/fiscal/FiscalProjectPage').then((m) => ({ default: m.FiscalProjectPage })));
 const ReportCardPage = lazy(() => import('@/features/reportCard/ReportCardPage').then((m) => ({ default: m.ReportCardPage })));
+const ChaptersPage = lazy(() => import('@/features/chapters/ChaptersPages').then((m) => ({ default: m.ChaptersPage })));
+const ChapterPage = lazy(() => import('@/features/chapters/ChaptersPages').then((m) => ({ default: m.ChapterPage })));
+const CrewsPage = lazy(() => import('@/features/crews/CrewsPage').then((m) => ({ default: m.CrewsPage })));
+const CrewPage = lazy(() => import('@/features/crews/CrewPage').then((m) => ({ default: m.CrewPage })));
+const StartCrewPage = lazy(() => import('@/features/crews/StartCrewPage').then((m) => ({ default: m.StartCrewPage })));
+const ChapterHome = lazy(() => import('@/features/chapters/ChaptersPages').then((m) => ({ default: m.ChapterHome })));
+
+function SiteHome({ home }: { home: React.ReactNode }) {
+  const site = useChapterSite();
+  return site.slug ? <ChapterHome /> : <>{home}</>;
+}
 const PerksPage = lazy(() => import('@/features/perks/PerksPage').then((m) => ({ default: m.PerksPage })));
 const ConnectionsPage = lazy(() => import('@/features/connections/ConnectionsPage').then((m) => ({ default: m.ConnectionsPage })));
 const ReportCardCompanyPage = lazy(() => import('@/features/reportCard/ReportCardCompanyPage').then((m) => ({ default: m.ReportCardCompanyPage })));
@@ -85,12 +100,13 @@ const AdminPage = lazy(() => import('@/features/admin/AdminPage').then((m) => ({
 export const routes: RouteObject[] = [
   {
     path: '/',
-    element: <AppShell />,
+    element: <ChapterSiteProvider><AppShell /></ChapterSiteProvider>,
     // A crash anywhere shows a calm message instead of the raw error (inside the site when the page fails, full page
     // when the shell itself does).
     errorElement: <RouteError />,
     children: [{ errorElement: <RouteError />, children: [
-      { index: true, element: <ByLayout studio={<StudioHome />}><HomePage /></ByLayout> },
+      // On a chapter's site (Nov 20) the home is that chapter's page; elsewhere the community's home.
+      { index: true, element: <SiteHome home={<ByLayout studio={<StudioHome />}><HomePage /></ByLayout>} /> },
       { path: 'spaces', element: <ByLayout studio={<StudioSpaces />}><SpacesPage /></ByLayout> },
       // Links in notifications can't carry ?tab= (the database keeps them to plain paths).
       { path: 'spaces/invites', element: <Navigate to="/spaces?tab=invites" replace /> },
@@ -103,7 +119,8 @@ export const routes: RouteObject[] = [
       { path: 'guides/:handle', element: <GuideProfilePage /> },
       { path: 'me/edit', element: <ProfileEditorPage /> },
       { path: 'members/:handle/edit', element: <ProfileEditorPage /> },
-      { path: 'join', element: <JoinPage /> },
+      // On a chapter's site, joining is the public site's sign-up (Joey, Nov 20).
+      { path: 'join', element: <ChapterJoinRedirect><JoinPage /></ChapterJoinRedirect> },
       { path: 'sign-in', element: <SignInPage /> },
       { path: 'forgot-password', element: <ForgotPasswordPage /> },
       { path: 'reset-password', element: <ResetPasswordPage /> },
@@ -124,11 +141,19 @@ export const routes: RouteObject[] = [
       { path: 'screening', element: <ModuleGate id="screening"><FilmsPage kind="screening" /></ModuleGate> },
       { path: 'screening/:id', element: <ModuleGate id="screening"><FilmPage kind="screening" /></ModuleGate> },
       { path: 'rough-cuts', element: <ModuleGate id="rough_cuts"><FilmsPage kind="rough_cut" /></ModuleGate> },
+      { path: 'rough-cuts/events/:id', element: <ModuleGate id="rough_cuts"><RoughCutEventPage /></ModuleGate> },
       { path: 'rough-cuts/:id', element: <ModuleGate id="rough_cuts"><FilmPage kind="rough_cut" /></ModuleGate> },
       { path: 'talent', element: <ModuleGate id="talent"><ActorsCrewPage /></ModuleGate> },
       { path: 'resources', element: <ModuleGate id="resources"><ResourcesPage /></ModuleGate> },
       // Distributor report card (Builder 3, 2026-11-16): inside the Resource Library; it gates itself like Fiscal Sponsorship.
       { path: 'resources/report-card', element: <ModuleGate id="resources"><ReportCardPage /></ModuleGate> },
+      // Chapters (Joey, Nov 18): the pages gate themselves so the Super Admin can set them up while it's off.
+      { path: 'chapters', element: <ChaptersPage /> },
+      { path: 'chapters/:slug', element: <ChapterPage /> },
+      // Independent Crews (Joey, Dec 2, 2026): the pages gate themselves so the Super Admin can set them up while it's off.
+      { path: 'crews', element: <CrewsPage /> },
+      { path: 'crews/new', element: <StartCrewPage /> },
+      { path: 'crews/:slug', element: <CrewPage /> },
       // Member perks (Builder 3, 2026-11-16): gates itself so the Super Admin can set it up while it's off.
       { path: 'perks', element: <PerksPage /> },
       // Connections (Builder 2, 2026-11-16): your connections, requests received, and requests sent.
@@ -146,11 +171,15 @@ export const routes: RouteObject[] = [
       { path: 'moderation', element: <ModerationPage /> },
       { path: 'invite/:token', element: <InvitePage /> },
       { path: 'r/:token', element: <ReferralLanding /> },
+      // Engagement Tracker (Joey, Nov 30): an in-person event's QR code opens here when scanned with a phone camera.
+      { path: 'check-in/:token', element: <CheckInPage /> },
       { path: 'ambassador', element: <AmbassadorPage /> },
       { path: 'posts/:id', element: <PostPage /> },
       { path: 'admin', element: <AdminPage /> },
       { path: 'admin/spaces', element: <Navigate to="/admin?tab=spaces" replace /> },
       { path: 'help', element: <HelpPage /> },
+      // Report a Bug (Joey, 2026-11-28): gates itself, so the Super Admin can try it while it's off.
+      { path: 'report-bug', element: <ReportBugPage /> },
       { path: 'terms-of-service', element: <TermsOfServicePage /> },
       { path: 'privacy-policy', element: <PrivacyPolicyPage /> },
       { path: 'account-deletion', element: <AccountDeletionPage /> },

@@ -87,7 +87,7 @@ export const DEFAULT_LIVE_SETTINGS: LiveSettings = { cameraHosts: 'same_as_embed
 export const REALTIME_FREE_GB = 1000;
 
 export const CAMERA_HOST_LABELS: Record<CameraHosts, string> = {
-  same_as_embedded: 'Same as embedded Live (the Super Admin, community moderators and a Space’s moderators)',
+  same_as_embedded: 'Same as embedded Live (the Super Admin, community moderators and a Room’s moderators)',
   moderators: 'Community moderators and the Super Admin',
   super_admin: 'Only the Super Admin',
 };

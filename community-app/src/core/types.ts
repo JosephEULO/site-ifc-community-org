@@ -96,6 +96,10 @@ export interface Member {
   handle: string;
   displayName: string;
   pronouns?: string;
+  /** Their own short title for the banner v2's meta line ("Founder & Community Dir"); up to 40 characters. Data service only. */
+  title?: string;
+  /** The year the banner v2 says they've been a member since (migration 0042), set only by the Super Admin; else the join year. */
+  memberSinceYear?: number;
   location: string;
   bio: string;
   avatar: MockStill;
@@ -125,6 +129,8 @@ export interface Member {
   hero?: HeroSlider;
   /** Draw the profile picture over the banner (Admin tab, Joey 2026-11-12). Unset means on. */
   showAvatar?: boolean;
+  /** Moderates at least one Room, so other staff can't edit their profile (Joey, Nov 27). Only on full profiles. */
+  moderatesRoom?: boolean;
   /** An AI account (the community guide, plan 2l). It holds no role and can never decide or join the Lab. */
   isAi?: boolean;
   /** Website, portfolio, IMDb and social links (Joey, 2026-11-14). */
@@ -145,6 +151,10 @@ export interface Member {
   activeScore?: number;
   /** Sample content from Joey's mockups (Demo Content module, 2026-11-16): never a real account. */
   isDemo?: boolean;
+  /** Profile banner v2 (migration 0038): how the banner and picture sit. Full profiles on the data service only. */
+  bannerLook?: import('./profileBanner/types').BannerLook;
+  /** Profile banner v2: the badges the banner may show and the featured one. Full profiles on the data service only. */
+  bannerBadges?: import('./profileBanner/types').BannerBadges;
 }
 
 export type MemberAvailability = 'available' | 'open' | 'unavailable';
@@ -169,7 +179,10 @@ export interface Space {
   /** Banner slides (Joey, 2026-11-12). Unset or empty: the cover shows on its own, as before. */
   hero?: HeroSlider;
   /** The Space's switches as the server sent them (live backend). Unset: read the demo settings. */
-  modules?: Partial<Record<'activity' | 'events' | 'members_list' | 'discussions', boolean>>;
+  modules?: Partial<Record<'activity' | 'events' | 'members_list' | 'discussions' | 'welcome' | 'resources' | 'rough_cuts' | 'challenges' | 'casting_jobs' | 'live' | 'room_chat' | 'showcase', boolean>>;
+  /** Room features (Nov 29): the Pinned Welcome its moderators set (null: none), and the job departments for Casting & Jobs. */
+  welcomeBody?: string | null;
+  jobDepartments?: string[];
   /** Draw the Space picture over the banner (Admin tab, Joey 2026-11-12). Unset means on. */
   showAvatar?: boolean;
   /** Sample content (Demo Content module). */
@@ -219,6 +232,8 @@ export interface Comment {
   editedAt?: string;
   /** Hidden by a moderator or the super-admin: gone for members, kept so it can be restored. */
   hiddenAt?: string;
+  /** Member ids who reacted, by reaction (the comment_reactions module). */
+  reactedBy?: Partial<Record<ReactionKey, string[]>>;
 }
 
 export interface Post {
@@ -284,7 +299,15 @@ export type NotificationKind = 'mention' | 'reply' | 'reaction' | 'report_outcom
   // Connections (Joey's build queue, 2026-11-16): someone asked to connect, and someone said yes.
   | 'connection_request' | 'connection_accepted'
   // To the Super Admin: Cloudflare Realtime video reached the warning point of the monthly cap (2026-11-16).
-  | 'usage_alert';
+  | 'usage_alert'
+  // Independent Crews (Dec 2, 2026): detail is approved, declined, invite, request, request_accepted, request_declined,
+  // invite_accepted or producer; the link is the crew's page (/crews/<slug>).
+  | 'crew'
+  // Chapter auto-join (Dec 13, 2026): you were placed in a chapter; detail is its name, the link the Chapters page.
+  | 'chapter_joined'
+  // Chapter leadership (Dec 13, 2026): a leadership call (detail producer or others), and an application's answer or a
+  // term's reminder (detail approved:<role>, declined:<role> or renew:<role>:<date>).
+  | 'chapter_call' | 'chapter_role' | 'chapter_meetup';
 
 export interface AppNotification {
   id: string;
@@ -404,6 +427,35 @@ export interface ProjectPreview {
   hero?: HeroSlider;
   /** Sample content (Demo Content module). */
   isDemo?: boolean;
+  /** Image, banner, video and the rest (project_details switch, Joey 2026-11-28). Unset: none added, or the switch is off. */
+  details?: ProjectDetails;
+}
+
+/** A project's pay type and budget range: never an exact figure (Joey, 2026-11-28). */
+export type ProjectPayType = '' | 'paid' | 'deferred' | 'sweat_equity';
+export type ProjectBudget = '' | 'micro' | 'low' | 'mid';
+
+/**
+ * A project's optional details (project_details switch, Joey 2026-11-28: "Allow an Image and banner upload, and a video
+ * embed link on the Create a Project workflow", then "Add all of them"). image and banner are stored post-image paths
+ * (shown through signed links); lookbook is a PDF in project-files.
+ */
+export interface ProjectDetails {
+  image: string | null;
+  banner: string | null;
+  videoUrl: string;
+  logline: string;
+  synopsis: string;
+  /** YYYY-MM, or empty. */
+  shootMonth: string;
+  /** Free words, like "Shoot March 3 to 8". */
+  timeline: string;
+  payType: ProjectPayType;
+  budgetRange: ProjectBudget;
+  lookbook: { path: string; name: string } | null;
+  productionCompany: string;
+  websiteUrl: string;
+  festivals: string[];
 }
 
 export type ApplicationStatus =

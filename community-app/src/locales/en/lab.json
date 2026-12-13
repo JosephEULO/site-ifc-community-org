@@ -3,6 +3,7 @@
     "apply": "Apply to Join Indie Film Lab",
     "freeFirst": "Free Collective membership comes first, then your Lab application.",
     "member": "You're a Lab member",
+    "staff": "You run the Lab",
     "pendingTitle": "Application pending review",
     "pendingBody": "Joseph reviews every application personally. While it's pending you can explore the public preview, but Lab discussions stay closed until you're approved.",
     "view": "View your application",
@@ -13,8 +14,8 @@
     "details": "See the details"
   },
   "LabPage": {
-    "eyebrow": "A Space inside the Indie Film Collective",
-    "intro": "An open workshop for independent storytellers: craft, psychology, and the business of making things without waiting for permission. Shoot with what you got, alongside people who will help you make it better.",
+    "eyebrow": "A Room inside the Indie Film Collective",
+    "intro": "An open workshop for independent storytellers: craft, psychology, and the business of making films without waiting for permission. Shoot with what you got, alongside people who will help you make it better.",
     "inviteLinks": "Invite links to apply",
     "insideTitle": "What's inside",
     "inside": {
@@ -23,15 +24,15 @@
         "body": "Small-group sessions on directing, lighting, sound and the business of indie film."
       },
       "challenges": {
-        "title": "Monthly challenges",
+        "title": "Monthly Challenges",
         "body": "Make a complete short from a brief, crewed from the community talent pool."
       },
       "roughCuts": {
-        "title": "Rough Cuts screenings",
+        "title": "Rough Cuts Screenings",
         "body": "Screen works in progress and get structured, respectful feedback."
       },
       "resources": {
-        "title": "Member resources",
+        "title": "Member Resources",
         "body": "Templates, agreements and guides, including the Sweat Equity Agreement."
       }
     },
@@ -70,20 +71,30 @@
       }
     },
     "fromMembers": "From members",
-    "sampleQuotes": "Sample quotes",
     "testimonials": {
       "editor": {
-        "quote": "\"The Rough Cuts notes changed my ending. I finally trusted the quiet scene.\"",
+        "quote": "“The Rough Cuts notes changed my ending. I finally trusted the quiet scene.”",
         "who": "Lab member, editor"
       },
       "director": {
-        "quote": "\"I crewed my first challenge short entirely from people I met here.\"",
+        "quote": "“I crewed my first challenge short entirely from people I met here.”",
         "who": "Lab member, director"
       }
     },
     "discussions": "Lab discussions",
     "share": "Share with Lab members…",
     "closed": "Lab discussions, workshop recordings and challenge submissions are for approved members only."
+  },
+  "LabLook": {
+    "apply": "Apply to Join the Lab",
+    "adminContext": "the Indie Film Lab page",
+    "inviteLinks": "Invite links",
+    "inviteNote": "Only this Room’s moderators and Super Admins can make invite links.",
+    "insideTitle": "What happens in the Lab",
+    "previewsTitle": "Coming up in the Lab",
+    "howTitle": "How membership works",
+    "bannerAlt": "Filmmakers gathered around a camera on a dimly lit set",
+    "goToDiscussions": "Go to Discussions"
   },
   "ApplicationForm": {
     "optional": "optional",
@@ -156,7 +167,7 @@
     },
     "declined": {
       "title": "Your application wasn't accepted this time",
-      "body": "Thank you for applying. You're still a full member of the Collective, with all of its Spaces and events."
+      "body": "Thank you for applying. You're still a full member of the Collective, with all of its Rooms and events."
     },
     "fromJoseph": "Joseph, {{when}}",
     "sent": "Sent {{when}}",
@@ -177,7 +188,7 @@
     "yourTitle": "Your Lab Application",
     "intro": "Every application is read and decided by Joseph personally. Sending one never opens the Lab by itself.",
     "signInTitle": "Start with a free Collective profile",
-    "signInBody": "Indie Film Lab is a Space inside the Indie Film Collective, so you apply with your Collective profile. It takes a couple of minutes and costs nothing.",
+    "signInBody": "Indie Film Lab is a Room inside the Indie Film Collective, so you apply with your Collective profile. It takes a couple of minutes and costs nothing.",
     "join": "Join the Collective",
     "backToLab": "Back to the Lab preview",
     "closedTitle": "Applications are paused right now",

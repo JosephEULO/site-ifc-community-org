@@ -4,7 +4,7 @@
  * made to sit in web pages). The real site asks public.service_config(); the preview answers from its own switches.
  */
 import { BACKEND } from '../api/backend';
-import { adminStore } from '../api/adminStore';
+import { adminStore, type CommunityModuleId } from '../api/adminStore';
 import { supabase } from '../api/supabaseClient';
 import { serviceConfigFromDataService } from './cloudflareConfig';
 import { demoSavedKeyNames } from '../apiKeys/demoSaved';
@@ -47,6 +47,21 @@ const demoReady = (id: ServiceModuleId) => adminStore.isModuleOn(id) && SERVICE_
 
 let cached: ServiceConfig = SERVICES_OFF;
 
+/**
+ * Grouped menu (code check M2): on the live site the services come from the server's config, not the module switches,
+ * so a service whose group is switched off (Sign-in & safety: Turnstile; Outreach & analytics: PostHog, Web Analytics;
+ * Meetups: Realtime video) is turned off here too. Nothing changes while Grouped menu is off.
+ */
+export function withGroups(config: ServiceConfig): ServiceConfig {
+  const allows = (id: CommunityModuleId) => adminStore.groupAllows(id);
+  return {
+    turnstile: allows('turnstile') ? config.turnstile : { on: false, siteKey: null },
+    posthog: allows('posthog') ? config.posthog : { ...config.posthog, on: false },
+    realtime: allows('realtime_video') ? config.realtime : { on: false },
+    webAnalytics: allows('web_analytics') ? config.webAnalytics : { ...config.webAnalytics, on: false },
+  };
+}
+
 /** The last answer, for code that can't wait (the sign-in calls read Turnstile's state from here). */
 export const currentServiceConfig = (): ServiceConfig => cached;
 
@@ -57,7 +72,7 @@ export async function loadServiceConfig(): Promise<ServiceConfig> {
     return cached;
   }
   const { data, error } = BACKEND === 'cloudflare' ? await serviceConfigFromDataService() : await supabase().rpc('service_config');
-  cached = error ? SERVICES_OFF : toServiceConfig(data);
+  cached = error ? SERVICES_OFF : withGroups(toServiceConfig(data));
   // The data service doesn't check the "I'm human" answer yet, so on Cloudflare the check stays off until it moves.
   if (BACKEND === 'cloudflare') cached = { ...cached, turnstile: { on: false, siteKey: null } };
   return cached;

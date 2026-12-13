@@ -1,18 +1,23 @@
 import { useQuery } from '@tanstack/react-query';
 import { bannerShade, canManageInvites, getFeed, getSpace, setHomeImage, setHomeImageShade } from '@/core/api';
 import { SpaceInvitesPanel } from '../spaces/SpaceInvites';
-import { isSuperAdmin } from '@/core/permissions';
+import { isSpaceInsider, isSpaceStaffOnly, isSuperAdmin } from '@/core/permissions';
 import { HeroBanner } from '../hero/HeroBanner';
 import { AdminSection, PageAdminPanel } from '../admin/PageAdminPanel';
 import { useRefreshAfterPicture } from '../media/usePictureSaver';
 import { useSiteHeroes, useSiteImages } from '../media/useSiteImages';
 import { LAB_SPACE_ID } from '@/core/api/seed';
 import { useViewer } from '@/core/auth/useViewer';
-import type { ApplicationStatus } from '@/core/types';
-import { ButtonLink, Card, Icon, MockBadge, Pill, Reveal } from '@/design-system';
+import { useSearchParams } from 'react-router';
+import { adminStore } from '@/core/api/adminStore';
+import { useSession } from '@/core/auth/session';
+import { Card, Icon, Reveal, Skeleton } from '@/design-system';
 import { PostCard } from '../feed/PostCard';
 import { SharePrompt } from '../media/SharePrompt';
 import { useT } from '@/core/i18n';
+import { StatusPanel } from './LabStatusPanel';
+import { LabPageCinematic } from './LabPageCinematic';
+import { howSteps, previews, testimonials } from './labContent';
 
 // Words for these live in lab.json (LabPage.inside.<id>, LabPage.previews.<id>, LabPage.testimonials.<id>, LabPage.how.<id>).
 const inside = [
@@ -21,74 +26,49 @@ const inside = [
   { id: 'roughCuts', icon: 'play' as const },
   { id: 'resources', icon: 'projects' as const },
 ];
-const previews = ['challenge', 'workshop', 'screening'] as const;
-const testimonials = ['editor', 'director'] as const;
-const howSteps = ['apply', 'review', 'decision'] as const;
 
-function StatusPanel({ status, signedIn }: { status: ApplicationStatus; signedIn: boolean }) {
-  const { t } = useT('lab');
-  if (!signedIn) {
-    return (
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <ButtonLink to="/lab/apply" variant="lab">{t('StatusPanel.apply')}</ButtonLink>
-        <p className="text-sm text-text/70">{t('StatusPanel.freeFirst')}</p>
-      </div>
-    );
-  }
-  switch (status) {
-    case 'approved':
-      return <Pill tone="lab" className="self-start text-sm"><Icon name="admin" className="size-4" />{t('StatusPanel.member')}</Pill>;
-    case 'pending':
-      return (
-        <div className="max-w-xl rounded-[var(--radius-card)] border border-projector/30 bg-projector-soft/70 p-4">
-          <p className="font-medium text-projector">{t('StatusPanel.pendingTitle')}</p>
-          <p className="mt-1 text-sm text-text/80">{t('StatusPanel.pendingBody')}</p>
-          <ButtonLink to="/lab/apply" variant="secondary" className="mt-3 px-4 py-2.5">{t('StatusPanel.view')}</ButtonLink>
-        </div>
-      );
-    case 'more_information_requested':
-      return (
-        <div className="max-w-xl rounded-[var(--radius-card)] border border-tungsten/40 bg-ink/70 p-4">
-          <p className="font-medium text-tungsten">{t('StatusPanel.infoTitle')}</p>
-          <p className="mt-1 text-sm text-text/80">{t('StatusPanel.infoBody')}</p>
-          <ButtonLink to="/lab/apply" variant="lab" className="mt-3 px-4 py-2.5">{t('StatusPanel.update')}</ButtonLink>
-        </div>
-      );
-    case 'declined':
-      return (
-        <div className="max-w-xl rounded-[var(--radius-card)] border border-line bg-ink/70 p-4">
-          <p className="font-medium">{t('StatusPanel.declinedTitle')}</p>
-          <ButtonLink to="/lab/apply" variant="secondary" className="mt-3 px-4 py-2.5">{t('StatusPanel.details')}</ButtonLink>
-        </div>
-      );
-    case 'not_applied':
-      return <ButtonLink to="/lab/apply" variant="lab" className="self-start">{t('StatusPanel.apply')}</ButtonLink>;
-  }
+/** The Lab page (Joey, 2026-11-26): the cinematic look from his mockup while the lab_page_look switch is on (or for a
+ *  Super Admin who opens /lab?look=new to try it), otherwise the layout below. */
+export function LabPage() {
+  const { viewer } = useViewer();
+  useSession((s) => s.storeVersion); // re-read the switch when Admin changes it
+  const [params] = useSearchParams();
+  const tryingIt = params.get('look') === 'new' && isSuperAdmin(viewer);
+  const { t: tm } = useT('misc');
+  // On the live site the switches load a moment after the page; wait for them so nobody sees the old look flash first.
+  if (!tryingIt && !adminStore.modulesReady()) return <Skeleton className="h-80" aria-label={tm('ModuleGate.loading', { label: 'Indie Film Lab' })} />;
+  return adminStore.isModuleOn('lab_page_look') || tryingIt ? <LabPageCinematic /> : <LabPageClassic />;
 }
 
-export function LabPage() {
+function LabPageClassic() {
   const { t } = useT('lab');
   const { viewer, account } = useViewer();
-  const isLabMember = viewer.spaceIds.includes(LAB_SPACE_ID);
-  // The mock API only returns Lab posts to approved members; non-members get an empty list.
-  const { data: labPosts } = useQuery({ queryKey: ['feed', LAB_SPACE_ID, account.id], queryFn: () => getFeed(viewer, LAB_SPACE_ID) });
   const banner = useSiteImages().labPage;
   const hero = useSiteHeroes().labPage;
   const refresh = useRefreshAfterPicture();
   // Lab invite links (plan 2b): Super Admins and the Lab's moderators make links that only open the application.
   const { data: labSpace } = useQuery({ queryKey: ['space', 'lab', account.id], queryFn: () => getSpace(viewer, 'lab'), enabled: Boolean(viewer.member) });
   const canInvite = Boolean(labSpace && canManageInvites(viewer, labSpace.space));
+  // Inside the Lab: its approved members, and the people who look after it (the Lab's moderators and Super Admins), who
+  // never see Apply to Join (Joey, Nov 29: "I am the admin for Indie film lab section").
+  const labRoom = { id: labSpace?.space.id ?? LAB_SPACE_ID, moderatorIds: labSpace?.space.moderatorIds };
+  const isLabMember = isSpaceInsider(viewer, labRoom);
+  const labStaff = isSpaceStaffOnly(viewer, labRoom);
+  // Lab posts only reach the people inside it. On the live site the Lab's id is its own (not the preview's "space-lab"),
+  // so the feed and the share box use the id the Lab page loaded.
+  const labId = labRoom.id;
+  const { data: labPosts } = useQuery({ queryKey: ['feed', labId, account.id], queryFn: () => getFeed(viewer, labId), enabled: isLabMember && Boolean(labSpace) });
 
   return (
     <div className="flex flex-col gap-12">
       {/* i18n-ignore: "Indie Film Lab" is a name, the same in every language */}
-      <HeroBanner banner={banner} shade={bannerShade(banner)} hero={hero} label="Indie Film Lab" showAdminNotes={isSuperAdmin(viewer)} className="min-h-[380px] w-full border border-line sm:letterbox sm:min-h-0">
-        <div className="absolute inset-0 flex flex-col justify-end gap-4 p-6 sm:p-10">
+      <HeroBanner banner={banner} shade={bannerShade(banner)} hero={hero} label="Indie Film Lab" showAdminNotes={isSuperAdmin(viewer)} className="ifc-hero ifc-hero-flow min-h-[380px] w-full border border-line sm:letterbox sm:min-h-0">
+        <div className="ifc-hero-body absolute inset-0 flex flex-col justify-end gap-4 p-6 sm:p-10">
           <p className="label-caps text-tungsten">{t('LabPage.eyebrow')}</p>
           {/* i18n-ignore: the Lab's name */}
           <h1 className="font-display text-5xl leading-[1.02] sm:text-7xl">Indie Film <em className="text-tungsten">Lab</em></h1>
-          <p className="max-w-xl text-text/85">{t('LabPage.intro')}</p>
-          <StatusPanel status={viewer.labApplication} signedIn={Boolean(viewer.member)} />
+          <p className="ifc-hero-intro max-w-xl text-text/85">{t('LabPage.intro')}</p>
+          <StatusPanel status={viewer.labApplication} signedIn={Boolean(viewer.member)} staff={labStaff} />
         </div>
       </HeroBanner>
 
@@ -159,7 +139,7 @@ export function LabPage() {
           </ol>
         </div>
         <div>
-          <div className="flex flex-wrap items-center gap-2"><h2 className="font-display text-3xl">{t('LabPage.fromMembers')}</h2><MockBadge>{t('LabPage.sampleQuotes')}</MockBadge></div>
+          <div className="flex flex-wrap items-center gap-2"><h2 className="font-display text-3xl">{t('LabPage.fromMembers')}</h2></div>
           <ul className="mt-5 flex flex-col gap-4">
             {testimonials.map((q) => (
               <li key={q}>
@@ -177,7 +157,7 @@ export function LabPage() {
         <h2 id="lab-feed" className="font-display text-3xl">{t('LabPage.discussions')}</h2>
         {isLabMember ? (
           <>
-            <SharePrompt defaultAudience={LAB_SPACE_ID} label={t('LabPage.share')} />
+            <SharePrompt defaultAudience={labId} room={labSpace?.space} label={t('LabPage.share')} />
             {labPosts?.map((item, i) => <Reveal key={item.post.id} index={i}><PostCard item={item} /></Reveal>)}
           </>
         ) : (

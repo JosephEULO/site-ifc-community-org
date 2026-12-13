@@ -30,6 +30,11 @@ export interface PageAdminPanelProps {
   about?: { onEdit: () => void };
   /** More controls that belong to this page (e.g. the Lab card picture on Home). */
   children?: ReactNode;
+  /** In place of "Admin" and its line, where the panel isn't an admin tool (a member's own Edit Profile). */
+  title?: string;
+  intro?: string;
+  /** The heading's id, for links straight to the panel. */
+  headingId?: string;
 }
 
 function Section({ title, level, children }: { title: string; level: 3 | 4; children: ReactNode }) {
@@ -80,17 +85,18 @@ function PictureToggle({ toggle }: { toggle: NonNullable<PageAdminPanelProps['pi
   );
 }
 
-export function PageAdminPanel({ ownerLabel, level = 2, banner, slides, picture, pictureOwner, pictureToggle, about, children }: PageAdminPanelProps) {
+export function PageAdminPanel({ ownerLabel, level = 2, banner, slides, picture, pictureOwner, pictureToggle, about, children, title, intro, headingId }: PageAdminPanelProps) {
   const { t } = useT('admin');
-  const titleId = useId();
+  const generatedId = useId();
+  const titleId = headingId ?? generatedId;
   const H = level === 2 ? 'h2' : 'h3';
   const inner = (level + 1) as 3 | 4;
   return (
     <section aria-labelledby={titleId}>
       <Card className="flex flex-col gap-5 p-5 sm:p-6">
         <div>
-          <H id={titleId} className="flex items-center gap-2 font-display text-2xl"><Icon name="admin" className="size-5 text-tungsten" />{t('PageAdminPanel.title')}</H>
-          <p className="mt-1 text-sm text-muted">{t('PageAdminPanel.intro')}</p>
+          <H id={titleId} className="flex scroll-mt-24 items-center gap-2 font-display text-2xl"><Icon name={title ? 'image' : 'admin'} className="size-5 text-tungsten" />{title ?? t('PageAdminPanel.title')}</H>
+          <p className="mt-1 text-sm text-muted">{intro ?? t('PageAdminPanel.intro')}</p>
         </div>
         {(banner || slides) && (
           <Section title={t('PageAdminPanel.banner')} level={inner}>

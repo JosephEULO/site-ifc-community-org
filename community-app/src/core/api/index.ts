@@ -8,6 +8,7 @@ import { BACKEND } from './backend';
 import * as mock from './mockApi';
 import * as live from './supabaseApi';
 import * as cf from './cloudflareApi';
+import * as cfOverview from './cloudflareOverview';
 import { notMoved } from './chooseBackend';
 import * as liveEvents from '../eventsDir/supabaseEventsDir';
 import * as cfEvents from '../eventsDir/cloudflareEventsDir';
@@ -16,6 +17,15 @@ export * from './mockApi';
 export { BACKEND, IS_LIVE } from './backend';
 
 export { NotOnCloudflareYet } from './chooseBackend';
+export type { AdminOverview } from './adminOverview';
+export type { PlacesOverview, PlaceRow, PlaceKind, PlaceKindCounts } from './placesOverview';
+
+/** The new Admin Overview's numbers (admin_overview_look). Supabase has no twin: the community moved to Cloudflare. */
+export const getAdminOverview: typeof mock.getAdminOverview = BACKEND === 'cloudflare' ? cfOverview.getAdminOverview
+  : BACKEND === 'supabase' ? async () => null : mock.getAdminOverview;
+export const getPlacesOverview: typeof mock.getPlacesOverview = BACKEND === 'cloudflare' ? cfOverview.getPlacesOverview
+  : BACKEND === 'supabase' ? async () => null : mock.getPlacesOverview;
+export { getModuleChanges, getModuleSetup, type ModuleChange } from './moduleChanges';
 /** The functions that answer from Cloudflare, for the coverage check (cloudflareCoverage.test.ts). */
 export const MOVED_TO_CLOUDFLARE = new Set(Object.keys(cf));
 
@@ -32,6 +42,7 @@ export const getFeed = pick('getFeed');
 export const createPost = pick('createPost');
 export const addComment = pick('addComment');
 export const toggleReaction = pick('toggleReaction');
+export const toggleCommentReaction = pick('toggleCommentReaction');
 export const editPost = pick('editPost');
 export const editComment = pick('editComment');
 export const setPostHidden = pick('setPostHidden');
@@ -84,6 +95,8 @@ export const getSessionViewer = pick('getSessionViewer');
 // Milestone 3: Spaces, members, tags, notifications, reports and invite links.
 export const getPost = pick('getPost');
 export const getSpaces = pick('getSpaces');
+// Projects: from the data service on Cloudflare while project_details is on (cloudflareApi.getProjects falls back otherwise).
+export const getProjects: typeof mock.getProjects = BACKEND === 'cloudflare' ? cf.getProjects : mock.getProjects;
 export const getSpace = pick('getSpace');
 export const joinSpace = pick('joinSpace');
 export const leaveSpace = pick('leaveSpace');
@@ -96,6 +109,7 @@ export const removeMyTag = pick('removeMyTag');
 export const getNotifications = pick('getNotifications');
 export const getUnreadNotificationCount = pick('getUnreadNotificationCount');
 export const markNotificationsRead = pick('markNotificationsRead');
+export const deleteNotifications = pick('deleteNotifications');
 export const reportContent = pick('reportContent');
 export const getModerationQueue = pick('getModerationQueue');
 export const resolveReport = pick('resolveReport');
@@ -133,6 +147,8 @@ export const setSpacePicture = pick('setSpacePicture');
 export const getAdminSettings = pick('getAdminSettings');
 export const setCommunityModule = pick('setCommunityModule');
 export const setSpaceModule = pick('setSpaceModule');
+// Who can use each module: on Cloudflare the data service saves it (any Super Admin); the preview keeps its own.
+export const setModuleAccess: typeof mock.setModuleAccess = BACKEND === 'cloudflare' ? cf.setModuleAccess : mock.setModuleAccess;
 export const createSpace = pick('createSpace');
 export const updateSpaceSettings = pick('updateSpaceSettings');
 export const getAuditLog = pick('getAuditLog');

@@ -1,0 +1,71 @@
+// Module switches enforced on the data service (R-001). Before, these eight modules were only hidden by the app when switched
+// off (Admin > Modules); the API still answered. Now every route of theirs answers 404 module_off while its switch is off.
+//
+// Who still gets through: the team (moderators and the Super Admin), the same rule as moduleOpen() and the insert guards in
+// community.js and projects.js, so the Admin screens and moderation keep working while a module is off. A Super Admin
+// viewing the site as a member level is a member here. A missing switch row means on (moduleOn), so defaults don't change.
+import { moduleOn, gateOf, gateOpen } from './modules.js';
+import { json } from './http.js';
+
+/** One literal read per switch, so the module-catalog test can see each one is read. */
+const SWITCHES = {
+  casting: (env) => moduleOn(env, 'casting'),
+  discovery: (env) => moduleOn(env, 'discovery'),
+  front_site: (env) => moduleOn(env, 'front_site'),
+  jobs: (env) => moduleOn(env, 'jobs'),
+  lounge_chat: (env) => moduleOn(env, 'lounge_chat'),
+  polls: (env) => moduleOn(env, 'polls'),
+  resources: (env) => moduleOn(env, 'resources'),
+  talent: (env) => moduleOn(env, 'talent'),
+};
+
+/**
+ * Listing routes declared under 'casting' that serve casting calls and jobs alike (applications, saved listings, my
+ * postings, featuring). They stay open while either board is on; the handlers already keep each kind to its own switch.
+ */
+const CASTING_OR_JOBS = new Set(['/applications', '/applications/mine', '/applications/:id/status', '/listings/featured',
+  '/saved-listings', '/saved-listings/toggle', '/my-postings']);
+
+/**
+ * Not gated:
+ * - GET /front-site-settings: the public front site reads it. The Front site switch only hides the Admin panel and
+ *   freezes the saved choices (its catalog description), so only the panel's save is refused, for everyone.
+ * - GET /posts/:id/extra: every post's kind and title, read for any post, not a poll or a question.
+ */
+const OPEN = new Set(['GET /front-site-settings', 'GET /posts/:id/extra']);
+/** Refused while off even for the team: the switch's whole point is that nobody changes these. */
+const NO_TEAM_PASS = new Set(['PUT /admin/front-site-settings']);
+
+/** The words the app shows, the same as the handlers' own guards used. */
+const WORDS = {
+  casting: 'Casting calls are switched off right now.', jobs: 'The job board is switched off right now.',
+  talent: 'Actors & Crew is switched off right now.', polls: 'Polls and questions are switched off right now.',
+  resources: 'The resource library is switched off right now.', lounge_chat: 'Lounge chat is switched off right now.',
+  discovery: 'Discover is switched off right now.', front_site: 'The Front site panel is switched off right now.',
+};
+const GATE_WORDS = 'This feature is switched off right now.';
+const SHARED_WORDS = 'Casting calls and the job board are switched off right now.';
+
+const isTeam = (actor) => actor.signedIn && (actor.role === 'moderator' || actor.role === 'super_admin');
+
+/** The 404 to send when the route's module is switched off for this person, or null to carry on. */
+export async function moduleOffResponse(env, route, actor) {
+  const check = SWITCHES[route.module];
+  const key = `${route.method} ${route.path}`;
+  // Nested switches: a feature's routes (Member location, Engagement Tracker...) close while the module it folds under is
+  // off, for everyone but the team, whatever the feature's own switch says. Its own setting is kept for when the gate opens.
+  if (!check && gateOf(route.module) && !isTeam(actor) && !(await gateOpen(env, route.module))) {
+    return json({ error: 'module_off', errors: [GATE_WORDS] }, 404);
+  }
+  if (!check || OPEN.has(key)) return null;
+  if (isTeam(actor) && !NO_TEAM_PASS.has(key)) return null;
+  const on = CASTING_OR_JOBS.has(route.path)
+    ? (await Promise.all([SWITCHES.casting(env), SWITCHES.jobs(env)])).some(Boolean)
+    : await check(env);
+  if (on) return null;
+  const words = CASTING_OR_JOBS.has(route.path) ? SHARED_WORDS : WORDS[route.module];
+  return json({ error: 'module_off', errors: [words] }, 404);
+}
+
+/** The modules this file gates (for tests). */
+export const GATED_MODULES = Object.keys(SWITCHES);

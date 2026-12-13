@@ -5,10 +5,14 @@ import type { LiveTarget } from '@/core/live/status';
 import { UploadedPicture } from './Still';
 import { LiveBadge, LiveNote, useLiveAvatar, type LiveBadgeSize } from './LiveBadge';
 import { useRoleRing } from './roleRing';
+import { useOnline, useOnlineDotsOn } from '@/core/community/onlineStore';
 
 // 'row' and 'feature' size member rows so the picture balances the name next to it (Joey, 2026-11-12).
 const sizes = { sm: 'size-9 text-xs', md: 'size-11 text-sm', row: 'size-14 text-base', feature: 'size-16 text-lg', lg: 'size-20 text-xl', xl: 'size-28 text-3xl' } as const;
 const badgeSizes: Record<keyof typeof sizes, LiveBadgeSize> = { sm: 'xs', md: 'sm', row: 'sm', feature: 'md', lg: 'md', xl: 'lg' };
+
+/** The online dot grows with the picture so it reads at a glance on a big photo and doesn't swamp a small one. */
+const dotSizes: Record<keyof typeof sizes, string> = { sm: 'size-2.5', md: 'size-3', row: 'size-3.5', feature: 'size-4', lg: 'size-4', xl: 'size-5' };
 
 type AvatarSubject = Pick<Member, 'displayName' | 'avatar'> & { id?: string; handle?: string; roles?: Member['roles']; isAi?: boolean };
 
@@ -40,8 +44,29 @@ export function PhotoLink({ to, children }: { to?: string; children: React.React
   return <Link to={to} tabIndex={-1} aria-hidden="true" className="contents" onClick={(e) => e.stopPropagation()}>{children}</Link>;
 }
 
-export function Avatar({ member, size = 'md', shape = 'round', className, liveAs, to }: {
+/**
+ * The green dot on a member's photo while they're online (Joey, 2026-11-27: "the green dot needs to show on the
+ * profile photo every one its shown"), behind the online_dots switch. Members only (an id and a handle), never while
+ * they're live (the red outline and LIVE badge say more). The dark ring is the page's surface color, so the dot stands
+ * clear of the rounded corner in the dark and the light theme alike.
+ */
+export function OnlineCornerDot({ memberId, className = 'size-3', place = '-bottom-0.5 -end-0.5' }: {
+  memberId: string | undefined;
+  /** The dot's size (and ring width, on big photos). */
+  className?: string;
+  /** Where it sits: on the rounded corner by default; big flat-edged card photos tuck it inside. */
+  place?: string;
+}) {
+  const on = useOnlineDotsOn();
+  const online = useOnline((s) => (memberId ? s.ids.has(memberId) : false));
+  if (!on || !online) return null;
+  return <span aria-hidden data-online-dot="" className={clsx('pointer-events-none absolute z-[2] block rounded-full bg-success ring-2 ring-surface', place, className)} />;
+}
+
+export function Avatar({ member, size = 'md', shape = 'round', className, liveAs, to, onlineDot = true }: {
   member: AvatarSubject; size?: keyof typeof sizes; shape?: 'round' | 'square'; className?: string; liveAs?: LiveTarget | null; to?: string;
+  /** false where the screen draws its own online sign next to the photo. */
+  onlineDot?: boolean;
 }) {
   const initials = member.displayName.split(' ').map((p) => p[0]).slice(0, 2).join('');
   const live = useLiveAvatar(liveTargetOf(member, liveAs), size === 'xl');
@@ -62,6 +87,7 @@ export function Avatar({ member, size = 'md', shape = 'round', className, liveAs
           {member.avatar.src && <UploadedPicture still={member.avatar} />}
         </span>
         {live.live && <LiveBadge size={badgeSizes[size]} />}
+        {onlineDot && shape === 'round' && !live.live && typeof member.handle === 'string' && <OnlineCornerDot memberId={member.id} className={dotSizes[size]} />}
       </span>
       {live.live && <LiveNote title={live.title} />}
     </PhotoLink>

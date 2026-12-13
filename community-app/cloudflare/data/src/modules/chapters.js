@@ -10,14 +10,19 @@
 import { anyone, member, superAdmin } from '../policies.js';
 import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
+import { forgetChapterOrigins } from '../origins.js';
 import { Problems, btrim, chars } from '../rules/profile.js';
 import { viewerOf, byIds } from '../posts.js';
+import { gateOpen, moduleOn } from '../modules.js';
+import { checkLeadershipCalls, endProducerTermStatement } from './chapterRoles.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
-  try { return await fn(); } catch (e) { if (e instanceof Problems) return fail(e.message); throw e; }
+  try { return await fn(); } catch (e) { if (e instanceof Problems) return fail(e.message, e.status ?? 400); throw e; }
 };
 const refuse = (message) => { throw new Problems([message]); };
+/** A refusal for who is asking (403), not for what was sent. */
+const forbid = (message) => { const e = new Problems([message]); e.status = 403; throw e; };
 const isId = (s) => typeof s === 'string' && /^[0-9a-f-]{36}$/i.test(s);
 const parse = (s) => { if (s == null) return null; try { return JSON.parse(s); } catch { return null; } };
 
@@ -80,7 +85,7 @@ export async function chaptersOn(env) {
   return row?.enabled === 1;
 }
 
-const isCoordinator = async (env, chapterId, who) => Boolean(who
+export const isCoordinator = async (env, chapterId, who) => Boolean(who
   && (await env.DB.prepare('select 1 from chapter_coordinators where chapter_id = ?1 and profile_id = ?2').bind(chapterId, who).first()));
 
 /** Whether `who` (a profile id) takes part in the chapter, read from the database. */
@@ -131,7 +136,7 @@ async function shownIds(env, v, ids) {
 }
 
 /** Who may see one chapter: the Super Admin always; others while it's on, open ones, and closed ones they coordinate. */
-const canSee = (v, c, on, coordinatorIds) => v.superAdmin || (!c.archived_at && on && (c.is_open === 1 || (v.signedIn && coordinatorIds.includes(v.id))));
+export const canSee = (v, c, on, coordinatorIds) => v.superAdmin || (!c.archived_at && on && (c.is_open === 1 || (v.signedIn && coordinatorIds.includes(v.id))));
 
 /** Everything around the chapter rows, for those the reader may see. */
 async function shape(env, v, rows, { withMembers = false } = {}) {
@@ -156,7 +161,7 @@ async function shape(env, v, rows, { withMembers = false } = {}) {
       superAdmin: v.superAdmin, coordinator: rawCoordinators.includes(v.id), access: accessBy.get(r.id) ?? null, place, areas: myAreas,
     });
     return {
-      id: r.id, slug: r.slug, name: r.name, area: r.area, description: r.description, cover: parse(r.cover), space_id: r.space_id, position: r.position,
+      id: r.id, slug: r.slug, name: r.name, area: r.area, description: r.description, cover: parse(r.cover), picture: parse(r.picture), space_id: r.space_id, position: r.position,
       time_zone: r.time_zone, language: r.language, archived_at: r.archived_at, is_open: !r.archived_at && r.is_open === 1, guest_preview: !r.archived_at && r.guest_preview === 1,
       modules: Object.fromEntries(modules.filter((m) => m.chapter_id === r.id && CHAPTER_MODULE_IDS.includes(m.module_id)).map((m) => [m.module_id, m.enabled === 1])),
       areas: myAreas.map((a) => ({ id: a.id, country_code: a.country_code, region: a.region, city: a.city })),
@@ -208,7 +213,7 @@ async function chaptersOf(env, actor, params) {
 
 // Joining ------------------------------------------------------------------------------------------------------------
 
-async function loadChapter(env, id) {
+export async function loadChapter(env, id) {
   const c = isId(id) ? await env.DB.prepare('select * from chapters where id = ?1').bind(id).first() : null;
   if (!c) refuse(NOT_HERE);
   return c;
@@ -225,7 +230,16 @@ async function joinChapter(env, actor, params) {
   if (c.archived_at) refuse(NOT_HERE);
   if (c.is_open !== 1) refuse(v.superAdmin ? 'Open the chapter before members join it.' : NOT_HERE);
   if (!(await canTakePart(env, c.id, v.id))) refuse(AREA_ONLY);
-  await env.DB.prepare('insert or ignore into chapter_members (chapter_id, profile_id, joined_at) select id, ?2, ?3 from chapters where id = ?1 and archived_at is null and is_open = 1').bind(c.id, v.id, nowIso()).run();
+  const now = nowIso();
+  await env.DB.batch([
+    env.DB.prepare('insert or ignore into chapter_members (chapter_id, profile_id, joined_at) select id, ?2, ?3 from chapters where id = ?1 and archived_at is null and is_open = 1').bind(c.id, v.id, now),
+    // Joining the chapter joins its Room (chapter_rooms).
+    ...(c.space_id && (await chapterRoomsOn(env))
+      ? [env.DB.prepare('insert or ignore into space_members (space_id, profile_id, joined_at) select ?1, ?2, ?3 where exists (select 1 from chapter_members where chapter_id = ?4 and profile_id = ?2)').bind(c.space_id, v.id, now, c.id)]
+      : []),
+  ]);
+  // Chapter leadership calls: a join can take the chapter over a threshold (one notice per threshold, ever).
+  await checkLeadershipCalls(env, c.id);
   return json(true);
 }
 
@@ -236,6 +250,10 @@ async function leaveChapter(env, actor, params, request) {
   const who = v.superAdmin && isId(profileId) ? profileId : v.id;
   const c = await loadChapter(env, params.id);
   const out = [env.DB.prepare('delete from chapter_members where chapter_id = ?1 and profile_id = ?2').bind(c.id, who)];
+  // Leaving the chapter leaves its Room, unless they coordinate it (they keep moderating it until they step down).
+  if (c.space_id && (await chapterRoomsOn(env)) && !(await isCoordinator(env, c.id, who))) {
+    out.push(env.DB.prepare('delete from space_members where space_id = ?1 and profile_id = ?2').bind(c.space_id, who));
+  }
   // The Super Admin taking someone else out is logged (Code check L1); leaving yourself isn't.
   if (who !== v.id) out.push(auditStatement(env, v.id, 'site', `Took a member out of the ${c.name} chapter`, { kind: 'profile', target: who, detail: { chapter: c.id } }));
   await env.DB.batch(out);
@@ -275,7 +293,7 @@ async function checkUnique(env, draft, id) {
 
 /** The Space side of the coordinator role: moderate the chapter's Space (and be a member of it), adding only what isn't
  *  there already; the flags say what the role added (file 72's give_coordinator_space). */
-async function giveSpaceStatements(env, chapterId, spaceId, who) {
+export async function giveSpaceStatements(env, chapterId, spaceId, who) {
   if (!spaceId) return [];
   const [mod, mem] = await Promise.all([
     env.DB.prepare('select 1 from space_moderators where space_id = ?1 and profile_id = ?2').bind(spaceId, who).first(),
@@ -289,10 +307,88 @@ async function giveSpaceStatements(env, chapterId, spaceId, who) {
   ];
 }
 /** Takes away only what the role added (take_coordinator_space). */
-const takeSpaceStatements = (env, spaceId, k) => (spaceId ? [
+export const takeSpaceStatements = (env, spaceId, k) => (spaceId ? [
   ...(k.made_space_moderator === 1 ? [env.DB.prepare('delete from space_moderators where space_id = ?1 and profile_id = ?2').bind(spaceId, k.profile_id)] : []),
   ...(k.made_space_member === 1 ? [env.DB.prepare('delete from space_members where space_id = ?1 and profile_id = ?2').bind(spaceId, k.profile_id)] : []),
 ] : []);
+
+// Chapter Rooms (switch chapter_rooms; owner, Dec 13, 2026: "every chapter gets its own Room") -------------------------
+
+/** A feature under chapters; a missing row reads as on (the owner approved Rooms for every chapter). */
+export const chapterRoomsOn = (env) => moduleOn(env, 'chapter_rooms');
+
+/** A Room address from the chapter's: its subdomain, or with -2, -3… when taken (the Space slugs the app keeps for itself too). */
+async function roomSlug(env, chapterSlug) {
+  const base = String(chapterSlug).toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 36) || 'chapter';
+  let slug = base;
+  for (let n = 2; ['lab', 'lounge', 'new', 'invites', 'requests'].includes(slug)
+    || (await env.DB.prepare('select 1 from spaces where slug = ?1 collate nocase').bind(slug).first()); n++) slug = `${base}-${n}`;
+  return slug;
+}
+
+/**
+ * The statements that make a chapter's own Room and link it: named as the chapter, private (so only its members, its
+ * coordinators and the Super Admin see it, and a closed chapter isn't shown to anyone else through the Rooms list), with
+ * Activity, Events, Members and Discussions on and every other Room feature off (their switches read as off with no row).
+ * Its coordinators moderate it and its members are in it. Logged. Nothing here touches posts or other Rooms.
+ */
+async function roomStatements(env, c, actorId) {
+  const spaceId = crypto.randomUUID();
+  const now = nowIso();
+  const [slug, coords, members] = await Promise.all([
+    roomSlug(env, c.slug),
+    env.DB.prepare('select profile_id from chapter_coordinators where chapter_id = ?1').bind(c.id).all(),
+    env.DB.prepare('select profile_id from chapter_members where chapter_id = ?1').bind(c.id).all(),
+  ]);
+  const tagline = `The ${c.name} chapter’s Room`.slice(0, 120);
+  return { spaceId, statements: [
+    env.DB.prepare(`insert into spaces (id, slug, name, tagline, description, visibility, kind, topics, created_by, created_at)
+      values (?1, ?2, ?3, ?4, ?5, 'private', 'group', '[]', ?6, ?7)`).bind(spaceId, slug, c.name, tagline, c.description ?? '', actorId, now),
+    // Only while the chapter still has no Room, so a second run (or two at once) never links a second one.
+    env.DB.prepare('update chapters set space_id = ?2 where id = ?1 and space_id is null').bind(c.id, spaceId),
+    ...coords.results.flatMap((k) => [
+      env.DB.prepare('insert or ignore into space_moderators (space_id, profile_id) values (?1, ?2)').bind(spaceId, k.profile_id),
+      env.DB.prepare('insert or ignore into space_members (space_id, profile_id, joined_at) values (?1, ?2, ?3)').bind(spaceId, k.profile_id, now),
+      env.DB.prepare('update chapter_coordinators set made_space_moderator = 1, made_space_member = 1 where chapter_id = ?1 and profile_id = ?2').bind(c.id, k.profile_id),
+    ]),
+    ...members.results.map((m) => env.DB.prepare('insert or ignore into space_members (space_id, profile_id, joined_at) values (?1, ?2, ?3)').bind(spaceId, m.profile_id, now)),
+    auditStatement(env, actorId, 'space', `Created the Room for the ${c.name} chapter`, { kind: 'space', target: spaceId, after: { name: c.name, chapter: c.id } }),
+  ], counts: { moderators: coords.results.length, members: new Set([...coords.results, ...members.results].map((x) => x.profile_id)).size } };
+}
+
+/** Live chapters with no Room yet (archived ones are left as they are), for the dry run and the backfill. */
+const chaptersWithoutRoom = async (env) =>
+  (await env.DB.prepare('select * from chapters where space_id is null and archived_at is null order by position, name').all()).results;
+
+/** The dry run: which Rooms the backfill would make, with how many moderators and members each would get. Writes nothing. */
+async function roomsDryRun(env) {
+  const out = [];
+  for (const c of await chaptersWithoutRoom(env)) {
+    const [mods, mems] = await Promise.all([
+      env.DB.prepare('select count(*) as n from chapter_coordinators where chapter_id = ?1').bind(c.id).first(),
+      env.DB.prepare(`select count(*) as n from (select profile_id from chapter_members where chapter_id = ?1
+        union select profile_id from chapter_coordinators where chapter_id = ?1)`).bind(c.id).first(),
+    ]);
+    out.push({ chapter_id: c.id, slug: c.slug, name: c.name, room_name: c.name, moderators: mods.n, members: mems.n });
+  }
+  return json({ on: await chapterRoomsOn(env), would_create: out.length, chapters: out });
+}
+
+/** The backfill: a Room for each live chapter without one. Safe to run again: chapters that have a Room are skipped. */
+async function roomsBackfill(env, actor) {
+  const v = await viewerOf(env, actor);
+  if (!(await chapterRoomsOn(env))) refuse('Switch Chapter Rooms on in Admin, Modules first.');
+  const made = [];
+  for (const c of await chaptersWithoutRoom(env)) {
+    const { spaceId, statements } = await roomStatements(env, c, v.id);
+    await env.DB.batch(statements);
+    // Linked only if the chapter still had no Room; otherwise the new row is taken away again (nothing else used it).
+    const linked = (await env.DB.prepare('select space_id from chapters where id = ?1').bind(c.id).first())?.space_id === spaceId;
+    if (linked) made.push({ chapter_id: c.id, space_id: spaceId });
+    else await env.DB.prepare('delete from spaces where id = ?1').bind(spaceId).run();
+  }
+  return json({ created: made.length, rooms: made });
+}
 
 /** The Super Admin adds a chapter. It starts with no pages on (only the ten seeded ones got the community's pages). */
 async function createChapter(env, actor, request) {
@@ -308,6 +404,10 @@ async function createChapter(env, actor, request) {
       .bind(id, draft.slug, draft.name, draft.area, draft.description, draft.space_id, position, draft.time_zone, draft.language, draft.is_open, draft.guest_preview, now, v.id),
     auditStatement(env, v.id, 'site', `Added the ${draft.name} chapter`, { kind: 'chapter', target: id }),
   ]);
+  // Its own Room, unless the Super Admin picked an existing one (chapter_rooms on).
+  if (!draft.space_id && (await chapterRoomsOn(env))) {
+    await env.DB.batch((await roomStatements(env, { id, slug: draft.slug, name: draft.name, description: draft.description }, v.id)).statements);
+  }
   return json(id);
 }
 
@@ -321,7 +421,7 @@ async function editChapter(env, actor, params, request) {
   const v = await viewerOf(env, actor);
   const c = await loadChapter(env, params.id);
   const on = await chaptersOn(env);
-  if (!v.superAdmin && !(on && !c.archived_at && (await isCoordinator(env, c.id, v.id)))) refuse(EDITORS_ONLY);
+  if (!v.superAdmin && !(on && !c.archived_at && (await isCoordinator(env, c.id, v.id)))) forbid(EDITORS_ONLY);
   const draft = cleanDraft(await readJson(request));
   if (!v.superAdmin && ADMIN_KEYS.some((k) => draft[k] !== c[k])) refuse(ADMIN_FIELDS);
   await checkUnique(env, draft, c.id);
@@ -352,6 +452,7 @@ async function editChapter(env, actor, params, request) {
   }
   out.push(auditStatement(env, v.id, 'site', `Edited the ${draft.name} chapter`, { kind: 'chapter', target: c.id, detail: { changed: `Changed ${changes.join(', ')}` } }));
   await env.DB.batch(out);
+  forgetChapterOrigins(); // a new address works (and the old one stops) at once
   return json(true);
 }
 
@@ -368,18 +469,23 @@ function cleanCover(p, chapterId) {
   return { ...where, focusX: num(p.focusX, 0, 100, 50), focusY: num(p.focusY, 0, 100, 50), zoom: num(p.zoom, 1, 3, 1) };
 }
 
-/** The Super Admin, and the chapter's coordinators while the switch is on, set or remove its cover (uploaded with media.js, kind chapter). */
-async function setCover(env, actor, params, request) {
+/**
+ * The Super Admin (always, member or not: owner rule), and the chapter's coordinators while the switch is on, set or
+ * remove its cover (the banner) or its picture (the avatar), uploaded with media.js, kind chapter.
+ */
+const setChapterPicture = (column, words) => async (env, actor, params, request) => {
   const v = await viewerOf(env, actor);
   const c = await loadChapter(env, params.id);
-  if (!v.superAdmin && !(!c.archived_at && (await chaptersOn(env)) && (await isCoordinator(env, c.id, v.id)))) refuse(EDITORS_ONLY);
-  const cover = cleanCover((await readJson(request)).cover, c.id);
+  if (!v.superAdmin && !(!c.archived_at && (await chaptersOn(env)) && (await isCoordinator(env, c.id, v.id)))) forbid(EDITORS_ONLY);
+  const picture = cleanCover((await readJson(request))[column], c.id);
   await env.DB.batch([
-    env.DB.prepare('update chapters set cover = ?2, updated_at = ?3, updated_by = ?4 where id = ?1').bind(c.id, cover ? JSON.stringify(cover) : null, nowIso(), v.id),
-    auditStatement(env, v.id, 'site', `Edited the ${c.name} chapter`, { kind: 'chapter', target: c.id, detail: { changed: 'Changed cover picture' } }),
+    env.DB.prepare(`update chapters set ${column} = ?2, updated_at = ?3, updated_by = ?4 where id = ?1`).bind(c.id, picture ? JSON.stringify(picture) : null, nowIso(), v.id),
+    auditStatement(env, v.id, 'site', `Edited the ${c.name} chapter`, { kind: 'chapter', target: c.id, detail: { changed: words } }),
   ]);
   return json(true);
-}
+};
+const setCover = setChapterPicture('cover', 'Changed cover picture');
+const setPicture = setChapterPicture('picture', 'Changed chapter picture');
 
 /** The Super Admin moves a chapter up or down the list (numbering them in order first, so equal positions still swap). */
 async function moveChapter(env, actor, params, request) {
@@ -410,7 +516,206 @@ async function setChapterArchived(env, actor, params, archived) {
       .bind(c.id, archived ? now : null, now, v.id),
     auditStatement(env, v.id, 'site', `${archived ? 'Archived' : 'Restored'} the ${c.name} chapter`, { kind: 'chapter', target: c.id }),
   ]);
+  forgetChapterOrigins();
   return json(true);
+}
+
+// "No chapter yet" hints (switch chapter_gap_hints) ------------------------------------------------------------------
+
+/** A lab-style switch under chapters: starts off, so a missing row reads as off; off too while chapters is off. */
+export async function chapterGapHintsOn(env) {
+  const row = await env.DB.prepare("select enabled from community_modules where id = 'chapter_gap_hints'").first();
+  return row?.enabled === 1 && (await gateOpen(env, 'chapter_gap_hints'));
+}
+export const GAP_HINTS_TOP = 10;
+
+/**
+ * Where members are with no chapter yet (owner, Dec 13): per city (or region, when a member gave no city), how many
+ * members' places no live chapter's area covers. Counts only, never names; the top 10. For the Super Admin and chapter
+ * coordinators only, never public. Members who hide their location, and deleted, binned, demo and AI accounts, aren't
+ * counted. Closed chapters count as covering their area (they exist; they just aren't open yet).
+ */
+async function chapterGaps(env, actor) {
+  if (!(await chapterGapHintsOn(env))) return json({ error: 'module_off' }, 404);
+  const v = await viewerOf(env, actor);
+  const coordinates = v.signedIn && !v.superAdmin && (await chaptersOn(env)) && Boolean(await env.DB.prepare(
+    'select 1 from chapter_coordinators k join chapters c on c.id = k.chapter_id where k.profile_id = ?1 and c.archived_at is null').bind(v.id).first());
+  if (!v.superAdmin && !coordinates) return json({ error: 'forbidden' }, 403);
+  const [places, areas] = await Promise.all([
+    env.DB.prepare(`select mp.country_code, mp.region, mp.city from member_places mp
+      join profiles p on p.id = mp.profile_id left join account_settings s on s.profile_id = p.id
+      where p.deleted_at is null and p.trashed_at is null and p.is_ai = 0 and coalesce(p.is_demo, 0) = 0 and coalesce(s.show_location, 1) = 1`).all(),
+    env.DB.prepare('select a.country_code, a.region, a.city from chapter_areas a join chapters c on c.id = a.chapter_id where c.archived_at is null').all(),
+  ]);
+  const groups = new Map();
+  for (const place of places.results) {
+    if (placeInArea(place, areas.results)) continue;
+    const key = [place.country_code, foldText(place.region.trim()), foldText(place.city.trim())].join('|');
+    const g = groups.get(key) ?? { country_code: place.country_code, region: place.region.trim(), city: place.city.trim(), members: 0 };
+    g.members++;
+    groups.set(key, g);
+  }
+  const top = [...groups.values()].sort((a, b) => b.members - a.members
+    || `${a.country_code}${a.region}${a.city}`.localeCompare(`${b.country_code}${b.region}${b.city}`)).slice(0, GAP_HINTS_TOP);
+  return json(top);
+}
+
+// Auto-join (switch chapter_auto_join, off to start; migration 0036) ----------------------------------------------------
+
+/** Off to start: a missing row reads as off; off too while chapters is off. */
+export async function chapterAutoJoinOn(env) {
+  const row = await env.DB.prepare("select enabled from community_modules where id = 'chapter_auto_join'").first();
+  return row?.enabled === 1 && (await gateOpen(env, 'chapter_auto_join'));
+}
+
+/** How closely one area fits a place: 3 its city, 2 its whole region, 1 its whole country, 0 not at all (placeInArea). */
+export function areaFit(place, a) {
+  if (!placeInArea(place, [a])) return 0;
+  return String(a.city ?? '').trim() ? 3 : String(a.region ?? '').trim() ? 2 : 1;
+}
+
+/**
+ * The most local live chapter for a place (city, then region, then country; ties go to Admin's order), with how closely
+ * it fits, or null. `chapters` are rows with their `areas`, in Admin's order; archived ones never count.
+ */
+export function bestChapterFor(place, chapters) {
+  let best = null;
+  for (const c of chapters) {
+    if (c.archived_at) continue;
+    const fit = Math.max(0, ...c.areas.map((a) => areaFit(place, a)));
+    if (fit > (best?.fit ?? 0)) best = { chapter: c, fit };
+  }
+  return best;
+}
+
+/** Live chapters with their areas, in Admin's order. */
+async function liveChaptersWithAreas(env) {
+  const [{ results: chapters }, { results: areas }] = await Promise.all([
+    env.DB.prepare('select id, slug, name, is_open, space_id, archived_at from chapters where archived_at is null order by position, name').all(),
+    env.DB.prepare('select chapter_id, country_code, region, city from chapter_areas').all(),
+  ]);
+  return chapters.map((c) => ({ ...c, areas: areas.filter((a) => a.chapter_id === c.id) }));
+}
+
+/** The member's place, or null when they have none, hide it, or can't be placed (deleted, binned, demo, AI). */
+export async function placeToUse(env, profileId) {
+  return env.DB.prepare(`select mp.country_code, mp.region, mp.city, p.display_name from member_places mp
+    join profiles p on p.id = mp.profile_id left join account_settings s on s.profile_id = p.id
+    where mp.profile_id = ?1 and p.deleted_at is null and p.trashed_at is null and p.is_ai = 0 and coalesce(p.is_demo, 0) = 0
+      and coalesce(s.show_location, 1) = 1`).bind(profileId).first();
+}
+
+/**
+ * Places one member (sign-up finished, or they set their place): joins the best open chapter, or keeps a closed one as a
+ * suggestion. Never twice for the same chapter (leaving is respected), never an archived chapter, never someone hiding
+ * their location. Joining also joins the chapter's Room (chapter_rooms). Logged; the member gets one notice when joined.
+ * Returns what happened, for tests.
+ */
+export async function autoPlace(env, profileId) {
+  if (!profileId || !(await chapterAutoJoinOn(env))) return null;
+  const place = await placeToUse(env, profileId);
+  if (!place) return null;
+  const best = bestChapterFor(place, await liveChaptersWithAreas(env));
+  if (!best) return null;
+  const c = best.chapter;
+  if (await env.DB.prepare('select 1 from chapter_placements where profile_id = ?1 and chapter_id = ?2').bind(profileId, c.id).first()) return null;
+  if (await env.DB.prepare('select 1 from chapter_members where profile_id = ?1 and chapter_id = ?2').bind(profileId, c.id).first()) return null;
+  const now = nowIso();
+  if (c.is_open !== 1) {
+    await env.DB.batch([
+      env.DB.prepare("insert or ignore into chapter_placements (profile_id, chapter_id, kind, placed_at) values (?1, ?2, 'suggested', ?3)").bind(profileId, c.id, now),
+      auditStatement(env, profileId, 'site', `Suggested the ${c.name} chapter to ${place.display_name} (auto-join)`, { kind: 'profile', target: profileId, detail: { chapter: c.id } }),
+    ]);
+    return { kind: 'suggested', chapter_id: c.id };
+  }
+  const rooms = c.space_id && (await chapterRoomsOn(env));
+  await env.DB.batch([
+    env.DB.prepare("insert or ignore into chapter_placements (profile_id, chapter_id, kind, placed_at) values (?1, ?2, 'joined', ?3)").bind(profileId, c.id, now),
+    env.DB.prepare('insert or ignore into chapter_members (chapter_id, profile_id, joined_at) values (?1, ?2, ?3)').bind(c.id, profileId, now),
+    ...(rooms ? [env.DB.prepare('insert or ignore into space_members (space_id, profile_id, joined_at) values (?1, ?2, ?3)').bind(c.space_id, profileId, now)] : []),
+    env.DB.prepare("insert into notifications (profile_id, kind, detail, link, created_at) values (?1, 'chapter_joined', ?2, '/chapters', ?3)").bind(profileId, c.name, now),
+    auditStatement(env, profileId, 'site', `Placed ${place.display_name} in the ${c.name} chapter (auto-join)`, { kind: 'profile', target: profileId, detail: { chapter: c.id } }),
+  ]);
+  return { kind: 'joined', chapter_id: c.id };
+}
+
+const chapterCard = (c) => ({ id: c.id, slug: c.slug, name: c.name });
+
+/**
+ * For the member's notice on the Chapters page: the chapter they were last placed in (while they're still in it and
+ * haven't closed the notice), the other open chapters covering their place to switch to in one click, and a suggestion
+ * (a chapter that was closed when they were placed) once it's open and they haven't joined or closed it.
+ */
+async function myPlacement(env, actor) {
+  const v = await viewerOf(env, actor);
+  const empty = { joined: null, switch_to: [], suggested: null };
+  if (!v.signedIn || v.gone || !(await chapterAutoJoinOn(env))) return json(empty);
+  const { results } = await env.DB.prepare(`select pl.chapter_id, pl.kind from chapter_placements pl join chapters c on c.id = pl.chapter_id
+    where pl.profile_id = ?1 and pl.dismissed_at is null and c.archived_at is null order by pl.placed_at desc`).bind(v.id).all();
+  const chapters = await liveChaptersWithAreas(env);
+  const byId = new Map(chapters.map((c) => [c.id, c]));
+  const mine = new Set((await env.DB.prepare('select chapter_id from chapter_members where profile_id = ?1').bind(v.id).all()).results.map((r) => r.chapter_id));
+  const joinedRow = results.find((r) => r.kind === 'joined' && mine.has(r.chapter_id));
+  const suggestedRow = results.find((r) => r.kind === 'suggested' && !mine.has(r.chapter_id) && byId.get(r.chapter_id)?.is_open === 1);
+  const place = joinedRow ? await placeToUse(env, v.id) : null;
+  const switchTo = place
+    ? chapters.filter((c) => c.id !== joinedRow.chapter_id && c.is_open === 1 && !mine.has(c.id) && c.areas.some((a) => areaFit(place, a) > 0)).map(chapterCard)
+    : [];
+  return json({
+    joined: joinedRow ? chapterCard(byId.get(joinedRow.chapter_id)) : null,
+    switch_to: switchTo,
+    suggested: suggestedRow ? chapterCard(byId.get(suggestedRow.chapter_id)) : null,
+  });
+}
+
+/** Closes the notice or the suggestion for one chapter. */
+async function dismissPlacement(env, actor, params) {
+  const v = await viewerOf(env, actor);
+  if (!isId(params.id)) refuse(NOT_HERE);
+  await env.DB.prepare('update chapter_placements set dismissed_at = ?3 where profile_id = ?1 and chapter_id = ?2 and dismissed_at is null').bind(v.id, params.id, nowIso()).run();
+  return json(true);
+}
+
+/** One click: leave this chapter and join another the member takes part in (both logged as plain join and leave). */
+async function switchChapter(env, actor, params, request) {
+  const v = await viewerOf(env, actor);
+  const { to } = await readJson(request);
+  const from = await loadChapter(env, params.id);
+  if (!isId(to) || to === from.id) refuse('Pick a chapter from the list.');
+  const target = await loadChapter(env, to);
+  if (target.archived_at || target.is_open !== 1 || !(await chaptersOn(env))) refuse(NOT_HERE);
+  if (!(await canTakePart(env, target.id, v.id))) refuse(AREA_ONLY);
+  await leaveChapter(env, actor, { id: from.id }, new Request('https://x/', { method: 'POST', body: '{}' }));
+  return joinChapter(env, actor, { id: target.id });
+}
+
+/**
+ * The dry run for existing members (read-only; there's no backfill in this change): for each chapter, how many members
+ * would join it and how many would get it as a suggestion, counts only. Members already in their best chapter, already
+ * placed there, hiding their place or with none aren't counted.
+ */
+async function autoJoinDryRun(env) {
+  const chapters = await liveChaptersWithAreas(env);
+  const { results: people } = await env.DB.prepare(`select mp.profile_id, mp.country_code, mp.region, mp.city, coalesce(s.show_location, 1) as shows
+    from member_places mp join profiles p on p.id = mp.profile_id left join account_settings s on s.profile_id = p.id
+    where p.deleted_at is null and p.trashed_at is null and p.is_ai = 0 and coalesce(p.is_demo, 0) = 0`).all();
+  const [members, placed] = await Promise.all([
+    env.DB.prepare('select chapter_id, profile_id from chapter_members').all(),
+    env.DB.prepare('select chapter_id, profile_id from chapter_placements').all(),
+  ]);
+  const has = new Set([...members.results, ...placed.results].map((r) => `${r.chapter_id}|${r.profile_id}`));
+  const counts = new Map();
+  let hidden = 0; let noMatch = 0; let already = 0;
+  for (const p of people) {
+    if (p.shows !== 1) { hidden++; continue; }
+    const best = bestChapterFor(p, chapters);
+    if (!best) { noMatch++; continue; }
+    if (has.has(`${best.chapter.id}|${p.profile_id}`)) { already++; continue; }
+    const row = counts.get(best.chapter.id) ?? { chapter_id: best.chapter.id, slug: best.chapter.slug, name: best.chapter.name, open: best.chapter.is_open === 1, would_join: 0, would_suggest: 0 };
+    if (row.open) row.would_join++; else row.would_suggest++;
+    counts.set(best.chapter.id, row);
+  }
+  return json({ on: await chapterAutoJoinOn(env), chapters: [...counts.values()], hidden_location: hidden, no_chapter: noMatch, already_placed: already });
 }
 
 async function pickMember(env, profileId) {
@@ -443,6 +748,8 @@ async function removeCoordinator(env, actor, params) {
   await env.DB.batch([
     ...takeSpaceStatements(env, c.space_id, k),
     env.DB.prepare('delete from chapter_coordinators where chapter_id = ?1 and profile_id = ?2').bind(c.id, k.profile_id),
+    // Chapter leadership: the coordinator role is the Chapter Producer role, so its term ends too.
+    endProducerTermStatement(env, c.id, k.profile_id, nowIso()),
     auditStatement(env, v.id, 'site', `${name} no longer coordinates the ${c.name} chapter`, { kind: 'profile', target: k.profile_id }),
   ]);
   return json(true);
@@ -552,10 +859,18 @@ async function setAccess(env, actor, params, request) {
 const R = (method, path, allow, fn) => ({ method, path, module: 'chapters', allow, handler: (c) => run(() => fn(c.env, c.actor, c.params, c.request, c.url)) });
 export const chapterRoutes = [
   R('GET', '/chapters', anyone, (env, actor) => listChapters(env, actor)),
+  R('GET', '/chapters/gaps', member, (env, actor) => chapterGaps(env, actor)),
+  R('GET', '/chapters/rooms/backfill', superAdmin, (env) => roomsDryRun(env)),
+  R('POST', '/chapters/rooms/backfill', superAdmin, (env, actor) => roomsBackfill(env, actor)),
+  R('GET', '/chapters/placement', member, (env, actor) => myPlacement(env, actor)),
+  R('GET', '/chapters/auto-join/dry-run', superAdmin, (env) => autoJoinDryRun(env)),
+  R('POST', '/chapters/:id/placement/dismiss', member, dismissPlacement),
+  R('POST', '/chapters/:id/switch', member, switchChapter),
   R('GET', '/chapters/slug/:slug', anyone, (env, actor, params) => getChapter(env, actor, params)),
   R('POST', '/chapters', superAdmin, (env, actor, _p, request) => createChapter(env, actor, request)),
   R('POST', '/chapters/:id/edit', member, editChapter),
   R('POST', '/chapters/:id/cover', member, setCover),
+  R('POST', '/chapters/:id/picture', member, setPicture),
   R('POST', '/chapters/:id/move', superAdmin, moveChapter),
   R('POST', '/chapters/:id/archive', superAdmin, (env, actor, params) => setChapterArchived(env, actor, params, true)),
   R('POST', '/chapters/:id/restore', superAdmin, (env, actor, params) => setChapterArchived(env, actor, params, false)),

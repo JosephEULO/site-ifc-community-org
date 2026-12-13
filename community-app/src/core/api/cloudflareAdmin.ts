@@ -9,7 +9,8 @@
  */
 import type { WriteResult } from '../profile/schema';
 import type { Member } from '../types';
-import { COMMUNITY_MODULES, MODULES_OFF_BY_DEFAULT, SPACE_MODULES, type CommunityModuleId } from './adminStore';
+import { adminStore, COMMUNITY_MODULES, MODULES_OFF_BY_DEFAULT, SPACE_MODULES, spaceModuleDefault, type CommunityModuleId } from './adminStore';
+import { isTieredModule, validRule, type AccessRule, type TieredModuleId } from '../membership/moduleAccess';
 import type * as Mock from './mockApi';
 import { call, type DataError } from './cloudflareClient';
 import { toMember, toSpace, type ProfileRow, type SpaceRow } from './supabaseApi';
@@ -37,6 +38,26 @@ export async function loadModuleSwitches(): Promise<Record<string, boolean> | nu
   return Object.fromEntries(r.value.filter((m) => known.has(m.id)).map((m) => [m.id, m.enabled === true]));
 }
 
+// Who can use each module -------------------------------------------------------------------------------------------
+
+/** Every module's tier rule as the data service holds it (module_access), for ModuleSync on Cloudflare; null when unreadable. */
+export async function loadModuleAccess(): Promise<Partial<Record<TieredModuleId, AccessRule>> | null> {
+  const r = await call<{ id: string; rule: AccessRule }[]>('/module-access');
+  if (!r.ok || !Array.isArray(r.value)) return null;
+  return Object.fromEntries(r.value.filter((m) => isTieredModule(m.id) && m.rule && validRule(m.rule)).map((m) => [m.id, m.rule]));
+}
+
+/** "Who can use it" in Admin, Modules: saved on the data service, where every module check reads it. Any Super Admin may
+ *  change it; the saved rule is kept here at once so the panel and the menus show it without waiting for ModuleSync. */
+export const setModuleAccess: typeof Mock.setModuleAccess = async (_claimed, moduleId, rule) => {
+  if (!validRule(rule)) return fail('Choose which tiers can use it.');
+  const r = await call<AccessRule>(`/admin/module-access/${id(moduleId)}`, { body: { rule } });
+  if (!r.ok) return refused(r);
+  const saved = r.value && validRule(r.value) ? r.value : rule;
+  adminStore.setModuleAccess(moduleId, saved);
+  return { ok: true, value: saved };
+};
+
 // The settings page -------------------------------------------------------------------------------------------------
 
 interface SettingsAnswer {
@@ -60,7 +81,7 @@ export const getAdminSettings: typeof Mock.getAdminSettings = async () => {
       const switches = new Map((row.space_modules ?? []).map((m) => [m.module_id, m.enabled]));
       return {
         space: toSpace(row),
-        modules: SPACE_MODULES.map((m) => ({ ...m, on: switches.get(m.id) ?? true })),
+        modules: SPACE_MODULES.map((m) => ({ ...m, on: switches.get(m.id) ?? spaceModuleDefault(m.id) })),
         moderators: (row.space_moderators ?? []).map((m) => byId.get(m.profile_id)).filter((m): m is Member => Boolean(m)),
         memberCount: row.space_members?.[0]?.count ?? 0,
       };
@@ -94,7 +115,7 @@ export const createSpace: typeof Mock.createSpace = async (_claimed, input) => {
   const r = await call<SpaceRow>('/admin/spaces', {
     body: { name: input.name, tagline: input.tagline, description: input.description, visibility: input.visibility, moderatorIds: input.moderatorIds, modules: input.modules },
   });
-  return r.ok ? { ok: true, value: toSpace(r.value) } : refused(r, 'Only the Super Admin can create a Space directly. Members can request one.');
+  return r.ok ? { ok: true, value: toSpace(r.value) } : refused(r, 'Only the Super Admin can create a Room directly. Members can request one.');
 };
 
 // The audit log -----------------------------------------------------------------------------------------------------

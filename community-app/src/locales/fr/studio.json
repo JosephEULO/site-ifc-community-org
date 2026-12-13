@@ -22,7 +22,7 @@
     "actors": "Comédiens",
     "above-the-line": "Above-the-Line",
     "below-the-line": "Below-the-Line",
-    "spaces": "Espaces",
+    "spaces": "Salons",
     "projects": "Projets",
     "events": "Événements",
     "rough-cuts": "Rough Cuts",
@@ -39,9 +39,12 @@
     "saved": "Enregistrés",
     "perks": "Avantages membres",
     "help": "Aide et assistance",
+    "report-bug": "Signaler un bug",
     "moderation": "Modération",
     "support": "Boîte d’assistance",
-    "admin": "Admin"
+    "admin": "Admin",
+    "chapters": "Antennes",
+    "crews": "indie crews"
   },
   "UserMenu": {
     "accountMenu": "Menu du compte",
@@ -53,6 +56,10 @@
     "roughCuts": "Rough Cuts",
     "mySubmissions": "Mes soumissions",
     "savedItems": "Éléments enregistrés",
+    "memberCard": "Carte de membre",
+    "memberCardSoon": "Bientôt",
+    "opensNewTab": "(s’ouvre dans un nouvel onglet)",
+    "superAdminPanel": "Panneau Super Admin",
     "accountSettings": "Paramètres du compte",
     "notificationPrefs": "Préférences de notification",
     "help": "Aide et assistance",
@@ -98,11 +105,16 @@
     "you": "Vous",
     "joinCall": "Rejoindre l’appel",
     "report": "Signaler",
-    "thisMessage": " ce message"
+    "thisMessage": " ce message",
+    "delete": "Supprimer",
+    "deleteMessageConfirm": "Supprimer ce message ? Il disparaît pour vous seulement ; {{name}} garde sa copie.",
+    "deleteChat": "Supprimer le chat",
+    "deleteChatConfirm": "Supprimer ce chat ? Il disparaît pour vous seulement ; {{name}} garde sa copie. Un nouveau message le fait revenir."
   },
   "Rows": {
     "you": "Vous : ",
-    "unread": " non lus"
+    "unread": " non lus",
+    "photo": "A envoyé une photo"
   },
   "Calls": {
     "invite": "{{name}} a lancé un appel. Rejoindre : {{url}}",
@@ -266,8 +278,8 @@
     "discoverMore": "En découvrir plus",
     "featured": "Membres à la une",
     "browse": "Parcourir",
-    "yourSpaces": "Vos Espaces",
-    "noSpaces": "Vous n’avez encore rejoint aucun Espace."
+    "yourSpaces": "Vos Salons",
+    "noSpaces": "Vous n’avez encore rejoint aucun Salon."
   },
   "Projects": {
     "seeking": "Recherche : {{roles}}",
@@ -291,7 +303,7 @@
       "featured-projects": "Projets à la une",
       "community-glance": "La communauté en un coup d’œil",
       "featured-members": "Membres à la une",
-      "your-spaces": "Vos Espaces",
+      "your-spaces": "Vos Salons",
       "members-online": "Membres en ligne",
       "upcoming-events": "Événements à venir",
       "lab-card": "Indie Film Lab"
@@ -352,5 +364,17 @@
     "tile-lounge": "Un clap dans une lumière chaude",
     "tile-projects": "Une petite équipe autour d’une caméra sur le plateau",
     "tile-roughcuts": "Une timeline de montage sur un écran"
+  },
+  "Groups": {
+    "people": "Personnes",
+    "rooms_events": "Rencontres",
+    "work": "Missions",
+    "showcase": "Vitrine",
+    "learn": "Progresser",
+    "you": "Vous",
+    "staff": "Équipe",
+    "community": "Communauté",
+    "make": "Créer et missions",
+    "more": "Plus"
   }
 }

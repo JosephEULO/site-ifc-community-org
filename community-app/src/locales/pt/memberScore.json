@@ -8,11 +8,12 @@
   "groups": {
     "profile": "Perfil",
     "posts": "Publicações",
-    "comments": "Comentários em publicações de outros membros",
+    "comments": "Comentários",
     "connections": "Conexões",
     "projects": "Projetos",
     "challenges": "Challenges",
-    "events": "Eventos"
+    "events": "Eventos",
+    "check_ins": "Check-ins"
   },
   "tips": {
     "photo": "Adicione uma foto de perfil.",
@@ -27,9 +28,18 @@
     "projects_joined": "Entre na equipe de um projeto.",
     "challenge_entries": "Participe de um Challenge.",
     "challenge_votes": "Vote em um Challenge.",
-    "events": "Diga que vai a um evento."
+    "events": "Diga que vai a um evento.",
+    "check_ins": "Faça check-in em um evento presencial escaneando o código QR na entrada."
   },
   "nudgeLead": "Para aumentar seu {{name}}:",
   "nudgeGain_one": "Até {{count}} ponto a mais.",
-  "nudgeGain_other": "Até {{count}} pontos a mais."
+  "nudgeGain_other": "Até {{count}} pontos a mais.",
+  "levels": {
+    "start": "Começando",
+    "build": "Ganhando ritmo",
+    "roll": "Embalado",
+    "spotlight": "Sob os holofotes",
+    "lit": "Brilho total"
+  },
+  "compactPrivate": "só você vê isto"
 }

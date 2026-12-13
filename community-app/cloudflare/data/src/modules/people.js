@@ -7,6 +7,7 @@
 // Writes are open to anyone at the router and check who is asking themselves, because each Supabase function had its
 // own words for a visitor ("Sign in to save members.") and the app shows those words.
 import { anyone, member, staffMayEditProfile } from '../policies.js';
+import { autoPlace } from './chapters.js';
 import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { moduleOn } from '../modules.js';
@@ -438,6 +439,8 @@ async function saveMemberPlace({ env, actor, request, params }) {
       }));
     }
     await env.DB.batch(out);
+    // Chapter auto-join (switch chapter_auto_join): a member setting their own place is placed in the most local chapter.
+    if (who.id === me) await autoPlace(env, who.id);
     return json(line);
   });
 }

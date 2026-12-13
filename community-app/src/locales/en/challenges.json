@@ -1,10 +1,26 @@
 {
   "Kinds": {
     "fallback": "Challenge",
-    "weekly": { "label": "Weekly", "plural": "Weekly", "blurb": "A quick prompt, a film in a week." },
-    "monthly": { "label": "Monthly", "plural": "Monthly", "blurb": "A month to make a short." },
-    "festival": { "label": "Festival", "plural": "Festivals", "blurb": "A bigger challenge that ends in a festival screening." },
-    "script_to_screen": { "label": "Script to Screen", "plural": "Script to Screen", "blurb": "Yearly and script-only. The winning script gets produced." }
+    "weekly": {
+      "label": "Weekly",
+      "plural": "Weekly",
+      "blurb": "A quick prompt, a film in a week."
+    },
+    "monthly": {
+      "label": "Monthly",
+      "plural": "Monthly",
+      "blurb": "A month to make a short."
+    },
+    "festival": {
+      "label": "Festival",
+      "plural": "Festivals",
+      "blurb": "A bigger challenge that ends in a festival screening."
+    },
+    "script_to_screen": {
+      "label": "Script to Screen",
+      "plural": "Script to Screen",
+      "blurb": "Yearly and script-only. The winning script gets produced."
+    }
   },
   "Phase": {
     "upcoming": "Coming up",
@@ -70,7 +86,9 @@
     "screeningPlace": "Screening place",
     "published": "Published: members and visitors see it, and its events show in Events",
     "save": "Save challenge",
-    "createButton": "Create challenge"
+    "createButton": "Create challenge",
+    "room": "Room",
+    "wholeCommunity": "The whole community"
   },
   "ChallengePage": {
     "all": "All challenges",

@@ -283,6 +283,13 @@ const COMPATIBLE = {
   groq: { name: 'Groq', url: () => 'https://api.groq.com/openai/v1/chat/completions' },
   openrouter: { name: 'OpenRouter', url: () => 'https://openrouter.ai/api/v1/chat/completions' },
   workers_ai: { name: 'Cloudflare Workers AI', url: (c) => `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(c.accountId ?? '')}/ai/v1/chat/completions` },
+  // Added Dec 12, 2026 (base URLs from each provider's docs).
+  regolo: { name: 'Regolo.ai', url: () => 'https://api.regolo.ai/v1/chat/completions' },
+  alibaba: { name: 'Alibaba Model Studio', url: () => 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions' },
+  scaleway: { name: 'Scaleway', url: () => 'https://api.scaleway.ai/v1/chat/completions' },
+  // Test AIs only (aiFailover.js TEST_AIS): never asked for normal member traffic.
+  cohere: { name: 'Cohere', url: () => 'https://api.cohere.ai/compatibility/v1/chat/completions' },
+  nvidia: { name: 'NVIDIA NIM', url: () => 'https://integrate.api.nvidia.com/v1/chat/completions' },
 };
 /** When a provider's headers say it comes back: retry-after (seconds), or OpenRouter's X-RateLimit-Reset (ms since 1970). */
 function headerLimit(res) {
@@ -303,7 +310,11 @@ async function generateCompatible(provider, model, creds, req) {
     });
   } catch { throw new AiError(`${p.name} didn’t answer.`); }
   const body = await res.json().catch(() => null);
-  if (res.status !== 200 || !body?.choices?.[0]) throw new AiError(`${p.name} didn’t answer (${res.status}).`, res.status, headerLimit(res));
+  // The provider's error code (Alibaba: AllocationQuota.FreeTierOnly, Throttling.RateQuota) decides how long it rests.
+  const code = body?.error?.code ?? body?.code;
+  if (res.status !== 200 || !body?.choices?.[0]) {
+    throw new AiError(`${p.name} didn’t answer (${res.status}).`, res.status, { ...headerLimit(res), ...(typeof code === 'string' ? { code } : {}) });
+  }
   return readOpenai(200, body);
 }
 
@@ -1089,7 +1100,7 @@ async function jobContextJson(env, j, ctx) {
   const memoryOn = Boolean(ctx.memoryOn && j.kind === 'chat' && j.target_profile_id && gp?.is_demo !== 1);
   const memory = memoryOn ? (await memoriesOf(env, g.id, j.target_profile_id)).reverse().map((r) => r.note) : [];
   return {
-    jobId: j.id, kind: j.kind, guideId: g.id,
+    jobId: j.id, kind: j.kind, guideId: g.id, spaceId: j.space_id ?? null,
     member: j.target_profile_id ? await memberFacts(env, j.target_profile_id) : null,
     other: j.other_profile_id ? await memberFacts(env, j.other_profile_id) : null,
     people, mentionHandles,
@@ -1626,10 +1637,10 @@ const restingNote = (nextBack) => `Every AI in the free AI switcher is used up f
  * Asks for an answer: through the free AI switcher while its switch is on, else from one provider as before. Answers
  * { result, pricedAs } or { stop: { outcome, error } } when nothing could be asked or nobody answered.
  */
-async function askAi(env, { feature, pinned, fallback, req }) {
+async function askAi(env, { feature, pinned, fallback, req, spaceId = null }) {
   if (await failoverOn(env)) {
     try {
-      const r = await askWithFailover(env, { feature, pinned, ai: await aiRow(env) }, (provider, model, creds) => generate(provider, model, creds.apiKey, req, creds));
+      const r = await askWithFailover(env, { feature, pinned, ai: await aiRow(env), spaceId }, (provider, model, creds) => generate(provider, model, creds.apiKey, req, creds));
       return { result: r.result, pricedAs: r.free ? 'free' : r.provider };
     } catch (e) {
       // A request no AI could take (400, 413, 422) comes back as the AI's error, as it does with the switch off.
@@ -1654,7 +1665,8 @@ async function askAi(env, { feature, pinned, fallback, req }) {
 async function answerJob(env, job, site) {
   const pinned = job.provider && job.model ? { provider: job.provider, model: job.model } : null;
   const messages = job.kind === 'chat' ? chatMessages(job) : [{ role: 'user', content: userPrompt(job) }];
-  const asked = await askAi(env, { feature: 'guide', pinned, fallback: site, req: { system: guideSystemPrompt(job), messages, maxTokens: MAX_GUIDE_TOKENS } });
+  // The guide's space decides whether a test AI may answer (aiFailover.js: only in an AI test space or off production).
+  const asked = await askAi(env, { feature: 'guide', pinned, fallback: site, spaceId: job.spaceId ?? null, req: { system: guideSystemPrompt(job), messages, maxTokens: MAX_GUIDE_TOKENS } });
   if (asked.stop) {
     const st = asked.stop;
     if (st.outcome === 'api_error') {

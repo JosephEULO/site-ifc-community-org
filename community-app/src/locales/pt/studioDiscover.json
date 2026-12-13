@@ -3,13 +3,13 @@
     "steps": {
       "profile": "Complete seu perfil",
       "profileBody": "Adicione suas funções, uma foto e seu trabalho.",
-      "space": "Entre em um Espaço",
+      "space": "Entre em uma Sala",
       "spaceBody": "Roteiristas, som, produtores e muito mais.",
       "event": "Venha a um evento",
       "eventBody": "Oficinas, exibições e encontros.",
       "join": "Entre grátis",
       "joinBody": "A participação na comunidade é grátis para sempre.",
-      "look": "Conheça os Espaços",
+      "look": "Conheça as Salas",
       "lookBody": "Veja sobre o que os membros conversam.",
       "see": "Ver próximos eventos"
     },
@@ -28,7 +28,7 @@
     "kinds": {
       "project": "Projeto",
       "event": "Evento",
-      "space": "Espaço",
+      "space": "Sala",
       "casting": "Chamada de elenco"
     },
     "featuredNow": "Em destaque agora",
@@ -61,7 +61,7 @@
     "open": "Abrir",
     "joinSpaceLabel": "Entrar em {{name}}",
     "joining": "Entrando…",
-    "joinSpace": "Entrar no Espaço",
+    "joinSpace": "Entrar na Sala",
     "applyLabel": "Pedir para entrar em {{name}}",
     "apply": "Pedir para entrar",
     "inviteOnly": "Só com convite",
@@ -99,7 +99,7 @@
       "all": "Tudo",
       "people": "Pessoas",
       "projects": "Projetos",
-      "spaces": "Espaços",
+      "spaces": "Salas",
       "events": "Eventos",
       "opportunities": "Oportunidades",
       "resources": "Recursos"
@@ -107,7 +107,7 @@
     "seekingOne": "Procurando {{role}}",
     "titles": {
       "near": "Pessoas para se conectar",
-      "spaces": "Espaços ativos",
+      "spaces": "Salas ativas",
       "events": "Próximos eventos",
       "calls": "Chamadas de elenco",
       "welcome": "Primeiros passos",
@@ -135,9 +135,9 @@
     "browseGroup": "Explorar {{group}}",
     "tiles": {
       "spaces": {
-        "label": "Espaços",
+        "label": "Salas",
         "tagline": "Entre em uma comunidade",
-        "browse": "Explorar Espaços",
+        "browse": "Explorar Salas",
         "description": "Comunidades dentro do Coletivo para um ofício, um lugar ou um projeto. Entre em uma para postar, conversar e conhecer pessoas."
       },
       "projects": {
@@ -180,7 +180,7 @@
         "actors": "Intérpretes",
         "above-the-line": "Funções",
         "below-the-line": "Departamentos",
-        "spaces": "Espaços populares",
+        "spaces": "Salas populares",
         "projects": "Projetos ativos",
         "events": "Em breve",
         "casting": "Papéis abertos",
@@ -192,8 +192,8 @@
       "roles_other": "{{count}} funções",
       "departments_one": "{{count}} departamento",
       "departments_other": "{{count}} departamentos",
-      "spaces_one": "{{count}} espaço",
-      "spaces_other": "{{count}} espaços",
+      "spaces_one": "{{count}} sala",
+      "spaces_other": "{{count}} salas",
       "projects_one": "{{count}} projeto",
       "projects_other": "{{count}} projetos",
       "events_one": "{{count}} evento",

@@ -30,6 +30,36 @@
     "thanks": "Merci. Votre signalement a été transmis à l’équipe.",
     "send": "Envoyer le signalement"
   },
+  "ReportBug": {
+    "eyebrow": "Aide et assistance",
+    "title": "Signaler un bug",
+    "intro": "Dites-nous ce qui n’a pas marché et l’équipe d’assistance s’en occupera.",
+    "what": "Qu’est-ce qui n’a pas marché ?",
+    "expected": "À quoi vous attendiez-vous ? (facultatif)",
+    "addedHeading": "Envoyé avec votre signalement",
+    "page": "Page",
+    "pageUnknown": "Inconnue : vous avez ouvert Signaler un bug directement.",
+    "device": "Appareil et version du site",
+    "privacy": "Merci de ne pas indiquer de mots de passe, de numéros de carte ni d’autres informations privées.",
+    "send": "Envoyer le signalement",
+    "thanks": "Merci. Votre signalement est entre les mains de l’équipe.",
+    "follow": "Vous pouvez le suivre, avec les notes de l’équipe, sur la <a>page d’aide</a>.",
+    "back": "Revenir où vous étiez",
+    "another": "Signaler un autre bug",
+    "signInTitle": "Connectez-vous pour signaler un bug",
+    "signInBody": "Les signalements viennent des membres, pour que l’équipe puisse vous répondre.",
+    "offNote": "Vous seul voyez Signaler un bug tant qu’il est désactivé dans Admin, Modules.",
+    "shots": "Captures d’écran (facultatif)",
+    "shotsHint": "PNG, JPG, WebP ou GIF, 5 Mo maximum chacune, 3 au plus. Seuls vous et l’équipe d’assistance pouvez les voir.",
+    "addShot": "Ajouter une capture",
+    "removeShot": "Retirer la capture {{n}}",
+    "shotAlt": "Capture {{n}}",
+    "shotType": "{{name}} n’est pas une image PNG, JPG, WebP ou GIF.",
+    "shotSize": "{{name}} dépasse 5 Mo. Essayez une capture plus légère.",
+    "shotCount": "Ajoutez jusqu’à 3 captures.",
+    "uploading": "Envoi des captures…",
+    "shotFailed": "Une capture n’a pas pu être envoyée : {{error}}"
+  },
   "MyBugReports": {
     "heading": "Vos signalements de bugs",
     "status": {
@@ -44,7 +74,7 @@
     "onlyBody": "Cette page est réservée aux modérateurs de la communauté et au Super Admin.",
     "eyebrow": "Équipe d’assistance",
     "title": "Assistance",
-    "intro": "Les chats d’assistance et les signalements de bugs des membres. Les modérateurs des Espaces ne les voient pas."
+    "intro": "Les chats d’assistance et les signalements de bugs des membres. Les modérateurs des Salons ne les voient pas."
   },
   "Inbox": {
     "heading": "Chats d’assistance",
@@ -73,7 +103,9 @@
     "device": "Appareil",
     "steps": "Pour le reproduire",
     "note": "Note au membre",
-    "statusOf": "Statut de « {{what}} »"
+    "statusOf": "Statut de « {{what}} »",
+    "screenshots": "Captures",
+    "openShot": "Ouvrir la capture {{n}}"
   },
   "HelperSettings": {
     "heading": "Assistant d’aide et texte d’aide",
@@ -112,7 +144,9 @@
     "tabs": {
       "lounge": "Lounge",
       "messages": "Messages",
-      "support": "Assistance"
+      "notifications": "Notifications",
+      "support": "Assistance",
+      "help": "Aide"
     },
     "allConversations": "Toutes vos conversations",
     "allChats": "Tous vos chats",
@@ -125,12 +159,53 @@
     "minimiseChats": "Réduire les chats",
     "openChatsUnread_one": "Ouvrir les chats ({{count}} message non lu)",
     "openChatsUnread_other": "Ouvrir les chats ({{count}} messages non lus)",
-    "openChats": "Ouvrir les chats"
+    "openChats": "Ouvrir les chats",
+    "notificationsSub": "Mentions, réponses et autres nouvelles pour vous.",
+    "helpSub": "Des réponses rapides. Une personne est à portée de main dans Assistance.",
+    "seeAllNotifications": "Voir toutes les notifications",
+    "notificationSettings": "Choisir ce dont vous êtes averti",
+    "helpStillStuck": "Toujours bloqué ? Écrivez-nous dans Assistance.",
+    "helpChat": "Discuter avec l’Assistance",
+    "helpPageLink": "Signaler un bug et plus sur la page d’aide",
+    "quickHelp": "Aide rapide",
+    "contactTeam": "Contacter l’équipe",
+    "phoneSupportSub": "Réponses rapides ou écrivez à l’équipe."
   },
   "ChatList": {
     "open": "Ouvert",
     "empty": "Posez vos questions sur l’adhésion, la facturation, le Lab ou le site. Les réponses viennent de notre page d’aide, et vous pouvez demander une personne à tout moment.",
     "startNew": "Démarrer un nouveau chat",
     "placeholder": "Comment pouvons-nous vous aider ? Ne partagez jamais de mot de passe ni de numéro de carte."
+  },
+  "Docked": {
+    "recent": "Chats récents",
+    "open": "Ouvrir le chat avec {{name}}",
+    "openUnread": "Ouvrir le chat avec {{name}}, {{count}} non lus",
+    "more": "{{count}} autres chats",
+    "allChats": "Tous les chats",
+    "newMessage": "Nouveau message",
+    "window": "Chat avec {{name}}",
+    "openFull": "Ouvrir dans Messages",
+    "activeNow": "En ligne",
+    "minimise": "Réduire le chat avec {{name}}",
+    "close": "Fermer le chat avec {{name}}",
+    "unavailable": "Cette conversation n’est pas disponible.",
+    "messagesWith": "Messages avec {{name}}",
+    "you": "Vous",
+    "emoji": "Emoji",
+    "messageField": "Écrire à {{name}}",
+    "placeholder": "Aa",
+    "sendHeart": "Envoyer un cœur",
+    "notTaking": "{{name}} n’accepte pas vos messages.",
+    "photo": "Envoyer une photo",
+    "photoFrom": "Photo de {{name}}",
+    "photoUploading": "Envoi de votre photo…",
+    "photoType": "Seules les images peuvent être envoyées : JPG, PNG, WebP, GIF ou AVIF.",
+    "photoSize": "Cette photo dépasse 10 Mo. Choisissez-en une plus petite.",
+    "photoFailed": "Cette photo n’a pas pu être envoyée. Réessayez.",
+    "react": "Réagir à ce message",
+    "reactWith": "Réagir avec {{emoji}}",
+    "reactionCount": "{{emoji}} {{count}}, touchez pour ajouter ou retirer la vôtre",
+    "seen": "Vu par {{name}}"
   }
 }

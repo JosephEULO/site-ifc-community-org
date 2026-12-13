@@ -16,6 +16,7 @@ import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { Problems, btrim, chars } from '../rules/profile.js';
 import { keepLuminary } from './badges.js';
+import { gateOpen } from '../modules.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -61,7 +62,8 @@ async function who(env, actor) {
 /** A module that is off unless its row says on (private.report_card_on, private.perks_on). */
 const switchOn = async (env, id) => ((await env.DB.prepare('select enabled from community_modules where id = ?1').bind(id).first())?.enabled ?? 0) === 1;
 /** private.module_on: a missing row means on. */
-const moduleOn = async (env, id) => ((await env.DB.prepare('select enabled from community_modules where id = ?1').bind(id).first())?.enabled ?? 1) === 1;
+const moduleOn = async (env, id) => ((await env.DB.prepare('select enabled from community_modules where id = ?1').bind(id).first())?.enabled ?? 1) === 1
+  && (await gateOpen(env, id));
 
 // The distributor report card -------------------------------------------------------------------------------------------
 
@@ -287,7 +289,8 @@ export async function computeMemberScore(env, me) {
   const count = async (sql) => (await env.DB.prepare(sql).bind(...(sql.includes('?2') ? [me, since] : [me])).first())?.v ?? 0;
   const [connectionsOn, projectsOn, memberProjectsOn, challengesOn, eventsOn] = await Promise.all(
     ['connections', 'projects', 'member_projects', 'challenges', 'events'].map((m) => moduleOn(env, m)));
-  const engagementOn = (await env.DB.prepare("select enabled from community_modules where id = 'engagement_tracker'").first())?.enabled === 1;
+  const engagementOn = (await env.DB.prepare("select enabled from community_modules where id = 'engagement_tracker'").first())?.enabled === 1
+    && (await gateOpen(env, 'engagement_tracker'));
   const avatar = parse(p.avatar);
   const plan = [
     ['photo', true, async () => (avatar !== null ? 1 : 0), 3, 1],

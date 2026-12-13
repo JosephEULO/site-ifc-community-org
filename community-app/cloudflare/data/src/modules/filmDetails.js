@@ -6,6 +6,7 @@
 // Screening Room works exactly as before. The logline and runtime were already on every film.
 import { Problems, btrim, chars } from '../rules/profile.js';
 import { isReelLink } from './films.js';
+import { gateOpen } from '../modules.js';
 
 export const FILM_DETAILS = 'screening_film_details';
 /** The Genre dropdown's choices, as stored (the app shows them in the member's language). */
@@ -26,7 +27,8 @@ const parse = (s) => { if (s == null) return null; try { return JSON.parse(s); }
 
 /** The switch: on only when its row says so. */
 export async function filmDetailsOn(env) {
-  return (await env.DB.prepare('select enabled from community_modules where id = ?1').bind(FILM_DETAILS).first())?.enabled === 1;
+  return (await env.DB.prepare('select enabled from community_modules where id = ?1').bind(FILM_DETAILS).first())?.enabled === 1
+    && (await gateOpen(env, FILM_DETAILS));
 }
 
 /** A poster is the member's own post-image upload: {member}/{file}.webp (as chat photos and job images). */

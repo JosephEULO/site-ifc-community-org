@@ -71,7 +71,7 @@ describe('reading', () => {
     expect(c).toEqual({ id: 'c1', slug: 'one-light', title: 'One Light', kind: 'monthly', summary: 'A short with one light source.', brief: '', rules: '', prize: '',
       kickoffAt: '2026-11-01T00:00:00.000Z', productionStartsAt: '2026-11-01T00:00:00.000Z', productionEndsAt: '2026-12-01T00:00:00.000Z',
       deadlineAt: '2026-12-02T00:00:00.000Z', screeningAt: null, kickoffLocation: 'Online', screeningLocation: 'Online', kickoffEventId: 'e1', screeningEventId: null,
-      published: true, resultsPublished: false, isDemo: false, entryCount: 3, myEntry: true });
+      published: true, resultsPublished: false, isDemo: false, entryCount: 3, myEntry: true, spaceId: null, interChapter: false });
     expect((await cf.getChallenge(me, 'one-light'))?.id).toBe('c1');
     expect(await cf.getChallenge(me, 'nope')).toBeNull();
     script['GET /challenges'] = { status: 500, body: { error: 'server_error' } };
