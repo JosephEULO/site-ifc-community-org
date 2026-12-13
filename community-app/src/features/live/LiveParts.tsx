@@ -8,6 +8,7 @@ import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { fmtDateTime, t as tr, useT } from '@/core/i18n';
 import { Avatar, ButtonLink, memberHref } from '@/design-system';
+import { useMobileLayoutV2 } from '@/core/layout/mobileV2';
 
 /** Sessions live now in Spaces this member can see. Refreshes every half minute. */
 export function useLiveNow() {
@@ -31,10 +32,26 @@ export function LiveNowBar() {
   const sessions = useLiveNow();
   const ended = useLiveStatus((st) => st.ended);
   const { pathname } = useLocation();
+  const v2 = useMobileLayoutV2();
   const shown = sessions.filter((x) => pathname !== `/live/${x.id}` && !ended[x.id]);
   if (!shown.length) return null;
   const s = shown[0]!;
   const others = shown.slice(1);
+  // Consistent phone and tablet layout: a slim 48px strip on every page but Home, which keeps the full card.
+  if (v2 && pathname !== '/') return (
+    <section aria-label={t('LiveNowBar.label')} data-live-strip
+      className="relative mb-4 flex h-12 items-center gap-3 rounded-xl border border-line bg-[linear-gradient(100deg,rgba(220,24,32,0.14),rgba(220,24,32,0.04)_40%,transparent_75%)] ps-2 pe-1 shadow-[inset_3px_0_0_var(--live-red)]">
+      {s.host && <span className="shrink-0"><Avatar member={s.host} size="sm" /></span>}
+      <p className="flex min-w-0 flex-1 items-center gap-2 text-sm">
+        <span className="label-caps inline-flex shrink-0 items-center gap-1.5 text-[11px] text-live-text"><LiveDot />{t('LiveNowBar.label')}</span>
+        <span className="truncate font-medium">{s.title}</span>
+      </p>
+      {others.length > 0 && <span className="hidden shrink-0 text-xs sm:inline"><MoreLive sessions={others} /></span>}
+      <Link to={`/live/${s.id}`} className="ifc-hit inline-flex h-9 shrink-0 items-center rounded-lg border border-text/40 px-3 text-sm font-medium hover:border-tungsten hover:text-tungsten">
+        {t('LiveNowBar.watch')}<span className="sr-only">: {s.title}</span>
+      </Link>
+    </section>
+  );
   return (
     <section
       aria-label={t('LiveNowBar.label')}

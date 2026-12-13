@@ -3,6 +3,13 @@ import { forwardRef } from 'react';
 import { Link, type LinkProps } from 'react-router';
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'lab' | 'danger';
+/**
+ * Button heights (consistent phone and tablet layout, mobile_layout_v2): sm 36px for chips and inline actions, md 44px
+ * (the default), lg 52px for the one main action on a phone. The class names only take effect while the switch is
+ * on (styles.css, [data-m2]); off, every button keeps its current padding.
+ */
+export type ButtonSize = 'sm' | 'md' | 'lg';
+export const BUTTON_SIZE: Record<ButtonSize, string> = { sm: 'ifc-btn-sm', md: 'ifc-btn-md', lg: 'ifc-btn-lg' };
 
 const base = 'label-caps inline-flex items-center justify-center gap-2 px-6 py-3.5 transition duration-200 ease-[var(--ease-cine)] disabled:cursor-not-allowed disabled:opacity-50';
 const variants: Record<Variant, string> = {
@@ -14,18 +21,18 @@ const variants: Record<Variant, string> = {
   danger: 'border border-danger text-danger hover:bg-danger/10',
 };
 
-export const Button = forwardRef<HTMLButtonElement, React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }>(
-  ({ variant = 'primary', className, ...props }, ref) => (
-    <button ref={ref} className={clsx(base, variants[variant], className)} {...props} />
+export const Button = forwardRef<HTMLButtonElement, React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; size?: ButtonSize }>(
+  ({ variant = 'primary', size = 'md', className, ...props }, ref) => (
+    <button ref={ref} className={clsx(base, variants[variant], BUTTON_SIZE[size], className)} {...props} />
   ),
 );
 Button.displayName = 'Button';
 
-export function ButtonLink({ variant = 'primary', className, ...props }: LinkProps & { variant?: Variant }) {
-  return <Link className={clsx(base, variants[variant], className)} {...props} />;
+export function ButtonLink({ variant = 'primary', size = 'md', className, ...props }: LinkProps & { variant?: Variant; size?: ButtonSize }) {
+  return <Link className={clsx(base, variants[variant], BUTTON_SIZE[size], className)} {...props} />;
 }
 
 /** A button-looking link to another site (the public site's sign-up, for one). */
-export function ButtonAnchor({ variant = 'primary', className, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { variant?: Variant }) {
-  return <a className={clsx(base, variants[variant], className)} {...props} />;
+export function ButtonAnchor({ variant = 'primary', size = 'md', className, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { variant?: Variant; size?: ButtonSize }) {
+  return <a className={clsx(base, variants[variant], BUTTON_SIZE[size], className)} {...props} />;
 }

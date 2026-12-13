@@ -12,6 +12,7 @@ import { AccountMenu, SessionSync } from '@/features/account/SessionSync';
 import { AccountSwitcher } from './AccountSwitcher';
 import { ThemeController, useTheme } from '@/core/settings/useTheme';
 import { LayoutController, useLayout } from '@/core/layout';
+import { MobileLayoutController } from '@/core/layout/mobileV2';
 import { AccentController } from '@/core/settings/accent';
 import { CalmNav } from './CalmNav';
 import { StudioNav } from './studio/StudioSidebar';
@@ -186,6 +187,7 @@ export function AppShell() {
       <ThemeController />
       <LayoutController />
       <AccentController />
+      <MobileLayoutController />
       <QuietBoundary name="SessionSync"><SessionSync /></QuietBoundary>
       <QuietBoundary name="LiveStatusSync"><LiveStatusSync /></QuietBoundary>
       <QuietBoundary name="ModuleSync"><ModuleSync /></QuietBoundary>

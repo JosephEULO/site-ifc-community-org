@@ -1129,6 +1129,18 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": null
     },
     {
+      "id": "mobile_layout_v2",
+      "label": "Consistent phone and tablet layout",
+      "description": "On phones and the iPad mini every page follows the same rules: one page title size (32px on a phone, 40px on an iPad, 48px on a computer); photo headers no taller than 220px on a phone and 300px on an iPad, and no empty picture blocks; filter and tab rows on one line that slides sideways; three button heights (36, 44 and 52px); everything you tap at least 44 points; the chat button kept clear of the page and hidden in Messages and while you type; two columns and a centred reading column on an upright iPad mini; and the Live now card as a slim strip on every page but Home. Light and dark, and your colours, stay as they are. Off: the current layout. Starts off.",
+      "group": "staff",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "lab",
+      "code": "L-MOBILE-LAYOUT-V2",
+      "parent": null,
+      "gate": null
+    },
+    {
       "id": "admin_overview_look",
       "label": "Admin Overview: new look",
       "description": "The Overview tab of this page with graphs and gauges: what needs you at the top, member counts with trend lines, members over the last 12 months, sign-ups from invite to joined, finished profiles, where members are, what they do, Lab applications by status and recent activity. Follows the light or dark look. Off: the current Overview. Starts off; you can try it first at /admin?look=new.",
