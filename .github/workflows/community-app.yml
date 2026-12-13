@@ -1,19 +1,26 @@
 # Checks for the Indie Film Collective app (community-app/) on pull requests. Nothing here deploys anything.
 #
-# Kept small to stay inside the free 2,000 Actions minutes a month (2026-12-13):
-# - pull requests only (no separate push run), and not while a PR is a draft;
-# - a newer push to the same PR cancels the run still going;
-# - docs-only changes (*.md, docs/) do not run it;
-# - one job: the app checks run when anything outside the data Worker changed, the data Worker tests run when
-#   cloudflare/data/ (or this file) changed. A PR touching both runs both;
-# - the app tests on a PR are only those affected by its changes (the full suite runs at every release).
+# Sized to stay inside the free 2,000 Actions minutes a month (2026-12-13). Measured: about 205 PR runs a month, and
+# the full suites take 13-16 billed minutes a run, so full suites on every push would need about 3,000 minutes.
+# So, by default, each push gets QUICK checks:
+#   - types, the production-style build, a dry-run bundle of the data Worker, and only the test files the PR itself
+#     adds or changes (app and data Worker);
+#   - a few minutes a run.
+# The FULL suites (all app tests, all data Worker tests) run:
+#   - when the PR has the label `full-tests` (adding the label starts a run);
+#   - on a manual run of this workflow (Run workflow, pick the branch);
+#   - always before production, in the Cloudflare release builds (community-app/scripts/release/RELEASE.md), which
+#     use Cloudflare's free build minutes, not these.
+# Also:
+#   - pull requests only (no separate push run), and not while a PR is a draft;
+#   - a newer push to the same PR cancels the run still going;
+#   - docs-only changes (*.md, docs/) do not run it.
 # The old Supabase jobs (PostgreSQL access rules, local Supabase stack) moved to supabase-legacy.yml, manual only.
-# Production releases run the full suites again on Cloudflare Workers Builds (community-app/scripts/release/).
 name: community-app
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+    types: [opened, synchronize, reopened, ready_for_review, labeled]
     paths:
       - 'community-app/**'
       - '!community-app/**/*.md'
@@ -35,33 +42,41 @@ defaults:
 jobs:
   app:
     name: Types, app tests and build
-    if: github.event_name == 'workflow_dispatch' || !github.event.pull_request.draft
+    # Skip drafts, and skip label events other than adding full-tests.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (!github.event.pull_request.draft &&
+       (github.event.action != 'labeled' || github.event.label.name == 'full-tests'))
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
-      - name: Which parts changed
+      - name: What to run
         id: parts
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
+          FULL: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'full-tests') }}
         run: |
-          if [ "${{ github.event_name }}" != pull_request ]; then
-            echo "app=true" >> "$GITHUB_OUTPUT"; echo "data=true" >> "$GITHUB_OUTPUT"; exit 0
+          if [ "$FULL" = true ]; then
+            { echo "full=true"; echo "app=true"; echo "data=true"; } >> "$GITHUB_OUTPUT"
+            echo "full suites"; exit 0
           fi
           # Filter into variables (no grep -q at the end of a pipe: with pipefail an early exit can read as no match).
-          changed=$(git diff --name-only "$BASE" HEAD)
+          changed=$(git diff --name-only --diff-filter=d "$BASE" HEAD)
           code=$(printf '%s\n' "$changed" | grep '^community-app/' | grep -vE '\.md$|^community-app/docs/' || true)
           wf=$(printf '%s\n' "$changed" | grep -x '.github/workflows/community-app.yml' || true)
           app_files=$(printf '%s\n' "$code" | grep -v '^community-app/cloudflare/data/' || true)
           data_files=$(printf '%s\n' "$code" | grep '^community-app/cloudflare/data/' || true)
+          # Test files this PR adds or changes, relative to their package.
+          app_tests=$(printf '%s\n' "$app_files" | grep -E '\.test\.(ts|tsx)$' | grep -v '^community-app/supabase/tests/' | sed 's|^community-app/||' | tr '\n' ' ' || true)
+          data_tests=$(printf '%s\n' "$data_files" | grep -E '^community-app/cloudflare/data/test/.*\.test\.mjs$' | sed 's|^community-app/cloudflare/data/||' | tr '\n' ' ' || true)
           app=false; data=false
-          if [ -n "$wf" ]; then app=true; data=true; fi
-          if [ -n "$app_files" ]; then app=true; fi
-          if [ -n "$data_files" ]; then data=true; fi
-          echo "app=$app" >> "$GITHUB_OUTPUT"; echo "data=$data" >> "$GITHUB_OUTPUT"
-          echo "app checks: $app, data Worker tests: $data"
+          if [ -n "$wf" ] || [ -n "$app_files" ]; then app=true; fi
+          if [ -n "$wf" ] || [ -n "$data_files" ]; then data=true; fi
+          { echo "full=false"; echo "app=$app"; echo "data=$data"; echo "app_tests=$app_tests"; echo "data_tests=$data_tests"; } >> "$GITHUB_OUTPUT"
+          echo "quick checks: app=$app (tests: ${app_tests:-none}), data Worker tests: ${data_tests:-none}"
       - uses: pnpm/action-setup@v5
         if: steps.parts.outputs.app == 'true'
         with:
@@ -77,26 +92,41 @@ jobs:
       - name: Types
         if: steps.parts.outputs.app == 'true'
         run: pnpm typecheck
-      # On a PR, only the test files that import (directly or not) a changed file run. Everything runs when package.json
-      # or the Vite config changed (Vitest's forceRerunTriggers) or when the lockfile or a test setup file changed (here).
-      # Every production release runs the full suite on Cloudflare before deploying, so nothing ships untested. A manual
-      # run of this workflow runs everything.
-      - name: App tests (those affected by this PR)
-        if: steps.parts.outputs.app == 'true'
+      - name: App tests (all)
+        if: steps.parts.outputs.app == 'true' && steps.parts.outputs.full == 'true'
+        run: pnpm test
+      - name: App tests (the test files this PR changed)
+        if: steps.parts.outputs.app == 'true' && steps.parts.outputs.full != 'true' && steps.parts.outputs.app_tests != ''
         env:
-          BASE: ${{ github.event.pull_request.base.sha }}
+          CHANGED_TESTS: ${{ steps.parts.outputs.app_tests }}
         run: |
-          if [ -n "$BASE" ] && ! git diff --name-only "$BASE" HEAD | grep -qE '^community-app/(pnpm-lock\.yaml|src/test/|superadmin/src/test-setup\.ts)'; then
-            pnpm exec vitest run --changed "$BASE" --passWithNoTests
-          else
-            pnpm test
-          fi
+          read -ra files <<< "$CHANGED_TESTS"
+          pnpm exec vitest run "${files[@]}"
       - name: Build
         if: steps.parts.outputs.app == 'true'
         run: pnpm build
-      - name: Data Worker tests (local runtime and local D1 only)
+      - name: Data Worker install
         if: steps.parts.outputs.data == 'true'
         working-directory: community-app/cloudflare/data
+        run: npm ci --no-audit --no-fund
+      - name: Data Worker bundles for production (dry run, nothing deployed)
+        if: steps.parts.outputs.data == 'true'
+        working-directory: community-app/cloudflare/data
+        env:
+          WRANGLER_SEND_METRICS: "false"
+        run: npx wrangler deploy --dry-run --env production --outdir "$RUNNER_TEMP/data-bundle"
+      - name: Data Worker tests (all; local runtime and local D1 only)
+        if: steps.parts.outputs.data == 'true' && steps.parts.outputs.full == 'true'
+        working-directory: community-app/cloudflare/data
+        # The same files as npm test, two at a time (Node runs one at a time on a 2-core runner).
         run: |
-          npm ci --no-audit --no-fund
-          npm test
+          read -ra files <<< "$(node -e 'process.stdout.write(require("./package.json").scripts.test.replace(/^node --test /, ""))')"
+          node --test --test-concurrency=2 "${files[@]}"
+      - name: Data Worker tests (the test files this PR changed)
+        if: steps.parts.outputs.data == 'true' && steps.parts.outputs.full != 'true' && steps.parts.outputs.data_tests != ''
+        working-directory: community-app/cloudflare/data
+        env:
+          CHANGED_TESTS: ${{ steps.parts.outputs.data_tests }}
+        run: |
+          read -ra files <<< "$CHANGED_TESTS"
+          node --test --test-concurrency=2 "${files[@]}"

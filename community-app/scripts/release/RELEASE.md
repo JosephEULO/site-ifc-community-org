@@ -95,8 +95,25 @@ Everything else can be done through the API:
 
 Pages Free allows 500 builds a month with a 20-minute timeout, but no Pages build is used here.
 
-A release is two builds, each under its own 20-minute limit. The measured times are in the PR. If the
-`ifc-media-prod` build ever times out, see "If a build times out" below.
+A release is two builds, each under its own 20-minute limit. These times were measured on 2026-12-13 with the work
+pinned to 2 cores, to stand in for the 2-vCPU build machine:
+
+| Build | Step | Time |
+| --- | --- | --- |
+| `ifc-media-prod` | types | 11 s |
+| `ifc-media-prod` | app tests (277 files) | 759 s |
+| `ifc-media-prod` | production build | 14 s |
+| `ifc-media-prod` | install (not measured cold) | about 1 min |
+| `ifc-media-prod` | deploys | about 1 min |
+| `ifc-media-prod` | **total** | **about 15 min** |
+| `ifc-data-prod` | data Worker tests, one file at a time | 947 s |
+| `ifc-data-prod` | data Worker tests, two at a time (what the script runs) | 750 s, measured while another test run shared the cores |
+| `ifc-data-prod` | `npm ci` and deploy | about 1 min |
+| `ifc-data-prod` | **total** | **about 14 min** |
+
+- Build minutes per release: about 30. Against 3,000 a month, that leaves room for about 100 releases.
+- Margin: about 5 minutes on each build. A slower build machine than the one measured would eat into that.
+- If a build ever times out, see "If a build times out" below.
 
 ## Runbook: release commit `<SHA>`
 

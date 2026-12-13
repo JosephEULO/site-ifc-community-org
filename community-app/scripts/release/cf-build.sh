@@ -52,7 +52,12 @@ data_check() {
   step "Data Worker install and tests (local runtime, local D1 only)"
   cd "$DATA_DIR"
   npm ci --no-audit --no-fund
-  npm test
+  # The same files as `npm test`, two at a time: Node runs them one at a time on a 2-vCPU machine (cores - 1), and two
+  # at a time cut a measured 2-core run from 947 s to 750 s.
+  local files=()
+  read -ra files <<< "$(node -e 'process.stdout.write(require("./package.json").scripts.test.replace(/^node --test /, ""))')"
+  [ "${#files[@]}" -gt 0 ] || die "no data Worker test files found in package.json"
+  node --test --test-concurrency="${DATA_TEST_CONCURRENCY:-2}" "${files[@]}"
 }
 
 data_deploy() {

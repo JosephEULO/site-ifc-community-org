@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# shellcheck disable=SC2015,SC2181  # A && ok || no is intended in this test style; $? is read right after run.
+# shellcheck disable=SC2015,SC2181,SC2016  # A && ok || no is intended in this test style; $? is read right after run.
 # Tests for cf-build.sh with stand-in npx/npm/pnpm/git: no network, nothing deployed.
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -18,6 +18,9 @@ setup() {
   cp "$SCRIPT_SRC" "$A/scripts/release/cf-build.sh"
   echo '{ "binding": "DB", "database_name": "ifc-community-prod", "database_id": "ae24c849-6207-4401-9a81-ca80f885cb1e" }' > "$A/cloudflare/data/wrangler.jsonc"
   LOG="$T/log"; : > "$LOG"
+  echo '{ "scripts": { "test": "node --test test/a.test.mjs test/b.test.mjs" } }' > "$A/cloudflare/data/package.json"
+  # node: the real one evaluates `node -e` (reading package.json); `node --test` is only logged.
+  printf '#!/usr/bin/env bash\nif [ "$1" = -e ]; then exec %s "$@"; fi\necho "node $*" >> "%s"\n' "$(command -v node)" "$LOG" > "$T/bin/node"
   for t in npm pnpm npx; do
     printf '#!/usr/bin/env bash\necho "%s $*" >> "%s"\n' "$t" "$LOG" > "$T/bin/$t"
   done
@@ -33,7 +36,7 @@ EOF
   # npx wrangler: secret list prints nothing (so secrets get made once), everything else logged.
   cat > "$T/bin/npx" <<EOF
 #!/usr/bin/env bash
-echo "npx \$*" >> "$LOG"; cat >/dev/null 2>&1 <&0 || true; exit 0
+echo "npx \$*" >> "$LOG"; case "\$*" in *"secret put"*) cat >/dev/null ;; esac; exit 0
 EOF
   # git: fetch succeeds unless FAKE_NO_FETCH; merge-base says the sha is on main unless it is OTHER.
   cat > "$T/bin/git" <<EOF
@@ -46,10 +49,10 @@ esac
 EOF
   chmod +x "$T/bin/"*
 }
-run() { (cd "$A" && PATH="$T/bin:/usr/bin:/bin" WORKERS_CI_COMMIT_SHA="${CISHA-$SHA}" bash scripts/release/cf-build.sh "$@") > "$T/out" 2>&1; }
+run() { (cd "$A" && PATH="$T/bin:/usr/bin:/bin" WORKERS_CI_COMMIT_SHA="${CISHA-$SHA}" bash scripts/release/cf-build.sh "$@") < /dev/null > "$T/out" 2>&1; }
 
 setup; run data-check; rc=$?
-[ $rc -eq 0 ] && grep -q '^npm ci' "$LOG" && grep -q '^npm test' "$LOG" && ok "data-check installs and runs the data Worker tests" || no "data-check ($rc)"
+[ $rc -eq 0 ] && grep -q '^npm ci' "$LOG" && grep -q '^node --test --test-concurrency=2 test/a.test.mjs test/b.test.mjs' "$LOG" && ok "data-check installs and runs the data Worker test files two at a time" || no "data-check ($rc)"
 grep -q 'is on main' "$T/out" && ok "data-check confirms the commit is on main" || no "on-main message"
 
 setup; sed -i 's/ae24c849-6207-4401-9a81-ca80f885cb1e/00000000-0000-0000-0000-000000000000/' "$A/cloudflare/data/wrangler.jsonc"
