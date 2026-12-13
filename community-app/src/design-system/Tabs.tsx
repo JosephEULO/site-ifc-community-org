@@ -21,7 +21,7 @@ export function TabList<T extends string>({ tabs, current, onChange, label, clas
   labelOf?: (tab: T) => string;
 }) {
   return (
-    <div role="tablist" aria-label={label} className={clsx('flex flex-wrap gap-1 border-b border-line', className)}>
+    <div role="tablist" aria-label={label} className={clsx('ifc-chip-row flex flex-wrap gap-1 border-b border-line', className)}>
       {tabs.map((t) => (
         <button
           key={t}

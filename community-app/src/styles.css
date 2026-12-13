@@ -571,3 +571,80 @@ body {
 :root { --color-input: color-mix(in srgb, var(--color-surface-2) 30%, var(--color-ink)); }
 [data-theme='light'] { --color-input: color-mix(in srgb, var(--color-surface-2) 90%, var(--color-text)); }
 [data-theme='dark'] { --color-input: color-mix(in srgb, var(--color-surface-2) 30%, var(--color-ink)); }
+
+/*
+ * Consistent phone and tablet layout (mobile_layout_v2; owner's OK Dec 13, 2026, from docs/audits/mobile-2026-12-13).
+ * Switched on by data-m2="on" on <html> (src/core/layout/mobileV2.ts). Unlayered, like the layout rules above, so it
+ * wins over the Tailwind utilities on each page. Nothing here applies while the switch is off.
+ * Sizes: phone under 40rem (640px), tablet 40rem to 64rem (the iPad mini is 744px upright), computer from 64rem.
+ * Theme and accent tokens are untouched: only sizes, spacing and overflow change.
+ */
+[data-m2] {
+  --m2-bar-h: 54px;                 /* the bottom tab bar on phones and tablets */
+  --m2-fab: 56px;                   /* the round chat button */
+  --m2-hero-max: 220px;
+}
+@media (min-width: 40rem) { [data-m2] { --m2-hero-max: 300px; } }
+
+/* 1. One title size per screen size: 32px phone, 40px tablet, 48px computer. */
+[data-m2] .ifc-page-title { font-size: 2rem; line-height: 1.1; }
+@media (min-width: 40rem) { [data-m2] .ifc-page-title { font-size: 2.5rem; } }
+@media (min-width: 64rem) { [data-m2] .ifc-page-title { font-size: 3rem; } }
+[data-m2] .ifc-page-header { margin-bottom: 1.5rem; }
+
+/* 2. Photo headers: capped height, two-line intro, one line of actions; no empty picture blocks. */
+@media (max-width: 63.999rem) {
+  [data-m2] .ifc-hero { min-height: 0; max-height: var(--m2-hero-max); }
+  [data-m2] .ifc-hero .ifc-hero-body { min-height: 0; padding: 1.25rem; gap: 0.375rem; }
+  [data-m2] .ifc-hero .ifc-hero-intro { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  [data-m2] .ifc-hero .ifc-hero-actions { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-top: 0.25rem; }
+  [data-m2] .ifc-hero .ifc-hero-actions::-webkit-scrollbar { display: none; }
+  [data-m2] .ifc-hero .ifc-hero-actions > * { flex-shrink: 0; }
+}
+[data-m2] .ifc-hero[data-hero-empty] { max-height: none; background: none; border-color: transparent; }
+[data-m2] .ifc-hero[data-hero-empty] .ifc-hero-body { padding-inline: 0; }
+[data-m2] .ifc-hero-placeholder { display: none; }
+
+/* 3. Filter and tab rows: one line that scrolls sideways, with a soft fade at the edges. */
+[data-m2] .ifc-chip-row {
+  flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 12px, #000 calc(100% - 24px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 12px, #000 calc(100% - 24px), transparent 100%);
+  scroll-padding-inline: 24px;
+}
+[data-m2] .ifc-chip-row::-webkit-scrollbar { display: none; }
+[data-m2] .ifc-chip-row > * { flex-shrink: 0; white-space: nowrap; }
+[data-m2] .ifc-chip-row > li { display: flex; }
+
+/* 4. Three button heights: 36px small, 44px default, 52px for the one main action on a phone. */
+[data-m2] .ifc-btn-sm, [data-m2] .ifc-btn-md, [data-m2] .ifc-btn-lg { padding-block: 0; box-sizing: border-box; }
+[data-m2] .ifc-btn-sm { min-height: 36px; }
+[data-m2] .ifc-btn-md { min-height: 44px; }
+[data-m2] .ifc-btn-lg { min-height: 52px; }
+@media (min-width: 40rem) { [data-m2] .ifc-btn-lg { min-height: 44px; } }
+
+/* 5. A 44pt hit area without bigger visuals: the tap target grows around the element. On phones and tablets. */
+@media (max-width: 63.999rem) {
+  [data-m2] .ifc-hit { position: relative; }
+  [data-m2] .ifc-hit::after {
+    content: ''; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: max(100%, 44px); height: max(100%, 44px);
+  }
+  /* Tabs and chips in a one-line row: the row has room, so their own box is 44px tall. */
+  [data-m2] .ifc-chip-row > [role='tab'], [data-m2] .ifc-chip-row > button[aria-pressed], [data-m2] .ifc-chip-row > a { min-height: 44px; display: inline-flex; align-items: center; }
+  [data-m2] .ifc-hit-row { min-height: 44px; display: flex; align-items: center; }
+}
+
+/* 6. The chat button: above the tab bar with room kept for it at the foot of every page; gone in Messages and while typing. */
+@media (max-width: 63.999rem) {
+  [data-m2] .ifc-chat-dock:not([data-open]) { bottom: calc(var(--m2-bar-h) + env(safe-area-inset-bottom) + 12px); }
+  [data-m2] #main { padding-bottom: calc(var(--m2-bar-h) + var(--m2-fab) + env(safe-area-inset-bottom) + 32px); }
+}
+[data-m2][data-m2-page='messages'] .ifc-chat-dock:not([data-open]) .ifc-chat-fab,
+[data-m2][data-m2-typing] .ifc-chat-dock:not([data-open]) .ifc-chat-fab { display: none; }
+
+/* 7. An upright iPad mini (and other tablets): two-column grids and a centred 680px reading column. */
+@media (min-width: 40rem) and (max-width: 63.999rem) {
+  [data-m2] .ifc-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  [data-m2] .ifc-reading { max-width: 680px; margin-inline: auto; width: 100%; }
+}

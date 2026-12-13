@@ -87,16 +87,16 @@ export function PhotoHeader({ photoId, photoLabel, eyebrow, icon, title, childre
 }) {
   const photo = useStudioPhoto(photoId);
   return (
-    <header className={clsx('studio-photo-header relative isolate overflow-hidden rounded-xl border border-line', className)}>
+    <header className={clsx('studio-photo-header ifc-hero relative isolate overflow-hidden rounded-xl border border-line', className)}>
       <div className="absolute inset-0 -z-10"><PhotoImg photo={photo} /></div>
       <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-ink via-ink/60 to-transparent" />
-      <div className="flex min-h-[150px] flex-col justify-center gap-2 p-6 sm:p-8">
+      <div className="ifc-hero-body flex min-h-[150px] flex-col justify-center gap-2 p-6 sm:p-8">
         {eyebrow && <p className="studio-eyebrow">{eyebrow}</p>}
-        <h1 className="flex items-center gap-3 font-display text-4xl leading-tight sm:text-5xl">
+        <h1 className="ifc-page-title flex items-center gap-3 font-display text-4xl leading-tight sm:text-5xl">
           {icon && <Icon name={icon} className="size-8 shrink-0 text-tungsten" />}{title}
         </h1>
-        {children && <div className="max-w-xl text-[15px] leading-relaxed text-text/85">{children}</div>}
-        {actions && <div className="mt-3 flex flex-wrap gap-3">{actions}</div>}
+        {children && <div className="ifc-hero-intro max-w-xl text-[15px] leading-relaxed text-text/85">{children}</div>}
+        {actions && <div className="ifc-hero-actions mt-3 flex flex-wrap gap-3">{actions}</div>}
       </div>
       <StudioPhotoEdit id={photoId} label={photoLabel} className="absolute end-3 top-3" />
     </header>
@@ -171,7 +171,7 @@ export function StudioTabs<T extends string>({ tabs, current, onChange, label, c
   scrollOnPhone?: boolean;
 }) {
   return (
-    <div role="tablist" aria-label={label} data-scroll-on-phone={scrollOnPhone || undefined} className={clsx('studio-tabs flex flex-wrap gap-x-1 border-b border-line',
+    <div role="tablist" aria-label={label} data-scroll-on-phone={scrollOnPhone || undefined} className={clsx('studio-tabs ifc-chip-row flex flex-wrap gap-x-1 border-b border-line',
       scrollOnPhone && 'max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:overscroll-x-contain max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden', className)}>
       {tabs.map((t) => {
         const on = t.id === current;
@@ -194,6 +194,6 @@ export function StudioTabs<T extends string>({ tabs, current, onChange, label, c
 }
 
 /** Round gold-outline buttons and links used across Studio pages. */
-export const goldButton = 'studio-btn inline-flex items-center justify-center gap-2 rounded-lg bg-tungsten px-5 py-2.5 text-sm font-semibold text-ink transition hover:brightness-110 disabled:opacity-50';
-export const outlineButton = 'studio-btn inline-flex items-center justify-center gap-2 rounded-lg border border-tungsten/80 px-5 py-2.5 text-sm font-medium text-tungsten transition hover:bg-tungsten/10';
-export const smallOutline = 'inline-flex items-center justify-center gap-1.5 rounded-md border border-tungsten/80 px-3 py-1.5 text-xs font-medium text-tungsten transition hover:bg-tungsten/10';
+export const goldButton = 'studio-btn ifc-btn-md inline-flex items-center justify-center gap-2 rounded-lg bg-tungsten px-5 py-2.5 text-sm font-semibold text-ink transition hover:brightness-110 disabled:opacity-50';
+export const outlineButton = 'studio-btn ifc-btn-md inline-flex items-center justify-center gap-2 rounded-lg border border-tungsten/80 px-5 py-2.5 text-sm font-medium text-tungsten transition hover:bg-tungsten/10';
+export const smallOutline = 'ifc-btn-sm inline-flex items-center justify-center gap-1.5 rounded-md border border-tungsten/80 px-3 py-1.5 text-xs font-medium text-tungsten transition hover:bg-tungsten/10';

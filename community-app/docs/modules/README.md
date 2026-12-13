@@ -273,3 +273,26 @@ Four features under **chapters**, each with its own switch that starts **off** (
 | `cloudflare/data/test/module-gate.test.mjs` | The modules in `moduleGate.js` stop answering `module_off` while off. |
 | `cloudflare/data/test/nested-switches.test.mjs` and `src/core/modules/nested.test.ts` | Parent off doesn't turn a child off, or changes the child's own setting. |
 | `src/features/admin/modulesViews.ui.test.tsx` and `superadmin/src/views.test.tsx` | The views, fold-outs and held children break on either site. |
+
+## Consistent phone and tablet layout (`mobile_layout_v2`)
+
+A lab switch (`L-MOBILE-LAYOUT-V2`) in the **Staff & site** group, with no parent. It starts **off**: it is in `MODULES_OFF_BY_DEFAULT`, and the catalog has `defaultOn: false`. It comes from the mobile audit (`docs/audits/mobile-2026-12-13`), which the owner approved on Dec 13, 2026.
+
+- **How it works.** `MobileLayoutController` (`src/core/layout/mobileV2.ts`) puts `data-m2="on"` on `<html>`, plus:
+  - `data-m2-page`: `home`, `messages` or `other`;
+  - `data-m2-typing`: set while focus is in a text field.
+
+  The rules are in `styles.css` under `[data-m2]`. The shared pieces only add class names, and those classes do nothing while the switch is off, so the site is unchanged until it is switched on. Theme and accent tokens are not touched.
+- **The shared pieces:**
+  - **Page titles** (`.ifc-page-title`, on `PageHeader` and the studio `PhotoHeader`): 32px on a phone, 40px on a tablet, 48px on a computer.
+  - **Hero** (`Hero`, `.ifc-hero`): at most 220px tall on a phone and 300px on a tablet. The intro is kept to two lines and the actions to one line. With no picture there is no empty block, and with nothing at all it renders nothing.
+  - **ChipRow** (`ChipRow`, `.ifc-chip-row`, also on `TabList` and `StudioTabs`): one line that scrolls sideways, with an edge fade. The chosen chip is kept in view.
+  - **Button sizes** (`Button`/`ButtonLink`/`ButtonAnchor` `size`, or `.ifc-btn-sm/md/lg`): 36, 44 and 52px. The studio `goldButton`/`outlineButton` are 44px and `smallOutline` is 36px.
+  - **Hit area** (`.ifc-hit`): a 44pt tap target drawn around the element, so the visuals stay the same size. Tabs and chips in a `ChipRow` are 44px tall themselves.
+  - **Chat button** (`.ifc-chat-fab`):
+    - it sits above the tab bar;
+    - `#main` keeps room for it at the foot of every page;
+    - while the chat window is closed, it is hidden in Messages and while you type.
+  - **Tablet** (40rem–64rem, so an upright iPad mini): `.ifc-grid-2` gives two columns, and `.ifc-reading` gives a centred 680px column.
+  - **Live now**: a 48px strip on every page except Home, which keeps the full card.
+- **Tests:** `src/core/layout/mobileLayoutV2.ui.test.tsx`.
