@@ -190,6 +190,35 @@ async function messageRecipients(env, actor, url) {
   return json(picked.map(({ p }) => ({ id: p.id, handle: p.handle, display_name: p.display_name, avatar: parse(p.avatar), isDemo: p.is_demo === 1, canMessage: p.can_message === 1 })));
 }
 
+// The inbox and badge use the same visibility rules and newest-200 limit.
+const conversationScope = (deleteOn) => `from conversation_members mine
+    join conversations c on c.id = mine.conversation_id
+    join conversation_members other on other.conversation_id = c.id and other.profile_id <> mine.profile_id
+    join profiles p on p.id = other.profile_id
+    where mine.profile_id = ?1 and (?2 = 1 or mine.hidden_at is null)
+      ${deleteOn ? 'and (mine.cleared_at is null or c.last_message_at > mine.cleared_at)' : ''}
+      and p.trashed_at is null and (coalesce(p.is_demo, 0) = 0 or ?3 = 1)
+      and not exists (select 1 from member_blocks x where (x.blocker_id = ?1 and x.blocked_id = p.id) or (x.blocker_id = p.id and x.blocked_id = ?1))
+    order by c.last_message_at desc limit 200`;
+
+const unreadInConversation = (shown) => `select count(*) from direct_messages d
+    where d.conversation_id = mine.conversation_id and ${shown} and d.sender_id is not ?1
+      and d.created_at >= coalesce(mine.last_read_at, '') and d.created_at is not mine.last_read_at`;
+
+async function unreadConversationCount(env, actor) {
+  const v = await viewerOf(env, actor);
+  if (!v.signedIn) return json(0);
+  const deleteOn = await deleteForMeOn(env);
+  const count = await env.DB.prepare(`with inbox as (
+      select c.id as conversation_id, mine.last_read_at${deleteOn ? ', mine.cleared_at' : ''}
+      ${conversationScope(deleteOn)}
+    )
+    select coalesce(sum((${unreadInConversation(shownToMe(deleteOn))})), 0) as unread
+    from inbox mine`)
+    .bind(v.id, 0, v.demo ? 1 : 0).first('unread');
+  return json(Number(count));
+}
+
 /** public.my_conversations: the member's conversations, newest first, with the last message, unread count and whether
  *  they can still reply. Conversations with a trashed, blocked or hidden demo person are left out. */
 async function myConversations(env, actor, _p, url) {
@@ -205,17 +234,8 @@ async function myConversations(env, actor, _p, url) {
       p.id, p.handle, p.display_name, p.avatar, p.is_ai, p.ai_tag, p.is_demo,
       (select d.body from direct_messages d where d.conversation_id = c.id and ${shown} order by d.created_at desc limit 1) as last_body,
       (select d.sender_id from direct_messages d where d.conversation_id = c.id and ${shown} order by d.created_at desc limit 1) as last_sender,
-      (select count(*) from direct_messages d where d.conversation_id = c.id and ${shown} and d.sender_id is not ?1
-         and (mine.last_read_at is null or d.created_at > mine.last_read_at)) as unread
-    from conversation_members mine
-    join conversations c on c.id = mine.conversation_id
-    join conversation_members other on other.conversation_id = c.id and other.profile_id <> mine.profile_id
-    join profiles p on p.id = other.profile_id
-    where mine.profile_id = ?1 and (?2 = 1 or mine.hidden_at is null)
-      ${deleteOn ? 'and (mine.cleared_at is null or c.last_message_at > mine.cleared_at)' : ''}
-      and p.trashed_at is null and (coalesce(p.is_demo, 0) = 0 or ?3 = 1)
-      and not exists (select 1 from member_blocks x where (x.blocker_id = ?1 and x.blocked_id = p.id) or (x.blocker_id = p.id and x.blocked_id = ?1))
-    order by c.last_message_at desc limit 200`).bind(v.id, includeArchived ? 1 : 0, v.demo ? 1 : 0).all();
+      (${unreadInConversation(shown)}) as unread
+    ${conversationScope(deleteOn)}`).bind(v.id, includeArchived ? 1 : 0, v.demo ? 1 : 0).all();
   const staff = await staffMessageAnyone(env, v);
   const out = [];
   for (const r of results) {
@@ -540,6 +560,7 @@ export const chatRoutes = [
   { method: 'GET', path: '/messages/recipients', module: 'messages', allow: member, handler: ({ env, actor, url }) => messageRecipients(env, actor, url) },
   { method: 'GET', path: '/messages/can/:id', module: 'messages', allow: member, handler: ({ env, actor, params }) => canMessageMember(env, actor, params) },
   { method: 'GET', path: '/conversations', module: 'messages', allow: member, handler: ({ env, actor, params, url }) => myConversations(env, actor, params, url) },
+  { method: 'GET', path: '/conversations/unread-count', module: 'messages', allow: member, handler: ({ env, actor }) => unreadConversationCount(env, actor) },
   { method: 'GET', path: '/conversations/:id/messages', module: 'messages', allow: member, handler: ({ env, actor, params }) => conversationMessages(env, actor, params) },
   { method: 'POST', path: '/messages/send', module: 'messages', allow: member, handler: ({ env, actor, request }) => run(() => sendDirectMessage(env, actor, request)) },
   { method: 'POST', path: '/conversations/:id/read', module: 'messages', allow: member, handler: ({ env, actor, params }) => markConversationRead(env, actor, params) },

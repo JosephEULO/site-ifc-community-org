@@ -19,7 +19,7 @@ function useCounts() {
   const { viewer, account } = useViewer();
   const version = useSession((s) => s.storeVersion);
   const signedIn = Boolean(viewer.member);
-  const { data: messages = 0 } = useQuery({ queryKey: ['studio-unread-messages', account.id, version], queryFn: () => unreadMessageCount(viewer), enabled: signedIn, refetchInterval: 30_000 });
+  const { data: messages = 0 } = useQuery({ queryKey: ['unread-messages', viewer.member?.id, version], queryFn: () => unreadMessageCount(viewer), enabled: signedIn, refetchInterval: 30_000 });
   const { data: notifications = 0 } = useQuery({ queryKey: ['notifications-count', account.id, version], queryFn: () => getUnreadNotificationCount(viewer), enabled: signedIn, refetchInterval: 30_000 });
   // Connection requests waiting for you (Builder 2, 2026-11-16).
   const { data: connections = 0 } = useQuery({ queryKey: ['connections-pending', account.id, version], queryFn: () => pendingConnectionCount(viewer), enabled: signedIn && connectionsOn(), refetchInterval: 30_000 });

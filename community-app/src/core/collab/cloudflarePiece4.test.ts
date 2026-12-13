@@ -46,7 +46,12 @@ describe('direct messages', () => {
     expect(calls[0]!.url).toBe('/conversations?archived=1');
     expect(list[0]).toMatchObject({ id: 'c1', lastBody: 'Deal.', lastFromMe: false, unread: 2, canReply: true, member: { handle: 'benito', displayName: 'Ben Ito' } });
     expect(list[0]!.member.isAi).toBeUndefined();
+    script['GET /conversations/unread-count'] = { body: 2 };
+    const beforeCount = calls.length;
     expect(await cf.unreadMessageCount(me)).toBe(2);
+    expect(calls.slice(beforeCount)).toEqual([{ url: '/conversations/unread-count', method: 'GET', body: undefined }]);
+    expect(await cf.unreadMessageCount(visitor)).toBe(0);
+    expect(calls).toHaveLength(beforeCount + 1);
     const open = await cf.getConversation(me, 'c1');
     expect(open!.messages).toEqual([{ id: 'm1', senderId: 'p2', body: 'Deal.', createdAt: '2026-11-20T11:00:00.000Z' }]);
     expect(await cf.getConversation(me, 'nope')).toBeNull();

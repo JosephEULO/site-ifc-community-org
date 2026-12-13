@@ -63,7 +63,8 @@ export const listConversations: typeof Mock.listConversations = async (claimed, 
   return rows.map((r) => toConversation(r, uid(claimed)));
 };
 
-export const unreadMessageCount: typeof Mock.unreadMessageCount = async (claimed) => (await listConversations(claimed)).reduce((n, c) => n + c.unread, 0);
+export const unreadMessageCount: typeof Mock.unreadMessageCount = async (claimed) =>
+  uid(claimed) ? quiet<number>('/conversations/unread-count', 0) : 0;
 
 export const getConversation: typeof Mock.getConversation = async (claimed, convId) => {
   const conversation = (await listConversations(claimed, true)).find((c) => c.id === convId);
