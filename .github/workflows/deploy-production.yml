@@ -124,7 +124,11 @@ jobs:
       - name: Make the production sign-in secret once (never printed)
         working-directory: community-app/cloudflare/data
         run: |
-          if $WRANGLER secret list --env production --format json | grep -q '"AUTH_SECRET"'; then
+          # A failed or unreadable listing stops here: it must never be read as "missing" and replace the live secret.
+          list=$($WRANGLER secret list --env production --format json) || { echo "::error::could not list the production secrets; AUTH_SECRET left unchanged"; exit 1; }
+          names=$(printf '%s' "$list" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const a=JSON.parse(s);if(!Array.isArray(a))throw 1;for(const x of a){if(!x||typeof x.name!=="string")throw 1;console.log(x.name)}})') \
+            || { echo "::error::could not read the production secret list; AUTH_SECRET left unchanged"; exit 1; }
+          if printf '%s\n' "$names" | grep -qx AUTH_SECRET; then
             echo "AUTH_SECRET already set"
           else
             openssl rand -base64 48 | tr -d '\n' | $WRANGLER secret put AUTH_SECRET --env production
@@ -134,7 +138,13 @@ jobs:
         working-directory: community-app/cloudflare/media
         run: |
           $WRANGLER deploy --env production
-          if ! $WRANGLER secret list --env production | grep -q '"MEDIA_SIGNING_KEY"'; then
+          # A failed or unreadable listing stops here: it must never be read as "missing" and replace the live secret.
+          list=$($WRANGLER secret list --env production --format json) || { echo "::error::could not list the production secrets; MEDIA_SIGNING_KEY left unchanged"; exit 1; }
+          names=$(printf '%s' "$list" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const a=JSON.parse(s);if(!Array.isArray(a))throw 1;for(const x of a){if(!x||typeof x.name!=="string")throw 1;console.log(x.name)}})') \
+            || { echo "::error::could not read the production secret list; MEDIA_SIGNING_KEY left unchanged"; exit 1; }
+          if printf '%s\n' "$names" | grep -qx MEDIA_SIGNING_KEY; then
+            echo "MEDIA_SIGNING_KEY already set"
+          else
             openssl rand -base64 48 | tr -d '\n' | $WRANGLER secret put MEDIA_SIGNING_KEY --env production
           fi
 

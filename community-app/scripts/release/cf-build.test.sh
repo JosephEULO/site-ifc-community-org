@@ -33,10 +33,19 @@ if [ "\$1" = build ]; then mkdir -p dist; echo '<html>' > dist/index.html
 [ "\$1" = test ] && [ -n "\${FAKE_TEST_FAIL:-}" ] && exit 1
 exit 0
 EOF
-  # npx wrangler: secret list prints nothing (so secrets get made once), everything else logged.
+  # npx wrangler: every call is logged. `secret list` prints FAKE_SECRETS (default: no secrets, so they get made once),
+  # or fails (FAKE_LIST_FAIL), or prints something that is not JSON (FAKE_LIST_GARBAGE).
   cat > "$T/bin/npx" <<EOF
 #!/usr/bin/env bash
-echo "npx \$*" >> "$LOG"; case "\$*" in *"secret put"*) cat >/dev/null ;; esac; exit 0
+echo "npx \$*" >> "$LOG"
+case "\$*" in
+  *"secret list"*)
+    [ -n "\${FAKE_LIST_FAIL:-}" ] && { echo "Authentication error [code: 10000]" >&2; exit 1; }
+    [ -n "\${FAKE_LIST_GARBAGE:-}" ] && { echo "Something went wrong"; exit 0; }
+    echo "\${FAKE_SECRETS:-[]}" ;;
+  *"secret put"*) cat >/dev/null ;;
+esac
+exit 0
 EOF
   # git: fetch succeeds unless FAKE_NO_FETCH; merge-base says the sha is on main unless it is OTHER.
   cat > "$T/bin/git" <<EOF
@@ -77,6 +86,22 @@ setup; run app-deploy; [ $? -ne 0 ] && ! grep -q '^npx' "$LOG" && ok "app-deploy
 setup; mkdir -p "$A/dist"; echo x > "$A/dist/index.html"; run app-deploy; rc=$?
 [ $rc -eq 0 ] && grep -q 'deploy --env production' "$LOG" && grep -q "pages deploy dist --project-name ifc-community-prod --branch main --commit-hash $SHA" "$LOG" && grep -q 'secret put MEDIA_SIGNING_KEY' "$LOG" \
   && ok "app-deploy deploys media, makes MEDIA_SIGNING_KEY once, then Pages for the built commit" || no "app-deploy ($rc)"
+
+# A failed or unreadable secret listing must never be read as "missing": no secret put, and the step fails.
+for step in data-deploy app-deploy; do
+  for mode in FAKE_LIST_FAIL FAKE_LIST_GARBAGE; do
+    setup; mkdir -p "$A/dist"; echo x > "$A/dist/index.html"
+    export "$mode=1"; run "$step"; rc=$?; unset "$mode"
+    [ $rc -ne 0 ] && ! grep -q 'secret put' "$LOG" && grep -q 'left unchanged' "$T/out" \
+      && ok "$step: $mode -> fails, no secret replaced" || no "$step: $mode (rc=$rc)"
+  done
+done
+setup; FAKE_SECRETS='[{"name":"AUTH_SECRET","type":"secret_text"}]' run data-deploy; rc=$?
+[ $rc -eq 0 ] && ! grep -q 'secret put' "$LOG" && grep -q 'AUTH_SECRET already set' "$T/out" && ok "an existing AUTH_SECRET is kept" || no "existing AUTH_SECRET ($rc)"
+setup; mkdir -p "$A/dist"; echo x > "$A/dist/index.html"; FAKE_SECRETS='[{"name":"MEDIA_SIGNING_KEY","type":"secret_text"}]' run app-deploy; rc=$?
+[ $rc -eq 0 ] && ! grep -q 'secret put' "$LOG" && ok "an existing MEDIA_SIGNING_KEY is kept" || no "existing MEDIA_SIGNING_KEY ($rc)"
+setup; FAKE_SECRETS='[{"name":"AUTH_SECRET_OLD","type":"secret_text"}]' run data-deploy; rc=$?
+[ $rc -eq 0 ] && grep -q 'secret put AUTH_SECRET --env production' "$LOG" && ok "a similarly named secret does not count as AUTH_SECRET" || no "near-name ($rc)"
 
 grep -qiE 'migrations? apply|d1 execute' "$SCRIPT_SRC" && no "the script must not touch D1 migrations" || ok "no D1 migration or execute in the script"
 setup; run nonsense; [ $? -ne 0 ] && ok "an unknown step is refused" || no "usage"

@@ -21,6 +21,26 @@ wrangler() { npx --yes "wrangler@$WRANGLER_VERSION" "$@"; }
 step() { printf '\n== %s\n' "$*"; }
 die() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 
+# Make a production Worker secret only if it does not exist yet. Run from the Worker's directory.
+# The listing must succeed and parse as a JSON array of secrets before anything is written: a failed or unreadable
+# listing (bad token, missing permission, API error) must never be read as "missing", because putting a new value
+# would replace the live one (AUTH_SECRET signs every member out; MEDIA_SIGNING_KEY breaks every signed media link).
+ensure_secret() {
+  local name="$1" list names
+  list="$(wrangler secret list --env production --format json)" || die "could not list the production secrets; $name left unchanged"
+  names="$(printf '%s' "$list" | node -e '
+    let s = ""; process.stdin.on("data", (d) => (s += d)).on("end", () => {
+      const a = JSON.parse(s); if (!Array.isArray(a)) throw new Error("not a list");
+      for (const x of a) { if (!x || typeof x.name !== "string") throw new Error("bad entry"); console.log(x.name); }
+    });')" || die "could not read the production secret list; $name left unchanged"
+  if printf '%s\n' "$names" | grep -qx "$name"; then
+    echo "$name already set"
+  else
+    echo "$name not set: making it once (never printed)"
+    openssl rand -base64 48 | tr -d '\n' | wrangler secret put "$name" --env production
+  fi
+}
+
 # The commit being built. Workers Builds sets WORKERS_CI_COMMIT_SHA; outside it, fall back to git.
 commit_sha() {
   local sha="${WORKERS_CI_COMMIT_SHA:-}"
@@ -65,11 +85,7 @@ data_deploy() {
   step "Deploy ifc-data-prod (no migrations; crons as wrangler.jsonc declares them)"
   wrangler deploy --env production
   step "Make the production sign-in secret once (never printed)"
-  if wrangler secret list --env production --format json | grep -q '"AUTH_SECRET"'; then
-    echo "AUTH_SECRET already set"
-  else
-    openssl rand -base64 48 | tr -d '\n' | wrangler secret put AUTH_SECRET --env production
-  fi
+  ensure_secret AUTH_SECRET
 }
 
 app_check() {
@@ -107,9 +123,8 @@ app_deploy() {
   cd "$MEDIA_DIR"
   step "Deploy ifc-media-prod"
   wrangler deploy --env production
-  if ! wrangler secret list --env production | grep -q '"MEDIA_SIGNING_KEY"'; then
-    openssl rand -base64 48 | tr -d '\n' | wrangler secret put MEDIA_SIGNING_KEY --env production
-  fi
+  step "Make the media signing key once (never printed)"
+  ensure_secret MEDIA_SIGNING_KEY
   cd "$APP_DIR"
   step "Deploy the app to Pages ($PAGES_PROJECT, branch main)"
   wrangler pages deploy dist --project-name "$PAGES_PROJECT" --branch main --commit-hash "$sha" --commit-dirty=false
