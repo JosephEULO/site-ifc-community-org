@@ -1,0 +1,123 @@
+<meta charset="utf-8">
+<title>Phone and iPad audit</title>
+<meta name="claude:search" content="A contact sheet of the community app on an iPhone-sized and an iPad mini-sized screen, screen by screen, with the measured problems beside each shot and a ranked list of proposed fixes. It looks like a proof sheet: rows of phone and tablet screenshots side by side with small measurement notes. Also called a mobile UI audit or responsive review.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a review sheet shown to the owner
+   IDEA a photographer's proof sheet: frames in rows, grease-pencil notes beside them
+   PICTURE the screenshots themselves, phone | iPad | iPad landscape per screen
+   COLOUR white / near-black, cobalt #1240e0 for structure, carmine #c1121f marks problems
+   TYPE Space Grotesk 600 + Inter
+   LAYOUT laptop: fix list then rows of frames with notes at the right; phone: frames scroll sideways, notes below */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0d14);--ink:light-dark(#10131a,#e9ecf4);--muted:light-dark(#5a6070,#9aa1b2);--line:light-dark(#e2e5ee,#262a36);--soft:light-dark(#eef2ff,#141a2e);--blue:light-dark(#1240e0,#7d9bff);--red:light-dark(#c1121f,#ff6b74);--ok:light-dark(#11734b,#4fd49a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1320px;margin:0 auto}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,4vw,46px)}
+h2{font-size:clamp(22px,2.6vw,30px);margin-bottom:14px}
+h3{font-size:19px}
+.lede{max-width:70ch;margin:12px 0 0;color:var(--muted)}
+.strip{background:var(--blue);color:#fff}
+.strip .lede{color:#dbe3ff}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-top:22px}
+.fact{border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:12px 14px}
+.fact b{display:block;font:600 30px/1 "Space Grotesk",sans-serif}
+.fact span{font-size:13px}
+ol.fixes{margin:0;padding:0;list-style:none;display:grid;gap:10px;counter-reset:f}
+ol.fixes li{counter-increment:f;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+ol.fixes li::before{content:counter(f);font:600 22px/1 "Space Grotesk",sans-serif;color:var(--blue);padding-top:2px}
+.fixes p{margin:4px 0 0}
+.ev{font-size:14px;color:var(--muted)}
+.prop{font-weight:500}
+.good{border-left:3px solid var(--ok);padding:8px 12px;margin-top:14px;background:var(--soft);border-radius:0 8px 8px 0;font-size:15px}
+.screen{border-top:1px solid var(--line);padding-block:22px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px}
+.frames{display:flex;gap:14px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+figure{margin:0;flex:none;scroll-snap-align:start}
+figure img{display:block;border:1px solid var(--line);border-radius:10px;background:#000}
+.ph img{width:200px}.pd img{width:300px}.pl img{width:420px}
+figcaption{font-size:13px;color:var(--muted);margin-top:6px}
+.notes{font-size:14px}
+.notes ul{margin:6px 0 0;padding-left:18px}
+.flag{color:var(--red);font-weight:600}
+.okk{color:var(--ok);font-weight:600}
+.small{font-size:13px;color:var(--muted)}
+nav.jump{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:14px;margin-top:10px}
+nav.jump a{color:var(--blue)}
+@media(max-width:900px){.screen{grid-template-columns:minmax(0,1fr)}.ph img{width:170px}.pd img{width:240px}.pl img{width:340px}}
+</style>
+
+<header class="band strip">
+  <div class="wrap">
+    <h1>The app on iPhone and iPad mini</h1>
+    <p class="lede">23 screens of the community app's preview (sample data), at iPhone 390×844 and iPad mini 744×1133, plus iPad mini landscape for six screens, in the dark theme with a light spot check. The profile header itself is out of scope here (it is being redesigned); the profile row shows the page below it.</p>
+    <div class="facts">
+      <div class="fact"><b>0</b><span>screens scroll sideways</span></div>
+      <div class="fact"><b>12</b><span>phone screens with a filter or tab row wrapping to 2–4 lines</span></div>
+      <div class="fact"><b>7</b><span>different page-title sizes (24–72px)</span></div>
+      <div class="fact"><b>20+</b><span>different button heights</span></div>
+      <div class="fact"><b>1</b><span>round chat button floating over content on signed-in screens</span></div>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Proposed fixes, most visible first</h2>
+    <ol class="fixes" id="fixes"></ol>
+    <p class="good"><b>Already consistent:</b> no screen scrolls sideways at either size; side padding is one value per breakpoint (16px phone, 24px iPad portrait, content beside the sidebar in landscape); cards use one 12px radius with 8px inside.</p>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>Screen by screen</h2>
+    <p class="small">Each row: iPhone · iPad mini · iPad mini landscape (where taken) · light spot checks. Images show the first two screens of each page. Notes are measured in the browser: title size, how many tappable things are under 44pt, rows that wrap, hero height as a share of the first screen.</p>
+    <nav class="jump" id="jump"></nav>
+    <div id="screens"><p class="small">Loading the screenshots…</p></div>
+  </div>
+</section>
+
+<script>
+{
+const FIXES = [
+  ['One compact "Live now" strip', 'Every page on phone and iPad opens with a 145px live card (about 17% of an iPhone screen) before its own title.', 'Make it a single 48px strip (photo, "Live: title", Watch) on every page but Home, where the full card stays.'],
+  ['One page header, one title size per screen size', 'Two header styles (photo hero vs plain text) and seven title sizes: phone 24/30/36/48px, iPad 24/36/48/54/60/72px. Chapters is 24px, Lab 48px on a phone, 72px on iPad.', 'One shared PageHeader: small label, title 32px phone, 40px iPad, 48px desktop, one intro line; a photo is optional and sits behind it at a fixed height.'],
+  ['Cap hero and cover blocks', 'Home’s welcome hero fills 57% of the first phone screen; the Room hero is a third of the iPad screen; a chapter with no picture shows a tall empty dark block.', 'Hero at most 220px on phone and 300px on iPad, with the main action inside the first screen; no empty placeholder blocks.'],
+  ['Filter and tab rows on one line', 'Event types wrap to 4 lines, Member groups 4, Project stages 3, Casting and Job kinds 3, plus Challenges, Rooms, a Room’s sections, Home feed tabs and Admin filters wrap to 2.', 'One chip row that scrolls sideways on a single line everywhere, with a soft edge fade and the selected chip kept in view.'],
+  ['Chat button never covers content', 'The round chat button floats over list items, selects and tabs on signed-in screens (e.g. Settings’ language picker, Admin tabs).', 'Reserve space for it at the bottom of every page, hide it on Messages and while typing, and move it above the bottom bar instead of over content.'],
+  ['44pt tap targets', 'Most screens have many small targets: Home 44 of 64, Events on iPad 68 of 107, Admin → Chapters 185 of 282 under 44pt.', 'Give icon buttons, chips and list links a 44pt hit area (padding, not bigger visuals); start with the bottom bar, header icons, chips and row actions.'],
+  ['Three button heights', 'More than 20 different button heights across the screens (ordinary buttons alone range 22–60px).', 'Small 36px (chips, inline), default 44px, large 52px for the one main action on a phone.'],
+  ['iPad mini portrait as a tablet, not a stretched phone', 'At 744px the app uses the phone layout: bottom bar, stacked heroes, single wide columns; in landscape it jumps to the full desktop sidebar.', 'At 744px keep the bottom bar but use two-column card grids and a centred 680px reading column for feeds, forms and settings; landscape stays as it is.'],
+];
+document.getElementById('fixes').innerHTML = FIXES.map(([t, ev, p]) => `<li><div><h3>${t}</h3><p class="ev">${ev}</p><p class="prop">${p}</p></div></li>`).join('');
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const DEV = { phone: 'iPhone 390×844', ipad: 'iPad mini 744×1133', ipadL: 'iPad mini landscape' };
+const cls = { phone: 'ph', ipad: 'pd', ipadL: 'pl' };
+fetch('screens.json').then((r) => r.json()).then((rows) => {
+  document.getElementById('jump').innerHTML = rows.map((r) => `<a href="#s-${esc(r.key)}">${esc(r.title)}</a>`).join('');
+  document.getElementById('screens').innerHTML = rows.map((r) => {
+    const frames = r.shots.map((s) => `<figure class="${cls[s.dev]}"><img loading="lazy" src="${esc(s.file)}" alt="${esc(r.title)}, ${esc(DEV[s.dev])}, ${esc(s.theme)} theme"><figcaption>${esc(DEV[s.dev])}${s.theme === 'light' ? ' · light' : ''}</figcaption></figure>`).join('');
+    const p = r.shots.find((s) => s.dev === 'phone' && s.theme === 'dark');
+    const i = r.shots.find((s) => s.dev === 'ipad' && s.theme === 'dark');
+    const line = (s, name) => {
+      if (!s) return '';
+      const bits = [];
+      bits.push(`title ${esc(s.h1 ?? 'none')}`);
+      bits.push(s.ox > 0 ? `<span class="flag">scrolls sideways ${s.ox}px</span>` : '<span class="okk">no sideways scroll</span>');
+      bits.push(`${s.small} of ${s.taps} taps under 44pt`);
+      if (s.hero) bits.push(`hero ${s.hero}% of the screen`);
+      if (s.wrapped?.length) bits.push(`<span class="flag">wraps: ${s.wrapped.map(esc).join(', ')}</span>`);
+      return `<li><b>${name}:</b> ${bits.join(' · ')}</li>`;
+    };
+    return `<article class="screen" id="s-${esc(r.key)}"><div><h3>${esc(r.title)}</h3><p class="small">${esc(p?.url ?? '')}</p><div class="frames">${frames}</div></div>
+      <div class="notes"><ul>${line(p, 'iPhone')}${line(i, 'iPad')}</ul></div></article>`;
+  }).join('');
+}).catch(() => { document.getElementById('screens').innerHTML = '<p class="small">The screenshot list could not load.</p>'; });
+}
+</script>

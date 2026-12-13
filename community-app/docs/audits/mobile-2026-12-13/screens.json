@@ -1,0 +1,1404 @@
+[
+ {
+  "key": "home",
+  "title": "Home / feed",
+  "shots": [
+   {
+    "dev": "phone",
+    "theme": "dark",
+    "file": "shots/home-phone-dark.webp",
+    "url": "/",
+    "ox": 0,
+    "small": 44,
+    "taps": 64,
+    "h1": "36px",
+    "h1top": 420,
+    "left": 16,
+    "wrapped": [
+     "Feed (2 lines)"
+    ],
+    "btn": [
+     16,
+     22,
+     32,
+     39,
+     40,
+     42,
+     43,
+     86
+    ],
+    "hero": 57
+   },
+   {
+    "dev": "ipad",
+    "theme": "dark",
+    "file": "shots/home-ipad-dark.webp",
+    "url": "/",
+    "ox": 0,
+    "small": 71,
+    "taps": 94,
+    "h1": "54.4px",
+    "h1top": 332,
+    "left": 24,
+    "wrapped": [],
+    "btn": [
+     16,
+     22,
+     32,
+     39,
+     40,
+     42,
+     43,
+     46
+    ],
+    "hero": 43
+   },
+   {
+    "dev": "ipadL",
+    "theme": "dark",
+    "file": "shots/home-ipadL-dark.webp",
+    "url": "/",
+    "ox": 0,
+    "small": 78,
+    "taps": 106,
+    "h1": "54.4px",
+    "h1top": 332,
+    "left": 236,
+    "wrapped": [],
+    "btn": [
+     16,
+     22,
+     32,
+     39,
+     40,
+     42,
+     43,
+     66
+    ],
+    "hero": null
+   },
+   {
+    "dev": "phone",
+    "theme": "light",
+    "file": "shots/home-phone-light.webp",
+    "url": "/",
+    "ox": 0,
+    "small": 44,
+    "taps": 64,
+    "h1": "36px",
+    "h1top": 420,
+    "left": 16,
+    "wrapped": [
+     "Feed (2 lines)"
+    ],
+    "btn": [
+     16,
+     22,
+     32,
+     39,
+     40,
+     42,
+     43,
+     86
+    ],
+    "hero": 57
+   },
+   {
+    "dev": "ipad",
+    "theme": "light",
+    "file": "shots/home-ipad-light.webp",
+    "url": "/",
+    "ox": 0,
+    "small": 71,
+    "taps": 94,
+    "h1": "54.4px",
+    "h1top": 332,
+    "left": 24,
+    "wrapped": [],
+    "btn": [
+     16,
+     22,
+     32,
+     39,
+     40,
+     42,
+     43,
+     46
+    ],
+    "hero": 43
+   }
+  ]
+ },
+ {
+  "key": "rooms",
+  "title": "Rooms list",
+  "shots": [
+   {
+    "dev": "phone",
+    "theme": "dark",
+    "file": "shots/rooms-phone-dark.webp",
+    "url": "/spaces",
+    "ox": 0,
+    "small": 25,
+    "taps": 44,
+    "h1": "36px",
+    "h1top": 408,
+    "left": 16,
+    "wrapped": [
+     "Room views (2 lines)"
+    ],
+    "btn": [
+     22,
+     32,
+     42,
+     43,
+     44,
+     49
+    ],
+    "hero": 21
+   },
+   {
+    "dev": "ipad",
+    "theme": "dark",
+    "file": "shots/rooms-ipad-dark.webp",
+    "url": "/spaces",
+    "ox": 0,
+    "small": 34,
+    "taps": 69,
+    "h1": "48px",
+    "h1top": 320,
+    "left": 24,
+    "wrapped": [],
+    "btn": [
+     22,
+     32,
+     42,
+     43,
+     44,
+     49
+    ],
+    "hero": 16
+   },
+   {
+    "dev": "ipadL",
+    "theme": "dark",
+    "file": "shots/rooms-ipadL-dark.webp",
+    "url": "/spaces",
+    "ox": 0,
+    "small": 53,
+    "taps": 82,
+    "h1": "48px",
+    "h1top": 320,
+    "left": 236,
+    "wrapped": [],
+    "btn": [
+     22,
+     32,
+     42,
+     43,
+     44,
+     49
+    ],
+    "hero": null
+   }
+  ]
+ },
+ {
+  "key": "room",
+  "title": "A Room (Crew Call)",
+  "shots": [
+   {
+    "dev": "phone",
+    "theme": "dark",
+    "file": "shots/room-phone-dark.webp",
+    "url": "/spaces/crew-call",
+    "ox": 0,
+    "small": 17,
+    "taps": 34,
+    "h1": "36px",
+    "h1top": 598,
+    "left": 16,
+    "wrapped": [
+     "Crew Call sections (2 lines)"
+    ],
+    "btn": [
+     22,
+     32,
+     46,
+     47,
+     51
+    ],
+    "hero": null
+   },
+   {
+    "dev": "ipad",
+    "theme": "dark",
+    "file": "shots/room-ipad-dark.webp",
+    "url": "/spaces/crew-call",
+    "ox": 0,
+    "small": 17,
+    "taps": 34,
+    "h1": "60px",
+    "h1top": 481,
+    "left": 24,
+    "wrapped": [],
+    "btn": [
+     22,
+     32,
+     46,
+     47,
+     51
+    ],
+    "hero": 33
+   },
+   {
+    "dev": "ipadL",
+    "theme": "dark",
+    "file": "shots/room-ipadL-dark.webp",
+    "url": "/spaces/crew-call",
+    "ox": 0,
+    "small": 39,
+    "taps": 51,
+    "h1": "60px",
+    "h1top": 481,
+    "left": 236,
+    "wrapped": [],
+    "btn": [
+     22,
+     32,
+     46,
+     47,
+     51
+    ],
+    "hero": null
+   },
+   {
+    "dev": "phone",
+    "theme": "light",
+    "file": "shots/room-phone-light.webp",
+    "url": "/spaces/crew-call",
+    "ox": 0,
+    "small": 17,
+    "taps": 34,
+    "h1": "36px",
+    "h1top": 598,
+    "left": 16,
+    "wrapped": [
+     "Crew Call sections (2 lines)"
+    ],
+    "btn": [
+     22,
+     32,
+     46,
+     47,
+     51
+    ],
+    "hero": null
+   },
+   {
+    "dev": "ipad",
+    "theme": "light",
+    "file": "shots/room-ipad-light.webp",
+    "url": "/spaces/crew-call",
+    "ox": 0,
+    "small": 17,
+    "taps": 34,
+    "h1": "60px",
+    "h1top": 481,
+    "left": 24,
+    "wrapped": [],
+    "btn": [
+     22,
+     32,
+     46,
+     47,
+     51
+    ],
+    "hero": 33
+   }
+  ]
+ },
+ {
+  "key": "chapters",
+  "title": "Chapters directory",
+  "shots": [
+   {
+    "dev": "phone",
+    "theme": "dark",
+    "file": "shots/chapters-phone-dark.webp",
+    "url": "/chapters",
+    "ox": 0,
+    "small": 6,
+    "taps": 15,
+    "h1": "24px",
+    "h1top": 406,
+    "left": 16,
+    "wrapped": [],
+    "btn": [
+     22
+    ],
+    "hero": null
+   },
+   {
+    "dev": "ipad",
+    "theme": "dark",
+    "file": "shots/chapters-ipad-dark.webp",
+    "url": "/chapters",
+    "ox": 0,
+    "small": 6,
+    "taps": 15,
+    "h1": "24px",
+    "h1top": 309,
+    "left": 24,
+    "wrapped": [],
+    "btn": [
+     22
+    ],
+    "hero": null
+   }
+  ]
+ },
+ {
+  "key": "chapter",
+  "title": "A chapter (Chicago)",
+  "shots": [
+   {
+    "dev": "phone",
+    "theme": "dark",
+    "file": "shots/chapter-phone-dark.webp",
+    "url": "/chapters/chicago",
+    "ox": 0,
+    "small": 17,
+    "taps": 30,
+    "h1": "36px",
+    "h1top": 850,
+    "left": 16,
+    "wrapped": [
+     "UL (2 lines)"
+    ],
+    "btn": [
+     22,
+     39,
+     51
+    ],
+    "hero": null
+   },
+   {
+    "dev": "ipad",
+    "theme": "dark",
+    "file": "shots/chapter-ipad-dark.webp",
+    "url": "/chapters/chicago",
+    "ox": 0,
+    "small": 17,
+    "taps": 30,
+    "h1": "48px",
+    "h1top": 762,
+    "left": 24,
+    "wrapped": [],
+    "btn": [
+     22,
+     39,
+     51
+    ],
+    "hero": null
+   },
+   {
+    "dev": "ipadL",
+    "theme": "dark",
+    "file": "shots/chapter-ipadL-dark.webp",
+    "url": "/chapters/chicago",
+    "ox": 0,
+    "small": 46,
+    "taps": 54,
+    "h1": "48px",
+    "h1top": 762,
+    "left": 236,
+    "wrapped": [],
+    "btn": [
+     22,
+     39,
+     51
+    ],
+    "hero": null
+   },
+   {
+    "dev": "phone",
+    "theme": "light",
+    "file": "shots/chapter-phone-light.webp",
+    "url": "/chapters/chicago",
+    "ox": 0,
+    "small": 17,
+    "taps": 30,
+    "h1": "36px",
+    "h1top": 850,
+    "left": 16,
+    "wrapped": [
+     "UL (2 lines)"
+    ],
+    "btn": [
+     22,
+     39,
+     51
+    ],
+    "hero": null
+   },
+   {
+    "dev": "ipad",
+    "theme": "light",
+    "file": "shots/chapter-ipad-light.webp",
+    "url": "/chapters/chicago",
+    "ox": 0,
+    "small": 17,
+    "taps": 30,
+    "h1": "48px",
+    "h1top": 762,
+    "left": 24,
+    "wrapped": [],
+    "btn": [
+     22,
+     39,
+     51
+    ],
+    "hero": null
+   }
+  ]
+ },
+ {
+  "key": "events",
+  "title": "Events list",
+  "shots": [
+   {
+    "dev": "phone",
+    "theme": "dark",
+    "file": "shots/events-phone-dark.webp",
+    "url": "/events",
+    "ox": 0,
+    "small": 23,
+    "taps": 38,
+    "h1": "36px",
+    "h1top": 408,
+    "left": 16,
+    "wrapped": [
+     "Event types (4 lines)"
+    ],
+    "btn": [
+     22,
+     30,
+     36,
+     40,
+     43,
+     60
+    ],
+    "hero": 29
+   },
+   {
+    "dev": "ipad",
+    "theme": "dark",
+    "file": "shots/events-ipad-dark.webp",
+    "url": "/events",
+    "ox": 0,
+    "small": 68,
+    "taps": 107,
+    "h1": "48px",
+    "h1top": 320,
+    "left": 24,
+    "wrapped": [
+     "Event types (2 lines)"
+    ],
+    "btn": [
+     22,
+     30,
+     36,
+     40,
+     43,
+     60
+    ],
+    "hero": 22
+   },
+   {
+    "dev": "ipadL",
+    "theme": "dark",
+    "file": "shots/events-ipadL-dark.webp",
+    "url": "/events",
+    "ox": 0,
+    "small": 85,
+    "taps": 104,
+    "h1": "48px",
+    "h1top": 320,
+    "left": 236,
+    "wrapped": [
+     "Event types (2 lines)"
+    ],
+    "btn": [
+     22,
+     30,
+     36,
+     40,
+     43,
+     60
+    ],
+    "hero": null
+   }
+  ]
+ },
+ {
+  "key": "event",
+  "title": "An event page",
+  "shots": [
+   {
+    "dev": "phone",
+    "theme": "dark",
+    "file": "shots/event-phone-dark.webp",
+    "url": "/events/demo-cinematography-workshop",
+    "ox": 0,
+    "small": 9,
+    "taps": 20,
+    "h1": "30px",
+    "h1top": 587,
+    "left": 16,
+    "wrapped": [],
+    "btn": [
+     22,
+     49,
+     51
+    ],
+    "hero": 17
+   },
+   {
+    "dev": "ipad",
+    "theme": "dark",
+    "file": "shots/event-ipad-dark.webp",
+    "url": "/events/demo-cinematography-workshop",
+    "ox": 0,
+    "small": 9,
+    "taps": 20,
+    "h1": "36px",
+    "h1top": 558,
+    "left": 24,
+    "wrapped": [],
+    "btn": [
+     22,
+     49,
+     51
+    ],
+    "hero": 18
+   }
+  ]
+ },
+ {
+  "key": "members",
+  "title": "Members list",
+  "shots": [
+   {
+    "dev": "phone",
+    "theme": "dark",
+    "file": "shots/members-phone-dark.webp",
+    "url": "/members",
+    "ox": 0,
+    "small": 22,
+    "taps": 33,
+    "h1": "36px",
+    "h1top": 408,
+    "left": 16,
+    "wrapped": [
+     "Member groups (4 lines)"
+    ],
+    "btn": [
+     22,
+     30,
+     38,
+     42,
+     43
+    ],
+    "hero": 21
+   },
+   {
+    "dev": "ipad",
+    "theme": "dark",
+    "file": "shots/members-ipad-dark.webp",
+    "url": "/members",
+    "ox": 0,
+    "small": 39,
+    "taps": 51,
+    "h1": "48px",
+    "h1top": 320,
+    "left": 24,
+    "wrapped": [
+     "Member groups (2 lines)"
+    ],
+    "btn": [
+     22,
+     30,
+     38,
+     42,
+     43
+    ],
+    "hero": 18
+   },
+   {
+    "dev": "ipadL",
+    "theme": "dark",
+    "file": "shots/members-ipadL-dark.webp",
+    "url": "/members",
+    "ox": 0,
+    "small": 58,
+    "taps": 65,
+    "h1": "48px",
+    "h1top": 320,
+    "left": 236,
+    "wrapped": [
+     "Member groups (2 lines)"
+    ],
+    "btn": [
+     22,
+     30,
+     38,
+     42,
+     43
+    ],
+    "hero": null
+   }
+  ]
+ },
+ {
+  "key": "profile",
+  "title": "A member profile (below the header)",
+  "shots": [
+   {
+    "dev": "phone",
+    "theme": "dark",
+    "file": "shots/profile-phone-dark.webp",
+    "url": "/members/theo-marsh",
+    "ox": 0,
+    "small": 13,
+    "taps": 21,
+    "h1": "36px",
+    "h1top": -274,
+    "left": 16,
+    "wrapped": [
+     "Theo Marsh\u2019s profile (2 lines)"
+    ],
+    "btn": [
+     16,
+     22,
+     40,
+     43
+    ],
+    "hero": 54
+   },
+   {
+    "dev": "ipad",
+    "theme": "dark",
+    "file": "shots/profile-ipad-dark.webp",
+    "url": "/members/theo-marsh",
+    "ox": 0,
+    "small": 13,
+    "taps": 21,
+    "h1": "48px",
+    "h1top": -255,
+    "left": 24,
+    "wrapped": [],
+    "btn": [
+     16,
+     22,
+     40,
+     43
+    ],
+    "hero": 46
+   }
+  ]
+ },
+ {
+  "key": "lab",
+  "title": "Indie Film Lab",
+  "shots": [
+   {
+    "dev": "phone",
+    "theme": "dark",
+    "file": "shots/lab-phone-dark.webp",
+    "url": "/lab",
+    "ox": 0,
+    "small": 5,
+    "taps": 15,
+    "h1": "48px",
+    "h1top": 438,
+    "left": 16,
+    "wrapped": [],
+    "btn": [
+     22
+    ],
+    "hero": null
+   },
+   {
+    "dev": "ipad",
+    "theme": "dark",
+    "file": "shots/lab-ipad-dark.webp",
+    "url": "/lab",
+    "ox": 0,
+    "small": 6,
+    "taps": 16,
+    "h1": "72px",
+    "h1top": 284,
+    "left": 24,
+    "wrapped": [],
+    "btn": [
+     22
+    ],
+    "hero": null
+   }
+  ]
+ },
+ {
+  "key": "projects",
+  "title": "Projects",
+  "shots": [
+   {
+    "dev": "phone",
+    "theme": "dark",
+    "file": "shots/projects-phone-dark.webp",
+    "url": "/projects",
+    "ox": 0,
+    "small": 35,
+    "taps": 50,
+    "h1": "36px",
+    "h1top": 408,
+    "left": 16,
+    "wrapped": [
+     "Project stages (3 lines)"
+    ],
+    "btn": [
+     22,
+     28,
+     39,
+     42,
+     43,
+     44
+    ],
+    "hero": 21
+   },
+   {
+    "dev": "ipad",
+    "theme": "dark",
+    "file": "shots/projects-ipad-dark.webp",
+    "url": "/projects",
+    "ox": 0,
+    "small": 60,
+    "taps": 77,
+    "h1": "48px",
+    "h1top": 320,
+    "left": 24,
+    "wrapped": [
+     "Project stages (2 lines)"
+    ],
+    "btn": [
+     22,
+     28,
+     39,
+     42,
+     43,
+     44
+    ],
+    "hero": 16
+   }
+  ]
+ },
+ {
+  "key": "casting",
+  "title": "Casting calls",
+  "shots": [
+   {
+    "dev": "phone",
+    "theme": "dark",
+    "file": "shots/casting-phone-dark.webp",
+    "url": "/casting",
+    "ox": 0,
+    "small": 29,
+    "taps": 38,
+    "h1": "36px",
+    "h1top": 408,
+    "left": 16,
+    "wrapped": [
+     "Kinds of role (3 lines)"
+    ],
+    "btn": [
+     22,
+     43
+    ],
+    "hero": 26
+   },
+   {
+    "dev": "ipad",
+    "theme": "dark",
+    "file": "shots/casting-ipad-dark.webp",
+    "url": "/casting",
+    "ox": 0,
+    "small": 38,
+    "taps": 47,
+    "h1": "48px",
+    "h1top": 320,
+    "left": 24,
+    "wrapped": [
+     "Kinds of role (2 lines)"
+    ],
+    "btn": [
+     22,
+     43
+    ],
+    "hero": 22
+   }
+  ]
+ },
+ {
+  "key": "jobs",
+  "title": "Jobs",
+  "shots": [
+   {
+    "dev": "phone",
+    "theme": "dark",
+    "file": "shots/jobs-phone-dark.webp",
+    "url": "/jobs",
+    "ox": 0,
+    "small": 35,
+    "taps": 44,
+    "h1": "36px",
+    "h1top": 408,
+    "left": 16,
+    "wrapped": [
+     "Kinds of job (3 lines)"
+    ],
+    "btn": [
+     22,
+     36,
+     43
+    ],
+    "hero": 26
+   },
+   {
+    "dev": "ipad",
+    "theme": "dark",
+    "file": "shots/jobs-ipad-dark.webp",
+    "url": "/jobs",
+    "ox": 0,
+    "small": 42,
+    "taps": 51,
+    "h1": "48px",
+    "h1top": 320,
+    "left": 24,
+    "wrapped": [],
+    "btn": [
+     22,
+     36,
+     43
+    ],
+    "hero": 20
+   }
+  ]
+ },
+ {
+  "key": "challenges",
+  "title": "Challenges",
+  "shots": [
+   {
+    "dev": "phone",
+    "theme": "dark",
+    "file": "shots/challenges-phone-dark.webp",
+    "url": "/challenges",
+    "ox": 0,
+    "small": 15,
+    "taps": 24,
+    "h1": "36px",
+    "h1top": 390,
+    "left": 16,
+    "wrapped": [
+     "Kind of challenge (2 lines)"
+    ],
+    "btn": [
+     22,
+     30,
+     38
+    ],
+    "hero": null
+   },
+   {
+    "dev": "ipad",
+    "theme": "dark",
+    "file": "shots/challenges-ipad-dark.webp",
+    "url": "/challenges",
+    "ox": 0,
+    "small": 15,
+    "taps": 24,
+    "h1": "60px",
+    "h1top": 293,
+    "left": 24,
+    "wrapped": [],
+    "btn": [
+     22,
+     30,
+     38
+    ],
+    "hero": null
+   }
+  ]
+ },
+ {
+  "key": "messages",
+  "title": "Messages",
+  "shots": [
+   {
+    "dev": "phone",
+    "theme": "dark",
+    "file": "shots/messages-phone-dark.webp",
+    "url": "/messages",
+    "ox": 0,
+    "small": 8,
+    "taps": 19,
+    "h1": "36px",
+    "h1top": 390,
+    "left": 16,
+    "wrapped": [],
+    "btn": [
+     22,
+     24,
+     49,
+     60
+    ],
+    "hero": null
+   },
+   {
+    "dev": "ipad",
+    "theme": "dark",
+    "file": "shots/messages-ipad-dark.webp",
+    "url": "/messages",
+    "ox": 0,
+    "small": 8,
+    "taps": 19,
+    "h1": "60px",
+    "h1top": 293,
+    "left": 24,
+    "wrapped": [],
+    "btn": [
+     22,
+     24,
+     49,
+     60
+    ],
+    "hero": null
+   }
+  ]
+ },
+ {
+  "key": "chat",
+  "title": "Messages inbox (no demo conversation to open)",
+  "shots": [
+   {
+    "dev": "phone",
+    "theme": "dark",
+    "file": "shots/chat-phone-dark.webp",
+    "url": "/messages",
+    "ox": 0,
+    "small": 8,
+    "taps": 19,
+    "h1": "36px",
+    "h1top": 390,
+    "left": 16,
+    "wrapped": [],
+    "btn": [
+     22,
+     24,
+     49,
+     60
+    ],
+    "hero": null
+   },
+   {
+    "dev": "ipad",
+    "theme": "dark",
+    "file": "shots/chat-ipad-dark.webp",
+    "url": "/messages",
+    "ox": 0,
+    "small": 8,
+    "taps": 19,
+    "h1": "60px",
+    "h1top": 293,
+    "left": 24,
+    "wrapped": [],
+    "btn": [
+     22,
+     24,
+     49,
+     60
+    ],
+    "hero": null
+   }
+  ]
+ },
+ {
+  "key": "notifications",
+  "title": "Notifications",
+  "shots": [
+   {
+    "dev": "phone",
+    "theme": "dark",
+    "file": "shots/notifications-phone-dark.webp",
+    "url": "/notifications",
+    "ox": 0,
+    "small": 7,
+    "taps": 16,
+    "h1": "36px",
+    "h1top": 390,
+    "left": 16,
+    "wrapped": [],
+    "btn": [
+     22
+    ],
+    "hero": null
+   },
+   {
+    "dev": "ipad",
+    "theme": "dark",
+    "file": "shots/notifications-ipad-dark.webp",
+    "url": "/notifications",
+    "ox": 0,
+    "small": 7,
+    "taps": 16,
+    "h1": "60px",
+    "h1top": 293,
+    "left": 24,
+    "wrapped": [],
+    "btn": [
+     22
+    ],
+    "hero": null
+   }
+  ]
+ },
+ {
+  "key": "search",
+  "title": "Search",
+  "shots": [
+   {
+    "dev": "phone",
+    "theme": "dark",
+    "file": "shots/search-phone-dark.webp",
+    "url": "/search?q=film",
+    "ox": 0,
+    "small": 6,
+    "taps": 33,
+    "h1": "36px",
+    "h1top": 390,
+    "left": 16,
+    "wrapped": [],
+    "btn": [
+     22
+    ],
+    "hero": null
+   },
+   {
+    "dev": "ipad",
+    "theme": "dark",
+    "file": "shots/search-ipad-dark.webp",
+    "url": "/search?q=film",
+    "ox": 0,
+    "small": 6,
+    "taps": 33,
+    "h1": "60px",
+    "h1top": 293,
+    "left": 24,
+    "wrapped": [],
+    "btn": [
+     22
+    ],
+    "hero": null
+   }
+  ]
+ },
+ {
+  "key": "settings",
+  "title": "Settings / account",
+  "shots": [
+   {
+    "dev": "phone",
+    "theme": "dark",
+    "file": "shots/settings-phone-dark.webp",
+    "url": "/settings",
+    "ox": 0,
+    "small": 13,
+    "taps": 24,
+    "h1": "36px",
+    "h1top": 390,
+    "left": 16,
+    "wrapped": [],
+    "btn": [
+     22,
+     46,
+     49,
+     51
+    ],
+    "hero": null
+   },
+   {
+    "dev": "ipad",
+    "theme": "dark",
+    "file": "shots/settings-ipad-dark.webp",
+    "url": "/settings",
+    "ox": 0,
+    "small": 26,
+    "taps": 41,
+    "h1": "60px",
+    "h1top": 293,
+    "left": 24,
+    "wrapped": [],
+    "btn": [
+     22,
+     46,
+     49,
+     51
+    ],
+    "hero": null
+   },
+   {
+    "dev": "phone",
+    "theme": "light",
+    "file": "shots/settings-phone-light.webp",
+    "url": "/settings",
+    "ox": 0,
+    "small": 13,
+    "taps": 24,
+    "h1": "36px",
+    "h1top": 390,
+    "left": 16,
+    "wrapped": [],
+    "btn": [
+     22,
+     46,
+     49,
+     51
+    ],
+    "hero": null
+   },
+   {
+    "dev": "ipad",
+    "theme": "light",
+    "file": "shots/settings-ipad-light.webp",
+    "url": "/settings",
+    "ox": 0,
+    "small": 26,
+    "taps": 41,
+    "h1": "60px",
+    "h1top": 293,
+    "left": 24,
+    "wrapped": [],
+    "btn": [
+     22,
+     46,
+     49,
+     51
+    ],
+    "hero": null
+   }
+  ]
+ },
+ {
+  "key": "admin",
+  "title": "Super Admin panel",
+  "shots": [
+   {
+    "dev": "phone",
+    "theme": "dark",
+    "file": "shots/admin-phone-dark.webp",
+    "url": "/admin",
+    "ox": 0,
+    "small": 13,
+    "taps": 46,
+    "h1": "36px",
+    "h1top": 390,
+    "left": 16,
+    "wrapped": [
+     "Filter applications (2 lines)",
+     "UL (2 lines)"
+    ],
+    "btn": [
+     22,
+     39,
+     47,
+     49,
+     51
+    ],
+    "hero": null
+   },
+   {
+    "dev": "ipad",
+    "theme": "dark",
+    "file": "shots/admin-ipad-dark.webp",
+    "url": "/admin",
+    "ox": 0,
+    "small": 20,
+    "taps": 56,
+    "h1": "60px",
+    "h1top": 293,
+    "left": 24,
+    "wrapped": [],
+    "btn": [
+     22,
+     39,
+     47,
+     51
+    ],
+    "hero": null
+   }
+  ]
+ },
+ {
+  "key": "adminChapters",
+  "title": "Admin \u2192 Chapters",
+  "shots": [
+   {
+    "dev": "phone",
+    "theme": "dark",
+    "file": "shots/adminChapters-phone-dark.webp",
+    "url": "/admin?tab=chapters",
+    "ox": 0,
+    "small": 82,
+    "taps": 142,
+    "h1": "36px",
+    "h1top": 390,
+    "left": 16,
+    "wrapped": [
+     "UL (2 lines)"
+    ],
+    "btn": [
+     16,
+     22,
+     47,
+     49,
+     51
+    ],
+    "hero": null
+   },
+   {
+    "dev": "ipad",
+    "theme": "dark",
+    "file": "shots/adminChapters-ipad-dark.webp",
+    "url": "/admin?tab=chapters",
+    "ox": 0,
+    "small": 185,
+    "taps": 282,
+    "h1": "60px",
+    "h1top": 293,
+    "left": 24,
+    "wrapped": [],
+    "btn": [
+     16,
+     22,
+     47,
+     49,
+     51
+    ],
+    "hero": null
+   }
+  ]
+ },
+ {
+  "key": "editProfile",
+  "title": "Edit profile",
+  "shots": [
+   {
+    "dev": "phone",
+    "theme": "dark",
+    "file": "shots/editProfile-phone-dark.webp",
+    "url": "/me/edit",
+    "ox": 0,
+    "small": 21,
+    "taps": 36,
+    "h1": "36px",
+    "h1top": 390,
+    "left": 16,
+    "wrapped": [],
+    "btn": [
+     16,
+     20,
+     22,
+     27,
+     30,
+     32,
+     39,
+     42,
+     43,
+     49,
+     51
+    ],
+    "hero": null
+   },
+   {
+    "dev": "ipad",
+    "theme": "dark",
+    "file": "shots/editProfile-ipad-dark.webp",
+    "url": "/me/edit",
+    "ox": 0,
+    "small": 56,
+    "taps": 73,
+    "h1": "60px",
+    "h1top": 293,
+    "left": 24,
+    "wrapped": [],
+    "btn": [
+     16,
+     20,
+     22,
+     27,
+     30,
+     32,
+     39,
+     42,
+     43,
+     49,
+     51
+    ],
+    "hero": null
+   }
+  ]
+ },
+ {
+  "key": "signin",
+  "title": "Sign in",
+  "shots": [
+   {
+    "dev": "phone",
+    "theme": "dark",
+    "file": "shots/signin-phone-dark.webp",
+    "url": "/sign-in",
+    "ox": 0,
+    "small": 5,
+    "taps": 19,
+    "h1": "36px",
+    "h1top": 159,
+    "left": 16,
+    "wrapped": [],
+    "btn": [
+     46,
+     49
+    ],
+    "hero": null
+   },
+   {
+    "dev": "ipad",
+    "theme": "dark",
+    "file": "shots/signin-ipad-dark.webp",
+    "url": "/sign-in",
+    "ox": 0,
+    "small": 6,
+    "taps": 20,
+    "h1": "48px",
+    "h1top": 143,
+    "left": 116,
+    "wrapped": [],
+    "btn": [
+     46,
+     49,
+     71
+    ],
+    "hero": null
+   }
+  ]
+ }
+]
