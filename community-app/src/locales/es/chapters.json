@@ -120,5 +120,12 @@
   "gapsIntro": "Los lugares con más miembros y sin un capítulo que los cubra. Solo tú y los coordinadores de capítulos ven esto. No se cuentan los miembros que ocultan su ubicación.",
   "gapsNone": "El lugar de cada miembro está cubierto por un capítulo.",
   "gapsMembers_one": "{{n}} miembro",
-  "gapsMembers_other": "{{n}} miembros"
+  "gapsMembers_other": "{{n}} miembros",
+  "placedNote": "Te uniste a {{name}}. Cambia o sal cuando quieras.",
+  "switchTo": "Cambiar a {{name}}",
+  "leaveIt": "Salir de {{name}}",
+  "closeNote": "Cerrar este aviso",
+  "suggested": "Sugerido para ti: {{name}} — pide unirte",
+  "joinSuggested": "Unirme a {{name}}",
+  "noThanks": "No, gracias"
 }

@@ -1177,6 +1177,18 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": "chapters"
     },
     {
+      "id": "chapter_auto_join",
+      "label": "Chapter auto-join",
+      "description": "When a member sets their place (or finishes sign-up with one), they join the most local chapter whose areas cover it: their city’s, else their state’s, else their country’s. A chapter that isn’t open yet is kept as a suggestion until it opens. They get a notice and can switch or leave in one click; leaving is never undone by a later move. Members who hide their location are never placed, and archived chapters never take anyone. Existing members aren’t moved: Admin has a read-only count of who would join. Starts off.",
+      "group": "rooms_events",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-CHAPTER-AUTO-JOIN",
+      "parent": "chapters",
+      "gate": "chapters"
+    },
+    {
       "id": "independent_crews",
       "label": "Indie crews",
       "description": "Standing teams of members who make projects and film challenges together. Members are listed by the role they take on in the crew; the Producer leads, a Co-lead has the same powers and a Guest joins for one project or challenge. Any member can ask to start a crew; it shows only once you approve it in Admin, Crews, which makes its private group. Each crew lists its members’ gear, its locations, resources and props, and a shared calendar. A crew types where it’s based, or works remotely; it has no chapter. Discover shows crews near a member (by the city on their profile, never device location) and crews looking for people like them. Off: only you see crews; nothing is deleted. Starts off.",

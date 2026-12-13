@@ -55,7 +55,7 @@ export const HIERARCHY: Record<CommunityModuleId, Entry> = {
   messenger_notifications_help: f('messages'), staff_message_anyone: f('messages'), bug_screenshots: f('report_bug'),
   signin_passkeys: f('core_signin'), signin_linking: f('core_signin'), facebook_email_fallback: f('core_signin'),
   demo_content: f('core_admin'), admin_in_profile_menu: f('core_admin'), view_as: f('core_admin'),
-  guide_skills: f('core_guides'), guide_memory: f('core_guides'), chapter_directory: f('chapters'), chapter_gap_hints: f('chapters'), chapter_rooms: f('chapters'),
+  guide_skills: f('core_guides'), guide_memory: f('core_guides'), chapter_directory: f('chapters'), chapter_gap_hints: f('chapters'), chapter_rooms: f('chapters'), chapter_auto_join: f('chapters'),
   // The menu group switches only matter while Grouped menu is on.
   group_everyday: f('grouped_menu'), group_people: f('grouped_menu'), group_rooms_events: f('grouped_menu'),
   group_work: f('grouped_menu'), group_showcase: f('grouped_menu'), group_learn: f('grouped_menu'), group_you: f('grouped_menu'),

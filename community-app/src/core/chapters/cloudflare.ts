@@ -10,7 +10,7 @@ import { still, toPictureJson, type PictureJson } from '../api/supabaseApi';
 import type * as Mock from './mockChapters';
 import type { ChapterGap } from './directory';
 import {
-  CHAPTER_LANGUAGES, CHAPTER_MODULE_IDS, areaProblems, chapterProblems, chapterStill,
+  CHAPTER_LANGUAGES, CHAPTER_MODULE_IDS, NO_PLACEMENT, areaProblems, chapterProblems, chapterStill,
   type Chapter, type ChapterAccess, type ChapterArea, type ChapterDetail, type ChapterDraft, type ChapterLanguage,
 } from './types';
 
@@ -128,3 +128,15 @@ export const listChapterGaps: typeof Mock.listChapterGaps = async () => {
     ? r.value.map((g): ChapterGap => ({ countryCode: g.country_code, region: g.region, city: g.city, members: Number(g.members) }))
     : [];
 };
+
+type Card = { id: string; slug: string; name: string };
+/** Chapter auto-join: the member's notice (switch chapter_auto_join); nothing while it's off. */
+export const getChapterPlacement: typeof Mock.getChapterPlacement = async () => {
+  const r = await call<{ joined: Card | null; switch_to: Card[]; suggested: Card | null }>('/chapters/placement');
+  return r.ok && r.value ? { joined: r.value.joined, switchTo: r.value.switch_to ?? [], suggested: r.value.suggested } : NO_PLACEMENT;
+};
+export const dismissChapterPlacement: typeof Mock.dismissChapterPlacement = async (_claimed, chapterId) =>
+  done(await call(`/chapters/${id(chapterId)}/placement/dismiss`, { body: {} }));
+/** One click: leave one chapter and join another. */
+export const switchChapter: typeof Mock.switchChapter = async (_claimed, fromId, toId) =>
+  done(await call(`/chapters/${id(fromId)}/switch`, { body: { to: toId } }));

@@ -10,8 +10,8 @@ import { getMembersByIds, getSpaces, isModuleOn } from '@/core/api';
 import { useViewer } from '@/core/auth/useViewer';
 import {
   FESTIVAL_SITE_URL, canEditChapterPage, canJoinChapter, canManageChapters, canSeeChapters, chapterDirectory, chapterPreviewPath, chapterSiteUrl,
-  chapterTrail, draftOf, getChapter, joinChapter, leaveChapter, listChapterGaps, listChapters, localChaptersIn, placeAnchor, saveChapter,
-  setChapterCover, type Chapter, type ChapterDetail,
+  chapterTrail, dismissChapterPlacement, draftOf, getChapter, getChapterPlacement, joinChapter, leaveChapter, listChapterGaps, listChapters, localChaptersIn, placeAnchor, saveChapter,
+  setChapterCover, switchChapter, type Chapter, type ChapterDetail,
 } from '@/core/chapters';
 import { getEventDirectory } from '@/core/eventsDir';
 import { fmtDateTime, fmtNumber, useT } from '@/core/i18n';
@@ -166,6 +166,62 @@ function GapHints({ list }: { list: Chapter[] }) {
   );
 }
 
+/**
+ * Chapter auto-join (switch chapter_auto_join): "You've joined X. Switch or leave anytime." with one-click Switch and
+ * Leave, and "Suggested for you: Y" once a chapter that was closed when they were placed opens. Only the member sees it.
+ */
+function PlacementNotice() {
+  const { t } = useT('chapters');
+  const { viewer } = useViewer();
+  const key = useChaptersKey();
+  const qc = useQueryClient();
+  const show = Boolean(viewer.member) && isModuleOn('chapter_auto_join');
+  const { data } = useQuery({ queryKey: ['chapters', 'placement', ...key], queryFn: () => getChapterPlacement(viewer), enabled: show });
+  const [busy, setBusy] = useState(false);
+  const [errors, setErrors] = useState<string[]>([]);
+  if (!show || !data || (!data.joined && !data.suggested)) return null;
+  const run = async (action: () => Promise<{ ok: boolean; errors?: string[] }>) => {
+    setBusy(true); setErrors([]);
+    const r = await action();
+    setBusy(false);
+    if (!r.ok) setErrors(r.errors ?? []);
+    void qc.invalidateQueries({ queryKey: ['chapters'] });
+  };
+  return (
+    <div className="mb-6 flex flex-col gap-3">
+      {data.joined && (
+        <div role="status" className="flex flex-col gap-2 rounded-[var(--radius-card)] border border-tungsten/40 bg-tungsten-soft px-4 py-3 text-sm">
+          <p className="break-words">
+            {t('placedNote', { name: data.joined.name })} <Link to={`/chapters/${data.joined.slug}`} className="text-tungsten hover:underline">{t('open')}</Link>
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {data.switchTo.map((c) => (
+              <Button key={c.id} type="button" variant="secondary" className="px-3 py-1.5 text-xs" disabled={busy}
+                onClick={() => void run(() => switchChapter(viewer, data.joined!.id, c.id))}>{t('switchTo', { name: c.name })}</Button>
+            ))}
+            <Button type="button" variant="ghost" className="px-3 py-1.5 text-xs" disabled={busy}
+              onClick={() => void run(() => leaveChapter(viewer, data.joined!.id))}>{t('leaveIt', { name: data.joined.name })}</Button>
+            <Button type="button" variant="ghost" className="px-3 py-1.5 text-xs" disabled={busy}
+              onClick={() => void run(() => dismissChapterPlacement(viewer, data.joined!.id))}>{t('closeNote')}</Button>
+          </div>
+        </div>
+      )}
+      {data.suggested && (
+        <div role="status" className="flex flex-col gap-2 rounded-[var(--radius-card)] border border-line px-4 py-3 text-sm">
+          <p className="break-words">{t('suggested', { name: data.suggested.name })}</p>
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" className="px-3 py-1.5 text-xs" disabled={busy}
+              onClick={() => void run(() => joinChapter(viewer, data.suggested!.id))}>{t('joinSuggested', { name: data.suggested.name })}</Button>
+            <Button type="button" variant="ghost" className="px-3 py-1.5 text-xs" disabled={busy}
+              onClick={() => void run(() => dismissChapterPlacement(viewer, data.suggested!.id))}>{t('noThanks')}</Button>
+          </div>
+        </div>
+      )}
+      {errors.length > 0 && <ErrorList errors={errors} />}
+    </div>
+  );
+}
+
 export function ChaptersPage() {
   const { t } = useT('chapters');
   const { viewer } = useViewer();
@@ -179,6 +235,7 @@ export function ChaptersPage() {
     <div>
       {!on && <OffNote />}
       <PageHeader eyebrow={t('eyebrow')} title={t('title')}>{t('intro')}</PageHeader>
+      <PlacementNotice />
       {data && <GapHints list={data} />}
       {isLoading || !data ? <Skeleton className="h-72" /> : data.length === 0 ? <EmptyState title={t('none')}>{t('noneBody')}</EmptyState> : byPlace ? <PlaceDirectory list={data} /> : (
         <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3" aria-label={t('listLabel')}>
