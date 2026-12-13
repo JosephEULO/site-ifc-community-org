@@ -35,7 +35,8 @@ case "${args[1]}" in
       [[ "$dst" == s3://* ]] && { dst="$(loc "$dst")"; mkdir -p "$(dirname "$dst")"; }
       cp "$src" "$dst" ;;
   ls) d="$(loc "${args[2]}")"; [ -d "$d" ] || exit 1
-      for e in "$d"/*/; do [ -d "$e" ] && echo "                           PRE $(basename "$e")/"; done; true ;;
+      for e in "$d"/*/; do [ -d "$e" ] && echo "                           PRE $(basename "$e")/"; done
+      for e in "$d"/*; do [ -f "$e" ] && echo "2026-12-13 07:40:00        123 $(basename "$e")"; done; true ;;
   rm) rm -rf "$(loc "${args[2]}")" ;;
   *) exit 9 ;;
 esac
@@ -83,7 +84,7 @@ grep -q -- "d1 export ifc-community-staging --remote --output" "$t/log-real/wran
 no_leaks real && pass "backup prints no data, secrets or links" || fail "backup prints no data, secrets or links"
 
 # 3. Failures stop the run and still print nothing secret.
-run wfail FAKE_WRANGLER_FAIL=1
+run wfail FAKE_WRANGLER_FAIL=1 FORCE=1
 [ "$(cat "$t/wfail.rc")" != 0 ] && pass "export failure fails the run" || fail "export failure fails the run"
 no_leaks wfail && pass "failure output has no secrets" || fail "failure output has no secrets"
 run nocreds CLOUDFLARE_API_TOKEN=
@@ -108,6 +109,22 @@ newp="$(ls -d "$t"/bucket/d1-prod/ifc-community-prod-"$(date -u +%Y-%m-%d)"T*Z 2
 [ "$(find "$t/bucket/d1-staging" -mindepth 1 -maxdepth 1 | sort)" = "$stag_before" ] && pass "a production run leaves d1-staging/ untouched" || fail "a production run leaves d1-staging/ untouched"
 grep -q -- "d1 export ifc-community-prod --remote --output" "$t/log-prod/wrangler.args" && pass "wrangler exports ifc-community-prod" || fail "wrangler exports ifc-community-prod"
 no_leaks prod && pass "production run prints no data, secrets or links" || fail "production run prints no data, secrets or links"
+
+# 5. Safe to run twice a day: a second run finds today's complete copy and stops before exporting.
+today_dirs() { find "$t/bucket/$1" -mindepth 1 -maxdepth 1 -name "*-$(date -u +%Y-%m-%d)T*Z" | wc -l; }
+before_s=$(today_dirs d1-staging)
+run again
+[ "$(cat "$t/again.rc")" = 0 ] && grep -q "^Today's copy of ifc-community-staging is already in R2" "$t/again.out" && [ ! -e "$t/log-again/wrangler.args" ] \
+  && [ "$(today_dirs d1-staging)" = "$before_s" ] && pass "a second run the same day skips before exporting" || { fail "a second run the same day skips before exporting"; cat "$t/again.out"; }
+! grep -q -E ' (cp|rm) ' "$t/log-again/aws.args" && pass "the skipped run only lists R2" || fail "the skipped run only lists R2"
+run againprod D1_DATABASE=ifc-community-prod
+[ "$(cat "$t/againprod.rc")" = 0 ] && [ ! -e "$t/log-againprod/wrangler.args" ] && pass "production is not exported twice in a day" || fail "production is not exported twice in a day"
+run forced FORCE=1
+[ "$(cat "$t/forced.rc")" = 0 ] && grep -q -- "d1 export ifc-community-staging" "$t/log-forced/wrangler.args" && pass "FORCE=1 takes another copy" || { fail "FORCE=1 takes another copy"; cat "$t/forced.out"; }
+for d in "$t"/bucket/d1-prod/ifc-community-prod-"$(date -u +%Y-%m-%d)"T*Z; do rm -f "$d/SHA256SUMS"; done
+run partialprod D1_DATABASE=ifc-community-prod
+[ "$(cat "$t/partialprod.rc")" = 0 ] && grep -q -- "d1 export ifc-community-prod" "$t/log-partialprod/wrangler.args" && pass "an incomplete copy of today does not count" || { fail "an incomplete copy of today does not count"; cat "$t/partialprod.out"; }
+no_leaks again && no_leaks forced && pass "skip and forced runs print no data, secrets or links" || fail "skip and forced runs print no data, secrets or links"
 
 echo
 [ "$fails" = 0 ] && echo "All d1-backup tests passed" || { echo "$fails d1-backup test(s) failed"; exit 1; }

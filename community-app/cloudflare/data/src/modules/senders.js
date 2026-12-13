@@ -1507,14 +1507,13 @@ export async function healthAlerts(env) {
   const errors24h = Number((await one('select coalesce(sum(times), 0) as v from client_errors where last_at > ?1', ago(DAY))) ?? 0);
   const emailsFailed7d = await one("select count(*) as v from email_outbox where status = 'failed' and created_at > ?1", ago(7 * DAY));
   const oldestWaiting = await one("select min(created_at) as v from email_outbox where status = 'queued'");
-  const lastBackupAt = await one('select max(at) as v from backup_runs where ok = 1');
   const lastUpkeepAt = await one('select max(at) as v from retention_runs');
   const longAgo = (iso, ms) => iso != null && iso < ago(ms);
   return [
     errors24h >= 50 ? `${errors24h} errors reported in the last day.` : null,
     emailsFailed7d > 0 ? `${emailsFailed7d} emails failed to send this week.` : null,
     longAgo(oldestWaiting, DAY) ? 'Emails have been waiting to send for over a day.' : null,
-    lastBackupAt == null ? 'No nightly backup has been recorded yet.' : longAgo(lastBackupAt, 36 * 3600e3) ? 'The last good backup is more than a day and a half old.' : null,
+    // Backups are not in this daily email: the backup-check job sends its own alert, once until the next success.
     lastUpkeepAt == null || longAgo(lastUpkeepAt, 36 * 3600e3) ? 'The daily upkeep hasn\'t run in the last day and a half.' : null,
   ].filter(Boolean);
 }
@@ -1778,10 +1777,68 @@ async function oneClickUnsubscribe({ env, request, url }) {
 // The scheduled entry point ---------------------------------------------------------------------------------------------
 
 /** Which jobs each Cron Trigger runs (wrangler "triggers": { "crons": Object.keys(JOBS) }). */
+// Nightly D1 backup: trigger and check (DEV-OPS-006) ----------------------------------------------------------------
+// GitHub's scheduler runs nightly-d1-backup.yml late or not at all, so the 07:37 UTC cron asks GitHub to run it
+// (workflow_dispatch); the workflow's own schedule stays as a fallback, and a second run the same day skips (the day's
+// copy is already in R2). The 10-minute cron records successful runs in backup_runs (which the site health page shows)
+// and, once the last success is more than 26 hours old, emails the Super Admin one alert, not again until a newer
+// success. Both need the Worker secret GITHUB_BACKUP_DISPATCH_TOKEN: a fine-grained token for this one repository with
+// Actions: Read and write and nothing else. Without it both do nothing (503), as the other jobs do without their keys.
+const BACKUP_REPO = 'JosephEULO/site-ifc-community-org';
+const BACKUP_WORKFLOW = 'nightly-d1-backup.yml';
+const BACKUP_RECENT_MS = 24 * 3600e3; // while the last success is newer than this, GitHub isn't asked
+const BACKUP_STALE_MS = 26 * 3600e3;
+const backupToken = (env) => String(env.GITHUB_BACKUP_DISPATCH_TOKEN ?? '').trim();
+const github = (env, path, init = {}) => fetch(`https://api.github.com/repos/${BACKUP_REPO}${path}`, {
+  ...init,
+  headers: { Authorization: `Bearer ${backupToken(env)}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28',
+    'User-Agent': 'ifc-data-worker', ...(init.body ? { 'Content-Type': 'application/json' } : {}) },
+});
+
+/** backup-dispatch: asks GitHub to run nightly-d1-backup.yml on main. */
+export async function dispatchBackup(env) {
+  if (!backupToken(env)) return { status: 503, body: { error: 'GITHUB_BACKUP_DISPATCH_TOKEN is not set' } };
+  const r = await github(env, `/actions/workflows/${BACKUP_WORKFLOW}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main' }) });
+  return r.status === 204 ? { status: 200, body: { dispatched: true } } : { status: 502, body: { dispatched: false, github: r.status } };
+}
+
+/** backup-check: records the latest successful backup run and alerts once when the last success is over 26 hours old. */
+export async function checkBackups(env, at = new Date()) {
+  if (!backupToken(env)) return { status: 503, body: { error: 'GITHUB_BACKUP_DISPATCH_TOKEN is not set' } };
+  const now = at.getTime();
+  // Rows copied from the Supabase era may use another date format: compare times, keep ISO text.
+  const iso = (v) => (v != null && !Number.isNaN(Date.parse(v)) ? new Date(v).toISOString() : null);
+  const oks = (await env.DB.prepare('select at from backup_runs where ok = 1 order by id desc limit 50').all()).results.map((r) => iso(r.at)).filter(Boolean);
+  let last = oks.length ? oks.reduce((a, b) => (a > b ? a : b)) : null;
+  let asked = null;
+  if (last == null || now - Date.parse(last) > BACKUP_RECENT_MS) {
+    const r = await github(env, `/actions/workflows/${BACKUP_WORKFLOW}/runs?status=success&per_page=1`);
+    asked = r.status;
+    const run = r.ok ? (await r.json())?.workflow_runs?.[0] : null;
+    const doneAt = iso(run?.updated_at);
+    if (doneAt && (last == null || doneAt > last)) {
+      await env.DB.prepare('insert into backup_runs (at, ok, note) values (?1, 1, ?2)').bind(doneAt, `${BACKUP_WORKFLOW} run ${Number(run.id) || 0}`).run();
+      last = doneAt;
+    }
+  }
+  const stale = last == null || now - Date.parse(last) > BACKUP_STALE_MS;
+  if (!stale) return { status: 200, body: { stale: false, lastOk: last, asked, alerted: false } };
+  // One alert per stale spell: none if one was already queued after the last success.
+  if (await env.DB.prepare("select 1 from email_outbox where template = 'health_alert' and json_extract(data, '$.kind') = 'backup_stale' and created_at > ?1")
+    .bind(last ?? '').first()) return { status: 200, body: { stale: true, lastOk: last, asked, alerted: false } };
+  const alerts = [last == null ? 'No successful nightly database backup has been recorded.'
+    : `The last successful nightly database backup finished at ${last}, more than 26 hours ago.`];
+  if (asked != null && asked !== 200) alerts.push(`GitHub could not be asked about backups (it answered ${asked}); check the GITHUB_BACKUP_DISPATCH_TOKEN secret.`);
+  const admins = (await env.DB.prepare("select id from profiles where platform_role = 'super_admin' and deleted_at is null").all()).results;
+  if (admins.length) await env.DB.batch(admins.map((a) => queueEmailStatement(env, 'health_alert', a.id, { kind: 'backup_stale', alerts })));
+  return { status: 200, body: { stale: true, lastOk: last, asked, alerted: admins.length > 0 } };
+}
+
 export const JOBS = {
   '* * * * *': ['send-emails', 'send-push'],
-  '*/10 * * * *': ['send-newsletter', 'community-guide', 'front-site-signups'],
+  '*/10 * * * *': ['send-newsletter', 'community-guide', 'front-site-signups', 'backup-check'],
   '0 9 * * *': ['daily-upkeep', 'listing-archive', 'chapter-roles'],
+  '37 7 * * *': ['backup-dispatch'],
 };
 /** DAILY_UPKEEP: 'on' (or 'cloudflare', the scheduler's word) runs the daily job from its cron; anything else is off. */
 export const dailyUpkeepOn = (env) => env.DAILY_UPKEEP === 'on' || env.DAILY_UPKEEP === 'cloudflare';
@@ -1795,6 +1852,8 @@ const RUNNERS = {
   'front-site-signups': (env) => syncFrontSiteSignups(env),
   'listing-archive': (env, at) => runListingArchive(env, at),
   'chapter-roles': (env, at) => runChapterRoles(env, at),
+  'backup-dispatch': (env) => dispatchBackup(env),
+  'backup-check': (env, at) => checkBackups(env, at),
 };
 
 /**

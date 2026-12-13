@@ -167,7 +167,9 @@
       // Emails, newsletter and pushes every minute; guide jobs every 10 minutes; the daily upkeep at 9:00 UTC (only while
       // DAILY_UPKEEP is "on"). Attached at cutover (G3, 2026-12-12); staging's crons were removed in the same cutover so
       // front-site-signups and the outboxes run on one side only.
-      "triggers": { "crons": ["* * * * *", "*/10 * * * *", "0 9 * * *"] },
+      // 37 7 * * *: backup-dispatch asks GitHub to run nightly-d1-backup.yml (GitHub's own schedule is unreliable); it
+      // needs the Worker secret GITHUB_BACKUP_DISPATCH_TOKEN (fine-grained, this repository only, Actions: Read and write).
+      "triggers": { "crons": ["* * * * *", "*/10 * * * *", "0 9 * * *", "37 7 * * *"] },
       // Text settings the owner adds in the dashboard (GOOGLE_CLIENT_ID, FACEBOOK_APP_ID, BREVO_SENDER_NAME, APPLE_* ids)
       // survive deploys through the top-level "keep_vars": true (a top-level-only setting; wrangler warns that
       // GOOGLE_CLIENT_ID and FACEBOOK_APP_ID are not listed here, on purpose: production's OAuth client ids are the
