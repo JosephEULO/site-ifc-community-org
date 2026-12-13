@@ -89,7 +89,8 @@ test('reading casting calls follows the row rules (members see casting calls, tr
   assert.equal((await get(tal, '/casting-calls')).body.length, 1);
   await clearRule('projects');
   await setModule('casting', false);
-  assert.deepEqual((await get(ana, '/casting-calls')).body, []);
+  const off = await get(ana, '/casting-calls');
+  assert.deepEqual([off.status, off.body.error], [404, 'module_off'], 'R-001: refused on the data service while off');
   assert.equal((await get(mod, '/casting-calls')).body.length, 1, 'moderators keep seeing them');
   await setModule('casting', true);
   await w.db.prepare('update casting_calls set is_demo = 1 where id = ?1').bind(cid).run();
