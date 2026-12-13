@@ -360,6 +360,19 @@
     "onlyOwner": "Solo el miembro puede cambiar cómo se ve su banner.",
     "badgeNotYours": "Destaca una insignia que tengas y muestres en tu perfil.",
     "needsDataService": "El nuevo banner de perfil necesita el servicio de datos de Cloudflare.",
-    "titleSince": "{{title}} · desde {{year}}"
+    "titleSince": "{{title}} · desde {{year}}",
+    "memberSince": {
+      "menu": "Año de miembro desde…",
+      "heading": "Miembro desde",
+      "intro": "El año desde el que el banner de {{name}} dice que es miembro. Déjalo vacío para mostrar el año en que se unió a este sitio.",
+      "label": "Año",
+      "hint": "Un año de {{min}} a {{max}}. Vacío: el año en que se unió ({{year}}).",
+      "save": "Guardar año",
+      "useJoinYear": "Usar el año en que se unió",
+      "saved": "Guardado. El banner ahora dice desde {{year}}.",
+      "cleared": "Borrado. El banner muestra el año en que se unió ({{year}}).",
+      "onlySuperAdmin": "Solo el Super Admin puede cambiar el año desde el que alguien es miembro.",
+      "range": "El año es un número entero de {{min}} a {{max}}."
+    }
   }
 }

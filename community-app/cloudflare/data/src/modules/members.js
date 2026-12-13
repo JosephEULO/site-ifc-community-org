@@ -227,7 +227,7 @@ async function profilePage({ env, actor, params }) {
   const roles = (await rolesOf(env, [p.id])).get(p.id);
   const r = fromRow(p);
   const card = { id: r.id, handle: r.handle, display_name: r.display_name, avatar: r.avatar, platform_role: r.platform_role, profile_roles: roles };
-  const profile = full ? { ...card, pronouns: r.pronouns, title: r.title ?? null, location: await locationFor(env, actor, p), bio: r.bio, banner: r.banner, show_avatar: r.show_avatar,
+  const profile = full ? { ...card, pronouns: r.pronouns, title: r.title ?? null, member_since_year: p.member_since_year ?? null, location: await locationFor(env, actor, p), bio: r.bio, banner: r.banner, show_avatar: r.show_avatar,
     open_to_collaborate: r.open_to_collaborate, links: r.links, portfolio: r.portfolio, layout: r.layout, skills: r.skills,
     handle_changed_at: r.handle_changed_at, created_at: r.created_at, is_ai: r.is_ai, ai_tag: r.ai_tag, is_demo: r.is_demo,
     // Room moderators' profiles are protected from other staff, so the app can hide Edit for them (Joey, Nov 27).
@@ -462,7 +462,7 @@ async function deleteAccount({ env, request, actor }) {
     del('private_handle_holds'),
     env.DB.prepare(`insert into private_handle_holds (handle, profile_id, held_until) values (?1, ?2, ?3)
       on conflict (handle) do update set profile_id = excluded.profile_id, held_until = excluded.held_until`).bind(String(p.handle).toLowerCase(), me, new Date(Date.now() + 90 * 86400e3).toISOString()),
-    env.DB.prepare(`update profiles set handle = ?2, email = ?3, display_name = 'Deleted member', pronouns = null, title = null, location = '', bio = '', avatar = null, banner = null,
+    env.DB.prepare(`update profiles set handle = ?2, email = ?3, display_name = 'Deleted member', pronouns = null, title = null, member_since_year = null, location = '', bio = '', avatar = null, banner = null,
       open_to_collaborate = 0, platform_role = 'member', tier = 'community', deleted_at = ?4, trashed_at = null, trashed_by = null, updated_at = ?4 where id = ?1`)
       .bind(me, 'deleted-' + me.replace(/-/g, '').slice(0, 12), `${me}@deleted.invalid`, now),
     env.DB.prepare('insert or ignore into account_deletions (profile_id, sign_in_removed_at) values (?1, ?2)').bind(me, now),

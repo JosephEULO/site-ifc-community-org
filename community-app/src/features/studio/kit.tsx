@@ -165,11 +165,14 @@ export function whenLabel(iso: string, endIso?: string): string {
 }
 
 /** Underline tabs (gold under the current one). Buttons, for switching a view on the same page. */
-export function StudioTabs<T extends string>({ tabs, current, onChange, label, className }: {
+export function StudioTabs<T extends string>({ tabs, current, onChange, label, className, scrollOnPhone = false }: {
   tabs: readonly { id: T; label: string }[]; current: T; onChange: (id: T) => void; label: string; className?: string;
+  /** Under 640px: one row that scrolls sideways instead of wrapping onto a second row. */
+  scrollOnPhone?: boolean;
 }) {
   return (
-    <div role="tablist" aria-label={label} className={clsx('studio-tabs flex flex-wrap gap-x-1 border-b border-line', className)}>
+    <div role="tablist" aria-label={label} data-scroll-on-phone={scrollOnPhone || undefined} className={clsx('studio-tabs flex flex-wrap gap-x-1 border-b border-line',
+      scrollOnPhone && 'max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:overscroll-x-contain max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden', className)}>
       {tabs.map((t) => {
         const on = t.id === current;
         return (
@@ -179,7 +182,7 @@ export function StudioTabs<T extends string>({ tabs, current, onChange, label, c
             role="tab"
             aria-selected={on}
             onClick={() => onChange(t.id)}
-            className={clsx('relative min-w-0 break-words px-4 pb-3 pt-2 text-[15px] transition-colors', on ? 'font-medium text-tungsten' : 'text-text/80 hover:text-text')}
+            className={clsx('relative min-w-0 break-words px-4 pb-3 pt-2 text-[15px] transition-colors', scrollOnPhone && 'max-sm:min-h-11 max-sm:shrink-0 max-sm:whitespace-nowrap max-sm:px-3', on ? 'font-medium text-tungsten' : 'text-text/80 hover:text-text')}
           >
             {t.label}
             {on && <span aria-hidden className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-tungsten" />}

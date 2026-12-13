@@ -10,7 +10,13 @@ const NO_BADGES: BannerBadges = { featured: null, all: [] };
 export const getBannerExtras: typeof Mock.getBannerExtras = async (_claimed, member) => ({
   look: member.bannerLook ?? BANNER_LOOK_DEFAULTS,
   badges: member.bannerBadges ?? NO_BADGES,
+  ...(member.memberSinceYear !== undefined ? { memberSinceYear: member.memberSinceYear } : {}),
 });
+
+export const setMemberSince: typeof Mock.setMemberSince = async (_claimed, memberId, year) => {
+  const r = await call<{ memberSinceYear: number | null }>('/profile/member-since', { body: { member: memberId, year } });
+  return r.ok ? { ok: true, value: { memberSinceYear: r.value.memberSinceYear } } : fail(r.error);
+};
 
 export const saveBannerLook: typeof Mock.saveBannerLook = async (_claimed, memberId, patch) => {
   const r = await call<{ look: BannerLook; badges: BannerBadges }>('/profile/banner-look', { body: { member: memberId, ...patch } });

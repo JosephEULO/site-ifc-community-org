@@ -360,6 +360,19 @@
     "onlyOwner": "Only the member can change how their banner looks.",
     "badgeNotYours": "Feature a badge you have and show on your profile.",
     "needsDataService": "The new profile banner needs the Cloudflare data service.",
-    "titleSince": "{{title}} · since {{year}}"
+    "titleSince": "{{title}} · since {{year}}",
+    "memberSince": {
+      "menu": "Member since year…",
+      "heading": "Member since",
+      "intro": "The year {{name}}’s banner says they’ve been a member since. Leave it empty to show the year they joined this site.",
+      "label": "Year",
+      "hint": "A year from {{min}} to {{max}}. Empty: the year they joined ({{year}}).",
+      "save": "Save year",
+      "useJoinYear": "Use the year they joined",
+      "saved": "Saved. The banner now says since {{year}}.",
+      "cleared": "Cleared. The banner shows the year they joined ({{year}}).",
+      "onlySuperAdmin": "Only the Super Admin can change the year a member has been a member since.",
+      "range": "The year is a whole number from {{min}} to {{max}}."
+    }
   }
 }

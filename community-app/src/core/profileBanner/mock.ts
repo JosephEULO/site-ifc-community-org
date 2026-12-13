@@ -8,7 +8,7 @@ import { isAmbassador } from '../billing';
 import { t } from '@/core/i18n';
 import type { WriteResult } from '../profile/schema';
 import type { Member, Viewer } from '../types';
-import { BANNER_LOOK_DEFAULTS, BANNER_LOOK_RANGES, clampLookValue, type BannerBadgeId, type BannerBadges, type BannerLook, type BannerLookPatch } from './types';
+import { BANNER_LOOK_DEFAULTS, BANNER_LOOK_RANGES, MEMBER_SINCE_MIN, clampLookValue, validMemberSinceYear, type BannerBadgeId, type BannerBadges, type BannerLook, type BannerLookPatch } from './types';
 
 const LATENCY_MS = import.meta.env.MODE === 'test' ? 0 : 120;
 const delay = <T,>(value: T): Promise<T> => new Promise((resolve) => setTimeout(() => resolve(value), LATENCY_MS));
@@ -16,6 +16,7 @@ const trusted = (claimed: Viewer): Viewer => buildViewer(claimed.member?.id ?? n
 
 const looks = new Map<string, BannerLook>();
 const featured = new Map<string, BannerBadgeId | null>();
+const since = new Map<string, number | null>();
 
 async function badgesOf(memberId: string): Promise<BannerBadges> {
   const all: BannerBadgeId[] = [...((await isAmbassador(memberId)) ? ['ambassador' as const] : []), ...(await getPinnedBadges(memberId)).map((b) => b.id)];
@@ -23,8 +24,18 @@ async function badgesOf(memberId: string): Promise<BannerBadges> {
   return { featured: chosen && all.includes(chosen) ? chosen : all[0] ?? null, all };
 }
 
-export async function getBannerExtras(_claimed: Viewer, member: Member): Promise<{ look: BannerLook; badges: BannerBadges }> {
-  return { look: looks.get(member.id) ?? BANNER_LOOK_DEFAULTS, badges: await badgesOf(member.id) };
+export async function getBannerExtras(_claimed: Viewer, member: Member): Promise<{ look: BannerLook; badges: BannerBadges; memberSinceYear?: number }> {
+  const year = since.has(member.id) ? since.get(member.id) ?? undefined : member.memberSinceYear;
+  return { look: looks.get(member.id) ?? BANNER_LOOK_DEFAULTS, badges: await badgesOf(member.id), ...(year !== undefined ? { memberSinceYear: year } : {}) };
+}
+
+/** The Super Admin only, for any member: the year their banner says they've been a member since; null for the join year. */
+export async function setMemberSince(claimed: Viewer, memberId: string, year: number | null): Promise<WriteResult<{ memberSinceYear: number | null }>> {
+  const viewer = trusted(claimed);
+  if (viewer.member?.platformRole !== 'super_admin') return delay({ ok: false, errors: [t('profiles:BannerV2.memberSince.onlySuperAdmin')] });
+  if (year !== null && !validMemberSinceYear(year)) return delay({ ok: false, errors: [t('profiles:BannerV2.memberSince.range', { min: MEMBER_SINCE_MIN, max: new Date().getFullYear() })] });
+  since.set(memberId, year);
+  return delay({ ok: true, value: { memberSinceYear: year } });
 }
 
 export async function saveBannerLook(claimed: Viewer, memberId: string, patch: BannerLookPatch): Promise<WriteResult<{ look: BannerLook; badges: BannerBadges }>> {
@@ -51,4 +62,4 @@ export async function saveBannerLook(claimed: Viewer, memberId: string, patch: B
 }
 
 /** Tests: back to the defaults. */
-export function resetDemoBanner(): void { looks.clear(); featured.clear(); }
+export function resetDemoBanner(): void { looks.clear(); featured.clear(); since.clear(); }

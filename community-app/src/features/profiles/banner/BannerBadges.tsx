@@ -37,7 +37,8 @@ function Medal({ id, size }: { id: BannerBadgeId; size: 'sm' | 'lg' }) {
 }
 
 /** The featured pill and "+N badges", side by side next to the name. */
-export function BadgePills({ badges, onOpen }: { badges: BannerBadges; onOpen: () => void }) {
+/** `compact`: the phone's smaller pills (24px, iPhone.dc.html), each with a 44px-tall hit area. */
+export function BadgePills({ badges, onOpen, compact = false }: { badges: BannerBadges; onOpen: () => void; compact?: boolean }) {
   const { t } = useT('profiles');
   const name = useBadgeName();
   if (!badges.featured) return null;
@@ -45,13 +46,13 @@ export function BadgePills({ badges, onOpen }: { badges: BannerBadges; onOpen: (
   return (
     <div className="flex items-center gap-2">
       <button type="button" onClick={onOpen} aria-haspopup="dialog" aria-label={t('BannerV2.featuredBadge', { badge: name(badges.featured) })}
-        className="inline-flex h-[30px] items-center gap-1.5 rounded-full bg-[#EAB308] px-3 text-[13px] font-bold tracking-[0.02em] text-[#422006] hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">
-        {badges.featured === 'ambassador' ? <span aria-hidden>★</span> : <BadgeMark id={badges.featured} className="size-4" />}
+        className={clsx(compact ? 'relative h-6 gap-[5px] px-2.5 text-xs after:absolute after:-inset-y-2.5 after:inset-x-0 after:content-[""]' : 'h-[30px] gap-1.5 px-3 text-[13px] tracking-[0.02em]', 'inline-flex items-center rounded-full bg-[#EAB308] font-bold text-[#422006] hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current')}>
+        {badges.featured === 'ambassador' ? <span aria-hidden>★</span> : <BadgeMark id={badges.featured} className={compact ? 'size-3.5' : 'size-4'} />}
         {name(badges.featured)}
       </button>
       {more > 0 && (
         <button type="button" onClick={onOpen} aria-haspopup="dialog" aria-label={t('BannerV2.seeAllBadges', { count: badges.all.length })}
-          className="inline-flex h-[30px] items-center rounded-full border border-current/50 px-2.5 text-[13px] font-semibold opacity-90 hover:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">
+          className={clsx(compact ? 'relative h-6 border-line px-[9px] text-xs after:absolute after:-inset-y-2.5 after:inset-x-0 after:content-[""]' : 'h-[30px] border-current/50 px-2.5 text-[13px] opacity-90 hover:opacity-100', 'inline-flex items-center rounded-full border font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current')}>
           {t('BannerV2.moreBadges', { count: more })}
         </button>
       )}

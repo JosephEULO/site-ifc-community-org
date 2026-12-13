@@ -48,12 +48,16 @@ function CardMark() {
   );
 }
 
-export function BannerLinks({ links, onMemberCard, className }: { links: readonly BannerLink[]; onMemberCard: () => void; className?: string }) {
+/** On a phone (iPhone.dc.html): 32px tiles in one row that scrolls sideways when they don't fit, each with a 44px hit area. */
+const COMPACT = 'relative size-8 after:absolute after:-inset-1.5 after:content-[""]';
+
+export function BannerLinks({ links, onMemberCard, className, compact = false }: { links: readonly BannerLink[]; onMemberCard: () => void; className?: string; compact?: boolean }) {
   const { t } = useT('profiles');
   return (
-    <ul className={clsx('flex flex-wrap items-center gap-1.5', className)} aria-label={t('BannerV2.links')}>
-      <li>
-        <button type="button" onClick={onMemberCard} className={clsx(TILE, 'cursor-pointer border-0 p-0')} style={CARD}
+    <ul className={clsx('flex items-center gap-1.5', compact ? 'flex-nowrap overflow-x-auto overscroll-x-contain px-1.5 py-1.5 -mx-1.5 -my-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden' : 'flex-wrap', className)}
+      aria-label={t('BannerV2.links')} data-compact={compact || undefined}>
+      <li className={compact ? 'shrink-0' : undefined}>
+        <button type="button" onClick={onMemberCard} className={clsx(TILE, compact && COMPACT, 'cursor-pointer border-0 p-0')} style={CARD}
           aria-label={t('BannerV2.memberCard')} title={t('BannerV2.memberCard')} aria-haspopup="dialog">
           <CardMark />
         </button>
@@ -62,8 +66,8 @@ export function BannerLinks({ links, onMemberCard, className }: { links: readonl
         const name = linkLabel(l.shown);
         const m = BRAND_MARKS[l.shown];
         return (
-          <li key={`${l.kind}-${i}`}>
-            <a href={l.url} target="_blank" rel="noopener noreferrer" className={TILE} style={m ? brand(m.hex, m.fg) : PLAIN}
+          <li key={`${l.kind}-${i}`} className={compact ? 'shrink-0' : undefined}>
+            <a href={l.url} target="_blank" rel="noopener noreferrer" className={clsx(TILE, compact && COMPACT)} style={m ? brand(m.hex, m.fg) : PLAIN}
               title={name} aria-label={t('BannerV2.opensNewTab', { name })} data-link-kind={l.shown}>
               <Mark kind={l.shown} />
             </a>
