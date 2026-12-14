@@ -12,6 +12,7 @@
 import type { WriteResult } from '../profile/schema';
 import type * as Mock from './mockBilling';
 import { call, type DataError } from '../api/cloudflareClient';
+import { pictureSrc } from '../api/supabaseApi';
 import type {
   AmbassadorDashboard, AmbassadorRow, BillingSettings, BillingSummary, CheckoutPlan, CodeCheck, DiscountCode, PaidTierId, ReferralLink,
   StripeStatus, TierId, TierPlan, TrialDays,
@@ -191,8 +192,13 @@ export const revokeReferralLink: typeof Mock.revokeReferralLink = async () => {
 
 /** Never rejects: an unreadable answer counts as a link that isn't working. */
 export const referralClick: typeof Mock.referralClick = async (token) => {
-  const r = await call<{ valid: boolean; referrer?: string }>('/billing/referral-click', { body: { token } });
-  return r.ok && r.value ? r.value : { valid: false };
+  const r = await call<Mock.ReferralClick>('/billing/referral-click', { body: { token } });
+  if (!r.ok || !r.value) return { valid: false };
+  // invite_page_welcome: the inviter's photo comes as an https address, or as a picture path this site's media settings
+  // turn into one (the data service doesn't know the media address).
+  const { referrerPhoto, ...rest } = r.value;
+  const photo = typeof referrerPhoto === 'string' ? pictureSrc(/^https:\/\//.test(referrerPhoto) ? { url: referrerPhoto } : { path: referrerPhoto }) : undefined;
+  return photo ? { ...rest, referrerPhoto: photo } : rest;
 };
 
 export const claimReferral: typeof Mock.claimReferral = async (_viewer, token) => result(await call<{ referrer: string }>('/billing/referral-claim', { body: { token } }));

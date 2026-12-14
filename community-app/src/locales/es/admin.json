@@ -620,6 +620,10 @@
       "label": "Enlaces de referido cortos",
       "description": "El enlace de referido de cada miembro pasa a ser corto y fácil de leer: theindiefilmcollective.org/r/ y su usuario (o 6 letras y números cuando ese usuario ya es un enlace). Ajustes › Membresía muestra el enlace completo con un botón Copiar, y los miembros tienen un botón Invitar amigos en su propio perfil. Los enlaces largos de antes siguen funcionando, y un enlace corto sigue funcionando si esto se apaga después. Quién recibe un enlace se decide en Admin › Facturación (solo Embajadores o todos). Antes de encenderlo, el sitio principal debe reenviar los enlaces /r/ aquí. Empieza apagado."
     },
+    "invite_page_welcome": {
+      "label": "Foto en la página de invitación",
+      "description": "La página de invitación a la que llegan desde el enlace de referido de un miembro (/r/…) los recibe con la foto de perfil de quien invita, redonda con un aro dorado, y «<nombre> te invitó a unirte a ellos en el Indie Film Collective». La foto solo aparece cuando quien invita tiene una y su perfil está en Todos, incluidos los visitantes; si no, la página muestra las mismas palabras sin foto. No se muestra nada más de quien invita. Apagado: la página dice «<nombre> te invitó al Indie Film Collective» sin foto, como antes. Empieza apagado."
+    },
     "view_as": {
       "label": "Ver como un nivel de membresía",
       "description": "Añade “Ver como” al menú bajo tu foto, solo para Super Admins: elige Miembro de la comunidad, Emerging Storyteller, Talent, Filmmaker o Studio y el sitio se muestra exactamente como lo ve un miembro de ese nivel, sin enlaces ni botones de administración. Una barra dorada en la parte superior de cada página indica qué nivel estás viendo, con un botón Salir. Es solo para mirar: se rechaza cualquier cambio hasta que salgas. Se mantiene al cambiar de página y al recargar hasta que salgas o cierres sesión. Empieza desactivado."

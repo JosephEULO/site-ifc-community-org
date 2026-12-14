@@ -73,6 +73,20 @@ export async function loadProfileRow(env, actor, id) {
   return row;
 }
 
+/**
+ * A profile picture (the avatar column's { url } or { path }) at one of its kept widths: pictures are stored as
+ * {kind}/{owner}/avatar/{width}/{file}.webp in 800, 400 and 160 (the app's pictureSrcSet reads them the same way). Gives
+ * the https address for a picture stored as one, or the picture's path for one stored as a path (the app turns a path into
+ * the address with its media settings, as it does for every picture). Anything else (no picture, a blob: preview, an
+ * unsafe path) is null. Only the address: none of the picture's other fields.
+ */
+export function avatarAt(pic, width) {
+  const resize = (s) => s.replace(/\/avatar\/(800|400|160)\/([^/?#]+\.webp)$/, `/avatar/${width}/$2`);
+  if (typeof pic?.url === 'string') return /^https:\/\//.test(pic.url) ? resize(pic.url) : null;
+  if (typeof pic?.path === 'string') return /^[A-Za-z0-9][A-Za-z0-9/_.-]*$/.test(pic.path) && !pic.path.includes('..') ? resize(pic.path) : null;
+  return null;
+}
+
 /** private.profile_is_public */
 export async function profileIsPublic(env, id) {
   const r = await env.DB.prepare('select s.profile_visible_to as v from account_settings s join profiles p on p.id = s.profile_id where s.profile_id = ?1 and p.deleted_at is null').bind(id).first();

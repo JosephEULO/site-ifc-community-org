@@ -649,6 +649,18 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": "onboarding"
     },
     {
+      "id": "invite_page_welcome",
+      "label": "Invite page photo",
+      "description": "The invite page people reach from a member’s referral link (/r/…) greets them with the inviter’s profile photo, round with a gold ring, and “<name> invited you to join them at the Indie Film Collective”. The photo shows only when the inviter has one and their profile is set to Everyone, including visitors; otherwise the page shows the same words with no photo. Nothing else about the inviter is shown. Off: the page says “<name> invited you to the Indie Film Collective” with no photo, as before. Starts off.",
+      "group": "outreach",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-INVITE-PAGE-WELCOME",
+      "parent": "core_profiles",
+      "gate": null
+    },
+    {
       "id": "view_as",
       "label": "View as a member level",
       "description": "Adds “View as” to the menu under your photo, for Super Admins only: pick Community Member, Emerging Storyteller, Talent, Filmmaker or Studio and the site shows itself exactly as a member of that level sees it, with no admin links or buttons. A gold bar at the top of every page says which level you’re viewing as, with an Exit button. It’s look-only: every change is refused until you exit. It lasts across pages and reloads until you exit or sign out. Starts off.",

@@ -345,3 +345,16 @@ While it is off, every email is exactly as before, and the weekly summary queues
 - **Previews and tests:**
   - before/after previews at phone and desktop widths: `docs/audits/email-2026-12-14`;
   - tests: `cloudflare/data/test/email-template-v2.test.mjs`.
+
+## Invite page photo (`invite_page_welcome`)
+
+A feature under **Profiles and accounts** (a core area, so it has no gate) in the **Outreach** group, next to Short referral links. It starts **off**: it is in `MODULES_OFF_BY_DEFAULT`, the catalog has `defaultOn: false`, migration `0046_invite_page_welcome.sql` seeds its row as off, and the data service reads a missing row as off. It is the owner's request of Dec 14, 2026: the referral landing page (`/r/:token`) should feel warmer and more personal.
+
+- **On.** The page shows the inviter's profile photo (round, 96px, the 2px gold ring, alt text the inviter's name) above the headline "<name> invited you to join them at the Indie Film Collective" (`ReferralLanding.invitedWarm`). The body text and buttons are unchanged.
+- **Photo rules.** `POST /billing/referral-click` adds `referrerPhoto` only when the inviter has a profile picture and their profile is set to **Everyone, including visitors** (`profileIsPublic`, the same rule `profile_page` uses for visitors), and never for a deleted, trashed or hidden demo profile. It is the 400px picture: an https address, or the picture's path, which the app turns into the address with its media settings (`cloudflareBilling.ts`). Nothing else about the inviter is sent.
+- **No photo.** The warm headline shows on its own, with no initials or placeholder (owner's decision).
+- **Off.** The answer and the page are as before: "<name> invited you to the Indie Film Collective" (`ReferralLanding.invited`), no photo.
+- **Tests:**
+  - `cloudflare/data/test/invite-page-welcome.test.mjs`;
+  - `src/features/billing/invitePageWelcome.test.tsx`;
+  - `src/core/billing/cloudflareBilling.test.ts` (the photo address).

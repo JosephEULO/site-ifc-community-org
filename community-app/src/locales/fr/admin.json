@@ -620,6 +620,10 @@
       "label": "Liens de parrainage courts",
       "description": "Le lien de parrainage de chaque membre devient court et lisible : theindiefilmcollective.org/r/ suivi de son identifiant (ou de 6 lettres et chiffres si cet identifiant est déjà un lien). Paramètres › Adhésion affiche le lien complet avec un bouton Copier, et les membres ont un bouton Inviter des amis sur leur propre profil. Les anciens liens longs fonctionnent toujours, et un lien court continue de fonctionner si ceci est désactivé plus tard. Qui reçoit un lien se règle dans Admin › Facturation (Ambassadeurs seulement ou tout le monde). Avant de l’activer, le site principal doit rediriger les liens /r/ ici. Désactivé au départ."
     },
+    "invite_page_welcome": {
+      "label": "Photo sur la page d’invitation",
+      "description": "La page d’invitation ouverte depuis le lien de parrainage d’un membre (/r/…) accueille les visiteurs avec la photo de profil de la personne qui invite, ronde avec un anneau doré, et « <nom> vous invite à le rejoindre à l’Indie Film Collective ». La photo n’apparaît que si cette personne en a une et que son profil est réglé sur Tout le monde, y compris les visiteurs ; sinon, la page affiche les mêmes mots sans photo. Rien d’autre sur la personne n’est montré. Désactivé : la page dit « <nom> vous invite à l’Indie Film Collective » sans photo, comme avant. Désactivé au départ."
+    },
     "view_as": {
       "label": "Voir en tant que niveau de membre",
       "description": "Ajoute « Voir en tant que » au menu sous votre photo, pour les Super Admins uniquement : choisissez Membre de la communauté, Emerging Storyteller, Talent, Filmmaker ou Studio et le site s’affiche exactement comme le voit un membre de ce niveau, sans liens ni boutons d’administration. Une barre dorée en haut de chaque page indique le niveau que vous consultez, avec un bouton Quitter. C’est en lecture seule : toute modification est refusée tant que vous n’avez pas quitté. Cela reste actif d’une page à l’autre et après un rechargement, jusqu’à ce que vous quittiez ou vous déconnectiez. Désactivé au départ."

@@ -41,10 +41,12 @@ export function Skeleton({ className }: { className?: string }) {
   return <div aria-hidden className={clsx('animate-pulse bg-surface-2', className)} />;
 }
 
-export function EmptyState({ title, children, action, page = false, level = 'h3' }: { title: string; children?: React.ReactNode; action?: React.ReactNode; page?: boolean; level?: 'h2' | 'h3' }) {
+/** art: an optional picture above the title (the invite page's inviter photo). */
+export function EmptyState({ title, children, action, art, page = false, level = 'h3' }: { title: string; children?: React.ReactNode; action?: React.ReactNode; art?: React.ReactNode; page?: boolean; level?: 'h2' | 'h3' }) {
   const Heading = page ? 'h1' : level;
   return (
     <div className="rounded-[var(--radius-card)] border border-dashed border-line px-6 py-12 text-center">
+      {art && <div className="mb-4 flex justify-center">{art}</div>}
       <Heading className="font-display text-2xl">{title}</Heading>
       {children && <div className="mx-auto mt-2 max-w-md text-sm text-muted">{children}</div>}
       {action && <div className="mt-5">{action}</div>}

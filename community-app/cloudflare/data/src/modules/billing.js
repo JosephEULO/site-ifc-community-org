@@ -27,7 +27,7 @@ import { anyone, member } from '../policies.js';
 import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { Problems, btrim, isReservedHandle } from '../rules/profile.js';
-import { demoOn } from '../profiles.js';
+import { avatarAt, demoOn, profileIsPublic } from '../profiles.js';
 import { gateOpen } from '../modules.js';
 
 const fail = (message, status = 400, extra = {}) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean), ...extra }, status);
@@ -718,7 +718,30 @@ async function referralClick({ env, request }) {
   const l = await linkByToken(env, token, 'and revoked_at is null');
   if (!l) return json({ valid: false });
   await env.DB.prepare('update referral_links set clicks = clicks + 1 where id = ?1').bind(l.id).run();
-  return json({ valid: true, referrer: await displayNameOf(env, l.owner_id) });
+  const referrer = await displayNameOf(env, l.owner_id);
+  if (!(await invitePageWelcomeOn(env))) return json({ valid: true, referrer });
+  const photo = await referrerPhotoOf(env, l.owner_id);
+  return json(photo ? { valid: true, referrer, referrerPhoto: photo } : { valid: true, referrer });
+}
+
+/** The switch invite_page_welcome: on only when its row says so (it starts off; a missing row reads as off). */
+async function invitePageWelcomeOn(env) {
+  const row = await env.DB.prepare("select enabled from community_modules where id = 'invite_page_welcome'").first();
+  return row?.enabled === 1 && (await gateOpen(env, 'invite_page_welcome'));
+}
+
+/**
+ * The invite page's photo (switch invite_page_welcome; migrations/0046_invite_page_welcome.sql): the inviter's profile
+ * picture at 400px, only when they have one and chose "Everyone, including visitors" for their profile (profileIsPublic,
+ * as profile_page decides what a visitor sees), and never for a deleted, trashed or hidden demo profile. Only the picture's
+ * address (or its path, which the app turns into the address): no email or any other field. Null otherwise.
+ */
+async function referrerPhotoOf(env, id) {
+  const p = await env.DB.prepare('select avatar, is_demo from profiles where id = ?1 and deleted_at is null and trashed_at is null').bind(id).first();
+  if (!p?.avatar) return null;
+  if (p.is_demo === 1 && !(await demoOn(env))) return null;
+  if (!(await profileIsPublic(env, id))) return null;
+  try { return avatarAt(JSON.parse(p.avatar), 400); } catch { return null; }
 }
 
 /** public.claim_referral */

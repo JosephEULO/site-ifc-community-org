@@ -199,3 +199,16 @@ describe('the webhook address in Admin, Billing', () => {
     expect(cf.dataServiceWebhookUrls({ VITE_BACKEND: 'cloudflare', VITE_DATA_URL: 'http://localhost:8787' })).toBeNull();
   });
 });
+
+describe('the invite page photo (invite_page_welcome)', () => {
+  it('passes an https photo through, turns a picture path into the media address, and adds nothing when none is sent', async () => {
+    vi.stubEnv('VITE_MEDIA_BACKEND', 'r2');
+    vi.stubEnv('VITE_MEDIA_URL', 'https://media.test');
+    script['POST /billing/referral-click'] = { body: { valid: true, referrer: 'Ana Reyes', referrerPhoto: 'https://img.test/member/p1/avatar/400/a.webp' } };
+    expect(await cf.referralClick('ana')).toEqual({ valid: true, referrer: 'Ana Reyes', referrerPhoto: 'https://img.test/member/p1/avatar/400/a.webp' });
+    script['POST /billing/referral-click'] = { body: { valid: true, referrer: 'Ana Reyes', referrerPhoto: 'member/p1/avatar/400/a.webp' } };
+    expect(await cf.referralClick('ana')).toEqual({ valid: true, referrer: 'Ana Reyes', referrerPhoto: 'https://media.test/pictures/member/p1/avatar/400/a.webp' });
+    script['POST /billing/referral-click'] = { body: { valid: true, referrer: 'Ana Reyes' } };
+    expect(await cf.referralClick('ana')).toEqual({ valid: true, referrer: 'Ana Reyes' });
+  });
+});

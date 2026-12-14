@@ -9,6 +9,7 @@
  * Stripe's pages.
  */
 import { store } from '../api/store';
+import { settingsFor, useSettingsStore } from '../settings/settingsStore';
 import { membershipStore } from '../api/membershipStore';
 import { adminStore, spaceStore } from '../api/adminStore';
 import { LAB_SPACE_ID, LOUNGE_SPACE_ID } from '../api/seed';
@@ -555,12 +556,28 @@ function linkByToken(token: string): { ownerId: string; link: StoredLink } | nul
   return null;
 }
 
-export function referralClick(token: string): Promise<{ valid: boolean; referrer?: string }> {
+/** What a referral link's page is told: whether it works, who shared it and, with invite_page_welcome on, their photo. */
+export interface ReferralClick { valid: boolean; referrer?: string; referrerPhoto?: string }
+
+export function referralClick(token: string): Promise<ReferralClick> {
   const found = linkByToken(token);
   if (!found) return delay({ valid: false });
   found.link.clicks += 1;
   save();
-  return delay({ valid: true, referrer: nameOf(found.ownerId) });
+  const referrer = nameOf(found.ownerId);
+  const photo = adminStore.isModuleOn('invite_page_welcome') ? referrerPhotoOf(found.ownerId) : null;
+  return delay(photo ? { valid: true, referrer, referrerPhoto: photo } : { valid: true, referrer });
+}
+
+/**
+ * The inviter's photo for the invite page (invite_page_welcome), as the data Worker decides it: only an uploaded picture
+ * (an https address), and only when their profile is visible to everyone. Nothing else about them.
+ */
+function referrerPhotoOf(ownerId: string): string | null {
+  const src = store.byId(ownerId)?.avatar.src;
+  if (!src || !/^https:\/\//.test(src)) return null;
+  if (settingsFor(useSettingsStore.getState().byMember, ownerId).privacy.profileVisibleTo !== 'everyone') return null;
+  return src.replace(/\/avatar\/(800|400|160)\/([^/?#]+\.webp)$/, '/avatar/400/$2');
 }
 
 export function claimReferral(viewer: Viewer, token: string): Promise<WriteResult<{ referrer: string }>> {
