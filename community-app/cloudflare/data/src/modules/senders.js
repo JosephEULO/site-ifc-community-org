@@ -55,6 +55,7 @@ import { runGuideJobs, issueGuideUnsubscribe } from './guides.js';
 import { intakeCard } from './onboarding.js';
 import { outreachRoutes } from './outreach.js';
 import { syncFrontSiteSignups } from './frontSiteSync.js';
+import { runMediaBackup, checkMediaBackup } from './mediaBackup.js';
 import { runListingArchive } from './listings.js';
 import { runChapterRoles } from './chapterRoles.js';
 import { runChapterMeetups } from './chapterMeetups.js';
@@ -1851,7 +1852,9 @@ export async function checkBackups(env, at = new Date()) {
 
 export const JOBS = {
   '* * * * *': ['send-emails', 'send-push'],
-  '*/10 * * * *': ['send-newsletter', 'community-guide', 'front-site-signups', 'backup-check'],
+  // media-backup: the nightly incremental copy of ifc-media-prod into ifc-media-backup (starts 07:40 UTC, continues on
+  // later ticks if one call does not finish it); media-backup-check: one email when it is more than 26 hours old.
+  '*/10 * * * *': ['send-newsletter', 'community-guide', 'front-site-signups', 'backup-check', 'media-backup', 'media-backup-check'],
   '0 9 * * *': ['daily-upkeep', 'listing-archive', 'chapter-roles', 'chapter-meetups'],
   '37 7 * * *': ['backup-dispatch'],
 };
@@ -1870,6 +1873,8 @@ const RUNNERS = {
   'chapter-meetups': (env, at) => runChapterMeetups(env, at),
   'backup-dispatch': (env) => dispatchBackup(env),
   'backup-check': (env, at) => checkBackups(env, at),
+  'media-backup': (env, at) => runMediaBackup(env, at),
+  'media-backup-check': (env, at) => checkMediaBackup(env, at, { queueEmailStatement }),
 };
 
 /**
