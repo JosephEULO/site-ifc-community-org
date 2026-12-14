@@ -66,8 +66,8 @@ describe('Challenges (Builder 3, 2026-11-16)', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Rain Week' }, W)).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/challenges/rain-week');
     const titles = eventStore.all().map((e) => e.title);
-    expect(titles).toContain('Rain Week: kickoff');
-    expect(titles).toContain('Rain Week: screening');
+    expect(titles).toContain('Rain Week: Kickoff');
+    expect(titles).toContain('Rain Week: Screening');
     const calendar = screen.getByRole('region', { name: 'Calendar' });
     expect(within(calendar).getAllByRole('link', { name: /See it in Events/ })).toHaveLength(2);
   });

@@ -207,7 +207,10 @@ production unchanged.
 `scripts/release/check-staging.mjs` runs first in every staging step and refuses the release if the staging config
 names any production Worker, database, bucket, Pages project or host, binds more than its own D1 and bucket, turns
 `OUTBOUND` on, adds an email binding or a cron, or allows an origin other than the staging site. It also refuses while
-the staging D1 id is still the placeholder. The production steps never run it and are unchanged. The test
+the staging D1 id is still the placeholder. The production steps never run it and are unchanged.
+
+These `-staging` steps are the only way to release staging. `cloudflare-media.yml`, which deployed the staging
+media Worker from GitHub Actions without this check, was retired on 2026-12-14. The test
 `cloudflare/data/test/staging-config.test.mjs` checks the same rules, and that a real staging Worker sends nothing.
 
 **`ifc-community-staging` is not staging's database any more.** It holds the real pre-cutover member data, is frozen

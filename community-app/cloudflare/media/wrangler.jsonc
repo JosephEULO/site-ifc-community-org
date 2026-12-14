@@ -1,5 +1,6 @@
 // The media Worker: images and files on Cloudflare R2 (see README.md). One Worker per environment.
-// Deployed by .github/workflows/cloudflare-media.yml with Joey's API token. Only public settings live here.
+// Deployed by scripts/release/cf-build.sh on Workers Builds (app-deploy-staging for the top level, app-deploy for
+// env.production); see scripts/release/RELEASE.md. Only public settings live here.
 {
   "name": "ifc-media-staging",
   "main": "src/index.ts",

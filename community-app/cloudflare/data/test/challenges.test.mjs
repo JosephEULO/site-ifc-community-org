@@ -5,6 +5,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { startWorker } from './helpers.mjs';
 import { sha256Hex } from '../src/actor.js';
+import { challengeEventTitles, looksOnline } from '../src/modules/challenges.js';
 
 let w;
 let n = 0;
@@ -95,7 +96,7 @@ test('saving a challenge: who, the checks, the slug, the audit line and its even
   assert.equal((await audits('Created the challenge One Location, One Light'))[0].target_id, c.id);
   // The kickoff is a Challenge event in the Film Challenges Space; no screening without a date.
   const k = await eventRow(c.kickoff_event_id);
-  assert.equal(k.title, 'One Location, One Light: kickoff');
+  assert.equal(k.title, 'One Location, One Light: Kickoff');
   assert.equal(k.kind, 'challenge');
   assert.equal(k.space_id, FILM_SPACE);
   assert.equal(k.location, 'Online');
@@ -109,7 +110,7 @@ test('saving a challenge: who, the checks, the slug, the audit line and its even
   const c2 = await challenge(again.body);
   assert.equal(c2.slug, 'one-location-one-light-2');
   const s = await eventRow(c2.screening_event_id);
-  assert.equal(s.title, 'One Location, One Light: winner announced');
+  assert.equal(s.title, 'One Location, One Light: Winner announced');
   assert.equal(s.summary, 'The winning script of One Location, One Light is announced.');
   assert.equal(s.location, 'Brooklyn, NY');
 });
@@ -132,7 +133,7 @@ test('editing keeps the events in step: moved, renamed, the screening added and 
   assert.equal(c.screening_event_id, null);
   assert.equal(await eventRow(before1.screening_event_id), null, 'the screening went with its date');
   const k = await eventRow(c.kickoff_event_id);
-  assert.equal(k.title, 'Night Shoot Redux: kickoff');
+  assert.equal(k.title, 'Night Shoot Redux: Kickoff');
   assert.equal(k.starts_at, c.kickoff_at);
   const told = (await w.db.prepare("select * from notifications where event_id = ?1 and kind = 'event_update'").bind(k.id).all()).results;
   assert.deepEqual(told.map((r) => [r.profile_id, r.actor_id, r.detail]), [[ana.id, mod.id, 'moved']]);
@@ -141,7 +142,7 @@ test('editing keeps the events in step: moved, renamed, the screening added and 
   // The screening comes back as a new event; unpublishing takes both away.
   await post(mod, `/challenges/${id}/save`, draft({ title: 'Night Shoot Redux' }));
   const withScreening = await challenge(id);
-  assert.equal((await eventRow(withScreening.screening_event_id)).title, 'Night Shoot Redux: screening');
+  assert.equal((await eventRow(withScreening.screening_event_id)).title, 'Night Shoot Redux: Screening');
   await post(mod, `/challenges/${id}/save`, draft({ title: 'Night Shoot Redux', published: false }));
   const hidden = await challenge(id);
   assert.equal(hidden.published, 0);
@@ -149,6 +150,26 @@ test('editing keeps the events in step: moved, renamed, the screening added and 
   assert.equal(await eventRow(withScreening.kickoff_event_id), null);
   assert.equal(await eventRow(withScreening.screening_event_id), null);
   assert.equal((await w.db.prepare('select count(*) as n from event_rsvps where event_id = ?1').bind(withScreening.kickoff_event_id).first()).n, 0, 'RSVPs go with the event');
+});
+
+test('a challenge’s events read properly: "<Challenge>: Screening", and online when the place is online', async () => {
+  assert.deepEqual(challengeEventTitles('  Testville Night Shorts ', 'monthly'), { kickoff: 'Testville Night Shorts: Kickoff', screening: 'Testville Night Shorts: Screening' });
+  assert.equal(challengeEventTitles('Pages in a Week', 'script_to_screen').screening, 'Pages in a Week: Winner announced');
+  assert.equal(challengeEventTitles('x'.repeat(90), 'monthly').screening, `${'x'.repeat(70)}: Screening`, 'the name is kept to 70 characters');
+  for (const place of ['Online', 'online (Zoom)', 'Zoom', 'Google Meet', 'Livestream on Discord', 'https://meet.example.test/abc']) assert.equal(looksOnline(place), true, place);
+  for (const place of ['Brooklyn, NY', 'The Lounge', 'Testville Library', '', null]) assert.equal(looksOnline(place), false, String(place));
+  const id = (await post(mod, '/challenges', draft({ title: 'Testville Night Shorts', kickoffLocation: 'Testville Library', screeningLocation: 'Online' }))).body;
+  const c = await challenge(id);
+  const screening = await eventRow(c.screening_event_id);
+  const kickoff = await eventRow(c.kickoff_event_id);
+  assert.equal(screening.title, 'Testville Night Shorts: Screening');
+  assert.equal(screening.kind, 'challenge');
+  assert.equal(screening.online, 1, 'an Online screening is marked online');
+  assert.equal(kickoff.title, 'Testville Night Shorts: Kickoff');
+  assert.equal(kickoff.online, 0, 'an in-person kickoff is not');
+  // Moving the screening to a place updates the flag too.
+  await post(mod, `/challenges/${id}/save`, draft({ title: 'Testville Night Shorts', kickoffLocation: 'Testville Library', screeningLocation: 'Testville Cinema' }));
+  assert.equal((await eventRow(c.screening_event_id)).online, 0);
 });
 
 test('challenge events follow the Challenges module in the events directory, as events.js reads them', async () => {
