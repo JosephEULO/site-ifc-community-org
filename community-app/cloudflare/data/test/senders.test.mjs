@@ -511,6 +511,56 @@ test('weekly digest: demo items follow the Demo Content switch; hidden, trashed 
   await setModule('challenges', false);
 });
 
+test('two senders: member updates (weekly summary, newsletter) from UPDATES_SENDER_EMAIL with Reply-To; account email from BREVO_SENDER_EMAIL; a refused updates sender falls back, the email isn’t dropped', async () => {
+  const u = await startWorker({ bindings: { ...KEYS, UPDATES_SENDER_EMAIL: 'hello@example.test', UPDATES_SENDER_NAME: 'Indie Film Collective' }, outbound });
+  try {
+    const boss = await person(u, { name: 'Two Senders Admin', role: 'super_admin' });
+    const reader = await person(u, { name: 'Rae Reader' });
+    await setModule(u, 'newsletter', true);
+    const digest = { firstName: 'Rae', posts: [], events: [{ id: 'e1', title: 'Test Shorts: Screening', startsAt: new Date(Date.now() + 86400e3).toISOString(), location: 'Online' }], weekOf: '2026-12-14' };
+    const issue = async () => {
+      const id = crypto.randomUUID();
+      await u.db.prepare("insert into newsletter_issues (id, subject, body, status, cards, created_by) values (?1, 'December news', 'Hello.', 'sending', '[]', ?2)").bind(id, boss.id).run();
+      return (await u.db.prepare('insert into newsletter_deliveries (issue_id, profile_id, is_test) values (?1, ?2, 0) returning id').bind(id, reader.id).first()).id;
+    };
+    const mailTo = (template) => brevoCalls().filter((c) => c.body.tags?.[0] === template);
+
+    // hello@ is a verified sender: updates come from it, account email from support.
+    replies['api.brevo.com'] = BREVO_OK;
+    const d1 = await queue(u, 'weekly_digest', reader.id, digest);
+    const l1 = await queue(u, 'lab_received', reader.id, { firstName: 'Rae' });
+    await post(u, boss, '/senders/emails/run');
+    const [dig] = mailTo('weekly_digest');
+    assert.deepEqual(dig.body.sender, { email: 'hello@example.test', name: 'Indie Film Collective' });
+    assert.deepEqual(dig.body.replyTo, { email: 'hello@example.test' });
+    const [lab] = mailTo('lab_received');
+    assert.equal(lab.body.sender.email, 'news@example.test', 'account email stays on BREVO_SENDER_EMAIL');
+    assert.equal(lab.body.replyTo, undefined);
+    assert.equal((await outboxRow(u, d1)).status, 'sent');
+    assert.equal((await outboxRow(u, l1)).status, 'sent');
+    await issue();
+    await post(u, boss, '/senders/newsletter/run');
+    const [news] = mailTo('newsletter');
+    assert.equal(news.body.sender.email, 'hello@example.test');
+    assert.deepEqual(news.body.replyTo, { email: 'hello@example.test' });
+
+    // Brevo refuses hello@ (not a verified sender yet): sent again from support, Reply-To kept; nothing dropped.
+    calls.length = 0;
+    replies['api.brevo.com'] = (b, i) => (b.sender.email === 'hello@example.test'
+      ? [400, { code: 'invalid_parameter', message: 'Sender hello@example.test is not valid. Validate your sender.' }] : BREVO_OK(b, i));
+    const d2 = await queue(u, 'weekly_digest', reader.id, digest);
+    await post(u, boss, '/senders/emails/run');
+    assert.deepEqual(mailTo('weekly_digest').map((c) => c.body.sender.email), ['hello@example.test', 'news@example.test']);
+    assert.deepEqual(mailTo('weekly_digest')[1].body.replyTo, { email: 'hello@example.test' });
+    assert.equal((await outboxRow(u, d2)).status, 'sent', 'the summary still went out');
+    const nl = await issue();
+    const run = await post(u, boss, '/senders/newsletter/run');
+    assert.equal(run.body.sent, 1);
+    assert.deepEqual(mailTo('newsletter').map((c) => c.body.sender.email), ['hello@example.test', 'news@example.test']);
+    assert.equal((await u.db.prepare('select status from newsletter_deliveries where id = ?1').bind(nl).first()).status, 'sent');
+  } finally { await u.mf.dispose(); }
+});
+
 // The scheduled entry point ---------------------------------------------------------------------------------------------
 
 test('the Cron Triggers: every minute sends emails and pushes; the daily job runs only while DAILY_UPKEEP is on (scheduler JOBS, DAILY_UPKEEP)', async () => {

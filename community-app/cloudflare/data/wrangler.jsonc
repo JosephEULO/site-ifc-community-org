@@ -164,9 +164,10 @@
       // Its own PresenceRoom namespace: a new Worker name gives a new Durable Object namespace, starting empty (D5).
       "durable_objects": { "bindings": [{ "name": "PRESENCE", "class_name": "PresenceRoom" }] },
       "migrations": [{ "tag": "v1-presence", "new_sqlite_classes": ["PresenceRoom"] }],
-      // Cloudflare Email Service (src/email.js): the fallback sender for transactional email (sign-in codes, invites,
-      // notices), only from the Brevo sender address. theindiefilmcollective.org is onboarded for Email Sending (Workers Paid).
-      "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["support@theindiefilmcollective.org"] }],
+      // Cloudflare Email Service (src/email.js): the fallback sender for transactional email, from the account sender
+      // (support@: sign-in codes, invites, notices) or the member-updates sender (hello@: summaries, guide emails).
+      // theindiefilmcollective.org is onboarded for Email Sending (Workers Paid).
+      "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["support@theindiefilmcollective.org", "hello@theindiefilmcollective.org"] }],
       "routes": [{ "pattern": "api.theindiefilmcollective.org", "custom_domain": true }],
       // Emails, newsletter and pushes every minute; guide jobs every 10 minutes; the daily upkeep at 9:00 UTC (only while
       // DAILY_UPKEEP is "on"). Attached at cutover (G3, 2026-12-12); staging's crons were removed in the same cutover so
@@ -200,7 +201,12 @@
         "SESSION_MAX_DAYS": "90",
         "PASSKEY_RP_ID": "theindiefilmcollective.org",
         "PASSKEY_ORIGINS": "https://community.theindiefilmcollective.org,https://superadmin.theindiefilmcollective.org",
+        // Account email (sign-in codes, invites, account, billing and security notices) comes from support@ (an iCloud
+        // alias). Member updates (the weekly summary, the Community Guide's emails, the newsletter) come from hello@, with
+        // Reply-To hello@. If a sender refuses hello@ (not verified there yet), that email goes from support@ instead.
         "BREVO_SENDER_EMAIL": "support@theindiefilmcollective.org",
+        "UPDATES_SENDER_EMAIL": "hello@theindiefilmcollective.org",
+        "UPDATES_SENDER_NAME": "Indie Film Collective",
         // Transactional email senders (src/email.js); the newsletter always goes through Brevo. EMAIL_PRIMARY sends first:
         // "brevo" (default) or "cloudflare" (then Brevo is the backup). EMAIL_FALLBACK: further senders tried in order when
         // the primary fails (down, 5xx, 429, day used up, no key), each skipped until ready ("cloudflare": the EMAIL
