@@ -13,7 +13,8 @@ const P = data.env.production;
 test('production: support@ for account email, hello@ for member updates, both allowed on the EMAIL binding', () => {
   assert.equal(P.vars.BREVO_SENDER_EMAIL, 'support@theindiefilmcollective.org');
   assert.equal(P.vars.UPDATES_SENDER_EMAIL, 'hello@theindiefilmcollective.org');
-  assert.equal(P.vars.UPDATES_SENDER_NAME, 'Indie Film Collective');
+  assert.equal(P.vars.UPDATES_SENDER_NAME, 'ifc | Community', 'hello@’s From name in Brevo');
+  assert.equal(P.vars.BREVO_SENDER_NAME, 'ifc | Member Support', 'support@’s From name in Brevo');
   assert.deepEqual(P.send_email, [{ name: 'EMAIL', allowed_sender_addresses: ['support@theindiefilmcollective.org', 'hello@theindiefilmcollective.org'] }]);
 });
 

@@ -61,7 +61,7 @@ import { runChapterRoles } from './chapterRoles.js';
 import { runChapterMeetups } from './chapterMeetups.js';
 import { moduleAccessFor } from './projects.js';
 import { brandedEmail, emailTemplateV2On, emailSignature, layoutWords, emailButton, DEFAULT_SIGNATURE } from '../emailLayout.js';
-import { sendTransactionalEmail, fallbackReady, senderOrder, primaryOf, providerReady, brevoKey, senderOf, updatesSenderOf, storedMessageId, RESEND_ID_PREFIX, CLOUDFLARE_ID_PREFIX } from '../email.js';
+import { sendTransactionalEmail, fallbackReady, senderOrder, primaryOf, providerReady, brevoKey, senderOf, updatesSenderOf, ACCOUNT_SENDER_NAME, storedMessageId, RESEND_ID_PREFIX, CLOUDFLARE_ID_PREFIX } from '../email.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const parse = (s) => { if (s == null) return null; if (typeof s !== 'string') return s; try { return JSON.parse(s); } catch { return null; } };
@@ -125,7 +125,7 @@ export const ONESIGNAL_NOT_CONNECTED = 'Not connected yet: OneSignal. Its keys a
 function brevoConfig(env) {
   const apiKey = typeof env.BREVO_API_KEY === 'string' ? env.BREVO_API_KEY.trim() : '';
   const senderEmail = typeof env.BREVO_SENDER_EMAIL === 'string' ? env.BREVO_SENDER_EMAIL.trim() : '';
-  const senderName = (typeof env.BREVO_SENDER_NAME === 'string' ? env.BREVO_SENDER_NAME.trim() : '') || 'Indie Film Collective';
+  const senderName = (typeof env.BREVO_SENDER_NAME === 'string' ? env.BREVO_SENDER_NAME.trim() : '') || ACCOUNT_SENDER_NAME;
   return apiKey && senderEmail ? { apiKey, senderEmail, senderName } : null;
 }
 

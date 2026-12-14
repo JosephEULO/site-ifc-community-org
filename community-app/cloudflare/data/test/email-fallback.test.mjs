@@ -3,7 +3,7 @@
 // binding is a fake object. Nothing leaves the machine.
 import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { sendTransactionalEmail, storedMessageId, fallbackOn, fallbackReady, fallbackList, senderOrder, primaryOf, updatesSenderOf } from '../src/email.js';
+import { sendTransactionalEmail, storedMessageId, fallbackOn, fallbackReady, fallbackList, senderOrder, primaryOf, updatesSenderOf, senderOf, ACCOUNT_SENDER_NAME, UPDATES_SENDER_NAME } from '../src/email.js';
 
 const realFetch = globalThis.fetch;
 const realLog = console.log;
@@ -360,7 +360,7 @@ const REFUSE_HELLO = (b) => (b.sender.email === 'hello@example.test'
 
 test('Updates sender: set only when UPDATES_SENDER_EMAIL differs from the account sender', () => {
   assert.deepEqual(updatesSenderOf(UPD()), { email: 'hello@example.test', name: 'Updates' });
-  assert.deepEqual(updatesSenderOf(UPD({ UPDATES_SENDER_NAME: '' })), { email: 'hello@example.test', name: 'Indie Film Collective' });
+  assert.deepEqual(updatesSenderOf(UPD({ UPDATES_SENDER_NAME: '' })), { email: 'hello@example.test', name: 'ifc | Community' }), 'the default is hello@’s Brevo name';
   assert.equal(updatesSenderOf(UPD({ UPDATES_SENDER_EMAIL: '' })), null);
   assert.equal(updatesSenderOf(UPD({ UPDATES_SENDER_EMAIL: 'Sender@example.test' })), null, 'the same address is not a second sender');
 });
@@ -419,4 +419,57 @@ test('Today’s production chain: Brevo down, Cloudflare sends the update from h
   assert.deepEqual([r.outcome, r.provider], ['sent', 'cloudflare']);
   assert.deepEqual(EMAIL.sent[0].from, { email: 'hello@example.test', name: 'Updates' });
   assert.equal(EMAIL.sent[0].replyTo, 'hello@example.test');
+});
+
+// From names: as set for each address in Brevo, Senders (support@ "ifc | Member Support", hello@ "ifc | Community") ----
+
+const NAMED = (extra = {}) => ({ BREVO_API_KEY: 'xkeysib-test', BREVO_SENDER_EMAIL: 'support@example.test', UPDATES_SENDER_EMAIL: 'hello@example.test', EMAIL_FALLBACK: '', ...extra });
+
+test('From names default to Brevo’s: support@ "ifc | Member Support", hello@ "ifc | Community"; settings override', () => {
+  assert.equal(ACCOUNT_SENDER_NAME, 'ifc | Member Support');
+  assert.equal(UPDATES_SENDER_NAME, 'ifc | Community');
+  assert.deepEqual(senderOf(NAMED()), { email: 'support@example.test', name: 'ifc | Member Support' });
+  assert.deepEqual(updatesSenderOf(NAMED()), { email: 'hello@example.test', name: 'ifc | Community' });
+  assert.equal(senderOf(NAMED({ BREVO_SENDER_NAME: 'Other' })).name, 'Other');
+  assert.equal(updatesSenderOf(NAMED({ UPDATES_SENDER_NAME: 'Other' })).name, 'Other');
+});
+
+test('Brevo: an update from "ifc | Community" <hello@>, account email from "ifc | Member Support" <support@>', async () => {
+  brevo([201, { messageId: '<b-1@brevo>' }]);
+  await sendTransactionalEmail(NAMED(), UPDATE);
+  await sendTransactionalEmail(NAMED(), MSG);
+  assert.deepEqual(brevoCalls().map((c) => c.body.sender), [
+    { email: 'hello@example.test', name: 'ifc | Community' }, { email: 'support@example.test', name: 'ifc | Member Support' }]);
+  assert.deepEqual(brevoCalls()[0].body.replyTo, { email: 'hello@example.test' });
+});
+
+test('Cloudflare send_email: the same names on both addresses', async () => {
+  const EMAIL = fakeBinding();
+  await sendTransactionalEmail(NAMED({ EMAIL_PRIMARY: 'cloudflare', EMAIL }), UPDATE);
+  await sendTransactionalEmail(NAMED({ EMAIL_PRIMARY: 'cloudflare', EMAIL }), MSG);
+  assert.deepEqual(EMAIL.sent.map((m) => m.from), [
+    { email: 'hello@example.test', name: 'ifc | Community' }, { email: 'support@example.test', name: 'ifc | Member Support' }]);
+  assert.equal(EMAIL.sent[0].replyTo, 'hello@example.test');
+  assert.equal(EMAIL.sent[1].replyTo, undefined);
+});
+
+test('hello@ refused: the support@ fallback carries support@’s name, Reply-To stays hello@ (Brevo and Cloudflare)', async () => {
+  brevo((b) => (b.sender.email === 'hello@example.test' ? [400, { message: 'Sender hello@example.test is not valid' }] : [201, { messageId: '<b-3@brevo>' }]));
+  const r = await sendTransactionalEmail(NAMED(), UPDATE);
+  assert.equal(r.senderFallback, true);
+  assert.deepEqual(brevoCalls()[1].body.sender, { email: 'support@example.test', name: 'ifc | Member Support' });
+  assert.deepEqual(brevoCalls()[1].body.replyTo, { email: 'hello@example.test' });
+  const sent = [];
+  const EMAIL = { send: async (m) => { sent.push(m); if (m.from.email === 'hello@example.test') throw Object.assign(new Error('no'), { code: 'E_SENDER_NOT_VERIFIED' }); return { messageId: '<cf-3@example.test>' }; } };
+  const c = await sendTransactionalEmail(NAMED({ EMAIL_PRIMARY: 'cloudflare', EMAIL }), UPDATE);
+  assert.equal(c.senderFallback, true);
+  assert.deepEqual(sent[1].from, { email: 'support@example.test', name: 'ifc | Member Support' });
+  assert.equal(sent[1].replyTo, 'hello@example.test');
+});
+
+test('Resend: the name in the From header, as is (a "|" needs no quoting)', async () => {
+  brevo([503, {}]);
+  resend(RESEND_OK);
+  await sendTransactionalEmail(NAMED({ EMAIL_FALLBACK: 'resend', RESEND_API_KEY: 're_test_key_123456' }), UPDATE);
+  assert.equal(resendCalls()[0].body.from, 'ifc | Community <hello@example.test>');
 });

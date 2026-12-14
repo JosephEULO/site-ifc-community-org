@@ -176,7 +176,7 @@
       // */10 also runs media-backup (ifc-media-prod into ifc-media-backup, from 07:40 UTC) and media-backup-check
       // (scripts/backup/MEDIA-BACKUP.md); no new cron.
       "triggers": { "crons": ["* * * * *", "*/10 * * * *", "0 9 * * *", "37 7 * * *"] },
-      // Text settings the owner adds in the dashboard (GOOGLE_CLIENT_ID, FACEBOOK_APP_ID, BREVO_SENDER_NAME, APPLE_* ids)
+      // Text settings the owner adds in the dashboard (GOOGLE_CLIENT_ID, FACEBOOK_APP_ID, APPLE_* ids)
       // survive deploys through the top-level "keep_vars": true (a top-level-only setting; wrangler warns that
       // GOOGLE_CLIENT_ID and FACEBOOK_APP_ID are not listed here, on purpose: production's OAuth client ids are the
       // owner's to set). Secrets are set by name only, never here: AUTH_SECRET (made once by the deploy workflow),
@@ -205,7 +205,10 @@
         // Reply-To hello@. If a sender refuses hello@ (not verified there yet), that email goes from support@ instead.
         "BREVO_SENDER_EMAIL": "support@theindiefilmcollective.org",
         "UPDATES_SENDER_EMAIL": "hello@theindiefilmcollective.org",
-        "UPDATES_SENDER_NAME": "Indie Film Collective",
+        // From names, matching Brevo, Senders: support@ is "ifc | Member Support", hello@ is "ifc | Community". Set here
+        // (not only in the dashboard) so every deploy keeps the site's emails in step with Brevo.
+        "BREVO_SENDER_NAME": "ifc | Member Support",
+        "UPDATES_SENDER_NAME": "ifc | Community",
         // Transactional email senders (src/email.js); the newsletter always goes through Brevo. EMAIL_PRIMARY sends first:
         // "brevo" (default) or "cloudflare" (then Brevo is the backup). EMAIL_FALLBACK: further senders tried in order when
         // the primary fails (down, 5xx, 429, day used up, no key), each skipped until ready ("cloudflare": the EMAIL

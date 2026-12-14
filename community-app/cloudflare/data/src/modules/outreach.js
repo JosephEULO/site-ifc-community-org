@@ -30,6 +30,7 @@ import { auditStatement } from '../audit.js';
 import { Problems, btrim, chars } from '../rules/profile.js';
 import { serviceModuleReady } from './services.js';
 import { gateOpen } from '../modules.js';
+import { ACCOUNT_SENDER_NAME } from '../email.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -524,7 +525,7 @@ const confirmLink = (appOrigin, token) => {
 const brevoConfig = (env) => {
   const apiKey = typeof env.BREVO_API_KEY === 'string' ? env.BREVO_API_KEY.trim() : '';
   const senderEmail = typeof env.BREVO_SENDER_EMAIL === 'string' ? env.BREVO_SENDER_EMAIL.trim() : '';
-  const senderName = (typeof env.BREVO_SENDER_NAME === 'string' ? env.BREVO_SENDER_NAME.trim() : '') || 'Indie Film Collective';
+  const senderName = (typeof env.BREVO_SENDER_NAME === 'string' ? env.BREVO_SENDER_NAME.trim() : '') || ACCOUNT_SENDER_NAME;
   return apiKey && senderEmail ? { apiKey, senderEmail, senderName } : null;
 };
 /** _shared/brevo.ts sendBrevoEmail for a confirm email (no unsubscribe headers): true when Brevo took it. */
