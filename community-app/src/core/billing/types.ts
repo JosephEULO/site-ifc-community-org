@@ -114,6 +114,18 @@ export type CheckoutStart = { kind: 'redirect'; url: string } | { kind: 'demo'; 
  */
 export interface ReferralClick { valid: boolean; referrer?: string; referrerPhoto?: string; referrerRole?: string }
 
+/**
+ * An invite code with the shape an /r/<code> link carries (copy_invite_link): a short code, 3 to 30 letters, digits, _ and -
+ * (short_referral_links), or a long token of exactly 43 (base64url). The data Worker checks the same shape
+ * (billing.js INVITE_CODE_SHAPE).
+ */
+export const INVITE_CODE_SHAPE = /^(?:[A-Za-z0-9_-]{3,30}|[A-Za-z0-9_-]{43})$/;
+export const isInviteCodeShape = (code: string): boolean => INVITE_CODE_SHAPE.test(code);
+
+/** What the "Copy my invite link" page is told: whether the switch is on and whether the code is a live invite link. Nothing
+ *  about the member. */
+export interface InviteLinkCheck { on: boolean; valid: boolean }
+
 export interface ReferralLink {
   id: string;
   token?: string;

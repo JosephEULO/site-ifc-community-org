@@ -673,6 +673,18 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": null
     },
     {
+      "id": "copy_invite_link",
+      "label": "Copy my invite link page",
+      "description": "The “Copy my invite link” page for the member welcome email’s gold button (email clients can’t copy): community.theindiefilmcollective.org/copy-link/<code> shows the member’s invite link, theindiefilmcollective.org/r/<code>, in a large box with a Copy link button and, on phones that have it, a Share button. No sign-in is needed, since the link is already public. A code that isn’t a live invite link shows “This invite link isn’t valid”. Nothing about the member is shown, and no click is counted. Off: the address shows the Not found page. Starts off.",
+      "group": "outreach",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-COPY-INVITE-LINK",
+      "parent": "core_profiles",
+      "gate": null
+    },
+    {
       "id": "view_as",
       "label": "View as a member level",
       "description": "Adds “View as” to the menu under your photo, for Super Admins only: pick Community Member, Emerging Storyteller, Talent, Filmmaker or Studio and the site shows itself exactly as a member of that level sees it, with no admin links or buttons. A gold bar at the top of every page says which level you’re viewing as, with an Exit button. It’s look-only: every change is refused until you exit. It lasts across pages and reloads until you exit or sign out. Starts off.",

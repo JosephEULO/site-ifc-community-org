@@ -49,6 +49,7 @@ export const getMyReferralLink = api.getMyReferralLink;
 export const createReferralLink = api.createReferralLink;
 export const revokeReferralLink = api.revokeReferralLink;
 export const referralClick = api.referralClick;
+export const checkInviteLink = api.checkInviteLink;
 export const claimReferral = api.claimReferral;
 export const getAmbassadorDashboard = api.getAmbassadorDashboard;
 export const getInviteCounts = api.getInviteCounts;
@@ -97,6 +98,12 @@ const COMMUNITY_SITE_ORIGIN = 'https://community.theindiefilmcollective.org';
 export function shortReferralUrl(code: string): string {
   const origin = typeof window !== 'undefined' && window.location?.origin && window.location.origin !== 'null' ? window.location.origin : COMMUNITY_SITE_ORIGIN;
   return `${origin === COMMUNITY_SITE_ORIGIN ? MAIN_SITE_ORIGIN : origin}/r/${encodeURIComponent(code)}`;
+}
+
+/** The invite link the "Copy my invite link" page shows and copies (copy_invite_link): always the main domain, the address the
+ *  welcome email promises, whatever site the page is opened on. Only for a code that passed isInviteCodeShape. */
+export function inviteLinkFor(code: string): string {
+  return `${MAIN_SITE_ORIGIN}/r/${encodeURIComponent(code)}`;
 }
 
 /** Remembers a referral link someone opened, so Join can claim it after sign-up. */

@@ -215,3 +215,23 @@ describe('the invite page photo (invite_page_welcome)', () => {
     expect(await cf.referralClick('ana')).toEqual({ valid: true, referrer: 'Ana Reyes' });
   });
 });
+
+describe('the Copy my invite link check (copy_invite_link)', () => {
+  it('asks the data service with the code, and passes on only on and valid', async () => {
+    script['POST /billing/invite-link-check'] = { body: { on: true, valid: true, referrer: 'Ana Reyes' } };
+    expect(await cf.checkInviteLink('anareyes')).toEqual({ on: true, valid: true });
+    expect(calls.at(-1)).toEqual({ url: '/billing/invite-link-check', method: 'POST', body: { code: 'anareyes' } });
+    script['POST /billing/invite-link-check'] = { body: { on: true, valid: false } };
+    expect(await cf.checkInviteLink('T'.repeat(43))).toEqual({ on: true, valid: false });
+    script['POST /billing/invite-link-check'] = { body: { on: false } };
+    expect(await cf.checkInviteLink('anareyes')).toEqual({ on: false, valid: false });
+  });
+
+  it('never sends a malformed code, and an unreadable answer counts as not valid', async () => {
+    expect(await cf.checkInviteLink('../etc')).toEqual({ on: true, valid: false });
+    expect(await cf.checkInviteLink('a'.repeat(44))).toEqual({ on: true, valid: false });
+    expect(calls).toEqual([]);
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('offline'); }));
+    expect(await cf.checkInviteLink('anareyes')).toEqual({ on: true, valid: false });
+  });
+});

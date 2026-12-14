@@ -11,6 +11,7 @@ import type {
   AmbassadorDashboard, AmbassadorRow, InviteCountRow, BillingSettings, BillingSummary, CheckoutPlan, CheckoutStart, CodeCheck, DiscountCode,
   NewDiscountCode, PaidTierId, ReferralClick, ReferralLink, StripeKeysInput, StripeStatus, TierId, TierPlan, TrialDays,
 } from './types';
+import { isInviteCodeShape, type InviteLinkCheck } from './types';
 import type { DemoPortalAction } from './mockBilling';
 
 export { PREVIEW_STRIPE_LABEL, previewStripeLabel, ADMIN_ONLY } from './mockBilling';
@@ -188,6 +189,12 @@ export function createReferralLink(_viewer: Viewer): Promise<WriteResult<Referra
 export async function revokeReferralLink(_viewer: Viewer): Promise<WriteResult<true>> {
   const r = await rpc('revoke_referral_link');
   return r.ok ? { ok: true, value: true } : r;
+}
+
+/** Supabase has no check that leaves the click count alone (referral_click counts one), so there the "Copy my invite link"
+ *  page checks the code's shape only. */
+export async function checkInviteLink(code: string): Promise<InviteLinkCheck> {
+  return { on: true, valid: isInviteCodeShape(code) };
 }
 
 /** Supabase's referral_click has no photo: the invite page shows the warm headline without one there. */

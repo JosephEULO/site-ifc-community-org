@@ -26,6 +26,21 @@
     "joinFree": "Únete gratis",
     "body": "Una comunidad de cineastas, actores y equipo técnico que hacen cosas juntos. Unirse es gratis; los niveles de pago suman más cuando los quieras."
   },
+  "CopyInviteLink": {
+    "eyebrow": "Invita a cineastas",
+    "title": "Tu enlace de invitación",
+    "linkLabel": "Tu enlace de invitación",
+    "copy": "Copiar enlace",
+    "copied": "¡Copiado!",
+    "share": "Compartir",
+    "shareText": "Únete a mí en el Indie Film Collective",
+    "helper": "Envíalo a los cineastas con quienes más te gustaría trabajar. Todos los que se unan con él quedan conectados contigo.",
+    "copyFailed": "Tu navegador no nos dejó copiarlo. Mantén pulsado el enlace de arriba para seleccionarlo y luego cópialo.",
+    "checking": "Comprobando tu enlace de invitación",
+    "invalidTitle": "Este enlace de invitación no es válido",
+    "invalidBody": "Revisa el enlace de tu correo o busca tu enlace de invitación en Ajustes, Membresía.",
+    "goHome": "Ir al inicio"
+  },
   "AmbassadorPage": {
     "signInFirst": "Primero inicia sesión",
     "signIn": "Iniciar sesión",
