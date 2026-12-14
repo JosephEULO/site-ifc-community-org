@@ -3,7 +3,7 @@
 // binding is a fake object. Nothing leaves the machine.
 import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { sendTransactionalEmail, storedMessageId, fallbackOn, fallbackReady, fallbackList, senderOrder, primaryOf } from '../src/email.js';
+import { sendTransactionalEmail, storedMessageId, fallbackOn, fallbackReady, fallbackList, senderOrder, primaryOf, updatesSenderOf } from '../src/email.js';
 
 const realFetch = globalThis.fetch;
 const realLog = console.log;
@@ -15,7 +15,7 @@ beforeEach(() => {
   globalThis.fetch = async (url, init) => {
     const host = new URL(String(url)).hostname;
     calls.push({ host, headers: init.headers, body: JSON.parse(init.body) });
-    const answer = answers[host];
+    const answer = typeof answers[host] === 'function' ? answers[host](JSON.parse(init.body)) : answers[host];
     if (!answer) throw new Error(`unexpected call to ${host}`);
     if (answer instanceof Error) throw answer;
     const [status, body] = answer;
@@ -348,4 +348,75 @@ test('Today’s config (Brevo primary, Cloudflare fallback): Brevo down, Cloudfl
   const r = await sendTransactionalEmail(ENV({ EMAIL_PRIMARY: 'brevo', EMAIL_FALLBACK: 'cloudflare', RESEND_API_KEY: '', EMAIL }), MSG);
   assert.deepEqual([r.outcome, r.provider, r.fallback], ['sent', 'cloudflare', true]);
   assert.equal(resendCalls().length, 0);
+});
+
+// Two senders: account email from BREVO_SENDER_EMAIL, member updates (stream "updates") from UPDATES_SENDER_EMAIL --------
+
+const UPD = (extra = {}) => ENV({ UPDATES_SENDER_EMAIL: 'hello@example.test', UPDATES_SENDER_NAME: 'Updates', EMAIL_FALLBACK: '', ...extra });
+const UPDATE = { ...MSG, kind: 'weekly_digest', stream: 'updates', tags: ['weekly_digest'] };
+const REFUSE_HELLO = (b) => (b.sender.email === 'hello@example.test'
+  ? [400, { code: 'invalid_parameter', message: 'Sender hello@example.test is not valid. Validate your sender.' }]
+  : [201, { messageId: '<b-2@brevo>' }]);
+
+test('Updates sender: set only when UPDATES_SENDER_EMAIL differs from the account sender', () => {
+  assert.deepEqual(updatesSenderOf(UPD()), { email: 'hello@example.test', name: 'Updates' });
+  assert.deepEqual(updatesSenderOf(UPD({ UPDATES_SENDER_NAME: '' })), { email: 'hello@example.test', name: 'Indie Film Collective' });
+  assert.equal(updatesSenderOf(UPD({ UPDATES_SENDER_EMAIL: '' })), null);
+  assert.equal(updatesSenderOf(UPD({ UPDATES_SENDER_EMAIL: 'Sender@example.test' })), null, 'the same address is not a second sender');
+});
+
+test('Updates: from hello@ with Reply-To hello@; account email stays on the account sender with no Reply-To', async () => {
+  brevo([201, { messageId: '<b-1@brevo>' }]);
+  const r = await sendTransactionalEmail(UPD(), UPDATE);
+  assert.deepEqual(r, { outcome: 'sent', provider: 'brevo', messageId: '<b-1@brevo>' });
+  assert.deepEqual(brevoCalls()[0].body.sender, { email: 'hello@example.test', name: 'Updates' });
+  assert.deepEqual(brevoCalls()[0].body.replyTo, { email: 'hello@example.test' });
+  await sendTransactionalEmail(UPD(), MSG);
+  assert.deepEqual(brevoCalls()[1].body.sender, { email: 'sender@example.test', name: 'Test Sender' });
+  assert.equal(brevoCalls()[1].body.replyTo, undefined);
+});
+
+test('Updates without UPDATES_SENDER_EMAIL: from the account sender, as before', async () => {
+  brevo([201, { messageId: '<b-1@brevo>' }]);
+  await sendTransactionalEmail(UPD({ UPDATES_SENDER_EMAIL: '' }), UPDATE);
+  assert.equal(brevoCalls()[0].body.sender.email, 'sender@example.test');
+  assert.equal(brevoCalls()[0].body.replyTo, undefined);
+});
+
+test('Brevo refuses hello@ (not a verified sender): sent again through Brevo from the account sender, Reply-To kept', async () => {
+  brevo(REFUSE_HELLO);
+  const r = await sendTransactionalEmail(UPD(), UPDATE);
+  assert.deepEqual(r, { outcome: 'sent', provider: 'brevo', messageId: '<b-2@brevo>', senderFallback: true });
+  assert.deepEqual(brevoCalls().map((c) => c.body.sender.email), ['hello@example.test', 'sender@example.test']);
+  assert.deepEqual(brevoCalls()[1].body.replyTo, { email: 'hello@example.test' });
+  assert.ok(logs.some((l) => /"outcome":"sender_refused","detail":"updates_sender"/.test(l)));
+  assert.ok(logs.every((l) => !/hello@|sender@|reader@/.test(l)), 'no address in the logs');
+});
+
+test('Brevo refuses the account sender too: the usual sender error, nothing more', async () => {
+  brevo([400, { code: 'invalid_parameter', message: 'Sender is not valid' }]);
+  const r = await sendTransactionalEmail(UPD(), UPDATE);
+  assert.deepEqual([r.outcome, r.provider, r.stop], ['retry', 'brevo', true]);
+  assert.equal(brevoCalls().length, 2, 'one try from hello@, one from the account sender');
+});
+
+test('Cloudflare (primary) refuses hello@ (E_SENDER_NOT_VERIFIED, or not in allowed_sender_addresses): Cloudflare sends from the account sender', async () => {
+  for (const fail of [{ code: 'E_SENDER_NOT_VERIFIED' }, { code: 'E_VALIDATION_ERROR', message: 'from address is not in allowed_sender_addresses' }]) {
+    const sent = [];
+    const EMAIL = { send: async (m) => { sent.push(m); if (m.from.email === 'hello@example.test') throw Object.assign(new Error(fail.message ?? 'nope'), { code: fail.code }); return { messageId: '<cf-2@example.test>' }; } };
+    const r = await sendTransactionalEmail(UPD({ EMAIL_PRIMARY: 'cloudflare', EMAIL }), UPDATE);
+    assert.deepEqual([r.outcome, r.provider, r.senderFallback], ['sent', 'cloudflare', true]);
+    assert.deepEqual(sent.map((m) => m.from.email), ['hello@example.test', 'sender@example.test']);
+    assert.equal(sent[1].replyTo, 'hello@example.test');
+    assert.equal(brevoCalls().length, 0, 'Brevo, the backup, isn’t needed');
+  }
+});
+
+test('Today’s production chain: Brevo down, Cloudflare sends the update from hello@', async () => {
+  brevo([502, {}]);
+  const EMAIL = fakeBinding();
+  const r = await sendTransactionalEmail(UPD({ EMAIL_FALLBACK: 'cloudflare', RESEND_API_KEY: '', EMAIL }), UPDATE);
+  assert.deepEqual([r.outcome, r.provider], ['sent', 'cloudflare']);
+  assert.deepEqual(EMAIL.sent[0].from, { email: 'hello@example.test', name: 'Updates' });
+  assert.equal(EMAIL.sent[0].replyTo, 'hello@example.test');
 });
