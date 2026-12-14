@@ -168,7 +168,7 @@ export async function sendCodeEmail(env, email, code) {
   const subject = `${code} is your Indie Film Collective sign-in code`;
   // The branded layout (email_template_v2): the same words with the logo band and the code set apart.
   const branded = await emailTemplateV2On(env)
-    ? brandedEmail({ lang: 'en', siteUrl: String(env.APP_ORIGIN || '').split(',')[0].trim() || undefined, subject, heading: 'Your sign-in code',
+    ? brandedEmail({ lang: 'en', siteUrl: String(env.APP_ORIGIN || '').split(',')[0].trim() || undefined, subject, heading: 'Your *sign-in* code',
       preheader: `Your code is ${code}. It works for 10 minutes.`,
       blocks: [{ p: 'Enter this code to sign in to the Indie Film Collective:' }, { code }, { small: 'It works for 10 minutes. If you didn’t ask for it, you can ignore this email: nobody can sign in without the code.' }],
       footer: { note: 'You’re getting this because someone asked to sign in with this address.' }, noLinks: true })

@@ -323,16 +323,25 @@ A lab switch (`L-EMAIL-TEMPLATE-V2`) in the **Outreach & analytics** group, with
 - the catalog has `defaultOn: false`;
 - the data service reads a missing row as off (`emailTemplateV2On` in `cloudflare/data/src/emailLayout.js`).
 
-While it is off, every email is exactly as before.
+While it is off, every email is exactly as before, and the weekly summary queues exactly the data it did.
 
-- **On:** every email the data service sends uses one layout, `brandedEmail()` in `src/emailLayout.js`. That covers the outbox emails (weekly summary, guide notes, Lab, membership, team alerts, member invites), the onboarding invite, the sign-in code and the newsletter.
-  - The logo is on a dark band, served from `/email/ifc-logo.png`, with alt text.
-  - Brand colours and type, a heading, paragraphs, a set-apart code, buttons, and event and post cards.
-  - The footer says why the email came. It has **Unsubscribe** on emails you can turn off (the summary goes to Settings, Notifications; the guide and newsletter use their one-click links) and **Email settings** on all.
-  - Plain text alongside, inline styles, 600px wide, a phone layout, and dark-mode colours.
-  - Subjects and words are unchanged.
+- **On:** every email the data service sends uses one layout, `brandedEmail()` in `src/emailLayout.js`. That covers the outbox emails (weekly summary, guide notes, Lab, membership, team alerts, member invites), the onboarding invite, the sign-in code and the newsletter. The look is the site's own, dark everywhere (owner, Dec 14: "welcoming and inviting, kind and loving"):
+  - **Colours:** an ink ground (`#0b0b0d`), cards in `#121215` with a hairline, and gold for accents and buttons.
+  - **Header:** the full clapper logo (`/email/ifc-logo-hero.png`, shown 150px wide, with alt text) over a soft gold glow. A small gold line sits under it.
+  - **Type:** Cormorant Garamond headings with one gold italic word (written `*like this*`), and Inter for the words, with Georgia and the system sans as fallbacks.
+  - **Weekly summary**, with the owner-approved copy from the Dec 14 mockup:
+    - "Hi {name}, we saved you a *seat*", then the "you belong here" intro.
+    - Coming up: event cards with a red calendar tile. The tile has a dark band with the month, the day big on red and the year, a white edge and a soft shadow. The weekday and time sit under it in a dark left column. Each card has an Online tag where it applies and "Save your seat".
+    - Please welcome our newest family: chips with initials, role and chapter, then "Come say hi".
+    - Fresh from the community: one featured Rough Cut with "Watch and cheer them on", then posts with "Read and reply".
+    - "See everything on Discover", and a thank-you line before the sign-off.
+    - The new members (joined in the last 7 days) and the featured Rough Cut (listed to all members in the last 14 days) are only gathered while the switch is on.
+  - **Sign-off:** the founder's, "See you on set," with a name and title. These are a **setting**, not written in the template: table `email_settings`, migration `0045`, changed with `GET`/`PUT /admin/email-settings` by the Super Admin, and each change is in the audit log. A guide email still signs as its guide.
+  - **Footer:** a darker band with a small logo, a line about the community, and why the email came. It has **Change how often · Unsubscribe** in gold on emails you can turn off, and **Email settings** on required ones. The site's address is at the bottom.
+  - **Mail apps:** `color-scheme: dark`, so mail apps leave the email as it is rather than inverting it. Plain text alongside, inline styles, 600px wide, a phone layout, and alt text on every picture.
+  - **Subjects** are unchanged.
 - **The sign-in code keeps no links at all**, not even on the logo, as before.
-- **Summary event titles** are tidied for display only, with `cleanTitle`: spaces and formatting marks are fixed and long titles are capped. What a title says is fixed at its source (Engineer 6).
+- **Summary event titles** are tidied for display only, with `cleanTitle`. What a title says is fixed at its source (Engineer 6, #72).
 - **Previews and tests:**
-  - before/after previews: `docs/audits/email-2026-12-14`;
+  - before/after previews at phone and desktop widths: `docs/audits/email-2026-12-14`;
   - tests: `cloudflare/data/test/email-template-v2.test.mjs`.

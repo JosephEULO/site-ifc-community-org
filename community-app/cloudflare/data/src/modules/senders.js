@@ -59,7 +59,8 @@ import { runMediaBackup, checkMediaBackup } from './mediaBackup.js';
 import { runListingArchive } from './listings.js';
 import { runChapterRoles } from './chapterRoles.js';
 import { runChapterMeetups } from './chapterMeetups.js';
-import { brandedEmail, emailTemplateV2On, layoutWords, emailButton } from '../emailLayout.js';
+import { moduleAccessFor } from './projects.js';
+import { brandedEmail, emailTemplateV2On, emailSignature, layoutWords, emailButton, DEFAULT_SIGNATURE } from '../emailLayout.js';
 import { sendTransactionalEmail, fallbackReady, senderOrder, primaryOf, providerReady, brevoKey, senderOf, updatesSenderOf, storedMessageId, RESEND_ID_PREFIX, CLOUDFLARE_ID_PREFIX } from '../email.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
@@ -829,19 +830,33 @@ function renderEmailV2(template, data, opts) {
   // Emails you can turn off carry an unsubscribe link: the guide's one-click link; the summary is turned off in Settings.
   const unsubscribeUrl = isGuide(template) ? (data.unsubscribeUrl ?? `${site}/settings#community-guide`) : template === 'weekly_digest' ? `${site}/settings#notifications` : null;
   const settingsUrl = isGuide(template) ? `${site}/settings#community-guide` : `${site}/settings#notifications`;
+  const signature = opts.signature ?? DEFAULT_SIGNATURE;
   let blocks;
+  let heading = subject;
+  let kicker;
   if (template === 'weekly_digest') {
-    const posts = (data.posts ?? []).slice(0, 5).map((p) => ({ kind: 'post', title: plainMessage(p.excerpt), href: `${site}/posts/${p.id}` }));
-    const events = (data.events ?? []).slice(0, 5).map((e) => ({ kind: 'event', title: e.title, date: e.startsAt, where: e.location, href: `${site}/events/${e.id}` }));
-    blocks = [{ p: body[0].text }, { p: w.digest.intro },
-      ...(posts.length ? [{ cards: { heading: w.digest.topPosts, items: posts } }] : []),
-      ...(events.length ? [{ cards: { heading: w.digest.comingUp, items: events } }] : []),
-      ...linkToButton(w.digest.discover(`${site}/discover`), L.view)];
+    // The weekly summary, warm and personal: "Hi Maya, here's what's rolling this week".
+    const posts = (data.posts ?? []).slice(0, 5).map((p) => ({ kind: 'post', title: plainMessage(p.excerpt), href: `${site}/posts/${p.id}`, button: L.read }));
+    const events = (data.events ?? []).slice(0, 5).map((e) => ({ kind: 'event', title: e.title, date: e.startsAt, where: e.location, online: e.online === true, href: `${site}/events/${e.id}`, button: L.rsvp }));
+    const newMembers = (data.newMembers ?? []).slice(0, 6).map((m) => ({ name: m.name, role: m.role, chapter: m.chapter, href: m.handle ? `${site}/members/${encodeURIComponent(m.handle)}` : null }));
+    const film = data.featuredFilm && data.featuredFilm.id ? data.featuredFilm : null;
+    heading = L.digestHeading(String(data.firstName ?? '').trim());
+    const day = data.weekOf ? new Date(`${data.weekOf}T12:00:00Z`) : null;
+    kicker = day && !Number.isNaN(day.getTime()) ? `${L.weekKicker} · ${day.toLocaleString(w.locale, { month: 'short', day: 'numeric', timeZone: 'UTC' })}` : L.weekKicker;
+    blocks = [{ p: L.digestIntro }, { p: L.belong },
+      ...(events.length ? [{ cards: { heading: L.comingUp, items: events } }] : []),
+      ...(newMembers.length ? [{ members: { heading: L.newMembers, note: L.membersNote, items: newMembers, button: { href: `${site}/members`, label: L.sayHi } } }] : []),
+      ...(posts.length || film ? [{ h2: L.community }] : []),
+      ...(film ? [{ feature: { title: film.title, by: film.by, summary: film.logline, href: `${site}/rough-cuts/${film.id}`, button: L.watch } }] : []),
+      ...(posts.length ? [{ cards: { items: posts } }] : []),
+      { button: { href: `${site}/discover`, label: L.discover } }];
   } else {
     blocks = body.flatMap((p) => (p.quote ? [{ quote: p.text }] : linkToButton(p.text, L.view)));
   }
-  const email = brandedEmail({ lang: emailLang(data.lang), siteUrl: site, subject, heading: subject, preheader: body[1]?.text ?? '',
-    blocks, signOff, footer: { note, unsubscribeUrl, settingsUrl } });
+  // A guide signs as itself; everything else carries the founder's sign-off (a setting: email_settings).
+  const sign = isGuide(template) ? { signOff } : { signature: template === 'weekly_digest' ? { ...signature, thanks: L.thanks } : signature };
+  const email = brandedEmail({ lang: emailLang(data.lang), siteUrl: site, subject, heading, kicker, preheader: template === 'weekly_digest' ? L.belong : body[1]?.text ?? '',
+    blocks, ...sign, footer: { note, unsubscribeUrl, settingsUrl } });
   return { ...email, ...(isGuide(template) && data.unsubscribeUrl ? { listUnsubscribe: data.unsubscribeUrl } : isGuide(template) ? { listUnsubscribe: unsubscribeUrl } : {}) };
 }
 /** One email, as plain text and simple HTML, in the recipient's language (data.lang; English when unknown). */
@@ -1005,6 +1020,7 @@ function renderNewsletter(input) {
       isTest: input.isTest, testNote: t.testCopy,
       blocks: [...intro, ...newsletterParagraphs(input.body).map((p) => ({ p })),
         { cards: { heading: t.posts, items: cards.filter((c) => c.kind === 'post') } }, { cards: { heading: t.events, items: cards.filter((c) => c.kind === 'event') } }],
+      signature: input.signature ?? DEFAULT_SIGNATURE,
       footer: { note: visitor ? t.visitorFooter : t.memberFooter, unsubscribeUrl: input.unsubscribeUrl, settingsUrl: visitor ? `${site}/newsletter` : `${site}/settings#notifications` } });
     return email;
   }
@@ -1192,6 +1208,7 @@ export async function runEmailOutbox(env) {
   const rows = (await env.DB.prepare("select id, template, profile_id, data, status from email_outbox where status = 'queued' order by id limit 50").all()).results;
   const results = [];
   const v2 = await emailTemplateV2On(env); // the branded layout (email_template_v2), read once per run
+  const signature = v2 ? await emailSignature(env) : null;
   let room = await brevoRoom(env);
   let inARow = 0;
   let stopped = null;
@@ -1219,7 +1236,7 @@ export async function runEmailOutbox(env) {
       results.push({ id: row.id, outcome: 'cancelled', error: why });
       continue;
     }
-    const email = renderEmail(row.template, data, { siteUrl: site, v2 });
+    const email = renderEmail(row.template, data, { siteUrl: site, v2, signature });
     // Brevo first, then the fallbacks in EMAIL_FALLBACK (src/email.js). The provider is kept in
     // provider_message_id: Resend's ids start with "resend:", Cloudflare's with "cloudflare:".
     const r = await sendTransactionalEmail(env, { kind: row.template, stream: streamOf(row.template), to: { email: to }, subject: email.subject, html: email.html, text: email.text,
@@ -1430,6 +1447,7 @@ export async function runNewsletter(env, { unsubscribeEndpoint } = {}) {
   const oneClick = endpoint && ONE_CLICK.test(endpoint) ? endpoint : null;
   const site = siteUrl(env);
   const v2 = await emailTemplateV2On(env); // the branded layout (email_template_v2)
+  const signature = v2 ? await emailSignature(env) : null;
   const claim = await claimNewsletterBatch(env, 40);
   const rows = claim.rows;
   let cardsOf = {};
@@ -1458,7 +1476,7 @@ export async function runNewsletter(env, { unsubscribeEndpoint } = {}) {
     if (!email) { await markNewsletterDelivery(env, row.id, 'failed', { error: 'No email address on the account' }); failed++; continue; }
     const unsubscribeUrl = `${site}/newsletter/unsubscribe?token=${encodeURIComponent(row.unsubscribeToken)}`;
     const words = newsletterWords(row.kind === 'visitor' ? langOf.get(`v:${email.toLowerCase()}`) : langOf.get(`m:${row.profileId}`));
-    const message = renderNewsletter({ v2, subject: row.subject, body: row.body, name: row.name, unsubscribeUrl, isTest: row.isTest, kind: row.kind === 'visitor' ? 'visitor' : 'member',
+    const message = renderNewsletter({ v2, signature, subject: row.subject, body: row.body, name: row.name, unsubscribeUrl, isTest: row.isTest, kind: row.kind === 'visitor' ? 'visitor' : 'member',
       intro: Boolean(row.intro), cards: cardsOf[row.issueId] ?? [], siteUrl: site, text: words.text, locale: words.locale, lang: words.lang });
     const oneClickUrl = oneClick ? `${oneClick}?token=${encodeURIComponent(row.unsubscribeToken)}` : null;
     const r = await brevoSendUpdate(env, cfg, { email, name: row.kind === 'visitor' ? null : row.name }, message,
@@ -1627,11 +1645,36 @@ function weekOf(d = new Date()) {
  * off, challenge events while Challenges is off, and events in a Space whose Events are switched off (the reading rules
  * in events.js).
  */
+/**
+ * The week's new members for the branded summary: up to 7 who joined in the last 7 days, newest first, with their first
+ * role and their chapter (members see each other's profiles, so names are fine here). Not the deleted, the binned, AI
+ * members, or demo people while demo content is off.
+ */
+async function digestNewMembers(env, demo) {
+  const rows = (await env.DB.prepare(`select p.id, p.display_name, p.handle,
+      (select coalesce(pr.display_label, r.label) from profile_roles pr join roles r on r.id = pr.role_id where pr.profile_id = p.id order by pr.rank limit 1) as role,
+      (select c.name from chapter_members cm join chapters c on c.id = cm.chapter_id where cm.profile_id = p.id and c.archived_at is null order by cm.joined_at limit 1) as chapter
+    from profiles p
+    where p.created_at > ?1 and p.deleted_at is null and p.trashed_at is null and p.is_ai = 0 and (coalesce(p.is_demo, 0) = 0 or ?2 = 1)
+    order by p.created_at desc limit 7`).bind(ago(7 * DAY), demo).all()).results;
+  return rows.map((r) => ({ id: r.id, name: String(r.display_name ?? '').trim(), handle: r.handle ?? null, role: r.role ?? '', chapter: r.chapter ?? '' })).filter((r) => r.name);
+}
+
+/** One Rough Cut to watch: the newest listed one shared with all members in the last 14 days, while Rough Cuts is on. */
+async function digestFeaturedFilm(env, demo) {
+  if (!(await moduleOn(env, 'rough_cuts'))) return null;
+  const f = await env.DB.prepare(`select f.id, f.title, f.logline, o.display_name as owner from films f join profiles o on o.id = f.owner_id
+    where f.kind = 'rough_cut' and f.status = 'listed' and f.audience = 'members' and coalesce(f.listed_at, f.created_at) > ?1
+      and o.trashed_at is null and o.deleted_at is null and (coalesce(o.is_demo, 0) = 0 or ?2 = 1)
+    order by coalesce(f.listed_at, f.created_at) desc limit 1`).bind(ago(14 * DAY), demo).first();
+  return f ? { id: f.id, title: f.title, logline: String(f.logline ?? '').slice(0, 200), by: f.owner ?? '' } : null;
+}
+
 export async function queueWeeklyDigest(env) {
   const week = weekOf();
   if (await env.DB.prepare('select 1 from digest_runs where week_of = ?1').bind(week).first()) return 0;
   const now = nowIso();
-  const members = (await env.DB.prepare(`select p.id, p.display_name from profiles p join account_settings s on s.profile_id = p.id
+  const members = (await env.DB.prepare(`select p.id, p.display_name, p.platform_role from profiles p join account_settings s on s.profile_id = p.id
     where s.email_digest = 'weekly' and p.deleted_at is null and p.trashed_at is null and p.is_ai = 0`).all()).results;
   // The week's posts and the coming events, read once; who can see each is decided per member below.
   const demo = (await demoOn(env)) ? 1 : 0;
@@ -1645,7 +1688,7 @@ export async function queueWeeklyDigest(env) {
   // Challenges is off unless its row says on (private.challenges_on, as in events.js).
   const [eventsOn, challengesRow] = await Promise.all([moduleOn(env, 'events'), env.DB.prepare("select enabled from community_modules where id = 'challenges'").first()]);
   const challengesOn = (challengesRow?.enabled ?? 0) === 1;
-  const events = !eventsOn ? [] : (await env.DB.prepare(`select e.id, e.title, e.starts_at, e.location, e.space_id, sp.visibility as space_visibility
+  const events = !eventsOn ? [] : (await env.DB.prepare(`select e.id, e.title, e.starts_at, e.location, e.online, e.space_id, sp.visibility as space_visibility
     from events e left join spaces sp on sp.id = e.space_id and sp.trashed_at is null
     where e.starts_at between ?1 and ?2 and e.trashed_at is null and e.status = 'scheduled' and e.approval = 'approved'
       and (coalesce(e.is_demo, 0) = 0 or ?4 = 1)
@@ -1661,17 +1704,27 @@ export async function queueWeeklyDigest(env) {
     for (const r of rows) memberOf.add(`${r.space_id}:${r.profile_id}`);
   }
   const open = (v) => v === 'public' || v === 'members';
+  // The branded layout (email_template_v2) adds two warm sections: the week's new members and one Rough Cut to watch.
+  // Read only while it's on, so the summary queued while it's off is exactly as before.
+  const v2 = await emailTemplateV2On(env);
+  const newMembers = v2 ? await digestNewMembers(env, demo) : [];
+  const featuredFilm = v2 ? await digestFeaturedFilm(env, demo) : null;
+  // The Rough Cut is only featured to a member whose tier can open Rough Cuts (the module_access rule, as on the site:
+  // anything but 'locked'; a Super Admin always can). Everyone else's summary leaves the section out.
+  const canOpenRoughCuts = async (m) => (await moduleAccessFor(env, { id: m.id, signedIn: true, superAdmin: m.platform_role === 'super_admin' }, 'rough_cuts')) !== 'locked';
   const out = [];
   for (const m of members) {
+    const film = featuredFilm && (await canOpenRoughCuts(m)) ? featuredFilm : null;
     const top = posts.filter((po) => po.author_id !== m.id
       && ((open(po.visibility) && (po.space_id === null || open(po.space_visibility)))
         || (po.space_id !== null && memberOf.has(`${po.space_id}:${m.id}`) && po.space_visibility != null)))
       .slice(0, 5).map((po) => ({ id: po.id, excerpt: left(String(po.body ?? '').replace(/\s+/g, ' '), 140), score: po.score }));
     const upcoming = events.filter((e) => e.space_id === null || open(e.space_visibility) || memberOf.has(`${e.space_id}:${m.id}`))
-      .slice(0, 5).map((e) => ({ id: e.id, title: e.title, startsAt: e.starts_at, location: e.location }));
+      .slice(0, 5).map((e) => ({ id: e.id, title: e.title, startsAt: e.starts_at, location: e.location, ...(v2 ? { online: e.online === 1 } : {}) }));
     if (top.length + upcoming.length === 0) continue;
     out.push(env.DB.prepare('insert into email_outbox (template, profile_id, data, created_at) values (?1, ?2, ?3, ?4)')
-      .bind('weekly_digest', m.id, JSON.stringify({ firstName: String(m.display_name ?? '').split(' ')[0], posts: top, events: upcoming, weekOf: week }), now));
+      .bind('weekly_digest', m.id, JSON.stringify({ firstName: String(m.display_name ?? '').split(' ')[0], posts: top, events: upcoming, weekOf: week,
+        ...(v2 ? { newMembers: newMembers.filter((x) => x.id !== m.id).slice(0, 6).map(({ id, ...rest }) => rest), featuredFilm: film } : {}) }), now));
   }
   out.push(env.DB.prepare('insert into digest_runs (week_of, queued, ran_at) values (?1, ?2, ?3)').bind(week, out.length, now));
   await env.DB.batch(out);
@@ -1714,9 +1767,9 @@ export function renderInviteEmail(firstName, link, opts = {}) {
   // The branded layout (email_template_v2): the same words, with the logo band, a heading and the footer.
   if (opts.v2) {
     const subject = 'You’re invited to the Indie Film Collective';
-    return brandedEmail({ lang: 'en', siteUrl: opts.siteUrl, subject, heading: 'Your spot is ready', preheader: body,
-      blocks: [{ p: hi }, { p: body }, { button: { href: link, label: 'Join the Collective' } }, { small }],
-      signOff: 'The Indie Film Collective', footer: { note: 'You’re getting this because you signed up on the Indie Film Collective’s site.', settingsUrl: `${trimSlash(opts.siteUrl ?? '')}/settings` } });
+    return brandedEmail({ lang: 'en', siteUrl: opts.siteUrl, subject, heading: 'Your spot is *ready*', preheader: body,
+      blocks: [{ p: hi }, { p: body }, { button: { href: link, label: 'Come join us' } }, { small }],
+      signature: opts.signature ?? DEFAULT_SIGNATURE, footer: { note: 'You’re getting this because you signed up on the Indie Film Collective’s site.', settingsUrl: `${trimSlash(opts.siteUrl ?? '')}/settings` } });
   }
   const url = escapeAll(link);
   const html = [
@@ -1780,7 +1833,8 @@ async function onboardingInvite({ env, actor, request }) {
   const cfg = brevoConfig(env);
   if (!cfg && !fallbackReady(env)) return json({ error: 'Brevo isn’t connected yet (its keys go in the data service’s settings in the Cloudflare dashboard). Copy the invite link and send it yourself for now.' }, 503);
   // An invite the person asked for: transactional, so a fallback may take it when Brevo can't (src/email.js).
-  const invite = renderInviteEmail(String(l.firstName ?? ''), url, { v2: await emailTemplateV2On(env), siteUrl: siteUrl(env) });
+  const v2 = await emailTemplateV2On(env);
+  const invite = renderInviteEmail(String(l.firstName ?? ''), url, { v2, siteUrl: siteUrl(env), signature: v2 ? await emailSignature(env) : null });
   const sent = await sendTransactionalEmail(env, { kind: 'onboarding-invite', to: { email: l.email, name: String(l.firstName ?? '') || null },
     subject: invite.subject, html: invite.html, text: invite.text, tags: ['newsletter-confirm'] }, { skipBrevo: !cfg || brevoFull });
   if (sent.outcome !== 'sent') {
@@ -2070,6 +2124,30 @@ export async function emailUsage(env) {
   };
 }
 
+/**
+ * GET/PUT /admin/email-settings (the Super Admin): the name and title in the founder's sign-off at the foot of the
+ * branded emails (email_template_v2). PUT { signoffName, signoffTitle }; each change is in the audit log.
+ */
+async function emailSettings({ env, actor, request }) {
+  if (request.method === 'GET') return json(await emailSignature(env));
+  const input = await readJson(request);
+  const name = btrim(String(input.signoffName ?? ''));
+  const title = btrim(String(input.signoffTitle ?? ''));
+  const errors = [];
+  if (chars(name) < 1 || chars(name) > 80) errors.push('The name in the sign-off is 1 to 80 characters.');
+  if (chars(title) > 120) errors.push('The title in the sign-off is at most 120 characters.');
+  if (errors.length) return json({ error: 'refused', errors }, 400);
+  const before = await emailSignature(env);
+  if (before.name === name && before.title === title) return json({ name, title });
+  await env.DB.batch([
+    env.DB.prepare(`insert into email_settings (id, signoff_name, signoff_title, updated_at, updated_by) values (1, ?1, ?2, ?3, ?4)
+      on conflict (id) do update set signoff_name = excluded.signoff_name, signoff_title = excluded.signoff_title, updated_at = excluded.updated_at, updated_by = excluded.updated_by`)
+      .bind(name, title, nowIso(), actor.id),
+    auditStatement(env, actor.id, 'settings', 'Changed the sign-off on the branded emails', { kind: 'email_settings', target: '1', before, after: { name, title } }),
+  ]);
+  return json({ name, title });
+}
+
 export const senderRoutes = [
   { method: 'POST', path: '/senders/emails/run', module: 'senders', allow: superAdmin, handler: async ({ env }) => answer(await runEmailOutbox(env)) },
   { method: 'POST', path: '/senders/newsletter/run', module: 'senders', allow: superAdmin, handler: async ({ env }) => answer(await runNewsletter(env)) },
@@ -2077,6 +2155,8 @@ export const senderRoutes = [
   { method: 'POST', path: '/senders/daily/run', module: 'senders', allow: superAdmin, handler: async ({ env }) => answer(await runDaily(env)) },
   { method: 'POST', path: '/senders/run', module: 'senders', allow: superAdmin, handler: runCronByHand },
   { method: 'GET', path: '/admin/email-usage', module: 'senders', allow: superAdmin, handler: async ({ env }) => json(await emailUsage(env)) },
+  { method: 'GET', path: '/admin/email-settings', module: 'senders', allow: superAdmin, handler: emailSettings },
+  { method: 'PUT', path: '/admin/email-settings', module: 'senders', allow: superAdmin, handler: emailSettings },
   { method: 'POST', path: '/admin/onboarding/invite', module: 'onboarding', allow: anyone, handler: onboardingInvite },
   { method: 'POST', path: '/admin/onboarding/link', module: 'onboarding', allow: anyone, handler: onboardingInviteLinkRoute },
   { method: 'POST', path: '/onboarding-signup/checked', module: 'onboarding', allow: anyone, handler: onboardingSignupChecked },

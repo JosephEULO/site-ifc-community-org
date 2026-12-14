@@ -11,8 +11,12 @@ The Indie Film Collective’s community guide
 
 --
 
+A community of independent filmmakers, making films together.
+
 This email was written by the Collective’s AI community guide, not a person. You’re getting it because “Let the guide email me” is on in Settings, Community guide.
 
-Unsubscribe: https://community.theindiefilmcollective.org/unsubscribe?token=EXAMPLE
+Unsubscribe: https://community.theindiefilmcollective.org/unsubscribe?token=1dbae46e0e3a4cadb9a60c746aafa4cba480a4a929364d0091e36cb37a014286
 
-Email settings: https://community.theindiefilmcollective.org/settings#community-guide
+Change how often: https://community.theindiefilmcollective.org/settings#community-guide
+
+community.theindiefilmcollective.org

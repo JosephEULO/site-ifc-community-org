@@ -8,4 +8,4 @@ Community guide (AI)
 The Indie Film Collective’s community guide
 
 --
-This email was written by the Collective’s AI community guide, not a person. You’re getting it because “Let the guide email me” is on in Settings, Community guide. Unsubscribe in one click: https://community.theindiefilmcollective.org/unsubscribe?token=EXAMPLE
+This email was written by the Collective’s AI community guide, not a person. You’re getting it because “Let the guide email me” is on in Settings, Community guide. Unsubscribe in one click: https://community.theindiefilmcollective.org/unsubscribe?token=8746eb2ae6374c49babf271ab4ce4776d69b2cab9bc645cf87c3105456d40807
