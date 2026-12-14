@@ -1,6 +1,6 @@
 // The BIMI logo (public/bimi/logo.svg) must reach mail providers as an SVG. The site serves the built app as static
 // assets with a single-page-app fallback: any path with no file behind it answers with index.html (text/html), which is
-// what https://theindiefilmcollective.org/bimi/logo.svg answered before this file shipped. This serves the app's real
+// what https://community.theindiefilmcollective.org/bimi/logo.svg would answer without the file. This serves the app's real
 // public/ folder through Cloudflare's local asset server, with the same fallback the sites use, and checks that the logo
 // comes back as image/svg+xml while an app route still gets index.html. It also checks the file against the SVG Tiny
 // PS rules mail providers enforce (scripts/bimi/check_svg_tiny_ps.py is the fuller checker).
@@ -25,7 +25,7 @@ test('BIMI logo: served as image/svg+xml, not swallowed by the single-page-app f
       assets: { directory: site, routerConfig: { has_user_worker: false }, assetConfig: { not_found_handling: 'single-page-application' } },
     });
     try {
-      const get = (p) => mf.dispatchFetch('https://theindiefilmcollective.org' + p, { headers: { Accept: 'text/html,*/*', 'Sec-Fetch-Mode': 'navigate' } });
+      const get = (p) => mf.dispatchFetch('https://community.theindiefilmcollective.org' + p, { headers: { Accept: 'text/html,*/*', 'Sec-Fetch-Mode': 'navigate' } });
       const logo = await get('/bimi/logo.svg');
       assert.equal(logo.status, 200);
       assert.match(logo.headers.get('content-type'), /^image\/svg\+xml/);

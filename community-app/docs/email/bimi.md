@@ -15,11 +15,13 @@ record with no certificate (no `a=`). DMARC is already `p=quarantine; pct=100` (
   - only paths, a rect and a group.
 
   It has no scripts, animation, images, text, fonts, external references or event attributes. It is 16,621 bytes, under the 32 KB limit.
-- **URL:** `https://theindiefilmcollective.org/bimi/logo.svg` (the coordinator, Dec 14: the site is served at the apex).
-  - Vite copies `public/` into `dist/` unchanged, and the production Pages project (`ifc-community-prod`) serves a file that exists before its single-page-app fallback. So once this is deployed, the path answers with the file, over HTTPS, as `image/svg+xml`.
-  - Before this file shipped, the path had no file behind it, so the fallback answered with `index.html` (`text/html`). That is why mail providers could not read a logo there.
-  - `cloudflare/data/test/bimi-logo.test.mjs` serves the real `public/` folder through Cloudflare's local asset server, with the same single-page-app fallback, and checks that `/bimi/logo.svg` comes back as `image/svg+xml` with the file's bytes, while an app route still gets `index.html`.
-  - After the deploy: `curl -sI https://theindiefilmcollective.org/bimi/logo.svg` should show `content-type: image/svg+xml`.
+- **URL:** `https://community.theindiefilmcollective.org/bimi/logo.svg`.
+  - The community app (the `ifc-community-prod` Pages project) is served at community.theindiefilmcollective.org.
+  - The main domain, theindiefilmcollective.org, is a different Pages project (`ifc-front-site`, in another repository), so the logo is not served there. BIMI allows the logo on any HTTPS host.
+  - Vite copies `public/` into `dist/` unchanged, and Pages serves a file that exists before its single-page-app fallback. So the path answers with the file, over HTTPS, as `image/svg+xml`.
+    - A path with no file behind it would get `index.html` (`text/html`) from the fallback.
+  - `cloudflare/data/test/bimi-logo.test.mjs` serves the real `public/` folder through Cloudflare's local asset server, with the same single-page-app fallback. It checks that `/bimi/logo.svg` comes back as `image/svg+xml` with the file's bytes, while an app route still gets `index.html`.
+  - To check it live: `curl -sI https://community.theindiefilmcollective.org/bimi/logo.svg` should show `content-type: image/svg+xml`.
 
 ## Validation
 
@@ -48,13 +50,13 @@ PASS a solid, opaque background covering the whole square
 
 `xmllint --noout` also reads it as well-formed XML. As a control, the original brand SVG fails 5 of the rules (no `version`/`baseProfile`, not square, no `<title>`, no background).
 
-## The DNS record (the coordinator adds it)
+## The DNS record (added by the coordinator, Dec 14, 2026)
 
 | Name | Type | Value |
 |---|---|---|
-| `default._bimi.theindiefilmcollective.org` | TXT | `v=BIMI1; l=https://theindiefilmcollective.org/bimi/logo.svg;` |
+| `default._bimi.theindiefilmcollective.org` | TXT | `v=BIMI1; l=https://community.theindiefilmcollective.org/bimi/logo.svg;` |
 
-There is no `a=`, because there is no certificate. Add it only after this file is live at that URL (the `curl` above shows `image/svg+xml`). Our mail goes out from support@ and hello@ on theindiefilmcollective.org, and the `default` selector covers both.
+There is no `a=`, because there is no certificate. It went in after the ifc-community-prod deploy that ships this file (138eddd). Our mail goes out from support@ and hello@ on theindiefilmcollective.org, and the `default` selector covers both.
 
 ## What to expect
 
