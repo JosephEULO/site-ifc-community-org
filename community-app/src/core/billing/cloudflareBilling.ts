@@ -14,7 +14,7 @@ import type * as Mock from './mockBilling';
 import { call, type DataError } from '../api/cloudflareClient';
 import { pictureSrc } from '../api/supabaseApi';
 import type {
-  AmbassadorDashboard, AmbassadorRow, BillingSettings, BillingSummary, CheckoutPlan, CodeCheck, DiscountCode, PaidTierId, ReferralLink,
+  AmbassadorDashboard, AmbassadorRow, BillingSettings, BillingSummary, CheckoutPlan, CodeCheck, DiscountCode, PaidTierId, ReferralClick, ReferralLink,
   StripeStatus, TierId, TierPlan, TrialDays,
 } from './types';
 
@@ -191,8 +191,8 @@ export const revokeReferralLink: typeof Mock.revokeReferralLink = async () => {
 };
 
 /** Never rejects: an unreadable answer counts as a link that isn't working. */
-export const referralClick: typeof Mock.referralClick = async (token) => {
-  const r = await call<Mock.ReferralClick>('/billing/referral-click', { body: { token } });
+export const referralClick = async (token: string): Promise<ReferralClick> => {
+  const r = await call<ReferralClick>('/billing/referral-click', { body: { token } });
   if (!r.ok || !r.value) return { valid: false };
   // invite_page_welcome: the inviter's photo comes as an https address, or as a picture path this site's media settings
   // turn into one (the data service doesn't know the media address).

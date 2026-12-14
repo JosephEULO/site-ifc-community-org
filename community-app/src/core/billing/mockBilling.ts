@@ -555,34 +555,12 @@ function linkByToken(token: string): { ownerId: string; link: StoredLink } | nul
   return null;
 }
 
-/**
- * What a referral link's page is told: whether it works, who shared it and, with invite_page_welcome on, their photo and
- * primary role id (for the role-colour outline of their avatar).
- */
-export interface ReferralClick { valid: boolean; referrer?: string; referrerPhoto?: string; referrerRole?: string }
-
-export function referralClick(token: string): Promise<ReferralClick> {
+export function referralClick(token: string): Promise<{ valid: boolean; referrer?: string }> {
   const found = linkByToken(token);
   if (!found) return delay({ valid: false });
   found.link.clicks += 1;
   save();
-  const referrer = nameOf(found.ownerId);
-  const photo = adminStore.isModuleOn('invite_page_welcome') ? referrerPhotoOf(found.ownerId) : null;
-  if (!photo) return delay({ valid: true, referrer });
-  return delay({ valid: true, referrer, referrerPhoto: photo.src, ...(photo.role ? { referrerRole: photo.role } : {}) });
-}
-
-/**
- * The inviter's photo for the invite page (invite_page_welcome), as the data Worker decides it: the visitor card's rule
- * (the picture is shown to visitors), only an uploaded picture (an https address), at 400px, with their primary role id
- * (none for an AI account). Nothing else about them.
- */
-function referrerPhotoOf(ownerId: string): { src: string; role: string | null } | null {
-  const m = store.byId(ownerId);
-  const src = m?.avatar.src;
-  if (!m || !src || !/^https:\/\//.test(src)) return null;
-  const role = m.isAi ? null : [...m.roles].sort((a, b) => a.rank - b.rank)[0]?.roleId ?? null;
-  return { src: src.replace(/\/avatar\/(800|400|160)\/([^/?#]+\.webp)$/, '/avatar/400/$2'), role };
+  return delay({ valid: true, referrer: nameOf(found.ownerId) });
 }
 
 export function claimReferral(viewer: Viewer, token: string): Promise<WriteResult<{ referrer: string }>> {

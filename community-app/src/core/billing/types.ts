@@ -108,6 +108,12 @@ export interface CheckoutPlan {
 /** Starting checkout: the live site goes to Stripe; the preview (or an unconnected site) shows a demo instead. */
 export type CheckoutStart = { kind: 'redirect'; url: string } | { kind: 'demo'; plan: CheckoutPlan };
 
+/**
+ * What a referral link's page is told: whether it works, who shared it and, with invite_page_welcome on, their photo and
+ * primary role id (for the role-colour outline of their avatar).
+ */
+export interface ReferralClick { valid: boolean; referrer?: string; referrerPhoto?: string; referrerRole?: string }
+
 export interface ReferralLink {
   id: string;
   token?: string;

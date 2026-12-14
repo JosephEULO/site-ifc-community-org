@@ -3,7 +3,7 @@
  * at the Indie Film Collective"), behind invite_page_welcome, which starts off. Owner decision: with no photo, only the
  * warm headline shows, with no initials placeholder. Review of #80: the photo is the inviter's own community avatar
  * (design-system Avatar, xl, rounded square, primary-role outline), shown by the visitor card's rule. The mock follows the
- * data Worker (cloudflare/data/test/invite-page-welcome.test.mjs).
+ * data Worker (cloudflare/data/test/invite-page-welcome.test.mjs); its photo lookup is core/billing/mockInvitePhoto.ts.
  */
 import { render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -13,7 +13,7 @@ import { buildViewer } from '@/core/api';
 import { adminStore, COMMUNITY_MODULES, MODULES_OFF_BY_DEFAULT } from '@/core/api/adminStore';
 import { store } from '@/core/api/store';
 import { useSession } from '@/core/auth/session';
-import * as billing from '@/core/billing/mockBilling';
+import * as billing from '@/core/billing';
 import { buildModuleCatalog } from '@/core/modules/catalog';
 import { MODULE_GROUPS } from '@/core/modules/groups';
 import { gateOf } from '@/core/modules/hierarchy';
@@ -102,6 +102,18 @@ describe('the invite page', () => {
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
     expect(screen.queryByTestId('inviter-photo')).not.toBeInTheDocument();
     expect(screen.queryByText('TM')).not.toBeInTheDocument();
+  });
+
+  it('the preview finds the inviter by name, so when two members share it no photo is guessed', async () => {
+    withPhoto();
+    adminStore.setModule('invite_page_welcome', true);
+    const token = await theoLink();
+    store.upsert({ ...theoBefore, id: 'm-theo-twin', handle: 'theo-marsh-2', avatar: { ...theoBefore.avatar, src: PHOTO } });
+    try {
+      expect(await billing.referralClick(token)).toEqual({ valid: true, referrer: 'Theo Marsh' });
+    } finally {
+      store.reset();
+    }
   });
 
   it('switch on: the photo follows the visitor card, so a members-only profile still shows it', async () => {
