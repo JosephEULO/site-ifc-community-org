@@ -628,6 +628,10 @@
       "label": "Links de convite abrem o cadastro do site principal",
       "description": "Os links de convite abrem o cadastro do site principal em vez da página de convite da comunidade: theindiefilmcollective.org/r/ e o código de um membro mostram o site principal com o cartão de cadastro aberto e uma linha curta dizendo quem convidou a pessoa (com a foto só quando ela está no perfil público). O clique continua sendo contado, e quando o cartão dessa pessoa é convidado e ela entra, o membro que compartilhou o link recebe a indicação, como em Entrar. Um código desconhecido abre o cartão de cadastro simples. Precisa do Onboarding ligado e da chave Invite welcome do site principal ligada (no site.config.json dele). Desligado: os links de convite vão para a página de convite da comunidade como antes. Começa desligado."
     },
+    "invite_request_credit": {
+      "label": "Convites contam antes do lançamento",
+      "description": "O acompanhamento de convites de cada membro mostra dois números: Convidados, as pessoas que enviaram o cartão de cadastro pelo link de convite dele, e Viraram membros, as pessoas que depois criaram a conta (a indicação contada ao entrar, como antes). Um cartão conta uma vez, assim que chega à comunidade, quando o código é um link de convite ativo e o cartão não é do próprio membro. Cada membro vê só os próprios números, nunca quem; o Super Admin vê os dois números de cada pessoa que convida em Admin, Cobrança. Os pedidos são registrados mesmo com isto desligado, então nenhum se perde. Desligado: só aparece o número de quem entrou, como antes. Começa desligado."
+    },
     "view_as": {
       "label": "Ver como um nível de membro",
       "description": "Adiciona “Ver como” ao menu sob a sua foto, só para Super Admins: escolha Membro da comunidade, Emerging Storyteller, Talent, Filmmaker ou Studio e o site aparece exatamente como um membro desse nível o vê, sem links nem botões de administração. Uma barra dourada no topo de cada página mostra qual nível você está vendo, com um botão Sair. É só para olhar: qualquer alteração é recusada até você sair. Continua ao mudar de página e ao recarregar até você sair ou encerrar a sessão. Começa desativado."
@@ -2225,6 +2229,14 @@
     "none": "Ainda não há embaixadores.",
     "hostsSpace": "cuida de {{space}}",
     "removeLabel": "Remover {{name}} do programa de embaixadores"
+  },
+  "InviteCounts": {
+    "title": "Convites por membro",
+    "intro": "Os dois números de cada pessoa que convida: Convidados, quem enviou o cartão de cadastro pelo link dela, e Viraram membros, quem depois criou a conta.",
+    "none": "Ainda não há convites.",
+    "member": "Membro",
+    "invited": "Convidados",
+    "becameMembers": "Viraram membros"
   },
   "Onboarding": {
     "title": "Boas-vindas",

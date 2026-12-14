@@ -131,6 +131,18 @@ export interface AmbassadorDashboard {
   link: { tokenHint: string; shortCode?: string | null; clicks: number; signups: number; createdAt: string } | null;
   referrals: { name: string; handle: string; joinedAt: string; paid: boolean; lastPostAt: string | null; quiet: boolean }[];
   rewards: { kind: 'credit' | 'discount'; amountCents: number; status: 'pending' | 'applied' | 'void'; createdAt: string; for: string }[];
+  /** invite_request_credit: people who sent the sign-up card through this member's link ("Invited"). Present only while
+   *  that switch is on; "Became members" is referrals.length. */
+  invited?: number;
+}
+
+/** One inviter's two counts, for the Super Admin (invite_request_credit). Counts only. */
+export interface InviteCountRow {
+  memberId: string;
+  name: string;
+  handle: string;
+  invited: number;
+  becameMembers: number;
 }
 
 export interface AmbassadorRow {

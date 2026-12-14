@@ -628,6 +628,10 @@
       "label": "Invite links open the main site’s sign-up",
       "description": "Invite links open the main site’s sign-up instead of the community’s invite page: theindiefilmcollective.org/r/ and a member’s code shows the main site with its sign-up card open and a short line saying who invited them (with their photo only when it’s on their public profile). The click is still counted, and when that person’s card is invited and they join, the member who shared the link gets the referral, as on Join. An unknown code opens the plain sign-up card. Needs Onboarding on, and the main site’s Invite welcome switch on (in its site.config.json). Off: invite links go to the community’s invite page as before. Starts off."
     },
+    "invite_request_credit": {
+      "label": "Invites count before launch",
+      "description": "Each member’s invite tracking shows two numbers: Invited, the people who sent the sign-up card through their invite link, and Became members, the people who then created their account (the referral counted on joining, as before). A card counts once, as soon as it reaches the community, when its code is a live invite link and the card isn’t the member’s own. Members see only their own counts, never who; the Super Admin sees each inviter’s two counts in Admin, Billing. Requests are recorded even while this is off, so none are lost. Off: only the joined count shows, as before. Starts off."
+    },
     "view_as": {
       "label": "View as a member level",
       "description": "Adds “View as” to the menu under your photo, for Super Admins only: pick Community Member, Emerging Storyteller, Talent, Filmmaker or Studio and the site shows itself exactly as a member of that level sees it, with no admin links or buttons. A gold bar at the top of every page says which level you’re viewing as, with an Exit button. It’s look-only: every change is refused until you exit. It lasts across pages and reloads until you exit or sign out. Starts off."
@@ -2225,6 +2229,14 @@
     "none": "No Ambassadors yet.",
     "hostsSpace": "hosts {{space}}",
     "removeLabel": "Remove {{name}} from the Ambassador program"
+  },
+  "InviteCounts": {
+    "title": "Invites by member",
+    "intro": "Each inviter’s two counts: Invited, people who sent the sign-up card through their link, and Became members, people who then created their account.",
+    "none": "No invites yet.",
+    "member": "Member",
+    "invited": "Invited",
+    "becameMembers": "Became members"
   },
   "Onboarding": {
     "title": "Onboarding",

@@ -51,6 +51,7 @@ export const revokeReferralLink = api.revokeReferralLink;
 export const referralClick = api.referralClick;
 export const claimReferral = api.claimReferral;
 export const getAmbassadorDashboard = api.getAmbassadorDashboard;
+export const getInviteCounts = api.getInviteCounts;
 export const getSpaceMinTier = api.getSpaceMinTier;
 export const setSpaceMinTier = api.setSpaceMinTier;
 export const refreshDemoTiers = api.refreshDemoTiers;

@@ -14,7 +14,7 @@ import type * as Mock from './mockBilling';
 import { call, type DataError } from '../api/cloudflareClient';
 import { pictureSrc } from '../api/supabaseApi';
 import type {
-  AmbassadorDashboard, AmbassadorRow, BillingSettings, BillingSummary, CheckoutPlan, CodeCheck, DiscountCode, PaidTierId, ReferralClick, ReferralLink,
+  AmbassadorDashboard, AmbassadorRow, InviteCountRow, BillingSettings, BillingSummary, CheckoutPlan, CodeCheck, DiscountCode, PaidTierId, ReferralClick, ReferralLink,
   StripeStatus, TierId, TierPlan, TrialDays,
 } from './types';
 
@@ -212,6 +212,13 @@ export const getAmbassadorDashboard: typeof Mock.getAmbassadorDashboard = async 
   if (!member(viewer)) return null;
   const r = await call<AmbassadorDashboard>(`/billing/ambassador-dashboard${memberId ? `?member=${id(memberId)}` : ''}`);
   return r.ok ? r.value : null;
+};
+
+/** null while invite_request_credit is off, or for anyone but the Super Admin. */
+export const getInviteCounts: typeof Mock.getInviteCounts = async (viewer) => {
+  if (!member(viewer)) return null;
+  const r = await call<{ on: boolean; members?: InviteCountRow[] }>('/billing/invite-counts');
+  return r.ok && r.value?.on && Array.isArray(r.value.members) ? r.value.members : null;
 };
 
 // A Space's tier --------------------------------------------------------------------------------------------------------

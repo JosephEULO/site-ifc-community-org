@@ -628,6 +628,10 @@
       "label": "Les liens d’invitation ouvrent l’inscription du site principal",
       "description": "Les liens d’invitation ouvrent l’inscription du site principal au lieu de la page d’invitation de la communauté : theindiefilmcollective.org/r/ suivi du code d’un membre affiche le site principal avec sa carte d’inscription ouverte et une courte ligne indiquant qui l’a invité (avec sa photo seulement si elle figure sur son profil public). Le clic est toujours compté, et quand la carte de cette personne est invitée et qu’elle rejoint, le membre qui a partagé le lien reçoit le parrainage, comme sur Rejoindre. Un code inconnu ouvre la carte d’inscription simple. Nécessite Onboarding activé et l’interrupteur Invite welcome du site principal activé (dans son site.config.json). Désactivé : les liens d’invitation mènent à la page d’invitation de la communauté comme avant. Désactivé au départ."
     },
+    "invite_request_credit": {
+      "label": "Les invitations comptent avant le lancement",
+      "description": "Le suivi des invitations de chaque membre affiche deux chiffres : Invités, les personnes qui ont envoyé la carte d’inscription via son lien d’invitation, et Devenus membres, les personnes qui ont ensuite créé leur compte (le parrainage compté à l’inscription, comme avant). Une carte compte une fois, dès qu’elle arrive dans la communauté, quand son code est un lien d’invitation actif et que la carte n’est pas celle du membre. Chaque membre ne voit que ses propres chiffres, jamais qui ; le Super Admin voit les deux chiffres de chaque personne qui invite dans Admin, Facturation. Les demandes sont enregistrées même quand ceci est désactivé, donc aucune n’est perdue. Désactivé : seul le nombre d’inscrits s’affiche, comme avant. Désactivé au départ."
+    },
     "view_as": {
       "label": "Voir en tant que niveau de membre",
       "description": "Ajoute « Voir en tant que » au menu sous votre photo, pour les Super Admins uniquement : choisissez Membre de la communauté, Emerging Storyteller, Talent, Filmmaker ou Studio et le site s’affiche exactement comme le voit un membre de ce niveau, sans liens ni boutons d’administration. Une barre dorée en haut de chaque page indique le niveau que vous consultez, avec un bouton Quitter. C’est en lecture seule : toute modification est refusée tant que vous n’avez pas quitté. Cela reste actif d’une page à l’autre et après un rechargement, jusqu’à ce que vous quittiez ou vous déconnectiez. Désactivé au départ."
@@ -2225,6 +2229,14 @@
     "none": "Pas encore d’ambassadeurs.",
     "hostsSpace": "anime {{space}}",
     "removeLabel": "Retirer {{name}} du programme des ambassadeurs"
+  },
+  "InviteCounts": {
+    "title": "Invitations par membre",
+    "intro": "Les deux chiffres de chaque personne qui invite : Invités, celles et ceux qui ont envoyé la carte d’inscription via son lien, et Devenus membres, celles et ceux qui ont ensuite créé leur compte.",
+    "none": "Aucune invitation pour l’instant.",
+    "member": "Membre",
+    "invited": "Invités",
+    "becameMembers": "Devenus membres"
   },
   "Onboarding": {
     "title": "Accueil",

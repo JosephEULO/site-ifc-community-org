@@ -39,8 +39,11 @@
     "stats": {
       "clicks": "Clics",
       "joined": "Inscrits",
-      "paid": "Devenus payants"
+      "paid": "Devenus payants",
+      "invited": "Invités",
+      "becameMembers": "Devenus membres"
     },
+    "inviteNote": "Invités : personnes qui ont envoyé la carte d’inscription via votre lien. Devenus membres : personnes qui ont ensuite créé leur compte.",
     "joinedThroughYou": "Inscrits grâce à vous",
     "noOne": "Personne pour l’instant. Partagez votre lien depuis Paramètres, Adhésion.",
     "joinedLine": "@{{handle}} · inscrit le {{date}}",

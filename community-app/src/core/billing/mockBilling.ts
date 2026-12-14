@@ -20,7 +20,7 @@ import type { Viewer } from '../types';
 import { discountWords, money, tierName } from './format';
 import { t } from '@/core/i18n';
 import type {
-  AmbassadorDashboard, AmbassadorRow, BillingSettings, BillingSummary, CheckoutPlan, CheckoutStart, CodeCheck, DiscountCode,
+  AmbassadorDashboard, AmbassadorRow, InviteCountRow, BillingSettings, BillingSummary, CheckoutPlan, CheckoutStart, CodeCheck, DiscountCode,
   NewDiscountCode, PaidTierId, ReferralLink, StripeKeysInput, StripeStatus, SubscriptionInfo, TierId, TierPlan, TrialDays,
 } from './types';
 
@@ -54,6 +54,8 @@ interface State {
   links: Record<string, StoredLink[]>;
   referrals: Referral[];
   rewards: Reward[];
+  /** invite_request_credit: one per sign-up card that came through a member's link. */
+  inviteRequests: { referrerId: string; at: string }[];
 }
 
 const KEY = 'ifc-demo-billing-v1';
@@ -69,7 +71,7 @@ function fresh(): State {
     // Placeholders until Joey decides (plan 2l, decisions 5 and 6).
     settings: { graceDays: 7, referralLinksFor: 'ambassadors', referralRewardKind: 'credit', referralRewardCents: 999, referralWindowDays: 30 },
     stripe: { mode: null, publishableKey: null, secretKeySaved: false, secretKeyHint: null, webhookSecretSaved: false, webhookSecretHint: null, connectedAt: null, checkedAt: null, checkOk: null, checkMessage: null, lastEventAt: null },
-    subs: {}, grants: {}, trialUsed: {}, codes: [], codeUses: [], ambassadors: {}, links: {}, referrals: [], rewards: [],
+    subs: {}, grants: {}, trialUsed: {}, codes: [], codeUses: [], ambassadors: {}, links: {}, referrals: [], rewards: [], inviteRequests: [],
   };
 }
 
@@ -590,7 +592,25 @@ export function getAmbassadorDashboard(viewer: Viewer, memberId?: string): Promi
       return { name: m?.displayName ?? 'Deleted member', handle: m?.handle ?? '', joinedAt: r.joinedAt, paid: !!r.firstPaidAt, lastPostAt: null, quiet: Date.parse(r.joinedAt) < Date.now() - 30 * DAY };
     }),
     rewards: state.rewards.filter((w) => w.referrerId === who).map((w) => ({ kind: w.kind, amountCents: w.amountCents, status: w.status, createdAt: w.createdAt, for: nameOf(w.referralId) })),
+    ...(adminStore.isModuleOn('invite_request_credit') ? { invited: state.inviteRequests.filter((r) => r.referrerId === who).length } : {}),
   });
+}
+
+/** The preview's stand-in for a sign-up card arriving through a member's link (the data service records these itself). */
+export function recordDemoInviteRequest(referrerId: string) {
+  state.inviteRequests = [...state.inviteRequests, { referrerId, at: new Date().toISOString() }];
+  save();
+}
+
+/** Each inviter's two counts, for the Super Admin, while invite_request_credit is on; otherwise null. */
+export function getInviteCounts(viewer: Viewer): Promise<InviteCountRow[] | null> {
+  if (!isAdmin(viewer) || !adminStore.isModuleOn('invite_request_credit')) return delay(null);
+  const ids = [...new Set([...state.inviteRequests.map((r) => r.referrerId), ...state.referrals.map((r) => r.referrerId)])];
+  return delay(ids.filter((id) => store.byId(id)).map((id) => ({
+    memberId: id, name: nameOf(id), handle: store.byId(id)?.handle ?? '',
+    invited: state.inviteRequests.filter((r) => r.referrerId === id).length,
+    becameMembers: state.referrals.filter((r) => r.referrerId === id).length,
+  })).sort((a, b) => b.invited - a.invited || b.becameMembers - a.becameMembers || a.name.localeCompare(b.name)));
 }
 
 // Spaces that need a tier ----------------------------------------------------------------------------------------------------

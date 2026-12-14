@@ -29,6 +29,7 @@ import { auditStatement } from '../audit.js';
 import { Problems, btrim, isReservedHandle } from '../rules/profile.js';
 import { demoOn, visitorPhotoOf } from '../profiles.js';
 import { gateOpen } from '../modules.js';
+import { inviteRequestCreditOn, invitedCountFor, inviteCountsByMember } from './inviteRequestCredit.js';
 
 const fail = (message, status = 400, extra = {}) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean), ...extra }, status);
 const run = async (fn) => {
@@ -787,7 +788,20 @@ async function ambassadorDashboard({ env, actor, url }) {
       referrals: referrals.results.map((r) => ({ name: r.display_name, handle: r.handle, joinedAt: r.joined_at, paid: r.first_paid_at !== null, lastPostAt: r.last_post,
         quiet: (r.last_post ?? r.joined_at) < quietBefore })),
       rewards: rewards.results.map((w) => ({ kind: w.kind, amountCents: w.amount_cents, status: w.status, createdAt: w.created_at, for: w.for_name })),
+      // invite_request_credit: people who sent the sign-up card through this member's link ("Invited"); only while the
+      // switch is on. A count only.
+      ...((await inviteRequestCreditOn(env)) ? { invited: await invitedCountFor(env, who) } : {}),
     });
+  });
+}
+
+/** GET /billing/invite-counts (Super Admin): { on: false } | { on: true, members: [{ memberId, name, handle, invited,
+ *  becameMembers }] }. Each inviter's two counts (invite_request_credit); counts only, no one's email. */
+async function inviteCounts({ env, actor }) {
+  return run(async () => {
+    if (!isSuperAdmin(actor)) refuse('Only the Super Admin sees everyone\'s invites.');
+    if (!(await inviteRequestCreditOn(env))) return json({ on: false });
+    return json({ on: true, members: await inviteCountsByMember(env) });
   });
 }
 
@@ -1049,6 +1063,7 @@ export const billingRoutes = [
   { method: 'POST', path: '/billing/referral-click', module: 'billing', allow: anyone, handler: referralClick },
   { method: 'POST', path: '/billing/referral-claim', module: 'billing', allow: member, handler: claimReferral },
   { method: 'GET', path: '/billing/ambassador-dashboard', module: 'billing', allow: member, handler: ambassadorDashboard },
+  { method: 'GET', path: '/billing/invite-counts', module: 'billing', allow: member, handler: inviteCounts },
   { method: 'GET', path: '/billing/spaces/:id/min-tier', module: 'billing', allow: anyone, handler: spaceMinTier },
   { method: 'POST', path: '/billing/spaces/:id/min-tier', module: 'billing', allow: member, handler: setSpaceMinTier },
   { method: 'POST', path: '/stripe-webhook', module: 'billing', allow: anyone, handler: stripeWebhook },

@@ -1429,6 +1429,18 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": "onboarding"
     },
     {
+      "id": "invite_request_credit",
+      "label": "Invites count before launch",
+      "description": "Each member’s invite tracking shows two numbers: Invited, the people who sent the sign-up card through their invite link, and Became members, the people who then created their account (the referral counted on joining, as before). A card counts once, as soon as it reaches the community, when its code is a live invite link and the card isn’t the member’s own. Members see only their own counts, never who; the Super Admin sees each inviter’s two counts in Admin, Billing. Requests are recorded even while this is off, so none are lost. Off: only the joined count shows, as before. Starts off.",
+      "group": "outreach",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-INVITE-REQUEST-CREDIT",
+      "parent": "onboarding",
+      "gate": "onboarding"
+    },
+    {
       "id": "turnstile",
       "label": "Cloudflare Turnstile",
       "description": "A quiet “I’m human” check on sign-up, sign-in, password reset, new posts and comments, against spam accounts and spam posts. Most people never see a puzzle. Messages, Lounge chat, applications and event submissions don’t ask. After one check a member can post for 30 minutes; the team doesn’t need it. Needs its keys in Admin, API keys; for sign-in, also switch on CAPTCHA protection in Supabase after this.",

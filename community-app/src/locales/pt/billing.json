@@ -39,8 +39,11 @@
     "stats": {
       "clicks": "Cliques",
       "joined": "Entraram",
-      "paid": "Passaram a pagar"
+      "paid": "Passaram a pagar",
+      "invited": "Convidados",
+      "becameMembers": "Viraram membros"
     },
+    "inviteNote": "Convidados: pessoas que enviaram o cartão de cadastro pelo seu link. Viraram membros: pessoas que depois criaram a conta.",
     "joinedThroughYou": "Entraram por você",
     "noOne": "Ninguém ainda. Compartilhe seu link em Configurações, Assinatura.",
     "joinedLine": "@{{handle}} · entrou em {{date}}",
