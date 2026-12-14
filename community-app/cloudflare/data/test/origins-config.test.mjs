@@ -1,5 +1,5 @@
-// Audit M1: the live (staging) and production data API, and the media Worker that checks sign-ins against it, trust only
-// the community's real sites. No *.pages.dev preview or test deploy and no localhost may receive sign-in hand-offs,
+// Audit M1: the production data API, and the media Worker that checks sign-ins against it, trust only the community's
+// real sites; staging (the release test site since 2026-12-14) trusts only the staging site. No *.pages.dev preview or test deploy and no localhost may receive sign-in hand-offs,
 // credentialed CORS or presence. This reads the committed wrangler.jsonc files, so a later edit that adds one back fails here.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -22,7 +22,9 @@ const REAL_SITES = [
 ];
 /** The separate Super Admin site (Dec 13): production only, never staging. */
 const SUPERADMIN = 'https://superadmin.theindiefilmcollective.org';
-const SITES = { staging: REAL_SITES, production: [...REAL_SITES, SUPERADMIN] };
+/** Staging (since 2026-12-14) is the release test site: it trusts only itself, none of the production sites. */
+const STAGING_SITE = 'https://staging.theindiefilmcollective.org';
+const SITES = { staging: [STAGING_SITE], production: [...REAL_SITES, SUPERADMIN] };
 const isPreviewOrLocal = (o) => /\.pages\.dev$/i.test(new URL(o).hostname) || /^(localhost|127\.0\.0\.1)$/i.test(new URL(o).hostname) || !o.startsWith('https://');
 
 const data = read('../wrangler.jsonc');
@@ -53,13 +55,12 @@ test('superadmin.: allowed (CORS, sign-in hand-offs, passkeys) in production onl
   assert.ok(list(data.env.production.vars.ALLOWED_ORIGINS).includes(SUPERADMIN));
   assert.ok(!list(data.env.staging.vars.ALLOWED_ORIGINS).includes(SUPERADMIN));
   assert.deepEqual(list(data.env.production.vars.PASSKEY_ORIGINS), ['https://community.theindiefilmcollective.org', SUPERADMIN]);
-  assert.deepEqual(list(data.env.staging.vars.PASSKEY_ORIGINS), ['https://community.theindiefilmcollective.org']);
+  assert.deepEqual(list(data.env.staging.vars.PASSKEY_ORIGINS), [STAGING_SITE]);
 });
 
-test('media staging and production: APP_ORIGINS is the community only', () => {
-  for (const vars of [media.vars, media.env.production.vars]) {
-    assert.deepEqual(list(vars.APP_ORIGINS), ['https://community.theindiefilmcollective.org']);
-  }
+test('media production: APP_ORIGINS is the community only; media staging: the staging site only', () => {
+  assert.deepEqual(list(media.env.production.vars.APP_ORIGINS), ['https://community.theindiefilmcollective.org']);
+  assert.deepEqual(list(media.vars.APP_ORIGINS), [STAGING_SITE]);
 });
 
 test('parseJsonc keeps // inside strings and drops comments and trailing commas', () => {
