@@ -363,5 +363,15 @@
     "countLabel": "Contar {{title}} para el capítulo",
     "previewOnly": "Los retos entre capítulos funcionan en el servicio de datos; la vista previa no muestra tabla."
   },
-  "changePicture": "Cambiar imagen"
+  "changePicture": "Cambiar imagen",
+  "wallTitle": "Muro del capítulo",
+  "wallOpenRoom": "Abrir la Sala",
+  "wallShareIn": "Comparte con el capítulo {{name}}",
+  "wallReadOnly": "Puedes leer este muro. Solo los miembros del capítulo {{name}} publican aquí.",
+  "wallUnavailable": "El muro no se puede mostrar ahora.",
+  "wallPreviewNote": "Una vista previa del muro del capítulo {{name}}. Únete al capítulo para leerlo todo y participar.",
+  "wallEmpty": "Todavía no hay nada",
+  "wallEmptyBody": "Los miembros del capítulo todavía no han publicado en el muro.",
+  "wallLocked": "Los miembros del capítulo {{name}} publican aquí. Únete al capítulo para ver el muro y participar.",
+  "wallLockedVisitor": "Los miembros del capítulo {{name}} publican aquí. Inicia sesión y únete al capítulo para ver el muro."
 }

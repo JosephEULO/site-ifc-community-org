@@ -811,6 +811,10 @@
     "chapter_archive_ui": {
       "label": "Archiver et restaurer les sections",
       "description": "Archiver et Restaurer dans Admin › Sections, à la place de Retirer. Archiver masque une section aux membres et conserve tout : ses membres, coordinateurs, salle, publications et événements. Une section archivée apparaît comme Archivée avec un bouton Restaurer, et la restaurer la rétablit telle qu’elle était. Seul le Super Admin archive et restaure, et chaque action figure dans le journal d’audit. Désactivé : Admin › Sections affiche Retirer comme avant (qui ne fait plus qu’archiver). Désactivé au départ."
+    },
+    "chapter_wall": {
+      "label": "Mur du chapitre",
+      "description": "La page d’un chapitre affiche le mur de sa Salle : publications, réponses, réactions, photos et vidéos, et publications épinglées, avec les mêmes signalements et la même modération que toute Salle. Seuls les membres du chapitre (et vous) peuvent y publier, répondre ou réagir. Ses coordinateurs le modèrent et peuvent épingler des publications. Les visiteurs et les membres qui ne l’ont pas rejoint voient un court aperçu en lecture seule quand le chapitre autorise l’aperçu invité (Aperçu invité activé et le chapitre coché dans Admin, Chapitres), sinon une invitation à le rejoindre. Chaque publication, réponse, réaction et modification sur le mur d’un chapitre est dans le journal d’audit. Désactivé : la page du chapitre renvoie à sa Salle comme avant, et quiconque peut publier dans la Salle peut toujours y publier. Désactivé au départ."
     }
   },
   "spaceModules": {

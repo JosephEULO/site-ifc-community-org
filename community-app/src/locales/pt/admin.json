@@ -811,6 +811,10 @@
     "chapter_archive_ui": {
       "label": "Arquivar e restaurar capítulos",
       "description": "Arquivar e Restaurar em Admin › Capítulos, no lugar de Remover. Arquivar esconde um capítulo dos membros e mantém tudo: membros, coordenadores, Sala, publicações e eventos. Um capítulo arquivado aparece como Arquivado com um botão Restaurar, e restaurá-lo o traz de volta como estava. Só o Super Admin arquiva e restaura, e cada ação fica no registro de auditoria. Desligado: Admin › Capítulos mostra Remover como antes (que agora também só arquiva). Começa desligado."
+    },
+    "chapter_wall": {
+      "label": "Mural do capítulo",
+      "description": "A página de um capítulo mostra o mural da sua Sala: publicações, respostas, reações, fotos e vídeos, e publicações fixadas, com as mesmas denúncias e moderação de qualquer Sala. Só os membros do capítulo (e você) podem publicar, responder ou reagir ali. Os coordenadores o moderam e podem fixar publicações. Visitantes e membros que não entraram veem uma prévia curta, só para leitura, quando o capítulo permite a visita de convidado (Visita de convidado ligada e o capítulo marcado em Admin, Capítulos), e senão um aviso para entrar. Cada publicação, resposta, reação e edição no mural de um capítulo fica no registro de auditoria. Desligado: a página do capítulo leva à sua Sala como antes, e quem pode publicar na Sala continua podendo. Começa desligado."
     }
   },
   "spaceModules": {

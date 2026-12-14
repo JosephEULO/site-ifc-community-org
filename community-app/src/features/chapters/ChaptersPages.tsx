@@ -24,6 +24,7 @@ import { GuestJoinLink, useChapterSite } from './ChapterSite';
 import { ChapterLeadershipPanel } from './ChapterLeadership';
 import { ChapterGuidePanel, ChapterMeetupPanel, ChapterVenuesPanel, ChapterVersusEntries } from './ChapterLocal';
 import { ChapterInvites } from './ChapterAccess';
+import { ChapterWallPanel } from './ChapterWall';
 import { useChaptersKey } from './useChaptersKey';
 import { countryName } from '@/core/location';
 
@@ -434,6 +435,7 @@ function ChapterView({ slug, home = false }: { slug: string; /** The chapter's o
       <ChapterVersusEntries chapter={chapter} />
       {chapter.description && <p className="max-w-3xl whitespace-pre-line break-words">{chapter.description}</p>}
       <p className="text-sm text-muted">{t('memberCount', { count: chapter.memberCount, n: fmtNumber(chapter.memberCount) })}</p>
+      <ChapterWallPanel chapter={chapter} />
 
       <div className="grid gap-6 lg:grid-cols-3">
         <Card as="section" aria-labelledby="chapter-events" className="p-5 lg:col-span-2">

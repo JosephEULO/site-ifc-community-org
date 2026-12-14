@@ -256,7 +256,7 @@ type ApplicationRow = Parameters<typeof toApplication>[0];
 type QueueJson = Parameters<typeof toModerationItem>[0];
 
 /** A post the database sent with no author (someone the reader can't see) is left out, but still counted. */
-const toFeedItems = (rows: PostRow[]): Mock.FeedItem[] =>
+export const toFeedItems = (rows: PostRow[]): Mock.FeedItem[] =>
   rows.filter((r) => r.author).map((r) => ({ post: toPost(r), author: toMember(r.author!), space: r.space ? toSpace(r.space) : undefined }));
 const asPost = (r: { ok: true; value: PostRow } | { ok: false; error: DataError }): WriteResult<Post> => (r.ok ? { ok: true, value: toPost(r.value) } : fail(r.error));
 

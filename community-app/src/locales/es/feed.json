@@ -78,7 +78,8 @@
     "noComments": "Todavía no hay comentarios. Empieza la conversación.",
     "writeComment": "Escribe un comentario",
     "commentPlaceholder": "Deja un comentario respetuoso y útil…",
-    "joinToComment": "<a>Únete al Collective</a> para comentar y reaccionar."
+    "joinToComment": "<a>Únete al Collective</a> para comentar y reaccionar.",
+    "readOnly": "Una vista previa. Únete al capítulo para leer las respuestas y participar."
   },
   "PostMenu": {
     "edit": "Editar publicación",

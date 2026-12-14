@@ -6,7 +6,8 @@
 import { t } from '@/core/i18n';
 import type { WriteResult } from '../profile/schema';
 import { call, type DataError } from '../api/cloudflareClient';
-import { still, toPictureJson, type PictureJson } from '../api/supabaseApi';
+import { still, toPictureJson, type PictureJson, type PostRow } from '../api/supabaseApi';
+import { toFeedItems } from '../api/cloudflareApi';
 import type * as Mock from './mockChapters';
 import type { ChapterGap } from './directory';
 import {
@@ -67,6 +68,21 @@ export const getChapter: typeof Mock.getChapter = async (_claimed, slug) => {
   if (!row) return null;
   const out: ChapterDetail = { ...toChapter(row), memberIds: row.member_ids ?? [] };
   return out;
+};
+
+interface WallRow {
+  mode: 'full' | 'preview' | 'locked' | 'none'; can_post: boolean; can_moderate: boolean; can_pin: boolean;
+  space: { id: string; slug: string; name: string } | null; posts: PostRow[];
+}
+/** The chapter wall (switch chapter_wall): null while it's off or the chapter isn't there for this reader. */
+export const getChapterWall: typeof Mock.getChapterWall = async (_claimed, chapterId) => {
+  const r = await call<WallRow>(`/chapters/${id(chapterId)}/wall`);
+  if (!r.ok || !r.value) return null;
+  const w = r.value;
+  return {
+    mode: w.mode, canPost: Boolean(w.can_post), canModerate: Boolean(w.can_moderate), canPin: Boolean(w.can_pin), space: w.space ?? null,
+    preview: w.mode === 'preview' ? toFeedItems(w.posts ?? []) : [],
+  };
 };
 
 export const joinChapter: typeof Mock.joinChapter = async (_claimed, chapterId) => done(await call(`/chapters/${id(chapterId)}/join`, { body: {} }));

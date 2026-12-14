@@ -2,6 +2,7 @@
 import { t } from '@/core/i18n';
 import { adminStore, spaceStore } from '../api/adminStore';
 import { store } from '../api/store';
+import { previewRoomPosts } from '../api/mockApi';
 import { placeForChapters } from '../location/mockLocation';
 import { foldText } from '../location/places';
 import { settingsFor, useSettingsStore } from '../settings/settingsStore';
@@ -14,6 +15,7 @@ import {
   chapterProblems, chapterStill, placeInArea, takesPartIn,
   DEFAULT_LEADERSHIP_SETTINGS, GUIDE_KINDS, LEADERSHIP_ROLES, NO_PLACEMENT, type ChapterBoardRow, type ChapterChallengeEntry, type ChapterElection, type ChapterGuide, type ChapterMeetup,
   type ChapterVenue, type ChapterVenueInput, type ChapterVenues, type GuideEntry, type GuideEntryInput, type MeetupRule, type ChapterLeadership, type ElectionOpening, type LeadershipApplication, type LeadershipApplicationInput,
+  WALL_PREVIEW, type ChapterWall,
   type LeadershipRole, type LeadershipSettings, type Chapter, type ChapterAccess, type ChapterPlacement, type ChapterRoomPlan, type ChapterRoomsMade, type ChapterArea, type ChapterDetail, type ChapterDraft, type ChapterLanguage, type ChapterModuleId,
 } from './types';
 
@@ -104,6 +106,28 @@ export async function getChapter(v: Viewer, slug: string): Promise<ChapterDetail
   if (!r || !canSeeChapter(v, toChapter(r, v), on())) return null;
   const memberIds = v.member ? members.filter((m) => m.chapterId === r.id && shown(m.profileId)).map((m) => m.profileId) : [];
   return { ...toChapter(r, v), memberIds };
+}
+
+/** The chapter wall (switch chapter_wall): what this reader gets of the chapter's Room wall; null while it's off. */
+export async function getChapterWall(v: Viewer, chapterId: string): Promise<ChapterWall | null> {
+  if (!on() || !adminStore.isModuleOn('chapter_wall')) return null;
+  const r = rows.find((x) => x.id === chapterId);
+  if (!r) return null;
+  const c = toChapter(r, v);
+  if (!canSeeChapter(v, c, on())) return null;
+  const space = r.spaceId ? spaceStore.byId(r.spaceId) : undefined;
+  const none: ChapterWall = { mode: 'none', canPost: false, canModerate: false, canPin: false, space: null, preview: [] };
+  if (!space) return none;
+  const me = v.member?.id;
+  const superAdmin = v.member?.platformRole === 'super_admin';
+  const lead = Boolean(me && c.coordinatorIds.includes(me));
+  const joined = Boolean(me && members.some((m) => m.chapterId === r.id && m.profileId === me));
+  const canPost = Boolean(me) && (superAdmin || (!r.archivedAt && (lead || joined)));
+  const moderates = Boolean(me && (superAdmin || v.member?.platformRole === 'moderator' || space.moderatorIds?.includes(me)));
+  const ref = { id: space.id, slug: space.slug, name: space.name };
+  if (canPost || moderates) return { mode: 'full', canPost, canModerate: moderates, canPin: moderates, space: ref, preview: [] };
+  if (!r.guestPreview || r.archivedAt || !adminStore.isModuleOn('guest_preview')) return { ...none, mode: 'locked', space: ref };
+  return { ...none, mode: 'preview', space: ref, preview: previewRoomPosts(v, space.id, WALL_PREVIEW) };
 }
 
 export async function joinChapter(v: Viewer, chapterId: string): Promise<WriteResult<true>> {
