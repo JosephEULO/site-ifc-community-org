@@ -22,7 +22,8 @@
       "public": "Publics",
       "members": "Membres uniquement",
       "application": "Sur candidature",
-      "private": "Privés"
+      "private": "Privés",
+      "green_rooms": "Green Rooms"
     },
     "joined": "Rejoint",
     "members_one": "{{n}} membre",
@@ -291,5 +292,22 @@
       "emptyTitle": "Rien à montrer pour l'instant",
       "emptyBody": "Les membres qui ajoutent une bande démo à leur portfolio apparaissent ici."
     }
+  },
+  "GreenRoom": {
+    "title": "Green Room de {{name}}",
+    "tagline": "Green Room",
+    "joinNote": "Vous êtes dans la Green Room de {{name}} parce que vous avez rejoint le Collective grâce à son invitation. Vous pouvez la quitter à tout moment.",
+    "youHost": "Votre Green Room",
+    "ask": "Demander à entrer",
+    "askLabel": "Demander à entrer dans {{space}}",
+    "requested": "Demande envoyée",
+    "withdraw": "Retirer",
+    "requestsTitle": "Demandes pour entrer",
+    "noRequests": "Aucune demande en attente.",
+    "askedOn": "Demandé le {{date}}",
+    "approve": "Accepter",
+    "decline": "Refuser",
+    "approveLabel": "Laisser entrer {{name}}",
+    "declineLabel": "Refuser la demande de {{name}}"
   }
 }

@@ -19,6 +19,11 @@
     "joined_crew": "Dans l’équipe",
     "first_challenge_entry": "En lice",
     "first_event": "Premier rang",
+    "fellow_starter": "Ouvreur",
+    "collective_fellow_1": "Collective Fellow I",
+    "collective_fellow_2": "Collective Fellow II",
+    "collective_fellow_3": "Collective Fellow III",
+    "collective_fellow_4": "Collective Fellow IV",
     "luminary": "Luminary"
   },
   "how": {
@@ -30,6 +35,11 @@
     "joined_crew": "Rejoignez l’équipe du projet de quelqu’un d’autre.",
     "first_challenge_entry": "Participez à votre premier Défi.",
     "first_event": "Allez à votre premier événement.",
+    "fellow_starter": "Faites envoyer la fiche d’inscription par 10 personnes via votre lien d’invitation.",
+    "collective_fellow_1": "Faites venir 5 personnes qui deviennent membres via votre lien d’invitation.",
+    "collective_fellow_2": "Faites venir 10 personnes qui deviennent membres via votre lien d’invitation.",
+    "collective_fellow_3": "Faites venir 20 personnes qui deviennent membres via votre lien d’invitation.",
+    "collective_fellow_4": "Faites venir 50 personnes qui deviennent membres via votre lien d’invitation.",
     "luminary": "Atteignez un SparkScore de 100."
   },
   "luminary": {
@@ -44,5 +54,12 @@
     "keepTheirs": "Il reste même si le score baisse ensuite.",
     "open": "À propos du badge {{badge}}",
     "close": "Fermer"
+  },
+  "fellow": {
+    "eyebrow": "Collective Fellow",
+    "whatStarter": "Pour avoir ouvert la voie : dix personnes ont demandé à entrer grâce à votre invitation.",
+    "whatLevel": "Pour faire grandir le Collective : des personnes devenues membres parce que vous les avez invitées.",
+    "keep": "Il reste à vous une fois obtenu, et chaque niveau est gardé quand vous montez.",
+    "keepTheirs": "Il reste acquis une fois obtenu."
   }
 }

@@ -20,6 +20,7 @@
 // /r/<code> page keeps working for links opened there.
 import { anyone } from '../policies.js';
 import { json, readJson, nowIso } from '../http.js';
+import { onNewReferral } from './greenRooms.js';
 import { gateOpen } from '../modules.js';
 import { listOrigins } from '../origins.js';
 import { sha256Hex } from '../actor.js';
@@ -103,7 +104,10 @@ export async function creditCardReferral(env, code, memberId) {
         where not exists (select 1 from referrals where referred_id = ?1)`).bind(memberId, l.owner_id, l.id, nowIso()),
       env.DB.prepare('update referral_links set signups = signups + 1 where id = ?1 and changes() = 1').bind(l.id),
     ]);
-    return added.meta.changes === 1;
+    if (added.meta.changes !== 1) return false;
+    // Green Rooms (greenRooms.js): never throws, so the referral above stands whatever happens there.
+    await onNewReferral(env, l.owner_id, memberId);
+    return true;
   } catch (e) {
     console.error('invite_to_front_signup: referral not recorded', e?.message ?? e);
     return false;

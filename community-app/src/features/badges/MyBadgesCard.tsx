@@ -8,11 +8,12 @@ import clsx from 'clsx';
 import { useId, useState } from 'react';
 import { isModuleOn } from '@/core/api';
 import { useViewer } from '@/core/auth/useViewer';
-import { getMyBadges, pinMyBadge, TOP_BADGE, type MyBadge } from '@/core/badges';
+import { getMyBadges, isFellowBadge, pinMyBadge, TOP_BADGE, type MyBadge } from '@/core/badges';
 import { fmtDate, fmtNumber, useT } from '@/core/i18n';
 import { Icon } from '@/design-system';
 import { StudioCard } from '../studio/kit';
 import { BadgeMark } from './BadgeMark';
+import { FellowDialog } from './FellowDialog';
 import { LuminaryDialog } from './LuminaryDialog';
 
 export function MyBadgesCard({ className }: { className?: string }) {
@@ -53,6 +54,8 @@ function BadgeRow({ badge: b }: { badge: MyBadge }) {
   const [open, setOpen] = useState(false);
   const name = t(`names.${b.id}`);
   const top = b.id === TOP_BADGE;
+  // Luminary and the Collective Fellow badges open a pop-up explaining them.
+  const popup = top || isFellowBadge(b.id);
   const toggle = async () => {
     setBusy(true);
     setError('');
@@ -64,8 +67,8 @@ function BadgeRow({ badge: b }: { badge: MyBadge }) {
   };
   return (
     <div className={clsx('flex h-full items-start gap-3 rounded-lg border p-3', b.earnedAt ? 'border-tungsten/30 bg-tungsten/5' : 'border-line')}>
-      {top ? (
-        // Luminary opens its pop-up: what it means, how it's earned, when, and Pin.
+      {popup ? (
+        // Luminary and Collective Fellow open their pop-up: what it means, how it's earned, when, and Pin.
         <button type="button" onClick={() => setOpen(true)} aria-label={t('luminary.open', { badge: name })} aria-haspopup="dialog"
           className="shrink-0 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-tungsten">
           <BadgeMark id={b.id} earned={Boolean(b.earnedAt)} />
@@ -73,7 +76,7 @@ function BadgeRow({ badge: b }: { badge: MyBadge }) {
       ) : <BadgeMark id={b.id} earned={Boolean(b.earnedAt)} />}
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <h3 className={clsx('break-words text-sm font-semibold', !b.earnedAt && 'text-text/80')}>
-          {top ? <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" className="break-words text-start underline-offset-2 hover:underline">{name}</button> : name}
+          {popup ? <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" className="break-words text-start underline-offset-2 hover:underline">{name}</button> : name}
         </h3>
         {b.earnedAt ? (
           <>
@@ -90,6 +93,9 @@ function BadgeRow({ badge: b }: { badge: MyBadge }) {
       </div>
       {top && open && (
         <LuminaryDialog earnedAt={b.earnedAt} mine pinned={b.pinned} onTogglePin={toggle} busy={busy} error={error} onClose={() => setOpen(false)} />
+      )}
+      {isFellowBadge(b.id) && open && (
+        <FellowDialog id={b.id} earnedAt={b.earnedAt} mine pinned={b.pinned} onTogglePin={toggle} busy={busy} error={error} onClose={() => setOpen(false)} />
       )}
     </div>
   );

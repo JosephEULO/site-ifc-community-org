@@ -22,7 +22,8 @@
       "public": "Public",
       "members": "Members only",
       "application": "Application",
-      "private": "Private"
+      "private": "Private",
+      "green_rooms": "Green Rooms"
     },
     "joined": "Joined",
     "members_one": "{{n}} member",
@@ -291,5 +292,22 @@
       "emptyTitle": "Nothing to show yet",
       "emptyBody": "Members who add a reel to their portfolio show here."
     }
+  },
+  "GreenRoom": {
+    "title": "{{name}}’s Green Room",
+    "tagline": "Green Room",
+    "joinNote": "You’re in {{name}}’s Green Room because you joined the Collective through their invite. You can leave any time.",
+    "youHost": "Your Green Room",
+    "ask": "Ask to join",
+    "askLabel": "Ask to join {{space}}",
+    "requested": "Request sent",
+    "withdraw": "Take back",
+    "requestsTitle": "Requests to join",
+    "noRequests": "No requests waiting.",
+    "askedOn": "Asked {{date}}",
+    "approve": "Approve",
+    "decline": "Decline",
+    "approveLabel": "Let {{name}} join",
+    "declineLabel": "Decline {{name}}’s request"
   }
 }

@@ -578,7 +578,8 @@ test('the Cron Triggers: every minute sends emails and pushes; the daily job run
     'the listing archive, the chapter leadership job and the chapter meetups run daily on their own switches (off here)');
   assert.deepEqual((await post(w, admin, '/senders/run', { cron: 'nope' })).body.errors, ['Pick one of: * * * * *, */10 * * * *, 0 9 * * *, 37 7 * * *.']);
   const r2 = await post(w, admin, '/senders/run', { cron: '*/10 * * * *' });
-  assert.deepEqual(r2.body.jobs.map((j) => j.job), ['send-newsletter', 'community-guide', 'front-site-signups', 'backup-check', 'media-backup', 'media-backup-check']);
+  assert.deepEqual(r2.body.jobs.map((j) => j.job), ['send-newsletter', 'community-guide', 'front-site-signups', 'backup-check', 'media-backup', 'media-backup-check', 'green-rooms']);
+  assert.equal(r2.body.jobs[6].status, 200, 'the Green Rooms job answers (and does nothing while its switch is off)');
   assert.equal(r2.body.jobs[3].status, 503, 'no GitHub token here: the backup check does nothing');
   assert.equal(r2.body.jobs[4].status, 503, 'no backup bucket here: the media backup does nothing');
   assert.equal(r2.body.jobs[5].status, 503, 'no backup bucket here: the media backup check does nothing');

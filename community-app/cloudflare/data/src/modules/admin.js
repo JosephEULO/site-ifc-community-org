@@ -9,6 +9,7 @@ import { anyone, superAdmin } from '../policies.js';
 import { serviceModuleReady } from './services.js';
 import { appleSetUp } from './signinMore.js';
 import { json, readJson, nowIso } from '../http.js';
+import { runGreenRoomsBackfill } from './greenRooms.js';
 import { auditStatement } from '../audit.js';
 import { demoOn, loadProfileRow } from '../profiles.js';
 import { newAccountStatements } from '../auth/accounts.js';
@@ -152,6 +153,13 @@ async function setCommunityModule({ env, actor, params, request }) {
       }
     }
     await env.DB.batch(out);
+    // Green Rooms: turning the switch on gives the members invited before theirs at once (the same rules as a new
+    // member); the scheduled job 'green-rooms' finishes any left over. Counts only, in the audit line.
+    if (id === 'green_rooms' && next && row?.enabled !== 1) {
+      const done = await runGreenRoomsBackfill(env);
+      await auditStatement(env, actor.id, 'module', `Green Rooms backfill: ${done.rooms} rooms made, ${done.added} members added`,
+        { action: 'backfill', after: { rooms: done.rooms, added: done.added, checked: done.checked } }).run();
+    }
     return json(true);
   });
 }

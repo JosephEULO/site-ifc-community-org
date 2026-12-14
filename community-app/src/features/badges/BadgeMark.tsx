@@ -4,7 +4,7 @@
  * Luminary, the top badge, has its own art instead: the festival laurel (LuminaryMark).
  */
 import clsx from 'clsx';
-import { BADGE_ICON, TOP_BADGE, type BadgeId } from '@/core/badges';
+import { BADGE_ICON, FELLOW_LEVEL, isFellowBadge, TOP_BADGE, type BadgeId } from '@/core/badges';
 import { Icon } from '@/design-system';
 import { LuminaryMark } from './LuminaryMark';
 
@@ -24,6 +24,10 @@ export function BadgeMark({ id, earned = true, className = 'size-12' }: { id: Ba
       <span className="absolute inset-x-0 bottom-[4%] top-[36%] grid place-items-center">
         <Icon name={BADGE_ICON[id]} className={clsx('size-[62%] [&_path]:stroke-[2.2]', earned ? 'text-ink' : 'text-muted')} />
       </span>
+      {/* Collective Fellow's level, I to IV, in the slate's corner. */}
+      {isFellowBadge(id) && FELLOW_LEVEL[id] && (
+        <span className={clsx('absolute bottom-0 end-0 rounded-sm px-0.5 font-display text-[0.6rem] font-bold leading-none', earned ? 'bg-ink text-gold' : 'bg-surface-2 text-muted')}>{FELLOW_LEVEL[id]}</span>
+      )}
     </span>
   );
 }

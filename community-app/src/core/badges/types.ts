@@ -3,7 +3,8 @@
  * stays once earned. Each one is private to its member until they pin it; pinned badges show on their profile.
  */
 export const BADGE_IDS = ['profile_ready', 'first_post', 'ten_comments', 'first_connection', 'first_project', 'joined_crew',
-  'first_challenge_entry', 'first_event', 'luminary'] as const;
+  'first_challenge_entry', 'first_event', 'fellow_starter', 'collective_fellow_1', 'collective_fellow_2', 'collective_fellow_3',
+  'collective_fellow_4', 'luminary'] as const;
 export type BadgeId = (typeof BADGE_IDS)[number];
 
 /**
@@ -15,7 +16,7 @@ export const TOP_BADGE = 'luminary' satisfies BadgeId;
 export type ClapperBadgeId = Exclude<BadgeId, typeof TOP_BADGE>;
 
 /** The icon inside each badge's clapper (design-system Icon names). */
-export const BADGE_ICON: Record<ClapperBadgeId, 'creator' | 'pen' | 'comment' | 'link' | 'projects' | 'users' | 'challenges' | 'events'> = {
+export const BADGE_ICON: Record<ClapperBadgeId, 'creator' | 'pen' | 'comment' | 'link' | 'projects' | 'users' | 'challenges' | 'events' | 'heart'> = {
   profile_ready: 'creator',
   first_post: 'pen',
   ten_comments: 'comment',
@@ -24,7 +25,27 @@ export const BADGE_ICON: Record<ClapperBadgeId, 'creator' | 'pen' | 'comment' | 
   joined_crew: 'users',
   first_challenge_entry: 'challenges',
   first_event: 'events',
+  fellow_starter: 'link',
+  collective_fellow_1: 'heart',
+  collective_fellow_2: 'heart',
+  collective_fellow_3: 'heart',
+  collective_fellow_4: 'heart',
 };
+
+/**
+ * Collective Fellow (switch collective_fellow, off to start; cloudflare/data/src/modules/badges.js): an effort badge for
+ * 10 people "Invited" through the member's link, and four levels for 5, 10, 20 and 50 people who "Became members". Kept
+ * once earned. Each opens a pop-up (FellowDialog). The ids stay; the names live in badges.json, so they're easy to rename.
+ */
+export const FELLOW_BADGES = ['fellow_starter', 'collective_fellow_1', 'collective_fellow_2', 'collective_fellow_3', 'collective_fellow_4'] as const satisfies readonly BadgeId[];
+export type FellowBadgeId = (typeof FELLOW_BADGES)[number];
+export const isFellowBadge = (id: BadgeId): id is FellowBadgeId => (FELLOW_BADGES as readonly string[]).includes(id);
+/** What each one needs: people Invited (the starter badge) or people who Became members (the four levels). */
+export const FELLOW_NEEDS: Record<FellowBadgeId, { invited?: number; joined?: number }> = {
+  fellow_starter: { invited: 10 }, collective_fellow_1: { joined: 5 }, collective_fellow_2: { joined: 10 }, collective_fellow_3: { joined: 20 }, collective_fellow_4: { joined: 50 },
+};
+/** The level's numeral on the badge (the starter badge has none). */
+export const FELLOW_LEVEL: Partial<Record<FellowBadgeId, string>> = { collective_fellow_1: 'I', collective_fellow_2: 'II', collective_fellow_3: 'III', collective_fellow_4: 'IV' };
 
 /** One of the member's own badges: when it was earned (null: not yet) and whether it's pinned to their profile. */
 export interface MyBadge { id: BadgeId; earnedAt: string | null; pinned: boolean }

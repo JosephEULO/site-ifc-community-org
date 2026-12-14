@@ -632,6 +632,14 @@
       "label": "Convites contam antes do lançamento",
       "description": "O acompanhamento de convites de cada membro mostra dois números: Convidados, as pessoas que enviaram o cartão de cadastro pelo link de convite dele, e Viraram membros, as pessoas que depois criaram a conta (a indicação contada ao entrar, como antes). Um cartão conta uma vez, assim que chega à comunidade, quando o código é um link de convite ativo e o cartão não é do próprio membro. Cada membro vê só os próprios números, nunca quem; o Super Admin vê os dois números de cada pessoa que convida em Admin, Cobrança. Os pedidos são registrados mesmo com isto desligado, então nenhum se perde. Desligado: só aparece o número de quem entrou, como antes. Começa desligado."
     },
+    "green_rooms": {
+      "label": "Green Rooms",
+      "description": "Quando alguém vira membro pelo link de convite de um membro, esse membro ganha uma Sala própria, “Green Room de <nome>”, e todos que entram pelo link dele são adicionados a ela, com um aviso dizendo de quem é a sala e que podem sair quando quiserem. Quem convidou é o anfitrião, como em qualquer Sala. Usa o tipo Somente com pedido: outros membros a veem e pedem para entrar; o anfitrião aprova ou recusa, e um Super Admin sempre pode gerenciá-la (com registro). Salas as agrupa em Green Rooms. Ao ligar, os membros convidados antes recebem sua sala na hora. Começa desligado: enquanto está desligado, nenhuma Green Room é criada e elas ficam ocultas."
+    },
+    "collective_fellow": {
+      "label": "Selos Collective Fellow",
+      "description": "Selos por trazer gente: Lanterninha, um selo de esforço por 10 pessoas Convidadas (fichas de cadastro enviadas pelo link do membro), e Collective Fellow I, II, III e IV por 5, 10, 20 e 50 pessoas que Viraram membros. Sem limite; os níveis ficam depois de conquistados. Como o Luminary, cada um aparece em Seus selos em cinza com como conquistá-lo até lá, e ao tocar abre uma janela que o explica. Precisa de Selos ligado também. Começa desligado: enquanto está desligado, ninguém os ganha nem os vê."
+    },
     "view_as": {
       "label": "Ver como um nível de membro",
       "description": "Adiciona “Ver como” ao menu sob a sua foto, só para Super Admins: escolha Membro da comunidade, Emerging Storyteller, Talent, Filmmaker ou Studio e o site aparece exatamente como um membro desse nível o vê, sem links nem botões de administração. Uma barra dourada no topo de cada página mostra qual nível você está vendo, com um botão Sair. É só para olhar: qualquer alteração é recusada até você sair. Continua ao mudar de página e ao recarregar até você sair ou encerrar a sessão. Começa desativado."

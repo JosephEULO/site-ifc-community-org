@@ -19,6 +19,8 @@ import { eventDate, formatCount } from '@/core/format';
 import { ButtonLink, Card, DateTile, EmptyState, Icon, panelId, Pill, Skeleton, tabId, TabList } from '@/design-system';
 import { SharePrompt } from '../media/SharePrompt';
 import { JoinButton } from './JoinButton';
+import { GreenRoomPanel } from './GreenRoomPanel';
+import { useSpaceText } from './greenRoomText';
 import { DiscussionsPanel } from '../community/Discussions';
 import { SpaceLive } from '../live/SpaceLive';
 import { SpaceMeetings } from '../live/SpaceMeetings';
@@ -56,6 +58,7 @@ export function SpacePage() {
   const { data: events } = useQuery({ queryKey: ['space-events', spaceId, version], placeholderData: keepAcrossVersions(['space-events', spaceId, version]), queryFn: () => getSpaceEvents(spaceId!), enabled: Boolean(spaceId) });
   useMarkSpaceRead(data?.space);
   const people = useMembersById(data?.space.moderatorIds ?? []);
+  const text = useSpaceText();
 
   if (slug === 'lab') return <Navigate to="/lab" replace />;
   if (isLoading) return <Skeleton className="h-80" />;
@@ -106,8 +109,8 @@ export function SpacePage() {
                 photo off by default in the room its self", "These are permant changes I want"). */}
             <Pill><Icon name={vis.icon} className="size-3.5" />{vis.text}</Pill>
           </div>
-          <h1 className="font-display text-4xl leading-[1.02] sm:text-6xl">{space.name}</h1>
-          <p className="max-w-xl text-text/85">{space.tagline}</p>
+          <h1 className="font-display text-4xl leading-[1.02] sm:text-6xl">{text.title(space)}</h1>
+          <p className="max-w-xl text-text/85">{text.tagline(space)}</p>
           <div className="flex flex-wrap items-center gap-4">
             <JoinButton space={space} />
             <span className="text-xs text-text/70">{t('SpacesPage.members', { count: spaceMemberCount(space), n: formatCount(spaceMemberCount(space)) })}</span>
@@ -120,6 +123,7 @@ export function SpacePage() {
       <section role="tabpanel" id={panelId(currentName)} aria-labelledby={tabId(currentName)} className="flex flex-col gap-5">
         {current === 'Activity' && (
           <>
+            <GreenRoomPanel space={space} />
             <RoomWelcome space={space} />
             {/* With the Room's Live tab on, Live sessions and meetups move there. */}
             {!liveTab && <SpaceLive spaceId={space.id} spaceName={space.name} />}

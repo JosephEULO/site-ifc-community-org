@@ -16,7 +16,17 @@ import { gateOpen } from '../modules.js';
 
 /** Every badge, in the order the app shows them. Luminary, the top badge, comes last. */
 export const BADGES = ['profile_ready', 'first_post', 'ten_comments', 'first_connection', 'first_project', 'joined_crew',
-  'first_challenge_entry', 'first_event', 'luminary'];
+  'first_challenge_entry', 'first_event', 'fellow_starter', 'collective_fellow_1', 'collective_fellow_2', 'collective_fellow_3',
+  'collective_fellow_4', 'luminary'];
+
+/**
+ * Collective Fellow (migrations/0050_collective_fellow.sql, switch collective_fellow): the effort badge "Usher" for 10
+ * people "Invited" (invite_requests crediting the member, inviteRequestCredit.js), and Collective Fellow I to IV for 5, 10,
+ * 20 and 50 people who "Became members" (referrals whose new member is a real person). No cap; kept once earned. The
+ * date earned is the day the count reached the level. The badge ids stay; the names live in the app's badges.json.
+ */
+export const FELLOW_LEVELS = Object.freeze({ fellow_starter: { invited: 10 }, collective_fellow_1: { joined: 5 },
+  collective_fellow_2: { joined: 10 }, collective_fellow_3: { joined: 20 }, collective_fellow_4: { joined: 50 } });
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: [message] }, status);
 /** private.module_on: a missing row means on. */
@@ -25,6 +35,10 @@ const moduleOn = async (env, id) => ((await env.DB.prepare('select enabled from 
 /** Luminary's own switch: a missing row means off, like the app's MODULES_OFF_BY_DEFAULT. */
 const luminaryOn = async (env) => (await env.DB.prepare("select enabled from community_modules where id = 'luminary_badge'").first())?.enabled === 1
   && (await gateOpen(env, 'luminary_badge'));
+
+/** Collective Fellow's own switch: a missing row means off. It folds under Badges (gateOpen). */
+const collectiveFellowOn = async (env) => (await env.DB.prepare("select enabled from community_modules where id = 'collective_fellow'").first())?.enabled === 1
+  && (await gateOpen(env, 'collective_fellow'));
 
 /** private.counts_as_person */
 async function countsAsPerson(env, id) {
@@ -36,9 +50,9 @@ const person = (col) => `exists (select 1 from profiles q where q.id = ${col} an
 
 /** private.badge_shown, for every badge at once: which badges' features are switched on. */
 async function shownBadges(env) {
-  const [connections, projects, memberProjects, challenges, events, score, luminary] = await Promise.all([
+  const [connections, projects, memberProjects, challenges, events, score, luminary, fellow] = await Promise.all([
     moduleOn(env, 'connections'), moduleOn(env, 'projects'), moduleOn(env, 'member_projects'), moduleOn(env, 'challenges'),
-    moduleOn(env, 'events'), moduleOn(env, 'member_score'), luminaryOn(env)]);
+    moduleOn(env, 'events'), moduleOn(env, 'member_score'), luminaryOn(env), collectiveFellowOn(env)]);
   const on = {
     first_connection: connections,
     first_project: projects && memberProjects,
@@ -46,6 +60,7 @@ async function shownBadges(env) {
     first_challenge_entry: challenges,
     first_event: events,
     luminary: luminary && score,
+    ...Object.fromEntries(Object.keys(FELLOW_LEVELS).map((b) => [b, fellow])),
   };
   return new Set(BADGES.filter((b) => on[b] ?? true));
 }
@@ -87,6 +102,15 @@ async function awardBadges(env, who) {
     first_event: await one(`select min(e.starts_at) as at from event_rsvps r join events e on e.id = r.event_id
       where r.profile_id = ?1 and r.status = 'going' and e.starts_at <= ?2 and e.trashed_at is null and coalesce(e.is_demo, 0) = 0`, nowIso()),
   };
+  // Collective Fellow: only while its switch is on, so nobody earns these while it's off.
+  if (await collectiveFellowOn(env)) {
+    for (const [badge, need] of Object.entries(FELLOW_LEVELS)) {
+      found[badge] = need.invited
+        ? await one('select created_at as at from invite_requests where referrer_id = ?1 order by created_at limit 1 offset ?2', need.invited - 1)
+        : await one(`select r.joined_at as at from referrals r where r.referrer_id = ?1 and ${person('r.referred_id')}
+            order by r.joined_at limit 1 offset ?2`, need.joined - 1);
+    }
+  }
   const add = Object.entries(found).filter(([, at]) => at);
   if (add.length) {
     await env.DB.batch(add.map(([badge, at]) => env.DB.prepare(

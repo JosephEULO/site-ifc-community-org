@@ -481,6 +481,18 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": "badges"
     },
     {
+      "id": "collective_fellow",
+      "label": "Collective Fellow badges",
+      "description": "Badges for bringing people in: Usher, an effort badge for 10 people Invited (sign-up cards sent through the member’s link), and Collective Fellow I, II, III and IV for 5, 10, 20 and 50 people who Became members. No cap; levels are kept once earned. Like Luminary, each shows in Your badges in grey with how to earn it until then, and tapping it opens a pop-up explaining it. Needs Badges on too. Starts off: while it’s off, nobody earns or sees them.",
+      "group": "people",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-COLLECTIVE-FELLOW",
+      "parent": "badges",
+      "gate": "badges"
+    },
+    {
       "id": "role_colors",
       "label": "Role colors",
       "description": "A solid color and short code for each group of filmmaking roles (Directors blue, Producers green, Actors yellow and so on), edited in Admin, Role colors. While it’s on, every member’s avatar gets an outline in their primary role’s color, gray for members with no role. Starts off.",
@@ -1439,6 +1451,18 @@ export const MODULE_CATALOG = Object.freeze({
       "code": "F-INVITE-REQUEST-CREDIT",
       "parent": "onboarding",
       "gate": "onboarding"
+    },
+    {
+      "id": "green_rooms",
+      "label": "Green Rooms",
+      "description": "When someone becomes a member through a member’s invite link, that member gets one Room of their own, “<name>’s Green Room”, and everyone who joins through their link is added to it, with a note saying whose room it is and that they can leave any time. The inviter hosts it like any Room host. It uses the Application only type: other members see it and ask to join; the host approves or declines, and a Super Admin can always manage it (audited). Rooms lists them under Green Rooms. Turning it on gives members invited before their room at once. Starts off: while it’s off, no Green Room is made and they are hidden.",
+      "group": "rooms_events",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-GREEN-ROOMS",
+      "parent": "core_spaces",
+      "gate": null
     },
     {
       "id": "turnstile",

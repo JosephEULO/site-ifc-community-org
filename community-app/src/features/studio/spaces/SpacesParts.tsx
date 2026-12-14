@@ -1,4 +1,5 @@
 import { keepAcrossVersions } from '@/core/query/keepAcrossVersions';
+import { useSpaceText } from '@/features/spaces/greenRoomText';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { useId, useRef, useState } from 'react';
@@ -101,6 +102,7 @@ export function SpaceCard({ space, layout = 'grid', featuredIds }: { space: DirS
   const featured = space.dir?.featuredRank != null;
   const topics = space.dir?.topics ?? [];
   const challenges = challengesLink(space);
+  const text = useSpaceText();
   if (layout === 'list') {
     return (
       <li>
@@ -110,8 +112,8 @@ export function SpaceCard({ space, layout = 'grid', featuredIds }: { space: DirS
             <LockBadge space={space} />
           </Link>
           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-            <h3 className="font-display text-xl leading-tight"><Link to={spacePath(space)} className="hover:text-tungsten">{space.name}</Link></h3>
-            <p className="line-clamp-2 text-sm text-text/85">{space.tagline}</p>
+            <h3 className="font-display text-xl leading-tight"><Link to={spacePath(space)} className="hover:text-tungsten">{text.title(space)}</Link></h3>
+            <p className="line-clamp-2 text-sm text-text/85">{text.tagline(space)}</p>
             {topics.length > 0 && <TopicPills topics={topics} name={space.name} />}
             <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
               <Faces space={space} />
@@ -133,8 +135,8 @@ export function SpaceCard({ space, layout = 'grid', featuredIds }: { space: DirS
           <LockBadge space={space} />
         </Link>
         <div className="flex flex-1 flex-col gap-2 p-4">
-          <h3 className="font-display text-xl leading-tight"><Link to={spacePath(space)} className="hover:text-tungsten">{space.name}</Link></h3>
-          <p className="line-clamp-2 text-sm text-text/85">{space.tagline}</p>
+          <h3 className="font-display text-xl leading-tight"><Link to={spacePath(space)} className="hover:text-tungsten">{text.title(space)}</Link></h3>
+          <p className="line-clamp-2 text-sm text-text/85">{text.tagline(space)}</p>
           {topics.length > 0 && <TopicPills topics={topics.slice(0, 3)} name={space.name} />}
           <div className="mt-auto flex flex-col gap-2 pt-2">
             <Faces space={space} />

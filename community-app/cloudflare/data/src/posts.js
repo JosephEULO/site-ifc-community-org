@@ -104,8 +104,11 @@ export async function spaceRows(env, ids) {
     byIds(env, 'select space_id, profile_id from space_moderators where space_id in ({ids})', ids),
     byIds(env, 'select space_id, module_id, enabled from space_modules where space_id in ({ids})', ids),
   ]);
+  // Green Rooms (greenRooms.js): the host's name, for the room's localized title in the app.
+  const hostIds = [...new Set(spaces.map((s) => s.green_room_of).filter(Boolean))];
+  const hostNames = new Map(hostIds.length ? (await byIds(env, 'select id, display_name from profiles where id in ({ids})', hostIds)).map((p) => [p.id, p.display_name]) : []);
   return new Map(spaces.map((s) => [s.id, {
-    ...s, cover: parse(s.cover), icon: parse(s.icon), topics: parse(s.topics), show_avatar: s.show_avatar === 1, is_demo: s.is_demo === 1,
+    ...s, ...(s.green_room_of ? { green_room_host_name: hostNames.get(s.green_room_of) ?? null } : {}), cover: parse(s.cover), icon: parse(s.icon), topics: parse(s.topics), show_avatar: s.show_avatar === 1, is_demo: s.is_demo === 1,
     space_moderators: mods.filter((m) => m.space_id === s.id).map((m) => ({ profile_id: m.profile_id })),
     space_modules: modules.filter((m) => m.space_id === s.id).map((m) => ({ module_id: m.module_id, enabled: m.enabled === 1 })),
   }]));

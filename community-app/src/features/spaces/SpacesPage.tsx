@@ -3,13 +3,14 @@ import { useQuery } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { getSpaces, spaceMemberCount } from '@/core/api';
+import { getSpaces, isModuleOn, spaceMemberCount } from '@/core/api';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { formatCount } from '@/core/format';
 import type { Space } from '@/core/types';
 import { Card, EmptyState, Icon, PageHeader, Pill, Reveal, Skeleton, Still } from '@/design-system';
 import { JoinButton } from './JoinButton';
+import { useSpaceText } from './greenRoomText';
 import { t as tr, useT } from '@/core/i18n';
 
 const VISIBILITIES = ['public', 'members', 'private', 'application'] as const satisfies readonly Space['visibility'][];
@@ -33,8 +34,8 @@ export function spacePath(space: Space) {
   return space.slug === 'lab' ? '/lab' : `/spaces/${space.slug}`;
 }
 
-type Filter = 'all' | 'mine' | Space['visibility'];
-const filters: { id: Filter }[] = [{ id: 'all' }, { id: 'mine' }, { id: 'public' }, { id: 'members' }, { id: 'application' }, { id: 'private' }];
+type Filter = 'all' | 'mine' | Space['visibility'] | 'green_rooms';
+const filters: { id: Filter }[] = [{ id: 'all' }, { id: 'mine' }, { id: 'public' }, { id: 'members' }, { id: 'application' }, { id: 'private' }, { id: 'green_rooms' }];
 
 export function SpacesPage() {
   const { viewer, account } = useViewer();
@@ -46,9 +47,13 @@ export function SpacesPage() {
   const shown = (data ?? []).filter((s) => {
     if (filter === 'all') return true;
     if (filter === 'mine') return viewer.spaceIds.includes(s.id);
-    return s.visibility === filter;
+    // Green Rooms are grouped under their own filter (switch green_rooms), not with the Lab's applications.
+    if (filter === 'green_rooms') return Boolean(s.greenRoom);
+    return s.visibility === filter && !s.greenRoom;
   });
-  const available = filters.filter((f) => (f.id !== 'mine' || viewer.member) && (f.id !== 'private' || (data ?? []).some((s) => s.visibility === 'private')));
+  const available = filters.filter((f) => (f.id !== 'mine' || viewer.member) && (f.id !== 'private' || (data ?? []).some((s) => s.visibility === 'private'))
+    && (f.id !== 'green_rooms' || (isModuleOn('green_rooms') && (data ?? []).some((s) => s.greenRoom))));
+  const text = useSpaceText();
 
   return (
     <div>
@@ -79,7 +84,7 @@ export function SpacesPage() {
             <li key={space.id}>
               <Reveal index={i} className="h-full">
                 <Card className="group flex h-full flex-col overflow-hidden transition duration-300 ease-[var(--ease-cine)] hover:border-muted/40">
-                  <Link to={spacePath(space)} className="block" aria-label={space.name}>
+                  <Link to={spacePath(space)} className="block" aria-label={text.title(space)}>
                     <Still still={space.cover} className="h-40 transition duration-500 group-hover:brightness-110" />
                   </Link>
                   <div className="flex flex-1 flex-col p-5">
@@ -88,9 +93,9 @@ export function SpacesPage() {
                       {joined && <Pill tone="tungsten">{t('SpacesPage.joined')}</Pill>}
                     </div>
                     <h2 className="mt-3 font-display text-3xl leading-tight">
-                      <Link to={spacePath(space)} className="transition group-hover:text-tungsten">{space.name}</Link>
+                      <Link to={spacePath(space)} className="transition group-hover:text-tungsten">{text.title(space)}</Link>
                     </h2>
-                    <p className="mt-1 text-sm text-muted">{space.tagline}</p>
+                    <p className="mt-1 text-sm text-muted">{text.tagline(space)}</p>
                     <div className="mt-auto flex items-end justify-between gap-3 pt-5">
                       <p className="text-xs text-muted">{t('SpacesPage.members', { count: spaceMemberCount(space), n: formatCount(spaceMemberCount(space)) })}</p>
                       <JoinButton space={space} compact />

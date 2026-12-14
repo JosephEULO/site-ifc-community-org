@@ -41,6 +41,11 @@ export function notificationText(n: AppNotification): string {
     case 'space_invite': return n.detail ? t('spaceInvite', { who, space: n.detail }) : t('spaceInviteASpace', { who });
     case 'space_request': return n.detail ? t('spaceRequestNamed', { who, name: n.detail }) : t('spaceRequest', { who });
     case 'space_request_answer': return n.detail === 'approved' ? t('spaceRequestApproved') : t('spaceRequestDeclined');
+    // Green Rooms: the room's name is the host's, so it's told in the reader's language.
+    case 'green_room_made': return t('greenRoomMade');
+    case 'green_room_added': return t('greenRoomAdded', { name: n.detail ?? who });
+    case 'green_room_request': return t('greenRoomRequest', { who });
+    case 'green_room_answer': return n.detail === 'accepted' ? t('greenRoomAccepted', { who }) : t('greenRoomDeclined', { who });
     case 'connection_request': return t('connectionRequest', { who });
     case 'connection_accepted': return t('connectionAccepted', { who });
     case 'usage_alert': return n.detail ? t('usageAlertDetail', { detail: n.detail }) : t('usageAlert');

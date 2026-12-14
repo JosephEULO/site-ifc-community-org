@@ -76,7 +76,8 @@
       "all": "Todos los tipos",
       "public": "Abierta",
       "members": "Solo miembros",
-      "private": "Privada"
+      "private": "Privada",
+      "green_rooms": "Green Rooms"
     },
     "photoLabel": "Encabezado de Salas",
     "title": "Salas",

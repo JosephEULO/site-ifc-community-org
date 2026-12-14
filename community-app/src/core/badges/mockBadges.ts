@@ -9,7 +9,8 @@ import { getMyConnections } from '../connections/mockConnections';
 import { getMyMemberScore } from '../memberScore/mockMemberScore';
 import type { WriteResult } from '../profile/schema';
 import type { Viewer } from '../types';
-import { BADGE_IDS, type BadgeId, type MyBadge, type PinnedBadge } from './types';
+import { demoInviteRequests, demoReferrals } from '../billing/mockBilling';
+import { BADGE_IDS, FELLOW_NEEDS, isFellowBadge, type BadgeId, type MyBadge, type PinnedBadge } from './types';
 
 /** member id -> badge -> when it was earned and whether it's pinned. Earned badges are kept, as on the live site. */
 let kept = new Map<string, Map<BadgeId, { earnedAt: string; pinned: boolean }>>();
@@ -24,7 +25,7 @@ const shown = (id: BadgeId) => {
     case 'first_challenge_entry': return on('challenges');
     case 'first_event': return on('events');
     case 'luminary': return on('luminary_badge') && on('member_score');
-    default: return true;
+    default: return isFellowBadge(id) ? on('collective_fellow') : true;
   }
 };
 const person = (id: string) => { const m = getMemberById(id); return Boolean(m && !m.isDemo && !m.isAi && !m.deletedAt); };
@@ -51,6 +52,15 @@ async function award(memberId: string) {
   // Luminary: the first time the SparkScore is 100, only while its switch and the SparkScore are both on (0027).
   if (!mine.has('luminary') && on('luminary_badge') && on('member_score') && (await getMyMemberScore(viewer))?.score === 100) {
     found.luminary = new Date().toISOString();
+  }
+  // Collective Fellow: only while its switch is on. The date is when the count reached the level.
+  if (on('collective_fellow')) {
+    const sorted = (xs: string[]) => xs.sort((a, b) => Date.parse(a) - Date.parse(b));
+    const invited = sorted(demoInviteRequests().filter((r) => r.referrerId === memberId).map((r) => r.at));
+    const joined = sorted(demoReferrals().filter((r) => r.referrerId === memberId && person(r.referredId)).map((r) => r.joinedAt));
+    for (const [id, need] of Object.entries(FELLOW_NEEDS) as [BadgeId, { invited?: number; joined?: number }][]) {
+      found[id] = need.invited ? invited[need.invited - 1] ?? null : joined[(need.joined ?? 1) - 1] ?? null;
+    }
   }
   for (const id of BADGE_IDS) { const at = found[id]; if (at && !mine.has(id)) mine.set(id, { earnedAt: at, pinned: false }); }
   kept.set(memberId, mine);

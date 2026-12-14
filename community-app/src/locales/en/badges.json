@@ -19,6 +19,11 @@
     "joined_crew": "Crew Member",
     "first_challenge_entry": "In the Running",
     "first_event": "Front Row",
+    "fellow_starter": "Usher",
+    "collective_fellow_1": "Collective Fellow I",
+    "collective_fellow_2": "Collective Fellow II",
+    "collective_fellow_3": "Collective Fellow III",
+    "collective_fellow_4": "Collective Fellow IV",
     "luminary": "Luminary"
   },
   "how": {
@@ -30,6 +35,11 @@
     "joined_crew": "Join someone else’s project team.",
     "first_challenge_entry": "Enter your first Challenge.",
     "first_event": "Go to your first event.",
+    "fellow_starter": "Have 10 people send the sign-up card through your invite link.",
+    "collective_fellow_1": "Bring in 5 people who become members through your invite link.",
+    "collective_fellow_2": "Bring in 10 people who become members through your invite link.",
+    "collective_fellow_3": "Bring in 20 people who become members through your invite link.",
+    "collective_fellow_4": "Bring in 50 people who become members through your invite link.",
     "luminary": "Reach a SparkScore of 100."
   },
   "luminary": {
@@ -44,5 +54,12 @@
     "keepTheirs": "It stays even if the score dips later.",
     "open": "About the {{badge}} badge",
     "close": "Close"
+  },
+  "fellow": {
+    "eyebrow": "Collective Fellow",
+    "whatStarter": "For showing people the way in: ten people asked to join through your invite.",
+    "whatLevel": "For growing the Collective: people who became members because you invited them.",
+    "keep": "It stays once it’s yours, and each level is kept as you go higher.",
+    "keepTheirs": "It stays once earned."
   }
 }

@@ -15,6 +15,7 @@
 //     York, queue_weekly_digest.
 //   * community-guide: guides.js runGuideJobs, every 10 minutes (Supabase planned every 15).
 //   * front-site-signups: frontSiteSync.js, every 10 minutes: copies new front-site sign-up cards (FRONT_DB) into onboarding_signups.
+//   * green-rooms: greenRooms.js, every 10 minutes: the Green Rooms backfill, only while the green_rooms switch is on.
 //   * listing-archive: listings.js runListingArchive, daily with daily-upkeep: archives casting calls and jobs closed 90
 //     days ago or more, only while the listing_archive switch is on (not gated by DAILY_UPKEEP; it removes nothing).
 //   * onboarding-invite and onboarding-signup: the Super Admin's INVITE button (with public.onboarding_invite_link and
@@ -56,6 +57,7 @@ import { intakeCard } from './onboarding.js';
 import { outreachRoutes } from './outreach.js';
 import { syncFrontSiteSignups } from './frontSiteSync.js';
 import { recordPendingInviteRequests } from './inviteRequestCredit.js';
+import { runGreenRoomsBackfill } from './greenRooms.js';
 import { runMediaBackup, checkMediaBackup } from './mediaBackup.js';
 import { runListingArchive } from './listings.js';
 import { runChapterRoles } from './chapterRoles.js';
@@ -1996,7 +1998,8 @@ export const JOBS = {
   '* * * * *': ['send-emails', 'send-push'],
   // media-backup: the nightly incremental copy of ifc-media-prod into ifc-media-backup (starts 07:40 UTC, continues on
   // later ticks if one call does not finish it); media-backup-check: one email when it is more than 26 hours old.
-  '*/10 * * * *': ['send-newsletter', 'community-guide', 'front-site-signups', 'backup-check', 'media-backup', 'media-backup-check'],
+  // green-rooms: greenRooms.js runGreenRoomsBackfill, the referrals not yet in their inviter's Green Room (switch green_rooms).
+  '*/10 * * * *': ['send-newsletter', 'community-guide', 'front-site-signups', 'backup-check', 'media-backup', 'media-backup-check', 'green-rooms'],
   '0 9 * * *': ['daily-upkeep', 'listing-archive', 'chapter-roles', 'chapter-meetups'],
   '37 7 * * *': ['backup-dispatch'],
 };
@@ -2018,6 +2021,8 @@ const RUNNERS = {
   'backup-check': (env, at) => checkBackups(env, at),
   'media-backup': (env, at) => runMediaBackup(env, at),
   'media-backup-check': (env, at) => checkMediaBackup(env, at, { queueEmailStatement }),
+  // Does nothing while the switch is off; answers counts only.
+  'green-rooms': async (env) => json(await runGreenRoomsBackfill(env)),
 };
 
 /**

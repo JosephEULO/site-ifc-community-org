@@ -13,6 +13,7 @@ import { viewerOf, looksAfterSpace, spaceRows, authorCards, byIds } from '../pos
 import { canEditProfile } from './members.js';
 import { pushForNotificationStatements } from '../push.js';
 import { gateOpen } from '../modules.js';
+import { greenRoomHidden } from './greenRooms.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -32,6 +33,8 @@ const liveSpace = (env, id) => env.DB.prepare('select * from spaces where id = ?
 /** private.can_see_space, with the demo and trash rules on spaces. */
 async function canSeeSpace(env, v, s) {
   if (!s || s.trashed_at || (s.is_demo === 1 && !v.demo)) return false;
+  // Green Rooms (greenRooms.js) show only while their switch is on, except to the Super Admin.
+  if (await greenRoomHidden(env, v, s)) return false;
   return s.visibility !== 'private' || v.superAdmin || looksAfterSpace(v, s.id) || (await isMember(env, v, s.id));
 }
 
@@ -109,6 +112,7 @@ async function leaveSpace({ env, actor, params }) {
     const v = await viewerOf(env, actor);
     const s = isId(params.id) ? await liveSpace(env, params.id) : null;
     if (!s) refuse('Space not found.');
+    if (s.green_room_of && s.green_room_of === v.id) refuse('You host this Green Room, so you stay in it.');
     const r = s.kind === 'lounge' || s.kind === 'lab' ? { meta: { changes: 0 } }
       : await env.DB.prepare('delete from space_members where space_id = ?1 and profile_id = ?2').bind(s.id, v.id).run();
     if (!r.meta.changes) refuse('Everyone in the Collective is part of the Lounge.');

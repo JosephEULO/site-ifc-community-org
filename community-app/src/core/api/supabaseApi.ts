@@ -75,6 +75,8 @@ export interface SpaceRow {
   space_members?: { count: number }[];
   /** Room features (Cloudflare only, migration 0025). */
   welcome_body?: string | null; job_departments?: string | string[] | null;
+  /** Green Rooms (Cloudflare only, migration 0049): whose room it is, and their name. */
+  green_room_of?: string | null; green_room_host_name?: string | null;
 }
 export interface MentionRow { profile_id: string; comment_id: string | null; removed_at: string | null; profile?: { handle: string } | null }
 export interface CommentRow { id: string; author_id: string; body: string; created_at: string; edited_at: string | null; hidden_at: string | null; author?: ProfileCardRow | null; reactions?: { profile_id: string; kind: ReactionKey }[] }
@@ -160,6 +162,7 @@ export function toSpace(r: SpaceRow): Space {
     ...(r.show_avatar === false ? { showAvatar: false } : {}),
     ...(r.welcome_body !== undefined ? { welcomeBody: r.welcome_body } : {}),
     ...(r.job_departments !== undefined ? { jobDepartments: departmentList(r.job_departments) } : {}),
+    ...(r.green_room_of ? { greenRoom: { hostId: r.green_room_of, hostName: r.green_room_host_name ?? '' } } : {}),
   };
 }
 
