@@ -1,4 +1,4 @@
-# Production releases on Cloudflare Workers Builds
+# Staging and production releases on Cloudflare Workers Builds
 
 Since 2026-12-13, production releases run on Cloudflare Workers Builds, not GitHub Actions. The reason is that the
 account's free GitHub Actions minutes ran out, and Workers Builds has its own free build minutes.
@@ -8,6 +8,10 @@ account's free GitHub Actions minutes ran out, and Workers Builds has its own fr
 - No build applies a D1 migration. Migrations are applied by hand, before the release.
 
 `.github/workflows/deploy-production.yml` stays as the fallback, for when Cloudflare builds are unavailable.
+
+**Since 2026-12-14 every release goes to staging first.** Release a sha to staging, smoke-test it there, then release
+the same sha to production. Staging is built by the same script with its own `*-staging` steps; see
+"Staging" at the end of this file.
 
 ## What runs where
 
@@ -167,3 +171,146 @@ The `ifc-media-prod` build is the long one: app install, types, the full app tes
 
   This is a small change to `cf-build.sh`, and it is not made yet.
 - **Last resort,** while Actions minutes remain: dispatch `deploy-production.yml` with `run_tests` on.
+
+## Staging
+
+Staging is a full copy of the stack that never touches production and can never send anything to anyone. It runs
+the same `cf-build.sh` steps as production, with `-staging` added, so a sha that passed staging is released to
+production unchanged.
+
+### The release flow: one sha, staging first
+
+1. **Pick the sha** on `main` whose PR checks passed (as in step 1 of the production runbook). Apply any new D1
+   migration to `ifc-community-staging-demo` by hand first:
+   `npx wrangler d1 migrations apply ifc-community-staging-demo --remote --env staging` (in `cloudflare/data`).
+2. **Release it to staging:** the production runbook's steps 2 to 5, with the staging Workers
+   (`ifc-data-staging`, then `ifc-media-staging`) and the same `$SHA`.
+3. **Smoke-test staging** (below). Stop here if anything fails; production is untouched.
+4. **Apply the same migration to production** by hand, as before.
+5. **Release the same `$SHA` to production:** the production runbook, unchanged.
+
+### What staging uses, and what it never uses
+
+| | Staging | Production |
+| --- | --- | --- |
+| Data Worker | `ifc-data-staging` (`--env staging`) at `api-staging.theindiefilmcollective.org` | `ifc-data-prod` |
+| Media Worker | `ifc-media-staging` (top level of `cloudflare/media/wrangler.jsonc`) at `media-staging.theindiefilmcollective.org` | `ifc-media-prod` |
+| D1 | `ifc-community-staging-demo`: **demo rows only** (new, see "Staging data") | `ifc-community-prod` |
+| R2 | `ifc-media-staging` | `ifc-media-prod` |
+| Pages | `ifc-staging` at `staging.theindiefilmcollective.org` | `ifc-community-prod` |
+| Secrets | its own `AUTH_SECRET` and `MEDIA_SIGNING_KEY`, made once by the first staging release | its own |
+| Front-site DB (`FRONT_DB`) | **not bound** | `ifc-front-site` |
+| Email binding, crons | **none** | yes |
+| `OUTBOUND` | `off`: email, push, AI and payment keys are stripped before any handler runs | not set |
+| Sign-in codes | for `@staging.test` addresses only, written to the Worker log | sent by email |
+
+`scripts/release/check-staging.mjs` runs first in every staging step and refuses the release if the staging config
+names any production Worker, database, bucket, Pages project or host, binds more than its own D1 and bucket, turns
+`OUTBOUND` on, adds an email binding or a cron, or allows an origin other than the staging site. It also refuses while
+the staging D1 id is still the placeholder. The production steps never run it and are unchanged. The test
+`cloudflare/data/test/staging-config.test.mjs` checks the same rules, and that a real staging Worker sends nothing.
+
+**`ifc-community-staging` is not staging's database any more.** It holds the real pre-cutover member data, is frozen
+for the rollback window, is backed up nightly and is the source of `restore-d1-production.yml`. Nothing in this repo
+binds it or writes to it now: `cloudflare-data-staging.yml` (which loaded Supabase member rows into it) is retired,
+and `tools/move-data/move.mjs load-remote` loads only into `ifc-community-dev`. The nightly backup still exports it by
+name, unchanged.
+
+### Staging data: demo only
+
+Staging never gets a copy of production, scrubbed or not. Scrubbing is easy to get wrong (free-text bios, messages,
+file names and uploads all carry personal data), and staging does not need real data to test a release. It gets:
+
+1. **The reference rows** every database has (roles, departments, the Lounge and the Lab, tiers, resource
+   categories), from `tools/seed-reference`.
+2. **Three made-up testers** from `cloudflare/data/staging/staging-testers.sql`: `admin@staging.test` (Super Admin),
+   `member@staging.test` and `talent@staging.test`. `.test` is a reserved domain that can never receive mail.
+3. **Whatever the testers make** while smoke-testing: posts, uploads, Spaces. That is the demo content.
+
+**One-time setup (the owner, on Cloudflare):**
+
+```bash
+cd community-app/cloudflare/data
+npx wrangler d1 create ifc-community-staging-demo
+# Paste the new database_id into env.staging.d1_databases in wrangler.jsonc (replacing the 0000... placeholder)
+# and merge that change; the staging release refuses while the placeholder is there.
+npx wrangler d1 migrations apply ifc-community-staging-demo --remote --env staging
+node tools/seed-reference/seed.mjs load --database ifc-community-staging-demo --confirm ifc-community-staging-demo
+npx wrangler d1 execute ifc-community-staging-demo --remote --env staging --file staging/staging-testers.sql
+```
+
+To start over, delete and recreate the database and run the setup again. Nothing in it is worth keeping.
+
+**Signing in on staging:** enter a tester's address on `staging.theindiefilmcollective.org`, then read the code from
+the Worker log: `npx wrangler tail ifc-data-staging --format pretty` (in `cloudflare/data`). Any other address gets
+`email_not_set_up` and nothing is sent. The staging build switches Google and Facebook off, so their buttons say "coming soon".
+
+### One-time Cloudflare setup (the owner)
+
+Nothing below is done by this PR; it changes no Cloudflare setting.
+
+1. **Create the demo D1** and load it (above).
+2. **Clean the staging Workers' secrets.** List them with `npx wrangler secret list --env staging` (data) and
+   `npx wrangler secret list` (media). Delete every sending or provider key left from before the cutover (Brevo,
+   Resend, push, AI, payment keys): `npx wrangler secret delete <NAME> --env staging`. The guard strips them anyway, but
+   staging should not hold them. Keep `AUTH_SECRET` and `MEDIA_SIGNING_KEY` only if they are not the production values;
+   if in doubt, delete them and the first staging release makes new ones.
+3. **Lift the pause.** The staging data Worker was paused at cutover. The first staging release deploys it again, with
+   no crons and `MAINTENANCE_MODE` off.
+4. **Custom domains.** `api-staging.theindiefilmcollective.org` is already the data Worker's route.
+   `media-staging.theindiefilmcollective.org` is new on the media Worker (a custom domain, made on its first staging
+   release, which needs the build token's DNS Edit). `staging.theindiefilmcollective.org` goes on the Pages project
+   (step 5).
+5. **Repoint the Pages project `ifc-staging`.** It is Git-connected to the old repository
+   (`Maple-Indie-Film-Lab-Indie-Film-Collective-`, production branch `feature/rough-cuts-insight`). A Git-connected
+   project cannot be turned into a Direct Upload project, but it still accepts `wrangler pages deploy`. So:
+   1. Pages → `ifc-staging` → Settings → Builds & deployments: turn **off** automatic production deployments, and set
+      preview deployments to **None**. The old repository then deploys nothing.
+   2. Set the **production branch to `main`**, so `wrangler pages deploy --branch main` (what `app-deploy-staging`
+      runs) is a production deployment of the project and is served on its custom domain.
+   3. Custom domains → add `staging.theindiefilmcollective.org`.
+   4. Optional, later: disconnect the old repository. If Cloudflare then insists on a new project, create a Direct
+      Upload project with the same name after deleting the old one.
+   From then on the site is deployed only by the `ifc-media-staging` build.
+6. **Workers Builds for the two staging Workers**, the same as production's build settings except:
+
+   | Setting | `ifc-data-staging` | `ifc-media-staging` |
+   | --- | --- | --- |
+   | Build command | `bash scripts/release/cf-build.sh data-check-staging` | `bash scripts/release/cf-build.sh app-check-staging` |
+   | Deploy command | `bash scripts/release/cf-build.sh data-deploy-staging` | `bash scripts/release/cf-build.sh app-deploy-staging` |
+   | Production branch | `release/staging` (does not exist; nobody pushes to it) | `release/staging` |
+   | Preview builds | off | off |
+
+   **Build token:** the same permissions as production's build token. A token limited to the staging Workers and the
+   `ifc-staging` Pages project is better if your plan allows per-resource limits; Workers and Pages permissions are
+   account-wide otherwise, which is why `check-staging.mjs` refuses any production name in the staging config.
+7. **Build minutes.** A staging release costs the same as a production one, about 30 minutes, so a release through
+   both is about 60. That leaves room for about 50 full releases a month on the free 3,000 minutes.
+
+### Smoke test for staging
+
+`smoke-production.sh` checks production's own bundle and origins, so it does not fit staging as it is. After a
+staging release, check by hand (about two minutes):
+
+```bash
+curl -s https://api-staging.theindiefilmcollective.org/health          # {"ok":true...}
+curl -s https://api-staging.theindiefilmcollective.org/maintenance     # "read_only":false
+curl -s -o /dev/null -w '%{http_code}\n' -X POST https://api-staging.theindiefilmcollective.org/auth/passkeys/add/start  # 401
+curl -s -o /dev/null -w '%{http_code}\n' https://media-staging.theindiefilmcollective.org/   # answers (not 5xx)
+curl -s $H "$CF/pages/projects/ifc-staging/deployments?per_page=1" | jq '.result[0].deployment_trigger.metadata.commit_hash'  # your sha
+```
+
+Then in a browser on `staging.theindiefilmcollective.org`: sign in as `member@staging.test` (code from the log), open
+the Lounge, write a post, upload a picture, and sign in as `admin@staging.test` to open the admin area. Nothing should
+reach any real inbox, phone or payment account; if a feature needs a sending key it shows that it is not set up.
+
+### Roll back staging
+
+The same as production, with the staging names: `npx wrangler rollback --env staging` (data), `npx wrangler rollback`
+(media, top level), and the Pages rollback API on `ifc-staging`. Or release the previous sha again.
+
+### Note on the old rollback path
+
+Before this change, rolling back the cutover meant pointing the app at the staging data Worker again, with its crons
+restored. Staging now runs on demo data, so that path is gone. The data rollback through the nightly backups of
+`ifc-community-staging` (and `restore-d1-production.yml`) is unchanged.

@@ -34,9 +34,9 @@ Any other value, or none, changes nothing. Turning it off resumes everything; qu
 ## The data move from Supabase (tools/move-data)
 
 - `migrations/0006_full_schema.sql`: every Supabase table in D1 (153 new, plus missing columns on the 5 above).
-- `tools/move-data/move.mjs`: `export` (reads Supabase with the service key from the environment, read only), `build` (D1 statements), `load-local` (dry run into a throwaway local D1: counts and links), `load-remote` (named database only, `--confirm` with the same name, restore point first, refuses a database that already has members). Reports hold counts only.
+- `tools/move-data/move.mjs`: `export` (reads Supabase with the service key from the environment, read only), `build` (D1 statements), `load-local` (dry run into a throwaway local D1: counts and links), `load-remote` (ifc-community-dev only since 2026-12-14, `--confirm` with the same name, restore point first, refuses a database that already has members). Reports hold counts only.
 - `tools/move-data/synthetic.mjs`: made-up rows for every table, for rehearsals without member data.
-- `.github/workflows/cloudflare-data-staging.yml`: staging steps, each run only by pushing this commit to its own `run/` branch (see the file's header).
+- Staging: retired `cloudflare-data-staging.yml` on 2026-12-14. Staging now releases like production through `scripts/release/cf-build.sh` (`*-staging` steps) onto the demo database `ifc-community-staging-demo`; see `scripts/release/RELEASE.md`.
 - `npm test` runs all of it, 30 tests.
 
 - `tools/seed-reference/`: loads Supabase's built-in rows (role categories, departments, roles, the Lounge and the Lab, tiers, resource categories) into a fresh dev database only; a database that gets a data move must not be seeded. Module switches come from migration 0007.

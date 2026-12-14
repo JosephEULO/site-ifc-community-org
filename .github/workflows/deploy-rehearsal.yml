@@ -14,7 +14,7 @@
 # import or d1 execute step (the copy is loaded by restore-d1-rehearsal.yml and prepared by prepare-d1-rehearsal.yml).
 #
 # Secrets: the repository's CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID, read through the "staging" environment as
-# cloudflare-media.yml and cloudflare-data-staging.yml read them (that environment's reviewers gate the run). The token
+# cloudflare-media.yml reads them (cloudflare-data-staging.yml read them too until it was retired on 2026-12-14) (that environment's reviewers gate the run). The token
 # is the "Edit Cloudflare Workers" template plus Cloudflare Images Edit; it has no Pages permission, which is why the
 # site is a Worker with static assets and not a Pages project. Nothing here deploys anything but the three rehearsal
 # Workers (test/rehearsal-config.test.mjs checks every deploy line).

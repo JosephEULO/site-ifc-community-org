@@ -4,7 +4,10 @@
 //   node tools/move-data/move.mjs export --out <dir>                 read every table from Supabase (read only)
 //   node tools/move-data/move.mjs build  --out <dir>                 translate the rows and write the SQL files
 //   node tools/move-data/move.mjs load-local  --out <dir>            dry run: load into a local D1, check counts
-//   node tools/move-data/move.mjs load-remote --out <dir> --database ifc-community-staging --confirm ifc-community-staging
+//   node tools/move-data/move.mjs load-remote --out <dir> --database ifc-community-dev --confirm ifc-community-dev
+//
+// load-remote no longer loads ifc-community-staging (2026-12-14): that database is frozen for the rollback window, and
+// the staging Worker now runs on the demo database ifc-community-staging-demo, which never holds member data.
 //
 // export needs SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in the environment (GitHub secret, never typed in chat).
 // load-remote needs CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID. Supabase is only ever read.
@@ -162,8 +165,9 @@ function wrangler(argv, input) {
 async function loadRemote() {
   const database = opt('database');
   if (!database || opt('confirm') !== database) throw new Error('give --database <name> and --confirm <same name>');
-  if (!/^ifc-community-(dev|staging)$/.test(database)) throw new Error('only ifc-community-dev or ifc-community-staging');
-  const envArgs = database.endsWith('staging') ? ['--env', 'staging'] : ['--env', '']; // --env "" = the top level (dev)
+  // Member rows only ever go to dev. Staging is demo data only (scripts/release/RELEASE.md, "Staging data").
+  if (database !== 'ifc-community-dev') throw new Error('only ifc-community-dev: staging holds demo data only, never member rows');
+  const envArgs = ['--env', '']; // --env "" = the top level (dev)
   const q = (sql) => JSON.parse(wrangler(['d1', 'execute', database, '--remote', '--json', ...envArgs, '--command', sql]))[0].results;
   // Refuse to load twice: the move only goes into an empty community.
   const existing = q('select count(*) as n from profiles')[0].n;
