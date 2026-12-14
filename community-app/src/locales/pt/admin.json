@@ -584,6 +584,10 @@
       "label": "Página do Indie Film Lab: novo visual",
       "description": "A página cinematográfica do Indie Film Lab do seu mockup: um grande banner com foto, cartões com imagem para as prévias, citações de membros sobre fotos e uma faixa de discussões bloqueada, sempre escura. O mesmo fluxo de candidatura, links de convite e discussões só para membros. Desligado: o layout atual. Começa desligado; você pode testar antes em /lab?look=new."
     },
+    "email_template_v2": {
+      "label": "Layout de e-mail com a marca",
+      "description": "Todos os e-mails que o site envia (o resumo semanal, as notas do guia da comunidade, os e-mails do Lab e da assinatura, os alertas da equipe, os convites, o código de acesso e a newsletter) usam o mesmo layout: o logo do Indie Film Collective sobre uma faixa escura, as cores e as fontes do site, um título claro, cartões de eventos e publicações com a data, o local e um botão, e um rodapé com os links para cancelar a inscrição e para as configurações de e-mail. Tem 600px de largura para caber no celular, tem versão só texto e mantém as cores no modo escuro. As palavras continuam as mesmas. Desligado: os e-mails atuais. Começa desligado."
+    },
     "mobile_layout_v2": {
       "label": "Layout consistente no celular e no tablet",
       "description": "No celular e no iPad mini, todas as páginas seguem as mesmas regras: um só tamanho de título (32px no celular, 40px no iPad, 48px no computador); cabeçalhos com foto de no máximo 220px no celular e 300px no iPad, sem blocos de imagem vazios; fileiras de filtros e abas em uma só linha que desliza para o lado; três alturas de botão (36, 44 e 52px); tudo o que se toca tem pelo menos 44 pontos; o botão do chat não cobre a página e some em Mensagens e enquanto você digita; duas colunas e uma coluna de leitura centralizada no iPad mini em pé; e o cartão Ao vivo vira uma faixa fina em todas as páginas menos a Início. Os temas claro e escuro, e suas cores, continuam iguais. Desligado: o layout atual. Começa desligado."

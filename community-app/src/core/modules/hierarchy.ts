@@ -66,7 +66,7 @@ export const HIERARCHY: Record<CommunityModuleId, Entry> = {
   // Apps: satellite sites
   front_site: a(), app_festivals: a(), app_member_cards: a(), app_studio: a(), app_indiemdb: a(),
   // Lab: experiments and new looks
-  grouped_menu: l(), lab_page_look: l(), admin_overview_look: l(), mobile_layout_v2: l(), film_icons: l(), logo_hover: l(),
+  grouped_menu: l(), lab_page_look: l(), admin_overview_look: l(), mobile_layout_v2: l(), email_template_v2: l(), film_icons: l(), logo_hover: l(),
   cinematic_event_page: l('events'), event_cards: l('events'), events_one_line_filters: l('events'), guest_preview: l(),
 };
 
