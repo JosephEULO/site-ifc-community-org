@@ -24,7 +24,8 @@ import { useSpaceText } from './greenRoomText';
 import { DiscussionsPanel } from '../community/Discussions';
 import { SpaceLive } from '../live/SpaceLive';
 import { SpaceMeetings } from '../live/SpaceMeetings';
-import { visibilityLabel, visibilityExplainer } from './SpacesPage';
+import { spaceKindLabel, visibilityExplainer } from './SpacesPage';
+import { GreenRoomCover, showsGreenRoomCover } from './GreenRoomCover';
 import { pickMembers, useMembersById } from '@/core/members/useMembersById';
 import { useT } from '@/core/i18n';
 import { RoomMembers } from './RoomMembers';
@@ -71,7 +72,7 @@ export function SpacePage() {
   }
 
   const { space, canParticipate, posts } = data;
-  const vis = visibilityLabel[space.visibility];
+  const vis = spaceKindLabel(space);
   const activityOn = spaceModuleOn(space, 'activity');
   const canSeePosts = activityOn && (canParticipate || space.visibility === 'public' || isSpaceInsider(viewer, space));
   // Tabs the super-admin switched off disappear (their data is kept).
@@ -102,6 +103,7 @@ export function SpacePage() {
   return (
     <div className="flex flex-col gap-8">
       <HeroBanner banner={space.cover} shade={space.cover.shade ?? DEFAULT_BANNER_SHADE} hero={space.hero} label={space.name} showAdminNotes={isSuperAdmin(viewer)} className="w-full border border-line">
+        {showsGreenRoomCover(space) && <GreenRoomCover />}
         {/* Same height as the Indie Film Lab banner (Joey, 2026-11-29). */}
         <div className={clsx('relative z-10 flex flex-col justify-end gap-3 p-6 sm:p-10', PAGE_BANNER_HEIGHT)}>
           <div className="flex flex-wrap items-center gap-3">

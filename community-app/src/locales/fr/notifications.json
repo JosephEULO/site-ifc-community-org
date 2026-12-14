@@ -98,7 +98,7 @@
     "chapterRoleOffer": "On vous propose de coproduire comme {{title}} de votre antenne. Répondez sur la page de l’antenne.",
     "chapterMeetup": "La rencontre de votre antenne « {{title}} » approche. À bientôt.",
     "greenRoomMade": "Votre Green Room est prête : les personnes qui arrivent par votre lien d’invitation s’y retrouvent.",
-    "greenRoomAdded": "Vous êtes dans la Green Room de {{name}} parce que vous êtes arrivé·e par son invitation. Vous pouvez la quitter à tout moment.",
+    "greenRoomAdded": "Vous êtes dans la Green Room de {{name}}. {{name}} vous a invité·e dans le Collective, vous avez donc été ajouté·e à sa Green Room. Vous pouvez la quitter à tout moment.",
     "greenRoomRequest": "{{who}} a demandé à entrer dans votre Green Room.",
     "greenRoomAccepted": "{{who}} vous a laissé entrer dans sa Green Room.",
     "greenRoomDeclined": "{{who}} a refusé votre demande pour entrer dans sa Green Room."

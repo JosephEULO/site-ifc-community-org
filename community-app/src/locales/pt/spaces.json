@@ -295,8 +295,9 @@
   },
   "GreenRoom": {
     "title": "Green Room de {{name}}",
-    "tagline": "Green Room",
-    "joinNote": "Você está na Green Room de {{name}} porque entrou no Collective pelo convite dessa pessoa. Pode sair quando quiser.",
+    "subtitle": "Todas as pessoas que {{firstName}} trouxe para o Collective",
+    "badge": "Green Room",
+    "joinNote": "Você está na Green Room de {{name}}. {{name}} convidou você para o Collective, por isso você agora faz parte da Green Room dessa pessoa. Pode sair quando quiser.",
     "youHost": "Sua Green Room",
     "ask": "Pedir para entrar",
     "askLabel": "Pedir para entrar em {{space}}",
