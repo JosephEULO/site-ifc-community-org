@@ -456,7 +456,7 @@ test('weekly digest: each Weekly member gets the posts and events they can see; 
   assert.match(mail.body.textContent, new RegExp(`- Big news about films ${SITE}/posts/${popular}`));
 });
 
-test('weekly digest: never demo events, demo Spaces, demo people, or events members can’t see, even with Demo Content on', async () => {
+test('weekly digest: demo items follow the Demo Content switch; hidden, trashed and switched-off events never appear', async () => {
   const setModule = (id, on) => w.db.prepare('insert into community_modules (id, enabled) values (?1, ?2) on conflict (id) do update set enabled = excluded.enabled').bind(id, on ? 1 : 0).run();
   await setModule('demo_content', true);
   await setModule('challenges', false);
@@ -485,23 +485,28 @@ test('weekly digest: never demo events, demo Spaces, demo people, or events memb
     w.db.prepare("insert into posts (id, author_id, visibility, body) values ('dg-post-demo-author', ?1, 'public', 'A demo person’s post')").bind(demoAuthor.id),
     w.db.prepare("insert into posts (id, author_id, space_id, visibility, body) values ('dg-post-demo-space', ?1, ?2, 'public', 'In the demo room')").bind(realAuthor.id, demoSpace),
   ]);
-  await w.db.prepare("delete from email_outbox where template = 'weekly_digest'").run();
-  await w.db.prepare('delete from digest_runs').run();
-  await queueWeeklyDigest(directEnv());
-  const row = await w.db.prepare("select data from email_outbox where template = 'weekly_digest' and profile_id = ?1").bind(reader.id).first();
-  const data = JSON.parse(row.data);
-  const events = data.events.map((e) => e.id).filter((id) => id.startsWith('dg-'));
-  const posts = data.posts.map((p) => p.id).filter((id) => id.startsWith('dg-'));
-  assert.deepEqual(events, ['dg-real'], 'demo, demo-Space, trashed-Space, Events-off Space, cancelled, trashed and (Challenges off) challenge events are left out');
-  assert.deepEqual(posts, ['dg-post-real'], 'posts by demo people and in demo Spaces are left out');
-  // Challenges on: its screening comes back.
+  const digestFor = async () => {
+    await w.db.prepare("delete from email_outbox where template = 'weekly_digest'").run();
+    await w.db.prepare('delete from digest_runs').run();
+    await queueWeeklyDigest(directEnv());
+    const d = JSON.parse((await w.db.prepare("select data from email_outbox where template = 'weekly_digest' and profile_id = ?1").bind(reader.id).first()).data);
+    const ours = (xs) => xs.map((x) => x.id).filter((id) => id.startsWith('dg-')).sort();
+    return { d, events: ours(d.events), posts: ours(d.posts) };
+  };
+  // Demo Content on (as in prod while founding members test the site): demo items show, as they do on the site.
+  let got = await digestFor();
+  assert.deepEqual(got.events, ['dg-demo', 'dg-in-demo-space', 'dg-real'], 'trashed-Space, Events-off Space, cancelled, trashed and (Challenges off) challenge events are left out');
+  assert.deepEqual(got.posts, ['dg-post-demo-author', 'dg-post-demo-space', 'dg-post-real']);
+  // Demo Content off: every demo item drops out.
+  await setModule('demo_content', false);
+  got = await digestFor();
+  assert.deepEqual(got.events, ['dg-real'], 'no demo events or events in demo Spaces');
+  assert.deepEqual(got.posts, ['dg-post-real'], 'no posts by demo people or in demo Spaces');
+  // Challenges on: its screening comes back, titled properly.
   await setModule('challenges', true);
-  await w.db.prepare("delete from email_outbox where template = 'weekly_digest'").run();
-  await w.db.prepare('delete from digest_runs').run();
-  await queueWeeklyDigest(directEnv());
-  const again = JSON.parse((await w.db.prepare("select data from email_outbox where template = 'weekly_digest' and profile_id = ?1").bind(reader.id).first()).data);
-  assert.deepEqual(again.events.map((e) => e.id).filter((id) => id.startsWith('dg-')), ['dg-real', 'dg-challenge']);
-  assert.equal(again.events.find((e) => e.id === 'dg-challenge').title, 'Test Shorts: Screening');
+  got = await digestFor();
+  assert.deepEqual(got.events, ['dg-challenge', 'dg-real']);
+  assert.equal(got.d.events.find((e) => e.id === 'dg-challenge').title, 'Test Shorts: Screening');
   await setModule('demo_content', false);
   await setModule('challenges', false);
 });
