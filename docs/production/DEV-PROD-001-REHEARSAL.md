@@ -41,7 +41,7 @@ Both workflows run in the existing `staging` GitHub environment, whose reviewers
    - It uses the `staging` environment's `CLOUDFLARE_D1_BACKUP_TOKEN` (D1 Edit).
    - The target is fixed in the script, and it refuses an empty or half-loaded database.
 4. The rehearsal `database_id` (`d414d711-8da3-4f2a-ba45-75f2c6a223d8`) is already in `env.rehearsal`. The deploy refuses the all-zero placeholder.
-5. Run **deploy-rehearsal** with the full sha. Leave `oauth_providers` empty unless the OAuth setup below is done. It uses the repository's `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` through the `staging` environment, as `cloudflare-media.yml` does.
+5. Run **deploy-rehearsal** with the full sha. Leave `oauth_providers` empty unless the OAuth setup below is done. It uses the repository's `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` through the `staging` environment.
    - That token is the "Edit Cloudflare Workers" template plus Images Edit. It has no Pages permission, so the site is a Worker with static assets (`ifc-web-rehearsal`), not a Pages project.
    - Cloudflare tokens can't be limited to named Workers. The limit is the workflow: it deploys only `ifc-data-rehearsal`, `ifc-media-rehearsal` (`--env rehearsal`) and `ifc-web-rehearsal`, and `test/rehearsal-config.test.mjs` checks every deploy line.
 

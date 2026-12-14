@@ -46,56 +46,55 @@
     "AI_TEST_PROVIDERS_ALLOWED": "on"
   },
   "env": {
+    // STAGING (since 2026-12-14): the test site for releases, ahead of production. Released by
+    // community-app/scripts/release/cf-build.sh (data-deploy-staging; see RELEASE.md), from the same sha that later goes
+    // to production. It shares nothing with production and has no member data:
+    //   - its own D1, ifc-community-staging-demo, made from the migrations plus demo rows only (RELEASE.md, "Staging
+    //     data"). The pre-cutover database ifc-community-staging (real member data, frozen, backed up nightly) is NOT
+    //     bound here any more. The all-zero id is a placeholder: the staging release refuses to deploy until the owner
+    //     creates the database and pastes its id here.
+    //   - no FRONT_DB (that is the front site's live database, which production reads).
+    //   - its own bucket, ifc-media-staging, and its own secrets (AUTH_SECRET is made once by the release).
+    //   - it can never send anything: OUTBOUND "off" (src/outbound.js) strips every email, push, AI and payment credential
+    //     from each request; no send_email binding, no crons. Sign-in codes for the demo testers (@staging.test) are
+    //     written to the Worker log instead (REHEARSAL_SIGNIN_CODE_DOMAIN).
+    //   - it trusts only the staging site, staging.theindiefilmcollective.org.
+    // Checked by test/staging-config.test.mjs and, before every staging deploy, by cf-build.sh.
     "staging": {
       "name": "ifc-data-staging",
       "d1_databases": [
-        { "binding": "DB", "database_name": "ifc-community-staging", "database_id": "a583391c-4574-4c92-834f-be8beb5f3f9b", "migrations_dir": "migrations" },
-        // The front site's own database, only read here, for its sign-up cards (copied into onboarding_signups every 10 minutes).
-        { "binding": "FRONT_DB", "database_name": "ifc-front-site", "database_id": "f31cbda6-4e2b-4cc1-93e0-1f51c533bc80" }
+        { "binding": "DB", "database_name": "ifc-community-staging-demo", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
       ],
       // The media Worker's bucket (ifc-media-staging), used only to remove a Rough Cuts event's old cover files when the
-      // cover is replaced or removed (Dec 2). Nothing is uploaded or read here; uploads still go through the media Worker.
+      // cover is replaced or removed. Nothing is uploaded or read here; uploads go through the media Worker.
       "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "ifc-media-staging" }],
       "durable_objects": { "bindings": [{ "name": "PRESENCE", "class_name": "PresenceRoom" }] },
       "migrations": [{ "tag": "v1-presence", "new_sqlite_classes": ["PresenceRoom"] }],
-      // Cloudflare Email Service (src/email.js): the fallback sender for transactional email (sign-in codes, invites,
-      // notices), only from the Brevo sender address. theindiefilmcollective.org is onboarded for Email Sending (Workers Paid).
-      "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["support@theindiefilmcollective.org"] }],
       "routes": [{ "pattern": "api-staging.theindiefilmcollective.org", "custom_domain": true }],
-      // PAUSED SINCE CUTOVER (2026-12-12, D9). Production now runs the outboxes, guide jobs, front-site sign-up copy and
-      // daily upkeep; staging declares no Cron Triggers so none of them runs on both sides, and stays write-paused
-      // (MAINTENANCE_MODE "on" below) for the rollback window. A rollback restores its three crons
-      // (["* * * * *", "*/10 * * * *", "0 9 * * *"]) and turns the pause off, in a reviewed PR.
+      // No crons: nothing to send, and production runs the outboxes, guide jobs, front-site copy, upkeep and backups.
       "triggers": { "crons": [] },
       "keep_vars": true,
       "vars": {
-        // The community address (points at the staging site), the front site (its sign-up card), the Studio app (production
-        // workflow), the member card app and the festivals site, for the community sign-in. No *.pages.dev, no localhost
-        // (audit M1): a preview or test deploy on Pages must not receive sign-in hand-offs or call the live data. The API's
-        // own address is not needed here (it never calls itself from a browser).
-        "ALLOWED_ORIGINS": "https://community.theindiefilmcollective.org,https://www.theindiefilmcollective.org,https://theindiefilmcollective.org,https://studio.theindiefilmcollective.org,https://card.theindiefilmcollective.org,https://festivals.theindiefilmcollective.org",
+        // The staging site only. No *.pages.dev, no localhost (audit M1), and none of the production sites.
+        "ALLOWED_ORIGINS": "https://staging.theindiefilmcollective.org",
+        "PUBLIC_URL": "https://api-staging.theindiefilmcollective.org",
         "AUTH_CALLBACK_URL": "https://api-staging.theindiefilmcollective.org/auth/google/callback",
         "FACEBOOK_CALLBACK_URL": "https://api-staging.theindiefilmcollective.org/auth/facebook/callback",
+        "APPLE_CALLBACK_URL": "https://api-staging.theindiefilmcollective.org/auth/apple/callback",
         "EMAIL_CODES_PER_DAY": "200",
         "SIGNIN_TEST_PAGE": "off",
-        "APP_ORIGIN": "https://community.theindiefilmcollective.org",
-        "FRONT_SITE_ORIGIN": "https://www.theindiefilmcollective.org,https://theindiefilmcollective.org",
+        "APP_ORIGIN": "https://staging.theindiefilmcollective.org",
         "DAILY_UPKEEP": "off",
         // Audit M3: no session lives longer than this many days from sign-in, however often it was renewed.
         "SESSION_MAX_DAYS": "90",
         "PASSKEY_RP_ID": "theindiefilmcollective.org",
-        "PASSKEY_ORIGINS": "https://community.theindiefilmcollective.org",
-        "APPLE_CALLBACK_URL": "https://api-staging.theindiefilmcollective.org/auth/apple/callback",
-        // Transactional email senders (src/email.js); the newsletter always goes through Brevo. EMAIL_PRIMARY sends first:
-        // "brevo" (default) or "cloudflare" (then Brevo is the backup). EMAIL_FALLBACK: further senders tried in order when
-        // the primary fails (down, 5xx, 429, day used up, no key), each skipped until ready ("cloudflare": the EMAIL
-        // binding above; "resend": the RESEND_API_KEY secret, not set up). Empty = no fallback.
-        "EMAIL_PRIMARY": "brevo",
-        "EMAIL_FALLBACK": "cloudflare",
-        // Write-pause for the rollback window after cutover (D9): production is live; staging takes no writes.
-        "MAINTENANCE_MODE": "on"
-        // No AI_TEST_PROVIDERS_ALLOWED here: staging is the live site for real members until cutover, so test AIs answer
-        // only in a private group the Super Admin marked as an AI test space. Dev only.
+        "PASSKEY_ORIGINS": "https://staging.theindiefilmcollective.org",
+        // Send nothing, ever (see above). Demo testers on staging.test sign in with codes read from the Worker log:
+        //   npx wrangler tail ifc-data-staging --format pretty --search rehearsal-sign-in-code
+        "OUTBOUND": "off",
+        "REHEARSAL_SIGNIN_CODE_DOMAIN": "staging.test",
+        // Staging takes writes: testers sign in, post and upload against demo data.
+        "MAINTENANCE_MODE": "off"
       }
     },
     // REHEARSAL (DEV-PROD-001 Phase 2 step 3). A throwaway copy of staging's data for the owner's walk-through. Deployed

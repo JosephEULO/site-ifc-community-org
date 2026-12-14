@@ -1,5 +1,6 @@
 // The media Worker: images and files on Cloudflare R2 (see README.md). One Worker per environment.
-// Deployed by .github/workflows/cloudflare-media.yml with Joey's API token. Only public settings live here.
+// Deployed by scripts/release/cf-build.sh on Workers Builds (app-deploy-staging for the top level, app-deploy for
+// env.production); see scripts/release/RELEASE.md. Only public settings live here.
 {
   "name": "ifc-media-staging",
   "main": "src/index.ts",
@@ -10,8 +11,9 @@
     "SUPABASE_URL": "https://puajnxvcjwaptzwfbabx.supabase.co",
     // The public (anon) key, the same one the app ships to every browser. Not a secret.
     "SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB1YWpueHZjandhcHR6d2ZiYWJ4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ0NjE2ODgsImV4cCI6MjExMDAzNzY4OH0.uM0L7N8XuHA25ioWv6SC6Sh-RsnilDulEhjNt_QgoxQ",
-    // The community only: no *.pages.dev, no localhost (audit M1). A laptop uses the dev Worker (env.dev) instead.
-    "APP_ORIGINS": "https://community.theindiefilmcollective.org",
+    // Staging (the top level is staging): the staging site only. No *.pages.dev, no localhost (audit M1), none of the
+    // production sites. A laptop uses the dev Worker (env.dev) instead.
+    "APP_ORIGINS": "https://staging.theindiefilmcollective.org",
     // Who checks sign-ins and permissions: "supabase" (Supabase Auth and can_upload_media / can_read_media) or "data"
     // (the Cloudflare data service, for the app on VITE_BACKEND=cloudflare). See src/checks.ts.
     "MEDIA_AUTH": "data"
@@ -19,9 +21,14 @@
   // Cloudflare move (Nov 25): staging's media checks sign-ins and permissions with the data service, through this
   // service binding (free plan, stays inside Cloudflare). To go back to Supabase, set MEDIA_AUTH to "supabase".
   "services": [{ "binding": "DATA", "service": "ifc-data-staging" }],
+  // Staging's own address (since 2026-12-14), next to api-staging.; the first deploy makes its DNS record.
+  "routes": [{ "pattern": "media-staging.theindiefilmcollective.org", "custom_domain": true }],
   "env": {
     "dev": {
       "name": "ifc-media-dev",
+      // On workers.dev as before; explicit so it never inherits staging's media-staging. route above.
+      "workers_dev": true,
+      "routes": [],
       "images": { "binding": "IMAGES" },
       "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "ifc-media-dev" }],
       "vars": {

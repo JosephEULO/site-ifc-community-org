@@ -80,11 +80,11 @@ test('media rehearsal: its own bucket, the rehearsal data Worker, the rehearsal 
   assert.ok(!text.includes('supabase'), 'no Supabase settings');
 });
 
-test('staging and production never turn the guard or the code log on', () => {
-  for (const name of ['staging', 'production']) {
-    assert.equal(data.env[name].vars.OUTBOUND, undefined, name);
-    assert.equal(data.env[name].vars.REHEARSAL_SIGNIN_CODE_DOMAIN, undefined, name);
-  }
+test('production never turns the guard or the code log on; staging (the test site since 2026-12-14) always does', () => {
+  assert.equal(data.env.production.vars.OUTBOUND, undefined, 'production');
+  assert.equal(data.env.production.vars.REHEARSAL_SIGNIN_CODE_DOMAIN, undefined, 'production');
+  assert.equal(data.env.staging.vars.OUTBOUND, 'off', 'staging sends nothing (test/staging-config.test.mjs)');
+  assert.equal(data.env.staging.vars.REHEARSAL_SIGNIN_CODE_DOMAIN, 'staging.test');
   assert.equal(data.vars.OUTBOUND, undefined, 'dev');
 });
 
