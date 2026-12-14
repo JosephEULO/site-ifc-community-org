@@ -61,6 +61,7 @@ import { legalRoutes } from './modules/legal.js';
 import { handlePresence, PresenceRoom } from './presence.js';
 import { maintenanceOn, routeWrites, maintenanceResponse, maintenanceStatus } from './maintenance.js';
 import { moduleOffResponse } from './moduleGate.js';
+import { greenRoomTarget, auditGreenRoomAction } from './greenRoomAudit.js';
 
 export { PresenceRoom };
 
@@ -114,7 +115,12 @@ export default {
         if (actor.sessionExpired) return send(json({ error: 'session_expired', errors: ['For your security, you were signed out. Sign in again to pick up where you left off.'] }, 401));
         return send(json({ error: actor.signedIn ? 'forbidden' : 'sign_in_needed' }, actor.signedIn ? 403 : 401));
       }
-      return send(await route.handler({ request, env, url, params, actor }));
+      // R-003: a Super Admin's write inside a Green Room they don't host is audited (greenRoomAudit.js). The room is found
+      // before the handler runs, and the line written only when the write succeeded.
+      const greenRoom = await greenRoomTarget(env, actor, route, params, request);
+      const res = await route.handler({ request, env, url, params, actor });
+      if (greenRoom && res.status < 300) await auditGreenRoomAction(env, actor, greenRoom, route, request);
+      return send(res);
     } catch (e) {
       if (e instanceof HttpError) return send(json({ error: e.code }, e.status));
       console.error(e);

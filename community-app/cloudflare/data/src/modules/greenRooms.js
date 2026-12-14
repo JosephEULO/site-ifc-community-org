@@ -243,7 +243,23 @@ async function answer({ env, actor, request, params }) {
   });
 }
 
+/** The host (or a Super Admin) takes a member out of the room. The host stays. A Super Admin's removal is audited by
+ *  greenRoomAudit.js like every Super Admin write in a room they don't host. */
+async function removeMember({ env, actor, params }) {
+  return run(async () => {
+    const v = await viewerOf(env, actor);
+    const s = await roomOf(env, params.id);
+    if (!s) refuse('Green Room not found.');
+    if (!hosts(v, s) && !superAdminPasses(actor)) deny('Only the host of this Green Room can remove members.');
+    if (params.pid === s.green_room_of) refuse('The host stays in their Green Room.');
+    const r = await env.DB.prepare('delete from space_members where space_id = ?1 and profile_id = ?2').bind(s.id, params.pid).run();
+    if (!r.meta.changes) refuse('That member isn\'t in this Green Room.');
+    return json(true);
+  });
+}
+
 export const greenRoomRoutes = [
+  { method: 'POST', path: '/green-rooms/:id/members/:pid/remove', module: 'green_rooms', allow: member, handler: removeMember },
   { method: 'GET', path: '/green-rooms/:id', module: 'green_rooms', allow: member, handler: greenRoomState },
   { method: 'POST', path: '/green-rooms/:id/ask', module: 'green_rooms', allow: member, handler: askToJoin },
   { method: 'POST', path: '/green-rooms/:id/withdraw', module: 'green_rooms', allow: member, handler: withdraw },

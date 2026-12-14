@@ -173,3 +173,68 @@ test('while the switch is off Green Rooms are hidden from members, not the Super
   assert.ok(await first('select 1 as x from referrals where referred_id = ?1', late.id), 'the referral is still recorded');
   assert.equal(await count('select count(*) as n from space_members where space_id = ?1', room.id), before, 'nobody added while off');
 });
+
+test('R-003: every Super Admin write inside a Green Room they do not host is audited, with ids only', async () => {
+  await setModule('green_rooms', true);
+  const host = await person({ name: 'Kit Rowe', handle: 'kitrowe' });
+  const g1 = await person({ name: 'Ana Toth', handle: 'anatoth' });
+  const g2 = await person({ name: 'Bo Hale', handle: 'bohale' });
+  await claim(g1, host);
+  await claim(g2, host);
+  const room = await roomOf(host);
+  const lines = async () => (await w.db.prepare("select summary, action, target_id, detail from audit_log where area = 'green_room' and target_id = ?1 order by rowid").bind(room.id).all()).results;
+  const ok = async (r, what) => assert.ok(r.status < 300, `${what}: ${r.status} ${JSON.stringify(r.body)}`);
+
+  // The host's own writes are not admin actions.
+  await ok(await post(host, `/spaces/${room.id}/about`, { text: 'Our corner of the Collective.' }), 'host edits About');
+  assert.equal((await lines()).length, 0);
+
+  const secret = 'A private note the audit must never copy.';
+  await ok(await post(admin, `/spaces/${room.id}/about`, { text: secret }), 'edit About');
+  await ok(await post(admin, `/admin/spaces/${room.id}/settings`, { name: 'Kit Rowe’s Green Room (renamed)' }), 'rename');
+  await ok(await post(admin, `/green-rooms/${room.id}/members/${g2.id}/remove`), 'remove a member');
+  assert.equal(await inRoom(room, g2), false);
+  await ok(await post(admin, `/spaces/${room.id}/join`), 'add (join)');
+  const made = await post(admin, '/posts', { body: secret, audience: room.id });
+  await ok(made, 'post in the room');
+  const postId = made.body?.id ?? (await first('select id from posts where space_id = ?1 order by created_at desc limit 1', room.id)).id;
+  await ok(await post(admin, '/trash', { kind: 'post', item: postId }), 'trash a post');
+  const asked = await post(people.adabell ?? await person({ name: 'Ada Bell', handle: 'adabell' }), `/green-rooms/${room.id}/ask`);
+  await ok(asked, 'ask');
+  await ok(await post(admin, `/green-room-requests/${asked.body.id}/answer`, { accept: true }), 'answer a request');
+  await ok(await post(admin, '/trash', { kind: 'space', item: room.id }), 'trash the room');
+
+  const got = await lines();
+  const routes = got.filter((l) => l.action === 'super_admin_action').map((l) => JSON.parse(l.detail).route);
+  assert.deepEqual(routes, ['POST /spaces/:id/about', 'POST /admin/spaces/:id/settings', 'POST /green-rooms/:id/members/:pid/remove',
+    'POST /spaces/:id/join', 'POST /posts', 'POST /trash', 'POST /trash']);
+  assert.equal(got.filter((l) => l.action === 'approve').length, 1, 'the request answer keeps its own line, once');
+  const removed = got.find((l) => JSON.parse(l.detail).route === 'POST /green-rooms/:id/members/:pid/remove');
+  assert.equal(JSON.parse(removed.detail).member, g2.id, 'ids are kept');
+  assert.equal(JSON.parse(got.filter((l) => JSON.parse(l.detail).route === 'POST /trash')[0].detail).post, postId);
+  assert.equal(JSON.parse(got.at(-1).detail).space, room.id, 'trashing the room is logged');
+  assert.ok(got.every((l) => !l.detail.includes(secret) && !l.summary.includes(secret)), 'no message text');
+
+  // A refused write writes nothing.
+  const before = (await lines()).length;
+  assert.equal((await post(admin, `/green-rooms/${room.id}/members/${host.id}/remove`)).status, 400);
+  assert.equal((await lines()).length, before);
+});
+
+test('R-003: Super Admin hiding a Room Chat message in a Green Room is audited, without the message', async () => {
+  await setModule('green_rooms', true);
+  const host = await person({ name: 'Lou Park', handle: 'loupark' });
+  const g = await person({ name: 'Mo Reid', handle: 'moreid' });
+  await claim(g, host);
+  const room = await roomOf(host);
+  await w.db.prepare("insert or replace into space_modules (space_id, module_id, enabled) values (?1, 'room_chat', 1)").bind(room.id).run();
+  const words = 'Secret chat words';
+  const sent = await post(g, `/spaces/${room.id}/chat`, { body: words });
+  assert.ok(sent.status < 300, JSON.stringify(sent.body));
+  const msg = sent.body?.id ?? (await first('select id from room_chat_messages where space_id = ?1', room.id)).id;
+  const hid = await post(admin, `/spaces/${room.id}/chat/${msg}/hide`, { hidden: true });
+  assert.ok(hid.status < 300, JSON.stringify(hid.body));
+  const line = await first("select detail, summary from audit_log where area = 'green_room' and target_id = ?1 and action = 'super_admin_action'", room.id);
+  assert.equal(JSON.parse(line.detail).message, msg);
+  assert.ok(!line.detail.includes(words) && !line.summary.includes(words));
+});
