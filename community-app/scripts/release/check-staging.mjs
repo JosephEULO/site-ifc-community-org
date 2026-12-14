@@ -36,12 +36,17 @@ export function stagingConfigs(data = read('../../cloudflare/data/wrangler.jsonc
 export function stagingProblems({ data, media } = stagingConfigs(), { allowPlaceholder = false } = {}) {
   const out = [];
   const text = (o) => JSON.stringify(o);
+  // Every string value (and key) in a config, however deeply nested.
+  const stringsIn = (o) => (typeof o === 'string' ? [o]
+    : o && typeof o === 'object' ? Object.entries(o).flatMap(([k, v]) => [...(Array.isArray(o) ? [] : [k]), ...stringsIn(v)])
+      : []);
+  const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   for (const [which, cfg] of [['data', data], ['media', media]]) {
     // A whole name, not a part of one: ifc-community-staging-demo is not ifc-community-staging.
-    const strings = text(cfg).match(/"[^"]*"/g) ?? [];
+    const strings = stringsIn(cfg);
     for (const name of PRODUCTION_NAMES) {
-      const re = new RegExp(`(^|[^a-z0-9-])${name.replace(/[.]/g, '\\.')}($|[^a-z0-9-])`, 'i');
-      if (strings.some((s) => re.test(s.slice(1, -1)))) out.push(`${which}: staging names ${name}, which belongs to production`);
+      const re = new RegExp(`(^|[^a-z0-9-])${escapeRegExp(name)}($|[^a-z0-9-])`, 'i');
+      if (strings.some((s) => re.test(s))) out.push(`${which}: staging names ${name}, which belongs to production`);
     }
   }
   if (data?.name !== STAGING.data) out.push(`data: the Worker must be ${STAGING.data}`);
