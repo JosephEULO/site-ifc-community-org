@@ -61,7 +61,7 @@ export const MODULE_GROUPS: readonly ModuleGroup[] = [
     moduleIds: ['signin_passkeys', 'signin_apple', 'signin_linking', 'facebook_email_fallback', 'turnstile', 'legal_policies'],
     menuIds: [] },
   { id: 'outreach', label: 'Outreach & analytics',
-    moduleIds: ['newsletter', 'newsletter_signup', 'email_template_v2', 'onboarding', 'short_referral_links', 'invite_page_welcome', 'posthog', 'web_analytics'],
+    moduleIds: ['newsletter', 'newsletter_signup', 'email_template_v2', 'onboarding', 'short_referral_links', 'invite_page_welcome', 'invite_to_front_signup', 'posthog', 'web_analytics'],
     menuIds: [] },
 ];
 

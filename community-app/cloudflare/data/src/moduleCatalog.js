@@ -1417,6 +1417,18 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": null
     },
     {
+      "id": "invite_to_front_signup",
+      "label": "Invite links open the main site’s sign-up",
+      "description": "Invite links open the main site’s sign-up instead of the community’s invite page: theindiefilmcollective.org/r/ and a member’s code shows the main site with its sign-up card open and a short line saying who invited them (with their photo only when it’s on their public profile). The click is still counted, and when that person’s card is invited and they join, the member who shared the link gets the referral, as on Join. An unknown code opens the plain sign-up card. Needs Onboarding on, and the main site’s Invite welcome switch on (in its site.config.json). Off: invite links go to the community’s invite page as before. Starts off.",
+      "group": "outreach",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-INVITE-TO-FRONT-SIGNUP",
+      "parent": "onboarding",
+      "gate": "onboarding"
+    },
+    {
       "id": "turnstile",
       "label": "Cloudflare Turnstile",
       "description": "A quiet “I’m human” check on sign-up, sign-in, password reset, new posts and comments, against spam accounts and spam posts. Most people never see a puzzle. Messages, Lounge chat, applications and event submissions don’t ask. After one check a member can post for 30 minutes; the team doesn’t need it. Needs its keys in Admin, API keys; for sign-in, also switch on CAPTCHA protection in Supabase after this.",

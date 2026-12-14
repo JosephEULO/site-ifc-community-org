@@ -316,6 +316,19 @@ A switch under **Chapters** (`gate: chapters`) in the **Rooms & events** group. 
   - `src/features/chapters/chapterWall.ui.test.tsx`;
   - `src/core/modules/chapterWall.test.ts`.
 
+## Invite links open the main site's sign-up (`invite_to_front_signup`)
+
+A switch under **Onboarding** (`gate: onboarding`) in the **Outreach & analytics** group. It starts **off**: it is in `MODULES_OFF_BY_DEFAULT`, the catalog has `defaultOn: false`, migration `0047_invite_to_front_signup.sql` seeds its row as off, and the data service reads a missing row as off (`inviteToFrontSignupOn` in `cloudflare/data/src/modules/inviteFrontSignup.js`). It is the owner's request of Dec 14, 2026: "The referral link should point them to the onboard sign up link at https://www.theindiefilmcollective.org".
+
+- **Two switches.** This one, and the main site's own `invite-welcome` module (its `site.config.json`, landing repo). While the main site's switch is off, its `_redirects` sends `/r/<code>` here as before. While it is on, `/r/<code>` opens the main site (`/?ref=<code>`), which asks `POST /front-site/invite` and, while this switch is off (`{ on: false }`), or on any answer but 200 or 429, still forwards to this community's `/r/<code>` page.
+- **`POST /front-site/invite` `{ code }`.** Only from the main site's own pages (`FRONT_SITE_ORIGIN`; anything else is 403), at most 30 a connection an hour and 5,000 a day (`front_invite_lookups`, hashed connections kept a day; over: 429 `slow_down`). A code must look like one (3 to 64 letters, digits, `_` and `-`). A live link of a member who is not deleted or trashed (a demo member only while demo content is on) counts the click, as `/r/<code>` here does, and answers `{ on: true, valid: true, referrer, referrerPhoto? }`: the display name, and the picture (400px) only when the member shows one and their profile is open to everyone. Never an email or anything else. Any other code: `{ on: true, valid: false }`, nothing counted.
+- **The credit.** The main site sends the code with the sign-up card (`referral_code`). The front Worker keeps it (its migration 0003), the front-site job copies it here, and `POST /onboarding-signup` takes it too (a code without a code's shape is dropped; a card keeps the first code it came with). When the card's person joins through their invite link (`POST /onboarding/claim`), `creditCardReferral` records the referral with Join's rules: switch on, live link, not their own, not an AI account, not referred already, within the referral window of billing settings. The link's sign-up count goes up by one.
+- **Off.** Nothing changes: invite links go to this community's `/r/<code>` page, which keeps working either way.
+- **Not covered.** A card already here by email before the person used the invite link keeps no code (the front-site job never overwrites a card), and a person who joins without their invite link (no claim) is not credited this way; Join's remembered link still covers people who arrive through `/r/<code>` here.
+- **Tests:**
+  - `cloudflare/data/test/invite-front-signup.test.mjs`;
+  - `src/core/modules/inviteToFrontSignup.test.ts`.
+
 ## Branded email layout (`email_template_v2`)
 
 A lab switch (`L-EMAIL-TEMPLATE-V2`) in the **Outreach & analytics** group, with no parent. It starts **off**:

@@ -73,7 +73,7 @@ const SETTING_DEFAULTS = {
   stripe_check_at: null, stripe_check_ok: null, stripe_check_message: null, updated_at: null,
 };
 /** The one billing_settings row (its column defaults while D1 has none yet). */
-async function settingsRow(env) {
+export async function settingsRow(env) {
   return { ...SETTING_DEFAULTS, ...((await env.DB.prepare('select * from billing_settings order by id desc limit 1').first()) ?? {}) };
 }
 /** to_jsonb(billing_settings) - 'stripe_secret_vault_id' - 'stripe_webhook_vault_id' */
@@ -653,7 +653,7 @@ async function shortCodeFor(env, owner) {
 
 /** A link by its short code (any case), else by its long token: private.invite_hash, compared as hex (referral_links.token_hash
  * is the SHA-256 digest's bytes). */
-const linkByToken = async (env, token, extra = '') => {
+export const linkByToken = async (env, token, extra = '') => {
   const t = String(token ?? '');
   if (SHORT_CODE.test(t)) {
     const byCode = await env.DB.prepare(`select * from referral_links where short_code is not null and lower(short_code) = lower(?1) ${extra}`).bind(t).first();
