@@ -8,8 +8,9 @@
 //   - payments: the Stripe keys.
 // Sign-in (Google, Facebook, Apple, passkeys) and the media Worker are not outbound sends and keep working.
 // The one exception is REHEARSAL_SIGNIN_CODE_DOMAIN (accounts.js): a sign-in code for an address on that synthetic
-// domain is written to the Worker log instead of being emailed. Nothing else changes; staging and production never set
-// OUTBOUND, so for them this file returns the environment untouched.
+// domain is written to the Worker log instead of being emailed. Nothing else changes. Production never sets OUTBOUND,
+// so for it this file returns the environment untouched; staging (the release test site since 2026-12-14) always sets
+// it "off", with the synthetic domain staging.test (test/staging-config.test.mjs).
 
 export const OUTBOUND_KEYS = Object.freeze([
   // Email
@@ -36,7 +37,7 @@ export function guardOutbound(env) {
   return Object.freeze(out);
 }
 
-/** The synthetic domain whose sign-in codes go to the log, or null. Only with OUTBOUND off; never on staging or prod. */
+/** The synthetic domain whose sign-in codes go to the log, or null. Only with OUTBOUND off; never in production. */
 export function rehearsalCodeDomain(env) {
   const d = String(env?.REHEARSAL_SIGNIN_CODE_DOMAIN ?? '').trim().toLowerCase();
   return outboundOff(env) && /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(d) ? d : null;

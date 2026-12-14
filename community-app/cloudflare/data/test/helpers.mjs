@@ -18,7 +18,7 @@ export function splitSql(sql) {
   return stmts;
 }
 
-export async function startWorker({ bindings = {}, outbound, durableObjects, d1 = {} } = {}) {
+export async function startWorker({ bindings = {}, outbound, durableObjects, d1 = {}, r2 } = {}) {
   const mf = new Miniflare({
     modules: true, scriptPath: root + 'src/index.js', modulesRoot: root,
     modulesRules: [{ type: 'ESModule', include: ['**/*.js'] }],
@@ -26,6 +26,7 @@ export async function startWorker({ bindings = {}, outbound, durableObjects, d1 
     bindings: { ALLOWED_ORIGINS: 'https://ifc-staging.pages.dev', ...bindings },
     outboundService: outbound,
     ...(durableObjects ? { durableObjects } : {}),
+    ...(r2 ? { r2Buckets: r2 } : {}),
   });
   const db = await mf.getD1Database('DB');
   for (const f of readdirSync(root + 'migrations').sort()) {

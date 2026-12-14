@@ -118,6 +118,24 @@ const dropEvents = (env, ids) => ids.filter(Boolean).flatMap((id) => [
 ]);
 
 /**
+ * Whether a challenge's kickoff or screening place is online, so its event is marked online like any other: "Online",
+ * "Online (Zoom)", "Zoom", "Google Meet", "Livestream", or a link.
+ */
+export function looksOnline(location) {
+  const s = btrim(location ?? '');
+  return /^https?:\/\//i.test(s) || /\b(online|virtual|zoom|google meet|ms teams|microsoft teams|livestream|live stream|streamyard|discord)\b/i.test(s);
+}
+
+/**
+ * The titles of a challenge's events: "<Challenge>: Kickoff", "<Challenge>: Screening", and "<Challenge>: Winner
+ * announced" for a script challenge's last date. The name is trimmed to 70 characters.
+ */
+export function challengeEventTitles(title, kind) {
+  const t = left(btrim(title ?? ''), 70);
+  return { kickoff: `${t}: Kickoff`, screening: `${t}: ${kind === SCRIPT ? 'Winner announced' : 'Screening'}` };
+}
+
+/**
  * private.sync_challenge_events for a challenge as it will stand (`c`, a challenges row with its event ids): the
  * statements that keep its kickoff and screening in Events, ending with the update of the challenge's event ids.
  */
@@ -140,8 +158,8 @@ async function syncStatements(env, actorId, c) {
   const keep = (old, next) => {
     // set_lang on update of summary; after_event_change on update of starts_at and location; clear_translations_on_edit.
     const lang = detectLang([next.summary, old.description].filter((x) => x != null).join('\n'));
-    out.push(env.DB.prepare('update events set title = ?2, starts_at = ?3, location = ?4, summary = ?5, lang = ?6, updated_at = ?7 where id = ?1')
-      .bind(old.id, next.title, next.starts_at, next.location, next.summary, lang, now));
+    out.push(env.DB.prepare('update events set title = ?2, starts_at = ?3, location = ?4, online = ?8, summary = ?5, lang = ?6, updated_at = ?7 where id = ?1')
+      .bind(old.id, next.title, next.starts_at, next.location, next.summary, lang, now, looksOnline(next.location) ? 1 : 0));
     const what = old.starts_at !== next.starts_at ? 'moved' : old.location !== next.location ? 'place' : null;
     if (what && !old.trashed_at) {
       for (const r of rsvps.filter((x) => x.event_id === old.id)) out.push(...noticeStatement(env, r.profile_id, actorId, old.id, what));
@@ -151,14 +169,15 @@ async function syncStatements(env, actorId, c) {
   };
   const add = (next) => {
     const id = crypto.randomUUID();
-    out.push(env.DB.prepare(`insert into events (id, title, kind, starts_at, location, space_id, summary, created_by, is_demo, lang, created_at, updated_at)
-      values (?1, ?2, 'challenge', ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?10)`)
+    out.push(env.DB.prepare(`insert into events (id, title, kind, starts_at, location, online, space_id, summary, created_by, is_demo, lang, created_at, updated_at)
+      values (?1, ?2, 'challenge', ?3, ?4, ?11, ?5, ?6, ?7, ?8, ?9, ?10, ?10)`)
       .bind(id, next.title, next.starts_at, next.location, space?.id ?? null, next.summary, actorId ?? c.created_by ?? null, c.is_demo === 1 ? 1 : 0,
-        detectLang(`${next.summary}\n`), now));
+        detectLang(`${next.summary}\n`), now, looksOnline(next.location) ? 1 : 0));
     return id;
   };
+  const titles = challengeEventTitles(c.title, c.kind);
   const kickoff = {
-    title: `${t}: kickoff`, starts_at: c.kickoff_at, location: btrim(c.kickoff_location),
+    title: titles.kickoff, starts_at: c.kickoff_at, location: btrim(c.kickoff_location),
     summary: left(`Kickoff for the ${t}${script ? ' script challenge.' : ' film challenge.'} The brief and the rules are on the Challenges page.`, 200),
   };
   const k = found.has(c.kickoff_event_id) ? keep(found.get(c.kickoff_event_id), kickoff) : add(kickoff);
@@ -168,7 +187,7 @@ async function syncStatements(env, actorId, c) {
     s = null;
   } else {
     const screening = {
-      title: `${t}${script ? ': winner announced' : ': screening'}`, starts_at: c.screening_at, location: btrim(c.screening_location),
+      title: titles.screening, starts_at: c.screening_at, location: btrim(c.screening_location),
       summary: left(script ? `The winning script of ${t} is announced.` : `The entries and winners of ${t} on the big screen.`, 200),
     };
     s = s && found.has(s) ? keep(found.get(s), screening) : add(screening);
