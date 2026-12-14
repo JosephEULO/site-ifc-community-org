@@ -4,7 +4,8 @@
  * Edge Functions answer instead.
  */
 import { BACKEND } from '../api/backend';
-import * as mock from './mockBilling';
+import * as mockBilling from './mockBilling';
+import { referralClick as mockReferralClick } from './mockInvitePhoto';
 import * as live from './supabaseBilling';
 import * as cf from './cloudflareBilling';
 import { chooseBackend } from '../api/chooseBackend';
@@ -14,6 +15,8 @@ export * from './format';
 export { PREVIEW_STRIPE_LABEL, previewStripeLabel, ADMIN_ONLY, type DemoPortalAction } from './mockBilling';
 export { meetsSpaceTier } from './spaceTiers';
 
+// The preview's referral click adds the invite page photo (mockInvitePhoto.ts) without touching the mock billing store.
+const mock = { ...mockBilling, referralClick: mockReferralClick };
 const api = chooseBackend(mock as unknown as typeof mock, live as unknown as typeof mock, cf as unknown as Partial<typeof mock>);
 
 /** True in the claude.ai preview, where checkout and the portal are demos and nothing is charged. */

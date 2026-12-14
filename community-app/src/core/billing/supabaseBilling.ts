@@ -9,7 +9,7 @@ import type { WriteResult } from '../profile/schema';
 import type { Viewer } from '../types';
 import type {
   AmbassadorDashboard, AmbassadorRow, BillingSettings, BillingSummary, CheckoutPlan, CheckoutStart, CodeCheck, DiscountCode,
-  NewDiscountCode, PaidTierId, ReferralLink, StripeKeysInput, StripeStatus, TierId, TierPlan, TrialDays,
+  NewDiscountCode, PaidTierId, ReferralClick, ReferralLink, StripeKeysInput, StripeStatus, TierId, TierPlan, TrialDays,
 } from './types';
 import type { DemoPortalAction } from './mockBilling';
 
@@ -190,7 +190,8 @@ export async function revokeReferralLink(_viewer: Viewer): Promise<WriteResult<t
   return r.ok ? { ok: true, value: true } : r;
 }
 
-export async function referralClick(token: string): Promise<{ valid: boolean; referrer?: string }> {
+/** Supabase's referral_click has no photo: the invite page shows the warm headline without one there. */
+export async function referralClick(token: string): Promise<ReferralClick> {
   const r = await rpc<{ valid: boolean; referrer?: string }>('referral_click', { token });
   return r.ok ? r.value : { valid: false };
 }

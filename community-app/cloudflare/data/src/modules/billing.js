@@ -27,7 +27,7 @@ import { anyone, member } from '../policies.js';
 import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { Problems, btrim, isReservedHandle } from '../rules/profile.js';
-import { demoOn } from '../profiles.js';
+import { avatarAt, demoOn } from '../profiles.js';
 import { gateOpen } from '../modules.js';
 
 const fail = (message, status = 400, extra = {}) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean), ...extra }, status);
@@ -718,7 +718,36 @@ async function referralClick({ env, request }) {
   const l = await linkByToken(env, token, 'and revoked_at is null');
   if (!l) return json({ valid: false });
   await env.DB.prepare('update referral_links set clicks = clicks + 1 where id = ?1').bind(l.id).run();
-  return json({ valid: true, referrer: await displayNameOf(env, l.owner_id) });
+  const referrer = await displayNameOf(env, l.owner_id);
+  if (!(await invitePageWelcomeOn(env))) return json({ valid: true, referrer });
+  const photo = await referrerPhotoOf(env, l.owner_id);
+  if (!photo) return json({ valid: true, referrer });
+  return json({ valid: true, referrer, referrerPhoto: photo.src, ...(photo.role ? { referrerRole: photo.role } : {}) });
+}
+
+/** The switch invite_page_welcome: on only when its row says so (it starts off; a missing row reads as off). */
+async function invitePageWelcomeOn(env) {
+  const row = await env.DB.prepare("select enabled from community_modules where id = 'invite_page_welcome'").first();
+  return row?.enabled === 1 && (await gateOpen(env, 'invite_page_welcome'));
+}
+
+/**
+ * The invite page's photo (switch invite_page_welcome; migrations/0046_invite_page_welcome.sql), drawn as the inviter's
+ * own community avatar: the picture at 400px, and their primary role id for the avatar's role-colour outline. The same
+ * rule as the visitor card (profiles.js CARD_FIELDS: name, picture and roles are shown to visitors), and never for a
+ * deleted, trashed or hidden demo profile. An AI account sends no role (its outline is the no-role grey). Only these two:
+ * no email or any other field. Null when there is no picture.
+ */
+async function referrerPhotoOf(env, id) {
+  const p = await env.DB.prepare('select avatar, is_demo, is_ai from profiles where id = ?1 and deleted_at is null and trashed_at is null').bind(id).first();
+  if (!p?.avatar) return null;
+  if (p.is_demo === 1 && !(await demoOn(env))) return null;
+  let src = null;
+  try { src = avatarAt(JSON.parse(p.avatar), 400); } catch { return null; }
+  if (!src) return null;
+  const primary = p.is_ai === 1 ? null
+    : await env.DB.prepare('select role_id from profile_roles where profile_id = ?1 order by rank limit 1').bind(id).first();
+  return { src, role: primary?.role_id ?? null };
 }
 
 /** public.claim_referral */
