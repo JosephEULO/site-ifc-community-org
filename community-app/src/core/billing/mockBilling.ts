@@ -9,7 +9,6 @@
  * Stripe's pages.
  */
 import { store } from '../api/store';
-import { settingsFor, useSettingsStore } from '../settings/settingsStore';
 import { membershipStore } from '../api/membershipStore';
 import { adminStore, spaceStore } from '../api/adminStore';
 import { LAB_SPACE_ID, LOUNGE_SPACE_ID } from '../api/seed';
@@ -556,8 +555,11 @@ function linkByToken(token: string): { ownerId: string; link: StoredLink } | nul
   return null;
 }
 
-/** What a referral link's page is told: whether it works, who shared it and, with invite_page_welcome on, their photo. */
-export interface ReferralClick { valid: boolean; referrer?: string; referrerPhoto?: string }
+/**
+ * What a referral link's page is told: whether it works, who shared it and, with invite_page_welcome on, their photo and
+ * primary role id (for the role-colour outline of their avatar).
+ */
+export interface ReferralClick { valid: boolean; referrer?: string; referrerPhoto?: string; referrerRole?: string }
 
 export function referralClick(token: string): Promise<ReferralClick> {
   const found = linkByToken(token);
@@ -566,18 +568,21 @@ export function referralClick(token: string): Promise<ReferralClick> {
   save();
   const referrer = nameOf(found.ownerId);
   const photo = adminStore.isModuleOn('invite_page_welcome') ? referrerPhotoOf(found.ownerId) : null;
-  return delay(photo ? { valid: true, referrer, referrerPhoto: photo } : { valid: true, referrer });
+  if (!photo) return delay({ valid: true, referrer });
+  return delay({ valid: true, referrer, referrerPhoto: photo.src, ...(photo.role ? { referrerRole: photo.role } : {}) });
 }
 
 /**
- * The inviter's photo for the invite page (invite_page_welcome), as the data Worker decides it: only an uploaded picture
- * (an https address), and only when their profile is visible to everyone. Nothing else about them.
+ * The inviter's photo for the invite page (invite_page_welcome), as the data Worker decides it: the visitor card's rule
+ * (the picture is shown to visitors), only an uploaded picture (an https address), at 400px, with their primary role id
+ * (none for an AI account). Nothing else about them.
  */
-function referrerPhotoOf(ownerId: string): string | null {
-  const src = store.byId(ownerId)?.avatar.src;
-  if (!src || !/^https:\/\//.test(src)) return null;
-  if (settingsFor(useSettingsStore.getState().byMember, ownerId).privacy.profileVisibleTo !== 'everyone') return null;
-  return src.replace(/\/avatar\/(800|400|160)\/([^/?#]+\.webp)$/, '/avatar/400/$2');
+function referrerPhotoOf(ownerId: string): { src: string; role: string | null } | null {
+  const m = store.byId(ownerId);
+  const src = m?.avatar.src;
+  if (!m || !src || !/^https:\/\//.test(src)) return null;
+  const role = m.isAi ? null : [...m.roles].sort((a, b) => a.rank - b.rank)[0]?.roleId ?? null;
+  return { src: src.replace(/\/avatar\/(800|400|160)\/([^/?#]+\.webp)$/, '/avatar/400/$2'), role };
 }
 
 export function claimReferral(viewer: Viewer, token: string): Promise<WriteResult<{ referrer: string }>> {

@@ -651,7 +651,7 @@ export const MODULE_CATALOG = Object.freeze({
     {
       "id": "invite_page_welcome",
       "label": "Invite page photo",
-      "description": "The invite page people reach from a member’s referral link (/r/…) greets them with the inviter’s profile photo, round with a gold ring, and “<name> invited you to join them at the Indie Film Collective”. The photo shows only when the inviter has one and their profile is set to Everyone, including visitors; otherwise the page shows the same words with no photo. Nothing else about the inviter is shown. Off: the page says “<name> invited you to the Indie Film Collective” with no photo, as before. Starts off.",
+      "description": "The invite page people reach from a member’s referral link (/r/…) greets them with the inviter’s profile photo, the large rounded-square avatar with their role-colour outline as on their profile, and “<name> invited you to join them at the Indie Film Collective”. The photo shows whenever the inviter has one, as on their member card for visitors, never for a deleted, trashed or hidden demo profile; otherwise the page shows the same words with no photo. Nothing else about the inviter is shown. Off: the page says “<name> invited you to the Indie Film Collective” with no photo, as before. Starts off.",
       "group": "outreach",
       "defaultOn": false,
       "optIn": true,

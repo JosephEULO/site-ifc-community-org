@@ -622,7 +622,7 @@
     },
     "invite_page_welcome": {
       "label": "Foto na página de convite",
-      "description": "A página de convite aberta pelo link de indicação de um membro (/r/…) recebe as pessoas com a foto de perfil de quem convidou, redonda com um aro dourado, e “<nome> convidou você para se juntar a ele no Indie Film Collective”. A foto só aparece quando quem convidou tem uma e o perfil está em Todos, inclusive visitantes; senão, a página mostra as mesmas palavras sem foto. Nada mais sobre quem convidou é mostrado. Desligado: a página diz “<nome> convidou você para o Indie Film Collective” sem foto, como antes. Começa desligado."
+      "description": "A página de convite aberta pelo link de indicação de um membro (/r/…) recebe as pessoas com a foto de perfil de quem convidou, o avatar grande de cantos arredondados com o contorno da cor do seu papel, como no perfil, e “<nome> convidou você para se juntar a ele no Indie Film Collective”. A foto aparece sempre que quem convidou tem uma, como no cartão de membro para visitantes, nunca para um perfil excluído, na lixeira ou de demonstração oculto; senão, a página mostra as mesmas palavras sem foto. Nada mais sobre quem convidou é mostrado. Desligado: a página diz “<nome> convidou você para o Indie Film Collective” sem foto, como antes. Começa desligado."
     },
     "view_as": {
       "label": "Ver como um nível de membro",

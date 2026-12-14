@@ -622,7 +622,7 @@
     },
     "invite_page_welcome": {
       "label": "Photo sur la page d’invitation",
-      "description": "La page d’invitation ouverte depuis le lien de parrainage d’un membre (/r/…) accueille les visiteurs avec la photo de profil de la personne qui invite, ronde avec un anneau doré, et « <nom> vous invite à le rejoindre à l’Indie Film Collective ». La photo n’apparaît que si cette personne en a une et que son profil est réglé sur Tout le monde, y compris les visiteurs ; sinon, la page affiche les mêmes mots sans photo. Rien d’autre sur la personne n’est montré. Désactivé : la page dit « <nom> vous invite à l’Indie Film Collective » sans photo, comme avant. Désactivé au départ."
+      "description": "La page d’invitation ouverte depuis le lien de parrainage d’un membre (/r/…) accueille les visiteurs avec la photo de profil de la personne qui invite, le grand avatar aux coins arrondis avec le contour de la couleur de son rôle, comme sur son profil, et « <nom> vous invite à le rejoindre à l’Indie Film Collective ». La photo apparaît dès que cette personne en a une, comme sur sa carte de membre pour les visiteurs, jamais pour un profil supprimé, mis à la corbeille ou de démonstration masqué ; sinon, la page affiche les mêmes mots sans photo. Rien d’autre sur la personne n’est montré. Désactivé : la page dit « <nom> vous invite à l’Indie Film Collective » sans photo, comme avant. Désactivé au départ."
     },
     "view_as": {
       "label": "Voir en tant que niveau de membre",

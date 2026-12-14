@@ -191,7 +191,7 @@ export async function revokeReferralLink(_viewer: Viewer): Promise<WriteResult<t
 }
 
 /** Supabase's referral_click has no photo: the invite page shows the warm headline without one there. */
-export async function referralClick(token: string): Promise<{ valid: boolean; referrer?: string; referrerPhoto?: string }> {
+export async function referralClick(token: string): Promise<{ valid: boolean; referrer?: string; referrerPhoto?: string; referrerRole?: string }> {
   const r = await rpc<{ valid: boolean; referrer?: string }>('referral_click', { token });
   return r.ok ? r.value : { valid: false };
 }

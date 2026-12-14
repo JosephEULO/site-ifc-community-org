@@ -622,7 +622,7 @@
     },
     "invite_page_welcome": {
       "label": "Foto en la página de invitación",
-      "description": "La página de invitación a la que llegan desde el enlace de referido de un miembro (/r/…) los recibe con la foto de perfil de quien invita, redonda con un aro dorado, y «<nombre> te invitó a unirte a ellos en el Indie Film Collective». La foto solo aparece cuando quien invita tiene una y su perfil está en Todos, incluidos los visitantes; si no, la página muestra las mismas palabras sin foto. No se muestra nada más de quien invita. Apagado: la página dice «<nombre> te invitó al Indie Film Collective» sin foto, como antes. Empieza apagado."
+      "description": "La página de invitación a la que llegan desde el enlace de referido de un miembro (/r/…) los recibe con la foto de perfil de quien invita, el avatar grande de esquinas redondeadas con el contorno del color de su rol, como en su perfil, y «<nombre> te invitó a unirte a ellos en el Indie Film Collective». La foto aparece siempre que quien invita tiene una, como en su tarjeta de miembro para los visitantes, nunca para un perfil eliminado, en la papelera o de demostración oculto; si no, la página muestra las mismas palabras sin foto. No se muestra nada más de quien invita. Apagado: la página dice «<nombre> te invitó al Indie Film Collective» sin foto, como antes. Empieza apagado."
     },
     "view_as": {
       "label": "Ver como un nivel de membresía",

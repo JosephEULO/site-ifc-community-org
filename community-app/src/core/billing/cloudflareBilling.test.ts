@@ -201,14 +201,17 @@ describe('the webhook address in Admin, Billing', () => {
 });
 
 describe('the invite page photo (invite_page_welcome)', () => {
-  it('passes an https photo through, turns a picture path into the media address, and adds nothing when none is sent', async () => {
+  it('passes an https photo (and the primary role id) through, turns a picture path into the media address, and adds nothing when none is sent', async () => {
     vi.stubEnv('VITE_MEDIA_BACKEND', 'r2');
     vi.stubEnv('VITE_MEDIA_URL', 'https://media.test');
-    script['POST /billing/referral-click'] = { body: { valid: true, referrer: 'Ana Reyes', referrerPhoto: 'https://img.test/member/p1/avatar/400/a.webp' } };
-    expect(await cf.referralClick('ana')).toEqual({ valid: true, referrer: 'Ana Reyes', referrerPhoto: 'https://img.test/member/p1/avatar/400/a.webp' });
+    script['POST /billing/referral-click'] = { body: { valid: true, referrer: 'Ana Reyes', referrerPhoto: 'https://img.test/member/p1/avatar/400/a.webp', referrerRole: 'actor' } };
+    expect(await cf.referralClick('ana')).toEqual({ valid: true, referrer: 'Ana Reyes', referrerPhoto: 'https://img.test/member/p1/avatar/400/a.webp', referrerRole: 'actor' });
     script['POST /billing/referral-click'] = { body: { valid: true, referrer: 'Ana Reyes', referrerPhoto: 'member/p1/avatar/400/a.webp' } };
     expect(await cf.referralClick('ana')).toEqual({ valid: true, referrer: 'Ana Reyes', referrerPhoto: 'https://media.test/pictures/member/p1/avatar/400/a.webp' });
     script['POST /billing/referral-click'] = { body: { valid: true, referrer: 'Ana Reyes' } };
+    expect(await cf.referralClick('ana')).toEqual({ valid: true, referrer: 'Ana Reyes' });
+    // A role with no usable photo is dropped: the outline only goes with a photo.
+    script['POST /billing/referral-click'] = { body: { valid: true, referrer: 'Ana Reyes', referrerPhoto: '../x', referrerRole: 'actor' } };
     expect(await cf.referralClick('ana')).toEqual({ valid: true, referrer: 'Ana Reyes' });
   });
 });
