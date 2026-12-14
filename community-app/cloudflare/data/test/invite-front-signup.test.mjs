@@ -7,6 +7,8 @@ import { startWorker } from './helpers.mjs';
 import { sha256Hex } from '../src/actor.js';
 import { cleanReferralCode, creditCardReferral, REFERRAL_CODE } from '../src/modules/inviteFrontSignup.js';
 import { syncFrontSiteSignups, mapFrontCard } from '../src/modules/frontSiteSync.js';
+import { ringForRole, ringColorOf, NO_ROLE_RING } from '../src/roleRing.js';
+import { visitorPhotoOf } from '../src/profiles.js';
 
 const MAIN = 'https://www.theindiefilmcollective.org';
 let w; let front;
@@ -56,7 +58,7 @@ before(async () => {
   }
   await setModule('onboarding', true);
   ana = await person({ name: 'Ana Reyes', handle: 'anareyes',
-    extra: { avatar: JSON.stringify({ src: 'https://media.example.test/avatar/800/ana.webp' }) } });
+    extra: { avatar: JSON.stringify({ url: 'https://media.example.test/avatar/800/ana.webp' }) } });
   bo = await person({ name: 'Bo Lin', handle: 'bolin' });
   longToken = (await post(ana, '/billing/referral-link')).body.token;
   assert.match(longToken, /^[A-Za-z0-9_-]{43}$/);
@@ -95,24 +97,57 @@ test('only the main site may ask: another origin, or none, is refused', async ()
   assert.equal(none.status, 403);
 });
 
-test('valid code: the inviter\'s name and public photo only, the click counted, CORS for the main site', async () => {
-  // Photo hidden while the profile is not open to everyone.
+test('valid code: the inviter\'s name, and their picture as a visitor sees it with its role outline; the click counted', async () => {
   const before = await clicks(ana);
+  // The picture is on the card every visitor reads, whoever the profile is open to (not only "Everyone").
   const r = await lookup(longToken);
   assert.equal(r.status, 200);
-  assert.deepEqual(r.body, { on: true, valid: true, referrer: 'Ana Reyes' });
+  assert.deepEqual(r.body, { on: true, valid: true, referrer: 'Ana Reyes', referrerPhoto: 'https://media.example.test/avatar/400/ana.webp', referrerRing: '#8A8A8A' },
+    'no primary role: gray');
   assert.equal(r.headers.get('Access-Control-Allow-Origin'), MAIN);
   assert.equal(await clicks(ana), before + 1);
-  // Open to everyone: the photo comes too, at 400px; never an email or anything else.
-  await w.db.prepare("update account_settings set profile_visible_to = 'everyone' where profile_id = ?1").bind(ana.id).run();
+  assert.ok(!JSON.stringify(r.body).includes('@'), 'no email');
+  // Her primary role is a producer: the producers' green, from the role's department; her second role doesn't count.
+  await w.db.batch([
+    w.db.prepare("insert or ignore into departments (id, label, sort_order) values ('producing', 'Producing', 2), ('camera', 'Camera', 3)"),
+    w.db.prepare("insert or ignore into role_categories (id, label, sort_order) values ('crew', 'Crew', 1), ('actor', 'Actors', 2)"),
+    w.db.prepare(`insert or ignore into roles (id, label, category_id, department_id) values ('producer', 'Producer', 'crew', 'producing'),
+      ('gaffer', 'Gaffer', 'crew', 'camera'), ('lead-actor', 'Lead actor', 'actor', null), ('photographer', 'Photographer', 'crew', 'producing')`),
+    w.db.prepare("insert into profile_roles (profile_id, role_id, rank) values (?1, 'producer', 1), (?1, 'gaffer', 2)").bind(ana.id),
+  ]);
   const open = await lookup(longToken, { origin: 'https://theindiefilmcollective.org' });
-  assert.deepEqual(open.body, { on: true, valid: true, referrer: 'Ana Reyes', referrerPhoto: 'https://media.example.test/avatar/400/ana.webp' });
+  assert.deepEqual(open.body, { on: true, valid: true, referrer: 'Ana Reyes', referrerPhoto: 'https://media.example.test/avatar/400/ana.webp', referrerRing: '#16A34A' });
   assert.equal(open.headers.get('Access-Control-Allow-Origin'), 'https://theindiefilmcollective.org');
-  assert.ok(!JSON.stringify(open.body).includes('@'), 'no email');
-  // A member who hides their picture: text only.
-  await w.db.prepare('update profiles set show_avatar = 0 where id = ?1').bind(ana.id).run();
-  assert.deepEqual((await lookup(longToken)).body, { on: true, valid: true, referrer: 'Ana Reyes' });
-  await w.db.prepare('update profiles set show_avatar = 1 where id = ?1').bind(ana.id).run();
+  // No picture: text only. A picture kept as a path comes as its path (the main site makes the address).
+  const boToken = (await post(bo, '/billing/referral-link')).body.token;
+  assert.deepEqual((await lookup(boToken)).body, { on: true, valid: true, referrer: 'Bo Lin' });
+  await w.db.prepare('update profiles set avatar = ?2 where id = ?1').bind(bo.id, JSON.stringify({ path: `profile/${bo.id}/avatar/800/bo.webp` })).run();
+  await w.db.prepare("insert into profile_roles (profile_id, role_id, rank) values (?1, 'lead-actor', 1)").bind(bo.id).run();
+  assert.deepEqual((await lookup(boToken)).body, { on: true, valid: true, referrer: 'Bo Lin', referrerPhoto: `profile/${bo.id}/avatar/400/bo.webp`, referrerRing: '#FFE14D' },
+    'an actor: the category rule');
+  // An unsafe picture is no picture.
+  await w.db.prepare('update profiles set avatar = ?2 where id = ?1').bind(bo.id, JSON.stringify({ url: 'javascript:alert(1)' })).run();
+  assert.deepEqual((await lookup(boToken)).body, { on: true, valid: true, referrer: 'Bo Lin' });
+  await w.db.prepare('update profiles set avatar = null where id = ?1').bind(bo.id).run();
+  // A trashed member's link is no invitation at all.
+  await w.db.prepare('update profiles set trashed_at = ?2 where id = ?1').bind(ana.id, new Date().toISOString()).run();
+  assert.deepEqual((await lookup(longToken)).body, { on: true, valid: false });
+  await w.db.prepare('update profiles set trashed_at = null where id = ?1').bind(ana.id).run();
+});
+
+test('the outline colour follows the app\'s rules: the role\'s own rule, then department, then category; gray otherwise', async () => {
+  assert.equal(ringForRole({ id: 'photographer', department_id: 'producing', category_id: 'crew' }), '#D92D27', 'a role rule beats its department');
+  assert.equal(ringForRole({ id: 'producer', department_id: 'producing', category_id: 'crew' }), '#16A34A');
+  assert.equal(ringForRole({ id: 'lead-actor', department_id: null, category_id: 'actor' }), '#FFE14D');
+  assert.equal(ringForRole({ id: 'caterer', department_id: null, category_id: 'crew' }), NO_ROLE_RING);
+  assert.equal(ringForRole(null), '#8A8A8A');
+  assert.equal(await ringColorOf({ DB: w.db }, null), '#8A8A8A', 'no primary role (or an AI account): gray');
+  assert.equal(await ringColorOf({ DB: w.db }, 'producer'), '#16A34A');
+  assert.equal(await ringColorOf({ DB: w.db }, 'gone-role'), '#8A8A8A');
+  // An AI account's picture comes with the no-role gray.
+  const bot = await person({ name: 'Helper AI', handle: 'helperai', extra: { is_ai: 1, avatar: JSON.stringify({ url: 'https://media.example.test/avatar/800/ai.webp' }) } });
+  await w.db.prepare("insert into profile_roles (profile_id, role_id, rank) values (?1, 'producer', 1)").bind(bot.id).run();
+  assert.deepEqual(await visitorPhotoOf({ DB: w.db }, bot.id), { photo: 'https://media.example.test/avatar/400/ai.webp', isAi: true, roleId: null });
 });
 
 test('invalid code: plain valid false, nothing counted, no error page', async () => {

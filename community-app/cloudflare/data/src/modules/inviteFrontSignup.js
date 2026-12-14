@@ -6,7 +6,8 @@
 //      them to its own page (/?ref=<code>) instead of this community's /r/<code> page.
 //   2. The main site asks POST /front-site/invite (below) with the code. While this switch is on and the code is a live
 //      referral link, the click is counted (as /r/<code> here counts it) and the answer is the inviter's display name and,
-//      only when they have a picture and their profile is open to visitors, its address. Nothing else about them. The page
+//      when a visitor would see their picture on their card (visitorPhotoOf), its address (or path) at 400px and its
+//      outline colour (their primary role's, roleRing.js). Nothing else about them. The page
 //      opens its sign-up card with "<name> invited you to join them at the Indie Film Collective". An unknown code opens the
 //      plain card. While the switch is off the answer is { on: false } and the main site forwards to /r/<code> here, as before.
 //   3. The card goes to the main site's Worker with the code (referral_code), which keeps it; the front-site job
@@ -22,7 +23,8 @@ import { json, readJson, nowIso } from '../http.js';
 import { gateOpen } from '../modules.js';
 import { listOrigins } from '../origins.js';
 import { sha256Hex } from '../actor.js';
-import { demoOn, profileIsPublic } from '../profiles.js';
+import { demoOn, visitorPhotoOf } from '../profiles.js';
+import { ringColorOf } from '../roleRing.js';
 import { linkByToken, settingsRow } from './billing.js';
 
 /** An invite code as a link carries it: a short code (3 to 30) or a long token (43), letters, digits, _ and -. */
@@ -47,17 +49,7 @@ const frontOrigin = (env, request) => {
 const corsFor = (origin) => ({ 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Methods': 'POST, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type', Vary: 'Origin' });
 
-/** The inviter's picture at 400px wide, only when they show one and their profile is open to visitors; else null. */
-async function inviterPhoto(env, p) {
-  if (!p.avatar || p.show_avatar === 0) return null;
-  if (!(await profileIsPublic(env, p.id))) return null;
-  let src = null;
-  try { src = JSON.parse(p.avatar)?.src; } catch { return null; }
-  if (typeof src !== 'string' || !/^https:\/\/[^\s"'<>]+$/.test(src)) return null;
-  return src.replace(/\/avatar\/(800|400|160)\/([^/?#]+\.webp)$/, '/avatar/400/$2');
-}
-
-/** POST /front-site/invite { code }: { on: false } | { on: true, valid: false } | { on: true, valid: true, referrer, referrerPhoto? }. */
+/** POST /front-site/invite { code }: { on: false } | { on: true, valid: false } | { on: true, valid: true, referrer, referrerPhoto?, referrerRing? }. */
 async function lookupInvite({ env, request }) {
   const origin = frontOrigin(env, request);
   if (!origin) return json({ error: 'origin_not_allowed' }, 403);
@@ -81,12 +73,14 @@ async function lookupInvite({ env, request }) {
 
   const l = await linkByToken(env, code, 'and revoked_at is null');
   if (!l) return send({ on: true, valid: false });
-  const p = await env.DB.prepare(`select id, display_name, avatar, show_avatar, is_demo from profiles
+  const p = await env.DB.prepare(`select id, display_name, is_demo from profiles
     where id = ?1 and deleted_at is null and trashed_at is null`).bind(l.owner_id).first();
   if (!p || !String(p.display_name ?? '').trim() || (p.is_demo === 1 && !(await demoOn(env)))) return send({ on: true, valid: false });
   await env.DB.prepare('update referral_links set clicks = clicks + 1 where id = ?1').bind(l.id).run();
-  const photo = await inviterPhoto(env, p);
-  return send(photo ? { on: true, valid: true, referrer: p.display_name, referrerPhoto: photo } : { on: true, valid: true, referrer: p.display_name });
+  // The picture as a visitor sees it on the member's card, with its outline in their primary role's colour.
+  const pic = await visitorPhotoOf(env, p.id, 400);
+  if (!pic) return send({ on: true, valid: true, referrer: p.display_name });
+  return send({ on: true, valid: true, referrer: p.display_name, referrerPhoto: pic.photo, referrerRing: await ringColorOf(env, pic.roleId) });
 }
 
 /**
