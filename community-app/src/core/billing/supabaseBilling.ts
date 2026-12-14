@@ -8,7 +8,7 @@ import { supabase } from '../api/supabaseClient';
 import type { WriteResult } from '../profile/schema';
 import type { Viewer } from '../types';
 import type {
-  AmbassadorDashboard, AmbassadorRow, BillingSettings, BillingSummary, CheckoutPlan, CheckoutStart, CodeCheck, DiscountCode,
+  AmbassadorDashboard, AmbassadorRow, InviteCountRow, BillingSettings, BillingSummary, CheckoutPlan, CheckoutStart, CodeCheck, DiscountCode,
   NewDiscountCode, PaidTierId, ReferralClick, ReferralLink, StripeKeysInput, StripeStatus, TierId, TierPlan, TrialDays,
 } from './types';
 import type { DemoPortalAction } from './mockBilling';
@@ -203,6 +203,11 @@ export function claimReferral(_viewer: Viewer, token: string): Promise<WriteResu
 export async function getAmbassadorDashboard(_viewer: Viewer, memberId?: string): Promise<AmbassadorDashboard | null> {
   const r = await rpc<AmbassadorDashboard>('ambassador_dashboard', memberId ? { member: memberId } : {});
   return r.ok ? r.value : null;
+}
+
+/** Invite requests are counted by the Cloudflare data service only. */
+export async function getInviteCounts(_viewer: Viewer): Promise<InviteCountRow[] | null> {
+  return null;
 }
 
 const minTierCache = new Map<string, TierId | null>();

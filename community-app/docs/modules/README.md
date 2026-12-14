@@ -330,6 +330,20 @@ A switch under **Onboarding** (`gate: onboarding`) in the **Outreach & analytics
   - `src/core/modules/inviteToFrontSignup.test.ts`;
   - `src/core/roleColors/serverCopy.test.ts`.
 
+## Invites count before launch (`invite_request_credit`)
+
+A switch under **Onboarding** (`gate: onboarding`) in the **Outreach & analytics** group. It starts **off**: it is in `MODULES_OFF_BY_DEFAULT`, the catalog has `defaultOn: false`, migration `0048_invite_request_credit.sql` seeds its row as off, and the data service reads a missing row as off (`inviteRequestCreditOn` in `cloudflare/data/src/modules/inviteRequestCredit.js`). The owner's decision of Dec 14, 2026: "Both, shown separately".
+
+- **Two counts.** **Invited**: people who sent the sign-up card through the member's invite link. **Became members**: people who then created their account (the `referrals` rows `creditCardReferral` and Join already write; unchanged). No reward or points logic is attached to Invited.
+- **Recording.** A card with a `referral_code` counts as soon as it reaches the community: `POST /onboarding-signup` records it at once, and the front-site job (`front-site-signups`, every 10 minutes) records its copies and any card still unchecked. One row per card in `invite_requests` (keyed by the card's id), so a card sent or read again never counts twice. Only a live link (`linkByToken` with `revoked_at is null`) of a member who isn't deleted counts; a card with the inviter's own email never does. A card that earns nothing is kept with no referrer so it isn't checked again. A card deleted from Admin takes its count with it. Recording happens whether the switch is on or off.
+- **Backfill.** The migration counts cards already holding a short code; cards holding a long token (only matchable by its hash) are counted by the job's next run.
+- **Shown (switch on only).** The member's own `/ambassador` page shows Invited and Became members beside Clicks and Went on to pay (`invited` in `GET /billing/ambassador-dashboard`). Admin, Billing shows **Invites by member**, each inviter's two counts (`GET /billing/invite-counts`, Super Admin only). Counts only, never who was invited.
+- **Off.** The counts aren't sent or shown; the `/ambassador` page is as before.
+- **Tests:**
+  - `cloudflare/data/test/invite-request-credit.test.mjs`;
+  - `src/core/modules/inviteRequestCredit.test.ts`;
+  - `src/features/billing/inviteRequestCredit.ui.test.tsx`.
+
 ## Branded email layout (`email_template_v2`)
 
 A lab switch (`L-EMAIL-TEMPLATE-V2`) in the **Outreach & analytics** group, with no parent. It starts **off**:

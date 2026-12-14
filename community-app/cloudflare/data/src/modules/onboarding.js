@@ -7,6 +7,7 @@ import { moduleOn } from '../modules.js';
 import { sha256Hex } from '../actor.js';
 import { serviceModuleOn } from './services.js';
 import { cleanReferralCode } from './inviteFrontSignup.js';
+import { recordInviteRequestByEmail } from './inviteRequestCredit.js';
 
 const WHY = ['find_collaborators', 'cast_or_crew', 'learn_and_grow', 'get_work_seen', 'find_paid_work', 'come_to_events'];
 const EMAIL = /^[a-z0-9._%+'-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/;
@@ -73,7 +74,11 @@ export async function intakeCard(env, request, body) {
     ).bind(crypto.randomUUID(), card.email, card.first_name, card.last_name, card.role, card.role_other, card.country,
       card.state, card.city, card.work_link, card.why_joining, now, referral),
   ]);
-  if (attempt.meta.changes === 1) return json({ result: 'ok' }); // never reveals whether the email was already there
+  if (attempt.meta.changes === 1) {
+    // invite_request_credit: a card with an invite code counts for its inviter as soon as it is here (whatever the switch).
+    if (referral) await recordInviteRequestByEmail(env, card.email);
+    return json({ result: 'ok' }); // never reveals whether the email was already there
+  }
   const day = await env.DB.prepare('select count(*) as n from onboarding_signup_attempts').first();
   return json({ result: day.n >= PER_DAY ? 'busy' : 'slow_down' });
 }

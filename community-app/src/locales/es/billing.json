@@ -39,8 +39,11 @@
     "stats": {
       "clicks": "Clics",
       "joined": "Se unieron",
-      "paid": "Pasaron a pagar"
+      "paid": "Pasaron a pagar",
+      "invited": "Invitados",
+      "becameMembers": "Se hicieron miembros"
     },
+    "inviteNote": "Invitados: personas que enviaron la tarjeta de registro con tu enlace. Se hicieron miembros: personas que luego crearon su cuenta.",
     "joinedThroughYou": "Se unieron gracias a ti",
     "noOne": "Nadie todavía. Comparte tu enlace desde Configuración, Membresía.",
     "joinedLine": "@{{handle}} · se unió el {{date}}",

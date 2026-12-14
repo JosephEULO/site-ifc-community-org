@@ -46,7 +46,7 @@ export const HIERARCHY: Record<CommunityModuleId, Entry> = {
   // Features
   member_location: f('members'), role_colors: f('members'), member_accent: f('core_profiles'), profile_banner_v2: f('core_profiles'), online_dots: f('members'),
   member_card_links: f('members'), search_member_cards: f('members'), short_referral_links: f('onboarding'), invite_page_welcome: f('core_profiles'),
-  invite_to_front_signup: f('onboarding'),
+  invite_to_front_signup: f('onboarding'), invite_request_credit: f('onboarding'),
   member_projects: f('projects'), project_details: f('projects'), listing_archive: f('jobs'), job_images: f('jobs'),
   screening_film_details: f('screening'), rough_cut_events: f('rough_cuts'), luminary_badge: f('badges'),
   event_networking: f('events'), engagement_tracker: f('events'), newsletter_signup: f('newsletter'),

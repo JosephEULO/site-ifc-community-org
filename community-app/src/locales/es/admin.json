@@ -628,6 +628,10 @@
       "label": "Los enlaces de invitación abren el registro del sitio principal",
       "description": "Los enlaces de invitación abren el registro del sitio principal en lugar de la página de invitación de la comunidad: theindiefilmcollective.org/r/ y el código de un miembro muestran el sitio principal con su tarjeta de registro abierta y una línea breve que dice quién lo invitó (con su foto solo cuando está en su perfil público). El clic se sigue contando, y cuando la tarjeta de esa persona recibe la invitación y se une, el miembro que compartió el enlace recibe el referido, como en Unirse. Un código desconocido abre la tarjeta de registro normal. Necesita Onboarding encendido y el interruptor Invite welcome del sitio principal encendido (en su site.config.json). Apagado: los enlaces de invitación van a la página de invitación de la comunidad como antes. Empieza apagado."
     },
+    "invite_request_credit": {
+      "label": "Las invitaciones cuentan antes del lanzamiento",
+      "description": "El seguimiento de invitaciones de cada miembro muestra dos números: Invitados, las personas que enviaron la tarjeta de registro con su enlace de invitación, y Se hicieron miembros, las personas que luego crearon su cuenta (el referido que se cuenta al unirse, como antes). Una tarjeta cuenta una vez, en cuanto llega a la comunidad, cuando su código es un enlace de invitación activo y la tarjeta no es del propio miembro. Cada miembro ve solo sus propios números, nunca quiénes; el Super Admin ve los dos números de cada persona que invita en Admin, Facturación. Las solicitudes se registran aunque esto esté apagado, así que no se pierde ninguna. Apagado: solo se muestra el número de quienes se unieron, como antes. Empieza apagado."
+    },
     "view_as": {
       "label": "Ver como un nivel de membresía",
       "description": "Añade “Ver como” al menú bajo tu foto, solo para Super Admins: elige Miembro de la comunidad, Emerging Storyteller, Talent, Filmmaker o Studio y el sitio se muestra exactamente como lo ve un miembro de ese nivel, sin enlaces ni botones de administración. Una barra dorada en la parte superior de cada página indica qué nivel estás viendo, con un botón Salir. Es solo para mirar: se rechaza cualquier cambio hasta que salgas. Se mantiene al cambiar de página y al recargar hasta que salgas o cierres sesión. Empieza desactivado."
@@ -2225,6 +2229,14 @@
     "none": "Aún no hay embajadores.",
     "hostsSpace": "a cargo de {{space}}",
     "removeLabel": "Quitar a {{name}} del programa de embajadores"
+  },
+  "InviteCounts": {
+    "title": "Invitaciones por miembro",
+    "intro": "Los dos números de cada persona que invita: Invitados, quienes enviaron la tarjeta de registro con su enlace, y Se hicieron miembros, quienes luego crearon su cuenta.",
+    "none": "Aún no hay invitaciones.",
+    "member": "Miembro",
+    "invited": "Invitados",
+    "becameMembers": "Se hicieron miembros"
   },
   "Onboarding": {
     "title": "Bienvenida",

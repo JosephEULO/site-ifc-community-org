@@ -55,6 +55,7 @@ import { runGuideJobs, issueGuideUnsubscribe } from './guides.js';
 import { intakeCard } from './onboarding.js';
 import { outreachRoutes } from './outreach.js';
 import { syncFrontSiteSignups } from './frontSiteSync.js';
+import { recordPendingInviteRequests } from './inviteRequestCredit.js';
 import { runMediaBackup, checkMediaBackup } from './mediaBackup.js';
 import { runListingArchive } from './listings.js';
 import { runChapterRoles } from './chapterRoles.js';
@@ -2008,7 +2009,8 @@ const RUNNERS = {
   'send-newsletter': (env) => runNewsletter(env),
   'community-guide': (env) => runGuideJobs(env),
   'daily-upkeep': (env, at) => runDaily(env, at),
-  'front-site-signups': (env) => syncFrontSiteSignups(env),
+  // The front-site copies, then any card with an invite code not yet counted for its inviter (invite_request_credit).
+  'front-site-signups': async (env) => { const r = await syncFrontSiteSignups(env); await recordPendingInviteRequests(env).catch((e) => console.error('invite requests:', e?.message ?? e)); return r; },
   'listing-archive': (env, at) => runListingArchive(env, at),
   'chapter-roles': (env, at) => runChapterRoles(env, at),
   'chapter-meetups': (env, at) => runChapterMeetups(env, at),

@@ -39,8 +39,11 @@
     "stats": {
       "clicks": "Clicks",
       "joined": "Joined",
-      "paid": "Went on to pay"
+      "paid": "Went on to pay",
+      "invited": "Invited",
+      "becameMembers": "Became members"
     },
+    "inviteNote": "Invited: people who sent the sign-up card through your link. Became members: people who then created their account.",
     "joinedThroughYou": "Joined through you",
     "noOne": "No one yet. Share your link from Settings, Membership.",
     "joinedLine": "@{{handle}} · joined {{date}}",
