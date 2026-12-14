@@ -18,6 +18,13 @@
 // Not for the newsletter or any other bulk or marketing email: those keep calling Brevo alone.
 //
 // Log lines carry the kind of email, the provider and the outcome, never an address, a subject or the content.
+//
+// Two senders. Account email (sign-in codes, invites, Lab and billing notices, support and team mail) comes from
+// BREVO_SENDER_EMAIL. Member updates (msg.stream "updates": the weekly summary, the Community Guide's emails, the
+// newsletter) come from UPDATES_SENDER_EMAIL (name UPDATES_SENDER_NAME), with Reply-To set to that address. When it
+// isn't set, updates come from BREVO_SENDER_EMAIL as before. When a sender refuses the updates address because it isn't
+// a verified sender there, that sender sends the same email again from BREVO_SENDER_EMAIL (Reply-To unchanged), so the
+// email isn't dropped.
 
 export const BREVO_ENDPOINT = 'https://api.brevo.com/v3/smtp/email';
 export const RESEND_ENDPOINT = 'https://api.resend.com/emails';
@@ -33,6 +40,12 @@ const cut = (s, n = 300) => String(s).slice(0, n);
 export function senderOf(env) {
   const email = str(env.BREVO_SENDER_EMAIL);
   return email ? { email, name: str(env.BREVO_SENDER_NAME) || 'Indie Film Collective' } : null;
+}
+/** The member-updates sender (UPDATES_SENDER_EMAIL), or null when unset or the same as the account sender. */
+export function updatesSenderOf(env) {
+  const email = str(env?.UPDATES_SENDER_EMAIL);
+  if (!email || email.toLowerCase() === str(env?.BREVO_SENDER_EMAIL).toLowerCase()) return null;
+  return { email, name: str(env.UPDATES_SENDER_NAME) || 'Indie Film Collective' };
 }
 export function brevoKey(env) { return str(env.BREVO_API_KEY) || null; }
 export function resendKey(env) { return str(env?.RESEND_API_KEY) || null; }
@@ -120,7 +133,7 @@ async function viaBrevo(env, key, sender, msg) {
   }
   if (res.status === 401 || res.status === 403) return { outcome: 'retry', error: cut(`${why}. Check the Brevo key in the data service’s settings.`), stop: true, fallback: false, detail: String(res.status) };
   if (/sender|not activated|suspended|unauthori[sz]ed|permission denied/i.test(said)) {
-    return { outcome: 'retry', error: cut(`${why}. Check the sender in the data service’s settings and in Brevo, Senders.`), stop: true, fallback: false, detail: 'sender' };
+    return { outcome: 'retry', error: cut(`${why}. Check the sender in the data service’s settings and in Brevo, Senders.`), stop: true, fallback: false, detail: 'sender', senderRejected: true };
   }
   return { outcome: 'failed', error: why, fallback: false, detail: String(res.status) };
 }
@@ -160,6 +173,7 @@ async function viaResend(env, sender, msg) {
   if (res.status === 401 || res.status === 403) {
     return { outcome: 'retry', error: cut(`${why}. Check RESEND_API_KEY in the data service’s settings and that the sender’s domain is verified in Resend.`), stop: true, detail: name || String(res.status) };
   }
+  if (name === 'invalid_from_address') return { outcome: 'retry', error: why, stop: true, detail: name, senderRejected: true };
   return { outcome: 'failed', error: why, detail: name || String(res.status) };
 }
 
@@ -185,6 +199,10 @@ async function viaCloudflare(env, sender, msg) {
   } catch (e) {
     const code = typeof e?.code === 'string' ? e.code : (e instanceof TypeError ? 'TypeError' : 'unknown');
     const error = cut(`Cloudflare Email answered ${code}${e?.message ? `: ${e.message}` : ''}`);
+    // The from address isn't verified, or isn't in the binding's allowed_sender_addresses.
+    if (code === 'E_SENDER_NOT_VERIFIED' || /allowed_sender|sender .*not allowed|not an allowed sender/i.test(String(e?.message ?? ''))) {
+      return { outcome: 'retry', error, stop: true, detail: code, senderRejected: true };
+    }
     return CF_RETRY.has(code) || code === 'unknown'
       ? { outcome: 'retry', error, stop: true, detail: code }
       : { outcome: 'failed', error, detail: code };
@@ -195,15 +213,21 @@ async function viaCloudflare(env, sender, msg) {
 const VIA = { resend: viaResend, cloudflare: viaCloudflare };
 
 /**
- * Send one transactional email. msg: { to: { email, name? }, subject, html, text, replyTo?, headers?, tags?, kind }.
+ * Send one transactional email. msg: { to: { email, name? }, subject, html, text, replyTo?, headers?, tags?, kind, stream? }.
+ * stream "updates": from UPDATES_SENDER_EMAIL with Reply-To to it, falling back to BREVO_SENDER_EMAIL per sender when
+ * the updates address is refused (see the top of this file). Anything else is account email from BREVO_SENDER_EMAIL.
  * opts.skipBrevo: Brevo's day is already full, go straight to the fallback (when it's on).
  * Answers { outcome: 'sent' | 'retry' | 'failed' | 'not_configured', provider: 'brevo' | 'resend' | 'cloudflare' | null, messageId,
  * error, stop }. 'not_configured' means neither Brevo nor the fallback could be tried.
  */
 async function send(env, msg, { skipBrevo = false } = {}) {
   const kind = msg.kind || msg.tags?.[0] || 'email';
-  const sender = senderOf(env);
-  if (!sender) { log(kind, null, 'not_configured', 'no_sender'); return { outcome: 'not_configured', provider: null, error: 'No sender address is set.', stop: true }; }
+  const account = senderOf(env);
+  if (!account) { log(kind, null, 'not_configured', 'no_sender'); return { outcome: 'not_configured', provider: null, error: 'No sender address is set.', stop: true }; }
+  const updates = msg.stream === 'updates' ? updatesSenderOf(env) : null;
+  const sender = updates ?? account;
+  if (updates && !msg.replyTo) msg = { ...msg, replyTo: updates.email };
+  const via = (name, from) => (name === 'brevo' ? viaBrevo(env, brevoKey(env), from, msg) : VIA[name](env, from, msg));
   const order = senderOrder(env);
   const errors = [];
   let last = null;
@@ -211,10 +235,19 @@ async function send(env, msg, { skipBrevo = false } = {}) {
   for (const name of order) {
     if (name === 'brevo' && skipBrevo && providerReady(env, 'brevo')) { skippedBrevo = true; log(kind, 'brevo', 'skipped', 'brevo_day_full'); continue; }
     if (!providerReady(env, name)) { log(kind, name, 'not_ready'); continue; }
-    const r = name === 'brevo' ? await viaBrevo(env, brevoKey(env), sender, msg) : await VIA[name](env, sender, msg);
+    let r = await via(name, sender);
+    let fromAccount = false;
+    if (updates && r.senderRejected) {
+      // The updates address isn't a verified sender here yet: the same sender sends it from the account address.
+      log(kind, name, 'sender_refused', 'updates_sender');
+      r = await via(name, account);
+      fromAccount = true;
+    }
     const first = name === order[0];
-    log(kind, name, r.outcome, r.outcome === 'sent' ? (first ? null : 'fallback') : r.detail);
-    if (r.outcome === 'sent') return { outcome: 'sent', provider: name, messageId: r.messageId, ...(first ? {} : { fallback: true }) };
+    log(kind, name, r.outcome, r.outcome === 'sent' ? (first ? (fromAccount ? 'account_sender' : null) : 'fallback') : r.detail);
+    if (r.outcome === 'sent') {
+      return { outcome: 'sent', provider: name, messageId: r.messageId, ...(first ? {} : { fallback: true }), ...(fromAccount ? { senderFallback: true } : {}) };
+    }
     errors.push(r.error);
     last = { outcome: r.outcome, provider: name, stop: name === 'brevo' ? Boolean(r.stop) : r.outcome !== 'failed' };
     // Brevo says whether another sender may try (not for a refused address or a wrong key/sender); for the others a

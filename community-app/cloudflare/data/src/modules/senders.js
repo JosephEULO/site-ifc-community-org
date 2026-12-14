@@ -60,7 +60,7 @@ import { runListingArchive } from './listings.js';
 import { runChapterRoles } from './chapterRoles.js';
 import { runChapterMeetups } from './chapterMeetups.js';
 import { brandedEmail, emailTemplateV2On, layoutWords, emailButton } from '../emailLayout.js';
-import { sendTransactionalEmail, fallbackReady, senderOrder, primaryOf, providerReady, brevoKey, senderOf, storedMessageId, RESEND_ID_PREFIX, CLOUDFLARE_ID_PREFIX } from '../email.js';
+import { sendTransactionalEmail, fallbackReady, senderOrder, primaryOf, providerReady, brevoKey, senderOf, updatesSenderOf, storedMessageId, RESEND_ID_PREFIX, CLOUDFLARE_ID_PREFIX } from '../email.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const parse = (s) => { if (s == null) return null; if (typeof s !== 'string') return s; try { return JSON.parse(s); } catch { return null; } };
@@ -145,6 +145,7 @@ async function brevoSend(cfg, to, email, { headers = null, tags = [] } = {}) {
         subject: email.subject,
         htmlContent: email.html,
         textContent: email.text,
+        ...(cfg.replyTo ? { replyTo: { email: cfg.replyTo } } : {}),
         ...(headers ? { headers } : {}),
         tags,
       }),
@@ -159,9 +160,24 @@ async function brevoSend(cfg, to, email, { headers = null, tags = [] } = {}) {
   if (res.status === 401 || res.status === 403) return { outcome: 'retry', error: `${why}. Check the Brevo key in the data service’s settings.`.slice(0, 300), stop: true };
   if (res.status === 429 || res.status >= 500) return { outcome: 'retry', error: why, stop: true };
   if (/sender|not activated|suspended|unauthori[sz]ed|permission denied/i.test(`${data?.code ?? ''} ${data?.message ?? ''}`)) {
-    return { outcome: 'retry', error: `${why}. Check the sender in the data service’s settings and in Brevo, Senders.`.slice(0, 300), stop: true };
+    return { outcome: 'retry', error: `${why}. Check the sender in the data service’s settings and in Brevo, Senders.`.slice(0, 300), stop: true, senderRejected: true };
   }
   return { outcome: 'failed', error: why };
+}
+
+/** brevoConfig for member updates: from UPDATES_SENDER_EMAIL with Reply-To to it, when set (src/email.js). */
+function updatesConfig(env, cfg) {
+  const u = updatesSenderOf(env);
+  return u ? { ...cfg, senderEmail: u.email, senderName: u.name, replyTo: u.email } : cfg;
+}
+
+/** brevoSend for a member update: from the updates sender; if Brevo refuses that sender, again from the account sender. */
+async function brevoSendUpdate(env, cfg, to, email, opts) {
+  const updates = updatesConfig(env, cfg);
+  const r = await brevoSend(updates, to, email, opts);
+  if (updates === cfg || !r.senderRejected) return r;
+  console.log(`email-send ${JSON.stringify({ kind: opts?.tags?.[0] ?? 'email', provider: 'brevo', outcome: 'sender_refused', detail: 'updates_sender' })}`);
+  return brevoSend({ ...cfg, replyTo: updates.replyTo }, to, email, opts);
 }
 
 export const ONESIGNAL_ENDPOINT = 'https://api.onesignal.com/notifications';
@@ -1121,6 +1137,14 @@ function newsletterWords(lang) {
 // send-emails: the email outbox ---------------------------------------------------------------------------------------
 
 const ALL_TEMPLATES = [...EMAIL_TEMPLATES, ...MEMBERSHIP_EMAIL_TEMPLATES, ...OPERATIONS_EMAIL_TEMPLATES, ...COMMUNITY_EMAIL_TEMPLATES, ...GUIDE_EMAIL_TEMPLATES];
+/**
+ * Which sender each email comes from (src/email.js). Member updates come from UPDATES_SENDER_EMAIL (hello@), with
+ * Reply-To to it: the weekly summary, the Community Guide's emails, and the newsletter (runNewsletter). Everything else
+ * is account email from BREVO_SENDER_EMAIL (support@): the Lab's application notices, trial and payment notices,
+ * invites, support and bug-report mail to the team, the health alert, onboarding invites and sign-in codes.
+ */
+export const UPDATE_TEMPLATES = [...COMMUNITY_EMAIL_TEMPLATES, ...GUIDE_EMAIL_TEMPLATES];
+export const streamOf = (template) => (UPDATE_TEMPLATES.includes(template) ? 'updates' : 'account');
 
 /** send-emails addressFor: the member's sign-in email, unless the account is deleted or an AI account. */
 async function addressFor(env, profileId) {
@@ -1198,7 +1222,7 @@ export async function runEmailOutbox(env) {
     const email = renderEmail(row.template, data, { siteUrl: site, v2 });
     // Brevo first, then the fallbacks in EMAIL_FALLBACK (src/email.js). The provider is kept in
     // provider_message_id: Resend's ids start with "resend:", Cloudflare's with "cloudflare:".
-    const r = await sendTransactionalEmail(env, { kind: row.template, to: { email: to }, subject: email.subject, html: email.html, text: email.text,
+    const r = await sendTransactionalEmail(env, { kind: row.template, stream: streamOf(row.template), to: { email: to }, subject: email.subject, html: email.html, text: email.text,
       headers: email.listUnsubscribe ? { 'List-Unsubscribe': `<${email.listUnsubscribe}>` } : null, tags: [row.template] }, { skipBrevo: !cfg || room <= 0 });
     if (r.outcome === 'not_configured') r.outcome = 'retry';
     if (r.outcome === 'sent') {
@@ -1437,7 +1461,7 @@ export async function runNewsletter(env, { unsubscribeEndpoint } = {}) {
     const message = renderNewsletter({ v2, subject: row.subject, body: row.body, name: row.name, unsubscribeUrl, isTest: row.isTest, kind: row.kind === 'visitor' ? 'visitor' : 'member',
       intro: Boolean(row.intro), cards: cardsOf[row.issueId] ?? [], siteUrl: site, text: words.text, locale: words.locale, lang: words.lang });
     const oneClickUrl = oneClick ? `${oneClick}?token=${encodeURIComponent(row.unsubscribeToken)}` : null;
-    const r = await brevoSend(cfg, { email, name: row.kind === 'visitor' ? null : row.name }, message,
+    const r = await brevoSendUpdate(env, cfg, { email, name: row.kind === 'visitor' ? null : row.name }, message,
       { headers: unsubscribeHeaders(unsubscribeUrl, oneClickUrl), tags: ['newsletter'] });
     if (r.outcome === 'sent') { await markNewsletterDelivery(env, row.id, 'sent', { messageId: r.messageId }); sent++; inARow = 0; }
     else {

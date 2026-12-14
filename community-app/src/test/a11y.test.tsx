@@ -64,7 +64,8 @@ async function violations(path: string, accountId: string, act?: (user: ReturnTy
   useSettingsStore.getState().update(memberKey, (st) => ({ ...st, theme }));
   const router = createMemoryRouter(routes, { initialEntries: [path] });
   const { unmount } = render(<QueryClientProvider client={new QueryClient()}><RouterProvider router={router} /></QueryClientProvider>);
-  await screen.findAllByRole('heading', { level: 1 });
+  // Routes load lazily; under a busy CI runner the first heading can take longer than Testing Library's 1 s default.
+  await screen.findAllByRole('heading', { level: 1 }, { timeout: 5000 });
   // Let queries settle so lists and panels are on screen.
   await new Promise((r) => setTimeout(r, 400));
   if (act) { await act(userEvent.setup()); await new Promise((r) => setTimeout(r, 300)); }
