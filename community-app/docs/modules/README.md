@@ -300,3 +300,24 @@ A lab switch (`L-MOBILE-LAYOUT-V2`) in the **Staff & site** group, with no paren
   - **Tablet** (40rem–64rem, so an upright iPad mini): `.ifc-grid-2` gives two columns, and `.ifc-reading` gives a centred 680px column.
   - **Live now**: a 48px strip on every page except Home, which keeps the full card.
 - **Tests:** `src/core/layout/mobileLayoutV2.ui.test.tsx`.
+
+## Branded email layout (`email_template_v2`)
+
+A lab switch (`L-EMAIL-TEMPLATE-V2`) in the **Outreach & analytics** group, with no parent. It starts **off**:
+- in the app, it is in `MODULES_OFF_BY_DEFAULT`;
+- the catalog has `defaultOn: false`;
+- the data service reads a missing row as off (`emailTemplateV2On` in `cloudflare/data/src/emailLayout.js`).
+
+While it is off, every email is exactly as before.
+
+- **On:** every email the data service sends uses one layout, `brandedEmail()` in `src/emailLayout.js`. That covers the outbox emails (weekly summary, guide notes, Lab, membership, team alerts, member invites), the onboarding invite, the sign-in code and the newsletter.
+  - The logo is on a dark band, served from `/email/ifc-logo.png`, with alt text.
+  - Brand colours and type, a heading, paragraphs, a set-apart code, buttons, and event and post cards.
+  - The footer says why the email came. It has **Unsubscribe** on emails you can turn off (the summary goes to Settings, Notifications; the guide and newsletter use their one-click links) and **Email settings** on all.
+  - Plain text alongside, inline styles, 600px wide, a phone layout, and dark-mode colours.
+  - Subjects and words are unchanged.
+- **The sign-in code keeps no links at all**, not even on the logo, as before.
+- **Summary event titles** are tidied for display only, with `cleanTitle`: spaces and formatting marks are fixed and long titles are capped. What a title says is fixed at its source (Engineer 6).
+- **Previews and tests:**
+  - before/after previews: `docs/audits/email-2026-12-14`;
+  - tests: `cloudflare/data/test/email-template-v2.test.mjs`.

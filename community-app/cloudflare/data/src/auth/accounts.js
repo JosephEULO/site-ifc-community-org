@@ -6,6 +6,7 @@ import { moduleOn } from '../modules.js';
 import { HttpError } from '../http.js';
 import { handleFromName, nextFreeHandle } from '../rules/profile.js';
 import { sendTransactionalEmail } from '../email.js';
+import { brandedEmail, emailTemplateV2On } from '../emailLayout.js';
 import { rehearsalCodeDomain } from '../outbound.js';
 import { auditStatement } from '../audit.js';
 
@@ -164,13 +165,21 @@ export async function sendCodeEmail(env, email, code) {
     return;
   }
   // Brevo first; then the fallbacks listed in EMAIL_FALLBACK (src/email.js).
+  const subject = `${code} is your Indie Film Collective sign-in code`;
+  // The branded layout (email_template_v2): the same words with the logo band and the code set apart.
+  const branded = await emailTemplateV2On(env)
+    ? brandedEmail({ lang: 'en', siteUrl: String(env.APP_ORIGIN || '').split(',')[0].trim() || undefined, subject, heading: 'Your sign-in code',
+      preheader: `Your code is ${code}. It works for 10 minutes.`,
+      blocks: [{ p: 'Enter this code to sign in to the Indie Film Collective:' }, { code }, { small: 'It works for 10 minutes. If you didn’t ask for it, you can ignore this email: nobody can sign in without the code.' }],
+      footer: { note: 'You’re getting this because someone asked to sign in with this address.' }, noLinks: true })
+    : null;
   const r = await sendTransactionalEmail(env, {
     kind: 'sign-in-code',
     to: { email },
-    subject: `${code} is your Indie Film Collective sign-in code`,
-    text: `Your sign-in code is ${code}\n\nIt works for 10 minutes. If you didn't ask for it, you can ignore this email.`,
-    html: `<p>Your sign-in code is</p><p style="font-size:28px;font-weight:bold;letter-spacing:4px">${code}</p>` +
-      `<p>It works for 10 minutes. If you didn't ask for it, you can ignore this email.</p>`,
+    subject,
+    text: branded?.text ?? `Your sign-in code is ${code}\n\nIt works for 10 minutes. If you didn't ask for it, you can ignore this email.`,
+    html: branded?.html ?? (`<p>Your sign-in code is</p><p style="font-size:28px;font-weight:bold;letter-spacing:4px">${code}</p>` +
+      `<p>It works for 10 minutes. If you didn't ask for it, you can ignore this email.</p>`),
     tags: ['sign-in-code'],
   });
   if (r.outcome === 'not_configured') throw new HttpError(503, 'email_not_set_up');

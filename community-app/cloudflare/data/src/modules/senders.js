@@ -58,6 +58,7 @@ import { syncFrontSiteSignups } from './frontSiteSync.js';
 import { runListingArchive } from './listings.js';
 import { runChapterRoles } from './chapterRoles.js';
 import { runChapterMeetups } from './chapterMeetups.js';
+import { brandedEmail, emailTemplateV2On, layoutWords, emailButton } from '../emailLayout.js';
 import { sendTransactionalEmail, fallbackReady, senderOrder, primaryOf, providerReady, brevoKey, senderOf, storedMessageId, RESEND_ID_PREFIX, CLOUDFLARE_ID_PREFIX } from '../email.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
@@ -788,8 +789,47 @@ function paragraphs(template, data, siteUrl, w) {
         : { subject: w.lab.declinedSubject, body: [hi, { text: w.lab.declinedThanks }, ...quote, { text: w.lab.stillMemberHope }] };
   }
 }
+/**
+ * The branded layout (email_template_v2, src/emailLayout.js) for the same email: the same words, with a heading, the
+ * links that end a paragraph as buttons, the weekly summary's posts and events as cards, and the footer's settings and
+ * unsubscribe links. The subject and the plain-text words are the ones renderEmail would send.
+ */
+/** "Sign in here: https://…" becomes "Sign in here:" and a button; any other paragraph stays as it is. */
+function linkToButton(text, label) {
+  const m = /^([\s\S]*?\S)\s*(https:\/\/[^\s<>"']+?)[.]?$/.exec(text);
+  if (m && !/https:\/\//.test(m[1])) return [{ p: m[1] }, { button: { href: m[2], label } }];
+  return [{ p: text }];
+}
+function renderEmailV2(template, data, opts) {
+  const w = emailWords(data.lang);
+  const L = layoutWords(emailLang(data.lang));
+  const site = trimSlash(opts.siteUrl);
+  const { subject, body } = paragraphs(template, data, opts.siteUrl, w);
+  const guideName = (data.guideName ?? '').trim() || w.guide.defaultName;
+  const tag = data.guideAiTag !== false;
+  const signOff = isGuide(template) ? `${guideName}${tag ? w.guide.aiTag : ''}\n${w.guide.signOffLine}` : template === 'weekly_digest' ? w.teamSignOff : template === 'member_invite' ? w.membershipSignOff : isOperations(template) ? w.teamSignOff : isMembership(template) ? w.membershipSignOff : w.signOff;
+  const note = isGuide(template) ? (tag ? w.guideFooter : w.guideFooterNoTag) : template === 'weekly_digest' ? w.digestFooter : template === 'member_invite' ? w.inviteFooter : isOperations(template) ? w.teamFooter : isMembership(template) ? w.membershipFooter : w.footer;
+  // Emails you can turn off carry an unsubscribe link: the guide's one-click link; the summary is turned off in Settings.
+  const unsubscribeUrl = isGuide(template) ? (data.unsubscribeUrl ?? `${site}/settings#community-guide`) : template === 'weekly_digest' ? `${site}/settings#notifications` : null;
+  const settingsUrl = isGuide(template) ? `${site}/settings#community-guide` : `${site}/settings#notifications`;
+  let blocks;
+  if (template === 'weekly_digest') {
+    const posts = (data.posts ?? []).slice(0, 5).map((p) => ({ kind: 'post', title: plainMessage(p.excerpt), href: `${site}/posts/${p.id}` }));
+    const events = (data.events ?? []).slice(0, 5).map((e) => ({ kind: 'event', title: e.title, date: e.startsAt, where: e.location, href: `${site}/events/${e.id}` }));
+    blocks = [{ p: body[0].text }, { p: w.digest.intro },
+      ...(posts.length ? [{ cards: { heading: w.digest.topPosts, items: posts } }] : []),
+      ...(events.length ? [{ cards: { heading: w.digest.comingUp, items: events } }] : []),
+      ...linkToButton(w.digest.discover(`${site}/discover`), L.view)];
+  } else {
+    blocks = body.flatMap((p) => (p.quote ? [{ quote: p.text }] : linkToButton(p.text, L.view)));
+  }
+  const email = brandedEmail({ lang: emailLang(data.lang), siteUrl: site, subject, heading: subject, preheader: body[1]?.text ?? '',
+    blocks, signOff, footer: { note, unsubscribeUrl, settingsUrl } });
+  return { ...email, ...(isGuide(template) && data.unsubscribeUrl ? { listUnsubscribe: data.unsubscribeUrl } : isGuide(template) ? { listUnsubscribe: unsubscribeUrl } : {}) };
+}
 /** One email, as plain text and simple HTML, in the recipient's language (data.lang; English when unknown). */
 function renderEmail(template, data, opts) {
+  if (opts.v2) return renderEmailV2(template, data, opts);
   const w = emailWords(data.lang);
   const { subject, body } = paragraphs(template, data, opts.siteUrl, w);
   const guideName = (data.guideName ?? '').trim() || w.guide.defaultName;
@@ -937,6 +977,20 @@ function renderNewsletter(input) {
   const t = input.text ?? NEWSLETTER_TEXT_EN;
   const locale = input.locale ?? 'en-US';
   const site = (input.siteUrl ?? 'https://community.theindiefilmcollective.org').replace(/\/+$/, '');
+  // The branded layout (email_template_v2): the same words and cards in the shared layout, with its dark-mode colours.
+  if (input.v2) {
+    const visitor = input.kind === 'visitor';
+    const cards = (input.cards ?? []).slice(0, 6).map((c) => ({ kind: c.kind, title: c.title, date: c.date, where: c.where, by: c.by, summary: c.summary,
+      image: c.image, href: siteLink(site, c.link), button: c.kind === 'event' ? t.rsvp : t.read }));
+    const lang = /^[a-z]{2,3}$/.test(input.lang ?? '') ? input.lang : 'en';
+    const intro = !visitor && Boolean(input.intro) ? [{ small: `${t.memberIntro} ${t.textUnsubscribe} ${input.unsubscribeUrl}` }] : [];
+    const email = brandedEmail({ lang, siteUrl: site, logoUrl: input.logoUrl, subject: (input.isTest ? '[Test] ' : '') + input.subject, heading: input.subject.replace(/[\r\n]+/g, ' ').trim(),
+      isTest: input.isTest, testNote: t.testCopy,
+      blocks: [...intro, ...newsletterParagraphs(input.body).map((p) => ({ p })),
+        { cards: { heading: t.posts, items: cards.filter((c) => c.kind === 'post') } }, { cards: { heading: t.events, items: cards.filter((c) => c.kind === 'event') } }],
+      footer: { note: visitor ? t.visitorFooter : t.memberFooter, unsubscribeUrl: input.unsubscribeUrl, settingsUrl: visitor ? `${site}/newsletter` : `${site}/settings#notifications` } });
+    return email;
+  }
   const logo = input.logoUrl ?? `${site}/email/ifc-logo.png`;
   const paras = newsletterParagraphs(input.body);
   const visitor = input.kind === 'visitor';
@@ -1112,6 +1166,7 @@ export async function runEmailOutbox(env) {
   const site = siteUrl(env);
   const rows = (await env.DB.prepare("select id, template, profile_id, data, status from email_outbox where status = 'queued' order by id limit 50").all()).results;
   const results = [];
+  const v2 = await emailTemplateV2On(env); // the branded layout (email_template_v2), read once per run
   let room = await brevoRoom(env);
   let inARow = 0;
   let stopped = null;
@@ -1139,7 +1194,7 @@ export async function runEmailOutbox(env) {
       results.push({ id: row.id, outcome: 'cancelled', error: why });
       continue;
     }
-    const email = renderEmail(row.template, data, { siteUrl: site });
+    const email = renderEmail(row.template, data, { siteUrl: site, v2 });
     // Brevo first, then the fallbacks in EMAIL_FALLBACK (src/email.js). The provider is kept in
     // provider_message_id: Resend's ids start with "resend:", Cloudflare's with "cloudflare:".
     const r = await sendTransactionalEmail(env, { kind: row.template, to: { email: to }, subject: email.subject, html: email.html, text: email.text,
@@ -1349,6 +1404,7 @@ export async function runNewsletter(env, { unsubscribeEndpoint } = {}) {
   const endpoint = typeof unsubscribeEndpoint === 'string' ? unsubscribeEndpoint : own ? `${own}/newsletter/one-click` : null;
   const oneClick = endpoint && ONE_CLICK.test(endpoint) ? endpoint : null;
   const site = siteUrl(env);
+  const v2 = await emailTemplateV2On(env); // the branded layout (email_template_v2)
   const claim = await claimNewsletterBatch(env, 40);
   const rows = claim.rows;
   let cardsOf = {};
@@ -1377,7 +1433,7 @@ export async function runNewsletter(env, { unsubscribeEndpoint } = {}) {
     if (!email) { await markNewsletterDelivery(env, row.id, 'failed', { error: 'No email address on the account' }); failed++; continue; }
     const unsubscribeUrl = `${site}/newsletter/unsubscribe?token=${encodeURIComponent(row.unsubscribeToken)}`;
     const words = newsletterWords(row.kind === 'visitor' ? langOf.get(`v:${email.toLowerCase()}`) : langOf.get(`m:${row.profileId}`));
-    const message = renderNewsletter({ subject: row.subject, body: row.body, name: row.name, unsubscribeUrl, isTest: row.isTest, kind: row.kind === 'visitor' ? 'visitor' : 'member',
+    const message = renderNewsletter({ v2, subject: row.subject, body: row.body, name: row.name, unsubscribeUrl, isTest: row.isTest, kind: row.kind === 'visitor' ? 'visitor' : 'member',
       intro: Boolean(row.intro), cards: cardsOf[row.issueId] ?? [], siteUrl: site, text: words.text, locale: words.locale, lang: words.lang });
     const oneClickUrl = oneClick ? `${oneClick}?token=${encodeURIComponent(row.unsubscribeToken)}` : null;
     const r = await brevoSend(cfg, { email, name: row.kind === 'visitor' ? null : row.name }, message,
@@ -1611,11 +1667,18 @@ export function inviteLink(appOrigin, token) {
  * _shared/onboardingInvite.ts renderInviteEmail. Changed on Cloudflare: the small print said "you choose your own
  * password or sign in with Google"; there are no passwords, so it says they sign in with a code we email them or with Google.
  */
-export function renderInviteEmail(firstName, link) {
+export function renderInviteEmail(firstName, link, opts = {}) {
   const name = left(String(firstName ?? '').trim(), 60);
   const hi = name ? `Hi ${name},` : 'Hi,';
   const body = 'Thanks for signing up. Your spot in the Indie Film Collective is ready: actors, artists and filmmakers sharing work, crewing up and making films together.';
   const small = 'The link works for 30 days. It fills in the join form with what you told us; you sign in with a code we email you, or with Google. If this wasn’t you, ignore this email.';
+  // The branded layout (email_template_v2): the same words, with the logo band, a heading and the footer.
+  if (opts.v2) {
+    const subject = 'You’re invited to the Indie Film Collective';
+    return brandedEmail({ lang: 'en', siteUrl: opts.siteUrl, subject, heading: 'Your spot is ready', preheader: body,
+      blocks: [{ p: hi }, { p: body }, { button: { href: link, label: 'Join the Collective' } }, { small }],
+      signOff: 'The Indie Film Collective', footer: { note: 'You’re getting this because you signed up on the Indie Film Collective’s site.', settingsUrl: `${trimSlash(opts.siteUrl ?? '')}/settings` } });
+  }
   const url = escapeAll(link);
   const html = [
     '<!doctype html><html lang="en"><body style="margin:0;padding:24px;background:#f6f4ef;font-family:Georgia,serif;color:#1d1b18">',
@@ -1678,7 +1741,7 @@ async function onboardingInvite({ env, actor, request }) {
   const cfg = brevoConfig(env);
   if (!cfg && !fallbackReady(env)) return json({ error: 'Brevo isn’t connected yet (its keys go in the data service’s settings in the Cloudflare dashboard). Copy the invite link and send it yourself for now.' }, 503);
   // An invite the person asked for: transactional, so a fallback may take it when Brevo can't (src/email.js).
-  const invite = renderInviteEmail(String(l.firstName ?? ''), url);
+  const invite = renderInviteEmail(String(l.firstName ?? ''), url, { v2: await emailTemplateV2On(env), siteUrl: siteUrl(env) });
   const sent = await sendTransactionalEmail(env, { kind: 'onboarding-invite', to: { email: l.email, name: String(l.firstName ?? '') || null },
     subject: invite.subject, html: invite.html, text: invite.text, tags: ['newsletter-confirm'] }, { skipBrevo: !cfg || brevoFull });
   if (sent.outcome !== 'sent') {
