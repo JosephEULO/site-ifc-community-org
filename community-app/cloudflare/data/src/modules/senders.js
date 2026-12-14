@@ -1539,6 +1539,12 @@ function weekOf(d = new Date()) {
  * public.queue_weekly_digest: once a week, each member whose Email summary is Weekly gets the week's top five posts and
  * the next two weeks' events that they can see (public or members-only posts and events, and those in Spaces they belong
  * to); nobody gets an empty one. Answers how many were queued (0 when this week's already ran).
+ *
+ * Demo items follow the Demo Content switch, as on the site (demoOn): while it is on, demo events, demo Spaces with their
+ * posts and events, and posts by demo people are included; once it is off, none of them are. Never included: posts by
+ * trashed people, trashed events or Spaces, events that aren't scheduled or approved, events while the Events module is
+ * off, challenge events while Challenges is off, and events in a Space whose Events are switched off (the reading rules
+ * in events.js).
  */
 export async function queueWeeklyDigest(env) {
   const week = weekOf();
@@ -1547,17 +1553,25 @@ export async function queueWeeklyDigest(env) {
   const members = (await env.DB.prepare(`select p.id, p.display_name from profiles p join account_settings s on s.profile_id = p.id
     where s.email_digest = 'weekly' and p.deleted_at is null and p.trashed_at is null and p.is_ai = 0`).all()).results;
   // The week's posts and the coming events, read once; who can see each is decided per member below.
+  const demo = (await demoOn(env)) ? 1 : 0;
   const posts = (await env.DB.prepare(`select po.id, po.body, po.author_id, po.visibility, po.space_id, po.created_at, sp.visibility as space_visibility,
       (select count(*) from reactions re where re.post_id = po.id) + (select count(*) from comments c where c.post_id = po.id) as score
     from posts po left join spaces sp on sp.id = po.space_id and sp.trashed_at is null
     where po.created_at > ?1 and po.hidden_at is null and po.trashed_at is null
-      and not exists (select 1 from profiles a where a.id = po.author_id and a.trashed_at is not null)
-    order by score desc, po.created_at desc`).bind(ago(7 * DAY)).all()).results;
-  const demo = await demoOn(env);
-  const events = (await env.DB.prepare(`select e.id, e.title, e.starts_at, e.location, e.space_id, e.is_demo, sp.visibility as space_visibility
+      and not exists (select 1 from profiles a where a.id = po.author_id and (a.trashed_at is not null or (coalesce(a.is_demo, 0) = 1 and ?2 = 0)))
+      and (po.space_id is null or (sp.id is not null and (coalesce(sp.is_demo, 0) = 0 or ?2 = 1)))
+    order by score desc, po.created_at desc`).bind(ago(7 * DAY), demo).all()).results;
+  // Challenges is off unless its row says on (private.challenges_on, as in events.js).
+  const [eventsOn, challengesRow] = await Promise.all([moduleOn(env, 'events'), env.DB.prepare("select enabled from community_modules where id = 'challenges'").first()]);
+  const challengesOn = (challengesRow?.enabled ?? 0) === 1;
+  const events = !eventsOn ? [] : (await env.DB.prepare(`select e.id, e.title, e.starts_at, e.location, e.space_id, sp.visibility as space_visibility
     from events e left join spaces sp on sp.id = e.space_id and sp.trashed_at is null
     where e.starts_at between ?1 and ?2 and e.trashed_at is null and e.status = 'scheduled' and e.approval = 'approved'
-    order by e.starts_at`).bind(now, later(14 * DAY)).all()).results.filter((e) => e.is_demo !== 1 || demo);
+      and (coalesce(e.is_demo, 0) = 0 or ?4 = 1)
+      and (e.space_id is null or (sp.id is not null and (coalesce(sp.is_demo, 0) = 0 or ?4 = 1)))
+      and not exists (select 1 from space_modules sm where sm.space_id = e.space_id and sm.module_id = 'events' and sm.enabled = 0)
+      and (?3 = 1 or not exists (select 1 from challenges c where c.kickoff_event_id = e.id or c.screening_event_id = e.id))
+    order by e.starts_at`).bind(now, later(14 * DAY), challengesOn ? 1 : 0, demo).all()).results;
   const spaces = [...new Set([...posts, ...events].map((x) => x.space_id).filter(Boolean))];
   const memberOf = new Set();
   for (let i = 0; i < spaces.length; i += 90) {
