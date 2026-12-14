@@ -161,6 +161,12 @@ After the restore, **prepare-d1-rehearsal** (`.github/workflows/prepare-d1-rehea
 
 `d1-prepare-rehearsal.test.sh` tests it offline, against a fake `wrangler` and a SQLite copy of the real migrations.
 
+## Media backup (uploaded files, DEV-OPS-007)
+
+Uploaded media in R2 (`ifc-media-prod`) are copied each night into `ifc-media-backup` by the production data Worker,
+incrementally, never deleting. See [MEDIA-BACKUP.md](MEDIA-BACKUP.md) for the layout, the freshness email and the
+restore runbook.
+
 ## What a backup is
 
 Each night `backup.sh` makes one folder, `ifc-YYYY-MM-DDTHHMMZ`, holding:

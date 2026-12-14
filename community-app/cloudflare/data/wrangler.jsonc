@@ -155,8 +155,12 @@
         // side at a time; it is a cron job, and production's crons stay off until cutover (see "triggers" below).
         { "binding": "FRONT_DB", "database_name": "ifc-front-site", "database_id": "f31cbda6-4e2b-4cc1-93e0-1f51c533bc80" }
       ],
-      // Production's own media bucket (Rough Cuts cover clean-up only, as on staging).
-      "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "ifc-media-prod" }],
+      // Production's own media bucket (Rough Cuts cover clean-up, as on staging, and the source of the media backup), and
+      // the media backup bucket (src/modules/mediaBackup.js; created by hand before the first deploy that carries it).
+      "r2_buckets": [
+        { "binding": "MEDIA", "bucket_name": "ifc-media-prod" },
+        { "binding": "MEDIA_BACKUP", "bucket_name": "ifc-media-backup" }
+      ],
       // Its own PresenceRoom namespace: a new Worker name gives a new Durable Object namespace, starting empty (D5).
       "durable_objects": { "bindings": [{ "name": "PRESENCE", "class_name": "PresenceRoom" }] },
       "migrations": [{ "tag": "v1-presence", "new_sqlite_classes": ["PresenceRoom"] }],
@@ -169,6 +173,8 @@
       // front-site-signups and the outboxes run on one side only.
       // 37 7 * * *: backup-dispatch asks GitHub to run nightly-d1-backup.yml (GitHub's own schedule is unreliable); it
       // needs the Worker secret GITHUB_BACKUP_DISPATCH_TOKEN (fine-grained, this repository only, Actions: Read and write).
+      // */10 also runs media-backup (ifc-media-prod into ifc-media-backup, from 07:40 UTC) and media-backup-check
+      // (scripts/backup/MEDIA-BACKUP.md); no new cron.
       "triggers": { "crons": ["* * * * *", "*/10 * * * *", "0 9 * * *", "37 7 * * *"] },
       // Text settings the owner adds in the dashboard (GOOGLE_CLIENT_ID, FACEBOOK_APP_ID, BREVO_SENDER_NAME, APPLE_* ids)
       // survive deploys through the top-level "keep_vars": true (a top-level-only setting; wrangler warns that
