@@ -34,18 +34,26 @@ export const RESEND_ID_PREFIX = ID_PREFIX.resend;
 export const CLOUDFLARE_ID_PREFIX = ID_PREFIX.cloudflare;
 export const FALLBACKS = ['resend', 'cloudflare'];
 
+/**
+ * The From names, as set for each address in Brevo, Senders: support@ is "ifc | Member Support" (account email) and
+ * hello@ is "ifc | Community" (member updates). BREVO_SENDER_NAME and UPDATES_SENDER_NAME override them. An update sent
+ * from support@ because hello@ was refused carries support@'s name, so each address always shows its own name.
+ */
+export const ACCOUNT_SENDER_NAME = 'ifc | Member Support';
+export const UPDATES_SENDER_NAME = 'ifc | Community';
+
 const str = (v) => (typeof v === 'string' ? v.trim() : '');
 const cut = (s, n = 300) => String(s).slice(0, n);
 
 export function senderOf(env) {
   const email = str(env.BREVO_SENDER_EMAIL);
-  return email ? { email, name: str(env.BREVO_SENDER_NAME) || 'Indie Film Collective' } : null;
+  return email ? { email, name: str(env.BREVO_SENDER_NAME) || ACCOUNT_SENDER_NAME } : null;
 }
 /** The member-updates sender (UPDATES_SENDER_EMAIL), or null when unset or the same as the account sender. */
 export function updatesSenderOf(env) {
   const email = str(env?.UPDATES_SENDER_EMAIL);
   if (!email || email.toLowerCase() === str(env?.BREVO_SENDER_EMAIL).toLowerCase()) return null;
-  return { email, name: str(env.UPDATES_SENDER_NAME) || 'Indie Film Collective' };
+  return { email, name: str(env.UPDATES_SENDER_NAME) || UPDATES_SENDER_NAME };
 }
 export function brevoKey(env) { return str(env.BREVO_API_KEY) || null; }
 export function resendKey(env) { return str(env?.RESEND_API_KEY) || null; }
@@ -139,7 +147,7 @@ async function viaBrevo(env, key, sender, msg) {
 }
 
 /** "Name <email>" as Resend's from field wants it; quotes and angle brackets can't be in the name. */
-const fromHeader = (sender) => `${sender.name.replace(/["<>\r\n]/g, '').trim() || 'Indie Film Collective'} <${sender.email}>`;
+const fromHeader = (sender) => `${sender.name.replace(/["<>\r\n]/g, '').trim() || ACCOUNT_SENDER_NAME} <${sender.email}>`;
 
 async function viaResend(env, sender, msg) {
   const key = resendKey(env);
