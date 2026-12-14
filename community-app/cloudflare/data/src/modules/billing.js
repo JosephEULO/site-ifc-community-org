@@ -27,7 +27,7 @@ import { anyone, member } from '../policies.js';
 import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { Problems, btrim, isReservedHandle } from '../rules/profile.js';
-import { avatarAt, demoOn } from '../profiles.js';
+import { demoOn, visitorPhotoOf } from '../profiles.js';
 import { gateOpen } from '../modules.js';
 
 const fail = (message, status = 400, extra = {}) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean), ...extra }, status);
@@ -73,7 +73,7 @@ const SETTING_DEFAULTS = {
   stripe_check_at: null, stripe_check_ok: null, stripe_check_message: null, updated_at: null,
 };
 /** The one billing_settings row (its column defaults while D1 has none yet). */
-async function settingsRow(env) {
+export async function settingsRow(env) {
   return { ...SETTING_DEFAULTS, ...((await env.DB.prepare('select * from billing_settings order by id desc limit 1').first()) ?? {}) };
 }
 /** to_jsonb(billing_settings) - 'stripe_secret_vault_id' - 'stripe_webhook_vault_id' */
@@ -653,7 +653,7 @@ async function shortCodeFor(env, owner) {
 
 /** A link by its short code (any case), else by its long token: private.invite_hash, compared as hex (referral_links.token_hash
  * is the SHA-256 digest's bytes). */
-const linkByToken = async (env, token, extra = '') => {
+export const linkByToken = async (env, token, extra = '') => {
   const t = String(token ?? '');
   if (SHORT_CODE.test(t)) {
     const byCode = await env.DB.prepare(`select * from referral_links where short_code is not null and lower(short_code) = lower(?1) ${extra}`).bind(t).first();
@@ -739,15 +739,8 @@ async function invitePageWelcomeOn(env) {
  * no email or any other field. Null when there is no picture.
  */
 async function referrerPhotoOf(env, id) {
-  const p = await env.DB.prepare('select avatar, is_demo, is_ai from profiles where id = ?1 and deleted_at is null and trashed_at is null').bind(id).first();
-  if (!p?.avatar) return null;
-  if (p.is_demo === 1 && !(await demoOn(env))) return null;
-  let src = null;
-  try { src = avatarAt(JSON.parse(p.avatar), 400); } catch { return null; }
-  if (!src) return null;
-  const primary = p.is_ai === 1 ? null
-    : await env.DB.prepare('select role_id from profile_roles where profile_id = ?1 order by rank limit 1').bind(id).first();
-  return { src, role: primary?.role_id ?? null };
+  const pic = await visitorPhotoOf(env, id, 400);
+  return pic ? { src: pic.photo, role: pic.roleId } : null;
 }
 
 /** public.claim_referral */

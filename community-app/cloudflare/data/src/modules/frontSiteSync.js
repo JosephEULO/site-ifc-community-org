@@ -8,6 +8,7 @@
 // FRONT_DB is bound (staging only); otherwise it does nothing. FRONT_DB is only read: frontRead() refuses anything but a
 // select, since a D1 binding can't be made read only.
 import { moduleOn } from '../modules.js';
+import { cleanReferralCode } from './inviteFrontSignup.js';
 
 const WHY = ['find_collaborators', 'cast_or_crew', 'learn_and_grow', 'get_work_seen', 'find_paid_work', 'come_to_events'];
 const EMAIL = /^[a-z0-9._%+'-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/;
@@ -55,6 +56,8 @@ export function mapFrontCard(row, labels = new Map()) {
     work_link: link && /^https?:\/\/\S+$/i.test(link) ? link : null,
     why_joining: JSON.stringify(why),
     created_at: text(row.created_at, 40) ?? new Date().toISOString(),
+    // The invite code the card came with on the main site (invite_to_front_signup; front Worker migration 0003), when valid.
+    ...(cleanReferralCode(row.referral_code) ? { referral_code: cleanReferralCode(row.referral_code) } : {}),
   };
 }
 
@@ -73,10 +76,13 @@ export async function syncFrontSiteSignups(env) {
   const state = await env.DB.prepare('select last_front_id from front_site_sync where id = 1').first();
   let after = Number(state?.last_front_id ?? 0);
   let copied = 0, skipped = 0;
+  // The front site's referral_code column (its migration 0003) is read once it exists there; before that, cards come without.
+  const cols = (await front.prepare("select name from pragma_table_info('onboarding_signups')").all()).results.map((r) => r.name);
+  const withCode = cols.includes('referral_code');
   for (let page = 0; page < MAX_PAGES; page++) {
     const { results } = await front.prepare(
       `select id, email, first_name, last_name, role, role_other, country, country_name, state, city, place_label, work_link,
-              why_joining, created_at, consent, unsubscribed_at
+              why_joining, created_at, consent, unsubscribed_at${withCode ? ', referral_code' : ''}
          from onboarding_signups where id > ?1 order by id limit ?2`
     ).bind(after, PAGE).all();
     if (!results.length) break;
@@ -85,10 +91,10 @@ export async function syncFrontSiteSignups(env) {
     skipped += cards.filter((c) => !c).length;
     const stmts = cards.filter(Boolean).map((c) => env.DB.prepare(
       `insert into onboarding_signups (id, email, first_name, last_name, role, role_other, country, state, city, work_link,
-         why_joining, created_at, updated_at)
-       values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?12) on conflict (email) do nothing`
+         why_joining, created_at, updated_at, referral_code)
+       values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?12, ?13) on conflict (email) do nothing`
     ).bind(crypto.randomUUID(), c.email, c.first_name, c.last_name, c.role, c.role_other, c.country, c.state, c.city,
-      c.work_link, c.why_joining, c.created_at));
+      c.work_link, c.why_joining, c.created_at, c.referral_code ?? null));
     // The place read so far moves on with the copies, in one all-or-nothing batch: a failed page is read again next run.
     stmts.push(env.DB.prepare('update front_site_sync set last_front_id = ?1 where id = 1').bind(last));
     const out = await env.DB.batch(stmts);

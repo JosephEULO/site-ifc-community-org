@@ -7,6 +7,7 @@ import { json, readJson, nowIso } from '../http.js';
 import { moduleOn } from '../modules.js';
 import { countryName, leftChars } from '../rules/places.js';
 import { btrim } from '../rules/profile.js';
+import { creditCardReferral } from './inviteFrontSignup.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -96,6 +97,9 @@ async function claimCard({ env, actor, request }) {
     }
   }
   const [marked] = await env.DB.batch(out);
+  // A card that came through an invite link on the main site (switch invite_to_front_signup): the member who shared it gets
+  // the referral, by Join's rules. Never stops the claim.
+  if (marked.meta.changes === 1 && c.referral_code) await creditCardReferral(env, c.referral_code, me);
   return json(marked.meta.changes === 1);
 }
 

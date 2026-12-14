@@ -6,6 +6,7 @@ import { json, readJson, nowIso } from '../http.js';
 import { moduleOn } from '../modules.js';
 import { sha256Hex } from '../actor.js';
 import { serviceModuleOn } from './services.js';
+import { cleanReferralCode } from './inviteFrontSignup.js';
 
 const WHY = ['find_collaborators', 'cast_or_crew', 'learn_and_grow', 'get_work_seen', 'find_paid_work', 'come_to_events'];
 const EMAIL = /^[a-z0-9._%+'-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/;
@@ -41,6 +42,8 @@ export async function intakeCard(env, request, body) {
   if (!(await moduleOn(env, 'onboarding'))) return json({ result: 'off' });
   const { card, field } = checkCard(body);
   if (!card) return json({ result: 'invalid', field });
+  // The invite code a main-site card came with (invite_to_front_signup): kept when it has a code's shape, else dropped.
+  const referral = cleanReferralCode(body.referral_code);
 
   // Cloudflare's own connection header only (x-forwarded-for can be made up). No address: one shared bucket.
   const ip = request.headers.get('cf-connecting-ip');
@@ -60,14 +63,15 @@ export async function intakeCard(env, request, body) {
     ).bind(ipHash, now, hourAgo, limit, PER_DAY),
     // One card per email: a card not yet invited takes the newer answers; otherwise it stays as it is.
     env.DB.prepare(
-      `insert into onboarding_signups (id, email, first_name, last_name, role, role_other, country, state, city, work_link, why_joining, created_at, updated_at)
-       select ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?12 where changes() = 1
+      `insert into onboarding_signups (id, email, first_name, last_name, role, role_other, country, state, city, work_link, why_joining, created_at, updated_at, referral_code)
+       select ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?12, ?13 where changes() = 1
        on conflict (email) do update set first_name = excluded.first_name, last_name = excluded.last_name, role = excluded.role,
          role_other = excluded.role_other, country = excluded.country, state = excluded.state, city = excluded.city,
-         work_link = excluded.work_link, why_joining = excluded.why_joining, updated_at = excluded.updated_at
+         work_link = excluded.work_link, why_joining = excluded.why_joining, updated_at = excluded.updated_at,
+         referral_code = coalesce(onboarding_signups.referral_code, excluded.referral_code)
        where onboarding_signups.status = 'new'`
     ).bind(crypto.randomUUID(), card.email, card.first_name, card.last_name, card.role, card.role_other, card.country,
-      card.state, card.city, card.work_link, card.why_joining, now),
+      card.state, card.city, card.work_link, card.why_joining, now, referral),
   ]);
   if (attempt.meta.changes === 1) return json({ result: 'ok' }); // never reveals whether the email was already there
   const day = await env.DB.prepare('select count(*) as n from onboarding_signup_attempts').first();

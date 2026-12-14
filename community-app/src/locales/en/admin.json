@@ -624,6 +624,10 @@
       "label": "Invite page photo",
       "description": "The invite page people reach from a member’s referral link (/r/…) greets them with the inviter’s profile photo, the large rounded-square avatar with their role-colour outline as on their profile, and “<name> invited you to join them at the Indie Film Collective”. The photo shows whenever the inviter has one, as on their member card for visitors, never for a deleted, trashed or hidden demo profile; otherwise the page shows the same words with no photo. Nothing else about the inviter is shown. Off: the page says “<name> invited you to the Indie Film Collective” with no photo, as before. Starts off."
     },
+    "invite_to_front_signup": {
+      "label": "Invite links open the main site’s sign-up",
+      "description": "Invite links open the main site’s sign-up instead of the community’s invite page: theindiefilmcollective.org/r/ and a member’s code shows the main site with its sign-up card open and a short line saying who invited them (with their photo only when it’s on their public profile). The click is still counted, and when that person’s card is invited and they join, the member who shared the link gets the referral, as on Join. An unknown code opens the plain sign-up card. Needs Onboarding on, and the main site’s Invite welcome switch on (in its site.config.json). Off: invite links go to the community’s invite page as before. Starts off."
+    },
     "view_as": {
       "label": "View as a member level",
       "description": "Adds “View as” to the menu under your photo, for Super Admins only: pick Community Member, Emerging Storyteller, Talent, Filmmaker or Studio and the site shows itself exactly as a member of that level sees it, with no admin links or buttons. A gold bar at the top of every page says which level you’re viewing as, with an Exit button. It’s look-only: every change is refused until you exit. It lasts across pages and reloads until you exit or sign out. Starts off."

@@ -87,6 +87,25 @@ export function avatarAt(pic, width) {
   return null;
 }
 
+/**
+ * A member's picture as a visitor sees it on their card (CARD_FIELDS: name, picture and roles are shown to visitors,
+ * whoever the profile is open to), at `width`: never for a deleted or trashed profile or a demo profile while demo content
+ * is off. Returns { photo, isAi, roleId } or null: photo is avatarAt's address or path; roleId is the primary role (rank 1,
+ * or the lowest rank held), null for an AI account (its outline is the no-role gray). Used by the invite page's photo
+ * (billing.js) and the main site's invite lookup (inviteFrontSignup.js).
+ */
+export async function visitorPhotoOf(env, id, width = 400) {
+  const p = await env.DB.prepare('select avatar, is_ai, is_demo from profiles where id = ?1 and deleted_at is null and trashed_at is null').bind(id).first();
+  if (!p?.avatar) return null;
+  if (p.is_demo === 1 && !(await demoOn(env))) return null;
+  let photo = null;
+  try { photo = avatarAt(JSON.parse(p.avatar), width); } catch { return null; }
+  if (!photo) return null;
+  const isAi = p.is_ai === 1;
+  const primary = isAi ? null : await env.DB.prepare('select role_id from profile_roles where profile_id = ?1 order by rank limit 1').bind(id).first();
+  return { photo, isAi, roleId: primary?.role_id ?? null };
+}
+
 /** private.profile_is_public */
 export async function profileIsPublic(env, id) {
   const r = await env.DB.prepare('select s.profile_visible_to as v from account_settings s join profiles p on p.id = s.profile_id where s.profile_id = ?1 and p.deleted_at is null').bind(id).first();
