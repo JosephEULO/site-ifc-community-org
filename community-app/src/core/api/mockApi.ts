@@ -2938,12 +2938,17 @@ function noticeShows(n: { kind: string; actorId?: string }): boolean {
 export function getNotifications(claimed: Viewer): Promise<AppNotification[]> {
   const viewer = trusted(claimed);
   if (!viewer.member) return delay([]);
+  // The Green Rooms backfill runs on reading, as it does for the Rooms: the data service sends a member added to a
+  // Green Room their notice when the switch goes on or its job runs, so the preview must have made it by the time
+  // they open Notifications, not only once someone opens the Rooms.
+  syncDemoGreenRooms();
   return delay(communityStore.notifications(viewer.member.id).filter(noticeShows).slice(0, 100).map((n) => toNotification(viewer, n)));
 }
 
 export function getUnreadNotificationCount(claimed: Viewer): Promise<number> {
   const viewer = trusted(claimed);
   if (!viewer.member) return delay(0);
+  syncDemoGreenRooms();
   return delay(communityStore.notifications(viewer.member.id).filter((n) => !n.readAt && noticeShows(n)).length);
 }
 

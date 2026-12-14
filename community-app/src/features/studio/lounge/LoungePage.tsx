@@ -21,7 +21,7 @@ import { PostCard } from '@/features/feed/PostCard';
 import { SpaceLive } from '@/features/live/SpaceLive';
 import { SpaceMeetings } from '@/features/live/SpaceMeetings';
 import { JoinButton } from '@/features/spaces/JoinButton';
-import { visibilityLabel } from '@/features/spaces/SpacesPage';
+import { spaceKindLabel } from '@/features/spaces/SpacesPage';
 import { useChatDock } from '@/features/support/ChatDock';
 import type { FeedItem } from '@/core/api/mockApi';
 import { outlineButton, PhotoImg, photoOr, StudioPhotoEdit, StudioTabs, useStudioPhoto } from '../kit';
@@ -40,7 +40,7 @@ const MORE_VIEWS: MoreView[] = ['about', 'members', 'events', 'invites', 'admin'
 function LoungeHeader({ space }: { space: Space }) {
   const { viewer } = useViewer();
   const photo = photoOr(space.cover, useStudioPhoto('lounge-header'));
-  const vis = visibilityLabel[space.visibility];
+  const vis = spaceKindLabel(space);
   const { t } = useT('studioLounge');
   return (
     <header className="studio-photo-header ifc-hero relative isolate overflow-hidden rounded-xl border border-line">

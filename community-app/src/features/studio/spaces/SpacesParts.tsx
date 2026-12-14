@@ -19,7 +19,8 @@ import { AdminDialog, Errors, inputClass, labelClass } from '@/features/admin/Ad
 import { CreateSpaceDialog } from '@/features/admin/CreateSpaceDialog';
 import { useAdminMutation } from '@/features/admin/useAdminMutation';
 import { JoinButton } from '@/features/spaces/JoinButton';
-import { spacePath, visibilityExplainer, visibilityLabel } from '@/features/spaces/SpacesPage';
+import { spaceKindLabel, spacePath, visibilityExplainer, visibilityLabel } from '@/features/spaces/SpacesPage';
+import { GreenRoomCover, showsGreenRoomCover } from '@/features/spaces/GreenRoomCover';
 import { goldButton, SectionTitle, smallOutline, StudioCard } from '../kit';
 import { fmtDateTime, useT } from '@/core/i18n';
 
@@ -45,6 +46,15 @@ function Faces({ space }: { space: DirSpace }) {
 
 function LockBadge({ space }: { space: Space }) {
   const { t } = useT('studioSpaces');
+  // A Green Room's card says so (Joey, 2026-12-14), where other Rooms show no kind.
+  if (space.greenRoom) {
+    const kind = spaceKindLabel(space);
+    return (
+      <span className="absolute start-2 top-2 inline-flex items-center gap-1 rounded-full bg-ink/80 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-tungsten">
+        <Icon name={kind.icon} className="size-3.5" />{kind.text}
+      </span>
+    );
+  }
   if (space.visibility !== 'private') return null;
   return (
     <span className="absolute end-2 top-2 inline-flex items-center gap-1 rounded-full bg-ink/80 px-2 py-0.5 text-xs text-text">
@@ -108,7 +118,7 @@ export function SpaceCard({ space, layout = 'grid', featuredIds }: { space: DirS
       <li>
         <StudioCard as="article" className="flex gap-4 p-3">
           <Link to={spacePath(space)} className="relative block w-32 shrink-0 overflow-hidden rounded-lg sm:w-40" tabIndex={-1} aria-hidden>
-            <Still still={space.cover} className="aspect-[16/10] h-full" decorative />
+            <Still still={space.cover} className="aspect-[16/10] h-full" decorative>{showsGreenRoomCover(space) && <GreenRoomCover compact />}</Still>
             <LockBadge space={space} />
           </Link>
           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
@@ -131,7 +141,7 @@ export function SpaceCard({ space, layout = 'grid', featuredIds }: { space: DirS
     <li>
       <StudioCard as="article" className="flex h-full flex-col overflow-hidden">
         <Link to={spacePath(space)} className="relative block" tabIndex={-1} aria-hidden>
-          <Still still={space.cover} className="aspect-[16/8]" decorative />
+          <Still still={space.cover} className="aspect-[16/8]" decorative>{showsGreenRoomCover(space) && <GreenRoomCover compact />}</Still>
           <LockBadge space={space} />
         </Link>
         <div className="flex flex-1 flex-col gap-2 p-4">

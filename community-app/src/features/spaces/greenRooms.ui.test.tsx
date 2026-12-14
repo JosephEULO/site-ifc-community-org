@@ -52,7 +52,7 @@ describe('Green Rooms', () => {
     adminStore.replaceModules({ green_rooms: true });
     renderAt('/spaces/maya-okafor-s-green-room', 'applicant');
     expect(await screen.findByRole('heading', { level: 1, name: ROOM }, W)).toBeInTheDocument();
-    expect(await screen.findByText('You’re in Maya Okafor’s Green Room because you joined the Collective through their invite. You can leave any time.', undefined, W)).toBeInTheDocument();
+    expect(await screen.findByText('You’re in Maya Okafor’s Green Room. Maya Okafor invited you to the Collective, so you’ve been added to their Green Room. You can leave any time.', undefined, W)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: `Leave ${ROOM}` })).toBeInTheDocument();
   });
 
@@ -62,7 +62,7 @@ describe('Green Rooms', () => {
     const view = renderAt('/spaces/maya-okafor-s-green-room', 'moderator');
     await user.click(await screen.findByRole('button', { name: `Ask to join ${ROOM}` }, W));
     expect(await screen.findByText('Request sent', undefined, W)).toBeInTheDocument();
-    expect(screen.queryByText(/because you joined the Collective through their invite/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/invited you to the Collective, so you’ve been added/)).not.toBeInTheDocument();
     view.unmount();
     renderAt('/spaces/maya-okafor-s-green-room', 'member');
     expect(await screen.findByText('Your Green Room', undefined, W)).toBeInTheDocument();

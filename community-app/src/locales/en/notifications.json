@@ -98,7 +98,7 @@
     "chapterRoleOffer": "You’re offered to co-produce as {{title}} of your chapter. Answer on the chapter page.",
     "chapterMeetup": "Your chapter’s meetup “{{title}}” is coming up. See you there.",
     "greenRoomMade": "Your Green Room is ready: the people who join through your invite link land there.",
-    "greenRoomAdded": "You’re in {{name}}’s Green Room because you joined through their invite. You can leave any time.",
+    "greenRoomAdded": "You’re in {{name}}’s Green Room. {{name}} invited you to the Collective, so you’ve been added to their Green Room. You can leave any time.",
     "greenRoomRequest": "{{who}} asked to join your Green Room.",
     "greenRoomAccepted": "{{who}} let you into their Green Room.",
     "greenRoomDeclined": "{{who}} declined your request to join their Green Room."

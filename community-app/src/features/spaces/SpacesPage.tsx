@@ -11,6 +11,7 @@ import type { Space } from '@/core/types';
 import { Card, EmptyState, Icon, PageHeader, Pill, Reveal, Skeleton, Still } from '@/design-system';
 import { JoinButton } from './JoinButton';
 import { useSpaceText } from './greenRoomText';
+import { GreenRoomCover, showsGreenRoomCover } from './GreenRoomCover';
 import { t as tr, useT } from '@/core/i18n';
 
 const VISIBILITIES = ['public', 'members', 'private', 'application'] as const satisfies readonly Space['visibility'][];
@@ -29,6 +30,11 @@ export const visibilityLabel = Object.fromEntries(VISIBILITIES.map((v) => [v, {
 export const visibilityExplainer = Object.defineProperties({}, Object.fromEntries(VISIBILITIES.map((v) => [v, {
   get: () => tr(`spaces:visibilityExplainer.${v}`), enumerable: true,
 }]))) as Record<Space['visibility'], string>;
+
+/** The kind badge on a Room: a Green Room reads "Green Room" (it still takes requests underneath, as Application only). */
+const greenRoomKind = { get text() { return tr('spaces:GreenRoom.badge'); }, icon: 'roomsDoor' as const };
+export const spaceKindLabel = (space: Space): { readonly text: string; icon: 'globe' | 'users' | 'lock' | 'lab' | 'roomsDoor' } =>
+  (space.greenRoom ? greenRoomKind : visibilityLabel[space.visibility]);
 
 export function spacePath(space: Space) {
   return space.slug === 'lab' ? '/lab' : `/spaces/${space.slug}`;
@@ -78,18 +84,20 @@ export function SpacesPage() {
       <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
         {isLoading && [0, 1, 2].map((i) => <li key={i}><Skeleton className="h-80" /></li>)}
         {shown.map((space, i) => {
-          const vis = visibilityLabel[space.visibility];
+          const vis = spaceKindLabel(space);
           const joined = viewer.spaceIds.includes(space.id);
           return (
             <li key={space.id}>
               <Reveal index={i} className="h-full">
                 <Card className="group flex h-full flex-col overflow-hidden transition duration-300 ease-[var(--ease-cine)] hover:border-muted/40">
                   <Link to={spacePath(space)} className="block" aria-label={text.title(space)}>
-                    <Still still={space.cover} className="h-40 transition duration-500 group-hover:brightness-110" />
+                    <Still still={space.cover} className="h-40 transition duration-500 group-hover:brightness-110">
+                      {showsGreenRoomCover(space) && <GreenRoomCover compact />}
+                    </Still>
                   </Link>
                   <div className="flex flex-1 flex-col p-5">
                     <div className="flex flex-wrap items-center gap-2">
-                      <Pill tone={space.visibility === 'application' ? 'lab' : 'neutral'}><Icon name={vis.icon} className="size-3.5" />{vis.text}</Pill>
+                      <Pill tone={space.greenRoom ? 'tungsten' : space.visibility === 'application' ? 'lab' : 'neutral'}><Icon name={vis.icon} className="size-3.5" />{vis.text}</Pill>
                       {joined && <Pill tone="tungsten">{t('SpacesPage.joined')}</Pill>}
                     </div>
                     <h2 className="mt-3 font-display text-3xl leading-tight">
