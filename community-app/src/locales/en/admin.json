@@ -815,6 +815,10 @@
     "chapter_archive_ui": {
       "label": "Chapter Archive and Restore",
       "description": "Archive and Restore in Admin › Chapters, in place of Remove. Archiving hides a chapter from members and keeps everything: its members, coordinators, Room, posts and events. An archived chapter shows as Archived with a Restore button, and restoring brings it back as it was. Only the Super Admin archives and restores, and each is in the Audit log. Off: Admin › Chapters shows Remove as before (which also only archives now). Starts off."
+    },
+    "chapter_wall": {
+      "label": "Chapter wall",
+      "description": "A chapter’s page gets its Room’s wall: posts, replies, reactions, photos and videos, and pinned posts, with the same reporting and moderation as any Room. Only the chapter’s members (and you) can post, reply or react there. Its coordinators moderate it and can pin posts. Visitors and members who haven’t joined see a short read-only preview when the chapter allows guest preview (Guest preview on, and the chapter ticked in Admin, Chapters), and otherwise a note to join. Every post, reply, reaction and edit on a chapter wall is in the Audit log. Off: the chapter page links to its Room as before, and anyone who can post in the Room can still post there. Starts off."
     }
   },
   "spaceModules": {

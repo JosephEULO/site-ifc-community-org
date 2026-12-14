@@ -301,6 +301,21 @@ A lab switch (`L-MOBILE-LAYOUT-V2`) in the **Staff & site** group, with no paren
   - **Live now**: a 48px strip on every page except Home, which keeps the full card.
 - **Tests:** `src/core/layout/mobileLayoutV2.ui.test.tsx`.
 
+## Chapter wall (`chapter_wall`)
+
+A switch under **Chapters** (`gate: chapters`) in the **Rooms & events** group. It starts **off**: it is in `MODULES_OFF_BY_DEFAULT`, the catalog has `defaultOn: false`, migration `0044_chapter_wall.sql` seeds its row as off, and the data service reads a missing row as off. It is the owner's request of Dec 14, 2026: chapter rooms and chapter group spaces (any Space a chapter is linked to) get the same wall that Room spaces have.
+
+- **One wall, not a copy.** The wall is the chapter's Room's own Activity: the same posts, replies, reactions, photos and videos, pinned posts, reporting and moderation, through the same routes (`content.js`) and the same pieces in the app. `RoomWall` (`src/features/spaces/RoomWall.tsx`) is the Room page's post list, and now both the Room's Activity tab and the chapter page use it. The chapter page uses the Room's own composer (`SharePrompt`) and `PostCard`.
+- **Who posts.** Posting, replying and reacting on a chapter's wall is for the chapter's members and coordinators, and the Super Admin (R-003). Anyone else is refused with "Only members of the <chapter> chapter can post on its wall." (`wallWriteCheck` in `cloudflare/data/src/modules/chapterWall.js`, called next to the area rule). On an archived chapter, only the Super Admin posts.
+- **Leads moderate.** Chapter coordinators moderate their chapter's Room already (Chapter Rooms makes them its moderators): they hide and restore posts and replies, and resolve reports. With the wall on they also pin and unpin there, which elsewhere only site moderators do.
+- **Guest preview.** On the chapter page, visitors and members who haven't joined see a read-only preview of the 5 newest posts, with no replies, no record of who reacted and no hidden posts. This shows only when the chapter is ticked for guest preview and the `guest_preview` switch is on. Otherwise they see a note to join. `GET /chapters/:id/wall` decides the mode: `full`, `preview`, `locked` or `none`.
+- **Audit.** Every post, reply, reaction, taken-back reaction and author's own edit on a chapter wall writes one line to the audit log ("Posted on the <chapter> chapter wall", …), with the chapter's id. Hiding, pinning, editing someone else's post, reporting and resolving were already logged.
+- **Off.** The chapter page shows no wall and links to its Room as before. The Room's rules are as before: anyone who can post in the Room can post there.
+- **Tests:**
+  - `cloudflare/data/test/chapter-wall.test.mjs`;
+  - `src/features/chapters/chapterWall.ui.test.tsx`;
+  - `src/core/modules/chapterWall.test.ts`.
+
 ## Branded email layout (`email_template_v2`)
 
 A lab switch (`L-EMAIL-TEMPLATE-V2`) in the **Outreach & analytics** group, with no parent. It starts **off**:

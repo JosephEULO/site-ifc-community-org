@@ -16,8 +16,7 @@ import { isSpaceInsider, isSuperAdmin } from '@/core/permissions';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { eventDate, formatCount } from '@/core/format';
-import { ButtonLink, Card, DateTile, EmptyState, Icon, panelId, Pill, Reveal, Skeleton, tabId, TabList } from '@/design-system';
-import { PostCard } from '../feed/PostCard';
+import { ButtonLink, Card, DateTile, EmptyState, Icon, panelId, Pill, Skeleton, tabId, TabList } from '@/design-system';
 import { SharePrompt } from '../media/SharePrompt';
 import { JoinButton } from './JoinButton';
 import { DiscussionsPanel } from '../community/Discussions';
@@ -25,9 +24,9 @@ import { SpaceLive } from '../live/SpaceLive';
 import { SpaceMeetings } from '../live/SpaceMeetings';
 import { visibilityLabel, visibilityExplainer } from './SpacesPage';
 import { pickMembers, useMembersById } from '@/core/members/useMembersById';
-import { OlderPosts } from '@/features/feed/OlderPosts';
 import { useT } from '@/core/i18n';
 import { RoomMembers } from './RoomMembers';
+import { RoomWall } from './RoomWall';
 import { RoomFeaturePanel, RoomJobDepartments, RoomWelcome, roomFeatureTabs, ROOM_FEATURE_TABS, type RoomFeatureTab } from './RoomFeatures';
 
 // The Room features' tabs (Resources, Rough Cuts, Challenges, Casting & Jobs, Live, Room Chat, Showcase) sit after
@@ -132,9 +131,7 @@ export function SpacePage() {
                 {viewer.member ? t('SpacePage.membersOnlyMember') : t('SpacePage.membersOnlyVisitor')}
               </EmptyState>
             )}
-            {canSeePosts && posts.length === 0 && <EmptyState title={t('SpacePage.quietTitle')}>{t('SpacePage.quietBody')}</EmptyState>}
-            {canSeePosts && posts.map((item, i) => <Reveal key={item.post.id} index={i}><PostCard spaceSlug={space.slug} item={item} /></Reveal>)}
-            {canSeePosts && <OlderPosts key={posts.at(-1)?.post.id ?? 'none'} firstPage={posts} spaceId={space.id} spaceSlug={space.slug} />}
+            {canSeePosts && <RoomWall space={space} posts={posts} />}
           </>
         )}
 

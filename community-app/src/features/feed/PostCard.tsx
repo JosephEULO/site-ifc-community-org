@@ -92,7 +92,13 @@ function WritingMenu({ label, items }: { label: string; items: { key: string; la
   );
 }
 
-type PostCardProps = { item: FeedItem; spaceSlug?: string; openComments?: boolean };
+type PostCardProps = {
+  item: FeedItem; spaceSlug?: string; openComments?: boolean;
+  /** A read-only preview (a chapter wall's guest preview): no reactions, replies, menus or saving. */
+  readOnly?: boolean;
+  /** Pinning for someone who isn't a site moderator: a chapter lead on their chapter's wall (switch chapter_wall). */
+  canPin?: boolean;
+};
 
 /** One post. A crash inside one post shows a small note in its place instead of blanking the feed (code check H2). */
 export function PostCard(props: PostCardProps) {
@@ -104,7 +110,7 @@ export function PostCard(props: PostCardProps) {
   );
 }
 
-function PostCardInner({ item, spaceSlug, openComments = false }: PostCardProps) {
+function PostCardInner({ item, spaceSlug, openComments = false, readOnly = false, canPin = false }: PostCardProps) {
   const { author, space } = item;
   const { viewer } = useViewer();
   const { t } = useT('feed');
@@ -160,7 +166,7 @@ function PostCardInner({ item, spaceSlug, openComments = false }: PostCardProps)
   const videoDone = (p: Post) => { setPost(p); setVideoDialog(null); setModError(null); queryClient.invalidateQueries({ queryKey: ['feed'] }); };
   const postMenu = [
     ...(canEditWriting(viewer, post.authorId) ? [{ key: 'edit', label: t('PostMenu.edit'), run: () => setEditing('post') }] : []),
-    ...(moderator && !post.hiddenAt ? [{ key: 'pin', label: post.pinned ? t('PostMenu.unpin') : t('PostMenu.pin'), run: () => moderate(() => setPostPinned(viewer, post.id, !post.pinned)) }] : []),
+    ...((moderator || canPin) && !post.hiddenAt ? [{ key: 'pin', label: post.pinned ? t('PostMenu.unpin') : t('PostMenu.pin'), run: () => moderate(() => setPostPinned(viewer, post.id, !post.pinned)) }] : []),
     ...(canHide ? [{ key: 'hide', label: post.hiddenAt ? t('PostMenu.restore') : t('PostMenu.hide'), danger: !post.hiddenAt, run: () => moderate(() => setPostHidden(viewer, post.id, !post.hiddenAt)) }] : []),
     // Videos (Joey, 2026-11-12): replace, take down for now, or delete for good.
     ...(moderator && (hasVideo || hasRemovedVideo) ? [{ key: 'video-replace', label: t('PostMenu.replaceVideo'), run: () => setVideoDialog('replace') }] : []),
@@ -234,7 +240,7 @@ function PostCardInner({ item, spaceSlug, openComments = false }: PostCardProps)
             {post.demoCreated && <MockBadge className="ms-1">{t('PostCard.demoPost')}</MockBadge>}
           </p>
         </div>
-        {editing !== 'post' && <WritingMenu label={t('PostCard.postOptions', { name: author.displayName })} items={postMenu} />}
+        {editing !== 'post' && !readOnly && <WritingMenu label={t('PostCard.postOptions', { name: author.displayName })} items={postMenu} />}
       </header>
       {trashing && <div className="mt-3"><TrashConfirm kind={trashing.kind} id={trashing.id} label={trashing.label} onDone={() => setTrashing(null)} onCancel={() => setTrashing(null)} /></div>}
       {post.pinned && <p className="mt-3 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-tungsten">{t('PostCard.pinned')}</p>}
@@ -255,6 +261,9 @@ function PostCardInner({ item, spaceSlug, openComments = false }: PostCardProps)
       {videoDialog === 'delete' && <DeleteVideoDialog post={post} authorName={author.displayName} onDone={videoDone} onClose={() => setVideoDialog(null)} />}
       {reporting && <ReportDialog postId={post.id} commentId={reporting.commentId} authorName={reporting.authorName} onClose={() => setReporting(null)} />}
 
+      {readOnly ? (
+        <p data-read-only className="mt-4 border-t border-line pt-3 text-xs text-muted">{t('PostCard.readOnly')}</p>
+      ) : (
       <footer className="ifc-post-footer mt-4 flex flex-wrap items-center gap-1 border-t border-line pt-3">
         {(Object.keys(reactionMeta) as ReactionKey[]).map((key) => (
           <ReactionButton
@@ -279,9 +288,10 @@ function PostCardInner({ item, spaceSlug, openComments = false }: PostCardProps)
         </button>
         <SaveButton post={post} />
       </footer>
+      )}
 
       <AnimatePresence initial={false}>
-        {showComments && (
+        {showComments && !readOnly && (
           <m.div
             initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}

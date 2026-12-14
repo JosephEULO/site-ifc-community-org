@@ -815,6 +815,10 @@
     "chapter_archive_ui": {
       "label": "Archivar y restaurar capítulos",
       "description": "Archivar y Restaurar en Admin › Capítulos, en lugar de Quitar. Archivar oculta un capítulo a los miembros y lo conserva todo: sus miembros, coordinadores, Sala, publicaciones y eventos. Un capítulo archivado aparece como Archivado con un botón Restaurar, y al restaurarlo vuelve tal como estaba. Solo el Super Admin archiva y restaura, y cada acción queda en el registro de auditoría. Apagado: Admin › Capítulos muestra Quitar como antes (que ahora también solo archiva). Empieza apagado."
+    },
+    "chapter_wall": {
+      "label": "Muro del capítulo",
+      "description": "La página de un capítulo muestra el muro de su Sala: publicaciones, respuestas, reacciones, fotos y videos, y publicaciones fijadas, con los mismos reportes y moderación que cualquier Sala. Solo los miembros del capítulo (y tú) pueden publicar, responder o reaccionar allí. Sus coordinadores lo moderan y pueden fijar publicaciones. Los visitantes y los miembros que no se han unido ven una vista previa corta de solo lectura cuando el capítulo permite la vista de invitado (Vista de invitado encendida y el capítulo marcado en Admin, Capítulos), y si no, una nota para unirse. Cada publicación, respuesta, reacción y edición en el muro de un capítulo queda en el registro de auditoría. Apagado: la página del capítulo enlaza a su Sala como antes, y quien puede publicar en la Sala sigue pudiendo hacerlo. Empieza apagado."
     }
   },
   "spaceModules": {

@@ -117,6 +117,21 @@ export function getFeed(claimed: Viewer, spaceId?: string): Promise<FeedItem[]> 
   return delay(withRowCount(items.slice(0, FEED_PAGE), Math.min(items.length, FEED_PAGE)));
 }
 
+/**
+ * The chapter wall's guest preview (switch chapter_wall): the newest few posts in a chapter's Room, read-only, whoever
+ * reads. No hidden posts, and no replies or who reacted, as the data service sends them.
+ */
+export function previewRoomPosts(claimed: Viewer, spaceId: string, limit: number): FeedItem[] {
+  const viewer = trusted(claimed);
+  if (!adminStore.isSpaceModuleOn(spaceId, 'activity')) return [];
+  return postStore.all()
+    .filter((p) => p.spaceId === spaceId && !p.hiddenAt)
+    .sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)) || b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id))
+    .slice(0, limit)
+    .map((p) => toFeedItem({ ...p, comments: [], reactions: { applause: 0, insight: 0, heart: 0 }, reactedBy: {}, removedMedia: undefined }, viewer))
+    .filter((x): x is FeedItem => x !== null);
+}
+
 /** How many posts a feed shows at once; "Show older posts" brings the next ones (code check M7). */
 export const FEED_PAGE = 50;
 

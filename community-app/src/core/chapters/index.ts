@@ -21,6 +21,7 @@ const supabase: typeof mock = {
   placeDemoMember: () => undefined,
   listChapters: async () => [],
   getChapter: async () => null,
+  getChapterWall: async () => null,
   joinChapter: async () => notHere,
   leaveChapter: async () => notHere,
   saveChapter: async () => notHere,
@@ -78,6 +79,7 @@ const api = chooseBackend(mock as typeof mock, supabase, cf as Partial<typeof mo
 
 export const listChapters = api.listChapters;
 export const getChapter = api.getChapter;
+export const getChapterWall = api.getChapterWall;
 export const joinChapter = api.joinChapter;
 export const leaveChapter = api.leaveChapter;
 export const saveChapter = api.saveChapter;
