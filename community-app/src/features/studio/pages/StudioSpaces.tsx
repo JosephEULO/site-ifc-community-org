@@ -3,7 +3,8 @@ import { useQuery } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { useDeferredValue, useId, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { getSpaces, spaceMemberCount } from '@/core/api';
+import { getSpaces, isModuleOn, spaceMemberCount } from '@/core/api';
+import { useSpaceText } from '@/features/spaces/greenRoomText';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { getMySpaceInvites, getMySpaceRequests, getSpaceDirectory } from '@/core/spacesDir';
@@ -33,7 +34,8 @@ const TABS: { id: Tab; icon: IconName }[] = [
   { id: 'invites', icon: 'link' },
   { id: 'requests', icon: 'list' },
 ];
-const TYPES: ('' | Space['visibility'])[] = ['', 'public', 'members', 'private'];
+type TypeFilter = '' | Space['visibility'] | 'green_rooms';
+const TYPES: TypeFilter[] = ['', 'public', 'members', 'private'];
 /** The Lounge and the Lab have their own places; this page lists the other Spaces. */
 const listed = (s: Space) => s.id !== 'space-collective' && s.slug !== 'lounge' && s.slug !== 'lab';
 
@@ -45,7 +47,7 @@ export function StudioSpaces() {
   const tab: Tab = tabParam && TABS.some((x) => x.id === tabParam) ? tabParam : 'all';
   const [query, setQuery] = useState('');
   const deferred = useDeferredValue(query.trim().toLowerCase());
-  const [type, setType] = useState<'' | Space['visibility']>('');
+  const [type, setType] = useState<TypeFilter>('');
   const [topic, setTopic] = useState('');
   const [layout, setLayout] = useState<'grid' | 'list'>('grid');
   const [sort, setSort] = useState<Sort>('active');
@@ -53,6 +55,7 @@ export function StudioSpaces() {
   const ids = { type: useId(), topic: useId(), sort: useId() };
   const signedIn = Boolean(viewer.member);
   const { t } = useT('studioSpaces');
+  const text = useSpaceText();
 
   const { data: spaces, isLoading } = useQuery({ queryKey: ['spaces', account.id, version], placeholderData: keepAcrossVersions(['spaces', account.id, version]), queryFn: () => getSpaces(viewer) });
   const { data: dir = [] } = useQuery({ queryKey: ['space-directory', account.id, version], placeholderData: keepAcrossVersions(['space-directory', account.id, version]), queryFn: () => getSpaceDirectory(viewer) });
@@ -64,15 +67,17 @@ export function StudioSpaces() {
     return (spaces ?? []).filter(listed).map((s) => ({ ...s, dir: byId.get(s.id) }));
   }, [spaces, dir]);
   const mine = useMemo(() => new Set(viewer.spaceIds), [viewer.spaceIds]);
+  const hasGreenRooms = isModuleOn('green_rooms') && all.some((s) => s.greenRoom);
   const featured = useMemo(() => all.filter((s) => s.dir?.featuredRank != null).sort((a, b) => a.dir!.featuredRank! - b.dir!.featuredRank!), [all]);
   const featuredIds = featured.map((s) => s.id);
   const topics = useMemo(() => [...new Set(all.flatMap((s) => s.dir?.topics ?? []))].sort((a, b) => a.localeCompare(b)), [all]);
 
   const results = useMemo(() => {
     const base = all.filter((s) => (tab === 'mine' ? mine.has(s.id) : tab === 'explore' ? !mine.has(s.id) : true)
-      && (!type || s.visibility === type)
+      // Green Rooms (switch green_rooms) are grouped under their own Type, Green Rooms.
+      && (!type || (type === 'green_rooms' ? Boolean(s.greenRoom) : s.visibility === type))
       && (!topic || (s.dir?.topics ?? []).includes(topic))
-      && (!deferred || [s.name, s.tagline, ...(s.dir?.topics ?? [])].some((x) => x.toLowerCase().includes(deferred))));
+      && (!deferred || [s.name, text.title(s), s.tagline, ...(s.dir?.topics ?? [])].some((x) => x.toLowerCase().includes(deferred))));
     const by: Record<Sort, (a: DirSpace, b: DirSpace) => number> = {
       active: (a, b) => (b.dir?.activeScore ?? 0) - (a.dir?.activeScore ?? 0) || spaceMemberCount(b) - spaceMemberCount(a),
       members: (a, b) => spaceMemberCount(b) - spaceMemberCount(a),
@@ -80,7 +85,7 @@ export function StudioSpaces() {
       name: (a, b) => a.name.localeCompare(b.name),
     };
     return [...base].sort((a, b) => by[sort](a, b) || a.name.localeCompare(b.name));
-  }, [all, tab, mine, type, topic, deferred, sort]);
+  }, [all, tab, mine, type, topic, deferred, sort, text]);
   const mySpaces = useMemo(() => all.filter((s) => mine.has(s.id)).sort((a, b) => Number(Boolean(b.dir?.hasNew)) - Number(Boolean(a.dir?.hasNew))), [all, mine]);
 
   const chooseTab = (id: Tab) => {
@@ -126,7 +131,7 @@ export function StudioSpaces() {
                 <div className="flex flex-wrap items-center gap-2">
                   <label htmlFor={ids.type} className="sr-only">{t('Page.type')}</label>
                   <select id={ids.type} value={type} onChange={(e) => { setType(e.target.value as typeof type); setShown(PAGE); }} className="rounded-lg border border-line bg-surface px-3 py-2 text-sm focus:border-tungsten focus:outline-none">
-                    {TYPES.map((v) => <option key={v} value={v}>{t(`Page.types.${v || 'all'}`)}</option>)}
+                    {(hasGreenRooms ? [...TYPES, 'green_rooms' as const] : TYPES).map((v) => <option key={v} value={v}>{t(`Page.types.${v || 'all'}`)}</option>)}
                   </select>
                   <label htmlFor={ids.topic} className="sr-only">{t('Page.topic')}</label>
                   <select id={ids.topic} value={topic} onChange={(e) => { setTopic(e.target.value); setShown(PAGE); }} className="rounded-lg border border-line bg-surface px-3 py-2 text-sm focus:border-tungsten focus:outline-none">

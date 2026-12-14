@@ -10,6 +10,7 @@ import { t } from '@/core/i18n';
 import { normalizeSkills, sameSkills, skillProblems } from '@/core/profile/skills';
 import { store } from './store';
 import { postStore } from './postStore';
+import { syncDemoGreenRooms } from '../greenRooms/mockGreenRooms';
 import { membershipStore } from './membershipStore';
 import { applicationStore } from './applicationStore';
 import { adminStore, spaceStore, COMMUNITY_MODULES, SPACE_MODULES, type AuditArea, type AuditEntry, type CommunityModuleId, type SpaceModuleId, type SpaceSettings } from './adminStore';
@@ -172,8 +173,12 @@ export async function getOlderPosts(claimed: Viewer, spaceId: string | undefined
 
 export function getSpaces(claimed: Viewer): Promise<Space[]> {
   const viewer = trusted(claimed);
-  return delay(spaceStore.all().filter((s) => canDiscoverSpace(viewer, s)));
+  syncDemoGreenRooms();
+  return delay(spaceStore.all().filter((s) => canDiscoverSpace(viewer, s) && greenRoomShown(viewer, s)));
 }
+
+/** Green Rooms show only while their switch is on, except to the Super Admin (as spaces.js canSeeSpace). */
+const greenRoomShown = (viewer: Viewer, s: Space) => !s.greenRoom || adminStore.isModuleOn('green_rooms') || isSuperAdmin(viewer);
 
 export interface SpaceDetail {
   space: Space;
@@ -183,8 +188,9 @@ export interface SpaceDetail {
 
 export async function getSpace(claimed: Viewer, slug: string): Promise<SpaceDetail | null> {
   const viewer = trusted(claimed);
+  syncDemoGreenRooms();
   const space = spaceStore.bySlug(slug);
-  if (!space || !canDiscoverSpace(viewer, space)) return delay(null);
+  if (!space || !canDiscoverSpace(viewer, space) || !greenRoomShown(viewer, space)) return delay(null);
   const canParticipate = canParticipateInSpace(viewer, space) && adminStore.isSpaceModuleOn(space.id, 'activity');
   const posts = canParticipateInSpace(viewer, space) || space.visibility === 'public' ? await getFeed(viewer, space.id) : [];
   return { space, canParticipate, posts };
@@ -1039,7 +1045,8 @@ export function leaveSpace(claimed: Viewer, spaceId: string): Promise<WriteResul
   const viewer = trusted(claimed);
   const space = spaceStore.byId(spaceId);
   if (!viewer.member || !space) return delay({ ok: false, errors: ['Room not found.'] });
-  if (space.visibility === 'application') return delay({ ok: false, errors: ['To leave Indie Film Lab, contact the Lab administrator.'] });
+  if (space.greenRoom?.hostId === viewer.member.id) return delay({ ok: false, errors: ['You host this Green Room, so you stay in it.'] });
+  if (space.visibility === 'application' && !space.greenRoom) return delay({ ok: false, errors: ['To leave Indie Film Lab, contact the Lab administrator.'] });
   if (space.id === seed.LOUNGE_SPACE_ID) return delay({ ok: false, errors: ['Everyone in the Collective is part of the Lounge.'] });
   membershipStore.remove(viewer.member.id, space.id);
   return delay({ ok: true, value: space });

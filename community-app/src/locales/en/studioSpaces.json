@@ -76,7 +76,8 @@
       "all": "All Types",
       "public": "Open",
       "members": "Members only",
-      "private": "Private"
+      "private": "Private",
+      "green_rooms": "Green Rooms"
     },
     "photoLabel": "Rooms header",
     "title": "Rooms",

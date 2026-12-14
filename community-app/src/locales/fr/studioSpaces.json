@@ -76,7 +76,8 @@
       "all": "Tous les types",
       "public": "Ouvert",
       "members": "Membres uniquement",
-      "private": "Privé"
+      "private": "Privé",
+      "green_rooms": "Green Rooms"
     },
     "photoLabel": "En-tête Salons",
     "title": "Salons",

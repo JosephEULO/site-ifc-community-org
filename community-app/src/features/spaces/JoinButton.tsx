@@ -7,9 +7,14 @@ import type { Space } from '@/core/types';
 import { Button, ButtonLink, Icon } from '@/design-system';
 import { useRefreshSession } from '@/features/account/SessionSync';
 import { useT } from '@/core/i18n';
+import { GreenRoomJoin } from './GreenRoomJoin';
 
-/** Join or leave a Space, or explain why the viewer can't (apply, invite only, sign in). */
+/** Join or leave a Space, or explain why the viewer can't (apply, invite only, sign in). A Green Room asks to join instead. */
 export function JoinButton({ space, compact = false }: { space: Space; compact?: boolean }) {
+  return space.greenRoom ? <GreenRoomJoin space={space} compact={compact} /> : <RoomJoinButton space={space} compact={compact} />;
+}
+
+function RoomJoinButton({ space, compact = false }: { space: Space; compact?: boolean }) {
   const { viewer } = useViewer();
   const { t } = useT('spaces');
   // Reloads who you are too, so the live site's button turns into "Joined" instead of offering Join again.

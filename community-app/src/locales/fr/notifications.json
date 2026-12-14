@@ -96,6 +96,11 @@
     "chapterVoteOpen": "Le vote pour {{title}} est ouvert dans votre antenne. Votre vote est secret.",
     "chapterVoteRemind": "Le vote pour {{title}} dans votre antenne ferme dans un jour.",
     "chapterRoleOffer": "On vous propose de coproduire comme {{title}} de votre antenne. Répondez sur la page de l’antenne.",
-    "chapterMeetup": "La rencontre de votre antenne « {{title}} » approche. À bientôt."
+    "chapterMeetup": "La rencontre de votre antenne « {{title}} » approche. À bientôt.",
+    "greenRoomMade": "Votre Green Room est prête : les personnes qui arrivent par votre lien d’invitation s’y retrouvent.",
+    "greenRoomAdded": "Vous êtes dans la Green Room de {{name}} parce que vous êtes arrivé·e par son invitation. Vous pouvez la quitter à tout moment.",
+    "greenRoomRequest": "{{who}} a demandé à entrer dans votre Green Room.",
+    "greenRoomAccepted": "{{who}} vous a laissé entrer dans sa Green Room.",
+    "greenRoomDeclined": "{{who}} a refusé votre demande pour entrer dans sa Green Room."
   }
 }

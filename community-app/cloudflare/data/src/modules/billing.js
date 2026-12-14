@@ -25,6 +25,7 @@
 // Supabase's starting plan for that tier.
 import { anyone, member } from '../policies.js';
 import { json, readJson, nowIso } from '../http.js';
+import { onNewReferral } from './greenRooms.js';
 import { auditStatement } from '../audit.js';
 import { Problems, btrim, isReservedHandle } from '../rules/profile.js';
 import { demoOn, visitorPhotoOf } from '../profiles.js';
@@ -761,6 +762,8 @@ async function claimReferral({ env, actor, request }) {
       env.DB.prepare('insert into referrals (referred_id, referrer_id, link_id, joined_at) values (?1, ?2, ?3, ?4)').bind(actor.id, l.owner_id, l.id, nowIso()),
       env.DB.prepare('update referral_links set signups = signups + 1 where id = ?1').bind(l.id),
     ]);
+    // Green Rooms (greenRooms.js): the inviter's room, made if needed, with this new member added. Never fails the claim.
+    await onNewReferral(env, l.owner_id, actor.id);
     return json({ referrer: await displayNameOf(env, l.owner_id) });
   });
 }

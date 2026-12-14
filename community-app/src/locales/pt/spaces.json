@@ -22,7 +22,8 @@
       "public": "Públicas",
       "members": "Só membros",
       "application": "Com candidatura",
-      "private": "Privadas"
+      "private": "Privadas",
+      "green_rooms": "Green Rooms"
     },
     "joined": "Você entrou",
     "members_one": "{{n}} membro",
@@ -291,5 +292,22 @@
       "emptyTitle": "Ainda não há nada para mostrar",
       "emptyBody": "Membros que adicionam um reel ao portfólio aparecem aqui."
     }
+  },
+  "GreenRoom": {
+    "title": "Green Room de {{name}}",
+    "tagline": "Green Room",
+    "joinNote": "Você está na Green Room de {{name}} porque entrou no Collective pelo convite dessa pessoa. Pode sair quando quiser.",
+    "youHost": "Sua Green Room",
+    "ask": "Pedir para entrar",
+    "askLabel": "Pedir para entrar em {{space}}",
+    "requested": "Pedido enviado",
+    "withdraw": "Retirar",
+    "requestsTitle": "Pedidos para entrar",
+    "noRequests": "Nenhum pedido esperando.",
+    "askedOn": "Pedido em {{date}}",
+    "approve": "Aprovar",
+    "decline": "Recusar",
+    "approveLabel": "Deixar {{name}} entrar",
+    "declineLabel": "Recusar o pedido de {{name}}"
   }
 }

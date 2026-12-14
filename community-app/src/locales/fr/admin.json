@@ -632,6 +632,14 @@
       "label": "Les invitations comptent avant le lancement",
       "description": "Le suivi des invitations de chaque membre affiche deux chiffres : Invités, les personnes qui ont envoyé la carte d’inscription via son lien d’invitation, et Devenus membres, les personnes qui ont ensuite créé leur compte (le parrainage compté à l’inscription, comme avant). Une carte compte une fois, dès qu’elle arrive dans la communauté, quand son code est un lien d’invitation actif et que la carte n’est pas celle du membre. Chaque membre ne voit que ses propres chiffres, jamais qui ; le Super Admin voit les deux chiffres de chaque personne qui invite dans Admin, Facturation. Les demandes sont enregistrées même quand ceci est désactivé, donc aucune n’est perdue. Désactivé : seul le nombre d’inscrits s’affiche, comme avant. Désactivé au départ."
     },
+    "green_rooms": {
+      "label": "Green Rooms",
+      "description": "Quand quelqu’un devient membre grâce au lien d’invitation d’un membre, ce membre reçoit une Salle à lui, « Green Room de <nom> », et tous ceux qui arrivent par son lien y sont ajoutés, avec une note indiquant à qui est la salle et qu’ils peuvent la quitter à tout moment. La personne qui invite l’anime comme tout hôte de Salle. Elle utilise le type Sur candidature : les autres membres la voient et demandent à entrer ; l’hôte accepte ou refuse, et un Super Admin peut toujours la gérer (journalisé). Salles les regroupe sous Green Rooms. À l’activation, les membres invités avant reçoivent leur salle aussitôt. Désactivé au départ : tant qu’il l’est, aucune Green Room n’est créée et elles sont masquées."
+    },
+    "collective_fellow": {
+      "label": "Badges Collective Fellow",
+      "description": "Des badges pour faire venir du monde : Ouvreur, un badge d’effort pour 10 personnes Invitées (fiches d’inscription envoyées par le lien du membre), et Collective Fellow I, II, III et IV pour 5, 10, 20 et 50 personnes Devenues membres. Sans plafond ; les niveaux restent acquis. Comme Luminary, chacun apparaît dans Vos badges en gris avec comment l’obtenir jusque-là, et le toucher ouvre une fenêtre qui l’explique. Nécessite aussi Badges. Désactivé au départ : tant qu’il l’est, personne ne les obtient ni ne les voit."
+    },
     "view_as": {
       "label": "Voir en tant que niveau de membre",
       "description": "Ajoute « Voir en tant que » au menu sous votre photo, pour les Super Admins uniquement : choisissez Membre de la communauté, Emerging Storyteller, Talent, Filmmaker ou Studio et le site s’affiche exactement comme le voit un membre de ce niveau, sans liens ni boutons d’administration. Une barre dorée en haut de chaque page indique le niveau que vous consultez, avec un bouton Quitter. C’est en lecture seule : toute modification est refusée tant que vous n’avez pas quitté. Cela reste actif d’une page à l’autre et après un rechargement, jusqu’à ce que vous quittiez ou vous déconnectiez. Désactivé au départ."

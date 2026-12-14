@@ -187,6 +187,8 @@ export interface Space {
   showAvatar?: boolean;
   /** Sample content (Demo Content module). */
   isDemo?: boolean;
+  /** A Green Room (switch green_rooms): the member it belongs to, who hosts it. Its title shows in the reader's language. */
+  greenRoom?: { hostId: string; hostName: string };
 }
 
 export type PostVisibility =
@@ -296,6 +298,8 @@ export type NotificationKind = 'mention' | 'reply' | 'reaction' | 'report_outcom
   | 'everyone'
   // The Spaces page (Joey's mockup 07, 2026-11-16): a personal invite, a Space request, and the answer to one.
   | 'space_invite' | 'space_request' | 'space_request_answer'
+  // Green Rooms (switch green_rooms): your room was made, you were added to someone's, someone asked to join yours, your answer.
+  | 'green_room_made' | 'green_room_added' | 'green_room_request' | 'green_room_answer'
   // Connections (Joey's build queue, 2026-11-16): someone asked to connect, and someone said yes.
   | 'connection_request' | 'connection_accepted'
   // To the Super Admin: Cloudflare Realtime video reached the warning point of the monthly cap (2026-11-16).

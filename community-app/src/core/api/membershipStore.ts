@@ -58,6 +58,11 @@ export const membershipStore = {
   joinDefaultSpaces(memberId: string) {
     put(memberId, LOUNGE_SPACE_ID);
   },
+  /** Green Rooms (core/greenRooms/mockGreenRooms.ts): the host, members who joined through the host's link, and requests the
+   *  host or a Super Admin approved. Only that module calls it. */
+  addToGreenRoom(memberId: string, spaceId: string) {
+    put(memberId, spaceId);
+  },
   /** Called only by the mock API's super-admin approval. Keep it that way. */
   grantFromApproval(memberId: string, spaceId: string) {
     put(memberId, spaceId);

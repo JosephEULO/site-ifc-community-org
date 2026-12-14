@@ -344,6 +344,39 @@ A switch under **Onboarding** (`gate: onboarding`) in the **Outreach & analytics
   - `src/core/modules/inviteRequestCredit.test.ts`;
   - `src/features/billing/inviteRequestCredit.ui.test.tsx`.
 
+## Green Rooms (`green_rooms`)
+
+A switch under the core **Spaces** area (`parent: core_spaces`, no gate) in the **Meetups** group. It starts **off**: it is in `MODULES_OFF_BY_DEFAULT`, the catalog has `defaultOn: false`, migration `0049_green_rooms.sql` seeds its row as off, and the data service reads a missing row as off (`greenRoomsOn` in `cloudflare/data/src/modules/greenRooms.js`).
+
+- **Made.** When someone becomes a member through a member's invite link (a new `referrals` row, from Join's `claimReferral` or `creditCardReferral` on `POST /onboarding/claim`) and the inviter has no Green Room yet, one is made: "<inviter's display name>'s Green Room". It's an ordinary group Room with the existing **Application only** visibility; `spaces.green_room_of` names its host. One per member, ever: the column is unique, and a room in the trash keeps its place, so no second room is made. A deleted, trashed, AI or demo inviter gets none. Nothing is made while the switch is off.
+- **Host.** The inviter is a member and moderator of the room, so they change its picture, banner and posts like any Room host. They can't leave their own room.
+- **Members.** Everyone who joins through the inviter's link is added automatically, once (`green_room_auto_adds`), and gets a notice saying whose room it is; the room page shows the same note with "You can leave any time". Leaving works as in any Room; the backfill never adds a leaver back. The inviter is never added twice.
+- **Joining.** Other members see the room (Application only) and ask to join (`POST /green-rooms/:id/ask`); the host approves or declines (`POST /green-room-requests/:id/answer`). Anyone else is refused (403). A Super Admin can always answer, and a Super Admin's answer on a room they don't host is written to the audit log (R-003).
+- **Super Admin audit (R-003).** Every write a Super Admin makes inside a Green Room they don't host is written to `audit_log` (area `green_room`, action `super_admin_action`), whatever route made it: editing the room (name, picture, banner, About, settings, Room switches), adding or removing members (`POST /green-rooms/:id/members/:pid/remove`, host or Super Admin; the host stays), posting, hiding or trashing posts, comments and Room Chat messages, and trashing the room. `src/greenRoomAudit.js` finds the room before the handler runs and writes the line only when the write succeeded. The line holds the route and ids only, never message text. Join-request answers keep their own line (`approve`/`decline`).
+- **Chat.** Room Chat, as in any Room.
+- **Grouping.** Rooms lists them under **Green Rooms**: a Type option in the Studio layout, a filter chip in the classic layout (both only while the switch is on and a Green Room exists).
+- **Backfill.** Turning the switch on in Admin, Modules runs the backfill at once for referrals made before (`setCommunityModule`, audit line with counts only); the scheduled job `green-rooms` (every 10 minutes) finishes anything left and catches any referral the live hook missed. Both use the same rules as a new member.
+- **Off.** No room is made, nobody is added, and Green Rooms are hidden from everyone but the Super Admin. Their rows are kept for when it's turned back on.
+- **Names.** The room's name and tagline are stored in English, like every Room; the app shows them in the reader's language while the host hasn't renamed it.
+- **Tests:**
+  - `cloudflare/data/test/green-rooms.test.mjs`;
+  - `src/core/modules/greenRoomsCollectiveFellow.test.ts`;
+  - `src/features/spaces/greenRooms.ui.test.tsx`.
+
+## Collective Fellow badges (`collective_fellow`)
+
+A switch under **Badges** (`gate: badges`) in the **People** group. It starts **off**: it is in `MODULES_OFF_BY_DEFAULT`, the catalog has `defaultOn: false`, migration `0050_collective_fellow.sql` seeds its row as off, and the data service reads a missing row as off (`collectiveFellowOn` in `cloudflare/data/src/modules/badges.js`).
+
+- **Usher** (`fellow_starter`, an effort badge): 10 people **Invited** (`invite_requests` crediting the member).
+- **Collective Fellow I, II, III, IV** (`collective_fellow_1` to `_4`): 5, 10, 20 and 50 people who **Became members** (`referrals` whose new member is a real person). No cap; levels are kept once earned. The date earned is when the count reached the level.
+- **Shown** like Luminary: in Your badges in grey with how to earn it until then; each opens a pop-up explaining it (`FellowDialog`), and members can pin them.
+- **Renaming.** The ids stay; the names are only in `src/locales/*/badges.json` (`names.fellow_starter` etc.).
+- **Off** (or Badges off): nobody earns or sees them.
+- **Tests:**
+  - `cloudflare/data/test/collective-fellow.test.mjs`;
+  - `src/core/modules/greenRoomsCollectiveFellow.test.ts`;
+  - `src/features/badges/collectiveFellow.ui.test.tsx`.
+
 ## Branded email layout (`email_template_v2`)
 
 A lab switch (`L-EMAIL-TEMPLATE-V2`) in the **Outreach & analytics** group, with no parent. It starts **off**:

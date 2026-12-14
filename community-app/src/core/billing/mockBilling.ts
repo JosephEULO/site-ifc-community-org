@@ -574,7 +574,24 @@ export function claimReferral(viewer: Viewer, token: string): Promise<WriteResul
   state.referrals = [...state.referrals, { referredId: viewer.member.id, referrerId: found.ownerId, joinedAt: new Date().toISOString(), firstPaidAt: null }];
   found.link.signups += 1;
   save();
+  // Green Rooms: the inviter's room, made if needed, with the new member added (as greenRooms.js does on the live site).
+  for (const hook of referralHooks) hook(found.ownerId, viewer.member.id);
   return ok({ referrer: nameOf(found.ownerId) });
+}
+
+/** Called after each new referral (the Green Rooms preview registers one), without an import cycle. */
+const referralHooks: ((referrerId: string, referredId: string) => void)[] = [];
+export function onDemoReferral(hook: (referrerId: string, referredId: string) => void) { referralHooks.push(hook); }
+
+/** The preview's referrals ("Became members") and invite requests ("Invited"), for Green Rooms and the Collective Fellow badges. */
+export function demoReferrals(): readonly { referrerId: string; referredId: string; joinedAt: string }[] { return state.referrals; }
+export function demoInviteRequests(): readonly { referrerId: string; at: string }[] { return state.inviteRequests; }
+/** The preview's stand-in for someone becoming a member through a member's link, for tests and the preview's seed. */
+export function recordDemoReferral(referrerId: string, referredId: string, joinedAt = new Date().toISOString()) {
+  if (state.referrals.some((r) => r.referredId === referredId)) return;
+  state.referrals = [...state.referrals, { referredId, referrerId, joinedAt, firstPaidAt: null }];
+  save();
+  for (const hook of referralHooks) hook(referrerId, referredId);
 }
 
 export function getAmbassadorDashboard(viewer: Viewer, memberId?: string): Promise<AmbassadorDashboard | null> {
