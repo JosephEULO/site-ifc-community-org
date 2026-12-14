@@ -363,5 +363,15 @@
     "countLabel": "Contar {{title}} para o capítulo",
     "previewOnly": "Os desafios entre capítulos rodam no serviço de dados; a prévia não mostra ranking."
   },
-  "changePicture": "Trocar imagem"
+  "changePicture": "Trocar imagem",
+  "wallTitle": "Mural do capítulo",
+  "wallOpenRoom": "Abrir a Sala",
+  "wallShareIn": "Compartilhe com o capítulo {{name}}",
+  "wallReadOnly": "Você pode ler este mural. Só os membros do capítulo {{name}} publicam aqui.",
+  "wallUnavailable": "O mural não pode ser mostrado agora.",
+  "wallPreviewNote": "Uma prévia do mural do capítulo {{name}}. Entre no capítulo para ler tudo e participar.",
+  "wallEmpty": "Ainda não há nada",
+  "wallEmptyBody": "Os membros do capítulo ainda não publicaram no mural.",
+  "wallLocked": "Os membros do capítulo {{name}} publicam aqui. Entre no capítulo para ver o mural e participar.",
+  "wallLockedVisitor": "Os membros do capítulo {{name}} publicam aqui. Entre na sua conta e no capítulo para ver o mural."
 }

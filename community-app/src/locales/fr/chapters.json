@@ -363,5 +363,15 @@
     "countLabel": "Compter {{title}} pour l’antenne",
     "previewOnly": "Les défis inter-antennes tournent sur le service de données ; l’aperçu n’affiche pas de classement."
   },
-  "changePicture": "Changer l’image"
+  "changePicture": "Changer l’image",
+  "wallTitle": "Mur du chapitre",
+  "wallOpenRoom": "Ouvrir la Salle",
+  "wallShareIn": "Partager avec le chapitre {{name}}",
+  "wallReadOnly": "Vous pouvez lire ce mur. Seuls les membres du chapitre {{name}} y publient.",
+  "wallUnavailable": "Le mur ne peut pas s’afficher pour le moment.",
+  "wallPreviewNote": "Un aperçu du mur du chapitre {{name}}. Rejoignez le chapitre pour tout lire et participer.",
+  "wallEmpty": "Rien pour l’instant",
+  "wallEmptyBody": "Les membres du chapitre n’ont encore rien publié sur le mur.",
+  "wallLocked": "Les membres du chapitre {{name}} publient ici. Rejoignez le chapitre pour voir le mur et participer.",
+  "wallLockedVisitor": "Les membres du chapitre {{name}} publient ici. Connectez-vous et rejoignez le chapitre pour voir le mur."
 }

@@ -78,7 +78,8 @@
     "noComments": "Pas encore de commentaires. Lancez la conversation.",
     "writeComment": "Écrire un commentaire",
     "commentPlaceholder": "Ajoutez un retour respectueux et utile…",
-    "joinToComment": "<a>Rejoignez le Collectif</a> pour commenter et réagir."
+    "joinToComment": "<a>Rejoignez le Collectif</a> pour commenter et réagir.",
+    "readOnly": "Un aperçu. Rejoignez le chapitre pour lire les réponses et participer."
   },
   "PostMenu": {
     "edit": "Modifier la publication",

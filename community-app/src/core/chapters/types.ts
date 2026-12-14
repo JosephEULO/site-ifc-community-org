@@ -14,6 +14,7 @@
 import { t } from '@/core/i18n';
 import { foldText, type MemberPlace } from '../location/places';
 import type { MockStill, Viewer } from '../types';
+import type { FeedItem } from '../api/mockApi';
 
 export const FESTIVAL_SITE_URL = 'https://festivals.theindiefilmcollective.org';
 export const CHAPTER_LIMITS = { name: 80, area: 80, description: 1000, slug: 32 } as const;
@@ -94,6 +95,26 @@ export interface ChapterPlacement {
 export const NO_PLACEMENT: ChapterPlacement = Object.freeze({ joined: null, switchTo: [], suggested: null }) as ChapterPlacement;
 
 /** Chapter Rooms: the dry run (which Rooms the backfill would make) and what the backfill made. */
+/**
+ * The chapter wall (switch chapter_wall, off to start): what the chapter's page shows of its Room's wall to this reader.
+ * full: they read and take part through the Room itself (the chapter's members and coordinators, and the Super Admin).
+ * preview: a few of the newest posts, read-only, for visitors and members who haven't joined, on a chapter with guest
+ * preview on. locked: a note to join. none: the chapter has no Room.
+ */
+export type ChapterWallMode = 'full' | 'preview' | 'locked' | 'none';
+export interface ChapterWall {
+  mode: ChapterWallMode;
+  canPost: boolean;
+  canModerate: boolean;
+  /** Chapter leads pin on their chapter's wall, as site moderators do anywhere. */
+  canPin: boolean;
+  space: { id: string; slug: string; name: string } | null;
+  /** Filled in preview mode only: the newest few posts, without replies or who reacted. */
+  preview: FeedItem[];
+}
+/** How many posts a guest preview shows (the data service's WALL_PREVIEW). */
+export const WALL_PREVIEW = 5;
+
 export interface ChapterRoomPlan { on: boolean; chapters: { chapterId: string; name: string; moderators: number; members: number }[] }
 export interface ChapterRoomsMade { created: number }
 // Chapter leadership (switches chapter_roles and chapter_leadership_calls) --------------------------------------------

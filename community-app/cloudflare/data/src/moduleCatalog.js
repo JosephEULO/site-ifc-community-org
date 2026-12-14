@@ -1297,6 +1297,18 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": "chapters"
     },
     {
+      "id": "chapter_wall",
+      "label": "Chapter wall",
+      "description": "A chapter’s page gets its Room’s wall: posts, replies, reactions, photos and videos, and pinned posts, with the same reporting and moderation as any Room. Only the chapter’s members (and you) can post, reply or react there. Its coordinators moderate it and can pin posts. Visitors and members who haven’t joined see a short read-only preview when the chapter allows guest preview (Guest preview on, and the chapter ticked in Admin, Chapters), and otherwise a note to join. Every post, reply, reaction and edit on a chapter wall is in the Audit log. Off: the chapter page links to its Room as before, and anyone who can post in the Room can still post there. Starts off.",
+      "group": "rooms_events",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-CHAPTER-WALL",
+      "parent": "chapters",
+      "gate": "chapters"
+    },
+    {
       "id": "chapter_meetup_rhythm",
       "label": "Chapter monthly meetup",
       "description": "A repeating monthly meetup per chapter, for example the first Thursday at 7pm at a partner venue. The chapter's Events Producer (or you) sets it; each date becomes an ordinary event in the chapter's Room about 30 days ahead, with the usual RSVPs and who's coming, and members who said they're going get a reminder a day before. Off: no new dates are made; events already made stay. Starts off.",
