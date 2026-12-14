@@ -50,6 +50,7 @@ const InvitePage = lazy(() => import('@/features/spaces/InvitePage').then((m) =>
 const PostPage = lazy(() => import('@/features/feed/PostPage').then((m) => ({ default: m.PostPage })));
 const CheckInPage = lazy(() => import('@/features/engagement/CheckInPage').then((m) => ({ default: m.CheckInPage })));
 const ReferralLanding = lazy(() => import('@/features/billing/ReferralLanding').then((m) => ({ default: m.ReferralLanding })));
+const CopyInviteLinkPage = lazy(() => import('@/features/billing/CopyInviteLinkPage').then((m) => ({ default: m.CopyInviteLinkPage })));
 const AmbassadorPage = lazy(() => import('@/features/billing/AmbassadorPage').then((m) => ({ default: m.AmbassadorPage })));
 const HelpPage = lazy(() => import('@/features/support/HelpPage').then((m) => ({ default: m.HelpPage })));
 const ReportBugPage = lazy(() => import('@/features/support/ReportBugPage').then((m) => ({ default: m.ReportBugPage })));
@@ -171,6 +172,8 @@ export const routes: RouteObject[] = [
       { path: 'moderation', element: <ModerationPage /> },
       { path: 'invite/:token', element: <InvitePage /> },
       { path: 'r/:token', element: <ReferralLanding /> },
+      // "Copy my invite link" (copy_invite_link; owner, Dec 14, 2026): the welcome email's gold button. Not found while off.
+      { path: 'copy-link/:code', element: <CopyInviteLinkPage /> },
       // Engagement Tracker (Joey, Nov 30): an in-person event's QR code opens here when scanned with a phone camera.
       { path: 'check-in/:token', element: <CheckInPage /> },
       { path: 'ambassador', element: <AmbassadorPage /> },

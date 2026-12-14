@@ -624,6 +624,10 @@
       "label": "Invite page photo",
       "description": "The invite page people reach from a member’s referral link (/r/…) greets them with the inviter’s profile photo, the large rounded-square avatar with their role-colour outline as on their profile, and “<name> invited you to join them at the Indie Film Collective”. The photo shows whenever the inviter has one, as on their member card for visitors, never for a deleted, trashed or hidden demo profile; otherwise the page shows the same words with no photo. Nothing else about the inviter is shown. Off: the page says “<name> invited you to the Indie Film Collective” with no photo, as before. Starts off."
     },
+    "copy_invite_link": {
+      "label": "Copy my invite link page",
+      "description": "The “Copy my invite link” page for the member welcome email’s gold button (email clients can’t copy): community.theindiefilmcollective.org/copy-link/<code> shows the member’s invite link, theindiefilmcollective.org/r/<code>, in a large box with a Copy link button and, on phones that have it, a Share button. No sign-in is needed, since the link is already public. A code that isn’t a live invite link shows “This invite link isn’t valid”. Nothing about the member is shown, and no click is counted. Off: the address shows the Not found page. Starts off."
+    },
     "invite_to_front_signup": {
       "label": "Invite links open the main site’s sign-up",
       "description": "Invite links open the main site’s sign-up instead of the community’s invite page: theindiefilmcollective.org/r/ and a member’s code shows the main site with its sign-up card open and a short line saying who invited them (with their photo only when it’s on their public profile). The click is still counted, and when that person’s card is invited and they join, the member who shared the link gets the referral, as on Join. An unknown code opens the plain sign-up card. Needs Onboarding on, and the main site’s Invite welcome switch on (in its site.config.json). Off: invite links go to the community’s invite page as before. Starts off."

@@ -23,6 +23,7 @@ import type {
   AmbassadorDashboard, AmbassadorRow, InviteCountRow, BillingSettings, BillingSummary, CheckoutPlan, CheckoutStart, CodeCheck, DiscountCode,
   NewDiscountCode, PaidTierId, ReferralLink, StripeKeysInput, StripeStatus, SubscriptionInfo, TierId, TierPlan, TrialDays,
 } from './types';
+import { isInviteCodeShape, type InviteLinkCheck } from './types';
 
 const LATENCY_MS = import.meta.env.MODE === 'test' ? 0 : 160;
 const delay = <T,>(value: T): Promise<T> => new Promise((resolve) => setTimeout(() => resolve(value), LATENCY_MS));
@@ -563,6 +564,16 @@ export function referralClick(token: string): Promise<{ valid: boolean; referrer
   found.link.clicks += 1;
   save();
   return delay({ valid: true, referrer: nameOf(found.ownerId) });
+}
+
+/** The "Copy my invite link" page's check (copy_invite_link), as the data Worker's /billing/invite-link-check: no click is
+ *  counted and nothing about the member is sent. */
+export function checkInviteLink(code: string): Promise<InviteLinkCheck> {
+  if (adminStore.isModuleOn('copy_invite_link') !== true) return delay({ on: false, valid: false });
+  if (!isInviteCodeShape(code)) return delay({ on: true, valid: false });
+  const found = linkByToken(code);
+  const owner = found ? store.byId(found.ownerId) : undefined;
+  return delay({ on: true, valid: Boolean(found && owner) });
 }
 
 export function claimReferral(viewer: Viewer, token: string): Promise<WriteResult<{ referrer: string }>> {

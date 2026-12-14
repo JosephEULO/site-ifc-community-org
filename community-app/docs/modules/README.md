@@ -420,3 +420,16 @@ A feature under **Profiles and accounts** (a core area, so it has no gate) in th
   - `cloudflare/data/test/invite-page-welcome.test.mjs`;
   - `src/features/billing/invitePageWelcome.test.tsx`;
   - `src/core/billing/cloudflareBilling.test.ts` (the photo address).
+
+## Copy my invite link page (`copy_invite_link`)
+
+A feature under **Profiles and accounts** (a core area, so it has no gate) in the **Outreach** group, next to the other invite switches. It starts **off**: it is in `MODULES_OFF_BY_DEFAULT`, the catalog has `defaultOn: false`, migration `0051_copy_invite_link.sql` seeds its row as off, and the data service reads a missing row as off. It is the owner's request of Dec 14, 2026: the member welcome email gets one gold button, "Copy my invite link", and email clients can't run a copy script, so the button opens a page that can.
+
+- **The page.** `community.theindiefilmcollective.org/copy-link/<code>` (`CopyInviteLinkPage.tsx`) shows `https://theindiefilmcollective.org/r/<code>` in a large, selectable box, a full-width gold **Copy link** button (`navigator.clipboard.writeText`, then "Copied!"), and, where the browser has a share sheet (`navigator.share`), a **Share** button with "Join me on the Indie Film Collective" and the link. If the browser refuses the copy, the page selects the link and says to tap and hold it. No sign-in is needed: the link is already public.
+- **The code.** Checked by shape first (`isInviteCodeShape`: a short code of 3 to 30 letters, digits, `_` and `-`, or a 43-character long token, the same codes `/r/<code>` takes), then with `POST /billing/invite-link-check`, which answers `{ on, valid }` only: valid for a live link whose member isn't deleted, trashed or a hidden demo profile. It counts no click and sends nothing about the member, not even their name. A malformed code is never sent. Malformed or unknown: "This invite link isn't valid".
+- **Off.** The address shows the app's Not found page, and the check answers `{ on: false }` for every code.
+- **Supabase** has no check that leaves the click count alone, so there the page checks the code's shape only.
+- **Tests:**
+  - `cloudflare/data/test/copy-invite-link.test.mjs`;
+  - `src/features/billing/copyInviteLink.test.tsx`;
+  - `src/core/billing/cloudflareBilling.test.ts` (the check).

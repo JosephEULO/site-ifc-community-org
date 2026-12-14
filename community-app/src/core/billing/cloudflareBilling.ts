@@ -17,6 +17,7 @@ import type {
   AmbassadorDashboard, AmbassadorRow, InviteCountRow, BillingSettings, BillingSummary, CheckoutPlan, CodeCheck, DiscountCode, PaidTierId, ReferralClick, ReferralLink,
   StripeStatus, TierId, TierPlan, TrialDays,
 } from './types';
+import { isInviteCodeShape, type InviteLinkCheck } from './types';
 
 export { PREVIEW_STRIPE_LABEL, previewStripeLabel, ADMIN_ONLY } from './mockBilling';
 
@@ -188,6 +189,15 @@ export const createReferralLink: typeof Mock.createReferralLink = async () => re
 export const revokeReferralLink: typeof Mock.revokeReferralLink = async () => {
   const r = await call('/billing/referral-link/revoke', { body: {} });
   return r.ok ? { ok: true, value: true } : refused(r);
+};
+
+/** The "Copy my invite link" page's check (copy_invite_link). Never rejects: an unreadable answer counts as a link that isn't
+ *  working. A malformed code isn't sent at all. */
+export const checkInviteLink = async (code: string): Promise<InviteLinkCheck> => {
+  if (!isInviteCodeShape(code)) return { on: true, valid: false };
+  const r = await call<{ on?: unknown; valid?: unknown }>('/billing/invite-link-check', { body: { code } });
+  if (!r.ok || !r.value) return { on: true, valid: false };
+  return { on: r.value.on === true, valid: r.value.on === true && r.value.valid === true };
 };
 
 /** Never rejects: an unreadable answer counts as a link that isn't working. */

@@ -26,6 +26,21 @@
     "joinFree": "Join free",
     "body": "A community of filmmakers, actors and crew who make things together. Joining is free; paid tiers add more when you want them."
   },
+  "CopyInviteLink": {
+    "eyebrow": "Invite filmmakers",
+    "title": "Your invite link",
+    "linkLabel": "Your invite link",
+    "copy": "Copy link",
+    "copied": "Copied!",
+    "share": "Share",
+    "shareText": "Join me on the Indie Film Collective",
+    "helper": "Send it to the filmmakers you’d most love to work with. Everyone who joins through it is connected to you.",
+    "copyFailed": "Your browser didn’t let us copy it. Tap and hold the link above to select it, then copy.",
+    "checking": "Checking your invite link",
+    "invalidTitle": "This invite link isn’t valid",
+    "invalidBody": "Check the link in your email, or find your invite link in Settings, Membership.",
+    "goHome": "Go to Home"
+  },
   "AmbassadorPage": {
     "signInFirst": "Sign in first",
     "signIn": "Sign in",

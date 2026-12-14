@@ -26,6 +26,21 @@
     "joinFree": "Rejoindre gratuitement",
     "body": "Une communauté de cinéastes, de comédiens et de techniciens qui créent ensemble. L’adhésion est gratuite ; les niveaux payants en offrent plus quand vous le souhaitez."
   },
+  "CopyInviteLink": {
+    "eyebrow": "Invitez des cinéastes",
+    "title": "Votre lien d’invitation",
+    "linkLabel": "Votre lien d’invitation",
+    "copy": "Copier le lien",
+    "copied": "Copié !",
+    "share": "Partager",
+    "shareText": "Rejoins-moi sur l’Indie Film Collective",
+    "helper": "Envoyez-le aux cinéastes avec qui vous aimeriez le plus travailler. Toute personne qui s’inscrit avec ce lien vous est reliée.",
+    "copyFailed": "Votre navigateur ne nous a pas laissés le copier. Appuyez longuement sur le lien ci-dessus pour le sélectionner, puis copiez-le.",
+    "checking": "Vérification de votre lien d’invitation",
+    "invalidTitle": "Ce lien d’invitation n’est pas valide",
+    "invalidBody": "Vérifiez le lien dans votre e-mail, ou retrouvez votre lien d’invitation dans Réglages, Adhésion.",
+    "goHome": "Aller à l’accueil"
+  },
   "AmbassadorPage": {
     "signInFirst": "Connectez-vous d’abord",
     "signIn": "Se connecter",

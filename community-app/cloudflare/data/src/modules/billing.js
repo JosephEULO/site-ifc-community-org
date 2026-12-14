@@ -745,6 +745,34 @@ async function referrerPhotoOf(env, id) {
   return pic ? { src: pic.photo, role: pic.roleId } : null;
 }
 
+/** The switch copy_invite_link: on only when its row says so (it starts off; a missing row reads as off). */
+async function copyInviteLinkOn(env) {
+  const row = await env.DB.prepare("select enabled from community_modules where id = 'copy_invite_link'").first();
+  return row?.enabled === 1 && (await gateOpen(env, 'copy_invite_link'));
+}
+
+/** An invite code with the shape an /r/<code> link carries: a short code (3 to 30, as SHORT_CODE) or a long token (43). */
+export const INVITE_CODE_SHAPE = /^(?:[A-Za-z0-9_-]{3,30}|[A-Za-z0-9_-]{43})$/;
+
+/**
+ * POST /billing/invite-link-check { code } (switch copy_invite_link; migrations/0051_copy_invite_link.sql): the "Copy my
+ * invite link" page asks whether the code is a live invite link before it offers to copy it. { on: false } while the
+ * switch is off; otherwise { on: true, valid }. Valid only for a code with an invite code's shape, on a link that isn't
+ * turned off, whose member isn't deleted, trashed or a hidden demo profile, as the main site's invite lookup decides. It
+ * counts no click and sends nothing about the member: not even their name.
+ */
+async function inviteLinkCheck({ env, request }) {
+  if (!(await copyInviteLinkOn(env))) return json({ on: false });
+  const raw = (await readJson(request, 2048))?.code;
+  const code = typeof raw === 'string' ? raw : '';
+  if (!INVITE_CODE_SHAPE.test(code)) return json({ on: true, valid: false });
+  const l = await linkByToken(env, code, 'and revoked_at is null');
+  if (!l) return json({ on: true, valid: false });
+  const p = await env.DB.prepare('select is_demo from profiles where id = ?1 and deleted_at is null and trashed_at is null').bind(l.owner_id).first();
+  if (!p || (p.is_demo === 1 && !(await demoOn(env)))) return json({ on: true, valid: false });
+  return json({ on: true, valid: true });
+}
+
 /** public.claim_referral */
 async function claimReferral({ env, actor, request }) {
   return run(async () => {
@@ -1064,6 +1092,7 @@ export const billingRoutes = [
   { method: 'POST', path: '/billing/referral-link', module: 'billing', allow: member, handler: createReferralLink },
   { method: 'POST', path: '/billing/referral-link/revoke', module: 'billing', allow: member, handler: revokeReferralLink },
   { method: 'POST', path: '/billing/referral-click', module: 'billing', allow: anyone, handler: referralClick },
+  { method: 'POST', path: '/billing/invite-link-check', module: 'billing', allow: anyone, handler: inviteLinkCheck },
   { method: 'POST', path: '/billing/referral-claim', module: 'billing', allow: member, handler: claimReferral },
   { method: 'GET', path: '/billing/ambassador-dashboard', module: 'billing', allow: member, handler: ambassadorDashboard },
   { method: 'GET', path: '/billing/invite-counts', module: 'billing', allow: member, handler: inviteCounts },
