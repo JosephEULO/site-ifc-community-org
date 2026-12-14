@@ -456,6 +456,56 @@ test('weekly digest: each Weekly member gets the posts and events they can see; 
   assert.match(mail.body.textContent, new RegExp(`- Big news about films ${SITE}/posts/${popular}`));
 });
 
+test('weekly digest: never demo events, demo Spaces, demo people, or events members can’t see, even with Demo Content on', async () => {
+  const setModule = (id, on) => w.db.prepare('insert into community_modules (id, enabled) values (?1, ?2) on conflict (id) do update set enabled = excluded.enabled').bind(id, on ? 1 : 0).run();
+  await setModule('demo_content', true);
+  await setModule('challenges', false);
+  const reader = await person(w, { name: 'Dana Digest' });
+  const realAuthor = await person(w, { name: 'Real Author' });
+  const demoAuthor = await person(w, { name: 'Demo Author' });
+  await w.db.prepare('update profiles set is_demo = 1 where id = ?1').bind(demoAuthor.id).run();
+  const [demoSpace, goneSpace, quietSpace] = [crypto.randomUUID(), crypto.randomUUID(), crypto.randomUUID()];
+  const soon = (d) => new Date(Date.now() + d * 86400e3).toISOString();
+  await w.db.batch([
+    w.db.prepare("insert into spaces (id, slug, name, visibility, kind, is_demo) values (?1, 'dg-demo', 'Demo Room', 'public', 'group', 1)").bind(demoSpace),
+    w.db.prepare("insert into spaces (id, slug, name, visibility, kind, trashed_at) values (?1, 'dg-gone', 'Gone Room', 'public', 'group', ?2)").bind(goneSpace, new Date().toISOString()),
+    w.db.prepare("insert into spaces (id, slug, name, visibility, kind) values (?1, 'dg-quiet', 'Quiet Room', 'public', 'group')").bind(quietSpace),
+    w.db.prepare("insert into space_modules (space_id, module_id, enabled) values (?1, 'events', 0)").bind(quietSpace),
+    w.db.prepare("insert into events (id, title, kind, starts_at, location, summary) values ('dg-real', 'Testville Table Read', 'screening', ?1, 'Testville', 'Real')").bind(soon(2)),
+    w.db.prepare("insert into events (id, title, kind, starts_at, location, summary, is_demo) values ('dg-demo', 'Indie Shorts Screening', 'screening', ?1, 'Brooklyn', 'Demo', 1)").bind(soon(3)),
+    w.db.prepare("insert into events (id, title, kind, starts_at, location, summary, space_id) values ('dg-in-demo-space', 'Demo Room Night', 'screening', ?1, 'Testville', 'x', ?2)").bind(soon(3), demoSpace),
+    w.db.prepare("insert into events (id, title, kind, starts_at, location, summary, space_id) values ('dg-in-gone-space', 'Gone Room Night', 'screening', ?1, 'Testville', 'x', ?2)").bind(soon(3), goneSpace),
+    w.db.prepare("insert into events (id, title, kind, starts_at, location, summary, space_id) values ('dg-events-off', 'Quiet Room Night', 'screening', ?1, 'Testville', 'x', ?2)").bind(soon(3), quietSpace),
+    w.db.prepare("insert into events (id, title, kind, starts_at, location, summary, status) values ('dg-cancelled', 'Called Off', 'screening', ?1, 'Testville', 'x', 'cancelled')").bind(soon(3)),
+    w.db.prepare("insert into events (id, title, kind, starts_at, location, summary, trashed_at) values ('dg-trashed', 'Trashed Night', 'screening', ?1, 'Testville', 'x', ?2)").bind(soon(3), new Date().toISOString()),
+    w.db.prepare("insert into events (id, title, kind, starts_at, location, summary) values ('dg-challenge', 'Test Shorts: Screening', 'challenge', ?1, 'Online', 'x')").bind(soon(4)),
+    w.db.prepare(`insert into challenges (id, slug, title, kind, summary, kickoff_at, production_starts_at, production_ends_at, deadline_at, screening_event_id)
+      values (?1, 'dg-test-shorts', 'Test Shorts', 'film', 'x', ?2, ?2, ?2, ?2, 'dg-challenge')`).bind(crypto.randomUUID(), soon(1)),
+    w.db.prepare("insert into posts (id, author_id, visibility, body) values ('dg-post-real', ?1, 'public', 'A real post')").bind(realAuthor.id),
+    w.db.prepare("insert into posts (id, author_id, visibility, body) values ('dg-post-demo-author', ?1, 'public', 'A demo person’s post')").bind(demoAuthor.id),
+    w.db.prepare("insert into posts (id, author_id, space_id, visibility, body) values ('dg-post-demo-space', ?1, ?2, 'public', 'In the demo room')").bind(realAuthor.id, demoSpace),
+  ]);
+  await w.db.prepare("delete from email_outbox where template = 'weekly_digest'").run();
+  await w.db.prepare('delete from digest_runs').run();
+  await queueWeeklyDigest(directEnv());
+  const row = await w.db.prepare("select data from email_outbox where template = 'weekly_digest' and profile_id = ?1").bind(reader.id).first();
+  const data = JSON.parse(row.data);
+  const events = data.events.map((e) => e.id).filter((id) => id.startsWith('dg-'));
+  const posts = data.posts.map((p) => p.id).filter((id) => id.startsWith('dg-'));
+  assert.deepEqual(events, ['dg-real'], 'demo, demo-Space, trashed-Space, Events-off Space, cancelled, trashed and (Challenges off) challenge events are left out');
+  assert.deepEqual(posts, ['dg-post-real'], 'posts by demo people and in demo Spaces are left out');
+  // Challenges on: its screening comes back.
+  await setModule('challenges', true);
+  await w.db.prepare("delete from email_outbox where template = 'weekly_digest'").run();
+  await w.db.prepare('delete from digest_runs').run();
+  await queueWeeklyDigest(directEnv());
+  const again = JSON.parse((await w.db.prepare("select data from email_outbox where template = 'weekly_digest' and profile_id = ?1").bind(reader.id).first()).data);
+  assert.deepEqual(again.events.map((e) => e.id).filter((id) => id.startsWith('dg-')), ['dg-real', 'dg-challenge']);
+  assert.equal(again.events.find((e) => e.id === 'dg-challenge').title, 'Test Shorts: Screening');
+  await setModule('demo_content', false);
+  await setModule('challenges', false);
+});
+
 // The scheduled entry point ---------------------------------------------------------------------------------------------
 
 test('the Cron Triggers: every minute sends emails and pushes; the daily job runs only while DAILY_UPKEEP is on (scheduler JOBS, DAILY_UPKEEP)', async () => {
