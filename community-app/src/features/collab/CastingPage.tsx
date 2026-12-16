@@ -13,6 +13,7 @@ import { CastingCallForm } from './CastingCallForm';
 import { listingStill, MemberChip, Poster, shortDate } from './shared';
 import { Trans, useT } from '@/core/i18n';
 import { DeleteListingButton } from '@/features/studio/opportunities/parts';
+import { AuditionPanel, notOpenYet, useAudition } from '../auditions/Auditions';
 
 /** The casting call form (Casting Calls module, 2026-11-16): the call and its roles. */
 export const CastingCallDialog = CastingCallForm;
@@ -65,6 +66,7 @@ export function CastingCallPage() {
   const { data: projects } = useQuery({ queryKey: ['projects', version], queryFn: getProjects });
   const [applying, setApplying] = useState(false);
   const [editing, setEditing] = useState(false);
+  const { data: audition } = useAudition(id);
   if (isLoading) return <Skeleton className="h-60" />;
   if (!call) return <EmptyState page title={t('CastingCallPage.missing')} action={<ButtonLink to="/casting" variant="secondary">{t('CastingCallPage.all')}</ButtonLink>} />;
   const project = projects?.find((p) => p.id === call.projectId);
@@ -91,13 +93,14 @@ export function CastingCallPage() {
           </dl>
           {call.postedBy && <div className="mt-4 text-sm"><MemberChip member={call.postedBy} note={t('JobPage.posted', { date: shortDate(call.createdAt) })} /></div>}
           <div className="mt-5 flex flex-wrap gap-3">
-            {!isPoster && !closed && (access.canApplyCasting ? <Button type="button" onClick={() => setApplying(true)}>{t('JobPage.apply')}</Button> : <p className="text-sm text-muted">{t('CastingCallPage.tier')} <Link to="/settings#membership" className="text-tungsten hover:underline">{t('CastingCallPage.seeTiers')}</Link></p>)}
+            {!isPoster && !closed && !notOpenYet(audition) && (access.canApplyCasting ? <Button type="button" onClick={() => setApplying(true)}>{t('JobPage.apply')}</Button> : <p className="text-sm text-muted">{t('CastingCallPage.tier')} <Link to="/settings#membership" className="text-tungsten hover:underline">{t('CastingCallPage.seeTiers')}</Link></p>)}
             {canEdit && <Button type="button" variant="secondary" onClick={() => setEditing(true)}>{t('CastingCallPage.edit')}</Button>}
             <DeleteListingButton target={{ castingCallId: call.id }} canDelete={isPoster} title={call.title} />
           </div>
           {callRoles(call).length > 1 && (
             <ul className="mt-4 flex flex-col gap-1 text-sm">{callRoles(call).map((r) => <li key={r.id}><span className="font-medium">{r.name}</span>{[r.ageRange, r.gender].filter(Boolean).length ? <span className="text-muted"> · {[r.ageRange, r.gender].filter(Boolean).join(' · ')}</span> : null}</li>)}</ul>
           )}
+          <AuditionPanel callId={call.id} roles={callRoles(call)} canEdit={canEdit} />
           <ApplicationsPanel target={{ castingCallId: call.id }} isPoster={isPoster} roles={callRoles(call)} />
         </div>
       </Card>
