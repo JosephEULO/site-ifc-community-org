@@ -236,6 +236,47 @@ describe('media Worker, data mode: a project\'s lookbook or pitch deck (Joey, No
   });
 });
 
+// Report a bug and Suggest a feature (owner, Dec 2026): a member's own files on a bug report or an idea, checked by bytes.
+describe('media Worker, data mode: a bug report\'s or an idea\'s files', () => {
+  const enc = (t: string) => new TextEncoder().encode(t);
+  const mp4 = () => new Uint8Array([0, 0, 0, 24, ...enc('ftypisom'), 0, 0, 0, 0]);
+  const webm = () => new Uint8Array([0x1a, 0x45, 0xdf, 0xa3, 0x9f, 0x42, 0x86, 0x81]);
+
+  it('stores a PDF, a log and a short video of their own, each with its real type', async () => {
+    const { env, deps, r2, asked } = setup();
+    const cases: [string, Uint8Array, string][] = [
+      [`${USER}/Notes1234567.pdf`, pdf(), 'application/pdf'],
+      [`${USER}/Console12345.log`, enc('Error: Save failed at 12:01\n'), 'text/plain; charset=utf-8'],
+      [`${USER}/Clip12345678.mp4`, mp4(), 'video/mp4'],
+      [`${USER}/Clip12345678.webm`, webm(), 'video/webm'],
+    ];
+    for (const [path, bytes, type] of cases) {
+      const res = await handle(fileReq(path, bytes, 'feedback-files'), env, deps);
+      expect(res.status, path).toBe(200);
+      expect(r2.files.get(`feedback-files/${path}`)?.contentType).toBe(type);
+    }
+    expect(asked[0]!.body).toEqual({ path: cases[0]![0], bucket: 'feedback-files' });
+    expect((await handle(signReq('feedback-files', cases[0]![0]), env, deps)).status).toBe(200);
+  });
+
+  it('refuses a file that isn\'t what its name says, someone else\'s folder, an unknown kind, or a no', async () => {
+    let s = setup();
+    const fake = await handle(fileReq(`${USER}/Clip12345678.mp4`, enc('<html>not a video'), 'feedback-files'), s.env, s.deps);
+    expect(fake.status).toBe(415);
+    expect((await handle(fileReq(`${USER}/Binary123456.txt`, new Uint8Array([65, 0, 66]), 'feedback-files'), s.env, s.deps)).status).toBe(415);
+    expect((await handle(fileReq(`${OTHER}/Notes1234567.pdf`, pdf(), 'feedback-files'), s.env, s.deps)).status).toBe(400);
+    expect((await handle(fileReq(`${USER}/Tool12345678.exe`, pdf(), 'feedback-files'), s.env, s.deps)).status).toBe(400);
+    expect(s.r2.files.size).toBe(0);
+    s = setup({ upload: { allowed: false, user_id: USER } });
+    expect((await handle(fileReq(`${USER}/Notes1234567.pdf`, pdf(), 'feedback-files'), s.env, s.deps)).status).toBe(403);
+  });
+
+  it('in Supabase mode there is no feedback-files bucket', async () => {
+    const s = setup({ mode: 'supabase' });
+    expect((await handle(signReq('feedback-files', `${USER}/Notes1234567.pdf`), s.env, s.deps)).status).toBe(400);
+  });
+});
+
 // View as (Joey, Nov 29: "Do it then"): a Super Admin viewing the site as a member level gets files as that level would.
 describe('media Worker, data mode: View as', () => {
   const withView = (req: Request, tier: string) => { const r = new Request(req); r.headers.set('X-View-As', tier); return r; };

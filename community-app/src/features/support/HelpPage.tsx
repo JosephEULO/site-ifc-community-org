@@ -9,6 +9,8 @@ import { Errors, inputClass, labelClass } from '@/features/admin/AdminDialog';
 import { useAdminMutation } from '@/features/admin/useAdminMutation';
 import { useChatDock } from './ChatDock';
 import { conductOn } from '@/core/conduct';
+import { isModuleOn } from '@/core/api';
+import { suggestionsOn } from '@/core/feedback';
 import { Link } from 'react-router';
 
 /** Bug report statuses; the words are in support.json under HelpPage.bugStatus. */
@@ -27,6 +29,13 @@ export function HelpPage() {
       <PageHeader eyebrow={t('HelpPage.eyebrow')} title={t('HelpPage.title')}>
         {t('HelpPage.intro')}
       </PageHeader>
+      {viewer.member && (isModuleOn('report_bug') || suggestionsOn()) && (
+        // Report a bug / Suggest a feature (owner, Dec 2026): always one tap away from Help.
+        <div className="-mt-4 flex flex-wrap gap-2" data-tour="feedback-buttons">
+          {isModuleOn('report_bug') && <ButtonLink to="/report-bug" variant="secondary">{t('HelpPage.reportBugButton')}</ButtonLink>}
+          {suggestionsOn() && <ButtonLink to="/ideas" variant="secondary">{t('HelpPage.suggestButton')}</ButtonLink>}
+        </div>
+      )}
       {conductOn() && (
         <p className="-mt-4 text-sm">
           <Link to="/code-of-conduct" className="text-tungsten underline underline-offset-2 hover:no-underline">{t('HelpPage.conductLink')}</Link>

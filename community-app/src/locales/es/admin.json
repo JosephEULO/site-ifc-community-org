@@ -856,6 +856,14 @@
     "profile_required": {
       "label": "Perfil obligatorio",
       "description": "No se pueden omitir las partes importantes de la configuración del perfil: una foto, el nombre y dónde vives, tus roles y una biografía breve (la imagen de portada sigue siendo opcional). Los miembros, nuevos o existentes, a los que les falte alguna de ellas deben completarla antes de usar la comunidad (después de aceptar el Código de Conducta, si está activado). Completarlas en la página del perfil también cuenta. Admin, Flujo de bienvenida cuenta los miembros con el perfil completo. Apagado: se puede omitir cualquier paso, como antes. Empieza apagado."
+    },
+    "bug_report_v2": {
+      "label": "Reportar un error: categorías y archivos",
+      "description": "El formulario de Reportar un error pregunta qué tipo de problema es (Algo no funciona, Se ve mal, Va muy lento, No puedo entrar / cuenta, Mensajes y notificaciones, Otro) y cuánto estorba (Poco, Molesta, Me bloquea), y acepta hasta cinco capturas y archivos (imágenes, PDF, archivos de texto y de registro, videos cortos; 10 MB cada uno), visibles solo para quien reporta y el equipo. El equipo clasifica cada reporte en la página de Comentarios: Confirmado, Duplicado (enlazado al original), No es un error o Spam, cada uno en el registro de auditoría. Cuando un reporte se marca como Arreglado, quien lo envió recibe una notificación. Necesita Reportar un error activado. Apagado: el formulario sencillo, como antes. Empieza apagado."
+    },
+    "feature_suggestions": {
+      "label": "Sugerir una función",
+      "description": "Un botón Sugerir una función en el menú y en Ayuda abre el tablero de ideas: los miembros publican una idea (qué parte de la comunidad, qué y por qué, hasta cinco capturas y archivos), ven las ideas de todos y votan las de otros miembros (no las propias). El equipo fija el estado de cada idea (Nueva, En revisión, Planificada, En construcción, Hecha, No planificada) o la marca como duplicada o spam en la página de Comentarios, cada cambio en el registro de auditoría; el autor recibe aviso cuando se planifica y cuando sale. Apagado: el tablero y el botón se ocultan. Empieza apagado."
     }
   },
   "spaceModules": {

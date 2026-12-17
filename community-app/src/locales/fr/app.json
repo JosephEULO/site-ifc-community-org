@@ -6,7 +6,9 @@
     "home": "Accueil de l’Indie Film Collective"
   },
   "Nav": {
-    "soon": "Bientôt"
+    "soon": "Bientôt",
+    "ideas": "Proposer une fonctionnalité",
+    "feedback": "Retours"
   },
   "DemoBanner": {
     "title": "Mode démo",

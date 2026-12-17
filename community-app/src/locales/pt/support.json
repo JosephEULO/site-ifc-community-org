@@ -7,7 +7,9 @@
     "beingWritten": "A página de ajuda está sendo escrita. Enquanto isso, abra um chat de suporte e uma pessoa vai responder.",
     "signInToChat": "Entre para conversar com o suporte ou relatar um bug.",
     "signIn": "Entrar",
-    "conductLink": "Leia o Código de Conduta da comunidade"
+    "conductLink": "Leia o Código de Conduta da comunidade",
+    "reportBugButton": "Relatar um bug",
+    "suggestButton": "Sugerir um recurso"
   },
   "SupportChats": {
     "heading": "Chat de suporte",

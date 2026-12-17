@@ -12,13 +12,13 @@ export const STUDIO_MENU: { id: string; moduleIds: string[] }[] = [
   { id: 'main', moduleIds: ['feed', 'lounge', 'discover', 'members', 'crews', 'connections'] },
   { id: 'browse', moduleIds: ['actors', 'above-the-line', 'below-the-line', 'spaces', 'projects', 'events', 'chapters', 'rough-cuts', 'lab'] },
   { id: 'work', moduleIds: ['challenges', 'casting', 'jobs', 'screening', 'resources', 'talent', 'fiscal'] },
-  { id: 'you', moduleIds: ['saved', 'perks', 'help', 'report-bug'] },
-  { id: 'staff', moduleIds: ['moderation', 'support', 'admin'] },
+  { id: 'you', moduleIds: ['saved', 'perks', 'help', 'report-bug', 'ideas'] },
+  { id: 'staff', moduleIds: ['moderation', 'support', 'feedback', 'admin'] },
 ];
 
 export const STUDIO_LABELS: Record<string, string> = {
   lounge: 'The Lounge', casting: 'Casting Calls', jobs: 'Job Board', screening: 'Screening Room',
-  help: 'Help & Support', 'report-bug': 'Report a Bug', support: 'Support Inbox',
+  help: 'Help & Support', 'report-bug': 'Report a Bug', ideas: 'Suggest a Feature', feedback: 'Feedback', support: 'Support Inbox',
 };
 
 /** Not a module of its own, but in the Studio menu. */

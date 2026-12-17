@@ -856,6 +856,14 @@
     "profile_required": {
       "label": "Profil obligatoire",
       "description": "Les parties importantes de la configuration du profil ne peuvent plus être passées : une photo, le nom et la ville, vos rôles et une courte bio (l’image de couverture reste facultative). Les membres, nouveaux ou existants, à qui il en manque une doivent la compléter avant d’utiliser la communauté (après avoir accepté le Code de conduite, s’il est activé). Les remplir sur la page du profil compte aussi. Admin, Parcours d’accueil compte les membres au profil complet. Désactivé : chaque étape peut être passée, comme avant. Désactivé au départ."
+    },
+    "bug_report_v2": {
+      "label": "Signaler un bug : catégories et fichiers",
+      "description": "Le formulaire Signaler un bug demande le type de problème (Quelque chose ne marche pas, Affichage incorrect, Trop lent, Connexion / compte, Messages et notifications, Autre) et la gêne (Un peu, Agaçant, Me bloque), et accepte jusqu’à cinq captures et fichiers (images, PDF, fichiers texte et journaux, courtes vidéos ; 10 Mo chacun), visibles seulement par l’auteur et l’équipe. L’équipe trie chaque signalement sur la page Retours : Confirmé, Doublon (lié à l’original), Pas un bug ou Spam, chacun dans le journal d’audit. Quand un signalement est marqué Corrigé, son auteur reçoit une notification. Nécessite Signaler un bug activé. Désactivé : le formulaire simple, comme avant. Désactivé au départ."
+    },
+    "feature_suggestions": {
+      "label": "Proposer une fonctionnalité",
+      "description": "Un bouton Proposer une fonctionnalité dans le menu et dans Aide ouvre le tableau des idées : les membres publient une idée (quelle partie de la communauté, quoi et pourquoi, jusqu’à cinq captures et fichiers), voient celles de tous et votent pour celles des autres (pas les leurs). L’équipe fixe le statut de chaque idée (Nouvelle, À l’étude, Prévue, En cours, Réalisée, Non prévue) ou la marque comme doublon ou spam sur la page Retours, chaque fois dans le journal d’audit ; l’auteur est prévenu quand elle est prévue et quand elle sort. Désactivé : le tableau et le bouton sont masqués. Désactivé au départ."
     }
   },
   "spaceModules": {

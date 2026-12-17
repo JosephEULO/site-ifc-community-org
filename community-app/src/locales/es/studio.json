@@ -44,7 +44,9 @@
     "support": "Bandeja de soporte",
     "admin": "Admin",
     "chapters": "Capítulos",
-    "crews": "indie crews"
+    "crews": "indie crews",
+    "ideas": "Sugerir una función",
+    "feedback": "Comentarios"
   },
   "UserMenu": {
     "accountMenu": "Menú de la cuenta",

@@ -1,0 +1,131 @@
+{
+  "Attach": {
+    "label": "Capturas y archivos",
+    "hint": "Opcional. Hasta {{max}}: capturas (PNG, JPEG, WebP, GIF), PDF, archivos de texto o de registro, o videos cortos (MP4, MOV, WebM), de 10 MB cada uno. Solo tú y el equipo pueden abrirlos.",
+    "chosen": "Archivos elegidos",
+    "remove": "Quitar {{name}}",
+    "add": "Añadir una captura o un archivo",
+    "list": "Adjuntos",
+    "uploading": "Subiendo…",
+    "failed": "No se pudo subir {{name}}: {{error}}",
+    "signIn": "Vuelve a iniciar sesión para adjuntar archivos.",
+    "problem": {
+      "type": "No se puede adjuntar {{name}}. Usa una imagen, un PDF, un archivo de texto o de registro, o un video corto.",
+      "size": "{{name}} pesa más de 10 MB.",
+      "count": "Puedes adjuntar hasta {{max}} archivos; {{name}} quedó fuera."
+    }
+  },
+  "Bug": {
+    "thanks": "Gracias. Tu reporte ya está con el equipo.",
+    "follow": "Puedes seguirlo en <a>Ayuda y soporte</a>, y recibirás una notificación cuando esté arreglado.",
+    "back": "Volver a donde estaba",
+    "another": "Reportar otra cosa",
+    "formLabel": "Reportar un error",
+    "category": "¿Qué tipo de problema es?",
+    "choose": "Elige una opción",
+    "categories": {
+      "broken": "Algo no funciona",
+      "looks_wrong": "Se ve mal",
+      "too_slow": "Va muy lento",
+      "account": "No puedo entrar / cuenta",
+      "messages": "Mensajes y notificaciones",
+      "other": "Otro"
+    },
+    "severity": "¿Cuánto te estorba?",
+    "severities": {
+      "minor": "Poco",
+      "annoying": "Molesta",
+      "blocks_me": "Me bloquea"
+    },
+    "what": "¿Qué pasó?",
+    "expected": "¿Qué esperabas que pasara? (opcional)",
+    "addedHeading": "Añadido por nosotros",
+    "page": "Página",
+    "pageUnknown": "Desconocida (abriste esta página directamente)",
+    "device": "Dispositivo",
+    "privacy": "Solo el equipo de soporte ve tu reporte y sus archivos.",
+    "send": "Enviar reporte"
+  },
+  "Ideas": {
+    "signInTitle": "Inicia sesión para sugerir una función",
+    "signIn": "Iniciar sesión",
+    "signInBody": "Los miembros pueden publicar ideas y votar las ideas de otros miembros.",
+    "offNote": "Sugerir una función está desactivado. Solo tú ves esta página hasta que se active.",
+    "eyebrow": "Ayuda a dar forma a la comunidad",
+    "title": "Sugerir una función",
+    "intro": "Cuéntanos qué mejoraría la comunidad. Vota las ideas que usarías; el equipo lee todas y muestra en qué punto está cada una.",
+    "formLabel": "Sugerir una función",
+    "formHeading": "Tu idea",
+    "thanks": "Gracias. Tu idea ya está en el tablero.",
+    "area": "¿De qué parte de la comunidad se trata?",
+    "choose": "Elige una opción",
+    "areas": {
+      "feed": "Inicio y publicaciones",
+      "members": "Miembros y perfiles",
+      "messages": "Mensajes",
+      "events": "Eventos",
+      "projects": "Proyectos y trabajos",
+      "rooms": "Espacios y salas",
+      "learning": "Aprendizaje y recursos",
+      "account": "Cuenta y ajustes",
+      "other": "Otra cosa"
+    },
+    "titleLabel": "Un título corto",
+    "body": "¿Qué te gustaría y por qué?",
+    "send": "Publicar idea",
+    "boardHeading": "Ideas de los miembros",
+    "filter": "Mostrar",
+    "all": "Todas las ideas",
+    "statuses": {
+      "new": "Nueva",
+      "under_review": "En revisión",
+      "planned": "Planificada",
+      "building": "En construcción",
+      "done": "Hecha",
+      "not_planned": "No planificada"
+    },
+    "none": "Todavía no hay ideas aquí.",
+    "ownIdea": "No puedes votar tu propia idea",
+    "vote": "Votar {{title}}",
+    "unvote": "Quitar tu voto de {{title}}",
+    "votes_one": "{{count}} voto",
+    "votes_many": "{{count}} votos",
+    "votes_other": "{{count}} votos",
+    "duplicate": "Duplicada",
+    "yours": "Tu idea"
+  },
+  "Triage": {
+    "notStaffTitle": "Para el equipo de soporte",
+    "notStaffBody": "Esta página es para quienes atienden los reportes de errores y las ideas.",
+    "eyebrow": "Equipo",
+    "title": "Comentarios",
+    "intro": "Reportes de errores e ideas de los miembros. Cada cambio aquí queda en el registro de auditoría. Los reportes de moderación siguen en la página de Moderación.",
+    "bothOff": "El nuevo formulario de errores y Sugerir una función están desactivados.",
+    "bugsHeading": "Reportes de errores",
+    "noBugs": "Todavía no hay reportes.",
+    "someone": "Un miembro",
+    "status": "Estado",
+    "bugStatus": {
+      "new": "Nuevo",
+      "looking": "Revisándolo",
+      "fixed": "Arreglado",
+      "closed": "Cerrado"
+    },
+    "duplicateOf": "Repite",
+    "pickOriginal": "Elige el original",
+    "markAs": "Marcar como",
+    "bugTriage": {
+      "confirmed": "Confirmado",
+      "duplicate": "Duplicado",
+      "not_a_bug": "No es un error",
+      "spam": "Spam"
+    },
+    "ideasHeading": "Ideas",
+    "noIdeas": "Todavía no hay ideas.",
+    "ideaTriage": {
+      "duplicate": "Duplicada",
+      "spam": "Spam"
+    },
+    "clear": "Quitar la marca"
+  }
+}

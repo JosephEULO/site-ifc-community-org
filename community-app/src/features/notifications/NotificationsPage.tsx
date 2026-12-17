@@ -48,6 +48,7 @@ export function notificationText(n: AppNotification): string {
     case 'green_room_answer': return n.detail === 'accepted' ? t('greenRoomAccepted', { who }) : t('greenRoomDeclined', { who });
     case 'connection_request': return t('connectionRequest', { who });
     case 'connection_accepted': return t('connectionAccepted', { who });
+    case 'feedback_update': return t(n.detail === 'idea_done' ? 'feedbackIdeaDone' : n.detail === 'idea_planned' ? 'feedbackIdeaPlanned' : 'feedbackBugFixed');
     case 'usage_alert': return n.detail ? t('usageAlertDetail', { detail: n.detail }) : t('usageAlert');
     case 'live_now': return n.space ? t('liveIn', { who, space: n.space.name }) : t('live', { who });
     // Independent Crews: one line per detail (approved, declined, invite, request, request_accepted, request_declined, invite_accepted, producer).

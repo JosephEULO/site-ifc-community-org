@@ -856,6 +856,14 @@
     "profile_required": {
       "label": "Perfil obrigatório",
       "description": "As partes importantes da configuração do perfil não podem ser puladas: uma foto, nome e onde você mora, suas funções e uma bio curta (a imagem de capa continua opcional). Membros, novos ou antigos, sem alguma delas são levados a completá-la antes de usar a comunidade (depois de aceitar o Código de Conduta, quando ele estiver ligado). Preencher na página do perfil também conta. Admin, Fluxo de boas-vindas conta os membros com o perfil completo. Desligado: qualquer etapa pode ser pulada, como antes. Começa desligado."
+    },
+    "bug_report_v2": {
+      "label": "Relatar um bug: categorias e arquivos",
+      "description": "O formulário Relatar um bug pergunta que tipo de problema é (Algo quebrou, Aparência errada, Muito lento, Não consigo entrar / conta, Mensagens e notificações, Outro) e quanto atrapalha (Pouco, Incomoda, Me impede), e aceita até cinco capturas e arquivos (imagens, PDFs, arquivos de texto e de log, vídeos curtos; 10 MB cada), visíveis só para quem relatou e a equipe. A equipe classifica cada relato na página Feedback: Confirmado, Duplicado (ligado ao original), Não é bug ou Spam, cada um no registro de auditoria. Quando um relato é marcado como Corrigido, quem o enviou recebe uma notificação. Precisa de Relatar um bug ligado. Desligado: o formulário simples, como antes. Começa desligado."
+    },
+    "feature_suggestions": {
+      "label": "Sugerir um recurso",
+      "description": "Um botão Sugerir um recurso no menu e em Ajuda abre o quadro de ideias: membros publicam uma ideia (qual parte da comunidade, o quê e por quê, até cinco capturas e arquivos), veem as ideias de todos e votam nas de outros membros (não nas próprias). A equipe define o status de cada ideia (Nova, Em análise, Planejada, Em construção, Feita, Não planejada) ou a marca como duplicada ou spam na página Feedback, cada mudança no registro de auditoria; o autor é avisado quando ela é planejada e quando sai. Desligado: o quadro e o botão ficam ocultos. Começa desligado."
     }
   },
   "spaceModules": {

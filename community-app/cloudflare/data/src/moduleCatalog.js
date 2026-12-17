@@ -721,6 +721,30 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": null
     },
     {
+      "id": "bug_report_v2",
+      "label": "Report a Bug: categories and attachments",
+      "description": "The Report a Bug form asks what kind of problem it is (Something’s broken, Looks wrong, Too slow, Can’t sign in / account, Messages & notifications, Other) and how much it gets in the way (Minor, Annoying, Blocks me), and takes up to five screenshots and files (images, PDFs, text and log files, short video clips; 10 MB each), kept private to the reporter and the team. The team triages each report on the Feedback page: Confirmed, Duplicate (linked to the original), Not a bug or Spam, each in the Audit log. When a report is marked Fixed, its reporter gets a notification. Needs Report a Bug on. Off: the simpler form, as before. Starts off.",
+      "group": "you",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-BUG-REPORT-V2",
+      "parent": "report_bug",
+      "gate": "report_bug"
+    },
+    {
+      "id": "feature_suggestions",
+      "label": "Suggest a Feature",
+      "description": "A Suggest a Feature button in the menu and on Help opens the ideas board: members post an idea (which part of the community, what and why, up to five screenshots and files), see everyone’s ideas and upvote other members’ ideas (not their own). The team sets each idea’s status (New, Under review, Planned, Building, Done, Not planned) or marks it a duplicate or spam on the Feedback page, each in the Audit log; the author hears when it’s planned and when it ships. Off: the board and the button are hidden. Starts off.",
+      "group": "you",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "module",
+      "code": "M-FEATURE-SUGGESTIONS",
+      "parent": null,
+      "gate": null
+    },
+    {
       "id": "view_as",
       "label": "View as a member level",
       "description": "Adds “View as” to the menu under your photo, for Super Admins only: pick Community Member, Emerging Storyteller, Talent, Filmmaker or Studio and the site shows itself exactly as a member of that level sees it, with no admin links or buttons. A gold bar at the top of every page says which level you’re viewing as, with an Exit button. It’s look-only: every change is refused until you exit. It lasts across pages and reloads until you exit or sign out. Starts off.",

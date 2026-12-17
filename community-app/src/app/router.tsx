@@ -56,6 +56,8 @@ const HelpPage = lazy(() => import('@/features/support/HelpPage').then((m) => ({
 const AgreePage = lazy(() => import('@/features/conduct/AgreePage').then((m) => ({ default: m.AgreePage })));
 const ConductPage = lazy(() => import('@/features/conduct/ConductPage').then((m) => ({ default: m.ConductPage })));
 const ReportBugPage = lazy(() => import('@/features/support/ReportBugPage').then((m) => ({ default: m.ReportBugPage })));
+const IdeasPage = lazy(() => import('@/features/feedback/IdeasPage').then((m) => ({ default: m.IdeasPage })));
+const FeedbackTriagePage = lazy(() => import('@/features/feedback/FeedbackTriagePage').then((m) => ({ default: m.FeedbackTriagePage })));
 const SupportTeamPage = lazy(() => import('@/features/support/SupportInbox').then((m) => ({ default: m.SupportTeamPage })));
 const GuideProfilePage = lazy(() => import('@/features/profiles/GuideProfilePage').then((m) => ({ default: m.GuideProfilePage })));
 const MessagesPage = lazy(() => import('@/features/collab/MessagesPage').then((m) => ({ default: m.MessagesPage })));
@@ -188,6 +190,8 @@ export const routes: RouteObject[] = [
       { path: 'help', element: <HelpPage /> },
       // Report a Bug (Joey, 2026-11-28): gates itself, so the Super Admin can try it while it's off.
       { path: 'report-bug', element: <ReportBugPage /> },
+      { path: 'ideas', element: <IdeasPage /> },
+      { path: 'feedback', element: <FeedbackTriagePage /> },
       { path: 'terms-of-service', element: <TermsOfServicePage /> },
       { path: 'privacy-policy', element: <PrivacyPolicyPage /> },
       { path: 'account-deletion', element: <AccountDeletionPage /> },

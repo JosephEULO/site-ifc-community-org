@@ -7,7 +7,9 @@
     "beingWritten": "La page d’aide est en cours de rédaction. En attendant, ouvrez un chat d’assistance et une personne vous répondra.",
     "signInToChat": "Connectez-vous pour discuter avec l’assistance ou signaler un bug.",
     "signIn": "Se connecter",
-    "conductLink": "Lire le Code de conduite de la communauté"
+    "conductLink": "Lire le Code de conduite de la communauté",
+    "reportBugButton": "Signaler un bug",
+    "suggestButton": "Proposer une fonctionnalité"
   },
   "SupportChats": {
     "heading": "Chat d’assistance",

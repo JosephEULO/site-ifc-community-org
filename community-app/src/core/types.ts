@@ -304,6 +304,8 @@ export type NotificationKind = 'mention' | 'reply' | 'reaction' | 'report_outcom
   | 'green_room_made' | 'green_room_added' | 'green_room_request' | 'green_room_answer'
   // Connections (Joey's build queue, 2026-11-16): someone asked to connect, and someone said yes.
   | 'connection_request' | 'connection_accepted'
+  // Report a bug / Suggest a feature (owner, Dec 2026): your report was fixed (bug_fixed), your idea is planned or done.
+  | 'feedback_update'
   // To the Super Admin: Cloudflare Realtime video reached the warning point of the monthly cap (2026-11-16).
   | 'usage_alert'
   // Independent Crews (Dec 2, 2026): detail is approved, declined, invite, request, request_accepted, request_declined,

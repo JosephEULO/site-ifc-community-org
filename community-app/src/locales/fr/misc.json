@@ -46,7 +46,8 @@
       "messages": "Messages",
       "live": "En direct",
       "legal_policies": "Politiques légales",
-      "report_bug": "Signaler un bug"
+      "report_bug": "Signaler un bug",
+      "feature_suggestions": "Proposer une fonctionnalité"
     }
   }
 }

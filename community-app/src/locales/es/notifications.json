@@ -101,6 +101,9 @@
     "greenRoomAdded": "Estás en la Green Room de {{name}}. {{name}} te invitó al Collective, así que te añadimos a su Green Room. Puedes salir cuando quieras.",
     "greenRoomRequest": "{{who}} pidió entrar en tu Green Room.",
     "greenRoomAccepted": "{{who}} te dejó entrar en su Green Room.",
-    "greenRoomDeclined": "{{who}} rechazó tu solicitud para entrar en su Green Room."
+    "greenRoomDeclined": "{{who}} rechazó tu solicitud para entrar en su Green Room.",
+    "feedbackBugFixed": "Tu reporte de error se marcó como arreglado. ¡Gracias!",
+    "feedbackIdeaPlanned": "Tu idea está planificada.",
+    "feedbackIdeaDone": "Tu idea ya está disponible. ¡Gracias!"
   }
 }

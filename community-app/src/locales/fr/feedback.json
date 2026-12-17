@@ -1,0 +1,131 @@
+{
+  "Attach": {
+    "label": "Captures et fichiers",
+    "hint": "Facultatif. Jusqu’à {{max}} : captures (PNG, JPEG, WebP, GIF), PDF, fichiers texte ou journaux, ou courtes vidéos (MP4, MOV, WebM), 10 Mo chacun. Seuls vous et l’équipe pouvez les ouvrir.",
+    "chosen": "Fichiers choisis",
+    "remove": "Retirer {{name}}",
+    "add": "Ajouter une capture ou un fichier",
+    "list": "Pièces jointes",
+    "uploading": "Envoi…",
+    "failed": "Impossible d’envoyer {{name}} : {{error}}",
+    "signIn": "Reconnectez-vous pour joindre des fichiers.",
+    "problem": {
+      "type": "Impossible de joindre {{name}}. Utilisez une image, un PDF, un fichier texte ou journal, ou une courte vidéo.",
+      "size": "{{name}} dépasse 10 Mo.",
+      "count": "Vous pouvez joindre jusqu’à {{max}} fichiers ; {{name}} n’a pas été ajouté."
+    }
+  },
+  "Bug": {
+    "thanks": "Merci. Votre signalement est entre les mains de l’équipe.",
+    "follow": "Vous pouvez le suivre dans <a>Aide et assistance</a>, et vous recevrez une notification quand il sera corrigé.",
+    "back": "Revenir où j’étais",
+    "another": "Signaler autre chose",
+    "formLabel": "Signaler un bug",
+    "category": "De quel type de problème s’agit-il ?",
+    "choose": "Choisissez",
+    "categories": {
+      "broken": "Quelque chose ne marche pas",
+      "looks_wrong": "L’affichage est incorrect",
+      "too_slow": "Trop lent",
+      "account": "Connexion / compte",
+      "messages": "Messages et notifications",
+      "other": "Autre"
+    },
+    "severity": "À quel point cela vous gêne-t-il ?",
+    "severities": {
+      "minor": "Un peu",
+      "annoying": "Agaçant",
+      "blocks_me": "Me bloque"
+    },
+    "what": "Que s’est-il passé ?",
+    "expected": "Qu’attendiez-vous ? (facultatif)",
+    "addedHeading": "Ajouté pour vous",
+    "page": "Page",
+    "pageUnknown": "Inconnue (vous avez ouvert cette page directement)",
+    "device": "Appareil",
+    "privacy": "Seule l’équipe d’assistance voit votre signalement et ses fichiers.",
+    "send": "Envoyer"
+  },
+  "Ideas": {
+    "signInTitle": "Connectez-vous pour proposer une fonctionnalité",
+    "signIn": "Se connecter",
+    "signInBody": "Les membres peuvent publier des idées et voter pour celles des autres.",
+    "offNote": "Proposer une fonctionnalité est désactivé. Vous seul voyez cette page tant qu’elle n’est pas activée.",
+    "eyebrow": "Façonnez la communauté",
+    "title": "Proposer une fonctionnalité",
+    "intro": "Dites-nous ce qui améliorerait la communauté. Votez pour les idées que vous utiliseriez ; l’équipe les lit toutes et indique où en est chacune.",
+    "formLabel": "Proposer une fonctionnalité",
+    "formHeading": "Votre idée",
+    "thanks": "Merci. Votre idée est sur le tableau.",
+    "area": "Quelle partie de la communauté est concernée ?",
+    "choose": "Choisissez",
+    "areas": {
+      "feed": "Fil et publications",
+      "members": "Membres et profils",
+      "messages": "Messages",
+      "events": "Événements",
+      "projects": "Projets et missions",
+      "rooms": "Espaces et salons",
+      "learning": "Apprentissage et ressources",
+      "account": "Compte et réglages",
+      "other": "Autre chose"
+    },
+    "titleLabel": "Un titre court",
+    "body": "Que souhaitez-vous, et pourquoi ?",
+    "send": "Publier l’idée",
+    "boardHeading": "Idées des membres",
+    "filter": "Afficher",
+    "all": "Toutes les idées",
+    "statuses": {
+      "new": "Nouvelle",
+      "under_review": "À l’étude",
+      "planned": "Prévue",
+      "building": "En cours",
+      "done": "Réalisée",
+      "not_planned": "Non prévue"
+    },
+    "none": "Pas encore d’idées ici.",
+    "ownIdea": "Vous ne pouvez pas voter pour votre propre idée",
+    "vote": "Voter pour {{title}}",
+    "unvote": "Retirer votre vote de {{title}}",
+    "votes_one": "{{count}} vote",
+    "votes_many": "{{count}} votes",
+    "votes_other": "{{count}} votes",
+    "duplicate": "Doublon",
+    "yours": "Votre idée"
+  },
+  "Triage": {
+    "notStaffTitle": "Pour l’équipe d’assistance",
+    "notStaffBody": "Cette page est destinée aux personnes qui traitent les bugs et les idées.",
+    "eyebrow": "Équipe",
+    "title": "Retours",
+    "intro": "Signalements de bugs et idées des membres. Chaque modification est inscrite au journal d’audit. Les signalements de modération restent sur la page Modération.",
+    "bothOff": "Le nouveau formulaire de bug et Proposer une fonctionnalité sont tous deux désactivés.",
+    "bugsHeading": "Signalements de bugs",
+    "noBugs": "Pas encore de signalement.",
+    "someone": "Un membre",
+    "status": "Statut",
+    "bugStatus": {
+      "new": "Nouveau",
+      "looking": "En cours d’examen",
+      "fixed": "Corrigé",
+      "closed": "Fermé"
+    },
+    "duplicateOf": "Répète",
+    "pickOriginal": "Choisissez l’original",
+    "markAs": "Marquer comme",
+    "bugTriage": {
+      "confirmed": "Confirmé",
+      "duplicate": "Doublon",
+      "not_a_bug": "Pas un bug",
+      "spam": "Spam"
+    },
+    "ideasHeading": "Idées",
+    "noIdeas": "Pas encore d’idées.",
+    "ideaTriage": {
+      "duplicate": "Doublon",
+      "spam": "Spam"
+    },
+    "clear": "Retirer la marque"
+  }
+}

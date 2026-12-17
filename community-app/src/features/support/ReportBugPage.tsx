@@ -10,6 +10,8 @@ import { Errors, inputClass, labelClass } from '@/features/admin/AdminDialog';
 import { useAdminMutation } from '@/features/admin/useAdminMutation';
 import { ModuleGate } from '@/features/misc/ModuleGate';
 import { deviceLine, stepsWithExpected, useLastPage } from './reportBug';
+import { bugReportV2On } from '@/core/feedback';
+import { BugReportV2Form } from '@/features/feedback/BugReportV2Form';
 
 /**
  * Report a Bug (Joey, 2026-11-28): opened from the menu. Signed-in members say what went wrong and, if they like, what
@@ -35,7 +37,7 @@ export function ReportBugPage() {
         </div>
       )}
       <PageHeader eyebrow={t('ReportBug.eyebrow')} title={t('ReportBug.title')}>{t('ReportBug.intro')}</PageHeader>
-      <ReportBugForm />
+      {bugReportV2On() ? <BugReportV2Form /> : <ReportBugForm />}
     </div>
   );
 }

@@ -44,7 +44,9 @@
     "support": "Boîte d’assistance",
     "admin": "Admin",
     "chapters": "Antennes",
-    "crews": "indie crews"
+    "crews": "indie crews",
+    "ideas": "Proposer une fonctionnalité",
+    "feedback": "Retours"
   },
   "UserMenu": {
     "accountMenu": "Menu du compte",

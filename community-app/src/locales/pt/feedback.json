@@ -1,0 +1,131 @@
+{
+  "Attach": {
+    "label": "Capturas e arquivos",
+    "hint": "Opcional. Até {{max}}: capturas (PNG, JPEG, WebP, GIF), PDFs, arquivos de texto ou de log, ou vídeos curtos (MP4, MOV, WebM), de 10 MB cada. Só você e a equipe podem abri-los.",
+    "chosen": "Arquivos escolhidos",
+    "remove": "Remover {{name}}",
+    "add": "Adicionar uma captura ou um arquivo",
+    "list": "Anexos",
+    "uploading": "Enviando…",
+    "failed": "Não foi possível enviar {{name}}: {{error}}",
+    "signIn": "Entre novamente para anexar arquivos.",
+    "problem": {
+      "type": "Não é possível anexar {{name}}. Use uma imagem, um PDF, um arquivo de texto ou de log, ou um vídeo curto.",
+      "size": "{{name}} tem mais de 10 MB.",
+      "count": "Você pode anexar até {{max}} arquivos; {{name}} ficou de fora."
+    }
+  },
+  "Bug": {
+    "thanks": "Obrigado. Seu relato está com a equipe.",
+    "follow": "Você pode acompanhá-lo em <a>Ajuda e suporte</a>, e receberá uma notificação quando for corrigido.",
+    "back": "Voltar para onde eu estava",
+    "another": "Relatar outra coisa",
+    "formLabel": "Relatar um bug",
+    "category": "Que tipo de problema é?",
+    "choose": "Escolha uma opção",
+    "categories": {
+      "broken": "Algo quebrou",
+      "looks_wrong": "Aparência errada",
+      "too_slow": "Muito lento",
+      "account": "Não consigo entrar / conta",
+      "messages": "Mensagens e notificações",
+      "other": "Outro"
+    },
+    "severity": "Quanto isso atrapalha você?",
+    "severities": {
+      "minor": "Pouco",
+      "annoying": "Incomoda",
+      "blocks_me": "Me impede"
+    },
+    "what": "O que aconteceu?",
+    "expected": "O que você esperava que acontecesse? (opcional)",
+    "addedHeading": "Adicionado para você",
+    "page": "Página",
+    "pageUnknown": "Desconhecida (você abriu esta página diretamente)",
+    "device": "Dispositivo",
+    "privacy": "Só a equipe de suporte vê seu relato e os arquivos.",
+    "send": "Enviar relato"
+  },
+  "Ideas": {
+    "signInTitle": "Entre para sugerir um recurso",
+    "signIn": "Entrar",
+    "signInBody": "Membros podem publicar ideias e votar nas ideias de outros membros.",
+    "offNote": "Sugerir um recurso está desligado. Só você vê esta página até que seja ligado.",
+    "eyebrow": "Ajude a moldar a comunidade",
+    "title": "Sugerir um recurso",
+    "intro": "Conte o que deixaria a comunidade melhor. Vote nas ideias que você usaria; a equipe lê todas e mostra em que ponto cada uma está.",
+    "formLabel": "Sugerir um recurso",
+    "formHeading": "Sua ideia",
+    "thanks": "Obrigado. Sua ideia está no quadro.",
+    "area": "Sobre qual parte da comunidade é?",
+    "choose": "Escolha uma opção",
+    "areas": {
+      "feed": "Feed e publicações",
+      "members": "Membros e perfis",
+      "messages": "Mensagens",
+      "events": "Eventos",
+      "projects": "Projetos e trabalhos",
+      "rooms": "Espaços e salas",
+      "learning": "Aprendizado e recursos",
+      "account": "Conta e configurações",
+      "other": "Outra coisa"
+    },
+    "titleLabel": "Um título curto",
+    "body": "O que você gostaria, e por quê?",
+    "send": "Publicar ideia",
+    "boardHeading": "Ideias dos membros",
+    "filter": "Mostrar",
+    "all": "Todas as ideias",
+    "statuses": {
+      "new": "Nova",
+      "under_review": "Em análise",
+      "planned": "Planejada",
+      "building": "Em construção",
+      "done": "Feita",
+      "not_planned": "Não planejada"
+    },
+    "none": "Ainda não há ideias aqui.",
+    "ownIdea": "Você não pode votar na sua própria ideia",
+    "vote": "Votar em {{title}}",
+    "unvote": "Remover seu voto de {{title}}",
+    "votes_one": "{{count}} voto",
+    "votes_many": "{{count}} votos",
+    "votes_other": "{{count}} votos",
+    "duplicate": "Duplicada",
+    "yours": "Sua ideia"
+  },
+  "Triage": {
+    "notStaffTitle": "Para a equipe de suporte",
+    "notStaffBody": "Esta página é para quem cuida dos relatos de bugs e das ideias.",
+    "eyebrow": "Equipe",
+    "title": "Feedback",
+    "intro": "Relatos de bugs e ideias dos membros. Cada mudança aqui vai para o registro de auditoria. Denúncias de moderação continuam na página de Moderação.",
+    "bothOff": "O novo formulário de bugs e Sugerir um recurso estão desligados.",
+    "bugsHeading": "Relatos de bugs",
+    "noBugs": "Ainda não há relatos.",
+    "someone": "Um membro",
+    "status": "Status",
+    "bugStatus": {
+      "new": "Novo",
+      "looking": "Investigando",
+      "fixed": "Corrigido",
+      "closed": "Fechado"
+    },
+    "duplicateOf": "Repete",
+    "pickOriginal": "Escolha o original",
+    "markAs": "Marcar como",
+    "bugTriage": {
+      "confirmed": "Confirmado",
+      "duplicate": "Duplicado",
+      "not_a_bug": "Não é bug",
+      "spam": "Spam"
+    },
+    "ideasHeading": "Ideias",
+    "noIdeas": "Ainda não há ideias.",
+    "ideaTriage": {
+      "duplicate": "Duplicada",
+      "spam": "Spam"
+    },
+    "clear": "Remover a marca"
+  }
+}
