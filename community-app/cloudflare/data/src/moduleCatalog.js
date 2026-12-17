@@ -757,6 +757,30 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": null
     },
     {
+      "id": "guided_tour",
+      "label": "Guided tour",
+      "description": "After the welcome steps, a short on-screen tour walks each new member through the community stop by stop: the feed, members, Spaces and events, messages, the Report a bug and Suggest a feature buttons, Beta Builder points (when that is on), and Help and Settings. Each stop highlights the part of the page it is about, with Next, Back and Skip and progress dots. It starts by itself once, can be skipped, picks up where the member left off, and can be replayed from Help. Members can turn it off in Settings (Show the guided tour). Admin, Welcome flow counts members who finished it. Starts off.",
+      "group": "you",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "module",
+      "code": "M-GUIDED-TOUR",
+      "parent": null,
+      "gate": null
+    },
+    {
+      "id": "link_hints",
+      "label": "Link descriptions",
+      "description": "A short description of where each main menu link goes: on computers when you point at a link or move to it with the keyboard; on phones and tablets when you press and hold it. Screen readers read it with the link. Members can turn it off in Settings (Show link descriptions). Starts off.",
+      "group": "you",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "module",
+      "code": "M-LINK-HINTS",
+      "parent": null,
+      "gate": null
+    },
+    {
       "id": "view_as",
       "label": "View as a member level",
       "description": "Adds “View as” to the menu under your photo, for Super Admins only: pick Community Member, Emerging Storyteller, Talent, Filmmaker or Studio and the site shows itself exactly as a member of that level sees it, with no admin links or buttons. A gold bar at the top of every page says which level you’re viewing as, with an Exit button. It’s look-only: every change is refused until you exit. It lasts across pages and reloads until you exit or sign out. Starts off.",

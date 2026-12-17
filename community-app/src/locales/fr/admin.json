@@ -869,6 +869,14 @@
     "beta_builder_scorecard": {
       "label": "Points Beta Builder",
       "description": "Les membres gagnent des points Beta Builder uniquement pour des retours examinés par l’équipe : un bug confirmé (10 ; +15 s’il les bloque ; +5 pour le signalement d’origine, les doublons ne rapportent rien ; +3 quand l’équipe coche étapes ou capture utiles), une idée que l’équipe prévoit (10) et livre (+20), et +1 par vote d’un autre membre sur une idée examinée (10 au plus par idée). Au plus 50 points par jour. Chaque point est une entrée du registre qui peut être annulée ; changer un examen retire ses points. Niveaux : Beta Tester (25), Beta Builder (100), Founding Builder (250), chacun avec un badge et des avantages ; Beta Builder et Founding Builder gagnent aussi du temps d’adhésion gratuite, qui attend votre approbation dans Admin, Beta Builders, et ne modifie jamais la facturation seul. Les membres voient leur bilan dans Réglages et peuvent quitter la liste publique Top Builders. Vous voyez les points de tous, les ajustez avec un motif et approuvez ou refusez le temps gratuit ; tout est dans le journal d’audit. Désactivé au départ."
+    },
+    "guided_tour": {
+      "label": "Visite guidée",
+      "description": "Après les étapes d’accueil, une courte visite à l’écran guide chaque nouveau membre dans la communauté, étape par étape : le fil, les membres, Espaces et événements, les messages, les boutons Signaler un bug et Proposer une fonctionnalité, les points Beta Builder (s’ils sont activés), et Aide et Réglages. Chaque étape met en évidence la partie de la page concernée, avec Suivant, Retour, Passer et des points de progression. Elle démarre seule une fois, peut être passée, reprend là où le membre s’était arrêté et peut être revue depuis Aide. Les membres peuvent la désactiver dans Réglages (Afficher la visite guidée). Admin, Parcours d’accueil compte ceux qui l’ont terminée. Désactivé au départ."
+    },
+    "link_hints": {
+      "label": "Descriptions de liens",
+      "description": "Une courte description de la destination de chaque lien du menu principal : sur ordinateur au survol ou au clavier ; sur téléphone et tablette par appui long. Les lecteurs d’écran la lisent avec le lien. Les membres peuvent la désactiver dans Réglages (Afficher les descriptions de liens). Désactivé au départ."
     }
   },
   "spaceModules": {

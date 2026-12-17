@@ -1,0 +1,87 @@
+{
+  "progress": "Étape {{n}} sur {{total}}",
+  "next": "Suivant",
+  "back": "Retour",
+  "skip": "Passer la visite",
+  "done": "Terminé",
+  "replay": "Revoir la visite",
+  "stops": {
+    "welcome": {
+      "title": "Bienvenue au Collective",
+      "body": "Un petit tour, étape par étape. Vous pouvez le passer maintenant et le revoir à tout moment depuis Aide."
+    },
+    "feed": {
+      "title": "Le fil",
+      "body": "Les publications des membres et de vos Espaces. Partagez vos travaux, cherchez une équipe, encouragez les autres."
+    },
+    "people": {
+      "title": "Trouvez vos collaborateurs",
+      "body": "Parcourez les membres par métier et par lieu, connectez-vous et voyez qui cherche des collaborateurs."
+    },
+    "gather": {
+      "title": "Espaces et événements",
+      "body": "Les Espaces sont des salons par thème ou par antenne. Les événements : projections, rencontres et ateliers."
+    },
+    "messages": {
+      "title": "Messages",
+      "body": "Discutez en privé ou en petits groupes. Les nouveaux messages apparaissent ici."
+    },
+    "feedback": {
+      "title": "Signaler un bug, proposer une fonctionnalité",
+      "body": "Quelque chose ne marche pas ou une bonne idée ? Utilisez Signaler un bug ou Proposer une fonctionnalité, ici dans le menu ou dans Aide. Choisissez le type, décrivez ce qui s’est passé et ajoutez captures ou fichiers."
+    },
+    "points": {
+      "title": "Points Beta Builder",
+      "body": "Vous gagnez des points quand l’équipe confirme votre signalement de bug ou prévoit votre idée, et quand vous participez : publications, aide aux autres, événements. Atteignez un niveau pour un badge, des avantages et des mois d’adhésion payante.",
+      "link": "Voir vos points"
+    },
+    "help": {
+      "title": "Aide et Réglages",
+      "body": "Aide contient des réponses et le chat d’assistance. Dans Réglages, vous pouvez désactiver cette visite et les descriptions de liens. C’est tout, bonne visite !"
+    }
+  },
+  "hints": {
+    "feed": "Publications des membres et de vos Espaces.",
+    "lounge": "Discussion libre avec toute la communauté.",
+    "discover": "Nouveaux membres, projets et activités.",
+    "members": "L’annuaire : cherchez par métier et lieu.",
+    "actors": "Les acteurs de la communauté.",
+    "above-the-line": "Scénaristes, réalisateurs et producteurs.",
+    "below-the-line": "Équipe technique : image, son, déco et plus.",
+    "crews": "Équipes indépendantes à rejoindre ou créer.",
+    "connections": "Vos contacts et demandes.",
+    "talent": "Acteurs et techniciens disponibles.",
+    "spaces": "Salons par thème, métier ou antenne.",
+    "events": "Projections, rencontres et ateliers.",
+    "chapters": "Antennes locales près de chez vous.",
+    "projects": "Films en cours et leurs équipes.",
+    "casting": "Castings ouverts.",
+    "jobs": "Emplois rémunérés en équipe et production.",
+    "fiscal": "Parrainage fiscal pour votre projet.",
+    "challenges": "Défis de cinéma à relever.",
+    "screening": "Regardez et commentez les films des membres.",
+    "rough-cuts": "Partagez un premier montage et recevez des notes.",
+    "lab": "Le Lab : mentorat et développement.",
+    "resources": "Guides, modèles et outils.",
+    "messages": "Vos conversations.",
+    "saved": "Publications et pages enregistrées.",
+    "perks": "Réductions et offres pour les membres.",
+    "help": "Réponses, chat d’assistance et vos signalements.",
+    "report-bug": "Signalez à l’équipe ce qui ne marche pas.",
+    "ideas": "Proposez une fonctionnalité et votez.",
+    "notifications": "Les nouveautés pour vous.",
+    "search": "Cherchez des personnes, publications et projets.",
+    "moderation": "Signalements à examiner (équipe).",
+    "support": "Conversations d’assistance (équipe).",
+    "feedback": "Bugs et idées à trier (équipe).",
+    "admin": "Réglages de la communauté (admins)."
+  },
+  "Settings": {
+    "title": "Visite et descriptions de liens",
+    "description": "La visite de bienvenue et les courtes descriptions des liens du menu.",
+    "showTour": "Afficher la visite guidée",
+    "showTourHint": "Désactivez-la pour qu’elle ne démarre pas. Vous pouvez la revoir depuis Aide.",
+    "showHints": "Afficher les descriptions de liens",
+    "showHintsHint": "Une ligne sur la destination de chaque lien du menu, au survol ou par appui long."
+  }
+}

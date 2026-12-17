@@ -869,6 +869,14 @@
     "beta_builder_scorecard": {
       "label": "Pontos Beta Builder",
       "description": "Membros ganham pontos Beta Builder só por feedback que a equipe analisou: um relato de bug confirmado (10; +15 se o impede; +5 pelo relato original, duplicados não valem; +3 quando a equipe marca passos ou captura úteis), uma ideia que a equipe planeja (10) e lança (+20), e +1 por voto de outros membros numa ideia analisada (no máximo 10 por ideia). Até 50 pontos por dia. Cada ponto é um registro que pode ser revertido; mudar uma análise retira seus pontos. Níveis: Beta Tester (25), Beta Builder (100), Founding Builder (250), cada um com selo e vantagens; Beta Builder e Founding Builder também ganham tempo de assinatura grátis, que aguarda sua aprovação em Admin, Beta Builders, e nunca altera o faturamento sozinho. Membros veem seu placar em Configurações e podem sair da lista pública Top Builders. Você vê os pontos de todos, ajusta com um motivo e aprova ou recusa o tempo grátis; tudo fica no registro de auditoria. Começa desligado."
+    },
+    "guided_tour": {
+      "label": "Tour guiado",
+      "description": "Depois das etapas de boas-vindas, um tour curto na tela leva cada novo membro pela comunidade, parada por parada: o feed, os membros, Espaços e eventos, mensagens, os botões Relatar um bug e Sugerir um recurso, os pontos Beta Builder (quando ligados), e Ajuda e Configurações. Cada parada destaca a parte da página de que trata, com Próximo, Voltar, Pular e pontos de progresso. Começa sozinho uma vez, pode ser pulado, continua de onde o membro parou e pode ser revisto em Ajuda. Membros podem desligá-lo em Configurações (Mostrar o tour guiado). Admin, Fluxo de boas-vindas conta quem o concluiu. Começa desligado."
+    },
+    "link_hints": {
+      "label": "Descrições dos links",
+      "description": "Uma descrição curta de aonde leva cada link do menu principal: em computadores ao apontar para o link ou chegar a ele pelo teclado; em celulares e tablets ao mantê-lo pressionado. Leitores de tela a leem junto com o link. Membros podem desligá-la em Configurações (Mostrar descrições dos links). Começa desligado."
     }
   },
   "spaceModules": {

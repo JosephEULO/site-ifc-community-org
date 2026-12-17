@@ -48,7 +48,9 @@
       "legal_policies": "Legal policies",
       "report_bug": "Report a Bug",
       "feature_suggestions": "Suggest a Feature",
-      "beta_builder_scorecard": "Beta Builder points"
+      "beta_builder_scorecard": "Beta Builder points",
+      "guided_tour": "Guided tour",
+      "link_hints": "Link descriptions"
     }
   }
 }

@@ -11,6 +11,7 @@ import { useChatDock } from './ChatDock';
 import { conductOn } from '@/core/conduct';
 import { isModuleOn } from '@/core/api';
 import { suggestionsOn } from '@/core/feedback';
+import { ReplayTourButton } from '@/features/tour/TourSettingsSection';
 import { Link } from 'react-router';
 
 /** Bug report statuses; the words are in support.json under HelpPage.bugStatus. */
@@ -36,6 +37,7 @@ export function HelpPage() {
           {suggestionsOn() && <ButtonLink to="/ideas" variant="secondary">{t('HelpPage.suggestButton')}</ButtonLink>}
         </div>
       )}
+      <p className="-mt-4 text-sm empty:hidden"><ReplayTourButton /></p>
       {conductOn() && (
         <p className="-mt-4 text-sm">
           <Link to="/code-of-conduct" className="text-tungsten underline underline-offset-2 hover:no-underline">{t('HelpPage.conductLink')}</Link>

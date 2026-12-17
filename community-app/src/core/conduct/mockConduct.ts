@@ -2,6 +2,7 @@
  * The preview's Code of Conduct agreements (kept for this visit), as /conduct/status, /conduct/agree and
  * /admin/welcome-funnel on the data service (cloudflare/data/src/modules/conduct.js).
  */
+import { demoToursFinished } from '../tour/mockTour';
 import conductSource from '@/legal/code-of-conduct.md?raw';
 import { adminStore } from '../api/adminStore';
 import { buildViewer } from '../api/mockApi';
@@ -17,7 +18,7 @@ export interface WelcomeFunnel {
   on: boolean;
   version: string;
   byVersion: { version: string; count: number }[];
-  /** finishedTour is null until the guided tour can count it. */
+  /** finishedTour: members who finished the guided tour (null where it can't be counted). */
   funnel: { signedUp: number; agreedCurrent: number; completedProfile: number; finishedTour: number | null };
 }
 
@@ -67,7 +68,7 @@ export function getWelcomeFunnel(claimed: Viewer): Promise<WelcomeFunnel | null>
       signedUp: people.length,
       agreedCurrent: people.filter((m) => agreements[m.id]?.[VERSION]).length,
       completedProfile: people.filter((m) => profileComplete(m)).length,
-      finishedTour: null,
+      finishedTour: demoToursFinished(),
     },
   });
 }

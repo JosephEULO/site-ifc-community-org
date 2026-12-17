@@ -13,6 +13,7 @@ import { navIcon } from '../navIcon';
 import { useT } from '@/core/i18n';
 import { adminStore } from '@/core/api/adminStore';
 import { useLayoutStore } from '@/core/layout';
+import { useNavHint } from '@/features/tour/NavHint';
 import { groupedStudioMenu, STUDIO_LABELS, studioActiveId, studioMenuGroups, type StudioMenuVariant } from './studioMenu';
 
 function useCounts() {
@@ -36,11 +37,13 @@ function BellIcon({ className }: { className?: string }) {
 }
 
 function StudioItem({ module, active, badge, badgeLabel, dot, onNavigate }: { module: FeatureModule; active: boolean; badge?: number; badgeLabel?: string; dot?: boolean; onNavigate?: () => void }) {
+  const hint = useNavHint(module.id);
   const { t } = useT('studio');
   const label = t(`Nav.${module.id}`, { defaultValue: STUDIO_LABELS[module.id] ?? module.label });
   return (
     <Link
       to={module.path}
+      {...hint.props}
       onClick={onNavigate}
       aria-current={active ? 'page' : undefined}
       className={clsx(
@@ -58,6 +61,7 @@ function StudioItem({ module, active, badge, badgeLabel, dot, onNavigate }: { mo
           {badge}<span className="sr-only"> {badgeLabel ?? t('Sidebar.unread')}</span>
         </span>
       ) : dot ? <span className="sr-only">{t('Sidebar.new')}</span> : null}
+      {hint.node}
     </Link>
   );
 }

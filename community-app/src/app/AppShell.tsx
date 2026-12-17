@@ -34,6 +34,8 @@ import { SiteFooter } from '@/features/outreach/SiteFooter';
 import { FooterPolicyLinks } from '@/features/legal/LegalLinks';
 import { FooterConductLink } from '@/features/conduct/ConductPage';
 import { WelcomeGate } from '@/features/welcome/WelcomeGate';
+import { useNavHint } from '@/features/tour/NavHint';
+import { TourHost } from '@/features/tour/TourHost';
 import { LastPageTracker } from '@/features/support/LastPageTracker';
 import { useT } from '@/core/i18n';
 import { useNavLabels } from './navLabels';
@@ -122,11 +124,13 @@ function Wordmark({ size = 'sidebar', small = false, alwaysDark = false }: { siz
 const TAB_CLASS = 'flex h-full min-w-0 flex-col items-center justify-start gap-1 px-1 py-2 text-center text-[10px] font-medium uppercase leading-tight tracking-[0.08em] break-words transition duration-200';
 
 function NavItem({ module, active, compact = false, dense = false, onNavigate }: { module: FeatureModule; active: boolean; compact?: boolean; dense?: boolean; onNavigate?: () => void }) {
+  const hint = useNavHint(module.id);
   const { t } = useT('app');
   const names = useNavLabels();
   return (
     <Link
       to={module.path}
+      {...hint.props}
       onClick={onNavigate}
       aria-current={active ? 'page' : undefined}
       className={clsx(
@@ -142,6 +146,7 @@ function NavItem({ module, active, compact = false, dense = false, onNavigate }:
       {module.status === 'coming-soon' && !compact && (
         <span className="ms-auto shrink-0 border border-line px-1.5 py-px text-[9px] tracking-[0.14em] text-muted">{t('Nav.soon')}</span>
       )}
+      {hint.node}
     </Link>
   );
 }
@@ -264,7 +269,7 @@ export function AppShell() {
               <QuietBoundary name="LocationPrompt"><LocationPrompt /></QuietBoundary>
               <QuietBoundary name="LiveNowBar"><LiveNowBar /></QuietBoundary>
               <Suspense fallback={<PageLoading />}>
-                <ChapterSiteGate><WelcomeGate><Outlet /></WelcomeGate></ChapterSiteGate>
+                <ChapterSiteGate><WelcomeGate><Outlet /><QuietBoundary name="TourHost"><TourHost /></QuietBoundary></WelcomeGate></ChapterSiteGate>
               </Suspense>
               <QuietBoundary name="SiteFooter"><SiteFooter /></QuietBoundary>
             </m.div>

@@ -19,6 +19,8 @@ const SWITCHES = [
   { id: 'bug_report_v2', group: 'you', gate: 'report_bug', migration: '0055_feedback_forms.sql' },
   { id: 'feature_suggestions', group: 'you', gate: null, migration: '0055_feedback_forms.sql' },
   { id: 'beta_builder_scorecard', group: 'you', gate: null, migration: '0056_beta_builder_scorecard.sql' },
+  { id: 'guided_tour', group: 'you', gate: null, migration: '0057_guided_tour.sql' },
+  { id: 'link_hints', group: 'you', gate: null, migration: '0057_guided_tour.sql' },
 ] as const;
 
 describe.each(SWITCHES)('$id', ({ id, group, gate, migration }) => {

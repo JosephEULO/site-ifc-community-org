@@ -869,6 +869,14 @@
     "beta_builder_scorecard": {
       "label": "Puntos Beta Builder",
       "description": "Los miembros ganan puntos Beta Builder solo por comentarios que el equipo revisó: un reporte de error confirmado (10; +15 si los bloquea; +5 por el reporte original, los duplicados no suman; +3 cuando el equipo marca pasos o captura útiles), una idea que el equipo planifica (10) y lanza (+20), y +1 por cada voto de otros miembros en una idea revisada (10 como máximo por idea). Hasta 50 puntos al día. Cada punto es una entrada del registro que se puede revertir; cambiar una revisión quita sus puntos. Niveles: Beta Tester (25), Beta Builder (100), Founding Builder (250), cada uno con insignia y ventajas; Beta Builder y Founding Builder también ganan tiempo de membresía gratis, que espera tu aprobación en Admin, Beta Builders, y nunca cambia la facturación por sí solo. Los miembros ven su tarjeta en Ajustes y pueden salir de la lista pública Top Builders. Tú ves los puntos de todos, los ajustas con un motivo y apruebas o rechazas el tiempo gratis; todo queda en el registro de auditoría. Empieza apagado."
+    },
+    "guided_tour": {
+      "label": "Recorrido guiado",
+      "description": "Después de los pasos de bienvenida, un breve recorrido en pantalla lleva a cada miembro nuevo por la comunidad parada por parada: el inicio, los miembros, Espacios y eventos, mensajes, los botones Reportar un error y Sugerir una función, los puntos Beta Builder (si están activados), y Ayuda y Ajustes. Cada parada resalta la parte de la página de la que trata, con Siguiente, Atrás y Saltar y puntos de progreso. Empieza sola una vez, se puede saltar, sigue donde el miembro lo dejó y se puede repetir desde Ayuda. Los miembros pueden desactivarlo en Ajustes (Mostrar el recorrido guiado). Admin, Flujo de bienvenida cuenta quién lo terminó. Empieza apagado."
+    },
+    "link_hints": {
+      "label": "Descripciones de enlaces",
+      "description": "Una breve descripción de adónde lleva cada enlace del menú principal: en computadoras al señalar el enlace o llegar a él con el teclado; en teléfonos y tabletas al mantenerlo pulsado. Los lectores de pantalla la leen con el enlace. Los miembros pueden desactivarla en Ajustes (Mostrar descripciones de enlaces). Empieza apagado."
     }
   },
   "spaceModules": {
