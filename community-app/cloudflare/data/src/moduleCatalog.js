@@ -697,6 +697,18 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": null
     },
     {
+      "id": "code_of_conduct",
+      "label": "Code of Conduct agreement",
+      "description": "Every signed-in member, new or existing, who hasn’t agreed to the current Community Code of Conduct is sent to read it first: the Dos and the Don’ts, a box to tick (“I’ve read the Code of Conduct and agree to follow it”) and an Agree button. Until they agree they can only read the Code and the policies, open Settings and Help, or sign out. The Code is also at /code-of-conduct, linked in the footer and on Help. Changing the Code’s version asks everyone to agree again. Admin, Welcome flow shows how many agreed to each version, and the welcome funnel (counts only). Off: nobody is asked. Starts off.",
+      "group": "signin",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "module",
+      "code": "M-CODE-OF-CONDUCT",
+      "parent": null,
+      "gate": null
+    },
+    {
       "id": "view_as",
       "label": "View as a member level",
       "description": "Adds “View as” to the menu under your photo, for Super Admins only: pick Community Member, Emerging Storyteller, Talent, Filmmaker or Studio and the site shows itself exactly as a member of that level sees it, with no admin links or buttons. A gold bar at the top of every page says which level you’re viewing as, with an Exit button. It’s look-only: every change is refused until you exit. It lasts across pages and reloads until you exit or sign out. Starts off.",

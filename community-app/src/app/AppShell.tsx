@@ -32,6 +32,8 @@ import { ServiceSync } from '@/features/services/ServiceSync';
 import { OutreachSync } from '@/features/outreach/OutreachSync';
 import { SiteFooter } from '@/features/outreach/SiteFooter';
 import { FooterPolicyLinks } from '@/features/legal/LegalLinks';
+import { FooterConductLink } from '@/features/conduct/ConductPage';
+import { WelcomeGate } from '@/features/welcome/WelcomeGate';
 import { LastPageTracker } from '@/features/support/LastPageTracker';
 import { useT } from '@/core/i18n';
 import { useNavLabels } from './navLabels';
@@ -262,7 +264,7 @@ export function AppShell() {
               <QuietBoundary name="LocationPrompt"><LocationPrompt /></QuietBoundary>
               <QuietBoundary name="LiveNowBar"><LiveNowBar /></QuietBoundary>
               <Suspense fallback={<PageLoading />}>
-                <ChapterSiteGate><Outlet /></ChapterSiteGate>
+                <ChapterSiteGate><WelcomeGate><Outlet /></WelcomeGate></ChapterSiteGate>
               </Suspense>
               <QuietBoundary name="SiteFooter"><SiteFooter /></QuietBoundary>
             </m.div>
@@ -270,6 +272,7 @@ export function AppShell() {
             <footer aria-label={t('AppShell.footer')} className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-line/60 pt-4">
               <QuietBoundary name="LanguagePicker"><LanguagePicker variant="compact" /></QuietBoundary>
               <QuietBoundary name="FooterPolicyLinks"><FooterPolicyLinks /></QuietBoundary>
+              <QuietBoundary name="FooterConductLink"><FooterConductLink /></QuietBoundary>
             </footer>
           </main>
         </div>

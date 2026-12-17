@@ -1,0 +1,36 @@
+/**
+ * The member onboarding and feedback switches (owner, Dec 2026), each R-001: registered in both Super Admin areas (the
+ * app's Admin, Modules and the catalog the Super Admin site reads), starting off, and seeded off by its migration.
+ */
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { adminStore, COMMUNITY_MODULES, MODULES_OFF_BY_DEFAULT } from '@/core/api/adminStore';
+import { buildModuleCatalog } from '@/core/modules/catalog';
+import { gateOf } from '@/core/modules/hierarchy';
+import { MODULE_GROUPS } from '@/core/modules/groups';
+
+// Tests run from community-app (vitest's root), as in catalog.sync.test.ts.
+const migrationText = (file: string) => readFileSync(resolve(process.cwd(), 'cloudflare/data/migrations', file), 'utf8');
+const workerCatalog = () => readFileSync(resolve(process.cwd(), 'cloudflare/data/src/moduleCatalog.js'), 'utf8');
+const SWITCHES = [
+  { id: 'code_of_conduct', group: 'signin', gate: null, migration: '0053_code_of_conduct.sql' },
+] as const;
+
+describe.each(SWITCHES)('$id', ({ id, group, gate, migration }) => {
+  it('is registered, starts off, and is in both Super Admin areas', () => {
+    adminStore.replaceModules({});
+    expect(COMMUNITY_MODULES.some((m) => m.id === id)).toBe(true);
+    expect(MODULES_OFF_BY_DEFAULT.has(id)).toBe(true);
+    expect(adminStore.isModuleOn(id)).toBe(false);
+    expect(gateOf(id as never)).toBe(gate);
+    expect(MODULE_GROUPS.find((g) => g.moduleIds.includes(id as never))?.id).toBe(group);
+    expect(buildModuleCatalog().modules.find((m) => m.id === id)).toMatchObject({ defaultOn: false });
+    // The catalog the separate Super Admin site reads from the data service (kept in step by catalog.sync.test.ts).
+    expect(workerCatalog()).toContain(`"id": "${id}"`);
+  });
+
+  it('is seeded off by its migration', () => {
+    expect(migrationText(migration)).toContain(`insert or ignore into community_modules (id, enabled) values ('${id}', 0);`);
+  });
+});

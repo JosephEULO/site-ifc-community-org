@@ -1,0 +1,49 @@
+{
+  "names": {
+    "conduct": "Código de Conduta"
+  },
+  "Gate": {
+    "checking": "Verificando suas etapas de boas-vindas"
+  },
+  "Agree": {
+    "eyebrow": "Boas-vindas à comunidade",
+    "title": "Antes de começar",
+    "intro": "É assim que cuidamos uns dos outros, no set e online. Leia, marque a caixa e aceite.",
+    "checkbox": "Li o Código de Conduta e concordo em segui-lo",
+    "tickFirst": "Marque a caixa para aceitar o Código de Conduta.",
+    "agree": "Aceito",
+    "saving": "Salvando…",
+    "versionNote": "Código de Conduta, versão {{version}}. Se ele mudar, pediremos que você aceite a nova versão."
+  },
+  "Page": {
+    "eyebrow": "Comunidade",
+    "notYetTitle": "O Código de Conduta ainda não foi publicado",
+    "notYetBody": "Ele estará aqui em breve.",
+    "backHome": "Voltar ao início",
+    "offNote": "Ainda não publicado: só você vê esta página enquanto o interruptor do Código de Conduta está desligado.",
+    "questions": "Dúvidas sobre o Código de Conduta?",
+    "help": "Obter ajuda",
+    "version": "versão {{version}}"
+  },
+  "Funnel": {
+    "title": "Fluxo de boas-vindas",
+    "intro": "Até onde os membros chegaram nas etapas de boas-vindas. Só números, nunca nomes. Contas de IA e excluídas não são contadas.",
+    "off": "O interruptor do Código de Conduta está desligado, então ninguém está sendo convidado a aceitá-lo agora.",
+    "stepsLabel": "Etapas de boas-vindas",
+    "steps": {
+      "signedUp": "Cadastraram-se",
+      "agreedCurrent": "Aceitaram o Código de Conduta",
+      "completedProfile": "Completaram o perfil",
+      "finishedTour": "Concluíram o tour"
+    },
+    "everyone": "Todas as pessoas com conta",
+    "percent": "{{percent}}% de quem se cadastrou",
+    "notCounted": "Ainda não contado",
+    "byVersionTitle": "Aceites por versão (atual: {{version}})",
+    "version": "Versão",
+    "members": "Membros",
+    "current": "(atual)",
+    "noneYet": "Ninguém aceitou ainda.",
+    "unavailable": "Os números de boas-vindas não estão disponíveis agora."
+  }
+}

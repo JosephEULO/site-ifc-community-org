@@ -2611,6 +2611,8 @@ function saveOnboarding() {
 function onboardingOf(memberId: string): OnboardingState {
   return onboardingByMember.get(memberId) ?? { done: ['photo', 'cover', 'basics', 'roles', 'bio'], skipped: [], finishedAt: `${store.byId(memberId)?.joinedYear ?? 2026}-01-01T00:00:00.000Z` };
 }
+/** Whether a preview member has finished setup (the Super Admin's welcome funnel counts these). */
+export const demoOnboardingFinished = (memberId: string): boolean => Boolean(onboardingOf(memberId).finishedAt);
 
 /** Forget every setup in progress (between tests). */
 export function resetDemoOnboarding() {

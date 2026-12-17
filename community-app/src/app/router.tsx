@@ -53,6 +53,8 @@ const ReferralLanding = lazy(() => import('@/features/billing/ReferralLanding').
 const CopyInviteLinkPage = lazy(() => import('@/features/billing/CopyInviteLinkPage').then((m) => ({ default: m.CopyInviteLinkPage })));
 const AmbassadorPage = lazy(() => import('@/features/billing/AmbassadorPage').then((m) => ({ default: m.AmbassadorPage })));
 const HelpPage = lazy(() => import('@/features/support/HelpPage').then((m) => ({ default: m.HelpPage })));
+const AgreePage = lazy(() => import('@/features/conduct/AgreePage').then((m) => ({ default: m.AgreePage })));
+const ConductPage = lazy(() => import('@/features/conduct/ConductPage').then((m) => ({ default: m.ConductPage })));
 const ReportBugPage = lazy(() => import('@/features/support/ReportBugPage').then((m) => ({ default: m.ReportBugPage })));
 const SupportTeamPage = lazy(() => import('@/features/support/SupportInbox').then((m) => ({ default: m.SupportTeamPage })));
 const GuideProfilePage = lazy(() => import('@/features/profiles/GuideProfilePage').then((m) => ({ default: m.GuideProfilePage })));
@@ -127,6 +129,9 @@ export const routes: RouteObject[] = [
       { path: 'reset-password', element: <ResetPasswordPage /> },
       { path: 'auth/callback', element: <AuthCallbackPage /> },
       { path: 'welcome', element: <OnboardingPage /> },
+      // Code of Conduct (code_of_conduct; owner, Dec 2026): read and agree once, and again when the Code changes.
+      { path: 'welcome/code-of-conduct', element: <AgreePage /> },
+      { path: 'code-of-conduct', element: <ConductPage /> },
       { path: 'events', element: <ModuleGate id="events"><ByLayout studio={<StudioEvents />}><EventsPage /></ByLayout></ModuleGate> },
       { path: 'events/:id', element: <ModuleGate id="events"><EventPage /></ModuleGate> },
       { path: 'projects', element: <ModuleGate id="projects"><ByLayout studio={<StudioProjects />}><ProjectsPage kind="Project" /></ByLayout></ModuleGate> },

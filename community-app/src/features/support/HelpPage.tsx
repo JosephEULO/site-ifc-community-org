@@ -8,6 +8,8 @@ import { Button, ButtonLink, Card, Notice, PageHeader, Skeleton } from '@/design
 import { Errors, inputClass, labelClass } from '@/features/admin/AdminDialog';
 import { useAdminMutation } from '@/features/admin/useAdminMutation';
 import { useChatDock } from './ChatDock';
+import { conductOn } from '@/core/conduct';
+import { Link } from 'react-router';
 
 /** Bug report statuses; the words are in support.json under HelpPage.bugStatus. */
 const BUG_STATUSES = ['new', 'looking', 'fixed', 'closed'] as const;
@@ -25,6 +27,11 @@ export function HelpPage() {
       <PageHeader eyebrow={t('HelpPage.eyebrow')} title={t('HelpPage.title')}>
         {t('HelpPage.intro')}
       </PageHeader>
+      {conductOn() && (
+        <p className="-mt-4 text-sm">
+          <Link to="/code-of-conduct" className="text-tungsten underline underline-offset-2 hover:no-underline">{t('HelpPage.conductLink')}</Link>
+        </p>
+      )}
       <div className="grid gap-10 lg:grid-cols-[1fr_minmax(0,28rem)]">
         <section aria-label={t('HelpPage.helpSection')} className="flex flex-col gap-6">
           {isLoading ? <Skeleton className="h-48" /> : sections.length ? sections.map((s) => {

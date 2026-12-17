@@ -31,6 +31,7 @@ import { RoleColorsPanel } from '@/features/networking/RoleColorsPanel';
 import { EventNetworkingPanel } from '@/features/networking/EventNetworkingPanel';
 import { EngagementPanel } from '@/features/engagement/EngagementPanel';
 import { CrewApprovalsPanel } from '@/features/crews/CrewApprovalsPanel';
+import { WelcomeFunnelPanel } from '@/features/welcome/WelcomeFunnelPanel';
 import { useT } from '@/core/i18n';
 
 const sections = [
@@ -60,6 +61,8 @@ const sections = [
   { id: 'chapters', superAdminOnly: true },
   // Independent Crews (Joey, Dec 2, 2026: "With my approval"): crews to approve, decline, archive and bring back.
   { id: 'crews', superAdminOnly: true },
+  // Welcome flow (owner, Dec 2026): counts only, how far members have come through the welcome steps.
+  { id: 'welcome', superAdminOnly: true },
   { id: 'keys' },
 ] as const;
 type SectionId = (typeof sections)[number]['id'];
@@ -144,6 +147,7 @@ export function AdminPage() {
       {current === 'engagement' && <EngagementPanel />}
       {current === 'chapters' && <ChaptersPanel />}
       {current === 'crews' && <CrewApprovalsPanel />}
+      {current === 'welcome' && <WelcomeFunnelPanel />}
       {current === 'keys' && <ApiKeysPanel />}
     </div>
   );

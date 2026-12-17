@@ -448,3 +448,16 @@ A feature under **Profiles and accounts** (a core area, so it has no gate) in th
   - `cloudflare/data/test/founding-member-badge.test.mjs` (switch off and on, the cutoff boundary, grant, revoke and reset audited, who may set it);
   - `src/core/foundingMember/foundingMember.test.ts` (registration in both Super Admin areas, the rule);
   - `src/features/badges/foundingMember.ui.test.tsx` (profile and member cards on and off, a 2027 member, grant and revoke from the Staff menu with their audit lines).
+
+## Code of Conduct agreement (`code_of_conduct`)
+
+A module in the **Sign-in & safety** group (no gate). It starts **off**: it is in `MODULES_OFF_BY_DEFAULT`, the catalog has `defaultOn: false`, migration `0053_code_of_conduct.sql` seeds its row as off, and the data service reads a missing row as off. The owner asked that everyone read and agree to the Community Code of Conduct before using the community (Dec 2026). The wording is converted from the Dec 2026 draft and **has not been approved by the owner yet**.
+
+- **The text.** One file, `src/legal/code-of-conduct.md`: swap it to change the wording. Its `Version:` line is what members agree to; it must equal `CONDUCT_VERSION` in `cloudflare/data/src/modules/conduct.js` (a worker test checks). Change both (1 to 2) to ask everyone to agree again.
+- **Who is asked.** While on, every signed-in member, new or existing, who hasn't agreed to the current version. `WelcomeGate` (around every page in the app shell) sends them to `/welcome/code-of-conduct?next=<page>`: the Code, a checkbox ("I've read the Code of Conduct and agree to follow it") and an Agree button; then back to the page they asked for. Open without agreeing: the agreement, `/code-of-conduct`, the three policies, sign-in pages, Settings and Help (`pathSkipsConduct`).
+- **Stored.** `conduct_agreements (profile_id, version, agreed_at)`, one row per member and version, kept for good. `GET /conduct/status` and `POST /conduct/agree { version }` (signed in; a version that isn't the current one is refused, View as is refused). Agreeing is the member's own action, so it writes no audit line.
+- **Where to read it.** `/code-of-conduct` (anyone while on; only the Super Admin, with a note, while off), linked in the site footer and on Help.
+- **Super Admin.** Admin, **Welcome flow** (`GET /admin/welcome-funnel`, Super Admin only): counts only, never names. Agreements per version, and the funnel: signed up, agreed to the current Code, completed their profile (`onboarding_finished_at`), finished the tour (counted once the guided tour exists; "Not counted yet" before). AI and deleted accounts are not counted.
+- **Not enforced on the server yet.** The gate is in the app: a member who hasn't agreed could still call the data service directly. Server-side refusal of writes is a follow-up.
+- **Supabase** has no agreements: nobody is asked there.
+- **Tests:** `cloudflare/data/test/code-of-conduct.test.mjs`; `src/core/modules/welcomeModules.test.ts` (registration in both Super Admin areas, migration seeds off); `src/features/conduct/conduct.ui.test.tsx` (off, on, the tick, back to the page asked for, open pages, a stale version, the Welcome flow tab).

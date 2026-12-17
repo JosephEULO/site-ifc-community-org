@@ -1,0 +1,49 @@
+{
+  "names": {
+    "conduct": "Code de conduite"
+  },
+  "Gate": {
+    "checking": "Vérification de vos étapes d’accueil"
+  },
+  "Agree": {
+    "eyebrow": "Bienvenue dans la communauté",
+    "title": "Avant de commencer",
+    "intro": "Voici comment nous prenons soin les uns des autres, sur le plateau et en ligne. Lisez-le, puis cochez la case et acceptez.",
+    "checkbox": "J’ai lu le Code de conduite et j’accepte de le respecter",
+    "tickFirst": "Cochez la case pour accepter le Code de conduite.",
+    "agree": "J’accepte",
+    "saving": "Enregistrement…",
+    "versionNote": "Code de conduite, version {{version}}. S’il change, on vous demandera d’accepter la nouvelle version."
+  },
+  "Page": {
+    "eyebrow": "Communauté",
+    "notYetTitle": "Le Code de conduite n’est pas encore publié",
+    "notYetBody": "Il sera bientôt ici.",
+    "backHome": "Retour à l’accueil",
+    "offNote": "Pas encore publié : vous seul voyez cette page tant que l’interrupteur du Code de conduite est désactivé.",
+    "questions": "Des questions sur le Code de conduite ?",
+    "help": "Obtenir de l’aide",
+    "version": "version {{version}}"
+  },
+  "Funnel": {
+    "title": "Parcours d’accueil",
+    "intro": "Où en sont les membres dans les étapes d’accueil. Des chiffres seulement, jamais de noms. Les comptes IA et supprimés ne sont pas comptés.",
+    "off": "L’interrupteur du Code de conduite est désactivé : personne n’est invité à l’accepter pour le moment.",
+    "stepsLabel": "Étapes d’accueil",
+    "steps": {
+      "signedUp": "Inscrits",
+      "agreedCurrent": "Ont accepté le Code de conduite",
+      "completedProfile": "Ont complété leur profil",
+      "finishedTour": "Ont terminé la visite"
+    },
+    "everyone": "Toutes les personnes qui ont un compte",
+    "percent": "{{percent}} % des inscrits",
+    "notCounted": "Pas encore compté",
+    "byVersionTitle": "Acceptations par version (actuelle : {{version}})",
+    "version": "Version",
+    "members": "Membres",
+    "current": "(actuelle)",
+    "noneYet": "Personne ne l’a encore accepté.",
+    "unavailable": "Les chiffres d’accueil ne sont pas disponibles pour le moment."
+  }
+}

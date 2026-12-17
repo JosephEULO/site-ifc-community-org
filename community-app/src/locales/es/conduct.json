@@ -1,0 +1,49 @@
+{
+  "names": {
+    "conduct": "Código de Conducta"
+  },
+  "Gate": {
+    "checking": "Revisando tus pasos de bienvenida"
+  },
+  "Agree": {
+    "eyebrow": "Bienvenido a la comunidad",
+    "title": "Antes de empezar",
+    "intro": "Así es como nos cuidamos unos a otros, en el set y en línea. Léelo, marca la casilla y acepta.",
+    "checkbox": "He leído el Código de Conducta y acepto cumplirlo",
+    "tickFirst": "Marca la casilla para aceptar el Código de Conducta.",
+    "agree": "Acepto",
+    "saving": "Guardando…",
+    "versionNote": "Código de Conducta, versión {{version}}. Si cambia, te pediremos que aceptes la nueva versión."
+  },
+  "Page": {
+    "eyebrow": "Comunidad",
+    "notYetTitle": "El Código de Conducta aún no está publicado",
+    "notYetBody": "Estará aquí pronto.",
+    "backHome": "Volver al inicio",
+    "offNote": "Aún no publicado: solo tú puedes ver esta página mientras el interruptor del Código de Conducta está apagado.",
+    "questions": "¿Preguntas sobre el Código de Conducta?",
+    "help": "Obtener ayuda",
+    "version": "versión {{version}}"
+  },
+  "Funnel": {
+    "title": "Flujo de bienvenida",
+    "intro": "Hasta dónde han llegado los miembros en los pasos de bienvenida. Solo cifras, nunca nombres. No se cuentan las cuentas de IA ni las eliminadas.",
+    "off": "El interruptor del Código de Conducta está apagado, así que ahora no se pide a nadie que lo acepte.",
+    "stepsLabel": "Pasos de bienvenida",
+    "steps": {
+      "signedUp": "Se registraron",
+      "agreedCurrent": "Aceptaron el Código de Conducta",
+      "completedProfile": "Completaron su perfil",
+      "finishedTour": "Terminaron el recorrido"
+    },
+    "everyone": "Todas las personas con cuenta",
+    "percent": "{{percent}}% de quienes se registraron",
+    "notCounted": "Aún no se cuenta",
+    "byVersionTitle": "Aceptaciones por versión (actual: {{version}})",
+    "version": "Versión",
+    "members": "Miembros",
+    "current": "(actual)",
+    "noneYet": "Nadie lo ha aceptado todavía.",
+    "unavailable": "Las cifras de bienvenida no están disponibles ahora."
+  }
+}
