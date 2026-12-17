@@ -1,5 +1,5 @@
 /**
- * The preview's Code of Conduct agreements (kept in this browser), as /conduct/status, /conduct/agree and
+ * The preview's Code of Conduct agreements (kept for this visit), as /conduct/status, /conduct/agree and
  * /admin/welcome-funnel on the data service (cloudflare/data/src/modules/conduct.js).
  */
 import conductSource from '@/legal/code-of-conduct.md?raw';
@@ -23,15 +23,13 @@ export interface WelcomeFunnel {
 const LATENCY_MS = import.meta.env.MODE === 'test' ? 0 : 80;
 const delay = <T,>(v: T): Promise<T> => new Promise((r) => setTimeout(() => r(v), LATENCY_MS));
 const VERSION = versionOf(conductSource);
-const KEY = 'ifc-demo-conduct-v1';
 
+// Kept for this visit only (nothing about members is written to the browser's storage).
 type Agreements = Record<string, Record<string, string>>; // member id -> version -> agreed at
-function load(): Agreements { try { return JSON.parse(window.localStorage.getItem(KEY) ?? '{}') as Agreements; } catch { return {}; } }
-let agreements: Agreements = load();
-function save() { try { window.localStorage.setItem(KEY, JSON.stringify(agreements)); } catch { /* ignore */ } }
+let agreements: Agreements = {};
 
 /** Forget every agreement (between tests). */
-export function resetDemoConduct(): void { agreements = {}; try { window.localStorage.removeItem(KEY); } catch { /* ignore */ } }
+export function resetDemoConduct(): void { agreements = {}; }
 
 const on = () => adminStore.isModuleOn('code_of_conduct');
 
@@ -50,7 +48,6 @@ export function agreeToConduct(claimed: Viewer, version: string): Promise<WriteR
   const mine = agreements[me.id] ?? {};
   const at = mine[VERSION] ?? new Date().toISOString();
   agreements = { ...agreements, [me.id]: { ...mine, [VERSION]: at } };
-  save();
   return delay({ ok: true, value: { version: VERSION, agreedAt: at } });
 }
 
