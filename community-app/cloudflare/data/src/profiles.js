@@ -1,6 +1,7 @@
 // Reading profiles in the shapes the app already knows (supabaseApi.ts ProfileRow and member cards), with the same
 // rules as Supabase: profiles are public, demo people only while demo content is on, trashed members hidden from
 // everyone but themselves, and a location only for signed-in people the member lets see it (profile_locations).
+import { foundingMembersAmong, isFoundingMemberRow } from './modules/foundingMember.js';
 
 const BOOL = ['open_to_collaborate', 'show_avatar', 'is_ai', 'ai_tag', 'is_demo'];
 const JSONS = ['avatar', 'banner', 'onboarding_done', 'onboarding_skipped', 'links', 'portfolio', 'layout', 'skills', 'card_order'];
@@ -67,6 +68,8 @@ export async function loadProfileRow(env, actor, id) {
   row.profile_roles = (await rolesOf(env, [id])).get(id);
   const self = actor.signedIn && actor.id === r.id;
   const staff = actor.role === 'moderator' || actor.role === 'super_admin';
+  // The Founding Member badge (founding_member_badge): part of the full profile, like the join year it comes from.
+  if (await isFoundingMemberRow(env, r)) row.founding_member = true;
   if (self || (actor.signedIn && staff)) return row;
   if (!(await seesFullProfile(env, actor, r.id))) return Object.fromEntries(CARD_FIELDS.map((k) => [k, row[k]]));
   for (const k of OWN_FIELDS) delete row[k];
@@ -124,7 +127,8 @@ export async function memberCard(env, actor, p, roles) {
     .bind(p.id, since).first();
   // Stricter than Supabase's member_card, which showed the location even when its owner had hidden it.
   return { ...card, location: await locationFor(env, actor, p), pronouns: p.pronouns, open_to_collaborate: p.open_to_collaborate === 1, created_at: p.created_at,
-    availability: p.availability, skills: JSON.parse(p.skills || '[]'), active_score: score?.n ?? 0 };
+    availability: p.availability, skills: JSON.parse(p.skills || '[]'), active_score: score?.n ?? 0,
+    ...((await isFoundingMemberRow(env, p)) ? { founding_member: true } : {}) };
 }
 
 /**
@@ -153,6 +157,8 @@ export async function memberCards(env, actor, people, rolesById) {
     for (const r of act.results) scores.set(r.author_id, r.n);
   }
   const staff = actor.role === 'moderator' || actor.role === 'super_admin';
+  // The Founding Member badge (founding_member_badge): empty while its switch is off.
+  const founding = await foundingMembersAmong(env, people);
   // locationFor, from the hidden set.
   const location = (p) => {
     if (!actor.signedIn) return '';
@@ -164,6 +170,7 @@ export async function memberCards(env, actor, people, rolesById) {
       is_ai: p.is_ai === 1, ai_tag: p.ai_tag === 1, is_demo: p.is_demo === 1, verified: verified.has(p.id), profile_roles: rolesById.get(p.id) };
     if (!(actor.signedIn || publicIds.has(p.id))) return card;
     return { ...card, location: location(p), pronouns: p.pronouns, open_to_collaborate: p.open_to_collaborate === 1, created_at: p.created_at,
-      availability: p.availability, skills: JSON.parse(p.skills || '[]'), active_score: scores.get(p.id) ?? 0 };
+      availability: p.availability, skills: JSON.parse(p.skills || '[]'), active_score: scores.get(p.id) ?? 0,
+      ...(founding.has(p.id) ? { founding_member: true } : {}) };
   });
 }

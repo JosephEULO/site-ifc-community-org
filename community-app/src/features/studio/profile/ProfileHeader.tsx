@@ -13,6 +13,7 @@ import { profileCategory, rankedRoleLabels } from '@/core/taxonomy';
 import type { Member } from '@/core/types';
 import { AiBadge, Icon, showsAiTag } from '@/design-system';
 import { AmbassadorBadge } from '@/features/billing/AmbassadorBadge';
+import { FoundingMemberBadge } from '@/features/badges/FoundingMemberBadge';
 import { InviteFriendsButton } from '@/features/billing/InviteFriendsButton';
 import { MessageButton } from '@/features/collab/MessageButton';
 import { HeroBanner } from '@/features/hero/HeroBanner';
@@ -106,6 +107,7 @@ export function ProfileHeader({ member, isOwner, canEditProfile, picturesTo, sup
               {primaryPill && <Pill tone="gold" className="px-3.5 py-1 text-sm">{primaryPill}</Pill>}
               {member.platformRole === 'moderator' && <Pill tone="neutral">{t('Header.moderator')}</Pill>}
               <AmbassadorBadge memberId={member.id} />
+              <FoundingMemberBadge member={member} />
             </div>
             {ranked.length > 0 && <p className="text-lg text-text"><span className="sr-only">{t('Header.roles')}</span>{ranked.map((r) => r.label).join(' • ')}</p>}
             <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-sm text-text/85">

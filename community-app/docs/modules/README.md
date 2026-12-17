@@ -433,3 +433,18 @@ A feature under **Profiles and accounts** (a core area, so it has no gate) in th
   - `cloudflare/data/test/copy-invite-link.test.mjs`;
   - `src/features/billing/copyInviteLink.test.tsx`;
   - `src/core/billing/cloudflareBilling.test.ts` (the check).
+
+## Founding Member badge (`founding_member_badge`)
+
+A feature under **Profiles and accounts** (a core area, so it has no gate) in the **People** group. It starts **off**: it is in `MODULES_OFF_BY_DEFAULT`, the catalog has `defaultOn: false`, migration `0052_founding_member_badge.sql` seeds its row as off, and the data service reads a missing row as off. The welcome email promises Founding Members a badge on their profile; the owner chose the badge only for now (Dec 2026). **Studio-level benefits are not part of this** and are deferred.
+
+- **Who.** A member whose account was created before `2027-01-01T05:00:00Z` (midnight in New York on Jan 1, 2027) is a Founding Member. It is worked out from `profiles.created_at` each time it is read (`cloudflare/data/src/modules/foundingMember.js`, the same rule in `src/core/foundingMember/rule.ts`); no flag is stored and nothing is backfilled. AI accounts never are.
+- **By hand.** The Super Admin can make anyone a Founding Member, or take it from anyone, from the Staff menu on their member card (`POST /admin/founding-member { member, status }`, `status` is `granted`, `revoked`, or `auto` to go back to the join date). Exceptions live in `founding_member_overrides`. Every change is in the Audit log (`founding_member_grant`, `founding_member_revoke`, `founding_member_reset`, with before and after). It works while the switch is off, so the list can be ready before it goes on. Moderators and members are refused, and View as is refused.
+- **Where it shows.** A gold (`#fcc01a`) "Founding Member" pill beside the name on the profile (profile page, banner v2 and the Studio profile header), and a small gold medal beside the name on member cards (`FoundingMemberBadge.tsx`). The data service sends `founding_member: true` only on full profiles and full member cards (not on the card-only view a visitor gets), like the join date it comes from.
+- **Off.** Nobody carries it anywhere: the data service leaves the field out, and the app checks the switch too.
+- **Supabase** has no Founding Member data: the badge never shows there and grant/revoke is refused.
+- **Preview.** Preview members have only a join year, so a year up to 2026 counts as before the cutoff.
+- **Tests:**
+  - `cloudflare/data/test/founding-member-badge.test.mjs` (switch off and on, the cutoff boundary, grant, revoke and reset audited, who may set it);
+  - `src/core/foundingMember/foundingMember.test.ts` (registration in both Super Admin areas, the rule);
+  - `src/features/badges/foundingMember.ui.test.tsx` (profile and member cards on and off, a 2027 member, grant and revoke from the Staff menu with their audit lines).

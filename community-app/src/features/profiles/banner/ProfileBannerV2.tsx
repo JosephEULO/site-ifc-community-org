@@ -36,6 +36,7 @@ import { PictureEditorDialog } from '@/features/media/PictureEditor';
 import { useRefreshAfterPicture } from '@/features/media/usePictureSaver';
 import { AdjustDialog, type AdjustPart } from './AdjustDialog';
 import { BadgePills, BadgeSheet, useBadgeName } from './BannerBadges';
+import { FoundingMemberBadge } from '@/features/badges/FoundingMemberBadge';
 import { BannerLinks, bannerLinks } from './BannerLinks';
 import { MemberCardPreview } from './MemberCardPreview';
 import { MemberSinceDialog } from './MemberSince';
@@ -239,6 +240,7 @@ export function ProfileBannerV2({ member, isOwner, actions, compactActions, menu
         <h1 className="mt-2.5 break-words font-display text-[30px] font-semibold leading-[1.05]">
           {member.displayName}{showsAiTag(member) && <AiBadge className="ms-2 align-middle text-xs" />}
         </h1>
+        <FoundingMemberBadge member={member} className="mt-2 self-start" />
         {badges.featured && <div className="mt-2"><BadgePills badges={badges} onOpen={() => setOpen('badges')} compact /></div>}
         {roles.length > 0 && <p className="mt-2 truncate text-[15px]" data-banner-roles>{roleLinks}</p>}
         <p className="mt-1 text-[13px] leading-[1.4] text-muted">
@@ -282,6 +284,7 @@ export function ProfileBannerV2({ member, isOwner, actions, compactActions, menu
               {member.displayName}{showsAiTag(member) && <AiBadge className="ms-2 align-middle text-xs" />}
             </h1>
             <BadgePills badges={badges} onOpen={() => setOpen('badges')} />
+            <FoundingMemberBadge member={member} />
           </div>
           {roles.length > 0 && <p className="text-[15px] sm:text-base" data-banner-roles>{roleLinks}</p>}
           <div className="flex flex-wrap gap-x-3.5 gap-y-1.5 text-sm text-muted sm:text-[#E2E8F0]">

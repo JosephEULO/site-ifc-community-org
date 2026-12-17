@@ -61,5 +61,12 @@
     "whatLevel": "Por hacer crecer el Collective: personas que se hicieron miembros porque las invitaste.",
     "keep": "Se queda contigo una vez ganada, y cada nivel se conserva al subir.",
     "keepTheirs": "Se conserva una vez ganada."
+  },
+  "founding": {
+    "label": "Miembro Fundador",
+    "about": "Se unió a Indie Film Collective antes de 2027",
+    "grant": "Hacer Miembro Fundador",
+    "revoke": "Quitar Miembro Fundador",
+    "failed": "No ha funcionado. Inténtalo de nuevo."
   }
 }
