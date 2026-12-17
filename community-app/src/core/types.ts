@@ -145,6 +145,8 @@ export interface Member {
   aiTagOff?: boolean;
   /** The Members page (Joey, 2026-11-16): a check only staff give. */
   verified?: boolean;
+  /** The Founding Member badge (founding_member_badge): sent only while its switch is on, on full profiles. */
+  foundingMember?: boolean;
   /** Whether they're looking for work, set by the member themselves. Unset until they choose. */
   availability?: MemberAvailability;
   /** Posts and comments in the last 30 days, for "Most active" on the Members page. */

@@ -61,5 +61,12 @@
     "whatLevel": "For growing the Collective: people who became members because you invited them.",
     "keep": "It stays once it’s yours, and each level is kept as you go higher.",
     "keepTheirs": "It stays once earned."
+  },
+  "founding": {
+    "label": "Founding Member",
+    "about": "Joined the Indie Film Collective before 2027",
+    "grant": "Make Founding Member",
+    "revoke": "Remove Founding Member",
+    "failed": "That didn’t work. Try again."
   }
 }

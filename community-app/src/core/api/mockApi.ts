@@ -197,6 +197,7 @@ export async function getSpace(claimed: Viewer, slug: string): Promise<SpaceDeta
 }
 
 import { directoryStatsMin, locationPlace, withDirectory } from '../directory/mockDirectoryStore';
+import { withFounding } from '../foundingMember/mockFoundingStore';
 
 export interface MemberFilters {
   query?: string;
@@ -257,7 +258,7 @@ export function getMembers(filters: MemberFilters = {}, claimed?: Viewer): Promi
   const active = new Map<string, number>();
   const bump = (id: string, at: string) => { if (at >= since) active.set(id, (active.get(id) ?? 0) + 1); };
   for (const p of postStore.all()) { bump(p.authorId, p.createdAt); for (const c of p.comments) bump(c.authorId, c.createdAt); }
-  return delay(scored.map((x) => withDirectory(x.m.cardOnly ? x.m : { ...x.m, activeScore: active.get(x.m.id) ?? 0 })));
+  return delay(scored.map((x) => withFounding(withDirectory(x.m.cardOnly ? x.m : { ...x.m, activeScore: active.get(x.m.id) ?? 0 }))));
 }
 
 export function getMember(handle: string): Promise<Member | null> {
@@ -328,7 +329,7 @@ export function getProfilePage(claimed: Viewer, handle: string): Promise<Profile
   const member = store.byHandle(handle.toLowerCase().replace(/^@/, ''));
   if (!member || member.deletedAt) return delay(null);
   const full = Boolean(viewer.member) || profileIsPublic(member.id);
-  return delay({ member: full ? withRoomFlag(member) : profileCard(member), full, membersOnly: !profileIsPublic(member.id) });
+  return delay({ member: full ? withFounding(withRoomFlag(member)) : profileCard(member), full, membersOnly: !profileIsPublic(member.id) });
 }
 
 /**

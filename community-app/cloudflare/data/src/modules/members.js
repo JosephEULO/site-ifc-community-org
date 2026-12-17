@@ -1,6 +1,7 @@
 // Accounts, profiles, onboarding steps, settings and the member list: piece 1 of moving the app to Cloudflare.
 // Each route stands in for the Supabase function or table read named next to it, with the same rules and words.
 import { anyone, member } from '../policies.js';
+import { isFoundingMemberRow } from './foundingMember.js';
 import { autoPlace } from './chapters.js';
 import { forgetFilmStatements } from './films.js';
 import { forgetLiveStatements } from './live.js';
@@ -233,7 +234,9 @@ async function profilePage({ env, actor, params }) {
     // Room moderators' profiles are protected from other staff, so the app can hide Edit for them (Joey, Nov 27).
     moderates_room: Boolean(await env.DB.prepare('select 1 from space_moderators where profile_id = ?1 limit 1').bind(p.id).first()),
     // Profile banner v2 (migrations/0038): the crop and overlay, and the badges the banner may show.
-    banner_look: lookJson(p), banner_badges: await bannerBadgesJson(env, p.id, p.featured_badge) } : card;
+    banner_look: lookJson(p), banner_badges: await bannerBadgesJson(env, p.id, p.featured_badge),
+    // The Founding Member badge (founding_member_badge): only while its switch is on.
+    ...((await isFoundingMemberRow(env, p)) ? { founding_member: true } : {}) } : card;
   return json({ full, membersOnly: !(await profileIsPublic(env, p.id)), profile });
 }
 

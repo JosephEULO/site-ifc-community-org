@@ -16,3 +16,4 @@ Populate from code inspection; proposed entries must be labeled Proposed. Status
 
 ## Revisions
 - [ISO 8601 timestamp with timezone | platform | agent | task | change | evidence]
+- [2026-12-17T15:55:14-05:00 | Claude Code (cloud) | Claude | FOUNDING-MEMBER-BADGE-001 | Proposed: feature switch founding_member_badge under core_profiles (no gate); source community-app/cloudflare/data/src/modules/foundingMember.js, community-app/src/core/foundingMember/, community-app/src/features/badges/FoundingMemberBadge.tsx; owns table founding_member_overrides; interface POST /admin/founding-member (Super Admin) and optional founding_member field on full profiles and member cards | tests: cloudflare/data/test/founding-member-badge.test.mjs, src/core/foundingMember/foundingMember.test.ts, src/features/badges/foundingMember.ui.test.tsx]

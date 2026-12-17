@@ -61,6 +61,8 @@ export interface ProfileRow {
   card_order?: unknown;
   skills?: unknown;
   verified?: boolean; availability?: MemberAvailability | null; active_score?: number;
+  /** The Cloudflare data service only: a Founding Member, while the founding_member_badge switch is on. */
+  founding_member?: boolean;
   portfolio?: Record<string, { id: string; values: Record<string, string> }[]>;
   profile_roles?: { role_id: string; rank: 1 | 2 | 3; display_label: string | null }[];
 }
@@ -143,6 +145,7 @@ export function toMember(r: ProfileRow | ProfileCardRow): Member {
     ...(r.is_ai ? { isAi: true, ...(r.ai_tag === false ? { aiTagOff: true } : {}) } : {}),
     ...(r.is_demo ? { isDemo: true } : {}),
     ...(r.verified ? { verified: true } : {}),
+    ...(r.founding_member === true ? { foundingMember: true } : {}),
     ...(r.availability ? { availability: r.availability } : {}),
     ...(typeof r.active_score === 'number' ? { activeScore: r.active_score } : {}),
     ...(typeof r.member_since_year === 'number' ? { memberSinceYear: r.member_since_year } : {}),

@@ -685,6 +685,18 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": null
     },
     {
+      "id": "founding_member_badge",
+      "label": "Founding Member badge",
+      "description": "A gold “Founding Member” badge beside the name on the profile and on member cards, for everyone whose account was created before midnight in New York on January 1, 2027 (the join date decides; nothing is stored). The Super Admin can make anyone a Founding Member, or take it away, from the Staff menu on their member card; every change is in the Audit log. Only the badge: no Studio-level benefits come with it. Off: nobody shows it anywhere. Starts off.",
+      "group": "people",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-FOUNDING-MEMBER-BADGE",
+      "parent": "core_profiles",
+      "gate": null
+    },
+    {
       "id": "view_as",
       "label": "View as a member level",
       "description": "Adds “View as” to the menu under your photo, for Super Admins only: pick Community Member, Emerging Storyteller, Talent, Filmmaker or Studio and the site shows itself exactly as a member of that level sees it, with no admin links or buttons. A gold bar at the top of every page says which level you’re viewing as, with an Exit button. It’s look-only: every change is refused until you exit. It lasts across pages and reloads until you exit or sign out. Starts off.",

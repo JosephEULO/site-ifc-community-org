@@ -17,6 +17,7 @@ import { useViewer } from '@/core/auth/useViewer';
 import { categoryText, profileCategory } from '@/core/taxonomy';
 import { useT } from '@/core/i18n';
 import { AmbassadorBadge } from '@/features/billing/AmbassadorBadge';
+import { FoundingMemberBadge } from '@/features/badges/FoundingMemberBadge';
 import { AiBadge, showsAiTag, Avatar, ButtonLink, Card, EmptyState, Pill, Skeleton, RoleLine, Still } from '@/design-system';
 import { MessageButton } from '../collab/MessageButton';
 import type { Member } from '@/core/types';
@@ -89,6 +90,7 @@ export function ProfilePage() {
           <div className={clsx('flex flex-wrap items-center gap-3 self-start', showAvatar && 'sm:pt-[4.5rem]')}>
             {member.platformRole === 'moderator' && <Pill tone="tungsten">{t('common:moderator')}</Pill>}
             <AmbassadorBadge memberId={member.id} />
+            <FoundingMemberBadge member={member} />
             {member.openToCollaborate && <Pill tone="tungsten">{t('openToCollaborate')}</Pill>}
             {isOwner && <ButtonLink to="/me/edit" variant="secondary">{t('ProfilePage.editProfile')}</ButtonLink>}
             {isOwner && <InviteFriendsButton />}

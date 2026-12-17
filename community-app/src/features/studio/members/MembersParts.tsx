@@ -12,6 +12,7 @@ import { useViewer } from '@/core/auth/useViewer';
 import { useLiveFor } from '@/core/live/status';
 import type { NearbyMember } from '@/core/community';
 import { removeSpotlight, saveSpotlight, saveStatsMin, setVerified, toggleSavedMember, type SpotlightPick } from '@/core/directory';
+import { setFoundingMember } from '@/core/foundingMember';
 import { canModerate, isSuperAdmin } from '@/core/permissions';
 import { rankedRoleLabels } from '@/core/taxonomy';
 import { shortRoleTitle } from '@/core/taxonomy/shortTitles';
@@ -21,6 +22,7 @@ import { Icon, inputClass, QuietBoundary } from '@/design-system';
 import { useOnline } from '@/features/community/OnlinePresence';
 import { isModuleOn } from '@/core/api';
 import { MemberPhoto, MiniIcon, plainText } from '../discover/bits';
+import { FoundingMemberBadge } from '@/features/badges/FoundingMemberBadge';
 import { outlineButton, SectionTitle, smallOutline, StudioCard } from '../kit';
 import { fmtNumber, t as tr, useT } from '@/core/i18n';
 
@@ -157,6 +159,10 @@ function StaffMenu({ member, inSpotlight }: { member: Member; inSpotlight: boole
   };
   const verify = useMutation({ mutationFn: () => setVerified(viewer, member.id, !member.verified), onSuccess: after });
   const spot = useMutation({ mutationFn: () => (inSpotlight ? removeSpotlight(viewer, member.id) : saveSpotlight(viewer, member.id, '')), onSuccess: after });
+  // The Founding Member badge (founding_member_badge): the Super Admin grants or revokes it by hand; the change is audited.
+  const { t: tb } = useT('badges');
+  const founding = useMutation({ mutationFn: () => setFoundingMember(viewer, member.id, member.foundingMember ? 'revoked' : 'granted'), onSuccess: after });
+  const canSetFounding = isSuperAdmin(viewer) && isModuleOn('founding_member_badge') && !member.cardOnly;
   if (!canModerate(viewer) || member.isAi) return null;
   return (
     <details className="w-full text-xs">
@@ -168,6 +174,11 @@ function StaffMenu({ member, inSpotlight }: { member: Member; inSpotlight: boole
         <button type="button" className={smallOutline} disabled={spot.isPending} onClick={() => spot.mutate()}>
           {inSpotlight ? t('Parts.unspotlight') : t('Parts.spotlight')}<span className="sr-only">: {member.displayName}</span>
         </button>
+        {canSetFounding && (
+          <button type="button" className={smallOutline} disabled={founding.isPending} onClick={() => founding.mutate()}>
+            {member.foundingMember ? tb('founding.revoke') : tb('founding.grant')}<span className="sr-only">: {member.displayName}</span>
+          </button>
+        )}
       </div>
       {error && <p role="alert" className="mt-1 text-danger">{error}</p>}
     </details>
@@ -263,7 +274,7 @@ function MemberCardInner({ member, saved, inSpotlight, layout, roleTo, footer }:
             {live && <WatchLiveBadge member={member} sessionId={live.id} title={live.title} className="-bottom-5 left-1/2 -translate-x-1/2" />}
           </span>
           <div className="min-w-[12rem] flex-1 basis-56" data-testid="member-list-text">
-            <h3 className="flex items-center gap-1.5 text-lg font-medium leading-tight"><span className="min-w-0 break-words">{member.displayName}</span>{member.verified && <VerifiedCheck />}</h3>
+            <h3 className="flex items-center gap-1.5 text-lg font-medium leading-tight"><span className="min-w-0 break-words">{member.displayName}</span>{member.verified && <VerifiedCheck />}<FoundingMemberBadge member={member} variant="mark" /></h3>
             {roleLine}
             {cityLine}
             <div className="mt-1 flex flex-wrap items-center gap-2"><OnlinePill id={member.id} />{member.availability && <span className="text-xs text-success">{availabilityText(member.availability)}</span>}</div>
@@ -285,7 +296,7 @@ function MemberCardInner({ member, saved, inSpotlight, layout, roleTo, footer }:
         <span className="absolute end-2 top-2"><SaveButton member={member} saved={saved} /></span>
       </div>
       <div className="flex flex-1 flex-col items-center gap-1.5 p-3 text-center">
-        <h3 className="flex max-w-full items-center gap-1.5 text-lg font-medium leading-tight"><span className="min-w-0 break-words">{member.displayName}</span>{member.verified && <VerifiedCheck />}</h3>
+        <h3 className="flex max-w-full items-center gap-1.5 text-lg font-medium leading-tight"><span className="min-w-0 break-words">{member.displayName}</span>{member.verified && <VerifiedCheck />}<FoundingMemberBadge member={member} variant="mark" /></h3>
         {(role || where) && (
           <div className="flex w-full flex-col items-center leading-snug">
             {roleLine}
@@ -378,7 +389,7 @@ export function MemberSpotlight({ picks, members }: { picks: SpotlightPick[]; me
       <div className="flex gap-4" aria-live="polite">
         <MemberPhoto member={m} to={`/members/${m.handle}`} className="aspect-[4/5] w-28 shrink-0 self-start rounded-lg" initialsClass="text-3xl" dot="inside" />
         <div className="flex min-w-0 flex-col gap-1">
-          <h3 className="flex items-center gap-1.5 text-lg font-medium leading-tight"><span className="min-w-0 break-words">{m.displayName}</span>{m.verified && <VerifiedCheck />}</h3>
+          <h3 className="flex items-center gap-1.5 text-lg font-medium leading-tight"><span className="min-w-0 break-words">{m.displayName}</span>{m.verified && <VerifiedCheck />}<FoundingMemberBadge member={m} variant="mark" /></h3>
           {primaryRole(m) && <p className="text-sm text-text/85">{primaryRole(m)}</p>}
           {/* About 4 lines; View profile has the rest (Joey, 2026-11-16: the long bios stretched this card). */}
           {line && <p className="line-clamp-4 break-words text-sm text-text/85">{line}</p>}

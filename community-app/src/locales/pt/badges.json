@@ -61,5 +61,12 @@
     "whatLevel": "Por fazer o Collective crescer: pessoas que viraram membros porque você as convidou.",
     "keep": "Fica com você depois de conquistado, e cada nível é mantido ao subir.",
     "keepTheirs": "Fica depois de conquistado."
+  },
+  "founding": {
+    "label": "Membro Fundador",
+    "about": "Entrou no Indie Film Collective antes de 2027",
+    "grant": "Tornar Membro Fundador",
+    "revoke": "Remover Membro Fundador",
+    "failed": "Não funcionou. Tente de novo."
   }
 }
