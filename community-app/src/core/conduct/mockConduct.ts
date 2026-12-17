@@ -4,10 +4,11 @@
  */
 import conductSource from '@/legal/code-of-conduct.md?raw';
 import { adminStore } from '../api/adminStore';
-import { buildViewer, demoOnboardingFinished } from '../api/mockApi';
+import { buildViewer } from '../api/mockApi';
 import { store } from '../api/store';
 import { versionOf } from '../legal';
 import { isSuperAdmin } from '../permissions';
+import { profileComplete } from '../profileRequired';
 import type { WriteResult } from '../profile/schema';
 import type { Viewer } from '../types';
 
@@ -65,7 +66,7 @@ export function getWelcomeFunnel(claimed: Viewer): Promise<WelcomeFunnel | null>
     funnel: {
       signedUp: people.length,
       agreedCurrent: people.filter((m) => agreements[m.id]?.[VERSION]).length,
-      completedProfile: people.filter((m) => demoOnboardingFinished(m.id)).length,
+      completedProfile: people.filter((m) => profileComplete(m)).length,
       finishedTour: null,
     },
   });

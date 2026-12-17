@@ -15,6 +15,7 @@ const migrationText = (file: string) => readFileSync(resolve(process.cwd(), 'clo
 const workerCatalog = () => readFileSync(resolve(process.cwd(), 'cloudflare/data/src/moduleCatalog.js'), 'utf8');
 const SWITCHES = [
   { id: 'code_of_conduct', group: 'signin', gate: null, migration: '0053_code_of_conduct.sql' },
+  { id: 'profile_required', group: 'you', gate: null, migration: '0054_profile_required.sql' },
 ] as const;
 
 describe.each(SWITCHES)('$id', ({ id, group, gate, migration }) => {

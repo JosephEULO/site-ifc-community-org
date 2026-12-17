@@ -852,6 +852,10 @@
     "code_of_conduct": {
       "label": "Code of Conduct agreement",
       "description": "Every signed-in member, new or existing, who hasn’t agreed to the current Community Code of Conduct is sent to read it first: the Dos and the Don’ts, a box to tick (“I’ve read the Code of Conduct and agree to follow it”) and an Agree button. Until they agree they can only read the Code and the policies, open Settings and Help, or sign out. The Code is also at /code-of-conduct, linked in the footer and on Help. Changing the Code’s version asks everyone to agree again. Admin, Welcome flow shows how many agreed to each version, and the welcome funnel (counts only). Off: nobody is asked. Starts off."
+    },
+    "profile_required": {
+      "label": "Required profile",
+      "description": "Profile setup can’t be skipped for the parts that matter: a photo, name and where you’re based, your roles, and a short bio (the cover image stays optional). Members, new and existing, missing any of these are sent to finish them before using the community (after agreeing to the Code of Conduct, when that’s on). Filling them in on the profile page counts too. Admin, Welcome flow counts members with a complete profile. Off: every setup step can be skipped, as before. Starts off."
     }
   },
   "spaceModules": {

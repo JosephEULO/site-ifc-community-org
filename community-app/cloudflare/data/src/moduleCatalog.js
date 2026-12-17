@@ -709,6 +709,18 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": null
     },
     {
+      "id": "profile_required",
+      "label": "Required profile",
+      "description": "Profile setup can’t be skipped for the parts that matter: a photo, name and where you’re based, your roles, and a short bio (the cover image stays optional). Members, new and existing, missing any of these are sent to finish them before using the community (after agreeing to the Code of Conduct, when that’s on). Filling them in on the profile page counts too. Admin, Welcome flow counts members with a complete profile. Off: every setup step can be skipped, as before. Starts off.",
+      "group": "you",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-PROFILE-REQUIRED",
+      "parent": "core_profiles",
+      "gate": null
+    },
+    {
       "id": "view_as",
       "label": "View as a member level",
       "description": "Adds “View as” to the menu under your photo, for Super Admins only: pick Community Member, Emerging Storyteller, Talent, Filmmaker or Studio and the site shows itself exactly as a member of that level sees it, with no admin links or buttons. A gold bar at the top of every page says which level you’re viewing as, with an Exit button. It’s look-only: every change is refused until you exit. It lasts across pages and reloads until you exit or sign out. Starts off.",

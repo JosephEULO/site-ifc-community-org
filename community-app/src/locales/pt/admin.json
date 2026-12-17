@@ -852,6 +852,10 @@
     "code_of_conduct": {
       "label": "Aceite do Código de Conduta",
       "description": "Todo membro conectado, novo ou antigo, que não aceitou o Código de Conduta atual é levado a lê-lo primeiro: o que fazer e o que não fazer, uma caixa para marcar (“Li o Código de Conduta e concordo em segui-lo”) e um botão Aceito. Até aceitar, só pode ler o Código e as políticas, abrir Configurações e Ajuda, ou sair. O Código também está em /code-of-conduct, com link no rodapé e na Ajuda. Mudar a versão do Código pede que todos aceitem de novo. Admin, Fluxo de boas-vindas mostra quantos aceitaram cada versão e o funil de boas-vindas (só números). Desligado: ninguém é convidado. Começa desligado."
+    },
+    "profile_required": {
+      "label": "Perfil obrigatório",
+      "description": "As partes importantes da configuração do perfil não podem ser puladas: uma foto, nome e onde você mora, suas funções e uma bio curta (a imagem de capa continua opcional). Membros, novos ou antigos, sem alguma delas são levados a completá-la antes de usar a comunidade (depois de aceitar o Código de Conduta, quando ele estiver ligado). Preencher na página do perfil também conta. Admin, Fluxo de boas-vindas conta os membros com o perfil completo. Desligado: qualquer etapa pode ser pulada, como antes. Começa desligado."
     }
   },
   "spaceModules": {

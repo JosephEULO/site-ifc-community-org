@@ -2611,8 +2611,6 @@ function saveOnboarding() {
 function onboardingOf(memberId: string): OnboardingState {
   return onboardingByMember.get(memberId) ?? { done: ['photo', 'cover', 'basics', 'roles', 'bio'], skipped: [], finishedAt: `${store.byId(memberId)?.joinedYear ?? 2026}-01-01T00:00:00.000Z` };
 }
-/** Whether a preview member has finished setup (the Super Admin's welcome funnel counts these). */
-export const demoOnboardingFinished = (memberId: string): boolean => Boolean(onboardingOf(memberId).finishedAt);
 
 /** Forget every setup in progress (between tests). */
 export function resetDemoOnboarding() {
@@ -2671,6 +2669,8 @@ export function saveOnboardingStep<S extends OnboardingStep>(claimed: Viewer, st
   if (!member) return delay({ ok: false, errors: ['Sign in to set up your profile.'] });
   const o = { ...onboardingOf(member.id) };
   if (data === null) {
+    // Required profile (profile_required): the photo, name and place, roles and bio can't be skipped while it's on.
+    if (adminStore.isModuleOn('profile_required') && step !== 'cover') return delay({ ok: false, errors: ['This step is required to join the community. Fill it in to continue.'] });
     if (!o.done.includes(step)) o.skipped = [...o.skipped.filter((s) => s !== step), step];
   } else {
     let next: Member = member;

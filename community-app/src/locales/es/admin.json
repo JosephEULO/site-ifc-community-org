@@ -852,6 +852,10 @@
     "code_of_conduct": {
       "label": "Aceptación del Código de Conducta",
       "description": "Todo miembro con sesión iniciada, nuevo o existente, que no haya aceptado el Código de Conducta vigente debe leerlo primero: lo que sí y lo que no, una casilla para marcar (“He leído el Código de Conducta y acepto cumplirlo”) y un botón Acepto. Hasta que acepte, solo puede leer el Código y las políticas, abrir Ajustes y Ayuda, o cerrar sesión. El Código también está en /code-of-conduct, enlazado en el pie de página y en Ayuda. Cambiar la versión del Código pide a todos que lo acepten de nuevo. Admin, Flujo de bienvenida muestra cuántos aceptaron cada versión y el embudo de bienvenida (solo cifras). Apagado: no se pide a nadie. Empieza apagado."
+    },
+    "profile_required": {
+      "label": "Perfil obligatorio",
+      "description": "No se pueden omitir las partes importantes de la configuración del perfil: una foto, el nombre y dónde vives, tus roles y una biografía breve (la imagen de portada sigue siendo opcional). Los miembros, nuevos o existentes, a los que les falte alguna de ellas deben completarla antes de usar la comunidad (después de aceptar el Código de Conducta, si está activado). Completarlas en la página del perfil también cuenta. Admin, Flujo de bienvenida cuenta los miembros con el perfil completo. Apagado: se puede omitir cualquier paso, como antes. Empieza apagado."
     }
   },
   "spaceModules": {

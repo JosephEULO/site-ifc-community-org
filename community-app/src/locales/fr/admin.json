@@ -852,6 +852,10 @@
     "code_of_conduct": {
       "label": "Acceptation du Code de conduite",
       "description": "Chaque membre connecté, nouveau ou existant, qui n’a pas accepté le Code de conduite en vigueur doit d’abord le lire : ce qu’il faut faire et ne pas faire, une case à cocher (« J’ai lu le Code de conduite et j’accepte de le respecter ») et un bouton J’accepte. Tant qu’il n’a pas accepté, il peut seulement lire le Code et les politiques, ouvrir Paramètres et Aide, ou se déconnecter. Le Code est aussi sur /code-of-conduct, avec un lien en pied de page et dans l’Aide. Changer la version du Code demande à tout le monde de l’accepter à nouveau. Admin, Parcours d’accueil montre combien l’ont accepté pour chaque version et l’entonnoir d’accueil (chiffres seulement). Désactivé : personne n’est sollicité. Désactivé au départ."
+    },
+    "profile_required": {
+      "label": "Profil obligatoire",
+      "description": "Les parties importantes de la configuration du profil ne peuvent plus être passées : une photo, le nom et la ville, vos rôles et une courte bio (l’image de couverture reste facultative). Les membres, nouveaux ou existants, à qui il en manque une doivent la compléter avant d’utiliser la communauté (après avoir accepté le Code de conduite, s’il est activé). Les remplir sur la page du profil compte aussi. Admin, Parcours d’accueil compte les membres au profil complet. Désactivé : chaque étape peut être passée, comme avant. Désactivé au départ."
     }
   },
   "spaceModules": {

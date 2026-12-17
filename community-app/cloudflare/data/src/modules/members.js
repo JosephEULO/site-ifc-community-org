@@ -2,6 +2,7 @@
 // Each route stands in for the Supabase function or table read named next to it, with the same rules and words.
 import { anyone, member } from '../policies.js';
 import { isFoundingMemberRow } from './foundingMember.js';
+import { REQUIRED_STEPS, profileRequiredOn } from './profileRequired.js';
 import { autoPlace } from './chapters.js';
 import { forgetFilmStatements } from './films.js';
 import { forgetLiveStatements } from './live.js';
@@ -319,6 +320,8 @@ async function saveOnboardingStep({ env, request, actor }) {
     let done = JSON.parse(p.onboarding_done); let skipped = JSON.parse(p.onboarding_skipped);
     const stmts = [];
     if (b.skip) {
+      // Required profile (profile_required): the photo, name and place, roles and bio can't be skipped while it's on.
+      if (REQUIRED_STEPS.includes(step) && (await profileRequiredOn(env))) return fail('This step is required to join the community. Fill it in to continue.');
       if (!done.includes(step)) skipped = [...skipped.filter((s) => s !== step), step];
     } else {
       if (d === null || typeof d !== 'object' || Array.isArray(d)) return fail('Nothing to save.');

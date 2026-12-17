@@ -6,10 +6,12 @@
 // missing row also reads as off. Agreeing is a member's own action, not an admin one, so it writes no audit line.
 //
 // GET /admin/welcome-funnel gives the Super Admin counts only, never names: agreements per version, and how far members
-// have come through the welcome steps (signed up, agreed to the current Code, finished their profile, finished the tour).
+// have come through the welcome steps (signed up, agreed to the current Code, has every required part of a profile
+// (profileRequired.js), finished the tour).
 import { member, superAdmin } from '../policies.js';
 import { json, readJson, nowIso } from '../http.js';
 import { gateOpen } from '../modules.js';
+import { PROFILE_COMPLETE_SQL } from './profileRequired.js';
 
 /** The version members agree to now. Change it together with the "Version:" line in src/legal/code-of-conduct.md. */
 export const CONDUCT_VERSION = '1';
@@ -67,7 +69,7 @@ async function funnel({ env }) {
       where p.deleted_at is null and coalesce(p.is_ai, 0) = 0 group by a.version order by a.version`).all(),
     env.DB.prepare(`select count(*) as n ${people}`).first(),
     env.DB.prepare(`select count(*) as n ${people} and exists (select 1 from conduct_agreements a where a.profile_id = p.id and a.version = ?1)`).bind(CONDUCT_VERSION).first(),
-    env.DB.prepare(`select count(*) as n ${people} and p.onboarding_finished_at is not null`).first(),
+    env.DB.prepare(`select count(*) as n ${people} and ${PROFILE_COMPLETE_SQL}`).first(),
   ]);
   // The guided tour arrives with its own module; until its table exists the step reads as not counted.
   const tour = await countOrNull(env, `select count(*) as n ${people} and exists (select 1 from member_tour t where t.profile_id = p.id and t.finished_at is not null)`);
