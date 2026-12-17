@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef } from 'react';
 import { addAttachments, attachmentKind, attachmentLink, ATTACHMENT_ACCEPT, MAX_ATTACHMENTS, uploadAttachment, type Attachment } from '@/core/feedback';
 import { useT } from '@/core/i18n';
 import type { Viewer } from '@/core/types';
@@ -6,18 +6,12 @@ import { Icon } from '@/design-system';
 import { labelClass } from '@/features/admin/AdminDialog';
 
 /**
- * Up to five screenshots and files for a bug report or an idea (owner, Dec 2026): images show a small preview, other
- * files their name. Checked here first (type, 10 MB, five at most); the media service and the data service check again.
+ * Up to five screenshots and files for a bug report or an idea (owner, Dec 2026), each listed by its name with a
+ * remove button. Checked here first (type, 10 MB, five at most); the media service and the data service check again.
  */
 export function AttachmentPicker({ files, onChange, onErrors, disabled }: { files: File[]; onChange: (f: File[]) => void; onErrors: (e: string[]) => void; disabled: boolean }) {
   const { t } = useT('feedback');
   const input = useRef<HTMLInputElement>(null);
-  const [previews, setPreviews] = useState<(string | null)[]>([]);
-  useEffect(() => {
-    const urls = files.map((f) => (attachmentKind(f)?.kind === 'image' ? URL.createObjectURL(f) : null));
-    setPreviews(urls);
-    return () => urls.forEach((u) => u && URL.revokeObjectURL(u));
-  }, [files]);
   const add = (picked: FileList | null) => {
     const { files: next, problems } = addAttachments(files, Array.from(picked ?? []));
     onChange(next);
@@ -32,7 +26,8 @@ export function AttachmentPicker({ files, onChange, onErrors, disabled }: { file
         <ul className="flex flex-col gap-2" aria-label={t('Attach.chosen')}>
           {files.map((f, i) => (
             <li key={`${f.name}-${i}`} className="flex min-w-0 items-center gap-3 border border-line p-2">
-              {previews[i] ? <img src={previews[i]!} alt="" className="size-12 shrink-0 border border-line object-cover" /> : <Icon name="resources" className="size-5 shrink-0 text-muted" />}
+              {/* Named, not previewed: a picked file's contents are never put back into the page. */}
+              <Icon name={attachmentKind(f)?.kind === 'image' ? 'image' : 'resources'} className="size-5 shrink-0 text-muted" />
               <span className="min-w-0 flex-1 truncate text-sm">{f.name}</span>
               <button type="button" aria-label={t('Attach.remove', { name: f.name })} onClick={() => onChange(files.filter((_, j) => j !== i))}
                 className="inline-flex size-9 shrink-0 items-center justify-center border border-line text-base leading-none hover:border-tungsten focus-visible:outline focus-visible:outline-2 focus-visible:outline-tungsten">×</button>
