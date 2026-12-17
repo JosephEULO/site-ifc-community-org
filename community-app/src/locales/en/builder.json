@@ -1,0 +1,102 @@
+{
+  "levels": {
+    "beta_tester": "Beta Tester",
+    "beta_builder": "Beta Builder",
+    "founding_builder": "Founding Builder"
+  },
+  "perks": {
+    "early_access": "early access to new features",
+    "builder_circle": "the Builders’ circle",
+    "roadmap_call": "a seat on the roadmap call"
+  },
+  "reasons": {
+    "bug_confirmed": "Bug confirmed",
+    "serious": "Serious bug",
+    "first_reporter": "First to report",
+    "helpful": "Helpful steps or screenshot",
+    "idea_planned": "Idea planned",
+    "idea_done": "Idea shipped",
+    "upvote": "Upvote on your idea",
+    "adjust": "Adjusted by the team"
+  },
+  "how": {
+    "bug_confirmed": "{{count}} points for each bug report the team confirms.",
+    "serious": "{{count}} more when the bug blocks you.",
+    "first_reporter": "{{count}} more for the original report.",
+    "helpful": "{{count}} more when your steps or screenshot help the team.",
+    "idea_planned": "{{count}} points when the team plans your idea.",
+    "idea_done": "{{count}} more when it ships.",
+    "upvote": "{{count}} point for each upvote from other members once the team has reviewed your idea, up to {{cap}} per idea.",
+    "zero": "Duplicates, spam, and reports or ideas that aren’t taken up earn nothing.",
+    "daily": "Up to {{count}} points a day.",
+    "levels": "Beta Tester at {{a}} points, Beta Builder at {{b}}, Founding Builder at {{c}}."
+  },
+  "Card": {
+    "title": "Beta Builder points",
+    "description": "Points for bug reports and ideas the team has reviewed. They’re counted only after the team looks at what you sent.",
+    "points_one": "{{count}} point",
+    "points_other": "{{count}} points",
+    "noLevel": "No level yet",
+    "progressLabel": "Progress to {{level}}",
+    "toNext_one": "{{count}} point to {{level}}",
+    "toNext_other": "{{count}} points to {{level}}",
+    "top": "You’ve reached the top level. Thank you!",
+    "countsLabel": "Your feedback",
+    "counts": {
+      "reportsSent": "Reports sent",
+      "confirmed": "Confirmed",
+      "fixed": "Fixed",
+      "ideasPlanned": "Ideas planned",
+      "ideasBuilt": "Ideas built"
+    },
+    "rewardsHeading": "Your rewards",
+    "reward": {
+      "badge": "{{level}} badge",
+      "perks": "{{level}}: {{perks}}",
+      "free_pending_one": "{{level}}: {{count}} day of free membership, waiting for the team’s approval",
+      "free_pending_other": "{{level}}: {{count}} days of free membership, waiting for the team’s approval",
+      "free_approved_one": "{{level}}: {{count}} day of free membership, approved",
+      "free_approved_other": "{{level}}: {{count}} days of free membership, approved",
+      "free_declined_one": "{{level}}: {{count}} day of free membership, not approved",
+      "free_declined_other": "{{level}}: {{count}} days of free membership, not approved",
+      "free_granted_one": "{{level}}: {{count}} day of free membership",
+      "free_granted_other": "{{level}}: {{count}} days of free membership"
+    },
+    "howHeading": "How points are earned",
+    "recentHeading": "Recent points",
+    "recentLine": "{{points}} · {{reason}}",
+    "showOnTop": "Show me on Top Builders",
+    "showOnTopHint": "Your name, points and level on the public list of top contributors."
+  },
+  "Top": {
+    "title": "Top Builders",
+    "intro": "Members whose feedback is shaping the community.",
+    "yours": "Your points",
+    "none": "No points yet. Report a bug or suggest a feature to be the first.",
+    "line_one": "{{count}} point · {{level}}",
+    "line_other": "{{count}} points · {{level}}"
+  },
+  "Admin": {
+    "notYours": "Only the Super Admin can see this.",
+    "intro": "Points come from feedback the team has reviewed. Adjust them with a reason; every change is in the Audit log.",
+    "pendingHeading": "Free membership time to decide",
+    "pendingNote": "Approving records your decision only. Apply the time by hand; billing is never changed from here.",
+    "noPending": "Nothing waiting.",
+    "pendingLine_one": "{{name}} reached {{level}}: {{count}} day of free membership",
+    "pendingLine_other": "{{name}} reached {{level}}: {{count}} days of free membership",
+    "note": "Note (optional)",
+    "approve": "Approve",
+    "decline": "Decline",
+    "approveFor": "Approve free time for {{name}}",
+    "declineFor": "Decline free time for {{name}}",
+    "boardHeading": "Leaderboard",
+    "noBoard": "No points yet.",
+    "boardLine_one": "{{count}} point · {{level}}",
+    "boardLine_other": "{{count}} points · {{level}}",
+    "hidden": "off Top Builders",
+    "adjustFor": "Adjust points for {{name}}",
+    "points": "Points (+/−)",
+    "reason": "Reason (required)",
+    "adjust": "Adjust"
+  }
+}

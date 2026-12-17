@@ -48,6 +48,9 @@ export function notificationText(n: AppNotification): string {
     case 'green_room_answer': return n.detail === 'accepted' ? t('greenRoomAccepted', { who }) : t('greenRoomDeclined', { who });
     case 'connection_request': return t('connectionRequest', { who });
     case 'connection_accepted': return t('connectionAccepted', { who });
+    case 'builder_points': return t('builderPoints');
+    case 'builder_level': return t(`builderLevel.${n.detail === 'beta_builder' || n.detail === 'founding_builder' ? n.detail : 'beta_tester'}`);
+    case 'builder_reward': return t(n.detail === 'approved' ? 'builderRewardApproved' : 'builderRewardDeclined');
     case 'feedback_update': return t(n.detail === 'idea_done' ? 'feedbackIdeaDone' : n.detail === 'idea_planned' ? 'feedbackIdeaPlanned' : 'feedbackBugFixed');
     case 'usage_alert': return n.detail ? t('usageAlertDetail', { detail: n.detail }) : t('usageAlert');
     case 'live_now': return n.space ? t('liveIn', { who, space: n.space.name }) : t('live', { who });

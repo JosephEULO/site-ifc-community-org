@@ -10,7 +10,8 @@ import { getMyMemberScore } from '../memberScore/mockMemberScore';
 import type { WriteResult } from '../profile/schema';
 import type { Viewer } from '../types';
 import { demoInviteRequests, demoReferrals } from '../billing/mockBilling';
-import { BADGE_IDS, FELLOW_NEEDS, isFellowBadge, type BadgeId, type MyBadge, type PinnedBadge } from './types';
+import { demoBuilderLevels } from '../builder/mockBuilder';
+import { BADGE_IDS, FELLOW_NEEDS, isBuilderBadge, isFellowBadge, type BadgeId, type MyBadge, type PinnedBadge } from './types';
 
 /** member id -> badge -> when it was earned and whether it's pinned. Earned badges are kept, as on the live site. */
 let kept = new Map<string, Map<BadgeId, { earnedAt: string; pinned: boolean }>>();
@@ -25,7 +26,7 @@ const shown = (id: BadgeId) => {
     case 'first_challenge_entry': return on('challenges');
     case 'first_event': return on('events');
     case 'luminary': return on('luminary_badge') && on('member_score');
-    default: return isFellowBadge(id) ? on('collective_fellow') : true;
+    default: return isFellowBadge(id) ? on('collective_fellow') : isBuilderBadge(id) ? on('beta_builder_scorecard') : true;
   }
 };
 const person = (id: string) => { const m = getMemberById(id); return Boolean(m && !m.isDemo && !m.isAi && !m.deletedAt); };
@@ -62,6 +63,8 @@ async function award(memberId: string) {
       found[id] = need.invited ? invited[need.invited - 1] ?? null : joined[(need.joined ?? 1) - 1] ?? null;
     }
   }
+  // Beta Builder levels: given by the scorecard (mockBuilder), as builder.js writes them into member_badges.
+  for (const { level, at } of demoBuilderLevels(memberId)) found[level] = at;
   for (const id of BADGE_IDS) { const at = found[id]; if (at && !mine.has(id)) mine.set(id, { earnedAt: at, pinned: false }); }
   kept.set(memberId, mine);
 }

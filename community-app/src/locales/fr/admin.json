@@ -23,7 +23,8 @@
       "rolecolors": "Couleurs des rôles",
       "networking": "Event Networking",
       "engagement": "Participation",
-      "welcome": "Parcours d’accueil"
+      "welcome": "Parcours d’accueil",
+      "builders": "Beta Builders"
     },
     "adminsOnly": "Réservé aux administrateurs",
     "adminsOnlyBody": "Cet espace est réservé au super-administrateur de la communauté.",
@@ -864,6 +865,10 @@
     "feature_suggestions": {
       "label": "Proposer une fonctionnalité",
       "description": "Un bouton Proposer une fonctionnalité dans le menu et dans Aide ouvre le tableau des idées : les membres publient une idée (quelle partie de la communauté, quoi et pourquoi, jusqu’à cinq captures et fichiers), voient celles de tous et votent pour celles des autres (pas les leurs). L’équipe fixe le statut de chaque idée (Nouvelle, À l’étude, Prévue, En cours, Réalisée, Non prévue) ou la marque comme doublon ou spam sur la page Retours, chaque fois dans le journal d’audit ; l’auteur est prévenu quand elle est prévue et quand elle sort. Désactivé : le tableau et le bouton sont masqués. Désactivé au départ."
+    },
+    "beta_builder_scorecard": {
+      "label": "Points Beta Builder",
+      "description": "Les membres gagnent des points Beta Builder uniquement pour des retours examinés par l’équipe : un bug confirmé (10 ; +15 s’il les bloque ; +5 pour le signalement d’origine, les doublons ne rapportent rien ; +3 quand l’équipe coche étapes ou capture utiles), une idée que l’équipe prévoit (10) et livre (+20), et +1 par vote d’un autre membre sur une idée examinée (10 au plus par idée). Au plus 50 points par jour. Chaque point est une entrée du registre qui peut être annulée ; changer un examen retire ses points. Niveaux : Beta Tester (25), Beta Builder (100), Founding Builder (250), chacun avec un badge et des avantages ; Beta Builder et Founding Builder gagnent aussi du temps d’adhésion gratuite, qui attend votre approbation dans Admin, Beta Builders, et ne modifie jamais la facturation seul. Les membres voient leur bilan dans Réglages et peuvent quitter la liste publique Top Builders. Vous voyez les points de tous, les ajustez avec un motif et approuvez ou refusez le temps gratuit ; tout est dans le journal d’audit. Désactivé au départ."
     }
   },
   "spaceModules": {

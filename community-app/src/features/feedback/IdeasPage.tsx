@@ -11,6 +11,7 @@ import { Errors, inputClass, labelClass } from '@/features/admin/AdminDialog';
 import { useAdminMutation } from '@/features/admin/useAdminMutation';
 import { ModuleGate } from '@/features/misc/ModuleGate';
 import { AttachmentList, AttachmentPicker, uploadAll } from './AttachmentPicker';
+import { TopBuilders } from '@/features/builder/TopBuilders';
 
 /**
  * Suggest a Feature (switch feature_suggestions, owner, Dec 2026): post an idea, see everyone's, and upvote other
@@ -36,6 +37,7 @@ export function IdeasPage() {
       <PageHeader eyebrow={t('Ideas.eyebrow')} title={t('Ideas.title')}>{t('Ideas.intro')}</PageHeader>
       <IdeaForm />
       <IdeaBoard />
+      <TopBuilders />
     </div>
   );
 }

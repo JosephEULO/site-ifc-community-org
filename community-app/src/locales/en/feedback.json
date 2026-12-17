@@ -125,6 +125,7 @@
       "duplicate": "Duplicate",
       "spam": "Spam"
     },
-    "clear": "Clear the mark"
+    "clear": "Clear the mark",
+    "helpful": "Helpful steps or screenshot (+3 Beta Builder points)"
   }
 }

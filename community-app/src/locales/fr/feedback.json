@@ -126,6 +126,7 @@
       "duplicate": "Doublon",
       "spam": "Spam"
     },
-    "clear": "Retirer la marque"
+    "clear": "Retirer la marque",
+    "helpful": "Étapes ou capture utiles (+3 points Beta Builder)"
   }
 }

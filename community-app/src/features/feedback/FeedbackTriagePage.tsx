@@ -10,6 +10,7 @@ import { Button, Card, EmptyState, PageHeader, Skeleton } from '@/design-system'
 import { Errors, inputClass } from '@/features/admin/AdminDialog';
 import { useAdminMutation } from '@/features/admin/useAdminMutation';
 import { AttachmentList } from './AttachmentPicker';
+import { scorecardOn } from '@/core/builder';
 
 const BUG_STATUSES = ['new', 'looking', 'fixed', 'closed'] as const;
 
@@ -54,8 +55,10 @@ function BugRow({ bug, all }: { bug: FeedbackBug; all: FeedbackBug[] }) {
   const { t } = useT('feedback');
   const { viewer } = useViewer();
   const [dupOf, setDupOf] = useState(bug.duplicateOf ?? '');
+  // Beta Builder points: the team's tick for helpful steps or a screenshot, sent with Confirmed.
+  const [helpful, setHelpful] = useState(false);
   const status = useAdminMutation((s: FeedbackBug['status']) => setTeamBugStatus(viewer, bug.id, s));
-  const triage = useAdminMutation((x: BugTriage) => triageBug(viewer, bug.id, x, x === 'duplicate' ? dupOf : null));
+  const triage = useAdminMutation((x: BugTriage) => triageBug(viewer, bug.id, x, x === 'duplicate' ? dupOf : null, x === 'confirmed' && helpful));
   const others = all.filter((b) => b.id !== bug.id);
   return (
     <li>
@@ -85,6 +88,11 @@ function BugRow({ bug, all }: { bug: FeedbackBug; all: FeedbackBug[] }) {
             </label>
           )}
         </div>
+        {scorecardOn() && (
+          <label className="inline-flex min-h-11 items-center gap-2 text-sm">
+            <input type="checkbox" checked={helpful} onChange={(e) => setHelpful(e.target.checked)} />{t('Triage.helpful')}
+          </label>
+        )}
         <div className="flex flex-wrap gap-2" role="group" aria-label={t('Triage.markAs')}>
           {BUG_TRIAGE.map((x) => (
             <Button key={x} type="button" variant={bug.triage === x ? 'primary' : 'secondary'} aria-pressed={bug.triage === x}

@@ -1,0 +1,111 @@
+{
+  "levels": {
+    "beta_tester": "Beta Tester",
+    "beta_builder": "Beta Builder",
+    "founding_builder": "Founding Builder"
+  },
+  "perks": {
+    "early_access": "acesso antecipado a novos recursos",
+    "builder_circle": "o círculo de Builders",
+    "roadmap_call": "um lugar na chamada do roadmap"
+  },
+  "reasons": {
+    "bug_confirmed": "Bug confirmado",
+    "serious": "Bug grave",
+    "first_reporter": "Primeiro a relatar",
+    "helpful": "Passos ou captura úteis",
+    "idea_planned": "Ideia planejada",
+    "idea_done": "Ideia lançada",
+    "upvote": "Voto na sua ideia",
+    "adjust": "Ajuste da equipe"
+  },
+  "how": {
+    "bug_confirmed": "{{count}} pontos por cada relato de bug que a equipe confirma.",
+    "serious": "{{count}} a mais quando o bug impede você.",
+    "first_reporter": "{{count}} a mais pelo relato original.",
+    "helpful": "{{count}} a mais quando seus passos ou sua captura ajudam a equipe.",
+    "idea_planned": "{{count}} pontos quando a equipe planeja sua ideia.",
+    "idea_done": "{{count}} a mais quando ela é lançada.",
+    "upvote": "{{count}} ponto por cada voto de outros membros depois que a equipe analisa sua ideia, até {{cap}} por ideia.",
+    "zero": "Duplicados, spam e o que não é aceito não valem pontos.",
+    "daily": "Até {{count}} pontos por dia.",
+    "levels": "Beta Tester com {{a}} pontos, Beta Builder com {{b}}, Founding Builder com {{c}}."
+  },
+  "Card": {
+    "title": "Pontos Beta Builder",
+    "description": "Pontos pelos relatos de bugs e ideias que a equipe analisou. Só contam depois que a equipe vê o que você enviou.",
+    "points_one": "{{count}} ponto",
+    "points_many": "{{count}} pontos",
+    "points_other": "{{count}} pontos",
+    "noLevel": "Ainda sem nível",
+    "progressLabel": "Progresso até {{level}}",
+    "toNext_one": "{{count}} ponto até {{level}}",
+    "toNext_many": "{{count}} pontos até {{level}}",
+    "toNext_other": "{{count}} pontos até {{level}}",
+    "top": "Você chegou ao nível mais alto. Obrigado!",
+    "countsLabel": "Seu feedback",
+    "counts": {
+      "reportsSent": "Relatos enviados",
+      "confirmed": "Confirmados",
+      "fixed": "Corrigidos",
+      "ideasPlanned": "Ideias planejadas",
+      "ideasBuilt": "Ideias feitas"
+    },
+    "rewardsHeading": "Suas recompensas",
+    "reward": {
+      "badge": "Selo {{level}}",
+      "perks": "{{level}}: {{perks}}",
+      "free_pending_one": "{{level}}: {{count}} dia de assinatura grátis, aguardando aprovação da equipe",
+      "free_pending_many": "{{level}}: {{count}} dias de assinatura grátis, aguardando aprovação da equipe",
+      "free_pending_other": "{{level}}: {{count}} dias de assinatura grátis, aguardando aprovação da equipe",
+      "free_approved_one": "{{level}}: {{count}} dia de assinatura grátis, aprovado",
+      "free_approved_many": "{{level}}: {{count}} dias de assinatura grátis, aprovados",
+      "free_approved_other": "{{level}}: {{count}} dias de assinatura grátis, aprovados",
+      "free_declined_one": "{{level}}: {{count}} dia de assinatura grátis, não aprovado",
+      "free_declined_many": "{{level}}: {{count}} dias de assinatura grátis, não aprovados",
+      "free_declined_other": "{{level}}: {{count}} dias de assinatura grátis, não aprovados",
+      "free_granted_one": "{{level}}: {{count}} dia de assinatura grátis",
+      "free_granted_many": "{{level}}: {{count}} dias de assinatura grátis",
+      "free_granted_other": "{{level}}: {{count}} dias de assinatura grátis"
+    },
+    "howHeading": "Como ganhar pontos",
+    "recentHeading": "Pontos recentes",
+    "recentLine": "{{points}} · {{reason}}",
+    "showOnTop": "Mostrar-me em Top Builders",
+    "showOnTopHint": "Seu nome, pontos e nível na lista pública de quem mais contribui."
+  },
+  "Top": {
+    "title": "Top Builders",
+    "intro": "Membros cujo feedback está moldando a comunidade.",
+    "yours": "Seus pontos",
+    "none": "Ainda não há pontos. Relate um bug ou sugira um recurso para ser o primeiro.",
+    "line_one": "{{count}} ponto · {{level}}",
+    "line_many": "{{count}} pontos · {{level}}",
+    "line_other": "{{count}} pontos · {{level}}"
+  },
+  "Admin": {
+    "notYours": "Só o Super Admin pode ver isto.",
+    "intro": "Os pontos vêm de feedback que a equipe analisou. Ajuste-os com um motivo; cada mudança vai para o registro de auditoria.",
+    "pendingHeading": "Assinatura grátis para decidir",
+    "pendingNote": "Aprovar só registra sua decisão. Aplique o tempo manualmente; o faturamento nunca é alterado daqui.",
+    "noPending": "Nada pendente.",
+    "pendingLine_one": "{{name}} chegou a {{level}}: {{count}} dia de assinatura grátis",
+    "pendingLine_many": "{{name}} chegou a {{level}}: {{count}} dias de assinatura grátis",
+    "pendingLine_other": "{{name}} chegou a {{level}}: {{count}} dias de assinatura grátis",
+    "note": "Nota (opcional)",
+    "approve": "Aprovar",
+    "decline": "Recusar",
+    "approveFor": "Aprovar tempo grátis para {{name}}",
+    "declineFor": "Recusar tempo grátis para {{name}}",
+    "boardHeading": "Classificação",
+    "noBoard": "Ainda não há pontos.",
+    "boardLine_one": "{{count}} ponto · {{level}}",
+    "boardLine_many": "{{count}} pontos · {{level}}",
+    "boardLine_other": "{{count}} pontos · {{level}}",
+    "hidden": "fora de Top Builders",
+    "adjustFor": "Ajustar pontos de {{name}}",
+    "points": "Pontos (+/−)",
+    "reason": "Motivo (obrigatório)",
+    "adjust": "Ajustar"
+  }
+}

@@ -33,8 +33,8 @@ export const listTeamBugs: typeof Mock.listTeamBugs = async () => {
   const r = await call<BugRow[]>('/feedback/bugs');
   return r.ok ? (r.value ?? []).map(toBug) : null;
 };
-export const triageBug: typeof Mock.triageBug = async (_c, id, triage, duplicateOf) => {
-  const r = await call<BugRow>(`/feedback/bugs/${encodeURIComponent(id)}/triage`, { body: { triage, duplicate_of: duplicateOf ?? null } });
+export const triageBug: typeof Mock.triageBug = async (_c, id, triage, duplicateOf, helpful) => {
+  const r = await call<BugRow>(`/feedback/bugs/${encodeURIComponent(id)}/triage`, { body: { triage, duplicate_of: duplicateOf ?? null, helpful: helpful === true } });
   return r.ok ? { ok: true, value: toBug(r.value) } : errs(r.error);
 };
 export const setTeamBugStatus: typeof Mock.setTeamBugStatus = async (_c, id, status) => {

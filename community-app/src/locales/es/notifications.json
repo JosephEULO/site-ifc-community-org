@@ -104,6 +104,14 @@
     "greenRoomDeclined": "{{who}} rechazó tu solicitud para entrar en su Green Room.",
     "feedbackBugFixed": "Tu reporte de error se marcó como arreglado. ¡Gracias!",
     "feedbackIdeaPlanned": "Tu idea está planificada.",
-    "feedbackIdeaDone": "Tu idea ya está disponible. ¡Gracias!"
+    "feedbackIdeaDone": "Tu idea ya está disponible. ¡Gracias!",
+    "builderPoints": "Ganaste puntos Beta Builder. ¡Gracias!",
+    "builderLevel": {
+      "beta_tester": "¡Ahora eres Beta Tester!",
+      "beta_builder": "¡Ahora eres Beta Builder!",
+      "founding_builder": "¡Ahora eres Founding Builder!"
+    },
+    "builderRewardApproved": "Se aprobó tu tiempo de membresía gratis.",
+    "builderRewardDeclined": "Esta vez no se aprobó tu tiempo de membresía gratis."
   }
 }

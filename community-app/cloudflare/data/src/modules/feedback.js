@@ -19,6 +19,7 @@ import { notifyStatements } from '../notify.js';
 import { gateOpen } from '../modules.js';
 import { btrim, chars } from '../rules/profile.js';
 import { accountGone, displayName, queueTeamEmail } from './support.js';
+import { bugTriaged, ideaChanged } from './builder.js';
 
 export const BUG_CATEGORIES = ['broken', 'looks_wrong', 'too_slow', 'account', 'messages', 'other'];
 export const BUG_SEVERITIES = ['minor', 'annoying', 'blocks_me'];
@@ -163,6 +164,8 @@ async function triageBug({ env, actor, request, params }) {
     auditStatement(env, actor.id, 'support', `Bug report marked ${b.triage.replace(/_/g, ' ')}`, { kind: 'bug_report', target: bug.id, action: `bug_triage_${b.triage}`,
       before: { triage: bug.triage, duplicate_of: bug.duplicate_of }, after: { triage: b.triage, duplicate_of: dup } }),
   ]);
+  // Beta Builder points (switch beta_builder_scorecard): confirmed earns them, with the team's "helpful" tick; anything else takes them back.
+  await bugTriaged(env, { ...bug, duplicate_of: dup }, b.triage, b.helpful === true, actor.id);
   const row = await env.DB.prepare('select * from bug_reports where id = ?1').bind(bug.id).first();
   return json(bugOut(row, await namesOf(env, [row.reporter_id]), await attachmentsOf(env, 'bug', [row.id])));
 }
@@ -225,6 +228,7 @@ async function voteIdea({ env, actor, request, params }) {
   if (idea.author_id === actor.id) return refused('You can’t upvote your own idea.');
   if (b.on === false) await env.DB.prepare('delete from feature_votes where suggestion_id = ?1 and profile_id = ?2').bind(idea.id, actor.id).run();
   else await env.DB.prepare('insert or ignore into feature_votes (suggestion_id, profile_id, created_at) values (?1, ?2, ?3)').bind(idea.id, actor.id, nowIso()).run();
+  await ideaChanged(env, idea.id, actor.id);
   const n = await env.DB.prepare('select count(*) as n from feature_votes where suggestion_id = ?1').bind(idea.id).first();
   return json({ votes: n.n, voted: b.on !== false });
 }
@@ -248,6 +252,7 @@ async function setIdeaStatus({ env, actor, request, params }) {
       before: { status: idea.status }, after: { status: b.status } }),
     ...(tell ? notifyStatements(env, idea.author_id, 'feedback_update', actor.id, { detail: b.status === 'done' ? 'idea_done' : 'idea_planned', link: '/ideas' }) : []),
   ]);
+  await ideaChanged(env, idea.id, actor.id);
   return json({ id: idea.id, status: b.status });
 }
 
@@ -269,6 +274,7 @@ async function triageIdea({ env, actor, request, params }) {
     auditStatement(env, actor.id, 'support', b.triage ? `Idea marked ${b.triage}` : 'Idea triage cleared', { kind: 'feature_suggestion', target: idea.id, action: `idea_triage_${b.triage ?? 'clear'}`,
       before: { triage: idea.triage, duplicate_of: idea.duplicate_of }, after: { triage: b.triage, duplicate_of: dup } }),
   ]);
+  await ideaChanged(env, idea.id, actor.id);
   return json({ id: idea.id, triage: b.triage, duplicate_of: dup });
 }
 

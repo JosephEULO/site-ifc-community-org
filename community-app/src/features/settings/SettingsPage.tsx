@@ -19,6 +19,7 @@ import { ACCENTS, DEFAULT_ACCENT, useAccentModuleOn } from '@/core/settings/acce
 import { fmtDate, useT } from '@/core/i18n';
 import { LanguageSettingsSection } from '@/features/languages/LanguageSettingsSection';
 import { EventActivitySection } from '@/features/engagement/EventActivitySection';
+import { ScorecardSection } from '@/features/builder/ScorecardSection';
 
 // Names and hints are in locales/<lang>/settings.json (Themes.<id>, Layouts.<id>).
 const THEMES: { id: ThemeChoice; icon: 'moon' | 'sun' | 'monitor' }[] = [
@@ -288,6 +289,8 @@ function MemberSettingsView({ member, loaded, onDeleted }: { member: Member; loa
       <OutreachSettings />
       <PrivacySection settings={settings} save={save} />
       <EventActivitySection />
+      {/* Beta Builder points (switch beta_builder_scorecard): the member's own scorecard. */}
+      <ScorecardSection />
       <SignInSection />
       <DataSection member={member} onDeleted={onDeleted} />
     </>

@@ -23,7 +23,8 @@
       "rolecolors": "Role colors",
       "networking": "Event Networking",
       "engagement": "Engagement",
-      "welcome": "Welcome flow"
+      "welcome": "Welcome flow",
+      "builders": "Beta Builders"
     },
     "adminsOnly": "Admins only",
     "adminsOnlyBody": "This area is for the community super-admin.",
@@ -864,6 +865,10 @@
     "feature_suggestions": {
       "label": "Suggest a Feature",
       "description": "A Suggest a Feature button in the menu and on Help opens the ideas board: members post an idea (which part of the community, what and why, up to five screenshots and files), see everyone’s ideas and upvote other members’ ideas (not their own). The team sets each idea’s status (New, Under review, Planned, Building, Done, Not planned) or marks it a duplicate or spam on the Feedback page, each in the Audit log; the author hears when it’s planned and when it ships. Off: the board and the button are hidden. Starts off."
+    },
+    "beta_builder_scorecard": {
+      "label": "Beta Builder points",
+      "description": "Members earn Beta Builder points only for feedback the team has reviewed: a confirmed bug report (10; +15 if it blocks them; +5 for the original report, duplicates earn nothing; +3 when the team ticks helpful steps or a screenshot), an idea the team plans (10) and ships (+20), and +1 for each upvote from other members on a reviewed idea (10 at most per idea). At most 50 points a day. Every point is a ledger entry that can be reversed; changing a review takes its points back. Levels: Beta Tester (25), Beta Builder (100), Founding Builder (250), each with a badge and perks; Beta Builder and Founding Builder also earn free membership time, which waits for your approval in Admin, Beta Builders, and never changes billing by itself. Members see their scorecard in Settings and can leave the public Top Builders list. You see everyone\\'s points, adjust them with a reason, and approve or decline free time; all of it is in the Audit log. Starts off."
     }
   },
   "spaceModules": {

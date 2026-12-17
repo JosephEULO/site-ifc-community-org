@@ -17,7 +17,7 @@ import { gateOpen } from '../modules.js';
 /** Every badge, in the order the app shows them. Luminary, the top badge, comes last. */
 export const BADGES = ['profile_ready', 'first_post', 'ten_comments', 'first_connection', 'first_project', 'joined_crew',
   'first_challenge_entry', 'first_event', 'fellow_starter', 'collective_fellow_1', 'collective_fellow_2', 'collective_fellow_3',
-  'collective_fellow_4', 'luminary'];
+  'collective_fellow_4', 'beta_tester', 'beta_builder', 'founding_builder', 'luminary'];
 
 /**
  * Collective Fellow (migrations/0050_collective_fellow.sql, switch collective_fellow): the effort badge "Usher" for 10
@@ -37,6 +37,11 @@ const luminaryOn = async (env) => (await env.DB.prepare("select enabled from com
   && (await gateOpen(env, 'luminary_badge'));
 
 /** Collective Fellow's own switch: a missing row means off. It folds under Badges (gateOpen). */
+/** Beta Builder levels (switch beta_builder_scorecard, src/modules/builder.js): given there, shown only while it is on. */
+const BUILDER_BADGES = ['beta_tester', 'beta_builder', 'founding_builder'];
+const builderOn = async (env) => (await env.DB.prepare("select enabled from community_modules where id = 'beta_builder_scorecard'").first())?.enabled === 1
+  && (await gateOpen(env, 'beta_builder_scorecard'));
+
 const collectiveFellowOn = async (env) => (await env.DB.prepare("select enabled from community_modules where id = 'collective_fellow'").first())?.enabled === 1
   && (await gateOpen(env, 'collective_fellow'));
 
@@ -50,9 +55,9 @@ const person = (col) => `exists (select 1 from profiles q where q.id = ${col} an
 
 /** private.badge_shown, for every badge at once: which badges' features are switched on. */
 async function shownBadges(env) {
-  const [connections, projects, memberProjects, challenges, events, score, luminary, fellow] = await Promise.all([
+  const [connections, projects, memberProjects, challenges, events, score, luminary, fellow, builder] = await Promise.all([
     moduleOn(env, 'connections'), moduleOn(env, 'projects'), moduleOn(env, 'member_projects'), moduleOn(env, 'challenges'),
-    moduleOn(env, 'events'), moduleOn(env, 'member_score'), luminaryOn(env), collectiveFellowOn(env)]);
+    moduleOn(env, 'events'), moduleOn(env, 'member_score'), luminaryOn(env), collectiveFellowOn(env), builderOn(env)]);
   const on = {
     first_connection: connections,
     first_project: projects && memberProjects,
@@ -61,6 +66,7 @@ async function shownBadges(env) {
     first_event: events,
     luminary: luminary && score,
     ...Object.fromEntries(Object.keys(FELLOW_LEVELS).map((b) => [b, fellow])),
+    ...Object.fromEntries(BUILDER_BADGES.map((b) => [b, builder])),
   };
   return new Set(BADGES.filter((b) => on[b] ?? true));
 }

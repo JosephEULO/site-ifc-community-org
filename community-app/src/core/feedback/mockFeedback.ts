@@ -9,6 +9,7 @@ import { canModerate } from '../permissions';
 import type { WriteResult } from '../profile/schema';
 import type { Viewer } from '../types';
 import { MAX_ATTACHMENTS } from './attachments';
+import { builderBugTriaged, builderIdeaChanged } from '../builder/mockBuilder';
 import { BUG_CATEGORIES, BUG_SEVERITIES, BUG_TRIAGE, IDEA_AREAS, IDEA_STATUSES, IDEA_TRIAGE, type Attachment, type BugTriage, type BugV2Input, type FeedbackBug, type Idea, type IdeaInput, type IdeaStatus, type IdeaTriage } from './types';
 
 const LATENCY_MS = import.meta.env.MODE === 'test' ? 0 : 80;
@@ -25,6 +26,14 @@ let audit: { actorId: string; action: string; target: string; before: unknown; a
 /** Forget everything (between tests). */
 export function resetDemoFeedback(): void { bugs = []; ideas = []; audit = []; }
 export const demoFeedbackAudit = () => audit;
+/** A member's own feedback, counted, for the preview's Beta Builder scorecard. */
+export function demoFeedbackCounts(memberId: string) {
+  const mineBugs = bugs.filter((b) => b.reporterId === memberId);
+  const mineIdeas = ideas.filter((i) => i.authorId === memberId && i.triage !== 'spam' && i.triage !== 'duplicate');
+  return { reportsSent: mineBugs.length, confirmed: mineBugs.filter((b) => b.triage === 'confirmed').length, fixed: mineBugs.filter((b) => b.status === 'fixed').length,
+    ideasPlanned: mineIdeas.filter((i) => ['planned', 'building', 'done'].includes(i.status)).length, ideasBuilt: mineIdeas.filter((i) => i.status === 'done').length };
+}
+const ideaPoints = (ideaId: string, by: string) => { const i = ideas.find((x) => x.id === ideaId); if (i) builderIdeaChanged(i, by); };
 
 const me = (claimed: Viewer) => buildViewer(claimed.member?.id ?? null);
 const v2On = () => adminStore.isModuleOn('report_bug') && adminStore.isModuleOn('bug_report_v2');
@@ -58,7 +67,7 @@ export function listTeamBugs(claimed: Viewer): Promise<FeedbackBug[] | null> {
   return delay(canModerate(me(claimed)) ? bugs : null);
 }
 
-export function triageBug(claimed: Viewer, bugId: string, triage: BugTriage, duplicateOf?: string | null): Promise<WriteResult<FeedbackBug>> {
+export function triageBug(claimed: Viewer, bugId: string, triage: BugTriage, duplicateOf?: string | null, helpful?: boolean): Promise<WriteResult<FeedbackBug>> {
   const v = me(claimed);
   if (!canModerate(v)) return fail('Only the support team can do that.');
   if (!v2On()) return fail('The new bug report form is switched off right now.');
@@ -70,6 +79,7 @@ export function triageBug(claimed: Viewer, bugId: string, triage: BugTriage, dup
   const next = { ...b, triage, duplicateOf: dup };
   bugs = bugs.map((x) => (x.id === bugId ? next : x));
   audit = [...audit, { actorId: v.member!.id, action: `bug_triage_${triage}`, target: bugId, before: { triage: b.triage }, after: { triage, duplicate_of: dup } }];
+  builderBugTriaged(next, triage, helpful === true, v.member!.id);
   return delay({ ok: true, value: next });
 }
 
@@ -122,6 +132,7 @@ export function voteIdea(claimed: Viewer, ideaId: string, on: boolean): Promise<
   if (i.authorId === v.member.id) return fail('You can’t upvote your own idea.');
   const voters = on ? [...new Set([...i.voters, v.member.id])] : i.voters.filter((x) => x !== v.member!.id);
   ideas = ideas.map((x) => (x.id === ideaId ? { ...x, voters } : x));
+  ideaPoints(ideaId, v.member.id);
   return delay({ ok: true, value: { votes: voters.length, voted: on } });
 }
 
@@ -134,6 +145,7 @@ export function setIdeaStatus(claimed: Viewer, ideaId: string, status: IdeaStatu
   if (!i) return fail('That idea isn’t here.');
   ideas = ideas.map((x) => (x.id === ideaId ? { ...x, status } : x));
   audit = [...audit, { actorId: v.member!.id, action: 'idea_status', target: ideaId, before: { status: i.status }, after: { status } }];
+  ideaPoints(ideaId, v.member!.id);
   return delay({ ok: true, value: { status } });
 }
 
@@ -148,6 +160,7 @@ export function triageIdea(claimed: Viewer, ideaId: string, triage: IdeaTriage |
   if (triage === 'duplicate' && !dup) return fail('Choose the idea this one repeats.');
   ideas = ideas.map((x) => (x.id === ideaId ? { ...x, triage, duplicateOf: dup } : x));
   audit = [...audit, { actorId: v.member!.id, action: `idea_triage_${triage ?? 'clear'}`, target: ideaId, before: { triage: i.triage }, after: { triage, duplicate_of: dup } }];
+  ideaPoints(ideaId, v.member!.id);
   return delay({ ok: true, value: { triage } });
 }
 
