@@ -1,10 +1,11 @@
 -- Email tracking on the request cards (owner, Dec 18, 2026: "I want the email banners on the sign up cards too";
 -- src/modules/emailTracking.js). Switch email_tracking, a feature of onboarding, off to start. On, Brevo's transactional
--- webhook (POST /hooks/brevo/<secret>) reports what happened to each email of the onboarding series (0 to 7, A to C), and
+-- webhook (POST /hooks/brevo, bearer token in the Authorization header) reports what happened to each email of the onboarding series (0 to 7, A to C), and
 -- the Super Admin sees one envelope per email on each request card in Admin, Members, Onboarding.
--- One row per Brevo event. id is a hash of the message, the event, its time and the link, so Brevo sending the same event
--- again changes nothing. kind is Brevo's own event name; event is ours (sent, delivered, opened, clicked, bounced,
--- complained, unsubscribed). link only for clicks. Only emails of the series are kept (mapped from their Brevo tag).
+-- One row per Brevo event. id is a hash of the address, series, message, event, its time and the link, so Brevo sending the
+-- same event again changes nothing. kind is Brevo's own event name; event is ours (sent, delivered, opened, clicked,
+-- bounced, complained, unsubscribed). link only for clicks, as origin and path (never a query or fragment). Only emails of
+-- the series are kept (mapped from their Brevo tag). Rows go with the card or the account, and after 12 months (daily job).
 insert or ignore into community_modules (id, enabled) values ('email_tracking', 0);
 create table if not exists email_events (
   id text primary key,
@@ -18,3 +19,4 @@ create table if not exists email_events (
   created_at text not null
 );
 create index if not exists email_events_email on email_events (email, series, happened_at);
+create index if not exists email_events_happened on email_events (happened_at);

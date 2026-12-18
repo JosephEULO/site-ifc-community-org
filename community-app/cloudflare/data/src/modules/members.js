@@ -1,5 +1,6 @@
 // Accounts, profiles, onboarding steps, settings and the member list: piece 1 of moving the app to Cloudflare.
 // Each route stands in for the Supabase function or table read named next to it, with the same rules and words.
+import { emailEventsExist, forgetEmailEventsStatement } from './emailTracking.js';
 import { hiddenFrom, hideHibernatedSql } from './hibernation.js';
 import { anyone, member } from '../policies.js';
 import { isFoundingMemberRow } from './foundingMember.js';
@@ -451,14 +452,21 @@ async function exportData({ env, actor }) {
 async function deleteAccount({ env, request, actor }) {
   const b = await readJson(request);
   const me = actor.id;
-  const p = await env.DB.prepare('select handle, platform_role, deleted_at from profiles where id = ?1').bind(me).first();
+  const p = await env.DB.prepare('select handle, email, platform_role, deleted_at from profiles where id = ?1').bind(me).first();
   if (!p) return fail('Profile not found.', 404);
   if (p.deleted_at) return fail('This account is already deleted.');
   if (p.platform_role === 'super_admin') return fail('The super-admin account can\'t be deleted here.');
   if (btrim(b.confirmHandle ?? '').replace(/^@/, '').toLowerCase() !== String(p.handle).toLowerCase()) return fail('Type your handle to confirm.');
   const del = (table, col = 'profile_id') => env.DB.prepare(`delete from ${table} where ${col} = ?1`).bind(me);
   const now = nowIso();
+  // email_tracking: the account's and its card's email events (whatever the switch; only once migration 0063 made the table).
+  const mail = (await emailEventsExist(env)) ? [
+    // The card's first, before the card itself goes below (its address may differ from the profile's).
+    env.DB.prepare('delete from email_events where email in (select lower(email) from onboarding_signups where profile_id = ?1)').bind(me),
+    forgetEmailEventsStatement(env, p.email),
+  ] : [];
   await env.DB.batch([
+    ...mail,
     del('posts', 'author_id'), del('comments', 'author_id'), del('reactions'), del('profile_reels'), del('profile_roles'), del('space_moderators'),
     del('space_members'), del('account_settings'), del('member_invites'), del('support_conversations', 'member_id'), del('member_places'), del('onboarding_signups'), del('member_badges'),
     ...forgetFilmStatements(env, me),

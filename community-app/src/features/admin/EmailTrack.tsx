@@ -6,8 +6,10 @@ import { SERIES_EMAILS, type OnboardingSignup, type SeriesEmail, type SeriesEmai
  * Email tracking (email_tracking; owner, Dec 18, 2026: "I want the email banners on the sign up cards too"): one small
  * envelope per email of the sign-up series on a request card, 0 to 7, a divider, then A to C. The border says what Brevo
  * reported (blue delivered, gold opened, green clicked, red bounced), dashed grey is still to come and dimmed is not sent.
- * Hover, focus or tap an envelope for its panel: when it is sent, the sent, delivered and opened times, and the links
- * clicked. Matches the owner's mock-up (scratchpad trackmock/card2.html).
+ * Each envelope is a disclosure button: a click, Enter or Space opens its panel (and closes it again), and a mouse resting
+ * on it shows the same panel until the mouse leaves the row. Escape, or a click outside, closes it and keyboard focus goes
+ * back to the envelope. The panel says when the email is sent, the sent, delivered and opened times, and the links clicked.
+ * Matches the owner's mock-up (scratchpad trackmock/card2.html).
  */
 export type MailStatus = 'bounced' | 'clicked' | 'opened' | 'delivered' | 'sent' | 'scheduled' | 'none';
 export const MAIL_COLORS: Record<MailStatus, string> = {
@@ -36,16 +38,18 @@ const linkText = (link: string) => {
 export function EmailTrack({ card: c }: { card: OnboardingSignup }) {
   const { t } = useT('admin');
   const [open, setOpen] = useState<SeriesEmail | null>(null);
-  const [pinned, setPinned] = useState(false);
+  // 'click' stays open until closed; 'hover' follows the mouse.
+  const [how, setHow] = useState<'click' | 'hover'>('click');
+  const buttons = useRef(new Map<SeriesEmail, HTMLButtonElement>());
   const box = useRef<HTMLDivElement>(null);
   const base = useId();
   const emails = c.emails ?? {};
 
-  // A tapped panel stays until the next tap, a tap elsewhere or Escape.
+  // Escape closes and puts focus back on the envelope; a click elsewhere closes.
   useEffect(() => {
     if (!open) return;
-    const away = (ev: PointerEvent) => { if (!box.current?.contains(ev.target as Node)) { setOpen(null); setPinned(false); } };
-    const esc = (ev: KeyboardEvent) => { if (ev.key === 'Escape') { setOpen(null); setPinned(false); } };
+    const away = (ev: PointerEvent) => { if (!box.current?.contains(ev.target as Node)) setOpen(null); };
+    const esc = (ev: KeyboardEvent) => { if (ev.key === 'Escape') { buttons.current.get(open)?.focus(); setOpen(null); } };
     document.addEventListener('pointerdown', away);
     document.addEventListener('keydown', esc);
     return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', esc); };
@@ -60,7 +64,7 @@ export function EmailTrack({ card: c }: { card: OnboardingSignup }) {
     const panelId = `${base}-${id}`;
     const isOpen = open === id;
     return (
-      <li key={id} onMouseEnter={() => !pinned && setOpen(id)}>
+      <li key={id} onMouseEnter={() => { if (open === null || how === 'hover') { setOpen(id); setHow('hover'); } }}>
         <button
           type="button"
           data-mail={id}
@@ -68,10 +72,8 @@ export function EmailTrack({ card: c }: { card: OnboardingSignup }) {
           aria-label={t('Onboarding.mail.button', { id, name, status: t(`Onboarding.mail.status.${status}`) })}
           aria-expanded={isOpen}
           aria-controls={isOpen ? panelId : undefined}
-          aria-describedby={isOpen ? panelId : undefined}
-          onFocus={() => !pinned && setOpen(id)}
-          onBlur={(ev) => { if (!pinned && !box.current?.contains(ev.relatedTarget as Node)) setOpen(null); }}
-          onClick={() => { if (isOpen && pinned) { setOpen(null); setPinned(false); } else { setOpen(id); setPinned(true); } }}
+          ref={(el) => { if (el) buttons.current.set(id, el); else buttons.current.delete(id); }}
+          onClick={() => { if (isOpen && how === 'click') setOpen(null); else { setOpen(id); setHow('click'); } }}
           className="relative flex h-[28px] w-[30px] items-center justify-center rounded-md border bg-surface-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-tungsten"
           style={{ borderColor: color, borderStyle: status === 'scheduled' ? 'dashed' : 'solid', opacity: status === 'none' ? 0.35 : 1, outline: isOpen ? `2px solid ${MAIL_COLORS.opened}` : undefined, outlineOffset: isOpen ? 1 : undefined }}
         >
@@ -87,7 +89,7 @@ export function EmailTrack({ card: c }: { card: OnboardingSignup }) {
   return (
     // The panel opens under the whole row (or over it, near the bottom of the screen), so it never covers other envelopes.
     // Computer: 0 to 7, a divider, A to C on one line. Phone: A to C on a line of their own, without the divider.
-    <div ref={box} className="relative" onMouseLeave={() => !pinned && setOpen(null)}>
+    <div ref={box} className="relative" onMouseLeave={() => { if (how === 'hover') setOpen(null); }}>
       <div role="group" aria-label={label} className="flex flex-col gap-2 overflow-x-auto pe-1 pt-2 min-[480px]:flex-row min-[480px]:items-center min-[480px]:gap-0">
         <ul className="flex shrink-0 items-center gap-1.5">{SERIES_EMAILS.slice(0, 8).map(icon)}</ul>
         <span aria-hidden="true" className="mx-2.5 hidden h-[22px] w-px shrink-0 bg-line min-[480px]:block" />
@@ -123,9 +125,9 @@ function MailPanel({ id, panelId, events: e, status }: { id: SeriesEmail; panelI
   if (e?.complained) rows.push([t('Onboarding.mail.complained'), timeText(e.complained), true]);
   if (e?.unsubscribed) rows.push([t('Onboarding.mail.unsubscribed'), timeText(e.unsubscribed)]);
   return (
-    <div ref={panel} id={panelId} role="tooltip" className={`absolute start-0 z-20 w-[min(340px,100%)] ${above ? 'bottom-full mb-2' : 'top-full mt-2'}`} data-place={above ? 'above' : 'below'}>
+    <div ref={panel} id={panelId} role="region" aria-labelledby={`${panelId}-h`} className={`absolute start-0 z-20 w-[min(340px,100%)] ${above ? 'bottom-full mb-2' : 'top-full mt-2'}`} data-place={above ? 'above' : 'below'}>
       <div className="rounded-lg border border-line bg-surface-2 px-3.5 py-3 text-[12.5px] shadow-xl">
-      <p className="font-semibold text-tungsten">{id} · {t(`Onboarding.mail.name.${id}`)}</p>
+      <p id={`${panelId}-h`} className="font-semibold text-tungsten">{id} · {t(`Onboarding.mail.name.${id}`)}</p>
       <p className="mb-2 text-[11.5px] text-muted">{t(`Onboarding.mail.when.${id}`)}</p>
       {rows.length ? (
         <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-1">

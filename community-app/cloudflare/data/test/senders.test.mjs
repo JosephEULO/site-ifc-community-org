@@ -574,8 +574,8 @@ test('the Cron Triggers: every minute sends emails and pushes; the daily job run
   await worker.scheduled({ cron: '0 9 * * *' });
   assert.equal(await w.db.prepare('select 1 from retention_runs').first(), null, 'DAILY_UPKEEP is off: nothing removed');
   const r = await post(w, admin, '/senders/run', { cron: '0 9 * * *' });
-  assert.deepEqual(r.body, { cron: '0 9 * * *', jobs: [{ job: 'listing-archive', status: 200 }, { job: 'chapter-roles', status: 200 }, { job: 'chapter-meetups', status: 200 }, { job: 'builder-participation', status: 200 }, { job: 'account-hibernation', status: 200 }] },
-    'the listing archive, the chapter leadership job, the chapter meetups and Beta Builder participation run daily on their own switches (off here)');
+  assert.deepEqual(r.body, { cron: '0 9 * * *', jobs: [{ job: 'listing-archive', status: 200 }, { job: 'chapter-roles', status: 200 }, { job: 'chapter-meetups', status: 200 }, { job: 'builder-participation', status: 200 }, { job: 'account-hibernation', status: 200 }, { job: 'email-retention', status: 200 }] },
+    'the listing archive, the chapter leadership job, the chapter meetups, Beta Builder participation and email retention run daily on their own switches (off here)');
   assert.deepEqual((await post(w, admin, '/senders/run', { cron: 'nope' })).body.errors, ['Pick one of: * * * * *, */10 * * * *, 0 9 * * *, 37 7 * * *.']);
   const r2 = await post(w, admin, '/senders/run', { cron: '*/10 * * * *' });
   assert.deepEqual(r2.body.jobs.map((j) => j.job), ['send-newsletter', 'community-guide', 'front-site-signups', 'backup-check', 'media-backup', 'media-backup-check', 'green-rooms']);

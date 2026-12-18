@@ -1,10 +1,15 @@
 // Email tracking on the request cards (owner, Dec 18, 2026: "I want the email banners on the sign up cards too";
 // migrations/0063_email_tracking.sql). Switch email_tracking, a feature of onboarding, off to start.
-//   * POST /hooks/brevo/:token: Brevo's transactional webhook. The token in the path must equal the Worker secret
-//     BREVO_WEBHOOK_TOKEN (set with `wrangler secret put`, never in the repo). Off, or with no secret set, it answers 404;
-//     a wrong token 401. Each event of an email in the onboarding series (known by its Brevo tag, SERIES_TAGS) is kept
-//     once (email_events.id is a hash of message, event, time and link); everything else is answered 200 and dropped, so
-//     Brevo doesn't send it again.
+//   * POST /hooks/brevo: Brevo's transactional webhook, with Brevo's bearer authentication. The token travels in the
+//     Authorization header (never in the address, so request logs and Brevo's screens don't show it) and must equal the
+//     Worker secret BREVO_WEBHOOK_TOKEN (`wrangler secret put`, never in the repo), compared in constant time. The switch
+//     off, no secret set, and a missing or wrong token all get the same 404 as a switched-off module, so a caller can't
+//     tell which. Bodies over 256 KB are refused before and while reading. Each event of an email in the onboarding series
+//     (known by its Brevo tag, SERIES_TAGS) is kept once (email_events.id hashes address, series, message, event, time and link);
+//     everything else is answered 200 and dropped, so Brevo doesn't send it again.
+//   * Clicked links are kept as origin and path only: query strings and fragments (invite or unsubscribe tokens) never are.
+//   * Rows go with the card (removeCard) and the account (deleteAccount), whatever the switch, and after 12 months while
+//     the switch is on (runEmailRetention, daily).
 //   * emailSeriesFor(env, emails): what the Super Admin's list (onboarding.js) shows per card, while the switch is on.
 // Opens can be counted automatically by Apple Mail Privacy Protection; clicks are the reliable signal (the screen says so).
 // Only counts are logged, never an address.
@@ -27,6 +32,9 @@ export const BREVO_EVENTS = {
   spam: 'complained', unsubscribed: 'unsubscribed',
 };
 const MAX_EVENTS = 100;
+const MAX_BODY = 256 * 1024;
+/** How long an event is kept: 12 months. */
+export const RETENTION_DAYS = 365;
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}$/;
 const CHUNK = 90;
 
@@ -54,28 +62,66 @@ function timeOf(e) {
   return Number.isFinite(d) ? new Date(d).toISOString() : nowIso();
 }
 
+/** A clicked link as origin and path only (no query or fragment, which can hold invite or unsubscribe tokens), or null. */
+export function cleanLink(raw) {
+  if (typeof raw !== 'string') return null;
+  try {
+    const u = new URL(raw);
+    if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
+    return (u.origin + u.pathname).slice(0, 500);
+  } catch { return null; }
+}
+
+/** The request body as text, refused past MAX_BODY: by Content-Length before reading, and while streaming without one. */
+async function readCapped(request) {
+  const declared = Number(request.headers.get('content-length'));
+  if (Number.isFinite(declared) && declared > MAX_BODY) return null;
+  if (!request.body) return '';
+  const reader = request.body.getReader();
+  const chunks = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > MAX_BODY) { await reader.cancel().catch(() => {}); return null; }
+    chunks.push(value);
+  }
+  const all = new Uint8Array(size);
+  let at = 0;
+  for (const c of chunks) { all.set(c, at); at += c.byteLength; }
+  return new TextDecoder().decode(all);
+}
+
 /** One Brevo event as our row, or null when it isn't one we keep. */
 export async function eventRow(e) {
   const event = BREVO_EVENTS[String(e?.event ?? '').toLowerCase()];
   const series = seriesOf(e);
   const email = String(e?.email ?? '').trim().toLowerCase();
   if (!event || !series || email.length > 254 || !EMAIL.test(email)) return null;
-  const link = event === 'clicked' && typeof e.link === 'string' && /^https?:\/\//i.test(e.link) ? e.link.slice(0, 500) : null;
+  const link = event === 'clicked' ? cleanLink(e.link) : null;
   const messageId = typeof e['message-id'] === 'string' ? e['message-id'].slice(0, 200) : (e.id != null ? String(e.id).slice(0, 200) : null);
   const happened = timeOf(e);
   const kind = String(e.event).toLowerCase().slice(0, 40);
   // opened and unique_opened for the same open share one id; so do retries of any event.
-  const id = await sha256Hex(['brevo', messageId ?? email + series, event, happened, link ?? ''].join('|'));
+  const id = await sha256Hex(['brevo', email, series, messageId ?? '', event, happened, link ?? ''].join('|'));
   return { id, email, series, event, kind, link, message_id: messageId, happened_at: happened };
 }
 
-/** POST /hooks/brevo/:token */
-async function brevoHook({ env, params, request }) {
+/** The same answer as a switched-off module (moduleGate.js), for every refusal: off, no secret, missing or wrong token. */
+const hidden = () => json({ error: 'module_off', errors: ['This feature is switched off right now.'] }, 404);
+
+/** POST /hooks/brevo, with Authorization: Bearer <BREVO_WEBHOOK_TOKEN>. */
+async function brevoHook({ env, request }) {
   const secret = typeof env.BREVO_WEBHOOK_TOKEN === 'string' ? env.BREVO_WEBHOOK_TOKEN.trim() : '';
-  if (!secret || !(await moduleOn(env, 'email_tracking'))) return json({ error: 'not_found' }, 404);
-  if (!safeEqual(String(params.token ?? ''), secret)) return json({ error: 'unauthorized' }, 401);
+  const given = /^Bearer\s+(\S+)$/i.exec(request.headers.get('authorization') ?? '')?.[1] ?? '';
+  // Constant time whatever the token's length: both sides hashed first.
+  const match = secret !== '' && safeEqual(await sha256Hex(given), await sha256Hex(secret));
+  if (!match || !(await moduleOn(env, 'email_tracking'))) return hidden();
+  const text = await readCapped(request);
+  if (text === null) return json({ error: 'too_large' }, 413);
   let body;
-  try { const t = await request.text(); if (t.length > 256 * 1024) return json({ error: 'too_large' }, 413); body = JSON.parse(t); } catch { return json({ error: 'bad_json' }, 400); }
+  try { body = JSON.parse(text); } catch { return json({ error: 'bad_json' }, 400); }
   const list = (Array.isArray(body) ? body : [body]).slice(0, MAX_EVENTS);
   const rows = (await Promise.all(list.map(eventRow))).filter(Boolean);
   const now = nowIso();
@@ -89,6 +135,25 @@ async function brevoHook({ env, params, request }) {
   }
   console.log(`brevo-hook ${JSON.stringify({ received: list.length, kept, dropped: list.length - rows.length })}`);
   return json({ ok: true, kept });
+}
+
+/** An address's events, for removing a card or deleting an account (a statement for the caller's batch). */
+export const forgetEmailEventsStatement = (env, email) =>
+  env.DB.prepare('delete from email_events where email = ?1').bind(String(email ?? '').trim().toLowerCase());
+
+/** Whether migration 0063 has made the table (deletions must not fail on a database without it). */
+export async function emailEventsExist(env) {
+  return Boolean(await env.DB.prepare("select 1 from sqlite_master where type = 'table' and name = 'email_events'").first());
+}
+
+/** Daily, while the switch is on (R-001: off, nothing runs or is read): events older than 12 months go. Counts only. */
+export async function runEmailRetention(env, at = new Date()) {
+  if (!(await moduleOn(env, 'email_tracking'))) return { status: 200, body: { skipped: 'Email tracking is switched off.' } };
+  const cutoff = new Date(at.getTime() - RETENTION_DAYS * 86400e3).toISOString();
+  const r = await env.DB.prepare('delete from email_events where happened_at < ?1 or created_at < ?1').bind(cutoff).run();
+  const deleted = r.meta?.changes ?? 0;
+  if (deleted) console.log(`email-retention ${JSON.stringify({ deleted })}`);
+  return { status: 200, body: { deleted } };
 }
 
 /**
@@ -119,5 +184,5 @@ export async function emailSeriesFor(env, emails) {
 }
 
 export const emailTrackingRoutes = [
-  { method: 'POST', path: '/hooks/brevo/:token', module: 'email_tracking', allow: anyone, handler: brevoHook },
+  { method: 'POST', path: '/hooks/brevo', module: 'email_tracking', allow: anyone, handler: brevoHook },
 ];

@@ -178,13 +178,15 @@ describe('Onboarding sign-ups in Admin, Members', () => {
     // A to C are their own list, after the divider.
     expect(within(within(row).getByRole('list', { name: 'Sent when something happens' })).getAllByRole('button').map((b) => b.dataset.mail)).toEqual(['A', 'B', 'C']);
 
-    // Keyboard focus opens the panel; it describes the button and closes on Escape.
+    // A disclosure: focus alone opens nothing; Enter opens the panel (a region named by its heading), Escape closes it
+    // and keeps focus on the envelope, Space opens it again and a second Space closes it.
     expect(welcome).toHaveAttribute('aria-expanded', 'false');
     welcome.focus();
-    const panel = await within(row).findByRole('tooltip');
+    expect(within(row).queryByRole('region')).not.toBeInTheDocument();
+    await user.keyboard('{Enter}');
+    const panel = within(row).getByRole('region', { name: '1 · Welcome home' });
     expect(welcome).toHaveAttribute('aria-expanded', 'true');
-    expect(welcome).toHaveAttribute('aria-describedby', panel.id);
-    expect(within(panel).getByText('1 · Welcome home')).toBeInTheDocument();
+    expect(welcome).toHaveAttribute('aria-controls', panel.id);
     expect(within(panel).getByText('Sent with the invite')).toBeInTheDocument();
     expect(within(panel).getByText('Sent')).toBeInTheDocument();
     expect(within(panel).getByText('Delivered')).toBeInTheDocument();
@@ -192,11 +194,24 @@ describe('Onboarding sign-ups in Admin, Members', () => {
     expect(within(panel).getByText(/^example\.test\/join · /)).toBeInTheDocument();
     expect(within(panel).getByText('Opens can be counted automatically by Apple Mail; clicks are the reliable signal.')).toBeInTheDocument();
     await user.keyboard('{Escape}');
-    expect(within(row).queryByRole('tooltip')).not.toBeInTheDocument();
+    expect(within(row).queryByRole('region')).not.toBeInTheDocument();
+    expect(welcome).toHaveFocus();
+    expect(welcome).toHaveAttribute('aria-expanded', 'false');
+    await user.keyboard(' ');
+    expect(within(row).getByRole('region', { name: '1 · Welcome home' })).toBeInTheDocument();
+    await user.keyboard(' ');
+    expect(within(row).queryByRole('region')).not.toBeInTheDocument();
 
-    // A tap keeps it open; colours on the other cards: delivered, opened, bounced.
+    // A mouse resting on an envelope shows its panel; leaving the row hides it.
+    const four = within(row).getByRole('button', { name: /^Email 4, How to earn your year/ });
+    await user.hover(four);
+    expect(within(row).getByRole('region', { name: '4 · How to earn your year' })).toBeInTheDocument();
+    await user.unhover(row);
+    expect(within(row).queryByRole('region')).not.toBeInTheDocument();
+
+    // A click (or tap) keeps it open; colours on the other cards: delivered, opened, bounced.
     await user.click(within(row).getByRole('button', { name: /^Email 3, Find your people/ }));
-    expect(within(within(row).getByRole('tooltip')).getByText('Day 4 email')).toBeInTheDocument();
+    expect(within(within(row).getByRole('region', { name: '3 · Find your people' })).getByText('Day 4 email')).toBeInTheDocument();
     const amelie = within(section).getByRole('group', { name: 'Sign-up emails for Amélie Durand' });
     expect(within(amelie).getByRole('button', { name: 'Email 1, Welcome home: Opened' })).toHaveStyle({ borderColor: '#fcc01a' });
     expect(within(amelie).getByRole('button', { name: 'Email 2, Your front door: Delivered' })).toHaveStyle({ borderColor: '#8ab4f8' });
@@ -228,22 +243,38 @@ describe('Onboarding sign-ups in Admin, Members', () => {
     expect(sam.querySelector('.rounded-\\[22\\%\\]')).not.toBeNull();
   });
 
-  it('shows the website card’s photo when there is one (fetched as a blob, never by its storage key)', { timeout: 20000 }, async () => {
+  it('loads the website card’s photo only when the card scrolls into view (as a blob, never by its storage key)', { timeout: 20000 }, async () => {
     const make = vi.fn(() => 'blob:test/nia');
     const had = URL.createObjectURL;
-    // jsdom has no object URLs; revoke stays a no-op so the card can let go of the photo when the test unmounts it.
+    // jsdom has no object URLs; revoke stays a no-op so the section can let go of the photo when the test unmounts it.
     Object.assign(URL, { createObjectURL: make, revokeObjectURL: URL.revokeObjectURL ?? vi.fn() });
+    const watched: { cb: IntersectionObserverCallback; el?: Element }[] = [];
+    vi.stubGlobal('IntersectionObserver', class {
+      cb: IntersectionObserverCallback;
+      constructor(cb: IntersectionObserverCallback) { this.cb = cb; }
+      observe(el: Element) { watched.push({ cb: this.cb, el }); }
+      disconnect() { /* nothing to free */ }
+    });
     try {
       adminStore.replaceModules({ onboarding: true, front_door_v2: true });
       useSession.setState({ accountId: 'admin' });
       renderAt('/admin?tab=members');
       const section = await screen.findByRole('region', { name: /^Onboarding/ }, W);
       const nia = (await within(section).findByRole('heading', { name: 'Nia Reyes' }, W)).closest('.flex.h-full') as HTMLElement;
+      const box = nia.querySelector('[data-avatar]') as HTMLElement;
+      await new Promise((r) => setTimeout(r, 50));
+      // Not on screen yet: nothing asked for, initials shown.
+      expect(make).not.toHaveBeenCalled();
+      expect(box.dataset.avatar).toBe('initials');
+      const w = watched.find((x) => x.el === box)!;
+      w.cb([{ isIntersecting: true, target: box } as unknown as IntersectionObserverEntry], {} as IntersectionObserver);
       await waitFor(() => expect(nia.querySelector('[data-avatar]')?.getAttribute('data-avatar')).toBe('photo'), W);
       expect(nia.querySelector('[data-avatar] img')?.getAttribute('src')).toBe('blob:test/nia');
       expect(make).toHaveBeenCalledTimes(1);
     } finally {
+      vi.unstubAllGlobals();
       Object.assign(URL, { createObjectURL: had });
     }
   });
+
 });

@@ -2,6 +2,7 @@
 // Admin's Remove, the join page's look at an invite link, and the claim that fills a new member's profile from their card.
 // onboarding.js takes the cards and lists them; senders.js makes the join link and sends the invite. Each route names the
 // Supabase function it stands in for and keeps its refusal words and its answer.
+import { emailEventsExist, forgetEmailEventsStatement } from './emailTracking.js';
 import { anyone } from '../policies.js';
 import { json, readJson, nowIso } from '../http.js';
 import { moduleOn } from '../modules.js';
@@ -34,7 +35,9 @@ async function removeCard({ env, actor, request }) {
   const { signup = null } = await readJson(request);
   if (!isSuperAdmin(actor)) return fail('permission denied for function remove_onboarding_signup');
   if (typeof signup !== 'string' || !UUID.test(signup)) return fail(`invalid input syntax for type uuid: "${signup ?? ''}"`);
-  const r = await env.DB.prepare('delete from onboarding_signups where id = ?1 returning photo_key').bind(signup).all();
+  const r = await env.DB.prepare('delete from onboarding_signups where id = ?1 returning photo_key, email').bind(signup).all();
+  // email_tracking: the card's email events go with it (whatever the switch; only once migration 0063 made the table).
+  if (r.results.length && (await emailEventsExist(env))) for (const row of r.results) await forgetEmailEventsStatement(env, row.email).run();
   // front_door_v2: the card's photo in the website's bucket goes with it (when that bucket is bound here).
   for (const row of r.results) if (row.photo_key) await deleteCardPhoto(env, row.photo_key);
   return json(r.results.length > 0);

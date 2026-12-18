@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { isModuleOn } from '@/core/api';
 import { useViewer } from '@/core/auth/useViewer';
@@ -9,6 +9,7 @@ import { Avatar, Button, Card, MockBadge, Pill } from '@/design-system';
 import { fmtDate, useT } from '@/core/i18n';
 import { Errors, inputClass } from './AdminDialog';
 import { EmailTrack } from './EmailTrack';
+import { cardPhotoUrl, clearCardPhotos } from './cardPhotoCache';
 
 const dateText = (iso: string) => fmtDate(iso, { day: 'numeric', month: 'short', year: 'numeric' });
 const dateTimeText = (iso: string) => fmtDate(iso, { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
@@ -29,6 +30,8 @@ export function OnboardingSection() {
   const open = (data ?? []).filter((c) => c.status !== 'joined');
   const joined = (data ?? []).filter((c) => c.status === 'joined');
   const waiting = open.filter((c) => c.status === 'new').length;
+  // The cards' photos are kept while this section is on screen, and let go when it leaves.
+  useEffect(() => clearCardPhotos, []);
   return (
     <section aria-labelledby="onboarding-h" className="flex flex-col gap-3">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -63,7 +66,8 @@ export function OnboardingSection() {
 /**
  * Front door v2 (front_door_v2): the card's avatar, in the community's avatar shape (the same Avatar every member has, a
  * rounded square). In order: the member's own community picture once they have joined; else the website card's private
- * photo, fetched with the Super Admin's sign-in as a blob (never an address anyone could reuse, never the storage key);
+ * photo, fetched with the Super Admin's sign-in as a blob (never an address anyone could reuse, never the storage key)
+ * once its card scrolls into view and then kept for the session (cardPhotoCache.ts);
  * else initials (also while the photo loads).
  */
 function CardAvatar({ card: c, name }: { card: OnboardingSignup; name: string }) {
@@ -72,20 +76,25 @@ function CardAvatar({ card: c, name }: { card: OnboardingSignup; name: string })
 }
 
 function CardPhoto({ card: c, name }: { card: OnboardingSignup; name: string }) {
-  const { viewer } = useViewer();
+  const { viewer, account } = useViewer();
   const [src, setSrc] = useState<string | undefined>(undefined);
+  const [seen, setSeen] = useState(false);
+  const box = useRef<HTMLSpanElement>(null);
+  // Asked for only when the card scrolls into view (all at once where the browser can't tell), then kept for the session.
   useEffect(() => {
-    if (!c.hasPhoto) return undefined;
-    let url: string | null = null;
+    if (!c.hasPhoto || seen) return undefined;
+    if (typeof IntersectionObserver !== 'function' || !box.current) { setSeen(true); return undefined; }
+    const io = new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) { setSeen(true); io.disconnect(); } }, { rootMargin: '200px' });
+    io.observe(box.current);
+    return () => io.disconnect();
+  }, [c.hasPhoto, seen]);
+  useEffect(() => {
+    if (!c.hasPhoto || !seen) return undefined;
     let gone = false;
-    void onboardingCardPhoto(viewer, c.id).then((blob) => {
-      if (gone || !blob) return;
-      url = URL.createObjectURL(blob);
-      setSrc(url);
-    });
-    return () => { gone = true; if (url) URL.revokeObjectURL(url); };
-  }, [c.id, c.hasPhoto, viewer]);
-  return <span data-avatar={src ? 'photo' : 'initials'} className="shrink-0"><Avatar member={{ displayName: name, avatar: { from: '#2a2118', to: '#0b0b0d', alt: name, src } }} size="feature" liveAs={null} onlineDot={false} /></span>;
+    void cardPhotoUrl(`${account.id}:${c.id}`, () => onboardingCardPhoto(viewer, c.id)).then((url) => { if (!gone && url) setSrc(url); });
+    return () => { gone = true; };
+  }, [c.id, c.hasPhoto, seen, viewer, account.id]);
+  return <span ref={box} data-avatar={src ? 'photo' : 'initials'} className="shrink-0"><Avatar member={{ displayName: name, avatar: { from: '#2a2118', to: '#0b0b0d', alt: name, src } }} size="feature" liveAs={null} onlineDot={false} /></span>;
 }
 
 function SignupCard({ card: c }: { card: OnboardingSignup }) {
