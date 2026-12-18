@@ -12,3 +12,5 @@ export const auditionSwitches = noSwitches;
 export const auditionApplyCheck: typeof Mock.auditionApplyCheck = () => ({ problem: null, record: () => undefined });
 export const auditionProblems: typeof Mock.auditionProblems = () => [];
 export const resetDemoAuditions = () => undefined;
+export const myAuditions: typeof Mock.myAuditions = async () => [];
+export const auditionTrackerOn = () => false;

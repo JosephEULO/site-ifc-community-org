@@ -8,6 +8,7 @@ import { useViewer } from '@/core/auth/useViewer';
 import { canModerate, isSuperAdmin } from '@/core/permissions';
 import type { MockStill } from '@/core/types';
 import { Button, ButtonLink, Card, EmptyState, MockBadge, PageHeader, Pill, Skeleton } from '@/design-system';
+import { MyAuditionsLink } from '../auditions/MyAuditions';
 import { ApplicationsPanel, ApplyDialog } from './Applications';
 import { CastingCallForm } from './CastingCallForm';
 import { listingStill, MemberChip, Poster, shortDate } from './shared';
@@ -46,7 +47,7 @@ export function CastingPage() {
   const stillFor = (c: CastingCall) => projects?.find((p) => p.id === c.projectId)?.still;
   return (
     <div>
-      <PageHeader eyebrow={t('JobsPage.eyebrow')} title={t('CastingPage.title')} actions={<div className="flex flex-wrap items-center gap-3">{COLLAB_IS_DEMO && <MockBadge>{t('CastingPage.sample')}</MockBadge>}{access.canPostCasting && <Button type="button" onClick={() => setPosting(true)}>{t('CastingPage.post')}</Button>}</div>}>
+      <PageHeader eyebrow={t('JobsPage.eyebrow')} title={t('CastingPage.title')} actions={<div className="flex flex-wrap items-center gap-3">{COLLAB_IS_DEMO && <MockBadge>{t('CastingPage.sample')}</MockBadge>}<MyAuditionsLink />{access.canPostCasting && <Button type="button" onClick={() => setPosting(true)}>{t('CastingPage.post')}</Button>}</div>}>
         {t('CastingPage.intro')} {access.canApplyCasting ? t('CastingPage.introApply') : t('CastingPage.introTier')}
       </PageHeader>
       {isLoading ? <Skeleton className="h-40" /> : !data?.length ? <EmptyState level="h2" title={t('CastingPage.empty')}>{t('CastingPage.emptyBody')}</EmptyState> : (

@@ -36,4 +36,36 @@ export interface AuditionReview { applicationId: string; stars: number; note: st
 export interface ReviewInput { stars?: number; note?: string; callbackAt?: string | null }
 export interface MyCallback { applicationId: string; callbackAt: string }
 
+/**
+ * Self-tapes are private links (owner, Dec 18, 2026: "Links first, uploads later"): http(s) on these hosts only, shown as a
+ * plain link that opens in a new tab, never embedded. The data service checks the same list (auditions.js isTapeLink).
+ */
+export const TAPE_HOSTS = ['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be', 'vimeo.com', 'www.vimeo.com', 'player.vimeo.com',
+  'drive.google.com', 'dropbox.com', 'www.dropbox.com'] as const;
+export const TAPE_LINK_PROBLEM = 'Add a link to your self-tape on YouTube, Vimeo, Google Drive or Dropbox.';
+export function isTapeLink(raw: unknown): boolean {
+  const s = typeof raw === 'string' ? raw.trim() : '';
+  if (!s || s.length > 500 || /\s/.test(s)) return false;
+  let u: URL;
+  try { u = new URL(s); } catch { return false; }
+  if (u.protocol !== 'https:' && u.protocol !== 'http:') return false;
+  if (u.username || u.password || u.port) return false;
+  return (TAPE_HOSTS as readonly string[]).includes(u.hostname.toLowerCase()) && u.pathname.length > 1;
+}
+
+/** audition_tracker: where one of my auditions stands (never the poster's stars or notes). */
+export type AuditionStage = 'sent' | 'shortlisted' | 'callback' | 'booked' | 'passed' | 'withdrawn';
+export interface MyAudition {
+  id: string; callId: string; title: string; roleName: string | null; tapeLink: string | null; stage: AuditionStage;
+  sentAt: string; updatedAt: string; closesOn: string | null; callbackAt: string | null;
+}
+export function stageOf(status: string, callbackAt: string | null): AuditionStage {
+  if (status === 'hired') return 'booked';
+  if (status === 'declined') return 'passed';
+  if (status === 'withdrawn') return 'withdrawn';
+  if (callbackAt) return 'callback';
+  if (status === 'shortlisted') return 'shortlisted';
+  return 'sent';
+}
+
 export const noSwitches = (): AuditionSwitches => ({ selfTapes: false, openWindow: false, rulesSides: false, fairPlay: false, reviewRoom: false });

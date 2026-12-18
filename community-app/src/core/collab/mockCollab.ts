@@ -997,6 +997,15 @@ export function demoApplicationInfo(id: string): { castingCallId: string | null;
   const a = state.applications.find((x) => x.id === id);
   return a ? { castingCallId: a.castingCallId, applicantId: a.applicantId } : null;
 }
+/** audition_tracker (../auditions/mockAuditions.ts): my casting applications with their call, newest first. */
+export function demoMyCastingApplications(memberId: string): { id: string; callId: string; title: string; roleName: string | null; link: string | null; status: string; createdAt: string; applyBy: string | null }[] {
+  return state.applications.filter((a) => a.applicantId === memberId && a.castingCallId).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).flatMap((a) => {
+    const c = state.calls.find((x) => x.id === a.castingCallId);
+    if (!c) return [];
+    const role = callRoles(c).find((r) => r.id === a.roleId) ?? null;
+    return [{ id: a.id, callId: c.id, title: c.title, roleName: role?.name ?? null, link: a.link, status: a.status, createdAt: a.createdAt, applyBy: c.applyBy }];
+  });
+}
 export const demoMyApplicationIds = (memberId: string) => state.applications.filter((a) => a.applicantId === memberId && a.status !== 'withdrawn').map((a) => a.id);
 
 export function apply(claimed: Viewer, input: { castingCallId?: string; jobId?: string; message: string; link: string; roleId?: string | null; slated?: boolean; adult?: boolean; agreedRules?: boolean }): Promise<WriteResult<string>> {
@@ -1024,7 +1033,8 @@ export function apply(claimed: Viewer, input: { castingCallId?: string; jobId?: 
   // ifc auditions: open-call dates, self-tape confirmations and call rules, while their switches are on.
   const tape = call ? auditionApplyCheck(call.id, call.audition, input) : null;
   if (tape?.problem) return fail(tape.problem);
-  const e = applicationProblems(target, input.message, input.link);
+  // A self-tape link on Drive or Dropbox is checked by auditionApplyCheck above, not by the reel rule.
+  const e = applicationProblems(target, input.message, tape?.tapeLink ? '' : input.link);
   if (e.length) return fail(...e);
   if (state.applications.some((a) => a.applicantId === me && (a.castingCallId ?? null) === (input.castingCallId ?? null) && (a.jobId ?? null) === (input.jobId ?? null))) return fail('You already applied.');
   const id = newId('app');

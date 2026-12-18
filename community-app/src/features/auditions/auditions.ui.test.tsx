@@ -57,7 +57,7 @@ describe('ifc auditions', () => {
     const base = { castingCallId: id, message: msg, link: TAPE, slated: true, adult: true, agreedRules: true };
     expect(await c.apply(as('m-maya'), base)).toEqual({ ok: false, errors: [`This open call opens on ${day(3)}.`] });
     await au.saveAudition(as('m-rosa'), id, { opensOn: null });
-    expect(await c.apply(as('m-maya'), { ...base, link: '' })).toEqual({ ok: false, errors: ['Add the YouTube or Vimeo link to your self-tape.'] });
+    expect(await c.apply(as('m-maya'), { ...base, link: '' })).toEqual({ ok: false, errors: ['Add a link to your self-tape on YouTube, Vimeo, Google Drive or Dropbox.'] });
     expect(await c.apply(as('m-maya'), { ...base, slated: false })).toEqual({ ok: false, errors: ['Slate your name and the role at the start of your tape.'] });
     expect(await c.apply(as('m-maya'), { ...base, adult: false })).toEqual({ ok: false, errors: ['Auditions are for members 18 and over.'] });
     expect(await c.apply(as('m-maya'), { ...base, agreedRules: false })).toEqual({ ok: false, errors: ['Agree to this call’s rules to send your tape.'] });

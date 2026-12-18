@@ -5,12 +5,12 @@
 import { adminStore } from '../api/adminStore';
 import { buildViewer } from '../api/mockApi';
 import { isSuperAdmin } from '../permissions';
-import { demoApplicationInfo, demoCallInfo, demoMyApplicationIds } from '../collab/mockCollab';
+import { demoApplicationInfo, demoCallInfo, demoMyApplicationIds, demoMyCastingApplications } from '../collab/mockCollab';
 import type { WriteResult } from '../profile/schema';
 import type { Viewer } from '../types';
 import {
-  AUDITION_LIMITS, FAIR_PLAY_COMP, TAPE_SECONDS,
-  type AuditionDetails, type AuditionInput, type AuditionReview, type AuditionSwitches, type FairPlay, type MyCallback, type ReviewInput, type RoleExtras, type TapeConfirmations,
+  AUDITION_LIMITS, FAIR_PLAY_COMP, isTapeLink, stageOf, TAPE_LINK_PROBLEM, TAPE_SECONDS,
+  type AuditionDetails, type MyAudition, type AuditionInput, type AuditionReview, type AuditionSwitches, type FairPlay, type MyCallback, type ReviewInput, type RoleExtras, type TapeConfirmations,
 } from './types';
 
 const KEY = 'ifc-demo-auditions-v1';
@@ -104,7 +104,7 @@ export function saveAudition(claimed: Viewer, callId: string, input: AuditionInp
 }
 
 /** Applying to a casting call (mockCollab.apply): the refusal, or null, and a recorder for the confirmations. */
-export function auditionApplyCheck(callId: string, audition: string | null | undefined, input: TapeConfirmations & { link: string }): { problem: string | null; record: (applicationId: string) => void } {
+export function auditionApplyCheck(callId: string, audition: string | null | undefined, input: TapeConfirmations & { link: string }): { problem: string | null; record: (applicationId: string) => void; tapeLink?: boolean } {
   const sw = auditionSwitches();
   const x = state.extras[callId];
   const none = { problem: null, record: () => undefined };
@@ -112,14 +112,14 @@ export function auditionApplyCheck(callId: string, audition: string | null | und
   const tapes = sw.selfTapes && takes(audition);
   const rules = sw.rulesSides && Boolean(x?.rules.trim());
   if (tapes) {
-    if (!input.link.trim()) return { ...none, problem: 'Add the YouTube or Vimeo link to your self-tape.' };
+    if (!isTapeLink(input.link)) return { ...none, problem: TAPE_LINK_PROBLEM };
     if (!input.slated) return { ...none, problem: 'Slate your name and the role at the start of your tape.' };
     if (!input.adult) return { ...none, problem: 'Auditions are for members 18 and over.' };
   }
   if (rules && !input.agreedRules) return { ...none, problem: 'Agree to this call’s rules to send your tape.' };
   if (!tapes && !rules) return none;
   return {
-    problem: null,
+    problem: null, tapeLink: tapes,
     record: (applicationId) => { state = { ...state, tapes: { ...state.tapes, [applicationId]: { slated: tapes && Boolean(input.slated), adult: tapes && Boolean(input.adult), agreedRules: rules } } }; save(); },
   };
 }
@@ -160,4 +160,21 @@ export function myCallbacks(claimed: Viewer): Promise<MyCallback[]> {
   const v = trusted(claimed);
   if (!v.member || !auditionSwitches().reviewRoom) return delay([]);
   return delay(demoMyApplicationIds(v.member.id).flatMap((id) => (state.reviews[id]?.callbackAt ? [{ applicationId: id, callbackAt: state.reviews[id]!.callbackAt! }] : [])));
+}
+
+/** audition_tracker: the switch as this browser has it (Admin > Modules, under Casting calls). */
+export const auditionTrackerOn = (): boolean => adminStore.isModuleOn('audition_tracker');
+
+/** audition_tracker: my own casting applications, newest first (the same shape as GET /auditions/me). */
+export function myAuditions(claimed: Viewer): Promise<MyAudition[]> {
+  const v = trusted(claimed);
+  if (!v.member || !auditionTrackerOn()) return delay([]);
+  const reviewOn = auditionSwitches().reviewRoom;
+  return delay(demoMyCastingApplications(v.member.id).map((a): MyAudition => {
+    const callbackAt = reviewOn && a.status !== 'withdrawn' ? state.reviews[a.id]?.callbackAt ?? null : null;
+    return {
+      id: a.id, callId: a.callId, title: a.title, roleName: a.roleName, tapeLink: a.link && isTapeLink(a.link) ? a.link : null,
+      stage: stageOf(a.status, callbackAt), sentAt: a.createdAt, updatedAt: a.createdAt, closesOn: a.applyBy, callbackAt,
+    };
+  }));
 }
