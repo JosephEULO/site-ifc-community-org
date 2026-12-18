@@ -173,3 +173,48 @@ test('a card’s events go when the card is removed, and an account’s when it 
   assert.equal(deleted.status, 200);
   assert.equal((await w.db.prepare("select count(*) as n from email_events where email in ('tola.member@example.test', 'tola.card@example.test')").first()).n, 0);
 });
+
+test('a Worker deployed before migration 0063: no table and no switch row read as off, nothing fails', async () => {
+  const sentMail = [];
+  const outbound = async (req) => {
+    if (new URL(req.url).hostname === 'api.brevo.com') { sentMail.push(await req.json()); return new Response(JSON.stringify({ messageId: '<m@brevo>' }), { status: 201 }); }
+    return new Response('no', { status: 404 });
+  };
+  const pre = await startWorker({ outbound, bindings: { AUTH_SECRET: 'test-secret-that-is-long-enough-0123456789', BREVO_WEBHOOK_TOKEN: SECRET,
+    BREVO_API_KEY: 'xkeysib-test', BREVO_SENDER_EMAIL: 'news@example.test', BREVO_SENDER_NAME: 'Indie Film Collective', APP_ORIGIN: 'https://community.example.test' } });
+  try {
+    await pre.db.batch([
+      pre.db.prepare('drop table email_events'),
+      pre.db.prepare("delete from community_modules where id = 'email_tracking'"),
+      pre.db.prepare("insert or replace into community_modules (id, enabled) values ('onboarding', 1)"),
+    ]);
+    const id = crypto.randomUUID();
+    const token = 'etpre' + crypto.randomUUID().replace(/-/g, '') + 'p'.repeat(12);
+    const card = crypto.randomUUID();
+    await pre.db.batch([
+      pre.db.prepare("insert into profiles (id, email, display_name, handle, platform_role, location, created_at) values (?1, 'boss.pre@example.test', 'Rae Okafor', 'etpreboss', 'super_admin', '', ?2)").bind(id, new Date().toISOString()),
+      pre.db.prepare('insert into sessions (token_hash, profile_id, expires_at) values (?1, ?2, ?3)').bind(await sha256Hex(token), id, new Date(Date.now() + 86400e3).toISOString()),
+      pre.db.prepare(`insert into onboarding_signups (id, email, first_name, last_name, role, country, state, city, why_joining)
+        values (?1, 'sam.pre@example.test', 'Sam', 'Pre', 'Editor', 'US', 'New Jersey', 'Newark', '[]')`).bind(card),
+    ]);
+    // The same answers with no row (deployed before the migration) and with the row on but no table.
+    for (const label of ['no switch row', 'switch row on, no table']) {
+      if (label === 'switch row on, no table') await pre.db.prepare("insert into community_modules (id, enabled) values ('email_tracking', 1)").run();
+      const list = await pre.call('/admin/onboarding', { token });
+      assert.equal(list.status, 200, label);
+      assert.equal('emails' in list.body.cards.find((c) => c.id === card), false, label);
+      const job = (await pre.call('/senders/run', { method: 'POST', token, body: { cron: '0 9 * * *' } })).body.jobs.find((j) => j.job === 'email-retention');
+      assert.equal(job.status, 200, label); // 0 when the job threw
+      const hooked = await pre.call('/hooks/brevo', { method: 'POST', body: ev('delivered'), token: SECRET });
+      assert.equal(hooked.status, 404, label);
+      assert.deepEqual(hooked.body, HIDDEN, label);
+    }
+    // Invites still go out, without the series tag.
+    await pre.db.prepare("delete from community_modules where id = 'email_tracking'").run();
+    const invited = await pre.call('/admin/onboarding/invite', { method: 'POST', token, body: { signupId: card } });
+    assert.equal(invited.status, 200);
+    assert.deepEqual(sentMail.at(-1).tags, ['newsletter-confirm']);
+    // The table is still missing: nothing made it by accident.
+    assert.equal(await pre.db.prepare("select 1 from sqlite_master where name = 'email_events'").first(), null);
+  } finally { await pre.mf.dispose(); }
+});

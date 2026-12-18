@@ -10,7 +10,8 @@ import { cleanReferralCode } from './inviteFrontSignup.js';
 import { recordInviteRequestByEmail } from './inviteRequestCredit.js';
 import { alertJoinRequests } from './inviteOnlyJoin.js';
 import { websiteDetails } from './websiteCard.js';
-import { emailSeriesFor } from './emailTracking.js';
+import { frontDoorOn } from './frontDoorV2.js';
+import { emailSeriesFor, emailTrackingOn } from './emailTracking.js';
 
 const WHY = ['find_collaborators', 'cast_or_crew', 'learn_and_grow', 'get_work_seen', 'find_paid_work', 'come_to_events'];
 const EMAIL = /^[a-z0-9._%+'-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/;
@@ -124,7 +125,7 @@ async function listCards({ env, url }) {
   const { results } = await stmt.all();
   // front_door_v2: the card's photo, bio and pronouns are shown only while it is on (the photo itself comes from
   // GET /admin/onboarding/:id/photo; has_photo says there is one). Off, the list is as before.
-  const v2 = await moduleOn(env, 'front_door_v2');
+  const v2 = await frontDoorOn(env);
   // front_door_v2 also brings what the website card holds beyond this copy (websiteCard.js): the agreement and when, the
   // policies read, the place as picked, the other roles and the pronouns. website is null when the website's database
   // can't be read here (not bound, or failing), so the screen says it couldn't check, never that nothing was agreed.
@@ -137,7 +138,7 @@ async function listCards({ env, url }) {
   // the screen falls back to the website photo, then initials. Only the profile's public card fields, never the R2 key.
   const members = v2 ? await joinedMembers(env, results) : new Map();
   // email_tracking: what happened to each email of the onboarding series (Brevo's webhook, emailTracking.js).
-  const mails = (await moduleOn(env, 'email_tracking')) && results.length ? await emailSeriesFor(env, results.map((r) => r.email)) : null;
+  const mails = (await emailTrackingOn(env)) && results.length ? await emailSeriesFor(env, results.map((r) => r.email)) : null;
   return json({ cards: results.map(({ photo_key, bio, pronouns, ...r }) => {
     const w = site?.get(r.email) ?? null;
     return { ...r, why_joining: JSON.parse(r.why_joining), ...(mails ? { emails: mails.get(r.email) ?? {} } : {}),
