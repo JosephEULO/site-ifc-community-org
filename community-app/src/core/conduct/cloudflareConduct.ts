@@ -5,7 +5,7 @@ import type * as Mock from './mockConduct';
 type StatusRow = { on: boolean; version: string; agreed: boolean; agreed_at: string | null };
 type FunnelRow = {
   on: boolean; version: string; by_version: { version: string; count: number }[];
-  funnel: { signed_up: number; agreed_current: number; completed_profile: number; finished_tour: number | null };
+  funnel: { signed_up: number; agreed_current: number | null; completed_profile: number | null; finished_tour: number | null };
 };
 
 export const getConductStatus: typeof Mock.getConductStatus = async () => {

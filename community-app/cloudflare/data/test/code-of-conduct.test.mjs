@@ -112,3 +112,24 @@ test('the Super Admin reads counts only: per version and the welcome funnel; mem
   for (const who of [ann, ben, boss]) assert.ok(!text.includes(who.id));
   assert.ok(!/example\.test|Person \d/.test(text));
 });
+
+test('the welcome funnel is closed while the switch is off, and never fails before migration 0053', async () => {
+  await switchTo(false);
+  const off = await get(boss, '/admin/welcome-funnel');
+  assert.equal(off.status, 404);
+  assert.equal(off.body.error, 'module_off');
+  // A database without the agreements table (migration 0053 not applied): with the switch on, the counts read as not counted.
+  await switchTo(true);
+  await w.db.prepare('alter table conduct_agreements rename to conduct_agreements_hidden').run();
+  try {
+    const r = await get(boss, '/admin/welcome-funnel');
+    assert.equal(r.status, 200);
+    assert.deepEqual(r.body.by_version, []);
+    assert.equal(r.body.funnel.agreed_current, null);
+    assert.equal(r.body.funnel.signed_up, 3);
+    await switchTo(false);
+    assert.equal((await get(boss, '/admin/welcome-funnel')).status, 404);
+  } finally {
+    await w.db.prepare('alter table conduct_agreements_hidden rename to conduct_agreements').run();
+  }
+});

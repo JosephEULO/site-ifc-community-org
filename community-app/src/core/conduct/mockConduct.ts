@@ -19,7 +19,7 @@ export interface WelcomeFunnel {
   version: string;
   byVersion: { version: string; count: number }[];
   /** finishedTour: members who finished the guided tour (null where it can't be counted). */
-  funnel: { signedUp: number; agreedCurrent: number; completedProfile: number; finishedTour: number | null };
+  funnel: { signedUp: number; agreedCurrent: number | null; completedProfile: number | null; finishedTour: number | null };
 }
 
 const LATENCY_MS = import.meta.env.MODE === 'test' ? 0 : 80;

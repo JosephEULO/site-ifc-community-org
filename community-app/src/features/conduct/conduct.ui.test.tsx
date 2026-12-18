@@ -83,6 +83,13 @@ describe('Code of Conduct gate', () => {
     expect((await getConductStatus(me)).agreed).toBe(true);
   });
 
+  it('off: the Super Admin has no Welcome flow tab (its funnel is read only while the switch is on)', { timeout: 20000 }, async () => {
+    renderAt('/admin?tab=welcome', 'admin');
+    expect(await screen.findByRole('heading', { level: 1 }, W)).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Welcome flow' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Welcome flow')).not.toBeInTheDocument();
+  });
+
   it('the Super Admin’s Welcome flow tab shows counts only', { timeout: 20000 }, async () => {
     adminStore.replaceModules({ code_of_conduct: true });
     await agreeToConduct(buildViewer(MAYA), CONDUCT.version);
