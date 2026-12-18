@@ -51,7 +51,7 @@
     "applicationShortlisted": "Your application was shortlisted",
     "applicationHired": "Your application was chosen: you’re hired",
     "applicationNotTaken": "Your application was not taken this time",
-    "memberRequest": "{{who}} asked to join your project",
+    "joinRequest": "{{who}} asked to join your project",
     "joinAccepted": "{{who}} added you to their project team",
     "joinDeclined": "{{who}} didn’t add you to their project this time",
     "filmFeedback": "{{who}} left feedback on your film",
@@ -87,7 +87,7 @@
       "producer": "{{who}} made you the Producer of a crew.",
       "other": "There’s news from one of your crews."
     },
-    "joinRequest": "{{name}} asked to join. Review it in Admin › Members.",
+    "memberRequest": "{{name}} asked for an invite. Review it in Admin › Members.",
     "memberRequests": "{{count}} new requests to join. Review them in Admin › Members.",
     "chapterJoined": "You’ve joined {{chapter}}. Switch or leave anytime.",
     "chapterCallProducer": "Your chapter is looking for a Chapter Producer — step in?",

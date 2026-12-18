@@ -32,7 +32,7 @@ export function notificationText(n: AppNotification): string {
     case 'message': return t('message', { who });
     case 'application': return n.link?.startsWith('/jobs/') ? t('applicationJob', { who }) : t('applicationCasting', { who });
     case 'application_update': return n.detail === 'shortlisted' ? t('applicationShortlisted') : n.detail === 'hired' ? t('applicationHired') : t('applicationNotTaken');
-    case 'member_request': return t('memberRequest', { who });
+    case 'join_request': return t('joinRequest', { who });
     case 'join_answer': return n.detail === 'accepted' ? t('joinAccepted', { who }) : t('joinDeclined', { who });
     case 'film_feedback': return t('filmFeedback', { who });
     case 'film_review': return n.detail === 'listed' ? t('filmListed') : t('filmNotListed');
