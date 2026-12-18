@@ -120,8 +120,9 @@ async function joinedMembers(env, rows) {
 async function listCards({ env, url }) {
   const status = url.searchParams.get('status');
   // admin_card_v2_ rides along on the same read (the switch's row, strictly: a missing row is null, so off), so the
-  // switch costs no extra read.
-  const V2 = "(select enabled from community_modules where id = 'admin_card_v2') as admin_card_v2_";
+  // switch costs no extra read. It is multiplied by its gate's row (onboarding, off when missing as its catalog default
+  // is off), so the list agrees with adminCardV2On and the routes.
+  const V2 = "((select enabled from community_modules where id = 'admin_card_v2') * (select enabled from community_modules where id = 'onboarding')) as admin_card_v2_";
   const stmt = status && ['new', 'invited', 'joined'].includes(status)
     ? env.DB.prepare(`select *, ${V2} from onboarding_signups where status = ?1 order by created_at desc limit 200`).bind(status)
     : env.DB.prepare(`select *, ${V2} from onboarding_signups order by created_at desc limit 200`);

@@ -53,6 +53,8 @@ before(async () => {
   w = await startWorker({ bindings: KEYS, outbound });
   admin = await person({ name: 'Sam Admin', role: 'super_admin' });
   ana = await person({ name: 'Ana Reyes', handle: 'anareyes' });
+  // admin_card_v2 is a feature of Onboarding, which starts off: turn the parent on, as the owner would.
+  await w.db.prepare("insert or replace into community_modules (id, enabled) values ('onboarding', 1)").run();
 });
 after(async () => { await w?.mf.dispose(); });
 beforeEach(async () => { calls.length = 0; brevoReply = (_b, i) => [201, { messageId: `<msg-${i}@brevo>` }]; await w.db.prepare('delete from newsletter_daily').run(); });
@@ -84,6 +86,15 @@ test('switch off (and a missing row): the new routes answer 404 module_off, and 
     const l = await list();
     assert.equal(l.status, 200);
     for (const c of l.body.cards) for (const k of ['archived_at', 'referral', 'source']) assert.equal(k in c, false, k);
+  }
+  // On, but its parent Onboarding off: the same 404, and the list has no v2 fields.
+  await setSwitch(true);
+  await w.db.prepare("update community_modules set enabled = 0 where id = 'onboarding'").run();
+  try {
+    assert.equal((await post(admin, '/admin/onboarding/archive', { signupId: id })).status, 404, 'gate off');
+    for (const c of (await list()).body.cards) assert.equal('referral' in c, false, 'gate off: no referral');
+  } finally {
+    await w.db.prepare("update community_modules set enabled = 1 where id = 'onboarding'").run();
   }
   assert.equal(brevoCalls().length, 0, 'nothing sent while off');
   await setSwitch(false);
