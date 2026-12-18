@@ -51,8 +51,22 @@ test('the rules: 60 days, warned 7 days before', () => {
   assert.equal(WARN_DAYS_BEFORE, 7);
 });
 
-test('off: activity is recorded once a day, but nobody is warned or hidden', async () => {
+test('off: signing in writes nothing extra (no seen_on, no activity row), and nobody is warned or hidden', async () => {
   assert.equal((await w.db.prepare("select enabled from community_modules where id = 'account_hibernation'").first()).enabled, 0);
+  assert.equal((await get(ann, '/viewer')).status, 200);
+  assert.equal((await get(ann, '/viewer')).status, 200);
+  assert.equal(await activity(ann), null, 'no member_activity write while off');
+  const seen = await w.db.prepare('select seen_on from sessions where profile_id = ?1').bind(ann.id).first();
+  assert.equal(seen.seen_on, null, 'no seen_on write while off');
+  const job = await runDaily(boss);
+  assert.equal(job.status, 200);
+  assert.equal((await activity(old)).warned_at, null);
+  assert.equal(await inDirectory(ann, old), true);
+  assert.equal((await get(boss, '/admin/hibernation')).body.on, false);
+});
+
+test('on: activity is recorded once a day per session', async () => {
+  await switchTo('account_hibernation', true);
   assert.equal((await get(ann, '/viewer')).status, 200);
   const a = await activity(ann);
   assert.ok(a && a.last_active_at.slice(0, 10) === new Date().toISOString().slice(0, 10), 'today is recorded');
@@ -62,11 +76,6 @@ test('off: activity is recorded once a day, but nobody is warned or hidden', asy
   await get(ann, '/viewer');
   assert.equal((await activity(ann)).last_active_at, '2000-01-01T00:00:00.000Z', 'at most once a day per session');
   await w.db.prepare('update member_activity set last_active_at = ?2 where profile_id = ?1').bind(ann.id, ago(0)).run();
-  const job = await runDaily(boss);
-  assert.equal(job.status, 200);
-  assert.equal((await activity(old)).warned_at, null);
-  assert.equal(await inDirectory(ann, old), true);
-  assert.equal((await get(boss, '/admin/hibernation')).body.on, false);
 });
 
 test('on: an inactive member is warned first (notification and email), never hibernated without the warning', async () => {
