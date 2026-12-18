@@ -87,11 +87,21 @@ const CANDIDATES = `from profiles p left join member_activity a on a.profile_id 
 export async function runHibernation(env, at = new Date()) {
   if (!(await hibernationOn(env))) return { status: 200, body: { on: false, warned: 0, hibernated: 0 } };
   const now = at.toISOString();
+  // Grace from switch-on: inactivity counts only from the later of the member's last activity and the time the switch
+  // was last turned on (its row's updated_at, written by Admin › Modules). While the switch was off nothing recorded
+  // activity, so without this the first run would warn (and email) members who are active. A row turned on without a
+  // time (by hand in the database) gets one now and this run warns nobody.
+  const sw = await env.DB.prepare("select updated_at from community_modules where id = 'account_hibernation'").first();
+  if (!sw?.updated_at) {
+    await env.DB.prepare("update community_modules set updated_at = ?1 where id = 'account_hibernation' and updated_at is null").bind(now).run();
+    return { status: 200, body: { on: true, warned: 0, hibernated: 0, grace: true } };
+  }
+  const since = sw.updated_at;
   const warnBefore = new Date(at.getTime() - (INACTIVE_DAYS - WARN_DAYS_BEFORE) * DAY_MS).toISOString();
   const sleepBefore = new Date(at.getTime() - INACTIVE_DAYS * DAY_MS).toISOString();
   const warnedBy = new Date(at.getTime() - WARN_DAYS_BEFORE * DAY_MS).toISOString();
   const { results: toWarn } = await env.DB.prepare(`select p.id, ${LAST_ACTIVE} as last ${CANDIDATES}
-      and a.warned_at is null and a.hibernated_at is null and ${LAST_ACTIVE} < ?1 limit ${PER_RUN}`).bind(warnBefore).all();
+      and a.warned_at is null and a.hibernated_at is null and max(${LAST_ACTIVE}, ?2) < ?1 limit ${PER_RUN}`).bind(warnBefore, since).all();
   const on = new Date(at.getTime() + WARN_DAYS_BEFORE * DAY_MS).toISOString();
   for (const m of toWarn) {
     await env.DB.batch([
@@ -102,7 +112,7 @@ export async function runHibernation(env, at = new Date()) {
     ]);
   }
   const { results: toSleep } = await env.DB.prepare(`select p.id ${CANDIDATES}
-      and a.warned_at is not null and a.warned_at <= ?1 and a.hibernated_at is null and ${LAST_ACTIVE} < ?2 limit ${PER_RUN}`).bind(warnedBy, sleepBefore).all();
+      and a.warned_at is not null and a.warned_at <= ?1 and a.hibernated_at is null and max(${LAST_ACTIVE}, ?3) < ?2 limit ${PER_RUN}`).bind(warnedBy, sleepBefore, since).all();
   if (toSleep.length) {
     await env.DB.batch(toSleep.map((m) => env.DB.prepare('update member_activity set hibernated_at = ?2, updated_at = ?2 where profile_id = ?1 and hibernated_at is null').bind(m.id, now)));
   }
