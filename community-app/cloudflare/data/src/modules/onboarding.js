@@ -10,6 +10,7 @@ import { cleanReferralCode } from './inviteFrontSignup.js';
 import { recordInviteRequestByEmail } from './inviteRequestCredit.js';
 import { alertJoinRequests } from './inviteOnlyJoin.js';
 import { websiteDetails } from './websiteCard.js';
+import { emailSeriesFor } from './emailTracking.js';
 
 const WHY = ['find_collaborators', 'cast_or_crew', 'learn_and_grow', 'get_work_seen', 'find_paid_work', 'come_to_events'];
 const EMAIL = /^[a-z0-9._%+'-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/;
@@ -98,6 +99,23 @@ async function takeCard({ env, request }) {
   return intakeCard(env, request, await readJson(request));
 }
 
+/** The profile cards of the members who joined from these cards, by profile id (deleted ones left out). */
+async function joinedMembers(env, rows) {
+  const ids = [...new Set(rows.filter((r) => r.status === 'joined' && r.profile_id).map((r) => r.profile_id))];
+  const out = new Map();
+  for (let i = 0; i < ids.length; i += 90) {
+    const part = ids.slice(i, i + 90);
+    const { results } = await env.DB.prepare(`select id, handle, display_name, avatar from profiles where deleted_at is null
+      and id in (${part.map((_, j) => '?' + (j + 1)).join(', ')})`).bind(...part).all();
+    for (const p of results) {
+      let avatar = null;
+      try { avatar = p.avatar ? JSON.parse(p.avatar) : null; } catch { /* no picture */ }
+      out.set(p.id, { id: p.id, handle: p.handle, display_name: p.display_name, avatar });
+    }
+  }
+  return out;
+}
+
 async function listCards({ env, url }) {
   const status = url.searchParams.get('status');
   const stmt = status && ['new', 'invited', 'joined'].includes(status)
@@ -115,10 +133,15 @@ async function listCards({ env, url }) {
     const { results: roleRows } = await env.DB.prepare('select id, label from roles').all();
     site = await websiteDetails(env, results.map((r) => r.email), new Map(roleRows.map((r) => [String(r.id).toLowerCase(), r.label])));
   }
+  // front_door_v2: a joined card shows the member's own community picture (their profile card: id, handle, name, avatar);
+  // the screen falls back to the website photo, then initials. Only the profile's public card fields, never the R2 key.
+  const members = v2 ? await joinedMembers(env, results) : new Map();
+  // email_tracking: what happened to each email of the onboarding series (Brevo's webhook, emailTracking.js).
+  const mails = (await moduleOn(env, 'email_tracking')) && results.length ? await emailSeriesFor(env, results.map((r) => r.email)) : null;
   return json({ cards: results.map(({ photo_key, bio, pronouns, ...r }) => {
     const w = site?.get(r.email) ?? null;
-    return { ...r, why_joining: JSON.parse(r.why_joining),
-      ...(v2 ? { bio: bio ?? null, pronouns: pronouns ?? w?.pronouns ?? null, has_photo: Boolean(photo_key) && Boolean(env.FRONT_PHOTOS),
+    return { ...r, why_joining: JSON.parse(r.why_joining), ...(mails ? { emails: mails.get(r.email) ?? {} } : {}),
+      ...(v2 ? { member: members.get(r.profile_id) ?? null, bio: bio ?? null, pronouns: pronouns ?? w?.pronouns ?? null, has_photo: Boolean(photo_key) && Boolean(env.FRONT_PHOTOS),
         website: w && { consent: w.consent, consent_at: w.consent_at, country_name: w.country_name, region_code: w.region_code,
           place_label: w.place_label, roles: w.roles, policies: w.policies } } : {}) };
   }) });

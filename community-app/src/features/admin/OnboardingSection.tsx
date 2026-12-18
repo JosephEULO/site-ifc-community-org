@@ -8,6 +8,7 @@ import { cardPlace, listOnboardingSignups, ONBOARDING_IS_DEMO, onboardingCardPho
 import { Avatar, Button, Card, MockBadge, Pill } from '@/design-system';
 import { fmtDate, useT } from '@/core/i18n';
 import { Errors, inputClass } from './AdminDialog';
+import { EmailTrack } from './EmailTrack';
 
 const dateText = (iso: string) => fmtDate(iso, { day: 'numeric', month: 'short', year: 'numeric' });
 const dateTimeText = (iso: string) => fmtDate(iso, { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
@@ -60,10 +61,16 @@ export function OnboardingSection() {
 }
 
 /**
- * Front door v2 (front_door_v2): the card's private photo, fetched with the Super Admin's sign-in as a blob (never an
- * address anyone could reuse), in the community's avatar shape (a rounded square, like every member's picture). Initials
- * while it loads or when there is none.
+ * Front door v2 (front_door_v2): the card's avatar, in the community's avatar shape (the same Avatar every member has, a
+ * rounded square). In order: the member's own community picture once they have joined; else the website card's private
+ * photo, fetched with the Super Admin's sign-in as a blob (never an address anyone could reuse, never the storage key);
+ * else initials (also while the photo loads).
  */
+function CardAvatar({ card: c, name }: { card: OnboardingSignup; name: string }) {
+  if (c.member) return <span data-avatar="member" className="shrink-0"><Avatar member={{ id: c.member.id, handle: c.member.handle, displayName: c.member.displayName, avatar: c.member.avatar }} size="feature" liveAs={null} onlineDot={false} /></span>;
+  return <CardPhoto card={c} name={name} />;
+}
+
 function CardPhoto({ card: c, name }: { card: OnboardingSignup; name: string }) {
   const { viewer } = useViewer();
   const [src, setSrc] = useState<string | undefined>(undefined);
@@ -78,7 +85,7 @@ function CardPhoto({ card: c, name }: { card: OnboardingSignup; name: string }) 
     });
     return () => { gone = true; if (url) URL.revokeObjectURL(url); };
   }, [c.id, c.hasPhoto, viewer]);
-  return <Avatar member={{ displayName: name, avatar: { from: '#2a2118', to: '#0b0b0d', alt: name, src } }} size="feature" liveAs={null} onlineDot={false} />;
+  return <span data-avatar={src ? 'photo' : 'initials'} className="shrink-0"><Avatar member={{ displayName: name, avatar: { from: '#2a2118', to: '#0b0b0d', alt: name, src } }} size="feature" liveAs={null} onlineDot={false} /></span>;
 }
 
 function SignupCard({ card: c }: { card: OnboardingSignup }) {
@@ -95,6 +102,8 @@ function SignupCard({ card: c }: { card: OnboardingSignup }) {
   // (the agreement, the policies read, the place as picked, the other roles), only while the switch is on.
   const v2 = isModuleOn('front_door_v2');
   const site = v2 ? c.website : undefined;
+  // Email tracking: one envelope per email of the sign-up series, only while the switch is on (an email with nothing reported shows as to come or not sent).
+  const tracking = isModuleOn('email_tracking');
   const place = cardPlace({ ...c, website: site });
   const role = c.role === 'other' ? t('Onboarding.somethingElse', { role: c.roleOther ?? '' }) : c.role;
   const roles = [role, ...(site?.roles ?? [])];
@@ -128,7 +137,7 @@ function SignupCard({ card: c }: { card: OnboardingSignup }) {
     <Card className="flex h-full flex-col gap-3 p-5">
       <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
         <div className="flex min-w-0 items-center gap-3">
-          {v2 && <CardPhoto card={c} name={name} />}
+          {v2 && <CardAvatar card={c} name={name} />}
           <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
             <h4 className="min-w-0 break-words font-display text-xl leading-tight">{name}</h4>
             {v2 && c.pronouns && <span className="text-sm text-muted">{c.pronouns}</span>}
@@ -150,6 +159,8 @@ function SignupCard({ card: c }: { card: OnboardingSignup }) {
           <dt className="text-muted">{t('Onboarding.agreement')}</dt><dd className="break-words"><Agreement site={site} /></dd>
           {site && (<><dt className="text-muted">{t('Onboarding.policies')}</dt><dd><Policies reads={site.policies} /></dd></>)}
         </>)}
+        {/* Full width, so 0 to 7 and A to C fit on one line on a computer. */}
+        {tracking && (<><dt className="col-span-2 pt-1 text-muted">{t('Onboarding.mail.emails')}</dt><dd className="col-span-2"><EmailTrack card={c} /></dd></>)}
       </dl>
       <p className="text-xs text-muted">
         {t('Onboarding.signedUp', { date: dateText(c.createdAt) })}

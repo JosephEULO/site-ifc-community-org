@@ -1867,7 +1867,8 @@ async function onboardingInvite({ env, actor, request }) {
   const v2 = await emailTemplateV2On(env);
   const invite = renderInviteEmail(String(l.firstName ?? ''), url, { v2, siteUrl: siteUrl(env), signature: v2 ? await emailSignature(env) : null });
   const sent = await sendTransactionalEmail(env, { kind: 'onboarding-invite', to: { email: l.email, name: String(l.firstName ?? '') || null },
-    subject: invite.subject, html: invite.html, text: invite.text, tags: ['newsletter-confirm'] }, { skipBrevo: !cfg || brevoFull });
+    // email_tracking: the invite is email 1 of the onboarding series; its tag lets Brevo's webhook say what happened to it.
+    subject: invite.subject, html: invite.html, text: invite.text, tags: ['newsletter-confirm', ...((await moduleOn(env, 'email_tracking')) ? ['series-1'] : [])] }, { skipBrevo: !cfg || brevoFull });
   if (sent.outcome !== 'sent') {
     console.error(`onboarding-invite: the invite wasn't sent. ${sent.error}`);
     return json({ error: 'Brevo didn’t take the email. Try again in a moment, or copy the invite link.' }, 502);

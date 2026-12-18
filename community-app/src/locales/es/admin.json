@@ -873,7 +873,11 @@
     },
     "front_door_v2": {
       "label": "Puerta de entrada v2 (de la tarjeta al perfil)",
-      "description": "Necesita Onboarding activado. Activado, una solicitud de la tarjeta de registro del sitio web que trae foto, una bio corta o pronombres los muestra en Admin › Miembros › Onboarding (la foto es privada: solo la ven los Super Admins). La tarjeta también muestra lo que el sitio web guardó, leído en vivo de su base de datos: la aceptación (Términos, Privacidad y The Collective Kindness Code) y cuándo, qué políticas abrió, escuchó, leyó hasta el final y confirmó, el lugar elegido de la lista de ciudades, sus otros roles y sus pronombres. Cuando invitas a esa persona y se une, su perfil empieza con lo de la tarjeta: la foto pasa a ser su foto de perfil (solo si aún no tiene una), y la bio y los pronombres se usan solo donde los suyos están vacíos, junto con el nombre, el lugar y el rol que ya da la tarjeta. La configuración del perfil se salta los pasos ya respondidos. Quitar una tarjeta también borra su foto. Desactivado, las tarjetas y los nuevos miembros funcionan como antes. Empieza desactivado."
+      "description": "Necesita Onboarding activado. Cada tarjeta muestra la foto de perfil del miembro cuando ya se ha unido; si no, la foto de la tarjeta; si no, sus iniciales. Activado, una solicitud de la tarjeta de registro del sitio web que trae foto, una bio corta o pronombres los muestra en Admin › Miembros › Onboarding (la foto es privada: solo la ven los Super Admins). La tarjeta también muestra lo que el sitio web guardó, leído en vivo de su base de datos: la aceptación (Términos, Privacidad y The Collective Kindness Code) y cuándo, qué políticas abrió, escuchó, leyó hasta el final y confirmó, el lugar elegido de la lista de ciudades, sus otros roles y sus pronombres. Cuando invitas a esa persona y se une, su perfil empieza con lo de la tarjeta: la foto pasa a ser su foto de perfil (solo si aún no tiene una), y la bio y los pronombres se usan solo donde los suyos están vacíos, junto con el nombre, el lugar y el rol que ya da la tarjeta. La configuración del perfil se salta los pasos ya respondidos. Quitar una tarjeta también borra su foto. Desactivado, las tarjetas y los nuevos miembros funcionan como antes. Empieza desactivado."
+    },
+    "email_tracking": {
+      "label": "Seguimiento de correos (tarjetas de registro)",
+      "description": "Necesita Onboarding activado. Activado, cada tarjeta de solicitud en Admin › Miembros › Onboarding muestra una fila de sobres pequeños, uno por cada correo de la serie de registro (del 0 al 7, luego A, B y C), con un color según lo que pasó: enviado, entregado, abierto, con clic o rebotado. Pasa el cursor, toca o enfoca un sobre para ver cuándo se envió, se entregó y se abrió, y qué enlaces se pulsaron. Brevo lo informa al servicio de datos mediante un webhook con una dirección secreta; los miembros no ven nada. Apple Mail puede contar aperturas automáticamente, así que los clics son la señal fiable. Desactivado, la fila se oculta y el webhook responde 404. Empieza desactivado."
     },
     "invite_only_join": {
       "label": "Unirse solo con invitación",
@@ -2373,6 +2377,61 @@
       "reached_end": "Leída hasta el final",
       "confirmed": "Confirmó “La he leído”",
       "none": "No la abrió"
+    },
+    "mail": {
+      "emails": "Correos",
+      "emailsLabel": "Correos de registro de {{name}}",
+      "divider": "Se envían cuando pasa algo",
+      "name": {
+        "0": "Confirmación de registro",
+        "1": "Bienvenida a casa",
+        "2": "Tu puerta de entrada",
+        "3": "Encuentra a tu gente",
+        "4": "Cómo ganar tu año",
+        "5": "Muéstranos tu trabajo",
+        "6": "Una nota de Joseph",
+        "7": "Empiezan las pruebas beta",
+        "A": "Ganaste puntos",
+        "B": "Subiste de nivel",
+        "C": "Te echamos de menos"
+      },
+      "when": {
+        "0": "Se envía al registrarse",
+        "1": "Se envía con la invitación",
+        "2": "Correo del día 2",
+        "3": "Correo del día 4",
+        "4": "Correo del día 7",
+        "5": "Correo del día 12",
+        "6": "Correo del día 21",
+        "7": "Se envía el 1 de enero de 2027",
+        "A": "Se envía cuando gana puntos",
+        "B": "Se envía cuando sube de nivel",
+        "C": "Se envía cuando lleva un tiempo sin venir"
+      },
+      "status": {
+        "bounced": "Rebotado",
+        "clicked": "Con clic",
+        "opened": "Abierto",
+        "delivered": "Entregado",
+        "sent": "Enviado",
+        "scheduled": "Programado, aún no enviado",
+        "none": "No enviado"
+      },
+      "button": "Correo {{id}}, {{name}}: {{status}}",
+      "sent": "Enviado",
+      "delivered": "Entregado",
+      "opened": "Abierto",
+      "clicked": "Clic",
+      "bounced": "Rebotado",
+      "complained": "Marcado como spam",
+      "unsubscribed": "Se dio de baja",
+      "opens_one": "Una vez · {{when}}",
+      "opens_other": "{{count}} veces · la última {{when}}",
+      "times_one": "{{when}}",
+      "times_other": "{{count}} veces · la última {{when}}",
+      "link": "un enlace",
+      "nothing": "Aún no hay nada registrado para este correo.",
+      "note": "Apple Mail puede contar aperturas automáticamente; los clics son la señal fiable."
     }
   },
   "FrontSite": {

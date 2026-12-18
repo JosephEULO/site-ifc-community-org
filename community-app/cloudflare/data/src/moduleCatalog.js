@@ -771,12 +771,24 @@ export const MODULE_CATALOG = Object.freeze({
     {
       "id": "front_door_v2",
       "label": "Front door v2 (card to profile)",
-      "description": "Needs Onboarding on. On, a request from the website’s sign-up card that comes with a photo, a short bio or pronouns shows them in Admin › Members › Onboarding (the photo is private: only Super Admins see it). The card also shows what the website stored with it, read live from the website’s database: the agreement (Terms, Privacy and The Collective Kindness Code) and when, which policies they opened, listened to, read to the end and confirmed, the place as picked from the city list, their other roles and their pronouns. When you invite that person and they join, their profile starts filled from the card: the photo becomes their profile picture (only if they have none yet), and the bio and pronouns are used only where theirs are empty, along with the name, place and role the card already gives. Profile setup then skips the steps already answered. Removing a card also deletes its photo. Off, cards and new members work as before. Starts off.",
+      "description": "Needs Onboarding on. On, a request from the website’s sign-up card that comes with a photo, a short bio or pronouns shows them in Admin › Members › Onboarding (the photo is private: only Super Admins see it). The card also shows what the website stored with it, read live from the website’s database: the agreement (Terms, Privacy and The Collective Kindness Code) and when, which policies they opened, listened to, read to the end and confirmed, the place as picked from the city list, their other roles and their pronouns. Each card’s picture is the member’s own profile picture once they have joined, else the card’s photo, else their initials. When you invite that person and they join, their profile starts filled from the card: the photo becomes their profile picture (only if they have none yet), and the bio and pronouns are used only where theirs are empty, along with the name, place and role the card already gives. Profile setup then skips the steps already answered. Removing a card also deletes its photo. Off, cards and new members work as before. Starts off.",
       "group": "outreach",
       "defaultOn": false,
       "optIn": true,
       "level": "feature",
       "code": "F-FRONT-DOOR-V2",
+      "parent": "onboarding",
+      "gate": "onboarding"
+    },
+    {
+      "id": "email_tracking",
+      "label": "Email tracking (sign-up cards)",
+      "description": "Needs Onboarding on. On, each request card in Admin › Members › Onboarding shows a row of small envelopes, one per email of the sign-up series (0 to 7, then A, B and C), coloured by what happened to it: sent, delivered, opened, clicked or bounced. Hover, tap or focus an envelope to see when it was sent, delivered and opened, and which links were clicked. Brevo reports this to the data service through a webhook with a secret address; nothing is shown to members. Opens can be counted automatically by Apple Mail, so clicks are the reliable signal. Off, the row is hidden and the webhook answers 404. Starts off.",
+      "group": "outreach",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-EMAIL-TRACKING",
       "parent": "onboarding",
       "gate": "onboarding"
     },

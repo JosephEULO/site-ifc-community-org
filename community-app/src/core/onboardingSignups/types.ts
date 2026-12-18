@@ -2,6 +2,8 @@
  * Onboarding sign-ups (file 67, Joey Nov 17): the cards people fill in on the public front site, read and invited from
  * Admin, Members, Onboarding. The front site writes them through public.onboarding_signup with the anon key.
  */
+import type { MockStill } from '../types';
+
 export const WHY_JOINING = ['find_collaborators', 'cast_or_crew', 'learn_and_grow', 'get_work_seen', 'find_paid_work', 'come_to_events'] as const;
 export type WhyJoining = (typeof WHY_JOINING)[number];
 export type SignupStatus = 'new' | 'invited' | 'joined';
@@ -33,6 +35,33 @@ export interface OnboardingSignup {
    * agreement and when, the policies read, the place as picked, the other roles). null when it couldn't be read here.
    */
   website?: WebsiteCard | null;
+  /**
+   * Email tracking (email_tracking): what Brevo reported for each email of the sign-up series, keyed by its id (0 to 7,
+   * A to C); an email with nothing reported is missing. Sent only while the switch is on (Super Admin only).
+   */
+  /**
+   * Front door v2: the community member who joined from this card (their public profile card), so the card shows their own
+   * picture; null when not joined or the account is gone.
+   */
+  member?: CardMember | null;
+  emails?: Partial<Record<SeriesEmail, SeriesEmailEvents>>;
+}
+
+/** A joined member's public card, as the avatar needs it. */
+export interface CardMember { id: string; handle: string; displayName: string; avatar: MockStill }
+
+/** The sign-up series: 0 to 7 in order, then A to C, sent when something happens. */
+export const SERIES_EMAILS = ['0', '1', '2', '3', '4', '5', '6', '7', 'A', 'B', 'C'] as const;
+export type SeriesEmail = (typeof SERIES_EMAILS)[number];
+/** Times are ISO, newest first. */
+export interface SeriesEmailEvents {
+  sent: string[];
+  delivered: string[];
+  opened: string[];
+  clicks: { link: string | null; at: string }[];
+  bounce: { kind: string; at: string } | null;
+  complained: string | null;
+  unsubscribed: string | null;
 }
 
 /** The agreements the website knows: launch-v1, the old notice ("Get your invite when we launch."); launch-v2, the box

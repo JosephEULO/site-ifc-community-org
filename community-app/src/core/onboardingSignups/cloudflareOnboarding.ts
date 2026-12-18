@@ -6,6 +6,7 @@
  */
 import { call, completeHandoff, dataUrl, sessionToken, viewAsHeaders } from '../api/cloudflareClient';
 import type * as Mock from './mockOnboarding';
+import { still, type PictureJson } from '../api/supabaseApi';
 import type { Consent, InvitePreview, OnboardingSignup, PolicyRead, SignupStatus, WhyJoining } from './types';
 
 interface Row {
@@ -14,6 +15,8 @@ interface Row {
   invite_count: number; joined_at: string | null; created_at: string;
   /** Sent only while front_door_v2 is on. */
   bio?: string | null; pronouns?: string | null; has_photo?: boolean;
+  emails?: OnboardingSignup['emails'];
+  member?: { id: string; handle: string; display_name: string; avatar: PictureJson | null } | null;
   website?: {
     consent: Consent | null; consent_at: string | null; country_name: string | null; region_code: string | null; place_label: string | null;
     roles: string[]; policies: PolicyRead[];
@@ -25,6 +28,8 @@ const toSignup = (r: Row): OnboardingSignup => ({
   state: r.state, city: r.city, workLink: r.work_link, whyJoining: (r.why_joining ?? []) as WhyJoining[], status: r.status,
   invitedAt: r.invited_at, inviteCount: r.invite_count, joinedAt: r.joined_at, createdAt: r.created_at,
   ...('has_photo' in r ? { bio: r.bio ?? null, pronouns: r.pronouns ?? null, hasPhoto: r.has_photo === true } : {}),
+  ...('member' in r ? { member: r.member ? { id: r.member.id, handle: r.member.handle, displayName: r.member.display_name, avatar: still(r.member.avatar, r.member.display_name) } : null } : {}),
+  ...('emails' in r ? { emails: r.emails ?? {} } : {}),
   ...('website' in r ? { website: r.website ? {
     consent: r.website.consent, consentAt: r.website.consent_at, countryName: r.website.country_name, regionCode: r.website.region_code,
     placeLabel: r.website.place_label, roles: r.website.roles ?? [], policies: r.website.policies ?? [],

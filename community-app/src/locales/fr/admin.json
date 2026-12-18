@@ -873,7 +873,11 @@
     },
     "front_door_v2": {
       "label": "Porte d’entrée v2 (de la carte au profil)",
-      "description": "Nécessite Onboarding activé. Activé, une demande venant de la carte d’inscription du site avec une photo, une courte bio ou des pronoms les affiche dans Admin › Membres › Onboarding (la photo est privée : seuls les Super Admins la voient). La carte montre aussi ce que le site web a enregistré, lu en direct dans sa base de données : l’accord (Conditions, Confidentialité et The Collective Kindness Code) et sa date, les politiques ouvertes, écoutées, lues jusqu’au bout et confirmées, le lieu choisi dans la liste des villes, ses autres rôles et ses pronoms. Quand vous invitez cette personne et qu’elle rejoint, son profil est déjà rempli depuis la carte : la photo devient sa photo de profil (seulement si elle n’en a pas encore), et la bio et les pronoms ne sont utilisés que là où les siens sont vides, avec le nom, le lieu et le rôle que la carte donne déjà. La configuration du profil saute les étapes déjà remplies. Retirer une carte supprime aussi sa photo. Désactivé, les cartes et les nouveaux membres fonctionnent comme avant. Désactivé au départ."
+      "description": "Nécessite Onboarding activé. Chaque carte montre la photo de profil du membre une fois inscrit, sinon la photo de la carte, sinon ses initiales. Activé, une demande venant de la carte d’inscription du site avec une photo, une courte bio ou des pronoms les affiche dans Admin › Membres › Onboarding (la photo est privée : seuls les Super Admins la voient). La carte montre aussi ce que le site web a enregistré, lu en direct dans sa base de données : l’accord (Conditions, Confidentialité et The Collective Kindness Code) et sa date, les politiques ouvertes, écoutées, lues jusqu’au bout et confirmées, le lieu choisi dans la liste des villes, ses autres rôles et ses pronoms. Quand vous invitez cette personne et qu’elle rejoint, son profil est déjà rempli depuis la carte : la photo devient sa photo de profil (seulement si elle n’en a pas encore), et la bio et les pronoms ne sont utilisés que là où les siens sont vides, avec le nom, le lieu et le rôle que la carte donne déjà. La configuration du profil saute les étapes déjà remplies. Retirer une carte supprime aussi sa photo. Désactivé, les cartes et les nouveaux membres fonctionnent comme avant. Désactivé au départ."
+    },
+    "email_tracking": {
+      "label": "Suivi des e-mails (cartes d’inscription)",
+      "description": "Nécessite Onboarding activé. Activé, chaque carte de demande dans Admin › Membres › Onboarding affiche une rangée de petites enveloppes, une par e-mail de la série d’inscription (0 à 7, puis A, B et C), colorée selon ce qui lui est arrivé : envoyé, délivré, ouvert, cliqué ou rejeté. Survolez, touchez ou sélectionnez une enveloppe pour voir quand il a été envoyé, délivré et ouvert, et quels liens ont été cliqués. Brevo transmet ces informations au service de données par un webhook à adresse secrète ; les membres ne voient rien. Apple Mail peut compter les ouvertures automatiquement, les clics sont donc le signal fiable. Désactivé, la rangée est masquée et le webhook répond 404. Désactivé au départ."
     },
     "invite_only_join": {
       "label": "Adhésion sur invitation",
@@ -2373,6 +2377,61 @@
       "reached_end": "Lue jusqu’au bout",
       "confirmed": "A confirmé « Je l’ai lue »",
       "none": "Pas ouverte"
+    },
+    "mail": {
+      "emails": "E-mails",
+      "emailsLabel": "E-mails d’inscription de {{name}}",
+      "divider": "Envoyés quand quelque chose se passe",
+      "name": {
+        "0": "Confirmation d’inscription",
+        "1": "Bienvenue chez vous",
+        "2": "Votre porte d’entrée",
+        "3": "Trouvez votre monde",
+        "4": "Comment gagner votre année",
+        "5": "Montrez-nous votre travail",
+        "6": "Un mot de Joseph",
+        "7": "Début des tests bêta",
+        "A": "Vous avez gagné des points",
+        "B": "Vous avez atteint un nouveau niveau",
+        "C": "Vous nous manquez"
+      },
+      "when": {
+        "0": "Envoyé à l’inscription",
+        "1": "Envoyé avec l’invitation",
+        "2": "E-mail du jour 2",
+        "3": "E-mail du jour 4",
+        "4": "E-mail du jour 7",
+        "5": "E-mail du jour 12",
+        "6": "E-mail du jour 21",
+        "7": "Envoyé le 1er janvier 2027",
+        "A": "Envoyé quand la personne gagne des points",
+        "B": "Envoyé quand la personne atteint un nouveau niveau",
+        "C": "Envoyé quand la personne s’absente un moment"
+      },
+      "status": {
+        "bounced": "Rejeté",
+        "clicked": "Cliqué",
+        "opened": "Ouvert",
+        "delivered": "Délivré",
+        "sent": "Envoyé",
+        "scheduled": "Prévu, pas encore envoyé",
+        "none": "Non envoyé"
+      },
+      "button": "E-mail {{id}}, {{name}} : {{status}}",
+      "sent": "Envoyé",
+      "delivered": "Délivré",
+      "opened": "Ouvert",
+      "clicked": "Cliqué",
+      "bounced": "Rejeté",
+      "complained": "Signalé comme spam",
+      "unsubscribed": "Désabonné",
+      "opens_one": "Une fois · {{when}}",
+      "opens_other": "{{count}} fois · dernière {{when}}",
+      "times_one": "{{when}}",
+      "times_other": "{{count}} fois · dernière {{when}}",
+      "link": "un lien",
+      "nothing": "Rien n’a encore été signalé pour cet e-mail.",
+      "note": "Apple Mail peut compter les ouvertures automatiquement ; les clics sont le signal fiable."
     }
   },
   "FrontSite": {

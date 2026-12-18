@@ -3,7 +3,7 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { routes } from '@/app/router';
 import { adminStore } from '@/core/api/adminStore';
 import { useSession } from '@/core/auth/session';
@@ -150,5 +150,100 @@ describe('Onboarding sign-ups in Admin, Members', () => {
     renderAt('/admin?tab=members');
     await waitFor(() => expect(document.body.textContent).not.toBe(''), W);
     expect(screen.queryByRole('region', { name: /^Onboarding/ })).not.toBeInTheDocument();
+  });
+  it('shows one envelope per sign-up email, coloured by what happened, with a panel (email_tracking)', { timeout: 20000 }, async () => {
+    adminStore.replaceModules({ onboarding: true });
+    useSession.setState({ accountId: 'admin' });
+    const off = renderAt('/admin?tab=members');
+    let section = await screen.findByRole('region', { name: /^Onboarding/ }, W);
+    await within(section).findByRole('heading', { name: 'Alex Rivera' }, W);
+    expect(within(section).queryByText('Emails')).not.toBeInTheDocument();
+    expect(within(section).queryByRole('group', { name: /^Sign-up emails/ })).not.toBeInTheDocument();
+    off.unmount();
+
+    adminStore.replaceModules({ onboarding: true, email_tracking: true });
+    const user = userEvent.setup();
+    renderAt('/admin?tab=members');
+    section = await screen.findByRole('region', { name: /^Onboarding/ }, W);
+    const row = (await within(section).findByRole('group', { name: 'Sign-up emails for Alex Rivera' }, W)).parentElement as HTMLElement;
+    const buttons = within(row).getAllByRole('button');
+    // 0 to 7, the divider, then A to C.
+    expect(buttons.map((b) => b.dataset.mail)).toEqual(['0', '1', '2', '3', '4', '5', '6', '7', 'A', 'B', 'C']);
+    const status = Object.fromEntries(buttons.map((b) => [b.dataset.mail, b.dataset.status]));
+    expect(status).toMatchObject({ 0: 'clicked', 1: 'clicked', 2: 'scheduled', 7: 'scheduled', A: 'none', C: 'none' });
+    const welcome = within(row).getByRole('button', { name: 'Email 1, Welcome home: Clicked' });
+    expect(welcome).toHaveStyle({ borderColor: '#3ecf6e' });
+    expect(within(row).getByRole('button', { name: 'Email 2, Your front door: Scheduled, not sent yet' })).toHaveStyle({ borderStyle: 'dashed' });
+    expect(within(row).getByRole('button', { name: 'Email A, You earned points: Not sent' })).toHaveStyle({ opacity: '0.35' });
+    // A to C are their own list, after the divider.
+    expect(within(within(row).getByRole('list', { name: 'Sent when something happens' })).getAllByRole('button').map((b) => b.dataset.mail)).toEqual(['A', 'B', 'C']);
+
+    // Keyboard focus opens the panel; it describes the button and closes on Escape.
+    expect(welcome).toHaveAttribute('aria-expanded', 'false');
+    welcome.focus();
+    const panel = await within(row).findByRole('tooltip');
+    expect(welcome).toHaveAttribute('aria-expanded', 'true');
+    expect(welcome).toHaveAttribute('aria-describedby', panel.id);
+    expect(within(panel).getByText('1 · Welcome home')).toBeInTheDocument();
+    expect(within(panel).getByText('Sent with the invite')).toBeInTheDocument();
+    expect(within(panel).getByText('Sent')).toBeInTheDocument();
+    expect(within(panel).getByText('Delivered')).toBeInTheDocument();
+    expect(within(panel).getByText(/^Once · /)).toBeInTheDocument();
+    expect(within(panel).getByText(/^example\.test\/join · /)).toBeInTheDocument();
+    expect(within(panel).getByText('Opens can be counted automatically by Apple Mail; clicks are the reliable signal.')).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    expect(within(row).queryByRole('tooltip')).not.toBeInTheDocument();
+
+    // A tap keeps it open; colours on the other cards: delivered, opened, bounced.
+    await user.click(within(row).getByRole('button', { name: /^Email 3, Find your people/ }));
+    expect(within(within(row).getByRole('tooltip')).getByText('Day 4 email')).toBeInTheDocument();
+    const amelie = within(section).getByRole('group', { name: 'Sign-up emails for Amélie Durand' });
+    expect(within(amelie).getByRole('button', { name: 'Email 1, Welcome home: Opened' })).toHaveStyle({ borderColor: '#fcc01a' });
+    expect(within(amelie).getByRole('button', { name: 'Email 2, Your front door: Delivered' })).toHaveStyle({ borderColor: '#8ab4f8' });
+    const nia = within(section).getByRole('group', { name: 'Sign-up emails for Nia Reyes' });
+    expect(within(nia).getByRole('button', { name: 'Email 0, Sign-up confirmation: Bounced' })).toHaveStyle({ borderColor: '#e5484d' });
+  });
+  it('shows each card’s avatar: the joined member’s picture, else the card photo, else initials (front_door_v2)', { timeout: 20000 }, async () => {
+    adminStore.replaceModules({ onboarding: true });
+    useSession.setState({ accountId: 'admin' });
+    const off = renderAt('/admin?tab=members');
+    let section = await screen.findByRole('region', { name: /^Onboarding/ }, W);
+    await within(section).findByRole('heading', { name: 'Alex Rivera' }, W);
+    expect(section.querySelector('[data-avatar]')).toBeNull();
+    off.unmount();
+
+    adminStore.replaceModules({ onboarding: true, front_door_v2: true });
+    renderAt('/admin?tab=members');
+    section = await screen.findByRole('region', { name: /^Onboarding/ }, W);
+    const cardOf = async (name: string) => (await within(section).findByRole('heading', { name }, W)).closest('.flex.h-full') as HTMLElement;
+    // Not joined, no photo: initials in the member avatar shape.
+    const alex = (await cardOf('Alex Rivera')).querySelector('[data-avatar]') as HTMLElement;
+    expect(alex.dataset.avatar).toBe('initials');
+    expect(alex.textContent).toContain('AR');
+    expect(alex.querySelector('.rounded-\\[22\\%\\]')).not.toBeNull();
+    // Joined: the member's own community picture, same shape.
+    const sam = (await cardOf('Sam Lee')).querySelector('[data-avatar]') as HTMLElement;
+    expect(sam.dataset.avatar).toBe('member');
+    expect(sam.querySelector('img')?.getAttribute('src')).toMatch(/^data:image\/svg\+xml/);
+    expect(sam.querySelector('.rounded-\\[22\\%\\]')).not.toBeNull();
+  });
+
+  it('shows the website card’s photo when there is one (fetched as a blob, never by its storage key)', { timeout: 20000 }, async () => {
+    const make = vi.fn(() => 'blob:test/nia');
+    const had = URL.createObjectURL;
+    // jsdom has no object URLs; revoke stays a no-op so the card can let go of the photo when the test unmounts it.
+    Object.assign(URL, { createObjectURL: make, revokeObjectURL: URL.revokeObjectURL ?? vi.fn() });
+    try {
+      adminStore.replaceModules({ onboarding: true, front_door_v2: true });
+      useSession.setState({ accountId: 'admin' });
+      renderAt('/admin?tab=members');
+      const section = await screen.findByRole('region', { name: /^Onboarding/ }, W);
+      const nia = (await within(section).findByRole('heading', { name: 'Nia Reyes' }, W)).closest('.flex.h-full') as HTMLElement;
+      await waitFor(() => expect(nia.querySelector('[data-avatar]')?.getAttribute('data-avatar')).toBe('photo'), W);
+      expect(nia.querySelector('[data-avatar] img')?.getAttribute('src')).toBe('blob:test/nia');
+      expect(make).toHaveBeenCalledTimes(1);
+    } finally {
+      Object.assign(URL, { createObjectURL: had });
+    }
   });
 });

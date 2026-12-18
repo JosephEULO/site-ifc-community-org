@@ -169,3 +169,29 @@ test('many cards: emails are asked in parts, under D1’s 100 values a statement
   assert.equal(out.get('bulk0@example.test').consent, 'launch-v2');
   assert.equal(out.get('bulk204@example.test').consent, null);
 });
+
+test('a joined card carries the member’s community picture while front_door_v2 is on (never the website photo key)', async () => {
+  const token = await boss();
+  const pid = crypto.randomUUID();
+  await w.db.prepare(`insert into profiles (id, email, display_name, handle, platform_role, location, avatar, created_at)
+    values (?1, 'ade.joined@example.test', 'Ade Bello', 'adebello', 'member', 'Lagos', ?2, ?3)`)
+    .bind(pid, JSON.stringify({ path: 'profiles/' + pid + '/avatar/400/a.webp' }), new Date().toISOString()).run();
+  const key = crypto.randomUUID();
+  const id = await communityCard('ade.joined@example.test', { first: 'Ade', last: 'Bello', country: 'NG', state: 'Lagos', city: 'Lagos' });
+  const gone = await communityCard('gone.member@example.test', { first: 'Kemi', last: 'Ade' });
+  await w.db.prepare("update onboarding_signups set status = 'joined', profile_id = ?2, joined_at = ?3, photo_key = ?4 where id = ?1")
+    .bind(id, pid, new Date().toISOString(), `signup/${key}.jpg`).run();
+  const gonePid = crypto.randomUUID(); // a member who has since deleted their account
+  await w.db.prepare(`insert into profiles (id, email, display_name, handle, platform_role, location, deleted_at, created_at)
+    values (?1, 'gone.member@example.test', 'Kemi Ade', 'kemiade', 'member', '', ?2, ?2)`).bind(gonePid, new Date().toISOString()).run();
+  await w.db.prepare("update onboarding_signups set status = 'joined', profile_id = ?2 where id = ?1").bind(gone, gonePid).run();
+  await setModule('front_door_v2', true);
+  const cards = (await w.call('/admin/onboarding', { token })).body.cards;
+  const row = cards.find((c) => c.id === id);
+  assert.deepEqual(row.member, { id: pid, handle: 'adebello', display_name: 'Ade Bello', avatar: { path: 'profiles/' + pid + '/avatar/400/a.webp' } });
+  assert.equal(JSON.stringify(row).includes(key), false);
+  assert.equal(cards.find((c) => c.id === gone).member, null);
+  await setModule('front_door_v2', false);
+  const off = (await w.call('/admin/onboarding', { token })).body.cards.find((c) => c.id === id);
+  assert.equal('member' in off, false);
+});
