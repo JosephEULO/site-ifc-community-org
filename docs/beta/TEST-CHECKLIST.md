@@ -11,4 +11,4 @@
   realtime_video, turnstile, web_analytics.
 - `demo_content` is on; the owner should decide before beta starts.
 
-The live version of this list will become the **To test** tab in the Beta hub.
+The live version of this list will become the **To test** tab in the Beta HQ.

@@ -62,7 +62,7 @@ Other recognition: badges, a Community MVP each phase, and a name in the launch 
 |---|---|
 | `/beta`: what the program is, phases, how to earn | public |
 | `/changelog`: fixes and features, crediting who reported them | public (comment counts only) |
-| **Beta hub** (name open): tabs *To test*, *Leaderboard*, *My scorecard*, *What's new* | members |
+| **Beta HQ** (members-only hub): tabs *To test*, *Leaderboard*, *My scorecard*, *What's new* | members |
 
 Credit is **opt-out**: a member can turn off public credit in settings.
 
@@ -82,12 +82,11 @@ Members can **cheer** each other: one cheer per person per day, cheers earn no p
 
 Each gets a toggle in both Super Admin areas and starts **off**:
 
-`beta_page`, `changelog`, `changelog_comments`, `beta_hub`, `beta_leaderboard`,
+`beta_page`, `changelog`, `changelog_comments`, `beta_hq`, `beta_leaderboard`,
 `beta_to_test`, `beta_to_test_comments`, `beta_leaderboard_cheers`
 
 ## Open decisions
 
-1. Beta hub menu name: Beta / Beta HQ / Testing Lab / Build With Us
-2. Free months for each Beta points step (table above)
-3. Point values per action
-4. Beta Members WhatsApp group link
+1. Free months for each Beta points step (table above)
+2. Point values per action
+3. Beta Members WhatsApp group link
