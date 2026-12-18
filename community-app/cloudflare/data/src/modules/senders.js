@@ -55,6 +55,7 @@ import { serviceModuleReady } from './services.js';
 import { runUpkeep, issueMemberInviteToken } from './operations.js';
 import { runGuideJobs, issueGuideUnsubscribe } from './guides.js';
 import { intakeCard } from './onboarding.js';
+import { onboardingAudit, publicCard } from './onboardingShared.js';
 import { outreachRoutes } from './outreach.js';
 import { syncFrontSiteSignups } from './frontSiteSync.js';
 import { recordPendingInviteRequests } from './inviteRequestCredit.js';
@@ -1830,40 +1831,42 @@ async function onboardingLinkFor(env, signup, fresh) {
     await env.DB.prepare('update onboarding_signups set invite_token = ?2, invite_expires_at = ?3, updated_at = ?4 where id = ?1').bind(c.id, token, later(30 * DAY), nowIso()).run();
     c = await env.DB.prepare('select * from onboarding_signups where id = ?1').bind(signup).first();
   }
-  return { token: c.invite_token, expiresAt: c.invite_expires_at, email: c.email, firstName: c.first_name, lastName: c.last_name };
+  return { token: c.invite_token, expiresAt: c.invite_expires_at, email: c.email, firstName: c.first_name, lastName: c.last_name, inviteCount: c.invite_count ?? 0 };
 }
 
-/** POST /admin/onboarding/link: public.onboarding_invite_link ({ signup, fresh }), the Super Admin's "copy link". */
+/** POST /admin/onboarding/link: public.onboarding_invite_link ({ signup, fresh }), the Super Admin's "copy link". Audited
+ *  (B4: copy_link, the card's id only). The answer stays as before; inviteCount is internal and not sent. */
 async function onboardingInviteLinkRoute({ env, actor, request }) {
   const { signup = null, fresh = false } = await readJson(request);
   if (!isSuperAdmin(actor)) return fail('permission denied for function onboarding_invite_link');
   if (typeof signup !== 'string' || !UUID.test(signup)) return fail(`invalid input syntax for type uuid: "${signup ?? ''}"`);
-  try { return json(await onboardingLinkFor(env, signup, fresh === true)); } catch (e) { if (e instanceof Refusal) return fail(e.message); throw e; }
+  let l;
+  try { l = await onboardingLinkFor(env, signup, fresh === true); } catch (e) { if (e instanceof Refusal) return fail(e.message); throw e; }
+  await onboardingAudit(env, actor.id, 'copy_link', signup, { fresh: fresh === true }).run();
+  const { inviteCount, ...link } = l;
+  return json(link);
 }
 
 /**
- * The onboarding-invite function, POST /admin/onboarding/invite { signupId, fresh? }: Brevo's room today, the card's join
- * link, the invite email through Brevo, and only once Brevo took it the card marked invited (public.mark_onboarding_invited)
- * and the email counted. Answers { ok, signup } or { error } with the function's own words and statuses.
+ * The onboarding-invite function's work for one card: Brevo's room today, the card's join link, the invite email through
+ * Brevo, and only once Brevo took it the card marked invited (public.mark_onboarding_invited), the email counted and (B4)
+ * an audit line written in the same batch. Answers { status, body } with the function's own words and statuses.
+ * POST /admin/onboarding/invite, and admin_card_v2's Resend and Bulk invite (invitationCard.js), all come through here.
+ * audit: 'invite' (invite, or invite_again when the card was invited before), 'resend', or null (Bulk invite writes one
+ * line for the whole run). detail: extra ids or counts for the line, never an address.
  */
-async function onboardingInvite({ env, actor, request }) {
-  if (!actor.signedIn) return json({ error: 'Sign in first.' }, 401);
-  let body;
-  try { body = await readJson(request); } catch { return json({ error: 'That request can’t be read.' }, 400); }
-  const signupId = String(body?.signupId ?? '');
-  if (!UUID.test(signupId)) return json({ error: 'That sign-up can’t be found.' }, 400);
-  if (!isSuperAdmin(actor)) return json({ error: 'Only the Super Admin can send invites.' }, 403);
+export async function inviteCard(env, actor, signupId, fresh, { audit = 'invite', detail = {} } = {}) {
   const brevoFull = (await brevoRoom(env)) <= 0;
-  if (brevoFull && !fallbackReady(env)) return json({ error: 'Today’s 300 emails through Brevo are used up. Try again tomorrow.' }, 429);
+  if (brevoFull && !fallbackReady(env)) return { status: 429, body: { error: 'Today’s 300 emails through Brevo are used up. Try again tomorrow.' } };
   let l;
-  try { l = await onboardingLinkFor(env, signupId, body.fresh === true); } catch (e) {
-    if (e instanceof Refusal) return json({ error: e.message || 'That invite couldn’t be made.' }, 400);
+  try { l = await onboardingLinkFor(env, signupId, fresh); } catch (e) {
+    if (e instanceof Refusal) return { status: 400, body: { error: e.message || 'That invite couldn’t be made.' } };
     throw e;
   }
   const url = inviteLink(env.APP_ORIGIN, String(l.token ?? ''));
-  if (!url || !l.email) return json({ error: 'The site’s address isn’t set, so the link can’t be made.' }, 500);
+  if (!url || !l.email) return { status: 500, body: { error: 'The site’s address isn’t set, so the link can’t be made.' } };
   const cfg = brevoConfig(env);
-  if (!cfg && !fallbackReady(env)) return json({ error: 'Brevo isn’t connected yet (its keys go in the data service’s settings in the Cloudflare dashboard). Copy the invite link and send it yourself for now.' }, 503);
+  if (!cfg && !fallbackReady(env)) return { status: 503, body: { error: 'Brevo isn’t connected yet (its keys go in the data service’s settings in the Cloudflare dashboard). Copy the invite link and send it yourself for now.' } };
   // An invite the person asked for: transactional, so a fallback may take it when Brevo can't (src/email.js).
   const v2 = await emailTemplateV2On(env);
   const invite = renderInviteEmail(String(l.firstName ?? ''), url, { v2, siteUrl: siteUrl(env), signature: v2 ? await emailSignature(env) : null });
@@ -1872,17 +1875,35 @@ async function onboardingInvite({ env, actor, request }) {
     subject: invite.subject, html: invite.html, text: invite.text, tags: ['newsletter-confirm', ...((await moduleOn(env, 'email_tracking')) ? ['series-1'] : [])] }, { skipBrevo: !cfg || brevoFull });
   if (sent.outcome !== 'sent') {
     console.error(`onboarding-invite: the invite wasn't sent. ${sent.error}`);
-    return json({ error: 'Brevo didn’t take the email. Try again in a moment, or copy the invite link.' }, 502);
+    return { status: 502, body: { error: 'Brevo didn’t take the email. Try again in a moment, or copy the invite link.' } };
   }
   const now = nowIso();
+  const what = audit === 'invite' ? (l.inviteCount > 0 ? 'invite_again' : 'invite') : audit;
   const [marked] = await env.DB.batch([
     env.DB.prepare(`update onboarding_signups set status = case when status = 'joined' then status else 'invited' end,
       invited_at = ?2, invited_by = ?3, invite_count = invite_count + 1, updated_at = ?2 where id = ?1`).bind(signupId, now, actor.id),
     // Counts against Brevo's daily room, so only an invite Brevo sent.
     ...(sent.provider === 'brevo' ? [env.DB.prepare('insert into newsletter_daily (day, invites) values (?1, 1) on conflict (day) do update set invites = newsletter_daily.invites + 1').bind(nyToday())] : []),
+    ...(what ? [onboardingAudit(env, actor.id, what, signupId, { fresh: fresh === true, ...detail })] : []),
   ]);
-  if (!marked.meta.changes) return json({ error: 'The email went out, but the card couldn’t be marked invited.' }, 500);
-  return json({ ok: true, signup: signupRow(await env.DB.prepare('select * from onboarding_signups where id = ?1').bind(signupId).first()) });
+  if (!marked.meta.changes) return { status: 500, body: { error: 'The email went out, but the card couldn’t be marked invited.' } };
+  // B1: the card as the screens may see it, never its token.
+  return { status: 200, body: { ok: true, signup: publicCard(signupRow(await env.DB.prepare('select * from onboarding_signups where id = ?1').bind(signupId).first())) } };
+}
+
+/**
+ * The onboarding-invite function, POST /admin/onboarding/invite { signupId, fresh? }: see inviteCard. Answers { ok, signup }
+ * or { error } with the function's own words and statuses.
+ */
+async function onboardingInvite({ env, actor, request }) {
+  if (!actor.signedIn) return json({ error: 'Sign in first.' }, 401);
+  let body;
+  try { body = await readJson(request); } catch { return json({ error: 'That request can’t be read.' }, 400); }
+  const signupId = String(body?.signupId ?? '');
+  if (!UUID.test(signupId)) return json({ error: 'That sign-up can’t be found.' }, 400);
+  if (!isSuperAdmin(actor)) return json({ error: 'Only the Super Admin can send invites.' }, 403);
+  const r = await inviteCard(env, actor, signupId, body.fresh === true);
+  return json(r.body, r.status);
 }
 
 // _shared/turnstile.ts, for the "onboarding" action.

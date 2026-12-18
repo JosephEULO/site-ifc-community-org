@@ -10,6 +10,7 @@ import { countryName, leftChars } from '../rules/places.js';
 import { btrim } from '../rules/profile.js';
 import { creditCardReferral } from './inviteFrontSignup.js';
 import { carryCardIntoProfile, deleteCardPhoto } from './frontDoorV2.js';
+import { onboardingAudit } from './onboardingShared.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -40,6 +41,8 @@ async function removeCard({ env, actor, request }) {
   if (r.results.length && (await emailEventsExist(env))) for (const row of r.results) await forgetEmailEventsStatement(env, row.email).run();
   // front_door_v2: the card's photo in the website's bucket goes with it (when that bucket is bound here).
   for (const row of r.results) if (row.photo_key) await deleteCardPhoto(env, row.photo_key);
+  // B4: one audit line when a card was removed (its id only, never the address).
+  if (r.results.length) await onboardingAudit(env, actor.id, 'remove', signup).run();
   return json(r.results.length > 0);
 }
 
