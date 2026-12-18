@@ -857,7 +857,7 @@
     },
     "profile_required": {
       "label": "Perfil obligatorio",
-      "description": "No se pueden omitir las partes importantes de la configuración del perfil: una foto, el nombre y dónde vives, tus roles y una biografía breve (la imagen de portada sigue siendo opcional). Los miembros, nuevos o existentes, a los que les falte alguna de ellas deben completarla antes de usar la comunidad (después de aceptar el Código de Conducta, si está activado). Completarlas en la página del perfil también cuenta. Admin, Flujo de bienvenida cuenta los miembros con el perfil completo. Apagado: se puede omitir cualquier paso, como antes. Empieza apagado."
+      "description": "No se pueden omitir las partes importantes de la configuración del perfil: una foto, el nombre y dónde vives, tus roles y una biografía breve (la imagen de portada sigue siendo opcional). Los miembros, nuevos o existentes, a los que les falte alguna de ellas deben completarla antes de usar la comunidad (después de aceptar el Kindness Code, si está activado). Completarlas en la página del perfil también cuenta. Admin, Flujo de bienvenida cuenta los miembros con el perfil completo. Apagado: se puede omitir cualquier paso, como antes. Empieza apagado."
     },
     "bug_report_v2": {
       "label": "Reportar un error: categorías y archivos",

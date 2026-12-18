@@ -857,7 +857,7 @@
     },
     "profile_required": {
       "label": "Perfil obrigatório",
-      "description": "As partes importantes da configuração do perfil não podem ser puladas: uma foto, nome e onde você mora, suas funções e uma bio curta (a imagem de capa continua opcional). Membros, novos ou antigos, sem alguma delas são levados a completá-la antes de usar a comunidade (depois de aceitar o Código de Conduta, quando ele estiver ligado). Preencher na página do perfil também conta. Admin, Fluxo de boas-vindas conta os membros com o perfil completo. Desligado: qualquer etapa pode ser pulada, como antes. Começa desligado."
+      "description": "As partes importantes da configuração do perfil não podem ser puladas: uma foto, nome e onde você mora, suas funções e uma bio curta (a imagem de capa continua opcional). Membros, novos ou antigos, sem alguma delas são levados a completá-la antes de usar a comunidade (depois de aceitar o Kindness Code, quando ele estiver ligado). Preencher na página do perfil também conta. Admin, Fluxo de boas-vindas conta os membros com o perfil completo. Desligado: qualquer etapa pode ser pulada, como antes. Começa desligado."
     },
     "bug_report_v2": {
       "label": "Relatar um bug: categorias e arquivos",

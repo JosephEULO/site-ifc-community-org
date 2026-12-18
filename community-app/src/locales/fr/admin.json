@@ -857,7 +857,7 @@
     },
     "profile_required": {
       "label": "Profil obligatoire",
-      "description": "Les parties importantes de la configuration du profil ne peuvent plus être passées : une photo, le nom et la ville, vos rôles et une courte bio (l’image de couverture reste facultative). Les membres, nouveaux ou existants, à qui il en manque une doivent la compléter avant d’utiliser la communauté (après avoir accepté le Code de conduite, s’il est activé). Les remplir sur la page du profil compte aussi. Admin, Parcours d’accueil compte les membres au profil complet. Désactivé : chaque étape peut être passée, comme avant. Désactivé au départ."
+      "description": "Les parties importantes de la configuration du profil ne peuvent plus être passées : une photo, le nom et la ville, vos rôles et une courte bio (l’image de couverture reste facultative). Les membres, nouveaux ou existants, à qui il en manque une doivent la compléter avant d’utiliser la communauté (après avoir accepté le Kindness Code, s’il est activé). Les remplir sur la page du profil compte aussi. Admin, Parcours d’accueil compte les membres au profil complet. Désactivé : chaque étape peut être passée, comme avant. Désactivé au départ."
     },
     "bug_report_v2": {
       "label": "Signaler un bug : catégories et fichiers",

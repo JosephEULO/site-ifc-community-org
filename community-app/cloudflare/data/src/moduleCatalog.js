@@ -711,7 +711,7 @@ export const MODULE_CATALOG = Object.freeze({
     {
       "id": "profile_required",
       "label": "Required profile",
-      "description": "Profile setup can’t be skipped for the parts that matter: a photo, name and where you’re based, your roles, and a short bio (the cover image stays optional). Members, new and existing, missing any of these are sent to finish them before using the community (after agreeing to the Code of Conduct, when that’s on). Filling them in on the profile page counts too. Admin, Welcome flow counts members with a complete profile. Off: every setup step can be skipped, as before. Starts off.",
+      "description": "Profile setup can’t be skipped for the parts that matter: a photo, name and where you’re based, your roles, and a short bio (the cover image stays optional). Members, new and existing, missing any of these are sent to finish them before using the community (after agreeing to the Kindness Code, when that’s on). Filling them in on the profile page counts too. Admin, Welcome flow counts members with a complete profile. Off: every setup step can be skipped, as before. Starts off.",
       "group": "you",
       "defaultOn": false,
       "optIn": true,
