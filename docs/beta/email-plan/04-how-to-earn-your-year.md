@@ -9,7 +9,7 @@
 
 ## Content
 
-- Founding Members can earn up to 12 months of a paid membership path (Emerging, Talent, Creator, or Talent + Creator).
+- Founding Members can earn up to 12 months (18 with the effort bonus) of a paid membership path (Emerging, Talent, Creator, or Talent + Creator).
 - Ways to earn: report a bug, suggest a feature.
 - Button: **See your scorecard**.
 - Note that long-quiet accounts are hidden until the member signs back in.
