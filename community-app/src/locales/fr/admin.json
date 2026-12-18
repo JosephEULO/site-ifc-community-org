@@ -873,7 +873,7 @@
     },
     "front_door_v2": {
       "label": "Porte d’entrée v2 (de la carte au profil)",
-      "description": "Nécessite Onboarding activé. Activé, une demande venant de la carte d’inscription du site avec une photo, une courte bio ou des pronoms les affiche dans Admin › Membres › Onboarding (la photo est privée : seuls les Super Admins la voient). Quand vous invitez cette personne et qu’elle rejoint, son profil est déjà rempli depuis la carte : la photo devient sa photo de profil (seulement si elle n’en a pas encore), et la bio et les pronoms ne sont utilisés que là où les siens sont vides, avec le nom, le lieu et le rôle que la carte donne déjà. La configuration du profil saute les étapes déjà remplies. Retirer une carte supprime aussi sa photo. Désactivé, les cartes et les nouveaux membres fonctionnent comme avant. Désactivé au départ."
+      "description": "Nécessite Onboarding activé. Activé, une demande venant de la carte d’inscription du site avec une photo, une courte bio ou des pronoms les affiche dans Admin › Membres › Onboarding (la photo est privée : seuls les Super Admins la voient). La carte montre aussi ce que le site web a enregistré, lu en direct dans sa base de données : l’accord (Conditions, Confidentialité et The Collective Kindness Code) et sa date, les politiques ouvertes, écoutées, lues jusqu’au bout et confirmées, le lieu choisi dans la liste des villes, ses autres rôles et ses pronoms. Quand vous invitez cette personne et qu’elle rejoint, son profil est déjà rempli depuis la carte : la photo devient sa photo de profil (seulement si elle n’en a pas encore), et la bio et les pronoms ne sont utilisés que là où les siens sont vides, avec le nom, le lieu et le rôle que la carte donne déjà. La configuration du profil saute les étapes déjà remplies. Retirer une carte supprime aussi sa photo. Désactivé, les cartes et les nouveaux membres fonctionnent comme avant. Désactivé au départ."
     },
     "invite_only_join": {
       "label": "Adhésion sur invitation",
@@ -2321,6 +2321,7 @@
     },
     "email": "E-mail",
     "role": "Rôle",
+    "roles": "Rôles",
     "place": "Lieu",
     "work": "Travail",
     "why": "Rejoint pour",
@@ -2350,7 +2351,29 @@
     "removeLabel": "Supprimer l’inscription de {{name}}",
     "removeAsk": "Supprimer définitivement l’inscription de {{name}} ? Ses réponses sont effacées et le lien d’invitation ne fonctionne plus.",
     "removeYes": "Oui, supprimer",
-    "removeKeep": "La garder"
+    "removeKeep": "La garder",
+    "agreement": "Accord",
+    "agreedV2": "A accepté les Conditions, la Confidentialité et The Collective Kindness Code · {{when}}",
+    "agreedV2Words": "Sa case : « J’ai 18 ans ou plus, et j’ai lu et j’accepte les Conditions d’utilisation, la Politique de confidentialité et The Collective Kindness Code. »",
+    "agreedV1": "A accepté de recevoir une invitation au lancement · {{when}}",
+    "agreedV1Words": "Ancienne fiche : « Recevez votre invitation au lancement. » Elle n’incluait pas les Conditions, la Politique de confidentialité ni le Kindness Code.",
+    "agreementNoTime": "heure non enregistrée",
+    "agreementNone": "Aucun accord enregistré",
+    "agreementUnknown": "Impossible de consulter l’enregistrement du site web d’ici.",
+    "policies": "Politiques lues",
+    "doc": {
+      "terms-of-service": "Conditions d’utilisation",
+      "privacy-policy": "Politique de confidentialité",
+      "code-of-conduct": "The Collective Kindness Code"
+    },
+    "step": {
+      "opened": "Ouverte",
+      "listen_started": "Écoute commencée",
+      "listened": "Écoutée",
+      "reached_end": "Lue jusqu’au bout",
+      "confirmed": "A confirmé « Je l’ai lue »",
+      "none": "Pas ouverte"
+    }
   },
   "FrontSite": {
     "title": "Sections du site public",

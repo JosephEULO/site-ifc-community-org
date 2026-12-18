@@ -873,7 +873,7 @@
     },
     "front_door_v2": {
       "label": "Front door v2 (card to profile)",
-      "description": "Needs Onboarding on. On, a request from the website’s sign-up card that comes with a photo, a short bio or pronouns shows them in Admin › Members › Onboarding (the photo is private: only Super Admins see it). When you invite that person and they join, their profile starts filled from the card: the photo becomes their profile picture (only if they have none yet), and the bio and pronouns are used only where theirs are empty, along with the name, place and role the card already gives. Profile setup then skips the steps already answered. Removing a card also deletes its photo. Off, cards and new members work as before. Starts off."
+      "description": "Needs Onboarding on. On, a request from the website’s sign-up card that comes with a photo, a short bio or pronouns shows them in Admin › Members › Onboarding (the photo is private: only Super Admins see it). The card also shows what the website stored with it, read live from the website’s database: the agreement (Terms, Privacy and The Collective Kindness Code) and when, which policies they opened, listened to, read to the end and confirmed, the place as picked from the city list, their other roles and their pronouns. When you invite that person and they join, their profile starts filled from the card: the photo becomes their profile picture (only if they have none yet), and the bio and pronouns are used only where theirs are empty, along with the name, place and role the card already gives. Profile setup then skips the steps already answered. Removing a card also deletes its photo. Off, cards and new members work as before. Starts off."
     },
     "invite_only_join": {
       "label": "Invite-only joining",
@@ -2321,6 +2321,7 @@
     },
     "email": "Email",
     "role": "Role",
+    "roles": "Roles",
     "place": "Location",
     "work": "Work",
     "why": "Joining to",
@@ -2350,7 +2351,29 @@
     "removeLabel": "Remove {{name}}’s sign-up",
     "removeAsk": "Remove {{name}}’s sign-up for good? Their answers are deleted and any invite link stops working.",
     "removeYes": "Yes, remove",
-    "removeKeep": "Keep it"
+    "removeKeep": "Keep it",
+    "agreement": "Agreement",
+    "agreedV2": "Agreed to Terms, Privacy and The Collective Kindness Code · {{when}}",
+    "agreedV2Words": "Their box: “I’m 18 or older, and I’ve read and agree to the Terms of Service, Privacy Policy and The Collective Kindness Code.”",
+    "agreedV1": "Agreed to get an invite at launch · {{when}}",
+    "agreedV1Words": "Older card: “Get your invite when we launch.” It didn’t include the Terms, Privacy Policy or Kindness Code.",
+    "agreementNoTime": "time not recorded",
+    "agreementNone": "No agreement recorded",
+    "agreementUnknown": "Couldn’t check the website’s record from here.",
+    "policies": "Policies read",
+    "doc": {
+      "terms-of-service": "Terms of Service",
+      "privacy-policy": "Privacy Policy",
+      "code-of-conduct": "The Collective Kindness Code"
+    },
+    "step": {
+      "opened": "Opened",
+      "listen_started": "Started listening",
+      "listened": "Listened",
+      "reached_end": "Read to the end",
+      "confirmed": "Confirmed “I’ve read it”",
+      "none": "Not opened"
+    }
   },
   "FrontSite": {
     "title": "Front site sections",

@@ -6,6 +6,7 @@ import * as cf from './cloudflareOnboarding';
 import * as live from './supabaseOnboarding';
 
 export * from './types';
+export { cardPlace } from './place';
 const api = chooseBackend(mock as typeof mock, live as unknown as typeof mock, cf as Partial<typeof mock>);
 
 export const listOnboardingSignups = api.listOnboardingSignups;

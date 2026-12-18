@@ -873,7 +873,7 @@
     },
     "front_door_v2": {
       "label": "Porta de entrada v2 (do cartão ao perfil)",
-      "description": "Precisa do Onboarding ligado. Ligado, um pedido do cartão de inscrição do site que traz foto, uma bio curta ou pronomes mostra tudo em Admin › Membros › Onboarding (a foto é privada: só os Super Admins a veem). Quando você convida essa pessoa e ela entra, o perfil dela começa preenchido pelo cartão: a foto vira a foto de perfil (só se ela ainda não tiver uma), e a bio e os pronomes são usados só onde os dela estão vazios, junto com o nome, o lugar e a função que o cartão já dá. A configuração do perfil pula os passos já respondidos. Remover um cartão também apaga a foto. Desligado, os cartões e os novos membros funcionam como antes. Começa desligado."
+      "description": "Precisa do Onboarding ligado. Ligado, um pedido do cartão de inscrição do site que traz foto, uma bio curta ou pronomes mostra tudo em Admin › Membros › Onboarding (a foto é privada: só os Super Admins a veem). O cartão também mostra o que o site guardou, lido ao vivo do banco de dados do site: o aceite (Termos, Privacidade e The Collective Kindness Code) e quando, quais políticas a pessoa abriu, ouviu, leu até o fim e confirmou, o lugar escolhido na lista de cidades, suas outras funções e seus pronomes. Quando você convida essa pessoa e ela entra, o perfil dela começa preenchido pelo cartão: a foto vira a foto de perfil (só se ela ainda não tiver uma), e a bio e os pronomes são usados só onde os dela estão vazios, junto com o nome, o lugar e a função que o cartão já dá. A configuração do perfil pula os passos já respondidos. Remover um cartão também apaga a foto. Desligado, os cartões e os novos membros funcionam como antes. Começa desligado."
     },
     "invite_only_join": {
       "label": "Entrada só com convite",
@@ -2321,6 +2321,7 @@
     },
     "email": "E-mail",
     "role": "Função",
+    "roles": "Funções",
     "place": "Local",
     "work": "Trabalho",
     "why": "Entrando para",
@@ -2350,7 +2351,29 @@
     "removeLabel": "Remover a inscrição de {{name}}",
     "removeAsk": "Remover de vez a inscrição de {{name}}? As respostas são apagadas e o link de convite deixa de funcionar.",
     "removeYes": "Sim, remover",
-    "removeKeep": "Manter"
+    "removeKeep": "Manter",
+    "agreement": "Aceite",
+    "agreedV2": "Aceitou os Termos, a Privacidade e The Collective Kindness Code · {{when}}",
+    "agreedV2Words": "A caixa marcada: “Tenho 18 anos ou mais, e li e aceito os Termos de Serviço, a Política de Privacidade e The Collective Kindness Code.”",
+    "agreedV1": "Aceitou receber um convite no lançamento · {{when}}",
+    "agreedV1Words": "Cartão antigo: “Receba seu convite quando lançarmos.” Não incluía os Termos, a Política de Privacidade nem o Kindness Code.",
+    "agreementNoTime": "horário não registrado",
+    "agreementNone": "Nenhum aceite registrado",
+    "agreementUnknown": "Não foi possível consultar o registro do site daqui.",
+    "policies": "Políticas lidas",
+    "doc": {
+      "terms-of-service": "Termos de Serviço",
+      "privacy-policy": "Política de Privacidade",
+      "code-of-conduct": "The Collective Kindness Code"
+    },
+    "step": {
+      "opened": "Abriu",
+      "listen_started": "Começou a ouvir",
+      "listened": "Ouviu",
+      "reached_end": "Leu até o fim",
+      "confirmed": "Confirmou “Li”",
+      "none": "Não abriu"
+    }
   },
   "FrontSite": {
     "title": "Seções do site público",

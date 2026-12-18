@@ -873,7 +873,7 @@
     },
     "front_door_v2": {
       "label": "Puerta de entrada v2 (de la tarjeta al perfil)",
-      "description": "Necesita Onboarding activado. Activado, una solicitud de la tarjeta de registro del sitio web que trae foto, una bio corta o pronombres los muestra en Admin › Miembros › Onboarding (la foto es privada: solo la ven los Super Admins). Cuando invitas a esa persona y se une, su perfil empieza con lo de la tarjeta: la foto pasa a ser su foto de perfil (solo si aún no tiene una), y la bio y los pronombres se usan solo donde los suyos están vacíos, junto con el nombre, el lugar y el rol que ya da la tarjeta. La configuración del perfil se salta los pasos ya respondidos. Quitar una tarjeta también borra su foto. Desactivado, las tarjetas y los nuevos miembros funcionan como antes. Empieza desactivado."
+      "description": "Necesita Onboarding activado. Activado, una solicitud de la tarjeta de registro del sitio web que trae foto, una bio corta o pronombres los muestra en Admin › Miembros › Onboarding (la foto es privada: solo la ven los Super Admins). La tarjeta también muestra lo que el sitio web guardó, leído en vivo de su base de datos: la aceptación (Términos, Privacidad y The Collective Kindness Code) y cuándo, qué políticas abrió, escuchó, leyó hasta el final y confirmó, el lugar elegido de la lista de ciudades, sus otros roles y sus pronombres. Cuando invitas a esa persona y se une, su perfil empieza con lo de la tarjeta: la foto pasa a ser su foto de perfil (solo si aún no tiene una), y la bio y los pronombres se usan solo donde los suyos están vacíos, junto con el nombre, el lugar y el rol que ya da la tarjeta. La configuración del perfil se salta los pasos ya respondidos. Quitar una tarjeta también borra su foto. Desactivado, las tarjetas y los nuevos miembros funcionan como antes. Empieza desactivado."
     },
     "invite_only_join": {
       "label": "Unirse solo con invitación",
@@ -2321,6 +2321,7 @@
     },
     "email": "Correo",
     "role": "Rol",
+    "roles": "Roles",
     "place": "Ubicación",
     "work": "Trabajo",
     "why": "Se une para",
@@ -2350,7 +2351,29 @@
     "removeLabel": "Eliminar el registro de {{name}}",
     "removeAsk": "¿Eliminar para siempre el registro de {{name}}? Se borran sus respuestas y el enlace de invitación deja de funcionar.",
     "removeYes": "Sí, eliminar",
-    "removeKeep": "Conservarlo"
+    "removeKeep": "Conservarlo",
+    "agreement": "Aceptación",
+    "agreedV2": "Aceptó los Términos, la Privacidad y The Collective Kindness Code · {{when}}",
+    "agreedV2Words": "Su casilla: “Tengo 18 años o más, y he leído y acepto los Términos del servicio, la Política de privacidad y The Collective Kindness Code.”",
+    "agreedV1": "Aceptó recibir una invitación en el lanzamiento · {{when}}",
+    "agreedV1Words": "Tarjeta anterior: “Recibe tu invitación cuando lancemos.” No incluía los Términos, la Política de privacidad ni el Kindness Code.",
+    "agreementNoTime": "hora no registrada",
+    "agreementNone": "No hay aceptación registrada",
+    "agreementUnknown": "No se pudo consultar el registro del sitio web desde aquí.",
+    "policies": "Políticas leídas",
+    "doc": {
+      "terms-of-service": "Términos del servicio",
+      "privacy-policy": "Política de privacidad",
+      "code-of-conduct": "The Collective Kindness Code"
+    },
+    "step": {
+      "opened": "Abierta",
+      "listen_started": "Empezó a escucharla",
+      "listened": "Escuchada",
+      "reached_end": "Leída hasta el final",
+      "confirmed": "Confirmó “La he leído”",
+      "none": "No la abrió"
+    }
   },
   "FrontSite": {
     "title": "Secciones del sitio público",

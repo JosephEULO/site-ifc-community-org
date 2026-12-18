@@ -28,6 +28,36 @@ export interface OnboardingSignup {
   bio?: string | null;
   pronouns?: string | null;
   hasPhoto?: boolean;
+  /**
+   * Front door v2: what the website card holds beyond the community's copy, read live from the website's database (the
+   * agreement and when, the policies read, the place as picked, the other roles). null when it couldn't be read here.
+   */
+  website?: WebsiteCard | null;
+}
+
+/** The agreements the website knows: launch-v1, the old notice ("Get your invite when we launch."); launch-v2, the box
+ * "I'm 18 or older, and I've read and agree to the Terms of Service, Privacy Policy and The Collective Kindness Code." */
+export type Consent = 'launch-v1' | 'launch-v2';
+export const POLICY_DOCS = ['terms-of-service', 'privacy-policy', 'code-of-conduct'] as const;
+export type PolicyDoc = (typeof POLICY_DOCS)[number];
+export const POLICY_STEPS = ['opened', 'listen_started', 'listened', 'reached_end', 'confirmed'] as const;
+export type PolicyStep = (typeof POLICY_STEPS)[number];
+
+/** One policy the person looked at before signing up: its version and the steps taken (each with the time from their device). */
+export interface PolicyRead { doc: PolicyDoc; version: string; steps: Partial<Record<PolicyStep, string>> }
+
+export interface WebsiteCard {
+  /** null: no agreement stored. */
+  consent: Consent | null;
+  /** The website's server time when it saved the agreement. */
+  consentAt: string | null;
+  countryName: string | null;
+  regionCode: string | null;
+  /** The picked city's label, e.g. "Newark, New Jersey, United States". */
+  placeLabel: string | null;
+  /** The second and third roles, as the community's labels. */
+  roles: string[];
+  policies: PolicyRead[];
 }
 
 /** What the join page fills in from an invite link. */

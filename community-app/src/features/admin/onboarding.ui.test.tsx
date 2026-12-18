@@ -82,6 +82,50 @@ describe('Onboarding sign-ups in Admin, Members', () => {
     expect(avatar.textContent).toBe('NR');
   });
 
+  it('front door v2: shows the agreement, the policies read, the place as picked and every role; never an agreement that isn’t stored', { timeout: 20000 }, async () => {
+    adminStore.replaceModules({ onboarding: true });
+    useSession.setState({ accountId: 'admin' });
+    const off = renderAt('/admin?tab=members');
+    let section = await screen.findByRole('region', { name: /^Onboarding/ }, W);
+    let heading = await within(section).findByRole('heading', { name: 'Alex Rivera' }, W);
+    let card = heading.closest('.flex.h-full') as HTMLElement;
+    // Off: the card is as before (the copy keeps the country's code), with nothing from the website.
+    expect(within(card).getByText('Newark, New Jersey, US')).toBeInTheDocument();
+    expect(within(section).queryByText('Agreement')).not.toBeInTheDocument();
+    expect(within(section).queryByText('Policies read')).not.toBeInTheDocument();
+    off.unmount();
+
+    adminStore.replaceModules({ onboarding: true, front_door_v2: true });
+    renderAt('/admin?tab=members');
+    section = await screen.findByRole('region', { name: /^Onboarding/ }, W);
+    heading = await within(section).findByRole('heading', { name: 'Alex Rivera' }, W);
+    card = heading.closest('.flex.h-full') as HTMLElement;
+    expect(within(card).getByText('they/them')).toBeInTheDocument();
+    expect(within(card).getByText('Newark, New Jersey, United States')).toBeInTheDocument();
+    expect(within(card).getByText('Roles')).toBeInTheDocument();
+    expect(within(card).getByText('Director · Editor')).toBeInTheDocument();
+    expect(within(card).getByText(/^Agreed to Terms, Privacy and The Collective Kindness Code · .*2026/)).toBeInTheDocument();
+    expect(within(card).getByText(/I’m 18 or older/)).toBeInTheDocument();
+    const policies = within(card).getByText('Policies read').nextElementSibling as HTMLElement;
+    const items = within(policies).getAllByRole('listitem').map((li) => li.textContent);
+    expect(items).toEqual([
+      'Terms of Service v1: Opened',
+      'Privacy Policy v1: Opened',
+      'The Collective Kindness Code v1: Opened · Read to the end · Confirmed “I’ve read it”',
+    ]);
+
+    // The older agreement says what it covered; a card with none says so.
+    const amelie = (await within(section).findByRole('heading', { name: 'Amélie Durand' }, W)).closest('.flex.h-full') as HTMLElement;
+    expect(within(amelie).getByText(/^Agreed to get an invite at launch · /)).toBeInTheDocument();
+    expect(within(amelie).getByText(/didn’t include the Terms/)).toBeInTheDocument();
+    expect(within(amelie).getAllByText('Not opened')).toHaveLength(3);
+    const tomas = within(section).getByRole('heading', { name: 'Tomás Oliveira dos Santos Pereira' }).closest('.flex.h-full') as HTMLElement;
+    expect(within(tomas).getByText('No agreement recorded')).toBeInTheDocument();
+    expect(within(tomas).queryByText(/^Agreed/)).not.toBeInTheDocument();
+    // A region code is never shown as the place; the country by name.
+    expect(within(tomas).getByText('São Paulo, São Paulo, Brazil')).toBeInTheDocument();
+  });
+
   it('removes a sign-up only after asking', { timeout: 20000 }, async () => {
     adminStore.replaceModules({ onboarding: true });
     useSession.setState({ accountId: 'admin' });

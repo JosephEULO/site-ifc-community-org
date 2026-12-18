@@ -6,7 +6,7 @@
  */
 import { call, completeHandoff, dataUrl, sessionToken, viewAsHeaders } from '../api/cloudflareClient';
 import type * as Mock from './mockOnboarding';
-import type { InvitePreview, OnboardingSignup, SignupStatus, WhyJoining } from './types';
+import type { Consent, InvitePreview, OnboardingSignup, PolicyRead, SignupStatus, WhyJoining } from './types';
 
 interface Row {
   id: string; email: string; first_name: string; last_name: string; role: string; role_other: string | null; country: string;
@@ -14,6 +14,10 @@ interface Row {
   invite_count: number; joined_at: string | null; created_at: string;
   /** Sent only while front_door_v2 is on. */
   bio?: string | null; pronouns?: string | null; has_photo?: boolean;
+  website?: {
+    consent: Consent | null; consent_at: string | null; country_name: string | null; region_code: string | null; place_label: string | null;
+    roles: string[]; policies: PolicyRead[];
+  } | null;
 }
 /** The same shaping as supabaseOnboarding.ts's toSignup (the data service also sends columns the screens never see). */
 const toSignup = (r: Row): OnboardingSignup => ({
@@ -21,6 +25,10 @@ const toSignup = (r: Row): OnboardingSignup => ({
   state: r.state, city: r.city, workLink: r.work_link, whyJoining: (r.why_joining ?? []) as WhyJoining[], status: r.status,
   invitedAt: r.invited_at, inviteCount: r.invite_count, joinedAt: r.joined_at, createdAt: r.created_at,
   ...('has_photo' in r ? { bio: r.bio ?? null, pronouns: r.pronouns ?? null, hasPhoto: r.has_photo === true } : {}),
+  ...('website' in r ? { website: r.website ? {
+    consent: r.website.consent, consentAt: r.website.consent_at, countryName: r.website.country_name, regionCode: r.website.region_code,
+    placeLabel: r.website.place_label, roles: r.website.roles ?? [], policies: r.website.policies ?? [],
+  } : null } : {}),
 });
 
 export const resetDemoOnboarding: typeof Mock.resetDemoOnboarding = () => { /* nothing to reset on the live site */ };

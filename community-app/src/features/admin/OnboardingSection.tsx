@@ -4,12 +4,13 @@ import { Link } from 'react-router';
 import { isModuleOn } from '@/core/api';
 import { useViewer } from '@/core/auth/useViewer';
 import { useSession } from '@/core/auth/session';
-import { listOnboardingSignups, ONBOARDING_IS_DEMO, onboardingCardPhoto, onboardingInviteLink, removeOnboardingSignup, sendOnboardingInvite, type OnboardingSignup } from '@/core/onboardingSignups';
+import { cardPlace, listOnboardingSignups, ONBOARDING_IS_DEMO, onboardingCardPhoto, onboardingInviteLink, POLICY_DOCS, removeOnboardingSignup, sendOnboardingInvite, type OnboardingSignup, type PolicyRead, type WebsiteCard } from '@/core/onboardingSignups';
 import { Avatar, Button, Card, MockBadge, Pill } from '@/design-system';
 import { fmtDate, useT } from '@/core/i18n';
 import { Errors, inputClass } from './AdminDialog';
 
 const dateText = (iso: string) => fmtDate(iso, { day: 'numeric', month: 'short', year: 'numeric' });
+const dateTimeText = (iso: string) => fmtDate(iso, { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
 /** This site's address for the join link. The claude.ai preview has no web address of its own, so it shows staging's. */
 const siteOrigin = () => (/^https?:\/\//.test(window.location.origin) && !/claude(usercontent)?\.(ai|com)$/.test(window.location.hostname) ? window.location.origin : 'https://ifc-staging.pages.dev');
 
@@ -90,10 +91,13 @@ function SignupCard({ card: c }: { card: OnboardingSignup }) {
   const [errors, setErrors] = useState<string[]>([]);
   const [confirmRemove, setConfirmRemove] = useState(false);
   const name = `${c.firstName} ${c.lastName}`;
-  const place = [c.city, c.state, c.country].filter(Boolean).join(', ');
-  const role = c.role === 'other' ? t('Onboarding.somethingElse', { role: c.roleOther ?? '' }) : c.role;
-  // Front door v2: the photo, pronouns and short bio from the website's card, only while the switch is on.
+  // Front door v2: the photo, pronouns and short bio from the website's card, and what the website holds beyond the copy
+  // (the agreement, the policies read, the place as picked, the other roles), only while the switch is on.
   const v2 = isModuleOn('front_door_v2');
+  const site = v2 ? c.website : undefined;
+  const place = cardPlace({ ...c, website: site });
+  const role = c.role === 'other' ? t('Onboarding.somethingElse', { role: c.roleOther ?? '' }) : c.role;
+  const roles = [role, ...(site?.roles ?? [])];
 
   const copy = async () => {
     setErrors([]);
@@ -137,11 +141,15 @@ function SignupCard({ card: c }: { card: OnboardingSignup }) {
       )}
       <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-sm">
         <dt className="text-muted">{t('Onboarding.email')}</dt><dd className="break-all">{c.email}</dd>
-        <dt className="text-muted">{t('Onboarding.role')}</dt><dd className="break-words">{role}</dd>
+        <dt className="text-muted">{t(roles.length > 1 ? 'Onboarding.roles' : 'Onboarding.role')}</dt><dd className="break-words">{roles.join(' · ')}</dd>
         <dt className="text-muted">{t('Onboarding.place')}</dt><dd className="break-words">{place}</dd>
         {c.workLink && (<><dt className="text-muted">{t('Onboarding.work')}</dt><dd className="break-all"><a href={c.workLink} target="_blank" rel="noopener noreferrer nofollow" className="text-tungsten hover:underline">{c.workLink}</a></dd></>)}
         {c.whyJoining.length > 0 && (<><dt className="text-muted">{t('Onboarding.why')}</dt>
           <dd><ul className="flex flex-wrap gap-1.5">{c.whyJoining.map((w) => <li key={w} className="rounded-full border border-line bg-surface-2 px-2.5 py-0.5 text-xs">{t(`Onboarding.reasons.${w}`)}</li>)}</ul></dd></>)}
+        {site !== undefined && (<>
+          <dt className="text-muted">{t('Onboarding.agreement')}</dt><dd className="break-words"><Agreement site={site} /></dd>
+          {site && (<><dt className="text-muted">{t('Onboarding.policies')}</dt><dd><Policies reads={site.policies} /></dd></>)}
+        </>)}
       </dl>
       <p className="text-xs text-muted">
         {t('Onboarding.signedUp', { date: dateText(c.createdAt) })}
@@ -175,5 +183,49 @@ function SignupCard({ card: c }: { card: OnboardingSignup }) {
         </div>
       )}
     </Card>
+  );
+}
+
+/**
+ * Front door v2: the agreement the website stored with the card, as proof (the version and the website's server time).
+ * Never shows an agreement that isn't stored; null (the website couldn't be read here) says so instead.
+ */
+function Agreement({ site }: { site: WebsiteCard | null }) {
+  const { t } = useT('admin');
+  if (!site) return <span className="text-muted">{t('Onboarding.agreementUnknown')}</span>;
+  if (!site.consent) return <span className="font-medium text-danger">{t('Onboarding.agreementNone')}</span>;
+  const when = site.consentAt ? dateTimeText(site.consentAt) : t('Onboarding.agreementNoTime');
+  return (
+    <span className="flex flex-col gap-0.5">
+      <span>{t(site.consent === 'launch-v2' ? 'Onboarding.agreedV2' : 'Onboarding.agreedV1', { when })}</span>
+      <span className="text-xs text-muted">{t(site.consent === 'launch-v2' ? 'Onboarding.agreedV2Words' : 'Onboarding.agreedV1Words')}</span>
+    </span>
+  );
+}
+
+/** What the person did with each policy before signing up: opened it, listened, read to the end, confirmed “I’ve read it”. */
+function Policies({ reads }: { reads: PolicyRead[] }) {
+  const { t } = useT('admin');
+  return (
+    <ul className="flex flex-col gap-1">
+      {POLICY_DOCS.map((doc) => {
+        const r = reads.find((p) => p.doc === doc);
+        const s = r?.steps ?? {};
+        const done = [
+          s.opened && t('Onboarding.step.opened'),
+          s.listened ? t('Onboarding.step.listened') : s.listen_started && t('Onboarding.step.listen_started'),
+          s.reached_end && t('Onboarding.step.reached_end'),
+          s.confirmed && t('Onboarding.step.confirmed'),
+        ].filter((x): x is string => Boolean(x));
+        return (
+          <li key={doc} className="break-words">
+            <span className="font-medium">{t(`Onboarding.doc.${doc}`)}</span>
+            {r && r.version !== '?' && <span className="text-xs text-muted"> v{r.version}</span>}
+            {': '}
+            {done.length ? done.join(' · ') : <span className="text-muted">{t('Onboarding.step.none')}</span>}
+          </li>
+        );
+      })}
+    </ul>
   );
 }
