@@ -1,6 +1,5 @@
-#!/usr/bin/env node
 /**
- * The module kit's checker (KIT-001; `pnpm check:modules`, run by `pnpm build` and by kit.check.test.ts). It fails when a
+ * The module kit's checker (KIT-001; `pnpm check:modules`, run by `pnpm build` and by src/core/modules/kit.test.ts). It fails when a
  * module manifest
  *   - starts on (defaultOn true) or has no level rule,
  *   - names a parent that doesn't exist (a module, a core area, or another kit module),

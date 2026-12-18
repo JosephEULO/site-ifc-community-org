@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 /**
  * The module kit's import rule (KIT-001), run by check.mjs (`pnpm check:modules`, and so by `pnpm build`). The repo has
  * no ESLint, so this is a small scanner with the same effect as an import-boundary lint rule:

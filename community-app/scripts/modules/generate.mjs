@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 /**
  * `pnpm gen:modules`, first step (KIT-001): reads every modules/<folder>/module.json and writes
  *   src/core/modules/manifests.generated.ts     the switches, merged into COMMUNITY_MODULES, HIERARCHY and the menu groups

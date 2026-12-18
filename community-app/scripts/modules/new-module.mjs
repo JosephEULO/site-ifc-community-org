@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 /**
  * `pnpm new:module <id> [--label "Name"] [--kind module|feature --parent <switch>] [--group <group>] [--sample]`
  * (KIT-001): makes modules/<id>/ from modules/_template, with its switch off, a member level, its migration block (from

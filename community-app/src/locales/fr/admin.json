@@ -783,11 +783,11 @@
     },
     "group_production": {
       "label": "Groupe : Production",
-      "description": "Tout le groupe Production : les outils de production faits comme modules du kit (lieux, matériel, disponibilités, réservations, lectures de scénario, etc.). Vide jusqu’à leur arrivée. Désactivé, il les masque dans l’app ; chaque interrupteur garde son réglage. Désactivé au départ : quand le menu groupé est activé, activez-le avec tout module Production."
+      "description": "Tout le groupe Production : les outils de production faits comme modules du kit (lieux, matériel, disponibilités, réservations, lectures de scénario, etc.). Vide jusqu’à leur arrivée. Désactivé, il les masque dans l’app ; chaque interrupteur garde son réglage. Comme tout interrupteur de groupe, il est activé au départ et ne compte que lorsque le menu groupé est activé ; ses modules sont désactivés au départ."
     },
     "group_learning": {
       "label": "Groupe : Apprentissage",
-      "description": "Tout le groupe Apprentissage : les fonctions d’apprentissage faites comme modules du kit (masterclasses, parcours d’apprentissage, mentorat). Vide jusqu’à leur arrivée. Désactivé, il les masque dans l’app ; chaque interrupteur garde son réglage. Désactivé au départ : quand le menu groupé est activé, activez-le avec tout module Apprentissage."
+      "description": "Tout le groupe Apprentissage : les fonctions d’apprentissage faites comme modules du kit (masterclasses, parcours d’apprentissage, mentorat). Vide jusqu’à leur arrivée. Désactivé, il les masque dans l’app ; chaque interrupteur garde son réglage. Comme tout interrupteur de groupe, il est activé au départ et ne compte que lorsque le menu groupé est activé ; ses modules sont désactivés au départ."
     },
     "project_details": {
       "label": "Détails et médias du projet",
