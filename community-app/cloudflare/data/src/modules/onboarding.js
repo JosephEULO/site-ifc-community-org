@@ -11,6 +11,7 @@ import { recordInviteRequestByEmail } from './inviteRequestCredit.js';
 import { alertJoinRequests } from './inviteOnlyJoin.js';
 import { websiteDetails } from './websiteCard.js';
 import { emailSeriesFor } from './emailTracking.js';
+import { publicCard, cardExtrasV2 } from './onboardingShared.js';
 
 const WHY = ['find_collaborators', 'cast_or_crew', 'learn_and_grow', 'get_work_seen', 'find_paid_work', 'come_to_events'];
 const EMAIL = /^[a-z0-9._%+'-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/;
@@ -118,9 +119,12 @@ async function joinedMembers(env, rows) {
 
 async function listCards({ env, url }) {
   const status = url.searchParams.get('status');
+  // admin_card_v2_ rides along on the same read (the switch's row, strictly: a missing row is null, so off), so the
+  // switch costs no extra read.
+  const V2 = "(select enabled from community_modules where id = 'admin_card_v2') as admin_card_v2_";
   const stmt = status && ['new', 'invited', 'joined'].includes(status)
-    ? env.DB.prepare('select * from onboarding_signups where status = ?1 order by created_at desc limit 200').bind(status)
-    : env.DB.prepare('select * from onboarding_signups order by created_at desc limit 200');
+    ? env.DB.prepare(`select *, ${V2} from onboarding_signups where status = ?1 order by created_at desc limit 200`).bind(status)
+    : env.DB.prepare(`select *, ${V2} from onboarding_signups order by created_at desc limit 200`);
   const { results } = await stmt.all();
   // front_door_v2: the card's photo, bio and pronouns are shown only while it is on (the photo itself comes from
   // GET /admin/onboarding/:id/photo; has_photo says there is one). Off, the list is as before.
@@ -138,12 +142,19 @@ async function listCards({ env, url }) {
   const members = v2 ? await joinedMembers(env, results) : new Map();
   // email_tracking: what happened to each email of the onboarding series (Brevo's webhook, emailTracking.js).
   const mails = (await moduleOn(env, 'email_tracking')) && results.length ? await emailSeriesFor(env, results.map((r) => r.email)) : null;
-  return json({ cards: results.map(({ photo_key, bio, pronouns, ...r }) => {
-    const w = site?.get(r.email) ?? null;
+  // admin_card_v2 (strict: a missing row is off): who referred each card and where it came from, in one more read at
+  // most, and none when no card has a code (onboardingShared.js cardExtrasV2). Off, nothing more is read and the list is
+  // as before.
+  const extras = results[0]?.admin_card_v2_ === 1 ? await cardExtrasV2(env, results) : null;
+  return json({ cards: results.map(({ photo_key, bio, pronouns, signup_source, signup_campaign, archived_at, admin_card_v2_, ...row }) => {
+    const w = site?.get(row.email) ?? null;
+    // B1: the token, its expiry, who invited, the raw referral code, the profile id and the update time never leave.
+    const r = publicCard(row);
     return { ...r, why_joining: JSON.parse(r.why_joining), ...(mails ? { emails: mails.get(r.email) ?? {} } : {}),
-      ...(v2 ? { member: members.get(r.profile_id) ?? null, bio: bio ?? null, pronouns: pronouns ?? w?.pronouns ?? null, has_photo: Boolean(photo_key) && Boolean(env.FRONT_PHOTOS),
+      ...(v2 ? { member: members.get(row.profile_id) ?? null, bio: bio ?? null, pronouns: pronouns ?? w?.pronouns ?? null, has_photo: Boolean(photo_key) && Boolean(env.FRONT_PHOTOS),
         website: w && { consent: w.consent, consent_at: w.consent_at, country_name: w.country_name, region_code: w.region_code,
-          place_label: w.place_label, roles: w.roles, policies: w.policies } } : {}) };
+          place_label: w.place_label, roles: w.roles, policies: w.policies } } : {}),
+      ...(extras ? { archived_at: archived_at ?? null, referral: extras.referralOf(row), source: extras.sourceOf({ signup_source, signup_campaign }) } : {}) };
   }) });
 }
 
