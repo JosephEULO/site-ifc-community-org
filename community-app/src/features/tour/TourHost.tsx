@@ -3,7 +3,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from
 import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'react-router';
 import { create } from 'zustand';
-import { activeStops, getTourState, pathSkipsTour, saveTourState, tourOn, type TourPatch } from '@/core/tour';
+import { activeStops, getTourState, hintsOn, pathSkipsTour, saveTourState, tourOn, type TourPatch } from '@/core/tour';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { useT } from '@/core/i18n';
@@ -19,10 +19,15 @@ export const useTour = create<{ open: boolean; index: number; show: (index?: num
 
 export const tourStateKey = (accountId: string) => ['tour-me', accountId];
 
-/** The member's tour place and Settings choices, shared by the tour, the link descriptions and Settings. */
+/**
+ * The member's tour place and Settings choices, shared by the tour, the link descriptions and Settings. Read only while
+ * guided_tour or link_hints is on: with both off nothing asks the server (no GET /tour/me), as before either existed.
+ */
 export function useTourState() {
   const { viewer, account } = useViewer();
-  return useQuery({ queryKey: tourStateKey(account.id), queryFn: () => getTourState(viewer), enabled: Boolean(viewer.member), staleTime: 60_000 });
+  useSession((s) => s.storeVersion); // follow the switches
+  const enabled = Boolean(viewer.member) && (tourOn() || hintsOn());
+  return useQuery({ queryKey: tourStateKey(account.id), queryFn: () => getTourState(viewer), enabled, staleTime: 60_000 });
 }
 
 /** Saves a change to the tour place or a Settings choice and keeps the shared copy in step. */
