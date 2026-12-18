@@ -783,7 +783,7 @@ export const MODULE_CATALOG = Object.freeze({
     {
       "id": "email_tracking",
       "label": "Email tracking (sign-up cards)",
-      "description": "Needs Onboarding on. On, each request card in Admin › Members › Onboarding shows a row of small envelopes, one per email of the sign-up series (0 to 7, then A, B and C), coloured by what happened to it: sent, delivered, opened, clicked or bounced. Hover, tap or focus an envelope to see when it was sent, delivered and opened, and which links were clicked. Brevo reports this to the data service through a webhook with a secret address; nothing is shown to members. Opens can be counted automatically by Apple Mail, so clicks are the reliable signal. Off, the row is hidden and the webhook answers 404. Starts off.",
+      "description": "Needs Onboarding on. On, each request card in Admin › Members › Onboarding shows a row of small envelopes, one per email of the sign-up series (0 to 7, then A, B and C), coloured by what happened to it: sent, delivered, opened, clicked or bounced. Click or tap an envelope to see when it was sent, delivered and opened, and which links were clicked. Brevo reports this to the data service through a webhook; its secret token goes in the Authorization header, never in the address. Nothing is shown to members. Opens can be counted automatically by Apple Mail, so clicks are the reliable signal. Off, the row is hidden and the webhook answers 404. Starts off.",
       "group": "outreach",
       "defaultOn": false,
       "optIn": true,

@@ -877,7 +877,7 @@
     },
     "email_tracking": {
       "label": "Suivi des e-mails (cartes d’inscription)",
-      "description": "Nécessite Onboarding activé. Activé, chaque carte de demande dans Admin › Membres › Onboarding affiche une rangée de petites enveloppes, une par e-mail de la série d’inscription (0 à 7, puis A, B et C), colorée selon ce qui lui est arrivé : envoyé, délivré, ouvert, cliqué ou rejeté. Survolez, touchez ou sélectionnez une enveloppe pour voir quand il a été envoyé, délivré et ouvert, et quels liens ont été cliqués. Brevo transmet ces informations au service de données par un webhook à adresse secrète ; les membres ne voient rien. Apple Mail peut compter les ouvertures automatiquement, les clics sont donc le signal fiable. Désactivé, la rangée est masquée et le webhook répond 404. Désactivé au départ."
+      "description": "Nécessite Onboarding activé. Activé, chaque carte de demande dans Admin › Membres › Onboarding affiche une rangée de petites enveloppes, une par e-mail de la série d’inscription (0 à 7, puis A, B et C), colorée selon ce qui lui est arrivé : envoyé, délivré, ouvert, cliqué ou rejeté. Cliquez ou touchez une enveloppe pour voir quand il a été envoyé, délivré et ouvert, et quels liens ont été cliqués. Brevo transmet ces informations au service de données par un webhook ; son jeton secret va dans l’en-tête Authorization, jamais dans l’adresse. Les membres ne voient rien. Apple Mail peut compter les ouvertures automatiquement, les clics sont donc le signal fiable. Désactivé, la rangée est masquée et le webhook répond 404. Désactivé au départ."
     },
     "invite_only_join": {
       "label": "Adhésion sur invitation",

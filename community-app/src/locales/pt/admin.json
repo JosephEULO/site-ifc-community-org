@@ -877,7 +877,7 @@
     },
     "email_tracking": {
       "label": "Acompanhamento de e-mails (cartões de inscrição)",
-      "description": "Precisa do Onboarding ligado. Ligado, cada cartão de pedido em Admin › Membros › Onboarding mostra uma fila de pequenos envelopes, um para cada e-mail da série de inscrição (0 a 7, depois A, B e C), colorido conforme o que aconteceu: enviado, entregue, aberto, clicado ou devolvido. Passe o cursor, toque ou foque um envelope para ver quando foi enviado, entregue e aberto, e quais links foram clicados. A Brevo informa isso ao serviço de dados por um webhook com endereço secreto; os membros não veem nada. O Apple Mail pode contar aberturas automaticamente, então os cliques são o sinal confiável. Desligado, a fila fica oculta e o webhook responde 404. Começa desligado."
+      "description": "Precisa do Onboarding ligado. Ligado, cada cartão de pedido em Admin › Membros › Onboarding mostra uma fila de pequenos envelopes, um para cada e-mail da série de inscrição (0 a 7, depois A, B e C), colorido conforme o que aconteceu: enviado, entregue, aberto, clicado ou devolvido. Clique ou toque em um envelope para ver quando foi enviado, entregue e aberto, e quais links foram clicados. A Brevo informa isso ao serviço de dados por um webhook; o token secreto vai no cabeçalho Authorization, nunca no endereço. Os membros não veem nada. O Apple Mail pode contar aberturas automaticamente, então os cliques são o sinal confiável. Desligado, a fila fica oculta e o webhook responde 404. Começa desligado."
     },
     "invite_only_join": {
       "label": "Entrada só com convite",
