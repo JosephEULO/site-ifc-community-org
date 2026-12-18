@@ -218,3 +218,38 @@ test('a Worker deployed before migration 0063: no table and no switch row read a
     assert.equal(await pre.db.prepare("select 1 from sqlite_master where name = 'email_events'").first(), null);
   } finally { await pre.mf.dispose(); }
 });
+
+test('a Super Admin’s erase (purge by hand, and the 30-day purge in the upkeep) takes the member’s email events too', async () => {
+  const token = await boss();
+  await setModule('email_tracking', true);
+  const member = async (handle, mail, cardMail) => {
+    const pid = crypto.randomUUID();
+    await w.db.batch([
+      w.db.prepare("insert into profiles (id, email, display_name, handle, platform_role, location, created_at) values (?1, ?2, 'Ines Moreau', ?3, 'member', 'Lyon', ?4)").bind(pid, mail, handle, new Date().toISOString()),
+      w.db.prepare(`insert into onboarding_signups (id, email, first_name, last_name, role, country, state, city, why_joining, status, profile_id)
+        values (?1, ?2, 'Ines', 'Moreau', 'Editor', 'FR', 'Rhône', 'Lyon', '[]', 'joined', ?3)`).bind(crypto.randomUUID(), cardMail, pid),
+    ]);
+    await hook([ev('delivered', { email: mail }), ev('opened', { email: cardMail })]);
+    return pid;
+  };
+  const left = async (...mails) => (await w.db.prepare(`select count(*) as n from email_events where email in (${mails.map((_, i) => '?' + (i + 1)).join(', ')})`).bind(...mails).first()).n;
+  const bystander = 'kept.bystander@example.test';
+  await hook([ev('delivered', { email: bystander })]);
+
+  // By hand: trash, then Delete for good.
+  const a = await member('inesbyhand', 'ines.hand@example.test', 'ines.hand.card@example.test');
+  assert.equal(await left('ines.hand@example.test', 'ines.hand.card@example.test'), 2);
+  const entry = (await w.call('/trash', { method: 'POST', token, body: { kind: 'member', item: a } })).body;
+  const purged = await w.call(`/trash/${entry}/purge`, { method: 'POST', token });
+  assert.equal(purged.status, 200, JSON.stringify(purged.body));
+  assert.equal(await left('ines.hand@example.test', 'ines.hand.card@example.test'), 0);
+
+  // The upkeep: a trashed member past the 30 days goes for good with their events.
+  const b = await member('inesauto', 'ines.auto@example.test', 'ines.auto.card@example.test');
+  const entry2 = (await w.call('/trash', { method: 'POST', token, body: { kind: 'member', item: b } })).body;
+  await w.db.prepare('update trash_items set purge_after = ?2 where id = ?1').bind(entry2, new Date(Date.now() - 86400e3).toISOString()).run();
+  const run = await w.call('/upkeep/run', { method: 'POST', token });
+  assert.equal(run.status, 200, JSON.stringify(run.body));
+  assert.equal(await left('ines.auto@example.test', 'ines.auto.card@example.test'), 0);
+  assert.equal(await left(bystander), 1, 'nobody else’s events');
+});
