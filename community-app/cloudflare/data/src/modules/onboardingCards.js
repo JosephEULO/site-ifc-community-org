@@ -8,6 +8,7 @@ import { moduleOn } from '../modules.js';
 import { countryName, leftChars } from '../rules/places.js';
 import { btrim } from '../rules/profile.js';
 import { creditCardReferral } from './inviteFrontSignup.js';
+import { carryCardIntoProfile, deleteCardPhoto } from './frontDoorV2.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -33,8 +34,10 @@ async function removeCard({ env, actor, request }) {
   const { signup = null } = await readJson(request);
   if (!isSuperAdmin(actor)) return fail('permission denied for function remove_onboarding_signup');
   if (typeof signup !== 'string' || !UUID.test(signup)) return fail(`invalid input syntax for type uuid: "${signup ?? ''}"`);
-  const r = await env.DB.prepare('delete from onboarding_signups where id = ?1').bind(signup).run();
-  return json(r.meta.changes > 0);
+  const r = await env.DB.prepare('delete from onboarding_signups where id = ?1 returning photo_key').bind(signup).all();
+  // front_door_v2: the card's photo in the website's bucket goes with it (when that bucket is bound here).
+  for (const row of r.results) if (row.photo_key) await deleteCardPhoto(env, row.photo_key);
+  return json(r.results.length > 0);
 }
 
 /** public.onboarding_invite_preview: what the join page fills in from a live invite link, or null. */
@@ -100,6 +103,11 @@ async function claimCard({ env, actor, request }) {
   // A card that came through an invite link on the main site (switch invite_to_front_signup): the member who shared it gets
   // the referral, by Join's rules. Never stops the claim.
   if (marked.meta.changes === 1 && c.referral_code) await creditCardReferral(env, c.referral_code, me);
+  // front_door_v2: the card's photo, bio and pronouns fill what the profile doesn't have yet, and the setup steps now
+  // answered are marked done. Only for the call that claimed the card; never stops the claim.
+  if (marked.meta.changes === 1) {
+    try { await carryCardIntoProfile(env, me, c); } catch (e) { console.error('front door v2 carry failed', e); }
+  }
   return json(marked.meta.changes === 1);
 }
 

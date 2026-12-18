@@ -14,6 +14,7 @@ export const sendOnboardingInvite = api.sendOnboardingInvite;
 export const removeOnboardingSignup = api.removeOnboardingSignup;
 export const onboardingInvitePreview = api.onboardingInvitePreview;
 export const claimMyOnboardingSignup = api.claimMyOnboardingSignup;
+export const onboardingCardPhoto = api.onboardingCardPhoto;
 export const resetDemoOnboarding = api.resetDemoOnboarding;
 /** True in the preview, where inviting sends nothing. */
 export const ONBOARDING_IS_DEMO = BACKEND === 'mock';

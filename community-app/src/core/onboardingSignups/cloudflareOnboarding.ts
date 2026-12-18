@@ -4,7 +4,7 @@
  * these only shape its answers the way supabaseOnboarding.ts shapes the Supabase rows, so Admin, Members, Onboarding and
  * the join page get the same objects.
  */
-import { call } from '../api/cloudflareClient';
+import { call, completeHandoff, dataUrl, sessionToken, viewAsHeaders } from '../api/cloudflareClient';
 import type * as Mock from './mockOnboarding';
 import type { InvitePreview, OnboardingSignup, SignupStatus, WhyJoining } from './types';
 
@@ -12,12 +12,15 @@ interface Row {
   id: string; email: string; first_name: string; last_name: string; role: string; role_other: string | null; country: string;
   state: string | null; city: string; work_link: string | null; why_joining: string[]; status: SignupStatus; invited_at: string | null;
   invite_count: number; joined_at: string | null; created_at: string;
+  /** Sent only while front_door_v2 is on. */
+  bio?: string | null; pronouns?: string | null; has_photo?: boolean;
 }
 /** The same shaping as supabaseOnboarding.ts's toSignup (the data service also sends columns the screens never see). */
 const toSignup = (r: Row): OnboardingSignup => ({
   id: r.id, email: r.email, firstName: r.first_name, lastName: r.last_name, role: r.role, roleOther: r.role_other, country: r.country,
   state: r.state, city: r.city, workLink: r.work_link, whyJoining: (r.why_joining ?? []) as WhyJoining[], status: r.status,
   invitedAt: r.invited_at, inviteCount: r.invite_count, joinedAt: r.joined_at, createdAt: r.created_at,
+  ...('has_photo' in r ? { bio: r.bio ?? null, pronouns: r.pronouns ?? null, hasPhoto: r.has_photo === true } : {}),
 });
 
 export const resetDemoOnboarding: typeof Mock.resetDemoOnboarding = () => { /* nothing to reset on the live site */ };
@@ -65,5 +68,23 @@ export const claimMyOnboardingSignup: typeof Mock.claimMyOnboardingSignup = asyn
     return r.ok && r.value === true;
   } catch {
     return false;
+  }
+};
+
+/**
+ * A card's photo (front_door_v2), from GET /admin/onboarding/:id/photo with the Super Admin's sign-in. The photo is
+ * private and never cached, so it comes as a blob for an object URL rather than as an address. null when there is none.
+ */
+export const onboardingCardPhoto: typeof Mock.onboardingCardPhoto = async (_claimed, id) => {
+  await completeHandoff();
+  const token = sessionToken();
+  if (!token) return null;
+  try {
+    const path = `/admin/onboarding/${encodeURIComponent(id)}/photo`;
+    const res = await fetch(`${dataUrl()}${path}`, { headers: { ...viewAsHeaders(path), Authorization: `Bearer ${token}` }, cache: 'no-store' });
+    if (!res.ok || !(res.headers.get('content-type') ?? '').startsWith('image/')) return null;
+    return await res.blob();
+  } catch {
+    return null;
   }
 };

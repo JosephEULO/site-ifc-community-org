@@ -769,6 +769,18 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": null
     },
     {
+      "id": "front_door_v2",
+      "label": "Front door v2 (card to profile)",
+      "description": "Needs Onboarding on. On, a request from the website’s sign-up card that comes with a photo, a short bio or pronouns shows them in Admin › Members › Onboarding (the photo is private: only Super Admins see it). When you invite that person and they join, their profile starts filled from the card: the photo becomes their profile picture (only if they have none yet), and the bio and pronouns are used only where theirs are empty, along with the name, place and role the card already gives. Profile setup then skips the steps already answered. Removing a card also deletes its photo. Off, cards and new members work as before. Starts off.",
+      "group": "outreach",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-FRONT-DOOR-V2",
+      "parent": "onboarding",
+      "gate": "onboarding"
+    },
+    {
       "id": "invite_only_join",
       "label": "Invite-only joining",
       "description": "Needs Onboarding on. On, the website’s sign-up card is the only way in: you approve a request by pressing Invite in Admin › Members › Onboarding, and only a person with a live invite for their email can make an account on the Join page (email code, Google, Facebook or Apple). Anyone else is told to request an invite at theindiefilmcollective.org. Existing members sign in as before, and accounts you make in Admin are not affected. Each new request also puts a line in every Super Admin’s notifications. Off, Open join decides, as before. Starts off.",

@@ -103,7 +103,11 @@ async function listCards({ env, url }) {
     ? env.DB.prepare('select * from onboarding_signups where status = ?1 order by created_at desc limit 200').bind(status)
     : env.DB.prepare('select * from onboarding_signups order by created_at desc limit 200');
   const { results } = await stmt.all();
-  return json({ cards: results.map((r) => ({ ...r, why_joining: JSON.parse(r.why_joining) })) });
+  // front_door_v2: the card's photo, bio and pronouns are shown only while it is on (the photo itself comes from
+  // GET /admin/onboarding/:id/photo; has_photo says there is one). Off, the list is as before.
+  const v2 = await moduleOn(env, 'front_door_v2');
+  return json({ cards: results.map(({ photo_key, bio, pronouns, ...r }) => ({ ...r, why_joining: JSON.parse(r.why_joining),
+    ...(v2 ? { bio: bio ?? null, pronouns: pronouns ?? null, has_photo: Boolean(photo_key) && Boolean(env.FRONT_PHOTOS) } : {}) })) });
 }
 
 export const onboardingRoutes = [

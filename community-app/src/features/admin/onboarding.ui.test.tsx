@@ -57,6 +57,31 @@ describe('Onboarding sign-ups in Admin, Members', () => {
     expect(localStorage.getItem('ifc-onboarding-invite')).toBe((link as HTMLInputElement).value.split('invite=')[1]);
   });
 
+  it('front door v2: shows the card’s photo (community avatar shape), pronouns and bio only while the switch is on', { timeout: 20000 }, async () => {
+    adminStore.replaceModules({ onboarding: true });
+    useSession.setState({ accountId: 'admin' });
+    const off = renderAt('/admin?tab=members');
+    let section = await screen.findByRole('region', { name: /^Onboarding/ }, W);
+    await within(section).findByRole('heading', { name: 'Nia Reyes' }, W);
+    expect(within(section).queryByText('she/her')).not.toBeInTheDocument();
+    expect(within(section).queryByText(/I light small stories/)).not.toBeInTheDocument();
+    off.unmount();
+
+    adminStore.replaceModules({ onboarding: true, front_door_v2: true });
+    renderAt('/admin?tab=members');
+    section = await screen.findByRole('region', { name: /^Onboarding/ }, W);
+    const heading = await within(section).findByRole('heading', { name: 'Nia Reyes' }, W);
+    expect(within(section).getByText('she/her')).toBeInTheDocument();
+    expect(within(section).getByText('“I light small stories with big feelings.”').tagName).toBe('BLOCKQUOTE');
+    // The photo sits in the community's avatar: a rounded square (rounded-[22%]), never a circle. The preview has no
+    // photo, so the initials show.
+    const card = heading.closest('div.flex.min-w-0.items-center') as HTMLElement;
+    const avatar = card.querySelector('[aria-hidden]') as HTMLElement;
+    expect(avatar.className).toContain('rounded-[22%]');
+    expect(avatar.className).not.toContain('rounded-full');
+    expect(avatar.textContent).toBe('NR');
+  });
+
   it('removes a sign-up only after asking', { timeout: 20000 }, async () => {
     adminStore.replaceModules({ onboarding: true });
     useSession.setState({ accountId: 'admin' });

@@ -8,7 +8,7 @@ import type { InvitePreview, OnboardingSignup } from './types';
 
 const ago = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
 const seed = (): OnboardingSignup[] => [
-  { id: 'ob-1', email: 'nia.reyes@example.test', firstName: 'Nia', lastName: 'Reyes', role: 'Cinematographer', roleOther: null, country: 'United States', state: 'New Jersey', city: 'Newark', workLink: 'https://vimeo.com/example-reel', whyJoining: ['find_collaborators', 'find_paid_work'], status: 'new', invitedAt: null, inviteCount: 0, joinedAt: null, createdAt: ago(0) },
+  { id: 'ob-1', email: 'nia.reyes@example.test', firstName: 'Nia', lastName: 'Reyes', role: 'Cinematographer', roleOther: null, country: 'United States', state: 'New Jersey', city: 'Newark', workLink: 'https://vimeo.com/example-reel', whyJoining: ['find_collaborators', 'find_paid_work'], status: 'new', invitedAt: null, inviteCount: 0, joinedAt: null, createdAt: ago(0), bio: 'I light small stories with big feelings.', pronouns: 'she/her', hasPhoto: true },
   { id: 'ob-2', email: 'tomas.oliveira-dos-santos-pereira@example.test', firstName: 'Tomás', lastName: 'Oliveira dos Santos Pereira', role: 'other', roleOther: 'Foley artist and location sound recordist', country: 'Brazil', state: 'São Paulo', city: 'São Paulo', workLink: null, whyJoining: ['learn_and_grow', 'cast_or_crew', 'get_work_seen', 'come_to_events'], status: 'new', invitedAt: null, inviteCount: 0, joinedAt: null, createdAt: ago(1) },
   { id: 'ob-3', email: 'amelie.durand@example.test', firstName: 'Amélie', lastName: 'Durand', role: 'Music & Composing', roleOther: null, country: 'France', state: null, city: 'Lyon', workLink: 'https://soundcloud.com/example', whyJoining: ['find_collaborators'], status: 'invited', invitedAt: ago(2), inviteCount: 1, joinedAt: null, createdAt: ago(3) },
   { id: 'ob-4', email: 'sam.lee@example.test', firstName: 'Sam', lastName: 'Lee', role: 'Student / Emerging', roleOther: null, country: 'Canada', state: 'Ontario', city: 'Toronto', workLink: null, whyJoining: ['learn_and_grow'], status: 'joined', invitedAt: ago(6), inviteCount: 1, joinedAt: ago(5), createdAt: ago(7) },
@@ -55,3 +55,6 @@ export async function onboardingInvitePreview(token: string): Promise<InvitePrev
 }
 
 export async function claimMyOnboardingSignup(_viewer: Viewer, _invite: string): Promise<boolean> { return false; }
+
+/** A card's photo (front_door_v2). The preview has no photos, so the card shows initials. */
+export async function onboardingCardPhoto(_viewer: Viewer, _id: string): Promise<Blob | null> { return null; }

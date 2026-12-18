@@ -1,11 +1,11 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { isModuleOn } from '@/core/api';
 import { useViewer } from '@/core/auth/useViewer';
 import { useSession } from '@/core/auth/session';
-import { listOnboardingSignups, ONBOARDING_IS_DEMO, onboardingInviteLink, removeOnboardingSignup, sendOnboardingInvite, type OnboardingSignup } from '@/core/onboardingSignups';
-import { Button, Card, MockBadge, Pill } from '@/design-system';
+import { listOnboardingSignups, ONBOARDING_IS_DEMO, onboardingCardPhoto, onboardingInviteLink, removeOnboardingSignup, sendOnboardingInvite, type OnboardingSignup } from '@/core/onboardingSignups';
+import { Avatar, Button, Card, MockBadge, Pill } from '@/design-system';
 import { fmtDate, useT } from '@/core/i18n';
 import { Errors, inputClass } from './AdminDialog';
 
@@ -58,6 +58,28 @@ export function OnboardingSection() {
   );
 }
 
+/**
+ * Front door v2 (front_door_v2): the card's private photo, fetched with the Super Admin's sign-in as a blob (never an
+ * address anyone could reuse), in the community's avatar shape (a rounded square, like every member's picture). Initials
+ * while it loads or when there is none.
+ */
+function CardPhoto({ card: c, name }: { card: OnboardingSignup; name: string }) {
+  const { viewer } = useViewer();
+  const [src, setSrc] = useState<string | undefined>(undefined);
+  useEffect(() => {
+    if (!c.hasPhoto) return undefined;
+    let url: string | null = null;
+    let gone = false;
+    void onboardingCardPhoto(viewer, c.id).then((blob) => {
+      if (gone || !blob) return;
+      url = URL.createObjectURL(blob);
+      setSrc(url);
+    });
+    return () => { gone = true; if (url) URL.revokeObjectURL(url); };
+  }, [c.id, c.hasPhoto, viewer]);
+  return <Avatar member={{ displayName: name, avatar: { from: '#2a2118', to: '#0b0b0d', alt: name, src } }} size="feature" liveAs={null} onlineDot={false} />;
+}
+
 function SignupCard({ card: c }: { card: OnboardingSignup }) {
   const { t } = useT('admin');
   const { viewer } = useViewer();
@@ -70,6 +92,8 @@ function SignupCard({ card: c }: { card: OnboardingSignup }) {
   const name = `${c.firstName} ${c.lastName}`;
   const place = [c.city, c.state, c.country].filter(Boolean).join(', ');
   const role = c.role === 'other' ? t('Onboarding.somethingElse', { role: c.roleOther ?? '' }) : c.role;
+  // Front door v2: the photo, pronouns and short bio from the website's card, only while the switch is on.
+  const v2 = isModuleOn('front_door_v2');
 
   const copy = async () => {
     setErrors([]);
@@ -99,9 +123,18 @@ function SignupCard({ card: c }: { card: OnboardingSignup }) {
   return (
     <Card className="flex h-full flex-col gap-3 p-5">
       <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
-        <h4 className="min-w-0 break-words font-display text-xl leading-tight">{name}</h4>
+        <div className="flex min-w-0 items-center gap-3">
+          {v2 && <CardPhoto card={c} name={name} />}
+          <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+            <h4 className="min-w-0 break-words font-display text-xl leading-tight">{name}</h4>
+            {v2 && c.pronouns && <span className="text-sm text-muted">{c.pronouns}</span>}
+          </div>
+        </div>
         <Pill tone={c.status === 'new' ? 'tungsten' : 'neutral'}>{t(`Onboarding.status.${c.status}`)}</Pill>
       </div>
+      {v2 && c.bio && (
+        <blockquote className="break-words border-s-2 border-tungsten ps-3 text-sm italic">“{c.bio}”</blockquote>
+      )}
       <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-sm">
         <dt className="text-muted">{t('Onboarding.email')}</dt><dd className="break-all">{c.email}</dd>
         <dt className="text-muted">{t('Onboarding.role')}</dt><dd className="break-words">{role}</dd>

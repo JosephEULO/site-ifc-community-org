@@ -24,6 +24,10 @@ export interface OnboardingSignup {
   inviteCount: number;
   joinedAt: string | null;
   createdAt: string;
+  /** Front door v2 (front_door_v2): the card's short bio and pronouns, and whether it has a photo (Super Admin only). */
+  bio?: string | null;
+  pronouns?: string | null;
+  hasPhoto?: boolean;
 }
 
 /** What the join page fills in from an invite link. */

@@ -55,3 +55,6 @@ export async function claimMyOnboardingSignup(_claimed: Viewer, invite: string):
   const { data, error } = await supabase().rpc('claim_my_onboarding_signup', { invite });
   return !error && data === true;
 }
+
+/** A card's photo (front_door_v2): only the Cloudflare data service has them. */
+export async function onboardingCardPhoto(_claimed: Viewer, _id: string): Promise<Blob | null> { return null; }
