@@ -202,12 +202,27 @@ describe('Onboarding sign-ups in Admin, Members', () => {
     await user.keyboard(' ');
     expect(within(row).queryByRole('region')).not.toBeInTheDocument();
 
-    // A mouse resting on an envelope shows its panel; leaving the row hides it.
+    // A pure disclosure: a mouse resting on an envelope opens nothing.
     const four = within(row).getByRole('button', { name: /^Email 4, How to earn your year/ });
     await user.hover(four);
-    expect(within(row).getByRole('region', { name: '4 · How to earn your year' })).toBeInTheDocument();
-    await user.unhover(row);
     expect(within(row).queryByRole('region')).not.toBeInTheDocument();
+    expect(four).toHaveAttribute('aria-expanded', 'false');
+    await user.unhover(four);
+
+    // Escape pressed outside the row (focus on another control on the page) is left alone: the panel stays and focus
+    // stays where it was. Escape from inside the panel closes it and puts focus back on the envelope.
+    await user.click(four);
+    const panel4 = within(row).getByRole('region', { name: '4 · How to earn your year' });
+    const elsewhere = within(section).getAllByRole('button').find((b) => !row.contains(b)) as HTMLElement;
+    elsewhere.focus();
+    await user.keyboard('{Escape}');
+    expect(within(row).getByRole('region', { name: '4 · How to earn your year' })).toBeInTheDocument();
+    expect(elsewhere).toHaveFocus();
+    panel4.tabIndex = -1;
+    panel4.focus();
+    await user.keyboard('{Escape}');
+    expect(within(row).queryByRole('region')).not.toBeInTheDocument();
+    expect(four).toHaveFocus();
 
     // A click (or tap) keeps it open; colours on the other cards: delivered, opened, bounced.
     await user.click(within(row).getByRole('button', { name: /^Email 3, Find your people/ }));

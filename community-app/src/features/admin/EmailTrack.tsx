@@ -6,9 +6,9 @@ import { SERIES_EMAILS, type OnboardingSignup, type SeriesEmail, type SeriesEmai
  * Email tracking (email_tracking; owner, Dec 18, 2026: "I want the email banners on the sign up cards too"): one small
  * envelope per email of the sign-up series on a request card, 0 to 7, a divider, then A to C. The border says what Brevo
  * reported (blue delivered, gold opened, green clicked, red bounced), dashed grey is still to come and dimmed is not sent.
- * Each envelope is a disclosure button: a click, Enter or Space opens its panel (and closes it again), and a mouse resting
- * on it shows the same panel until the mouse leaves the row. Escape, or a click outside, closes it and keyboard focus goes
- * back to the envelope. The panel says when the email is sent, the sent, delivered and opened times, and the links clicked.
+ * Each envelope is a disclosure button: a click, a tap, Enter or Space opens its panel and closes it again (never a
+ * hover). Escape, while focus is in the row or its panel, closes it and focus goes back to the envelope; a click outside
+ * closes it too. Escape pressed anywhere else on the page is left alone. The panel says when the email is sent, the sent, delivered and opened times, and the links clicked.
  * Matches the owner's mock-up (scratchpad trackmock/card2.html).
  */
 export type MailStatus = 'bounced' | 'clicked' | 'opened' | 'delivered' | 'sent' | 'scheduled' | 'none';
@@ -38,18 +38,23 @@ const linkText = (link: string) => {
 export function EmailTrack({ card: c }: { card: OnboardingSignup }) {
   const { t } = useT('admin');
   const [open, setOpen] = useState<SeriesEmail | null>(null);
-  // 'click' stays open until closed; 'hover' follows the mouse.
-  const [how, setHow] = useState<'click' | 'hover'>('click');
   const buttons = useRef(new Map<SeriesEmail, HTMLButtonElement>());
   const box = useRef<HTMLDivElement>(null);
   const base = useId();
   const emails = c.emails ?? {};
 
-  // Escape closes and puts focus back on the envelope; a click elsewhere closes.
+  // Escape from inside the row or its panel closes and puts focus back on the envelope; a click elsewhere closes. An
+  // Escape meant for something else on the page (a dialog, a menu, a field) is not taken, and focus is not moved.
   useEffect(() => {
     if (!open) return;
     const away = (ev: PointerEvent) => { if (!box.current?.contains(ev.target as Node)) setOpen(null); };
-    const esc = (ev: KeyboardEvent) => { if (ev.key === 'Escape') { buttons.current.get(open)?.focus(); setOpen(null); } };
+    const esc = (ev: KeyboardEvent) => {
+      if (ev.key !== 'Escape') return;
+      const inside = box.current?.contains(ev.target as Node) || box.current?.contains(document.activeElement);
+      if (!inside) return;
+      buttons.current.get(open)?.focus();
+      setOpen(null);
+    };
     document.addEventListener('pointerdown', away);
     document.addEventListener('keydown', esc);
     return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', esc); };
@@ -64,7 +69,7 @@ export function EmailTrack({ card: c }: { card: OnboardingSignup }) {
     const panelId = `${base}-${id}`;
     const isOpen = open === id;
     return (
-      <li key={id} onMouseEnter={() => { if (open === null || how === 'hover') { setOpen(id); setHow('hover'); } }}>
+      <li key={id}>
         <button
           type="button"
           data-mail={id}
@@ -73,7 +78,7 @@ export function EmailTrack({ card: c }: { card: OnboardingSignup }) {
           aria-expanded={isOpen}
           aria-controls={isOpen ? panelId : undefined}
           ref={(el) => { if (el) buttons.current.set(id, el); else buttons.current.delete(id); }}
-          onClick={() => { if (isOpen && how === 'click') setOpen(null); else { setOpen(id); setHow('click'); } }}
+          onClick={() => setOpen(isOpen ? null : id)}
           className="relative flex h-[28px] w-[30px] items-center justify-center rounded-md border bg-surface-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-tungsten"
           style={{ borderColor: color, borderStyle: status === 'scheduled' ? 'dashed' : 'solid', opacity: status === 'none' ? 0.35 : 1, outline: isOpen ? `2px solid ${MAIL_COLORS.opened}` : undefined, outlineOffset: isOpen ? 1 : undefined }}
         >
@@ -89,7 +94,7 @@ export function EmailTrack({ card: c }: { card: OnboardingSignup }) {
   return (
     // The panel opens under the whole row (or over it, near the bottom of the screen), so it never covers other envelopes.
     // Computer: 0 to 7, a divider, A to C on one line. Phone: A to C on a line of their own, without the divider.
-    <div ref={box} className="relative" onMouseLeave={() => { if (how === 'hover') setOpen(null); }}>
+    <div ref={box} className="relative">
       <div role="group" aria-label={label} className="flex flex-col gap-2 overflow-x-auto pe-1 pt-2 min-[480px]:flex-row min-[480px]:items-center min-[480px]:gap-0">
         <ul className="flex shrink-0 items-center gap-1.5">{SERIES_EMAILS.slice(0, 8).map(icon)}</ul>
         <span aria-hidden="true" className="mx-2.5 hidden h-[22px] w-px shrink-0 bg-line min-[480px]:block" />
