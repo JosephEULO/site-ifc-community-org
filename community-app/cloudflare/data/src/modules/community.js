@@ -13,6 +13,7 @@ import { Problems, btrim, chars } from '../rules/profile.js';
 import { detectLang } from '../rules/content.js';
 import { viewerOf, canModerateSpace, looksAfterSpace, readablePostSql, readablePosts, seePost, hydratePosts, byIds } from '../posts.js';
 import { chapterWriteRefusal } from './chapters.js';
+import { tierMeets, ruleAllows } from './collectivePlus.js';
 
 export const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 export const run = async (fn) => {
@@ -46,7 +47,7 @@ async function accessOf(env, who, module) {
   const rule = parse((await env.DB.prepare('select rule from module_access where module_id = ?1').bind(module).first())?.rule);
   if (!rule) return 'full';
   const tier = who?.id ? await effectiveTierOf(env, who.id, who.tier, who.viewAs) : 'community';
-  const allowed = rule.kind === 'min' ? tierRank(tier) >= tierRank(rule.tier) : (Array.isArray(rule.tiers) ? rule.tiers : []).includes(tier);
+  const allowed = await ruleAllows(env, who?.viewAs ? null : who?.id ?? null, tier, rule);
   if (allowed) return 'full';
   return rule.below === 'view' ? 'view' : 'locked';
 }
@@ -55,7 +56,7 @@ export const moduleAccessFor = (env, v, module) => accessOf(env, v.signedIn ? { 
 /** private.meets_tier */
 export async function meetsTier(env, v, needed) {
   if (!needed || v.superAdmin) return true;
-  return tierRank(await effectiveTier(env, v)) >= tierRank(needed);
+  return tierMeets(env, v.viewAs ? null : v.id, await effectiveTier(env, v), needed);
 }
 
 /** private.module_open: the switch is on, or the person is a moderator or the Super Admin. */
@@ -305,7 +306,7 @@ const profileForListing = (env, id) => env.DB.prepare('select id, is_ai, trashed
 async function canSearchTalent(env, v) {
   if (!v.signedIn) return false;
   if (v.staff) return true;
-  return (await moduleAccessFor(env, v, 'talent')) !== 'locked' && tierRank(await effectiveTier(env, v)) >= tierRank('filmmaker');
+  return (await moduleAccessFor(env, v, 'talent')) !== 'locked' && (await tierMeets(env, v.viewAs ? null : v.id, await effectiveTier(env, v), 'filmmaker'));
 }
 
 /** public.my_talent_access */

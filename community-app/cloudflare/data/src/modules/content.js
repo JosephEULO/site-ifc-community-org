@@ -16,6 +16,7 @@ import { viewerOf, canModerateSpace, looksAfterSpace, readablePosts, seePost, hy
 import { pushForNotificationStatements } from '../push.js';
 import { chapterWriteRefusal } from './chapters.js';
 import { wallWriteCheck, wallChapterOf, leadPinsHere, wallAuditStatement } from './chapterWall.js';
+import { tierMeets } from './collectivePlus.js';
 
 export const FEED_PAGE = 50;
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
@@ -175,7 +176,7 @@ async function canParticipate(env, v, space) {
   const isMember = Boolean(await env.DB.prepare('select 1 from space_members where space_id = ?1 and profile_id = ?2').bind(space.id, v.id).first());
   if (space.visibility === 'private' || space.visibility === 'application') return isMember || looksAfterSpace(v, space.id);
   if (isMember || !space.min_tier || v.superAdmin) return true;
-  return TIERS.indexOf(await effectiveTier(env, v)) >= TIERS.indexOf(space.min_tier);
+  return tierMeets(env, v.viewAs ? null : v.id, await effectiveTier(env, v), space.min_tier);
 }
 
 const activityOn = async (env, spaceId) =>

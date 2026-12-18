@@ -540,3 +540,18 @@ A module in the **Staff & site** group. It starts **off**: in `MODULES_OFF_BY_DE
 - **The daily job** `account-hibernation` on `0 9 * * *` warns, then hibernates (up to 500 of each a run). Nothing while the switch is off; it answers counts only.
 - **Super Admin:** Admin, Hibernation (shown while the switch is on): counts of hibernated, warned and exempt members, each list with Wake (`hibernation_wake`) and Exempt / Stop exempting with a required reason (`hibernation_exempt`, `hibernation_unexempt`). All audited.
 - **Worker:** `cloudflare/data/src/modules/hibernation.js`; routes `GET /admin/hibernation`, `POST /admin/hibernation/:id/wake`, `POST /admin/hibernation/:id/exempt`. Table `member_activity`; column `sessions.seen_on`. **App:** `src/core/hibernation/`, `src/features/hibernation/`. **Tests:** `cloudflare/data/test/account-hibernation.test.mjs`, `src/core/hibernation/hibernationRules.test.ts`, `src/core/modules/welcomeModules.test.ts`, `src/features/hibernation/hibernation.ui.test.tsx`.
+
+## Collective+ levels (`collective_plus`)
+
+A module in the **You** group, with no parent. It starts **off**: in `MODULES_OFF_BY_DEFAULT`, catalog `defaultOn: false`, seeded off by migration `0060_collective_plus.sql`. Plan: `docs/collective-plus/modules/01-collective-plus-levels/` on the docs branch. The owner chose separate options on Dec 18, 2026.
+
+- **Membership stays free.** Collective+ options sit on top of it: **Emerging** (stored `storyteller`), **Talent**, **Creator** (stored `filmmaker`) and **Talent & Creator**. Studio is unchanged. No stored level is renamed.
+- **Off:** every level check is the ladder it always was, where each level includes the ones below it.
+- **On:** Talent and Creator are **separate**, and neither includes the other. Emerging is the base for both. Studio includes everything. One shared check (`cloudflare/data/src/modules/collectivePlus.js`: `tierMeets`, `ruleAllows`) decides for Actors & Crew, casting, jobs, projects, events, Spaces, chat and films.
+- **Talent & Creator** is one account and one profile: the member's main level plus an **extra** of the other option (`collective_plus_extras`), for a set time or with no end. An extra that has ended, has not started yet or was taken away gives nothing.
+- **Names:** while the switch is on, the app shows Collective+ Emerging, Collective+ Talent and Collective+ Creator (`core.json` `Tiers.<id>.plusName`).
+- **View as:** a Super Admin can view the site as `talent_creator` only while the switch is on.
+- **Member route:** `GET /collective-plus/me` gives the option, the main level and its end, and the extras. It answers 404 `module_off` while the switch is off.
+- **Super Admin routes:** `GET /admin/collective-plus/extras`, `POST /admin/collective-plus/extras` (Talent or Creator only; source `staff`, `reward` or `plan`) and `POST /admin/collective-plus/extras/:id/revoke`. Each change is audited (`collective_plus_extra_add`, `collective_plus_extra_revoke`). These routes stay open while the switch is off, so extras can be set up before launch. The Admin screen for them comes next.
+- **Before switching it on:** members whose only level is Filmmaker lose the Talent-only actions (an Actors & Crew listing, applying to casting calls) unless they are given a Talent extra.
+- **Tests:** `cloudflare/data/test/collective-plus.test.mjs`, `src/core/membership/collectivePlusNames.test.ts`, and the switch registration in `src/core/modules/welcomeModules.test.ts`.

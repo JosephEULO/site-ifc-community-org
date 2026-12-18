@@ -15,6 +15,7 @@ import { viewerOf, canModerateSpace, looksAfterSpace, byIds } from '../posts.js'
 import { moduleOn } from '../modules.js';
 import { pushForNotificationStatements } from '../push.js';
 import { chapterWriteRefusal } from './chapters.js';
+import { ruleAllows, heldTiers, heldMeets, ladderMeets } from './collectivePlus.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -55,7 +56,7 @@ async function eventsAccess(env, v, tier) {
   if (v.superAdmin) return 'full';
   const rule = parse((await env.DB.prepare("select rule from module_access where module_id = 'events'").first())?.rule);
   if (!rule) return 'full';
-  const allowed = rule.kind === 'min' ? TIERS.indexOf(tier) >= TIERS.indexOf(rule.tier) : (Array.isArray(rule.tiers) ? rule.tiers : []).includes(tier);
+  const allowed = await ruleAllows(env, v.signedIn && !v.viewAs ? v.id : null, tier, rule);
   if (allowed) return 'full';
   return rule.below === 'view' ? 'view' : 'locked';
 }
@@ -64,6 +65,7 @@ async function eventsAccess(env, v, tier) {
 async function contextOf(env, actor) {
   const v = await viewerOf(env, actor);
   const tier = await effectiveTier(env, v);
+  const held = await heldTiers(env, v.signedIn && !v.viewAs ? v.id : null, tier);
   const [eventsOn, challenges, access, mine, challengeEvents] = await Promise.all([
     moduleOn(env, 'events'),
     env.DB.prepare("select enabled from community_modules where id = 'challenges'").first(),
@@ -72,7 +74,7 @@ async function contextOf(env, actor) {
     env.DB.prepare('select kickoff_event_id as a, screening_event_id as b from challenges').all(),
   ]);
   return {
-    v, tier, eventsOn, access,
+    v, tier, held, eventsOn, access,
     challengesOn: (challenges?.enabled ?? 0) === 1, // private.challenges_on: off unless its row says on
     memberOf: new Set(mine.results.map((r) => r.space_id)),
     challengeEvents: new Set(challengeEvents.results.flatMap((r) => [r.a, r.b]).filter(Boolean)),
@@ -92,7 +94,7 @@ async function loadSpaces(env, ctx, events) {
   for (const r of off) ctx.spaceEventsOff.add(r.space_id);
 }
 
-const meetsTier = (ctx, needed) => !needed || ctx.v.superAdmin || TIERS.indexOf(ctx.tier) >= TIERS.indexOf(needed);
+const meetsTier = (ctx, needed) => !needed || ctx.v.superAdmin || (ctx.held ? heldMeets(ctx.held, needed) : ladderMeets(ctx.tier, needed));
 
 /** private.can_participate_in_space (a trashed Space has no visibility, so nobody takes part). */
 function canParticipate(ctx, space) {

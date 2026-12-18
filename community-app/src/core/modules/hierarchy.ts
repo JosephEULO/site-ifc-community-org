@@ -52,6 +52,7 @@ export const HIERARCHY: Record<CommunityModuleId, Entry> = {
   guided_tour: m(),
   beta_builder_scorecard: m(),
   beta_points: f('beta_builder_scorecard'),
+  collective_plus: m(),
   feature_suggestions: m(),
   bug_report_v2: f('report_bug'),
   profile_required: f('core_profiles'),

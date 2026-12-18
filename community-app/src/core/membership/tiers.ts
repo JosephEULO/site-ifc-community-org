@@ -23,9 +23,22 @@ const TIER_DATA: { id: Tier['id']; dollars: number | null; unlocks: string[] }[]
   { id: 'studio', dollars: 49.99, unlocks: ['teamSeats', 'featured'] },
 ];
 
+/**
+ * Collective+ names (owner, Dec 18, 2026): while the collective_plus switch is on, the paid levels are called Collective+
+ * Emerging, Talent and Creator (core.json Tiers.<id>.plusName). adminStore registers the switch check, so this file
+ * doesn't import it (adminStore already imports this file through moduleAccess).
+ */
+let collectivePlusOn: () => boolean = () => false;
+export function setCollectivePlusCheck(check: () => boolean) { collectivePlusOn = check; }
+const PLUS_NAMED: readonly Tier['id'][] = ['storyteller', 'talent', 'filmmaker'];
+/** A level's name as members see it now. */
+export function tierName(id: Tier['id']): string {
+  return collectivePlusOn() && PLUS_NAMED.includes(id) ? t(`core:Tiers.${id}.plusName`) : t(`core:Tiers.${id}.name`);
+}
+
 export const TIERS: Tier[] = TIER_DATA.map(({ id, dollars, unlocks }) => ({
   id,
-  get name() { return t(`core:Tiers.${id}.name`); },
+  get name() { return tierName(id); },
   get price() { return dollars === null ? t('core:Tiers.free') : t('core:Tiers.perMonth', { amount: fmtMoney(dollars) }); },
   get unlocks() { return unlocks.map((k) => t(`core:Tiers.${id}.unlocks.${k}`)); },
 }));

@@ -757,6 +757,18 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": null
     },
     {
+      "id": "collective_plus",
+      "label": "Collective+ levels",
+      "description": "Membership stays free. On, the paid levels become the Collective+ options: Emerging (was Emerging Storyteller), Talent, Creator (was Filmmaker) and Talent & Creator, and Talent and Creator become separate: neither includes the other. Emerging is the base both build on; Studio still includes everything. Talent & Creator is one account and one profile: a member’s level plus a Talent or Creator extra, for a set time or with no end, which only a Super Admin gives or takes away (each one is in the Audit log). While it is off, every level check works as before (each level includes the ones below it). Starts off.",
+      "group": "you",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "module",
+      "code": "M-COLLECTIVE-PLUS",
+      "parent": null,
+      "gate": null
+    },
+    {
       "id": "beta_points",
       "label": "Beta points (2027 rules)",
       "description": "Needs Beta Builder points on. Switches the scorecard to the approved 2027 Beta points: testing earns them, community activity never does. A confirmed bug earns 5, 10 or 20 by the level the team sets (minor, major, critical or security), +3 for clear steps, a screenshot or a video; a duplicate earns 1; an idea the team accepts earns 5 and +5 when it ships. Multipliers raise testing points, never months, and only the biggest one counts: ×2 on this phase's device, ×2 during a bug bash you announce, ×2 in the release candidate, ×1.5 for testing every week of the phase. Posts, comments, events and upvotes become community points (recognition only). Phase dates and bug bashes are set through the data service by the Super Admin, all in the Audit log; their Admin page comes with the Super Admin tools. While it is on, the earlier levels and free months are not given; the 2027 rewards come next. Starts off.",

@@ -17,7 +17,7 @@ import { Problems, btrim, chars, handleTaken, isReservedHandle } from '../rules/
 import { cleanRichText, richTextProblems } from '../rules/content.js';
 import { spaceRows, byIds } from '../posts.js';
 import { ROOM_FEATURE_IDS } from './roomFeatures.js';
-import { VIEW_AS_LEVELS } from '../actor.js';
+import { VIEW_AS_LEVELS, VIEW_AS_PLUS } from '../actor.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -642,14 +642,17 @@ async function changeMemberSignIn({ env, actor, params, request }) {
 
 // The level names the site shows (core.json Tiers).
 const VIEW_AS_LABELS = { visitor: 'Visitor', community: 'Community Member', storyteller: 'Emerging Storyteller', talent: 'Talent',
-  filmmaker: 'Filmmaker', studio: 'Studio' };
+  filmmaker: 'Filmmaker', studio: 'Studio', talent_creator: 'Collective+ Talent & Creator' };
+// Talent & Creator can be viewed as only while collective_plus is on (actor.js applyViewAs).
+const viewAsLevelOk = async (env, level) => VIEW_AS_LEVELS.includes(level)
+  || (level === VIEW_AS_PLUS && (await env.DB.prepare("select enabled from community_modules where id = 'collective_plus'").first())?.enabled === 1);
 
 /** POST /admin/view-as/start { level }: answers { id } (the audit line), to be sent back on the end. */
 async function viewAsStart({ env, actor, request }) {
   return run(async () => {
     const body = await readJson(request);
     const level = String(body.level ?? '');
-    if (!VIEW_AS_LEVELS.includes(level)) refuse('Choose a level to view the site as.');
+    if (!(await viewAsLevelOk(env, level))) refuse('Choose a level to view the site as.');
     const at = nowIso();
     const row = await auditStatement(env, actor.id, 'access', `Started View as: ${VIEW_AS_LABELS[level]}`, {
       kind: 'view_as', target: level, after: { level, started_at: at }, action: 'view_as_start',
@@ -670,7 +673,7 @@ async function viewAsEnd({ env, actor, request }) {
       return json({ ok: true, already: true });
     }
     let startedAt = null; try { startedAt = JSON.parse(start.after ?? '{}').started_at ?? null; } catch { /* keep null */ }
-    const level = VIEW_AS_LEVELS.includes(start.target_id) ? start.target_id : 'visitor';
+    const level = VIEW_AS_LEVELS.includes(start.target_id) || start.target_id === VIEW_AS_PLUS ? start.target_id : 'visitor';
     const endedAt = nowIso();
     const minutes = startedAt ? Math.max(0, Math.round((Date.parse(endedAt) - Date.parse(startedAt)) / 60000)) : null;
     await auditStatement(env, actor.id, 'access', `Ended View as: ${VIEW_AS_LABELS[level]}${minutes === null ? '' : ` (after ${minutes} min)`}`, {

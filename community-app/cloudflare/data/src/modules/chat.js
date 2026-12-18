@@ -9,6 +9,7 @@ import { Problems, btrim, chars } from '../rules/profile.js';
 import { detectLang } from '../rules/content.js';
 import { viewerOf, byIds } from '../posts.js';
 import { moduleOn, gateOpen } from '../modules.js';
+import { ruleAllows } from './collectivePlus.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -40,7 +41,7 @@ async function moduleAccessFor(env, v, module) {
   const rule = parse((await env.DB.prepare('select rule from module_access where module_id = ?1').bind(module).first())?.rule);
   if (!rule) return 'full';
   const tier = await effectiveTier(env, v);
-  const allowed = rule.kind === 'min' ? TIERS.indexOf(tier) >= TIERS.indexOf(rule.tier) : (Array.isArray(rule.tiers) ? rule.tiers : []).includes(tier);
+  const allowed = await ruleAllows(env, v.signedIn && !v.viewAs ? v.id : null, tier, rule);
   if (allowed) return 'full';
   return rule.below === 'view' ? 'view' : 'locked';
 }

@@ -14,6 +14,7 @@ import { viewerOf, byIds } from '../posts.js';
 import { moduleOn } from '../modules.js';
 import { memberCard, rolesOf } from '../profiles.js';
 import { detailsToSave, detailsStatement } from './projectDetails.js';
+import { tierMeets, ruleAllows } from './collectivePlus.js';
 
 export const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 export const run = async (fn) => {
@@ -61,7 +62,7 @@ export async function effectiveTier(env, who) {
 /** private.meets_tier */
 export async function meetsTier(env, v, needed) {
   if (!needed || v.superAdmin) return true;
-  return rank(v.viewAs ?? (await effectiveTier(env, v.id))) >= rank(needed);
+  return tierMeets(env, v.viewAs ? null : v.id, v.viewAs ?? (await effectiveTier(env, v.id)), needed);
 }
 
 /** private.module_access_for: 'full', 'view' or 'locked', by the rule in module_access. */
@@ -70,7 +71,7 @@ export async function moduleAccessFor(env, v, module) {
   const rule = parse((await env.DB.prepare('select rule from module_access where module_id = ?1').bind(module).first())?.rule);
   if (!rule) return 'full';
   const tier = v.viewAs ?? (await effectiveTier(env, v.id));
-  const allowed = rule.kind === 'min' ? rank(tier) >= rank(rule.tier) : (Array.isArray(rule.tiers) ? rule.tiers : []).includes(tier);
+  const allowed = await ruleAllows(env, v.viewAs ? null : v.id, tier, rule);
   if (allowed) return 'full';
   return rule.below === 'view' ? 'view' : 'locked';
 }

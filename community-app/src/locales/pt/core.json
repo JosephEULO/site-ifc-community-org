@@ -18,14 +18,16 @@
         "resources": "Recursos para membros",
         "workshopDiscounts": "Descontos em oficinas",
         "challenges": "Desafios mensais"
-      }
+      },
+      "plusName": "Collective+ Emerging"
     },
     "talent": {
       "name": "Talent",
       "unlocks": {
         "listing": "Um perfil em Elenco e equipe",
         "castingApply": "Candidatar-se a testes de elenco"
-      }
+      },
+      "plusName": "Collective+ Talent"
     },
     "filmmaker": {
       "name": "Filmmaker",
@@ -33,7 +35,8 @@
         "castingPost": "Publicar testes de elenco e projetos",
         "search": "Buscar em Elenco e equipe",
         "roughCuts": "Envios para o Rough Cuts"
-      }
+      },
+      "plusName": "Collective+ Creator"
     },
     "studio": {
       "name": "Studio",

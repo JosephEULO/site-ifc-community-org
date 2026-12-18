@@ -18,14 +18,16 @@
         "resources": "Ressources pour les membres",
         "workshopDiscounts": "Réductions sur les ateliers",
         "challenges": "Défis mensuels"
-      }
+      },
+      "plusName": "Collective+ Emerging"
     },
     "talent": {
       "name": "Talent",
       "unlocks": {
         "listing": "Une fiche dans Acteurs et équipe",
         "castingApply": "Postuler aux castings"
-      }
+      },
+      "plusName": "Collective+ Talent"
     },
     "filmmaker": {
       "name": "Filmmaker",
@@ -33,7 +35,8 @@
         "castingPost": "Publier des castings et des projets",
         "search": "Chercher dans Acteurs et équipe",
         "roughCuts": "Soumissions à Rough Cuts"
-      }
+      },
+      "plusName": "Collective+ Creator"
     },
     "studio": {
       "name": "Studio",
