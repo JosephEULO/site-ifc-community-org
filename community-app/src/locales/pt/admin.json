@@ -683,6 +683,26 @@
       "label": "Tudo o que foi salvo em Salvos",
       "description": "Salvos (no menu) também lista os projetos, chamadas de elenco e vagas que um membro salvou, cada um em seu grupo com a contagem, ao lado de membros e posts salvos. Cada grupo aparece só enquanto sua página está ligada. Desligado: Salvos mostra só membros e posts. Começa desligado."
     },
+    "casting_self_tapes": {
+      "label": "Self-tapes",
+      "description": "Um casting que aceita self-tapes pede o link do vídeo (YouTube ou Vimeo), uma apresentação e a confirmação de que o ator tem 18 anos ou mais. Cada papel tem uma duração de vídeo (de 15 segundos a 2 minutos). Desligado: as candidaturas funcionam como antes. Começa desligado."
+    },
+    "casting_open_window": {
+      "label": "Datas da chamada aberta",
+      "description": "Um casting pode abrir num dia posterior. Antes desse dia mostra \"Abre em\" e não recebe vídeos nem candidaturas. Desligado: os castings abrem quando publicados, como antes. Começa desligado."
+    },
+    "casting_rules_sides": {
+      "label": "Regras e sides",
+      "description": "Quem publica adiciona regras ao casting e sides (páginas do roteiro) a cada papel. Os atores aceitam as regras antes de enviar o vídeo. Desligado: regras e sides não aparecem, e nada é apagado. Começa desligado."
+    },
+    "casting_fair_play": {
+      "label": "Cartão de tratamento justo",
+      "description": "Cada casting pode mostrar um cartão de tratamento justo baseado na Carta de Direitos do Ator: como o papel paga, quando o ator recebe uma cópia do seu trabalho e como é creditado. Desligado: o cartão fica oculto e guardado. Começa desligado."
+    },
+    "casting_review_room": {
+      "label": "Sala de avaliação",
+      "description": "Quem publica dá a cada vídeo estrelas e notas privadas e pode marcar um horário de callback, que o ator vê nas suas candidaturas. Desligado: estrelas, notas e callbacks ficam ocultos e guardados. Começa desligado."
+    },
     "listing_archive": {
       "label": "Arquivar anúncios fechados",
       "description": "Todo dia, chamadas de elenco e vagas que fecharam ou foram preenchidas há 90 dias ou mais, ou cujo prazo passou há 90 dias ou mais, são arquivadas: saem da navegação, mas quem publicou, a equipe e quem as salvou ainda as veem, marcadas como Arquivada. Nada é apagado sozinho. Quem publicou ou o Super Admin pode apagar uma chamada ou vaga depois de um passo de confirmação; isso também a tira dos Salvos de todos e remove as candidaturas. Desligado: nada é arquivado e não há botão Apagar. Começa desligado."

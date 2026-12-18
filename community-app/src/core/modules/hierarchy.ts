@@ -61,6 +61,7 @@ export const HIERARCHY: Record<CommunityModuleId, Entry> = {
   profile_required: f('core_profiles'),
   code_of_conduct: m(),
   member_projects: f('projects'), project_details: f('projects'), listing_archive: f('jobs'), job_images: f('jobs'),
+  casting_self_tapes: f('casting'), casting_open_window: f('casting'), casting_rules_sides: f('casting'), casting_fair_play: f('casting'), casting_review_room: f('casting'),
   screening_film_details: f('screening'), rough_cut_events: f('rough_cuts'), luminary_badge: f('badges'), collective_fellow: f('badges'), green_rooms: f('core_spaces'),
   event_networking: f('events'), engagement_tracker: f('events'), newsletter_signup: f('newsletter'),
   comment_reactions: f('core_feed'), saved_everything: f('core_profiles'),

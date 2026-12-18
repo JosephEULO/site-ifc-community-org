@@ -1,0 +1,64 @@
+{
+  "Details": {
+    "opensOn": "Esta convocatoria abre el {{date}}. Puedes enviar tu video a partir de ese día.",
+    "fairPlay": "Tarjeta de trato justo",
+    "abor": "Quien publica aceptó la Carta de Derechos del Actor para cualquier persona elegida en este casting.",
+    "noAbor": "Este casting no se ha sumado a la Carta de Derechos del Actor.",
+    "pay": "Pago",
+    "workCopy": "Copia de tu trabajo",
+    "credit": "Crédito",
+    "rules": "Reglas del casting",
+    "tapeLength": "Self-tape de hasta {{seconds}} segundos",
+    "sides": "Sides de {{role}}",
+    "edit": "Detalles de la audición"
+  },
+  "Comp": {
+    "day_rate": "Tarifa diaria",
+    "deferred": "Pago diferido",
+    "profit": "Participación en ganancias",
+    "equity": "Participación en la propiedad",
+    "exchange": "Intercambio de trabajo",
+    "investment": "Retorno de inversión",
+    "credit": "Crédito"
+  },
+  "Editor": {
+    "title": "Detalles de la audición",
+    "description": "Lo que ven los actores en este casting antes de enviar su video. Aquí solo aparecen las partes encendidas en Admin.",
+    "opensOn": "La convocatoria abre",
+    "rules": "Reglas del casting",
+    "rulesHint": "Los actores las aceptan antes de enviar su video.",
+    "fairPlay": "Tarjeta de trato justo",
+    "comp": "Cómo se paga el papel",
+    "rate": "Tarifa diaria o condiciones",
+    "workCopy": "Cuándo recibe el actor una copia de su trabajo",
+    "credit": "Crédito",
+    "abor": "Acepto la Carta de Derechos del Actor para cualquier persona que elija en este casting",
+    "role": "Papel: {{role}}",
+    "tapeSeconds": "Duración del video",
+    "seconds": "{{n}} segundos",
+    "sides": "Sides",
+    "save": "Guardar detalles"
+  },
+  "Apply": {
+    "tapeLink": "Enlace a tu self-tape (YouTube o Vimeo; puede ser no listado)",
+    "tapeLength": "Mantén tu video en {{seconds}} segundos o menos.",
+    "slated": "Dije mi nombre y el papel al inicio del video",
+    "adult": "Tengo 18 años o más",
+    "agree": "Acepto las reglas de este casting"
+  },
+  "Review": {
+    "stars": "Tu calificación",
+    "star": "{{n}} estrellas",
+    "note": "Nota privada",
+    "saveNote": "Guardar nota",
+    "callback": "Callback",
+    "setCallback": "Fijar callback",
+    "clearCallback": "Quitar callback",
+    "callbackSet": "Callback {{when}}",
+    "confirmed": "Se presentó y confirmó tener 18+",
+    "agreed": "Aceptó las reglas del casting"
+  },
+  "Mine": {
+    "callback": "Tienes un callback {{when}}."
+  }
+}

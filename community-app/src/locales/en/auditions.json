@@ -1,0 +1,64 @@
+{
+  "Details": {
+    "opensOn": "This open call opens on {{date}}. You can send a tape from then.",
+    "fairPlay": "Fair-play card",
+    "abor": "The poster agreed to the Actor’s Bill of Rights for anyone cast from this call.",
+    "noAbor": "This call hasn’t signed on to the Actor’s Bill of Rights.",
+    "pay": "Pay",
+    "workCopy": "Copy of your work",
+    "credit": "Credit",
+    "rules": "Call rules",
+    "tapeLength": "Self-tape up to {{seconds}} seconds",
+    "sides": "Sides for {{role}}",
+    "edit": "Audition details"
+  },
+  "Comp": {
+    "day_rate": "Day rate",
+    "deferred": "Deferred pay",
+    "profit": "Profit share",
+    "equity": "Ownership equity",
+    "exchange": "Work exchange",
+    "investment": "Investment return",
+    "credit": "Credit"
+  },
+  "Editor": {
+    "title": "Audition details",
+    "description": "What actors see on this call before they send a tape. Only the parts switched on in Admin show here.",
+    "opensOn": "Open call opens",
+    "rules": "Call rules",
+    "rulesHint": "Actors agree to these before they send a tape.",
+    "fairPlay": "Fair-play card",
+    "comp": "How the role pays",
+    "rate": "Day rate or terms",
+    "workCopy": "When the actor gets a copy of their work",
+    "credit": "Credit",
+    "abor": "I agree to the Actor’s Bill of Rights for anyone I cast from this call",
+    "role": "Role: {{role}}",
+    "tapeSeconds": "Tape length",
+    "seconds": "{{n}} seconds",
+    "sides": "Sides",
+    "save": "Save details"
+  },
+  "Apply": {
+    "tapeLink": "Link to your self-tape (YouTube or Vimeo; unlisted is fine)",
+    "tapeLength": "Keep your tape to {{seconds}} seconds or less.",
+    "slated": "I slated my name and the role at the start of my tape",
+    "adult": "I’m 18 or older",
+    "agree": "I agree to this call’s rules"
+  },
+  "Review": {
+    "stars": "Your rating",
+    "star": "{{n}} stars",
+    "note": "Private note",
+    "saveNote": "Save note",
+    "callback": "Callback",
+    "setCallback": "Set callback",
+    "clearCallback": "Clear callback",
+    "callbackSet": "Callback {{when}}",
+    "confirmed": "Slated and confirmed 18+",
+    "agreed": "Agreed to the call rules"
+  },
+  "Mine": {
+    "callback": "You have a callback {{when}}."
+  }
+}
