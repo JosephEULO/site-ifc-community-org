@@ -39,9 +39,9 @@ export function InvitationManagementCard({ card: c, headingRef, onClose }: { car
   const place = cardPlace({ ...c, website: v2 ? c.website : undefined });
   return (
     <article aria-label={name} className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-5">
-      <header className="flex items-start gap-3">
+      <header className="flex flex-wrap items-start gap-3">
         {v2 && <CardAvatar card={c} name={name} />}
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 basis-48">
           <div className="flex flex-wrap items-baseline gap-x-2">
             <h4 ref={headingRef} tabIndex={-1} className="min-w-0 break-words font-display text-2xl leading-tight outline-none">{name}</h4>
             {v2 && c.pronouns && <span className="text-sm text-muted">{c.pronouns}</span>}
@@ -49,6 +49,7 @@ export function InvitationManagementCard({ card: c, headingRef, onClose }: { car
           <p className="break-words text-sm text-muted">{roles.join(' · ')}</p>
           <p className="break-words text-sm text-muted">{place}</p>
         </div>
+        <div className="ms-auto flex shrink-0 items-center gap-1">
         <Pill tone={c.status === 'new' ? 'tungsten' : 'neutral'}>{t(`Onboarding.status.${c.status}`)}</Pill>
         <InvitationCardActions card={c} name={name} actions={a} />
         {onClose && (
@@ -56,6 +57,7 @@ export function InvitationManagementCard({ card: c, headingRef, onClose }: { car
             <Icon name="plus" className="size-5 rotate-45" />
           </button>
         )}
+        </div>
       </header>
       {v2 && c.bio && <blockquote className="break-words border-s-2 border-tungsten ps-3 italic">“{c.bio}”</blockquote>}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">

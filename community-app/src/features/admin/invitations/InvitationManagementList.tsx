@@ -108,12 +108,12 @@ export function InvitationManagementList({ cards }: { cards: OnboardingSignup[] 
       {list.length === 0 ? <p className="text-sm text-muted">{t('InvitationCard.empty')}</p> : view === 'cards' ? (
         <ul className="grid gap-3 lg:grid-cols-2">{list.slice(0, shown).map((c) => <li key={c.id}><InvitationManagementCard card={c} /></li>)}</ul>
       ) : (
-        <div className={clsx('grid gap-4', wide && open && 'grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]')}>
-          <ul className="flex flex-col gap-2">
+        <div className={clsx('grid gap-4', wide && open ? 'grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]' : 'grid-cols-[minmax(0,1fr)]')}>
+          <ul className="flex min-w-0 flex-col gap-2">
             {list.slice(0, shown).map((c) => (
               <li key={c.id} className="[content-visibility:auto] [contain-intrinsic-size:auto_72px]">
                 <InvitationRow card={c} open={openId === c.id} panel={panelIdFor(c.id)} picked={picked.has(c.id)} onOpen={toggle} onPick={pick}
-                  rowRef={(el) => { if (el) rows.current.set(c.id, el); else rows.current.delete(c.id); }} />
+                  narrow={wide && Boolean(open)} rowRef={(el) => { if (el) rows.current.set(c.id, el); else rows.current.delete(c.id); }} />
                 {!wide && openId === c.id && (
                   <div id={panelIdFor(c.id)} className="mt-2"><InvitationManagementCard card={c} headingRef={heading} onClose={close} /></div>
                 )}

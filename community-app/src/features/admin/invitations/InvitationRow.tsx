@@ -15,8 +15,8 @@ import { useInvitationActions } from './useInvitationActions';
  * whether the card is open and which panel it controls), the main invite button and ⋯. Long names and roles are cut off
  * here and shown in full in the card. Redraws only when its own card (or its open or picked state) changes.
  */
-export const InvitationRow = memo(function InvitationRow({ card: c, open, panel, picked, onOpen, onPick, rowRef }: {
-  card: OnboardingSignup; open: boolean; panel: string; picked: boolean;
+export const InvitationRow = memo(function InvitationRow({ card: c, open, panel, picked, onOpen, onPick, rowRef, narrow = false }: {
+  card: OnboardingSignup; open: boolean; panel: string; picked: boolean; narrow?: boolean;
   onOpen: (id: string) => void; onPick: (id: string, on: boolean) => void; rowRef?: (el: HTMLButtonElement | null) => void;
 }) {
   const { t } = useT('admin');
@@ -35,24 +35,26 @@ export const InvitationRow = memo(function InvitationRow({ card: c, open, panel,
         </label>
         <button ref={rowRef} type="button" data-row={c.id} aria-expanded={open} aria-controls={panel} onClick={() => onOpen(c.id)}
           className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-lg text-left outline-none focus-visible:ring-2 focus-visible:ring-tungsten">
-          <Icon name="chevron" className={clsx('size-4 shrink-0 text-muted transition motion-reduce:transition-none', open ? 'rotate-0' : '-rotate-90')} />
-          <CardAvatar card={c} name={name} size="md" />
+          <Icon name="chevron" className={clsx('hidden size-4 shrink-0 text-muted transition sm:block motion-reduce:transition-none', open ? 'rotate-0' : '-rotate-90')} />
+          <CardAvatar card={c} name={name} size="sm" />
           <span className="min-w-0 flex-1">
             <span className="flex min-w-0 items-baseline gap-2">
               <span className="truncate font-medium">{name}</span>
               {referred && <span title={t('InvitationCard.referredByName', { name: referred })} className="shrink-0 text-tungsten"><Icon name="link" className="size-3.5" label={t('InvitationCard.referredByName', { name: referred })} /></span>}
-              {isModuleOn('front_door_v2') && c.pronouns && <span className="hidden shrink-0 text-sm text-muted sm:inline">{c.pronouns}</span>}
+              {isModuleOn('front_door_v2') && c.pronouns && !narrow && <span className="hidden shrink-0 text-sm text-muted sm:inline">{c.pronouns}</span>}
             </span>
             <span className="block truncate text-sm text-muted">{[...roles, place].join(' · ')}</span>
           </span>
-          <span className="hidden shrink-0 text-xs text-muted md:inline">{t('InvitationCard.progress', { done: p.done, total: p.total })}</span>
+          <span className={clsx('hidden shrink-0 text-xs text-muted', !narrow && 'md:inline')}>{t('InvitationCard.progress', { done: p.done, total: p.total })}</span>
           <Pill tone={c.status === 'new' ? 'tungsten' : 'neutral'} className="shrink-0">{t(`Onboarding.status.${c.status}`)}</Pill>
         </button>
         {c.status !== 'joined' && (
-          <Button type="button" variant={c.status === 'new' ? 'primary' : 'secondary'} size="sm" disabled={a.busy} className="hidden shrink-0 px-3 py-2 sm:inline-flex" onClick={() => void a.invite()}
-            aria-label={t(c.status === 'invited' ? 'Onboarding.inviteAgainLabel' : 'Onboarding.inviteLabel', { name })}>
-            {t(c.status === 'invited' ? 'Onboarding.inviteAgain' : 'Onboarding.invite')}
-          </Button>
+          <span className={clsx('hidden shrink-0', !narrow && 'sm:block')}>
+            <Button type="button" variant={c.status === 'new' ? 'primary' : 'secondary'} size="sm" disabled={a.busy} className="px-3 py-2" onClick={() => void a.invite()}
+              aria-label={t(c.status === 'invited' ? 'Onboarding.inviteAgainLabel' : 'Onboarding.inviteLabel', { name })}>
+              {t(c.status === 'invited' ? 'Onboarding.inviteAgain' : 'Onboarding.invite')}
+            </Button>
+          </span>
         )}
         <InvitationCardActions card={c} name={name} actions={a} onView={() => onOpen(c.id)} />
       </div>
