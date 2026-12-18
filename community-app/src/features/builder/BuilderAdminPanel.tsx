@@ -40,16 +40,16 @@ export function BuilderAdminPanel() {
   );
 }
 
-function PendingRow({ reward }: { reward: { id: string; name: string; level: string; tier: string | null; months: number | null } }) {
+function PendingRow({ reward }: { reward: { id: string; name: string; level: string; path: string | null; months: number | null } }) {
   const { t } = useT('builder');
   const { viewer } = useViewer();
   const [note, setNote] = useState('');
   const decide = useAdminMutation((d: 'approve' | 'decline') => decideReward(viewer, reward.id, d, note.trim() || undefined));
-  const what = { name: reward.name, count: reward.months ?? 0, tier: reward.tier ? t(`tiers.${reward.tier}`) : '' };
+  const what = { name: reward.name, count: reward.months ?? 0, path: t(`paths.${reward.path ?? 'none'}`) };
   return (
     <li>
       <Card className="flex flex-col gap-2 p-4">
-        <p className="text-sm">{t('Admin.pendingLine', { name: reward.name, level: t(`levels.${reward.level}`), count: reward.months ?? 0, tier: reward.tier ? t(`tiers.${reward.tier}`) : '' })}</p>
+        <p className="text-sm">{t('Admin.pendingLine', { name: reward.name, level: t(`levels.${reward.level}`), count: reward.months ?? 0, path: what.path })}</p>
         <label className={labelClass}>{t('Admin.note')}
           <input className={inputClass} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} />
         </label>

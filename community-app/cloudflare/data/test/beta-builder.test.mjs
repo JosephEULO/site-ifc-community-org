@@ -1,14 +1,14 @@
 // Beta Builder scorecard (migrations/0056_beta_builder_scorecard.sql, src/modules/builder.js). Off to start: nothing is
 // recorded. On: points only after the team's review, from a ledger that can be reversed; a daily cap; no points for
 // duplicates, spam or ideas not taken up; upvotes count once reviewed, ten per idea at most; levels give a badge, perks,
-// and N months of a paid tier that wait for the Super Admin (approve or decline, audited), never past 12 months in all;
+// and N months on the reward path the member chooses (Emerging, Talent, Creator, Talent + Creator; never Studio) that wait for the Super Admin (approve or decline, audited), never past 12 months in all;
 // adjustments need a reason. Participation (posts, helpful comments, best answers, RSVPs, check-ins) earns points within
 // a cap per day of activity, read back from the community's tables, and is taken back when it no longer counts.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { startWorker } from './helpers.mjs';
 import { sha256Hex } from '../src/actor.js';
-import { POINTS, LEVELS, DAILY_CAP, UPVOTE_CAP, PARTICIPATION, MAX_FREE_MONTHS } from '../src/modules/builder.js';
+import { POINTS, LEVELS, DAILY_CAP, UPVOTE_CAP, PARTICIPATION, MAX_FREE_MONTHS, REWARD_PATHS } from '../src/modules/builder.js';
 
 let w;
 let n = 0;
@@ -52,9 +52,10 @@ test('the rules are the owner’s', () => {
   assert.equal(DAILY_CAP, 50);
   assert.equal(UPVOTE_CAP, 10);
   assert.deepEqual(LEVELS.map((l) => [l.id, l.points]), [['beta_tester', 25], ['beta_builder', 100], ['founding_builder', 250]]);
-  // Paid access is earned: N months of a paid tier per level, never the free Community tier, at most 12 months in all.
+  // Paid access is earned: N months per level on the member's chosen path, never Studio, at most 12 months in all.
+  assert.deepEqual([...REWARD_PATHS], ['emerging', 'talent', 'creator', 'talent_creator']);
   assert.equal(MAX_FREE_MONTHS, 12);
-  assert.ok(LEVELS.every((l) => ['storyteller', 'talent', 'filmmaker', 'studio'].includes(l.tier) && Number.isInteger(l.months) && l.months > 0));
+  assert.ok(LEVELS.every((l) => Number.isInteger(l.months) && l.months > 0 && !('tier' in l)));
   assert.ok(LEVELS.reduce((n, l) => n + l.months, 0) <= MAX_FREE_MONTHS);
   assert.deepEqual(Object.keys(PARTICIPATION), ['post', 'helping', 'best_answer', 'event_going', 'event_attended']);
   assert.ok(Object.values(PARTICIPATION).every((p) => p.points > 0 && p.perDay > 0));
@@ -157,9 +158,9 @@ test('Super Admin: leaderboard; adjust needs a reason (audited); members and mod
   assert.equal(await auditCount('builder_adjust'), 1);
   const board = (await get(boss, '/admin/builder')).body;
   assert.ok(board.board.some((b) => b.profile_id === ann.id && b.points === 103 && b.level === 'beta_builder' && b.hidden === true));
-  // Each level gives N months of a paid tier, pending, never applied.
+  // Each level gives N months, pending, never applied; on no path until the member chooses one.
   const pending = board.pending.filter((p) => p.profile_id === ann.id);
-  assert.deepEqual(pending.map((p) => [p.level, p.kind, p.tier, p.months]), [['beta_tester', 'free_time', 'storyteller', 1], ['beta_builder', 'free_time', 'talent', 3]]);
+  assert.deepEqual(pending.map((p) => [p.level, p.kind, p.path, p.months]), [['beta_tester', 'free_time', null, 1], ['beta_builder', 'free_time', null, 3]]);
 });
 
 test('free membership time: the Super Admin approves or declines (audited); billing is untouched; decided once', async () => {
@@ -168,8 +169,19 @@ test('free membership time: the Super Admin approves or declines (audited); bill
   const p = (await get(boss, '/admin/builder')).body.pending.find((x) => x.profile_id === ann.id);
   assert.equal((await post(mod, `/admin/builder/rewards/${p.id}`, { decision: 'approve' })).status, 403);
   assert.equal((await post(boss, `/admin/builder/rewards/${p.id}`, { decision: 'maybe' })).status, 400);
+  assert.equal((await post(boss, `/admin/builder/rewards/${p.id}`, { decision: 'approve' })).status, 400, 'no reward path chosen yet');
+  // The member chooses their reward path (never Studio), and can change it; pending rewards follow.
+  assert.equal((await put(ann, '/builder/me/prefs', { reward_path: 'studio' })).status, 400);
+  assert.equal((await put(ann, '/builder/me/prefs', { reward_path: 'talent' })).body.reward_path, 'talent');
+  assert.equal((await put(ann, '/builder/me/prefs', { reward_path: 'talent_creator' })).body.hide_from_top, true, 'other prefs kept');
+  assert.deepEqual((await get(boss, '/admin/builder')).body.pending.filter((x) => x.profile_id === ann.id).map((x) => x.path), ['talent_creator', 'talent_creator']);
   const r = await post(boss, `/admin/builder/rewards/${p.id}`, { decision: 'approve', note: 'Thanks' });
   assert.equal(r.status, 200);
+  await put(ann, '/builder/me/prefs', { reward_path: 'emerging' });
+  const mine = (await get(ann, '/builder/me')).body;
+  assert.equal(mine.reward_path, 'emerging');
+  assert.deepEqual(mine.reward_paths, ['emerging', 'talent', 'creator', 'talent_creator']);
+  assert.deepEqual(mine.rewards.filter((x) => x.kind === 'free_time').map((x) => [x.status, x.path]), [['approved', 'talent_creator'], ['pending', 'emerging']], 'a decided reward keeps its path');
   assert.equal(r.body.status, 'approved');
   assert.equal((await post(boss, `/admin/builder/rewards/${p.id}`, { decision: 'decline' })).status, 400, 'already decided');
   assert.equal(await auditCount('builder_reward_approve'), 1);
@@ -262,7 +274,7 @@ test('participation: the daily job counts members who were active without openin
 test('free membership time never passes 12 months in all, whatever the levels add up to', async () => {
   const fay = await person();
   // Already holds 12 months from an earlier decision (pending), so reaching every level adds none.
-  await w.db.prepare("insert into builder_rewards (id, profile_id, level, kind, tier, months, status, created_at) values (?1, ?2, 'beta_tester', 'free_time', 'studio', 12, 'pending', ?3)")
+  await w.db.prepare("insert into builder_rewards (id, profile_id, level, kind, path, months, status, created_at) values (?1, ?2, 'beta_tester', 'free_time', 'talent', 12, 'pending', ?3)")
     .bind(crypto.randomUUID(), fay.id, daysAgo(1)).run();
   assert.equal((await post(boss, '/admin/builder/adjust', { profile_id: fay.id, points: 300, reason: 'Ran the beta test day' })).status, 200);
   const months = (await w.db.prepare("select coalesce(sum(months), 0) as n, count(*) as c from builder_rewards where profile_id = ?1 and kind = 'free_time'").bind(fay.id).first());

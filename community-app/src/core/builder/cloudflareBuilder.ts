@@ -1,15 +1,15 @@
 /** The Beta Builder scorecard on the Cloudflare data service (cloudflare/data/src/modules/builder.js). */
 import { call } from '../api/cloudflareClient';
 import type * as Mock from './mockBuilder';
-import { MAX_FREE_MONTHS, PARTICIPATION, type BuilderBoard, type BuilderReward, type PaidTier, type ParticipationReason, type PointReason, type Scorecard, type TopBuilder } from './types';
+import { MAX_FREE_MONTHS, PARTICIPATION, type BuilderBoard, type BuilderReward, type RewardPath, type ParticipationReason, type PointReason, type Scorecard, type TopBuilder } from './types';
 
 const errs = (e: { errors: string[] }) => ({ ok: false as const, errors: e.errors.length ? e.errors : ['That didn’t work. Try again.'] });
 
 type CardRow = {
   points: number; level: Scorecard['level']; next_level: Scorecard['nextLevel']; to_next: number;
   counts: { reports_sent: number; confirmed: number; fixed: number; ideas_planned: number; ideas_built: number };
-  participation?: Partial<Scorecard['participation']>; participation_points?: number; free_months?: number; max_free_months?: number;
-  rewards: { id: string; level: BuilderReward['level']; kind: BuilderReward['kind']; detail: string; tier?: PaidTier | null; months?: number | null; status: BuilderReward['status']; created_at: string }[];
+  reward_path?: RewardPath | null; participation?: Partial<Scorecard['participation']>; participation_points?: number; free_months?: number; max_free_months?: number;
+  rewards: { id: string; level: BuilderReward['level']; kind: BuilderReward['kind']; detail: string; path?: RewardPath | null; months?: number | null; status: BuilderReward['status']; created_at: string }[];
   recent: { reason: PointReason; points: number; created_at: string; reversed_at: string | null }[]; hide_from_top: boolean;
 };
 
@@ -21,8 +21,8 @@ export const getMyScorecard: typeof Mock.getMyScorecard = async () => {
     points: c.points, level: c.level, nextLevel: c.next_level, toNext: c.to_next,
     counts: { reportsSent: c.counts.reports_sent, confirmed: c.counts.confirmed, fixed: c.counts.fixed, ideasPlanned: c.counts.ideas_planned, ideasBuilt: c.counts.ideas_built },
     participation: Object.fromEntries((Object.keys(PARTICIPATION) as ParticipationReason[]).map((k) => [k, c.participation?.[k] ?? 0])) as Scorecard['participation'],
-    participationPoints: c.participation_points ?? 0, freeMonths: c.free_months ?? 0, maxFreeMonths: c.max_free_months ?? MAX_FREE_MONTHS,
-    rewards: c.rewards.map((x) => ({ id: x.id, level: x.level, kind: x.kind, detail: x.detail, tier: x.tier ?? null, months: x.months ?? null, status: x.status, createdAt: x.created_at })),
+    rewardPath: c.reward_path ?? null, participationPoints: c.participation_points ?? 0, freeMonths: c.free_months ?? 0, maxFreeMonths: c.max_free_months ?? MAX_FREE_MONTHS,
+    rewards: c.rewards.map((x) => ({ id: x.id, level: x.level, kind: x.kind, detail: x.detail, path: x.path ?? null, months: x.months ?? null, status: x.status, createdAt: x.created_at })),
     recent: c.recent.map((x) => ({ reason: x.reason, points: x.points, createdAt: x.created_at, reversed: Boolean(x.reversed_at) })),
     hideFromTop: c.hide_from_top,
   };
@@ -31,18 +31,22 @@ export const setHideFromTop: typeof Mock.setHideFromTop = async (_c, hide) => {
   const r = await call<{ hide_from_top: boolean }>('/builder/me/prefs', { method: 'PUT', body: { hide_from_top: hide } });
   return r.ok ? { ok: true, value: { hideFromTop: r.value.hide_from_top } } : errs(r.error);
 };
+export const setRewardPath: typeof Mock.setRewardPath = async (_c, path) => {
+  const r = await call<{ reward_path: RewardPath }>('/builder/me/prefs', { method: 'PUT', body: { reward_path: path } });
+  return r.ok ? { ok: true, value: { rewardPath: r.value.reward_path } } : errs(r.error);
+};
 export const getTopBuilders: typeof Mock.getTopBuilders = async () => {
   const r = await call<{ profile_id: string; name: string; handle: string | null; points: number; level: TopBuilder['level'] }[]>('/builder/top');
   return r.ok ? (r.value ?? []).map((x) => ({ profileId: x.profile_id, name: x.name, handle: x.handle, points: x.points, level: x.level })) : [];
 };
 export const getBuilderBoard: typeof Mock.getBuilderBoard = async () => {
   const r = await call<{ on: boolean; board: { profile_id: string; name: string; points: number; level: BuilderBoard['board'][number]['level']; hidden: boolean }[];
-    pending: { id: string; profile_id: string; name: string; level: BuilderBoard['pending'][number]['level']; kind: 'free_time'; tier: PaidTier | null; months: number | null; created_at: string }[] }>('/admin/builder');
+    pending: { id: string; profile_id: string; name: string; level: BuilderBoard['pending'][number]['level']; kind: 'free_time'; path: RewardPath | null; months: number | null; created_at: string }[] }>('/admin/builder');
   if (!r.ok) return null;
   return {
     on: r.value.on,
     board: r.value.board.map((x) => ({ profileId: x.profile_id, name: x.name, points: x.points, level: x.level, hidden: x.hidden })),
-    pending: r.value.pending.map((x) => ({ id: x.id, profileId: x.profile_id, name: x.name, level: x.level, kind: x.kind, tier: x.tier ?? null, months: x.months ?? null, createdAt: x.created_at })),
+    pending: r.value.pending.map((x) => ({ id: x.id, profileId: x.profile_id, name: x.name, level: x.level, kind: x.kind, path: x.path ?? null, months: x.months ?? null, createdAt: x.created_at })),
   };
 };
 export const adjustPoints: typeof Mock.adjustPoints = async (_c, profileId, points, reason) => {

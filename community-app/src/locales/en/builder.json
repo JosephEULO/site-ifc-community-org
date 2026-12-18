@@ -46,8 +46,8 @@
     "event_going_other": "{{count}} points for each event you RSVP Going to, up to {{cap}} a day.",
     "event_attended_one": "{{count}} point for each event you check in at, up to {{cap}} a day.",
     "event_attended_other": "{{count}} points for each event you check in at, up to {{cap}} a day.",
-    "reward_one": "{{level}}: {{count}} month of {{tier}} membership, once the team approves it.",
-    "reward_other": "{{level}}: {{count}} months of {{tier}} membership, once the team approves it.",
+    "reward_one": "{{level}}: {{count}} month of paid membership on the reward path you choose, once the team approves it.",
+    "reward_other": "{{level}}: {{count}} months of paid membership on the reward path you choose, once the team approves it.",
     "earned_one": "Paid membership is earned here, not given: up to {{count}} month in all.",
     "earned_other": "Paid membership is earned here, not given: up to {{count}} months in all."
   },
@@ -73,14 +73,14 @@
     "reward": {
       "badge": "{{level}} badge",
       "perks": "{{level}}: {{perks}}",
-      "free_pending_one": "{{level}}: {{count}} month of {{tier}}, waiting for the team’s approval",
-      "free_pending_other": "{{level}}: {{count}} months of {{tier}}, waiting for the team’s approval",
-      "free_approved_one": "{{level}}: {{count}} month of {{tier}}, approved",
-      "free_approved_other": "{{level}}: {{count}} months of {{tier}}, approved",
-      "free_declined_one": "{{level}}: {{count}} month of {{tier}}, not approved",
-      "free_declined_other": "{{level}}: {{count}} months of {{tier}}, not approved",
-      "free_granted_one": "{{level}}: {{count}} month of {{tier}}",
-      "free_granted_other": "{{level}}: {{count}} months of {{tier}}"
+      "free_pending_one": "{{level}}: {{count}} month of {{path}}, waiting for the team’s approval",
+      "free_pending_other": "{{level}}: {{count}} months of {{path}}, waiting for the team’s approval",
+      "free_approved_one": "{{level}}: {{count}} month of {{path}}, approved",
+      "free_approved_other": "{{level}}: {{count}} months of {{path}}, approved",
+      "free_declined_one": "{{level}}: {{count}} month of {{path}}, not approved",
+      "free_declined_other": "{{level}}: {{count}} months of {{path}}, not approved",
+      "free_granted_one": "{{level}}: {{count}} month of {{path}}",
+      "free_granted_other": "{{level}}: {{count}} months of {{path}}"
     },
     "howHeading": "How points are earned",
     "recentHeading": "Recent points",
@@ -98,7 +98,10 @@
     "takingPartIntro_one": "{{count}} point from taking part in the community. Hidden or deleted posts and changed RSVPs are taken back.",
     "takingPartIntro_other": "{{count}} points from taking part in the community. Hidden or deleted posts and changed RSVPs are taken back.",
     "freeMonths_one": "{{count}} of {{max}} months of free membership earned so far.",
-    "freeMonths_other": "{{count}} of {{max}} months of free membership earned so far."
+    "freeMonths_other": "{{count}} of {{max}} months of free membership earned so far.",
+    "pathHeading": "Your reward path",
+    "pathIntro": "Choose the membership your free months go to. You can change it any time; rewards the team has already decided keep their path.",
+    "pathNone": "Choose a reward path so the team can approve your free months."
   },
   "Top": {
     "title": "Top Builders",
@@ -114,8 +117,8 @@
     "pendingHeading": "Membership time to decide",
     "pendingNote": "Approving records your decision only. Apply the time by hand; billing is never changed from here.",
     "noPending": "Nothing waiting.",
-    "pendingLine_one": "{{name}} reached {{level}}: {{count}} month of {{tier}}",
-    "pendingLine_other": "{{name}} reached {{level}}: {{count}} months of {{tier}}",
+    "pendingLine_one": "{{name}} reached {{level}}: {{count}} month of {{path}}",
+    "pendingLine_other": "{{name}} reached {{level}}: {{count}} months of {{path}}",
     "note": "Note (optional)",
     "approve": "Approve",
     "decline": "Decline",
@@ -128,15 +131,16 @@
     "points": "Points (+/−)",
     "reason": "Reason (required)",
     "adjust": "Adjust",
-    "approveFor_one": "Approve {{count}} month of {{tier}} for {{name}}",
-    "approveFor_other": "Approve {{count}} months of {{tier}} for {{name}}",
-    "declineFor_one": "Decline {{count}} month of {{tier}} for {{name}}",
-    "declineFor_other": "Decline {{count}} months of {{tier}} for {{name}}"
+    "approveFor_one": "Approve {{count}} month of {{path}} for {{name}}",
+    "approveFor_other": "Approve {{count}} months of {{path}} for {{name}}",
+    "declineFor_one": "Decline {{count}} month of {{path}} for {{name}}",
+    "declineFor_other": "Decline {{count}} months of {{path}} for {{name}}"
   },
-  "tiers": {
-    "storyteller": "Emerging Storyteller",
+  "paths": {
+    "emerging": "Emerging",
     "talent": "Talent",
-    "filmmaker": "Filmmaker",
-    "studio": "Studio"
+    "creator": "Creator",
+    "talent_creator": "Talent + Creator",
+    "none": "a path you haven’t chosen yet"
   }
 }

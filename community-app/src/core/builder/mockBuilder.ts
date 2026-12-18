@@ -9,7 +9,7 @@ import { isSuperAdmin } from '../permissions';
 import type { WriteResult } from '../profile/schema';
 import type { Viewer } from '../types';
 import { demoFeedbackCounts } from '../feedback/mockFeedback';
-import { DAILY_CAP, LEVELS, levelFor, MAX_FREE_MONTHS, PARTICIPATION, POINTS, UPVOTE_CAP, type BuilderBoard, type BuilderLevel, type BuilderReward, type ParticipationReason, type PointReason, type Scorecard, type TopBuilder } from './types';
+import { DAILY_CAP, LEVELS, levelFor, REWARD_PATHS, MAX_FREE_MONTHS, PARTICIPATION, POINTS, UPVOTE_CAP, type BuilderBoard, type BuilderLevel, type BuilderReward, type ParticipationReason, type PointReason, type RewardPath, type Scorecard, type TopBuilder } from './types';
 
 const LATENCY_MS = import.meta.env.MODE === 'test' ? 0 : 60;
 const delay = <T,>(v: T): Promise<T> => new Promise((r) => setTimeout(() => r(v), LATENCY_MS));
@@ -21,10 +21,11 @@ interface Reward extends BuilderReward { profileId: string }
 let ledger: Entry[] = [];
 let rewards: Reward[] = [];
 let hidden = new Set<string>();
+let paths = new Map<string, RewardPath>();
 let audit: { actorId: string; action: string; target: string; before: unknown; after: unknown }[] = [];
 let notes: { profileId: string; kind: string; detail: string }[] = [];
 
-export function resetDemoBuilder(): void { ledger = []; rewards = []; hidden = new Set(); audit = []; notes = []; }
+export function resetDemoBuilder(): void { ledger = []; rewards = []; hidden = new Set(); paths = new Map(); audit = []; notes = []; }
 export const demoBuilderAudit = () => audit;
 /** What the member would be told (the data service sends notifications; the preview only counts them for tests). */
 export const demoBuilderNotes = () => notes;
@@ -51,9 +52,9 @@ function afterPoints(profileId: string, reason: PointReason | 'participation', t
   for (const lvl of LEVELS.filter((l) => total >= l.points)) {
     if (rewards.some((r) => r.profileId === profileId && r.level === lvl.id && r.kind === 'badge')) continue;
     const months = Math.min(lvl.months, Math.max(0, MAX_FREE_MONTHS - monthsUsed(profileId)));
-    rewards.push({ id: newId(), profileId, level: lvl.id, kind: 'badge', detail: lvl.id, tier: null, months: null, status: 'granted', createdAt: at });
-    rewards.push({ id: newId(), profileId, level: lvl.id, kind: 'perks', detail: lvl.perks.join(','), tier: null, months: null, status: 'granted', createdAt: at });
-    if (months > 0) rewards.push({ id: newId(), profileId, level: lvl.id, kind: 'free_time', detail: '', tier: lvl.tier, months, status: 'pending', createdAt: at });
+    rewards.push({ id: newId(), profileId, level: lvl.id, kind: 'badge', detail: lvl.id, path: null, months: null, status: 'granted', createdAt: at });
+    rewards.push({ id: newId(), profileId, level: lvl.id, kind: 'perks', detail: lvl.perks.join(','), path: null, months: null, status: 'granted', createdAt: at });
+    if (months > 0) rewards.push({ id: newId(), profileId, level: lvl.id, kind: 'free_time', detail: '', path: paths.get(profileId) ?? null, months, status: 'pending', createdAt: at });
     notes.push({ profileId, kind: 'builder_level', detail: lvl.id });
   }
 }
@@ -134,7 +135,7 @@ export function getMyScorecard(claimed: Viewer): Promise<Scorecard | null> {
     points, level: levelFor(points), nextLevel: next?.id ?? null, toNext: next ? next.points - points : 0, counts: demoFeedbackCounts(id),
     participation: Object.fromEntries(PARTS.map((r) => [r, ledger.filter((e) => e.profileId === id && live(e) && e.reason === r).length])) as Scorecard['participation'],
     participationPoints: ledger.filter((e) => e.profileId === id && live(e) && (PARTS as string[]).includes(e.reason)).reduce((n, e) => n + e.points, 0),
-    freeMonths: monthsUsed(id), maxFreeMonths: MAX_FREE_MONTHS,
+    freeMonths: monthsUsed(id), maxFreeMonths: MAX_FREE_MONTHS, rewardPath: paths.get(id) ?? null,
     rewards: rewards.filter((r) => r.profileId === id).map(({ profileId: _p, ...r }) => r),
     recent: ledger.filter((e) => e.profileId === id).slice(-20).reverse().map((e) => ({ reason: e.reason, points: e.points, createdAt: e.at, reversed: Boolean(e.reversedAt) })),
     hideFromTop: hidden.has(id),
@@ -147,6 +148,18 @@ export function setHideFromTop(claimed: Viewer, hide: boolean): Promise<WriteRes
   if (!on()) return fail('Beta Builder points are switched off right now.');
   if (hide) hidden.add(v.member.id); else hidden.delete(v.member.id);
   return delay({ ok: true, value: { hideFromTop: hide } });
+}
+
+/** The member chooses (or changes) their reward path; pending rewards follow it, decided ones keep theirs. */
+export function setRewardPath(claimed: Viewer, path: RewardPath): Promise<WriteResult<{ rewardPath: RewardPath }>> {
+  const v = me(claimed);
+  if (!v.member) return fail('Sign in first.');
+  if (!on()) return fail('Beta Builder points are switched off right now.');
+  if (!(REWARD_PATHS as readonly string[]).includes(path)) return fail('Choose Emerging, Talent, Creator, or Talent + Creator.');
+  const id = v.member.id;
+  paths.set(id, path);
+  rewards = rewards.map((r) => (r.profileId === id && r.kind === 'free_time' && r.status === 'pending' ? { ...r, path } : r));
+  return delay({ ok: true, value: { rewardPath: path } });
 }
 
 export function getTopBuilders(claimed: Viewer): Promise<TopBuilder[]> {
@@ -163,7 +176,7 @@ export function getBuilderBoard(claimed: Viewer): Promise<BuilderBoard | null> {
   return delay({
     on: on(),
     board: ids.map((id) => ({ profileId: id, name: getMemberById(id)?.displayName ?? '', points: totalOf(id), level: levelFor(totalOf(id)), hidden: hidden.has(id) })).sort((a, b) => b.points - a.points),
-    pending: rewards.filter((r) => r.status === 'pending').map((r) => ({ id: r.id, profileId: r.profileId, name: getMemberById(r.profileId)?.displayName ?? '', level: r.level, kind: 'free_time' as const, tier: r.tier, months: r.months, createdAt: r.createdAt })),
+    pending: rewards.filter((r) => r.status === 'pending').map((r) => ({ id: r.id, profileId: r.profileId, name: getMemberById(r.profileId)?.displayName ?? '', level: r.level, kind: 'free_time' as const, path: r.path, months: r.months, createdAt: r.createdAt })),
   });
 }
 
@@ -188,9 +201,10 @@ export function decideReward(claimed: Viewer, rewardId: string, decision: 'appro
   const r = rewards.find((x) => x.id === rewardId);
   if (!r) return fail('That reward isn’t here.');
   if (r.status !== 'pending') return fail('That reward was already decided.');
+  if (decision === 'approve' && r.kind === 'free_time' && !r.path) return fail('The member hasn’t chosen a reward path yet.');
   const status = decision === 'approve' ? 'approved' as const : 'declined' as const;
   rewards = rewards.map((x) => (x.id === rewardId ? { ...x, status } : x));
-  audit.push({ actorId: v.member!.id, action: `builder_reward_${decision}`, target: r.profileId, before: { reward: r.id, tier: r.tier, months: r.months, status: r.status }, after: { status, note: note ?? null } });
+  audit.push({ actorId: v.member!.id, action: `builder_reward_${decision}`, target: r.profileId, before: { reward: r.id, path: r.path, months: r.months, status: r.status }, after: { status, note: note ?? null } });
   notes.push({ profileId: r.profileId, kind: 'builder_reward', detail: status });
   return delay({ ok: true, value: { status } });
 }

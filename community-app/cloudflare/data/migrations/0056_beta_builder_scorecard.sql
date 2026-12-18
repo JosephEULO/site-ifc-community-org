@@ -1,7 +1,8 @@
 -- Beta Builder scorecard (owner, Dec 2026): members earn points for feedback the team has reviewed (confirmed bugs, ideas
 -- the team plans and ships, upvotes on reviewed ideas) and for taking part in the community (posts, comments that help
 -- other members, best answers, event RSVPs and check-ins, each with a daily cap), reach levels, and earn rewards. Paid
--- membership is earned, not given: each level's reward is N months of a paid tier, at most 12 months in all per member.
+-- membership is earned, not given: each level's reward is N months of the reward path the member chooses (Emerging,
+-- Talent, Creator, or Talent + Creator; never Studio), at most 12 months in all per member.
 -- Switch beta_builder_scorecard, off to start. Points are a ledger: every entry says whose, what for, how many, who caused it and when, and can be
 -- reversed (never deleted). Free membership time is only ever a pending reward the Super Admin approves or declines; it
 -- never changes billing by itself.
@@ -37,8 +38,9 @@ create table if not exists builder_rewards (
   level text not null check (level in ('beta_tester', 'beta_builder', 'founding_builder')),
   kind text not null check (kind in ('badge', 'perks', 'free_time')),
   detail text not null default '',
-  -- For free_time: N months of a paid tier (the tier ids in src/core/membership/tiers.ts). Pending until the Super Admin decides.
-  tier text check (tier is null or tier in ('storyteller', 'talent', 'filmmaker', 'studio')),
+  -- For free_time: N months of the member's chosen reward path (null until they choose; a pending reward follows their
+  -- choice, a decided one keeps it). Studio is not a reward path. Pending until the Super Admin decides.
+  path text check (path is null or path in ('emerging', 'talent', 'creator', 'talent_creator')),
   months integer check (months is null or months between 1 and 12),
   status text not null check (status in ('granted', 'pending', 'approved', 'declined')),
   decided_by text,
@@ -52,5 +54,7 @@ create index if not exists builder_rewards_status on builder_rewards (status, cr
 create table if not exists builder_prefs (
   profile_id text primary key references profiles (id) on delete cascade,
   hide_from_top integer not null default 0 check (hide_from_top in (0, 1)),
+  -- The reward path the member chose for their free membership time (owner: the member chooses, and can change it).
+  reward_path text check (reward_path is null or reward_path in ('emerging', 'talent', 'creator', 'talent_creator')),
   updated_at text not null
 );

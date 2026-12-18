@@ -51,9 +51,9 @@
     "event_attended_one": "{{count}} point par événement où vous vous enregistrez à l’arrivée, jusqu’à {{cap}} par jour.",
     "event_attended_other": "{{count}} points par événement où vous vous enregistrez à l’arrivée, jusqu’à {{cap}} par jour.",
     "event_attended_many": "{{count}} points par événement où vous vous enregistrez à l’arrivée, jusqu’à {{cap}} par jour.",
-    "reward_one": "{{level}} : {{count}} mois d’adhésion {{tier}}, une fois approuvé par l’équipe.",
-    "reward_other": "{{level}} : {{count}} mois d’adhésion {{tier}}, une fois approuvés par l’équipe.",
-    "reward_many": "{{level}} : {{count}} mois d’adhésion {{tier}}, une fois approuvés par l’équipe.",
+    "reward_one": "{{level}} : {{count}} mois d’adhésion payante sur le parcours de votre choix, une fois approuvé par l’équipe.",
+    "reward_other": "{{level}} : {{count}} mois d’adhésion payante sur le parcours de votre choix, une fois approuvés par l’équipe.",
+    "reward_many": "{{level}} : {{count}} mois d’adhésion payante sur le parcours de votre choix, une fois approuvés par l’équipe.",
     "earned_one": "L’adhésion payante se mérite ici, elle n’est pas offerte : jusqu’à {{count}} mois au total.",
     "earned_other": "L’adhésion payante se mérite ici, elle n’est pas offerte : jusqu’à {{count}} mois au total.",
     "earned_many": "L’adhésion payante se mérite ici, elle n’est pas offerte : jusqu’à {{count}} mois au total."
@@ -82,18 +82,18 @@
     "reward": {
       "badge": "Badge {{level}}",
       "perks": "{{level}} : {{perks}}",
-      "free_pending_one": "{{level}} : {{count}} mois de {{tier}}, en attente de l’équipe",
-      "free_pending_many": "{{level}} : {{count}} mois de {{tier}}, en attente de l’équipe",
-      "free_pending_other": "{{level}} : {{count}} mois de {{tier}}, en attente de l’équipe",
-      "free_approved_one": "{{level}} : {{count}} mois de {{tier}}, approuvé",
-      "free_approved_many": "{{level}} : {{count}} mois de {{tier}}, approuvés",
-      "free_approved_other": "{{level}} : {{count}} mois de {{tier}}, approuvés",
-      "free_declined_one": "{{level}} : {{count}} mois de {{tier}}, non approuvé",
-      "free_declined_many": "{{level}} : {{count}} mois de {{tier}}, non approuvés",
-      "free_declined_other": "{{level}} : {{count}} mois de {{tier}}, non approuvés",
-      "free_granted_one": "{{level}} : {{count}} mois de {{tier}}",
-      "free_granted_many": "{{level}} : {{count}} mois de {{tier}}",
-      "free_granted_other": "{{level}} : {{count}} mois de {{tier}}"
+      "free_pending_one": "{{level}} : {{count}} mois de {{path}}, en attente de l’équipe",
+      "free_pending_many": "{{level}} : {{count}} mois de {{path}}, en attente de l’équipe",
+      "free_pending_other": "{{level}} : {{count}} mois de {{path}}, en attente de l’équipe",
+      "free_approved_one": "{{level}} : {{count}} mois de {{path}}, approuvé",
+      "free_approved_many": "{{level}} : {{count}} mois de {{path}}, approuvés",
+      "free_approved_other": "{{level}} : {{count}} mois de {{path}}, approuvés",
+      "free_declined_one": "{{level}} : {{count}} mois de {{path}}, non approuvé",
+      "free_declined_many": "{{level}} : {{count}} mois de {{path}}, non approuvés",
+      "free_declined_other": "{{level}} : {{count}} mois de {{path}}, non approuvés",
+      "free_granted_one": "{{level}} : {{count}} mois de {{path}}",
+      "free_granted_many": "{{level}} : {{count}} mois de {{path}}",
+      "free_granted_other": "{{level}} : {{count}} mois de {{path}}"
     },
     "howHeading": "Comment gagner des points",
     "recentHeading": "Points récents",
@@ -113,7 +113,10 @@
     "takingPartIntro_many": "{{count}} points pour votre participation à la communauté. Les publications masquées ou supprimées et les réponses modifiées sont retirées.",
     "freeMonths_one": "{{count}} mois sur {{max}} d’adhésion gratuite gagné jusqu’ici.",
     "freeMonths_other": "{{count}} mois sur {{max}} d’adhésion gratuite gagnés jusqu’ici.",
-    "freeMonths_many": "{{count}} mois sur {{max}} d’adhésion gratuite gagnés jusqu’ici."
+    "freeMonths_many": "{{count}} mois sur {{max}} d’adhésion gratuite gagnés jusqu’ici.",
+    "pathHeading": "Votre parcours de récompense",
+    "pathIntro": "Choisissez l’adhésion à laquelle vont vos mois gratuits. Vous pouvez la changer à tout moment ; les récompenses déjà décidées par l’équipe gardent leur parcours.",
+    "pathNone": "Choisissez un parcours de récompense pour que l’équipe puisse approuver vos mois gratuits."
   },
   "Top": {
     "title": "Top Builders",
@@ -130,9 +133,9 @@
     "pendingHeading": "Temps d’adhésion à décider",
     "pendingNote": "Approuver enregistre seulement votre décision. Appliquez la durée à la main ; la facturation n’est jamais modifiée d’ici.",
     "noPending": "Rien en attente.",
-    "pendingLine_one": "{{name}} a atteint {{level}} : {{count}} mois de {{tier}}",
-    "pendingLine_many": "{{name}} a atteint {{level}} : {{count}} mois de {{tier}}",
-    "pendingLine_other": "{{name}} a atteint {{level}} : {{count}} mois de {{tier}}",
+    "pendingLine_one": "{{name}} a atteint {{level}} : {{count}} mois de {{path}}",
+    "pendingLine_many": "{{name}} a atteint {{level}} : {{count}} mois de {{path}}",
+    "pendingLine_other": "{{name}} a atteint {{level}} : {{count}} mois de {{path}}",
     "note": "Note (facultatif)",
     "approve": "Approuver",
     "decline": "Refuser",
@@ -146,17 +149,18 @@
     "points": "Points (+/−)",
     "reason": "Motif (obligatoire)",
     "adjust": "Ajuster",
-    "approveFor_one": "Approuver {{count}} mois de {{tier}} pour {{name}}",
-    "approveFor_other": "Approuver {{count}} mois de {{tier}} pour {{name}}",
-    "approveFor_many": "Approuver {{count}} mois de {{tier}} pour {{name}}",
-    "declineFor_one": "Refuser {{count}} mois de {{tier}} pour {{name}}",
-    "declineFor_other": "Refuser {{count}} mois de {{tier}} pour {{name}}",
-    "declineFor_many": "Refuser {{count}} mois de {{tier}} pour {{name}}"
+    "approveFor_one": "Approuver {{count}} mois de {{path}} pour {{name}}",
+    "approveFor_other": "Approuver {{count}} mois de {{path}} pour {{name}}",
+    "approveFor_many": "Approuver {{count}} mois de {{path}} pour {{name}}",
+    "declineFor_one": "Refuser {{count}} mois de {{path}} pour {{name}}",
+    "declineFor_other": "Refuser {{count}} mois de {{path}} pour {{name}}",
+    "declineFor_many": "Refuser {{count}} mois de {{path}} pour {{name}}"
   },
-  "tiers": {
-    "storyteller": "Emerging Storyteller",
+  "paths": {
+    "emerging": "Emerging",
     "talent": "Talent",
-    "filmmaker": "Filmmaker",
-    "studio": "Studio"
+    "creator": "Creator",
+    "talent_creator": "Talent + Creator",
+    "none": "un parcours pas encore choisi"
   }
 }

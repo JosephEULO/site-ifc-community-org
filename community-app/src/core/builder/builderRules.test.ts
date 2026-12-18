@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { DAILY_CAP, LEVELS, MAX_FREE_MONTHS, PARTICIPATION, PARTICIPATION_LOOKBACK_DAYS, POINTS, UPVOTE_CAP } from './types';
+import { DAILY_CAP, LEVELS, REWARD_PATHS, MAX_FREE_MONTHS, PARTICIPATION, PARTICIPATION_LOOKBACK_DAYS, POINTS, UPVOTE_CAP } from './types';
 
 const worker = readFileSync(resolve(process.cwd(), 'cloudflare/data/src/modules/builder.js'), 'utf8');
 
@@ -19,13 +19,14 @@ describe('Beta Builder rules', () => {
   it('participation points and caps per day match', () => {
     for (const [reason, p] of Object.entries(PARTICIPATION)) expect(worker).toContain(`${reason}: { points: ${p.points}, perDay: ${p.perDay} },`);
   });
-  it('paid membership is earned: each level is N months of a paid tier, 12 months at most in all', () => {
+  it('paid membership is earned: N months per level on the member’s chosen path, never Studio, 12 months at most in all', () => {
     expect(LEVELS.reduce((n, l) => n + l.months, 0)).toBeLessThanOrEqual(MAX_FREE_MONTHS);
-    for (const l of LEVELS) expect(['storyteller', 'talent', 'filmmaker', 'studio']).toContain(l.tier);
+    expect([...REWARD_PATHS]).toEqual(['emerging', 'talent', 'creator', 'talent_creator']);
+    expect(worker).toContain(`export const REWARD_PATHS = Object.freeze([${REWARD_PATHS.map((p) => `'${p}'`).join(', ')}]);`);
   });
   it('levels, perks and rewards match', () => {
     for (const l of LEVELS) {
-      expect(worker).toContain(`{ id: '${l.id}', points: ${l.points}, perks: [${l.perks.map((p) => `'${p}'`).join(', ')}], tier: '${l.tier}', months: ${l.months} }`);
+      expect(worker).toContain(`{ id: '${l.id}', points: ${l.points}, perks: [${l.perks.map((p) => `'${p}'`).join(', ')}], months: ${l.months} }`);
     }
   });
 });

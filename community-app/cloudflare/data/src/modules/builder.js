@@ -12,9 +12,10 @@
 // everyone active lately, so nothing in the posting or events code has to change. Points for something hidden, trashed
 // or no longer true (an RSVP changed from Going) are reversed on the next sync.
 //
-// Rewards at each level: a badge in the existing badges system (member_badges), perks/access flags, and N months of a
-// paid tier (owner: paid access, Studio included, is earned, never given at the start), at most MAX_FREE_MONTHS in all
-// per member. Free time is ONLY a pending reward: the Super Admin approves or declines it (audited) and applies it by
+// Rewards at each level: a badge in the existing badges system (member_badges), perks/access flags, and N months of
+// paid membership on the reward path the member chooses (REWARD_PATHS: Emerging, Talent, Creator, or Talent + Creator;
+// Studio is not one; owner: paid access is earned, never given at the start), at most MAX_FREE_MONTHS in all per member.
+// The member picks and can change their path on their scorecard; pending rewards follow it, decided ones keep theirs. Free time is ONLY a pending reward: the Super Admin approves or declines it (audited) and applies it by
 // hand; nothing here touches billing or Stripe.
 import { member, superAdmin } from '../policies.js';
 import { json, readJson, nowIso } from '../http.js';
@@ -53,15 +54,18 @@ export const MAX_FREE_MONTHS = 12;
 /** An idea counts as reviewed once the team gives it any of these statuses. */
 const REVIEWED = new Set(['under_review', 'planned', 'building', 'done']);
 
+/** The reward paths a member can choose for their free membership time (owner, Dec 2026). Studio is not one. */
+export const REWARD_PATHS = Object.freeze(['emerging', 'talent', 'creator', 'talent_creator']);
+
 /**
- * The levels and what each one brings. Perks are flags the app shows; the reward is N months of a paid tier (tier ids as
- * in src/core/membership/tiers.ts), pending until the Super Admin decides. Placeholder lengths (1 + 3 + 8 = 12 months)
- * until the owner confirms them.
+ * The levels and what each one brings. Perks are flags the app shows; the reward is N months on the member's chosen
+ * reward path, pending until the Super Admin decides. Placeholder lengths (1 + 3 + 8 = 12 months) until the owner
+ * confirms them.
  */
 export const LEVELS = Object.freeze([
-  { id: 'beta_tester', points: 25, perks: ['early_access'], tier: 'storyteller', months: 1 },
-  { id: 'beta_builder', points: 100, perks: ['early_access', 'builder_circle'], tier: 'talent', months: 3 },
-  { id: 'founding_builder', points: 250, perks: ['early_access', 'builder_circle', 'roadmap_call'], tier: 'studio', months: 8 },
+  { id: 'beta_tester', points: 25, perks: ['early_access'], months: 1 },
+  { id: 'beta_builder', points: 100, perks: ['early_access', 'builder_circle'], months: 3 },
+  { id: 'founding_builder', points: 250, perks: ['early_access', 'builder_circle', 'roadmap_call'], months: 8 },
 ]);
 const FEEDBACK_KINDS = "('bug', 'idea')";
 export const levelFor = (points) => [...LEVELS].reverse().find((l) => points >= l.points)?.id ?? null;
@@ -126,13 +130,15 @@ async function monthsUsed(env, profileId) {
 /**
  * After points are earned: tell the member (unless told = false, as for participation, which would be daily), and give
  * every level the total now reaches (kept once given, even if points are reversed later, like every badge). A badge,
- * perk flags, and N months of a paid tier as a pending reward for the Super Admin, never past MAX_FREE_MONTHS in all.
+ * perk flags, and N months on the member's reward path as a pending reward for the Super Admin, never past
+ * MAX_FREE_MONTHS in all.
  */
 async function afterPoints(env, profileId, by, reason, told = true) {
   const total = await totalOf(env, profileId);
   const at = nowIso();
   const statements = told ? [...notifyStatements(env, profileId, 'builder_points', by ?? null, { detail: reason, link: '/settings#builder' })] : [];
   let used = await monthsUsed(env, profileId);
+  const path = (await env.DB.prepare('select reward_path from builder_prefs where profile_id = ?1').bind(profileId).first())?.reward_path ?? null;
   for (const lvl of LEVELS.filter((l) => total >= l.points)) {
     const has = await env.DB.prepare("select 1 from builder_rewards where profile_id = ?1 and level = ?2 and kind = 'badge'").bind(profileId, lvl.id).first();
     if (has) continue;
@@ -142,8 +148,8 @@ async function afterPoints(env, profileId, by, reason, told = true) {
       env.DB.prepare("insert or ignore into builder_rewards (id, profile_id, level, kind, detail, status, created_at) values (?1, ?2, ?3, 'badge', ?3, 'granted', ?4)").bind(crypto.randomUUID(), profileId, lvl.id, at),
       env.DB.prepare('insert into member_badges (profile_id, badge, earned_at) values (?1, ?2, ?3) on conflict (profile_id, badge) do nothing').bind(profileId, lvl.id, at),
       env.DB.prepare("insert or ignore into builder_rewards (id, profile_id, level, kind, detail, status, created_at) values (?1, ?2, ?3, 'perks', ?4, 'granted', ?5)").bind(crypto.randomUUID(), profileId, lvl.id, lvl.perks.join(','), at),
-      ...(months > 0 ? [env.DB.prepare("insert or ignore into builder_rewards (id, profile_id, level, kind, detail, tier, months, status, created_at) values (?1, ?2, ?3, 'free_time', '', ?4, ?5, 'pending', ?6)")
-        .bind(crypto.randomUUID(), profileId, lvl.id, lvl.tier, months, at)] : []),
+      ...(months > 0 ? [env.DB.prepare("insert or ignore into builder_rewards (id, profile_id, level, kind, detail, path, months, status, created_at) values (?1, ?2, ?3, 'free_time', '', ?4, ?5, 'pending', ?6)")
+        .bind(crypto.randomUUID(), profileId, lvl.id, path, months, at)] : []),
       ...notifyStatements(env, profileId, 'builder_level', null, { detail: lvl.id, link: '/settings#builder' }),
     );
   }
@@ -283,26 +289,41 @@ async function myScorecard({ env, actor }) {
   const { results: taking } = await env.DB.prepare(`select reason, count(*) as n, sum(points) as points from builder_points where profile_id = ?1 and reversed_at is null
     and reason in (${Object.keys(PARTICIPATION).map((r) => `'${r}'`).join(', ')}) group by reason`).bind(me).all();
   const participation = Object.fromEntries(Object.keys(PARTICIPATION).map((r) => [r, taking.find((x) => x.reason === r)?.n ?? 0]));
-  const { results: rewards } = await env.DB.prepare('select id, level, kind, detail, tier, months, status, created_at, decided_at from builder_rewards where profile_id = ?1 order by created_at').bind(me).all();
+  const { results: rewards } = await env.DB.prepare('select id, level, kind, detail, path, months, status, created_at, decided_at from builder_rewards where profile_id = ?1 order by created_at').bind(me).all();
   const { results: recent } = await env.DB.prepare('select reason, points, created_at, reversed_at from builder_points where profile_id = ?1 order by created_at desc limit 20').bind(me).all();
-  const prefs = await env.DB.prepare('select hide_from_top from builder_prefs where profile_id = ?1').bind(me).first();
+  const prefs = await env.DB.prepare('select hide_from_top, reward_path from builder_prefs where profile_id = ?1').bind(me).first();
   return json({
     points, level, next_level: next?.id ?? null, to_next: next ? next.points - points : 0,
     counts: { reports_sent: c.reports_sent, confirmed: c.confirmed, fixed: c.fixed, ideas_planned: c.ideas_planned, ideas_built: c.ideas_built },
     participation, participation_points: taking.reduce((n, x) => n + x.points, 0), free_months: await monthsUsed(env, me), max_free_months: MAX_FREE_MONTHS,
-    rewards, recent, hide_from_top: prefs?.hide_from_top === 1, levels: LEVELS.map((l) => ({ id: l.id, points: l.points, perks: l.perks, tier: l.tier, months: l.months })),
+    reward_path: prefs?.reward_path ?? null, reward_paths: REWARD_PATHS,
+    rewards, recent, hide_from_top: prefs?.hide_from_top === 1, levels: LEVELS.map((l) => ({ id: l.id, points: l.points, perks: l.perks, months: l.months })),
   });
 }
 
-/** PUT /builder/me/prefs { hide_from_top } (signed in): leave the Top Builders list, or come back to it. */
+/**
+ * PUT /builder/me/prefs { hide_from_top?, reward_path? } (signed in): leave the Top Builders list or come back to it,
+ * and choose (or change) the reward path for free membership time. Pending rewards move to the new path; decided ones
+ * keep theirs.
+ */
 async function savePrefs({ env, actor, request }) {
   if (actor.viewAs) return refused('Exit View as first.', 403);
   if (!(await scorecardOn(env))) return refused('Beta Builder points are switched off right now.');
   const b = await readJson(request);
-  if (typeof b.hide_from_top !== 'boolean') return refused('Say whether to show you on Top Builders.');
-  await env.DB.prepare('insert into builder_prefs (profile_id, hide_from_top, updated_at) values (?1, ?2, ?3) on conflict (profile_id) do update set hide_from_top = excluded.hide_from_top, updated_at = excluded.updated_at')
-    .bind(actor.id, b.hide_from_top ? 1 : 0, nowIso()).run();
-  return json({ hide_from_top: b.hide_from_top });
+  const hasHide = typeof b.hide_from_top === 'boolean';
+  const hasPath = b.reward_path !== undefined;
+  if (!hasHide && !hasPath) return refused('Say what to change.');
+  if (hasPath && !REWARD_PATHS.includes(b.reward_path)) return refused('Choose Emerging, Talent, Creator, or Talent + Creator.');
+  const at = nowIso();
+  const was = await env.DB.prepare('select hide_from_top, reward_path from builder_prefs where profile_id = ?1').bind(actor.id).first();
+  const hide = hasHide ? (b.hide_from_top ? 1 : 0) : (was?.hide_from_top ?? 0);
+  const path = hasPath ? b.reward_path : (was?.reward_path ?? null);
+  await env.DB.batch([
+    env.DB.prepare(`insert into builder_prefs (profile_id, hide_from_top, reward_path, updated_at) values (?1, ?2, ?3, ?4)
+      on conflict (profile_id) do update set hide_from_top = excluded.hide_from_top, reward_path = excluded.reward_path, updated_at = excluded.updated_at`).bind(actor.id, hide, path, at),
+    ...(hasPath ? [env.DB.prepare("update builder_rewards set path = ?2 where profile_id = ?1 and kind = 'free_time' and status = 'pending'").bind(actor.id, path)] : []),
+  ]);
+  return json({ hide_from_top: hide === 1, reward_path: path });
 }
 
 /** GET /builder/top (signed in): the ten members with the most points, names and levels only; those who opted out are left out. */
@@ -323,12 +344,12 @@ async function adminBoard({ env }) {
   const { results: board } = await env.DB.prepare(`select b.profile_id, p.display_name, sum(case when b.reversed_at is null then b.points else 0 end) as points,
       exists (select 1 from builder_prefs x where x.profile_id = b.profile_id and x.hide_from_top = 1) as hidden
     from builder_points b join profiles p on p.id = b.profile_id group by b.profile_id order by points desc limit 200`).all();
-  const { results: pending } = await env.DB.prepare(`select r.id, r.profile_id, p.display_name, r.level, r.kind, r.detail, r.tier, r.months, r.created_at from builder_rewards r
+  const { results: pending } = await env.DB.prepare(`select r.id, r.profile_id, p.display_name, r.level, r.kind, r.detail, r.path, r.months, r.created_at from builder_rewards r
     join profiles p on p.id = r.profile_id where r.status = 'pending' order by r.created_at limit 200`).all();
   return json({
     on: await scorecardOn(env),
     board: board.map((r) => ({ profile_id: r.profile_id, name: r.display_name, points: r.points, level: levelFor(r.points), hidden: r.hidden === 1 })),
-    pending: pending.map((r) => ({ id: r.id, profile_id: r.profile_id, name: r.display_name, level: r.level, kind: r.kind, detail: r.detail, tier: r.tier, months: r.months, created_at: r.created_at })),
+    pending: pending.map((r) => ({ id: r.id, profile_id: r.profile_id, name: r.display_name, level: r.level, kind: r.kind, detail: r.detail, path: r.path, months: r.months, created_at: r.created_at })),
   });
 }
 
@@ -391,13 +412,14 @@ async function decideReward({ env, actor, request, params }) {
   const r = isId(params.id) ? await env.DB.prepare('select * from builder_rewards where id = ?1').bind(params.id).first() : null;
   if (!r) return refused('That reward isn’t here.', 404);
   if (r.status !== 'pending') return refused('That reward was already decided.');
+  if (b.decision === 'approve' && r.kind === 'free_time' && !r.path) return refused('The member hasn’t chosen a reward path yet.');
   const status = b.decision === 'approve' ? 'approved' : 'declined';
   const note = btrim(typeof b.note === 'string' ? b.note : '').slice(0, 300) || null;
   const at = nowIso();
   await env.DB.batch([
     env.DB.prepare("update builder_rewards set status = ?2, decided_by = ?3, decided_at = ?4, decision_note = ?5 where id = ?1 and status = 'pending'").bind(r.id, status, actor.id, at, note),
     auditStatement(env, actor.id, 'members', `Beta Builder reward ${status}`, { kind: 'builder_reward', target: r.profile_id, action: `builder_reward_${b.decision}`,
-      before: { reward: r.id, level: r.level, kind: r.kind, tier: r.tier, months: r.months, status: r.status }, after: { status, note } }),
+      before: { reward: r.id, level: r.level, kind: r.kind, path: r.path, months: r.months, status: r.status }, after: { status, note } }),
     ...notifyStatements(env, r.profile_id, 'builder_reward', actor.id, { detail: status, link: '/settings#builder' }),
   ]);
   return json({ id: r.id, status });
