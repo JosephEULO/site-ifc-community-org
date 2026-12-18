@@ -14,7 +14,7 @@
 
 ## To do
 
-- Can mention that sharing work earns community points and recognition (not membership).
+- Can mention that sharing work earns community points and recognition (not Collective+).
 
 
 ---

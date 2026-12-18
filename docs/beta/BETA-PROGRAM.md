@@ -4,7 +4,7 @@ Status: **design agreed, not built.** Owner decisions are marked ✅. Open items
 
 ## Stages ✅
 
-| Stage | When | Who | Membership reward |
+| Stage | When | Who | Collective+ reward |
 |---|---|---|---|
 | Founding Members | now to Dec 31, 2026 | everyone who signs up before Jan 1 | up to 12 months, +6 effort bonus (18 max) |
 | Beta Testers | from Jan 1, 2027 | sign up, then **wait for an invite** | up to 6 months, +6 effort bonus (12 max) |
@@ -24,18 +24,25 @@ Three kinds of testing: **Desktop, Tablet, Mobile.**
 A phase moves on only when no serious bug has been open for 2 weeks, so dates can slip.
 Testers tick every device they use (default, owner has not chosen otherwise).
 
+## Collective+ ✅
+
+**Membership is always free.** What testers earn is **Collective+**: free months of one of the
+extra options, **Collective+ Emerging, Collective+ Talent, Collective+ Creator, or Collective+ Talent & Creator**
+(the member chooses). Write it **Collective+**, say it "Collective Plus". Where a "+" can't be used
+(web addresses, hashtags), use **plus**: `/plus`, `#CollectivePlus`. Never call it "paid membership".
+
 ## Rewards ✅
 
 The community comes first. Testing is **optional, encouraged and rewarded**.
 
-- **Testing earns membership.** Bug reports, confirmed fixes and finished To test items earn
-  *Beta points*. Beta points unlock free months.
-- **Community earns recognition, never membership.** Posting, helping and welcoming people
+- **Testing earns Collective+.** Bug reports, confirmed fixes and finished To test items earn
+  *Beta points*. Beta points unlock free months of Collective+.
+- **Community earns recognition, never Collective+.** Posting, helping and welcoming people
   earns *community points*, badges and a community level.
 
-### Membership steps (testing only)
+### Collective+ steps (testing only)
 
-✅ One free month per step: **12 steps for Founding Members, 6 for Beta Testers.**
+✅ One free month of Collective+ per step: **12 steps for Founding Members, 6 for Beta Testers.**
 ✅ Thresholds approved. Both start from the same table; Beta Testers stop at step 6.
 
 | Step | Beta points | Founding | Beta |

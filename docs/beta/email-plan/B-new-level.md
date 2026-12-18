@@ -10,12 +10,12 @@
 ## Content
 
 - New badge is on the profile.
-- Reward box: free months for the step reached, on the chosen path; the team approves rewards within a few days.
-- Button: **Choose or change my reward path**.
+- Reward box: a free month of Collective+ for the step reached, on the option they chose (Emerging, Talent, Creator, or Talent & Creator); the team approves rewards within a few days.
+- Button: **Choose or change my Collective+ option**.
 
 ## To do
 
-- Split into two cases: a **Beta points step** (earns free months) and a **community level** Spark → Legacy (recognition only, no months).
+- Split into two cases: a **Beta points step** (earns a month of Collective+) and a **community level** Spark → Legacy (recognition only, no months).
 
 
 ---

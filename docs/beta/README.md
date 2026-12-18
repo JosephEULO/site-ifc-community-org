@@ -1,6 +1,6 @@
 # Beta program, onboarding emails and test plan
 
-Design docs for the move from **Founding Members** to **Beta Testers** to **public launch**.
+Membership is always free; testers earn **Collective+** (free months of extra options). Design docs for the move from **Founding Members** to **Beta Testers** to **public launch**.
 Nothing here is built yet. These files record what the owner has decided so far, the open
 questions, and the mockups the build will follow.
 
