@@ -130,3 +130,31 @@ jobs:
         run: |
           read -ra files <<< "$CHANGED_TESTS"
           node --test --test-concurrency=2 "${files[@]}"
+
+  e2e:
+    name: Browser tests (Playwright, computer and phone widths)
+    # Real-browser checks against the app's preview data (no backend; nothing is sent). About a minute.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (!github.event.pull_request.draft &&
+       (github.event.action != 'labeled' || github.event.label.name == 'full-tests'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v5
+        with:
+          version: 10.28.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: community-app/pnpm-lock.yaml
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Browser
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Browser tests
+        env:
+          CI: "true"
+        run: pnpm test:e2e
