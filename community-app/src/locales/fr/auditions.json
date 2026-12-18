@@ -40,7 +40,7 @@
     "save": "Enregistrer"
   },
   "Apply": {
-    "tapeLink": "Lien vers ta self-tape (YouTube ou Vimeo ; non répertoriée possible)",
+    "tapeLink": "Lien vers ta self-tape (YouTube non répertoriée, Vimeo, Google Drive ou Dropbox)",
     "tapeLength": "Garde ta vidéo à {{seconds}} secondes ou moins.",
     "slated": "J'ai dit mon nom et le rôle au début de ma vidéo",
     "adult": "J'ai 18 ans ou plus",
@@ -60,5 +60,28 @@
   },
   "Mine": {
     "callback": "Tu as un callback {{when}}."
+  },
+  "Tracker": {
+    "title": "Mes auditions",
+    "intro": "Chaque rôle auquel tu as postulé, la vidéo envoyée et où en est ta candidature. Les notes et étoiles de la personne qui publie restent privées.",
+    "link": "Mes auditions",
+    "empty": "Tu n'as encore postulé à aucun casting.",
+    "browse": "Voir les castings",
+    "role": "Rôle : {{role}}",
+    "tape": "Voir ma vidéo",
+    "newTab": "s'ouvre dans un nouvel onglet",
+    "noTape": "Aucun lien de vidéo envoyé",
+    "sent": "Envoyée le {{date}}",
+    "updated": "Mise à jour le {{date}}",
+    "closes": "Clôture le {{date}}",
+    "callback": "Callback {{when}}",
+    "stage": {
+      "sent": "Envoyée",
+      "shortlisted": "Présélectionnée",
+      "callback": "Callback",
+      "booked": "Retenue",
+      "passed": "Pas cette fois",
+      "withdrawn": "Retirée"
+    }
   }
 }

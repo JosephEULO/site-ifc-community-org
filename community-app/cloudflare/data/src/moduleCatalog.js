@@ -1023,7 +1023,7 @@ export const MODULE_CATALOG = Object.freeze({
     {
       "id": "casting_self_tapes",
       "label": "Self-tapes",
-      "description": "A casting call that takes self-tapes asks for the tape link (YouTube or Vimeo), a slate and a yes that the actor is 18 or over. Each role gets a tape length (15 seconds to 2 minutes). Off: applications work as before. Starts off.",
+      "description": "A casting call that takes self-tapes asks for a private link to the tape (YouTube unlisted, Vimeo, Google Drive or Dropbox; shown as a link, never played on the page), a slate and a yes that the actor is 18 or over. Each role gets a tape length (15 seconds to 2 minutes). Off: applications work as before. Starts off.",
       "group": "work",
       "defaultOn": false,
       "optIn": true,
@@ -1077,6 +1077,18 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "feature",
       "code": "F-CASTING-REVIEW-ROOM",
+      "parent": "casting",
+      "gate": "casting"
+    },
+    {
+      "id": "audition_tracker",
+      "label": "My auditions",
+      "description": "Actors get a My auditions page under Casting calls: every role they applied to, the tape link they sent, where it stands (sent, shortlisted, callback, booked or not this time) and the dates. It never shows the poster’s stars or notes. Off: the page and its link are hidden; nothing is deleted. Starts off.",
+      "group": "work",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-AUDITION-TRACKER",
       "parent": "casting",
       "gate": "casting"
     },

@@ -13,7 +13,7 @@ import {
   run, refuse, isId, parse, left, meetsTier, moduleAccessFor, moduleOpen, guardModule, projectCtx, projectSql, cards,
 } from './projects.js';
 import { gateOpen } from '../modules.js';
-import { auditionApplyCheck } from './auditions.js';
+import { auditionApplyCheck, tapeLinkOk } from './auditions.js';
 
 const ago = (ms) => new Date(Date.now() - ms).toISOString();
 const DAY = 86400e3;
@@ -186,6 +186,12 @@ async function listCalls({ env, actor, url }) {
 /** True when the reader may see this casting call (ifc auditions reads its details through this). */
 export async function canSeeCall(env, v, id) {
   return isId(id) && (await readCalls(env, v, 'c.id = ?2', [id], '')).length > 0;
+}
+
+/** ifc auditions (audition_tracker): the casting calls this reader may see, by id, for their own audition list. */
+export async function visibleCallsByIds(env, v, ids) {
+  const ctx = await castingCtx(env, v);
+  return ctx ? byIds(env, `select c.id, c.title, c.role_name, c.roles, c.apply_by, c.status from casting_calls c where c.id in ({ids}) and ${castingSql(v, ctx)}`, ids, [v.id]) : [];
 }
 
 /** getCastingCall */
@@ -462,7 +468,8 @@ async function apply({ env, actor, request }) {
   if (call !== null) {
     if (!(await meetsTier(env, v, 'talent'))) refuse('Applying to casting calls starts at the Talent tier.');
     listing = isId(call) ? await env.DB.prepare('select created_by as poster, status, apply_by as closes, roles, audition from casting_calls where id = ?1').bind(call).first() : null;
-    if (url !== null && !isReelLink(url)) refuse('Add a YouTube or Vimeo link to your reel, or leave it empty.');
+    // ifc auditions: while Self-tapes is on, a self-tape call also takes a private Google Drive or Dropbox link (auditions.js).
+    if (url !== null && !isReelLink(url) && !(listing && (await tapeLinkOk(env, listing, url)))) refuse('Add a YouTube or Vimeo link to your reel, or leave it empty.');
   } else {
     if ((await moduleAccessFor(env, v, 'jobs')) === 'locked') refuse("The Job board isn't part of your membership.");
     listing = isId(job) ? await env.DB.prepare("select created_by as poster, case when status = 'open' then 'open' else 'closed' end as status, apply_by as closes from jobs where id = ?1").bind(job).first() : null;

@@ -40,7 +40,7 @@
     "save": "Save details"
   },
   "Apply": {
-    "tapeLink": "Link to your self-tape (YouTube or Vimeo; unlisted is fine)",
+    "tapeLink": "Link to your self-tape (YouTube unlisted, Vimeo, Google Drive or Dropbox)",
     "tapeLength": "Keep your tape to {{seconds}} seconds or less.",
     "slated": "I slated my name and the role at the start of my tape",
     "adult": "I’m 18 or older",
@@ -60,5 +60,28 @@
   },
   "Mine": {
     "callback": "You have a callback {{when}}."
+  },
+  "Tracker": {
+    "title": "My auditions",
+    "intro": "Every role you applied to, the tape you sent and where it stands. A poster’s ratings and notes stay private to them.",
+    "link": "My auditions",
+    "empty": "You haven’t applied to a casting call yet.",
+    "browse": "Browse casting calls",
+    "role": "Role: {{role}}",
+    "tape": "Watch my tape",
+    "newTab": "opens in a new tab",
+    "noTape": "No tape link sent",
+    "sent": "Sent {{date}}",
+    "updated": "Updated {{date}}",
+    "closes": "Closes {{date}}",
+    "callback": "Callback {{when}}",
+    "stage": {
+      "sent": "Sent",
+      "shortlisted": "Shortlisted",
+      "callback": "Callback",
+      "booked": "Booked",
+      "passed": "Not this time",
+      "withdrawn": "Withdrawn"
+    }
   }
 }

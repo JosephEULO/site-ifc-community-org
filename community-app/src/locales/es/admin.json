@@ -685,7 +685,7 @@
     },
     "casting_self_tapes": {
       "label": "Self-tapes",
-      "description": "Un casting que acepta self-tapes pide el enlace del video (YouTube o Vimeo), una presentación y confirmar que el actor tiene 18 años o más. Cada papel tiene una duración de video (de 15 segundos a 2 minutos). Apagado: las postulaciones funcionan como antes. Empieza apagado."
+      "description": "Un casting que acepta self-tapes pide un enlace privado al video (YouTube no listado, Vimeo, Google Drive o Dropbox; se muestra como enlace, nunca se reproduce en la página), una presentación y confirmar que el actor tiene 18 años o más. Cada papel tiene una duración de video (de 15 segundos a 2 minutos). Apagado: las postulaciones funcionan como antes. Empieza apagado."
     },
     "casting_open_window": {
       "label": "Fechas de convocatoria",
@@ -702,6 +702,10 @@
     "casting_review_room": {
       "label": "Sala de revisión",
       "description": "Quien publica da a cada video estrellas y notas privadas, y puede fijar una hora de callback que el actor ve en sus postulaciones. Apagado: calificaciones, notas y callbacks se ocultan y se conservan. Empieza apagado."
+    },
+    "audition_tracker": {
+      "label": "Mis audiciones",
+      "description": "Los actores tienen una página Mis audiciones en los castings: cada papel al que se postularon, el enlace del video que enviaron, en qué punto está (enviada, preseleccionada, callback, contratada o no esta vez) y las fechas. Nunca muestra las estrellas ni las notas de quien publica. Apagado: la página y su enlace se ocultan; no se borra nada. Empieza apagado."
     },
     "listing_archive": {
       "label": "Archivar anuncios cerrados",

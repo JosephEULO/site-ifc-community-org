@@ -2,6 +2,9 @@
 -- module"): self-tapes, open-call dates, call rules and sides, the fair-play card (from the Actor's Bill of Rights) and a
 -- review room, all added to Casting calls. Five features under the casting module, each with its own switch; all start
 -- OFF (a missing row reads as off on the data service too). Turning one off hides it; nothing here is deleted.
+-- Renumbered from 0052 (taken by 0052_founding_member_badge.sql) to 0080 on Dec 18, 2026 (AUD-001). Self-tapes are private
+-- links on a short list of video hosts (owner: "Links first, uploads later"); real uploads are a later migration.
+-- audition_tracker (the actor's own "My auditions" list) adds no table: it reads applications and audition_reviews.callback_at.
 
 -- What a poster adds to their call. One row per call; deleting the call takes it with it.
 create table if not exists casting_call_extras (
@@ -37,4 +40,5 @@ create table if not exists audition_reviews (
 );
 
 insert or ignore into community_modules (id, enabled) values
-  ('casting_self_tapes', 0), ('casting_open_window', 0), ('casting_rules_sides', 0), ('casting_fair_play', 0), ('casting_review_room', 0);
+  ('casting_self_tapes', 0), ('casting_open_window', 0), ('casting_rules_sides', 0), ('casting_fair_play', 0), ('casting_review_room', 0),
+  ('audition_tracker', 0);

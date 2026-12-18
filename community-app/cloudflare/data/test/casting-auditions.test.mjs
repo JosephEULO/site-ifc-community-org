@@ -41,8 +41,8 @@ before(async () => {
 });
 after(() => w?.mf.dispose());
 
-test('all five switches start off', async () => {
-  for (const s of SWITCHES) assert.equal((await w.db.prepare('select enabled from community_modules where id = ?1').bind(s).first()).enabled, 0, s);
+test('all six switches start off (the five casting_* and audition_tracker)', async () => {
+  for (const s of [...SWITCHES, 'audition_tracker']) assert.equal((await w.db.prepare('select enabled from community_modules where id = ?1').bind(s).first()).enabled, 0, s);
 });
 
 test('off: details are left out, saves change nothing, and applying works as before', async () => {
@@ -55,7 +55,7 @@ test('off: details are left out, saves change nothing, and applying works as bef
   assert.equal('fairPlay' in a, false);
   assert.deepEqual(a.roles.r1, {});
   assert.equal((await post(fil, `/casting-calls/${id}/audition`, { opensOn: day(5), rules: 'Slate first.' })).body, true);
-  assert.equal((await w.db.prepare('select opens_on, call_rules from casting_call_extras where call_id = ?1').bind(id).first()).opens_on, null);
+  assert.equal((await w.db.prepare('select opens_on, call_rules from casting_call_extras where call_id = ?1').bind(id).first())?.opens_on ?? null, null, 'nothing is saved while all switches are off');
   const app = await post(tal, '/applications', { call: id, role: 'r1', message: 'I would love to read for Mara.', link: '' });
   assert.equal(typeof app.body, 'string', JSON.stringify(app.body));
   assert.deepEqual((await get(fil, `/casting-calls/${id}/reviews`)).body, []);
@@ -98,7 +98,7 @@ test('on: a self-tape needs the link, a slate, 18+ and the rules; an open call t
   assert.deepEqual((await post(tal, '/applications', { call: id, role: 'r1', message: msg, link: tape, slated: true, adult: true, agreedRules: true })).body.errors,
     [`This open call opens on ${day(3)}.`]);
   await post(fil, `/casting-calls/${id}/audition`, { opensOn: null });
-  assert.deepEqual((await post(tal, '/applications', { call: id, role: 'r1', message: msg, link: '' })).body.errors, ['Add the YouTube or Vimeo link to your self-tape.']);
+  assert.deepEqual((await post(tal, '/applications', { call: id, role: 'r1', message: msg, link: '' })).body.errors, ['Add a link to your self-tape on YouTube, Vimeo, Google Drive or Dropbox.']);
   assert.deepEqual((await post(tal, '/applications', { call: id, role: 'r1', message: msg, link: tape })).body.errors, ['Slate your name and the role at the start of your tape.']);
   assert.deepEqual((await post(tal, '/applications', { call: id, role: 'r1', message: msg, link: tape, slated: true })).body.errors, ['Auditions are for members 18 and over.']);
   assert.deepEqual((await post(tal, '/applications', { call: id, role: 'r1', message: msg, link: tape, slated: true, adult: true })).body.errors, ["Agree to this call's rules to send your tape."]);
@@ -133,4 +133,127 @@ test('on: the review room is the poster\'s own; the actor sees only the callback
   assert.deepEqual((await get(fil, `/casting-calls/${id}/reviews`)).body, []);
   await setModule('casting_review_room', true);
   assert.equal((await get(fil, `/casting-calls/${id}/reviews`)).body.find((x) => x.application_id === appId).note, 'Lovely stillness.');
+});
+
+// AUD-001 (Dec 18, 2026): links first, uploads later; the actor's own "My auditions" list; safe before migration 0080.
+import { isTapeLink, TAPE_HOSTS } from '../src/modules/auditions.js';
+
+test('tape links: http(s) on the short list of video hosts only', () => {
+  for (const ok of ['https://youtu.be/dQw4w9WgXcQ', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'https://vimeo.com/123456789/abcdef1234',
+    'https://player.vimeo.com/video/123456789', 'https://drive.google.com/file/d/1AbCdEfGh/view?usp=sharing', 'https://www.dropbox.com/s/abc123/tape.mp4?dl=0',
+    'http://vimeo.com/123456789']) assert.equal(isTapeLink(ok), true, ok);
+  for (const bad of ['', 'youtu.be/dQw4w9WgXcQ', 'javascript:alert(1)', 'data:text/html,hi', 'ftp://vimeo.com/1', 'https://evil.example/vimeo.com/1',
+    'https://vimeo.com.evil.example/1', 'https://drive.google.com.evil.example/x', 'https://user:pw@vimeo.com/123456789', 'https://vimeo.com:8443/123456789',
+    'https://vimeo.com/', 'https://docs.google.com/document/d/1', 'https://vimeo.com/1 2', `https://vimeo.com/${'1'.repeat(600)}`, null, 42])
+    assert.equal(isTapeLink(bad), false, String(bad));
+  assert.ok(TAPE_HOSTS.every((h) => !h.includes('*')));
+});
+
+test('on: a self-tape call takes a Drive or Dropbox link; other calls and other hosts are refused', async () => {
+  await allOn(true);
+  const id = (await post(fil, '/casting-calls/save', { call: null, d: call() })).body;
+  const msg = 'I would love to read for Mara.';
+  const tal4 = await person({ name: 'Theo Talent', tier: 'talent' });
+  const drive = 'https://drive.google.com/file/d/1AbCdEfGh/view';
+  const ok = (await post(tal4, '/applications', { call: id, role: 'r1', message: msg, link: drive, slated: true, adult: true })).body;
+  assert.equal(typeof ok, 'string', JSON.stringify(ok));
+  assert.equal((await w.db.prepare('select link from applications where id = ?1').bind(ok).first()).link, drive);
+  assert.deepEqual((await post(tal3, '/applications', { call: id, role: 'r1', message: msg, link: 'https://evil.example/tape.mp4', slated: true, adult: true })).body.errors,
+    ['Add a YouTube or Vimeo link to your reel, or leave it empty.']);
+  // Self-tapes off: back to the reel rule (YouTube or Vimeo).
+  await setModule('casting_self_tapes', false);
+  const id2 = (await post(fil, '/casting-calls/save', { call: null, d: call() })).body;
+  assert.deepEqual((await post(tal3, '/applications', { call: id2, role: 'r1', message: msg, link: drive })).body.errors,
+    ['Add a YouTube or Vimeo link to your reel, or leave it empty.']);
+  // An in-person call never takes a Drive link as a tape.
+  await setModule('casting_self_tapes', true);
+  const live = (await post(fil, '/casting-calls/save', { call: null, d: call({ audition: 'in_person' }) })).body;
+  assert.deepEqual((await post(tal3, '/applications', { call: live, role: 'r1', message: msg, link: drive })).body.errors,
+    ['Add a YouTube or Vimeo link to your reel, or leave it empty.']);
+});
+
+test('My auditions: off reads empty; on lists only my own, with tape link, stage and dates, never stars or notes', async () => {
+  await allOn(true);
+  const actor = await person({ name: 'Ada Actor', tier: 'talent' });
+  const other = await person({ name: 'Oli Other', tier: 'talent' });
+  const id = (await post(fil, '/casting-calls/save', { call: null, d: call({ title: 'Night bus' }) })).body;
+  const id2 = (await post(fil2, '/casting-calls/save', { call: null, d: call({ title: 'Harbour lights', audition: 'in_person' }) })).body;
+  const a1 = (await post(actor, '/applications', { call: id, role: 'r2', message: 'A voice I know well.', link: tape, slated: true, adult: true, agreedRules: true })).body;
+  const a2 = (await post(actor, '/applications', { call: id2, role: 'r1', message: 'Ready to read in person.', link: '' })).body;
+  await post(other, '/applications', { call: id, role: 'r1', message: 'Someone else applies.', link: tape, slated: true, adult: true });
+  await post(fil, `/applications/${a1}/review`, { stars: 2, note: 'Secret note.', callbackAt: `${day(6)}T10:30` });
+  // Off (the row says 0): nothing.
+  assert.deepEqual((await get(actor, '/auditions/me')).body, []);
+  await setModule('audition_tracker', true);
+  const list = (await get(actor, '/auditions/me')).body;
+  assert.equal(list.length, 2);
+  const one = list.find((x) => x.id === a1);
+  assert.equal(one.title, 'Night bus');
+  assert.equal(one.role_name, 'Caller');
+  assert.equal(one.tape_link, tape);
+  assert.equal(one.stage, 'callback');
+  assert.equal(one.callback_at, `${day(6)}T10:30`);
+  assert.equal(typeof one.sent_at, 'string');
+  assert.equal(typeof one.updated_at, 'string');
+  const text = JSON.stringify(list);
+  assert.equal(text.includes('Secret note.'), false);
+  assert.equal('stars' in one || 'note' in one, false);
+  const two = list.find((x) => x.id === a2);
+  assert.equal(two.stage, 'sent');
+  assert.equal(two.tape_link, null);
+  // Status changes show as stages; the review room off hides the callback.
+  await post(fil2, `/applications/${a2}/status`, { status: 'declined' });
+  await setModule('casting_review_room', false);
+  const after = (await get(actor, '/auditions/me')).body;
+  assert.equal(after.find((x) => x.id === a2).stage, 'passed');
+  assert.equal(after.find((x) => x.id === a1).callback_at, null);
+  assert.equal(after.find((x) => x.id === a1).stage, 'sent');
+  // Signed out: nothing. Casting calls off: the route is closed with the module.
+  assert.deepEqual((await get(null, '/auditions/me')).body, []);
+  await setModule('casting', false);
+  assert.equal((await get(actor, '/auditions/me')).status, 404);
+  await setModule('casting', true);
+  await setModule('audition_tracker', false);
+});
+
+test('before migration 0080: no rows and no tables, every audition route answers without a 500', async () => {
+  await allOn(false);
+  const id = (await post(fil, '/casting-calls/save', { call: null, d: call() })).body;
+  const ids = [...SWITCHES, 'audition_tracker'];
+  const kept = (await w.db.prepare(`select id, enabled from community_modules where id in (${ids.map(() => '?').join(',')})`).bind(...ids).all()).results;
+  await w.db.prepare(`delete from community_modules where id in (${ids.map(() => '?').join(',')})`).bind(...ids).run();
+  for (const t of ['casting_call_extras', 'application_tapes', 'audition_reviews']) await w.db.prepare(`alter table ${t} rename to ${t}_hidden`).run();
+  try {
+    const tal5 = await person({ name: 'Pia Talent', tier: 'talent' });
+    const a = await get(tal, `/casting-calls/${id}/audition`);
+    assert.equal(a.status, 200);
+    assert.equal(a.body.takesTapes, false);
+    assert.equal((await post(fil, `/casting-calls/${id}/audition`, { rules: 'x' })).status, 200);
+    const app = await post(tal5, '/applications', { call: id, role: 'r1', message: 'Before the update.', link: tape });
+    assert.equal(app.status, 200);
+    assert.equal(typeof app.body, 'string');
+    for (const path of [`/casting-calls/${id}/reviews`, '/auditions/mine', '/auditions/me']) {
+      const r = await get(tal5, path);
+      assert.equal(r.status, 200, path);
+      assert.deepEqual(r.body, [], path);
+    }
+    assert.equal((await post(fil, `/applications/${app.body}/review`, { stars: 3 })).status, 400);
+    // Even switched on by hand before the update: refusals, never a 500.
+    for (const s of ids) await setModule(s, true);
+    assert.equal((await get(tal, `/casting-calls/${id}/audition`)).status, 200);
+    const save = await post(fil, `/casting-calls/${id}/audition`, { rules: 'One tape.' });
+    assert.notEqual(save.status, 500);
+    assert.deepEqual(save.body.errors, ['Auditions need their database update first (migration 0080).']);
+    const tal6 = await person({ name: 'Rae Talent', tier: 'talent' });
+    const sent = await post(tal6, '/applications', { call: id, role: 'r1', message: 'Switched on early.', link: tape, slated: true, adult: true });
+    assert.equal(sent.status, 200, JSON.stringify(sent.body));
+    for (const path of [`/casting-calls/${id}/reviews`, '/auditions/mine']) assert.equal((await get(fil, path)).status, 200, path);
+    const me = await get(tal6, '/auditions/me');
+    assert.equal(me.status, 200);
+    assert.equal(me.body.length, 1);
+    assert.deepEqual((await post(fil, `/applications/${sent.body}/review`, { stars: 3 })).body.errors, ['Auditions need their database update first (migration 0080).']);
+  } finally {
+    for (const t of ['casting_call_extras', 'application_tapes', 'audition_reviews']) await w.db.prepare(`alter table ${t}_hidden rename to ${t}`).run();
+    for (const r of kept) await setModule(r.id, r.enabled === 1);
+  }
 });

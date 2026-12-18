@@ -685,7 +685,7 @@
     },
     "casting_self_tapes": {
       "label": "Self-tapes",
-      "description": "A casting call that takes self-tapes asks for the tape link (YouTube or Vimeo), a slate and a yes that the actor is 18 or over. Each role gets a tape length (15 seconds to 2 minutes). Off: applications work as before. Starts off."
+      "description": "A casting call that takes self-tapes asks for a private link to the tape (YouTube unlisted, Vimeo, Google Drive or Dropbox; shown as a link, never played on the page), a slate and a yes that the actor is 18 or over. Each role gets a tape length (15 seconds to 2 minutes). Off: applications work as before. Starts off."
     },
     "casting_open_window": {
       "label": "Open-call dates",
@@ -702,6 +702,10 @@
     "casting_review_room": {
       "label": "Review room",
       "description": "The poster gives each tape private stars and notes and can set a callback time, which the actor sees on their applications. Off: ratings, notes and callbacks are hidden and kept. Starts off."
+    },
+    "audition_tracker": {
+      "label": "My auditions",
+      "description": "Actors get a My auditions page under Casting calls: every role they applied to, the tape link they sent, where it stands (sent, shortlisted, callback, booked or not this time) and the dates. It never shows the poster’s stars or notes. Off: the page and its link are hidden; nothing is deleted. Starts off."
     },
     "listing_archive": {
       "label": "Archive closed listings",
