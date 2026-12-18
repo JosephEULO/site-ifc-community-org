@@ -274,9 +274,14 @@ export async function runParticipationSync(env, at = new Date()) {
 
 // Hooks from feedback.js -------------------------------------------------------------------------------------------
 
-/** After the team triages a bug report: confirmed earns its points; anything else takes them back. */
+/**
+ * After the team triages a bug report: confirmed earns its points; anything else takes them back. No self-triage points:
+ * a reviewer (only a Super Admin may triage their own report, feedback.js) earns nothing for their own report, and any
+ * points it had are taken back.
+ */
 export async function bugTriaged(env, bug, triage, helpful, by) {
   if (!(await scorecardOn(env)) || !bug.reporter_id) return;
+  if (by && by === bug.reporter_id) return reverse(env, 'bug', bug.id, by);
   if (await betaPointsOn(env)) return bugTriagedBeta(env, bug, triage, helpful, by);
   if (triage !== 'confirmed') return reverse(env, 'bug', bug.id, by);
   const base = { profileId: bug.reporter_id, kind: 'bug', sourceId: bug.id, by };
@@ -316,6 +321,11 @@ export async function ideaChanged(env, ideaId, by) {
   if (!(await scorecardOn(env))) return;
   const idea = await env.DB.prepare('select id, author_id, status, triage from feature_suggestions where id = ?1').bind(ideaId).first();
   if (!idea?.author_id) return;
+  // No self-review points: once the author has reviewed their own idea (only a Super Admin may, feedback.js; its status
+  // and triage changes are audited), it earns them nothing, whoever changes it next.
+  const selfReviewed = (by && by === idea.author_id) || await env.DB.prepare(`select 1 from audit_log where target_kind = 'feature_suggestion'
+    and target_id = ?1 and actor_id = ?2 and (action = 'idea_status' or action like 'idea_triage_%') limit 1`).bind(idea.id, idea.author_id).first();
+  if (selfReviewed) return reverse(env, 'idea', idea.id, by);
   if (await betaPointsOn(env)) {
     // Beta points: accepted (Planned, Building, Done) earns 5, shipped (Done) +5. Upvotes earn no Beta points.
     if (idea.triage === 'spam' || idea.triage === 'duplicate' || idea.status === 'not_planned') return reverse(env, 'idea', idea.id, by);

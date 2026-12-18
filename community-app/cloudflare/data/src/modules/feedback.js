@@ -159,6 +159,7 @@ async function triageBug({ env, actor, request, params }) {
   if (b.device !== undefined && b.device !== null && !DEVICES.includes(b.device)) return refused('Choose desktop, tablet or mobile.');
   const bug = isId(params.id) ? await env.DB.prepare('select * from bug_reports where id = ?1').bind(params.id).first() : null;
   if (!bug) return refused('Bug report not found.', 404);
+  if (ownItem(actor, bug.reporter_id)) return refused('Someone else on the team needs to review your own report.', 403);
   let dup = null;
   if (b.triage === 'duplicate') {
     dup = isId(b.duplicate_of) && b.duplicate_of !== bug.id ? (await env.DB.prepare('select id from bug_reports where id = ?1').bind(b.duplicate_of).first())?.id ?? null : null;
@@ -208,6 +209,8 @@ async function fileIdea({ env, actor, request }) {
 }
 
 const isTeam = (actor) => actor.signedIn && (actor.role === 'moderator' || actor.role === 'super_admin');
+/** No self-review: a moderator may not triage their own bug report or review their own idea. A Super Admin may (it earns no points, builder.js). */
+const ownItem = (actor, ownerId) => Boolean(ownerId) && ownerId === actor.id && actor.role !== 'super_admin';
 
 /**
  * GET /suggestions (signed in, feature_suggestions on): the board, newest first (300). Spam is left out for members (the
@@ -255,6 +258,7 @@ async function setIdeaStatus({ env, actor, request, params }) {
   if (!IDEA_STATUSES.includes(b.status)) return refused('Choose a status.');
   const idea = isId(params.id) ? await env.DB.prepare('select id, author_id, status, title from feature_suggestions where id = ?1').bind(params.id).first() : null;
   if (!idea) return refused('That idea isn’t here.', 404);
+  if (ownItem(actor, idea.author_id)) return refused('Someone else on the team needs to review your own idea.', 403);
   const at = nowIso();
   const tell = idea.status !== b.status && (b.status === 'planned' || b.status === 'done');
   await env.DB.batch([
@@ -273,8 +277,9 @@ async function triageIdea({ env, actor, request, params }) {
   if (!(await suggestionsOn(env))) return refused('Suggestions are switched off right now.');
   const b = await readJson(request);
   if (b.triage !== null && !IDEA_TRIAGE.includes(b.triage)) return refused('Choose duplicate, spam, or clear it.');
-  const idea = isId(params.id) ? await env.DB.prepare('select id, triage, duplicate_of from feature_suggestions where id = ?1').bind(params.id).first() : null;
+  const idea = isId(params.id) ? await env.DB.prepare('select id, author_id, triage, duplicate_of from feature_suggestions where id = ?1').bind(params.id).first() : null;
   if (!idea) return refused('That idea isn’t here.', 404);
+  if (ownItem(actor, idea.author_id)) return refused('Someone else on the team needs to review your own idea.', 403);
   let dup = null;
   if (b.triage === 'duplicate') {
     dup = isId(b.duplicate_of) && b.duplicate_of !== idea.id ? (await env.DB.prepare('select id from feature_suggestions where id = ?1').bind(b.duplicate_of).first())?.id ?? null : null;
