@@ -3,7 +3,7 @@
   The "Version:" line below is what every member agrees to. Change it (1 -> 2) whenever the wording changes and every
   member is asked to read and agree again the next time they sign in. Keep it in step with CONDUCT_VERSION in
   cloudflare/data/src/modules/conduct.js (a test checks the two match).
-  Status: converted from the Dec 2026 draft; the owner has not approved the wording yet.
+  Status: approved by the owner on Dec 18, 2026 ("Yes, I approve the Kindness Code").
 -->
 # Community Code of Conduct
 
