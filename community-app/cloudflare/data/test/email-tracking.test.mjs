@@ -253,3 +253,26 @@ test('a Super Admin’s erase (purge by hand, and the 30-day purge in the upkeep
   assert.equal(await left('ines.auto@example.test', 'ines.auto.card@example.test'), 0);
   assert.equal(await left(bystander), 1, 'nobody else’s events');
 });
+
+test('Remove takes the card and its email events in one batch: if one delete fails, neither happens', async () => {
+  const token = await boss();
+  await setModule('email_tracking', true);
+  const card = crypto.randomUUID();
+  await w.db.prepare(`insert into onboarding_signups (id, email, first_name, last_name, role, country, state, city, why_joining)
+    values (?1, 'bo.atomic@example.test', 'Bo', 'Atomic', 'Editor', 'US', 'Oregon', 'Portland', '[]')`).bind(card).run();
+  await hook([ev('delivered', { email: 'bo.atomic@example.test' })]);
+  const events = async () => (await w.db.prepare("select count(*) as n from email_events where email = 'bo.atomic@example.test'").first()).n;
+  const cards = async () => (await w.db.prepare('select count(*) as n from onboarding_signups where id = ?1').bind(card).first()).n;
+  // A failing events delete (a test-only trigger) rolls the card's delete back too.
+  await w.db.prepare("create trigger email_events_no_delete before delete on email_events begin select raise(abort, 'test: no delete'); end").run();
+  try {
+    const failed = await w.call('/admin/onboarding/remove', { method: 'POST', token, body: { signup: card } });
+    assert.equal(failed.status, 500);
+    assert.equal(await cards(), 1, 'the card is still there');
+    assert.equal(await events(), 1);
+  } finally { await w.db.prepare('drop trigger email_events_no_delete').run(); }
+  const removed = await w.call('/admin/onboarding/remove', { method: 'POST', token, body: { signup: card } });
+  assert.equal(removed.body, true);
+  assert.equal(await cards(), 0);
+  assert.equal(await events(), 0);
+});
