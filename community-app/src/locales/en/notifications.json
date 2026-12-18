@@ -112,6 +112,8 @@
       "founding_builder": "You’re now a Founding Builder!"
     },
     "builderRewardApproved": "Your free membership time was approved.",
-    "builderRewardDeclined": "Your free membership time wasn’t approved this time."
+    "builderRewardDeclined": "Your free membership time wasn’t approved this time.",
+    "hibernationWarning_one": "Your account will be hidden in {{count}} day unless you sign in. Nothing is deleted.",
+    "hibernationWarning_other": "Your account will be hidden in {{count}} days unless you sign in. Nothing is deleted."
   }
 }

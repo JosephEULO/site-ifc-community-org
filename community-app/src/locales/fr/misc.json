@@ -50,7 +50,8 @@
       "feature_suggestions": "Proposer une fonctionnalité",
       "beta_builder_scorecard": "Points Beta Builder",
       "guided_tour": "Visite guidée",
-      "link_hints": "Descriptions de liens"
+      "link_hints": "Descriptions de liens",
+      "account_hibernation": "Mise en veille des comptes"
     }
   }
 }

@@ -24,7 +24,8 @@
       "networking": "Event Networking",
       "engagement": "Participation",
       "welcome": "Parcours d’accueil",
-      "builders": "Beta Builders"
+      "builders": "Beta Builders",
+      "hibernation": "Veille"
     },
     "adminsOnly": "Réservé aux administrateurs",
     "adminsOnlyBody": "Cet espace est réservé au super-administrateur de la communauté.",
@@ -877,6 +878,10 @@
     "link_hints": {
       "label": "Descriptions de liens",
       "description": "Une courte description de la destination de chaque lien du menu principal : sur ordinateur au survol ou au clavier ; sur téléphone et tablette par appui long. Les lecteurs d’écran la lisent avec le lien. Les membres peuvent la désactiver dans Réglages (Afficher les descriptions de liens). Désactivé au départ."
+    },
+    "account_hibernation": {
+      "label": "Mettre en veille les comptes inactifs",
+      "description": "Les membres sans activité depuis 60 jours sont mis en veille : masqués de l’annuaire, de la recherche de personnes, des pages de profil et de Top Builders pour tous sauf l’équipe. Rien n’est supprimé. Chaque membre est prévenu par une notification et un e-mail 7 jours avant, et personne n’est mis en veille sans cet avertissement. Se reconnecter réactive le compte aussitôt. Les modérateurs et le Super Admin ne sont jamais mis en veille. Admin, Veille affiche les totaux et permet au Super Admin d’exempter ou de réactiver un membre (journal d’audit). Désactivé au départ."
     }
   },
   "spaceModules": {

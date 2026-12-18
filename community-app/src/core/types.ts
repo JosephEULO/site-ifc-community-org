@@ -308,6 +308,8 @@ export type NotificationKind = 'mention' | 'reply' | 'reaction' | 'report_outcom
   | 'feedback_update'
   // Beta Builder points (owner, Dec 2026): points earned (detail: the reason), a level reached (detail: the level), a free-time reward decided.
   | 'builder_points' | 'builder_level' | 'builder_reward'
+  // Account hibernation (owner, Dec 2026): your account will be hidden in N days (detail) unless you sign in.
+  | 'hibernation_warning'
   // To the Super Admin: Cloudflare Realtime video reached the warning point of the monthly cap (2026-11-16).
   | 'usage_alert'
   // Independent Crews (Dec 2, 2026): detail is approved, declined, invite, request, request_accepted, request_declined,

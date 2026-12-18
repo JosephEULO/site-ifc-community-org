@@ -24,7 +24,8 @@
       "networking": "Event Networking",
       "engagement": "Participación",
       "welcome": "Flujo de bienvenida",
-      "builders": "Beta Builders"
+      "builders": "Beta Builders",
+      "hibernation": "Reposo"
     },
     "adminsOnly": "Solo para administradores",
     "adminsOnlyBody": "Esta área es para el superadministrador de la comunidad.",
@@ -877,6 +878,10 @@
     "link_hints": {
       "label": "Descripciones de enlaces",
       "description": "Una breve descripción de adónde lleva cada enlace del menú principal: en computadoras al señalar el enlace o llegar a él con el teclado; en teléfonos y tabletas al mantenerlo pulsado. Los lectores de pantalla la leen con el enlace. Los miembros pueden desactivarla en Ajustes (Mostrar descripciones de enlaces). Empieza apagado."
+    },
+    "account_hibernation": {
+      "label": "Poner en reposo las cuentas inactivas",
+      "description": "Los miembros sin actividad durante 60 días pasan a reposo: ocultos del directorio, la búsqueda de personas, los perfiles y Top Builders para todos menos el equipo. No se borra nada. Cada miembro recibe un aviso y un correo 7 días antes, y nadie pasa a reposo sin ese aviso. Iniciar sesión de nuevo reactiva la cuenta al instante. Los moderadores y el Super Admin nunca pasan a reposo. Admin, Reposo muestra los totales y permite al Super Admin eximir o reactivar a un miembro (queda en la auditoría). Empieza desactivado."
     }
   },
   "spaceModules": {

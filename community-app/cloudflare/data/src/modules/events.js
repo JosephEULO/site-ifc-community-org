@@ -5,6 +5,7 @@
 // guard_event_approval, check_rich_text, set_lang, clear_translations, check_rsvp, after_rsvp_change, after_event_change
 // (promote_waitlist and notify_event: the waitlist_spot and event_update notices), module_insert_guard, audit_content and
 // note_audit_change (the first audit line of an update carries what changed).
+import { hideHibernatedSql } from './hibernation.js';
 import { anyone, member } from '../policies.js';
 import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
@@ -526,11 +527,13 @@ async function attendance({ env, actor, params }) {
   const { v } = ctx;
   const e = await seeEvent(env, ctx, params.id);
   if (!e) return json(null);
+  // Hibernated members (switch account_hibernation) are left out of the faces shown; the counts still include them.
+  const awake = await hideHibernatedSql(env, actor, 'p');
   const [counts, mine, first] = await Promise.all([
     env.DB.prepare('select status, count(*) as n from event_rsvps where event_id = ?1 group by status').bind(e.id).all(),
     v.signedIn ? env.DB.prepare('select status from event_rsvps where event_id = ?1 and profile_id = ?2').bind(e.id, v.id).first() : null,
     v.signedIn ? env.DB.prepare(`select p.id, p.handle, p.display_name, p.avatar, p.is_demo, p.trashed_at from event_rsvps r join profiles p on p.id = r.profile_id
-      where r.event_id = ?1 and r.status = 'going' order by r.created_at limit 6`).bind(e.id).all() : { results: [] },
+      where r.event_id = ?1 and r.status = 'going'${awake} order by r.created_at limit 6`).bind(e.id).all() : { results: [] },
   ]);
   const n = (s) => counts.results.find((c) => c.status === s)?.n ?? 0;
   return json({

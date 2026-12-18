@@ -33,6 +33,7 @@ import { EngagementPanel } from '@/features/engagement/EngagementPanel';
 import { CrewApprovalsPanel } from '@/features/crews/CrewApprovalsPanel';
 import { WelcomeFunnelPanel } from '@/features/welcome/WelcomeFunnelPanel';
 import { BuilderAdminPanel } from '@/features/builder/BuilderAdminPanel';
+import { HibernationAdminPanel } from '@/features/hibernation/HibernationAdminPanel';
 import { useT } from '@/core/i18n';
 
 const sections = [
@@ -66,6 +67,8 @@ const sections = [
   { id: 'welcome', superAdminOnly: true },
   // Beta Builder points (owner, Dec 2026): the leaderboard, adjustments and free-time approvals. Shown only while its switch is on.
   { id: 'builders', superAdminOnly: true, module: 'beta_builder_scorecard' },
+  // Account hibernation (owner, Dec 2026): counts, and exempt or wake a member. Shown only while its switch is on.
+  { id: 'hibernation', superAdminOnly: true, module: 'account_hibernation' },
   { id: 'keys' },
 ] as const;
 type SectionId = (typeof sections)[number]['id'];
@@ -152,6 +155,7 @@ export function AdminPage() {
       {current === 'crews' && <CrewApprovalsPanel />}
       {current === 'welcome' && <WelcomeFunnelPanel />}
       {current === 'builders' && <BuilderAdminPanel />}
+      {current === 'hibernation' && <HibernationAdminPanel />}
       {current === 'keys' && <ApiKeysPanel />}
     </div>
   );

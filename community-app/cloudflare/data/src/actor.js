@@ -1,5 +1,6 @@
 // Who is asking. The browser sends "Authorization: Bearer <session token>"; only its SHA-256 is stored in D1.
 // This is the seam where the sign-in library (Better Auth or another) plugs in once Joey picks it.
+import { touchActivity } from './modules/hibernation.js';
 export async function sha256Hex(text) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -48,7 +49,7 @@ export async function resolveActor(request, env, { extend = true } = {}) {
   if (!m) return VISITOR;
   const hash = await sha256Hex(m[1]);
   const row = await env.DB.prepare(
-    `select p.id, p.platform_role as role, s.expires_at, s.created_at from sessions s join profiles p on p.id = s.profile_id
+    `select p.id, p.platform_role as role, s.* from sessions s join profiles p on p.id = s.profile_id
      where s.token_hash = ?1 and p.is_ai = 0 and p.is_demo = 0`
   ).bind(hash).first();
   if (!row) return VISITOR; // no session (signed out, or never one), or a demo person's or AI guide's (they never sign in)
@@ -63,6 +64,17 @@ export async function resolveActor(request, env, { extend = true } = {}) {
     const rolled = new Date(Date.now() + 30 * 86400e3).toISOString();
     const next = rolled < hardEnd ? rolled : hardEnd;
     if (next > row.expires_at) await env.DB.prepare('update sessions set expires_at = ?2 where token_hash = ?1').bind(hash, next).run();
+  }
+  // Account hibernation (migrations/0058): the day this session was last used, written at most once a day, records the
+  // member's activity and wakes a hibernated account. s.* reads seen_on only once that migration has added it.
+  const today = now.slice(0, 10);
+  if (extend && 'seen_on' in row && row.seen_on !== today) {
+    try {
+      await env.DB.prepare('update sessions set seen_on = ?2 where token_hash = ?1').bind(hash, today).run();
+      await touchActivity(env, row.id, now);
+    } catch (e) {
+      console.error('session seen_on:', e?.message ?? e);
+    }
   }
   return Object.freeze({ id: row.id, role: row.role, signedIn: true });
 }

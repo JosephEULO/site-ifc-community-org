@@ -59,6 +59,7 @@ import { syncFrontSiteSignups } from './frontSiteSync.js';
 import { recordPendingInviteRequests } from './inviteRequestCredit.js';
 import { runGreenRoomsBackfill } from './greenRooms.js';
 import { runParticipationSync } from './builder.js';
+import { runHibernation } from './hibernation.js';
 import { runMediaBackup, checkMediaBackup } from './mediaBackup.js';
 import { runListingArchive } from './listings.js';
 import { runChapterRoles } from './chapterRoles.js';
@@ -331,6 +332,11 @@ const en = {
     change: (url) => `To change tier or cancel before then, open Manage billing: ${url}`,
     thanks: 'Thanks for trying it. I hope it’s been useful.',
   },
+  hibernation: {
+    subject: 'Your account will be hidden in 7 days',
+    soon: (days, when) => `You haven’t used the community in a while. In ${days} days${when ? `, on ${when},` : ''} your account will be hibernated: hidden from the directory, search and profile pages. Nothing is deleted.`,
+    back: (url) => `To keep it visible, just sign in: ${url}. Signing in at any time, even later, brings it back at once.`,
+  },
   payment: {
     subject: 'Your membership payment didn’t go through',
     didnt: 'Your latest membership payment didn’t go through. Stripe will try the card again on its own.',
@@ -422,6 +428,11 @@ const es = {
     ends: (tier, when) => `Tu prueba gratuita de ${tier} termina${when ? ` el ${when}` : ' en 3 días'}. Después, se cobrará cada mes el precio de ${tier} a la tarjeta que agregaste, y para ti no cambia nada.`,
     change: (url) => `Para cambiar de nivel o cancelar antes, abre Administrar facturación: ${url}`,
     thanks: 'Gracias por probarlo. Espero que te haya sido útil.',
+  },
+  hibernation: {
+    subject: 'Tu cuenta se ocultará en 7 días',
+    soon: (days, when) => `Hace tiempo que no usas la comunidad. En ${days} días${when ? `, el ${when},` : ''} tu cuenta pasará a estar en reposo: oculta del directorio, de la búsqueda y de los perfiles. No se borra nada.`,
+    back: (url) => `Para que siga visible, solo inicia sesión: ${url}. Iniciar sesión en cualquier momento, incluso después, la recupera al instante.`,
   },
   payment: {
     subject: 'El pago de tu membresía no se completó',
@@ -515,6 +526,11 @@ const fr = {
     change: (url) => `Pour changer de formule ou annuler d’ici là, ouvrez Gérer la facturation : ${url}`,
     thanks: 'Merci de l’avoir essayé. J’espère qu’il vous a été utile.',
   },
+  hibernation: {
+    subject: 'Votre compte sera masqué dans 7 jours',
+    soon: (days, when) => `Vous n’avez pas utilisé la communauté depuis un moment. Dans ${days} jours${when ? `, le ${when},` : ''} votre compte sera mis en veille : masqué de l’annuaire, de la recherche et des pages de profil. Rien n’est supprimé.`,
+    back: (url) => `Pour qu’il reste visible, connectez-vous simplement : ${url}. Vous connecter à tout moment, même plus tard, le réactive aussitôt.`,
+  },
   payment: {
     subject: 'Le paiement de votre abonnement n’a pas abouti',
     didnt: 'Le dernier paiement de votre abonnement n’a pas abouti. Stripe réessaiera automatiquement la carte.',
@@ -607,6 +623,11 @@ const pt = {
     change: (url) => `Para mudar de plano ou cancelar antes disso, abra Gerenciar cobrança: ${url}`,
     thanks: 'Obrigado por experimentar. Espero que tenha sido útil.',
   },
+  hibernation: {
+    subject: 'Sua conta será ocultada em 7 dias',
+    soon: (days, when) => `Faz tempo que você não usa a comunidade. Em ${days} dias${when ? `, em ${when},` : ''} sua conta entrará em hibernação: oculta do diretório, da busca e das páginas de perfil. Nada é apagado.`,
+    back: (url) => `Para mantê-la visível, basta entrar: ${url}. Entrar a qualquer momento, mesmo depois, a traz de volta na hora.`,
+  },
   payment: {
     subject: 'O pagamento da sua assinatura não foi concluído',
     didnt: 'O último pagamento da sua assinatura não foi concluído. A Stripe vai tentar cobrar o cartão de novo automaticamente.',
@@ -645,7 +666,7 @@ function emailWords(lang) {
 
 // ---- The site's emails: supabase/functions/_shared/email.ts (the templates and renderEmail), copied as it is ----
 const EMAIL_TEMPLATES = ['lab_received', 'lab_info_requested', 'lab_approved', 'lab_declined'];
-const MEMBERSHIP_EMAIL_TEMPLATES = ['trial_ending', 'payment_failed'];
+const MEMBERSHIP_EMAIL_TEMPLATES = ['trial_ending', 'payment_failed', 'hibernation_warning'];
 const OPERATIONS_EMAIL_TEMPLATES = ['member_invite', 'bug_report', 'support_person', 'health_alert'];
 const COMMUNITY_EMAIL_TEMPLATES = ['weekly_digest'];
 const GUIDE_EMAIL_TEMPLATES = ['guide_welcome', 'guide_checkin', 'guide_note'];
@@ -656,6 +677,7 @@ const TEMPLATE_NAMES = {
   lab_declined: 'Declined',
   trial_ending: 'Trial ending',
   payment_failed: 'Payment failed',
+  hibernation_warning: 'Account hibernation warning',
   member_invite: 'Member invite',
   bug_report: 'Bug report',
   support_person: 'Support: a member wants a person',
@@ -787,6 +809,11 @@ function paragraphs(template, data, siteUrl, w) {
       return {
         subject: w.payment.subject,
         body: [hi, { text: w.payment.didnt }, { text: w.payment.keep(longDate(data.graceUntil, w.locale), billing) }, { text: w.payment.after }],
+      };
+    case 'hibernation_warning':
+      return {
+        subject: w.hibernation.subject,
+        body: [hi, { text: w.hibernation.soon(data.days ?? 7, longDate(data.on, w.locale)) }, { text: w.hibernation.back(`${trimSlash(siteUrl)}/sign-in`) }],
       };
     case 'lab_received':
       return data.again
@@ -2002,7 +2029,8 @@ export const JOBS = {
   // green-rooms: greenRooms.js runGreenRoomsBackfill, the referrals not yet in their inviter's Green Room (switch green_rooms).
   '*/10 * * * *': ['send-newsletter', 'community-guide', 'front-site-signups', 'backup-check', 'media-backup', 'media-backup-check', 'green-rooms'],
   // builder-participation: builder.js runParticipationSync, Beta Builder participation points (switch beta_builder_scorecard).
-  '0 9 * * *': ['daily-upkeep', 'listing-archive', 'chapter-roles', 'chapter-meetups', 'builder-participation'],
+  // account-hibernation: hibernation.js runHibernation, warn then hibernate inactive accounts (switch account_hibernation).
+  '0 9 * * *': ['daily-upkeep', 'listing-archive', 'chapter-roles', 'chapter-meetups', 'builder-participation', 'account-hibernation'],
   '37 7 * * *': ['backup-dispatch'],
 };
 /** DAILY_UPKEEP: 'on' (or 'cloudflare', the scheduler's word) runs the daily job from its cron; anything else is off. */
@@ -2027,6 +2055,8 @@ const RUNNERS = {
   'green-rooms': async (env) => json(await runGreenRoomsBackfill(env)),
   // Does nothing while the switch is off; answers counts only.
   'builder-participation': async (env, at) => { const r = await runParticipationSync(env, at); return json(r.body, r.status); },
+  // Does nothing while the switch is off; answers counts only.
+  'account-hibernation': async (env, at) => { const r = await runHibernation(env, at); return json(r.body, r.status); },
 };
 
 /**

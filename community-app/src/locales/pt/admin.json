@@ -24,7 +24,8 @@
       "networking": "Event Networking",
       "engagement": "Engajamento",
       "welcome": "Fluxo de boas-vindas",
-      "builders": "Beta Builders"
+      "builders": "Beta Builders",
+      "hibernation": "Hibernação"
     },
     "adminsOnly": "Somente administradores",
     "adminsOnlyBody": "Esta área é para o superadministrador da comunidade.",
@@ -877,6 +878,10 @@
     "link_hints": {
       "label": "Descrições dos links",
       "description": "Uma descrição curta de aonde leva cada link do menu principal: em computadores ao apontar para o link ou chegar a ele pelo teclado; em celulares e tablets ao mantê-lo pressionado. Leitores de tela a leem junto com o link. Membros podem desligá-la em Configurações (Mostrar descrições dos links). Começa desligado."
+    },
+    "account_hibernation": {
+      "label": "Hibernar contas inativas",
+      "description": "Membros sem atividade por 60 dias entram em hibernação: ficam ocultos do diretório, da busca de pessoas, das páginas de perfil e do Top Builders para todos, exceto a equipe. Nada é apagado. Cada membro recebe uma notificação e um e-mail 7 dias antes, e ninguém hiberna sem esse aviso. Entrar de novo reativa a conta na hora. Moderadores e o Super Admin nunca hibernam. Admin, Hibernação mostra os totais e permite ao Super Admin isentar ou reativar um membro (registrado na auditoria). Começa desligado."
     }
   },
   "spaceModules": {

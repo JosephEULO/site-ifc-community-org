@@ -17,6 +17,7 @@
 // Studio is not one; owner: paid access is earned, never given at the start), at most MAX_FREE_MONTHS in all per member.
 // The member picks and can change their path on their scorecard; pending rewards follow it, decided ones keep theirs. Free time is ONLY a pending reward: the Super Admin approves or declines it (audited) and applies it by
 // hand; nothing here touches billing or Stripe.
+import { hideHibernatedSql } from './hibernation.js';
 import { member, superAdmin } from '../policies.js';
 import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
@@ -327,12 +328,13 @@ async function savePrefs({ env, actor, request }) {
 }
 
 /** GET /builder/top (signed in): the ten members with the most points, names and levels only; those who opted out are left out. */
-async function topBuilders({ env }) {
+async function topBuilders({ env, actor }) {
   if (!(await scorecardOn(env))) return json([]);
+  const awake = await hideHibernatedSql(env, actor, 'p');
   const { results } = await env.DB.prepare(`select b.profile_id, p.display_name, p.handle, sum(b.points) as points from builder_points b
       join profiles p on p.id = b.profile_id
     where b.reversed_at is null and p.is_ai = 0 and p.is_demo = 0 and p.deleted_at is null and p.trashed_at is null
-      and not exists (select 1 from builder_prefs x where x.profile_id = b.profile_id and x.hide_from_top = 1)
+      and not exists (select 1 from builder_prefs x where x.profile_id = b.profile_id and x.hide_from_top = 1)${awake}
     group by b.profile_id having sum(b.points) > 0 order by points desc, min(b.created_at) limit 10`).all();
   return json(results.map((r) => ({ profile_id: r.profile_id, name: r.display_name, handle: r.handle, points: r.points, level: levelFor(r.points) })));
 }

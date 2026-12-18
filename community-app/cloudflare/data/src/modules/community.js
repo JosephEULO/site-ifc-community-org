@@ -2,6 +2,7 @@
 // to Cloudflare (the resource library is in resources.js; event RSVPs and registration live with the events routes).
 // Each route stands in for the Supabase function, row rule or trigger named next to it
 // (20261113120000_community_features.sql, 20261117152000_module_switches.sql and later changes), with the same words.
+import { hideHibernatedSql } from './hibernation.js';
 import { anyone, member, ownsOrSuperAdmin, superAdminPasses } from '../policies.js';
 import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
@@ -160,8 +161,9 @@ async function search({ env, actor, url }) {
     result.posts = hits.slice(0, lim).map(({ p }) => ({ id: p.id, kind: p.kind, title: p.title, body: left(p.body, 200), spaceId: p.space_id, authorId: p.author_id, createdAt: p.created_at }));
   }
   if (v.signedIn) {
+    const awake = await hideHibernatedSql(env, actor, 'profiles');
     const { results } = await env.DB.prepare(`select id, handle, display_name, avatar from profiles
-      where deleted_at is null and (trashed_at is null or id = ?1) and (coalesce(is_demo, 0) = 0 or ?2 = 1)
+      where deleted_at is null and (trashed_at is null or id = ?1) and (coalesce(is_demo, 0) = 0 or ?2 = 1)${awake}
         and (display_name like ?3 escape '\\' or handle like ?3 escape '\\')
       order by (display_name like ?4) desc, display_name collate nocase limit ?5`).bind(v.id, v.demo ? 1 : 0, like, `${term}%`, lim).all();
     result.members = results.map((p) => ({ id: p.id, handle: p.handle, displayName: p.display_name, avatar: parse(p.avatar) }));

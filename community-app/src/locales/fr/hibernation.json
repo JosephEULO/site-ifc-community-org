@@ -1,0 +1,25 @@
+{
+  "Admin": {
+    "notYours": "Seul le Super Admin peut voir ceci.",
+    "intro": "Les membres sans activité depuis {{days}} jours sont masqués de l’annuaire, de la recherche, des pages de profil et de Top Builders. Ils sont prévenus {{warn}} jours avant, et se connecter les réactive. Les modérateurs et le Super Admin ne sont jamais mis en veille. Chaque changement figure dans le journal d’audit.",
+    "countsLabel": "Totaux de mise en veille",
+    "counts": {
+      "hibernated": "En veille",
+      "warned": "Prévenus",
+      "exempt": "Exemptés"
+    },
+    "headings": {
+      "hibernated": "En veille",
+      "warned": "Prévenus, pas encore en veille",
+      "exempt": "Exemptés"
+    },
+    "none": "Personne ici.",
+    "reason": "Motif (requis pour exempter)",
+    "exempt": "Exempter",
+    "unexempt": "Ne plus exempter",
+    "wake": "Réactiver",
+    "exemptFor": "Exempter {{name}} de la mise en veille",
+    "unexemptFor": "Ne plus exempter {{name}}",
+    "wakeFor": "Réactiver {{name}}"
+  }
+}

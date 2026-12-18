@@ -112,6 +112,9 @@
       "founding_builder": "¡Ahora eres Founding Builder!"
     },
     "builderRewardApproved": "Se aprobó tu tiempo de membresía gratis.",
-    "builderRewardDeclined": "Esta vez no se aprobó tu tiempo de membresía gratis."
+    "builderRewardDeclined": "Esta vez no se aprobó tu tiempo de membresía gratis.",
+    "hibernationWarning_one": "Tu cuenta se ocultará en {{count}} día si no inicias sesión. No se borra nada.",
+    "hibernationWarning_other": "Tu cuenta se ocultará en {{count}} días si no inicias sesión. No se borra nada.",
+    "hibernationWarning_many": "Tu cuenta se ocultará en {{count}} días si no inicias sesión. No se borra nada."
   }
 }

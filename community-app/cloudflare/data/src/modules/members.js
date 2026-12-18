@@ -1,5 +1,6 @@
 // Accounts, profiles, onboarding steps, settings and the member list: piece 1 of moving the app to Cloudflare.
 // Each route stands in for the Supabase function or table read named next to it, with the same rules and words.
+import { hiddenFrom, hideHibernatedSql } from './hibernation.js';
 import { anyone, member } from '../policies.js';
 import { isFoundingMemberRow } from './foundingMember.js';
 import { REQUIRED_STEPS, profileRequiredOn } from './profileRequired.js';
@@ -85,6 +86,7 @@ async function viewer({ env, actor }) {
 
 async function getProfile({ env, actor, params }) {
   if (!isUuid(params.id)) return json({ error: 'not_found' }, 404);
+  if (await hiddenFrom(env, actor, params.id)) return json({ error: 'not_found' }, 404);
   const row = await loadProfileRow(env, actor, params.id);
   return row ? json(row) : json({ error: 'not_found' }, 404);
 }
@@ -225,6 +227,7 @@ async function profilePage({ env, actor, params }) {
   if (!current) return json(null);
   const p = await env.DB.prepare(`select ${PROFILE_COLUMNS.join(', ')}, ${LOOK_COLUMNS.join(', ')} from profiles where handle = ?1 collate nocase and deleted_at is null and trashed_at is null`).bind(current).first();
   if (!p || (p.is_demo === 1 && !(await demoOn(env)))) return json(null);
+  if (await hiddenFrom(env, actor, p.id)) return json(null);
   const full = await seesFullProfile(env, actor, p.id);
   const roles = (await rolesOf(env, [p.id])).get(p.id);
   const r = fromRow(p);
@@ -250,10 +253,11 @@ async function findMembers({ env, request, actor }) {
   const sk = btrim(b.skill ?? '').toLowerCase();
   const skip = Math.max(0, Math.min(Number(b.skip) || 0, 100000));
   const demo = await demoOn(env);
+  const awake = await hideHibernatedSql(env, actor, 'profiles');
   // The people, their roles, who is public and who hides their location: four reads in one trip to the database.
   const [peopleRows, roleRowsRes, publicRows, hiddenRows] = await env.DB.batch([
     env.DB.prepare(`select ${PROFILE_COLUMNS.join(', ')} from profiles where deleted_at is null and trashed_at is null
-    and (is_ai = 0 or is_demo = 1) and (is_demo = 0 or ?1) order by display_name, handle`).bind(demo ? 1 : 0),
+    and (is_ai = 0 or is_demo = 1) and (is_demo = 0 or ?1)${awake} order by display_name, handle`).bind(demo ? 1 : 0),
     env.DB.prepare(`select pr.profile_id, pr.rank, pr.display_label, r.id, r.label, r.category_id, r.department_id, r.aliases, r.display_labels, c.label as category_label
     from profile_roles pr join roles r on r.id = pr.role_id left join role_categories c on c.id = r.category_id`),
     env.DB.prepare("select profile_id from account_settings where profile_visible_to = 'everyone'"),

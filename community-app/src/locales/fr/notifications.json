@@ -112,6 +112,9 @@
       "founding_builder": "Vous êtes maintenant Founding Builder !"
     },
     "builderRewardApproved": "Votre temps d’adhésion gratuite a été approuvé.",
-    "builderRewardDeclined": "Votre temps d’adhésion gratuite n’a pas été approuvé cette fois."
+    "builderRewardDeclined": "Votre temps d’adhésion gratuite n’a pas été approuvé cette fois.",
+    "hibernationWarning_one": "Votre compte sera masqué dans {{count}} jour si vous ne vous connectez pas. Rien n’est supprimé.",
+    "hibernationWarning_other": "Votre compte sera masqué dans {{count}} jours si vous ne vous connectez pas. Rien n’est supprimé.",
+    "hibernationWarning_many": "Votre compte sera masqué dans {{count}} jours si vous ne vous connectez pas. Rien n’est supprimé."
   }
 }

@@ -24,7 +24,8 @@
       "networking": "Event Networking",
       "engagement": "Engagement",
       "welcome": "Welcome flow",
-      "builders": "Beta Builders"
+      "builders": "Beta Builders",
+      "hibernation": "Hibernation"
     },
     "adminsOnly": "Admins only",
     "adminsOnlyBody": "This area is for the community super-admin.",
@@ -877,6 +878,10 @@
     "link_hints": {
       "label": "Link descriptions",
       "description": "A short description of where each main menu link goes: on computers when you point at a link or move to it with the keyboard; on phones and tablets when you press and hold it. Screen readers read it with the link. Members can turn it off in Settings (Show link descriptions). Starts off."
+    },
+    "account_hibernation": {
+      "label": "Hibernate inactive accounts",
+      "description": "Members with no activity for 60 days are hibernated: hidden from the directory, people search, profile pages and Top Builders for everyone but staff. Nothing is deleted. Each member is told by a notification and an email 7 days before, and nobody is hibernated without that warning. Signing in again wakes the account at once. Moderators and the Super Admin are never hibernated. Admin, Hibernation shows counts and lets the Super Admin exempt or wake a member (audited). Starts off."
     }
   },
   "spaceModules": {
