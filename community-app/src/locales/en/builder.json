@@ -17,7 +17,13 @@
     "idea_planned": "Idea planned",
     "idea_done": "Idea shipped",
     "upvote": "Upvote on your idea",
-    "adjust": "Adjusted by the team"
+    "adjust": "Adjusted by the team",
+    "post": "Post",
+    "helping": "Helped another member",
+    "best_answer": "Best answer",
+    "event_going": "Going to an event",
+    "event_attended": "Checked in at an event",
+    "participation": "Taking part"
   },
   "how": {
     "bug_confirmed": "{{count}} points for each bug report the team confirms.",
@@ -29,11 +35,25 @@
     "upvote": "{{count}} point for each upvote from other members once the team has reviewed your idea, up to {{cap}} per idea.",
     "zero": "Duplicates, spam, and reports or ideas that aren’t taken up earn nothing.",
     "daily": "Up to {{count}} points a day.",
-    "levels": "Beta Tester at {{a}} points, Beta Builder at {{b}}, Founding Builder at {{c}}."
+    "levels": "Beta Tester at {{a}} points, Beta Builder at {{b}}, Founding Builder at {{c}}.",
+    "post_one": "{{count}} point for a post of your own, up to {{cap}} a day.",
+    "post_other": "{{count}} points for a post of your own, up to {{cap}} a day.",
+    "helping_one": "{{count}} point for each comment on another member’s post, up to {{cap}} a day.",
+    "helping_other": "{{count}} points for each comment on another member’s post, up to {{cap}} a day.",
+    "best_answer_one": "{{count}} point when your comment is chosen as the best answer to someone’s question, up to {{cap}} a day.",
+    "best_answer_other": "{{count}} points when your comment is chosen as the best answer to someone’s question, up to {{cap}} a day.",
+    "event_going_one": "{{count}} point for each event you RSVP Going to, up to {{cap}} a day.",
+    "event_going_other": "{{count}} points for each event you RSVP Going to, up to {{cap}} a day.",
+    "event_attended_one": "{{count}} point for each event you check in at, up to {{cap}} a day.",
+    "event_attended_other": "{{count}} points for each event you check in at, up to {{cap}} a day.",
+    "reward_one": "{{level}}: {{count}} month of {{tier}} membership, once the team approves it.",
+    "reward_other": "{{level}}: {{count}} months of {{tier}} membership, once the team approves it.",
+    "earned_one": "Paid membership is earned here, not given: up to {{count}} month in all.",
+    "earned_other": "Paid membership is earned here, not given: up to {{count}} months in all."
   },
   "Card": {
     "title": "Beta Builder points",
-    "description": "Points for bug reports and ideas the team has reviewed. They’re counted only after the team looks at what you sent.",
+    "description": "Points for bug reports and ideas the team has reviewed, and for taking part in the community. Taking part is expected of every member.",
     "points_one": "{{count}} point",
     "points_other": "{{count}} points",
     "noLevel": "No level yet",
@@ -53,20 +73,32 @@
     "reward": {
       "badge": "{{level}} badge",
       "perks": "{{level}}: {{perks}}",
-      "free_pending_one": "{{level}}: {{count}} day of free membership, waiting for the team’s approval",
-      "free_pending_other": "{{level}}: {{count}} days of free membership, waiting for the team’s approval",
-      "free_approved_one": "{{level}}: {{count}} day of free membership, approved",
-      "free_approved_other": "{{level}}: {{count}} days of free membership, approved",
-      "free_declined_one": "{{level}}: {{count}} day of free membership, not approved",
-      "free_declined_other": "{{level}}: {{count}} days of free membership, not approved",
-      "free_granted_one": "{{level}}: {{count}} day of free membership",
-      "free_granted_other": "{{level}}: {{count}} days of free membership"
+      "free_pending_one": "{{level}}: {{count}} month of {{tier}}, waiting for the team’s approval",
+      "free_pending_other": "{{level}}: {{count}} months of {{tier}}, waiting for the team’s approval",
+      "free_approved_one": "{{level}}: {{count}} month of {{tier}}, approved",
+      "free_approved_other": "{{level}}: {{count}} months of {{tier}}, approved",
+      "free_declined_one": "{{level}}: {{count}} month of {{tier}}, not approved",
+      "free_declined_other": "{{level}}: {{count}} months of {{tier}}, not approved",
+      "free_granted_one": "{{level}}: {{count}} month of {{tier}}",
+      "free_granted_other": "{{level}}: {{count}} months of {{tier}}"
     },
     "howHeading": "How points are earned",
     "recentHeading": "Recent points",
     "recentLine": "{{points}} · {{reason}}",
     "showOnTop": "Show me on Top Builders",
-    "showOnTopHint": "Your name, points and level on the public list of top contributors."
+    "showOnTopHint": "Your name, points and level on the public list of top contributors.",
+    "takingPartHeading": "Taking part",
+    "taking": {
+      "post": "Posts",
+      "helping": "Helping others",
+      "best_answer": "Best answers",
+      "event_going": "RSVPs",
+      "event_attended": "Check-ins"
+    },
+    "takingPartIntro_one": "{{count}} point from taking part in the community. Hidden or deleted posts and changed RSVPs are taken back.",
+    "takingPartIntro_other": "{{count}} points from taking part in the community. Hidden or deleted posts and changed RSVPs are taken back.",
+    "freeMonths_one": "{{count}} of {{max}} months of free membership earned so far.",
+    "freeMonths_other": "{{count}} of {{max}} months of free membership earned so far."
   },
   "Top": {
     "title": "Top Builders",
@@ -78,17 +110,15 @@
   },
   "Admin": {
     "notYours": "Only the Super Admin can see this.",
-    "intro": "Points come from feedback the team has reviewed. Adjust them with a reason; every change is in the Audit log.",
-    "pendingHeading": "Free membership time to decide",
+    "intro": "Points come from feedback the team has reviewed and from taking part in the community. Adjust them with a reason; every change is in the Audit log.",
+    "pendingHeading": "Membership time to decide",
     "pendingNote": "Approving records your decision only. Apply the time by hand; billing is never changed from here.",
     "noPending": "Nothing waiting.",
-    "pendingLine_one": "{{name}} reached {{level}}: {{count}} day of free membership",
-    "pendingLine_other": "{{name}} reached {{level}}: {{count}} days of free membership",
+    "pendingLine_one": "{{name}} reached {{level}}: {{count}} month of {{tier}}",
+    "pendingLine_other": "{{name}} reached {{level}}: {{count}} months of {{tier}}",
     "note": "Note (optional)",
     "approve": "Approve",
     "decline": "Decline",
-    "approveFor": "Approve free time for {{name}}",
-    "declineFor": "Decline free time for {{name}}",
     "boardHeading": "Leaderboard",
     "noBoard": "No points yet.",
     "boardLine_one": "{{count}} point · {{level}}",
@@ -97,6 +127,16 @@
     "adjustFor": "Adjust points for {{name}}",
     "points": "Points (+/−)",
     "reason": "Reason (required)",
-    "adjust": "Adjust"
+    "adjust": "Adjust",
+    "approveFor_one": "Approve {{count}} month of {{tier}} for {{name}}",
+    "approveFor_other": "Approve {{count}} months of {{tier}} for {{name}}",
+    "declineFor_one": "Decline {{count}} month of {{tier}} for {{name}}",
+    "declineFor_other": "Decline {{count}} months of {{tier}} for {{name}}"
+  },
+  "tiers": {
+    "storyteller": "Emerging Storyteller",
+    "talent": "Talent",
+    "filmmaker": "Filmmaker",
+    "studio": "Studio"
   }
 }

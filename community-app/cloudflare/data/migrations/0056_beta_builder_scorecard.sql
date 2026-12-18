@@ -1,6 +1,8 @@
 -- Beta Builder scorecard (owner, Dec 2026): members earn points for feedback the team has reviewed (confirmed bugs, ideas
--- the team plans and ships, upvotes on reviewed ideas), reach levels, and earn rewards. Switch beta_builder_scorecard,
--- off to start. Points are a ledger: every entry says whose, what for, how many, who caused it and when, and can be
+-- the team plans and ships, upvotes on reviewed ideas) and for taking part in the community (posts, comments that help
+-- other members, best answers, event RSVPs and check-ins, each with a daily cap), reach levels, and earn rewards. Paid
+-- membership is earned, not given: each level's reward is N months of a paid tier, at most 12 months in all per member.
+-- Switch beta_builder_scorecard, off to start. Points are a ledger: every entry says whose, what for, how many, who caused it and when, and can be
 -- reversed (never deleted). Free membership time is only ever a pending reward the Super Admin approves or declines; it
 -- never changes billing by itself.
 insert or ignore into community_modules (id, enabled) values ('beta_builder_scorecard', 0);
@@ -8,11 +10,14 @@ insert or ignore into community_modules (id, enabled) values ('beta_builder_scor
 create table if not exists builder_points (
   id text primary key,
   profile_id text not null references profiles (id) on delete cascade,
-  source_kind text not null check (source_kind in ('bug', 'idea', 'adjust')),
+  source_kind text not null check (source_kind in ('bug', 'idea', 'adjust', 'post', 'comment', 'event')),
   source_id text,
-  reason text not null check (reason in ('bug_confirmed', 'serious', 'first_reporter', 'helpful', 'idea_planned', 'idea_done', 'upvote', 'adjust')),
+  reason text not null check (reason in ('bug_confirmed', 'serious', 'first_reporter', 'helpful', 'idea_planned', 'idea_done', 'upvote', 'adjust',
+    'post', 'helping', 'best_answer', 'event_going', 'event_attended')),
   points integer not null,
   note text,
+  -- The day (YYYY-MM-DD, UTC) the activity happened: participation's daily caps are counted on it, not on when it was recorded.
+  earned_on text,
   created_by text,
   created_at text not null,
   reversed_at text,
@@ -21,6 +26,7 @@ create table if not exists builder_points (
 );
 create index if not exists builder_points_profile on builder_points (profile_id, created_at);
 create index if not exists builder_points_source on builder_points (source_kind, source_id);
+create index if not exists builder_points_day on builder_points (profile_id, reason, earned_on);
 -- One live entry per item and reason (upvotes are one entry per counted vote, so they are left out).
 create unique index if not exists builder_points_once on builder_points (source_kind, source_id, reason)
   where reversed_at is null and reason not in ('upvote', 'adjust');
@@ -31,6 +37,9 @@ create table if not exists builder_rewards (
   level text not null check (level in ('beta_tester', 'beta_builder', 'founding_builder')),
   kind text not null check (kind in ('badge', 'perks', 'free_time')),
   detail text not null default '',
+  -- For free_time: N months of a paid tier (the tier ids in src/core/membership/tiers.ts). Pending until the Super Admin decides.
+  tier text check (tier is null or tier in ('storyteller', 'talent', 'filmmaker', 'studio')),
+  months integer check (months is null or months between 1 and 12),
   status text not null check (status in ('granted', 'pending', 'approved', 'declined')),
   decided_by text,
   decided_at text,

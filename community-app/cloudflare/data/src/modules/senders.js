@@ -58,6 +58,7 @@ import { outreachRoutes } from './outreach.js';
 import { syncFrontSiteSignups } from './frontSiteSync.js';
 import { recordPendingInviteRequests } from './inviteRequestCredit.js';
 import { runGreenRoomsBackfill } from './greenRooms.js';
+import { runParticipationSync } from './builder.js';
 import { runMediaBackup, checkMediaBackup } from './mediaBackup.js';
 import { runListingArchive } from './listings.js';
 import { runChapterRoles } from './chapterRoles.js';
@@ -2000,7 +2001,8 @@ export const JOBS = {
   // later ticks if one call does not finish it); media-backup-check: one email when it is more than 26 hours old.
   // green-rooms: greenRooms.js runGreenRoomsBackfill, the referrals not yet in their inviter's Green Room (switch green_rooms).
   '*/10 * * * *': ['send-newsletter', 'community-guide', 'front-site-signups', 'backup-check', 'media-backup', 'media-backup-check', 'green-rooms'],
-  '0 9 * * *': ['daily-upkeep', 'listing-archive', 'chapter-roles', 'chapter-meetups'],
+  // builder-participation: builder.js runParticipationSync, Beta Builder participation points (switch beta_builder_scorecard).
+  '0 9 * * *': ['daily-upkeep', 'listing-archive', 'chapter-roles', 'chapter-meetups', 'builder-participation'],
   '37 7 * * *': ['backup-dispatch'],
 };
 /** DAILY_UPKEEP: 'on' (or 'cloudflare', the scheduler's word) runs the daily job from its cron; anything else is off. */
@@ -2023,6 +2025,8 @@ const RUNNERS = {
   'media-backup-check': (env, at) => checkMediaBackup(env, at, { queueEmailStatement }),
   // Does nothing while the switch is off; answers counts only.
   'green-rooms': async (env) => json(await runGreenRoomsBackfill(env)),
+  // Does nothing while the switch is off; answers counts only.
+  'builder-participation': async (env, at) => { const r = await runParticipationSync(env, at); return json(r.body, r.status); },
 };
 
 /**

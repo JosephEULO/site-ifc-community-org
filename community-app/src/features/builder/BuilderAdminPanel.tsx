@@ -40,21 +40,22 @@ export function BuilderAdminPanel() {
   );
 }
 
-function PendingRow({ reward }: { reward: { id: string; name: string; level: string; detail: string } }) {
+function PendingRow({ reward }: { reward: { id: string; name: string; level: string; tier: string | null; months: number | null } }) {
   const { t } = useT('builder');
   const { viewer } = useViewer();
   const [note, setNote] = useState('');
   const decide = useAdminMutation((d: 'approve' | 'decline') => decideReward(viewer, reward.id, d, note.trim() || undefined));
+  const what = { name: reward.name, count: reward.months ?? 0, tier: reward.tier ? t(`tiers.${reward.tier}`) : '' };
   return (
     <li>
       <Card className="flex flex-col gap-2 p-4">
-        <p className="text-sm">{t('Admin.pendingLine', { name: reward.name, level: t(`levels.${reward.level}`), count: Number(reward.detail) || 0 })}</p>
+        <p className="text-sm">{t('Admin.pendingLine', { name: reward.name, level: t(`levels.${reward.level}`), count: reward.months ?? 0, tier: reward.tier ? t(`tiers.${reward.tier}`) : '' })}</p>
         <label className={labelClass}>{t('Admin.note')}
           <input className={inputClass} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} />
         </label>
         <div className="flex flex-wrap gap-2">
-          <Button type="button" disabled={decide.pending} onClick={() => decide.run('approve')} aria-label={t('Admin.approveFor', { name: reward.name })}>{t('Admin.approve')}</Button>
-          <Button type="button" variant="secondary" disabled={decide.pending} onClick={() => decide.run('decline')} aria-label={t('Admin.declineFor', { name: reward.name })}>{t('Admin.decline')}</Button>
+          <Button type="button" disabled={decide.pending} onClick={() => decide.run('approve')} aria-label={t('Admin.approveFor', what)}>{t('Admin.approve')}</Button>
+          <Button type="button" variant="secondary" disabled={decide.pending} onClick={() => decide.run('decline')} aria-label={t('Admin.declineFor', what)}>{t('Admin.decline')}</Button>
         </div>
         <Errors errors={decide.errors} />
       </Card>

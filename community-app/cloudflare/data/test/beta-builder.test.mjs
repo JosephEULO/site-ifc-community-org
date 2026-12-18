@@ -1,12 +1,14 @@
 // Beta Builder scorecard (migrations/0056_beta_builder_scorecard.sql, src/modules/builder.js). Off to start: nothing is
 // recorded. On: points only after the team's review, from a ledger that can be reversed; a daily cap; no points for
 // duplicates, spam or ideas not taken up; upvotes count once reviewed, ten per idea at most; levels give a badge, perks,
-// and free membership time that waits for the Super Admin (approve or decline, audited); adjustments need a reason.
+// and N months of a paid tier that wait for the Super Admin (approve or decline, audited), never past 12 months in all;
+// adjustments need a reason. Participation (posts, helpful comments, best answers, RSVPs, check-ins) earns points within
+// a cap per day of activity, read back from the community's tables, and is taken back when it no longer counts.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { startWorker } from './helpers.mjs';
 import { sha256Hex } from '../src/actor.js';
-import { POINTS, LEVELS, DAILY_CAP, UPVOTE_CAP } from '../src/modules/builder.js';
+import { POINTS, LEVELS, DAILY_CAP, UPVOTE_CAP, PARTICIPATION, MAX_FREE_MONTHS } from '../src/modules/builder.js';
 
 let w;
 let n = 0;
@@ -50,6 +52,12 @@ test('the rules are the owner’s', () => {
   assert.equal(DAILY_CAP, 50);
   assert.equal(UPVOTE_CAP, 10);
   assert.deepEqual(LEVELS.map((l) => [l.id, l.points]), [['beta_tester', 25], ['beta_builder', 100], ['founding_builder', 250]]);
+  // Paid access is earned: N months of a paid tier per level, never the free Community tier, at most 12 months in all.
+  assert.equal(MAX_FREE_MONTHS, 12);
+  assert.ok(LEVELS.every((l) => ['storyteller', 'talent', 'filmmaker', 'studio'].includes(l.tier) && Number.isInteger(l.months) && l.months > 0));
+  assert.ok(LEVELS.reduce((n, l) => n + l.months, 0) <= MAX_FREE_MONTHS);
+  assert.deepEqual(Object.keys(PARTICIPATION), ['post', 'helping', 'best_answer', 'event_going', 'event_attended']);
+  assert.ok(Object.values(PARTICIPATION).every((p) => p.points > 0 && p.perDay > 0));
 });
 
 test('off: nothing is recorded; the scorecard is empty and the prefs are refused', async () => {
@@ -149,11 +157,9 @@ test('Super Admin: leaderboard; adjust needs a reason (audited); members and mod
   assert.equal(await auditCount('builder_adjust'), 1);
   const board = (await get(boss, '/admin/builder')).body;
   assert.ok(board.board.some((b) => b.profile_id === ann.id && b.points === 103 && b.level === 'beta_builder' && b.hidden === true));
-  // Reaching Beta Builder gives free time, pending, never applied.
+  // Each level gives N months of a paid tier, pending, never applied.
   const pending = board.pending.filter((p) => p.profile_id === ann.id);
-  assert.equal(pending.length, 1);
-  assert.equal(pending[0].kind, 'free_time');
-  assert.equal(pending[0].detail, '30');
+  assert.deepEqual(pending.map((p) => [p.level, p.kind, p.tier, p.months]), [['beta_tester', 'free_time', 'storyteller', 1], ['beta_builder', 'free_time', 'talent', 3]]);
 });
 
 test('free membership time: the Super Admin approves or declines (audited); billing is untouched; decided once', async () => {
@@ -179,4 +185,93 @@ test('a Super Admin can reverse one entry with a reason (audited)', async () => 
   assert.equal(await auditCount('builder_reverse'), 1);
   // Levels already reached are kept, like every badge.
   assert.equal((await get(ann, '/builder/me')).body.level, 'beta_builder');
+});
+
+// Participation -------------------------------------------------------------------------------------------------------
+
+const daysAgo = (d) => new Date(Date.now() - d * 86400000).toISOString();
+async function postBy(who, at = daysAgo(0)) {
+  const id = crypto.randomUUID();
+  await w.db.prepare("insert into posts (id, author_id, visibility, body, created_at) values (?1, ?2, 'members', 'Hello', ?3)").bind(id, who.id, at).run();
+  return id;
+}
+async function commentBy(who, postId, at = daysAgo(0)) {
+  const id = crypto.randomUUID();
+  await w.db.prepare("insert into comments (id, post_id, author_id, body, created_at) values (?1, ?2, ?3, 'Try this', ?4)").bind(id, postId, who.id, at).run();
+  return id;
+}
+async function eventAt(at = daysAgo(-3)) {
+  const id = crypto.randomUUID();
+  await w.db.prepare("insert into events (id, title, kind, starts_at, location, summary) values (?1, 'Table read', 'meetup', ?2, 'Studio A-7', 'A read')").bind(id, at).run();
+  return id;
+}
+const part = async (who) => (await w.db.prepare("select coalesce(sum(points), 0) as n from builder_points where profile_id = ?1 and reversed_at is null and source_kind in ('post', 'comment', 'event')").bind(who.id).first()).n;
+
+test('participation: posts, helping others, best answers, RSVPs and check-ins earn points within a cap per day', async () => {
+  const dee = await person();
+  for (let i = 0; i < 4; i += 1) await postBy(dee);
+  const deePost = await postBy(dee, daysAgo(1));
+  await commentBy(dee, deePost); // on her own post: not helping others
+  const annPost = await postBy(ann);
+  await commentBy(dee, annPost);
+  const answer = await commentBy(dee, annPost);
+  await w.db.prepare('update posts set best_answer_id = ?2 where id = ?1').bind(annPost, answer).run();
+  const ev = await eventAt();
+  await w.db.prepare("insert into event_rsvps (event_id, profile_id, status) values (?1, ?2, 'going')").bind(ev, dee.id).run();
+  const past = await eventAt(daysAgo(1));
+  await w.db.prepare("insert into event_checkins (id, event_id, profile_id, checked_in_at, source) values (?1, ?2, ?3, ?4, 'site')").bind(crypto.randomUUID(), past, dee.id, daysAgo(1)).run();
+  await postBy(dee, daysAgo(45)); // older than the lookback: never counted
+  const card = (await get(dee, '/builder/me')).body;
+  const P = PARTICIPATION;
+  // 3 of today's 4 posts (cap) + yesterday's post; 2 helping comments (the answer is one too); the best answer; Going; the check-in.
+  const expected = 4 * P.post.points + 2 * P.helping.points + P.best_answer.points + P.event_going.points + P.event_attended.points;
+  assert.equal(card.points, expected);
+  assert.deepEqual(card.participation, { post: 4, helping: 2, best_answer: 1, event_going: 1, event_attended: 1 });
+  assert.equal(card.participation_points, expected);
+  assert.equal(card.max_free_months, 12);
+  // Opening it again adds nothing.
+  assert.equal((await get(dee, '/builder/me')).body.points, expected);
+  assert.equal((await w.db.prepare("select count(*) as n from notifications where profile_id = ?1 and kind = 'builder_points'").bind(dee.id).first()).n, 0, 'no daily notification for participation');
+
+  // A trashed post is taken back; today's fourth post now fits under the cap. Changing Going takes that point back.
+  const counted = await w.db.prepare("select source_id from builder_points where profile_id = ?1 and reason = 'post' and earned_on = ?2 and reversed_at is null limit 1").bind(dee.id, daysAgo(0).slice(0, 10)).first();
+  await w.db.prepare('update posts set trashed_at = ?2 where id = ?1').bind(counted.source_id, daysAgo(0)).run();
+  await w.db.prepare("update event_rsvps set status = 'interested' where event_id = ?1 and profile_id = ?2").bind(ev, dee.id).run();
+  assert.equal((await get(dee, '/builder/me')).body.points, expected - P.event_going.points);
+  assert.equal((await w.db.prepare("select count(*) as n from builder_points where profile_id = ?1 and reversed_at is not null").bind(dee.id).first()).n, 2, 'reversed, not deleted');
+
+  // An entry the Super Admin reverses by hand is never given again.
+  const chk = await w.db.prepare("select id from builder_points where profile_id = ?1 and reason = 'event_attended' and reversed_at is null").bind(dee.id).first();
+  assert.equal((await post(boss, `/admin/builder/entries/${chk.id}/reverse`, { reason: 'Checked in for a friend' })).status, 200);
+  assert.equal((await get(dee, '/builder/me')).body.points, expected - P.event_going.points - P.event_attended.points);
+});
+
+test('participation: the daily job counts members who were active without opening their scorecard; nothing while off', async () => {
+  const eve = await person();
+  await postBy(eve);
+  await switchTo('beta_builder_scorecard', false);
+  let r = await post(boss, '/senders/run', { cron: '0 9 * * *' });
+  assert.ok(r.body.jobs.some((j) => j.job === 'builder-participation' && j.status === 200));
+  assert.equal(await part(eve), 0, 'off: nothing');
+  await switchTo('beta_builder_scorecard', true);
+  r = await post(boss, '/senders/run', { cron: '0 9 * * *' });
+  assert.ok(r.body.jobs.some((j) => j.job === 'builder-participation' && j.status === 200));
+  assert.equal(await part(eve), PARTICIPATION.post.points);
+});
+
+test('free membership time never passes 12 months in all, whatever the levels add up to', async () => {
+  const fay = await person();
+  // Already holds 12 months from an earlier decision (pending), so reaching every level adds none.
+  await w.db.prepare("insert into builder_rewards (id, profile_id, level, kind, tier, months, status, created_at) values (?1, ?2, 'beta_tester', 'free_time', 'studio', 12, 'pending', ?3)")
+    .bind(crypto.randomUUID(), fay.id, daysAgo(1)).run();
+  assert.equal((await post(boss, '/admin/builder/adjust', { profile_id: fay.id, points: 300, reason: 'Ran the beta test day' })).status, 200);
+  const months = (await w.db.prepare("select coalesce(sum(months), 0) as n, count(*) as c from builder_rewards where profile_id = ?1 and kind = 'free_time'").bind(fay.id).first());
+  assert.equal(months.n, 12);
+  assert.equal(months.c, 1);
+  assert.equal((await w.db.prepare("select count(*) as n from builder_rewards where profile_id = ?1 and kind = 'badge'").bind(fay.id).first()).n, 3, 'badges still given');
+  // A member who reaches every level from nothing gets each level's months, 12 in all at most.
+  const gus = await person();
+  await post(boss, '/admin/builder/adjust', { profile_id: gus.id, points: 300, reason: 'Ran the beta test day' });
+  const g = (await w.db.prepare("select coalesce(sum(months), 0) as n from builder_rewards where profile_id = ?1 and kind = 'free_time'").bind(gus.id).first()).n;
+  assert.equal(g, Math.min(MAX_FREE_MONTHS, LEVELS.reduce((n, l) => n + l.months, 0)));
 });

@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { getMyScorecard, LEVELS, POINTS, scorecardOn, setHideFromTop, DAILY_CAP, UPVOTE_CAP, type BuilderReward } from '@/core/builder';
+import { getMyScorecard, LEVELS, MAX_FREE_MONTHS, PARTICIPATION, POINTS, scorecardOn, setHideFromTop, DAILY_CAP, UPVOTE_CAP, type BuilderReward, type ParticipationReason } from '@/core/builder';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { useT } from '@/core/i18n';
@@ -10,8 +10,9 @@ import { Row, Section } from '@/features/settings/SettingsParts';
 
 /**
  * Beta Builder points (switch beta_builder_scorecard, owner, Dec 2026): the member's own scorecard in Settings. What they
- * sent and what the team made of it, their points and level, how far to the next, their rewards, how points are earned,
- * and whether they show on the public Top Builders list.
+ * sent and what the team made of it, how they took part in the community, their points and level, how far to the next,
+ * their rewards (months of a paid tier, earned, never given), how points are earned, and whether they show on the public
+ * Top Builders list.
  */
 export function ScorecardSection() {
   const { t } = useT('builder');
@@ -49,6 +50,19 @@ export function ScorecardSection() {
               </div>
             ))}
           </dl>
+          <div className="flex flex-col gap-2">
+            <h3 className="text-sm font-medium">{t('Card.takingPartHeading')}</h3>
+            <p className="text-xs text-muted">{t('Card.takingPartIntro', { count: data.participationPoints })}</p>
+            <dl className="grid grid-cols-2 gap-3 sm:grid-cols-5" aria-label={t('Card.takingPartHeading')}>
+              {(Object.keys(PARTICIPATION) as ParticipationReason[]).map((k) => (
+                <div key={k} className="flex flex-col border border-line p-3">
+                  <dt className="text-xs text-muted">{t(`Card.taking.${k}`)}</dt>
+                  <dd className="font-display text-2xl tabular-nums">{data.participation[k]}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <p className="text-xs text-muted">{t('Card.freeMonths', { count: data.freeMonths, max: data.maxFreeMonths })}</p>
           {data.rewards.length > 0 && (
             <div className="flex flex-col gap-2">
               <h3 className="text-sm font-medium">{t('Card.rewardsHeading')}</h3>
@@ -61,7 +75,10 @@ export function ScorecardSection() {
               {(Object.keys(POINTS) as (keyof typeof POINTS)[]).map((k) => <li key={k}>{t(`how.${k}`, { count: POINTS[k], cap: UPVOTE_CAP })}</li>)}
               <li>{t('how.zero')}</li>
               <li>{t('how.daily', { count: DAILY_CAP })}</li>
+              {(Object.keys(PARTICIPATION) as ParticipationReason[]).map((k) => <li key={k}>{t(`how.${k}`, { count: PARTICIPATION[k].points, cap: PARTICIPATION[k].perDay })}</li>)}
               <li>{t('how.levels', { a: LEVELS[0].points, b: LEVELS[1].points, c: LEVELS[2].points })}</li>
+              {LEVELS.map((l) => <li key={l.id}>{t('how.reward', { level: t(`levels.${l.id}`), count: l.months, tier: t(`tiers.${l.tier}`) })}</li>)}
+              <li>{t('how.earned', { count: MAX_FREE_MONTHS })}</li>
             </ul>
           </details>
           {data.recent.length > 0 && (
@@ -88,5 +105,5 @@ function rewardLine(t: (k: string, o?: Record<string, unknown>) => string, r: Bu
   const level = t(`levels.${r.level}`);
   if (r.kind === 'badge') return t('Card.reward.badge', { level });
   if (r.kind === 'perks') return t('Card.reward.perks', { level, perks: r.detail.split(',').filter(Boolean).map((p) => t(`perks.${p}`)).join(', ') });
-  return t(`Card.reward.free_${r.status}`, { level, count: Number(r.detail) || 0 });
+  return t(`Card.reward.free_${r.status}`, { level, count: r.months ?? 0, tier: r.tier ? t(`tiers.${r.tier}`) : '' });
 }

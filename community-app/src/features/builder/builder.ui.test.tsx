@@ -8,7 +8,7 @@ import { routes } from '@/app/router';
 import { adminStore } from '@/core/api/adminStore';
 import { buildViewer } from '@/core/api/mockApi';
 import { useSession } from '@/core/auth/session';
-import { adjustPoints, demoBuilderAudit, demoBuilderNotes, getBuilderBoard, getMyScorecard, getTopBuilders, levelFor, resetDemoBuilder } from '@/core/builder';
+import { adjustPoints, builderParticipated, demoBuilderAudit, PARTICIPATION, demoBuilderNotes, getBuilderBoard, getMyScorecard, getTopBuilders, levelFor, resetDemoBuilder } from '@/core/builder';
 import { fileBugV2, fileIdea, listIdeas, listTeamBugs, resetDemoFeedback, setIdeaStatus, triageBug, voteIdea } from '@/core/feedback';
 import { useLayoutStore } from '@/core/layout';
 
@@ -102,6 +102,37 @@ describe('the scorecard in Settings', () => {
   });
 });
 
+describe('taking part', () => {
+  it('posts, helping others and RSVPs earn points within a cap per day; taking part back takes the points back', async () => {
+    adminStore.replaceModules(ALL);
+    for (let i = 0; i < 4; i += 1) builderParticipated(MAYA, 'post', `p-${i}`);
+    builderParticipated(MAYA, 'helping', 'c-1');
+    builderParticipated(MAYA, 'event_going', 'e-1');
+    builderParticipated(MAYA, 'event_going', 'e-1');
+    let card = (await getMyScorecard(maya()))!;
+    expect(card.participation).toEqual({ post: PARTICIPATION.post.perDay, helping: 1, best_answer: 0, event_going: 1, event_attended: 0 });
+    expect(card.points).toBe(PARTICIPATION.post.perDay * PARTICIPATION.post.points + PARTICIPATION.helping.points + PARTICIPATION.event_going.points);
+    builderParticipated(MAYA, 'event_going', 'e-1', false);
+    card = (await getMyScorecard(maya()))!;
+    expect(card.participation.event_going).toBe(0);
+    expect(demoBuilderNotes().some((n) => n.kind === 'builder_points')).toBe(false);
+  });
+
+  it('the scorecard shows taking part and the months earned so far', { timeout: 20000 }, async () => {
+    adminStore.replaceModules(ALL);
+    builderParticipated(MAYA, 'post', 'p-1');
+    renderAt('/settings', 'member');
+    const heading = await screen.findByRole('heading', { name: 'Beta Builder points' }, W);
+    const card = heading.closest('section')!;
+    expect(await within(card).findByRole('heading', { name: 'Taking part' }, W)).toBeInTheDocument();
+    expect(within(card).getByText('0 of 12 months of free membership earned so far.')).toBeInTheDocument();
+  });
+
+  it('off: nothing is recorded', async () => {
+    expect(builderParticipated(MAYA, 'post', 'p-9')).toBe(0);
+  });
+});
+
 describe('the Super Admin panel', () => {
   it('adjusting needs a reason; free time waits for approval and is audited', { timeout: 30000 }, async () => {
     adminStore.replaceModules(ALL);
@@ -116,11 +147,14 @@ describe('the Super Admin panel', () => {
     await user.type(within(form).getByLabelText('Reason (required)'), 'Found the sign-in bug at the meetup');
     await user.click(within(form).getByRole('button', { name: 'Adjust' }));
     await waitFor(() => expect(demoBuilderAudit().map((a) => a.action)).toContain('builder_adjust'));
-    const approve = await screen.findByRole('button', { name: 'Approve free time for Maya Okafor' }, W);
+    // Each level is N months of a paid tier, pending: 1 month of Emerging Storyteller, then 3 months of Talent.
+    expect(await screen.findByRole('button', { name: 'Approve 1 month of Emerging Storyteller for Maya Okafor' }, W)).toBeInTheDocument();
+    const approve = await screen.findByRole('button', { name: 'Approve 3 months of Talent for Maya Okafor' }, W);
     await user.click(approve);
     await waitFor(() => expect(demoBuilderAudit().map((a) => a.action)).toContain('builder_reward_approve'));
-    expect((await getBuilderBoard(joseph()))!.pending).toHaveLength(0);
-    expect((await getMyScorecard(maya()))!.rewards.find((r) => r.kind === 'free_time')?.status).toBe('approved');
+    expect((await getBuilderBoard(joseph()))!.pending.map((p) => [p.tier, p.months])).toEqual([['storyteller', 1]]);
+    expect((await getMyScorecard(maya()))!.rewards.find((r) => r.kind === 'free_time' && r.tier === 'talent')?.status).toBe('approved');
+    expect((await getMyScorecard(maya()))!.freeMonths).toBe(4);
   });
 
   it('the triage page offers the helpful tick only while points are on', { timeout: 25000 }, async () => {

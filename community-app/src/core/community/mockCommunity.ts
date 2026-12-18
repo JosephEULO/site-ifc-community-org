@@ -9,6 +9,7 @@
  * The few listings, resources and RSVPs already here are sample data. Saved to this browser only; no email is sent.
  */
 import { t } from '@/core/i18n';
+import { builderParticipated } from '../builder/mockBuilder';
 import { store } from '../api/store';
 import { postStore } from '../api/postStore';
 import { eventStore } from '../api/eventStore';
@@ -242,6 +243,7 @@ export function setRsvp(claimed: Viewer, eventId: string, wanted: 'going' | 'int
   if (wanted === null) {
     set({ rsvps: { ...state.rsvps, [eventId]: list } });
     if (before?.status === 'going') promoteWaitlist(eventId);
+    builderParticipated(me, 'event_going', eventId, false);
     return ok(null);
   }
   if (reg.registrationRequired && wanted === 'interested') return fail('This workshop needs a sign-up, not an “interested”.');
@@ -252,6 +254,7 @@ export function setRsvp(claimed: Viewer, eventId: string, wanted: 'going' | 'int
   const at = before && before.status === status ? before.at : now();
   set({ rsvps: { ...state.rsvps, [eventId]: [...list, { memberId: me, status, at }] } });
   if (before?.status === 'going' && status !== 'going') promoteWaitlist(eventId);
+  builderParticipated(me, 'event_going', eventId, status === 'going');
   return ok(status);
 }
 

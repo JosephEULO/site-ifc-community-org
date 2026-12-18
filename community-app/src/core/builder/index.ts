@@ -10,7 +10,7 @@ import * as mock from './mockBuilder';
 import * as live from './supabaseBuilder';
 
 export * from './types';
-export { resetDemoBuilder, demoBuilderAudit, demoBuilderNotes } from './mockBuilder';
+export { resetDemoBuilder, demoBuilderAudit, demoBuilderNotes, builderParticipated } from './mockBuilder';
 
 const api = chooseBackend({
   getMyScorecard: mock.getMyScorecard, setHideFromTop: mock.setHideFromTop, getTopBuilders: mock.getTopBuilders,

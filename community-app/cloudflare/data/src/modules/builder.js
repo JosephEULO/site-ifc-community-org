@@ -1,14 +1,21 @@
 // Beta Builder scorecard (owner, Dec 2026: "They need to earn their reward"; migrations/0056_beta_builder_scorecard.sql).
 // Switch beta_builder_scorecard, off to start; a missing row reads as off. While it is off nothing is recorded.
 //
-// Points come only from feedback the team has reviewed, through a ledger: each entry is whose, what for (a bug report,
+// Points come from feedback the team has reviewed and from taking part in the community, through a ledger: each entry is whose, what for (a bug report,
 // an idea, or a Super Admin adjustment), the reason, the points, who caused it and when. Entries are reversed, never
 // deleted, so the history stays auditable. The rules (POINTS) and the daily cap are constants here, as the levels and
 // the rewards for each level (LEVELS) are.
 //
-// Rewards at each level: a badge in the existing badges system (member_badges), perks/access flags, and, from Beta
-// Builder up, free membership time. Free time is ONLY a pending reward: the Super Admin approves or declines it (audited)
-// and applies it by hand; nothing here touches billing or Stripe.
+// Participation (owner, Dec 2026: taking part is "required, rewarded and expected"): posts, comments on other members'
+// posts, best answers, event RSVPs and check-ins (PARTICIPATION), each with its own cap per day of activity. These are
+// read back from the community's own tables (syncParticipation) when a member opens their scorecard and once a day for
+// everyone active lately, so nothing in the posting or events code has to change. Points for something hidden, trashed
+// or no longer true (an RSVP changed from Going) are reversed on the next sync.
+//
+// Rewards at each level: a badge in the existing badges system (member_badges), perks/access flags, and N months of a
+// paid tier (owner: paid access, Studio included, is earned, never given at the start), at most MAX_FREE_MONTHS in all
+// per member. Free time is ONLY a pending reward: the Super Admin approves or declines it (audited) and applies it by
+// hand; nothing here touches billing or Stripe.
 import { member, superAdmin } from '../policies.js';
 import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
@@ -28,17 +35,35 @@ export const POINTS = Object.freeze({
 });
 /** At most this many upvote points per idea. */
 export const UPVOTE_CAP = 10;
-/** At most this many points a day (UTC) from feedback; Super Admin adjustments don't count toward it. */
+/** At most this many points a day (UTC) from feedback (bug reports and ideas); participation and adjustments have their own rules. */
 export const DAILY_CAP = 50;
+
+/** Points for taking part, and the most entries of each kind that count for one day of activity (UTC). */
+export const PARTICIPATION = Object.freeze({
+  post: { points: 2, perDay: 3 }, // a post of your own
+  helping: { points: 1, perDay: 5 }, // a comment on another member's post
+  best_answer: { points: 5, perDay: 2 }, // your comment chosen as the best answer to another member's question
+  event_going: { points: 1, perDay: 2 }, // an RSVP of Going to an event
+  event_attended: { points: 5, perDay: 2 }, // a check-in at an event
+});
+/** Participation is read back over this many days; older activity is never newly counted. */
+export const PARTICIPATION_LOOKBACK_DAYS = 30;
+/** The most free membership time one member can earn, in months, across every level. */
+export const MAX_FREE_MONTHS = 12;
 /** An idea counts as reviewed once the team gives it any of these statuses. */
 const REVIEWED = new Set(['under_review', 'planned', 'building', 'done']);
 
-/** The levels and what each one brings. Perks are flags the app shows; free time is a pending reward in days. */
+/**
+ * The levels and what each one brings. Perks are flags the app shows; the reward is N months of a paid tier (tier ids as
+ * in src/core/membership/tiers.ts), pending until the Super Admin decides. Placeholder lengths (1 + 3 + 8 = 12 months)
+ * until the owner confirms them.
+ */
 export const LEVELS = Object.freeze([
-  { id: 'beta_tester', points: 25, perks: ['early_access'], freeDays: 0 },
-  { id: 'beta_builder', points: 100, perks: ['early_access', 'builder_circle'], freeDays: 30 },
-  { id: 'founding_builder', points: 250, perks: ['early_access', 'builder_circle', 'roadmap_call'], freeDays: 90 },
+  { id: 'beta_tester', points: 25, perks: ['early_access'], tier: 'storyteller', months: 1 },
+  { id: 'beta_builder', points: 100, perks: ['early_access', 'builder_circle'], tier: 'talent', months: 3 },
+  { id: 'founding_builder', points: 250, perks: ['early_access', 'builder_circle', 'roadmap_call'], tier: 'studio', months: 8 },
 ]);
+const FEEDBACK_KINDS = "('bug', 'idea')";
 export const levelFor = (points) => [...LEVELS].reverse().find((l) => points >= l.points)?.id ?? null;
 
 const refused = (message, status = 400) => json({ error: 'refused', errors: [message] }, status);
@@ -58,10 +83,10 @@ export async function totalOf(env, profileId) {
   return (await env.DB.prepare('select coalesce(sum(points), 0) as n from builder_points where profile_id = ?1 and reversed_at is null').bind(profileId).first()).n;
 }
 
-/** Today's points from feedback (not adjustments), for the daily cap. */
+/** Today's points from feedback (bug reports and ideas only), for the daily cap. */
 async function todayOf(env, profileId) {
   const day = nowIso().slice(0, 10);
-  return (await env.DB.prepare("select coalesce(sum(points), 0) as n from builder_points where profile_id = ?1 and reversed_at is null and source_kind <> 'adjust' and substr(created_at, 1, 10) = ?2")
+  return (await env.DB.prepare(`select coalesce(sum(points), 0) as n from builder_points where profile_id = ?1 and reversed_at is null and source_kind in ${FEEDBACK_KINDS} and substr(created_at, 1, 10) = ?2`)
     .bind(profileId, day).first()).n;
 }
 
@@ -78,8 +103,9 @@ async function award(env, { profileId, kind, sourceId, reason, by }) {
   const room = DAILY_CAP - (await todayOf(env, profileId));
   const points = Math.min(POINTS[reason], Math.max(0, room));
   if (points <= 0) return 0;
-  await env.DB.prepare('insert into builder_points (id, profile_id, source_kind, source_id, reason, points, created_by, created_at) values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)')
-    .bind(crypto.randomUUID(), profileId, kind, sourceId, reason, points, by ?? null, nowIso()).run();
+  const at = nowIso();
+  await env.DB.prepare('insert into builder_points (id, profile_id, source_kind, source_id, reason, points, created_by, created_at, earned_on) values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)')
+    .bind(crypto.randomUUID(), profileId, kind, sourceId, reason, points, by ?? null, at, at.slice(0, 10)).run();
   await afterPoints(env, profileId, by, reason);
   return points;
 }
@@ -92,26 +118,110 @@ async function reverse(env, kind, sourceId, by, note, reasons = null) {
   void note;
 }
 
+/** Months of free membership already earned (pending or approved; declined ones don't count toward the cap). */
+async function monthsUsed(env, profileId) {
+  return (await env.DB.prepare("select coalesce(sum(months), 0) as n from builder_rewards where profile_id = ?1 and kind = 'free_time' and status <> 'declined'").bind(profileId).first()).n;
+}
+
 /**
- * After points are earned: tell the member, and give every level the total now reaches (kept once given, even if points
- * are reversed later, like every badge). A badge, perk flags, and free time as a pending reward for the Super Admin.
+ * After points are earned: tell the member (unless told = false, as for participation, which would be daily), and give
+ * every level the total now reaches (kept once given, even if points are reversed later, like every badge). A badge,
+ * perk flags, and N months of a paid tier as a pending reward for the Super Admin, never past MAX_FREE_MONTHS in all.
  */
-async function afterPoints(env, profileId, by, reason) {
+async function afterPoints(env, profileId, by, reason, told = true) {
   const total = await totalOf(env, profileId);
   const at = nowIso();
-  const statements = [...notifyStatements(env, profileId, 'builder_points', by ?? null, { detail: reason, link: '/settings#builder' })];
+  const statements = told ? [...notifyStatements(env, profileId, 'builder_points', by ?? null, { detail: reason, link: '/settings#builder' })] : [];
+  let used = await monthsUsed(env, profileId);
   for (const lvl of LEVELS.filter((l) => total >= l.points)) {
     const has = await env.DB.prepare("select 1 from builder_rewards where profile_id = ?1 and level = ?2 and kind = 'badge'").bind(profileId, lvl.id).first();
     if (has) continue;
+    const months = Math.min(lvl.months, Math.max(0, MAX_FREE_MONTHS - used));
+    used += months;
     statements.push(
       env.DB.prepare("insert or ignore into builder_rewards (id, profile_id, level, kind, detail, status, created_at) values (?1, ?2, ?3, 'badge', ?3, 'granted', ?4)").bind(crypto.randomUUID(), profileId, lvl.id, at),
       env.DB.prepare('insert into member_badges (profile_id, badge, earned_at) values (?1, ?2, ?3) on conflict (profile_id, badge) do nothing').bind(profileId, lvl.id, at),
       env.DB.prepare("insert or ignore into builder_rewards (id, profile_id, level, kind, detail, status, created_at) values (?1, ?2, ?3, 'perks', ?4, 'granted', ?5)").bind(crypto.randomUUID(), profileId, lvl.id, lvl.perks.join(','), at),
-      ...(lvl.freeDays > 0 ? [env.DB.prepare("insert or ignore into builder_rewards (id, profile_id, level, kind, detail, status, created_at) values (?1, ?2, ?3, 'free_time', ?4, 'pending', ?5)").bind(crypto.randomUUID(), profileId, lvl.id, String(lvl.freeDays), at)] : []),
+      ...(months > 0 ? [env.DB.prepare("insert or ignore into builder_rewards (id, profile_id, level, kind, detail, tier, months, status, created_at) values (?1, ?2, ?3, 'free_time', '', ?4, ?5, 'pending', ?6)")
+        .bind(crypto.randomUUID(), profileId, lvl.id, lvl.tier, months, at)] : []),
       ...notifyStatements(env, profileId, 'builder_level', null, { detail: lvl.id, link: '/settings#builder' }),
     );
   }
-  await env.DB.batch(statements);
+  if (statements.length) await env.DB.batch(statements);
+}
+
+// Participation ----------------------------------------------------------------------------------------------------
+
+/**
+ * What counts, per reason: the source kind in the ledger, and the SQL for the member's items that count now (id, at).
+ * ?1 is the member. Each query returns only items that still count, so the same query finds new points and the points
+ * to take back.
+ */
+const SOURCES = Object.freeze({
+  post: { kind: 'post', sql: `select p.id, p.created_at as at from posts p where p.author_id = ?1 and p.hidden_at is null and p.trashed_at is null` },
+  helping: { kind: 'comment', sql: `select c.id, c.created_at as at from comments c join posts p on p.id = c.post_id
+    where c.author_id = ?1 and p.author_id <> ?1 and c.hidden_at is null and c.trashed_at is null and p.hidden_at is null and p.trashed_at is null` },
+  best_answer: { kind: 'comment', sql: `select c.id, c.created_at as at from posts p join comments c on c.id = p.best_answer_id
+    where c.author_id = ?1 and p.author_id <> ?1 and c.hidden_at is null and c.trashed_at is null and p.hidden_at is null and p.trashed_at is null` },
+  event_going: { kind: 'event', sql: `select r.event_id as id, r.created_at as at from event_rsvps r join events e on e.id = r.event_id
+    where r.profile_id = ?1 and r.status = 'going' and e.status <> 'cancelled' and e.trashed_at is null` },
+  event_attended: { kind: 'event', sql: `select k.event_id as id, k.checked_in_at as at from event_checkins k join events e on e.id = k.event_id
+    where k.profile_id = ?1 and e.trashed_at is null` },
+});
+/** Reversed because the item no longer counts (not by a person): these can be earned again if it counts again. */
+const NO_LONGER = 'No longer counts';
+
+/**
+ * Brings one member's participation points in line with what they did: takes back points for items that no longer
+ * count, and adds points for new items from the last PARTICIPATION_LOOKBACK_DAYS within each reason's cap per day.
+ * An entry the Super Admin reversed by hand is never given again. Returns the points added.
+ */
+export async function syncParticipation(env, profileId, at = new Date()) {
+  if (!(await scorecardOn(env)) || !(await countsAsPerson(env, profileId))) return 0;
+  const now = at.toISOString();
+  const since = new Date(at.getTime() - PARTICIPATION_LOOKBACK_DAYS * 86400000).toISOString();
+  await env.DB.batch(Object.entries(SOURCES).map(([reason, s]) => env.DB.prepare(`update builder_points set reversed_at = ?2, reverse_note = '${NO_LONGER}'
+    where profile_id = ?1 and reason = '${reason}' and reversed_at is null and source_id not in (select id from (${s.sql}))`).bind(profileId, now)));
+  const { results: days } = await env.DB.prepare(`select reason, earned_on, count(*) as n from builder_points where profile_id = ?1 and reversed_at is null
+    and reason in (${Object.keys(SOURCES).map((r) => `'${r}'`).join(', ')}) and earned_on >= ?2 group by reason, earned_on`).bind(profileId, since.slice(0, 10)).all();
+  const used = new Map(days.map((d) => [`${d.reason}|${d.earned_on}`, d.n]));
+  const inserts = [];
+  let added = 0;
+  for (const [reason, s] of Object.entries(SOURCES)) {
+    const { results } = await env.DB.prepare(`select x.id, x.at from (${s.sql}) x where x.at >= ?2 and not exists (select 1 from builder_points b
+        where b.source_kind = '${s.kind}' and b.source_id = x.id and b.reason = '${reason}' and (b.reversed_at is null or b.reverse_note is not '${NO_LONGER}'))
+      order by x.at limit 500`).bind(profileId, since).all();
+    for (const item of results) {
+      const day = String(item.at).slice(0, 10);
+      const key = `${reason}|${day}`;
+      if ((used.get(key) ?? 0) >= PARTICIPATION[reason].perDay) continue;
+      used.set(key, (used.get(key) ?? 0) + 1);
+      added += PARTICIPATION[reason].points;
+      inserts.push(env.DB.prepare('insert or ignore into builder_points (id, profile_id, source_kind, source_id, reason, points, created_at, earned_on) values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)')
+        .bind(crypto.randomUUID(), profileId, s.kind, item.id, reason, PARTICIPATION[reason].points, now, day));
+    }
+  }
+  if (inserts.length) {
+    await env.DB.batch(inserts);
+    await afterPoints(env, profileId, null, 'participation', false);
+  }
+  return added;
+}
+
+/**
+ * The daily job (cron '0 9 * * *', job builder-participation): syncs everyone who posted, commented, RSVPed or checked
+ * in over the last two days, up to 500 members a run. Nothing while the switch is off. Answers counts only.
+ */
+export async function runParticipationSync(env, at = new Date()) {
+  if (!(await scorecardOn(env))) return { status: 200, body: { on: false, members: 0, points: 0 } };
+  const since = new Date(at.getTime() - 2 * 86400000).toISOString();
+  const { results } = await env.DB.prepare(`select id from (
+      select author_id as id from posts where created_at >= ?1 union select author_id from comments where created_at >= ?1
+      union select profile_id from event_rsvps where updated_at >= ?1 union select profile_id from event_checkins where checked_in_at >= ?1
+    ) limit 500`).bind(since).all();
+  let points = 0;
+  for (const r of results) points += await syncParticipation(env, r.id, at);
+  return { status: 200, body: { on: true, members: results.length, points } };
 }
 
 // Hooks from feedback.js -------------------------------------------------------------------------------------------
@@ -160,6 +270,7 @@ export async function ideaChanged(env, ideaId, by) {
 async function myScorecard({ env, actor }) {
   if (!(await scorecardOn(env))) return json(null);
   const me = actor.id;
+  if (!actor.viewAs) await syncParticipation(env, me);
   const points = await totalOf(env, me);
   const level = levelFor(points);
   const next = LEVELS.find((l) => l.points > points) ?? null;
@@ -169,13 +280,17 @@ async function myScorecard({ env, actor }) {
       (select count(*) from bug_reports where reporter_id = ?1 and status = 'fixed') as fixed,
       (select count(*) from feature_suggestions where author_id = ?1 and status in ('planned', 'building', 'done') and coalesce(triage, '') not in ('spam', 'duplicate')) as ideas_planned,
       (select count(*) from feature_suggestions where author_id = ?1 and status = 'done' and coalesce(triage, '') not in ('spam', 'duplicate')) as ideas_built`).bind(me).first();
-  const { results: rewards } = await env.DB.prepare('select id, level, kind, detail, status, created_at, decided_at from builder_rewards where profile_id = ?1 order by created_at').bind(me).all();
+  const { results: taking } = await env.DB.prepare(`select reason, count(*) as n, sum(points) as points from builder_points where profile_id = ?1 and reversed_at is null
+    and reason in (${Object.keys(PARTICIPATION).map((r) => `'${r}'`).join(', ')}) group by reason`).bind(me).all();
+  const participation = Object.fromEntries(Object.keys(PARTICIPATION).map((r) => [r, taking.find((x) => x.reason === r)?.n ?? 0]));
+  const { results: rewards } = await env.DB.prepare('select id, level, kind, detail, tier, months, status, created_at, decided_at from builder_rewards where profile_id = ?1 order by created_at').bind(me).all();
   const { results: recent } = await env.DB.prepare('select reason, points, created_at, reversed_at from builder_points where profile_id = ?1 order by created_at desc limit 20').bind(me).all();
   const prefs = await env.DB.prepare('select hide_from_top from builder_prefs where profile_id = ?1').bind(me).first();
   return json({
     points, level, next_level: next?.id ?? null, to_next: next ? next.points - points : 0,
     counts: { reports_sent: c.reports_sent, confirmed: c.confirmed, fixed: c.fixed, ideas_planned: c.ideas_planned, ideas_built: c.ideas_built },
-    rewards, recent, hide_from_top: prefs?.hide_from_top === 1, levels: LEVELS.map((l) => ({ id: l.id, points: l.points, perks: l.perks, free_days: l.freeDays })),
+    participation, participation_points: taking.reduce((n, x) => n + x.points, 0), free_months: await monthsUsed(env, me), max_free_months: MAX_FREE_MONTHS,
+    rewards, recent, hide_from_top: prefs?.hide_from_top === 1, levels: LEVELS.map((l) => ({ id: l.id, points: l.points, perks: l.perks, tier: l.tier, months: l.months })),
   });
 }
 
@@ -208,12 +323,12 @@ async function adminBoard({ env }) {
   const { results: board } = await env.DB.prepare(`select b.profile_id, p.display_name, sum(case when b.reversed_at is null then b.points else 0 end) as points,
       exists (select 1 from builder_prefs x where x.profile_id = b.profile_id and x.hide_from_top = 1) as hidden
     from builder_points b join profiles p on p.id = b.profile_id group by b.profile_id order by points desc limit 200`).all();
-  const { results: pending } = await env.DB.prepare(`select r.id, r.profile_id, p.display_name, r.level, r.kind, r.detail, r.created_at from builder_rewards r
+  const { results: pending } = await env.DB.prepare(`select r.id, r.profile_id, p.display_name, r.level, r.kind, r.detail, r.tier, r.months, r.created_at from builder_rewards r
     join profiles p on p.id = r.profile_id where r.status = 'pending' order by r.created_at limit 200`).all();
   return json({
     on: await scorecardOn(env),
     board: board.map((r) => ({ profile_id: r.profile_id, name: r.display_name, points: r.points, level: levelFor(r.points), hidden: r.hidden === 1 })),
-    pending: pending.map((r) => ({ id: r.id, profile_id: r.profile_id, name: r.display_name, level: r.level, kind: r.kind, detail: r.detail, created_at: r.created_at })),
+    pending: pending.map((r) => ({ id: r.id, profile_id: r.profile_id, name: r.display_name, level: r.level, kind: r.kind, detail: r.detail, tier: r.tier, months: r.months, created_at: r.created_at })),
   });
 }
 
@@ -282,7 +397,7 @@ async function decideReward({ env, actor, request, params }) {
   await env.DB.batch([
     env.DB.prepare("update builder_rewards set status = ?2, decided_by = ?3, decided_at = ?4, decision_note = ?5 where id = ?1 and status = 'pending'").bind(r.id, status, actor.id, at, note),
     auditStatement(env, actor.id, 'members', `Beta Builder reward ${status}`, { kind: 'builder_reward', target: r.profile_id, action: `builder_reward_${b.decision}`,
-      before: { reward: r.id, level: r.level, kind: r.kind, detail: r.detail, status: r.status }, after: { status, note } }),
+      before: { reward: r.id, level: r.level, kind: r.kind, tier: r.tier, months: r.months, status: r.status }, after: { status, note } }),
     ...notifyStatements(env, r.profile_id, 'builder_reward', actor.id, { detail: status, link: '/settings#builder' }),
   ]);
   return json({ id: r.id, status });
