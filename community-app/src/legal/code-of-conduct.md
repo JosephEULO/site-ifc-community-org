@@ -14,7 +14,7 @@ The Indie Film Collective was built on a simple belief: independent filmmaking s
 ## What we stand for
 
 - **Kindness.** Everyone here is a person first and a credit second.
-- **Collaboration.** We lift each other's work. Nobody makes a film alone.
+- **Collaboration.** We lift each other's work, because your win is our win.
 - **Fairness.** Clear agreements, honest credit, and people get paid what they were promised.
 - **Emotional honesty.** Creative work is personal. We give feedback with care and receive it with grace.
 
