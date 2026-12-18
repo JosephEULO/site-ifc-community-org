@@ -9,6 +9,6 @@
   copy_invite_link, fiscal_sponsorship, founding_member_badge, green_rooms, invite_page_welcome,
   invite_request_credit, invite_to_front_signup, newsletter, posthog, push_notifications,
   realtime_video, turnstile, web_analytics.
-- `demo_content` is on; the owner should decide before beta starts.
+- `demo_content` stays on (owner decision) so testers can see how features look with content.
 
 The live version of this list will become the **To test** tab in the Beta HQ.

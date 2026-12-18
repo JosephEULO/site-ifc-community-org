@@ -35,14 +35,53 @@ The community comes first. Testing is **optional, encouraged and rewarded**.
 
 ### Membership steps (testing only)
 
-| Beta points | Founding Member | Beta Tester |
-|---|---|---|
-| 50 | [X] months | [X] months |
-| 150 | [X] months | [X] months |
-| 300 | [X] months | [X] months |
-| 500 | 12 months (max) | 6 months (max) |
+✅ One free month per step: **12 steps for Founding Members, 6 for Beta Testers.**
+Point thresholds are **proposed, not approved**. Both start from the same table; Beta Testers stop at step 6.
 
-Suggested, not approved: Founding 1 / 3 / 6 / 12, Beta 1 / 2 / 4 / 6. Point values per action are placeholders.
+| Step | Beta points | Founding | Beta |
+|---|---|---|---|
+| 1 | 25 | 1 month | 1 month |
+| 2 | 60 | 2 | 2 |
+| 3 | 100 | 3 | 3 |
+| 4 | 150 | 4 | 4 |
+| 5 | 200 | 5 | 5 |
+| 6 | 260 | 6 | 6 (max) |
+| 7 | 320 | 7 | |
+| 8 | 390 | 8 | |
+| 9 | 460 | 9 | |
+| 10 | 540 | 10 | |
+| 11 | 620 | 11 | |
+| 12 | 700 | 12 (max) | |
+
+### Beta points per action (proposed)
+
+Points count only after the team confirms them.
+
+| Action | Points |
+|---|---|
+| To test item finished (works or problem found), per device | 2 |
+| Item nobody has tested yet | +2 |
+| Bug confirmed: minor / major / critical or security | 5 / 10 / 20 |
+| Clear steps, screenshot or video that let us reproduce it | +3 |
+| Duplicate of a bug already reported | 1 |
+| Fix checked ("✓ Works for me" on a fixed bug) | 2 |
+| Idea accepted / idea shipped | 5 / +5 |
+| Every To test item in a phase done on one device | +10 |
+
+To stop farming, To test points cap at 20 a day.
+
+### Multipliers (proposed)
+
+Multipliers raise **points, never months**, and the 12 and 6 month caps always hold.
+
+| Multiplier | When |
+|---|---|
+| ×2 Phase focus | testing the current phase's device (Desktop in January, Mobile Feb–Mar, Tablet Mar–Apr) |
+| ×2 Bug bash | weekends the team announces |
+| ×1.5 Streak | tested in every week of the phase so far |
+| ×2 Release candidate | Apr 5 to Apr 18 |
+
+Only the highest one applies to an action; they do not stack.
 
 ### Community levels (recognition only) ✅
 
@@ -87,6 +126,9 @@ Each gets a toggle in both Super Admin areas and starts **off**:
 
 ## Open decisions
 
-1. Free months for each Beta points step (table above)
-2. Point values per action
-3. Beta Members WhatsApp group link
+1. Approve the proposed point thresholds, points per action and multipliers
+
+## Decided
+
+- Beta Members WhatsApp group: "ifc | Beta Testers Group" (`{{WHATSAPP_BETA_URL}}`). It is the group earlier drafts used as the general group.
+- `demo_content` stays **on** so members can see how features work and look while testing.

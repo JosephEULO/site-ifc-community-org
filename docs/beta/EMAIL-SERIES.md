@@ -30,7 +30,7 @@ Each email now has its own file in [email-plan/](email-plan/README.md).
 
 - Founding emails use the private **Founding Members** group (`{{WHATSAPP_FOUNDING_URL}}`), with a
   QR code on desktop and a "please don't share or forward" note.
-- Beta emails will use a separate **Beta Members** group (link to come).
+- Beta emails use the **ifc | Beta Testers Group** (`{{WHATSAPP_BETA_URL}}`).
 - Links are never committed to this repo.
 
 ## Images (`cid:attN`)

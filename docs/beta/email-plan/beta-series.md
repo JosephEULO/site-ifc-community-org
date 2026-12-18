@@ -9,7 +9,7 @@ For people who sign up **from Jan 1, 2027**. Not written yet.
 
 Rules already decided:
 - Beta Testers wait for an invite and can earn **up to 6 months** (less than Founders).
-- Uses the **Beta Members** WhatsApp group (`{{WHATSAPP_BETA_URL}}`, link still needed), not the Founding group.
+- Uses the **Beta Members** WhatsApp group (`{{WHATSAPP_BETA_URL}}`, "ifc | Beta Testers Group"), not the Founding group.
 - Same design as the Founding emails.
 - Phase-start emails (Phase 2 Mobile Feb 1, Phase 3 Tablet Mar 15, Release candidate Apr 5) go to everyone in the program.
 
