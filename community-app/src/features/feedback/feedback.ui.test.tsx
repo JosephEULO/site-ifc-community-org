@@ -85,7 +85,7 @@ describe('Suggest a feature', () => {
   });
 
   it('on: Help links to it; a member posts an idea and can’t upvote their own', { timeout: 25000 }, async () => {
-    adminStore.replaceModules({ feature_suggestions: true, report_bug: true });
+    adminStore.replaceModules({ feature_suggestions: true, report_bug: true, bug_report_v2: true });
     const user = userEvent.setup();
     const router = renderAt('/help', 'member');
     const suggest = await screen.findByRole('link', { name: 'Suggest a feature' }, W);
