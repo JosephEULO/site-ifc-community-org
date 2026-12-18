@@ -9,6 +9,7 @@
 // select, since a D1 binding can't be made read only.
 import { moduleOn } from '../modules.js';
 import { cleanReferralCode } from './inviteFrontSignup.js';
+import { alertJoinRequests } from './inviteOnlyJoin.js';
 
 const WHY = ['find_collaborators', 'cast_or_crew', 'learn_and_grow', 'get_work_seen', 'find_paid_work', 'come_to_events'];
 const EMAIL = /^[a-z0-9._%+'-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/;
@@ -76,6 +77,7 @@ export async function syncFrontSiteSignups(env) {
   const state = await env.DB.prepare('select last_front_id from front_site_sync where id = 1').first();
   let after = Number(state?.last_front_id ?? 0);
   let copied = 0, skipped = 0;
+  const fresh = []; // the cards copied this run, for the Super Admins' notifications (invite_only_join)
   // The front site's referral_code column (its migration 0003) is read once it exists there; before that, cards come without.
   const cols = (await front.prepare("select name from pragma_table_info('onboarding_signups')").all()).results.map((r) => r.name);
   const withCode = cols.includes('referral_code');
@@ -99,8 +101,11 @@ export async function syncFrontSiteSignups(env) {
     stmts.push(env.DB.prepare('update front_site_sync set last_front_id = ?1 where id = 1').bind(last));
     const out = await env.DB.batch(stmts);
     copied += out.slice(0, -1).reduce((n, r) => n + (r.meta?.changes ?? 0), 0);
+    const kept = cards.filter(Boolean);
+    fresh.push(...kept.filter((_, i) => (out[i]?.meta?.changes ?? 0) > 0));
     after = last;
     if (results.length < PAGE) break;
   }
+  await alertJoinRequests(env, fresh);
   return { status: 200, body: { copied, skipped } };
 }

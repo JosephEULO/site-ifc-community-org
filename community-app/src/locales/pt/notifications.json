@@ -51,7 +51,7 @@
     "applicationShortlisted": "Sua candidatura foi pré-selecionada",
     "applicationHired": "Sua candidatura foi escolhida: você foi contratado",
     "applicationNotTaken": "Sua candidatura não foi selecionada desta vez",
-    "joinRequest": "{{who}} pediu para entrar no seu projeto",
+    "memberRequest": "{{who}} pediu para entrar no seu projeto",
     "joinAccepted": "{{who}} adicionou você à equipe do projeto",
     "joinDeclined": "{{who}} não adicionou você ao projeto desta vez",
     "filmFeedback": "{{who}} deixou um feedback sobre o seu filme",
@@ -87,6 +87,8 @@
       "producer": "{{who}} tornou você produtor de uma equipe.",
       "other": "Há novidades em uma das suas equipes."
     },
+    "joinRequest": "{{name}} pediu para entrar. Veja em Admin › Membros.",
+    "memberRequests": "{{count}} novos pedidos para entrar. Veja em Admin › Membros.",
     "chapterJoined": "Você entrou em {{chapter}}. Troque ou saia quando quiser.",
     "chapterCallProducer": "Seu capítulo procura um(a) Produtor(a) do capítulo: topa?",
     "chapterCallOthers": "Seu capítulo abriu os papéis de Produtor(a) de eventos, de divulgação e de desafios: topa?",

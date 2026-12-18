@@ -555,3 +555,14 @@ A module in the **You** group, with no parent. It starts **off**: in `MODULES_OF
 - **Super Admin routes:** `GET /admin/collective-plus/extras`, `POST /admin/collective-plus/extras` (Talent or Creator only; source `staff`, `reward` or `plan`) and `POST /admin/collective-plus/extras/:id/revoke`. Each change is audited (`collective_plus_extra_add`, `collective_plus_extra_revoke`). These routes stay open while the switch is off, so extras can be set up before launch. The Admin screen for them comes next.
 - **Before switching it on:** members whose only level is Filmmaker lose the Talent-only actions (an Actors & Crew listing, applying to casting calls) unless they are given a Talent extra.
 - **Tests:** `cloudflare/data/test/collective-plus.test.mjs`, `src/core/membership/collectivePlusNames.test.ts`, and the switch registration in `src/core/modules/welcomeModules.test.ts`.
+
+## Invite-only joining (`invite_only_join`)
+
+This switch is a feature of **Onboarding**, in the **Outreach** group, and it needs Onboarding on. It starts **off**: it is in `MODULES_OFF_BY_DEFAULT`, the catalog has `defaultOn: false`, and migration `0061_invite_only_join.sql` seeds it off. The owner's rule (Dec 18, 2026) is that new members are approved first, through one front door.
+
+- **The website's sign-up card is the only way in.** The Super Admin approves a request by pressing **Invite** in Admin › Members › Onboarding.
+- **Only invited people can make an account.** When someone joins on the Join page (email code, Google, Facebook or Apple), the account is made only if their email has a live invite: a card with status `invited` that hasn't expired. This holds even while Open join is off. Anyone else is refused with `invite_only` and asked to request an invite at theindiefilmcollective.org.
+- **Who isn't affected:** existing members sign in as before, and accounts the Super Admin makes in Admin are unaffected.
+- **Alerts:** each new request reaches every Super Admin's notifications as `member_request`, with the person's name, linking to Admin › Members. When more than 10 arrive at once (the website copy job), they get one line with the count instead (`member_requests`). A second card from the same email is treated as an update and sends no alert.
+- **When it's off:** Open join decides, as before. That's also the case when Onboarding is off.
+- **Tests:** `cloudflare/data/test/invite-only-join.test.mjs`, plus the switch registration in `src/core/modules/welcomeModules.test.ts`.

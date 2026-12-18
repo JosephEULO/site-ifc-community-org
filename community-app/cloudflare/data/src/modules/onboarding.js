@@ -8,6 +8,7 @@ import { sha256Hex } from '../actor.js';
 import { serviceModuleOn } from './services.js';
 import { cleanReferralCode } from './inviteFrontSignup.js';
 import { recordInviteRequestByEmail } from './inviteRequestCredit.js';
+import { alertJoinRequests } from './inviteOnlyJoin.js';
 
 const WHY = ['find_collaborators', 'cast_or_crew', 'learn_and_grow', 'get_work_seen', 'find_paid_work', 'come_to_events'];
 const EMAIL = /^[a-z0-9._%+'-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/;
@@ -75,6 +76,9 @@ export async function intakeCard(env, request, body) {
       card.state, card.city, card.work_link, card.why_joining, now, referral),
   ]);
   if (attempt.meta.changes === 1) {
+    // A new request (not an update of one already here) tells the Super Admins (invite_only_join).
+    const saved = await env.DB.prepare('select created_at from onboarding_signups where email = ?1').bind(card.email).first();
+    if (saved?.created_at === now) await alertJoinRequests(env, [card]);
     // invite_request_credit: a card with an invite code counts for its inviter as soon as it is here (whatever the switch).
     if (referral) await recordInviteRequestByEmail(env, card.email);
     return json({ result: 'ok' }); // never reveals whether the email was already there

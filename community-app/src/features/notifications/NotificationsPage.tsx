@@ -32,7 +32,7 @@ export function notificationText(n: AppNotification): string {
     case 'message': return t('message', { who });
     case 'application': return n.link?.startsWith('/jobs/') ? t('applicationJob', { who }) : t('applicationCasting', { who });
     case 'application_update': return n.detail === 'shortlisted' ? t('applicationShortlisted') : n.detail === 'hired' ? t('applicationHired') : t('applicationNotTaken');
-    case 'join_request': return t('joinRequest', { who });
+    case 'member_request': return t('memberRequest', { who });
     case 'join_answer': return n.detail === 'accepted' ? t('joinAccepted', { who }) : t('joinDeclined', { who });
     case 'film_feedback': return t('filmFeedback', { who });
     case 'film_review': return n.detail === 'listed' ? t('filmListed') : t('filmNotListed');
@@ -57,6 +57,9 @@ export function notificationText(n: AppNotification): string {
     case 'live_now': return n.space ? t('liveIn', { who, space: n.space.name }) : t('live', { who });
     // Independent Crews: one line per detail (approved, declined, invite, request, request_accepted, request_declined, invite_accepted, producer).
     case 'crew': return t(`crew.${n.detail && CREW_DETAILS.has(n.detail) ? n.detail : 'other'}`, { who });
+    // Invite-only joining: a new request on the website's sign-up card, for the Super Admins.
+    case 'member_request': return t('memberRequest', { name: n.detail ?? '' });
+    case 'member_requests': return t('memberRequests', { count: Number(n.detail) || 0 });
     case 'chapter_joined': return t('chapterJoined', { chapter: n.detail ?? '' });
     case 'chapter_call': return t(n.detail === 'producer' ? 'chapterCallProducer' : 'chapterCallOthers');
     // The monthly meetup (chapter_meetup_rhythm): a reminder a day before, to members going. Its detail is the event's title.
