@@ -127,11 +127,27 @@ comment thread on each, and a +2 bonus for items nobody has tested yet.
 Tabs: This phase, Most helpful, Top collaborators, Community builders, Bug hunters, All time.
 Members can **cheer** each other: one cheer per person per day, cheers earn no points.
 
+## Build plan
+
+Each step is its own pull request, behind its own switch (all off until the owner turns them on).
+
+| # | Build | Needs |
+|---|---|---|
+| 1 | **Beta points ledger**: confirmed actions, points per action, multipliers (highest only), 20-a-day To test cap, audit trail | — |
+| 2 | **Rewards engine**: 12 / 6 steps, effort bonus (+4 bonus steps, +1 every phase, +1 Tester of the Phase), 18 / 12 month caps, team approval before months are granted | 1 |
+| 3 | **Beta HQ › My scorecard**: points, current step, next step, months earned, active multiplier | 1, 2 |
+| 4 | **Beta HQ › To test**: assignments per phase and device, ✓ It works / ⚠ Found a problem / Skip, comments | 1 |
+| 5 | **Beta HQ › Leaderboard** with cheers (1 a day, no points) | 1 |
+| 6 | **`/changelog`** with credit (opt-out), comments, 👏, Works for me, Report as bug | 1 |
+| 7 | **`/beta`** public page | 2 |
+| 8 | **Super Admin**: confirm reports and set severity, name Tester of the Phase, announce bug bash weekends, approve rewards | 1, 2 |
+| 9 | **Emails**: Founding 1–7 and A–C rewritten, Beta B0–B7, phase-start emails (owner approves each before sending) | 2 |
+
 ## Switches to add (R-001)
 
 Each gets a toggle in both Super Admin areas and starts **off**:
 
-`beta_page`, `changelog`, `changelog_comments`, `beta_hq`, `beta_leaderboard`,
+`beta_points`, `beta_rewards`, `beta_page`, `changelog`, `changelog_comments`, `beta_hq`, `beta_leaderboard`,
 `beta_to_test`, `beta_to_test_comments`, `beta_leaderboard_cheers`
 
 ## Open decisions

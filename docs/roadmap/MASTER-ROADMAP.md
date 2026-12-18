@@ -39,3 +39,18 @@ flowchart LR
 Reuse the existing [DEV release and pilot work](https://github.com/JosephEULO/dev-ai-master-protocol/pull/2), reconcile the [template expansion](https://github.com/JosephEULO/dev-ai-master-protocol/pull/1) and align modular IFC requirements with the [MAES proposal](https://github.com/JosephEULO/dev-ai-master-protocol/pull/3). Use the [repository map and hosting audit](https://github.com/JosephEULO/dev-ai-master-protocol/pull/4) for source and environment evidence. Treat the [ClockBlocks draft pilot](https://github.com/JosephEULO/app-clock-blocks/pull/1) as DEV rollout evidence. Verify the final protocol pin, test results, independent review and owner authorization before distribution.
 
 IFC's invitation pilot already serves real users on staging-named infrastructure. Protect its app/API branches, data and media bindings. Verify separate development, staging and public-production boundaries, then rehearse backup restore, identity and media parity, partner integrations and rollback in isolation. Review that evidence before cutover or broad invitations. Plan read-only discovery and the architecture review while these gates are pending.
+
+## Beta program and public launch
+
+The owner-approved plan is in [docs/beta](../beta/README.md). Founding Members (sign up before Jan 1, 2027) and invited Beta Testers test the site in four phases; public launch targets Mon Apr 19, 2027.
+
+| Dates (target) | Phase | Ready before it starts |
+| --- | --- | --- |
+| by Dec 31, 2026 | Build | Beta points, steps and effort bonus; Beta HQ with To test and Leaderboard; `/beta` and `/changelog`; Founding emails 1–7 approved |
+| Jan 1 – Jan 31 | 1 Desktop | Beta Tester waitlist and emails B0–B1; phase-start email |
+| Feb 1 – Mar 14 | 2 Mobile | Mobile To test items; multipliers switched to Mobile |
+| Mar 15 – Apr 4 | 3 Tablet | Tablet To test items |
+| Apr 5 – Apr 18 | 4 Release candidate | No serious bug open for 2 weeks; rewards granted; End Credits list |
+| Apr 19 | Public launch | Launch email; beta switches retired or kept as the public changelog |
+
+A phase moves on only when no serious bug has been open for 2 weeks.

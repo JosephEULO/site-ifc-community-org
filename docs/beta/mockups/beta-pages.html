@@ -16,7 +16,7 @@ h2{font-size:20px;margin:34px 0 12px}.lead{color:#cfcfd3;max-width:680px;margin:
 .ph{background:var(--s);border:1px solid var(--l);border-radius:10px;padding:14px}.ph.cur{border-color:var(--g);box-shadow:0 0 0 1px var(--g) inset}
 .ph .n{font-size:12px;color:var(--m)}.ph b{display:block;font-size:16px;margin:2px 0 4px}.ph .d{font-size:13px;color:var(--m);margin-bottom:8px}
 .bar{height:6px;border-radius:4px;background:#26262b;margin-top:16px;overflow:hidden}.bar i{display:block;height:100%;width:9%;background:var(--g)}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.grid2{display:grid;grid-template-columns:2fr 1fr;gap:12px}.grid2>*,.grid3>*{min-width:0}.grid2.even{grid-template-columns:1fr 1fr}.pill{flex-wrap:wrap}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.grid2{display:grid;grid-template-columns:2fr 1fr;gap:12px}.grid2>*,.grid3>*{min-width:0}.grid2.even{grid-template-columns:1fr 1fr}.steps{border-collapse:separate;border-spacing:6px 0;width:100%}.steps td{background:var(--s);border:1px solid var(--l);border-radius:8px;text-align:center;padding:8px 4px;min-width:52px;white-space:nowrap}.steps td b{display:block;font-size:15px}.steps td span{font-size:11px;color:var(--m)}.steps td.capb{border-color:var(--bl);box-shadow:0 0 0 1px var(--bl) inset}.steps td.capf{border-color:var(--g);box-shadow:0 0 0 1px var(--g) inset}.pill{flex-wrap:wrap}
 .box{background:var(--s);border:1px solid var(--l);border-radius:10px;padding:16px}.box h3{margin:6px 0 4px;font-size:16px}.box p{margin:0;color:var(--m);font-size:14px}
 .ic{font-size:22px}
 table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;color:var(--m);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--l)}td{padding:9px 10px;border-bottom:1px solid #1e1e23}
@@ -63,8 +63,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;colo
 
 <h2>Who's testing</h2>
 <div class="grid3">
- <div class="box"><span class="pill" style="color:var(--g);border-color:var(--g)">Founding Members</span><h3>Signed up before Jan 1</h3><p>Invitation only. Shape the culture from day one. Testers can earn up to 12 months of membership.</p></div>
- <div class="box"><span class="pill" style="color:var(--bl);border-color:#2f4a6e">Beta Testers</span><h3>Signing up now</h3><p>Join the waitlist and we'll invite you in. Testers can earn up to 6 months of membership.</p></div>
+ <div class="box"><span class="pill" style="color:var(--g);border-color:var(--g)">Founding Members</span><h3>Signed up before Jan 1</h3><p>Invitation only. Shape the culture from day one. Testers can earn up to 12 months of membership, or 18 with the effort bonus.</p></div>
+ <div class="box"><span class="pill" style="color:var(--bl);border-color:#2f4a6e">Beta Testers</span><h3>Signing up now</h3><p>Join the waitlist and we'll invite you in. Testers can earn up to 6 months of membership, or 12 with the effort bonus.</p></div>
  <div class="box"><span class="pill">Everyone</span><h3>At public launch</h3><p>Open sign-up. Founding and Beta badges stay on profiles for good.</p></div>
 </div>
 
@@ -80,12 +80,13 @@ table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;colo
 <div class="box" style="border-color:var(--g)"><span class="pill" style="color:var(--g);border-color:var(--g)">🐞 Test the site · earns membership</span>
 <h3 style="margin-top:10px">Earn free months of membership</h3><p style="margin-bottom:8px">Optional, but it's the only way to earn membership time. Every confirmed report earns Beta points.</p>
 <table><tr><th>Do this</th><th>Beta points</th></tr>
-<tr><td>Bug: critical · major · minor</td><td>20 · 10 · 4</td></tr>
-<tr><td>Add a helpful screenshot</td><td>+3</td></tr>
-<tr><td>Bug in the current phase's device</td><td>+5</td></tr>
-<tr><td>Reproduce a bug on another device</td><td>2</td></tr>
+<tr><td>Finish a To test item (per device)</td><td>2 · +2 if nobody has tested it</td></tr>
+<tr><td>Bug: minor · major · critical</td><td>5 · 10 · 20</td></tr>
+<tr><td>Clear steps, screenshot or video</td><td>+3</td></tr>
+<tr><td>Bug someone already reported</td><td>1</td></tr>
 <tr><td>Confirm a fix works</td><td>2</td></tr>
-<tr><td>Feature idea added · ships</td><td>5 · +15</td></tr></table></div>
+<tr><td>Idea accepted · ships</td><td>5 · +5</td></tr>
+<tr><td>Every To test item in a phase, one device</td><td>+10</td></tr></table></div>
 <div class="box"><span class="pill">🎬 Be part of the community · earns recognition</span>
 <h3 style="margin-top:10px">Earn your community level and badges</h3><p style="margin-bottom:8px">This is what the beta is really about. It earns recognition, not membership time.</p>
 <table><tr><th>Do this</th><th>Counts toward</th></tr>
@@ -98,13 +99,25 @@ table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;colo
 </div>
 
 <h2>Membership rewards for testers</h2>
-<div class="tl tl4">
- <div class="ph"><div class="n">Beta points</div><b>50</b><div class="d">[X] month</div></div>
- <div class="ph"><div class="n">Beta points</div><b>150</b><div class="d">[X] months</div></div>
- <div class="ph"><div class="n">Beta points</div><b>300</b><div class="d">[X] months</div></div>
- <div class="ph cur"><div class="n">Beta points</div><b>500</b><div class="d">Maximum: 12 months (Founding) · 6 months (Beta)</div></div>
+<p style="margin:0 0 10px;color:var(--m)">Every step earns one free month. Founding Members can reach step 12, Beta Testers step 6.</p>
+<div style="overflow-x:auto"><table class="steps"><tr><td><b>25</b><span>1 mo</span></td><td><b>60</b><span>2 mo</span></td><td><b>100</b><span>3 mo</span></td><td><b>150</b><span>4 mo</span></td><td><b>200</b><span>5 mo</span></td><td class="capb"><b>260</b><span>6 mo</span></td><td><b>320</b><span>7 mo</span></td><td><b>390</b><span>8 mo</span></td><td><b>460</b><span>9 mo</span></td><td><b>540</b><span>10 mo</span></td><td><b>620</b><span>11 mo</span></td><td class="capf"><b>700</b><span>12 mo</span></td></tr></table></div>
+<p class="note" style="margin-top:6px"><span style="color:var(--bl)">■</span> Beta Tester max (6 months) · <span style="color:var(--g)">■</span> Founding max (12 months)</p>
+<div class="grid2 even" style="margin-top:16px">
+<div class="box" style="border-color:var(--g)"><span class="pill" style="color:var(--g);border-color:var(--g)">⭐ Effort bonus · up to 6 more months</span>
+<h3 style="margin-top:10px">Keep going after the cap</h3><p style="margin-bottom:8px">Founding Members can reach <b>18 months</b>, Beta Testers <b>12</b>.</p>
+<table><tr><th>How</th><th>Extra</th></tr>
+<tr><td>Every 100 Beta points past your cap</td><td>+1 month, up to +4</td></tr>
+<tr><td>Test in all four phases</td><td>+1 month</td></tr>
+<tr><td>Named Tester of the Phase</td><td>+1 month</td></tr></table></div>
+<div class="box"><span class="pill">⚡ Multipliers · boost your points</span>
+<h3 style="margin-top:10px">Test at the right time, earn more</h3><p style="margin-bottom:8px">Only the biggest one counts. Multipliers boost points, never months.</p>
+<table><tr><th>When</th><th>Boost</th></tr>
+<tr><td>Testing this phase's device</td><td>×2</td></tr>
+<tr><td>Announced bug bash weekends</td><td>×2</td></tr>
+<tr><td>Tested every week this phase</td><td>×1.5</td></tr>
+<tr><td>Release candidate, Apr 5–18</td><td>×2</td></tr></table></div>
 </div>
-<p class="note">Points count once our team confirms them. Only the first person to report a bug earns points for it. Reward months and thresholds are placeholders until confirmed.</p>
+<p class="note">Points count once our team confirms them. Only the first person to report a bug earns full points for it. Finished To test items count up to 20 points a day.</p>
 <h2>This week's Call Sheet</h2>
 <div class="box" style="border-color:var(--g)"><span class="eyebrow">Week 3 · Phase 1 Desktop</span><h3 style="font-size:18px">Post a Rough Cut and give notes on two others</h3><p>Then come to Thursday's online screening and say hi in the chat. Completing it earns +15 community points toward your community level.</p></div>
 
@@ -163,7 +176,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;colo
 <div class="grid3" style="margin-bottom:16px">
  <div class="box"><span class="eyebrow">This phase</span><h3>Phase 1 · Desktop</h3><p>6 of 10 assignments done</p><div class="bar"><i style="width:60%"></i></div></div>
  <div class="box"><span class="eyebrow">Your devices</span><h3>🖥️ Desktop · 📱 Mobile</h3><p>Change in your settings</p></div>
- <div class="box"><span class="eyebrow">Earned from assignments</span><h3 style="color:var(--g)">18 Beta points</h3><p>3 per assignment · more for confirmed bugs</p></div>
+ <div class="box"><span class="eyebrow">Earned from assignments</span><h3 style="color:var(--g)">18 Beta points</h3><p>2 per assignment · ×2 this phase · more for confirmed bugs</p></div>
 </div>
 <div class="tasks">
  <div class="task due"><div class="tt"><span class="pill live" style="font-size:11px">Due Sunday</span><span class="dev">Desktop</span><span class="pill" style="font-size:11px">Events</span></div>
