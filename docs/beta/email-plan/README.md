@@ -11,10 +11,10 @@ Real sends go through Brevo, which also records opens and clicks.
 | [1. Welcome home](01-welcome-home.md) | Day 0: when the member is invited in | ✅ Design approved |
 | [2. Your front door](02-your-front-door.md) | Day 2 | Drafted in the old design |
 | [3. Find your people](03-find-your-people.md) | Day 4 | Drafted in the old design |
-| [4. How to earn your year](04-how-to-earn-your-year.md) | Day 7 | ⚠️ Drafted in the old design |
+| [4. How to earn your year](04-how-to-earn-your-year.md) | Day 7 | ⚠️ Old design, rewrite needed |
 | [5. Show us your work](05-show-us-your-work.md) | Day 12 | Drafted in the old design |
 | [6. A note from Joseph](06-a-note-from-joseph.md) | Day 21 | Drafted in the old design |
-| [7. Beta begins: Phase 1, Desktop](07-beta-begins.md) | Jan 1, 2027 (sent to everyone) | ⚠️ **Rewrite needed |
+| [7. Beta begins: Phase 1, Desktop](07-beta-begins.md) | Jan 1, 2027 (sent to everyone) | ⚠️ Rewrite needed |
 | [A. You earned points](A-you-earned-points.md) | Triggered: when the team confirms a bug or plans an idea | Drafted in the old design |
 | [B. You reached a new level](B-new-level.md) | Triggered | Drafted in the old design |
 | [C. We miss you](C-we-miss-you.md) | Triggered: 7 days before an account is hibernated | Drafted in the old design |
