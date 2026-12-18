@@ -1,0 +1,56 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#0b0b0d;font-family:Inter,Helvetica,Arial,sans-serif;color:#f2f1ee;padding:24px}
+.card{width:660px;background:#121215;border:1px solid #2a2a30;border-radius:10px;padding:20px 22px;position:relative}
+h2{margin:0 0 14px;font-size:20px;font-weight:600}
+.new{position:absolute;right:22px;top:20px;border:1px solid #fcc01a;color:#fcc01a;font-size:11px;font-weight:700;letter-spacing:1px;padding:4px 9px;border-radius:3px}
+.row{display:flex;gap:14px;margin:0 0 10px;font-size:15px}.k{width:76px;color:#9a9aa0;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{background:#1d1d22;border:1px solid #2a2a30;border-radius:14px;padding:4px 11px;font-size:13px}
+.em{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ei{position:relative;width:34px;height:30px;border-radius:6px;background:#17171b;border:1px solid #2a2a30;display:flex;align-items:center;justify-content:center}
+.ei svg{width:16px;height:16px}
+.ei .n{position:absolute;top:-6px;right:-6px;min-width:15px;height:15px;border-radius:8px;font-size:9.5px;font-weight:700;display:flex;align-items:center;justify-content:center;color:#0b0b0d;padding:0 3px}
+.sep{width:1px;height:22px;background:#3a3a40;margin:0 6px}
+.hov{outline:2px solid #fcc01a;outline-offset:1px}
+.tip{position:absolute;left:-10px;top:40px;width:320px;background:#1c1c21;border:1px solid #3a3a40;border-radius:8px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.6);z-index:5;font-size:12.5px;color:#d0d0d4}
+.tip h4{margin:0 0 2px;font-size:13px;color:#fcc01a}.tip .sub{color:#8e8e94;margin:0 0 8px;font-size:11.5px}
+.tl{display:grid;grid-template-columns:14px 68px 1fr;gap:4px 6px}.tl b{color:#f2f1ee}
+.ok{color:#3ecf6e}.note{margin-top:8px;font-size:11px;color:#8e8e94;font-style:italic}
+.signed{font-size:13px;color:#8e8e94;margin:14px 0 16px}
+.btns{display:flex;gap:10px;align-items:center}.b1{background:#fcc01a;color:#0b0b0d;font-weight:600;border-radius:6px;padding:11px 22px}.b2{border:1px solid #555;border-radius:6px;padding:11px 22px}.b3{color:#9a9aa0;padding:11px 20px}
+.legend{width:660px;margin-top:14px;font-size:12px;color:#9a9aa0;display:flex;gap:14px;flex-wrap:wrap}
+.legend span{display:flex;align-items:center;gap:6px}.sw{width:16px;height:14px;border-radius:3px;border:2px solid}
+.key{width:660px;margin-top:8px;font-size:12px;color:#8e8e94}
+</style></head><body>
+<div class="card"><h2>Alex Rivera</h2><div class="new">MEMBER</div>
+<div class="row"><div class="k">Email</div><div>alex.rivera@example.com</div></div>
+<div class="row"><div class="k">Role</div><div>Editor</div></div>
+<div class="row"><div class="k">Location</div><div>Austin, Texas, US</div></div>
+<div class="row"><div class="k">Joining to</div><div class="chips"><span class="chip">Cast or crew a project</span><span class="chip">Come to events</span><span class="chip">Find collaborators</span></div></div>
+<div class="row"><div class="k">Emails</div><div class="em" id="em"></div></div>
+<div class="signed">Signed up Dec 1, 2026 · Invited Dec 3</div>
+<div style="height:170px"></div>
+<div class="btns"><span class="b1">Invite</span><span class="b2">Copy invite link</span><span class="b3">Remove</span></div>
+</div>
+<div class="legend">
+<span><i class="sw" style="border-color:#3a3a40;border-style:dashed"></i>Scheduled</span>
+<span><i class="sw" style="border-color:#8ab4f8"></i>Delivered</span>
+<span><i class="sw" style="border-color:#fcc01a"></i>Opened</span>
+<span><i class="sw" style="border-color:#3ecf6e"></i>Clicked</span>
+<span><i class="sw" style="border-color:#e5484d"></i>Bounced</span>
+<span style="color:#6a6a70">· not sent / skipped = dimmed</span></div>
+<div class="key">0 Sign-up · 1 Welcome home · 2 Front door · 3 Find your people · 4 Earn your year · 5 Show your work · 6 Note from Joseph · 7 Doors open &nbsp;|&nbsp; A Points · B New level · C We miss you</div>
+<script>
+const C={sched:'#3a3a40',del:'#8ab4f8',open:'#fcc01a',click:'#3ecf6e',bounce:'#e5484d',none:'#2a2a30'};
+const E=[['0','click'],['1','click'],['2','open'],['3','click',1],['4','del'],['5','sched'],['6','sched'],['7','sched'],'|',['A','open'],['B','none'],['C','none']];
+const env=c=>`<svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>`;
+const em=document.getElementById('em');
+for(const e of E){ if(e==='|'){em.insertAdjacentHTML('beforeend','<span class="sep"></span>');continue}
+ const [n,s,h]=e,c=C[s],dim=(s==='none');
+ em.insertAdjacentHTML('beforeend',`<div class="ei ${h?'hov':''}" style="border-color:${c};${s==='sched'?'border-style:dashed;':''}${dim?'opacity:.35':''}">${env(dim||s==='sched'?'#8e8e94':c)}<span class="n" style="background:${dim||s==='sched'?'#3a3a40':c};color:${dim||s==='sched'?'#d0d0d4':'#0b0b0d'}">${n}</span>${h?`<div class="tip"><h4>3 · Find your people</h4><div class="sub">Day 4 email</div><div class="tl">
+<span class="ok">✓</span><b>Sent</b><span>Dec 7, 10:00 AM</span>
+<span class="ok">✓</span><b>Delivered</b><span>Dec 7, 10:00 AM</span>
+<span class="ok">✓</span><b>Opened</b><span>3 times · last Dec 9, 8:41 PM</span>
+<span class="ok">✓</span><b>Clicked</b><span>Find collaborators · Dec 9, 8:42 PM</span>
+</div><div class="note">Opens can be counted automatically by Apple Mail; clicks are the reliable signal.</div></div>`:''}</div>`);}
+</script>
+</body></html>

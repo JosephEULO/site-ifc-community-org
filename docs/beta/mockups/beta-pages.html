@@ -1,0 +1,207 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Beta program pages (mockup)</title>
+<style>
+:root{--ink:#0b0b0d;--s:#121215;--s2:#17171b;--l:#2a2a30;--t:#f2f1ee;--m:#a8a8ae;--g:#fcc01a;--gr:#3ecf6e;--bl:#8ab4f8}
+*{box-sizing:border-box}body{margin:0;background:var(--ink);color:var(--t);font:16px/1.55 Inter,Helvetica,Arial,sans-serif}
+.tabs{flex-wrap:wrap;position:sticky;top:0;z-index:9;display:flex;gap:6px;justify-content:center;padding:12px;background:rgba(11,11,13,.95);border-bottom:1px solid var(--l)}
+.tabs a{color:var(--m);text-decoration:none;padding:7px 14px;border-radius:20px;font-size:14px;border:1px solid var(--l)}.tabs a.on,.tabs a:hover{color:var(--ink);background:var(--g);border-color:var(--g)}
+.pg{scroll-margin-top:60px;max-width:920px;margin:0 auto;padding:34px 20px 60px}.pg+.pg{border-top:1px solid var(--l)}
+.eyebrow{font-size:12px;letter-spacing:2px;color:var(--g);font-weight:700;text-transform:uppercase}
+h1{font-family:Georgia,serif;font-size:40px;line-height:1.1;margin:6px 0 10px;font-weight:600}h1 em{color:var(--g)}
+h2{font-size:20px;margin:34px 0 12px}.lead{color:#cfcfd3;max-width:680px;margin:0 0 6px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:20px;border:1px solid var(--l);color:var(--m)}
+.pill.live{color:var(--ink);background:var(--g);border-color:var(--g)}.pill.done{color:var(--gr);border-color:#2a5a3a}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+/* timeline */
+.tl{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:14px}.tl4{grid-template-columns:repeat(4,1fr)}
+.ph{background:var(--s);border:1px solid var(--l);border-radius:10px;padding:14px}.ph.cur{border-color:var(--g);box-shadow:0 0 0 1px var(--g) inset}
+.ph .n{font-size:12px;color:var(--m)}.ph b{display:block;font-size:16px;margin:2px 0 4px}.ph .d{font-size:13px;color:var(--m);margin-bottom:8px}
+.bar{height:6px;border-radius:4px;background:#26262b;margin-top:16px;overflow:hidden}.bar i{display:block;height:100%;width:9%;background:var(--g)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.grid2{display:grid;grid-template-columns:2fr 1fr;gap:12px}.grid2>*,.grid3>*{min-width:0}.grid2.even{grid-template-columns:1fr 1fr}.pill{flex-wrap:wrap}
+.box{background:var(--s);border:1px solid var(--l);border-radius:10px;padding:16px}.box h3{margin:6px 0 4px;font-size:16px}.box p{margin:0;color:var(--m);font-size:14px}
+.ic{font-size:22px}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;color:var(--m);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--l)}td{padding:9px 10px;border-bottom:1px solid #1e1e23}
+.btn{display:inline-block;background:var(--g);color:var(--ink);font-weight:700;padding:11px 18px;border-radius:6px;text-decoration:none;margin:6px 8px 0 0}.btn.o{background:none;color:var(--g);border:1px solid var(--g)}
+.note{font-size:12.5px;color:var(--m);font-style:italic;margin-top:10px}
+/* changelog */
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 18px}.filters span{font-size:13px;padding:5px 12px;border-radius:20px;border:1px solid var(--l);color:var(--m)}.filters span.on{border-color:var(--g);color:var(--g)}
+.rel{display:grid;grid-template-columns:150px 1fr;gap:18px;padding:18px 0;border-bottom:1px solid var(--l)}
+.rel .when b{display:block;font-size:15px}.rel .when span{font-size:13px;color:var(--m)}
+.item{display:flex;gap:10px;align-items:flex-start;margin:0 0 12px}.tag{flex:none;font-size:11px;font-weight:700;letter-spacing:.5px;padding:3px 8px;border-radius:4px;margin-top:2px}
+.fix{background:#2a1517;color:#ff8a8f}.feat{background:#122417;color:var(--gr)}.imp{background:#15202f;color:var(--bl)}
+.item p{margin:0}.cred{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--m);margin-top:3px}
+.av{width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--ink)}
+.dev{font-size:11px;color:var(--m);border:1px solid var(--l);border-radius:4px;padding:1px 6px}
+/* leaderboard */
+.lbtabs{display:flex;gap:6px;margin:6px 0 16px}.lbtabs span{padding:7px 14px;border-radius:6px;border:1px solid var(--l);color:var(--m);font-size:14px}.lbtabs span.on{border-color:var(--g);color:var(--g)}
+.pod{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;align-items:end;margin-bottom:18px}
+.p{background:var(--s);border:1px solid var(--l);border-radius:10px;padding:16px;text-align:center}.p .big{width:56px;height:56px;font-size:18px;margin:0 auto 6px}
+.p.first{border-color:var(--g);padding-top:24px}.p .rk{display:block;margin-bottom:6px;font-size:12px;color:var(--g);font-weight:700}.p b{display:block}.p .pts{font-size:22px;font-weight:700;color:var(--g)}
+.lvl{font-size:11px;font-weight:700;padding:2px 7px;border-radius:10px;border:1px solid}
+.me td{background:#1c1a10}
+.tasks{display:grid;gap:10px}.task{background:var(--s);border:1px solid var(--l);border-radius:10px;padding:14px 16px}.task.due{border-color:var(--g)}.task h3{margin:8px 0 4px;font-size:16px}.task p{margin:0 0 10px;color:var(--m);font-size:14px}.tt{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.acts{display:flex;gap:8px;flex-wrap:wrap}.acts span{font-size:13.5px;font-weight:600;padding:7px 12px;border-radius:6px;border:1px solid var(--l)}.acts .ok{background:#122417;color:var(--gr);border-color:#2a5a3a}.acts .bad{background:#2a1517;color:#ff8a8f;border-color:#5a2a2e}.acts .skip{color:var(--m)}
+.cbar{display:flex;gap:14px;flex-wrap:wrap;margin:8px 0 2px;font-size:13px;color:var(--m)}.cbar span{cursor:pointer}.thread{margin:10px 0 4px;padding:12px 14px;background:var(--s);border:1px solid var(--l);border-radius:10px;display:grid;gap:12px}.cm{display:flex;gap:10px}.cm .av{width:28px;height:28px;font-size:11px;flex:none}.cm b{font-size:14px}.cm p{margin:2px 0 3px;font-size:14px;color:#dcdce0}.tm{font-size:12px;color:var(--m)}.cr{font-size:12.5px;color:var(--m)}.cm.staff{background:#1b1910;border-radius:8px;padding:8px}.cin{display:flex;gap:10px;align-items:center}.cin .av{width:28px;height:28px;font-size:9px;flex:none;color:#fff}.box2{flex:1;border:1px solid var(--l);border-radius:20px;padding:8px 14px;color:var(--m);font-size:14px}
+.cheer{display:inline-block;margin-top:10px;font-size:13.5px;font-weight:600;padding:6px 12px;border-radius:20px;border:1px solid var(--l);color:var(--t);cursor:pointer}.cheer.on{background:var(--g);color:var(--ink);border-color:var(--g)}.cheer.sm{margin:0;padding:3px 10px;font-size:12.5px}
+@media(max-width:700px){table{display:block;overflow-x:auto;white-space:nowrap}.grid2,.grid2.even,.tl4{grid-template-columns:1fr}.pg{padding:26px 14px 40px}.tl,.grid3{grid-template-columns:1fr}.rel{grid-template-columns:1fr;gap:6px}.pod{grid-template-columns:1fr}h1{font-size:32px}}
+</style></head><body>
+<div class="tabs"><a href="#beta" class="on">Beta program</a><a href="#changelog">Changelog</a><a href="#totest">To test</a><a href="#leaderboard">Leaderboard</a></div>
+
+<!-- BETA PAGE -->
+<section class="pg" id="beta">
+<span class="eyebrow">Public page · theindiefilmcollective.org/beta</span>
+<h1>Build it <em>with us.</em></h1>
+<p class="lead">The Indie Film Collective is in beta. It's our opening season: meet other creatives, share your work, give notes, come to events and make things together. Want to earn free membership? Help us test: every confirmed bug report and idea earns Beta points toward free months.</p>
+<p><span class="pill live"><i class="dot"></i>Phase 1: Desktop · in progress</span></p>
+<div class="tl">
+ <div class="ph cur"><div class="n">Phase 1</div><b>Desktop</b><div class="d">January</div><span class="pill live">Now</span></div>
+ <div class="ph"><div class="n">Phase 2</div><b>Mobile</b><div class="d">February – mid-March</div><span class="pill">Next</span></div>
+ <div class="ph"><div class="n">Phase 3</div><b>Tablet</b><div class="d">Late March</div><span class="pill">Upcoming</span></div>
+ <div class="ph"><div class="n">Final check</div><b>Release candidate</b><div class="d">Early April</div><span class="pill">Upcoming</span></div>
+ <div class="ph"><div class="n">Target</div><b>Public launch</b><div class="d">Spring 2027</div><span class="pill">Upcoming</span></div>
+</div>
+<div class="bar"><i></i></div>
+<p class="note">Each phase moves on when no serious bugs have been open for two weeks, so dates are targets.</p>
+
+<h2>Who's testing</h2>
+<div class="grid3">
+ <div class="box"><span class="pill" style="color:var(--g);border-color:var(--g)">Founding Members</span><h3>Signed up before Jan 1</h3><p>Invitation only. Shape the culture from day one. Testers can earn up to 12 months of membership.</p></div>
+ <div class="box"><span class="pill" style="color:var(--bl);border-color:#2f4a6e">Beta Testers</span><h3>Signing up now</h3><p>Join the waitlist and we'll invite you in. Testers can earn up to 6 months of membership.</p></div>
+ <div class="box"><span class="pill">Everyone</span><h3>At public launch</h3><p>Open sign-up. Founding and Beta badges stay on profiles for good.</p></div>
+</div>
+
+<h2>What we test on</h2>
+<div class="grid3">
+ <div class="box"><div class="ic">🖥️</div><h3>Desktop</h3><p>Any computer, in Chrome, Safari, Firefox or Edge.</p></div>
+ <div class="box"><div class="ic">📱</div><h3>Mobile</h3><p>iPhone and Android phones, in the browser.</p></div>
+ <div class="box"><div class="ic">📲</div><h3>Tablet</h3><p>iPad and Android tablets, portrait and landscape.</p></div>
+</div>
+
+<h2>Two ways to take part</h2>
+<div class="grid2 even">
+<div class="box" style="border-color:var(--g)"><span class="pill" style="color:var(--g);border-color:var(--g)">🐞 Test the site · earns membership</span>
+<h3 style="margin-top:10px">Earn free months of membership</h3><p style="margin-bottom:8px">Optional, but it's the only way to earn membership time. Every confirmed report earns Beta points.</p>
+<table><tr><th>Do this</th><th>Beta points</th></tr>
+<tr><td>Bug: critical · major · minor</td><td>20 · 10 · 4</td></tr>
+<tr><td>Add a helpful screenshot</td><td>+3</td></tr>
+<tr><td>Bug in the current phase's device</td><td>+5</td></tr>
+<tr><td>Reproduce a bug on another device</td><td>2</td></tr>
+<tr><td>Confirm a fix works</td><td>2</td></tr>
+<tr><td>Feature idea added · ships</td><td>5 · +15</td></tr></table></div>
+<div class="box"><span class="pill">🎬 Be part of the community · earns recognition</span>
+<h3 style="margin-top:10px">Earn your community level and badges</h3><p style="margin-bottom:8px">This is what the beta is really about. It earns recognition, not membership time.</p>
+<table><tr><th>Do this</th><th>Counts toward</th></tr>
+<tr><td>Finish your profile · share your work</td><td>Community level</td></tr>
+<tr><td>Notes on a Rough Cut marked <i>helpful</i></td><td>Script Doctor</td></tr>
+<tr><td>Check in at events · host one</td><td>Festival Regular</td></tr>
+<tr><td>Collaboration confirmed by both</td><td>Collaborator</td></tr>
+<tr><td>Welcome new members</td><td>Welcome Wagon</td></tr>
+<tr><td>Complete the week's Call Sheet</td><td>Community level</td></tr></table></div>
+</div>
+
+<h2>Membership rewards for testers</h2>
+<div class="tl tl4">
+ <div class="ph"><div class="n">Beta points</div><b>50</b><div class="d">[X] month</div></div>
+ <div class="ph"><div class="n">Beta points</div><b>150</b><div class="d">[X] months</div></div>
+ <div class="ph"><div class="n">Beta points</div><b>300</b><div class="d">[X] months</div></div>
+ <div class="ph cur"><div class="n">Beta points</div><b>500</b><div class="d">Maximum: 12 months (Founding) · 6 months (Beta)</div></div>
+</div>
+<p class="note">Points count once our team confirms them. Only the first person to report a bug earns points for it. Reward months and thresholds are placeholders until confirmed.</p>
+<h2>This week's Call Sheet</h2>
+<div class="box" style="border-color:var(--g)"><span class="eyebrow">Week 3 · Phase 1 Desktop</span><h3 style="font-size:18px">Post a Rough Cut and give notes on two others</h3><p>Then come to Thursday's online screening and say hi in the chat. Completing it earns +15 community points toward your community level.</p></div>
+
+<h2>Your community level</h2>
+<div class="tl">
+ <div class="ph"><div class="n">Level 1</div><b>Spark</b><div class="d">25 community points</div></div>
+ <div class="ph"><div class="n">Level 2</div><b>Rising</b><div class="d">75 community points</div></div>
+ <div class="ph"><div class="n">Level 3</div><b>Thriving</b><div class="d">150 community points</div></div>
+ <div class="ph"><div class="n">Level 4</div><b>Inspiring</b><div class="d">300 community points</div></div>
+ <div class="ph cur"><div class="n">Level 5</div><b>Legacy</b><div class="d">500 community points · active every phase</div></div>
+</div>
+<p class="note">Community points come from community activity, separate from Beta points. Community levels are recognition only: a badge on your profile and your place on the leaderboard.</p>
+
+<h2>Recognition</h2>
+<div class="grid3">
+ <div class="box"><div class="ic">🏅</div><h3>Badges</h3><p>Welcome Wagon · Script Doctor · Collaborator · Festival Regular · First Take · Stunt Double · Desktop / Mobile / Tablet Pioneer</p></div>
+ <div class="box"><div class="ic">⭐</div><h3>Community MVP</h3><p>Each phase: a gold-framed profile photo, a shout-out in the changelog and WhatsApp, and a personal note from Joseph.</p></div>
+ <div class="box"><div class="ic">🎞️</div><h3>End Credits</h3><p>At launch, a permanent credits roll names everyone who built the community with us.</p></div>
+</div>
+<p><a class="btn" href="#">Join the beta</a><a class="btn o" href="#changelog">See what we've fixed</a></p>
+</section>
+
+<!-- CHANGELOG -->
+<section class="pg" id="changelog">
+<span class="eyebrow">Public page · theindiefilmcollective.org/changelog</span>
+<h1>What's <em>new</em></h1>
+<p class="lead">Every fix and feature, and the member who helped make it happen.</p>
+<div class="filters"><span class="on">All</span><span>Bug fixes</span><span>New features</span><span>Improvements</span><span>Desktop</span><span>Mobile</span><span>Tablet</span></div>
+
+<div class="rel"><div class="when"><b>Jan 22, 2027</b><span>Phase 1 · Desktop</span></div><div>
+ <div class="item"><span class="tag feat">NEW</span><div><p>Save posts to a personal "Watch later" list.</p><div class="cred"><span class="av" style="background:#8ab4f8">JK</span>Suggested by <b style="color:var(--t)">Jordan Kim</b> · <span class="lvl" style="color:var(--g);border-color:var(--g)">Founding</span></div>
+<div class="cbar"><span>💬 3 comments</span><span>👏 12</span><span>✓ Works for me · 5</span></div>
+<div class="thread">
+ <div class="cm"><span class="av" style="background:#3ecf6e">MO</span><div><b>Marcus Ortiz</b> <span class="lvl" style="color:var(--g);border-color:var(--g)">Founding</span> <span class="tm">2h</span><p>This is going to save me so much time. Thanks Jordan for suggesting it! 🙌</p><div class="cr">👏 4 · Reply</div></div></div>
+ <div class="cm"><span class="av" style="background:#fcc01a">PS</span><div><b>Priya Shah</b> <span class="lvl" style="color:var(--bl);border-color:#2f4a6e">Beta</span> <span class="tm">1h</span><p>Works on desktop. On my phone the "Save" icon is hard to tap. Should I report it?</p><div class="cr">Reply · <span style="color:#ff8a8f">⚠ Report as bug</span></div></div></div>
+ <div class="cm staff"><span class="av" style="background:#fcc01a">JE</span><div><b>Joseph Eulo</b> <span class="lvl" style="color:var(--ink);background:var(--g);border-color:var(--g)">Team</span> <span class="tm">45m</span><p>Yes please, Priya. Use "Report as bug" right there and it's filled in for you. That's a Phase 2 bonus!</p><div class="cr">👏 6 · Reply</div></div></div>
+ <div class="cin"><span class="av" style="background:#6a6a70">You</span><span class="box2">Write a comment…</span></div>
+</div></div></div>
+ <div class="item"><span class="tag fix">FIX</span><div><p>Profile photo no longer appears stretched on wide screens. <span class="dev">Desktop</span></p><div class="cred"><span class="av" style="background:#fcc01a">PS</span>Reported by <b style="color:var(--t)">Priya Shah</b> · <span class="lvl" style="color:var(--bl);border-color:#2f4a6e">Beta</span></div><div class="cbar"><span>💬 1 comment</span><span>👏 4</span><span>✓ Works for me · 2</span></div></div></div>
+ <div class="item"><span class="tag fix">FIX</span><div><p>Event RSVPs now show the right time zone. <span class="dev">Desktop</span></p><div class="cred"><span class="av" style="background:#6a6a70">?</span>Reported by a member</div><div class="cbar"><span>💬 Comment</span><span>👏 2</span></div></div></div>
+</div></div>
+
+<div class="rel"><div class="when"><b>Jan 12, 2027</b><span>Phase 1 · Desktop</span></div><div>
+ <div class="item"><span class="tag imp">IMPROVED</span><div><p>Search finds members by role and city together.</p><div class="cred"><span class="av" style="background:#3ecf6e">MO</span>Suggested by <b style="color:var(--t)">Marcus Ortiz</b> · <span class="lvl" style="color:var(--g);border-color:var(--g)">Founding</span></div><div class="cbar"><span>💬 6 comments</span><span>👏 9</span></div></div></div>
+ <div class="item"><span class="tag fix">FIX</span><div><p>"Save" button on the profile page works on the first click. <span class="dev">Desktop</span></p><div class="cred"><span class="av" style="background:#8ab4f8">JK</span>Reported by <b style="color:var(--t)">Jordan Kim</b> · <span class="lvl" style="color:var(--g);border-color:var(--g)">Founding</span></div><div class="cbar"><span>💬 2 comments</span><span>👏 7</span><span>✓ Works for me · 4</span></div></div></div>
+</div></div>
+<p class="note">Names link to the member's profile. Members who turn off credit are shown as "a member". Comments are for signed-in members; visitors on the public page see the counts and a "Sign in to join the conversation" link.</p>
+</section>
+
+<!-- TO TEST -->
+<section class="pg" id="totest">
+<span class="eyebrow">Members only · Beta hub tab</span>
+<h1>To <em>test</em></h1>
+<p class="lead">Your testing assignments for this phase, picked for the devices you use. Each one takes a few minutes. Testing is optional, and every completed assignment earns Beta points.</p>
+<div class="lbtabs" style="flex-wrap:wrap"><span class="on">To test (4)</span><span>Done (6)</span><span>Found issues (1)</span></div>
+<div class="grid3" style="margin-bottom:16px">
+ <div class="box"><span class="eyebrow">This phase</span><h3>Phase 1 · Desktop</h3><p>6 of 10 assignments done</p><div class="bar"><i style="width:60%"></i></div></div>
+ <div class="box"><span class="eyebrow">Your devices</span><h3>🖥️ Desktop · 📱 Mobile</h3><p>Change in your settings</p></div>
+ <div class="box"><span class="eyebrow">Earned from assignments</span><h3 style="color:var(--g)">18 Beta points</h3><p>3 per assignment · more for confirmed bugs</p></div>
+</div>
+<div class="tasks">
+ <div class="task due"><div class="tt"><span class="pill live" style="font-size:11px">Due Sunday</span><span class="dev">Desktop</span><span class="pill" style="font-size:11px">Events</span></div>
+  <h3>RSVP to an event, then cancel it</h3><p>Open any upcoming event, RSVP, check it appears in your calendar list, then cancel. Does everything update straight away?</p>
+  <div class="acts"><span class="ok">✓ It works</span><span class="bad">⚠ Found a problem</span><span class="skip">Skip</span></div><div class="cbar"><span>💬 2 comments</span><span>✓ 7 testers say it works</span></div></div>
+ <div class="task"><div class="tt"><span class="dev">Desktop</span><span class="pill" style="font-size:11px">Messages</span></div>
+  <h3>Send a photo in a direct message</h3><p>Send a photo to another member and react to their reply. Check the photo opens full size.</p>
+  <div class="acts"><span class="ok">✓ It works</span><span class="bad">⚠ Found a problem</span><span class="skip">Skip</span></div><div class="cbar"><span>💬 Comment</span><span>✓ 3 testers say it works</span></div></div>
+ <div class="task"><div class="tt"><span class="dev">Desktop</span><span class="pill" style="font-size:11px">Rough Cuts</span><span class="pill" style="font-size:11px;color:var(--g);border-color:var(--g)">Not tested by anyone yet · +2 bonus</span></div>
+  <h3>Give notes on a Rough Cut</h3><p>Leave a timed note on someone's Rough Cut. Does the timestamp jump to the right moment?</p>
+  <div class="acts"><span class="ok">✓ It works</span><span class="bad">⚠ Found a problem</span><span class="skip">Skip</span></div><div class="cbar"><span>💬 4 comments</span><span>Be the first to test it</span></div><div class="thread">
+ <div class="cm"><span class="av" style="background:#8ab4f8">JK</span><div><b>Jordan Kim</b> <span class="lvl" style="color:var(--g);border-color:var(--g)">Founding</span> <span class="tm">3h</span><p>Tip: you need a Rough Cut with sound for the timed note to show. Mine has one if anyone wants to test on it!</p><div class="cr">👏 5 · Reply</div></div></div>
+ <div class="cm"><span class="av" style="background:#3ecf6e">DL</span><div><b>Dana Lee</b> <span class="lvl" style="color:var(--bl);border-color:#2f4a6e">Beta</span> <span class="tm">1h</span><p>Thanks Jordan, testing on yours now 🎬</p><div class="cr">👏 2 · Reply</div></div></div>
+ <div class="cin"><span class="av" style="background:#6a6a70">You</span><span class="box2">Ask a question or share a tip…</span></div>
+</div></div>
+ <div class="task"><div class="tt"><span class="dev">Mobile</span><span class="pill" style="font-size:11px">Sign-in</span><span class="pill" style="font-size:11px">Early look at Phase 2</span></div>
+  <h3>Sign in with a passkey on your phone</h3><p>Sign out, then sign back in with Face ID or your fingerprint.</p>
+  <div class="acts"><span class="ok">✓ It works</span><span class="bad">⚠ Found a problem</span><span class="skip">Skip</span></div><div class="cbar"><span>💬 1 comment</span><span>✓ 1 tester says it works</span></div></div>
+</div>
+<p class="note">Comments on each assignment let testers share tips and ask questions; spoilers about bugs go in the report, not the comments. "Found a problem" opens the bug report form already filled in with the feature, device and browser. Assignments come from the test checklist and are spread so every feature gets tested on every device. Point values are placeholders.</p>
+</section>
+
+<!-- LEADERBOARD -->
+<section class="pg" id="leaderboard">
+<span class="eyebrow">Members only · inside the community</span>
+<h1><em>Leaderboard</em></h1>
+<p class="lead">The people bringing this community to life. Community boards are for recognition; the Bug hunters board shows Beta points toward membership rewards.</p>
+<div class="lbtabs" style="flex-wrap:wrap"><span class="on">This phase</span><span>Most helpful</span><span>Top collaborators</span><span>Community builders</span><span>Bug hunters</span><span>All time</span></div>
+<div class="pod">
+ <div class="p"><span class="rk">#2</span><div class="av big" style="background:#fcc01a">PS</div><b>Priya Shah</b><span class="lvl" style="color:var(--bl);border-color:#2f4a6e">Thriving · Beta</span><div class="pts">142</div><span class="cheer">👏 Cheer · 23</span></div>
+ <div class="p first"><span class="rk">#1</span><div class="av big" style="background:#8ab4f8">JK</div><b>Jordan Kim</b><span class="lvl" style="color:var(--g);border-color:var(--g)">Inspiring · Founding</span><div class="pts">268</div><span class="cheer on">👏 Cheered · 41</span></div>
+ <div class="p"><span class="rk">#3</span><div class="av big" style="background:#3ecf6e">MO</div><b>Marcus Ortiz</b><span class="lvl" style="color:var(--g);border-color:var(--g)">Thriving · Founding</span><div class="pts">119</div><span class="cheer">👏 Cheer · 18</span></div>
+</div>
+<table><tr><th>#</th><th>Member</th><th>Level</th><th>Helpful notes</th><th>Collabs</th><th>Events</th><th>Bugs</th><th>Points</th><th></th></tr>
+<tr><td>4</td><td>Dana Lee</td><td>Rising</td><td>7</td><td>1</td><td>3</td><td>2</td><td><b>88</b></td><td><span class="cheer sm">👏 9</span></td></tr>
+<tr><td>5</td><td>Sam Patel</td><td>Rising</td><td>4</td><td>2</td><td>1</td><td>0</td><td><b>79</b></td><td><span class="cheer sm">👏 6</span></td></tr>
+<tr class="me"><td>12</td><td>You</td><td>Spark</td><td>2</td><td>0</td><td>1</td><td>1</td><td><b>34</b></td><td><span style="color:var(--m);font-size:13px">👏 3 cheers for you</span></td></tr></table>
+<div class="box" style="margin-top:14px"><span class="eyebrow">Cheers for you</span><p style="margin-top:6px;color:#dcdce0">👏 <b>Jordan Kim</b>: "Your bug reports are so clear. Keep going!" · 👏 <b>Priya Shah</b> cheered you · 👏 <b>Sam Patel</b> cheered you</p></div>
+<p class="note">Tap 👏 Cheer to encourage someone, with an optional short note. One cheer per person per day. Cheers are encouragement only and don't earn points. Members who turn off credit don't appear on the leaderboard, but still earn points and rewards.</p>
+</section>
+</body></html>
