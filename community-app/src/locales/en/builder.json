@@ -80,7 +80,9 @@
       "free_declined_one": "{{level}}: {{count}} month of {{path}}, not approved",
       "free_declined_other": "{{level}}: {{count}} months of {{path}}, not approved",
       "free_granted_one": "{{level}}: {{count}} month of {{path}}",
-      "free_granted_other": "{{level}}: {{count}} months of {{path}}"
+      "free_granted_other": "{{level}}: {{count}} months of {{path}}",
+      "free_reversed_one": "{{level}}: {{count}} month of {{path}}, taken back",
+      "free_reversed_other": "{{level}}: {{count}} months of {{path}}, taken back"
     },
     "howHeading": "How points are earned",
     "recentHeading": "Recent points",
@@ -142,5 +144,50 @@
     "creator": "Creator",
     "talent_creator": "Talent + Creator",
     "none": "a path you haven’t chosen yet"
+  },
+  "Steps": {
+    "heading": "Collective+ months for testing",
+    "track": {
+      "founding": "Founding Member: {{steps}} steps, up to {{cap}} months",
+      "beta": "Beta Tester: {{steps}} steps, up to {{cap}} months"
+    },
+    "none": "No step yet",
+    "atStep": "Step {{n}} of {{total}}",
+    "atBonus": "Bonus step {{n}} of {{total}}",
+    "progressLabel": "Progress to {{step}}",
+    "toNext_one": "{{count}} point to {{step}} ({{points}} points)",
+    "toNext_other": "{{count}} points to {{step}} ({{points}} points)",
+    "allReached": "You’ve reached every step. Thank you!",
+    "listLabel": "Your steps",
+    "stepAt": "{{step}}: {{points}} points",
+    "reachedSr": "{{step}}, {{points}} points, reached",
+    "notReachedSr": "{{step}}, {{points}} points, not reached yet",
+    "months_one": "{{count}} of {{cap}} free months earned so far.",
+    "months_other": "{{count}} of {{cap}} free months earned so far.",
+    "everyPhaseDone": "You tested in every phase: one more month.",
+    "everyPhaseHint": "Test in all four phases for one more month.",
+    "howApproved": "Each step is one free month of the Collective+ option you chose. The team approves each month, and it starts right away. It never shortens membership you already have; it adds on after it.",
+    "howSteps": "Beta points reach {{steps}} steps, each one free month of Collective+, up to {{cap}} months in all.",
+    "howBonus": "After the last step, a bonus step every 100 points (up to 4), and one more month for testing in every phase.",
+    "stepName": "Step {{n}}",
+    "bonusName": "Bonus step {{n}}",
+    "everyPhaseName": "Every phase",
+    "tiers": {
+      "storyteller": "Emerging",
+      "talent": "Talent",
+      "filmmaker": "Creator"
+    },
+    "grantCovered": "{{tier}}: already covered by a membership with no end date",
+    "grantDates": "{{tier}}: {{from}} to {{to}}",
+    "pendingNoteStarts": "Approving starts the month right away: Talent or Creator as a Collective+ extra, Emerging on the member’s level. It never shortens a longer grant; it adds on after it. Billing is never changed from here.",
+    "approvedHeading": "Approved months",
+    "approvedNote": "Reverse a month with a reason: what it started is taken back, and the member is told. Every reversal is in the Audit log.",
+    "noApproved": "No approved months yet.",
+    "approvedLine_one": "{{name}} · {{level}}: {{count}} month of {{path}}",
+    "approvedLine_other": "{{name}} · {{level}}: {{count}} months of {{path}}",
+    "reverseFor_one": "Reverse {{count}} month of {{path}} for {{name}}",
+    "reverseFor_other": "Reverse {{count}} months of {{path}} for {{name}}",
+    "reverseReason": "Reason (required)",
+    "reverse": "Reverse"
   }
 }

@@ -8,7 +8,7 @@ import { routes } from '@/app/router';
 import { adminStore } from '@/core/api/adminStore';
 import { buildViewer } from '@/core/api/mockApi';
 import { useSession } from '@/core/auth/session';
-import { adjustPoints, builderParticipated, decideReward, setRewardPath, demoBuilderAudit, PARTICIPATION, demoBuilderNotes, getBuilderBoard, getMyScorecard, getTopBuilders, levelFor, resetDemoBuilder } from '@/core/builder';
+import { adjustPoints, builderParticipated, decideReward, reverseReward, setRewardPath, demoBuilderAudit, PARTICIPATION, demoBuilderNotes, getBuilderBoard, getMyScorecard, getTopBuilders, levelFor, resetDemoBuilder } from '@/core/builder';
 import { fileBugV2, fileIdea, listIdeas, listTeamBugs, resetDemoFeedback, setIdeaStatus, triageBug, voteIdea } from '@/core/feedback';
 import { useLayoutStore } from '@/core/layout';
 
@@ -178,5 +178,76 @@ describe('the Super Admin panel', () => {
     renderAt('/feedback', 'admin');
     await screen.findByRole('region', { name: 'Bug reports' }, W);
     expect(screen.queryByRole('checkbox', { name: /Helpful steps or screenshot/ })).not.toBeInTheDocument();
+  });
+});
+
+describe('Collective+ rewards for testing (beta_rewards)', () => {
+  const REWARDS = { ...ALL, beta_points: true, beta_rewards: true };
+
+  it('off: no steps on the scorecard and no approved list in Admin', { timeout: 20000 }, async () => {
+    adminStore.replaceModules({ ...ALL, beta_points: true });
+    await setRewardPath(maya(), 'talent');
+    await adjustPoints(joseph(), MAYA, 100, 'Testing');
+    expect((await getMyScorecard(maya()))!.steps).toBe(null);
+    const board = (await getBuilderBoard(joseph()))!;
+    expect(board.rewardsOn).toBe(false);
+    expect(board.approved).toEqual([]);
+    expect((await reverseReward(joseph(), 'x', 'why')).ok).toBe(false);
+  });
+
+  it('on: the member sees their track, step, next step and months', { timeout: 25000 }, async () => {
+    adminStore.replaceModules(REWARDS);
+    await setRewardPath(maya(), 'talent');
+    await adjustPoints(joseph(), MAYA, 110, 'Testing');
+    const card = (await getMyScorecard(maya()))!;
+    expect(card.steps).toMatchObject({ track: 'founding', cap: 18, step: 3, nextStep: 4, nextPoints: 150, toNext: 40, months: 3 });
+    expect(card.rewards.filter((r) => r.kind === 'free_time').map((r) => r.level)).toEqual(['step_1', 'step_2', 'step_3']);
+    expect(demoBuilderNotes().filter((n) => n.kind === 'builder_reward').map((n) => n.detail)).toEqual(['step']);
+    renderAt('/settings', 'member');
+    const steps = await screen.findByRole('region', { name: 'Collective+ months for testing' }, W);
+    expect(within(steps).getByText('Step 3 of 12')).toBeInTheDocument();
+    expect(within(steps).getByText('Founding Member: 12 steps, up to 18 months')).toBeInTheDocument();
+    expect(within(steps).getByText('40 points to Step 4 (150 points)')).toBeInTheDocument();
+    expect(within(steps).getByText('3 of 18 free months earned so far.')).toBeInTheDocument();
+    expect(within(steps).getByRole('progressbar', { name: 'Progress to Step 4' })).toHaveAttribute('aria-valuenow', '20');
+    expect(within(steps).getByText('Step 3, 100 points, reached')).toBeInTheDocument();
+    expect(screen.getByText('Step 1: 1 month of Talent, waiting for the team’s approval')).toBeInTheDocument();
+  });
+
+  it('the Super Admin approves (it starts at once), then reverses with a reason; audited', { timeout: 30000 }, async () => {
+    adminStore.replaceModules(REWARDS);
+    await setRewardPath(maya(), 'talent');
+    await adjustPoints(joseph(), MAYA, 30, 'Testing');
+    const user = userEvent.setup();
+    renderAt('/admin', 'admin');
+    await user.click(await screen.findByRole('button', { name: 'Beta Builders' }, W));
+    expect(await screen.findByText(/Approving starts the month right away/, undefined, W)).toBeInTheDocument();
+    expect(screen.getByText('No approved months yet.')).toBeInTheDocument();
+    await user.click(await screen.findByRole('button', { name: 'Approve 1 month of Talent for Maya Okafor' }, W));
+    await waitFor(() => expect(demoBuilderAudit().map((a) => a.action)).toContain('builder_reward_approve'));
+    const form = await screen.findByRole('form', { name: 'Reverse 1 month of Talent for Maya Okafor' }, W);
+    expect(screen.getByText('Maya Okafor · Step 1: 1 month of Talent')).toBeInTheDocument();
+    expect(screen.getByText(/^Talent: .+ to .+$/)).toBeInTheDocument();
+    expect(within(form).getByRole('button', { name: 'Reverse' })).toBeDisabled();
+    await user.type(within(form).getByLabelText('Reason (required)'), 'Points were added by mistake');
+    await user.click(within(form).getByRole('button', { name: 'Reverse' }));
+    await waitFor(() => expect(demoBuilderAudit().map((a) => a.action)).toContain('builder_reward_reverse'));
+    expect(demoBuilderNotes().filter((n) => n.kind === 'builder_reward').map((n) => n.detail)).toEqual(['step', 'started', 'reversed']);
+    expect((await getMyScorecard(maya()))!.rewards.find((r) => r.level === 'step_1')!.status).toBe('reversed');
+    expect((await reverseReward(joseph(), (await getMyScorecard(maya()))!.rewards.find((r) => r.level === 'step_1')!.id, '  ')).ok).toBe(false);
+  });
+
+  it('a second approved month follows the first, never overlapping', async () => {
+    adminStore.replaceModules(REWARDS);
+    await setRewardPath(maya(), 'emerging');
+    await adjustPoints(joseph(), MAYA, 60, 'Testing');
+    const [a, b] = (await getBuilderBoard(joseph()))!.pending;
+    await decideReward(joseph(), a!.id, 'approve');
+    await decideReward(joseph(), b!.id, 'approve');
+    const approved = (await getBuilderBoard(joseph()))!.approved;
+    const first = approved.find((r) => r.id === a!.id)!.grants[0]!;
+    const second = approved.find((r) => r.id === b!.id)!.grants[0]!;
+    expect(first.kind).toBe('tier_grant');
+    expect(second.startsAt).toBe(first.endsAt);
   });
 });

@@ -93,7 +93,10 @@
       "free_declined_other": "{{level}}: {{count}} meses de {{path}}, no aprobados",
       "free_granted_one": "{{level}}: {{count}} mes de {{path}}",
       "free_granted_many": "{{level}}: {{count}} meses de {{path}}",
-      "free_granted_other": "{{level}}: {{count}} meses de {{path}}"
+      "free_granted_other": "{{level}}: {{count}} meses de {{path}}",
+      "free_reversed_one": "{{level}}: {{count}} mes de {{path}}, retirado",
+      "free_reversed_other": "{{level}}: {{count}} meses de {{path}}, retirados",
+      "free_reversed_many": "{{level}}: {{count}} meses de {{path}}, retirados"
     },
     "howHeading": "Cómo se ganan los puntos",
     "recentHeading": "Puntos recientes",
@@ -162,5 +165,54 @@
     "creator": "Creator",
     "talent_creator": "Talent + Creator",
     "none": "una ruta que aún no has elegido"
+  },
+  "Steps": {
+    "heading": "Meses de Collective+ por probar",
+    "track": {
+      "founding": "Miembro Fundador: {{steps}} pasos, hasta {{cap}} meses",
+      "beta": "Beta Tester: {{steps}} pasos, hasta {{cap}} meses"
+    },
+    "none": "Aún no hay pasos",
+    "atStep": "Paso {{n}} de {{total}}",
+    "atBonus": "Paso extra {{n}} de {{total}}",
+    "progressLabel": "Progreso hacia {{step}}",
+    "toNext_one": "{{count}} punto para {{step}} ({{points}} puntos)",
+    "toNext_other": "{{count}} puntos para {{step}} ({{points}} puntos)",
+    "toNext_many": "{{count}} puntos para {{step}} ({{points}} puntos)",
+    "allReached": "Llegaste a todos los pasos. ¡Gracias!",
+    "listLabel": "Tus pasos",
+    "stepAt": "{{step}}: {{points}} puntos",
+    "reachedSr": "{{step}}, {{points}} puntos, alcanzado",
+    "notReachedSr": "{{step}}, {{points}} puntos, aún no alcanzado",
+    "months_one": "{{count}} de {{cap}} meses gratis ganados hasta ahora.",
+    "months_other": "{{count}} de {{cap}} meses gratis ganados hasta ahora.",
+    "months_many": "{{count}} de {{cap}} meses gratis ganados hasta ahora.",
+    "everyPhaseDone": "Probaste en todas las fases: un mes más.",
+    "everyPhaseHint": "Prueba en las cuatro fases para ganar un mes más.",
+    "howApproved": "Cada paso es un mes gratis de la opción de Collective+ que elegiste. El equipo aprueba cada mes y empieza de inmediato. Nunca acorta una membresía que ya tienes: se suma después.",
+    "howSteps": "Los puntos Beta llegan a {{steps}} pasos, cada uno un mes gratis de Collective+, hasta {{cap}} meses en total.",
+    "howBonus": "Después del último paso, un paso extra cada 100 puntos (hasta 4) y un mes más por probar en todas las fases.",
+    "stepName": "Paso {{n}}",
+    "bonusName": "Paso extra {{n}}",
+    "everyPhaseName": "Todas las fases",
+    "tiers": {
+      "storyteller": "Emerging",
+      "talent": "Talent",
+      "filmmaker": "Creator"
+    },
+    "grantCovered": "{{tier}}: ya cubierto por una membresía sin fecha de fin",
+    "grantDates": "{{tier}}: del {{from}} al {{to}}",
+    "pendingNoteStarts": "Al aprobar, el mes empieza de inmediato: Talent o Creator como extra de Collective+, Emerging en el nivel del miembro. Nunca acorta una concesión más larga: se suma después. La facturación nunca se cambia desde aquí.",
+    "approvedHeading": "Meses aprobados",
+    "approvedNote": "Revierte un mes con un motivo: lo que empezó se retira y se avisa al miembro. Cada reversión queda en el registro de auditoría.",
+    "noApproved": "Aún no hay meses aprobados.",
+    "approvedLine_one": "{{name}} · {{level}}: {{count}} mes de {{path}}",
+    "approvedLine_other": "{{name}} · {{level}}: {{count}} meses de {{path}}",
+    "approvedLine_many": "{{name}} · {{level}}: {{count}} meses de {{path}}",
+    "reverseFor_one": "Revertir {{count}} mes de {{path}} para {{name}}",
+    "reverseFor_other": "Revertir {{count}} meses de {{path}} para {{name}}",
+    "reverseFor_many": "Revertir {{count}} meses de {{path}} para {{name}}",
+    "reverseReason": "Motivo (obligatorio)",
+    "reverse": "Revertir"
   }
 }

@@ -7,6 +7,8 @@ import { Skeleton, Switch } from '@/design-system';
 import { Errors } from '@/features/admin/AdminDialog';
 import { useAdminMutation } from '@/features/admin/useAdminMutation';
 import { Row, Section } from '@/features/settings/SettingsParts';
+import { levelLabel } from './rewardLabels';
+import { StepsView } from './StepsView';
 
 /**
  * Beta Builder points (switch beta_builder_scorecard, owner, Dec 2026): the member's own scorecard in Settings. What they
@@ -64,7 +66,7 @@ export function ScorecardSection() {
               ))}
             </dl>
           </div>
-          <p className="text-xs text-muted">{t('Card.freeMonths', { count: data.freeMonths, max: data.maxFreeMonths })}</p>
+          {data.steps ? <StepsView steps={data.steps} /> : <p className="text-xs text-muted">{t('Card.freeMonths', { count: data.freeMonths, max: data.maxFreeMonths })}</p>}
           <fieldset className="flex flex-col gap-2" disabled={pick.pending}>
             <legend className="text-sm font-medium">{t('Card.pathHeading')}</legend>
             <p className="text-xs text-muted">{data.rewardPath ? t('Card.pathIntro') : t('Card.pathNone')}</p>
@@ -92,8 +94,17 @@ export function ScorecardSection() {
               <li>{t('how.daily', { count: DAILY_CAP })}</li>
               {(Object.keys(PARTICIPATION) as ParticipationReason[]).map((k) => <li key={k}>{t(`how.${k}`, { count: PARTICIPATION[k].points, cap: PARTICIPATION[k].perDay })}</li>)}
               <li>{t('how.levels', { a: LEVELS[0].points, b: LEVELS[1].points, c: LEVELS[2].points })}</li>
-              {LEVELS.map((l) => <li key={l.id}>{t('how.reward', { level: t(`levels.${l.id}`), count: l.months })}</li>)}
-              <li>{t('how.earned', { count: MAX_FREE_MONTHS })}</li>
+              {data.steps ? (
+                <>
+                  <li>{t('Steps.howSteps', { steps: data.steps.baseSteps, cap: data.steps.cap })}</li>
+                  <li>{t('Steps.howBonus')}</li>
+                </>
+              ) : (
+                <>
+                  {LEVELS.map((l) => <li key={l.id}>{t('how.reward', { level: t(`levels.${l.id}`), count: l.months })}</li>)}
+                  <li>{t('how.earned', { count: MAX_FREE_MONTHS })}</li>
+                </>
+              )}
             </ul>
           </details>
           {data.recent.length > 0 && (
@@ -117,7 +128,7 @@ export function ScorecardSection() {
 }
 
 function rewardLine(t: (k: string, o?: Record<string, unknown>) => string, r: BuilderReward): string {
-  const level = t(`levels.${r.level}`);
+  const level = levelLabel(t, r.level);
   if (r.kind === 'badge') return t('Card.reward.badge', { level });
   if (r.kind === 'perks') return t('Card.reward.perks', { level, perks: r.detail.split(',').filter(Boolean).map((p) => t(`perks.${p}`)).join(', ') });
   return t(`Card.reward.free_${r.status}`, { level, count: r.months ?? 0, path: t(`paths.${r.path ?? 'none'}`) });
