@@ -3,21 +3,18 @@
 **Nothing is sent to members without the owner reading and approving it.** Test sends go to the owner only.
 Real sends go through the site's email provider (Brevo), which also records opens and clicks.
 
-## Founding Members (sign up before Jan 1)
+## Founding Members and Beta Testers
+
+Each email now has its own file in [email-plan/](email-plan/README.md).
 
 | # | Email | Status |
 |---|---|---|
-| 0 | Sign-up confirmation: "You're on the list" | ✅ design approved (`emails/signup-confirmation.html`) |
-| 1–4 | Emails between sign-up and launch | drafted in the old design; to move to the new design |
-| 5 | Welcome home (account is live) | ✅ design approved (`emails/welcome-home.html`) |
-| 6 | After launch | drafted in the old design; to move to the new design |
-| 7 | Beta begins: Phase 1, Desktop | to be rewritten |
-| A–C | Extra emails sent when triggered | drafted in the old design; to move to the new design |
-
-## Beta Testers (sign up from Jan 1)
-
-B0 to B7, starting with a sign-up confirmation that says to wait for an invite.
-**Not written or planned in detail yet.** Phase-start emails go to everyone in the program.
+| 0 | Sign-up confirmation | ✅ approved |
+| 1 | Welcome home | ✅ design approved |
+| 2–6 | Front door, Find your people, Earn your year, Show us your work, A note from Joseph | old design |
+| 7 | Beta begins: Phase 1, Desktop | rewrite needed |
+| A–C | Points earned, New level, We miss you | old design |
+| B0–B7 | Beta Tester series | not written |
 
 ## Design rules (both series)
 

@@ -12,8 +12,9 @@ questions, and the mockups the build will follow.
 | `mockups/beta-pages.html` | Clickable mockup: Beta page, Changelog, To test, Leaderboard |
 | `mockups/test-checklist.html` | All 100 module switches and 6 unmerged features, in plain English, with Desktop / Tablet / Mobile ticks |
 | `mockups/email-tracking-card.html` | Email tracking icons on the admin sign-up card |
+| [email-plan/](email-plan/README.md) | One file per email: when, who, subject, content, to do |
 | `emails/signup-confirmation.html` | Email 0, approved design |
-| `emails/welcome-home.html` | Email 5, approved design |
+| `emails/welcome-home.html` | Email 1, approved design |
 
 Open the HTML files in a browser. The mockups use made-up members only.
 
