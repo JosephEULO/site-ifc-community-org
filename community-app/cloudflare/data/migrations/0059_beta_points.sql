@@ -10,6 +10,8 @@ insert or ignore into community_modules (id, enabled) values ('beta_points', 0);
 
 -- The ledger gains the new reasons and the multiplier columns. SQLite can't change a check constraint in place, so
 -- the table is rebuilt with every existing entry kept as it was. Nothing references builder_points.
+-- Retry-safe: a run that stopped after creating builder_points_next (before the rename) leaves it behind; drop it first.
+drop table if exists builder_points_next;
 create table builder_points_next (
   id text primary key,
   profile_id text not null references profiles (id) on delete cascade,
