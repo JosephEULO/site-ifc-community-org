@@ -6,6 +6,7 @@
 // viewing the site as a member level is a member here. A missing switch row means on (moduleOn), so defaults don't change.
 import { moduleOn, gateOf, gateOpen } from './modules.js';
 import { json } from './http.js';
+import { isKitModule, kitModuleOn } from './entitlements.js';
 
 /** One literal read per switch, so the module-catalog test can see each one is read. */
 const SWITCHES = {
@@ -50,6 +51,12 @@ const isTeam = (actor) => actor.signedIn && (actor.role === 'moderator' || actor
 
 /** The 404 to send when the route's module is switched off for this person, or null to carry on. */
 export async function moduleOffResponse(env, route, actor) {
+  // Kit modules (modules/<id>/, KIT-001): a missing switch row reads OFF, and the parent must be on too. Only their own
+  // routes come here, so the existing routes make no extra query.
+  if (isKitModule(route.module)) {
+    if (isTeam(actor) || (await kitModuleOn(env, route.module))) return null;
+    return json({ error: 'module_off', errors: [GATE_WORDS] }, 404);
+  }
   const check = SWITCHES[route.module];
   const key = `${route.method} ${route.path}`;
   // Nested switches: a feature's routes (Member location, Engagement Tracker...) close while the module it folds under is

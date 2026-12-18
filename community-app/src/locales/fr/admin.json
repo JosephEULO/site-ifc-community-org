@@ -333,6 +333,8 @@
       "staff": "Équipe et site",
       "signin": "Connexion et sécurité",
       "outreach": "Diffusion et statistiques",
+      "production": "Production",
+      "learning": "Apprentissage",
       "more": "Plus"
     },
     "perRoomGroups": "Interrupteurs à afficher",
@@ -778,6 +780,14 @@
     "group_outreach": {
       "label": "Groupe : Diffusion et statistiques",
       "description": "Tout le groupe Diffusion et statistiques. Désactivé, il masque ses pages et fonctions dans l’app ; chaque interrupteur garde son propre réglage."
+    },
+    "group_production": {
+      "label": "Groupe : Production",
+      "description": "Tout le groupe Production : les outils de production faits comme modules du kit (lieux, matériel, disponibilités, réservations, lectures de scénario, etc.). Vide jusqu’à leur arrivée. Désactivé, il les masque dans l’app ; chaque interrupteur garde son réglage. Désactivé au départ : quand le menu groupé est activé, activez-le avec tout module Production."
+    },
+    "group_learning": {
+      "label": "Groupe : Apprentissage",
+      "description": "Tout le groupe Apprentissage : les fonctions d’apprentissage faites comme modules du kit (masterclasses, parcours d’apprentissage, mentorat). Vide jusqu’à leur arrivée. Désactivé, il les masque dans l’app ; chaque interrupteur garde son réglage. Désactivé au départ : quand le menu groupé est activé, activez-le avec tout module Apprentissage."
     },
     "project_details": {
       "label": "Détails et médias du projet",

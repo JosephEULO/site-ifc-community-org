@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://community.theindiefilmcollective.org/schemas/module.json",
+  "title": "Kit module manifest (modules/<id>/module.json)",
+  "description": "KIT-001. Checked by scripts/modules/manifest.mjs and check.mjs (`pnpm check:modules`, run by `pnpm build`). The checker is the authority; this schema gives editors the same rules.",
+  "type": "object",
+  "required": ["id", "kind", "group", "label", "description", "defaultOn", "level"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{2,40}$", "description": "The switch id. The folder is named after it (a sample's starts with _)." },
+    "kind": { "enum": ["module", "feature"], "description": "A module has its own switch; a feature folds under its parent." },
+    "parent": { "type": ["string", "null"], "description": "The switch or core area (core_*) this folds under. Required for a feature. While it is off, this is off." },
+    "group": { "enum": ["everyday", "people", "rooms_events", "work", "showcase", "learn", "you", "staff", "signin", "outreach", "production", "learning"], "description": "The menu group in Admin › Modules (src/core/modules/groups.ts)." },
+    "label": { "type": "string", "minLength": 1, "description": "The switch's English name; its words in every language are in i18n/<lang>.json module.label." },
+    "description": { "type": "string", "minLength": 1, "description": "What it does, for the Super Admin." },
+    "defaultOn": { "const": false, "description": "Every new switch starts off (R-001). A missing switch row reads off." },
+    "level": {
+      "description": "Who can use it. Levels: community, emerging (stored as storyteller), talent, creator (stored as filmmaker), studio. Below the level: locked, or view (a look only).",
+      "oneOf": [
+        { "type": "object", "required": ["min"], "additionalProperties": false, "properties": { "min": { "$ref": "#/$defs/level" }, "below": { "$ref": "#/$defs/below" } } },
+        { "type": "object", "required": ["pick"], "additionalProperties": false, "properties": { "pick": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/level" } }, "below": { "$ref": "#/$defs/below" } } }
+      ]
+    },
+    "migrations": {
+      "type": "object", "required": ["block"], "additionalProperties": false,
+      "properties": { "block": { "type": "array", "items": { "type": "integer" }, "minItems": 2, "maxItems": 2, "description": "[first, last], as reserved in modules/MIGRATION-BLOCKS.md." } }
+    },
+    "tables": { "type": "array", "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" }, "description": "The tables this module's migrations create and change; no others." },
+    "sample": { "const": true, "description": "A test-only sample: never shipped, never shown to members." }
+  },
+  "$defs": {
+    "level": { "enum": ["community", "emerging", "talent", "creator", "studio"] },
+    "below": { "enum": ["locked", "view"] }
+  }
+}
