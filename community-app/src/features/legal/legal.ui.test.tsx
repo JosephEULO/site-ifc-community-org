@@ -123,7 +123,9 @@ describe('Legal policies module (built switched off, 2026-11-20)', () => {
     expect(screen.queryByText(/Accuracy requirement|Do not publish the sentence|Publish a current cookie/)).not.toBeInTheDocument();
     const list = screen.getByText(/^Account and application data:/).closest('ul');
     expect(list).not.toBeNull();
-    expect(within(list!).getAllByRole('listitem')).toHaveLength(7);
+    // Version 0.2 (Dec 18, 2026) added the Sign-up source line after Technical data.
+    expect(within(list!).getAllByRole('listitem')).toHaveLength(8);
+    expect(within(list!).getByText(/^Sign-up source:/)).toBeInTheDocument();
   });
 
   it('switched on: Settings links the deletion policy beside Delete my account', { timeout: 20000 }, async () => {
