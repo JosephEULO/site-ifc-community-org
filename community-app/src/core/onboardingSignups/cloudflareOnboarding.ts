@@ -7,7 +7,7 @@
 import { call, completeHandoff, dataUrl, sessionToken, viewAsHeaders } from '../api/cloudflareClient';
 import type * as Mock from './mockOnboarding';
 import { still, type PictureJson } from '../api/supabaseApi';
-import type { Consent, InvitePreview, OnboardingSignup, PolicyRead, SignupStatus, WhyJoining } from './types';
+import type { BulkInviteResult, CardSource, Consent, InvitePreview, OnboardingSignup, PolicyRead, SignupStatus, WhyJoining } from './types';
 
 interface Row {
   id: string; email: string; first_name: string; last_name: string; role: string; role_other: string | null; country: string;
@@ -21,6 +21,10 @@ interface Row {
     consent: Consent | null; consent_at: string | null; country_name: string | null; region_code: string | null; place_label: string | null;
     roles: string[]; policies: PolicyRead[];
   } | null;
+  /** Sent only while admin_card_v2 is on. */
+  archived_at?: string | null;
+  referral?: { status: 'referred'; profile: { id: string; handle: string; display_name: string; avatar: PictureJson | null } } | { status: 'unrecognised' } | null;
+  source?: CardSource | null;
 }
 /** The same shaping as supabaseOnboarding.ts's toSignup (the data service also sends columns the screens never see). */
 const toSignup = (r: Row): OnboardingSignup => ({
@@ -34,6 +38,11 @@ const toSignup = (r: Row): OnboardingSignup => ({
     consent: r.website.consent, consentAt: r.website.consent_at, countryName: r.website.country_name, regionCode: r.website.region_code,
     placeLabel: r.website.place_label, roles: r.website.roles ?? [], policies: r.website.policies ?? [],
   } : null } : {}),
+  ...('archived_at' in r ? { archivedAt: r.archived_at ?? null } : {}),
+  ...('referral' in r ? { referral: !r.referral ? null : r.referral.status === 'referred'
+    ? { status: 'referred' as const, profile: { id: r.referral.profile.id, handle: r.referral.profile.handle, displayName: r.referral.profile.display_name, avatar: still(r.referral.profile.avatar, r.referral.profile.display_name) } }
+    : { status: 'unrecognised' as const } } : {}),
+  ...('source' in r ? { source: r.source ?? null } : {}),
 });
 
 export const resetDemoOnboarding: typeof Mock.resetDemoOnboarding = () => { /* nothing to reset on the live site */ };
@@ -100,4 +109,29 @@ export const onboardingCardPhoto: typeof Mock.onboardingCardPhoto = async (_clai
   } catch {
     return null;
   }
+};
+
+/** The data service's own sentence, or the plain message for a bare code. */
+const words = (r: { ok: false; error: { error?: string; errors: string[] } }, plain: string) => {
+  const w = r.error.errors[0] || r.error.error;
+  return [w && !/^[a-z_]+$/.test(w) ? w : plain];
+};
+
+/** admin_card_v2: archive or unarchive a card (POST /admin/onboarding/archive, Super Admin only, audited). */
+export const archiveOnboardingSignup: typeof Mock.archiveOnboardingSignup = async (_claimed, id, archived) => {
+  const r = await call('/admin/onboarding/archive', { body: { signupId: id, archived } });
+  return r.ok ? { ok: true, value: null } : { ok: false, errors: words(r, 'The card couldn’t be archived.') };
+};
+
+/** admin_card_v2: send one onboarding email again (POST /admin/onboarding/resend); only emails with a sender. */
+export const resendOnboardingEmail: typeof Mock.resendOnboardingEmail = async (_claimed, id, email) => {
+  const r = await call('/admin/onboarding/resend', { body: { signupId: id, email } });
+  return r.ok ? { ok: true, value: null } : { ok: false, errors: words(r, 'The email couldn’t be resent. Try again in a few minutes.') };
+};
+
+/** admin_card_v2: invite many cards at once (POST /admin/onboarding/bulk-invite, at most 50). */
+export const bulkInviteOnboarding: typeof Mock.bulkInviteOnboarding = async (_claimed, ids) => {
+  const r = await call<BulkInviteResult>('/admin/onboarding/bulk-invite', { body: { signupIds: ids } });
+  if (r.ok && r.value) return { ok: true, value: { sent: r.value.sent ?? [], failed: r.value.failed ?? [], skipped: r.value.skipped ?? [] } };
+  return { ok: false, errors: r.ok ? ['The invites couldn’t be sent.'] : words(r, 'The invites couldn’t be sent.') };
 };
