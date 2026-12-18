@@ -501,6 +501,24 @@ A module of its own in the **You** group. It starts **off**: in `MODULES_OFF_BY_
 - **Super Admin:** Admin, Beta Builders: leaderboard, adjust points (a reason is required; `builder_adjust`), reverse one entry with a reason (`POST /admin/builder/entries/:id/reverse`; `builder_reverse`), pending free time.
 - **Worker:** `cloudflare/data/src/modules/builder.js` (hooks called from `feedback.js` on triage, status and votes); routes `GET /builder/me`, `PUT /builder/me/prefs`, `GET /builder/top`, `GET /admin/builder`, `POST /admin/builder/adjust`, `POST /admin/builder/entries/:id/reverse`, `GET /admin/builder/:profileId/entries`, `POST /admin/builder/rewards/:id`. Tables `builder_points`, `builder_rewards`, `builder_prefs`. **App:** `src/core/builder/`, `src/features/builder/`. **Tests:** `cloudflare/data/test/beta-builder.test.mjs`, `src/core/builder/builderRules.test.ts`, `src/core/modules/welcomeModules.test.ts`, `src/features/builder/builder.ui.test.tsx`.
 
+
+## Beta points, 2027 rules (`beta_points`)
+
+A feature of **Beta Builder points** (`beta_builder_scorecard`), in the **You** group: it needs that switch on. It starts **off**: in `MODULES_OFF_BY_DEFAULT`, catalog `defaultOn: false`, seeded off by migration `0059_beta_points.sql`. The owner approved these rules in Dec 2026; the full plan is in `docs/beta/BETA-PROGRAM.md`.
+
+- **Testing earns Beta points; community activity never does.** On, the ledger keeps the 2027 rules (`cloudflare/data/src/modules/betaRules.js`):
+  - a confirmed bug by the level the team sets when confirming (`level`: minor **5**, major **10**, critical or security **20**). Without one, the member's answer decides: Minor is minor, Annoying and Blocks me are major; critical is the team's call only
+  - **+3** for clear steps, a screenshot or a video (the team's "helpful" tick); a duplicate earns its reporter **1**
+  - an idea the team accepts (Planned, Building, Done) **5**, and **+5** when it ships (Done); upvotes earn no Beta points
+  - not a bug, spam, Not planned: nothing; changing a review takes back what no longer fits
+  - defined for the next steps (To test and the changelog): a To test item **2** per device, **+2** if nobody had tested it, **+10** for every item in a phase on one device, a checked fix **2**; To test points stop at **20** a day
+- **Multipliers raise points, never months.** Only the highest applies: **×2** on the current phase's device, **×2** during a bug bash, **×2** in the release candidate, **×1.5** for testing in every full week of the phase so far. They apply to testing only (bugs, the helpful tick, To test, checked fixes), never to duplicates, ideas, finishing a phase or adjustments. A bug uses when it was filed and the device it was on: the team's choice when confirming (`device`), or read from what the member typed.
+- **Every entry explains itself:** `base_points`, `boost`, `boost_factor`, `device` and `phase_id` sit beside the points.
+- **Community points:** posts, helping, best answers, events and upvotes are still recorded, but are kept out of Beta points everywhere (scorecard, Top Builders, the Super Admin board). The scorecard shows them apart as `community_points`.
+- **Rewards wait for the rewards engine.** While this is on, the earlier levels and free months are not given; the 2027 steps and effort bonus come next.
+- **Phases** (`beta_phases`): Desktop, Mobile, Tablet and Release candidate with the owner's target dates (Jan 1 to Apr 18, 2027). **Bug bashes** (`beta_bug_bashes`): up to four days each.
+- **Super Admin** (data service, the Admin page comes with the Super Admin tools): `GET /admin/beta`; `PUT /admin/beta/phases/:id` moves a phase, in order and never overlapping (`beta_phase_move`); `POST /admin/beta/bug-bashes` and `POST /admin/beta/bug-bashes/:id/cancel` (`beta_bug_bash_add`, `beta_bug_bash_cancel`). All audited.
+- **Tests:** `cloudflare/data/test/beta-points.test.mjs`; switch registration in `src/core/modules/welcomeModules.test.ts`.
 ## Guided tour (`guided_tour`) and link descriptions (`link_hints`)
 
 Two modules in the **You** group, both **off** to start: in `MODULES_OFF_BY_DEFAULT`, catalog `defaultOn: false`, seeded off by migration `0057_guided_tour.sql`, which also adds `member_tour` (each member's place in the tour, `finished_at`, `skipped_at`, and the two Settings choices). The owner asked for an on-screen visual guide through the community section by section, a short description of each link on hover, and member toggles for both (Dec 2026).

@@ -20,6 +20,7 @@ import { gateOpen } from '../modules.js';
 import { btrim, chars } from '../rules/profile.js';
 import { accountGone, displayName, queueTeamEmail } from './support.js';
 import { bugTriaged, ideaChanged } from './builder.js';
+import { BUG_LEVELS, DEVICES } from './betaRules.js';
 
 export const BUG_CATEGORIES = ['broken', 'looks_wrong', 'too_slow', 'account', 'messages', 'other'];
 export const BUG_SEVERITIES = ['minor', 'annoying', 'blocks_me'];
@@ -121,6 +122,7 @@ const bugOut = (r, names, files) => ({
   id: r.id, reporter_id: r.reporter_id, reporter_name: r.reporter_id ? names.get(r.reporter_id) ?? null : null,
   what_happened: r.what_happened, where_seen: r.where_seen, device: r.device, steps: r.steps, status: r.status, staff_note: r.staff_note,
   category: r.category, severity: r.severity, triage: r.triage, duplicate_of: r.duplicate_of, triaged_at: r.triaged_at,
+  confirmed_level: r.confirmed_level ?? null, device_class: r.device_class ?? null,
   created_at: r.created_at, attachments: files.get(r.id) ?? [],
 });
 
@@ -143,14 +145,18 @@ async function listBugs({ env }) {
 }
 
 /**
- * POST /feedback/bugs/:id/triage (the team, bug_report_v2 on): { triage, duplicate_of? }. confirmed, duplicate (of
- * another report, required), not_a_bug or spam. Audited with before and after. Answers the report.
+ * POST /feedback/bugs/:id/triage (the team, bug_report_v2 on): { triage, duplicate_of?, helpful?, level?, device? }.
+ * confirmed, duplicate (of another report, required), not_a_bug or spam. When confirming, the team can say how serious
+ * it is (level: minor, major or critical) and which kind of device it was found on (device: desktop, tablet or mobile);
+ * both set Beta points (switch beta_points). Audited with before and after. Answers the report.
  */
 async function triageBug({ env, actor, request, params }) {
   if (actor.viewAs) return refused('Exit View as first.', 403);
   if (!(await bugReportV2On(env))) return refused('The new bug report form is switched off right now.');
   const b = await readJson(request);
   if (!BUG_TRIAGE.includes(b.triage)) return refused('Choose confirmed, duplicate, not a bug or spam.');
+  if (b.level !== undefined && b.level !== null && !BUG_LEVELS.includes(b.level)) return refused('Choose minor, major or critical.');
+  if (b.device !== undefined && b.device !== null && !DEVICES.includes(b.device)) return refused('Choose desktop, tablet or mobile.');
   const bug = isId(params.id) ? await env.DB.prepare('select * from bug_reports where id = ?1').bind(params.id).first() : null;
   if (!bug) return refused('Bug report not found.', 404);
   let dup = null;
@@ -159,13 +165,18 @@ async function triageBug({ env, actor, request, params }) {
     if (!dup) return refused('Choose the report this one repeats.');
   }
   const at = nowIso();
+  // The team's level only means something for a confirmed bug; the device is kept as given (or as before).
+  const level = b.triage === 'confirmed' ? (b.level ?? bug.confirmed_level ?? null) : null;
+  const device = b.device ?? bug.device_class ?? null;
   await env.DB.batch([
-    env.DB.prepare('update bug_reports set triage = ?2, duplicate_of = ?3, triaged_by = ?4, triaged_at = ?5, updated_at = ?5 where id = ?1').bind(bug.id, b.triage, dup, actor.id, at),
+    env.DB.prepare('update bug_reports set triage = ?2, duplicate_of = ?3, triaged_by = ?4, triaged_at = ?5, updated_at = ?5, confirmed_level = ?6, device_class = ?7 where id = ?1')
+      .bind(bug.id, b.triage, dup, actor.id, at, level, device),
     auditStatement(env, actor.id, 'support', `Bug report marked ${b.triage.replace(/_/g, ' ')}`, { kind: 'bug_report', target: bug.id, action: `bug_triage_${b.triage}`,
-      before: { triage: bug.triage, duplicate_of: bug.duplicate_of }, after: { triage: b.triage, duplicate_of: dup } }),
+      before: { triage: bug.triage, duplicate_of: bug.duplicate_of, ...(bug.confirmed_level || bug.device_class ? { level: bug.confirmed_level, device: bug.device_class } : {}) },
+      after: { triage: b.triage, duplicate_of: dup, ...(level || device ? { level, device } : {}) } }),
   ]);
   // Beta Builder points (switch beta_builder_scorecard): confirmed earns them, with the team's "helpful" tick; anything else takes them back.
-  await bugTriaged(env, { ...bug, duplicate_of: dup }, b.triage, b.helpful === true, actor.id);
+  await bugTriaged(env, { ...bug, duplicate_of: dup, confirmed_level: level, device_class: device }, b.triage, b.helpful === true, actor.id);
   const row = await env.DB.prepare('select * from bug_reports where id = ?1').bind(bug.id).first();
   return json(bugOut(row, await namesOf(env, [row.reporter_id]), await attachmentsOf(env, 'bug', [row.id])));
 }

@@ -17,7 +17,16 @@
 // Studio is not one; owner: paid access is earned, never given at the start), at most MAX_FREE_MONTHS in all per member.
 // The member picks and can change their path on their scorecard; pending rewards follow it, decided ones keep theirs. Free time is ONLY a pending reward: the Super Admin approves or declines it (audited) and applies it by
 // hand; nothing here touches billing or Stripe.
+//
+// Beta points (switch beta_points, a feature of this one; owner, Dec 2026; docs/beta/BETA-PROGRAM.md): while it is on,
+// the ledger keeps the approved 2027 rules instead (betaRules.js, betaPoints.js). Testing earns Beta points: a
+// confirmed bug by the team's level (5, 10 or 20), +3 for clear steps, 1 for a duplicate, ideas accepted (5) and shipped
+// (+5); multipliers raise testing points (only the highest applies). Community activity and upvotes are still recorded
+// but are community points, never counted in Beta points. The levels and free months below are not given while it is
+// on: the 2027 rewards (12 or 6 steps and the effort bonus) come with the rewards engine.
 import { hideHibernatedSql } from './hibernation.js';
+import { BETA_POINTS, BUG_LEVELS, COMMUNITY_REASONS, boosted, defaultLevel, deviceClass } from './betaRules.js';
+import { betaOnlySql, betaPointsOn, boostFor, boostNow } from './betaPoints.js';
 import { member, superAdmin } from '../policies.js';
 import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
@@ -84,8 +93,35 @@ async function countsAsPerson(env, id) {
   return Boolean(p && !p.deleted_at && !p.trashed_at && p.is_ai !== 1 && p.is_demo !== 1);
 }
 
+/** A member's points: with beta_points on, Beta points only (community points are left out). */
 export async function totalOf(env, profileId) {
-  return (await env.DB.prepare('select coalesce(sum(points), 0) as n from builder_points where profile_id = ?1 and reversed_at is null').bind(profileId).first()).n;
+  const only = (await betaPointsOn(env)) ? betaOnlySql() : '';
+  return (await env.DB.prepare(`select coalesce(sum(points), 0) as n from builder_points where profile_id = ?1 and reversed_at is null${only}`).bind(profileId).first()).n;
+}
+
+/** Community points (recognition only): posts, helping, best answers, events, upvotes. */
+async function communityOf(env, profileId) {
+  return (await env.DB.prepare(`select coalesce(sum(points), 0) as n from builder_points where profile_id = ?1 and reversed_at is null
+    and reason in (${COMMUNITY_REASONS.map((r) => `'${r}'`).join(', ')})`).bind(profileId).first()).n;
+}
+
+/**
+ * Records Beta points (beta_points on) for one action, once per item and reason: the base points, raised by the best
+ * multiplier for when it happened (`at`, ISO) and on which device. No daily cap: every one is confirmed by the team
+ * (To test points have their own cap, with To test). Returns the points recorded (0 when nothing was).
+ */
+async function awardBeta(env, { profileId, kind, sourceId, reason, by, device = null, at }) {
+  if (!(await countsAsPerson(env, profileId))) return 0;
+  const had = await env.DB.prepare('select 1 from builder_points where source_kind = ?1 and source_id = ?2 and reason = ?3 and reversed_at is null').bind(kind, sourceId, reason).first();
+  if (had) return 0;
+  const base = BETA_POINTS[reason];
+  const { boost, factor, phase_id: phase } = await boostFor(env, { profileId, reason, device, at });
+  const points = boosted(base, factor);
+  await env.DB.prepare(`insert or ignore into builder_points (id, profile_id, source_kind, source_id, reason, points, base_points, boost, boost_factor, device, phase_id, created_by, created_at, earned_on)
+    values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)`)
+    .bind(crypto.randomUUID(), profileId, kind, sourceId, reason, points, base, boost, boost ? factor : null, device, phase, by ?? null, nowIso(), at.slice(0, 10)).run();
+  await afterPoints(env, profileId, by, reason);
+  return points;
 }
 
 /** Today's points from feedback (bug reports and ideas only), for the daily cap. */
@@ -138,6 +174,11 @@ async function afterPoints(env, profileId, by, reason, told = true) {
   const total = await totalOf(env, profileId);
   const at = nowIso();
   const statements = told ? [...notifyStatements(env, profileId, 'builder_points', by ?? null, { detail: reason, link: '/settings#builder' })] : [];
+  if (await betaPointsOn(env)) {
+    // The 2027 rewards come with the rewards engine; the earlier levels and months are not given meanwhile.
+    if (statements.length) await env.DB.batch(statements);
+    return;
+  }
   let used = await monthsUsed(env, profileId);
   const path = (await env.DB.prepare('select reward_path from builder_prefs where profile_id = ?1').bind(profileId).first())?.reward_path ?? null;
   for (const lvl of LEVELS.filter((l) => total >= l.points)) {
@@ -236,12 +277,34 @@ export async function runParticipationSync(env, at = new Date()) {
 /** After the team triages a bug report: confirmed earns its points; anything else takes them back. */
 export async function bugTriaged(env, bug, triage, helpful, by) {
   if (!(await scorecardOn(env)) || !bug.reporter_id) return;
+  if (await betaPointsOn(env)) return bugTriagedBeta(env, bug, triage, helpful, by);
   if (triage !== 'confirmed') return reverse(env, 'bug', bug.id, by);
   const base = { profileId: bug.reporter_id, kind: 'bug', sourceId: bug.id, by };
   await award(env, { ...base, reason: 'bug_confirmed' });
   if (bug.severity === 'blocks_me') await award(env, { ...base, reason: 'serious' });
   if (!bug.duplicate_of) await award(env, { ...base, reason: 'first_reporter' });
   if (helpful === true) await award(env, { ...base, reason: 'helpful' });
+}
+
+/**
+ * Beta points for a triaged bug (beta_points on). Confirmed: the team's level (or the member's answer: Minor is minor,
+ * Annoying and Blocks me are major; critical is the team's call) earns 5, 10 or 20, +3 with the helpful tick. A
+ * duplicate earns its reporter 1. Not a bug or spam earns nothing. A changed review takes back what no longer fits.
+ * Multipliers use when the member filed it and the device it was on (the team's choice, or read from what they typed).
+ */
+async function bugTriagedBeta(env, bug, triage, helpful, by) {
+  const base = { profileId: bug.reporter_id, kind: 'bug', sourceId: bug.id, by, at: bug.created_at ?? nowIso(), device: bug.device_class ?? deviceClass(bug.device) };
+  const levels = BUG_LEVELS.map((l) => `bug_${l}`);
+  if (triage === 'duplicate') {
+    await reverse(env, 'bug', bug.id, by, null, [...levels, 'helpful', 'bug_confirmed', 'serious', 'first_reporter']);
+    await awardBeta(env, { ...base, reason: 'bug_duplicate' });
+    return;
+  }
+  if (triage !== 'confirmed') return reverse(env, 'bug', bug.id, by);
+  const level = BUG_LEVELS.includes(bug.confirmed_level) ? bug.confirmed_level : defaultLevel(bug.severity);
+  await reverse(env, 'bug', bug.id, by, null, ['bug_duplicate', ...levels.filter((r) => r !== `bug_${level}`)]);
+  await awardBeta(env, { ...base, reason: `bug_${level}` });
+  if (helpful === true) await awardBeta(env, { ...base, reason: 'helpful' });
 }
 
 /**
@@ -253,6 +316,16 @@ export async function ideaChanged(env, ideaId, by) {
   if (!(await scorecardOn(env))) return;
   const idea = await env.DB.prepare('select id, author_id, status, triage from feature_suggestions where id = ?1').bind(ideaId).first();
   if (!idea?.author_id) return;
+  if (await betaPointsOn(env)) {
+    // Beta points: accepted (Planned, Building, Done) earns 5, shipped (Done) +5. Upvotes earn no Beta points.
+    if (idea.triage === 'spam' || idea.triage === 'duplicate' || idea.status === 'not_planned') return reverse(env, 'idea', idea.id, by);
+    const base = { profileId: idea.author_id, kind: 'idea', sourceId: idea.id, by, at: nowIso() };
+    if (['planned', 'building', 'done'].includes(idea.status)) await awardBeta(env, { ...base, reason: 'idea_accepted' });
+    else await reverse(env, 'idea', idea.id, by, null, ['idea_accepted', 'idea_shipped']);
+    if (idea.status === 'done') await awardBeta(env, { ...base, reason: 'idea_shipped' });
+    else await reverse(env, 'idea', idea.id, by, null, ['idea_shipped']);
+    return;
+  }
   if (idea.triage === 'spam' || idea.triage === 'duplicate' || idea.status === 'not_planned') return reverse(env, 'idea', idea.id, by);
   const base = { profileId: idea.author_id, kind: 'idea', sourceId: idea.id, by };
   if (['planned', 'building', 'done'].includes(idea.status)) await award(env, { ...base, reason: 'idea_planned' });
@@ -291,9 +364,12 @@ async function myScorecard({ env, actor }) {
     and reason in (${Object.keys(PARTICIPATION).map((r) => `'${r}'`).join(', ')}) group by reason`).bind(me).all();
   const participation = Object.fromEntries(Object.keys(PARTICIPATION).map((r) => [r, taking.find((x) => x.reason === r)?.n ?? 0]));
   const { results: rewards } = await env.DB.prepare('select id, level, kind, detail, path, months, status, created_at, decided_at from builder_rewards where profile_id = ?1 order by created_at').bind(me).all();
-  const { results: recent } = await env.DB.prepare('select reason, points, created_at, reversed_at from builder_points where profile_id = ?1 order by created_at desc limit 20').bind(me).all();
+  const { results: recent } = await env.DB.prepare('select reason, points, base_points, boost, created_at, reversed_at from builder_points where profile_id = ?1 order by created_at desc limit 20').bind(me).all();
   const prefs = await env.DB.prepare('select hide_from_top, reward_path from builder_prefs where profile_id = ?1').bind(me).first();
+  const beta = await betaPointsOn(env);
   return json({
+    // With beta_points on: points are Beta points; community points are shown apart; what raises points right now.
+    rules: beta ? '2027' : '2026', community_points: beta ? await communityOf(env, me) : null, boost_now: beta ? await boostNow(env, me) : null,
     points, level, next_level: next?.id ?? null, to_next: next ? next.points - points : 0,
     counts: { reports_sent: c.reports_sent, confirmed: c.confirmed, fixed: c.fixed, ideas_planned: c.ideas_planned, ideas_built: c.ideas_built },
     participation, participation_points: taking.reduce((n, x) => n + x.points, 0), free_months: await monthsUsed(env, me), max_free_months: MAX_FREE_MONTHS,
@@ -331,9 +407,10 @@ async function savePrefs({ env, actor, request }) {
 async function topBuilders({ env, actor }) {
   if (!(await scorecardOn(env))) return json([]);
   const awake = await hideHibernatedSql(env, actor, 'p');
+  const only = (await betaPointsOn(env)) ? betaOnlySql('b') : '';
   const { results } = await env.DB.prepare(`select b.profile_id, p.display_name, p.handle, sum(b.points) as points from builder_points b
       join profiles p on p.id = b.profile_id
-    where b.reversed_at is null and p.is_ai = 0 and p.is_demo = 0 and p.deleted_at is null and p.trashed_at is null
+    where b.reversed_at is null${only} and p.is_ai = 0 and p.is_demo = 0 and p.deleted_at is null and p.trashed_at is null
       and not exists (select 1 from builder_prefs x where x.profile_id = b.profile_id and x.hide_from_top = 1)${awake}
     group by b.profile_id having sum(b.points) > 0 order by points desc, min(b.created_at) limit 10`).all();
   return json(results.map((r) => ({ profile_id: r.profile_id, name: r.display_name, handle: r.handle, points: r.points, level: levelFor(r.points) })));
@@ -343,7 +420,9 @@ async function topBuilders({ env, actor }) {
 
 /** GET /admin/builder (Super Admin): everyone with points, and the rewards waiting for a decision. */
 async function adminBoard({ env }) {
-  const { results: board } = await env.DB.prepare(`select b.profile_id, p.display_name, sum(case when b.reversed_at is null then b.points else 0 end) as points,
+  const community = `(${COMMUNITY_REASONS.map((r) => `'${r}'`).join(', ')})`;
+  const counted = (await betaPointsOn(env)) ? `b.reversed_at is null and b.reason not in ${community}` : 'b.reversed_at is null';
+  const { results: board } = await env.DB.prepare(`select b.profile_id, p.display_name, sum(case when ${counted} then b.points else 0 end) as points,
       exists (select 1 from builder_prefs x where x.profile_id = b.profile_id and x.hide_from_top = 1) as hidden
     from builder_points b join profiles p on p.id = b.profile_id group by b.profile_id order by points desc limit 200`).all();
   const { results: pending } = await env.DB.prepare(`select r.id, r.profile_id, p.display_name, r.level, r.kind, r.detail, r.path, r.months, r.created_at from builder_rewards r
@@ -397,7 +476,8 @@ async function reverseEntry({ env, actor, request, params }) {
 /** GET /admin/builder/:profileId/entries (Super Admin): one member's ledger, newest first. */
 async function entriesOf({ env, params }) {
   if (!isId(params.profileId)) return refused('Choose a member.');
-  const { results } = await env.DB.prepare('select id, source_kind, source_id, reason, points, note, created_by, created_at, reversed_at, reverse_note from builder_points where profile_id = ?1 order by created_at desc limit 200')
+  const { results } = await env.DB.prepare(`select id, source_kind, source_id, reason, points, base_points, boost, boost_factor, device, phase_id, note, created_by, created_at, reversed_at, reverse_note
+    from builder_points where profile_id = ?1 order by created_at desc limit 200`)
     .bind(params.profileId).all();
   return json(results);
 }
