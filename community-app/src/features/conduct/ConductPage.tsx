@@ -1,5 +1,5 @@
 /**
- * The Community Code of Conduct at its public address, /code-of-conduct (footer and Help link to it). Anyone can read
+ * The Collective Kindness Code (the Code of Conduct) at its public address, /code-of-conduct (footer and Help link to it). Anyone can read
  * it while the switch is on. While it's off, only the Super Admin sees it (with a note), so the text can be read over.
  */
 import { Link } from 'react-router';
@@ -29,6 +29,7 @@ export function ConductPage() {
       {!on && <p role="note" className="mb-6 border border-tungsten/40 bg-tungsten-soft px-4 py-3 text-sm">{t('Page.offNote')}</p>}
       <p className="label-caps text-tungsten">{t('Page.eyebrow')}</p>
       <h1 id="conduct-title" lang={title ? 'en' : undefined} className="mt-2 font-display text-4xl leading-tight sm:text-5xl">{title ?? t('names.conduct')}</h1>
+      <p className="mt-2 text-lg text-muted">{t('Page.subtitle')}</p>
       <div className="mt-2"><ConductBody /></div>
       <p className="mt-10 border-t border-line pt-6 text-sm text-muted">
         {t('Page.questions')} <Link to="/help" className="text-tungsten underline underline-offset-2 hover:no-underline">{t('Page.help')}</Link>

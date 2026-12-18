@@ -3,6 +3,7 @@ Created/updated: 2026-12-05 | ChatGPT | GPT-6.2 | initial draft
 
 ## Unreleased
 - [timestamp | platform | agent | task ID | change]
+- [2026-12-18T11:52:25-05:00 | Claude Code (cloud) | Claude | CONDUCT-002 | Proposed (pending review and merge): the community Code of Conduct is now called The Collective Kindness Code ("the Kindness Code" for short; "IFC Kindness Code" in public docs), with the subtitle "The Indie Film Collective Code of Conduct" on /code-of-conduct. Wording only; URL and switch code_of_conduct unchanged.]
 
 ## Releases
 Record version, date, features, fixes, migration notes and verified release reference.

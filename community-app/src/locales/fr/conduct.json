@@ -1,6 +1,6 @@
 {
   "names": {
-    "conduct": "Code de conduite"
+    "conduct": "The Collective Kindness Code"
   },
   "Gate": {
     "checking": "Vérification de vos étapes d’accueil"
@@ -9,30 +9,31 @@
     "eyebrow": "Bienvenue dans la communauté",
     "title": "Avant de commencer",
     "intro": "Voici comment nous prenons soin les uns des autres, sur le plateau et en ligne. Lisez-le, puis cochez la case et acceptez.",
-    "checkbox": "J’ai lu le Code de conduite et j’accepte de le respecter",
-    "tickFirst": "Cochez la case pour accepter le Code de conduite.",
+    "checkbox": "J’ai lu The Collective Kindness Code et j’accepte de le respecter",
+    "tickFirst": "Cochez la case pour accepter le Kindness Code.",
     "agree": "J’accepte",
     "saving": "Enregistrement…",
-    "versionNote": "Code de conduite, version {{version}}. S’il change, on vous demandera d’accepter la nouvelle version."
+    "versionNote": "Kindness Code, version {{version}}. S’il change, on vous demandera d’accepter la nouvelle version."
   },
   "Page": {
     "eyebrow": "Communauté",
-    "notYetTitle": "Le Code de conduite n’est pas encore publié",
+    "subtitle": "Le Code de conduite de l’Indie Film Collective",
+    "notYetTitle": "The Collective Kindness Code n’est pas encore publié",
     "notYetBody": "Il sera bientôt ici.",
     "backHome": "Retour à l’accueil",
-    "offNote": "Pas encore publié : vous seul voyez cette page tant que l’interrupteur du Code de conduite est désactivé.",
-    "questions": "Des questions sur le Code de conduite ?",
+    "offNote": "Pas encore publié : vous seul voyez cette page tant que l’interrupteur du Kindness Code est désactivé.",
+    "questions": "Des questions sur le Kindness Code ?",
     "help": "Obtenir de l’aide",
     "version": "version {{version}}"
   },
   "Funnel": {
     "title": "Parcours d’accueil",
     "intro": "Où en sont les membres dans les étapes d’accueil. Des chiffres seulement, jamais de noms. Les comptes IA et supprimés ne sont pas comptés.",
-    "off": "L’interrupteur du Code de conduite est désactivé : personne n’est invité à l’accepter pour le moment.",
+    "off": "L’interrupteur du Kindness Code est désactivé : personne n’est invité à l’accepter pour le moment.",
     "stepsLabel": "Étapes d’accueil",
     "steps": {
       "signedUp": "Inscrits",
-      "agreedCurrent": "Ont accepté le Code de conduite",
+      "agreedCurrent": "Ont accepté le Kindness Code",
       "completedProfile": "Ont complété leur profil",
       "finishedTour": "Ont terminé la visite"
     },

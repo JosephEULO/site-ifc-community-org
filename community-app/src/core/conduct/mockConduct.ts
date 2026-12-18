@@ -43,8 +43,8 @@ export function getConductStatus(claimed: Viewer): Promise<ConductStatus> {
 export function agreeToConduct(claimed: Viewer, version: string): Promise<WriteResult<{ version: string; agreedAt: string }>> {
   const me = buildViewer(claimed.member?.id ?? null).member;
   if (!me) return delay({ ok: false, errors: ['Sign in first.'] });
-  if (!on()) return delay({ ok: false, errors: ['The Code of Conduct isn’t switched on.'] });
-  if (version !== VERSION) return delay({ ok: false, errors: ['The Code of Conduct has changed. Read the new version first.'] });
+  if (!on()) return delay({ ok: false, errors: ['The Kindness Code isn’t switched on.'] });
+  if (version !== VERSION) return delay({ ok: false, errors: ['The Kindness Code has changed. Read the new version first.'] });
   const mine = agreements[me.id] ?? {};
   const at = mine[VERSION] ?? new Date().toISOString();
   agreements = { ...agreements, [me.id]: { ...mine, [VERSION]: at } };

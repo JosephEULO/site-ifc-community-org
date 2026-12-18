@@ -44,9 +44,9 @@ async function status({ env, actor }) {
  */
 async function agree({ env, actor, request }) {
   if (actor.viewAs) return json({ error: 'refused', errors: ['Exit View as first.'] }, 403);
-  if (!(await conductOn(env))) return json({ error: 'refused', errors: ['The Code of Conduct isn’t switched on.'] }, 400);
+  if (!(await conductOn(env))) return json({ error: 'refused', errors: ['The Kindness Code isn’t switched on.'] }, 400);
   const b = await readJson(request);
-  if (String(b?.version ?? '') !== CONDUCT_VERSION) return json({ error: 'refused', errors: ['The Code of Conduct has changed. Read the new version first.'] }, 409);
+  if (String(b?.version ?? '') !== CONDUCT_VERSION) return json({ error: 'refused', errors: ['The Kindness Code has changed. Read the new version first.'] }, 409);
   await env.DB.prepare('insert or ignore into conduct_agreements (profile_id, version, agreed_at) values (?1, ?2, ?3)').bind(actor.id, CONDUCT_VERSION, nowIso()).run();
   return json({ version: CONDUCT_VERSION, agreed_at: await agreedToCurrent(env, actor.id) });
 }

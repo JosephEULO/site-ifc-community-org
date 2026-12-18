@@ -698,8 +698,8 @@ export const MODULE_CATALOG = Object.freeze({
     },
     {
       "id": "code_of_conduct",
-      "label": "Code of Conduct agreement",
-      "description": "Every signed-in member, new or existing, who hasn’t agreed to the current Community Code of Conduct is sent to read it first: the Dos and the Don’ts, a box to tick (“I’ve read the Code of Conduct and agree to follow it”) and an Agree button. Until they agree they can only read the Code and the policies, open Settings and Help, or sign out. The Code is also at /code-of-conduct, linked in the footer and on Help. Changing the Code’s version asks everyone to agree again. Admin, Welcome flow shows how many agreed to each version, and the welcome funnel (counts only). Off: nobody is asked. Starts off.",
+      "label": "Collective Kindness Code agreement",
+      "description": "Every signed-in member, new or existing, who hasn’t agreed to the current Collective Kindness Code (the IFC Code of Conduct) is sent to read it first: the Dos and the Don’ts, a box to tick (“I’ve read The Collective Kindness Code and agree to follow it”) and an Agree button. Until they agree they can only read the Kindness Code and the policies, open Settings and Help, or sign out. The Kindness Code is also at /code-of-conduct, linked in the footer and on Help. Changing the Kindness Code’s version asks everyone to agree again. Admin, Welcome flow shows how many agreed to each version, and the welcome funnel (counts only). Off: nobody is asked. Starts off.",
       "group": "signin",
       "defaultOn": false,
       "optIn": true,
