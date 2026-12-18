@@ -6,8 +6,8 @@ Status: **design agreed, not built.** Owner decisions are marked ✅. Open items
 
 | Stage | When | Who | Membership reward |
 |---|---|---|---|
-| Founding Members | now to Dec 31, 2026 | everyone who signs up before Jan 1 | up to 12 months |
-| Beta Testers | from Jan 1, 2027 | sign up, then **wait for an invite** | up to 6 months (less than Founders) |
+| Founding Members | now to Dec 31, 2026 | everyone who signs up before Jan 1 | up to 12 months, +6 effort bonus (18 max) |
+| Beta Testers | from Jan 1, 2027 | sign up, then **wait for an invite** | up to 6 months, +6 effort bonus (12 max) |
 | Public launch | target **Mon Apr 19, 2027** | everyone | none |
 
 ## Phases ✅
@@ -36,7 +36,7 @@ The community comes first. Testing is **optional, encouraged and rewarded**.
 ### Membership steps (testing only)
 
 ✅ One free month per step: **12 steps for Founding Members, 6 for Beta Testers.**
-Point thresholds are **proposed, not approved**. Both start from the same table; Beta Testers stop at step 6.
+✅ Thresholds approved. Both start from the same table; Beta Testers stop at step 6.
 
 | Step | Beta points | Founding | Beta |
 |---|---|---|---|
@@ -53,7 +53,17 @@ Point thresholds are **proposed, not approved**. Both start from the same table;
 | 11 | 620 | 11 | |
 | 12 | 700 | 12 (max) | |
 
-### Beta points per action (proposed)
+### Effort bonus ✅
+
+Up to **6 extra months** on top of the base cap: **Founding 18 months max, Beta Testers 12 months max.** Testing only.
+
+| How | Extra months |
+|---|---|
+| **Bonus steps:** keep earning after the cap; every 100 Beta points past it (Founding: from 700, Beta: from 260) | +1 each, up to +4 |
+| **Every phase:** tested in all four phases (Desktop, Mobile, Tablet, Release candidate) | +1 |
+| **Tester of the Phase:** named by the team in any phase | +1 |
+
+### Beta points per action ✅
 
 Points count only after the team confirms them.
 
@@ -70,9 +80,9 @@ Points count only after the team confirms them.
 
 To stop farming, To test points cap at 20 a day.
 
-### Multipliers (proposed)
+### Multipliers ✅
 
-Multipliers raise **points, never months**, and the 12 and 6 month caps always hold.
+Multipliers raise **points, never months**. The caps (18 Founding, 12 Beta, effort bonus included) always hold.
 
 | Multiplier | When |
 |---|---|
@@ -126,7 +136,7 @@ Each gets a toggle in both Super Admin areas and starts **off**:
 
 ## Open decisions
 
-1. Approve the proposed point thresholds, points per action and multipliers
+None right now.
 
 ## Decided
 
