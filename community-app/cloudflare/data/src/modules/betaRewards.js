@@ -21,7 +21,7 @@ import { notifyStatements } from '../notify.js';
 import { gateOpen } from '../modules.js';
 import { btrim } from '../rules/profile.js';
 import { betaPointsOn } from './betaPoints.js';
-import { isFoundingMemberRow } from './foundingMember.js';
+import { isFoundingMember } from './foundingMember.js';
 
 /** The most free months in all, effort bonus included (owner, Dec 2026). */
 export const REWARD_CAPS = Object.freeze({ founding: 18, beta: 12 });
@@ -64,10 +64,14 @@ export function stepsFor(steps, points) {
 /** The level id a step is recorded under: step_N for the base steps, bonus_K for the bonus steps (K from 1). */
 export const levelOfStep = (track, s) => (s.kind === 'bonus' ? `bonus_${s.step - BASE_STEPS[track]}` : `step_${s.step}`);
 
-/** Founding Members (created before 2027, or granted by hand) are on the founding track; everyone else on beta. */
+/**
+ * Founding Members (joined before 2027, or granted by hand) are on the founding track; everyone else on beta. The rule is
+ * read whether or not the Founding Member badge is switched on: the badge switch only decides whether it is shown.
+ */
 export async function trackOf(env, profileId) {
-  const p = await env.DB.prepare('select id, created_at from profiles where id = ?1').bind(profileId).first();
-  return p && (await isFoundingMemberRow(env, p)) ? 'founding' : 'beta';
+  const p = await env.DB.prepare(`select p.created_at, p.is_ai, o.status from profiles p left join founding_member_overrides o on o.profile_id = p.id
+    where p.id = ?1`).bind(profileId).first();
+  return p && p.is_ai !== 1 && isFoundingMember(p.created_at, p.status ?? null) ? 'founding' : 'beta';
 }
 
 async function stepsOf(env, track) {

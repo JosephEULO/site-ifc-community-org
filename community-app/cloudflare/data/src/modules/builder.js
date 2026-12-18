@@ -518,15 +518,20 @@ async function decideReward({ env, actor, request, params }) {
   const r = isId(params.id) ? await env.DB.prepare('select * from builder_rewards where id = ?1').bind(params.id).first() : null;
   if (!r) return refused('That reward isn’t here.', 404);
   if (r.status !== 'pending') return refused('That reward was already decided.');
+  const starts = b.decision === 'approve' && r.kind === 'free_time' && (await betaRewardsOn(env));
+  // With the rewards engine on, a step reached before the member chose an option takes the option they have chosen since.
+  if (starts && !r.path) {
+    const chosen = (await env.DB.prepare('select reward_path from builder_prefs where profile_id = ?1').bind(r.profile_id).first())?.reward_path ?? null;
+    if (chosen) r.path = chosen;
+  }
   if (b.decision === 'approve' && r.kind === 'free_time' && !r.path) return refused('The member hasn’t chosen a reward path yet.');
   const status = b.decision === 'approve' ? 'approved' : 'declined';
   const note = btrim(typeof b.note === 'string' ? b.note : '').slice(0, 300) || null;
   const at = nowIso();
-  const starts = status === 'approved' && r.kind === 'free_time' && (await betaRewardsOn(env));
   const grant = starts ? await grantStatements(env, r, actor.id, at) : { statements: [], written: [] };
   const started = grant.written.map((g) => ({ kind: g.kind, tier: g.tier, starts_at: g.starts_at ?? null, ends_at: g.ends_at ?? null }));
   await env.DB.batch([
-    env.DB.prepare("update builder_rewards set status = ?2, decided_by = ?3, decided_at = ?4, decision_note = ?5 where id = ?1 and status = 'pending'").bind(r.id, status, actor.id, at, note),
+    env.DB.prepare("update builder_rewards set status = ?2, decided_by = ?3, decided_at = ?4, decision_note = ?5, path = coalesce(path, ?6) where id = ?1 and status = 'pending'").bind(r.id, status, actor.id, at, note, r.path ?? null),
     ...grant.statements,
     auditStatement(env, actor.id, 'members', `Beta Builder reward ${status}`, { kind: 'builder_reward', target: r.profile_id, action: `builder_reward_${b.decision}`,
       before: { reward: r.id, level: r.level, kind: r.kind, path: r.path, months: r.months, status: r.status }, after: { status, note, ...(starts ? { started } : {}) } }),

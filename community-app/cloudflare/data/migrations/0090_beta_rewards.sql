@@ -78,3 +78,5 @@ create table if not exists beta_reward_grants (
 );
 create index if not exists beta_reward_grants_reward on beta_reward_grants (reward_id);
 create index if not exists beta_reward_grants_profile on beta_reward_grants (profile_id, grant_kind, reversed_at);
+-- One live grant per reward and level: a second approval sent at the same moment fails as a whole and writes nothing.
+create unique index if not exists beta_reward_grants_once on beta_reward_grants (reward_id, tier) where reversed_at is null;
