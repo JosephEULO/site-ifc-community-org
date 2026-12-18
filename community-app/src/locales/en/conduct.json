@@ -1,6 +1,6 @@
 {
   "names": {
-    "conduct": "Code of Conduct"
+    "conduct": "The Collective Kindness Code"
   },
   "Gate": {
     "checking": "Checking your welcome steps"
@@ -9,30 +9,31 @@
     "eyebrow": "Welcome to the community",
     "title": "Before you begin",
     "intro": "This is how we take care of each other, on set and online. Please read it, then tick the box and agree.",
-    "checkbox": "I’ve read the Code of Conduct and agree to follow it",
-    "tickFirst": "Tick the box to agree to the Code of Conduct.",
+    "checkbox": "I’ve read The Collective Kindness Code and agree to follow it",
+    "tickFirst": "Tick the box to agree to the Kindness Code.",
     "agree": "Agree",
     "saving": "Saving…",
-    "versionNote": "Code of Conduct, version {{version}}. If it changes, you’ll be asked to agree to the new version."
+    "versionNote": "The Kindness Code, version {{version}}. If it changes, you’ll be asked to agree to the new version."
   },
   "Page": {
     "eyebrow": "Community",
-    "notYetTitle": "The Code of Conduct isn’t published yet",
+    "subtitle": "The Indie Film Collective Code of Conduct",
+    "notYetTitle": "The Collective Kindness Code isn’t published yet",
     "notYetBody": "It will be here soon.",
     "backHome": "Back to home",
-    "offNote": "Not published yet: only you can see this page while the Code of Conduct switch is off.",
-    "questions": "Questions about the Code of Conduct?",
+    "offNote": "Not published yet: only you can see this page while the Kindness Code switch is off.",
+    "questions": "Questions about the Kindness Code?",
     "help": "Get help",
     "version": "version {{version}}"
   },
   "Funnel": {
     "title": "Welcome flow",
     "intro": "How far members have come through the welcome steps. Counts only, never names. AI and deleted accounts aren’t counted.",
-    "off": "The Code of Conduct switch is off, so nobody is being asked to agree right now.",
+    "off": "The Kindness Code switch is off, so nobody is being asked to agree right now.",
     "stepsLabel": "Welcome steps",
     "steps": {
       "signedUp": "Signed up",
-      "agreedCurrent": "Agreed to the Code of Conduct",
+      "agreedCurrent": "Agreed to the Kindness Code",
       "completedProfile": "Completed their profile",
       "finishedTour": "Finished the tour"
     },

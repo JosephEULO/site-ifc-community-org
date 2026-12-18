@@ -2,5 +2,5 @@
 import type * as Mock from './mockConduct';
 
 export const getConductStatus: typeof Mock.getConductStatus = async () => ({ on: false, version: '', agreed: true, agreedAt: null });
-export const agreeToConduct: typeof Mock.agreeToConduct = async () => ({ ok: false, errors: ['The Code of Conduct needs the new data service.'] });
+export const agreeToConduct: typeof Mock.agreeToConduct = async () => ({ ok: false, errors: ['The Kindness Code needs the new data service.'] });
 export const getWelcomeFunnel: typeof Mock.getWelcomeFunnel = async () => null;

@@ -4,6 +4,7 @@ Created/updated: 2026-12-05 | ChatGPT | GPT-6.2 | initial draft
 ## Unreleased
 - [timestamp | platform | agent | task ID | change]
 - [2026-12-18T14:54:15-05:00 | Claude Code (cloud) | Claude | FRONT-DOOR-002 | Proposed] Super Admin request cards (front_door_v2): proof of agreement with date and time, policies read, place by name, other roles, pronouns, and an avatar on every card (member picture, card photo or initials). New switch email_tracking (off): one envelope per sign-up email (0-7, A-C) coloured by Brevo's report, with a panel of sent, delivered, opened and clicked times.
+- [2026-12-18T11:52:25-05:00 | Claude Code (cloud) | Claude | CONDUCT-002 | Proposed (pending review and merge): the community Code of Conduct is now called The Collective Kindness Code ("the Kindness Code" for short; "IFC Kindness Code" in public docs), with the subtitle "The Indie Film Collective Code of Conduct" on /code-of-conduct. Wording only; URL and switch code_of_conduct unchanged.]
 
 ## Releases
 Record version, date, features, fixes, migration notes and verified release reference.

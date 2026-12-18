@@ -44,7 +44,7 @@ describe('Code of Conduct gate', () => {
     expect(await screen.findByRole('heading', { level: 1 }, W)).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/help');
     expect(screen.queryByRole('heading', { name: 'Before you begin' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Code of Conduct' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'The Collective Kindness Code' })).not.toBeInTheDocument();
   });
 
   it('on: a member who hasn’t agreed is sent to read it; Agree needs the tick; then back to where they were going', { timeout: 25000 }, async () => {
@@ -56,8 +56,8 @@ describe('Code of Conduct gate', () => {
     const user = userEvent.setup();
     await user.click(screen.getByRole('button', { name: 'Agree' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Tick the box');
-    expect(screen.getByRole('checkbox', { name: /I’ve read the Code of Conduct and agree to follow it/ })).toHaveFocus();
-    await user.click(screen.getByRole('checkbox', { name: /I’ve read the Code of Conduct/ }));
+    expect(screen.getByRole('checkbox', { name: /I’ve read The Collective Kindness Code and agree to follow it/ })).toHaveFocus();
+    await user.click(screen.getByRole('checkbox', { name: /I’ve read The Collective Kindness Code/ }));
     await user.click(screen.getByRole('button', { name: 'Agree' }));
     await screen.findByRole('heading', { level: 1, name: /Connections/i }, W);
     expect(router.state.location.pathname).toBe('/connections');
@@ -67,10 +67,11 @@ describe('Code of Conduct gate', () => {
   it('on: Help and the Code itself open without agreeing; the footer links the Code', { timeout: 20000 }, async () => {
     adminStore.replaceModules({ code_of_conduct: true });
     const router = renderAt('/code-of-conduct', 'member');
-    expect(await screen.findByRole('heading', { level: 1, name: 'Community Code of Conduct' }, W)).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'The Collective Kindness Code' }, W)).toBeInTheDocument();
+    expect(screen.getByText('The Indie Film Collective Code of Conduct')).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/code-of-conduct');
     const footer = screen.getByRole('contentinfo', { name: /footer/i });
-    expect(within(footer).getByRole('link', { name: 'Code of Conduct' })).toHaveAttribute('href', '/code-of-conduct');
+    expect(within(footer).getByRole('link', { name: 'The Collective Kindness Code' })).toHaveAttribute('href', '/code-of-conduct');
   });
 
   it('agreeing to a version that isn’t the current one is refused (a new version asks again)', async () => {
@@ -97,11 +98,11 @@ describe('Code of Conduct gate', () => {
     // The Super Admin hasn't agreed either, so they agree first, then land on the tab.
     const user = userEvent.setup();
     await screen.findByRole('heading', { level: 1, name: 'Before you begin' }, W);
-    await user.click(screen.getByRole('checkbox', { name: /I’ve read the Code of Conduct/ }));
+    await user.click(screen.getByRole('checkbox', { name: /I’ve read The Collective Kindness Code/ }));
     await user.click(screen.getByRole('button', { name: 'Agree' }));
     const region = await screen.findByRole('region', { name: 'Welcome flow' }, W);
     const steps = within(region).getByRole('list', { name: 'Welcome steps' });
-    expect(within(steps).getByText('Agreed to the Code of Conduct')).toBeInTheDocument();
+    expect(within(steps).getByText('Agreed to the Kindness Code')).toBeInTheDocument();
     expect(within(region).getByRole('table')).toHaveTextContent('1 (current)');
     expect(within(region).queryByText(/Maya|@/)).not.toBeInTheDocument();
   });
