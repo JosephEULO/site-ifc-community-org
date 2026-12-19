@@ -57,7 +57,7 @@ test('most specific wins; a country row speaks for its regions only when the law
   assert.equal(placeDecision({ country: 'US', region: 'NJ', age: 15, rows: { US: covers, 'US-NJ': reviewed('US-NJ', { allow_teens: 'block' }) } }).reason, 'place_blocked');
   assert.equal(placeDecision({ country: 'US', region: 'NJ', age: 15, rows: { US: reviewed('US', { allow_teens: 'block' }), 'US-NJ': reviewed('US-NJ') } }).allowed, true);
   // Allow with steps hands the lawyer's steps to the age gate.
-  const steps = placeDecision({ country: 'US', region: 'NY', age: 16, rows: { 'US-NY': reviewed('US-NY', { allow_teens: 'allow_with_steps', extra_steps: 'Step text' }) } });
+  const steps = placeDecision({ country: 'US', region: 'NJ', age: 16, rows: { 'US-NJ': reviewed('US-NJ', { allow_teens: 'allow_with_steps', extra_steps: 'Step text' }) } });
   assert.equal(steps.extraSteps, 'Step text');
 });
 
