@@ -115,6 +115,9 @@
     },
     "builderRewardApproved": "Se aprobó tu tiempo de membresía gratis.",
     "builderRewardDeclined": "Esta vez no se aprobó tu tiempo de membresía gratis.",
+    "builderRewardStep": "Llegaste a un nuevo paso: un mes gratis de Collective+ espera la aprobación del equipo.",
+    "builderRewardStarted": "Se aprobó tu mes gratis de Collective+ y ya empezó.",
+    "builderRewardReversed": "Se retiró un mes gratis de Collective+. Mira los detalles en Ajustes.",
     "hibernationWarning_one": "Tu cuenta se ocultará en {{count}} día si no inicias sesión. No se borra nada.",
     "hibernationWarning_other": "Tu cuenta se ocultará en {{count}} días si no inicias sesión. No se borra nada.",
     "hibernationWarning_many": "Tu cuenta se ocultará en {{count}} días si no inicias sesión. No se borra nada."

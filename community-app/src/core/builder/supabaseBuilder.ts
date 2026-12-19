@@ -9,3 +9,4 @@ export const getTopBuilders: typeof Mock.getTopBuilders = async () => [];
 export const getBuilderBoard: typeof Mock.getBuilderBoard = async () => null;
 export const adjustPoints: typeof Mock.adjustPoints = no;
 export const decideReward: typeof Mock.decideReward = no;
+export const reverseReward: typeof Mock.reverseReward = no;

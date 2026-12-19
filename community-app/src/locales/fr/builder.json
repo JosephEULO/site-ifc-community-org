@@ -93,7 +93,10 @@
       "free_declined_other": "{{level}} : {{count}} mois de {{path}}, non approuvés",
       "free_granted_one": "{{level}} : {{count}} mois de {{path}}",
       "free_granted_many": "{{level}} : {{count}} mois de {{path}}",
-      "free_granted_other": "{{level}} : {{count}} mois de {{path}}"
+      "free_granted_other": "{{level}} : {{count}} mois de {{path}}",
+      "free_reversed_one": "{{level}} : {{count}} mois de {{path}}, retiré",
+      "free_reversed_other": "{{level}} : {{count}} mois de {{path}}, retirés",
+      "free_reversed_many": "{{level}} : {{count}} mois de {{path}}, retirés"
     },
     "howHeading": "Comment gagner des points",
     "recentHeading": "Points récents",
@@ -162,5 +165,54 @@
     "creator": "Creator",
     "talent_creator": "Talent + Creator",
     "none": "un parcours pas encore choisi"
+  },
+  "Steps": {
+    "heading": "Mois de Collective+ pour les tests",
+    "track": {
+      "founding": "Membre fondateur : {{steps}} étapes, jusqu’à {{cap}} mois",
+      "beta": "Bêta-testeur : {{steps}} étapes, jusqu’à {{cap}} mois"
+    },
+    "none": "Pas encore d’étape",
+    "atStep": "Étape {{n}} sur {{total}}",
+    "atBonus": "Étape bonus {{n}} sur {{total}}",
+    "progressLabel": "Progression vers {{step}}",
+    "toNext_one": "{{count}} point avant {{step}} ({{points}} points)",
+    "toNext_other": "{{count}} points avant {{step}} ({{points}} points)",
+    "toNext_many": "{{count}} points avant {{step}} ({{points}} points)",
+    "allReached": "Vous avez atteint toutes les étapes. Merci !",
+    "listLabel": "Vos étapes",
+    "stepAt": "{{step}} : {{points}} points",
+    "reachedSr": "{{step}}, {{points}} points, atteinte",
+    "notReachedSr": "{{step}}, {{points}} points, pas encore atteinte",
+    "months_one": "{{count}} mois gratuit sur {{cap}} gagné jusqu’ici.",
+    "months_other": "{{count}} mois gratuits sur {{cap}} gagnés jusqu’ici.",
+    "months_many": "{{count}} mois gratuits sur {{cap}} gagnés jusqu’ici.",
+    "everyPhaseDone": "Vous avez testé à chaque phase : un mois de plus.",
+    "everyPhaseHint": "Testez pendant les quatre phases pour un mois de plus.",
+    "howApproved": "Chaque étape vaut un mois gratuit de l’option Collective+ que vous avez choisie. L’équipe approuve chaque mois, qui commence aussitôt. Il ne raccourcit jamais une adhésion que vous avez déjà : il s’ajoute après.",
+    "howSteps": "Les points bêta mènent à {{steps}} étapes, chacune un mois gratuit de Collective+, jusqu’à {{cap}} mois en tout.",
+    "howBonus": "Après la dernière étape, une étape bonus tous les 100 points (jusqu’à 4), et un mois de plus pour avoir testé à chaque phase.",
+    "stepName": "Étape {{n}}",
+    "bonusName": "Étape bonus {{n}}",
+    "everyPhaseName": "Toutes les phases",
+    "tiers": {
+      "storyteller": "Emerging",
+      "talent": "Talent",
+      "filmmaker": "Creator"
+    },
+    "grantCovered": "{{tier}} : déjà couvert par une adhésion sans date de fin",
+    "grantDates": "{{tier}} : du {{from}} au {{to}}",
+    "pendingNoteStarts": "Approuver fait commencer le mois aussitôt : Talent ou Creator en extra Collective+, Emerging sur le niveau du membre. Cela ne raccourcit jamais un accès plus long : le mois s’ajoute après. La facturation n’est jamais modifiée ici.",
+    "approvedHeading": "Mois approuvés",
+    "approvedNote": "Annulez un mois avec un motif : ce qu’il a lancé est retiré et le membre est prévenu. Chaque annulation figure dans le journal d’audit.",
+    "noApproved": "Pas encore de mois approuvé.",
+    "approvedLine_one": "{{name}} · {{level}} : {{count}} mois de {{path}}",
+    "approvedLine_other": "{{name}} · {{level}} : {{count}} mois de {{path}}",
+    "approvedLine_many": "{{name}} · {{level}} : {{count}} mois de {{path}}",
+    "reverseFor_one": "Annuler {{count}} mois de {{path}} pour {{name}}",
+    "reverseFor_other": "Annuler {{count}} mois de {{path}} pour {{name}}",
+    "reverseFor_many": "Annuler {{count}} mois de {{path}} pour {{name}}",
+    "reverseReason": "Motif (obligatoire)",
+    "reverse": "Annuler"
   }
 }

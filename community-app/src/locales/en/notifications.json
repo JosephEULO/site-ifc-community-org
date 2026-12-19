@@ -115,6 +115,9 @@
     },
     "builderRewardApproved": "Your free membership time was approved.",
     "builderRewardDeclined": "Your free membership time wasn’t approved this time.",
+    "builderRewardStep": "You reached a new step: a free month of Collective+ is waiting for the team’s approval.",
+    "builderRewardStarted": "Your free month of Collective+ was approved and has started.",
+    "builderRewardReversed": "A free month of Collective+ was taken back. See Settings for details.",
     "hibernationWarning_one": "Your account will be hidden in {{count}} day unless you sign in. Nothing is deleted.",
     "hibernationWarning_other": "Your account will be hidden in {{count}} days unless you sign in. Nothing is deleted."
   }
