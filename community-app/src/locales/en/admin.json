@@ -783,11 +783,11 @@
     },
     "group_production": {
       "label": "Group: Production",
-      "description": "The whole Production group: the production tools built as kit modules (locations, gear, availability, booking, table reads and the like). Empty until they arrive. Off hides them in the app; each keeps its own setting. Like every group switch it starts on and only matters while Grouped menu is on; its modules start off."
+      "description": "The whole Production group: the production tools built as kit modules (locations, gear, availability, booking, table reads and the like). Empty until they arrive. Off hides them in the app; each keeps its own setting. It starts off, like every new switch, and only matters while Grouped menu is on; its modules start off too."
     },
     "group_learning": {
       "label": "Group: Learning",
-      "description": "The whole Learning group: the learning features built as kit modules (masterclasses, learning paths, mentorship). Empty until they arrive. Off hides them in the app; each keeps its own setting. Like every group switch it starts on and only matters while Grouped menu is on; its modules start off."
+      "description": "The whole Learning group: the learning features built as kit modules (masterclasses, learning paths, mentorship). Empty until they arrive. Off hides them in the app; each keeps its own setting. It starts off, like every new switch, and only matters while Grouped menu is on; its modules start off too."
     },
     "project_details": {
       "label": "Project details and media",

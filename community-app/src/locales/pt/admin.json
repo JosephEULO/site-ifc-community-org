@@ -783,11 +783,11 @@
     },
     "group_production": {
       "label": "Grupo: Produção",
-      "description": "Todo o grupo Produção: as ferramentas de produção feitas como módulos do kit (locações, equipamento, disponibilidade, reservas, leituras de roteiro e afins). Vazio até elas chegarem. Desligado, ele as esconde no app; cada chave mantém sua configuração. Como toda chave de grupo, começa ligada e só conta com o Menu agrupado ligado; seus módulos começam desligados."
+      "description": "Todo o grupo Produção: as ferramentas de produção feitas como módulos do kit (locações, equipamento, disponibilidade, reservas, leituras de roteiro e afins). Vazio até elas chegarem. Desligado, ele as esconde no app; cada chave mantém sua configuração. Começa desligada, como toda chave nova, e só conta com o Menu agrupado ligado; seus módulos também começam desligados."
     },
     "group_learning": {
       "label": "Grupo: Aprendizado",
-      "description": "Todo o grupo Aprendizado: os recursos de aprendizado feitos como módulos do kit (masterclasses, trilhas de aprendizado, mentoria). Vazio até eles chegarem. Desligado, ele os esconde no app; cada chave mantém sua configuração. Como toda chave de grupo, começa ligada e só conta com o Menu agrupado ligado; seus módulos começam desligados."
+      "description": "Todo o grupo Aprendizado: os recursos de aprendizado feitos como módulos do kit (masterclasses, trilhas de aprendizado, mentoria). Vazio até eles chegarem. Desligado, ele os esconde no app; cada chave mantém sua configuração. Começa desligada, como toda chave nova, e só conta com o Menu agrupado ligado; seus módulos também começam desligados."
     },
     "project_details": {
       "label": "Detalhes e mídia do projeto",

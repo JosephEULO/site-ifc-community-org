@@ -73,8 +73,11 @@ and then the level in force (the owner's setting in `module_access`, else `modul
 existing module (`collectivePlus.js` `ruleAllows`: the ladder while `collective_plus` is off, separate options while it is
 on). In the app, `useLevel(rule)` gives the same answer for the screen.
 
-**Menu groups.** Production and Learning are the groups for the new modules (both empty; like every group switch they start on). While Grouped
-menu is on, a module counts as off while its group's switch is off.
+**Menu groups.** Production and Learning are the groups for the new modules (both empty). Unlike the older group switches,
+`group_production` and `group_learning` start **off** (R-001): migration `0065_group_switches_off.sql` seeds their rows off,
+and they are in `MODULES_OFF_BY_DEFAULT` and the Worker's `SEEDED_OFF`. Both keep a toggle in Admin › Modules and in the Super
+Admin catalog. While Grouped menu is on, a module counts as off while its group's switch is off, so turning on a Production or
+Learning module while Grouped menu is on also needs its group switched on.
 
 **Samples.** `modules/_example_hello/` is a test-only sample made with the kit: one route, one page, one migration in the
 test-only block 9900–9909 and all four kinds of test. A sample (`"sample": true`, folder starting with `_`) is a switch only

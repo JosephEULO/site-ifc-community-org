@@ -53,12 +53,12 @@ describe('module kit: switches', () => {
     expect(readFileSync(resolve(APP, 'cloudflare/data/src/moduleCatalog.js'), 'utf8')).not.toContain('example_hello');
   });
 
-  it('adds the Production and Learning groups once, with no menu pages (the menus are unchanged)', () => {
+  it('adds the Production and Learning groups once, switched off, with no menu pages (the menus are unchanged)', () => {
     const ids = MODULE_GROUPS.map((g) => g.id);
     expect(ids.filter((id) => id === 'production' || id === 'learning')).toEqual(['production', 'learning']);
     for (const id of ['group_production', 'group_learning']) {
       expect(COMMUNITY_MODULES.some((m) => m.id === id)).toBe(true);
-      expect(MODULES_OFF_BY_DEFAULT.has(id)).toBe(false); // like every group switch (groups.test.ts); the groups are empty
+      expect(MODULES_OFF_BY_DEFAULT.has(id)).toBe(true); // new switches start off (R-001); migration 0065 seeds the rows off
     }
     expect(MODULE_GROUPS.find((g) => g.id === 'learning')?.moduleIds).toEqual([]);
     expect(DESKTOP_MENU_GROUPS.map((g) => g.id)).not.toContain('production');
