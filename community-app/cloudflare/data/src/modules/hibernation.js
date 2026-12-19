@@ -4,11 +4,14 @@
 // A member with no activity for INACTIVE_DAYS is hibernated: hidden from the directory, people search, profile pages and
 // Top Builders for everyone but staff and themselves. Nothing is deleted. Before it happens they are told, by a
 // notification and an email, WARN_DAYS_BEFORE days ahead; nobody is hibernated without that warning first. Coming back
-// (any signed-in request, so signing in again) wakes the account at once (touchActivity, from actor.js).
+// while the switch is on (any signed-in request, so signing in again) wakes the account at once (touchActivity, from
+// actor.js). While it is off nothing is recorded and nobody is woken: a member hibernated before it was turned off stays
+// so until their first signed-in request after it is turned on again (hidden only while it is on, so nobody sees it).
 //
 // Activity is the last day the member used the app signed in (member_activity.last_active_at, written at most once a
-// day per session from actor.js, switch or not, so turning the switch on later doesn't find everyone "inactive"). A
-// member with no row yet counts from their newest session or their join date, whichever is later.
+// day per session from actor.js, only while the switch is on). A member with no row yet counts from their newest
+// session or their join date, whichever is later. Inactivity is counted from no earlier than the switch's latest
+// turn-on time, and only a warning given since then counts (switch-on grace: turning it on never warns active members).
 //
 // Staff (moderators and the Super Admin), AI and demo accounts are never hibernated. The Super Admin sees counts, and
 // can exempt a member (never hibernated while exempt) or wake one; both are in the audit log.
@@ -53,9 +56,9 @@ export async function hiddenFrom(env, actor, profileId) {
 }
 
 /**
- * Records that a member was active today, and wakes them if they were hibernated (whatever the switch says: waking
- * never hides anyone). Called from actor.js at most once a day per session. Never throws: activity is a side note to
- * signing in, never a reason for a request to fail.
+ * Records that a member was active today, and wakes them if they were hibernated. Called from actor.js at most once a
+ * day per session, and only while the switch is on. Never throws: activity is a side note to signing in, never a reason
+ * for a request to fail.
  */
 export async function touchActivity(env, profileId, at = nowIso()) {
   try {
@@ -96,12 +99,13 @@ export async function runHibernation(env, at = new Date()) {
     await env.DB.prepare("update community_modules set updated_at = ?1 where id = 'account_hibernation' and updated_at is null").bind(now).run();
     return { status: 200, body: { on: true, warned: 0, hibernated: 0, grace: true } };
   }
+  // A warning from before the latest turn-on doesn't count: it is given afresh, and only a fresh one leads to hibernation.
   const since = sw.updated_at;
   const warnBefore = new Date(at.getTime() - (INACTIVE_DAYS - WARN_DAYS_BEFORE) * DAY_MS).toISOString();
   const sleepBefore = new Date(at.getTime() - INACTIVE_DAYS * DAY_MS).toISOString();
   const warnedBy = new Date(at.getTime() - WARN_DAYS_BEFORE * DAY_MS).toISOString();
   const { results: toWarn } = await env.DB.prepare(`select p.id, ${LAST_ACTIVE} as last ${CANDIDATES}
-      and a.warned_at is null and a.hibernated_at is null and max(${LAST_ACTIVE}, ?2) < ?1 limit ${PER_RUN}`).bind(warnBefore, since).all();
+      and (a.warned_at is null or a.warned_at < ?2) and a.hibernated_at is null and max(${LAST_ACTIVE}, ?2) < ?1 limit ${PER_RUN}`).bind(warnBefore, since).all();
   const on = new Date(at.getTime() + WARN_DAYS_BEFORE * DAY_MS).toISOString();
   for (const m of toWarn) {
     await env.DB.batch([
@@ -112,7 +116,7 @@ export async function runHibernation(env, at = new Date()) {
     ]);
   }
   const { results: toSleep } = await env.DB.prepare(`select p.id ${CANDIDATES}
-      and a.warned_at is not null and a.warned_at <= ?1 and a.hibernated_at is null and max(${LAST_ACTIVE}, ?3) < ?2 limit ${PER_RUN}`).bind(warnedBy, sleepBefore, since).all();
+      and a.warned_at is not null and a.warned_at >= ?3 and a.warned_at <= ?1 and a.hibernated_at is null and max(${LAST_ACTIVE}, ?3) < ?2 limit ${PER_RUN}`).bind(warnedBy, sleepBefore, since).all();
   if (toSleep.length) {
     await env.DB.batch(toSleep.map((m) => env.DB.prepare('update member_activity set hibernated_at = ?2, updated_at = ?2 where profile_id = ?1 and hibernated_at is null').bind(m.id, now)));
   }

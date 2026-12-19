@@ -174,9 +174,5 @@ test('on (forced in the database for the test): /teen/me answers the band, never
   await setRow('teen_membership', false);
 });
 
-test('a missing switch row closes the routes for everyone, the team too (no 500 before the migration)', async () => {
-  await w.db.prepare("delete from community_modules where id = 'teen_membership'").run();
-  assert.equal((await get(boss, '/admin/teen/overview')).status, 404);
-  assert.equal((await get(adult, '/teen/me')).status, 404);
-  await setRow('teen_membership', false);
-});
+// A missing switch row (the Worker deployed before migration 0070) is covered with the other seeded-off switches in
+// test/pre-migration-switches.test.mjs: every teen route answers 404 module_off, for the Super Admin too.
