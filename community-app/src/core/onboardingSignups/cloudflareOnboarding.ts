@@ -129,7 +129,7 @@ export const resendOnboardingEmail: typeof Mock.resendOnboardingEmail = async (_
   return r.ok ? { ok: true, value: null } : { ok: false, errors: words(r, 'The email couldn’t be resent. Try again in a few minutes.') };
 };
 
-/** admin_card_v2: invite many cards at once (POST /admin/onboarding/bulk-invite, at most 50). */
+/** admin_card_v2: invite many cards at once (POST /admin/onboarding/bulk-invite, at most 20). */
 export const bulkInviteOnboarding: typeof Mock.bulkInviteOnboarding = async (_claimed, ids) => {
   const r = await call<BulkInviteResult>('/admin/onboarding/bulk-invite', { body: { signupIds: ids } });
   if (r.ok && r.value) return { ok: true, value: { sent: r.value.sent ?? [], failed: r.value.failed ?? [], skipped: r.value.skipped ?? [] } };

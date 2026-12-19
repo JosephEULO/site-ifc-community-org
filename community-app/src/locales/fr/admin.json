@@ -2640,7 +2640,8 @@
     },
     "nothingYet": "Rien n’est encore enregistré pour cet e-mail.",
     "notSetUpNote": "Cet e-mail n’est pas encore rédigé ni configuré pour l’envoi.",
-    "untrackedNote": "L’invitation est partie avant l’activation du suivi des e-mails : il n’y a donc pas de données de remise.",
+    "untrackedNote": "Cet e-mail est parti avant l’activation du suivi des e-mails, ou pendant qu’il est désactivé : il n’y a donc pas de données de distribution.",
+    "openOutside": "Ouverte depuis un lien. Cette carte n’est pas dans la liste ci-dessous (autre filtre, archivée ou plus bas).",
     "timesNote": "Heures en {{zone}}. Enregistré par le service d’e-mail : les ouvertures et les clics peuvent venir de la protection de la vie privée ou d’analyseurs de liens ; ils ne prouvent donc pas qu’une personne l’a lu.",
     "trackingOff": "Le suivi des e-mails est désactivé : aucune activité à afficher.",
     "tile": {

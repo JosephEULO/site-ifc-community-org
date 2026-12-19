@@ -2640,7 +2640,8 @@
     },
     "nothingYet": "Aún no hay nada registrado para este correo.",
     "notSetUpNote": "Este correo aún no está escrito ni configurado para enviarse.",
-    "untrackedNote": "La invitación salió antes de activar el seguimiento de correos, así que no hay datos de entrega.",
+    "untrackedNote": "Este correo se envió antes de activar el seguimiento de correos, o mientras está desactivado, así que no hay datos de entrega.",
+    "openOutside": "Abierta desde un enlace. Esta tarjeta no está en la lista de abajo (otro filtro, archivada o más abajo).",
     "timesNote": "Horas en {{zone}}. Registrado por el servicio de correo: las aperturas y los clics pueden venir de la protección de privacidad o de analizadores de enlaces, así que no prueban que una persona lo leyera.",
     "trackingOff": "El seguimiento de correos está desactivado, así que no hay actividad que mostrar.",
     "tile": {

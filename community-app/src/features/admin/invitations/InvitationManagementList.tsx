@@ -12,7 +12,7 @@ import { InvitationManagementCard } from './InvitationManagementCard';
 import { InvitationRow } from './InvitationRow';
 
 const WIDE = '(min-width: 1100px)';
-const BULK_MAX = 50;
+const BULK_MAX = 20;
 const PAGE = 50;
 /** True on a computer-width window (about 1100 pixels and wider): the card opens in a side panel there. */
 function useWide() {
@@ -50,6 +50,10 @@ export function InvitationManagementList({ cards }: { cards: OnboardingSignup[] 
   const counts = useMemo(() => Object.fromEntries(INVITATION_FILTERS.map((f) => [f, cards.filter((c) => matchesFilter(c, f)).length])) as Record<InvitationFilter, number>, [cards]);
   const list = useMemo(() => cards.filter((c) => matchesFilter(c, filter) && matchesSearch(c, query)), [cards, filter, query]);
   const open = cards.find((c) => c.id === openId) ?? null;
+  const visible = list.slice(0, shown);
+  // Review M3: a ?card= link to a card the list isn't showing (another filter, archived, or past the first page) still
+  // opens it. The side panel shows it on a computer; otherwise it is shown above the list.
+  const openOutside = Boolean(open) && !(wide && view === 'compact') && !visible.some((c) => c.id === open?.id);
 
   const setOpen = useCallback((id: string | null) => {
     setParams((p) => { const n = new URLSearchParams(p); if (id) n.set('card', id); else n.delete('card'); return n; }, { replace: true });
@@ -62,7 +66,7 @@ export function InvitationManagementList({ cards }: { cards: OnboardingSignup[] 
   const close = () => { const id = openId; setOpen(null); if (id) requestAnimationFrame(() => rows.current.get(id)?.focus()); };
 
   // A card opened from a link (or a click) on a computer: focus moves into the side panel.
-  useEffect(() => { if (open && wide) heading.current?.focus(); }, [open?.id, wide]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (open && (wide || openOutside)) heading.current?.focus(); }, [open?.id, wide]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { sessionStorage.setItem('ifc-invite-view', view); }, [view]);
 
   const pickedCards = cards.filter((c) => picked.has(c.id) && c.status !== 'joined' && !c.archivedAt);
@@ -105,12 +109,18 @@ export function InvitationManagementList({ cards }: { cards: OnboardingSignup[] 
       )}
       <p role="status" className="text-sm text-success">{bulk.note}</p>
       {!askBulk && <Errors errors={bulk.errors} />}
+      {openOutside && open && (
+        <div id={panelIdFor(open.id)} data-testid="card-outside" className="flex flex-col gap-2">
+          <p className="text-sm text-muted">{t('InvitationCard.openOutside')}</p>
+          <InvitationManagementCard card={open} headingRef={heading} onClose={close} />
+        </div>
+      )}
       {list.length === 0 ? <p className="text-sm text-muted">{t('InvitationCard.empty')}</p> : view === 'cards' ? (
-        <ul className="grid gap-3 lg:grid-cols-2">{list.slice(0, shown).map((c) => <li key={c.id}><InvitationManagementCard card={c} /></li>)}</ul>
+        <ul className="grid gap-3 lg:grid-cols-2">{visible.map((c) => <li key={c.id}><InvitationManagementCard card={c} /></li>)}</ul>
       ) : (
         <div className={clsx('grid gap-4', wide && open ? 'grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]' : 'grid-cols-[minmax(0,1fr)]')}>
           <ul className="flex min-w-0 flex-col gap-2">
-            {list.slice(0, shown).map((c) => (
+            {visible.map((c) => (
               <li key={c.id} className="[content-visibility:auto] [contain-intrinsic-size:auto_72px]">
                 <InvitationRow card={c} open={openId === c.id} panel={panelIdFor(c.id)} picked={picked.has(c.id)} onOpen={toggle} onPick={pick}
                   narrow={wide && Boolean(open)} rowRef={(el) => { if (el) rows.current.set(c.id, el); else rows.current.delete(c.id); }} />

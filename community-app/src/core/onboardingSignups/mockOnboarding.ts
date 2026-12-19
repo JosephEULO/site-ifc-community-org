@@ -75,6 +75,7 @@ export async function sendOnboardingInvite(viewer: Viewer, id: string, _again: b
   if (viewer.member?.platformRole !== 'super_admin') return { ok: false, errors: ['Only the Super Admin can do that.'] };
   const c = cards.find((x) => x.id === id);
   if (!c) return { ok: false, errors: ['That sign-up isn’t there any more.'] };
+  if (c.archivedAt) return { ok: false, errors: ['That card is archived. Unarchive it first.'] };
   if (c.status !== 'joined') c.status = 'invited';
   c.invitedAt = new Date().toISOString();
   c.inviteCount += 1;
@@ -119,13 +120,14 @@ export async function resendOnboardingEmail(viewer: Viewer, id: string, email: s
   const c = cards.find((x) => x.id === id);
   if (!c) return { ok: false, errors: ['That sign-up isn’t there any more.'] };
   if (email !== '1') return { ok: false, errors: ['That email isn’t set up to send from here yet.'] };
+  if (c.status !== 'invited') return { ok: false, errors: ['Only an invited card can be resent.'] };
   return sendOnboardingInvite(viewer, id, false);
 }
 
-/** admin_card_v2: invite many cards at once (at most 50); joined and archived cards are skipped. */
+/** admin_card_v2: invite many cards at once (at most 20); joined and archived cards are skipped. */
 export async function bulkInviteOnboarding(viewer: Viewer, ids: string[]): Promise<WriteResult<BulkInviteResult>> {
   if (viewer.member?.platformRole !== 'super_admin') return { ok: false, errors: ['Only the Super Admin can do that.'] };
-  if (ids.length > 50) return { ok: false, errors: ['Pick at most 50 cards at a time.'] };
+  if (ids.length > 20) return { ok: false, errors: ['Pick at most 20 cards at a time.'] };
   const out: BulkInviteResult = { sent: [], failed: [], skipped: [] };
   for (const id of [...new Set(ids)]) {
     const c = cards.find((x) => x.id === id);

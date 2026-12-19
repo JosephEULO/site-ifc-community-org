@@ -25,7 +25,9 @@ describe('email status', () => {
   it('an invite before tracking is "untracked"; an email with no sender is "Not set up", never Scheduled', () => {
     expect(emailStatus(one, undefined, card({ invitedAt: T }))).toBe('untracked');
     expect(emailStatus(one, undefined, card())).toBe('not_sent');
-    expect(emailStatus(zero, undefined, card())).toBe('not_sent');
+    // L3: email 0 is the website's confirmation, sent when they signed up (the card's date), even without tracking.
+    expect(emailStatus(zero, undefined, card())).toBe('untracked');
+    expect(emailStatus(zero, undefined, card({ createdAt: '' }))).toBe('not_sent');
     for (const e of SEQUENCES.flatMap((s) => s.emails).filter((x) => !x.sender)) expect(emailStatus(e, undefined, card({ invitedAt: T }))).toBe('not_set_up');
   });
   it('colours: gray not sent, amber scheduled, blue sent, green delivered/opened/clicked, red failed', () => {
@@ -36,9 +38,10 @@ describe('email status', () => {
 
 describe('summary', () => {
   it('"x of 8" counts all eight onboarding emails, the untracked invite included', () => {
-    expect(onboardingProgress(card())).toEqual({ done: 0, total: 8 });
+    expect(onboardingProgress(card())).toEqual({ done: 1, total: 8 });
+    expect(onboardingProgress(card({ createdAt: '' }))).toEqual({ done: 0, total: 8 });
     expect(onboardingProgress(card({ invitedAt: T, emails: { 0: mail({ sent: [T] }) } }))).toEqual({ done: 2, total: 8 });
-    expect(onboardingProgress(card({ emails: { A: mail({ sent: [T] }) } }))).toEqual({ done: 0, total: 8 });
+    expect(onboardingProgress(card({ emails: { A: mail({ sent: [T] }) } }))).toEqual({ done: 1, total: 8 });
     expect(onboardingProgress(card({ emails: { 0: mail({ sent: [T], bounce: { kind: 'hard', at: T } }) } }))).toEqual({ done: 1, total: 8 });
   });
   it('agreement: accepted, update required, pending, couldn’t check', () => {
@@ -53,7 +56,8 @@ describe('summary', () => {
     expect(engagement(card({ emails: { 0: mail({ bounce: { kind: 'hard', at: T } }), 1: mail({ clicks: [{ link: null, at: T }] }) } }))).toBe('failed');
     expect(engagement(card({ emails: { 0: mail({ opened: [T] }), 1: mail({ clicks: [{ link: null, at: T }] }) } }))).toBe('clicked');
     expect(engagement(card({ invitedAt: T }))).toBe('sent');
-    expect(engagement(card())).toBe('none');
+    expect(engagement(card())).toBe('sent');
+    expect(engagement(card({ createdAt: '' }))).toBe('none');
   });
   it('filters: archived only under Archived; Referred; Needs attention', () => {
     const archived = card({ archivedAt: T });

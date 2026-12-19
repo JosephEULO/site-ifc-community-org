@@ -33,7 +33,7 @@ export const InvitationRow = memo(function InvitationRow({ card: c, open, panel,
         <label className="grid size-11 shrink-0 cursor-pointer place-items-center">
           <input type="checkbox" checked={picked} disabled={!pickable} onChange={(e) => onPick(c.id, e.currentTarget.checked)} aria-label={t('InvitationCard.pick', { name })} className="size-4 accent-[var(--color-tungsten)]" />
         </label>
-        <button ref={rowRef} type="button" data-row={c.id} aria-expanded={open} aria-controls={panel} onClick={() => onOpen(c.id)}
+        <button ref={rowRef} type="button" data-row={c.id} aria-expanded={open} aria-controls={open ? panel : undefined} onClick={() => onOpen(c.id)}
           className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-lg text-left outline-none focus-visible:ring-2 focus-visible:ring-tungsten">
           <Icon name="chevron" className={clsx('hidden size-4 shrink-0 text-muted transition sm:block motion-reduce:transition-none', open ? 'rotate-0' : '-rotate-90')} />
           <CardAvatar card={c} name={name} size="sm" />
@@ -48,7 +48,7 @@ export const InvitationRow = memo(function InvitationRow({ card: c, open, panel,
           <span className={clsx('hidden shrink-0 text-xs text-muted', !narrow && 'md:inline')}>{t('InvitationCard.progress', { done: p.done, total: p.total })}</span>
           <Pill tone={c.status === 'new' ? 'tungsten' : 'neutral'} className="shrink-0">{t(`Onboarding.status.${c.status}`)}</Pill>
         </button>
-        {c.status !== 'joined' && (
+        {c.status !== 'joined' && !c.archivedAt && (
           <span className={clsx('hidden shrink-0', !narrow && 'sm:block')}>
             <Button type="button" variant={c.status === 'new' ? 'primary' : 'secondary'} size="sm" disabled={a.busy} className="px-3 py-2" onClick={() => void a.invite()}
               aria-label={t(c.status === 'invited' ? 'Onboarding.inviteAgainLabel' : 'Onboarding.inviteLabel', { name })}>

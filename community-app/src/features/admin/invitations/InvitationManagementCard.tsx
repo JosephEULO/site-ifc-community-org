@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import { isModuleOn } from '@/core/api';
 import { agreementState, cardPlace, emailStatuses, engagement, onboardingProgress, type OnboardingSignup } from '@/core/onboardingSignups';
 import { dateText } from '@/core/onboardingSignups/format';
+import { untrackedDate } from '@/core/onboardingSignups/emailStatus';
 import { useT } from '@/core/i18n';
 import { Button, Icon, Pill, TabList, panelId, tabId } from '@/design-system';
 import { Errors, inputClass } from '../AdminDialog';
@@ -39,24 +40,26 @@ export function InvitationManagementCard({ card: c, headingRef, onClose }: { car
   const place = cardPlace({ ...c, website: v2 ? c.website : undefined });
   return (
     <article aria-label={name} className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-5">
-      <header className="flex flex-wrap items-start gap-3">
+      <header className="flex flex-nowrap items-start gap-3">
         {v2 && <CardAvatar card={c} name={name} />}
-        <div className="min-w-0 flex-1 basis-48">
+        <div className="min-w-0 flex-1 basis-0">
           <div className="flex flex-wrap items-baseline gap-x-2">
             <h4 ref={headingRef} tabIndex={-1} className="min-w-0 break-words font-display text-2xl leading-tight outline-none">{name}</h4>
             {v2 && c.pronouns && <span className="text-sm text-muted">{c.pronouns}</span>}
           </div>
           <p className="break-words text-sm text-muted">{roles.join(' · ')}</p>
           <p className="break-words text-sm text-muted">{place}</p>
+          {/* Below sm the status sits under the name, so only ⋯ and × share the top right with it. */}
+          <span className="mt-1.5 block sm:hidden"><Pill tone={c.status === 'new' ? 'tungsten' : 'neutral'}>{t(`Onboarding.status.${c.status}`)}</Pill></span>
         </div>
-        <div className="ms-auto flex shrink-0 items-center gap-1">
-        <Pill tone={c.status === 'new' ? 'tungsten' : 'neutral'}>{t(`Onboarding.status.${c.status}`)}</Pill>
-        <InvitationCardActions card={c} name={name} actions={a} />
-        {onClose && (
-          <button type="button" onClick={onClose} aria-label={t('InvitationCard.close', { name })} className="grid size-11 shrink-0 place-items-center rounded-full text-muted outline-none hover:text-tungsten focus-visible:ring-2 focus-visible:ring-tungsten">
-            <Icon name="plus" className="size-5 rotate-45" />
-          </button>
-        )}
+        <div className="flex shrink-0 items-center gap-1">
+          <span className="hidden sm:block"><Pill tone={c.status === 'new' ? 'tungsten' : 'neutral'}>{t(`Onboarding.status.${c.status}`)}</Pill></span>
+          <InvitationCardActions card={c} name={name} actions={a} />
+          {onClose && (
+            <button type="button" onClick={onClose} aria-label={t('InvitationCard.close', { name })} className="grid size-11 shrink-0 place-items-center rounded-full text-muted outline-none hover:text-tungsten focus-visible:ring-2 focus-visible:ring-tungsten">
+              <Icon name="plus" className="size-5 rotate-45" />
+            </button>
+          )}
         </div>
       </header>
       {v2 && c.bio && <blockquote className="break-words border-s-2 border-tungsten ps-3 italic">“{c.bio}”</blockquote>}
@@ -70,7 +73,7 @@ export function InvitationManagementCard({ card: c, headingRef, onClose }: { car
       )}
       <InvitationStatusSummary card={c} />
       <div>
-        <TabList tabs={TABS} current={tab} onChange={setTab} idPrefix={prefix} label={t('InvitationCard.tabsLabel', { name })} labelOf={(x) => t(`InvitationCard.tab.${x}`)} />
+        <TabList tabs={TABS} current={tab} onChange={setTab} idPrefix={prefix} compact label={t('InvitationCard.tabsLabel', { name })} labelOf={(x) => t(`InvitationCard.tab.${x}`)} />
         <div role="tabpanel" id={panelId(tab, prefix)} aria-labelledby={tabId(tab, prefix)} tabIndex={0} className="pt-4 outline-none focus-visible:ring-2 focus-visible:ring-tungsten">
           {tab === 'profile' && <ApplicantProfilePanel card={c} roles={roles} place={place} />}
           {tab === 'emails' && <EmailActivity card={c} name={name} />}
@@ -107,7 +110,7 @@ const sourceName = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).replace
 
 const ENGAGE_LOOK = { failed: 'text-danger', clicked: 'text-success', opened: 'text-success', delivered: 'text-success', sent: 'text-info', none: 'text-muted' } as const;
 const ENGAGE_ICON = { failed: 'warning', clicked: 'cursorClick', opened: 'envelopeOpen', delivered: 'envelopeCheck', sent: 'send', none: 'envelope' } as const;
-const AGREE_LOOK = { accepted: 'text-success', update_required: 'text-warning', pending: 'text-danger', unknown: 'text-muted' } as const;
+const AGREE_LOOK = { accepted: 'text-success', update_required: 'text-warning', pending: 'text-warning', unknown: 'text-muted' } as const;
 
 /** The three tiles: Agreement, Onboarding "x of 8", Engagement. Words always, colour and icon as well. */
 export function InvitationStatusSummary({ card: c }: { card: OnboardingSignup }) {
@@ -136,7 +139,7 @@ function EmailActivity({ card: c, name }: { card: OnboardingSignup; name: string
     id: s.id,
     title: t(`InvitationCard.sequence.${s.id}`),
     summary: s.id === 'onboarding' ? t('InvitationCard.progress', { done: p.done, total: p.total }) : t('Onboarding.mail.divider'),
-    emails: s.emails.map((e) => ({ id: e.id, name: t(`Onboarding.mail.name.${e.id}`), when: t(`Onboarding.mail.when.${e.id}`), status: e.status, events: c.emails?.[e.id], untrackedAt: e.status === 'untracked' ? c.invitedAt : null })),
+    emails: s.emails.map((e) => ({ id: e.id, name: t(`Onboarding.mail.name.${e.id}`), when: t(`Onboarding.mail.when.${e.id}`), status: e.status, events: c.emails?.[e.id], untrackedAt: e.status === 'untracked' ? untrackedDate(e.id, c) : null })),
   }));
   return <EmailActivityPanel groups={groups} label={name} />;
 }
@@ -168,7 +171,7 @@ function CardFooter({ card: c, name, actions: a }: { card: OnboardingSignup; nam
         {c.status === 'joined' && c.member && <Link to={`/members/${c.member.handle}`} className="label-caps text-tungsten hover:underline">{t('InvitationCard.viewRecord')}</Link>}
         {c.status !== 'joined' && (<>
           <button type="button" onClick={() => void a.copy()} aria-label={t('Onboarding.copyLabel', { name })} className="label-caps min-h-11 text-tungsten hover:underline">{t('Onboarding.copy')}</button>
-          <Button type="button" variant={c.status === 'new' ? 'primary' : 'secondary'} size="sm" disabled={a.busy} className="px-4 py-2" onClick={() => void a.invite()}
+          <Button type="button" variant={c.status === 'new' ? 'primary' : 'secondary'} size="sm" disabled={a.busy || Boolean(c.archivedAt)} className="px-4 py-2" onClick={() => void a.invite()}
             aria-label={t(c.status === 'invited' ? 'Onboarding.inviteAgainLabel' : 'Onboarding.inviteLabel', { name })}>
             {t(c.status === 'invited' ? 'Onboarding.inviteAgain' : 'Onboarding.invite')}
           </Button>

@@ -2640,7 +2640,8 @@
     },
     "nothingYet": "Nothing recorded for this email yet.",
     "notSetUpNote": "This email isn’t written or set up to send yet.",
-    "untrackedNote": "The invite went out before email tracking was on, so there is no delivery data.",
+    "untrackedNote": "This email went out before email tracking was on, or while it is off, so there is no delivery data.",
+    "openOutside": "Opened from a link. This card isn’t in the list below (another filter, archived, or further down).",
     "timesNote": "Times shown in {{zone}}. Recorded by the email service: opens and clicks can come from privacy protection or link scanners, so they aren’t proof a person read it.",
     "trackingOff": "Email tracking is off, so there is no email activity to show.",
     "tile": {

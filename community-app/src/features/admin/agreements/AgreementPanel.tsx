@@ -17,7 +17,7 @@ export function AgreementPanel({ site }: { site: WebsiteCard | null | undefined 
       <section aria-labelledby={`${id}-latest`} className="flex flex-col gap-1.5">
         <h5 id={`${id}-latest`} className="font-medium">{t('InvitationCard.agreements.latest')}</h5>
         {state === 'unknown' ? <p className="text-muted">{t('Onboarding.agreementUnknown')}</p>
-          : state === 'pending' ? <p className="text-danger">{t('Onboarding.agreementNone')}</p>
+          : state === 'pending' ? <p className="text-warning">{t('Onboarding.agreementNone')}</p>
           : site && (
             <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1">
               <dt className="text-muted">{t('InvitationCard.agreements.version')}</dt>

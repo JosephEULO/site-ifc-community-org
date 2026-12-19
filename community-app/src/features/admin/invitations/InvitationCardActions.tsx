@@ -18,7 +18,8 @@ const item = 'flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-lg 
 export function InvitationCardActions({ card: c, name, actions: a, onView }: { card: OnboardingSignup; name: string; actions: InvitationActions; onView?: () => void }) {
   const { t } = useT('admin');
   const [ask, setAsk] = useState<'remove' | 'resend' | null>(null);
-  const canResend = c.status === 'invited' && RESENDABLE_EMAILS.has('1');
+  // The server's rule (review M2): only an invited, unarchived card is resent, and Invite only for an unarchived card.
+  const canResend = c.status === 'invited' && !c.archivedAt && RESENDABLE_EMAILS.has('1');
   return (
     <>
       <Dropdown.Root modal={false}>
@@ -28,10 +29,10 @@ export function InvitationCardActions({ card: c, name, actions: a, onView }: { c
         <Dropdown.Portal>
           <Dropdown.Content align="end" sideOffset={6} className="z-[70] w-60 rounded-xl border border-line bg-surface-2 p-1.5 shadow-2xl shadow-black/60">
             {c.status !== 'joined' && (<>
-              <Dropdown.Item className={item} disabled={a.busy} onSelect={() => void a.invite()}>{t(c.status === 'invited' ? 'Onboarding.inviteAgain' : 'Onboarding.invite')}</Dropdown.Item>
+              <Dropdown.Item className={item} disabled={a.busy || Boolean(c.archivedAt)} onSelect={() => void a.invite()}>{t(c.status === 'invited' ? 'Onboarding.inviteAgain' : 'Onboarding.invite')}</Dropdown.Item>
               <Dropdown.Item className={item} onSelect={() => void a.copy()}>{t('Onboarding.copy')}</Dropdown.Item>
             </>)}
-            {canResend && <Dropdown.Item className={item} onSelect={() => setAsk('resend')}>{t('InvitationCard.resend')}</Dropdown.Item>}
+            {canResend && <Dropdown.Item className={item} disabled={a.busy} onSelect={() => setAsk('resend')}>{t('InvitationCard.resend')}</Dropdown.Item>}
             {c.status === 'joined' && c.member
               ? <Dropdown.Item asChild><Link to={`/members/${c.member.handle}`} className={item}>{t('InvitationCard.viewRecord')}</Link></Dropdown.Item>
               : onView && <Dropdown.Item className={item} onSelect={onView}>{t('InvitationCard.viewRecord')}</Dropdown.Item>}

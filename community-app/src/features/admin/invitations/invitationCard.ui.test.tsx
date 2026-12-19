@@ -1,5 +1,5 @@
 /** The Invitation Management Card (admin_card_v2, off by default) in Admin, Members, Onboarding, on the preview's sample cards. */
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router';
@@ -9,6 +9,8 @@ import { routes } from '@/app/router';
 import { adminStore } from '@/core/api/adminStore';
 import { useSession } from '@/core/auth/session';
 import { resetDemoOnboarding } from '@/core/onboardingSignups';
+import { listOnboardingSignups } from '@/core/onboardingSignups/mockOnboarding';
+import type { Viewer } from '@/core/types';
 
 const W = { timeout: 8000 };
 const ALL = { onboarding: true, front_door_v2: true, email_tracking: true, admin_card_v2: true };
@@ -122,13 +124,15 @@ describe('Invitation Management Card (admin_card_v2)', () => {
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });
 
-  it('an invite sent before tracking reads "Sent <date>, no tracking"; an unrecognised code and no code say so', { timeout: 20000 }, async () => {
+  it('an invite (and the sign-up confirmation) sent before tracking reads "Sent <date>, no tracking"; an unrecognised code and no code say so', { timeout: 20000 }, async () => {
     adminStore.replaceModules(ALL);
     useSession.setState({ accountId: 'admin' });
     renderAt('/admin?tab=members&card=ob-5');
     const card = await screen.findByRole('article', { name: 'Jordan Mbeki' }, W);
     expect(within(card).getByRole('button', { name: /^Email 1, Welcome home: Sent .+, no tracking$/ })).toBeInTheDocument();
-    expect(within(card).getAllByText('1 of 8').length).toBeGreaterThan(0);
+    // L3: the website's confirmation (email 0) went out at sign-up; without tracking it reads the same way, not "Not sent".
+    expect(within(card).getByRole('button', { name: /^Email 0, .+: Sent .+, no tracking$/ })).toBeInTheDocument();
+    expect(within(card).getAllByText('2 of 8').length).toBeGreaterThan(0);
     useSession.setState({ accountId: 'admin' });
   });
 
@@ -194,5 +198,35 @@ describe('Invitation Management Card (admin_card_v2)', () => {
       await waitFor(() => expect(screen.queryByRole('complementary', { name: 'Card for Nia Reyes' })).not.toBeInTheDocument());
       await waitFor(() => expect(document.querySelector('[data-row="ob-1"]')).toHaveFocus());
     } finally { window.matchMedia = was; }
+  });
+
+  it('review M3: on a phone, a ?card= link to a card the list is not showing (archived) opens above the list', { timeout: 20000 }, async () => {
+    adminStore.replaceModules(ALL);
+    useSession.setState({ accountId: 'admin' });
+    renderAt('/admin?tab=members&card=ob-6');
+    const s = await section();
+    const outside = await within(s).findByTestId('card-outside', {}, W);
+    expect(within(outside).getByRole('article', { name: 'Riley Ortiz' })).toBeInTheDocument();
+    // The archived card is not in the default list, but its card is open, and its Invite is off (the server refuses it too).
+    expect(document.querySelector('[data-row="ob-6"]')).toBeNull();
+    expect(within(outside).getByRole('button', { name: /^Invite Riley/ })).toBeDisabled();
+  });
+
+  it('review L4 and L5: the row and the open card send one invite between them; aria-controls only while open', { timeout: 20000 }, async () => {
+    adminStore.replaceModules(ALL);
+    useSession.setState({ accountId: 'admin' });
+    renderAt('/admin?tab=members&card=ob-1');
+    const s = await section();
+    const card = await within(s).findByRole('article', { name: 'Nia Reyes' }, W);
+    expect(document.querySelector('[data-row="ob-1"]')).toHaveAttribute('aria-controls');
+    expect(document.querySelector('[data-row="ob-2"]')).not.toHaveAttribute('aria-controls');
+    const admin = { member: { platformRole: 'super_admin' } } as unknown as Viewer;
+    const before = (await listOnboardingSignups(admin))!.find((c) => c.id === 'ob-1')!.inviteCount;
+    const rowInvite = within(document.querySelector('[data-row="ob-1"]')!.parentElement!).getByRole('button', { name: /^Invite Nia/ });
+    const cardInvite = within(card).getByRole('button', { name: /^Invite Nia/ });
+    act(() => { fireEvent.click(rowInvite); fireEvent.click(cardInvite); });
+    await waitFor(async () => expect((await listOnboardingSignups(admin))!.find((c) => c.id === 'ob-1')!.inviteCount).toBe(before + 1));
+    await new Promise((r) => setTimeout(r, 200));
+    expect((await listOnboardingSignups(admin))!.find((c) => c.id === 'ob-1')!.inviteCount).toBe(before + 1);
   });
 });
