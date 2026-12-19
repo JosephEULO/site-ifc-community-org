@@ -2609,7 +2609,7 @@
     "separate": "Collective+ levels is on: Collective+ Talent and Collective+ Creator are separate options and neither includes the other. Collective+ Emerging is the base both build on, and Studio includes everything.",
     "unlocks": "Unlocks: {{list}}.",
     "modulesEveryone": "Modules open to everyone: {{list}}.",
-    "modulesAdded": "Modules this level adds: {{list}}.",
+    "modulesAdded": "Modules open at this level beyond Community: {{list}}.",
     "none": "none yet",
     "offModule": "{{name}} (switched off)",
     "talentCreatorOn": "One account and one profile: a member's level plus a {{talent}} or {{creator}} extra, given only by a Super Admin.",

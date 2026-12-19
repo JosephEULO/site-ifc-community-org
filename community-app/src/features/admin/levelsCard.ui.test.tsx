@@ -34,7 +34,7 @@ describe('Admin › Modules, Member levels', () => {
     renderModules();
     const card = await screen.findByRole('region', { name: 'Member levels' }, W);
     const creator = within(card).getByRole('heading', { level: 3, name: 'Collective+ Creator' }).closest('li')!;
-    expect(within(creator).getByText(/Modules this level adds: .*Job board/)).toBeInTheDocument();
+    expect(within(creator).getByText(/Modules open at this level beyond Community: .*Job board/)).toBeInTheDocument();
   });
 
   it('says Talent and Creator are separate while Collective+ levels is on', async () => {

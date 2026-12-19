@@ -2609,7 +2609,7 @@
     "separate": "Níveis Collective+ está ligado: Collective+ Talent e Collective+ Creator são opções separadas e nenhuma inclui a outra. Collective+ Emerging é a base das duas, e Studio inclui tudo.",
     "unlocks": "Abre: {{list}}.",
     "modulesEveryone": "Módulos abertos a todos: {{list}}.",
-    "modulesAdded": "Módulos que este nível acrescenta: {{list}}.",
+    "modulesAdded": "Módulos abertos neste nível além dos de Comunidade: {{list}}.",
     "none": "nenhum ainda",
     "offModule": "{{name}} (desligado)",
     "talentCreatorOn": "Uma conta e um perfil: o nível do membro mais um extra {{talent}} ou {{creator}}, dado apenas por um Super Admin.",
