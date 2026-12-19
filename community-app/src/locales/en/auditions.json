@@ -47,6 +47,7 @@
     "agree": "I agree to this call’s rules"
   },
   "Review": {
+    "watchTape": "Watch self-tape",
     "stars": "Your rating",
     "star": "{{n}} stars",
     "note": "Private note",

@@ -47,6 +47,7 @@
     "agree": "Acepto las reglas de este casting"
   },
   "Review": {
+    "watchTape": "Ver self-tape",
     "stars": "Tu calificación",
     "star": "{{n}} estrellas",
     "note": "Nota privada",

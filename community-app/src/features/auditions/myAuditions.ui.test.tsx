@@ -13,6 +13,7 @@ import * as c from '@/core/collab/mockCollab';
 import { buildModuleCatalog } from '@/core/modules/catalog';
 import { ModuleGate } from '../misc/ModuleGate';
 import { MyAuditionsLink, MyAuditionsPage } from './MyAuditions';
+import { ApplicationsPanel } from '../collab/Applications';
 
 const as = (id: string) => buildViewer(id);
 const ALL = [...AUDITION_SWITCH_IDS, 'audition_tracker'] as const;
@@ -116,5 +117,20 @@ describe('AUD-001 auditions update', () => {
     const { container } = renderAt('/casting');
     await new Promise((r) => setTimeout(r, 20));
     expect(container).toBeEmptyDOMElement();
+  });
+
+  it('the poster sees "Watch self-tape" on a self-tape call while Self-tapes is on, "Watch their reel" otherwise', async () => {
+    useSession.setState({ accountId: 'lab' }); // Rosa posts the call
+    setAll(true);
+    const id = await newCall('Tide tables');
+    await c.apply(as('m-maya'), { castingCallId: id, message: msg, link: 'https://vimeo.com/123456789', slated: true, adult: true });
+    const routes = [{ path: '/', element: <ApplicationsPanel target={{ castingCallId: id }} isPoster /> }];
+    const show = () => render(<QueryClientProvider client={new QueryClient()}><RouterProvider router={createMemoryRouter(routes)} /></QueryClientProvider>);
+    const { unmount } = show();
+    expect(await screen.findByRole('link', { name: /Watch self-tape/ })).toHaveAttribute('href', 'https://vimeo.com/123456789');
+    unmount();
+    adminStore.setModule('casting_self_tapes', false);
+    show();
+    expect(await screen.findByRole('link', { name: /Watch their reel/ })).toBeInTheDocument();
   });
 });

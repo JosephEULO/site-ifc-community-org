@@ -69,6 +69,10 @@ export function ApplicationsPanel({ target, isPoster, roles = [] }: { target: Ta
   const callId = casting ? target.castingCallId : '';
   const reviewOn = casting && auditionSwitches().reviewRoom;
   const { data: reviews = [] } = useReviews(callId, reviewOn && isPoster && Boolean(viewer.member));
+  // AUD-001: on a call that takes self-tapes the link is the tape, so it says so (Self-tapes switch on).
+  const { data: audition } = useAudition(callId);
+  const { t: tA } = useT('auditions');
+  const linkLabel = casting ? (audition?.takesTapes ? tA('Review.watchTape') : t('ApplicationsPanel.watchReel')) : t('ApplicationsPanel.seeWork');
   if (!viewer.member || !data) return null;
   if (!isPoster) {
     const mine = data[0];
@@ -92,7 +96,7 @@ export function ApplicationsPanel({ target, isPoster, roles = [] }: { target: Ta
             <li key={a.id} className="border border-line p-4">
               <div className="flex flex-wrap items-center justify-between gap-2"><MemberChip member={a.applicant} note={roleName(a) ? t('ApplicationsPanel.appliedFor', { role: roleName(a), date: shortDate(a.createdAt) }) : t('ApplicationsPanel.applied', { date: shortDate(a.createdAt) })} /><Pill tone={tone(a.status)}>{L.application(a.status)}</Pill></div>
               <p className="mt-2 whitespace-pre-line text-sm">{a.message}</p>
-              {a.link && <a href={a.link} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-sm text-tungsten hover:underline">{casting ? t('ApplicationsPanel.watchReel') : t('ApplicationsPanel.seeWork')}{' '}<span className="sr-only">({a.applicant.displayName})</span></a>}
+              {a.link && <a href={a.link} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-sm text-tungsten hover:underline">{linkLabel}{' '}<span className="sr-only">({a.applicant.displayName})</span></a>}
               {casting && a.status !== 'withdrawn' && reviewOn && <ReviewControls applicationId={a.id} name={a.applicant.displayName} review={reviews.find((r) => r.applicationId === a.id)} />}
               {a.status !== 'withdrawn' && (
                 <div className="mt-3 flex flex-wrap gap-2">
