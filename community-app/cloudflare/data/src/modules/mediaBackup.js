@@ -16,6 +16,8 @@
 
 const MAX_COPIES = 150; // each copy is 2 to 4 R2 calls; well under 1,000 per invocation
 const MAX_MS = 240_000; // stop starting copies after 4 minutes, so a call never runs into the next 10-minute tick
+/** The website's sign-up photos in MEDIA (frontDoorV2.js): never backed up. */
+export const SKIP_PREFIX = 'signup/';
 const START_UTC_MINUTES = 7 * 60 + 40; // 07:40 UTC, after the 07:37 D1 backup dispatch
 const STALE_MS = 26 * 3600e3;
 const INDEX = 'state/index.json';
@@ -118,7 +120,9 @@ export async function runMediaBackup(env, at = new Date(), { maxCopies = MAX_COP
     lastSuccessAt: run?.lastSuccessAt ?? null, added: [], changed: [], removed: [],
   };
   const index = await readJson(env.MEDIA_BACKUP, INDEX, {});
-  const source = await listAll(env.MEDIA, '');
+  // Website sign-up photos (signup/, frontDoorV2.js) are left out: they move on the claim and are deleted with their card,
+  // and this backup never deletes, so a copy here would outlive the card.
+  const source = (await listAll(env.MEDIA, '')).filter((o) => !o.key.startsWith(SKIP_PREFIX));
   const d = diffMedia(source, index);
 
   // Gone since the last run: keep the copy, mark it, list it in tonight's manifest. Back again unchanged: unmark.
