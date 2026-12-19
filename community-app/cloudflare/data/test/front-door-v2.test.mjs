@@ -1,6 +1,6 @@
 // Front door v2 (migrations/0062_front_door_v2.sql, src/modules/frontDoorV2.js; owner, Dec 18, 2026: "One front door",
 // part 2). Switch front_door_v2, a feature of onboarding, off to start. The website's card can bring a photo (since Dec 19,
-// 2026 in the community's own MEDIA bucket, private folder signup/), a short bio and pronouns. On: the copy carries them,
+// 2026 in the community's own MEDIA bucket, private folder signup/), a short bio and pronouns. The copy carries them whatever the switch (PHOTO-001); on:
 // the Super Admin sees them, and the claim after joining moves the photo into the new member's empty picture (the signup/
 // original is deleted), fills empty bio and pronouns and marks the answered setup steps. A daily backstop deletes leftovers.
 import { test, before, after } from 'node:test';
@@ -85,17 +85,20 @@ test('cardExtras: a key of the right shape, bio up to 160 and pronouns up to 40,
   assert.deepEqual(cardExtras({}), { photo_key: null, bio: null, pronouns: null });
 });
 
-test('off: the copy leaves the new fields out, the list is as before, the photo route is 404 and the claim fills nothing more', async () => {
+let offCard = null; // the card copied while the switch was off, picked up again once it is on
+
+test('off: the copy still carries the photo key, bio and pronouns (PHOTO-001), but the list is as before, the photo route is 404 and the claim fills nothing more', async () => {
   const k = key();
   await photos.put(k, JPEG);
   await front.prepare(`insert into onboarding_signups (email, first_name, last_name, role, country, city, photo_key, bio, pronouns)
-    values ('off1@example.test', 'Ola', 'Fey', 'director', 'US', 'Austin', ?1, 'Makes shorts.', 'they/them')`).bind(k).run();
+    values ('off1@example.test', 'Ola', 'Fey', 'director', 'US', 'Austin', ?1, ' Makes shorts. ', 'they/them')`).bind(k).run();
   await syncFrontSiteSignups({ DB: w.db, FRONT_DB: front });
   const c = await first("select * from onboarding_signups where email = 'off1@example.test'");
-  assert.equal(c.photo_key, null); assert.equal(c.bio, null); assert.equal(c.pronouns, null);
+  assert.equal(c.photo_key, k, 'carried while off: not lost');
+  assert.equal(c.bio, 'Makes shorts.'); assert.equal(c.pronouns, 'they/them');
+  offCard = { id: c.id, key: k };
 
   const boss = await person({ role: 'super_admin' });
-  await w.db.prepare("update onboarding_signups set photo_key = ?2, bio = 'b', pronouns = 'p' where id = ?1").bind(c.id, k).run();
   const list = await w.call('/admin/onboarding', { token: boss.token });
   const row = list.body.cards.find((x) => x.id === c.id);
   assert.ok(!('bio' in row) && !('pronouns' in row) && !('has_photo' in row) && !('photo_key' in row));
@@ -107,6 +110,29 @@ test('off: the copy leaves the new fields out, the list is as before, the photo 
   const p = await first('select avatar, bio, pronouns, onboarding_done from profiles where id = ?1', me.id);
   assert.equal(p.avatar, null); assert.equal(p.bio, ''); assert.equal(p.pronouns, null);
   assert.deepEqual(JSON.parse(p.onboarding_done), []);
+});
+
+test('turning the switch on: a photo copied while it was off shows in Admin, and the claim moves it into the avatar', async () => {
+  assert.ok(offCard, 'the off test ran first');
+  await setModule('front_door_v2', true);
+  const boss = await person({ role: 'super_admin' });
+  const row = (await w.call('/admin/onboarding', { token: boss.token })).body.cards.find((x) => x.id === offCard.id);
+  assert.equal(row.has_photo, true); assert.equal(row.bio, 'Makes shorts.'); assert.equal(row.pronouns, 'they/them');
+  assert.ok(!('photo_key' in row));
+  const res = await w.mf.dispatchFetch(`https://data.local/admin/onboarding/${offCard.id}/photo`, { headers: { Authorization: 'Bearer ' + boss.token } });
+  assert.equal(res.status, 200);
+  assert.deepEqual(new Uint8Array(await res.arrayBuffer()), JPEG);
+
+  await w.db.prepare("update onboarding_signups set status = 'invited', invite_token = ?2, invite_expires_at = ?3 where id = ?1")
+    .bind(offCard.id, tok('0'), new Date(Date.now() + 86400e3).toISOString()).run();
+  const me = await person({ email: 'off1@example.test' });
+  assert.equal((await w.call('/onboarding/claim', { method: 'POST', token: me.token, body: { invite: tok('0') } })).body, true);
+  const p = await first('select avatar, bio, pronouns from profiles where id = ?1', me.id);
+  assert.ok(p.avatar, 'the photo became the avatar');
+  assert.equal(p.bio, 'Makes shorts.'); assert.equal(p.pronouns, 'they/them');
+  assert.equal(await photos.head(offCard.key), null, 'the sign-up original was moved, not kept twice');
+  assert.equal((await first('select photo_key from onboarding_signups where id = ?1', offCard.id)).photo_key, null);
+  await setModule('front_door_v2', false);
 });
 
 test('on: the copy carries the photo key, bio and pronouns, and drops a bad key or text that is too long', async () => {

@@ -1,6 +1,7 @@
 // Front door v2 (owner, Dec 18, 2026: "One front door", part 2; migrations/0062_front_door_v2.sql). Switch front_door_v2,
-// a feature of onboarding, off to start. The website's sign-up card can bring a photo, a short bio and pronouns. On:
-//   * the 10-minute copy (frontSiteSync.js) carries them into the community's card (cardExtras checks them);
+// a feature of onboarding, off to start. The website's sign-up card can bring a photo, a short bio and pronouns.
+// Whatever the switch, the 10-minute copy (frontSiteSync.js) carries them into the community's card (cardExtras checks
+// them), so nothing taken while it is off is lost (PHOTO-001). On:
 //   * the Super Admin sees them in Admin, Members, Onboarding; the photo comes through GET /admin/onboarding/:id/photo,
 //     never cached;
 //   * the claim after joining (onboardingCards.js) fills the new member's empty picture, bio and pronouns from the card and

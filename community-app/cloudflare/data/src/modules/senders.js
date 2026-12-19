@@ -1861,7 +1861,9 @@ async function onboardingInviteLinkRoute({ env, actor, request }) {
 /** The invite's card answer: B1's public columns, and admin_card_v2's own columns only while it (and Onboarding) is on. */
 function cardForScreens(row) {
   if (!row) return null;
-  const { admin_card_v2_, archived_at, signup_source, signup_campaign, send_claimed_at, ...rest } = row;
+  // photo_key, bio and pronouns are copied whatever front_door_v2 (PHOTO-001); only the Admin list shows them, while it is
+  // on, and the photo's storage key never leaves the data service.
+  const { admin_card_v2_, archived_at, signup_source, signup_campaign, send_claimed_at, photo_key, bio, pronouns, ...rest } = row;
   const out = publicCard(signupRow(rest));
   return admin_card_v2_ === 1 ? { ...out, archived_at: archived_at ?? null } : out;
 }
