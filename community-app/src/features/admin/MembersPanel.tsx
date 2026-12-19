@@ -21,7 +21,7 @@ import { longDate, tierLabel } from './adminFormat';
 import { Trans, useT } from '@/core/i18n';
 import { getMemberActionsBoard, memberActionsOn } from '@/core/memberActions';
 import { MemberActionsMenu, MemberStatusPill } from './members/MemberActionsMenu';
-import { memberActivityPageOn, memberActivityPath } from '@/core/memberActivity';
+import { canOpenMemberActivity, memberActivityPageOn, memberActivityPath } from '@/core/memberActivity';
 import { canModerate, isSuperAdmin } from '@/core/permissions';
 
 /** An added member's email invite: where it stands, and Resend or Cancel while it's open. */
@@ -196,7 +196,7 @@ export function MembersPanel() {
                   </button>
                 )}
                 {m.platformRole !== 'super_admin' && !statusOf(m.id) && <MoveToTrash kind="member" id={m.id} label={m.displayName} />}
-                {activityOn && m.id !== viewer.member?.id && (
+                {activityOn && canOpenMemberActivity(viewer, m) && (
                   <Link to={memberActivityPath(m.id, activityFilter)} data-testid="member-activity-link"
                     aria-label={tActivity('activityLinkLabel', { name: m.displayName })}
                     className="text-xs font-medium text-tungsten underline-offset-2 hover:underline">{tActivity('activityLink')}</Link>

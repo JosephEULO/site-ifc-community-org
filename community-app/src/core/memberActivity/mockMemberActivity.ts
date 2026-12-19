@@ -67,6 +67,8 @@ export function getMemberActivity(claimed: Viewer, memberId: string, filter: Act
   const m = getMemberById(memberId);
   if (!m || m.deletedAt) return delay({ ok: false, error: 'not_found' });
   if (m.id === v.member?.id) return delay({ ok: false, error: 'forbidden' });
+  // Owner decision (PR #117): a moderator may not open a moderator's or the Super Admin's record.
+  if (!superAdmin && (m.platformRole === 'moderator' || m.platformRole === 'super_admin')) return delay({ ok: false, error: 'forbidden' });
   if (!superAdmin && filter !== 'moderation') return delay({ ok: false, error: 'forbidden' });
 
   const all = entriesFor(m.id);
@@ -76,6 +78,7 @@ export function getMemberActivity(claimed: Viewer, memberId: string, filter: Act
   const start = cursor ? Math.max(0, Number(cursor)) : 0;
   const entries = list.slice(start, start + PAGE_SIZE);
   const next = start + PAGE_SIZE < list.length ? String(start + PAGE_SIZE) : null;
-  if (!cursor) views.push({ actorId: v.member!.id, target: m.id, filter });
+  // Every page request is a view (the data service de-duplicates its audit lines per viewer, member and filter).
+  views.push({ actorId: v.member!.id, target: m.id, filter });
   return delay({ ok: true, value: { member: { id: m.id, name: m.displayName }, scope: superAdmin ? 'all' : 'moderation', filter, total: list.length, filters, entries, next } });
 }

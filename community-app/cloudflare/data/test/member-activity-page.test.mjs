@@ -6,7 +6,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { startWorker } from './helpers.mjs';
 import { sha256Hex } from '../src/actor.js';
-import { FILTERS, VIEW_ACTION } from '../src/modules/memberActivityPage.js';
+import { FILTERS, VIEW_ACTION, VIEW_DEDUP_MINUTES } from '../src/modules/memberActivityPage.js';
 
 const SECRET = 'test-secret-that-is-long-enough-0123456789';
 const AI_KEY = 'ai-moderator-key-for-tests-0123456789abcdef';
@@ -154,6 +154,38 @@ test('paging: "load more" walks every entry once, in order, and a bad cursor is 
   assert.equal((await get(boss, `/admin/members/${ana.id}/activity?cursor=not-a-cursor`)).status, 400);
 });
 
+const b64url = (v) => btoa(JSON.stringify(v)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+test('cursor: a valid signed cursor works; made-up, unsigned, edited or borrowed cursors are refused with 400 and return nothing', async () => {
+  const first = await get(boss, `/admin/members/${ana.id}/activity?filter=moderation&limit=1`);
+  assert.equal(first.status, 200);
+  const good = first.body.next;
+  assert.match(good, /^[A-Za-z0-9_-]+\.[0-9a-f]{64}$/, 'payload.signature');
+  const second = await get(boss, `/admin/members/${ana.id}/activity?filter=moderation&limit=1&cursor=${good}`);
+  assert.equal(second.status, 200, 'a valid cursor works');
+  assert.equal(second.body.entries.length, 1);
+  assert.notEqual(second.body.entries[0].id, first.body.entries[0].id);
+  // The review's proof: a made-up far-future [time, ref] pair, unsigned, used to answer 200 with entries.
+  const farFuture = b64url(['9999-12-31T23:59:59.999Z', 'zzzzzzzz']);
+  const [payload, sig] = good.split('.');
+  const forged = [
+    farFuture,
+    `${farFuture}.${sig}`,
+    `${farFuture}.${'0'.repeat(64)}`,
+    `${payload}.${sig.slice(0, -1)}${sig.endsWith('0') ? '1' : '0'}`,
+    `${payload}x.${sig}`,
+    `.${sig}`,
+  ];
+  for (const c of forged) {
+    const r = await get(boss, `/admin/members/${ana.id}/activity?filter=moderation&cursor=${encodeURIComponent(c)}`);
+    assert.equal(r.status, 400, c);
+    assert.equal(r.body.entries, undefined, 'no entries');
+  }
+  // Signed for one viewer, member and filter only.
+  assert.equal((await get(boss, `/admin/members/${ana.id}/activity?filter=all&cursor=${good}`)).status, 400, 'another filter');
+  assert.equal((await get(boss, `/admin/members/${other.id}/activity?filter=moderation&cursor=${good}`)).status, 400, 'another member');
+  assert.equal((await get(mod, `/admin/members/${ana.id}/activity?filter=moderation&cursor=${good}`)).status, 400, 'another viewer');
+});
+
 test('R-003: no DM text or DM entries, no blocks, no ballots, no audit before/after values', async () => {
   const r = await get(boss, `/admin/members/${ana.id}/activity?limit=50`);
   const text = JSON.stringify(r.body);
@@ -180,7 +212,25 @@ test('who: a member is refused, a moderator gets the Moderation filter only, a v
   assert.equal((await get(boss, '/admin/members/not-an-id/activity')).status, 404);
 });
 
-test('opening the page writes one audit line (ids only); "load more" does not, and view lines are not listed', async () => {
+test('owner decision: a moderator may not open a moderator\'s or the Super Admin\'s record; the Super Admin may, except their own', async () => {
+  const mod2 = await person('moderator', 'Lena Ortiz');
+  const before = (await w.db.prepare('select count(*) as n from audit_log where action = ?1').bind(VIEW_ACTION).first()).n;
+  for (const target of [boss, mod2]) {
+    for (const f of ['', '?filter=moderation']) {
+      const r = await get(mod, `/admin/members/${target.id}/activity${f}`);
+      assert.equal(r.status, 403, `${target.name} ${f}`);
+      assert.equal(r.body.entries, undefined);
+    }
+  }
+  assert.equal((await get(mod, `/admin/members/${mod.id}/activity`)).status, 403, 'a moderator, their own');
+  assert.equal((await get(boss, `/admin/members/${boss.id}/activity`)).status, 403, 'the Super Admin, their own');
+  assert.equal((await w.db.prepare('select count(*) as n from audit_log where action = ?1').bind(VIEW_ACTION).first()).n, before, 'refusals list nothing');
+  for (const target of [mod, mod2]) assert.equal((await get(boss, `/admin/members/${target.id}/activity`)).status, 200, `Super Admin opens ${target.name}`);
+  assert.equal((await get(mod, `/admin/members/${ana.id}/activity`)).status, 200, 'a moderator still opens a member');
+});
+
+test('every distinct view is audited (ids only): one line per viewer, member and filter per 10 minutes, "load more" included', async () => {
+  assert.equal(VIEW_DEDUP_MINUTES, 10);
   const x = await person('member', 'Noor Haddad');
   const first = await get(boss, `/admin/members/${x.id}/activity?limit=1`);
   assert.equal(first.status, 200);
@@ -190,11 +240,32 @@ test('opening the page writes one audit line (ids only); "load more" does not, a
   assert.deepEqual([lines[0].actor_id, lines[0].area, lines[0].target_kind, JSON.parse(lines[0].detail).filter], [boss.id, 'access', 'member', 'all']);
   assert.ok(!lines[0].summary.includes('Noor'), 'no names in the line');
   assert.ok(first.body.next, 'Noor has a sign-in and joining, so there is a second page');
-  await get(boss, `/admin/members/${x.id}/activity?limit=1&cursor=${first.body.next}`);
+  // Within 10 minutes, the same viewer, member and filter (a reload, or "load more") adds no line.
+  assert.equal((await get(boss, `/admin/members/${x.id}/activity?limit=1&cursor=${first.body.next}`)).status, 200);
+  assert.equal((await get(boss, `/admin/members/${x.id}/activity?limit=1`)).status, 200);
+  assert.equal((await views(x.id)).length, 1, 'same view within 10 minutes: one line');
+  // Another filter is another view.
+  assert.equal((await get(boss, `/admin/members/${x.id}/activity?filter=account`)).status, 200);
   lines = await views(x.id);
-  assert.equal(lines.length, 1, 'load more is not a new opening');
+  assert.deepEqual(lines.map((l) => JSON.parse(l.detail).filter), ['all', 'account']);
+  // Another viewer is another view.
   await get(mod, `/admin/members/${x.id}/activity`);
-  assert.equal((await views(x.id)).length, 2, 'a moderator opening is audited too');
+  lines = await views(x.id);
+  assert.equal(lines.length, 3, 'a moderator opening is audited too');
+  assert.deepEqual([lines[2].actor_id, JSON.parse(lines[2].detail).filter], [mod.id, 'moderation']);
+  // Once the window has passed, "load more" alone (a cursor, no first page) writes a new line.
+  const old = new Date(Date.now() - (VIEW_DEDUP_MINUTES + 1) * 60e3).toISOString();
+  await w.db.prepare('update audit_log set created_at = ?1, at = ?1 where action = ?2 and target_id = ?3').bind(old, VIEW_ACTION, x.id).run();
+  assert.equal((await get(boss, `/admin/members/${x.id}/activity?limit=1&cursor=${first.body.next}`)).status, 200);
+  lines = await views(x.id);
+  assert.equal(lines.length, 4, 'load more after 10 minutes is audited');
+  assert.deepEqual([lines[3].actor_id, JSON.parse(lines[3].detail).filter], [boss.id, 'all']);
+  // The review's case: a moderator's Moderation view with a cursor is audited too, never skipped.
+  const m1 = await get(mod, `/admin/members/${ana.id}/activity?filter=moderation&limit=1`);
+  await w.db.prepare('update audit_log set created_at = ?1, at = ?1 where action = ?2 and target_id = ?3').bind(old, VIEW_ACTION, ana.id).run();
+  const beforeMore = (await views(ana.id)).length;
+  assert.equal((await get(mod, `/admin/members/${ana.id}/activity?filter=moderation&limit=1&cursor=${m1.body.next}`)).status, 200);
+  assert.equal((await views(ana.id)).length, beforeMore + 1, 'cursor request audited');
   const again = (await get(boss, `/admin/members/${x.id}/activity?limit=50`)).body.entries;
   assert.ok(!again.some((e) => e.details.action === VIEW_ACTION));
   assert.deepEqual(again.map((e) => e.kind).sort(), ['joined', 'sign_in']);

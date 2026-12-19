@@ -14,11 +14,19 @@
 // values are never returned. Whoever reported the member's content is never named.
 //
 // Who: the Super Admin sees every filter. A moderator may open the page with the Moderation filter only (moderators decide
-// appeals and get every sanction notice in MEM-001). View as is a member here, so it is refused. Opening the page (its
-// first page; "load more" doesn't count) writes one audit line, area access, action member_activity_view, ids only.
+// appeals and get every sanction notice in MEM-001), and never for a staff account: owner decision on PR #117, a
+// moderator may not open the record of a moderator or a Super Admin (403). Nobody opens their own record (403). View as
+// is a member here, so it is refused.
+//
+// Viewing is always audited (review of PR #117, R-003): every page request, "load more" included, writes an audit line
+// (area access, action member_activity_view, ids and the filter only), de-duplicated to one line per viewer, per member,
+// per filter, per VIEW_DEDUP_MINUTES. The "load more" cursor is signed (HMAC-SHA-256 with AUTH_SECRET, the keyed hash
+// sign-in uses) over the viewer, the member and the filter, so a made-up or edited cursor, or one taken from another
+// viewer, member or filter, is refused with 400.
 import { moderator } from '../policies.js';
-import { json } from '../http.js';
-import { auditStatement } from '../audit.js';
+import { json, nowIso } from '../http.js';
+import { authSecret } from '../auth/accounts.js';
+import { keyedHash } from '../auth/crypto.js';
 
 export const MODULE = 'member_activity_page';
 /** The filter buttons, in the order the page shows them. 'all' is always there; the rest only when they have entries. */
@@ -26,7 +34,10 @@ export const FILTERS = ['moderation', 'account', 'profile', 'posts', 'projects',
 export const VIEW_ACTION = 'member_activity_view';
 export const PAGE_SIZE = 25;
 const MAX_PAGE = 50;
-const STAFF_ROLES = "('moderator', 'super_admin')";
+/** One view line per viewer, member and filter in this window. */
+export const VIEW_DEDUP_MINUTES = 10;
+const STAFF_ROLE_LIST = ['moderator', 'super_admin'];
+const STAFF_ROLES = `(${STAFF_ROLE_LIST.map((r) => `'${r}'`).join(', ')})`;
 
 /** The switch, strict: on only when its row says so (a missing row, or no table yet, reads as off). */
 export async function memberActivityPageOn(env) {
@@ -85,15 +96,47 @@ const countOf = (src) => named(src, `select v.cat, count(*) as n, coalesce(sum(v
 /** Newest first, as SQLite orders text: time, then ref. */
 const newestFirst = (a, b) => (a.at === b.at ? (a.ref < b.ref ? 1 : a.ref > b.ref ? -1 : 0) : a.at < b.at ? 1 : -1);
 
-/** Opaque "load more" cursor: the last entry's time and ref. */
-const encodeCursor = (row) => btoa(JSON.stringify([row.at, row.ref])).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-function decodeCursor(s) {
+/**
+ * The "load more" cursor: the last entry's time and ref (base64url JSON), then '.', then an HMAC-SHA-256 (AUTH_SECRET)
+ * of that payload with the viewer, the member and the filter. Only this service can make one, and it works only for the
+ * same viewer, member and filter.
+ */
+const cursorSig = (env, viewerId, memberId, filter, payload) => keyedHash(authSecret(env), 'member-activity-cursor', viewerId, memberId, filter, payload);
+async function encodeCursor(env, row, viewerId, memberId, filter) {
+  const payload = btoa(JSON.stringify([row.at, row.ref])).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return `${payload}.${await cursorSig(env, viewerId, memberId, filter, payload)}`;
+}
+/** null: no cursor (the first page). undefined: refused (unsigned, edited, made up, or for another viewer, member or filter). */
+async function decodeCursor(env, s, viewerId, memberId, filter) {
   if (!s) return null;
+  if (s.length > 400) return undefined;
+  const dot = s.indexOf('.');
+  if (dot <= 0) return undefined;
+  const payload = s.slice(0, dot); const sig = s.slice(dot + 1);
+  if (!/^[0-9a-f]{64}$/.test(sig)) return undefined;
+  const want = await cursorSig(env, viewerId, memberId, filter, payload);
+  let diff = 0;
+  for (let i = 0; i < 64; i += 1) diff |= want.charCodeAt(i) ^ sig.charCodeAt(i);
+  if (diff !== 0) return undefined;
   try {
-    const v = JSON.parse(atob(s.replace(/-/g, '+').replace(/_/g, '/')));
+    const v = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/')));
     if (Array.isArray(v) && v.length === 2 && typeof v[0] === 'string' && typeof v[1] === 'string' && v[0].length <= 40 && v[1].length <= 60) return v;
   } catch { /* fall through */ }
   return undefined;
+}
+
+/**
+ * The view audit line, written on every page request but at most once per viewer, member and filter in
+ * VIEW_DEDUP_MINUTES: one statement, so the check and the insert can't be split. Ids and the filter only, no names.
+ */
+function viewAudit(env, viewerId, memberId, filter) {
+  const at = nowIso();
+  const since = new Date(Date.parse(at) - VIEW_DEDUP_MINUTES * 60e3).toISOString();
+  return env.DB.prepare(`insert into audit_log (actor_id, area, action, detail, created_at, at, summary, target_kind, target_id)
+    select ?1, 'access', ?2, ?3, ?4, ?4, ?5, 'member', ?6
+    where not exists (select 1 from audit_log a where a.target_id = ?6 and a.created_at > ?7 and a.actor_id = ?1 and a.action = ?2
+      and json_extract(a.detail, '$.filter') = ?8)`)
+    .bind(viewerId, VIEW_ACTION, JSON.stringify({ filter }), at, "Viewed a member's activity page", memberId, since, filter);
 }
 
 /** Who acted, as the page shows it: the member, the AI Moderator, a staff member by name, someone unnamed, or the system. */
@@ -127,12 +170,18 @@ async function activity({ env, url, params, actor }) {
   const member = await env.DB.prepare('select id, display_name, platform_role from profiles where id = ?1').bind(params.id).first();
   if (!member) return json({ error: 'not_found' }, 404);
 
+  // Nobody opens their own record.
+  if (member.id === actor.id) return json({ error: 'forbidden', errors: ['You can’t open your own activity page.'] }, 403);
   const superAdmin = actor.role === 'super_admin';
+  // Owner decision (PR #117): a moderator may not open a moderator's or a Super Admin's record.
+  if (!superAdmin && STAFF_ROLE_LIST.includes(member.platform_role)) {
+    return json({ error: 'forbidden', errors: ['Moderators can’t open a staff member’s activity page.'] }, 403);
+  }
   const asked = url.searchParams.get('filter') || (superAdmin ? 'all' : 'moderation');
   if (asked !== 'all' && !FILTERS.includes(asked)) return json({ error: 'refused', errors: ['Unknown filter.'] }, 400);
   // A moderator sees the Moderation filter only.
   if (!superAdmin && asked !== 'moderation') return json({ error: 'forbidden', errors: ['Moderators can open the Moderation filter only.'] }, 403);
-  const cursor = decodeCursor(url.searchParams.get('cursor'));
+  const cursor = await decodeCursor(env, url.searchParams.get('cursor'), actor.id, member.id, asked);
   if (cursor === undefined) return json({ error: 'refused', errors: ['That page link is not valid.'] }, 400);
   const limit = Math.min(MAX_PAGE, Math.max(1, Number.parseInt(url.searchParams.get('limit') ?? '', 10) || PAGE_SIZE));
 
@@ -143,7 +192,7 @@ async function activity({ env, url, params, actor }) {
   ]);
   const results = batch.slice(0, SOURCES.length).flatMap((r) => r.results).sort(newestFirst).slice(0, limit + 1);
   const page = results.slice(0, limit);
-  const next = results.length > limit ? encodeCursor(page[page.length - 1]) : null;
+  const next = results.length > limit ? await encodeCursor(env, page[page.length - 1], actor.id, member.id, asked) : null;
 
   const counts = Object.fromEntries(FILTERS.map((f) => [f, 0]));
   let total = 0;
@@ -156,10 +205,8 @@ async function activity({ env, url, params, actor }) {
     ? FILTERS.filter((f) => counts[f] > 0).map((f) => ({ id: f, count: counts[f] }))
     : (counts.moderation > 0 ? [{ id: 'moderation', count: counts.moderation }] : []);
 
-  // Viewing a member's record is audited: once per opening (the first page), not for "load more".
-  if (!cursor) {
-    await auditStatement(env, actor.id, 'access', "Viewed a member's activity page", { kind: 'member', target: member.id, action: VIEW_ACTION, detail: { filter: asked } }).run();
-  }
+  // Viewing a member's record is always audited: every page request, de-duplicated (viewAudit).
+  await viewAudit(env, actor.id, member.id, asked).run();
 
   return json({
     member: { id: member.id, name: member.display_name },

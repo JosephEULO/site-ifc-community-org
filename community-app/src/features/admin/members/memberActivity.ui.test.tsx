@@ -95,6 +95,31 @@ describe('Member activity page', () => {
     expect(screen.getAllByTestId('activity-entry').every((li) => li.dataset.category === 'moderation')).toBe(true);
   });
 
+  it('moderator: no Activity link next to a staff account in the Moderation queue, and a staff member’s page is refused', { timeout: 20000 }, async () => {
+    adminStore.replaceModules({ member_activity_page: true });
+    await reportContent(buildViewer('m-maya'), { postId: 'p2', reason: 'spam', note: '' }); // by the Super Admin
+    await reportContent(buildViewer('m-theo'), { postId: 'p1', reason: 'spam', note: '' }); // by a member
+    renderAt('/moderation', 'moderator');
+    const links = await screen.findAllByTestId('member-activity-link', {}, W);
+    expect(links.map((l) => l.getAttribute('aria-label'))).toContain('See Maya Okafor’s activity');
+    expect(links.map((l) => l.getAttribute('aria-label'))).not.toContain('See Joseph A. Eulo’s activity');
+    expect(screen.getAllByText('Joseph A. Eulo').length).toBeGreaterThan(0);
+  });
+
+  it('moderator: opening a staff member’s page directly is refused', { timeout: 20000 }, async () => {
+    adminStore.replaceModules({ member_activity_page: true });
+    renderAt('/admin/members/m-joseph/activity?filter=moderation', 'moderator');
+    expect(await screen.findByRole('heading', { name: 'You can’t see this member’s activity.' }, W)).toBeInTheDocument();
+    expect(screen.queryAllByTestId('activity-entry')).toHaveLength(0);
+  });
+
+  it('Super Admin: the Activity link shows next to a moderator, not next to themselves', { timeout: 20000 }, async () => {
+    adminStore.replaceModules({ member_activity_page: true });
+    renderAt('/admin?tab=members');
+    expect(await screen.findByRole('link', { name: 'See Sam Whitlock’s activity' }, W)).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'See Joseph A. Eulo’s activity' })).toBeNull();
+  });
+
   it('a member can’t open it', { timeout: 20000 }, async () => {
     adminStore.replaceModules({ member_activity_page: true });
     renderAt('/admin/members/m-sam/activity', 'member');

@@ -51,10 +51,17 @@ test('Super Admin: Activity link, filter buttons, filter in the address', async 
 
   await page.getByRole('button', { name: 'Moderation' }).click();
   await expect(page).toHaveURL(/\/admin\/members\/m-maya\/activity\?filter=moderation$/);
-  await expect(page.getByText('Warning (level 2)')).toBeVisible();
-  await expect(page.getByText('By AI Moderator')).toBeVisible();
-  await expect(page.getByText('Reason: Kindness Code violation')).toBeVisible();
-  for (const li of await page.getByTestId('activity-entry').all()) await expect(li).toHaveAttribute('data-category', 'moderation');
+  await expect(page.getByRole('button', { name: 'Moderation' })).toHaveAttribute('aria-pressed', 'true');
+  // Wait for the Moderation list itself (the list is named after its filter), not for text the All list also has.
+  const list = page.getByRole('list', { name: 'Moderation' });
+  await expect(list).toBeVisible();
+  await expect(page.getByRole('list', { name: 'All' })).toHaveCount(0);
+  await expect(list.getByText('Warning (level 2)')).toBeVisible();
+  await expect(list.getByText('By AI Moderator')).toBeVisible();
+  await expect(list.getByText('Reason: Kindness Code violation')).toBeVisible();
+  // Every entry on the page is a Moderation entry: none of another category, and the list has entries (retrying checks).
+  await expect(page.locator('[data-testid="activity-entry"]:not([data-category="moderation"])')).toHaveCount(0);
+  await expect(list.getByTestId('activity-entry')).not.toHaveCount(0);
   await noSideScroll(page);
   await shot(page, 'moderation');
 

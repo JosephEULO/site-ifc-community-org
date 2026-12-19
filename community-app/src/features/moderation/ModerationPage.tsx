@@ -13,7 +13,7 @@ import { inputClass } from '@/features/admin/AdminDialog';
 import { RichText } from '@/features/richtext';
 import { ChatReports } from '@/features/collab/ChatReports';
 import { ProjectReports } from './ProjectReports';
-import { memberActivityPageOn, memberActivityPath } from '@/core/memberActivity';
+import { canOpenMemberActivity, memberActivityPageOn, memberActivityPath } from '@/core/memberActivity';
 import { isSuperAdmin } from '@/core/permissions';
 
 /**
@@ -60,8 +60,9 @@ function QueueItem({ item }: { item: ModerationItem }) {
   const bump = useSession((s) => s.bumpStore);
   const { t } = useT('moderation');
   const { t: tActivity } = useT('memberActivity');
-  // The member's activity page (switch member_activity_page): a moderator opens its Moderation filter.
-  const activity = memberActivityPageOn() && item.author.id !== viewer.member?.id;
+  // The member's activity page (switch member_activity_page): a moderator opens its Moderation filter, and gets no link
+  // next to a staff account (a moderator or the Super Admin), whose record only the Super Admin may open.
+  const activity = memberActivityPageOn() && canOpenMemberActivity(viewer, item.author);
   const noteId = useId();
   const [note, setNote] = useState('');
   const [error, setError] = useState<string | null>(null);
