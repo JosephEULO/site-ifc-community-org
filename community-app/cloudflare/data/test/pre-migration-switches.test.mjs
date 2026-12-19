@@ -1,4 +1,4 @@
-// Every switch migrations 0053 to 0063 seed off, on a database without its row (the Worker deployed before the migration
+// Every switch a migration numbered 0053 or later seeds off, on a database without its row (the Worker deployed before the migration
 // ran): each of these modules' routes answers 404 module_off, for the Super Admin too, and never reaches a handler that
 // would read a table or column the migration has not made yet (moduleGate.js SEEDED_OFF). Made-up people only.
 import { test, before, after } from 'node:test';
