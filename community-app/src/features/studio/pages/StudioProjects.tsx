@@ -22,7 +22,7 @@ import { PAY_TYPES, type ProjectPayType } from '@/core/projectsDir';
  * Projects in the Studio layout (Joey's mockup 08, 2026-11-16, his yes to the defaults): the photo header, tabs by
  * stage (Pre-Production sits with In Development), search with genre, format and place filters, the staff-picked
  * Featured Projects, Browse Projects as rows or cards with Load more, and the side column with Create a Project
- * (Filmmaker tier and up, and staff), My Projects, Collaboration Opportunities and the Project Spotlight.
+ * (Collective+ Creator and up, and staff), My Projects, Collaboration Opportunities and the Project Spotlight.
  */
 type Tab = 'all' | 'development' | 'production' | 'post_production' | 'completed' | 'saved';
 type Sort = 'recent' | 'interested' | 'title';

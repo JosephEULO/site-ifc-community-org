@@ -47,7 +47,7 @@ test('View as: start and end are two audit lines (who, which level, when it bega
   assert.equal(start.status, 200);
   assert.equal(typeof start.body.id, 'number');
   const s = await line(start.body.id);
-  assert.deepEqual([s.area, s.action, s.actor_id, s.target_kind, s.target_id, s.summary], ['access', 'view_as_start', admin.id, 'view_as', 'talent', 'Started View as: Talent']);
+  assert.deepEqual([s.area, s.action, s.actor_id, s.target_kind, s.target_id, s.summary], ['access', 'view_as_start', admin.id, 'view_as', 'talent', 'Started View as: Collective+ Talent']);
   assert.equal(JSON.parse(s.after).started_at, start.body.startedAt);
 
   const end = await post(admin, '/admin/view-as/end', { id: start.body.id });
@@ -55,7 +55,7 @@ test('View as: start and end are two audit lines (who, which level, when it bega
   const e = await w.db.prepare("select * from audit_log where action = 'view_as_end' and target_id = ?1").bind(String(start.body.id)).first();
   assert.equal(e.area, 'access');
   assert.equal(e.actor_id, admin.id);
-  assert.match(e.summary, /^Ended View as: Talent \(after \d+ min\)$/);
+  assert.match(e.summary, /^Ended View as: Collective\+ Talent \(after \d+ min\)$/);
   assert.equal(JSON.parse(e.before).started_at, start.body.startedAt);
   assert.ok(JSON.parse(e.after).ended_at >= start.body.startedAt);
 
@@ -86,6 +86,6 @@ test('Admin’s audit log lists these lines under the access area', async () => 
   const log = (await w.call('/admin/audit', { token: admin.token })).body;
   const access = log.filter((r) => r.area === 'access');
   assert.ok(access.some((r) => r.summary === "Changed Ana Reyes's sign-in email" && r.actor?.id === admin.id));
-  assert.ok(access.some((r) => r.summary === 'Started View as: Talent'));
-  assert.ok(access.some((r) => /^Ended View as: Talent/.test(r.summary)));
+  assert.ok(access.some((r) => r.summary === 'Started View as: Collective+ Talent'));
+  assert.ok(access.some((r) => /^Ended View as: Collective\+ Talent/.test(r.summary)));
 });

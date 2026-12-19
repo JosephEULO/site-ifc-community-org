@@ -35,7 +35,7 @@ export function CastingCallCard({ call: c, still }: { call: CastingCall; still?:
   );
 }
 
-/** Casting calls (milestone 9): Filmmaker tier and up post them; Talent tier and up apply through the site. */
+/** Casting calls (milestone 9): Collective+ Creator and up post them; Collective+ Talent and up apply through the site. */
 export function CastingPage() {
   const { viewer } = useViewer();
   const { t } = useT('collab');

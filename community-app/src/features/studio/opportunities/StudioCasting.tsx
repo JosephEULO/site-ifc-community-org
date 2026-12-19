@@ -116,7 +116,7 @@ function Spotlight({ calls, projects }: { calls: CastingCall[]; projects: Projec
  * Casting Calls in the Studio layout (Builder 2, 2026-11-16): a photo header, role tabs (Lead, Supporting, Background,
  * Voice, Saved, My calls), search with union, production and pay filters, the staff-picked Spotlight, cards in a grid
  * or list, and a right column to post, follow your applications and your own calls, and see what closes soon.
- * Filmmaker tier and up post; Talent tier and up apply. A switch in Admin, Modules turns the whole page off.
+ * Collective+ Creator and up post; Collective+ Talent and up apply. A switch in Admin, Modules turns the whole page off.
  */
 export function StudioCasting() {
   const { viewer, account } = useViewer();

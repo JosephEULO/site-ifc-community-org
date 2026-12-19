@@ -326,7 +326,7 @@ async function saveCall({ env, actor, request }) {
   };
   const now = nowIso();
   if (call === null) {
-    if (!(await meetsTier(env, v, 'filmmaker'))) refuse('Posting casting calls starts at the Filmmaker tier.');
+    if (!(await meetsTier(env, v, 'filmmaker'))) refuse('Posting casting calls starts at Collective+ Creator.');
     if (project !== null && !(v.superAdmin || (await env.DB.prepare('select 1 from projects where id = ?1 and owner_id = ?2 and trashed_at is null').bind(project, v.id).first()))) {
       refuse('You can only add casting calls to your own projects.');
     }
@@ -405,7 +405,7 @@ async function saveJob({ env, actor, request }) {
   };
   const now = nowIso();
   if (job === null) {
-    if (!(await meetsTier(env, v, 'filmmaker'))) refuse('Posting on the Job board starts at the Filmmaker tier.');
+    if (!(await meetsTier(env, v, 'filmmaker'))) refuse('Posting on the Job board starts at Collective+ Creator.');
     await guardModule(env, v, 'jobs');
     const images = await imagesToSave(env, v, d, null);
     const id = crypto.randomUUID();
@@ -466,7 +466,7 @@ async function apply({ env, actor, request }) {
   if ((call === null) === (job === null)) refuse('Apply to one casting call or job at a time.');
   let listing = null;
   if (call !== null) {
-    if (!(await meetsTier(env, v, 'talent'))) refuse('Applying to casting calls starts at the Talent tier.');
+    if (!(await meetsTier(env, v, 'talent'))) refuse('Applying to casting calls starts at Collective+ Talent.');
     listing = isId(call) ? await env.DB.prepare('select created_by as poster, status, apply_by as closes, roles, audition from casting_calls where id = ?1').bind(call).first() : null;
     // ifc auditions: while Self-tapes is on, a self-tape call also takes a private Google Drive or Dropbox link (auditions.js).
     if (url !== null && !isReelLink(url) && !(listing && (await tapeLinkOk(env, listing, url)))) refuse('Add a YouTube or Vimeo link to your reel, or leave it empty.');

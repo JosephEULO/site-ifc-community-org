@@ -1,5 +1,8 @@
 import { lazy, Suspense, useMemo, type ComponentType } from 'react';
 import { useLevel } from '@/core/membership/levels';
+import { getModuleAccessRule } from '@/core/api';
+import { isKitAccessModule } from '@/core/membership/moduleAccess';
+import { useSession } from '@/core/auth/session';
 import { kitManifest } from '@/core/modules/kit';
 import { useViewer } from '@/core/auth/useViewer';
 import { ButtonLink, EmptyState, Icon, Skeleton } from '@/design-system';
@@ -10,7 +13,7 @@ const EVERYONE: LevelRule = { kind: 'min', tier: 'community', below: 'locked' };
 
 /**
  * A kit module's page (KIT-001), mounted by the router behind the module's switch (ModuleGate): this adds its member level.
- * Below the level a member sees the locked page, or, with "below": "view", the page with a look-only note. The data
+ * The level is the owner's setting in Admin › Modules, else the module.json one. Below the level a member sees the locked page, or, with "below": "view", the page with a look-only note. The data
  * service checks the level again on every call (requireLevel), so this only chooses what to show.
  */
 export function KitScreen({ id, screen }: { id: string; screen: () => Promise<{ default: ComponentType }> }) {
@@ -18,7 +21,9 @@ export function KitScreen({ id, screen }: { id: string; screen: () => Promise<{ 
   const { viewer } = useViewer();
   const manifest = kitManifest(id);
   const label = t(`admin:modules.${id}.label`, { defaultValue: manifest?.label ?? id });
-  const access = useLevel(manifest?.rule ?? EVERYONE);
+  useSession((st) => st.storeVersion); // re-read after the owner changes the level
+  // The owner's level for it (Admin › Modules, module_access) when there is one, else its module.json level.
+  const access = useLevel(isKitAccessModule(id) ? getModuleAccessRule(id) : manifest?.rule ?? EVERYONE);
   const Screen = useMemo(() => lazy(screen), [screen]);
   const page = <Suspense fallback={<Skeleton className="h-80" />}><Screen /></Suspense>;
   if (access === 'full') return page;

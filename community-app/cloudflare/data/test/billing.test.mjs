@@ -200,7 +200,7 @@ test('discount codes: made, listed, checked and switched (create_discount_code, 
   const plan = await post(off, ana, '/billing/checkout-plan', { tier: 'talent', code: 'FEST-26' });
   assert.deepEqual([plan.body.codeId, plan.body.promotionCodeId, plan.body.trialDays, plan.body.code.valid], [c.body.id, 'promo_Fest2026', 0, true]);
   assert.deepEqual((await post(off, ana, '/billing/checkout-plan', { tier: 'talent', code: 'nope' })).body.errors, ['That code isn\'t valid.']);
-  assert.deepEqual((await post(off, ana, '/billing/checkout-plan', { tier: 'community' })).body.errors, ['Community Member is free: there\'s nothing to pay.']);
+  assert.deepEqual((await post(off, ana, '/billing/checkout-plan', { tier: 'community' })).body.errors, ['Community is free: there\'s nothing to pay.']);
 // An AI account's session counts as signed out (AI and demo accounts never sign in).
   assert.equal((await post(off, bot, '/billing/checkout-plan', { tier: 'talent' })).status, 401);
 

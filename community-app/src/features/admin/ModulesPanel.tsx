@@ -3,7 +3,7 @@ import clsx from 'clsx';
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { MEMBER_SCORE_NAME } from '@/core/memberScore';
 import { getAdminSettings, getModuleAccessRule, setCommunityModule, setModuleAccess, setSpaceModule } from '@/core/api';
-import { ACTION_TIERS, ADMINS_ONLY_MODULES, adminsOnly, isAdminsOnly, isTieredModule, type AccessRule, type TieredModuleId } from '@/core/membership/moduleAccess';
+import { ACTION_TIERS, ADMINS_ONLY_MODULES, adminsOnly, isAccessModule, isAdminsOnly, isTieredModule, type AccessModuleId, type AccessRule } from '@/core/membership/moduleAccess';
 import { TIERS } from '@/core/membership/tiers';
 import { isRoomFeature, type CommunityModuleId, type SpaceModuleId } from '@/core/api/adminStore';
 import type { Space } from '@/core/types';
@@ -20,6 +20,7 @@ import { ruleWords, tierLabel } from './adminFormat';
 import { fmtList, fmtNumber, useT } from '@/core/i18n';
 import { LanguagesAdmin } from '@/features/languages/LanguagesAdmin';
 import { SweatEquityLinkSetting } from '@/features/projects/SweatEquityLinkSetting';
+import { LevelsCard } from './LevelsCard';
 import { LevelView, NotOnView, RecentView, StatusView, ViewByToggle, nestedRows, notOnList, useModuleWords, useModulesView, type RenderRow } from './ModulesViews';
 
 type ModuleSetting = { id: CommunityModuleId; label: string; description: string; on: boolean };
@@ -55,13 +56,14 @@ export function ModulesPanel() {
         {m.id === 'demo_content' && <RemoveDemo />}
         {m.id === 'languages' && m.on && <LanguagesAdmin />}
         {m.id === 'project_details' && m.on && isSuperAdmin(viewer) && <SweatEquityLinkSetting />}
-        {isTieredModule(m.id) ? <AccessControl id={m.id} label={label} /> : m.id === 'lab_applications' ? <p className="basis-full text-xs text-muted">{t('ModulesPanel.labApproval')}</p> : null}
+        {isAccessModule(m.id) ? <AccessControl id={m.id} label={label} /> : m.id === 'lab_applications' ? <p className="basis-full text-xs text-muted">{t('ModulesPanel.labApproval')}</p> : null}
       </li>
     );
   };
 
   return (
     <div className="flex flex-col gap-8">
+      <LevelsCard plusOn={data.modules.find((m) => m.id === 'collective_plus')?.on ?? false} />
       <Card as="section" className="p-6">
         <h2 className="font-display text-3xl">{t('ModulesPanel.communityTitle')}</h2>
         <p className="mt-1 text-sm text-muted">{t('ModulesPanel.communityIntro')}</p>
@@ -266,7 +268,7 @@ function RemoveDemo() {
 }
 
 /** "Who can use it": a minimum tier or a pick of tiers, and what everyone else sees. */
-function AccessControl({ id, label }: { id: TieredModuleId; label: string }) {
+function AccessControl({ id, label }: { id: AccessModuleId; label: string }) {
   const { t } = useT('admin');
   const { viewer } = useViewer();
   useSession((s) => s.storeVersion); // re-read after saves
@@ -277,7 +279,7 @@ function AccessControl({ id, label }: { id: TieredModuleId; label: string }) {
   useEffect(() => { setRule(JSON.parse(savedKey) as AccessRule); }, [savedKey]);
   const save = useAdminMutation((next: AccessRule) => setModuleAccess(viewer, id, next));
   const changed = JSON.stringify(rule) !== JSON.stringify(saved);
-  const offersAdminsOnly = ADMINS_ONLY_MODULES.includes(id);
+  const offersAdminsOnly = isTieredModule(id) && ADMINS_ONLY_MODULES.includes(id);
   const selectValue = rule.kind === 'min' ? rule.tier : offersAdminsOnly && isAdminsOnly(rule) ? 'admins' : 'pick';
   const pickId = `access-${id}`;
   return (
@@ -315,7 +317,7 @@ function AccessControl({ id, label }: { id: TieredModuleId; label: string }) {
         </div>
       )}
       <p className="mt-2 text-xs text-muted">{saved.below === 'view' ? t('AccessControl.nowView', { rule: ruleWords(saved) }) : t('AccessControl.nowLocked', { rule: ruleWords(saved) })}</p>
-      {ACTION_TIERS[id]?.map((a) => (
+      {isTieredModule(id) && ACTION_TIERS[id]?.map((a) => (
         <p key={a.action} className="text-xs text-muted">{t('AccessControl.action', { action: t(`ModulesPanel.actions.${id}.${a.tier}`, { defaultValue: a.action }), tier: tierLabel(a.tier) })}</p>
       ))}
       {save.errors.length > 0 && <p role="alert" className="mt-1 text-xs text-danger">{save.errors[0]}</p>}

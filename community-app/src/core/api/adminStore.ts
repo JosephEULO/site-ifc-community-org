@@ -10,10 +10,9 @@ import { BACKEND } from './backend';
 import { spaces as seedSpaces } from './seed';
 import { DEMO_SPACES } from '../demo/content';
 import type { HeroSlider, MockStill, Space, SpaceVisibility } from '../types';
-import { DEFAULT_ACCESS, type AccessRule, type TieredModuleId } from '../membership/moduleAccess';
+import { defaultAccess, type AccessModuleId, type AccessRule } from '../membership/moduleAccess';
 import { GROUP_OF_MODULE, groupSwitchId } from '../modules/groups';
 import { gateOf } from '../modules/hierarchy';
-import { setCollectivePlusCheck } from '../membership/tiers';
 import { KIT_IN_BUILD, type KitModuleId } from '../modules/kit';
 
 /** Community-wide switches. Home, Spaces, the Lab preview and Admin itself are always on. */
@@ -23,16 +22,16 @@ const SITE_MODULES = [
   { id: 'member_location', label: 'Member location', description: 'Asks every member where they’re based: they pick their city from a worldwide list (country, state or region, and city), or type it if their town isn’t listed. New members answer while setting up; members who haven’t are asked each time they come back. Profiles show only city and state or region, and only if the member shows their location; Admin’s Overview counts members by country, region and city. Turn this off to stop asking.' },
   { id: 'events', label: 'Events', description: 'Workshops, screenings and meetups across the community.' },
   { id: 'projects', label: 'Projects', description: 'Project previews and teams. (Challenges have their own switch.)' },
-  { id: 'member_projects', label: 'Member projects', description: 'Every member can start a project, up to 3 a day each; moderators and the Super Admin have no limit. Turn this off to keep creating projects to the Filmmaker membership and up, for when paid memberships begin. Either way, a reported project is hidden from everyone but its owner and moderators until a moderator looks at it.' },
-  { id: 'talent', label: 'Actors & Crew', description: 'Listings for actors and crew, with Actors and Crew tabs. Talent tier and up can be listed; Filmmaker and up can search and get in touch.' },
+  { id: 'member_projects', label: 'Member projects', description: 'Every member can start a project, up to 3 a day each; moderators and the Super Admin have no limit. Turn this off to keep creating projects to Collective+ Creator and up, for when paid memberships begin. Either way, a reported project is hidden from everyone but its owner and moderators until a moderator looks at it.' },
+  { id: 'talent', label: 'Actors & Crew', description: 'Listings for actors and crew, with Actors and Crew tabs. Collective+ Talent and up can be listed; Collective+ Creator and up can search and get in touch.' },
   { id: 'discovery', label: 'Discover', description: 'The Discover page: upcoming events, members near you, open calls and top posts.' },
   { id: 'polls', label: 'Polls and questions', description: 'Members can add a poll to a post, or ask a question and pick the best answer.' },
   { id: 'resources', label: 'Resource library', description: 'Shared agreements, releases, call sheets and templates.' },
   { id: 'messages', label: 'Messages', description: 'Direct messages between members, kept by each member’s “Who can message me” setting.' },
   { id: 'lounge_chat', label: 'Lounge chat', description: 'The live Lounge room in the chat dock. Moderators hide messages there like posts.' },
-  { id: 'casting', label: 'Casting calls', description: 'Casting calls on their own page and on projects. Filmmaker tier and up post them; Talent tier and up apply.' },
-  { id: 'jobs', label: 'Job board', description: 'Paid gigs and crew calls. Every job states its rate; Filmmaker tier and up post them.' },
-  { id: 'rough_cuts', label: 'Rough Cuts', description: 'Works in progress shared for feedback by embedded link. Filmmaker tier and up share them.' },
+  { id: 'casting', label: 'Casting calls', description: 'Casting calls on their own page and on projects. Collective+ Creator and up post them; Collective+ Talent and up apply.' },
+  { id: 'jobs', label: 'Job board', description: 'Paid gigs and crew calls. Every job states its rate; Collective+ Creator and up post them.' },
+  { id: 'rough_cuts', label: 'Rough Cuts', description: 'Works in progress shared for feedback by embedded link. Collective+ Creator and up share them.' },
   // Film details on Submit a film (Joey, 2026-11-28: "add a optional Synopsis, poster image, and Genre Dropdown", "Add all of them"). Starts off.
   { id: 'screening_film_details', label: 'Film details in the Screening Room', description: 'On the Screening Room’s Submit a film form, and when editing a Screening Room film, members can add optional details: a poster image, a synopsis (up to 4,000 characters), genre and format from dropdowns, year, credits for director, writer and DoP (linked to a member’s profile when they’re in the community, a typed name otherwise), festivals and awards, a trailer link, language and subtitles, and a content advisory. The film page shows them, with the festivals as laurels and the poster beside the title, and the Screening Room can be filtered by genre, format, runtime and year. Off: the form and pages look as before; details already added are kept for when it’s back on. Starts off.' },
   { id: 'rough_cut_events', label: 'Rough Cuts events', description: 'The Super Admin makes screening events on the Rough Cuts page. Members send one of their Rough Cuts shared with feedback; the Super Admin approves or declines each one, and approved films make the event’s lineup in the order set. Members can withdraw their own film. Nothing is deleted: past events are archived. Off: no events show and none can be sent. Starts off.' },
@@ -92,7 +91,7 @@ const SITE_MODULES = [
   // Beta Builder scorecard (owner, Dec 2026): points for reviewed feedback, levels, rewards. Starts off.
   { id: 'beta_builder_scorecard', label: 'Beta Builder points', description: 'Members earn Beta Builder points only for feedback the team has reviewed: a confirmed bug report (10; +15 if it blocks them; +5 for the original report, duplicates earn nothing; +3 when the team ticks helpful steps or a screenshot), an idea the team plans (10) and ships (+20), and +1 for each upvote from other members on a reviewed idea (10 at most per idea). At most 50 points a day. Every point is a ledger entry that can be reversed; changing a review takes its points back. Levels: Beta Tester (25), Beta Builder (100), Founding Builder (250), each with a badge and perks; Beta Builder and Founding Builder also earn free membership time, which waits for your approval in Admin, Beta Builders, and never changes billing by itself. Members see their scorecard in Settings and can leave the public Top Builders list. You see everyone\'s points, adjust them with a reason, and approve or decline free time; all of it is in the Audit log. Starts off.' },
   // Collective+ levels (owner, Dec 18, 2026: separate options; docs/collective-plus/modules/01-collective-plus-levels). Starts off.
-  { id: 'collective_plus', label: 'Collective+ levels', description: 'Membership stays free. On, the paid levels become the Collective+ options: Emerging (was Emerging Storyteller), Talent, Creator (was Filmmaker) and Talent & Creator, and Talent and Creator become separate: neither includes the other. Emerging is the base both build on; Studio still includes everything. Talent & Creator is one account and one profile: a member’s level plus a Talent or Creator extra, for a set time or with no end, which only a Super Admin gives or takes away (each one is in the Audit log). While it is off, every level check works as before (each level includes the ones below it). Starts off.' },
+  { id: 'collective_plus', label: 'Collective+ levels', description: 'Membership stays free; the paid levels are Collective+ Emerging, Collective+ Talent, Collective+ Creator, Collective+ Talent & Creator and Studio. On, Collective+ Talent and Collective+ Creator become separate options: neither includes the other. Collective+ Emerging is the base both build on; Studio still includes everything. Collective+ Talent & Creator is one account and one profile: a member’s level plus a Collective+ Talent or Collective+ Creator extra, for a set time or with no end, which only a Super Admin gives or takes away (each one is in the Audit log). While it is off, every level check works as before (each level includes the ones below it). Starts off.' },
   // Front door v2 (owner, Dec 18, 2026: the website card's photo, bio and pronouns carried into the community). Needs Onboarding on. Starts off.
   { id: 'front_door_v2', label: 'Front door v2 (card to profile)', description: 'Needs Onboarding on. On, a request from the website’s sign-up card that comes with a photo, a short bio or pronouns shows them in Admin › Members › Onboarding (the photo is private: only Super Admins see it). The card also shows what the website stored with it, read live from the website’s database: the agreement (Terms, Privacy and The Collective Kindness Code) and when, which policies they opened, listened to, read to the end and confirmed, the place as picked from the city list, their other roles and their pronouns. Each card’s picture is the member’s own profile picture once they have joined, else the card’s photo, else their initials. When you invite that person and they join, their profile starts filled from the card: the photo becomes their profile picture (only if they have none yet), and the bio and pronouns are used only where theirs are empty, along with the name, place and role the card already gives. Profile setup then skips the steps already answered. Removing a card also deletes its photo. Off, cards and new members work as before. Starts off.' },
   { id: 'admin_card_v2', label: 'Invitation card redesign', description: 'Needs Onboarding on. On, the request list in Admin › Members › Onboarding becomes a compact list: one row per person with their status and an onboarding counter (x of 8). Click a row to open the full card in a side panel (on a phone it opens in place), with Profile, Email activity and Agreements tabs. The three-dot menu adds Archive, Resend one email and Bulk invite; every action is recorded in the audit log, and Bulk invite and Resend ask you to confirm first. Each card shows who referred the person (or that they came directly) and the channel they came from, when known. Each card has its own link (?card=) that only the Super Admin can open. Off, the card is exactly as before. Starts off.' },
@@ -107,7 +106,7 @@ const SITE_MODULES = [
   { id: 'link_hints', label: 'Link descriptions', description: 'A short description of where each main menu link goes: on computers when you point at a link or move to it with the keyboard; on phones and tablets when you press and hold it. Screen readers read it with the link. Members can turn it off in Settings (Show link descriptions). Starts off.' },
   // Account hibernation (owner, Dec 2026): inactive accounts hidden from the community, data kept.
   { id: 'account_hibernation', label: 'Hibernate inactive accounts', description: 'Members with no activity for 60 days are hibernated: hidden from the directory, people search, profile pages and Top Builders for everyone but staff. Nothing is deleted. Each member is told by a notification and an email 7 days before, and nobody is hibernated without that warning. Signing in again wakes the account at once. Moderators and the Super Admin are never hibernated. Admin, Hibernation shows counts and lets the Super Admin exempt or wake a member (audited). Starts off.' },
-  { id: 'view_as', label: 'View as a member level', description: 'Adds “View as” to the menu under your photo, for Super Admins only: pick Community Member, Emerging Storyteller, Talent, Filmmaker or Studio and the site shows itself exactly as a member of that level sees it, with no admin links or buttons. A gold bar at the top of every page says which level you’re viewing as, with an Exit button. It’s look-only: every change is refused until you exit. It lasts across pages and reloads until you exit or sign out. Starts off.' },
+  { id: 'view_as', label: 'View as a member level', description: 'Adds “View as” to the menu under your photo, for Super Admins only: pick Community, Collective+ Emerging, Collective+ Talent, Collective+ Creator or Studio (and Collective+ Talent & Creator while Collective+ levels is on) and the site shows itself exactly as a member of that level sees it, with no admin links or buttons. A gold bar at the top of every page says which level you’re viewing as, with an Exit button. It’s look-only: every change is refused until you exit. It lasts across pages and reloads until you exit or sign out. Starts off.' },
   // Film-style icons and the one-line Events filters (Joey, 2026-11-26 to 28). Both start off.
   { id: 'film_icons', label: 'Film-style icons', description: 'Illustrated film icons in logo gold: a slate, stopwatch, film reel and signed contract on the Indie Film Lab cards, a velvet rope on the members-only discussions band, and pictures on the Discover page’s Browse by Category tiles (masks, director’s chair, camera, Rooms stage door, film strip, ticket, megaphone, call sheet). Rooms also gets the stage-door icon in the menu. Off: the current line icons.' },
   // Event cards and the date box with the year (Joey, 2026-11-28: "All Events in Discover show up as cards with images", "Add the Year to the red Date Box", picked C). Starts off.
@@ -302,7 +301,7 @@ interface AdminState {
   /** Members added by the super-admin who haven't set up sign-in yet (Phase 2 emails them an invite). */
   invites: { memberId: string; email: string; invitedAt: string }[];
   /** Which tiers can use each module (defaults: DEFAULT_ACCESS). */
-  moduleAccess: Partial<Record<TieredModuleId, AccessRule>>;
+  moduleAccess: Partial<Record<AccessModuleId, AccessRule>>;
   /** Pictures on the Home page that the super-admin changed (Joey, 2026-11-12). */
   homeImages: Partial<Record<string, MockStill>>;
   /** Slides on the site's banners (Home, Indie Film Lab page). Super Admins only. */
@@ -418,15 +417,15 @@ export const adminStore = {
     state = { ...state, createdSpaces: [...state.createdSpaces, space] };
     save();
   },
-  moduleAccess(id: TieredModuleId): AccessRule {
-    return state.moduleAccess[id] ?? DEFAULT_ACCESS[id];
+  moduleAccess(id: AccessModuleId): AccessRule {
+    return state.moduleAccess[id] ?? defaultAccess(id);
   },
   /** The live site's tier rules, as the data service has them (src/features/account/ModuleSync.tsx). */
-  replaceModuleAccess(rules: Partial<Record<TieredModuleId, AccessRule>>) {
+  replaceModuleAccess(rules: Partial<Record<AccessModuleId, AccessRule>>) {
     state = { ...state, moduleAccess: { ...rules } };
     save();
   },
-  setModuleAccess(id: TieredModuleId, rule: AccessRule) {
+  setModuleAccess(id: AccessModuleId, rule: AccessRule) {
     state = { ...state, moduleAccess: { ...state.moduleAccess, [id]: rule } };
     save();
   },
@@ -488,4 +487,3 @@ function stripUndefined<T extends object>(o: T): Partial<T> {
 }
 
 // Collective+ names follow the collective_plus switch (core/membership/tiers.ts).
-setCollectivePlusCheck(() => adminStore.isModuleOn('collective_plus'));
