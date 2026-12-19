@@ -26,3 +26,5 @@ Read before every task; update when verified architecture changes or new evidenc
 - Actual setup/build/lint/test commands, CI and operational constraints; evidence paths and unresolved questions.
 Append dated decision records with alternatives, rationale, impact and owner approval where required.
 Example (illustrative): Database: unknown pending manifest inspection; proposed migration requires owner approval.
+
+- [2026-12-18T19:08:21-05:00 | Claude Code (cloud) | Claude | KIT-001 decision: every new module lives in community-app/modules/<id>/ with module.json (validated against manifest.schema.json), its own ui/client/worker/migrations/i18n/tests, and reaches the app only through src/core/public.ts and cloudflare/data/src/public.js; generated files (*.generated.*) are the only code outside a module that imports it; migrations use reserved 10-number blocks (modules/MIGRATION-BLOCKS.md) | rationale: modules built independently by separate engineers without touching shared files or colliding on migration numbers; alternatives (hand-edited registries, one shared migration sequence) rejected because they make parallel module work conflict]
