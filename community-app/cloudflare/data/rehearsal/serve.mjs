@@ -32,7 +32,7 @@ function splitSql(sql) {
 
 const sentEmails = [];
 const mf = new Miniflare({
-  modules: true, scriptPath: root + 'src/index.js', modulesRoot: root,
+  modules: true, scriptPath: root + 'src/index.js', modulesRoot: new URL('../../../', import.meta.url).pathname, // community-app/: kit modules sit outside cloudflare/data
   modulesRules: [{ type: 'ESModule', include: ['**/*.js'] }],
   compatibilityDate: '2026-08-01', d1Databases: { DB: 'rehearsal-db-' + Date.now() },
   durableObjects: { PRESENCE: 'PresenceRoom' },
@@ -128,7 +128,7 @@ const event = await http('/events', { token: A, body: {
   spaceId, summary: 'Meet the crew, swap gear and plan shoots.', description: 'Bring your reel.', status: 'scheduled',
 } });
 
-// A project (createProjectFull), by the team (members need the Filmmaker tier or Member projects on).
+// A project (createProjectFull), by the team (members need Collective+ Creator or Member projects on).
 const projectId = await http('/project-create', { token: A, body: { d: {
   title: 'Night Bus', summary: 'A short about two strangers on the last bus home.', stageKey: 'pre_production', format: 'Short',
   genre: 'Drama', location: 'Brooklyn, NY', lookingFor: ['Cinematographer'], needs: [],

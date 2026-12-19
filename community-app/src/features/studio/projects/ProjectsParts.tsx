@@ -182,7 +182,7 @@ export function ProjectItem({ project: p, layout, featuredIds, onEdit }: { proje
 
 /**
  * Create a Project (Joey, Nov 16): every member while Member projects is on, up to 3 a day; the team has no limit.
- * At the limit it says when the next one frees up. With the switch off, it's the Filmmaker membership and up.
+ * At the limit it says when the next one frees up. With the switch off, it's Collective+ Creator and up.
  */
 export function CreateProjectButton({ allowance, onCreate }: { allowance: ProjectAllowance | undefined; onCreate: () => void }) {
   const { viewer } = useViewer();
@@ -286,7 +286,7 @@ export function ProjectSpotlight({ project }: { project: DirProject | undefined 
 
 const emptyInput = (): ProjectFormInput => ({ title: '', summary: '', stageKey: 'development', genre: '', format: '', location: '', lookingFor: [], needs: [] });
 
-/** Create a Project (Filmmaker tier and up, and staff), or edit one (its owner and staff). */
+/** Create a Project (Collective+ Creator and up, and staff), or edit one (its owner and staff). */
 export function ProjectDialog({ project, onClose, onSaved }: { project?: DirProject; onClose: () => void; onSaved?: (id: string) => void }) {
   const { viewer } = useViewer();
   const qc = useQueryClient();

@@ -3,7 +3,7 @@
     "free": "Grátis para sempre",
     "perMonth": "{{amount}}/mês",
     "community": {
-      "name": "Membro da comunidade",
+      "name": "Comunidade",
       "unlocks": {
         "profile": "Perfil",
         "lounge": "Lounge",
@@ -13,30 +13,27 @@
       }
     },
     "storyteller": {
-      "name": "Emerging Storyteller",
+      "name": "Collective+ Emerging",
       "unlocks": {
         "resources": "Recursos para membros",
         "workshopDiscounts": "Descontos em oficinas",
         "challenges": "Desafios mensais"
-      },
-      "plusName": "Collective+ Emerging"
+      }
     },
     "talent": {
-      "name": "Talent",
+      "name": "Collective+ Talent",
       "unlocks": {
         "listing": "Um perfil em Elenco e equipe",
         "castingApply": "Candidatar-se a testes de elenco"
-      },
-      "plusName": "Collective+ Talent"
+      }
     },
     "filmmaker": {
-      "name": "Filmmaker",
+      "name": "Collective+ Creator",
       "unlocks": {
         "castingPost": "Publicar testes de elenco e projetos",
         "search": "Buscar em Elenco e equipe",
         "roughCuts": "Envios para o Rough Cuts"
-      },
-      "plusName": "Collective+ Creator"
+      }
     },
     "studio": {
       "name": "Studio",
@@ -44,7 +41,8 @@
         "teamSeats": "Vagas para sua equipe",
         "featured": "Anúncios em destaque"
       }
-    }
+    },
+    "talentCreatorName": "Collective+ Talent & Creator"
   },
   "Billing": {
     "trial_one": "Teste grátis de {{count}} dia",
@@ -132,7 +130,7 @@
     }
   },
   "Operations": {
-    "draftHelpText": "Sobre o Indie Film Collective\nO Indie Film Collective é uma comunidade para cineastas independentes: atores, roteiristas, equipe técnica e todo mundo que faz cinema. A assinatura começa grátis.\n\nAssinatura e níveis\nA assinatura da comunidade é grátis para sempre. Quatro níveis pagos (Emerging Storyteller, Talent, Filmmaker e Studio) liberam mais partes do site, como Projetos e Elenco e equipe. Escolha ou mude seu nível em Configurações, Assinatura.\n\nCobrança\nPara mudar de nível, atualizar seu cartão, ver recibos ou cancelar, abra Configurações, Assinatura e depois Gerenciar cobrança. Os pagamentos são processados pela Stripe; os dados do seu cartão nunca chegam ao site da comunidade. Se você cancelar, mantém seu nível até o fim do período pago. Se um pagamento falhar, você mantém seu nível por um curto período de carência enquanto atualiza seu cartão.\n\nIndie Film Lab\nO Indie Film Lab é uma Sala privada para cineastas que se candidatam e são aceitos. Candidate-se pela página do Lab. Cada candidatura é lida e decidida pelo fundador da comunidade; não há aprovação automática, e o suporte não consegue acelerar nem antecipar uma decisão. Você vai receber um e-mail quando houver novidades e pode ver o status da sua candidatura na página do Lab.\n\nSeu perfil e suas configurações\nEdite seu perfil pela sua página de perfil. Em Configurações, escolha quem pode ver seu perfil, marcar você e enviar mensagens. Você pode baixar seus dados ou excluir sua conta em Configurações, Conta.\n\nSalas\nSalas são grupos para um ofício, um lugar ou um projeto. Entre nas Salas abertas pela página Salas. Salas privadas precisam de um link de convite de um moderador.\n\nRelatar um problema\nPara denunciar uma publicação ou um comentário, use o menu dela e escolha Denunciar. Para relatar um erro no site, use Relatar um erro na página de Ajuda, ou conte ao assistente de suporte o que aconteceu.",
+    "draftHelpText": "Sobre o Indie Film Collective\nO Indie Film Collective é uma comunidade para cineastas independentes: atores, roteiristas, equipe técnica e todo mundo que faz cinema. A assinatura começa grátis.\n\nAssinatura e níveis\nA assinatura da comunidade é grátis para sempre. Quatro níveis pagos (Collective+ Emerging, Collective+ Talent, Collective+ Creator e Studio) liberam mais partes do site, como Projetos e Elenco e equipe. Escolha ou mude seu nível em Configurações, Assinatura.\n\nCobrança\nPara mudar de nível, atualizar seu cartão, ver recibos ou cancelar, abra Configurações, Assinatura e depois Gerenciar cobrança. Os pagamentos são processados pela Stripe; os dados do seu cartão nunca chegam ao site da comunidade. Se você cancelar, mantém seu nível até o fim do período pago. Se um pagamento falhar, você mantém seu nível por um curto período de carência enquanto atualiza seu cartão.\n\nIndie Film Lab\nO Indie Film Lab é uma Sala privada para cineastas que se candidatam e são aceitos. Candidate-se pela página do Lab. Cada candidatura é lida e decidida pelo fundador da comunidade; não há aprovação automática, e o suporte não consegue acelerar nem antecipar uma decisão. Você vai receber um e-mail quando houver novidades e pode ver o status da sua candidatura na página do Lab.\n\nSeu perfil e suas configurações\nEdite seu perfil pela sua página de perfil. Em Configurações, escolha quem pode ver seu perfil, marcar você e enviar mensagens. Você pode baixar seus dados ou excluir sua conta em Configurações, Conta.\n\nSalas\nSalas são grupos para um ofício, um lugar ou um projeto. Entre nas Salas abertas pela página Salas. Salas privadas precisam de um link de convite de um moderador.\n\nRelatar um problema\nPara denunciar uma publicação ou um comentário, use o menu dela e escolha Denunciar. Para relatar um erro no site, use Relatar um erro na página de Ajuda, ou conte ao assistente de suporte o que aconteceu.",
     "demoHelper": "Prévia: uma demonstração roteirizada do assistente de IA que cita o texto de ajuda. No site real, o Claude escreve as respostas.",
     "acceptInviteDemo": "Esta prévia usa contas de demonstração, então os links de convite não fazem login de ninguém. No site real, este link faz o login do novo membro e pede que ele escolha uma senha."
   },
@@ -171,7 +169,7 @@
     },
     "audience": {
       "members": "Todos os membros",
-      "filmmakers": "Nível Filmmaker em diante",
+      "filmmakers": "Nível Collective+ Creator em diante",
       "team": "Só eu e os moderadores"
     },
     "sentiment": {

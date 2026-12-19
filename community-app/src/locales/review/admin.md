@@ -2,8 +2,8 @@
 
 One line each: key · English · translation (es / fr / pt) · why I was unsure.
 
-- admin.tiers.talent / filmmaker / studio · Talent, Filmmaker, Studio · Talento, Cineasta, Estudio / Talent, Cinéaste, Studio / Talento, Cineasta, Estúdio · tier names from core/membership; translated here as plan names. If tiers should stay English names everywhere, set them back to English. Emerging Storyteller is kept in English (README).
-- admin.tiers.community · Community Member · Miembro de la comunidad / Membre de la communauté / Membro da comunidade · tier name, same question as above.
+- admin.tiers.talent / filmmaker / studio · Talent, Filmmaker, Studio · Talento, Cineasta, Estudio / Talent, Cinéaste, Studio / Talento, Cineasta, Estúdio · tier names from core/membership; translated here as plan names. If tiers should stay English names everywhere, set them back to English. Collective+ Emerging is kept in English (README).
+- admin.tiers.community · Community · Miembro de la comunidad / Membre de la communauté / Membro da comunidade · tier name, same question as above.
 - admin.AdminPage.sections.health · Health · Estado del sitio / État du site / Saúde do site · "Health" read as site health; es/fr say "site status".
 - admin.AdminPage.sections.live (and LiveSettingsForm.title, modules.live.label) · Live · En vivo / En direct / Ao vivo · Live is a module name; translated, not kept as a name. Other areas may keep "Live".
 - admin.AuditPanel.title · Audit Log · Registro de actividad / Journal d’audit / Registro de auditoria · es uses "activity log" (more natural than "registro de auditoría" for a community admin).

@@ -1,7 +1,7 @@
 -- Member actions (MEM-001, owner decisions 2026-12-19): the Super Admin can hibernate, suspend or delete a member from
 -- Admin › Members, and the always-on AI Moderator can apply the lighter sanctions itself. Switch member_actions, off to
 -- start; a missing row reads as off (moduleGate.js SEEDED_OFF), so nothing changes before or after this migration until
--- the Super Admin turns it on. Block 0360-0369 is reserved for MEM-001 (see HANDOFF.md).
+-- the Super Admin turns it on. Number 0069, in the site range 0001–0099: member_actions extends the existing site (module kit rule 2; 0080 auditions did the same).
 insert or ignore into community_modules (id, enabled) values ('member_actions', 0);
 
 -- One row per member whose visibility member_actions changed. hid_profile = 1 when member_actions set

@@ -1,4 +1,4 @@
-// Member actions (MEM-001; owner decisions 2026-12-19; migrations/0360_member_actions.sql). Switch member_actions, off to
+// Member actions (MEM-001; owner decisions 2026-12-19; migrations/0069_member_actions.sql). Switch member_actions, off to
 // start; a missing row reads as off, and while it is off nothing here changes anything, visibility included.
 //
 // What the Super Admin can do from Admin › Members, each with a confirm step in the app and an audit line (ids and counts

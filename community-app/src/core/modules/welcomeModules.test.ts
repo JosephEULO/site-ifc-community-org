@@ -28,7 +28,7 @@ const SWITCHES = [
   { id: 'guided_tour', group: 'you', gate: null, migration: '0057_guided_tour.sql' },
   { id: 'link_hints', group: 'you', gate: null, migration: '0057_guided_tour.sql' },
   { id: 'account_hibernation', group: 'staff', gate: null, migration: '0058_account_hibernation.sql' },
-  { id: 'member_actions', group: 'staff', gate: null, migration: '0360_member_actions.sql' },
+  { id: 'member_actions', group: 'staff', gate: null, migration: '0069_member_actions.sql' },
 ] as const;
 
 describe.each(SWITCHES)('$id', ({ id, group, gate, migration }) => {

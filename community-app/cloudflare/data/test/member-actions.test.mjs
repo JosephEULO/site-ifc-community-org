@@ -1,4 +1,4 @@
-// Member actions (MEM-001; migrations/0360_member_actions.sql, src/modules/memberActions.js). Switch member_actions, off
+// Member actions (MEM-001; migrations/0069_member_actions.sql, src/modules/memberActions.js). Switch member_actions, off
 // to start. The Super Admin hibernates, suspends (levels 1-4) or deletes a member; the AI Moderator applies L1, L2 and a
 // 7-day L4 hold itself and proposes the rest. Hidden members leave every listing through the shared trashed_at rule.
 // Made-up people only.

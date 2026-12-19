@@ -17,7 +17,7 @@ function renderAt(path: string) {
 
 describe('module access by tier', () => {
   it('follows the minimum tier or a pick of tiers, and the super-admin always has full use', () => {
-    // m-maya is Talent, m-sam is Emerging Storyteller, m-rosa is Filmmaker.
+    // m-maya is Collective+ Talent, m-sam is Collective+ Emerging, m-rosa is Collective+ Creator.
     const min: AccessRule = { kind: 'min', tier: 'filmmaker', below: 'locked' };
     expect(accessFor(min, 'm-rosa', false)).toBe('full');
     expect(accessFor(min, 'm-maya', false)).toBe('locked');
@@ -26,8 +26,8 @@ describe('module access by tier', () => {
     expect(accessFor(pick, 'm-maya', false)).toBe('full');
     expect(accessFor(pick, 'm-rosa', false)).toBe('view');
     expect(accessFor(pick, null, false)).toBe('view');
-    expect(describeRule(min)).toBe('Filmmaker and up');
-    expect(describeRule(pick)).toBe('Talent, Studio');
+    expect(describeRule(min)).toBe('Collective+ Creator and up');
+    expect(describeRule(pick)).toBe('Collective+ Talent, Studio');
   });
 
   it('only the super-admin changes it, it is logged, and the Lab has no tier setting', async () => {
@@ -40,9 +40,9 @@ describe('module access by tier', () => {
 
   it('shows a locked page with an upgrade prompt below the tier', async () => {
     await setModuleAccess(admin, 'events', { kind: 'min', tier: 'filmmaker', below: 'locked' });
-    useSession.setState({ accountId: 'member' }); // Maya, Talent tier
+    useSession.setState({ accountId: 'member' }); // Maya, Collective+ Talent
     renderAt('/events');
-    expect(await screen.findByRole('heading', { name: 'Events is part of Filmmaker' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Events is part of Collective+ Creator' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Upgrade' })).toHaveAttribute('href', '/settings#membership');
   });
 
@@ -50,7 +50,7 @@ describe('module access by tier', () => {
     await setModuleAccess(admin, 'events', { kind: 'min', tier: 'filmmaker', below: 'view' });
     useSession.setState({ accountId: 'member' });
     renderAt('/events');
-    expect(await screen.findByText(/You can look around. Taking part in Events needs Filmmaker/)).toBeInTheDocument();
+    expect(await screen.findByText(/You can look around. Taking part in Events needs Collective\+ Creator/)).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1, name: 'Events & Workshops' })).toBeInTheDocument();
   });
 });

@@ -182,7 +182,7 @@ export function projectLimitMessage(limit: number, nextAt: string | null, now = 
  * The texts match the raise exception lines in 20261117700000_member_projects.sql and 20261117010000_projects_directory.sql. */
 const DB_ERRORS: Record<string, string> = {
   'Sign in to create a project.': 'signInCreate',
-  'Creating projects comes with the Filmmaker membership and up.': 'tier',
+  'Creating projects comes with Collective+ Creator and up.': 'tier',
   'That project isn’t here.': 'notHere',
   'Only the project’s owner or the team can edit it.': 'ownerOnly',
   'Sign in to follow a project.': 'signInFollow',

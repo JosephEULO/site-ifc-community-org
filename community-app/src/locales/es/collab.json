@@ -72,7 +72,7 @@
     },
     "audience": {
       "members": "Todos los miembros",
-      "filmmakers": "Nivel Cineasta o superior",
+      "filmmakers": "Nivel Collective+ Creator o superior",
       "team": "Solo yo y los moderadores"
     },
     "department": {
@@ -205,7 +205,7 @@
     "post": "Publicar un casting",
     "intro": "Papeles abiertos en toda la comunidad.",
     "introApply": "Postúlate desde el sitio; tu postulación solo le llega a quien publicó.",
-    "introTier": "Las postulaciones empiezan en el nivel Talent.",
+    "introTier": "Las postulaciones empiezan en el nivel Collective+ Talent.",
     "empty": "No hay castings abiertos",
     "emptyBody": "Vuelve pronto, o explora Actores y equipo."
   },
@@ -214,7 +214,7 @@
     "all": "Todos los castings",
     "forProject": "Para <a>{{title}}</a>",
     "shootDates": "Fechas de rodaje",
-    "tier": "Postularse a castings empieza en el nivel Talent.",
+    "tier": "Postularse a castings empieza en el nivel Collective+ Talent.",
     "seeTiers": "Ver niveles",
     "edit": "Editar o cerrar"
   },
@@ -233,7 +233,7 @@
   },
   "CastingCallForm": {
     "editTitle": "Editar casting",
-    "description": "Pueden postularse los miembros desde el nivel Talent. Sus postulaciones solo te llegan a ti.",
+    "description": "Pueden postularse los miembros desde el nivel Collective+ Talent. Sus postulaciones solo te llegan a ti.",
     "titlePlaceholder": "Dos protagonistas para un drama corto",
     "project": "Para uno de tus proyectos (opcional)",
     "noProject": "No es para un proyecto",
@@ -344,7 +344,7 @@
     "eyebrow": "Ver",
     "sample": "Películas de ejemplo",
     "submit": "Enviar una película",
-    "tier": "Compartir empieza en el nivel Filmmaker.",
+    "tier": "Compartir empieza en el nivel Collective+ Creator.",
     "waiting": "Pendientes de tu revisión ({{n}})",
     "beFirst": "Sé la primera persona en compartir una."
   },

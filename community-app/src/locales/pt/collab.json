@@ -72,7 +72,7 @@
     },
     "audience": {
       "members": "Todos os membros",
-      "filmmakers": "Nível Cineasta ou acima",
+      "filmmakers": "Nível Collective+ Creator ou acima",
       "team": "Só eu e os moderadores"
     },
     "department": {
@@ -205,7 +205,7 @@
     "post": "Publicar um teste de elenco",
     "intro": "Papéis abertos em toda a comunidade.",
     "introApply": "Candidate-se pelo site; sua candidatura vai só para quem publicou.",
-    "introTier": "As candidaturas começam no nível Talent.",
+    "introTier": "As candidaturas começam no nível Collective+ Talent.",
     "empty": "Nenhum teste de elenco aberto",
     "emptyBody": "Volte em breve, ou veja Atores e equipe."
   },
@@ -214,7 +214,7 @@
     "all": "Todos os testes de elenco",
     "forProject": "Para <a>{{title}}</a>",
     "shootDates": "Datas de filmagem",
-    "tier": "Candidatar-se a testes de elenco começa no nível Talent.",
+    "tier": "Candidatar-se a testes de elenco começa no nível Collective+ Talent.",
     "seeTiers": "Ver níveis",
     "edit": "Editar ou encerrar"
   },
@@ -233,7 +233,7 @@
   },
   "CastingCallForm": {
     "editTitle": "Editar teste de elenco",
-    "description": "Membros a partir do nível Talent podem se candidatar. As candidaturas chegam só para você.",
+    "description": "Membros a partir do nível Collective+ Talent podem se candidatar. As candidaturas chegam só para você.",
     "titlePlaceholder": "Dois protagonistas para um drama curto",
     "project": "Para um dos seus projetos (opcional)",
     "noProject": "Não é para um projeto",
@@ -344,7 +344,7 @@
     "eyebrow": "Assistir",
     "sample": "Filmes de exemplo",
     "submit": "Enviar um filme",
-    "tier": "O compartilhamento começa no nível Filmmaker.",
+    "tier": "O compartilhamento começa no nível Collective+ Creator.",
     "waiting": "Aguardando sua análise ({{n}})",
     "beFirst": "Seja a primeira pessoa a compartilhar um."
   },
