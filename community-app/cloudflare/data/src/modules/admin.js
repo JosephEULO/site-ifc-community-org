@@ -4,6 +4,7 @@
 // migrations it relies on), with the same refusal words. Everything here but reading the switches is Super Admin only.
 // There are no passwords on Cloudflare: members sign in with an emailed code, Google or Facebook, so an invited member
 // simply signs in with the address the Super Admin gave, and "send a reset link" is refused plainly.
+import { teenSwitchRefusal } from './teen.js';
 import { MODULE_CATALOG } from '../moduleCatalog.js';
 import { anyone, superAdmin } from '../policies.js';
 import { serviceModuleReady } from './services.js';
@@ -141,6 +142,12 @@ async function setCommunityModule({ env, actor, params, request }) {
     // guard_service_module: a free service is switched on only with its keys saved (a missing row counts as off here).
     // On Cloudflare the keys are the data service's own secrets, set in the Cloudflare dashboard (services.js).
     if (next && row?.enabled !== 1 && SERVICE_MODULE_KEYS[id] && !serviceModuleReady(env, id)) refuse(SERVICE_MODULE_NEEDS[id]);
+    // Teen membership interlock (modules/teen.js): teen_membership stays off until its safety modules and checks exist,
+    // and none of them may be turned off while teen accounts exist.
+    if (next !== was) {
+      const teenNo = await teenSwitchRefusal(env, id, next);
+      if (teenNo) refuse(teenNo);
+    }
     const out = [
       env.DB.prepare(`insert into community_modules (id, enabled, updated_at) values (?1, ?2, ?3)
         on conflict (id) do update set enabled = excluded.enabled, updated_at = excluded.updated_at`).bind(id, next ? 1 : 0, nowIso()),
