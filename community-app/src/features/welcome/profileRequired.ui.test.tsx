@@ -75,7 +75,7 @@ describe('Required profile', () => {
     expect((await saveOnboardingStep(me, 'cover', null)).ok).toBe(true);
   });
 
-  it('on, with the Code of Conduct on too: agreeing comes first, then the profile', { timeout: 20000 }, async () => {
+  it('on, with the Kindness Code on too: agreeing comes first, then the profile', { timeout: 20000 }, async () => {
     adminStore.replaceModules({ profile_required: true, code_of_conduct: true });
     store.upsert({ ...mayaBefore, bio: '' });
     const router = renderAt('/connections', 'member');

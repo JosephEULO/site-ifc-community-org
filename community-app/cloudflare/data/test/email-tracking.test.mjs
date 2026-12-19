@@ -173,3 +173,106 @@ test('a card’s events go when the card is removed, and an account’s when it 
   assert.equal(deleted.status, 200);
   assert.equal((await w.db.prepare("select count(*) as n from email_events where email in ('tola.member@example.test', 'tola.card@example.test')").first()).n, 0);
 });
+
+test('a Worker deployed before migration 0063: no table and no switch row read as off, nothing fails', async () => {
+  const sentMail = [];
+  const outbound = async (req) => {
+    if (new URL(req.url).hostname === 'api.brevo.com') { sentMail.push(await req.json()); return new Response(JSON.stringify({ messageId: '<m@brevo>' }), { status: 201 }); }
+    return new Response('no', { status: 404 });
+  };
+  const pre = await startWorker({ outbound, bindings: { AUTH_SECRET: 'test-secret-that-is-long-enough-0123456789', BREVO_WEBHOOK_TOKEN: SECRET,
+    BREVO_API_KEY: 'xkeysib-test', BREVO_SENDER_EMAIL: 'news@example.test', BREVO_SENDER_NAME: 'Indie Film Collective', APP_ORIGIN: 'https://community.example.test' } });
+  try {
+    await pre.db.batch([
+      pre.db.prepare('drop table email_events'),
+      pre.db.prepare("delete from community_modules where id = 'email_tracking'"),
+      pre.db.prepare("insert or replace into community_modules (id, enabled) values ('onboarding', 1)"),
+    ]);
+    const id = crypto.randomUUID();
+    const token = 'etpre' + crypto.randomUUID().replace(/-/g, '') + 'p'.repeat(12);
+    const card = crypto.randomUUID();
+    await pre.db.batch([
+      pre.db.prepare("insert into profiles (id, email, display_name, handle, platform_role, location, created_at) values (?1, 'boss.pre@example.test', 'Rae Okafor', 'etpreboss', 'super_admin', '', ?2)").bind(id, new Date().toISOString()),
+      pre.db.prepare('insert into sessions (token_hash, profile_id, expires_at) values (?1, ?2, ?3)').bind(await sha256Hex(token), id, new Date(Date.now() + 86400e3).toISOString()),
+      pre.db.prepare(`insert into onboarding_signups (id, email, first_name, last_name, role, country, state, city, why_joining)
+        values (?1, 'sam.pre@example.test', 'Sam', 'Pre', 'Editor', 'US', 'New Jersey', 'Newark', '[]')`).bind(card),
+    ]);
+    // The same answers with no row (deployed before the migration) and with the row on but no table.
+    for (const label of ['no switch row', 'switch row on, no table']) {
+      if (label === 'switch row on, no table') await pre.db.prepare("insert into community_modules (id, enabled) values ('email_tracking', 1)").run();
+      const list = await pre.call('/admin/onboarding', { token });
+      assert.equal(list.status, 200, label);
+      assert.equal('emails' in list.body.cards.find((c) => c.id === card), false, label);
+      const job = (await pre.call('/senders/run', { method: 'POST', token, body: { cron: '0 9 * * *' } })).body.jobs.find((j) => j.job === 'email-retention');
+      assert.equal(job.status, 200, label); // 0 when the job threw
+      const hooked = await pre.call('/hooks/brevo', { method: 'POST', body: ev('delivered'), token: SECRET });
+      assert.equal(hooked.status, 404, label);
+      assert.deepEqual(hooked.body, HIDDEN, label);
+    }
+    // Invites still go out, without the series tag.
+    await pre.db.prepare("delete from community_modules where id = 'email_tracking'").run();
+    const invited = await pre.call('/admin/onboarding/invite', { method: 'POST', token, body: { signupId: card } });
+    assert.equal(invited.status, 200);
+    assert.deepEqual(sentMail.at(-1).tags, ['newsletter-confirm']);
+    // The table is still missing: nothing made it by accident.
+    assert.equal(await pre.db.prepare("select 1 from sqlite_master where name = 'email_events'").first(), null);
+  } finally { await pre.mf.dispose(); }
+});
+
+test('a Super Admin’s erase (purge by hand, and the 30-day purge in the upkeep) takes the member’s email events too', async () => {
+  const token = await boss();
+  await setModule('email_tracking', true);
+  const member = async (handle, mail, cardMail) => {
+    const pid = crypto.randomUUID();
+    await w.db.batch([
+      w.db.prepare("insert into profiles (id, email, display_name, handle, platform_role, location, created_at) values (?1, ?2, 'Ines Moreau', ?3, 'member', 'Lyon', ?4)").bind(pid, mail, handle, new Date().toISOString()),
+      w.db.prepare(`insert into onboarding_signups (id, email, first_name, last_name, role, country, state, city, why_joining, status, profile_id)
+        values (?1, ?2, 'Ines', 'Moreau', 'Editor', 'FR', 'Rhône', 'Lyon', '[]', 'joined', ?3)`).bind(crypto.randomUUID(), cardMail, pid),
+    ]);
+    await hook([ev('delivered', { email: mail }), ev('opened', { email: cardMail })]);
+    return pid;
+  };
+  const left = async (...mails) => (await w.db.prepare(`select count(*) as n from email_events where email in (${mails.map((_, i) => '?' + (i + 1)).join(', ')})`).bind(...mails).first()).n;
+  const bystander = 'kept.bystander@example.test';
+  await hook([ev('delivered', { email: bystander })]);
+
+  // By hand: trash, then Delete for good.
+  const a = await member('inesbyhand', 'ines.hand@example.test', 'ines.hand.card@example.test');
+  assert.equal(await left('ines.hand@example.test', 'ines.hand.card@example.test'), 2);
+  const entry = (await w.call('/trash', { method: 'POST', token, body: { kind: 'member', item: a } })).body;
+  const purged = await w.call(`/trash/${entry}/purge`, { method: 'POST', token });
+  assert.equal(purged.status, 200, JSON.stringify(purged.body));
+  assert.equal(await left('ines.hand@example.test', 'ines.hand.card@example.test'), 0);
+
+  // The upkeep: a trashed member past the 30 days goes for good with their events.
+  const b = await member('inesauto', 'ines.auto@example.test', 'ines.auto.card@example.test');
+  const entry2 = (await w.call('/trash', { method: 'POST', token, body: { kind: 'member', item: b } })).body;
+  await w.db.prepare('update trash_items set purge_after = ?2 where id = ?1').bind(entry2, new Date(Date.now() - 86400e3).toISOString()).run();
+  const run = await w.call('/upkeep/run', { method: 'POST', token });
+  assert.equal(run.status, 200, JSON.stringify(run.body));
+  assert.equal(await left('ines.auto@example.test', 'ines.auto.card@example.test'), 0);
+  assert.equal(await left(bystander), 1, 'nobody else’s events');
+});
+
+test('Remove takes the card and its email events in one batch: if one delete fails, neither happens', async () => {
+  const token = await boss();
+  await setModule('email_tracking', true);
+  const card = crypto.randomUUID();
+  await w.db.prepare(`insert into onboarding_signups (id, email, first_name, last_name, role, country, state, city, why_joining)
+    values (?1, 'bo.atomic@example.test', 'Bo', 'Atomic', 'Editor', 'US', 'Oregon', 'Portland', '[]')`).bind(card).run();
+  await hook([ev('delivered', { email: 'bo.atomic@example.test' })]);
+  const events = async () => (await w.db.prepare("select count(*) as n from email_events where email = 'bo.atomic@example.test'").first()).n;
+  const cards = async () => (await w.db.prepare('select count(*) as n from onboarding_signups where id = ?1').bind(card).first()).n;
+  // A failing events delete (a test-only trigger) rolls the card's delete back too.
+  await w.db.prepare("create trigger email_events_no_delete before delete on email_events begin select raise(abort, 'test: no delete'); end").run();
+  try {
+    const failed = await w.call('/admin/onboarding/remove', { method: 'POST', token, body: { signup: card } });
+    assert.equal(failed.status, 500);
+    assert.equal(await cards(), 1, 'the card is still there');
+    assert.equal(await events(), 1);
+  } finally { await w.db.prepare('drop trigger email_events_no_delete').run(); }
+  const removed = await w.call('/admin/onboarding/remove', { method: 'POST', token, body: { signup: card } });
+  assert.equal(removed.body, true);
+  assert.equal(await cards(), 0);
+  assert.equal(await events(), 0);
+});

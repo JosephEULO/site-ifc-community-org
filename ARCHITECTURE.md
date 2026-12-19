@@ -7,6 +7,8 @@ Stack, modules, data model, authentication, integrations, deployment, environmen
 ## Decisions and revisions
 - [timestamp | platform | agent | decision | rationale]
 
+- [2026-12-18T22:55:00-05:00 | Claude Code (cloud) | Claude | model not recorded | STACK-002 | A switch seeded off by its own migration (0053–0063) reads a missing row as off everywhere, and moduleGate closes that module's routes to everyone while the row is missing | The Worker can deploy before its migration runs; this keeps it from reading tables or columns that do not exist yet (never a 500), and changes nothing once the migration has run. Older switches keep moduleOn's missing-row-means-on rule.]
+
 ## Modular architecture (MAES)
 Last revision: 2026-12-06 | ChatGPT | GPT-6.2 | MAES-001 | v2.0.0 template
 - Architecture style and rationale: [actual]

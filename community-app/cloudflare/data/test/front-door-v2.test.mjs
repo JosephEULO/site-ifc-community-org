@@ -269,3 +269,33 @@ test('config: only production binds FRONT_PHOTOS (the website’s private bucket
     assert.ok(!(env.r2_buckets ?? []).some((b) => b.binding === 'FRONT_PHOTOS'), `${name} must not bind FRONT_PHOTOS`);
   }
 });
+
+test('a Worker deployed before migration 0062: no switch row and none of the card columns read as off, nothing fails', async () => {
+  const pre = await startWorker({ bindings: { AUTH_SECRET: 'test-secret-that-is-long-enough-0123456789' }, d1: { FRONT_DB: 'front-pre-' + Math.random() } });
+  try {
+    const preFront = await pre.mf.getD1Database('FRONT_DB');
+    await preFront.prepare(FRONT_TABLE).run();
+    await pre.db.batch([
+      pre.db.prepare("delete from community_modules where id = 'front_door_v2'"),
+      pre.db.prepare("insert or replace into community_modules (id, enabled) values ('onboarding', 1)"),
+      ...['photo_key', 'bio', 'pronouns'].map((c) => pre.db.prepare(`alter table onboarding_signups drop column ${c}`)),
+    ]);
+    await preFront.prepare(`insert into onboarding_signups (email, first_name, last_name, role, country, city, photo_key, bio, pronouns)
+      values ('pre1@example.test', 'Ira', 'Moss', 'director', 'US', 'Austin', ?1, 'Cuts trailers.', 'he/him')`).bind(key()).run();
+    const r = await syncFrontSiteSignups({ DB: pre.db, FRONT_DB: preFront });
+    assert.equal(r.body.copied, 1);
+    const id = crypto.randomUUID();
+    const token = 'fdpre' + crypto.randomUUID().replace(/-/g, '') + 'p'.repeat(12);
+    await pre.db.batch([
+      pre.db.prepare("insert into profiles (id, email, display_name, handle, platform_role, location, created_at) values (?1, 'boss.fdpre@example.test', 'Nia Reyes', 'fdpreboss', 'super_admin', '', ?2)").bind(id, new Date().toISOString()),
+      pre.db.prepare('insert into sessions (token_hash, profile_id, expires_at) values (?1, ?2, ?3)').bind(await sha256Hex(token), id, new Date(Date.now() + 86400e3).toISOString()),
+    ]);
+    const list = await pre.call('/admin/onboarding', { token });
+    assert.equal(list.status, 200);
+    const row = list.body.cards.find((x) => x.email === 'pre1@example.test');
+    assert.ok(row && !('bio' in row) && !('has_photo' in row));
+    const removed = await pre.call('/admin/onboarding/remove', { method: 'POST', token, body: { signup: row.id } });
+    assert.equal(removed.status, 200);
+    assert.equal(removed.body, true);
+  } finally { await pre.mf.dispose(); }
+});
