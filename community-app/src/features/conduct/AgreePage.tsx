@@ -26,8 +26,8 @@ export function AgreePage() {
   if (data?.agreed) return <Navigate to={next} replace />;
 
   return (
-    <div className="mx-auto w-full max-w-[62rem] pb-8">
-      <KindnessCard titleId="conduct-agree-title" as="h1">
+    <div className="mx-auto w-full max-w-[60rem] pb-8">
+      <KindnessCard titleId="conduct-agree-title" level={1}>
         <KindnessAgreement onAgreed={() => navigate(next, { replace: true })} />
       </KindnessCard>
     </div>

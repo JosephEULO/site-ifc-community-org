@@ -4,7 +4,8 @@
   member is asked to read and agree again the next time they sign in. Keep it in step with CONDUCT_VERSION in
   cloudflare/data/src/modules/conduct.js (a test checks the two match).
   Status: version 1 approved by the owner on Dec 18, 2026 ("Yes, I approve the Kindness Code"). Version 2 approved by the owner on
-  2026-12-19 (added "Begin and end every interaction with kindness").
+  2026-12-19: adds "Begin and end every interaction with kindness" (first of The Dos) and "Don't treat anyone with rudeness
+  or contempt" (first of The Don'ts).
 -->
 # The Collective Kindness Code
 
@@ -33,6 +34,7 @@ The Indie Film Collective was built on a simple belief: independent filmmaking s
 
 ## The Don'ts
 
+- Don't treat anyone with rudeness or contempt.
 - Don't harass, threaten, bully, or demean anyone, here, in messages, or on set.
 - Don't use hate speech or discriminate based on race, ethnicity, gender, sexuality, religion, disability, age, or body.
 - Don't pressure anyone into nudity, intimacy, or unsafe work, or misrepresent a role to get someone on set.

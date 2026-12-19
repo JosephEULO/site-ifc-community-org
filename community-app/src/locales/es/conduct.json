@@ -8,10 +8,10 @@
     "checking": "Revisando tus pasos de bienvenida"
   },
   "Agree": {
-    "eyebrow": "Bienvenido a la comunidad",
-    "title": "Antes de empezar",
+    "heading": "Bienvenido a la comunidad. Antes de empezar.",
     "intro": "Así es como nos cuidamos unos a otros, en el set y en línea. Léelo, marca la casilla y acepta.",
-    "checkbox": "He leído The Collective Kindness Code y acepto cumplirlo",
+    "note": "Aceptar el Kindness Code es obligatorio para ser miembro. Si no es para ti, no pasa nada, y te deseamos mucho éxito con tu trabajo.",
+    "checkbox": "He leído The Collective Kindness Code y acepto cumplirlo.",
     "tickFirst": "Marca la casilla para aceptar el Kindness Code.",
     "agree": "Acepto",
     "saving": "Guardando…",
@@ -21,12 +21,24 @@
     "eyebrow": "Cómo nos cuidamos unos a otros",
     "subtitle": "Código de Conducta para miembros del Indie Film Collective",
     "where": "Para todos los lugares donde nos reunimos como comunidad: en línea, en mensajes, en eventos y en el set.",
-    "valuesLabel": "Lo que defendemos",
+    "valuesTitle": "Lo que defendemos",
     "values": {
-      "kindness": "Amabilidad",
-      "collaboration": "Colaboración",
-      "fairness": "Equidad",
-      "honesty": "Honestidad emocional"
+      "kindness": {
+        "name": "Amabilidad",
+        "text": "Aquí todos son primero una persona y después un crédito."
+      },
+      "collaboration": {
+        "name": "Colaboración",
+        "text": "Impulsamos el trabajo de los demás, porque tu éxito es nuestro éxito."
+      },
+      "fairness": {
+        "name": "Equidad",
+        "text": "Acuerdos claros, créditos honestos, y cada persona cobra lo que se le prometió."
+      },
+      "honesty": {
+        "name": "Honestidad emocional",
+        "text": "El trabajo creativo es personal, así que damos nuestras opiniones con cuidado y las recibimos con elegancia."
+      }
     },
     "doTitle": "Lo que hacemos",
     "dontTitle": "Lo que no hacemos",
@@ -39,17 +51,18 @@
       "safety": "Mantener los sets seguros y llegar cuando decimos que llegaremos."
     },
     "dont": {
+      "rudeness": "Tratar a nadie con grosería o desprecio.",
       "harass": "Acosar, intimidar, amenazar o discriminar.",
-      "pressure": "Presionar a nadie para hacer trabajo íntimo o inseguro.",
       "share": "Compartir el trabajo o la información privada de nadie sin permiso.",
+      "promise": "Prometer pagos o créditos que no vamos a dar.",
       "scams": "Publicar estafas, cuentas falsas o convocatorias que pidan pagar a los miembros.",
-      "promise": "Prometer pagos o créditos que no vamos a dar."
+      "pressure": "Presionar a nadie para hacer trabajo íntimo o inseguro."
     },
-    "calloutLead": "Si algo sale mal,",
-    "calloutBody": "repórtalo, en privado si lo prefieres. Una persona real lee cada reporte, y nadie es castigado jamás por reportar de buena fe.",
-    "version": "Versión {{version}}",
-    "fullCode": "Leer el Código completo",
-    "dialogIntro": "Lee el Kindness Code, marca la casilla y acepta para continuar."
+    "calloutLead": "Todos los miembros aceptan este Código",
+    "calloutAnd": "y",
+    "calloutLookOut": "nos cuidamos unos a otros.",
+    "calloutBody": "Si ves que alguien recibe malos tratos, dilo o repórtalo, en privado si lo prefieres. Una persona real lee cada reporte, y nadie es castigado jamás por reportar de buena fe.",
+    "fullCode": "Leer el Código completo"
   },
   "Page": {
     "eyebrow": "Comunidad",

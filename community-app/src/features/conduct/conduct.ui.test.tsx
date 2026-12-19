@@ -57,11 +57,20 @@ describe('Code of Conduct gate', () => {
     expect(router.state.location.pathname).toBe('/connections');
     // The page itself isn't shown behind the pop-up.
     expect(screen.queryByRole('heading', { level: 1, name: /Connections/i })).not.toBeInTheDocument();
-    // The card: eyebrow, title, subline, values, both columns, the callout, version and the link to the full Code.
+    // The intro, then the card: eyebrow, title, subline, What we stand for, both columns, the report box and the link to the
+    // full Code (no version in the card); under it the note, the box, Agree and the version line.
+    expect(within(dialog).getByRole('heading', { level: 2, name: 'Welcome to the community. Before you begin.' })).toBeInTheDocument();
+    expect(dialog).toHaveAccessibleDescription('This is how we take care of each other, on set and online. Please read it, then tick the box and agree.');
+    expect(within(dialog).getByRole('heading', { level: 3, name: 'The Collective Kindness Code' })).toBeInTheDocument();
     expect(within(dialog).getByText('How we take care of each other')).toBeInTheDocument();
     expect(within(dialog).getByText('Indie Film Collective Member Code of Conduct')).toBeInTheDocument();
     expect(within(dialog).getByText('For everywhere we gather as a community: Online, in messages, at events and on set.')).toBeInTheDocument();
-    expect(within(dialog).getByRole('list', { name: 'What we stand for' })).toHaveTextContent(/Kindness.*Collaboration.*Fairness.*Emotional honesty/);
+    const values = within(dialog).getByRole('list', { name: 'What we stand for' });
+    expect(within(values).getAllByRole('listitem').map((li) => li.textContent)).toEqual([
+      'KindnessEveryone here is a person first and a credit second.', 'CollaborationWe lift each other’s work, because your win is our win.',
+      'FairnessClear agreements, honest credit, and people get paid what they were promised.',
+      'Emotional honestyCreative work is personal, so we give feedback with care and receive it with grace.']);
+    expect(values.querySelectorAll('svg[aria-hidden="true"]')).toHaveLength(4);
     const dos = within(dialog).getByRole('list', { name: 'We do' });
     expect(within(dos).getAllByRole('listitem').map((li) => li.textContent)).toEqual([
       '✓Begin and end every interaction with kindness.', '✓Respect every member, whatever their experience or background.',
@@ -69,18 +78,27 @@ describe('Code of Conduct gate', () => {
       '✓Put pay, credit and footage use in writing before the shoot.', '✓Keep sets safe, and show up when we say we will.']);
     const donts = within(dialog).getByRole('list', { name: 'We don’t' });
     expect(within(donts).getAllByRole('listitem').map((li) => li.textContent)).toEqual([
-      '×Harass, bully, threaten or discriminate.', '×Pressure anyone into intimate or unsafe work.',
-      '×Share anyone’s work or private info without permission.', '×Post scams, fake accounts or calls that ask members to pay.',
-      '×Promise pay or credit we won’t give.']);
-    expect(within(dialog).getByText('If something goes wrong,')).toBeInTheDocument();
-    expect(within(dialog).getByText(/report it, privately if you like\. A real person reads every report, and no one is ever punished for reporting in good faith\./)).toBeInTheDocument();
-    expect(within(dialog).getByText('Version 2')).toBeInTheDocument();
+      '×Treat anyone with rudeness or contempt.', '×Harass, bully, threaten or discriminate.',
+      '×Share anyone’s work or private info without permission.', '×Promise pay or credit we won’t give.',
+      '×Post scams, fake accounts or calls that ask members to pay.', '×Pressure anyone into intimate or unsafe work.']);
+    const lead = within(dialog).getByText('Every member agrees to this Code');
+    expect(lead.tagName).toBe('STRONG');
+    expect(within(dialog).getByText('we look out for each other.').tagName).toBe('EM');
+    expect(lead.parentElement).toHaveTextContent('Every member agrees to this Code & we look out for each other. If you see someone being mistreated, speak up or report it, privately if you like. A real person reads every report, & no one is ever punished for reporting in good faith.');
+    expect(within(dialog).queryByText(/sexual involving minors/)).not.toBeInTheDocument();
+    expect(within(dialog).queryByText(/^Version \d/)).not.toBeInTheDocument();
     expect(within(dialog).getByRole('link', { name: /Read the full Code/ })).toHaveAttribute('href', '/code-of-conduct');
+    expect(within(dialog).getByText('Agreeing to the Kindness Code is required for membership. If it’s not for you, that’s okay, and we wish you every success with your work.')).toBeInTheDocument();
+    expect(within(dialog).getByText('The Kindness Code, version 2. If it changes, you’ll be asked to agree to the new version.')).toBeInTheDocument();
     const user = userEvent.setup();
     await user.click(within(dialog).getByRole('button', { name: 'Agree' }));
-    expect(await within(dialog).findByRole('alert')).toHaveTextContent('Tick the box');
-    expect(within(dialog).getByRole('checkbox', { name: /I’ve read The Collective Kindness Code and agree to follow it/ })).toHaveFocus();
-    await user.click(within(dialog).getByRole('checkbox', { name: /I’ve read The Collective Kindness Code/ }));
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('Tick the box to agree to the Kindness Code.');
+    const box = within(dialog).getByRole('checkbox', { name: 'I’ve read The Collective Kindness Code and agree to follow it.' });
+    expect(box).toHaveFocus();
+    expect(box).toHaveAttribute('aria-describedby', 'conduct-agree-error');
+    expect(box).toHaveAccessibleDescription('Tick the box to agree to the Kindness Code.');
+    await user.click(box);
+    expect(within(dialog).getByRole('alert')).toBeEmptyDOMElement(); // cleared once ticked
     await user.click(within(dialog).getByRole('button', { name: 'Agree' }));
     await screen.findByRole('heading', { level: 1, name: /Connections/i }, W);
     expect(screen.queryByRole('dialog', { name: 'The Collective Kindness Code' })).not.toBeInTheDocument();
@@ -102,7 +120,7 @@ describe('Code of Conduct gate', () => {
     expect((await getConductStatus(buildViewer(MAYA))).agreed).toBe(false);
     renderAt('/connections', 'member');
     const dialog = await screen.findByRole('dialog', { name: 'The Collective Kindness Code' }, W);
-    expect(within(dialog).getByText('Version 2')).toBeInTheDocument();
+    expect(within(dialog).getByText(/The Kindness Code, version 2\./)).toBeInTheDocument();
     const user = userEvent.setup();
     await user.click(within(dialog).getByRole('checkbox', { name: /I’ve read The Collective Kindness Code/ }));
     await user.click(within(dialog).getByRole('button', { name: 'Agree' }));
@@ -114,7 +132,7 @@ describe('Code of Conduct gate', () => {
     adminStore.replaceModules({ code_of_conduct: true });
     renderAt('/connections', 'member');
     const dialog = await screen.findByRole('dialog', { name: 'The Collective Kindness Code' }, W);
-    expect(screen.getByRole('heading', { level: 2, name: 'The Collective Kindness Code' })).toHaveFocus();
+    expect(screen.getByRole('heading', { level: 2, name: 'Welcome to the community. Before you begin.' })).toHaveFocus();
     const user = userEvent.setup();
     await user.keyboard('{Escape}');
     expect(screen.getByRole('dialog', { name: 'The Collective Kindness Code' })).toBeInTheDocument();
@@ -134,7 +152,8 @@ describe('Code of Conduct gate', () => {
   it('on: the old /welcome/code-of-conduct address shows the same card, then goes on', { timeout: 25000 }, async () => {
     adminStore.replaceModules({ code_of_conduct: true });
     const router = renderAt('/welcome/code-of-conduct?next=%2Fconnections', 'member');
-    expect(await screen.findByRole('heading', { level: 1, name: 'The Collective Kindness Code' }, W)).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Welcome to the community. Before you begin.' }, W)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'The Collective Kindness Code' })).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     const user = userEvent.setup();
     await user.click(screen.getByRole('checkbox', { name: /I’ve read The Collective Kindness Code/ }));

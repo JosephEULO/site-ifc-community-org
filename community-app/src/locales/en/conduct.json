@@ -8,10 +8,10 @@
     "checking": "Checking your welcome steps"
   },
   "Agree": {
-    "eyebrow": "Welcome to the community",
-    "title": "Before you begin",
+    "heading": "Welcome to the community. Before you begin.",
     "intro": "This is how we take care of each other, on set and online. Please read it, then tick the box and agree.",
-    "checkbox": "I’ve read The Collective Kindness Code and agree to follow it",
+    "note": "Agreeing to the Kindness Code is required for membership. If it’s not for you, that’s okay, and we wish you every success with your work.",
+    "checkbox": "I’ve read The Collective Kindness Code and agree to follow it.",
     "tickFirst": "Tick the box to agree to the Kindness Code.",
     "agree": "Agree",
     "saving": "Saving…",
@@ -21,12 +21,24 @@
     "eyebrow": "How we take care of each other",
     "subtitle": "Indie Film Collective Member Code of Conduct",
     "where": "For everywhere we gather as a community: Online, in messages, at events and on set.",
-    "valuesLabel": "What we stand for",
+    "valuesTitle": "What we stand for",
     "values": {
-      "kindness": "Kindness",
-      "collaboration": "Collaboration",
-      "fairness": "Fairness",
-      "honesty": "Emotional honesty"
+      "kindness": {
+        "name": "Kindness",
+        "text": "Everyone here is a person first and a credit second."
+      },
+      "collaboration": {
+        "name": "Collaboration",
+        "text": "We lift each other’s work, because your win is our win."
+      },
+      "fairness": {
+        "name": "Fairness",
+        "text": "Clear agreements, honest credit, and people get paid what they were promised."
+      },
+      "honesty": {
+        "name": "Emotional honesty",
+        "text": "Creative work is personal, so we give feedback with care and receive it with grace."
+      }
     },
     "doTitle": "We do",
     "dontTitle": "We don’t",
@@ -39,17 +51,18 @@
       "safety": "Keep sets safe, and show up when we say we will."
     },
     "dont": {
+      "rudeness": "Treat anyone with rudeness or contempt.",
       "harass": "Harass, bully, threaten or discriminate.",
-      "pressure": "Pressure anyone into intimate or unsafe work.",
       "share": "Share anyone’s work or private info without permission.",
+      "promise": "Promise pay or credit we won’t give.",
       "scams": "Post scams, fake accounts or calls that ask members to pay.",
-      "promise": "Promise pay or credit we won’t give."
+      "pressure": "Pressure anyone into intimate or unsafe work."
     },
-    "calloutLead": "If something goes wrong,",
-    "calloutBody": "report it, privately if you like. A real person reads every report, and no one is ever punished for reporting in good faith.",
-    "version": "Version {{version}}",
-    "fullCode": "Read the full Code",
-    "dialogIntro": "Please read the Kindness Code, then tick the box and agree to continue."
+    "calloutLead": "Every member agrees to this Code",
+    "calloutAnd": "&",
+    "calloutLookOut": "we look out for each other.",
+    "calloutBody": "If you see someone being mistreated, speak up or report it, privately if you like. A real person reads every report, & no one is ever punished for reporting in good faith.",
+    "fullCode": "Read the full Code"
   },
   "Page": {
     "eyebrow": "Community",

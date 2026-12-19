@@ -152,11 +152,14 @@ test('version 2: a member who agreed to version 1 must agree again; both rows ar
   assert.equal(rows[0].agreed_at, '2026-12-18T12:00:00.000Z');
 });
 
-test('the full Code (version 2) keeps the owner-approved text and adds the new first Do', () => {
+test('the full Code (version 2) keeps the owner-approved text and adds the new first Do and Don\'t', () => {
   const md = readFileSync(root + '../../src/legal/code-of-conduct.md', 'utf8');
   const dos = md.slice(md.indexOf('## The Dos'), md.indexOf('## The Don\'ts'));
   assert.match(dos, /^## The Dos\n\n- Begin and end every interaction with kindness\.\n- Treat every member with respect/);
+  const donts = md.slice(md.indexOf('## The Don\'ts'), md.indexOf('## Feedback and rough cuts'));
+  assert.match(donts, /^## The Don'ts\n\n- Don't treat anyone with rudeness or contempt\.\n- Don't harass, threaten, bully, or demean anyone/);
+  assert.match(md, /^Version: 2$/m);
   assert.ok(md.includes('Never share anything sexual involving minors. This is reported to authorities immediately.'));
   assert.ok(md.includes('Don’t pressure anyone into nudity, intimacy, or unsafe work') || md.includes("Don't pressure anyone into nudity, intimacy, or unsafe work"));
-  assert.match(md, /Version 2 approved by the owner on\s+2026-12-19 \(added "Begin and end every interaction with kindness"\)/);
+  assert.match(md, /Version 2 approved by the owner on\s+2026-12-19: adds "Begin and end every interaction with kindness" \(first of The Dos\) and "Don't treat anyone with rudeness\s+or contempt" \(first of The Don'ts\)/);
 });

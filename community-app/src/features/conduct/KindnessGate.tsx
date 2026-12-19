@@ -5,28 +5,27 @@
  * /welcome/code-of-conduct still shows the same card for old links. Once they agree it never shows again, until the
  * Code's version changes.
  *
- * Accessible: role="dialog" with aria-modal, labelled by the card's title and described by a short line; focus starts
- * on the title and stays inside (Tab and Shift+Tab wrap); Escape does not close it (agreeing is the only way on); the
- * page behind is a quiet placeholder, so nothing of the community shows first. Works at 390px: the card stacks and the
- * pop-up scrolls.
+ * Accessible: role="dialog" with aria-modal, labelled by the card's title and described by the intro line; focus starts
+ * on the intro heading ("Welcome to the community. Before you begin.") and stays inside (Tab and Shift+Tab wrap);
+ * Escape does not close it (agreeing is the only way on); the page behind is a quiet placeholder, so nothing of the
+ * community shows first. The dialog itself scrolls (it is no taller than the screen), so on a 1440x900 screen the Agree
+ * button is reached by scrolling inside it; at 390px everything stacks.
  */
 import { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Skeleton } from '@/design-system';
-import { useT } from '@/core/i18n';
 import { KindnessAgreement, KindnessCard } from './KindnessCard';
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 export function KindnessGate({ onAgreed }: { onAgreed?: () => void }) {
-  const { t } = useT('conduct');
   const titleId = useId().replace(/:/g, '') + '-kc-title';
-  const introId = titleId + '-intro';
+  const introId = titleId + '-introline';
   const dialog = useRef<HTMLDivElement>(null);
 
-  // Focus starts on the card's title; the page behind doesn't scroll while the pop-up is up.
+  // Focus starts on the intro heading; the page behind doesn't scroll while the pop-up is up.
   useEffect(() => {
-    document.getElementById(titleId)?.focus();
+    document.getElementById(titleId + '-intro')?.focus();
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => { document.body.style.overflow = prev; };
@@ -41,7 +40,7 @@ export function KindnessGate({ onAgreed }: { onAgreed?: () => void }) {
     const first = items[0]!; const last = items[items.length - 1]!;
     const active = document.activeElement;
     const inside = active instanceof Node && dialog.current.contains(active);
-    if (e.shiftKey && (active === first || !inside || active === document.getElementById(titleId))) { e.preventDefault(); last.focus(); }
+    if (e.shiftKey && (active === first || !inside || active === document.getElementById(titleId + '-intro'))) { e.preventDefault(); last.focus(); }
     else if (!e.shiftKey && (active === last || !inside)) { e.preventDefault(); first.focus(); }
   };
 
@@ -52,14 +51,12 @@ export function KindnessGate({ onAgreed }: { onAgreed?: () => void }) {
         <Skeleton className="h-40" />
       </div>
       {createPortal(
-        <div className="fixed inset-0 z-[95] overflow-y-auto bg-black/75 backdrop-blur-[2px]" onKeyDown={onKeyDown}>
-          <div className="flex min-h-full items-start justify-center px-3 py-6 sm:items-center sm:px-6 sm:py-6">
-            <div ref={dialog} role="dialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={introId} className="w-full max-w-[62rem]">
-              <p id={introId} className="sr-only">{t('Card.dialogIntro')}</p>
-              <KindnessCard titleId={titleId} as="h2">
-                <KindnessAgreement onAgreed={() => onAgreed?.()} />
-              </KindnessCard>
-            </div>
+        <div className="fixed inset-0 z-[95] flex items-start justify-center bg-black/80 px-2 py-3 backdrop-blur-[2px] sm:items-center sm:px-6 sm:py-6" onKeyDown={onKeyDown}>
+          <div ref={dialog} role="dialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={introId}
+            className="kc-dialog max-h-full w-full max-w-[60rem] overflow-y-auto overscroll-contain rounded-2xl">
+            <KindnessCard titleId={titleId} level={2}>
+              <KindnessAgreement onAgreed={() => onAgreed?.()} />
+            </KindnessCard>
           </div>
         </div>,
         document.body,
