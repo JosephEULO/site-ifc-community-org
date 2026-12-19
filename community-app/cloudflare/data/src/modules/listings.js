@@ -13,6 +13,7 @@ import {
   run, refuse, isId, parse, left, meetsTier, moduleAccessFor, moduleOpen, guardModule, projectCtx, projectSql, cards,
 } from './projects.js';
 import { gateOpen } from '../modules.js';
+import { auditionApplyCheck, tapeLinkOk } from './auditions.js';
 
 const ago = (ms) => new Date(Date.now() - ms).toISOString();
 const DAY = 86400e3;
@@ -182,6 +183,17 @@ async function listCalls({ env, actor, url }) {
   return json(await readCalls(env, v, where.join(' and '), binds));
 }
 
+/** True when the reader may see this casting call (ifc auditions reads its details through this). */
+export async function canSeeCall(env, v, id) {
+  return isId(id) && (await readCalls(env, v, 'c.id = ?2', [id], '')).length > 0;
+}
+
+/** ifc auditions (audition_tracker): the casting calls this reader may see, by id, for their own audition list. */
+export async function visibleCallsByIds(env, v, ids) {
+  const ctx = await castingCtx(env, v);
+  return ctx ? byIds(env, `select c.id, c.title, c.role_name, c.roles, c.apply_by, c.status from casting_calls c where c.id in ({ids}) and ${castingSql(v, ctx)}`, ids, [v.id]) : [];
+}
+
 /** getCastingCall */
 async function getCall({ env, actor, params }) {
   const v = await viewerOf(env, actor);
@@ -283,7 +295,7 @@ const canon = (x) => (Array.isArray(x) ? `[${x.map(canon).join(',')}]` : x && ty
 const jsonbOrder = (a, b) => a.length - b.length || (a < b ? -1 : a > b ? 1 : 0);
 
 /** The audit line for a moderator's or the Super Admin's edit to someone else's listing, or null when nothing changed. */
-function staffEditStatement(env, v, kind, target, summary, beforeRow, afterRow) {
+export function staffEditStatement(env, v, kind, target, summary, beforeRow, afterRow) {
   const keys = Object.keys(afterRow).filter((k) => k !== 'updated_at' && canon(beforeRow[k]) !== canon(afterRow[k])).sort(jsonbOrder);
   if (!keys.length) return null;
   const before = Object.fromEntries(keys.map((k) => [k, beforeRow[k] ?? null]));
@@ -455,8 +467,9 @@ async function apply({ env, actor, request }) {
   let listing = null;
   if (call !== null) {
     if (!(await meetsTier(env, v, 'talent'))) refuse('Applying to casting calls starts at the Talent tier.');
-    listing = isId(call) ? await env.DB.prepare('select created_by as poster, status, apply_by as closes, roles from casting_calls where id = ?1').bind(call).first() : null;
-    if (url !== null && !isReelLink(url)) refuse('Add a YouTube or Vimeo link to your reel, or leave it empty.');
+    listing = isId(call) ? await env.DB.prepare('select created_by as poster, status, apply_by as closes, roles, audition from casting_calls where id = ?1').bind(call).first() : null;
+    // ifc auditions: while Self-tapes is on, a self-tape call also takes a private Google Drive or Dropbox link (auditions.js).
+    if (url !== null && !isReelLink(url) && !(listing && (await tapeLinkOk(env, listing, url)))) refuse('Add a YouTube or Vimeo link to your reel, or leave it empty.');
   } else {
     if ((await moduleAccessFor(env, v, 'jobs')) === 'locked') refuse("The Job board isn't part of your membership.");
     listing = isId(job) ? await env.DB.prepare("select created_by as poster, case when status = 'open' then 'open' else 'closed' end as status, apply_by as closes from jobs where id = ?1").bind(job).first() : null;
@@ -474,6 +487,8 @@ async function apply({ env, actor, request }) {
     } else if (roles.length > 1) refuse("Pick the role you're applying for.");
     else picked = txt(roles[0]?.id) ?? null;
   }
+  // ifc auditions (migrations/0080_casting_auditions.sql): open-call dates, self-tape confirmations and call rules, while their switches are on.
+  const tapeRows = call !== null ? await auditionApplyCheck(env, call, listing, body) : () => [];
   if (chars(words) < 10) refuse("Write a few words about why you're right for it (10 characters or more).");
   if (chars(words) > 1500) refuse('Keep your note to 1,500 characters.');
   if (await env.DB.prepare('select 1 from applications where applicant_id = ?1 and casting_call_id is ?2 and job_id is ?3').bind(v.id, call, job).first()) refuse('You already applied.');
@@ -485,6 +500,7 @@ async function apply({ env, actor, request }) {
   await env.DB.batch([
     env.DB.prepare('insert into applications (id, casting_call_id, job_id, applicant_id, message, link, role_key, created_at, updated_at) values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?8)')
       .bind(id, call, job, v.id, words, url, picked, now),
+    ...tapeRows(id),
     ...notifyStatements(env, listing.poster, 'application', v.id, { link: call !== null ? `/casting/${call}` : `/jobs/${job}` }),
   ]);
   return json(id);
