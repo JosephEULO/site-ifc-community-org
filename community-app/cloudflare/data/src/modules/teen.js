@@ -50,8 +50,8 @@ export async function teenLaunchBlockers(env) {
   for (const id of TEEN_PREREQUISITES) if (!on.has(id)) out.push(`Turn on ${id} first.`);
   const table = async (name) => Boolean(await env.DB.prepare("select 1 from sqlite_master where type = 'table' and name = ?1").bind(name).first());
   const reviewed = (await table('teen_place_rules'))
-    ? (await env.DB.prepare("select count(*) as n from teen_place_rules where review_status = 'reviewed'").first()).n : 0;
-  if (!reviewed) out.push('A lawyer must mark at least one place rule Reviewed (Teen membership › Place rules).');
+    ? (await env.DB.prepare("select count(*) as n from teen_place_rules where review_status = 'reviewed' and allow_teens <> 'block'").first()).n : 0;
+  if (!reviewed) out.push('A lawyer must mark at least one place rule Reviewed that lets teens join (Teen membership › Place rules).');
   const checklistDone = (await table('teen_launch_checklist'))
     ? (await env.DB.prepare("select count(*) as n from teen_launch_checklist where done_at is null").first()).n === 0
       && (await env.DB.prepare('select count(*) as n from teen_launch_checklist').first()).n > 0
