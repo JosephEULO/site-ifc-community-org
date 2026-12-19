@@ -10,8 +10,10 @@ import { auditStatement } from '../audit.js';
 import { gateOpen } from '../modules.js';
 import { json } from '../http.js';
 
-/** Columns the screens never use and the browser must not get. photo_key, bio and pronouns are shaped by the list itself. */
-export const PRIVATE_CARD_COLUMNS = ['invite_token', 'invite_expires_at', 'invited_by', 'referral_code', 'profile_id', 'updated_at'];
+/** Columns the screens never use and the browser must not get. photo_key, bio and pronouns are copied whatever
+ *  front_door_v2 (PHOTO-001), so they are listed too: only the Admin list adds bio, pronouns and has_photo back, while the
+ *  switch is on; the photo's storage key never leaves the data service. */
+export const PRIVATE_CARD_COLUMNS = ['invite_token', 'invite_expires_at', 'invited_by', 'referral_code', 'profile_id', 'updated_at', 'photo_key', 'bio', 'pronouns'];
 
 /** A card row without its private columns (B1). */
 export function publicCard(row) {
