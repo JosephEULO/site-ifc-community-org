@@ -58,7 +58,8 @@
     "notSaved": "No se guardó. Inténtalo de nuevo.",
     "stepOf": "Paso {{n}} de {{total}}",
     "errorsTitle": "Ese paso no se guardó:",
-    "saveContinue": "Guardar y continuar"
+    "saveContinue": "Guardar y continuar",
+    "required": "Este paso es obligatorio para unirte a la comunidad."
   },
   "PictureStep": {
     "change": {

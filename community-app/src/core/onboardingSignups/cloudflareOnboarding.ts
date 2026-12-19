@@ -4,20 +4,45 @@
  * these only shape its answers the way supabaseOnboarding.ts shapes the Supabase rows, so Admin, Members, Onboarding and
  * the join page get the same objects.
  */
-import { call } from '../api/cloudflareClient';
+import { call, completeHandoff, dataUrl, sessionToken, viewAsHeaders } from '../api/cloudflareClient';
 import type * as Mock from './mockOnboarding';
-import type { InvitePreview, OnboardingSignup, SignupStatus, WhyJoining } from './types';
+import { still, type PictureJson } from '../api/supabaseApi';
+import type { BulkInviteResult, CardSource, Consent, InvitePreview, OnboardingSignup, PolicyRead, SignupStatus, WhyJoining } from './types';
 
 interface Row {
   id: string; email: string; first_name: string; last_name: string; role: string; role_other: string | null; country: string;
   state: string | null; city: string; work_link: string | null; why_joining: string[]; status: SignupStatus; invited_at: string | null;
   invite_count: number; joined_at: string | null; created_at: string;
+  /** Sent only while front_door_v2 is on. */
+  bio?: string | null; pronouns?: string | null; has_photo?: boolean;
+  emails?: OnboardingSignup['emails'];
+  member?: { id: string; handle: string; display_name: string; avatar: PictureJson | null } | null;
+  website?: {
+    consent: Consent | null; consent_at: string | null; country_name: string | null; region_code: string | null; place_label: string | null;
+    roles: string[]; policies: PolicyRead[];
+  } | null;
+  /** Sent only while admin_card_v2 is on. */
+  archived_at?: string | null;
+  referral?: { status: 'referred'; profile: { id: string; handle: string; display_name: string; avatar: PictureJson | null } } | { status: 'unrecognised' } | null;
+  source?: CardSource | null;
 }
 /** The same shaping as supabaseOnboarding.ts's toSignup (the data service also sends columns the screens never see). */
 const toSignup = (r: Row): OnboardingSignup => ({
   id: r.id, email: r.email, firstName: r.first_name, lastName: r.last_name, role: r.role, roleOther: r.role_other, country: r.country,
   state: r.state, city: r.city, workLink: r.work_link, whyJoining: (r.why_joining ?? []) as WhyJoining[], status: r.status,
   invitedAt: r.invited_at, inviteCount: r.invite_count, joinedAt: r.joined_at, createdAt: r.created_at,
+  ...('has_photo' in r ? { bio: r.bio ?? null, pronouns: r.pronouns ?? null, hasPhoto: r.has_photo === true } : {}),
+  ...('member' in r ? { member: r.member ? { id: r.member.id, handle: r.member.handle, displayName: r.member.display_name, avatar: still(r.member.avatar, r.member.display_name) } : null } : {}),
+  ...('emails' in r ? { emails: r.emails ?? {} } : {}),
+  ...('website' in r ? { website: r.website ? {
+    consent: r.website.consent, consentAt: r.website.consent_at, countryName: r.website.country_name, regionCode: r.website.region_code,
+    placeLabel: r.website.place_label, roles: r.website.roles ?? [], policies: r.website.policies ?? [],
+  } : null } : {}),
+  ...('archived_at' in r ? { archivedAt: r.archived_at ?? null } : {}),
+  ...('referral' in r ? { referral: !r.referral ? null : r.referral.status === 'referred'
+    ? { status: 'referred' as const, profile: { id: r.referral.profile.id, handle: r.referral.profile.handle, displayName: r.referral.profile.display_name, avatar: still(r.referral.profile.avatar, r.referral.profile.display_name) } }
+    : { status: 'unrecognised' as const } } : {}),
+  ...('source' in r ? { source: r.source ?? null } : {}),
 });
 
 export const resetDemoOnboarding: typeof Mock.resetDemoOnboarding = () => { /* nothing to reset on the live site */ };
@@ -66,4 +91,47 @@ export const claimMyOnboardingSignup: typeof Mock.claimMyOnboardingSignup = asyn
   } catch {
     return false;
   }
+};
+
+/**
+ * A card's photo (front_door_v2), from GET /admin/onboarding/:id/photo with the Super Admin's sign-in. The photo is
+ * private and never cached, so it comes as a blob for an object URL rather than as an address. null when there is none.
+ */
+export const onboardingCardPhoto: typeof Mock.onboardingCardPhoto = async (_claimed, id) => {
+  await completeHandoff();
+  const token = sessionToken();
+  if (!token) return null;
+  try {
+    const path = `/admin/onboarding/${encodeURIComponent(id)}/photo`;
+    const res = await fetch(`${dataUrl()}${path}`, { headers: { ...viewAsHeaders(path), Authorization: `Bearer ${token}` }, cache: 'no-store' });
+    if (!res.ok || !(res.headers.get('content-type') ?? '').startsWith('image/')) return null;
+    return await res.blob();
+  } catch {
+    return null;
+  }
+};
+
+/** The data service's own sentence, or the plain message for a bare code. */
+const words = (r: { ok: false; error: { error?: string; errors: string[] } }, plain: string) => {
+  const w = r.error.errors[0] || r.error.error;
+  return [w && !/^[a-z_]+$/.test(w) ? w : plain];
+};
+
+/** admin_card_v2: archive or unarchive a card (POST /admin/onboarding/archive, Super Admin only, audited). */
+export const archiveOnboardingSignup: typeof Mock.archiveOnboardingSignup = async (_claimed, id, archived) => {
+  const r = await call('/admin/onboarding/archive', { body: { signupId: id, archived } });
+  return r.ok ? { ok: true, value: null } : { ok: false, errors: words(r, 'The card couldn’t be archived.') };
+};
+
+/** admin_card_v2: send one onboarding email again (POST /admin/onboarding/resend); only emails with a sender. */
+export const resendOnboardingEmail: typeof Mock.resendOnboardingEmail = async (_claimed, id, email) => {
+  const r = await call('/admin/onboarding/resend', { body: { signupId: id, email } });
+  return r.ok ? { ok: true, value: null } : { ok: false, errors: words(r, 'The email couldn’t be resent. Try again in a few minutes.') };
+};
+
+/** admin_card_v2: invite many cards at once (POST /admin/onboarding/bulk-invite, at most 20). */
+export const bulkInviteOnboarding: typeof Mock.bulkInviteOnboarding = async (_claimed, ids) => {
+  const r = await call<BulkInviteResult>('/admin/onboarding/bulk-invite', { body: { signupIds: ids } });
+  if (r.ok && r.value) return { ok: true, value: { sent: r.value.sent ?? [], failed: r.value.failed ?? [], skipped: r.value.skipped ?? [] } };
+  return { ok: false, errors: r.ok ? ['The invites couldn’t be sent.'] : words(r, 'The invites couldn’t be sent.') };
 };

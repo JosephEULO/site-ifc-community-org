@@ -1,7 +1,10 @@
 // Accounts, profiles, onboarding steps, settings and the member list: piece 1 of moving the app to Cloudflare.
 // Each route stands in for the Supabase function or table read named next to it, with the same rules and words.
+import { emailEventsExist, forgetEmailEventsStatement } from './emailTracking.js';
+import { hiddenFrom, hideHibernatedSql } from './hibernation.js';
 import { anyone, member } from '../policies.js';
 import { isFoundingMemberRow } from './foundingMember.js';
+import { REQUIRED_STEPS, profileRequiredOn } from './profileRequired.js';
 import { autoPlace } from './chapters.js';
 import { forgetFilmStatements } from './films.js';
 import { forgetLiveStatements } from './live.js';
@@ -84,6 +87,7 @@ async function viewer({ env, actor }) {
 
 async function getProfile({ env, actor, params }) {
   if (!isUuid(params.id)) return json({ error: 'not_found' }, 404);
+  if (await hiddenFrom(env, actor, params.id)) return json({ error: 'not_found' }, 404);
   const row = await loadProfileRow(env, actor, params.id);
   return row ? json(row) : json({ error: 'not_found' }, 404);
 }
@@ -224,6 +228,7 @@ async function profilePage({ env, actor, params }) {
   if (!current) return json(null);
   const p = await env.DB.prepare(`select ${PROFILE_COLUMNS.join(', ')}, ${LOOK_COLUMNS.join(', ')} from profiles where handle = ?1 collate nocase and deleted_at is null and trashed_at is null`).bind(current).first();
   if (!p || (p.is_demo === 1 && !(await demoOn(env)))) return json(null);
+  if (await hiddenFrom(env, actor, p.id)) return json(null);
   const full = await seesFullProfile(env, actor, p.id);
   const roles = (await rolesOf(env, [p.id])).get(p.id);
   const r = fromRow(p);
@@ -249,10 +254,11 @@ async function findMembers({ env, request, actor }) {
   const sk = btrim(b.skill ?? '').toLowerCase();
   const skip = Math.max(0, Math.min(Number(b.skip) || 0, 100000));
   const demo = await demoOn(env);
+  const awake = await hideHibernatedSql(env, actor, 'profiles');
   // The people, their roles, who is public and who hides their location: four reads in one trip to the database.
   const [peopleRows, roleRowsRes, publicRows, hiddenRows] = await env.DB.batch([
     env.DB.prepare(`select ${PROFILE_COLUMNS.join(', ')} from profiles where deleted_at is null and trashed_at is null
-    and (is_ai = 0 or is_demo = 1) and (is_demo = 0 or ?1) order by display_name, handle`).bind(demo ? 1 : 0),
+    and (is_ai = 0 or is_demo = 1) and (is_demo = 0 or ?1)${awake} order by display_name, handle`).bind(demo ? 1 : 0),
     env.DB.prepare(`select pr.profile_id, pr.rank, pr.display_label, r.id, r.label, r.category_id, r.department_id, r.aliases, r.display_labels, c.label as category_label
     from profile_roles pr join roles r on r.id = pr.role_id left join role_categories c on c.id = r.category_id`),
     env.DB.prepare("select profile_id from account_settings where profile_visible_to = 'everyone'"),
@@ -319,6 +325,8 @@ async function saveOnboardingStep({ env, request, actor }) {
     let done = JSON.parse(p.onboarding_done); let skipped = JSON.parse(p.onboarding_skipped);
     const stmts = [];
     if (b.skip) {
+      // Required profile (profile_required): the photo, name and place, roles and bio can't be skipped while it's on.
+      if (REQUIRED_STEPS.includes(step) && (await profileRequiredOn(env))) return fail('This step is required to join the community. Fill it in to continue.');
       if (!done.includes(step)) skipped = [...skipped.filter((s) => s !== step), step];
     } else {
       if (d === null || typeof d !== 'object' || Array.isArray(d)) return fail('Nothing to save.');
@@ -444,14 +452,21 @@ async function exportData({ env, actor }) {
 async function deleteAccount({ env, request, actor }) {
   const b = await readJson(request);
   const me = actor.id;
-  const p = await env.DB.prepare('select handle, platform_role, deleted_at from profiles where id = ?1').bind(me).first();
+  const p = await env.DB.prepare('select handle, email, platform_role, deleted_at from profiles where id = ?1').bind(me).first();
   if (!p) return fail('Profile not found.', 404);
   if (p.deleted_at) return fail('This account is already deleted.');
   if (p.platform_role === 'super_admin') return fail('The super-admin account can\'t be deleted here.');
   if (btrim(b.confirmHandle ?? '').replace(/^@/, '').toLowerCase() !== String(p.handle).toLowerCase()) return fail('Type your handle to confirm.');
   const del = (table, col = 'profile_id') => env.DB.prepare(`delete from ${table} where ${col} = ?1`).bind(me);
   const now = nowIso();
+  // email_tracking: the account's and its card's email events (whatever the switch; only once migration 0063 made the table).
+  const mail = (await emailEventsExist(env)) ? [
+    // The card's first, before the card itself goes below (its address may differ from the profile's).
+    env.DB.prepare('delete from email_events where email in (select lower(email) from onboarding_signups where profile_id = ?1)').bind(me),
+    forgetEmailEventsStatement(env, p.email),
+  ] : [];
   await env.DB.batch([
+    ...mail,
     del('posts', 'author_id'), del('comments', 'author_id'), del('reactions'), del('profile_reels'), del('profile_roles'), del('space_moderators'),
     del('space_members'), del('account_settings'), del('member_invites'), del('support_conversations', 'member_id'), del('member_places'), del('onboarding_signups'), del('member_badges'),
     ...forgetFilmStatements(env, me),

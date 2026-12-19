@@ -1,0 +1,131 @@
+{
+  "Attach": {
+    "label": "Screenshots and files",
+    "hint": "Optional. Up to {{max}}: screenshots (PNG, JPEG, WebP, GIF), PDFs, text or log files, or short video clips (MP4, MOV, WebM), 10 MB each. Only you and the team can open them.",
+    "chosen": "Chosen files",
+    "remove": "Remove {{name}}",
+    "add": "Add a screenshot or file",
+    "list": "Attachments",
+    "uploading": "Uploading…",
+    "failed": "{{name}} couldn’t be uploaded: {{error}}",
+    "signIn": "Sign in again to attach files.",
+    "problem": {
+      "type": "{{name}} can’t be attached. Use an image, a PDF, a text or log file, or a short video clip.",
+      "size": "{{name}} is over 10 MB.",
+      "count": "You can attach up to {{max}} files; {{name}} was left out."
+    }
+  },
+  "Bug": {
+    "thanks": "Thanks. Your report is with the team.",
+    "follow": "You can follow it on <a>Help & Support</a>, and you’ll get a notification when it’s fixed.",
+    "back": "Back to where I was",
+    "another": "Report something else",
+    "formLabel": "Report a bug",
+    "category": "What kind of problem is it?",
+    "choose": "Choose one",
+    "categories": {
+      "broken": "Something’s broken",
+      "looks_wrong": "Looks wrong",
+      "too_slow": "Too slow",
+      "account": "Can’t sign in / account",
+      "messages": "Messages & notifications",
+      "other": "Other"
+    },
+    "severity": "How much does it get in your way?",
+    "severities": {
+      "minor": "Minor",
+      "annoying": "Annoying",
+      "blocks_me": "Blocks me"
+    },
+    "what": "What happened?",
+    "expected": "What did you expect to happen? (optional)",
+    "addedHeading": "Added for you",
+    "page": "Page",
+    "pageUnknown": "Not known (you opened this page directly)",
+    "device": "Device",
+    "privacy": "Only the support team sees your report and its files.",
+    "send": "Send report"
+  },
+  "Ideas": {
+    "signInTitle": "Sign in to suggest a feature",
+    "signIn": "Sign in",
+    "signInBody": "Members can post ideas and upvote other members’ ideas.",
+    "offNote": "Suggest a Feature is switched off. Only you can see this page until it’s switched on.",
+    "eyebrow": "Help shape the community",
+    "title": "Suggest a feature",
+    "intro": "Tell us what would make the community better. Upvote the ideas you’d use; the team reads every one and shows where each idea is up to.",
+    "formLabel": "Suggest a feature",
+    "formHeading": "Your idea",
+    "thanks": "Thanks. Your idea is on the board.",
+    "area": "Which part of the community is it about?",
+    "choose": "Choose one",
+    "areas": {
+      "feed": "Feed and posts",
+      "members": "Members and profiles",
+      "messages": "Messages",
+      "events": "Events",
+      "projects": "Projects and gigs",
+      "rooms": "Spaces and rooms",
+      "learning": "Learning and resources",
+      "account": "Account and settings",
+      "other": "Something else"
+    },
+    "titleLabel": "A short title",
+    "body": "What would you like, and why?",
+    "send": "Post idea",
+    "boardHeading": "Ideas from members",
+    "filter": "Show",
+    "all": "All ideas",
+    "statuses": {
+      "new": "New",
+      "under_review": "Under review",
+      "planned": "Planned",
+      "building": "Building",
+      "done": "Done",
+      "not_planned": "Not planned"
+    },
+    "none": "No ideas here yet.",
+    "ownIdea": "You can’t upvote your own idea",
+    "vote": "Upvote {{title}}",
+    "unvote": "Remove your upvote from {{title}}",
+    "votes_one": "{{count}} upvote",
+    "votes_other": "{{count}} upvotes",
+    "duplicate": "Duplicate",
+    "yours": "Your idea"
+  },
+  "Triage": {
+    "notStaffTitle": "For the support team",
+    "notStaffBody": "This page is for the people who look after bug reports and ideas.",
+    "eyebrow": "Staff",
+    "title": "Feedback",
+    "intro": "Bug reports and ideas from members. Every change here is written to the audit log. Moderation reports stay on the Moderation page.",
+    "bothOff": "The new bug report form and Suggest a Feature are both switched off.",
+    "bugsHeading": "Bug reports",
+    "noBugs": "No bug reports yet.",
+    "someone": "A member",
+    "status": "Status",
+    "bugStatus": {
+      "new": "New",
+      "looking": "Looking into it",
+      "fixed": "Fixed",
+      "closed": "Closed"
+    },
+    "duplicateOf": "Repeats",
+    "pickOriginal": "Choose the original",
+    "markAs": "Mark as",
+    "bugTriage": {
+      "confirmed": "Confirmed",
+      "duplicate": "Duplicate",
+      "not_a_bug": "Not a bug",
+      "spam": "Spam"
+    },
+    "ideasHeading": "Ideas",
+    "noIdeas": "No ideas yet.",
+    "ideaTriage": {
+      "duplicate": "Duplicate",
+      "spam": "Spam"
+    },
+    "clear": "Clear the mark",
+    "helpful": "Helpful steps or screenshot (+3 Beta Builder points)"
+  }
+}

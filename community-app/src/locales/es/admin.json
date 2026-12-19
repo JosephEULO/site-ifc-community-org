@@ -22,7 +22,10 @@
       "crews": "Equipos",
       "rolecolors": "Colores de rol",
       "networking": "Event Networking",
-      "engagement": "Participación"
+      "engagement": "Participación",
+      "welcome": "Flujo de bienvenida",
+      "builders": "Beta Builders",
+      "hibernation": "Reposo"
     },
     "adminsOnly": "Solo para administradores",
     "adminsOnlyBody": "Esta área es para el superadministrador de la comunidad.",
@@ -847,6 +850,62 @@
     "chapter_wall": {
       "label": "Muro del capítulo",
       "description": "La página de un capítulo muestra el muro de su Sala: publicaciones, respuestas, reacciones, fotos y videos, y publicaciones fijadas, con los mismos reportes y moderación que cualquier Sala. Solo los miembros del capítulo (y tú) pueden publicar, responder o reaccionar allí. Sus coordinadores lo moderan y pueden fijar publicaciones. Los visitantes y los miembros que no se han unido ven una vista previa corta de solo lectura cuando el capítulo permite la vista de invitado (Vista de invitado encendida y el capítulo marcado en Admin, Capítulos), y si no, una nota para unirse. Cada publicación, respuesta, reacción y edición en el muro de un capítulo queda en el registro de auditoría. Apagado: la página del capítulo enlaza a su Sala como antes, y quien puede publicar en la Sala sigue pudiendo hacerlo. Empieza apagado."
+    },
+    "code_of_conduct": {
+      "label": "Aceptación del Collective Kindness Code",
+      "description": "Todo miembro con sesión iniciada, nuevo o existente, que no haya aceptado el Collective Kindness Code vigente (el Código de Conducta del IFC) debe leerlo primero: lo que sí y lo que no, una casilla para marcar (“He leído The Collective Kindness Code y acepto cumplirlo”) y un botón Acepto. Hasta que acepte, solo puede leer el Kindness Code y las políticas, abrir Ajustes y Ayuda, o cerrar sesión. El Kindness Code también está en /code-of-conduct, enlazado en el pie de página y en Ayuda. Cambiar la versión del Kindness Code pide a todos que lo acepten de nuevo. Admin, Flujo de bienvenida muestra cuántos aceptaron cada versión y el embudo de bienvenida (solo cifras). Apagado: no se pide a nadie. Empieza apagado."
+    },
+    "profile_required": {
+      "label": "Perfil obligatorio",
+      "description": "No se pueden omitir las partes importantes de la configuración del perfil: una foto, el nombre y dónde vives, tus roles y una biografía breve (la imagen de portada sigue siendo opcional). Los miembros, nuevos o existentes, a los que les falte alguna de ellas deben completarla antes de usar la comunidad (después de aceptar el Kindness Code, si está activado). Completarlas en la página del perfil también cuenta. Admin, Flujo de bienvenida cuenta los miembros con el perfil completo. Apagado: se puede omitir cualquier paso, como antes. Empieza apagado."
+    },
+    "bug_report_v2": {
+      "label": "Reportar un error: categorías y archivos",
+      "description": "El formulario de Reportar un error pregunta qué tipo de problema es (Algo no funciona, Se ve mal, Va muy lento, No puedo entrar / cuenta, Mensajes y notificaciones, Otro) y cuánto estorba (Poco, Molesta, Me bloquea), y acepta hasta cinco capturas y archivos (imágenes, PDF, archivos de texto y de registro, videos cortos; 10 MB cada uno), visibles solo para quien reporta y el equipo. El equipo clasifica cada reporte en la página de Comentarios: Confirmado, Duplicado (enlazado al original), No es un error o Spam, cada uno en el registro de auditoría. Cuando un reporte se marca como Arreglado, quien lo envió recibe una notificación. Necesita Reportar un error activado. Apagado: el formulario sencillo, como antes. Empieza apagado."
+    },
+    "feature_suggestions": {
+      "label": "Sugerir una función",
+      "description": "Un botón Sugerir una función en el menú y en Ayuda abre el tablero de ideas: los miembros publican una idea (qué parte de la comunidad, qué y por qué, hasta cinco capturas y archivos), ven las ideas de todos y votan las de otros miembros (no las propias). El equipo fija el estado de cada idea (Nueva, En revisión, Planificada, En construcción, Hecha, No planificada) o la marca como duplicada o spam en la página de Comentarios, cada cambio en el registro de auditoría; el autor recibe aviso cuando se planifica y cuando sale. Apagado: el tablero y el botón se ocultan. Empieza apagado."
+    },
+    "beta_builder_scorecard": {
+      "label": "Puntos Beta Builder",
+      "description": "Los miembros ganan puntos Beta Builder solo por comentarios que el equipo revisó: un reporte de error confirmado (10; +15 si los bloquea; +5 por el reporte original, los duplicados no suman; +3 cuando el equipo marca pasos o captura útiles), una idea que el equipo planifica (10) y lanza (+20), y +1 por cada voto de otros miembros en una idea revisada (10 como máximo por idea). Hasta 50 puntos al día. Cada punto es una entrada del registro que se puede revertir; cambiar una revisión quita sus puntos. Niveles: Beta Tester (25), Beta Builder (100), Founding Builder (250), cada uno con insignia y ventajas; Beta Builder y Founding Builder también ganan tiempo de membresía gratis, que espera tu aprobación en Admin, Beta Builders, y nunca cambia la facturación por sí solo. Los miembros ven su tarjeta en Ajustes y pueden salir de la lista pública Top Builders. Tú ves los puntos de todos, los ajustas con un motivo y apruebas o rechazas el tiempo gratis; todo queda en el registro de auditoría. Empieza apagado."
+    },
+    "front_door_v2": {
+      "label": "Puerta de entrada v2 (de la tarjeta al perfil)",
+      "description": "Necesita Onboarding activado. Cada tarjeta muestra la foto de perfil del miembro cuando ya se ha unido; si no, la foto de la tarjeta; si no, sus iniciales. Activado, una solicitud de la tarjeta de registro del sitio web que trae foto, una bio corta o pronombres los muestra en Admin › Miembros › Onboarding (la foto es privada: solo la ven los Super Admins). La tarjeta también muestra lo que el sitio web guardó, leído en vivo de su base de datos: la aceptación (Términos, Privacidad y The Collective Kindness Code) y cuándo, qué políticas abrió, escuchó, leyó hasta el final y confirmó, el lugar elegido de la lista de ciudades, sus otros roles y sus pronombres. Cuando invitas a esa persona y se une, su perfil empieza con lo de la tarjeta: la foto pasa a ser su foto de perfil (solo si aún no tiene una), y la bio y los pronombres se usan solo donde los suyos están vacíos, junto con el nombre, el lugar y el rol que ya da la tarjeta. La configuración del perfil se salta los pasos ya respondidos. Quitar una tarjeta también borra su foto. Desactivado, las tarjetas y los nuevos miembros funcionan como antes. Empieza desactivado."
+    },
+    "admin_card_v2": {
+      "label": "Rediseño de la tarjeta de invitación",
+      "description": "Necesita Onboarding activado. Activado, la lista de solicitudes en Admin › Miembros › Onboarding pasa a ser una lista compacta: una fila por persona con su estado y un contador de onboarding (x de 8). Haz clic en una fila para abrir la tarjeta completa en un panel lateral (en el teléfono se abre en el mismo sitio), con las pestañas Perfil, Actividad de correo y Acuerdos. El menú de tres puntos añade Archivar, Reenviar un correo e Invitar en bloque; cada acción queda en el registro de auditoría, y Invitar en bloque y Reenviar piden confirmación. Cada tarjeta muestra quién recomendó a la persona (o que llegó directamente) y el canal por el que llegó, si se conoce. Cada tarjeta tiene su propio enlace (?card=) que solo el Super Admin puede abrir. Desactivado, la tarjeta queda exactamente como antes. Empieza desactivado."
+    },
+    "email_tracking": {
+      "label": "Seguimiento de correos (tarjetas de registro)",
+      "description": "Necesita Onboarding activado. Activado, cada tarjeta de solicitud en Admin › Miembros › Onboarding muestra una fila de sobres pequeños, uno por cada correo de la serie de registro (del 0 al 7, luego A, B y C), con un color según lo que pasó: enviado, entregado, abierto, con clic o rebotado. Haz clic o toca un sobre para ver cuándo se envió, se entregó y se abrió, y qué enlaces se pulsaron. Brevo lo informa al servicio de datos mediante un webhook; su token secreto va en el encabezado Authorization, nunca en la dirección. Los miembros no ven nada. Apple Mail puede contar aperturas automáticamente, así que los clics son la señal fiable. Desactivado, la fila se oculta y el webhook responde 404. Empieza desactivado."
+    },
+    "invite_only_join": {
+      "label": "Unirse solo con invitación",
+      "description": "Necesita Onboarding activado. Activado, la tarjeta de registro del sitio web es la única entrada: apruebas una solicitud pulsando Invitar en Admin › Miembros › Onboarding, y solo una persona con una invitación vigente para su correo puede crear una cuenta en la página Únete (código por correo, Google, Facebook o Apple). A los demás se les pide solicitar una invitación en theindiefilmcollective.org. Los miembros actuales entran como antes, y las cuentas que creas en Admin no se ven afectadas. Cada nueva solicitud también aparece en las notificaciones de cada Super Admin. Desactivado, decide Unirse abierto, como antes. Empieza desactivado."
+    },
+    "collective_plus": {
+      "label": "Niveles Collective+",
+      "description": "La membresía sigue siendo gratis. Activado, los niveles de pago pasan a ser las opciones Collective+: Emerging (antes Emerging Storyteller), Talent, Creator (antes Filmmaker) y Talent & Creator, y Talent y Creator se separan: ninguno incluye al otro. Emerging es la base de ambos; Studio sigue incluyéndolo todo. Talent & Creator es una sola cuenta y un solo perfil: el nivel del miembro más un extra de Talent o Creator, por un tiempo fijo o sin fin, que solo un Super Admin da o quita (cada uno queda en el registro de auditoría). Desactivado, cada comprobación de nivel funciona como antes (cada nivel incluye los de abajo). Empieza desactivado."
+    },
+    "beta_points": {
+      "label": "Puntos Beta (reglas 2027)",
+      "description": "Necesita los puntos Beta Builder activados. Cambia el marcador a los puntos Beta 2027 aprobados: se ganan probando, nunca con la actividad de la comunidad. Un error confirmado da 5, 10 o 20 según el nivel que fija el equipo (menor, mayor, crítico o de seguridad), +3 por pasos claros, una captura o un video; un duplicado da 1; una idea aceptada da 5 y +5 cuando se lanza. Los multiplicadores suben los puntos de prueba, nunca los meses, y solo cuenta el mayor: ×2 en el dispositivo de la fase, ×2 durante un bug bash que anuncies, ×2 en la versión candidata, ×1.5 por probar cada semana de la fase. Publicaciones, comentarios, eventos y votos pasan a ser puntos de comunidad (solo reconocimiento). El Super Admin fija las fechas de las fases y los bug bashes a través del servicio de datos, todo en el registro de auditoría; su página en Admin llega con las herramientas del Super Admin. Mientras está activado no se dan los niveles ni los meses gratis anteriores; las recompensas 2027 llegan después. Empieza desactivado."
+    },
+    "guided_tour": {
+      "label": "Recorrido guiado",
+      "description": "Después de los pasos de bienvenida, un breve recorrido en pantalla lleva a cada miembro nuevo por la comunidad parada por parada: el inicio, los miembros, Espacios y eventos, mensajes, los botones Reportar un error y Sugerir una función, los puntos Beta Builder (si están activados), y Ayuda y Ajustes. Cada parada resalta la parte de la página de la que trata, con Siguiente, Atrás y Saltar y puntos de progreso. Empieza sola una vez, se puede saltar, sigue donde el miembro lo dejó y se puede repetir desde Ayuda. Los miembros pueden desactivarlo en Ajustes (Mostrar el recorrido guiado). Admin, Flujo de bienvenida cuenta quién lo terminó. Empieza apagado."
+    },
+    "link_hints": {
+      "label": "Descripciones de enlaces",
+      "description": "Una breve descripción de adónde lleva cada enlace del menú principal: en computadoras al señalar el enlace o llegar a él con el teclado; en teléfonos y tabletas al mantenerlo pulsado. Los lectores de pantalla la leen con el enlace. Los miembros pueden desactivarla en Ajustes (Mostrar descripciones de enlaces). Empieza apagado."
+    },
+    "account_hibernation": {
+      "label": "Poner en reposo las cuentas inactivas",
+      "description": "Los miembros sin actividad durante 60 días pasan a reposo: ocultos del directorio, la búsqueda de personas, los perfiles y Top Builders para todos menos el equipo. No se borra nada. Cada miembro recibe un aviso y un correo 7 días antes, y nadie pasa a reposo sin ese aviso. Iniciar sesión de nuevo reactiva la cuenta al instante. Los moderadores y el Super Admin nunca pasan a reposo. Admin, Reposo muestra los totales y permite al Super Admin eximir o reactivar a un miembro (queda en la auditoría). Empieza desactivado."
     }
   },
   "spaceModules": {
@@ -2270,6 +2329,7 @@
     },
     "email": "Correo",
     "role": "Rol",
+    "roles": "Roles",
     "place": "Ubicación",
     "work": "Trabajo",
     "why": "Se une para",
@@ -2299,7 +2359,84 @@
     "removeLabel": "Eliminar el registro de {{name}}",
     "removeAsk": "¿Eliminar para siempre el registro de {{name}}? Se borran sus respuestas y el enlace de invitación deja de funcionar.",
     "removeYes": "Sí, eliminar",
-    "removeKeep": "Conservarlo"
+    "removeKeep": "Conservarlo",
+    "agreement": "Aceptación",
+    "agreedV2": "Aceptó los Términos, la Privacidad y The Collective Kindness Code · {{when}}",
+    "agreedV2Words": "Su casilla: “Tengo 18 años o más, y he leído y acepto los Términos del servicio, la Política de privacidad y The Collective Kindness Code.”",
+    "agreedV1": "Aceptó recibir una invitación en el lanzamiento · {{when}}",
+    "agreedV1Words": "Tarjeta anterior: “Recibe tu invitación cuando lancemos.” No incluía los Términos, la Política de privacidad ni el Kindness Code.",
+    "agreementNoTime": "hora no registrada",
+    "agreementNone": "No hay aceptación registrada",
+    "agreementUnknown": "No se pudo consultar el registro del sitio web desde aquí.",
+    "policies": "Políticas leídas",
+    "doc": {
+      "terms-of-service": "Términos del servicio",
+      "privacy-policy": "Política de privacidad",
+      "code-of-conduct": "The Collective Kindness Code"
+    },
+    "step": {
+      "opened": "Abierta",
+      "listen_started": "Empezó a escucharla",
+      "listened": "Escuchada",
+      "reached_end": "Leída hasta el final",
+      "confirmed": "Confirmó “La he leído”",
+      "none": "No la abrió"
+    },
+    "mail": {
+      "emails": "Correos",
+      "emailsLabel": "Correos de registro de {{name}}",
+      "divider": "Se envían cuando pasa algo",
+      "name": {
+        "0": "Confirmación de registro",
+        "1": "Bienvenida a casa",
+        "2": "Tu puerta de entrada",
+        "3": "Encuentra a tu gente",
+        "4": "Cómo ganar tu año",
+        "5": "Muéstranos tu trabajo",
+        "6": "Una nota de Joseph",
+        "7": "Empiezan las pruebas beta",
+        "A": "Ganaste puntos",
+        "B": "Subiste de nivel",
+        "C": "Te echamos de menos"
+      },
+      "when": {
+        "0": "Se envía al registrarse",
+        "1": "Se envía con la invitación",
+        "2": "Correo del día 2",
+        "3": "Correo del día 4",
+        "4": "Correo del día 7",
+        "5": "Correo del día 12",
+        "6": "Correo del día 21",
+        "7": "Se envía el 1 de enero de 2027",
+        "A": "Se envía cuando gana puntos",
+        "B": "Se envía cuando sube de nivel",
+        "C": "Se envía cuando lleva un tiempo sin venir"
+      },
+      "status": {
+        "bounced": "Rebotado",
+        "clicked": "Con clic",
+        "opened": "Abierto",
+        "delivered": "Entregado",
+        "sent": "Enviado",
+        "scheduled": "Programado, aún no enviado",
+        "none": "No enviado"
+      },
+      "button": "Correo {{id}}, {{name}}: {{status}}",
+      "sent": "Enviado",
+      "delivered": "Entregado",
+      "opened": "Abierto",
+      "clicked": "Clic",
+      "bounced": "Rebotado",
+      "complained": "Marcado como spam",
+      "unsubscribed": "Se dio de baja",
+      "opens_one": "Una vez · {{when}}",
+      "opens_other": "{{count}} veces · la última {{when}}",
+      "times_one": "{{when}}",
+      "times_other": "{{count}} veces · la última {{when}}",
+      "link": "un enlace",
+      "nothing": "Aún no hay nada registrado para este correo.",
+      "note": "Apple Mail puede contar aperturas automáticamente; los clics son la señal fiable."
+    }
   },
   "FrontSite": {
     "title": "Secciones del sitio público",
@@ -2457,5 +2594,156 @@
     "notSentCounts": "{{failed}} rechazados, {{waiting}} intentos aún en espera, {{notConfigured}} sin remitente configurado",
     "howCounted": "Cómo se cuentan",
     "countingSince": "Contando desde el {{day}}."
+  },
+  "InvitationCard": {
+    "status": {
+      "not_sent": "No enviado",
+      "not_set_up": "Sin configurar",
+      "scheduled": "Programado para el {{date}}",
+      "sent": "Enviado",
+      "untracked": "Enviado el {{date}}, sin seguimiento",
+      "delivered": "Entregado",
+      "opened": "Abierto (registrado)",
+      "clicked": "Enlace pulsado (registrado)",
+      "bounced": "Rebotado",
+      "complained": "Marcado como spam"
+    },
+    "statusShort": {
+      "not_sent": "No enviado",
+      "not_set_up": "Sin configurar",
+      "scheduled": "Programado",
+      "sent": "Enviado",
+      "untracked": "Enviado",
+      "delivered": "Entregado",
+      "opened": "Abierto",
+      "clicked": "Enlace pulsado",
+      "bounced": "Rebotado",
+      "complained": "Spam"
+    },
+    "emailButton": "Correo {{id}}, {{name}}: {{status}}",
+    "emailsFor": "{{group}} de {{name}}",
+    "sequence": {
+      "onboarding": "Correos de bienvenida",
+      "additional": "Correos adicionales"
+    },
+    "timeline": {
+      "sent": "Enviado",
+      "delivered": "Entregado",
+      "opened": "Abierto",
+      "opens_one": "1 apertura · {{when}}",
+      "opens_other": "{{count}} aperturas · última {{when}}",
+      "clicked": "Enlace pulsado",
+      "aLink": "un enlace",
+      "bounced": "Rebotado",
+      "complained": "Marcado como spam",
+      "unsubscribed": "Se dio de baja"
+    },
+    "nothingYet": "Aún no hay nada registrado para este correo.",
+    "notSetUpNote": "Este correo aún no está escrito ni configurado para enviarse.",
+    "untrackedNote": "Este correo se envió antes de activar el seguimiento de correos, o mientras está desactivado, así que no hay datos de entrega.",
+    "openOutside": "Abierta desde un enlace. Esta tarjeta no está en la lista de abajo (otro filtro, archivada o más abajo).",
+    "timesNote": "Horas en {{zone}}. Registrado por el servicio de correo: las aperturas y los clics pueden venir de la protección de privacidad o de analizadores de enlaces, así que no prueban que una persona lo leyera.",
+    "trackingOff": "El seguimiento de correos está desactivado, así que no hay actividad que mostrar.",
+    "tile": {
+      "agreement": "Acuerdo",
+      "onboarding": "Bienvenida",
+      "engagement": "Interacción"
+    },
+    "agreement": {
+      "accepted": "Aceptado",
+      "update_required": "Requiere actualización",
+      "pending": "Pendiente",
+      "unknown": "No se pudo comprobar"
+    },
+    "engagement": {
+      "failed": "Entrega fallida",
+      "clicked": "Enlace pulsado",
+      "opened": "Abierto",
+      "delivered": "Entregado",
+      "sent": "Enviado",
+      "none": "Aún sin enviar"
+    },
+    "progress": "{{done}} de {{total}}",
+    "tab": {
+      "profile": "Perfil",
+      "emails": "Actividad de correo",
+      "agreements": "Acuerdos"
+    },
+    "tabsLabel": "Detalles de {{name}}",
+    "agreements": {
+      "latest": "Último acuerdo",
+      "version": "Versión",
+      "accepted": "Aceptado",
+      "serverTime": "hora del servidor del sitio web",
+      "words": "Casilla marcada",
+      "latestOnly": "Solo se guarda la última aceptación. Las anteriores aún no se guardan.",
+      "deviceTime": "Las horas de los pasos de las políticas vienen del dispositivo de la persona."
+    },
+    "portfolio": "Ver portafolio",
+    "referredBy": "Recomendado por",
+    "referredByName": "Recomendado por {{name}}",
+    "referralUnknown": "Código de recomendación (no reconocido)",
+    "cameDirectly": "Llegó directamente",
+    "via": "vía {{source}}",
+    "viaCampaign": "vía {{source}} · campaña: {{campaign}}",
+    "signedUp": "Se registró",
+    "invited": "Invitado",
+    "joined": "Se unió",
+    "archivedOn": "Archivado",
+    "more": "Más acciones para {{name}}",
+    "close": "Cerrar la tarjeta de {{name}}",
+    "viewRecord": "Ver ficha completa",
+    "resend": "Reenviar el correo de invitación",
+    "archive": "Archivar",
+    "unarchive": "Desarchivar",
+    "removeRequest": "Eliminar solicitud…",
+    "removeWhy": "Esto borra la tarjeta de solicitud para siempre, con su foto y su historial de correos.",
+    "cancel": "Cancelar",
+    "resendAsk": "¿Reenviar el correo de invitación a {{name}}?",
+    "resendWhy_one": "Ahora saldrá {{count}} correo, con el mismo enlace de acceso.",
+    "resendWhy_other": "Ahora saldrán {{count}} correos, con el mismo enlace de acceso.",
+    "resendYes_one": "Enviar {{count}} correo",
+    "resendYes_other": "Enviar {{count}} correos",
+    "done": {
+      "invited": "Invitación enviada a {{name}}.",
+      "removed": "Eliminada.",
+      "archived": "Archivada.",
+      "unarchived": "De vuelta en la lista.",
+      "resent": "Correo de invitación reenviado a {{name}}."
+    },
+    "filters": "Filtrar solicitudes",
+    "filter": {
+      "all": "Todas",
+      "new": "Nuevas",
+      "invited": "Invitadas",
+      "joined": "Se unieron",
+      "attention": "Requieren atención",
+      "referred": "Recomendadas",
+      "archived": "Archivadas"
+    },
+    "search": "Buscar nombre o correo",
+    "view": "Vista",
+    "viewAs": {
+      "compact": "Compacta",
+      "cards": "Tarjetas"
+    },
+    "pick": "Elegir a {{name}} para invitar en bloque",
+    "picked_one": "{{count}} elegida",
+    "picked_other": "{{count}} elegidas",
+    "bulkBar": "Acciones en bloque",
+    "bulkInvite": "Invitar en bloque",
+    "clearPicked": "Quitar selección",
+    "bulkTooMany": "Elige como máximo {{max}} a la vez.",
+    "bulkAsk_one": "¿Invitar a {{count}} persona?",
+    "bulkAsk_other": "¿Invitar a {{count}} personas?",
+    "bulkWhy_one": "Ahora saldrá {{count}} correo de invitación, uno por persona. Se omiten las solicitudes ya unidas o archivadas.",
+    "bulkWhy_other": "Ahora saldrán {{count}} correos de invitación, uno por persona. Se omiten las solicitudes ya unidas o archivadas.",
+    "bulkYes_one": "Enviar {{count}} invitación",
+    "bulkYes_other": "Enviar {{count}} invitaciones",
+    "bulkDone": "Invitaciones enviadas: {{sent}}. Sin enviar: {{skipped}}.",
+    "empty": "Ninguna solicitud coincide.",
+    "panelLabel": "Tarjeta de {{name}}",
+    "showMore_one": "Mostrar {{count}} más",
+    "showMore_other": "Mostrar {{count}} más"
   }
 }

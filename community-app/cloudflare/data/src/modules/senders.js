@@ -48,16 +48,20 @@ import { anyone, superAdmin } from '../policies.js';
 import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { moduleOn } from '../modules.js';
+import { runEmailRetention, emailTrackingOn } from './emailTracking.js';
 import { demoOn } from '../profiles.js';
 import { btrim, chars } from '../rules/profile.js';
 import { serviceModuleReady } from './services.js';
 import { runUpkeep, issueMemberInviteToken } from './operations.js';
 import { runGuideJobs, issueGuideUnsubscribe } from './guides.js';
 import { intakeCard } from './onboarding.js';
+import { onboardingAudit, publicCard, missingColumn } from './onboardingShared.js';
 import { outreachRoutes } from './outreach.js';
 import { syncFrontSiteSignups } from './frontSiteSync.js';
 import { recordPendingInviteRequests } from './inviteRequestCredit.js';
 import { runGreenRoomsBackfill } from './greenRooms.js';
+import { runParticipationSync } from './builder.js';
+import { runHibernation } from './hibernation.js';
 import { runMediaBackup, checkMediaBackup } from './mediaBackup.js';
 import { runListingArchive } from './listings.js';
 import { runChapterRoles } from './chapterRoles.js';
@@ -330,6 +334,11 @@ const en = {
     change: (url) => `To change tier or cancel before then, open Manage billing: ${url}`,
     thanks: 'Thanks for trying it. I hope it’s been useful.',
   },
+  hibernation: {
+    subject: 'Your account will be hidden in 7 days',
+    soon: (days, when) => `You haven’t used the community in a while. In ${days} days${when ? `, on ${when},` : ''} your account will be hibernated: hidden from the directory, search and profile pages. Nothing is deleted.`,
+    back: (url) => `To keep it visible, just sign in: ${url}. Signing in at any time, even later, brings it back at once.`,
+  },
   payment: {
     subject: 'Your membership payment didn’t go through',
     didnt: 'Your latest membership payment didn’t go through. Stripe will try the card again on its own.',
@@ -421,6 +430,11 @@ const es = {
     ends: (tier, when) => `Tu prueba gratuita de ${tier} termina${when ? ` el ${when}` : ' en 3 días'}. Después, se cobrará cada mes el precio de ${tier} a la tarjeta que agregaste, y para ti no cambia nada.`,
     change: (url) => `Para cambiar de nivel o cancelar antes, abre Administrar facturación: ${url}`,
     thanks: 'Gracias por probarlo. Espero que te haya sido útil.',
+  },
+  hibernation: {
+    subject: 'Tu cuenta se ocultará en 7 días',
+    soon: (days, when) => `Hace tiempo que no usas la comunidad. En ${days} días${when ? `, el ${when},` : ''} tu cuenta pasará a estar en reposo: oculta del directorio, de la búsqueda y de los perfiles. No se borra nada.`,
+    back: (url) => `Para que siga visible, solo inicia sesión: ${url}. Iniciar sesión en cualquier momento, incluso después, la recupera al instante.`,
   },
   payment: {
     subject: 'El pago de tu membresía no se completó',
@@ -514,6 +528,11 @@ const fr = {
     change: (url) => `Pour changer de formule ou annuler d’ici là, ouvrez Gérer la facturation : ${url}`,
     thanks: 'Merci de l’avoir essayé. J’espère qu’il vous a été utile.',
   },
+  hibernation: {
+    subject: 'Votre compte sera masqué dans 7 jours',
+    soon: (days, when) => `Vous n’avez pas utilisé la communauté depuis un moment. Dans ${days} jours${when ? `, le ${when},` : ''} votre compte sera mis en veille : masqué de l’annuaire, de la recherche et des pages de profil. Rien n’est supprimé.`,
+    back: (url) => `Pour qu’il reste visible, connectez-vous simplement : ${url}. Vous connecter à tout moment, même plus tard, le réactive aussitôt.`,
+  },
   payment: {
     subject: 'Le paiement de votre abonnement n’a pas abouti',
     didnt: 'Le dernier paiement de votre abonnement n’a pas abouti. Stripe réessaiera automatiquement la carte.',
@@ -606,6 +625,11 @@ const pt = {
     change: (url) => `Para mudar de plano ou cancelar antes disso, abra Gerenciar cobrança: ${url}`,
     thanks: 'Obrigado por experimentar. Espero que tenha sido útil.',
   },
+  hibernation: {
+    subject: 'Sua conta será ocultada em 7 dias',
+    soon: (days, when) => `Faz tempo que você não usa a comunidade. Em ${days} dias${when ? `, em ${when},` : ''} sua conta entrará em hibernação: oculta do diretório, da busca e das páginas de perfil. Nada é apagado.`,
+    back: (url) => `Para mantê-la visível, basta entrar: ${url}. Entrar a qualquer momento, mesmo depois, a traz de volta na hora.`,
+  },
   payment: {
     subject: 'O pagamento da sua assinatura não foi concluído',
     didnt: 'O último pagamento da sua assinatura não foi concluído. A Stripe vai tentar cobrar o cartão de novo automaticamente.',
@@ -644,7 +668,7 @@ function emailWords(lang) {
 
 // ---- The site's emails: supabase/functions/_shared/email.ts (the templates and renderEmail), copied as it is ----
 const EMAIL_TEMPLATES = ['lab_received', 'lab_info_requested', 'lab_approved', 'lab_declined'];
-const MEMBERSHIP_EMAIL_TEMPLATES = ['trial_ending', 'payment_failed'];
+const MEMBERSHIP_EMAIL_TEMPLATES = ['trial_ending', 'payment_failed', 'hibernation_warning'];
 const OPERATIONS_EMAIL_TEMPLATES = ['member_invite', 'bug_report', 'support_person', 'health_alert'];
 const COMMUNITY_EMAIL_TEMPLATES = ['weekly_digest'];
 const GUIDE_EMAIL_TEMPLATES = ['guide_welcome', 'guide_checkin', 'guide_note'];
@@ -655,6 +679,7 @@ const TEMPLATE_NAMES = {
   lab_declined: 'Declined',
   trial_ending: 'Trial ending',
   payment_failed: 'Payment failed',
+  hibernation_warning: 'Account hibernation warning',
   member_invite: 'Member invite',
   bug_report: 'Bug report',
   support_person: 'Support: a member wants a person',
@@ -786,6 +811,11 @@ function paragraphs(template, data, siteUrl, w) {
       return {
         subject: w.payment.subject,
         body: [hi, { text: w.payment.didnt }, { text: w.payment.keep(longDate(data.graceUntil, w.locale), billing) }, { text: w.payment.after }],
+      };
+    case 'hibernation_warning':
+      return {
+        subject: w.hibernation.subject,
+        body: [hi, { text: w.hibernation.soon(data.days ?? 7, longDate(data.on, w.locale)) }, { text: w.hibernation.back(`${trimSlash(siteUrl)}/sign-in`) }],
       };
     case 'lab_received':
       return data.again
@@ -1798,24 +1828,138 @@ async function onboardingLinkFor(env, signup, fresh) {
   if (c.status === 'joined') throw new Refusal('They have already joined.');
   if (fresh || c.invite_token === null || c.invite_expires_at === null || c.invite_expires_at < later(DAY)) {
     const token = crypto.randomUUID().replace(/-/g, '') + crypto.randomUUID().replace(/-/g, '');
-    await env.DB.prepare('update onboarding_signups set invite_token = ?2, invite_expires_at = ?3, updated_at = ?4 where id = ?1').bind(c.id, token, later(30 * DAY), nowIso()).run();
-    c = await env.DB.prepare('select * from onboarding_signups where id = ?1').bind(signup).first();
+    const expires = later(30 * DAY);
+    await env.DB.prepare('update onboarding_signups set invite_token = ?2, invite_expires_at = ?3, updated_at = ?4 where id = ?1').bind(c.id, token, expires, nowIso()).run();
+    // The new token and expiry are known here, so the card isn't read again (review M1).
+    c = { ...c, invite_token: token, invite_expires_at: expires };
   }
-  return { token: c.invite_token, expiresAt: c.invite_expires_at, email: c.email, firstName: c.first_name, lastName: c.last_name };
+  return { token: c.invite_token, expiresAt: c.invite_expires_at, email: c.email, firstName: c.first_name, lastName: c.last_name, inviteCount: c.invite_count ?? 0 };
 }
 
-/** POST /admin/onboarding/link: public.onboarding_invite_link ({ signup, fresh }), the Super Admin's "copy link". */
+/** POST /admin/onboarding/link: public.onboarding_invite_link ({ signup, fresh }), the Super Admin's "copy link". Audited
+ *  (B4: copy_link, the card's id only). The answer stays as before; inviteCount is internal and not sent. */
 async function onboardingInviteLinkRoute({ env, actor, request }) {
   const { signup = null, fresh = false } = await readJson(request);
   if (!isSuperAdmin(actor)) return fail('permission denied for function onboarding_invite_link');
   if (typeof signup !== 'string' || !UUID.test(signup)) return fail(`invalid input syntax for type uuid: "${signup ?? ''}"`);
-  try { return json(await onboardingLinkFor(env, signup, fresh === true)); } catch (e) { if (e instanceof Refusal) return fail(e.message); throw e; }
+  let l;
+  try { l = await onboardingLinkFor(env, signup, fresh === true); } catch (e) { if (e instanceof Refusal) return fail(e.message); throw e; }
+  await onboardingAudit(env, actor.id, 'copy_link', signup, { fresh: fresh === true }).run();
+  const { inviteCount, ...link } = l;
+  return json(link);
 }
 
 /**
- * The onboarding-invite function, POST /admin/onboarding/invite { signupId, fresh? }: Brevo's room today, the card's join
- * link, the invite email through Brevo, and only once Brevo took it the card marked invited (public.mark_onboarding_invited)
- * and the email counted. Answers { ok, signup } or { error } with the function's own words and statuses.
+ * The onboarding-invite function's work for one card: Brevo's room today, the card's join link, the invite email through
+ * Brevo, and only once Brevo took it the card marked invited (public.mark_onboarding_invited), the email counted and (B4)
+ * an audit line written in the same batch. Answers { status, body } with the function's own words and statuses.
+ * POST /admin/onboarding/invite, and admin_card_v2's Resend and Bulk invite (invitationCard.js), all come through here.
+ * audit: 'invite' (invite, or invite_again when the card was invited before), 'resend', or null (Bulk invite writes one
+ * line for the whole run). detail: extra ids or counts for the line, never an address.
+ */
+/** The invite's card answer: B1's public columns, and admin_card_v2's own columns only while it (and Onboarding) is on. */
+function cardForScreens(row) {
+  if (!row) return null;
+  const { admin_card_v2_, archived_at, signup_source, signup_campaign, send_claimed_at, ...rest } = row;
+  const out = publicCard(signupRow(rest));
+  return admin_card_v2_ === 1 ? { ...out, archived_at: archived_at ?? null } : out;
+}
+
+/** What every invite needs and is the same for all of them: Brevo's room today, the v2 layout and its signature, tracking. */
+export async function inviteSettings(env) {
+  const room = await brevoRoom(env);
+  const v2 = await emailTemplateV2On(env);
+  return { room, v2, signature: v2 ? await emailSignature(env) : null, tracking: await emailTrackingOn(env) };
+}
+
+/** Review M2: one card's send slot, every SEND_SLOT_MS at most, claimed before an email goes out. */
+export const SEND_SLOT_MS = 10 * 60e3;
+
+/**
+ * Claims the card's send slot with one conditional update: not joined, not archived, (for Resend) invited, and no send in
+ * the last 10 minutes. Answers { claim } (the slot's time, to give back on failure), { claim: null } before migration 0064
+ * (today's behaviour, no slot), or { refuse: { status, body } } with why.
+ */
+async function claimSendSlot(env, signupId, { requireInvited = false } = {}) {
+  const now = nowIso();
+  let r;
+  try {
+    r = await env.DB.prepare(`update onboarding_signups set send_claimed_at = ?2 where id = ?1 and status <> 'joined'
+      and archived_at is null and (?4 = 0 or status = 'invited') and (send_claimed_at is null or send_claimed_at <= ?3)`)
+      .bind(signupId, now, new Date(Date.now() - SEND_SLOT_MS).toISOString(), requireInvited ? 1 : 0).run();
+  } catch (e) {
+    if (missingColumn(e)) {
+      if (requireInvited) return { refuse: { status: 409, body: { error: 'Resending isn’t ready yet (its database update hasn’t run).' } } };
+      return { claim: null };
+    }
+    throw e;
+  }
+  if (r.meta.changes) return { claim: now };
+  const c = await env.DB.prepare('select status, archived_at from onboarding_signups where id = ?1').bind(signupId).first();
+  if (!c) return { refuse: { status: 400, body: { error: 'That sign-up isn\'t there any more.' } } };
+  if (c.status === 'joined') return { refuse: { status: 400, body: { error: 'They have already joined.' } } };
+  if (c.archived_at) return { refuse: { status: 409, body: { error: 'That card is archived. Unarchive it first.', code: 'archived' } } };
+  if (requireInvited && c.status !== 'invited') return { refuse: { status: 409, body: { error: 'Only an invited card can be resent.', code: 'not_invited' } } };
+  return { refuse: { status: 429, body: { error: 'An email just went to this person. Try again in a few minutes.', code: 'rate_limited' } } };
+}
+
+async function releaseSendSlot(env, signupId, claim) {
+  if (!claim) return;
+  await env.DB.prepare('update onboarding_signups set send_claimed_at = null where id = ?1 and send_claimed_at = ?2').bind(signupId, claim).run();
+}
+
+export async function inviteCard(env, actor, signupId, fresh, { audit = 'invite', detail = {}, settings = null, requireInvited = false, answerCard = true } = {}) {
+  // Bulk invite reads the shared settings once and passes them in (review M1); one invite reads them here, as before.
+  const s = settings ?? await inviteSettings(env);
+  const brevoFull = s.room <= 0;
+  if (brevoFull && !fallbackReady(env)) return { status: 429, body: { error: 'Today’s 300 emails through Brevo are used up. Try again tomorrow.' } };
+  const slot = await claimSendSlot(env, signupId, { requireInvited });
+  if (slot.refuse) return slot.refuse;
+  const res = await sendInvite(env, actor, signupId, fresh, { audit, detail, s, brevoFull, answerCard });
+  if (res.status !== 200) await releaseSendSlot(env, signupId, slot.claim);
+  return res;
+}
+
+async function sendInvite(env, actor, signupId, fresh, { audit, detail, s, brevoFull, answerCard }) {
+  let l;
+  try { l = await onboardingLinkFor(env, signupId, fresh); } catch (e) {
+    if (e instanceof Refusal) return { status: 400, body: { error: e.message || 'That invite couldn’t be made.' } };
+    throw e;
+  }
+  const url = inviteLink(env.APP_ORIGIN, String(l.token ?? ''));
+  if (!url || !l.email) return { status: 500, body: { error: 'The site’s address isn’t set, so the link can’t be made.' } };
+  const cfg = brevoConfig(env);
+  if (!cfg && !fallbackReady(env)) return { status: 503, body: { error: 'Brevo isn’t connected yet (its keys go in the data service’s settings in the Cloudflare dashboard). Copy the invite link and send it yourself for now.' } };
+  // An invite the person asked for: transactional, so a fallback may take it when Brevo can't (src/email.js).
+  const invite = renderInviteEmail(String(l.firstName ?? ''), url, { v2: s.v2, siteUrl: siteUrl(env), signature: s.signature });
+  const sent = await sendTransactionalEmail(env, { kind: 'onboarding-invite', to: { email: l.email, name: String(l.firstName ?? '') || null },
+    // email_tracking: the invite is email 1 of the onboarding series; its tag lets Brevo's webhook say what happened to it.
+    subject: invite.subject, html: invite.html, text: invite.text, tags: ['newsletter-confirm', ...(s.tracking ? ['series-1'] : [])] }, { skipBrevo: !cfg || brevoFull });
+  if (sent.outcome !== 'sent') {
+    console.error(`onboarding-invite: the invite wasn't sent. ${sent.error}`);
+    return { status: 502, body: { error: 'Brevo didn’t take the email. Try again in a moment, or copy the invite link.' } };
+  }
+  const now = nowIso();
+  const what = audit === 'invite' ? (l.inviteCount > 0 ? 'invite_again' : 'invite') : audit;
+  const [marked] = await env.DB.batch([
+    env.DB.prepare(`update onboarding_signups set status = case when status = 'joined' then status else 'invited' end,
+      invited_at = ?2, invited_by = ?3, invite_count = invite_count + 1, updated_at = ?2 where id = ?1`).bind(signupId, now, actor.id),
+    // Counts against Brevo's daily room, so only an invite Brevo sent.
+    ...(sent.provider === 'brevo' ? [env.DB.prepare('insert into newsletter_daily (day, invites) values (?1, 1) on conflict (day) do update set invites = newsletter_daily.invites + 1').bind(nyToday())] : []),
+    ...(what ? [onboardingAudit(env, actor.id, what, signupId, { fresh: fresh === true, ...detail })] : []),
+  ]);
+  if (!marked.meta.changes) return { status: 500, body: { error: 'The email went out, but the card couldn’t be marked invited.' } };
+  if (sent.provider === 'brevo') s.room -= 1;
+  if (!answerCard) return { status: 200, body: { ok: true } };
+  // B1: the card as the screens may see it, never its token (L1: nor admin_card_v2's columns while it is off).
+  const row = await env.DB.prepare(`select *, ((select enabled from community_modules where id = 'admin_card_v2')
+    * (select enabled from community_modules where id = 'onboarding')) as admin_card_v2_ from onboarding_signups where id = ?1`).bind(signupId).first();
+  return { status: 200, body: { ok: true, signup: cardForScreens(row) } };
+}
+
+/**
+ * The onboarding-invite function, POST /admin/onboarding/invite { signupId, fresh? }: see inviteCard. Answers { ok, signup }
+ * or { error } with the function's own words and statuses.
  */
 async function onboardingInvite({ env, actor, request }) {
   if (!actor.signedIn) return json({ error: 'Sign in first.' }, 401);
@@ -1824,35 +1968,8 @@ async function onboardingInvite({ env, actor, request }) {
   const signupId = String(body?.signupId ?? '');
   if (!UUID.test(signupId)) return json({ error: 'That sign-up can’t be found.' }, 400);
   if (!isSuperAdmin(actor)) return json({ error: 'Only the Super Admin can send invites.' }, 403);
-  const brevoFull = (await brevoRoom(env)) <= 0;
-  if (brevoFull && !fallbackReady(env)) return json({ error: 'Today’s 300 emails through Brevo are used up. Try again tomorrow.' }, 429);
-  let l;
-  try { l = await onboardingLinkFor(env, signupId, body.fresh === true); } catch (e) {
-    if (e instanceof Refusal) return json({ error: e.message || 'That invite couldn’t be made.' }, 400);
-    throw e;
-  }
-  const url = inviteLink(env.APP_ORIGIN, String(l.token ?? ''));
-  if (!url || !l.email) return json({ error: 'The site’s address isn’t set, so the link can’t be made.' }, 500);
-  const cfg = brevoConfig(env);
-  if (!cfg && !fallbackReady(env)) return json({ error: 'Brevo isn’t connected yet (its keys go in the data service’s settings in the Cloudflare dashboard). Copy the invite link and send it yourself for now.' }, 503);
-  // An invite the person asked for: transactional, so a fallback may take it when Brevo can't (src/email.js).
-  const v2 = await emailTemplateV2On(env);
-  const invite = renderInviteEmail(String(l.firstName ?? ''), url, { v2, siteUrl: siteUrl(env), signature: v2 ? await emailSignature(env) : null });
-  const sent = await sendTransactionalEmail(env, { kind: 'onboarding-invite', to: { email: l.email, name: String(l.firstName ?? '') || null },
-    subject: invite.subject, html: invite.html, text: invite.text, tags: ['newsletter-confirm'] }, { skipBrevo: !cfg || brevoFull });
-  if (sent.outcome !== 'sent') {
-    console.error(`onboarding-invite: the invite wasn't sent. ${sent.error}`);
-    return json({ error: 'Brevo didn’t take the email. Try again in a moment, or copy the invite link.' }, 502);
-  }
-  const now = nowIso();
-  const [marked] = await env.DB.batch([
-    env.DB.prepare(`update onboarding_signups set status = case when status = 'joined' then status else 'invited' end,
-      invited_at = ?2, invited_by = ?3, invite_count = invite_count + 1, updated_at = ?2 where id = ?1`).bind(signupId, now, actor.id),
-    // Counts against Brevo's daily room, so only an invite Brevo sent.
-    ...(sent.provider === 'brevo' ? [env.DB.prepare('insert into newsletter_daily (day, invites) values (?1, 1) on conflict (day) do update set invites = newsletter_daily.invites + 1').bind(nyToday())] : []),
-  ]);
-  if (!marked.meta.changes) return json({ error: 'The email went out, but the card couldn’t be marked invited.' }, 500);
-  return json({ ok: true, signup: signupRow(await env.DB.prepare('select * from onboarding_signups where id = ?1').bind(signupId).first()) });
+  const r = await inviteCard(env, actor, signupId, body.fresh === true);
+  return json(r.body, r.status);
 }
 
 // _shared/turnstile.ts, for the "onboarding" action.
@@ -2000,7 +2117,10 @@ export const JOBS = {
   // later ticks if one call does not finish it); media-backup-check: one email when it is more than 26 hours old.
   // green-rooms: greenRooms.js runGreenRoomsBackfill, the referrals not yet in their inviter's Green Room (switch green_rooms).
   '*/10 * * * *': ['send-newsletter', 'community-guide', 'front-site-signups', 'backup-check', 'media-backup', 'media-backup-check', 'green-rooms'],
-  '0 9 * * *': ['daily-upkeep', 'listing-archive', 'chapter-roles', 'chapter-meetups'],
+  // builder-participation: builder.js runParticipationSync, Beta Builder participation points (switch beta_builder_scorecard).
+  // account-hibernation: hibernation.js runHibernation, warn then hibernate inactive accounts (switch account_hibernation).
+  // email-retention: emailTracking.js runEmailRetention, email events older than 12 months go (switch email_tracking).
+  '0 9 * * *': ['daily-upkeep', 'listing-archive', 'chapter-roles', 'chapter-meetups', 'builder-participation', 'account-hibernation', 'email-retention'],
   '37 7 * * *': ['backup-dispatch'],
 };
 /** DAILY_UPKEEP: 'on' (or 'cloudflare', the scheduler's word) runs the daily job from its cron; anything else is off. */
@@ -2012,6 +2132,7 @@ const RUNNERS = {
   'send-newsletter': (env) => runNewsletter(env),
   'community-guide': (env) => runGuideJobs(env),
   'daily-upkeep': (env, at) => runDaily(env, at),
+  'email-retention': (env, at) => runEmailRetention(env, at),
   // The front-site copies, then any card with an invite code not yet counted for its inviter (invite_request_credit).
   'front-site-signups': async (env) => { const r = await syncFrontSiteSignups(env); await recordPendingInviteRequests(env).catch((e) => console.error('invite requests:', e?.message ?? e)); return r; },
   'listing-archive': (env, at) => runListingArchive(env, at),
@@ -2023,6 +2144,10 @@ const RUNNERS = {
   'media-backup-check': (env, at) => checkMediaBackup(env, at, { queueEmailStatement }),
   // Does nothing while the switch is off; answers counts only.
   'green-rooms': async (env) => json(await runGreenRoomsBackfill(env)),
+  // Does nothing while the switch is off; answers counts only.
+  'builder-participation': async (env, at) => { const r = await runParticipationSync(env, at); return json(r.body, r.status); },
+  // Does nothing while the switch is off; answers counts only.
+  'account-hibernation': async (env, at) => { const r = await runHibernation(env, at); return json(r.body, r.status); },
 };
 
 /**

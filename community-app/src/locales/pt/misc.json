@@ -46,7 +46,12 @@
       "messages": "Mensagens",
       "live": "Ao vivo",
       "legal_policies": "Políticas legais",
-      "report_bug": "Relatar um erro"
+      "report_bug": "Relatar um erro",
+      "feature_suggestions": "Sugerir um recurso",
+      "beta_builder_scorecard": "Pontos Beta Builder",
+      "guided_tour": "Tour guiado",
+      "link_hints": "Descrições dos links",
+      "account_hibernation": "Hibernação de contas"
     }
   }
 }

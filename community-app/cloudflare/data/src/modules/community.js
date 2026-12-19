@@ -2,6 +2,7 @@
 // to Cloudflare (the resource library is in resources.js; event RSVPs and registration live with the events routes).
 // Each route stands in for the Supabase function, row rule or trigger named next to it
 // (20261113120000_community_features.sql, 20261117152000_module_switches.sql and later changes), with the same words.
+import { hideHibernatedSql } from './hibernation.js';
 import { anyone, member, ownsOrSuperAdmin, superAdminPasses } from '../policies.js';
 import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
@@ -12,6 +13,7 @@ import { Problems, btrim, chars } from '../rules/profile.js';
 import { detectLang } from '../rules/content.js';
 import { viewerOf, canModerateSpace, looksAfterSpace, readablePostSql, readablePosts, seePost, hydratePosts, byIds } from '../posts.js';
 import { chapterWriteRefusal } from './chapters.js';
+import { tierMeets, ruleAllows } from './collectivePlus.js';
 
 export const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 export const run = async (fn) => {
@@ -45,7 +47,7 @@ async function accessOf(env, who, module) {
   const rule = parse((await env.DB.prepare('select rule from module_access where module_id = ?1').bind(module).first())?.rule);
   if (!rule) return 'full';
   const tier = who?.id ? await effectiveTierOf(env, who.id, who.tier, who.viewAs) : 'community';
-  const allowed = rule.kind === 'min' ? tierRank(tier) >= tierRank(rule.tier) : (Array.isArray(rule.tiers) ? rule.tiers : []).includes(tier);
+  const allowed = await ruleAllows(env, who?.viewAs ? null : who?.id ?? null, tier, rule);
   if (allowed) return 'full';
   return rule.below === 'view' ? 'view' : 'locked';
 }
@@ -54,7 +56,7 @@ export const moduleAccessFor = (env, v, module) => accessOf(env, v.signedIn ? { 
 /** private.meets_tier */
 export async function meetsTier(env, v, needed) {
   if (!needed || v.superAdmin) return true;
-  return tierRank(await effectiveTier(env, v)) >= tierRank(needed);
+  return tierMeets(env, v.viewAs ? null : v.id, await effectiveTier(env, v), needed);
 }
 
 /** private.module_open: the switch is on, or the person is a moderator or the Super Admin. */
@@ -160,8 +162,9 @@ async function search({ env, actor, url }) {
     result.posts = hits.slice(0, lim).map(({ p }) => ({ id: p.id, kind: p.kind, title: p.title, body: left(p.body, 200), spaceId: p.space_id, authorId: p.author_id, createdAt: p.created_at }));
   }
   if (v.signedIn) {
+    const awake = await hideHibernatedSql(env, actor, 'profiles');
     const { results } = await env.DB.prepare(`select id, handle, display_name, avatar from profiles
-      where deleted_at is null and (trashed_at is null or id = ?1) and (coalesce(is_demo, 0) = 0 or ?2 = 1)
+      where deleted_at is null and (trashed_at is null or id = ?1) and (coalesce(is_demo, 0) = 0 or ?2 = 1)${awake}
         and (display_name like ?3 escape '\\' or handle like ?3 escape '\\')
       order by (display_name like ?4) desc, display_name collate nocase limit ?5`).bind(v.id, v.demo ? 1 : 0, like, `${term}%`, lim).all();
     result.members = results.map((p) => ({ id: p.id, handle: p.handle, displayName: p.display_name, avatar: parse(p.avatar) }));
@@ -303,7 +306,7 @@ const profileForListing = (env, id) => env.DB.prepare('select id, is_ai, trashed
 async function canSearchTalent(env, v) {
   if (!v.signedIn) return false;
   if (v.staff) return true;
-  return (await moduleAccessFor(env, v, 'talent')) !== 'locked' && tierRank(await effectiveTier(env, v)) >= tierRank('filmmaker');
+  return (await moduleAccessFor(env, v, 'talent')) !== 'locked' && (await tierMeets(env, v.viewAs ? null : v.id, await effectiveTier(env, v), 'filmmaker'));
 }
 
 /** public.my_talent_access */

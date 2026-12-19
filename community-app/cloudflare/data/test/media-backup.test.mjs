@@ -181,6 +181,8 @@ test('config: only production binds the backup bucket, next to its own media buc
   assert.deepEqual(cfg.env.production.r2_buckets, [
     { binding: 'MEDIA', bucket_name: 'ifc-media-prod' },
     { binding: 'MEDIA_BACKUP', bucket_name: 'ifc-media-backup' },
+    // The website's sign-up photos (front_door_v2, test/front-door-v2.test.mjs), production only too.
+    { binding: 'FRONT_PHOTOS', bucket_name: 'ifc-front-signup-photos' },
   ]);
   for (const [name, env] of Object.entries({ dev: cfg, ...cfg.env })) {
     if (name === 'production') continue;

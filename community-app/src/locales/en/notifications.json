@@ -87,6 +87,8 @@
       "producer": "{{who}} made you the Producer of a crew.",
       "other": "There’s news from one of your crews."
     },
+    "memberRequest": "{{name}} asked for an invite. Review it in Admin › Members.",
+    "memberRequests": "{{count}} new requests to join. Review them in Admin › Members.",
     "chapterJoined": "You’ve joined {{chapter}}. Switch or leave anytime.",
     "chapterCallProducer": "Your chapter is looking for a Chapter Producer — step in?",
     "chapterCallOthers": "Your chapter now has Events, Outreach and Challenge Producer roles open — step in?",
@@ -101,6 +103,19 @@
     "greenRoomAdded": "You’re in {{name}}’s Green Room. {{name}} invited you to the Collective, so you’ve been added to their Green Room. You can leave any time.",
     "greenRoomRequest": "{{who}} asked to join your Green Room.",
     "greenRoomAccepted": "{{who}} let you into their Green Room.",
-    "greenRoomDeclined": "{{who}} declined your request to join their Green Room."
+    "greenRoomDeclined": "{{who}} declined your request to join their Green Room.",
+    "feedbackBugFixed": "Your bug report was marked fixed. Thank you!",
+    "feedbackIdeaPlanned": "Your idea is planned.",
+    "feedbackIdeaDone": "Your idea has shipped. Thank you!",
+    "builderPoints": "You earned Beta Builder points. Thank you!",
+    "builderLevel": {
+      "beta_tester": "You’re now a Beta Tester!",
+      "beta_builder": "You’re now a Beta Builder!",
+      "founding_builder": "You’re now a Founding Builder!"
+    },
+    "builderRewardApproved": "Your free membership time was approved.",
+    "builderRewardDeclined": "Your free membership time wasn’t approved this time.",
+    "hibernationWarning_one": "Your account will be hidden in {{count}} day unless you sign in. Nothing is deleted.",
+    "hibernationWarning_other": "Your account will be hidden in {{count}} days unless you sign in. Nothing is deleted."
   }
 }

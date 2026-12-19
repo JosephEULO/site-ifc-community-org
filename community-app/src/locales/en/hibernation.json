@@ -1,0 +1,25 @@
+{
+  "Admin": {
+    "notYours": "Only the Super Admin can see this.",
+    "intro": "Members with no activity for {{days}} days are hidden from the directory, search, profile pages and Top Builders. They’re warned {{warn}} days before, and signing in wakes them. Moderators and the Super Admin are never hibernated. Every change is in the Audit log.",
+    "countsLabel": "Hibernation counts",
+    "counts": {
+      "hibernated": "Hibernated",
+      "warned": "Warned",
+      "exempt": "Exempt"
+    },
+    "headings": {
+      "hibernated": "Hibernated",
+      "warned": "Warned, not yet hibernated",
+      "exempt": "Exempt"
+    },
+    "none": "Nobody here.",
+    "reason": "Reason (required to exempt)",
+    "exempt": "Exempt",
+    "unexempt": "Stop exempting",
+    "wake": "Wake",
+    "exemptFor": "Exempt {{name}} from hibernation",
+    "unexemptFor": "Stop exempting {{name}}",
+    "wakeFor": "Wake {{name}}"
+  }
+}

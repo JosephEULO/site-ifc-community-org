@@ -197,6 +197,37 @@ export async function uploadProjectLookbook(file: File): Promise<WriteResult<{ p
   return { ok: true, value: { path, name: file.name.slice(0, 120) } };
 }
 
+/**
+ * A file on a bug report or an idea (switches bug_report_v2 and feature_suggestions): a PDF, a text or log file, or a
+ * short MP4, MOV or WebM clip, up to 10 MB, into the private feedback-files bucket at {member}/{file}.{ext}. The media
+ * Worker checks the bytes are what the name says and asks the data service.
+ */
+export async function uploadFeedbackFileToMedia(file: File, ext: string): Promise<WriteResult<{ bucket: 'feedback-files'; path: string; name: string; mime: string; size: number }>> {
+  const cfg = cloudflareMediaConfig();
+  if (!cfg) return fail(new NotOnCloudflareYet('feedback file uploads').message);
+  const session = await mediaSession();
+  if (!session) return fail(t('feedback:Attach.signIn'));
+  const path = `${session.userId}/${newFileId()}.${ext}`;
+  let res: Response;
+  try {
+    res = await fetch(`${cfg.mediaUrl}/file`, {
+      method: 'POST',
+      headers: { ...viewAsHeaders(), Authorization: `Bearer ${session.token}`, 'X-Upload-Bucket': 'feedback-files', 'X-Upload-Path': path, 'Content-Type': file.type || 'application/octet-stream' },
+      body: file,
+    });
+  } catch {
+    return fail(t('feedback:Attach.failed', { name: file.name, why: t('core:Upload.unfinished') }));
+  }
+  if (!res.ok) {
+    const body = (await res.json().catch(() => null)) as { error?: string } | null;
+    return fail(t('feedback:Attach.failed', { name: file.name, why: body?.error ?? t('core:Upload.unfinished') }));
+  }
+  return { ok: true, value: { bucket: 'feedback-files', path, name: file.name.slice(0, 160), mime: file.type, size: file.size } };
+}
+
+/** A short-lived link to a bug report's or an idea's file, for its uploader and the team (the data service decides). */
+export const feedbackFileLink = (bucket: 'post-images' | 'feedback-files', path: string, name?: string): Promise<string | null> => signMediaFile(bucket, path, 300, name || undefined);
+
 /** A short-lived download link to a project's lookbook, for whoever may see the project (the data service decides). */
 export const projectLookbookLink = (path: string, name?: string): Promise<string | null> => signMediaFile('project-files', path, 300, name || undefined);
 

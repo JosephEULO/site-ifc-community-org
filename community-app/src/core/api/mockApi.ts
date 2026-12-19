@@ -198,6 +198,8 @@ export async function getSpace(claimed: Viewer, slug: string): Promise<SpaceDeta
 
 import { directoryStatsMin, locationPlace, withDirectory } from '../directory/mockDirectoryStore';
 import { withFounding } from '../foundingMember/mockFoundingStore';
+// Beta Builder participation in the preview (switch beta_builder_scorecard): only called inside functions, so the import cycle is safe.
+import { builderParticipated } from '../builder/mockBuilder';
 
 export interface MemberFilters {
   query?: string;
@@ -732,6 +734,7 @@ export function createPost(claimed: Viewer, input: NewPost): Promise<WriteResult
   };
   post.tags = syncTags(post, undefined, viewer.member.id, body);
   postStore.add(post);
+  builderParticipated(viewer.member.id, 'post', post.id);
   return delay({ ok: true, value: post });
 }
 
@@ -748,6 +751,7 @@ export function addComment(claimed: Viewer, postId: string, body: string): Promi
   withComment.tags = syncTags(withComment, comment.id, viewer.member.id, text);
   postStore.replace(withComment);
   notifyReply(withComment, comment);
+  if (post.authorId !== viewer.member.id) builderParticipated(viewer.member.id, 'helping', comment.id);
   return delay({ ok: true, value: comment });
 }
 
@@ -2669,6 +2673,8 @@ export function saveOnboardingStep<S extends OnboardingStep>(claimed: Viewer, st
   if (!member) return delay({ ok: false, errors: ['Sign in to set up your profile.'] });
   const o = { ...onboardingOf(member.id) };
   if (data === null) {
+    // Required profile (profile_required): the photo, name and place, roles and bio can't be skipped while it's on.
+    if (adminStore.isModuleOn('profile_required') && step !== 'cover') return delay({ ok: false, errors: ['This step is required to join the community. Fill it in to continue.'] });
     if (!o.done.includes(step)) o.skipped = [...o.skipped.filter((s) => s !== step), step];
   } else {
     let next: Member = member;

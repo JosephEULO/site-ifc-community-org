@@ -9,6 +9,8 @@
 // select, since a D1 binding can't be made read only.
 import { moduleOn } from '../modules.js';
 import { cleanReferralCode } from './inviteFrontSignup.js';
+import { alertJoinRequests } from './inviteOnlyJoin.js';
+import { cardExtras, frontDoorOn } from './frontDoorV2.js';
 
 const WHY = ['find_collaborators', 'cast_or_crew', 'learn_and_grow', 'get_work_seen', 'find_paid_work', 'come_to_events'];
 const EMAIL = /^[a-z0-9._%+'-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/;
@@ -76,31 +78,44 @@ export async function syncFrontSiteSignups(env) {
   const state = await env.DB.prepare('select last_front_id from front_site_sync where id = 1').first();
   let after = Number(state?.last_front_id ?? 0);
   let copied = 0, skipped = 0;
+  const fresh = []; // the cards copied this run, for the Super Admins' notifications (invite_only_join)
   // The front site's referral_code column (its migration 0003) is read once it exists there; before that, cards come without.
   const cols = (await front.prepare("select name from pragma_table_info('onboarding_signups')").all()).results.map((r) => r.name);
   const withCode = cols.includes('referral_code');
+  // front_door_v2: the card's photo key, bio and pronouns (the website's newer columns), each read only once it exists
+  // there and only while the switch is on; cardExtras keeps a value only when it meets the rules, else null.
+  const v2 = await frontDoorOn(env);
+  const extraCols = v2 ? ['photo_key', 'bio', 'pronouns'].filter((c) => cols.includes(c)) : [];
   for (let page = 0; page < MAX_PAGES; page++) {
     const { results } = await front.prepare(
       `select id, email, first_name, last_name, role, role_other, country, country_name, state, city, place_label, work_link,
-              why_joining, created_at, consent, unsubscribed_at${withCode ? ', referral_code' : ''}
+              why_joining, created_at, consent, unsubscribed_at${withCode ? ', referral_code' : ''}${extraCols.map((c) => ', ' + c).join('')}
          from onboarding_signups where id > ?1 order by id limit ?2`
     ).bind(after, PAGE).all();
     if (!results.length) break;
     const last = results[results.length - 1].id;
-    const cards = results.map((r) => (r.unsubscribed_at || !String(r.consent ?? '').trim() ? null : mapFrontCard(r, labels)));
+    const cards = results.map((r) => {
+      if (r.unsubscribed_at || !String(r.consent ?? '').trim()) return null;
+      const c = mapFrontCard(r, labels);
+      return c && v2 ? { ...c, ...cardExtras(r) } : c;
+    });
     skipped += cards.filter((c) => !c).length;
+    // Off, the three v2 columns are not named at all: a Worker deployed before migration 0062 has none of them.
     const stmts = cards.filter(Boolean).map((c) => env.DB.prepare(
       `insert into onboarding_signups (id, email, first_name, last_name, role, role_other, country, state, city, work_link,
-         why_joining, created_at, updated_at, referral_code)
-       values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?12, ?13) on conflict (email) do nothing`
+         why_joining, created_at, updated_at, referral_code${v2 ? ', photo_key, bio, pronouns' : ''})
+       values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?12, ?13${v2 ? ', ?14, ?15, ?16' : ''}) on conflict (email) do nothing`
     ).bind(crypto.randomUUID(), c.email, c.first_name, c.last_name, c.role, c.role_other, c.country, c.state, c.city,
-      c.work_link, c.why_joining, c.created_at, c.referral_code ?? null));
+      c.work_link, c.why_joining, c.created_at, c.referral_code ?? null, ...(v2 ? [c.photo_key ?? null, c.bio ?? null, c.pronouns ?? null] : [])));
     // The place read so far moves on with the copies, in one all-or-nothing batch: a failed page is read again next run.
     stmts.push(env.DB.prepare('update front_site_sync set last_front_id = ?1 where id = 1').bind(last));
     const out = await env.DB.batch(stmts);
     copied += out.slice(0, -1).reduce((n, r) => n + (r.meta?.changes ?? 0), 0);
+    const kept = cards.filter(Boolean);
+    fresh.push(...kept.filter((_, i) => (out[i]?.meta?.changes ?? 0) > 0));
     after = last;
     if (results.length < PAGE) break;
   }
+  await alertJoinRequests(env, fresh);
   return { status: 200, body: { copied, skipped } };
 }

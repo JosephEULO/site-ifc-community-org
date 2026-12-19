@@ -5,6 +5,7 @@
 // guard_event_approval, check_rich_text, set_lang, clear_translations, check_rsvp, after_rsvp_change, after_event_change
 // (promote_waitlist and notify_event: the waitlist_spot and event_update notices), module_insert_guard, audit_content and
 // note_audit_change (the first audit line of an update carries what changed).
+import { hideHibernatedSql } from './hibernation.js';
 import { anyone, member } from '../policies.js';
 import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
@@ -14,6 +15,7 @@ import { viewerOf, canModerateSpace, looksAfterSpace, byIds } from '../posts.js'
 import { moduleOn } from '../modules.js';
 import { pushForNotificationStatements } from '../push.js';
 import { chapterWriteRefusal } from './chapters.js';
+import { ruleAllows, heldTiers, heldMeets, ladderMeets } from './collectivePlus.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -54,7 +56,7 @@ async function eventsAccess(env, v, tier) {
   if (v.superAdmin) return 'full';
   const rule = parse((await env.DB.prepare("select rule from module_access where module_id = 'events'").first())?.rule);
   if (!rule) return 'full';
-  const allowed = rule.kind === 'min' ? TIERS.indexOf(tier) >= TIERS.indexOf(rule.tier) : (Array.isArray(rule.tiers) ? rule.tiers : []).includes(tier);
+  const allowed = await ruleAllows(env, v.signedIn && !v.viewAs ? v.id : null, tier, rule);
   if (allowed) return 'full';
   return rule.below === 'view' ? 'view' : 'locked';
 }
@@ -63,6 +65,7 @@ async function eventsAccess(env, v, tier) {
 async function contextOf(env, actor) {
   const v = await viewerOf(env, actor);
   const tier = await effectiveTier(env, v);
+  const held = await heldTiers(env, v.signedIn && !v.viewAs ? v.id : null, tier);
   const [eventsOn, challenges, access, mine, challengeEvents] = await Promise.all([
     moduleOn(env, 'events'),
     env.DB.prepare("select enabled from community_modules where id = 'challenges'").first(),
@@ -71,7 +74,7 @@ async function contextOf(env, actor) {
     env.DB.prepare('select kickoff_event_id as a, screening_event_id as b from challenges').all(),
   ]);
   return {
-    v, tier, eventsOn, access,
+    v, tier, held, eventsOn, access,
     challengesOn: (challenges?.enabled ?? 0) === 1, // private.challenges_on: off unless its row says on
     memberOf: new Set(mine.results.map((r) => r.space_id)),
     challengeEvents: new Set(challengeEvents.results.flatMap((r) => [r.a, r.b]).filter(Boolean)),
@@ -91,7 +94,7 @@ async function loadSpaces(env, ctx, events) {
   for (const r of off) ctx.spaceEventsOff.add(r.space_id);
 }
 
-const meetsTier = (ctx, needed) => !needed || ctx.v.superAdmin || TIERS.indexOf(ctx.tier) >= TIERS.indexOf(needed);
+const meetsTier = (ctx, needed) => !needed || ctx.v.superAdmin || (ctx.held ? heldMeets(ctx.held, needed) : ladderMeets(ctx.tier, needed));
 
 /** private.can_participate_in_space (a trashed Space has no visibility, so nobody takes part). */
 function canParticipate(ctx, space) {
@@ -526,11 +529,13 @@ async function attendance({ env, actor, params }) {
   const { v } = ctx;
   const e = await seeEvent(env, ctx, params.id);
   if (!e) return json(null);
+  // Hibernated members (switch account_hibernation) are left out of the faces shown; the counts still include them.
+  const awake = await hideHibernatedSql(env, actor, 'p');
   const [counts, mine, first] = await Promise.all([
     env.DB.prepare('select status, count(*) as n from event_rsvps where event_id = ?1 group by status').bind(e.id).all(),
     v.signedIn ? env.DB.prepare('select status from event_rsvps where event_id = ?1 and profile_id = ?2').bind(e.id, v.id).first() : null,
     v.signedIn ? env.DB.prepare(`select p.id, p.handle, p.display_name, p.avatar, p.is_demo, p.trashed_at from event_rsvps r join profiles p on p.id = r.profile_id
-      where r.event_id = ?1 and r.status = 'going' order by r.created_at limit 6`).bind(e.id).all() : { results: [] },
+      where r.event_id = ?1 and r.status = 'going'${awake} order by r.created_at limit 6`).bind(e.id).all() : { results: [] },
   ]);
   const n = (s) => counts.results.find((c) => c.status === s)?.n ?? 0;
   return json({

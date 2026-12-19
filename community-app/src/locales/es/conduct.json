@@ -1,0 +1,49 @@
+{
+  "names": {
+    "conduct": "The Collective Kindness Code"
+  },
+  "Gate": {
+    "checking": "Revisando tus pasos de bienvenida"
+  },
+  "Agree": {
+    "eyebrow": "Bienvenido a la comunidad",
+    "title": "Antes de empezar",
+    "intro": "Así es como nos cuidamos unos a otros, en el set y en línea. Léelo, marca la casilla y acepta.",
+    "checkbox": "He leído The Collective Kindness Code y acepto cumplirlo",
+    "tickFirst": "Marca la casilla para aceptar el Kindness Code.",
+    "agree": "Acepto",
+    "saving": "Guardando…",
+    "versionNote": "Kindness Code, versión {{version}}. Si cambia, te pediremos que aceptes la nueva versión."
+  },
+  "Page": {
+    "eyebrow": "Comunidad",
+    "subtitle": "El Código de Conducta del Indie Film Collective",
+    "notYetTitle": "The Collective Kindness Code aún no está publicado",
+    "notYetBody": "Estará aquí pronto.",
+    "backHome": "Volver al inicio",
+    "offNote": "Aún no publicado: solo tú puedes ver esta página mientras el interruptor del Kindness Code está apagado.",
+    "questions": "¿Preguntas sobre el Kindness Code?",
+    "help": "Obtener ayuda",
+    "version": "versión {{version}}"
+  },
+  "Funnel": {
+    "title": "Flujo de bienvenida",
+    "intro": "Hasta dónde han llegado los miembros en los pasos de bienvenida. Solo cifras, nunca nombres. No se cuentan las cuentas de IA ni las eliminadas.",
+    "stepsLabel": "Pasos de bienvenida",
+    "steps": {
+      "signedUp": "Se registraron",
+      "agreedCurrent": "Aceptaron el Kindness Code",
+      "completedProfile": "Completaron su perfil",
+      "finishedTour": "Terminaron el recorrido"
+    },
+    "everyone": "Todas las personas con cuenta",
+    "percent": "{{percent}}% de quienes se registraron",
+    "notCounted": "Aún no se cuenta",
+    "byVersionTitle": "Aceptaciones por versión (actual: {{version}})",
+    "version": "Versión",
+    "members": "Miembros",
+    "current": "(actual)",
+    "noneYet": "Nadie lo ha aceptado todavía.",
+    "unavailable": "Las cifras de bienvenida no están disponibles ahora."
+  }
+}

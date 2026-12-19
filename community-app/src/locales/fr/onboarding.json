@@ -58,7 +58,8 @@
     "notSaved": "Ce n’a pas été enregistré. Réessayez.",
     "stepOf": "Étape {{n}} sur {{total}}",
     "errorsTitle": "Cette étape n’a pas été enregistrée :",
-    "saveContinue": "Enregistrer et continuer"
+    "saveContinue": "Enregistrer et continuer",
+    "required": "Cette étape est obligatoire pour rejoindre la communauté."
   },
   "PictureStep": {
     "change": {

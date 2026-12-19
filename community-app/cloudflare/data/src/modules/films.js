@@ -13,6 +13,7 @@ import { Problems, btrim, chars } from '../rules/profile.js';
 import { viewerOf, byIds } from '../posts.js';
 import { moduleOn } from '../modules.js';
 import { filmDetailsOn, detailsToSave, detailsRow, linkedMembers } from './filmDetails.js';
+import { tierMeets, ruleAllows } from './collectivePlus.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -70,7 +71,7 @@ async function moduleAccessFor(env, v, module, tier) {
   if (isSuperAdmin(v)) return 'full';
   const rule = parse((await env.DB.prepare('select rule from module_access where module_id = ?1').bind(module).first())?.rule);
   if (!rule) return 'full';
-  const allowed = rule.kind === 'min' ? rank(tier) >= rank(rule.tier) : (Array.isArray(rule.tiers) ? rule.tiers : []).includes(tier);
+  const allowed = await ruleAllows(env, v.signedIn && !v.viewAs ? v.id : null, tier, rule);
   if (allowed) return 'full';
   return rule.below === 'view' ? 'view' : 'locked';
 }
@@ -96,7 +97,7 @@ export async function watcher(env, v) {
     rough: (await moduleAccessFor(env, v, 'rough_cuts', tier)) !== 'locked',
     screening: (await moduleAccessFor(env, v, 'screening', tier)) !== 'locked',
     // private.meets_tier('filmmaker')
-    filmmaker: isSuperAdmin(v) || rank(tier) >= rank('filmmaker'),
+    filmmaker: isSuperAdmin(v) || (await tierMeets(env, v.viewAs ? null : v.id, tier, 'filmmaker')),
   };
 }
 

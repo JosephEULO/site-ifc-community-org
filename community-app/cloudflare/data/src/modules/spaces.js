@@ -14,6 +14,7 @@ import { canEditProfile } from './members.js';
 import { pushForNotificationStatements } from '../push.js';
 import { gateOpen } from '../modules.js';
 import { greenRoomHidden } from './greenRooms.js';
+import { tierMeets } from './collectivePlus.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -55,7 +56,7 @@ async function meetsTier(env, v, needed) {
   if (!needed || v.superAdmin) return true;
   const g = await env.DB.prepare('select tier, ends_at from tier_grants where profile_id = ?1').bind(v.id).first();
   const tier = g && (!g.ends_at || g.ends_at > nowIso()) ? g.tier : v.tier ?? 'community';
-  return TIERS.indexOf(tier) >= TIERS.indexOf(needed);
+  return tierMeets(env, v.id, tier, needed);
 }
 
 /** public.space_member_counts: people a viewer may count, demo people only when demo counts are on. */

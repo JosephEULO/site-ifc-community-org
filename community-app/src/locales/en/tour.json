@@ -1,0 +1,87 @@
+{
+  "progress": "Stop {{n}} of {{total}}",
+  "next": "Next",
+  "back": "Back",
+  "skip": "Skip the tour",
+  "done": "Done",
+  "replay": "Replay the tour",
+  "stops": {
+    "welcome": {
+      "title": "Welcome to the Collective",
+      "body": "Here’s a quick look around, one stop at a time. You can skip it now and replay it any time from Help."
+    },
+    "feed": {
+      "title": "The feed",
+      "body": "Posts from members and the Spaces you’re in. Share work in progress, ask for crew, and cheer others on."
+    },
+    "people": {
+      "title": "Find your people",
+      "body": "Browse members by craft and place, connect with them, and see who’s looking for collaborators."
+    },
+    "gather": {
+      "title": "Spaces and events",
+      "body": "Spaces are rooms for a topic or a chapter. Events are screenings, meetups and workshops you can join."
+    },
+    "messages": {
+      "title": "Messages",
+      "body": "Talk one-to-one or in small groups. New messages show here."
+    },
+    "feedback": {
+      "title": "Report a bug, suggest a feature",
+      "body": "Something broken or a great idea? Use Report a bug or Suggest a feature, here in the menu or on Help. Pick what kind it is, say what happened, and add screenshots or files."
+    },
+    "points": {
+      "title": "Beta Builder points",
+      "body": "You earn points when the team confirms your bug report or plans your idea, and when you take part: posts, helping others, events. Reach a level for a badge, perks and months of paid membership.",
+      "link": "See your points"
+    },
+    "help": {
+      "title": "Help and Settings",
+      "body": "Help has answers and the support chat. In Settings you can turn this tour and the link descriptions off. That’s it. Enjoy!"
+    }
+  },
+  "hints": {
+    "feed": "Posts from members and your Spaces.",
+    "lounge": "Casual chat with the whole community.",
+    "discover": "New members, projects and things to join.",
+    "members": "The member directory: search by craft and place.",
+    "actors": "Actors in the community.",
+    "above-the-line": "Writers, directors and producers.",
+    "below-the-line": "Crew: camera, sound, art and more.",
+    "crews": "Independent crews you can join or start.",
+    "connections": "People you’re connected with, and requests.",
+    "talent": "Actors and crew available for work.",
+    "spaces": "Rooms for a topic, a craft or a chapter.",
+    "events": "Screenings, meetups and workshops.",
+    "chapters": "Local chapters near you.",
+    "projects": "Films in the making, and who’s on them.",
+    "casting": "Open casting calls.",
+    "jobs": "Paid crew and production jobs.",
+    "fiscal": "Fiscal sponsorship for your project.",
+    "challenges": "Filmmaking challenges to enter.",
+    "screening": "Watch and discuss members’ films.",
+    "rough-cuts": "Share a rough cut and get notes.",
+    "lab": "The Lab: mentoring and development.",
+    "resources": "Guides, templates and tools.",
+    "messages": "Your conversations.",
+    "saved": "Posts and pages you saved.",
+    "perks": "Discounts and offers for members.",
+    "help": "Answers, the support chat and your reports.",
+    "report-bug": "Tell the team something isn’t working.",
+    "ideas": "Suggest a feature and upvote ideas.",
+    "notifications": "What’s new for you.",
+    "search": "Search people, posts and projects.",
+    "moderation": "Reports to review (team only).",
+    "support": "Support conversations (team only).",
+    "feedback": "Bug reports and ideas to triage (team only).",
+    "admin": "Community settings (admins only)."
+  },
+  "Settings": {
+    "title": "Tour and link descriptions",
+    "description": "The welcome tour and the short descriptions on menu links.",
+    "showTour": "Show the guided tour",
+    "showTourHint": "Turn off to stop the tour from starting. You can replay it from Help.",
+    "showHints": "Show link descriptions",
+    "showHintsHint": "A short line about where each menu link goes, when you point at it or press and hold it."
+  }
+}

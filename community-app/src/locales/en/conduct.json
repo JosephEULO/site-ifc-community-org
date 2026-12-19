@@ -1,0 +1,49 @@
+{
+  "names": {
+    "conduct": "The Collective Kindness Code"
+  },
+  "Gate": {
+    "checking": "Checking your welcome steps"
+  },
+  "Agree": {
+    "eyebrow": "Welcome to the community",
+    "title": "Before you begin",
+    "intro": "This is how we take care of each other, on set and online. Please read it, then tick the box and agree.",
+    "checkbox": "I’ve read The Collective Kindness Code and agree to follow it",
+    "tickFirst": "Tick the box to agree to the Kindness Code.",
+    "agree": "Agree",
+    "saving": "Saving…",
+    "versionNote": "The Kindness Code, version {{version}}. If it changes, you’ll be asked to agree to the new version."
+  },
+  "Page": {
+    "eyebrow": "Community",
+    "subtitle": "The Indie Film Collective Code of Conduct",
+    "notYetTitle": "The Collective Kindness Code isn’t published yet",
+    "notYetBody": "It will be here soon.",
+    "backHome": "Back to home",
+    "offNote": "Not published yet: only you can see this page while the Kindness Code switch is off.",
+    "questions": "Questions about the Kindness Code?",
+    "help": "Get help",
+    "version": "version {{version}}"
+  },
+  "Funnel": {
+    "title": "Welcome flow",
+    "intro": "How far members have come through the welcome steps. Counts only, never names. AI and deleted accounts aren’t counted.",
+    "stepsLabel": "Welcome steps",
+    "steps": {
+      "signedUp": "Signed up",
+      "agreedCurrent": "Agreed to the Kindness Code",
+      "completedProfile": "Completed their profile",
+      "finishedTour": "Finished the tour"
+    },
+    "everyone": "Everyone who has an account",
+    "percent": "{{percent}}% of everyone who signed up",
+    "notCounted": "Not counted yet",
+    "byVersionTitle": "Agreements by version (current: {{version}})",
+    "version": "Version",
+    "members": "Members",
+    "current": "(current)",
+    "noneYet": "Nobody has agreed yet.",
+    "unavailable": "The welcome numbers aren’t available right now."
+  }
+}
