@@ -899,6 +899,10 @@
       "label": "Puerta de entrada v2 (de la tarjeta al perfil)",
       "description": "Necesita Onboarding activado. Cada tarjeta muestra la foto de perfil del miembro cuando ya se ha unido; si no, la foto de la tarjeta; si no, sus iniciales. Activado, una solicitud de la tarjeta de registro del sitio web que trae foto, una bio corta o pronombres los muestra en Admin › Miembros › Onboarding (la foto es privada: solo la ven los Super Admins). La tarjeta también muestra lo que el sitio web guardó, leído en vivo de su base de datos: la aceptación (Términos, Privacidad y The Collective Kindness Code) y cuándo, qué políticas abrió, escuchó, leyó hasta el final y confirmó, el lugar elegido de la lista de ciudades, sus otros roles y sus pronombres. Cuando invitas a esa persona y se une, su perfil empieza con lo de la tarjeta: la foto pasa a ser su foto de perfil (solo si aún no tiene una), y la bio y los pronombres se usan solo donde los suyos están vacíos, junto con el nombre, el lugar y el rol que ya da la tarjeta. La configuración del perfil se salta los pasos ya respondidos. Quitar una tarjeta también borra su foto. Desactivado, las tarjetas y los nuevos miembros funcionan como antes. Empieza desactivado."
     },
+    "admin_card_v2": {
+      "label": "Rediseño de la tarjeta de invitación",
+      "description": "Necesita Onboarding activado. Activado, la lista de solicitudes en Admin › Miembros › Onboarding pasa a ser una lista compacta: una fila por persona con su estado y un contador de onboarding (x de 8). Haz clic en una fila para abrir la tarjeta completa en un panel lateral (en el teléfono se abre en el mismo sitio), con las pestañas Perfil, Actividad de correo y Acuerdos. El menú de tres puntos añade Archivar, Reenviar un correo e Invitar en bloque; cada acción queda en el registro de auditoría, y Invitar en bloque y Reenviar piden confirmación. Cada tarjeta muestra quién recomendó a la persona (o que llegó directamente) y el canal por el que llegó, si se conoce. Cada tarjeta tiene su propio enlace (?card=) que solo el Super Admin puede abrir. Desactivado, la tarjeta queda exactamente como antes. Empieza desactivado."
+    },
     "email_tracking": {
       "label": "Seguimiento de correos (tarjetas de registro)",
       "description": "Necesita Onboarding activado. Activado, cada tarjeta de solicitud en Admin › Miembros › Onboarding muestra una fila de sobres pequeños, uno por cada correo de la serie de registro (del 0 al 7, luego A, B y C), con un color según lo que pasó: enviado, entregado, abierto, con clic o rebotado. Haz clic o toca un sobre para ver cuándo se envió, se entregó y se abrió, y qué enlaces se pulsaron. Brevo lo informa al servicio de datos mediante un webhook; su token secreto va en el encabezado Authorization, nunca en la dirección. Los miembros no ven nada. Apple Mail puede contar aperturas automáticamente, así que los clics son la señal fiable. Desactivado, la fila se oculta y el webhook responde 404. Empieza desactivado."
@@ -2614,5 +2618,156 @@
     "notSentCounts": "{{failed}} rechazados, {{waiting}} intentos aún en espera, {{notConfigured}} sin remitente configurado",
     "howCounted": "Cómo se cuentan",
     "countingSince": "Contando desde el {{day}}."
+  },
+  "InvitationCard": {
+    "status": {
+      "not_sent": "No enviado",
+      "not_set_up": "Sin configurar",
+      "scheduled": "Programado para el {{date}}",
+      "sent": "Enviado",
+      "untracked": "Enviado el {{date}}, sin seguimiento",
+      "delivered": "Entregado",
+      "opened": "Abierto (registrado)",
+      "clicked": "Enlace pulsado (registrado)",
+      "bounced": "Rebotado",
+      "complained": "Marcado como spam"
+    },
+    "statusShort": {
+      "not_sent": "No enviado",
+      "not_set_up": "Sin configurar",
+      "scheduled": "Programado",
+      "sent": "Enviado",
+      "untracked": "Enviado",
+      "delivered": "Entregado",
+      "opened": "Abierto",
+      "clicked": "Enlace pulsado",
+      "bounced": "Rebotado",
+      "complained": "Spam"
+    },
+    "emailButton": "Correo {{id}}, {{name}}: {{status}}",
+    "emailsFor": "{{group}} de {{name}}",
+    "sequence": {
+      "onboarding": "Correos de bienvenida",
+      "additional": "Correos adicionales"
+    },
+    "timeline": {
+      "sent": "Enviado",
+      "delivered": "Entregado",
+      "opened": "Abierto",
+      "opens_one": "1 apertura · {{when}}",
+      "opens_other": "{{count}} aperturas · última {{when}}",
+      "clicked": "Enlace pulsado",
+      "aLink": "un enlace",
+      "bounced": "Rebotado",
+      "complained": "Marcado como spam",
+      "unsubscribed": "Se dio de baja"
+    },
+    "nothingYet": "Aún no hay nada registrado para este correo.",
+    "notSetUpNote": "Este correo aún no está escrito ni configurado para enviarse.",
+    "untrackedNote": "Este correo se envió antes de activar el seguimiento de correos, o mientras está desactivado, así que no hay datos de entrega.",
+    "openOutside": "Abierta desde un enlace. Esta tarjeta no está en la lista de abajo (otro filtro, archivada o más abajo).",
+    "timesNote": "Horas en {{zone}}. Registrado por el servicio de correo: las aperturas y los clics pueden venir de la protección de privacidad o de analizadores de enlaces, así que no prueban que una persona lo leyera.",
+    "trackingOff": "El seguimiento de correos está desactivado, así que no hay actividad que mostrar.",
+    "tile": {
+      "agreement": "Acuerdo",
+      "onboarding": "Bienvenida",
+      "engagement": "Interacción"
+    },
+    "agreement": {
+      "accepted": "Aceptado",
+      "update_required": "Requiere actualización",
+      "pending": "Pendiente",
+      "unknown": "No se pudo comprobar"
+    },
+    "engagement": {
+      "failed": "Entrega fallida",
+      "clicked": "Enlace pulsado",
+      "opened": "Abierto",
+      "delivered": "Entregado",
+      "sent": "Enviado",
+      "none": "Aún sin enviar"
+    },
+    "progress": "{{done}} de {{total}}",
+    "tab": {
+      "profile": "Perfil",
+      "emails": "Actividad de correo",
+      "agreements": "Acuerdos"
+    },
+    "tabsLabel": "Detalles de {{name}}",
+    "agreements": {
+      "latest": "Último acuerdo",
+      "version": "Versión",
+      "accepted": "Aceptado",
+      "serverTime": "hora del servidor del sitio web",
+      "words": "Casilla marcada",
+      "latestOnly": "Solo se guarda la última aceptación. Las anteriores aún no se guardan.",
+      "deviceTime": "Las horas de los pasos de las políticas vienen del dispositivo de la persona."
+    },
+    "portfolio": "Ver portafolio",
+    "referredBy": "Recomendado por",
+    "referredByName": "Recomendado por {{name}}",
+    "referralUnknown": "Código de recomendación (no reconocido)",
+    "cameDirectly": "Llegó directamente",
+    "via": "vía {{source}}",
+    "viaCampaign": "vía {{source}} · campaña: {{campaign}}",
+    "signedUp": "Se registró",
+    "invited": "Invitado",
+    "joined": "Se unió",
+    "archivedOn": "Archivado",
+    "more": "Más acciones para {{name}}",
+    "close": "Cerrar la tarjeta de {{name}}",
+    "viewRecord": "Ver ficha completa",
+    "resend": "Reenviar el correo de invitación",
+    "archive": "Archivar",
+    "unarchive": "Desarchivar",
+    "removeRequest": "Eliminar solicitud…",
+    "removeWhy": "Esto borra la tarjeta de solicitud para siempre, con su foto y su historial de correos.",
+    "cancel": "Cancelar",
+    "resendAsk": "¿Reenviar el correo de invitación a {{name}}?",
+    "resendWhy_one": "Ahora saldrá {{count}} correo, con el mismo enlace de acceso.",
+    "resendWhy_other": "Ahora saldrán {{count}} correos, con el mismo enlace de acceso.",
+    "resendYes_one": "Enviar {{count}} correo",
+    "resendYes_other": "Enviar {{count}} correos",
+    "done": {
+      "invited": "Invitación enviada a {{name}}.",
+      "removed": "Eliminada.",
+      "archived": "Archivada.",
+      "unarchived": "De vuelta en la lista.",
+      "resent": "Correo de invitación reenviado a {{name}}."
+    },
+    "filters": "Filtrar solicitudes",
+    "filter": {
+      "all": "Todas",
+      "new": "Nuevas",
+      "invited": "Invitadas",
+      "joined": "Se unieron",
+      "attention": "Requieren atención",
+      "referred": "Recomendadas",
+      "archived": "Archivadas"
+    },
+    "search": "Buscar nombre o correo",
+    "view": "Vista",
+    "viewAs": {
+      "compact": "Compacta",
+      "cards": "Tarjetas"
+    },
+    "pick": "Elegir a {{name}} para invitar en bloque",
+    "picked_one": "{{count}} elegida",
+    "picked_other": "{{count}} elegidas",
+    "bulkBar": "Acciones en bloque",
+    "bulkInvite": "Invitar en bloque",
+    "clearPicked": "Quitar selección",
+    "bulkTooMany": "Elige como máximo {{max}} a la vez.",
+    "bulkAsk_one": "¿Invitar a {{count}} persona?",
+    "bulkAsk_other": "¿Invitar a {{count}} personas?",
+    "bulkWhy_one": "Ahora saldrá {{count}} correo de invitación, uno por persona. Se omiten las solicitudes ya unidas o archivadas.",
+    "bulkWhy_other": "Ahora saldrán {{count}} correos de invitación, uno por persona. Se omiten las solicitudes ya unidas o archivadas.",
+    "bulkYes_one": "Enviar {{count}} invitación",
+    "bulkYes_other": "Enviar {{count}} invitaciones",
+    "bulkDone": "Invitaciones enviadas: {{sent}}. Sin enviar: {{skipped}}.",
+    "empty": "Ninguna solicitud coincide.",
+    "panelLabel": "Tarjeta de {{name}}",
+    "showMore_one": "Mostrar {{count}} más",
+    "showMore_other": "Mostrar {{count}} más"
   }
 }

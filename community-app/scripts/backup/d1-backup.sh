@@ -7,7 +7,7 @@
 #   1. exports the database with `wrangler d1 export --remote` (export only: no execute, no migrations)
 #   2. checks the export looks like a D1 dump, gzips it and writes SHA256SUMS
 #   3. uploads <db>-YYYY-MM-DDTHHMMZ/ (<db>.sql.gz + SHA256SUMS) to R2 under R2_PREFIX/
-#   4. downloads it again and checks the checksums
+#   4. checks both objects exist in R2 at the uploaded size (head-object), downloads them again and checks the checksums
 #   5. deletes copies under R2_PREFIX/ older than RETENTION_DAYS, judged by the date in the folder name.
 #      Only folders named exactly <db>-YYYY-MM-DDTHHMMZ/ directly under R2_PREFIX/ are ever deleted.
 #
@@ -72,20 +72,55 @@ mkdir -p "$out"
 show_log() { grep -v -i -E 'https?://|signed' "$1" | sed -e 's/[[:cntrl:]]\[[0-9;]*[A-Za-z]//g' || true; }
 
 export AWS_ACCESS_KEY_ID="${R2_ACCESS_KEY_ID:-}" AWS_SECRET_ACCESS_KEY="${R2_SECRET_ACCESS_KEY:-}" AWS_DEFAULT_REGION=auto
-s3=(aws s3 --endpoint-url "https://$CLOUDFLARE_ACCOUNT_ID.r2.cloudflarestorage.com" --only-show-errors)
+# No --only-show-errors: `aws s3 ls` has never accepted it ("Unknown options", OPS-010), and the shared array put it on
+# every listing, which then failed unseen. Commands here use only options every aws CLI v1 and v2 accepts; cp and rm
+# send their progress lines (stdout) to /dev/null and keep their errors (stderr).
+endpoint="https://$CLOUDFLARE_ACCOUNT_ID.r2.cloudflarestorage.com"
+s3=(aws s3 --endpoint-url "$endpoint")
+s3api=(aws s3api --endpoint-url "$endpoint")
+
+# Shows an aws error without the endpoint (it names the account): links become <url>.
+show_err() { sed -E -e 's#https?://[^[:space:]"]*#<url>#g' "$1" >&2 || true; }
+
+# Prints the listing of an R2 path. `aws s3 ls` exits 1 with no output and no error when nothing is under the path
+# (a first run), which is an empty listing. Any other failure (an unknown option, credentials, network) returns 1
+# after printing the error, so callers must run it as `x="$(s3_ls ...)"` (set -e stops the script there).
+s3_ls() {
+  local rc=0
+  "${s3[@]}" ls "$1" > "$work/ls.out" 2> "$work/ls.err" || rc=$?
+  if [ "$rc" -ne 0 ] && ! { [ "$rc" -eq 1 ] && [ ! -s "$work/ls.out" ] && [ ! -s "$work/ls.err" ]; }; then
+    show_err "$work/ls.err"
+    echo "::error::Listing ${1#s3://} in R2 failed (aws exit $rc)" >&2
+    return 1
+  fi
+  cat "$work/ls.out"
+}
+# Copies one file to or from R2; stops the script on any failure.
+s3_cp() {
+  "${s3[@]}" cp "$1" "$2" > /dev/null 2> "$work/cp.err" || {
+    show_err "$work/cp.err"; echo "::error::Copy ${1#s3://} -> ${2#s3://} failed" >&2; exit 1; }
+}
+
+if [ "$DRY_RUN" != "1" ]; then
+  aws_version="$(aws --version 2>&1 | head -1)" || { echo "::error::aws CLI not found" >&2; exit 1; }
+  echo "aws CLI: $aws_version"
+fi
 
 # Already backed up today? A complete copy (the dump and SHA256SUMS) of this database dated today (UTC) means done.
+# A listing that fails stops the run: R2 that can't be listed can't be trusted to take the upload either.
 if [ "$DRY_RUN" != "1" ] && [ "${FORCE:-0}" != "1" ]; then
   today="$(date -u +%Y-%m-%d)"
+  listing="$(s3_ls "s3://$BUCKET/$PREFIX/")"
   while read -r dir; do
     if [[ "$dir" =~ ^$DB-${today}T[0-9]{4}Z/$ ]]; then
-      files="$("${s3[@]}" ls "s3://$BUCKET/$PREFIX/$dir" 2>/dev/null | awk '{ print $NF }' | grep -c -x -E "$DB\.sql\.gz|SHA256SUMS" || true)"
+      inner="$(s3_ls "s3://$BUCKET/$PREFIX/$dir")"
+      files="$(awk '{ print $NF }' <<< "$inner" | grep -c -x -E "$DB\.sql\.gz|SHA256SUMS" || true)"
       if [ "$files" = 2 ]; then
         echo "Today's copy of $DB is already in R2 ($PREFIX/$dir): nothing to do. Set FORCE=1 to take another."
         exit 0
       fi
     fi
-  done < <("${s3[@]}" ls "s3://$BUCKET/$PREFIX/" 2>/dev/null | awk '$1 == "PRE" { print $2 }' || true)
+  done < <(awk '$1 == "PRE" { print $2 }' <<< "$listing")
 fi
 
 echo "1. Exporting $DB (remote, read only)"
@@ -116,26 +151,40 @@ if [ "$DRY_RUN" = "1" ]; then
 fi
 
 echo "3. Uploading to R2 ($BUCKET/$PREFIX/$name/)"
-"${s3[@]}" cp "$out/$DB.sql.gz" "$dest$DB.sql.gz"
-"${s3[@]}" cp "$out/SHA256SUMS" "${dest}SHA256SUMS"
+s3_cp "$out/$DB.sql.gz" "$dest$DB.sql.gz"
+s3_cp "$out/SHA256SUMS" "${dest}SHA256SUMS"
 
 echo "4. Checking the copy in R2"
+# Each object must exist (head-object) at the size uploaded, then both are downloaded again and checksummed.
+verified=0
+for f in "$DB.sql.gz" SHA256SUMS; do
+  want="$(stat -c %s "$out/$f")"
+  got="$("${s3api[@]}" head-object --bucket "$BUCKET" --key "$PREFIX/$name/$f" --query ContentLength --output text \
+        2> "$work/head.err")" || {
+    show_err "$work/head.err"; echo "::error::$PREFIX/$name/$f is missing from R2 after the upload" >&2; exit 1; }
+  [ "$got" = "$want" ] || { echo "::error::$PREFIX/$name/$f in R2 is '$got' bytes, uploaded $want" >&2; exit 1; }
+done
 check="$work/check"
 mkdir -p "$check"
-"${s3[@]}" cp "$dest$DB.sql.gz" "$check/$DB.sql.gz"
-"${s3[@]}" cp "${dest}SHA256SUMS" "$check/SHA256SUMS"
-(cd "$check" && sha256sum -c SHA256SUMS --quiet)
-gzip -t "$check/$DB.sql.gz"
+s3_cp "$dest$DB.sql.gz" "$check/$DB.sql.gz"
+s3_cp "${dest}SHA256SUMS" "$check/SHA256SUMS"
+(cd "$check" && sha256sum -c SHA256SUMS --quiet) || { echo "::error::The copy in R2 fails its checksum" >&2; exit 1; }
+gzip -t "$check/$DB.sql.gz" || { echo "::error::The copy in R2 is not valid gzip" >&2; exit 1; }
+verified=1
+echo "Verified in R2: $DB.sql.gz and SHA256SUMS present, sizes match, checksum ok"
 
 echo "5. Removing copies older than $DAYS days from $PREFIX/"
 cutoff="$(date -u -d "-$DAYS days" +%Y-%m-%d)"
 pattern="^$DB-([0-9]{4}-[0-9]{2}-[0-9]{2})T[0-9]{4}Z/\$"
 removed=0
+listing="$(s3_ls "s3://$BUCKET/$PREFIX/")"
 while read -r dir; do
   if [[ "$dir" =~ $pattern ]] && [[ "${BASH_REMATCH[1]}" < "$cutoff" ]] && [ "$dir" != "$name/" ]; then
-    "${s3[@]}" rm --recursive "s3://$BUCKET/$PREFIX/$dir"
+    "${s3[@]}" rm --recursive "s3://$BUCKET/$PREFIX/$dir" > /dev/null 2> "$work/rm.err" || {
+      show_err "$work/rm.err"; echo "::error::Removing $PREFIX/$dir failed" >&2; exit 1; }
     echo "Removed $PREFIX/$dir"
     removed=$((removed + 1))
   fi
-done < <("${s3[@]}" ls "s3://$BUCKET/$PREFIX/" | awk '$1 == "PRE" { print $2 }')
+done < <(awk '$1 == "PRE" { print $2 }' <<< "$listing")
+[ "$verified" = 1 ] || { echo "::error::The copy was not verified" >&2; exit 1; }
 echo "Done: saved $PREFIX/$name/, removed $removed old copies"

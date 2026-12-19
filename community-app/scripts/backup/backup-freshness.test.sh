@@ -15,8 +15,13 @@ mkdir -p "$t/bin"
 cat > "$t/bin/aws" <<'AWS'
 #!/usr/bin/env bash
 echo "$*" >> "$FAKE_LOG"
-args=(); for a in "$@"; do case "$a" in --endpoint-url|--only-show-errors) ;; https://*) ;; *) args+=("$a");; esac; done
+# Strict like the real CLI (OPS-010): `s3 ls` takes only --endpoint-url; anything else (--only-show-errors included) is
+# a ParamValidation error, exit 252. FAKE_AWS_FAIL_LS=1 makes every listing fail with an error that names the endpoint.
+args=(); for a in "$@"; do case "$a" in --endpoint-url) ;; https://*) ;;
+  --*) echo "" >&2; echo "aws: [ERROR]: An error occurred (ParamValidation): Unknown options: $a" >&2; exit 252 ;;
+  *) args+=("$a");; esac; done
 [ "${args[1]}" = ls ] || exit 9
+[ "${FAKE_AWS_FAIL_LS:-0}" = 1 ] && { echo "Could not connect to the endpoint URL: \"https://acct.r2.cloudflarestorage.com/ifc-db-backups\"" >&2; exit 255; }
 p="${args[2]#s3://}"; d="$FAKE_BUCKET/${p#*/}"; [ -d "$d" ] || exit 1
 for e in "$d"/*; do
   [ -e "$e" ] || continue
@@ -77,6 +82,14 @@ run missing
   && grep -q '^ifc-community-staging: ok' "$t/missing.out" && pass "a missing database is stale, the other still reported" || { fail "a missing database is stale, the other still reported"; cat "$t/missing.out"; }
 run nocreds R2_ACCESS_KEY_ID=
 [ "$(cat "$t/nocreds.rc")" != 0 ] && pass "missing credentials fail" || fail "missing credentials fail"
+
+# 4b. OPS-010: a listing that fails is an ERROR, not "no copy found", and no aws command gets --only-show-errors.
+! grep -q -- '--only-show-errors' "$t/fresh.aws" && pass "no aws command gets --only-show-errors" || fail "no aws command gets --only-show-errors"
+run lsfail FAKE_AWS_FAIL_LS=1
+[ "$(cat "$t/lsfail.rc")" = 1 ] && grep -q -x 'ifc-community-prod: ERROR, could not list d1-prod/ in R2 (aws exit 255)' "$t/lsfail.report" \
+  && grep -q -x 'ifc-community-staging: ERROR, could not list d1-staging/ in R2 (aws exit 255)' "$t/lsfail.report" \
+  && ! grep -q 'no copy found' "$t/lsfail.out" && pass "a listing error is reported as ERROR, not as no copy found" || { fail "a listing error is reported as ERROR, not as no copy found"; cat "$t/lsfail.out"; }
+no_leaks lsfail && pass "a listing error is shown without the endpoint" || { fail "a listing error is shown without the endpoint"; cat "$t/lsfail.out"; }
 
 # 5. The alert: a fake `gh` keeps issues in a JSON file.
 alert="$here/backup-freshness-alert.sh"

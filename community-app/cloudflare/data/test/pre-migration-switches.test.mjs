@@ -1,4 +1,4 @@
-// Every switch migrations 0053 and later seed off, on a database without its row (the Worker deployed before the migration
+// Every switch a migration numbered 0053 or later seeds off, on a database without its row (the Worker deployed before the migration
 // ran): each of these modules' routes answers 404 module_off, for the Super Admin too, and never reaches a handler that
 // would read a table or column the migration has not made yet (moduleGate.js SEEDED_OFF). Made-up people only.
 import { test, before, after } from 'node:test';
@@ -15,6 +15,7 @@ import { tourRoutes } from '../src/modules/tour.js';
 import { hibernationRoutes } from '../src/modules/hibernation.js';
 import { frontDoorRoutes } from '../src/modules/frontDoorV2.js';
 import { emailTrackingRoutes } from '../src/modules/emailTracking.js';
+import { invitationCardRoutes } from '../src/modules/invitationCard.js';
 import { auditionRoutes } from '../src/modules/auditions.js';
 
 const UUID = '00000000-0000-4000-8000-000000000001';
@@ -52,7 +53,7 @@ test('every switch a migration from 0053 on seeds off is in SEEDED_OFF (a new mi
 
 test('no switch row: every route of those modules is 404 module_off, for the Super Admin too', async () => {
   const routes = [...conductRoutes, ...feedbackRoutes, ...builderRoutes, ...betaPointsRoutes, ...collectivePlusRoutes, ...tourRoutes,
-    ...hibernationRoutes, ...frontDoorRoutes, ...emailTrackingRoutes, ...auditionRoutes].filter((r) => SEEDED_OFF.has(r.module));
+    ...hibernationRoutes, ...frontDoorRoutes, ...emailTrackingRoutes, ...invitationCardRoutes, ...auditionRoutes].filter((r) => SEEDED_OFF.has(r.module));
   assert.ok(routes.length >= 30, `${routes.length} routes`);
   for (const r of routes) {
     const path = r.path.replace(/:[a-z_]+/g, UUID); // as the router reads a parameter
@@ -69,4 +70,17 @@ test('once the row exists (even off) the module’s own rules apply again, from 
   // The tour's own reads answer as before (the app reads them while the tour is off).
   assert.equal((await w.call('/tour/me', { token })).status, 200);
   assert.equal((await w.call('/tour/me', { token })).status, 200, 'remembered: the same answer without reading the row again');
+});
+
+test('admin_card_v2 before migration 0064 (no row): the new invitation routes are 404, and the Onboarding list still works', async () => {
+  await w.db.prepare("insert or replace into community_modules (id, enabled) values ('onboarding', 1)").run();
+  await w.db.prepare("delete from community_modules where id = 'admin_card_v2'").run();
+  for (const path of ['/admin/onboarding/archive', '/admin/onboarding/resend', '/admin/onboarding/bulk-invite']) {
+    const res = await w.call(path, { method: 'POST', token, body: { signupId: UUID, email: '1', signupIds: [UUID] } });
+    assert.deepEqual([res.status, res.body.error], [404, 'module_off'], path);
+  }
+  const list = await w.call('/admin/onboarding', { token });
+  assert.equal(list.status, 200);
+  assert.ok(Array.isArray(list.body.cards));
+  for (const c of list.body.cards) for (const k of ['archived_at', 'referral', 'source']) assert.equal(k in c, false, k);
 });

@@ -141,9 +141,13 @@ async function setCommunityModule({ env, actor, params, request }) {
     // guard_service_module: a free service is switched on only with its keys saved (a missing row counts as off here).
     // On Cloudflare the keys are the data service's own secrets, set in the Cloudflare dashboard (services.js).
     if (next && row?.enabled !== 1 && SERVICE_MODULE_KEYS[id] && !serviceModuleReady(env, id)) refuse(SERVICE_MODULE_NEEDS[id]);
+    // updated_at changes only when the switch actually flips: Account hibernation reads it as the latest turn-on time,
+    // so an on→on save (a stale page, an Undo) must not restart its grace and make earlier warnings stop counting.
     const out = [
       env.DB.prepare(`insert into community_modules (id, enabled, updated_at) values (?1, ?2, ?3)
-        on conflict (id) do update set enabled = excluded.enabled, updated_at = excluded.updated_at`).bind(id, next ? 1 : 0, nowIso()),
+        on conflict (id) do update set enabled = excluded.enabled,
+          updated_at = case when community_modules.enabled = excluded.enabled then community_modules.updated_at else excluded.updated_at end`)
+        .bind(id, next ? 1 : 0, nowIso()),
     ];
     if (next !== was) {
       out.push(auditStatement(env, actor.id, 'module', `${next ? 'Turned on ' : 'Turned off '}${id}`, { before: { module: id, on: was }, after: { module: id, on: next } }));

@@ -198,3 +198,21 @@ test('a warning from before the switch was last turned on does not count: the me
   await runDaily(boss);
   assert.ok((await activity(stale)).hibernated_at, 'hibernated after the fresh warning');
 });
+
+test('saving the switch on while it is already on keeps its turn-on time, so earlier warnings still count', async () => {
+  const away = await person('member', { lastActiveDaysAgo: INACTIVE_DAYS + 40 });
+  await switchTo('account_hibernation', true);
+  const turnedOn = ago(INACTIVE_DAYS + 20);
+  await w.db.prepare("update community_modules set updated_at = ?1 where id = 'account_hibernation'").bind(turnedOn).run();
+  // Warned after that turn-on, a week and a day ago.
+  await w.db.prepare('update member_activity set warned_at = ?2 where profile_id = ?1').bind(away.id, ago(WARN_DAYS_BEFORE + 1)).run();
+  // A stale page or an Undo saves on→on.
+  assert.equal((await post(boss, '/admin/modules/account_hibernation', { on: true })).status, 200);
+  const sw = await w.db.prepare("select enabled, updated_at from community_modules where id = 'account_hibernation'").first();
+  assert.equal(sw.enabled, 1);
+  assert.equal(sw.updated_at, turnedOn, 'updated_at unchanged by an on→on save');
+  const emails = async () => (await w.db.prepare("select count(*) as n from email_outbox where profile_id = ?1 and template = 'hibernation_warning'").bind(away.id).first()).n;
+  await runDaily(boss);
+  assert.ok((await activity(away)).hibernated_at, 'the existing warning still counts: hibernated on schedule');
+  assert.equal(await emails(), 0, 'no second warning email');
+});
