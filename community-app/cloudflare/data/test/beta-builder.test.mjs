@@ -163,6 +163,15 @@ test('Super Admin: leaderboard; adjust needs a reason (audited); members and mod
   assert.deepEqual(pending.map((p) => [p.level, p.kind, p.path, p.months]), [['beta_tester', 'free_time', null, 1], ['beta_builder', 'free_time', null, 3]]);
 });
 
+test('Super Admin: one member’s entries (GET /admin/builder/:profile_id/entries); others can’t; a bad id is refused', async () => {
+  const r = await get(boss, `/admin/builder/${ann.id}/entries`);
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.ok(Array.isArray(r.body) && r.body.length > 0 && r.body.every((e) => typeof e.points === 'number'));
+  assert.ok(r.body.some((e) => e.points === 70 && e.note === 'Found the sign-in bug at the meetup'), JSON.stringify(r.body.map((e) => [e.points, e.reason, e.note])));
+  assert.equal((await get(mod, `/admin/builder/${ann.id}/entries`)).status, 403);
+  assert.equal((await get(boss, '/admin/builder/not-an-id/entries')).status, 400);
+});
+
 test('free membership time: the Super Admin approves or declines (audited); billing is untouched; decided once', async () => {
   const billing = async () => (await w.db.prepare('select (select count(*) from subscriptions) + (select count(*) from billing_customers) as n').first()).n;
   const before = await billing();
