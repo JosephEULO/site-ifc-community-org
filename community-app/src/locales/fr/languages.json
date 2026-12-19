@@ -13,7 +13,8 @@
     "title": "Choisissez votre langue",
     "intro": "Choisissez la langue que vous souhaitez utiliser. Vous pouvez la changer à tout moment dans Paramètres ou en bas de n’importe quelle page.",
     "useThis": "Utiliser cette langue",
-    "notNow": "Pas maintenant"
+    "notNow": "Pas maintenant",
+    "close": "Fermer la carte de langue"
   },
   "Bar": {
     "translating": "Traduction…",

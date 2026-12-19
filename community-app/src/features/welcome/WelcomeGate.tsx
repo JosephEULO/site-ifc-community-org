@@ -9,6 +9,10 @@
  * Then Required profile (profile_required): a member missing a photo, name and place, roles or bio is sent to /welcome
  * at the first missing step. The profile editor and /welcome stay open (pathSkipsProfile). The check reads the
  * signed-in member's own fields, so it needs no extra call.
+ *
+ * Admin routes (WELCOME-001, Dec 19, 2026; R-003, the Super Admin has full rights): /admin and its pages open for the
+ * Super Admin, and /moderation for moderators and the Super Admin, without either gate. Every other page still sends
+ * them to agree and to finish their profile. To undo: make adminRouteOpen return false.
  */
 import { useQuery } from '@tanstack/react-query';
 import { Navigate, useLocation } from 'react-router';
@@ -17,7 +21,9 @@ import { modulesReady } from '@/core/api';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { AGREE_PATH, conductOn, getConductStatus, pathSkipsConduct } from '@/core/conduct';
+import { canAccessAdmin, canModerate } from '@/core/permissions';
 import { missingProfileSteps, pathSkipsProfile } from '@/core/profileRequired';
+import type { Viewer } from '@/core/types';
 import { Skeleton } from '@/design-system';
 import { useT } from '@/core/i18n';
 
@@ -28,15 +34,25 @@ export function safeNext(raw: string | null): string {
   return raw && raw.startsWith('/') && !raw.startsWith('//') && !raw.startsWith(AGREE_PATH) ? raw : '/';
 }
 
+const under = (path: string, root: string) => path === root || path.startsWith(`${root}/`);
+
+/** Admin pages the welcome gates leave open for those allowed to use them (see the note at the top). */
+export function adminRouteOpen(viewer: Viewer, pathname: string): boolean {
+  if (under(pathname, '/admin')) return canAccessAdmin(viewer);
+  if (under(pathname, '/moderation')) return canModerate(viewer);
+  return false;
+}
+
 export function WelcomeGate({ children }: { children: React.ReactNode }) {
   const { t } = useT('conduct');
   const { viewer } = useViewer();
   useSession((s) => s.storeVersion); // re-reads the switches when they change
   const { pathname } = useLocation();
   const memberId = viewer.member?.id ?? null;
-  const applies = Boolean(memberId) && modulesReady() && conductOn() && !pathSkipsConduct(pathname);
+  const open = pathSkipsConduct(pathname) || adminRouteOpen(viewer, pathname);
+  const applies = Boolean(memberId) && modulesReady() && conductOn() && !open;
   const { data, isPending } = useQuery({ queryKey: conductStatusKey(memberId), queryFn: () => getConductStatus(viewer), enabled: applies });
-  const missing = memberId && modulesReady() && !pathSkipsConduct(pathname) && !pathSkipsProfile(pathname) ? missingProfileSteps(viewer.member) : [];
+  const missing = memberId && modulesReady() && !open && !pathSkipsProfile(pathname) ? missingProfileSteps(viewer.member) : [];
   const toProfile = missing.length ? <Navigate to={`/welcome?step=${missing[0]}`} replace /> : null;
   if (!applies) return toProfile ?? <>{children}</>;
   if (isPending) {
