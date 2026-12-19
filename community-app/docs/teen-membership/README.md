@@ -126,10 +126,12 @@ Sizes: 01 M, 02 S, 03 M, 04 S, 05 M, 06 M, 07 S, 08 M, 09 S, 10 M, 11 S, 12 M, 1
 - **Block and "who can message me"** already exist (`who_can_message` in `account_settings`). The teen rule is stricter and sits on top: a teen's setting can't widen it.
 - **Account hibernation** (PR #95): a hibernated teen stays a teen; hibernation doesn't skip the 18th-birthday agreement.
 
-## Needs a decision from the owner
-1. The program's name (Young Filmmakers Lab? Filmmaker Incubator?).
-2. Existing members: ask everyone to confirm their date of birth once when the switch goes on, or only new members? (Recommended: only new members; adults already ticked the 18+ Terms.)
-3. Who is the named safeguarding lead, and their deputy.
-4. Can parents see their teen's activity? (Recommended: no dashboard at launch; parent can revoke consent and request deletion.)
-5. Teen access to Collective+ paid options: none until the lawyer answers (see LEGAL-REVIEW.md).
-6. Background-check provider (recorded as a status only; no provider integration is planned).
+## Owner decisions (answered 2026-12-18)
+1. **Program name: Filmmaker Incubator** (the name already in the Terms). Shown as a setting with translated words so it can change later; modules and docs say "Young Filmmakers Lab" only as the working title of module 10.
+2. **Date of birth: new members only.** Existing members are not asked; they ticked the 18+ Terms. Module 02 applies only to accounts created after `teen_membership` is turned on.
+3. **Parents: no dashboard at launch.** Guardians can withdraw consent and request deletion (module 03); they do not see posts, messages or activity.
+4. **Collective+: same as adults, paid by a guardian.** Teens may hold Collective+ options and reward months; any purchase for a teen is made and agreed to by the guardian. Still needs the lawyer's answer (LEGAL-REVIEW F5) before launch.
+5. **Safeguarding lead: the owner, for now.** A deputy must still be named before launch (module 12 interlock).
+6. **Background checks: record status only for now, provider later.** No provider integration at launch; the status table keeps a provider-name field so a provider can be connected in a future module.
+
+Recorded in BUILD-PLAN.md (TEEN-001). Nothing here is legal advice; items 4 and 6 still go through LEGAL-REVIEW.md.

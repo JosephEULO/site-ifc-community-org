@@ -60,5 +60,5 @@ A checkbox isn't an age check. Asking for the date of birth lets us refuse under
 - Legal questions go to [LEGAL-REVIEW.md](../../LEGAL-REVIEW.md); nothing legal is hardcoded.
 
 ## Questions for the owner or the lawyer
-- Existing members: ask once for a date of birth, or only new members? (README decision 2)
+- Existing members are not asked (owner decision): only accounts created after the switch goes on
 - Stop retries with a different date? (LEGAL-REVIEW A3)

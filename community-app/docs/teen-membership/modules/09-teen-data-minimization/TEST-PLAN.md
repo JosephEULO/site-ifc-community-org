@@ -6,7 +6,7 @@
 - **Fail closed:** with this switch off but a teen-band account present, the teen's limits still hold.
 - Newsletter, outreach and guide recipient queries never include a teen
 - No tracking script or identifier in teen sessions
-- Teen can't start a purchase
+- Teen can't start a purchase themselves; only a guardian-started purchase works
 - Stats responses contain no teen identifiers
 - **Never print member data:** admin responses are counts unless one record is opened, and that open is audited.
 - **Full suites:** data Worker `npm test` (add new test files to the list in `cloudflare/data/package.json`), app `vitest run`, and `./node_modules/.bin/tsc --noEmit -p` on tsconfig.json, tsconfig.node.json, cloudflare/media, cloudflare/functions, cloudflare/scheduler, superadmin.

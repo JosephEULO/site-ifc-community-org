@@ -60,6 +60,6 @@ A named safeguarding lead, a clear way to report a concern, a written escalation
 - Legal questions go to [LEGAL-REVIEW.md](../../LEGAL-REVIEW.md); nothing legal is hardcoded.
 
 ## Questions for the owner or the lawyer
-- Lead and deputy (README decision 3)
+- Lead: the owner, for now (decided). Deputy still to be named before launch.
 - Escalation policy and mandatory reporting (LEGAL-REVIEW G1)
 - Insurance (G4)

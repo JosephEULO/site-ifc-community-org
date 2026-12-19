@@ -57,5 +57,5 @@ Teens need a place of their own: teen-only rooms, challenges, and Rough Cuts fee
 - Legal questions go to [LEGAL-REVIEW.md](../../LEGAL-REVIEW.md); nothing legal is hardcoded.
 
 ## Questions for the owner or the lawyer
-- Program name (README decision 1)
+- Program name: Filmmaker Incubator (owner decision), stored as a setting
 - Same program as the "youth Filmmaker Incubator" in the Terms?

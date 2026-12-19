@@ -55,4 +55,4 @@ Adults who work with teens must be vetted. We record the status; we don't run ch
 
 ## Questions for the owner or the lawyer
 - Check type and renewal period (LEGAL-REVIEW F2)
-- Provider (README decision 6)
+- Provider: none at launch, status only; a provider may be connected in a later module (owner decision)

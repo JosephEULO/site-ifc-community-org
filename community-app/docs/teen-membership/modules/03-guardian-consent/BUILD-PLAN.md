@@ -63,5 +63,6 @@ A teen's account stays locked until a parent or legal guardian confirms they are
 - Legal questions go to [LEGAL-REVIEW.md](../../LEGAL-REVIEW.md); nothing legal is hardcoded.
 
 ## Questions for the owner or the lawyer
+- Parents get no activity dashboard at launch (owner decision); withdraw and deletion only
 - Is email plus guardian confirmation enough? (LEGAL-REVIEW B1)
 - Pending account lifetime (B4)

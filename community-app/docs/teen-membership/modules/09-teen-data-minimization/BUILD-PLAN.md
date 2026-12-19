@@ -21,7 +21,7 @@ No ads, no data selling, no marketing tracking, and only the data we need.
 - Teens excluded from newsletters, outreach, marketing email, promotions and sponsored placements.
 - AI guides never message, email or nudge teens; guide sends refuse teen recipients.
 - No third-party tracking or analytics identifiers for teens; product stats count teens only as numbers.
-- Collective+ purchases, points prizes and rewards not offered to teens until LEGAL-REVIEW F5 is answered.
+- Collective+: teens may hold options and reward months like adults (owner decision); any purchase for a teen is started and agreed to by the guardian, never the teen. Nothing is sold to a teen until LEGAL-REVIEW F5 is answered.
 - Data list documented in the teen privacy notice; nothing beyond it collected (checked by a test of the teen profile shape).
 
 ## Data
