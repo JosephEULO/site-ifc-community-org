@@ -1,5 +1,6 @@
 /** Required profile (switch profile_required) in the preview: off changes nothing; on, a member missing a required part is sent to that setup step, which can't be skipped (the cover still can); filling it in lets them through. */
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -79,7 +80,12 @@ describe('Required profile', () => {
     adminStore.replaceModules({ profile_required: true, code_of_conduct: true });
     store.upsert({ ...mayaBefore, bio: '' });
     const router = renderAt('/connections', 'member');
-    expect(await screen.findByRole('heading', { level: 1, name: 'Before you begin' }, W)).toBeInTheDocument();
-    expect(router.state.location.pathname).toBe('/welcome/code-of-conduct');
+    const dialog = await screen.findByRole('dialog', { name: 'The Collective Kindness Code' }, W);
+    expect(router.state.location.pathname).toBe('/connections');
+    const user = userEvent.setup();
+    await user.click(within(dialog).getByRole('checkbox', { name: /I’ve read The Collective Kindness Code/ }));
+    await user.click(within(dialog).getByRole('button', { name: 'Agree' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/welcome'), W);
+    expect(router.state.location.search).toBe('?step=bio');
   });
 });
