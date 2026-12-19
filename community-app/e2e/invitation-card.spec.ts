@@ -88,3 +88,22 @@ test('Bulk invite asks with the count', async ({ page }) => {
   await page.getByRole('button', { name: 'Cancel' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
+
+test('a ?card= link to an archived card still opens (above the list on a phone, in the panel on a computer)', async ({ page }) => {
+  const section = await open(page, '/admin?tab=members&card=ob-6');
+  const card = page.getByRole('article', { name: 'Riley Ortiz' });
+  await expect(card).toBeVisible();
+  if (isPhone(page)) await expect(section.getByTestId('card-outside')).toBeVisible();
+  await expect(card.getByRole('button', { name: 'Invite Riley Ortiz' })).toBeDisabled();
+});
+
+test('the open card fits the width: tabs on one row, nothing wider than the window', async ({ page }) => {
+  await open(page, '/admin?tab=members&card=ob-0');
+  const card = page.getByRole('article', { name: 'Alex Rivera' });
+  const tabs = card.getByRole('tab');
+  await expect(tabs).toHaveCount(3);
+  const tops = await tabs.evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
+  expect(new Set(tops).size, 'the three tabs share one row').toBe(1);
+  const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(over).toBeLessThanOrEqual(0);
+});

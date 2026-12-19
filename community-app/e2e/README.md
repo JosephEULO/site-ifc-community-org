@@ -3,11 +3,17 @@
 Real-browser checks of screens at a computer width (1280) and a phone width (390), against the app's preview data in the
 browser (no backend: nothing is sent, no real emails, no real people).
 
-- Run them: `pnpm test:e2e` (from `community-app/`). The first time, install the browser: `pnpm exec playwright install chromium`.
-- One width: `pnpm test:e2e --project=computer` or `--project=phone`.
+- **Part of `pnpm test`** (owner, Dec 18, 2026: browser tests in the default run). `pnpm test` runs vitest, then
+  `scripts/run-e2e.mjs`, which runs these wherever Playwright and its Chromium are installed. Where they are not (a
+  Cloudflare build, a fresh clone), it prints that they were skipped and why, and does not fail, unless
+  `E2E_REQUIRED=1` is set. `E2E=0 pnpm test` skips them on purpose; `pnpm test:unit` is vitest alone.
+- First time on a machine: `pnpm exec playwright install chromium`.
+- Only the browser tests: `pnpm test:e2e` (a missing browser is a failure here). One width: `pnpm test:e2e --project=computer`
+  or `--project=phone`.
 - They start the app themselves (`vite` on port 5197) and reuse one already running there.
-- In CI they run in the `community-app` workflow's "Browser tests" job when app files change (about a minute).
-- `pnpm test` (vitest) does not run them; vitest ignores `e2e/`.
+- In CI the `community-app` workflow installs Chromium and runs `pnpm test` with `E2E_REQUIRED=1` in the full run
+  (about a minute more). The quick run (only the test files a PR changed) runs vitest files only.
+- vitest never picks these up (it only reads `src/**/*.test.*`).
 
 Files: `playwright.config.ts`, and one `*.spec.ts` per screen (today `invitation-card.spec.ts`, the Invitation
 Management Card behind `admin_card_v2`).

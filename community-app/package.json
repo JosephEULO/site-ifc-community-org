@@ -10,14 +10,15 @@
     "build:preview": "tsc -p tsconfig.json && vite build --mode preview",
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json && tsc -p cloudflare/media/tsconfig.json && tsc -p cloudflare/functions/tsconfig.json && tsc -p cloudflare/scheduler/tsconfig.json && tsc -p superadmin/tsconfig.json",
-    "test": "vitest run",
+    "test": "vitest run && node scripts/run-e2e.mjs",
     "build:superadmin": "vite build --config superadmin/vite.config.ts",
     "gen:modules": "UPDATE_MODULE_CATALOG=1 vitest run src/core/modules/catalog.sync.test.ts",
     "test:watch": "vitest",
-    "test:e2e": "playwright test -c e2e/playwright.config.ts",
+    "test:e2e": "node scripts/run-e2e.mjs --required",
     "test:db": "vitest run --config vitest.db.config.ts",
     "db:gen-reference": "jiti scripts/gen-reference-data.ts",
-    "check:i18n": "node scripts/check-i18n.mjs"
+    "check:i18n": "node scripts/check-i18n.mjs",
+    "test:unit": "vitest run"
   },
   "dependencies": {
     "@dnd-kit/core": "6.3.1",
