@@ -9,6 +9,7 @@ import { sendTransactionalEmail } from '../email.js';
 import { brandedEmail, emailTemplateV2On } from '../emailLayout.js';
 import { rehearsalCodeDomain } from '../outbound.js';
 import { auditStatement } from '../audit.js';
+import { inviteOnlyJoinOn, hasLiveInvite } from '../modules/inviteOnlyJoin.js';
 
 export const SESSION_DAYS = 30;
 const iso = (msFromNow = 0) => new Date(Date.now() + msFromNow).toISOString();
@@ -86,7 +87,10 @@ export async function signInProven(env, { provider, subject, email, name, matchB
     profileId = existing?.id;
     if (!profileId) {
       if (!mayCreate) throw new HttpError(404, 'no_account');
-      if (!(await moduleOn(env, 'open_join'))) throw new HttpError(403, 'join_closed');
+      // Invite-only joining (inviteOnlyJoin.js): only a person the Super Admin invited makes an account; otherwise Open join decides.
+      if (await inviteOnlyJoinOn(env)) {
+        if (!(await hasLiveInvite(env, email))) throw new HttpError(403, 'invite_only');
+      } else if (!(await moduleOn(env, 'open_join'))) throw new HttpError(403, 'join_closed');
       profileId = crypto.randomUUID();
       isNew = true;
       await env.DB.batch(await newAccountStatements(env, profileId, email, name));

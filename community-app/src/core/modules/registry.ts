@@ -67,6 +67,11 @@ export const featureModules: FeatureModule[] = [
   { id: 'help', label: 'Help', path: '/help', icon: 'help', enabled: true, status: 'live-demo' },
   // Report a Bug (Joey, 2026-11-28): signed-in members only; starts off, and the Super Admin sees it while it's off, to try it.
   { id: 'report-bug', switchId: 'report_bug', label: 'Report a Bug', path: '/report-bug', icon: 'bug', enabled: true, status: 'live-demo', visibleTo: (v) => Boolean(v.member), previewWhenOff: isSuperAdmin },
+  // Suggest a Feature (owner, Dec 2026): the ideas board; starts off, and the Super Admin sees it while it's off, to try it.
+  { id: 'ideas', switchId: 'feature_suggestions', label: 'Suggest a Feature', path: '/ideas', icon: 'spark', enabled: true, status: 'live-demo', visibleTo: (v) => Boolean(v.member), previewWhenOff: isSuperAdmin },
+  // Feedback triage (owner, Dec 2026): the team's list of bug reports and ideas, while either new form is on.
+  { id: 'feedback', label: 'Feedback', path: '/feedback', icon: 'bug', enabled: true, status: 'live-demo',
+    visibleTo: (v) => canModerate(v) && ((adminStore.isModuleOn('report_bug') && adminStore.isModuleOn('bug_report_v2')) || adminStore.isModuleOn('feature_suggestions')) },
   { id: 'admin', label: 'Admin', path: '/admin', icon: 'admin', enabled: true, status: 'live-demo', visibleTo: canAccessAdmin },
 ];
 

@@ -1,5 +1,6 @@
 // Who is asking. The browser sends "Authorization: Bearer <session token>"; only its SHA-256 is stored in D1.
 // This is the seam where the sign-in library (Better Auth or another) plugs in once Joey picks it.
+import { touchActivity } from './modules/hibernation.js';
 export async function sha256Hex(text) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -16,11 +17,14 @@ export const VIEW_AS_TIERS = ['community', 'storyteller', 'talent', 'filmmaker',
 // "visitor" (Joey, Nov 29: "add a view as a visitor to the view as list"): the request is answered as a signed-out
 // visitor's would be. The session itself is untouched (no sign-out); every change is refused as for the levels.
 export const VIEW_AS_LEVELS = ['visitor', ...VIEW_AS_TIERS];
+// Collective+ Talent & Creator (src/modules/collectivePlus.js) can be viewed as only while collective_plus is on.
+export const VIEW_AS_PLUS = 'talent_creator';
 export async function applyViewAs(request, env, actor) {
   const want = request.headers.get('X-View-As');
-  if (!want || !actor.signedIn || actor.role !== 'super_admin' || !VIEW_AS_LEVELS.includes(want)) return actor;
+  if (!want || !actor.signedIn || actor.role !== 'super_admin' || !(VIEW_AS_LEVELS.includes(want) || want === VIEW_AS_PLUS)) return actor;
   const on = (await env.DB.prepare("select enabled from community_modules where id = 'view_as'").first())?.enabled === 1;
   if (!on) return actor;
+  if (want === VIEW_AS_PLUS && (await env.DB.prepare("select enabled from community_modules where id = 'collective_plus'").first())?.enabled !== 1) return actor;
   if (want === 'visitor') return Object.freeze({ ...VISITOR, viewAs: 'visitor' });
   return Object.freeze({ id: actor.id, role: 'member', signedIn: true, viewAs: want });
 }
@@ -47,8 +51,12 @@ export async function resolveActor(request, env, { extend = true } = {}) {
   const m = /^Bearer ([A-Za-z0-9_\-\.]{32,512})$/.exec(auth);
   if (!m) return VISITOR;
   const hash = await sha256Hex(m[1]);
+  // hibernation_on rides along in the same read (no extra D1 query): the account_hibernation switch, as hibernationOn
+  // reads it (a missing row reads as off).
   const row = await env.DB.prepare(
-    `select p.id, p.platform_role as role, s.expires_at, s.created_at from sessions s join profiles p on p.id = s.profile_id
+    `select p.id, p.platform_role as role, s.*,
+       (select enabled from community_modules where id = 'account_hibernation') as hibernation_on
+     from sessions s join profiles p on p.id = s.profile_id
      where s.token_hash = ?1 and p.is_ai = 0 and p.is_demo = 0`
   ).bind(hash).first();
   if (!row) return VISITOR; // no session (signed out, or never one), or a demo person's or AI guide's (they never sign in)
@@ -63,6 +71,18 @@ export async function resolveActor(request, env, { extend = true } = {}) {
     const rolled = new Date(Date.now() + 30 * 86400e3).toISOString();
     const next = rolled < hardEnd ? rolled : hardEnd;
     if (next > row.expires_at) await env.DB.prepare('update sessions set expires_at = ?2 where token_hash = ?1').bind(hash, next).run();
+  }
+  // Account hibernation (migrations/0058): the day this session was last used, written at most once a day, records the
+  // member's activity and wakes a hibernated account. s.* reads seen_on only once that migration has added it. Only while
+  // account_hibernation is on: with it off nothing extra is written (no seen_on, no member_activity), as before it existed.
+  const today = now.slice(0, 10);
+  if (extend && row.hibernation_on === 1 && 'seen_on' in row && row.seen_on !== today) {
+    try {
+      await env.DB.prepare('update sessions set seen_on = ?2 where token_hash = ?1').bind(hash, today).run();
+      await touchActivity(env, row.id, now);
+    } catch (e) {
+      console.error('session seen_on:', e?.message ?? e);
+    }
   }
   return Object.freeze({ id: row.id, role: row.role, signedIn: true });
 }

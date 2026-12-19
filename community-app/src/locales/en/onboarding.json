@@ -58,7 +58,8 @@
     "notSaved": "That didn’t save. Try again.",
     "stepOf": "Step {{n}} of {{total}}",
     "errorsTitle": "That step didn't save:",
-    "saveContinue": "Save and continue"
+    "saveContinue": "Save and continue",
+    "required": "This step is required to join the community."
   },
   "PictureStep": {
     "change": {

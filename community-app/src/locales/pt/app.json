@@ -6,7 +6,9 @@
     "home": "Início do Indie Film Collective"
   },
   "Nav": {
-    "soon": "Em breve"
+    "soon": "Em breve",
+    "ideas": "Sugerir um recurso",
+    "feedback": "Feedback"
   },
   "DemoBanner": {
     "title": "Modo demonstração",

@@ -4,7 +4,7 @@
  */
 export const BADGE_IDS = ['profile_ready', 'first_post', 'ten_comments', 'first_connection', 'first_project', 'joined_crew',
   'first_challenge_entry', 'first_event', 'fellow_starter', 'collective_fellow_1', 'collective_fellow_2', 'collective_fellow_3',
-  'collective_fellow_4', 'luminary'] as const;
+  'collective_fellow_4', 'beta_tester', 'beta_builder', 'founding_builder', 'luminary'] as const;
 export type BadgeId = (typeof BADGE_IDS)[number];
 
 /**
@@ -16,7 +16,7 @@ export const TOP_BADGE = 'luminary' satisfies BadgeId;
 export type ClapperBadgeId = Exclude<BadgeId, typeof TOP_BADGE>;
 
 /** The icon inside each badge's clapper (design-system Icon names). */
-export const BADGE_ICON: Record<ClapperBadgeId, 'creator' | 'pen' | 'comment' | 'link' | 'projects' | 'users' | 'challenges' | 'events' | 'heart'> = {
+export const BADGE_ICON: Record<ClapperBadgeId, 'creator' | 'pen' | 'comment' | 'link' | 'projects' | 'users' | 'challenges' | 'events' | 'heart' | 'bug' | 'bulb' | 'spark'> = {
   profile_ready: 'creator',
   first_post: 'pen',
   ten_comments: 'comment',
@@ -30,7 +30,13 @@ export const BADGE_ICON: Record<ClapperBadgeId, 'creator' | 'pen' | 'comment' | 
   collective_fellow_2: 'heart',
   collective_fellow_3: 'heart',
   collective_fellow_4: 'heart',
+  // Beta Builder levels (switch beta_builder_scorecard): given by the scorecard, shown while it is on.
+  beta_tester: 'bug',
+  beta_builder: 'bulb',
+  founding_builder: 'spark',
 };
+export const BUILDER_BADGES = ['beta_tester', 'beta_builder', 'founding_builder'] as const satisfies readonly BadgeId[];
+export const isBuilderBadge = (id: BadgeId): boolean => (BUILDER_BADGES as readonly string[]).includes(id);
 
 /**
  * Collective Fellow (switch collective_fellow, off to start; cloudflare/data/src/modules/badges.js): an effort badge for

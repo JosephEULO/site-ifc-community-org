@@ -113,6 +113,7 @@ const PLAIN: Record<string, string> = {
   forbidden: "You can't do that here.",
   not_found: 'Not found.',
   join_closed: 'Joining is closed right now. Members can still sign in.',
+  invite_only: 'Joining is by invite. Request an invite at theindiefilmcollective.org, and we’ll email you a link to join.',
   no_account: 'There’s no account for that yet. Join first.',
   account_paused: 'This account is paused. Contact support if you think that’s a mistake.',
   slow_down: 'Too many tries. Wait a few minutes and try again.',

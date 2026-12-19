@@ -574,8 +574,8 @@ test('the Cron Triggers: every minute sends emails and pushes; the daily job run
   await worker.scheduled({ cron: '0 9 * * *' });
   assert.equal(await w.db.prepare('select 1 from retention_runs').first(), null, 'DAILY_UPKEEP is off: nothing removed');
   const r = await post(w, admin, '/senders/run', { cron: '0 9 * * *' });
-  assert.deepEqual(r.body, { cron: '0 9 * * *', jobs: [{ job: 'listing-archive', status: 200 }, { job: 'chapter-roles', status: 200 }, { job: 'chapter-meetups', status: 200 }] },
-    'the listing archive, the chapter leadership job and the chapter meetups run daily on their own switches (off here)');
+  assert.deepEqual(r.body, { cron: '0 9 * * *', jobs: [{ job: 'listing-archive', status: 200 }, { job: 'chapter-roles', status: 200 }, { job: 'chapter-meetups', status: 200 }, { job: 'builder-participation', status: 200 }, { job: 'account-hibernation', status: 200 }, { job: 'email-retention', status: 200 }] },
+    'the listing archive, the chapter leadership job, the chapter meetups, Beta Builder participation and email retention run daily on their own switches (off here)');
   assert.deepEqual((await post(w, admin, '/senders/run', { cron: 'nope' })).body.errors, ['Pick one of: * * * * *, */10 * * * *, 0 9 * * *, 37 7 * * *.']);
   const r2 = await post(w, admin, '/senders/run', { cron: '*/10 * * * *' });
   assert.deepEqual(r2.body.jobs.map((j) => j.job), ['send-newsletter', 'community-guide', 'front-site-signups', 'backup-check', 'media-backup', 'media-backup-check', 'green-rooms']);
@@ -634,29 +634,36 @@ test('onboarding-invite: the join link goes out through Brevo, then the card is 
   assert.equal(r.body.ok, true);
   assert.equal(r.body.signup.status, 'invited');
   assert.equal(r.body.signup.invite_count, 1);
-  assert.equal(r.body.signup.invited_by, admin.id);
+  // B1 (FRONT-DOOR-003): the card the screens get carries no token, expiry, inviter, referral code or profile id.
+  for (const k of ['invite_token', 'invite_expires_at', 'invited_by', 'referral_code', 'profile_id', 'updated_at']) assert.equal(k in r.body.signup, false, k);
+  const tokenOf = async () => (await w.db.prepare('select invite_token from onboarding_signups where id = ?1').bind(id).first()).invite_token;
+  assert.equal((await w.db.prepare('select invited_by from onboarding_signups where id = ?1').bind(id).first()).invited_by, admin.id);
   assert.deepEqual(r.body.signup.why_joining, ['cast_or_crew']);
   const [mail] = brevoCalls();
   assert.deepEqual(mail.body.to, [{ email: 'gia@example.test', name: 'Gia' }]);
   assert.equal(mail.body.subject, 'You’re invited to the Indie Film Collective');
   assert.equal(mail.body.headers, undefined, 'no unsubscribe headers on an invite');
-  const token = r.body.signup.invite_token;
+  const token = await tokenOf();
   assert.match(token, /^[0-9a-f]{64}$/);
   assert.match(mail.body.textContent, new RegExp(`^Hi Gia,\n\n[\\s\\S]*Join here: ${SITE}/join\\?invite=${token}\n`));
   assert.match(mail.body.textContent, /you sign in with a code we email you, or with Google/);
   assert.doesNotMatch(mail.body.textContent, /password/);
   assert.equal((await w.db.prepare('select invites from newsletter_daily').first()).invites, 1);
   // Again: the same link while it's good, a new one when asked.
+  // Ten minutes later (the card's send slot, review M2).
+  await w.db.prepare('update onboarding_signups set send_claimed_at = null where id = ?1').bind(id).run();
   const same = await post(w, admin, '/admin/onboarding/invite', { signupId: id });
-  assert.equal(same.body.signup.invite_token, token);
+  assert.equal(await tokenOf(), token);
   assert.equal(same.body.signup.invite_count, 2);
+  await w.db.prepare('update onboarding_signups set send_claimed_at = null where id = ?1').bind(id).run();
   const fresh = await post(w, admin, '/admin/onboarding/invite', { signupId: id, fresh: true });
-  assert.notEqual(fresh.body.signup.invite_token, token);
+  const freshToken = await tokenOf();
+  assert.notEqual(freshToken, token);
   // The copy-link read (onboarding_invite_link) for the Super Admin only.
   assert.deepEqual((await post(w, ana, '/admin/onboarding/link', { signup: id })).body.errors, ['permission denied for function onboarding_invite_link']);
   const link = await post(w, admin, '/admin/onboarding/link', { signup: id });
   assert.deepEqual(Object.keys(link.body).sort(), ['email', 'expiresAt', 'firstName', 'lastName', 'token']);
-  assert.equal(link.body.token, fresh.body.signup.invite_token);
+  assert.equal(link.body.token, freshToken);
   await w.db.prepare("update onboarding_signups set status = 'joined' where id = ?1").bind(id).run();
   assert.deepEqual((await post(w, admin, '/admin/onboarding/link', { signup: id })).body.errors, ['They have already joined.']);
   const boss = await person(bare, { role: 'super_admin' });

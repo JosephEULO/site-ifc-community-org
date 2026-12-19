@@ -22,7 +22,10 @@
       "crews": "Equipes",
       "rolecolors": "Cores das funções",
       "networking": "Event Networking",
-      "engagement": "Engajamento"
+      "engagement": "Engajamento",
+      "welcome": "Fluxo de boas-vindas",
+      "builders": "Beta Builders",
+      "hibernation": "Hibernação"
     },
     "adminsOnly": "Somente administradores",
     "adminsOnlyBody": "Esta área é para o superadministrador da comunidade.",
@@ -847,6 +850,62 @@
     "chapter_wall": {
       "label": "Mural do capítulo",
       "description": "A página de um capítulo mostra o mural da sua Sala: publicações, respostas, reações, fotos e vídeos, e publicações fixadas, com as mesmas denúncias e moderação de qualquer Sala. Só os membros do capítulo (e você) podem publicar, responder ou reagir ali. Os coordenadores o moderam e podem fixar publicações. Visitantes e membros que não entraram veem uma prévia curta, só para leitura, quando o capítulo permite a visita de convidado (Visita de convidado ligada e o capítulo marcado em Admin, Capítulos), e senão um aviso para entrar. Cada publicação, resposta, reação e edição no mural de um capítulo fica no registro de auditoria. Desligado: a página do capítulo leva à sua Sala como antes, e quem pode publicar na Sala continua podendo. Começa desligado."
+    },
+    "code_of_conduct": {
+      "label": "Aceite do Collective Kindness Code",
+      "description": "Todo membro conectado, novo ou antigo, que não aceitou o Collective Kindness Code atual (o Código de Conduta do IFC) é levado a lê-lo primeiro: o que fazer e o que não fazer, uma caixa para marcar (“Li The Collective Kindness Code e concordo em segui-lo”) e um botão Aceito. Até aceitar, só pode ler o Kindness Code e as políticas, abrir Configurações e Ajuda, ou sair. O Kindness Code também está em /code-of-conduct, com link no rodapé e na Ajuda. Mudar a versão do Kindness Code pede que todos aceitem de novo. Admin, Fluxo de boas-vindas mostra quantos aceitaram cada versão e o funil de boas-vindas (só números). Desligado: ninguém é convidado. Começa desligado."
+    },
+    "profile_required": {
+      "label": "Perfil obrigatório",
+      "description": "As partes importantes da configuração do perfil não podem ser puladas: uma foto, nome e onde você mora, suas funções e uma bio curta (a imagem de capa continua opcional). Membros, novos ou antigos, sem alguma delas são levados a completá-la antes de usar a comunidade (depois de aceitar o Kindness Code, quando ele estiver ligado). Preencher na página do perfil também conta. Admin, Fluxo de boas-vindas conta os membros com o perfil completo. Desligado: qualquer etapa pode ser pulada, como antes. Começa desligado."
+    },
+    "bug_report_v2": {
+      "label": "Relatar um bug: categorias e arquivos",
+      "description": "O formulário Relatar um bug pergunta que tipo de problema é (Algo quebrou, Aparência errada, Muito lento, Não consigo entrar / conta, Mensagens e notificações, Outro) e quanto atrapalha (Pouco, Incomoda, Me impede), e aceita até cinco capturas e arquivos (imagens, PDFs, arquivos de texto e de log, vídeos curtos; 10 MB cada), visíveis só para quem relatou e a equipe. A equipe classifica cada relato na página Feedback: Confirmado, Duplicado (ligado ao original), Não é bug ou Spam, cada um no registro de auditoria. Quando um relato é marcado como Corrigido, quem o enviou recebe uma notificação. Precisa de Relatar um bug ligado. Desligado: o formulário simples, como antes. Começa desligado."
+    },
+    "feature_suggestions": {
+      "label": "Sugerir um recurso",
+      "description": "Um botão Sugerir um recurso no menu e em Ajuda abre o quadro de ideias: membros publicam uma ideia (qual parte da comunidade, o quê e por quê, até cinco capturas e arquivos), veem as ideias de todos e votam nas de outros membros (não nas próprias). A equipe define o status de cada ideia (Nova, Em análise, Planejada, Em construção, Feita, Não planejada) ou a marca como duplicada ou spam na página Feedback, cada mudança no registro de auditoria; o autor é avisado quando ela é planejada e quando sai. Desligado: o quadro e o botão ficam ocultos. Começa desligado."
+    },
+    "beta_builder_scorecard": {
+      "label": "Pontos Beta Builder",
+      "description": "Membros ganham pontos Beta Builder só por feedback que a equipe analisou: um relato de bug confirmado (10; +15 se o impede; +5 pelo relato original, duplicados não valem; +3 quando a equipe marca passos ou captura úteis), uma ideia que a equipe planeja (10) e lança (+20), e +1 por voto de outros membros numa ideia analisada (no máximo 10 por ideia). Até 50 pontos por dia. Cada ponto é um registro que pode ser revertido; mudar uma análise retira seus pontos. Níveis: Beta Tester (25), Beta Builder (100), Founding Builder (250), cada um com selo e vantagens; Beta Builder e Founding Builder também ganham tempo de assinatura grátis, que aguarda sua aprovação em Admin, Beta Builders, e nunca altera o faturamento sozinho. Membros veem seu placar em Configurações e podem sair da lista pública Top Builders. Você vê os pontos de todos, ajusta com um motivo e aprova ou recusa o tempo grátis; tudo fica no registro de auditoria. Começa desligado."
+    },
+    "front_door_v2": {
+      "label": "Porta de entrada v2 (do cartão ao perfil)",
+      "description": "Precisa do Onboarding ligado. Cada cartão mostra a foto de perfil do membro depois que ele entra; se não, a foto do cartão; se não, as iniciais. Ligado, um pedido do cartão de inscrição do site que traz foto, uma bio curta ou pronomes mostra tudo em Admin › Membros › Onboarding (a foto é privada: só os Super Admins a veem). O cartão também mostra o que o site guardou, lido ao vivo do banco de dados do site: o aceite (Termos, Privacidade e The Collective Kindness Code) e quando, quais políticas a pessoa abriu, ouviu, leu até o fim e confirmou, o lugar escolhido na lista de cidades, suas outras funções e seus pronomes. Quando você convida essa pessoa e ela entra, o perfil dela começa preenchido pelo cartão: a foto vira a foto de perfil (só se ela ainda não tiver uma), e a bio e os pronomes são usados só onde os dela estão vazios, junto com o nome, o lugar e a função que o cartão já dá. A configuração do perfil pula os passos já respondidos. Remover um cartão também apaga a foto. Desligado, os cartões e os novos membros funcionam como antes. Começa desligado."
+    },
+    "admin_card_v2": {
+      "label": "Novo cartão de convite",
+      "description": "Precisa do Onboarding ligado. Ligado, a lista de pedidos em Admin › Membros › Onboarding vira uma lista compacta: uma linha por pessoa com o status e um contador de onboarding (x de 8). Clique numa linha para abrir o cartão completo num painel lateral (no celular ele abre no lugar), com as abas Perfil, Atividade de e-mail e Acordos. O menu de três pontos acrescenta Arquivar, Reenviar um e-mail e Convidar em lote; cada ação fica no registro de auditoria, e Convidar em lote e Reenviar pedem confirmação. Cada cartão mostra quem indicou a pessoa (ou que ela veio direto) e o canal por onde chegou, quando conhecido. Cada cartão tem seu próprio link (?card=) que só o Super Admin pode abrir. Desligado, o cartão fica exatamente como antes. Começa desligado."
+    },
+    "email_tracking": {
+      "label": "Acompanhamento de e-mails (cartões de inscrição)",
+      "description": "Precisa do Onboarding ligado. Ligado, cada cartão de pedido em Admin › Membros › Onboarding mostra uma fila de pequenos envelopes, um para cada e-mail da série de inscrição (0 a 7, depois A, B e C), colorido conforme o que aconteceu: enviado, entregue, aberto, clicado ou devolvido. Clique ou toque em um envelope para ver quando foi enviado, entregue e aberto, e quais links foram clicados. A Brevo informa isso ao serviço de dados por um webhook; o token secreto vai no cabeçalho Authorization, nunca no endereço. Os membros não veem nada. O Apple Mail pode contar aberturas automaticamente, então os cliques são o sinal confiável. Desligado, a fila fica oculta e o webhook responde 404. Começa desligado."
+    },
+    "invite_only_join": {
+      "label": "Entrada só com convite",
+      "description": "Precisa do Onboarding ligado. Ligado, o cartão de inscrição do site é a única entrada: você aprova um pedido tocando em Convidar em Admin › Membros › Onboarding, e só uma pessoa com um convite válido para o seu e-mail pode criar uma conta na página Entrar (código por e-mail, Google, Facebook ou Apple). Os demais são orientados a pedir um convite em theindiefilmcollective.org. Os membros atuais entram como antes, e as contas que você cria no Admin não são afetadas. Cada novo pedido também aparece nas notificações de cada Super Admin. Desligado, Entrada aberta decide, como antes. Começa desligado."
+    },
+    "collective_plus": {
+      "label": "Níveis Collective+",
+      "description": "A associação continua gratuita. Ligado, os níveis pagos passam a ser as opções Collective+: Emerging (antes Emerging Storyteller), Talent, Creator (antes Filmmaker) e Talent & Creator, e Talent e Creator ficam separados: nenhum inclui o outro. Emerging é a base dos dois; Studio continua incluindo tudo. Talent & Creator é uma só conta e um só perfil: o nível do membro mais um extra de Talent ou Creator, por um tempo fixo ou sem fim, que só um Super Admin dá ou retira (cada um fica no registro de auditoria). Desligado, cada verificação de nível funciona como antes (cada nível inclui os de baixo). Começa desligado."
+    },
+    "beta_points": {
+      "label": "Pontos Beta (regras 2027)",
+      "description": "Precisa dos pontos Beta Builder ativados. Muda o placar para os pontos Beta 2027 aprovados: ganham-se testando, nunca com a atividade na comunidade. Um bug confirmado vale 5, 10 ou 20 conforme o nível definido pela equipe (menor, maior, crítico ou de segurança), +3 por passos claros, uma captura ou um vídeo; uma duplicata vale 1; uma ideia aceita vale 5, e +5 quando é lançada. Os multiplicadores aumentam os pontos de teste, nunca os meses, e só o maior conta: ×2 no dispositivo da fase, ×2 durante um bug bash que você anunciar, ×2 na versão candidata, ×1,5 por testar todas as semanas da fase. Posts, comentários, eventos e votos viram pontos de comunidade (só reconhecimento). O Super Admin define as datas das fases e os bug bashes pelo serviço de dados, tudo no registro de auditoria; a página no Admin vem com as ferramentas do Super Admin. Enquanto estiver ativado, os níveis e meses grátis anteriores não são dados; as recompensas 2027 vêm a seguir. Começa desativado."
+    },
+    "guided_tour": {
+      "label": "Tour guiado",
+      "description": "Depois das etapas de boas-vindas, um tour curto na tela leva cada novo membro pela comunidade, parada por parada: o feed, os membros, Espaços e eventos, mensagens, os botões Relatar um bug e Sugerir um recurso, os pontos Beta Builder (quando ligados), e Ajuda e Configurações. Cada parada destaca a parte da página de que trata, com Próximo, Voltar, Pular e pontos de progresso. Começa sozinho uma vez, pode ser pulado, continua de onde o membro parou e pode ser revisto em Ajuda. Membros podem desligá-lo em Configurações (Mostrar o tour guiado). Admin, Fluxo de boas-vindas conta quem o concluiu. Começa desligado."
+    },
+    "link_hints": {
+      "label": "Descrições dos links",
+      "description": "Uma descrição curta de aonde leva cada link do menu principal: em computadores ao apontar para o link ou chegar a ele pelo teclado; em celulares e tablets ao mantê-lo pressionado. Leitores de tela a leem junto com o link. Membros podem desligá-la em Configurações (Mostrar descrições dos links). Começa desligado."
+    },
+    "account_hibernation": {
+      "label": "Hibernar contas inativas",
+      "description": "Membros sem atividade por 60 dias entram em hibernação: ficam ocultos do diretório, da busca de pessoas, das páginas de perfil e do Top Builders para todos, exceto a equipe. Nada é apagado. Cada membro recebe uma notificação e um e-mail 7 dias antes, e ninguém hiberna sem esse aviso. Entrar de novo reativa a conta na hora. Moderadores e o Super Admin nunca hibernam. Admin, Hibernação mostra os totais e permite ao Super Admin isentar ou reativar um membro (registrado na auditoria). Começa desligado."
     }
   },
   "spaceModules": {
@@ -2270,6 +2329,7 @@
     },
     "email": "E-mail",
     "role": "Função",
+    "roles": "Funções",
     "place": "Local",
     "work": "Trabalho",
     "why": "Entrando para",
@@ -2299,7 +2359,84 @@
     "removeLabel": "Remover a inscrição de {{name}}",
     "removeAsk": "Remover de vez a inscrição de {{name}}? As respostas são apagadas e o link de convite deixa de funcionar.",
     "removeYes": "Sim, remover",
-    "removeKeep": "Manter"
+    "removeKeep": "Manter",
+    "agreement": "Aceite",
+    "agreedV2": "Aceitou os Termos, a Privacidade e The Collective Kindness Code · {{when}}",
+    "agreedV2Words": "A caixa marcada: “Tenho 18 anos ou mais, e li e aceito os Termos de Serviço, a Política de Privacidade e The Collective Kindness Code.”",
+    "agreedV1": "Aceitou receber um convite no lançamento · {{when}}",
+    "agreedV1Words": "Cartão antigo: “Receba seu convite quando lançarmos.” Não incluía os Termos, a Política de Privacidade nem o Kindness Code.",
+    "agreementNoTime": "horário não registrado",
+    "agreementNone": "Nenhum aceite registrado",
+    "agreementUnknown": "Não foi possível consultar o registro do site daqui.",
+    "policies": "Políticas lidas",
+    "doc": {
+      "terms-of-service": "Termos de Serviço",
+      "privacy-policy": "Política de Privacidade",
+      "code-of-conduct": "The Collective Kindness Code"
+    },
+    "step": {
+      "opened": "Abriu",
+      "listen_started": "Começou a ouvir",
+      "listened": "Ouviu",
+      "reached_end": "Leu até o fim",
+      "confirmed": "Confirmou “Li”",
+      "none": "Não abriu"
+    },
+    "mail": {
+      "emails": "E-mails",
+      "emailsLabel": "E-mails de inscrição de {{name}}",
+      "divider": "Enviados quando algo acontece",
+      "name": {
+        "0": "Confirmação de inscrição",
+        "1": "Bem-vindo a casa",
+        "2": "Sua porta de entrada",
+        "3": "Encontre sua turma",
+        "4": "Como ganhar seu ano",
+        "5": "Mostre seu trabalho",
+        "6": "Um recado do Joseph",
+        "7": "Começam os testes beta",
+        "A": "Você ganhou pontos",
+        "B": "Você subiu de nível",
+        "C": "Sentimos sua falta"
+      },
+      "when": {
+        "0": "Enviado na inscrição",
+        "1": "Enviado com o convite",
+        "2": "E-mail do dia 2",
+        "3": "E-mail do dia 4",
+        "4": "E-mail do dia 7",
+        "5": "E-mail do dia 12",
+        "6": "E-mail do dia 21",
+        "7": "Enviado em 1º de janeiro de 2027",
+        "A": "Enviado quando ganha pontos",
+        "B": "Enviado quando sobe de nível",
+        "C": "Enviado quando fica um tempo sem aparecer"
+      },
+      "status": {
+        "bounced": "Devolvido",
+        "clicked": "Clicado",
+        "opened": "Aberto",
+        "delivered": "Entregue",
+        "sent": "Enviado",
+        "scheduled": "Agendado, ainda não enviado",
+        "none": "Não enviado"
+      },
+      "button": "E-mail {{id}}, {{name}}: {{status}}",
+      "sent": "Enviado",
+      "delivered": "Entregue",
+      "opened": "Aberto",
+      "clicked": "Clicado",
+      "bounced": "Devolvido",
+      "complained": "Marcado como spam",
+      "unsubscribed": "Cancelou a inscrição",
+      "opens_one": "Uma vez · {{when}}",
+      "opens_other": "{{count}} vezes · última {{when}}",
+      "times_one": "{{when}}",
+      "times_other": "{{count}} vezes · última {{when}}",
+      "link": "um link",
+      "nothing": "Nada registrado para este e-mail ainda.",
+      "note": "O Apple Mail pode contar aberturas automaticamente; os cliques são o sinal confiável."
+    }
   },
   "FrontSite": {
     "title": "Seções do site público",
@@ -2457,5 +2594,156 @@
     "notSentCounts": "{{failed}} recusados, {{waiting}} tentativas ainda aguardando, {{notConfigured}} sem remetente configurado",
     "howCounted": "Como são contados",
     "countingSince": "Contando desde {{day}}."
+  },
+  "InvitationCard": {
+    "status": {
+      "not_sent": "Não enviado",
+      "not_set_up": "Não configurado",
+      "scheduled": "Agendado para {{date}}",
+      "sent": "Enviado",
+      "untracked": "Enviado em {{date}}, sem acompanhamento",
+      "delivered": "Entregue",
+      "opened": "Aberto (registrado)",
+      "clicked": "Link clicado (registrado)",
+      "bounced": "Devolvido",
+      "complained": "Marcado como spam"
+    },
+    "statusShort": {
+      "not_sent": "Não enviado",
+      "not_set_up": "Não configurado",
+      "scheduled": "Agendado",
+      "sent": "Enviado",
+      "untracked": "Enviado",
+      "delivered": "Entregue",
+      "opened": "Aberto",
+      "clicked": "Link clicado",
+      "bounced": "Devolvido",
+      "complained": "Spam"
+    },
+    "emailButton": "E-mail {{id}}, {{name}}: {{status}}",
+    "emailsFor": "{{group}} de {{name}}",
+    "sequence": {
+      "onboarding": "E-mails de boas-vindas",
+      "additional": "E-mails adicionais"
+    },
+    "timeline": {
+      "sent": "Enviado",
+      "delivered": "Entregue",
+      "opened": "Aberto",
+      "opens_one": "1 abertura · {{when}}",
+      "opens_other": "{{count}} aberturas · última {{when}}",
+      "clicked": "Link clicado",
+      "aLink": "um link",
+      "bounced": "Devolvido",
+      "complained": "Marcado como spam",
+      "unsubscribed": "Cancelou a inscrição"
+    },
+    "nothingYet": "Ainda não há nada registrado para este e-mail.",
+    "notSetUpNote": "Este e-mail ainda não foi escrito nem configurado para envio.",
+    "untrackedNote": "Este e-mail foi enviado antes de o rastreamento de e-mails estar ativo, ou enquanto está desativado, por isso não há dados de entrega.",
+    "openOutside": "Aberto a partir de um link. Este cartão não está na lista abaixo (outro filtro, arquivado ou mais abaixo).",
+    "timesNote": "Horários em {{zone}}. Registrado pelo serviço de e-mail: aberturas e cliques podem vir da proteção de privacidade ou de verificadores de links, então não provam que uma pessoa leu.",
+    "trackingOff": "O acompanhamento de e-mails está desligado, então não há atividade para mostrar.",
+    "tile": {
+      "agreement": "Acordo",
+      "onboarding": "Boas-vindas",
+      "engagement": "Engajamento"
+    },
+    "agreement": {
+      "accepted": "Aceito",
+      "update_required": "Precisa de atualização",
+      "pending": "Pendente",
+      "unknown": "Não deu para verificar"
+    },
+    "engagement": {
+      "failed": "Falha na entrega",
+      "clicked": "Link clicado",
+      "opened": "Aberto",
+      "delivered": "Entregue",
+      "sent": "Enviado",
+      "none": "Ainda não enviado"
+    },
+    "progress": "{{done}} de {{total}}",
+    "tab": {
+      "profile": "Perfil",
+      "emails": "Atividade de e-mail",
+      "agreements": "Acordos"
+    },
+    "tabsLabel": "Detalhes de {{name}}",
+    "agreements": {
+      "latest": "Último acordo",
+      "version": "Versão",
+      "accepted": "Aceito",
+      "serverTime": "horário do servidor do site",
+      "words": "Caixa marcada",
+      "latestOnly": "Só a última aceitação é guardada. As anteriores ainda não são guardadas.",
+      "deviceTime": "Os horários das etapas das políticas vêm do aparelho da pessoa."
+    },
+    "portfolio": "Ver portfólio",
+    "referredBy": "Indicado por",
+    "referredByName": "Indicado por {{name}}",
+    "referralUnknown": "Código de indicação (não reconhecido)",
+    "cameDirectly": "Veio direto",
+    "via": "via {{source}}",
+    "viaCampaign": "via {{source}} · campanha: {{campaign}}",
+    "signedUp": "Inscreveu-se",
+    "invited": "Convidado",
+    "joined": "Entrou",
+    "archivedOn": "Arquivado",
+    "more": "Mais ações para {{name}}",
+    "close": "Fechar o cartão de {{name}}",
+    "viewRecord": "Ver registro completo",
+    "resend": "Reenviar e-mail de convite",
+    "archive": "Arquivar",
+    "unarchive": "Desarquivar",
+    "removeRequest": "Remover pedido…",
+    "removeWhy": "Isso apaga o cartão de pedido para sempre, com a foto e o histórico de e-mails.",
+    "cancel": "Cancelar",
+    "resendAsk": "Reenviar o e-mail de convite para {{name}}?",
+    "resendWhy_one": "{{count}} e-mail sairá agora, com o mesmo link de entrada.",
+    "resendWhy_other": "{{count}} e-mails sairão agora, com o mesmo link de entrada.",
+    "resendYes_one": "Enviar {{count}} e-mail",
+    "resendYes_other": "Enviar {{count}} e-mails",
+    "done": {
+      "invited": "Convite enviado para {{name}}.",
+      "removed": "Removido.",
+      "archived": "Arquivado.",
+      "unarchived": "De volta à lista.",
+      "resent": "E-mail de convite reenviado para {{name}}."
+    },
+    "filters": "Filtrar pedidos",
+    "filter": {
+      "all": "Todos",
+      "new": "Novos",
+      "invited": "Convidados",
+      "joined": "Entraram",
+      "attention": "Precisam de atenção",
+      "referred": "Indicados",
+      "archived": "Arquivados"
+    },
+    "search": "Buscar nome ou e-mail",
+    "view": "Visualização",
+    "viewAs": {
+      "compact": "Compacta",
+      "cards": "Cartões"
+    },
+    "pick": "Escolher {{name}} para convite em lote",
+    "picked_one": "{{count}} escolhido",
+    "picked_other": "{{count}} escolhidos",
+    "bulkBar": "Ações em lote",
+    "bulkInvite": "Convidar em lote",
+    "clearPicked": "Limpar",
+    "bulkTooMany": "Escolha no máximo {{max}} de cada vez.",
+    "bulkAsk_one": "Convidar {{count}} pessoa?",
+    "bulkAsk_other": "Convidar {{count}} pessoas?",
+    "bulkWhy_one": "{{count}} e-mail de convite sairá agora, um por pessoa. Pedidos que já entraram ou foram arquivados ficam de fora.",
+    "bulkWhy_other": "{{count}} e-mails de convite sairão agora, um por pessoa. Pedidos que já entraram ou foram arquivados ficam de fora.",
+    "bulkYes_one": "Enviar {{count}} convite",
+    "bulkYes_other": "Enviar {{count}} convites",
+    "bulkDone": "Convites enviados: {{sent}}. Não enviados: {{skipped}}.",
+    "empty": "Nenhum pedido corresponde.",
+    "panelLabel": "Cartão de {{name}}",
+    "showMore_one": "Mostrar mais {{count}}",
+    "showMore_other": "Mostrar mais {{count}}"
   }
 }

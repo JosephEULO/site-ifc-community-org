@@ -8,6 +8,11 @@ import { sha256Hex } from '../actor.js';
 import { serviceModuleOn } from './services.js';
 import { cleanReferralCode } from './inviteFrontSignup.js';
 import { recordInviteRequestByEmail } from './inviteRequestCredit.js';
+import { alertJoinRequests } from './inviteOnlyJoin.js';
+import { websiteDetails } from './websiteCard.js';
+import { frontDoorOn } from './frontDoorV2.js';
+import { emailSeriesFor, emailTrackingOn } from './emailTracking.js';
+import { publicCard, cardExtrasV2 } from './onboardingShared.js';
 
 const WHY = ['find_collaborators', 'cast_or_crew', 'learn_and_grow', 'get_work_seen', 'find_paid_work', 'come_to_events'];
 const EMAIL = /^[a-z0-9._%+'-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/;
@@ -75,6 +80,9 @@ export async function intakeCard(env, request, body) {
       card.state, card.city, card.work_link, card.why_joining, now, referral),
   ]);
   if (attempt.meta.changes === 1) {
+    // A new request (not an update of one already here) tells the Super Admins (invite_only_join).
+    const saved = await env.DB.prepare('select created_at from onboarding_signups where email = ?1').bind(card.email).first();
+    if (saved?.created_at === now) await alertJoinRequests(env, [card]);
     // invite_request_credit: a card with an invite code counts for its inviter as soon as it is here (whatever the switch).
     if (referral) await recordInviteRequestByEmail(env, card.email);
     return json({ result: 'ok' }); // never reveals whether the email was already there
@@ -93,13 +101,63 @@ async function takeCard({ env, request }) {
   return intakeCard(env, request, await readJson(request));
 }
 
+/** The profile cards of the members who joined from these cards, by profile id (deleted ones left out). */
+async function joinedMembers(env, rows) {
+  const ids = [...new Set(rows.filter((r) => r.status === 'joined' && r.profile_id).map((r) => r.profile_id))];
+  const out = new Map();
+  for (let i = 0; i < ids.length; i += 90) {
+    const part = ids.slice(i, i + 90);
+    const { results } = await env.DB.prepare(`select id, handle, display_name, avatar from profiles where deleted_at is null
+      and id in (${part.map((_, j) => '?' + (j + 1)).join(', ')})`).bind(...part).all();
+    for (const p of results) {
+      let avatar = null;
+      try { avatar = p.avatar ? JSON.parse(p.avatar) : null; } catch { /* no picture */ }
+      out.set(p.id, { id: p.id, handle: p.handle, display_name: p.display_name, avatar });
+    }
+  }
+  return out;
+}
+
 async function listCards({ env, url }) {
   const status = url.searchParams.get('status');
+  // admin_card_v2_ rides along on the same read (the switch's row, strictly: a missing row is null, so off), so the
+  // switch costs no extra read. It is multiplied by its gate's row (onboarding, off when missing as its catalog default
+  // is off), so the list agrees with adminCardV2On and the routes.
+  const V2 = "((select enabled from community_modules where id = 'admin_card_v2') * (select enabled from community_modules where id = 'onboarding')) as admin_card_v2_";
   const stmt = status && ['new', 'invited', 'joined'].includes(status)
-    ? env.DB.prepare('select * from onboarding_signups where status = ?1 order by created_at desc limit 200').bind(status)
-    : env.DB.prepare('select * from onboarding_signups order by created_at desc limit 200');
+    ? env.DB.prepare(`select *, ${V2} from onboarding_signups where status = ?1 order by created_at desc limit 200`).bind(status)
+    : env.DB.prepare(`select *, ${V2} from onboarding_signups order by created_at desc limit 200`);
   const { results } = await stmt.all();
-  return json({ cards: results.map((r) => ({ ...r, why_joining: JSON.parse(r.why_joining) })) });
+  // front_door_v2: the card's photo, bio and pronouns are shown only while it is on (the photo itself comes from
+  // GET /admin/onboarding/:id/photo; has_photo says there is one). Off, the list is as before.
+  const v2 = await frontDoorOn(env);
+  // front_door_v2 also brings what the website card holds beyond this copy (websiteCard.js): the agreement and when, the
+  // policies read, the place as picked, the other roles and the pronouns. website is null when the website's database
+  // can't be read here (not bound, or failing), so the screen says it couldn't check, never that nothing was agreed.
+  let site = null;
+  if (v2 && results.length) {
+    const { results: roleRows } = await env.DB.prepare('select id, label from roles').all();
+    site = await websiteDetails(env, results.map((r) => r.email), new Map(roleRows.map((r) => [String(r.id).toLowerCase(), r.label])));
+  }
+  // front_door_v2: a joined card shows the member's own community picture (their profile card: id, handle, name, avatar);
+  // the screen falls back to the website photo, then initials. Only the profile's public card fields, never the R2 key.
+  const members = v2 ? await joinedMembers(env, results) : new Map();
+  // email_tracking: what happened to each email of the onboarding series (Brevo's webhook, emailTracking.js).
+  const mails = (await emailTrackingOn(env)) && results.length ? await emailSeriesFor(env, results.map((r) => r.email)) : null;
+  // admin_card_v2 (strict: a missing row is off): who referred each card and where it came from, in one more read at
+  // most, and none when no card has a code (onboardingShared.js cardExtrasV2). Off, nothing more is read and the list is
+  // as before.
+  const extras = results[0]?.admin_card_v2_ === 1 ? await cardExtrasV2(env, results) : null;
+  return json({ cards: results.map(({ photo_key, bio, pronouns, signup_source, signup_campaign, archived_at, send_claimed_at, admin_card_v2_, ...row }) => {
+    const w = site?.get(row.email) ?? null;
+    // B1: the token, its expiry, who invited, the raw referral code, the profile id and the update time never leave.
+    const r = publicCard(row);
+    return { ...r, why_joining: JSON.parse(r.why_joining), ...(mails ? { emails: mails.get(r.email) ?? {} } : {}),
+      ...(v2 ? { member: members.get(row.profile_id) ?? null, bio: bio ?? null, pronouns: pronouns ?? w?.pronouns ?? null, has_photo: Boolean(photo_key) && Boolean(env.FRONT_PHOTOS),
+        website: w && { consent: w.consent, consent_at: w.consent_at, country_name: w.country_name, region_code: w.region_code,
+          place_label: w.place_label, roles: w.roles, policies: w.policies } } : {}),
+      ...(extras ? { archived_at: archived_at ?? null, referral: extras.referralOf(row), source: extras.sourceOf({ signup_source, signup_campaign }) } : {}) };
+  }) });
 }
 
 export const onboardingRoutes = [

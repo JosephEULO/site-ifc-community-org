@@ -19,6 +19,8 @@ import { ACCENTS, DEFAULT_ACCENT, useAccentModuleOn } from '@/core/settings/acce
 import { fmtDate, useT } from '@/core/i18n';
 import { LanguageSettingsSection } from '@/features/languages/LanguageSettingsSection';
 import { EventActivitySection } from '@/features/engagement/EventActivitySection';
+import { ScorecardSection } from '@/features/builder/ScorecardSection';
+import { TourSettingsSection } from '@/features/tour/TourSettingsSection';
 
 // Names and hints are in locales/<lang>/settings.json (Themes.<id>, Layouts.<id>).
 const THEMES: { id: ThemeChoice; icon: 'moon' | 'sun' | 'monitor' }[] = [
@@ -285,9 +287,13 @@ function MemberSettingsView({ member, loaded, onDeleted }: { member: Member; loa
       <MembershipSection memberId={member.id} />
       <HandleSection key={member.id} memberId={member.id} handle={member.handle} changedAt={member.handleChangedAt} />
       <NotificationsSection settings={settings} save={save} />
+      {/* Guided tour and link descriptions (switches guided_tour, link_hints): show them or not. */}
+      <TourSettingsSection />
       <OutreachSettings />
       <PrivacySection settings={settings} save={save} />
       <EventActivitySection />
+      {/* Beta Builder points (switch beta_builder_scorecard): the member's own scorecard. */}
+      <ScorecardSection />
       <SignInSection />
       <DataSection member={member} onDeleted={onDeleted} />
     </>

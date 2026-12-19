@@ -17,6 +17,7 @@ import { useLiveSession } from '@/core/auth/liveSession';
 import { useSession } from '@/core/auth/session';
 import { useRealViewer } from '@/core/auth/useViewer';
 import { useT } from '@/core/i18n';
+import { tierName } from '@/core/membership/tiers';
 import { isRealSuperAdmin } from '@/core/permissions';
 import { Icon } from '@/design-system';
 import { isViewAsTier, stopViewAs, useViewAsStore, VIEW_AS_TIERS, type ViewAsTier } from '@/core/viewAs';
@@ -58,7 +59,7 @@ export function useViewAsControls() {
 
 /** A level's name: Visitor, or the tier's own name. */
 function levelName(t: (key: string, opts?: Record<string, unknown>) => string, id: ViewAsTier): string {
-  return id === 'visitor' ? t('ViewAs.visitor') : t(`core:Tiers.${id}.name`);
+  return id === 'visitor' ? t('ViewAs.visitor') : tierName(id);
 }
 
 const radioClass = 'flex cursor-pointer items-center rounded-lg px-3 py-2 text-sm outline-none data-[highlighted]:bg-surface-2 data-[state=checked]:bg-tungsten-soft data-[state=checked]:font-semibold data-[state=checked]:text-tungsten';

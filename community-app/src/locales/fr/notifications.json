@@ -87,6 +87,8 @@
       "producer": "{{who}} vous a nommé producteur d’une équipe.",
       "other": "Du nouveau dans l’une de vos équipes."
     },
+    "memberRequest": "{{name}} a demandé une invitation. À examiner dans Admin › Membres.",
+    "memberRequests": "{{count}} nouvelles demandes d’adhésion. À examiner dans Admin › Membres.",
     "chapterJoined": "Vous avez rejoint {{chapter}}. Changez ou partez quand vous voulez.",
     "chapterCallProducer": "Votre antenne cherche un·e Producteur·rice d’antenne : partant·e ?",
     "chapterCallOthers": "Votre antenne a ouvert les rôles de Producteur·rice des événements, de la communication et des défis : partant·e ?",
@@ -101,6 +103,20 @@
     "greenRoomAdded": "Vous êtes dans la Green Room de {{name}}. {{name}} vous a invité·e dans le Collective, vous avez donc été ajouté·e à sa Green Room. Vous pouvez la quitter à tout moment.",
     "greenRoomRequest": "{{who}} a demandé à entrer dans votre Green Room.",
     "greenRoomAccepted": "{{who}} vous a laissé entrer dans sa Green Room.",
-    "greenRoomDeclined": "{{who}} a refusé votre demande pour entrer dans sa Green Room."
+    "greenRoomDeclined": "{{who}} a refusé votre demande pour entrer dans sa Green Room.",
+    "feedbackBugFixed": "Votre signalement de bug a été marqué comme corrigé. Merci !",
+    "feedbackIdeaPlanned": "Votre idée est prévue.",
+    "feedbackIdeaDone": "Votre idée est disponible. Merci !",
+    "builderPoints": "Vous avez gagné des points Beta Builder. Merci !",
+    "builderLevel": {
+      "beta_tester": "Vous êtes maintenant Beta Tester !",
+      "beta_builder": "Vous êtes maintenant Beta Builder !",
+      "founding_builder": "Vous êtes maintenant Founding Builder !"
+    },
+    "builderRewardApproved": "Votre temps d’adhésion gratuite a été approuvé.",
+    "builderRewardDeclined": "Votre temps d’adhésion gratuite n’a pas été approuvé cette fois.",
+    "hibernationWarning_one": "Votre compte sera masqué dans {{count}} jour si vous ne vous connectez pas. Rien n’est supprimé.",
+    "hibernationWarning_other": "Votre compte sera masqué dans {{count}} jours si vous ne vous connectez pas. Rien n’est supprimé.",
+    "hibernationWarning_many": "Votre compte sera masqué dans {{count}} jours si vous ne vous connectez pas. Rien n’est supprimé."
   }
 }

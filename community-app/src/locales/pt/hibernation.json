@@ -1,0 +1,25 @@
+{
+  "Admin": {
+    "notYours": "Só o Super Admin pode ver isto.",
+    "intro": "Membros sem atividade por {{days}} dias ficam ocultos do diretório, da busca, das páginas de perfil e do Top Builders. Eles são avisados {{warn}} dias antes, e entrar os reativa. Moderadores e o Super Admin nunca hibernam. Cada mudança fica no registro de auditoria.",
+    "countsLabel": "Totais de hibernação",
+    "counts": {
+      "hibernated": "Em hibernação",
+      "warned": "Avisados",
+      "exempt": "Isentos"
+    },
+    "headings": {
+      "hibernated": "Em hibernação",
+      "warned": "Avisados, ainda não em hibernação",
+      "exempt": "Isentos"
+    },
+    "none": "Ninguém aqui.",
+    "reason": "Motivo (obrigatório para isentar)",
+    "exempt": "Isentar",
+    "unexempt": "Parar de isentar",
+    "wake": "Reativar",
+    "exemptFor": "Isentar {{name}} da hibernação",
+    "unexemptFor": "Parar de isentar {{name}}",
+    "wakeFor": "Reativar {{name}}"
+  }
+}

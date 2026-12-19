@@ -39,15 +39,40 @@ import { checkerFor, ChecksUnavailable, originAllowedByData, ViewingAs, type Che
 const MAX_BODY = 10 * 1024 * 1024;
 const PRIVATE_BUCKETS = ['post-images', 'portfolio', 'originals', 'resources'] as const;
 /** Only in data mode: scripts were kept by Supabase Storage itself before, never by this Worker. */
-const DATA_ONLY_BUCKETS = ['challenge-scripts', 'project-files'] as const;
+const DATA_ONLY_BUCKETS = ['challenge-scripts', 'project-files', 'feedback-files'] as const;
 const privateBuckets = (checks: Checker): readonly string[] => (checks.mode === 'data' ? [...PRIVATE_BUCKETS, ...DATA_ONLY_BUCKETS] : PRIVATE_BUCKETS);
 const SCRIPT_PATH = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[A-Za-z0-9_-]{8,64}\.pdf$/;
 /** A project's lookbook: {member}/{file}.pdf. */
 const LOOKBOOK_PATH = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[A-Za-z0-9_-]{8,64}\.pdf$/;
-/** Each PDF bucket: its path shape, which part is the uploader, and its words. */
-const FILE_BUCKETS: Record<FileBucket, { path: RegExp; owner: number; tooBig: string; notPdf: string }> = {
-  'challenge-scripts': { path: SCRIPT_PATH, owner: 1, tooBig: 'Scripts can be up to 10 MB.', notPdf: 'Upload your script as a PDF.' },
-  'project-files': { path: LOOKBOOK_PATH, owner: 0, tooBig: 'Lookbooks can be up to 10 MB.', notPdf: 'Upload your lookbook as a PDF.' },
+/** A file on a bug report or an idea (bug_report_v2, feature_suggestions): {member}/{file}.{pdf,txt,log,mp4,webm,mov}. */
+const FEEDBACK_PATH = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[A-Za-z0-9_-]{8,64}\.(pdf|txt|log|mp4|webm|mov)$/;
+
+const ascii = (bytes: Uint8Array, from: number, to: number) => new TextDecoder().decode(bytes.slice(from, to));
+const isPdf = (bytes: Uint8Array) => ascii(bytes, 0, 5) === '%PDF-';
+/**
+ * What a feedback file really is, from its first bytes (never the name alone), or null when it isn't the kind its name
+ * says: PDF; plain text or a log (readable UTF-8 with no NUL bytes in the first 8 KB); MP4 or MOV (an "ftyp" box);
+ * WebM (the EBML header). Answers the content type to store it with.
+ */
+export function feedbackFileType(path: string, bytes: Uint8Array): string | null {
+  const ext = path.slice(path.lastIndexOf('.') + 1);
+  if (ext === 'pdf') return isPdf(bytes) ? 'application/pdf' : null;
+  if (ext === 'mp4' || ext === 'mov') return ascii(bytes, 4, 8) === 'ftyp' ? (ext === 'mov' ? 'video/quicktime' : 'video/mp4') : null;
+  if (ext === 'webm') return bytes[0] === 0x1a && bytes[1] === 0x45 && bytes[2] === 0xdf && bytes[3] === 0xa3 ? 'video/webm' : null;
+  if (ext === 'txt' || ext === 'log') {
+    const head = bytes.slice(0, 8192);
+    if (head.includes(0)) return null;
+    try { new TextDecoder('utf-8', { fatal: true }).decode(head.length === bytes.length ? head : head.slice(0, head.length - 4)); } catch { return null; }
+    return 'text/plain; charset=utf-8';
+  }
+  return null;
+}
+
+/** Each file bucket: its path shape, which part is the uploader, its words, and what its bytes must be. */
+const FILE_BUCKETS: Record<FileBucket, { path: RegExp; owner: number; tooBig: string; notPdf: string; type: (path: string, bytes: Uint8Array) => string | null }> = {
+  'challenge-scripts': { path: SCRIPT_PATH, owner: 1, tooBig: 'Scripts can be up to 10 MB.', notPdf: 'Upload your script as a PDF.', type: (_p, b) => (isPdf(b) ? 'application/pdf' : null) },
+  'project-files': { path: LOOKBOOK_PATH, owner: 0, tooBig: 'Lookbooks can be up to 10 MB.', notPdf: 'Upload your lookbook as a PDF.', type: (_p, b) => (isPdf(b) ? 'application/pdf' : null) },
+  'feedback-files': { path: FEEDBACK_PATH, owner: 0, tooBig: 'Files can be up to 10 MB.', notPdf: 'That file isn’t the kind its name says. Use a PDF, a text or log file, or an MP4, MOV or WebM video.', type: feedbackFileType },
 };
 const UNAVAILABLE = 'Files can’t be checked right now. Try again in a minute.';
 const SAFE_PATH = /^[A-Za-z0-9][A-Za-z0-9/_.-]{0,299}$/;
@@ -84,7 +109,8 @@ async function upload(req: Request, env: Env, checks: Checker, cors: Record<stri
   }
 }
 
-/** A Script to Screen script or a project's lookbook (data mode): their own PDF, at most 10 MB, never over another file. */
+/** A Script to Screen script, a project's lookbook, or a bug report's or idea's file (data mode): their own file of the
+ *  bucket's kind (checked from its bytes), at most 10 MB, never over another file. */
 async function uploadFile(req: Request, env: Env, checks: Checker, cors: Record<string, string>): Promise<Response> {
   const token = bearer(req);
   const bucket = req.headers.get('X-Upload-Bucket') ?? '';
@@ -98,9 +124,10 @@ async function uploadFile(req: Request, env: Env, checks: Checker, cors: Record<
   if (!allowed) return json({ error: 'You can’t upload that here.' }, 403, cors);
   const bytes = new Uint8Array(await req.arrayBuffer());
   if (bytes.length > MAX_BODY) return json({ error: rule.tooBig }, 413, cors);
-  if (new TextDecoder().decode(bytes.slice(0, 5)) !== '%PDF-') return json({ error: rule.notPdf }, 415, cors);
+  const contentType = rule.type(path, bytes);
+  if (!contentType) return json({ error: rule.notPdf }, 415, cors);
   if (await env.MEDIA.head(`${bucket}/${path}`)) return json({ error: 'That file is already there.' }, 409, cors);
-  await env.MEDIA.put(`${bucket}/${path}`, bytes, { httpMetadata: { contentType: 'application/pdf' } });
+  await env.MEDIA.put(`${bucket}/${path}`, bytes, { httpMetadata: { contentType } });
   return json({ bucket, path, size: bytes.length }, 200, cors);
 }
 

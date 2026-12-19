@@ -87,6 +87,8 @@
       "producer": "{{who}} tornou você produtor de uma equipe.",
       "other": "Há novidades em uma das suas equipes."
     },
+    "memberRequest": "{{name}} pediu um convite. Veja em Admin › Membros.",
+    "memberRequests": "{{count}} novos pedidos para entrar. Veja em Admin › Membros.",
     "chapterJoined": "Você entrou em {{chapter}}. Troque ou saia quando quiser.",
     "chapterCallProducer": "Seu capítulo procura um(a) Produtor(a) do capítulo: topa?",
     "chapterCallOthers": "Seu capítulo abriu os papéis de Produtor(a) de eventos, de divulgação e de desafios: topa?",
@@ -101,6 +103,20 @@
     "greenRoomAdded": "Você está na Green Room de {{name}}. {{name}} convidou você para o Collective, por isso você agora faz parte da Green Room dessa pessoa. Pode sair quando quiser.",
     "greenRoomRequest": "{{who}} pediu para entrar na sua Green Room.",
     "greenRoomAccepted": "{{who}} deixou você entrar na Green Room.",
-    "greenRoomDeclined": "{{who}} recusou seu pedido para entrar na Green Room."
+    "greenRoomDeclined": "{{who}} recusou seu pedido para entrar na Green Room.",
+    "feedbackBugFixed": "Seu relato de bug foi marcado como corrigido. Obrigado!",
+    "feedbackIdeaPlanned": "Sua ideia está planejada.",
+    "feedbackIdeaDone": "Sua ideia foi lançada. Obrigado!",
+    "builderPoints": "Você ganhou pontos Beta Builder. Obrigado!",
+    "builderLevel": {
+      "beta_tester": "Agora você é Beta Tester!",
+      "beta_builder": "Agora você é Beta Builder!",
+      "founding_builder": "Agora você é Founding Builder!"
+    },
+    "builderRewardApproved": "Seu tempo de assinatura grátis foi aprovado.",
+    "builderRewardDeclined": "Desta vez seu tempo de assinatura grátis não foi aprovado.",
+    "hibernationWarning_one": "Sua conta será ocultada em {{count}} dia se você não entrar. Nada é apagado.",
+    "hibernationWarning_other": "Sua conta será ocultada em {{count}} dias se você não entrar. Nada é apagado.",
+    "hibernationWarning_many": "Sua conta será ocultada em {{count}} dias se você não entrar. Nada é apagado."
   }
 }

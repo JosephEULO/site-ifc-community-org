@@ -1,0 +1,87 @@
+{
+  "progress": "Parada {{n}} de {{total}}",
+  "next": "Siguiente",
+  "back": "Atrás",
+  "skip": "Saltar el recorrido",
+  "done": "Listo",
+  "replay": "Repetir el recorrido",
+  "stops": {
+    "welcome": {
+      "title": "Bienvenido al Collective",
+      "body": "Un vistazo rápido, parada por parada. Puedes saltarlo ahora y repetirlo cuando quieras desde Ayuda."
+    },
+    "feed": {
+      "title": "El inicio",
+      "body": "Publicaciones de miembros y de tus Espacios. Comparte avances, busca equipo y apoya a los demás."
+    },
+    "people": {
+      "title": "Encuentra a tu gente",
+      "body": "Explora miembros por oficio y lugar, conecta con ellos y mira quién busca colaboradores."
+    },
+    "gather": {
+      "title": "Espacios y eventos",
+      "body": "Los Espacios son salas por tema o capítulo. Los eventos son proyecciones, encuentros y talleres."
+    },
+    "messages": {
+      "title": "Mensajes",
+      "body": "Habla en privado o en grupos pequeños. Los mensajes nuevos aparecen aquí."
+    },
+    "feedback": {
+      "title": "Reportar un error, sugerir una función",
+      "body": "¿Algo no funciona o tienes una gran idea? Usa Reportar un error o Sugerir una función, aquí en el menú o en Ayuda. Elige el tipo, cuenta qué pasó y añade capturas o archivos."
+    },
+    "points": {
+      "title": "Puntos Beta Builder",
+      "body": "Ganas puntos cuando el equipo confirma tu reporte de error o planea tu idea, y cuando participas: publicaciones, ayuda a otros, eventos. Alcanza un nivel y recibe una insignia, ventajas y meses de membresía de pago.",
+      "link": "Ver tus puntos"
+    },
+    "help": {
+      "title": "Ayuda y Ajustes",
+      "body": "En Ayuda hay respuestas y el chat de soporte. En Ajustes puedes desactivar este recorrido y las descripciones de enlaces. ¡Eso es todo, disfruta!"
+    }
+  },
+  "hints": {
+    "feed": "Publicaciones de miembros y de tus Espacios.",
+    "lounge": "Charla informal con toda la comunidad.",
+    "discover": "Miembros nuevos, proyectos y cosas a las que unirte.",
+    "members": "El directorio: busca por oficio y lugar.",
+    "actors": "Actores de la comunidad.",
+    "above-the-line": "Guionistas, directores y productores.",
+    "below-the-line": "Equipo técnico: cámara, sonido, arte y más.",
+    "crews": "Equipos independientes a los que unirte o crear.",
+    "connections": "Tus contactos y solicitudes.",
+    "talent": "Actores y equipo disponibles para trabajar.",
+    "spaces": "Salas por tema, oficio o capítulo.",
+    "events": "Proyecciones, encuentros y talleres.",
+    "chapters": "Capítulos locales cerca de ti.",
+    "projects": "Películas en marcha y quién participa.",
+    "casting": "Convocatorias de casting abiertas.",
+    "jobs": "Trabajos pagados de equipo y producción.",
+    "fiscal": "Patrocinio fiscal para tu proyecto.",
+    "challenges": "Retos de cine para participar.",
+    "screening": "Mira y comenta películas de miembros.",
+    "rough-cuts": "Comparte un primer corte y recibe notas.",
+    "lab": "El Lab: mentoría y desarrollo.",
+    "resources": "Guías, plantillas y herramientas.",
+    "messages": "Tus conversaciones.",
+    "saved": "Publicaciones y páginas guardadas.",
+    "perks": "Descuentos y ofertas para miembros.",
+    "help": "Respuestas, el chat de soporte y tus reportes.",
+    "report-bug": "Avisa al equipo de que algo no funciona.",
+    "ideas": "Sugiere una función y vota ideas.",
+    "notifications": "Lo nuevo para ti.",
+    "search": "Busca personas, publicaciones y proyectos.",
+    "moderation": "Reportes por revisar (solo el equipo).",
+    "support": "Conversaciones de soporte (solo el equipo).",
+    "feedback": "Reportes e ideas por clasificar (solo el equipo).",
+    "admin": "Ajustes de la comunidad (solo administradores)."
+  },
+  "Settings": {
+    "title": "Recorrido y descripciones de enlaces",
+    "description": "El recorrido de bienvenida y las descripciones breves de los enlaces del menú.",
+    "showTour": "Mostrar el recorrido guiado",
+    "showTourHint": "Desactívalo para que no empiece. Puedes repetirlo desde Ayuda.",
+    "showHints": "Mostrar descripciones de enlaces",
+    "showHintsHint": "Una línea sobre adónde lleva cada enlace del menú, al señalarlo o mantenerlo pulsado."
+  }
+}

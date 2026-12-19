@@ -21,6 +21,7 @@ import { OnboardingLanguageStep } from '@/features/languages/OnboardingLanguageS
 import { isModuleOn } from '@/core/api';
 import { getMemberPlace, placeProblems, saveMemberPlace } from '@/core/location';
 import { LocationPicker, type PickedPlace } from '../location/LocationPicker';
+import { isRequiredStep, missingProfileSteps } from '@/core/profileRequired';
 
 type SaveStep = <S extends OnboardingStep>(step: S, data: OnboardingData[S] | null) => Promise<{ ok: boolean; errors?: string[] }>;
 
@@ -47,7 +48,9 @@ export function OnboardingPage() {
   if (isLoading || !progress) return <div role="status" aria-label={t('OnboardingPage.loading')}><Skeleton className="h-96" /></div>;
 
   const requested = params.get('step');
-  const step: OnboardingStep | null = requested && isOnboardingStep(requested) ? requested : progress.next;
+  // Required profile: a required part still missing comes before the finish screen, even if it was skipped before.
+  const stillMissing = missingProfileSteps(viewer.member)[0] ?? null;
+  const step: OnboardingStep | null = requested && isOnboardingStep(requested) ? requested : progress.next ?? stillMissing;
   const go = (next: OnboardingStep | null) => setParams(next ? { step: next } : {});
 
   const save: SaveStep = async (s, data) => {
@@ -55,8 +58,8 @@ export function OnboardingPage() {
     if (!result.ok) return result;
     queryClient.setQueryData(['onboarding', account.id], result.value);
     await refreshSession((key) => key[0] === 'onboarding');
-    // On to the next step not yet done or skipped; the finish screen when there's none.
-    go(result.value.next);
+    // On to the next step not yet done or skipped (or a required one still missing); the finish screen when there's none.
+    go(result.value.next ?? result.value.left.find((left) => left !== s && isRequiredStep(left)) ?? null);
     return result;
   };
 
@@ -98,7 +101,11 @@ function StepView({ step, member, save, onBack }: { step: OnboardingStep; member
     return result;
   }
 
-  const skip = <Button type="button" variant="ghost" disabled={pending} onClick={() => void run(null)}>{t('common:skipForNow')}</Button>;
+  // Required profile: no skipping the photo, name and place, roles or bio while it's on.
+  const required = isRequiredStep(step);
+  const skip = required
+    ? <p className="text-sm text-muted">{t('StepView.required')}</p>
+    : <Button type="button" variant="ghost" disabled={pending} onClick={() => void run(null)}>{t('common:skipForNow')}</Button>;
   const back = index > 0 ? <Button type="button" variant="ghost" onClick={onBack}>{t('common:back')}</Button> : <span />;
 
   return (

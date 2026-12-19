@@ -26,13 +26,14 @@ export class ViewingAs extends Error {}
 
 export interface UploadCheck { userId: string | null; allowed: boolean }
 
-/** The PDF buckets the /file route takes, in data mode. */
-export type FileBucket = 'challenge-scripts' | 'project-files';
+/** The file buckets the /file route takes, in data mode: PDFs, and a bug report's or an idea's files. */
+export type FileBucket = 'challenge-scripts' | 'project-files' | 'feedback-files';
 
 export interface Checker {
   mode: 'supabase' | 'data';
-  /** Who is uploading, and whether they may put this file at this path. bucket is "challenge-scripts" for scripts and
-   *  "project-files" for a project's lookbook or pitch deck (data mode only). */
+  /** Who is uploading, and whether they may put this file at this path. bucket is "challenge-scripts" for scripts,
+   *  "project-files" for a project's lookbook or pitch deck, and "feedback-files" for a file on a bug report or an idea
+   *  (data mode only). */
   upload(token: string | null, path: string, bucket?: FileBucket, viewAs?: string | null): Promise<UploadCheck>;
   /** Whether the caller (a member, or a visitor when token is null) may read this private file. */
   read(token: string | null, bucket: string, path: string, viewAs?: string | null): Promise<boolean>;

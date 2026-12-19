@@ -1,0 +1,49 @@
+{
+  "names": {
+    "conduct": "The Collective Kindness Code"
+  },
+  "Gate": {
+    "checking": "Vérification de vos étapes d’accueil"
+  },
+  "Agree": {
+    "eyebrow": "Bienvenue dans la communauté",
+    "title": "Avant de commencer",
+    "intro": "Voici comment nous prenons soin les uns des autres, sur le plateau et en ligne. Lisez-le, puis cochez la case et acceptez.",
+    "checkbox": "J’ai lu The Collective Kindness Code et j’accepte de le respecter",
+    "tickFirst": "Cochez la case pour accepter le Kindness Code.",
+    "agree": "J’accepte",
+    "saving": "Enregistrement…",
+    "versionNote": "Kindness Code, version {{version}}. S’il change, on vous demandera d’accepter la nouvelle version."
+  },
+  "Page": {
+    "eyebrow": "Communauté",
+    "subtitle": "Le Code de conduite de l’Indie Film Collective",
+    "notYetTitle": "The Collective Kindness Code n’est pas encore publié",
+    "notYetBody": "Il sera bientôt ici.",
+    "backHome": "Retour à l’accueil",
+    "offNote": "Pas encore publié : vous seul voyez cette page tant que l’interrupteur du Kindness Code est désactivé.",
+    "questions": "Des questions sur le Kindness Code ?",
+    "help": "Obtenir de l’aide",
+    "version": "version {{version}}"
+  },
+  "Funnel": {
+    "title": "Parcours d’accueil",
+    "intro": "Où en sont les membres dans les étapes d’accueil. Des chiffres seulement, jamais de noms. Les comptes IA et supprimés ne sont pas comptés.",
+    "stepsLabel": "Étapes d’accueil",
+    "steps": {
+      "signedUp": "Inscrits",
+      "agreedCurrent": "Ont accepté le Kindness Code",
+      "completedProfile": "Ont complété leur profil",
+      "finishedTour": "Ont terminé la visite"
+    },
+    "everyone": "Toutes les personnes qui ont un compte",
+    "percent": "{{percent}} % des inscrits",
+    "notCounted": "Pas encore compté",
+    "byVersionTitle": "Acceptations par version (actuelle : {{version}})",
+    "version": "Version",
+    "members": "Membres",
+    "current": "(actuelle)",
+    "noneYet": "Personne ne l’a encore accepté.",
+    "unavailable": "Les chiffres d’accueil ne sont pas disponibles pour le moment."
+  }
+}

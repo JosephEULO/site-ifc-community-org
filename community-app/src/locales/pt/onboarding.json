@@ -58,7 +58,8 @@
     "notSaved": "Não foi salvo. Tente de novo.",
     "stepOf": "Etapa {{n}} de {{total}}",
     "errorsTitle": "Essa etapa não foi salva:",
-    "saveContinue": "Salvar e continuar"
+    "saveContinue": "Salvar e continuar",
+    "required": "Esta etapa é obrigatória para entrar na comunidade."
   },
   "PictureStep": {
     "change": {

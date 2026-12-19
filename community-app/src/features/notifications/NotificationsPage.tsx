@@ -48,10 +48,18 @@ export function notificationText(n: AppNotification): string {
     case 'green_room_answer': return n.detail === 'accepted' ? t('greenRoomAccepted', { who }) : t('greenRoomDeclined', { who });
     case 'connection_request': return t('connectionRequest', { who });
     case 'connection_accepted': return t('connectionAccepted', { who });
+    case 'builder_points': return t('builderPoints');
+    case 'builder_level': return t(`builderLevel.${n.detail === 'beta_builder' || n.detail === 'founding_builder' ? n.detail : 'beta_tester'}`);
+    case 'builder_reward': return t(n.detail === 'approved' ? 'builderRewardApproved' : 'builderRewardDeclined');
+    case 'hibernation_warning': return t('hibernationWarning', { count: Number(n.detail) || 7 });
+    case 'feedback_update': return t(n.detail === 'idea_done' ? 'feedbackIdeaDone' : n.detail === 'idea_planned' ? 'feedbackIdeaPlanned' : 'feedbackBugFixed');
     case 'usage_alert': return n.detail ? t('usageAlertDetail', { detail: n.detail }) : t('usageAlert');
     case 'live_now': return n.space ? t('liveIn', { who, space: n.space.name }) : t('live', { who });
     // Independent Crews: one line per detail (approved, declined, invite, request, request_accepted, request_declined, invite_accepted, producer).
     case 'crew': return t(`crew.${n.detail && CREW_DETAILS.has(n.detail) ? n.detail : 'other'}`, { who });
+    // Invite-only joining: a new request on the website's sign-up card, for the Super Admins.
+    case 'member_request': return t('memberRequest', { name: n.detail ?? '' });
+    case 'member_requests': return t('memberRequests', { count: Number(n.detail) || 0 });
     case 'chapter_joined': return t('chapterJoined', { chapter: n.detail ?? '' });
     case 'chapter_call': return t(n.detail === 'producer' ? 'chapterCallProducer' : 'chapterCallOthers');
     // The monthly meetup (chapter_meetup_rhythm): a reminder a day before, to members going. Its detail is the event's title.
