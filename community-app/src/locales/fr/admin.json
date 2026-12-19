@@ -683,6 +683,30 @@
       "label": "Tout ce qui est enregistré dans Enregistrés",
       "description": "Enregistrés (dans le menu) liste aussi les projets, castings et offres d’emploi qu’un membre a enregistrés, chacun dans son groupe avec un compte, à côté des membres et publications enregistrés. Chaque groupe n’apparaît que si sa page est activée. Désactivé : Enregistrés montre seulement les membres et les publications. Désactivé au départ."
     },
+    "casting_self_tapes": {
+      "label": "Self-tapes",
+      "description": "Un casting qui accepte les self-tapes demande un lien privé vers la vidéo (YouTube non répertoriée, Vimeo, Google Drive ou Dropbox ; affiché comme un lien, jamais lu sur la page), une présentation et la confirmation que l'acteur a 18 ans ou plus. Chaque rôle a une durée de vidéo (de 15 secondes à 2 minutes). Désactivé : les candidatures fonctionnent comme avant. Désactivé au départ."
+    },
+    "casting_open_window": {
+      "label": "Dates d'appel ouvert",
+      "description": "Un casting peut ouvrir à une date ultérieure. Avant ce jour, il affiche « Ouvre le » et ne reçoit ni vidéos ni candidatures. Désactivé : les castings ouvrent dès leur publication, comme avant. Désactivé au départ."
+    },
+    "casting_rules_sides": {
+      "label": "Règles et sides",
+      "description": "L'auteur ajoute des règles au casting et des sides (pages du scénario) à chaque rôle. Les acteurs acceptent les règles avant d'envoyer leur vidéo. Désactivé : ni règles ni sides ne s'affichent, et rien n'est supprimé. Désactivé au départ."
+    },
+    "casting_fair_play": {
+      "label": "Carte équité",
+      "description": "Chaque casting peut afficher une carte équité tirée de la Charte des droits de l'acteur : comment le rôle est payé, quand l'acteur reçoit une copie de son travail et comment il est crédité. Désactivé : la carte est masquée et conservée. Désactivé au départ."
+    },
+    "casting_review_room": {
+      "label": "Salle de visionnage",
+      "description": "L'auteur donne à chaque vidéo des étoiles et des notes privées, et peut fixer un horaire de callback que l'acteur voit dans ses candidatures. Désactivé : notes, étoiles et callbacks sont masqués et conservés. Désactivé au départ."
+    },
+    "audition_tracker": {
+      "label": "Mes auditions",
+      "description": "Les acteurs ont une page Mes auditions dans les castings : chaque rôle auquel ils ont postulé, le lien de la vidéo envoyée, où en est la candidature (envoyée, présélectionnée, callback, retenue ou pas cette fois) et les dates. Elle ne montre jamais les étoiles ni les notes de la personne qui publie. Désactivé : la page et son lien sont masqués ; rien n'est supprimé. Désactivé au départ."
+    },
     "listing_archive": {
       "label": "Archiver les annonces fermées",
       "description": "Chaque jour, les castings et offres d’emploi fermés ou pourvus depuis 90 jours ou plus, ou dont la date limite est passée depuis 90 jours ou plus, sont archivés : ils quittent la navigation, mais leur auteur, l’équipe et ceux qui les ont enregistrés les voient encore, marqués Archivé. Rien n’est supprimé tout seul. L’auteur ou le Super Admin peut supprimer un casting ou une offre après une étape de confirmation ; cela le retire aussi des Enregistrés de chacun et supprime ses candidatures. Désactivé : rien n’est archivé et il n’y a pas de bouton Supprimer. Désactivé au départ."
