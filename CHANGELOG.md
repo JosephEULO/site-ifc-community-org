@@ -12,6 +12,7 @@ Created/updated: 2026-12-05 | ChatGPT | GPT-6.2 | initial draft
 
 ## Releases
 Record version, date, features, fixes, migration notes and verified release reference.
+- [2026-12-19 | launch | M=8eff7553fff08583af2cea97ff2dac43271e1d05, deploy-production run 50511854142, Pages 218c40d8] Delivered to production: stacked work #89-#104 (The Collective Kindness Code,, version 1; required profile; feedback forms; beta builder scorecard; guided tour; account hibernation; beta points; Collective+; invite-only join; front door v2; email tracking; admin card v2). Database migrations 0053-0064. Every new feature switch ships OFF (14 switches); nothing changes for members until the owner turns one on. Rollback: data cea1e128, media 0254d1aa, Pages d492f715; database bookmark 0000004f-00000000-00005146-e337f5af2942ec4d09c751a3b08536ed.
 
 ## Operating instructions
 Read before release or change documentation. Record user-visible or operational changes under Unreleased as proposed until merged; distinguish proposed from delivered. On confirmed release record version/date, verified commit or release link, features, fixes, removals, security and migration notes. Do not duplicate detailed work diary or claim deployment without confirmation. Preserve release history and append corrections.
