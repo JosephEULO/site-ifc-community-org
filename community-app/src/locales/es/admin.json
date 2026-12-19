@@ -686,6 +686,30 @@
       "label": "Todo lo guardado en Guardados",
       "description": "Guardados (en el menú) también muestra los proyectos, castings y trabajos que un miembro guardó, cada uno en su propio grupo con su número, junto a los miembros y publicaciones guardados. Cada grupo aparece solo mientras su página está encendida. Apagado: Guardados muestra solo miembros y publicaciones. Empieza apagado."
     },
+    "casting_self_tapes": {
+      "label": "Self-tapes",
+      "description": "Un casting que acepta self-tapes pide un enlace privado al video (YouTube no listado, Vimeo, Google Drive o Dropbox; se muestra como enlace, nunca se reproduce en la página), una presentación y confirmar que el actor tiene 18 años o más. Cada papel tiene una duración de video (de 15 segundos a 2 minutos). Apagado: las postulaciones funcionan como antes. Empieza apagado."
+    },
+    "casting_open_window": {
+      "label": "Fechas de convocatoria",
+      "description": "Un casting puede abrirse un día posterior. Antes de ese día muestra \"Abre el\" y no recibe videos ni postulaciones. Apagado: los castings abren al publicarse, como antes. Empieza apagado."
+    },
+    "casting_rules_sides": {
+      "label": "Reglas y sides",
+      "description": "Quien publica añade reglas al casting y sides (páginas del guion) a cada papel. Los actores aceptan las reglas antes de enviar su video. Apagado: no se muestran reglas ni sides, y no se borra nada. Empieza apagado."
+    },
+    "casting_fair_play": {
+      "label": "Tarjeta de trato justo",
+      "description": "Cada casting puede mostrar una tarjeta de trato justo basada en la Carta de Derechos del Actor: cómo se paga el papel, cuándo recibe el actor una copia de su trabajo y cómo se le acredita. Apagado: la tarjeta se oculta y se conserva. Empieza apagado."
+    },
+    "casting_review_room": {
+      "label": "Sala de revisión",
+      "description": "Quien publica da a cada video estrellas y notas privadas, y puede fijar una hora de callback que el actor ve en sus postulaciones. Apagado: calificaciones, notas y callbacks se ocultan y se conservan. Empieza apagado."
+    },
+    "audition_tracker": {
+      "label": "Mis audiciones",
+      "description": "Los actores tienen una página Mis audiciones en los castings: cada papel al que se postularon, el enlace del video que enviaron, en qué punto está (enviada, preseleccionada, callback, contratada o no esta vez) y las fechas. Nunca muestra las estrellas ni las notas de quien publica. Apagado: la página y su enlace se ocultan; no se borra nada. Empieza apagado."
+    },
     "listing_archive": {
       "label": "Archivar anuncios cerrados",
       "description": "Cada día se archivan los castings y trabajos que cerraron o se cubrieron hace 90 días o más, o cuya fecha límite pasó hace 90 días o más: salen de la navegación, pero quien los publicó, el equipo y quien los guardó todavía los ven, marcados como Archivado. Nada se borra solo. Quien lo publicó o el Super Admin puede borrar un casting o trabajo tras un paso de confirmación; eso también lo quita de Guardados de todos y borra sus postulaciones. Apagado: nada se archiva y no hay botón Borrar. Empieza apagado."

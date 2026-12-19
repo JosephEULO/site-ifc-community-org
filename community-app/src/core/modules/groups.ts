@@ -51,7 +51,7 @@ const SITE_GROUPS: readonly ModuleGroup[] = [
     moduleIds: ['events', 'events_one_line_filters', 'event_cards', 'cinematic_event_page', 'event_networking', 'engagement_tracker', 'live', 'realtime_video', 'chapters', 'chapter_directory', 'chapter_gap_hints', 'chapter_rooms', 'chapter_auto_join', 'chapter_roles', 'chapter_leadership_calls', 'chapter_elections', 'chapter_production_guide', 'chapter_venues', 'chapter_challenges_vs', 'chapter_meetup_rhythm', 'chapter_archive_ui', 'chapter_wall', 'guest_preview', 'green_rooms'],
     menuIds: ['spaces', 'events', 'chapters'] },
   { id: 'work', label: 'Gigs',
-    moduleIds: ['projects', 'member_projects', 'project_details', 'casting', 'jobs', 'job_images', 'listing_archive', 'fiscal_sponsorship'],
+    moduleIds: ['projects', 'member_projects', 'project_details', 'casting', 'casting_self_tapes', 'casting_open_window', 'casting_rules_sides', 'casting_fair_play', 'casting_review_room', 'audition_tracker', 'jobs', 'job_images', 'listing_archive', 'fiscal_sponsorship'],
     menuIds: ['projects', 'casting', 'jobs', 'fiscal'] },
   { id: 'showcase', label: 'Showcase',
     moduleIds: ['screening', 'screening_film_details', 'rough_cuts', 'rough_cut_events', 'challenges'],

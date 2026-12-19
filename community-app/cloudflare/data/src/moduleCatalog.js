@@ -1041,6 +1041,78 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": "jobs"
     },
     {
+      "id": "casting_self_tapes",
+      "label": "Self-tapes",
+      "description": "A casting call that takes self-tapes asks for a private link to the tape (YouTube unlisted, Vimeo, Google Drive or Dropbox; shown as a link, never played on the page), a slate and a yes that the actor is 18 or over. Each role gets a tape length (15 seconds to 2 minutes). Off: applications work as before. Starts off.",
+      "group": "work",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-CASTING-SELF-TAPES",
+      "parent": "casting",
+      "gate": "casting"
+    },
+    {
+      "id": "casting_open_window",
+      "label": "Open-call dates",
+      "description": "A casting call can open on a later day. Before that day it shows \"Opens on\" and takes no tapes or applications. Off: calls open when posted, as before. Starts off.",
+      "group": "work",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-CASTING-OPEN-WINDOW",
+      "parent": "casting",
+      "gate": "casting"
+    },
+    {
+      "id": "casting_rules_sides",
+      "label": "Call rules and sides",
+      "description": "The poster adds rules to a call and sides (script pages) to each role. Actors agree to the rules before they send a tape. Off: no rules or sides show, and nothing is deleted. Starts off.",
+      "group": "work",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-CASTING-RULES-SIDES",
+      "parent": "casting",
+      "gate": "casting"
+    },
+    {
+      "id": "casting_fair_play",
+      "label": "Fair-play card",
+      "description": "Each casting call can show a fair-play card from the Actor's Bill of Rights: how the role pays, when the actor gets a copy of their work, and how they are credited. Off: the card is hidden and kept. Starts off.",
+      "group": "work",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-CASTING-FAIR-PLAY",
+      "parent": "casting",
+      "gate": "casting"
+    },
+    {
+      "id": "casting_review_room",
+      "label": "Review room",
+      "description": "The poster gives each tape private stars and notes and can set a callback time, which the actor sees on their applications. Off: ratings, notes and callbacks are hidden and kept. Starts off.",
+      "group": "work",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-CASTING-REVIEW-ROOM",
+      "parent": "casting",
+      "gate": "casting"
+    },
+    {
+      "id": "audition_tracker",
+      "label": "My auditions",
+      "description": "Actors get a My auditions page under Casting calls: every role they applied to, the tape link they sent, where it stands (sent, shortlisted, callback, booked or not this time) and the dates. It never shows the poster’s stars or notes. Off: the page and its link are hidden; nothing is deleted. Starts off.",
+      "group": "work",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-AUDITION-TRACKER",
+      "parent": "casting",
+      "gate": "casting"
+    },
+    {
       "id": "project_details",
       "label": "Project details and media",
       "description": "Create a Project and Edit project also take an image (on project cards), a banner (across the top of the project’s page), a YouTube or Vimeo link (played on the page), a logline and synopsis, a timeline (shoot month and dates), pay type (paid, deferred or sweat equity, which links the Sweat Equity Agreement), a lookbook or pitch deck PDF, a budget range (micro, low or mid), the production company, a crowdfunding or website link and target festivals. All optional. Projects gets Pay type and Shoot month filters. On the live site the project list is read from the database while this is on. Off: the form and pages stay as before; details already added are kept for when it’s back on. Starts off.",
