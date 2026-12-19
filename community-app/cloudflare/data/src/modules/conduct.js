@@ -14,7 +14,7 @@ import { gateOpen } from '../modules.js';
 import { PROFILE_COMPLETE_SQL } from './profileRequired.js';
 
 /** The version members agree to now. Change it together with the "Version:" line in src/legal/code-of-conduct.md. */
-export const CONDUCT_VERSION = '2';
+export const CONDUCT_VERSION = '1';
 
 /** The switch: on only when its row says so (it starts off; a missing row reads as off). */
 export async function conductOn(env) {

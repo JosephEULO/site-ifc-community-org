@@ -134,32 +134,31 @@ test('the welcome funnel is closed while the switch is off, and never fails befo
   }
 });
 
-// KC-001 (Dec 19, 2026): version 2 adds "Begin and end every interaction with kindness." Members who agreed to version 1
-// are asked once more; their version 1 row stays (kept for good) and a new row records version 2.
-test('version 2: a member who agreed to version 1 must agree again; both rows are kept', async () => {
-  assert.equal(CONDUCT_VERSION, '2');
+// KC-001 (Dec 19, 2026): the owner kept the Code at version 1. A version bump still asks once more: a member who agreed only
+// to an older version (a fake '0' here) must agree to the current one; the older row stays (kept for good) beside the new one.
+test('a version bump (fake older version 0): the member must agree again; both rows are kept', async () => {
+  assert.equal(CONDUCT_VERSION, '1');
   await switchTo(true);
   const cara = await person();
-  await w.db.prepare("insert into conduct_agreements (profile_id, version, agreed_at) values (?1, '1', '2026-12-18T12:00:00.000Z')").bind(cara.id).run();
+  await w.db.prepare("insert into conduct_agreements (profile_id, version, agreed_at) values (?1, '0', '2026-12-18T12:00:00.000Z')").bind(cara.id).run();
   const s = await get(cara, '/conduct/status');
-  assert.deepEqual({ on: s.body.on, agreed: s.body.agreed, version: s.body.version }, { on: true, agreed: false, version: '2' });
-  assert.equal((await post(cara, '/conduct/agree', { version: '1' })).status, 409, 'agreeing to the old version is refused');
-  const r = await post(cara, '/conduct/agree', { version: '2' });
+  assert.deepEqual({ on: s.body.on, agreed: s.body.agreed, version: s.body.version }, { on: true, agreed: false, version: '1' });
+  assert.equal((await post(cara, '/conduct/agree', { version: '0' })).status, 409, 'agreeing to the old version is refused');
+  const r = await post(cara, '/conduct/agree', { version: '1' });
   assert.equal(r.status, 200);
   assert.equal((await get(cara, '/conduct/status')).body.agreed, true);
   const rows = (await w.db.prepare('select version, agreed_at from conduct_agreements where profile_id = ?1 order by version').bind(cara.id).all()).results;
-  assert.deepEqual(rows.map((x) => x.version), ['1', '2']);
+  assert.deepEqual(rows.map((x) => x.version), ['0', '1']);
   assert.equal(rows[0].agreed_at, '2026-12-18T12:00:00.000Z');
 });
 
-test('the full Code (version 2) keeps the owner-approved text and adds the new first Do and Don\'t', () => {
+test('the full Code stays at version 1, without the card-only lines; the status comment records them', () => {
   const md = readFileSync(root + '../../src/legal/code-of-conduct.md', 'utf8');
-  const dos = md.slice(md.indexOf('## The Dos'), md.indexOf('## The Don\'ts'));
-  assert.match(dos, /^## The Dos\n\n- Begin and end every interaction with kindness\.\n- Treat every member with respect/);
-  const donts = md.slice(md.indexOf('## The Don\'ts'), md.indexOf('## Feedback and rough cuts'));
-  assert.match(donts, /^## The Don'ts\n\n- Don't treat anyone with rudeness or contempt\.\n- Don't harass, threaten, bully, or demean anyone/);
-  assert.match(md, /^Version: 2$/m);
+  assert.match(md, /^Version: 1$/m);
+  assert.ok(!md.includes('- Begin and end every interaction with kindness.'));
+  assert.ok(!md.includes("- Don't treat anyone with rudeness or contempt."));
+  assert.match(md, /^## The Dos\n\n- Treat every member with respect/m);
+  assert.match(md, /^## The Don'ts\n\n- Don't harass, threaten, bully, or demean anyone/m);
   assert.ok(md.includes('Never share anything sexual involving minors. This is reported to authorities immediately.'));
-  assert.ok(md.includes('Don’t pressure anyone into nudity, intimacy, or unsafe work') || md.includes("Don't pressure anyone into nudity, intimacy, or unsafe work"));
-  assert.match(md, /Version 2 approved by the owner on\s+2026-12-19: adds "Begin and end every interaction with kindness" \(first of The Dos\) and "Don't treat anyone with rudeness\s+or contempt" \(first of The Don'ts\)/);
+  assert.match(md, /The full Code stays at version 1\s+\(owner, 2026-12-19\)\. The Kindness Code card adds "Begin and end every interaction with kindness" and "Don't treat anyone\s+with rudeness or contempt" as card-only wording, approved by the owner on 2026-12-19/);
 });

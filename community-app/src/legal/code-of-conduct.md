@@ -3,13 +3,13 @@
   The "Version:" line below is what every member agrees to. Change it (1 -> 2) whenever the wording changes and every
   member is asked to read and agree again the next time they sign in. Keep it in step with CONDUCT_VERSION in
   cloudflare/data/src/modules/conduct.js (a test checks the two match).
-  Status: version 1 approved by the owner on Dec 18, 2026 ("Yes, I approve the Kindness Code"). Version 2 approved by the owner on
-  2026-12-19: adds "Begin and end every interaction with kindness" (first of The Dos) and "Don't treat anyone with rudeness
-  or contempt" (first of The Don'ts).
+  Status: approved by the owner on Dec 18, 2026 ("Yes, I approve the Kindness Code"). The full Code stays at version 1
+  (owner, 2026-12-19). The Kindness Code card adds "Begin and end every interaction with kindness" and "Don't treat anyone
+  with rudeness or contempt" as card-only wording, approved by the owner on 2026-12-19; they are not part of this text.
 -->
 # The Collective Kindness Code
 
-Version: 2
+Version: 1
 
 The Indie Film Collective was built on a simple belief: independent filmmaking shouldn't mean filmmaking alone. This is how we take care of each other, on set and online.
 
@@ -22,7 +22,6 @@ The Indie Film Collective was built on a simple belief: independent filmmaking s
 
 ## The Dos
 
-- Begin and end every interaction with kindness.
 - Treat every member with respect, whatever their experience, role, or background.
 - Give feedback that's specific, honest, and kind. Talk about the work, not the person.
 - Credit people for their work, every time.
@@ -34,7 +33,6 @@ The Indie Film Collective was built on a simple belief: independent filmmaking s
 
 ## The Don'ts
 
-- Don't treat anyone with rudeness or contempt.
 - Don't harass, threaten, bully, or demean anyone, here, in messages, or on set.
 - Don't use hate speech or discriminate based on race, ethnicity, gender, sexuality, religion, disability, age, or body.
 - Don't pressure anyone into nudity, intimacy, or unsafe work, or misrepresent a role to get someone on set.

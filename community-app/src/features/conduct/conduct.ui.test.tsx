@@ -29,9 +29,10 @@ beforeEach(() => {
 
 describe('Code of Conduct gate', () => {
   it('reads its version from the file', () => {
-    expect(CONDUCT.version).toBe('2');
+    expect(CONDUCT.version).toBe('1');
     expect(CONDUCT.source).toContain('The Dos');
-    expect(CONDUCT.source).toContain('- Begin and end every interaction with kindness.\n- Treat every member with respect');
+    expect(CONDUCT.source).toContain('## The Dos\n\n- Treat every member with respect'); // version 1: the card-only lines are not in the full Code
+    expect(CONDUCT.source).not.toContain('- Begin and end every interaction with kindness.');
   });
 
   it('keeps the agreement, the Code, policies, Settings and Help open; everything else is gated', () => {
@@ -89,7 +90,7 @@ describe('Code of Conduct gate', () => {
     expect(within(dialog).queryByText(/^Version \d/)).not.toBeInTheDocument();
     expect(within(dialog).getByRole('link', { name: /Read the full Code/ })).toHaveAttribute('href', '/code-of-conduct');
     expect(within(dialog).getByText('Agreeing to the Kindness Code is required for membership. If it’s not for you, that’s okay, and we wish you every success with your work.')).toBeInTheDocument();
-    expect(within(dialog).getByText('The Kindness Code, version 2. If it changes, you’ll be asked to agree to the new version.')).toBeInTheDocument();
+    expect(within(dialog).getByText('The Kindness Code, version 1. If it changes, you’ll be asked to agree to the new version.')).toBeInTheDocument();
     const user = userEvent.setup();
     await user.click(within(dialog).getByRole('button', { name: 'Agree' }));
     expect(await within(dialog).findByRole('alert')).toHaveTextContent('Tick the box to agree to the Kindness Code.');
@@ -114,13 +115,13 @@ describe('Code of Conduct gate', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('on: a member who agreed to version 1 sees the card again for version 2 (a version bump asks once more)', { timeout: 25000 }, async () => {
+  it('on: a member who agreed only to an older version (fake bump: 0) sees the card again (a version bump asks once more)', { timeout: 25000 }, async () => {
     adminStore.replaceModules({ code_of_conduct: true });
-    seedDemoConduct(MAYA, '1');
+    seedDemoConduct(MAYA, '0');
     expect((await getConductStatus(buildViewer(MAYA))).agreed).toBe(false);
     renderAt('/connections', 'member');
     const dialog = await screen.findByRole('dialog', { name: 'The Collective Kindness Code' }, W);
-    expect(within(dialog).getByText(/The Kindness Code, version 2\./)).toBeInTheDocument();
+    expect(within(dialog).getByText(/The Kindness Code, version 1\./)).toBeInTheDocument();
     const user = userEvent.setup();
     await user.click(within(dialog).getByRole('checkbox', { name: /I’ve read The Collective Kindness Code/ }));
     await user.click(within(dialog).getByRole('button', { name: 'Agree' }));
@@ -201,7 +202,7 @@ describe('Code of Conduct gate', () => {
     const region = await screen.findByRole('region', { name: 'Welcome flow' }, W);
     const steps = within(region).getByRole('list', { name: 'Welcome steps' });
     expect(within(steps).getByText('Agreed to the Kindness Code')).toBeInTheDocument();
-    expect(within(region).getByRole('table')).toHaveTextContent('2 (current)2'); // version 2, two members (Maya and the Super Admin)
+    expect(within(region).getByRole('table')).toHaveTextContent('1 (current)2'); // version 1, two members (Maya and the Super Admin)
     expect(within(region).queryByText(/Maya|@/)).not.toBeInTheDocument();
   });
 });

@@ -27,7 +27,7 @@ test('switch on: the card pops up, stays on Escape, keeps focus inside, and goes
   const donts = dialog.getByRole('list', { name: 'We don’t' }).getByRole('listitem');
   await expect(dos).toHaveCount(6);
   await expect(donts).toHaveCount(6);
-  await expect(dialog.getByText('The Kindness Code, version 2. If it changes, you’ll be asked to agree to the new version.')).toBeAttached();
+  await expect(dialog.getByText('The Kindness Code, version 1. If it changes, you’ll be asked to agree to the new version.')).toBeAttached();
   // The title is set in Fraunces at 650 (loaded as a variable font).
   const title = dialog.getByRole('heading', { level: 3, name: 'The Collective Kindness Code' });
   expect(await title.evaluate((h) => { const c = getComputedStyle(h); return [c.fontFamily.split(',')[0], c.fontWeight, c.fontSize]; })).toEqual(['Fraunces', '650', '37px']);
@@ -71,6 +71,7 @@ test('switch on: Read the full Code opens the full Code', async ({ page }) => {
   const dialog = page.getByRole('dialog', { name: 'The Collective Kindness Code' });
   await dialog.getByRole('link', { name: /Read the full Code/ }).click();
   await expect(page).toHaveURL(/\/code-of-conduct$/);
-  await expect(page.getByText('Begin and end every interaction with kindness.').first()).toBeVisible();
-  await expect(page.getByText('Don’t treat anyone with rudeness or contempt.').or(page.getByText("Don't treat anyone with rudeness or contempt.")).first()).toBeVisible();
+  // The full Code is version 1: it opens on its own text, without the card-only lines (owner, Dec 19, 2026).
+  await expect(page.getByText(/Treat every member with respect/).first()).toBeVisible();
+  await expect(page.getByText('Begin and end every interaction with kindness.')).toHaveCount(0);
 });
