@@ -3,7 +3,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { startWorker } from './helpers.mjs';
 import { requireLevel, levelAccess, kitModuleOn, isKitModule } from '../src/entitlements.js';
-import { moduleOffResponse } from '../src/moduleGate.js';
+import { moduleOffResponse, SEEDED_OFF } from '../src/moduleGate.js';
 import { moduleAccessFor } from '../src/modules/community.js';
 import { router, sampleRouter } from '../src/index.js';
 import { KIT_MODULES } from '../src/kitModules.generated.js';
@@ -94,7 +94,10 @@ test('no switch row yet (the Worker is newer than the module\'s migration): 404 
   await setSwitch('example_hello', false);
   for (const actor of team) {
     assert.equal(await moduleOffResponse(env, route, actor), null, `${actor.role}: the gate, row off`);
-    assert.equal(await requireLevel(env, actor, 'example_hello'), null, `${actor.role}: requireLevel, row off`);
+    // Past the switch: the Super Admin has full use; a moderator then meets the module's level rule like anyone else.
+    const level = await requireLevel(env, actor, 'example_hello');
+    if (actor.role === 'super_admin') assert.equal(level, null, 'super_admin: requireLevel, row off');
+    else assert.notEqual((await level?.json())?.error, 'module_off', `${actor.role}: requireLevel, row off`);
   }
   assert.equal((await moduleOffResponse(env, route, people.studio)).status, 404);
   await w.db.prepare("delete from community_modules where id = 'example_hello'").run();
@@ -118,9 +121,10 @@ test('the gate makes no new query for the existing routes; kit routes are gated,
   for (const r of router.routes.filter((x) => !isKitModule(x.module)).slice(0, 400)) {
     const before = queries;
     await moduleOffResponse(counting, r, people.studio);
-    // Only the eight switches moduleGate.js always read, and features under a gate, read anything; nothing new.
+    // Only the eight switches moduleGate.js always read, and features under a gate, read anything; nothing new. A SEEDED_OFF
+    // switch (main's rule) also reads its own row, once per isolate, so a seeded feature under a gate (admin_card_v2) reads two.
     if (!['casting', 'discovery', 'front_site', 'jobs', 'lounge_chat', 'polls', 'resources', 'talent'].includes(r.module)) {
-      assert.ok(queries - before <= 1, `${r.method} ${r.path}: ${queries - before} queries`);
+      assert.ok(queries - before <= (SEEDED_OFF.has(r.module) ? 2 : 1), `${r.method} ${r.path}: ${queries - before} queries`);
     }
   }
   const route = { method: 'GET', path: '/m/example-hello/greeting', module: 'example_hello' };
