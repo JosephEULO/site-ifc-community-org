@@ -194,15 +194,11 @@ describe('Code of Conduct gate', () => {
     adminStore.replaceModules({ code_of_conduct: true });
     await agreeToConduct(buildViewer(MAYA), CONDUCT.version);
     renderAt('/admin?tab=welcome', 'admin');
-    // The Super Admin hasn't agreed either, so they agree in the pop-up first, then see the tab.
-    const user = userEvent.setup();
-    const dialog = await screen.findByRole('dialog', { name: 'The Collective Kindness Code' }, W);
-    await user.click(within(dialog).getByRole('checkbox', { name: /I’ve read The Collective Kindness Code/ }));
-    await user.click(within(dialog).getByRole('button', { name: 'Agree' }));
+    // The Super Admin hasn't agreed, but admin pages open without the gate (WELCOME-001, R-003); member pages still ask.
     const region = await screen.findByRole('region', { name: 'Welcome flow' }, W);
     const steps = within(region).getByRole('list', { name: 'Welcome steps' });
     expect(within(steps).getByText('Agreed to the Kindness Code')).toBeInTheDocument();
-    expect(within(region).getByRole('table')).toHaveTextContent('1 (current)2'); // version 1, two members (Maya and the Super Admin)
+    expect(within(region).getByRole('table')).toHaveTextContent('1 (current)1'); // version 1, one member (Maya); the Super Admin opened the tab without agreeing
     expect(within(region).queryByText(/Maya|@/)).not.toBeInTheDocument();
   });
 });

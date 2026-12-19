@@ -64,6 +64,7 @@ import { runParticipationSync } from './builder.js';
 import { runHibernation } from './hibernation.js';
 import { runMemberActions } from './memberActions.js';
 import { runMediaBackup, checkMediaBackup } from './mediaBackup.js';
+import { runSignupPhotoCleanup } from './frontDoorV2.js';
 import { runListingArchive } from './listings.js';
 import { runChapterRoles } from './chapterRoles.js';
 import { runChapterMeetups } from './chapterMeetups.js';
@@ -1983,7 +1984,9 @@ async function onboardingInviteLinkRoute({ env, actor, request }) {
 /** The invite's card answer: B1's public columns, and admin_card_v2's own columns only while it (and Onboarding) is on. */
 function cardForScreens(row) {
   if (!row) return null;
-  const { admin_card_v2_, archived_at, signup_source, signup_campaign, send_claimed_at, ...rest } = row;
+  // photo_key, bio and pronouns are copied whatever front_door_v2 (PHOTO-001); only the Admin list shows them, while it is
+  // on, and the photo's storage key never leaves the data service.
+  const { admin_card_v2_, archived_at, signup_source, signup_campaign, send_claimed_at, photo_key, bio, pronouns, ...rest } = row;
   const out = publicCard(signupRow(rest));
   return admin_card_v2_ === 1 ? { ...out, archived_at: archived_at ?? null } : out;
 }
@@ -2244,7 +2247,9 @@ export const JOBS = {
   // builder-participation: builder.js runParticipationSync, Beta Builder participation points (switch beta_builder_scorecard).
   // account-hibernation: hibernation.js runHibernation, warn then hibernate inactive accounts (switch account_hibernation).
   // email-retention: emailTracking.js runEmailRetention, email events older than 12 months go (switch email_tracking).
-  '0 9 * * *': ['daily-upkeep', 'listing-archive', 'chapter-roles', 'chapter-meetups', 'builder-participation', 'account-hibernation', 'email-retention'],
+  // signup-photos: frontDoorV2.js runSignupPhotoCleanup, the website sign-up photos left in MEDIA's signup/ folder (no card,
+  // or claimed over 30 days ago) go (switch front_door_v2; does nothing while it is off).
+  '0 9 * * *': ['daily-upkeep', 'listing-archive', 'chapter-roles', 'chapter-meetups', 'builder-participation', 'account-hibernation', 'email-retention', 'signup-photos'],
   '37 7 * * *': ['backup-dispatch'],
 };
 /** DAILY_UPKEEP: 'on' (or 'cloudflare', the scheduler's word) runs the daily job from its cron; anything else is off. */
@@ -2274,6 +2279,8 @@ const RUNNERS = {
   'account-hibernation': async (env, at) => { const r = await runHibernation(env, at); return json(r.body, r.status); },
   // Does nothing while the switch is off; timed suspensions whose time is up lift (memberActions.js).
   'member-actions': async (env, at) => { const r = await runMemberActions(env, at); return json(r.body, r.status); },
+  // Does nothing while the switch is off; answers counts only.
+  'signup-photos': (env, at) => runSignupPhotoCleanup(env, at),
 };
 
 /**
