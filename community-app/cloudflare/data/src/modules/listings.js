@@ -295,7 +295,7 @@ const canon = (x) => (Array.isArray(x) ? `[${x.map(canon).join(',')}]` : x && ty
 const jsonbOrder = (a, b) => a.length - b.length || (a < b ? -1 : a > b ? 1 : 0);
 
 /** The audit line for a moderator's or the Super Admin's edit to someone else's listing, or null when nothing changed. */
-function staffEditStatement(env, v, kind, target, summary, beforeRow, afterRow) {
+export function staffEditStatement(env, v, kind, target, summary, beforeRow, afterRow) {
   const keys = Object.keys(afterRow).filter((k) => k !== 'updated_at' && canon(beforeRow[k]) !== canon(afterRow[k])).sort(jsonbOrder);
   if (!keys.length) return null;
   const before = Object.fromEntries(keys.map((k) => [k, beforeRow[k] ?? null]));

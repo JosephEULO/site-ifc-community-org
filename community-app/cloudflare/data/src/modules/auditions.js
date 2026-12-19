@@ -17,7 +17,7 @@ import { btrim, chars, raiseProblems } from '../rules/profile.js';
 import { viewerOf } from '../posts.js';
 import { run, refuse, isId, parse } from './projects.js';
 import { gateOpen } from '../modules.js';
-import { canSeeCall, visibleCallsByIds } from './listings.js';
+import { canSeeCall, visibleCallsByIds, staffEditStatement } from './listings.js';
 
 const wrap = (fn) => (ctx) => run(() => fn(ctx));
 const today = () => nowIso().slice(0, 10);
@@ -53,6 +53,12 @@ async function quietAll(stmt) { try { return (await stmt.all()).results; } catch
 const NEEDS_UPDATE = 'Auditions need their database update first (migration 0080).';
 /** Writes refuse kindly instead of failing when a switch was turned on before migration 0080. */
 async function quietWrite(stmt) { try { return await stmt.run(); } catch (e) { if (noTable(e)) refuse(NEEDS_UPDATE); throw e; } }
+/** A write and, when someone other than the poster made it, its audit line, in one batch (refused kindly before 0080). */
+async function quietBatch(env, stmts) {
+  const list = stmts.filter(Boolean);
+  if (list.length === 1) return quietWrite(list[0]);
+  try { return await env.DB.batch(list); } catch (e) { if (noTable(e)) refuse(NEEDS_UPDATE); throw e; }
+}
 const tapesTableReady = async (env) => Boolean(await env.DB.prepare("select 1 from sqlite_master where type = 'table' and name = 'application_tapes'").first());
 
 /** One feature's switch: on only when its row says so (a missing row is off) and Casting calls is on. */
@@ -71,7 +77,7 @@ export async function auditionSwitches(env) {
 const extrasOf = async (env, callId) => quietFirst(env.DB.prepare('select * from casting_call_extras where call_id = ?1').bind(callId));
 const anyOn = (sw) => Object.values(sw).some(Boolean);
 const callOf = async (env, callId) => (isId(callId)
-  ? env.DB.prepare('select id, created_by, audition, roles, apply_by, status from casting_calls where id = ?1').bind(callId).first() : null);
+  ? env.DB.prepare('select id, title, created_by, audition, roles, apply_by, status from casting_calls where id = ?1').bind(callId).first() : null);
 
 /** A call's audition details as the switches allow: what every reader who may see the call gets. */
 function shape(sw, call, row) {
@@ -167,9 +173,16 @@ async function saveAudition({ env, actor, params, request }) {
     }
   }
   raiseProblems(problems);
-  await quietWrite(env.DB.prepare(`insert into casting_call_extras (call_id, opens_on, call_rules, fair_play, role_extras, updated_at) values (?1, ?2, ?3, ?4, ?5, ?6)
+  // R-003: staff editing someone else's casting call leaves an audit line with what changed, before and after
+  // (as listings.js does for the call itself). The poster's own edits are not logged; nothing changed, no line.
+  const extrasRow = (r) => ({ opens_on: r?.opens_on ?? null, call_rules: r?.call_rules ?? '', fair_play: parse(r?.fair_play ?? null) ?? null,
+    role_extras: isObj(r?.role_extras) ? r.role_extras : isObj(parse(r?.role_extras)) ? parse(r.role_extras) : {} });
+  const line = call.created_by !== v.id
+    ? staffEditStatement(env, v, 'casting_call', call.id, `Edited the audition details of the casting call ${call.title ?? ''}`.trim(), extrasRow(row), extrasRow(next))
+    : null;
+  await quietBatch(env, [env.DB.prepare(`insert into casting_call_extras (call_id, opens_on, call_rules, fair_play, role_extras, updated_at) values (?1, ?2, ?3, ?4, ?5, ?6)
       on conflict (call_id) do update set opens_on = ?2, call_rules = ?3, fair_play = ?4, role_extras = ?5, updated_at = ?6`)
-    .bind(call.id, next.opens_on, next.call_rules, next.fair_play, JSON.stringify(next.role_extras), nowIso()));
+    .bind(call.id, next.opens_on, next.call_rules, next.fair_play, JSON.stringify(next.role_extras), nowIso()), line]);
   return json(true);
 }
 
@@ -251,9 +264,16 @@ async function saveReview({ env, actor, params, request }) {
     else callback = s || null;
   }
   raiseProblems(problems);
-  await env.DB.prepare(`insert into audition_reviews (application_id, stars, note, callback_at, updated_by, updated_at) values (?1, ?2, ?3, ?4, ?5, ?6)
+  const write = env.DB.prepare(`insert into audition_reviews (application_id, stars, note, callback_at, updated_by, updated_at) values (?1, ?2, ?3, ?4, ?5, ?6)
       on conflict (application_id) do update set stars = ?2, note = ?3, callback_at = ?4, updated_by = ?5, updated_at = ?6`)
-    .bind(a.id, stars, note, callback, v.id, nowIso()).run();
+    .bind(a.id, stars, note, callback, v.id, nowIso());
+  // R-003: the Super Admin rating or noting another poster's tapes leaves an audit line with before and after values.
+  const line = call.created_by !== v.id
+    ? staffEditStatement(env, v, 'audition_review', a.id, `Reviewed a tape on the casting call ${call.title ?? ''}`.trim(),
+      { stars: cur?.stars ?? 0, note: cur?.note ?? '', callback_at: cur?.callback_at ?? null }, { stars, note, callback_at: callback })
+    : null;
+  if (line) await env.DB.batch([write, line]);
+  else await write.run();
   return json(true);
 }
 

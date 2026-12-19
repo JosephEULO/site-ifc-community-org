@@ -216,6 +216,47 @@ test('My auditions: off reads empty; on lists only my own, with tape link, stage
   await setModule('audition_tracker', false);
 });
 
+const auditsFor = async (kind, target) => (await w.db.prepare('select * from audit_log where target_kind = ?1 and target_id = ?2 order by id').bind(kind, target).all()).results;
+
+test('R-003: the Super Admin editing someone else\'s audition details is audited with before and after; the poster\'s own edits are not', async () => {
+  await allOn(true);
+  const id = (await post(fil, '/casting-calls/save', { call: null, d: call({ title: 'Audit test call' }) })).body;
+  assert.equal((await post(fil, `/casting-calls/${id}/audition`, { rules: 'One tape per role.', roles: { r1: { tapeSeconds: 45 } } })).body, true);
+  assert.equal((await auditsFor('casting_call', id)).filter((r) => /audition details/.test(r.summary)).length, 0, 'the poster\'s own edit leaves no line');
+  assert.equal((await post(admin, `/casting-calls/${id}/audition`, { rules: 'Two tapes per role.', roles: { r1: { tapeSeconds: 60 } } })).body, true);
+  const lines = (await auditsFor('casting_call', id)).filter((r) => /audition details/.test(r.summary));
+  assert.equal(lines.length, 1);
+  const [line] = lines;
+  assert.equal(line.actor_id, admin.id);
+  assert.equal(line.area, 'content');
+  assert.equal(line.summary, 'Edited the audition details of the casting call Audit test call');
+  assert.deepEqual(JSON.parse(line.before), { call_rules: 'One tape per role.', role_extras: { r1: { tapeSeconds: 45 } } });
+  assert.deepEqual(JSON.parse(line.after), { call_rules: 'Two tapes per role.', role_extras: { r1: { tapeSeconds: 60 } } });
+  // Saving the same values again changes nothing, so no second line.
+  assert.equal((await post(admin, `/casting-calls/${id}/audition`, { rules: 'Two tapes per role.' })).body, true);
+  assert.equal((await auditsFor('casting_call', id)).filter((r) => /audition details/.test(r.summary)).length, 1);
+});
+
+test('R-003: the Super Admin rating or noting another poster\'s tape is audited with before and after; the poster\'s own reviews are not', async () => {
+  await allOn(true);
+  const id = (await post(fil, '/casting-calls/save', { call: null, d: call({ title: 'Review audit call', audition: 'in_person' }) })).body;
+  const appId = (await post(tal3, '/applications', { call: id, role: 'r2', message: 'I would love to read for the caller.', link: '' })).body;
+  assert.equal(typeof appId, 'string', JSON.stringify(appId));
+  assert.equal((await post(fil, `/applications/${appId}/review`, { stars: 4, note: 'Warm read.' })).body, true);
+  assert.equal((await auditsFor('audition_review', appId)).length, 0, 'the poster\'s own review leaves no line');
+  assert.equal((await post(admin, `/applications/${appId}/review`, { stars: 2, note: 'Needs a second look.' })).body, true);
+  const lines = await auditsFor('audition_review', appId);
+  assert.equal(lines.length, 1);
+  assert.equal(lines[0].actor_id, admin.id);
+  assert.equal(lines[0].summary, 'Reviewed a tape on the casting call Review audit call');
+  assert.deepEqual(JSON.parse(lines[0].before), { note: 'Warm read.', stars: 4 });
+  assert.deepEqual(JSON.parse(lines[0].after), { note: 'Needs a second look.', stars: 2 });
+  // The review itself was saved.
+  const r = (await get(fil, `/casting-calls/${id}/reviews`)).body.find((x) => x.application_id === appId);
+  assert.equal(r.stars, 2);
+  assert.equal(r.note, 'Needs a second look.');
+});
+
 test('before migration 0080: no rows and no tables, every audition route is 404 module_off (SEEDED_OFF) and casting still works, never a 500', async () => {
   // A Worker of its own: moduleGate remembers a switch row it has seen, so the rows must be gone before any request reads them.
   const main = w;
