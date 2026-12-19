@@ -230,7 +230,7 @@ async function createProject({ env, actor, request }) {
   const v = await viewerOf(env, actor);
   const { d = {} } = await readJson(request);
   if (!v.signedIn) refuse('Sign in to create a project.');
-  if (!(await canCreateProject(env, v))) refuse('Creating projects comes with the Filmmaker membership and up.');
+  if (!(await canCreateProject(env, v))) refuse('Creating projects comes with Collective+ Creator and up.');
   const cap = dailyLimit(v);
   if (cap !== null) {
     const { made, nextAt } = await madeToday(env, v, cap);
@@ -469,7 +469,7 @@ async function requestToJoin({ env, actor, params, request }) {
   const v = await viewerOf(env, actor);
   const { role = '', message = '' } = await readJson(request);
   if (!v.signedIn) refuse('Sign in to ask to join.');
-  if ((await moduleAccessFor(env, v, 'projects')) !== 'full') refuse('Joining projects starts at the Aspiring Storyteller tier.');
+  if ((await moduleAccessFor(env, v, 'projects')) !== 'full') refuse('Joining projects starts at Collective+ Emerging.');
   const p = isId(params.id) ? await env.DB.prepare('select id, kind, status, owner_id from projects where id = ?1 and trashed_at is null').bind(params.id).first() : null;
   if (!p) refuse("That project isn't here.");
   if (p.status !== 'open') refuse("This project isn't taking people right now.");

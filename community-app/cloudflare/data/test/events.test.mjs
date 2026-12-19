@@ -87,7 +87,7 @@ test('who may host (my_event_host_mode, event_host_mode)', async () => {
 
 test('hosting an event: who, the input checks, approval and the audit line (create_event, check_event_input, check_event_space)', async () => {
   assert.deepEqual((await post(null, '/events', input())).body.errors, ['Sign in to host an event.']);
-  assert.deepEqual((await post(ana, '/events', input())).body.errors, ['Hosting events comes with the Filmmaker membership and up.']);
+  assert.deepEqual((await post(ana, '/events', input())).body.errors, ['Hosting events comes with Collective+ Creator and up.']);
   const bad = async (over, words) => assert.deepEqual((await post(mod, '/events', input(over))).body.errors, [words], JSON.stringify(over));
   await bad({ title: 'ab' }, 'Event titles need 3 to 100 characters.');
   await bad({ kind: 'Party' }, 'Choose what kind of event it is.');

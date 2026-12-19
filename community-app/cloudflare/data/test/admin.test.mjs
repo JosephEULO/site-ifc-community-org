@@ -340,7 +340,7 @@ test('who can use a module: any Super Admin saves the rule every check reads, wi
   const audit = await lines("select summary, detail from audit_log where summary = 'Changed who can use talent' order by id");
   assert.equal(audit.length, 2);
   assert.match(JSON.parse(audit[0].detail), /→ Everyone \(others can look\)$/);
-  assert.match(JSON.parse(audit[1].detail), /Everyone → Talent, Studio$/);
+  assert.match(JSON.parse(audit[1].detail), /Everyone → Collective\+ Talent, Studio$/);
   assert.equal((await post(second, '/admin/module-access/talent', { rule: { kind: 'pick', tiers: ['talent', 'studio'], below: 'locked' } })).status, 200);
   assert.equal((await lines("select 1 from audit_log where summary = 'Changed who can use talent'")).length, 2, 'saving the same rule writes nothing');
 

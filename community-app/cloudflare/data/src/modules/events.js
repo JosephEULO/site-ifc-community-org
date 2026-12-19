@@ -362,7 +362,7 @@ async function myHostMode({ env, actor }) {
 
 // Hosting, editing, approval and Featured picks --------------------------------------------------------------------------
 
-/** public.create_event: { id, approval }. Hosts publish straight away; Filmmaker members submit for the team's approval. */
+/** public.create_event: { id, approval }. Hosts publish straight away; Collective+ Creator members submit for the team's approval. */
 async function createEvent({ env, actor, request }) {
   return run(async () => {
     const d = await readJson(request, 32 * 1024);
@@ -372,7 +372,7 @@ async function createEvent({ env, actor, request }) {
     const rawSpace = text(d.spaceId) === '' ? null : text(d.spaceId);
     if (rawSpace && isId(rawSpace)) await loadSpaces(env, ctx, [{ space_id: rawSpace }]);
     const mode = hostMode(ctx, rawSpace);
-    if (mode === 'none') refuse('Hosting events comes with the Filmmaker membership and up.');
+    if (mode === 'none') refuse('Hosting events comes with Collective+ Creator and up.');
     const i = await checkEventInput(env, d);
     checkEventSpace(ctx, i.spaceId, mode);
     // The chapter area rule (Chapters, migration 0029): only while its switch is on and the Space is a chapter's.

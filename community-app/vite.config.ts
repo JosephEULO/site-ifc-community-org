@@ -5,7 +5,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 import { fileURLToPath, URL } from 'node:url';
 import { execSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 
 /**
  * What the build indicator at the bottom of the menu shows (Joey, 2026-11-15): which site, the version, the commit and
@@ -20,6 +20,16 @@ function buildInfo(mode: string) {
     || (mode === 'preview' ? 'preview' : process.env.CF_PAGES ? (branch === 'main' ? 'live' : 'staging') : mode === 'test' ? 'test' : 'development');
   const version = (JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version?: string }).version ?? '';
   return { env, version, commit: commit.slice(0, 7), builtAt: new Date().toISOString() };
+}
+
+/**
+ * Each kit module's own Vitest project (KIT-001): modules/<folder>/vitest.config.ts, found here so nobody has to add a
+ * module by hand. modules/_template is only a starting point and is skipped.
+ */
+function moduleProjects(): string[] {
+  const dir = fileURLToPath(new URL('./modules', import.meta.url));
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir).filter((f) => f !== '_template' && existsSync(`${dir}/${f}/vitest.config.ts`)).sort().map((f) => `modules/${f}/vitest.config.ts`);
 }
 
 // `--mode preview` produces one self-contained HTML file (in-memory routing) for a
@@ -51,6 +61,7 @@ export default defineConfig(({ mode }) => ({
         extends: true,
         test: { name: 'cloudflare', include: ['cloudflare/**/*.test.ts'], environment: 'node' },
       },
+      ...moduleProjects(),
     ],
   },
 }));

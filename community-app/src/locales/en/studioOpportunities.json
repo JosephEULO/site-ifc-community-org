@@ -147,7 +147,7 @@
     "sample": "Sample calls",
     "intro": "Auditions and roles across the Collective. Find your next part, or cast your project.",
     "membersOnly": "Casting calls are for members",
-    "membersOnlyBody": "Join free to see open roles, and apply from the Talent tier up.",
+    "membersOnlyBody": "Join free to see open roles, and apply from Collective+ Talent up.",
     "kinds": "Kinds of role",
     "search": "Search casting calls",
     "searchPlaceholder": "Search by title, role, city, or keyword…",
@@ -167,8 +167,8 @@
     "aside": "Your casting",
     "post": "Post a Casting Call",
     "postNote": "Applications come to you only.",
-    "upgradePost": "Posting casting calls starts at the Filmmaker tier.",
-    "upgradeApply": "Applying to casting calls starts at the Talent tier.",
+    "upgradePost": "Posting casting calls starts at Collective+ Creator.",
+    "upgradeApply": "Applying to casting calls starts at Collective+ Talent.",
     "mine": "My Casting Calls",
     "about": "About Casting Calls",
     "aboutLine": "Every application goes only to the person who posted the call, with your profile and reel.",
@@ -230,7 +230,7 @@
     "aside": "Your jobs",
     "post": "Post a Job",
     "postNote": "Every job lists its pay. Applications come to you only.",
-    "upgrade": "Posting on the Job Board starts at the Filmmaker tier.",
+    "upgrade": "Posting on the Job Board starts at Collective+ Creator.",
     "myPosts": "My Job Posts"
   },
   "Job": {

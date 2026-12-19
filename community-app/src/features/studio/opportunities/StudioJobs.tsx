@@ -146,7 +146,7 @@ function Departments({ jobs, current, onPick }: { jobs: Job[]; current: string; 
  * The Job Board in the Studio layout (Builder 2, 2026-11-16): a photo header, tabs (All, Paid Gigs, Crew Calls,
  * Remote, Saved, My Jobs), search with department, experience, union and place filters, the staff-picked Spotlight,
  * rows or cards, and a right column to post, follow your applications and jobs, see what closes soon and browse by
- * department. Every job shows its rate. Filmmaker tier and up post; any member whose plan includes it applies.
+ * department. Every job shows its rate. Collective+ Creator and up post; any member whose plan includes it applies.
  */
 export function StudioJobs() {
   const { viewer, account } = useViewer();

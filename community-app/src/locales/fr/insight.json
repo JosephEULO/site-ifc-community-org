@@ -16,7 +16,7 @@
   },
   "Sentiment": { "positive": "Fonctionne", "concern": "Réserve", "mixed": "Mitigé" },
   "Cell": { "positive": "Fonctionne", "concern": "Réserve", "mixed": "Mitigé", "split": "Partagé", "none": "Pas de note" },
-  "Audience": { "members": "Tous les membres", "filmmakers": "Niveau Cinéaste et au-delà", "team": "Seulement moi et l’équipe de modération" },
+  "Audience": { "members": "Tous les membres", "filmmakers": "Niveau Collective+ Creator et au-delà", "team": "Seulement moi et l’équipe de modération" },
   "FilmStage": {
     "Assembly": "Ours",
     "Rough cut": "Premier montage",

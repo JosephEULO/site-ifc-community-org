@@ -155,7 +155,7 @@ describe('Meetings', () => {
     expect(within(card).queryByRole('button', { name: 'Start a meeting' })).not.toBeInTheDocument();
     renderAt(`/meetings/${lounge.ok ? lounge.value : ''}`, 'applicant');
     // Below Live's tier, Live's own gate answers before the meeting page (the database refuses the join too).
-    expect((await screen.findAllByRole('heading', { name: /Live is part of Emerging Storyteller/ }, W)).length).toBeGreaterThan(0);
+    expect((await screen.findAllByRole('heading', { name: /Live is part of Collective\+ Emerging/ }, W)).length).toBeGreaterThan(0);
   });
 
   it('meetings stay hidden while switched off', async () => {

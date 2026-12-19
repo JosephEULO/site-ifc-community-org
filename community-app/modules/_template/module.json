@@ -1,0 +1,13 @@
+{
+  "$schema": "../../src/core/modules/manifest.schema.json",
+  "id": "template_module",
+  "kind": "module",
+  "parent": null,
+  "group": "production",
+  "label": "Template module",
+  "description": "What this module does, for the Super Admin, in one or two plain sentences. Say what members see while it is on, and that it starts off.",
+  "defaultOn": false,
+  "level": { "min": "community", "below": "locked" },
+  "migrations": { "block": [0, 0] },
+  "tables": []
+}

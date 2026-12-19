@@ -17,7 +17,7 @@
     "keptHere": "Its chat and questions are kept here."
   },
   "Stage": {
-    "tierTitle": "Live is part of Emerging Storyteller and up",
+    "tierTitle": "Live is part of Collective+ Emerging and up",
     "tierHelp": "Upgrade your membership to watch live sessions, chat and ask questions.",
     "seeMemberships": "See memberships",
     "noReplay": "Replay not available: this session wasn’t recorded. Its chat and questions are kept here.",
@@ -199,7 +199,7 @@
     "private": "Private call",
     "demo": "Preview: no one is on video",
     "ended": "This meeting has ended.",
-    "tierTitle": "Meetings are part of Emerging Storyteller and up",
+    "tierTitle": "Meetings are part of Collective+ Emerging and up",
     "tierHelp": "Upgrade your membership to join meetings on video."
   },
   "Room": {

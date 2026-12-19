@@ -3,7 +3,7 @@
  * (supabase/migrations/20261113120000_community_features.sql and supabase/tests/community.test.ts):
  *   - search, saved posts and tags show only what the person may see;
  *   - RSVPs respect capacity and registration, and a freed place moves the first person on the waitlist up;
- *   - Actors & Crew: Talent tier and up can be listed, Filmmaker and up search and contact, AI accounts never listed;
+ *   - Actors & Crew: Collective+ Talent and up can be listed, Collective+ Creator and up search and contact, AI accounts never listed;
  *   - one poll vote each, results after voting; the asker picks the best answer;
  *   - the resource library opens from Storyteller up; the Discovery sections are the Super Admin's.
  * The few listings, resources and RSVPs already here are sample data. Saved to this browser only; no email is sent.
@@ -312,7 +312,7 @@ const tidy = (items: string[], max: number) => [...new Set(items.map((s) => s.tr
 export function saveMyListing(claimed: Viewer, listing: TalentListing): Promise<WriteResult<TalentListing>> {
   const viewer = trusted(claimed);
   if (!viewer.member) return fail('Sign in first.');
-  if (!talentAccess(viewer).canList && !state.listings[viewer.member.id]) return fail('An Actors & Crew listing needs the Talent tier or above.');
+  if (!talentAccess(viewer).canList && !state.listings[viewer.member.id]) return fail('An Actors & Crew listing needs Collective+ Talent or above.');
   const errors = listingProblems(listing);
   if (errors.length) return fail(...errors);
   const clean: TalentListing = { ...listing, skills: tidy(listing.skills, 40), gear: tidy(listing.gear, 60), updatedAt: now() };
@@ -332,7 +332,7 @@ function shownListing(side: TalentSide, l: TalentListing): TalentListing {
   return side === 'actors' ? { ...l, experience: null, gear: [], dayRate: '' } : { ...l, playingAgeMin: null, playingAgeMax: null, unionStatus: null };
 }
 
-/** The Actors and Crew tabs. Filmmaker tier and up; others get null. */
+/** The Actors and Crew tabs. Collective+ Creator and up; others get null. */
 export function findTalent(claimed: Viewer, side: TalentSide, filters: TalentFilters = {}): Promise<TalentResult[] | null> {
   const viewer = trusted(claimed);
   if (!talentAccess(viewer).canSearch) return delay(null);
@@ -358,7 +358,7 @@ export function findTalent(claimed: Viewer, side: TalentSide, filters: TalentFil
 
 export function contactListing(claimed: Viewer, memberId: string, input: ContactInput): Promise<WriteResult<true>> {
   const viewer = trusted(claimed);
-  if (!talentAccess(viewer).canSearch) return fail('Contacting Actors & Crew needs the Filmmaker tier or above.');
+  if (!talentAccess(viewer).canSearch) return fail('Contacting Actors & Crew needs Collective+ Creator or above.');
   const me = viewer.member!.id;
   if (memberId === me) return fail('That’s your own listing.');
   if (!state.listings[memberId]?.listed) return fail('This listing isn’t available.');

@@ -119,7 +119,7 @@ describe('membership emails (milestone 6)', () => {
   it('trial ending names the date and tier; payment failed says until when access stays; both link to Manage billing', () => {
     const trial = renderEmail('trial_ending', { firstName: 'Maya', tier: 'talent', trialEnd: '2026-11-20T15:00:00Z' }, { siteUrl: 'https://community.example.org' });
     expect(trial.subject).toBe('Your free trial ends in 3 days');
-    expect(trial.text).toContain('Your free Talent trial ends on Friday, November 20.');
+    expect(trial.text).toContain('Your free Collective+ Talent trial ends on Friday, November 20.');
     expect(trial.text).toContain('https://community.example.org/settings#membership');
     expect(trial.text).toContain('The Indie Film Collective');
     expect(trial.text).not.toContain('Indie Film Lab');

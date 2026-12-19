@@ -22,7 +22,8 @@ async function call(path, { method = 'GET', as, body, headers = {} } = {}) {
 
 before(async () => {
   mf = new Miniflare({
-    modules: true, scriptPath: root + 'src/index.js', modulesRoot: root,
+    // modulesRoot is community-app/: kit modules' routes (modules/<id>/worker) sit outside cloudflare/data.
+    modules: true, scriptPath: root + 'src/index.js', modulesRoot: new URL('../../../', import.meta.url).pathname,
     modulesRules: [{ type: 'ESModule', include: ['**/*.js'] }],
     compatibilityDate: '2026-08-01', d1Databases: { DB: 'test-db' },
     bindings: { ALLOWED_ORIGINS: 'https://ifc-staging.pages.dev' },
