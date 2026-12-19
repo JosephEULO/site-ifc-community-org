@@ -485,10 +485,10 @@ async function reverseEntry({ env, actor, request, params }) {
 
 /** GET /admin/builder/:profileId/entries (Super Admin): one member's ledger, newest first. */
 async function entriesOf({ env, params }) {
-  if (!isId(params.profileId)) return refused('Choose a member.');
+  if (!isId(params.profile_id)) return refused('Choose a member.');
   const { results } = await env.DB.prepare(`select id, source_kind, source_id, reason, points, base_points, boost, boost_factor, device, phase_id, note, created_by, created_at, reversed_at, reverse_note
     from builder_points where profile_id = ?1 order by created_at desc limit 200`)
-    .bind(params.profileId).all();
+    .bind(params.profile_id).all();
   return json(results);
 }
 
@@ -524,6 +524,6 @@ export const builderRoutes = [
   { method: 'GET', path: '/admin/builder', module: 'beta_builder_scorecard', allow: superAdmin, handler: adminBoard },
   { method: 'POST', path: '/admin/builder/adjust', module: 'beta_builder_scorecard', allow: superAdmin, handler: adjust },
   { method: 'POST', path: '/admin/builder/entries/:id/reverse', module: 'beta_builder_scorecard', allow: superAdmin, handler: reverseEntry },
-  { method: 'GET', path: '/admin/builder/:profileId/entries', module: 'beta_builder_scorecard', allow: superAdmin, handler: entriesOf },
+  { method: 'GET', path: '/admin/builder/:profile_id/entries', module: 'beta_builder_scorecard', allow: superAdmin, handler: entriesOf },
   { method: 'POST', path: '/admin/builder/rewards/:id', module: 'beta_builder_scorecard', allow: superAdmin, handler: decideReward },
 ];
