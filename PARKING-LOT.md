@@ -8,4 +8,4 @@ Example (illustrative only): PARK-001 | [timestamp] | [agent] | revisit hosting 
 
 ## Project entries
 No entries yet.
-- [2026-12-19T16:11:40+00:00 | Claude Code (cloud) | claude-code-ops | Opus 5.5 | OPS-010 follow-ups, not authorized] (1) community-app/scripts/backup/backup.sh (older backup, not run by these workflows) has the same `aws s3 ls` + --only-show-errors bug in its prune pipe. (2) d1-restore-rehearsal.sh keeps --only-show-errors on cp only (valid today); its test fake still strips the flag for every command. (3) Pin the aws CLI version if a runner image change ever breaks it.
+- [2026-12-19T16:11:40+00:00 | Claude Code (cloud) | claude-code-ops | model not recorded | OPS-010 follow-ups, not authorized] (1) community-app/scripts/backup/backup.sh (older backup, not run by these workflows) has the same `aws s3 ls` + --only-show-errors bug in its prune pipe. (2) d1-restore-rehearsal.sh keeps --only-show-errors on cp only (valid today); its test fake still strips the flag for every command. (3) Pin the aws CLI version if a runner image change ever breaks it.
