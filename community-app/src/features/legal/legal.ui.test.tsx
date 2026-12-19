@@ -99,9 +99,13 @@ describe('Legal policies module (built switched off, 2026-11-20)', () => {
     await user.click(box);
     await vi.waitFor(() => expect(box).toBeChecked(), W);
     await vi.waitFor(() => expect(screen.queryByText('Tick the box to accept the Terms of Service before you continue.')).not.toBeInTheDocument(), W);
-    await user.click(screen.getByRole('button', { name: /Create/ }));
+    // Click Create only once it can take the click (not still busy from the attempts above), and wait for the route
+    // change itself; if it never comes, say what the form showed instead of only the path.
+    const create = screen.getByRole('button', { name: /Create/ });
+    await vi.waitFor(() => expect(create).toBeEnabled(), SLOW);
+    await user.click(create);
     // Making the preview account, recording the acceptance and the guided-setup redirect can take several seconds under a loaded CI runner.
-    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/welcome'), SLOW);
+    await vi.waitFor(() => expect(router.state.location.pathname, `still on /join; the form shows: ${document.body.querySelector('form')?.textContent?.slice(0, 300) ?? ''}`).toBe('/welcome'), SLOW);
     expect(pendingAcceptance()).toBeNull(); // the preview records it straight away
   });
 

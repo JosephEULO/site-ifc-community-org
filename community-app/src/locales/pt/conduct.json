@@ -29,7 +29,6 @@
   "Funnel": {
     "title": "Fluxo de boas-vindas",
     "intro": "Até onde os membros chegaram nas etapas de boas-vindas. Só números, nunca nomes. Contas de IA e excluídas não são contadas.",
-    "off": "O interruptor do Kindness Code está desligado, então ninguém está sendo convidado a aceitá-lo agora.",
     "stepsLabel": "Etapas de boas-vindas",
     "steps": {
       "signedUp": "Cadastraram-se",

@@ -179,3 +179,22 @@ test('Super Admin: exempt (reason required) and wake, both audited; others canâ€
   assert.equal((await activity(sam)).hibernated_at, null);
   assert.equal(await inDirectory(ann, sam), true);
 });
+
+test('a warning from before the switch was last turned on does not count: the member is warned afresh, not hibernated', async () => {
+  const stale = await person('member', { lastActiveDaysAgo: INACTIVE_DAYS + 40 });
+  // Warned, then the switch went off and on again (its latest turn-on is after that warning), long enough ago that the
+  // grace has run out.
+  await w.db.prepare('update member_activity set warned_at = ?2 where profile_id = ?1').bind(stale.id, ago(INACTIVE_DAYS + 25)).run();
+  await switchTo('account_hibernation', true);
+  await w.db.prepare("update community_modules set updated_at = ?1 where id = 'account_hibernation'").bind(ago(INACTIVE_DAYS + 20)).run();
+  const emails = async () => (await w.db.prepare("select count(*) as n from email_outbox where profile_id = ?1 and template = 'hibernation_warning'").bind(stale.id).first()).n;
+  await runDaily(boss);
+  const a = await activity(stale);
+  assert.equal(a.hibernated_at, null, 'not hibernated on the old warning');
+  assert.ok(a.warned_at > ago(1), 'warned again, now');
+  assert.equal(await emails(), 1, 'with a fresh warning email');
+  // A week after the fresh warning, still away: hibernated as usual.
+  await w.db.prepare('update member_activity set warned_at = ?2 where profile_id = ?1').bind(stale.id, ago(WARN_DAYS_BEFORE + 1)).run();
+  await runDaily(boss);
+  assert.ok((await activity(stale)).hibernated_at, 'hibernated after the fresh warning');
+});

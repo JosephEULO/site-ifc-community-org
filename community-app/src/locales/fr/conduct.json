@@ -29,7 +29,6 @@
   "Funnel": {
     "title": "Parcours d’accueil",
     "intro": "Où en sont les membres dans les étapes d’accueil. Des chiffres seulement, jamais de noms. Les comptes IA et supprimés ne sont pas comptés.",
-    "off": "L’interrupteur du Kindness Code est désactivé : personne n’est invité à l’accepter pour le moment.",
     "stepsLabel": "Étapes d’accueil",
     "steps": {
       "signedUp": "Inscrits",
