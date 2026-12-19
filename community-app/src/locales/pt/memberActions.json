@@ -114,7 +114,7 @@
     "appealsReviewTitle": "Como analisar um recurso",
     "appealsReview": "Um membro pode recorrer em até {{appeal}} dias. Quem decide não pode ser quem aplicou a sanção; uma sanção da IA sempre passa por uma pessoa. Leia o motivo, a mensagem do membro e o histórico, e então mantenha ou anule. Anular retira a suspensão na hora.",
     "noticesTitle": "Avisos à equipe",
-    "notices": "Cada moderador ativo e cada Super Admin recebe um aviso no app sobre cada sanção, seja quem for que a aplicou. Os membros só recebem e-mail depois que a proprietária aprova o texto.",
+    "notices": "Toda a equipe (cada moderador, administrador e Super Admin ativo) recebe um aviso no app sobre cada sanção, uma vez por pessoa, seja quem for que a aplicou. Os membros só recebem e-mail depois que a proprietária aprova o texto.",
     "emailsTitle": "E-mails aos membros",
     "emails": "Os e-mails de hibernação, suspensão e remoção são rascunhos até a proprietária aprová-los. Um teste vai só para você.",
     "publicPage": "Abrir a página pública Normas da Comunidade"

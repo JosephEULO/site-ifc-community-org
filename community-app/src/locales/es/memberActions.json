@@ -114,7 +114,7 @@
     "appealsReviewTitle": "Cómo revisar una apelación",
     "appealsReview": "Un miembro puede apelar en un plazo de {{appeal}} días. Quien decide no puede ser quien aplicó la sanción; una sanción de la IA siempre pasa a una persona. Lee el motivo, el mensaje del miembro y su historial, y luego mantenla o anúlala. Anularla levanta la suspensión al momento.",
     "noticesTitle": "Avisos al equipo",
-    "notices": "Cada moderador activo y cada Super Admin recibe un aviso en la app por cada sanción, la aplique quien la aplique. Los miembros solo reciben correo cuando la propietaria aprueba el texto.",
+    "notices": "Todo el equipo (cada moderador, administrador y Super Admin activo) recibe un aviso en la app por cada sanción, una sola vez por persona, la aplique quien la aplique. Los miembros solo reciben correo cuando la propietaria aprueba el texto.",
     "emailsTitle": "Correos a miembros",
     "emails": "Los correos de reposo, suspensión y expulsión son borradores hasta que la propietaria los apruebe. Una prueba se envía solo a ti.",
     "publicPage": "Abrir la página pública de Normas de la Comunidad"

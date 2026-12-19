@@ -114,7 +114,7 @@
     "appealsReviewTitle": "How to review an appeal",
     "appealsReview": "A member can appeal within {{appeal}} days. The person who decides must not be whoever applied the sanction; an AI sanction always goes to a person. Read the reason, the member’s message and their record, then uphold or overturn. Overturning lifts the suspension at once.",
     "noticesTitle": "Staff notices",
-    "notices": "Every live moderator and Super Admin is told in the app about every sanction, whoever applied it. Members get email only once the owner has approved the text.",
+    "notices": "Everyone on staff (every live moderator, admin and Super Admin) is told in the app about every sanction, once each, whoever applied it. Members get email only once the owner has approved the text.",
     "emailsTitle": "Member emails",
     "emails": "The hibernated, suspended and removed emails are drafts until the owner approves them. A test goes only to you.",
     "publicPage": "Open the public Community Standards page"

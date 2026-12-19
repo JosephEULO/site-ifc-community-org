@@ -10,7 +10,7 @@
 import { moduleOn } from '../modules.js';
 import { cleanReferralCode } from './inviteFrontSignup.js';
 import { alertJoinRequests } from './inviteOnlyJoin.js';
-import { cardExtras, frontDoorOn } from './frontDoorV2.js';
+import { cardExtras } from './frontDoorV2.js';
 
 const WHY = ['find_collaborators', 'cast_or_crew', 'learn_and_grow', 'get_work_seen', 'find_paid_work', 'come_to_events'];
 const EMAIL = /^[a-z0-9._%+'-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/;
@@ -82,9 +82,12 @@ export async function syncFrontSiteSignups(env) {
   // The front site's referral_code column (its migration 0003) is read once it exists there; before that, cards come without.
   const cols = (await front.prepare("select name from pragma_table_info('onboarding_signups')").all()).results.map((r) => r.name);
   const withCode = cols.includes('referral_code');
-  // front_door_v2: the card's photo key, bio and pronouns (the website's newer columns), each read only once it exists
-  // there and only while the switch is on; cardExtras keeps a value only when it meets the rules, else null.
-  const v2 = await frontDoorOn(env);
+  // front_door_v2: the card's photo key, bio and pronouns (the website's newer columns) are carried WHATEVER the switch
+  // (PHOTO-001, Dec 19, 2026: photos taken while it is off must not be lost), once migration 0062 has added them here, and
+  // each read only once it exists on the website; cardExtras keeps a value only when it meets the rules, else null. Showing
+  // them (Admin list, photo route) and using them on the claim stay behind the switch (frontDoorOn, in those modules).
+  const mine = (await env.DB.prepare("select name from pragma_table_info('onboarding_signups')").all()).results.map((r) => r.name);
+  const v2 = ['photo_key', 'bio', 'pronouns'].every((c) => mine.includes(c));
   const extraCols = v2 ? ['photo_key', 'bio', 'pronouns'].filter((c) => cols.includes(c)) : [];
   for (let page = 0; page < MAX_PAGES; page++) {
     const { results } = await front.prepare(
@@ -100,7 +103,7 @@ export async function syncFrontSiteSignups(env) {
       return c && v2 ? { ...c, ...cardExtras(r) } : c;
     });
     skipped += cards.filter((c) => !c).length;
-    // Off, the three v2 columns are not named at all: a Worker deployed before migration 0062 has none of them.
+    // Before migration 0062 the three columns are not named at all: that database has none of them.
     const stmts = cards.filter(Boolean).map((c) => env.DB.prepare(
       `insert into onboarding_signups (id, email, first_name, last_name, role, role_other, country, state, city, work_link,
          why_joining, created_at, updated_at, referral_code${v2 ? ', photo_key, bio, pronouns' : ''})

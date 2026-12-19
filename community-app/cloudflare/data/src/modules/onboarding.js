@@ -157,7 +157,7 @@ async function listCards({ env, url }) {
     // B1: the token, its expiry, who invited, the raw referral code, the profile id and the update time never leave.
     const r = publicCard(row);
     return { ...r, why_joining: JSON.parse(r.why_joining), ...(mails ? { emails: mails.get(r.email) ?? {} } : {}),
-      ...(v2 ? { member: members.get(row.profile_id) ?? null, bio: bio ?? null, pronouns: pronouns ?? w?.pronouns ?? null, has_photo: Boolean(photo_key) && Boolean(env.FRONT_PHOTOS),
+      ...(v2 ? { member: members.get(row.profile_id) ?? null, bio: bio ?? null, pronouns: pronouns ?? w?.pronouns ?? null, has_photo: Boolean(photo_key) && Boolean(env.MEDIA),
         website: w && { consent: w.consent, consent_at: w.consent_at, country_name: w.country_name, region_code: w.region_code,
           place_label: w.place_label, roles: w.roles, policies: w.policies } } : {}),
       ...(extras ? { archived_at: archived_at ?? null, referral: extras.referralOf(row), source: extras.sourceOf({ signup_source, signup_campaign }) } : {}) };

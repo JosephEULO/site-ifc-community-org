@@ -18,7 +18,7 @@
 // The always-on AI Moderator (owner's decision): on its own it may give L1, L2 and an immediate 7-day L4 hold. Anything
 // else it asks for (an L3 suspension, a longer hold, a removal) is queued as a proposal for a person to confirm. Every AI
 // action is recorded with actor "AI Moderator" and its reason. Every sanction, by the AI or a person, notifies every
-// moderator and Super Admin in the app. A member can appeal a sanction within APPEAL_DAYS; someone other than whoever
+// moderator, admin and Super Admin in the app (one alert each). A member can appeal a sanction within APPEAL_DAYS; someone other than whoever
 // applied it decides, and an AI sanction always goes to a person. Suspending a Super Admin waits for a second Super Admin.
 import { superAdmin, moderator, anyone, member } from '../policies.js';
 import { json, readJson, nowIso, HttpError } from '../http.js';
@@ -28,7 +28,7 @@ import { btrim } from '../rules/profile.js';
 import { eraseStatements } from './operations.js';
 import { deleteCardPhoto } from './frontDoorV2.js';
 import { sendMemberActionEmailNow, siteUrl } from './senders.js';
-import { keyedHash } from '../auth/crypto.js';
+import { sha256Hex } from '../actor.js';
 
 export const MODULE = 'member_actions';
 export const APPEAL_DAYS = 14;
@@ -74,7 +74,10 @@ export const ACTIVITY = {
 };
 export const AREA = 'member_activity';
 export const AI_LABEL = 'AI Moderator';
-const STAFF = "('moderator', 'super_admin')";
+// Everyone on staff (owner, 2026-12-19): moderators, admins and Super Admins. The data service has no separate 'admin'
+// platform role today (0001_core.sql allows member, moderator, super_admin), so 'admin' matches nobody until one exists.
+export const STAFF_ROLES = ['moderator', 'admin', 'super_admin'];
+const STAFF = `(${STAFF_ROLES.map((r) => `'${r}'`).join(', ')})`;
 const EMAILS = ['member_hibernated', 'member_suspended', 'member_deleted'];
 
 const refused = (message, status = 400) => json({ error: 'refused', errors: [message] }, status);
@@ -116,11 +119,12 @@ const statusStatement = (env, id, state, sanctionId, hid, by, ai, at) => env.DB.
 const activity = (env, actorId, action, target, detail) =>
   auditStatement(env, actorId ?? null, AREA, action.replace(/_/g, ' '), { kind: 'member', target, action, detail });
 
-/** In-app notifications to every live moderator and Super Admin (never email). */
+/** In-app notifications to everyone on staff (moderators, admins, Super Admins), one each, never email. */
 async function staffNotices(env, kind, actorId, target, detail) {
-  const { results } = await env.DB.prepare(`select id from profiles where platform_role in ${STAFF} and deleted_at is null and trashed_at is null and is_ai = 0 and is_demo = 0`).all();
-  // notifyStatement never notifies the actor themselves: the staff member who acted is skipped.
-  return results.flatMap((s) => notifyStatements(env, s.id, kind, actorId ?? null, { detail, link: `/admin?tab=members&member=${target}` }));
+  const { results } = await env.DB.prepare(`select distinct id from profiles where platform_role in ${STAFF} and deleted_at is null and trashed_at is null and is_ai = 0 and is_demo = 0`).all();
+  // One alert per person, whatever roles they hold; notifyStatement never notifies the actor themselves.
+  const ids = [...new Set(results.map((r) => r.id))];
+  return ids.flatMap((id) => notifyStatements(env, id, kind, actorId ?? null, { detail, link: `/admin?tab=members&member=${target}` }));
 }
 
 /** Whether a template's email text is approved by the owner (no table yet: not approved). */
@@ -131,14 +135,22 @@ const queueEmail = (env, template, recipient, data) => env.DB.prepare(`insert in
   select ?1, p.id, null, json_patch(json_object('firstName', coalesce(nullif(trim(substr(trim(p.display_name), 1, instr(trim(p.display_name) || ' ', ' ') - 1)), ''), 'there')), ?3), ?4
   from profiles p where p.id = ?2 and p.deleted_at is null and p.is_ai = 0`).bind(template, recipient, JSON.stringify(data ?? {}), nowIso());
 
-/** The appeal link a suspended member gets by email: they can't sign in, so the link itself proves who they are. */
-async function appealToken(env, sanctionId) {
-  return env.AUTH_SECRET ? (await keyedHash(env.AUTH_SECRET, 'sanction-appeal', sanctionId)).slice(0, 40) : null;
+/**
+ * The appeal link a suspended member gets by email: they can't sign in, so the link itself proves who they are. A random
+ * token is made when the email is sent (senders.js prepareEmail); only its SHA-256 is stored, on that one sanction, so it
+ * works for that member and sanction only, until appeal_until (APPEAL_DAYS after the sanction), and once: filing the
+ * appeal clears it (and a sanction takes one appeal). Answers the link, or null when the sanction can't be appealed.
+ */
+export async function issueAppealLink(env, sanctionId, site) {
+  if (!isId(sanctionId)) return null;
+  const bytes = crypto.getRandomValues(new Uint8Array(24));
+  const token = [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
+  const r = await env.DB.prepare(`update member_sanctions set appeal_token_hash = ?2 where id = ?1 and level >= 2
+      and status in ('active', 'lifted', 'expired') and appeal_until > ?3 and not exists (select 1 from sanction_appeals a where a.sanction_id = member_sanctions.id)`)
+    .bind(sanctionId, await sha256Hex('sanction-appeal:' + token), nowIso()).run();
+  return r.meta.changes === 1 ? `${trimSlash(site)}/appeal?s=${encodeURIComponent(sanctionId)}&t=${token}` : null;
 }
-export async function appealUrl(env, sanctionId) {
-  const t = await appealToken(env, sanctionId);
-  return t ? `${siteUrl(env)}/appeal?s=${encodeURIComponent(sanctionId)}&t=${t}` : `${siteUrl(env)}/account-suspended`;
-}
+const trimSlash = (u) => String(u ?? '').replace(/\/+$/, '');
 
 // Sign-in -------------------------------------------------------------------------------------------------------------
 
@@ -257,7 +269,7 @@ async function apply(env, { target, level, reason, note, by, ai, days, existingI
   statements.push(activity(env, by, action, target.id, { level, reason, sanction_id: id, days: days ?? null, ...by_ }));
   statements.push(...(await staffNotices(env, 'member_sanctioned', by, target.id, `L${level}:${reason}`)));
   // The suspension email (L3 and L4), only once the owner has approved its text.
-  if (hides && (await emailApproved(env, 'member_suspended'))) statements.push(queueEmail(env, 'member_suspended', target.id, { reason, until: ends, level, appealUrl: await appealUrl(env, id) }));
+  if (hides && (await emailApproved(env, 'member_suspended'))) statements.push(queueEmail(env, 'member_suspended', target.id, { reason, until: ends, level, sanctionId: id }));
   await env.DB.batch(statements);
   return { id, level, status: 'active', ends_at: ends };
 }
@@ -407,6 +419,8 @@ async function file(env, s, message, filedBy) {
   await env.DB.batch([
     env.DB.prepare('insert into sanction_appeals (id, sanction_id, profile_id, message, filed_by, created_at) values (?1, ?2, ?3, ?4, ?5, ?6)')
       .bind(id, s.id, s.profile_id, message, filedBy, nowIso()),
+    // The emailed link is single-use: once an appeal is filed (by any route) it no longer works.
+    env.DB.prepare('update member_sanctions set appeal_token_hash = null where id = ?1').bind(s.id),
     activity(env, filedBy, ACTIVITY.appealFiled, s.profile_id, { sanction_id: s.id, appeal_id: id }),
     ...(await staffNotices(env, 'sanction_appeal', filedBy, s.profile_id, `L${s.level}`)),
   ]);
@@ -443,8 +457,10 @@ async function mySanctions({ env, actor }) {
 /** POST /sanctions/:id/appeal-by-link { token, message } (anyone holding the emailed link): a suspended member's appeal. */
 async function appealByLink({ env, request, params }) {
   const b = await readJson(request);
-  const want = isId(params.id) ? await appealToken(env, params.id) : null;
-  if (!want || typeof b.token !== 'string' || b.token.length !== want.length || !sameText(b.token, want)) return refused('This appeal link isn’t valid.', 403);
+  const token = typeof b.token === 'string' && /^[0-9a-f]{48}$/.test(b.token) ? b.token : null;
+  const stored = isId(params.id) ? await env.DB.prepare('select appeal_token_hash from member_sanctions where id = ?1').bind(params.id).first() : null;
+  const given = token ? await sha256Hex('sanction-appeal:' + token) : '';
+  if (!stored?.appeal_token_hash || !token || !sameText(given, stored.appeal_token_hash)) return refused('This appeal link isn’t valid.', 403);
   const [s, why] = await appealable(env, params.id);
   if (!s) return refused(why, 404);
   const message = readMessage(b);
@@ -550,14 +566,7 @@ async function removalExtras(env, id, name) {
   const del = (sql) => env.DB.prepare(sql).bind(id);
   const optional = async (table, sql) => ((await env.DB.prepare("select 1 from sqlite_master where type = 'table' and name = ?1").bind(table).first()) ? [del(sql)] : []);
   return [
-    // Credits: the name is copied into a plain-text credit, and the row that pointed at the account goes.
-    env.DB.prepare(`insert into project_former_credits (project_id, name, role, joined_at)
-      select m.project_id, ?2, m.role, m.joined_at from project_members m join projects p on p.id = m.project_id where m.profile_id = ?1 and p.owner_id <> ?1`).bind(id, name),
-    del('delete from project_members where profile_id = ?1'),
-    env.DB.prepare(`update films set film_people = (select json_group_array(case when json_extract(e.value, '$.member_id') = ?1
-        then json_object('role', json_extract(e.value, '$.role'), 'name', coalesce(nullif(trim(json_extract(e.value, '$.name')), ''), ?2), 'member_id', null)
-        else json(e.value) end) from json_each(films.film_people) e)
-      where owner_id <> ?1 and json_valid(film_people) and exists (select 1 from json_each(films.film_people) e where json_extract(e.value, '$.member_id') = ?1)`).bind(id, name),
+    // Credits on other people's projects keep the name: eraseStatements (operations.js) copies them first.
     // Projects they own (their team and pictures go with them).
     del('delete from project_follows where project_id in (select id from projects where owner_id = ?1)'),
     del('delete from projects where owner_id = ?1'),
@@ -600,17 +609,19 @@ async function removeMember(env, actor, p, confirmText) {
   if (await emailApproved(env, 'member_deleted')) await sendMemberActionEmailNow(env, 'member_deleted', id, {}).catch((e) => console.error('member_deleted email:', e?.message ?? e));
   const extras = await removalExtras(env, id, name);
   const erase = await eraseStatements(env, id);
+  const prefixes = mediaPrefixes(id, owned);
+  // The erase and its audit line in one batch (R-003): a crash after it can't leave a Delete unrecorded. The uploads go
+  // after, best effort; their counts are in the answer.
   await env.DB.batch([
     ...extras,
     env.DB.prepare('delete from onboarding_signups where lower(email) = (select lower(email) from profiles where id = ?1)').bind(id),
     ...erase,
+    activity(env, actor.id, ACTIVITY.removed, id, { level: 5, by: 'staff', ...counts, media_folders: prefixes.length, card_photos: cards.filter((c) => c.photo_key).length }),
   ]);
-  // Uploads: after the database, best effort, counted.
   let files = 0;
-  if (env.MEDIA) for (const prefix of mediaPrefixes(id, owned)) files += await deletePrefix(env.MEDIA, prefix).catch(() => 0);
+  if (env.MEDIA) for (const prefix of prefixes) files += await deletePrefix(env.MEDIA, prefix).catch((e) => { console.error('member_removed media:', e?.message ?? e); return 0; });
   let photos = 0;
   for (const c of cards) if (c.photo_key && (await deleteCardPhoto(env, c.photo_key))) photos += 1;
-  await activity(env, actor.id, ACTIVITY.removed, id, { level: 5, by: 'staff', ...counts, files, card_photos: photos }).run();
   return json({ id, status: 'deleted', counts: { ...counts, files, card_photos: photos } });
 }
 

@@ -34,6 +34,9 @@ create table if not exists member_sanctions (
   starts_at text,
   ends_at text,
   appeal_until text,
+  -- The emailed appeal link (a suspended member can't sign in): only the SHA-256 of its random token is kept, it works
+  -- until appeal_until (14 days) and it is cleared once the appeal is filed (one appeal per sanction).
+  appeal_token_hash text,
   closed_at text,
   closed_by text references profiles (id) on delete set null
 );
