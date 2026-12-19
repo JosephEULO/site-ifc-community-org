@@ -49,6 +49,8 @@ jobs:
           persist-credentials: false
       - name: Self-test (offline)
         run: bash community-app/scripts/backup/backup-freshness.test.sh
+      - name: Record the aws CLI version (the runner image's; not pinned, see OPS-010)
+        run: aws --version
       - name: Check the newest copies in R2
         id: fresh
         continue-on-error: true

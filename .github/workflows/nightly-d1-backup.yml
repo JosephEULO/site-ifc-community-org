@@ -81,6 +81,9 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           test "$(node_modules/.bin/wrangler --version | grep -o '[0-9][0-9.]*' | head -1)" = "4.165.0"
+      - name: Record the aws CLI version (the runner image's; not pinned, see OPS-010)
+        if: steps.ready.outputs.ready == 'true'
+        run: aws --version
       - name: Self-test the backup script (offline, fake Cloudflare)
         if: steps.ready.outputs.ready == 'true'
         run: bash community-app/scripts/backup/d1-backup.test.sh
