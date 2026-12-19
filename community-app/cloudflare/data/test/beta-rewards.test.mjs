@@ -316,6 +316,31 @@ test('reversing: needs a reason and an approved reward; undoes exactly what was 
   assert.equal((await rewards(pia)).filter((r) => r.level === a.level).length, 1, 'a reversed step is not given again');
 });
 
+test('two Reverse requests at the same moment: only one undoes the reward', async () => {
+  const una = await person();
+  await put(una, '/builder/me/prefs', { reward_path: 'talent' });
+  await give(una, 100);
+  const pending = await pendingOf(una);
+  assert.ok(pending.length >= 3, `${pending.length} steps`);
+  for (const p of pending.slice(0, 3)) await approve(p.id);
+  const [x, y, z] = await extras(una);
+  const span = Date.parse(x.ends_at) - Date.parse(x.starts_at);
+  const before = await auditCount('builder_reward_reverse');
+  const outs = await Promise.all([1, 2, 3].map(() => post(boss, `/admin/builder/rewards/${pending[0].id}/reverse`, { reason: 'Race' })));
+  assert.deepEqual(outs.map((o) => o.status).sort(), [200, 400, 400], 'one wins, the others are refused');
+  const after = await extras(una);
+  assert.ok(after.find((e) => e.id === x.id).revoked_at, 'the first extra is taken away');
+  for (const e of [y, z]) {
+    const moved = after.find((a) => a.id === e.id);
+    assert.ok(Date.parse(moved.starts_at) < Date.parse(e.starts_at), 'moved up');
+    assert.ok(Date.parse(e.starts_at) - Date.parse(moved.starts_at) <= span, 'moved up once (at most one month), not twice');
+    assert.ok(Date.parse(moved.starts_at) >= Date.now() - 60e3, 'never into the past');
+  }
+  assert.equal(await auditCount('builder_reward_reverse'), before + 1, 'audited once');
+  assert.equal(await told(una, 'reversed'), 1, 'told once');
+  assert.equal((await w.db.prepare('select count(*) as n from beta_reward_grants where reward_id = ?1 and reversed_at is not null').bind(pending[0].id).first()).n, 1);
+});
+
 test('reversing Emerging: a grant we made goes back; an extension comes off the end', async () => {
   const quin = await person();
   await put(quin, '/builder/me/prefs', { reward_path: 'emerging' });

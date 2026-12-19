@@ -266,14 +266,25 @@ async function reverseReward({ env, actor, request, params }) {
   if (!r || r.kind !== 'free_time') return refused('That reward isn’t here.', 404);
   if (r.status !== 'approved') return refused('Only an approved reward can be reversed.');
   const at = nowIso();
-  const undo = await undoStatements(env, r, actor.id, at);
-  await env.DB.batch([
-    env.DB.prepare("update builder_rewards set status = 'reversed', reversed_by = ?2, reversed_at = ?3, reverse_note = ?4 where id = ?1 and status = 'approved'").bind(r.id, actor.id, at, reason),
-    ...undo,
-    auditStatement(env, actor.id, 'members', 'Collective+ reward reversed', { kind: 'builder_reward', target: r.profile_id, action: 'builder_reward_reverse',
-      before: { reward: r.id, level: r.level, path: r.path, months: r.months, status: r.status }, after: { status: 'reversed', reason } }),
-    ...notifyStatements(env, r.profile_id, 'builder_reward', actor.id, { detail: 'reversed', link: '/settings#builder' }),
-  ]);
+  // Claim the reward first: only the request whose conditional update changes the row goes on to undo it. Two Reverse
+  // clicks at the same moment would otherwise both read 'approved' and both run the undo (later extras moved up twice).
+  const claim = await env.DB.prepare("update builder_rewards set status = 'reversed', reversed_by = ?2, reversed_at = ?3, reverse_note = ?4 where id = ?1 and status = 'approved'")
+    .bind(r.id, actor.id, at, reason).run();
+  if (!claim.meta?.changes) return refused('Only an approved reward can be reversed.');
+  try {
+    const undo = await undoStatements(env, r, actor.id, at);
+    await env.DB.batch([
+      ...undo,
+      auditStatement(env, actor.id, 'members', 'Collective+ reward reversed', { kind: 'builder_reward', target: r.profile_id, action: 'builder_reward_reverse',
+        before: { reward: r.id, level: r.level, path: r.path, months: r.months, status: r.status }, after: { status: 'reversed', reason } }),
+      ...notifyStatements(env, r.profile_id, 'builder_reward', actor.id, { detail: 'reversed', link: '/settings#builder' }),
+    ]);
+  } catch (err) {
+    // The undo did not run (the batch is all or nothing): give the claim back so the reward can be reversed again.
+    await env.DB.prepare("update builder_rewards set status = 'approved', reversed_by = null, reversed_at = null, reverse_note = null where id = ?1 and status = 'reversed' and reversed_at = ?2 and reversed_by = ?3")
+      .bind(r.id, at, actor.id).run();
+    throw err;
+  }
   return json({ id: r.id, status: 'reversed' });
 }
 
