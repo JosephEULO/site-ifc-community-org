@@ -7,6 +7,8 @@
  *     reads the generated catalog) or has no label in one of the four languages,
  *   - has a migration outside its reserved block (modules/MIGRATION-BLOCKS.md), a number used twice, or a migration that
  *     touches a table it does not own (another module's, or one of the existing site's).
+ *   - has worker or end-to-end tests (tests/worker, tests/e2e) that the data Worker's `npm test` doesn't list
+ *     (cloudflare/data/package.json scripts.test is an explicit list, so a file left out would never run).
  * It also runs the import-boundary check (check-imports.mjs).
  */
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -116,6 +118,17 @@ export async function checkModules({ dir = MODULES_DIR, catalog, imports = true 
         if (owner.get(t) === m.id && !site.has(t)) continue;
         const whose = owner.get(t) ?? (site.has(t) ? 'the existing site' : null);
         problems.push(`${m.id}: migration ${f} touches table ${t}, which is ${whose ? `${whose}'s` : 'not in its tables list'}; a module's migrations only add its own tables`);
+      }
+    }
+  }
+
+  // Worker and end-to-end tests: the data Worker's npm test runs an explicit list (scripts.test), so each file must be in it.
+  if (dir === MODULES_DIR) {
+    const listed = new Set(JSON.parse(readFileSync(join(DATA, 'package.json'), 'utf8')).scripts.test.split(/\s+/));
+    for (const m of manifests) for (const kind of ['worker', 'e2e']) {
+      for (const f of filesIn(m.folder, join('tests', kind), dir).filter((x) => x.endsWith('.test.mjs'))) {
+        const path = `../../modules/${m.folder}/tests/${kind}/${f}`;
+        if (!listed.has(path)) problems.push(`${m.id}: ${path.slice(6)} is not in cloudflare/data/package.json scripts.test (add ${path})`);
       }
     }
   }

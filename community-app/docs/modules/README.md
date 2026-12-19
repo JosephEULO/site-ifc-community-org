@@ -55,7 +55,7 @@ pnpm check:modules      # the kit's checker (also the first step of pnpm build)
 | `migrations/` | Its own tables only, numbered inside its block in `modules/MIGRATION-BLOCKS.md` (append-only; new modules start at 0100). |
 | `i18n/{en,es,fr,pt}.json` | Its words (namespace `mod_<id>`); `module.label` and `module.description` are its switch's words in Admin › Modules. |
 | `tests/unit`, `tests/ui` | Vitest, run as the project `<id>` (found automatically: `pnpm test --project <id>`). |
-| `tests/worker`, `tests/e2e` | The real Worker (Miniflare), found automatically by the data Worker's `npm test`. |
+| `tests/worker`, `tests/e2e` | The real Worker (Miniflare), run by the data Worker's `npm test`. Add each file to `cloudflare/data/package.json` `scripts.test` (an explicit list); `pnpm check:modules` fails while one is missing. |
 | `package.json`, `tsconfig.json`, `vitest.config.ts` | The module's own build files. |
 
 **What the kit enforces** (`pnpm check:modules`, so `pnpm build` fails):

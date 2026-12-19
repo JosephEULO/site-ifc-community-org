@@ -2,7 +2,8 @@
  * `pnpm new:module <id> [--label "Name"] [--kind module|feature --parent <switch>] [--group <group>] [--sample]`
  * (KIT-001): makes modules/<id>/ from modules/_template, with its switch off, a member level, its migration block (from
  * modules/MIGRATION-BLOCKS.md, where the block must already be reserved), its words in en, es, fr and pt, and all four
- * kinds of test. Then run `pnpm gen:modules` to add it to both Super Admin areas, and `pnpm check:modules`.
+ * kinds of test. Then add its tests/worker and tests/e2e files to cloudflare/data/package.json scripts.test (an explicit
+ * list), run `pnpm gen:modules` to add it to both Super Admin areas, and `pnpm check:modules`.
  *
  * --sample makes a test-only sample (folder _<id>): never in the shipped catalog, its routes only answer in the tests.
  */
@@ -56,7 +57,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const id = args.find((a, i) => !a.startsWith('--') && !VALUED.has(args[i - 1])) ?? '';
   try {
     const path = newModule(id, { label: opt('label'), kind: opt('kind') ?? 'module', parent: opt('parent') ?? null, group: opt('group') ?? 'production', sample: args.includes('--sample') });
-    console.log(`Made ${path}. Next: fill in its MODULE.md, then \`pnpm gen:modules\` and \`pnpm check:modules\`.`);
+    console.log(`Made ${path}. Next: fill in its MODULE.md, add its tests/worker and tests/e2e files to cloudflare/data/package.json scripts.test, then \`pnpm gen:modules\` and \`pnpm check:modules\`.`);
   } catch (e) {
     console.error(e.message);
     process.exit(1);
