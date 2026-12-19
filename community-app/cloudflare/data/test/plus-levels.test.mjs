@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { startWorker } from './helpers.mjs';
 import { sha256Hex } from '../src/actor.js';
 import { kitModuleOn, kitRule, requireLevel } from '../src/entitlements.js';
+import { START_PLANS } from '../src/modules/billing.js';
 
 let w, env, admin, rosa, sam;
 let n = 0;
@@ -77,4 +78,8 @@ test('without KIT_SAMPLES the sample takes no level setting', async () => {
     const r = await plain.call('/admin/module-access/example_hello', { method: 'POST', token, body: { rule: { kind: 'min', tier: 'community', below: 'locked' } } });
     assert.equal(r.status, 400);
   } finally { await plain.mf.dispose(); }
+});
+
+test('the stored plans carry the owner’s list prices (Dec 19, 2026); nothing here charges', () => {
+  assert.deepEqual(START_PLANS, [['storyteller', 999], ['talent', 1999], ['filmmaker', 2999], ['studio', 4999]]);
 });

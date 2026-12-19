@@ -2,7 +2,7 @@ import { getAdminSettings, getModuleAccessRule } from '@/core/api';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { isAccessModule, isAdminsOnly } from '@/core/membership/moduleAccess';
 import { levelAllows } from '@/core/membership/levels';
-import { TIERS, talentCreatorName, type Tier } from '@/core/membership/tiers';
+import { TIERS, talentCreatorName, talentCreatorPrice, type Tier } from '@/core/membership/tiers';
 import type { LevelId } from '@/core/modules/kitTypes';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
@@ -58,7 +58,7 @@ export function LevelsCard({ plusOn }: { plusOn: boolean }) {
       <p className="mt-2 text-sm">{plusOn ? t('LevelsCard.separate') : t('LevelsCard.ladder')}</p>
       <ul className="mt-3 divide-y divide-line">
         {TIERS.filter((x) => x.id !== 'studio').map(levelRow)}
-        {row('talent_creator', talentCreatorName(), null, [], ['talent', 'filmmaker'],
+        {row('talent_creator', talentCreatorName(), talentCreatorPrice(), [], ['talent', 'filmmaker'],
           plusOn ? t('LevelsCard.talentCreatorOn', { talent: tier('talent').name, creator: tier('filmmaker').name })
             : t('LevelsCard.talentCreatorOff'))}
         {levelRow(tier('studio'))}

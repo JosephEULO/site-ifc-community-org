@@ -34,6 +34,31 @@ Switches are stored in the D1 table `community_modules (id, enabled)`. `GET /mod
 
 A code is the level letter plus the id, for example `M-ROUGH-CUTS`, `F-CHAT-PHOTOS`, `C-TURNSTILE`.
 
+## Collective+ levels and prices (PLUS-001; owner's pricing decision, Dec 19, 2026)
+
+The levels are Community and the Collective+ levels below, plus Studio. The stored ids stay as before (`storyteller` is
+Emerging, `filmmaker` is Creator). Each module's level is set in Admin › Modules, in "Who can use it". The
+`collective_plus` switch decides only whether Talent and Creator are separate options (on) or a ladder (off).
+
+| Level | List price per month |
+|---|---|
+| Community | Free |
+| Collective+ Emerging | $9.99 |
+| Collective+ Talent | $19.99 |
+| Collective+ Creator | $29.99 |
+| Collective+ Talent & Creator | $39.99 (a bundle: Talent plus Creator would be $49.98) |
+| Studio | $49.99 |
+
+The owner decided two more rules (Dec 19, 2026, "Yes, this plan"). **Neither is built yet**: `plus_dual_checkout` will
+build them, together with checkout.
+- **Founding Members and early joiners get 50% off, locked for life.** Who counts as an "early joiner" is **still to be
+  defined** (a date, a member count or an invite wave) and needs the owner's decision before checkout is built.
+- **Annual billing gives 2 months free**, i.e. 10 times the monthly price for 12 months.
+
+Nothing is charged anywhere until billing is switched on. Prices are only shown: on the Member levels card and the
+Membership settings page (src/core/membership/tiers.ts, with `TALENT_CREATOR_DOLLARS`), and in the stored plans
+(cloudflare/data/src/modules/billing.js `START_PLANS`; Talent & Creator has no plan row until checkout exists).
+
 ## Building a new module with the kit (KIT-001, Dec 18, 2026)
 
 Every module in the ecosystem plan is built in its own folder, `community-app/modules/<id>/`, with its own build files, by

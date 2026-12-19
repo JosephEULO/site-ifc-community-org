@@ -37,6 +37,16 @@ export function talentCreatorName(): string {
   return t('core:Tiers.talentCreatorName');
 }
 
+/**
+ * Collective+ Talent & Creator's list price (owner, Dec 19, 2026: $39.99 a month, a saving on Talent plus Creator,
+ * $49.98). Shown only: it is not a stored level, so there is no plan row and nothing is charged until checkout
+ * (plus_dual_checkout) exists. The other list prices are TIER_DATA above (the owner kept them).
+ */
+export const TALENT_CREATOR_DOLLARS = 39.99;
+export function talentCreatorPrice(): string {
+  return t('core:Tiers.perMonth', { amount: fmtMoney(TALENT_CREATOR_DOLLARS) });
+}
+
 export const TIERS: Tier[] = TIER_DATA.map(({ id, dollars, unlocks }) => ({
   id,
   get name() { return tierName(id); },

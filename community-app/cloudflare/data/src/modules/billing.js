@@ -49,8 +49,9 @@ const SITE = 'https://community.theindiefilmcollective.org';
 
 export const TIERS = ['community', 'storyteller', 'talent', 'filmmaker', 'studio'];
 const tierRank = (t) => TIERS.indexOf(t);
-/** Supabase's starting plans (insert into public.tier_plans ...). */
-const START_PLANS = [['storyteller', 999], ['talent', 1999], ['filmmaker', 2999], ['studio', 4999]];
+/** Supabase's starting plans (insert into public.tier_plans ...): the owner's list prices (Dec 19, 2026). Collective+
+ *  Talent & Creator ($39.99) is not a stored level, so it has no plan row until plus_dual_checkout. */
+export const START_PLANS = [['storyteller', 999], ['talent', 1999], ['filmmaker', 2999], ['studio', 4999]];
 
 // The keys -----------------------------------------------------------------------------------------------------------
 

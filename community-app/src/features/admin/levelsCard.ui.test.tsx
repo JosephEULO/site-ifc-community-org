@@ -27,6 +27,10 @@ describe('Admin › Modules, Member levels', () => {
     expect(within(card).getByText(/Offered while Collective\+ levels is on/)).toBeInTheDocument();
     expect(within(card).getByText(/Unlocks: Member resources/)).toBeInTheDocument();
     expect(within(card).queryByText(/Storyteller|Filmmaker|Community Member/)).not.toBeInTheDocument();
+    // The owner's list prices (Dec 19, 2026): shown, not charged.
+    const price = (name: string) => within(within(card).getByRole('heading', { level: 3, name }).closest('li')!).getByText(/\/mo$/).textContent;
+    expect([price('Collective+ Emerging'), price('Collective+ Talent'), price('Collective+ Creator'), price('Collective+ Talent & Creator'), price('Studio')])
+      .toEqual(['$9.99/mo', '$19.99/mo', '$29.99/mo', '$39.99/mo', '$49.99/mo']);
   });
 
   it('follows the saved rules: a module set to Collective+ Creator and up is listed under that level', async () => {

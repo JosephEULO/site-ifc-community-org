@@ -6,6 +6,7 @@ import { buildViewer, getModuleAccessRule, setModuleAccess } from '@/core/api/mo
 import { levelAllows } from './levels';
 import { defaultAccess, isAccessModule, isKitAccessModule, tierAllowed, type AccessRule, type TierId } from './moduleAccess';
 import { KIT_IN_BUILD } from '../modules/kit';
+import { TIERS, TALENT_CREATOR_DOLLARS, talentCreatorPrice } from './tiers';
 
 const LEVELS: TierId[] = ['community', 'storyteller', 'talent', 'filmmaker', 'studio'];
 const RULES: AccessRule[] = [
@@ -51,5 +52,13 @@ describe('module levels (PLUS-001)', () => {
     expect(adminStore.isModuleSwitchOn(id)).toBe(false);
     expect(adminStore.audit().some((a) => a.summary === 'Changed who can use Example hello')).toBe(true);
     expect((await setModuleAccess(buildViewer('m-maya'), id, rule)).ok).toBe(false);
+  });
+
+  it('shows the owner’s list prices (Dec 19, 2026), Talent & Creator included; nothing is charged', () => {
+    expect(TIERS.map((x) => [x.id, x.price])).toEqual([
+      ['community', 'Free forever'], ['storyteller', '$9.99/mo'], ['talent', '$19.99/mo'], ['filmmaker', '$29.99/mo'], ['studio', '$49.99/mo'],
+    ]);
+    expect(TALENT_CREATOR_DOLLARS).toBe(39.99);
+    expect(talentCreatorPrice()).toBe('$39.99/mo');
   });
 });
