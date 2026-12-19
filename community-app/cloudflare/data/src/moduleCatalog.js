@@ -793,6 +793,18 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": "onboarding"
     },
     {
+      "id": "teen_jurisdiction_rules",
+      "label": "Teen place rules",
+      "description": "Teen membership, module 04: one rule per country or US state, filled in by a lawyer, saying whether teens may join from there, the minimum age, and until what age a guardian must agree. The code decides no law: a place with no rule, a rule not marked Reviewed, or a blocked place means teens can’t join from there. Editing a reviewed rule puts it back to needs legal review unless the same save marks it reviewed again. Every change is audited with before and after. The Super Admin can set the rules up while this is off. Folds under Teen membership. Starts off.",
+      "group": "signin",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-TEEN-JURISDICTION-RULES",
+      "parent": "teen_membership",
+      "gate": "teen_membership"
+    },
+    {
       "id": "teen_membership",
       "label": "Teen membership (13-17)",
       "description": "Teen (13-17) membership, the Filmmaker Incubator. The beta stays 18+. This is the main switch and the one shared teen rule: no private messages between adults and teens, private teen profiles, no paid work or agreements, safe events only, no marketing. It cannot be turned on until every teen safety module is on, a lawyer has marked at least one place rule Reviewed, and the safeguarding launch checklist is finished; while any teen account exists, it and its safety modules cannot be turned off. Birth dates are never shown. A youth-safety lawyer must review before launch. Starts off.",
