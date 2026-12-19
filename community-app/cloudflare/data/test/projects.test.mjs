@@ -54,7 +54,7 @@ test('who may create, and the daily limit (can_create_project, my_project_allowa
   assert.deepEqual((await get(ana, '/project-allowance')).body, { canCreate: false, limit: 3, left: 0, nextAt: null });
   assert.deepEqual((await get(mod, '/project-allowance')).body, { canCreate: true, limit: null, left: null, nextAt: null });
   assert.deepEqual((await post(null, '/project-create', { d: input() })).body.errors, ['Sign in to create a project.']);
-  assert.deepEqual((await post(ana, '/project-create', { d: input() })).body.errors, ['Creating projects comes with the Filmmaker membership and up.']);
+  assert.deepEqual((await post(ana, '/project-create', { d: input() })).body.errors, ['Creating projects comes with Collective+ Creator and up.']);
   // A grant lifts the tier; an expired grant (with no plan) leaves the member at Community even though the profile says more.
   await w.db.prepare("insert into tier_grants (profile_id, tier, ends_at) values (?1, 'filmmaker', ?2)").bind(ana.id, new Date(Date.now() + 86400e3).toISOString()).run();
   assert.equal((await get(ana, '/project-can-create')).body, true);
@@ -199,7 +199,7 @@ test('the team and asking to join (request_to_join, answer_join_request, withdra
 
   assert.deepEqual((await post(null, `/projects/${pid}/join-requests`, { role: 'Grip', message: 'I have ten years on set.' })).body.errors, ['Sign in to ask to join.']);
   await setRule('projects', { kind: 'min', tier: 'storyteller', below: 'view' });
-  assert.deepEqual((await post(ana, `/projects/${pid}/join-requests`, { role: 'Grip', message: 'I have ten years on set.' })).body.errors, ['Joining projects starts at the Aspiring Storyteller tier.']);
+  assert.deepEqual((await post(ana, `/projects/${pid}/join-requests`, { role: 'Grip', message: 'I have ten years on set.' })).body.errors, ['Joining projects starts at Collective+ Emerging.']);
   await clearRule('projects');
   assert.deepEqual((await post(boss, `/projects/${pid}/join-requests`, { role: 'Grip', message: 'I have ten years on set.' })).body.errors, ["You're already on this team."]);
   assert.deepEqual((await post(ana, `/projects/${pid}/join-requests`, { role: 'G', message: 'I have ten years on set.' })).body.errors, ["Say which role you'd like to take on."]);

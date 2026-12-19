@@ -157,7 +157,7 @@ test('Actors & Crew: access, your listing and its checks (my_talent_access, tale
 
   const listing = { listed: true, headline: 'Gaffer with a van', availability: 'open', available_from: null, travel: 'regional', skills: [' lighting ', 'lighting', '', 'rigging'],
     reel_url: null, playing_age_min: null, playing_age_max: null, union_status: null, experience: 'experienced', gear: ['LED panels'], day_rate: '$400' };
-  assert.deepEqual(errors(await post(ben, '/talent/listing', listing)), ['An Actors & Crew listing needs the Talent tier or above.']);
+  assert.deepEqual(errors(await post(ben, '/talent/listing', listing)), ['An Actors & Crew listing needs Collective+ Talent or above.']);
   assert.deepEqual(errors(await post(null, '/talent/listing', listing)), ['Sign in first.']);
   assert.deepEqual(errors(await post(ana, '/talent/listing', { ...listing, headline: 'x'.repeat(121), playing_age_min: 30, playing_age_max: 20, reel_url: 'http://x' })),
     ['Keep the headline to 120 characters.', 'Reel links start with https://.', 'The youngest playing age comes first.']);
@@ -192,7 +192,7 @@ test('Actors & Crew: search and contact (find_talent, contact_listing, the listi
     skills: ['Accents'], reel_url: 'https://vimeo.com/1', playing_age_min: 30, playing_age_max: 45, union_status: 'sag_aftra', experience: null, gear: [], day_rate: '' };
   assert.equal((await post(actor, '/talent/listing', base)).status, 200);
 
-  assert.deepEqual(errors(await post(ben, '/talent/find', { side: 'crew' })), ['Searching Actors & Crew needs the Filmmaker tier or above.']);
+  assert.deepEqual(errors(await post(ben, '/talent/find', { side: 'crew' })), ['Searching Actors & Crew needs Collective+ Creator or above.']);
   assert.deepEqual(errors(await post(filmmaker, '/talent/find', { side: 'extras' })), ['Choose Actors or Crew.']);
   const crew = (await post(filmmaker, '/talent/find', { side: 'crew' })).body;
   assert.deepEqual(crew.map((r) => r.handle), ['ananight']);
@@ -215,7 +215,7 @@ test('Actors & Crew: search and contact (find_talent, contact_listing, the listi
   assert.deepEqual(errors(await post(filmmaker, '/talent/find', { side: 'crew' })), ['Actors & Crew is switched off right now.']);
   await setModule('talent', true);
 
-  assert.deepEqual(errors(await post(ben, '/talent/contact', { member: ana.id, project: 'x', message: 'Hello there, a paid short.' })), ['Contacting Actors & Crew needs the Filmmaker tier or above.']);
+  assert.deepEqual(errors(await post(ben, '/talent/contact', { member: ana.id, project: 'x', message: 'Hello there, a paid short.' })), ['Contacting Actors & Crew needs Collective+ Creator or above.']);
   assert.deepEqual(errors(await post(filmmaker, '/talent/contact', { member: filmmaker.id, project: '', message: 'Hello there, a paid short.' })), ["That's your own listing."]);
   assert.deepEqual(errors(await post(filmmaker, '/talent/contact', { member: ben.id, project: '', message: 'Hello there, a paid short.' })), ["This listing isn't available."]);
   assert.deepEqual(errors(await post(filmmaker, '/talent/contact', { member: ana.id, project: '', message: '  short  ' })), ['Write a few words about the project (10 characters or more).']);

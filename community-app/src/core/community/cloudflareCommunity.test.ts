@@ -90,8 +90,8 @@ describe('Actors & Crew', () => {
   it('saves and removes your listing, checking it first', async () => {
     expect(await cf.saveMyListing(me, { ...EMPTY_LISTING, headline: 'x'.repeat(121) })).toMatchObject({ ok: false });
     expect(calls).toHaveLength(0);
-    script['POST /talent/listing'] = refusal('An Actors & Crew listing needs the Talent tier or above.');
-    expect(await cf.saveMyListing(me, { ...EMPTY_LISTING, headline: ' Gaffer ', availableFrom: '2027-01-01' })).toEqual({ ok: false, errors: ['An Actors & Crew listing needs the Talent tier or above.'] });
+    script['POST /talent/listing'] = refusal('An Actors & Crew listing needs Collective+ Talent or above.');
+    expect(await cf.saveMyListing(me, { ...EMPTY_LISTING, headline: ' Gaffer ', availableFrom: '2027-01-01' })).toEqual({ ok: false, errors: ['An Actors & Crew listing needs Collective+ Talent or above.'] });
     expect(calls.at(-1)!.body).toMatchObject({ headline: 'Gaffer', available_from: null, reel_url: null, day_rate: '' });
     script['POST /talent/listing'] = { body: listingRow };
     expect(await cf.saveMyListing(me, EMPTY_LISTING)).toMatchObject({ ok: true, value: { headline: 'Gaffer' } });
@@ -106,7 +106,7 @@ describe('Actors & Crew', () => {
     expect(calls.at(-1)!.body).toEqual({ side: 'crew', role: null, skill: 'rig', place: null, available_only: true });
     expect(found![0]!.member).toMatchObject({ id: 'p2', handle: 'benito', displayName: 'Ben Ito' });
     expect(found![0]!.listing).toMatchObject({ listed: true, headline: 'Gaffer' });
-    script['POST /talent/find'] = refusal('Searching Actors & Crew needs the Filmmaker tier or above.');
+    script['POST /talent/find'] = refusal('Searching Actors & Crew needs Collective+ Creator or above.');
     expect(await cf.findTalent(me, 'crew')).toBeNull();
     script['POST /talent/contact'] = refusal('You already contacted this member today.');
     expect(await cf.contactListing(me, 'p2', { project: 'Night Falls', message: 'Paid, three days in March.' })).toEqual({ ok: false, errors: ['You already contacted this member today.'] });

@@ -343,7 +343,7 @@ function useCode(c: DiscountCode, memberId: string) {
 // Checkout (demo) ------------------------------------------------------------------------------------------------------
 
 function planFor(memberId: string, tier: TierId, code?: string | null): WriteResult<CheckoutPlan> {
-  if (tier === 'community' || !isTierId(tier)) return { ok: false, errors: ['Community Member is free: there’s nothing to pay.'] };
+  if (tier === 'community' || !isTierId(tier)) return { ok: false, errors: ['Community is free: there’s nothing to pay.'] };
   const plan = state.plans[tier as PaidTierId];
   if (subGivesAccess(state.subs[memberId])) return { ok: false, errors: ['You already have a membership. Change it from Manage billing.'] };
   let codeCheck: CodeCheck | null = null;
