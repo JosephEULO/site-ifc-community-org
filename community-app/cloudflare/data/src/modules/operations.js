@@ -192,6 +192,9 @@ export async function eraseStatements(env, target) {
         then json_object('role', json_extract(e.value, '$.role'), 'name', coalesce(nullif(trim(json_extract(e.value, '$.name')), ''), ?2), 'member_id', null)
         else json(e.value) end) from json_each(films.film_people) e)
       where owner_id <> ?1 and json_valid(film_people) and exists (select 1 from json_each(films.film_people) e where json_extract(e.value, '$.member_id') = ?1)`).bind(target, name),
+    // The audit lines stay (R-003: ids, actions and counts), but the member's name, handle and email are scrubbed from
+    // their text: "Declined Nora Vance as …" becomes "Declined Deleted member as …" (owner, 2026-12-19: remove everything).
+    ...auditScrubStatements(env, [p.email ?? '', btrim(p.display_name ?? ''), p.handle ? '@' + p.handle : '', p.handle ?? '']),
     // Rows kept by email, not by id: sign-in codes and the newsletter (cards shared to the address are blanked by
     // forgetEngagementStatements, so the sharer keeps a count).
     ...ifTable('email_codes', env.DB.prepare('delete from email_codes where lower(email) = lower(?1)').bind(p.email)),
@@ -223,6 +226,24 @@ export async function eraseStatements(env, target) {
     // Every other member-linked table, from the schema (memberLinks.js): nothing of theirs is left to show again.
     ...(await memberSweepStatements(env, target)),
   ];
+}
+
+/**
+ * Statements that replace each of these words (a deleted member's email, name, @handle, handle, in that order) with "Deleted member" in
+ * the text of every audit line: summary, and detail / before / after where the JSON stays valid. Words shorter than three
+ * characters are left alone, so a very short name can't rewrite unrelated lines.
+ */
+export function auditScrubStatements(env, words) {
+  const out = [];
+  for (const word of [...new Set(words.map((w) => String(w ?? '').trim()))].filter((w) => w.length >= 3)) {
+    const like = '%' + word.replace(/[\\%_]/g, (c) => '\\' + c) + '%';
+    out.push(env.DB.prepare(`update audit_log set summary = replace(summary, ?1, 'Deleted member') where summary like ?2 escape '\\'`).bind(word, like));
+    for (const col of ['detail', 'before', 'after']) {
+      out.push(env.DB.prepare(`update audit_log set "${col}" = replace("${col}", ?1, 'Deleted member')
+        where "${col}" like ?2 escape '\\' and json_valid(replace("${col}", ?1, 'Deleted member'))`).bind(word, like));
+    }
+  }
+  return out;
 }
 
 /** private.purge_trash_entry: the item goes for good, and the entry keeps only that it was removed. */

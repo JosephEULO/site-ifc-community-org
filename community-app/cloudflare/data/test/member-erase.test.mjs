@@ -132,7 +132,7 @@ async function person(name) {
     .bind(id, `${handle}@example.test`, name, handle, name === 'Rae Okafor' ? 'super_admin' : 'member').run();
   const token = 'tok-er' + id.replace(/-/g, '').slice(0, 30) + 'e'.repeat(20);
   await w.db.prepare('insert into sessions (token_hash, profile_id, expires_at) values (?1, ?2, ?3)').bind(await sha256Hex(token), id, new Date(Date.now() + DAY).toISOString()).run();
-  return { id, token, email: `${handle}@example.test`, name };
+  return { id, token, handle, email: `${handle}@example.test`, name };
 }
 
 test('Delete: one row in every member-linked table, then nothing linked to the member is left but what is kept on purpose', async () => {
@@ -185,6 +185,15 @@ test('Delete: one row in every member-linked table, then nothing linked to the m
   // Rows by email, not id.
   await w.db.prepare("insert into newsletter_subscribers (email, created_at) values (?1, ?2)").bind(x.email, isoNow()).run().catch(() => {});
 
+  // A report about one of her messages, with her words in it: it goes with her (not just unlinked).
+  const report = await seedRow('message_reports', { __other: other.id, author_id: x.id });
+  const reportKey = Object.keys(report).includes('id') ? 'id' : Object.keys(report)[0];
+  // Audit lines that name her: kept, with her name, handle and email replaced by "Deleted member".
+  const line = (summary, detail) => w.db.prepare("insert into audit_log (actor_id, area, action, detail, summary, target_kind, target_id) values (?1, 'onboarding', 'decline', ?2, ?3, 'member', ?4) returning id")
+    .bind(boss.id, JSON.stringify(detail), summary, x.id).first();
+  const hers = await line('Declined Nora Vance as Editor', { note: `@${x.handle} wrote from ${x.email}` });
+  const theirs = await line('Approved Eli Brooks as Gaffer', { note: 'Eli Brooks' });
+
   const del = await w.call(`/admin/members/${x.id}/delete`, { method: 'POST', token: boss.token, body: { confirm_text: 'DELETE' } });
   assert.equal(del.status, 200, JSON.stringify(del.body));
 
@@ -196,6 +205,13 @@ test('Delete: one row in every member-linked table, then nothing linked to the m
     if (n) left.push(`${key}: ${n}`);
   }
   assert.deepEqual(left, [], 'nothing linked to the deleted member is left');
+  assert.equal((await w.db.prepare(`select count(*) as n from message_reports where "${reportKey}" = ?1`).bind(report[reportKey]).first()).n, 0, 'the report about her message, with her words, is gone');
+  const scrubbed = await w.db.prepare('select summary, detail, action, target_id from audit_log where id = ?1').bind(hers.id).first();
+  assert.deepEqual({ ...scrubbed }, { summary: 'Declined Deleted member as Editor', detail: JSON.stringify({ note: 'Deleted member wrote from Deleted member' }), action: 'decline', target_id: x.id },
+    'the audit line stays (ids and action) with her name, handle and email scrubbed');
+  assert.equal((await w.db.prepare('select summary from audit_log where id = ?1').bind(theirs.id).first()).summary, 'Approved Eli Brooks as Gaffer', 'other lines untouched');
+  const anyLeft = await w.db.prepare("select count(*) as n from audit_log where summary like '%Nora Vance%' or detail like ?1 or detail like ?2").bind(`%${x.handle}%`, `%${x.email}%`).first();
+  assert.equal(anyLeft.n, 0, 'her name, handle and email are in no audit line');
   // Kept on purpose: the audit line (written in the same batch as the erase), the deletion record, the handle hold and
   // the policy acceptances (append-only legal record).
   assert.equal((await w.db.prepare("select count(*) as n from audit_log where action = 'member_removed' and target_id = ?1").bind(x.id).first()).n, 1);
