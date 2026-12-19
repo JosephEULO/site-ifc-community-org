@@ -263,7 +263,7 @@ export const MEMBER_LINKS = {
 
 /** Why the 'keep' columns stay after a delete. */
 export const KEPT = {
-  'audit_log.actor_id': 'the audit record (R-003): ids, actions and counts; the erase scrubs the member’s name, handle and email from its text (operations.js auditScrubStatements)',
+  'audit_log.actor_id': 'the audit record (R-003): ids, actions and counts; the erase scrubs the member’s email, @handle and full name from the text of the lines linked to her by id, string values only (operations.js auditScrubStatements)',
   'account_deletions.profile_id': 'the record that the account was deleted',
   'private_handle_holds.profile_id': 'the 90-day hold on the old handle, made by the erase itself',
   'guide_settings.guide_profile_id': 'the AI guide’s own profile, never a person',

@@ -248,3 +248,58 @@ test('self-delete uses the same erase: a lounge message and a talent listing go,
   }
   assert.deepEqual(left, []);
 });
+
+// R-003 (review 6427103888): the scrub touches only the audit lines linked to the member by id, and only string values.
+// A member named "Film" with the handle "level": lines about other people that use those words, as text or as JSON keys,
+// stay byte for byte as they were.
+test('audit scrub: only her linked lines change, only their string values, never keys; a common one-word name is left', async () => {
+  const boss = await person('Rae Okafor');
+  const other = await person('Eli Brooks');
+  const id = crypto.randomUUID();
+  const film = { id, handle: 'level', email: 'level.film@example.test' };
+  await w.db.prepare("insert into profiles (id, email, display_name, handle, platform_role, location) values (?1, ?2, 'Film', 'level', 'member', '')")
+    .bind(id, film.email).run();
+  await w.db.prepare("insert or replace into community_modules (id, enabled) values ('member_actions', 1)").run();
+  const add = (actor, target, summary, detail, before = null, after = null) => w.db.prepare(`insert into audit_log
+      (actor_id, area, action, detail, summary, target_kind, target_id, "before", "after") values (?1, 'admin', 'edit', ?2, ?3, 'member', ?4, ?5, ?6) returning id`)
+    .bind(actor, detail, summary, target, before, after).first();
+  // Unrelated lines: other subject, other actor, her id nowhere. Odd spacing on purpose: the bytes must not move.
+  const unrelated = [
+    await add(boss.id, other.id, 'Changed the Film of a sanction', '{"level":3}'),
+    await add(boss.id, other.id, 'Set level 2 for @level fans', '{"level":2,"title":"Film school"}', '{ "level" : 1 }', '{"level":2,  "@level":"@level"}'),
+    await add(other.id, null, `Wrote to ${film.email.toUpperCase()}`, '{"to":"Film","handle":"level"}'),
+  ];
+  const raw = async (rid) => ({ ...(await w.db.prepare('select summary, detail, "before", "after", hex(summary) as hs, hex(detail) as hd, hex("before") as hb, hex("after") as ha from audit_log where id = ?1').bind(rid).first()) });
+  const beforeBytes = await Promise.all(unrelated.map((l) => raw(l.id)));
+  // Linked lines: she is the subject, she acted, or her id is a JSON value.
+  const subject = await add(boss.id, id, `Suspended @level (Film), wrote to ${film.email}`, JSON.stringify({ level: 2, note: '@level asked; Film crew', '@level': '@level' }));
+  const actor = await add(id, other.id, 'Posted as @level', '{"level":1}', JSON.stringify({ by: '@level' }), '{"by":"@level later","n":12345678901234567, "x" : 1.50}');
+  const byValue = await add(boss.id, other.id, 'Moved a credit', JSON.stringify({ member: id, note: `from @level <${film.email}>`, title: 'Film' }));
+  const theirs = await add(boss.id, other.id, `Mentioned ${id} in passing, @level`, '{"note":"@level"}');
+
+  const del = await w.call(`/admin/members/${id}/delete`, { method: 'POST', token: boss.token, body: { confirm_text: 'DELETE' } });
+  assert.equal(del.status, 200, JSON.stringify(del.body));
+
+  assert.deepEqual(await Promise.all(unrelated.map((l) => raw(l.id))), beforeBytes, 'lines about other people are byte-identical');
+  assert.equal((await raw(theirs.id)).summary, `Mentioned ${id} in passing, @level`, 'her id only in free text does not link a line');
+  const s = await raw(subject.id);
+  assert.equal(s.summary, 'Suspended Deleted member (Film), wrote to Deleted member', 'her @handle and email go; "Film" is a common word and stays');
+  assert.deepEqual(JSON.parse(s.detail), { level: 2, note: 'Deleted member asked; Film crew', '@level': 'Deleted member' }, 'keys stay, string values are scrubbed');
+  const a = await raw(actor.id);
+  assert.equal(a.summary, 'Posted as Deleted member');
+  assert.equal(a.detail, '{"level":1}', 'a value with nothing to scrub is not rewritten');
+  assert.deepEqual(JSON.parse(a.before), { by: 'Deleted member' });
+  assert.equal(a.after, '{"by":"Deleted member later","n":12345678901234567,"x":1.50}', 'only the string changes: numbers stay exactly as written');
+  const v = await raw(byValue.id);
+  assert.deepEqual(JSON.parse(v.detail), { member: id, note: 'from Deleted member <Deleted member>', title: 'Film' }, 'a line linked by a JSON value is scrubbed too');
+});
+
+test('audit scrub terms: email, @handle as a whole token, the full name only when it is safe to look for', async () => {
+  const { auditScrubTerms, auditScrubText } = await import('../src/modules/operations.js');
+  const t = auditScrubTerms({ email: 'nv@example.test', handle: 'nv', display_name: '  Nora   Vance ' });
+  assert.equal(auditScrubText('Declined Nora Vance and Nora Vancey; @nv, @nvx, a@nv.test, NV@EXAMPLE.TEST', t),
+    'Declined Deleted member and Nora Vancey; Deleted member, @nvx, a@nv.test, Deleted member');
+  assert.equal(auditScrubTerms({ email: '', handle: '', display_name: 'Ana' }).length, 0, 'a name under four characters is skipped');
+  assert.equal(auditScrubTerms({ email: '', handle: '', display_name: 'Studio' }).length, 0, 'a single common word is skipped');
+  assert.equal(auditScrubTerms({ email: '', handle: '', display_name: 'Zendaya' }).length, 1, 'an uncommon single name is scrubbed');
+});

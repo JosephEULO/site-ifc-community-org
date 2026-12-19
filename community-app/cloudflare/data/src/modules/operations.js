@@ -192,9 +192,10 @@ export async function eraseStatements(env, target) {
         then json_object('role', json_extract(e.value, '$.role'), 'name', coalesce(nullif(trim(json_extract(e.value, '$.name')), ''), ?2), 'member_id', null)
         else json(e.value) end) from json_each(films.film_people) e)
       where owner_id <> ?1 and json_valid(film_people) and exists (select 1 from json_each(films.film_people) e where json_extract(e.value, '$.member_id') = ?1)`).bind(target, name),
-    // The audit lines stay (R-003: ids, actions and counts), but the member's name, handle and email are scrubbed from
-    // their text: "Declined Nora Vance as …" becomes "Declined Deleted member as …" (owner, 2026-12-19: remove everything).
-    ...auditScrubStatements(env, [p.email ?? '', btrim(p.display_name ?? ''), p.handle ? '@' + p.handle : '', p.handle ?? '']),
+    // The audit lines stay (R-003: ids, actions and counts), but on the lines linked to her by id her email, @handle and
+    // full name are scrubbed from the text: "Declined Nora Vance as …" becomes "Declined Deleted member as …" (owner,
+    // 2026-12-19: remove everything). Lines about anyone else are never touched (R-003 review 6427103888).
+    ...(await auditScrubStatements(env, target, p)),
     // Rows kept by email, not by id: sign-in codes and the newsletter (cards shared to the address are blanked by
     // forgetEngagementStatements, so the sharer keeps a count).
     ...ifTable('email_codes', env.DB.prepare('delete from email_codes where lower(email) = lower(?1)').bind(p.email)),
@@ -229,18 +230,84 @@ export async function eraseStatements(env, target) {
 }
 
 /**
- * Statements that replace each of these words (a deleted member's email, name, @handle, handle, in that order) with "Deleted member" in
- * the text of every audit line: summary, and detail / before / after where the JSON stays valid. Words shorter than three
- * characters are left alone, so a very short name can't rewrite unrelated lines.
+ * A deleted member's name is scrubbed from audit text only when it is safe to look for: at least four characters, and
+ * not a single common word ("Film", "Editor", "Studio"), which would also match ordinary text on her own lines.
+ * HANDOFF names the rule; her email and @handle are always scrubbed.
  */
-export function auditScrubStatements(env, words) {
+const COMMON_WORDS = new Set(`about after again also audio award back best beta blue camera card cast chapter city club
+  code color colour comment community crew cut dark data day days deleted demo director draft dream east edit editor
+  event events film films final first free gaffer gold good grant green group guest hello help home house indie invite
+  just lab late light lights live lounge love main make maker media meet member members music name news night north
+  open page photo picture place play post posts power press producer project projects reel rough room rose scene school
+  score script short shot show silver sky sound south space spaces star story studio summer sun team test that the
+  this title today video watch west what when where white winter with work world writer year young`.split(/\s+/).filter(Boolean));
+
+const escapeRe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** The replacements for one deleted member's audit text, in order: email, @handle, full name (when safe; see COMMON_WORDS). */
+export function auditScrubTerms(p) {
   const out = [];
-  for (const word of [...new Set(words.map((w) => String(w ?? '').trim()))].filter((w) => w.length >= 3)) {
-    const like = '%' + word.replace(/[\\%_]/g, (c) => '\\' + c) + '%';
-    out.push(env.DB.prepare(`update audit_log set summary = replace(summary, ?1, 'Deleted member') where summary like ?2 escape '\\'`).bind(word, like));
-    for (const col of ['detail', 'before', 'after']) {
-      out.push(env.DB.prepare(`update audit_log set "${col}" = replace("${col}", ?1, 'Deleted member')
-        where "${col}" like ?2 escape '\\' and json_valid(replace("${col}", ?1, 'Deleted member'))`).bind(word, like));
+  const email = String(p?.email ?? '').trim();
+  if (email.length >= 3) out.push(new RegExp(escapeRe(email), 'gi'));
+  const handle = String(p?.handle ?? '').trim().replace(/^@/, '');
+  if (handle) out.push(new RegExp(`(?<![\\p{L}\\p{N}_])@${escapeRe(handle)}(?![\\p{L}\\p{N}_])`, 'giu'));
+  const name = btrim(p?.display_name ?? '').replace(/\s+/g, ' ');
+  const oneWord = !name.includes(' ');
+  if (name.length >= 4 && !(oneWord && COMMON_WORDS.has(name.toLowerCase()))) {
+    out.push(new RegExp(`(?<![\\p{L}\\p{N}_])${escapeRe(name).replace(/ /g, '\\s+')}(?![\\p{L}\\p{N}_])`, 'gu'));
+  }
+  return out;
+}
+
+export function auditScrubText(text, terms) {
+  let out = String(text);
+  for (const re of terms) out = out.replace(re, 'Deleted member');
+  return out;
+}
+
+// The audit lines linked to the member by id: she acted, she is the subject, or her id is a value in its JSON.
+const LINKED_AUDIT = `select a.* from audit_log a where a.actor_id = ?1 or a.target_id = ?1
+  or (a.detail like ?2 escape '\\' and exists (select 1 from json_tree(a.detail) t where t.type = 'text' and t.atom = ?1))
+  or (a."before" like ?2 escape '\\' and exists (select 1 from json_tree(a."before") t where t.type = 'text' and t.atom = ?1))
+  or (a."after" like ?2 escape '\\' and exists (select 1 from json_tree(a."after") t where t.type = 'text' and t.atom = ?1))`;
+
+/**
+ * Statements that scrub a deleted member's email, @handle and full name (auditScrubTerms) from the audit lines linked to
+ * her by id (LINKED_AUDIT), and from no other line. In summary the text is replaced; in detail / before / after only
+ * string values change, with json_set on each value's own path, so keys, numbers and the rest of the JSON stay as they
+ * were. Only lines and values whose text changes are written. The statements go in the erase batch.
+ */
+export async function auditScrubStatements(env, target, p) {
+  const terms = auditScrubTerms(p);
+  if (!terms.length) return [];
+  const like = '%' + String(target).replace(/[\\%_]/g, (c) => '\\' + c) + '%';
+  const linked = LINKED_AUDIT;
+  const out = [];
+  const lines = (await env.DB.prepare(`select id, summary from (${linked})`).bind(target, like).all()).results ?? [];
+  for (const l of lines) {
+    if (l.summary == null) continue;
+    const next = auditScrubText(l.summary, terms);
+    if (next !== l.summary) out.push(env.DB.prepare('update audit_log set summary = ?2 where id = ?1').bind(l.id, next));
+  }
+  if (!lines.length) return out;
+  const values = (await env.DB.prepare(`with l as (${linked}), c (col) as (values ('detail'), ('before'), ('after'))
+    select l.id, c.col, t.fullkey, t.atom from l join c
+    join json_tree(coalesce(case c.col when 'detail' then l.detail when 'before' then l."before" else l."after" end, 'null')) t
+    where t.type = 'text'`).bind(target, like).all()).results ?? [];
+  const sets = new Map();
+  for (const v of values) {
+    const next = auditScrubText(v.atom, terms);
+    if (next === v.atom) continue;
+    const key = `${v.id}\u0000${v.col}`;
+    if (!sets.has(key)) sets.set(key, { id: v.id, col: v.col, pairs: [] });
+    sets.get(key).pairs.push(v.fullkey, next);
+  }
+  for (const { id, col, pairs } of sets.values()) {
+    // D1 binds at most 100 values a statement: forty paths and values each, plus the id.
+    for (let i = 0; i < pairs.length; i += 80) {
+      const chunk = pairs.slice(i, i + 80);
+      const args = chunk.map((_, j) => `?${j + 2}`).join(', ');
+      out.push(env.DB.prepare(`update audit_log set "${col}" = json_set("${col}", ${args}) where id = ?1`).bind(id, ...chunk));
     }
   }
   return out;
