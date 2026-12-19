@@ -186,10 +186,8 @@ test('a reviewed rule that lets teens join clears the place-rule launch blocker,
   assert.ok(again.body.blockers.some((b) => /place rule/.test(b)), 'a reviewed block does not count');
 });
 
-test('a missing switch row closes the routes for everyone, the team too (no 500 before the migration)', async () => {
+test('with no switch row, the read for modules 02 and 03 says no (the routes are covered in pre-migration-switches)', async () => {
   await w.db.prepare("delete from community_modules where id = 'teen_jurisdiction_rules'").run();
-  assert.equal((await get(boss, '/admin/teen/places')).status, 404);
-  assert.equal((await put(boss, '/admin/teen/places/GB', { allow_teens: 'block' })).status, 404);
   assert.equal((await placeRuleFor(env(), { country: 'GB', age: 15 })).reason, 'place_rules_off');
   await setRow('teen_jurisdiction_rules', false);
 });

@@ -1,5 +1,5 @@
 /** Admin, Members, Onboarding (file 67): the public site's sign-up cards, an Invite button and a copyable invite link. */
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router';
@@ -223,6 +223,15 @@ describe('Onboarding sign-ups in Admin, Members', () => {
     await user.keyboard('{Escape}');
     expect(within(row).queryByRole('region')).not.toBeInTheDocument();
     expect(four).toHaveFocus();
+
+    // Safari for Mac: a mouse click doesn't focus the button. Opened by a click that doesn't focus (fireEvent), the
+    // envelope takes focus itself, so Escape still closes the panel.
+    (document.activeElement as HTMLElement | null)?.blur();
+    fireEvent.click(four);
+    expect(within(row).getByRole('region', { name: '4 · How to earn your year' })).toBeInTheDocument();
+    expect(four).toHaveFocus();
+    await user.keyboard('{Escape}');
+    expect(within(row).queryByRole('region')).not.toBeInTheDocument();
 
     // A click (or tap) keeps it open; colours on the other cards: delivered, opened, bounced.
     await user.click(within(row).getByRole('button', { name: /^Email 3, Find your people/ }));

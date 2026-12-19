@@ -148,9 +148,13 @@ async function setCommunityModule({ env, actor, params, request }) {
       const teenNo = await teenSwitchRefusal(env, id, next);
       if (teenNo) refuse(teenNo);
     }
+    // updated_at changes only when the switch actually flips: Account hibernation reads it as the latest turn-on time,
+    // so an on→on save (a stale page, an Undo) must not restart its grace and make earlier warnings stop counting.
     const out = [
       env.DB.prepare(`insert into community_modules (id, enabled, updated_at) values (?1, ?2, ?3)
-        on conflict (id) do update set enabled = excluded.enabled, updated_at = excluded.updated_at`).bind(id, next ? 1 : 0, nowIso()),
+        on conflict (id) do update set enabled = excluded.enabled,
+          updated_at = case when community_modules.enabled = excluded.enabled then community_modules.updated_at else excluded.updated_at end`)
+        .bind(id, next ? 1 : 0, nowIso()),
     ];
     if (next !== was) {
       out.push(auditStatement(env, actor.id, 'module', `${next ? 'Turned on ' : 'Turned off '}${id}`, { before: { module: id, on: was }, after: { module: id, on: next } }));
