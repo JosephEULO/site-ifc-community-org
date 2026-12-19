@@ -7,13 +7,13 @@ import assert from 'node:assert/strict';
 import { startWorker } from './helpers.mjs';
 import { sha256Hex } from '../src/actor.js';
 import { keyedHash } from '../src/auth/crypto.js';
-import { ACTIVITY, AI_HOLD_DAYS, L3_FIRST_DAYS, L3_REPEAT_DAYS, mediaPrefixes } from '../src/modules/memberActions.js';
+import { ACTIVITY, AI_HOLD_DAYS, L3_FIRST_DAYS, L3_REPEAT_DAYS, STAFF_ROLES, issueAppealLink, mediaPrefixes } from '../src/modules/memberActions.js';
 
 const SECRET = 'test-secret-that-is-long-enough-0123456789';
 const AI_KEY = 'ai-moderator-key-for-tests-0123456789abcdef';
 const DAY = 86400e3;
 const sent = [];
-let w; let n = 0; let media; let photos;
+let w; let n = 0; let media;
 
 async function person(role = 'member', name = null) {
   const id = crypto.randomUUID();
@@ -65,7 +65,6 @@ before(async () => {
     },
   });
   media = await w.mf.getR2Bucket('MEDIA');
-  photos = await w.mf.getR2Bucket('FRONT_PHOTOS');
   boss = await person('super_admin', 'Rae Okafor');
   boss2 = await person('super_admin', 'Lena Park');
   mod = await person('moderator', 'Theo Grant');
@@ -178,12 +177,14 @@ test('suspend: L1 is not a sanction, L2 is logged and stays visible, L4 is only 
   assert.equal((await audits(ACTIVITY.hold, x.id)).length, 1);
 });
 
-test('every sanction notifies every moderator and Super Admin in the app (not the one who acted), never the member by email', async () => {
+test('every sanction notifies everyone on staff in the app, once each (moderators, admins, Super Admins; not the one who acted), never the member by email', async () => {
+  assert.deepEqual(STAFF_ROLES, ['moderator', 'admin', 'super_admin'], 'everyone on staff (owner, 2026-12-19)');
   const x = await person();
   const before = sent.length;
   await post(boss, `/admin/members/${x.id}/suspend`, { level: 3, reason: 'hate_speech' });
   const to = (await w.db.prepare("select profile_id from notifications where kind = 'member_sanctioned' and link like ?1").bind(`%${x.id}`).all()).results.map((r) => r.profile_id).sort();
-  assert.deepEqual(to, [boss2.id, mod.id].sort());
+  assert.deepEqual(to, [boss2.id, mod.id].sort(), 'each staff member once, the actor skipped');
+  assert.equal(new Set(to).size, to.length, 'no one gets two alerts');
   assert.equal(sent.length, before, 'no email while the text is not approved');
   assert.equal(await count("select count(*) as n from email_outbox where profile_id = ?1", x.id), 0);
 });
@@ -253,10 +254,30 @@ test('appeals: within 14 days, by the member or by the emailed link; decided by 
   // A suspended member appeals by the link in their email; an AI hold is decided by a person.
   const y = await person();
   const held = await ai({ member_id: y.id, level: 4, reason: 'threats' });
-  const token = (await keyedHash(SECRET, 'sanction-appeal', held.body.id)).slice(0, 40);
-  assert.equal((await w.call(`/sanctions/${held.body.id}/appeal-by-link`, { method: 'POST', body: { token: 'f'.repeat(40), message: 'Please look' } })).status, 403);
-  const byLink = await w.call(`/sanctions/${held.body.id}/appeal-by-link`, { method: 'POST', body: { token, message: 'Please look again' } });
+  const link = await issueAppealLink({ DB: w.db }, held.body.id, 'https://site.example.test/');
+  const token = new URL(link).searchParams.get('t');
+  assert.match(token, /^[0-9a-f]{48}$/);
+  const stored = (await w.db.prepare('select appeal_token_hash from member_sanctions where id = ?1').bind(held.body.id).first()).appeal_token_hash;
+  assert.equal(stored, await sha256Hex('sanction-appeal:' + token), 'only the hash is stored');
+  assert.ok(!stored.includes(token));
+  const appealBy = (sid, t, message = 'Please look again') => w.call(`/sanctions/${sid}/appeal-by-link`, { method: 'POST', body: { token: t, message } });
+  assert.equal((await appealBy(held.body.id, 'f'.repeat(48))).status, 403, 'a wrong token');
+  // Single-member: the token works only for its own sanction.
+  const other = await person();
+  const otherHold = await ai({ member_id: other.id, level: 4, reason: 'threats' });
+  await issueAppealLink({ DB: w.db }, otherHold.body.id, 'https://site.example.test/');
+  assert.equal((await appealBy(otherHold.body.id, token)).status, 403, 'not for another member’s sanction');
+  const byLink = await appealBy(held.body.id, token);
   assert.equal(byLink.status, 200);
+  assert.equal((await appealBy(held.body.id, token, 'Again')).status, 403, 'single use: the link is spent');
+  assert.equal((await w.db.prepare('select appeal_token_hash as h from member_sanctions where id = ?1').bind(held.body.id).first()).h, null);
+  assert.equal(await issueAppealLink({ DB: w.db }, held.body.id, 'https://site.example.test/'), null, 'no new link once appealed');
+  // Expires with the appeal window (14 days): a link made in time no longer works after it.
+  const late2 = await ai({ member_id: (await person()).id, level: 4, reason: 'threats' });
+  const lateToken = new URL(await issueAppealLink({ DB: w.db }, late2.body.id, 'https://site.example.test/')).searchParams.get('t');
+  await w.db.prepare('update member_sanctions set appeal_until = ?2 where id = ?1').bind(late2.body.id, new Date(Date.now() - 1000).toISOString()).run();
+  assert.equal((await appealBy(late2.body.id, lateToken)).status, 404, 'expired after 14 days');
+  assert.equal(await issueAppealLink({ DB: w.db }, late2.body.id, 'https://site.example.test/'), null, 'no link after the window');
   assert.equal((await post(boss, `/admin/appeals/${byLink.body.id}/decide`, { outcome: 'overturned' })).body.outcome, 'overturned');
   assert.deepEqual(await visible(viewer, y), all(true), 'overturned: visible again');
   // Past 14 days: closed.
@@ -289,13 +310,22 @@ test('suspension email: not sent while unapproved; once approved, L3 and L4 queu
   const queued = await w.db.prepare("select data from email_outbox where profile_id = ?1 and template = 'member_suspended'").bind(x.id).first();
   const data = JSON.parse(queued.data);
   assert.equal(data.until ?? null, null, 'L4: under review');
-  assert.match(data.appealUrl, /\/appeal\?s=[0-9a-f-]{36}&t=[0-9a-f]{40}$/);
+  assert.equal(data.appealUrl, undefined, 'the queued email holds no link or token');
+  assert.match(data.sanctionId, /^[0-9a-f-]{36}$/);
   await post(boss, '/admin/member-action-emails/member_suspended', { approved: false });
   const job = (await post(boss, '/senders/run', { cron: '* * * * *' })).body.jobs.find((j) => j.job === 'send-emails');
   assert.equal(job.status, 200);
   const hold = sent[sent.length - 1];
   assert.ok(hold.textContent.includes('is suspended while we review what happened'), 'L4 text');
   assert.ok(hold.textContent.includes("We'll let you know our decision within 7 days."), 'L4 last line');
+  // The link in the sent email works once; the database holds only its hash.
+  const sentLink = hold.textContent.match(/https?:\/\/\S+\/appeal\?s=([0-9a-f-]{36})&t=([0-9a-f]{48})/);
+  assert.ok(sentLink, 'the sent email carries the appeal link');
+  assert.equal(sentLink[1], data.sanctionId);
+  const h = (await w.db.prepare('select appeal_token_hash as h from member_sanctions where id = ?1').bind(data.sanctionId).first()).h;
+  assert.equal(h, await sha256Hex('sanction-appeal:' + sentLink[2]));
+  assert.equal((await w.db.prepare('select data from email_outbox where profile_id = ?1 and template = ?2').bind(x.id, 'member_suspended').first()).data.includes(sentLink[2]), false, 'the token is not kept in the outbox');
+  assert.equal((await w.call(`/sanctions/${sentLink[1]}/appeal-by-link`, { method: 'POST', body: { token: sentLink[2], message: 'Please review' } })).status, 200);
 });
 
 test('Delete: everything goes, R2 and the sign-up photo included; the card leaves Admin › Members; credits on another member’s project keep the name, no link, no id', async () => {
@@ -324,7 +354,7 @@ test('Delete: everything goes, R2 and the sign-up photo included; the card leave
   ]);
   for (const key of [`pictures/profile/${x.id}/avatar/800/a.jpg`, `originals/pictures/profile/${x.id}/avatar/a.jpg`, `post-images/${x.id}/p.jpg`,
     `originals/post-images/${x.id}/p.jpg`, `pictures/project/${ownProject}/cover.jpg`, `pictures/profile/${owner.id}/avatar/800/keep.jpg`]) await media.put(key, 'x');
-  await photos.put(photoKey, 'x');
+  await media.put(photoKey, 'x'); // sign-up photos live in MEDIA since main 37b2103
   assert.ok(mediaPrefixes(x.id).includes(`originals/pictures/profile/${x.id}/`));
 
   assert.equal((await post(boss, `/admin/members/${x.id}/delete`, { confirm_text: 'nope' })).status, 400, 'strong confirm');
@@ -340,7 +370,7 @@ test('Delete: everything goes, R2 and the sign-up photo included; the card leave
   }
   assert.equal((await media.list({ prefix: `pictures/profile/${x.id}/` })).objects.length, 0);
   assert.equal((await media.list({ prefix: `pictures/profile/${owner.id}/` })).objects.length, 1, 'other members’ files stay');
-  assert.equal(await photos.get(photoKey), null, 'sign-up photo gone');
+  assert.equal(await media.get(photoKey), null, 'sign-up photo gone');
   const list = (await get(boss, '/admin/members')).body;
   assert.ok(!list.some((m) => m.id === x.id), 'the card leaves Admin › Members');
   // Gone from the community: the old handle, the directory and search find nothing; an old id resolves at most to the

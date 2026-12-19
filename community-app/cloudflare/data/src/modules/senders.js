@@ -62,7 +62,7 @@ import { recordPendingInviteRequests } from './inviteRequestCredit.js';
 import { runGreenRoomsBackfill } from './greenRooms.js';
 import { runParticipationSync } from './builder.js';
 import { runHibernation } from './hibernation.js';
-import { runMemberActions } from './memberActions.js';
+import { runMemberActions, issueAppealLink } from './memberActions.js';
 import { runMediaBackup, checkMediaBackup } from './mediaBackup.js';
 import { runSignupPhotoCleanup } from './frontDoorV2.js';
 import { runListingArchive } from './listings.js';
@@ -1316,6 +1316,11 @@ async function prepareEmail(env, row, data, site) {
   if (row.template.startsWith('guide_')) {
     const token = await issueGuideUnsubscribe(env, row.profile_id);
     return token ? { ...data, unsubscribeUrl: `${site}/unsubscribe?token=${encodeURIComponent(String(token))}` } : null;
+  }
+  // member_actions: the suspension email's appeal link, a one-time token made now; only its hash is stored (memberActions.js).
+  if (row.template === 'member_suspended' && data.sanctionId) {
+    const appealUrl = await issueAppealLink(env, data.sanctionId, site);
+    return appealUrl ? { ...data, appealUrl } : data;
   }
   if (row.template !== 'member_invite') return data;
   // Added by the Super Admin on Cloudflare: they sign in with a code emailed to this address. No link to make.

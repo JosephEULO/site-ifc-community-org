@@ -114,7 +114,7 @@
     "appealsReviewTitle": "Comment examiner un appel",
     "appealsReview": "Un membre peut faire appel dans les {{appeal}} jours. La personne qui décide ne peut pas être celle qui a appliqué la sanction ; une sanction de l’IA passe toujours par une personne. Lisez le motif, le message du membre et son dossier, puis maintenez ou annulez. Annuler lève la suspension aussitôt.",
     "noticesTitle": "Avis à l’équipe",
-    "notices": "Chaque modérateur actif et chaque Super Admin est prévenu dans l’app de chaque sanction, quelle que soit la personne qui l’a appliquée. Les membres ne reçoivent un e-mail qu’une fois le texte approuvé par la propriétaire.",
+    "notices": "Toute l’équipe (chaque modérateur, administrateur et Super Admin actif) est prévenue dans l’app de chaque sanction, une seule fois par personne, quelle que soit la personne qui l’a appliquée. Les membres ne reçoivent un e-mail qu’une fois le texte approuvé par la propriétaire.",
     "emailsTitle": "E-mails aux membres",
     "emails": "Les e-mails de mise en veille, de suspension et de suppression sont des brouillons tant que la propriétaire ne les a pas approuvés. Un test est envoyé à vous seule.",
     "publicPage": "Ouvrir la page publique Règles de la communauté"

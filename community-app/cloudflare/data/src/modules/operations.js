@@ -30,6 +30,7 @@ import { SESSION_DAYS } from '../auth/accounts.js';
 import { demoOn } from '../profiles.js';
 import { byIds } from '../posts.js';
 import { Problems, btrim } from '../rules/profile.js';
+import { memberSweepStatements } from '../memberLinks.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -169,8 +170,11 @@ const translationsOf = (env, kind, idsSql, ...binds) =>
  * comments and memberships go, the profile becomes "Deleted member", the handle is held for 90 days, and sign-in ends.
  */
 export async function eraseStatements(env, target) {
-  const p = await env.DB.prepare('select handle, email, deleted_at from profiles where id = ?1').bind(target).first();
+  const p = await env.DB.prepare('select handle, email, display_name, deleted_at from profiles where id = ?1').bind(target).first();
   if (!p || p.deleted_at) return [];
+  const name = btrim(p.display_name ?? '') || 'Member';
+  const tables = new Set((await env.DB.prepare("select name from sqlite_master where type = 'table'").all()).results.map((r) => r.name));
+  const ifTable = (table, ...st) => (tables.has(table) ? st : []);
   const del = (table, col = 'profile_id') => env.DB.prepare(`delete from ${table} where ${col} = ?1`).bind(target);
   const now = nowIso();
   // email_tracking: the account's and its card's email events, as members.js deleteAccount does (whatever the switch;
@@ -180,6 +184,18 @@ export async function eraseStatements(env, target) {
     forgetEmailEventsStatement(env, p.email),
   ] : [];
   return [
+    // Credits on other people's projects keep the member's name as plain text (owner, 2026-12-19), with nothing that
+    // points at the account; the rows that did point at it go with the sweep below.
+    ...ifTable('project_former_credits', env.DB.prepare(`insert into project_former_credits (project_id, name, role, joined_at)
+      select m.project_id, ?2, m.role, m.joined_at from project_members m join projects x on x.id = m.project_id where m.profile_id = ?1 and x.owner_id <> ?1`).bind(target, name)),
+    env.DB.prepare(`update films set film_people = (select json_group_array(case when json_extract(e.value, '$.member_id') = ?1
+        then json_object('role', json_extract(e.value, '$.role'), 'name', coalesce(nullif(trim(json_extract(e.value, '$.name')), ''), ?2), 'member_id', null)
+        else json(e.value) end) from json_each(films.film_people) e)
+      where owner_id <> ?1 and json_valid(film_people) and exists (select 1 from json_each(films.film_people) e where json_extract(e.value, '$.member_id') = ?1)`).bind(target, name),
+    // Rows kept by email, not by id: sign-in codes and the newsletter (cards shared to the address are blanked by
+    // forgetEngagementStatements, so the sharer keeps a count).
+    ...ifTable('email_codes', env.DB.prepare('delete from email_codes where lower(email) = lower(?1)').bind(p.email)),
+    ...ifTable('newsletter_subscribers', env.DB.prepare('delete from newsletter_subscribers where lower(email) = lower(?1)').bind(p.email)),
     ...mail,
     translationsOf(env, 'comment', 'select c.id from comments c join posts x on x.id = c.post_id where x.author_id = ?1', target),
     translationsOf(env, 'post', 'select id from posts where author_id = ?1', target),
@@ -197,12 +213,15 @@ export async function eraseStatements(env, target) {
     del('private_handle_holds'),
     env.DB.prepare(`insert into private_handle_holds (handle, profile_id, held_until) values (?1, ?2, ?3)
       on conflict (handle) do update set profile_id = excluded.profile_id, held_until = excluded.held_until`).bind(String(p.handle).toLowerCase(), target, later(90 * DAY)),
-    env.DB.prepare(`update profiles set handle = ?2, email = ?3, display_name = 'Deleted member', pronouns = null, location = '', bio = '', avatar = null, banner = null,
-      open_to_collaborate = 0, platform_role = 'member', tier = 'community', deleted_at = ?4, trashed_at = null, trashed_by = null, updated_at = ?4 where id = ?1`)
+    // trashed_at stays set (defense in depth): every place that hides a trashed member hides a deleted one too.
+    env.DB.prepare(`update profiles set handle = ?2, email = ?3, display_name = 'Deleted member', pronouns = null, title = null, member_since_year = null, location = '', bio = '', avatar = null, banner = null,
+      open_to_collaborate = 0, platform_role = 'member', tier = 'community', deleted_at = ?4, trashed_at = coalesce(trashed_at, ?4), trashed_by = null, updated_at = ?4 where id = ?1`)
       .bind(target, 'deleted-' + target.replace(/-/g, '').slice(0, 12), `${target}@deleted.invalid`, now),
     env.DB.prepare("delete from content_translations where kind = 'profile' and item_id = ?1").bind(target),
     env.DB.prepare('insert or ignore into account_deletions (profile_id, sign_in_removed_at) values (?1, ?2)').bind(target, now),
     del('auth_identities'), del('sessions'),
+    // Every other member-linked table, from the schema (memberLinks.js): nothing of theirs is left to show again.
+    ...(await memberSweepStatements(env, target)),
   ];
 }
 
