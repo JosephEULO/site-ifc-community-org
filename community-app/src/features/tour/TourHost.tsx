@@ -43,7 +43,7 @@ export function useSaveTour() {
 
 /**
  * Guided tour (switch guided_tour, owner, Dec 2026). Mounted inside the welcome gate, so it only ever starts after the
- * Code of Conduct and profile steps. It starts by itself once for a member who hasn't finished or skipped it and hasn't
+ * Kindness Code and profile steps. It starts by itself once for a member who hasn't finished or skipped it and hasn't
  * turned it off in Settings, and picks up at the stop they reached.
  */
 export function TourHost() {

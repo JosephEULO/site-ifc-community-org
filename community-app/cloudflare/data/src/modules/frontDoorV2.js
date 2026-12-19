@@ -9,7 +9,7 @@
 // Removing a card deletes its photo from FRONT_PHOTOS too (deleteCardPhoto), whatever the switch, so no photo outlives its card.
 import { superAdmin } from '../policies.js';
 import { json, nowIso } from '../http.js';
-import { moduleOn } from '../modules.js';
+import { gateOpen } from '../modules.js';
 import { ONBOARDING_STEPS, btrim, chars, basicsProblems } from '../rules/profile.js';
 import { autoPlace } from './chapters.js';
 
@@ -33,7 +33,12 @@ export function cardExtras(row) {
   return { photo_key: PHOTO_KEY.test(key) ? key : null, bio: clean(row?.bio, BIO_MAX), pronouns: clean(row?.pronouns, PRONOUNS_MAX) };
 }
 
-export const frontDoorOn = (env) => moduleOn(env, 'front_door_v2');
+/**
+ * The switch: on only when its row says so (it starts off, so a missing row reads as off) and its gate is open. A Worker
+ * deployed before migration 0062 (no row, none of the three card columns) then never reads or writes those columns.
+ */
+export const frontDoorOn = async (env) => (await env.DB.prepare("select enabled from community_modules where id = 'front_door_v2'").first())?.enabled === 1
+  && (await gateOpen(env, 'front_door_v2'));
 
 const isJpeg = (b) => b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
 

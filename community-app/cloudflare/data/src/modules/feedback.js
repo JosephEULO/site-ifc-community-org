@@ -84,7 +84,15 @@ async function attachmentsOf(env, kind, ids) {
 }
 
 /** Whether a stored file belongs to a bug report or an idea (the media rules let the team read these). */
-export const isFeedbackFile = async (env, bucket, path) => Boolean(await env.DB.prepare('select 1 from feedback_files where bucket = ?1 and path = ?2').bind(bucket, path).first());
+// Before migration 0055 there is no feedback_files table, so no file is one (the media rules then try the next owner).
+export async function isFeedbackFile(env, bucket, path) {
+  try {
+    return Boolean(await env.DB.prepare('select 1 from feedback_files where bucket = ?1 and path = ?2').bind(bucket, path).first());
+  } catch (e) {
+    if (/no such table: feedback_files/.test(String(e?.message ?? e))) return false;
+    throw e;
+  }
+}
 
 // Bug reports -----------------------------------------------------------------------------------------------------
 
