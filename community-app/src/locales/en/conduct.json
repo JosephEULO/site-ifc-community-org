@@ -29,7 +29,6 @@
   "Funnel": {
     "title": "Welcome flow",
     "intro": "How far members have come through the welcome steps. Counts only, never names. AI and deleted accounts aren’t counted.",
-    "off": "The Kindness Code switch is off, so nobody is being asked to agree right now.",
     "stepsLabel": "Welcome steps",
     "steps": {
       "signedUp": "Signed up",

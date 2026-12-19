@@ -48,6 +48,23 @@ const SHARED_WORDS = 'Casting calls and the job board are switched off right now
 
 const isTeam = (actor) => actor.signedIn && (actor.role === 'moderator' || actor.role === 'super_admin');
 
+/**
+ * Whether a switch row exists, for SEEDED_OFF. A row that exists is remembered in this isolate for ROW_TTL_MS, so these
+ * modules' requests don't each read it; a missing row is never remembered, so the first request after the migration
+ * runs sees the new row at once. (Rows are not deleted; if one were, this isolate would notice within ROW_TTL_MS.)
+ */
+const ROW_TTL_MS = 60_000;
+const rowsSeen = new WeakMap(); // env.DB -> Map(id -> time seen)
+async function switchRowExists(env, id) {
+  let seen = rowsSeen.get(env.DB);
+  if (!seen) { seen = new Map(); rowsSeen.set(env.DB, seen); }
+  const at = seen.get(id);
+  if (at !== undefined && Date.now() - at < ROW_TTL_MS) return true;
+  const exists = Boolean(await env.DB.prepare('select 1 from community_modules where id = ?1').bind(id).first());
+  if (exists) seen.set(id, Date.now()); else seen.delete(id);
+  return exists;
+}
+
 /** The 404 to send when the route's module is switched off for this person, or null to carry on. */
 export async function moduleOffResponse(env, route, actor) {
   const check = SWITCHES[route.module];
@@ -55,8 +72,7 @@ export async function moduleOffResponse(env, route, actor) {
   // A module seeded off by migrations 0053 and later with no switch row at all: the Worker is newer than the database
   // (deployed before the migration that seeds the row and makes its tables). Closed for everyone, the team too, so no
   // handler reads a table that isn't there yet. Once the row exists (even off) the module's own rules apply as before.
-  if (SEEDED_OFF.has(route.module)
-    && !(await env.DB.prepare('select 1 from community_modules where id = ?1').bind(route.module).first())) {
+  if (SEEDED_OFF.has(route.module) && !(await switchRowExists(env, route.module))) {
     return json({ error: 'module_off', errors: [GATE_WORDS] }, 404);
   }
   // Nested switches: a feature's routes (Member location, Engagement Tracker...) close while the module it folds under is
