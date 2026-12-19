@@ -414,3 +414,75 @@ test('a Worker deployed before migration 0062: no switch row and none of the car
     assert.equal(removed.body, true);
   } finally { await pre.mf.dispose(); }
 });
+
+test('claim race: an avatar set between the read and the update means both copies and the sign-up original go at once', async () => {
+  await setModule('front_door_v2', true);
+  const k = key();
+  await photos.put(k, JPEG);
+  const me = await person({ email: 'race@example.test' });
+  const cid = await card({ email: 'race@example.test', token: 'f'.repeat(63) + '1', photo: k });
+  const card0 = await first('select * from onboarding_signups where id = ?1', cid);
+  // The member sets a picture of their own after carryCardIntoProfile read the profile: the read is served stale.
+  const mine = JSON.stringify({ path: `profile/${me.id}/avatar/800/own.jpg`, focusX: 50, focusY: 50, zoom: 1 });
+  await w.db.prepare('update profiles set avatar = ?2 where id = ?1').bind(me.id, mine).run();
+  const stale = { ...w.db, prepare: (sql) => {
+    const st = w.db.prepare(sql);
+    if (!sql.startsWith('select avatar, bio, pronouns from profiles')) return st;
+    return { bind: (...a) => ({ first: async () => ({ ...(await st.bind(...a).first()), avatar: null }) }) };
+  }, batch: (s) => w.db.batch(s) };
+  const did = await carryCardIntoProfile({ ...w.env, DB: stale, MEDIA: media }, me.id, card0);
+  assert.equal(did.photo, false, 'the update changed no row');
+  assert.equal(did.photoDeleted, true);
+  assert.equal((await first('select avatar from profiles where id = ?1', me.id)).avatar, mine, 'their own picture is kept');
+  for (const prefix of [`pictures/profile/${me.id}/`, `originals/pictures/profile/${me.id}/`])
+    assert.equal((await media.list({ prefix })).objects.length, 0, 'no unused copy left under ' + prefix);
+  assert.equal(await photos.head(k), null, 'the sign-up original went too');
+  assert.equal((await first('select photo_key from onboarding_signups where id = ?1', cid)).photo_key, null);
+  await setModule('front_door_v2', false);
+});
+
+test('backstop: pages through more than 1,000 objects, deletes at most 200 a run, and clears claimed keys in batches', async () => {
+  await setModule('front_door_v2', true);
+  const at = new Date(Date.now() + ORPHAN_GRACE_MS + CLAIMED_KEEP_MS + 86400e3);
+  // An in-memory MEDIA that pages like R2 (at most `limit` a page, a cursor while truncated) and records its calls.
+  const store = new Map();
+  const lists = [];
+  const fake = {
+    async list({ prefix = '', cursor, limit = 1000 }) {
+      lists.push({ prefix, cursor: cursor ?? null });
+      const all = [...store.keys()].filter((k) => k.startsWith(prefix)).sort();
+      const from = cursor ? Number(cursor) : 0;
+      const page = all.slice(from, from + Math.min(limit, 1000));
+      const next = from + page.length;
+      return { objects: page.map((k) => ({ key: k, uploaded: store.get(k) })), truncated: next < all.length, cursor: next < all.length ? String(next) : undefined };
+    },
+    async delete(k) { for (const x of [k].flat()) store.delete(x); },
+    async head(k) { return store.has(k) ? { key: k } : null; },
+  };
+  const long = new Date(Date.now() - 86400e3);
+  for (let i = 0; i < 1050; i++) store.set(key(), long);
+  const claimedKeys = [];
+  for (let i = 0; i < 60; i++) { const k = key(); claimedKeys.push(k); store.set(k, long); }
+  const joined = new Date(at.getTime() - CLAIMED_KEEP_MS - 86400e3).toISOString();
+  await w.db.batch(claimedKeys.map((k, i) => w.db.prepare(`insert into onboarding_signups (id, email, first_name, last_name, role, country, city, why_joining, status, joined_at, photo_key)
+    values (?1, ?2, 'Pat', 'Ng', 'Director', 'United States', 'Newark', '[]', 'joined', ?3, ?4)`).bind(crypto.randomUUID(), `bulk${i}@example.test`, joined, k)));
+  const env = { ...w.env, DB: w.db, MEDIA: fake };
+  const statements = [];
+  const counted = { ...w.db, prepare: (sql) => { if (/^update onboarding_signups set photo_key = null/.test(sql)) statements.push(sql); return w.db.prepare(sql); }, batch: (s) => w.db.batch(s) };
+  const r = await runSignupPhotoCleanup({ ...env, DB: counted }, at);
+  assert.equal(r.status, 200);
+  assert.equal(r.body.seen, 1110, 'every object on every page was seen');
+  assert.ok(lists.length >= 2 && lists.every((l) => l.prefix === 'signup/'), 'paged, signup/ only');
+  assert.equal(lists[1].cursor, '1000');
+  assert.equal(r.body.deletedOrphans + r.body.deletedClaimed, 200, 'capped at 200');
+  assert.equal(store.size, 1110 - 200);
+  assert.ok(statements.length <= Math.ceil(r.body.deletedClaimed / 50), `claimed keys cleared in batches (${statements.length} updates for ${r.body.deletedClaimed})`);
+  const leftWithKey = (await w.db.prepare("select count(*) as n from onboarding_signups where email like 'bulk%@example.test' and photo_key is not null").first()).n;
+  assert.equal(leftWithKey, 60 - r.body.deletedClaimed);
+  // The rest go on later runs.
+  for (let run = 0; run < 6 && store.size; run++) await runSignupPhotoCleanup(env, at);
+  assert.equal(store.size, 0);
+  assert.equal((await w.db.prepare("select count(*) as n from onboarding_signups where email like 'bulk%@example.test' and photo_key is not null").first()).n, 0);
+  await w.db.prepare("delete from onboarding_signups where email like 'bulk%@example.test'").run();
+  await setModule('front_door_v2', false);
+});

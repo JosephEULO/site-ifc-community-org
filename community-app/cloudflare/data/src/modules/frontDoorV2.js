@@ -97,9 +97,10 @@ async function copyPhoto(env, me, key) {
   const file = crypto.randomUUID();
   const path = `profile/${me}/avatar/800/${file}.jpg`;
   const meta = { httpMetadata: { contentType: 'image/jpeg' } };
-  await env.MEDIA.put(`originals/pictures/profile/${me}/avatar/${file}.jpg`, bytes, meta);
+  const original = `originals/pictures/profile/${me}/avatar/${file}.jpg`;
+  await env.MEDIA.put(original, bytes, meta);
   await env.MEDIA.put(`pictures/${path}`, bytes, meta);
-  return { path, focusX: 50, focusY: 50, zoom: 1 };
+  return { avatar: { path, focusX: 50, focusY: 50, zoom: 1 }, copies: [original, `pictures/${path}`] };
 }
 
 /**
@@ -118,12 +119,14 @@ export async function carryCardIntoProfile(env, me, card) {
 
   if (extras.photo_key && p.avatar === null) {
     try {
-      const avatar = await copyPhoto(env, me, extras.photo_key);
-      if (avatar) {
-        const r = await env.DB.prepare('update profiles set avatar = ?2 where id = ?1 and avatar is null').bind(me, JSON.stringify(avatar)).run();
+      const copied = await copyPhoto(env, me, extras.photo_key);
+      if (copied) {
+        const r = await env.DB.prepare('update profiles set avatar = ?2 where id = ?1 and avatar is null').bind(me, JSON.stringify(copied.avatar)).run();
         did.photo = r.meta.changes > 0;
-        // Copied and in use: the original goes (a move). Not in use (another picture arrived in between): left for the backstop.
-        if (did.photo) did.photoDeleted = await dropSignupPhoto(env, card?.id, extras.photo_key);
+        // Another picture arrived in between: the two copies are not used by anyone, so they go at once.
+        if (!did.photo) await env.MEDIA.delete(copied.copies);
+        // Either way the sign-up original is no longer needed: copied and in use (a move), or the member has a picture.
+        did.photoDeleted = await dropSignupPhoto(env, card?.id, extras.photo_key);
       }
     } catch (e) { console.error('sign-up photo copy failed', e); }
   } else if (extras.photo_key) {
@@ -172,7 +175,7 @@ export const SIGNUP_PREFIX = 'signup/';
 export const ORPHAN_GRACE_MS = 2 * 86400e3;
 /** A claimed card's photo is normally gone at the claim; one still there this long after it is deleted. */
 export const CLAIMED_KEEP_MS = 30 * 86400e3;
-const MAX_DELETES = 500; // per run; the rest wait for the next day
+const MAX_DELETES = 200; // per run; the rest wait for the next day
 const IN_CHUNK = 50; // keys per "in (...)" read (D1 allows 100 bound values)
 
 /**
@@ -220,6 +223,7 @@ export async function runSignupPhotoCleanup(env, at = new Date()) {
   }
 
   let orphans = 0, claimed = 0, kept = 0, failed = 0;
+  const cleared = []; // claimed cards' keys whose photo went: their photo_key is cleared in batches below
   for (const o of objects) {
     if (orphans + claimed >= MAX_DELETES) break;
     const rows = cards.get(o.key) ?? [];
@@ -229,10 +233,11 @@ export async function runSignupPhotoCleanup(env, at = new Date()) {
     if (!why) { kept++; continue; }
     if (!(await deleteCardPhoto(env, o.key))) { failed++; continue; }
     if (why === 'orphan') orphans++;
-    else {
-      claimed++;
-      await env.DB.prepare('update onboarding_signups set photo_key = null where photo_key = ?1').bind(o.key).run();
-    }
+    else { claimed++; cleared.push(o.key); }
+  }
+  for (let i = 0; i < cleared.length; i += IN_CHUNK) {
+    const keys = cleared.slice(i, i + IN_CHUNK);
+    await env.DB.prepare(`update onboarding_signups set photo_key = null where photo_key in (${keys.map((_, j) => `?${j + 1}`).join(', ')})`).bind(...keys).run();
   }
   return { status: 200, body: { seen: objects.length, deletedOrphans: orphans, deletedClaimed: claimed, kept, failed } };
 }
