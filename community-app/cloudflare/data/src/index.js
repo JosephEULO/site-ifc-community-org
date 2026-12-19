@@ -32,6 +32,7 @@ import { resourceRoutes } from './modules/resources.js';
 import { projectRoutes } from './modules/projects.js';
 import { projectDetailRoutes } from './modules/projectDetails.js';
 import { listingRoutes } from './modules/listings.js';
+import { auditionRoutes } from './modules/auditions.js';
 import { filmRoutes } from './modules/films.js';
 import { roughCutEventRoutes } from './modules/roughCutEvents.js';
 import { roomFeatureRoutes } from './modules/roomFeatures.js';
@@ -73,6 +74,7 @@ import { legalRoutes } from './modules/legal.js';
 import { handlePresence, PresenceRoom } from './presence.js';
 import { maintenanceOn, routeWrites, maintenanceResponse, maintenanceStatus } from './maintenance.js';
 import { moduleOffResponse } from './moduleGate.js';
+import { KIT_ROUTES } from './moduleRoutes.generated.js';
 import { greenRoomTarget, auditGreenRoomAction } from './greenRoomAudit.js';
 
 export { PresenceRoom };
@@ -81,7 +83,19 @@ export { PresenceRoom };
  *  /members/by-ids loads names and pictures by id (post authors, Room moderators, project owners, event guests); the two
  *  invite previews only look an invite up. Each answers as the viewed member would see it. */
 const VIEW_AS_READS = new Set(['/media/can-read', '/media/video-link', '/members/find', '/members/by-ids', '/invites/preview', '/onboarding/invite-preview', '/talent/find', '/translate', '/auth/sign-out']);
-export const router = createRouter([...coreRoutes, ...authRoutes, ...signinMoreRoutes, ...signinLinkRoutes, ...tryPageRoutes, ...onboardingRoutes, ...onboardingCardRoutes, ...invitationCardRoutes, ...frontDoorRoutes, ...emailTrackingRoutes, ...frontSiteRoutes, ...inviteFrontSignupRoutes, ...memberRoutes, ...profileBannerRoutes, ...contentRoutes, ...labRoutes, ...spaceRoutes, ...greenRoomRoutes, ...roomFeatureRoutes, ...peopleRoutes, ...chatRoutes, ...supportRoutes, ...adminRoutes, ...operationsRoutes, ...servicesRoutes, ...eventRoutes, ...engagementRoutes, ...chapterRoutes, ...chapterRoleRoutes, ...chapterWallRoutes, ...chapterElectionRoutes, ...chapterLocalRoutes, ...chapterChallengeRoutes, ...chapterMeetupRoutes, ...crewRoutes, ...communityRoutes, ...resourceRoutes, ...projectRoutes, ...projectDetailRoutes, ...listingRoutes, ...filmRoutes, ...roughCutEventRoutes, ...challengeRoutes, ...liveRoutes, ...outreachRoutes, ...extrasRoutes, ...badgeRoutes, ...foundingMemberRoutes, ...conductRoutes, ...feedbackRoutes, ...builderRoutes, ...betaPointsRoutes, ...collectivePlusRoutes, ...teenRoutes, ...tourRoutes, ...hibernationRoutes, ...guideRoutes, ...aiFailoverRoutes, ...translateRoutes, ...mediaRoutes, ...tmdbRoutes, ...billingRoutes, ...statsRoutes, ...overviewRoutes, ...senderRoutes, ...legalRoutes]);
+/**
+ * Kit modules' routes (modules/<id>/worker/routes.js, mounted by `pnpm gen:modules`). Each route must name its own module:
+ * a module can't answer under another's switch.
+ */
+function kitRoutes(samples) {
+  return KIT_ROUTES.filter((k) => k.sample === samples).flatMap((k) => k.routes.map((r) => {
+    if (r.module !== k.module) throw new Error(`Route ${r.method} ${r.path} in modules/${k.module} names module ${r.module}`);
+    return r;
+  }));
+}
+export const router = createRouter([...coreRoutes, ...authRoutes, ...signinMoreRoutes, ...signinLinkRoutes, ...tryPageRoutes, ...onboardingRoutes, ...onboardingCardRoutes, ...invitationCardRoutes, ...frontDoorRoutes, ...emailTrackingRoutes, ...frontSiteRoutes, ...inviteFrontSignupRoutes, ...memberRoutes, ...profileBannerRoutes, ...contentRoutes, ...labRoutes, ...spaceRoutes, ...greenRoomRoutes, ...roomFeatureRoutes, ...peopleRoutes, ...chatRoutes, ...supportRoutes, ...adminRoutes, ...operationsRoutes, ...servicesRoutes, ...eventRoutes, ...engagementRoutes, ...chapterRoutes, ...chapterRoleRoutes, ...chapterWallRoutes, ...chapterElectionRoutes, ...chapterLocalRoutes, ...chapterChallengeRoutes, ...chapterMeetupRoutes, ...crewRoutes, ...communityRoutes, ...resourceRoutes, ...projectRoutes, ...projectDetailRoutes, ...listingRoutes, ...auditionRoutes, ...filmRoutes, ...roughCutEventRoutes, ...challengeRoutes, ...liveRoutes, ...outreachRoutes, ...extrasRoutes, ...badgeRoutes, ...foundingMemberRoutes, ...conductRoutes, ...feedbackRoutes, ...builderRoutes, ...betaPointsRoutes, ...collectivePlusRoutes, ...teenRoutes, ...tourRoutes, ...hibernationRoutes, ...guideRoutes, ...aiFailoverRoutes, ...translateRoutes, ...mediaRoutes, ...tmdbRoutes, ...billingRoutes, ...statsRoutes, ...overviewRoutes, ...senderRoutes, ...legalRoutes, ...kitRoutes(false)]);
+/** Test-only sample modules (modules/_*), answered only while the Worker has KIT_SAMPLES = "on"; no deployed Worker sets it. */
+export const sampleRouter = createRouter(kitRoutes(true));
 
 export default {
   // The scheduled jobs (piece 11): emails, the newsletter and pushes every minute, guide jobs every 10 minutes, the daily
@@ -107,7 +121,12 @@ export default {
     }
     // Who's online is a WebSocket handed to the presence Durable Object; it isn't a JSON route.
     if (url.pathname === '/presence' && request.method === 'GET') return handlePresence(request, env);
-    const { route, params, pathFound, badPath } = router.match(request.method, url.pathname);
+    let found = router.match(request.method, url.pathname);
+    if (!found.route && !found.badPath && env.KIT_SAMPLES === 'on') {
+      const s = sampleRouter.match(request.method, url.pathname);
+      found = s.route || s.badPath ? s : { ...found, pathFound: found.pathFound || s.pathFound };
+    }
+    const { route, params, pathFound, badPath } = found;
     const send = (res) => { for (const [k, v] of Object.entries(cors)) res.headers.set(k, v); return res; };
     if (badPath) return send(json({ error: 'bad_path' }, 400));
     if (!route) return send(json({ error: pathFound ? 'method_not_allowed' : 'not_found' }, pathFound ? 405 : 404));

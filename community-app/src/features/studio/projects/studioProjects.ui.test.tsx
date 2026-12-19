@@ -25,7 +25,7 @@ describe('Projects page (Joey’s mockup 08, 2026-11-16)', () => {
     renderAt('/projects');
     const list = await screen.findByRole('region', { name: 'Browse Projects' }, W);
     expect(await within(list).findByRole('heading', { name: 'Graveyard Shift' }, W)).toBeInTheDocument();
-    expect(await screen.findByText(/Creating projects comes with the Filmmaker membership/, {}, W)).toBeInTheDocument();
+    expect(await screen.findByText(/Creating projects comes with Collective\+ Creator/, {}, W)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: /In Development/ }));
     await waitFor(() => expect(within(list).queryByRole('heading', { name: 'Graveyard Shift' })).not.toBeInTheDocument(), W);
     expect(within(list).getByRole('heading', { name: 'Shore Shorts' })).toBeInTheDocument();

@@ -17,7 +17,7 @@ describe('email languages', () => {
     expect(e.text).toContain('no se pueden desactivar');
     expect(e.html).toContain(`<a href="${SITE}/lab">`);
     const trial = renderEmail('trial_ending', { firstName: 'Lucía', lang: 'es-MX', tier: 'talent', trialEnd: '2026-11-20T15:00:00Z' }, { siteUrl: SITE });
-    expect(trial.text).toContain('Tu prueba gratuita de Talento termina el viernes, 20 de noviembre.');
+    expect(trial.text).toContain('Tu prueba gratuita de Collective+ Talent termina el viernes, 20 de noviembre.');
   });
 
   it('guide emails keep their AI label in every language', () => {

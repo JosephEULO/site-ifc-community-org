@@ -63,8 +63,8 @@ describe('the team and asking to join', () => {
   });
 
   it('asks, answers, withdraws and leaves, passing refusals through', async () => {
-    script['POST /projects/pr1/join-requests'] = refusal('Joining projects starts at the Aspiring Storyteller tier.');
-    expect(await cf.requestToJoin(me, 'pr1', 'Grip', 'Ten years on set.')).toEqual({ ok: false, errors: ['Joining projects starts at the Aspiring Storyteller tier.'] });
+    script['POST /projects/pr1/join-requests'] = refusal('Joining projects starts at Collective+ Emerging.');
+    expect(await cf.requestToJoin(me, 'pr1', 'Grip', 'Ten years on set.')).toEqual({ ok: false, errors: ['Joining projects starts at Collective+ Emerging.'] });
     expect(calls.at(-1)!.body).toEqual({ role: 'Grip', message: 'Ten years on set.' });
     script['POST /projects/pr1/join-requests'] = { body: 'q1' };
     expect(await cf.requestToJoin(me, 'pr1', 'Grip', 'Ten years on set.')).toEqual({ ok: true, value: 'q1' });
@@ -115,8 +115,8 @@ describe('casting calls and the Job board', () => {
   it('saves casting calls and jobs after the app’s own checks, with the tier words from the data service', async () => {
     expect((await cf.saveCastingCall(me, null, { ...newCall, title: 'ab' })).ok).toBe(false);
     expect(calls).toHaveLength(0);
-    script['POST /casting-calls/save'] = refusal('Posting casting calls starts at the Filmmaker tier.');
-    expect(await cf.saveCastingCall(me, null, newCall)).toEqual({ ok: false, errors: ['Posting casting calls starts at the Filmmaker tier.'] });
+    script['POST /casting-calls/save'] = refusal('Posting casting calls starts at Collective+ Creator.');
+    expect(await cf.saveCastingCall(me, null, newCall)).toEqual({ ok: false, errors: ['Posting casting calls starts at Collective+ Creator.'] });
     expect(calls.at(-1)!.body).toEqual({ call: null, d: newCall });
     script['POST /jobs/save'] = { body: 'j1' };
     expect(await cf.saveJob(me, 'j1', newJob)).toEqual({ ok: true, value: 'j1' });

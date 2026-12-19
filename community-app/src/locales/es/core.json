@@ -3,7 +3,7 @@
     "free": "Gratis para siempre",
     "perMonth": "{{amount}}/mes",
     "community": {
-      "name": "Miembro de la comunidad",
+      "name": "Comunidad",
       "unlocks": {
         "profile": "Perfil",
         "lounge": "Lounge",
@@ -13,30 +13,27 @@
       }
     },
     "storyteller": {
-      "name": "Emerging Storyteller",
+      "name": "Collective+ Emerging",
       "unlocks": {
         "resources": "Recursos para miembros",
         "workshopDiscounts": "Descuentos en talleres",
         "challenges": "Retos mensuales"
-      },
-      "plusName": "Collective+ Emerging"
+      }
     },
     "talent": {
-      "name": "Talent",
+      "name": "Collective+ Talent",
       "unlocks": {
         "listing": "Un perfil en Actores y equipo",
         "castingApply": "Postularte a castings"
-      },
-      "plusName": "Collective+ Talent"
+      }
     },
     "filmmaker": {
-      "name": "Filmmaker",
+      "name": "Collective+ Creator",
       "unlocks": {
         "castingPost": "Publicar castings y proyectos",
         "search": "Buscar en Actores y equipo",
         "roughCuts": "Envíos a Rough Cuts"
-      },
-      "plusName": "Collective+ Creator"
+      }
     },
     "studio": {
       "name": "Studio",
@@ -44,7 +41,8 @@
         "teamSeats": "Lugares para tu equipo",
         "featured": "Publicaciones destacadas"
       }
-    }
+    },
+    "talentCreatorName": "Collective+ Talent & Creator"
   },
   "Billing": {
     "trial_one": "Prueba gratis de {{count}} día",
@@ -132,7 +130,7 @@
     }
   },
   "Operations": {
-    "draftHelpText": "Acerca de Indie Film Collective\nIndie Film Collective es una comunidad para cineastas independientes: actores, guionistas, equipo técnico y todas las personas que hacen cine. La membresía empieza gratis.\n\nMembresía y niveles\nLa membresía de la comunidad es gratis para siempre. Cuatro niveles pagos (Emerging Storyteller, Talent, Filmmaker y Studio) abren más partes del sitio, como Proyectos y Actores y equipo. Elige o cambia tu nivel en Configuración, Membresía.\n\nFacturación\nPara cambiar de nivel, actualizar tu tarjeta, ver recibos o cancelar, abre Configuración, Membresía y luego Gestionar facturación. Los pagos los procesa Stripe; los datos de tu tarjeta nunca llegan al sitio de la comunidad. Si cancelas, conservas tu nivel hasta el final del período que pagaste. Si un pago falla, conservas tu nivel durante un breve período de gracia mientras actualizas tu tarjeta.\n\nIndie Film Lab\nIndie Film Lab es una Sala privada para cineastas que se postulan y son aceptados. Postúlate desde la página del Lab. El fundador de la comunidad lee y decide cada solicitud; no hay aprobación automática, y soporte no puede acelerarla ni adelantarte una decisión. Recibirás un correo cuando haya novedades, y puedes ver el estado de tu solicitud en la página del Lab.\n\nTu perfil y tu configuración\nEdita tu perfil desde tu página de perfil. En Configuración eliges quién puede ver tu perfil, etiquetarte y enviarte mensajes. Puedes descargar tus datos o eliminar tu cuenta en Configuración, Cuenta.\n\nSalas\nLas Salas son grupos para un oficio, un lugar o un proyecto. Únete a las Salas abiertas desde la página Salas. Las Salas privadas necesitan un enlace de invitación de un moderador.\n\nReportar un problema\nPara denunciar una publicación o un comentario, usa su menú y elige Denunciar. Para reportar un error del sitio, usa Reportar un error en la página de Ayuda, o cuéntale al asistente de soporte qué pasó.",
+    "draftHelpText": "Acerca de Indie Film Collective\nIndie Film Collective es una comunidad para cineastas independientes: actores, guionistas, equipo técnico y todas las personas que hacen cine. La membresía empieza gratis.\n\nMembresía y niveles\nLa membresía de la comunidad es gratis para siempre. Cuatro niveles pagos (Collective+ Emerging, Collective+ Talent, Collective+ Creator y Studio) abren más partes del sitio, como Proyectos y Actores y equipo. Elige o cambia tu nivel en Configuración, Membresía.\n\nFacturación\nPara cambiar de nivel, actualizar tu tarjeta, ver recibos o cancelar, abre Configuración, Membresía y luego Gestionar facturación. Los pagos los procesa Stripe; los datos de tu tarjeta nunca llegan al sitio de la comunidad. Si cancelas, conservas tu nivel hasta el final del período que pagaste. Si un pago falla, conservas tu nivel durante un breve período de gracia mientras actualizas tu tarjeta.\n\nIndie Film Lab\nIndie Film Lab es una Sala privada para cineastas que se postulan y son aceptados. Postúlate desde la página del Lab. El fundador de la comunidad lee y decide cada solicitud; no hay aprobación automática, y soporte no puede acelerarla ni adelantarte una decisión. Recibirás un correo cuando haya novedades, y puedes ver el estado de tu solicitud en la página del Lab.\n\nTu perfil y tu configuración\nEdita tu perfil desde tu página de perfil. En Configuración eliges quién puede ver tu perfil, etiquetarte y enviarte mensajes. Puedes descargar tus datos o eliminar tu cuenta en Configuración, Cuenta.\n\nSalas\nLas Salas son grupos para un oficio, un lugar o un proyecto. Únete a las Salas abiertas desde la página Salas. Las Salas privadas necesitan un enlace de invitación de un moderador.\n\nReportar un problema\nPara denunciar una publicación o un comentario, usa su menú y elige Denunciar. Para reportar un error del sitio, usa Reportar un error en la página de Ayuda, o cuéntale al asistente de soporte qué pasó.",
     "demoHelper": "Vista previa: una demostración guionada del asistente de IA que cita el texto de ayuda. En el sitio real, Claude escribe las respuestas.",
     "acceptInviteDemo": "Esta vista previa usa cuentas de demostración, así que los enlaces de invitación no inician sesión. En el sitio real, este enlace inicia la sesión del nuevo miembro y le pide elegir una contraseña."
   },
@@ -171,7 +169,7 @@
     },
     "audience": {
       "members": "Todos los miembros",
-      "filmmakers": "Nivel Filmmaker en adelante",
+      "filmmakers": "Nivel Collective+ Creator en adelante",
       "team": "Solo yo y los moderadores"
     },
     "sentiment": {

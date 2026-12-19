@@ -276,7 +276,7 @@ function emailLang(lang) {
 const en = {
   locale: 'en-US',
   hi: (name) => `Hi ${name || 'there'},`,
-  tierNames: { storyteller: 'Emerging Storyteller', talent: 'Talent', filmmaker: 'Filmmaker', studio: 'Studio' },
+  tierNames: { storyteller: 'Collective+ Emerging', talent: 'Collective+ Talent', filmmaker: 'Collective+ Creator', studio: 'Studio' },
   membershipWord: 'membership',
   signOff: 'Joseph Eulo\nIndie Film Lab',
   footer: 'You’re getting this because you applied to Indie Film Lab. Emails about your application are always sent; they can’t be switched off.',
@@ -344,7 +344,7 @@ const en = {
     subject: 'Your membership payment didn’t go through',
     didnt: 'Your latest membership payment didn’t go through. Stripe will try the card again on its own.',
     keep: (until, url) => `You keep everything${until ? ` until ${until}` : ' for now'}. To update your card, open Manage billing: ${url}`,
-    after: 'If it isn’t sorted by then, your account moves to the free Community Member tier. Nothing is deleted, and you can upgrade again any time.',
+    after: 'If it isn’t sorted by then, your account moves to the free Community level. Nothing is deleted, and you can upgrade again any time.',
   },
   lab: {
     receivedAgainSubject: 'Your updated Indie Film Lab application is in',
@@ -373,7 +373,7 @@ const en = {
 const es = {
   locale: 'es',
   hi: (name) => (name ? `Hola, ${name}:` : 'Hola:'),
-  tierNames: { storyteller: 'Emerging Storyteller', talent: 'Talento', filmmaker: 'Cineasta', studio: 'Estudio' },
+  tierNames: { storyteller: 'Collective+ Emerging', talent: 'Collective+ Talent', filmmaker: 'Collective+ Creator', studio: 'Studio' },
   membershipWord: 'membresía',
   signOff: 'Joseph Eulo\nIndie Film Lab',
   footer: 'Recibes este correo porque solicitaste unirte a Indie Film Lab. Los correos sobre tu solicitud siempre se envían; no se pueden desactivar.',
@@ -441,7 +441,7 @@ const es = {
     subject: 'El pago de tu membresía no se completó',
     didnt: 'El último pago de tu membresía no se completó. Stripe volverá a intentar el cobro a la tarjeta por su cuenta.',
     keep: (until, url) => `Conservas todo${until ? ` hasta el ${until}` : ' por ahora'}. Para actualizar tu tarjeta, abre Administrar facturación: ${url}`,
-    after: 'Si no se resuelve para entonces, tu cuenta pasará al nivel gratuito de Miembro de la comunidad. No se borra nada y puedes volver a mejorar tu plan cuando quieras.',
+    after: 'Si no se resuelve para entonces, tu cuenta pasará al nivel gratuito Comunidad. No se borra nada y puedes volver a mejorar tu plan cuando quieras.',
   },
   lab: {
     receivedAgainSubject: 'Recibimos tu solicitud actualizada a Indie Film Lab',
@@ -470,7 +470,7 @@ const es = {
 const fr = {
   locale: 'fr-FR',
   hi: (name) => (name ? `Bonjour ${name},` : 'Bonjour,'),
-  tierNames: { storyteller: 'Emerging Storyteller', talent: 'Talent', filmmaker: 'Cinéaste', studio: 'Studio' },
+  tierNames: { storyteller: 'Collective+ Emerging', talent: 'Collective+ Talent', filmmaker: 'Collective+ Creator', studio: 'Studio' },
   membershipWord: 'abonnement',
   signOff: 'Joseph Eulo\nIndie Film Lab',
   footer: 'Vous recevez ce message parce que vous avez postulé à Indie Film Lab. Les e-mails concernant votre candidature sont toujours envoyés ; ils ne peuvent pas être désactivés.',
@@ -538,7 +538,7 @@ const fr = {
     subject: 'Le paiement de votre abonnement n’a pas abouti',
     didnt: 'Le dernier paiement de votre abonnement n’a pas abouti. Stripe réessaiera automatiquement la carte.',
     keep: (until, url) => `Vous conservez tout${until ? ` jusqu’au ${until}` : ' pour le moment'}. Pour mettre à jour votre carte, ouvrez Gérer la facturation : ${url}`,
-    after: 'Si ce n’est pas réglé d’ici là, votre compte passera à la formule gratuite Membre de la communauté. Rien n’est supprimé, et vous pourrez reprendre une formule supérieure à tout moment.',
+    after: 'Si ce n’est pas réglé d’ici là, votre compte passera à la formule gratuite Communauté. Rien n’est supprimé, et vous pourrez reprendre une formule supérieure à tout moment.',
   },
   lab: {
     receivedAgainSubject: 'Votre candidature mise à jour à Indie Film Lab est bien arrivée',
@@ -567,7 +567,7 @@ const fr = {
 const pt = {
   locale: 'pt-BR',
   hi: (name) => (name ? `Olá, ${name},` : 'Olá,'),
-  tierNames: { storyteller: 'Emerging Storyteller', talent: 'Talento', filmmaker: 'Cineasta', studio: 'Estúdio' },
+  tierNames: { storyteller: 'Collective+ Emerging', talent: 'Collective+ Talent', filmmaker: 'Collective+ Creator', studio: 'Studio' },
   membershipWord: 'assinatura',
   signOff: 'Joseph Eulo\nIndie Film Lab',
   footer: 'Você está recebendo este e-mail porque se candidatou ao Indie Film Lab. Os e-mails sobre a sua candidatura são sempre enviados; não é possível desativá-los.',
@@ -635,7 +635,7 @@ const pt = {
     subject: 'O pagamento da sua assinatura não foi concluído',
     didnt: 'O último pagamento da sua assinatura não foi concluído. A Stripe vai tentar cobrar o cartão de novo automaticamente.',
     keep: (until, url) => `Você mantém tudo${until ? ` até ${until}` : ' por enquanto'}. Para atualizar seu cartão, abra Gerenciar cobrança: ${url}`,
-    after: 'Se não for resolvido até lá, sua conta passa para o plano gratuito de Membro da comunidade. Nada é apagado, e você pode fazer upgrade de novo quando quiser.',
+    after: 'Se não for resolvido até lá, sua conta passa para o plano gratuito Comunidade. Nada é apagado, e você pode fazer upgrade de novo quando quiser.',
   },
   lab: {
     receivedAgainSubject: 'Recebemos sua candidatura atualizada ao Indie Film Lab',

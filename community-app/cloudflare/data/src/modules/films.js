@@ -215,7 +215,7 @@ async function newFilm(env, v, c, d) {
   const l = chars(btrim(txt(d.logline) ?? ''));
   if (!v.signedIn) refuse('Sign in to share a film.');
   if (kind !== 'rough_cut' && kind !== 'screening') refuse('Choose Rough Cuts or the Screening room.');
-  if (kind === 'rough_cut' && !c.filmmaker) refuse('Sharing Rough Cuts starts at the Filmmaker tier.');
+  if (kind === 'rough_cut' && !c.filmmaker) refuse('Sharing Rough Cuts starts at Collective+ Creator.');
   if (kind === 'screening' && !c.screening) refuse("The Screening room isn't part of your membership.");
   const problems = [];
   if (t < 2 || t > 100) problems.push('Give the film a title (2 to 100 characters).');

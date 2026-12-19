@@ -1,0 +1,12 @@
+{
+  "module": {
+    "label": "Exemple bonjour",
+    "description": "Exemple réservé aux tests, fait avec le kit de modules. Les membres ne le voient jamais."
+  },
+  "screen": {
+    "title": "Bonjour du kit de modules",
+    "intro": "Une page d’exemple : le message ci-dessous vient de la table propre à ce module.",
+    "loading": "Chargement du message…",
+    "failed": "Le message n’a pas pu être chargé."
+  }
+}

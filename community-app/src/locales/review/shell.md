@@ -33,8 +33,8 @@ Strings I was unsure of. One line each: namespace.key, English, my translation(s
 - lab.ApplicationForm.interests.*: the options are stored in English (database values); only their labels are translated.
 - lab.ApplicationStatus.invitedBy, "invited by {{name}}", es "invitación de {{name}}", pt "convite de {{name}}": avoids gendered "invitado/a".
 - Emails (supabase/functions/_shared/emailWords.ts), greetings: es "Hola, {name}:", fr "Bonjour {name},", pt "Olá, {name},": letter conventions in each language.
-- Emails, tier names: es "Talento / Cineasta / Estudio", fr "Talent / Cinéaste / Studio", pt "Talento / Cineasta / Estúdio" ("Emerging Storyteller" kept): should match whatever the billing area uses.
-- Emails, "Community Member tier", es "Miembro de la comunidad", fr "Membre de la communauté", pt "Membro da comunidade": should match billing.
+- Emails, tier names: es "Talento / Cineasta / Estudio", fr "Talent / Cinéaste / Studio", pt "Talento / Cineasta / Estúdio" ("Collective+ Emerging" kept): should match whatever the billing area uses.
+- Emails, "Community tier", es "Miembro de la comunidad", fr "Membre de la communauté", pt "Membro da comunidade": should match billing.
 - Emails, guide AI label " (AI)": es/fr/pt " (IA)"; the AI footer says the guide is an AI in every language.
 - Emails, admin place names ("Admin, Support", "Admin, Health", "Settings, Notifications"): translated as es "Admin, Soporte / Estado / Configuración, Notificaciones", fr "Admin, Assistance / État / Paramètres", pt "Admin, Suporte / Saúde / Configurações": they must match the Admin and Settings areas' tab names once those are translated.
 - Emails, Joseph's first person: pt "eu mesmo leio" is masculine (Joseph); fine as he writes them.

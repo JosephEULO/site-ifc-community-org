@@ -12,6 +12,8 @@ import { useViewer } from '@/core/auth/useViewer';
 import type { ProjectPreview } from '@/core/types';
 import { EmptyState, Icon, MockBadge, Skeleton } from '@/design-system';
 import { CastingCallForm } from '@/features/collab/CastingCallForm';
+import { MyAuditionsLink } from '@/features/auditions/MyAuditions';
+import { auditionTrackerOn } from '@/core/auditions';
 import { goldButton, outlineButton, PhotoHeader, PhotoImg, photoOr, Pill, SectionTitle, smallOutline, StudioCard, useStudioPhoto } from '../kit';
 import { poolPhoto } from '../photos';
 import { productionText, roleKindText, unionText } from './labels';
@@ -114,7 +116,7 @@ function Spotlight({ calls, projects }: { calls: CastingCall[]; projects: Projec
  * Casting Calls in the Studio layout (Builder 2, 2026-11-16): a photo header, role tabs (Lead, Supporting, Background,
  * Voice, Saved, My calls), search with union, production and pay filters, the staff-picked Spotlight, cards in a grid
  * or list, and a right column to post, follow your applications and your own calls, and see what closes soon.
- * Filmmaker tier and up post; Talent tier and up apply. A switch in Admin, Modules turns the whole page off.
+ * Collective+ Creator and up post; Collective+ Talent and up apply. A switch in Admin, Modules turns the whole page off.
  */
 export function StudioCasting() {
   const { viewer, account } = useViewer();
@@ -152,7 +154,7 @@ export function StudioCasting() {
   return (
     <div className="flex flex-col gap-5">
       <PhotoHeader photoId="casting-header" photoLabel={t('Casting.photoLabel')} eyebrow={t('Casting.title')} title={t('Casting.title')}
-        actions={!signedIn ? <Link to="/join" className={goldButton}>{t('Common.joinFree')}</Link> : COLLAB_IS_DEMO ? <MockBadge>{t('Casting.sample')}</MockBadge> : undefined}>
+        actions={!signedIn ? <Link to="/join" className={goldButton}>{t('Common.joinFree')}</Link> : COLLAB_IS_DEMO || auditionTrackerOn() ? <>{COLLAB_IS_DEMO && <MockBadge>{t('Casting.sample')}</MockBadge>}<MyAuditionsLink /></> : undefined}>
         {t('Casting.intro')}
       </PhotoHeader>
 

@@ -200,11 +200,12 @@
   },
   "tierAndUp": "{{tier}} o superior",
   "tiers": {
-    "community": "Miembro de la comunidad",
-    "storyteller": "Emerging Storyteller",
-    "talent": "Talent",
-    "filmmaker": "Filmmaker",
-    "studio": "Studio"
+    "community": "Comunidad",
+    "storyteller": "Collective+ Emerging",
+    "talent": "Collective+ Talent",
+    "filmmaker": "Collective+ Creator",
+    "studio": "Studio",
+    "talent_creator": "Collective+ Talent & Creator"
   },
   "ModulesViews": {
     "viewBy": "Ver por",
@@ -333,6 +334,8 @@
       "staff": "Equipo y sitio",
       "signin": "Acceso y seguridad",
       "outreach": "Difusión y analítica",
+      "production": "Producción",
+      "learning": "Aprendizaje",
       "more": "Más"
     },
     "perRoomGroups": "Qué interruptores mostrar",
@@ -405,7 +408,7 @@
     },
     "talent": {
       "label": "Actores y equipo",
-      "description": "Perfiles de actores y equipo técnico, con pestañas de Actores y Equipo. Desde el nivel Talent se puede aparecer; desde Cineasta se puede buscar y contactar."
+      "description": "Perfiles de actores y equipo técnico, con pestañas de Actores y Equipo. Desde el nivel Collective+ Talent se puede aparecer; desde Collective+ Creator se puede buscar y contactar."
     },
     "discovery": {
       "label": "Descubrir",
@@ -429,15 +432,15 @@
     },
     "casting": {
       "label": "Castings",
-      "description": "Castings en su propia página y en los proyectos. Los publica el nivel Filmmaker o superior; se postula desde el nivel Talent."
+      "description": "Castings en su propia página y en los proyectos. Los publica el nivel Collective+ Creator o superior; se postula desde el nivel Collective+ Talent."
     },
     "jobs": {
       "label": "Bolsa de trabajo",
-      "description": "Trabajos pagados y convocatorias de equipo. Cada oferta indica su tarifa; las publica el nivel Filmmaker o superior."
+      "description": "Trabajos pagados y convocatorias de equipo. Cada oferta indica su tarifa; las publica el nivel Collective+ Creator o superior."
     },
     "rough_cuts": {
       "label": "Rough Cuts",
-      "description": "Trabajos en curso compartidos con un enlace insertado para recibir comentarios. Los comparte el nivel Filmmaker o superior."
+      "description": "Trabajos en curso compartidos con un enlace insertado para recibir comentarios. Los comparte el nivel Collective+ Creator o superior."
     },
     "rough_cut_events": {
       "label": "Eventos de Rough Cuts",
@@ -653,7 +656,7 @@
     },
     "view_as": {
       "label": "Ver como un nivel de membresía",
-      "description": "Añade “Ver como” al menú bajo tu foto, solo para Super Admins: elige Miembro de la comunidad, Emerging Storyteller, Talent, Filmmaker o Studio y el sitio se muestra exactamente como lo ve un miembro de ese nivel, sin enlaces ni botones de administración. Una barra dorada en la parte superior de cada página indica qué nivel estás viendo, con un botón Salir. Es solo para mirar: se rechaza cualquier cambio hasta que salgas. Se mantiene al cambiar de página y al recargar hasta que salgas o cierres sesión. Empieza desactivado."
+      "description": "Añade “Ver como” al menú bajo tu foto, solo para Super Admins: elige Comunidad, Collective+ Emerging, Collective+ Talent, Collective+ Creator o Studio (y Collective+ Talent & Creator con los niveles Collective+ activados) y el sitio se muestra exactamente como lo ve un miembro de ese nivel, sin enlaces ni botones de administración. Una barra dorada en la parte superior de cada página indica qué nivel estás viendo, con un botón Salir. Es solo para mirar: se rechaza cualquier cambio hasta que salgas. Se mantiene al cambiar de página y al recargar hasta que salgas o cierres sesión. Empieza desactivado."
     },
     "signin_passkeys": {
       "label": "Llaves de acceso",
@@ -682,6 +685,30 @@
     "saved_everything": {
       "label": "Todo lo guardado en Guardados",
       "description": "Guardados (en el menú) también muestra los proyectos, castings y trabajos que un miembro guardó, cada uno en su propio grupo con su número, junto a los miembros y publicaciones guardados. Cada grupo aparece solo mientras su página está encendida. Apagado: Guardados muestra solo miembros y publicaciones. Empieza apagado."
+    },
+    "casting_self_tapes": {
+      "label": "Self-tapes",
+      "description": "Un casting que acepta self-tapes pide un enlace privado al video (YouTube no listado, Vimeo, Google Drive o Dropbox; se muestra como enlace, nunca se reproduce en la página), una presentación y confirmar que el actor tiene 18 años o más. Cada papel tiene una duración de video (de 15 segundos a 2 minutos). Apagado: las postulaciones funcionan como antes. Empieza apagado."
+    },
+    "casting_open_window": {
+      "label": "Fechas de convocatoria",
+      "description": "Un casting puede abrirse un día posterior. Antes de ese día muestra \"Abre el\" y no recibe videos ni postulaciones. Apagado: los castings abren al publicarse, como antes. Empieza apagado."
+    },
+    "casting_rules_sides": {
+      "label": "Reglas y sides",
+      "description": "Quien publica añade reglas al casting y sides (páginas del guion) a cada papel. Los actores aceptan las reglas antes de enviar su video. Apagado: no se muestran reglas ni sides, y no se borra nada. Empieza apagado."
+    },
+    "casting_fair_play": {
+      "label": "Tarjeta de trato justo",
+      "description": "Cada casting puede mostrar una tarjeta de trato justo basada en la Carta de Derechos del Actor: cómo se paga el papel, cuándo recibe el actor una copia de su trabajo y cómo se le acredita. Apagado: la tarjeta se oculta y se conserva. Empieza apagado."
+    },
+    "casting_review_room": {
+      "label": "Sala de revisión",
+      "description": "Quien publica da a cada video estrellas y notas privadas, y puede fijar una hora de callback que el actor ve en sus postulaciones. Apagado: calificaciones, notas y callbacks se ocultan y se conservan. Empieza apagado."
+    },
+    "audition_tracker": {
+      "label": "Mis audiciones",
+      "description": "Los actores tienen una página Mis audiciones en los castings: cada papel al que se postularon, el enlace del video que enviaron, en qué punto está (enviada, preseleccionada, callback, contratada o no esta vez) y las fechas. Nunca muestra las estrellas ni las notas de quien publica. Apagado: la página y su enlace se ocultan; no se borra nada. Empieza apagado."
     },
     "listing_archive": {
       "label": "Archivar anuncios cerrados",
@@ -778,6 +805,14 @@
     "group_outreach": {
       "label": "Grupo: Difusión y analítica",
       "description": "Todo el grupo Difusión y analítica. Desactivado oculta sus páginas y funciones en la app; cada interruptor conserva su propio ajuste."
+    },
+    "group_production": {
+      "label": "Grupo: Producción",
+      "description": "Todo el grupo Producción: las herramientas de producción hechas como módulos del kit (locaciones, equipo, disponibilidad, reservas, lecturas de guion y similares). Vacío hasta que lleguen. Apagado las oculta en la app; cada interruptor conserva su ajuste. Empieza apagado, como todo interruptor nuevo, y solo cuenta con el Menú agrupado encendido; sus módulos también empiezan apagados."
+    },
+    "group_learning": {
+      "label": "Grupo: Aprendizaje",
+      "description": "Todo el grupo Aprendizaje: las funciones de aprendizaje hechas como módulos del kit (clases magistrales, rutas de aprendizaje, mentorías). Vacío hasta que lleguen. Apagado las oculta en la app; cada interruptor conserva su ajuste. Empieza apagado, como todo interruptor nuevo, y solo cuenta con el Menú agrupado encendido; sus módulos también empiezan apagados."
     },
     "project_details": {
       "label": "Detalles y medios del proyecto",
@@ -893,7 +928,7 @@
     },
     "collective_plus": {
       "label": "Niveles Collective+",
-      "description": "La membresía sigue siendo gratis. Activado, los niveles de pago pasan a ser las opciones Collective+: Emerging (antes Emerging Storyteller), Talent, Creator (antes Filmmaker) y Talent & Creator, y Talent y Creator se separan: ninguno incluye al otro. Emerging es la base de ambos; Studio sigue incluyéndolo todo. Talent & Creator es una sola cuenta y un solo perfil: el nivel del miembro más un extra de Talent o Creator, por un tiempo fijo o sin fin, que solo un Super Admin da o quita (cada uno queda en el registro de auditoría). Desactivado, cada comprobación de nivel funciona como antes (cada nivel incluye los de abajo). Empieza desactivado."
+      "description": "La membresía sigue siendo gratis; los niveles de pago son Collective+ Emerging, Collective+ Talent, Collective+ Creator, Collective+ Talent & Creator y Studio. Activado, Collective+ Talent y Collective+ Creator se vuelven opciones separadas: ninguna incluye a la otra. Collective+ Emerging es la base de ambas; Studio sigue incluyéndolo todo. Collective+ Talent & Creator es una sola cuenta y un solo perfil: el nivel del miembro más un extra de Collective+ Talent o Collective+ Creator, por un tiempo fijo o sin fin, que solo un Super Admin da o quita (cada uno queda en el registro de auditoría). Desactivado, cada comprobación de nivel funciona como antes (cada nivel incluye los de abajo). Empieza desactivado."
     },
     "beta_points": {
       "label": "Puntos Beta (reglas 2027)",
@@ -2598,6 +2633,20 @@
     "notSentCounts": "{{failed}} rechazados, {{waiting}} intentos aún en espera, {{notConfigured}} sin remitente configurado",
     "howCounted": "Cómo se cuentan",
     "countingSince": "Contando desde el {{day}}."
+  },
+  "LevelsCard": {
+    "title": "Niveles de membresía",
+    "intro": "La membresía sigue siendo gratuita. Estos son los niveles y lo que abre cada uno. El nivel de un módulo se elige en su recuadro «Quién puede usarlo», más abajo; esta lista sigue esos ajustes. Aquí no se cobra nada.",
+    "ladder": "Niveles Collective+ está desactivado: cada nivel incluye todos los que aparecen antes en esta lista (una escalera), como siempre.",
+    "separate": "Niveles Collective+ está activado: Collective+ Talent y Collective+ Creator son opciones separadas y ninguna incluye a la otra. Collective+ Emerging es la base de ambas, y Studio lo incluye todo.",
+    "unlocks": "Abre: {{list}}.",
+    "modulesEveryone": "Módulos abiertos para todos: {{list}}.",
+    "modulesAdded": "Módulos abiertos en este nivel además de los de Comunidad: {{list}}.",
+    "none": "ninguno todavía",
+    "offModule": "{{name}} (desactivado)",
+    "talentCreatorOn": "Una sola cuenta y un solo perfil: el nivel del miembro más un extra de {{talent}} o {{creator}}, que solo da un Super Admin.",
+    "talentCreatorOff": "Se ofrece mientras Niveles Collective+ está activado.",
+    "howToChange": "Para cambiar quién puede usar un módulo, ábrelo más abajo y elige su nivel en «Quién puede usarlo»."
   },
   "InvitationCard": {
     "status": {
