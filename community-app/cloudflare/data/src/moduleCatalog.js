@@ -813,6 +813,18 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": "onboarding"
     },
     {
+      "id": "teen_membership",
+      "label": "Teen membership (13-17)",
+      "description": "Teen (13-17) membership, the Filmmaker Incubator. The beta stays 18+. This is the main switch and the one shared teen rule: no private messages between adults and teens, private teen profiles, no paid work or agreements, safe events only, no marketing. It cannot be turned on until every teen safety module is on, a lawyer has marked at least one place rule Reviewed, and the safeguarding launch checklist is finished; while any teen account exists, it and its safety modules cannot be turned off. Birth dates are never shown. A youth-safety lawyer must review before launch. Starts off.",
+      "group": "signin",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "module",
+      "code": "M-TEEN-MEMBERSHIP",
+      "parent": null,
+      "gate": null
+    },
+    {
       "id": "invite_only_join",
       "label": "Invite-only joining",
       "description": "Needs Onboarding on. On, the website’s sign-up card is the only way in: you approve a request by pressing Invite in Admin › Members › Onboarding, and only a person with a live invite for their email can make an account on the Join page (email code, Google, Facebook or Apple). Anyone else is told to request an invite at theindiefilmcollective.org. Existing members sign in as before, and accounts you make in Admin are not affected. Each new request also puts a line in every Super Admin’s notifications. Off, Open join decides, as before. Starts off.",
