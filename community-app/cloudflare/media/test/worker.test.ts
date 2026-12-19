@@ -162,6 +162,31 @@ describe('media Worker: reading files', () => {
   });
 });
 
+describe('media Worker: sign-up photos (signup/) are never served', () => {
+  // Sign-up photos from the website sit in the same bucket under signup/<uuid>.jpg (PHOTO-001). Only the
+  // admin card reads them, through the data service; this Worker must never hand one out or take one in.
+  const KEY = '0123abcd-0123-4567-89ab-0123456789ab.jpg';
+  it('no public, signed, or upload route reaches signup/, in either sign-in mode', async () => {
+    for (const mode of [undefined, 'data']) {
+      const { env, deps, r2 } = setup();
+      if (mode) env.MEDIA_AUTH = mode;
+      r2.files.set(`signup/${KEY}`, { bytes: new Uint8Array([0xff, 0xd8, 0xff]), contentType: 'image/jpeg' });
+      const get = (path: string) => handle(new Request(`https://media.example${path}`), env, deps);
+      expect((await get(`/pictures/signup/${KEY}`)).status).toBe(404);
+      expect((await get(`/pictures/../signup/${KEY}`)).status).toBe(404);
+      expect((await get(`/pictures/%2E%2E/signup/${KEY}`)).status).toBe(404);
+      const forged = await signFile('test-key', 'signup', KEY, 1_800_000_000 + 600, '');
+      expect((await get(`/files/signup/${KEY}?${forged}`)).status).toBe(404);
+      const signed = await handle(new Request('https://media.example/sign', { method: 'POST', headers: { Authorization: 'Bearer t' }, body: JSON.stringify({ bucket: 'signup', path: KEY }) }), env, deps);
+      expect(signed.status).toBe(400);
+      const before = r2.files.size;
+      const up = await handle(uploadReq(`signup/${KEY}`, new Uint8Array([0xff, 0xd8, 0xff])), env, deps);
+      expect(up.status).toBeGreaterThanOrEqual(400);
+      expect(r2.files.size).toBe(before);
+    }
+  });
+});
+
 describe('media Worker: files from before the switch', () => {
   it('a public picture still only in Supabase is copied into R2 the first time it is shown', async () => {
     const { env, deps, r2 } = setup();
