@@ -15,7 +15,7 @@
 // Only counts are logged, never an address.
 import { anyone } from '../policies.js';
 import { json, nowIso } from '../http.js';
-import { moduleOn } from '../modules.js';
+import { gateOpen } from '../modules.js';
 import { sha256Hex } from '../actor.js';
 
 export const SERIES = ['0', '1', '2', '3', '4', '5', '6', '7', 'A', 'B', 'C'];
@@ -117,7 +117,7 @@ async function brevoHook({ env, request }) {
   const given = /^Bearer\s+(\S+)$/i.exec(request.headers.get('authorization') ?? '')?.[1] ?? '';
   // Constant time whatever the token's length: both sides hashed first.
   const match = secret !== '' && safeEqual(await sha256Hex(given), await sha256Hex(secret));
-  if (!match || !(await moduleOn(env, 'email_tracking'))) return hidden();
+  if (!match || !(await emailTrackingOn(env))) return hidden();
   const text = await readCapped(request);
   if (text === null) return json({ error: 'too_large' }, 413);
   let body;
@@ -146,9 +146,19 @@ export async function emailEventsExist(env) {
   return Boolean(await env.DB.prepare("select 1 from sqlite_master where type = 'table' and name = 'email_events'").first());
 }
 
+/**
+ * The switch: on only when its row says so (it starts off, so a missing row reads as off), its gate is open, and
+ * migration 0063 has made the table. A Worker deployed before the migration never reads or writes email_events: the
+ * list shows no envelopes, the daily job skips, the webhook answers 404 and invites go out untagged.
+ */
+export async function emailTrackingOn(env) {
+  const row = await env.DB.prepare("select enabled from community_modules where id = 'email_tracking'").first();
+  return row?.enabled === 1 && (await gateOpen(env, 'email_tracking')) && (await emailEventsExist(env));
+}
+
 /** Daily, while the switch is on (R-001: off, nothing runs or is read): events older than 12 months go. Counts only. */
 export async function runEmailRetention(env, at = new Date()) {
-  if (!(await moduleOn(env, 'email_tracking'))) return { status: 200, body: { skipped: 'Email tracking is switched off.' } };
+  if (!(await emailTrackingOn(env))) return { status: 200, body: { skipped: 'Email tracking is switched off.' } };
   const cutoff = new Date(at.getTime() - RETENTION_DAYS * 86400e3).toISOString();
   const r = await env.DB.prepare('delete from email_events where happened_at < ?1 or created_at < ?1').bind(cutoff).run();
   const deleted = r.meta?.changes ?? 0;

@@ -80,6 +80,26 @@ test('requireLevel: a visitor is asked to sign in, a member below the level is r
   await assert.rejects(() => requireLevel(env, people.talent, 'jobs'), /not a kit module/);
 });
 
+test('no switch row yet (the Worker is newer than the module\'s migration): 404 for everyone, the Super Admin and moderators too', async () => {
+  const route = { method: 'GET', path: '/m/example-hello/greeting', module: 'example_hello' };
+  const team = [{ id: crypto.randomUUID(), role: 'super_admin', signedIn: true }, { id: crypto.randomUUID(), role: 'moderator', signedIn: true }];
+  assert.equal(await w.db.prepare("select 1 from community_modules where id = 'example_hello'").first(), null);
+  for (const actor of team) {
+    const gate = await moduleOffResponse(env, route, actor);
+    assert.deepEqual([gate?.status, (await gate?.json())?.error], [404, 'module_off'], `${actor.role}: the gate`);
+    const level = await requireLevel(env, actor, 'example_hello');
+    assert.deepEqual([level?.status, (await level?.json())?.error], [404, 'module_off'], `${actor.role}: requireLevel`);
+  }
+  // Once the row exists (still off), the team gets through again, as on every switch; members still don't.
+  await setSwitch('example_hello', false);
+  for (const actor of team) {
+    assert.equal(await moduleOffResponse(env, route, actor), null, `${actor.role}: the gate, row off`);
+    assert.equal(await requireLevel(env, actor, 'example_hello'), null, `${actor.role}: requireLevel, row off`);
+  }
+  assert.equal((await moduleOffResponse(env, route, people.studio)).status, 404);
+  await w.db.prepare("delete from community_modules where id = 'example_hello'").run();
+});
+
 test('a kit switch with no row reads OFF (an existing switch with no row reads on); its parent must be on too', async () => {
   assert.ok(isKitModule('example_hello'));
   assert.equal(await kitModuleOn(env, 'example_hello'), false);

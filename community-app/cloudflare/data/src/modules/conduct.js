@@ -1,4 +1,4 @@
-// The Community Code of Conduct (switch code_of_conduct; migrations/0053_code_of_conduct.sql). While it's on, every
+// The Collective Kindness Code, the community Code of Conduct (switch code_of_conduct; migrations/0053_code_of_conduct.sql). While it's on, every
 // signed-in member (new and existing) who hasn't agreed to the current version is sent to read it and agree before using
 // the community; the app does the sending (src/features/conduct). Each agreement is one row (member, version, when), kept
 // for good: a new version means a new row, and the old ones stay. The text lives in src/legal/code-of-conduct.md, whose
@@ -46,9 +46,9 @@ async function status({ env, actor }) {
  */
 async function agree({ env, actor, request }) {
   if (actor.viewAs) return json({ error: 'refused', errors: ['Exit View as first.'] }, 403);
-  if (!(await conductOn(env))) return json({ error: 'refused', errors: ['The Code of Conduct isn’t switched on.'] }, 400);
+  if (!(await conductOn(env))) return json({ error: 'refused', errors: ['The Kindness Code isn’t switched on.'] }, 400);
   const b = await readJson(request);
-  if (String(b?.version ?? '') !== CONDUCT_VERSION) return json({ error: 'refused', errors: ['The Code of Conduct has changed. Read the new version first.'] }, 409);
+  if (String(b?.version ?? '') !== CONDUCT_VERSION) return json({ error: 'refused', errors: ['The Kindness Code has changed. Read the new version first.'] }, 409);
   await env.DB.prepare('insert or ignore into conduct_agreements (profile_id, version, agreed_at) values (?1, ?2, ?3)').bind(actor.id, CONDUCT_VERSION, nowIso()).run();
   return json({ version: CONDUCT_VERSION, agreed_at: await agreedToCurrent(env, actor.id) });
 }
@@ -65,7 +65,7 @@ async function countOrNull(env, sql, ...binds) {
  * null (or by_version empty) if its table isn't there yet, never a 500.
  */
 async function funnel({ env }) {
-  if (!(await conductOn(env))) return json({ error: 'module_off', errors: ['The Code of Conduct is switched off right now.'] }, 404);
+  if (!(await conductOn(env))) return json({ error: 'module_off', errors: ['The Kindness Code is switched off right now.'] }, 404);
   const people = "from profiles p where p.deleted_at is null and coalesce(p.is_ai, 0) = 0";
   let byVersion = [];
   try {

@@ -784,11 +784,11 @@
     },
     "group_production": {
       "label": "Groupe : Production",
-      "description": "Tout le groupe Production : les outils de production faits comme modules du kit (lieux, matériel, disponibilités, réservations, lectures de scénario, etc.). Vide jusqu’à leur arrivée. Désactivé, il les masque dans l’app ; chaque interrupteur garde son réglage. Comme tout interrupteur de groupe, il est activé au départ et ne compte que lorsque le menu groupé est activé ; ses modules sont désactivés au départ."
+      "description": "Tout le groupe Production : les outils de production faits comme modules du kit (lieux, matériel, disponibilités, réservations, lectures de scénario, etc.). Vide jusqu’à leur arrivée. Désactivé, il les masque dans l’app ; chaque interrupteur garde son réglage. Il est désactivé au départ, comme tout nouvel interrupteur, et ne compte que lorsque le menu groupé est activé ; ses modules sont aussi désactivés au départ."
     },
     "group_learning": {
       "label": "Groupe : Apprentissage",
-      "description": "Tout le groupe Apprentissage : les fonctions d’apprentissage faites comme modules du kit (masterclasses, parcours d’apprentissage, mentorat). Vide jusqu’à leur arrivée. Désactivé, il les masque dans l’app ; chaque interrupteur garde son réglage. Comme tout interrupteur de groupe, il est activé au départ et ne compte que lorsque le menu groupé est activé ; ses modules sont désactivés au départ."
+      "description": "Tout le groupe Apprentissage : les fonctions d’apprentissage faites comme modules du kit (masterclasses, parcours d’apprentissage, mentorat). Vide jusqu’à leur arrivée. Désactivé, il les masque dans l’app ; chaque interrupteur garde son réglage. Il est désactivé au départ, comme tout nouvel interrupteur, et ne compte que lorsque le menu groupé est activé ; ses modules sont aussi désactivés au départ."
     },
     "project_details": {
       "label": "Détails et médias du projet",
@@ -863,12 +863,12 @@
       "description": "La page d’un chapitre affiche le mur de sa Salle : publications, réponses, réactions, photos et vidéos, et publications épinglées, avec les mêmes signalements et la même modération que toute Salle. Seuls les membres du chapitre (et vous) peuvent y publier, répondre ou réagir. Ses coordinateurs le modèrent et peuvent épingler des publications. Les visiteurs et les membres qui ne l’ont pas rejoint voient un court aperçu en lecture seule quand le chapitre autorise l’aperçu invité (Aperçu invité activé et le chapitre coché dans Admin, Chapitres), sinon une invitation à le rejoindre. Chaque publication, réponse, réaction et modification sur le mur d’un chapitre est dans le journal d’audit. Désactivé : la page du chapitre renvoie à sa Salle comme avant, et quiconque peut publier dans la Salle peut toujours y publier. Désactivé au départ."
     },
     "code_of_conduct": {
-      "label": "Acceptation du Code de conduite",
-      "description": "Chaque membre connecté, nouveau ou existant, qui n’a pas accepté le Code de conduite en vigueur doit d’abord le lire : ce qu’il faut faire et ne pas faire, une case à cocher (« J’ai lu le Code de conduite et j’accepte de le respecter ») et un bouton J’accepte. Tant qu’il n’a pas accepté, il peut seulement lire le Code et les politiques, ouvrir Paramètres et Aide, ou se déconnecter. Le Code est aussi sur /code-of-conduct, avec un lien en pied de page et dans l’Aide. Changer la version du Code demande à tout le monde de l’accepter à nouveau. Admin, Parcours d’accueil montre combien l’ont accepté pour chaque version et l’entonnoir d’accueil (chiffres seulement). Désactivé : personne n’est sollicité. Désactivé au départ."
+      "label": "Acceptation du Collective Kindness Code",
+      "description": "Chaque membre connecté, nouveau ou existant, qui n’a pas accepté le Collective Kindness Code en vigueur (le Code de conduite de l’IFC) doit d’abord le lire : ce qu’il faut faire et ne pas faire, une case à cocher (« J’ai lu The Collective Kindness Code et j’accepte de le respecter ») et un bouton J’accepte. Tant qu’il n’a pas accepté, il peut seulement lire le Kindness Code et les politiques, ouvrir Paramètres et Aide, ou se déconnecter. Le Kindness Code est aussi sur /code-of-conduct, avec un lien en pied de page et dans l’Aide. Changer la version du Kindness Code demande à tout le monde de l’accepter à nouveau. Admin, Parcours d’accueil montre combien l’ont accepté pour chaque version et l’entonnoir d’accueil (chiffres seulement). Désactivé : personne n’est sollicité. Désactivé au départ."
     },
     "profile_required": {
       "label": "Profil obligatoire",
-      "description": "Les parties importantes de la configuration du profil ne peuvent plus être passées : une photo, le nom et la ville, vos rôles et une courte bio (l’image de couverture reste facultative). Les membres, nouveaux ou existants, à qui il en manque une doivent la compléter avant d’utiliser la communauté (après avoir accepté le Code de conduite, s’il est activé). Les remplir sur la page du profil compte aussi. Admin, Parcours d’accueil compte les membres au profil complet. Désactivé : chaque étape peut être passée, comme avant. Désactivé au départ."
+      "description": "Les parties importantes de la configuration du profil ne peuvent plus être passées : une photo, le nom et la ville, vos rôles et une courte bio (l’image de couverture reste facultative). Les membres, nouveaux ou existants, à qui il en manque une doivent la compléter avant d’utiliser la communauté (après avoir accepté le Kindness Code, s’il est activé). Les remplir sur la page du profil compte aussi. Admin, Parcours d’accueil compte les membres au profil complet. Désactivé : chaque étape peut être passée, comme avant. Désactivé au départ."
     },
     "bug_report_v2": {
       "label": "Signaler un bug : catégories et fichiers",
@@ -886,9 +886,13 @@
       "label": "Porte d’entrée v2 (de la carte au profil)",
       "description": "Nécessite Onboarding activé. Chaque carte montre la photo de profil du membre une fois inscrit, sinon la photo de la carte, sinon ses initiales. Activé, une demande venant de la carte d’inscription du site avec une photo, une courte bio ou des pronoms les affiche dans Admin › Membres › Onboarding (la photo est privée : seuls les Super Admins la voient). La carte montre aussi ce que le site web a enregistré, lu en direct dans sa base de données : l’accord (Conditions, Confidentialité et The Collective Kindness Code) et sa date, les politiques ouvertes, écoutées, lues jusqu’au bout et confirmées, le lieu choisi dans la liste des villes, ses autres rôles et ses pronoms. Quand vous invitez cette personne et qu’elle rejoint, son profil est déjà rempli depuis la carte : la photo devient sa photo de profil (seulement si elle n’en a pas encore), et la bio et les pronoms ne sont utilisés que là où les siens sont vides, avec le nom, le lieu et le rôle que la carte donne déjà. La configuration du profil saute les étapes déjà remplies. Retirer une carte supprime aussi sa photo. Désactivé, les cartes et les nouveaux membres fonctionnent comme avant. Désactivé au départ."
     },
+    "admin_card_v2": {
+      "label": "Nouvelle carte d’invitation",
+      "description": "Nécessite Onboarding activé. Activé, la liste des demandes dans Admin › Membres › Onboarding devient une liste compacte : une ligne par personne avec son statut et un compteur d’onboarding (x sur 8). Cliquez sur une ligne pour ouvrir la carte complète dans un panneau latéral (sur téléphone, elle s’ouvre sur place), avec les onglets Profil, Activité e-mail et Accords. Le menu à trois points ajoute Archiver, Renvoyer un e-mail et Inviter en lot ; chaque action est inscrite au journal d’audit, et Inviter en lot et Renvoyer demandent une confirmation. Chaque carte indique qui a parrainé la personne (ou qu’elle est venue directement) et le canal par lequel elle est arrivée, s’il est connu. Chaque carte a son propre lien (?card=) que seul le Super Admin peut ouvrir. Désactivé, la carte reste exactement comme avant. Désactivé au départ."
+    },
     "email_tracking": {
       "label": "Suivi des e-mails (cartes d’inscription)",
-      "description": "Nécessite Onboarding activé. Activé, chaque carte de demande dans Admin › Membres › Onboarding affiche une rangée de petites enveloppes, une par e-mail de la série d’inscription (0 à 7, puis A, B et C), colorée selon ce qui lui est arrivé : envoyé, délivré, ouvert, cliqué ou rejeté. Survolez, touchez ou sélectionnez une enveloppe pour voir quand il a été envoyé, délivré et ouvert, et quels liens ont été cliqués. Brevo transmet ces informations au service de données par un webhook à adresse secrète ; les membres ne voient rien. Apple Mail peut compter les ouvertures automatiquement, les clics sont donc le signal fiable. Désactivé, la rangée est masquée et le webhook répond 404. Désactivé au départ."
+      "description": "Nécessite Onboarding activé. Activé, chaque carte de demande dans Admin › Membres › Onboarding affiche une rangée de petites enveloppes, une par e-mail de la série d’inscription (0 à 7, puis A, B et C), colorée selon ce qui lui est arrivé : envoyé, délivré, ouvert, cliqué ou rejeté. Cliquez ou touchez une enveloppe pour voir quand il a été envoyé, délivré et ouvert, et quels liens ont été cliqués. Brevo transmet ces informations au service de données par un webhook ; son jeton secret va dans l’en-tête Authorization, jamais dans l’adresse. Les membres ne voient rien. Apple Mail peut compter les ouvertures automatiquement, les clics sont donc le signal fiable. Désactivé, la rangée est masquée et le webhook répond 404. Désactivé au départ."
     },
     "invite_only_join": {
       "label": "Adhésion sur invitation",
@@ -2615,5 +2619,156 @@
     "talentCreatorOn": "Un seul compte et un seul profil : le niveau du membre plus un extra {{talent}} ou {{creator}}, accordé uniquement par un Super Admin.",
     "talentCreatorOff": "Proposé tant que Niveaux Collective+ est activé.",
     "howToChange": "Pour changer qui peut utiliser un module, ouvrez-le plus bas et choisissez son niveau dans « Qui peut l’utiliser »."
+  },
+  "InvitationCard": {
+    "status": {
+      "not_sent": "Non envoyé",
+      "not_set_up": "Non configuré",
+      "scheduled": "Prévu le {{date}}",
+      "sent": "Envoyé",
+      "untracked": "Envoyé le {{date}}, sans suivi",
+      "delivered": "Délivré",
+      "opened": "Ouvert (enregistré)",
+      "clicked": "Lien cliqué (enregistré)",
+      "bounced": "Rejeté",
+      "complained": "Signalé comme spam"
+    },
+    "statusShort": {
+      "not_sent": "Non envoyé",
+      "not_set_up": "Non configuré",
+      "scheduled": "Prévu",
+      "sent": "Envoyé",
+      "untracked": "Envoyé",
+      "delivered": "Délivré",
+      "opened": "Ouvert",
+      "clicked": "Lien cliqué",
+      "bounced": "Rejeté",
+      "complained": "Spam"
+    },
+    "emailButton": "E-mail {{id}}, {{name}} : {{status}}",
+    "emailsFor": "{{group}} de {{name}}",
+    "sequence": {
+      "onboarding": "E-mails d’accueil",
+      "additional": "E-mails supplémentaires"
+    },
+    "timeline": {
+      "sent": "Envoyé",
+      "delivered": "Délivré",
+      "opened": "Ouvert",
+      "opens_one": "1 ouverture · {{when}}",
+      "opens_other": "{{count}} ouvertures · dernière {{when}}",
+      "clicked": "Lien cliqué",
+      "aLink": "un lien",
+      "bounced": "Rejeté",
+      "complained": "Signalé comme spam",
+      "unsubscribed": "Désabonné"
+    },
+    "nothingYet": "Rien n’est encore enregistré pour cet e-mail.",
+    "notSetUpNote": "Cet e-mail n’est pas encore rédigé ni configuré pour l’envoi.",
+    "untrackedNote": "Cet e-mail est parti avant l’activation du suivi des e-mails, ou pendant qu’il est désactivé : il n’y a donc pas de données de distribution.",
+    "openOutside": "Ouverte depuis un lien. Cette carte n’est pas dans la liste ci-dessous (autre filtre, archivée ou plus bas).",
+    "timesNote": "Heures en {{zone}}. Enregistré par le service d’e-mail : les ouvertures et les clics peuvent venir de la protection de la vie privée ou d’analyseurs de liens ; ils ne prouvent donc pas qu’une personne l’a lu.",
+    "trackingOff": "Le suivi des e-mails est désactivé : aucune activité à afficher.",
+    "tile": {
+      "agreement": "Accord",
+      "onboarding": "Accueil",
+      "engagement": "Engagement"
+    },
+    "agreement": {
+      "accepted": "Accepté",
+      "update_required": "Mise à jour requise",
+      "pending": "En attente",
+      "unknown": "Vérification impossible"
+    },
+    "engagement": {
+      "failed": "Échec de remise",
+      "clicked": "Lien cliqué",
+      "opened": "Ouvert",
+      "delivered": "Délivré",
+      "sent": "Envoyé",
+      "none": "Pas encore envoyé"
+    },
+    "progress": "{{done}} sur {{total}}",
+    "tab": {
+      "profile": "Profil",
+      "emails": "Activité e-mail",
+      "agreements": "Accords"
+    },
+    "tabsLabel": "Détails de {{name}}",
+    "agreements": {
+      "latest": "Dernier accord",
+      "version": "Version",
+      "accepted": "Accepté",
+      "serverTime": "heure du serveur du site",
+      "words": "Case cochée",
+      "latestOnly": "Seule la dernière acceptation est conservée. Les précédentes ne le sont pas encore.",
+      "deviceTime": "Les heures des étapes de lecture viennent de l’appareil de la personne."
+    },
+    "portfolio": "Voir le portfolio",
+    "referredBy": "Parrainé par",
+    "referredByName": "Parrainé par {{name}}",
+    "referralUnknown": "Code de parrainage (non reconnu)",
+    "cameDirectly": "Venu directement",
+    "via": "via {{source}}",
+    "viaCampaign": "via {{source}} · campagne : {{campaign}}",
+    "signedUp": "Inscription",
+    "invited": "Invité",
+    "joined": "A rejoint",
+    "archivedOn": "Archivé",
+    "more": "Plus d’actions pour {{name}}",
+    "close": "Fermer la carte de {{name}}",
+    "viewRecord": "Voir la fiche complète",
+    "resend": "Renvoyer l’e-mail d’invitation",
+    "archive": "Archiver",
+    "unarchive": "Désarchiver",
+    "removeRequest": "Supprimer la demande…",
+    "removeWhy": "La carte de demande sera supprimée définitivement, avec sa photo et son historique d’e-mails.",
+    "cancel": "Annuler",
+    "resendAsk": "Renvoyer l’e-mail d’invitation à {{name}} ?",
+    "resendWhy_one": "{{count}} e-mail partira maintenant, avec le même lien d’accès.",
+    "resendWhy_other": "{{count}} e-mails partiront maintenant, avec le même lien d’accès.",
+    "resendYes_one": "Envoyer {{count}} e-mail",
+    "resendYes_other": "Envoyer {{count}} e-mails",
+    "done": {
+      "invited": "Invitation envoyée à {{name}}.",
+      "removed": "Supprimée.",
+      "archived": "Archivée.",
+      "unarchived": "De retour dans la liste.",
+      "resent": "E-mail d’invitation renvoyé à {{name}}."
+    },
+    "filters": "Filtrer les demandes",
+    "filter": {
+      "all": "Toutes",
+      "new": "Nouvelles",
+      "invited": "Invitées",
+      "joined": "Inscrites",
+      "attention": "À traiter",
+      "referred": "Parrainées",
+      "archived": "Archivées"
+    },
+    "search": "Chercher un nom ou un e-mail",
+    "view": "Affichage",
+    "viewAs": {
+      "compact": "Compact",
+      "cards": "Cartes"
+    },
+    "pick": "Choisir {{name}} pour l’invitation en lot",
+    "picked_one": "{{count}} choisie",
+    "picked_other": "{{count}} choisies",
+    "bulkBar": "Actions en lot",
+    "bulkInvite": "Inviter en lot",
+    "clearPicked": "Effacer",
+    "bulkTooMany": "Choisissez au plus {{max}} à la fois.",
+    "bulkAsk_one": "Inviter {{count}} personne ?",
+    "bulkAsk_other": "Inviter {{count}} personnes ?",
+    "bulkWhy_one": "{{count}} e-mail d’invitation partira maintenant, un par personne. Les demandes déjà inscrites ou archivées sont ignorées.",
+    "bulkWhy_other": "{{count}} e-mails d’invitation partiront maintenant, un par personne. Les demandes déjà inscrites ou archivées sont ignorées.",
+    "bulkYes_one": "Envoyer {{count}} invitation",
+    "bulkYes_other": "Envoyer {{count}} invitations",
+    "bulkDone": "Invitations envoyées : {{sent}}. Non envoyées : {{skipped}}.",
+    "empty": "Aucune demande ne correspond.",
+    "panelLabel": "Carte de {{name}}",
+    "showMore_one": "Afficher {{count}} de plus",
+    "showMore_other": "Afficher {{count}} de plus"
   }
 }

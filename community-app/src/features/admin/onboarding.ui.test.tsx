@@ -1,5 +1,5 @@
 /** Admin, Members, Onboarding (file 67): the public site's sign-up cards, an Invite button and a copyable invite link. */
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router';
@@ -202,11 +202,35 @@ describe('Onboarding sign-ups in Admin, Members', () => {
     await user.keyboard(' ');
     expect(within(row).queryByRole('region')).not.toBeInTheDocument();
 
-    // A mouse resting on an envelope shows its panel; leaving the row hides it.
+    // A pure disclosure: a mouse resting on an envelope opens nothing.
     const four = within(row).getByRole('button', { name: /^Email 4, How to earn your year/ });
     await user.hover(four);
+    expect(within(row).queryByRole('region')).not.toBeInTheDocument();
+    expect(four).toHaveAttribute('aria-expanded', 'false');
+    await user.unhover(four);
+
+    // Escape pressed outside the row (focus on another control on the page) is left alone: the panel stays and focus
+    // stays where it was. Escape from inside the panel closes it and puts focus back on the envelope.
+    await user.click(four);
+    const panel4 = within(row).getByRole('region', { name: '4 · How to earn your year' });
+    const elsewhere = within(section).getAllByRole('button').find((b) => !row.contains(b)) as HTMLElement;
+    elsewhere.focus();
+    await user.keyboard('{Escape}');
     expect(within(row).getByRole('region', { name: '4 · How to earn your year' })).toBeInTheDocument();
-    await user.unhover(row);
+    expect(elsewhere).toHaveFocus();
+    panel4.tabIndex = -1;
+    panel4.focus();
+    await user.keyboard('{Escape}');
+    expect(within(row).queryByRole('region')).not.toBeInTheDocument();
+    expect(four).toHaveFocus();
+
+    // Safari for Mac: a mouse click doesn't focus the button. Opened by a click that doesn't focus (fireEvent), the
+    // envelope takes focus itself, so Escape still closes the panel.
+    (document.activeElement as HTMLElement | null)?.blur();
+    fireEvent.click(four);
+    expect(within(row).getByRole('region', { name: '4 · How to earn your year' })).toBeInTheDocument();
+    expect(four).toHaveFocus();
+    await user.keyboard('{Escape}');
     expect(within(row).queryByRole('region')).not.toBeInTheDocument();
 
     // A click (or tap) keeps it open; colours on the other cards: delivered, opened, bounced.

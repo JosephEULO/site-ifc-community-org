@@ -99,9 +99,14 @@ describe('Legal policies module (built switched off, 2026-11-20)', () => {
     await user.click(box);
     await vi.waitFor(() => expect(box).toBeChecked(), W);
     await vi.waitFor(() => expect(screen.queryByText('Tick the box to accept the Terms of Service before you continue.')).not.toBeInTheDocument(), W);
-    await user.click(screen.getByRole('button', { name: /Create/ }));
+    // Click Create only once it can take the click: while busy the button reads "Creating…" (JoinPage.creating), so
+    // find it by its exact idle label (JoinPage.create), which waits out any busy spell from the attempts above. Then
+    // wait for the route change itself; if it never comes, say what the form showed instead of only the path.
+    const create = await screen.findByRole('button', { name: 'Create my account' }, SLOW);
+    await vi.waitFor(() => expect(create).toBeEnabled(), SLOW);
+    await user.click(create);
     // Making the preview account, recording the acceptance and the guided-setup redirect can take several seconds under a loaded CI runner.
-    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/welcome'), SLOW);
+    await vi.waitFor(() => expect(router.state.location.pathname, `still on /join; the form shows: ${document.body.querySelector('form')?.textContent?.slice(0, 300) ?? ''}`).toBe('/welcome'), SLOW);
     expect(pendingAcceptance()).toBeNull(); // the preview records it straight away
   });
 
@@ -123,7 +128,9 @@ describe('Legal policies module (built switched off, 2026-11-20)', () => {
     expect(screen.queryByText(/Accuracy requirement|Do not publish the sentence|Publish a current cookie/)).not.toBeInTheDocument();
     const list = screen.getByText(/^Account and application data:/).closest('ul');
     expect(list).not.toBeNull();
-    expect(within(list!).getAllByRole('listitem')).toHaveLength(7);
+    // Version 0.2 (Dec 18, 2026) added the Sign-up source line after Technical data.
+    expect(within(list!).getAllByRole('listitem')).toHaveLength(8);
+    expect(within(list!).getByText(/^Sign-up source:/)).toBeInTheDocument();
   });
 
   it('switched on: Settings links the deletion policy beside Delete my account', { timeout: 20000 }, async () => {

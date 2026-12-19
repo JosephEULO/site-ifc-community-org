@@ -12,3 +12,7 @@ __pycache__/
 
 # TypeScript build cache
 *.tsbuildinfo
+
+# Playwright output
+test-results
+playwright-report

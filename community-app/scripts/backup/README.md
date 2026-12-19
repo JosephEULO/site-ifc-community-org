@@ -27,7 +27,7 @@ Added on 2026-12-11 (owner-approved): every night at 07:37 UTC the workflow
 (`a583391c-4574-4c92-834f-be8beb5f3f9b`) with wrangler 4.165.0, gzips it and uploads it to the same
 private R2 bucket `ifc-db-backups` under `d1-staging/`, keeping 14 days. Each night makes one folder,
 `d1-staging/ifc-community-staging-YYYY-MM-DDTHHMMZ/`, holding `ifc-community-staging.sql.gz` and
-`SHA256SUMS`. The copy is downloaded again and its checksum checked before old folders are pruned.
+`SHA256SUMS`. Both objects are checked in R2 (head-object, size as uploaded), then downloaded again and their checksum checked before old folders are pruned; any aws or wrangler error, including a failed listing, fails the run (OPS-010).
 Only folders named like that, directly under `d1-staging/`, are ever deleted; `staging/` and `dev/`
 are never touched.
 

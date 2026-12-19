@@ -2,7 +2,7 @@
 import { supabase } from '../api/supabaseClient';
 import type { WriteResult } from '../profile/schema';
 import type { Viewer } from '../types';
-import type { InvitePreview, OnboardingSignup, SignupStatus, WhyJoining } from './types';
+import type { BulkInviteResult, InvitePreview, OnboardingSignup, SignupStatus, WhyJoining } from './types';
 
 interface Row {
   id: string; email: string; first_name: string; last_name: string; role: string; role_other: string | null; country: string;
@@ -58,3 +58,9 @@ export async function claimMyOnboardingSignup(_claimed: Viewer, invite: string):
 
 /** A card's photo (front_door_v2): only the Cloudflare data service has them. */
 export async function onboardingCardPhoto(_claimed: Viewer, _id: string): Promise<Blob | null> { return null; }
+
+/** admin_card_v2's actions run on the Cloudflare data service only; the Supabase backend refuses them plainly. */
+const NOT_HERE = 'This works on the Cloudflare data service only.';
+export async function archiveOnboardingSignup(_viewer: Viewer, _id: string, _archived: boolean): Promise<WriteResult<null>> { return { ok: false, errors: [NOT_HERE] }; }
+export async function resendOnboardingEmail(_viewer: Viewer, _id: string, _email: string): Promise<WriteResult<null>> { return { ok: false, errors: [NOT_HERE] }; }
+export async function bulkInviteOnboarding(_viewer: Viewer, _ids: string[]): Promise<WriteResult<BulkInviteResult>> { return { ok: false, errors: [NOT_HERE] }; }

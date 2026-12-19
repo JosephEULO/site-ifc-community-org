@@ -1,38 +1,87 @@
 {
   "names": {
-    "conduct": "Código de Conducta"
+    "conduct": "The Collective Kindness Code",
+    "cardTitleTop": "The Collective",
+    "cardTitleBottom": "Kindness Code"
   },
   "Gate": {
     "checking": "Revisando tus pasos de bienvenida"
   },
   "Agree": {
-    "eyebrow": "Bienvenido a la comunidad",
-    "title": "Antes de empezar",
+    "heading": "Bienvenido a la comunidad. Antes de empezar.",
     "intro": "Así es como nos cuidamos unos a otros, en el set y en línea. Léelo, marca la casilla y acepta.",
-    "checkbox": "He leído el Código de Conducta y acepto cumplirlo",
-    "tickFirst": "Marca la casilla para aceptar el Código de Conducta.",
+    "note": "Aceptar el Kindness Code es obligatorio para ser miembro. Si no es para ti, no pasa nada, y te deseamos mucho éxito con tu trabajo.",
+    "checkbox": "He leído The Collective Kindness Code y acepto cumplirlo.",
+    "tickFirst": "Marca la casilla para aceptar el Kindness Code.",
     "agree": "Acepto",
     "saving": "Guardando…",
-    "versionNote": "Código de Conducta, versión {{version}}. Si cambia, te pediremos que aceptes la nueva versión."
+    "versionNote": "Kindness Code, versión {{version}}. Si cambia, te pediremos que aceptes la nueva versión."
+  },
+  "Card": {
+    "eyebrow": "Cómo nos cuidamos unos a otros",
+    "subtitle": "Código de Conducta para miembros del Indie Film Collective",
+    "where": "Para todos los lugares donde nos reunimos como comunidad: en línea, en mensajes, en eventos y en el set.",
+    "valuesTitle": "Lo que defendemos",
+    "values": {
+      "kindness": {
+        "name": "Amabilidad",
+        "text": "Aquí todos son primero una persona y después un crédito."
+      },
+      "collaboration": {
+        "name": "Colaboración",
+        "text": "Impulsamos el trabajo de los demás, porque tu éxito es nuestro éxito."
+      },
+      "fairness": {
+        "name": "Equidad",
+        "text": "Acuerdos claros, créditos honestos, y cada persona cobra lo que se le prometió."
+      },
+      "honesty": {
+        "name": "Honestidad emocional",
+        "text": "El trabajo creativo es personal, así que damos nuestras opiniones con cuidado y las recibimos con elegancia."
+      }
+    },
+    "doTitle": "Lo que hacemos",
+    "dontTitle": "Lo que no hacemos",
+    "do": {
+      "kindness": "Empezar y terminar cada interacción con amabilidad.",
+      "respect": "Respetar a cada miembro, sea cual sea su experiencia u origen.",
+      "feedback": "Dar comentarios honestos y amables sobre el trabajo, no sobre la persona.",
+      "credit": "Dar crédito a las personas, siempre.",
+      "writing": "Poner por escrito el pago, los créditos y el uso del material antes del rodaje.",
+      "safety": "Mantener los sets seguros y llegar cuando decimos que llegaremos."
+    },
+    "dont": {
+      "rudeness": "Tratar a nadie con grosería o desprecio.",
+      "harass": "Acosar, intimidar, amenazar o discriminar.",
+      "share": "Compartir el trabajo o la información privada de nadie sin permiso.",
+      "promise": "Prometer pagos o créditos que no vamos a dar.",
+      "scams": "Publicar estafas, cuentas falsas o convocatorias que pidan pagar a los miembros.",
+      "pressure": "Presionar a nadie para hacer trabajo íntimo o inseguro."
+    },
+    "calloutLead": "Todos los miembros aceptan este Código",
+    "calloutAnd": "y",
+    "calloutLookOut": "nos cuidamos unos a otros.",
+    "calloutBody": "Si ves que alguien recibe malos tratos, dilo o repórtalo, en privado si lo prefieres. Una persona real lee cada reporte, y nadie es castigado jamás por reportar de buena fe.",
+    "fullCode": "Leer el Código completo"
   },
   "Page": {
     "eyebrow": "Comunidad",
-    "notYetTitle": "El Código de Conducta aún no está publicado",
+    "subtitle": "El Código de Conducta del Indie Film Collective",
+    "notYetTitle": "The Collective Kindness Code aún no está publicado",
     "notYetBody": "Estará aquí pronto.",
     "backHome": "Volver al inicio",
-    "offNote": "Aún no publicado: solo tú puedes ver esta página mientras el interruptor del Código de Conducta está apagado.",
-    "questions": "¿Preguntas sobre el Código de Conducta?",
+    "offNote": "Aún no publicado: solo tú puedes ver esta página mientras el interruptor del Kindness Code está apagado.",
+    "questions": "¿Preguntas sobre el Kindness Code?",
     "help": "Obtener ayuda",
     "version": "versión {{version}}"
   },
   "Funnel": {
     "title": "Flujo de bienvenida",
     "intro": "Hasta dónde han llegado los miembros en los pasos de bienvenida. Solo cifras, nunca nombres. No se cuentan las cuentas de IA ni las eliminadas.",
-    "off": "El interruptor del Código de Conducta está apagado, así que ahora no se pide a nadie que lo acepte.",
     "stepsLabel": "Pasos de bienvenida",
     "steps": {
       "signedUp": "Se registraron",
-      "agreedCurrent": "Aceptaron el Código de Conducta",
+      "agreedCurrent": "Aceptaron el Kindness Code",
       "completedProfile": "Completaron su perfil",
       "finishedTour": "Terminaron el recorrido"
     },

@@ -6,7 +6,7 @@
 // viewing the site as a member level is a member here. A missing switch row means on (moduleOn), so defaults don't change.
 import { moduleOn, gateOf, gateOpen } from './modules.js';
 import { json } from './http.js';
-import { isKitModule, kitModuleOn } from './entitlements.js';
+import { isKitModule, kitModuleOn, switchRowExists } from './entitlements.js';
 
 /** One literal read per switch, so the module-catalog test can see each one is read. */
 const SWITCHES = {
@@ -52,13 +52,21 @@ const isTeam = (actor) => actor.signedIn && (actor.role === 'moderator' || actor
 /** The 404 to send when the route's module is switched off for this person, or null to carry on. */
 export async function moduleOffResponse(env, route, actor) {
   // Kit modules (modules/<id>/, KIT-001): a missing switch row reads OFF, and the parent must be on too. Only their own
-  // routes come here, so the existing routes make no extra query.
+  // routes come here, so the existing routes make no extra query. With no row at all the module is closed for everyone,
+  // the team too, as for SEEDED_OFF: its tables may not exist yet, so no handler may run. The team passes once the row exists.
   if (isKitModule(route.module)) {
+    if (!(await switchRowExists(env, route.module))) return json({ error: 'module_off', errors: [GATE_WORDS] }, 404);
     if (isTeam(actor) || (await kitModuleOn(env, route.module))) return null;
     return json({ error: 'module_off', errors: [GATE_WORDS] }, 404);
   }
   const check = SWITCHES[route.module];
   const key = `${route.method} ${route.path}`;
+  // A module seeded off by a migration numbered 0053 or later, with no switch row at all: the Worker is newer than the database
+  // (deployed before the migration that seeds the row and makes its tables). Closed for everyone, the team too, so no
+  // handler reads a table that isn't there yet. Once the row exists (even off) the module's own rules apply as before.
+  if (SEEDED_OFF.has(route.module) && !(await switchRowExists(env, route.module))) {
+    return json({ error: 'module_off', errors: [GATE_WORDS] }, 404);
+  }
   // Nested switches: a feature's routes (Member location, Engagement Tracker...) close while the module it folds under is
   // off, for everyone but the team, whatever the feature's own switch says. Its own setting is kept for when the gate opens.
   if (!check && gateOf(route.module) && !isTeam(actor) && !(await gateOpen(env, route.module))) {
@@ -73,6 +81,11 @@ export async function moduleOffResponse(env, route, actor) {
   const words = CASTING_OR_JOBS.has(route.path) ? SHARED_WORDS : WORDS[route.module];
   return json({ error: 'module_off', errors: [words] }, 404);
 }
+
+/** Off-to-start modules whose migration (numbered 0053 or later) seeds the switch row and adds their tables or columns. */
+export const SEEDED_OFF = new Set(['code_of_conduct', 'profile_required', 'bug_report_v2', 'feature_suggestions', 'beta_builder_scorecard',
+  'guided_tour', 'link_hints', 'account_hibernation', 'beta_points', 'collective_plus', 'invite_only_join', 'front_door_v2', 'email_tracking', 'admin_card_v2',
+  'group_production', 'group_learning']);
 
 /** The modules this file gates (for tests). */
 export const GATED_MODULES = Object.keys(SWITCHES);

@@ -1,8 +1,18 @@
 import type { IconName } from '@/core/modules/registry';
 
-type Name = IconName | 'play' | 'chevron' | 'search' | 'plus' | 'lock' | 'globe' | 'users' | 'spark' | 'comment' | 'applause' | 'heart' | 'insight' | 'cc' | 'arrow' | 'gear' | 'sun' | 'moon' | 'monitor' | 'film' | 'mic' | 'speaker' | 'link' | 'list' | 'listOrdered' | 'quote' | 'image' | 'bell' | 'more' | 'pin' | 'clapper' | 'calendar' | 'camera' | 'bulb' | 'scissors' | 'palette' | 'stunt' | 'dance' | 'walkie' | 'brush' | 'hanger' | 'clipboard' | 'pen' | 'creator' | 'dollar' | 'script' | 'podium' | 'cube' | 'roomsDoor' | 'trash';
+type Name = IconName | 'play' | 'chevron' | 'search' | 'plus' | 'lock' | 'globe' | 'users' | 'spark' | 'comment' | 'applause' | 'heart' | 'insight' | 'cc' | 'arrow' | 'gear' | 'sun' | 'moon' | 'monitor' | 'film' | 'mic' | 'speaker' | 'link' | 'list' | 'listOrdered' | 'quote' | 'image' | 'bell' | 'more' | 'pin' | 'clapper' | 'calendar' | 'camera' | 'bulb' | 'scissors' | 'palette' | 'stunt' | 'dance' | 'walkie' | 'brush' | 'hanger' | 'clipboard' | 'pen' | 'creator' | 'dollar' | 'script' | 'podium' | 'cube' | 'roomsDoor' | 'trash' | 'envelope' | 'envelopeCheck' | 'envelopeOpen' | 'clock' | 'send' | 'cursorClick' | 'warning' | 'check' | 'archive';
 
 const paths: Record<Name, string> = {
+  // Email status indicators (admin_card_v2; the owner's status table, Dec 18, 2026).
+  envelope: 'M3.5 6h17v12h-17zM3.5 6.5l8.5 6.5 8.5-6.5',
+  envelopeCheck: 'M20.5 12.5V6h-17v12h9M3.5 6.5l8.5 6.5 8.5-6.5M15.5 18l2 2 3.5-4',
+  envelopeOpen: 'M3.5 10v10h17V10L12 4zM3.5 10l8.5 6 8.5-6',
+  clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 7v5l-2.5 2.5',
+  send: 'M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z',
+  cursorClick: 'M10 10l10 4-4.2 1.8L14 20zM4.5 4.5 6.5 6.5M9 3v2.5M3 9h2.5M6 12.5l-1.8 1.8',
+  warning: 'M12 3.5 2.5 20h19zM12 10v4.5M12 17.5h.01',
+  check: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM8 12.3l2.7 2.7L16 9.7',
+  archive: 'M3.5 4.5h17v4h-17zM5 8.5V19.5h14V8.5M10 12.5h4',
   // Delete (delete_notifications_messages): a bin with a lid.
   trash: 'M4 7h16M9 7V4.5h6V7M6 7l1 13h10l1-13M10 11v6M14 11v6',
   // Rooms: a dressing-room door with a star (Joey picked C, 2026-11-28), behind the film_icons switch.

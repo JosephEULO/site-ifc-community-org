@@ -5,7 +5,7 @@ Effective date: November 20, 2026
 Last updated: November 20, 2026
 Operator: Indie Film Collective, a New Jersey nonprofit corporation
 Website: theindiefilmcollective.org and its subdomains, including community.theindiefilmcollective.org
-Contact: support@theindiefilmcollective.org, 333 Park Ave S., New York, NY 10010
+Contact: support@theindiefilmcollective.org, 668 N. Broad St, Studio A-7, Elizabeth, NJ 07208
 
 <!-- Team note, hidden from the public page: > **Review note:** This is a proposed operational and legal policy, not a statement that every described feature is currently implemented. Confirm the site’s actual functionality, fees, eligibility rules, and data flows, then obtain qualified legal review before publication. -->
 
@@ -73,7 +73,7 @@ New Jersey law is intended to govern these Terms, subject to mandatory laws that
 
 The Collective may revise these Terms prospectively. Material changes will be communicated with reasonable notice where required. The posted version will show its effective date and revision history.
 
-For questions or complaints: support@theindiefilmcollective.org, 333 Park Ave S., New York, NY 10010.
+For questions or complaints: support@theindiefilmcollective.org, 668 N. Broad St, Studio A-7, Elizabeth, NJ 07208.
 
 ────────
 

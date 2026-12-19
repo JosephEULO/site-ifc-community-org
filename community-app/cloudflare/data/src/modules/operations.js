@@ -21,6 +21,7 @@ import { forgetGuideChatsStatements } from './guides.js';
 import { forgetEngagementStatements } from './engagement.js';
 import { forgetChapterStatements } from './chapters.js';
 import { forgetCrewStatements } from './crews.js';
+import { emailEventsExist, forgetEmailEventsStatement } from './emailTracking.js';
 import { json, readJson, nowIso, HttpError } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { sha256Hex } from '../actor.js';
@@ -168,11 +169,18 @@ const translationsOf = (env, kind, idsSql, ...binds) =>
  * comments and memberships go, the profile becomes "Deleted member", the handle is held for 90 days, and sign-in ends.
  */
 async function eraseStatements(env, target) {
-  const p = await env.DB.prepare('select handle, deleted_at from profiles where id = ?1').bind(target).first();
+  const p = await env.DB.prepare('select handle, email, deleted_at from profiles where id = ?1').bind(target).first();
   if (!p || p.deleted_at) return [];
   const del = (table, col = 'profile_id') => env.DB.prepare(`delete from ${table} where ${col} = ?1`).bind(target);
   const now = nowIso();
+  // email_tracking: the account's and its card's email events, as members.js deleteAccount does (whatever the switch;
+  // only once migration 0063 made the table). The card's first, before the card itself goes below.
+  const mail = (await emailEventsExist(env)) ? [
+    env.DB.prepare('delete from email_events where email in (select lower(email) from onboarding_signups where profile_id = ?1)').bind(target),
+    forgetEmailEventsStatement(env, p.email),
+  ] : [];
   return [
+    ...mail,
     translationsOf(env, 'comment', 'select c.id from comments c join posts x on x.id = c.post_id where x.author_id = ?1', target),
     translationsOf(env, 'post', 'select id from posts where author_id = ?1', target),
     translationsOf(env, 'comment', 'select id from comments where author_id = ?1', target),

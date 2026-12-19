@@ -7,6 +7,9 @@ import * as live from './supabaseOnboarding';
 
 export * from './types';
 export { cardPlace } from './place';
+export * from './sequences';
+export * from './emailStatus';
+export * from './summary';
 const api = chooseBackend(mock as typeof mock, live as unknown as typeof mock, cf as Partial<typeof mock>);
 
 export const listOnboardingSignups = api.listOnboardingSignups;
@@ -17,5 +20,8 @@ export const onboardingInvitePreview = api.onboardingInvitePreview;
 export const claimMyOnboardingSignup = api.claimMyOnboardingSignup;
 export const onboardingCardPhoto = api.onboardingCardPhoto;
 export const resetDemoOnboarding = api.resetDemoOnboarding;
+export const archiveOnboardingSignup = api.archiveOnboardingSignup;
+export const resendOnboardingEmail = api.resendOnboardingEmail;
+export const bulkInviteOnboarding = api.bulkInviteOnboarding;
 /** True in the preview, where inviting sends nothing. */
 export const ONBOARDING_IS_DEMO = BACKEND === 'mock';

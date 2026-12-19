@@ -45,7 +45,20 @@ export interface OnboardingSignup {
    */
   member?: CardMember | null;
   emails?: Partial<Record<SeriesEmail, SeriesEmailEvents>>;
+  /** admin_card_v2: when the Super Admin archived the card (null: not archived). Sent only while the switch is on. */
+  archivedAt?: string | null;
+  /** admin_card_v2: who referred the person (never the raw code); null when they came directly. */
+  referral?: CardReferral | null;
+  /** admin_card_v2: the channel they came from (the website's utm_source / ?src=), when known. */
+  source?: CardSource | null;
 }
+
+/** admin_card_v2: a card's code resolved to the member whose live link it is, or a code nothing answers to. */
+export type CardReferral = { status: 'referred'; profile: CardMember } | { status: 'unrecognised' };
+/** admin_card_v2: a short channel slug (instagram, festival-qr, newsletter) and an optional campaign. */
+export interface CardSource { source: string; campaign: string | null }
+/** What Bulk invite did: the cards sent, those that failed, and those skipped (joined, archived, or after Brevo's limit). */
+export interface BulkInviteResult { sent: string[]; failed: string[]; skipped: string[] }
 
 /** A joined member's public card, as the avatar needs it. */
 export interface CardMember { id: string; handle: string; displayName: string; avatar: MockStill }

@@ -4,6 +4,8 @@ export function createRouter(routes) {
     if (typeof r.allow !== 'function') throw new Error(`Route ${r.method} ${r.path} has no access rule`);
     if (!r.module) throw new Error(`Route ${r.method} ${r.path} has no module`);
     if (typeof r.handler !== 'function') throw new Error(`Route ${r.method} ${r.path} has no handler`);
+    // Parameter names are lowercase (a-z and _): anything else would be read as literal text and the route never match.
+    if (/:(?![a-z_]+(?:\/|$))/.test(r.path)) throw new Error(`Route ${r.method} ${r.path} has a parameter name that isn't lowercase`);
   }
   const compiled = routes.map((r) => ({
     ...r,
