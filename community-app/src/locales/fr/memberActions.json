@@ -1,0 +1,174 @@
+{
+  "cancel": "Annuler",
+  "aiModerator": "Modérateur IA",
+  "staff": "L’équipe",
+  "menu": {
+    "more": "Plus d’actions pour {{name}}",
+    "hibernate": "Mettre en veille",
+    "wake": "Réveiller",
+    "suspend": "Suspendre…",
+    "lift": "Lever la suspension",
+    "delete": "Supprimer le membre…"
+  },
+  "status": {
+    "hibernated": "En veille",
+    "suspended": "Suspendu (niveau {{level}})"
+  },
+  "hibernate": {
+    "title": "Mettre {{name}} en veille ?",
+    "body": "Le membre est masqué de tout le site de la communauté et déconnecté. Rien n’est supprimé. Se reconnecter, ou Réveiller, rétablit tout.",
+    "yes": "Mettre en veille"
+  },
+  "wake": {
+    "title": "Réveiller {{name}} ?",
+    "body": "Le membre réapparaît sur le site de la communauté, avec tout ce qu’il a créé.",
+    "yes": "Réveiller"
+  },
+  "lift": {
+    "title": "Lever la suspension de {{name}} ?",
+    "body": "Le membre peut se reconnecter et réapparaît sur le site de la communauté, avec tout ce qu’il a créé.",
+    "yes": "Lever la suspension"
+  },
+  "suspend": {
+    "title": "Suspendre {{name}} ?",
+    "body": "Choisissez un niveau et un motif. Chaque sanction est inscrite à son dossier et l’équipe est prévenue.",
+    "secondAdmin": "Ce membre est Super Admin : une seconde Super Admin doit confirmer avant que la sanction s’applique.",
+    "level": "Niveau",
+    "reason": "Motif",
+    "note": "Note (facultative)",
+    "noteRequired": "Note (obligatoire pour Autre)",
+    "yes1": "Envoyer un rappel",
+    "yes2": "Avertir",
+    "yes3": "Suspendre",
+    "yes4": "Mettre en attente"
+  },
+  "levels": {
+    "1": {
+      "name": "Rappel",
+      "short": "Un rappel. Pas une sanction.",
+      "long": "Un rappel bienveillant du Code de bienveillance. Il n’est pas inscrit comme sanction."
+    },
+    "2": {
+      "name": "Avertissement formel",
+      "short": "Inscrit. Reste visible.",
+      "long": "Un avertissement formel, inscrit au dossier du membre. Il reste visible et peut se connecter."
+    },
+    "3": {
+      "name": "Suspension temporaire",
+      "short": "7 jours, 30 en récidive.",
+      "long": "Masqué de la communauté et sans connexion pendant {{first}} jours, {{repeat}} jours en cas de récidive. Elle se lève d’elle-même."
+    },
+    "4": {
+      "name": "Mise en attente immédiate",
+      "short": "En attente d’examen.",
+      "long": "Masqué aussitôt et sans connexion pendant qu’une personne examine le cas. Pour les menaces, l’inconduite sexuelle, les pressions pour travailler dangereusement et les propos haineux."
+    },
+    "5": {
+      "name": "Exclusion",
+      "short": "Supprimer.",
+      "long": "Le compte et tout ce qu’il a créé sont supprimés. Les crédits sur les projets d’autres personnes gardent seulement le nom. C’est irréversible."
+    }
+  },
+  "reasons": {
+    "kindness_code": "Infraction au Code de bienveillance",
+    "under_review": "En cours d’examen",
+    "threats": "Menaces",
+    "sexual_misconduct": "Inconduite sexuelle",
+    "unsafe_work_pressure": "Pressions pour travailler dangereusement",
+    "hate_speech": "Propos haineux",
+    "other": "Autre"
+  },
+  "delete": {
+    "title": "Supprimer {{name}} ?",
+    "body": "C’est définitif et irréversible.",
+    "goes": "Son profil, ses publications, commentaires, messages envoyés, réactions, abonnements, fichiers et participations à Rough Cuts sont supprimés, avec sa carte d’inscription et sa photo.",
+    "credits": "Les crédits sur les projets d’autres personnes gardent seulement son nom, en texte simple.",
+    "kept": "Seule une ligne d’audit avec des identifiants et des totaux est conservée.",
+    "next": "Continuer",
+    "confirmTitle": "Saisir pour confirmer",
+    "typeIt": "Saisissez {{name}} ou DELETE pour supprimer ce membre.",
+    "typeLabel": "Nom ou DELETE",
+    "yes": "Supprimer définitivement"
+  },
+  "done": {
+    "hibernated": "{{name}} est en veille.",
+    "woken": "{{name}} est de retour.",
+    "lifted": "La suspension de {{name}} est levée.",
+    "deleted": "{{name}} a été supprimé.",
+    "pendingConfirm": "En attente de la confirmation d’une seconde Super Admin.",
+    "level1": "Rappel envoyé à {{name}}.",
+    "level2": "{{name}} a été averti.",
+    "level3": "{{name}} est suspendu.",
+    "level4": "{{name}} est en attente d’examen."
+  },
+  "guidelines": {
+    "levelN": "Niveau {{n}}"
+  },
+  "staffGuide": {
+    "title": "Guide de modération de l’équipe",
+    "intro": "Comment les sanctions sont décidées et examinées. Chaque sanction exige un motif enregistré et est inscrite au dossier du membre. Les membres lisent la version simple sur la page Règles de la communauté.",
+    "aiDecidesTitle": "Comment décide le Modérateur IA",
+    "aiDecides": "Le Modérateur IA toujours actif applique lui-même un rappel ou un avertissement formel, et une mise en attente immédiate de {{days}} jours pour des menaces, une inconduite sexuelle, des pressions pour travailler dangereusement ou des propos haineux. Le reste (une suspension temporaire, une suspension de 30 jours, une attente plus longue ou une exclusion), et toute sanction visant l’équipe, il ne fait que le proposer. Chaque action de l’IA est inscrite avec l’acteur « Modérateur IA » et son motif.",
+    "confirmTitle": "Quand une personne doit confirmer",
+    "confirm": "Les propositions de l’IA attendent ci-dessous qu’une Super Admin les confirme ou les rejette. Suspendre une Super Admin attend une seconde Super Admin. L’exclusion demande toujours de saisir le nom du membre, ou DELETE, pour confirmer.",
+    "appealsReviewTitle": "Comment examiner un appel",
+    "appealsReview": "Un membre peut faire appel dans les {{appeal}} jours. La personne qui décide ne peut pas être celle qui a appliqué la sanction ; une sanction de l’IA passe toujours par une personne. Lisez le motif, le message du membre et son dossier, puis maintenez ou annulez. Annuler lève la suspension aussitôt.",
+    "noticesTitle": "Avis à l’équipe",
+    "notices": "Chaque modérateur actif et chaque Super Admin est prévenu dans l’app de chaque sanction, quelle que soit la personne qui l’a appliquée. Les membres ne reçoivent un e-mail qu’une fois le texte approuvé par la propriétaire.",
+    "emailsTitle": "E-mails aux membres",
+    "emails": "Les e-mails de mise en veille, de suspension et de suppression sont des brouillons tant que la propriétaire ne les a pas approuvés. Un test est envoyé à vous seule.",
+    "publicPage": "Ouvrir la page publique Règles de la communauté"
+  },
+  "emails": {
+    "title": "E-mails aux membres",
+    "member_hibernated": "Mise en veille",
+    "member_suspended": "Suspension ou mise en attente",
+    "member_deleted": "Suppression",
+    "approved": "approuvé",
+    "draft": "brouillon, non envoyé",
+    "test": "M’envoyer un test"
+  },
+  "queue": {
+    "title": "En attente d’une personne",
+    "none": "Rien en attente.",
+    "proposed": "{{by}} a proposé {{level}} pour {{name}} ({{reason}}).",
+    "pending": "{{level}} pour {{name}} ({{reason}}) attend une seconde Super Admin.",
+    "confirm": "Confirmer",
+    "reject": "Rejeter"
+  },
+  "appeals": {
+    "title": "Appels ouverts",
+    "none": "Aucun appel ouvert.",
+    "row": "{{name}} a fait appel : {{level}}.",
+    "uphold": "Maintenir",
+    "overturn": "Annuler la sanction"
+  },
+  "notice": {
+    "title": "Votre compte est suspendu",
+    "reason": "Motif : {{reason}}.",
+    "until": "La suspension prend fin le {{date}}.",
+    "review": "Il est en attente pendant qu’une personne de l’équipe l’examine.",
+    "appeal": "Vous pouvez faire appel dans les {{days}} jours. Une personne qui n’a pas pris la décision l’examinera.",
+    "support": "Contacter le support"
+  },
+  "standards": {
+    "eyebrow": "Le Collectif",
+    "title": "Règles de la communauté",
+    "intro": "Ce qui se passe quand quelqu’un enfreint le Code de bienveillance, en termes simples. Nous commençons par le plus léger et n’allons plus loin que si c’est nécessaire.",
+    "levelsTitle": "Les cinq niveaux",
+    "seriousTitle": "Cas graves",
+    "serious": "Les menaces, l’inconduite sexuelle, les pressions pour travailler dangereusement et les propos haineux peuvent mener directement à une mise en attente immédiate pendant qu’une personne examine ce qui s’est passé.",
+    "aiTitle": "Le Modérateur IA",
+    "ai": "Un Modérateur IA veille sur la communauté jour et nuit. Seul, il peut uniquement envoyer un rappel, donner un avertissement formel ou mettre un compte en attente jusqu’à {{days}} jours dans les cas graves. Une personne décide toujours du reste, et l’équipe est prévenue à chaque fois.",
+    "appealsTitle": "Appels",
+    "appeals": "Vous pouvez faire appel de toute sanction dans les {{days}} jours. Une personne de notre équipe l’examine, et ce ne sera pas celle qui a pris la décision.",
+    "readCode": "Lire le Code de bienveillance"
+  },
+  "appealPage": {
+    "title": "Faire appel d’une suspension",
+    "intro": "Dites-nous pourquoi vous pensez que cette décision est une erreur. Vous pouvez faire appel dans les {{days}} jours, et une personne qui n’a pas pris la décision l’examinera.",
+    "why": "Votre appel",
+    "send": "Envoyer l’appel",
+    "sent": "Merci. Votre appel a été envoyé, et une personne de notre équipe l’examinera."
+  }
+}

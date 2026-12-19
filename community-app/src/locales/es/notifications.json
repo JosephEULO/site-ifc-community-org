@@ -117,6 +117,12 @@
     "builderRewardDeclined": "Esta vez no se aprobó tu tiempo de membresía gratis.",
     "hibernationWarning_one": "Tu cuenta se ocultará en {{count}} día si no inicias sesión. No se borra nada.",
     "hibernationWarning_other": "Tu cuenta se ocultará en {{count}} días si no inicias sesión. No se borra nada.",
-    "hibernationWarning_many": "Tu cuenta se ocultará en {{count}} días si no inicias sesión. No se borra nada."
+    "hibernationWarning_many": "Tu cuenta se ocultará en {{count}} días si no inicias sesión. No se borra nada.",
+    "memberSanctioned": "Se sancionó a un miembro (nivel {{level}}). Abre su tarjeta para revisarlo.",
+    "sanctionProposed": "El Moderador IA propuso una sanción de nivel {{level}}. Una persona debe confirmarla o rechazarla.",
+    "sanctionNeedsConfirm": "La suspensión de una Super Admin espera que otra Super Admin la confirme.",
+    "sanctionAppeal": "Un miembro apeló una sanción. Decide alguien distinto de quien la aplicó.",
+    "moderationReminder": "Un recordatorio del equipo: respeta el Código de Amabilidad.",
+    "moderationWarning": "Recibiste una advertencia formal del equipo. Puedes apelarla en un plazo de 14 días."
   }
 }

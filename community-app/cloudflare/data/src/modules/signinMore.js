@@ -1,6 +1,7 @@
 // More ways to sign in (Joey, Nov 27, 2026): passkeys and Sign in with Apple. Each is its own module with its own switch
 // (signin_passkeys, signin_apple). Both start off, and unlike most switches a missing row reads as off here, so neither
 // opens by accident. The emailed code to the member's own address always stays as the way back in.
+import { signInGate, SuspendedError, suspendedFragment } from './memberActions.js';
 import { anyone, member } from '../policies.js';
 import { json, readJson, HttpError } from '../http.js';
 import { keyedHash, randomToken } from '../auth/crypto.js';
@@ -163,6 +164,11 @@ async function signInFinish({ env, request }) {
     return json({ result: 'refused' }, 400);
   }
   const profileId = out.passkey.profile_id;
+  // member_actions: a suspended member gets the suspension notice; one it hibernated wakes (memberActions.js).
+  try { await signInGate(env, profileId); } catch (e) {
+    if (e instanceof SuspendedError) return json({ result: 'account_suspended', reason: e.reason, until: e.until }, 403);
+    throw e;
+  }
   const state = await env.DB.prepare('select trashed_at, deleted_at, is_ai, is_demo from profiles where id = ?1').bind(profileId).first();
   if (!state || state.deleted_at || state.trashed_at || state.is_ai === 1 || state.is_demo === 1) return json({ result: 'account_paused' }, 403);
   await env.DB.batch([
@@ -284,6 +290,7 @@ async function appleCallback({ env, request }) {
       mayCreate: joinIntent(st.redirect_to) });
     return back('ifc_handoff=' + (await createHandoff(env, profileId, isNew)));
   } catch (e) {
+    if (e instanceof SuspendedError) return back(suspendedFragment(e));
     if (e instanceof HttpError && ['join_closed', 'account_paused', 'email_in_use', 'no_account'].includes(e.code)) return back('ifc_error=' + e.code);
     throw e;
   }

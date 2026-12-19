@@ -25,7 +25,8 @@
       "engagement": "Engagement",
       "welcome": "Welcome flow",
       "builders": "Beta Builders",
-      "hibernation": "Hibernation"
+      "hibernation": "Hibernation",
+      "moderation": "Moderation"
     },
     "adminsOnly": "Admins only",
     "adminsOnlyBody": "This area is for the community super-admin.",
@@ -906,6 +907,10 @@
     "account_hibernation": {
       "label": "Hibernate inactive accounts",
       "description": "Members with no activity for 60 days are hibernated: hidden from the directory, people search, profile pages and Top Builders for everyone but staff. Nothing is deleted. Each member is told by a notification and an email 7 days before, and nobody is hibernated without that warning. Signing in again wakes the account at once. Moderators and the Super Admin are never hibernated. Admin, Hibernation shows counts and lets the Super Admin exempt or wake a member (audited). Starts off."
+    },
+    "member_actions": {
+      "label": "Member actions",
+      "description": "Super Admin actions on a member, from Admin, Members: Hibernate, Suspend (a reminder, a formal warning, a timed suspension of 7 days, 30 on a repeat, or an immediate hold pending review) and Delete. Hibernated and suspended members are hidden from the whole community site and suspended members can’t sign in; Wake or Lift brings everything back. Delete removes the member and everything they made, keeping only their name on credits on other people’s projects. The always-on AI Moderator can give reminders, warnings and a 7-day hold, and proposes anything heavier for a person to confirm. Every sanction notifies staff in the app and is logged on the member’s record. Starts off."
     }
   },
   "spaceModules": {

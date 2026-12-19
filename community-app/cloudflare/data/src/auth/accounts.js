@@ -1,4 +1,5 @@
 // Accounts, sessions, hand-offs, request limits and the code email.
+import { signInGate } from '../modules/memberActions.js';
 import { isAllowedOrigin } from '../origins.js';
 import { sha256Hex } from '../actor.js';
 import { randomToken, keyedHash } from './crypto.js';
@@ -100,6 +101,8 @@ export async function signInProven(env, { provider, subject, email, name, matchB
     await env.DB.prepare('insert or ignore into auth_identities (provider, subject, profile_id, email) values (?1, ?2, ?3, ?4)')
       .bind(provider, subject, profileId, email).run();
   }
+  // member_actions: a suspended member gets the suspension notice; one it hibernated wakes (memberActions.js).
+  await signInGate(env, profileId);
   // A member the Super Admin put in the trash can't sign in until they're restored.
   const state = await env.DB.prepare('select trashed_at, is_ai, is_demo from profiles where id = ?1').bind(profileId).first();
   if (state?.trashed_at || state?.is_ai === 1 || state?.is_demo === 1) throw new HttpError(403, 'account_paused');

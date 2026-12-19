@@ -168,7 +168,7 @@ const translationsOf = (env, kind, idsSql, ...binds) =>
  * private.erase_account, as members.js's deleteAccount writes it on D1 (without its audit line): the member's posts,
  * comments and memberships go, the profile becomes "Deleted member", the handle is held for 90 days, and sign-in ends.
  */
-async function eraseStatements(env, target) {
+export async function eraseStatements(env, target) {
   const p = await env.DB.prepare('select handle, email, deleted_at from profiles where id = ?1').bind(target).first();
   if (!p || p.deleted_at) return [];
   const del = (table, col = 'profile_id') => env.DB.prepare(`delete from ${table} where ${col} = ?1`).bind(target);

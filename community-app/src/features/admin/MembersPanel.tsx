@@ -19,6 +19,8 @@ import { OnboardingSection } from './OnboardingSection';
 import { cancelMemberInvite, listMemberInvites, OPERATIONS_ARE_DEMO, resendMemberInvite, type MemberInviteRow } from '@/core/operations';
 import { longDate, tierLabel } from './adminFormat';
 import { Trans, useT } from '@/core/i18n';
+import { getMemberActionsBoard, memberActionsOn } from '@/core/memberActions';
+import { MemberActionsMenu, MemberStatusPill } from './members/MemberActionsMenu';
 
 /** An added member's email invite: where it stands, and Resend or Cancel while it's open. */
 function InviteLine({ invite, name }: { invite: MemberInviteRow; name: string }) {
@@ -149,6 +151,10 @@ export function MembersPanel() {
   const moderate = useAdminMutation(({ id, on }: { id: string; on: boolean }) => setModerator(viewer, id, on));
   const { data: invites } = useQuery({ queryKey: ['member-invites', account.id, version], queryFn: () => listMemberInvites(viewer) });
   const inviteOf = (id: string) => invites?.find((i) => i.memberId === id);
+  // Member actions (switch member_actions): each card's ⋯ menu, and a pill on hibernated or suspended members.
+  const actionsOn = memberActionsOn() && viewer.member?.platformRole === 'super_admin';
+  const { data: board } = useQuery({ queryKey: ['member-actions', account.id, version], queryFn: () => getMemberActionsBoard(viewer), enabled: actionsOn });
+  const statusOf = (id: string) => (actionsOn ? board?.statuses[id] : undefined);
   return (
     <section aria-labelledby="members-h" className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -168,6 +174,7 @@ export function MembersPanel() {
             const tools = (
               <div className="flex w-full flex-col items-center gap-1.5 text-center">
                 <div className="flex flex-wrap justify-center gap-1.5">
+                  <MemberStatusPill status={statusOf(m.id)} />
                   {m.platformRole === 'super_admin' && <Pill tone="tungsten">{t('MembersPanel.superAdmin')}</Pill>}
                   {m.platformRole === 'moderator' && <Pill tone="tungsten">{t('MembersPanel.moderator')}</Pill>}
                   <Pill>{tierLabel(tierFor(m.id).id)}</Pill>
@@ -182,7 +189,8 @@ export function MembersPanel() {
                     {m.platformRole === 'moderator' ? t('MembersPanel.removeMod') : t('MembersPanel.makeMod')}
                   </button>
                 )}
-                {m.platformRole !== 'super_admin' && <MoveToTrash kind="member" id={m.id} label={m.displayName} />}
+                {m.platformRole !== 'super_admin' && !statusOf(m.id) && <MoveToTrash kind="member" id={m.id} label={m.displayName} />}
+                {actionsOn && <MemberActionsMenu member={m} status={statusOf(m.id)} />}
               </div>
             );
             return {

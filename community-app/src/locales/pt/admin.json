@@ -25,7 +25,8 @@
       "engagement": "Engajamento",
       "welcome": "Fluxo de boas-vindas",
       "builders": "Beta Builders",
-      "hibernation": "Hibernação"
+      "hibernation": "Hibernação",
+      "moderation": "Moderação"
     },
     "adminsOnly": "Somente administradores",
     "adminsOnlyBody": "Esta área é para o superadministrador da comunidade.",
@@ -906,6 +907,10 @@
     "account_hibernation": {
       "label": "Hibernar contas inativas",
       "description": "Membros sem atividade por 60 dias entram em hibernação: ficam ocultos do diretório, da busca de pessoas, das páginas de perfil e do Top Builders para todos, exceto a equipe. Nada é apagado. Cada membro recebe uma notificação e um e-mail 7 dias antes, e ninguém hiberna sem esse aviso. Entrar de novo reativa a conta na hora. Moderadores e o Super Admin nunca hibernam. Admin, Hibernação mostra os totais e permite ao Super Admin isentar ou reativar um membro (registrado na auditoria). Começa desligado."
+    },
+    "member_actions": {
+      "label": "Ações sobre membros",
+      "description": "Ações da Super Admin sobre um membro, em Admin, Membros: hibernar, suspender (um lembrete, uma advertência formal, uma suspensão de 7 dias, 30 na reincidência, ou uma retenção imediata até a análise) e excluir. Membros hibernados e suspensos ficam ocultos em todo o site da comunidade e os suspensos não conseguem entrar; Despertar ou Retirar traz tudo de volta. Excluir apaga o membro e tudo o que ele criou, mantendo só o nome nos créditos de projetos de outras pessoas. O Moderador de IA sempre ativo pode dar lembretes, advertências e uma retenção de 7 dias, e propõe o que for mais grave para uma pessoa confirmar. Cada sanção avisa a equipe no app e fica registrada no histórico do membro. Começa desativado."
     }
   },
   "spaceModules": {

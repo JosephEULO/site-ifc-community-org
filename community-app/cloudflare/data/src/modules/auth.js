@@ -1,6 +1,7 @@
 // Sign-in and registration: an emailed six-digit code, Google or Facebook. No passwords.
 // Joining (the Join page only, after its Terms box) makes a plain member account (if the open_join switch is on); every other level or approval
 // (Lab, moderator, Super Admin) stays exactly as before: only an admin grants it.
+import { SuspendedError, suspendedFragment } from './memberActions.js';
 import { anyone, member } from '../policies.js';
 import { json, readJson, HttpError } from '../http.js';
 import { keyedHash, randomToken, sixDigitCode, pkceChallenge } from '../auth/crypto.js';
@@ -107,6 +108,7 @@ async function verifyEmail({ env, request }) {
   try {
     proven = await signInProven(env, { provider: 'email', subject: email, email, name, mayCreate: b.join === true });
   } catch (e) {
+    if (e instanceof SuspendedError) return json({ result: e.code, reason: e.reason, until: e.until }, 403);
     if (!(e instanceof HttpError && e.code === 'no_account')) throw e;
     // The same code stays usable on Join for the rest of its 10 minutes, so joining needs no second email.
     await env.DB.prepare('update email_codes set used_at = null where id = ?1 and used_at = ?2').bind(used.id, used.used_at).run();
@@ -208,6 +210,7 @@ async function finishOAuth(env, back, provider, who, st) {
     const { profileId, isNew } = await signInProven(env, { provider, ...who, mayCreate: joinIntent(st?.redirect_to) });
     return back('ifc_handoff=' + (await createHandoff(env, profileId, isNew)));
   } catch (e) {
+    if (e instanceof SuspendedError) return back(suspendedFragment(e));
     if (e instanceof HttpError && (e.code === 'join_closed' || e.code === 'account_paused' || e.code === 'no_account')) return back('ifc_error=' + e.code);
     throw e;
   }
@@ -397,6 +400,7 @@ async function facebookEmailFinish({ env, request }) {
     return json({ result: 'ok', ...(await createSession(env, profileId)), isNew }, 200, { 'Set-Cookie': pendingCookie('', 0) });
   } catch (e) {
     if (e instanceof HttpError && e.code === 'no_account') return json({ result: 'no_account' }, 404, { 'Set-Cookie': pendingCookie('', 0) });
+    if (e instanceof SuspendedError) return json({ result: e.code, reason: e.reason, until: e.until }, 403, { 'Set-Cookie': pendingCookie('', 0) });
     if (e instanceof HttpError && (e.code === 'join_closed' || e.code === 'account_paused')) return json({ result: e.code }, 403, { 'Set-Cookie': pendingCookie('', 0) });
     throw e;
   }

@@ -42,20 +42,22 @@ const toCard = (r: CardRow | null | undefined): MemberCard | null => {
 
 interface TeamAnswer {
   project: { owner_id: string | null; status: string } | null;
-  team: { role: string; joined_at: string; member: CardRow }[];
+  team: { role: string; joined_at: string; member: CardRow | null; name?: string }[];
   requests: { id: string; role: string; message: string; status: JoinRequest['status']; created_at: string; requester: CardRow }[];
 }
 
 export const getProjectDetail: typeof Mock.getProjectDetail = async (claimed, projectId) => {
   const me = uid(claimed);
   const { project, team, requests } = await quiet<TeamAnswer>(`/projects/${enc(projectId)}/team`, { project: null, team: [], requests: [] });
-  const members: TeamMember[] = team.map((t) => ({ member: toCard(t.member)!, role: t.role, joinedAt: t.joined_at }));
+  const members: TeamMember[] = team.filter((t) => t.member).map((t) => ({ member: toCard(t.member!)!, role: t.role, joinedAt: t.joined_at }));
+  // A deleted member's credit: the name only (member: null), never a card or a link.
+  const formerCredits = team.filter((t) => !t.member && t.name).map((t) => ({ name: t.name!, role: t.role }));
   const reqs: JoinRequest[] = requests.map((r) => ({ id: r.id, projectId, requester: toCard(r.requester)!, role: r.role, message: r.message, status: r.status, createdAt: r.created_at }));
   const isOwner = Boolean(me) && (project?.owner_id === me || claimed.member?.platformRole === 'super_admin');
   const isOnTeam = Boolean(me) && (project?.owner_id === me || members.some((t) => t.member.id === me));
   const pending = reqs.some((r) => r.requester.id === me && r.status === 'pending');
   const reason = !me ? 'Sign in to ask to join.' : !project || project.status === 'closed' ? 'This project isn’t taking people right now.' : pending ? 'You asked to join. The owner will answer.' : null;
-  return { team: members, requests: reqs, isOwner, isOnTeam, canAskToJoin: !isOnTeam && !reason, joinBlockedReason: isOnTeam ? null : reason };
+  return { team: members, ...(formerCredits.length ? { formerCredits } : {}), requests: reqs, isOwner, isOnTeam, canAskToJoin: !isOnTeam && !reason, joinBlockedReason: isOnTeam ? null : reason };
 };
 export const requestToJoin: typeof Mock.requestToJoin = async (_claimed, projectId, role, message) =>
   value(await call<string>(`/projects/${enc(projectId)}/join-requests`, { body: { role, message } }));

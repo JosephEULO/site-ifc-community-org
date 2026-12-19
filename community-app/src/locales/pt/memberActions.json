@@ -1,0 +1,174 @@
+{
+  "cancel": "Cancelar",
+  "aiModerator": "Moderador de IA",
+  "staff": "A equipe",
+  "menu": {
+    "more": "Mais ações para {{name}}",
+    "hibernate": "Hibernar",
+    "wake": "Despertar",
+    "suspend": "Suspender…",
+    "lift": "Retirar a suspensão",
+    "delete": "Excluir membro…"
+  },
+  "status": {
+    "hibernated": "Hibernado",
+    "suspended": "Suspenso (nível {{level}})"
+  },
+  "hibernate": {
+    "title": "Hibernar {{name}}?",
+    "body": "O membro fica oculto em todo o site da comunidade e a sessão é encerrada. Nada é apagado. Entrar de novo, ou Despertar, traz tudo de volta.",
+    "yes": "Hibernar"
+  },
+  "wake": {
+    "title": "Despertar {{name}}?",
+    "body": "O membro volta a aparecer no site da comunidade, com tudo o que criou.",
+    "yes": "Despertar"
+  },
+  "lift": {
+    "title": "Retirar a suspensão de {{name}}?",
+    "body": "O membro pode entrar de novo e volta a aparecer no site da comunidade, com tudo o que criou.",
+    "yes": "Retirar a suspensão"
+  },
+  "suspend": {
+    "title": "Suspender {{name}}?",
+    "body": "Escolha um nível e um motivo. Cada sanção fica no histórico do membro e a equipe é avisada.",
+    "secondAdmin": "Este membro é Super Admin: uma segunda Super Admin precisa confirmar antes de valer.",
+    "level": "Nível",
+    "reason": "Motivo",
+    "note": "Observação (opcional)",
+    "noteRequired": "Observação (obrigatória para Outro)",
+    "yes1": "Enviar lembrete",
+    "yes2": "Advertir",
+    "yes3": "Suspender",
+    "yes4": "Reter agora"
+  },
+  "levels": {
+    "1": {
+      "name": "Lembrete",
+      "short": "Um aviso. Não conta como sanção.",
+      "long": "Um lembrete gentil do Código de Gentileza. Não fica registrado como sanção."
+    },
+    "2": {
+      "name": "Advertência formal",
+      "short": "Registrada. Continua visível.",
+      "long": "Uma advertência formal, registrada no histórico do membro. Ele continua visível e pode entrar."
+    },
+    "3": {
+      "name": "Suspensão temporária",
+      "short": "7 dias, 30 na reincidência.",
+      "long": "Oculto na comunidade e sem poder entrar por {{first}} dias, {{repeat}} dias na reincidência. Termina sozinha."
+    },
+    "4": {
+      "name": "Retenção imediata",
+      "short": "Até a análise.",
+      "long": "Oculto na hora e sem poder entrar enquanto uma pessoa analisa. Para ameaças, má conduta sexual, pressão para trabalhar sem segurança e discurso de ódio."
+    },
+    "5": {
+      "name": "Remoção",
+      "short": "Excluir.",
+      "long": "A conta e tudo o que ela criou são apagados. Os créditos em projetos de outras pessoas mantêm só o nome. Isso não pode ser desfeito."
+    }
+  },
+  "reasons": {
+    "kindness_code": "Violação do Código de Gentileza",
+    "under_review": "Em análise",
+    "threats": "Ameaças",
+    "sexual_misconduct": "Má conduta sexual",
+    "unsafe_work_pressure": "Pressão para trabalhar sem segurança",
+    "hate_speech": "Discurso de ódio",
+    "other": "Outro"
+  },
+  "delete": {
+    "title": "Excluir {{name}}?",
+    "body": "É permanente e não pode ser desfeito.",
+    "goes": "Perfil, publicações, comentários, mensagens enviadas, reações, seguimentos, arquivos e inscrições no Rough Cuts são apagados, com o cartão de cadastro e a foto.",
+    "credits": "Os créditos em projetos de outras pessoas mantêm só o nome, como texto simples.",
+    "kept": "Só fica uma linha de auditoria com identificadores e contagens.",
+    "next": "Continuar",
+    "confirmTitle": "Digite para confirmar",
+    "typeIt": "Digite {{name}} ou DELETE para excluir este membro.",
+    "typeLabel": "Nome ou DELETE",
+    "yes": "Excluir para sempre"
+  },
+  "done": {
+    "hibernated": "{{name}} está hibernado.",
+    "woken": "{{name}} voltou.",
+    "lifted": "A suspensão de {{name}} foi retirada.",
+    "deleted": "{{name}} foi excluído.",
+    "pendingConfirm": "Aguardando a confirmação de uma segunda Super Admin.",
+    "level1": "Lembrete enviado para {{name}}.",
+    "level2": "{{name}} foi advertido.",
+    "level3": "{{name}} está suspenso.",
+    "level4": "{{name}} está retido até a análise."
+  },
+  "guidelines": {
+    "levelN": "Nível {{n}}"
+  },
+  "staffGuide": {
+    "title": "Guia de moderação da equipe",
+    "intro": "Como as sanções são decididas e analisadas. Cada sanção precisa de um motivo registrado e fica no histórico do membro. Os membros leem a versão simples na página Normas da Comunidade.",
+    "aiDecidesTitle": "Como o Moderador de IA decide",
+    "aiDecides": "O Moderador de IA sempre ativo aplica sozinho um lembrete ou uma advertência formal, e uma retenção imediata de {{days}} dias por ameaças, má conduta sexual, pressão para trabalhar sem segurança ou discurso de ódio. O que for mais grave (uma suspensão temporária, uma de 30 dias, uma retenção mais longa ou uma remoção), e qualquer sanção a alguém da equipe, ele apenas propõe. Cada ação da IA fica registrada com o ator “Moderador de IA” e o motivo.",
+    "confirmTitle": "Quando uma pessoa precisa confirmar",
+    "confirm": "As propostas da IA aguardam abaixo até uma Super Admin confirmar ou rejeitar. Suspender uma Super Admin aguarda uma segunda Super Admin. A remoção sempre pede que se digite o nome do membro, ou DELETE, para confirmar.",
+    "appealsReviewTitle": "Como analisar um recurso",
+    "appealsReview": "Um membro pode recorrer em até {{appeal}} dias. Quem decide não pode ser quem aplicou a sanção; uma sanção da IA sempre passa por uma pessoa. Leia o motivo, a mensagem do membro e o histórico, e então mantenha ou anule. Anular retira a suspensão na hora.",
+    "noticesTitle": "Avisos à equipe",
+    "notices": "Cada moderador ativo e cada Super Admin recebe um aviso no app sobre cada sanção, seja quem for que a aplicou. Os membros só recebem e-mail depois que a proprietária aprova o texto.",
+    "emailsTitle": "E-mails aos membros",
+    "emails": "Os e-mails de hibernação, suspensão e remoção são rascunhos até a proprietária aprová-los. Um teste vai só para você.",
+    "publicPage": "Abrir a página pública Normas da Comunidade"
+  },
+  "emails": {
+    "title": "E-mails aos membros",
+    "member_hibernated": "Hibernação",
+    "member_suspended": "Suspensão ou retenção",
+    "member_deleted": "Remoção",
+    "approved": "aprovado",
+    "draft": "rascunho, não enviado",
+    "test": "Enviar um teste para mim"
+  },
+  "queue": {
+    "title": "Aguardando uma pessoa",
+    "none": "Nada aguardando.",
+    "proposed": "{{by}} propôs {{level}} para {{name}} ({{reason}}).",
+    "pending": "{{level}} para {{name}} ({{reason}}) aguarda uma segunda Super Admin.",
+    "confirm": "Confirmar",
+    "reject": "Rejeitar"
+  },
+  "appeals": {
+    "title": "Recursos abertos",
+    "none": "Nenhum recurso aberto.",
+    "row": "{{name}} recorreu: {{level}}.",
+    "uphold": "Manter",
+    "overturn": "Anular"
+  },
+  "notice": {
+    "title": "Sua conta está suspensa",
+    "reason": "Motivo: {{reason}}.",
+    "until": "Ela termina em {{date}}.",
+    "review": "Ela está em espera enquanto uma pessoa da equipe analisa.",
+    "appeal": "Você pode recorrer em até {{days}} dias. Alguém que não tomou a decisão vai analisar.",
+    "support": "Falar com o suporte"
+  },
+  "standards": {
+    "eyebrow": "O Coletivo",
+    "title": "Normas da Comunidade",
+    "intro": "O que acontece quando alguém descumpre o Código de Gentileza, em palavras simples. Começamos pelo mais leve e só vamos além quando é preciso.",
+    "levelsTitle": "Os cinco níveis",
+    "seriousTitle": "Casos graves",
+    "serious": "Ameaças, má conduta sexual, pressão para trabalhar sem segurança e discurso de ódio podem levar direto a uma retenção imediata enquanto uma pessoa analisa o que aconteceu.",
+    "aiTitle": "O Moderador de IA",
+    "ai": "Um Moderador de IA cuida da comunidade o tempo todo. Sozinho, ele só pode enviar um lembrete, dar uma advertência formal ou reter uma conta por até {{days}} dias em casos graves. Uma pessoa sempre decide o que for mais grave, e a equipe é avisada toda vez.",
+    "appealsTitle": "Recursos",
+    "appeals": "Você pode recorrer de qualquer sanção em até {{days}} dias. Uma pessoa da nossa equipe analisa, e não será quem tomou a decisão.",
+    "readCode": "Ler o Código de Gentileza"
+  },
+  "appealPage": {
+    "title": "Recorrer de uma suspensão",
+    "intro": "Conte por que você acha que esta decisão foi um engano. Você pode recorrer em até {{days}} dias, e uma pessoa que não tomou a decisão vai analisar.",
+    "why": "Seu recurso",
+    "send": "Enviar recurso",
+    "sent": "Obrigado. Seu recurso foi enviado, e uma pessoa da nossa equipe vai analisar."
+  }
+}
