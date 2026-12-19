@@ -92,7 +92,8 @@ async function bulkInvite({ env, actor, request }) {
 }
 
 export const invitationCardRoutes = [
-  { method: 'POST', path: '/admin/onboarding/archive', module: 'onboarding', allow: anyone, handler: archiveCard },
-  { method: 'POST', path: '/admin/onboarding/resend', module: 'onboarding', allow: anyone, handler: resendEmail },
-  { method: 'POST', path: '/admin/onboarding/bulk-invite', module: 'onboarding', allow: anyone, handler: bulkInvite },
+  // module admin_card_v2: moduleGate.js SEEDED_OFF answers 404 for these while migration 0064 hasn't made the switch row.
+  { method: 'POST', path: '/admin/onboarding/archive', module: 'admin_card_v2', allow: anyone, handler: archiveCard },
+  { method: 'POST', path: '/admin/onboarding/resend', module: 'admin_card_v2', allow: anyone, handler: resendEmail },
+  { method: 'POST', path: '/admin/onboarding/bulk-invite', module: 'admin_card_v2', allow: anyone, handler: bulkInvite },
 ];
