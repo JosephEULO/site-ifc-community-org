@@ -16,4 +16,4 @@ browser (no backend: nothing is sent, no real emails, no real people).
 - vitest never picks these up (it only reads `src/**/*.test.*`).
 
 Files: `playwright.config.ts`, and one `*.spec.ts` per screen (today `invitation-card.spec.ts`, the Invitation
-Management Card behind `admin_card_v2`).
+Management Card behind `admin_card_v2`, and `kindness-card.spec.ts`, the Kindness Code pop-up behind `code_of_conduct`).
