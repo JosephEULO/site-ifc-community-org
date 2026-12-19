@@ -23,7 +23,7 @@ Membership applications are reviewed manually. Submitting an application does no
 
 ## 3. Membership tiers, fees, and changes
 
-The Community Member tier is currently contemplated at $0. Other tiers, benefits, or pricing may be introduced after approval. Any paid feature must display its pricing, renewal terms, cancellation method, and applicable refund terms before purchase. No recurring charge will be imposed without affirmative authorization. Changes to material paid terms will be communicated as required by law.
+The free Community level is currently contemplated at $0. Other tiers, benefits, or pricing may be introduced after approval. Any paid feature must display its pricing, renewal terms, cancellation method, and applicable refund terms before purchase. No recurring charge will be imposed without affirmative authorization. Changes to material paid terms will be communicated as required by law.
 
 ## 4. Community standards
 

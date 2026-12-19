@@ -49,6 +49,14 @@ export const MODULE_CATALOG = Object.freeze({
     {
       "id": "outreach",
       "label": "Outreach & analytics"
+    },
+    {
+      "id": "production",
+      "label": "Production"
+    },
+    {
+      "id": "learning",
+      "label": "Learning"
     }
   ],
   "core": [
@@ -159,7 +167,7 @@ export const MODULE_CATALOG = Object.freeze({
     {
       "id": "member_projects",
       "label": "Member projects",
-      "description": "Every member can start a project, up to 3 a day each; moderators and the Super Admin have no limit. Turn this off to keep creating projects to the Filmmaker membership and up, for when paid memberships begin. Either way, a reported project is hidden from everyone but its owner and moderators until a moderator looks at it.",
+      "description": "Every member can start a project, up to 3 a day each; moderators and the Super Admin have no limit. Turn this off to keep creating projects to Collective+ Creator and up, for when paid memberships begin. Either way, a reported project is hidden from everyone but its owner and moderators until a moderator looks at it.",
       "group": "work",
       "defaultOn": true,
       "optIn": false,
@@ -171,7 +179,7 @@ export const MODULE_CATALOG = Object.freeze({
     {
       "id": "talent",
       "label": "Actors & Crew",
-      "description": "Listings for actors and crew, with Actors and Crew tabs. Talent tier and up can be listed; Filmmaker and up can search and get in touch.",
+      "description": "Listings for actors and crew, with Actors and Crew tabs. Collective+ Talent and up can be listed; Collective+ Creator and up can search and get in touch.",
       "group": "people",
       "defaultOn": true,
       "optIn": false,
@@ -243,7 +251,7 @@ export const MODULE_CATALOG = Object.freeze({
     {
       "id": "casting",
       "label": "Casting calls",
-      "description": "Casting calls on their own page and on projects. Filmmaker tier and up post them; Talent tier and up apply.",
+      "description": "Casting calls on their own page and on projects. Collective+ Creator and up post them; Collective+ Talent and up apply.",
       "group": "work",
       "defaultOn": true,
       "optIn": false,
@@ -255,7 +263,7 @@ export const MODULE_CATALOG = Object.freeze({
     {
       "id": "jobs",
       "label": "Job board",
-      "description": "Paid gigs and crew calls. Every job states its rate; Filmmaker tier and up post them.",
+      "description": "Paid gigs and crew calls. Every job states its rate; Collective+ Creator and up post them.",
       "group": "work",
       "defaultOn": true,
       "optIn": false,
@@ -267,7 +275,7 @@ export const MODULE_CATALOG = Object.freeze({
     {
       "id": "rough_cuts",
       "label": "Rough Cuts",
-      "description": "Works in progress shared for feedback by embedded link. Filmmaker tier and up share them.",
+      "description": "Works in progress shared for feedback by embedded link. Collective+ Creator and up share them.",
       "group": "showcase",
       "defaultOn": true,
       "optIn": false,
@@ -759,7 +767,7 @@ export const MODULE_CATALOG = Object.freeze({
     {
       "id": "collective_plus",
       "label": "Collective+ levels",
-      "description": "Membership stays free. On, the paid levels become the Collective+ options: Emerging (was Emerging Storyteller), Talent, Creator (was Filmmaker) and Talent & Creator, and Talent and Creator become separate: neither includes the other. Emerging is the base both build on; Studio still includes everything. Talent & Creator is one account and one profile: a member’s level plus a Talent or Creator extra, for a set time or with no end, which only a Super Admin gives or takes away (each one is in the Audit log). While it is off, every level check works as before (each level includes the ones below it). Starts off.",
+      "description": "Membership stays free; the paid levels are Collective+ Emerging, Collective+ Talent, Collective+ Creator, Collective+ Talent & Creator and Studio. On, Collective+ Talent and Collective+ Creator become separate options: neither includes the other. Collective+ Emerging is the base both build on; Studio still includes everything. Collective+ Talent & Creator is one account and one profile: a member’s level plus a Collective+ Talent or Collective+ Creator extra, for a set time or with no end, which only a Super Admin gives or takes away (each one is in the Audit log). While it is off, every level check works as before (each level includes the ones below it). Starts off.",
       "group": "you",
       "defaultOn": false,
       "optIn": true,
@@ -891,7 +899,7 @@ export const MODULE_CATALOG = Object.freeze({
     {
       "id": "view_as",
       "label": "View as a member level",
-      "description": "Adds “View as” to the menu under your photo, for Super Admins only: pick Community Member, Emerging Storyteller, Talent, Filmmaker or Studio and the site shows itself exactly as a member of that level sees it, with no admin links or buttons. A gold bar at the top of every page says which level you’re viewing as, with an Exit button. It’s look-only: every change is refused until you exit. It lasts across pages and reloads until you exit or sign out. Starts off.",
+      "description": "Adds “View as” to the menu under your photo, for Super Admins only: pick Community, Collective+ Emerging, Collective+ Talent, Collective+ Creator or Studio (and Collective+ Talent & Creator while Collective+ levels is on) and the site shows itself exactly as a member of that level sees it, with no admin links or buttons. A gold bar at the top of every page says which level you’re viewing as, with an Exit button. It’s look-only: every change is refused until you exit. It lasts across pages and reloads until you exit or sign out. Starts off.",
       "group": "staff",
       "defaultOn": false,
       "optIn": true,
@@ -1055,6 +1063,78 @@ export const MODULE_CATALOG = Object.freeze({
       "code": "F-LISTING-ARCHIVE",
       "parent": "jobs",
       "gate": "jobs"
+    },
+    {
+      "id": "casting_self_tapes",
+      "label": "Self-tapes",
+      "description": "A casting call that takes self-tapes asks for a private link to the tape (YouTube unlisted, Vimeo, Google Drive or Dropbox; shown as a link, never played on the page), a slate and a yes that the actor is 18 or over. Each role gets a tape length (15 seconds to 2 minutes). Off: applications work as before. Starts off.",
+      "group": "work",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-CASTING-SELF-TAPES",
+      "parent": "casting",
+      "gate": "casting"
+    },
+    {
+      "id": "casting_open_window",
+      "label": "Open-call dates",
+      "description": "A casting call can open on a later day. Before that day it shows \"Opens on\" and takes no tapes or applications. Off: calls open when posted, as before. Starts off.",
+      "group": "work",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-CASTING-OPEN-WINDOW",
+      "parent": "casting",
+      "gate": "casting"
+    },
+    {
+      "id": "casting_rules_sides",
+      "label": "Call rules and sides",
+      "description": "The poster adds rules to a call and sides (script pages) to each role. Actors agree to the rules before they send a tape. Off: no rules or sides show, and nothing is deleted. Starts off.",
+      "group": "work",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-CASTING-RULES-SIDES",
+      "parent": "casting",
+      "gate": "casting"
+    },
+    {
+      "id": "casting_fair_play",
+      "label": "Fair-play card",
+      "description": "Each casting call can show a fair-play card from the Actor's Bill of Rights: how the role pays, when the actor gets a copy of their work, and how they are credited. Off: the card is hidden and kept. Starts off.",
+      "group": "work",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-CASTING-FAIR-PLAY",
+      "parent": "casting",
+      "gate": "casting"
+    },
+    {
+      "id": "casting_review_room",
+      "label": "Review room",
+      "description": "The poster gives each tape private stars and notes and can set a callback time, which the actor sees on their applications. Off: ratings, notes and callbacks are hidden and kept. Starts off.",
+      "group": "work",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-CASTING-REVIEW-ROOM",
+      "parent": "casting",
+      "gate": "casting"
+    },
+    {
+      "id": "audition_tracker",
+      "label": "My auditions",
+      "description": "Actors get a My auditions page under Casting calls: every role they applied to, the tape link they sent, where it stands (sent, shortlisted, callback, booked or not this time) and the dates. It never shows the poster’s stars or notes. Off: the page and its link are hidden; nothing is deleted. Starts off.",
+      "group": "work",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-AUDITION-TRACKER",
+      "parent": "casting",
+      "gate": "casting"
     },
     {
       "id": "project_details",
@@ -1365,6 +1445,30 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": false,
       "level": "feature",
       "code": "F-GROUP-OUTREACH",
+      "parent": "grouped_menu",
+      "gate": null
+    },
+    {
+      "id": "group_production",
+      "label": "Group: Production",
+      "description": "The whole Production group: the production tools built as kit modules (locations, gear, availability, booking, table reads and the like). Empty until they arrive. Off hides them in the app; each keeps its own setting. It starts off, like every new switch, and only matters while Grouped menu is on; its modules start off too.",
+      "group": "group_switches",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-GROUP-PRODUCTION",
+      "parent": "grouped_menu",
+      "gate": null
+    },
+    {
+      "id": "group_learning",
+      "label": "Group: Learning",
+      "description": "The whole Learning group: the learning features built as kit modules (masterclasses, learning paths, mentorship). Empty until they arrive. Off hides them in the app; each keeps its own setting. It starts off, like every new switch, and only matters while Grouped menu is on; its modules start off too.",
+      "group": "group_switches",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-GROUP-LEARNING",
       "parent": "grouped_menu",
       "gate": null
     },

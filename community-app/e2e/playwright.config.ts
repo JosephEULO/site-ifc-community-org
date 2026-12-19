@@ -5,8 +5,8 @@
  */
 import { defineConfig, devices } from '@playwright/test';
 
-// E2E_PORT runs it on another port when 5197 is taken by a different checkout's server (reuseExistingServer would test that one).
-const PORT = Number(process.env.E2E_PORT ?? 5197);
+// E2E_PORT picks another port when 5197 is taken (another dev server would otherwise be reused); it sets both the server and baseURL.
+const PORT = Number(process.env.E2E_PORT) || 5197;
 export default defineConfig({
   testDir: '.',
   testMatch: '**/*.spec.ts',

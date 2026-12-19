@@ -14,8 +14,9 @@
  * A module or page not listed here still shows, in "More", so switching a new module on never hides it.
  */
 import type { CommunityModuleId } from '../api/adminStore';
+import { KIT_IN_BUILD } from './kit';
 
-export type ModuleGroupId = 'everyday' | 'people' | 'rooms_events' | 'work' | 'showcase' | 'learn' | 'you' | 'staff' | 'signin' | 'outreach';
+export type ModuleGroupId = 'everyday' | 'people' | 'rooms_events' | 'work' | 'showcase' | 'learn' | 'you' | 'staff' | 'signin' | 'outreach' | 'production' | 'learning';
 
 export interface ModuleGroup {
   id: ModuleGroupId;
@@ -32,7 +33,14 @@ export interface ModuleGroup {
 /** The group's own switch: a row in community_modules like any module, so the live site keeps it (missing row: on). */
 export const groupSwitchId = (id: ModuleGroupId) => `group_${id}` as CommunityModuleId;
 
-export const MODULE_GROUPS: readonly ModuleGroup[] = [
+/**
+ * Kit modules (modules/<id>/module.json, KIT-001) go in the group their manifest names, after the group's own switches.
+ * A test-only sample is in its group only while the tests run (like its switch, adminStore COMMUNITY_MODULES).
+ */
+const kitIn = (group: ModuleGroupId): CommunityModuleId[] =>
+  KIT_IN_BUILD.filter((m) => m.group === group).map((m) => m.id);
+
+const SITE_GROUPS: readonly ModuleGroup[] = [
   { id: 'everyday', label: 'Everyday', menuLabel: null,
     moduleIds: ['discovery', 'messages', 'message_member_search', 'messenger_notifications_help', 'delete_notifications_messages', 'lounge_chat', 'polls', 'comment_reactions', 'docked_desktop_chat', 'chat_photos', 'message_reactions', 'read_receipts'],
     menuIds: ['feed', 'lounge', 'discover'] },
@@ -43,7 +51,7 @@ export const MODULE_GROUPS: readonly ModuleGroup[] = [
     moduleIds: ['events', 'events_one_line_filters', 'event_cards', 'cinematic_event_page', 'event_networking', 'engagement_tracker', 'live', 'realtime_video', 'chapters', 'chapter_directory', 'chapter_gap_hints', 'chapter_rooms', 'chapter_auto_join', 'chapter_roles', 'chapter_leadership_calls', 'chapter_elections', 'chapter_production_guide', 'chapter_venues', 'chapter_challenges_vs', 'chapter_meetup_rhythm', 'chapter_archive_ui', 'chapter_wall', 'guest_preview', 'green_rooms'],
     menuIds: ['spaces', 'events', 'chapters'] },
   { id: 'work', label: 'Gigs',
-    moduleIds: ['projects', 'member_projects', 'project_details', 'casting', 'jobs', 'job_images', 'listing_archive', 'fiscal_sponsorship'],
+    moduleIds: ['projects', 'member_projects', 'project_details', 'casting', 'casting_self_tapes', 'casting_open_window', 'casting_rules_sides', 'casting_fair_play', 'casting_review_room', 'audition_tracker', 'jobs', 'job_images', 'listing_archive', 'fiscal_sponsorship'],
     menuIds: ['projects', 'casting', 'jobs', 'fiscal'] },
   { id: 'showcase', label: 'Showcase',
     moduleIds: ['screening', 'screening_film_details', 'rough_cuts', 'rough_cut_events', 'challenges'],
@@ -63,7 +71,13 @@ export const MODULE_GROUPS: readonly ModuleGroup[] = [
   { id: 'outreach', label: 'Outreach & analytics',
     moduleIds: ['newsletter', 'newsletter_signup', 'email_template_v2', 'onboarding', 'invite_only_join', 'front_door_v2', 'email_tracking', 'admin_card_v2', 'short_referral_links', 'invite_page_welcome', 'copy_invite_link', 'invite_to_front_signup', 'invite_request_credit', 'posthog', 'web_analytics'],
     menuIds: [] },
+  // The groups for the new modules (KIT-001, Dec 18, 2026). Empty until their modules arrive; no menu pages yet, so the
+  // menus are unchanged. A module's pages join a group's menu when it adds them here.
+  { id: 'production', label: 'Production', moduleIds: [], menuIds: [] },
+  { id: 'learning', label: 'Learning', moduleIds: [], menuIds: [] },
 ];
+
+export const MODULE_GROUPS: readonly ModuleGroup[] = SITE_GROUPS.map((g) => ({ ...g, moduleIds: [...g.moduleIds, ...kitIn(g.id)] }));
 
 export const GROUP_SWITCH_IDS: readonly CommunityModuleId[] = MODULE_GROUPS.map((g) => groupSwitchId(g.id));
 

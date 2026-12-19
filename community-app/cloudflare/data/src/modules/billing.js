@@ -49,8 +49,9 @@ const SITE = 'https://community.theindiefilmcollective.org';
 
 export const TIERS = ['community', 'storyteller', 'talent', 'filmmaker', 'studio'];
 const tierRank = (t) => TIERS.indexOf(t);
-/** Supabase's starting plans (insert into public.tier_plans ...). */
-const START_PLANS = [['storyteller', 999], ['talent', 1999], ['filmmaker', 2999], ['studio', 4999]];
+/** Supabase's starting plans (insert into public.tier_plans ...): the owner's list prices (Dec 19, 2026). Collective+
+ *  Talent & Creator ($39.99) is not a stored level, so it has no plan row until plus_dual_checkout. */
+export const START_PLANS = [['storyteller', 999], ['talent', 1999], ['filmmaker', 2999], ['studio', 4999]];
 
 // The keys -----------------------------------------------------------------------------------------------------------
 
@@ -434,7 +435,7 @@ async function checkoutPlan(env, actor, tier, code) {
   const p = await profileOf(env, me);
   if ((p?.is_ai ?? 0) === 1) refuse('AI accounts don\'t have memberships.');
   const plan = (await planRows(env)).find((x) => x.tier === tier);
-  if (!plan) refuse('Community Member is free: there\'s nothing to pay.');
+  if (!plan) refuse('Community is free: there\'s nothing to pay.');
   const s = await subscriptionOf(env, me);
   if (subscriptionGivesAccess(s)) refuse('You already have a membership. Change it from Manage billing.');
   let codeInfo = null; let c = null;

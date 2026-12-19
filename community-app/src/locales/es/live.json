@@ -17,7 +17,7 @@
     "keptHere": "Su chat y sus preguntas se conservan aquí."
   },
   "Stage": {
-    "tierTitle": "Las transmisiones en vivo están incluidas desde Emerging Storyteller",
+    "tierTitle": "Las transmisiones en vivo están incluidas desde Collective+ Emerging",
     "tierHelp": "Mejora tu membresía para ver transmisiones en vivo, chatear y hacer preguntas.",
     "seeMemberships": "Ver membresías",
     "noReplay": "Repetición no disponible: esta sesión no se grabó. Su chat y sus preguntas se conservan aquí.",
@@ -199,7 +199,7 @@
     "private": "Llamada privada",
     "demo": "Vista previa: nadie está en video",
     "ended": "Esta reunión ha terminado.",
-    "tierTitle": "Las reuniones están incluidas desde Emerging Storyteller",
+    "tierTitle": "Las reuniones están incluidas desde Collective+ Emerging",
     "tierHelp": "Mejora tu membresía para unirte a reuniones por video."
   },
   "Room": {

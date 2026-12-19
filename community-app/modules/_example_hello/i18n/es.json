@@ -1,0 +1,12 @@
+{
+  "module": {
+    "label": "Ejemplo hola",
+    "description": "Muestra solo para pruebas hecha con el kit de módulos. Los miembros nunca la ven."
+  },
+  "screen": {
+    "title": "Hola desde el kit de módulos",
+    "intro": "Una página de muestra: el saludo de abajo viene de la tabla propia de este módulo.",
+    "loading": "Cargando el saludo…",
+    "failed": "No se pudo cargar el saludo."
+  }
+}

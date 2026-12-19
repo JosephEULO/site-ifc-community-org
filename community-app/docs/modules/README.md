@@ -34,6 +34,83 @@ Switches are stored in the D1 table `community_modules (id, enabled)`. `GET /mod
 
 A code is the level letter plus the id, for example `M-ROUGH-CUTS`, `F-CHAT-PHOTOS`, `C-TURNSTILE`.
 
+## Collective+ levels and prices (PLUS-001; owner's pricing decision, Dec 19, 2026)
+
+The levels are Community and the Collective+ levels below, plus Studio. The stored ids stay as before (`storyteller` is
+Emerging, `filmmaker` is Creator). Each module's level is set in Admin › Modules, in "Who can use it". The
+`collective_plus` switch decides only whether Talent and Creator are separate options (on) or a ladder (off).
+
+| Level | List price per month |
+|---|---|
+| Community | Free |
+| Collective+ Emerging | $9.99 |
+| Collective+ Talent | $19.99 |
+| Collective+ Creator | $29.99 |
+| Collective+ Talent & Creator | $39.99 (a bundle: Talent plus Creator would be $49.98) |
+| Studio | $49.99 |
+
+The owner decided two more rules (Dec 19, 2026, "Yes, this plan"). **Neither is built yet**: `plus_dual_checkout` will
+build them, together with checkout.
+- **Founding Members and early joiners get 50% off, locked for life.** Who counts as an "early joiner" is **still to be
+  defined** (a date, a member count or an invite wave) and needs the owner's decision before checkout is built.
+- **Annual billing gives 2 months free**, i.e. 10 times the monthly price for 12 months.
+
+Nothing is charged anywhere until billing is switched on. Prices are only shown: on the Member levels card and the
+Membership settings page (src/core/membership/tiers.ts, with `TALENT_CREATOR_DOLLARS`), and in the stored plans
+(cloudflare/data/src/modules/billing.js `START_PLANS`; Talent & Creator has no plan row until checkout exists).
+
+## Building a new module with the kit (KIT-001, Dec 18, 2026)
+
+Every module in the ecosystem plan is built in its own folder, `community-app/modules/<id>/`, with its own build files, by
+its own engineer, and plugs in without editing the shared files above. The kit does the registering for it.
+
+```
+pnpm new:module <id> --label "Name" [--kind feature --parent <switch>] [--group production|learning|...]
+pnpm gen:modules        # adds it to both Super Admin areas, mounts its routes and pages, copies its migrations
+pnpm check:modules      # the kit's checker (also the first step of pnpm build)
+```
+
+| In `modules/<id>/` | What it is |
+|---|---|
+| `module.json` | The manifest: id, kind (module or feature), parent, group, label, description, `defaultOn: false`, `level` (who can use it), `migrations.block`, `tables`. Schema: `src/core/modules/manifest.schema.json`. |
+| `MODULE.md` | What it is, its switch and level, how it is built, what happens while it is off. |
+| `ui/` | Its pages. `ui/index.ts` lists them; the app mounts each behind the switch (ModuleGate) and the level (KitScreen). |
+| `client/` | Its calls to the data service. |
+| `worker/routes.js` | Its data-service routes, mounted automatically. Each still names its module and policy. Paths start `/m/<id-with-dashes>/`. |
+| `migrations/` | Its own tables only, numbered inside its block in `modules/MIGRATION-BLOCKS.md` (append-only; new modules start at 0100). |
+| `i18n/{en,es,fr,pt}.json` | Its words (namespace `mod_<id>`); `module.label` and `module.description` are its switch's words in Admin › Modules. |
+| `tests/unit`, `tests/ui` | Vitest, run as the project `<id>` (found automatically: `pnpm test --project <id>`). |
+| `tests/worker`, `tests/e2e` | The real Worker (Miniflare), run by the data Worker's `npm test`. Add each file to `cloudflare/data/package.json` `scripts.test` (an explicit list); `pnpm check:modules` fails while one is missing. |
+| `package.json`, `tsconfig.json`, `vitest.config.ts` | The module's own build files. |
+
+**What the kit enforces** (`pnpm check:modules`, so `pnpm build` fails):
+
+- the switch starts off (`defaultOn: false`; on the data service a kit switch with **no row reads off**, and with no row the module answers 404 to everyone, the Super Admin and moderators too, since its tables may not exist yet; the team gets through once the row exists) and has a level rule;
+- the parent exists (a module, a core area or another kit module, never a feature);
+- it is in both Super Admin areas: Admin › Modules (`src/core/modules/manifests.generated.ts`) and the Super Admin site's catalog (`cloudflare/data/src/moduleCatalog.js`), with its words in all four languages;
+- its migrations are inside its reserved block, no number is used twice anywhere, and no migration touches a table outside the module's own `tables`;
+- no deep imports: a module uses the app only through `src/core/public.ts` (`@/core/public`) and the data service only through `cloudflare/data/src/public.js`. Outside `modules/`, only the generated wiring may import a module.
+
+**Member levels.** `level` uses the Collective+ names: `community`, `emerging`, `talent`, `creator`, `studio` (stored as
+`community`, `storyteller`, `talent`, `filmmaker`, `studio`), as `{ "min": "talent" }` or `{ "pick": ["talent", "creator"] }`,
+with `"below": "locked"` (default) or `"view"`. On the data service, `requireLevel(env, actor, '<id>')` checks the switch
+and then the level in force (the owner's setting in `module_access`, else `module.json`'s), through the same rule as every
+existing module (`collectivePlus.js` `ruleAllows`: the ladder while `collective_plus` is off, separate options while it is
+on). In the app, `useLevel(rule)` gives the same answer for the screen.
+
+**Menu groups.** Production and Learning are the groups for the new modules (both empty). Unlike the older group switches,
+`group_production` and `group_learning` start **off** (R-001): migration `0065_group_switches_off.sql` seeds their rows off,
+and they are in `MODULES_OFF_BY_DEFAULT` and the Worker's `SEEDED_OFF`. Both keep a toggle in Admin › Modules and in the Super
+Admin catalog. While Grouped menu is on, a module counts as off while its group's switch is off, so turning on a Production or
+Learning module while Grouped menu is on also needs its group switched on.
+
+**Samples.** `modules/_example_hello/` is a test-only sample made with the kit: one route, one page, one migration in the
+test-only block 9900–9909 and all four kinds of test. A sample (`"sample": true`, folder starting with `_`) is a switch only
+while the tests run, is never in the shipped catalog, its page is never mounted, and its routes answer only when the Worker
+has `KIT_SAMPLES = "on"` (only the tests set it).
+
+The steps below are for switches added to the existing site code; new modules use the kit.
+
 ## Adding a module
 
 1. **Pick the id, level and parent.** The parent is a module or a core area (`core_*`).
@@ -544,7 +621,7 @@ A module in the **Staff & site** group. It starts **off**: in `MODULES_OFF_BY_DE
 
 ## Member actions (`member_actions`)
 
-A module in the **Staff & site** group (MEM-001, owner decisions 2026-12-19). It starts **off**: in `MODULES_OFF_BY_DEFAULT`, catalog `defaultOn: false`, seeded off by migration `0360_member_actions.sql` (block 0360–0369). A missing row reads as off, and it is in `moduleGate.js` `SEEDED_OFF`, so before the migration every route answers 404 `module_off`. While off nothing changes, visibility included.
+A module in the **Staff & site** group (MEM-001, owner decisions 2026-12-19). It starts **off**: in `MODULES_OFF_BY_DEFAULT`, catalog `defaultOn: false`, seeded off by migration `0069_member_actions.sql` (site range 0001–0099: member_actions extends the existing site, like 0080 for auditions). A missing row reads as off, and it is in `moduleGate.js` `SEEDED_OFF`, so before the migration every route answers 404 `module_off`. While off nothing changes, visibility included.
 
 - **Super Admin, Admin › Members:** a ⋯ menu on each card (not your own): Hibernate or Wake, Suspend… or Lift suspension, Delete member…. Each asks first; Delete has a second step where the member's name (any case) or `DELETE` must be typed.
 - **Hidden members** use the one shared rule, `profiles.trashed_at`, that every listing already reads. `member_status.hid_profile` records that member_actions set it, so Wake and Lift clear only what it set. Sessions end at once.
@@ -554,8 +631,8 @@ A module in the **Staff & site** group (MEM-001, owner decisions 2026-12-19). It
 - **Super Admin targets:** never yourself; a Super Admin can't be hibernated or deleted (change their role first); suspending one waits for a second Super Admin (`POST /admin/sanctions/:id/confirm`).
 - **Staff notices:** every sanction, proposal, pending confirm and appeal notifies everyone on staff in the app, once each: every moderator, admin and Super Admin (owner, 2026-12-19; the data service has no separate admin platform role yet, so `admin` matches nobody until one exists) (`member_sanctioned`, `sanction_proposed`, `sanction_needs_confirm`, `sanction_appeal`).
 - **Appeals:** within 14 days: `POST /me/sanctions/:id/appeal` (signed in), `POST /sanctions/:id/appeal-by-link` (the emailed link, for suspended members), `POST /admin/sanctions/:id/appeal` (staff, on a member's behalf). `POST /admin/appeals/:id/decide` by a moderator or Super Admin who did not apply it; overturning lifts at once.
-- **Delete** reuses `operations.js` `eraseStatements` and also removes DMs sent, comment and message reactions, poll votes, follows, connections, Rough Cuts entries, badges, owned projects, queued emails, the sign-up card (by profile or email) and its photo (FRONT_PHOTOS), and R2 uploads under `pictures/profile/<id>/`, `post-images/<id>/`, `portfolio/<id>/`, `project-files/<id>/`, `feedback-files/<id>/`, `pictures/project/<owned project>/` and each `originals/` copy. Credits on other people's projects keep the **name only** (`project_former_credits`; `films.film_people` `member_id` set to null). Kept: the "Deleted member" tombstone row, `account_deletions`, the 90-day handle hold, audit lines (ids and counts only), credit names, backups until rotation.
-- **Every member-linked table** (review of PR #116): `src/memberLinks.js` lists every column that holds a profile id (all foreign keys to `profiles`, plus the by-columns without one) as delete, null or keep, and `eraseStatements` clears them all; `test/member-erase.test.mjs` fails when a migration adds one without a decision. The Super Admin Delete, the trash purge and the self-service delete share this erase. Kept: `audit_log` lines, `account_deletions`, the 90-day handle hold, `policy_acceptances` (append-only legal record) and the credits on other people's projects as the name only. A deleted profile keeps `trashed_at` set, so it is hidden wherever a trashed one is.
+- **Delete** reuses `operations.js` `eraseStatements` and also removes DMs sent, comment and message reactions, poll votes, follows, connections, Rough Cuts entries, badges, owned projects, queued emails, the sign-up card (by profile or email) and its photo (FRONT_PHOTOS), and R2 uploads under `pictures/profile/<id>/`, `post-images/<id>/`, `portfolio/<id>/`, `project-files/<id>/`, `feedback-files/<id>/`, `pictures/project/<owned project>/` and each `originals/` copy. Credits on other people's projects keep the **name only** (`project_former_credits`; `films.film_people` `member_id` set to null). Kept: the "Deleted member" tombstone row, `account_deletions`, the 90-day handle hold, audit lines (ids, actions and counts, with the member's name scrubbed), credit names, backups until rotation.
+- **Every member-linked table** (review of PR #116): `src/memberLinks.js` lists every column that holds a profile id (all foreign keys to `profiles`, plus the by-columns without one) as delete, null or keep, and `eraseStatements` clears them all; `test/member-erase.test.mjs` fails when a migration adds one without a decision. The Super Admin Delete, the trash purge and the self-service delete share this erase. Kept: `audit_log` lines (ids, actions and counts; the deleted member's name, handle and email are scrubbed from their text, replaced by "Deleted member", in the same batch), `account_deletions`, the 90-day handle hold, `policy_acceptances` (append-only legal record) and the credits on other people's projects as the name only. A deleted profile keeps `trashed_at` set, so it is hidden wherever a trashed one is.
 - **Emails:** `member_hibernated`, `member_suspended` (the owner's text; L3 with end date, L4 under review), `member_deleted`. Each waits for approval in `member_action_emails` (seeded 0); `POST /admin/member-action-emails/:template/test` sends a sample only to the Super Admin who asks.
 - **Pages:** public `/community-standards` (linked from the Kindness Code page and the suspension email); staff guide in Admin › Moderation; `/appeal` for the emailed link.
 - **Activity record:** `audit_log` with `area = 'member_activity'`, `target_kind = 'member'`, `target_id` the member, and `action` one of `member_reminder`, `member_warning`, `member_suspended`, `member_hold`, `member_suspension_pending_confirm`, `member_sanction_proposed`, `member_proposal_confirmed`, `member_proposal_rejected`, `member_suspension_lifted`, `member_suspension_expired`, `member_hibernated`, `member_woken`, `member_removed`, `member_appeal_filed`, `member_appeal_upheld`, `member_appeal_overturned` (plus `member_email_approval`, `member_email_test` on the email template).
@@ -638,3 +715,13 @@ This switch is a feature of **Onboarding**, in the **Outreach** group, and it ne
 - **Reads.** D1 statements for one list load (60 cards, sign-in read excluded): switches off 3 (before 3); front_door_v2 and email_tracking on, this switch off 8 (before 8, on the stack-002 base); all on 9 (before 8), the extra one being the referral lookup, skipped when no card has a code. The switch itself is read inside the main query. Opening a card makes no request.
 - **When it's off:** today's card exactly, no new requests, and the three routes answer 404.
 - **Tests:** `cloudflare/data/test/invitation-card.test.mjs` (including a database without migration 0064), `cloudflare/data/test/senders.test.mjs`, `src/core/onboardingSignups/invitationRules.test.ts`, `src/features/admin/invitations/invitationCard.ui.test.tsx`, browser tests `e2e/invitation-card.spec.ts`, part of `pnpm test` where Chromium is installed (see `e2e/README.md`), plus the switch registration in `src/core/modules/welcomeModules.test.ts`.
+
+## Auditions under Casting calls (`casting_open_window`, `casting_rules_sides`, `casting_fair_play`, `casting_self_tapes`, `casting_review_room`) and My auditions (`audition_tracker`)
+
+Six switches, all features of **Casting calls**, in the **Work** group, each needing Casting calls on. All start **off**: they are in `MODULES_OFF_BY_DEFAULT`, the catalog has `defaultOn: false`, and migration `0080_casting_auditions.sql` seeds their rows off and adds the tables `casting_call_extras`, `application_tapes` and `audition_reviews`. The first five came from the ifc-auditions branch (Joey, Dec 13, 2026); AUD-001 (Dec 18, 2026) brought them up to date and added My auditions. The migration was numbered 0052 on its old branch; it is 0080 now because 0052 is taken.
+
+- **Self-tapes are links, not uploads** (owner, Dec 18, 2026: "Links first, uploads later"). An actor applying to a self-tape call gives a link to a private video on YouTube (including unlisted and youtu.be), Vimeo, Google Drive or Dropbox. The link must be http(s), on that exact host, with a path, no username, password or port, no spaces, and at most 500 characters (`isTapeLink`, the same rules in `auditions.js` and `src/core/auditions/types.ts`). Anything else is refused with "Add a link to your self-tape on YouTube, Vimeo, Google Drive or Dropbox." Tapes are always shown as a plain link that opens in a new tab (`rel="noopener noreferrer nofollow"`), never played or embedded on the page. Real uploads are a later module (`self_tape_upload`).
+- **My auditions** (`audition_tracker`): the actor's own page at `/casting/auditions`, with a link on Casting calls and Studio › Casting while the switch is on. It lists every casting call they applied to: the role, the tape link they sent, where it stands (sent, shortlisted, callback, booked, passed, withdrawn), and when it was sent, last updated and closes. A callback time shows only while the review room is on. It comes from `GET /auditions/me`, which answers an empty list when signed out or switched off and never returns the poster's stars or notes.
+- **Before the migration runs:** the switches read off (no row means off), the routes make no queries against the new tables, and every audition route answers normally or with a kind refusal ("Auditions need their database update first (migration 0080)."), never a 500.
+- **When they're off:** nothing shows, apply works as before, and `/auditions/me` answers an empty list.
+- **Tests:** `cloudflare/data/test/casting-auditions.test.mjs`, `src/features/auditions/auditions.ui.test.tsx`, `src/features/auditions/myAuditions.ui.test.tsx`.

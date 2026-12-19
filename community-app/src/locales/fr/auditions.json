@@ -1,0 +1,88 @@
+{
+  "Details": {
+    "opensOn": "Cet appel ouvert ouvre le {{date}}. Tu pourras envoyer ta vidéo à partir de ce jour.",
+    "fairPlay": "Carte équité",
+    "abor": "L'auteur a accepté la Charte des droits de l'acteur pour toute personne choisie dans ce casting.",
+    "noAbor": "Ce casting n'a pas adhéré à la Charte des droits de l'acteur.",
+    "pay": "Rémunération",
+    "workCopy": "Copie de ton travail",
+    "credit": "Crédit",
+    "rules": "Règles du casting",
+    "tapeLength": "Self-tape de {{seconds}} secondes maximum",
+    "sides": "Sides pour {{role}}",
+    "edit": "Détails de l'audition"
+  },
+  "Comp": {
+    "day_rate": "Tarif journalier",
+    "deferred": "Paiement différé",
+    "profit": "Partage des bénéfices",
+    "equity": "Parts de propriété",
+    "exchange": "Échange de services",
+    "investment": "Retour sur investissement",
+    "credit": "Crédit"
+  },
+  "Editor": {
+    "title": "Détails de l'audition",
+    "description": "Ce que les acteurs voient sur ce casting avant d'envoyer leur vidéo. Seules les parties activées dans Admin apparaissent ici.",
+    "opensOn": "Ouverture de l'appel",
+    "rules": "Règles du casting",
+    "rulesHint": "Les acteurs les acceptent avant d'envoyer leur vidéo.",
+    "fairPlay": "Carte équité",
+    "comp": "Comment le rôle est rémunéré",
+    "rate": "Tarif journalier ou conditions",
+    "workCopy": "Quand l'acteur reçoit une copie de son travail",
+    "credit": "Crédit",
+    "abor": "J'accepte la Charte des droits de l'acteur pour toute personne que je choisis dans ce casting",
+    "role": "Rôle : {{role}}",
+    "tapeSeconds": "Durée de la vidéo",
+    "seconds": "{{n}} secondes",
+    "sides": "Sides",
+    "save": "Enregistrer"
+  },
+  "Apply": {
+    "tapeLink": "Lien vers ta self-tape (YouTube non répertoriée, Vimeo, Google Drive ou Dropbox)",
+    "tapeLength": "Garde ta vidéo à {{seconds}} secondes ou moins.",
+    "slated": "J'ai dit mon nom et le rôle au début de ma vidéo",
+    "adult": "J'ai 18 ans ou plus",
+    "agree": "J'accepte les règles de ce casting"
+  },
+  "Review": {
+    "watchTape": "Voir la self-tape",
+    "stars": "Ta note",
+    "star": "{{n}} étoiles",
+    "note": "Note privée",
+    "saveNote": "Enregistrer la note",
+    "callback": "Callback",
+    "setCallback": "Fixer le callback",
+    "clearCallback": "Retirer le callback",
+    "callbackSet": "Callback {{when}}",
+    "confirmed": "Présentation faite et 18+ confirmé",
+    "agreed": "A accepté les règles du casting"
+  },
+  "Mine": {
+    "callback": "Tu as un callback {{when}}."
+  },
+  "Tracker": {
+    "title": "Mes auditions",
+    "intro": "Chaque rôle auquel tu as postulé, la vidéo envoyée et où en est ta candidature. Les notes et étoiles de la personne qui publie restent privées.",
+    "link": "Mes auditions",
+    "empty": "Tu n'as encore postulé à aucun casting.",
+    "browse": "Voir les castings",
+    "role": "Rôle : {{role}}",
+    "tape": "Voir ma vidéo",
+    "newTab": "s'ouvre dans un nouvel onglet",
+    "noTape": "Aucun lien de vidéo envoyé",
+    "sent": "Envoyée le {{date}}",
+    "updated": "Mise à jour le {{date}}",
+    "closes": "Clôture le {{date}}",
+    "callback": "Callback {{when}}",
+    "stage": {
+      "sent": "Envoyée",
+      "shortlisted": "Présélectionnée",
+      "callback": "Callback",
+      "booked": "Retenue",
+      "passed": "Pas cette fois",
+      "withdrawn": "Retirée"
+    }
+  }
+}

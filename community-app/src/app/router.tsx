@@ -10,6 +10,10 @@ import { ProfilePage } from '@/features/profiles/ProfilePage';
 import { NotFound } from '@/features/misc/NotFound';
 import { RouteError } from '@/features/misc/RouteError';
 import { ModuleGate } from '@/features/misc/ModuleGate';
+import { KitScreen } from '@/features/misc/KitScreen';
+import { kitManifest } from '@/core/modules/kit';
+import { MODULE_UI } from '@/core/modules/moduleUi.generated';
+import type { CommunityModuleId } from '@/core/api/adminStore';
 import { ByLayout } from './studio/ByLayout';
 import { ChapterJoinRedirect, ChapterSiteProvider, useChapterSite } from '@/features/chapters/ChapterSite';
 const StudioHome = lazy(() => import('@/features/studio/pages/StudioHome').then((m) => ({ default: m.StudioHome })));
@@ -69,6 +73,8 @@ const ChallengePage = lazy(() => import('@/features/challenges/ChallengePage').t
 const ProjectPage = lazy(() => import('@/features/collab/ProjectPage').then((m) => ({ default: m.ProjectPage })));
 const CastingPage = lazy(() => import('@/features/collab/CastingPage').then((m) => ({ default: m.CastingPage })));
 const CastingCallPage = lazy(() => import('@/features/collab/CastingPage').then((m) => ({ default: m.CastingCallPage })));
+// audition_tracker (AUD-001): the actor's own "My auditions" list.
+const MyAuditionsPage = lazy(() => import('@/features/auditions/MyAuditions').then((m) => ({ default: m.MyAuditionsPage })));
 const JobsPage = lazy(() => import('@/features/collab/JobsPage').then((m) => ({ default: m.JobsPage })));
 const JobPage = lazy(() => import('@/features/collab/JobsPage').then((m) => ({ default: m.JobPage })));
 const FilmsPage = lazy(() => import('@/features/collab/FilmsPage').then((m) => ({ default: m.FilmsPage })));
@@ -151,6 +157,7 @@ export const routes: RouteObject[] = [
       { path: 'challenges', element: <ChallengesPage /> },
       { path: 'challenges/:id', element: <ChallengePage /> },
       { path: 'casting', element: <ModuleGate id="casting"><ByLayout studio={<StudioCasting />}><CastingPage /></ByLayout></ModuleGate> },
+      { path: 'casting/auditions', element: <ModuleGate id="casting"><ModuleGate id="audition_tracker"><MyAuditionsPage /></ModuleGate></ModuleGate> },
       { path: 'casting/:id', element: <ModuleGate id="casting"><ByLayout studio={<StudioCastingCall />}><CastingCallPage /></ByLayout></ModuleGate> },
       { path: 'jobs', element: <ModuleGate id="jobs"><ByLayout studio={<StudioJobs />}><JobsPage /></ByLayout></ModuleGate> },
       { path: 'jobs/:id', element: <ModuleGate id="jobs"><ByLayout studio={<StudioJob />}><JobPage /></ByLayout></ModuleGate> },
@@ -217,6 +224,10 @@ export const routes: RouteObject[] = [
       { path: 'fiscal-sponsorship', element: <FiscalPage /> },
       { path: 'fiscal-sponsorship/apply', element: <FiscalApplyPage /> },
       { path: 'fiscal-sponsorship/:slug', element: <FiscalProjectPage /> },
+      // Kit modules' pages (modules/<id>/ui, KIT-001), each behind its switch and member level.
+      ...MODULE_UI.flatMap(({ id, ui }) => ui.routes.map((r) => ({
+        path: r.path, element: <ModuleGate id={id as CommunityModuleId} label={kitManifest(id)?.label}><KitScreen id={id} screen={r.screen} /></ModuleGate>,
+      }))),
       { path: '*', element: <NotFound /> },
     ] }],
   },

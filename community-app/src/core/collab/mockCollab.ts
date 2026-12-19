@@ -4,9 +4,9 @@
  *   - direct messages keep "Who can message me", blocks and limits; anyone may answer someone who wrote first;
  *   - the Lounge chat is for everyone signed in; moderators hide messages; a report shows only the reported words;
  *   - projects take join requests the owner answers;
- *   - Filmmaker tier and up post casting calls and jobs, Talent tier and up apply to casting calls, every member to jobs;
+ *   - Collective+ Creator and up post casting calls and jobs, Collective+ Talent and up apply to casting calls, every member to jobs;
  *     applications show only to the applicant and the poster;
- *   - Rough Cuts start at Filmmaker and list at once; Screening room films wait for a moderator; one vote each.
+ *   - Rough Cuts start at Collective+ Creator and list at once; Screening room films wait for a moderator; one vote each.
  * The few messages, calls, jobs and films already here are sample data. Saved to this browser only; nothing is sent.
  */
 import { t } from '@/core/i18n';
@@ -25,6 +25,7 @@ import { embedFromUrl } from '../richtext/embeds';
 import { guideByProfile, guideCard, guideChatOpen } from '../guide/mockGuideState';
 import { areConnected } from '../connections/mockConnections';
 import { DEMO_CASTING_CALLS } from '../demo/content';
+import { auditionApplyCheck } from '../auditions/mockAuditions';
 import { callRoles, castingRoleProblems, cleanRoles, isAudition, isClosed, isExperience, isPayType, isProduction, isUnion } from './opportunities';
 import type { WriteResult } from '../profile/schema';
 import type { Member, NotificationKind, Viewer } from '../types';
@@ -666,7 +667,7 @@ export function getProjectDetail(claimed: Viewer, projectId: string): Promise<Pr
     .filter((r) => r.requester);
   const pending = requests.some((r) => r.requester.id === me && r.status === 'pending');
   const reason = !me ? 'Sign in to ask to join.' : !p || p.status === 'closed' ? 'This project isn’t taking people right now.'
-    : isOnTeam ? null : access(v, 'projects') !== 'full' ? 'Joining projects starts at the Emerging Storyteller tier.' : pending ? 'You asked to join. The owner will answer.' : null;
+    : isOnTeam ? null : access(v, 'projects') !== 'full' ? 'Joining projects starts at Collective+ Emerging.' : pending ? 'You asked to join. The owner will answer.' : null;
   return delay({ team, requests, isOwner, isOnTeam, canAskToJoin: !isOnTeam && !reason, joinBlockedReason: isOnTeam ? null : reason });
 }
 
@@ -674,7 +675,7 @@ export function requestToJoin(claimed: Viewer, projectId: string, role: string, 
   const v = trusted(claimed);
   const me = v.member?.id;
   if (!me) return fail('Sign in to ask to join.');
-  if (access(v, 'projects') !== 'full') return fail('Joining projects starts at the Emerging Storyteller tier.');
+  if (access(v, 'projects') !== 'full') return fail('Joining projects starts at Collective+ Emerging.');
   const p = projectStore.byId(projectId);
   if (!p) return fail('That project isn’t here.');
   if (p.status === 'closed') return fail('This project isn’t taking people right now.');
@@ -815,7 +816,7 @@ export function saveCastingCall(claimed: Viewer, id: string | null, input: NewCa
   if (e.length) return fail(...e);
   const fields = callFields(input);
   if (!id) {
-    if (!meets(v, 'filmmaker')) return fail('Posting casting calls starts at the Filmmaker tier.');
+    if (!meets(v, 'filmmaker')) return fail('Posting casting calls starts at Collective+ Creator.');
     if (input.projectId && !ownsProject(v, input.projectId)) return fail('You can only add casting calls to your own projects.');
     const newIdValue = newId('cc');
     set({ calls: [...state.calls, { id: newIdValue, projectId: input.projectId ?? null, ...fields, status: 'open', postedById: me, createdAt: now() }] });
@@ -867,7 +868,7 @@ export function saveJob(claimed: Viewer, id: string | null, input: NewJob): Prom
     if (input.images.some((p) => !mayUseImage(p, me, kept))) return fail('That image isn’t yours.');
   }
   if (!id) {
-    if (!meets(v, 'filmmaker')) return fail('Posting on the Job board starts at the Filmmaker tier.');
+    if (!meets(v, 'filmmaker')) return fail('Posting on the Job board starts at Collective+ Creator.');
     const jid = newId('job');
     set({ jobs: [...state.jobs, { id: jid, ...fields, status: 'open', postedById: me, createdAt: now() }] });
     return ok(jid);
@@ -987,12 +988,32 @@ export function applicationProblems(target: 'casting' | 'job', message: string, 
   return e;
 }
 
-export function apply(claimed: Viewer, input: { castingCallId?: string; jobId?: string; message: string; link: string; roleId?: string | null }): Promise<WriteResult<string>> {
+/** ifc auditions (../auditions/mockAuditions.ts) reads calls and applications through these. */
+export function demoCallInfo(id: string): { postedById: string; roleIds: string[]; audition: string | null; applyBy: string | null; applicationIds: string[] } | null {
+  const c = state.calls.find((x) => x.id === id);
+  return c ? { postedById: c.postedById, roleIds: callRoles(c).map((r) => r.id), audition: c.audition ?? null, applyBy: c.applyBy, applicationIds: state.applications.filter((a) => a.castingCallId === id).map((a) => a.id) } : null;
+}
+export function demoApplicationInfo(id: string): { castingCallId: string | null; applicantId: string } | null {
+  const a = state.applications.find((x) => x.id === id);
+  return a ? { castingCallId: a.castingCallId, applicantId: a.applicantId } : null;
+}
+/** audition_tracker (../auditions/mockAuditions.ts): my casting applications with their call, newest first. */
+export function demoMyCastingApplications(memberId: string): { id: string; callId: string; title: string; roleName: string | null; link: string | null; status: string; createdAt: string; applyBy: string | null }[] {
+  return state.applications.filter((a) => a.applicantId === memberId && a.castingCallId).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).flatMap((a) => {
+    const c = state.calls.find((x) => x.id === a.castingCallId);
+    if (!c) return [];
+    const role = callRoles(c).find((r) => r.id === a.roleId) ?? null;
+    return [{ id: a.id, callId: c.id, title: c.title, roleName: role?.name ?? null, link: a.link, status: a.status, createdAt: a.createdAt, applyBy: c.applyBy }];
+  });
+}
+export const demoMyApplicationIds = (memberId: string) => state.applications.filter((a) => a.applicantId === memberId && a.status !== 'withdrawn').map((a) => a.id);
+
+export function apply(claimed: Viewer, input: { castingCallId?: string; jobId?: string; message: string; link: string; roleId?: string | null; slated?: boolean; adult?: boolean; agreedRules?: boolean }): Promise<WriteResult<string>> {
   const v = trusted(claimed);
   const me = v.member?.id;
   if (!me) return fail('Sign in to apply.');
   const target = input.castingCallId ? 'casting' : 'job';
-  if (target === 'casting' && !meets(v, 'talent')) return fail('Applying to casting calls starts at the Talent tier.');
+  if (target === 'casting' && !meets(v, 'talent')) return fail('Applying to casting calls starts at Collective+ Talent.');
   if (target === 'job' && access(v, 'jobs') === 'locked') return fail('The Job board isn’t part of your membership.');
   const call = input.castingCallId ? state.calls.find((c) => c.id === input.castingCallId) : undefined;
   const listing = input.castingCallId ? call : state.jobs.find((j) => j.id === input.jobId);
@@ -1009,11 +1030,16 @@ export function apply(claimed: Viewer, input: { castingCallId?: string; jobId?: 
     } else if (roles.length > 1) return fail('Pick the role you’re applying for.');
     else roleId = roles[0]?.id ?? null;
   }
-  const e = applicationProblems(target, input.message, input.link);
+  // ifc auditions: open-call dates, self-tape confirmations and call rules, while their switches are on.
+  const tape = call ? auditionApplyCheck(call.id, call.audition, input) : null;
+  if (tape?.problem) return fail(tape.problem);
+  // A self-tape link on Drive or Dropbox is checked by auditionApplyCheck above, not by the reel rule.
+  const e = applicationProblems(target, input.message, tape?.tapeLink ? '' : input.link);
   if (e.length) return fail(...e);
   if (state.applications.some((a) => a.applicantId === me && (a.castingCallId ?? null) === (input.castingCallId ?? null) && (a.jobId ?? null) === (input.jobId ?? null))) return fail('You already applied.');
   const id = newId('app');
   set({ applications: [...state.applications, { id, castingCallId: input.castingCallId ?? null, jobId: input.jobId ?? null, applicantId: me, message: input.message.trim(), link: input.link.trim() || null, status: 'submitted', createdAt: now(), roleId }] });
+  tape?.record(id);
   notify(listing.postedById, 'application', me, input.castingCallId ? `/casting/${input.castingCallId}` : `/jobs/${input.jobId}`);
   return ok(id);
 }
@@ -1115,7 +1141,7 @@ export function submitFilm(claimed: Viewer, input: NewFilm & FilmDetailsInput): 
   const v = trusted(claimed);
   const me = v.member?.id;
   if (!me) return fail('Sign in to share a film.');
-  if (input.kind === 'rough_cut' && !meets(v, 'filmmaker')) return fail('Sharing Rough Cuts starts at the Filmmaker tier.');
+  if (input.kind === 'rough_cut' && !meets(v, 'filmmaker')) return fail('Sharing Rough Cuts starts at Collective+ Creator.');
   if (input.kind === 'screening' && access(v, 'screening') === 'locked') return fail('The Screening room isn’t part of your membership.');
   const withDetails = input.kind === 'screening' && detailsOn();
   const e = [...filmProblems(input), ...(withDetails ? filmDetailsProblems(cleanFilmDetails(input)) : [])];
@@ -1306,7 +1332,7 @@ export function submitInsightFilm(claimed: Viewer, input: NewInsightFilm): Promi
   const v = trusted(claimed);
   const me = v.member?.id;
   if (!me) return fail('Sign in to share a film.');
-  if (!meets(v, 'filmmaker')) return fail('Sharing Rough Cuts starts at the Filmmaker tier.');
+  if (!meets(v, 'filmmaker')) return fail('Sharing Rough Cuts starts at Collective+ Creator.');
   const e = insightProblems(input);
   if (e.length) return fail(...e);
   if (state.films.filter((f) => f.ownerId === me && Date.parse(f.createdAt) > Date.now() - DAY).length >= 5) return fail('You’ve shared 5 films today. Try again tomorrow.');
