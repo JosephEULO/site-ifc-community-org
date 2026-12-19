@@ -356,3 +356,20 @@ test('before the migration (no tables, no switch row): nothing breaks and nothin
   assert.equal(board.body.rewards_on, false);
   assert.equal((await post(boss, `/admin/builder/rewards/${crypto.randomUUID()}/reverse`, { reason: 'x' })).status, 404);
 });
+
+test('no beta_rewards row: every beta_rewards route is 404 module_off for the Super Admin, nothing answers 500', async () => {
+  const { betaRewardsRoutes } = await import('../src/modules/betaRewards.js');
+  const { SEEDED_OFF } = await import('../src/moduleGate.js');
+  assert.ok(SEEDED_OFF.has('beta_rewards'));
+  assert.equal(await w.db.prepare("select 1 from community_modules where id = 'beta_rewards'").first(), null);
+  assert.ok(betaRewardsRoutes.length >= 1);
+  for (const r of betaRewardsRoutes) {
+    const path = r.path.replace(/:[a-z_]+/g, crypto.randomUUID());
+    const res = await w.call(path, { method: r.method, token: boss.token, ...(r.method === 'GET' ? {} : { body: { reason: 'Test' } }) });
+    assert.equal(res.status, 404, `${r.method} ${r.path}`);
+    assert.equal(res.body.error, 'module_off', `${r.method} ${r.path}`);
+  }
+  // The scorecard's own routes that read the rewards engine still answer, never 500.
+  for (const [method, path] of [['GET', '/builder/me'], ['GET', '/admin/builder']]) assert.equal((await w.call(path, { method, token: boss.token })).status, 200, path);
+  assert.notEqual((await post(boss, `/admin/builder/rewards/${crypto.randomUUID()}`, { decision: 'approve' })).status, 500);
+});

@@ -1,4 +1,4 @@
-// Every switch migrations 0053 to 0063 seed off, on a database without its row (the Worker deployed before the migration
+// Every switch migrations 0053 and later seed off, on a database without its row (the Worker deployed before the migration
 // ran): each of these modules' routes answers 404 module_off, for the Super Admin too, and never reaches a handler that
 // would read a table or column the migration has not made yet (moduleGate.js SEEDED_OFF). Made-up people only.
 import { test, before, after } from 'node:test';
@@ -15,6 +15,7 @@ import { tourRoutes } from '../src/modules/tour.js';
 import { hibernationRoutes } from '../src/modules/hibernation.js';
 import { frontDoorRoutes } from '../src/modules/frontDoorV2.js';
 import { emailTrackingRoutes } from '../src/modules/emailTracking.js';
+import { betaRewardsRoutes } from '../src/modules/betaRewards.js';
 
 const UUID = '00000000-0000-4000-8000-000000000001';
 let w; let token;
@@ -31,11 +32,11 @@ before(async () => {
 });
 after(async () => { await w?.mf.dispose(); });
 
-test('every switch migrations 0053 to 0063 add is seeded off by its migration', async () => {
+test('every switch migrations 0053 and later add is seeded off by its migration', async () => {
   const { readdirSync, readFileSync } = await import('node:fs');
   const { root } = await import('./helpers.mjs');
   const seeded = new Set();
-  for (const f of readdirSync(root + 'migrations').filter((f) => /^00(5[3-9]|6[0-3])_/.test(f))) {
+  for (const f of readdirSync(root + 'migrations').filter((f) => /^(005[3-9]|00[6-9]\d|0[1-9]\d\d)_/.test(f))) {
     for (const m of readFileSync(root + 'migrations/' + f, 'utf8').matchAll(/community_modules \(id, enabled\) values \('([a-z_0-9]+)', 0\)/g)) seeded.add(m[1]);
   }
   assert.deepEqual([...seeded].sort(), [...SEEDED_OFF].sort());
@@ -43,7 +44,7 @@ test('every switch migrations 0053 to 0063 add is seeded off by its migration', 
 
 test('no switch row: every route of those modules is 404 module_off, for the Super Admin too', async () => {
   const routes = [...conductRoutes, ...feedbackRoutes, ...builderRoutes, ...betaPointsRoutes, ...collectivePlusRoutes, ...tourRoutes,
-    ...hibernationRoutes, ...frontDoorRoutes, ...emailTrackingRoutes].filter((r) => SEEDED_OFF.has(r.module));
+    ...hibernationRoutes, ...frontDoorRoutes, ...emailTrackingRoutes, ...betaRewardsRoutes].filter((r) => SEEDED_OFF.has(r.module));
   assert.ok(routes.length >= 30, `${routes.length} routes`);
   for (const r of routes) {
     const path = r.path.replace(/:[a-z_]+/g, UUID); // as the router reads a parameter
