@@ -48,7 +48,7 @@ import { anyone, superAdmin } from '../policies.js';
 import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { moduleOn } from '../modules.js';
-import { runEmailRetention } from './emailTracking.js';
+import { runEmailRetention, emailTrackingOn } from './emailTracking.js';
 import { demoOn } from '../profiles.js';
 import { btrim, chars } from '../rules/profile.js';
 import { serviceModuleReady } from './services.js';
@@ -1872,7 +1872,7 @@ export async function inviteCard(env, actor, signupId, fresh, { audit = 'invite'
   const invite = renderInviteEmail(String(l.firstName ?? ''), url, { v2, siteUrl: siteUrl(env), signature: v2 ? await emailSignature(env) : null });
   const sent = await sendTransactionalEmail(env, { kind: 'onboarding-invite', to: { email: l.email, name: String(l.firstName ?? '') || null },
     // email_tracking: the invite is email 1 of the onboarding series; its tag lets Brevo's webhook say what happened to it.
-    subject: invite.subject, html: invite.html, text: invite.text, tags: ['newsletter-confirm', ...((await moduleOn(env, 'email_tracking')) ? ['series-1'] : [])] }, { skipBrevo: !cfg || brevoFull });
+    subject: invite.subject, html: invite.html, text: invite.text, tags: ['newsletter-confirm', ...((await emailTrackingOn(env)) ? ['series-1'] : [])] }, { skipBrevo: !cfg || brevoFull });
   if (sent.outcome !== 'sent') {
     console.error(`onboarding-invite: the invite wasn't sent. ${sent.error}`);
     return { status: 502, body: { error: 'Brevo didn’t take the email. Try again in a moment, or copy the invite link.' } };

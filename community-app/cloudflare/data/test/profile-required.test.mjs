@@ -64,6 +64,8 @@ test('on: filling a required step in still works', async () => {
 });
 
 test('the welcome funnel counts members with every required part, and names nobody', async () => {
+  // The funnel is read only while the Code of Conduct is on.
+  await w.db.prepare("insert or replace into community_modules (id, enabled) values ('code_of_conduct', 1)").run();
   const r = await w.call('/admin/welcome-funnel', { token: boss.token });
   assert.equal(r.status, 200);
   assert.equal(r.body.funnel.completed_profile, 1);

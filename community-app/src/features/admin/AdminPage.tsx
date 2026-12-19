@@ -63,8 +63,9 @@ const sections = [
   { id: 'chapters', superAdminOnly: true },
   // Independent Crews (Joey, Dec 2, 2026: "With my approval"): crews to approve, decline, archive and bring back.
   { id: 'crews', superAdminOnly: true },
-  // Welcome flow (owner, Dec 2026): counts only, how far members have come through the welcome steps.
-  { id: 'welcome', superAdminOnly: true },
+  // Welcome flow (owner, Dec 2026): counts only, how far members have come through the welcome steps. Shown only while
+  // code_of_conduct is on (its funnel reads the agreements, which the data service answers only then).
+  { id: 'welcome', superAdminOnly: true, module: 'code_of_conduct' },
   // Beta Builder points (owner, Dec 2026): the leaderboard, adjustments and free-time approvals. Shown only while its switch is on.
   { id: 'builders', superAdminOnly: true, module: 'beta_builder_scorecard' },
   // Account hibernation (owner, Dec 2026): counts, and exempt or wake a member. Shown only while its switch is on.

@@ -1,6 +1,6 @@
 /**
- * The welcome step every member takes once (and again when the Code changes): read the Community Code of Conduct, tick
- * "I've read the Code of Conduct and agree to follow it", press Agree. Then on to the page they were going to (or the
+ * The welcome step every member takes once (and again when the Code changes): read the Collective Kindness Code, tick
+ * "I've read The Collective Kindness Code and agree to follow it", press Agree. Then on to the page they were going to (or the
  * home page). Keyboard and screen-reader friendly: the box is a real checkbox with its label, a missing tick is said
  * in an alert next to it and focus goes back to the box.
  */

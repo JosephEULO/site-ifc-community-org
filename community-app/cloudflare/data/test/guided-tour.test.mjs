@@ -53,6 +53,7 @@ test('on: the place is kept and resumed; bad steps are refused; signed-out calle
 });
 
 test('finished counts in the Super Admin’s welcome funnel; skipping doesn’t; replay starts again', async () => {
+  await switchTo('code_of_conduct', true); // the funnel is read only while the Code of Conduct is on
   const funnel = async () => (await get(boss, '/admin/welcome-funnel')).body.funnel.finished_tour;
   const before = await funnel();
   assert.equal(typeof before, 'number');

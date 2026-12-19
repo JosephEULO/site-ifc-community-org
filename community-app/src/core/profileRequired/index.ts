@@ -36,7 +36,7 @@ function missingParts(member: ProfileParts): OnboardingStep[] {
   return missing;
 }
 
-/** Pages a member finishing their profile may still open (on top of the Code of Conduct's open pages). */
+/** Pages a member finishing their profile may still open (on top of the Kindness Code's open pages). */
 export function pathSkipsProfile(pathname: string): boolean {
   return pathname === '/welcome' || pathname === '/me/edit' || /^\/members\/[^/]+\/edit$/.test(pathname);
 }

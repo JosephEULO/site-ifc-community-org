@@ -1,11 +1,11 @@
 <!--
-  The Community Code of Conduct (switch code_of_conduct). This one file is the whole text: swap it to change the wording.
+  The Collective Kindness Code, the community Code of Conduct (switch code_of_conduct). Everyday name: the Kindness Code. This one file is the whole text: swap it to change the wording.
   The "Version:" line below is what every member agrees to. Change it (1 -> 2) whenever the wording changes and every
   member is asked to read and agree again the next time they sign in. Keep it in step with CONDUCT_VERSION in
   cloudflare/data/src/modules/conduct.js (a test checks the two match).
-  Status: converted from the Dec 2026 draft; the owner has not approved the wording yet.
+  Status: approved by the owner on Dec 18, 2026 ("Yes, I approve the Kindness Code").
 -->
-# Community Code of Conduct
+# The Collective Kindness Code
 
 Version: 1
 
@@ -14,7 +14,7 @@ The Indie Film Collective was built on a simple belief: independent filmmaking s
 ## What we stand for
 
 - **Kindness.** Everyone here is a person first and a credit second.
-- **Collaboration.** We lift each other's work. A rising tide floats every indie boat.
+- **Collaboration.** We lift each other's work, because your win is our win.
 - **Fairness.** Clear agreements, honest credit, and people get paid what they were promised.
 - **Emotional honesty.** Creative work is personal. We give feedback with care and receive it with grace.
 

@@ -9,8 +9,8 @@ import { Errors, inputClass, labelClass } from '@/features/admin/AdminDialog';
 import { useAdminMutation } from '@/features/admin/useAdminMutation';
 import { useChatDock } from './ChatDock';
 import { conductOn } from '@/core/conduct';
-import { isModuleOn } from '@/core/api';
-import { suggestionsOn } from '@/core/feedback';
+import { bugReportV2On, suggestionsOn } from '@/core/feedback';
+import { tourOn } from '@/core/tour';
 import { ReplayTourButton } from '@/features/tour/TourSettingsSection';
 import { Link } from 'react-router';
 
@@ -30,14 +30,15 @@ export function HelpPage() {
       <PageHeader eyebrow={t('HelpPage.eyebrow')} title={t('HelpPage.title')}>
         {t('HelpPage.intro')}
       </PageHeader>
-      {viewer.member && (isModuleOn('report_bug') || suggestionsOn()) && (
-        // Report a bug / Suggest a feature (owner, Dec 2026): always one tap away from Help.
+      {viewer.member && (bugReportV2On() || suggestionsOn()) && (
+        // Report a bug / Suggest a feature (owner, Dec 2026): always one tap away from Help, only while bug_report_v2 or
+        // feature_suggestions is on. With both off Help looks as it did before them, even with report_bug on.
         <div className="-mt-4 flex flex-wrap gap-2" data-tour="feedback-buttons">
-          {isModuleOn('report_bug') && <ButtonLink to="/report-bug" variant="secondary">{t('HelpPage.reportBugButton')}</ButtonLink>}
+          {bugReportV2On() && <ButtonLink to="/report-bug" variant="secondary">{t('HelpPage.reportBugButton')}</ButtonLink>}
           {suggestionsOn() && <ButtonLink to="/ideas" variant="secondary">{t('HelpPage.suggestButton')}</ButtonLink>}
         </div>
       )}
-      <p className="-mt-4 text-sm empty:hidden"><ReplayTourButton /></p>
+      {tourOn() && viewer.member && <p className="-mt-4 text-sm"><ReplayTourButton /></p>}
       {conductOn() && (
         <p className="-mt-4 text-sm">
           <Link to="/code-of-conduct" className="text-tungsten underline underline-offset-2 hover:no-underline">{t('HelpPage.conductLink')}</Link>

@@ -1,6 +1,6 @@
 /**
  * Admin, Welcome flow (Super Admin only): how far members have come through the welcome steps, as counts only, never
- * names. Signed up, agreed to the current Code of Conduct, finished their profile, finished the guided tour; and how many
+ * names. Signed up, agreed to the current Kindness Code, finished their profile, finished the guided tour; and how many
  * agreed to each version of the Code. Readable while the switches are off, so the numbers can be checked first.
  */
 import { useQuery } from '@tanstack/react-query';

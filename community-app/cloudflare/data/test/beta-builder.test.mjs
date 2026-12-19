@@ -287,3 +287,33 @@ test('free membership time never passes 12 months in all, whatever the levels ad
   const g = (await w.db.prepare("select coalesce(sum(months), 0) as n from builder_rewards where profile_id = ?1 and kind = 'free_time'").bind(gus.id).first()).n;
   assert.equal(g, Math.min(MAX_FREE_MONTHS, LEVELS.reduce((n, l) => n + l.months, 0)));
 });
+
+test('no self-triage: a moderator can’t review their own bug or idea; a Super Admin can, but earns no points for it', async () => {
+  await switchTo('beta_builder_scorecard', true);
+  const sourcePoints = async (who, id) => (await w.db.prepare('select coalesce(sum(points), 0) as n from builder_points where profile_id = ?1 and source_id = ?2 and reversed_at is null').bind(who.id, id).first()).n;
+  const mod2 = await person('moderator');
+  const boss2 = await person('super_admin');
+  const dee = await person();
+  // Bugs: the moderator's own report is refused; another moderator's review earns it as usual.
+  const modBug = await fileBug(mod2);
+  assert.equal((await confirm(mod2, modBug)).status, 403);
+  assert.equal(await sourcePoints(mod2, modBug), 0);
+  assert.equal((await confirm(mod, modBug)).status, 200);
+  assert.ok(await sourcePoints(mod2, modBug) > 0, 'reviewed by someone else, it earns');
+  // The Super Admin may triage their own report, but it earns nothing, and re-triaging it takes back what it had.
+  const bossBug = await fileBug(boss2);
+  assert.equal((await confirm(mod, bossBug)).status, 200);
+  assert.ok(await sourcePoints(boss2, bossBug) > 0);
+  assert.equal((await confirm(boss2, bossBug, { helpful: true })).status, 200);
+  assert.equal(await sourcePoints(boss2, bossBug), 0, 'no points for their own report');
+  // Ideas: the moderator can't change their own idea's status or triage.
+  const modIdea = (await post(mod2, '/suggestions', { area: 'feed', title: 'Own idea', body: 'Mine.' })).body.id;
+  assert.equal((await post(mod2, `/suggestions/${modIdea}/status`, { status: 'planned' })).status, 403);
+  assert.equal((await post(mod2, `/suggestions/${modIdea}/triage`, { triage: 'spam' })).status, 403);
+  assert.equal(await sourcePoints(mod2, modIdea), 0);
+  // The Super Admin marks their own idea Planned and Done: nothing, not even after others upvote it.
+  const bossIdea = (await post(boss2, '/suggestions', { area: 'feed', title: 'Boss idea', body: 'Also mine.' })).body.id;
+  assert.equal((await post(boss2, `/suggestions/${bossIdea}/status`, { status: 'done' })).status, 200);
+  await post(dee, `/suggestions/${bossIdea}/vote`, { on: true });
+  assert.equal(await sourcePoints(boss2, bossIdea), 0, 'no points for their own idea');
+});

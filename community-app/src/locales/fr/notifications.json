@@ -51,7 +51,7 @@
     "applicationShortlisted": "Votre candidature a été présélectionnée",
     "applicationHired": "Votre candidature a été retenue : vous êtes engagé",
     "applicationNotTaken": "Votre candidature n’a pas été retenue cette fois",
-    "memberRequest": "{{who}} a demandé à rejoindre votre projet",
+    "joinRequest": "{{who}} a demandé à rejoindre votre projet",
     "joinAccepted": "{{who}} vous a ajouté à l’équipe de son projet",
     "joinDeclined": "{{who}} ne vous a pas ajouté à son projet cette fois",
     "filmFeedback": "{{who}} a laissé un retour sur votre film",
@@ -87,7 +87,7 @@
       "producer": "{{who}} vous a nommé producteur d’une équipe.",
       "other": "Du nouveau dans l’une de vos équipes."
     },
-    "joinRequest": "{{name}} demande à rejoindre. À examiner dans Admin › Membres.",
+    "memberRequest": "{{name}} a demandé une invitation. À examiner dans Admin › Membres.",
     "memberRequests": "{{count}} nouvelles demandes d’adhésion. À examiner dans Admin › Membres.",
     "chapterJoined": "Vous avez rejoint {{chapter}}. Changez ou partez quand vous voulez.",
     "chapterCallProducer": "Votre antenne cherche un·e Producteur·rice d’antenne : partant·e ?",

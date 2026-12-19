@@ -698,8 +698,8 @@ export const MODULE_CATALOG = Object.freeze({
     },
     {
       "id": "code_of_conduct",
-      "label": "Code of Conduct agreement",
-      "description": "Every signed-in member, new or existing, who hasn’t agreed to the current Community Code of Conduct is sent to read it first: the Dos and the Don’ts, a box to tick (“I’ve read the Code of Conduct and agree to follow it”) and an Agree button. Until they agree they can only read the Code and the policies, open Settings and Help, or sign out. The Code is also at /code-of-conduct, linked in the footer and on Help. Changing the Code’s version asks everyone to agree again. Admin, Welcome flow shows how many agreed to each version, and the welcome funnel (counts only). Off: nobody is asked. Starts off.",
+      "label": "Collective Kindness Code agreement",
+      "description": "Every signed-in member, new or existing, who hasn’t agreed to the current Collective Kindness Code (the IFC Code of Conduct) is sent to read it first: the Dos and the Don’ts, a box to tick (“I’ve read The Collective Kindness Code and agree to follow it”) and an Agree button. Until they agree they can only read the Kindness Code and the policies, open Settings and Help, or sign out. The Kindness Code is also at /code-of-conduct, linked in the footer and on Help. Changing the Kindness Code’s version asks everyone to agree again. Admin, Welcome flow shows how many agreed to each version, and the welcome funnel (counts only). Off: nobody is asked. Starts off.",
       "group": "signin",
       "defaultOn": false,
       "optIn": true,
@@ -711,7 +711,7 @@ export const MODULE_CATALOG = Object.freeze({
     {
       "id": "profile_required",
       "label": "Required profile",
-      "description": "Profile setup can’t be skipped for the parts that matter: a photo, name and where you’re based, your roles, and a short bio (the cover image stays optional). Members, new and existing, missing any of these are sent to finish them before using the community (after agreeing to the Code of Conduct, when that’s on). Filling them in on the profile page counts too. Admin, Welcome flow counts members with a complete profile. Off: every setup step can be skipped, as before. Starts off.",
+      "description": "Profile setup can’t be skipped for the parts that matter: a photo, name and where you’re based, your roles, and a short bio (the cover image stays optional). Members, new and existing, missing any of these are sent to finish them before using the community (after agreeing to the Kindness Code, when that’s on). Filling them in on the profile page counts too. Admin, Welcome flow counts members with a complete profile. Off: every setup step can be skipped, as before. Starts off.",
       "group": "you",
       "defaultOn": false,
       "optIn": true,
@@ -795,7 +795,7 @@ export const MODULE_CATALOG = Object.freeze({
     {
       "id": "email_tracking",
       "label": "Email tracking (sign-up cards)",
-      "description": "Needs Onboarding on. On, each request card in Admin › Members › Onboarding shows a row of small envelopes, one per email of the sign-up series (0 to 7, then A, B and C), coloured by what happened to it: sent, delivered, opened, clicked or bounced. Hover, tap or focus an envelope to see when it was sent, delivered and opened, and which links were clicked. Brevo reports this to the data service through a webhook with a secret address; nothing is shown to members. Opens can be counted automatically by Apple Mail, so clicks are the reliable signal. Off, the row is hidden and the webhook answers 404. Starts off.",
+      "description": "Needs Onboarding on. On, each request card in Admin › Members › Onboarding shows a row of small envelopes, one per email of the sign-up series (0 to 7, then A, B and C), coloured by what happened to it: sent, delivered, opened, clicked or bounced. Click or tap an envelope to see when it was sent, delivered and opened, and which links were clicked. Brevo reports this to the data service through a webhook; its secret token goes in the Authorization header, never in the address. Nothing is shown to members. Opens can be counted automatically by Apple Mail, so clicks are the reliable signal. Off, the row is hidden and the webhook answers 404. Starts off.",
       "group": "outreach",
       "defaultOn": false,
       "optIn": true,
