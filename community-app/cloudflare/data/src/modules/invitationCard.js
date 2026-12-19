@@ -8,16 +8,15 @@
 // Real emails go out only on these explicit Super Admin calls.
 import { anyone } from '../policies.js';
 import { json, readJson, nowIso } from '../http.js';
-import { adminCardV2On, switchedOff, missingColumn, onboardingAudit, AUDIT_ACTIONS } from './onboardingShared.js';
-import { inviteCard } from './senders.js';
+import { adminCardV2On, switchedOff, missingColumn, onboardingAudit } from './onboardingShared.js';
+import { inviteCard, inviteSettings } from './senders.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const isSuperAdmin = (actor) => actor.signedIn && actor.role === 'super_admin';
 /** Onboarding emails this service sends itself, by series id. 1 is the invite (the website sends 0; 2 to 7 and A to C
  *  have no sender yet, so the card shows them as "Not set up" and offers no resend). */
 export const RESENDABLE = new Set(['1']);
-export const BULK_MAX = 50;
-const RESEND_EVERY_MS = 10 * 60e3;
+export const BULK_MAX = 20;
 
 async function guard(env, actor, request) {
   if (!actor.signedIn) return { res: json({ error: 'Sign in first.' }, 401) };
@@ -53,11 +52,9 @@ async function resendEmail({ env, actor, request }) {
   const email = String(g.body.email ?? '');
   if (!UUID.test(signupId)) return json({ error: 'That sign-up can’t be found.' }, 400);
   if (!RESENDABLE.has(email)) return json({ error: 'That email isn’t set up to send from here yet.' }, 400);
-  const recent = await env.DB.prepare(`select 1 from audit_log where action = ?1 and target_kind = 'onboarding_signup' and target_id = ?2
-    and json_extract(detail, '$.series') = ?3 and created_at > ?4 limit 1`).bind(AUDIT_ACTIONS.resend, signupId, email, new Date(Date.now() - RESEND_EVERY_MS).toISOString()).first();
-  if (recent) return json({ error: 'That email was just resent. Try again in a few minutes.', code: 'rate_limited' }, 429);
-  // Email 1 is the invite: the same email, the same link (not a fresh one), through the same sender path.
-  const r = await inviteCard(env, actor, signupId, false, { audit: 'resend', detail: { series: email } });
+  // Email 1 is the invite: the same email, the same link (not a fresh one), through the same sender path. Only an invited,
+  // unarchived card, and the card's 10-minute send slot is claimed before sending (review M2; senders.js claimSendSlot).
+  const r = await inviteCard(env, actor, signupId, false, { audit: 'resend', detail: { series: email }, requireInvited: true });
   return json(r.body, r.status);
 }
 
@@ -79,11 +76,15 @@ async function bulkInvite({ env, actor, request }) {
   const byId = new Map(rows.map((r) => [r.id, r]));
   const sent = [], failed = [], skipped = [];
   let stop = false;
+  // Review M1: the settings every invite shares (Brevo's room, the layout and signature, tracking) are read once here.
+  const settings = await inviteSettings(env);
   for (const id of ids) {
     const row = byId.get(id);
     if (stop || !row || row.archived_at || !['new', 'invited'].includes(row.status)) { skipped.push(id); continue; }
-    const r = await inviteCard(env, actor, id, false, { audit: null });
+    // The same rule as one card's "Invite again": an invited card gets a fresh link (cloudflareOnboarding.ts inviteSignup).
+    const r = await inviteCard(env, actor, id, row.status === 'invited', { audit: null, settings, answerCard: false });
     if (r.status === 200) sent.push(id);
+    else if (['rate_limited', 'archived', 'not_invited'].includes(r.body?.code)) skipped.push(id);
     else { failed.push(id); if (r.status === 429 || r.status === 503) stop = true; }
   }
   await onboardingAudit(env, actor.id, 'bulk_invite', null, { asked: ids.length, sent: sent.length, failed: failed.length, skipped: skipped.length, ids: sent }).run();

@@ -148,7 +148,7 @@ async function listCards({ env, url }) {
   // most, and none when no card has a code (onboardingShared.js cardExtrasV2). Off, nothing more is read and the list is
   // as before.
   const extras = results[0]?.admin_card_v2_ === 1 ? await cardExtrasV2(env, results) : null;
-  return json({ cards: results.map(({ photo_key, bio, pronouns, signup_source, signup_campaign, archived_at, admin_card_v2_, ...row }) => {
+  return json({ cards: results.map(({ photo_key, bio, pronouns, signup_source, signup_campaign, archived_at, send_claimed_at, admin_card_v2_, ...row }) => {
     const w = site?.get(row.email) ?? null;
     // B1: the token, its expiry, who invited, the raw referral code, the profile id and the update time never leave.
     const r = publicCard(row);

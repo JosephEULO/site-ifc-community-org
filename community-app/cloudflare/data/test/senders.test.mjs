@@ -650,9 +650,12 @@ test('onboarding-invite: the join link goes out through Brevo, then the card is 
   assert.doesNotMatch(mail.body.textContent, /password/);
   assert.equal((await w.db.prepare('select invites from newsletter_daily').first()).invites, 1);
   // Again: the same link while it's good, a new one when asked.
+  // Ten minutes later (the card's send slot, review M2).
+  await w.db.prepare('update onboarding_signups set send_claimed_at = null where id = ?1').bind(id).run();
   const same = await post(w, admin, '/admin/onboarding/invite', { signupId: id });
   assert.equal(await tokenOf(), token);
   assert.equal(same.body.signup.invite_count, 2);
+  await w.db.prepare('update onboarding_signups set send_claimed_at = null where id = ?1').bind(id).run();
   const fresh = await post(w, admin, '/admin/onboarding/invite', { signupId: id, fresh: true });
   const freshToken = await tokenOf();
   assert.notEqual(freshToken, token);

@@ -6,3 +6,7 @@
 -- and show under the "Archived" filter; unarchiving clears it. Nothing else reads it.
 insert or ignore into community_modules (id, enabled) values ('admin_card_v2', 0);
 alter table onboarding_signups add column archived_at text;
+-- send_claimed_at: the per-card send slot (review M2). Invite, Invite again, Resend and Bulk invite claim it with one
+-- conditional update before an email goes out, so two clicks or two Super Admins can't both send within 10 minutes; a
+-- send that fails gives the slot back. A Worker deployed before this migration sends as before (no slot).
+alter table onboarding_signups add column send_claimed_at text;

@@ -46,6 +46,8 @@ async function card({ email = `card${++n}@example.test`, status = 'new', code = 
 const post = (who, path, body = {}) => w.call(path, { method: 'POST', token: who?.token, body });
 const list = (who = admin) => w.call('/admin/onboarding', { token: who?.token });
 const setSwitch = (on) => w.db.prepare("insert or replace into community_modules (id, enabled) values ('admin_card_v2', ?1)").bind(on ? 1 : 0).run();
+// Ten minutes passing, for the per-card send slot (review M2).
+const slotFree = (id) => w.db.prepare('update onboarding_signups set send_claimed_at = null where id = ?1').bind(id).run();
 const auditOf = async (action) => (await w.db.prepare("select * from audit_log where action = ?1 order by rowid").bind(action).all()).results;
 const noAddress = (rows) => { for (const r of rows) assert.doesNotMatch(JSON.stringify(r), /@example\.test/, 'no email address in the audit line'); };
 
@@ -103,6 +105,7 @@ test('switch off (and a missing row): the new routes answer 404 module_off, and 
 test('B4: invite, invite again, copy link and remove each write one audit line with ids only', async () => {
   const id = await card({ email: 'lee@example.test' });
   assert.equal((await post(admin, '/admin/onboarding/invite', { signupId: id })).status, 200);
+  await slotFree(id);
   assert.equal((await post(admin, '/admin/onboarding/invite', { signupId: id })).status, 200);
   assert.equal((await post(admin, '/admin/onboarding/link', { signup: id })).status, 200);
   assert.equal((await post(admin, '/admin/onboarding/remove', { signup: id })).body, true);
@@ -148,6 +151,13 @@ test('on: resend sends the invite (email 1) again through the same path, is rate
   assert.equal((await post(ana, '/admin/onboarding/resend', { signupId: id, email: '1' })).status, 403);
   for (const email of ['0', '2', '7', 'A', 'C', 'x']) assert.equal((await post(admin, '/admin/onboarding/resend', { signupId: id, email })).status, 400, email);
   assert.equal(brevoCalls().length, 0);
+  // Review M2: only an invited, unarchived card is resent, whatever the screen sends.
+  assert.deepEqual(await post(admin, '/admin/onboarding/resend', { signupId: id, email: '1' }).then((x) => [x.status, x.body.code]), [409, 'not_invited']);
+  await w.db.prepare("update onboarding_signups set status = 'invited', invite_count = 1 where id = ?1").bind(id).run();
+  await w.db.prepare('update onboarding_signups set archived_at = ?2 where id = ?1').bind(id, new Date().toISOString()).run();
+  assert.deepEqual(await post(admin, '/admin/onboarding/resend', { signupId: id, email: '1' }).then((x) => [x.status, x.body.code]), [409, 'archived']);
+  await w.db.prepare('update onboarding_signups set archived_at = null where id = ?1').bind(id).run();
+  assert.equal(brevoCalls().length, 0, 'refusals send nothing');
   const r = await post(admin, '/admin/onboarding/resend', { signupId: id, email: '1' });
   assert.equal(r.status, 200);
   assert.equal(r.body.signup.status, 'invited');
@@ -157,6 +167,9 @@ test('on: resend sends the invite (email 1) again through the same path, is rate
   const again = await post(admin, '/admin/onboarding/resend', { signupId: id, email: '1' });
   assert.deepEqual([again.status, again.body.code], [429, 'rate_limited']);
   assert.equal(brevoCalls().length, 1, 'the rate limit sends nothing');
+  // Invite again is under the same slot.
+  assert.deepEqual(await post(admin, '/admin/onboarding/invite', { signupId: id, fresh: true }).then((x) => [x.status, x.body.code]), [429, 'rate_limited']);
+  assert.equal(brevoCalls().length, 1);
   const rows = (await auditOf('onboarding.resend')).filter((x) => x.target_id === id);
   assert.equal(rows.length, 1);
   assert.equal(JSON.parse(rows[0].detail).series, '1');
@@ -165,9 +178,9 @@ test('on: resend sends the invite (email 1) again through the same path, is rate
   await setSwitch(false);
 });
 
-test('on: bulk invite is capped at 50, skips joined and archived cards, and writes one audit line with counts', async () => {
+test('on: bulk invite is capped at 20, skips joined and archived cards, and writes one audit line with counts', async () => {
   await setSwitch(true);
-  const tooMany = Array.from({ length: 51 }, () => crypto.randomUUID());
+  const tooMany = Array.from({ length: 21 }, () => crypto.randomUUID());
   const capped = await post(admin, '/admin/onboarding/bulk-invite', { signupIds: tooMany });
   assert.deepEqual([capped.status, capped.body.code], [400, 'too_many']);
   assert.equal((await post(admin, '/admin/onboarding/bulk-invite', { signupIds: [] })).status, 400);
@@ -250,6 +263,7 @@ test('a database without migration 0064: the list answers 200 and nothing answer
   const id = await card();
   await w.db.prepare("delete from community_modules where id = 'admin_card_v2'").run();
   await w.db.prepare('alter table onboarding_signups drop column archived_at').run();
+  await w.db.prepare('alter table onboarding_signups drop column send_claimed_at').run();
   try {
     const l = await list();
     assert.equal(l.status, 200);
@@ -264,8 +278,86 @@ test('a database without migration 0064: the list answers 200 and nothing answer
     assert.equal((await list()).status, 200);
     assert.equal((await post(admin, '/admin/onboarding/archive', { signupId: id })).status, 409);
     assert.equal((await post(admin, '/admin/onboarding/bulk-invite', { signupIds: [id] })).status, 409);
+    assert.equal((await post(admin, '/admin/onboarding/resend', { signupId: id, email: '1' })).status, 409);
   } finally {
     await w.db.prepare('alter table onboarding_signups add column archived_at text').run();
+    await w.db.prepare('alter table onboarding_signups add column send_claimed_at text').run();
     await setSwitch(false);
   }
+});
+
+test('review M2: a double click (or two Super Admins at once) sends one email; a failed send gives the slot back', async () => {
+  await setSwitch(true);
+  const id = await card({ email: 'twice@example.test' });
+  const [a, b] = await Promise.all([post(admin, '/admin/onboarding/invite', { signupId: id }), post(admin, '/admin/onboarding/invite', { signupId: id })]);
+  assert.deepEqual([a.status, b.status].sort(), [200, 429]);
+  assert.equal(brevoCalls().length, 1, 'one email');
+  await slotFree(id);
+  const [c, d] = await Promise.all([post(admin, '/admin/onboarding/resend', { signupId: id, email: '1' }), post(admin, '/admin/onboarding/resend', { signupId: id, email: '1' })]);
+  assert.deepEqual([c.status, d.status].sort(), [200, 429]);
+  assert.equal(brevoCalls().length, 2, 'one more email');
+  // Brevo refuses: nothing is marked and the slot is free again.
+  const other = await card();
+  brevoReply = () => [400, { message: 'bad address' }];
+  assert.equal((await post(admin, '/admin/onboarding/invite', { signupId: other })).status, 502);
+  brevoReply = (_b, i) => [201, { messageId: `<msg-${i}@brevo>` }];
+  assert.equal((await post(admin, '/admin/onboarding/invite', { signupId: other })).status, 200, 'retry right away works');
+  // Archived: refused on the server, whatever the screen sends.
+  const arch = await card();
+  await w.db.prepare('update onboarding_signups set archived_at = ?2 where id = ?1').bind(arch, new Date().toISOString()).run();
+  assert.deepEqual(await post(admin, '/admin/onboarding/invite', { signupId: arch }).then((x) => [x.status, x.body.code]), [409, 'archived']);
+  await setSwitch(false);
+});
+
+test('L1: the invite answer has no admin_card_v2 columns while it is off, and archived_at while it is on', async () => {
+  const id = await card();
+  const off = await post(admin, '/admin/onboarding/invite', { signupId: id });
+  assert.equal(off.status, 200);
+  for (const k of ['archived_at', 'signup_source', 'signup_campaign', 'send_claimed_at', 'admin_card_v2_']) assert.equal(k in off.body.signup, false, k);
+  await setSwitch(true);
+  await slotFree(id);
+  const on = await post(admin, '/admin/onboarding/invite', { signupId: id, fresh: true });
+  assert.equal(on.body.signup.archived_at, null);
+  for (const k of ['signup_source', 'signup_campaign', 'send_claimed_at', 'admin_card_v2_', 'invite_token']) assert.equal(k in on.body.signup, false, k);
+  await setSwitch(false);
+});
+
+test('review M1: bulk invite of 20 cards reads the shared settings once (statement count)', async () => {
+  const { invitationCardRoutes } = await import('../src/modules/invitationCard.js');
+  await setSwitch(true);
+  const ids = [];
+  for (let i = 0; i < 20; i++) ids.push(await card({ email: `bulk20-${i}@example.test` }));
+  const sqls = [];
+  const count = (db) => new Proxy(db, { get(t, k) {
+    if (k === 'batch') return (stmts) => { sqls.push(`batch(${stmts.length})`); return t.batch(stmts.map((x) => x.__raw ?? x)); };
+    if (k !== 'prepare') return typeof t[k] === 'function' ? t[k].bind(t) : t[k];
+    return (sql) => { const wrap = (st) => new Proxy(st, { get(x, m) {
+      if (m === '__raw') return x;
+      if (m === 'bind') return (...a) => wrap(x.bind(...a));
+      if (['first', 'all', 'run', 'raw'].includes(m)) return (...a) => { sqls.push(sql.replace(/\s+/g, ' ').slice(0, 60)); return x[m](...a); };
+      return typeof x[m] === 'function' ? x[m].bind(x) : x[m];
+    } }); return wrap(t.prepare(sql)); };
+  } });
+  const realFetch = globalThis.fetch;
+  let mails = 0;
+  globalThis.fetch = async (req, init) => { const u = new URL(typeof req === 'string' ? req : req.url); if (u.hostname === 'api.brevo.com') { mails++; return new Response(JSON.stringify({ messageId: `<b-${mails}@brevo>` }), { status: 201, headers: { 'Content-Type': 'application/json' } }); } return new Response('no', { status: 404 }); };
+  try {
+    const route = invitationCardRoutes.find((r) => r.path === '/admin/onboarding/bulk-invite');
+    const env = { ...KEYS, DB: count(w.db) };
+    const res = await route.handler({ env, actor: { signedIn: true, id: admin.id, role: 'super_admin' },
+      request: new Request('https://x.test/admin/onboarding/bulk-invite', { method: 'POST', body: JSON.stringify({ signupIds: ids }), headers: { 'Content-Type': 'application/json' } }) });
+    const body = await res.json();
+    assert.equal(body.sent.length, 20, JSON.stringify(body));
+    assert.equal(mails, 20);
+    // Everything before the first card's slot claim is read once for the whole run (switch, card rows, shared settings).
+    const first = sqls.findIndex((q) => q.startsWith('update onboarding_signups set send_claimed_at'));
+    const before = sqls.slice(0, first);
+    assert.ok(before.length <= 8, `the run's one-off reads: ${before.length}`);
+    const later = sqls.slice(first);
+    assert.equal(later.filter((q) => /newsletter_daily where day|email_outbox where status|email_template_v2|email_settings|id = 'email_tracking'/.test(q)).length, 0, 'no shared setting read per card');
+    const perCard = (later.length - 1) / 20; // the run's one audit line comes last
+    assert.ok(perCard <= 5, `at most 5 statements per card (${perCard.toFixed(1)}), ${sqls.length} in all`);
+    const shared = before.length;
+    console.log(`# bulk 20: ${sqls.length} statements, ${shared} shared, ${perCard.toFixed(1)} per card`);
+  } finally { globalThis.fetch = realFetch; await setSwitch(false); }
 });
