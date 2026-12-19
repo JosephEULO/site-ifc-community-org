@@ -3,11 +3,12 @@
   The "Version:" line below is what every member agrees to. Change it (1 -> 2) whenever the wording changes and every
   member is asked to read and agree again the next time they sign in. Keep it in step with CONDUCT_VERSION in
   cloudflare/data/src/modules/conduct.js (a test checks the two match).
-  Status: approved by the owner on Dec 18, 2026 ("Yes, I approve the Kindness Code").
+  Status: version 1 approved by the owner on Dec 18, 2026 ("Yes, I approve the Kindness Code"). Version 2 approved by the owner on
+  2026-12-19 (added "Begin and end every interaction with kindness").
 -->
 # The Collective Kindness Code
 
-Version: 1
+Version: 2
 
 The Indie Film Collective was built on a simple belief: independent filmmaking shouldn't mean filmmaking alone. This is how we take care of each other, on set and online.
 
@@ -20,6 +21,7 @@ The Indie Film Collective was built on a simple belief: independent filmmaking s
 
 ## The Dos
 
+- Begin and end every interaction with kindness.
 - Treat every member with respect, whatever their experience, role, or background.
 - Give feedback that's specific, honest, and kind. Talk about the work, not the person.
 - Credit people for their work, every time.

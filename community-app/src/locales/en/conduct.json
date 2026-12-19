@@ -1,6 +1,8 @@
 {
   "names": {
-    "conduct": "The Collective Kindness Code"
+    "conduct": "The Collective Kindness Code",
+    "cardTitleTop": "The Collective",
+    "cardTitleBottom": "Kindness Code"
   },
   "Gate": {
     "checking": "Checking your welcome steps"
@@ -14,6 +16,40 @@
     "agree": "Agree",
     "saving": "Saving…",
     "versionNote": "The Kindness Code, version {{version}}. If it changes, you’ll be asked to agree to the new version."
+  },
+  "Card": {
+    "eyebrow": "How we take care of each other",
+    "subtitle": "Indie Film Collective Member Code of Conduct",
+    "where": "For everywhere we gather as a community: Online, in messages, at events and on set.",
+    "valuesLabel": "What we stand for",
+    "values": {
+      "kindness": "Kindness",
+      "collaboration": "Collaboration",
+      "fairness": "Fairness",
+      "honesty": "Emotional honesty"
+    },
+    "doTitle": "We do",
+    "dontTitle": "We don’t",
+    "do": {
+      "kindness": "Begin and end every interaction with kindness.",
+      "respect": "Respect every member, whatever their experience or background.",
+      "feedback": "Give honest, kind feedback about the work, not the person.",
+      "credit": "Credit people, every time.",
+      "writing": "Put pay, credit and footage use in writing before the shoot.",
+      "safety": "Keep sets safe, and show up when we say we will."
+    },
+    "dont": {
+      "harass": "Harass, bully, threaten or discriminate.",
+      "pressure": "Pressure anyone into intimate or unsafe work.",
+      "share": "Share anyone’s work or private info without permission.",
+      "scams": "Post scams, fake accounts or calls that ask members to pay.",
+      "promise": "Promise pay or credit we won’t give."
+    },
+    "calloutLead": "If something goes wrong,",
+    "calloutBody": "report it, privately if you like. A real person reads every report, and no one is ever punished for reporting in good faith.",
+    "version": "Version {{version}}",
+    "fullCode": "Read the full Code",
+    "dialogIntro": "Please read the Kindness Code, then tick the box and agree to continue."
   },
   "Page": {
     "eyebrow": "Community",

@@ -1,6 +1,8 @@
 {
   "names": {
-    "conduct": "The Collective Kindness Code"
+    "conduct": "The Collective Kindness Code",
+    "cardTitleTop": "The Collective",
+    "cardTitleBottom": "Kindness Code"
   },
   "Gate": {
     "checking": "Revisando tus pasos de bienvenida"
@@ -14,6 +16,40 @@
     "agree": "Acepto",
     "saving": "Guardando…",
     "versionNote": "Kindness Code, versión {{version}}. Si cambia, te pediremos que aceptes la nueva versión."
+  },
+  "Card": {
+    "eyebrow": "Cómo nos cuidamos unos a otros",
+    "subtitle": "Código de Conducta para miembros del Indie Film Collective",
+    "where": "Para todos los lugares donde nos reunimos como comunidad: en línea, en mensajes, en eventos y en el set.",
+    "valuesLabel": "Lo que defendemos",
+    "values": {
+      "kindness": "Amabilidad",
+      "collaboration": "Colaboración",
+      "fairness": "Equidad",
+      "honesty": "Honestidad emocional"
+    },
+    "doTitle": "Lo que hacemos",
+    "dontTitle": "Lo que no hacemos",
+    "do": {
+      "kindness": "Empezar y terminar cada interacción con amabilidad.",
+      "respect": "Respetar a cada miembro, sea cual sea su experiencia u origen.",
+      "feedback": "Dar comentarios honestos y amables sobre el trabajo, no sobre la persona.",
+      "credit": "Dar crédito a las personas, siempre.",
+      "writing": "Poner por escrito el pago, los créditos y el uso del material antes del rodaje.",
+      "safety": "Mantener los sets seguros y llegar cuando decimos que llegaremos."
+    },
+    "dont": {
+      "harass": "Acosar, intimidar, amenazar o discriminar.",
+      "pressure": "Presionar a nadie para hacer trabajo íntimo o inseguro.",
+      "share": "Compartir el trabajo o la información privada de nadie sin permiso.",
+      "scams": "Publicar estafas, cuentas falsas o convocatorias que pidan pagar a los miembros.",
+      "promise": "Prometer pagos o créditos que no vamos a dar."
+    },
+    "calloutLead": "Si algo sale mal,",
+    "calloutBody": "repórtalo, en privado si lo prefieres. Una persona real lee cada reporte, y nadie es castigado jamás por reportar de buena fe.",
+    "version": "Versión {{version}}",
+    "fullCode": "Leer el Código completo",
+    "dialogIntro": "Lee el Kindness Code, marca la casilla y acepta para continuar."
   },
   "Page": {
     "eyebrow": "Comunidad",

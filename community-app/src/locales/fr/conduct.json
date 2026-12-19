@@ -1,6 +1,8 @@
 {
   "names": {
-    "conduct": "The Collective Kindness Code"
+    "conduct": "The Collective Kindness Code",
+    "cardTitleTop": "The Collective",
+    "cardTitleBottom": "Kindness Code"
   },
   "Gate": {
     "checking": "Vérification de vos étapes d’accueil"
@@ -14,6 +16,40 @@
     "agree": "J’accepte",
     "saving": "Enregistrement…",
     "versionNote": "Kindness Code, version {{version}}. S’il change, on vous demandera d’accepter la nouvelle version."
+  },
+  "Card": {
+    "eyebrow": "Comment nous prenons soin les uns des autres",
+    "subtitle": "Code de conduite des membres de l’Indie Film Collective",
+    "where": "Partout où nous nous retrouvons en communauté : en ligne, dans les messages, aux événements et sur les tournages.",
+    "valuesLabel": "Nos valeurs",
+    "values": {
+      "kindness": "Bienveillance",
+      "collaboration": "Collaboration",
+      "fairness": "Équité",
+      "honesty": "Honnêteté émotionnelle"
+    },
+    "doTitle": "Ce que nous faisons",
+    "dontTitle": "Ce que nous ne faisons pas",
+    "do": {
+      "kindness": "Commencer et terminer chaque échange avec bienveillance.",
+      "respect": "Respecter chaque membre, quels que soient son expérience ou son parcours.",
+      "feedback": "Donner des retours honnêtes et bienveillants sur le travail, pas sur la personne.",
+      "credit": "Créditer les gens, à chaque fois.",
+      "writing": "Mettre par écrit la rémunération, les crédits et l’usage des images avant le tournage.",
+      "safety": "Garder les plateaux sûrs, et être là quand nous l’avons promis."
+    },
+    "dont": {
+      "harass": "Harceler, intimider, menacer ou discriminer.",
+      "pressure": "Pousser quiconque vers un travail intime ou dangereux.",
+      "share": "Partager le travail ou les informations privées de quelqu’un sans sa permission.",
+      "scams": "Publier des arnaques, de faux comptes ou des annonces qui demandent aux membres de payer.",
+      "promise": "Promettre une rémunération ou des crédits que nous ne donnerons pas."
+    },
+    "calloutLead": "Si quelque chose ne va pas,",
+    "calloutBody": "signalez-le, en privé si vous le souhaitez. Une vraie personne lit chaque signalement, et personne n’est jamais sanctionné pour un signalement fait de bonne foi.",
+    "version": "Version {{version}}",
+    "fullCode": "Lire le Code complet",
+    "dialogIntro": "Lisez le Kindness Code, puis cochez la case et acceptez pour continuer."
   },
   "Page": {
     "eyebrow": "Communauté",
