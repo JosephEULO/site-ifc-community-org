@@ -115,6 +115,9 @@
     },
     "builderRewardApproved": "Votre temps d’adhésion gratuite a été approuvé.",
     "builderRewardDeclined": "Votre temps d’adhésion gratuite n’a pas été approuvé cette fois.",
+    "builderRewardStep": "Vous avez atteint une nouvelle étape : un mois gratuit de Collective+ attend l’approbation de l’équipe.",
+    "builderRewardStarted": "Votre mois gratuit de Collective+ a été approuvé et a commencé.",
+    "builderRewardReversed": "Un mois gratuit de Collective+ a été retiré. Voir les détails dans Paramètres.",
     "hibernationWarning_one": "Votre compte sera masqué dans {{count}} jour si vous ne vous connectez pas. Rien n’est supprimé.",
     "hibernationWarning_other": "Votre compte sera masqué dans {{count}} jours si vous ne vous connectez pas. Rien n’est supprimé.",
     "hibernationWarning_many": "Votre compte sera masqué dans {{count}} jours si vous ne vous connectez pas. Rien n’est supprimé."

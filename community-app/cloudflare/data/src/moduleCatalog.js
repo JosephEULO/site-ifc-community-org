@@ -829,6 +829,18 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": "beta_builder_scorecard"
     },
     {
+      "id": "beta_rewards",
+      "label": "Collective+ rewards for testing",
+      "description": "Needs Beta points (2027 rules) on. The rewards engine: Beta points reach steps (25, 60, 100, 150, 200, 260, 320, 390, 460, 540, 620 and 700 points), each one free month of the Collective+ option the member chose (Emerging, Talent, Creator, or Talent & Creator). Founding Members have 12 steps, Beta Testers 6, then up to 4 bonus steps every 100 points and one more month for testing in every phase; never more than 18 months in all for Founding Members or 12 for Beta Testers. You approve or decline each month in Admin, Beta Builders. Once you approve one it starts right away: Talent or Creator as a Collective+ extra, Emerging on the member’s level grant. It never shortens a longer grant the member already has (a Founding grant or any other); it adds on after it. You can reverse an approved month with a reason. Every decision is in the Audit log. Starts off.",
+      "group": "you",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-BETA-REWARDS",
+      "parent": "beta_builder_scorecard",
+      "gate": "beta_builder_scorecard"
+    },
+    {
       "id": "guided_tour",
       "label": "Guided tour",
       "description": "After the welcome steps, a short on-screen tour walks each new member through the community stop by stop: the feed, members, Spaces and events, messages, the Report a bug and Suggest a feature buttons, Beta Builder points (when that is on), and Help and Settings. Each stop highlights the part of the page it is about, with Next, Back and Skip and progress dots. It starts by itself once, can be skipped, picks up where the member left off, and can be replayed from Help. Members can turn it off in Settings (Show the guided tour). Admin, Welcome flow counts members who finished it. Starts off.",

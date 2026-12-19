@@ -14,8 +14,8 @@ export { resetDemoBuilder, demoBuilderAudit, demoBuilderNotes, builderParticipat
 
 const api = chooseBackend({
   getMyScorecard: mock.getMyScorecard, setHideFromTop: mock.setHideFromTop, setRewardPath: mock.setRewardPath, getTopBuilders: mock.getTopBuilders,
-  getBuilderBoard: mock.getBuilderBoard, adjustPoints: mock.adjustPoints, decideReward: mock.decideReward,
+  getBuilderBoard: mock.getBuilderBoard, adjustPoints: mock.adjustPoints, decideReward: mock.decideReward, reverseReward: mock.reverseReward,
 }, live, cf);
-export const { getMyScorecard, setHideFromTop, setRewardPath, getTopBuilders, getBuilderBoard, adjustPoints, decideReward } = api;
+export const { getMyScorecard, setHideFromTop, setRewardPath, getTopBuilders, getBuilderBoard, adjustPoints, decideReward, reverseReward } = api;
 
 export const scorecardOn = () => adminStore.isModuleOn('beta_builder_scorecard');

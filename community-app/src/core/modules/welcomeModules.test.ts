@@ -20,6 +20,7 @@ const SWITCHES = [
   { id: 'feature_suggestions', group: 'you', gate: null, migration: '0055_feedback_forms.sql' },
   { id: 'beta_builder_scorecard', group: 'you', gate: null, migration: '0056_beta_builder_scorecard.sql' },
   { id: 'beta_points', group: 'you', gate: 'beta_builder_scorecard', migration: '0059_beta_points.sql' },
+  { id: 'beta_rewards', group: 'you', gate: 'beta_builder_scorecard', migration: '0090_beta_rewards.sql' },
   { id: 'invite_only_join', group: 'outreach', gate: 'onboarding', migration: '0061_invite_only_join.sql' },
   { id: 'front_door_v2', group: 'outreach', gate: 'onboarding', migration: '0062_front_door_v2.sql' },
   { id: 'email_tracking', group: 'outreach', gate: 'onboarding', migration: '0063_email_tracking.sql' },

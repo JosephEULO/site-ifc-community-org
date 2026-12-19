@@ -50,7 +50,8 @@ export function notificationText(n: AppNotification): string {
     case 'connection_accepted': return t('connectionAccepted', { who });
     case 'builder_points': return t('builderPoints');
     case 'builder_level': return t(`builderLevel.${n.detail === 'beta_builder' || n.detail === 'founding_builder' ? n.detail : 'beta_tester'}`);
-    case 'builder_reward': return t(n.detail === 'approved' ? 'builderRewardApproved' : 'builderRewardDeclined');
+    case 'builder_reward': return t(n.detail === 'approved' ? 'builderRewardApproved' : n.detail === 'started' ? 'builderRewardStarted' : n.detail === 'step' ? 'builderRewardStep'
+      : n.detail === 'reversed' ? 'builderRewardReversed' : 'builderRewardDeclined');
     case 'hibernation_warning': return t('hibernationWarning', { count: Number(n.detail) || 7 });
     case 'feedback_update': return t(n.detail === 'idea_done' ? 'feedbackIdeaDone' : n.detail === 'idea_planned' ? 'feedbackIdeaPlanned' : 'feedbackBugFixed');
     case 'usage_alert': return n.detail ? t('usageAlertDetail', { detail: n.detail }) : t('usageAlert');
