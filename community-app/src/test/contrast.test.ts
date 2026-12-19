@@ -31,7 +31,7 @@ const lum = (hex: string) => {
 const ratio = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x! + 0.05) / (y! + 0.05); };
 
 const grounds = ['ink', 'surface', 'surface-2', 'field', 'tungsten-soft', 'projector-soft'];
-const texts = ['text', 'muted', 'tungsten', 'projector', 'danger', 'success', 'love', 'cat-actor', 'cat-artist', 'cat-filmmaker'];
+const texts = ['text', 'muted', 'tungsten', 'projector', 'danger', 'success', 'warning', 'info', 'love', 'cat-actor', 'cat-artist', 'cat-filmmaker'];
 
 it('the dark theme block matches the default tokens', () => {
   for (const name of [...grounds, ...texts, 'line', 'field-line', 'menu-heading']) {

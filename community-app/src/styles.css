@@ -32,6 +32,8 @@
   --color-projector-soft: #262014;
   --color-danger: #f08a7e;
   --color-success: #9fcf9a;
+  --color-warning: #f0a35e;
+  --color-info: #8ab4f8;
   /* The Love reaction's heart (Joey, Nov 27: "make the heart red"; Nov 28: "Make the Heart Icon Solid red"): a true red, filled once liked. */
   --color-love: #ff5e6d;
   /* The Engagement Tracker's gold star: always the brand gold, never a member's accent (Code check L10). */
@@ -100,6 +102,8 @@
   --color-projector-soft: #f1ead8;
   --color-danger: #b3261e;
   --color-success: #2e6b30;
+  --color-warning: #8a4500;
+  --color-info: #1f5aa8;
   --color-love: #c2263a;
   --color-star: #836102;
   /* Clean, bright hues on the light card (Joey, Nov 29: the first ones looked "too muddy"); still 3:1 or more. */
@@ -142,6 +146,8 @@
   --color-projector-soft: #262014;
   --color-danger: #f08a7e;
   --color-success: #9fcf9a;
+  --color-warning: #f0a35e;
+  --color-info: #8ab4f8;
   --color-love: #ff5e6d;
   --color-star: #fcc01a;
   --color-score-profile: #b39dff;

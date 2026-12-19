@@ -10,15 +10,17 @@
     "build:preview": "tsc -p tsconfig.json && vite build --mode preview",
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json && tsc -p cloudflare/media/tsconfig.json && tsc -p cloudflare/functions/tsconfig.json && tsc -p cloudflare/scheduler/tsconfig.json && tsc -p superadmin/tsconfig.json",
-    "test": "vitest run",
+    "test": "vitest run && node scripts/run-e2e.mjs",
     "build:superadmin": "vite build --config superadmin/vite.config.ts",
     "gen:modules": "node scripts/modules/generate.mjs && UPDATE_MODULE_CATALOG=1 vitest run --project app src/core/modules/catalog.sync.test.ts",
     "new:module": "node scripts/modules/new-module.mjs",
     "check:modules": "node scripts/modules/check.mjs",
     "test:watch": "vitest",
+    "test:e2e": "node scripts/run-e2e.mjs --required",
     "test:db": "vitest run --config vitest.db.config.ts",
     "db:gen-reference": "jiti scripts/gen-reference-data.ts",
-    "check:i18n": "node scripts/check-i18n.mjs"
+    "check:i18n": "node scripts/check-i18n.mjs",
+    "test:unit": "vitest run"
   },
   "dependencies": {
     "@dnd-kit/core": "6.3.1",
@@ -53,6 +55,7 @@
   "devDependencies": {
     "@anthropic-ai/sdk": "1.3.0",
     "@babel/parser": "7.28.4",
+    "@playwright/test": "1.63.0",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",

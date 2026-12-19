@@ -2,9 +2,10 @@
  * The preview's onboarding sign-ups: a few sample cards in this browser, so Admin, Members, Onboarding can be tried.
  * Inviting marks a card invited without sending anything; the link is the preview's own join page.
  */
+import { adminStore } from '../api/adminStore';
 import type { WriteResult } from '../profile/schema';
 import type { Viewer } from '../types';
-import type { InvitePreview, OnboardingSignup, SeriesEmailEvents } from './types';
+import type { BulkInviteResult, InvitePreview, OnboardingSignup, SeriesEmailEvents } from './types';
 
 const ago = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
 const AGREED = '2026-12-18T15:04:05.000Z';
@@ -15,11 +16,13 @@ const portrait = (bg: string, skin: string, hair: string, top: string) => `<svg 
 const NIA_PHOTO = portrait('#3b2a1e', '#8d5a3b', '#1d1410', '#fcc01a');
 const SAM_PICTURE = 'data:image/svg+xml;utf8,' + encodeURIComponent(portrait('#1b2f3a', '#e0b48f', '#3a2618', '#8ab4f8'));
 /** One email's events for the preview (email_tracking), newest first as the data service sends them. */
+/** admin_card_v2: the made-up member whose referral link Alex used. */
+const MAYA = { id: 'm-maya-chen', handle: 'mayachen', displayName: 'Maya Chen', avatar: { from: '#2a2118', to: '#0b0b0d', alt: 'Maya Chen' } };
 const mail = (e: Partial<SeriesEmailEvents>): SeriesEmailEvents => ({ sent: [], delivered: [], opened: [], clicks: [], bounce: null, complained: null, unsubscribed: null, ...e });
 const seed = (): OnboardingSignup[] => [
   // Made-up people. Alex's card is what the copy from the website makes (the country as its code); front door v2 adds what the
   // website holds: the agreement, the policies read, the place as picked, the other role.
-  { id: 'ob-0', email: 'alex.rivera@example.test', firstName: 'Alex', lastName: 'Rivera', role: 'Director', roleOther: null, country: 'US', state: 'New Jersey', city: 'Newark', workLink: 'https://vimeo.com/example-alex', whyJoining: ['find_collaborators', 'cast_or_crew'], status: 'invited', invitedAt: later(20), inviteCount: 1, joinedAt: null, createdAt: AGREED, bio: 'Short films about neighbors, shot on weekends.', pronouns: 'they/them', hasPhoto: false,
+  { id: 'ob-0', email: 'alex.rivera@example.test', firstName: 'Alex', lastName: 'Rivera', role: 'Director', roleOther: null, country: 'US', state: 'New Jersey', city: 'Newark', workLink: 'https://vimeo.com/example-alex', whyJoining: ['find_collaborators', 'cast_or_crew'], status: 'invited', invitedAt: later(20), inviteCount: 1, joinedAt: null, createdAt: AGREED, archivedAt: null, referral: { status: 'referred', profile: MAYA }, source: { source: 'instagram', campaign: 'fall-festival' }, bio: 'Short films about neighbors, shot on weekends.', pronouns: 'they/them', hasPhoto: false,
     // Email tracking: the website's confirmation (0) and the invite (1) were opened and clicked; 2 to 7 are still to come.
     emails: {
       0: mail({ sent: [later(0)], delivered: [later(0)], opened: [later(3), later(1)], clicks: [{ link: 'https://example.test/confirm', at: later(1) }] }),
@@ -30,24 +33,34 @@ const seed = (): OnboardingSignup[] => [
       { doc: 'privacy-policy', version: '1', steps: { opened: at(5) } },
       { doc: 'code-of-conduct', version: '1', steps: { opened: at(4), reached_end: at(2), confirmed: at(1) } },
     ] } },
-  { id: 'ob-1', email: 'nia.reyes@example.test', firstName: 'Nia', lastName: 'Reyes', role: 'Cinematographer', roleOther: null, country: 'United States', state: 'New Jersey', city: 'Newark', workLink: 'https://vimeo.com/example-reel', whyJoining: ['find_collaborators', 'find_paid_work'], status: 'new', invitedAt: null, inviteCount: 0, joinedAt: null, createdAt: ago(0), bio: 'I light small stories with big feelings.', pronouns: 'she/her', hasPhoto: true,
+  { id: 'ob-1', email: 'nia.reyes@example.test', firstName: 'Nia', lastName: 'Reyes', role: 'Cinematographer', roleOther: null, country: 'United States', state: 'New Jersey', city: 'Newark', workLink: 'https://vimeo.com/example-reel', whyJoining: ['find_collaborators', 'find_paid_work'], status: 'new', invitedAt: null, inviteCount: 0, joinedAt: null, createdAt: ago(0), archivedAt: null, referral: null, source: { source: 'festival-qr', campaign: null }, bio: 'I light small stories with big feelings.', pronouns: 'she/her', hasPhoto: true,
     emails: { 0: mail({ sent: [ago(0)], bounce: { kind: 'hard_bounce', at: ago(0) } }) } },
-  { id: 'ob-2', email: 'tomas.oliveira-dos-santos-pereira@example.test', firstName: 'Tomás', lastName: 'Oliveira dos Santos Pereira', role: 'other', roleOther: 'Foley artist and location sound recordist', country: 'Brazil', state: 'São Paulo', city: 'São Paulo', workLink: null, whyJoining: ['learn_and_grow', 'cast_or_crew', 'get_work_seen', 'come_to_events'], status: 'new', invitedAt: null, inviteCount: 0, joinedAt: null, createdAt: ago(1),
+  { id: 'ob-2', email: 'tomas.oliveira-dos-santos-pereira@example.test', firstName: 'Tomás', lastName: 'Oliveira dos Santos Pereira', role: 'other', roleOther: 'Foley artist and location sound recordist', country: 'Brazil', state: 'São Paulo', city: 'São Paulo', workLink: null, whyJoining: ['learn_and_grow', 'cast_or_crew', 'get_work_seen', 'come_to_events'], status: 'new', invitedAt: null, inviteCount: 0, joinedAt: null, createdAt: ago(1), archivedAt: null, referral: { status: 'unrecognised' }, source: null,
     website: { consent: null, consentAt: null, countryName: 'Brazil', regionCode: '27', placeLabel: null, roles: [], policies: [] } },
-  { id: 'ob-3', email: 'amelie.durand@example.test', firstName: 'Amélie', lastName: 'Durand', role: 'Music & Composing', roleOther: null, country: 'France', state: null, city: 'Lyon', workLink: 'https://soundcloud.com/example', whyJoining: ['find_collaborators'], status: 'invited', invitedAt: ago(2), inviteCount: 1, joinedAt: null, createdAt: ago(3),
+  { id: 'ob-3', email: 'amelie.durand@example.test', firstName: 'Amélie', lastName: 'Durand', role: 'Music & Composing', roleOther: null, country: 'France', state: null, city: 'Lyon', workLink: 'https://soundcloud.com/example', whyJoining: ['find_collaborators'], status: 'invited', invitedAt: ago(2), inviteCount: 1, joinedAt: null, createdAt: ago(3), archivedAt: null, referral: null, source: { source: 'newsletter', campaign: null },
     emails: { 0: mail({ sent: [ago(3)], delivered: [ago(3)] }), 1: mail({ sent: [ago(2)], delivered: [ago(2)], opened: [ago(1.9)] }), 2: mail({ sent: [ago(0.1)], delivered: [ago(0.1)] }) },
     website: { consent: 'launch-v1', consentAt: ago(3), countryName: 'France', regionCode: null, placeLabel: null, roles: [], policies: [] } },
-  { id: 'ob-4', email: 'sam.lee@example.test', firstName: 'Sam', lastName: 'Lee', role: 'Student / Emerging', roleOther: null, country: 'Canada', state: 'Ontario', city: 'Toronto', workLink: null, whyJoining: ['learn_and_grow'], status: 'joined', invitedAt: ago(6), inviteCount: 1, joinedAt: ago(5), createdAt: ago(7),
+  { id: 'ob-4', email: 'sam.lee@example.test', firstName: 'Sam', lastName: 'Lee', role: 'Student / Emerging', roleOther: null, country: 'Canada', state: 'Ontario', city: 'Toronto', workLink: null, whyJoining: ['learn_and_grow'], status: 'joined', invitedAt: ago(6), inviteCount: 1, joinedAt: ago(5), createdAt: ago(7), archivedAt: null, referral: null, source: null,
     // Joined: the card shows Sam's own community picture.
     member: { id: 'm-sam-lee', handle: 'samlee', displayName: 'Sam Lee', avatar: { from: '#2a2118', to: '#0b0b0d', alt: 'Sam Lee', src: SAM_PICTURE } } },
+  // admin_card_v2: invited before email tracking was on, so the invite shows "Sent <date>, no tracking"; referred by Maya.
+  { id: 'ob-5', email: 'jordan.mbeki@example.test', firstName: 'Jordan', lastName: 'Mbeki', role: 'Producer', roleOther: null, country: 'United States', state: 'New Jersey', city: 'Camden', workLink: 'https://example.test/jordan', whyJoining: ['find_paid_work', 'get_work_seen'], status: 'invited', invitedAt: ago(4), inviteCount: 1, joinedAt: null, createdAt: ago(5), archivedAt: null, referral: { status: 'referred', profile: MAYA }, source: null, pronouns: 'he/him', bio: 'Small crews, real locations.', hasPhoto: false,
+    website: { consent: 'launch-v2', consentAt: ago(5), countryName: 'United States', regionCode: 'NJ', placeLabel: 'Camden, New Jersey, United States', roles: ['Writer'], policies: [] } },
+  // admin_card_v2: an archived request, shown only under the Archived filter.
+  { id: 'ob-6', email: 'riley.ortiz@example.test', firstName: 'Riley', lastName: 'Ortiz', role: 'Editor', roleOther: null, country: 'United States', state: 'New Jersey', city: 'Jersey City', workLink: null, whyJoining: ['learn_and_grow'], status: 'new', invitedAt: null, inviteCount: 0, joinedAt: null, createdAt: ago(9), archivedAt: ago(8), referral: null, source: null },
 ];
+const V2_ONLY = new Set(['ob-5', 'ob-6']);
 let cards: OnboardingSignup[] = seed();
 const tokens = new Map<string, string>();
 
 export function resetDemoOnboarding() { cards = seed(); tokens.clear(); }
 
 export async function listOnboardingSignups(viewer: Viewer): Promise<OnboardingSignup[] | null> {
-  return viewer.member?.platformRole === 'super_admin' ? cards.map((c) => ({ ...c })) : [];
+  if (viewer.member?.platformRole !== 'super_admin') return [];
+  // Like the data service: archived_at, referral and source come only while admin_card_v2 is on; off, the preview shows
+  // today's sample cards (no Jordan, no archived card), so the current card is exactly as before.
+  if (adminStore.isModuleOn('admin_card_v2')) return cards.map((c) => ({ ...c }));
+  return cards.filter((c) => !V2_ONLY.has(c.id)).map(({ archivedAt: _a, referral: _r, source: _s, ...c }) => ({ ...c }));
 }
 
 export async function onboardingInviteLink(viewer: Viewer, id: string, origin: string): Promise<WriteResult<string>> {
@@ -62,6 +75,7 @@ export async function sendOnboardingInvite(viewer: Viewer, id: string, _again: b
   if (viewer.member?.platformRole !== 'super_admin') return { ok: false, errors: ['Only the Super Admin can do that.'] };
   const c = cards.find((x) => x.id === id);
   if (!c) return { ok: false, errors: ['That sign-up isn’t there any more.'] };
+  if (c.archivedAt) return { ok: false, errors: ['That card is archived. Unarchive it first.'] };
   if (c.status !== 'joined') c.status = 'invited';
   c.invitedAt = new Date().toISOString();
   c.inviteCount += 1;
@@ -89,4 +103,36 @@ export async function onboardingCardPhoto(_viewer: Viewer, id: string): Promise<
   // The preview's one card photo is drawn (made up); a browser without object URLs (the tests) shows initials.
   const c = cards.find((x) => x.id === id);
   return c?.hasPhoto && id === 'ob-1' && typeof URL.createObjectURL === 'function' ? new Blob([NIA_PHOTO], { type: 'image/svg+xml' }) : null;
+}
+
+/** admin_card_v2: archive or unarchive a card (the preview keeps it in this browser). */
+export async function archiveOnboardingSignup(viewer: Viewer, id: string, archived: boolean): Promise<WriteResult<null>> {
+  if (viewer.member?.platformRole !== 'super_admin') return { ok: false, errors: ['Only the Super Admin can do that.'] };
+  const c = cards.find((x) => x.id === id);
+  if (!c) return { ok: false, errors: ['That sign-up isn’t there any more.'] };
+  c.archivedAt = archived ? new Date().toISOString() : null;
+  return { ok: true, value: null };
+}
+
+/** admin_card_v2: send one email again. The preview sends nothing; only the invite (email 1) has a sender here. */
+export async function resendOnboardingEmail(viewer: Viewer, id: string, email: string): Promise<WriteResult<null>> {
+  if (viewer.member?.platformRole !== 'super_admin') return { ok: false, errors: ['Only the Super Admin can do that.'] };
+  const c = cards.find((x) => x.id === id);
+  if (!c) return { ok: false, errors: ['That sign-up isn’t there any more.'] };
+  if (email !== '1') return { ok: false, errors: ['That email isn’t set up to send from here yet.'] };
+  if (c.status !== 'invited') return { ok: false, errors: ['Only an invited card can be resent.'] };
+  return sendOnboardingInvite(viewer, id, false);
+}
+
+/** admin_card_v2: invite many cards at once (at most 20); joined and archived cards are skipped. */
+export async function bulkInviteOnboarding(viewer: Viewer, ids: string[]): Promise<WriteResult<BulkInviteResult>> {
+  if (viewer.member?.platformRole !== 'super_admin') return { ok: false, errors: ['Only the Super Admin can do that.'] };
+  if (ids.length > 20) return { ok: false, errors: ['Pick at most 20 cards at a time.'] };
+  const out: BulkInviteResult = { sent: [], failed: [], skipped: [] };
+  for (const id of [...new Set(ids)]) {
+    const c = cards.find((x) => x.id === id);
+    if (!c || c.archivedAt || c.status === 'joined') { out.skipped.push(id); continue; }
+    (await sendOnboardingInvite(viewer, id, c.status === 'invited')).ok ? out.sent.push(id) : out.failed.push(id);
+  }
+  return { ok: true, value: out };
 }

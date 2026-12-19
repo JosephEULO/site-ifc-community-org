@@ -1,7 +1,8 @@
 /**
  * Admin, Welcome flow (Super Admin only): how far members have come through the welcome steps, as counts only, never
- * names. Signed up, agreed to the current Code of Conduct, finished their profile, finished the guided tour; and how many
- * agreed to each version of the Code. Readable while the switches are off, so the numbers can be checked first.
+ * names. Signed up, agreed to the current Kindness Code, finished their profile, finished the guided tour; and how many
+ * agreed to each version of the Code. Shown only while code_of_conduct is on (the tab and the data service's funnel are
+ * both gated on it), so there is no "switched off" state here.
  */
 import { useQuery } from '@tanstack/react-query';
 import { useSession } from '@/core/auth/session';
@@ -30,7 +31,6 @@ export function WelcomeFunnelPanel() {
       <div className="flex flex-col gap-1">
         <h2 id="welcome-funnel-h" className="font-display text-2xl">{t('Funnel.title')}</h2>
         <p className="max-w-2xl text-sm text-muted">{t('Funnel.intro')}</p>
-        {!data.on && <p className="text-sm text-tungsten">{t('Funnel.off')}</p>}
       </div>
       <ol aria-label={t('Funnel.stepsLabel')} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {steps.map(([key, n]) => (
