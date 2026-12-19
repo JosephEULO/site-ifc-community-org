@@ -61,10 +61,11 @@ test('no switch row: every route of those modules is 404 module_off, for the Sup
   }
 });
 
-test('once the row exists (even off) the module’s own rules apply again', async () => {
+test('once the row exists (even off) the module’s own rules apply again, from the very next request', async () => {
+  // Missing: closed (and not remembered), then the migration seeds the row: the next request sees it.
+  assert.equal((await w.call('/tour/me', { token })).status, 404);
   await w.db.prepare("insert into community_modules (id, enabled) values ('guided_tour', 0)").run();
   // The tour's own reads answer as before (the app reads them while the tour is off).
   assert.equal((await w.call('/tour/me', { token })).status, 200);
-  await w.db.prepare("delete from community_modules where id = 'guided_tour'").run();
-  assert.equal((await w.call('/tour/me', { token })).status, 404);
+  assert.equal((await w.call('/tour/me', { token })).status, 200, 'remembered: the same answer without reading the row again');
 });
