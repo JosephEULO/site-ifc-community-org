@@ -60,7 +60,7 @@ pnpm check:modules      # the kit's checker (also the first step of pnpm build)
 
 **What the kit enforces** (`pnpm check:modules`, so `pnpm build` fails):
 
-- the switch starts off (`defaultOn: false`; on the data service a kit switch with **no row reads off**) and has a level rule;
+- the switch starts off (`defaultOn: false`; on the data service a kit switch with **no row reads off**, and with no row the module answers 404 to everyone, the Super Admin and moderators too, since its tables may not exist yet; the team gets through once the row exists) and has a level rule;
 - the parent exists (a module, a core area or another kit module, never a feature);
 - it is in both Super Admin areas: Admin › Modules (`src/core/modules/manifests.generated.ts`) and the Super Admin site's catalog (`cloudflare/data/src/moduleCatalog.js`), with its words in all four languages;
 - its migrations are inside its reserved block, no number is used twice anywhere, and no migration touches a table outside the module's own `tables`;

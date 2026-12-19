@@ -15,6 +15,24 @@ const DEFAULT_ON = new Map(MODULE_CATALOG.modules.map((m) => [m.id, m.defaultOn]
 const isTeam = (actor) => Boolean(actor?.signedIn && !actor.viewAs && (actor.role === 'moderator' || actor.role === 'super_admin'));
 const parseRule = (s) => { try { return typeof s === 'string' ? JSON.parse(s) : s ?? null; } catch { return null; } };
 
+/**
+ * Whether a switch row exists, for SEEDED_OFF (moduleGate.js) and kit modules (no row: closed for everyone, the team too).
+ * A row that exists is remembered in this isolate for ROW_TTL_MS, so these
+ * modules' requests don't each read it; a missing row is never remembered, so the first request after the migration
+ * runs sees the new row at once. (Rows are not deleted; if one were, this isolate would notice within ROW_TTL_MS.)
+ */
+const ROW_TTL_MS = 60_000;
+const rowsSeen = new WeakMap(); // env.DB -> Map(id -> time seen)
+export async function switchRowExists(env, id) {
+  let seen = rowsSeen.get(env.DB);
+  if (!seen) { seen = new Map(); rowsSeen.set(env.DB, seen); }
+  const at = seen.get(id);
+  if (at !== undefined && Date.now() - at < ROW_TTL_MS) return true;
+  const exists = Boolean(await env.DB.prepare('select 1 from community_modules where id = ?1').bind(id).first());
+  if (exists) seen.set(id, Date.now()); else seen.delete(id);
+  return exists;
+}
+
 /** Whether a kit module is one (for tests and the gate). */
 export const isKitModule = (id) => KIT.has(id);
 
@@ -72,6 +90,7 @@ export async function levelAccess(env, actor, rule) {
 /**
  * The one check a kit module's route makes before doing anything: null to carry on, or the response to send.
  * `rule` is a kit module's id (its switch, then its level) or a rule object (a level only, e.g. one action in a module).
+ *   no switch row       404 module_off for everyone, the team too (the module's tables may not exist yet)
  *   switched off        404 module_off (the team still gets through, as on every switch)
  *   signed out          401 sign_in_needed, unless the rule lets Community in
  *   level not enough    403 level_needed ('view' rules answer 403 too: a route either does the thing or it doesn't)
@@ -80,7 +99,10 @@ export async function requireLevel(env, actor, rule) {
   let r = rule;
   if (typeof rule === 'string') {
     if (!KIT.has(rule)) throw new Error(`requireLevel: ${rule} is not a kit module`);
-    if (!isTeam(actor) && !(await kitModuleOn(env, rule))) return json({ error: 'module_off', errors: ['This feature is switched off right now.'] }, 404);
+    const off = json({ error: 'module_off', errors: ['This feature is switched off right now.'] }, 404);
+    // No switch row yet: closed for everyone, the team too (its tables may not exist yet). Then the team passes, as on every switch.
+    if (!(await switchRowExists(env, rule))) return off;
+    if (!isTeam(actor) && !(await kitModuleOn(env, rule))) return off;
     r = await kitRule(env, rule);
   }
   const access = await levelAccess(env, actor, r);

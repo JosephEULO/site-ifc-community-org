@@ -19,12 +19,16 @@ const setSwitch = (id, on) => w.db.prepare('insert into community_modules (id, e
 before(async () => { w = await startWorker({ kitSamples: true, bindings: { AUTH_SECRET: 'test-secret-that-is-long-enough-0123456789' } }); });
 after(() => w?.mf.dispose());
 
-test('missing switch row reads OFF: 404 module_off for a member; the team still gets through', async () => {
+test('missing switch row: 404 module_off for everyone, the Super Admin too; once the row exists (off) the team gets through', async () => {
   const member = await session('member', 'studio');
   const r = await w.call(PATH, { token: member });
   assert.deepEqual([r.status, r.body.error], [404, 'module_off']);
   const admin = await session('super_admin');
+  const early = await w.call(PATH, { token: admin });
+  assert.deepEqual([early.status, early.body.error], [404, 'module_off']);
+  await setSwitch('example_hello', false);
   assert.equal((await w.call(PATH, { token: admin })).status, 200);
+  assert.equal((await w.call(PATH, { token: member })).status, 404);
 });
 
 test('on: Emerging and up get the greeting from the module’s own table; Community is refused; visitors sign in', async () => {

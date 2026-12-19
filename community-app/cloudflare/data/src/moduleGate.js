@@ -6,7 +6,7 @@
 // viewing the site as a member level is a member here. A missing switch row means on (moduleOn), so defaults don't change.
 import { moduleOn, gateOf, gateOpen } from './modules.js';
 import { json } from './http.js';
-import { isKitModule, kitModuleOn } from './entitlements.js';
+import { isKitModule, kitModuleOn, switchRowExists } from './entitlements.js';
 
 /** One literal read per switch, so the module-catalog test can see each one is read. */
 const SWITCHES = {
@@ -49,28 +49,13 @@ const SHARED_WORDS = 'Casting calls and the job board are switched off right now
 
 const isTeam = (actor) => actor.signedIn && (actor.role === 'moderator' || actor.role === 'super_admin');
 
-/**
- * Whether a switch row exists, for SEEDED_OFF. A row that exists is remembered in this isolate for ROW_TTL_MS, so these
- * modules' requests don't each read it; a missing row is never remembered, so the first request after the migration
- * runs sees the new row at once. (Rows are not deleted; if one were, this isolate would notice within ROW_TTL_MS.)
- */
-const ROW_TTL_MS = 60_000;
-const rowsSeen = new WeakMap(); // env.DB -> Map(id -> time seen)
-async function switchRowExists(env, id) {
-  let seen = rowsSeen.get(env.DB);
-  if (!seen) { seen = new Map(); rowsSeen.set(env.DB, seen); }
-  const at = seen.get(id);
-  if (at !== undefined && Date.now() - at < ROW_TTL_MS) return true;
-  const exists = Boolean(await env.DB.prepare('select 1 from community_modules where id = ?1').bind(id).first());
-  if (exists) seen.set(id, Date.now()); else seen.delete(id);
-  return exists;
-}
-
 /** The 404 to send when the route's module is switched off for this person, or null to carry on. */
 export async function moduleOffResponse(env, route, actor) {
   // Kit modules (modules/<id>/, KIT-001): a missing switch row reads OFF, and the parent must be on too. Only their own
-  // routes come here, so the existing routes make no extra query.
+  // routes come here, so the existing routes make no extra query. With no row at all the module is closed for everyone,
+  // the team too, as for SEEDED_OFF: its tables may not exist yet, so no handler may run. The team passes once the row exists.
   if (isKitModule(route.module)) {
+    if (!(await switchRowExists(env, route.module))) return json({ error: 'module_off', errors: [GATE_WORDS] }, 404);
     if (isTeam(actor) || (await kitModuleOn(env, route.module))) return null;
     return json({ error: 'module_off', errors: [GATE_WORDS] }, 404);
   }
