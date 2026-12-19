@@ -217,13 +217,18 @@ test('My auditions: off reads empty; on lists only my own, with tape link, stage
 });
 
 test('before migration 0080: no rows and no tables, every audition route is 404 module_off (SEEDED_OFF) and casting still works, never a 500', async () => {
-  await allOn(false);
-  const id = (await post(fil, '/casting-calls/save', { call: null, d: call() })).body;
-  const ids = [...SWITCHES, 'audition_tracker'];
-  const kept = (await w.db.prepare(`select id, enabled from community_modules where id in (${ids.map(() => '?').join(',')})`).bind(...ids).all()).results;
-  await w.db.prepare(`delete from community_modules where id in (${ids.map(() => '?').join(',')})`).bind(...ids).run();
-  for (const t of ['casting_call_extras', 'application_tapes', 'audition_reviews']) await w.db.prepare(`alter table ${t} rename to ${t}_hidden`).run();
+  // A Worker of its own: moduleGate remembers a switch row it has seen, so the rows must be gone before any request reads them.
+  const main = w;
+  w = await startWorker({ bindings: { AUTH_SECRET: 'test-secret-that-is-long-enough-0123456789' } });
   try {
+    const ids = [...SWITCHES, 'audition_tracker'];
+    await w.db.prepare(`delete from community_modules where id in (${ids.map(() => '?').join(',')})`).bind(...ids).run();
+    for (const t of ['casting_call_extras', 'application_tapes', 'audition_reviews']) await w.db.prepare(`drop table ${t}`).run();
+    const fil = await person({ name: 'Fen Filmmaker', handle: 'pmfil', tier: 'filmmaker' });
+    const tal = await person({ name: 'Tal Talent', handle: 'pmtal', tier: 'talent' });
+    const admin = await person({ name: 'Ada Admin', handle: 'pmadmin', role: 'super_admin' });
+    const id = (await post(fil, '/casting-calls/save', { call: null, d: call() })).body;
+    assert.equal(typeof id, 'string');
     const tal5 = await person({ name: 'Pia Talent', tier: 'talent' });
     // Casting itself: the list, the call and applying all work.
     assert.equal((await get(tal5, '/casting-calls')).status, 200);
@@ -256,7 +261,7 @@ test('before migration 0080: no rows and no tables, every audition route is 404 
     assert.equal(me.body.length, 1);
     assert.deepEqual((await post(fil, `/applications/${sent.body}/review`, { stars: 3 })).body.errors, ['Auditions need their database update first (migration 0080).']);
   } finally {
-    for (const t of ['casting_call_extras', 'application_tapes', 'audition_reviews']) await w.db.prepare(`alter table ${t}_hidden rename to ${t}`).run();
-    for (const r of kept) await setModule(r.id, r.enabled === 1);
+    await w.mf.dispose();
+    w = main;
   }
 });
