@@ -63,8 +63,8 @@ describe('creating, editing, following and featuring', () => {
     script['POST /project-create'] = { body: 'pr9' };
     expect(await cf.createProjectFull(me, form)).toEqual({ ok: true, value: 'pr9' });
     expect(calls.at(-1)!.body).toEqual({ d: { ...form, title: 'Night Swim', summary: 'A lifeguard looks for something lost.', lookingFor: ['Gaffer'] } });
-    script['POST /project-create'] = refusal('Creating projects comes with the Filmmaker membership and up.');
-    expect(await cf.createProjectFull(me, form)).toEqual({ ok: false, errors: [projectErrorText('Creating projects comes with the Filmmaker membership and up.')] });
+    script['POST /project-create'] = refusal('Creating projects comes with Collective+ Creator and up.');
+    expect(await cf.createProjectFull(me, form)).toEqual({ ok: false, errors: [projectErrorText('Creating projects comes with Collective+ Creator and up.')] });
     script['POST /projects/pr1/details'] = refusal("Only the project's owner or the team can edit it.");
     expect(await cf.saveProjectDetails(me, 'pr1', form)).toEqual({ ok: false, errors: [projectErrorText("Only the project's owner or the team can edit it.")] });
     script['POST /projects/pr1/details'] = { body: true };

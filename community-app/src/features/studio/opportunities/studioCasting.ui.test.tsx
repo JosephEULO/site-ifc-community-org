@@ -34,7 +34,7 @@ describe('Studio Casting Calls (Builder 2, 2026-11-16)', () => {
     const region = await list();
     expect(await within(region).findByRole('link', { name: 'Diner regulars for a music video' }, W)).toBeInTheDocument();
     expect(within(region).getAllByText(/Non-union • 2 roles • NJ/).length).toBeGreaterThan(0);
-    expect(screen.getByText(/Posting casting calls starts at the Filmmaker tier/)).toBeInTheDocument();
+    expect(screen.getByText(/Posting casting calls starts at Collective\+ Creator/)).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Casting Spotlight' })).toBeInTheDocument();
   });
 

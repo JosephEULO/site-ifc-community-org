@@ -24,16 +24,17 @@ const TIER_DATA: { id: Tier['id']; dollars: number | null; unlocks: string[] }[]
 ];
 
 /**
- * Collective+ names (owner, Dec 18, 2026): while the collective_plus switch is on, the paid levels are called Collective+
- * Emerging, Talent and Creator (core.json Tiers.<id>.plusName). adminStore registers the switch check, so this file
- * doesn't import it (adminStore already imports this file through moduleAccess).
+ * Level names (owner, Dec 18, 2026; PLUS-001): Community (free), Collective+ Emerging, Collective+ Talent, Collective+
+ * Creator, Collective+ Talent & Creator and Studio, whatever the collective_plus switch says (it only decides whether
+ * Talent and Creator are separate options). The stored ids never change: Emerging is `storyteller`, Creator is
+ * `filmmaker`. Names come from core.json Tiers.<id>.name, in the member's language.
  */
-let collectivePlusOn: () => boolean = () => false;
-export function setCollectivePlusCheck(check: () => boolean) { collectivePlusOn = check; }
-const PLUS_NAMED: readonly Tier['id'][] = ['storyteller', 'talent', 'filmmaker'];
-/** A level's name as members see it now. */
 export function tierName(id: Tier['id']): string {
-  return collectivePlusOn() && PLUS_NAMED.includes(id) ? t(`core:Tiers.${id}.plusName`) : t(`core:Tiers.${id}.name`);
+  return t(`core:Tiers.${id}.name`);
+}
+/** Collective+ Talent & Creator: a member's level with the other of Talent and Creator as an extra (not a stored level). */
+export function talentCreatorName(): string {
+  return t('core:Tiers.talentCreatorName');
 }
 
 export const TIERS: Tier[] = TIER_DATA.map(({ id, dollars, unlocks }) => ({
@@ -43,7 +44,7 @@ export const TIERS: Tier[] = TIER_DATA.map(({ id, dollars, unlocks }) => ({
   get unlocks() { return unlocks.map((k) => t(`core:Tiers.${id}.unlocks.${k}`)); },
 }));
 
-/** Demo tiers for the test accounts; everyone else is a free Community Member. */
+/** Demo tiers for the test accounts; everyone else is on the free Community level. */
 const DEMO_TIERS: Record<string, Tier['id']> = {
   'm-joseph': 'studio',
   'm-rosa': 'filmmaker',

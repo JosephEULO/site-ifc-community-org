@@ -22,7 +22,7 @@ function renderAt(path: string, accountId: string) {
   return router;
 }
 const W = { timeout: 5000 };
-const LEVELS = ['Visitor (signed out)', 'Community Member', 'Emerging Storyteller', 'Talent', 'Filmmaker', 'Studio'];
+const LEVELS = ['Visitor (signed out)', 'Community', 'Collective+ Emerging', 'Collective+ Talent', 'Collective+ Creator', 'Studio'];
 
 async function openMenu() {
   const user = userEvent.setup();
@@ -62,7 +62,7 @@ describe('View as a member level', () => {
     renderAt('/', 'admin');
     const { menu } = await openMenu();
     expect(viewAsGroup(menu)).not.toBeInTheDocument();
-    expect(within(menu).queryByRole('menuitemradio', { name: 'Emerging Storyteller' })).not.toBeInTheDocument();
+    expect(within(menu).queryByRole('menuitemradio', { name: 'Collective+ Emerging' })).not.toBeInTheDocument();
   });
 
   it('switch on: a Super Admin finds one View as box, last in the profile menu, that opens Visitor and the five levels', { timeout: 20000 }, async () => {
@@ -87,31 +87,31 @@ describe('View as a member level', () => {
     expect(screen.queryByRole('region', { name: 'View as' })).not.toBeInTheDocument();
 
     const { user, menu } = await openMenu();
-    await user.click(within(await levels(user, menu)).getByRole('menuitemradio', { name: 'Talent' }));
+    await user.click(within(await levels(user, menu)).getByRole('menuitemradio', { name: 'Collective+ Talent' }));
 
     const bar = await screen.findByRole('region', { name: 'View as' }, W);
-    expect(within(bar).getByRole('status')).toHaveTextContent(/Viewing as Talent/);
+    expect(within(bar).getByRole('status')).toHaveTextContent(/Viewing as Collective\+ Talent/);
     expect(activeViewAs()).toBe('talent');
     await waitFor(async () => expect(await sidebarAdminLinks()).toHaveLength(0), W);
 
     // Another page: still viewing, still no Admin.
     await act(async () => { await router.navigate('/members'); });
     await waitFor(() => expect(router.state.location.pathname).toBe('/members'), W);
-    expect(within(await screen.findByRole('region', { name: 'View as' }, W)).getByRole('status')).toHaveTextContent(/Viewing as Talent/);
+    expect(within(await screen.findByRole('region', { name: 'View as' }, W)).getByRole('status')).toHaveTextContent(/Viewing as Collective\+ Talent/);
     expect(await sidebarAdminLinks()).toHaveLength(0);
 
     // The menu says which level is picked and offers to stop.
     const second = await openMenu();
     const group = await levels(second.user, second.menu);
-    expect(within(group).getByRole('menuitemradio', { name: 'Talent' })).toHaveAttribute('aria-checked', 'true');
-    expect(within(group).getByRole('menuitem', { name: 'Stop viewing as Talent' })).toBeInTheDocument();
+    expect(within(group).getByRole('menuitemradio', { name: 'Collective+ Talent' })).toHaveAttribute('aria-checked', 'true');
+    expect(within(group).getByRole('menuitem', { name: 'Stop viewing as Collective+ Talent' })).toBeInTheDocument();
     await second.user.keyboard('{Escape}');
 
     // A reload of the site (a fresh render) keeps it.
     cleanup();
     renderAt('/events', 'admin');
     const again = await screen.findByRole('region', { name: 'View as' }, W);
-    expect(within(again).getByRole('status')).toHaveTextContent(/Viewing as Talent/);
+    expect(within(again).getByRole('status')).toHaveTextContent(/Viewing as Collective\+ Talent/);
     expect(await sidebarAdminLinks()).toHaveLength(0);
 
     // Exit is a real button, reached from the keyboard.
@@ -146,10 +146,10 @@ describe('View as a member level', () => {
     adminStore.setModule('view_as', true);
     renderAt('/', 'admin');
     const first = await openMenu();
-    await first.user.click(within(await levels(first.user, first.menu)).getByRole('menuitemradio', { name: 'Community Member' }));
-    expect(within(await screen.findByRole('region', { name: 'View as' }, W)).getByRole('status')).toHaveTextContent(/Viewing as Community Member/);
+    await first.user.click(within(await levels(first.user, first.menu)).getByRole('menuitemradio', { name: 'Community' }));
+    expect(within(await screen.findByRole('region', { name: 'View as' }, W)).getByRole('status')).toHaveTextContent(/Viewing as Community/);
     const second = await openMenu();
-    await second.user.click(within(await levels(second.user, second.menu)).getByRole('menuitem', { name: 'Stop viewing as Community Member' }));
+    await second.user.click(within(await levels(second.user, second.menu)).getByRole('menuitem', { name: 'Stop viewing as Community' }));
     await waitFor(() => expect(screen.queryByRole('region', { name: 'View as' })).not.toBeInTheDocument(), W);
     expect(activeViewAs()).toBeNull();
   });
@@ -180,7 +180,7 @@ describe('View as a member level', () => {
     cleanup();
     renderAt('/', 'admin');
     const second = await openMenu();
-    await second.user.click(within(await levels(second.user, second.menu)).getByRole('menuitemradio', { name: 'Filmmaker' }));
+    await second.user.click(within(await levels(second.user, second.menu)).getByRole('menuitemradio', { name: 'Collective+ Creator' }));
     await screen.findByRole('region', { name: 'View as' }, W);
     act(() => { adminStore.setModule('view_as', false); useSession.getState().bumpStore(); });
     await waitFor(() => expect(activeViewAs()).toBeNull(), W);

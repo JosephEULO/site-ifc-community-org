@@ -345,7 +345,7 @@ async function saveListing({ env, actor, request }) {
     if (!v.signedIn) refuse('Sign in first.');
     await guardModule(env, v, 'talent');
     const old = await env.DB.prepare('select * from talent_listings where profile_id = ?1').bind(v.id).first();
-    if (!old && !(await listable(env, await profileForListing(env, v.id)))) refuse('An Actors & Crew listing needs the Talent tier or above.');
+    if (!old && !(await listable(env, await profileForListing(env, v.id)))) refuse('An Actors & Crew listing needs Collective+ Talent or above.');
     const headline = String(d.headline ?? '');
     const availability = AVAILABILITY.includes(d.availability) ? d.availability : 'open';
     const from = d.available_from || null;
@@ -398,7 +398,7 @@ async function removeListing({ env, actor }) {
   });
 }
 
-/** public.find_talent: listed members on the Actors or Crew side, for the Filmmaker tier and up and the team. */
+/** public.find_talent: listed members on the Actors or Crew side, for Collective+ Creator and up and the team. */
 async function findTalent({ env, actor, request }) {
   return run(async () => {
     const d = await readJson(request);
@@ -406,7 +406,7 @@ async function findTalent({ env, actor, request }) {
     if (!(await moduleOpen(env, v, 'talent'))) refuse('Actors & Crew is switched off right now.');
     const side = d.side;
     if (side !== 'actors' && side !== 'crew') refuse('Choose Actors or Crew.');
-    if (!(await canSearchTalent(env, v))) refuse('Searching Actors & Crew needs the Filmmaker tier or above.');
+    if (!(await canSearchTalent(env, v))) refuse('Searching Actors & Crew needs Collective+ Creator or above.');
     const role = d.role || null;
     const skill = typeof d.skill === 'string' && btrim(d.skill) ? btrim(d.skill) : null;
     const place = typeof d.place === 'string' && btrim(d.place) ? btrim(d.place) : null;
@@ -444,7 +444,7 @@ async function contactListing({ env, actor, request }) {
   return run(async () => {
     const d = await readJson(request);
     const v = await viewerOf(env, actor);
-    if (!(await canSearchTalent(env, v))) refuse('Contacting Actors & Crew needs the Filmmaker tier or above.');
+    if (!(await canSearchTalent(env, v))) refuse('Contacting Actors & Crew needs Collective+ Creator or above.');
     const to = d.member;
     if (to === v.id) refuse("That's your own listing.");
     const listed = isId(to) && (await env.DB.prepare('select 1 from talent_listings where profile_id = ?1 and listed = 1').bind(to).first());

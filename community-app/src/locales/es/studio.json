@@ -121,7 +121,7 @@
   "Calls": {
     "invite": "{{name}} inició una llamada. Únete: {{url}}",
     "aMember": "Un miembro",
-    "tier": "Las llamadas están incluidas desde Emerging Storyteller en adelante.",
+    "tier": "Las llamadas están incluidas desde Collective+ Emerging en adelante.",
     "couldntStart": "No se pudo iniciar la llamada.",
     "inviteFailed": "No se pudo enviar la invitación, así que la llamada se cerró.",
     "call": "Llamar a {{name}}",

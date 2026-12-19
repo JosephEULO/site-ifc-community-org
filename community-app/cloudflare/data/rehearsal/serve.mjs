@@ -128,7 +128,7 @@ const event = await http('/events', { token: A, body: {
   spaceId, summary: 'Meet the crew, swap gear and plan shoots.', description: 'Bring your reel.', status: 'scheduled',
 } });
 
-// A project (createProjectFull), by the team (members need the Filmmaker tier or Member projects on).
+// A project (createProjectFull), by the team (members need Collective+ Creator or Member projects on).
 const projectId = await http('/project-create', { token: A, body: { d: {
   title: 'Night Bus', summary: 'A short about two strangers on the last bus home.', stageKey: 'pre_production', format: 'Short',
   genre: 'Drama', location: 'Brooklyn, NY', lookingFor: ['Cinematographer'], needs: [],

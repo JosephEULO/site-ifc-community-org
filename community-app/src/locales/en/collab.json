@@ -72,7 +72,7 @@
     },
     "audience": {
       "members": "All members",
-      "filmmakers": "Filmmaker tier and up",
+      "filmmakers": "Collective+ Creator and up",
       "team": "Only me and the moderators"
     },
     "department": {
@@ -205,7 +205,7 @@
     "post": "Post a casting call",
     "intro": "Roles open across the community.",
     "introApply": "Apply through the site; your application goes to the poster only.",
-    "introTier": "Applying starts at the Talent tier.",
+    "introTier": "Applying starts at Collective+ Talent.",
     "empty": "No open casting calls",
     "emptyBody": "Check back soon, or browse Actors & Crew."
   },
@@ -214,7 +214,7 @@
     "all": "All casting calls",
     "forProject": "For <a>{{title}}</a>",
     "shootDates": "Shoot dates",
-    "tier": "Applying to casting calls starts at the Talent tier.",
+    "tier": "Applying to casting calls starts at Collective+ Talent.",
     "seeTiers": "See tiers",
     "edit": "Edit or close"
   },
@@ -233,7 +233,7 @@
   },
   "CastingCallForm": {
     "editTitle": "Edit casting call",
-    "description": "Members from the Talent tier up can apply. Their applications come to you only.",
+    "description": "Members from Collective+ Talent up can apply. Their applications come to you only.",
     "titlePlaceholder": "Two leads for a short drama",
     "project": "For one of your projects (optional)",
     "noProject": "Not for a project",
@@ -344,7 +344,7 @@
     "eyebrow": "Watch",
     "sample": "Sample films",
     "submit": "Submit a film",
-    "tier": "Sharing starts at the Filmmaker tier.",
+    "tier": "Sharing starts at Collective+ Creator.",
     "waiting": "Waiting for your review ({{n}})",
     "beFirst": "Be the first to share one."
   },

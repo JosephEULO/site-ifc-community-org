@@ -1,6 +1,6 @@
 # Translations to check with a native speaker
 
-Spanish (Latin American), French (France) and Portuguese (Brazilian) were translated by Claude on Nov 16 2026. These are the strings each area was least sure of, with the reason. Everything else should still get a read-through before launch. Tier names (Filmmaker, Talent, Studio, Emerging Storyteller) are kept in English in every language as plan names.
+Spanish (Latin American), French (France) and Portuguese (Brazilian) were translated by Claude on Nov 16 2026. These are the strings each area was least sure of, with the reason. Everything else should still get a read-through before launch. Tier names (Filmmaker, Talent, Studio, Collective+ Emerging) are kept in English in every language as plan names.
 
 Automatic translation of members' writing: @mentions, #hashtags, links, code, display names (the author's and the reader's) and runs of capitalised words such as "Maya Okafor" are kept as written. A name typed without @ that isn't a display name and isn't capitalised (or is one capitalised word, such as a first name of someone else) can still be changed by the translation model. The original is always one tap away (See original).
 
@@ -10,8 +10,8 @@ Automatic translation of members' writing: @mentions, #hashtags, links, code, di
 
 One line each: key · English · translation (es / fr / pt) · why I was unsure.
 
-- admin.tiers.talent / filmmaker / studio · Talent, Filmmaker, Studio · Talento, Cineasta, Estudio / Talent, Cinéaste, Studio / Talento, Cineasta, Estúdio · tier names from core/membership; translated here as plan names. If tiers should stay English names everywhere, set them back to English. Emerging Storyteller is kept in English (README).
-- admin.tiers.community · Community Member · Miembro de la comunidad / Membre de la communauté / Membro da comunidade · tier name, same question as above.
+- admin.tiers.talent / filmmaker / studio · Talent, Filmmaker, Studio · Talento, Cineasta, Estudio / Talent, Cinéaste, Studio / Talento, Cineasta, Estúdio · tier names from core/membership; translated here as plan names. If tiers should stay English names everywhere, set them back to English. Collective+ Emerging is kept in English (README).
+- admin.tiers.community · Community · Miembro de la comunidad / Membre de la communauté / Membro da comunidade · tier name, same question as above.
 - admin.AdminPage.sections.health · Health · Estado del sitio / État du site / Saúde do site · "Health" read as site health; es/fr say "site status".
 - admin.AdminPage.sections.live (and LiveSettingsForm.title, modules.live.label) · Live · En vivo / En direct / Ao vivo · Live is a module name; translated, not kept as a name. Other areas may keep "Live".
 - admin.AuditPanel.title · Audit Log · Registro de actividad / Journal d’audit / Registro de auditoria · es uses "activity log" (more natural than "registro de auditoría" for a community admin).
@@ -42,7 +42,7 @@ One line each: key · English · translation (es / fr / pt) · why I was unsure.
 
 Strings I was unsure of. Format: namespace.key | English | translation (es / fr / pt) | why.
 
-- collab.Labels.audience.filmmakers, collab.CastingPage.introTier, collab.FilmsPage.tier, collab.CastingCallPage.tier | "Filmmaker tier" / "Talent tier" | es nivel Cineasta / nivel Talento; fr niveau Cinéaste / niveau Talent; pt nível Cineasta / nível Talento | membership tier names: translated as words; check they match whatever the membership screens call the tiers.
+- collab.Labels.audience.filmmakers, collab.CastingPage.introTier, collab.FilmsPage.tier, collab.CastingCallPage.tier | "Collective+ Creator" / "Talent tier" | es nivel Cineasta / nivel Talento; fr niveau Cinéaste / niveau Talent; pt nível Cineasta / nível Talento | membership tier names: translated as words; check they match whatever the membership screens call the tiers.
 - collab.Labels.department.Producing / .Production | "Producing" / "Production" | es Producción / Equipo de producción; fr Production / Régie; pt Produção / Equipe de produção | two departments that are one word in Romance languages; "Production" read as the production office crew.
 - collab.Labels.roleKind.featured | "Featured" | es Personaje con frase; fr Silhouette parlante; pt Participação | no exact equivalent of a US "featured" part.
 - collab.Labels.roleKind.host | "Host" | es Presentador; fr Animation; pt Apresentação | es is masculine; a neutral form may be preferred.
@@ -73,8 +73,8 @@ Strings I was unsure of. Format: namespace.key | English | translation (es / fr 
 
 Strings I was unsure of. Format: namespace.key | English | translation (es / fr / pt) | why.
 
-- core.Tiers.*.name | "Filmmaker", "Talent", "Studio", "Emerging Storyteller" | kept in English everywhere | lead decision: plan names; only "Community Member" is translated (Miembro de la comunidad / Membre de la communauté / Membro da comunidade).
-- core.Labels.audience.filmmakers | Filmmaker tier and up | Nivel Filmmaker en adelante / Niveau Filmmaker et plus / Nível Filmmaker em diante | follows the plan-name decision; collab.json still says "nivel Cineasta" etc. (collab group), so the two should be lined up.
+- core.Tiers.*.name | "Filmmaker", "Talent", "Studio", "Collective+ Emerging" | kept in English everywhere | lead decision: plan names; only "Community" is translated (Miembro de la comunidad / Membre de la communauté / Membro da comunidade).
+- core.Labels.audience.filmmakers | Collective+ Creator and up | Nivel Filmmaker en adelante / Niveau Filmmaker et plus / Nível Filmmaker em diante | follows the plan-name decision; collab.json still says "nivel Cineasta" etc. (collab group), so the two should be lined up.
 - core.Tiers.perMonth | {{amount}}/mo | {{amount}}/mes / {{amount}}/mois / {{amount}}/mês | amount comes from fmtMoney, so es shows "9,99 US$/mes".
 - core.Labels.stage.* | Assembly, Rough cut, Picture lock... | es Primer armado / Primer corte / Corte final de imagen; fr Ours / Premier montage / Montage image verrouillé; pt Primeira montagem / Primeiro corte / Imagem travada | post-production stage names vary by country; please check with an editor.
 - core.Labels.insight.cinematography | Cinematography | Dirección de fotografía / Image / Fotografia | fr "Image" is the usual critique word; "Direction de la photographie" is the alternative.
@@ -133,7 +133,7 @@ Strings I was unsure of, one per line: namespace.key | English | translation(s) 
 - insight.FilmStage.Assembly | Assembly | fr "Ours", es "Ensamblaje", pt "Montagem inicial" | "ours" is the French edit-room term; may puzzle non-editors.
 - insight.FilmStage.Picture lock | Picture lock | es "Montaje cerrado", fr "Montage image définitif", pt "Corte fechado" | no fixed equivalent; many crews just say "picture lock".
 - insight.SubmitInsightDialog.title (and "cut" everywhere) | Share a rough cut | es "Comparte un primer corte", fr "Partager un premier montage", pt "Compartilhe um primeiro corte" | in French a later "cut" is called "version" throughout (fr "montage" also means Editing).
-- insight.Audience.filmmakers | Filmmaker tier and up | es "Nivel Cineasta o superior", fr "Niveau Cinéaste et au-delà", pt "Nível Cineasta ou acima" | the README doesn't say whether the "Filmmaker" tier name stays in English like Emerging Storyteller.
+- insight.Audience.filmmakers | Collective+ Creator and up | es "Nivel Cineasta o superior", fr "Niveau Cinéaste et au-delà", pt "Nível Cineasta ou acima" | the README doesn't say whether the "Filmmaker" tier name stays in English like Collective+ Emerging.
 - insight.Count.viewers | {{count}} viewers | es/pt "espectador(es)", fr "spectateur(s)" | generic masculine; gender-neutral options are clumsy.
 - insight.ViewerView.private / filmmakerAsks | the filmmaker | es "la persona que hizo la película" / "Quien hizo la película", pt "quem fez o filme", fr "la personne qui a fait le film" | avoids gendered "el/la cineasta"; a little wordy.
 - insight.Timeline.label | Timeline, {{length}} long | fr "Frise, durée {{length}}" | "frise chronologique" shortened.
@@ -231,7 +231,7 @@ Format: key · English · es / fr / pt · why
 - profiles:ProfileSections.reset · "Reset to default" (was "Reset") · "Restablecer el orden predeterminado" / "Rétablir l’ordre par défaut" / "Voltar ao padrão" · The English key had drifted from the screen's English ("Reset to default", and the test checks it), so it was corrected in all four.
 - studioProfile:CardOrder.cards.glance · "At a glance" · "De un vistazo" / "En bref" / "Em resumo" · Card name. "En bref" and "Em resumo" are looser than the English.
 - studioProfile:CardOrder.cards.work · "Featured work" · "Trabajo destacado" / "Travaux à la une" / "Trabalhos em destaque" · "à la une" is a press term; "en vedette" is a possible alternative.
-- studioProjects:Errors.tier · "Creating projects comes with the Filmmaker membership and up." · "…membresía Filmmaker o superior." / "…à partir de l’adhésion Filmmaker." / "…assinatura Filmmaker ou superior." · Filmmaker is the plan name, kept in English. "Membresía", "adhésion" and "assinatura" should match the Billing area's wording.
+- studioProjects:Errors.tier · "Creating projects comes with the Collective+ Creator level and up." · "…membresía Filmmaker o superior." / "…à partir de l’adhésion Filmmaker." / "…assinatura Filmmaker ou superior." · Filmmaker is the plan name, kept in English. "Membresía", "adhésion" and "assinatura" should match the Billing area's wording.
 - studioProjects:Errors.limitHours_* · "… You can start another in about {{count}} hours." · "en aproximadamente …" / "dans environ …" / "em cerca de …" · Plural on hours only. {{limit}} is always 3 or more today, so "projects" stays plural.
 - moderation:ProjectReports.firstReported · "first reported {{ago}}" · "primer reporte {{ago}}" / "premier signalement {{ago}}" / "primeira denúncia {{ago}}" · {{ago}} comes from fmtAgo ("hace 5 min", "il y a 5 min", "há 5 min"). Lower case on purpose: it follows a "·".
 - moderation:ProjectReports.reports_* / title · "report(s)", "Reported projects" · "reporte(s)" / "signalement(s)" / "denúncia(s)" · Matches the words the existing Report dialogs use (es "reportar", pt "denunciar"). Check these against moderation:QueueItem.
@@ -268,7 +268,7 @@ Strings I was unsure of. One line each: namespace.key, the English, my translati
 - community.labels.union.equity — "Equity" — kept as the union's name in all three.
 - community.labels.experience.head_of_department — "Head of department" — Jefe de departamento / Chef de poste / Chefe de departamento — fr "chef de poste" is the set term.
 - community.ResourcesPage.intro / ResourceDialog.fileNamePlaceholder — "Sweat Equity Agreement", "Actor’s Bill of Rights" — document names kept in English in the intro; the file-name example is half translated ("Acuerdo de Sweat Equity.pdf"). Joseph may want the documents' own translated titles.
-- community.ActorsCrewPage.gate* / ListingEditor.description — tier names "Filmmaker", "Talent", "Emerging Storyteller" — kept in English as plan names; only Emerging Storyteller is on the README's keep-in-English list, so please confirm Filmmaker and Talent.
+- community.ActorsCrewPage.gate* / ListingEditor.description — tier names "Filmmaker", "Talent", "Collective+ Emerging" — kept in English as plan names; only Collective+ Emerging is on the README's keep-in-English list, so please confirm Filmmaker and Talent.
 - community.ActorsCrewPage.title — "Actors & Crew" — Actores y equipo / Comédiens et techniciens / Atores e equipe — fr "techniciens" is how French crews are called.
 - community.ListingEditor.titleEdit etc. — "listing" — ficha / fiche / anúncio — pt "anúncio" sounds a little commercial; "perfil" would clash with the profile.
 - community.DiscussionsPanel.active — "active {{time}}" — actividad {{time}} / active {{time}} / atividade {{time}} — reads "actividad hace 5 min"; short but a little terse.
@@ -320,8 +320,8 @@ Strings I was unsure of. One line each: namespace.key, English, my translation(s
 - lab.ApplicationForm.interests.*: the options are stored in English (database values); only their labels are translated.
 - lab.ApplicationStatus.invitedBy, "invited by {{name}}", es "invitación de {{name}}", pt "convite de {{name}}": avoids gendered "invitado/a".
 - Emails (supabase/functions/_shared/emailWords.ts), greetings: es "Hola, {name}:", fr "Bonjour {name},", pt "Olá, {name},": letter conventions in each language.
-- Emails, tier names: es "Talento / Cineasta / Estudio", fr "Talent / Cinéaste / Studio", pt "Talento / Cineasta / Estúdio" ("Emerging Storyteller" kept): should match whatever the billing area uses.
-- Emails, "Community Member tier", es "Miembro de la comunidad", fr "Membre de la communauté", pt "Membro da comunidade": should match billing.
+- Emails, tier names: es "Talento / Cineasta / Estudio", fr "Talent / Cinéaste / Studio", pt "Talento / Cineasta / Estúdio" ("Collective+ Emerging" kept): should match whatever the billing area uses.
+- Emails, "Community tier", es "Miembro de la comunidad", fr "Membre de la communauté", pt "Membro da comunidade": should match billing.
 - Emails, guide AI label " (AI)": es/fr/pt " (IA)"; the AI footer says the guide is an AI in every language.
 - Emails, admin place names ("Admin, Support", "Admin, Health", "Settings, Notifications"): translated as es "Admin, Soporte / Estado / Configuración, Notificaciones", fr "Admin, Assistance / État / Paramètres", pt "Admin, Suporte / Saúde / Configurações": they must match the Admin and Settings areas' tab names once those are translated.
 - Emails, Joseph's first person: pt "eu mesmo leio" is masculine (Joseph); fine as he writes them.
@@ -343,6 +343,6 @@ Strings I was unsure of. One line each: namespace.key, English, my translation(s
 - studioProfile.Page.your / Page.theirs and studioLounge.More.owner: "your" / "{{name}}’s". es "tu"/"{{name}}", fr "votre"/"{{name}}", pt "seu"/"{{name}}". These get passed as ownerLabel into admin/hero components outside this area, and those components still build English sentences around them ("Edit slides for … banner"). Whoever translates those components should take a whole name instead of a possessive.
 - studioDiscover.Sections.members / studioProfile.Panels.srRoles etc.: words with a leading space (" members", " roles") are glued after a number or link text. The order works in es/fr/pt but they are fragments.
 - studioDiscover.Sections.rolesOpen: " • {{count}} roles open". No _one/_other forms, because the English key has none (the count is almost always more than 1). Add plural keys if a single open role ever shows.
-- Names kept in English everywhere: The Lounge, Indie Film Lab, Rough Cuts, Spotlight, Emerging Storyteller, Filmmaker/Talent tiers, Studio. Spanish/Portuguese articles sit around them ("el Indie Film Lab", "do The Lounge"), which can sound a bit odd.
+- Names kept in English everywhere: The Lounge, Indie Film Lab, Rough Cuts, Spotlight, Collective+ Emerging, Filmmaker/Talent tiers, Studio. Spanish/Portuguese articles sit around them ("el Indie Film Lab", "do The Lounge"), which can sound a bit odd.
 - studioLounge.Side.labTitle: "INDIE FILM LAB" is uppercase in the source text rather than through CSS; kept as is.
 - studioProfile.Overview.reel: "Reel". fr uses "Bande démo" (the usual French term); es/pt keep "Reel", which is common in Latin American and Brazilian production.

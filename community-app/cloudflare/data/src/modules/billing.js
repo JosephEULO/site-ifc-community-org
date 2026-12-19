@@ -434,7 +434,7 @@ async function checkoutPlan(env, actor, tier, code) {
   const p = await profileOf(env, me);
   if ((p?.is_ai ?? 0) === 1) refuse('AI accounts don\'t have memberships.');
   const plan = (await planRows(env)).find((x) => x.tier === tier);
-  if (!plan) refuse('Community Member is free: there\'s nothing to pay.');
+  if (!plan) refuse('Community is free: there\'s nothing to pay.');
   const s = await subscriptionOf(env, me);
   if (subscriptionGivesAccess(s)) refuse('You already have a membership. Change it from Manage billing.');
   let codeInfo = null; let c = null;

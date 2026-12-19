@@ -2043,7 +2043,7 @@ function checkEvent(input: NewEventInput) {
 
 /**
  * Who may host (Joey, 2026-11-16): moderators, the super-admin and a Space's moderators (in their Space) publish straight
- * away; members on the Filmmaker tier and up submit an event for the team to approve. The database holds the same line
+ * away; members on the Collective+ Creator and up submit an event for the team to approve. The database holds the same line
  * (20261117110000_events_directory.sql).
  */
 /** 'space': a Space moderator without wider rights, who publishes in the Spaces they moderate (shown on the page only). */
@@ -2055,13 +2055,13 @@ export function eventHostMode(viewer: Viewer, spaceId?: string): 'direct' | 'spa
   return tierRank(effectiveTier(viewer.member.id)) >= tierRank('filmmaker') ? 'submit' : 'none';
 }
 
-/** Moderators, the super-admin and Space moderators publish events; Filmmaker members submit them (Joey, 2026-11-16). */
+/** Moderators, the super-admin and Space moderators publish events; Collective+ Creator members submit them (Joey, 2026-11-16). */
 export function createEvent(claimed: Viewer, input: NewEventInput): Promise<WriteResult<CommunityEvent>> {
   const viewer = trusted(claimed);
   const page = eventHostMode(viewer, input.spaceId);
-  // A Space moderator posting outside their Spaces is like any member: Filmmaker members submit.
+  // A Space moderator posting outside their Spaces is like any member: Collective+ Creator members submit.
   const mode = page === 'space' ? (viewer.member && tierRank(effectiveTier(viewer.member.id)) >= tierRank('filmmaker') ? 'submit' : 'none') : page;
-  if (mode === 'none') return delay({ ok: false, errors: [viewer.member ? 'Hosting events comes with the Filmmaker membership and up.' : CONTENT_ONLY] });
+  if (mode === 'none') return delay({ ok: false, errors: [viewer.member ? 'Hosting events comes with Collective+ Creator and up.' : CONTENT_ONLY] });
   if (mode === 'submit' && input.spaceId && !viewer.spaceIds.includes(input.spaceId)) return delay({ ok: false, errors: ['Choose a Room you belong to.'] });
   const { errors, title, location, summary, description, when, ends } = checkEvent(input);
   if (errors.length) return delay({ ok: false, errors });

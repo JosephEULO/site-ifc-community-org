@@ -181,7 +181,7 @@ async function setSpaceModule({ env, params, request }) {
 
 /** The modules with a tier rule (moduleAccess.ts TIERED_MODULES, plus the Resource library's row). */
 const TIERED_MODULE_IDS = ['members', 'events', 'projects', 'talent', 'messages', 'jobs', 'rough_cuts', 'screening', 'live', 'resources'];
-const TIER_WORDS = { community: 'Everyone', storyteller: 'Emerging Storyteller', talent: 'Talent', filmmaker: 'Filmmaker', studio: 'Studio' };
+const TIER_WORDS = { community: 'Everyone', storyteller: 'Collective+ Emerging', talent: 'Collective+ Talent', filmmaker: 'Collective+ Creator', studio: 'Studio' };
 
 /** moduleAccess.ts validRule: a "min" rule names one tier, a "pick" rule lists tiers (none means admins only). */
 function cleanRule(rule) {
@@ -641,8 +641,8 @@ async function changeMemberSignIn({ env, actor, params, request }) {
 // append-only: the end is its own line that points at the start line.
 
 // The level names the site shows (core.json Tiers).
-const VIEW_AS_LABELS = { visitor: 'Visitor', community: 'Community Member', storyteller: 'Emerging Storyteller', talent: 'Talent',
-  filmmaker: 'Filmmaker', studio: 'Studio', talent_creator: 'Collective+ Talent & Creator' };
+const VIEW_AS_LABELS = { visitor: 'Visitor', community: 'Community', storyteller: 'Collective+ Emerging', talent: 'Collective+ Talent',
+  filmmaker: 'Collective+ Creator', studio: 'Studio', talent_creator: 'Collective+ Talent & Creator' };
 // Talent & Creator can be viewed as only while collective_plus is on (actor.js applyViewAs).
 const viewAsLevelOk = async (env, level) => VIEW_AS_LEVELS.includes(level)
   || (level === VIEW_AS_PLUS && (await env.DB.prepare("select enabled from community_modules where id = 'collective_plus'").first())?.enabled === 1);
