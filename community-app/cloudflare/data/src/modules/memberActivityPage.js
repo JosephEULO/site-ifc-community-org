@@ -1,4 +1,4 @@
-// Member activity page (ACT-001; migrations/0370_member_activity_page.sql). Switch member_activity_page, off to start; a
+// Member activity page (ACT-001; migrations/0068_member_activity_page.sql). Switch member_activity_page, off to start; a
 // missing row reads as off. Owner: "everything gets logged on a member's record. I want a special page built for this: a
 // member's activity page with filters as buttons."
 //

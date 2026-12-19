@@ -1,4 +1,4 @@
-// Member activity page (ACT-001; migrations/0370_member_activity_page.sql, src/modules/memberActivityPage.js). Switch
+// Member activity page (ACT-001; migrations/0068_member_activity_page.sql, src/modules/memberActivityPage.js). Switch
 // member_activity_page, off to start. One read route over records that already exist: filters, paging, who may open it,
 // the R-003 exclusions (no DM text, no blocks, no ballots, no audit before/after values) and the view audit line.
 // Made-up people only.
