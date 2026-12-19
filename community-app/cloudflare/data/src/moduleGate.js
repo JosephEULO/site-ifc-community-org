@@ -93,7 +93,7 @@ export async function moduleOffResponse(env, route, actor) {
 /** Off-to-start modules whose migration (numbered 0053 or later) seeds the switch row and adds their tables or columns. */
 export const SEEDED_OFF = new Set(['code_of_conduct', 'profile_required', 'bug_report_v2', 'feature_suggestions', 'beta_builder_scorecard',
   'guided_tour', 'link_hints', 'account_hibernation', 'beta_points', 'collective_plus', 'invite_only_join', 'front_door_v2', 'email_tracking', 'admin_card_v2',
-  'member_actions']);
+  'member_actions', 'member_activity_page']);
 
 /** The modules this file gates (for tests). */
 export const GATED_MODULES = Object.keys(SWITCHES);

@@ -877,6 +877,18 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": null
     },
     {
+      "id": "member_activity_page",
+      "label": "Member activity page",
+      "description": "A page for each member in Admin, Members (the Activity link on their card) with everything on their record, newest first: moderation, account, profile, posts and comments, projects, invites and onboarding, and staff actions, each a filter button that shows only when it has entries. The Super Admin sees all of it; moderators see the Moderation filter only. Uses what is already logged; it never shows secret ballot choices, direct-message text or blocks. Opening a member's page is written to the audit log. Starts off.",
+      "group": "staff",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "module",
+      "code": "M-MEMBER-ACTIVITY-PAGE",
+      "parent": null,
+      "gate": null
+    },
+    {
       "id": "view_as",
       "label": "View as a member level",
       "description": "Adds “View as” to the menu under your photo, for Super Admins only: pick Community Member, Emerging Storyteller, Talent, Filmmaker or Studio and the site shows itself exactly as a member of that level sees it, with no admin links or buttons. A gold bar at the top of every page says which level you’re viewing as, with an Exit button. It’s look-only: every change is refused until you exit. It lasts across pages and reloads until you exit or sign out. Starts off.",
