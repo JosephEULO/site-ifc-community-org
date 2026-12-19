@@ -8,6 +8,7 @@ import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { useT } from '@/core/i18n';
 import { Button } from '@/design-system';
+import { useWelcomeGates } from '@/features/welcome/useWelcomeGates';
 
 /** Whether the tour is showing, and at which stop. Help's "Replay the tour" opens it. */
 export const useTour = create<{ open: boolean; index: number; show: (index?: number) => void; close: () => void; go: (index: number) => void }>((set) => ({
@@ -42,26 +43,40 @@ export function useSaveTour() {
 }
 
 /**
- * Guided tour (switch guided_tour, owner, Dec 2026). Mounted inside the welcome gate, so it only ever starts after the
- * Kindness Code and profile steps. It starts by itself once for a member who hasn't finished or skipped it and hasn't
- * turned it off in Settings, and picks up at the stop they reached.
+ * Guided tour (switch guided_tour, owner, Dec 2026). Order (WELCOME-001, Dec 19, 2026): the Kindness Code, then the
+ * required profile, then the tour. Being mounted inside the welcome gate is not enough for that: the gate shows its
+ * pages unchanged on the pages it leaves open (the join page, Settings, Help ...), and a member is signed in while still
+ * on the join page. So the tour reads the gates itself (useWelcomeGates): it starts, and is drawn, only once both are done
+ * and never on the welcome, join or sign-in pages (pathSkipsTour). A tour already open waits, hidden, while the member is
+ * on such a page. It starts by itself once for a member who hasn't finished or skipped it and hasn't turned it off in
+ * Settings, and picks up at the stop they reached.
  */
 export function TourHost() {
   const { viewer } = useViewer();
   useSession((s) => s.storeVersion); // follow the switches
   const { pathname } = useLocation();
+  const { inGates } = useWelcomeGates();
   const { data } = useTourState();
   const { open, show } = useTour();
   const started = useRef(false);
   const on = tourOn() && Boolean(viewer.member);
+  const clear = !inGates && !pathSkipsTour(pathname);
   useEffect(() => {
-    if (!on || started.current || !data || open) return;
-    if (data.finished || data.skipped || !data.showTour || pathSkipsTour(pathname)) return;
+    if (!on || !clear || started.current || !data || open) return;
+    if (data.finished || data.skipped || !data.showTour) return;
     started.current = true;
     show(Math.min(data.step, activeStops().length - 1));
-  }, [on, data, open, pathname, show]);
-  if (!on || !open) return null;
+  }, [on, clear, data, open, show]);
+  if (!on || !open || !clear) return null;
   return <TourOverlay />;
+}
+
+/** Whether the guided tour is on screen right now (the welcome extras step aside while it is). */
+export function useTourShowing(): boolean {
+  const { viewer } = useViewer();
+  useSession((s) => s.storeVersion);
+  const open = useTour((s) => s.open);
+  return open && tourOn() && Boolean(viewer.member);
 }
 
 /** The first menu item named by a stop that is on screen right now. */
