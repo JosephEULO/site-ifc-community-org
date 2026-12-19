@@ -1933,13 +1933,21 @@ export function renderInviteEmail(firstName, link, opts = {}) {
   return { subject: 'You’re invited to the Indie Film Collective', html, text };
 }
 
-class Refusal extends Error {}
+class Refusal extends Error { constructor(message, status = 400) { super(message); this.status = status; } }
 const signupRow = (r) => (r ? { ...r, why_joining: parse(r.why_joining) ?? [] } : r);
 
 /** public.onboarding_invite_link: the card's join link token, made again when asked or when it's nearly expired. */
 async function onboardingLinkFor(env, signup, fresh) {
-  let c = await env.DB.prepare('select * from onboarding_signups where id = ?1').bind(signup).first();
+  // member_actions: the same read says whether the address belongs to a suspended member (one statement per card, review
+  // M1). Before migration 0360 the tables aren't there, so the plain read answers instead.
+  let c;
+  try {
+    c = await env.DB.prepare(`select o.*, exists (select 1 from community_modules m, profiles p join member_status s on s.profile_id = p.id
+      where m.id = 'member_actions' and m.enabled = 1 and lower(p.email) = lower(o.email) and s.state = 'suspended') as suspended_member
+      from onboarding_signups o where o.id = ?1`).bind(signup).first();
+  } catch { c = await env.DB.prepare('select * from onboarding_signups where id = ?1').bind(signup).first(); }
   if (!c) throw new Refusal('That sign-up isn\'t there any more.');
+  if (c.suspended_member === 1) throw new Refusal('This person’s account is suspended, so they can’t be invited until the suspension is lifted.', 409);
   if (c.status === 'joined') throw new Refusal('They have already joined.');
   if (fresh || c.invite_token === null || c.invite_expires_at === null || c.invite_expires_at < later(DAY)) {
     const token = crypto.randomUUID().replace(/-/g, '') + crypto.randomUUID().replace(/-/g, '');
@@ -2038,7 +2046,7 @@ export async function inviteCard(env, actor, signupId, fresh, { audit = 'invite'
 async function sendInvite(env, actor, signupId, fresh, { audit, detail, s, brevoFull, answerCard }) {
   let l;
   try { l = await onboardingLinkFor(env, signupId, fresh); } catch (e) {
-    if (e instanceof Refusal) return { status: 400, body: { error: e.message || 'That invite couldn’t be made.' } };
+    if (e instanceof Refusal) return { status: e.status ?? 400, body: { error: e.message || 'That invite couldn’t be made.' } };
     throw e;
   }
   const url = inviteLink(env.APP_ORIGIN, String(l.token ?? ''));

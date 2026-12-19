@@ -189,9 +189,11 @@ export async function runMemberActions(env, at = new Date()) {
 
 /** Whether an email address belongs to a suspended member (invites and the front door refuse them). */
 export async function suspendedEmail(env, email) {
-  if (typeof email !== 'string' || !email.includes('@') || !(await memberActionsOn(env))) return false;
+  if (typeof email !== 'string' || !email.includes('@')) return false;
   try {
-    return Boolean(await env.DB.prepare(`select 1 from profiles p join member_status s on s.profile_id = p.id where lower(p.email) = lower(?1) and s.state = 'suspended'`)
+    // One read: the switch (a missing row reads off) and the member's state together.
+    return Boolean(await env.DB.prepare(`select 1 from community_modules m, profiles p join member_status s on s.profile_id = p.id
+      where m.id = 'member_actions' and m.enabled = 1 and lower(p.email) = lower(?1) and s.state = 'suspended'`)
       .bind(email.trim()).first());
   } catch { return false; }
 }

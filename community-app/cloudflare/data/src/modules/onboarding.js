@@ -11,6 +11,7 @@ import { recordInviteRequestByEmail } from './inviteRequestCredit.js';
 import { alertJoinRequests } from './inviteOnlyJoin.js';
 import { websiteDetails } from './websiteCard.js';
 import { frontDoorOn } from './frontDoorV2.js';
+import { suspendedEmail } from './memberActions.js';
 import { emailSeriesFor, emailTrackingOn } from './emailTracking.js';
 import { publicCard, cardExtrasV2 } from './onboardingShared.js';
 
@@ -50,6 +51,9 @@ export async function intakeCard(env, request, body) {
   if (!card) return json({ result: 'invalid', field });
   // The invite code a main-site card came with (invite_to_front_signup): kept when it has a code's shape, else dropped.
   const referral = cleanReferralCode(body.referral_code);
+  // member_actions: a suspended member can't rejoin through a new card. The answer looks like any other, so it
+  // never reveals that the address belongs to a suspended account.
+  if (await suspendedEmail(env, card.email)) return json({ result: 'ok' });
 
   // Cloudflare's own connection header only (x-forwarded-for can be made up). No address: one shared bucket.
   const ip = request.headers.get('cf-connecting-ip');

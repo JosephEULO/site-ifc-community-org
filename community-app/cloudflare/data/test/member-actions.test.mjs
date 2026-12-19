@@ -143,6 +143,20 @@ test('suspend L3: hidden, sessions revoked, sign-in refused with the notice; 7 d
   assert.equal((await audits(ACTIVITY.expired, x.id)).length, 1);
   const again = await post(boss, `/admin/members/${x.id}/suspend`, { level: 3, reason: 'kindness_code' });
   assert.equal(Math.round((Date.parse(again.body.ends_at) - Date.now()) / DAY), 30, 'a repeat is 30 days');
+  // While suspended they can't rejoin with a new card (the answer looks like any other) or be invited.
+  await switchTo('onboarding', 1);
+  const card = { email: x.email.toUpperCase(), first_name: 'Ana', last_name: 'Diaz', role: 'Director', country: 'US', city: 'Newark', why_joining: ['learn_and_grow'] };
+  const rejoin = await w.call('/onboarding-signup', { method: 'POST', body: card, headers: { 'cf-connecting-ip': '198.51.100.40' } });
+  assert.equal(rejoin.body.result, 'ok');
+  assert.equal(await count('select count(*) as n from onboarding_signups where lower(email) = lower(?1)', x.email), 0, 'no card saved');
+  const cardId = crypto.randomUUID();
+  await w.db.prepare("insert into onboarding_signups (id, email, first_name, last_name, role, country, city, why_joining, created_at, updated_at) values (?1, ?2, 'Ana', 'Diaz', 'Director', 'US', 'Newark', '[\"learn_and_grow\"]', ?3, ?3)")
+    .bind(cardId, x.email, new Date().toISOString()).run();
+  const before = sent.length;
+  const invite = await post(boss, '/admin/onboarding/invite', { signupId: cardId });
+  assert.equal(invite.status, 409, 'a suspended member is not invited');
+  assert.equal(sent.length, before, 'no invite email');
+  await w.db.prepare('delete from onboarding_signups where id = ?1').bind(cardId).run();
   assert.equal((await post(boss, `/admin/members/${x.id}/lift`)).status, 200);
   assert.deepEqual(await visible(viewer, x), all(true));
   assert.equal((await signIn(x)).body.result, 'ok', 'can sign in again after Lift');

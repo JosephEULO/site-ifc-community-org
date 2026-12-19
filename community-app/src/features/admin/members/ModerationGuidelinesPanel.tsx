@@ -41,7 +41,8 @@ export function ModerationGuidelinesPanel() {
           </li>
         ))}
       </ol>
-      <Card className="p-4 text-sm" data-testid="staff-guide">
+      <div data-testid="staff-guide">
+      <Card className="p-4 text-sm">
         {(['aiDecides', 'confirm', 'appealsReview', 'notices', 'emails'] as const).map((k, i) => (
           <div key={k} className={i ? 'mt-4' : undefined}>
             <h3 className="font-display text-xl">{t(`staffGuide.${k}Title`)}</h3>
@@ -50,6 +51,7 @@ export function ModerationGuidelinesPanel() {
         ))}
         <p className="mt-4"><Link to="/community-standards" className="font-medium text-tungsten hover:underline">{t('staffGuide.publicPage')}</Link></p>
       </Card>
+      </div>
       {board && (
         <div>
           <h3 className="font-display text-2xl">{t('emails.title')}</h3>

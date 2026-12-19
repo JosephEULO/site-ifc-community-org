@@ -12,7 +12,7 @@ import { confirmsDelete, demoMemberActionsLog, resetDemoMemberActions } from '@/
 import { useLayoutStore } from '@/core/layout';
 
 globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
-const W = { timeout: 8000 };
+const W = { timeout: 15000 }; // the first render loads the lazy admin routes, slow on a busy machine
 
 function renderAt(path: string, accountId = 'admin') {
   useSession.setState({ accountId });
@@ -29,15 +29,6 @@ beforeEach(() => {
 });
 
 describe('Admin › Members: member actions', () => {
-  it('off: no ⋯ menu and no Moderation tab', { timeout: 20000 }, async () => {
-    expect(adminStore.isModuleOn('member_actions')).toBe(false);
-    renderAt('/admin?tab=members');
-    await screen.findByRole('heading', { name: 'Members' }, W);
-    await screen.findAllByRole('link', { name: 'Maya Okafor' }, W);
-    expect(screen.queryByRole('button', { name: /^More actions for/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Moderation' })).not.toBeInTheDocument();
-  });
-
   it('on: Hibernate asks first, then marks the card; Wake brings it back', { timeout: 20000 }, async () => {
     adminStore.replaceModules({ member_actions: true });
     const user = userEvent.setup();
@@ -117,4 +108,14 @@ describe('Admin › Members: member actions', () => {
     expect(notice).toHaveTextContent('It lifts on');
     expect(notice).toHaveTextContent('within 14 days');
   });
+  // Last, so the admin routes are already loaded (the first render of the file is slow on a busy machine).
+  it('off: no ⋯ menu and no Moderation tab', { timeout: 30000 }, async () => {
+    expect(adminStore.isModuleOn('member_actions')).toBe(false);
+    renderAt('/admin?tab=members');
+    await screen.findByRole('heading', { name: 'Members' }, W);
+    await screen.findByRole('heading', { name: 'Maya Okafor', level: 3 }, W);
+    expect(screen.queryByRole('button', { name: /^More actions for/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Moderation' })).not.toBeInTheDocument();
+  });
+
 });

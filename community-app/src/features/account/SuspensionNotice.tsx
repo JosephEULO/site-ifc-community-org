@@ -21,13 +21,15 @@ export function SuspensionNotice({ reason, until }: { reason: Reason | null; unt
   const { t, i18n } = useT('memberActions');
   const when = until ? new Date(until).toLocaleDateString(i18n.language, { year: 'numeric', month: 'long', day: 'numeric' }) : null;
   return (
-    <Card role="alert" data-testid="suspension-notice" className="mx-auto mt-10 max-w-lg p-6">
+    <div role="alert" data-testid="suspension-notice" className="mx-auto mt-10 max-w-lg">
+    <Card className="p-6">
       <h1 className="font-display text-3xl">{t('notice.title')}</h1>
       <p className="mt-3 text-sm">{t('notice.reason', { reason: t(`reasons.${reason ?? 'other'}`) })}</p>
       <p className="mt-2 text-sm">{when ? t('notice.until', { date: when }) : t('notice.review')}</p>
       <p className="mt-2 text-sm text-muted">{t('notice.appeal', { days: APPEAL_DAYS })}</p>
       <p className="mt-4 text-sm"><Link to="/help" className="font-medium text-tungsten hover:underline">{t('notice.support')}</Link></p>
     </Card>
+    </div>
   );
 }
 
