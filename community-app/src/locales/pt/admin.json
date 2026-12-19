@@ -875,6 +875,10 @@
       "label": "Porta de entrada v2 (do cartão ao perfil)",
       "description": "Precisa do Onboarding ligado. Cada cartão mostra a foto de perfil do membro depois que ele entra; se não, a foto do cartão; se não, as iniciais. Ligado, um pedido do cartão de inscrição do site que traz foto, uma bio curta ou pronomes mostra tudo em Admin › Membros › Onboarding (a foto é privada: só os Super Admins a veem). O cartão também mostra o que o site guardou, lido ao vivo do banco de dados do site: o aceite (Termos, Privacidade e The Collective Kindness Code) e quando, quais políticas a pessoa abriu, ouviu, leu até o fim e confirmou, o lugar escolhido na lista de cidades, suas outras funções e seus pronomes. Quando você convida essa pessoa e ela entra, o perfil dela começa preenchido pelo cartão: a foto vira a foto de perfil (só se ela ainda não tiver uma), e a bio e os pronomes são usados só onde os dela estão vazios, junto com o nome, o lugar e a função que o cartão já dá. A configuração do perfil pula os passos já respondidos. Remover um cartão também apaga a foto. Desligado, os cartões e os novos membros funcionam como antes. Começa desligado."
     },
+    "admin_card_v2": {
+      "label": "Novo cartão de convite",
+      "description": "Precisa do Onboarding ligado. Ligado, a lista de pedidos em Admin › Membros › Onboarding vira uma lista compacta: uma linha por pessoa com o status e um contador de onboarding (x de 8). Clique numa linha para abrir o cartão completo num painel lateral (no celular ele abre no lugar), com as abas Perfil, Atividade de e-mail e Acordos. O menu de três pontos acrescenta Arquivar, Reenviar um e-mail e Convidar em lote; cada ação fica no registro de auditoria, e Convidar em lote e Reenviar pedem confirmação. Cada cartão mostra quem indicou a pessoa (ou que ela veio direto) e o canal por onde chegou, quando conhecido. Cada cartão tem seu próprio link (?card=) que só o Super Admin pode abrir. Desligado, o cartão fica exatamente como antes. Começa desligado."
+    },
     "email_tracking": {
       "label": "Acompanhamento de e-mails (cartões de inscrição)",
       "description": "Precisa do Onboarding ligado. Ligado, cada cartão de pedido em Admin › Membros › Onboarding mostra uma fila de pequenos envelopes, um para cada e-mail da série de inscrição (0 a 7, depois A, B e C), colorido conforme o que aconteceu: enviado, entregue, aberto, clicado ou devolvido. Clique ou toque em um envelope para ver quando foi enviado, entregue e aberto, e quais links foram clicados. A Brevo informa isso ao serviço de dados por um webhook; o token secreto vai no cabeçalho Authorization, nunca no endereço. Os membros não veem nada. O Apple Mail pode contar aberturas automaticamente, então os cliques são o sinal confiável. Desligado, a fila fica oculta e o webhook responde 404. Começa desligado."
@@ -2598,5 +2602,156 @@
     "notSentCounts": "{{failed}} recusados, {{waiting}} tentativas ainda aguardando, {{notConfigured}} sem remetente configurado",
     "howCounted": "Como são contados",
     "countingSince": "Contando desde {{day}}."
+  },
+  "InvitationCard": {
+    "status": {
+      "not_sent": "Não enviado",
+      "not_set_up": "Não configurado",
+      "scheduled": "Agendado para {{date}}",
+      "sent": "Enviado",
+      "untracked": "Enviado em {{date}}, sem acompanhamento",
+      "delivered": "Entregue",
+      "opened": "Aberto (registrado)",
+      "clicked": "Link clicado (registrado)",
+      "bounced": "Devolvido",
+      "complained": "Marcado como spam"
+    },
+    "statusShort": {
+      "not_sent": "Não enviado",
+      "not_set_up": "Não configurado",
+      "scheduled": "Agendado",
+      "sent": "Enviado",
+      "untracked": "Enviado",
+      "delivered": "Entregue",
+      "opened": "Aberto",
+      "clicked": "Link clicado",
+      "bounced": "Devolvido",
+      "complained": "Spam"
+    },
+    "emailButton": "E-mail {{id}}, {{name}}: {{status}}",
+    "emailsFor": "{{group}} de {{name}}",
+    "sequence": {
+      "onboarding": "E-mails de boas-vindas",
+      "additional": "E-mails adicionais"
+    },
+    "timeline": {
+      "sent": "Enviado",
+      "delivered": "Entregue",
+      "opened": "Aberto",
+      "opens_one": "1 abertura · {{when}}",
+      "opens_other": "{{count}} aberturas · última {{when}}",
+      "clicked": "Link clicado",
+      "aLink": "um link",
+      "bounced": "Devolvido",
+      "complained": "Marcado como spam",
+      "unsubscribed": "Cancelou a inscrição"
+    },
+    "nothingYet": "Ainda não há nada registrado para este e-mail.",
+    "notSetUpNote": "Este e-mail ainda não foi escrito nem configurado para envio.",
+    "untrackedNote": "Este e-mail foi enviado antes de o rastreamento de e-mails estar ativo, ou enquanto está desativado, por isso não há dados de entrega.",
+    "openOutside": "Aberto a partir de um link. Este cartão não está na lista abaixo (outro filtro, arquivado ou mais abaixo).",
+    "timesNote": "Horários em {{zone}}. Registrado pelo serviço de e-mail: aberturas e cliques podem vir da proteção de privacidade ou de verificadores de links, então não provam que uma pessoa leu.",
+    "trackingOff": "O acompanhamento de e-mails está desligado, então não há atividade para mostrar.",
+    "tile": {
+      "agreement": "Acordo",
+      "onboarding": "Boas-vindas",
+      "engagement": "Engajamento"
+    },
+    "agreement": {
+      "accepted": "Aceito",
+      "update_required": "Precisa de atualização",
+      "pending": "Pendente",
+      "unknown": "Não deu para verificar"
+    },
+    "engagement": {
+      "failed": "Falha na entrega",
+      "clicked": "Link clicado",
+      "opened": "Aberto",
+      "delivered": "Entregue",
+      "sent": "Enviado",
+      "none": "Ainda não enviado"
+    },
+    "progress": "{{done}} de {{total}}",
+    "tab": {
+      "profile": "Perfil",
+      "emails": "Atividade de e-mail",
+      "agreements": "Acordos"
+    },
+    "tabsLabel": "Detalhes de {{name}}",
+    "agreements": {
+      "latest": "Último acordo",
+      "version": "Versão",
+      "accepted": "Aceito",
+      "serverTime": "horário do servidor do site",
+      "words": "Caixa marcada",
+      "latestOnly": "Só a última aceitação é guardada. As anteriores ainda não são guardadas.",
+      "deviceTime": "Os horários das etapas das políticas vêm do aparelho da pessoa."
+    },
+    "portfolio": "Ver portfólio",
+    "referredBy": "Indicado por",
+    "referredByName": "Indicado por {{name}}",
+    "referralUnknown": "Código de indicação (não reconhecido)",
+    "cameDirectly": "Veio direto",
+    "via": "via {{source}}",
+    "viaCampaign": "via {{source}} · campanha: {{campaign}}",
+    "signedUp": "Inscreveu-se",
+    "invited": "Convidado",
+    "joined": "Entrou",
+    "archivedOn": "Arquivado",
+    "more": "Mais ações para {{name}}",
+    "close": "Fechar o cartão de {{name}}",
+    "viewRecord": "Ver registro completo",
+    "resend": "Reenviar e-mail de convite",
+    "archive": "Arquivar",
+    "unarchive": "Desarquivar",
+    "removeRequest": "Remover pedido…",
+    "removeWhy": "Isso apaga o cartão de pedido para sempre, com a foto e o histórico de e-mails.",
+    "cancel": "Cancelar",
+    "resendAsk": "Reenviar o e-mail de convite para {{name}}?",
+    "resendWhy_one": "{{count}} e-mail sairá agora, com o mesmo link de entrada.",
+    "resendWhy_other": "{{count}} e-mails sairão agora, com o mesmo link de entrada.",
+    "resendYes_one": "Enviar {{count}} e-mail",
+    "resendYes_other": "Enviar {{count}} e-mails",
+    "done": {
+      "invited": "Convite enviado para {{name}}.",
+      "removed": "Removido.",
+      "archived": "Arquivado.",
+      "unarchived": "De volta à lista.",
+      "resent": "E-mail de convite reenviado para {{name}}."
+    },
+    "filters": "Filtrar pedidos",
+    "filter": {
+      "all": "Todos",
+      "new": "Novos",
+      "invited": "Convidados",
+      "joined": "Entraram",
+      "attention": "Precisam de atenção",
+      "referred": "Indicados",
+      "archived": "Arquivados"
+    },
+    "search": "Buscar nome ou e-mail",
+    "view": "Visualização",
+    "viewAs": {
+      "compact": "Compacta",
+      "cards": "Cartões"
+    },
+    "pick": "Escolher {{name}} para convite em lote",
+    "picked_one": "{{count}} escolhido",
+    "picked_other": "{{count}} escolhidos",
+    "bulkBar": "Ações em lote",
+    "bulkInvite": "Convidar em lote",
+    "clearPicked": "Limpar",
+    "bulkTooMany": "Escolha no máximo {{max}} de cada vez.",
+    "bulkAsk_one": "Convidar {{count}} pessoa?",
+    "bulkAsk_other": "Convidar {{count}} pessoas?",
+    "bulkWhy_one": "{{count}} e-mail de convite sairá agora, um por pessoa. Pedidos que já entraram ou foram arquivados ficam de fora.",
+    "bulkWhy_other": "{{count}} e-mails de convite sairão agora, um por pessoa. Pedidos que já entraram ou foram arquivados ficam de fora.",
+    "bulkYes_one": "Enviar {{count}} convite",
+    "bulkYes_other": "Enviar {{count}} convites",
+    "bulkDone": "Convites enviados: {{sent}}. Não enviados: {{skipped}}.",
+    "empty": "Nenhum pedido corresponde.",
+    "panelLabel": "Cartão de {{name}}",
+    "showMore_one": "Mostrar mais {{count}}",
+    "showMore_other": "Mostrar mais {{count}}"
   }
 }

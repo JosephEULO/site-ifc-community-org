@@ -33,6 +33,11 @@ let agreements: Agreements = {};
 /** Forget every agreement (between tests). */
 export function resetDemoConduct(): void { agreements = {}; }
 
+/** Record an agreement to a given version (tests: a member who agreed to an older version of the Code). */
+export function seedDemoConduct(memberId: string, version: string, at = '2026-12-18T12:00:00.000Z'): void {
+  agreements = { ...agreements, [memberId]: { ...(agreements[memberId] ?? {}), [version]: at } };
+}
+
 const on = () => adminStore.isModuleOn('code_of_conduct');
 
 export function getConductStatus(claimed: Viewer): Promise<ConductStatus> {

@@ -55,6 +55,7 @@ import { serviceModuleReady } from './services.js';
 import { runUpkeep, issueMemberInviteToken } from './operations.js';
 import { runGuideJobs, issueGuideUnsubscribe } from './guides.js';
 import { intakeCard } from './onboarding.js';
+import { onboardingAudit, publicCard, missingColumn } from './onboardingShared.js';
 import { outreachRoutes } from './outreach.js';
 import { syncFrontSiteSignups } from './frontSiteSync.js';
 import { recordPendingInviteRequests } from './inviteRequestCredit.js';
@@ -62,6 +63,7 @@ import { runGreenRoomsBackfill } from './greenRooms.js';
 import { runParticipationSync } from './builder.js';
 import { runHibernation } from './hibernation.js';
 import { runMediaBackup, checkMediaBackup } from './mediaBackup.js';
+import { runSignupPhotoCleanup } from './frontDoorV2.js';
 import { runListingArchive } from './listings.js';
 import { runChapterRoles } from './chapterRoles.js';
 import { runChapterMeetups } from './chapterMeetups.js';
@@ -1827,24 +1829,140 @@ async function onboardingLinkFor(env, signup, fresh) {
   if (c.status === 'joined') throw new Refusal('They have already joined.');
   if (fresh || c.invite_token === null || c.invite_expires_at === null || c.invite_expires_at < later(DAY)) {
     const token = crypto.randomUUID().replace(/-/g, '') + crypto.randomUUID().replace(/-/g, '');
-    await env.DB.prepare('update onboarding_signups set invite_token = ?2, invite_expires_at = ?3, updated_at = ?4 where id = ?1').bind(c.id, token, later(30 * DAY), nowIso()).run();
-    c = await env.DB.prepare('select * from onboarding_signups where id = ?1').bind(signup).first();
+    const expires = later(30 * DAY);
+    await env.DB.prepare('update onboarding_signups set invite_token = ?2, invite_expires_at = ?3, updated_at = ?4 where id = ?1').bind(c.id, token, expires, nowIso()).run();
+    // The new token and expiry are known here, so the card isn't read again (review M1).
+    c = { ...c, invite_token: token, invite_expires_at: expires };
   }
-  return { token: c.invite_token, expiresAt: c.invite_expires_at, email: c.email, firstName: c.first_name, lastName: c.last_name };
+  return { token: c.invite_token, expiresAt: c.invite_expires_at, email: c.email, firstName: c.first_name, lastName: c.last_name, inviteCount: c.invite_count ?? 0 };
 }
 
-/** POST /admin/onboarding/link: public.onboarding_invite_link ({ signup, fresh }), the Super Admin's "copy link". */
+/** POST /admin/onboarding/link: public.onboarding_invite_link ({ signup, fresh }), the Super Admin's "copy link". Audited
+ *  (B4: copy_link, the card's id only). The answer stays as before; inviteCount is internal and not sent. */
 async function onboardingInviteLinkRoute({ env, actor, request }) {
   const { signup = null, fresh = false } = await readJson(request);
   if (!isSuperAdmin(actor)) return fail('permission denied for function onboarding_invite_link');
   if (typeof signup !== 'string' || !UUID.test(signup)) return fail(`invalid input syntax for type uuid: "${signup ?? ''}"`);
-  try { return json(await onboardingLinkFor(env, signup, fresh === true)); } catch (e) { if (e instanceof Refusal) return fail(e.message); throw e; }
+  let l;
+  try { l = await onboardingLinkFor(env, signup, fresh === true); } catch (e) { if (e instanceof Refusal) return fail(e.message); throw e; }
+  await onboardingAudit(env, actor.id, 'copy_link', signup, { fresh: fresh === true }).run();
+  const { inviteCount, ...link } = l;
+  return json(link);
 }
 
 /**
- * The onboarding-invite function, POST /admin/onboarding/invite { signupId, fresh? }: Brevo's room today, the card's join
- * link, the invite email through Brevo, and only once Brevo took it the card marked invited (public.mark_onboarding_invited)
- * and the email counted. Answers { ok, signup } or { error } with the function's own words and statuses.
+ * The onboarding-invite function's work for one card: Brevo's room today, the card's join link, the invite email through
+ * Brevo, and only once Brevo took it the card marked invited (public.mark_onboarding_invited), the email counted and (B4)
+ * an audit line written in the same batch. Answers { status, body } with the function's own words and statuses.
+ * POST /admin/onboarding/invite, and admin_card_v2's Resend and Bulk invite (invitationCard.js), all come through here.
+ * audit: 'invite' (invite, or invite_again when the card was invited before), 'resend', or null (Bulk invite writes one
+ * line for the whole run). detail: extra ids or counts for the line, never an address.
+ */
+/** The invite's card answer: B1's public columns, and admin_card_v2's own columns only while it (and Onboarding) is on. */
+function cardForScreens(row) {
+  if (!row) return null;
+  // photo_key, bio and pronouns are copied whatever front_door_v2 (PHOTO-001); only the Admin list shows them, while it is
+  // on, and the photo's storage key never leaves the data service.
+  const { admin_card_v2_, archived_at, signup_source, signup_campaign, send_claimed_at, photo_key, bio, pronouns, ...rest } = row;
+  const out = publicCard(signupRow(rest));
+  return admin_card_v2_ === 1 ? { ...out, archived_at: archived_at ?? null } : out;
+}
+
+/** What every invite needs and is the same for all of them: Brevo's room today, the v2 layout and its signature, tracking. */
+export async function inviteSettings(env) {
+  const room = await brevoRoom(env);
+  const v2 = await emailTemplateV2On(env);
+  return { room, v2, signature: v2 ? await emailSignature(env) : null, tracking: await emailTrackingOn(env) };
+}
+
+/** Review M2: one card's send slot, every SEND_SLOT_MS at most, claimed before an email goes out. */
+export const SEND_SLOT_MS = 10 * 60e3;
+
+/**
+ * Claims the card's send slot with one conditional update: not joined, not archived, (for Resend) invited, and no send in
+ * the last 10 minutes. Answers { claim } (the slot's time, to give back on failure), { claim: null } before migration 0064
+ * (today's behaviour, no slot), or { refuse: { status, body } } with why.
+ */
+async function claimSendSlot(env, signupId, { requireInvited = false } = {}) {
+  const now = nowIso();
+  let r;
+  try {
+    r = await env.DB.prepare(`update onboarding_signups set send_claimed_at = ?2 where id = ?1 and status <> 'joined'
+      and archived_at is null and (?4 = 0 or status = 'invited') and (send_claimed_at is null or send_claimed_at <= ?3)`)
+      .bind(signupId, now, new Date(Date.now() - SEND_SLOT_MS).toISOString(), requireInvited ? 1 : 0).run();
+  } catch (e) {
+    if (missingColumn(e)) {
+      if (requireInvited) return { refuse: { status: 409, body: { error: 'Resending isn’t ready yet (its database update hasn’t run).' } } };
+      return { claim: null };
+    }
+    throw e;
+  }
+  if (r.meta.changes) return { claim: now };
+  const c = await env.DB.prepare('select status, archived_at from onboarding_signups where id = ?1').bind(signupId).first();
+  if (!c) return { refuse: { status: 400, body: { error: 'That sign-up isn\'t there any more.' } } };
+  if (c.status === 'joined') return { refuse: { status: 400, body: { error: 'They have already joined.' } } };
+  if (c.archived_at) return { refuse: { status: 409, body: { error: 'That card is archived. Unarchive it first.', code: 'archived' } } };
+  if (requireInvited && c.status !== 'invited') return { refuse: { status: 409, body: { error: 'Only an invited card can be resent.', code: 'not_invited' } } };
+  return { refuse: { status: 429, body: { error: 'An email just went to this person. Try again in a few minutes.', code: 'rate_limited' } } };
+}
+
+async function releaseSendSlot(env, signupId, claim) {
+  if (!claim) return;
+  await env.DB.prepare('update onboarding_signups set send_claimed_at = null where id = ?1 and send_claimed_at = ?2').bind(signupId, claim).run();
+}
+
+export async function inviteCard(env, actor, signupId, fresh, { audit = 'invite', detail = {}, settings = null, requireInvited = false, answerCard = true } = {}) {
+  // Bulk invite reads the shared settings once and passes them in (review M1); one invite reads them here, as before.
+  const s = settings ?? await inviteSettings(env);
+  const brevoFull = s.room <= 0;
+  if (brevoFull && !fallbackReady(env)) return { status: 429, body: { error: 'Today’s 300 emails through Brevo are used up. Try again tomorrow.' } };
+  const slot = await claimSendSlot(env, signupId, { requireInvited });
+  if (slot.refuse) return slot.refuse;
+  const res = await sendInvite(env, actor, signupId, fresh, { audit, detail, s, brevoFull, answerCard });
+  if (res.status !== 200) await releaseSendSlot(env, signupId, slot.claim);
+  return res;
+}
+
+async function sendInvite(env, actor, signupId, fresh, { audit, detail, s, brevoFull, answerCard }) {
+  let l;
+  try { l = await onboardingLinkFor(env, signupId, fresh); } catch (e) {
+    if (e instanceof Refusal) return { status: 400, body: { error: e.message || 'That invite couldn’t be made.' } };
+    throw e;
+  }
+  const url = inviteLink(env.APP_ORIGIN, String(l.token ?? ''));
+  if (!url || !l.email) return { status: 500, body: { error: 'The site’s address isn’t set, so the link can’t be made.' } };
+  const cfg = brevoConfig(env);
+  if (!cfg && !fallbackReady(env)) return { status: 503, body: { error: 'Brevo isn’t connected yet (its keys go in the data service’s settings in the Cloudflare dashboard). Copy the invite link and send it yourself for now.' } };
+  // An invite the person asked for: transactional, so a fallback may take it when Brevo can't (src/email.js).
+  const invite = renderInviteEmail(String(l.firstName ?? ''), url, { v2: s.v2, siteUrl: siteUrl(env), signature: s.signature });
+  const sent = await sendTransactionalEmail(env, { kind: 'onboarding-invite', to: { email: l.email, name: String(l.firstName ?? '') || null },
+    // email_tracking: the invite is email 1 of the onboarding series; its tag lets Brevo's webhook say what happened to it.
+    subject: invite.subject, html: invite.html, text: invite.text, tags: ['newsletter-confirm', ...(s.tracking ? ['series-1'] : [])] }, { skipBrevo: !cfg || brevoFull });
+  if (sent.outcome !== 'sent') {
+    console.error(`onboarding-invite: the invite wasn't sent. ${sent.error}`);
+    return { status: 502, body: { error: 'Brevo didn’t take the email. Try again in a moment, or copy the invite link.' } };
+  }
+  const now = nowIso();
+  const what = audit === 'invite' ? (l.inviteCount > 0 ? 'invite_again' : 'invite') : audit;
+  const [marked] = await env.DB.batch([
+    env.DB.prepare(`update onboarding_signups set status = case when status = 'joined' then status else 'invited' end,
+      invited_at = ?2, invited_by = ?3, invite_count = invite_count + 1, updated_at = ?2 where id = ?1`).bind(signupId, now, actor.id),
+    // Counts against Brevo's daily room, so only an invite Brevo sent.
+    ...(sent.provider === 'brevo' ? [env.DB.prepare('insert into newsletter_daily (day, invites) values (?1, 1) on conflict (day) do update set invites = newsletter_daily.invites + 1').bind(nyToday())] : []),
+    ...(what ? [onboardingAudit(env, actor.id, what, signupId, { fresh: fresh === true, ...detail })] : []),
+  ]);
+  if (!marked.meta.changes) return { status: 500, body: { error: 'The email went out, but the card couldn’t be marked invited.' } };
+  if (sent.provider === 'brevo') s.room -= 1;
+  if (!answerCard) return { status: 200, body: { ok: true } };
+  // B1: the card as the screens may see it, never its token (L1: nor admin_card_v2's columns while it is off).
+  const row = await env.DB.prepare(`select *, ((select enabled from community_modules where id = 'admin_card_v2')
+    * (select enabled from community_modules where id = 'onboarding')) as admin_card_v2_ from onboarding_signups where id = ?1`).bind(signupId).first();
+  return { status: 200, body: { ok: true, signup: cardForScreens(row) } };
+}
+
+/**
+ * The onboarding-invite function, POST /admin/onboarding/invite { signupId, fresh? }: see inviteCard. Answers { ok, signup }
+ * or { error } with the function's own words and statuses.
  */
 async function onboardingInvite({ env, actor, request }) {
   if (!actor.signedIn) return json({ error: 'Sign in first.' }, 401);
@@ -1853,36 +1971,8 @@ async function onboardingInvite({ env, actor, request }) {
   const signupId = String(body?.signupId ?? '');
   if (!UUID.test(signupId)) return json({ error: 'That sign-up can’t be found.' }, 400);
   if (!isSuperAdmin(actor)) return json({ error: 'Only the Super Admin can send invites.' }, 403);
-  const brevoFull = (await brevoRoom(env)) <= 0;
-  if (brevoFull && !fallbackReady(env)) return json({ error: 'Today’s 300 emails through Brevo are used up. Try again tomorrow.' }, 429);
-  let l;
-  try { l = await onboardingLinkFor(env, signupId, body.fresh === true); } catch (e) {
-    if (e instanceof Refusal) return json({ error: e.message || 'That invite couldn’t be made.' }, 400);
-    throw e;
-  }
-  const url = inviteLink(env.APP_ORIGIN, String(l.token ?? ''));
-  if (!url || !l.email) return json({ error: 'The site’s address isn’t set, so the link can’t be made.' }, 500);
-  const cfg = brevoConfig(env);
-  if (!cfg && !fallbackReady(env)) return json({ error: 'Brevo isn’t connected yet (its keys go in the data service’s settings in the Cloudflare dashboard). Copy the invite link and send it yourself for now.' }, 503);
-  // An invite the person asked for: transactional, so a fallback may take it when Brevo can't (src/email.js).
-  const v2 = await emailTemplateV2On(env);
-  const invite = renderInviteEmail(String(l.firstName ?? ''), url, { v2, siteUrl: siteUrl(env), signature: v2 ? await emailSignature(env) : null });
-  const sent = await sendTransactionalEmail(env, { kind: 'onboarding-invite', to: { email: l.email, name: String(l.firstName ?? '') || null },
-    // email_tracking: the invite is email 1 of the onboarding series; its tag lets Brevo's webhook say what happened to it.
-    subject: invite.subject, html: invite.html, text: invite.text, tags: ['newsletter-confirm', ...((await emailTrackingOn(env)) ? ['series-1'] : [])] }, { skipBrevo: !cfg || brevoFull });
-  if (sent.outcome !== 'sent') {
-    console.error(`onboarding-invite: the invite wasn't sent. ${sent.error}`);
-    return json({ error: 'Brevo didn’t take the email. Try again in a moment, or copy the invite link.' }, 502);
-  }
-  const now = nowIso();
-  const [marked] = await env.DB.batch([
-    env.DB.prepare(`update onboarding_signups set status = case when status = 'joined' then status else 'invited' end,
-      invited_at = ?2, invited_by = ?3, invite_count = invite_count + 1, updated_at = ?2 where id = ?1`).bind(signupId, now, actor.id),
-    // Counts against Brevo's daily room, so only an invite Brevo sent.
-    ...(sent.provider === 'brevo' ? [env.DB.prepare('insert into newsletter_daily (day, invites) values (?1, 1) on conflict (day) do update set invites = newsletter_daily.invites + 1').bind(nyToday())] : []),
-  ]);
-  if (!marked.meta.changes) return json({ error: 'The email went out, but the card couldn’t be marked invited.' }, 500);
-  return json({ ok: true, signup: signupRow(await env.DB.prepare('select * from onboarding_signups where id = ?1').bind(signupId).first()) });
+  const r = await inviteCard(env, actor, signupId, body.fresh === true);
+  return json(r.body, r.status);
 }
 
 // _shared/turnstile.ts, for the "onboarding" action.
@@ -2033,7 +2123,9 @@ export const JOBS = {
   // builder-participation: builder.js runParticipationSync, Beta Builder participation points (switch beta_builder_scorecard).
   // account-hibernation: hibernation.js runHibernation, warn then hibernate inactive accounts (switch account_hibernation).
   // email-retention: emailTracking.js runEmailRetention, email events older than 12 months go (switch email_tracking).
-  '0 9 * * *': ['daily-upkeep', 'listing-archive', 'chapter-roles', 'chapter-meetups', 'builder-participation', 'account-hibernation', 'email-retention'],
+  // signup-photos: frontDoorV2.js runSignupPhotoCleanup, the website sign-up photos left in MEDIA's signup/ folder (no card,
+  // or claimed over 30 days ago) go (switch front_door_v2; does nothing while it is off).
+  '0 9 * * *': ['daily-upkeep', 'listing-archive', 'chapter-roles', 'chapter-meetups', 'builder-participation', 'account-hibernation', 'email-retention', 'signup-photos'],
   '37 7 * * *': ['backup-dispatch'],
 };
 /** DAILY_UPKEEP: 'on' (or 'cloudflare', the scheduler's word) runs the daily job from its cron; anything else is off. */
@@ -2061,6 +2153,8 @@ const RUNNERS = {
   'builder-participation': async (env, at) => { const r = await runParticipationSync(env, at); return json(r.body, r.status); },
   // Does nothing while the switch is off; answers counts only.
   'account-hibernation': async (env, at) => { const r = await runHibernation(env, at); return json(r.body, r.status); },
+  // Does nothing while the switch is off; answers counts only.
+  'signup-photos': (env, at) => runSignupPhotoCleanup(env, at),
 };
 
 /**

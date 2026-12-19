@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2015 # "check && pass || fail" is safe here: pass only echoes, so it always succeeds.
 # Tests d1-backup.sh offline: fake `wrangler` and `aws` commands stand in for Cloudflare, with a local folder as
 # the bucket. Nothing leaves the machine and no real credentials are used.
 # Run: bash community-app/scripts/backup/d1-backup.test.sh
@@ -23,22 +24,55 @@ echo "You can also download your export from the following URL manually. This li
 printf 'PRAGMA defer_foreign_keys=TRUE;\nCREATE TABLE members(id TEXT);\nINSERT INTO members VALUES(%s);\n' "'ROWDATA-SENTINEL'" > "$out"
 echo "🌀 Downloaded to $out successfully!"
 EOF
-# Fake aws: maps s3://bucket/key to $FAKE_BUCKET/key for cp, ls and rm --recursive.
+# Fake aws: maps s3://bucket/key to $FAKE_BUCKET/key. Strict like the real CLI (OPS-010): an option the command does
+# not know is a ParamValidation error, exit 252. As with the real CLI, cp and rm accept --only-show-errors and
+# `s3 ls` does not. FAKE_AWS_REJECT lists options to refuse as well, as a newer CLI might.
+# Failure switches: FAKE_AWS_FAIL_UPLOAD=1 (cp into R2 fails), FAKE_AWS_DROP=<file> (cp into R2 of that file "succeeds"
+# but stores nothing), FAKE_AWS_FAIL_LS=1 (every listing fails with an error that names the endpoint).
 cat > "$t/bin/aws" <<'EOF'
 #!/usr/bin/env bash
 echo "$*" >> "$FAKE_LOG/aws.args"
-args=(); for a in "$@"; do case "$a" in --endpoint-url|--only-show-errors|--recursive) ;; https://*) ;; *) args+=("$a");; esac; done
+[ "${1:-}" = --version ] && { echo "aws-cli/2.99.0-fake Python/3.13 Linux/6 exe/x86_64"; exit 0; }
+svc="$1"; shift
+pos=() opts=() bucket="" key=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --endpoint-url|--bucket|--key|--query|--output) opts+=("$1"); [ "$1" = --bucket ] && bucket="$2"; [ "$1" = --key ] && key="$2"; shift 2 ;;
+    --*) opts+=("$1"); shift ;;
+    *) pos+=("$1"); shift ;;
+  esac
+done
+sub="${pos[0]:-}"
+case "$svc $sub" in
+  "s3 cp") allowed=" --endpoint-url --only-show-errors " ;;
+  "s3 ls") allowed=" --endpoint-url " ;;
+  "s3 rm") allowed=" --endpoint-url --only-show-errors --recursive " ;;
+  "s3api head-object") allowed=" --endpoint-url --bucket --key --query --output " ;;
+  *) echo "aws: [ERROR]: argument operation: Invalid choice: $svc $sub" >&2; exit 252 ;;
+esac
+for o in "${opts[@]}"; do
+  if [[ "$allowed" != *" $o "* ]] || [[ " ${FAKE_AWS_REJECT:-} " == *" $o "* ]]; then
+    echo "" >&2; echo "aws: [ERROR]: An error occurred (ParamValidation): Unknown options: $o" >&2; exit 252
+  fi
+done
 loc() { local p="${1#s3://}"; echo "$FAKE_BUCKET/${p#*/}"; }
-case "${args[1]}" in
-  cp) src="${args[2]}"; dst="${args[3]}"
-      [[ "$src" == s3://* ]] && src="$(loc "$src")"
-      [[ "$dst" == s3://* ]] && { dst="$(loc "$dst")"; mkdir -p "$(dirname "$dst")"; }
-      cp "$src" "$dst" ;;
-  ls) d="$(loc "${args[2]}")"; [ -d "$d" ] || exit 1
+case "$svc $sub" in
+  "s3 cp") src="${pos[1]}"; dst="${pos[2]}"
+      if [[ "$dst" == s3://* ]]; then
+        [ "${FAKE_AWS_FAIL_UPLOAD:-0}" = 1 ] && { echo "upload failed: $src to $dst An error occurred (AccessDenied) when calling the PutObject operation: Access Denied" >&2; exit 1; }
+        [ -n "${FAKE_AWS_DROP:-}" ] && [ "$(basename "$dst")" = "$FAKE_AWS_DROP" ] && { echo "upload: $src to $dst"; exit 0; }
+        dst="$(loc "$dst")"; mkdir -p "$(dirname "$dst")"
+      fi
+      [[ "$src" == s3://* ]] && { src="$(loc "$src")"; [ -f "$src" ] || { echo "fatal error: An error occurred (404) when calling the HeadObject operation: Key not found" >&2; exit 1; }; }
+      cp "$src" "$dst"; echo "upload: done" ;;
+  "s3 ls") [ "${FAKE_AWS_FAIL_LS:-0}" = 1 ] && { echo "Could not connect to the endpoint URL: \"https://acct.r2.cloudflarestorage.com/ifc-db-backups?list-type=2\"" >&2; exit 255; }
+      d="$(loc "${pos[1]}")"; [ -d "$d" ] || exit 1
       for e in "$d"/*/; do [ -d "$e" ] && echo "                           PRE $(basename "$e")/"; done
-      for e in "$d"/*; do [ -f "$e" ] && echo "2026-12-13 07:40:00        123 $(basename "$e")"; done; true ;;
-  rm) rm -rf "$(loc "${args[2]}")" ;;
-  *) exit 9 ;;
+      for e in "$d"/*; do [ -f "$e" ] && echo "2026-12-13 07:40:00 $(stat -c %s "$e") $(basename "$e")"; done; true ;;
+  "s3 rm") rm -rf "$(loc "${pos[1]}")" ;;
+  "s3api head-object") f="$FAKE_BUCKET/$key"
+      [ -f "$f" ] || { echo "" >&2; echo "An error occurred (404) when calling the HeadObject operation: Not Found" >&2; exit 254; }
+      stat -c %s "$f" ;;
 esac
 EOF
 chmod +x "$t/bin/wrangler" "$t/bin/aws"
@@ -71,7 +105,7 @@ no_leaks dry && pass "dry run prints no data, secrets or links" || fail "dry run
 # 2. Real run against the fake bucket.
 run real
 [ "$(cat "$t/real.rc")" = 0 ] && pass "backup succeeds" || { fail "backup succeeds"; cat "$t/real.out"; }
-new="$(ls -d "$t"/bucket/d1-staging/ifc-community-staging-"$(date -u +%Y-%m-%d)"T*Z 2>/dev/null | head -1)"
+new="$(ls -d "$t"/bucket/d1-staging/ifc-community-staging-"$(date -u +%Y-%m-%d)"T*Z 2>/dev/null | head -1 || true)"
 [ -n "$new" ] && (cd "$new" && sha256sum -c SHA256SUMS --quiet) && pass "upload has a valid checksum" || fail "upload has a valid checksum"
 [ -n "$new" ] && gzip -t "$new/ifc-community-staging.sql.gz" && pass "upload is gzip" || fail "upload is gzip"
 [ ! -e "$t/bucket/d1-staging/ifc-community-staging-${old}T0737Z" ] && pass "old copy pruned" || fail "old copy pruned"
@@ -103,7 +137,7 @@ oldp="$t/bucket/d1-prod/ifc-community-prod-${old}T0737Z"; recentp="$t/bucket/d1-
 mkdir -p "$oldp" "$recentp"; touch "$oldp/x"
 stag_before="$(find "$t/bucket/d1-staging" -mindepth 1 -maxdepth 1 | sort)"
 run prod D1_DATABASE=ifc-community-prod
-newp="$(ls -d "$t"/bucket/d1-prod/ifc-community-prod-"$(date -u +%Y-%m-%d)"T*Z 2>/dev/null | head -1)"
+newp="$(ls -d "$t"/bucket/d1-prod/ifc-community-prod-"$(date -u +%Y-%m-%d)"T*Z 2>/dev/null | head -1 || true)"
 [ "$(cat "$t/prod.rc")" = 0 ] && [ -n "$newp" ] && (cd "$newp" && sha256sum -c SHA256SUMS --quiet) && pass "production backup lands in d1-prod/ with a valid checksum" || { fail "production backup lands in d1-prod/ with a valid checksum"; cat "$t/prod.out"; }
 [ ! -e "$oldp" ] && [ -e "$recentp" ] && pass "production pruning keeps 14 days in d1-prod/" || fail "production pruning keeps 14 days in d1-prod/"
 [ "$(find "$t/bucket/d1-staging" -mindepth 1 -maxdepth 1 | sort)" = "$stag_before" ] && pass "a production run leaves d1-staging/ untouched" || fail "a production run leaves d1-staging/ untouched"
@@ -125,6 +159,41 @@ for d in "$t"/bucket/d1-prod/ifc-community-prod-"$(date -u +%Y-%m-%d)"T*Z; do rm
 run partialprod D1_DATABASE=ifc-community-prod
 [ "$(cat "$t/partialprod.rc")" = 0 ] && grep -q -- "d1 export ifc-community-prod" "$t/log-partialprod/wrangler.args" && pass "an incomplete copy of today does not count" || { fail "an incomplete copy of today does not count"; cat "$t/partialprod.out"; }
 no_leaks again && no_leaks forced && pass "skip and forced runs print no data, secrets or links" || fail "skip and forced runs print no data, secrets or links"
+
+# 6. OPS-010: every aws or wrangler failure fails the run, and "Done: saved" only follows a verified copy.
+grep -q '^aws CLI: aws-cli/' "$t/real.out" && pass "the aws CLI version is printed" || fail "the aws CLI version is printed"
+! grep -q -- '--only-show-errors' "$t/log-real/aws.args" && pass "no aws command gets --only-show-errors" || fail "no aws command gets --only-show-errors"
+grep -q '^s3api .*head-object .*--key d1-staging/ifc-community-staging-.*/SHA256SUMS' "$t/log-real/aws.args" \
+  && grep -q '^s3api .*head-object .*--key d1-staging/ifc-community-staging-.*/ifc-community-staging.sql.gz' "$t/log-real/aws.args" \
+  && grep -q '^Verified in R2: ' "$t/real.out" && pass "both objects are checked with head-object" || fail "both objects are checked with head-object"
+notdone() { [ "$(cat "$t/$1.rc")" != 0 ] && ! grep -q 'Done: saved' "$t/$1.out"; }
+run newcli FORCE=1 FAKE_AWS_REJECT=--only-show-errors
+[ "$(cat "$t/newcli.rc")" = 0 ] && grep -q 'Done: saved' "$t/newcli.out" && pass "works with an aws CLI that rejects --only-show-errors everywhere" || { fail "works with an aws CLI that rejects --only-show-errors everywhere"; cat "$t/newcli.out"; }
+run rejectls FAKE_AWS_REJECT=--endpoint-url
+notdone rejectls && grep -q 'Unknown options: --endpoint-url' "$t/rejectls.out" && [ ! -e "$t/log-rejectls/wrangler.args" ] \
+  && pass "an option aws rejects fails the run before exporting" || { fail "an option aws rejects fails the run before exporting"; cat "$t/rejectls.out"; }
+run rejectcp FORCE=1 FAKE_AWS_REJECT=--endpoint-url
+notdone rejectcp && grep -q 'Unknown options' "$t/rejectcp.out" && pass "an option aws rejects on upload fails the run, no Done" || { fail "an option aws rejects on upload fails the run, no Done"; cat "$t/rejectcp.out"; }
+run upfail FORCE=1 FAKE_AWS_FAIL_UPLOAD=1
+notdone upfail && grep -q '::error::Copy .* failed' "$t/upfail.out" && ! grep -q -E '^(4|5)\. ' "$t/upfail.out" \
+  && pass "a failed upload fails the run and never prints Done" || { fail "a failed upload fails the run and never prints Done"; cat "$t/upfail.out"; }
+for f in SHA256SUMS ifc-community-staging.sql.gz; do
+  mkdir -p "$t/drop-$f"  # own bucket: an earlier run in the same minute would have left a folder with the same name
+  run "drop-$f" FORCE=1 FAKE_AWS_DROP="$f" FAKE_BUCKET="$t/drop-$f"
+  notdone "drop-$f" && grep -q "::error::d1-staging/ifc-community-staging-.*/$f is missing from R2 after the upload" "$t/drop-$f.out" \
+    && ! grep -q -E '^ s3 rm|^s3 rm' "$t/log-drop-$f/aws.args" \
+    && pass "verification catches a missing $f (upload said ok, nothing stored)" || { fail "verification catches a missing $f"; cat "$t/drop-$f.out"; }
+done
+run lsfail FAKE_AWS_FAIL_LS=1
+notdone lsfail && [ ! -e "$t/log-lsfail/wrangler.args" ] && grep -q '::error::Listing .* failed' "$t/lsfail.out" \
+  && pass "a failed listing stops the run before exporting" || { fail "a failed listing stops the run before exporting"; cat "$t/lsfail.out"; }
+run prunefail FORCE=1 FAKE_AWS_FAIL_LS=1
+notdone prunefail && grep -q '^Verified in R2' "$t/prunefail.out" && grep -q '::error::Listing .* failed' "$t/prunefail.out" \
+  && pass "a failed prune listing fails the run (was ignored before)" || { fail "a failed prune listing fails the run"; cat "$t/prunefail.out"; }
+no_leaks lsfail && no_leaks prunefail && no_leaks upfail && pass "aws errors are shown without the endpoint or secrets" || fail "aws errors are shown without the endpoint or secrets"
+mkdir -p "$t/empty"
+run firstrun D1_DATABASE=ifc-community-prod FAKE_BUCKET="$t/empty"
+[ "$(cat "$t/firstrun.rc")" = 0 ] && grep -q 'Done: saved d1-prod/' "$t/firstrun.out" && pass "a first run into an empty folder succeeds (empty listing is not an error)" || { fail "a first run into an empty folder succeeds"; cat "$t/firstrun.out"; }
 
 echo
 [ "$fails" = 0 ] && echo "All d1-backup tests passed" || { echo "$fails d1-backup test(s) failed"; exit 1; }

@@ -5,6 +5,7 @@
 // There are no passwords on Cloudflare: members sign in with an emailed code, Google or Facebook, so an invited member
 // simply signs in with the address the Super Admin gave, and "send a reset link" is refused plainly.
 import { teenSwitchRefusal } from './teen.js';
+import { SEEDED_OFF } from '../moduleGate.js';
 import { MODULE_CATALOG } from '../moduleCatalog.js';
 import { anyone, superAdmin } from '../policies.js';
 import { serviceModuleReady } from './services.js';
@@ -136,15 +137,18 @@ async function setCommunityModule({ env, actor, params, request }) {
     const id = params.id;
     if (!/^[a-z][a-z0-9_]{1,59}$/.test(id)) refuse('Unknown module.');
     const row = await env.DB.prepare('select enabled from community_modules where id = ?1').bind(id).first();
-    // A missing row reads as on (private.module_on), except Demo content, which reads as off (private.demo_on).
-    const was = row ? row.enabled === 1 : id !== 'demo_content';
+    // A missing row reads as on (private.module_on), except Demo content, which reads as off (private.demo_on), and a
+    // switch seeded off by a migration (moduleGate.js SEEDED_OFF), whose routes stay closed until its row exists. So
+    // turning one of those on with no row is a real change: it is audited, and the teen interlock below sees it.
+    const was = row ? row.enabled === 1 : !(id === 'demo_content' || SEEDED_OFF.has(id));
     const next = Boolean(on);
     // guard_service_module: a free service is switched on only with its keys saved (a missing row counts as off here).
     // On Cloudflare the keys are the data service's own secrets, set in the Cloudflare dashboard (services.js).
     if (next && row?.enabled !== 1 && SERVICE_MODULE_KEYS[id] && !serviceModuleReady(env, id)) refuse(SERVICE_MODULE_NEEDS[id]);
     // Teen membership interlock (modules/teen.js): teen_membership stays off until its safety modules and checks exist,
-    // and none of them may be turned off while teen accounts exist.
-    if (next !== was) {
+    // and none of them may be turned off while teen accounts exist. Every request to turn teen_membership on is checked,
+    // even when it reads as no change (a row already on, or no row), so a save can never skip the check.
+    if (next !== was || (next && id === 'teen_membership')) {
       const teenNo = await teenSwitchRefusal(env, id, next);
       if (teenNo) refuse(teenNo);
     }

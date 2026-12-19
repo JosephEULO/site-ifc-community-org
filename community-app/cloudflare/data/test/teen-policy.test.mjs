@@ -156,6 +156,42 @@ test('interlock: while a teen account exists, the safety switches cannot be turn
   await setRow('polls', true);
 });
 
+test('interlock: no switch row (before migration 0070) or a row already on cannot skip the check', async () => {
+  const lines = async (summary) => (await w.db.prepare("select count(*) as n from audit_log where area = 'module' and summary = ?1").bind(summary).first()).n;
+  // A missing row reads as off for a seeded switch, so "on" is a change: refused, and no row is written.
+  await w.db.prepare("delete from community_modules where id = 'teen_membership'").run();
+  const res = await put(boss, '/admin/modules/teen_membership', { on: true });
+  assert.equal(res.status, 400);
+  assert.match(res.body.errors.join(' '), /can't be turned on yet/);
+  assert.equal(await enabled('teen_membership'), undefined, 'no row written');
+  assert.equal(await lines('Turned on teen_membership'), 0);
+  // A row already on (set outside Admin) is checked again on every "on" save, not waved through as no change.
+  await setRow('teen_membership', true);
+  const again = await put(boss, '/admin/modules/teen_membership', { on: true });
+  assert.equal(again.status, 400);
+  assert.match(again.body.errors.join(' '), /can't be turned on yet/);
+  await setRow('teen_membership', false);
+});
+
+test('a seeded-off switch with no row: turning it on is a change and gets its audit line', async () => {
+  const lines = async (summary) => (await w.db.prepare("select count(*) as n from audit_log where area = 'module' and summary = ?1").bind(summary).first()).n;
+  await w.db.prepare("delete from community_modules where id = 'link_hints'").run();
+  // Off from no row is no change (the gate already reads it as off): saved, nothing audited.
+  assert.equal((await put(boss, '/admin/modules/link_hints', { on: false })).status, 200);
+  assert.equal(await enabled('link_hints'), 0);
+  assert.equal(await lines('Turned off link_hints'), 0);
+  await w.db.prepare("delete from community_modules where id = 'link_hints'").run();
+  const before = await lines('Turned on link_hints');
+  assert.equal((await put(boss, '/admin/modules/link_hints', { on: true })).status, 200);
+  assert.equal(await enabled('link_hints'), 1);
+  assert.equal(await lines('Turned on link_hints'), before + 1);
+  const line = await w.db.prepare("select actor_id, before, after from audit_log where area = 'module' and summary = 'Turned on link_hints' order by created_at desc limit 1").first();
+  assert.equal(line.actor_id, boss.id);
+  assert.deepEqual(JSON.parse(line.before), { module: 'link_hints', on: false });
+  assert.deepEqual(JSON.parse(line.after), { module: 'link_hints', on: true });
+  await setRow('link_hints', false);
+});
+
 test('on (forced in the database for the test): /teen/me answers the band, never the birth date', async () => {
   await setRow('teen_membership', true);
   const kid = await person();

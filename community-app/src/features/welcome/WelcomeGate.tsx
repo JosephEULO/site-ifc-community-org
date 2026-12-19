@@ -1,10 +1,10 @@
 /**
  * The welcome gate around every page (in the app shell, inside the chapter-site gate). While the Code of Conduct is on,
- * a signed-in member who hasn't agreed to its current version is sent to read it and agree before anything else
- * (/welcome/code-of-conduct, coming back to the page they asked for afterwards). A few pages stay open: the agreement,
- * the Code and the policies, sign-in pages, Settings and Help (pathSkipsConduct). Signed-out visitors and the switch
- * being off change nothing. While the answer is loading, a quiet placeholder shows instead of the page, so nothing of
- * the community is seen first.
+ * a signed-in member who hasn't agreed to its current version sees the Kindness Code card as a pop-up over the page they
+ * asked for (KindnessGate, KC-001), until they tick the box and agree; then that page shows, with no detour. A few pages
+ * stay open: the agreement page, the Code and the policies, sign-in pages, Settings and Help (pathSkipsConduct).
+ * Signed-out visitors and the switch being off change nothing (no request either). While the answer is loading, and
+ * behind the pop-up, a quiet placeholder shows instead of the page, so nothing of the community is seen first.
  *
  * Then Required profile (profile_required): a member missing a photo, name and place, roles or bio is sent to /welcome
  * at the first missing step. The profile editor and /welcome stay open (pathSkipsProfile). The check reads the
@@ -12,6 +12,7 @@
  */
 import { useQuery } from '@tanstack/react-query';
 import { Navigate, useLocation } from 'react-router';
+import { KindnessGate } from '@/features/conduct/KindnessGate';
 import { modulesReady } from '@/core/api';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
@@ -31,7 +32,7 @@ export function WelcomeGate({ children }: { children: React.ReactNode }) {
   const { t } = useT('conduct');
   const { viewer } = useViewer();
   useSession((s) => s.storeVersion); // re-reads the switches when they change
-  const { pathname, search } = useLocation();
+  const { pathname } = useLocation();
   const memberId = viewer.member?.id ?? null;
   const applies = Boolean(memberId) && modulesReady() && conductOn() && !pathSkipsConduct(pathname);
   const { data, isPending } = useQuery({ queryKey: conductStatusKey(memberId), queryFn: () => getConductStatus(viewer), enabled: applies });
@@ -46,8 +47,6 @@ export function WelcomeGate({ children }: { children: React.ReactNode }) {
       </div>
     );
   }
-  if (data && data.on && !data.agreed) {
-    return <Navigate to={`${AGREE_PATH}?next=${encodeURIComponent(pathname + search)}`} replace />;
-  }
+  if (data && data.on && !data.agreed) return <KindnessGate />;
   return toProfile ?? <>{children}</>;
 }

@@ -3,7 +3,9 @@
   The "Version:" line below is what every member agrees to. Change it (1 -> 2) whenever the wording changes and every
   member is asked to read and agree again the next time they sign in. Keep it in step with CONDUCT_VERSION in
   cloudflare/data/src/modules/conduct.js (a test checks the two match).
-  Status: approved by the owner on Dec 18, 2026 ("Yes, I approve the Kindness Code").
+  Status: approved by the owner on Dec 18, 2026 ("Yes, I approve the Kindness Code"). The full Code stays at version 1
+  (owner, 2026-12-19). The Kindness Code card adds "Begin and end every interaction with kindness" and "Don't treat anyone
+  with rudeness or contempt" as card-only wording, approved by the owner on 2026-12-19; they are not part of this text.
 -->
 # The Collective Kindness Code
 

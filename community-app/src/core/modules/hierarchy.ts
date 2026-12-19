@@ -55,6 +55,7 @@ export const HIERARCHY: Record<CommunityModuleId, Entry> = {
   invite_only_join: f('onboarding'),
   front_door_v2: f('onboarding'),
   email_tracking: f('onboarding'),
+  admin_card_v2: f('onboarding'),
   collective_plus: m(),
   teen_membership: m(), teen_jurisdiction_rules: f('teen_membership'),
   feature_suggestions: m(),

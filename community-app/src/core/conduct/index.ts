@@ -1,7 +1,7 @@
 /**
  * The Community Code of Conduct (switch code_of_conduct, off to start; owner, Dec 2026). While it's on, every signed-in
- * member, new or existing, who hasn't agreed to the current version is sent to /welcome/code-of-conduct to read it, tick
- * "I've read the Code of Conduct and agree to follow it" and press Agree before using the community (ConductGate). The
+ * member, new or existing, who hasn't agreed to the current version sees the Kindness Code card as a pop-up (KindnessGate,
+ * KC-001), ticks "I've read The Collective Kindness Code and agree to follow it" and presses Agree before using the community. The
  * text is one file, src/legal/code-of-conduct.md: swap it to change the wording, and change its "Version:" line to ask
  * everyone again (the data service's CONDUCT_VERSION must match; a test checks). The Super Admin sees counts only: how
  * many agreed to each version, and the welcome funnel. The preview uses ./mockConduct.ts.
@@ -15,7 +15,7 @@ import * as mock from './mockConduct';
 import * as live from './supabaseConduct';
 
 export type { ConductStatus, WelcomeFunnel } from './mockConduct';
-export { resetDemoConduct } from './mockConduct';
+export { resetDemoConduct, seedDemoConduct } from './mockConduct';
 
 /** The text members read, and the version they agree to (from the file's "Version:" line). */
 export const CONDUCT = { source: conductSource, version: versionOf(conductSource) } as const;
