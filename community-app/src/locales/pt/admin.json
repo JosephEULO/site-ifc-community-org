@@ -333,6 +333,8 @@
       "staff": "Equipe e site",
       "signin": "Acesso e segurança",
       "outreach": "Divulgação e análise",
+      "production": "Produção",
+      "learning": "Aprendizado",
       "more": "Mais"
     },
     "perRoomGroups": "Quais interruptores mostrar",
@@ -802,6 +804,14 @@
     "group_outreach": {
       "label": "Grupo: Divulgação e análise",
       "description": "O grupo Divulgação e análise inteiro. Desativado, oculta suas páginas e recursos no app; cada interruptor mantém sua própria configuração."
+    },
+    "group_production": {
+      "label": "Grupo: Produção",
+      "description": "Todo o grupo Produção: as ferramentas de produção feitas como módulos do kit (locações, equipamento, disponibilidade, reservas, leituras de roteiro e afins). Vazio até elas chegarem. Desligado, ele as esconde no app; cada chave mantém sua configuração. Começa desligada, como toda chave nova, e só conta com o Menu agrupado ligado; seus módulos também começam desligados."
+    },
+    "group_learning": {
+      "label": "Grupo: Aprendizado",
+      "description": "Todo o grupo Aprendizado: os recursos de aprendizado feitos como módulos do kit (masterclasses, trilhas de aprendizado, mentoria). Vazio até eles chegarem. Desligado, ele os esconde no app; cada chave mantém sua configuração. Começa desligada, como toda chave nova, e só conta com o Menu agrupado ligado; seus módulos também começam desligados."
     },
     "project_details": {
       "label": "Detalhes e mídia do projeto",

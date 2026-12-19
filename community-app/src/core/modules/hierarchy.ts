@@ -12,7 +12,8 @@
  * The `Record<CommunityModuleId, …>` type makes a new switch without a level a type error; catalog.sync.test.ts checks
  * that every parent exists.
  */
-import type { CommunityModuleId } from '../api/adminStore';
+import type { CommunityModuleId, KitModuleId } from '../api/adminStore';
+import { KIT_MANIFESTS } from './kit';
 
 export type ModuleLevel = 'core' | 'module' | 'feature' | 'connector' | 'app' | 'lab';
 export const LEVELS: readonly ModuleLevel[] = ['core', 'module', 'feature', 'connector', 'app', 'lab'];
@@ -84,6 +85,9 @@ export const HIERARCHY: Record<CommunityModuleId, Entry> = {
   // Lab: experiments and new looks
   grouped_menu: l(), lab_page_look: l(), admin_overview_look: l(), mobile_layout_v2: l(), email_template_v2: l(), film_icons: l(), logo_hover: l(),
   cinematic_event_page: l('events'), event_cards: l('events'), events_one_line_filters: l('events'), guest_preview: l(),
+  group_production: f('grouped_menu'), group_learning: f('grouped_menu'),
+  // Kit modules (modules/<id>/module.json): a module, or a feature under its parent.
+  ...(Object.fromEntries(KIT_MANIFESTS.map((k) => [k.id, k.kind === 'feature' ? f(k.parent as CommunityModuleId | CoreAreaId) : m()])) as Record<KitModuleId, Entry>),
 };
 
 /**

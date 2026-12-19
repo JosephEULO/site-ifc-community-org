@@ -10,6 +10,10 @@ import { ProfilePage } from '@/features/profiles/ProfilePage';
 import { NotFound } from '@/features/misc/NotFound';
 import { RouteError } from '@/features/misc/RouteError';
 import { ModuleGate } from '@/features/misc/ModuleGate';
+import { KitScreen } from '@/features/misc/KitScreen';
+import { kitManifest } from '@/core/modules/kit';
+import { MODULE_UI } from '@/core/modules/moduleUi.generated';
+import type { CommunityModuleId } from '@/core/api/adminStore';
 import { ByLayout } from './studio/ByLayout';
 import { ChapterJoinRedirect, ChapterSiteProvider, useChapterSite } from '@/features/chapters/ChapterSite';
 const StudioHome = lazy(() => import('@/features/studio/pages/StudioHome').then((m) => ({ default: m.StudioHome })));
@@ -210,6 +214,10 @@ export const routes: RouteObject[] = [
       { path: 'fiscal-sponsorship', element: <FiscalPage /> },
       { path: 'fiscal-sponsorship/apply', element: <FiscalApplyPage /> },
       { path: 'fiscal-sponsorship/:slug', element: <FiscalProjectPage /> },
+      // Kit modules' pages (modules/<id>/ui, KIT-001), each behind its switch and member level.
+      ...MODULE_UI.flatMap(({ id, ui }) => ui.routes.map((r) => ({
+        path: r.path, element: <ModuleGate id={id as CommunityModuleId} label={kitManifest(id)?.label}><KitScreen id={id} screen={r.screen} /></ModuleGate>,
+      }))),
       { path: '*', element: <NotFound /> },
     ] }],
   },

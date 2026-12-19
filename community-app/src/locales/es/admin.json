@@ -333,6 +333,8 @@
       "staff": "Equipo y sitio",
       "signin": "Acceso y seguridad",
       "outreach": "Difusión y analítica",
+      "production": "Producción",
+      "learning": "Aprendizaje",
       "more": "Más"
     },
     "perRoomGroups": "Qué interruptores mostrar",
@@ -802,6 +804,14 @@
     "group_outreach": {
       "label": "Grupo: Difusión y analítica",
       "description": "Todo el grupo Difusión y analítica. Desactivado oculta sus páginas y funciones en la app; cada interruptor conserva su propio ajuste."
+    },
+    "group_production": {
+      "label": "Grupo: Producción",
+      "description": "Todo el grupo Producción: las herramientas de producción hechas como módulos del kit (locaciones, equipo, disponibilidad, reservas, lecturas de guion y similares). Vacío hasta que lleguen. Apagado las oculta en la app; cada interruptor conserva su ajuste. Empieza apagado, como todo interruptor nuevo, y solo cuenta con el Menú agrupado encendido; sus módulos también empiezan apagados."
+    },
+    "group_learning": {
+      "label": "Grupo: Aprendizaje",
+      "description": "Todo el grupo Aprendizaje: las funciones de aprendizaje hechas como módulos del kit (clases magistrales, rutas de aprendizaje, mentorías). Vacío hasta que lleguen. Apagado las oculta en la app; cada interruptor conserva su ajuste. Empieza apagado, como todo interruptor nuevo, y solo cuenta con el Menú agrupado encendido; sus módulos también empiezan apagados."
     },
     "project_details": {
       "label": "Detalles y medios del proyecto",

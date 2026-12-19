@@ -32,7 +32,7 @@ function splitSql(sql) {
 
 const sentEmails = [];
 const mf = new Miniflare({
-  modules: true, scriptPath: root + 'src/index.js', modulesRoot: root,
+  modules: true, scriptPath: root + 'src/index.js', modulesRoot: new URL('../../../', import.meta.url).pathname, // community-app/: kit modules sit outside cloudflare/data
   modulesRules: [{ type: 'ESModule', include: ['**/*.js'] }],
   compatibilityDate: '2026-08-01', d1Databases: { DB: 'rehearsal-db-' + Date.now() },
   durableObjects: { PRESENCE: 'PresenceRoom' },

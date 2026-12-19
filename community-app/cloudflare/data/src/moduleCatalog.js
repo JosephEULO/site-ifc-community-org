@@ -49,6 +49,14 @@ export const MODULE_CATALOG = Object.freeze({
     {
       "id": "outreach",
       "label": "Outreach & analytics"
+    },
+    {
+      "id": "production",
+      "label": "Production"
+    },
+    {
+      "id": "learning",
+      "label": "Learning"
     }
   ],
   "core": [
@@ -1413,6 +1421,30 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": false,
       "level": "feature",
       "code": "F-GROUP-OUTREACH",
+      "parent": "grouped_menu",
+      "gate": null
+    },
+    {
+      "id": "group_production",
+      "label": "Group: Production",
+      "description": "The whole Production group: the production tools built as kit modules (locations, gear, availability, booking, table reads and the like). Empty until they arrive. Off hides them in the app; each keeps its own setting. It starts off, like every new switch, and only matters while Grouped menu is on; its modules start off too.",
+      "group": "group_switches",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-GROUP-PRODUCTION",
+      "parent": "grouped_menu",
+      "gate": null
+    },
+    {
+      "id": "group_learning",
+      "label": "Group: Learning",
+      "description": "The whole Learning group: the learning features built as kit modules (masterclasses, learning paths, mentorship). Empty until they arrive. Off hides them in the app; each keeps its own setting. It starts off, like every new switch, and only matters while Grouped menu is on; its modules start off too.",
+      "group": "group_switches",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-GROUP-LEARNING",
       "parent": "grouped_menu",
       "gate": null
     },

@@ -34,6 +34,58 @@ Switches are stored in the D1 table `community_modules (id, enabled)`. `GET /mod
 
 A code is the level letter plus the id, for example `M-ROUGH-CUTS`, `F-CHAT-PHOTOS`, `C-TURNSTILE`.
 
+## Building a new module with the kit (KIT-001, Dec 18, 2026)
+
+Every module in the ecosystem plan is built in its own folder, `community-app/modules/<id>/`, with its own build files, by
+its own engineer, and plugs in without editing the shared files above. The kit does the registering for it.
+
+```
+pnpm new:module <id> --label "Name" [--kind feature --parent <switch>] [--group production|learning|...]
+pnpm gen:modules        # adds it to both Super Admin areas, mounts its routes and pages, copies its migrations
+pnpm check:modules      # the kit's checker (also the first step of pnpm build)
+```
+
+| In `modules/<id>/` | What it is |
+|---|---|
+| `module.json` | The manifest: id, kind (module or feature), parent, group, label, description, `defaultOn: false`, `level` (who can use it), `migrations.block`, `tables`. Schema: `src/core/modules/manifest.schema.json`. |
+| `MODULE.md` | What it is, its switch and level, how it is built, what happens while it is off. |
+| `ui/` | Its pages. `ui/index.ts` lists them; the app mounts each behind the switch (ModuleGate) and the level (KitScreen). |
+| `client/` | Its calls to the data service. |
+| `worker/routes.js` | Its data-service routes, mounted automatically. Each still names its module and policy. Paths start `/m/<id-with-dashes>/`. |
+| `migrations/` | Its own tables only, numbered inside its block in `modules/MIGRATION-BLOCKS.md` (append-only; new modules start at 0100). |
+| `i18n/{en,es,fr,pt}.json` | Its words (namespace `mod_<id>`); `module.label` and `module.description` are its switch's words in Admin › Modules. |
+| `tests/unit`, `tests/ui` | Vitest, run as the project `<id>` (found automatically: `pnpm test --project <id>`). |
+| `tests/worker`, `tests/e2e` | The real Worker (Miniflare), run by the data Worker's `npm test`. Add each file to `cloudflare/data/package.json` `scripts.test` (an explicit list); `pnpm check:modules` fails while one is missing. |
+| `package.json`, `tsconfig.json`, `vitest.config.ts` | The module's own build files. |
+
+**What the kit enforces** (`pnpm check:modules`, so `pnpm build` fails):
+
+- the switch starts off (`defaultOn: false`; on the data service a kit switch with **no row reads off**, and with no row the module answers 404 to everyone, the Super Admin and moderators too, since its tables may not exist yet; the team gets through once the row exists) and has a level rule;
+- the parent exists (a module, a core area or another kit module, never a feature);
+- it is in both Super Admin areas: Admin › Modules (`src/core/modules/manifests.generated.ts`) and the Super Admin site's catalog (`cloudflare/data/src/moduleCatalog.js`), with its words in all four languages;
+- its migrations are inside its reserved block, no number is used twice anywhere, and no migration touches a table outside the module's own `tables`;
+- no deep imports: a module uses the app only through `src/core/public.ts` (`@/core/public`) and the data service only through `cloudflare/data/src/public.js`. Outside `modules/`, only the generated wiring may import a module.
+
+**Member levels.** `level` uses the Collective+ names: `community`, `emerging`, `talent`, `creator`, `studio` (stored as
+`community`, `storyteller`, `talent`, `filmmaker`, `studio`), as `{ "min": "talent" }` or `{ "pick": ["talent", "creator"] }`,
+with `"below": "locked"` (default) or `"view"`. On the data service, `requireLevel(env, actor, '<id>')` checks the switch
+and then the level in force (the owner's setting in `module_access`, else `module.json`'s), through the same rule as every
+existing module (`collectivePlus.js` `ruleAllows`: the ladder while `collective_plus` is off, separate options while it is
+on). In the app, `useLevel(rule)` gives the same answer for the screen.
+
+**Menu groups.** Production and Learning are the groups for the new modules (both empty). Unlike the older group switches,
+`group_production` and `group_learning` start **off** (R-001): migration `0065_group_switches_off.sql` seeds their rows off,
+and they are in `MODULES_OFF_BY_DEFAULT` and the Worker's `SEEDED_OFF`. Both keep a toggle in Admin › Modules and in the Super
+Admin catalog. While Grouped menu is on, a module counts as off while its group's switch is off, so turning on a Production or
+Learning module while Grouped menu is on also needs its group switched on.
+
+**Samples.** `modules/_example_hello/` is a test-only sample made with the kit: one route, one page, one migration in the
+test-only block 9900–9909 and all four kinds of test. A sample (`"sample": true`, folder starting with `_`) is a switch only
+while the tests run, is never in the shipped catalog, its page is never mounted, and its routes answer only when the Worker
+has `KIT_SAMPLES = "on"` (only the tests set it).
+
+The steps below are for switches added to the existing site code; new modules use the kit.
+
 ## Adding a module
 
 1. **Pick the id, level and parent.** The parent is a module or a core area (`core_*`).

@@ -1,0 +1,12 @@
+{
+  "module": {
+    "label": "Example hello",
+    "description": "Test-only sample made with the module kit. Members never see it."
+  },
+  "screen": {
+    "title": "Hello from the module kit",
+    "intro": "A sample page: the greeting below comes from this module’s own table.",
+    "loading": "Loading the greeting…",
+    "failed": "The greeting couldn’t be loaded."
+  }
+}
