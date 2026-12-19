@@ -216,7 +216,7 @@ test('My auditions: off reads empty; on lists only my own, with tape link, stage
   await setModule('audition_tracker', false);
 });
 
-test('before migration 0080: no rows and no tables, every audition route answers without a 500', async () => {
+test('before migration 0080: no rows and no tables, every audition route is 404 module_off (SEEDED_OFF) and casting still works, never a 500', async () => {
   await allOn(false);
   const id = (await post(fil, '/casting-calls/save', { call: null, d: call() })).body;
   const ids = [...SWITCHES, 'audition_tracker'];
@@ -225,19 +225,22 @@ test('before migration 0080: no rows and no tables, every audition route answers
   for (const t of ['casting_call_extras', 'application_tapes', 'audition_reviews']) await w.db.prepare(`alter table ${t} rename to ${t}_hidden`).run();
   try {
     const tal5 = await person({ name: 'Pia Talent', tier: 'talent' });
-    const a = await get(tal, `/casting-calls/${id}/audition`);
-    assert.equal(a.status, 200);
-    assert.equal(a.body.takesTapes, false);
-    assert.equal((await post(fil, `/casting-calls/${id}/audition`, { rules: 'x' })).status, 200);
+    // Casting itself: the list, the call and applying all work.
+    assert.equal((await get(tal5, '/casting-calls')).status, 200);
+    assert.equal((await get(tal5, `/casting-calls/${id}`)).status, 200);
     const app = await post(tal5, '/applications', { call: id, role: 'r1', message: 'Before the update.', link: tape });
-    assert.equal(app.status, 200);
+    assert.equal(app.status, 200, JSON.stringify(app.body));
     assert.equal(typeof app.body, 'string');
-    for (const path of [`/casting-calls/${id}/reviews`, '/auditions/mine', '/auditions/me']) {
-      const r = await get(tal5, path);
-      assert.equal(r.status, 200, path);
-      assert.deepEqual(r.body, [], path);
+    // Every audition route, for the poster, an applicant and the Super Admin: 404 module_off.
+    const routes = [['GET', `/casting-calls/${id}/audition`], ['POST', `/casting-calls/${id}/audition`], ['GET', `/casting-calls/${id}/reviews`],
+      ['POST', `/applications/${app.body}/review`], ['GET', '/auditions/mine'], ['GET', '/auditions/me']];
+    for (const who of [fil, tal5, admin]) {
+      for (const [method, path] of routes) {
+        const r = method === 'GET' ? await get(who, path) : await post(who, path, { stars: 3, rules: 'x' });
+        assert.equal(r.status, 404, `${method} ${path}`);
+        assert.equal(r.body.error, 'module_off', `${method} ${path}`);
+      }
     }
-    assert.equal((await post(fil, `/applications/${app.body}/review`, { stars: 3 })).status, 400);
     // Even switched on by hand before the update: refusals, never a 500.
     for (const s of ids) await setModule(s, true);
     assert.equal((await get(tal, `/casting-calls/${id}/audition`)).status, 200);

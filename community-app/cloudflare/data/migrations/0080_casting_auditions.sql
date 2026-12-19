@@ -39,6 +39,10 @@ create table if not exists audition_reviews (
   updated_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
 
-insert or ignore into community_modules (id, enabled) values
-  ('casting_self_tapes', 0), ('casting_open_window', 0), ('casting_rules_sides', 0), ('casting_fair_play', 0), ('casting_review_room', 0),
-  ('audition_tracker', 0);
+-- One statement per switch, so test/pre-migration-switches.test.mjs can read each seed.
+insert or ignore into community_modules (id, enabled) values ('casting_self_tapes', 0);
+insert or ignore into community_modules (id, enabled) values ('casting_open_window', 0);
+insert or ignore into community_modules (id, enabled) values ('casting_rules_sides', 0);
+insert or ignore into community_modules (id, enabled) values ('casting_fair_play', 0);
+insert or ignore into community_modules (id, enabled) values ('casting_review_room', 0);
+insert or ignore into community_modules (id, enabled) values ('audition_tracker', 0);

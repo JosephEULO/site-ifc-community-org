@@ -63,7 +63,8 @@ async function featureOn(env, id) {
 export const trackerOn = (env) => featureOn(env, 'audition_tracker');
 /** All five, in one go: { selfTapes, openWindow, rulesSides, fairPlay, reviewRoom }. */
 export async function auditionSwitches(env) {
-  const [selfTapes, openWindow, rulesSides, fairPlay, reviewRoom] = await Promise.all(AUDITION_SWITCHES.map((id) => featureOn(env, id)));
+  const [selfTapes, openWindow, rulesSides, fairPlay, reviewRoom] = await Promise.all([featureOn(env, 'casting_self_tapes'),
+    featureOn(env, 'casting_open_window'), featureOn(env, 'casting_rules_sides'), featureOn(env, 'casting_fair_play'), featureOn(env, 'casting_review_room')]);
   return { selfTapes, openWindow, rulesSides, fairPlay, reviewRoom };
 }
 
@@ -307,11 +308,17 @@ async function myAuditions({ env, actor }) {
   }));
 }
 
+/**
+ * Each route is filed under one of the switches migration 0080 seeds off (moduleGate.js SEEDED_OFF), so with no switch rows
+ * (the Worker deployed before 0080 ran) every one answers 404 module_off and no handler reads a table that isn't there.
+ * The audition details route serves the window, rules and sides, fair-play card and self-tapes alike; it is filed under
+ * casting_rules_sides for the gate only, and its handler reads all five switches. Gate: Casting calls (gateOf).
+ */
 export const auditionRoutes = [
-  { method: 'GET', path: '/casting-calls/:id/audition', module: 'casting', allow: anyone, handler: wrap(getAudition) },
-  { method: 'POST', path: '/casting-calls/:id/audition', module: 'casting', allow: anyone, handler: wrap(saveAudition) },
-  { method: 'GET', path: '/casting-calls/:id/reviews', module: 'casting', allow: anyone, handler: wrap(listReviews) },
-  { method: 'POST', path: '/applications/:id/review', module: 'casting', allow: anyone, handler: wrap(saveReview) },
-  { method: 'GET', path: '/auditions/mine', module: 'casting', allow: anyone, handler: wrap(myCallbacks) },
-  { method: 'GET', path: '/auditions/me', module: 'casting', allow: anyone, handler: wrap(myAuditions) },
+  { method: 'GET', path: '/casting-calls/:id/audition', module: 'casting_rules_sides', allow: anyone, handler: wrap(getAudition) },
+  { method: 'POST', path: '/casting-calls/:id/audition', module: 'casting_rules_sides', allow: anyone, handler: wrap(saveAudition) },
+  { method: 'GET', path: '/casting-calls/:id/reviews', module: 'casting_review_room', allow: anyone, handler: wrap(listReviews) },
+  { method: 'POST', path: '/applications/:id/review', module: 'casting_review_room', allow: anyone, handler: wrap(saveReview) },
+  { method: 'GET', path: '/auditions/mine', module: 'casting_review_room', allow: anyone, handler: wrap(myCallbacks) },
+  { method: 'GET', path: '/auditions/me', module: 'audition_tracker', allow: anyone, handler: wrap(myAuditions) },
 ];
