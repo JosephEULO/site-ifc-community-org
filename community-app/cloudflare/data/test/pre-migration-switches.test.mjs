@@ -31,14 +31,22 @@ before(async () => {
 });
 after(async () => { await w?.mf.dispose(); });
 
-test('every switch migrations 0053 to 0063 add is seeded off by its migration', async () => {
+test('every switch a migration from 0053 on seeds off is in SEEDED_OFF (a new migration must add its switch there)', async () => {
   const { readdirSync, readFileSync } = await import('node:fs');
   const { root } = await import('./helpers.mjs');
-  const seeded = new Set();
-  for (const f of readdirSync(root + 'migrations').filter((f) => /^00(5[3-9]|6[0-3])_/.test(f))) {
-    for (const m of readFileSync(root + 'migrations/' + f, 'utf8').matchAll(/community_modules \(id, enabled\) values \('([a-z_0-9]+)', 0\)/g)) seeded.add(m[1]);
+  const seeded = new Map();
+  for (const f of readdirSync(root + 'migrations').filter((f) => /^\d{4}_/.test(f) && Number(f.slice(0, 4)) >= 53)) {
+    // Any spelling of a row seeded off: insert [or ignore|or replace] into community_modules (id, enabled[, ...]) values ('x', 0...
+    const sql = readFileSync(root + 'migrations/' + f, 'utf8');
+    for (const m of sql.matchAll(/insert\s+(?:or\s+\w+\s+)?into\s+community_modules\s*\(\s*id\s*,\s*enabled\b[^)]*\)\s*values\s*((?:\(\s*'[a-z_0-9]+'\s*,\s*\d[^)]*\)\s*,?\s*)+)/gi)) {
+      for (const v of m[1].matchAll(/\(\s*'([a-z_0-9]+)'\s*,\s*(\d)/g)) if (v[2] === '0') seeded.set(v[1], f);
+    }
   }
-  assert.deepEqual([...seeded].sort(), [...SEEDED_OFF].sort());
+  assert.ok(seeded.size >= 13, `${seeded.size} switches found`);
+  const missing = [...seeded].filter(([id]) => !SEEDED_OFF.has(id)).map(([id, f]) => `${id} (${f})`);
+  assert.deepEqual(missing, [], 'add these to SEEDED_OFF in src/moduleGate.js');
+  // And nothing in SEEDED_OFF that no migration seeds off.
+  assert.deepEqual([...SEEDED_OFF].filter((id) => !seeded.has(id)), []);
 });
 
 test('no switch row: every route of those modules is 404 module_off, for the Super Admin too', async () => {
