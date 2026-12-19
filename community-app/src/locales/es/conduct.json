@@ -29,7 +29,6 @@
   "Funnel": {
     "title": "Flujo de bienvenida",
     "intro": "Hasta dónde han llegado los miembros en los pasos de bienvenida. Solo cifras, nunca nombres. No se cuentan las cuentas de IA ni las eliminadas.",
-    "off": "El interruptor del Kindness Code está apagado, así que ahora no se pide a nadie que lo acepte.",
     "stepsLabel": "Pasos de bienvenida",
     "steps": {
       "signedUp": "Se registraron",
