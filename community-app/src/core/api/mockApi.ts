@@ -32,7 +32,7 @@ import { assignTier, isTierId, tierFor, tierRank, TIERS, type Tier } from '../me
 import { effectiveTier } from '../billing/mockBilling';
 import { meetsSpaceTier, spaceTierStore } from '../billing/spaceTiers';
 const TIERS_BY_ID = Object.fromEntries(TIERS.map((t) => [t.id, t.name])) as Record<Tier['id'], string>;
-import { accessFor, describeRule, isTieredModule, validRule, type AccessRule, type ModuleAccess, type TieredModuleId } from '../membership/moduleAccess';
+import { accessFor, describeRule, isAccessModule, isTieredModule, validRule, type AccessModuleId, type AccessRule, type ModuleAccess } from '../membership/moduleAccess';
 import { settingsFor, settingsProblems, useSettingsStore, type MemberSettings } from '../settings/settingsStore';
 import { emailSchema, issues, onboardingProgress, passwordProblems, signUpSchema, type AccountSession, type OAuthProvider, type OnboardingData, type OnboardingProgress, type OnboardingStep, type SignUpInput } from '../auth/account';
 import { useSession, currentAccount } from '../auth/session';
@@ -2511,7 +2511,7 @@ export function hasPendingInvite(claimed: Viewer, memberId: string): boolean {
 // ---------------------------------------------------------------------------------------------
 // Module access by tier.
 
-export function getModuleAccessRule(id: TieredModuleId): AccessRule {
+export function getModuleAccessRule(id: AccessModuleId): AccessRule {
   return adminStore.moduleAccess(id);
 }
 
@@ -2522,10 +2522,10 @@ export function moduleAccess(claimed: Viewer, id: CommunityModuleId): ModuleAcce
   return accessFor(adminStore.moduleAccess(id), viewer.member?.id ?? null, isSuperAdmin(viewer));
 }
 
-export function setModuleAccess(claimed: Viewer, id: TieredModuleId, rule: AccessRule): Promise<WriteResult<AccessRule>> {
+export function setModuleAccess(claimed: Viewer, id: AccessModuleId, rule: AccessRule): Promise<WriteResult<AccessRule>> {
   const admin = requireAdmin(claimed);
   if (!admin) return delay({ ok: false, errors: [DENIED] });
-  if (!isTieredModule(id)) return delay({ ok: false, errors: ['Indie Film Lab is approval-only, so it has no tier setting.'] });
+  if (!isAccessModule(id)) return delay({ ok: false, errors: ['Indie Film Lab is approval-only, so it has no tier setting.'] });
   if (!validRule(rule)) return delay({ ok: false, errors: ['Choose which tiers can use it.'] });
   const before = adminStore.moduleAccess(id);
   adminStore.setModuleAccess(id, rule);

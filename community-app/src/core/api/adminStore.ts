@@ -10,7 +10,7 @@ import { BACKEND } from './backend';
 import { spaces as seedSpaces } from './seed';
 import { DEMO_SPACES } from '../demo/content';
 import type { HeroSlider, MockStill, Space, SpaceVisibility } from '../types';
-import { DEFAULT_ACCESS, type AccessRule, type TieredModuleId } from '../membership/moduleAccess';
+import { defaultAccess, type AccessModuleId, type AccessRule } from '../membership/moduleAccess';
 import { GROUP_OF_MODULE, groupSwitchId } from '../modules/groups';
 import { gateOf } from '../modules/hierarchy';
 import { KIT_IN_BUILD, type KitModuleId } from '../modules/kit';
@@ -294,7 +294,7 @@ interface AdminState {
   /** Members added by the super-admin who haven't set up sign-in yet (Phase 2 emails them an invite). */
   invites: { memberId: string; email: string; invitedAt: string }[];
   /** Which tiers can use each module (defaults: DEFAULT_ACCESS). */
-  moduleAccess: Partial<Record<TieredModuleId, AccessRule>>;
+  moduleAccess: Partial<Record<AccessModuleId, AccessRule>>;
   /** Pictures on the Home page that the super-admin changed (Joey, 2026-11-12). */
   homeImages: Partial<Record<string, MockStill>>;
   /** Slides on the site's banners (Home, Indie Film Lab page). Super Admins only. */
@@ -410,15 +410,15 @@ export const adminStore = {
     state = { ...state, createdSpaces: [...state.createdSpaces, space] };
     save();
   },
-  moduleAccess(id: TieredModuleId): AccessRule {
-    return state.moduleAccess[id] ?? DEFAULT_ACCESS[id];
+  moduleAccess(id: AccessModuleId): AccessRule {
+    return state.moduleAccess[id] ?? defaultAccess(id);
   },
   /** The live site's tier rules, as the data service has them (src/features/account/ModuleSync.tsx). */
-  replaceModuleAccess(rules: Partial<Record<TieredModuleId, AccessRule>>) {
+  replaceModuleAccess(rules: Partial<Record<AccessModuleId, AccessRule>>) {
     state = { ...state, moduleAccess: { ...rules } };
     save();
   },
-  setModuleAccess(id: TieredModuleId, rule: AccessRule) {
+  setModuleAccess(id: AccessModuleId, rule: AccessRule) {
     state = { ...state, moduleAccess: { ...state.moduleAccess, [id]: rule } };
     save();
   },

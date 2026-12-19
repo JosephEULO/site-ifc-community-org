@@ -2601,5 +2601,19 @@
     "notSentCounts": "{{failed}} refusés, {{waiting}} tentatives en attente, {{notConfigured}} sans expéditeur configuré",
     "howCounted": "Comment ils sont comptés",
     "countingSince": "Comptage depuis le {{day}}."
+  },
+  "LevelsCard": {
+    "title": "Niveaux d’adhésion",
+    "intro": "L’adhésion reste gratuite. Voici les niveaux et ce que chacun ouvre. Le niveau d’un module se choisit dans son encadré « Qui peut l’utiliser », plus bas ; cette liste suit ces réglages. Rien n’est facturé ici.",
+    "ladder": "Niveaux Collective+ est désactivé : chaque niveau inclut tous ceux qui le précèdent dans cette liste (une échelle), comme toujours.",
+    "separate": "Niveaux Collective+ est activé : Collective+ Talent et Collective+ Creator sont des options séparées, et aucune n’inclut l’autre. Collective+ Emerging est la base des deux, et Studio inclut tout.",
+    "unlocks": "Ouvre : {{list}}.",
+    "modulesEveryone": "Modules ouverts à tous : {{list}}.",
+    "modulesAdded": "Modules ajoutés par ce niveau : {{list}}.",
+    "none": "aucun pour l’instant",
+    "offModule": "{{name}} (désactivé)",
+    "talentCreatorOn": "Un seul compte et un seul profil : le niveau du membre plus un extra {{talent}} ou {{creator}}, accordé uniquement par un Super Admin.",
+    "talentCreatorOff": "Proposé tant que Niveaux Collective+ est activé.",
+    "howToChange": "Pour changer qui peut utiliser un module, ouvrez-le plus bas et choisissez son niveau dans « Qui peut l’utiliser »."
   }
 }

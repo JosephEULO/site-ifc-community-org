@@ -2601,5 +2601,19 @@
     "notSentCounts": "{{failed}} refused, {{waiting}} tries still waiting, {{notConfigured}} with no sender set up",
     "howCounted": "How these are counted",
     "countingSince": "Counting since {{day}}."
+  },
+  "LevelsCard": {
+    "title": "Member levels",
+    "intro": "Membership stays free. These are the levels and what each one opens. A module's level is set in its “Who can use it” box below; this list follows those settings. No prices are charged here.",
+    "ladder": "Collective+ levels is off: each level includes every level listed before it (a ladder), as it always has.",
+    "separate": "Collective+ levels is on: Collective+ Talent and Collective+ Creator are separate options and neither includes the other. Collective+ Emerging is the base both build on, and Studio includes everything.",
+    "unlocks": "Unlocks: {{list}}.",
+    "modulesEveryone": "Modules open to everyone: {{list}}.",
+    "modulesAdded": "Modules this level adds: {{list}}.",
+    "none": "none yet",
+    "offModule": "{{name}} (switched off)",
+    "talentCreatorOn": "One account and one profile: a member's level plus a {{talent}} or {{creator}} extra, given only by a Super Admin.",
+    "talentCreatorOff": "Offered while Collective+ levels is on.",
+    "howToChange": "To change who can use a module, open it below and choose its level in “Who can use it”."
   }
 }

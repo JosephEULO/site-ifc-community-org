@@ -18,6 +18,7 @@ import { cleanRichText, richTextProblems } from '../rules/content.js';
 import { spaceRows, byIds } from '../posts.js';
 import { ROOM_FEATURE_IDS } from './roomFeatures.js';
 import { VIEW_AS_LEVELS, VIEW_AS_PLUS } from '../actor.js';
+import { KIT_MODULES } from '../kitModules.generated.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -181,6 +182,8 @@ async function setSpaceModule({ env, params, request }) {
 
 /** The modules with a tier rule (moduleAccess.ts TIERED_MODULES, plus the Resource library's row). */
 const TIERED_MODULE_IDS = ['members', 'events', 'projects', 'talent', 'messages', 'jobs', 'rough_cuts', 'screening', 'live', 'resources'];
+/** Kit modules (KIT-001) take a level too (PLUS-001); a test-only sample only while KIT_SAMPLES is on. */
+const kitAccessModule = (env, id) => KIT_MODULES.some((m) => m.id === id && (!m.sample || env?.KIT_SAMPLES === 'on'));
 const TIER_WORDS = { community: 'Everyone', storyteller: 'Collective+ Emerging', talent: 'Collective+ Talent', filmmaker: 'Collective+ Creator', studio: 'Studio' };
 
 /** moduleAccess.ts validRule: a "min" rule names one tier, a "pick" rule lists tiers (none means admins only). */
@@ -212,15 +215,17 @@ async function setModuleAccess({ env, actor, params, request }) {
   return run(async () => {
     const id = params.id;
     if (id === 'lab_applications') refuse('Indie Film Lab is approval-only, so it has no tier setting.');
-    if (!TIERED_MODULE_IDS.includes(id)) refuse('Unknown module.');
+    const kit = kitAccessModule(env, id);
+    if (!TIERED_MODULE_IDS.includes(id) && !kit) refuse('Unknown module.');
     const rule = cleanRule((await readJson(request))?.rule);
     // "Admins only" (a pick of no tiers) is offered for Live alone (moduleAccess.ts ADMINS_ONLY_MODULES).
     if (!rule || (rule.kind === 'pick' && !rule.tiers.length && id !== 'live')) refuse('Choose which tiers can use it.');
     const old = parse((await env.DB.prepare('select rule from module_access where module_id = ?1').bind(id).first())?.rule);
     if (old && JSON.stringify(cleanRule(old)) === JSON.stringify(rule)) return json(rule);
-    // module_access.module_id needs its community_modules row; a missing one reads as on, so it is made switched on.
+    // module_access.module_id needs its community_modules row. A missing older switch reads as on, so it is made switched
+    // on; a missing kit switch reads as off (R-001), so it is made switched off: setting a level never turns a module on.
     await env.DB.batch([
-      env.DB.prepare(`insert into community_modules (id, enabled, updated_at) values (?1, 1, ?2) on conflict (id) do nothing`).bind(id, nowIso()),
+      env.DB.prepare(`insert into community_modules (id, enabled, updated_at) values (?1, ?3, ?2) on conflict (id) do nothing`).bind(id, nowIso(), kit ? 0 : 1),
       env.DB.prepare(`insert into module_access (module_id, rule) values (?1, ?2)
         on conflict (module_id) do update set rule = excluded.rule`).bind(id, JSON.stringify(rule)),
       auditStatement(env, actor.id, 'module', `Changed who can use ${id}`, {

@@ -7,6 +7,7 @@
  */
 import { TIERS, tierFor, tierRank, type Tier } from './tiers';
 import { viewAsTierFor } from '../viewAs';
+import { KIT_IN_BUILD, kitManifest, type KitModuleId } from '../modules/kit';
 
 export type TierId = Tier['id'];
 
@@ -55,6 +56,20 @@ export const ADMINS_ONLY_MODULES: readonly TieredModuleId[] = ['live'];
 
 export function isTieredModule(id: string): id is TieredModuleId {
   return (TIERED_MODULES as readonly string[]).includes(id);
+}
+
+/**
+ * Kit modules (KIT-001, PLUS-001) take the same "who can use it" setting: their module.json level is the default, and the
+ * owner's saved rule (module_access) wins. The older modules keep DEFAULT_ACCESS.
+ */
+export type AccessModuleId = TieredModuleId | KitModuleId;
+export const isKitAccessModule = (id: string): id is KitModuleId => KIT_IN_BUILD.some((m) => m.id === id);
+export const isAccessModule = (id: string): id is AccessModuleId => isTieredModule(id) || isKitAccessModule(id);
+const EVERYONE: AccessRule = { kind: 'min', tier: 'community', below: 'locked' };
+/** The rule a module starts with, before the owner changes it. */
+export function defaultAccess(id: AccessModuleId): AccessRule {
+  if (isTieredModule(id)) return DEFAULT_ACCESS[id];
+  return (kitManifest(id)?.rule as AccessRule | undefined) ?? EVERYONE;
 }
 
 export function tierAllowed(rule: AccessRule, tier: TierId): boolean {
