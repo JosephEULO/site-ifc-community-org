@@ -78,7 +78,9 @@ export function EmailTrack({ card: c }: { card: OnboardingSignup }) {
           aria-expanded={isOpen}
           aria-controls={isOpen ? panelId : undefined}
           ref={(el) => { if (el) buttons.current.set(id, el); else buttons.current.delete(id); }}
-          onClick={() => setOpen(isOpen ? null : id)}
+          // Safari for Mac doesn't focus a button on a mouse click; focusing it here keeps Escape (which acts only from
+          // the row or its panel) working for a panel opened by mouse.
+          onClick={(ev) => { if (!isOpen) ev.currentTarget.focus(); setOpen(isOpen ? null : id); }}
           className="relative flex h-[28px] w-[30px] items-center justify-center rounded-md border bg-surface-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-tungsten"
           style={{ borderColor: color, borderStyle: status === 'scheduled' ? 'dashed' : 'solid', opacity: status === 'none' ? 0.35 : 1, outline: isOpen ? `2px solid ${MAIL_COLORS.opened}` : undefined, outlineOffset: isOpen ? 1 : undefined }}
         >

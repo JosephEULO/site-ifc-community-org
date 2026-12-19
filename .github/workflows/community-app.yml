@@ -92,8 +92,14 @@ jobs:
       - name: Types
         if: steps.parts.outputs.app == 'true'
         run: pnpm typecheck
-      - name: App tests (all)
+      - name: Browser for the browser tests (Chromium)
         if: steps.parts.outputs.app == 'true' && steps.parts.outputs.full == 'true'
+        run: pnpm exec playwright install --with-deps chromium
+      - name: App tests (all, browser tests included)
+        if: steps.parts.outputs.app == 'true' && steps.parts.outputs.full == 'true'
+        env:
+          CI: "true"
+          E2E_REQUIRED: "1"
         run: pnpm test
       - name: App tests (the test files this PR changed)
         if: steps.parts.outputs.app == 'true' && steps.parts.outputs.full != 'true' && steps.parts.outputs.app_tests != ''
@@ -130,3 +136,4 @@ jobs:
         run: |
           read -ra files <<< "$CHANGED_TESTS"
           node --test --test-concurrency=2 "${files[@]}"
+

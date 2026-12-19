@@ -1,19 +1,68 @@
 {
   "names": {
-    "conduct": "The Collective Kindness Code"
+    "conduct": "The Collective Kindness Code",
+    "cardTitleTop": "The Collective",
+    "cardTitleBottom": "Kindness Code"
   },
   "Gate": {
     "checking": "Checking your welcome steps"
   },
   "Agree": {
-    "eyebrow": "Welcome to the community",
-    "title": "Before you begin",
+    "heading": "Welcome to the community. Before you begin.",
     "intro": "This is how we take care of each other, on set and online. Please read it, then tick the box and agree.",
-    "checkbox": "I’ve read The Collective Kindness Code and agree to follow it",
+    "note": "Agreeing to the Kindness Code is required for membership. If it’s not for you, that’s okay, and we wish you every success with your work.",
+    "checkbox": "I’ve read The Collective Kindness Code and agree to follow it.",
     "tickFirst": "Tick the box to agree to the Kindness Code.",
     "agree": "Agree",
     "saving": "Saving…",
     "versionNote": "The Kindness Code, version {{version}}. If it changes, you’ll be asked to agree to the new version."
+  },
+  "Card": {
+    "eyebrow": "How we take care of each other",
+    "subtitle": "Indie Film Collective Member Code of Conduct",
+    "where": "For everywhere we gather as a community: Online, in messages, at events and on set.",
+    "valuesTitle": "What we stand for",
+    "values": {
+      "kindness": {
+        "name": "Kindness",
+        "text": "Everyone here is a person first and a credit second."
+      },
+      "collaboration": {
+        "name": "Collaboration",
+        "text": "We lift each other’s work, because your win is our win."
+      },
+      "fairness": {
+        "name": "Fairness",
+        "text": "Clear agreements, honest credit, and people get paid what they were promised."
+      },
+      "honesty": {
+        "name": "Emotional honesty",
+        "text": "Creative work is personal, so we give feedback with care and receive it with grace."
+      }
+    },
+    "doTitle": "We do",
+    "dontTitle": "We don’t",
+    "do": {
+      "kindness": "Begin and end every interaction with kindness.",
+      "respect": "Respect every member, whatever their experience or background.",
+      "feedback": "Give honest, kind feedback about the work, not the person.",
+      "credit": "Credit people, every time.",
+      "writing": "Put pay, credit and footage use in writing before the shoot.",
+      "safety": "Keep sets safe, and show up when we say we will."
+    },
+    "dont": {
+      "rudeness": "Treat anyone with rudeness or contempt.",
+      "harass": "Harass, bully, threaten or discriminate.",
+      "share": "Share anyone’s work or private info without permission.",
+      "promise": "Promise pay or credit we won’t give.",
+      "scams": "Post scams, fake accounts or calls that ask members to pay.",
+      "pressure": "Pressure anyone into intimate or unsafe work."
+    },
+    "calloutLead": "Every member agrees to this Code",
+    "calloutAnd": "&",
+    "calloutLookOut": "we look out for each other.",
+    "calloutBody": "If you see someone being mistreated, speak up or report it, privately if you like. A real person reads every report, & no one is ever punished for reporting in good faith.",
+    "fullCode": "Read the full Code"
   },
   "Page": {
     "eyebrow": "Community",
@@ -29,7 +78,6 @@
   "Funnel": {
     "title": "Welcome flow",
     "intro": "How far members have come through the welcome steps. Counts only, never names. AI and deleted accounts aren’t counted.",
-    "off": "The Kindness Code switch is off, so nobody is being asked to agree right now.",
     "stepsLabel": "Welcome steps",
     "steps": {
       "signedUp": "Signed up",
