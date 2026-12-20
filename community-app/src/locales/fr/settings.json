@@ -208,5 +208,56 @@
     },
     "typeLabel": "Saisissez votre identifiant (@{{handle}}) pour confirmer",
     "deleting": "Suppression…"
+  },
+  "ThemePicker": {
+    "legend": "Thème de couleurs",
+    "hint": "Des couleurs assorties pour tout le site, y compris le clap du logo. Vous seul voyez votre choix.",
+    "dark": "Sombres",
+    "light": "Clairs",
+    "default": "Par défaut",
+    "description": "Heure dorée est le thème par défaut. Votre choix est mémorisé pour ce compte.",
+    "didntSave": "Votre thème n’a pas été enregistré sur votre compte. Réessayez."
+  },
+  "ColorThemes": {
+    "golden_hour": {
+      "label": "Heure dorée",
+      "hint": "L’apparence actuelle : doré sur presque noir"
+    },
+    "noir": {
+      "label": "Film noir",
+      "hint": "Noir et blanc avec argent"
+    },
+    "technicolor": {
+      "label": "Couleurs Technicolor",
+      "hint": "Prune avec corail et safran"
+    },
+    "blue_hour": {
+      "label": "Heure bleue",
+      "hint": "Bleu marine profond avec cyan"
+    },
+    "darkroom": {
+      "label": "Chambre noire",
+      "hint": "Anthracite chaud avec rouge inactinique"
+    },
+    "neon_night": {
+      "label": "Nuit néon",
+      "hint": "Violet encre avec rose vif et bleu ciel"
+    },
+    "script_paper": {
+      "label": "Papier de scénario",
+      "hint": "Papier crème avec laiton"
+    },
+    "daylight": {
+      "label": "Lumière du jour",
+      "hint": "Blanc pur avec bleu canard"
+    },
+    "matinee": {
+      "label": "Séance de l’après-midi",
+      "hint": "Rose poudré avec rouge rideau de velours"
+    },
+    "location_scout": {
+      "label": "Repérage",
+      "hint": "Sauge avec terre cuite"
+    }
   }
 }
