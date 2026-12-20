@@ -2775,7 +2775,9 @@
       "removed": "Removido.",
       "archived": "Arquivado.",
       "unarchived": "De volta à lista.",
-      "resent": "E-mail de convite reenviado para {{name}}."
+      "resent": "E-mail de convite reenviado para {{name}}.",
+      "emailSent": "E-mail enviado para {{name}}.",
+      "emailResent": "E-mail enviado de novo para {{name}}."
     },
     "filters": "Filtrar pedidos",
     "filter": {
@@ -2810,6 +2812,84 @@
     "empty": "Nenhum pedido corresponde.",
     "panelLabel": "Cartão de {{name}}",
     "showMore_one": "Mostrar mais {{count}}",
-    "showMore_other": "Mostrar mais {{count}}"
+    "showMore_other": "Mostrar mais {{count}}",
+    "send": {
+      "tileSend": "Enviar o e-mail {{number}}, {{email}}, para {{name}}",
+      "tileResend": "Reenviar o e-mail {{number}}, {{email}}, para {{name}}",
+      "sendNow": "Enviar agora",
+      "resend": "Reenviar",
+      "reason": {
+        "website": "O site envia este quando alguém se inscreve.",
+        "not_set_up": "Este e-mail ainda não está pronto para envio.",
+        "joined": "A pessoa já entrou.",
+        "archived": "O cartão está arquivado. Desarquive-o primeiro.",
+        "unsubscribed": "A pessoa cancelou a inscrição, então nenhum e-mail vai para ela.",
+        "no_email": "Este cartão não tem endereço de e-mail."
+      },
+      "preview": "Prévia",
+      "previewLabel": "Prévia de {{email}} como esta pessoa recebe (abre em uma nova aba)",
+      "previewExact": "Ver o e-mail exato (abre em uma nova aba)",
+      "askSend": "Enviar “{{email}}” para {{name}}?",
+      "askResend": "Reenviar “{{email}}” para {{name}}?",
+      "whySend": "{{name}} ({{address}}) recebe este e-mail agora, do endereço do Collective.",
+      "whyResend": "{{name}} ({{address}}) já recebeu este e-mail. Recebe de novo agora, com o mesmo link para entrar.",
+      "yesSend": "Enviar",
+      "yesResend": "Reenviar",
+      "previewKicker": "Prévia do e-mail",
+      "previewNote": "Exatamente como é enviado, com o primeiro nome. Todos os links estão desativados, inclusive o de cancelar a inscrição.",
+      "previewLoading": "Carregando o e-mail…",
+      "previewFailed": "Não foi possível carregar a prévia. Feche esta aba e tente de novo pelo cartão.",
+      "subject": "Assunto",
+      "previewFrame": "Prévia de {{email}}",
+      "plainText": "A versão em texto simples"
+    },
+    "batch": {
+      "group": "Envio em lote",
+      "which": "E-mail",
+      "byWebsite": "enviado pelo site",
+      "notSetUp": "ainda não está pronto",
+      "button": "Enviar para todos em lote",
+      "title": "Envio em lote de “{{email}}”",
+      "chooseWhy": "Escolha quem recebe. Em seguida você verá exatamente quantos e quem fica de fora; nada é enviado até você confirmar.",
+      "review": "Revisar",
+      "who": "Quem recebe",
+      "whoFilter_one": "Todos na lista com o filtro atual que ainda não receberam ({{count}} cartão)",
+      "whoFilter_other": "Todos na lista com o filtro atual que ainda não receberam ({{count}} cartões)",
+      "whoPicked_one": "Só o cartão que você escolheu ({{count}})",
+      "whoPicked_other": "Só os cartões que você escolheu ({{count}})",
+      "includeSent": "Enviar de novo também para quem já recebeu",
+      "askSend_one": "Enviar “{{email}}” para {{count}} pessoa?",
+      "askSend_other": "Enviar “{{email}}” para {{count}} pessoas?",
+      "nobody": "Ninguém para receber",
+      "why_one": "Sai {{count}} e-mail, um por pessoa, poucos de cada vez dentro do limite diário do Brevo.",
+      "why_other": "Saem {{count}} e-mails, um por pessoa, poucos de cada vez dentro do limite diário do Brevo.",
+      "whyResend_one": "Sai {{count}} e-mail, inclusive para quem já recebeu.",
+      "whyResend_other": "Saem {{count}} e-mails, inclusive para quem já recebeu.",
+      "yes_one": "Enviar para {{count}}",
+      "yes_other": "Enviar para {{count}}",
+      "count_one": "{{count}} de {{asked}} recebe.",
+      "count_other": "{{count}} de {{asked}} recebem.",
+      "skip": {
+        "alreadySent_one": "{{count}} de fora: já recebeu",
+        "alreadySent_other": "{{count}} de fora: já receberam",
+        "unsubscribed_one": "{{count}} de fora: cancelou a inscrição",
+        "unsubscribed_other": "{{count}} de fora: cancelaram a inscrição",
+        "noEmail_one": "{{count}} de fora: sem endereço de e-mail",
+        "noEmail_other": "{{count}} de fora: sem endereço de e-mail",
+        "notEligible_one": "{{count}} de fora: já entrou, arquivado ou removido",
+        "notEligible_other": "{{count}} de fora: já entraram, arquivados ou removidos"
+      },
+      "preview": "Ver como {{name}} recebe (abre em uma nova aba)",
+      "sending": "Enviando “{{email}}”…",
+      "finished": "“{{email}}” enviado",
+      "progress": "{{sent}} de {{total}} enviados.",
+      "progressLabel": "Progresso do lote",
+      "close": "Fechar",
+      "stopped": {
+        "daily_limit": "Os e-mails do Brevo de hoje acabaram. Faltam {{remaining}}: rode o mesmo lote amanhã (ninguém recebe duas vezes).",
+        "email_service": "O serviço de e-mail não está respondendo. Faltam {{remaining}}: tente o lote mais tarde (ninguém recebe duas vezes)."
+      },
+      "done": "Pronto. Enviados: {{sent}}. Não enviados: {{failed}}."
+    }
   }
 }

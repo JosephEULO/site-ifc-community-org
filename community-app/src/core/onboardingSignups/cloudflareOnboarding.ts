@@ -7,7 +7,7 @@
 import { call, completeHandoff, dataUrl, sessionToken, viewAsHeaders } from '../api/cloudflareClient';
 import type * as Mock from './mockOnboarding';
 import { still, type PictureJson } from '../api/supabaseApi';
-import type { BulkInviteResult, CardSource, Consent, InvitePreview, OnboardingSignup, PolicyRead, SignupStatus, WhyJoining } from './types';
+import type { BulkInviteResult, CardSource, EmailBatchStep, EmailPreview, Consent, InvitePreview, OnboardingSignup, PolicyRead, SignupStatus, WhyJoining } from './types';
 
 interface Row {
   id: string; email: string; first_name: string; last_name: string; role: string; role_other: string | null; country: string;
@@ -136,4 +136,27 @@ export const bulkInviteOnboarding: typeof Mock.bulkInviteOnboarding = async (_cl
   const r = await call<BulkInviteResult>('/admin/onboarding/bulk-invite', { body: { signupIds: ids } });
   if (r.ok && r.value) return { ok: true, value: { sent: r.value.sent ?? [], failed: r.value.failed ?? [], skipped: r.value.skipped ?? [] } };
   return { ok: false, errors: r.ok ? ['The invites couldn’t be sent.'] : words(r, 'The invites couldn’t be sent.') };
+};
+
+/** email_send_controls: send (or resend) one onboarding email from the card (POST /admin/onboarding/email/send). */
+export const sendOnboardingEmail: typeof Mock.sendOnboardingEmail = async (_claimed, id, email) => {
+  const r = await call<{ resent?: boolean }>('/admin/onboarding/email/send', { body: { signupId: id, email } });
+  return r.ok ? { ok: true, value: { resent: r.value?.resent === true } } : { ok: false, errors: words(r, 'The email couldn’t be sent. Try again in a few minutes.') };
+};
+
+/** email_send_controls: one step of a batch (POST /admin/onboarding/email/batch); dryRun only counts. */
+export const batchSendOnboardingEmail: typeof Mock.batchSendOnboardingEmail = async (_claimed, req) => {
+  const r = await call<Partial<EmailBatchStep>>('/admin/onboarding/email/batch', { body: req });
+  if (!r.ok) return { ok: false, errors: words(r, 'The batch couldn’t be sent. Try again in a few minutes.') };
+  const v = r.value ?? {};
+  const skipped = { unsubscribed: 0, alreadySent: 0, noEmail: 0, notEligible: 0, ...(v.skipped ?? {}) };
+  return { ok: true, value: { toSend: v.toSend, done: v.done ?? req.dryRun === true, stopped: v.stopped ?? null, remaining: v.remaining ?? 0,
+    sentNow: v.sentNow ?? 0, failedNow: v.failedNow ?? 0, sent: v.sent ?? 0, failed: v.failed ?? 0, skipped } };
+};
+
+/** email_send_controls: the exact email for this person, links turned off (GET /admin/onboarding/email/preview). */
+export const onboardingEmailPreview: typeof Mock.onboardingEmailPreview = async (_claimed, id, email) => {
+  const r = await call<Partial<EmailPreview>>(`/admin/onboarding/email/preview?signupId=${encodeURIComponent(id)}&email=${encodeURIComponent(email)}`);
+  if (!r.ok || typeof r.value?.html !== 'string') return null;
+  return { subject: String(r.value.subject ?? ''), html: r.value.html, text: String(r.value.text ?? '') };
 };

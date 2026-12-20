@@ -5,7 +5,7 @@
 import { adminStore } from '../api/adminStore';
 import type { WriteResult } from '../profile/schema';
 import type { Viewer } from '../types';
-import type { BulkInviteResult, InvitePreview, OnboardingSignup, SeriesEmailEvents } from './types';
+import type { BulkInviteResult, EmailBatchStep, EmailPreview, InvitePreview, OnboardingSignup, SeriesEmailEvents } from './types';
 
 const ago = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
 const AGREED = '2026-12-18T15:04:05.000Z';
@@ -136,4 +136,64 @@ export async function bulkInviteOnboarding(viewer: Viewer, ids: string[]): Promi
     (await sendOnboardingInvite(viewer, id, c.status === 'invited')).ok ? out.sent.push(id) : out.failed.push(id);
   }
   return { ok: true, value: out };
+}
+
+/** email_send_controls, in the preview: the emails that can go from the card (only the invite, email 1, has a sender here). */
+const SENDABLE_HERE = new Set(['1']);
+const batchDone = new Map<string, Set<string>>();
+const wentOut = (c: OnboardingSignup, email: string) => Boolean(c.emails?.[email as '1']?.sent.length) || (email === '1' && Boolean(c.inviteSentAt));
+const isUnsubscribed = (c: OnboardingSignup) => Object.values(c.emails ?? {}).some((e) => e?.unsubscribed || e?.complained);
+
+/** email_send_controls: Send now / Resend from the card; nothing leaves the preview. */
+export async function sendOnboardingEmail(viewer: Viewer, id: string, email: string): Promise<WriteResult<{ resent: boolean }>> {
+  if (viewer.member?.platformRole !== 'super_admin') return { ok: false, errors: ['Only the Super Admin can do that.'] };
+  if (!SENDABLE_HERE.has(email)) return { ok: false, errors: ['That email isn’t set up to send from here yet.'] };
+  const c = cards.find((x) => x.id === id);
+  if (!c) return { ok: false, errors: ['That sign-up isn’t there any more.'] };
+  if (c.status === 'joined') return { ok: false, errors: ['They have already joined.'] };
+  if (c.archivedAt) return { ok: false, errors: ['That card is archived. Unarchive it first.'] };
+  if (isUnsubscribed(c)) return { ok: false, errors: ['This person unsubscribed, so no email goes to them.'] };
+  const resent = wentOut(c, email);
+  const r = await sendOnboardingInvite(viewer, id, false);
+  return r.ok ? { ok: true, value: { resent } } : r;
+}
+
+/** email_send_controls: one step of a batch (five at a time, as the data service does); dryRun only counts. */
+export async function batchSendOnboardingEmail(viewer: Viewer, req: { batchId: string; email: string; signupIds: string[]; includeSent: boolean; dryRun?: boolean }): Promise<WriteResult<EmailBatchStep>> {
+  if (viewer.member?.platformRole !== 'super_admin') return { ok: false, errors: ['Only the Super Admin can do that.'] };
+  if (!SENDABLE_HERE.has(req.email)) return { ok: false, errors: ['That email isn’t set up to send from here yet.'] };
+  const done = batchDone.get(req.batchId) ?? new Set<string>();
+  batchDone.set(req.batchId, done);
+  const skipped = { unsubscribed: 0, alreadySent: 0, noEmail: 0, notEligible: 0 };
+  const eligible: string[] = [];
+  for (const id of [...new Set(req.signupIds)]) {
+    if (done.has(id)) continue;
+    const c = cards.find((x) => x.id === id);
+    if (!c || c.status === 'joined' || c.archivedAt) { skipped.notEligible += 1; continue; }
+    if (!c.email) { skipped.noEmail += 1; continue; }
+    if (isUnsubscribed(c)) { skipped.unsubscribed += 1; continue; }
+    if (!req.includeSent && wentOut(c, req.email)) { skipped.alreadySent += 1; continue; }
+    eligible.push(id);
+  }
+  if (req.dryRun) return { ok: true, value: { toSend: eligible.length, done: true, stopped: null, remaining: eligible.length, sentNow: 0, failedNow: 0, sent: done.size, failed: 0, skipped } };
+  let sentNow = 0;
+  for (const id of eligible.slice(0, 5)) { done.add(id); if ((await sendOnboardingInvite(viewer, id, false)).ok) sentNow += 1; }
+  const remaining = Math.max(0, eligible.length - Math.min(5, eligible.length));
+  return { ok: true, value: { done: remaining === 0, stopped: null, remaining, sentNow, failedNow: 0, sent: done.size, failed: 0, skipped } };
+}
+
+/** email_send_controls: the invite as this person would get it, in the preview's own words; links go nowhere. */
+export async function onboardingEmailPreview(viewer: Viewer, id: string, email: string): Promise<EmailPreview | null> {
+  if (viewer.member?.platformRole !== 'super_admin' || !SENDABLE_HERE.has(email)) return null;
+  const c = cards.find((x) => x.id === id);
+  if (!c) return null;
+  const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const hi = `Hi ${c.firstName},`;
+  const body = 'Thanks for signing up. Your spot in the Indie Film Collective is ready: actors, artists and filmmakers sharing work, crewing up and making films together.';
+  const html = `<!doctype html><html lang="en"><body style="margin:0;padding:24px;background:#0b0b0d;color:#f2f1ee;font-family:Helvetica,Arial,sans-serif">
+<div style="max-width:600px;margin:0 auto"><h1 style="font-family:Georgia,serif">Your spot is <span style="color:#fcc01a">ready</span></h1>
+<p>${esc(hi)}</p><p>${esc(body)}</p><p><a href="#" aria-disabled="true" data-preview-inert="true" style="display:inline-block;background:#fcc01a;color:#0b0b0d;padding:12px 20px;text-decoration:none">Come join us</a></p>
+<p style="font-size:12px;color:#8a8a8f">Indie Film Collective<br>Incorporated nonprofit · Federal 501(c)(3) recognition pending</p>
+<p style="font-size:12px"><a href="#" aria-disabled="true" data-preview-inert="true" style="color:#fcc01a">Unsubscribe</a></p></div></body></html>`;
+  return { subject: 'You’re invited to the Indie Film Collective', html, text: `${hi}\n\n${body}\n\nJoin here: [link turned off in the preview]` };
 }
