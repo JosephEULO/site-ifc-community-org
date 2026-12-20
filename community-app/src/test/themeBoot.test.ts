@@ -8,7 +8,9 @@ import { describe, expect, it } from 'vitest';
 import { THEME_BOOT_KEY, themeById, themeTokens } from '@/core/themes';
 
 const page = readFileSync(resolve(process.cwd(), 'index.html'), 'utf8');
-const script = page.match(/<script>([\s\S]*?)<\/script>/)?.[1] ?? '';
+// Slice by index, not a regex: this reads our own index.html's one inline script, and CodeQL flags HTML-filtering regexes.
+const scriptStart = page.indexOf('<script>');
+const script = scriptStart < 0 ? '' : page.slice(scriptStart + '<script>'.length, page.indexOf('</script>', scriptStart));
 const run = () => new Function(script)();
 const root = () => document.documentElement;
 
