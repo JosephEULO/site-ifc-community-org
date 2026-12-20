@@ -25,7 +25,8 @@
       "engagement": "Participation",
       "welcome": "Parcours d’accueil",
       "builders": "Beta Builders",
-      "hibernation": "Veille"
+      "hibernation": "Veille",
+      "moderation": "Modération"
     },
     "adminsOnly": "Réservé aux administrateurs",
     "adminsOnlyBody": "Cet espace est réservé au super-administrateur de la communauté.",
@@ -949,6 +950,10 @@
     "account_hibernation": {
       "label": "Mettre en veille les comptes inactifs",
       "description": "Les membres sans activité depuis 60 jours sont mis en veille : masqués de l’annuaire, de la recherche de personnes, des pages de profil et de Top Builders pour tous sauf l’équipe. Rien n’est supprimé. Chaque membre est prévenu par une notification et un e-mail 7 jours avant, et personne n’est mis en veille sans cet avertissement. Se reconnecter réactive le compte aussitôt. Les modérateurs et le Super Admin ne sont jamais mis en veille. Admin, Veille affiche les totaux et permet au Super Admin d’exempter ou de réactiver un membre (journal d’audit). Désactivé au départ."
+    },
+    "member_actions": {
+      "label": "Actions sur les membres",
+      "description": "Actions de la Super Admin sur un membre, depuis Admin, Membres : mettre en veille, suspendre (un rappel, un avertissement formel, une suspension de 7 jours, 30 en cas de récidive, ou une mise en attente immédiate le temps d’un examen) et supprimer. Les membres en veille ou suspendus sont masqués de tout le site de la communauté et les membres suspendus ne peuvent pas se connecter ; Réveiller ou Lever rétablit tout. Supprimer efface le membre et tout ce qu’il a créé, en gardant seulement son nom dans les crédits des projets d’autres personnes. Le Modérateur IA toujours actif peut donner des rappels, des avertissements et une mise en attente de 7 jours, et propose le reste à une personne pour confirmation. Chaque sanction prévient l’équipe dans l’app et est inscrite au dossier du membre. Désactivé au départ."
     }
   },
   "spaceModules": {

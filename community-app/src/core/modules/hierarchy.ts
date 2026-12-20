@@ -49,6 +49,7 @@ export const HIERARCHY: Record<CommunityModuleId, Entry> = {
   member_card_links: f('members'), search_member_cards: f('members'), short_referral_links: f('onboarding'), invite_page_welcome: f('core_profiles'), copy_invite_link: f('core_profiles'), founding_member_badge: f('core_profiles'),
   invite_to_front_signup: f('onboarding'), invite_request_credit: f('onboarding'),
   account_hibernation: m(),
+  member_actions: m(),
   link_hints: m(),
   guided_tour: m(),
   beta_builder_scorecard: m(),
