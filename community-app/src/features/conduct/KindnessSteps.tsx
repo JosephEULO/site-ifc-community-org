@@ -19,10 +19,10 @@
  * Listen (owner approval, Dec 20, 2026): each card has a small "Listen" button that plays the owner's own recorded voice
  * reading that card, and a "Read transcript" toggle with the recording's exact words (the files in public/audio/kindness,
  * see CARD_AUDIO). One shared <audio preload="none">: nothing loads until Listen is pressed, nothing plays by itself.
- * The button is a toggle (aria-pressed; its visible word is Listen or Pause; its name is "Listen to this card read by
- * Joseph"). Back, Next, Agree, leaving the card or the screen closing stops it. If the file can't load or play, that
+ * The button is a toggle (aria-pressed); its name is only its visible word, Listen or Pause, in the member's language
+ * (owner, Dec 20, 2026: no other label). Back, Next, Agree, leaving the card or the screen closing stops it. If the file can't load or play, that
  * card's button goes away quietly (focus moves to the card's heading); Agree never depends on it. The recordings are in
- * English in every language (the es/fr/pt words say so). The card words are the same in Versions 1 and 2, so the
+ * English for now (per-language recordings are planned). The card words are the same in Versions 1 and 2, so the
  * recordings serve both; card 1's recording is the welcome, so a member re-agreeing to an updated Code (the "We've
  * updated the Kindness Code" intro) doesn't get card 1's button or transcript. Nothing here animates, so reduced motion
  * has nothing to skip.
@@ -170,7 +170,7 @@ export function KindnessSteps({ titleId, level = 2, updated = false, onFullCode,
           <div className="mb-3 sm:mb-4">
             <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1">
               {canListen && (
-                <button ref={listenButton} type="button" onClick={listen} aria-pressed={playing} aria-label={t('Listen.label')}
+                <button ref={listenButton} type="button" onClick={listen} aria-pressed={playing}
                   className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--kc-gold)] px-3 py-1 text-[13px] font-semibold text-[var(--kc-gold)] transition-colors hover:bg-[var(--kc-gold)]/10 aria-pressed:bg-[var(--kc-gold)]/15">
                   <PlayIcon playing={playing} />{playing ? t('Listen.pause') : t('Listen.listen')}
                 </button>

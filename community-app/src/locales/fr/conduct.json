@@ -72,9 +72,8 @@
     "back": "Retour"
   },
   "Listen": {
-    "listen": "Écouter (en anglais)",
+    "listen": "Écouter",
     "pause": "Pause",
-    "label": "Écouter cette carte lue par Joseph (en anglais)",
     "transcript": "Lire la transcription (en anglais)"
   },
   "Page": {

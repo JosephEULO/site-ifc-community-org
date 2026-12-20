@@ -84,7 +84,7 @@ for (const path of ['/welcome', '/']) {
 }
 
 // Listen (owner approval, Dec 20, 2026): the owner's recorded voice reading each card, from public/audio/kindness.
-const LISTEN = 'Listen to this card read by Joseph';
+const LISTEN = /^(Listen|Pause)$/; // the button's name is only its visible word
 const audioState = (page: Page) => page.locator('.kc-steps audio').evaluate((a: HTMLAudioElement) => ({ src: a.getAttribute('src'), paused: a.paused, time: a.currentTime }));
 
 test('switch on: Listen plays each card’s own recording in a real browser; nothing loads first; Next and Agree stop it', async ({ page }) => {
@@ -100,9 +100,11 @@ test('switch on: Listen plays each card’s own recording in a real browser; not
     const listen = dialog.getByRole('button', { name: LISTEN });
     await expect(listen).toHaveAttribute('aria-pressed', 'false');
     await expect(listen).toHaveText('Listen');
+    await expect(listen).toHaveAccessibleName('Listen');
     await listen.click();
     await expect(listen).toHaveAttribute('aria-pressed', 'true');
     await expect(listen).toHaveText('Pause');
+    await expect(listen).toHaveAccessibleName('Pause');
     await expect.poll(async () => (await audioState(page)).time).toBeGreaterThan(0); // really playing
     expect((await audioState(page)).src).toBe(`/audio/kindness/kindness-card-${i}-v1.mp3`);
     if (i < 4) {

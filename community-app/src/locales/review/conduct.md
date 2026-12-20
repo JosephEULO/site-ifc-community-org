@@ -24,3 +24,12 @@ say the audio is in English.
 - conduct.Listen.pause | Pause | es "Pausa", fr "Pause", pt "Pausar" | the button's visible word while playing.
 - conduct.Listen.label | Listen to this card read by Joseph | es "Escuchar esta tarjeta leída por Joseph (en inglés)", fr "Écouter cette carte lue par Joseph (en anglais)", pt "Ouvir este cartão lido por Joseph (em inglês)" | the button's name read aloud (it starts with the visible word); "Joseph" is the owner's first name.
 - conduct.Listen.transcript | Read transcript | es "Leer la transcripción (en inglés)", fr "Lire la transcription (en anglais)", pt "Ler a transcrição (em inglês)" | opens the recording's exact words (English) under the button.
+
+### KC-004 addendum, owner follow-up (Dec 20, 2026): the button says only "Listen"
+
+Owner: "I don't want any label on the button other than listen in that language... Take that label off completely."
+conduct.Listen.label is removed (the button's name is its visible word), and the button words no longer say the
+recording is in English (per-language recordings are planned). conduct.Listen.transcript is unchanged.
+
+- conduct.Listen.listen | Listen | es "Escuchar", fr "Écouter", pt "Ouvir" | the button's word, and its whole name, while stopped.
+- conduct.Listen.pause | Pause | es "Pausa", fr "Pause", pt "Pausar" | the button's word, and its whole name, while playing.

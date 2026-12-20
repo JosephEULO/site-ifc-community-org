@@ -78,7 +78,7 @@ describe('Kindness Code in four cards (kindness_cards_split)', () => {
     expect(within(dialog).queryByRole('button', { name: 'Next' })).not.toBeInTheDocument();
     expect(within(dialog).queryByText(/Step \d of 4/)).not.toBeInTheDocument();
     // No recordings on the single card.
-    expect(within(dialog).queryByRole('button', { name: 'Listen to this card read by Joseph' })).not.toBeInTheDocument();
+    expect(within(dialog).queryByRole('button', { name: 'Listen' })).not.toBeInTheDocument();
     expect(within(dialog).queryByRole('button', { name: 'Read transcript' })).not.toBeInTheDocument();
     expect(document.querySelector('audio')).toBeNull();
   });
@@ -216,7 +216,7 @@ describe('Kindness Code in four cards (kindness_cards_split)', () => {
     expect(screen.getByRole('dialog', { name: dialogName })).toBeInTheDocument();
     const link = within(dialog).getByRole('link', { name: /Read the full Code/ });
     const next = within(dialog).getByRole('button', { name: 'Next' });
-    const listen = within(dialog).getByRole('button', { name: 'Listen to this card read by Joseph' });
+    const listen = within(dialog).getByRole('button', { name: 'Listen' });
     const transcript = within(dialog).getByRole('button', { name: 'Read transcript' });
     await user.tab(); expect(link).toHaveFocus();
     await user.tab(); expect(next).toHaveFocus();
@@ -227,7 +227,7 @@ describe('Kindness Code in four cards (kindness_cards_split)', () => {
 });
 
 describe('Listen: the owner reading each card (kindness_cards_split on)', () => {
-  const LABEL = 'Listen to this card read by Joseph';
+  const LABEL = /^(Listen|Pause)$/; // the button's name is only its visible word
   const audioEl = () => document.querySelector('audio')!;
   async function openCards(extra: Record<string, boolean> = {}) {
     adminStore.replaceModules({ code_of_conduct: true, kindness_cards_split: true, ...extra });
@@ -245,6 +245,7 @@ describe('Listen: the owner reading each card (kindness_cards_split on)', () => 
       const button = within(dialog).getByRole('button', { name: LABEL });
       expect(button).toHaveAttribute('aria-pressed', 'false');
       expect(button).toHaveTextContent('Listen');
+      expect(button).toHaveAccessibleName('Listen');
       expect(play).not.toHaveBeenCalled(); // no autoplay, on any card
       if (i < 4) await user.click(within(dialog).getByRole('button', { name: 'Next' }));
     }
@@ -252,7 +253,7 @@ describe('Listen: the owner reading each card (kindness_cards_split on)', () => 
       await user.click(within(dialog).getByRole('button', { name: LABEL }));
       expect(audioEl().getAttribute('src')).toBe(`/audio/kindness/kindness-card-${i}-v1.mp3`);
       expect(within(dialog).getByRole('button', { name: LABEL })).toHaveAttribute('aria-pressed', 'true');
-      expect(within(dialog).getByRole('button', { name: LABEL })).toHaveTextContent('Pause');
+      expect(within(dialog).getByRole('button', { name: LABEL })).toHaveAccessibleName('Pause');
       if (i > 1) await user.click(within(dialog).getByRole('button', { name: 'Back' }));
     }
     expect(play).toHaveBeenCalledTimes(4);
@@ -344,12 +345,12 @@ describe('Listen: the owner reading each card (kindness_cards_split on)', () => 
     expect(within(dialog).getByRole('button', { name: LABEL })).toBeInTheDocument();
   });
 
-  it('in Spanish the button says the recording is in English', { timeout: 25000 }, async () => {
+  it('in Spanish the button’s only name is its word, Escuchar', { timeout: 25000 }, async () => {
     await act(() => showLanguage('es'));
     try {
       const { dialog } = await openCards();
-      const button = await within(dialog).findByRole('button', { name: 'Escuchar esta tarjeta leída por Joseph (en inglés)' }, W);
-      expect(button).toHaveTextContent('Escuchar (en inglés)');
+      expect(await within(dialog).findByRole('button', { name: 'Escuchar' }, W)).toHaveAttribute('aria-pressed', 'false');
+      expect(within(dialog).queryByRole('button', { name: /Joseph|^Escuchar \(/ })).not.toBeInTheDocument();
       expect(within(dialog).getByRole('button', { name: 'Leer la transcripción (en inglés)' })).toBeInTheDocument();
     } finally {
       await act(() => showLanguage('en'));

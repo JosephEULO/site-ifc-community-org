@@ -72,9 +72,8 @@
     "back": "Atrás"
   },
   "Listen": {
-    "listen": "Escuchar (en inglés)",
+    "listen": "Escuchar",
     "pause": "Pausa",
-    "label": "Escuchar esta tarjeta leída por Joseph (en inglés)",
     "transcript": "Leer la transcripción (en inglés)"
   },
   "Page": {
