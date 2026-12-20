@@ -16,6 +16,7 @@ const workerCatalog = () => readFileSync(resolve(process.cwd(), 'cloudflare/data
 const SWITCHES = [
   { id: 'code_of_conduct', group: 'signin', gate: null, migration: '0053_code_of_conduct.sql' },
   { id: 'kindness_code_v2', group: 'signin', gate: 'code_of_conduct', migration: '0081_kindness_code_v2.sql' },
+  { id: 'kindness_cards_split', group: 'signin', gate: 'code_of_conduct', migration: '0086_kindness_cards_split.sql' },
   { id: 'profile_required', group: 'you', gate: null, migration: '0054_profile_required.sql' },
   { id: 'bug_report_v2', group: 'you', gate: 'report_bug', migration: '0055_feedback_forms.sql' },
   { id: 'feature_suggestions', group: 'you', gate: null, migration: '0055_feedback_forms.sql' },

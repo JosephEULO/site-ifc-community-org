@@ -66,7 +66,7 @@ const SITE_GROUPS: readonly ModuleGroup[] = [
     moduleIds: ['account_hibernation', 'member_actions', 'member_activity_page', 'staff_message_anyone', 'admin_in_profile_menu', 'admin_overview_look', 'mobile_layout_v2', 'view_as', 'front_site', 'app_festivals', 'app_member_cards', 'app_studio', 'app_indiemdb', 'ai_failover', 'guide_skills', 'guide_memory', 'demo_content'],
     menuIds: ['moderation', 'support', 'feedback', 'admin'] },
   { id: 'signin', label: 'Sign-in & safety',
-    moduleIds: ['code_of_conduct', 'kindness_code_v2', 'teen_membership', 'teen_jurisdiction_rules', 'signin_passkeys', 'signin_apple', 'signin_linking', 'facebook_email_fallback', 'turnstile', 'legal_policies'],
+    moduleIds: ['code_of_conduct', 'kindness_code_v2', 'kindness_cards_split', 'teen_membership', 'teen_jurisdiction_rules', 'signin_passkeys', 'signin_apple', 'signin_linking', 'facebook_email_fallback', 'turnstile', 'legal_policies'],
     menuIds: [] },
   { id: 'outreach', label: 'Outreach & analytics',
     moduleIds: ['newsletter', 'newsletter_signup', 'newsletter_subscribers_view', 'email_template_v2', 'onboarding', 'invite_only_join', 'front_door_v2', 'email_tracking', 'admin_card_v2', 'email_send_controls', 'email_insights', 'signup_card_edit', 'short_referral_links', 'invite_page_welcome', 'copy_invite_link', 'invite_to_front_signup', 'invite_request_credit', 'posthog', 'web_analytics'],

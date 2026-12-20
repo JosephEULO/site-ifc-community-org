@@ -193,6 +193,69 @@ export async function emailSeriesFor(env, emails) {
   return out;
 }
 
+const norm = (e) => String(e ?? '').trim().toLowerCase();
+
+/**
+ * EMAILTRACK-002: the same answer as emailSeriesFor, per card, from every address the card has had. A card the Super
+ * Admin edited (signup_card_edit) keeps the address it arrived with in website_email: the website's confirmation went
+ * there, and Brevo events that arrive after the edit for mail sent before it are stored under it. The edit moves the
+ * events it finds to the new address; this picks up the rest. An old address is read only when no other card has it, as
+ * its email or its website_email, so one card's events never show on another. cards: [{ email, website_email }].
+ * Answers a Map of the card's email (lowercased) to { [series]: {...} }, in time order across addresses, newest 20 per
+ * list, each event row once. A card with one address reads exactly as emailSeriesFor.
+ */
+export async function emailSeriesForCards(env, cards) {
+  const owner = new Map(); // address -> the card email its events show on
+  const olds = new Map(); // old address -> the card email that kept it
+  for (const c of cards) {
+    const email = norm(c?.email);
+    if (!email) continue;
+    owner.set(email, email);
+    const old = norm(c?.website_email);
+    if (old && old !== email) olds.set(old, olds.has(old) ? null : email);
+  }
+  // Old addresses some other card holds (or two cards both kept) are dropped. The whole table is asked, not only the cards
+  // listed, since the list is filtered and capped.
+  const candidates = [...olds].filter(([a, e]) => e && !owner.has(a)).map(([a]) => a);
+  for (let i = 0; i < candidates.length; i += CHUNK) {
+    const part = candidates.slice(i, i + CHUNK);
+    const marks = part.map((_, j) => '?' + (j + 1)).join(', ');
+    const { results } = await env.DB.prepare(
+      `select lower(email) as a from onboarding_signups where lower(email) in (${marks})
+       union all select lower(website_email) as a from onboarding_signups where lower(website_email) in (${marks})`
+    ).bind(...part).all();
+    const seen = new Map();
+    for (const r of results) seen.set(r.a, (seen.get(r.a) ?? 0) + 1);
+    for (const a of part) if ((seen.get(a) ?? 0) === 1) owner.set(a, olds.get(a));
+  }
+  const out = new Map([...new Set(owner.values())].map((e) => [e, {}]));
+  const want = [...owner.keys()];
+  const rows = [];
+  for (let i = 0; i < want.length; i += CHUNK) {
+    const part = want.slice(i, i + CHUNK);
+    const { results } = await env.DB.prepare(
+      `select id, email, series, event, kind, link, happened_at from email_events where email in (${part.map((_, j) => '?' + (j + 1)).join(', ')})
+        order by happened_at desc`
+    ).bind(...part).all();
+    rows.push(...results);
+  }
+  // Newest first across every address and chunk; stable, so one address keeps the database's order.
+  rows.sort((a, b) => (a.happened_at < b.happened_at ? 1 : a.happened_at > b.happened_at ? -1 : 0));
+  const done = new Set();
+  for (const r of rows) {
+    if (done.has(r.id)) continue;
+    done.add(r.id);
+    const per = out.get(owner.get(r.email));
+    if (!per) continue;
+    const s = (per[r.series] ??= { sent: [], delivered: [], opened: [], clicks: [], bounce: null, complained: null, unsubscribed: null });
+    if (r.event === 'clicked') { if (s.clicks.length < 20) s.clicks.push({ link: r.link, at: r.happened_at }); }
+    else if (r.event === 'bounced') { s.bounce ??= { kind: r.kind, at: r.happened_at }; }
+    else if (r.event === 'complained' || r.event === 'unsubscribed') { s[r.event] ??= r.happened_at; }
+    else if (s[r.event].length < 20) s[r.event].push(r.happened_at);
+  }
+  return out;
+}
+
 export const emailTrackingRoutes = [
   { method: 'POST', path: '/hooks/brevo', module: 'email_tracking', allow: anyone, handler: brevoHook },
 ];

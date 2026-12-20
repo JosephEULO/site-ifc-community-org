@@ -13,11 +13,18 @@
  *
  * updated (KC-002): the member agreed to an older version of the Code, so the intro says the Code was updated and asks
  * them to agree to the new version; the card itself is the same.
+ *
+ * KC-004: while kindness_cards_split is on, the pop-up shows the same words as four short cards (KindnessSteps) with
+ * Back and Next; the dialog is then named by the Code's name (the title is only on the first card), and focus starts on
+ * the same intro heading. Off, the single card shows exactly as before.
  */
 import { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { kindnessCardsSplitOn } from '@/core/conduct';
+import { useT } from '@/core/i18n';
 import { Skeleton } from '@/design-system';
 import { KindnessAgreement, KindnessCard } from './KindnessCard';
+import { KindnessSteps } from './KindnessSteps';
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -25,6 +32,8 @@ export function KindnessGate({ onAgreed, updated = false }: { onAgreed?: () => v
   const titleId = useId().replace(/:/g, '') + '-kc-title';
   const introId = titleId + '-introline';
   const dialog = useRef<HTMLDivElement>(null);
+  const { t } = useT('conduct');
+  const split = kindnessCardsSplitOn();
 
   // Focus starts on the intro heading; the page behind doesn't scroll while the pop-up is up.
   useEffect(() => {
@@ -55,12 +64,19 @@ export function KindnessGate({ onAgreed, updated = false }: { onAgreed?: () => v
       </div>
       {createPortal(
         <div className="fixed inset-0 z-[95] flex items-start justify-center bg-black/80 px-2 py-3 backdrop-blur-[2px] sm:items-center sm:px-6 sm:py-6" onKeyDown={onKeyDown}>
-          <div ref={dialog} role="dialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={introId}
-            className="kc-dialog max-h-full w-full max-w-[60rem] overflow-y-auto overscroll-contain rounded-2xl">
-            <KindnessCard titleId={titleId} level={2} updated={updated}>
-              <KindnessAgreement onAgreed={() => onAgreed?.()} />
-            </KindnessCard>
-          </div>
+          {split ? (
+            <div ref={dialog} role="dialog" aria-modal="true" aria-label={t('names.conduct')} aria-describedby={introId}
+              className="kc-dialog max-h-full w-full max-w-[52rem] overflow-y-auto overscroll-contain rounded-2xl">
+              <KindnessSteps titleId={titleId} level={2} updated={updated} onAgreed={() => onAgreed?.()} />
+            </div>
+          ) : (
+            <div ref={dialog} role="dialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={introId}
+              className="kc-dialog max-h-full w-full max-w-[60rem] overflow-y-auto overscroll-contain rounded-2xl">
+              <KindnessCard titleId={titleId} level={2} updated={updated}>
+                <KindnessAgreement onAgreed={() => onAgreed?.()} />
+              </KindnessCard>
+            </div>
+          )}
         </div>,
         document.body,
       )}
