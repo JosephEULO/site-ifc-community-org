@@ -104,6 +104,9 @@ export const MEMBER_LINKS = {
   'everyone_mentions.author_id': 'delete',
   'feature_suggestions.author_id': 'delete',
   'feature_votes.profile_id': 'delete',
+  // feedback_card (0066_feedback_card.sql): what the member sent with a Send Feedback card (their page, sign-in email,
+  // browser errors, screenshot path). Theirs, so it goes with them, as their bug report or idea does.
+  'feedback_card_context.profile_id': 'delete',
   'film_awards.given_by': 'null',
   'film_feedback.author_id': 'delete',
   'film_votes.profile_id': 'delete',

@@ -19,6 +19,7 @@ import { CalmNav } from './CalmNav';
 import { StudioNav } from './studio/StudioSidebar';
 import { StudioTopBar } from './studio/StudioTopBar';
 import { ChatDock } from '@/features/support/ChatDock';
+import { FeedbackCardHost } from '@/features/feedback/FeedbackCard';
 import { DockedChats } from '@/features/support/DockedChats';
 import { OnlinePresence } from '@/features/community/OnlinePresence';
 import { NotificationBell } from '@/features/notifications/NotificationBell';
@@ -290,6 +291,7 @@ export function AppShell() {
       </div>
 
       <QuietBoundary name="ChatDock"><ChatDock /></QuietBoundary>
+      <QuietBoundary name="FeedbackCard"><FeedbackCardHost /></QuietBoundary>
       <QuietBoundary name="DockedChats"><DockedChats /></QuietBoundary>
       <QuietBoundary name="OnlinePresence"><OnlinePresence /></QuietBoundary>
 

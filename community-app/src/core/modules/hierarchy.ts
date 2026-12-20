@@ -63,6 +63,7 @@ export const HIERARCHY: Record<CommunityModuleId, Entry> = {
   collective_plus: m(),
   teen_membership: m(), teen_jurisdiction_rules: f('teen_membership'),
   feature_suggestions: m(),
+  feedback_card: m(),
   bug_report_v2: f('report_bug'),
   profile_required: f('core_profiles'),
   code_of_conduct: m(),

@@ -765,6 +765,18 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": null
     },
     {
+      "id": "feedback_card",
+      "label": "Send Feedback card",
+      "description": "One Send Feedback card for a Bug, an Idea or a Question, opened from Help, Report a Bug, Suggest a Feature and the menu, with the type already chosen. Members write what happened or what would help (up to 2,000 characters) and may attach one screenshot (PNG, JPEG or WebP, up to 3 MB). Bugs land in Bug reports, ideas on the ideas board and questions in the Support inbox as a chat that asks for a person, so the team sees each where it does today. Sent with it, for the team only: the page, the member’s sign-in email and a few recent browser errors (tokens and addresses hidden). Off: the forms and buttons stay exactly as they are. Starts off.",
+      "group": "you",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "module",
+      "code": "M-FEEDBACK-CARD",
+      "parent": null,
+      "gate": null
+    },
+    {
       "id": "beta_builder_scorecard",
       "label": "Beta Builder points",
       "description": "Members earn Beta Builder points only for feedback the team has reviewed: a confirmed bug report (10; +15 if it blocks them; +5 for the original report, duplicates earn nothing; +3 when the team ticks helpful steps or a screenshot), an idea the team plans (10) and ships (+20), and +1 for each upvote from other members on a reviewed idea (10 at most per idea). At most 50 points a day. Every point is a ledger entry that can be reversed; changing a review takes its points back. Levels: Beta Tester (25), Beta Builder (100), Founding Builder (250), each with a badge and perks; Beta Builder and Founding Builder also earn free membership time, which waits for your approval in Admin, Beta Builders, and never changes billing by itself. Members see their scorecard in Settings and can leave the public Top Builders list. You see everyone's points, adjust them with a reason, and approve or decline free time; all of it is in the Audit log. Starts off.",
