@@ -13,7 +13,7 @@ import { websiteDetails } from './websiteCard.js';
 import { frontDoorOn } from './frontDoorV2.js';
 import { bridgeRoleLabels } from '../roleCategoriesV2.js';
 import { suspendedEmail } from './memberActions.js';
-import { emailSeriesFor, emailTrackingOn } from './emailTracking.js';
+import { emailSeriesForCards, emailTrackingOn } from './emailTracking.js';
 import { publicCard, cardExtrasV2, inviteSendsFor } from './onboardingShared.js';
 
 const WHY = ['find_collaborators', 'cast_or_crew', 'learn_and_grow', 'get_work_seen', 'find_paid_work', 'come_to_events'];
@@ -150,8 +150,10 @@ async function listCards({ env, url }) {
   // front_door_v2: a joined card shows the member's own community picture (their profile card: id, handle, name, avatar);
   // the screen falls back to the website photo, then initials. Only the profile's public card fields, never the R2 key.
   const members = v2 ? await joinedMembers(env, results) : new Map();
-  // email_tracking: what happened to each email of the onboarding series (Brevo's webhook, emailTracking.js).
-  const mails = (await emailTrackingOn(env)) && results.length ? await emailSeriesFor(env, results.map((r) => r.email)) : null;
+  // email_tracking: what happened to each email of the onboarding series (Brevo's webhook, emailTracking.js), from every
+  // address the card has had (EMAILTRACK-002: an edited card's website_email too, never an address another card holds).
+  const mails = (await emailTrackingOn(env)) && results.length
+    ? await emailSeriesForCards(env, results.map((r) => ({ email: r.email, website_email: r.website_email }))) : null;
   // admin_card_v2 (strict: a missing row is off): who referred each card and where it came from, in one more read at
   // most, and none when no card has a code (onboardingShared.js cardExtrasV2). Off, nothing more is read and the list is
   // as before.
@@ -164,7 +166,7 @@ async function listCards({ env, url }) {
     const w = site?.get(website_email ?? row.email) ?? null;
     // B1: the token, its expiry, who invited, the raw referral code, the profile id and the update time never leave.
     const r = publicCard(row);
-    return { ...r, why_joining: JSON.parse(r.why_joining), ...(mails ? { emails: mails.get(r.email) ?? {} } : {}),
+    return { ...r, why_joining: JSON.parse(r.why_joining), ...(mails ? { emails: mails.get(String(r.email).toLowerCase()) ?? {} } : {}),
       ...(v2 ? { member: members.get(row.profile_id) ?? null, bio: bio ?? null, pronouns: pronouns ?? w?.pronouns ?? null, has_photo: Boolean(photo_key) && Boolean(env.MEDIA),
         website: w && { consent: w.consent, consent_at: w.consent_at, country_name: w.country_name, region_code: w.region_code,
           place_label: w.place_label, roles: w.roles, policies: w.policies } } : {}),
