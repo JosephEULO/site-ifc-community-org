@@ -66,7 +66,7 @@ describe('Code of Conduct gate', () => {
     expect(dialog).toHaveAccessibleDescription('This is how we take care of each other, on set and online. Please read it, then tick the box and agree.');
     expect(within(dialog).getByRole('heading', { level: 3, name: 'The Collective Kindness Code' })).toBeInTheDocument();
     expect(within(dialog).getByText('How we take care of each other')).toBeInTheDocument();
-    expect(within(dialog).getByText('Indie Film Collective Member Code of Conduct')).toBeInTheDocument();
+    expect(within(dialog).getByText('The Indie Film Collective Code of Conduct')).toBeInTheDocument();
     expect(within(dialog).getByText('For everywhere we gather as a community: Online, in messages, at events and on set.')).toBeInTheDocument();
     const values = within(dialog).getByRole('list', { name: 'What we stand for' });
     expect(within(values).getAllByRole('listitem').map((li) => li.textContent)).toEqual([
