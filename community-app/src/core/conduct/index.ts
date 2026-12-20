@@ -34,6 +34,11 @@ export const CONDUCT_PATH = '/code-of-conduct';
 
 /** Whether the Code of Conduct is switched on. */
 export const conductOn = () => adminStore.isModuleOn('code_of_conduct');
+/**
+ * Whether the agree screen is shown as four short cards (KC-004, switch kindness_cards_split, off; it folds under
+ * code_of_conduct). Layout only: the words, the one tick box and the version agreed to are the same as the single card.
+ */
+export const kindnessCardsSplitOn = () => adminStore.isModuleOn('kindness_cards_split');
 
 const api = chooseBackend(
   { getConductStatus: mock.getConductStatus, agreeToConduct: mock.agreeToConduct, getWelcomeFunnel: mock.getWelcomeFunnel },

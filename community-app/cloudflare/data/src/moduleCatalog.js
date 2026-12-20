@@ -741,6 +741,18 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": "code_of_conduct"
     },
     {
+      "id": "kindness_cards_split",
+      "label": "Kindness Code in four cards",
+      "description": "Shows the Collective Kindness Code agree screen as four short cards, one idea per card, instead of one long card: the welcome and title, what we stand for, “We do” and “We don’t”, and “we look out for each other” with the one tick box and the Agree button on the last card. Back and Next buttons, four dots and “Step 1 of 4” show where you are; “Read the full Code” is on every card. The words, the tick box and the version agreed to are exactly the same as the single card. Applies to the sign-in pop-up and the /welcome/code-of-conduct page, including the Version 2 re-accept. Off, the single card shows as today.",
+      "group": "signin",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-KINDNESS-CARDS-SPLIT",
+      "parent": "code_of_conduct",
+      "gate": "code_of_conduct"
+    },
+    {
       "id": "profile_required",
       "label": "Required profile",
       "description": "Profile setup can’t be skipped for the parts that matter: a photo, name and where you’re based, your roles, and a short bio (the cover image stays optional). Members, new and existing, missing any of these are sent to finish them before using the community (after agreeing to the Kindness Code, when that’s on). Filling them in on the profile page counts too. Admin, Welcome flow counts members with a complete profile. Off: every setup step can be skipped, as before. Starts off.",

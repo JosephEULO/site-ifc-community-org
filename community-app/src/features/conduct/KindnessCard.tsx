@@ -27,20 +27,20 @@ import { agreeToConduct, CONDUCT_PATH, currentConduct } from '@/core/conduct';
 import { ErrorList } from '@/design-system';
 import { useT } from '@/core/i18n';
 
-const DO_KEYS = ['kindness', 'respect', 'feedback', 'credit', 'writing', 'safety'] as const;
-const DONT_KEYS = ['rudeness', 'harass', 'share', 'promise', 'scams', 'pressure'] as const;
-const VALUE_KEYS = ['kindness', 'collaboration', 'fairness', 'honesty'] as const;
+export const DO_KEYS = ['kindness', 'respect', 'feedback', 'credit', 'writing', 'safety'] as const;
+export const DONT_KEYS = ['rudeness', 'harass', 'share', 'promise', 'scams', 'pressure'] as const;
+export const VALUE_KEYS = ['kindness', 'collaboration', 'fairness', 'honesty'] as const;
 type ValueKey = (typeof VALUE_KEYS)[number];
 
 /** The owner's colours, scoped to the Kindness Code screen. */
-const KC_COLOURS = {
+export const KC_COLOURS = {
   '--kc-ground': '#0b0b0e', '--kc-card': '#16151a', '--kc-line': '#2a2930', '--kc-text': '#f1ede6', '--kc-muted': '#a8a4ad',
   '--kc-gold': '#f0b23c', '--kc-green': '#7fd4b0', '--kc-red': '#f08a7a',
 } as React.CSSProperties;
-const TITLE_FONT: React.CSSProperties = { fontFamily: "'Fraunces', Georgia, 'Times New Roman', serif", fontSize: '37px', fontWeight: 650, lineHeight: 1.1 };
+export const TITLE_FONT: React.CSSProperties = { fontFamily: "'Fraunces', Georgia, 'Times New Roman', serif", fontSize: '37px', fontWeight: 650, lineHeight: 1.1 };
 
 /** The values' small gold line icons: a heart, two linked rings, scales, a speech bubble with a heart inside. */
-function ValueIcon({ name }: { name: ValueKey }) {
+export function ValueIcon({ name }: { name: ValueKey }) {
   const shape = {
     kindness: <path d="M12 19.5s-7-4.3-7-9.4A3.8 3.8 0 0 1 12 8a3.8 3.8 0 0 1 7 2.1c0 5.1-7 9.4-7 9.4z" />,
     collaboration: <><circle cx="9" cy="12" r="4.6" /><circle cx="15" cy="12" r="4.6" /></>,
@@ -54,8 +54,8 @@ function ValueIcon({ name }: { name: ValueKey }) {
   );
 }
 
-type Level = 1 | 2;
-const HEADING = { 1: ['h1', 'h2', 'h3'], 2: ['h2', 'h3', 'h4'] } as const;
+export type Level = 1 | 2;
+export const HEADING = { 1: ['h1', 'h2', 'h3'], 2: ['h2', 'h3', 'h4'] } as const;
 
 /**
  * The intro, the card and (children) the agree area under it. level 1 on the page (intro h1, title h2), level 2 in the
@@ -137,7 +137,12 @@ export function KindnessCard({ titleId, level = 2, children, onFullCode, updated
 }
 
 /** The agree box and button under the card. onAgreed runs once the agreement is saved. */
-export function KindnessAgreement({ onAgreed, boxRef }: { onAgreed: () => void; boxRef?: React.RefObject<HTMLInputElement | null> }) {
+export function KindnessAgreement({ onAgreed, boxRef, compact = false }: {
+  onAgreed: () => void;
+  boxRef?: React.RefObject<HTMLInputElement | null>;
+  /** Tighter spacing for the last of the four cards (KC-004), so it fits a phone screen; the same words and box. */
+  compact?: boolean;
+}) {
   const { t } = useT('conduct');
   const { viewer } = useViewer();
   const qc = useQueryClient();
@@ -160,8 +165,8 @@ export function KindnessAgreement({ onAgreed, boxRef }: { onAgreed: () => void; 
   }
 
   return (
-    <form onSubmit={agree} noValidate className="flex flex-col items-center gap-4 text-center">
-      <p className="w-full rounded-xl border border-[var(--kc-gold)] px-5 py-4 text-start text-base leading-relaxed">{t('Agree.note')}</p>
+    <form onSubmit={agree} noValidate className={compact ? 'flex flex-col items-center gap-3 text-center' : 'flex flex-col items-center gap-4 text-center'}>
+      <p className={compact ? 'w-full rounded-xl border border-[var(--kc-gold)] px-4 py-3 text-start text-[15px] leading-snug sm:text-base sm:leading-relaxed' : 'w-full rounded-xl border border-[var(--kc-gold)] px-5 py-4 text-start text-base leading-relaxed'}>{t('Agree.note')}</p>
       <div className="flex items-start gap-3 text-start">
         <input
           ref={box}
@@ -173,9 +178,9 @@ export function KindnessAgreement({ onAgreed, boxRef }: { onAgreed: () => void; 
           aria-describedby="conduct-agree-error"
           className="mt-0.5 size-5 shrink-0 accent-[var(--kc-gold)]"
         />
-        <label htmlFor="conduct-agree" className="text-base leading-snug">{t('Agree.checkbox')}</label>
+        <label htmlFor="conduct-agree" className={compact ? 'text-[15px] leading-snug sm:text-base' : 'text-base leading-snug'}>{t('Agree.checkbox')}</label>
       </div>
-      <button type="submit" disabled={busy} className="min-w-28 rounded-lg bg-[var(--kc-gold)] px-8 py-3 text-base font-bold text-[#141006] transition hover:brightness-110 active:brightness-95 disabled:cursor-progress disabled:opacity-70">
+      <button type="submit" disabled={busy} className={`min-w-28 rounded-lg bg-[var(--kc-gold)] px-8 ${compact ? 'py-2.5' : 'py-3'} text-base font-bold text-[#141006] transition hover:brightness-110 active:brightness-95 disabled:cursor-progress disabled:opacity-70`}>
         {busy ? t('Agree.saving') : t('Agree.agree')}
       </button>
       <div className="-mt-1 flex flex-col items-center gap-2">

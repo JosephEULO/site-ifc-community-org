@@ -66,6 +66,11 @@
     "calloutBody": "Se você vir alguém sendo maltratado, fale ou denuncie, em particular se preferir. Uma pessoa real lê cada denúncia, e ninguém é punido por denunciar de boa-fé.",
     "fullCode": "Ler o Código completo"
   },
+  "Steps": {
+    "progress": "Passo {{step}} de {{total}}",
+    "next": "Próximo",
+    "back": "Voltar"
+  },
   "Page": {
     "eyebrow": "Comunidade",
     "subtitle": "O Código de Conduta do Indie Film Collective",

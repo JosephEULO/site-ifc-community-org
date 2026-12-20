@@ -66,6 +66,11 @@
     "calloutBody": "If you see someone being mistreated, speak up or report it, privately if you like. A real person reads every report, & no one is ever punished for reporting in good faith.",
     "fullCode": "Read the full Code"
   },
+  "Steps": {
+    "progress": "Step {{step}} of {{total}}",
+    "next": "Next",
+    "back": "Back"
+  },
   "Page": {
     "eyebrow": "Community",
     "subtitle": "The Indie Film Collective Code of Conduct",

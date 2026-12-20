@@ -66,6 +66,11 @@
     "calloutBody": "Si ves que alguien recibe malos tratos, dilo o repórtalo, en privado si lo prefieres. Una persona real lee cada reporte, y nadie es castigado jamás por reportar de buena fe.",
     "fullCode": "Leer el Código completo"
   },
+  "Steps": {
+    "progress": "Paso {{step}} de {{total}}",
+    "next": "Siguiente",
+    "back": "Atrás"
+  },
   "Page": {
     "eyebrow": "Comunidad",
     "subtitle": "El Código de Conducta del Indie Film Collective",

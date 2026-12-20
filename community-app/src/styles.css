@@ -682,3 +682,8 @@ body {
 @media (min-width: 40rem) and (max-width: 47.999rem) {
   [data-m2] #main .grid:is(.md\:grid-cols-2, .md\:grid-cols-3, .md\:grid-cols-4) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* The Kindness Code in four cards (KC-004): each card slides in gently; never under reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .kc-step-in { animation: sheet-in 220ms ease-out both; }
+}
