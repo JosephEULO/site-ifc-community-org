@@ -18,7 +18,7 @@ never pick the same number. The module kit's checker (`pnpm check:modules`, also
    outside the tests.
 
 Blocks reserved on Dec 18, 2026 for every Wave 1–3 module, in the order of the approved plan
-(`ecosystem-module-plan.md`, final switch list #4–#29). The next block is the ten numbers after the highest block below 9900 (today: 0360–0369). Add new rows at the end.
+(`ecosystem-module-plan.md`, final switch list #4–#29). The next block is the ten numbers after the highest block below 9900 (today: 0360–0369). Add new rows at the end. Not a kit block: the `member_actions` switch is an existing-site change and uses site number 0069 (`0069_member_actions.sql`, rule 2).
 
 | Module | Block | Plan # | Reserved by | Date |
 |---|---|---|---|---|

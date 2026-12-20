@@ -149,6 +149,8 @@ export const MEMBER_LINKS = {
   'meetings.host_id': 'delete',
   'member_action_emails.approved_by': 'null',
   'member_activity.exempt_by': 'null',
+  // Teen membership (0070): a teen's age record, birth date included, goes with the member (also ON DELETE CASCADE).
+  'member_age.profile_id': 'delete',
   'member_activity.profile_id': 'delete',
   'member_badges.profile_id': 'delete',
   'member_blocks.blocked_id': 'delete',
@@ -253,6 +255,8 @@ export const MEMBER_LINKS = {
   'talent_contacts.from_id': 'delete',
   'talent_contacts.to_id': 'delete',
   'talent_listings.profile_id': 'delete',
+  // Teen place rules (0071): the staff member who last saved a place's rule; the rule itself stays.
+  'teen_place_rules.updated_by': 'null',
   'tier_grants.granted_by': 'null',
   'tier_grants.profile_id': 'delete',
   'translation_member_usage.profile_id': 'delete',
@@ -263,7 +267,7 @@ export const MEMBER_LINKS = {
 
 /** Why the 'keep' columns stay after a delete. */
 export const KEPT = {
-  'audit_log.actor_id': 'the audit record (R-003): ids, actions and counts; the erase scrubs the member’s name, handle and email from its text (operations.js auditScrubStatements)',
+  'audit_log.actor_id': 'the audit record (R-003): ids, actions and counts; the erase scrubs the member’s email, @handle and full name from the text of the lines linked to her by id, string values only (operations.js auditScrubStatements)',
   'account_deletions.profile_id': 'the record that the account was deleted',
   'private_handle_holds.profile_id': 'the 90-day hold on the old handle, made by the erase itself',
   'guide_settings.guide_profile_id': 'the AI guide’s own profile, never a person',
@@ -273,7 +277,10 @@ export const KEPT = {
 /** Columns that look member-linked by name but don't hold a profile id (checked by the test, so a new one gets a decision). */
 export const NOT_MEMBER_LINKS = ['account_settings.profile_visible_to', 'audit_log.target_id', 'auth_identities.subject', 'casting_calls.apply_by',
   'chapter_coordinators.made_space_member', 'facebook_pending.subject', 'jobs.apply_by', 'member_status.hid_profile', 'newsletter_issues.subject',
-  'oauth_states.redirect_to', 'support_conversations.subject', 'support_conversations.wants_person', 'talent_listings.available_from'];
+  'oauth_states.redirect_to', 'support_conversations.subject', 'support_conversations.wants_person', 'talent_listings.available_from',
+  // teen_place_rules: reviewed_by is the reviewing lawyer's name as typed (free text, 120 characters), review_by is a
+  // re-review due date; neither holds a profile id.
+  'teen_place_rules.review_by', 'teen_place_rules.reviewed_by'];
 
 /**
  * The statements that clear a member out of every member-linked table (the profile row itself is handled by the erase).
