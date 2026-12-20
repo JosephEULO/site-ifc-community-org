@@ -66,6 +66,16 @@
     "calloutBody": "Si vous voyez quelqu’un se faire maltraiter, dites-le ou signalez-le, en privé si vous le souhaitez. Une vraie personne lit chaque signalement, et personne n’est jamais sanctionné pour un signalement fait de bonne foi.",
     "fullCode": "Lire le Code complet"
   },
+  "Steps": {
+    "progress": "Étape {{step}} sur {{total}}",
+    "next": "Suivant",
+    "back": "Retour"
+  },
+  "Listen": {
+    "listen": "Écouter",
+    "pause": "Pause",
+    "transcript": "Lire la transcription (en anglais)"
+  },
   "Page": {
     "eyebrow": "Communauté",
     "subtitle": "Le Code de conduite de l’Indie Film Collective",

@@ -552,6 +552,16 @@ A feature under **Collective Kindness Code agreement** (`code_of_conduct`), in t
 - **Teens and others.** No special case.
 - **Tests:** `cloudflare/data/test/kindness-code-v2.test.mjs`; `cloudflare/data/test/code-of-conduct.test.mjs`; `src/core/modules/welcomeModules.test.ts`; `src/features/conduct/conduct.ui.test.tsx`; `e2e/kindness-code-v2.spec.ts` (off, on, the re-accept at 1280 and 390).
 
+## Kindness Code in four cards (`kindness_cards_split`)
+
+A feature under **Collective Kindness Code agreement** (`code_of_conduct`), in the **Sign-in & safety** group (KC-004, owner Dec 20, 2026: "break that into separate cards so people can get a little bit at a time", four cards chosen). It starts **off**: in `MODULES_OFF_BY_DEFAULT`, catalog `defaultOn: false`, in `moduleGate.js` `SEEDED_OFF`, seeded off by migration `0086_kindness_cards_split.sql` (which stores nothing else). A missing row reads as off. Listed in both Super Admin areas (Admin, Modules and the Super Admin site's catalog).
+
+- **Off.** The single Kindness Code card shows exactly as today, in the sign-in pop-up and on `/welcome/code-of-conduct`.
+- **On** (needs `code_of_conduct` on too). The same screen as four short cards (`src/features/conduct/KindnessSteps.tsx`): 1. the welcome (or "We’ve updated the Kindness Code." for the Version 2 re-accept), eyebrow, title, subtitle and where it applies; 2. What we stand for; 3. We do and We don’t (side by side on a computer, stacked on a phone); 4. the report box, the membership note, the ONE tick box, Agree, errors and the version line. Each card fits a 390x844 phone screen without scrolling. Four dots and "Step X of 4" (a polite live region), Back and Next buttons, focus on each card's heading, "Read the full Code" on every card, and the slide-in is skipped under reduced motion.
+- **Words.** Every word is the single card's (the `conduct` namespace in en, es, fr, pt); only `Steps.progress`, `Steps.next` and `Steps.back` are new (flagged in `src/locales/review/conduct.md`).
+- **Stored.** Nothing new: the agreement is the same `/conduct/agree` call with the same version (Version 1, or Version 2 while `kindness_code_v2` is on).
+- **Tests:** `cloudflare/data/test/kindness-cards-split.test.mjs`; `src/features/conduct/kindnessSteps.ui.test.tsx`; `src/core/modules/welcomeModules.test.ts`; `e2e/kindness-cards-split.spec.ts` (off, on, on with Version 2, at 1280 and 390).
+
 ## Required profile (`profile_required`)
 
 A feature under **Profiles and accounts** (a core area, so no gate) in the **You** group. It starts **off**: in `MODULES_OFF_BY_DEFAULT`, catalog `defaultOn: false`, seeded off by migration `0054_profile_required.sql` (which stores nothing else). The owner asked that profile setup be completed before members use the community (Dec 2026).
