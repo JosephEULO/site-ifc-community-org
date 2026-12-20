@@ -231,7 +231,8 @@ test('batch: runs in chunks with progress, is idempotent per batch id (double-cl
 test('batch: Brevo’s day used up stops the run without losing anyone; the same batch picks up later', async () => {
   const ids = [await card(), await card()];
   const batchId = crypto.randomUUID();
-  await w.db.prepare('insert into newsletter_daily (day, sent) values (?1, 300)').bind(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date())).run();
+  // The day's room used up, whichever calendar day the service counts in (yesterday, today and tomorrow in UTC).
+  for (const d of [-1, 0, 1]) await w.db.prepare('insert into newsletter_daily (day, sent) values (?1, 300)').bind(new Date(Date.now() + d * 86400e3).toISOString().slice(0, 10)).run();
   const stopped = await post(admin, '/admin/onboarding/email/batch', { batchId, email: '1', signupIds: ids });
   assert.deepEqual([stopped.body.done, stopped.body.stopped, stopped.body.sent], [true, 'daily_limit', 0]);
   assert.equal(brevoCalls().length, 0);
