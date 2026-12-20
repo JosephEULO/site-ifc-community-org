@@ -7,7 +7,7 @@ import type { WriteResult } from '../profile/schema';
 import type { Viewer } from '../types';
 import { getRole } from '../taxonomy';
 import { englishCountryName, isCountryCode } from '../location/countries';
-import { WHY_JOINING, type BulkInviteResult, type CardEditResult, type EmailBatchStep, type EmailPreview, type InvitePreview, type OnboardingSignup, type SeriesEmailEvents, type SignupCardEdit } from './types';
+import { WHY_JOINING, type BulkInviteResult, type CardEditResult, type EmailBatchStep, type EmailPreview, type InvitePreview, type OnboardingSignup, type SentCopyView, type SeriesEmailEvents, type SignupCardEdit } from './types';
 import { builtInWording, wordingFields, editableEmail, fillWording, validateWording, type Wording, type WordingVersion, type WordingView } from './wording';
 
 const ago = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
@@ -334,3 +334,20 @@ export async function restoreOnboardingEmailWording(viewer: Viewer, email: strin
   return { ok: true, value: addMockVersion(viewer, from, from.version) };
 }
 
+
+/**
+ * email_insights in the preview: a card's invite counts as one kept copy when it went out (recorded, or reported by
+ * Brevo), drawn in the live words with every link off. The data service keeps the words each send really used.
+ */
+export async function onboardingSentCopy(viewer: Viewer, id: string, email: string, copyId?: string): Promise<SentCopyView | null> {
+  if (notSuper(viewer) || email !== '1') return null;
+  const c = cards.find((x) => x.id === id);
+  if (!c) return null;
+  const at = c.emails?.['1']?.sent[0] ?? c.inviteSentAt ?? null;
+  if (!at) return { copies: [], copy: null };
+  const live = mockLive();
+  const copies = [{ id: `copy-${id}`, sentAt: at, wordingVersion: live?.version ?? 0 }];
+  if (copyId && copyId !== copies[0]!.id) return null;
+  const p = await onboardingEmailPreview(viewer, id, '1');
+  return { copies, copy: p ? { ...copies[0]!, subject: p.subject, html: p.html, text: p.text.replace('[link turned off in the preview]', '[link turned off in the copy]') } : null };
+}

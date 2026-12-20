@@ -4,6 +4,7 @@ import type { WriteResult } from '../profile/schema';
 import type { Viewer } from '../types';
 import type { BulkInviteResult, CardEditResult, EmailBatchStep, EmailPreview, InvitePreview, OnboardingSignup, SignupCardEdit, SignupStatus, WhyJoining } from './types';
 import type { Wording, WordingVersion, WordingView } from './wording';
+import type { SentCopyView } from './types';
 
 interface Row {
   id: string; email: string; first_name: string; last_name: string; role: string; role_other: string | null; country: string;
@@ -75,3 +76,4 @@ export async function onboardingEmailWording(_viewer: Viewer, _email: string): P
 export async function saveOnboardingEmailWording(_viewer: Viewer, _email: string, _w: Wording): Promise<WriteResult<WordingVersion>> { return { ok: false, errors: [NOT_HERE] }; }
 export async function approveOnboardingEmailWording(_viewer: Viewer, _email: string, _versionId: string): Promise<WriteResult<null>> { return { ok: false, errors: [NOT_HERE] }; }
 export async function restoreOnboardingEmailWording(_viewer: Viewer, _email: string, _versionId: string): Promise<WriteResult<WordingVersion>> { return { ok: false, errors: [NOT_HERE] }; }
+export async function onboardingSentCopy(_viewer: Viewer, _id: string, _email: string, _copyId?: string): Promise<SentCopyView | null> { return null; }

@@ -112,6 +112,12 @@ export interface EmailPreview {
   wording?: { id: string | null; version: number };
 }
 
+/** email_insights: a card's kept copies of one email (newest first), and the one shown, drawn with every link off. */
+export interface SentCopyView {
+  copies: { id: string; sentAt: string; wordingVersion: number }[];
+  copy: { id: string; sentAt: string; wordingVersion: number; subject: string; html: string; text: string } | null;
+}
+
 /** A joined member's public card, as the avatar needs it. */
 export interface CardMember { id: string; handle: string; displayName: string; avatar: MockStill }
 

@@ -974,6 +974,10 @@
     "member_actions": {
       "label": "Acciones sobre miembros",
       "description": "Acciones de la Super Admin sobre un miembro, desde Admin, Miembros: poner en reposo, suspender (un recordatorio, una advertencia formal, una suspensión de 7 días, 30 si se repite, o una retención inmediata pendiente de revisión) y eliminar. Los miembros en reposo o suspendidos quedan ocultos en todo el sitio de la comunidad y los suspendidos no pueden iniciar sesión; Despertar o Levantar lo recupera todo. Eliminar borra al miembro y todo lo que creó, y solo conserva su nombre en los créditos de proyectos de otras personas. El Moderador IA siempre activo puede dar recordatorios, advertencias y una retención de 7 días, y propone lo más grave para que lo confirme una persona. Cada sanción avisa al equipo en la app y queda en el registro del miembro. Empieza desactivado."
+    },
+    "email_insights": {
+      "label": "Detalles de seguimiento, copias enviadas y resumen diario",
+      "description": "Necesita activado el seguimiento de correos. Activado, cada correo de bienvenida de una tarjeta de inscripción muestra si se entregó, se abrió y se hizo clic, con las horas, y un rebote o una denuncia de spam en rojo; los detalles avisan de que Apple Mail puede contar aperturas que la persona nunca hizo, así que los clics son la señal fiable. Cada correo enviado tiene Ver copia enviada: lo que decía cuando se envió, dibujado de nuevo a partir de su versión de texto y el nombre, con todos los enlaces desactivados (nunca se guarda el enlace para unirse ni el de baja). Cada mañana, cada Super Admin recibe un breve resumen de las últimas 24 horas (cuántos se enviaron, entregaron, abrieron, recibieron clics, rebotaron o se marcaron como spam), enviado solo a esa persona; no se envía nada un día en que no se envió nada. Desactivado, las tarjetas quedan exactamente como antes y no se envía ningún resumen. Empieza desactivado."
     }
   },
   "spaceModules": {
@@ -3021,6 +3025,36 @@
       "builtInNote": "El texto que tenía este correo antes de cualquier cambio.",
       "restoreBuiltInLabel": "Restaurar el texto original como un nuevo borrador",
       "goldHint": "Pon una palabra entre asteriscos, como *ready*, para mostrarla en dorado."
+    },
+    "insights": {
+      "title": "Seguimiento",
+      "strip": "{{delivered}}, {{opened}}, {{clicked}}",
+      "yes": {
+        "delivered": "entregado",
+        "opened": "abierto",
+        "clicked": "con clic"
+      },
+      "no": {
+        "delivered": "aún no entregado",
+        "opened": "aún no abierto",
+        "clicked": "aún sin clic"
+      },
+      "notYet": "Todavía no",
+      "lastOf_one": "Una vez, {{when}}",
+      "lastOf_other": "{{count}} veces, la última {{when}}",
+      "appleNote": "Apple Mail puede contar un correo como abierto aunque la persona nunca lo abriera, así que las aperturas pueden salir altas. Los clics son la señal fiable.",
+      "websiteCopy": "Este lo envía el sitio web, así que su copia queda en el sitio web.",
+      "viewCopy": "Ver copia enviada",
+      "viewCopyLabel": "Ver la copia enviada de {{email}} (se abre en una pestaña nueva)",
+      "copyKicker": "Copia enviada",
+      "copyNote": "Lo que decía este correo cuando se envió, con su nombre. Todos los enlaces están desactivados, también el de baja.",
+      "copyLoading": "Cargando la copia enviada…",
+      "copyFailed": "No se pudo cargar la copia enviada. Cierra esta pestaña y vuelve a intentarlo desde la tarjeta.",
+      "noCopy": "No se guardó copia de este correo. Se envió antes de activar las copias enviadas, o todavía no se ha enviado.",
+      "whichSend": "Qué envío:",
+      "sentAt": "Enviado",
+      "wording": "Texto",
+      "copyFrame": "Copia enviada de {{email}}"
     }
   }
 }

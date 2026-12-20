@@ -1,6 +1,6 @@
 import clsx from 'clsx';
 import { useId, useRef, useState } from 'react';
-import { STATUS_LOOK, TONE_TEXT, type EmailStatus, type SeriesEmail, type SeriesEmailEvents } from '@/core/onboardingSignups';
+import { STATUS_LOOK, TONE_TEXT, WENT_OUT, trackingSummary, type EmailStatus, type SeriesEmail, type SeriesEmailEvents } from '@/core/onboardingSignups';
 import { linkLabel, shortDate, timeWithZone, zoneName } from '@/core/onboardingSignups/format';
 import { useT } from '@/core/i18n';
 import { Button, Icon } from '@/design-system';
@@ -18,6 +18,15 @@ export interface ActivityGroup { id: string; title: string; note?: string; summa
  * Optional controls for each email (email_send_controls): what it can do now, and how. Without them the panel is exactly
  * as before. `number` is what the email shows (1 to 8 for the onboarding series); the id stays the email's own.
  */
+/**
+ * Optional tracking details (email_insights): a Delivered · Opened · Clicked strip on each tile, those times in the
+ * details with the note about Apple Mail, and a "View sent copy" link. Without them the panel is exactly as before.
+ */
+export interface ActivityInsights {
+  /** The sent-copy page for this email, or null when no copy is kept here ('website' for the site's own email). */
+  copyHref: (e: ActivityEmail) => string | null | 'website';
+}
+
 export interface ActivityControls {
   number: (e: ActivityEmail) => string;
   state: (e: ActivityEmail) => { action: 'send' | 'resend' } | { action: null; reason: string };
@@ -32,7 +41,7 @@ export interface ActivityControls {
  * Enter or Space, never on hover. Choosing it again, or Escape while focus is in this panel, closes it and puts focus
  * back on its button.
  */
-export function EmailActivityPanel({ groups, label, controls }: { groups: ActivityGroup[]; label: string; controls?: ActivityControls }) {
+export function EmailActivityPanel({ groups, label, controls, insights }: { groups: ActivityGroup[]; label: string; controls?: ActivityControls; insights?: ActivityInsights }) {
   const { t } = useT('admin');
   const [open, setOpen] = useState<SeriesEmail | null>(null);
   const buttons = useRef(new Map<SeriesEmail, HTMLButtonElement>());
@@ -56,6 +65,13 @@ export function EmailActivityPanel({ groups, label, controls }: { groups: Activi
                 const words = t(`InvitationCard.status.${e.status}`, { date: e.untrackedAt ? shortDate(e.untrackedAt) : '' });
                 const num = controls ? controls.number(e) : e.id;
                 const st = controls?.state(e);
+                const tr = insights ? trackingSummary(e.events) : null;
+                const red = Boolean(tr?.bounced || tr?.complained);
+                const strip = tr ? t('InvitationCard.insights.strip', {
+                  delivered: t(tr.delivered ? 'InvitationCard.insights.yes.delivered' : 'InvitationCard.insights.no.delivered'),
+                  opened: t(tr.opened ? 'InvitationCard.insights.yes.opened' : 'InvitationCard.insights.no.opened'),
+                  clicked: t(tr.clicked ? 'InvitationCard.insights.yes.clicked' : 'InvitationCard.insights.no.clicked'),
+                }) : '';
                 return (
                   <li key={e.id} className={controls ? 'group relative' : undefined}>
                     <button
@@ -64,14 +80,22 @@ export function EmailActivityPanel({ groups, label, controls }: { groups: Activi
                       data-email={e.id}
                       aria-pressed={isOpen}
                       aria-controls={isOpen ? `${base}-details` : undefined}
-                      aria-label={t('InvitationCard.emailButton', { id: num, name: e.name, status: words })}
+                      aria-label={t('InvitationCard.emailButton', { id: num, name: e.name, status: words }) + (tr && WENT_OUT.has(e.status) && e.status !== 'untracked' ? `. ${strip}` : '')}
                       onClick={() => setOpen(isOpen ? null : e.id)}
                       className={clsx('flex min-h-[64px] w-full flex-col items-center justify-center gap-0.5 rounded-lg border bg-surface-2 px-1 py-2 text-center outline-none transition focus-visible:ring-2 focus-visible:ring-tungsten motion-reduce:transition-none',
-                        isOpen ? 'border-tungsten ring-1 ring-tungsten' : 'border-line hover:border-text/40')}
+                        isOpen ? 'border-tungsten ring-1 ring-tungsten' : red ? 'border-danger' : 'border-line hover:border-text/40')}
                     >
                       <Icon name={look.icon} className={clsx('size-4', TONE_TEXT[look.tone])} />
                       <span className="text-sm font-semibold">{num}</span>
                       <span aria-hidden className={clsx('text-[11px] leading-tight', TONE_TEXT[look.tone])}>{t(`InvitationCard.statusShort.${e.status}`)}</span>
+                      {/* email_insights: Delivered · Opened · Clicked, each dot filled once it happened. */}
+                      {tr && WENT_OUT.has(e.status) && e.status !== 'untracked' && (
+                        <span aria-hidden data-tracking={`${tr.delivered ? 'D' : '-'}${tr.opened ? 'O' : '-'}${tr.clicked ? 'C' : '-'}`} className="mt-0.5 flex gap-1" title={strip}>
+                          {[tr.delivered, tr.opened, tr.clicked].map((at, i) => (
+                            <span key={i} className={clsx('size-1.5 rounded-full', red ? 'bg-danger' : at ? 'bg-success' : 'border border-muted')} />
+                          ))}
+                        </span>
+                      )}
                     </button>
                     {/* email_send_controls: a small Send or Resend on the tile, shown on hover or keyboard focus; it asks first. */}
                     {controls && st?.action && (
@@ -90,7 +114,7 @@ export function EmailActivityPanel({ groups, label, controls }: { groups: Activi
                 );
               })}
             </ul>
-            {has && chosen && <EmailActivityDetails id={`${base}-details`} email={chosen} controls={controls} />}
+            {has && chosen && <EmailActivityDetails id={`${base}-details`} email={chosen} controls={controls} insights={insights} />}
           </section>
         );
       })}
@@ -99,7 +123,7 @@ export function EmailActivityPanel({ groups, label, controls }: { groups: Activi
 }
 
 /** The chosen email: its name and timing, its status, then a timeline of what the email service recorded. */
-function EmailActivityDetails({ id, email: e, controls }: { id: string; email: ActivityEmail; controls?: ActivityControls }) {
+function EmailActivityDetails({ id, email: e, controls, insights }: { id: string; email: ActivityEmail; controls?: ActivityControls; insights?: ActivityInsights }) {
   const { t } = useT('admin');
   const ev = e.events;
   const rows: { key: string; label: string; value: string; tone: string }[] = [];
@@ -132,6 +156,7 @@ function EmailActivityDetails({ id, email: e, controls }: { id: string; email: A
       ) : (
         <p className="text-sm text-muted">{t(e.status === 'untracked' ? 'InvitationCard.untrackedNote' : e.status === 'not_set_up' ? 'InvitationCard.notSetUpNote' : 'InvitationCard.nothingYet')}</p>
       )}
+      {insights && <InsightsDetails email={e} insights={insights} />}
       {controls && <SendControls id={id} email={e} controls={controls} />}
       <p className="border-t border-line pt-2 text-xs italic text-muted">{t('InvitationCard.timesNote', { zone: zoneName() })}</p>
     </div>
@@ -163,5 +188,43 @@ function SendControls({ id, email: e, controls }: { id: string; email: ActivityE
         </a>
       )}
     </div>
+  );
+}
+
+/** email_insights: Delivered · Opened · Clicked with times, a bounce or spam report in red, the Apple Mail note, the sent copy. */
+function InsightsDetails({ email: e, insights }: { email: ActivityEmail; insights: ActivityInsights }) {
+  const { t } = useT('admin');
+  const tr = trackingSummary(e.events);
+  const went = WENT_OUT.has(e.status);
+  const copy = went ? insights.copyHref(e) : null;
+  const notYet = t('InvitationCard.insights.notYet');
+  const rows = [
+    { key: 'delivered', label: t('InvitationCard.timeline.delivered'), value: tr.delivered ? timeWithZone(tr.delivered) : notYet, on: Boolean(tr.delivered) },
+    { key: 'opened', label: t('InvitationCard.timeline.opened'), value: tr.opened ? t('InvitationCard.insights.lastOf', { count: tr.opens, when: timeWithZone(tr.opened) }) : notYet, on: Boolean(tr.opened) },
+    { key: 'clicked', label: t('InvitationCard.timeline.clicked'), value: tr.clicked ? t('InvitationCard.insights.lastOf', { count: tr.clicks, when: timeWithZone(tr.clicked) }) : notYet, on: Boolean(tr.clicked) },
+  ];
+  return (
+    <section aria-label={t('InvitationCard.insights.title')} data-testid="email-insights" className="flex flex-col gap-2 border-t border-line pt-3 text-sm">
+      {went && e.status !== 'untracked' && (
+        <dl className="grid grid-cols-[8rem_minmax(0,1fr)] gap-x-3 gap-y-1">
+          {rows.map((r) => (
+            <div key={r.key} className="contents">
+              <dt className="font-medium">{r.label}</dt>
+              <dd className={r.on ? 'text-success' : 'text-muted'}>{r.value}</dd>
+            </div>
+          ))}
+          {tr.bounced && (<div className="contents"><dt className="font-medium text-danger">{t('InvitationCard.timeline.bounced')}</dt><dd className="text-danger">{timeWithZone(tr.bounced.at)}</dd></div>)}
+          {tr.complained && (<div className="contents"><dt className="font-medium text-danger">{t('InvitationCard.timeline.complained')}</dt><dd className="text-danger">{timeWithZone(tr.complained)}</dd></div>)}
+        </dl>
+      )}
+      <p className="text-xs text-muted">{t('InvitationCard.insights.appleNote')}</p>
+      {copy === 'website' ? <p className="text-xs text-muted">{t('InvitationCard.insights.websiteCopy')}</p>
+        : copy ? (
+          <a href={copy} target="_blank" rel="noopener noreferrer" className="self-start text-tungsten underline underline-offset-2 hover:no-underline"
+            aria-label={t('InvitationCard.insights.viewCopyLabel', { email: e.name })}>
+            {t('InvitationCard.insights.viewCopy')} <span aria-hidden>↗</span>
+          </a>
+        ) : null}
+    </section>
   );
 }

@@ -756,6 +756,16 @@ A feature under Profiles, in the **You** group (THEMES-001, owner Dec 2026: "I w
 - **Switch off:** everything exactly as before, including the dark / light choice and `member_accent`; saved themes come back when it is switched on.
 - **Contrast:** `src/test/themes.contrast.test.ts` checks every theme at WCAG AA.
 
+## Email tracking details, sent copies and daily digest (`email_insights`)
+
+A feature under Onboarding, in the **Outreach** group (EMAILSEND-003, owner Dec 20, 2026). It also needs **Email tracking** (`email_tracking`) on; its route, job and screens check that. It starts **off**: in `MODULES_OFF_BY_DEFAULT`, catalog `defaultOn: false`, seeded off by migration `0074_email_insights.sql` and in `moduleGate.js` `SEEDED_OFF`, so a missing switch row reads off and the route answers 404 before the migration.
+
+- **Tiles and details:** each onboarding email shows Delivered · Opened · Clicked (filled when it happened), and a bounce or spam report in red. The details list the times and note that Apple Mail can count opens the person never made (clicks are reliable). All from Brevo's webhook events (`email_events`, migration 0063), which already drop repeats and match the website's sign-up confirmation (tag `front-site-confirmation`) to email 1 on the card by recipient.
+- **View sent copy:** `GET /admin/onboarding/email/sent-copy?signupId=&email=` (Super Admin). Each invite sent while on keeps a row in `email_sent_copies`: card, email, address, wording version id and number, first name, layout, Brevo message id, time. Never a token or a link. The copy is drawn again with a placeholder join link and every link turned off. Rows go with the card, the account, and after 12 months.
+- **Daily digest:** job `email-digest` in the `0 9 * * *` cron (`src/modules/emailDigest.js`). Every Super Admin (read from `profiles`) gets one email of their own, never BCC: per email, how many people it went to in the last 24 hours and how many were delivered, opened, clicked, bounced or marked as spam. Counts only. Skipped when nothing was sent; once a day (`email_digest_runs`).
+- **Switch off:** cards exactly as before, no copies kept, no digest.
+- **Tests:** `cloudflare/data/test/email-insights.test.mjs`, `src/features/admin/emailActivity/emailInsights.ui.test.tsx`, `e2e/email-insights.spec.ts`.
+
 ## More role categories (`role_categories_v2`)
 
 A feature of **Profiles** (`core_profiles`), in the **You** group. Starts **off**: it is in `MODULES_OFF_BY_DEFAULT` and the data service's `SEEDED_OFF`, the catalog has `defaultOn: false`, and migration `0067_role_categories_v2.sql` seeds its row off. The migration adds no role rows, so a fresh database stays fresh for `tools/seed-reference` and the data move: the five categories and their 20 roles are added to `role_categories` and `roles` when the Super Admin turns the switch on (`insert or ignore`, so a hand-made role with the same id is left as it is; turning it off keeps them).
