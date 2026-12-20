@@ -10,6 +10,8 @@
   "Agree": {
     "heading": "Bienvenido a la comunidad. Antes de empezar.",
     "intro": "Así es como nos cuidamos unos a otros, en el set y en línea. Léelo, marca la casilla y acepta.",
+    "updatedHeading": "Actualizamos el Kindness Code.",
+    "updatedIntro": "Esta es la versión {{version}}. Ahora explica el Moderador IA, los cinco niveles, las apelaciones, la hibernación y qué significa eliminar una cuenta. Léelo, marca la casilla y acepta para seguir usando la comunidad.",
     "note": "Aceptar el Kindness Code es obligatorio para ser miembro. Si no es para ti, no pasa nada, y te deseamos mucho éxito con tu trabajo.",
     "checkbox": "He leído The Collective Kindness Code y acepto cumplirlo.",
     "tickFirst": "Marca la casilla para aceptar el Kindness Code.",
@@ -19,7 +21,7 @@
   },
   "Card": {
     "eyebrow": "Cómo nos cuidamos unos a otros",
-    "subtitle": "Código de Conducta para miembros del Indie Film Collective",
+    "subtitle": "El Código de Conducta del Indie Film Collective",
     "where": "Para todos los lugares donde nos reunimos como comunidad: en línea, en mensajes, en eventos y en el set.",
     "valuesTitle": "Lo que defendemos",
     "values": {

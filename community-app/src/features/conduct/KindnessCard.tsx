@@ -10,6 +10,10 @@
  * their rows lined up across the two columns (a CSS subgrid; one column on phones), the report box with a gold left border
  * and a centred "Read the full Code" link. No version label in the card. KindnessAgreement is the area below the card.
  *
+ * KC-002: the card shows the version that is current (Version 2 while kindness_code_v2 is on). A member asked again
+ * because the Code changed (updated) sees a different intro ("We’ve updated the Kindness Code") above the same card. The
+ * subtitle is the page's ("The Indie Film Collective Code of Conduct").
+ *
  * The owner's colours are scoped to this screen (the --kc-* variables below), not the app's global tokens: ground #0b0b0e,
  * card #16151a with a 3px gold top border and 16px corners, lines #2a2930, text #f1ede6, muted #a8a4ad, gold #f0b23c,
  * green #7fd4b0, red #f08a7a. Body font Inter (the app's). The words are in the conduct namespace in every language; the
@@ -19,7 +23,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { useViewer } from '@/core/auth/useViewer';
-import { agreeToConduct, CONDUCT, CONDUCT_PATH } from '@/core/conduct';
+import { agreeToConduct, CONDUCT_PATH, currentConduct } from '@/core/conduct';
 import { ErrorList } from '@/design-system';
 import { useT } from '@/core/i18n';
 
@@ -57,9 +61,11 @@ const HEADING = { 1: ['h1', 'h2', 'h3'], 2: ['h2', 'h3', 'h4'] } as const;
  * The intro, the card and (children) the agree area under it. level 1 on the page (intro h1, title h2), level 2 in the
  * pop-up (intro h2, title h3). introId names the intro line (the pop-up's description); the intro heading takes focus.
  */
-export function KindnessCard({ titleId, level = 2, children, onFullCode }: {
+export function KindnessCard({ titleId, level = 2, children, onFullCode, updated = false }: {
   titleId: string;
   level?: Level;
+  /** The member agreed to an older version: the intro says the Code was updated (KC-002). */
+  updated?: boolean;
   /** The agree area, shown under the card (KindnessAgreement). */
   children?: React.ReactNode;
   /** Called when "Read the full Code" is followed (the pop-up uses it to let the page through). */
@@ -70,8 +76,8 @@ export function KindnessCard({ titleId, level = 2, children, onFullCode }: {
   return (
     <div data-theme="dark" style={KC_COLOURS} className="kc-screen rounded-2xl bg-[var(--kc-ground)] px-3 pb-5 pt-6 text-[var(--kc-text)] sm:px-5">
       <div className="mb-5 px-1 text-center sm:px-4">
-        <Intro id={`${titleId}-intro`} tabIndex={-1} className="text-xl font-semibold text-[var(--kc-text)] outline-none sm:text-2xl">{t('Agree.heading')}</Intro>
-        <p id={`${titleId}-introline`} className="mt-2 text-[15px] leading-relaxed text-[var(--kc-muted)]">{t('Agree.intro')}</p>
+        <Intro id={`${titleId}-intro`} tabIndex={-1} className="text-xl font-semibold text-[var(--kc-text)] outline-none sm:text-2xl">{t(updated ? 'Agree.updatedHeading' : 'Agree.heading')}</Intro>
+        <p id={`${titleId}-introline`} className="mt-2 text-[15px] leading-relaxed text-[var(--kc-muted)]">{updated ? t('Agree.updatedIntro', { version: currentConduct().version }) : t('Agree.intro')}</p>
       </div>
       <section aria-labelledby={titleId} className="kc-card rounded-2xl border border-[var(--kc-line)] border-t-[3px] border-t-[var(--kc-gold)] bg-[var(--kc-card)] px-5 pb-6 pt-6 shadow-2xl sm:px-11 sm:pb-7 sm:pt-8">
         <p className="text-[0.8rem] font-bold uppercase tracking-[0.1em] text-[var(--kc-gold)]">{t('Card.eyebrow')}</p>
@@ -146,7 +152,7 @@ export function KindnessAgreement({ onAgreed, boxRef }: { onAgreed: () => void; 
     e.preventDefault();
     if (!ticked) { setMissing(true); box.current?.focus(); return; }
     setBusy(true);
-    const r = await agreeToConduct(viewer, CONDUCT.version);
+    const r = await agreeToConduct(viewer, currentConduct().version);
     setBusy(false);
     if (!r.ok) { setErrors(r.errors); return; }
     await qc.invalidateQueries({ queryKey: ['conduct-status'] });
@@ -176,7 +182,7 @@ export function KindnessAgreement({ onAgreed, boxRef }: { onAgreed: () => void; 
         {/* Always in the page (empty until needed) so the alert is announced when its words appear. */}
         <p id="conduct-agree-error" role="alert" className="text-sm font-semibold text-[var(--kc-red)]">{missing ? t('Agree.tickFirst') : ''}</p>
         {errors.length > 0 && <ErrorList errors={errors} />}
-        <p className="text-xs text-[var(--kc-muted)]">{t('Agree.versionNote', { version: CONDUCT.version })}</p>
+        <p className="text-xs text-[var(--kc-muted)]">{t('Agree.versionNote', { version: currentConduct().version })}</p>
       </div>
     </form>
   );

@@ -1,12 +1,16 @@
 /**
  * The Community Code of Conduct (switch code_of_conduct, off to start; owner, Dec 2026). While it's on, every signed-in
  * member, new or existing, who hasn't agreed to the current version sees the Kindness Code card as a pop-up (KindnessGate,
- * KC-001), ticks "I've read The Collective Kindness Code and agree to follow it" and presses Agree before using the community. The
- * text is one file, src/legal/code-of-conduct.md: swap it to change the wording, and change its "Version:" line to ask
- * everyone again (the data service's CONDUCT_VERSION must match; a test checks). The Super Admin sees counts only: how
- * many agreed to each version, and the welcome funnel. The preview uses ./mockConduct.ts.
+ * KC-001), ticks "I've read The Collective Kindness Code and agree to follow it" and presses Agree before using the community.
+ *
+ * Two versions (KC-002): Version 1 (src/legal/code-of-conduct-v1.md, word for word what members first agreed to) while the
+ * switch kindness_code_v2 is off, and Version 2 (src/legal/code-of-conduct.md) while it's on. Each file's "Version:" line
+ * must match the data service's CONDUCT_VERSION_V1 / CONDUCT_VERSION_V2 (a test checks). Turning Version 2 on asks every
+ * member who agreed to Version 1 once more, at their next sign-in (the same card, with an "updated" intro). The Super Admin
+ * sees counts only: how many agreed to each version, and the welcome funnel. The preview uses ./mockConduct.ts.
  */
-import conductSource from '@/legal/code-of-conduct.md?raw';
+import conductV2Source from '@/legal/code-of-conduct.md?raw';
+import conductV1Source from '@/legal/code-of-conduct-v1.md?raw';
 import { adminStore } from '../api/adminStore';
 import { chooseBackend } from '../api/chooseBackend';
 import { versionOf } from '../legal';
@@ -17,8 +21,13 @@ import * as live from './supabaseConduct';
 export type { ConductStatus, WelcomeFunnel } from './mockConduct';
 export { resetDemoConduct, seedDemoConduct } from './mockConduct';
 
-/** The text members read, and the version they agree to (from the file's "Version:" line). */
-export const CONDUCT = { source: conductSource, version: versionOf(conductSource) } as const;
+/** Each version's text and number (from the file's "Version:" line). */
+export const CONDUCT_V1 = { source: conductV1Source, version: versionOf(conductV1Source) } as const;
+export const CONDUCT_V2 = { source: conductV2Source, version: versionOf(conductV2Source) } as const;
+/** Whether Version 2 is switched on (it folds under code_of_conduct). */
+export const conductV2On = () => adminStore.isModuleOn('kindness_code_v2');
+/** The text members read now, and the version they agree to: Version 2 while kindness_code_v2 is on, else Version 1. */
+export const currentConduct = () => (conductV2On() ? CONDUCT_V2 : CONDUCT_V1);
 /** Where the agreement screen lives, and the public page anyone can read. */
 export const AGREE_PATH = '/welcome/code-of-conduct';
 export const CONDUCT_PATH = '/code-of-conduct';

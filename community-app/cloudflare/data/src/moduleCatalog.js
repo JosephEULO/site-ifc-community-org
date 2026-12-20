@@ -729,6 +729,18 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": null
     },
     {
+      "id": "kindness_code_v2",
+      "label": "Kindness Code version 2",
+      "description": "Switches the Collective Kindness Code from version 1 to version 2, which adds the AI Moderator, the five levels from the Community Standards page, appeals, hibernation and what deletion means. Every member who agreed to version 1 sees the Kindness Code card once more at their next sign-in, with a line saying the Code was updated, and agrees to version 2 to go on; each agreement is recorded with its version and time, and written to the audit log. Needs the Kindness Code agreement switch on. Off: the Code stays at version 1 and nothing changes. Starts off.",
+      "group": "signin",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-KINDNESS-CODE-V2",
+      "parent": "code_of_conduct",
+      "gate": "code_of_conduct"
+    },
+    {
       "id": "profile_required",
       "label": "Required profile",
       "description": "Profile setup can’t be skipped for the parts that matter: a photo, name and where you’re based, your roles, and a short bio (the cover image stays optional). Members, new and existing, missing any of these are sent to finish them before using the community (after agreeing to the Kindness Code, when that’s on). Filling them in on the profile page counts too. Admin, Welcome flow counts members with a complete profile. Off: every setup step can be skipped, as before. Starts off.",

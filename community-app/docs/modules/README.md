@@ -540,6 +540,18 @@ A module in the **Sign-in & safety** group (no gate). It starts **off**: it is i
 - **Supabase** has no agreements: nobody is asked there.
 - **Tests:** `cloudflare/data/test/code-of-conduct.test.mjs`; `src/core/modules/welcomeModules.test.ts` (registration in both Super Admin areas, migration seeds off); `src/features/conduct/conduct.ui.test.tsx` (off, on, the tick, back to the page asked for, open pages, a stale version, the Welcome flow tab).
 
+## Kindness Code version 2 (`kindness_code_v2`)
+
+A feature under **Collective Kindness Code agreement** (`code_of_conduct`), in the **Sign-in & safety** group (KC-002, owner decision Dec 20, 2026: "V2, members re-accept"). It starts **off**: in `MODULES_OFF_BY_DEFAULT`, catalog `defaultOn: false`, in `moduleGate.js` `SEEDED_OFF`, seeded off by migration `0081_kindness_code_v2.sql`, and a missing row reads as off (no 500 before the migration). It shows in Admin and Super Admin, Modules, folded under the Kindness Code switch.
+
+- **The texts.** Version 2 is `src/legal/code-of-conduct.md` (DRAFT until the owner approves it); Version 1 is kept word for word in `src/legal/code-of-conduct-v1.md`. Their `Version:` lines equal `CONDUCT_VERSION_V2` and `CONDUCT_VERSION_V1` in `cloudflare/data/src/modules/conduct.js` (a worker test checks). The website keeps identical copies (`legal/code-of-conduct.md`, `legal/versions/code-of-conduct-v1.md`) behind its own setting `KINDNESS_VERSION` ("1" by default).
+- **Off.** The current version is 1: the card, the agree page and `/code-of-conduct` show Version 1, exactly as before. Nothing changes.
+- **On** (needs `code_of_conduct` on too). The current version is 2. A member whose newest agreement is an older version sees the same Kindness Code card once at sign-in, with "We’ve updated the Kindness Code." and a short line saying what's new, and must tick and agree to go on. `GET /conduct/status` returns `previous_version` for them. Members who never agreed see the normal card, at version 2.
+- **Stored.** A new `conduct_agreements` row for version 2 with the server's time (the version 1 row is kept). The first agreement to version 2 writes one audit line (area `members`, action `conduct_v2_agreed`, detail `{ version, previous_version }`).
+- **Switch back off.** Version 1 is current again; members who agreed to version 1 aren't asked.
+- **Teens and others.** No special case.
+- **Tests:** `cloudflare/data/test/kindness-code-v2.test.mjs`; `cloudflare/data/test/code-of-conduct.test.mjs`; `src/core/modules/welcomeModules.test.ts`; `src/features/conduct/conduct.ui.test.tsx`; `e2e/kindness-code-v2.spec.ts` (off, on, the re-accept at 1280 and 390).
+
 ## Required profile (`profile_required`)
 
 A feature under **Profiles and accounts** (a core area, so no gate) in the **You** group. It starts **off**: in `MODULES_OFF_BY_DEFAULT`, catalog `defaultOn: false`, seeded off by migration `0054_profile_required.sql` (which stores nothing else). The owner asked that profile setup be completed before members use the community (Dec 2026).
