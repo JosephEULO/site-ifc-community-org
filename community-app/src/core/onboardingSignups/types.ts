@@ -106,7 +106,11 @@ export interface EmailBatchStep {
   sentNow: number; failedNow: number; sent: number; failed: number; skipped: EmailBatchSkips;
 }
 /** email_send_controls: the exact email as it would go to this person, every link turned off. */
-export interface EmailPreview { subject: string; html: string; text: string }
+export interface EmailPreview {
+  subject: string; html: string; text: string;
+  /** Which words were drawn: a wording version (EMAILSEND-002), or version 0 for the built-in words. */
+  wording?: { id: string | null; version: number };
+}
 
 /** A joined member's public card, as the avatar needs it. */
 export interface CardMember { id: string; handle: string; displayName: string; avatar: MockStill }

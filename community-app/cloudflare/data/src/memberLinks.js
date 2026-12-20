@@ -96,6 +96,9 @@ export const MEMBER_LINKS = {
   // EMAILSEND-001: the Super Admin who ran a batch; the batch's ids and outcomes stay for its own idempotency.
   'email_send_batch_items.created_by': 'null',
   'email_settings.updated_by': 'null',
+  // EMAILSEND-002: who saved or approved a version of an email's words; the version stays, the name goes.
+  'email_wording_versions.approved_by': 'null',
+  'email_wording_versions.created_by': 'null',
   'engagement_settings.profile_id': 'delete',
   'event_checkin_codes.created_by': 'null',
   'event_checkins.profile_id': 'delete',
@@ -281,7 +284,7 @@ export const KEPT = {
 
 /** Columns that look member-linked by name but don't hold a profile id (checked by the test, so a new one gets a decision). */
 export const NOT_MEMBER_LINKS = ['account_settings.profile_visible_to', 'audit_log.target_id', 'auth_identities.subject', 'casting_calls.apply_by',
-  'chapter_coordinators.made_space_member', 'facebook_pending.subject', 'jobs.apply_by', 'member_status.hid_profile', 'newsletter_issues.subject',
+  'chapter_coordinators.made_space_member', 'email_wording_versions.subject', 'facebook_pending.subject', 'jobs.apply_by', 'member_status.hid_profile', 'newsletter_issues.subject',
   'oauth_states.redirect_to', 'support_conversations.subject', 'support_conversations.wants_person', 'talent_listings.available_from',
   // teen_place_rules: reviewed_by is the reviewing lawyer's name as typed (free text, 120 characters), review_by is a
   // re-review due date; neither holds a profile id.

@@ -49,6 +49,7 @@ import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { moduleOn } from '../modules.js';
 import { runEmailRetention, emailTrackingOn } from './emailTracking.js';
+import { fillWording, liveWording, LINK_DAYS } from './emailWording.js';
 import { demoOn } from '../profiles.js';
 import { btrim, chars } from '../rules/profile.js';
 import { serviceModuleReady } from './services.js';
@@ -1915,29 +1916,34 @@ export function inviteLink(appOrigin, token) {
  */
 export function renderInviteEmail(firstName, link, opts = {}) {
   const name = left(String(firstName ?? '').trim(), 60);
-  const hi = name ? `Hi ${name},` : 'Hi,';
-  const body = 'Thanks for signing up. Your spot in the Indie Film Collective is ready: actors, artists and filmmakers sharing work, crewing up and making films together.';
-  const small = 'The link works for 30 days. It fills in the join form with what you told us; you sign in with a code we email you, or with Google. If this wasn’t you, ignore this email.';
+  // email_send_controls' wording editor (EMAILSEND-002): the latest APPROVED words, placeholders filled, when there are any
+  // (emailWording.js liveWording); otherwise the built-in words below, exactly as before. Either way the words are plain
+  // text: the layout escapes them, and the join link, signature and footer are never part of them.
+  const wd = opts.wording ? fillWording(opts.wording, { firstName: name, linkDays: LINK_DAYS }) : null;
+  const hi = wd ? wd.blocks.greeting : (name ? `Hi ${name},` : 'Hi,');
+  const body = wd ? wd.blocks.body : 'Thanks for signing up. Your spot in the Indie Film Collective is ready: actors, artists and filmmakers sharing work, crewing up and making films together.';
+  const small = wd ? wd.blocks.small : 'The link works for 30 days. It fills in the join form with what you told us; you sign in with a code we email you, or with Google. If this wasn’t you, ignore this email.';
+  const subject = wd ? wd.subject : 'You’re invited to the Indie Film Collective';
   // The branded layout (email_template_v2): the same words, with the logo band, a heading and the footer.
   if (opts.v2) {
-    const subject = 'You’re invited to the Indie Film Collective';
-    return brandedEmail({ lang: 'en', siteUrl: opts.siteUrl, subject, heading: 'Your spot is *ready*', preheader: body,
-      blocks: [{ p: hi }, { p: body }, { button: { href: link, label: 'Come join us' } }, { small }],
+    return brandedEmail({ lang: 'en', siteUrl: opts.siteUrl, subject, heading: wd ? wd.blocks.heading : 'Your spot is *ready*', preheader: body,
+      blocks: [{ p: hi }, { p: body }, { button: { href: link, label: wd ? wd.blocks.button : 'Come join us' } }, { small }],
       signature: opts.signature ?? DEFAULT_SIGNATURE, footer: { note: 'You’re getting this because you signed up on the Indie Film Collective’s site.', settingsUrl: `${trimSlash(opts.siteUrl ?? '')}/settings` } });
   }
   const url = escapeAll(link);
+  const lines = (t) => escapeAll(t).replace(/\n/g, '<br>');
   const html = [
     '<!doctype html><html lang="en"><body style="margin:0;padding:24px;background:#f6f4ef;font-family:Georgia,serif;color:#1d1b18">',
     '<div style="max-width:600px;margin:0 auto;background:#ffffff;padding:32px;border-radius:8px">',
-    `<p style="font-size:16px;line-height:1.6;margin:0 0 12px">${escapeAll(hi)}</p>`,
-    `<p style="font-size:16px;line-height:1.6;margin:0 0 20px">${escapeAll(body)}</p>`,
-    `<p style="margin:0 0 24px"><a href="${url}" style="display:inline-block;background:#1d1b18;color:#ffffff;font-family:Arial,sans-serif;font-size:15px;text-decoration:none;padding:12px 20px;border-radius:6px">Join the Collective</a></p>`,
-    `<p style="font-family:Arial,sans-serif;font-size:12px;line-height:1.5;color:#6b665c">${escapeAll(small)}</p>`,
+    `<p style="font-size:16px;line-height:1.6;margin:0 0 12px">${lines(hi)}</p>`,
+    `<p style="font-size:16px;line-height:1.6;margin:0 0 20px">${lines(body)}</p>`,
+    `<p style="margin:0 0 24px"><a href="${url}" style="display:inline-block;background:#1d1b18;color:#ffffff;font-family:Arial,sans-serif;font-size:15px;text-decoration:none;padding:12px 20px;border-radius:6px">${escapeAll(wd ? wd.blocks.button : 'Join the Collective')}</a></p>`,
+    `<p style="font-family:Arial,sans-serif;font-size:12px;line-height:1.5;color:#6b665c">${lines(small)}</p>`,
     `<p style="font-family:Arial,sans-serif;font-size:12px;line-height:1.5;color:#6b665c;margin:16px 0 0">${escapeAll(ORG_NAME)}<br>${escapeAll(nonprofitLine('en'))}</p>`,
     '</div></body></html>',
   ].join('');
   const text = `${hi}\n\n${body}\n\nJoin here: ${link}\n\n${small}\n\n--\n${ORG_NAME}\n${nonprofitLine('en')}`;
-  return { subject: 'You’re invited to the Indie Film Collective', html, text };
+  return { subject, html, text };
 }
 
 class Refusal extends Error { constructor(message, status = 400) { super(message); this.status = status; } }
@@ -2002,7 +2008,8 @@ function cardForScreens(row) {
 export async function inviteSettings(env) {
   const room = await brevoRoom(env);
   const v2 = await emailTemplateV2On(env);
-  return { room, v2, signature: v2 ? await emailSignature(env) : null, tracking: await emailTrackingOn(env) };
+  // wording: the invite's latest approved words (email_send_controls' wording editor), or null for the built-in ones.
+  return { room, v2, signature: v2 ? await emailSignature(env) : null, tracking: await emailTrackingOn(env), wording: await liveWording(env, '1') };
 }
 
 /** Review M2: one card's send slot, every SEND_SLOT_MS at most, claimed before an email goes out. */
@@ -2064,7 +2071,7 @@ async function sendInvite(env, actor, signupId, fresh, { audit, detail, s, brevo
   const cfg = brevoConfig(env);
   if (!cfg && !fallbackReady(env)) return { status: 503, body: { error: 'Brevo isn’t connected yet (its keys go in the data service’s settings in the Cloudflare dashboard). Copy the invite link and send it yourself for now.' } };
   // An invite the person asked for: transactional, so a fallback may take it when Brevo can't (src/email.js).
-  const invite = renderInviteEmail(String(l.firstName ?? ''), url, { v2: s.v2, siteUrl: siteUrl(env), signature: s.signature });
+  const invite = renderInviteEmail(String(l.firstName ?? ''), url, { v2: s.v2, siteUrl: siteUrl(env), signature: s.signature, wording: s.wording });
   const sent = await sendTransactionalEmail(env, { kind: 'onboarding-invite', to: { email: l.email, name: String(l.firstName ?? '') || null },
     // email_tracking: the invite is email 1 of the onboarding series; its tag lets Brevo's webhook say what happened to it.
     subject: invite.subject, html: invite.html, text: invite.text, tags: ['newsletter-confirm', ...(s.tracking ? ['series-1'] : [])] }, { skipBrevo: !cfg || brevoFull });

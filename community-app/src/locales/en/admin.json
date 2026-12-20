@@ -2954,6 +2954,73 @@
         "email_service": "The email service isn’t answering. {{remaining}} left: try the batch again later (nobody gets it twice)."
       },
       "done": "Done. Sent: {{sent}}. Not sent: {{failed}}."
+    },
+    "wording": {
+      "edit": "Edit wording",
+      "title": "Edit the wording",
+      "intro": "Change the subject line and the words. Saving makes a draft; nothing that is sent changes until you approve it.",
+      "locked": "The layout, the join button’s link, the signature, the footer, the unsubscribe link and the address stay as they are and can’t be changed here.",
+      "close": "Close the editor",
+      "loading": "Loading the wording…",
+      "loadFailed": "The wording couldn’t be loaded. Close this tab and try again from the card.",
+      "draftWaiting": "Version {{version}} is a draft waiting for your approval.",
+      "reviewDraft": "Review and approve",
+      "field": {
+        "subject": "Subject line",
+        "heading": "Heading",
+        "greeting": "Greeting",
+        "body": "Message",
+        "button": "Button words",
+        "small": "Small print"
+      },
+      "canUse": "You can use:",
+      "noPlaceholders": "No placeholders here.",
+      "mustKeep": "Must keep:",
+      "count": "{{used}} / {{max}} characters",
+      "problem": {
+        "missing": "This can’t be empty.",
+        "too_long": "This is longer than {{max}} characters.",
+        "new_line": "This has to fit on one line.",
+        "bad_characters": "This has hidden characters that can’t be sent. Type it again.",
+        "link": "Links can’t go in the words. The button already carries the join link.",
+        "unknown_placeholder": "{{placeholder}} doesn’t work here.",
+        "broken_placeholder": "A placeholder is broken. Write it with two curly braces on each side.",
+        "required_placeholder": "Keep {{placeholder}} here.",
+        "not_editable": "This part can’t be changed."
+      },
+      "fixFirst": "Fix the marked parts to save.",
+      "noChanges": "Nothing has changed yet.",
+      "saveNote": "Saving makes a draft. Emails keep the current words until you approve it.",
+      "saveDraft": "Save draft",
+      "reviewTitle": "Check version {{version}} before it’s used",
+      "reviewNote": "Before is what goes out now; After is the draft. Every link is turned off in both.",
+      "before": "Before: version {{version}} (in use now)",
+      "beforeBuiltIn": "Before: the original words (in use now)",
+      "after": "After: draft version {{version}}",
+      "approve": "Approve and use",
+      "backToEdit": "Back to editing",
+      "approveNote": "From then on, every invite email sent uses these words.",
+      "approved": "Version {{version}} is approved. Every invite email sent from now on uses it.",
+      "restored": "Version {{version}} is back as a new draft (version {{draft}}). Check it and approve it to use it.",
+      "restoredBuiltIn": "The original words are back as a new draft (version {{draft}}). Check them and approve them to use them.",
+      "history": "Every version",
+      "version": "Version {{version}}",
+      "status": {
+        "live": "In use",
+        "draft": "Draft",
+        "earlier": "Used before"
+      },
+      "fromBuiltIn": "copy of the original words",
+      "fromVersion": "copy of version {{version}}",
+      "savedBy": "Saved by {{name}}, {{at}}",
+      "approvedBy": "Approved by {{name}}, {{at}}",
+      "someone": "a former member",
+      "restore": "Restore",
+      "restoreLabel": "Restore version {{version}} as a new draft",
+      "builtIn": "The original words",
+      "builtInNote": "The words this email had before any edits.",
+      "restoreBuiltInLabel": "Restore the original words as a new draft",
+      "goldHint": "Put a word between asterisks, like *ready*, to show it in gold."
     }
   }
 }

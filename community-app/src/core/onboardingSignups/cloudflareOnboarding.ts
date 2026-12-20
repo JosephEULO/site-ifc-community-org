@@ -8,6 +8,7 @@ import { call, completeHandoff, dataUrl, sessionToken, viewAsHeaders } from '../
 import type * as Mock from './mockOnboarding';
 import { still, type PictureJson } from '../api/supabaseApi';
 import type { BulkInviteResult, CardSource, EmailBatchStep, EmailPreview, Consent, InvitePreview, OnboardingSignup, PolicyRead, SignupStatus, WhyJoining } from './types';
+import type { WordingVersion, WordingView } from './wording';
 
 interface Row {
   id: string; email: string; first_name: string; last_name: string; role: string; role_other: string | null; country: string;
@@ -175,8 +176,33 @@ export const batchSendOnboardingEmail: typeof Mock.batchSendOnboardingEmail = as
 };
 
 /** email_send_controls: the exact email for this person, links turned off (GET /admin/onboarding/email/preview). */
-export const onboardingEmailPreview: typeof Mock.onboardingEmailPreview = async (_claimed, id, email) => {
-  const r = await call<Partial<EmailPreview>>(`/admin/onboarding/email/preview?signupId=${encodeURIComponent(id)}&email=${encodeURIComponent(email)}`);
+export const onboardingEmailPreview: typeof Mock.onboardingEmailPreview = async (_claimed, id, email, version) => {
+  const v = version ? `&version=${encodeURIComponent(version)}` : '';
+  const r = await call<Partial<EmailPreview>>(`/admin/onboarding/email/preview?signupId=${encodeURIComponent(id)}&email=${encodeURIComponent(email)}${v}`);
   if (!r.ok || typeof r.value?.html !== 'string') return null;
-  return { subject: String(r.value.subject ?? ''), html: r.value.html, text: String(r.value.text ?? '') };
+  return { subject: String(r.value.subject ?? ''), html: r.value.html, text: String(r.value.text ?? ''),
+    wording: { id: r.value.wording?.id ?? null, version: Number(r.value.wording?.version ?? 0) } };
+};
+
+/** The wording editor (EMAILSEND-002): the built-in, live and draft words and every version (GET /admin/onboarding/email/wording). */
+export const onboardingEmailWording: typeof Mock.onboardingEmailWording = async (_claimed, email) => {
+  const r = await call<Partial<WordingView>>(`/admin/onboarding/email/wording?email=${encodeURIComponent(email)}`);
+  if (!r.ok || !r.value?.live || !Array.isArray(r.value.fields)) return null;
+  const v = r.value;
+  return { email, fields: v.fields ?? [], builtIn: v.builtIn ?? { subject: '', blocks: {} }, live: v.live as WordingVersion, draft: (v.draft as WordingVersion | null) ?? null, versions: v.versions ?? [] };
+};
+/** Save the words as a new DRAFT (nothing changes in sends until it is approved). */
+export const saveOnboardingEmailWording: typeof Mock.saveOnboardingEmailWording = async (_claimed, email, w) => {
+  const r = await call<{ version?: WordingVersion }>('/admin/onboarding/email/wording', { body: { email, subject: w.subject, blocks: w.blocks } });
+  return r.ok && r.value?.version ? { ok: true, value: r.value.version } : { ok: false, errors: r.ok ? ['The draft couldn’t be saved. Try again.'] : words(r, 'The draft couldn’t be saved. Try again.') };
+};
+/** "Approve and use": from now on every send of this email uses that version. */
+export const approveOnboardingEmailWording: typeof Mock.approveOnboardingEmailWording = async (_claimed, email, versionId) => {
+  const r = await call('/admin/onboarding/email/wording/approve', { body: { email, versionId } });
+  return r.ok ? { ok: true, value: null } : { ok: false, errors: words(r, 'The words couldn’t be approved. Try again.') };
+};
+/** An older version (or 'built-in') copied into a new draft. */
+export const restoreOnboardingEmailWording: typeof Mock.restoreOnboardingEmailWording = async (_claimed, email, versionId) => {
+  const r = await call<{ version?: WordingVersion }>('/admin/onboarding/email/wording/restore', { body: { email, versionId } });
+  return r.ok && r.value?.version ? { ok: true, value: r.value.version } : { ok: false, errors: r.ok ? ['That version couldn’t be restored. Try again.'] : words(r, 'That version couldn’t be restored. Try again.') };
 };
