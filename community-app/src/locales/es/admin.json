@@ -978,6 +978,10 @@
     "email_insights": {
       "label": "Detalles de seguimiento, copias enviadas y resumen diario",
       "description": "Necesita activado el seguimiento de correos. Activado, cada correo de bienvenida de una tarjeta de inscripción muestra si se entregó, se abrió y se hizo clic, con las horas, y un rebote o una denuncia de spam en rojo; los detalles avisan de que Apple Mail puede contar aperturas que la persona nunca hizo, así que los clics son la señal fiable. Cada correo enviado tiene Ver copia enviada: lo que decía cuando se envió, dibujado de nuevo a partir de su versión de texto y el nombre, con todos los enlaces desactivados (nunca se guarda el enlace para unirse ni el de baja). Cada mañana, cada Super Admin recibe un breve resumen de las últimas 24 horas (cuántos se enviaron, entregaron, abrieron, recibieron clics, rebotaron o se marcaron como spam), enviado solo a esa persona; no se envía nada un día en que no se envió nada. Desactivado, las tarjetas quedan exactamente como antes y no se envía ningún resumen. Empieza desactivado."
+    },
+    "newsletter_subscribers_view": {
+      "label": "Lista de suscriptores del boletín",
+      "description": "Activado, Admin › Boletín y notificaciones push muestra una sección Suscriptores (solo la ve el Super Admin): todas las personas que se suscribieron al boletín en el sitio web, leídas en directo de la lista del sitio, más quienes están en la lista de visitantes de la comunidad. Cada persona lleva la etiqueta Registro completo (también rellenó la tarjeta de inscripción, con un enlace para abrirla) o Solo boletín, con la fecha en que se unió y su estado. Los totales muestran a todos, registros completos, solo boletín, los últimos 7 días y bajas; puedes buscar por correo. Eliminar quita una dirección de la lista para siempre, después de que lo confirmes. Cada consulta de la lista y cada eliminación queda en el registro de auditoría, sin la dirección completa. No se copia nada a la comunidad. Desactivado, el panel del Boletín queda exactamente como antes. Empieza desactivado."
     }
   },
   "spaceModules": {

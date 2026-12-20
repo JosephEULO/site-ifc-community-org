@@ -82,6 +82,24 @@ describe('the Super Admin’s newsletter', () => {
     expect(await cf.removeNewsletterVisitor(admin, 'v1')).toEqual({ ok: true, value: status });
     expect(calls.at(-1)!.body).toEqual({ visitor: 'v1' });
   });
+
+  it('reads and removes newsletter subscribers (NEWS-002)', async () => {
+    const totals = { total: 1, fullSignup: 0, newsletterOnly: 1, last7Days: 1, unsubscribed: 0 };
+    const page = { rows: [{ key: 'website:7', source: 'website', id: '7', email: 'ada@example.test', joinedAt: 'x', status: 'subscribed', unsubscribedAt: null, origin: 'newsletter_only', cardId: null, sources: ['website'] }],
+      totals, page: 2, pages: 2, pageSize: 50, matched: 51, websiteRead: true };
+    script['GET /admin/newsletter/subscribers'] = { body: page };
+    expect(await cf.newsletterSubscribers(admin, ' ada ', 2)).toEqual(page);
+    expect(calls.at(-1)!.url).toBe('/admin/newsletter/subscribers?search=ada&page=2');
+    await cf.newsletterSubscribers(admin);
+    expect(calls.at(-1)!.url).toBe('/admin/newsletter/subscribers');
+    script['GET /admin/newsletter/subscribers'] = { status: 404, body: { error: 'module_off' } };
+    expect(await cf.newsletterSubscribers(admin)).toBeNull();
+    script['POST /admin/newsletter/subscribers/remove'] = { body: { ok: true, removed: { website: 1, community: 0 } } };
+    expect(await cf.removeNewsletterSubscriber(admin, 'website', '7')).toEqual({ ok: true, value: { website: 1, community: 0 } });
+    expect(calls.at(-1)!.body).toEqual({ source: 'website', id: '7' });
+    script['POST /admin/newsletter/subscribers/remove'] = refusal('That address isn’t on the list any more.', 404);
+    expect(await cf.removeNewsletterSubscriber(admin, 'website', '7')).toEqual({ ok: false, errors: ['That address isn’t on the list any more.'] });
+  });
 });
 
 describe('members and visitors', () => {

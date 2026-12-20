@@ -116,6 +116,48 @@
     "yesRemove": "Sim, remover",
     "removeLabel": "Remover {{email}}"
   },
+  "SubscribersSection": {
+    "title": "Assinantes",
+    "intro": "Todas as pessoas da lista da newsletter: as inscrições do site, lidas ao vivo da própria lista, e as da comunidade. Cadastro completo significa que também preencheram o cartão de inscrição.",
+    "cantLoad": "Não foi possível carregar a lista de assinantes. Tente de novo em instantes.",
+    "noWebsite": "A lista do site não pode ser lida daqui, então só aparecem as inscrições da comunidade.",
+    "totalsLabel": "Totais de assinantes",
+    "totals": {
+      "total": "Todos",
+      "fullSignup": "Cadastros completos",
+      "newsletterOnly": "Só newsletter",
+      "last7Days": "Últimos 7 dias",
+      "unsubscribed": "Cancelados"
+    },
+    "find": "Encontrar um endereço",
+    "noMatch": "Nenhum endereço corresponde.",
+    "noneYet": "Ninguém ainda.",
+    "caption_one": "{{count}} assinante",
+    "caption_other": "{{count}} assinantes",
+    "col": {
+      "email": "E-mail",
+      "joined": "Entrou em",
+      "kind": "Inscrição",
+      "status": "Status",
+      "actions": "Ações"
+    },
+    "fullSignup": "Cadastro completo",
+    "newsletterOnly": "Só newsletter",
+    "status": {
+      "subscribed": "Inscrito",
+      "unsubscribed": "Cancelado",
+      "pending": "Aguardando confirmação"
+    },
+    "openCard": "Abrir cartão",
+    "openCardLabel": "Abrir o cartão de inscrição de {{email}}",
+    "removeLabel": "Remover {{email}}",
+    "removeAsk": "Remover {{email}} da lista da newsletter de vez?",
+    "yesRemove": "Sim, remover",
+    "pagesLabel": "Páginas de assinantes",
+    "prev": "Anterior",
+    "next": "Próxima",
+    "pageOf": "Página {{page}} de {{pages}}"
+  },
   "ConfirmCap": {
     "today": "E-mails de confirmação hoje: <n>{{sent}} de {{cap}}</n>. Quando o limite é atingido, a inscrição pede para tentar de novo amanhã. Somando com a newsletter, nunca mais que os 300 por dia da Brevo.",
     "change": "Alterar o limite dos e-mails de confirmação",
@@ -193,7 +235,8 @@
     "signInPush": "Entre na sua conta para alterar suas configurações de notificação.",
     "pushOff": "As notificações no celular e no navegador ainda não estão ativadas.",
     "tryAgain": "Não deu certo. Tente de novo.",
-    "sdkLoad": "Não foi possível carregar o serviço de notificações. Um bloqueador no navegador pode estar impedindo."
+    "sdkLoad": "Não foi possível carregar o serviço de notificações. Um bloqueador no navegador pode estar impedindo.",
+    "subscriberGone": "Esse endereço não está mais na lista."
   },
   "Demo": {
     "postFrom": "Um post de {{name}}",

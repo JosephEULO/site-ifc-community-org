@@ -978,6 +978,10 @@
     "email_insights": {
       "label": "Détails du suivi, copies envoyées et résumé quotidien",
       "description": "Nécessite le suivi des e-mails activé. Activé, chaque e-mail d’accueil d’une fiche d’inscription indique s’il a été délivré, ouvert et cliqué, avec les heures, et un rebond ou un signalement de spam en rouge ; les détails préviennent qu’Apple Mail peut compter des ouvertures que la personne n’a jamais faites, donc les clics sont le signal fiable. Chaque e-mail parti propose Voir la copie envoyée : ce qu’il disait à l’envoi, redessiné à partir de sa version de texte et du prénom, avec tous les liens désactivés (aucun lien pour rejoindre ni lien de désinscription n’est conservé). Chaque matin, chaque Super Admin reçoit un court résumé des dernières 24 heures (combien ont été envoyés, délivrés, ouverts, cliqués, ont rebondi ou ont été signalés comme spam), envoyé à lui seul ; rien ne part un jour où rien n’a été envoyé. Désactivé, les fiches sont exactement comme avant et aucun résumé ne part. Désactivé au départ."
+    },
+    "newsletter_subscribers_view": {
+      "label": "Liste des abonnés à la newsletter",
+      "description": "Activé, Admin › Newsletter et notifications push affiche une section Abonnés (seul le Super Admin la voit) : toutes les personnes inscrites à la newsletter sur le site web, lues en direct dans la liste du site, plus celles de la liste des visiteurs de la communauté. Chaque personne porte l’étiquette Inscription complète (elle a aussi rempli la carte d’inscription, avec un lien pour l’ouvrir) ou Newsletter seule, avec sa date d’inscription et son statut. Les totaux montrent tout le monde, les inscriptions complètes, newsletter seule, les 7 derniers jours et les désabonnés ; vous pouvez chercher par e-mail. Retirer supprime une adresse de la liste pour de bon, après confirmation. Chaque consultation de la liste et chaque retrait sont consignés dans le journal d’audit, sans l’adresse complète. Rien n’est copié dans la communauté. Désactivé, le panneau Newsletter reste exactement comme avant. Désactivé au départ."
     }
   },
   "spaceModules": {

@@ -26,6 +26,7 @@ const SWITCHES = [
   { id: 'email_tracking', group: 'outreach', gate: 'onboarding', migration: '0063_email_tracking.sql' },
   { id: 'admin_card_v2', group: 'outreach', gate: 'onboarding', migration: '0064_admin_card_v2.sql' },
   { id: 'signup_card_edit', group: 'outreach', gate: 'onboarding', migration: '0075_signup_card_edit.sql' },
+  { id: 'newsletter_subscribers_view', group: 'outreach', gate: null, migration: '0092_newsletter_subscribers_view.sql' },
   { id: 'email_send_controls', group: 'outreach', gate: 'onboarding', migration: '0072_email_send_controls.sql' },
   { id: 'email_insights', group: 'outreach', gate: 'onboarding', migration: '0074_email_insights.sql' },
   { id: 'collective_plus', group: 'you', gate: null, migration: '0060_collective_plus.sql' },
