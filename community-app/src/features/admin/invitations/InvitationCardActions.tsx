@@ -1,11 +1,13 @@
 import * as Dropdown from '@radix-ui/react-dropdown-menu';
 import { useState } from 'react';
 import { Link } from 'react-router';
+import { isModuleOn } from '@/core/api';
 import { RESENDABLE_EMAILS, type OnboardingSignup } from '@/core/onboardingSignups';
 import { useT } from '@/core/i18n';
 import { Icon } from '@/design-system';
 import { Errors } from '../AdminDialog';
 import { ConfirmDialog } from './ConfirmDialog';
+import { SignupCardEditDialog } from '../cardEdit/SignupCardEditDialog';
 import type { InvitationActions } from './useInvitationActions';
 
 const item = 'flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-sm outline-none data-[highlighted]:bg-surface data-[highlighted]:text-tungsten';
@@ -17,7 +19,9 @@ const item = 'flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-lg 
  */
 export function InvitationCardActions({ card: c, name, actions: a, onView }: { card: OnboardingSignup; name: string; actions: InvitationActions; onView?: () => void }) {
   const { t } = useT('admin');
-  const [ask, setAsk] = useState<'remove' | 'resend' | null>(null);
+  const [ask, setAsk] = useState<'remove' | 'resend' | 'edit' | null>(null);
+  // signup_card_edit: Edit card, only for a card that hasn't joined (the server refuses those too).
+  const canEdit = isModuleOn('signup_card_edit') && c.status !== 'joined';
   // The server's rule (review M2): only an invited, unarchived card is resent, and Invite only for an unarchived card.
   const canResend = c.status === 'invited' && !c.archivedAt && RESENDABLE_EMAILS.has('1');
   return (
@@ -32,6 +36,7 @@ export function InvitationCardActions({ card: c, name, actions: a, onView }: { c
               <Dropdown.Item className={item} disabled={a.busy || Boolean(c.archivedAt)} onSelect={() => void a.invite()}>{t(c.status === 'invited' ? 'Onboarding.inviteAgain' : 'Onboarding.invite')}</Dropdown.Item>
               <Dropdown.Item className={item} onSelect={() => void a.copy()}>{t('Onboarding.copy')}</Dropdown.Item>
             </>)}
+            {canEdit && <Dropdown.Item className={item} onSelect={() => setAsk('edit')}>{t('CardEdit.editCard')}</Dropdown.Item>}
             {canResend && <Dropdown.Item className={item} disabled={a.busy} onSelect={() => setAsk('resend')}>{t('InvitationCard.resend')}</Dropdown.Item>}
             {c.status === 'joined' && c.member
               ? <Dropdown.Item asChild><Link to={`/members/${c.member.handle}`} className={item}>{t('InvitationCard.viewRecord')}</Link></Dropdown.Item>
@@ -48,6 +53,7 @@ export function InvitationCardActions({ card: c, name, actions: a, onView }: { c
         <ConfirmDialog title={t('Onboarding.removeAsk', { name })} description={t('InvitationCard.removeWhy')} confirm={t('Onboarding.removeYes')} cancel={t('Onboarding.removeKeep')} danger busy={a.busy}
           onClose={() => setAsk(null)} onConfirm={() => void a.remove().then((ok) => { if (ok) setAsk(null); })}><div className="mt-3"><Errors errors={a.errors} /></div></ConfirmDialog>
       )}
+      {ask === 'edit' && <SignupCardEditDialog card={c} onClose={() => setAsk(null)} />}
       {ask === 'resend' && (
         <ConfirmDialog title={t('InvitationCard.resendAsk', { name })} description={t('InvitationCard.resendWhy', { count: 1 })} confirm={t('InvitationCard.resendYes', { count: 1 })} cancel={t('InvitationCard.cancel')} busy={a.busy}
           onClose={() => setAsk(null)} onConfirm={() => void a.resend('1').then((ok) => { if (ok) setAsk(null); })}><div className="mt-3"><Errors errors={a.errors} /></div></ConfirmDialog>

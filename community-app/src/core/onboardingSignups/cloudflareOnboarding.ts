@@ -26,6 +26,8 @@ interface Row {
   archived_at?: string | null;
   referral?: { status: 'referred'; profile: { id: string; handle: string; display_name: string; avatar: PictureJson | null } } | { status: 'unrecognised' } | null;
   source?: CardSource | null;
+  /** Sent only while signup_card_edit is on. */
+  edited?: { role_2: string | null; role_3: string | null; place_label: string | null; edited_at: string | null; bio: string | null; pronouns: string | null };
   invite_sent_at?: string | null;
 }
 /** The same shaping as supabaseOnboarding.ts's toSignup (the data service also sends columns the screens never see). */
@@ -45,6 +47,8 @@ const toSignup = (r: Row): OnboardingSignup => ({
     ? { status: 'referred' as const, profile: { id: r.referral.profile.id, handle: r.referral.profile.handle, displayName: r.referral.profile.display_name, avatar: still(r.referral.profile.avatar, r.referral.profile.display_name) } }
     : { status: 'unrecognised' as const } } : {}),
   ...('source' in r ? { source: r.source ?? null } : {}),
+  ...(r.edited ? { edited: { role2: r.edited.role_2 ?? null, role3: r.edited.role_3 ?? null, placeLabel: r.edited.place_label ?? null,
+    editedAt: r.edited.edited_at ?? null, bio: r.edited.bio ?? null, pronouns: r.edited.pronouns ?? null } } : {}),
   ...('invite_sent_at' in r ? { inviteSentAt: r.invite_sent_at ?? null } : {}),
 });
 
@@ -137,6 +141,22 @@ export const bulkInviteOnboarding: typeof Mock.bulkInviteOnboarding = async (_cl
   const r = await call<BulkInviteResult>('/admin/onboarding/bulk-invite', { body: { signupIds: ids } });
   if (r.ok && r.value) return { ok: true, value: { sent: r.value.sent ?? [], failed: r.value.failed ?? [], skipped: r.value.skipped ?? [] } };
   return { ok: false, errors: r.ok ? ['The invites couldn’t be sent.'] : words(r, 'The invites couldn’t be sent.') };
+};
+
+/** signup_card_edit: save the Super Admin's edit of a card (POST /admin/onboarding/edit). Never changes its status, sends nothing. */
+export const updateOnboardingSignup: typeof Mock.updateOnboardingSignup = async (_claimed, id, e) => {
+  const r = await call('/admin/onboarding/edit', { body: { signupId: id, card: { email: e.email, first_name: e.firstName, last_name: e.lastName,
+    pronouns: e.pronouns, roles: e.roles, country: e.country, state: e.state, city: e.city, place_label: e.placeLabel, work_link: e.workLink,
+    why_joining: e.whyJoining, bio: e.bio } } });
+  if (r.ok) return { ok: true, value: null };
+  return { ok: false, errors: words(r, 'The card couldn’t be saved.'), ...(r.error.field ? { field: r.error.field } : {}), ...(r.error.code ? { code: r.error.code } : {}) };
+};
+
+/** signup_card_edit: replace the card's photo with a JPEG (base64, at most 300 KB) or remove it (null). */
+export const updateOnboardingPhoto: typeof Mock.updateOnboardingPhoto = async (_claimed, id, photo) => {
+  const r = await call('/admin/onboarding/edit-photo', { body: { signupId: id, photo } });
+  if (r.ok) return { ok: true, value: null };
+  return { ok: false, errors: words(r, 'The photo couldn’t be saved.'), ...(r.error.code ? { code: r.error.code } : {}) };
 };
 
 /** email_send_controls: send (or resend) one onboarding email from the card (POST /admin/onboarding/email/send). */

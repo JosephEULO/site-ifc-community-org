@@ -13,7 +13,10 @@ import { json } from '../http.js';
 /** Columns the screens never use and the browser must not get. photo_key, bio and pronouns are copied whatever
  *  front_door_v2 (PHOTO-001), so they are listed too: only the Admin list adds bio, pronouns and has_photo back, while the
  *  switch is on; the photo's storage key never leaves the data service. */
-export const PRIVATE_CARD_COLUMNS = ['invite_token', 'invite_expires_at', 'invited_by', 'referral_code', 'profile_id', 'updated_at', 'photo_key', 'bio', 'pronouns'];
+export const PRIVATE_CARD_COLUMNS = ['invite_token', 'invite_expires_at', 'invited_by', 'referral_code', 'profile_id', 'updated_at', 'photo_key', 'bio', 'pronouns',
+  // signup_card_edit (migration 0075): the Admin list adds role_2, role_3, place_label and edited_at back while the switch is
+  // on; website_email (the address the card arrived with) never leaves the data service.
+  'role_2', 'role_3', 'place_label', 'website_email', 'edited_at'];
 
 /** A card row without its private columns (B1). */
 export function publicCard(row) {

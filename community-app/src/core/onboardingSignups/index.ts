@@ -7,6 +7,7 @@ import * as live from './supabaseOnboarding';
 
 export * from './types';
 export { cardPlace } from './place';
+export * from './edits';
 export * from './sequences';
 export * from './emailStatus';
 export * from './summary';
@@ -25,6 +26,8 @@ export const resetDemoOnboarding = api.resetDemoOnboarding;
 export const archiveOnboardingSignup = api.archiveOnboardingSignup;
 export const resendOnboardingEmail = api.resendOnboardingEmail;
 export const bulkInviteOnboarding = api.bulkInviteOnboarding;
+export const updateOnboardingSignup = api.updateOnboardingSignup;
+export const updateOnboardingPhoto = api.updateOnboardingPhoto;
 export const sendOnboardingEmail = api.sendOnboardingEmail;
 export const batchSendOnboardingEmail = api.batchSendOnboardingEmail;
 export const onboardingEmailPreview = api.onboardingEmailPreview;
