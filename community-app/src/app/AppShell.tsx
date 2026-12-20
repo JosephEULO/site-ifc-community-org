@@ -14,6 +14,7 @@ import { ThemeController, useTheme } from '@/core/settings/useTheme';
 import { LayoutController, useLayout } from '@/core/layout';
 import { MobileLayoutController } from '@/core/layout/mobileV2';
 import { AccentController } from '@/core/settings/accent';
+import { PaletteController, ThemeSync, useActiveTheme } from '@/core/themes';
 import { CalmNav } from './CalmNav';
 import { StudioNav } from './studio/StudioSidebar';
 import { StudioTopBar } from './studio/StudioTopBar';
@@ -101,11 +102,14 @@ function PageLoading() {
 function Wordmark({ size = 'sidebar', small = false, alwaysDark = false }: { size?: 'sidebar' | 'header'; small?: boolean; alwaysDark?: boolean }) {
   const { theme } = useTheme();
   const { t } = useT('app');
-  const onLight = theme === 'light' && !alwaysDark;
+  // With a colour theme chosen (member_themes), the clapper logo in that theme's colours, on light themes too.
+  const palette = useActiveTheme();
+  const onLight = theme === 'light' && !alwaysDark && !palette;
   return (
     <Link to="/" aria-label={t('Wordmark.home')} className="group block">
       <IfcLogo
         onLight={onLight}
+        palette={palette}
         hoverClap
         className={clsx(
           'block max-w-full transition-opacity duration-200 group-hover:opacity-90',
@@ -194,6 +198,8 @@ export function AppShell() {
       <ThemeController />
       <LayoutController />
       <AccentController />
+      <PaletteController />
+      <QuietBoundary name="ThemeSync"><ThemeSync /></QuietBoundary>
       <MobileLayoutController />
       <QuietBoundary name="SessionSync"><SessionSync /></QuietBoundary>
       <QuietBoundary name="LiveStatusSync"><LiveStatusSync /></QuietBoundary>

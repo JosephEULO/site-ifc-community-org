@@ -587,6 +587,10 @@
       "label": "Colores de acento de los miembros",
       "description": "Los miembros eligen su propio color de acento en Ajustes, Apariencia, entre ocho colores revisados para que se lean bien en modo oscuro y claro. Solo cambia su propia vista: botones, enlaces, resaltados y el elemento seleccionado del menú. Tu logotipo, insignias, pases y colores de rol siguen en dorado. Apagado: todos ven el dorado y el selector se oculta; las elecciones guardadas vuelven al encenderlo. Empieza apagado."
     },
+    "member_themes": {
+      "label": "Temas de color de los miembros",
+      "description": "Los miembros eligen un tema de color combinado en Ajustes, Apariencia: seis oscuros (Golden Hour, el aspecto de hoy, más Noir, Technicolor, Blue Hour, Darkroom y Neon Night) y cuatro claros (Script Paper, Daylight, Matinee y Location Scout), todos revisados para que se lean bien. La claqueta del logotipo y COLLECTIVE toman el color del tema, y los temas claros también muestran el logotipo con claqueta. Solo cambia su propia vista; las insignias, los pases y los colores de rol no cambian. Mientras haya elegido un tema distinto de Golden Hour, el selector de acento se oculta. Apagado: todo se ve como hoy, con la elección de oscuro y claro y el selector de acento; los temas guardados vuelven al encenderlo. Empieza apagado."
+    },
     "lab_page_look": {
       "label": "Página de Indie Film Lab: nuevo diseño",
       "description": "La página cinematográfica de Indie Film Lab de tu maqueta: un gran banner con foto, tarjetas con imagen para los avances, citas de miembros sobre fotos y una franja de debates cerrada, siempre en oscuro. El mismo proceso de solicitud, enlaces de invitación y debates solo para miembros. Apagado: el diseño actual. Empieza apagado; puedes probarlo antes en /lab?look=new."
