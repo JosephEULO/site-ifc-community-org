@@ -15,8 +15,19 @@
  * the slide-in is skipped under prefers-reduced-motion (.kc-step-in in styles.css). Every card has a heading at the
  * card-title level, and cards 2 to 4 keep the Code's name as a hidden heading above it, so the outline stays whole.
  * The owner's colours are the single card's (KC_COLOURS), scoped to this screen.
+ *
+ * Listen (owner approval, Dec 20, 2026): each card has a small "Listen" button that plays the owner's own recorded voice
+ * reading that card, and a "Read transcript" toggle with the recording's exact words (the files in public/audio/kindness,
+ * see CARD_AUDIO). One shared <audio preload="none">: nothing loads until Listen is pressed, nothing plays by itself.
+ * The button is a toggle (aria-pressed; its visible word is Listen or Pause; its name is "Listen to this card read by
+ * Joseph"). Back, Next, Agree, leaving the card or the screen closing stops it. If the file can't load or play, that
+ * card's button goes away quietly (focus moves to the card's heading); Agree never depends on it. The recordings are in
+ * English in every language (the es/fr/pt words say so). The card words are the same in Versions 1 and 2, so the
+ * recordings serve both; card 1's recording is the welcome, so a member re-agreeing to an updated Code (the "We've
+ * updated the Kindness Code" intro) doesn't get card 1's button or transcript. Nothing here animates, so reduced motion
+ * has nothing to skip.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { CONDUCT_PATH, currentConduct } from '@/core/conduct';
 import { useT } from '@/core/i18n';
@@ -25,6 +36,29 @@ import { DO_KEYS, DONT_KEYS, HEADING, KC_COLOURS, KindnessAgreement, TITLE_FONT,
 const TOTAL = 4;
 /** The id suffix of each card's heading (the one that takes focus). Card 1's is the intro heading, as on the single card. */
 const HEADING_IDS = ['intro', 'values', 'do', 'look'] as const;
+
+/**
+ * Each card's recording and its exact transcript, in public/audio/kindness. The "-v1" is the recording's own version:
+ * when a card's words change, add new files with the next number (never overwrite one), so no browser or cache keeps
+ * playing the old words, and point this at them.
+ */
+const AUDIO_DIR = '/audio/kindness';
+const AUDIO_VERSION = 'v1';
+export const CARD_AUDIO = [1, 2, 3, 4].map((n) => ({
+  src: `${AUDIO_DIR}/kindness-card-${n}-${AUDIO_VERSION}.mp3`,
+  transcript: `${AUDIO_DIR}/kindness-card-${n}-${AUDIO_VERSION}.txt`,
+}));
+
+/** The play and pause marks on the Listen button (decorative; the button has its own name). */
+function PlayIcon({ playing }: { playing: boolean }) {
+  return (
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 16 16" className="size-3.5 shrink-0" fill="currentColor">
+      {playing ? <><rect x="3.5" y="2.5" width="3" height="11" rx="0.8" /><rect x="9.5" y="2.5" width="3" height="11" rx="0.8" /></> : <path d="M4.5 2.6v10.8a.6.6 0 0 0 .9.5l8.4-5.4a.6.6 0 0 0 0-1L5.4 2.1a.6.6 0 0 0-.9.5z" />}
+    </svg>
+  );
+}
+
+type Transcript = { state: 'loading' } | { state: 'ok'; text: string } | { state: 'failed' };
 
 export function KindnessSteps({ titleId, level = 2, updated = false, onFullCode, onAgreed }: {
   titleId: string;
@@ -51,7 +85,62 @@ export function KindnessSteps({ titleId, level = 2, updated = false, onFullCode,
     document.getElementById(headingId(step))?.focus({ preventScroll: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step]);
-  const go = (n: number) => { moved.current = true; setStep(n); };
+
+  // Listen: one shared audio element; which card's recording is loaded; whether it plays; the cards whose file failed.
+  const audio = useRef<HTMLAudioElement>(null);
+  const loadedCard = useRef<number | null>(null);
+  const listenButton = useRef<HTMLButtonElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const [failed, setFailed] = useState<ReadonlySet<number>>(new Set());
+  const [openTranscript, setOpenTranscript] = useState(false);
+  const [transcripts, setTranscripts] = useState<Record<number, Transcript>>({});
+  const stop = useCallback(() => {
+    const a = audio.current;
+    if (!a) return;
+    if (!a.paused) a.pause();
+    if (loadedCard.current !== null) { try { a.currentTime = 0; } catch { /* not loaded yet */ } }
+    setPlaying(false);
+  }, []);
+  const fail = (card: number) => {
+    const hadFocus = document.activeElement === listenButton.current;
+    setFailed((f) => new Set(f).add(card));
+    setPlaying(false);
+    if (hadFocus) document.getElementById(headingId(card))?.focus({ preventScroll: true });
+  };
+  const listen = () => {
+    const a = audio.current;
+    if (!a) return;
+    if (playing) { a.pause(); return; }
+    if (loadedCard.current !== step) { a.src = CARD_AUDIO[step]!.src; loadedCard.current = step; }
+    const card = step;
+    // A play() refused for any reason but an interruption (Back, Next, Pause pressed while it starts) counts as a failure.
+    const started = a.play() as Promise<void> | undefined;
+    started?.catch?.((e: unknown) => { if ((e as { name?: string })?.name !== 'AbortError') fail(card); });
+  };
+  // Leaving a card (any way) stops the recording and closes its transcript; so does the screen closing.
+  useEffect(() => { stop(); setOpenTranscript(false); }, [step, stop]);
+  useEffect(() => {
+    const a = audio.current;
+    return () => { if (a && !a.paused) a.pause(); };
+  }, []);
+  const toggleTranscript = () => {
+    const open = !openTranscript;
+    setOpenTranscript(open);
+    if (!open || transcripts[step]) return;
+    const card = step;
+    setTranscripts((m) => ({ ...m, [card]: { state: 'loading' } }));
+    fetch(CARD_AUDIO[card]!.transcript)
+      .then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))))
+      .then((text) => setTranscripts((m) => ({ ...m, [card]: { state: 'ok', text: text.trim() } })))
+      .catch(() => setTranscripts((m) => ({ ...m, [card]: { state: 'failed' } })));
+  };
+  // Card 1's recording is the welcome; a member re-agreeing sees the "updated" intro instead, so it isn't offered then.
+  const hasAudio = !(step === 0 && updated);
+  const canListen = hasAudio && !failed.has(step);
+  const transcript = transcripts[step];
+  const transcriptId = `${titleId}-transcript`;
+
+  const go = (n: number) => { stop(); moved.current = true; setStep(n); };
 
   const cardHeading = 'outline-none';
   const hiddenName = step > 0 && <Intro className="sr-only" lang="en">{t('names.conduct')}</Intro>;
@@ -71,8 +160,34 @@ export function KindnessSteps({ titleId, level = 2, updated = false, onFullCode,
         </p>
       </div>
 
+      {/* The one audio element for every card's recording: nothing loads before Listen, nothing plays by itself. */}
+      <audio ref={audio} preload="none" className="hidden" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
+        onEnded={() => setPlaying(false)} onError={() => { if (loadedCard.current !== null) fail(loadedCard.current); }} />
+
       <section key={step} aria-labelledby={headingId(step)}
-        className="kc-card kc-step-in rounded-2xl border border-[var(--kc-line)] border-t-[3px] border-t-[var(--kc-gold)] bg-[var(--kc-card)] px-4 pb-4 pt-5 shadow-2xl sm:px-11 sm:pb-6 sm:pt-8">
+        className="kc-card kc-step-in rounded-2xl border border-[var(--kc-line)] border-t-[3px] border-t-[var(--kc-gold)] bg-[var(--kc-card)] px-4 pb-4 pt-4 shadow-2xl sm:px-11 sm:pb-6 sm:pt-6">
+        {hasAudio && (
+          <div className="mb-3 sm:mb-4">
+            <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1">
+              {canListen && (
+                <button ref={listenButton} type="button" onClick={listen} aria-pressed={playing} aria-label={t('Listen.label')}
+                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--kc-gold)] px-3 py-1 text-[13px] font-semibold text-[var(--kc-gold)] transition-colors hover:bg-[var(--kc-gold)]/10 aria-pressed:bg-[var(--kc-gold)]/15">
+                  <PlayIcon playing={playing} />{playing ? t('Listen.pause') : t('Listen.listen')}
+                </button>
+              )}
+              <button type="button" onClick={toggleTranscript} aria-expanded={openTranscript} aria-controls={transcriptId}
+                className="whitespace-nowrap text-[13px] font-semibold text-[var(--kc-muted)] underline underline-offset-4 hover:text-[var(--kc-text)]">
+                {t('Listen.transcript')}
+              </button>
+            </div>
+            <div id={transcriptId} hidden={!openTranscript} lang="en"
+              className="mt-2 whitespace-pre-line rounded-lg border border-[var(--kc-line)] bg-white/[0.02] px-3 py-2.5 text-start text-[13.5px] leading-relaxed text-[var(--kc-muted)]">
+              {openTranscript && (transcript?.state === 'ok' ? transcript.text
+                : transcript?.state === 'failed' ? <a href={CARD_AUDIO[step]!.transcript} target="_blank" rel="noopener" className="font-semibold text-[var(--kc-gold)] underline underline-offset-4">{t('Listen.transcript')}</a>
+                : <span aria-hidden>…</span>)}
+            </div>
+          </div>
+        )}
         {step === 0 && (
           <div className="text-center">
             <Intro id={headingId(0)} tabIndex={-1} className={`text-xl font-semibold text-[var(--kc-text)] sm:text-2xl ${cardHeading}`}>{t(updated ? 'Agree.updatedHeading' : 'Agree.heading')}</Intro>
@@ -132,7 +247,8 @@ export function KindnessSteps({ titleId, level = 2, updated = false, onFullCode,
               <Title id={headingId(3)} tabIndex={-1} className={`inline text-[15px] font-bold text-[var(--kc-gold)] ${cardHeading}`}>{t('Card.calloutLead')}</Title>{' '}
               {t('Card.calloutAnd')} <em>{t('Card.calloutLookOut')}</em> {t('Card.calloutBody')}
             </div>
-            <div className="pt-3 sm:pt-5">
+            {/* Pressing Agree stops the recording (the form's submit, caught on its way up). */}
+            <div className="pt-3 sm:pt-5" onSubmitCapture={stop}>
               <KindnessAgreement onAgreed={onAgreed} compact />
             </div>
           </>

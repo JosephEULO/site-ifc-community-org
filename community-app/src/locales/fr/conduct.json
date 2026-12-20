@@ -71,6 +71,12 @@
     "next": "Suivant",
     "back": "Retour"
   },
+  "Listen": {
+    "listen": "Écouter (en anglais)",
+    "pause": "Pause",
+    "label": "Écouter cette carte lue par Joseph (en anglais)",
+    "transcript": "Lire la transcription (en anglais)"
+  },
   "Page": {
     "eyebrow": "Communauté",
     "subtitle": "Le Code de conduite de l’Indie Film Collective",

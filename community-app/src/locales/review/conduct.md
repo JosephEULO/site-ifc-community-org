@@ -14,3 +14,13 @@ Three new machine-written lines for the four-card agree screen; every other word
 - conduct.Steps.progress | Step {{step}} of {{total}} | es "Paso {{step}} de {{total}}", fr "Étape {{step}} sur {{total}}", pt "Passo {{step}} de {{total}}" | read aloud as the card changes ("Step 2 of 4").
 - conduct.Steps.next | Next | es "Siguiente", fr "Suivant", pt "Próximo" | the button to the next card.
 - conduct.Steps.back | Back | es "Atrás", fr "Retour", pt "Voltar" | the button to the card before.
+
+## KC-004 addendum (Listen buttons on the four cards)
+
+Four new machine-written lines. The recordings are the owner reading the cards in English, so the es/fr/pt button words
+say the audio is in English.
+
+- conduct.Listen.listen | Listen | es "Escuchar (en inglés)", fr "Écouter (en anglais)", pt "Ouvir (em inglês)" | the button's visible word while stopped.
+- conduct.Listen.pause | Pause | es "Pausa", fr "Pause", pt "Pausar" | the button's visible word while playing.
+- conduct.Listen.label | Listen to this card read by Joseph | es "Escuchar esta tarjeta leída por Joseph (en inglés)", fr "Écouter cette carte lue par Joseph (en anglais)", pt "Ouvir este cartão lido por Joseph (em inglês)" | the button's name read aloud (it starts with the visible word); "Joseph" is the owner's first name.
+- conduct.Listen.transcript | Read transcript | es "Leer la transcripción (en inglés)", fr "Lire la transcription (en anglais)", pt "Ler a transcrição (em inglês)" | opens the recording's exact words (English) under the button.

@@ -71,6 +71,12 @@
     "next": "Next",
     "back": "Back"
   },
+  "Listen": {
+    "listen": "Listen",
+    "pause": "Pause",
+    "label": "Listen to this card read by Joseph",
+    "transcript": "Read transcript"
+  },
   "Page": {
     "eyebrow": "Community",
     "subtitle": "The Indie Film Collective Code of Conduct",

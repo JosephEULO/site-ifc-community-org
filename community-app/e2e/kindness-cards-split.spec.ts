@@ -82,3 +82,84 @@ for (const path of ['/welcome', '/']) {
     await expect(page.getByRole('navigation', { name: /setup|steps/i })).toHaveCount(0);
   });
 }
+
+// Listen (owner approval, Dec 20, 2026): the owner's recorded voice reading each card, from public/audio/kindness.
+const LISTEN = 'Listen to this card read by Joseph';
+const audioState = (page: Page) => page.locator('.kc-steps audio').evaluate((a: HTMLAudioElement) => ({ src: a.getAttribute('src'), paused: a.paused, time: a.currentTime }));
+
+test('switch on: Listen plays each card’s own recording in a real browser; nothing loads first; Next and Agree stop it', async ({ page }) => {
+  const requested: string[] = [];
+  page.on('request', (r) => { if (r.url().includes('/audio/kindness/')) requested.push(new URL(r.url()).pathname); });
+  await signIn(page, { code_of_conduct: true, kindness_cards_split: true });
+  const dialog = dialogOf(page);
+  await expect(dialog.getByText('Step 1 of 4')).toBeVisible();
+  await expect(page.locator('.kc-steps audio')).toHaveAttribute('preload', 'none');
+  await page.waitForTimeout(500);
+  expect(requested).toEqual([]); // nothing fetched, nothing playing, before Listen
+  for (let i = 1; i <= 4; i++) {
+    const listen = dialog.getByRole('button', { name: LISTEN });
+    await expect(listen).toHaveAttribute('aria-pressed', 'false');
+    await expect(listen).toHaveText('Listen');
+    await listen.click();
+    await expect(listen).toHaveAttribute('aria-pressed', 'true');
+    await expect(listen).toHaveText('Pause');
+    await expect.poll(async () => (await audioState(page)).time).toBeGreaterThan(0); // really playing
+    expect((await audioState(page)).src).toBe(`/audio/kindness/kindness-card-${i}-v1.mp3`);
+    if (i < 4) {
+      await dialog.getByRole('button', { name: 'Next' }).click();
+      expect((await audioState(page)).paused).toBe(true);
+      await expect(dialog.getByRole('button', { name: LISTEN })).toHaveAttribute('aria-pressed', 'false');
+    }
+  }
+  expect(requested).toEqual(expect.arrayContaining([1, 2, 3, 4].map((n) => `/audio/kindness/kindness-card-${n}-v1.mp3`)));
+  // The transcript: the recording's exact words, in the page.
+  await dialog.getByRole('button', { name: 'Read transcript' }).click();
+  await expect(dialog.getByText(/^And this part matters most to me\./)).toBeVisible();
+  await dialog.getByRole('checkbox', { name: /I’ve read The Collective Kindness Code/ }).check();
+  await dialog.getByRole('button', { name: 'Agree' }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByRole('heading', { level: 1, name: /Connections/i })).toBeVisible();
+});
+
+test('switch on: a recording that can’t load hides its button and never blocks Agree', async ({ page }) => {
+  await page.route('**/audio/kindness/*.mp3', (r) => r.fulfill({ status: 404, body: '' }));
+  await signIn(page, { code_of_conduct: true, kindness_cards_split: true });
+  const dialog = dialogOf(page);
+  for (let i = 0; i < 3; i++) await dialog.getByRole('button', { name: 'Next' }).click();
+  await dialog.getByRole('button', { name: LISTEN }).click();
+  await expect(dialog.getByRole('button', { name: LISTEN })).toHaveCount(0);
+  await expect(dialog.getByRole('heading', { name: 'Every member agrees to this Code' })).toBeFocused();
+  await dialog.getByRole('checkbox', { name: /I’ve read The Collective Kindness Code/ }).check();
+  await dialog.getByRole('button', { name: 'Agree' }).click();
+  await expect(dialog).toHaveCount(0);
+});
+
+test('switch on with Version 2, re-agreeing: no button on card 1 (its “updated” intro), Listen on cards 2 to 4', async ({ page }) => {
+  // The Super Admin agrees to Version 1 on the four cards, turns Version 2 on, and is asked again.
+  await page.addInitScript((mods) => {
+    localStorage.setItem('ifc-demo-session', JSON.stringify({ state: { accountId: 'admin', joinedMemberId: null }, version: 0 }));
+    localStorage.setItem('ifc-demo-admin-v1', JSON.stringify({ modules: mods }));
+  }, { code_of_conduct: true, kindness_cards_split: true });
+  await page.goto('/connections');
+  const dialog = dialogOf(page);
+  await expect(dialog.getByRole('button', { name: LISTEN })).toBeVisible(); // a first agreement: card 1 has it
+  for (let i = 0; i < 3; i++) await dialog.getByRole('button', { name: 'Next' }).click();
+  await dialog.getByRole('checkbox', { name: /I’ve read The Collective Kindness Code/ }).check();
+  await dialog.getByRole('button', { name: 'Agree' }).click();
+  await expect(dialog).toHaveCount(0);
+  const goInApp = (path: string) => page.evaluate((p) => { history.pushState({}, '', p); dispatchEvent(new PopStateEvent('popstate')); }, path);
+  await goInApp('/admin?tab=modules');
+  const v2 = page.getByRole('switch', { name: 'Kindness Code version 2' });
+  await v2.scrollIntoViewIfNeeded();
+  await v2.click();
+  await expect(v2).toBeChecked();
+  await goInApp('/connections');
+  await expect(dialog.getByRole('heading', { name: 'We’ve updated the Kindness Code.' })).toBeVisible();
+  await expect(dialog.getByRole('button', { name: LISTEN })).toHaveCount(0);
+  await expect(dialog.getByRole('button', { name: 'Read transcript' })).toHaveCount(0);
+  for (let i = 2; i <= 4; i++) {
+    await dialog.getByRole('button', { name: 'Next' }).click();
+    await expect(dialog.getByRole('button', { name: LISTEN })).toBeVisible();
+  }
+  await expect(dialog.getByText('The Kindness Code, version 2. If it changes, you’ll be asked to agree to the new version.')).toBeVisible();
+});

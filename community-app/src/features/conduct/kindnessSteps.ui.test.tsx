@@ -4,7 +4,7 @@
  * and Next, "Step X of 4" read aloud, focus on each card's heading, "Read the full Code" on every card and ONE tick box,
  * on the last card; Agree posts the same version as the single card (Version 1, or Version 2 while kindness_code_v2 is on).
  */
-import { render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router';
@@ -14,6 +14,7 @@ import { useSession } from '@/core/auth/session';
 import { adminStore, COMMUNITY_MODULES, MODULES_OFF_BY_DEFAULT } from '@/core/api/adminStore';
 import { buildViewer } from '@/core/api/mockApi';
 import { getConductStatus, resetDemoConduct, seedDemoConduct } from '@/core/conduct';
+import { chooseLanguageNow as showLanguage } from '@/core/languages';
 import { useLayoutStore } from '@/core/layout';
 
 // Records every agreement the screen posts (and still saves it), so the version sent can be checked.
@@ -22,6 +23,18 @@ vi.mock('@/core/conduct', async (importOriginal) => {
   const real = await importOriginal<typeof import('@/core/conduct')>();
   return { ...real, agreeToConduct: (viewer: Parameters<typeof real.agreeToConduct>[0], version: string) => { posted.push(version); return real.agreeToConduct(viewer, version); } };
 });
+
+// jsdom doesn't play media: play() and pause() flip `paused` and fire the events a browser would; a test can make play() fail.
+type FakeMedia = HTMLMediaElement & { fakePaused?: boolean };
+const media = vi.hoisted(() => ({ playError: null as null | string }));
+Object.defineProperty(HTMLMediaElement.prototype, 'paused', { configurable: true, get(this: FakeMedia) { return this.fakePaused ?? true; } });
+const play = vi.fn(function (this: FakeMedia) {
+  if (media.playError) return Promise.reject(Object.assign(new Error('cannot play'), { name: media.playError }));
+  this.fakePaused = false; this.dispatchEvent(new Event('play')); return Promise.resolve();
+});
+const pause = vi.fn(function (this: FakeMedia) { this.fakePaused = true; this.dispatchEvent(new Event('pause')); });
+HTMLMediaElement.prototype.play = play as unknown as HTMLMediaElement['play'];
+HTMLMediaElement.prototype.pause = pause as unknown as HTMLMediaElement['pause'];
 
 globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
 const W = { timeout: 8000 };
@@ -38,6 +51,8 @@ beforeEach(() => {
   adminStore.replaceModules({});
   resetDemoConduct();
   posted.length = 0;
+  play.mockClear(); pause.mockClear(); media.playError = null;
+  vi.unstubAllGlobals();
   useLayoutStore.setState({ choice: 'studio', openGroups: {} });
 });
 
@@ -62,6 +77,10 @@ describe('Kindness Code in four cards (kindness_cards_split)', () => {
     expect(within(dialog).getByRole('checkbox')).toBeInTheDocument();
     expect(within(dialog).queryByRole('button', { name: 'Next' })).not.toBeInTheDocument();
     expect(within(dialog).queryByText(/Step \d of 4/)).not.toBeInTheDocument();
+    // No recordings on the single card.
+    expect(within(dialog).queryByRole('button', { name: 'Listen to this card read by Joseph' })).not.toBeInTheDocument();
+    expect(within(dialog).queryByRole('button', { name: 'Read transcript' })).not.toBeInTheDocument();
+    expect(document.querySelector('audio')).toBeNull();
   });
 
   it('on: four cards, one idea each, Next and Back, focus on each heading, the link on every card, one tick box at the end; Agree posts Version 1', { timeout: 30000 }, async () => {
@@ -197,8 +216,143 @@ describe('Kindness Code in four cards (kindness_cards_split)', () => {
     expect(screen.getByRole('dialog', { name: dialogName })).toBeInTheDocument();
     const link = within(dialog).getByRole('link', { name: /Read the full Code/ });
     const next = within(dialog).getByRole('button', { name: 'Next' });
+    const listen = within(dialog).getByRole('button', { name: 'Listen to this card read by Joseph' });
+    const transcript = within(dialog).getByRole('button', { name: 'Read transcript' });
     await user.tab(); expect(link).toHaveFocus();
     await user.tab(); expect(next).toHaveFocus();
-    await user.tab(); expect(link).toHaveFocus(); // wraps
+    await user.tab(); expect(listen).toHaveFocus(); // wraps to the top of the card
+    await user.tab(); expect(transcript).toHaveFocus();
+    await user.tab(); expect(link).toHaveFocus();
+  });
+});
+
+describe('Listen: the owner reading each card (kindness_cards_split on)', () => {
+  const LABEL = 'Listen to this card read by Joseph';
+  const audioEl = () => document.querySelector('audio')!;
+  async function openCards(extra: Record<string, boolean> = {}) {
+    adminStore.replaceModules({ code_of_conduct: true, kindness_cards_split: true, ...extra });
+    renderAt('/connections');
+    const dialog = await screen.findByRole('dialog', { name: dialogName }, W);
+    return { dialog, user: userEvent.setup() };
+  }
+
+  it('a Listen button on each of the four cards; nothing loads or plays by itself; each plays its own recording', { timeout: 30000 }, async () => {
+    const { dialog, user } = await openCards();
+    expect(audioEl()).toHaveAttribute('preload', 'none');
+    expect(audioEl().getAttribute('src')).toBeNull(); // nothing fetched before Listen
+    expect(audioEl().autoplay).toBe(false);
+    for (let i = 1; i <= 4; i++) {
+      const button = within(dialog).getByRole('button', { name: LABEL });
+      expect(button).toHaveAttribute('aria-pressed', 'false');
+      expect(button).toHaveTextContent('Listen');
+      expect(play).not.toHaveBeenCalled(); // no autoplay, on any card
+      if (i < 4) await user.click(within(dialog).getByRole('button', { name: 'Next' }));
+    }
+    for (let i = 4; i >= 1; i--) {
+      await user.click(within(dialog).getByRole('button', { name: LABEL }));
+      expect(audioEl().getAttribute('src')).toBe(`/audio/kindness/kindness-card-${i}-v1.mp3`);
+      expect(within(dialog).getByRole('button', { name: LABEL })).toHaveAttribute('aria-pressed', 'true');
+      expect(within(dialog).getByRole('button', { name: LABEL })).toHaveTextContent('Pause');
+      if (i > 1) await user.click(within(dialog).getByRole('button', { name: 'Back' }));
+    }
+    expect(play).toHaveBeenCalledTimes(4);
+    // Pause stops it; Listen again plays the same card from where it is.
+    await user.click(within(dialog).getByRole('button', { name: LABEL }));
+    expect(within(dialog).getByRole('button', { name: LABEL })).toHaveAttribute('aria-pressed', 'false');
+    expect(audioEl().paused).toBe(true);
+  });
+
+  it('Next, Back and Agree stop the recording', { timeout: 30000 }, async () => {
+    const { dialog, user } = await openCards();
+    await user.click(within(dialog).getByRole('button', { name: LABEL }));
+    expect(audioEl().paused).toBe(false);
+    await user.click(within(dialog).getByRole('button', { name: 'Next' }));
+    expect(audioEl().paused).toBe(true);
+    expect(within(dialog).getByRole('button', { name: LABEL })).toHaveAttribute('aria-pressed', 'false');
+    expect(within(dialog).getByRole('heading', { level: 3, name: 'What we stand for' })).toHaveFocus();
+    await user.click(within(dialog).getByRole('button', { name: LABEL }));
+    expect(audioEl().paused).toBe(false);
+    await user.click(within(dialog).getByRole('button', { name: 'Back' }));
+    expect(audioEl().paused).toBe(true);
+    for (let i = 0; i < 3; i++) await user.click(within(dialog).getByRole('button', { name: 'Next' }));
+    await user.click(within(dialog).getByRole('button', { name: LABEL }));
+    expect(audioEl().getAttribute('src')).toBe('/audio/kindness/kindness-card-4-v1.mp3');
+    expect(audioEl().paused).toBe(false);
+    await user.click(within(dialog).getByRole('checkbox'));
+    await user.click(within(dialog).getByRole('button', { name: 'Agree' }));
+    await screen.findByRole('heading', { level: 1, name: /Connections/i }, W);
+    expect(pause).toHaveBeenCalled();
+    expect(posted).toEqual(['1']);
+  });
+
+  it('a recording that won’t play hides that card’s button quietly and never blocks Agree', { timeout: 30000 }, async () => {
+    const { dialog, user } = await openCards();
+    // A file that fails to load (the audio element's error event) on card 1.
+    await user.click(within(dialog).getByRole('button', { name: LABEL }));
+    act(() => { fireEvent.error(audioEl()); });
+    expect(within(dialog).queryByRole('button', { name: LABEL })).not.toBeInTheDocument();
+    expect(within(dialog).getByRole('heading', { level: 2, name: 'Welcome to the community. Before you begin.' })).toHaveFocus();
+    expect(within(dialog).queryByRole('alert')).toBeNull();
+    // A play() the browser refuses, on card 4.
+    media.playError = 'NotSupportedError';
+    for (let i = 0; i < 3; i++) await user.click(within(dialog).getByRole('button', { name: 'Next' }));
+    await user.click(within(dialog).getByRole('button', { name: LABEL }));
+    expect(await within(dialog).findByRole('heading', { level: 3, name: 'Every member agrees to this Code' })).toHaveFocus();
+    expect(within(dialog).queryByRole('button', { name: LABEL })).not.toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Read transcript' })).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('checkbox'));
+    await user.click(within(dialog).getByRole('button', { name: 'Agree' }));
+    await screen.findByRole('heading', { level: 1, name: /Connections/i }, W);
+    expect(posted).toEqual(['1']);
+  });
+
+  it('Read transcript shows the recording’s exact words (English) under the button', { timeout: 30000 }, async () => {
+    const fetchMock = vi.fn((url: string) => Promise.resolve(new Response(`Words of ${url}\n`)));
+    vi.stubGlobal('fetch', fetchMock);
+    const { dialog, user } = await openCards();
+    const toggle = within(dialog).getByRole('button', { name: 'Read transcript' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    const panel = document.getElementById(toggle.getAttribute('aria-controls')!)!;
+    expect(panel).not.toBeVisible();
+    expect(fetchMock).not.toHaveBeenCalled();
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(await within(panel).findByText('Words of /audio/kindness/kindness-card-1-v1.txt')).toBeInTheDocument();
+    expect(panel).toHaveAttribute('lang', 'en');
+    await user.click(within(dialog).getByRole('button', { name: 'Next' }));
+    expect(within(dialog).getByRole('button', { name: 'Read transcript' })).toHaveAttribute('aria-expanded', 'false');
+    await user.click(within(dialog).getByRole('button', { name: 'Read transcript' }));
+    expect(await within(dialog).findByText('Words of /audio/kindness/kindness-card-2-v1.txt')).toBeInTheDocument();
+  });
+
+  it('the Version 2 re-accept: cards 2 to 4 keep Listen; card 1 (the “updated” intro the welcome recording doesn’t match) has none', { timeout: 30000 }, async () => {
+    seedDemoConduct(MAYA, '1');
+    const { dialog, user } = await openCards({ kindness_code_v2: true });
+    expect(within(dialog).getByRole('heading', { level: 2, name: 'We’ve updated the Kindness Code.' })).toBeInTheDocument();
+    expect(within(dialog).queryByRole('button', { name: LABEL })).not.toBeInTheDocument();
+    expect(within(dialog).queryByRole('button', { name: 'Read transcript' })).not.toBeInTheDocument();
+    for (let i = 2; i <= 4; i++) {
+      await user.click(within(dialog).getByRole('button', { name: 'Next' }));
+      await user.click(within(dialog).getByRole('button', { name: LABEL }));
+      expect(audioEl().getAttribute('src')).toBe(`/audio/kindness/kindness-card-${i}-v1.mp3`);
+    }
+  });
+
+  it('a new member while Version 2 is on (not a re-accept) gets card 1’s button too', { timeout: 25000 }, async () => {
+    const { dialog } = await openCards({ kindness_code_v2: true });
+    expect(within(dialog).getByRole('heading', { level: 2, name: 'Welcome to the community. Before you begin.' })).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: LABEL })).toBeInTheDocument();
+  });
+
+  it('in Spanish the button says the recording is in English', { timeout: 25000 }, async () => {
+    await act(() => showLanguage('es'));
+    try {
+      const { dialog } = await openCards();
+      const button = await within(dialog).findByRole('button', { name: 'Escuchar esta tarjeta leída por Joseph (en inglés)' }, W);
+      expect(button).toHaveTextContent('Escuchar (en inglés)');
+      expect(within(dialog).getByRole('button', { name: 'Leer la transcripción (en inglés)' })).toBeInTheDocument();
+    } finally {
+      await act(() => showLanguage('en'));
+    }
   });
 });
