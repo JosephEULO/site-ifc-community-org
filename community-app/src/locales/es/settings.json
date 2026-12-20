@@ -208,5 +208,56 @@
     },
     "typeLabel": "Escribe tu nombre de usuario (@{{handle}}) para confirmar",
     "deleting": "Eliminando…"
+  },
+  "ThemePicker": {
+    "legend": "Tema de color",
+    "hint": "Colores combinados para todo el sitio, incluida la claqueta del logotipo. Solo tú ves tu elección.",
+    "dark": "Oscuros",
+    "light": "Claros",
+    "default": "Predeterminado",
+    "description": "Hora dorada es el predeterminado. Tu elección se recuerda en esta cuenta.",
+    "didntSave": "Tu tema no se guardó en tu cuenta. Inténtalo de nuevo."
+  },
+  "ColorThemes": {
+    "golden_hour": {
+      "label": "Hora dorada",
+      "hint": "El aspecto de hoy: dorado sobre casi negro"
+    },
+    "noir": {
+      "label": "Cine negro",
+      "hint": "Blanco y negro con plateado"
+    },
+    "technicolor": {
+      "label": "Tecnicolor",
+      "hint": "Ciruela con coral y azafrán"
+    },
+    "blue_hour": {
+      "label": "Hora azul",
+      "hint": "Azul marino profundo con cian"
+    },
+    "darkroom": {
+      "label": "Cuarto oscuro",
+      "hint": "Carbón cálido con rojo de luz de seguridad"
+    },
+    "neon_night": {
+      "label": "Noche de neón",
+      "hint": "Morado tinta con rosa intenso y celeste"
+    },
+    "script_paper": {
+      "label": "Papel de guion",
+      "hint": "Papel crema con latón"
+    },
+    "daylight": {
+      "label": "Luz de día",
+      "hint": "Blanco limpio con verde azulado"
+    },
+    "matinee": {
+      "label": "Matiné",
+      "hint": "Rubor con rojo de telón de terciopelo"
+    },
+    "location_scout": {
+      "label": "Búsqueda de locaciones",
+      "hint": "Salvia con terracota"
+    }
   }
 }

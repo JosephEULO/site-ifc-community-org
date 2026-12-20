@@ -34,6 +34,7 @@ import { useChatDock } from '@/features/support/ChatDock';
 import { useLayoutStore } from '@/core/layout';
 import { i18next } from '@/core/i18n';
 import { resetDemoLanguages } from '@/core/languages';
+import { resetDemoThemes, useThemeChoiceStore } from '@/core/themes';
 
 // jsdom does not implement scrolling.
 window.scrollTo = () => {};
@@ -74,6 +75,11 @@ beforeEach(async () => {
   resetDemoChapters();
   resetDemoCrews();
   delete document.documentElement.dataset.theme;
+  // Member themes (THEMES-001): no theme chosen, and none of its colours left on <html>.
+  useThemeChoiceStore.getState().reset();
+  resetDemoThemes();
+  delete document.documentElement.dataset.palette;
+  document.documentElement.removeAttribute('style');
   postStore.reset();
   eventStore.reset();
   projectStore.reset();

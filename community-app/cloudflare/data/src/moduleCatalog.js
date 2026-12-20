@@ -621,6 +621,18 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": null
     },
     {
+      "id": "member_themes",
+      "label": "Member colour themes",
+      "description": "Members choose a matched colour theme in Settings, Appearance: six dark (Golden Hour, today's look, plus Noir, Technicolor, Blue Hour, Darkroom and Neon Night) and four light (Script Paper, Daylight, Matinee and Location Scout), each checked for readability. The logo's clapperboard and COLLECTIVE take the theme's colour, and light themes show the clapperboard logo too. It changes only their own view; badges, passes and role colours stay as they are. While a theme other than Golden Hour is chosen the accent picker is hidden. Off: everything looks as it does today, with the dark and light choice and the accent picker; saved themes come back when it is switched on. Starts off.",
+      "group": "you",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-MEMBER-THEMES",
+      "parent": "core_profiles",
+      "gate": null
+    },
+    {
       "id": "comment_reactions",
       "label": "Reactions on comments",
       "description": "Applause, Insightful and Love under each comment, the same three reactions posts have, with the heart in red. Members react as themselves and a second press takes it back. Needs the Cloudflare data service (not on the old Supabase backend). Starts off.",
@@ -809,6 +821,18 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "feature",
       "code": "F-ADMIN-CARD-V2",
+      "parent": "onboarding",
+      "gate": "onboarding"
+    },
+    {
+      "id": "signup_card_edit",
+      "label": "Edit sign-up cards",
+      "description": "Needs Onboarding on. On, each request card in Admin › Members › Onboarding has an Edit button (only the Super Admin sees it). You can change the names, pronouns, up to three roles from the community role list, the place, the work link, why they are joining, the bio and the photo (JPEG, at most 300 KB), and correct the email. Editing never changes the card’s status and sends nothing. A card whose invite was already accepted can’t be edited: the member’s profile is theirs to edit. A new email must not belong to another card or a member; if the card was already invited, its old link stops working and Invite again sends a fresh one to the new address. Every edit is recorded in the audit log, without addresses or names. Off, the cards are exactly as before. Starts off.",
+      "group": "outreach",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-SIGNUP-CARD-EDIT",
       "parent": "onboarding",
       "gate": "onboarding"
     },

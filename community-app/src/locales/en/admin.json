@@ -587,6 +587,10 @@
       "label": "Member accent colors",
       "description": "Members pick their own accent color in Settings, Appearance, from eight colors that are each checked for readability in dark and light. It changes only their own view: buttons, links, highlights and the selected menu item. Your logo, badges, passes and role colors stay gold. Off: everyone sees gold and the picker is hidden; saved picks come back when it is switched on. Starts off."
     },
+    "member_themes": {
+      "label": "Member colour themes",
+      "description": "Members choose a matched colour theme in Settings, Appearance: six dark (Golden Hour, today's look, plus Noir, Technicolor, Blue Hour, Darkroom and Neon Night) and four light (Script Paper, Daylight, Matinee and Location Scout), each checked for readability. The logo's clapperboard and COLLECTIVE take the theme's colour, and light themes show the clapperboard logo too. It changes only their own view; badges, passes and role colours stay as they are. While a theme other than Golden Hour is chosen the accent picker is hidden. Off: everything looks as it does today, with the dark and light choice and the accent picker; saved themes come back when it is switched on. Starts off."
+    },
     "lab_page_look": {
       "label": "Indie Film Lab page: new look",
       "description": "The cinematic Indie Film Lab page from your mockup: a big photo banner, picture cards for the previews, photo-backed member quotes and a locked discussions band, always dark. Same apply flow, invite links and members-only discussions. Off: the current layout. Starts off; you can try it first at /lab?look=new."
@@ -918,6 +922,10 @@
     "admin_card_v2": {
       "label": "Invitation card redesign",
       "description": "Needs Onboarding on. On, the request list in Admin › Members › Onboarding becomes a compact list: one row per person with their status and an onboarding counter (x of 8). Click a row to open the full card in a side panel (on a phone it opens in place), with Profile, Email activity and Agreements tabs. The three-dot menu adds Archive, Resend one email and Bulk invite; every action is recorded in the audit log, and Bulk invite and Resend ask you to confirm first. Each card shows who referred the person (or that they came directly) and the channel they came from, when known. Each card has its own link (?card=) that only the Super Admin can open. Off, the card is exactly as before. Starts off."
+    },
+    "signup_card_edit": {
+      "label": "Edit sign-up cards",
+      "description": "Needs Onboarding on. On, each request card in Admin › Members › Onboarding has an Edit button (only the Super Admin sees it). You can change the names, pronouns, up to three roles from the community role list, the place, the work link, why they are joining, the bio and the photo (JPEG, at most 300 KB), and correct the email. Editing never changes the card’s status and sends nothing. A card whose invite was already accepted can’t be edited: the member’s profile is theirs to edit. A new email must not belong to another card or a member; if the card was already invited, its old link stops working and Invite again sends a fresh one to the new address. Every edit is recorded in the audit log, without addresses or names. Off, the cards are exactly as before. Starts off."
     },
     "email_tracking": {
       "label": "Email tracking (sign-up cards)",
@@ -2660,6 +2668,54 @@
     "talentCreatorOn": "One account and one profile: a member's level plus a {{talent}} or {{creator}} extra, given only by a Super Admin.",
     "talentCreatorOff": "Offered while Collective+ levels is on.",
     "howToChange": "To change who can use a module, open it below and choose its level in “Who can use it”."
+  },
+  "CardEdit": {
+    "edit": "Edit",
+    "editCard": "Edit card",
+    "editLabel": "Edit {{name}}’s card",
+    "title": "Edit {{name}}’s card",
+    "description": "Changes are saved to this card only. Its status stays the same and nothing is sent.",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "pronouns": "Pronouns (optional)",
+    "email": "Email",
+    "emailHint": "This card was already invited. If you change the email, the old invite link stops working; use Invite again to send a fresh one to the new address.",
+    "roles": "Roles",
+    "rolePrimary": "Primary role",
+    "roleSecondary": "Second role (optional)",
+    "roleThird": "Third role (optional)",
+    "chooseRole": "Choose a role",
+    "noRole": "None",
+    "legacyRole": "They wrote “{{role}}” under Something else. Choose the closest role from the list; their own words stay on the card for reference.",
+    "needPrimary": "Choose a primary role.",
+    "roleOrder": "Choose the second role before the third.",
+    "duplicateRole": "Each role can only be chosen once.",
+    "place": "Place",
+    "country": "Country",
+    "chooseCountry": "Choose a country",
+    "state": "State or region (optional)",
+    "city": "City",
+    "placeLabel": "Place as shown (optional)",
+    "placeHint": "Shown on the card in place of the city, region and country.",
+    "workLink": "Work link (optional)",
+    "why": "Why they are joining",
+    "bio": "Short bio (optional)",
+    "bioCount": "{{count}} of {{max}} characters",
+    "photo": "Photo",
+    "photoNone": "No photo yet.",
+    "photoCurrent": "This card has a photo.",
+    "photoNew": "New photo chosen: {{name}}",
+    "photoRemoved": "The photo will be removed when you save.",
+    "photoChoose": "Choose a new photo",
+    "photoRemove": "Remove photo",
+    "photoKeep": "Keep the current photo",
+    "photoHint": "JPEG only, at most 300 KB. The photo stays private: only Super Admins see it.",
+    "photoNotJpeg": "Choose a JPEG photo.",
+    "photoTooBig": "That photo is larger than 300 KB.",
+    "save": "Save changes",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "edited": "Edited {{date}}"
   },
   "InvitationCard": {
     "status": {

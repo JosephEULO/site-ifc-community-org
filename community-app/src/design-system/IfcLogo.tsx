@@ -6,6 +6,17 @@ import logoHeroBody from '@/assets/brand/ifc-logo-hero-body.webp';
 import logoHeroArm from '@/assets/brand/ifc-logo-hero-arm.webp';
 import logoLight from '@/assets/brand/ifc-logo-light-plain.webp';
 import logoMonoSvg from '@/assets/brand/ifc-logo.svg?raw';
+import { DEFAULT_THEME, type ThemeId } from '@/core/themes/themes';
+
+// The recoloured logos for the member themes: only their addresses are bundled here, so a browser downloads only the
+// file it shows (the active theme's), never all of them.
+const THEMED = import.meta.glob<string>('@/assets/brand/themes/*.webp', { eager: true, query: '?url', import: 'default' });
+/** The recoloured file for a theme and part (the full logo, or the hover clap's body and arm), or null to use the original. */
+export function themedLogo(palette: ThemeId | null | undefined, part: 'hero' | 'body' | 'arm'): string | null {
+  if (!palette || palette === DEFAULT_THEME) return null;
+  const hit = Object.entries(THEMED).find(([path]) => path.endsWith(`/ifc-logo-${part}-${palette}.webp`));
+  return hit ? hit[1] : null;
+}
 
 /**
  * Indie Film Collective logo: Joey's own file, used exactly as he sent it (Nov 26: "change the logo to this logo"), a gold
@@ -26,6 +37,15 @@ import logoMonoSvg from '@/assets/brand/ifc-logo.svg?raw';
  * site's soft gold glow. When a mouse moves onto it, the arm opens and snaps shut with a glow flash (the front site's
  * arm-clap and glow-flash, 0.7s), once; it can clap again after it finishes. Only for a real mouse
  * ((hover: hover) and (pointer: fine)) and never under reduced motion. Switch off, or the light logo: the single image.
+ *
+ * Member themes (THEMES-001, member_themes switch, starts off). Owner, Dec 20, 2026: "Can we make the clapperboard in the
+ * logo change color too depending on what the user chooses?", then "We will use the slate logo for both light and dark
+ * options". With `palette` set to a theme other than Golden Hour, this same clapper logo is shown, recoloured offline by
+ * scripts/themes/recolor-logo.py into src/assets/brand/themes/: its gold (the clapper and COLLECTIVE) becomes the theme's
+ * accent at the same lightness, and on light themes its white "indie film" becomes the theme's text colour, so it reads
+ * on a light page; the red dot, the edges and the transparency are untouched. Light themes show it instead of the light
+ * logo. Golden Hour, no theme, or the switch off: the original files, exactly as before. Passes and badges never pass
+ * `palette`, so they keep the gold.
  */
 export const IFC_LOGO_RATIO = 760 / 790;
 const LIGHT_LOGO_RATIO = 1743 / 594;
@@ -35,14 +55,18 @@ function canClap(): boolean {
   return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(CLAP_QUERY).matches;
 }
 
-export function IfcLogo({ className, title = 'Indie Film Collective', onLight = false, hoverClap = false }: {
+export function IfcLogo({ className, title = 'Indie Film Collective', onLight: onLightAsked = false, hoverClap = false, palette = null }: {
   className?: string;
   title?: string;
   /** Use the light-background logo. */
   onLight?: boolean;
+  /** The member's colour theme (member_themes): the clapper logo in its colours, on light themes too. */
+  palette?: ThemeId | null;
   /** Clap like the front site's logo when a mouse moves onto it, while the logo_hover switch is on (dark logo only). */
   hoverClap?: boolean;
 }) {
+  const themedHero = themedLogo(palette, 'hero');
+  const onLight = onLightAsked && !themedHero;
   const [failed, setFailed] = useState(false);
   const [clapping, setClapping] = useState(false);
   const fallback = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -75,15 +99,15 @@ export function IfcLogo({ className, title = 'Indie Film Collective', onLight = 
         className={clsx('ifc-logo-clap', className, clapping && 'is-clapping')}
         onMouseEnter={clap}
       >
-        <img src={logoHeroBody} alt={title} width={760} height={790} decoding="async" onError={() => setFailed(true)} style={{ aspectRatio: String(IFC_LOGO_RATIO) }} />
-        <img src={logoHeroArm} alt="" aria-hidden="true" width={760} height={790} decoding="async" onError={() => setFailed(true)} className="ifc-logo-arm" ref={armRef} />
+        <img src={themedLogo(palette, 'body') ?? logoHeroBody} alt={title} width={760} height={790} decoding="async" onError={() => setFailed(true)} style={{ aspectRatio: String(IFC_LOGO_RATIO) }} />
+        <img src={themedLogo(palette, 'arm') ?? logoHeroArm} alt="" aria-hidden="true" width={760} height={790} decoding="async" onError={() => setFailed(true)} className="ifc-logo-arm" ref={armRef} />
       </span>
     );
   }
 
   return (
     <img
-      src={onLight ? logoLight : logoHero}
+      src={onLight ? logoLight : themedHero ?? logoHero}
       alt={title}
       width={onLight ? 433 : 760}
       height={onLight ? 148 : 790}

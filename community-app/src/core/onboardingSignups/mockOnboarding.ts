@@ -5,7 +5,9 @@
 import { adminStore } from '../api/adminStore';
 import type { WriteResult } from '../profile/schema';
 import type { Viewer } from '../types';
-import type { BulkInviteResult, InvitePreview, OnboardingSignup, SeriesEmailEvents } from './types';
+import { getRole } from '../taxonomy';
+import { englishCountryName, isCountryCode } from '../location/countries';
+import { WHY_JOINING, type BulkInviteResult, type CardEditResult, type InvitePreview, type OnboardingSignup, type SeriesEmailEvents, type SignupCardEdit } from './types';
 
 const ago = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
 const AGREED = '2026-12-18T15:04:05.000Z';
@@ -52,15 +54,21 @@ const seed = (): OnboardingSignup[] => [
 const V2_ONLY = new Set(['ob-5', 'ob-6']);
 let cards: OnboardingSignup[] = seed();
 const tokens = new Map<string, string>();
+/** signup_card_edit: photos the Super Admin put on a card in this browser. */
+const photos = new Map<string, Blob>();
 
-export function resetDemoOnboarding() { cards = seed(); tokens.clear(); }
+export function resetDemoOnboarding() { cards = seed(); tokens.clear(); photos.clear(); }
 
 export async function listOnboardingSignups(viewer: Viewer): Promise<OnboardingSignup[] | null> {
   if (viewer.member?.platformRole !== 'super_admin') return [];
+  // Like the data service: what the Super Admin edited comes only while signup_card_edit is on (a card never edited says so).
+  const edits = adminStore.isModuleOn('signup_card_edit');
+  const withEdits = ({ edited, ...c }: OnboardingSignup): OnboardingSignup => (edits
+    ? { ...c, edited: edited ?? { role2: null, role3: null, placeLabel: null, editedAt: null, bio: c.bio ?? null, pronouns: c.pronouns ?? null } } : { ...c });
   // Like the data service: archived_at, referral and source come only while admin_card_v2 is on; off, the preview shows
   // today's sample cards (no Jordan, no archived card), so the current card is exactly as before.
-  if (adminStore.isModuleOn('admin_card_v2')) return cards.map((c) => ({ ...c }));
-  return cards.filter((c) => !V2_ONLY.has(c.id)).map(({ archivedAt: _a, referral: _r, source: _s, ...c }) => ({ ...c }));
+  if (adminStore.isModuleOn('admin_card_v2')) return cards.map(withEdits);
+  return cards.filter((c) => !V2_ONLY.has(c.id)).map(({ archivedAt: _a, referral: _r, source: _s, ...c }) => withEdits(c));
 }
 
 export async function onboardingInviteLink(viewer: Viewer, id: string, origin: string): Promise<WriteResult<string>> {
@@ -102,6 +110,7 @@ export async function claimMyOnboardingSignup(_viewer: Viewer, _invite: string):
 export async function onboardingCardPhoto(_viewer: Viewer, id: string): Promise<Blob | null> {
   // The preview's one card photo is drawn (made up); a browser without object URLs (the tests) shows initials.
   const c = cards.find((x) => x.id === id);
+  if (c?.hasPhoto && photos.has(id)) return photos.get(id) ?? null;
   return c?.hasPhoto && id === 'ob-1' && typeof URL.createObjectURL === 'function' ? new Blob([NIA_PHOTO], { type: 'image/svg+xml' }) : null;
 }
 
@@ -135,4 +144,68 @@ export async function bulkInviteOnboarding(viewer: Viewer, ids: string[]): Promi
     (await sendOnboardingInvite(viewer, id, c.status === 'invited')).ok ? out.sent.push(id) : out.failed.push(id);
   }
   return { ok: true, value: out };
+}
+
+const URL_RE = /^https?:\/\/\S+$/i;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const chars = (v: string) => [...v].length;
+/** The data service's own words for a refused card edit (signupCardEdit.js), so the preview answers the same way. */
+function editProblem(c: OnboardingSignup, e: SignupCardEdit): { error: string; field: string; code?: string } | null {
+  const email = e.email.trim().toLowerCase();
+  if (email.length > 254 || !EMAIL_RE.test(email)) return { error: 'Check this field.', field: 'email' };
+  if (!e.firstName.trim() || chars(e.firstName.trim()) > 60) return { error: 'Check this field.', field: 'first_name' };
+  if (!e.lastName.trim() || chars(e.lastName.trim()) > 60) return { error: 'Check this field.', field: 'last_name' };
+  const ids = [...e.roles]; while (ids.length && !ids[ids.length - 1]) ids.pop();
+  if (!ids.length || !ids[0]) return { error: 'Choose a primary role.', field: 'role' };
+  if (ids.some((x) => !x)) return { error: 'Roles must be filled in order: primary, then secondary, then third.', field: 'role' };
+  if (ids.length > 3) return { error: 'Choose at most 3 roles.', field: 'role' };
+  if (new Set(ids).size !== ids.length) return { error: 'Each role can only be chosen once.', field: 'role' };
+  if (ids.some((x) => !getRole(x)?.active)) return { error: 'Choose roles from the community list.', field: 'role' };
+  if (!isCountryCode(e.country)) return { error: 'Choose a country from the list.', field: 'country' };
+  if (chars(e.state.trim()) > 80) return { error: 'Check this field.', field: 'state' };
+  if (!e.city.trim() || chars(e.city.trim()) > 80) return { error: 'Check this field.', field: 'city' };
+  if (e.workLink.trim() && (e.workLink.trim().length > 300 || !URL_RE.test(e.workLink.trim()))) return { error: 'Check this field.', field: 'work_link' };
+  if (e.whyJoining.some((w) => !WHY_JOINING.includes(w))) return { error: 'Check this field.', field: 'why_joining' };
+  if (chars(e.pronouns.trim()) > 40) return { error: 'Pronouns can be at most 40 characters.', field: 'pronouns' };
+  if (chars(e.bio.trim()) > 160) return { error: 'The bio can be at most 160 characters.', field: 'bio' };
+  if (chars(e.placeLabel.trim()) > 200) return { error: 'The place can be at most 200 characters.', field: 'place_label' };
+  if (email !== c.email && cards.some((x) => x.id !== c.id && x.email === email)) return { error: 'Another card already uses that email.', field: 'email', code: 'email_taken_card' };
+  return null;
+}
+
+/** signup_card_edit: the Super Admin edits a card (the preview keeps it in this browser). Never changes its status, sends nothing. */
+export async function updateOnboardingSignup(viewer: Viewer, id: string, e: SignupCardEdit): Promise<CardEditResult> {
+  if (viewer.member?.platformRole !== 'super_admin') return { ok: false, errors: ['Only the Super Admin can do this.'] };
+  const c = cards.find((x) => x.id === id);
+  if (!c) return { ok: false, errors: ['That sign-up isn’t there any more.'] };
+  if (c.status === 'joined') return { ok: false, errors: ['They have already joined, so this card can’t be edited. Their profile is theirs to edit now.'], code: 'card_joined' };
+  const p = editProblem(c, e);
+  if (p) return { ok: false, errors: [p.error], field: p.field, ...(p.code ? { code: p.code } : {}) };
+  const labels = e.roles.filter(Boolean).map((x) => getRole(x)?.label ?? x);
+  const email = e.email.trim().toLowerCase();
+  if (email !== c.email) tokens.delete(id);
+  Object.assign(c, { email, firstName: e.firstName.trim(), lastName: e.lastName.trim(), role: labels[0], country: englishCountryName(e.country),
+    state: e.state.trim() || null, city: e.city.trim(), workLink: e.workLink.trim() || null, whyJoining: [...new Set(e.whyJoining)].sort(),
+    bio: e.bio.trim() || null, pronouns: e.pronouns.trim() || null });
+  c.edited = { role2: labels[1] ?? null, role3: labels[2] ?? null, placeLabel: e.placeLabel.trim() || null, editedAt: new Date().toISOString(), bio: c.bio ?? null, pronouns: c.pronouns ?? null };
+  return { ok: true, value: null };
+}
+
+/** signup_card_edit: replace (a JPEG, base64, at most 300 KB) or remove (null) a card's photo. */
+export async function updateOnboardingPhoto(viewer: Viewer, id: string, photo: string | null): Promise<CardEditResult> {
+  if (viewer.member?.platformRole !== 'super_admin') return { ok: false, errors: ['Only the Super Admin can do this.'] };
+  const c = cards.find((x) => x.id === id);
+  if (!c) return { ok: false, errors: ['That sign-up isn’t there any more.'] };
+  if (c.status === 'joined') return { ok: false, errors: ['They have already joined, so this card can’t be edited. Their profile is theirs to edit now.'], code: 'card_joined' };
+  if (photo === null) { photos.delete(id); c.hasPhoto = false; }
+  else {
+    let bytes: Uint8Array;
+    try { bytes = Uint8Array.from(atob(photo), (ch) => ch.charCodeAt(0)); } catch { return { ok: false, errors: ['The photo must be a JPEG.'], field: 'photo' }; }
+    if (!(bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff)) return { ok: false, errors: ['The photo must be a JPEG.'], field: 'photo' };
+    if (bytes.length > 300 * 1024) return { ok: false, errors: ['The photo can be at most 300 KB.'], field: 'photo' };
+    photos.set(id, new Blob([bytes as BlobPart], { type: 'image/jpeg' }));
+    c.hasPhoto = true;
+  }
+  c.edited = { ...(c.edited ?? { role2: null, role3: null, placeLabel: null, bio: c.bio ?? null, pronouns: c.pronouns ?? null }), editedAt: new Date().toISOString() };
+  return { ok: true, value: null };
 }

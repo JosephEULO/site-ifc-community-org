@@ -60,7 +60,7 @@ const SITE_GROUPS: readonly ModuleGroup[] = [
     moduleIds: ['lab_applications', 'lab_page_look', 'film_icons', 'logo_hover', 'resources', 'distributor_report_card'],
     menuIds: ['lab', 'resources'] },
   { id: 'you', label: 'You',
-    moduleIds: ['link_hints', 'guided_tour', 'beta_builder_scorecard', 'beta_points', 'collective_plus', 'feature_suggestions', 'feedback_card', 'bug_report_v2', 'profile_required', 'saved_everything', 'member_perks', 'member_card', 'profile_banner_v2', 'report_bug', 'bug_screenshots', 'push_notifications', 'languages', 'member_accent'],
+    moduleIds: ['link_hints', 'guided_tour', 'beta_builder_scorecard', 'beta_points', 'collective_plus', 'feature_suggestions', 'feedback_card', 'bug_report_v2', 'profile_required', 'saved_everything', 'member_perks', 'member_card', 'profile_banner_v2', 'report_bug', 'bug_screenshots', 'push_notifications', 'languages', 'member_accent', 'member_themes'],
     menuIds: ['saved', 'perks', 'help', 'report-bug', 'ideas'] },
   { id: 'staff', label: 'Staff & site', menuLabel: 'Staff',
     moduleIds: ['account_hibernation', 'member_actions', 'member_activity_page', 'staff_message_anyone', 'admin_in_profile_menu', 'admin_overview_look', 'mobile_layout_v2', 'view_as', 'front_site', 'app_festivals', 'app_member_cards', 'app_studio', 'app_indiemdb', 'ai_failover', 'guide_skills', 'guide_memory', 'demo_content'],
@@ -69,7 +69,7 @@ const SITE_GROUPS: readonly ModuleGroup[] = [
     moduleIds: ['code_of_conduct', 'teen_membership', 'teen_jurisdiction_rules', 'signin_passkeys', 'signin_apple', 'signin_linking', 'facebook_email_fallback', 'turnstile', 'legal_policies'],
     menuIds: [] },
   { id: 'outreach', label: 'Outreach & analytics',
-    moduleIds: ['newsletter', 'newsletter_signup', 'email_template_v2', 'onboarding', 'invite_only_join', 'front_door_v2', 'email_tracking', 'admin_card_v2', 'short_referral_links', 'invite_page_welcome', 'copy_invite_link', 'invite_to_front_signup', 'invite_request_credit', 'posthog', 'web_analytics'],
+    moduleIds: ['newsletter', 'newsletter_signup', 'email_template_v2', 'onboarding', 'invite_only_join', 'front_door_v2', 'email_tracking', 'admin_card_v2', 'signup_card_edit', 'short_referral_links', 'invite_page_welcome', 'copy_invite_link', 'invite_to_front_signup', 'invite_request_credit', 'posthog', 'web_analytics'],
     menuIds: [] },
   // The groups for the new modules (KIT-001, Dec 18, 2026). Empty until their modules arrive; no menu pages yet, so the
   // menus are unchanged. A module's pages join a group's menu when it adds them here.

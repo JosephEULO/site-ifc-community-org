@@ -587,6 +587,10 @@
       "label": "Cores de destaque dos membros",
       "description": "Os membros escolhem a própria cor de destaque em Configurações, Aparência, entre oito cores verificadas para leitura nos modos escuro e claro. Muda só a visão deles: botões, links, destaques e o item de menu selecionado. Seu logotipo, selos, passes e cores de função continuam dourados. Desligado: todos veem o dourado e o seletor fica oculto; as escolhas salvas voltam quando for ligado. Começa desligado."
     },
+    "member_themes": {
+      "label": "Temas de cores dos membros",
+      "description": "Os membros escolhem um tema de cores combinadas em Configurações, Aparência: seis escuros (Golden Hour, o visual de hoje, mais Noir, Technicolor, Blue Hour, Darkroom e Neon Night) e quatro claros (Script Paper, Daylight, Matinee e Location Scout), todos verificados para leitura. A claquete do logotipo e COLLECTIVE assumem a cor do tema, e os temas claros também mostram o logotipo com claquete. Muda só a visão deles; selos, passes e cores de função não mudam. Enquanto um tema diferente de Golden Hour estiver escolhido, o seletor de destaque fica oculto. Desligado: tudo aparece como hoje, com a escolha de escuro e claro e o seletor de destaque; os temas salvos voltam quando for ligado. Começa desligado."
+    },
     "lab_page_look": {
       "label": "Página do Indie Film Lab: novo visual",
       "description": "A página cinematográfica do Indie Film Lab do seu mockup: um grande banner com foto, cartões com imagem para as prévias, citações de membros sobre fotos e uma faixa de discussões bloqueada, sempre escura. O mesmo fluxo de candidatura, links de convite e discussões só para membros. Desligado: o layout atual. Começa desligado; você pode testar antes em /lab?look=new."
@@ -918,6 +922,10 @@
     "admin_card_v2": {
       "label": "Novo cartão de convite",
       "description": "Precisa do Onboarding ligado. Ligado, a lista de pedidos em Admin › Membros › Onboarding vira uma lista compacta: uma linha por pessoa com o status e um contador de onboarding (x de 8). Clique numa linha para abrir o cartão completo num painel lateral (no celular ele abre no lugar), com as abas Perfil, Atividade de e-mail e Acordos. O menu de três pontos acrescenta Arquivar, Reenviar um e-mail e Convidar em lote; cada ação fica no registro de auditoria, e Convidar em lote e Reenviar pedem confirmação. Cada cartão mostra quem indicou a pessoa (ou que ela veio direto) e o canal por onde chegou, quando conhecido. Cada cartão tem seu próprio link (?card=) que só o Super Admin pode abrir. Desligado, o cartão fica exatamente como antes. Começa desligado."
+    },
+    "signup_card_edit": {
+      "label": "Editar cartões de inscrição",
+      "description": "Precisa do Onboarding ligado. Ligado, cada cartão de pedido em Admin › Membros › Onboarding tem um botão Editar (só o Super Admin o vê). Você pode mudar os nomes, os pronomes, até três funções da lista de funções da comunidade, o lugar, o link do trabalho, por que a pessoa está entrando, a bio e a foto (JPEG, no máximo 300 KB), e corrigir o e-mail. Editar nunca muda o status do cartão e não envia nada. Um cartão cujo convite já foi aceito não pode ser editado: o perfil é do membro. Um e-mail novo não pode pertencer a outro cartão nem a um membro; se o cartão já tinha sido convidado, o link antigo deixa de funcionar e Convidar de novo envia um novo para o novo endereço. Cada edição fica no registro de auditoria, sem endereços nem nomes. Desligado, os cartões ficam exatamente como antes. Começa desligado."
     },
     "email_tracking": {
       "label": "Acompanhamento de e-mails (cartões de inscrição)",
@@ -2660,6 +2668,54 @@
     "talentCreatorOn": "Uma conta e um perfil: o nível do membro mais um extra {{talent}} ou {{creator}}, dado apenas por um Super Admin.",
     "talentCreatorOff": "Oferecido enquanto Níveis Collective+ está ligado.",
     "howToChange": "Para mudar quem pode usar um módulo, abra-o abaixo e escolha o nível em “Quem pode usar”."
+  },
+  "CardEdit": {
+    "edit": "Editar",
+    "editCard": "Editar cartão",
+    "editLabel": "Editar o cartão de {{name}}",
+    "title": "Editar o cartão de {{name}}",
+    "description": "As mudanças são salvas só neste cartão. O status continua o mesmo e nada é enviado.",
+    "firstName": "Nome",
+    "lastName": "Sobrenome",
+    "pronouns": "Pronomes (opcional)",
+    "email": "E-mail",
+    "emailHint": "Este cartão já foi convidado. Se você mudar o e-mail, o link de convite antigo deixa de funcionar; use Convidar de novo para enviar um novo para o novo endereço.",
+    "roles": "Funções",
+    "rolePrimary": "Função principal",
+    "roleSecondary": "Segunda função (opcional)",
+    "roleThird": "Terceira função (opcional)",
+    "chooseRole": "Escolha uma função",
+    "noRole": "Nenhuma",
+    "legacyRole": "A pessoa escreveu “{{role}}” em Outra coisa. Escolha a função mais próxima da lista; as palavras dela ficam no cartão como referência.",
+    "needPrimary": "Escolha uma função principal.",
+    "roleOrder": "Escolha a segunda função antes da terceira.",
+    "duplicateRole": "Cada função só pode ser escolhida uma vez.",
+    "place": "Lugar",
+    "country": "País",
+    "chooseCountry": "Escolha um país",
+    "state": "Estado ou região (opcional)",
+    "city": "Cidade",
+    "placeLabel": "Lugar como aparece (opcional)",
+    "placeHint": "Aparece no cartão no lugar da cidade, da região e do país.",
+    "workLink": "Link do trabalho (opcional)",
+    "why": "Por que a pessoa está entrando",
+    "bio": "Bio curta (opcional)",
+    "bioCount": "{{count}} de {{max}} caracteres",
+    "photo": "Foto",
+    "photoNone": "Ainda sem foto.",
+    "photoCurrent": "Este cartão tem uma foto.",
+    "photoNew": "Nova foto escolhida: {{name}}",
+    "photoRemoved": "A foto será removida quando você salvar.",
+    "photoChoose": "Escolher uma foto nova",
+    "photoRemove": "Remover a foto",
+    "photoKeep": "Manter a foto atual",
+    "photoHint": "Só JPEG, no máximo 300 KB. A foto é privada: só os Super Admins a veem.",
+    "photoNotJpeg": "Escolha uma foto JPEG.",
+    "photoTooBig": "Essa foto tem mais de 300 KB.",
+    "save": "Salvar mudanças",
+    "saving": "Salvando…",
+    "cancel": "Cancelar",
+    "edited": "Editado em {{date}}"
   },
   "InvitationCard": {
     "status": {
