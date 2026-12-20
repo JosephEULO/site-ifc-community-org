@@ -7,6 +7,7 @@ import {
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { canModerate } from '@/core/permissions';
+import { FeedbackSentWith } from '@/features/feedback/FeedbackSentWith';
 import { fmtDateTime, useT } from '@/core/i18n';
 import { Button, MockBadge, Pill, Skeleton } from '@/design-system';
 import { Errors, inputClass } from '@/features/admin/AdminDialog';
@@ -59,6 +60,7 @@ export function SupportChatView({ chatId, helperName: helperNameProp, compact = 
           </li>
         ))}
       </ol>
+      {staff && <FeedbackSentWith kind="question" id={chat.id} />}
       <Errors errors={[...send.errors, ...person.errors, ...handBack.errors, ...close.errors]} />
       {(mine || staff) && (
         <form className={clsx('flex flex-col gap-2', compact && 'border-t border-line p-3')} onSubmit={(e) => { e.preventDefault(); submit(); }}>

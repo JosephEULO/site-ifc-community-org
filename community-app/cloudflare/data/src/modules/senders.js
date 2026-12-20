@@ -1991,7 +1991,8 @@ function cardForScreens(row) {
   if (!row) return null;
   // photo_key, bio and pronouns are copied whatever front_door_v2 (PHOTO-001); only the Admin list shows them, while it is
   // on, and the photo's storage key never leaves the data service.
-  const { admin_card_v2_, archived_at, signup_source, signup_campaign, send_claimed_at, photo_key, bio, pronouns, ...rest } = row;
+  const { admin_card_v2_, archived_at, signup_source, signup_campaign, send_claimed_at, photo_key, bio, pronouns,
+    role_2, role_3, place_label, website_email, edited_at, ...rest } = row;
   const out = publicCard(signupRow(rest));
   return admin_card_v2_ === 1 ? { ...out, archived_at: archived_at ?? null } : out;
 }

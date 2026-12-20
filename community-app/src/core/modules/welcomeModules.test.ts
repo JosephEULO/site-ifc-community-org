@@ -24,6 +24,7 @@ const SWITCHES = [
   { id: 'front_door_v2', group: 'outreach', gate: 'onboarding', migration: '0062_front_door_v2.sql' },
   { id: 'email_tracking', group: 'outreach', gate: 'onboarding', migration: '0063_email_tracking.sql' },
   { id: 'admin_card_v2', group: 'outreach', gate: 'onboarding', migration: '0064_admin_card_v2.sql' },
+  { id: 'signup_card_edit', group: 'outreach', gate: 'onboarding', migration: '0075_signup_card_edit.sql' },
   { id: 'collective_plus', group: 'you', gate: null, migration: '0060_collective_plus.sql' },
   { id: 'teen_membership', group: 'signin', gate: null, migration: '0070_teen_membership.sql' },
   { id: 'teen_jurisdiction_rules', group: 'signin', gate: 'teen_membership', migration: '0071_teen_place_rules.sql' },

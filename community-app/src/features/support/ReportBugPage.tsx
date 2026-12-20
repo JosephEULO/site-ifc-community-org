@@ -12,6 +12,8 @@ import { ModuleGate } from '@/features/misc/ModuleGate';
 import { deviceLine, stepsWithExpected, useLastPage } from './reportBug';
 import { bugReportV2On } from '@/core/feedback';
 import { BugReportV2Form } from '@/features/feedback/BugReportV2Form';
+import { feedbackCardOn } from '@/core/feedback/card';
+import { OpenFeedbackCardButton, useOpenCardOnArrival } from '@/features/feedback/FeedbackCard';
 
 /**
  * Report a Bug (Joey, 2026-11-28): opened from the menu. Signed-in members say what went wrong and, if they like, what
@@ -37,8 +39,20 @@ export function ReportBugPage() {
         </div>
       )}
       <PageHeader eyebrow={t('ReportBug.eyebrow')} title={t('ReportBug.title')}>{t('ReportBug.intro')}</PageHeader>
-      {bugReportV2On() ? <BugReportV2Form /> : <ReportBugForm />}
+      {feedbackCardOn() ? <ReportBugCard /> : bugReportV2On() ? <BugReportV2Form /> : <ReportBugForm />}
     </div>
+  );
+}
+
+/** Send Feedback card on (FEEDBACK-001): the card opens on Bug as the page loads; the button opens it again. */
+function ReportBugCard() {
+  const { t } = useT('feedback');
+  useOpenCardOnArrival('bug', true);
+  return (
+    <Card className="flex flex-col gap-3 p-5">
+      <p className="text-sm text-muted">{t('Card.bugIntro')}</p>
+      <OpenFeedbackCardButton type="bug" variant="primary" className="self-start">{t('Card.reportBug')}</OpenFeedbackCardButton>
+    </Card>
   );
 }
 

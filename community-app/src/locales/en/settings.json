@@ -208,5 +208,56 @@
     },
     "typeLabel": "Type your handle (@{{handle}}) to confirm",
     "deleting": "Deleting…"
+  },
+  "ThemePicker": {
+    "legend": "Color theme",
+    "hint": "Matched colors for the whole site, the logo’s clapperboard included. Only you see your choice.",
+    "dark": "Dark",
+    "light": "Light",
+    "default": "Default",
+    "description": "Golden Hour is the default. Your choice is remembered for this account.",
+    "didntSave": "Your theme didn’t save to your account. Try again."
+  },
+  "ColorThemes": {
+    "golden_hour": {
+      "label": "Golden Hour",
+      "hint": "Today’s look: gold on near-black"
+    },
+    "noir": {
+      "label": "Noir",
+      "hint": "Black and white with silver"
+    },
+    "technicolor": {
+      "label": "Technicolor",
+      "hint": "Plum with coral and saffron"
+    },
+    "blue_hour": {
+      "label": "Blue Hour",
+      "hint": "Deep navy with cyan"
+    },
+    "darkroom": {
+      "label": "Darkroom",
+      "hint": "Warm charcoal with safelight red"
+    },
+    "neon_night": {
+      "label": "Neon Night",
+      "hint": "Ink purple with hot pink and sky blue"
+    },
+    "script_paper": {
+      "label": "Script Paper",
+      "hint": "Cream paper with brass"
+    },
+    "daylight": {
+      "label": "Daylight",
+      "hint": "Clean white with teal"
+    },
+    "matinee": {
+      "label": "Matinee",
+      "hint": "Blush with velvet-curtain red"
+    },
+    "location_scout": {
+      "label": "Location Scout",
+      "hint": "Sage with terracotta"
+    }
   }
 }

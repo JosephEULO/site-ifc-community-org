@@ -7,6 +7,7 @@ import { coreRoutes } from './modules/core.js';
 import { onboardingRoutes } from './modules/onboarding.js';
 import { onboardingCardRoutes } from './modules/onboardingCards.js';
 import { invitationCardRoutes } from './modules/invitationCard.js';
+import { signupCardEditRoutes } from './modules/signupCardEdit.js';
 import { frontDoorRoutes } from './modules/frontDoorV2.js';
 import { emailTrackingRoutes } from './modules/emailTracking.js';
 import { frontSiteRoutes } from './modules/frontSite.js';
@@ -54,12 +55,14 @@ import { badgeRoutes } from './modules/badges.js';
 import { foundingMemberRoutes } from './modules/foundingMember.js';
 import { conductRoutes } from './modules/conduct.js';
 import { feedbackRoutes } from './modules/feedback.js';
+import { feedbackCardRoutes } from './modules/feedbackCard.js';
 import { builderRoutes } from './modules/builder.js';
 import { betaPointsRoutes } from './modules/betaPoints.js';
 import { collectivePlusRoutes } from './modules/collectivePlus.js';
 import { teenRoutes } from './modules/teen.js';
 import { teenPlaceRoutes } from './modules/teenPlaces.js';
 import { tourRoutes } from './modules/tour.js';
+import { memberThemeRoutes } from './modules/memberThemes.js';
 import { hibernationRoutes } from './modules/hibernation.js';
 import { memberActionRoutes } from './modules/memberActions.js';
 import { memberActivityPageRoutes } from './modules/memberActivityPage.js';
@@ -96,7 +99,7 @@ function kitRoutes(samples) {
     return r;
   }));
 }
-export const router = createRouter([...coreRoutes, ...authRoutes, ...signinMoreRoutes, ...signinLinkRoutes, ...tryPageRoutes, ...onboardingRoutes, ...onboardingCardRoutes, ...invitationCardRoutes, ...frontDoorRoutes, ...emailTrackingRoutes, ...frontSiteRoutes, ...inviteFrontSignupRoutes, ...memberRoutes, ...profileBannerRoutes, ...contentRoutes, ...labRoutes, ...spaceRoutes, ...greenRoomRoutes, ...roomFeatureRoutes, ...peopleRoutes, ...chatRoutes, ...supportRoutes, ...adminRoutes, ...operationsRoutes, ...servicesRoutes, ...eventRoutes, ...engagementRoutes, ...chapterRoutes, ...chapterRoleRoutes, ...chapterWallRoutes, ...chapterElectionRoutes, ...chapterLocalRoutes, ...chapterChallengeRoutes, ...chapterMeetupRoutes, ...crewRoutes, ...communityRoutes, ...resourceRoutes, ...projectRoutes, ...projectDetailRoutes, ...listingRoutes, ...auditionRoutes, ...filmRoutes, ...roughCutEventRoutes, ...challengeRoutes, ...liveRoutes, ...outreachRoutes, ...extrasRoutes, ...badgeRoutes, ...foundingMemberRoutes, ...conductRoutes, ...feedbackRoutes, ...builderRoutes, ...betaPointsRoutes, ...collectivePlusRoutes, ...teenRoutes, ...teenPlaceRoutes, ...tourRoutes, ...hibernationRoutes, ...guideRoutes, ...aiFailoverRoutes, ...translateRoutes, ...mediaRoutes, ...tmdbRoutes, ...billingRoutes, ...statsRoutes, ...overviewRoutes, ...senderRoutes, ...legalRoutes, ...kitRoutes(false), ...memberActionRoutes, ...memberActivityPageRoutes]);
+export const router = createRouter([...coreRoutes, ...authRoutes, ...signinMoreRoutes, ...signinLinkRoutes, ...tryPageRoutes, ...onboardingRoutes, ...onboardingCardRoutes, ...invitationCardRoutes, ...signupCardEditRoutes, ...frontDoorRoutes, ...emailTrackingRoutes, ...frontSiteRoutes, ...inviteFrontSignupRoutes, ...memberRoutes, ...profileBannerRoutes, ...contentRoutes, ...labRoutes, ...spaceRoutes, ...greenRoomRoutes, ...roomFeatureRoutes, ...peopleRoutes, ...chatRoutes, ...supportRoutes, ...adminRoutes, ...operationsRoutes, ...servicesRoutes, ...eventRoutes, ...engagementRoutes, ...chapterRoutes, ...chapterRoleRoutes, ...chapterWallRoutes, ...chapterElectionRoutes, ...chapterLocalRoutes, ...chapterChallengeRoutes, ...chapterMeetupRoutes, ...crewRoutes, ...communityRoutes, ...resourceRoutes, ...projectRoutes, ...projectDetailRoutes, ...listingRoutes, ...auditionRoutes, ...filmRoutes, ...roughCutEventRoutes, ...challengeRoutes, ...liveRoutes, ...outreachRoutes, ...extrasRoutes, ...badgeRoutes, ...foundingMemberRoutes, ...conductRoutes, ...feedbackRoutes, ...feedbackCardRoutes, ...builderRoutes, ...betaPointsRoutes, ...collectivePlusRoutes, ...teenRoutes, ...teenPlaceRoutes, ...tourRoutes, ...hibernationRoutes, ...guideRoutes, ...aiFailoverRoutes, ...translateRoutes, ...mediaRoutes, ...tmdbRoutes, ...billingRoutes, ...statsRoutes, ...overviewRoutes, ...senderRoutes, ...legalRoutes, ...kitRoutes(false), ...memberActionRoutes, ...memberThemeRoutes, ...memberActivityPageRoutes]);
 /** Test-only sample modules (modules/_*), answered only while the Worker has KIT_SAMPLES = "on"; no deployed Worker sets it. */
 export const sampleRouter = createRouter(kitRoutes(true));
 

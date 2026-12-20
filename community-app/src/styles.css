@@ -498,6 +498,9 @@ body {
 .ifc-logo-clap > .ifc-logo-arm { position: absolute; inset: 0; width: 100%; height: 100%; transform-origin: 17% 30.6%; }
 .ifc-logo-clap::before { content: ""; position: absolute; inset: -12% -18%; z-index: -1; border-radius: 50%;
   background: radial-gradient(closest-side, rgba(255, 212, 92, .3), rgba(252, 193, 26, 0)); opacity: 0; pointer-events: none; }
+/* Member themes (THEMES-001): the glow takes the theme's accent, like the recoloured clapper. Golden Hour keeps the gold above. */
+:root[data-palette] .ifc-logo-clap::before {
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--color-tungsten) 30%, transparent), transparent); }
 /* A real mouse only, so a tap never leaves it mid-clap, and never when the device asks for less motion. */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .ifc-logo-clap.is-clapping > .ifc-logo-arm { animation: ifc-arm-clap .7s cubic-bezier(.5, 0, .2, 1) both; }
