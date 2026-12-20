@@ -58,7 +58,8 @@ export function FeedbackCard({ initialType, onClose }: { initialType: FeedbackTy
   useEffect(() => {
     if (!file) { setPreview(null); return; }
     const url = URL.createObjectURL(file);
-    setPreview(url);
+    // The picked file's local blob: address, its meta-characters escaped before it becomes the preview's src.
+    setPreview(encodeURI(url));
     return () => URL.revokeObjectURL(url);
   }, [file]);
   useEffect(() => {
