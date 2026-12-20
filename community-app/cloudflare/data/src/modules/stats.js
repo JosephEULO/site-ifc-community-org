@@ -8,6 +8,7 @@
 import { anyone, superAdmin } from '../policies.js';
 import { json, nowIso } from '../http.js';
 import { demoOn, fromRow, rolesOf, PROFILE_COLUMNS } from '../profiles.js';
+import { memberActionsOn } from './memberActions.js';
 
 const STATES = new Set(['AL', 'AK', 'AZ', 'AR', 'CA', 'CO', 'CT', 'DE', 'DC', 'FL', 'GA', 'HI', 'ID', 'IL', 'IN', 'IA', 'KS', 'KY', 'LA', 'ME', 'MD', 'MA', 'MI',
   'MN', 'MS', 'MO', 'MT', 'NE', 'NV', 'NH', 'NJ', 'NM', 'NY', 'NC', 'ND', 'OH', 'OK', 'OR', 'PA', 'RI', 'SC', 'SD', 'TN', 'TX', 'UT', 'VT', 'VA', 'WA', 'WV',
@@ -63,10 +64,18 @@ async function communityStats({ env }) {
 /** listAllMembers: every profile the Super Admin may read, A to Z, with roles and the location as staff see it. */
 async function allMembers({ env, actor }) {
   const demo = await demoOn(env);
-  const { results } = await env.DB.prepare(`select ${PROFILE_COLUMNS.join(', ')} from profiles
+  // member_actions on: deleted members leave this list (their card goes), and members it hibernated or suspended stay,
+  // with their status, so the Super Admin can wake them or lift the suspension. Off: as before.
+  const actions = await memberActionsOn(env);
+  const { results } = await env.DB.prepare(actions
+    ? `select ${PROFILE_COLUMNS.join(', ')}, (select s.state from member_status s where s.profile_id = profiles.id) as member_state from profiles
+      where (trashed_at is null or id = ?1 or exists (select 1 from member_status s where s.profile_id = profiles.id)) and deleted_at is null
+        and (is_demo = 0 or ?2 = 1) order by display_name`
+    : `select ${PROFILE_COLUMNS.join(', ')} from profiles
     where (trashed_at is null or id = ?1) and (is_demo = 0 or ?2 = 1) order by display_name`).bind(actor.id, demo ? 1 : 0).all();
   const roles = await rolesOf(env, results.map((r) => r.id));
-  const rows = results.map((r) => ({ ...fromRow(r), location: r.location ?? '', profile_roles: roles.get(r.id) ?? [] }));
+  const rows = results.map((r) => ({ ...fromRow(r), location: r.location ?? '', profile_roles: roles.get(r.id) ?? [],
+    ...(actions ? { member_state: r.member_state ?? null } : {}) }));
   return json(rows.sort((a, b) => String(a.display_name).localeCompare(String(b.display_name))));
 }
 

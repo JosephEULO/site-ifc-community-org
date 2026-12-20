@@ -1,0 +1,174 @@
+{
+  "cancel": "Cancel",
+  "aiModerator": "AI Moderator",
+  "staff": "Staff",
+  "menu": {
+    "more": "More actions for {{name}}",
+    "hibernate": "Hibernate",
+    "wake": "Wake",
+    "suspend": "Suspend…",
+    "lift": "Lift suspension",
+    "delete": "Delete member…"
+  },
+  "status": {
+    "hibernated": "Hibernated",
+    "suspended": "Suspended (level {{level}})"
+  },
+  "hibernate": {
+    "title": "Hibernate {{name}}?",
+    "body": "They’re hidden from the whole community site and signed out. Nothing is deleted. Signing in again, or Wake, brings everything back.",
+    "yes": "Hibernate"
+  },
+  "wake": {
+    "title": "Wake {{name}}?",
+    "body": "They show on the community site again, with everything they made.",
+    "yes": "Wake"
+  },
+  "lift": {
+    "title": "Lift {{name}}’s suspension?",
+    "body": "They can sign in again and show on the community site, with everything they made.",
+    "yes": "Lift suspension"
+  },
+  "suspend": {
+    "title": "Suspend {{name}}?",
+    "body": "Choose a level and a reason. Every sanction is logged on their record, and staff are told.",
+    "secondAdmin": "This member is a Super Admin: a second Super Admin has to confirm before it applies.",
+    "level": "Level",
+    "reason": "Reason",
+    "note": "Note (optional)",
+    "noteRequired": "Note (required for Other)",
+    "yes1": "Send reminder",
+    "yes2": "Give warning",
+    "yes3": "Suspend",
+    "yes4": "Hold now"
+  },
+  "levels": {
+    "1": {
+      "name": "Reminder",
+      "short": "A nudge. Not logged as a sanction.",
+      "long": "A friendly reminder of the Kindness Code. It isn’t logged as a sanction."
+    },
+    "2": {
+      "name": "Formal warning",
+      "short": "Logged. They stay visible.",
+      "long": "A formal warning, logged on the member’s record. They stay visible and can still sign in."
+    },
+    "3": {
+      "name": "Timed suspension",
+      "short": "7 days, 30 on a repeat.",
+      "long": "Hidden from the community and can’t sign in for {{first}} days, {{repeat}} days on a repeat. It lifts by itself."
+    },
+    "4": {
+      "name": "Immediate hold",
+      "short": "Pending review.",
+      "long": "Hidden at once and can’t sign in while a person reviews it. For threats, sexual misconduct, unsafe-work pressure and hate speech."
+    },
+    "5": {
+      "name": "Removal",
+      "short": "Delete.",
+      "long": "The account and everything it made are deleted. Credits on other people’s projects keep the name only. It can’t be undone."
+    }
+  },
+  "reasons": {
+    "kindness_code": "Kindness Code violation",
+    "under_review": "Under review",
+    "threats": "Threats",
+    "sexual_misconduct": "Sexual misconduct",
+    "unsafe_work_pressure": "Unsafe-work pressure",
+    "hate_speech": "Hate speech",
+    "other": "Other"
+  },
+  "delete": {
+    "title": "Delete {{name}}?",
+    "body": "This is permanent and can’t be undone.",
+    "goes": "Their profile, posts, comments, messages they sent, reactions, follows, uploads and Rough Cuts entries are deleted, with their sign-up card and photo.",
+    "credits": "Credits on other people’s projects keep their name only, as plain text.",
+    "kept": "Only an audit line with ids and counts is kept.",
+    "next": "Continue",
+    "confirmTitle": "Type to confirm",
+    "typeIt": "Type {{name}} or DELETE to delete this member.",
+    "typeLabel": "Name or DELETE",
+    "yes": "Delete for good"
+  },
+  "done": {
+    "hibernated": "{{name}} is hibernated.",
+    "woken": "{{name}} is back.",
+    "lifted": "{{name}}’s suspension is lifted.",
+    "deleted": "{{name}} was deleted.",
+    "pendingConfirm": "Waiting for a second Super Admin to confirm.",
+    "level1": "Reminder sent to {{name}}.",
+    "level2": "{{name}} was warned.",
+    "level3": "{{name}} is suspended.",
+    "level4": "{{name}} is on hold pending review."
+  },
+  "guidelines": {
+    "levelN": "Level {{n}}"
+  },
+  "staffGuide": {
+    "title": "Moderation staff guide",
+    "intro": "How sanctions are decided and reviewed. Every sanction needs a recorded reason and is logged on the member’s record. Members read the plain-language version on the Community Standards page.",
+    "aiDecidesTitle": "How the AI Moderator decides",
+    "aiDecides": "The always-on AI Moderator applies a reminder or a formal warning by itself, and an immediate {{days}}-day hold for threats, sexual misconduct, unsafe-work pressure or hate speech. Anything heavier (a timed suspension, a 30-day suspension, a longer hold or a removal), and any sanction on a staff member, it only proposes. Every AI action is logged with the actor “AI Moderator” and its reason.",
+    "confirmTitle": "When a person must confirm",
+    "confirm": "Proposals from the AI wait below until a Super Admin confirms or rejects them. Suspending a Super Admin waits for a second Super Admin. Removal always needs the member’s name, or DELETE, typed to confirm.",
+    "appealsReviewTitle": "How to review an appeal",
+    "appealsReview": "A member can appeal within {{appeal}} days. The person who decides must not be whoever applied the sanction; an AI sanction always goes to a person. Read the reason, the member’s message and their record, then uphold or overturn. Overturning lifts the suspension at once.",
+    "noticesTitle": "Staff notices",
+    "notices": "Everyone on staff (every live moderator, admin and Super Admin) is told in the app about every sanction, once each, whoever applied it. Members get email only once the owner has approved the text.",
+    "emailsTitle": "Member emails",
+    "emails": "The hibernated, suspended and removed emails are drafts until the owner approves them. A test goes only to you.",
+    "publicPage": "Open the public Community Standards page"
+  },
+  "emails": {
+    "title": "Member emails",
+    "member_hibernated": "Hibernated",
+    "member_suspended": "Suspended or on hold",
+    "member_deleted": "Removed",
+    "approved": "approved",
+    "draft": "draft, not sent",
+    "test": "Send a test to me"
+  },
+  "queue": {
+    "title": "Waiting for a person",
+    "none": "Nothing waiting.",
+    "proposed": "{{by}} proposed {{level}} for {{name}} ({{reason}}).",
+    "pending": "{{level}} for {{name}} ({{reason}}) waits for a second Super Admin.",
+    "confirm": "Confirm",
+    "reject": "Reject"
+  },
+  "appeals": {
+    "title": "Open appeals",
+    "none": "No open appeals.",
+    "row": "{{name}} appealed: {{level}}.",
+    "uphold": "Uphold",
+    "overturn": "Overturn"
+  },
+  "notice": {
+    "title": "Your account is suspended",
+    "reason": "Reason: {{reason}}.",
+    "until": "It lifts on {{date}}.",
+    "review": "It’s on hold while a person on the team reviews it.",
+    "appeal": "You can appeal within {{days}} days. Someone who didn’t make the decision will look at it.",
+    "support": "Contact support"
+  },
+  "standards": {
+    "eyebrow": "The Collective",
+    "title": "Community Standards",
+    "intro": "What happens when someone breaks the Kindness Code, in plain words. We start small and only go further when we have to.",
+    "levelsTitle": "The five levels",
+    "seriousTitle": "Serious cases",
+    "serious": "Threats, sexual misconduct, pressure to work unsafely and hate speech can lead straight to an immediate hold while a person reviews what happened.",
+    "aiTitle": "The AI Moderator",
+    "ai": "An AI Moderator watches the community around the clock. By itself it can only send a reminder, give a formal warning, or put an account on hold for up to {{days}} days in serious cases. A person always decides anything heavier, and staff are told every time.",
+    "appealsTitle": "Appeals",
+    "appeals": "You can appeal any sanction within {{days}} days. A person on our team reviews it, and it won’t be the person who made the decision.",
+    "readCode": "Read the Kindness Code"
+  },
+  "appealPage": {
+    "title": "Appeal a suspension",
+    "intro": "Tell us why you think this decision was a mistake. You can appeal within {{days}} days, and a person who didn’t make the decision will review it.",
+    "why": "Your appeal",
+    "send": "Send appeal",
+    "sent": "Thank you. Your appeal was sent, and a person on our team will review it."
+  }
+}

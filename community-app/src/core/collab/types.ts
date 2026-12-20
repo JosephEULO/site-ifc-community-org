@@ -52,8 +52,12 @@ export interface TeamMember { member: MemberCard; role: string; joinedAt: string
 export type JoinRequestStatus = 'pending' | 'accepted' | 'declined' | 'withdrawn';
 export interface JoinRequest { id: string; projectId: string; requester: MemberCard; role: string; message: string; status: JoinRequestStatus; createdAt: string }
 
+/** A deleted member's credit on this project (member_actions Delete): the name only, as plain text, with no link. */
+export interface FormerCredit { name: string; role: string }
 export interface ProjectDetail {
   team: TeamMember[];
+  /** Credits kept by name for members who were deleted. */
+  formerCredits?: FormerCredit[];
   /** The owner (or the Super Admin) sees every request; a member sees only their own. */
   requests: JoinRequest[];
   isOwner: boolean;

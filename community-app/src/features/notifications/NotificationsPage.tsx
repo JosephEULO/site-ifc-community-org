@@ -52,6 +52,13 @@ export function notificationText(n: AppNotification): string {
     case 'builder_level': return t(`builderLevel.${n.detail === 'beta_builder' || n.detail === 'founding_builder' ? n.detail : 'beta_tester'}`);
     case 'builder_reward': return t(n.detail === 'approved' ? 'builderRewardApproved' : 'builderRewardDeclined');
     case 'hibernation_warning': return t('hibernationWarning', { count: Number(n.detail) || 7 });
+    // Member actions: the level and reason come as "L<level>:<reason>"; the member's name is the notice's link target.
+    case 'member_sanctioned': return t('memberSanctioned', { level: (n.detail ?? '').slice(1, 2) || '?' });
+    case 'sanction_proposed': return t('sanctionProposed', { level: (n.detail ?? '').slice(1, 2) || '?' });
+    case 'sanction_needs_confirm': return t('sanctionNeedsConfirm');
+    case 'sanction_appeal': return t('sanctionAppeal');
+    case 'moderation_reminder': return t('moderationReminder');
+    case 'moderation_warning': return t('moderationWarning');
     case 'feedback_update': return t(n.detail === 'idea_done' ? 'feedbackIdeaDone' : n.detail === 'idea_planned' ? 'feedbackIdeaPlanned' : 'feedbackBugFixed');
     case 'usage_alert': return n.detail ? t('usageAlertDetail', { detail: n.detail }) : t('usageAlert');
     case 'live_now': return n.space ? t('liveIn', { who, space: n.space.name }) : t('live', { who });

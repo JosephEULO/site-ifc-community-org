@@ -25,7 +25,8 @@
       "engagement": "Participación",
       "welcome": "Flujo de bienvenida",
       "builders": "Beta Builders",
-      "hibernation": "Reposo"
+      "hibernation": "Reposo",
+      "moderation": "Moderación"
     },
     "adminsOnly": "Solo para administradores",
     "adminsOnlyBody": "Esta área es para el superadministrador de la comunidad.",
@@ -953,6 +954,10 @@
     "account_hibernation": {
       "label": "Poner en reposo las cuentas inactivas",
       "description": "Los miembros sin actividad durante 60 días pasan a reposo: ocultos del directorio, la búsqueda de personas, los perfiles y Top Builders para todos menos el equipo. No se borra nada. Cada miembro recibe un aviso y un correo 7 días antes, y nadie pasa a reposo sin ese aviso. Iniciar sesión de nuevo reactiva la cuenta al instante. Los moderadores y el Super Admin nunca pasan a reposo. Admin, Reposo muestra los totales y permite al Super Admin eximir o reactivar a un miembro (queda en la auditoría). Empieza desactivado."
+    },
+    "member_actions": {
+      "label": "Acciones sobre miembros",
+      "description": "Acciones de la Super Admin sobre un miembro, desde Admin, Miembros: poner en reposo, suspender (un recordatorio, una advertencia formal, una suspensión de 7 días, 30 si se repite, o una retención inmediata pendiente de revisión) y eliminar. Los miembros en reposo o suspendidos quedan ocultos en todo el sitio de la comunidad y los suspendidos no pueden iniciar sesión; Despertar o Levantar lo recupera todo. Eliminar borra al miembro y todo lo que creó, y solo conserva su nombre en los créditos de proyectos de otras personas. El Moderador IA siempre activo puede dar recordatorios, advertencias y una retención de 7 días, y propone lo más grave para que lo confirme una persona. Cada sanción avisa al equipo en la app y queda en el registro del miembro. Empieza desactivado."
     }
   },
   "spaceModules": {

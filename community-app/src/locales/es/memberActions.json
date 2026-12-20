@@ -1,0 +1,174 @@
+{
+  "cancel": "Cancelar",
+  "aiModerator": "Moderador IA",
+  "staff": "El equipo",
+  "menu": {
+    "more": "Más acciones para {{name}}",
+    "hibernate": "Poner en reposo",
+    "wake": "Despertar",
+    "suspend": "Suspender…",
+    "lift": "Levantar la suspensión",
+    "delete": "Eliminar miembro…"
+  },
+  "status": {
+    "hibernated": "En reposo",
+    "suspended": "Suspendido (nivel {{level}})"
+  },
+  "hibernate": {
+    "title": "¿Poner en reposo a {{name}}?",
+    "body": "Queda oculto en todo el sitio de la comunidad y se cierra su sesión. No se borra nada. Volver a iniciar sesión, o Despertar, lo recupera todo.",
+    "yes": "Poner en reposo"
+  },
+  "wake": {
+    "title": "¿Despertar a {{name}}?",
+    "body": "Vuelve a aparecer en el sitio de la comunidad, con todo lo que creó.",
+    "yes": "Despertar"
+  },
+  "lift": {
+    "title": "¿Levantar la suspensión de {{name}}?",
+    "body": "Puede volver a iniciar sesión y aparecer en el sitio de la comunidad, con todo lo que creó.",
+    "yes": "Levantar la suspensión"
+  },
+  "suspend": {
+    "title": "¿Suspender a {{name}}?",
+    "body": "Elige un nivel y un motivo. Cada sanción queda en su registro y se avisa al equipo.",
+    "secondAdmin": "Este miembro es Super Admin: otra Super Admin debe confirmarlo antes de que se aplique.",
+    "level": "Nivel",
+    "reason": "Motivo",
+    "note": "Nota (opcional)",
+    "noteRequired": "Nota (obligatoria para Otro)",
+    "yes1": "Enviar recordatorio",
+    "yes2": "Advertir",
+    "yes3": "Suspender",
+    "yes4": "Retener ahora"
+  },
+  "levels": {
+    "1": {
+      "name": "Recordatorio",
+      "short": "Un aviso. No cuenta como sanción.",
+      "long": "Un recordatorio amable del Código de Amabilidad. No queda registrado como sanción."
+    },
+    "2": {
+      "name": "Advertencia formal",
+      "short": "Queda registrada. Sigue visible.",
+      "long": "Una advertencia formal, registrada en el historial del miembro. Sigue visible y puede iniciar sesión."
+    },
+    "3": {
+      "name": "Suspensión temporal",
+      "short": "7 días, 30 si se repite.",
+      "long": "Oculto en la comunidad y sin poder iniciar sesión durante {{first}} días, {{repeat}} días si se repite. Termina sola."
+    },
+    "4": {
+      "name": "Retención inmediata",
+      "short": "Pendiente de revisión.",
+      "long": "Oculto al momento y sin poder iniciar sesión mientras una persona lo revisa. Para amenazas, conducta sexual inapropiada, presión para trabajar sin seguridad y discurso de odio."
+    },
+    "5": {
+      "name": "Expulsión",
+      "short": "Eliminar.",
+      "long": "Se borran la cuenta y todo lo que creó. Los créditos en proyectos de otras personas conservan solo el nombre. No se puede deshacer."
+    }
+  },
+  "reasons": {
+    "kindness_code": "Infracción del Código de Amabilidad",
+    "under_review": "En revisión",
+    "threats": "Amenazas",
+    "sexual_misconduct": "Conducta sexual inapropiada",
+    "unsafe_work_pressure": "Presión para trabajar sin seguridad",
+    "hate_speech": "Discurso de odio",
+    "other": "Otro"
+  },
+  "delete": {
+    "title": "¿Eliminar a {{name}}?",
+    "body": "Es permanente y no se puede deshacer.",
+    "goes": "Se borran su perfil, publicaciones, comentarios, mensajes que envió, reacciones, seguimientos, archivos y entradas de Rough Cuts, junto con su tarjeta de registro y su foto.",
+    "credits": "Los créditos en proyectos de otras personas conservan solo su nombre, como texto.",
+    "kept": "Solo se guarda una línea de auditoría con identificadores y recuentos.",
+    "next": "Continuar",
+    "confirmTitle": "Escribe para confirmar",
+    "typeIt": "Escribe {{name}} o DELETE para eliminar a este miembro.",
+    "typeLabel": "Nombre o DELETE",
+    "yes": "Eliminar para siempre"
+  },
+  "done": {
+    "hibernated": "{{name}} está en reposo.",
+    "woken": "{{name}} ha vuelto.",
+    "lifted": "Se levantó la suspensión de {{name}}.",
+    "deleted": "Se eliminó a {{name}}.",
+    "pendingConfirm": "Esperando que otra Super Admin lo confirme.",
+    "level1": "Recordatorio enviado a {{name}}.",
+    "level2": "Se advirtió a {{name}}.",
+    "level3": "{{name}} está suspendido.",
+    "level4": "{{name}} está retenido pendiente de revisión."
+  },
+  "guidelines": {
+    "levelN": "Nivel {{n}}"
+  },
+  "staffGuide": {
+    "title": "Guía de moderación para el equipo",
+    "intro": "Cómo se deciden y revisan las sanciones. Cada sanción necesita un motivo registrado y queda en el historial del miembro. Los miembros leen la versión sencilla en la página de Normas de la Comunidad.",
+    "aiDecidesTitle": "Cómo decide el Moderador IA",
+    "aiDecides": "El Moderador IA siempre activo aplica por sí mismo un recordatorio o una advertencia formal, y una retención inmediata de {{days}} días por amenazas, conducta sexual inapropiada, presión para trabajar sin seguridad o discurso de odio. Lo más grave (una suspensión temporal, una de 30 días, una retención más larga o una expulsión), y cualquier sanción a alguien del equipo, solo lo propone. Cada acción de la IA queda registrada con el actor “Moderador IA” y su motivo.",
+    "confirmTitle": "Cuándo debe confirmar una persona",
+    "confirm": "Las propuestas de la IA esperan abajo hasta que una Super Admin las confirme o rechace. Suspender a una Super Admin espera a una segunda Super Admin. La expulsión siempre pide escribir el nombre del miembro, o DELETE, para confirmar.",
+    "appealsReviewTitle": "Cómo revisar una apelación",
+    "appealsReview": "Un miembro puede apelar en un plazo de {{appeal}} días. Quien decide no puede ser quien aplicó la sanción; una sanción de la IA siempre pasa a una persona. Lee el motivo, el mensaje del miembro y su historial, y luego mantenla o anúlala. Anularla levanta la suspensión al momento.",
+    "noticesTitle": "Avisos al equipo",
+    "notices": "Todo el equipo (cada moderador, administrador y Super Admin activo) recibe un aviso en la app por cada sanción, una sola vez por persona, la aplique quien la aplique. Los miembros solo reciben correo cuando la propietaria aprueba el texto.",
+    "emailsTitle": "Correos a miembros",
+    "emails": "Los correos de reposo, suspensión y expulsión son borradores hasta que la propietaria los apruebe. Una prueba se envía solo a ti.",
+    "publicPage": "Abrir la página pública de Normas de la Comunidad"
+  },
+  "emails": {
+    "title": "Correos a miembros",
+    "member_hibernated": "En reposo",
+    "member_suspended": "Suspendido o retenido",
+    "member_deleted": "Eliminado",
+    "approved": "aprobado",
+    "draft": "borrador, no se envía",
+    "test": "Enviarme una prueba"
+  },
+  "queue": {
+    "title": "Esperando a una persona",
+    "none": "No hay nada pendiente.",
+    "proposed": "{{by}} propuso {{level}} para {{name}} ({{reason}}).",
+    "pending": "{{level}} para {{name}} ({{reason}}) espera a otra Super Admin.",
+    "confirm": "Confirmar",
+    "reject": "Rechazar"
+  },
+  "appeals": {
+    "title": "Apelaciones abiertas",
+    "none": "No hay apelaciones abiertas.",
+    "row": "{{name}} apeló: {{level}}.",
+    "uphold": "Mantener",
+    "overturn": "Anular"
+  },
+  "notice": {
+    "title": "Tu cuenta está suspendida",
+    "reason": "Motivo: {{reason}}.",
+    "until": "Termina el {{date}}.",
+    "review": "Está en espera mientras una persona del equipo la revisa.",
+    "appeal": "Puedes apelar en un plazo de {{days}} días. La revisará alguien que no tomó la decisión.",
+    "support": "Contactar con soporte"
+  },
+  "standards": {
+    "eyebrow": "El Colectivo",
+    "title": "Normas de la Comunidad",
+    "intro": "Qué pasa cuando alguien incumple el Código de Amabilidad, en palabras sencillas. Empezamos por lo más leve y solo vamos más allá cuando hace falta.",
+    "levelsTitle": "Los cinco niveles",
+    "seriousTitle": "Casos graves",
+    "serious": "Las amenazas, la conducta sexual inapropiada, la presión para trabajar sin seguridad y el discurso de odio pueden llevar directamente a una retención inmediata mientras una persona revisa lo ocurrido.",
+    "aiTitle": "El Moderador IA",
+    "ai": "Un Moderador IA cuida la comunidad a todas horas. Por sí mismo solo puede enviar un recordatorio, dar una advertencia formal o retener una cuenta hasta {{days}} días en casos graves. Una persona siempre decide lo más grave, y el equipo recibe un aviso cada vez.",
+    "appealsTitle": "Apelaciones",
+    "appeals": "Puedes apelar cualquier sanción en un plazo de {{days}} días. La revisa una persona de nuestro equipo, y no será quien tomó la decisión.",
+    "readCode": "Leer el Código de Amabilidad"
+  },
+  "appealPage": {
+    "title": "Apelar una suspensión",
+    "intro": "Cuéntanos por qué crees que esta decisión fue un error. Puedes apelar en un plazo de {{days}} días, y la revisará una persona que no tomó la decisión.",
+    "why": "Tu apelación",
+    "send": "Enviar apelación",
+    "sent": "Gracias. Tu apelación se envió y una persona de nuestro equipo la revisará."
+  }
+}

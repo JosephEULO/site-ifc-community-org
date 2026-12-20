@@ -62,6 +62,8 @@ import { teenRoutes } from './modules/teen.js';
 import { teenPlaceRoutes } from './modules/teenPlaces.js';
 import { tourRoutes } from './modules/tour.js';
 import { hibernationRoutes } from './modules/hibernation.js';
+import { memberActionRoutes } from './modules/memberActions.js';
+import { memberActivityPageRoutes } from './modules/memberActivityPage.js';
 import { greenRoomRoutes } from './modules/greenRooms.js';
 import { guideRoutes } from './modules/guides.js';
 import { aiFailoverRoutes } from './modules/aiFailover.js';
@@ -95,7 +97,7 @@ function kitRoutes(samples) {
     return r;
   }));
 }
-export const router = createRouter([...coreRoutes, ...authRoutes, ...signinMoreRoutes, ...signinLinkRoutes, ...tryPageRoutes, ...onboardingRoutes, ...onboardingCardRoutes, ...invitationCardRoutes, ...frontDoorRoutes, ...emailTrackingRoutes, ...frontSiteRoutes, ...inviteFrontSignupRoutes, ...memberRoutes, ...profileBannerRoutes, ...contentRoutes, ...labRoutes, ...spaceRoutes, ...greenRoomRoutes, ...roomFeatureRoutes, ...peopleRoutes, ...chatRoutes, ...supportRoutes, ...adminRoutes, ...operationsRoutes, ...servicesRoutes, ...eventRoutes, ...engagementRoutes, ...chapterRoutes, ...chapterRoleRoutes, ...chapterWallRoutes, ...chapterElectionRoutes, ...chapterLocalRoutes, ...chapterChallengeRoutes, ...chapterMeetupRoutes, ...crewRoutes, ...communityRoutes, ...resourceRoutes, ...projectRoutes, ...projectDetailRoutes, ...listingRoutes, ...auditionRoutes, ...filmRoutes, ...roughCutEventRoutes, ...challengeRoutes, ...liveRoutes, ...outreachRoutes, ...extrasRoutes, ...badgeRoutes, ...foundingMemberRoutes, ...conductRoutes, ...feedbackRoutes, ...feedbackCardRoutes, ...builderRoutes, ...betaPointsRoutes, ...collectivePlusRoutes, ...teenRoutes, ...teenPlaceRoutes, ...tourRoutes, ...hibernationRoutes, ...guideRoutes, ...aiFailoverRoutes, ...translateRoutes, ...mediaRoutes, ...tmdbRoutes, ...billingRoutes, ...statsRoutes, ...overviewRoutes, ...senderRoutes, ...legalRoutes, ...kitRoutes(false)]);
+export const router = createRouter([...coreRoutes, ...authRoutes, ...signinMoreRoutes, ...signinLinkRoutes, ...tryPageRoutes, ...onboardingRoutes, ...onboardingCardRoutes, ...invitationCardRoutes, ...frontDoorRoutes, ...emailTrackingRoutes, ...frontSiteRoutes, ...inviteFrontSignupRoutes, ...memberRoutes, ...profileBannerRoutes, ...contentRoutes, ...labRoutes, ...spaceRoutes, ...greenRoomRoutes, ...roomFeatureRoutes, ...peopleRoutes, ...chatRoutes, ...supportRoutes, ...adminRoutes, ...operationsRoutes, ...servicesRoutes, ...eventRoutes, ...engagementRoutes, ...chapterRoutes, ...chapterRoleRoutes, ...chapterWallRoutes, ...chapterElectionRoutes, ...chapterLocalRoutes, ...chapterChallengeRoutes, ...chapterMeetupRoutes, ...crewRoutes, ...communityRoutes, ...resourceRoutes, ...projectRoutes, ...projectDetailRoutes, ...listingRoutes, ...auditionRoutes, ...filmRoutes, ...roughCutEventRoutes, ...challengeRoutes, ...liveRoutes, ...outreachRoutes, ...extrasRoutes, ...badgeRoutes, ...foundingMemberRoutes, ...conductRoutes, ...feedbackRoutes, ...feedbackCardRoutes, ...builderRoutes, ...betaPointsRoutes, ...collectivePlusRoutes, ...teenRoutes, ...teenPlaceRoutes, ...tourRoutes, ...hibernationRoutes, ...guideRoutes, ...aiFailoverRoutes, ...translateRoutes, ...mediaRoutes, ...tmdbRoutes, ...billingRoutes, ...statsRoutes, ...overviewRoutes, ...senderRoutes, ...legalRoutes, ...kitRoutes(false), ...memberActionRoutes, ...memberActivityPageRoutes]);
 /** Test-only sample modules (modules/_*), answered only while the Worker has KIT_SAMPLES = "on"; no deployed Worker sets it. */
 export const sampleRouter = createRouter(kitRoutes(true));
 
@@ -155,7 +157,7 @@ export default {
       if (greenRoom && res.status < 300) await auditGreenRoomAction(env, actor, greenRoom, route, request);
       return send(res);
     } catch (e) {
-      if (e instanceof HttpError) return send(json({ error: e.code }, e.status));
+      if (e instanceof HttpError) return send(json({ error: e.code, ...(e.reason ? { reason: e.reason } : {}), ...(e.until ? { until: e.until } : {}) }, e.status));
       console.error(e);
       return send(json({ error: 'server_error' }, 500));
     }
