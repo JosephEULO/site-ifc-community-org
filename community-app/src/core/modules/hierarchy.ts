@@ -51,6 +51,7 @@ export const HIERARCHY: Record<CommunityModuleId, Entry> = {
   account_hibernation: m(),
   member_actions: m(),
   email_send_controls: f('onboarding'), // also needs admin_card_v2 (checked by its routes and screens)
+  email_insights: f('onboarding'), // also needs email_tracking (checked by its routes, job and screens)
   member_activity_page: m(),
   link_hints: m(),
   guided_tour: m(),

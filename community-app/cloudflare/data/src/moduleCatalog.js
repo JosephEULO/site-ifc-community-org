@@ -825,6 +825,18 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": "onboarding"
     },
     {
+      "id": "email_insights",
+      "label": "Email tracking details, sent copies and daily digest",
+      "description": "Needs Email tracking on. On, each onboarding email on a sign-up card shows whether it was delivered, opened and clicked, with the times, and a bounce or a spam report in red; the details say that Apple Mail can count opens the person never made, so clicks are the reliable signal. Each email that went out has View sent copy: what it said when it was sent, drawn again from its wording version and the first name, with every link turned off (no join link or unsubscribe link is ever kept). Every morning, each Super Admin gets a short digest of the last 24 hours (how many were sent, delivered, opened, clicked, bounced or marked as spam), sent to them alone; nothing goes on a day nothing was sent. Off, the cards are exactly as before and no digest goes. Starts off.",
+      "group": "outreach",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-EMAIL-INSIGHTS",
+      "parent": "onboarding",
+      "gate": "onboarding"
+    },
+    {
       "id": "email_tracking",
       "label": "Email tracking (sign-up cards)",
       "description": "Needs Onboarding on. On, each request card in Admin › Members › Onboarding shows a row of small envelopes, one per email of the sign-up series (0 to 7, then A, B and C), coloured by what happened to it: sent, delivered, opened, clicked or bounced. Click or tap an envelope to see when it was sent, delivered and opened, and which links were clicked. Brevo reports this to the data service through a webhook; its secret token goes in the Authorization header, never in the address. Nothing is shown to members. Opens can be counted automatically by Apple Mail, so clicks are the reliable signal. Off, the row is hidden and the webhook answers 404. Starts off.",

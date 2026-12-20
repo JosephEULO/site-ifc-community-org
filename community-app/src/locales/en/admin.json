@@ -962,6 +962,10 @@
     "member_actions": {
       "label": "Member actions",
       "description": "Super Admin actions on a member, from Admin, Members: Hibernate, Suspend (a reminder, a formal warning, a timed suspension of 7 days, 30 on a repeat, or an immediate hold pending review) and Delete. Hibernated and suspended members are hidden from the whole community site and suspended members can’t sign in; Wake or Lift brings everything back. Delete removes the member and everything they made, keeping only their name on credits on other people’s projects. The always-on AI Moderator can give reminders, warnings and a 7-day hold, and proposes anything heavier for a person to confirm. Every sanction notifies staff in the app and is logged on the member’s record. Starts off."
+    },
+    "email_insights": {
+      "label": "Email tracking details, sent copies and daily digest",
+      "description": "Needs Email tracking on. On, each onboarding email on a sign-up card shows whether it was delivered, opened and clicked, with the times, and a bounce or a spam report in red; the details say that Apple Mail can count opens the person never made, so clicks are the reliable signal. Each email that went out has View sent copy: what it said when it was sent, drawn again from its wording version and the first name, with every link turned off (no join link or unsubscribe link is ever kept). Every morning, each Super Admin gets a short digest of the last 24 hours (how many were sent, delivered, opened, clicked, bounced or marked as spam), sent to them alone; nothing goes on a day nothing was sent. Off, the cards are exactly as before and no digest goes. Starts off."
     }
   },
   "spaceModules": {
@@ -2961,6 +2965,36 @@
       "builtInNote": "The words this email had before any edits.",
       "restoreBuiltInLabel": "Restore the original words as a new draft",
       "goldHint": "Put a word between asterisks, like *ready*, to show it in gold."
+    },
+    "insights": {
+      "title": "Tracking",
+      "strip": "{{delivered}}, {{opened}}, {{clicked}}",
+      "yes": {
+        "delivered": "delivered",
+        "opened": "opened",
+        "clicked": "clicked"
+      },
+      "no": {
+        "delivered": "not delivered yet",
+        "opened": "not opened yet",
+        "clicked": "not clicked yet"
+      },
+      "notYet": "Not yet",
+      "lastOf_one": "Once, {{when}}",
+      "lastOf_other": "{{count}} times, last {{when}}",
+      "appleNote": "Apple Mail can count an email as opened when the person never opened it, so opens can be too high. Clicks are the reliable signal.",
+      "websiteCopy": "The website sends this one, so its copy stays with the website.",
+      "viewCopy": "View sent copy",
+      "viewCopyLabel": "View the sent copy of {{email}} (opens in a new tab)",
+      "copyKicker": "Sent copy",
+      "copyNote": "What this email said when it went out, with their first name. Every link is turned off, the unsubscribe link too.",
+      "copyLoading": "Loading the sent copy…",
+      "copyFailed": "The sent copy couldn’t be loaded. Close this tab and try again from the card.",
+      "noCopy": "No copy was kept for this email. It went out before sent copies were switched on, or it hasn’t been sent yet.",
+      "whichSend": "Which send:",
+      "sentAt": "Sent",
+      "wording": "Words",
+      "copyFrame": "Sent copy of {{email}}"
     }
   }
 }

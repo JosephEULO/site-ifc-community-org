@@ -2,14 +2,14 @@ import clsx from 'clsx';
 import { useId, useState } from 'react';
 import { Link } from 'react-router';
 import { isModuleOn } from '@/core/api';
-import { agreementState, cardPlace, displayNumber, emailStatuses, engagement, onboardingProgress, previewPath, SENDABLE_EMAILS, sendControlsOn, sendState, type OnboardingSignup } from '@/core/onboardingSignups';
+import { agreementState, cardPlace, COPY_KEPT, displayNumber, insightsOn, sentCopyPath, emailStatuses, engagement, onboardingProgress, previewPath, SENDABLE_EMAILS, sendControlsOn, sendState, type OnboardingSignup } from '@/core/onboardingSignups';
 import { dateText } from '@/core/onboardingSignups/format';
 import { untrackedDate } from '@/core/onboardingSignups/emailStatus';
 import { useT } from '@/core/i18n';
 import { Button, Icon, Pill, TabList, panelId, tabId } from '@/design-system';
 import { Errors, inputClass } from '../AdminDialog';
 import { AgreementPanel } from '../agreements/AgreementPanel';
-import { EmailActivityPanel, type ActivityControls, type ActivityEmail, type ActivityGroup } from '../emailActivity/EmailActivityPanel';
+import { EmailActivityPanel, type ActivityControls, type ActivityInsights, type ActivityEmail, type ActivityGroup } from '../emailActivity/EmailActivityPanel';
 import { ConfirmDialog } from './ConfirmDialog';
 import { CardAvatar } from './CardAvatar';
 import { InvitationCardActions } from './InvitationCardActions';
@@ -153,11 +153,15 @@ function EmailActivity({ card: c, name, actions: a }: { card: OnboardingSignup; 
     previewHref: (e) => (SENDABLE_EMAILS.includes(e.id) ? previewPath(c.id, e.id) : null),
     busy: a.busy,
   } : undefined;
+  // email_insights (with email_tracking): the tracking strip, its times, the Apple Mail note and View sent copy. Off, none.
+  const insights: ActivityInsights | undefined = insightsOn() ? {
+    copyHref: (e) => (e.id === '0' ? 'website' : COPY_KEPT.has(e.id) ? sentCopyPath(c.id, e.id) : null),
+  } : undefined;
   const label = ask ? `${displayNumber(ask.email.id)} · ${ask.email.name}` : '';
   return (
     <>
       {!isModuleOn('email_tracking') && <p className="mb-3 text-sm text-muted">{t('InvitationCard.trackingOff')}</p>}
-      <EmailActivityPanel groups={groups} label={name} controls={controls} />
+      <EmailActivityPanel groups={groups} label={name} controls={controls} insights={insights} />
       {ask && (
         <ConfirmDialog
           title={t(ask.action === 'send' ? 'InvitationCard.send.askSend' : 'InvitationCard.send.askResend', { email: label, name })}

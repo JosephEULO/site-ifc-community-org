@@ -962,6 +962,10 @@
     "member_actions": {
       "label": "Actions sur les membres",
       "description": "Actions de la Super Admin sur un membre, depuis Admin, Membres : mettre en veille, suspendre (un rappel, un avertissement formel, une suspension de 7 jours, 30 en cas de récidive, ou une mise en attente immédiate le temps d’un examen) et supprimer. Les membres en veille ou suspendus sont masqués de tout le site de la communauté et les membres suspendus ne peuvent pas se connecter ; Réveiller ou Lever rétablit tout. Supprimer efface le membre et tout ce qu’il a créé, en gardant seulement son nom dans les crédits des projets d’autres personnes. Le Modérateur IA toujours actif peut donner des rappels, des avertissements et une mise en attente de 7 jours, et propose le reste à une personne pour confirmation. Chaque sanction prévient l’équipe dans l’app et est inscrite au dossier du membre. Désactivé au départ."
+    },
+    "email_insights": {
+      "label": "Détails du suivi, copies envoyées et résumé quotidien",
+      "description": "Nécessite le suivi des e-mails activé. Activé, chaque e-mail d’accueil d’une fiche d’inscription indique s’il a été délivré, ouvert et cliqué, avec les heures, et un rebond ou un signalement de spam en rouge ; les détails préviennent qu’Apple Mail peut compter des ouvertures que la personne n’a jamais faites, donc les clics sont le signal fiable. Chaque e-mail parti propose Voir la copie envoyée : ce qu’il disait à l’envoi, redessiné à partir de sa version de texte et du prénom, avec tous les liens désactivés (aucun lien pour rejoindre ni lien de désinscription n’est conservé). Chaque matin, chaque Super Admin reçoit un court résumé des dernières 24 heures (combien ont été envoyés, délivrés, ouverts, cliqués, ont rebondi ou ont été signalés comme spam), envoyé à lui seul ; rien ne part un jour où rien n’a été envoyé. Désactivé, les fiches sont exactement comme avant et aucun résumé ne part. Désactivé au départ."
     }
   },
   "spaceModules": {
@@ -2961,6 +2965,36 @@
       "builtInNote": "Le texte de cet e-mail avant toute modification.",
       "restoreBuiltInLabel": "Restaurer le texte d’origine comme nouveau brouillon",
       "goldHint": "Mettez un mot entre astérisques, comme *ready*, pour l’afficher en doré."
+    },
+    "insights": {
+      "title": "Suivi",
+      "strip": "{{delivered}}, {{opened}}, {{clicked}}",
+      "yes": {
+        "delivered": "délivré",
+        "opened": "ouvert",
+        "clicked": "cliqué"
+      },
+      "no": {
+        "delivered": "pas encore délivré",
+        "opened": "pas encore ouvert",
+        "clicked": "pas encore cliqué"
+      },
+      "notYet": "Pas encore",
+      "lastOf_one": "Une fois, {{when}}",
+      "lastOf_other": "{{count}} fois, la dernière {{when}}",
+      "appleNote": "Apple Mail peut compter un e-mail comme ouvert alors que la personne ne l’a jamais ouvert, donc les ouvertures peuvent être trop hautes. Les clics sont le signal fiable.",
+      "websiteCopy": "C’est le site web qui envoie celui-ci, donc sa copie reste sur le site web.",
+      "viewCopy": "Voir la copie envoyée",
+      "viewCopyLabel": "Voir la copie envoyée de {{email}} (s’ouvre dans un nouvel onglet)",
+      "copyKicker": "Copie envoyée",
+      "copyNote": "Ce que disait cet e-mail à l’envoi, avec son prénom. Tous les liens sont désactivés, le lien de désinscription aussi.",
+      "copyLoading": "Chargement de la copie envoyée…",
+      "copyFailed": "La copie envoyée n’a pas pu être chargée. Fermez cet onglet et réessayez depuis la fiche.",
+      "noCopy": "Aucune copie de cet e-mail n’a été gardée. Il est parti avant l’activation des copies envoyées, ou il n’a pas encore été envoyé.",
+      "whichSend": "Quel envoi :",
+      "sentAt": "Envoyé",
+      "wording": "Texte",
+      "copyFrame": "Copie envoyée de {{email}}"
     }
   }
 }

@@ -50,6 +50,8 @@ import { auditStatement } from '../audit.js';
 import { moduleOn } from '../modules.js';
 import { runEmailRetention, emailTrackingOn } from './emailTracking.js';
 import { fillWording, liveWording, LINK_DAYS } from './emailWording.js';
+import { emailInsightsOn, recordSentCopy, runSentCopyRetention } from './emailInsights.js';
+import { runEmailDigest } from './emailDigest.js';
 import { demoOn } from '../profiles.js';
 import { btrim, chars } from '../rules/profile.js';
 import { serviceModuleReady } from './services.js';
@@ -2008,7 +2010,8 @@ export async function inviteSettings(env) {
   const room = await brevoRoom(env);
   const v2 = await emailTemplateV2On(env);
   // wording: the invite's latest approved words (email_send_controls' wording editor), or null for the built-in ones.
-  return { room, v2, signature: v2 ? await emailSignature(env) : null, tracking: await emailTrackingOn(env), wording: await liveWording(env, '1') };
+  // insights: email_insights (EMAILSEND-003) keeps a copy of each invite sent (emailInsights.js recordSentCopy).
+  return { room, v2, signature: v2 ? await emailSignature(env) : null, tracking: await emailTrackingOn(env), wording: await liveWording(env, '1'), insights: await emailInsightsOn(env) };
 }
 
 /** Review M2: one card's send slot, every SEND_SLOT_MS at most, claimed before an email goes out. */
@@ -2089,6 +2092,8 @@ async function sendInvite(env, actor, signupId, fresh, { audit, detail, s, brevo
   ]);
   if (!marked.meta.changes) return { status: 500, body: { error: 'The email went out, but the card couldn’t be marked invited.' } };
   if (sent.provider === 'brevo') s.room -= 1;
+  // email_insights: what this invite said (the wording version and the first name; never the link or a token), best effort.
+  if (s.insights) await recordSentCopy(env, { signupId, series: '1', email: l.email, wording: s.wording, firstName: l.firstName, v2: s.v2, messageId: sent.messageId, sentAt: now });
   if (!answerCard) return { status: 200, body: { ok: true } };
   // B1: the card as the screens may see it, never its token (L1: nor admin_card_v2's columns while it is off).
   const row = await env.DB.prepare(`select *, ((select enabled from community_modules where id = 'admin_card_v2')
@@ -2264,7 +2269,7 @@ export const JOBS = {
   // email-retention: emailTracking.js runEmailRetention, email events older than 12 months go (switch email_tracking).
   // signup-photos: frontDoorV2.js runSignupPhotoCleanup, the website sign-up photos left in MEDIA's signup/ folder (no card,
   // or claimed over 30 days ago) go (switch front_door_v2; does nothing while it is off).
-  '0 9 * * *': ['daily-upkeep', 'listing-archive', 'chapter-roles', 'chapter-meetups', 'builder-participation', 'account-hibernation', 'email-retention', 'signup-photos'],
+  '0 9 * * *': ['daily-upkeep', 'listing-archive', 'chapter-roles', 'chapter-meetups', 'builder-participation', 'account-hibernation', 'email-retention', 'signup-photos', 'email-digest'],
   '37 7 * * *': ['backup-dispatch'],
 };
 /** DAILY_UPKEEP: 'on' (or 'cloudflare', the scheduler's word) runs the daily job from its cron; anything else is off. */
@@ -2276,7 +2281,15 @@ const RUNNERS = {
   'send-newsletter': (env) => runNewsletter(env),
   'community-guide': (env) => runGuideJobs(env),
   'daily-upkeep': (env, at) => runDaily(env, at),
-  'email-retention': (env, at) => runEmailRetention(env, at),
+  // email_insights' sent copies also go after 12 months, whatever the switches (counts only in the log).
+  'email-retention': async (env, at) => {
+    const r = await runEmailRetention(env, at);
+    const copies = await runSentCopyRetention(env, at);
+    if (copies) console.log(`email-sent-copy-retention ${JSON.stringify({ deleted: copies })}`);
+    return r;
+  },
+  // email_insights: the Super Admins' daily digest (EMAILSEND-003); skips while off or when nothing was sent.
+  'email-digest': (env, at) => runEmailDigest(env, at, { siteUrl: siteUrl(env) }),
   // The front-site copies, then any card with an invite code not yet counted for its inviter (invite_request_credit).
   'front-site-signups': async (env) => { const r = await syncFrontSiteSignups(env); await recordPendingInviteRequests(env).catch((e) => console.error('invite requests:', e?.message ?? e)); return r; },
   'listing-archive': (env, at) => runListingArchive(env, at),

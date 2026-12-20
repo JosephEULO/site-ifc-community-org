@@ -111,6 +111,7 @@ const PrivacyPolicyPage = lazy(() => import('@/features/legal/LegalPage').then((
 const AccountDeletionPage = lazy(() => import('@/features/legal/LegalPage').then((m) => ({ default: m.AccountDeletionPage })));
 const AdminPage = lazy(() => import('@/features/admin/AdminPage').then((m) => ({ default: m.AdminPage })));
 const EmailPreviewPage = lazy(() => import('@/features/admin/emailPreview/EmailPreviewPage').then((m) => ({ default: m.EmailPreviewPage })));
+const EmailSentCopyPage = lazy(() => import('@/features/admin/emailSent/EmailSentCopyPage').then((m) => ({ default: m.EmailSentCopyPage })));
 const MemberActivityPage = lazy(() => import('@/features/admin/members/MemberActivityPage').then((m) => ({ default: m.MemberActivityPage })));
 
 export const routes: RouteObject[] = [
@@ -206,6 +207,8 @@ export const routes: RouteObject[] = [
       { path: 'admin/members/:id/activity', element: <MemberActivityPage /> },
       // One person's onboarding email as it would go out (email_send_controls; Super Admin only, Not found otherwise).
       { path: 'admin/email-preview', element: <EmailPreviewPage /> },
+      // What an onboarding email said when it went out (email_insights; Super Admin only, Not found otherwise).
+      { path: 'admin/email-sent', element: <EmailSentCopyPage /> },
       { path: 'admin/spaces', element: <Navigate to="/admin?tab=spaces" replace /> },
       { path: 'help', element: <HelpPage /> },
       // Report a Bug (Joey, 2026-11-28): gates itself, so the Super Admin can try it while it's off.

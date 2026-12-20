@@ -2,6 +2,7 @@
 // Admin's Remove, the join page's look at an invite link, and the claim that fills a new member's profile from their card.
 // onboarding.js takes the cards and lists them; senders.js makes the join link and sends the invite. Each route names the
 // Supabase function it stands in for and keeps its refusal words and its answer.
+import { forgetCardCopiesStatement, sentCopiesExist } from './emailInsights.js';
 import { emailEventsExist } from './emailTracking.js';
 import { anyone } from '../policies.js';
 import { json, readJson, nowIso } from '../http.js';
@@ -41,6 +42,8 @@ async function removeCard({ env, actor, request }) {
   // exists only once migration 0062 has run.
   const out = await env.DB.batch([
     ...((await emailEventsExist(env)) ? [env.DB.prepare('delete from email_events where email = (select email from onboarding_signups where id = ?1)').bind(signup)] : []),
+    // email_insights: the card's sent copies too (once migration 0074 made the table).
+    ...((await sentCopiesExist(env)) ? [forgetCardCopiesStatement(env, signup)] : []),
     env.DB.prepare('delete from onboarding_signups where id = ?1 returning *').bind(signup),
   ]);
   const r = out[out.length - 1];

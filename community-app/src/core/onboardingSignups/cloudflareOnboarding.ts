@@ -9,6 +9,7 @@ import type * as Mock from './mockOnboarding';
 import { still, type PictureJson } from '../api/supabaseApi';
 import type { BulkInviteResult, CardSource, EmailBatchStep, EmailPreview, Consent, InvitePreview, OnboardingSignup, PolicyRead, SignupStatus, WhyJoining } from './types';
 import type { WordingVersion, WordingView } from './wording';
+import type { SentCopyView } from './types';
 
 interface Row {
   id: string; email: string; first_name: string; last_name: string; role: string; role_other: string | null; country: string;
@@ -185,4 +186,12 @@ export const approveOnboardingEmailWording: typeof Mock.approveOnboardingEmailWo
 export const restoreOnboardingEmailWording: typeof Mock.restoreOnboardingEmailWording = async (_claimed, email, versionId) => {
   const r = await call<{ version?: WordingVersion }>('/admin/onboarding/email/wording/restore', { body: { email, versionId } });
   return r.ok && r.value?.version ? { ok: true, value: r.value.version } : { ok: false, errors: r.ok ? ['That version couldn’t be restored. Try again.'] : words(r, 'That version couldn’t be restored. Try again.') };
+};
+
+/** email_insights: a card's kept copies of one email and the one asked for (GET /admin/onboarding/email/sent-copy). */
+export const onboardingSentCopy: typeof Mock.onboardingSentCopy = async (_claimed, id, email, copyId) => {
+  const c = copyId ? `&copyId=${encodeURIComponent(copyId)}` : '';
+  const r = await call<Partial<SentCopyView>>(`/admin/onboarding/email/sent-copy?signupId=${encodeURIComponent(id)}&email=${encodeURIComponent(email)}${c}`);
+  if (!r.ok || !Array.isArray(r.value?.copies)) return null;
+  return { copies: r.value.copies, copy: r.value.copy ?? null };
 };

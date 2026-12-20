@@ -17,6 +17,7 @@ import { frontDoorRoutes } from '../src/modules/frontDoorV2.js';
 import { emailTrackingRoutes } from '../src/modules/emailTracking.js';
 import { invitationCardRoutes } from '../src/modules/invitationCard.js';
 import { emailSendControlRoutes } from '../src/modules/emailSendControls.js';
+import { emailSentCopyRoutes } from '../src/modules/emailSentCopy.js';
 import { memberActionRoutes } from '../src/modules/memberActions.js';
 import { memberThemeRoutes } from '../src/modules/memberThemes.js';
 import { teenRoutes } from '../src/modules/teen.js';
@@ -59,7 +60,7 @@ test('every switch a migration from 0053 on seeds off is in SEEDED_OFF (a new mi
 
 test('no switch row: every route of those modules is 404 module_off, for the Super Admin too', async () => {
   const routes = [...conductRoutes, ...feedbackRoutes, ...builderRoutes, ...betaPointsRoutes, ...collectivePlusRoutes, ...tourRoutes,
-    ...hibernationRoutes, ...frontDoorRoutes, ...emailTrackingRoutes, ...invitationCardRoutes, ...emailSendControlRoutes, ...auditionRoutes, ...teenRoutes, ...teenPlaceRoutes, ...memberActionRoutes, ...memberThemeRoutes, ...memberActivityPageRoutes].filter((r) => SEEDED_OFF.has(r.module));
+    ...hibernationRoutes, ...frontDoorRoutes, ...emailTrackingRoutes, ...invitationCardRoutes, ...emailSendControlRoutes, ...emailSentCopyRoutes, ...auditionRoutes, ...teenRoutes, ...teenPlaceRoutes, ...memberActionRoutes, ...memberThemeRoutes, ...memberActivityPageRoutes].filter((r) => SEEDED_OFF.has(r.module));
   assert.ok(routes.length >= 30, `${routes.length} routes`);
   for (const r of routes) {
     const path = r.path.replace(/:[a-z_]+/g, UUID); // as the router reads a parameter
