@@ -978,6 +978,10 @@
     "email_insights": {
       "label": "Detalhes do rastreamento, cópias enviadas e resumo diário",
       "description": "Precisa do rastreamento de e-mails ativado. Ativado, cada e-mail de boas-vindas de um cartão de inscrição mostra se foi entregue, aberto e clicado, com os horários, e um retorno ou uma denúncia de spam em vermelho; os detalhes avisam que o Apple Mail pode contar aberturas que a pessoa nunca fez, então os cliques são o sinal confiável. Cada e-mail enviado tem Ver cópia enviada: o que dizia quando foi enviado, desenhado de novo a partir da versão do texto e do primeiro nome, com todos os links desativados (nenhum link para entrar ou para cancelar a inscrição é guardado). Toda manhã, cada Super Admin recebe um resumo curto das últimas 24 horas (quantos foram enviados, entregues, abertos, clicados, retornaram ou foram marcados como spam), enviado só para essa pessoa; nada é enviado num dia em que nada foi enviado. Desativado, os cartões ficam exatamente como antes e nenhum resumo é enviado. Começa desativado."
+    },
+    "newsletter_subscribers_view": {
+      "label": "Lista de assinantes da newsletter",
+      "description": "Ativado, Admin › Newsletter e notificações push mostra uma seção Assinantes (só o Super Admin vê): todas as pessoas que assinaram a newsletter no site, lidas ao vivo da lista do site, mais quem está na lista de visitantes da comunidade. Cada pessoa tem a etiqueta Cadastro completo (também preencheu o cartão de inscrição, com um link para abri-lo) ou Só newsletter, com a data em que entrou e o status. Os totais mostram todos, cadastros completos, só newsletter, os últimos 7 dias e cancelados; dá para buscar por e-mail. Remover tira um endereço da lista de vez, depois que você confirma. Cada consulta à lista e cada remoção ficam no registro de auditoria, sem o endereço completo. Nada é copiado para a comunidade. Desativado, o painel da Newsletter fica exatamente como antes. Começa desativado."
     }
   },
   "spaceModules": {

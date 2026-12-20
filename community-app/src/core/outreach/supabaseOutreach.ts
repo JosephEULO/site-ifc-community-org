@@ -76,6 +76,9 @@ export const newsletterVisitors: typeof Mock.newsletterVisitors = async (_c, sea
   return error ? null : ((data as NewsletterVisitor[] | null) ?? []);
 };
 export const removeNewsletterVisitor: typeof Mock.removeNewsletterVisitor = (_c, id) => write('remove_newsletter_visitor', { visitor: id });
+// NEWS-002 lives on the Cloudflare data service only (the website's list is a Cloudflare D1): Supabase has no list to show.
+export const newsletterSubscribers: typeof Mock.newsletterSubscribers = async () => null;
+export const removeNewsletterSubscriber: typeof Mock.removeNewsletterSubscriber = async () => fail();
 
 // Post and event cards (supabase/migrations/20261117540000_newsletter_cards.sql).
 export const newsletterCardChoices: typeof Mock.newsletterCardChoices = async () => {

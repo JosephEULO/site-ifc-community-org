@@ -116,6 +116,48 @@
     "yesRemove": "Sí, quitarla",
     "removeLabel": "Quitar {{email}}"
   },
+  "SubscribersSection": {
+    "title": "Suscriptores",
+    "intro": "Todas las personas de la lista del boletín: las suscripciones del sitio web, leídas en directo de su propia lista, y las de la comunidad. Registro completo significa que también rellenó la tarjeta de inscripción.",
+    "cantLoad": "No se pudo cargar la lista de suscriptores. Inténtalo de nuevo en un momento.",
+    "noWebsite": "La lista del sitio web no se puede leer desde aquí, así que solo se muestran las suscripciones de la comunidad.",
+    "totalsLabel": "Totales de suscriptores",
+    "totals": {
+      "total": "Todos",
+      "fullSignup": "Registros completos",
+      "newsletterOnly": "Solo boletín",
+      "last7Days": "Últimos 7 días",
+      "unsubscribed": "Bajas"
+    },
+    "find": "Buscar una dirección",
+    "noMatch": "Ninguna dirección coincide.",
+    "noneYet": "Nadie todavía.",
+    "caption_one": "{{count}} suscriptor",
+    "caption_other": "{{count}} suscriptores",
+    "col": {
+      "email": "Correo",
+      "joined": "Se unió",
+      "kind": "Registro",
+      "status": "Estado",
+      "actions": "Acciones"
+    },
+    "fullSignup": "Registro completo",
+    "newsletterOnly": "Solo boletín",
+    "status": {
+      "subscribed": "Suscrito",
+      "unsubscribed": "Dado de baja",
+      "pending": "Pendiente de confirmar"
+    },
+    "openCard": "Abrir tarjeta",
+    "openCardLabel": "Abrir la tarjeta de inscripción de {{email}}",
+    "removeLabel": "Eliminar {{email}}",
+    "removeAsk": "¿Eliminar {{email}} de la lista del boletín para siempre?",
+    "yesRemove": "Sí, eliminar",
+    "pagesLabel": "Páginas de suscriptores",
+    "prev": "Anterior",
+    "next": "Siguiente",
+    "pageOf": "Página {{page}} de {{pages}}"
+  },
   "ConfirmCap": {
     "today": "Correos de confirmación hoy: <n>{{sent}} de {{cap}}</n>. Al llegar al límite, el formulario de suscripción pide volver a intentarlo mañana. Junto con el boletín, nunca más de los 300 al día de Brevo.",
     "change": "Cambiar el límite de correos de confirmación",
@@ -193,7 +235,8 @@
     "signInPush": "Inicia sesión para cambiar tu configuración de notificaciones.",
     "pushOff": "Las notificaciones en el teléfono y el navegador aún no están activadas.",
     "tryAgain": "No funcionó. Inténtalo de nuevo.",
-    "sdkLoad": "No se pudo cargar el servicio de notificaciones. Puede que un bloqueador del navegador lo esté impidiendo."
+    "sdkLoad": "No se pudo cargar el servicio de notificaciones. Puede que un bloqueador del navegador lo esté impidiendo.",
+    "subscriberGone": "Esa dirección ya no está en la lista."
   },
   "Demo": {
     "postFrom": "Una publicación de {{name}}",

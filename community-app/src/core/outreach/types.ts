@@ -65,6 +65,24 @@ export const MAX_NEWSLETTER_CARDS = 6;
 
 /** A visitor's address, as Admin, Newsletter lists it. */
 export interface NewsletterVisitor { id: string; email: string; consentedAt: string; confirmedAt: string | null }
+/**
+ * NEWS-002: one person on the newsletter list in Admin › Newsletter & push (switch newsletter_subscribers_view): the
+ * website's list read live, plus the community's own visitors. origin: full_signup when they also filled in the join card
+ * (cardId: the community's card, when there is one), else newsletter_only.
+ */
+export type SubscriberSource = 'website' | 'community';
+export type SubscriberOrigin = 'full_signup' | 'newsletter_only';
+export interface NewsletterSubscriber {
+  key: string; source: SubscriberSource; id: string; email: string; joinedAt: string | null; status: string;
+  unsubscribedAt: string | null; origin: SubscriberOrigin; cardId: string | null; sources: SubscriberSource[];
+}
+export interface SubscriberTotals { total: number; fullSignup: number; newsletterOnly: number; last7Days: number; unsubscribed: number }
+export interface NewsletterSubscriberPage {
+  rows: NewsletterSubscriber[]; totals: SubscriberTotals; page: number; pages: number; pageSize: number; matched: number;
+  /** false when the website's list couldn't be read from here (no FRONT_DB): only the community's own list is shown. */
+  websiteRead: boolean;
+}
+export const SUBSCRIBERS_PAGE_SIZE = 50;
 /** What the sign-up box needs to know (anyone may ask). */
 export interface NewsletterSignupConfig { available: boolean; humanCheck: boolean }
 export const SIGNUP_DONE = 'Check your inbox for a link to confirm. If it doesn’t come in a few minutes, look in your spam folder.';

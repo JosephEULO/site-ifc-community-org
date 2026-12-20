@@ -116,6 +116,48 @@
     "yesRemove": "Yes, remove",
     "removeLabel": "Remove {{email}}"
   },
+  "SubscribersSection": {
+    "title": "Subscribers",
+    "intro": "Everyone on the newsletter list: sign-ups from the website, read live from its own list, and the community’s own. Full sign-up means they also filled in the join card.",
+    "cantLoad": "The subscriber list couldn’t be loaded. Try again in a moment.",
+    "noWebsite": "The website’s list can’t be read from here, so only the community’s own sign-ups are shown.",
+    "totalsLabel": "Subscriber totals",
+    "totals": {
+      "total": "Everyone",
+      "fullSignup": "Full sign-ups",
+      "newsletterOnly": "Newsletter only",
+      "last7Days": "Last 7 days",
+      "unsubscribed": "Unsubscribed"
+    },
+    "find": "Find an address",
+    "noMatch": "No address matches.",
+    "noneYet": "No one yet.",
+    "caption_one": "{{count}} subscriber",
+    "caption_other": "{{count}} subscribers",
+    "col": {
+      "email": "Email",
+      "joined": "Joined",
+      "kind": "Sign-up",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "fullSignup": "Full sign-up",
+    "newsletterOnly": "Newsletter only",
+    "status": {
+      "subscribed": "Subscribed",
+      "unsubscribed": "Unsubscribed",
+      "pending": "Waiting to confirm"
+    },
+    "openCard": "Open card",
+    "openCardLabel": "Open the sign-up card for {{email}}",
+    "removeLabel": "Remove {{email}}",
+    "removeAsk": "Remove {{email}} from the newsletter list for good?",
+    "yesRemove": "Yes, remove",
+    "pagesLabel": "Subscriber pages",
+    "prev": "Previous",
+    "next": "Next",
+    "pageOf": "Page {{page}} of {{pages}}"
+  },
   "ConfirmCap": {
     "today": "Confirm emails today: <n>{{sent}} of {{cap}}</n>. When the limit is reached, sign-ups say to try again tomorrow. With the newsletter, never more than Brevo’s 300 a day.",
     "change": "Change the confirm emails’ limit",
@@ -193,7 +235,8 @@
     "signInPush": "Sign in to change your notification settings.",
     "pushOff": "Phone and browser notifications aren’t switched on yet.",
     "tryAgain": "That didn’t work. Try again.",
-    "sdkLoad": "The notification service couldn’t load. A blocker in the browser may stop it."
+    "sdkLoad": "The notification service couldn’t load. A blocker in the browser may stop it.",
+    "subscriberGone": "That address isn’t on the list any more."
   },
   "Demo": {
     "postFrom": "A post from {{name}}",

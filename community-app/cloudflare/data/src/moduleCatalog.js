@@ -861,6 +861,18 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": "onboarding"
     },
     {
+      "id": "newsletter_subscribers_view",
+      "label": "Newsletter subscribers list",
+      "description": "On, Admin › Newsletter & push shows a Subscribers section (only the Super Admin sees it): everyone who signed up for the newsletter on the website, read live from the website’s list, plus anyone on the community’s own visitors’ list. Each person is labelled Full sign-up (they also filled in the join card, with a link to open it) or Newsletter only, with the date they joined and their status. Totals show everyone, full sign-ups, newsletter only, the last 7 days and unsubscribed; you can search by email. Remove takes an address off the list for good, after you confirm. Every look at the list and every removal is recorded in the audit log, without the full address. Nothing is copied into the community. Off, the Newsletter panel is exactly as before. Starts off.",
+      "group": "outreach",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-NEWSLETTER-SUBSCRIBERS-VIEW",
+      "parent": "core_admin",
+      "gate": null
+    },
+    {
       "id": "email_send_controls",
       "label": "Send emails from the sign-up card",
       "description": "Needs the Invitation card redesign on. On, the onboarding emails on a sign-up card are numbered 1 to 8, and the Super Admin can send them from the card: point at an email (or open it) for Send now or Resend, with a Preview link that opens the exact email in a new tab, and a Batch send button above the list to send one email to the picked cards or to everyone in the current filter who hasn't had it. Every send asks you to confirm first, names who gets it and how many are skipped and why, and is recorded in the audit log. Only emails that are set up can be sent (today the invite); anyone who unsubscribed is always skipped, and a batch never sends twice to the same person. Off, the card is exactly as before. Starts off.",

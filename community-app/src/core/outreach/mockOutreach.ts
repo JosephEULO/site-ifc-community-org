@@ -10,7 +10,7 @@ import { isSuperAdmin } from '../permissions';
 import type { WriteResult } from '../profile/schema';
 import type { Viewer } from '../types';
 import { t } from '@/core/i18n';
-import { draftProblems, looksLikeEmail, MAX_NEWSLETTER_CARDS, type NewsletterCard, type NewsletterCardChoices, STATUS_PAGE_PATTERN, type MyNewsletter, type NewsletterIssue, type NewsletterSignupConfig, type NewsletterStatus, type NewsletterVisitor, type PushAdminStatus, type PushConfig, type ServiceSettings } from './types';
+import { draftProblems, looksLikeEmail, MAX_NEWSLETTER_CARDS, type NewsletterCard, type NewsletterCardChoices, STATUS_PAGE_PATTERN, type MyNewsletter, type NewsletterIssue, type NewsletterSignupConfig, type NewsletterStatus, type NewsletterVisitor, type NewsletterSubscriber, type NewsletterSubscriberPage, SUBSCRIBERS_PAGE_SIZE, type PushAdminStatus, type PushConfig, type ServiceSettings } from './types';
 
 const LATENCY_MS = import.meta.env.MODE === 'test' ? 0 : 100;
 const delay = <T,>(v: T): Promise<T> => new Promise((r) => setTimeout(() => r(v), LATENCY_MS));
@@ -19,8 +19,8 @@ const ok = <T,>(value: T): Promise<WriteResult<T>> => delay({ ok: true, value })
 const trusted = (claimed: Viewer): Viewer => buildViewer(claimed.member?.id ?? null);
 
 type DemoVisitor = NewsletterVisitor & { token: string | null };
-interface State { cards: Record<string, NewsletterCard[]>; issues: NewsletterIssue[]; optIn: Record<string, boolean>; push: Record<string, boolean>; uptimeStatusUrl: string | null; dailyCap: number; confirmCap: number; keys: { brevo: boolean; onesignal: boolean }; visitors: DemoVisitor[] }
-const sample = (): State => ({ cards: {}, issues: [], optIn: {}, push: {}, uptimeStatusUrl: null, dailyCap: 280, confirmCap: 50, keys: { brevo: false, onesignal: false }, visitors: [] });
+interface State { cards: Record<string, NewsletterCard[]>; issues: NewsletterIssue[]; optIn: Record<string, boolean>; push: Record<string, boolean>; uptimeStatusUrl: string | null; dailyCap: number; confirmCap: number; keys: { brevo: boolean; onesignal: boolean }; visitors: DemoVisitor[]; removedSubscribers: string[] }
+const sample = (): State => ({ cards: {}, issues: [], optIn: {}, push: {}, uptimeStatusUrl: null, dailyCap: 280, confirmCap: 50, keys: { brevo: false, onesignal: false }, visitors: [], removedSubscribers: [] });
 const KEY = 'ifc-demo-outreach-v1';
 function load(): State { try { const raw = window.localStorage.getItem(KEY); if (raw) return { ...sample(), ...(JSON.parse(raw) as Partial<State>) }; } catch { /* fall through */ } return sample(); }
 let state: State = load();
@@ -201,6 +201,66 @@ export function removeNewsletterVisitor(claimed: Viewer, id: string): Promise<Wr
   if (!isSuperAdmin(trusted(claimed))) return fail(onlyAdmin());
   set({ visitors: state.visitors.filter((v) => v.id !== id) });
   return ok(status());
+}
+
+// NEWS-002: the website's newsletter list as the preview shows it. Made-up people only; three of them also filled in the
+// join card (the preview's sign-up cards ob-0, ob-1 and ob-3, so Open card works).
+const DAY_MS = 86400_000;
+const daysAgo = (d: number) => new Date(Date.now() - d * DAY_MS).toISOString();
+const DEMO_SUBSCRIBERS: readonly { id: string; email: string; days: number; card?: string; status?: string }[] = [
+  { id: '101', email: 'alex.rivera@example.test', days: 1, card: 'ob-0' },
+  { id: '102', email: 'robin.hale@example.test', days: 2 },
+  { id: '103', email: 'nia.reyes@example.test', days: 3, card: 'ob-1' },
+  { id: '104', email: 'quinn.parker@example.test', days: 5 },
+  { id: '105', email: 'devon.marsh@example.test', days: 9 },
+  { id: '106', email: 'amelie.durand@example.test', days: 12, card: 'ob-3' },
+  { id: '107', email: 'casey.nguyen@example.test', days: 16 },
+  { id: '108', email: 'morgan.fields@example.test', days: 21, status: 'unsubscribed' },
+  { id: '109', email: 'jules.ward@example.test', days: 27 },
+  { id: '110', email: 'harper.lane@example.test', days: 33 },
+];
+function demoSubscribers(): NewsletterSubscriber[] {
+  const out = new Map<string, NewsletterSubscriber>();
+  for (const d of DEMO_SUBSCRIBERS) {
+    if (state.removedSubscribers.includes(`website:${d.id}`)) continue;
+    const gone = d.status === 'unsubscribed';
+    out.set(d.email, { key: `website:${d.id}`, source: 'website', id: d.id, email: d.email, joinedAt: daysAgo(d.days), status: gone ? 'unsubscribed' : 'subscribed',
+      unsubscribedAt: gone ? daysAgo(d.days - 4) : null, origin: d.card ? 'full_signup' : 'newsletter_only', cardId: d.card ?? null, sources: ['website'] });
+  }
+  for (const v of state.visitors) {
+    const cur = out.get(v.email);
+    if (cur) { if (!cur.sources.includes('community')) cur.sources.push('community'); continue; }
+    out.set(v.email, { key: `community:${v.id}`, source: 'community', id: v.id, email: v.email, joinedAt: v.consentedAt, status: v.confirmedAt ? 'subscribed' : 'pending',
+      unsubscribedAt: null, origin: 'newsletter_only', cardId: null, sources: ['community'] });
+  }
+  return [...out.values()].sort((a, b) => String(b.joinedAt ?? '').localeCompare(String(a.joinedAt ?? '')));
+}
+const subscribersViewOn = () => adminStore.isModuleOn('newsletter_subscribers_view');
+
+export function newsletterSubscribers(claimed: Viewer, search = '', page = 1): Promise<NewsletterSubscriberPage | null> {
+  if (!isSuperAdmin(trusted(claimed)) || !subscribersViewOn()) return delay(null);
+  const all = demoSubscribers();
+  const q = search.trim().toLowerCase();
+  const matched = q ? all.filter((p) => p.email.includes(q)) : all;
+  const pages = Math.max(1, Math.ceil(matched.length / SUBSCRIBERS_PAGE_SIZE));
+  const at = Math.min(Math.max(page, 1), pages);
+  const since = new Date(Date.now() - 7 * DAY_MS).toISOString();
+  return delay({
+    rows: matched.slice((at - 1) * SUBSCRIBERS_PAGE_SIZE, at * SUBSCRIBERS_PAGE_SIZE), page: at, pages, pageSize: SUBSCRIBERS_PAGE_SIZE, matched: matched.length, websiteRead: true,
+    totals: { total: all.length, fullSignup: all.filter((p) => p.origin === 'full_signup').length, newsletterOnly: all.filter((p) => p.origin === 'newsletter_only').length,
+      last7Days: all.filter((p) => p.joinedAt && p.joinedAt >= since).length, unsubscribed: all.filter((p) => p.status === 'unsubscribed').length },
+  });
+}
+
+export function removeNewsletterSubscriber(claimed: Viewer, source: NewsletterSubscriber['source'], id: string): Promise<WriteResult<{ website: number; community: number }>> {
+  if (!isSuperAdmin(trusted(claimed))) return fail(onlyAdmin());
+  if (!subscribersViewOn()) return fail(t('outreach:Errors.tryAgain'));
+  const person = demoSubscribers().find((p) => p.source === source && p.id === id);
+  if (!person) return fail(t('outreach:Errors.subscriberGone'));
+  const website = person.source === 'website' ? 1 : 0;
+  const community = state.visitors.filter((v) => v.email === person.email).length;
+  set({ removedSubscribers: website ? [...state.removedSubscribers, person.key] : state.removedSubscribers, visitors: state.visitors.filter((v) => v.email !== person.email) });
+  return ok({ website, community });
 }
 
 export function serviceSettings(claimed: Viewer): Promise<ServiceSettings | null> {

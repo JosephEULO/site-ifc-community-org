@@ -3,10 +3,11 @@ import { useId, useState } from 'react';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import {
-  BODY_MAX, cancelNewsletter, daysToSend, deleteNewsletterDraft, MAX_NEWSLETTER_CARDS, newsletterAdminCards, newsletterAdminStatus, newsletterCardChoices, newsletterVisitors, setNewsletterCards, type NewsletterCard, OUTREACH_IS_DEMO, pushAdminStatus, removeNewsletterVisitor,
+  BODY_MAX, cancelNewsletter, daysToSend, deleteNewsletterDraft, MAX_NEWSLETTER_CARDS, newsletterAdminCards, newsletterAdminStatus, newsletterCardChoices, newsletterSubscribers, newsletterVisitors, removeNewsletterSubscriber, setNewsletterCards, type NewsletterSubscriber, type NewsletterCard, OUTREACH_IS_DEMO, pushAdminStatus, removeNewsletterVisitor,
   saveNewsletterDraft, saveServiceSettings, sendNewsletter, sendNewsletterTest, serviceSettings, SUBJECT_MAX, type NewsletterIssue, type NewsletterStatus,
 } from '@/core/outreach';
-import { Button, Card, MockBadge, Notice, Skeleton } from '@/design-system';
+import { adminStore } from '@/core/api/adminStore';
+import { Button, ButtonLink, Card, MockBadge, Notice, Pill, Skeleton } from '@/design-system';
 import { Errors, inputClass, labelClass } from '@/features/admin/AdminDialog';
 import { useAdminMutation } from '@/features/admin/useAdminMutation';
 import { fmtDateTime, fmtNumber, Trans, useT } from '@/core/i18n';
@@ -169,6 +170,8 @@ export function NewsletterPanel() {
 
       <VisitorsSection status={s} />
 
+      {adminStore.isModuleOn('newsletter_subscribers_view') && <SubscribersSection />}
+
       <section className="flex flex-col gap-3">
         <h3 className="font-display text-2xl">{t('NewsletterPanel.pushTitle')}</h3>
         <p className="max-w-2xl text-sm text-muted">{t('NewsletterPanel.pushIntro')}</p>
@@ -233,6 +236,98 @@ function VisitorsSection({ status }: { status: NewsletterStatus }) {
             </li>
           ))}
         </ul>
+      )}
+    </section>
+  );
+}
+
+const STATUS_KEYS = new Set(['subscribed', 'unsubscribed', 'pending']);
+
+/**
+ * Everyone on the newsletter list (NEWS-002, switch newsletter_subscribers_view, starts off): the website's sign-ups
+ * read live from the website's own list, plus the community's own. "Full sign-up" means the address also filled in the
+ * join card, with a link to it. Remove takes the address off both lists, after a confirm.
+ */
+function SubscribersSection() {
+  const { t } = useT('outreach');
+  const { viewer } = useViewer();
+  const version = useSession((st) => st.storeVersion);
+  const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const [removing, setRemoving] = useState<NewsletterSubscriber | null>(null);
+  const { data, isLoading } = useQuery({ queryKey: ['newsletter-subscribers', version, search, page], queryFn: () => newsletterSubscribers(viewer, search, page) });
+  const remove = useAdminMutation((p: NewsletterSubscriber) => removeNewsletterSubscriber(viewer, p.source, p.id), () => setRemoving(null));
+  const id = useId();
+  const statusLabel = (st: string) => (STATUS_KEYS.has(st) ? t(`SubscribersSection.status.${st}`) : st);
+  return (
+    <section aria-labelledby={`${id}-h`} className="flex flex-col gap-3">
+      <h3 id={`${id}-h`} className="font-display text-2xl">{t('SubscribersSection.title')}</h3>
+      <p className="max-w-2xl text-sm text-muted">{t('SubscribersSection.intro')}</p>
+      {isLoading ? <Skeleton className="h-20" /> : !data ? <Notice>{t('SubscribersSection.cantLoad')}</Notice> : (
+        <>
+          {!data.websiteRead && <Notice>{t('SubscribersSection.noWebsite')}</Notice>}
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5" aria-label={t('SubscribersSection.totalsLabel')}>
+            {(['total', 'fullSignup', 'newsletterOnly', 'last7Days', 'unsubscribed'] as const).map((key) => (
+              <li key={key}><Card className="p-4"><p className="text-xs uppercase tracking-wider text-muted">{t(`SubscribersSection.totals.${key}`)}</p><p className="mt-1 font-display text-2xl tabular-nums">{fmtNumber(data.totals[key])}</p></Card></li>
+            ))}
+          </ul>
+          <label className={`${labelClass} max-w-sm`} htmlFor={id}>{t('SubscribersSection.find')}
+            <input id={id} className={inputClass} type="search" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
+          </label>
+          <Errors errors={remove.errors} />
+          {!data.rows.length ? <p className="text-sm text-muted">{search ? t('SubscribersSection.noMatch') : t('SubscribersSection.noneYet')}</p> : (
+            <div className="overflow-x-auto border-y border-line">
+              <table className="w-full text-left text-sm">
+                <caption className="sr-only">{t('SubscribersSection.caption', { count: data.matched })}</caption>
+                <thead className="text-xs uppercase tracking-wider text-muted">
+                  <tr>
+                    <th scope="col" className="py-2 pr-3 font-normal">{t('SubscribersSection.col.email')}</th>
+                    <th scope="col" className="hidden py-2 pr-3 font-normal sm:table-cell">{t('SubscribersSection.col.joined')}</th>
+                    <th scope="col" className="py-2 pr-3 font-normal">{t('SubscribersSection.col.kind')}</th>
+                    <th scope="col" className="hidden py-2 pr-3 font-normal sm:table-cell">{t('SubscribersSection.col.status')}</th>
+                    <th scope="col" className="py-2 font-normal"><span className="sr-only">{t('SubscribersSection.col.actions')}</span></th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-line">
+                  {data.rows.map((p) => (
+                    <tr key={p.key} className="align-middle">
+                      <td className="py-3 pr-3">
+                        <p className="break-all">{p.email}</p>
+                        <p className="text-xs text-muted sm:hidden">{[when(p.joinedAt), statusLabel(p.status)].filter(Boolean).join(' · ')}</p>
+                      </td>
+                      <td className="hidden py-3 pr-3 text-muted tabular-nums sm:table-cell">{when(p.joinedAt)}</td>
+                      <td className="py-3 pr-3"><Pill tone={p.origin === 'full_signup' ? 'lab' : 'neutral'}>{t(p.origin === 'full_signup' ? 'SubscribersSection.fullSignup' : 'SubscribersSection.newsletterOnly')}</Pill></td>
+                      <td className="hidden py-3 pr-3 sm:table-cell">
+                        <span className={p.status === 'unsubscribed' ? 'text-muted' : undefined}>{statusLabel(p.status)}</span>
+                        {p.unsubscribedAt && <span className="block text-xs text-muted">{when(p.unsubscribedAt)}</span>}
+                      </td>
+                      <td className="py-3">
+                        <div className="flex flex-wrap justify-end gap-2">
+                          {p.cardId && <ButtonLink variant="secondary" size="sm" to={`/admin?tab=members&card=${encodeURIComponent(p.cardId)}`} aria-label={t('SubscribersSection.openCardLabel', { email: p.email })}>{t('SubscribersSection.openCard')}</ButtonLink>}
+                          <Button variant="ghost" size="sm" onClick={() => { remove.clearErrors(); setRemoving(p); }} aria-label={t('SubscribersSection.removeLabel', { email: p.email })}>{t('common:remove')}</Button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {removing && (
+            <div role="alertdialog" aria-labelledby={`${id}-ask`} className="flex flex-wrap items-center gap-3 border border-tungsten/40 p-3 text-sm">
+              <span id={`${id}-ask`} className="min-w-0 break-words">{t('SubscribersSection.removeAsk', { email: removing.email })}</span>
+              <Button variant="secondary" onClick={() => remove.run(removing)} disabled={remove.pending}>{t('SubscribersSection.yesRemove')}</Button>
+              <Button variant="ghost" onClick={() => setRemoving(null)}>{t('common:cancel')}</Button>
+            </div>
+          )}
+          {data.pages > 1 && (
+            <nav className="flex items-center gap-3 text-sm" aria-label={t('SubscribersSection.pagesLabel')}>
+              <Button variant="secondary" size="sm" onClick={() => setPage(data.page - 1)} disabled={data.page <= 1}>{t('SubscribersSection.prev')}</Button>
+              <span className="tabular-nums">{t('SubscribersSection.pageOf', { page: fmtNumber(data.page), pages: fmtNumber(data.pages) })}</span>
+              <Button variant="secondary" size="sm" onClick={() => setPage(data.page + 1)} disabled={data.page >= data.pages}>{t('SubscribersSection.next')}</Button>
+            </nav>
+          )}
+        </>
       )}
     </section>
   );

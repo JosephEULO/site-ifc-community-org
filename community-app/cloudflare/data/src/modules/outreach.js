@@ -382,7 +382,7 @@ async function setNewsletterOptIn({ env, actor, request }) {
 }
 
 /** private.newsletter_drop_visitor */
-async function dropVisitorStatements(env, visitor) {
+export async function dropVisitorStatements(env, visitor) {
   if (await env.DB.prepare("select 1 from newsletter_deliveries where subscriber_id = ?1 and status = 'sending'").bind(visitor).first()) {
     return [
       env.DB.prepare('update newsletter_subscribers set confirmed_at = null, confirm_token_hash = null, consented_at = min(consented_at, ?2) where id = ?1').bind(visitor, ago(8 * DAY)),

@@ -116,6 +116,48 @@
     "yesRemove": "Oui, la retirer",
     "removeLabel": "Retirer {{email}}"
   },
+  "SubscribersSection": {
+    "title": "Abonnés",
+    "intro": "Toutes les personnes de la liste de la newsletter : les inscriptions du site web, lues en direct dans sa propre liste, et celles de la communauté. Inscription complète signifie qu’elles ont aussi rempli la carte d’inscription.",
+    "cantLoad": "La liste des abonnés n’a pas pu être chargée. Réessayez dans un instant.",
+    "noWebsite": "La liste du site web ne peut pas être lue d’ici : seules les inscriptions de la communauté sont affichées.",
+    "totalsLabel": "Totaux des abonnés",
+    "totals": {
+      "total": "Tout le monde",
+      "fullSignup": "Inscriptions complètes",
+      "newsletterOnly": "Newsletter seule",
+      "last7Days": "7 derniers jours",
+      "unsubscribed": "Désabonnés"
+    },
+    "find": "Trouver une adresse",
+    "noMatch": "Aucune adresse ne correspond.",
+    "noneYet": "Personne pour l’instant.",
+    "caption_one": "{{count}} abonné",
+    "caption_other": "{{count}} abonnés",
+    "col": {
+      "email": "E-mail",
+      "joined": "Inscrit le",
+      "kind": "Inscription",
+      "status": "Statut",
+      "actions": "Actions"
+    },
+    "fullSignup": "Inscription complète",
+    "newsletterOnly": "Newsletter seule",
+    "status": {
+      "subscribed": "Abonné",
+      "unsubscribed": "Désabonné",
+      "pending": "En attente de confirmation"
+    },
+    "openCard": "Ouvrir la carte",
+    "openCardLabel": "Ouvrir la carte d’inscription de {{email}}",
+    "removeLabel": "Retirer {{email}}",
+    "removeAsk": "Retirer {{email}} de la liste de la newsletter pour de bon ?",
+    "yesRemove": "Oui, retirer",
+    "pagesLabel": "Pages d’abonnés",
+    "prev": "Précédent",
+    "next": "Suivant",
+    "pageOf": "Page {{page}} sur {{pages}}"
+  },
   "ConfirmCap": {
     "today": "E-mails de confirmation aujourd’hui : <n>{{sent}} sur {{cap}}</n>. Une fois la limite atteinte, le formulaire d’inscription invite à réessayer demain. Avec la newsletter, jamais plus que les 300 par jour de Brevo.",
     "change": "Modifier la limite des e-mails de confirmation",
@@ -193,7 +235,8 @@
     "signInPush": "Connectez-vous pour modifier vos réglages de notifications.",
     "pushOff": "Les notifications sur téléphone et navigateur ne sont pas encore activées.",
     "tryAgain": "Cela n’a pas fonctionné. Réessayez.",
-    "sdkLoad": "Le service de notifications n’a pas pu se charger. Un bloqueur dans le navigateur l’en empêche peut-être."
+    "sdkLoad": "Le service de notifications n’a pas pu se charger. Un bloqueur dans le navigateur l’en empêche peut-être.",
+    "subscriberGone": "Cette adresse n’est plus dans la liste."
   },
   "Demo": {
     "postFrom": "Une publication de {{name}}",
