@@ -110,6 +110,7 @@ const TermsOfServicePage = lazy(() => import('@/features/legal/LegalPage').then(
 const PrivacyPolicyPage = lazy(() => import('@/features/legal/LegalPage').then((m) => ({ default: m.PrivacyPolicyPage })));
 const AccountDeletionPage = lazy(() => import('@/features/legal/LegalPage').then((m) => ({ default: m.AccountDeletionPage })));
 const AdminPage = lazy(() => import('@/features/admin/AdminPage').then((m) => ({ default: m.AdminPage })));
+const MemberActivityPage = lazy(() => import('@/features/admin/members/MemberActivityPage').then((m) => ({ default: m.MemberActivityPage })));
 
 export const routes: RouteObject[] = [
   {
@@ -200,6 +201,8 @@ export const routes: RouteObject[] = [
       { path: 'ambassador', element: <AmbassadorPage /> },
       { path: 'posts/:id', element: <PostPage /> },
       { path: 'admin', element: <AdminPage /> },
+      // A member's activity page (member_activity_page, off to start; ACT-001): Not found while off.
+      { path: 'admin/members/:id/activity', element: <MemberActivityPage /> },
       { path: 'admin/spaces', element: <Navigate to="/admin?tab=spaces" replace /> },
       { path: 'help', element: <HelpPage /> },
       // Report a Bug (Joey, 2026-11-28): gates itself, so the Super Admin can try it while it's off.
