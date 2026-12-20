@@ -11,7 +11,7 @@
  * The choice is kept in this browser (so the first paint is right, via index.html's script and THEME_BOOT_KEY) and on
  * the member's account (GET and PUT /me/theme on the Cloudflare data service).
  */
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
@@ -71,17 +71,24 @@ export function useActiveTheme(): ThemeId | null {
 
 /** Chooses a theme: shown at once, kept in this browser, then saved to the account (put back if the save fails). */
 export function useChooseTheme() {
-  const { viewer } = useViewer();
+  const { viewer, account } = useViewer();
+  const qc = useQueryClient();
   const key = settingsKey(viewer.member?.id);
   const setChoice = useThemeChoiceStore((s) => s.set);
   return useCallback(async (id: ThemeId) => {
     const before = useThemeChoiceStore.getState().byMember[key] ?? null;
     setChoice(key, id);
     if (!viewer.member) return { ok: true as const, value: id };
+    // The account copy says the same from now on, so a refetch while saving can't put the old theme back.
+    qc.setQueryData(['my-theme', account.id], { theme: id });
     const r = await saveMyTheme(viewer, id);
-    if (!r.ok) setChoice(key, isThemeId(before) ? before : null);
+    if (!r.ok) {
+      const back = isThemeId(before) ? before : null;
+      setChoice(key, back);
+      qc.setQueryData(['my-theme', account.id], { theme: back });
+    }
     return r;
-  }, [viewer, key, setChoice]);
+  }, [viewer, account.id, qc, key, setChoice]);
 }
 
 /** Reads the member's saved theme from their account once the switch is on, so another browser shows it too. */
@@ -91,14 +98,15 @@ export function ThemeSync() {
   const setChoice = useThemeChoiceStore((s) => s.set);
   const { data } = useQuery({
     queryKey: ['my-theme', account.id],
-    queryFn: () => getMyTheme(viewer),
+    queryFn: async () => ({ theme: await getMyTheme(viewer) }), // react-query needs a value; undefined means "nothing read"
     enabled: on && Boolean(viewer.member),
     staleTime: 5 * 60_000,
   });
   useEffect(() => {
-    if (!viewer.member || data === undefined) return;
+    const theme = data?.theme;
+    if (!viewer.member || theme === undefined) return;
     const key = settingsKey(viewer.member.id);
-    if ((useThemeChoiceStore.getState().byMember[key] ?? null) !== data) setChoice(key, data);
+    if ((useThemeChoiceStore.getState().byMember[key] ?? null) !== theme) setChoice(key, theme);
   }, [data, viewer.member, setChoice]);
   return null;
 }
