@@ -907,6 +907,10 @@
       "label": "Sugerir una función",
       "description": "Un botón Sugerir una función en el menú y en Ayuda abre el tablero de ideas: los miembros publican una idea (qué parte de la comunidad, qué y por qué, hasta cinco capturas y archivos), ven las ideas de todos y votan las de otros miembros (no las propias). El equipo fija el estado de cada idea (Nueva, En revisión, Planificada, En construcción, Hecha, No planificada) o la marca como duplicada o spam en la página de Comentarios, cada cambio en el registro de auditoría; el autor recibe aviso cuando se planifica y cuando sale. Apagado: el tablero y el botón se ocultan. Empieza apagado."
     },
+    "feedback_card": {
+      "label": "Tarjeta Enviar comentarios",
+      "description": "Una sola tarjeta Enviar comentarios para un Error, una Idea o una Pregunta, que se abre desde Ayuda, Informar de un error, Sugerir una función y el menú, con el tipo ya elegido. Los miembros escriben qué pasó o qué ayudaría (hasta 2.000 caracteres) y pueden adjuntar una captura (PNG, JPEG o WebP, hasta 3 MB). Los errores llegan a Informes de errores, las ideas al tablero de ideas y las preguntas a la bandeja de Soporte como un chat que pide una persona, así el equipo ve cada uno donde lo ve hoy. Se envía con ella, solo para el equipo: la página, el correo de inicio de sesión del miembro y algunos errores recientes del navegador (tokens y direcciones ocultos). Apagado: los formularios y botones quedan exactamente como están. Empieza apagado."
+    },
     "beta_builder_scorecard": {
       "label": "Puntos Beta Builder",
       "description": "Los miembros ganan puntos Beta Builder solo por comentarios que el equipo revisó: un reporte de error confirmado (10; +15 si los bloquea; +5 por el reporte original, los duplicados no suman; +3 cuando el equipo marca pasos o captura útiles), una idea que el equipo planifica (10) y lanza (+20), y +1 por cada voto de otros miembros en una idea revisada (10 como máximo por idea). Hasta 50 puntos al día. Cada punto es una entrada del registro que se puede revertir; cambiar una revisión quita sus puntos. Niveles: Beta Tester (25), Beta Builder (100), Founding Builder (250), cada uno con insignia y ventajas; Beta Builder y Founding Builder también ganan tiempo de membresía gratis, que espera tu aprobación en Admin, Beta Builders, y nunca cambia la facturación por sí solo. Los miembros ven su tarjeta en Ajustes y pueden salir de la lista pública Top Builders. Tú ves los puntos de todos, los ajustas con un motivo y apruebas o rechazas el tiempo gratis; todo queda en el registro de auditoría. Empieza apagado."
@@ -918,6 +922,10 @@
     "admin_card_v2": {
       "label": "Rediseño de la tarjeta de invitación",
       "description": "Necesita Onboarding activado. Activado, la lista de solicitudes en Admin › Miembros › Onboarding pasa a ser una lista compacta: una fila por persona con su estado y un contador de onboarding (x de 8). Haz clic en una fila para abrir la tarjeta completa en un panel lateral (en el teléfono se abre en el mismo sitio), con las pestañas Perfil, Actividad de correo y Acuerdos. El menú de tres puntos añade Archivar, Reenviar un correo e Invitar en bloque; cada acción queda en el registro de auditoría, y Invitar en bloque y Reenviar piden confirmación. Cada tarjeta muestra quién recomendó a la persona (o que llegó directamente) y el canal por el que llegó, si se conoce. Cada tarjeta tiene su propio enlace (?card=) que solo el Super Admin puede abrir. Desactivado, la tarjeta queda exactamente como antes. Empieza desactivado."
+    },
+    "signup_card_edit": {
+      "label": "Editar tarjetas de registro",
+      "description": "Necesita Onboarding activado. Activado, cada tarjeta de solicitud en Admin › Miembros › Onboarding tiene un botón Editar (solo lo ve el Super Admin). Puedes cambiar los nombres, los pronombres, hasta tres roles de la lista de roles de la comunidad, el lugar, el enlace a su trabajo, por qué se unen, la bio y la foto (JPEG, 300 KB como máximo), y corregir el correo. Editar nunca cambia el estado de la tarjeta ni envía nada. Una tarjeta cuya invitación ya se aceptó no se puede editar: el perfil es del miembro. Un correo nuevo no puede pertenecer a otra tarjeta ni a un miembro; si la tarjeta ya estaba invitada, su enlace anterior deja de funcionar e Invitar de nuevo envía uno nuevo a la nueva dirección. Cada edición queda en el registro de auditoría, sin direcciones ni nombres. Desactivado, las tarjetas quedan exactamente como antes. Empieza desactivado."
     },
     "email_send_controls": {
       "label": "Enviar correos desde la tarjeta de inscripción",
@@ -958,6 +966,10 @@
     "account_hibernation": {
       "label": "Poner en reposo las cuentas inactivas",
       "description": "Los miembros sin actividad durante 60 días pasan a reposo: ocultos del directorio, la búsqueda de personas, los perfiles y Top Builders para todos menos el equipo. No se borra nada. Cada miembro recibe un aviso y un correo 7 días antes, y nadie pasa a reposo sin ese aviso. Iniciar sesión de nuevo reactiva la cuenta al instante. Los moderadores y el Super Admin nunca pasan a reposo. Admin, Reposo muestra los totales y permite al Super Admin eximir o reactivar a un miembro (queda en la auditoría). Empieza desactivado."
+    },
+    "role_categories_v2": {
+      "label": "Más categorías de rol",
+      "description": "Añade cinco categorías de rol junto a Actor, Artista y Cineasta: Amante del cine (Fan del cine, Asistente a festivales, Crítico o reseñista, Podcaster, Anfitrión de cineclub), Patrocinador (Patrocinador, Marca aliada, Inversor), Simpatizante (Donante o mecenas, Dueño de local o locación, Voluntario), Industria (Agente o mánager, Director de casting, Distribuidor, Programador de festival, Publicista, Agente de ventas) y Aprendizaje (Estudiante, Docente de cine o educador, Mentor, Aspirante a cineasta). Los miembros pueden elegirlas como cualquiera de sus tres roles, el directorio de Miembros puede filtrar por ellas y los roles de la tarjeta de registro del sitio web se trasladan. Director de casting es el mismo rol que en Cineasta, no un segundo. Desactivado: las listas de roles quedan exactamente como antes y los nuevos roles no se pueden elegir de nuevo; quien ya eligió uno lo conserva. Empieza desactivado."
     },
     "member_actions": {
       "label": "Acciones sobre miembros",
@@ -2668,6 +2680,54 @@
     "talentCreatorOn": "Una sola cuenta y un solo perfil: el nivel del miembro más un extra de {{talent}} o {{creator}}, que solo da un Super Admin.",
     "talentCreatorOff": "Se ofrece mientras Niveles Collective+ está activado.",
     "howToChange": "Para cambiar quién puede usar un módulo, ábrelo más abajo y elige su nivel en «Quién puede usarlo»."
+  },
+  "CardEdit": {
+    "edit": "Editar",
+    "editCard": "Editar tarjeta",
+    "editLabel": "Editar la tarjeta de {{name}}",
+    "title": "Editar la tarjeta de {{name}}",
+    "description": "Los cambios se guardan solo en esta tarjeta. Su estado no cambia y no se envía nada.",
+    "firstName": "Nombre",
+    "lastName": "Apellido",
+    "pronouns": "Pronombres (opcional)",
+    "email": "Correo",
+    "emailHint": "Esta tarjeta ya fue invitada. Si cambias el correo, el enlace de invitación anterior deja de funcionar; usa Invitar de nuevo para enviar uno nuevo a la nueva dirección.",
+    "roles": "Roles",
+    "rolePrimary": "Rol principal",
+    "roleSecondary": "Segundo rol (opcional)",
+    "roleThird": "Tercer rol (opcional)",
+    "chooseRole": "Elige un rol",
+    "noRole": "Ninguno",
+    "legacyRole": "Escribió «{{role}}» en Otra cosa. Elige el rol más parecido de la lista; sus propias palabras quedan en la tarjeta como referencia.",
+    "needPrimary": "Elige un rol principal.",
+    "roleOrder": "Elige el segundo rol antes del tercero.",
+    "duplicateRole": "Cada rol solo se puede elegir una vez.",
+    "place": "Lugar",
+    "country": "País",
+    "chooseCountry": "Elige un país",
+    "state": "Estado o región (opcional)",
+    "city": "Ciudad",
+    "placeLabel": "Lugar tal como se muestra (opcional)",
+    "placeHint": "Se muestra en la tarjeta en lugar de la ciudad, la región y el país.",
+    "workLink": "Enlace a su trabajo (opcional)",
+    "why": "Por qué se une",
+    "bio": "Bio corta (opcional)",
+    "bioCount": "{{count}} de {{max}} caracteres",
+    "photo": "Foto",
+    "photoNone": "Todavía no hay foto.",
+    "photoCurrent": "Esta tarjeta tiene una foto.",
+    "photoNew": "Nueva foto elegida: {{name}}",
+    "photoRemoved": "La foto se quitará al guardar.",
+    "photoChoose": "Elegir una foto nueva",
+    "photoRemove": "Quitar la foto",
+    "photoKeep": "Mantener la foto actual",
+    "photoHint": "Solo JPEG, 300 KB como máximo. La foto es privada: solo la ven los Super Admins.",
+    "photoNotJpeg": "Elige una foto JPEG.",
+    "photoTooBig": "Esa foto pesa más de 300 KB.",
+    "save": "Guardar cambios",
+    "saving": "Guardando…",
+    "cancel": "Cancelar",
+    "edited": "Editada el {{date}}"
   },
   "InvitationCard": {
     "status": {

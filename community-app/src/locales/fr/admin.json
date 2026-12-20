@@ -907,6 +907,10 @@
       "label": "Proposer une fonctionnalité",
       "description": "Un bouton Proposer une fonctionnalité dans le menu et dans Aide ouvre le tableau des idées : les membres publient une idée (quelle partie de la communauté, quoi et pourquoi, jusqu’à cinq captures et fichiers), voient celles de tous et votent pour celles des autres (pas les leurs). L’équipe fixe le statut de chaque idée (Nouvelle, À l’étude, Prévue, En cours, Réalisée, Non prévue) ou la marque comme doublon ou spam sur la page Retours, chaque fois dans le journal d’audit ; l’auteur est prévenu quand elle est prévue et quand elle sort. Désactivé : le tableau et le bouton sont masqués. Désactivé au départ."
     },
+    "feedback_card": {
+      "label": "Carte Envoyer un retour",
+      "description": "Une seule carte Envoyer un retour pour un Bug, une Idée ou une Question, ouverte depuis Aide, Signaler un bug, Proposer une fonctionnalité et le menu, avec le type déjà choisi. Les membres écrivent ce qui s’est passé ou ce qui aiderait (jusqu’à 2 000 caractères) et peuvent joindre une capture (PNG, JPEG ou WebP, jusqu’à 3 Mo). Les bugs arrivent dans Rapports de bugs, les idées sur le tableau des idées et les questions dans la boîte Support comme une conversation qui demande une personne, donc l’équipe voit chacun là où elle le voit aujourd’hui. Envoyé avec, pour l’équipe seulement : la page, l’e-mail de connexion du membre et quelques erreurs récentes du navigateur (jetons et adresses masqués). Désactivé : les formulaires et boutons restent exactement comme ils sont. Désactivé au départ."
+    },
     "beta_builder_scorecard": {
       "label": "Points Beta Builder",
       "description": "Les membres gagnent des points Beta Builder uniquement pour des retours examinés par l’équipe : un bug confirmé (10 ; +15 s’il les bloque ; +5 pour le signalement d’origine, les doublons ne rapportent rien ; +3 quand l’équipe coche étapes ou capture utiles), une idée que l’équipe prévoit (10) et livre (+20), et +1 par vote d’un autre membre sur une idée examinée (10 au plus par idée). Au plus 50 points par jour. Chaque point est une entrée du registre qui peut être annulée ; changer un examen retire ses points. Niveaux : Beta Tester (25), Beta Builder (100), Founding Builder (250), chacun avec un badge et des avantages ; Beta Builder et Founding Builder gagnent aussi du temps d’adhésion gratuite, qui attend votre approbation dans Admin, Beta Builders, et ne modifie jamais la facturation seul. Les membres voient leur bilan dans Réglages et peuvent quitter la liste publique Top Builders. Vous voyez les points de tous, les ajustez avec un motif et approuvez ou refusez le temps gratuit ; tout est dans le journal d’audit. Désactivé au départ."
@@ -918,6 +922,10 @@
     "admin_card_v2": {
       "label": "Nouvelle carte d’invitation",
       "description": "Nécessite Onboarding activé. Activé, la liste des demandes dans Admin › Membres › Onboarding devient une liste compacte : une ligne par personne avec son statut et un compteur d’onboarding (x sur 8). Cliquez sur une ligne pour ouvrir la carte complète dans un panneau latéral (sur téléphone, elle s’ouvre sur place), avec les onglets Profil, Activité e-mail et Accords. Le menu à trois points ajoute Archiver, Renvoyer un e-mail et Inviter en lot ; chaque action est inscrite au journal d’audit, et Inviter en lot et Renvoyer demandent une confirmation. Chaque carte indique qui a parrainé la personne (ou qu’elle est venue directement) et le canal par lequel elle est arrivée, s’il est connu. Chaque carte a son propre lien (?card=) que seul le Super Admin peut ouvrir. Désactivé, la carte reste exactement comme avant. Désactivé au départ."
+    },
+    "signup_card_edit": {
+      "label": "Modifier les fiches d’inscription",
+      "description": "Nécessite Onboarding activé. Activé, chaque fiche de demande dans Admin › Membres › Onboarding a un bouton Modifier (seul le Super Admin le voit). Vous pouvez changer les noms, les pronoms, jusqu’à trois rôles de la liste des rôles de la communauté, le lieu, le lien vers son travail, pourquoi la personne nous rejoint, la bio et la photo (JPEG, 300 Ko au maximum), et corriger l’e-mail. Modifier ne change jamais le statut de la fiche et n’envoie rien. Une fiche dont l’invitation a déjà été acceptée ne peut pas être modifiée : le profil appartient au membre. Un nouvel e-mail ne doit appartenir ni à une autre fiche ni à un membre ; si la fiche était déjà invitée, son ancien lien ne fonctionne plus et Inviter à nouveau en envoie un nouveau à la nouvelle adresse. Chaque modification est inscrite au journal d’audit, sans adresses ni noms. Désactivé, les fiches restent exactement comme avant. Désactivé au départ."
     },
     "email_send_controls": {
       "label": "Envoyer des e-mails depuis la fiche d’inscription",
@@ -958,6 +966,10 @@
     "account_hibernation": {
       "label": "Mettre en veille les comptes inactifs",
       "description": "Les membres sans activité depuis 60 jours sont mis en veille : masqués de l’annuaire, de la recherche de personnes, des pages de profil et de Top Builders pour tous sauf l’équipe. Rien n’est supprimé. Chaque membre est prévenu par une notification et un e-mail 7 jours avant, et personne n’est mis en veille sans cet avertissement. Se reconnecter réactive le compte aussitôt. Les modérateurs et le Super Admin ne sont jamais mis en veille. Admin, Veille affiche les totaux et permet au Super Admin d’exempter ou de réactiver un membre (journal d’audit). Désactivé au départ."
+    },
+    "role_categories_v2": {
+      "label": "Plus de catégories de rôles",
+      "description": "Ajoute cinq catégories de rôles à côté d’Acteur, Artiste et Cinéaste : Cinéphile (Fan de cinéma, Festivalier, Critique ou chroniqueur, Podcasteur, Animateur de ciné-club), Sponsor (Sponsor, Marque partenaire, Investisseur), Soutien (Donateur ou mécène, Propriétaire de salle ou de lieu, Bénévole), Industrie (Agent ou manager, Directeur de casting, Distributeur, Programmateur de festival, Attaché de presse, Vendeur international) et Apprentissage (Étudiant, Enseignant ou formateur en cinéma, Mentor, Cinéaste en devenir). Les membres peuvent les choisir comme n’importe lequel de leurs trois rôles, l’annuaire des membres peut filtrer par elles et les rôles de la carte d’inscription du site web sont repris. Directeur de casting est le même rôle que sous Cinéaste, pas un second. Désactivé : les listes de rôles sont exactement comme avant et les nouveaux rôles ne peuvent plus être choisis ; les membres qui en ont déjà choisi un le gardent. Désactivé au départ."
     },
     "member_actions": {
       "label": "Actions sur les membres",
@@ -2668,6 +2680,54 @@
     "talentCreatorOn": "Un seul compte et un seul profil : le niveau du membre plus un extra {{talent}} ou {{creator}}, accordé uniquement par un Super Admin.",
     "talentCreatorOff": "Proposé tant que Niveaux Collective+ est activé.",
     "howToChange": "Pour changer qui peut utiliser un module, ouvrez-le plus bas et choisissez son niveau dans « Qui peut l’utiliser »."
+  },
+  "CardEdit": {
+    "edit": "Modifier",
+    "editCard": "Modifier la fiche",
+    "editLabel": "Modifier la fiche de {{name}}",
+    "title": "Modifier la fiche de {{name}}",
+    "description": "Les changements ne sont enregistrés que sur cette fiche. Son statut ne change pas et rien n’est envoyé.",
+    "firstName": "Prénom",
+    "lastName": "Nom",
+    "pronouns": "Pronoms (facultatif)",
+    "email": "E-mail",
+    "emailHint": "Cette fiche a déjà été invitée. Si vous changez l’e-mail, l’ancien lien d’invitation ne fonctionne plus ; utilisez Inviter à nouveau pour en envoyer un nouveau à la nouvelle adresse.",
+    "roles": "Rôles",
+    "rolePrimary": "Rôle principal",
+    "roleSecondary": "Deuxième rôle (facultatif)",
+    "roleThird": "Troisième rôle (facultatif)",
+    "chooseRole": "Choisissez un rôle",
+    "noRole": "Aucun",
+    "legacyRole": "La personne a écrit « {{role}} » sous Autre chose. Choisissez le rôle le plus proche dans la liste ; ses propres mots restent sur la fiche pour référence.",
+    "needPrimary": "Choisissez un rôle principal.",
+    "roleOrder": "Choisissez le deuxième rôle avant le troisième.",
+    "duplicateRole": "Chaque rôle ne peut être choisi qu’une fois.",
+    "place": "Lieu",
+    "country": "Pays",
+    "chooseCountry": "Choisissez un pays",
+    "state": "État ou région (facultatif)",
+    "city": "Ville",
+    "placeLabel": "Lieu tel qu’affiché (facultatif)",
+    "placeHint": "Affiché sur la fiche à la place de la ville, de la région et du pays.",
+    "workLink": "Lien vers son travail (facultatif)",
+    "why": "Pourquoi la personne nous rejoint",
+    "bio": "Courte bio (facultatif)",
+    "bioCount": "{{count}} sur {{max}} caractères",
+    "photo": "Photo",
+    "photoNone": "Pas encore de photo.",
+    "photoCurrent": "Cette fiche a une photo.",
+    "photoNew": "Nouvelle photo choisie : {{name}}",
+    "photoRemoved": "La photo sera retirée à l’enregistrement.",
+    "photoChoose": "Choisir une nouvelle photo",
+    "photoRemove": "Retirer la photo",
+    "photoKeep": "Garder la photo actuelle",
+    "photoHint": "JPEG uniquement, 300 Ko au maximum. La photo reste privée : seuls les Super Admins la voient.",
+    "photoNotJpeg": "Choisissez une photo JPEG.",
+    "photoTooBig": "Cette photo dépasse 300 Ko.",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "cancel": "Annuler",
+    "edited": "Modifiée le {{date}}"
   },
   "InvitationCard": {
     "status": {

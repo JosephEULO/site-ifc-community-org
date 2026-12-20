@@ -11,6 +11,7 @@ import { recordInviteRequestByEmail } from './inviteRequestCredit.js';
 import { alertJoinRequests } from './inviteOnlyJoin.js';
 import { websiteDetails } from './websiteCard.js';
 import { frontDoorOn } from './frontDoorV2.js';
+import { bridgeRoleLabels } from '../roleCategoriesV2.js';
 import { suspendedEmail } from './memberActions.js';
 import { emailSeriesFor, emailTrackingOn } from './emailTracking.js';
 import { publicCard, cardExtrasV2, inviteSendsFor } from './onboardingShared.js';
@@ -128,9 +129,11 @@ async function listCards({ env, url }) {
   // switch costs no extra read. It is multiplied by its gate's row (onboarding, off when missing as its catalog default
   // is off), so the list agrees with adminCardV2On and the routes.
   const V2 = "((select enabled from community_modules where id = 'admin_card_v2') * (select enabled from community_modules where id = 'onboarding')) as admin_card_v2_";
+  // signup_card_edit_ (CARDEDIT-001) rides along the same way: strict, times Onboarding.
+  const EDIT = "((select enabled from community_modules where id = 'signup_card_edit') * (select enabled from community_modules where id = 'onboarding')) as signup_card_edit_";
   const stmt = status && ['new', 'invited', 'joined'].includes(status)
-    ? env.DB.prepare(`select *, ${V2} from onboarding_signups where status = ?1 order by created_at desc limit 200`).bind(status)
-    : env.DB.prepare(`select *, ${V2} from onboarding_signups order by created_at desc limit 200`);
+    ? env.DB.prepare(`select *, ${V2}, ${EDIT} from onboarding_signups where status = ?1 order by created_at desc limit 200`).bind(status)
+    : env.DB.prepare(`select *, ${V2}, ${EDIT} from onboarding_signups order by created_at desc limit 200`);
   const { results } = await stmt.all();
   // front_door_v2: the card's photo, bio and pronouns are shown only while it is on (the photo itself comes from
   // GET /admin/onboarding/:id/photo; has_photo says there is one). Off, the list is as before.
@@ -140,8 +143,9 @@ async function listCards({ env, url }) {
   // can't be read here (not bound, or failing), so the screen says it couldn't check, never that nothing was agreed.
   let site = null;
   if (v2 && results.length) {
-    const { results: roleRows } = await env.DB.prepare('select id, label from roles').all();
-    site = await websiteDetails(env, results.map((r) => r.email), new Map(roleRows.map((r) => [String(r.id).toLowerCase(), r.label])));
+    // ROLES-002: the role_categories_v2 roles are named only while that switch is on (roleCategoriesV2.js).
+    // A card whose email the Super Admin changed is still read from the website by the address it arrived with.
+    site = await websiteDetails(env, results.map((r) => r.website_email ?? r.email), await bridgeRoleLabels(env));
   }
   // front_door_v2: a joined card shows the member's own community picture (their profile card: id, handle, name, avatar);
   // the screen falls back to the website photo, then initials. Only the profile's public card fields, never the R2 key.
@@ -155,8 +159,9 @@ async function listCards({ env, url }) {
   // admin_card_v2: when the invite (email 1) was RECORDED as sent (onboardingShared.js inviteSendsFor), so the card never
   // reads "Sent" from invited_at alone. Ids and times only.
   const inviteSends = extras ? await inviteSendsFor(env, results.map((r) => r.id)) : null;
-  return json({ cards: results.map(({ photo_key, bio, pronouns, signup_source, signup_campaign, archived_at, send_claimed_at, admin_card_v2_, ...row }) => {
-    const w = site?.get(row.email) ?? null;
+  return json({ cards: results.map(({ photo_key, bio, pronouns, signup_source, signup_campaign, archived_at, send_claimed_at, admin_card_v2_,
+    signup_card_edit_, role_2, role_3, place_label, website_email, edited_at, ...row }) => {
+    const w = site?.get(website_email ?? row.email) ?? null;
     // B1: the token, its expiry, who invited, the raw referral code, the profile id and the update time never leave.
     const r = publicCard(row);
     return { ...r, why_joining: JSON.parse(r.why_joining), ...(mails ? { emails: mails.get(r.email) ?? {} } : {}),
@@ -164,7 +169,10 @@ async function listCards({ env, url }) {
         website: w && { consent: w.consent, consent_at: w.consent_at, country_name: w.country_name, region_code: w.region_code,
           place_label: w.place_label, roles: w.roles, policies: w.policies } } : {}),
       ...(extras ? { archived_at: archived_at ?? null, referral: extras.referralOf(row), source: extras.sourceOf({ signup_source, signup_campaign }),
-        invite_sent_at: inviteSends.get(row.id) ?? null } : {}) };
+        invite_sent_at: inviteSends.get(row.id) ?? null } : {}),
+      // signup_card_edit: what the Super Admin edited (other roles, the place as written, when). Off, the list is as before.
+      ...(signup_card_edit_ === 1 ? { edited: { role_2: role_2 ?? null, role_3: role_3 ?? null, place_label: place_label ?? null, edited_at: edited_at ?? null,
+        bio: bio ?? null, pronouns: pronouns ?? null } } : {}) };
   }) });
 }
 

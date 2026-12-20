@@ -10,7 +10,7 @@ import { APPLE_PROVIDER, MIN_PASSWORD_LENGTH, OAUTH_PROVIDERS, enabledOAuthProvi
 import { getSignInOptions, passkeysSupported, signInWithPasskey } from '@/core/auth/signInMore';
 import { markFacebookSignInStarted } from '@/core/auth/facebookEmail';
 import { t as translate, useT } from '@/core/i18n';
-import { Card, Field, inputClass } from '@/design-system';
+import { Card, Field, inputClass, platformButtonClass, platformButtonWrapClass } from '@/design-system';
 
 /** True when the only answer is the preview's "this uses demo accounts" note, not a real problem. */
 export const isDemoAnswer = (errors: string[]) => errors.length === 1 && errors[0] === demoAuthMessage();
@@ -130,7 +130,7 @@ export function OAuthButtons({ verb, join, beforeStart, onStarted }: { verb?: st
               type="button"
               onClick={() => void go(p.id, p.label)}
               disabled={busy !== null}
-              className="flex flex-wrap items-center justify-center gap-2 border border-line bg-surface-2 px-4 py-3 text-sm transition hover:border-tungsten disabled:opacity-60"
+              className={platformButtonWrapClass}
             >
               <span>{t('OAuthButtons.withProvider', { verb: verb ?? t('OAuthButtons.continue'), provider: p.label })}</span>
               {!on && <span className="border border-line px-1.5 py-px text-[9px] font-semibold uppercase tracking-[0.14em] text-muted">{t('OAuthButtons.comingSoon')}</span>}
@@ -164,7 +164,7 @@ export function PasskeySignInButton({ onSignedIn }: { onSignedIn: () => void | P
   return (
     <div className="flex flex-col gap-2">
       <button type="button" onClick={() => void go()} disabled={busy}
-        className="flex items-center justify-center gap-2 border border-line bg-surface-2 px-4 py-3 text-sm transition hover:border-tungsten disabled:opacity-60">
+        className={platformButtonClass}>
         {busy ? t('PasskeySignIn.waiting') : t('PasskeySignIn.button')}
       </button>
       {message && <p role="status" className="text-sm text-muted">{message}</p>}

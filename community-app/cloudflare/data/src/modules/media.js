@@ -18,6 +18,7 @@ import { canReadProjectFile, canUploadLookbook } from './projectDetails.js';
 import { jobImagesOn, canSeeJob } from './listings.js';
 import { chaptersOn } from './chapters.js';
 import { FILE_PATH as FEEDBACK_FILE_PATH, bugReportV2On, isFeedbackFile, suggestionsOn } from './feedback.js';
+import { isFeedbackCardShot } from './feedbackCard.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -188,7 +189,8 @@ async function canReadMedia(env, v, bucket, path) {
     // A project's image and banner (project_details, Joey Nov 28): whoever may see the project.
     // A job post's image is read by whoever may see the job (Joey, Nov 28: images on job posts).
     // A screenshot on a bug report or an idea (bug_report_v2, feature_suggestions): the team reads it too.
-    case 'post-images': return (await canReadPostFile(env, v, path)) || (v.staff && ((await isBugScreenshot(env, path)) || (await isFeedbackFile(env, 'post-images', path))))
+    // A screenshot sent with the Send Feedback card (feedback_card, any kind, a question too): the team reads it too.
+    case 'post-images': return (await canReadPostFile(env, v, path)) || (v.staff && ((await isBugScreenshot(env, path)) || (await isFeedbackFile(env, 'post-images', path)) || (await isFeedbackCardShot(env, path))))
       || (await canReadProjectFile(env, v, 'image_path', path)) || (await canReadProjectFile(env, v, 'banner_path', path))
       || canReadJobImage(env, v, path);
     // A project's lookbook or pitch deck PDF: its uploader, or whoever may see the project (project_details, Joey Nov 28).
