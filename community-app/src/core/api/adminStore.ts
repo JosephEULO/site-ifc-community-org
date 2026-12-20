@@ -3,7 +3,7 @@
  * localStorage only. Switching a module off hides it; it never deletes the module's data.
  * In Phase 2 these become the feature_flags, space settings and audit_logs tables.
  */
-import { applyRoleOverrides, type ProfessionalRole, type RoleOverrides } from '../taxonomy';
+import { applyRoleCategoriesV2, applyRoleOverrides, type ProfessionalRole, type RoleOverrides } from '../taxonomy';
 import { MEMBER_SCORE_NAME } from '../memberScore/types';
 import { trashedStore } from './trashedStore';
 import { BACKEND } from './backend';
@@ -169,6 +169,8 @@ const SITE_MODULES = [
   { id: 'bug_screenshots', label: 'Screenshots on Report a Bug', description: 'Report a Bug lets members add up to 3 screenshots (PNG, JPG, WebP or GIF, up to 5 MB each), with a preview and a remove button before sending. Only the member who sent the report and the support team (moderators and the Super Admin) can see them; the team sees them with the report in Support, under Bug reports. Off: no screenshots. Starts off.' },
   // Member card (Joey, 2026-12-02: "put a menu option in the members drop-down menu in the right corner for their card ... let's just call it member card"). Starts off.
   { id: 'profile_banner_v2', label: 'New profile banner', description: 'A new banner at the top of every member profile: the banner picture with a dark overlay, the picture as a rounded square with a gold border (and the green dot while they’re online, if they show it), their name, the year they joined, their roles and their city and state as links (to that place’s chapter when a live chapter covers it, else to the members from there), one featured badge with “+N badges” for the rest, and their links as small brand icons, starting with their IFC member card. Everything else sits in a ⋯ menu: members change, crop and darken their own banner and picture and choose their featured badge there; visitors only get Share and Copy link. Off: the old banner, unchanged. Starts off.' },
+  // ROLES-002 (owner, Dec 20, 2026: role categories for fans of film, sponsors and such). Starts off (R-001).
+  { id: 'role_categories_v2', label: 'More role categories', description: 'Adds five role categories next to Actor, Artist and Filmmaker: Film Lover (Film Fan, Festival-goer, Critic or Reviewer, Podcaster, Film Club Host), Sponsor (Sponsor, Brand Partner, Investor), Supporter (Donor or Patron, Venue or Location Owner, Volunteer), Industry (Agent or Manager, Casting Director, Distributor, Festival Programmer, Publicist, Sales Agent) and Learning (Student, Film Teacher or Educator, Mentor, Aspiring Filmmaker). Members can pick them as any of their three roles, the Members directory can filter by them, and the website sign-up card’s roles carry over. Casting Director is the same role as under Filmmaker, not a second one. Off: the role lists are exactly as before and the new roles can’t be newly chosen; members who already chose one keep it. Starts off.' },
   { id: 'member_card', label: 'Member card', description: 'Adds “Member card” to the menu under each member’s photo at the top right, on computers and phones. It opens their own card in the IFC member card app, in a new tab, at the card app’s address followed by their handle. Until that address is set on the site (once you pick the card app’s domain), the item shows as Soon and does nothing. Nothing else changes and nothing is shared. Starts off.' },
   { id: 'report_bug', label: 'Report a Bug', description: 'A “Report a Bug” item in the menu, below Help & Support, on computers and phones. Signed-in members say what went wrong and, if they like, what they expected; the page they were on, their browser and device and the site version are added for them. Reports land in the Support inbox and Admin, Support, under Bug reports, and the team gets the usual email. Starts off; you see it while it’s off, to try it.' },
   // Grouped menu (Joey, 2026-11-28: option B for Admin and computers, option A for phones; core/modules/groups.ts). Starts off.
@@ -238,7 +240,7 @@ export const COMMUNITY_MODULES: readonly { id: SiteModuleId | KitModuleId; label
 ];
 /** Modules that start switched off until the Super Admin turns them on. */
 // Demo content starts on in the preview only (not in tests, which switch it on themselves); off on the live site.
-export const MODULES_OFF_BY_DEFAULT: ReadonlySet<string> = new Set(['feedback_card', 'teen_membership', 'teen_jurisdiction_rules', 'audition_tracker', 'casting_self_tapes', 'casting_open_window', 'casting_rules_sides', 'casting_fair_play', 'casting_review_room', 'front_door_v2', 'email_tracking', 'admin_card_v2', 'signup_card_edit', 'invite_only_join', 'collective_plus', 'beta_points', 'account_hibernation', 'member_actions', 'member_activity_page', 'link_hints', 'guided_tour', 'beta_builder_scorecard', 'feature_suggestions', 'bug_report_v2', 'profile_required', 'code_of_conduct', 'founding_member_badge', 'member_accent', 'member_themes', 'grouped_menu', 'fiscal_sponsorship', 'legal_policies', 'signin_passkeys', 'signin_apple', 'facebook_email_fallback', 'admin_in_profile_menu', 'view_as', 'lab_page_look', 'admin_overview_look', 'mobile_layout_v2', 'email_template_v2', 'chapters', 'chapter_gap_hints', 'chapter_auto_join', 'chapter_roles', 'chapter_leadership_calls', 'chapter_elections', 'chapter_production_guide', 'chapter_venues', 'chapter_challenges_vs', 'chapter_meetup_rhythm', 'chapter_archive_ui', 'chapter_wall', 'independent_crews', 'ai_failover', 'guide_skills', 'guide_memory', 'guest_preview', 'film_icons', 'events_one_line_filters', 'logo_hover', 'comment_reactions', 'online_dots', 'member_card_links', 'saved_everything', 'search_member_cards', 'message_member_search', 'messenger_notifications_help', 'member_score', 'badges', 'luminary_badge', 'role_colors', 'event_networking', 'engagement_tracker', 'onboarding', 'turnstile', 'posthog', 'realtime_video', 'web_analytics', 'newsletter', 'push_notifications', 'report_bug', 'member_card', 'profile_banner_v2', 'bug_screenshots', 'listing_archive', 'delete_notifications_messages', 'event_cards', 'cinematic_event_page', 'rough_cut_events', 'screening_film_details', 'docked_desktop_chat', 'chat_photos', 'message_reactions', 'read_receipts', 'project_details', 'staff_message_anyone', 'short_referral_links', 'invite_to_front_signup', 'invite_request_credit', 'green_rooms', 'collective_fellow', 'invite_page_welcome', 'copy_invite_link', 'group_production', 'group_learning', ...KIT_SWITCHES.map((m) => m.id), ...(BACKEND !== 'supabase' && import.meta.env.MODE !== 'test' ? [] : ['demo_content'])]);
+export const MODULES_OFF_BY_DEFAULT: ReadonlySet<string> = new Set(['feedback_card', 'teen_membership', 'teen_jurisdiction_rules', 'audition_tracker', 'casting_self_tapes', 'casting_open_window', 'casting_rules_sides', 'casting_fair_play', 'casting_review_room', 'front_door_v2', 'email_tracking', 'admin_card_v2', 'signup_card_edit', 'invite_only_join', 'collective_plus', 'beta_points', 'account_hibernation', 'member_actions', 'member_activity_page', 'link_hints', 'guided_tour', 'beta_builder_scorecard', 'feature_suggestions', 'bug_report_v2', 'profile_required', 'code_of_conduct', 'founding_member_badge', 'member_accent', 'member_themes', 'grouped_menu', 'fiscal_sponsorship', 'legal_policies', 'signin_passkeys', 'signin_apple', 'facebook_email_fallback', 'admin_in_profile_menu', 'view_as', 'lab_page_look', 'admin_overview_look', 'mobile_layout_v2', 'email_template_v2', 'chapters', 'chapter_gap_hints', 'chapter_auto_join', 'chapter_roles', 'chapter_leadership_calls', 'chapter_elections', 'chapter_production_guide', 'chapter_venues', 'chapter_challenges_vs', 'chapter_meetup_rhythm', 'chapter_archive_ui', 'chapter_wall', 'independent_crews', 'ai_failover', 'guide_skills', 'guide_memory', 'guest_preview', 'film_icons', 'events_one_line_filters', 'logo_hover', 'comment_reactions', 'online_dots', 'member_card_links', 'saved_everything', 'search_member_cards', 'message_member_search', 'messenger_notifications_help', 'member_score', 'badges', 'luminary_badge', 'role_colors', 'event_networking', 'engagement_tracker', 'onboarding', 'turnstile', 'posthog', 'realtime_video', 'web_analytics', 'newsletter', 'push_notifications', 'report_bug', 'member_card', 'profile_banner_v2', 'bug_screenshots', 'listing_archive', 'delete_notifications_messages', 'event_cards', 'cinematic_event_page', 'rough_cut_events', 'screening_film_details', 'docked_desktop_chat', 'chat_photos', 'message_reactions', 'read_receipts', 'project_details', 'staff_message_anyone', 'short_referral_links', 'invite_to_front_signup', 'invite_request_credit', 'green_rooms', 'collective_fellow', 'invite_page_welcome', 'copy_invite_link', 'group_production', 'group_learning', 'role_categories_v2', ...KIT_SWITCHES.map((m) => m.id), ...(BACKEND !== 'supabase' && import.meta.env.MODE !== 'test' ? [] : ['demo_content'])]);
 export type CommunityModuleId = SiteModuleId | KitModuleId;
 
 /** Switches each Space has. */
@@ -382,14 +384,17 @@ export const adminStore = {
     state = { ...state, modules: { ...switches } };
     modulesKnown = true;
     save();
+    syncRoleCategories();
   },
   /** The switches couldn't be read: go by what this browser last saw, or the defaults. */
   useLastKnownModules() {
     modulesKnown = true;
+    syncRoleCategories();
   },
   setModule(id: CommunityModuleId, on: boolean) {
     state = { ...state, modules: { ...state.modules, [id]: on } };
     save();
+    syncRoleCategories();
   },
   isSpaceModuleOn(spaceId: string, id: SpaceModuleId): boolean {
     return state.spaceModules[spaceId]?.[id] ?? spaceModuleDefault(id);
@@ -468,9 +473,20 @@ export const adminStore = {
   reset() {
     state = empty();
     applyRoleOverrides(state.roles);
+    syncRoleCategories();
     try { window.localStorage.removeItem(KEY); } catch { /* ignore */ }
   },
 };
+
+/**
+ * ROLES-002: the five role categories behind role_categories_v2 are in the live role lists only while it counts as on
+ * (its own switch and its parent); called whenever the switches change. Off (the default, and until the live site's
+ * switches are read), the lists are exactly as before.
+ */
+function syncRoleCategories() {
+  applyRoleCategoriesV2(adminStore.isModuleOn('role_categories_v2'));
+}
+syncRoleCategories();
 
 /** Spaces as the community sees them: seed data plus created Spaces, with the super-admin's settings applied. */
 export const spaceStore = {

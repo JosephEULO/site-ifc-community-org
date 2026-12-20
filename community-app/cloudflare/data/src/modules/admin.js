@@ -21,6 +21,7 @@ import { spaceRows, byIds } from '../posts.js';
 import { ROOM_FEATURE_IDS } from './roomFeatures.js';
 import { VIEW_AS_LEVELS, VIEW_AS_PLUS } from '../actor.js';
 import { KIT_MODULES } from '../kitModules.generated.js';
+import { isV2Category, roleCategoriesV2On, roleRowsStatements, ROLE_CATEGORIES_V2_SWITCH, v2RoleProblems } from '../roleCategoriesV2.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -161,6 +162,8 @@ async function setCommunityModule({ env, actor, params, request }) {
           updated_at = case when community_modules.enabled = excluded.enabled then community_modules.updated_at else excluded.updated_at end`)
         .bind(id, next ? 1 : 0, nowIso()),
     ];
+    // ROLES-002: turning role_categories_v2 on adds its categories and roles (insert or ignore; turning it off keeps them).
+    if (id === ROLE_CATEGORIES_V2_SWITCH && next) out.push(...roleRowsStatements(env));
     if (next !== was) {
       out.push(auditStatement(env, actor.id, 'module', `${next ? 'Turned on ' : 'Turned off '}${id}`, { before: { module: id, on: was }, after: { module: id, on: next } }));
       if (id === 'demo_content') {
@@ -442,6 +445,7 @@ async function addRole({ env, actor, request }) {
     const id = roleId(label);
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id)) refuse('Use letters or numbers in the role name.');
     if (!(await categoryExists(env, d.categoryId))) refuse('Choose a category from the list.');
+    if (isV2Category(d.categoryId) && !(await roleCategoriesV2On(env))) refuse('Choose a category from the list.');
     const department = d.department ? String(d.department) : null;
     if (department && !(await departmentExists(env, department))) refuse('Choose a department from the list, or none.');
     if (await env.DB.prepare('select 1 from roles where id = ?1').bind(id).first()) refuse('There’s already a role with that name.');
@@ -487,6 +491,8 @@ async function editRole({ env, actor, params, request }) {
     const label = String(d.label ?? '').trim();
     if (label.length < 2 || label.length > 60) refuse('Role names need 2 to 60 characters.');
     if (!(await categoryExists(env, d.categoryId))) refuse('Choose a category from the list.');
+    // ROLES-002: while role_categories_v2 is off no role moves into one of its categories (staying in one is fine).
+    if (d.categoryId !== r.category_id && isV2Category(d.categoryId) && !(await roleCategoriesV2On(env))) refuse('Choose a category from the list.');
     const department = d.department ? String(d.department) : null;
     if (department && !(await departmentExists(env, department))) refuse('Choose a department from the list, or none.');
     if (r.active === 1 && d.categoryId !== r.category_id && (await lastInCategory(env, r))) refuse('Each category needs at least one role on offer.');
@@ -548,6 +554,8 @@ async function newMemberProblems(env, { displayName, handle, roleIds, tier, spac
   }
   if (roleIds.length < 1 || roleIds.length > 3) problems.push('Choose a primary role, and up to two more.');
   else if ((await byIds(env, 'select id from roles where active = 1 and id in ({ids})', roleIds)).length !== new Set(roleIds).size) problems.push('One of those roles isn\'t on offer.');
+  // ROLES-002: roles in the role_categories_v2 categories aren't on offer while that switch is off.
+  else if ((await v2RoleProblems(env, await byIds(env, 'select id, label, category_id from roles where id in ({ids})', roleIds))).length) problems.push('One of those roles isn\'t on offer.');
   else if (new Set(roleIds).size !== roleIds.length) problems.push('Each role can be chosen once.');
   const spaces = await byIds(env, 'select id, kind, trashed_at from spaces where id in ({ids})', spaceIds);
   if (spaces.some((s) => s.kind === 'lab')) problems.push('Indie Film Lab can\'t be chosen here. Lab access only comes from an approved application.');
