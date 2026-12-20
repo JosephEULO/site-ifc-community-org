@@ -813,6 +813,18 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": "onboarding"
     },
     {
+      "id": "signup_card_edit",
+      "label": "Edit sign-up cards",
+      "description": "Needs Onboarding on. On, each request card in Admin › Members › Onboarding has an Edit button (only the Super Admin sees it). You can change the names, pronouns, up to three roles from the community role list, the place, the work link, why they are joining, the bio and the photo (JPEG, at most 300 KB), and correct the email. Editing never changes the card’s status and sends nothing. A card whose invite was already accepted can’t be edited: the member’s profile is theirs to edit. A new email must not belong to another card or a member; if the card was already invited, its old link stops working and Invite again sends a fresh one to the new address. Every edit is recorded in the audit log, without addresses or names. Off, the cards are exactly as before. Starts off.",
+      "group": "outreach",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-SIGNUP-CARD-EDIT",
+      "parent": "onboarding",
+      "gate": "onboarding"
+    },
+    {
       "id": "email_tracking",
       "label": "Email tracking (sign-up cards)",
       "description": "Needs Onboarding on. On, each request card in Admin › Members › Onboarding shows a row of small envelopes, one per email of the sign-up series (0 to 7, then A, B and C), coloured by what happened to it: sent, delivered, opened, clicked or bounced. Click or tap an envelope to see when it was sent, delivered and opened, and which links were clicked. Brevo reports this to the data service through a webhook; its secret token goes in the Authorization header, never in the address. Nothing is shown to members. Opens can be counted automatically by Apple Mail, so clicks are the reliable signal. Off, the row is hidden and the webhook answers 404. Starts off.",

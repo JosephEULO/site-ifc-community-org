@@ -2,7 +2,7 @@ import clsx from 'clsx';
 import { useId, useState } from 'react';
 import { Link } from 'react-router';
 import { isModuleOn } from '@/core/api';
-import { agreementState, cardPlace, emailStatuses, engagement, onboardingProgress, type OnboardingSignup } from '@/core/onboardingSignups';
+import { agreementState, cardPlace, editedRoles, emailStatuses, engagement, onboardingProgress, type OnboardingSignup } from '@/core/onboardingSignups';
 import { dateText } from '@/core/onboardingSignups/format';
 import { untrackedDate } from '@/core/onboardingSignups/emailStatus';
 import { useT } from '@/core/i18n';
@@ -21,7 +21,8 @@ const TABS: readonly Tab[] = ['profile', 'emails', 'agreements'];
 export function useRoles(c: OnboardingSignup) {
   const { t } = useT('admin');
   const role = c.role === 'other' ? t('Onboarding.somethingElse', { role: c.roleOther ?? '' }) : c.role;
-  return [role, ...(isModuleOn('front_door_v2') ? c.website?.roles ?? [] : [])];
+  // signup_card_edit: once the Super Admin edited the card, its own second and third roles replace the website's.
+  return [role, ...(editedRoles(c) ?? (isModuleOn('front_door_v2') ? c.website?.roles ?? [] : []))];
 }
 
 /**
@@ -49,6 +50,7 @@ export function InvitationManagementCard({ card: c, headingRef, onClose }: { car
           </div>
           <p className="break-words text-sm text-muted">{roles.join(' · ')}</p>
           <p className="break-words text-sm text-muted">{place}</p>
+          {c.edited?.editedAt && <p className="text-xs text-muted">{t('CardEdit.edited', { date: dateText(c.edited.editedAt) })}</p>}
           {/* Below sm the status sits under the name, so only ⋯ and × share the top right with it. */}
           <span className="mt-1.5 block sm:hidden"><Pill tone={c.status === 'new' ? 'tungsten' : 'neutral'}>{t(`Onboarding.status.${c.status}`)}</Pill></span>
         </div>
