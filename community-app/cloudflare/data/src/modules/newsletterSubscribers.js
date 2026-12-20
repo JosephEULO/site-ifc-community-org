@@ -16,8 +16,10 @@
 // Remove: Cloudflare has no read-only D1 binding (frontSiteSync.js), so FRONT_DB can be written. Every write to it stays
 // refused (frontRead) except this one statement: the person's rows in the website's newsletter_subscribers are deleted
 // (frontNewsletterDelete). The community's copy goes with the existing visitor clean-up (outreach.js dropVisitorStatements).
-// Audit (R-003): every list request and every remove writes one audit_log line (area outreach). The line carries a masked
-// address (first letter and the domain) and counts; nothing here ever logs an address to the Worker log.
+// Audit (R-003): every list request writes one audit_log line (area outreach). Every remove writes two: an attempt line
+// (newsletter.subscriber_remove_attempt) before anything is deleted, then the outcome (newsletter.subscriber_remove, result
+// done, failed or partial). Lines carry a masked address (first letter and the domain) and counts; nothing here ever logs
+// an address to the Worker log.
 import { anyone } from '../policies.js';
 import { json, readJson } from '../http.js';
 import { auditStatement } from '../audit.js';
@@ -203,24 +205,44 @@ async function removeSubscriber({ env, actor, request }) {
   const { list } = await subscriberList(env);
   const person = list.find((p) => p.email === email);
 
-  // The website's rows first (another database, so not in the batch below); the community's copy and the audit line after.
+  // Audit first (R-003): the website's database is not in the community's batch, so the attempt is recorded on its own,
+  // before anything is deleted. If it can't be written, nothing is removed. The outcome follows as a second line (done,
+  // failed or partial), so every attempt leaves a trace even when a later step fails. Lines are appended, never updated.
+  const attempt = crypto.randomUUID();
+  const base = { attempt, source, address: maskEmail(email), origin: person?.origin ?? null };
+  const target = `${source}:${id}`;
+  const outcome = (summary, detail) => auditStatement(env, actor.id, 'outreach', summary, {
+    action: 'newsletter.subscriber_remove', kind: 'newsletter_subscriber', target, detail: { ...base, ...detail },
+  });
+  const recordOutcome = async (summary, detail) => {
+    try { await outcome(summary, detail).run(); } catch (e) { console.error('newsletter remove outcome not recorded', { error: e?.name ?? 'Error' }); }
+  };
+  await auditStatement(env, actor.id, 'outreach', 'Started removing a newsletter subscriber', {
+    action: 'newsletter.subscriber_remove_attempt', kind: 'newsletter_subscriber', target, detail: { ...base, result: 'attempted' },
+  }).run();
+
+  // The website's rows (another database, so not in the batch below); the community's copy and the outcome line after.
   let website = 0;
   if (env.FRONT_DB) {
     try {
       website = (await frontNewsletterDelete(env.FRONT_DB).run(email))?.meta?.changes ?? 0;
     } catch (e) {
       console.error('website newsletter remove failed', { error: e?.name ?? 'Error' });
+      await recordOutcome('Could not remove a newsletter subscriber', { result: 'failed', step: 'website', removedWebsite: 0, removedCommunity: 0 });
       return refused('The website’s list couldn’t be changed. Nothing was removed. Try again.', 502);
     }
   }
   const mine = (await env.DB.prepare('select id, email from newsletter_subscribers').all()).results.filter((r) => lower(r.email) === email);
   const statements = [];
   for (const r of mine) statements.push(...(await dropVisitorStatements(env, r.id)));
-  statements.push(auditStatement(env, actor.id, 'outreach', 'Removed a newsletter subscriber', {
-    action: 'newsletter.subscriber_remove', kind: 'newsletter_subscriber', target: `${source}:${id}`,
-    detail: { source, address: maskEmail(email), origin: person?.origin ?? null, removedWebsite: website, removedCommunity: mine.length },
-  }));
-  await env.DB.batch(statements);
+  statements.push(outcome('Removed a newsletter subscriber', { result: 'done', removedWebsite: website, removedCommunity: mine.length }));
+  try {
+    await env.DB.batch(statements);
+  } catch (e) {
+    console.error('community newsletter remove failed', { error: e?.name ?? 'Error' });
+    await recordOutcome('Partly removed a newsletter subscriber', { result: 'partial', step: 'community', removedWebsite: website, removedCommunity: 0 });
+    return refused('The website’s list was changed, but the community’s copy couldn’t be. Try again.', 500);
+  }
   return json({ ok: true, removed: { website, community: mine.length } });
 }
 

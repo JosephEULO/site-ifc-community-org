@@ -158,8 +158,17 @@ test('remove: deletes the website row (and the community copy), audited with a m
   assert.equal(line.area, 'outreach');
   assert.equal(line.target_id, `website:${ben.id}`);
   const detail = JSON.parse(line.detail);
-  assert.deepEqual(detail, { source: 'website', address: 'b***@example.test', origin: 'newsletter_only', removedWebsite: 1, removedCommunity: 1 });
+  assert.match(detail.attempt, /^[0-9a-f-]{36}$/);
+  assert.deepEqual({ ...detail, attempt: undefined }, { attempt: undefined, source: 'website', address: 'b***@example.test', origin: 'newsletter_only',
+    result: 'done', removedWebsite: 1, removedCommunity: 1 });
   assert.ok(!JSON.stringify(line).includes('ben.cole'));
+  // The attempt line was written first, with the same attempt id, and also carries no address.
+  const [tried] = (await audit('newsletter.subscriber_remove_attempt')).slice(-1);
+  assert.equal(JSON.parse(tried.detail).attempt, detail.attempt);
+  assert.equal(JSON.parse(tried.detail).result, 'attempted');
+  assert.equal(tried.target_id, `website:${ben.id}`);
+  assert.ok(tried.id < line.id, 'attempt line before the outcome line');
+  assert.ok(!JSON.stringify(tried).includes('ben.cole'));
   // Gone from the list and the totals.
   const after = (await list(boss.token)).body;
   assert.ok(!after.rows.some((p) => p.email === 'ben.cole@example.test'));
@@ -210,4 +219,73 @@ test('helpers: masked address, totals, and the one write FRONT_DB allows', () =>
   // The delete is the only statement the module sends to the website; everything else still goes through frontRead.
   assert.equal(frontNewsletterDelete({ prepare: () => ({ bind: () => ({ run: () => null }) }) }).sql, 'delete from newsletter_subscribers where lower(email) = ?1');
   assert.throws(() => frontRead({ prepare: (s) => s }).prepare('delete from newsletter_subscribers'), /only read/);
+});
+
+// The audit trail of a remove (review note on PR #133): the attempt is recorded before the website's row is touched, and it
+// stays whatever fails after it.
+const removeCall = (body) => w.call('/admin/newsletter/subscribers/remove', { method: 'POST', token: boss.token, body });
+const frontCount = async (email) => (await front.prepare('select count(*) as n from newsletter_subscribers where lower(email) = ?1').bind(email).first()).n;
+const communityCount = async (email) => (await w.db.prepare('select count(*) as n from newsletter_subscribers where lower(email) = ?1').bind(email).first()).n;
+const lastDetail = async (action) => JSON.parse((await audit(action)).at(-1)?.detail ?? 'null');
+const websiteId = async (email) => String((await front.prepare('select id from newsletter_subscribers where email = ?1').bind(email).first()).id);
+
+test('remove: no attempt line, no delete (the audit is written before the website is touched)', async () => {
+  await sub('hal.first@example.test', daysAgo(4));
+  const id = await websiteId('hal.first@example.test');
+  const attempts = (await audit('newsletter.subscriber_remove_attempt')).length;
+  await w.db.prepare(`create trigger no_attempt_line before insert on audit_log when new.action = 'newsletter.subscriber_remove_attempt'
+    begin select raise(abort, 'audit unavailable'); end`).run();
+  try {
+    const r = await removeCall({ source: 'website', id });
+    assert.equal(r.status, 500);
+  } finally { await w.db.prepare('drop trigger no_attempt_line').run(); }
+  assert.equal(await frontCount('hal.first@example.test'), 1, 'the website row is still there');
+  assert.equal((await audit('newsletter.subscriber_remove_attempt')).length, attempts);
+});
+
+test('remove: the website delete fails, 502 and nothing removed, but the attempt and a failed outcome are audited', async () => {
+  await sub('ivy.stays@example.test', daysAgo(5));
+  await visitor('ivy.stays@example.test', true);
+  const id = await websiteId('ivy.stays@example.test');
+  const [attempts, outcomes] = [(await audit('newsletter.subscriber_remove_attempt')).length, (await audit('newsletter.subscriber_remove')).length];
+  await front.prepare(`create trigger website_locked before delete on newsletter_subscribers begin select raise(abort, 'locked'); end`).run();
+  let r;
+  try { r = await removeCall({ source: 'website', id }); } finally { await front.prepare('drop trigger website_locked').run(); }
+  assert.equal(r.status, 502);
+  assert.deepEqual(r.body, { error: 'refused', errors: ['The website’s list couldn’t be changed. Nothing was removed. Try again.'] });
+  assert.equal(await frontCount('ivy.stays@example.test'), 1);
+  assert.equal(await communityCount('ivy.stays@example.test'), 1);
+  assert.equal((await audit('newsletter.subscriber_remove_attempt')).length, attempts + 1);
+  assert.equal((await audit('newsletter.subscriber_remove')).length, outcomes + 1);
+  const tried = await lastDetail('newsletter.subscriber_remove_attempt');
+  const out = await lastDetail('newsletter.subscriber_remove');
+  assert.equal(tried.result, 'attempted');
+  assert.deepEqual([out.result, out.step, out.removedWebsite, out.removedCommunity, out.attempt], ['failed', 'website', 0, 0, tried.attempt]);
+  assert.equal(out.address, 'i***@example.test');
+  // Unlocked, the same request goes through.
+  assert.equal((await removeCall({ source: 'website', id })).status, 200);
+  assert.equal(await frontCount('ivy.stays@example.test'), 0);
+  assert.equal((await lastDetail('newsletter.subscriber_remove')).result, 'done');
+});
+
+test('remove: the community batch fails after the website delete, the attempt line stays and the outcome says partial', async () => {
+  await sub('jo.split@example.test', daysAgo(6));
+  await visitor('jo.split@example.test', true);
+  const id = await websiteId('jo.split@example.test');
+  const attempts = (await audit('newsletter.subscriber_remove_attempt')).length;
+  await w.db.prepare(`create trigger community_locked before delete on newsletter_subscribers begin select raise(abort, 'locked'); end`).run();
+  let r;
+  try { r = await removeCall({ source: 'website', id }); } finally { await w.db.prepare('drop trigger community_locked').run(); }
+  assert.equal(r.status, 500);
+  assert.equal(await frontCount('jo.split@example.test'), 0, 'the website row was deleted');
+  assert.equal(await communityCount('jo.split@example.test'), 1, 'the community batch rolled back');
+  const lines = await audit('newsletter.subscriber_remove_attempt');
+  assert.equal(lines.length, attempts + 1, 'the website deletion is audited even though the batch failed');
+  const tried = JSON.parse(lines.at(-1).detail);
+  assert.deepEqual([tried.result, tried.source, tried.address], ['attempted', 'website', 'j***@example.test']);
+  const out = await lastDetail('newsletter.subscriber_remove');
+  assert.deepEqual([out.result, out.step, out.removedWebsite, out.removedCommunity, out.attempt], ['partial', 'community', 1, 0, tried.attempt]);
+  // No address anywhere in the remove lines.
+  const all = JSON.stringify([...(await audit('newsletter.subscriber_remove_attempt')), ...(await audit('newsletter.subscriber_remove'))]);
+  for (const name of ['hal.first', 'ivy.stays', 'jo.split']) assert.ok(!all.includes(name));
 });
