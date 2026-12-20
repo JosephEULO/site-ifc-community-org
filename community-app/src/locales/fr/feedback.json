@@ -128,5 +128,56 @@
     },
     "clear": "Retirer la marque",
     "helpful": "Étapes ou capture utiles (+3 points Beta Builder)"
+  },
+  "Card": {
+    "title": "Envoyer un retour",
+    "subtitle": "Un bug, une idée ou une question. Ça va directement à l’équipe.",
+    "closeLabel": "Fermer",
+    "typeLabel": "Quel type de retour",
+    "types": {
+      "bug": "Bug",
+      "idea": "Idée",
+      "question": "Question"
+    },
+    "messageLabel": "Que s’est-il passé, ou qu’est-ce qui vous aiderait ?",
+    "placeholder": {
+      "bug": "Que s’est-il passé, et qu’attendiez-vous à la place ?",
+      "idea": "Qu’aimeriez-vous, et qu’est-ce que ça vous permettrait de faire ?",
+      "question": "Que voulez-vous savoir ?"
+    },
+    "count": "{{count}} / {{max}}",
+    "attach": "Joindre une capture",
+    "attachHint": "Ou déposez-en ou collez-en une. PNG, JPEG ou WebP, jusqu’à 3 Mo.",
+    "thumbAlt": "Votre capture",
+    "remove": "Retirer",
+    "removeLabel": "Retirer {{name}}",
+    "shotProblem": {
+      "type": "Joignez une image PNG, JPEG ou WebP.",
+      "size": "Les captures peuvent faire jusqu’à 3 Mo."
+    },
+    "uploadFailed": "La capture n’a pas pu être envoyée : {{error}}",
+    "privacy": "Envoyés avec : la page où vous êtes, votre e-mail de connexion et les erreurs récentes de votre navigateur, pour pouvoir vous répondre.",
+    "cancel": "Annuler",
+    "send": "Envoyer",
+    "sending": "Envoi…",
+    "thanksTitle": "Merci, l’équipe l’a reçu",
+    "thanksBody": {
+      "bug": "Nous allons regarder et vous prévenir quand ce sera corrigé.",
+      "idea": "Elle est sur le tableau des idées, où d’autres peuvent voter pour elle.",
+      "question": "Quelqu’un de l’équipe vous répondra dans vos conversations d’assistance."
+    },
+    "close": "Fermer",
+    "open": "Envoyer un retour",
+    "reportBug": "Signaler un bug",
+    "shareIdea": "Partager une idée",
+    "askQuestion": "Poser une question",
+    "bugIntro": "Dites à l’équipe ce qui n’a pas marché. Vous pouvez joindre une capture.",
+    "ideaIntro": "Une idée pour la communauté ? Partagez-la avec l’équipe.",
+    "sentWith": "Envoyé avec",
+    "sentPage": "Page",
+    "sentEmail": "E-mail de connexion",
+    "sentErrors": "Erreurs récentes du navigateur",
+    "sentNoErrors": "Aucune",
+    "sentShot": "Capture"
   }
 }

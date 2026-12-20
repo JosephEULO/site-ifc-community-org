@@ -86,7 +86,8 @@ export async function moduleOffResponse(env, route, actor) {
 export const SEEDED_OFF = new Set(['code_of_conduct', 'profile_required', 'bug_report_v2', 'feature_suggestions', 'beta_builder_scorecard',
   'guided_tour', 'link_hints', 'account_hibernation', 'beta_points', 'collective_plus', 'invite_only_join', 'front_door_v2', 'email_tracking', 'admin_card_v2', 'teen_membership', 'teen_jurisdiction_rules',
   'group_production', 'group_learning',
-  'casting_self_tapes', 'casting_open_window', 'casting_rules_sides', 'casting_fair_play', 'casting_review_room', 'audition_tracker']);
+  'casting_self_tapes', 'casting_open_window', 'casting_rules_sides', 'casting_fair_play', 'casting_review_room', 'audition_tracker',
+  'feedback_card']);
 
 /** The modules this file gates (for tests). */
 export const GATED_MODULES = Object.keys(SWITCHES);

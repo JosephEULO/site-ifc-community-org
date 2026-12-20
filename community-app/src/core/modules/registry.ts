@@ -71,7 +71,7 @@ export const featureModules: FeatureModule[] = [
   { id: 'ideas', switchId: 'feature_suggestions', label: 'Suggest a Feature', path: '/ideas', icon: 'spark', enabled: true, status: 'live-demo', visibleTo: (v) => Boolean(v.member), previewWhenOff: isSuperAdmin },
   // Feedback triage (owner, Dec 2026): the team's list of bug reports and ideas, while either new form is on.
   { id: 'feedback', label: 'Feedback', path: '/feedback', icon: 'bug', enabled: true, status: 'live-demo',
-    visibleTo: (v) => canModerate(v) && ((adminStore.isModuleOn('report_bug') && adminStore.isModuleOn('bug_report_v2')) || adminStore.isModuleOn('feature_suggestions')) },
+    visibleTo: (v) => canModerate(v) && ((adminStore.isModuleOn('report_bug') && adminStore.isModuleOn('bug_report_v2')) || adminStore.isModuleOn('feature_suggestions') || adminStore.isModuleOn('feedback_card')) },
   { id: 'admin', label: 'Admin', path: '/admin', icon: 'admin', enabled: true, status: 'live-demo', visibleTo: canAccessAdmin },
 ];
 

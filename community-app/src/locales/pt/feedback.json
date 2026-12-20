@@ -128,5 +128,56 @@
     },
     "clear": "Remover a marca",
     "helpful": "Passos ou captura úteis (+3 pontos Beta Builder)"
+  },
+  "Card": {
+    "title": "Enviar feedback",
+    "subtitle": "Um bug, uma ideia ou uma pergunta. Vai direto para a equipe.",
+    "closeLabel": "Fechar",
+    "typeLabel": "Que tipo de feedback",
+    "types": {
+      "bug": "Bug",
+      "idea": "Ideia",
+      "question": "Pergunta"
+    },
+    "messageLabel": "O que aconteceu, ou o que ajudaria?",
+    "placeholder": {
+      "bug": "O que aconteceu, e o que você esperava?",
+      "idea": "O que você gostaria, e o que isso ajudaria você a fazer?",
+      "question": "O que você gostaria de saber?"
+    },
+    "count": "{{count}} / {{max}}",
+    "attach": "Anexar captura",
+    "attachHint": "Ou solte ou cole uma. PNG, JPEG ou WebP, até 3 MB.",
+    "thumbAlt": "Sua captura",
+    "remove": "Remover",
+    "removeLabel": "Remover {{name}}",
+    "shotProblem": {
+      "type": "Anexe uma imagem PNG, JPEG ou WebP.",
+      "size": "As capturas podem ter até 3 MB."
+    },
+    "uploadFailed": "Não foi possível enviar a captura: {{error}}",
+    "privacy": "Enviado junto: a página em que você está, seu e-mail de login e erros recentes do seu navegador, para podermos responder.",
+    "cancel": "Cancelar",
+    "send": "Enviar",
+    "sending": "Enviando…",
+    "thanksTitle": "Obrigado, já está com a equipe",
+    "thanksBody": {
+      "bug": "Vamos verificar e avisar quando estiver corrigido.",
+      "idea": "Está no quadro de ideias, onde outros podem votar nela.",
+      "question": "Alguém da equipe vai responder nos seus chats de suporte."
+    },
+    "close": "Fechar",
+    "open": "Enviar feedback",
+    "reportBug": "Relatar um bug",
+    "shareIdea": "Compartilhar uma ideia",
+    "askQuestion": "Fazer uma pergunta",
+    "bugIntro": "Conte à equipe o que deu errado. Você pode anexar uma captura.",
+    "ideaIntro": "Tem uma ideia para a comunidade? Compartilhe com a equipe.",
+    "sentWith": "Enviado junto",
+    "sentPage": "Página",
+    "sentEmail": "E-mail de login",
+    "sentErrors": "Erros recentes do navegador",
+    "sentNoErrors": "Nenhum",
+    "sentShot": "Captura"
   }
 }

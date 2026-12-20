@@ -60,7 +60,7 @@ const SITE_GROUPS: readonly ModuleGroup[] = [
     moduleIds: ['lab_applications', 'lab_page_look', 'film_icons', 'logo_hover', 'resources', 'distributor_report_card'],
     menuIds: ['lab', 'resources'] },
   { id: 'you', label: 'You',
-    moduleIds: ['link_hints', 'guided_tour', 'beta_builder_scorecard', 'beta_points', 'collective_plus', 'feature_suggestions', 'bug_report_v2', 'profile_required', 'saved_everything', 'member_perks', 'member_card', 'profile_banner_v2', 'report_bug', 'bug_screenshots', 'push_notifications', 'languages', 'member_accent'],
+    moduleIds: ['link_hints', 'guided_tour', 'beta_builder_scorecard', 'beta_points', 'collective_plus', 'feature_suggestions', 'feedback_card', 'bug_report_v2', 'profile_required', 'saved_everything', 'member_perks', 'member_card', 'profile_banner_v2', 'report_bug', 'bug_screenshots', 'push_notifications', 'languages', 'member_accent'],
     menuIds: ['saved', 'perks', 'help', 'report-bug', 'ideas'] },
   { id: 'staff', label: 'Staff & site', menuLabel: 'Staff',
     moduleIds: ['account_hibernation', 'staff_message_anyone', 'admin_in_profile_menu', 'admin_overview_look', 'mobile_layout_v2', 'view_as', 'front_site', 'app_festivals', 'app_member_cards', 'app_studio', 'app_indiemdb', 'ai_failover', 'guide_skills', 'guide_memory', 'demo_content'],

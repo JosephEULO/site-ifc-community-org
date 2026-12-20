@@ -21,6 +21,15 @@ const variants: Record<Variant, string> = {
   danger: 'border border-danger text-danger hover:bg-danger/10',
 };
 
+/**
+ * The sign-in page's platform buttons ("Continue with Google / Facebook / Apple"): a dark squared tile with a hairline
+ * border that turns gold on hover. Shared so other choices of the same weight (the Send Feedback card's Bug / Idea /
+ * Question) look the same. A chosen tile adds platformButtonSelectedClass.
+ */
+export const platformButtonClass = 'flex flex-wrap items-center justify-center gap-2 border border-line bg-surface-2 px-4 py-3 text-sm transition hover:border-tungsten disabled:opacity-60';
+/** The chosen platform tile: a gold border and gold text (with aria-checked and a second marker, never colour alone). */
+export const platformButtonSelectedClass = 'border-tungsten text-tungsten bg-tungsten-soft';
+
 export const Button = forwardRef<HTMLButtonElement, React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; size?: ButtonSize }>(
   ({ variant = 'primary', size = 'md', className, ...props }, ref) => (
     <button ref={ref} className={clsx(base, variants[variant], BUTTON_SIZE[size], className)} {...props} />
