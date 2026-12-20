@@ -801,6 +801,18 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": "onboarding"
     },
     {
+      "id": "email_send_controls",
+      "label": "Send emails from the sign-up card",
+      "description": "Needs the Invitation card redesign on. On, the onboarding emails on a sign-up card are numbered 1 to 8, and the Super Admin can send them from the card: point at an email (or open it) for Send now or Resend, with a Preview link that opens the exact email in a new tab, and a Batch send button above the list to send one email to the picked cards or to everyone in the current filter who hasn't had it. Every send asks you to confirm first, names who gets it and how many are skipped and why, and is recorded in the audit log. Only emails that are set up can be sent (today the invite); anyone who unsubscribed is always skipped, and a batch never sends twice to the same person. Off, the card is exactly as before. Starts off.",
+      "group": "outreach",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-EMAIL-SEND-CONTROLS",
+      "parent": "onboarding",
+      "gate": "onboarding"
+    },
+    {
       "id": "email_tracking",
       "label": "Email tracking (sign-up cards)",
       "description": "Needs Onboarding on. On, each request card in Admin › Members › Onboarding shows a row of small envelopes, one per email of the sign-up series (0 to 7, then A, B and C), coloured by what happened to it: sent, delivered, opened, clicked or bounced. Click or tap an envelope to see when it was sent, delivered and opened, and which links were clicked. Brevo reports this to the data service through a webhook; its secret token goes in the Authorization header, never in the address. Nothing is shown to members. Opens can be counted automatically by Apple Mail, so clicks are the reliable signal. Off, the row is hidden and the webhook answers 404. Starts off.",

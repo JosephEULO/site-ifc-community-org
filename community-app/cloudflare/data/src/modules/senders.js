@@ -2085,7 +2085,9 @@ async function sendInvite(env, actor, signupId, fresh, { audit, detail, s, brevo
   // B1: the card as the screens may see it, never its token (L1: nor admin_card_v2's columns while it is off).
   const row = await env.DB.prepare(`select *, ((select enabled from community_modules where id = 'admin_card_v2')
     * (select enabled from community_modules where id = 'onboarding')) as admin_card_v2_ from onboarding_signups where id = ?1`).bind(signupId).first();
-  return { status: 200, body: { ok: true, signup: cardForScreens(row) } };
+  // admin_card_v2: the invite just went out and was recorded, so the card can say so (onboardingShared.js inviteSendsFor).
+  const card = cardForScreens(row);
+  return { status: 200, body: { ok: true, signup: row?.admin_card_v2_ === 1 ? { ...card, invite_sent_at: now } : card } };
 }
 
 /**

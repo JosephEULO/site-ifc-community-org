@@ -25,6 +25,7 @@ interface Row {
   archived_at?: string | null;
   referral?: { status: 'referred'; profile: { id: string; handle: string; display_name: string; avatar: PictureJson | null } } | { status: 'unrecognised' } | null;
   source?: CardSource | null;
+  invite_sent_at?: string | null;
 }
 /** The same shaping as supabaseOnboarding.ts's toSignup (the data service also sends columns the screens never see). */
 const toSignup = (r: Row): OnboardingSignup => ({
@@ -43,6 +44,7 @@ const toSignup = (r: Row): OnboardingSignup => ({
     ? { status: 'referred' as const, profile: { id: r.referral.profile.id, handle: r.referral.profile.handle, displayName: r.referral.profile.display_name, avatar: still(r.referral.profile.avatar, r.referral.profile.display_name) } }
     : { status: 'unrecognised' as const } } : {}),
   ...('source' in r ? { source: r.source ?? null } : {}),
+  ...('invite_sent_at' in r ? { inviteSentAt: r.invite_sent_at ?? null } : {}),
 });
 
 export const resetDemoOnboarding: typeof Mock.resetDemoOnboarding = () => { /* nothing to reset on the live site */ };

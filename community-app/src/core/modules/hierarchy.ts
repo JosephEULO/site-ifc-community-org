@@ -50,6 +50,7 @@ export const HIERARCHY: Record<CommunityModuleId, Entry> = {
   invite_to_front_signup: f('onboarding'), invite_request_credit: f('onboarding'),
   account_hibernation: m(),
   member_actions: m(),
+  email_send_controls: f('onboarding'), // also needs admin_card_v2 (checked by its routes and screens)
   member_activity_page: m(),
   link_hints: m(),
   guided_tour: m(),

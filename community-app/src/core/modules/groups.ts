@@ -69,7 +69,7 @@ const SITE_GROUPS: readonly ModuleGroup[] = [
     moduleIds: ['code_of_conduct', 'teen_membership', 'teen_jurisdiction_rules', 'signin_passkeys', 'signin_apple', 'signin_linking', 'facebook_email_fallback', 'turnstile', 'legal_policies'],
     menuIds: [] },
   { id: 'outreach', label: 'Outreach & analytics',
-    moduleIds: ['newsletter', 'newsletter_signup', 'email_template_v2', 'onboarding', 'invite_only_join', 'front_door_v2', 'email_tracking', 'admin_card_v2', 'short_referral_links', 'invite_page_welcome', 'copy_invite_link', 'invite_to_front_signup', 'invite_request_credit', 'posthog', 'web_analytics'],
+    moduleIds: ['newsletter', 'newsletter_signup', 'email_template_v2', 'onboarding', 'invite_only_join', 'front_door_v2', 'email_tracking', 'admin_card_v2', 'email_send_controls', 'short_referral_links', 'invite_page_welcome', 'copy_invite_link', 'invite_to_front_signup', 'invite_request_credit', 'posthog', 'web_analytics'],
     menuIds: [] },
   // The groups for the new modules (KIT-001, Dec 18, 2026). Empty until their modules arrive; no menu pages yet, so the
   // menus are unchanged. A module's pages join a group's menu when it adds them here.

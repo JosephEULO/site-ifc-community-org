@@ -13,7 +13,7 @@ import { websiteDetails } from './websiteCard.js';
 import { frontDoorOn } from './frontDoorV2.js';
 import { suspendedEmail } from './memberActions.js';
 import { emailSeriesFor, emailTrackingOn } from './emailTracking.js';
-import { publicCard, cardExtrasV2 } from './onboardingShared.js';
+import { publicCard, cardExtrasV2, inviteSendsFor } from './onboardingShared.js';
 
 const WHY = ['find_collaborators', 'cast_or_crew', 'learn_and_grow', 'get_work_seen', 'find_paid_work', 'come_to_events'];
 const EMAIL = /^[a-z0-9._%+'-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/;
@@ -152,6 +152,9 @@ async function listCards({ env, url }) {
   // most, and none when no card has a code (onboardingShared.js cardExtrasV2). Off, nothing more is read and the list is
   // as before.
   const extras = results[0]?.admin_card_v2_ === 1 ? await cardExtrasV2(env, results) : null;
+  // admin_card_v2: when the invite (email 1) was RECORDED as sent (onboardingShared.js inviteSendsFor), so the card never
+  // reads "Sent" from invited_at alone. Ids and times only.
+  const inviteSends = extras ? await inviteSendsFor(env, results.map((r) => r.id)) : null;
   return json({ cards: results.map(({ photo_key, bio, pronouns, signup_source, signup_campaign, archived_at, send_claimed_at, admin_card_v2_, ...row }) => {
     const w = site?.get(row.email) ?? null;
     // B1: the token, its expiry, who invited, the raw referral code, the profile id and the update time never leave.
@@ -160,7 +163,8 @@ async function listCards({ env, url }) {
       ...(v2 ? { member: members.get(row.profile_id) ?? null, bio: bio ?? null, pronouns: pronouns ?? w?.pronouns ?? null, has_photo: Boolean(photo_key) && Boolean(env.MEDIA),
         website: w && { consent: w.consent, consent_at: w.consent_at, country_name: w.country_name, region_code: w.region_code,
           place_label: w.place_label, roles: w.roles, policies: w.policies } } : {}),
-      ...(extras ? { archived_at: archived_at ?? null, referral: extras.referralOf(row), source: extras.sourceOf({ signup_source, signup_campaign }) } : {}) };
+      ...(extras ? { archived_at: archived_at ?? null, referral: extras.referralOf(row), source: extras.sourceOf({ signup_source, signup_campaign }),
+        invite_sent_at: inviteSends.get(row.id) ?? null } : {}) };
   }) });
 }
 

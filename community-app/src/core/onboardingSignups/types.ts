@@ -51,6 +51,11 @@ export interface OnboardingSignup {
   referral?: CardReferral | null;
   /** admin_card_v2: the channel they came from (the website's utm_source / ?src=), when known. */
   source?: CardSource | null;
+  /**
+   * admin_card_v2: when the invite (email 1) was last RECORDED as sent by the data service (null: no send recorded, even
+   * when invitedAt is set). Email status reads "Sent" only from this or Brevo's events, never from invitedAt alone.
+   */
+  inviteSentAt?: string | null;
 }
 
 /** admin_card_v2: a card's code resolved to the member whose live link it is, or a code nothing answers to. */
