@@ -949,6 +949,10 @@
     "account_hibernation": {
       "label": "Poner en reposo las cuentas inactivas",
       "description": "Los miembros sin actividad durante 60 días pasan a reposo: ocultos del directorio, la búsqueda de personas, los perfiles y Top Builders para todos menos el equipo. No se borra nada. Cada miembro recibe un aviso y un correo 7 días antes, y nadie pasa a reposo sin ese aviso. Iniciar sesión de nuevo reactiva la cuenta al instante. Los moderadores y el Super Admin nunca pasan a reposo. Admin, Reposo muestra los totales y permite al Super Admin eximir o reactivar a un miembro (queda en la auditoría). Empieza desactivado."
+    },
+    "role_categories_v2": {
+      "label": "Más categorías de rol",
+      "description": "Añade cinco categorías de rol junto a Actor, Artista y Cineasta: Amante del cine (Fan del cine, Asistente a festivales, Crítico o reseñista, Podcaster, Anfitrión de cineclub), Patrocinador (Patrocinador, Marca aliada, Inversor), Simpatizante (Donante o mecenas, Dueño de local o locación, Voluntario), Industria (Agente o mánager, Director de casting, Distribuidor, Programador de festival, Publicista, Agente de ventas) y Aprendizaje (Estudiante, Docente de cine o educador, Mentor, Aspirante a cineasta). Los miembros pueden elegirlas como cualquiera de sus tres roles, el directorio de Miembros puede filtrar por ellas y los roles de la tarjeta de registro del sitio web se trasladan. Director de casting es el mismo rol que en Cineasta, no un segundo. Desactivado: las listas de roles quedan exactamente como antes y los nuevos roles no se pueden elegir de nuevo; quien ya eligió uno lo conserva. Empieza desactivado."
     }
   },
   "spaceModules": {

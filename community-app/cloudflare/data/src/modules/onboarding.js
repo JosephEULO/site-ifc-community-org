@@ -11,6 +11,7 @@ import { recordInviteRequestByEmail } from './inviteRequestCredit.js';
 import { alertJoinRequests } from './inviteOnlyJoin.js';
 import { websiteDetails } from './websiteCard.js';
 import { frontDoorOn } from './frontDoorV2.js';
+import { bridgeRoleLabels } from '../roleCategoriesV2.js';
 import { emailSeriesFor, emailTrackingOn } from './emailTracking.js';
 import { publicCard, cardExtrasV2 } from './onboardingShared.js';
 
@@ -136,8 +137,8 @@ async function listCards({ env, url }) {
   // can't be read here (not bound, or failing), so the screen says it couldn't check, never that nothing was agreed.
   let site = null;
   if (v2 && results.length) {
-    const { results: roleRows } = await env.DB.prepare('select id, label from roles').all();
-    site = await websiteDetails(env, results.map((r) => r.email), new Map(roleRows.map((r) => [String(r.id).toLowerCase(), r.label])));
+    // ROLES-002: the role_categories_v2 roles are named only while that switch is on (roleCategoriesV2.js).
+    site = await websiteDetails(env, results.map((r) => r.email), await bridgeRoleLabels(env));
   }
   // front_door_v2: a joined card shows the member's own community picture (their profile card: id, handle, name, avatar);
   // the screen falls back to the website photo, then initials. Only the profile's public card fields, never the R2 key.

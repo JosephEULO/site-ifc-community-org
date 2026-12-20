@@ -949,6 +949,10 @@
     "account_hibernation": {
       "label": "Hibernar contas inativas",
       "description": "Membros sem atividade por 60 dias entram em hibernação: ficam ocultos do diretório, da busca de pessoas, das páginas de perfil e do Top Builders para todos, exceto a equipe. Nada é apagado. Cada membro recebe uma notificação e um e-mail 7 dias antes, e ninguém hiberna sem esse aviso. Entrar de novo reativa a conta na hora. Moderadores e o Super Admin nunca hibernam. Admin, Hibernação mostra os totais e permite ao Super Admin isentar ou reativar um membro (registrado na auditoria). Começa desligado."
+    },
+    "role_categories_v2": {
+      "label": "Mais categorias de função",
+      "description": "Acrescenta cinco categorias de função ao lado de Ator, Artista e Cineasta: Amante de cinema (Fã de cinema, Frequentador de festivais, Crítico ou resenhista, Podcaster, Anfitrião de cineclube), Patrocinador (Patrocinador, Marca parceira, Investidor), Apoiador (Doador ou mecenas, Dono de espaço ou locação, Voluntário), Indústria (Agente ou empresário, Diretor de elenco, Distribuidor, Programador de festival, Assessor de imprensa, Agente de vendas) e Aprendizado (Estudante, Professor de cinema ou educador, Mentor, Aspirante a cineasta). Os membros podem escolhê-las como qualquer uma das suas três funções, o diretório de Membros pode filtrar por elas e as funções do cartão de inscrição do site são levadas junto. Diretor de elenco é a mesma função de Cineasta, não uma segunda. Desativado: as listas de funções ficam exatamente como antes e as novas funções não podem ser escolhidas de novo; quem já escolheu uma a mantém. Começa desativado."
     }
   },
   "spaceModules": {

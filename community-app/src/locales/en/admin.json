@@ -949,6 +949,10 @@
     "account_hibernation": {
       "label": "Hibernate inactive accounts",
       "description": "Members with no activity for 60 days are hibernated: hidden from the directory, people search, profile pages and Top Builders for everyone but staff. Nothing is deleted. Each member is told by a notification and an email 7 days before, and nobody is hibernated without that warning. Signing in again wakes the account at once. Moderators and the Super Admin are never hibernated. Admin, Hibernation shows counts and lets the Super Admin exempt or wake a member (audited). Starts off."
+    },
+    "role_categories_v2": {
+      "label": "More role categories",
+      "description": "Adds five role categories next to Actor, Artist and Filmmaker: Film Lover (Film Fan, Festival-goer, Critic or Reviewer, Podcaster, Film Club Host), Sponsor (Sponsor, Brand Partner, Investor), Supporter (Donor or Patron, Venue or Location Owner, Volunteer), Industry (Agent or Manager, Casting Director, Distributor, Festival Programmer, Publicist, Sales Agent) and Learning (Student, Film Teacher or Educator, Mentor, Aspiring Filmmaker). Members can pick them as any of their three roles, the Members directory can filter by them, and the website sign-up card’s roles carry over. Casting Director is the same role as under Filmmaker, not a second one. Off: the role lists are exactly as before and the new roles can’t be newly chosen; members who already chose one keep it. Starts off."
     }
   },
   "spaceModules": {

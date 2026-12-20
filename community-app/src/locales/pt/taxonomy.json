@@ -57,7 +57,27 @@
     "assistant-editor": "Assistente de edição",
     "colorist": "Colorista",
     "vfx-artist": "Artista de VFX",
-    "motion-graphics": "Motion graphics"
+    "motion-graphics": "Motion graphics",
+    "film-fan": "Fã de cinema",
+    "festival-goer": "Frequentador de festivais",
+    "critic": "Crítico ou resenhista",
+    "podcaster": "Podcaster",
+    "film-club-host": "Anfitrião de cineclube",
+    "sponsor": "Patrocinador",
+    "brand-partner": "Marca parceira",
+    "investor": "Investidor",
+    "donor": "Doador ou mecenas",
+    "venue-owner": "Dono de espaço ou locação",
+    "volunteer": "Voluntário",
+    "agent-manager": "Agente ou empresário",
+    "distributor": "Distribuidor",
+    "festival-programmer": "Programador de festival",
+    "publicist": "Assessor de imprensa",
+    "sales-agent": "Agente de vendas",
+    "student": "Estudante",
+    "film-teacher": "Professor de cinema ou educador",
+    "mentor": "Mentor",
+    "aspiring-filmmaker": "Aspirante a cineasta"
   },
   "showAs": {
     "actor": {
@@ -76,6 +96,26 @@
     "filmmaker": {
       "label": "Cineasta",
       "description": "Diretores, produtores e equipe de produção."
+    },
+    "film-lover": {
+      "label": "Amante de cinema",
+      "description": "Fãs, frequentadores de festivais, críticos, podcasters e anfitriões de cineclubes."
+    },
+    "sponsor": {
+      "label": "Patrocinador",
+      "description": "Patrocinadores, marcas parceiras e investidores que apoiam o cinema independente."
+    },
+    "supporter": {
+      "label": "Apoiador",
+      "description": "Doadores, mecenas, donos de espaços e locações, e voluntários."
+    },
+    "industry": {
+      "label": "Indústria",
+      "description": "Agentes, empresários, elenco, distribuição, festivais, assessoria de imprensa e vendas."
+    },
+    "learning": {
+      "label": "Aprendizado",
+      "description": "Estudantes, professores, mentores e aspirantes a cineasta."
     }
   },
   "departments": {
@@ -307,6 +347,7 @@
     "once": "Cada função só pode ser escolhida uma vez.",
     "cantShowAs": "{{role}} não pode aparecer como \"{{label}}\".",
     "unknown": "Função desconhecida: {{id}}",
-    "retired": "{{role}} não é mais oferecida como nova opção."
+    "retired": "{{role}} não é mais oferecida como nova opção.",
+    "notOffered": "{{role}} não está disponível como nova escolha no momento."
   }
 }
