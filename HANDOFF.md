@@ -159,3 +159,5 @@ Example (illustrative): P2-004 | branch [actual] | tests pending | next agent mu
   - The digest runs in the existing '0 9 * * *' cron, after DAILY_UPKEEP's job. It is not gated by DAILY_UPKEEP; its own switch decides.
   - It goes to every Super Admin with an address on their profile.
   - Only invites sent while the switch is on keep a copy. Older sends show "No copy was kept".
+
+- [2026-12-20T01:19:34-05:00 | Claude Code (cloud) | legal | KC-002] Kindness Code Version 2 is ready behind kindness_code_v2 (off). To go live after the owner approves the text: run migration 0081 (seeds the switch off; a missing row already reads off), turn kindness_code_v2 on in Admin or Super Admin, Modules (needs code_of_conduct on), and at the same time set the website's kindnessCard.version to "2" (site-ifc-landing-org #22). Once PR #121 merges, change "Report a Bug" to "Send Feedback" in both copies of the Code.

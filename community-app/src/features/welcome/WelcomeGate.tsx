@@ -20,14 +20,15 @@ import { KindnessGate } from '@/features/conduct/KindnessGate';
 import { modulesReady } from '@/core/api';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
-import { AGREE_PATH, conductOn, getConductStatus, pathSkipsConduct } from '@/core/conduct';
+import { AGREE_PATH, conductOn, currentConduct, getConductStatus, pathSkipsConduct } from '@/core/conduct';
 import { canAccessAdmin, canModerate } from '@/core/permissions';
 import { missingProfileSteps, pathSkipsProfile } from '@/core/profileRequired';
 import type { Viewer } from '@/core/types';
 import { Skeleton } from '@/design-system';
 import { useT } from '@/core/i18n';
 
-export const conductStatusKey = (memberId: string | null) => ['conduct-status', memberId] as const;
+/** The member's agreement status, per version of the Code (KC-002: switching Version 2 on asks again, not from cache). */
+export const conductStatusKey = (memberId: string | null) => ['conduct-status', memberId, currentConduct().version] as const;
 
 /** The path to come back to after agreeing: same-site only. */
 export function safeNext(raw: string | null): string {
@@ -63,6 +64,7 @@ export function WelcomeGate({ children }: { children: React.ReactNode }) {
       </div>
     );
   }
-  if (data && data.on && !data.agreed) return <KindnessGate />;
+  // previousVersion set: they agreed to an older version, so the card says the Code was updated (KC-002).
+  if (data && data.on && !data.agreed) return <KindnessGate updated={Boolean(data.previousVersion)} />;
   return toProfile ?? <>{children}</>;
 }

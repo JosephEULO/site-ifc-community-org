@@ -8,7 +8,7 @@ import { routes } from '@/app/router';
 import { useSession } from '@/core/auth/session';
 import { adminStore } from '@/core/api/adminStore';
 import { buildViewer } from '@/core/api/mockApi';
-import { agreeToConduct, CONDUCT, getConductStatus, pathSkipsConduct, resetDemoConduct, seedDemoConduct } from '@/core/conduct';
+import { agreeToConduct, CONDUCT_V1, currentConduct, getConductStatus, pathSkipsConduct, resetDemoConduct, seedDemoConduct } from '@/core/conduct';
 import { useLayoutStore } from '@/core/layout';
 
 globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
@@ -29,10 +29,12 @@ beforeEach(() => {
 
 describe('Code of Conduct gate', () => {
   it('reads its version from the file', () => {
-    expect(CONDUCT.version).toBe('1');
-    expect(CONDUCT.source).toContain('The Dos');
-    expect(CONDUCT.source).toContain('## The Dos\n\n- Treat every member with respect'); // version 1: the card-only lines are not in the full Code
-    expect(CONDUCT.source).not.toContain('- Begin and end every interaction with kindness.');
+    // Version 2 (KC-002) is off to start: members read Version 1, kept word for word.
+    expect(currentConduct()).toBe(CONDUCT_V1);
+    expect(CONDUCT_V1.version).toBe('1');
+    expect(CONDUCT_V1.source).toContain('The Dos');
+    expect(CONDUCT_V1.source).toContain('## The Dos\n\n- Treat every member with respect'); // version 1: the card-only lines are not in the full Code
+    expect(CONDUCT_V1.source).not.toContain('- Begin and end every interaction with kindness.');
   });
 
   it('keeps the agreement, the Code, policies, Settings and Help open; everything else is gated', () => {
@@ -64,7 +66,7 @@ describe('Code of Conduct gate', () => {
     expect(dialog).toHaveAccessibleDescription('This is how we take care of each other, on set and online. Please read it, then tick the box and agree.');
     expect(within(dialog).getByRole('heading', { level: 3, name: 'The Collective Kindness Code' })).toBeInTheDocument();
     expect(within(dialog).getByText('How we take care of each other')).toBeInTheDocument();
-    expect(within(dialog).getByText('Indie Film Collective Member Code of Conduct')).toBeInTheDocument();
+    expect(within(dialog).getByText('The Indie Film Collective Code of Conduct')).toBeInTheDocument();
     expect(within(dialog).getByText('For everywhere we gather as a community: Online, in messages, at events and on set.')).toBeInTheDocument();
     const values = within(dialog).getByRole('list', { name: 'What we stand for' });
     expect(within(values).getAllByRole('listitem').map((li) => li.textContent)).toEqual([
@@ -109,7 +111,7 @@ describe('Code of Conduct gate', () => {
 
   it('on: once agreed, the pop-up never shows again (another page, a fresh visit)', { timeout: 25000 }, async () => {
     adminStore.replaceModules({ code_of_conduct: true });
-    await agreeToConduct(buildViewer(MAYA), CONDUCT.version);
+    await agreeToConduct(buildViewer(MAYA), currentConduct().version);
     renderAt('/connections', 'member');
     await screen.findByRole('heading', { level: 1, name: /Connections/i }, W);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -179,7 +181,7 @@ describe('Code of Conduct gate', () => {
     const stale = await agreeToConduct(me, '0');
     expect(stale.ok).toBe(false);
     expect((await getConductStatus(me)).agreed).toBe(false);
-    expect((await agreeToConduct(me, CONDUCT.version)).ok).toBe(true);
+    expect((await agreeToConduct(me, currentConduct().version)).ok).toBe(true);
     expect((await getConductStatus(me)).agreed).toBe(true);
   });
 
@@ -192,7 +194,7 @@ describe('Code of Conduct gate', () => {
 
   it('the Super Admin’s Welcome flow tab shows counts only', { timeout: 20000 }, async () => {
     adminStore.replaceModules({ code_of_conduct: true });
-    await agreeToConduct(buildViewer(MAYA), CONDUCT.version);
+    await agreeToConduct(buildViewer(MAYA), currentConduct().version);
     renderAt('/admin?tab=welcome', 'admin');
     // The Super Admin hasn't agreed, but admin pages open without the gate (WELCOME-001, R-003); member pages still ask.
     const region = await screen.findByRole('region', { name: 'Welcome flow' }, W);

@@ -5,7 +5,7 @@
 import { Link } from 'react-router';
 import { modulesReady } from '@/core/api';
 import { useViewer } from '@/core/auth/useViewer';
-import { CONDUCT, conductOn } from '@/core/conduct';
+import { conductOn, currentConduct } from '@/core/conduct';
 import { isSuperAdmin } from '@/core/permissions';
 import { ButtonLink, EmptyState, Skeleton } from '@/design-system';
 import { t as tr, useT } from '@/core/i18n';
@@ -35,7 +35,7 @@ export function ConductPage() {
       <p className="mt-10 border-t border-line pt-6 text-sm text-muted">
         {memberActionsOn() && <><Link to="/community-standards" className="text-tungsten underline underline-offset-2 hover:no-underline">{tr('memberActions:standards.title')}</Link>{' · '}</>}
         {t('Page.questions')} <Link to="/help" className="text-tungsten underline underline-offset-2 hover:no-underline">{t('Page.help')}</Link>
-        <span className="sr-only"> ({t('Page.version', { version: CONDUCT.version })})</span>
+        <span className="sr-only"> ({t('Page.version', { version: currentConduct().version })})</span>
       </p>
     </article>
   );

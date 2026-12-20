@@ -2,7 +2,7 @@
 import { call } from '../api/cloudflareClient';
 import type * as Mock from './mockConduct';
 
-type StatusRow = { on: boolean; version: string; agreed: boolean; agreed_at: string | null };
+type StatusRow = { on: boolean; version: string; agreed: boolean; agreed_at: string | null; previous_version?: string | null };
 type FunnelRow = {
   on: boolean; version: string; by_version: { version: string; count: number }[];
   funnel: { signed_up: number; agreed_current: number | null; completed_profile: number | null; finished_tour: number | null };
@@ -11,8 +11,11 @@ type FunnelRow = {
 export const getConductStatus: typeof Mock.getConductStatus = async () => {
   const r = await call<StatusRow>('/conduct/status');
   // An answer we can't read never locks anyone out: the app treats it as nothing to agree to.
-  if (!r.ok || !r.value) return { on: false, version: '', agreed: true, agreedAt: null };
-  return { on: Boolean(r.value.on), version: String(r.value.version), agreed: Boolean(r.value.agreed), agreedAt: r.value.agreed_at ?? null };
+  if (!r.ok || !r.value) return { on: false, version: '', agreed: true, agreedAt: null, previousVersion: null };
+  return {
+    on: Boolean(r.value.on), version: String(r.value.version), agreed: Boolean(r.value.agreed), agreedAt: r.value.agreed_at ?? null,
+    previousVersion: r.value.previous_version ? String(r.value.previous_version) : null,
+  };
 };
 
 export const agreeToConduct: typeof Mock.agreeToConduct = async (_claimed, version) => {

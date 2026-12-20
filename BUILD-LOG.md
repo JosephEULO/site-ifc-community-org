@@ -117,3 +117,7 @@ Example (illustrative): [timestamp] | [agent] | P2-004 | In Progress | filter im
       - the details section with times, the Apple Mail note, and "View sent copy" (email 1), or the website note (email 0).
     - EmailSentCopyPage at /admin/email-sent: Super Admin only, a sandboxed frame, and a picker for which send to show.
     - API on mock, cloudflare and supabase (Supabase refuses plainly), in en/es/fr/pt.
+
+- [2026-12-20T05:33:19+00:00 | Claude Code (cloud) | claude-code-legal | model not recorded | KC-002 | In Progress] Started on agent/claude-code-legal/kc-002-kindness-code-v2 from origin/main c326817a. Impact assessment in BUILD-PLAN.md (KC-002). Migration number 0081 chosen after listing migrations on main, every open PR (#86, #100, #105, #121, #122, #123) and every remote agent/* branch; PR #121 (Send Feedback) is open, not merged, so the full Code keeps "Report a Bug" with a TODO.
+
+- [2026-12-20T01:19:34-05:00 | Claude Code (cloud) | legal | model not recorded | KC-002 | Completed, awaiting review] Version 2 of the full Code (DRAFT until approved) with Version 1 kept; switch kindness_code_v2 (off, migration 0081); re-accept once at sign-in with the same card and an updated line; agreement recorded with server time, first V2 agreement audited; card subtitle unified; es/fr/pt flagged in src/locales/review/conduct.md. "Report a Bug" kept with a TODO (PR #121 not merged). Website companion PR: site-ifc-landing-org #22.
