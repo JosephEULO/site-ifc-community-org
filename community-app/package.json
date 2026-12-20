@@ -12,7 +12,7 @@
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json && tsc -p cloudflare/media/tsconfig.json && tsc -p cloudflare/functions/tsconfig.json && tsc -p cloudflare/scheduler/tsconfig.json && tsc -p superadmin/tsconfig.json",
     "test": "vitest run && node scripts/run-e2e.mjs",
     "build:superadmin": "vite build --config superadmin/vite.config.ts",
-    "gen:modules": "node scripts/modules/generate.mjs && UPDATE_MODULE_CATALOG=1 vitest run --project app src/core/modules/catalog.sync.test.ts",
+    "gen:modules": "node scripts/modules/generate.mjs && UPDATE_MODULE_CATALOG=1 vitest run --project app src/core/modules/catalog.sync.test.ts src/core/themes/themeIds.sync.test.ts",
     "new:module": "node scripts/modules/new-module.mjs",
     "check:modules": "node scripts/modules/check.mjs",
     "test:watch": "vitest",
