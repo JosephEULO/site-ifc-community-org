@@ -19,6 +19,7 @@ import { CalmNav } from './CalmNav';
 import { StudioNav } from './studio/StudioSidebar';
 import { StudioTopBar } from './studio/StudioTopBar';
 import { ChatDock } from '@/features/support/ChatDock';
+import { FeedbackCardHost } from '@/features/feedback/FeedbackCard';
 import { DockedChats } from '@/features/support/DockedChats';
 import { OnlinePresence } from '@/features/community/OnlinePresence';
 import { NotificationBell } from '@/features/notifications/NotificationBell';
@@ -284,12 +285,15 @@ export function AppShell() {
               <QuietBoundary name="LanguagePicker"><LanguagePicker variant="compact" /></QuietBoundary>
               <QuietBoundary name="FooterPolicyLinks"><FooterPolicyLinks /></QuietBoundary>
               <QuietBoundary name="FooterConductLink"><FooterConductLink /></QuietBoundary>
+              {/* The organisation's status, word for word as the website's footer says it (owner, Dec 20, 2026). */}
+              <p className="w-full text-xs text-muted" data-testid="legal-status">{t('AppShell.legalStatus')}</p>
             </footer>
           </main>
         </div>
       </div>
 
       <QuietBoundary name="ChatDock"><ChatDock /></QuietBoundary>
+      <QuietBoundary name="FeedbackCard"><FeedbackCardHost /></QuietBoundary>
       <QuietBoundary name="DockedChats"><DockedChats /></QuietBoundary>
       <QuietBoundary name="OnlinePresence"><OnlinePresence /></QuietBoundary>
 

@@ -31,6 +31,7 @@ import { Problems, btrim, chars } from '../rules/profile.js';
 import { serviceModuleReady } from './services.js';
 import { gateOpen } from '../modules.js';
 import { ACCOUNT_SENDER_NAME } from '../email.js';
+import { ORG_NAME, nonprofitLine } from '../emailLayout.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -512,9 +513,10 @@ function renderConfirmEmail(confirmUrl, w, lang) {
     `<p style="font-size:16px;line-height:1.6;margin:0 0 20px">${escapeHtml(w.body)}</p>`,
     `<p style="margin:0 0 24px"><a href="${url}" style="display:inline-block;background:#1d1b18;color:#ffffff;font-family:Arial,sans-serif;font-size:15px;text-decoration:none;padding:12px 20px;border-radius:6px">${escapeHtml(w.button)}</a></p>`,
     `<p style="font-family:Arial,sans-serif;font-size:12px;line-height:1.5;color:#6b665c">${escapeHtml(w.small)}</p>`,
+    `<p style="font-family:Arial,sans-serif;font-size:12px;line-height:1.5;color:#6b665c;margin:16px 0 0">${escapeHtml(ORG_NAME)}<br>${escapeHtml(nonprofitLine(lang))}</p>`,
     '</div></body></html>',
   ].join('');
-  return { subject: w.subject, html, text: `${w.textIntro}\n${confirmUrl}\n\n${w.small}` };
+  return { subject: w.subject, html, text: `${w.textIntro}\n${confirmUrl}\n\n${w.small}\n\n--\n${ORG_NAME}\n${nonprofitLine(lang)}` };
 }
 /** _shared/newsletterSignup.ts confirmLink */
 const confirmLink = (appOrigin, token) => {

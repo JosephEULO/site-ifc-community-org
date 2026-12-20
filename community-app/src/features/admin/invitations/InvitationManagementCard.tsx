@@ -2,14 +2,15 @@ import clsx from 'clsx';
 import { useId, useState } from 'react';
 import { Link } from 'react-router';
 import { isModuleOn } from '@/core/api';
-import { agreementState, cardPlace, emailStatuses, engagement, onboardingProgress, type OnboardingSignup } from '@/core/onboardingSignups';
+import { agreementState, cardPlace, COPY_KEPT, displayNumber, insightsOn, sentCopyPath, editedRoles, emailStatuses, engagement, onboardingProgress, previewPath, SENDABLE_EMAILS, sendControlsOn, sendState, type OnboardingSignup } from '@/core/onboardingSignups';
 import { dateText } from '@/core/onboardingSignups/format';
 import { untrackedDate } from '@/core/onboardingSignups/emailStatus';
 import { useT } from '@/core/i18n';
 import { Button, Icon, Pill, TabList, panelId, tabId } from '@/design-system';
 import { Errors, inputClass } from '../AdminDialog';
 import { AgreementPanel } from '../agreements/AgreementPanel';
-import { EmailActivityPanel, type ActivityGroup } from '../emailActivity/EmailActivityPanel';
+import { EmailActivityPanel, type ActivityControls, type ActivityInsights, type ActivityEmail, type ActivityGroup } from '../emailActivity/EmailActivityPanel';
+import { ConfirmDialog } from './ConfirmDialog';
 import { CardAvatar } from './CardAvatar';
 import { InvitationCardActions } from './InvitationCardActions';
 import { useInvitationActions, type InvitationActions } from './useInvitationActions';
@@ -21,7 +22,8 @@ const TABS: readonly Tab[] = ['profile', 'emails', 'agreements'];
 export function useRoles(c: OnboardingSignup) {
   const { t } = useT('admin');
   const role = c.role === 'other' ? t('Onboarding.somethingElse', { role: c.roleOther ?? '' }) : c.role;
-  return [role, ...(isModuleOn('front_door_v2') ? c.website?.roles ?? [] : [])];
+  // signup_card_edit: once the Super Admin edited the card, its own second and third roles replace the website's.
+  return [role, ...(editedRoles(c) ?? (isModuleOn('front_door_v2') ? c.website?.roles ?? [] : []))];
 }
 
 /**
@@ -49,6 +51,7 @@ export function InvitationManagementCard({ card: c, headingRef, onClose }: { car
           </div>
           <p className="break-words text-sm text-muted">{roles.join(' · ')}</p>
           <p className="break-words text-sm text-muted">{place}</p>
+          {c.edited?.editedAt && <p className="text-xs text-muted">{t('CardEdit.edited', { date: dateText(c.edited.editedAt) })}</p>}
           {/* Below sm the status sits under the name, so only ⋯ and × share the top right with it. */}
           <span className="mt-1.5 block sm:hidden"><Pill tone={c.status === 'new' ? 'tungsten' : 'neutral'}>{t(`Onboarding.status.${c.status}`)}</Pill></span>
         </div>
@@ -76,7 +79,7 @@ export function InvitationManagementCard({ card: c, headingRef, onClose }: { car
         <TabList tabs={TABS} current={tab} onChange={setTab} idPrefix={prefix} compact label={t('InvitationCard.tabsLabel', { name })} labelOf={(x) => t(`InvitationCard.tab.${x}`)} />
         <div role="tabpanel" id={panelId(tab, prefix)} aria-labelledby={tabId(tab, prefix)} tabIndex={0} className="pt-4 outline-none focus-visible:ring-2 focus-visible:ring-tungsten">
           {tab === 'profile' && <ApplicantProfilePanel card={c} roles={roles} place={place} />}
-          {tab === 'emails' && <EmailActivity card={c} name={name} />}
+          {tab === 'emails' && <EmailActivity card={c} name={name} actions={a} />}
           {tab === 'agreements' && <AgreementPanel site={v2 ? c.website : null} />}
         </div>
       </div>
@@ -131,9 +134,13 @@ export function InvitationStatusSummary({ card: c }: { card: OnboardingSignup })
   );
 }
 
-function EmailActivity({ card: c, name }: { card: OnboardingSignup; name: string }) {
+function EmailActivity({ card: c, name, actions: a }: { card: OnboardingSignup; name: string; actions: InvitationActions }) {
   const { t } = useT('admin');
-  if (!isModuleOn('email_tracking')) return <p className="text-sm text-muted">{t('InvitationCard.trackingOff')}</p>;
+  const [ask, setAsk] = useState<{ email: ActivityEmail; action: 'send' | 'resend' } | null>(null);
+  // email_send_controls (with admin_card_v2): Send now, Resend, Preview, and the onboarding emails numbered 1 to 8. Off,
+  // the panel is exactly as before (and, as before, hidden while Email tracking is off).
+  const on = sendControlsOn();
+  if (!on && !isModuleOn('email_tracking')) return <p className="text-sm text-muted">{t('InvitationCard.trackingOff')}</p>;
   const p = onboardingProgress(c);
   const groups: ActivityGroup[] = emailStatuses(c).map((s) => ({
     id: s.id,
@@ -141,7 +148,41 @@ function EmailActivity({ card: c, name }: { card: OnboardingSignup; name: string
     summary: s.id === 'onboarding' ? t('InvitationCard.progress', { done: p.done, total: p.total }) : t('Onboarding.mail.divider'),
     emails: s.emails.map((e) => ({ id: e.id, name: t(`Onboarding.mail.name.${e.id}`), when: t(`Onboarding.mail.when.${e.id}`), status: e.status, events: c.emails?.[e.id], untrackedAt: e.status === 'untracked' ? untrackedDate(e.id, c) : null })),
   }));
-  return <EmailActivityPanel groups={groups} label={name} />;
+  const controls: ActivityControls | undefined = on ? {
+    number: (e) => displayNumber(e.id),
+    state: (e) => sendState(c, e.id, e.status),
+    onSend: (e) => { const st = sendState(c, e.id, e.status); if (st.action) setAsk({ email: e, action: st.action }); },
+    previewHref: (e) => (SENDABLE_EMAILS.includes(e.id) ? previewPath(c.id, e.id) : null),
+    busy: a.busy,
+  } : undefined;
+  // email_insights (with email_tracking): the tracking strip, its times, the Apple Mail note and View sent copy. Off, none.
+  const insights: ActivityInsights | undefined = insightsOn() ? {
+    copyHref: (e) => (e.id === '0' ? 'website' : COPY_KEPT.has(e.id) ? sentCopyPath(c.id, e.id) : null),
+  } : undefined;
+  const label = ask ? `${displayNumber(ask.email.id)} · ${ask.email.name}` : '';
+  return (
+    <>
+      {!isModuleOn('email_tracking') && <p className="mb-3 text-sm text-muted">{t('InvitationCard.trackingOff')}</p>}
+      <EmailActivityPanel groups={groups} label={name} controls={controls} insights={insights} />
+      {ask && (
+        <ConfirmDialog
+          title={t(ask.action === 'send' ? 'InvitationCard.send.askSend' : 'InvitationCard.send.askResend', { email: label, name })}
+          description={t(ask.action === 'send' ? 'InvitationCard.send.whySend' : 'InvitationCard.send.whyResend', { email: label, name, address: c.email })}
+          confirm={t(ask.action === 'send' ? 'InvitationCard.send.yesSend' : 'InvitationCard.send.yesResend')}
+          cancel={t('InvitationCard.cancel')} busy={a.busy}
+          onClose={() => setAsk(null)}
+          onConfirm={() => void a.sendEmail(ask.email.id).then((ok) => { if (ok) setAsk(null); })}
+        >
+          <p className="mt-3 text-sm">
+            <a href={previewPath(c.id, ask.email.id)} target="_blank" rel="noopener noreferrer" className="text-tungsten underline underline-offset-2 hover:no-underline">
+              {t('InvitationCard.send.previewExact')} <span aria-hidden>↗</span>
+            </a>
+          </p>
+          <div className="mt-2"><Errors errors={a.errors} /></div>
+        </ConfirmDialog>
+      )}
+    </>
+  );
 }
 
 /** Every field the card holds, wrapped, never cut off. */

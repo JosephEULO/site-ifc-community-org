@@ -2,6 +2,7 @@
 // Admin's Remove, the join page's look at an invite link, and the claim that fills a new member's profile from their card.
 // onboarding.js takes the cards and lists them; senders.js makes the join link and sends the invite. Each route names the
 // Supabase function it stands in for and keeps its refusal words and its answer.
+import { forgetCardCopiesStatement, sentCopiesExist } from './emailInsights.js';
 import { emailEventsExist } from './emailTracking.js';
 import { anyone } from '../policies.js';
 import { json, readJson, nowIso } from '../http.js';
@@ -11,6 +12,7 @@ import { btrim } from '../rules/profile.js';
 import { creditCardReferral } from './inviteFrontSignup.js';
 import { carryCardIntoProfile, deleteCardPhoto } from './frontDoorV2.js';
 import { onboardingAudit } from './onboardingShared.js';
+import { isV2Category, roleCategoriesV2On } from '../roleCategoriesV2.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -41,6 +43,8 @@ async function removeCard({ env, actor, request }) {
   // exists only once migration 0062 has run.
   const out = await env.DB.batch([
     ...((await emailEventsExist(env)) ? [env.DB.prepare('delete from email_events where email = (select email from onboarding_signups where id = ?1)').bind(signup)] : []),
+    // email_insights: the card's sent copies too (once migration 0074 made the table).
+    ...((await sentCopiesExist(env)) ? [forgetCardCopiesStatement(env, signup)] : []),
     env.DB.prepare('delete from onboarding_signups where id = ?1 returning *').bind(signup),
   ]);
   const r = out[out.length - 1];
@@ -102,7 +106,10 @@ async function claimCard({ env, actor, request }) {
   // First role: only when they have none, and the card's role is one on offer (by its name or another name for it).
   if (c.role !== 'other') {
     const want = c.role.toLowerCase();
-    const rid = (await env.DB.prepare('select id, label, aliases from roles where active = 1 and custom = 0').all()).results
+    // ROLES-002: a role in the role_categories_v2 categories only while that switch is on (roleCategoriesV2.js).
+    const v2 = await roleCategoriesV2On(env);
+    const rid = (await env.DB.prepare('select id, label, aliases, category_id from roles where active = 1 and custom = 0').all()).results
+      .filter((r) => v2 || !isV2Category(r.category_id))
       .filter((r) => r.label.toLowerCase() === want || parse(r.aliases).some((x) => String(x).toLowerCase() === want))
       .sort((a, b) => (a.label < b.label ? -1 : a.label > b.label ? 1 : 0))[0]?.id;
     if (rid) {
