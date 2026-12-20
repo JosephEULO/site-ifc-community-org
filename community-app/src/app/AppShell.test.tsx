@@ -22,6 +22,13 @@ describe('app shell', () => {
     expect(await screen.findByText(/prototype with mock data/i)).toBeInTheDocument();
   });
 
+  it('shows the organisation’s status in the site footer, word for word as the website says it, never "tax-deductible"', async () => {
+    renderAt('/');
+    const footer = await screen.findByRole('contentinfo', { name: 'Site footer' });
+    expect(footer).toHaveTextContent('Incorporated nonprofit · Federal 501(c)(3) recognition pending');
+    expect(footer.textContent ?? '').not.toMatch(/deductib/i);
+  });
+
   it('shows the Indie Film Collective logo as a home link', async () => {
     renderAt('/');
     const logos = await screen.findAllByRole('img', { name: 'Indie Film Collective' });
