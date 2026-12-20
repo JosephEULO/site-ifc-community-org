@@ -11,6 +11,7 @@ export * from './edits';
 export * from './sequences';
 export * from './emailStatus';
 export * from './summary';
+export * from './sendControls';
 const api = chooseBackend(mock as typeof mock, live as unknown as typeof mock, cf as Partial<typeof mock>);
 
 export const listOnboardingSignups = api.listOnboardingSignups;
@@ -26,5 +27,8 @@ export const resendOnboardingEmail = api.resendOnboardingEmail;
 export const bulkInviteOnboarding = api.bulkInviteOnboarding;
 export const updateOnboardingSignup = api.updateOnboardingSignup;
 export const updateOnboardingPhoto = api.updateOnboardingPhoto;
+export const sendOnboardingEmail = api.sendOnboardingEmail;
+export const batchSendOnboardingEmail = api.batchSendOnboardingEmail;
+export const onboardingEmailPreview = api.onboardingEmailPreview;
 /** True in the preview, where inviting sends nothing. */
 export const ONBOARDING_IS_DEMO = BACKEND === 'mock';

@@ -7,7 +7,7 @@ import type { WriteResult } from '../profile/schema';
 import type { Viewer } from '../types';
 import { getRole } from '../taxonomy';
 import { englishCountryName, isCountryCode } from '../location/countries';
-import { WHY_JOINING, type BulkInviteResult, type CardEditResult, type InvitePreview, type OnboardingSignup, type SeriesEmailEvents, type SignupCardEdit } from './types';
+import { WHY_JOINING, type BulkInviteResult, type CardEditResult, type EmailBatchStep, type EmailPreview, type InvitePreview, type OnboardingSignup, type SeriesEmailEvents, type SignupCardEdit } from './types';
 
 const ago = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
 const AGREED = '2026-12-18T15:04:05.000Z';
@@ -24,7 +24,7 @@ const mail = (e: Partial<SeriesEmailEvents>): SeriesEmailEvents => ({ sent: [], 
 const seed = (): OnboardingSignup[] => [
   // Made-up people. Alex's card is what the copy from the website makes (the country as its code); front door v2 adds what the
   // website holds: the agreement, the policies read, the place as picked, the other role.
-  { id: 'ob-0', email: 'alex.rivera@example.test', firstName: 'Alex', lastName: 'Rivera', role: 'Director', roleOther: null, country: 'US', state: 'New Jersey', city: 'Newark', workLink: 'https://vimeo.com/example-alex', whyJoining: ['find_collaborators', 'cast_or_crew'], status: 'invited', invitedAt: later(20), inviteCount: 1, joinedAt: null, createdAt: AGREED, archivedAt: null, referral: { status: 'referred', profile: MAYA }, source: { source: 'instagram', campaign: 'fall-festival' }, bio: 'Short films about neighbors, shot on weekends.', pronouns: 'they/them', hasPhoto: false,
+  { id: 'ob-0', email: 'alex.rivera@example.test', firstName: 'Alex', lastName: 'Rivera', role: 'Director', roleOther: null, country: 'US', state: 'New Jersey', city: 'Newark', workLink: 'https://vimeo.com/example-alex', whyJoining: ['find_collaborators', 'cast_or_crew'], status: 'invited', invitedAt: later(20), inviteCount: 1, joinedAt: null, createdAt: AGREED, archivedAt: null, inviteSentAt: later(20), referral: { status: 'referred', profile: MAYA }, source: { source: 'instagram', campaign: 'fall-festival' }, bio: 'Short films about neighbors, shot on weekends.', pronouns: 'they/them', hasPhoto: false,
     // Email tracking: the website's confirmation (0) and the invite (1) were opened and clicked; 2 to 7 are still to come.
     emails: {
       0: mail({ sent: [later(0)], delivered: [later(0)], opened: [later(3), later(1)], clicks: [{ link: 'https://example.test/confirm', at: later(1) }] }),
@@ -39,14 +39,14 @@ const seed = (): OnboardingSignup[] => [
     emails: { 0: mail({ sent: [ago(0)], bounce: { kind: 'hard_bounce', at: ago(0) } }) } },
   { id: 'ob-2', email: 'tomas.oliveira-dos-santos-pereira@example.test', firstName: 'Tomás', lastName: 'Oliveira dos Santos Pereira', role: 'other', roleOther: 'Foley artist and location sound recordist', country: 'Brazil', state: 'São Paulo', city: 'São Paulo', workLink: null, whyJoining: ['learn_and_grow', 'cast_or_crew', 'get_work_seen', 'come_to_events'], status: 'new', invitedAt: null, inviteCount: 0, joinedAt: null, createdAt: ago(1), archivedAt: null, referral: { status: 'unrecognised' }, source: null,
     website: { consent: null, consentAt: null, countryName: 'Brazil', regionCode: '27', placeLabel: null, roles: [], policies: [] } },
-  { id: 'ob-3', email: 'amelie.durand@example.test', firstName: 'Amélie', lastName: 'Durand', role: 'Music & Composing', roleOther: null, country: 'France', state: null, city: 'Lyon', workLink: 'https://soundcloud.com/example', whyJoining: ['find_collaborators'], status: 'invited', invitedAt: ago(2), inviteCount: 1, joinedAt: null, createdAt: ago(3), archivedAt: null, referral: null, source: { source: 'newsletter', campaign: null },
+  { id: 'ob-3', email: 'amelie.durand@example.test', firstName: 'Amélie', lastName: 'Durand', role: 'Music & Composing', roleOther: null, country: 'France', state: null, city: 'Lyon', workLink: 'https://soundcloud.com/example', whyJoining: ['find_collaborators'], status: 'invited', invitedAt: ago(2), inviteCount: 1, joinedAt: null, createdAt: ago(3), archivedAt: null, inviteSentAt: ago(2), referral: null, source: { source: 'newsletter', campaign: null },
     emails: { 0: mail({ sent: [ago(3)], delivered: [ago(3)] }), 1: mail({ sent: [ago(2)], delivered: [ago(2)], opened: [ago(1.9)] }), 2: mail({ sent: [ago(0.1)], delivered: [ago(0.1)] }) },
     website: { consent: 'launch-v1', consentAt: ago(3), countryName: 'France', regionCode: null, placeLabel: null, roles: [], policies: [] } },
-  { id: 'ob-4', email: 'sam.lee@example.test', firstName: 'Sam', lastName: 'Lee', role: 'Student / Emerging', roleOther: null, country: 'Canada', state: 'Ontario', city: 'Toronto', workLink: null, whyJoining: ['learn_and_grow'], status: 'joined', invitedAt: ago(6), inviteCount: 1, joinedAt: ago(5), createdAt: ago(7), archivedAt: null, referral: null, source: null,
+  { id: 'ob-4', email: 'sam.lee@example.test', firstName: 'Sam', lastName: 'Lee', role: 'Student / Emerging', roleOther: null, country: 'Canada', state: 'Ontario', city: 'Toronto', workLink: null, whyJoining: ['learn_and_grow'], status: 'joined', invitedAt: ago(6), inviteCount: 1, joinedAt: ago(5), createdAt: ago(7), archivedAt: null, inviteSentAt: ago(6), referral: null, source: null,
     // Joined: the card shows Sam's own community picture.
     member: { id: 'm-sam-lee', handle: 'samlee', displayName: 'Sam Lee', avatar: { from: '#2a2118', to: '#0b0b0d', alt: 'Sam Lee', src: SAM_PICTURE } } },
   // admin_card_v2: invited before email tracking was on, so the invite shows "Sent <date>, no tracking"; referred by Maya.
-  { id: 'ob-5', email: 'jordan.mbeki@example.test', firstName: 'Jordan', lastName: 'Mbeki', role: 'Producer', roleOther: null, country: 'United States', state: 'New Jersey', city: 'Camden', workLink: 'https://example.test/jordan', whyJoining: ['find_paid_work', 'get_work_seen'], status: 'invited', invitedAt: ago(4), inviteCount: 1, joinedAt: null, createdAt: ago(5), archivedAt: null, referral: { status: 'referred', profile: MAYA }, source: null, pronouns: 'he/him', bio: 'Small crews, real locations.', hasPhoto: false,
+  { id: 'ob-5', email: 'jordan.mbeki@example.test', firstName: 'Jordan', lastName: 'Mbeki', role: 'Producer', roleOther: null, country: 'United States', state: 'New Jersey', city: 'Camden', workLink: 'https://example.test/jordan', whyJoining: ['find_paid_work', 'get_work_seen'], status: 'invited', invitedAt: ago(4), inviteCount: 1, joinedAt: null, createdAt: ago(5), archivedAt: null, inviteSentAt: ago(4), referral: { status: 'referred', profile: MAYA }, source: null, pronouns: 'he/him', bio: 'Small crews, real locations.', hasPhoto: false,
     website: { consent: 'launch-v2', consentAt: ago(5), countryName: 'United States', regionCode: 'NJ', placeLabel: 'Camden, New Jersey, United States', roles: ['Writer'], policies: [] } },
   // admin_card_v2: an archived request, shown only under the Archived filter.
   { id: 'ob-6', email: 'riley.ortiz@example.test', firstName: 'Riley', lastName: 'Ortiz', role: 'Editor', roleOther: null, country: 'United States', state: 'New Jersey', city: 'Jersey City', workLink: null, whyJoining: ['learn_and_grow'], status: 'new', invitedAt: null, inviteCount: 0, joinedAt: null, createdAt: ago(9), archivedAt: ago(8), referral: null, source: null },
@@ -68,7 +68,7 @@ export async function listOnboardingSignups(viewer: Viewer): Promise<OnboardingS
   // Like the data service: archived_at, referral and source come only while admin_card_v2 is on; off, the preview shows
   // today's sample cards (no Jordan, no archived card), so the current card is exactly as before.
   if (adminStore.isModuleOn('admin_card_v2')) return cards.map(withEdits);
-  return cards.filter((c) => !V2_ONLY.has(c.id)).map(({ archivedAt: _a, referral: _r, source: _s, ...c }) => withEdits(c));
+  return cards.filter((c) => !V2_ONLY.has(c.id)).map(({ archivedAt: _a, referral: _r, source: _s, inviteSentAt: _i, ...c }) => withEdits(c));
 }
 
 export async function onboardingInviteLink(viewer: Viewer, id: string, origin: string): Promise<WriteResult<string>> {
@@ -86,6 +86,7 @@ export async function sendOnboardingInvite(viewer: Viewer, id: string, _again: b
   if (c.archivedAt) return { ok: false, errors: ['That card is archived. Unarchive it first.'] };
   if (c.status !== 'joined') c.status = 'invited';
   c.invitedAt = new Date().toISOString();
+  c.inviteSentAt = c.invitedAt;
   c.inviteCount += 1;
   return { ok: true, value: null };
 }
@@ -208,4 +209,64 @@ export async function updateOnboardingPhoto(viewer: Viewer, id: string, photo: s
   }
   c.edited = { ...(c.edited ?? { role2: null, role3: null, placeLabel: null, bio: c.bio ?? null, pronouns: c.pronouns ?? null }), editedAt: new Date().toISOString() };
   return { ok: true, value: null };
+}
+
+/** email_send_controls, in the preview: the emails that can go from the card (only the invite, email 1, has a sender here). */
+const SENDABLE_HERE = new Set(['1']);
+const batchDone = new Map<string, Set<string>>();
+const wentOut = (c: OnboardingSignup, email: string) => Boolean(c.emails?.[email as '1']?.sent.length) || (email === '1' && Boolean(c.inviteSentAt));
+const isUnsubscribed = (c: OnboardingSignup) => Object.values(c.emails ?? {}).some((e) => e?.unsubscribed || e?.complained);
+
+/** email_send_controls: Send now / Resend from the card; nothing leaves the preview. */
+export async function sendOnboardingEmail(viewer: Viewer, id: string, email: string): Promise<WriteResult<{ resent: boolean }>> {
+  if (viewer.member?.platformRole !== 'super_admin') return { ok: false, errors: ['Only the Super Admin can do that.'] };
+  if (!SENDABLE_HERE.has(email)) return { ok: false, errors: ['That email isn’t set up to send from here yet.'] };
+  const c = cards.find((x) => x.id === id);
+  if (!c) return { ok: false, errors: ['That sign-up isn’t there any more.'] };
+  if (c.status === 'joined') return { ok: false, errors: ['They have already joined.'] };
+  if (c.archivedAt) return { ok: false, errors: ['That card is archived. Unarchive it first.'] };
+  if (isUnsubscribed(c)) return { ok: false, errors: ['This person unsubscribed, so no email goes to them.'] };
+  const resent = wentOut(c, email);
+  const r = await sendOnboardingInvite(viewer, id, false);
+  return r.ok ? { ok: true, value: { resent } } : r;
+}
+
+/** email_send_controls: one step of a batch (five at a time, as the data service does); dryRun only counts. */
+export async function batchSendOnboardingEmail(viewer: Viewer, req: { batchId: string; email: string; signupIds: string[]; includeSent: boolean; dryRun?: boolean }): Promise<WriteResult<EmailBatchStep>> {
+  if (viewer.member?.platformRole !== 'super_admin') return { ok: false, errors: ['Only the Super Admin can do that.'] };
+  if (!SENDABLE_HERE.has(req.email)) return { ok: false, errors: ['That email isn’t set up to send from here yet.'] };
+  const done = batchDone.get(req.batchId) ?? new Set<string>();
+  batchDone.set(req.batchId, done);
+  const skipped = { unsubscribed: 0, alreadySent: 0, noEmail: 0, notEligible: 0 };
+  const eligible: string[] = [];
+  for (const id of [...new Set(req.signupIds)]) {
+    if (done.has(id)) continue;
+    const c = cards.find((x) => x.id === id);
+    if (!c || c.status === 'joined' || c.archivedAt) { skipped.notEligible += 1; continue; }
+    if (!c.email) { skipped.noEmail += 1; continue; }
+    if (isUnsubscribed(c)) { skipped.unsubscribed += 1; continue; }
+    if (!req.includeSent && wentOut(c, req.email)) { skipped.alreadySent += 1; continue; }
+    eligible.push(id);
+  }
+  if (req.dryRun) return { ok: true, value: { toSend: eligible.length, done: true, stopped: null, remaining: eligible.length, sentNow: 0, failedNow: 0, sent: done.size, failed: 0, skipped } };
+  let sentNow = 0;
+  for (const id of eligible.slice(0, 5)) { done.add(id); if ((await sendOnboardingInvite(viewer, id, false)).ok) sentNow += 1; }
+  const remaining = Math.max(0, eligible.length - Math.min(5, eligible.length));
+  return { ok: true, value: { done: remaining === 0, stopped: null, remaining, sentNow, failedNow: 0, sent: done.size, failed: 0, skipped } };
+}
+
+/** email_send_controls: the invite as this person would get it, in the preview's own words; links go nowhere. */
+export async function onboardingEmailPreview(viewer: Viewer, id: string, email: string): Promise<EmailPreview | null> {
+  if (viewer.member?.platformRole !== 'super_admin' || !SENDABLE_HERE.has(email)) return null;
+  const c = cards.find((x) => x.id === id);
+  if (!c) return null;
+  const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const hi = `Hi ${c.firstName},`;
+  const body = 'Thanks for signing up. Your spot in the Indie Film Collective is ready: actors, artists and filmmakers sharing work, crewing up and making films together.';
+  const html = `<!doctype html><html lang="en"><body style="margin:0;padding:24px;background:#0b0b0d;color:#f2f1ee;font-family:Helvetica,Arial,sans-serif">
+<div style="max-width:600px;margin:0 auto"><h1 style="font-family:Georgia,serif">Your spot is <span style="color:#fcc01a">ready</span></h1>
+<p>${esc(hi)}</p><p>${esc(body)}</p><p><a href="#" aria-disabled="true" data-preview-inert="true" style="display:inline-block;background:#fcc01a;color:#0b0b0d;padding:12px 20px;text-decoration:none">Come join us</a></p>
+<p style="font-size:12px;color:#8a8a8f">Indie Film Collective<br>Incorporated nonprofit · Federal 501(c)(3) recognition pending</p>
+<p style="font-size:12px"><a href="#" aria-disabled="true" data-preview-inert="true" style="color:#fcc01a">Unsubscribe</a></p></div></body></html>`;
+  return { subject: 'You’re invited to the Indie Film Collective', html, text: `${hi}\n\n${body}\n\nJoin here: [link turned off in the preview]` };
 }

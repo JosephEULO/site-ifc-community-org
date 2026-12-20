@@ -3,7 +3,7 @@ import { useId, useRef, useState } from 'react';
 import { STATUS_LOOK, TONE_TEXT, type EmailStatus, type SeriesEmail, type SeriesEmailEvents } from '@/core/onboardingSignups';
 import { linkLabel, shortDate, timeWithZone, zoneName } from '@/core/onboardingSignups/format';
 import { useT } from '@/core/i18n';
-import { Icon } from '@/design-system';
+import { Button, Icon } from '@/design-system';
 import { EmailStatusIndicator } from './EmailStatusIndicator';
 
 /** One email as the panel draws it: plain data, so other screens (membership, support, chapters) can reuse the panel. */
@@ -15,12 +15,24 @@ export interface ActivityEmail {
 export interface ActivityGroup { id: string; title: string; note?: string; summary?: string; emails: ActivityEmail[] }
 
 /**
+ * Optional controls for each email (email_send_controls): what it can do now, and how. Without them the panel is exactly
+ * as before. `number` is what the email shows (1 to 8 for the onboarding series); the id stays the email's own.
+ */
+export interface ActivityControls {
+  number: (e: ActivityEmail) => string;
+  state: (e: ActivityEmail) => { action: 'send' | 'resend' } | { action: null; reason: string };
+  onSend: (e: ActivityEmail) => void;
+  previewHref: (e: ActivityEmail) => string | null;
+  busy?: boolean;
+}
+
+/**
  * Email activity (admin_card_v2): each sequence as a labelled group of toggle buttons, then the chosen email's details
  * inside the card, pushing the content below down (never floating over another card). An email opens only by click, tap,
  * Enter or Space, never on hover. Choosing it again, or Escape while focus is in this panel, closes it and puts focus
  * back on its button.
  */
-export function EmailActivityPanel({ groups, label }: { groups: ActivityGroup[]; label: string }) {
+export function EmailActivityPanel({ groups, label, controls }: { groups: ActivityGroup[]; label: string; controls?: ActivityControls }) {
   const { t } = useT('admin');
   const [open, setOpen] = useState<SeriesEmail | null>(null);
   const buttons = useRef(new Map<SeriesEmail, HTMLButtonElement>());
@@ -42,28 +54,43 @@ export function EmailActivityPanel({ groups, label }: { groups: ActivityGroup[];
                 const look = STATUS_LOOK[e.status];
                 const isOpen = open === e.id;
                 const words = t(`InvitationCard.status.${e.status}`, { date: e.untrackedAt ? shortDate(e.untrackedAt) : '' });
+                const num = controls ? controls.number(e) : e.id;
+                const st = controls?.state(e);
                 return (
-                  <li key={e.id}>
+                  <li key={e.id} className={controls ? 'group relative' : undefined}>
                     <button
                       type="button"
                       ref={(el) => { if (el) buttons.current.set(e.id, el); else buttons.current.delete(e.id); }}
                       data-email={e.id}
                       aria-pressed={isOpen}
                       aria-controls={isOpen ? `${base}-details` : undefined}
-                      aria-label={t('InvitationCard.emailButton', { id: e.id, name: e.name, status: words })}
+                      aria-label={t('InvitationCard.emailButton', { id: num, name: e.name, status: words })}
                       onClick={() => setOpen(isOpen ? null : e.id)}
                       className={clsx('flex min-h-[64px] w-full flex-col items-center justify-center gap-0.5 rounded-lg border bg-surface-2 px-1 py-2 text-center outline-none transition focus-visible:ring-2 focus-visible:ring-tungsten motion-reduce:transition-none',
                         isOpen ? 'border-tungsten ring-1 ring-tungsten' : 'border-line hover:border-text/40')}
                     >
                       <Icon name={look.icon} className={clsx('size-4', TONE_TEXT[look.tone])} />
-                      <span className="text-sm font-semibold">{e.id}</span>
+                      <span className="text-sm font-semibold">{num}</span>
                       <span aria-hidden className={clsx('text-[11px] leading-tight', TONE_TEXT[look.tone])}>{t(`InvitationCard.statusShort.${e.status}`)}</span>
                     </button>
+                    {/* email_send_controls: a small Send or Resend on the tile, shown on hover or keyboard focus; it asks first. */}
+                    {controls && st?.action && (
+                      <button
+                        type="button"
+                        data-tile-action={st.action}
+                        disabled={controls.busy}
+                        aria-label={t(st.action === 'send' ? 'InvitationCard.send.tileSend' : 'InvitationCard.send.tileResend', { number: num, email: e.name, name: label })}
+                        onClick={() => controls.onSend(e)}
+                        className="absolute -right-1 -top-1 flex size-7 items-center justify-center rounded-full border border-tungsten bg-surface text-tungsten opacity-0 shadow outline-none transition focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-tungsten group-hover:opacity-100 group-focus-within:opacity-100 disabled:cursor-not-allowed motion-reduce:transition-none"
+                      >
+                        <Icon name="send" className="size-3.5" />
+                      </button>
+                    )}
                   </li>
                 );
               })}
             </ul>
-            {has && chosen && <EmailActivityDetails id={`${base}-details`} email={chosen} />}
+            {has && chosen && <EmailActivityDetails id={`${base}-details`} email={chosen} controls={controls} />}
           </section>
         );
       })}
@@ -72,7 +99,7 @@ export function EmailActivityPanel({ groups, label }: { groups: ActivityGroup[];
 }
 
 /** The chosen email: its name and timing, its status, then a timeline of what the email service recorded. */
-function EmailActivityDetails({ id, email: e }: { id: string; email: ActivityEmail }) {
+function EmailActivityDetails({ id, email: e, controls }: { id: string; email: ActivityEmail; controls?: ActivityControls }) {
   const { t } = useT('admin');
   const ev = e.events;
   const rows: { key: string; label: string; value: string; tone: string }[] = [];
@@ -87,7 +114,7 @@ function EmailActivityDetails({ id, email: e }: { id: string; email: ActivityEma
     <div id={id} role="region" aria-labelledby={`${id}-h`} className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <h6 id={`${id}-h`} className="font-display text-lg text-tungsten">{e.id} · {e.name}</h6>
+          <h6 id={`${id}-h`} className="font-display text-lg text-tungsten">{controls ? controls.number(e) : e.id} · {e.name}</h6>
           <p className="text-xs text-muted">{e.when}</p>
         </div>
         <EmailStatusIndicator status={e.status} date={e.untrackedAt ? shortDate(e.untrackedAt) : undefined} className="text-sm" />
@@ -105,7 +132,36 @@ function EmailActivityDetails({ id, email: e }: { id: string; email: ActivityEma
       ) : (
         <p className="text-sm text-muted">{t(e.status === 'untracked' ? 'InvitationCard.untrackedNote' : e.status === 'not_set_up' ? 'InvitationCard.notSetUpNote' : 'InvitationCard.nothingYet')}</p>
       )}
+      {controls && <SendControls id={id} email={e} controls={controls} />}
       <p className="border-t border-line pt-2 text-xs italic text-muted">{t('InvitationCard.timesNote', { zone: zoneName() })}</p>
+    </div>
+  );
+}
+
+/** email_send_controls: Send now, Resend, or why not, and a Preview that opens the exact email in a new tab. */
+function SendControls({ id, email: e, controls }: { id: string; email: ActivityEmail; controls: ActivityControls }) {
+  const { t } = useT('admin');
+  const st = controls.state(e);
+  const href = controls.previewHref(e);
+  const why = `${id}-why`;
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-line pt-3">
+      {st.action ? (
+        <Button type="button" size="sm" className="px-4 py-2" disabled={controls.busy} data-send-action={st.action} onClick={() => controls.onSend(e)}>
+          {t(st.action === 'send' ? 'InvitationCard.send.sendNow' : 'InvitationCard.send.resend')}
+        </Button>
+      ) : (
+        <>
+          <Button type="button" size="sm" variant="secondary" className="px-4 py-2" disabled aria-describedby={why}>{t('InvitationCard.send.sendNow')}</Button>
+          <span id={why} className="text-sm text-muted">{t(`InvitationCard.send.reason.${st.reason}`)}</span>
+        </>
+      )}
+      {href && (
+        <a href={href} target="_blank" rel="noopener noreferrer" className="text-sm text-tungsten underline underline-offset-2 hover:no-underline"
+          aria-label={t('InvitationCard.send.previewLabel', { email: e.name })}>
+          {t('InvitationCard.send.preview')} <span aria-hidden>↗</span>
+        </a>
+      )}
     </div>
   );
 }

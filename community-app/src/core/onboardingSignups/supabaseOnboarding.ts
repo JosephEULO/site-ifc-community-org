@@ -2,7 +2,7 @@
 import { supabase } from '../api/supabaseClient';
 import type { WriteResult } from '../profile/schema';
 import type { Viewer } from '../types';
-import type { BulkInviteResult, CardEditResult, InvitePreview, OnboardingSignup, SignupCardEdit, SignupStatus, WhyJoining } from './types';
+import type { BulkInviteResult, CardEditResult, EmailBatchStep, EmailPreview, InvitePreview, OnboardingSignup, SignupCardEdit, SignupStatus, WhyJoining } from './types';
 
 interface Row {
   id: string; email: string; first_name: string; last_name: string; role: string; role_other: string | null; country: string;
@@ -67,3 +67,6 @@ export async function bulkInviteOnboarding(_viewer: Viewer, _ids: string[]): Pro
 /** signup_card_edit runs on the Cloudflare data service only. */
 export async function updateOnboardingSignup(_viewer: Viewer, _id: string, _edit: SignupCardEdit): Promise<CardEditResult> { return { ok: false, errors: [NOT_HERE] }; }
 export async function updateOnboardingPhoto(_viewer: Viewer, _id: string, _photo: string | null): Promise<CardEditResult> { return { ok: false, errors: [NOT_HERE] }; }
+export async function sendOnboardingEmail(_viewer: Viewer, _id: string, _email: string): Promise<WriteResult<{ resent: boolean }>> { return { ok: false, errors: [NOT_HERE] }; }
+export async function batchSendOnboardingEmail(_viewer: Viewer, _req: { batchId: string; email: string; signupIds: string[]; includeSent: boolean; dryRun?: boolean }): Promise<WriteResult<EmailBatchStep>> { return { ok: false, errors: [NOT_HERE] }; }
+export async function onboardingEmailPreview(_viewer: Viewer, _id: string, _email: string): Promise<EmailPreview | null> { return null; }

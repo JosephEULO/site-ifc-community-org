@@ -53,6 +53,11 @@ export interface OnboardingSignup {
   source?: CardSource | null;
   /** signup_card_edit: what the Super Admin edited on the card. Sent only while the switch is on (Super Admin only). */
   edited?: CardEdits;
+  /**
+   * admin_card_v2: when the invite (email 1) was last RECORDED as sent by the data service (null: no send recorded, even
+   * when invitedAt is set). Email status reads "Sent" only from this or Brevo's events, never from invitedAt alone.
+   */
+  inviteSentAt?: string | null;
 }
 
 /** signup_card_edit: the card's columns only the edit form writes, and when it last did (null: never edited). */
@@ -92,6 +97,16 @@ export type CardReferral = { status: 'referred'; profile: CardMember } | { statu
 export interface CardSource { source: string; campaign: string | null }
 /** What Bulk invite did: the cards sent, those that failed, and those skipped (joined, archived, or after Brevo's limit). */
 export interface BulkInviteResult { sent: string[]; failed: string[]; skipped: string[] }
+
+/** email_send_controls: why a batch skips people (counts only). */
+export interface EmailBatchSkips { unsubscribed: number; alreadySent: number; noEmail: number; notEligible: number }
+/** email_send_controls: one step of a batch send (or its dry run: toSend, and nothing sent). */
+export interface EmailBatchStep {
+  toSend?: number; done: boolean; stopped: 'daily_limit' | 'email_service' | null; remaining: number;
+  sentNow: number; failedNow: number; sent: number; failed: number; skipped: EmailBatchSkips;
+}
+/** email_send_controls: the exact email as it would go to this person, every link turned off. */
+export interface EmailPreview { subject: string; html: string; text: string }
 
 /** A joined member's public card, as the avatar needs it. */
 export interface CardMember { id: string; handle: string; displayName: string; avatar: MockStill }

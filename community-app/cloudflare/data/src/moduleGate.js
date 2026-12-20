@@ -87,7 +87,7 @@ export const SEEDED_OFF = new Set(['code_of_conduct', 'profile_required', 'bug_r
   'guided_tour', 'link_hints', 'account_hibernation', 'beta_points', 'collective_plus', 'invite_only_join', 'front_door_v2', 'email_tracking', 'admin_card_v2', 'teen_membership', 'teen_jurisdiction_rules',
   'group_production', 'group_learning', 'role_categories_v2',
   'casting_self_tapes', 'casting_open_window', 'casting_rules_sides', 'casting_fair_play', 'casting_review_room', 'audition_tracker',
-  'member_actions', 'member_themes', 'member_activity_page', 'feedback_card', 'signup_card_edit']);
+  'member_actions', 'member_themes', 'member_activity_page', 'email_send_controls', 'feedback_card', 'signup_card_edit']);
 
 /** The modules this file gates (for tests). */
 export const GATED_MODULES = Object.keys(SWITCHES);

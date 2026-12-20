@@ -927,6 +927,10 @@
       "label": "Edit sign-up cards",
       "description": "Needs Onboarding on. On, each request card in Admin › Members › Onboarding has an Edit button (only the Super Admin sees it). You can change the names, pronouns, up to three roles from the community role list, the place, the work link, why they are joining, the bio and the photo (JPEG, at most 300 KB), and correct the email. Editing never changes the card’s status and sends nothing. A card whose invite was already accepted can’t be edited: the member’s profile is theirs to edit. A new email must not belong to another card or a member; if the card was already invited, its old link stops working and Invite again sends a fresh one to the new address. Every edit is recorded in the audit log, without addresses or names. Off, the cards are exactly as before. Starts off."
     },
+    "email_send_controls": {
+      "label": "Send emails from the sign-up card",
+      "description": "Needs the Invitation card redesign on. On, the onboarding emails on a sign-up card are numbered 1 to 8, and the Super Admin can send them from the card: point at an email (or open it) for Send now or Resend, with a Preview link that opens the exact email in a new tab, and a Batch send button above the list to send one email to the picked cards or to everyone in the current filter who hasn't had it. Every send asks you to confirm first, names who gets it and how many are skipped and why, and is recorded in the audit log. Only emails that are set up can be sent (today the invite); anyone who unsubscribed is always skipped, and a batch never sends twice to the same person. Off, the card is exactly as before. Starts off."
+    },
     "email_tracking": {
       "label": "Email tracking (sign-up cards)",
       "description": "Needs Onboarding on. On, each request card in Admin › Members › Onboarding shows a row of small envelopes, one per email of the sign-up series (0 to 7, then A, B and C), coloured by what happened to it: sent, delivered, opened, clicked or bounced. Click or tap an envelope to see when it was sent, delivered and opened, and which links were clicked. Brevo reports this to the data service through a webhook; its secret token goes in the Authorization header, never in the address. Nothing is shown to members. Opens can be counted automatically by Apple Mail, so clicks are the reliable signal. Off, the row is hidden and the webhook answers 404. Starts off."
@@ -2835,7 +2839,9 @@
       "removed": "Removed.",
       "archived": "Archived.",
       "unarchived": "Back in the list.",
-      "resent": "Invite email resent to {{name}}."
+      "resent": "Invite email resent to {{name}}.",
+      "emailSent": "Email sent to {{name}}.",
+      "emailResent": "Email sent again to {{name}}."
     },
     "filters": "Filter requests",
     "filter": {
@@ -2870,6 +2876,84 @@
     "empty": "No requests match.",
     "panelLabel": "Card for {{name}}",
     "showMore_one": "Show {{count}} more",
-    "showMore_other": "Show {{count}} more"
+    "showMore_other": "Show {{count}} more",
+    "send": {
+      "tileSend": "Send email {{number}}, {{email}}, to {{name}}",
+      "tileResend": "Resend email {{number}}, {{email}}, to {{name}}",
+      "sendNow": "Send now",
+      "resend": "Resend",
+      "reason": {
+        "website": "The website sends this one when someone signs up.",
+        "not_set_up": "This email isn’t set up to send yet.",
+        "joined": "They have already joined.",
+        "archived": "The card is archived. Unarchive it first.",
+        "unsubscribed": "They unsubscribed, so no email goes to them.",
+        "no_email": "This card has no email address."
+      },
+      "preview": "Preview",
+      "previewLabel": "Preview {{email}} as this person gets it (opens in a new tab)",
+      "previewExact": "Preview the exact email (opens in a new tab)",
+      "askSend": "Send “{{email}}” to {{name}}?",
+      "askResend": "Resend “{{email}}” to {{name}}?",
+      "whySend": "{{name}} ({{address}}) gets this email now, from the Collective’s address.",
+      "whyResend": "{{name}} ({{address}}) already had this email. They get it again now, with the same join link.",
+      "yesSend": "Send it",
+      "yesResend": "Resend it",
+      "previewKicker": "Email preview",
+      "previewNote": "Exactly as it goes out, with their first name. Every link here is turned off, the unsubscribe link too.",
+      "previewLoading": "Loading the email…",
+      "previewFailed": "The preview couldn’t be loaded. Close this tab and try again from the card.",
+      "subject": "Subject",
+      "previewFrame": "Preview of {{email}}",
+      "plainText": "The plain-text version"
+    },
+    "batch": {
+      "group": "Batch send",
+      "which": "Email",
+      "byWebsite": "sent by the website",
+      "notSetUp": "not set up yet",
+      "button": "Batch send all",
+      "title": "Batch send “{{email}}”",
+      "chooseWhy": "Choose who gets it. Next you’ll see exactly how many and who is skipped; nothing is sent until you say so.",
+      "review": "Review",
+      "who": "Who gets it",
+      "whoFilter_one": "Everyone in the list as filtered now who hasn’t had it ({{count}} card)",
+      "whoFilter_other": "Everyone in the list as filtered now who hasn’t had it ({{count}} cards)",
+      "whoPicked_one": "Only the card you picked ({{count}})",
+      "whoPicked_other": "Only the cards you picked ({{count}})",
+      "includeSent": "Also send it again to people who already had it",
+      "askSend_one": "Send “{{email}}” to {{count}} person?",
+      "askSend_other": "Send “{{email}}” to {{count}} people?",
+      "nobody": "Nobody to send this to",
+      "why_one": "{{count}} email goes out, one per person, a few at a time within Brevo’s daily limit.",
+      "why_other": "{{count}} emails go out, one per person, a few at a time within Brevo’s daily limit.",
+      "whyResend_one": "{{count}} email goes out, including to anyone who already had it.",
+      "whyResend_other": "{{count}} emails go out, including to anyone who already had it.",
+      "yes_one": "Send to {{count}}",
+      "yes_other": "Send to {{count}}",
+      "count_one": "{{count}} of {{asked}} gets it.",
+      "count_other": "{{count}} of {{asked}} get it.",
+      "skip": {
+        "alreadySent_one": "{{count}} skipped: already had it",
+        "alreadySent_other": "{{count}} skipped: already had it",
+        "unsubscribed_one": "{{count}} skipped: unsubscribed",
+        "unsubscribed_other": "{{count}} skipped: unsubscribed",
+        "noEmail_one": "{{count}} skipped: no email address",
+        "noEmail_other": "{{count}} skipped: no email address",
+        "notEligible_one": "{{count}} skipped: joined, archived or removed",
+        "notEligible_other": "{{count}} skipped: joined, archived or removed"
+      },
+      "preview": "Preview it as {{name}} gets it (opens in a new tab)",
+      "sending": "Sending “{{email}}”…",
+      "finished": "“{{email}}” sent",
+      "progress": "{{sent}} of {{total}} sent.",
+      "progressLabel": "Batch progress",
+      "close": "Close",
+      "stopped": {
+        "daily_limit": "Brevo’s emails for today are used up. {{remaining}} left: run the same batch again tomorrow (nobody gets it twice).",
+        "email_service": "The email service isn’t answering. {{remaining}} left: try the batch again later (nobody gets it twice)."
+      },
+      "done": "Done. Sent: {{sent}}. Not sent: {{failed}}."
+    }
   }
 }

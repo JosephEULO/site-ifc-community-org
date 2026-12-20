@@ -927,6 +927,10 @@
       "label": "Editar tarjetas de registro",
       "description": "Necesita Onboarding activado. Activado, cada tarjeta de solicitud en Admin › Miembros › Onboarding tiene un botón Editar (solo lo ve el Super Admin). Puedes cambiar los nombres, los pronombres, hasta tres roles de la lista de roles de la comunidad, el lugar, el enlace a su trabajo, por qué se unen, la bio y la foto (JPEG, 300 KB como máximo), y corregir el correo. Editar nunca cambia el estado de la tarjeta ni envía nada. Una tarjeta cuya invitación ya se aceptó no se puede editar: el perfil es del miembro. Un correo nuevo no puede pertenecer a otra tarjeta ni a un miembro; si la tarjeta ya estaba invitada, su enlace anterior deja de funcionar e Invitar de nuevo envía uno nuevo a la nueva dirección. Cada edición queda en el registro de auditoría, sin direcciones ni nombres. Desactivado, las tarjetas quedan exactamente como antes. Empieza desactivado."
     },
+    "email_send_controls": {
+      "label": "Enviar correos desde la tarjeta de inscripción",
+      "description": "Necesita activado el rediseño de la tarjeta de invitación. Activado, los correos de bienvenida de una tarjeta de inscripción se numeran del 1 al 8 y el Super Admin puede enviarlos desde la tarjeta: al señalar un correo (o abrirlo) aparecen Enviar ahora o Reenviar, con un enlace Vista previa que abre el correo exacto en una pestaña nueva, y un botón Envío por lotes sobre la lista para enviar un correo a las tarjetas elegidas o a todas las del filtro actual que aún no lo recibieron. Cada envío pide confirmación, dice quién lo recibe y cuántos se omiten y por qué, y queda en el registro de auditoría. Solo se pueden enviar los correos ya preparados (hoy, la invitación); quien se dio de baja siempre se omite y un lote nunca envía dos veces a la misma persona. Desactivado, la tarjeta queda exactamente como antes. Empieza desactivado."
+    },
     "email_tracking": {
       "label": "Seguimiento de correos (tarjetas de registro)",
       "description": "Necesita Onboarding activado. Activado, cada tarjeta de solicitud en Admin › Miembros › Onboarding muestra una fila de sobres pequeños, uno por cada correo de la serie de registro (del 0 al 7, luego A, B y C), con un color según lo que pasó: enviado, entregado, abierto, con clic o rebotado. Haz clic o toca un sobre para ver cuándo se envió, se entregó y se abrió, y qué enlaces se pulsaron. Brevo lo informa al servicio de datos mediante un webhook; su token secreto va en el encabezado Authorization, nunca en la dirección. Los miembros no ven nada. Apple Mail puede contar aperturas automáticamente, así que los clics son la señal fiable. Desactivado, la fila se oculta y el webhook responde 404. Empieza desactivado."
@@ -2835,7 +2839,9 @@
       "removed": "Eliminada.",
       "archived": "Archivada.",
       "unarchived": "De vuelta en la lista.",
-      "resent": "Correo de invitación reenviado a {{name}}."
+      "resent": "Correo de invitación reenviado a {{name}}.",
+      "emailSent": "Correo enviado a {{name}}.",
+      "emailResent": "Correo enviado de nuevo a {{name}}."
     },
     "filters": "Filtrar solicitudes",
     "filter": {
@@ -2870,6 +2876,84 @@
     "empty": "Ninguna solicitud coincide.",
     "panelLabel": "Tarjeta de {{name}}",
     "showMore_one": "Mostrar {{count}} más",
-    "showMore_other": "Mostrar {{count}} más"
+    "showMore_other": "Mostrar {{count}} más",
+    "send": {
+      "tileSend": "Enviar el correo {{number}}, {{email}}, a {{name}}",
+      "tileResend": "Reenviar el correo {{number}}, {{email}}, a {{name}}",
+      "sendNow": "Enviar ahora",
+      "resend": "Reenviar",
+      "reason": {
+        "website": "El sitio web envía este cuando alguien se inscribe.",
+        "not_set_up": "Este correo aún no está listo para enviarse.",
+        "joined": "Ya se unió.",
+        "archived": "La tarjeta está archivada. Desarchívala primero.",
+        "unsubscribed": "Se dio de baja, así que no le llega ningún correo.",
+        "no_email": "Esta tarjeta no tiene dirección de correo."
+      },
+      "preview": "Vista previa",
+      "previewLabel": "Vista previa de {{email}} tal como le llega a esta persona (se abre en una pestaña nueva)",
+      "previewExact": "Ver el correo exacto (se abre en una pestaña nueva)",
+      "askSend": "¿Enviar “{{email}}” a {{name}}?",
+      "askResend": "¿Reenviar “{{email}}” a {{name}}?",
+      "whySend": "{{name}} ({{address}}) recibe este correo ahora, desde la dirección del Collective.",
+      "whyResend": "{{name}} ({{address}}) ya recibió este correo. Lo recibe de nuevo ahora, con el mismo enlace para unirse.",
+      "yesSend": "Enviarlo",
+      "yesResend": "Reenviarlo",
+      "previewKicker": "Vista previa del correo",
+      "previewNote": "Tal como se envía, con su nombre. Todos los enlaces están desactivados, también el de darse de baja.",
+      "previewLoading": "Cargando el correo…",
+      "previewFailed": "No se pudo cargar la vista previa. Cierra esta pestaña e inténtalo de nuevo desde la tarjeta.",
+      "subject": "Asunto",
+      "previewFrame": "Vista previa de {{email}}",
+      "plainText": "La versión en texto sin formato"
+    },
+    "batch": {
+      "group": "Envío en lote",
+      "which": "Correo",
+      "byWebsite": "lo envía el sitio web",
+      "notSetUp": "aún no está listo",
+      "button": "Enviar a todos en lote",
+      "title": "Envío en lote de “{{email}}”",
+      "chooseWhy": "Elige quién lo recibe. Después verás exactamente cuántos y a quién se omite; no se envía nada hasta que lo confirmes.",
+      "review": "Revisar",
+      "who": "Quién lo recibe",
+      "whoFilter_one": "Todos los de la lista con el filtro actual que no lo han recibido ({{count}} tarjeta)",
+      "whoFilter_other": "Todos los de la lista con el filtro actual que no lo han recibido ({{count}} tarjetas)",
+      "whoPicked_one": "Solo la tarjeta que elegiste ({{count}})",
+      "whoPicked_other": "Solo las tarjetas que elegiste ({{count}})",
+      "includeSent": "Enviarlo también de nuevo a quienes ya lo recibieron",
+      "askSend_one": "¿Enviar “{{email}}” a {{count}} persona?",
+      "askSend_other": "¿Enviar “{{email}}” a {{count}} personas?",
+      "nobody": "No hay a quién enviarlo",
+      "why_one": "Sale {{count}} correo, uno por persona, de pocos en pocos dentro del límite diario de Brevo.",
+      "why_other": "Salen {{count}} correos, uno por persona, de pocos en pocos dentro del límite diario de Brevo.",
+      "whyResend_one": "Sale {{count}} correo, también a quien ya lo recibió.",
+      "whyResend_other": "Salen {{count}} correos, también a quienes ya lo recibieron.",
+      "yes_one": "Enviar a {{count}}",
+      "yes_other": "Enviar a {{count}}",
+      "count_one": "{{count}} de {{asked}} lo recibe.",
+      "count_other": "{{count}} de {{asked}} lo reciben.",
+      "skip": {
+        "alreadySent_one": "{{count}} omitida: ya lo recibió",
+        "alreadySent_other": "{{count}} omitidas: ya lo recibieron",
+        "unsubscribed_one": "{{count}} omitida: se dio de baja",
+        "unsubscribed_other": "{{count}} omitidas: se dieron de baja",
+        "noEmail_one": "{{count}} omitida: sin dirección de correo",
+        "noEmail_other": "{{count}} omitidas: sin dirección de correo",
+        "notEligible_one": "{{count}} omitida: ya se unió, archivada o eliminada",
+        "notEligible_other": "{{count}} omitidas: ya se unieron, archivadas o eliminadas"
+      },
+      "preview": "Ver cómo le llega a {{name}} (se abre en una pestaña nueva)",
+      "sending": "Enviando “{{email}}”…",
+      "finished": "“{{email}}” enviado",
+      "progress": "{{sent}} de {{total}} enviados.",
+      "progressLabel": "Progreso del lote",
+      "close": "Cerrar",
+      "stopped": {
+        "daily_limit": "Se agotaron los correos de Brevo por hoy. Quedan {{remaining}}: vuelve a ejecutar el mismo lote mañana (nadie lo recibe dos veces).",
+        "email_service": "El servicio de correo no responde. Quedan {{remaining}}: intenta el lote más tarde (nadie lo recibe dos veces)."
+      },
+      "done": "Listo. Enviados: {{sent}}. Sin enviar: {{failed}}."
+    }
   }
 }

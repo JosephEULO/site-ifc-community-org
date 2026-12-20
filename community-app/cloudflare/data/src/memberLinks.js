@@ -93,6 +93,8 @@ export const MEMBER_LINKS = {
   'discount_code_uses.profile_id': 'delete',
   'discount_codes.created_by': 'null',
   'email_outbox.profile_id': 'delete',
+  // EMAILSEND-001: the Super Admin who ran a batch; the batch's ids and outcomes stay for its own idempotency.
+  'email_send_batch_items.created_by': 'null',
   'email_settings.updated_by': 'null',
   'engagement_settings.profile_id': 'delete',
   'event_checkin_codes.created_by': 'null',

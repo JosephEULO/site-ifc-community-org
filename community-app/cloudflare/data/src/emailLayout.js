@@ -29,6 +29,20 @@ export const BRAND = {
 const SANS = "Inter,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 const SERIF = "'Cormorant Garamond',Georgia,'Times New Roman',serif";
 
+/**
+ * The organisation's legal status, under its name in every community email's footer (owner, Dec 20, 2026), word for word as the
+ * website's own footer says it. Static text, on whatever switch. Never "tax-deductible":
+ * that is not true until the IRS decides. The es/fr/pt lines await a native speaker's review.
+ */
+export const ORG_NAME = 'Indie Film Collective';
+export const NONPROFIT_LINE = Object.freeze({
+  en: 'Incorporated nonprofit · Federal 501(c)(3) recognition pending',
+  es: 'Organización sin fines de lucro constituida · Reconocimiento federal 501(c)(3) pendiente',
+  fr: 'Association à but non lucratif constituée · Reconnaissance fédérale 501(c)(3) en attente',
+  pt: 'Organização sem fins lucrativos constituída · Reconhecimento federal 501(c)(3) pendente',
+});
+export const nonprofitLine = (lang) => NONPROFIT_LINE[langOf(lang)] ?? NONPROFIT_LINE.en;
+
 /** The founder's sign-off, until the Super Admin changes it (email_settings). */
 export const DEFAULT_SIGNATURE = Object.freeze({ name: 'Joseph Eulo', title: 'Founder, Indie Film Collective' });
 
@@ -318,7 +332,8 @@ export function brandedEmail(input) {
     `<p style="margin:0 0 8px;font-family:${SANS};font-size:13px;line-height:1.6;color:${BRAND.muted}">${esc(w.human)}</p>`,
     why ? `<p style="margin:0 0 8px;font-family:${SANS};font-size:12px;line-height:1.6;color:${BRAND.muted}">${esc(why)}</p>` : '',
     footerLinks ? `<p style="margin:0 0 8px;font-family:${SANS};font-size:12px;line-height:1.6">${footerLinks}</p>` : '',
-    `<p style="margin:0;font-family:${SANS};font-size:12px;color:${BRAND.muted}">${esc(host)}</p>`,
+    `<p style="margin:0;font-family:${SANS};font-size:12px;line-height:1.6;color:${BRAND.muted}">${esc(ORG_NAME)}<br>${esc(nonprofitLine(lang))}</p>`,
+    `<p style="margin:8px 0 0;font-family:${SANS};font-size:12px;color:${BRAND.muted}">${esc(host)}</p>`,
     '</td></tr>',
     '</table></td></tr></table></body></html>',
   ].join('');
@@ -356,6 +371,7 @@ export function brandedEmail(input) {
     why,
     unsubscribeUrl && !noLinks ? `${w.textUnsubscribe} ${unsubscribeUrl}` : '',
     noLinks ? '' : `${unsubscribeUrl ? w.textSettings : w.textSettingsRequired} ${settingsUrl}`,
+    `${ORG_NAME}\n${nonprofitLine(lang)}`,
     host,
   ].filter(Boolean).join('\n\n');
   return { subject, html, text };

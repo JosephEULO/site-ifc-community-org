@@ -126,3 +126,38 @@ export async function cardExtrasV2(env, rows) {
     sourceOf(row) { return cleanSource(row.signup_source, row.signup_campaign); },
   };
 }
+
+/**
+ * Email 1 (the invite) as RECORDED, not assumed (owner, Dec 20, 2026: cards said "Sent" for emails that never went out).
+ * A card's invited_at alone is not proof: cards brought over from the old site can carry one with no email behind it.
+ * An invite counts as sent only when the data service wrote it down at the moment Brevo (or the fallback) took it:
+ *   * audit_log onboarding.invite, onboarding.invite_again, onboarding.resend, onboarding.email_send and
+ *     onboarding.email_resend, whose target is the card (each is written in the same batch as the send, after it went out);
+ *   * audit_log onboarding.bulk_invite, whose detail.ids lists the cards it sent;
+ *   * email_send_batch_items rows with outcome 'sent' (migration 0072; read only once that table exists).
+ * Answers a Map of card id to the latest recorded send time (ISO). Ids and times only; nothing is logged.
+ */
+export const INVITE_SEND_ACTIONS = ['onboarding.invite', 'onboarding.invite_again', 'onboarding.resend', 'onboarding.email_send', 'onboarding.email_resend'];
+export async function inviteSendsFor(env, ids) {
+  const out = new Map();
+  const want = [...new Set(ids.filter(Boolean))];
+  if (!want.length) return out;
+  const keep = (id, at) => { if (id && at && (!out.has(id) || at > out.get(id))) out.set(id, at); };
+  const list = JSON.stringify(want);
+  const { results: one } = await env.DB.prepare(`select target_id as id, max(coalesce(at, created_at)) as at from audit_log
+    where action in (select value from json_each(?1)) and target_id in (select value from json_each(?2)) group by target_id`)
+    .bind(JSON.stringify(INVITE_SEND_ACTIONS), list).all();
+  for (const r of one) keep(r.id, r.at);
+  const { results: bulk } = await env.DB.prepare(`select j.value as id, max(coalesce(a.at, a.created_at)) as at
+    from audit_log a, json_each(a.detail, '$.ids') j
+    where a.action = 'onboarding.bulk_invite' and json_type(a.detail, '$.ids') = 'array' and j.value in (select value from json_each(?1))
+    group by j.value`).bind(list).all();
+  for (const r of bulk) keep(r.id, r.at);
+  const hasBatch = (await env.DB.prepare("select count(*) as n from sqlite_master where type = 'table' and name = 'email_send_batch_items'").first())?.n > 0;
+  if (hasBatch) {
+    const { results: batch } = await env.DB.prepare(`select signup_id as id, max(coalesce(finished_at, created_at)) as at from email_send_batch_items
+      where outcome = 'sent' and series = '1' and signup_id in (select value from json_each(?1)) group by signup_id`).bind(list).all();
+    for (const r of batch) keep(r.id, r.at);
+  }
+  return out;
+}

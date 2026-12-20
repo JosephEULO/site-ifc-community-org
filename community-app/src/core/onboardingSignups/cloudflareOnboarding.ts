@@ -7,7 +7,7 @@
 import { call, completeHandoff, dataUrl, sessionToken, viewAsHeaders } from '../api/cloudflareClient';
 import type * as Mock from './mockOnboarding';
 import { still, type PictureJson } from '../api/supabaseApi';
-import type { BulkInviteResult, CardSource, Consent, InvitePreview, OnboardingSignup, PolicyRead, SignupStatus, WhyJoining } from './types';
+import type { BulkInviteResult, CardSource, EmailBatchStep, EmailPreview, Consent, InvitePreview, OnboardingSignup, PolicyRead, SignupStatus, WhyJoining } from './types';
 
 interface Row {
   id: string; email: string; first_name: string; last_name: string; role: string; role_other: string | null; country: string;
@@ -27,6 +27,7 @@ interface Row {
   source?: CardSource | null;
   /** Sent only while signup_card_edit is on. */
   edited?: { role_2: string | null; role_3: string | null; place_label: string | null; edited_at: string | null; bio: string | null; pronouns: string | null };
+  invite_sent_at?: string | null;
 }
 /** The same shaping as supabaseOnboarding.ts's toSignup (the data service also sends columns the screens never see). */
 const toSignup = (r: Row): OnboardingSignup => ({
@@ -47,6 +48,7 @@ const toSignup = (r: Row): OnboardingSignup => ({
   ...('source' in r ? { source: r.source ?? null } : {}),
   ...(r.edited ? { edited: { role2: r.edited.role_2 ?? null, role3: r.edited.role_3 ?? null, placeLabel: r.edited.place_label ?? null,
     editedAt: r.edited.edited_at ?? null, bio: r.edited.bio ?? null, pronouns: r.edited.pronouns ?? null } } : {}),
+  ...('invite_sent_at' in r ? { inviteSentAt: r.invite_sent_at ?? null } : {}),
 });
 
 export const resetDemoOnboarding: typeof Mock.resetDemoOnboarding = () => { /* nothing to reset on the live site */ };
@@ -154,4 +156,27 @@ export const updateOnboardingPhoto: typeof Mock.updateOnboardingPhoto = async (_
   const r = await call('/admin/onboarding/edit-photo', { body: { signupId: id, photo } });
   if (r.ok) return { ok: true, value: null };
   return { ok: false, errors: words(r, 'The photo couldn’t be saved.'), ...(r.error.code ? { code: r.error.code } : {}) };
+};
+
+/** email_send_controls: send (or resend) one onboarding email from the card (POST /admin/onboarding/email/send). */
+export const sendOnboardingEmail: typeof Mock.sendOnboardingEmail = async (_claimed, id, email) => {
+  const r = await call<{ resent?: boolean }>('/admin/onboarding/email/send', { body: { signupId: id, email } });
+  return r.ok ? { ok: true, value: { resent: r.value?.resent === true } } : { ok: false, errors: words(r, 'The email couldn’t be sent. Try again in a few minutes.') };
+};
+
+/** email_send_controls: one step of a batch (POST /admin/onboarding/email/batch); dryRun only counts. */
+export const batchSendOnboardingEmail: typeof Mock.batchSendOnboardingEmail = async (_claimed, req) => {
+  const r = await call<Partial<EmailBatchStep>>('/admin/onboarding/email/batch', { body: req });
+  if (!r.ok) return { ok: false, errors: words(r, 'The batch couldn’t be sent. Try again in a few minutes.') };
+  const v = r.value ?? {};
+  const skipped = { unsubscribed: 0, alreadySent: 0, noEmail: 0, notEligible: 0, ...(v.skipped ?? {}) };
+  return { ok: true, value: { toSend: v.toSend, done: v.done ?? req.dryRun === true, stopped: v.stopped ?? null, remaining: v.remaining ?? 0,
+    sentNow: v.sentNow ?? 0, failedNow: v.failedNow ?? 0, sent: v.sent ?? 0, failed: v.failed ?? 0, skipped } };
+};
+
+/** email_send_controls: the exact email for this person, links turned off (GET /admin/onboarding/email/preview). */
+export const onboardingEmailPreview: typeof Mock.onboardingEmailPreview = async (_claimed, id, email) => {
+  const r = await call<Partial<EmailPreview>>(`/admin/onboarding/email/preview?signupId=${encodeURIComponent(id)}&email=${encodeURIComponent(email)}`);
+  if (!r.ok || typeof r.value?.html !== 'string') return null;
+  return { subject: String(r.value.subject ?? ''), html: r.value.html, text: String(r.value.text ?? '') };
 };

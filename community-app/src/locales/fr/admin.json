@@ -927,6 +927,10 @@
       "label": "Modifier les fiches d’inscription",
       "description": "Nécessite Onboarding activé. Activé, chaque fiche de demande dans Admin › Membres › Onboarding a un bouton Modifier (seul le Super Admin le voit). Vous pouvez changer les noms, les pronoms, jusqu’à trois rôles de la liste des rôles de la communauté, le lieu, le lien vers son travail, pourquoi la personne nous rejoint, la bio et la photo (JPEG, 300 Ko au maximum), et corriger l’e-mail. Modifier ne change jamais le statut de la fiche et n’envoie rien. Une fiche dont l’invitation a déjà été acceptée ne peut pas être modifiée : le profil appartient au membre. Un nouvel e-mail ne doit appartenir ni à une autre fiche ni à un membre ; si la fiche était déjà invitée, son ancien lien ne fonctionne plus et Inviter à nouveau en envoie un nouveau à la nouvelle adresse. Chaque modification est inscrite au journal d’audit, sans adresses ni noms. Désactivé, les fiches restent exactement comme avant. Désactivé au départ."
     },
+    "email_send_controls": {
+      "label": "Envoyer des e-mails depuis la fiche d’inscription",
+      "description": "Nécessite la refonte de la fiche d’invitation. Activé, les e-mails d’accueil d’une fiche d’inscription sont numérotés de 1 à 8 et le Super Admin peut les envoyer depuis la fiche : en pointant un e-mail (ou en l’ouvrant) apparaissent Envoyer maintenant ou Renvoyer, avec un lien Aperçu qui ouvre l’e-mail exact dans un nouvel onglet, et un bouton Envoi groupé au-dessus de la liste pour envoyer un e-mail aux fiches choisies ou à toutes celles du filtre actuel qui ne l’ont pas encore reçu. Chaque envoi demande une confirmation, indique qui le reçoit et combien sont ignorés et pourquoi, et figure dans le journal d’audit. Seuls les e-mails prêts peuvent être envoyés (aujourd’hui, l’invitation) ; les personnes désabonnées sont toujours ignorées et un lot n’envoie jamais deux fois à la même personne. Désactivé, la fiche reste exactement comme avant. Désactivé au départ."
+    },
     "email_tracking": {
       "label": "Suivi des e-mails (cartes d’inscription)",
       "description": "Nécessite Onboarding activé. Activé, chaque carte de demande dans Admin › Membres › Onboarding affiche une rangée de petites enveloppes, une par e-mail de la série d’inscription (0 à 7, puis A, B et C), colorée selon ce qui lui est arrivé : envoyé, délivré, ouvert, cliqué ou rejeté. Cliquez ou touchez une enveloppe pour voir quand il a été envoyé, délivré et ouvert, et quels liens ont été cliqués. Brevo transmet ces informations au service de données par un webhook ; son jeton secret va dans l’en-tête Authorization, jamais dans l’adresse. Les membres ne voient rien. Apple Mail peut compter les ouvertures automatiquement, les clics sont donc le signal fiable. Désactivé, la rangée est masquée et le webhook répond 404. Désactivé au départ."
@@ -2835,7 +2839,9 @@
       "removed": "Supprimée.",
       "archived": "Archivée.",
       "unarchived": "De retour dans la liste.",
-      "resent": "E-mail d’invitation renvoyé à {{name}}."
+      "resent": "E-mail d’invitation renvoyé à {{name}}.",
+      "emailSent": "E-mail envoyé à {{name}}.",
+      "emailResent": "E-mail renvoyé à {{name}}."
     },
     "filters": "Filtrer les demandes",
     "filter": {
@@ -2870,6 +2876,84 @@
     "empty": "Aucune demande ne correspond.",
     "panelLabel": "Carte de {{name}}",
     "showMore_one": "Afficher {{count}} de plus",
-    "showMore_other": "Afficher {{count}} de plus"
+    "showMore_other": "Afficher {{count}} de plus",
+    "send": {
+      "tileSend": "Envoyer l’e-mail {{number}}, {{email}}, à {{name}}",
+      "tileResend": "Renvoyer l’e-mail {{number}}, {{email}}, à {{name}}",
+      "sendNow": "Envoyer maintenant",
+      "resend": "Renvoyer",
+      "reason": {
+        "website": "Le site web envoie celui-ci quand quelqu’un s’inscrit.",
+        "not_set_up": "Cet e-mail n’est pas encore prêt à être envoyé.",
+        "joined": "Cette personne a déjà rejoint.",
+        "archived": "La carte est archivée. Désarchivez-la d’abord.",
+        "unsubscribed": "Cette personne s’est désabonnée, aucun e-mail ne lui est envoyé.",
+        "no_email": "Cette carte n’a pas d’adresse e-mail."
+      },
+      "preview": "Aperçu",
+      "previewLabel": "Aperçu de {{email}} tel que cette personne le reçoit (s’ouvre dans un nouvel onglet)",
+      "previewExact": "Voir l’e-mail exact (s’ouvre dans un nouvel onglet)",
+      "askSend": "Envoyer « {{email}} » à {{name}} ?",
+      "askResend": "Renvoyer « {{email}} » à {{name}} ?",
+      "whySend": "{{name}} ({{address}}) reçoit cet e-mail maintenant, depuis l’adresse du Collective.",
+      "whyResend": "{{name}} ({{address}}) a déjà reçu cet e-mail. Cette personne le reçoit de nouveau maintenant, avec le même lien d’inscription.",
+      "yesSend": "L’envoyer",
+      "yesResend": "Le renvoyer",
+      "previewKicker": "Aperçu de l’e-mail",
+      "previewNote": "Exactement tel qu’il part, avec son prénom. Tous les liens sont désactivés, y compris celui de désabonnement.",
+      "previewLoading": "Chargement de l’e-mail…",
+      "previewFailed": "L’aperçu n’a pas pu être chargé. Fermez cet onglet et réessayez depuis la carte.",
+      "subject": "Objet",
+      "previewFrame": "Aperçu de {{email}}",
+      "plainText": "La version texte brut"
+    },
+    "batch": {
+      "group": "Envoi groupé",
+      "which": "E-mail",
+      "byWebsite": "envoyé par le site web",
+      "notSetUp": "pas encore prêt",
+      "button": "Tout envoyer en lot",
+      "title": "Envoi groupé de « {{email}} »",
+      "chooseWhy": "Choisissez qui le reçoit. Vous verrez ensuite exactement combien et qui est ignoré ; rien n’est envoyé avant votre accord.",
+      "review": "Vérifier",
+      "who": "Qui le reçoit",
+      "whoFilter_one": "Toutes les personnes de la liste filtrée qui ne l’ont pas reçu ({{count}} carte)",
+      "whoFilter_other": "Toutes les personnes de la liste filtrée qui ne l’ont pas reçu ({{count}} cartes)",
+      "whoPicked_one": "Seulement la carte choisie ({{count}})",
+      "whoPicked_other": "Seulement les cartes choisies ({{count}})",
+      "includeSent": "Le renvoyer aussi aux personnes qui l’ont déjà reçu",
+      "askSend_one": "Envoyer « {{email}} » à {{count}} personne ?",
+      "askSend_other": "Envoyer « {{email}} » à {{count}} personnes ?",
+      "nobody": "Personne à qui l’envoyer",
+      "why_one": "{{count}} e-mail part, un par personne, quelques-uns à la fois dans la limite quotidienne de Brevo.",
+      "why_other": "{{count}} e-mails partent, un par personne, quelques-uns à la fois dans la limite quotidienne de Brevo.",
+      "whyResend_one": "{{count}} e-mail part, y compris à qui l’a déjà reçu.",
+      "whyResend_other": "{{count}} e-mails partent, y compris à celles et ceux qui l’ont déjà reçu.",
+      "yes_one": "Envoyer à {{count}}",
+      "yes_other": "Envoyer à {{count}}",
+      "count_one": "{{count}} sur {{asked}} le reçoit.",
+      "count_other": "{{count}} sur {{asked}} le reçoivent.",
+      "skip": {
+        "alreadySent_one": "{{count}} ignorée : l’a déjà reçu",
+        "alreadySent_other": "{{count}} ignorées : l’ont déjà reçu",
+        "unsubscribed_one": "{{count}} ignorée : désabonnée",
+        "unsubscribed_other": "{{count}} ignorées : désabonnées",
+        "noEmail_one": "{{count}} ignorée : pas d’adresse e-mail",
+        "noEmail_other": "{{count}} ignorées : pas d’adresse e-mail",
+        "notEligible_one": "{{count}} ignorée : déjà membre, archivée ou supprimée",
+        "notEligible_other": "{{count}} ignorées : déjà membres, archivées ou supprimées"
+      },
+      "preview": "Voir comment {{name}} le reçoit (s’ouvre dans un nouvel onglet)",
+      "sending": "Envoi de « {{email}} »…",
+      "finished": "« {{email}} » envoyé",
+      "progress": "{{sent}} sur {{total}} envoyés.",
+      "progressLabel": "Avancement du lot",
+      "close": "Fermer",
+      "stopped": {
+        "daily_limit": "Les e-mails Brevo du jour sont épuisés. Il en reste {{remaining}} : relancez le même lot demain (personne ne le reçoit deux fois).",
+        "email_service": "Le service d’e-mail ne répond pas. Il en reste {{remaining}} : réessayez le lot plus tard (personne ne le reçoit deux fois)."
+      },
+      "done": "Terminé. Envoyés : {{sent}}. Non envoyés : {{failed}}."
+    }
   }
 }

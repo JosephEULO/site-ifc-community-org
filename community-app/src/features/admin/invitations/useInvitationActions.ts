@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useState, useSyncExternalStore } from 'react';
 import { useViewer } from '@/core/auth/useViewer';
-import { archiveOnboardingSignup, onboardingInviteLink, removeOnboardingSignup, resendOnboardingEmail, sendOnboardingInvite, type OnboardingSignup, type SeriesEmail } from '@/core/onboardingSignups';
+import { archiveOnboardingSignup, onboardingInviteLink, removeOnboardingSignup, resendOnboardingEmail, sendOnboardingEmail, sendOnboardingInvite, type OnboardingSignup, type SeriesEmail } from '@/core/onboardingSignups';
 
 /** This site's address for the join link. The claude.ai preview has no web address of its own, so it shows staging's. */
 export const siteOrigin = () => (/^https?:\/\//.test(window.location.origin) && !/claude(usercontent)?\.(ai|com)$/.test(window.location.hostname) ? window.location.origin : 'https://ifc-staging.pages.dev');
@@ -19,7 +19,7 @@ export function useSending(id: string) {
   return useSyncExternalStore(subscribe, () => sending.has(id), () => false);
 }
 
-export type Done = 'invited' | 'copied' | 'removed' | 'archived' | 'unarchived' | 'resent' | null;
+export type Done = 'invited' | 'copied' | 'removed' | 'archived' | 'unarchived' | 'resent' | 'emailSent' | 'emailResent' | null;
 
 /**
  * admin_card_v2: Invite, Invite again, Copy invite link, Remove, Archive and Resend for one card, through the same server
@@ -58,6 +58,13 @@ export function useInvitationActions(c: OnboardingSignup) {
     remove: () => run(() => removeOnboardingSignup(viewer, c.id), 'removed'),
     archive: (archived: boolean) => run(() => archiveOnboardingSignup(viewer, c.id, archived), archived ? 'archived' : 'unarchived'),
     resend: (email: SeriesEmail) => run(() => resendOnboardingEmail(viewer, c.id, email), 'resent', true, true),
+    /** email_send_controls: Send now or Resend from the email's tile (POST /admin/onboarding/email/send, audited). */
+    sendEmail: async (email: SeriesEmail) => {
+      let resent = false;
+      const ok = await run(async () => { const r = await sendOnboardingEmail(viewer, c.id, email); if (r.ok) resent = r.value.resent; return r; }, null, true, true);
+      if (ok) setDone(resent ? 'emailResent' : 'emailSent');
+      return ok;
+    },
   };
 }
 export type InvitationActions = ReturnType<typeof useInvitationActions>;
