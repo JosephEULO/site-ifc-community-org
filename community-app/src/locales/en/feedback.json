@@ -175,6 +175,7 @@
     "sentWith": "Sent with it",
     "sentPage": "Page",
     "sentEmail": "Sign-in email",
+    "sentEmailSuperAdmin": "Email visible to Super Admin",
     "sentErrors": "Recent browser errors",
     "sentNoErrors": "None",
     "sentShot": "Screenshot"

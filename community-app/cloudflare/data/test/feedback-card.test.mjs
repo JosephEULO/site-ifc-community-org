@@ -23,14 +23,16 @@ async function person(role = 'member', worker = w) {
 const send = (who, body, worker = w) => worker.call('/feedback/send', { method: 'POST', token: who?.token, body });
 const switchTo = (on, worker = w) => worker.db.prepare("update community_modules set enabled = ?1 where id = 'feedback_card'").bind(on ? 1 : 0).run();
 const shot = (who, extra = {}) => ({ path: `${who.id}/cardshot0001.webp`, mime: 'image/png', size: 200_000, name: 'screen.png', ...extra });
+const teamSize = async () => (await w.db.prepare("select count(*) as n from profiles where platform_role in ('moderator', 'super_admin') and deleted_at is null and trashed_at is null and is_ai = 0").first()).n;
 const context = async (kind, id) => w.db.prepare('select * from feedback_card_context where kind = ?1 and item_id = ?2').bind(kind, id).first();
 
-let ann; let ben; let mod;
+let ann; let ben; let mod; let boss;
 before(async () => {
   w = await startWorker();
   ann = await person();
   ben = await person();
   mod = await person('moderator');
+  boss = await person('super_admin');
 });
 after(async () => { await w?.mf.dispose(); });
 
@@ -70,7 +72,7 @@ test('a bug goes to bug_reports with the page, the screenshot and the team email
   assert.deepEqual({ ...row }, { reporter_id: ann.id, what_happened: 'The Save button does nothing.', where_seen: '/settings', status: 'new' });
   assert.equal((await w.db.prepare('select count(*) as n from bug_report_screenshots where bug_id = ?1').bind(r.body.id).first()).n, 1);
   assert.equal((await w.db.prepare("select count(*) as n from feedback_files where item_kind = 'bug' and item_id = ?1").bind(r.body.id).first()).n, 1);
-  assert.equal((await w.db.prepare("select count(*) as n from email_outbox where template = 'bug_report'").first()).n, before + 1);
+  assert.equal((await w.db.prepare("select count(*) as n from email_outbox where template = 'bug_report'").first()).n, before + (await teamSize()), 'one email to each of the team');
   const ctx = await context('bug', r.body.id);
   assert.equal(ctx.email, ann.email, 'the sign-in email, read on the server');
   assert.equal(ctx.page, '/settings', 'no query string or fragment');
@@ -97,7 +99,7 @@ test('a question opens a support chat that asks for a person, in the Support inb
   assert.deepEqual({ ...chat }, { member_id: ben.id, subject: 'How do I change my handle?', wants_person: 1, helper_paused: 1, status: 'open' });
   const msg = await w.db.prepare('select author_kind, body from support_messages where conversation_id = ?1').bind(r.body.id).first();
   assert.deepEqual({ ...msg }, { author_kind: 'member', body: 'How do I change my handle?' });
-  assert.equal((await w.db.prepare("select count(*) as n from email_outbox where template = 'support_person'").first()).n, before + 1);
+  assert.equal((await w.db.prepare("select count(*) as n from email_outbox where template = 'support_person'").first()).n, before + (await teamSize()), 'one email to each of the team');
   // The member sees it among their own chats.
   const mine = await w.call('/support/chats', { token: ben.token });
   assert.equal(mine.status, 200);
@@ -116,15 +118,23 @@ test('a screenshot that is not a PNG, JPEG or WebP, over 3 MB, or not the member
   assert.equal((await send(ann, { type: 'bug', message: 'x', screenshot: shot(ann, { size: 3 * 1024 * 1024, path: `${ann.id}/cardshot0009.png` }) })).status, 200, 'exactly 3 MB is fine');
 });
 
-test('what was sent with it: the team reads it, members do not', async () => {
-  const r = await send(ann, { type: 'question', message: 'Where are my drafts?', page: '/posts' });
+test('what was sent with it: the team reads it, members do not; the email is for the Super Admin only', async () => {
+  const r = await send(ann, { type: 'question', message: 'Where are my drafts?', page: '/posts', errors: ['TypeError: x is undefined'] });
+  // A member, even the sender, gets 403.
   assert.equal((await w.call(`/feedback/context/question/${r.body.id}`, { token: ann.token })).status, 403);
+  assert.equal((await w.call(`/feedback/context/question/${r.body.id}`, { token: ben.token })).status, 403);
+  // A moderator sees the page and the redacted errors, but not the email.
   const c = await w.call(`/feedback/context/question/${r.body.id}`, { token: mod.token });
   assert.equal(c.status, 200);
   assert.equal(c.body.page, '/posts');
-  assert.equal(c.body.email, ann.email);
-  assert.deepEqual(c.body.errors, []);
+  assert.equal(c.body.email, null);
+  assert.ok(!JSON.stringify(c.body).includes(ann.email), 'the email appears nowhere in a moderator’s answer');
+  assert.deepEqual(c.body.errors, ['TypeError: x is undefined']);
   assert.equal(c.body.screenshot, null);
+  // The Super Admin sees the sign-in email too.
+  const s = await w.call(`/feedback/context/question/${r.body.id}`, { token: boss.token });
+  assert.equal(s.status, 200);
+  assert.equal(s.body.email, ann.email);
   // Something filed another way: null.
   assert.equal((await w.call(`/feedback/context/bug/${crypto.randomUUID()}`, { token: mod.token })).body, null);
 });

@@ -10,7 +10,7 @@ import { buildViewer } from '../api/mockApi';
 import { chooseBackend } from '../api/chooseBackend';
 import { call } from '../api/cloudflareClient';
 import { uploadAdapterFor } from '../api';
-import { canModerate } from '../permissions';
+import { canModerate, isSuperAdmin } from '../permissions';
 import type { WriteResult } from '../profile/schema';
 import type { Viewer } from '../types';
 import { recentErrors, redactLine } from './recentErrors';
@@ -26,7 +26,8 @@ export const SHOT_ACCEPT = SHOT_TYPES.join(',');
 
 export interface FeedbackShot { path: string; mime: string; size: number; name: string }
 export interface FeedbackInput { type: FeedbackType; message: string; page: string; errors: string[]; screenshot: FeedbackShot | null }
-export interface FeedbackContext { page: string; email: string; errors: string[]; screenshot: { bucket: 'post-images'; path: string } | null; createdAt: string }
+/** email is null for moderators: the sign-in email is shown to the Super Admin only. */
+export interface FeedbackContext { page: string; email: string | null; errors: string[]; screenshot: { bucket: 'post-images'; path: string } | null; createdAt: string }
 
 /** Whether the card is on (a missing switch reads off: MODULES_OFF_BY_DEFAULT). */
 export const feedbackCardOn = () => adminStore.isModuleOn('feedback_card');
@@ -82,8 +83,8 @@ const mock = {
     const d = demo.find((x) => x.kind === kind && x.id === id);
     if (!d) return delay(null);
     const who = buildViewer(d.memberId).member;
-    // The preview's members have no real address; the outbox uses the same made-up one.
-    return delay({ page: d.input.page, email: who ? `${who.handle}@members.example` : '', errors: d.input.errors, screenshot: d.input.screenshot ? { bucket: 'post-images', path: d.input.screenshot.path } : null, createdAt: d.at });
+    // The preview's members have no real address; the outbox uses the same made-up one. Super Admin only, as on the server.
+    return delay({ page: d.input.page, email: !isSuperAdmin(v) ? null : who ? `${who.handle}@members.example` : '', errors: d.input.errors, screenshot: d.input.screenshot ? { bucket: 'post-images', path: d.input.screenshot.path } : null, createdAt: d.at });
   },
 };
 
@@ -95,7 +96,7 @@ const cf: Partial<typeof mock> = {
     return r.ok ? { ok: true, value: r.value } : errs(r.error);
   },
   async feedbackContext(_c, kind, id) {
-    const r = await call<{ page: string; email: string; errors: string[]; screenshot: FeedbackContext['screenshot']; created_at: string } | null>(`/feedback/context/${kind}/${encodeURIComponent(id)}`);
+    const r = await call<{ page: string; email: string | null; errors: string[]; screenshot: FeedbackContext['screenshot']; created_at: string } | null>(`/feedback/context/${kind}/${encodeURIComponent(id)}`);
     if (!r.ok || !r.value) return null;
     return { page: r.value.page, email: r.value.email, errors: r.value.errors ?? [], screenshot: r.value.screenshot, createdAt: r.value.created_at };
   },

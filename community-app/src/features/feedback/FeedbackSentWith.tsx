@@ -21,7 +21,8 @@ export function FeedbackSentWith({ kind, id }: { kind: FeedbackType; id: string 
       <summary className="cursor-pointer font-semibold uppercase tracking-[0.12em] text-muted">{t('Card.sentWith')}</summary>
       <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
         <dt className="text-muted">{t('Card.sentPage')}</dt><dd className="break-all">{data.page || '—'}</dd>
-        <dt className="text-muted">{t('Card.sentEmail')}</dt><dd className="break-all">{data.email || '—'}</dd>
+        <dt className="text-muted">{t('Card.sentEmail')}</dt>
+        <dd className="break-all">{data.email === null ? <span className="text-muted">{t('Card.sentEmailSuperAdmin')}</span> : data.email || '—'}</dd>
         <dt className="text-muted">{t('Card.sentErrors')}</dt>
         <dd>{data.errors.length ? <ul className="flex flex-col gap-0.5">{data.errors.map((e, i) => <li key={i} className="break-words font-mono">{e}</li>)}</ul> : t('Card.sentNoErrors')}</dd>
         {data.screenshot && <><dt className="text-muted">{t('Card.sentShot')}</dt><dd><AttachmentList items={[{ bucket: 'post-images', path: data.screenshot.path, name: data.screenshot.path.split('/').pop() ?? '', mime: 'image/webp', size: 0 }]} /></dd></>}

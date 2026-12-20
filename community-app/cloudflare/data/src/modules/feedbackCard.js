@@ -12,8 +12,8 @@
 //             paused), with the support_person email to the team, so it is in the Support inbox.
 // What was sent with it (the page as a path, the member's sign-in email read here from their session, never from the
 // browser, up to five recent browser errors, trimmed and redacted, and the screenshot path) is kept in
-// feedback_card_context, for moderators and the Super Admin only. Ten of each kind a day per member, counted with the forms'.
-import { member, moderator } from '../policies.js';
+// feedback_card_context, for moderators and the Super Admin only; the email itself for the Super Admin only. Ten of each kind a day per member, counted with the forms'.
+import { member, moderator, superAdminPasses } from '../policies.js';
 import { json, readJson, nowIso } from '../http.js';
 import { gateOpen } from '../modules.js';
 import { btrim, chars } from '../rules/profile.js';
@@ -160,15 +160,17 @@ async function send({ env, actor, request }) {
 /**
  * GET /feedback/context/:kind/:id (moderators and the Super Admin, feedback_card on): what was sent with a card item, or
  * null when it was filed another way. { page, email, errors, screenshot: { bucket, path } | null, created_at }.
+ * The sign-in email goes to the Super Admin only (as every other read of profiles.email): moderators get email null
+ * (review of PR #121, owner decision). A Super Admin viewing the site as another level is not the Super Admin here.
  */
-async function context({ env, params }) {
+async function context({ env, actor, params }) {
   if (!(await feedbackCardOn(env))) return off();
   if (!FEEDBACK_KINDS.includes(params.kind) || !isId(params.id)) return json(null);
   const r = await env.DB.prepare('select page, email, errors, screenshot_path, created_at from feedback_card_context where kind = ?1 and item_id = ?2').bind(params.kind, params.id).first();
   if (!r) return json(null);
   let errors = [];
   try { errors = JSON.parse(r.errors); } catch { errors = []; }
-  return json({ page: r.page, email: r.email, errors: Array.isArray(errors) ? errors : [], screenshot: r.screenshot_path ? { bucket: 'post-images', path: r.screenshot_path } : null, created_at: r.created_at });
+  return json({ page: r.page, email: superAdminPasses(actor) ? r.email : null, errors: Array.isArray(errors) ? errors : [], screenshot: r.screenshot_path ? { bucket: 'post-images', path: r.screenshot_path } : null, created_at: r.created_at });
 }
 
 /** Whether a private post image is a card screenshot (the media rules let the team read these). False before 0066. */

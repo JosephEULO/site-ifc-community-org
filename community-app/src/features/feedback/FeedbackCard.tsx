@@ -192,7 +192,7 @@ export function FeedbackCard({ initialType, onClose }: { initialType: FeedbackTy
                   </div>
                 ) : (
                   <>
-                    <button type="button" onClick={() => pickRef.current?.click()} aria-describedby={hintId} className={clsx(platformButtonClass, 'flex-nowrap px-5')}>
+                    <button type="button" onClick={() => pickRef.current?.click()} aria-describedby={hintId} className={clsx(platformButtonClass, 'px-5')}>
                       <Icon name="image" className="size-4" />{t('Card.attach')}
                     </button>
                     <p id={hintId} className="text-xs text-muted">{t('Card.attachHint')}</p>

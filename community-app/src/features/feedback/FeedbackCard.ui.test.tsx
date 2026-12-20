@@ -12,6 +12,8 @@ import { clearRecentErrors, noteError, recentErrors } from '@/core/feedback/rece
 import { resetDemoFeedback } from '@/core/feedback';
 import { useLayoutStore } from '@/core/layout';
 import { FeedbackCard } from './FeedbackCard';
+import { FeedbackSentWith } from './FeedbackSentWith';
+import { platformButtonClass, platformButtonWrapClass } from '@/design-system';
 
 globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
 const W = { timeout: 8000 };
@@ -131,6 +133,56 @@ describe('the card', () => {
     expect(sent.input.errors).toEqual(['Error: Failed at https://x.example/a']);
     expect('email' in sent.input).toBe(false);
     await waitFor(() => expect(onClose).toHaveBeenCalled(), { timeout: 4000 });
+  });
+});
+
+describe('what the team sees (Sent with it)', () => {
+  async function sendQuestionAsMember() {
+    const user = userEvent.setup();
+    renderCard('question');
+    await user.type(await screen.findByLabelText('What happened, or what would help?'), 'Where are my drafts?');
+    await user.click(screen.getByRole('button', { name: 'Send' }));
+    await screen.findByRole('status');
+    return demoFeedbackCard()[0]!;
+  }
+  function renderPanel(accountId: string, id: string) {
+    useSession.setState({ accountId });
+    render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><FeedbackSentWith kind="question" id={id} /></QueryClientProvider>);
+  }
+
+  it('a moderator sees the page but not the email, with a note that the Super Admin can', async () => {
+    const sent = await sendQuestionAsMember();
+    renderPanel('moderator', sent.id);
+    const panel = await screen.findByTestId('feedback-sent-with');
+    expect(panel).toHaveTextContent('Email visible to Super Admin');
+    expect(panel).not.toHaveTextContent('@members.example');
+  });
+
+  it('the Super Admin sees the sign-in email', async () => {
+    const sent = await sendQuestionAsMember();
+    renderPanel('admin', sent.id);
+    const panel = await screen.findByTestId('feedback-sent-with');
+    expect(panel).toHaveTextContent('@members.example');
+    expect(panel).not.toHaveTextContent('Email visible to Super Admin');
+  });
+
+  it('a member sees nothing', async () => {
+    const sent = await sendQuestionAsMember();
+    renderPanel('member', sent.id);
+    await new Promise((r) => setTimeout(r, 50));
+    expect(screen.queryByTestId('feedback-sent-with')).not.toBeInTheDocument();
+  });
+});
+
+describe('the sign-in page buttons are unchanged by sharing their style', () => {
+  it('Continue with… wraps as before; the passkey button does not', async () => {
+    // The class lists the sign-in page had before platformButtonClass was shared (review of PR #121).
+    expect(platformButtonWrapClass).toBe('flex flex-wrap items-center justify-center gap-2 border border-line bg-surface-2 px-4 py-3 text-sm transition hover:border-tungsten disabled:opacity-60');
+    expect(platformButtonClass).toBe('flex items-center justify-center gap-2 border border-line bg-surface-2 px-4 py-3 text-sm transition hover:border-tungsten disabled:opacity-60');
+    adminStore.replaceModules({});
+    renderAt('/sign-in', 'visitor');
+    const google = await screen.findByRole('button', { name: /Continue with Google/ }, W);
+    expect(google.className).toBe(platformButtonWrapClass);
   });
 });
 

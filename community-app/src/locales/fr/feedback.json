@@ -176,6 +176,7 @@
     "sentWith": "Envoyé avec",
     "sentPage": "Page",
     "sentEmail": "E-mail de connexion",
+    "sentEmailSuperAdmin": "E-mail visible par le Super Admin",
     "sentErrors": "Erreurs récentes du navigateur",
     "sentNoErrors": "Aucune",
     "sentShot": "Capture"

@@ -26,7 +26,9 @@ const variants: Record<Variant, string> = {
  * border that turns gold on hover. Shared so other choices of the same weight (the Send Feedback card's Bug / Idea /
  * Question) look the same. A chosen tile adds platformButtonSelectedClass.
  */
-export const platformButtonClass = 'flex flex-wrap items-center justify-center gap-2 border border-line bg-surface-2 px-4 py-3 text-sm transition hover:border-tungsten disabled:opacity-60';
+export const platformButtonClass = 'flex items-center justify-center gap-2 border border-line bg-surface-2 px-4 py-3 text-sm transition hover:border-tungsten disabled:opacity-60';
+/** The same tile whose label may wrap (the "Continue with …" buttons, which can carry a "Coming soon" tag). */
+export const platformButtonWrapClass = 'flex flex-wrap items-center justify-center gap-2 border border-line bg-surface-2 px-4 py-3 text-sm transition hover:border-tungsten disabled:opacity-60';
 /** The chosen platform tile: a gold border and gold text (with aria-checked and a second marker, never colour alone). */
 export const platformButtonSelectedClass = 'border-tungsten text-tungsten bg-tungsten-soft';
 
