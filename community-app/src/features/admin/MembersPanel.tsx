@@ -21,6 +21,8 @@ import { longDate, tierLabel } from './adminFormat';
 import { Trans, useT } from '@/core/i18n';
 import { getMemberActionsBoard, memberActionsOn } from '@/core/memberActions';
 import { MemberActionsMenu, MemberStatusPill } from './members/MemberActionsMenu';
+import { canOpenMemberActivity, memberActivityPageOn, memberActivityPath } from '@/core/memberActivity';
+import { canModerate, isSuperAdmin } from '@/core/permissions';
 
 /** An added member's email invite: where it stands, and Resend or Cancel while it's open. */
 function InviteLine({ invite, name }: { invite: MemberInviteRow; name: string }) {
@@ -143,6 +145,7 @@ function AddMemberDialog({ onClose }: { onClose: () => void }) {
 /** Members: everyone in the Collective, with their tier, and a way to add people. */
 export function MembersPanel() {
   const { t } = useT('admin');
+  const { t: tActivity } = useT('memberActivity');
   const { viewer, account } = useViewer();
   const version = useSession((s) => s.storeVersion);
   const { data } = useQuery({ queryKey: ['members-all', account.id, version], queryFn: () => listAllMembers(viewer), placeholderData: keepPreviousData });
@@ -155,6 +158,9 @@ export function MembersPanel() {
   const actionsOn = memberActionsOn() && viewer.member?.platformRole === 'super_admin';
   const { data: board } = useQuery({ queryKey: ['member-actions', account.id, version], queryFn: () => getMemberActionsBoard(viewer), enabled: actionsOn });
   const statusOf = (id: string) => (actionsOn ? board?.statuses[id] : undefined);
+  // A member's activity page (switch member_activity_page): the Super Admin sees all of it, a moderator the Moderation filter.
+  const activityOn = memberActivityPageOn() && canModerate(viewer);
+  const activityFilter = isSuperAdmin(viewer) ? undefined : 'moderation';
   return (
     <section aria-labelledby="members-h" className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -190,6 +196,11 @@ export function MembersPanel() {
                   </button>
                 )}
                 {m.platformRole !== 'super_admin' && !statusOf(m.id) && <MoveToTrash kind="member" id={m.id} label={m.displayName} />}
+                {activityOn && canOpenMemberActivity(viewer, m) && (
+                  <Link to={memberActivityPath(m.id, activityFilter)} data-testid="member-activity-link"
+                    aria-label={tActivity('activityLinkLabel', { name: m.displayName })}
+                    className="text-xs font-medium text-tungsten underline-offset-2 hover:underline">{tActivity('activityLink')}</Link>
+                )}
                 {actionsOn && <MemberActionsMenu member={m} status={statusOf(m.id)} />}
               </div>
             );

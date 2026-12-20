@@ -13,6 +13,8 @@ import { inputClass } from '@/features/admin/AdminDialog';
 import { RichText } from '@/features/richtext';
 import { ChatReports } from '@/features/collab/ChatReports';
 import { ProjectReports } from './ProjectReports';
+import { canOpenMemberActivity, memberActivityPageOn, memberActivityPath } from '@/core/memberActivity';
+import { isSuperAdmin } from '@/core/permissions';
 
 /**
  * The moderation queue (milestone 3). Community moderators and Super Admins see every open report;
@@ -57,6 +59,10 @@ function QueueItem({ item }: { item: ModerationItem }) {
   const queryClient = useQueryClient();
   const bump = useSession((s) => s.bumpStore);
   const { t } = useT('moderation');
+  const { t: tActivity } = useT('memberActivity');
+  // The member's activity page (switch member_activity_page): a moderator opens its Moderation filter, and gets no link
+  // next to a staff account (a moderator or the Super Admin), whose record only the Super Admin may open.
+  const activity = memberActivityPageOn() && canOpenMemberActivity(viewer, item.author);
   const noteId = useId();
   const [note, setNote] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -87,7 +93,9 @@ function QueueItem({ item }: { item: ModerationItem }) {
       <div className="flex items-start gap-3">
         <Avatar member={item.author} size="sm" to={memberHref(item.author)} />
         <div className="min-w-0 flex-1">
-          <p className="text-sm"><Link to={`/members/${item.author.handle}`} className="font-medium hover:underline">{item.author.displayName}</Link> <span className="text-xs text-muted">· {timeAgo(item.createdAt)}</span></p>
+          <p className="text-sm"><Link to={`/members/${item.author.handle}`} className="font-medium hover:underline">{item.author.displayName}</Link> <span className="text-xs text-muted">· {timeAgo(item.createdAt)}</span>
+            {activity && <> <span className="text-xs text-muted">·</span> <Link to={memberActivityPath(item.author.id, isSuperAdmin(viewer) ? undefined : 'moderation')} data-testid="member-activity-link"
+              aria-label={tActivity('activityLinkLabel', { name: item.author.displayName })} className="text-xs text-tungsten hover:underline">{tActivity('activityLink')}</Link></>}</p>
           <RoleLine roles={item.author.roles} size="sm" />
           {item.body ? <RichText text={item.body} size="sm" embeds={false} className="mt-2 border-s-2 border-line ps-3 text-text/90" /> : null}
           {item.hasMedia && <p className="mt-1 text-xs text-muted">{t('QueueItem.hasMedia')}</p>}
