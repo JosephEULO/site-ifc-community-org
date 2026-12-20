@@ -49,6 +49,9 @@ import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { moduleOn } from '../modules.js';
 import { runEmailRetention, emailTrackingOn } from './emailTracking.js';
+import { fillWording, liveWording, LINK_DAYS } from './emailWording.js';
+import { emailInsightsOn, recordSentCopy, runSentCopyRetention } from './emailInsights.js';
+import { runEmailDigest } from './emailDigest.js';
 import { demoOn } from '../profiles.js';
 import { btrim, chars } from '../rules/profile.js';
 import { serviceModuleReady } from './services.js';
@@ -69,7 +72,7 @@ import { runListingArchive } from './listings.js';
 import { runChapterRoles } from './chapterRoles.js';
 import { runChapterMeetups } from './chapterMeetups.js';
 import { moduleAccessFor } from './projects.js';
-import { brandedEmail, emailTemplateV2On, emailSignature, layoutWords, emailButton, DEFAULT_SIGNATURE } from '../emailLayout.js';
+import { brandedEmail, emailTemplateV2On, emailSignature, layoutWords, emailButton, DEFAULT_SIGNATURE, ORG_NAME, nonprofitLine } from '../emailLayout.js';
 import { sendTransactionalEmail, fallbackReady, senderOrder, primaryOf, providerReady, brevoKey, senderOf, updatesSenderOf, ACCOUNT_SENDER_NAME, storedMessageId, RESEND_ID_PREFIX, CLOUDFLARE_ID_PREFIX } from '../email.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
@@ -1915,28 +1918,34 @@ export function inviteLink(appOrigin, token) {
  */
 export function renderInviteEmail(firstName, link, opts = {}) {
   const name = left(String(firstName ?? '').trim(), 60);
-  const hi = name ? `Hi ${name},` : 'Hi,';
-  const body = 'Thanks for signing up. Your spot in the Indie Film Collective is ready: actors, artists and filmmakers sharing work, crewing up and making films together.';
-  const small = 'The link works for 30 days. It fills in the join form with what you told us; you sign in with a code we email you, or with Google. If this wasn’t you, ignore this email.';
+  // email_send_controls' wording editor (EMAILSEND-002): the latest APPROVED words, placeholders filled, when there are any
+  // (emailWording.js liveWording); otherwise the built-in words below, exactly as before. Either way the words are plain
+  // text: the layout escapes them, and the join link, signature and footer are never part of them.
+  const wd = opts.wording ? fillWording(opts.wording, { firstName: name, linkDays: LINK_DAYS }) : null;
+  const hi = wd ? wd.blocks.greeting : (name ? `Hi ${name},` : 'Hi,');
+  const body = wd ? wd.blocks.body : 'Thanks for signing up. Your spot in the Indie Film Collective is ready: actors, artists and filmmakers sharing work, crewing up and making films together.';
+  const small = wd ? wd.blocks.small : 'The link works for 30 days. It fills in the join form with what you told us; you sign in with a code we email you, or with Google. If this wasn’t you, ignore this email.';
+  const subject = wd ? wd.subject : 'You’re invited to the Indie Film Collective';
   // The branded layout (email_template_v2): the same words, with the logo band, a heading and the footer.
   if (opts.v2) {
-    const subject = 'You’re invited to the Indie Film Collective';
-    return brandedEmail({ lang: 'en', siteUrl: opts.siteUrl, subject, heading: 'Your spot is *ready*', preheader: body,
-      blocks: [{ p: hi }, { p: body }, { button: { href: link, label: 'Come join us' } }, { small }],
+    return brandedEmail({ lang: 'en', siteUrl: opts.siteUrl, subject, heading: wd ? wd.blocks.heading : 'Your spot is *ready*', preheader: body,
+      blocks: [{ p: hi }, { p: body }, { button: { href: link, label: wd ? wd.blocks.button : 'Come join us' } }, { small }],
       signature: opts.signature ?? DEFAULT_SIGNATURE, footer: { note: 'You’re getting this because you signed up on the Indie Film Collective’s site.', settingsUrl: `${trimSlash(opts.siteUrl ?? '')}/settings` } });
   }
   const url = escapeAll(link);
+  const lines = (t) => escapeAll(t).replace(/\n/g, '<br>');
   const html = [
     '<!doctype html><html lang="en"><body style="margin:0;padding:24px;background:#f6f4ef;font-family:Georgia,serif;color:#1d1b18">',
     '<div style="max-width:600px;margin:0 auto;background:#ffffff;padding:32px;border-radius:8px">',
-    `<p style="font-size:16px;line-height:1.6;margin:0 0 12px">${escapeAll(hi)}</p>`,
-    `<p style="font-size:16px;line-height:1.6;margin:0 0 20px">${escapeAll(body)}</p>`,
-    `<p style="margin:0 0 24px"><a href="${url}" style="display:inline-block;background:#1d1b18;color:#ffffff;font-family:Arial,sans-serif;font-size:15px;text-decoration:none;padding:12px 20px;border-radius:6px">Join the Collective</a></p>`,
-    `<p style="font-family:Arial,sans-serif;font-size:12px;line-height:1.5;color:#6b665c">${escapeAll(small)}</p>`,
+    `<p style="font-size:16px;line-height:1.6;margin:0 0 12px">${lines(hi)}</p>`,
+    `<p style="font-size:16px;line-height:1.6;margin:0 0 20px">${lines(body)}</p>`,
+    `<p style="margin:0 0 24px"><a href="${url}" style="display:inline-block;background:#1d1b18;color:#ffffff;font-family:Arial,sans-serif;font-size:15px;text-decoration:none;padding:12px 20px;border-radius:6px">${escapeAll(wd ? wd.blocks.button : 'Join the Collective')}</a></p>`,
+    `<p style="font-family:Arial,sans-serif;font-size:12px;line-height:1.5;color:#6b665c">${lines(small)}</p>`,
+    `<p style="font-family:Arial,sans-serif;font-size:12px;line-height:1.5;color:#6b665c;margin:16px 0 0">${escapeAll(ORG_NAME)}<br>${escapeAll(nonprofitLine('en'))}</p>`,
     '</div></body></html>',
   ].join('');
-  const text = `${hi}\n\n${body}\n\nJoin here: ${link}\n\n${small}`;
-  return { subject: 'You’re invited to the Indie Film Collective', html, text };
+  const text = `${hi}\n\n${body}\n\nJoin here: ${link}\n\n${small}\n\n--\n${ORG_NAME}\n${nonprofitLine('en')}`;
+  return { subject, html, text };
 }
 
 class Refusal extends Error { constructor(message, status = 400) { super(message); this.status = status; } }
@@ -1991,7 +2000,8 @@ function cardForScreens(row) {
   if (!row) return null;
   // photo_key, bio and pronouns are copied whatever front_door_v2 (PHOTO-001); only the Admin list shows them, while it is
   // on, and the photo's storage key never leaves the data service.
-  const { admin_card_v2_, archived_at, signup_source, signup_campaign, send_claimed_at, photo_key, bio, pronouns, ...rest } = row;
+  const { admin_card_v2_, archived_at, signup_source, signup_campaign, send_claimed_at, photo_key, bio, pronouns,
+    role_2, role_3, place_label, website_email, edited_at, ...rest } = row;
   const out = publicCard(signupRow(rest));
   return admin_card_v2_ === 1 ? { ...out, archived_at: archived_at ?? null } : out;
 }
@@ -2000,7 +2010,9 @@ function cardForScreens(row) {
 export async function inviteSettings(env) {
   const room = await brevoRoom(env);
   const v2 = await emailTemplateV2On(env);
-  return { room, v2, signature: v2 ? await emailSignature(env) : null, tracking: await emailTrackingOn(env) };
+  // wording: the invite's latest approved words (email_send_controls' wording editor), or null for the built-in ones.
+  // insights: email_insights (EMAILSEND-003) keeps a copy of each invite sent (emailInsights.js recordSentCopy).
+  return { room, v2, signature: v2 ? await emailSignature(env) : null, tracking: await emailTrackingOn(env), wording: await liveWording(env, '1'), insights: await emailInsightsOn(env) };
 }
 
 /** Review M2: one card's send slot, every SEND_SLOT_MS at most, claimed before an email goes out. */
@@ -2062,7 +2074,7 @@ async function sendInvite(env, actor, signupId, fresh, { audit, detail, s, brevo
   const cfg = brevoConfig(env);
   if (!cfg && !fallbackReady(env)) return { status: 503, body: { error: 'Brevo isn’t connected yet (its keys go in the data service’s settings in the Cloudflare dashboard). Copy the invite link and send it yourself for now.' } };
   // An invite the person asked for: transactional, so a fallback may take it when Brevo can't (src/email.js).
-  const invite = renderInviteEmail(String(l.firstName ?? ''), url, { v2: s.v2, siteUrl: siteUrl(env), signature: s.signature });
+  const invite = renderInviteEmail(String(l.firstName ?? ''), url, { v2: s.v2, siteUrl: siteUrl(env), signature: s.signature, wording: s.wording });
   const sent = await sendTransactionalEmail(env, { kind: 'onboarding-invite', to: { email: l.email, name: String(l.firstName ?? '') || null },
     // email_tracking: the invite is email 1 of the onboarding series; its tag lets Brevo's webhook say what happened to it.
     subject: invite.subject, html: invite.html, text: invite.text, tags: ['newsletter-confirm', ...(s.tracking ? ['series-1'] : [])] }, { skipBrevo: !cfg || brevoFull });
@@ -2081,11 +2093,15 @@ async function sendInvite(env, actor, signupId, fresh, { audit, detail, s, brevo
   ]);
   if (!marked.meta.changes) return { status: 500, body: { error: 'The email went out, but the card couldn’t be marked invited.' } };
   if (sent.provider === 'brevo') s.room -= 1;
+  // email_insights: what this invite said (the wording version and the first name; never the link or a token), best effort.
+  if (s.insights) await recordSentCopy(env, { signupId, series: '1', email: l.email, wording: s.wording, firstName: l.firstName, v2: s.v2, messageId: sent.messageId, sentAt: now });
   if (!answerCard) return { status: 200, body: { ok: true } };
   // B1: the card as the screens may see it, never its token (L1: nor admin_card_v2's columns while it is off).
   const row = await env.DB.prepare(`select *, ((select enabled from community_modules where id = 'admin_card_v2')
     * (select enabled from community_modules where id = 'onboarding')) as admin_card_v2_ from onboarding_signups where id = ?1`).bind(signupId).first();
-  return { status: 200, body: { ok: true, signup: cardForScreens(row) } };
+  // admin_card_v2: the invite just went out and was recorded, so the card can say so (onboardingShared.js inviteSendsFor).
+  const card = cardForScreens(row);
+  return { status: 200, body: { ok: true, signup: row?.admin_card_v2_ === 1 ? { ...card, invite_sent_at: now } : card } };
 }
 
 /**
@@ -2254,7 +2270,7 @@ export const JOBS = {
   // email-retention: emailTracking.js runEmailRetention, email events older than 12 months go (switch email_tracking).
   // signup-photos: frontDoorV2.js runSignupPhotoCleanup, the website sign-up photos left in MEDIA's signup/ folder (no card,
   // or claimed over 30 days ago) go (switch front_door_v2; does nothing while it is off).
-  '0 9 * * *': ['daily-upkeep', 'listing-archive', 'chapter-roles', 'chapter-meetups', 'builder-participation', 'account-hibernation', 'email-retention', 'signup-photos'],
+  '0 9 * * *': ['daily-upkeep', 'listing-archive', 'chapter-roles', 'chapter-meetups', 'builder-participation', 'account-hibernation', 'email-retention', 'signup-photos', 'email-digest'],
   '37 7 * * *': ['backup-dispatch'],
 };
 /** DAILY_UPKEEP: 'on' (or 'cloudflare', the scheduler's word) runs the daily job from its cron; anything else is off. */
@@ -2266,7 +2282,15 @@ const RUNNERS = {
   'send-newsletter': (env) => runNewsletter(env),
   'community-guide': (env) => runGuideJobs(env),
   'daily-upkeep': (env, at) => runDaily(env, at),
-  'email-retention': (env, at) => runEmailRetention(env, at),
+  // email_insights' sent copies also go after 12 months, whatever the switches (counts only in the log).
+  'email-retention': async (env, at) => {
+    const r = await runEmailRetention(env, at);
+    const copies = await runSentCopyRetention(env, at);
+    if (copies) console.log(`email-sent-copy-retention ${JSON.stringify({ deleted: copies })}`);
+    return r;
+  },
+  // email_insights: the Super Admins' daily digest (EMAILSEND-003); skips while off or when nothing was sent.
+  'email-digest': (env, at) => runEmailDigest(env, at, { siteUrl: siteUrl(env) }),
   // The front-site copies, then any card with an invite code not yet counted for its inviter (invite_request_credit).
   'front-site-signups': async (env) => { const r = await syncFrontSiteSignups(env); await recordPendingInviteRequests(env).catch((e) => console.error('invite requests:', e?.message ?? e)); return r; },
   'listing-archive': (env, at) => runListingArchive(env, at),

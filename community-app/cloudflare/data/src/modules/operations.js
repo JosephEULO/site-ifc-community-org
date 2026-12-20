@@ -22,6 +22,7 @@ import { forgetEngagementStatements } from './engagement.js';
 import { forgetChapterStatements } from './chapters.js';
 import { forgetCrewStatements } from './crews.js';
 import { emailEventsExist, forgetEmailEventsStatement } from './emailTracking.js';
+import { forgetAccountCopiesStatements, sentCopiesExist } from './emailInsights.js';
 import { json, readJson, nowIso, HttpError } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { sha256Hex } from '../actor.js';
@@ -183,6 +184,8 @@ export async function eraseStatements(env, target) {
     env.DB.prepare('delete from email_events where email in (select lower(email) from onboarding_signups where profile_id = ?1)').bind(target),
     forgetEmailEventsStatement(env, p.email),
   ] : [];
+  // email_insights: the copies of emails sent to the account's and its cards' addresses (once migration 0074 ran).
+  if (await sentCopiesExist(env)) mail.push(...forgetAccountCopiesStatements(env, target, p.email));
   return [
     // Credits on other people's projects keep the member's name as plain text (owner, 2026-12-19), with nothing that
     // points at the account; the rows that did point at it go with the sweep below.

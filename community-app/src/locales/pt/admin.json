@@ -907,6 +907,10 @@
       "label": "Sugerir um recurso",
       "description": "Um botão Sugerir um recurso no menu e em Ajuda abre o quadro de ideias: membros publicam uma ideia (qual parte da comunidade, o quê e por quê, até cinco capturas e arquivos), veem as ideias de todos e votam nas de outros membros (não nas próprias). A equipe define o status de cada ideia (Nova, Em análise, Planejada, Em construção, Feita, Não planejada) ou a marca como duplicada ou spam na página Feedback, cada mudança no registro de auditoria; o autor é avisado quando ela é planejada e quando sai. Desligado: o quadro e o botão ficam ocultos. Começa desligado."
     },
+    "feedback_card": {
+      "label": "Cartão Enviar feedback",
+      "description": "Um único cartão Enviar feedback para um Bug, uma Ideia ou uma Pergunta, aberto em Ajuda, Relatar um bug, Sugerir um recurso e no menu, com o tipo já escolhido. Membros escrevem o que aconteceu ou o que ajudaria (até 2.000 caracteres) e podem anexar uma captura (PNG, JPEG ou WebP, até 3 MB). Bugs chegam em Relatórios de bugs, ideias no quadro de ideias e perguntas na caixa de Suporte como um chat que pede uma pessoa, assim a equipe vê cada um onde vê hoje. Enviado junto, só para a equipe: a página, o e-mail de login do membro e alguns erros recentes do navegador (tokens e endereços ocultos). Desligado: os formulários e botões ficam exatamente como estão. Começa desligado."
+    },
     "beta_builder_scorecard": {
       "label": "Pontos Beta Builder",
       "description": "Membros ganham pontos Beta Builder só por feedback que a equipe analisou: um relato de bug confirmado (10; +15 se o impede; +5 pelo relato original, duplicados não valem; +3 quando a equipe marca passos ou captura úteis), uma ideia que a equipe planeja (10) e lança (+20), e +1 por voto de outros membros numa ideia analisada (no máximo 10 por ideia). Até 50 pontos por dia. Cada ponto é um registro que pode ser revertido; mudar uma análise retira seus pontos. Níveis: Beta Tester (25), Beta Builder (100), Founding Builder (250), cada um com selo e vantagens; Beta Builder e Founding Builder também ganham tempo de assinatura grátis, que aguarda sua aprovação em Admin, Beta Builders, e nunca altera o faturamento sozinho. Membros veem seu placar em Configurações e podem sair da lista pública Top Builders. Você vê os pontos de todos, ajusta com um motivo e aprova ou recusa o tempo grátis; tudo fica no registro de auditoria. Começa desligado."
@@ -918,6 +922,14 @@
     "admin_card_v2": {
       "label": "Novo cartão de convite",
       "description": "Precisa do Onboarding ligado. Ligado, a lista de pedidos em Admin › Membros › Onboarding vira uma lista compacta: uma linha por pessoa com o status e um contador de onboarding (x de 8). Clique numa linha para abrir o cartão completo num painel lateral (no celular ele abre no lugar), com as abas Perfil, Atividade de e-mail e Acordos. O menu de três pontos acrescenta Arquivar, Reenviar um e-mail e Convidar em lote; cada ação fica no registro de auditoria, e Convidar em lote e Reenviar pedem confirmação. Cada cartão mostra quem indicou a pessoa (ou que ela veio direto) e o canal por onde chegou, quando conhecido. Cada cartão tem seu próprio link (?card=) que só o Super Admin pode abrir. Desligado, o cartão fica exatamente como antes. Começa desligado."
+    },
+    "signup_card_edit": {
+      "label": "Editar cartões de inscrição",
+      "description": "Precisa do Onboarding ligado. Ligado, cada cartão de pedido em Admin › Membros › Onboarding tem um botão Editar (só o Super Admin o vê). Você pode mudar os nomes, os pronomes, até três funções da lista de funções da comunidade, o lugar, o link do trabalho, por que a pessoa está entrando, a bio e a foto (JPEG, no máximo 300 KB), e corrigir o e-mail. Editar nunca muda o status do cartão e não envia nada. Um cartão cujo convite já foi aceito não pode ser editado: o perfil é do membro. Um e-mail novo não pode pertencer a outro cartão nem a um membro; se o cartão já tinha sido convidado, o link antigo deixa de funcionar e Convidar de novo envia um novo para o novo endereço. Cada edição fica no registro de auditoria, sem endereços nem nomes. Desligado, os cartões ficam exatamente como antes. Começa desligado."
+    },
+    "email_send_controls": {
+      "label": "Enviar e-mails pelo cartão de inscrição",
+      "description": "Precisa do redesenho do cartão de convite ativado. Ativado, os e-mails de boas-vindas de um cartão de inscrição são numerados de 1 a 8 e o Super Admin pode enviá-los pelo cartão: ao apontar para um e-mail (ou abri-lo) aparecem Enviar agora ou Reenviar, com um link Pré-visualizar que abre o e-mail exato numa nova aba, e um botão Envio em lote acima da lista para enviar um e-mail aos cartões escolhidos ou a todos do filtro atual que ainda não o receberam. Cada envio pede confirmação, diz quem o recebe e quantos são ignorados e porquê, e fica no registo de auditoria. Só se podem enviar e-mails já preparados (hoje, o convite); quem cancelou a inscrição é sempre ignorado e um lote nunca envia duas vezes à mesma pessoa. Desativado, o cartão fica exatamente como antes. Começa desativado."
     },
     "email_tracking": {
       "label": "Acompanhamento de e-mails (cartões de inscrição)",
@@ -955,9 +967,17 @@
       "label": "Hibernar contas inativas",
       "description": "Membros sem atividade por 60 dias entram em hibernação: ficam ocultos do diretório, da busca de pessoas, das páginas de perfil e do Top Builders para todos, exceto a equipe. Nada é apagado. Cada membro recebe uma notificação e um e-mail 7 dias antes, e ninguém hiberna sem esse aviso. Entrar de novo reativa a conta na hora. Moderadores e o Super Admin nunca hibernam. Admin, Hibernação mostra os totais e permite ao Super Admin isentar ou reativar um membro (registrado na auditoria). Começa desligado."
     },
+    "role_categories_v2": {
+      "label": "Mais categorias de função",
+      "description": "Acrescenta cinco categorias de função ao lado de Ator, Artista e Cineasta: Amante de cinema (Fã de cinema, Frequentador de festivais, Crítico ou resenhista, Podcaster, Anfitrião de cineclube), Patrocinador (Patrocinador, Marca parceira, Investidor), Apoiador (Doador ou mecenas, Dono de espaço ou locação, Voluntário), Indústria (Agente ou empresário, Diretor de elenco, Distribuidor, Programador de festival, Assessor de imprensa, Agente de vendas) e Aprendizado (Estudante, Professor de cinema ou educador, Mentor, Aspirante a cineasta). Os membros podem escolhê-las como qualquer uma das suas três funções, o diretório de Membros pode filtrar por elas e as funções do cartão de inscrição do site são levadas junto. Diretor de elenco é a mesma função de Cineasta, não uma segunda. Desativado: as listas de funções ficam exatamente como antes e as novas funções não podem ser escolhidas de novo; quem já escolheu uma a mantém. Começa desativado."
+    },
     "member_actions": {
       "label": "Ações sobre membros",
       "description": "Ações da Super Admin sobre um membro, em Admin, Membros: hibernar, suspender (um lembrete, uma advertência formal, uma suspensão de 7 dias, 30 na reincidência, ou uma retenção imediata até a análise) e excluir. Membros hibernados e suspensos ficam ocultos em todo o site da comunidade e os suspensos não conseguem entrar; Despertar ou Retirar traz tudo de volta. Excluir apaga o membro e tudo o que ele criou, mantendo só o nome nos créditos de projetos de outras pessoas. O Moderador de IA sempre ativo pode dar lembretes, advertências e uma retenção de 7 dias, e propõe o que for mais grave para uma pessoa confirmar. Cada sanção avisa a equipe no app e fica registrada no histórico do membro. Começa desativado."
+    },
+    "email_insights": {
+      "label": "Detalhes do rastreamento, cópias enviadas e resumo diário",
+      "description": "Precisa do rastreamento de e-mails ativado. Ativado, cada e-mail de boas-vindas de um cartão de inscrição mostra se foi entregue, aberto e clicado, com os horários, e um retorno ou uma denúncia de spam em vermelho; os detalhes avisam que o Apple Mail pode contar aberturas que a pessoa nunca fez, então os cliques são o sinal confiável. Cada e-mail enviado tem Ver cópia enviada: o que dizia quando foi enviado, desenhado de novo a partir da versão do texto e do primeiro nome, com todos os links desativados (nenhum link para entrar ou para cancelar a inscrição é guardado). Toda manhã, cada Super Admin recebe um resumo curto das últimas 24 horas (quantos foram enviados, entregues, abertos, clicados, retornaram ou foram marcados como spam), enviado só para essa pessoa; nada é enviado num dia em que nada foi enviado. Desativado, os cartões ficam exatamente como antes e nenhum resumo é enviado. Começa desativado."
     }
   },
   "spaceModules": {
@@ -2661,6 +2681,54 @@
     "talentCreatorOff": "Oferecido enquanto Níveis Collective+ está ligado.",
     "howToChange": "Para mudar quem pode usar um módulo, abra-o abaixo e escolha o nível em “Quem pode usar”."
   },
+  "CardEdit": {
+    "edit": "Editar",
+    "editCard": "Editar cartão",
+    "editLabel": "Editar o cartão de {{name}}",
+    "title": "Editar o cartão de {{name}}",
+    "description": "As mudanças são salvas só neste cartão. O status continua o mesmo e nada é enviado.",
+    "firstName": "Nome",
+    "lastName": "Sobrenome",
+    "pronouns": "Pronomes (opcional)",
+    "email": "E-mail",
+    "emailHint": "Este cartão já foi convidado. Se você mudar o e-mail, o link de convite antigo deixa de funcionar; use Convidar de novo para enviar um novo para o novo endereço.",
+    "roles": "Funções",
+    "rolePrimary": "Função principal",
+    "roleSecondary": "Segunda função (opcional)",
+    "roleThird": "Terceira função (opcional)",
+    "chooseRole": "Escolha uma função",
+    "noRole": "Nenhuma",
+    "legacyRole": "A pessoa escreveu “{{role}}” em Outra coisa. Escolha a função mais próxima da lista; as palavras dela ficam no cartão como referência.",
+    "needPrimary": "Escolha uma função principal.",
+    "roleOrder": "Escolha a segunda função antes da terceira.",
+    "duplicateRole": "Cada função só pode ser escolhida uma vez.",
+    "place": "Lugar",
+    "country": "País",
+    "chooseCountry": "Escolha um país",
+    "state": "Estado ou região (opcional)",
+    "city": "Cidade",
+    "placeLabel": "Lugar como aparece (opcional)",
+    "placeHint": "Aparece no cartão no lugar da cidade, da região e do país.",
+    "workLink": "Link do trabalho (opcional)",
+    "why": "Por que a pessoa está entrando",
+    "bio": "Bio curta (opcional)",
+    "bioCount": "{{count}} de {{max}} caracteres",
+    "photo": "Foto",
+    "photoNone": "Ainda sem foto.",
+    "photoCurrent": "Este cartão tem uma foto.",
+    "photoNew": "Nova foto escolhida: {{name}}",
+    "photoRemoved": "A foto será removida quando você salvar.",
+    "photoChoose": "Escolher uma foto nova",
+    "photoRemove": "Remover a foto",
+    "photoKeep": "Manter a foto atual",
+    "photoHint": "Só JPEG, no máximo 300 KB. A foto é privada: só os Super Admins a veem.",
+    "photoNotJpeg": "Escolha uma foto JPEG.",
+    "photoTooBig": "Essa foto tem mais de 300 KB.",
+    "save": "Salvar mudanças",
+    "saving": "Salvando…",
+    "cancel": "Cancelar",
+    "edited": "Editado em {{date}}"
+  },
   "InvitationCard": {
     "status": {
       "not_sent": "Não enviado",
@@ -2775,7 +2843,9 @@
       "removed": "Removido.",
       "archived": "Arquivado.",
       "unarchived": "De volta à lista.",
-      "resent": "E-mail de convite reenviado para {{name}}."
+      "resent": "E-mail de convite reenviado para {{name}}.",
+      "emailSent": "E-mail enviado para {{name}}.",
+      "emailResent": "E-mail enviado de novo para {{name}}."
     },
     "filters": "Filtrar pedidos",
     "filter": {
@@ -2810,6 +2880,181 @@
     "empty": "Nenhum pedido corresponde.",
     "panelLabel": "Cartão de {{name}}",
     "showMore_one": "Mostrar mais {{count}}",
-    "showMore_other": "Mostrar mais {{count}}"
+    "showMore_other": "Mostrar mais {{count}}",
+    "send": {
+      "tileSend": "Enviar o e-mail {{number}}, {{email}}, para {{name}}",
+      "tileResend": "Reenviar o e-mail {{number}}, {{email}}, para {{name}}",
+      "sendNow": "Enviar agora",
+      "resend": "Reenviar",
+      "reason": {
+        "website": "O site envia este quando alguém se inscreve.",
+        "not_set_up": "Este e-mail ainda não está pronto para envio.",
+        "joined": "A pessoa já entrou.",
+        "archived": "O cartão está arquivado. Desarquive-o primeiro.",
+        "unsubscribed": "A pessoa cancelou a inscrição, então nenhum e-mail vai para ela.",
+        "no_email": "Este cartão não tem endereço de e-mail."
+      },
+      "preview": "Prévia",
+      "previewLabel": "Prévia de {{email}} como esta pessoa recebe (abre em uma nova aba)",
+      "previewExact": "Ver o e-mail exato (abre em uma nova aba)",
+      "askSend": "Enviar “{{email}}” para {{name}}?",
+      "askResend": "Reenviar “{{email}}” para {{name}}?",
+      "whySend": "{{name}} ({{address}}) recebe este e-mail agora, do endereço do Collective.",
+      "whyResend": "{{name}} ({{address}}) já recebeu este e-mail. Recebe de novo agora, com o mesmo link para entrar.",
+      "yesSend": "Enviar",
+      "yesResend": "Reenviar",
+      "previewKicker": "Prévia do e-mail",
+      "previewNote": "Exatamente como é enviado, com o primeiro nome. Todos os links estão desativados, inclusive o de cancelar a inscrição.",
+      "previewLoading": "Carregando o e-mail…",
+      "previewFailed": "Não foi possível carregar a prévia. Feche esta aba e tente de novo pelo cartão.",
+      "subject": "Assunto",
+      "previewFrame": "Prévia de {{email}}",
+      "plainText": "A versão em texto simples"
+    },
+    "batch": {
+      "group": "Envio em lote",
+      "which": "E-mail",
+      "byWebsite": "enviado pelo site",
+      "notSetUp": "ainda não está pronto",
+      "button": "Enviar para todos em lote",
+      "title": "Envio em lote de “{{email}}”",
+      "chooseWhy": "Escolha quem recebe. Em seguida você verá exatamente quantos e quem fica de fora; nada é enviado até você confirmar.",
+      "review": "Revisar",
+      "who": "Quem recebe",
+      "whoFilter_one": "Todos na lista com o filtro atual que ainda não receberam ({{count}} cartão)",
+      "whoFilter_other": "Todos na lista com o filtro atual que ainda não receberam ({{count}} cartões)",
+      "whoPicked_one": "Só o cartão que você escolheu ({{count}})",
+      "whoPicked_other": "Só os cartões que você escolheu ({{count}})",
+      "includeSent": "Enviar de novo também para quem já recebeu",
+      "askSend_one": "Enviar “{{email}}” para {{count}} pessoa?",
+      "askSend_other": "Enviar “{{email}}” para {{count}} pessoas?",
+      "nobody": "Ninguém para receber",
+      "why_one": "Sai {{count}} e-mail, um por pessoa, poucos de cada vez dentro do limite diário do Brevo.",
+      "why_other": "Saem {{count}} e-mails, um por pessoa, poucos de cada vez dentro do limite diário do Brevo.",
+      "whyResend_one": "Sai {{count}} e-mail, inclusive para quem já recebeu.",
+      "whyResend_other": "Saem {{count}} e-mails, inclusive para quem já recebeu.",
+      "yes_one": "Enviar para {{count}}",
+      "yes_other": "Enviar para {{count}}",
+      "count_one": "{{count}} de {{asked}} recebe.",
+      "count_other": "{{count}} de {{asked}} recebem.",
+      "skip": {
+        "alreadySent_one": "{{count}} de fora: já recebeu",
+        "alreadySent_other": "{{count}} de fora: já receberam",
+        "unsubscribed_one": "{{count}} de fora: cancelou a inscrição",
+        "unsubscribed_other": "{{count}} de fora: cancelaram a inscrição",
+        "noEmail_one": "{{count}} de fora: sem endereço de e-mail",
+        "noEmail_other": "{{count}} de fora: sem endereço de e-mail",
+        "notEligible_one": "{{count}} de fora: já entrou, arquivado ou removido",
+        "notEligible_other": "{{count}} de fora: já entraram, arquivados ou removidos"
+      },
+      "preview": "Ver como {{name}} recebe (abre em uma nova aba)",
+      "sending": "Enviando “{{email}}”…",
+      "finished": "“{{email}}” enviado",
+      "progress": "{{sent}} de {{total}} enviados.",
+      "progressLabel": "Progresso do lote",
+      "close": "Fechar",
+      "stopped": {
+        "daily_limit": "Os e-mails do Brevo de hoje acabaram. Faltam {{remaining}}: rode o mesmo lote amanhã (ninguém recebe duas vezes).",
+        "email_service": "O serviço de e-mail não está respondendo. Faltam {{remaining}}: tente o lote mais tarde (ninguém recebe duas vezes)."
+      },
+      "done": "Pronto. Enviados: {{sent}}. Não enviados: {{failed}}."
+    },
+    "wording": {
+      "edit": "Editar o texto",
+      "title": "Editar o texto",
+      "intro": "Mude o assunto e o texto. Salvar cria um rascunho; nada do que é enviado muda até você aprovar.",
+      "locked": "O layout, o link do botão para entrar, a assinatura, o rodapé, o link para cancelar a inscrição e o endereço ficam como estão e não podem ser mudados aqui.",
+      "close": "Fechar o editor",
+      "loading": "Carregando o texto…",
+      "loadFailed": "Não foi possível carregar o texto. Feche esta aba e tente de novo pelo cartão.",
+      "draftWaiting": "A versão {{version}} é um rascunho aguardando sua aprovação.",
+      "reviewDraft": "Revisar e aprovar",
+      "field": {
+        "subject": "Assunto",
+        "heading": "Título",
+        "greeting": "Saudação",
+        "body": "Mensagem",
+        "button": "Texto do botão",
+        "small": "Letras miúdas"
+      },
+      "canUse": "Você pode usar:",
+      "noPlaceholders": "Sem marcadores aqui.",
+      "mustKeep": "Precisa manter:",
+      "count": "{{used}} / {{max}} caracteres",
+      "problem": {
+        "missing": "Isto não pode ficar vazio.",
+        "too_long": "Isto passa de {{max}} caracteres.",
+        "new_line": "Isto precisa caber em uma linha.",
+        "bad_characters": "Isto tem caracteres ocultos que não podem ser enviados. Digite de novo.",
+        "link": "Links não podem ir no texto. O botão já leva o link para entrar.",
+        "unknown_placeholder": "{{placeholder}} não funciona aqui.",
+        "broken_placeholder": "Um marcador está quebrado. Escreva com duas chaves de cada lado.",
+        "required_placeholder": "Mantenha {{placeholder}} aqui.",
+        "not_editable": "Esta parte não pode ser mudada."
+      },
+      "fixFirst": "Corrija as partes marcadas para salvar.",
+      "noChanges": "Nada mudou ainda.",
+      "saveNote": "Salvar cria um rascunho. Os e-mails mantêm o texto atual até você aprovar.",
+      "saveDraft": "Salvar rascunho",
+      "reviewTitle": "Confira a versão {{version}} antes de ela ser usada",
+      "reviewNote": "Antes é o que sai agora; Depois é o rascunho. Todos os links estão desativados nos dois.",
+      "before": "Antes: versão {{version}} (em uso agora)",
+      "beforeBuiltIn": "Antes: o texto original (em uso agora)",
+      "after": "Depois: rascunho, versão {{version}}",
+      "approve": "Aprovar e usar",
+      "backToEdit": "Voltar a editar",
+      "approveNote": "A partir daí, cada e-mail de convite enviado usa este texto.",
+      "approved": "A versão {{version}} foi aprovada. Cada e-mail de convite enviado a partir de agora a usa.",
+      "restored": "A versão {{version}} voltou como um novo rascunho (versão {{draft}}). Confira e aprove para usar.",
+      "restoredBuiltIn": "O texto original voltou como um novo rascunho (versão {{draft}}). Confira e aprove para usar.",
+      "history": "Todas as versões",
+      "version": "Versão {{version}}",
+      "status": {
+        "live": "Em uso",
+        "draft": "Rascunho",
+        "earlier": "Usada antes"
+      },
+      "fromBuiltIn": "cópia do texto original",
+      "fromVersion": "cópia da versão {{version}}",
+      "savedBy": "Salva por {{name}}, {{at}}",
+      "approvedBy": "Aprovada por {{name}}, {{at}}",
+      "someone": "um ex-membro",
+      "restore": "Restaurar",
+      "restoreLabel": "Restaurar a versão {{version}} como um novo rascunho",
+      "builtIn": "O texto original",
+      "builtInNote": "O texto que este e-mail tinha antes de qualquer mudança.",
+      "restoreBuiltInLabel": "Restaurar o texto original como um novo rascunho",
+      "goldHint": "Coloque uma palavra entre asteriscos, como *ready*, para mostrá-la em dourado."
+    },
+    "insights": {
+      "title": "Rastreamento",
+      "strip": "{{delivered}}, {{opened}}, {{clicked}}",
+      "yes": {
+        "delivered": "entregue",
+        "opened": "aberto",
+        "clicked": "clicado"
+      },
+      "no": {
+        "delivered": "ainda não entregue",
+        "opened": "ainda não aberto",
+        "clicked": "ainda não clicado"
+      },
+      "notYet": "Ainda não",
+      "lastOf_one": "Uma vez, {{when}}",
+      "lastOf_other": "{{count}} vezes, a última {{when}}",
+      "appleNote": "O Apple Mail pode contar um e-mail como aberto mesmo que a pessoa nunca o tenha aberto, então as aberturas podem ficar altas. Os cliques são o sinal confiável.",
+      "websiteCopy": "Este é enviado pelo site, então a cópia fica com o site.",
+      "viewCopy": "Ver cópia enviada",
+      "viewCopyLabel": "Ver a cópia enviada de {{email}} (abre em uma nova aba)",
+      "copyKicker": "Cópia enviada",
+      "copyNote": "O que este e-mail dizia quando foi enviado, com o primeiro nome. Todos os links estão desativados, inclusive o de cancelar a inscrição.",
+      "copyLoading": "Carregando a cópia enviada…",
+      "copyFailed": "Não foi possível carregar a cópia enviada. Feche esta aba e tente de novo pelo cartão.",
+      "noCopy": "Nenhuma cópia deste e-mail foi guardada. Ele foi enviado antes de as cópias enviadas serem ativadas, ou ainda não foi enviado.",
+      "whichSend": "Qual envio:",
+      "sentAt": "Enviado",
+      "wording": "Texto",
+      "copyFrame": "Cópia enviada de {{email}}"
+    }
   }
 }

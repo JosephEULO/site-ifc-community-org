@@ -907,6 +907,10 @@
       "label": "Suggest a Feature",
       "description": "A Suggest a Feature button in the menu and on Help opens the ideas board: members post an idea (which part of the community, what and why, up to five screenshots and files), see everyone’s ideas and upvote other members’ ideas (not their own). The team sets each idea’s status (New, Under review, Planned, Building, Done, Not planned) or marks it a duplicate or spam on the Feedback page, each in the Audit log; the author hears when it’s planned and when it ships. Off: the board and the button are hidden. Starts off."
     },
+    "feedback_card": {
+      "label": "Send Feedback card",
+      "description": "One Send Feedback card for a Bug, an Idea or a Question, opened from Help, Report a Bug, Suggest a Feature and the menu, with the type already chosen. Members write what happened or what would help (up to 2,000 characters) and may attach one screenshot (PNG, JPEG or WebP, up to 3 MB). Bugs land in Bug reports, ideas on the ideas board and questions in the Support inbox as a chat that asks for a person, so the team sees each where it does today. Sent with it, for the team only: the page, the member’s sign-in email and a few recent browser errors (tokens and addresses hidden). Off: the forms and buttons stay exactly as they are. Starts off."
+    },
     "beta_builder_scorecard": {
       "label": "Beta Builder points",
       "description": "Members earn Beta Builder points only for feedback the team has reviewed: a confirmed bug report (10; +15 if it blocks them; +5 for the original report, duplicates earn nothing; +3 when the team ticks helpful steps or a screenshot), an idea the team plans (10) and ships (+20), and +1 for each upvote from other members on a reviewed idea (10 at most per idea). At most 50 points a day. Every point is a ledger entry that can be reversed; changing a review takes its points back. Levels: Beta Tester (25), Beta Builder (100), Founding Builder (250), each with a badge and perks; Beta Builder and Founding Builder also earn free membership time, which waits for your approval in Admin, Beta Builders, and never changes billing by itself. Members see their scorecard in Settings and can leave the public Top Builders list. You see everyone\\'s points, adjust them with a reason, and approve or decline free time; all of it is in the Audit log. Starts off."
@@ -918,6 +922,14 @@
     "admin_card_v2": {
       "label": "Invitation card redesign",
       "description": "Needs Onboarding on. On, the request list in Admin › Members › Onboarding becomes a compact list: one row per person with their status and an onboarding counter (x of 8). Click a row to open the full card in a side panel (on a phone it opens in place), with Profile, Email activity and Agreements tabs. The three-dot menu adds Archive, Resend one email and Bulk invite; every action is recorded in the audit log, and Bulk invite and Resend ask you to confirm first. Each card shows who referred the person (or that they came directly) and the channel they came from, when known. Each card has its own link (?card=) that only the Super Admin can open. Off, the card is exactly as before. Starts off."
+    },
+    "signup_card_edit": {
+      "label": "Edit sign-up cards",
+      "description": "Needs Onboarding on. On, each request card in Admin › Members › Onboarding has an Edit button (only the Super Admin sees it). You can change the names, pronouns, up to three roles from the community role list, the place, the work link, why they are joining, the bio and the photo (JPEG, at most 300 KB), and correct the email. Editing never changes the card’s status and sends nothing. A card whose invite was already accepted can’t be edited: the member’s profile is theirs to edit. A new email must not belong to another card or a member; if the card was already invited, its old link stops working and Invite again sends a fresh one to the new address. Every edit is recorded in the audit log, without addresses or names. Off, the cards are exactly as before. Starts off."
+    },
+    "email_send_controls": {
+      "label": "Send emails from the sign-up card",
+      "description": "Needs the Invitation card redesign on. On, the onboarding emails on a sign-up card are numbered 1 to 8, and the Super Admin can send them from the card: point at an email (or open it) for Send now or Resend, with a Preview link that opens the exact email in a new tab, and a Batch send button above the list to send one email to the picked cards or to everyone in the current filter who hasn't had it. Every send asks you to confirm first, names who gets it and how many are skipped and why, and is recorded in the audit log. Only emails that are set up can be sent (today the invite); anyone who unsubscribed is always skipped, and a batch never sends twice to the same person. Off, the card is exactly as before. Starts off."
     },
     "email_tracking": {
       "label": "Email tracking (sign-up cards)",
@@ -955,9 +967,17 @@
       "label": "Hibernate inactive accounts",
       "description": "Members with no activity for 60 days are hibernated: hidden from the directory, people search, profile pages and Top Builders for everyone but staff. Nothing is deleted. Each member is told by a notification and an email 7 days before, and nobody is hibernated without that warning. Signing in again wakes the account at once. Moderators and the Super Admin are never hibernated. Admin, Hibernation shows counts and lets the Super Admin exempt or wake a member (audited). Starts off."
     },
+    "role_categories_v2": {
+      "label": "More role categories",
+      "description": "Adds five role categories next to Actor, Artist and Filmmaker: Film Lover (Film Fan, Festival-goer, Critic or Reviewer, Podcaster, Film Club Host), Sponsor (Sponsor, Brand Partner, Investor), Supporter (Donor or Patron, Venue or Location Owner, Volunteer), Industry (Agent or Manager, Casting Director, Distributor, Festival Programmer, Publicist, Sales Agent) and Learning (Student, Film Teacher or Educator, Mentor, Aspiring Filmmaker). Members can pick them as any of their three roles, the Members directory can filter by them, and the website sign-up card’s roles carry over. Casting Director is the same role as under Filmmaker, not a second one. Off: the role lists are exactly as before and the new roles can’t be newly chosen; members who already chose one keep it. Starts off."
+    },
     "member_actions": {
       "label": "Member actions",
       "description": "Super Admin actions on a member, from Admin, Members: Hibernate, Suspend (a reminder, a formal warning, a timed suspension of 7 days, 30 on a repeat, or an immediate hold pending review) and Delete. Hibernated and suspended members are hidden from the whole community site and suspended members can’t sign in; Wake or Lift brings everything back. Delete removes the member and everything they made, keeping only their name on credits on other people’s projects. The always-on AI Moderator can give reminders, warnings and a 7-day hold, and proposes anything heavier for a person to confirm. Every sanction notifies staff in the app and is logged on the member’s record. Starts off."
+    },
+    "email_insights": {
+      "label": "Email tracking details, sent copies and daily digest",
+      "description": "Needs Email tracking on. On, each onboarding email on a sign-up card shows whether it was delivered, opened and clicked, with the times, and a bounce or a spam report in red; the details say that Apple Mail can count opens the person never made, so clicks are the reliable signal. Each email that went out has View sent copy: what it said when it was sent, drawn again from its wording version and the first name, with every link turned off (no join link or unsubscribe link is ever kept). Every morning, each Super Admin gets a short digest of the last 24 hours (how many were sent, delivered, opened, clicked, bounced or marked as spam), sent to them alone; nothing goes on a day nothing was sent. Off, the cards are exactly as before and no digest goes. Starts off."
     }
   },
   "spaceModules": {
@@ -2661,6 +2681,54 @@
     "talentCreatorOff": "Offered while Collective+ levels is on.",
     "howToChange": "To change who can use a module, open it below and choose its level in “Who can use it”."
   },
+  "CardEdit": {
+    "edit": "Edit",
+    "editCard": "Edit card",
+    "editLabel": "Edit {{name}}’s card",
+    "title": "Edit {{name}}’s card",
+    "description": "Changes are saved to this card only. Its status stays the same and nothing is sent.",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "pronouns": "Pronouns (optional)",
+    "email": "Email",
+    "emailHint": "This card was already invited. If you change the email, the old invite link stops working; use Invite again to send a fresh one to the new address.",
+    "roles": "Roles",
+    "rolePrimary": "Primary role",
+    "roleSecondary": "Second role (optional)",
+    "roleThird": "Third role (optional)",
+    "chooseRole": "Choose a role",
+    "noRole": "None",
+    "legacyRole": "They wrote “{{role}}” under Something else. Choose the closest role from the list; their own words stay on the card for reference.",
+    "needPrimary": "Choose a primary role.",
+    "roleOrder": "Choose the second role before the third.",
+    "duplicateRole": "Each role can only be chosen once.",
+    "place": "Place",
+    "country": "Country",
+    "chooseCountry": "Choose a country",
+    "state": "State or region (optional)",
+    "city": "City",
+    "placeLabel": "Place as shown (optional)",
+    "placeHint": "Shown on the card in place of the city, region and country.",
+    "workLink": "Work link (optional)",
+    "why": "Why they are joining",
+    "bio": "Short bio (optional)",
+    "bioCount": "{{count}} of {{max}} characters",
+    "photo": "Photo",
+    "photoNone": "No photo yet.",
+    "photoCurrent": "This card has a photo.",
+    "photoNew": "New photo chosen: {{name}}",
+    "photoRemoved": "The photo will be removed when you save.",
+    "photoChoose": "Choose a new photo",
+    "photoRemove": "Remove photo",
+    "photoKeep": "Keep the current photo",
+    "photoHint": "JPEG only, at most 300 KB. The photo stays private: only Super Admins see it.",
+    "photoNotJpeg": "Choose a JPEG photo.",
+    "photoTooBig": "That photo is larger than 300 KB.",
+    "save": "Save changes",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "edited": "Edited {{date}}"
+  },
   "InvitationCard": {
     "status": {
       "not_sent": "Not sent",
@@ -2775,7 +2843,9 @@
       "removed": "Removed.",
       "archived": "Archived.",
       "unarchived": "Back in the list.",
-      "resent": "Invite email resent to {{name}}."
+      "resent": "Invite email resent to {{name}}.",
+      "emailSent": "Email sent to {{name}}.",
+      "emailResent": "Email sent again to {{name}}."
     },
     "filters": "Filter requests",
     "filter": {
@@ -2810,6 +2880,181 @@
     "empty": "No requests match.",
     "panelLabel": "Card for {{name}}",
     "showMore_one": "Show {{count}} more",
-    "showMore_other": "Show {{count}} more"
+    "showMore_other": "Show {{count}} more",
+    "send": {
+      "tileSend": "Send email {{number}}, {{email}}, to {{name}}",
+      "tileResend": "Resend email {{number}}, {{email}}, to {{name}}",
+      "sendNow": "Send now",
+      "resend": "Resend",
+      "reason": {
+        "website": "The website sends this one when someone signs up.",
+        "not_set_up": "This email isn’t set up to send yet.",
+        "joined": "They have already joined.",
+        "archived": "The card is archived. Unarchive it first.",
+        "unsubscribed": "They unsubscribed, so no email goes to them.",
+        "no_email": "This card has no email address."
+      },
+      "preview": "Preview",
+      "previewLabel": "Preview {{email}} as this person gets it (opens in a new tab)",
+      "previewExact": "Preview the exact email (opens in a new tab)",
+      "askSend": "Send “{{email}}” to {{name}}?",
+      "askResend": "Resend “{{email}}” to {{name}}?",
+      "whySend": "{{name}} ({{address}}) gets this email now, from the Collective’s address.",
+      "whyResend": "{{name}} ({{address}}) already had this email. They get it again now, with the same join link.",
+      "yesSend": "Send it",
+      "yesResend": "Resend it",
+      "previewKicker": "Email preview",
+      "previewNote": "Exactly as it goes out, with their first name. Every link here is turned off, the unsubscribe link too.",
+      "previewLoading": "Loading the email…",
+      "previewFailed": "The preview couldn’t be loaded. Close this tab and try again from the card.",
+      "subject": "Subject",
+      "previewFrame": "Preview of {{email}}",
+      "plainText": "The plain-text version"
+    },
+    "batch": {
+      "group": "Batch send",
+      "which": "Email",
+      "byWebsite": "sent by the website",
+      "notSetUp": "not set up yet",
+      "button": "Batch send all",
+      "title": "Batch send “{{email}}”",
+      "chooseWhy": "Choose who gets it. Next you’ll see exactly how many and who is skipped; nothing is sent until you say so.",
+      "review": "Review",
+      "who": "Who gets it",
+      "whoFilter_one": "Everyone in the list as filtered now who hasn’t had it ({{count}} card)",
+      "whoFilter_other": "Everyone in the list as filtered now who hasn’t had it ({{count}} cards)",
+      "whoPicked_one": "Only the card you picked ({{count}})",
+      "whoPicked_other": "Only the cards you picked ({{count}})",
+      "includeSent": "Also send it again to people who already had it",
+      "askSend_one": "Send “{{email}}” to {{count}} person?",
+      "askSend_other": "Send “{{email}}” to {{count}} people?",
+      "nobody": "Nobody to send this to",
+      "why_one": "{{count}} email goes out, one per person, a few at a time within Brevo’s daily limit.",
+      "why_other": "{{count}} emails go out, one per person, a few at a time within Brevo’s daily limit.",
+      "whyResend_one": "{{count}} email goes out, including to anyone who already had it.",
+      "whyResend_other": "{{count}} emails go out, including to anyone who already had it.",
+      "yes_one": "Send to {{count}}",
+      "yes_other": "Send to {{count}}",
+      "count_one": "{{count}} of {{asked}} gets it.",
+      "count_other": "{{count}} of {{asked}} get it.",
+      "skip": {
+        "alreadySent_one": "{{count}} skipped: already had it",
+        "alreadySent_other": "{{count}} skipped: already had it",
+        "unsubscribed_one": "{{count}} skipped: unsubscribed",
+        "unsubscribed_other": "{{count}} skipped: unsubscribed",
+        "noEmail_one": "{{count}} skipped: no email address",
+        "noEmail_other": "{{count}} skipped: no email address",
+        "notEligible_one": "{{count}} skipped: joined, archived or removed",
+        "notEligible_other": "{{count}} skipped: joined, archived or removed"
+      },
+      "preview": "Preview it as {{name}} gets it (opens in a new tab)",
+      "sending": "Sending “{{email}}”…",
+      "finished": "“{{email}}” sent",
+      "progress": "{{sent}} of {{total}} sent.",
+      "progressLabel": "Batch progress",
+      "close": "Close",
+      "stopped": {
+        "daily_limit": "Brevo’s emails for today are used up. {{remaining}} left: run the same batch again tomorrow (nobody gets it twice).",
+        "email_service": "The email service isn’t answering. {{remaining}} left: try the batch again later (nobody gets it twice)."
+      },
+      "done": "Done. Sent: {{sent}}. Not sent: {{failed}}."
+    },
+    "wording": {
+      "edit": "Edit wording",
+      "title": "Edit the wording",
+      "intro": "Change the subject line and the words. Saving makes a draft; nothing that is sent changes until you approve it.",
+      "locked": "The layout, the join button’s link, the signature, the footer, the unsubscribe link and the address stay as they are and can’t be changed here.",
+      "close": "Close the editor",
+      "loading": "Loading the wording…",
+      "loadFailed": "The wording couldn’t be loaded. Close this tab and try again from the card.",
+      "draftWaiting": "Version {{version}} is a draft waiting for your approval.",
+      "reviewDraft": "Review and approve",
+      "field": {
+        "subject": "Subject line",
+        "heading": "Heading",
+        "greeting": "Greeting",
+        "body": "Message",
+        "button": "Button words",
+        "small": "Small print"
+      },
+      "canUse": "You can use:",
+      "noPlaceholders": "No placeholders here.",
+      "mustKeep": "Must keep:",
+      "count": "{{used}} / {{max}} characters",
+      "problem": {
+        "missing": "This can’t be empty.",
+        "too_long": "This is longer than {{max}} characters.",
+        "new_line": "This has to fit on one line.",
+        "bad_characters": "This has hidden characters that can’t be sent. Type it again.",
+        "link": "Links can’t go in the words. The button already carries the join link.",
+        "unknown_placeholder": "{{placeholder}} doesn’t work here.",
+        "broken_placeholder": "A placeholder is broken. Write it with two curly braces on each side.",
+        "required_placeholder": "Keep {{placeholder}} here.",
+        "not_editable": "This part can’t be changed."
+      },
+      "fixFirst": "Fix the marked parts to save.",
+      "noChanges": "Nothing has changed yet.",
+      "saveNote": "Saving makes a draft. Emails keep the current words until you approve it.",
+      "saveDraft": "Save draft",
+      "reviewTitle": "Check version {{version}} before it’s used",
+      "reviewNote": "Before is what goes out now; After is the draft. Every link is turned off in both.",
+      "before": "Before: version {{version}} (in use now)",
+      "beforeBuiltIn": "Before: the original words (in use now)",
+      "after": "After: draft version {{version}}",
+      "approve": "Approve and use",
+      "backToEdit": "Back to editing",
+      "approveNote": "From then on, every invite email sent uses these words.",
+      "approved": "Version {{version}} is approved. Every invite email sent from now on uses it.",
+      "restored": "Version {{version}} is back as a new draft (version {{draft}}). Check it and approve it to use it.",
+      "restoredBuiltIn": "The original words are back as a new draft (version {{draft}}). Check them and approve them to use them.",
+      "history": "Every version",
+      "version": "Version {{version}}",
+      "status": {
+        "live": "In use",
+        "draft": "Draft",
+        "earlier": "Used before"
+      },
+      "fromBuiltIn": "copy of the original words",
+      "fromVersion": "copy of version {{version}}",
+      "savedBy": "Saved by {{name}}, {{at}}",
+      "approvedBy": "Approved by {{name}}, {{at}}",
+      "someone": "a former member",
+      "restore": "Restore",
+      "restoreLabel": "Restore version {{version}} as a new draft",
+      "builtIn": "The original words",
+      "builtInNote": "The words this email had before any edits.",
+      "restoreBuiltInLabel": "Restore the original words as a new draft",
+      "goldHint": "Put a word between asterisks, like *ready*, to show it in gold."
+    },
+    "insights": {
+      "title": "Tracking",
+      "strip": "{{delivered}}, {{opened}}, {{clicked}}",
+      "yes": {
+        "delivered": "delivered",
+        "opened": "opened",
+        "clicked": "clicked"
+      },
+      "no": {
+        "delivered": "not delivered yet",
+        "opened": "not opened yet",
+        "clicked": "not clicked yet"
+      },
+      "notYet": "Not yet",
+      "lastOf_one": "Once, {{when}}",
+      "lastOf_other": "{{count}} times, last {{when}}",
+      "appleNote": "Apple Mail can count an email as opened when the person never opened it, so opens can be too high. Clicks are the reliable signal.",
+      "websiteCopy": "The website sends this one, so its copy stays with the website.",
+      "viewCopy": "View sent copy",
+      "viewCopyLabel": "View the sent copy of {{email}} (opens in a new tab)",
+      "copyKicker": "Sent copy",
+      "copyNote": "What this email said when it went out, with their first name. Every link is turned off, the unsubscribe link too.",
+      "copyLoading": "Loading the sent copy…",
+      "copyFailed": "The sent copy couldn’t be loaded. Close this tab and try again from the card.",
+      "noCopy": "No copy was kept for this email. It went out before sent copies were switched on, or it hasn’t been sent yet.",
+      "whichSend": "Which send:",
+      "sentAt": "Sent",
+      "wording": "Words",
+      "copyFrame": "Sent copy of {{email}}"
+    }
   }
 }

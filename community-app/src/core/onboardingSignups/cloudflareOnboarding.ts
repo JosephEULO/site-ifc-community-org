@@ -7,7 +7,9 @@
 import { call, completeHandoff, dataUrl, sessionToken, viewAsHeaders } from '../api/cloudflareClient';
 import type * as Mock from './mockOnboarding';
 import { still, type PictureJson } from '../api/supabaseApi';
-import type { BulkInviteResult, CardSource, Consent, InvitePreview, OnboardingSignup, PolicyRead, SignupStatus, WhyJoining } from './types';
+import type { BulkInviteResult, CardSource, EmailBatchStep, EmailPreview, Consent, InvitePreview, OnboardingSignup, PolicyRead, SignupStatus, WhyJoining } from './types';
+import type { WordingVersion, WordingView } from './wording';
+import type { SentCopyView } from './types';
 
 interface Row {
   id: string; email: string; first_name: string; last_name: string; role: string; role_other: string | null; country: string;
@@ -25,6 +27,9 @@ interface Row {
   archived_at?: string | null;
   referral?: { status: 'referred'; profile: { id: string; handle: string; display_name: string; avatar: PictureJson | null } } | { status: 'unrecognised' } | null;
   source?: CardSource | null;
+  /** Sent only while signup_card_edit is on. */
+  edited?: { role_2: string | null; role_3: string | null; place_label: string | null; edited_at: string | null; bio: string | null; pronouns: string | null };
+  invite_sent_at?: string | null;
 }
 /** The same shaping as supabaseOnboarding.ts's toSignup (the data service also sends columns the screens never see). */
 const toSignup = (r: Row): OnboardingSignup => ({
@@ -43,6 +48,9 @@ const toSignup = (r: Row): OnboardingSignup => ({
     ? { status: 'referred' as const, profile: { id: r.referral.profile.id, handle: r.referral.profile.handle, displayName: r.referral.profile.display_name, avatar: still(r.referral.profile.avatar, r.referral.profile.display_name) } }
     : { status: 'unrecognised' as const } } : {}),
   ...('source' in r ? { source: r.source ?? null } : {}),
+  ...(r.edited ? { edited: { role2: r.edited.role_2 ?? null, role3: r.edited.role_3 ?? null, placeLabel: r.edited.place_label ?? null,
+    editedAt: r.edited.edited_at ?? null, bio: r.edited.bio ?? null, pronouns: r.edited.pronouns ?? null } } : {}),
+  ...('invite_sent_at' in r ? { inviteSentAt: r.invite_sent_at ?? null } : {}),
 });
 
 export const resetDemoOnboarding: typeof Mock.resetDemoOnboarding = () => { /* nothing to reset on the live site */ };
@@ -134,4 +142,76 @@ export const bulkInviteOnboarding: typeof Mock.bulkInviteOnboarding = async (_cl
   const r = await call<BulkInviteResult>('/admin/onboarding/bulk-invite', { body: { signupIds: ids } });
   if (r.ok && r.value) return { ok: true, value: { sent: r.value.sent ?? [], failed: r.value.failed ?? [], skipped: r.value.skipped ?? [] } };
   return { ok: false, errors: r.ok ? ['The invites couldn’t be sent.'] : words(r, 'The invites couldn’t be sent.') };
+};
+
+/** signup_card_edit: save the Super Admin's edit of a card (POST /admin/onboarding/edit). Never changes its status, sends nothing. */
+export const updateOnboardingSignup: typeof Mock.updateOnboardingSignup = async (_claimed, id, e) => {
+  const r = await call('/admin/onboarding/edit', { body: { signupId: id, card: { email: e.email, first_name: e.firstName, last_name: e.lastName,
+    pronouns: e.pronouns, roles: e.roles, country: e.country, state: e.state, city: e.city, place_label: e.placeLabel, work_link: e.workLink,
+    why_joining: e.whyJoining, bio: e.bio } } });
+  if (r.ok) return { ok: true, value: null };
+  return { ok: false, errors: words(r, 'The card couldn’t be saved.'), ...(r.error.field ? { field: r.error.field } : {}), ...(r.error.code ? { code: r.error.code } : {}) };
+};
+
+/** signup_card_edit: replace the card's photo with a JPEG (base64, at most 300 KB) or remove it (null). */
+export const updateOnboardingPhoto: typeof Mock.updateOnboardingPhoto = async (_claimed, id, photo) => {
+  const r = await call('/admin/onboarding/edit-photo', { body: { signupId: id, photo } });
+  if (r.ok) return { ok: true, value: null };
+  return { ok: false, errors: words(r, 'The photo couldn’t be saved.'), ...(r.error.code ? { code: r.error.code } : {}) };
+};
+
+/** email_send_controls: send (or resend) one onboarding email from the card (POST /admin/onboarding/email/send). */
+export const sendOnboardingEmail: typeof Mock.sendOnboardingEmail = async (_claimed, id, email) => {
+  const r = await call<{ resent?: boolean }>('/admin/onboarding/email/send', { body: { signupId: id, email } });
+  return r.ok ? { ok: true, value: { resent: r.value?.resent === true } } : { ok: false, errors: words(r, 'The email couldn’t be sent. Try again in a few minutes.') };
+};
+
+/** email_send_controls: one step of a batch (POST /admin/onboarding/email/batch); dryRun only counts. */
+export const batchSendOnboardingEmail: typeof Mock.batchSendOnboardingEmail = async (_claimed, req) => {
+  const r = await call<Partial<EmailBatchStep>>('/admin/onboarding/email/batch', { body: req });
+  if (!r.ok) return { ok: false, errors: words(r, 'The batch couldn’t be sent. Try again in a few minutes.') };
+  const v = r.value ?? {};
+  const skipped = { unsubscribed: 0, alreadySent: 0, noEmail: 0, notEligible: 0, ...(v.skipped ?? {}) };
+  return { ok: true, value: { toSend: v.toSend, done: v.done ?? req.dryRun === true, stopped: v.stopped ?? null, remaining: v.remaining ?? 0,
+    sentNow: v.sentNow ?? 0, failedNow: v.failedNow ?? 0, sent: v.sent ?? 0, failed: v.failed ?? 0, skipped } };
+};
+
+/** email_send_controls: the exact email for this person, links turned off (GET /admin/onboarding/email/preview). */
+export const onboardingEmailPreview: typeof Mock.onboardingEmailPreview = async (_claimed, id, email, version) => {
+  const v = version ? `&version=${encodeURIComponent(version)}` : '';
+  const r = await call<Partial<EmailPreview>>(`/admin/onboarding/email/preview?signupId=${encodeURIComponent(id)}&email=${encodeURIComponent(email)}${v}`);
+  if (!r.ok || typeof r.value?.html !== 'string') return null;
+  return { subject: String(r.value.subject ?? ''), html: r.value.html, text: String(r.value.text ?? ''),
+    wording: { id: r.value.wording?.id ?? null, version: Number(r.value.wording?.version ?? 0) } };
+};
+
+/** The wording editor (EMAILSEND-002): the built-in, live and draft words and every version (GET /admin/onboarding/email/wording). */
+export const onboardingEmailWording: typeof Mock.onboardingEmailWording = async (_claimed, email) => {
+  const r = await call<Partial<WordingView>>(`/admin/onboarding/email/wording?email=${encodeURIComponent(email)}`);
+  if (!r.ok || !r.value?.live || !Array.isArray(r.value.fields)) return null;
+  const v = r.value;
+  return { email, fields: v.fields ?? [], builtIn: v.builtIn ?? { subject: '', blocks: {} }, live: v.live as WordingVersion, draft: (v.draft as WordingVersion | null) ?? null, versions: v.versions ?? [] };
+};
+/** Save the words as a new DRAFT (nothing changes in sends until it is approved). */
+export const saveOnboardingEmailWording: typeof Mock.saveOnboardingEmailWording = async (_claimed, email, w) => {
+  const r = await call<{ version?: WordingVersion }>('/admin/onboarding/email/wording', { body: { email, subject: w.subject, blocks: w.blocks } });
+  return r.ok && r.value?.version ? { ok: true, value: r.value.version } : { ok: false, errors: r.ok ? ['The draft couldn’t be saved. Try again.'] : words(r, 'The draft couldn’t be saved. Try again.') };
+};
+/** "Approve and use": from now on every send of this email uses that version. */
+export const approveOnboardingEmailWording: typeof Mock.approveOnboardingEmailWording = async (_claimed, email, versionId) => {
+  const r = await call('/admin/onboarding/email/wording/approve', { body: { email, versionId } });
+  return r.ok ? { ok: true, value: null } : { ok: false, errors: words(r, 'The words couldn’t be approved. Try again.') };
+};
+/** An older version (or 'built-in') copied into a new draft. */
+export const restoreOnboardingEmailWording: typeof Mock.restoreOnboardingEmailWording = async (_claimed, email, versionId) => {
+  const r = await call<{ version?: WordingVersion }>('/admin/onboarding/email/wording/restore', { body: { email, versionId } });
+  return r.ok && r.value?.version ? { ok: true, value: r.value.version } : { ok: false, errors: r.ok ? ['That version couldn’t be restored. Try again.'] : words(r, 'That version couldn’t be restored. Try again.') };
+};
+
+/** email_insights: a card's kept copies of one email and the one asked for (GET /admin/onboarding/email/sent-copy). */
+export const onboardingSentCopy: typeof Mock.onboardingSentCopy = async (_claimed, id, email, copyId) => {
+  const c = copyId ? `&copyId=${encodeURIComponent(copyId)}` : '';
+  const r = await call<Partial<SentCopyView>>(`/admin/onboarding/email/sent-copy?signupId=${encodeURIComponent(id)}&email=${encodeURIComponent(email)}${c}`);
+  if (!r.ok || !Array.isArray(r.value?.copies)) return null;
+  return { copies: r.value.copies, copy: r.value.copy ?? null };
 };

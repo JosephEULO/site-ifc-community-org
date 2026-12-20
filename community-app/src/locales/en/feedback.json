@@ -127,5 +127,57 @@
     },
     "clear": "Clear the mark",
     "helpful": "Helpful steps or screenshot (+3 Beta Builder points)"
+  },
+  "Card": {
+    "title": "Send Feedback",
+    "subtitle": "A bug, an idea or a question. It goes straight to the team.",
+    "closeLabel": "Close",
+    "typeLabel": "What kind of feedback",
+    "types": {
+      "bug": "Bug",
+      "idea": "Idea",
+      "question": "Question"
+    },
+    "messageLabel": "What happened, or what would help?",
+    "placeholder": {
+      "bug": "What happened, and what did you expect instead?",
+      "idea": "What would you like, and what would it help you do?",
+      "question": "What would you like to know?"
+    },
+    "count": "{{count}} / {{max}}",
+    "attach": "Attach Screenshot",
+    "attachHint": "Or drop or paste one. PNG, JPEG or WebP, up to 3 MB.",
+    "thumbAlt": "Your screenshot",
+    "remove": "Remove",
+    "removeLabel": "Remove {{name}}",
+    "shotProblem": {
+      "type": "Attach a PNG, JPEG or WebP image.",
+      "size": "Screenshots can be up to 3 MB."
+    },
+    "uploadFailed": "The screenshot couldn’t be uploaded: {{error}}",
+    "privacy": "Sent with it: the page you’re on, your sign-in email and any recent errors in your browser, so we can get back to you.",
+    "cancel": "Cancel",
+    "send": "Send",
+    "sending": "Sending…",
+    "thanksTitle": "Thanks — it’s with the team",
+    "thanksBody": {
+      "bug": "We’ll look into it and let you know when it’s fixed.",
+      "idea": "It’s on the ideas board, where others can upvote it.",
+      "question": "Someone from the team will answer in your support chats."
+    },
+    "close": "Close",
+    "open": "Send Feedback",
+    "reportBug": "Report a bug",
+    "shareIdea": "Share an idea",
+    "askQuestion": "Ask a question",
+    "bugIntro": "Tell the team what went wrong. You can attach a screenshot.",
+    "ideaIntro": "Have an idea for the community? Share it with the team.",
+    "sentWith": "Sent with it",
+    "sentPage": "Page",
+    "sentEmail": "Sign-in email",
+    "sentEmailSuperAdmin": "Email visible to Super Admin",
+    "sentErrors": "Recent browser errors",
+    "sentNoErrors": "None",
+    "sentShot": "Screenshot"
   }
 }

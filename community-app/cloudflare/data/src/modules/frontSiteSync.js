@@ -11,6 +11,7 @@ import { moduleOn } from '../modules.js';
 import { cleanReferralCode } from './inviteFrontSignup.js';
 import { alertJoinRequests } from './inviteOnlyJoin.js';
 import { cardExtras } from './frontDoorV2.js';
+import { bridgeRoleLabels } from '../roleCategoriesV2.js';
 
 const WHY = ['find_collaborators', 'cast_or_crew', 'learn_and_grow', 'get_work_seen', 'find_paid_work', 'come_to_events'];
 const EMAIL = /^[a-z0-9._%+'-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/;
@@ -72,8 +73,8 @@ export function frontRead(db) {
 export async function syncFrontSiteSignups(env) {
   if (!env.FRONT_DB) return { status: 503, body: { error: 'No front-site database bound here.' } };
   if (!(await moduleOn(env, 'onboarding'))) return { status: 200, body: { off: true } };
-  const { results: roleRows } = await env.DB.prepare('select id, label from roles').all();
-  const labels = new Map(roleRows.map((r) => [String(r.id).toLowerCase(), r.label]));
+  // ROLES-002: the role_categories_v2 roles count only while that switch is on (roleCategoriesV2.js).
+  const labels = await bridgeRoleLabels(env);
   const front = frontRead(env.FRONT_DB);
   const state = await env.DB.prepare('select last_front_id from front_site_sync where id = 1').first();
   let after = Number(state?.last_front_id ?? 0);
