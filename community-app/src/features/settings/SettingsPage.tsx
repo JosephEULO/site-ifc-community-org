@@ -15,7 +15,9 @@ import { DataSection, SignInSection } from './AccountSections';
 import { Row, Section, selectClass } from './SettingsParts';
 import { BlockedMembers } from '@/features/collab/MessagesPage';
 import { defaultLayout, useLayout, useLayoutStore, type LayoutChoice } from '@/core/layout';
-import { ACCENTS, DEFAULT_ACCENT, useAccentModuleOn } from '@/core/settings/accent';
+import { ACCENTS, DEFAULT_ACCENT, useAccentPickerShown } from '@/core/settings/accent';
+import { useThemesModuleOn } from '@/core/themes';
+import { ThemePicker } from './ThemePicker';
 import { fmtDate, useT } from '@/core/i18n';
 import { LanguageSettingsSection } from '@/features/languages/LanguageSettingsSection';
 import { EventActivitySection } from '@/features/engagement/EventActivitySection';
@@ -63,7 +65,8 @@ function LayoutPicker() {
  */
 function AccentPicker({ settings, save }: { settings: MemberSettings; save: (patch: (s: MemberSettings) => MemberSettings) => void }) {
   const { t } = useT('settings');
-  if (!useAccentModuleOn()) return null;
+  // Hidden while the switch is off, and while a colour theme other than Golden Hour is chosen (member_themes).
+  if (!useAccentPickerShown()) return null;
   return (
     <fieldset className="mt-6">
       <legend className="mb-1 text-sm font-medium">{t('AccentPicker.legend')}</legend>
@@ -92,9 +95,11 @@ function AccentPicker({ settings, save }: { settings: MemberSettings; save: (pat
 
 function AppearanceSection({ settings, save }: { settings: MemberSettings; save: (patch: (s: MemberSettings) => MemberSettings) => void }) {
   const { t } = useT('settings');
+  // Member themes (THEMES-001): with the switch on, the colour themes take the place of the dark / light / system choice.
+  const themesOn = useThemesModuleOn();
   return (
-    <Section title={t('AppearanceSection.title')} description={t('AppearanceSection.description')}>
-      <fieldset>
+    <Section title={t('AppearanceSection.title')} description={themesOn ? t('ThemePicker.description') : t('AppearanceSection.description')}>
+      {themesOn ? <ThemePicker /> : <fieldset>
         <legend className="mb-3 text-sm font-medium">{t('AppearanceSection.theme')}</legend>
         <div className="grid gap-3 sm:grid-cols-3">
           {THEMES.map((theme) => {
@@ -110,7 +115,7 @@ function AppearanceSection({ settings, save }: { settings: MemberSettings; save:
             );
           })}
         </div>
-      </fieldset>
+      </fieldset>}
       <AccentPicker settings={settings} save={save} />
       <LayoutPicker />
     </Section>

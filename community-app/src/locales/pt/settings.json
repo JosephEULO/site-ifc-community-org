@@ -208,5 +208,56 @@
     },
     "typeLabel": "Digite seu nome de usuário (@{{handle}}) para confirmar",
     "deleting": "Excluindo…"
+  },
+  "ThemePicker": {
+    "legend": "Tema de cores",
+    "hint": "Cores combinadas para todo o site, incluindo a claquete do logotipo. Só você vê sua escolha.",
+    "dark": "Escuros",
+    "light": "Claros",
+    "default": "Padrão",
+    "description": "Hora dourada é o padrão. Sua escolha fica salva nesta conta.",
+    "didntSave": "Seu tema não foi salvo na sua conta. Tente de novo."
+  },
+  "ColorThemes": {
+    "golden_hour": {
+      "label": "Hora dourada",
+      "hint": "O visual de hoje: dourado sobre quase preto"
+    },
+    "noir": {
+      "label": "Cinema noir",
+      "hint": "Preto e branco com prata"
+    },
+    "technicolor": {
+      "label": "Tecnicolor",
+      "hint": "Ameixa com coral e açafrão"
+    },
+    "blue_hour": {
+      "label": "Hora azul",
+      "hint": "Azul-marinho profundo com ciano"
+    },
+    "darkroom": {
+      "label": "Câmara escura",
+      "hint": "Carvão quente com vermelho de luz de segurança"
+    },
+    "neon_night": {
+      "label": "Noite neon",
+      "hint": "Roxo tinta com rosa vivo e azul-céu"
+    },
+    "script_paper": {
+      "label": "Papel de roteiro",
+      "hint": "Papel creme com latão"
+    },
+    "daylight": {
+      "label": "Luz do dia",
+      "hint": "Branco limpo com azul-petróleo"
+    },
+    "matinee": {
+      "label": "Matinê",
+      "hint": "Rosado com vermelho de cortina de veludo"
+    },
+    "location_scout": {
+      "label": "Locação",
+      "hint": "Sálvia com terracota"
+    }
   }
 }

@@ -6,6 +6,22 @@
     <meta name="theme-color" content="#0b0b0d" />
     <meta name="description" content="The Indie Film Collective community: actors, artists and filmmakers sharing work, crewing up and making films together." />
     <title>Indie Film Collective</title>
+    <script>
+      // Member themes (THEMES-001): put the member's colour theme on before the first paint, so it never flashes gold.
+      // The app writes this copy (src/core/themes, THEME_BOOT_KEY) only while the member_themes switch is on and a theme
+      // other than Golden Hour is chosen, and removes it otherwise; with nothing saved this does nothing.
+      try {
+        var b = JSON.parse(localStorage.getItem('ifc-theme-v1') || 'null');
+        if (b && typeof b.id === 'string' && (b.mode === 'dark' || b.mode === 'light') && b.vars && typeof b.vars === 'object') {
+          var r = document.documentElement;
+          for (var k in b.vars) if (/^--color-[a-z0-9-]+$/.test(k) && /^#[0-9a-f]{6}$/i.test(b.vars[k])) r.style.setProperty(k, b.vars[k]);
+          r.dataset.theme = b.mode;
+          r.dataset.palette = b.id;
+          var m = document.querySelector('meta[name="theme-color"]');
+          if (m && /^#[0-9a-f]{6}$/i.test(b.vars['--color-ink'] || '')) m.setAttribute('content', b.vars['--color-ink']);
+        }
+      } catch (e) { /* ignore */ }
+    </script>
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />

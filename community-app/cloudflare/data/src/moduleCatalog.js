@@ -621,6 +621,18 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": null
     },
     {
+      "id": "member_themes",
+      "label": "Member colour themes",
+      "description": "Members choose a matched colour theme in Settings, Appearance: six dark (Golden Hour, today's look, plus Noir, Technicolor, Blue Hour, Darkroom and Neon Night) and four light (Script Paper, Daylight, Matinee and Location Scout), each checked for readability. The logo's clapperboard and COLLECTIVE take the theme's colour, and light themes show the clapperboard logo too. It changes only their own view; badges, passes and role colours stay as they are. While a theme other than Golden Hour is chosen the accent picker is hidden. Off: everything looks as it does today, with the dark and light choice and the accent picker; saved themes come back when it is switched on. Starts off.",
+      "group": "you",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-MEMBER-THEMES",
+      "parent": "core_profiles",
+      "gate": null
+    },
+    {
       "id": "comment_reactions",
       "label": "Reactions on comments",
       "description": "Applause, Insightful and Love under each comment, the same three reactions posts have, with the heart in red. Members react as themselves and a second press takes it back. Needs the Cloudflare data service (not on the old Supabase backend). Starts off.",
