@@ -13,7 +13,7 @@ import { adminStore } from '@/core/api/adminStore';
 import { buildViewer } from '@/core/api/mockApi';
 import { store } from '@/core/api/store';
 import { useSession } from '@/core/auth/session';
-import { agreeToConduct, CONDUCT, resetDemoConduct } from '@/core/conduct';
+import { agreeToConduct, currentConduct, resetDemoConduct } from '@/core/conduct';
 import { useLayoutStore } from '@/core/layout';
 import { clearSamplePlaceForTests, resetDemoPlaces } from '@/core/location/mockLocation';
 import { pathSkipsTour, resetDemoTour } from '@/core/tour';
@@ -84,7 +84,7 @@ describe('Kindness Code, then profile, then the tour', () => {
     expect(screen.queryByRole('dialog', TOUR)).not.toBeInTheDocument();
 
     // Agreed: the required profile is next, still no tour.
-    await act(async () => { await agreeToConduct(buildViewer('m-maya'), CONDUCT.version); });
+    await act(async () => { await agreeToConduct(buildViewer('m-maya'), currentConduct().version); });
     await go(router, '/spaces/lounge');
     expect(await screen.findByText('This step is required to join the community.', {}, W)).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/welcome');

@@ -6,7 +6,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { root, startWorker } from './helpers.mjs';
 import { sha256Hex } from '../src/actor.js';
-import { CONDUCT_VERSION } from '../src/modules/conduct.js';
+// With kindness_code_v2 off (it starts off), the current version is Version 1: these tests run against it unchanged.
+// Version 2 and the re-accept are in kindness-code-v2.test.mjs (KC-002).
+import { CONDUCT_VERSION_V1 as CONDUCT_VERSION, CONDUCT_VERSION_V2 } from '../src/modules/conduct.js';
 
 let w;
 let n = 0;
@@ -35,10 +37,10 @@ before(async () => {
 });
 after(async () => { await w?.mf.dispose(); });
 
-test('the worker’s version matches the "Version:" line of src/legal/code-of-conduct.md', () => {
-  const md = readFileSync(root + '../../src/legal/code-of-conduct.md', 'utf8');
-  const v = /^[\s*-]*\**Version:\**\s*([^\s(]+)/m.exec(md)?.[1];
-  assert.equal(v, CONDUCT_VERSION);
+test('the worker’s versions match the "Version:" lines of src/legal/code-of-conduct-v1.md and code-of-conduct.md', () => {
+  const version = (file) => /^[\s*-]*\**Version:\**\s*([^\s(]+)/m.exec(readFileSync(root + '../../src/legal/' + file, 'utf8'))?.[1];
+  assert.equal(version('code-of-conduct-v1.md'), CONDUCT_VERSION);
+  assert.equal(version('code-of-conduct.md'), CONDUCT_VERSION_V2);
 });
 
 test('the switch starts off: nobody needs to agree, and agreeing is refused', async () => {
@@ -152,8 +154,8 @@ test('a version bump (fake older version 0): the member must agree again; both r
   assert.equal(rows[0].agreed_at, '2026-12-18T12:00:00.000Z');
 });
 
-test('the full Code stays at version 1, without the card-only lines; the status comment records them', () => {
-  const md = readFileSync(root + '../../src/legal/code-of-conduct.md', 'utf8');
+test('Version 1 is kept word for word, without the card-only lines; the status comment records them', () => {
+  const md = readFileSync(root + '../../src/legal/code-of-conduct-v1.md', 'utf8');
   assert.match(md, /^Version: 1$/m);
   assert.ok(!md.includes('- Begin and end every interaction with kindness.'));
   assert.ok(!md.includes("- Don't treat anyone with rudeness or contempt."));

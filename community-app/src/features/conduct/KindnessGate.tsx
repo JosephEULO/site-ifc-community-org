@@ -10,6 +10,9 @@
  * Escape does not close it (agreeing is the only way on); the page behind is a quiet placeholder, so nothing of the
  * community shows first. The dialog itself scrolls (it is no taller than the screen), so on a 1440x900 screen the Agree
  * button is reached by scrolling inside it; at 390px everything stacks.
+ *
+ * updated (KC-002): the member agreed to an older version of the Code, so the intro says the Code was updated and asks
+ * them to agree to the new version; the card itself is the same.
  */
 import { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
@@ -18,7 +21,7 @@ import { KindnessAgreement, KindnessCard } from './KindnessCard';
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-export function KindnessGate({ onAgreed }: { onAgreed?: () => void }) {
+export function KindnessGate({ onAgreed, updated = false }: { onAgreed?: () => void; updated?: boolean }) {
   const titleId = useId().replace(/:/g, '') + '-kc-title';
   const introId = titleId + '-introline';
   const dialog = useRef<HTMLDivElement>(null);
@@ -54,7 +57,7 @@ export function KindnessGate({ onAgreed }: { onAgreed?: () => void }) {
         <div className="fixed inset-0 z-[95] flex items-start justify-center bg-black/80 px-2 py-3 backdrop-blur-[2px] sm:items-center sm:px-6 sm:py-6" onKeyDown={onKeyDown}>
           <div ref={dialog} role="dialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={introId}
             className="kc-dialog max-h-full w-full max-w-[60rem] overflow-y-auto overscroll-contain rounded-2xl">
-            <KindnessCard titleId={titleId} level={2}>
+            <KindnessCard titleId={titleId} level={2} updated={updated}>
               <KindnessAgreement onAgreed={() => onAgreed?.()} />
             </KindnessCard>
           </div>
