@@ -1,10 +1,10 @@
 import { z } from 'zod';
-import { categories as configCategories, departments as configDepartments, roles as configRoles, portfolioSections, MAX_ROLES, type Department, type FieldDef, type FieldType, type PortfolioSectionDef, type ProfessionalRole, type ProfileCategory, type SectionLayout } from './config';
+import { categories as configCategories, categoriesV2 as configCategoriesV2, categoryLinks, departments as configDepartments, roles as configRoles, rolesV2 as configRolesV2, portfolioSections, MAX_ROLES, ROLE_CATEGORIES_V2_SWITCH, type Department, type FieldDef, type FieldType, type PortfolioSectionDef, type ProfessionalRole, type ProfileCategory, type SectionLayout } from './config';
 import type { RoleSelection } from '../types';
 import { t } from '@/core/i18n';
 import { categoryText, roleText, showAsText } from './text';
 
-export { portfolioSections, MAX_ROLES };
+export { portfolioSections, MAX_ROLES, ROLE_CATEGORIES_V2_SWITCH };
 export * from './text';
 export type { Department, FieldDef, FieldType, PortfolioSectionDef, ProfessionalRole, ProfileCategory, SectionLayout };
 
@@ -18,8 +18,29 @@ export const roles: ProfessionalRole[] = configRoles.map((r) => ({ ...r }));
 export const departments: Department[] = configDepartments.map((d) => ({ ...d }));
 export const categories: ProfileCategory[] = configCategories.map((c) => ({ ...c }));
 
-let roleById = new Map(roles.map((role) => [role.id, role]));
-const categoryById = new Map(categories.map((c) => [c.id, c]));
+/**
+ * ROLES-002: the categories and roles behind the role_categories_v2 switch. Every category object is made once, so a
+ * name the Super Admin changed follows it whether it is in the live list or not. getRole and getCategory know them
+ * all, switch on or off, so a member who chose one while it was on still shows it.
+ */
+const V2_CATEGORY_IDS: ReadonlySet<string> = new Set(configCategoriesV2.map((c) => c.id));
+const allCategories: ProfileCategory[] = [...categories, ...configCategoriesV2.map((c) => ({ ...c }))];
+const configAllCategories = [...configCategories, ...configCategoriesV2];
+let allRoles: ProfessionalRole[] = [...roles];
+let roleById = new Map(allRoles.map((role) => [role.id, role]));
+const categoryById = new Map(allCategories.map((c) => [c.id, c]));
+let lastOverrides: RoleOverrides = { custom: [], retired: [] };
+let v2On = false;
+
+/** Whether a category is one of the five added by ROLES-002 (Film Lover, Sponsor, Supporter, Industry, Learning). */
+export function isRoleCategoryV2(categoryId: string): boolean {
+  return V2_CATEGORY_IDS.has(categoryId);
+}
+
+/** Whether the role_categories_v2 categories are in the live lists now. */
+export function roleCategoriesV2Shown(): boolean {
+  return v2On;
+}
 
 /** A super-admin's change to a role (Joey, 2026-11-12). The role keeps its id, so members who hold it keep it. */
 export interface RoleEdit {
@@ -58,17 +79,45 @@ function applyEdit(role: ProfessionalRole, edit: RoleEdit | undefined): Professi
 }
 
 export function applyRoleOverrides(overrides: RoleOverrides) {
-  const next = [...configRoles.map((r) => ({ ...r })), ...overrides.custom.map((r) => ({ ...r }))]
-    .map((r) => ({ ...applyEdit(r, overrides.edits?.[r.id]), active: !overrides.retired.includes(r.id) }));
-  roles.splice(0, roles.length, ...next);
-  roleById = new Map(roles.map((role) => [role.id, role]));
+  lastOverrides = overrides;
+  rebuild();
+}
+
+/**
+ * ROLES-002: put the role_categories_v2 categories and their roles into the live lists (on) or leave them out (off), in
+ * place, like applyRoleOverrides. The app calls it whenever its switches change (adminStore). Off, `roles` and
+ * `categories` are exactly the configured lists plus the Super Admin's changes, as before the switch existed.
+ */
+export function applyRoleCategoriesV2(on: boolean) {
+  if (on === v2On) return;
+  v2On = on;
+  rebuild();
+}
+
+function rebuild() {
+  const overrides = lastOverrides;
+  allRoles = [...configRoles, ...configRolesV2, ...overrides.custom]
+    .map((r) => ({ ...applyEdit({ ...r }, overrides.edits?.[r.id]), active: !overrides.retired.includes(r.id) }));
+  roleById = new Map(allRoles.map((role) => [role.id, role]));
+  roles.splice(0, roles.length, ...allRoles.filter((r) => v2On || !V2_CATEGORY_IDS.has(r.categoryId)));
   // Names change in place so every screen holding these objects sees them.
   for (const d of departments) d.label = overrides.departmentLabels?.[d.id] ?? configDepartments.find((c) => c.id === d.id)!.label;
-  for (const c of categories) c.label = overrides.categoryLabels?.[c.id] ?? configCategories.find((x) => x.id === c.id)!.label;
+  for (const c of allCategories) c.label = overrides.categoryLabels?.[c.id] ?? configAllCategories.find((x) => x.id === c.id)!.label;
+  categories.splice(0, categories.length, ...allCategories.filter((c) => v2On || !V2_CATEGORY_IDS.has(c.id)));
+}
+
+/**
+ * The active roles a category offers in the role picker and the directory's role list: its own, then existing roles
+ * linked into it (config categoryLinks: Industry lists Casting Director, which keeps its id and stays a Filmmaker role).
+ */
+export function rolesOfferedIn(categoryId: string): ProfessionalRole[] {
+  const own = roles.filter((r) => r.active && r.categoryId === categoryId);
+  const linked = (categoryLinks[categoryId] ?? []).map((id) => roles.find((r) => r.id === id)).filter((r): r is ProfessionalRole => Boolean(r?.active) && r!.categoryId !== categoryId);
+  return [...own, ...linked];
 }
 
 export function isConfiguredRole(id: string): boolean {
-  return configRoles.some((r) => r.id === id);
+  return configRoles.some((r) => r.id === id) || configRolesV2.some((r) => r.id === id);
 }
 
 export function getRole(id: string): ProfessionalRole | undefined {
@@ -151,6 +200,9 @@ export function roleSelectionSchemaFor(keepRoleIds: readonly string[] = []) {
         } else if (!role.active && !keepRoleIds.includes(id)) {
           // A retired role can't be newly chosen, but members who already hold it keep it.
           ctx.addIssue({ code: 'custom', message: t('taxonomy:errors.retired', { role: roleText(role) }) });
+        } else if (!v2On && V2_CATEGORY_IDS.has(role.categoryId) && !keepRoleIds.includes(id)) {
+          // ROLES-002: while role_categories_v2 is off its roles can't be newly chosen; members who hold one keep it.
+          ctx.addIssue({ code: 'custom', message: t('taxonomy:errors.notOffered', { role: roleText(role) }) });
         }
       }
     });

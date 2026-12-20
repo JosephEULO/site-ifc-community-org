@@ -128,5 +128,57 @@
     },
     "clear": "Quitar la marca",
     "helpful": "Pasos o captura útiles (+3 puntos Beta Builder)"
+  },
+  "Card": {
+    "title": "Enviar comentarios",
+    "subtitle": "Un error, una idea o una pregunta. Llega directo al equipo.",
+    "closeLabel": "Cerrar",
+    "typeLabel": "Qué tipo de comentario",
+    "types": {
+      "bug": "Error",
+      "idea": "Idea",
+      "question": "Pregunta"
+    },
+    "messageLabel": "¿Qué pasó, o qué te ayudaría?",
+    "placeholder": {
+      "bug": "¿Qué pasó, y qué esperabas que pasara?",
+      "idea": "¿Qué te gustaría, y qué te ayudaría a hacer?",
+      "question": "¿Qué te gustaría saber?"
+    },
+    "count": "{{count}} / {{max}}",
+    "attach": "Adjuntar captura",
+    "attachHint": "O suelta o pega una. PNG, JPEG o WebP, hasta 3 MB.",
+    "thumbAlt": "Tu captura",
+    "remove": "Quitar",
+    "removeLabel": "Quitar {{name}}",
+    "shotProblem": {
+      "type": "Adjunta una imagen PNG, JPEG o WebP.",
+      "size": "Las capturas pueden pesar hasta 3 MB."
+    },
+    "uploadFailed": "No se pudo subir la captura: {{error}}",
+    "privacy": "Se envía con ella: la página en la que estás, tu correo de inicio de sesión y los errores recientes de tu navegador, para poder responderte.",
+    "cancel": "Cancelar",
+    "send": "Enviar",
+    "sending": "Enviando…",
+    "thanksTitle": "Gracias: ya lo tiene el equipo",
+    "thanksBody": {
+      "bug": "Lo revisaremos y te avisaremos cuando esté arreglado.",
+      "idea": "Está en el tablero de ideas, donde otros pueden votarla.",
+      "question": "Alguien del equipo te responderá en tus chats de soporte."
+    },
+    "close": "Cerrar",
+    "open": "Enviar comentarios",
+    "reportBug": "Informar de un error",
+    "shareIdea": "Compartir una idea",
+    "askQuestion": "Hacer una pregunta",
+    "bugIntro": "Cuéntale al equipo qué falló. Puedes adjuntar una captura.",
+    "ideaIntro": "¿Tienes una idea para la comunidad? Compártela con el equipo.",
+    "sentWith": "Enviado con esto",
+    "sentPage": "Página",
+    "sentEmail": "Correo de inicio de sesión",
+    "sentEmailSuperAdmin": "Correo visible para el Super Admin",
+    "sentErrors": "Errores recientes del navegador",
+    "sentNoErrors": "Ninguno",
+    "sentShot": "Captura"
   }
 }
