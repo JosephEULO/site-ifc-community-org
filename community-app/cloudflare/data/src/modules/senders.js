@@ -62,6 +62,7 @@ import { recordPendingInviteRequests } from './inviteRequestCredit.js';
 import { runGreenRoomsBackfill } from './greenRooms.js';
 import { runParticipationSync } from './builder.js';
 import { runHibernation } from './hibernation.js';
+import { runMemberActions, issueAppealLink } from './memberActions.js';
 import { runMediaBackup, checkMediaBackup } from './mediaBackup.js';
 import { runSignupPhotoCleanup } from './frontDoorV2.js';
 import { runListingArchive } from './listings.js';
@@ -335,6 +336,25 @@ const en = {
     change: (url) => `To change tier or cancel before then, open Manage billing: ${url}`,
     thanks: 'Thanks for trying it. I hope it’s been useful.',
   },
+  memberAction: {
+    reasons: { kindness_code: 'Kindness Code violation', under_review: 'Under review', threats: 'Threats', sexual_misconduct: 'Sexual misconduct', unsafe_work_pressure: 'Unsafe-work pressure', hate_speech: 'Hate speech', other: 'A breach of the community rules' },
+    hibernatedSubject: 'Your account is hibernated',
+    hibernated: 'The team has hibernated your Indie Film Collective account. It is hidden from the community for now, and nothing has been deleted.',
+    hibernatedBack: (url) => `Sign in at ${url} any time to bring it back.`,
+    deletedSubject: 'Your account has been removed',
+    deleted: 'The team has removed your Indie Film Collective account, with the posts, comments and files it held. This can’t be undone.',
+    deletedHelp: 'If you think this is a mistake, reply to this email.',
+    suspendedSubject: 'Your Indie Film Collective account is suspended',
+    suspendedUntil: (when) => `Your account in the Indie Film Collective community is suspended until ${when}.`,
+    suspendedReview: 'Your account in the Indie Film Collective community is suspended while we review what happened.',
+    why: (reason) => `Why: ${reason}, under our Kindness Code.`,
+    standards: (url) => `Read our Community Standards: ${url}`,
+    meanwhile: "While you're suspended, you can't post or send messages, and your profile won't appear in the community. Your work, credits and profile are kept safe.",
+    appealLink: (days, url) => `If you think this is a mistake, you can appeal within ${days} days here: ${url}. A person on our team will review it, and it won't be the person who made this decision.`,
+    endsAuto: 'When the suspension ends, your account comes back automatically.',
+    decision: "We'll let you know our decision within 7 days.",
+    signOff: 'With care,\nThe IFC Community Team',
+  },
   hibernation: {
     subject: 'Your account will be hidden in 7 days',
     soon: (days, when) => `You haven’t used the community in a while. In ${days} days${when ? `, on ${when},` : ''} your account will be hibernated: hidden from the directory, search and profile pages. Nothing is deleted.`,
@@ -431,6 +451,25 @@ const es = {
     ends: (tier, when) => `Tu prueba gratuita de ${tier} termina${when ? ` el ${when}` : ' en 3 días'}. Después, se cobrará cada mes el precio de ${tier} a la tarjeta que agregaste, y para ti no cambia nada.`,
     change: (url) => `Para cambiar de nivel o cancelar antes, abre Administrar facturación: ${url}`,
     thanks: 'Gracias por probarlo. Espero que te haya sido útil.',
+  },
+  memberAction: {
+    reasons: { kindness_code: 'Infracción del Código de Amabilidad', under_review: 'En revisión', threats: 'Amenazas', sexual_misconduct: 'Conducta sexual inapropiada', unsafe_work_pressure: 'Presión para trabajar sin seguridad', hate_speech: 'Discurso de odio', other: 'Un incumplimiento de las normas de la comunidad' },
+    hibernatedSubject: 'Tu cuenta está en reposo',
+    hibernated: 'El equipo ha puesto en reposo tu cuenta de Indie Film Collective. Por ahora está oculta para la comunidad y no se ha borrado nada.',
+    hibernatedBack: (url) => `Inicia sesión en ${url} cuando quieras para recuperarla.`,
+    deletedSubject: 'Tu cuenta ha sido eliminada',
+    deleted: 'El equipo ha eliminado tu cuenta de Indie Film Collective, con las publicaciones, comentarios y archivos que tenía. No se puede deshacer.',
+    deletedHelp: 'Si crees que es un error, responde a este correo.',
+    suspendedSubject: 'Tu cuenta de Indie Film Collective está suspendida',
+    suspendedUntil: (when) => `Tu cuenta en la comunidad de Indie Film Collective está suspendida hasta el ${when}.`,
+    suspendedReview: 'Tu cuenta en la comunidad de Indie Film Collective está suspendida mientras revisamos lo que pasó.',
+    why: (reason) => `Motivo: ${reason}, según nuestro Código de Amabilidad.`,
+    standards: (url) => `Lee nuestras Normas de la Comunidad: ${url}`,
+    meanwhile: 'Mientras estés suspendido, no puedes publicar ni enviar mensajes, y tu perfil no aparecerá en la comunidad. Tu trabajo, tus créditos y tu perfil se conservan.',
+    appealLink: (days, url) => `Si crees que es un error, puedes apelar en un plazo de ${days} días aquí: ${url}. Lo revisará una persona de nuestro equipo, y no será quien tomó esta decisión.`,
+    endsAuto: 'Cuando termine la suspensión, tu cuenta volverá automáticamente.',
+    decision: 'Te comunicaremos nuestra decisión en un plazo de 7 días.',
+    signOff: 'Con cariño,\nEl equipo de la comunidad IFC',
   },
   hibernation: {
     subject: 'Tu cuenta se ocultará en 7 días',
@@ -529,6 +568,25 @@ const fr = {
     change: (url) => `Pour changer de formule ou annuler d’ici là, ouvrez Gérer la facturation : ${url}`,
     thanks: 'Merci de l’avoir essayé. J’espère qu’il vous a été utile.',
   },
+  memberAction: {
+    reasons: { kindness_code: 'Infraction au Code de bienveillance', under_review: 'En cours d’examen', threats: 'Menaces', sexual_misconduct: 'Inconduite sexuelle', unsafe_work_pressure: 'Pressions pour travailler dangereusement', hate_speech: 'Propos haineux', other: 'Un manquement aux règles de la communauté' },
+    hibernatedSubject: 'Votre compte est en veille',
+    hibernated: 'L’équipe a mis votre compte Indie Film Collective en veille. Il est masqué de la communauté pour l’instant, et rien n’a été supprimé.',
+    hibernatedBack: (url) => `Connectez-vous sur ${url} à tout moment pour le réactiver.`,
+    deletedSubject: 'Votre compte a été supprimé',
+    deleted: 'L’équipe a supprimé votre compte Indie Film Collective, avec les publications, commentaires et fichiers qu’il contenait. C’est irréversible.',
+    deletedHelp: 'Si vous pensez qu’il s’agit d’une erreur, répondez à cet e-mail.',
+    suspendedSubject: 'Votre compte Indie Film Collective est suspendu',
+    suspendedUntil: (when) => `Votre compte dans la communauté Indie Film Collective est suspendu jusqu’au ${when}.`,
+    suspendedReview: 'Votre compte dans la communauté Indie Film Collective est suspendu le temps que nous examinions ce qui s’est passé.',
+    why: (reason) => `Motif : ${reason}, au titre de notre Code de bienveillance.`,
+    standards: (url) => `Lisez nos Règles de la communauté : ${url}`,
+    meanwhile: 'Pendant la suspension, vous ne pouvez ni publier ni envoyer de messages, et votre profil n’apparaît pas dans la communauté. Votre travail, vos crédits et votre profil sont conservés.',
+    appealLink: (days, url) => `Si vous pensez qu’il s’agit d’une erreur, vous pouvez faire appel dans les ${days} jours ici : ${url}. Une personne de notre équipe l’examinera, et ce ne sera pas celle qui a pris cette décision.`,
+    endsAuto: 'À la fin de la suspension, votre compte revient automatiquement.',
+    decision: 'Nous vous ferons connaître notre décision sous 7 jours.',
+    signOff: 'Avec bienveillance,\nL’équipe de la communauté IFC',
+  },
   hibernation: {
     subject: 'Votre compte sera masqué dans 7 jours',
     soon: (days, when) => `Vous n’avez pas utilisé la communauté depuis un moment. Dans ${days} jours${when ? `, le ${when},` : ''} votre compte sera mis en veille : masqué de l’annuaire, de la recherche et des pages de profil. Rien n’est supprimé.`,
@@ -626,6 +684,25 @@ const pt = {
     change: (url) => `Para mudar de plano ou cancelar antes disso, abra Gerenciar cobrança: ${url}`,
     thanks: 'Obrigado por experimentar. Espero que tenha sido útil.',
   },
+  memberAction: {
+    reasons: { kindness_code: 'Violação do Código de Gentileza', under_review: 'Em análise', threats: 'Ameaças', sexual_misconduct: 'Má conduta sexual', unsafe_work_pressure: 'Pressão para trabalhar sem segurança', hate_speech: 'Discurso de ódio', other: 'Uma violação das regras da comunidade' },
+    hibernatedSubject: 'Sua conta está em hibernação',
+    hibernated: 'A equipe colocou sua conta do Indie Film Collective em hibernação. Por enquanto ela está oculta da comunidade, e nada foi apagado.',
+    hibernatedBack: (url) => `Entre em ${url} quando quiser para trazê-la de volta.`,
+    deletedSubject: 'Sua conta foi removida',
+    deleted: 'A equipe removeu sua conta do Indie Film Collective, com as publicações, comentários e arquivos que ela tinha. Isso não pode ser desfeito.',
+    deletedHelp: 'Se você acha que é um engano, responda a este e-mail.',
+    suspendedSubject: 'Sua conta do Indie Film Collective está suspensa',
+    suspendedUntil: (when) => `Sua conta na comunidade do Indie Film Collective está suspensa até ${when}.`,
+    suspendedReview: 'Sua conta na comunidade do Indie Film Collective está suspensa enquanto analisamos o que aconteceu.',
+    why: (reason) => `Motivo: ${reason}, conforme o nosso Código de Gentileza.`,
+    standards: (url) => `Leia nossas Normas da Comunidade: ${url}`,
+    meanwhile: 'Enquanto estiver suspenso, você não pode publicar nem enviar mensagens, e seu perfil não aparece na comunidade. Seu trabalho, seus créditos e seu perfil ficam guardados.',
+    appealLink: (days, url) => `Se você acha que é um engano, pode recorrer em até ${days} dias aqui: ${url}. Uma pessoa da nossa equipe vai analisar, e não será quem tomou esta decisão.`,
+    endsAuto: 'Quando a suspensão terminar, sua conta volta automaticamente.',
+    decision: 'Vamos informar nossa decisão em até 7 dias.',
+    signOff: 'Com carinho,\nA equipe da comunidade IFC',
+  },
   hibernation: {
     subject: 'Sua conta será ocultada em 7 dias',
     soon: (days, when) => `Faz tempo que você não usa a comunidade. Em ${days} dias${when ? `, em ${when},` : ''} sua conta entrará em hibernação: oculta do diretório, da busca e das páginas de perfil. Nada é apagado.`,
@@ -669,7 +746,7 @@ function emailWords(lang) {
 
 // ---- The site's emails: supabase/functions/_shared/email.ts (the templates and renderEmail), copied as it is ----
 const EMAIL_TEMPLATES = ['lab_received', 'lab_info_requested', 'lab_approved', 'lab_declined'];
-const MEMBERSHIP_EMAIL_TEMPLATES = ['trial_ending', 'payment_failed', 'hibernation_warning'];
+const MEMBERSHIP_EMAIL_TEMPLATES = ['trial_ending', 'payment_failed', 'hibernation_warning', 'member_hibernated', 'member_suspended', 'member_deleted'];
 const OPERATIONS_EMAIL_TEMPLATES = ['member_invite', 'bug_report', 'support_person', 'health_alert'];
 const COMMUNITY_EMAIL_TEMPLATES = ['weekly_digest'];
 const GUIDE_EMAIL_TEMPLATES = ['guide_welcome', 'guide_checkin', 'guide_note'];
@@ -681,6 +758,9 @@ const TEMPLATE_NAMES = {
   trial_ending: 'Trial ending',
   payment_failed: 'Payment failed',
   hibernation_warning: 'Account hibernation warning',
+  member_hibernated: 'Member hibernated',
+  member_suspended: 'Member suspended',
+  member_deleted: 'Member removed',
   member_invite: 'Member invite',
   bug_report: 'Bug report',
   support_person: 'Support: a member wants a person',
@@ -704,6 +784,10 @@ function isGuide(template) {
 }
 function isOperations(template) {
   return OPERATIONS_EMAIL_TEMPLATES.includes(template);
+}
+/** member_actions' three emails sign as the community team (the owner's text). */
+function isMemberAction(template) {
+  return template === 'member_hibernated' || template === 'member_suspended' || template === 'member_deleted';
 }
 function isMembership(template) {
   return MEMBERSHIP_EMAIL_TEMPLATES.includes(template);
@@ -813,6 +897,22 @@ function paragraphs(template, data, siteUrl, w) {
         subject: w.payment.subject,
         body: [hi, { text: w.payment.didnt }, { text: w.payment.keep(longDate(data.graceUntil, w.locale), billing) }, { text: w.payment.after }],
       };
+    case 'member_hibernated':
+      return { subject: w.memberAction.hibernatedSubject, body: [hi, { text: w.memberAction.hibernated }, { text: w.memberAction.hibernatedBack(`${trimSlash(siteUrl)}/sign-in`) }] };
+    case 'member_suspended': {
+      // The owner's text (2026-12-19): a timed suspension (L3) names its end date; an immediate hold (L4) is under review.
+      const m = w.memberAction;
+      const held = !data.until;
+      return {
+        subject: m.suspendedSubject,
+        body: [hi, { text: held ? m.suspendedReview : m.suspendedUntil(longDate(data.until, w.locale)) },
+          { text: m.why(m.reasons[data.reason] ?? m.reasons.other) }, { text: m.standards(`${trimSlash(siteUrl)}/community-standards`) },
+          { text: m.meanwhile }, { text: m.appealLink(14, data.appealUrl || `${trimSlash(siteUrl)}/account-suspended`) },
+          { text: held ? m.decision : m.endsAuto }],
+      };
+    }
+    case 'member_deleted':
+      return { subject: w.memberAction.deletedSubject, body: [hi, { text: w.memberAction.deleted }, { text: w.memberAction.deletedHelp }] };
     case 'hibernation_warning':
       return {
         subject: w.hibernation.subject,
@@ -859,7 +959,7 @@ function renderEmailV2(template, data, opts) {
   const { subject, body } = paragraphs(template, data, opts.siteUrl, w);
   const guideName = (data.guideName ?? '').trim() || w.guide.defaultName;
   const tag = data.guideAiTag !== false;
-  const signOff = isGuide(template) ? `${guideName}${tag ? w.guide.aiTag : ''}\n${w.guide.signOffLine}` : template === 'weekly_digest' ? w.teamSignOff : template === 'member_invite' ? w.membershipSignOff : isOperations(template) ? w.teamSignOff : isMembership(template) ? w.membershipSignOff : w.signOff;
+  const signOff = isMemberAction(template) ? w.memberAction.signOff : isGuide(template) ? `${guideName}${tag ? w.guide.aiTag : ''}\n${w.guide.signOffLine}` : template === 'weekly_digest' ? w.teamSignOff : template === 'member_invite' ? w.membershipSignOff : isOperations(template) ? w.teamSignOff : isMembership(template) ? w.membershipSignOff : w.signOff;
   const note = isGuide(template) ? (tag ? w.guideFooter : w.guideFooterNoTag) : template === 'weekly_digest' ? w.digestFooter : template === 'member_invite' ? w.inviteFooter : isOperations(template) ? w.teamFooter : isMembership(template) ? w.membershipFooter : w.footer;
   // Emails you can turn off carry an unsubscribe link: the guide's one-click link; the summary is turned off in Settings.
   const unsubscribeUrl = isGuide(template) ? (data.unsubscribeUrl ?? `${site}/settings#community-guide`) : template === 'weekly_digest' ? `${site}/settings#notifications` : null;
@@ -888,7 +988,7 @@ function renderEmailV2(template, data, opts) {
     blocks = body.flatMap((p) => (p.quote ? [{ quote: p.text }] : linkToButton(p.text, L.view)));
   }
   // A guide signs as itself; everything else carries the founder's sign-off (a setting: email_settings).
-  const sign = isGuide(template) ? { signOff } : { signature: template === 'weekly_digest' ? { ...signature, thanks: L.thanks } : signature };
+  const sign = isGuide(template) || isMemberAction(template) ? { signOff } : { signature: template === 'weekly_digest' ? { ...signature, thanks: L.thanks } : signature };
   const email = brandedEmail({ lang: emailLang(data.lang), siteUrl: site, subject, heading, kicker, preheader: template === 'weekly_digest' ? L.belong : body[1]?.text ?? '',
     blocks, ...sign, footer: { note, unsubscribeUrl, settingsUrl } });
   return { ...email, ...(isGuide(template) && data.unsubscribeUrl ? { listUnsubscribe: data.unsubscribeUrl } : isGuide(template) ? { listUnsubscribe: unsubscribeUrl } : {}) };
@@ -900,7 +1000,7 @@ function renderEmail(template, data, opts) {
   const { subject, body } = paragraphs(template, data, opts.siteUrl, w);
   const guideName = (data.guideName ?? '').trim() || w.guide.defaultName;
   const tag = data.guideAiTag !== false;
-  const signOff = isGuide(template) ? `${guideName}${tag ? w.guide.aiTag : ''}\n${w.guide.signOffLine}` : template === 'weekly_digest' ? w.teamSignOff : template === 'member_invite' ? w.membershipSignOff : isOperations(template) ? w.teamSignOff : isMembership(template) ? w.membershipSignOff : w.signOff;
+  const signOff = isMemberAction(template) ? w.memberAction.signOff : isGuide(template) ? `${guideName}${tag ? w.guide.aiTag : ''}\n${w.guide.signOffLine}` : template === 'weekly_digest' ? w.teamSignOff : template === 'member_invite' ? w.membershipSignOff : isOperations(template) ? w.teamSignOff : isMembership(template) ? w.membershipSignOff : w.signOff;
   const unsubscribe = isGuide(template) ? (data.unsubscribeUrl ?? `${trimSlash(opts.siteUrl)}/settings#community-guide`) : null;
   const footer = isGuide(template) ? `${tag ? w.guideFooter : w.guideFooterNoTag} ${w.unsubscribeInOneClick(unsubscribe)}` : template === 'weekly_digest' ? w.digestFooter : template === 'member_invite' ? w.inviteFooter : isOperations(template) ? w.teamFooter : isMembership(template) ? w.membershipFooter : w.footer;
   const text = [...body.map((p) => p.text), signOff, `--\n${footer}`].join('\n\n');
@@ -1217,6 +1317,11 @@ async function prepareEmail(env, row, data, site) {
     const token = await issueGuideUnsubscribe(env, row.profile_id);
     return token ? { ...data, unsubscribeUrl: `${site}/unsubscribe?token=${encodeURIComponent(String(token))}` } : null;
   }
+  // member_actions: the suspension email's appeal link, a one-time token made now; only its hash is stored (memberActions.js).
+  if (row.template === 'member_suspended' && data.sanctionId) {
+    const appealUrl = await issueAppealLink(env, data.sanctionId, site);
+    return appealUrl ? { ...data, appealUrl } : data;
+  }
   if (row.template !== 'member_invite') return data;
   // Added by the Super Admin on Cloudflare: they sign in with a code emailed to this address. No link to make.
   if (data.signInWith === 'email_code') return { ...data, inviteUrl: `${site}/sign-in` };
@@ -1295,6 +1400,21 @@ export async function runEmailOutbox(env) {
     }
   }
   return { status: 200, body: { sent: results.filter((r) => r.outcome === 'sent').length, results, stopped } };
+}
+
+/**
+ * member_actions' goodbye email (member_deleted), sent at once rather than queued: the account's address is erased right
+ * after, and send-emails cancels email to deleted accounts. Only called once the owner approved its text. Never throws.
+ */
+export async function sendMemberActionEmailNow(env, template, profileId, data = {}) {
+  const p = await env.DB.prepare('select email, display_name, deleted_at, is_ai from profiles where id = ?1').bind(profileId).first();
+  if (!p || p.deleted_at || p.is_ai === 1 || !p.email || !MEMBERSHIP_EMAIL_TEMPLATES.includes(template)) return { outcome: 'skipped' };
+  const site = siteUrl(env);
+  const v2 = await emailTemplateV2On(env);
+  const firstName = String(p.display_name ?? '').trim().split(/\s+/)[0] || 'there';
+  const full = await withMemberLanguage(env, profileId, { firstName, ...data });
+  const email = renderEmail(template, full, { siteUrl: site, v2, signature: v2 ? await emailSignature(env) : null });
+  return sendTransactionalEmail(env, { kind: template, stream: streamOf(template), to: { email: p.email }, subject: email.subject, html: email.html, text: email.text, tags: [template] });
 }
 
 // send-newsletter -------------------------------------------------------------------------------------------------------
@@ -1819,13 +1939,21 @@ export function renderInviteEmail(firstName, link, opts = {}) {
   return { subject: 'You’re invited to the Indie Film Collective', html, text };
 }
 
-class Refusal extends Error {}
+class Refusal extends Error { constructor(message, status = 400) { super(message); this.status = status; } }
 const signupRow = (r) => (r ? { ...r, why_joining: parse(r.why_joining) ?? [] } : r);
 
 /** public.onboarding_invite_link: the card's join link token, made again when asked or when it's nearly expired. */
 async function onboardingLinkFor(env, signup, fresh) {
-  let c = await env.DB.prepare('select * from onboarding_signups where id = ?1').bind(signup).first();
+  // member_actions: the same read says whether the address belongs to a suspended member (one statement per card, review
+  // M1). Before migration 0069 the tables aren't there, so the plain read answers instead.
+  let c;
+  try {
+    c = await env.DB.prepare(`select o.*, exists (select 1 from community_modules m, profiles p join member_status s on s.profile_id = p.id
+      where m.id = 'member_actions' and m.enabled = 1 and lower(p.email) = lower(o.email) and s.state = 'suspended') as suspended_member
+      from onboarding_signups o where o.id = ?1`).bind(signup).first();
+  } catch { c = await env.DB.prepare('select * from onboarding_signups where id = ?1').bind(signup).first(); }
   if (!c) throw new Refusal('That sign-up isn\'t there any more.');
+  if (c.suspended_member === 1) throw new Refusal('This person’s account is suspended, so they can’t be invited until the suspension is lifted.', 409);
   if (c.status === 'joined') throw new Refusal('They have already joined.');
   if (fresh || c.invite_token === null || c.invite_expires_at === null || c.invite_expires_at < later(DAY)) {
     const token = crypto.randomUUID().replace(/-/g, '') + crypto.randomUUID().replace(/-/g, '');
@@ -1927,7 +2055,7 @@ export async function inviteCard(env, actor, signupId, fresh, { audit = 'invite'
 async function sendInvite(env, actor, signupId, fresh, { audit, detail, s, brevoFull, answerCard }) {
   let l;
   try { l = await onboardingLinkFor(env, signupId, fresh); } catch (e) {
-    if (e instanceof Refusal) return { status: 400, body: { error: e.message || 'That invite couldn’t be made.' } };
+    if (e instanceof Refusal) return { status: e.status ?? 400, body: { error: e.message || 'That invite couldn’t be made.' } };
     throw e;
   }
   const url = inviteLink(env.APP_ORIGIN, String(l.token ?? ''));
@@ -2120,7 +2248,8 @@ export const JOBS = {
   // media-backup: the nightly incremental copy of ifc-media-prod into ifc-media-backup (starts 07:40 UTC, continues on
   // later ticks if one call does not finish it); media-backup-check: one email when it is more than 26 hours old.
   // green-rooms: greenRooms.js runGreenRoomsBackfill, the referrals not yet in their inviter's Green Room (switch green_rooms).
-  '*/10 * * * *': ['send-newsletter', 'community-guide', 'front-site-signups', 'backup-check', 'media-backup', 'media-backup-check', 'green-rooms'],
+  // member-actions: memberActions.js runMemberActions, timed suspensions lift when their time is up (switch member_actions).
+  '*/10 * * * *': ['send-newsletter', 'community-guide', 'front-site-signups', 'backup-check', 'media-backup', 'media-backup-check', 'green-rooms', 'member-actions'],
   // builder-participation: builder.js runParticipationSync, Beta Builder participation points (switch beta_builder_scorecard).
   // account-hibernation: hibernation.js runHibernation, warn then hibernate inactive accounts (switch account_hibernation).
   // email-retention: emailTracking.js runEmailRetention, email events older than 12 months go (switch email_tracking).
@@ -2154,6 +2283,8 @@ const RUNNERS = {
   'builder-participation': async (env, at) => { const r = await runParticipationSync(env, at); return json(r.body, r.status); },
   // Does nothing while the switch is off; answers counts only.
   'account-hibernation': async (env, at) => { const r = await runHibernation(env, at); return json(r.body, r.status); },
+  // Does nothing while the switch is off; timed suspensions whose time is up lift (memberActions.js).
+  'member-actions': async (env, at) => { const r = await runMemberActions(env, at); return json(r.body, r.status); },
   // Does nothing while the switch is off; answers counts only.
   'signup-photos': (env, at) => runSignupPhotoCleanup(env, at),
 };

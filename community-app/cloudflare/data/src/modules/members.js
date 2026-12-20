@@ -1,17 +1,12 @@
 // Accounts, profiles, onboarding steps, settings and the member list: piece 1 of moving the app to Cloudflare.
 // Each route stands in for the Supabase function or table read named next to it, with the same rules and words.
-import { emailEventsExist, forgetEmailEventsStatement } from './emailTracking.js';
 import { hiddenFrom, hideHibernatedSql } from './hibernation.js';
 import { anyone, member } from '../policies.js';
 import { isFoundingMemberRow } from './foundingMember.js';
 import { REQUIRED_STEPS, profileRequiredOn } from './profileRequired.js';
 import { autoPlace } from './chapters.js';
-import { forgetFilmStatements } from './films.js';
-import { forgetLiveStatements } from './live.js';
-import { forgetGuideChatsStatements } from './guides.js';
-import { forgetEngagementStatements, exportEngagement } from './engagement.js';
-import { forgetChapterStatements } from './chapters.js';
-import { forgetCrewStatements } from './crews.js';
+import { exportEngagement } from './engagement.js';
+import { eraseStatements } from './operations.js';
 import { json, readJson, HttpError, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { staffMayEditProfile } from '../policies.js';
@@ -457,34 +452,10 @@ async function deleteAccount({ env, request, actor }) {
   if (p.deleted_at) return fail('This account is already deleted.');
   if (p.platform_role === 'super_admin') return fail('The super-admin account can\'t be deleted here.');
   if (btrim(b.confirmHandle ?? '').replace(/^@/, '').toLowerCase() !== String(p.handle).toLowerCase()) return fail('Type your handle to confirm.');
-  const del = (table, col = 'profile_id') => env.DB.prepare(`delete from ${table} where ${col} = ?1`).bind(me);
-  const now = nowIso();
-  // email_tracking: the account's and its card's email events (whatever the switch; only once migration 0063 made the table).
-  const mail = (await emailEventsExist(env)) ? [
-    // The card's first, before the card itself goes below (its address may differ from the profile's).
-    env.DB.prepare('delete from email_events where email in (select lower(email) from onboarding_signups where profile_id = ?1)').bind(me),
-    forgetEmailEventsStatement(env, p.email),
-  ] : [];
+  // The same erase as the Super Admin's Delete and the trash purge (operations.js eraseStatements): every member-linked
+  // table from the schema, credits on other people's projects kept as the name only (MEM-001 review).
   await env.DB.batch([
-    ...mail,
-    del('posts', 'author_id'), del('comments', 'author_id'), del('reactions'), del('profile_reels'), del('profile_roles'), del('space_moderators'),
-    del('space_members'), del('account_settings'), del('member_invites'), del('support_conversations', 'member_id'), del('member_places'), del('onboarding_signups'), del('member_badges'),
-    ...forgetFilmStatements(env, me),
-    ...forgetLiveStatements(env, me),
-    ...forgetGuideChatsStatements(env, me),
-    ...forgetEngagementStatements(env, me),
-    ...forgetChapterStatements(env, me),
-    ...forgetCrewStatements(env, me),
-    env.DB.prepare(`update lab_applications set answers = '{"removed": "Deleted with the account"}', reviewer_message = null where profile_id = ?1`).bind(me),
-    env.DB.prepare('update lab_application_events set note = null where application_id in (select id from lab_applications where profile_id = ?1)').bind(me),
-    del('private_handle_holds'),
-    env.DB.prepare(`insert into private_handle_holds (handle, profile_id, held_until) values (?1, ?2, ?3)
-      on conflict (handle) do update set profile_id = excluded.profile_id, held_until = excluded.held_until`).bind(String(p.handle).toLowerCase(), me, new Date(Date.now() + 90 * 86400e3).toISOString()),
-    env.DB.prepare(`update profiles set handle = ?2, email = ?3, display_name = 'Deleted member', pronouns = null, title = null, member_since_year = null, location = '', bio = '', avatar = null, banner = null,
-      open_to_collaborate = 0, platform_role = 'member', tier = 'community', deleted_at = ?4, trashed_at = null, trashed_by = null, updated_at = ?4 where id = ?1`)
-      .bind(me, 'deleted-' + me.replace(/-/g, '').slice(0, 12), `${me}@deleted.invalid`, now),
-    env.DB.prepare('insert or ignore into account_deletions (profile_id, sign_in_removed_at) values (?1, ?2)').bind(me, now),
-    del('auth_identities'), del('sessions'),
+    ...(await eraseStatements(env, me)),
     auditStatement(env, me, 'member', 'A member deleted their account', { action: 'account_delete' }),
   ]);
   return json({ ok: true });

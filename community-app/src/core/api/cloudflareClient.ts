@@ -117,6 +117,7 @@ const PLAIN: Record<string, string> = {
   invite_only: 'Joining is by invite. Request an invite at theindiefilmcollective.org, and we’ll email you a link to join.',
   no_account: 'There’s no account for that yet. Join first.',
   account_paused: 'This account is paused. Contact support if you think that’s a mistake.',
+  account_suspended: 'This account is suspended. You can’t sign in while it is. Write to support to ask why or to appeal.',
   slow_down: 'Too many tries. Wait a few minutes and try again.',
   busy: 'Sign-in codes are busy right now. Try again in a little while.',
   not_on_cloudflare_yet: 'This part of the Collective hasn’t moved yet.',

@@ -8,7 +8,8 @@ import { useViewer } from '@/core/auth/useViewer';
 import { CONDUCT, conductOn } from '@/core/conduct';
 import { isSuperAdmin } from '@/core/permissions';
 import { ButtonLink, EmptyState, Skeleton } from '@/design-system';
-import { useT } from '@/core/i18n';
+import { t as tr, useT } from '@/core/i18n';
+import { memberActionsOn } from '@/core/memberActions';
 import { ConductBody, useConductText } from './ConductText';
 
 export function ConductPage() {
@@ -32,6 +33,7 @@ export function ConductPage() {
       <p className="mt-2 text-lg text-muted">{t('Page.subtitle')}</p>
       <div className="mt-2"><ConductBody /></div>
       <p className="mt-10 border-t border-line pt-6 text-sm text-muted">
+        {memberActionsOn() && <><Link to="/community-standards" className="text-tungsten underline underline-offset-2 hover:no-underline">{tr('memberActions:standards.title')}</Link>{' · '}</>}
         {t('Page.questions')} <Link to="/help" className="text-tungsten underline underline-offset-2 hover:no-underline">{t('Page.help')}</Link>
         <span className="sr-only"> ({t('Page.version', { version: CONDUCT.version })})</span>
       </p>

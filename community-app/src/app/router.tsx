@@ -43,6 +43,9 @@ const SignInPage = lazy(() => import('@/features/account/SignInPage').then((m) =
 const ForgotPasswordPage = lazy(() => import('@/features/account/PasswordPages').then((m) => ({ default: m.ForgotPasswordPage })));
 const ResetPasswordPage = lazy(() => import('@/features/account/PasswordPages').then((m) => ({ default: m.ResetPasswordPage })));
 const AuthCallbackPage = lazy(() => import('@/features/account/PasswordPages').then((m) => ({ default: m.AuthCallbackPage })));
+const CommunityStandardsPage = lazy(() => import('@/features/conduct/CommunityStandardsPage').then((m) => ({ default: m.CommunityStandardsPage })));
+const AppealPage = lazy(() => import('@/features/account/AppealPage').then((m) => ({ default: m.AppealPage })));
+const SuspensionNoticePage = lazy(() => import('@/features/account/SuspensionNotice').then((m) => ({ default: m.SuspensionNoticePage })));
 const OnboardingPage = lazy(() => import('@/features/onboarding/OnboardingPage').then((m) => ({ default: m.OnboardingPage })));
 const EventsPage = lazy(() => import('@/features/events/EventsPage').then((m) => ({ default: m.EventsPage })));
 const EventPage = lazy(() => import('@/features/events/EventsPage').then((m) => ({ default: m.EventPage })));
@@ -107,6 +110,7 @@ const TermsOfServicePage = lazy(() => import('@/features/legal/LegalPage').then(
 const PrivacyPolicyPage = lazy(() => import('@/features/legal/LegalPage').then((m) => ({ default: m.PrivacyPolicyPage })));
 const AccountDeletionPage = lazy(() => import('@/features/legal/LegalPage').then((m) => ({ default: m.AccountDeletionPage })));
 const AdminPage = lazy(() => import('@/features/admin/AdminPage').then((m) => ({ default: m.AdminPage })));
+const MemberActivityPage = lazy(() => import('@/features/admin/members/MemberActivityPage').then((m) => ({ default: m.MemberActivityPage })));
 
 export const routes: RouteObject[] = [
   {
@@ -136,6 +140,10 @@ export const routes: RouteObject[] = [
       { path: 'forgot-password', element: <ForgotPasswordPage /> },
       { path: 'reset-password', element: <ResetPasswordPage /> },
       { path: 'auth/callback', element: <AuthCallbackPage /> },
+      { path: 'account-suspended', element: <SuspensionNoticePage /> },
+      // Member actions (MEM-001): the public Community Standards, and the appeal link from a suspension email.
+      { path: 'community-standards', element: <CommunityStandardsPage /> },
+      { path: 'appeal', element: <AppealPage /> },
       { path: 'welcome', element: <OnboardingPage /> },
       // Code of Conduct (code_of_conduct; owner, Dec 2026): read and agree once, and again when the Code changes.
       { path: 'welcome/code-of-conduct', element: <AgreePage /> },
@@ -193,6 +201,8 @@ export const routes: RouteObject[] = [
       { path: 'ambassador', element: <AmbassadorPage /> },
       { path: 'posts/:id', element: <PostPage /> },
       { path: 'admin', element: <AdminPage /> },
+      // A member's activity page (member_activity_page, off to start; ACT-001): Not found while off.
+      { path: 'admin/members/:id/activity', element: <MemberActivityPage /> },
       { path: 'admin/spaces', element: <Navigate to="/admin?tab=spaces" replace /> },
       { path: 'help', element: <HelpPage /> },
       // Report a Bug (Joey, 2026-11-28): gates itself, so the Super Admin can try it while it's off.
