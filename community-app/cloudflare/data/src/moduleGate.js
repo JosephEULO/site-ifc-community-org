@@ -82,11 +82,12 @@ export async function moduleOffResponse(env, route, actor) {
   return json({ error: 'module_off', errors: [words] }, 404);
 }
 
-/** Off-to-start modules whose migration (numbered 0053 or later; 0080 for the casting_* auditions switches and audition_tracker) seeds the switch row and adds their tables or columns. */
+/** Off-to-start modules whose migration (numbered 0053 or later; 0080 for the casting_* auditions switches and audition_tracker; 0069 for member_actions; 0068 for member_activity_page) seeds the switch row and adds their tables or columns. */
 export const SEEDED_OFF = new Set(['code_of_conduct', 'profile_required', 'bug_report_v2', 'feature_suggestions', 'beta_builder_scorecard',
   'guided_tour', 'link_hints', 'account_hibernation', 'beta_points', 'collective_plus', 'invite_only_join', 'front_door_v2', 'email_tracking', 'admin_card_v2', 'teen_membership', 'teen_jurisdiction_rules',
   'group_production', 'group_learning', 'role_categories_v2',
-  'casting_self_tapes', 'casting_open_window', 'casting_rules_sides', 'casting_fair_play', 'casting_review_room', 'audition_tracker']);
+  'casting_self_tapes', 'casting_open_window', 'casting_rules_sides', 'casting_fair_play', 'casting_review_room', 'audition_tracker',
+  'member_actions', 'member_activity_page']);
 
 /** The modules this file gates (for tests). */
 export const GATED_MODULES = Object.keys(SWITCHES);

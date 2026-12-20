@@ -25,7 +25,8 @@
       "engagement": "Engajamento",
       "welcome": "Fluxo de boas-vindas",
       "builders": "Beta Builders",
-      "hibernation": "Hibernação"
+      "hibernation": "Hibernação",
+      "moderation": "Moderação"
     },
     "adminsOnly": "Somente administradores",
     "adminsOnlyBody": "Esta área é para o superadministrador da comunidade.",
@@ -953,6 +954,10 @@
     "role_categories_v2": {
       "label": "Mais categorias de função",
       "description": "Acrescenta cinco categorias de função ao lado de Ator, Artista e Cineasta: Amante de cinema (Fã de cinema, Frequentador de festivais, Crítico ou resenhista, Podcaster, Anfitrião de cineclube), Patrocinador (Patrocinador, Marca parceira, Investidor), Apoiador (Doador ou mecenas, Dono de espaço ou locação, Voluntário), Indústria (Agente ou empresário, Diretor de elenco, Distribuidor, Programador de festival, Assessor de imprensa, Agente de vendas) e Aprendizado (Estudante, Professor de cinema ou educador, Mentor, Aspirante a cineasta). Os membros podem escolhê-las como qualquer uma das suas três funções, o diretório de Membros pode filtrar por elas e as funções do cartão de inscrição do site são levadas junto. Diretor de elenco é a mesma função de Cineasta, não uma segunda. Desativado: as listas de funções ficam exatamente como antes e as novas funções não podem ser escolhidas de novo; quem já escolheu uma a mantém. Começa desativado."
+    },
+    "member_actions": {
+      "label": "Ações sobre membros",
+      "description": "Ações da Super Admin sobre um membro, em Admin, Membros: hibernar, suspender (um lembrete, uma advertência formal, uma suspensão de 7 dias, 30 na reincidência, ou uma retenção imediata até a análise) e excluir. Membros hibernados e suspensos ficam ocultos em todo o site da comunidade e os suspensos não conseguem entrar; Despertar ou Retirar traz tudo de volta. Excluir apaga o membro e tudo o que ele criou, mantendo só o nome nos créditos de projetos de outras pessoas. O Moderador de IA sempre ativo pode dar lembretes, advertências e uma retenção de 7 dias, e propõe o que for mais grave para uma pessoa confirmar. Cada sanção avisa a equipe no app e fica registrada no histórico do membro. Começa desativado."
     }
   },
   "spaceModules": {

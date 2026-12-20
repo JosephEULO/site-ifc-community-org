@@ -25,7 +25,8 @@
       "engagement": "Participation",
       "welcome": "Parcours d’accueil",
       "builders": "Beta Builders",
-      "hibernation": "Veille"
+      "hibernation": "Veille",
+      "moderation": "Modération"
     },
     "adminsOnly": "Réservé aux administrateurs",
     "adminsOnlyBody": "Cet espace est réservé au super-administrateur de la communauté.",
@@ -953,6 +954,10 @@
     "role_categories_v2": {
       "label": "Plus de catégories de rôles",
       "description": "Ajoute cinq catégories de rôles à côté d’Acteur, Artiste et Cinéaste : Cinéphile (Fan de cinéma, Festivalier, Critique ou chroniqueur, Podcasteur, Animateur de ciné-club), Sponsor (Sponsor, Marque partenaire, Investisseur), Soutien (Donateur ou mécène, Propriétaire de salle ou de lieu, Bénévole), Industrie (Agent ou manager, Directeur de casting, Distributeur, Programmateur de festival, Attaché de presse, Vendeur international) et Apprentissage (Étudiant, Enseignant ou formateur en cinéma, Mentor, Cinéaste en devenir). Les membres peuvent les choisir comme n’importe lequel de leurs trois rôles, l’annuaire des membres peut filtrer par elles et les rôles de la carte d’inscription du site web sont repris. Directeur de casting est le même rôle que sous Cinéaste, pas un second. Désactivé : les listes de rôles sont exactement comme avant et les nouveaux rôles ne peuvent plus être choisis ; les membres qui en ont déjà choisi un le gardent. Désactivé au départ."
+    },
+    "member_actions": {
+      "label": "Actions sur les membres",
+      "description": "Actions de la Super Admin sur un membre, depuis Admin, Membres : mettre en veille, suspendre (un rappel, un avertissement formel, une suspension de 7 jours, 30 en cas de récidive, ou une mise en attente immédiate le temps d’un examen) et supprimer. Les membres en veille ou suspendus sont masqués de tout le site de la communauté et les membres suspendus ne peuvent pas se connecter ; Réveiller ou Lever rétablit tout. Supprimer efface le membre et tout ce qu’il a créé, en gardant seulement son nom dans les crédits des projets d’autres personnes. Le Modérateur IA toujours actif peut donner des rappels, des avertissements et une mise en attente de 7 jours, et propose le reste à une personne pour confirmation. Chaque sanction prévient l’équipe dans l’app et est inscrite au dossier du membre. Désactivé au départ."
     }
   },
   "spaceModules": {

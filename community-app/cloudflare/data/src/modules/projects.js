@@ -435,6 +435,13 @@ async function reviewState({ env, actor, params }) {
 const ownsProject = async (env, v, id) => v.superAdmin
   || Boolean(v.signedIn && isId(id) && (await env.DB.prepare('select 1 from projects where id = ?1 and owner_id = ?2 and trashed_at is null').bind(id, v.id).first()));
 
+/** Credits kept by name for deleted members (migration 0069; none before it). */
+async function formerCredits(env, projectId) {
+  try {
+    return (await env.DB.prepare('select name, role, joined_at from project_former_credits where project_id = ?1 order by joined_at').bind(projectId).all()).results;
+  } catch { return []; }
+}
+
 /**
  * getProjectDetail's three reads, with the row rules supabaseCollab.ts relied on: the project (projects rules), its team
  * ("the team shows with its project") and its join requests ("requesters and owners see join requests"), each with the
@@ -456,9 +463,12 @@ async function projectTeam({ env, actor, params }) {
         and (requester_id = ?1 or ${v.superAdmin ? 1 : 0} = 1 or ${project && project.owner_id === v.id ? 1 : 0} = 1) order by created_at desc`).bind(v.id, params.id).all()).results
     : [];
   const people = await cards(env, v, [...team.map((t) => t.profile_id), ...requests.map((r) => r.requester_id)]);
+  const former = project ? await formerCredits(env, params.id) : [];
   return json({
     project: project ? { owner_id: project.owner_id, status: project.status } : null,
-    team: team.filter((t) => people.has(t.profile_id)).map((t) => ({ role: t.role, joined_at: t.joined_at, member: people.get(t.profile_id) })),
+    team: [...team.filter((t) => people.has(t.profile_id)).map((t) => ({ role: t.role, joined_at: t.joined_at, member: people.get(t.profile_id) })),
+      // A deleted member's credit (member_actions Delete): the name only, as plain text; no card, no link, no id.
+      ...former.map((f) => ({ role: f.role, joined_at: f.joined_at, member: null, name: f.name }))],
     requests: requests.filter((r) => people.has(r.requester_id))
       .map((r) => ({ id: r.id, role: r.role, message: r.message, status: r.status, created_at: r.created_at, requester: people.get(r.requester_id) })),
   });

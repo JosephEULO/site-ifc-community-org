@@ -131,6 +131,11 @@ export function ProjectPage({ kind }: { kind: ProjectPreview['kind'] }) {
                     {(detail.isOwner || tm.member.id === viewer.member?.id) && <Button type="button" variant="ghost" className="px-2 py-1 text-xs" onClick={() => remove.run(tm.member.id)}>{tm.member.id === viewer.member?.id ? t('ProjectPage.leave') : t('common:remove')}{' '}<span className="sr-only">{tm.member.displayName}</span></Button>}
                   </li>
                 ))}
+                {detail?.formerCredits?.map((c, i) => (
+                  <li key={`former-${i}`} data-testid="former-credit" className="text-sm">
+                    <span className="font-medium">{c.name}</span> <span className="text-muted">{c.role || t('ProjectPage.teamMember')}</span>
+                  </li>
+                ))}
               </ul>
               {detail?.isOwner && (
                 <>

@@ -116,6 +116,12 @@
     "builderRewardApproved": "Your free membership time was approved.",
     "builderRewardDeclined": "Your free membership time wasn’t approved this time.",
     "hibernationWarning_one": "Your account will be hidden in {{count}} day unless you sign in. Nothing is deleted.",
-    "hibernationWarning_other": "Your account will be hidden in {{count}} days unless you sign in. Nothing is deleted."
+    "hibernationWarning_other": "Your account will be hidden in {{count}} days unless you sign in. Nothing is deleted.",
+    "memberSanctioned": "A member was sanctioned (level {{level}}). Open their card to review it.",
+    "sanctionProposed": "The AI Moderator proposed a level {{level}} sanction. A person needs to confirm or reject it.",
+    "sanctionNeedsConfirm": "A suspension of a Super Admin is waiting for a second Super Admin to confirm it.",
+    "sanctionAppeal": "A member appealed a sanction. Someone other than whoever applied it decides.",
+    "moderationReminder": "A reminder from the team: please keep to the Kindness Code.",
+    "moderationWarning": "You received a formal warning from the team. You can appeal it within 14 days."
   }
 }

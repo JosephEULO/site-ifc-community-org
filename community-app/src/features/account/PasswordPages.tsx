@@ -135,6 +135,14 @@ export function AuthCallbackPage() {
     const refused = handoffError();
     // Google or Facebook from Sign in, with no account yet: nothing was made. Join, where the Terms box comes first.
     if (refused === 'no_account') return void navigate('/join', { replace: true, state: { oauthNoAccount: true } });
+    // member_actions: a suspended account gets the suspension notice, with the reason the sign-in brought back.
+    if (refused === 'account_suspended') {
+      const back = new URLSearchParams(window.location.hash.slice(1));
+      const q = new URLSearchParams();
+      if (back.get('ifc_reason')) q.set('reason', back.get('ifc_reason')!);
+      if (back.get('ifc_until')) q.set('until', back.get('ifc_until')!);
+      return void navigate(`/account-suspended${q.size ? `?${q}` : ''}`, { replace: true });
+    }
     if (refused) return setProblem(plainError(refused));
     let cancelled = false;
     void (async () => {

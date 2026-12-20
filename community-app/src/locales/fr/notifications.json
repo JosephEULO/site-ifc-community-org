@@ -117,6 +117,12 @@
     "builderRewardDeclined": "Votre temps d’adhésion gratuite n’a pas été approuvé cette fois.",
     "hibernationWarning_one": "Votre compte sera masqué dans {{count}} jour si vous ne vous connectez pas. Rien n’est supprimé.",
     "hibernationWarning_other": "Votre compte sera masqué dans {{count}} jours si vous ne vous connectez pas. Rien n’est supprimé.",
-    "hibernationWarning_many": "Votre compte sera masqué dans {{count}} jours si vous ne vous connectez pas. Rien n’est supprimé."
+    "hibernationWarning_many": "Votre compte sera masqué dans {{count}} jours si vous ne vous connectez pas. Rien n’est supprimé.",
+    "memberSanctioned": "Un membre a été sanctionné (niveau {{level}}). Ouvrez sa carte pour l’examiner.",
+    "sanctionProposed": "Le Modérateur IA a proposé une sanction de niveau {{level}}. Une personne doit la confirmer ou la rejeter.",
+    "sanctionNeedsConfirm": "La suspension d’une Super Admin attend la confirmation d’une seconde Super Admin.",
+    "sanctionAppeal": "Un membre a fait appel d’une sanction. Une personne autre que celle qui l’a appliquée décide.",
+    "moderationReminder": "Un rappel de l’équipe : merci de respecter le Code de bienveillance.",
+    "moderationWarning": "Vous avez reçu un avertissement formel de l’équipe. Vous pouvez faire appel dans les 14 jours."
   }
 }

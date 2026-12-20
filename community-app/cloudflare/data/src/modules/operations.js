@@ -30,6 +30,7 @@ import { SESSION_DAYS } from '../auth/accounts.js';
 import { demoOn } from '../profiles.js';
 import { byIds } from '../posts.js';
 import { Problems, btrim } from '../rules/profile.js';
+import { memberSweepStatements } from '../memberLinks.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -168,9 +169,12 @@ const translationsOf = (env, kind, idsSql, ...binds) =>
  * private.erase_account, as members.js's deleteAccount writes it on D1 (without its audit line): the member's posts,
  * comments and memberships go, the profile becomes "Deleted member", the handle is held for 90 days, and sign-in ends.
  */
-async function eraseStatements(env, target) {
-  const p = await env.DB.prepare('select handle, email, deleted_at from profiles where id = ?1').bind(target).first();
+export async function eraseStatements(env, target) {
+  const p = await env.DB.prepare('select handle, email, display_name, deleted_at from profiles where id = ?1').bind(target).first();
   if (!p || p.deleted_at) return [];
+  const name = btrim(p.display_name ?? '') || 'Member';
+  const tables = new Set((await env.DB.prepare("select name from sqlite_master where type = 'table'").all()).results.map((r) => r.name));
+  const ifTable = (table, ...st) => (tables.has(table) ? st : []);
   const del = (table, col = 'profile_id') => env.DB.prepare(`delete from ${table} where ${col} = ?1`).bind(target);
   const now = nowIso();
   // email_tracking: the account's and its card's email events, as members.js deleteAccount does (whatever the switch;
@@ -180,6 +184,22 @@ async function eraseStatements(env, target) {
     forgetEmailEventsStatement(env, p.email),
   ] : [];
   return [
+    // Credits on other people's projects keep the member's name as plain text (owner, 2026-12-19), with nothing that
+    // points at the account; the rows that did point at it go with the sweep below.
+    ...ifTable('project_former_credits', env.DB.prepare(`insert into project_former_credits (project_id, name, role, joined_at)
+      select m.project_id, ?2, m.role, m.joined_at from project_members m join projects x on x.id = m.project_id where m.profile_id = ?1 and x.owner_id <> ?1`).bind(target, name)),
+    env.DB.prepare(`update films set film_people = (select json_group_array(case when json_extract(e.value, '$.member_id') = ?1
+        then json_object('role', json_extract(e.value, '$.role'), 'name', coalesce(nullif(trim(json_extract(e.value, '$.name')), ''), ?2), 'member_id', null)
+        else json(e.value) end) from json_each(films.film_people) e)
+      where owner_id <> ?1 and json_valid(film_people) and exists (select 1 from json_each(films.film_people) e where json_extract(e.value, '$.member_id') = ?1)`).bind(target, name),
+    // The audit lines stay (R-003: ids, actions and counts), but on the lines linked to her by id her email, @handle and
+    // full name are scrubbed from the text: "Declined Nora Vance as …" becomes "Declined Deleted member as …" (owner,
+    // 2026-12-19: remove everything). Lines about anyone else are never touched (R-003 review 6427103888).
+    ...(await auditScrubStatements(env, target, p)),
+    // Rows kept by email, not by id: sign-in codes and the newsletter (cards shared to the address are blanked by
+    // forgetEngagementStatements, so the sharer keeps a count).
+    ...ifTable('email_codes', env.DB.prepare('delete from email_codes where lower(email) = lower(?1)').bind(p.email)),
+    ...ifTable('newsletter_subscribers', env.DB.prepare('delete from newsletter_subscribers where lower(email) = lower(?1)').bind(p.email)),
     ...mail,
     translationsOf(env, 'comment', 'select c.id from comments c join posts x on x.id = c.post_id where x.author_id = ?1', target),
     translationsOf(env, 'post', 'select id from posts where author_id = ?1', target),
@@ -197,13 +217,100 @@ async function eraseStatements(env, target) {
     del('private_handle_holds'),
     env.DB.prepare(`insert into private_handle_holds (handle, profile_id, held_until) values (?1, ?2, ?3)
       on conflict (handle) do update set profile_id = excluded.profile_id, held_until = excluded.held_until`).bind(String(p.handle).toLowerCase(), target, later(90 * DAY)),
-    env.DB.prepare(`update profiles set handle = ?2, email = ?3, display_name = 'Deleted member', pronouns = null, location = '', bio = '', avatar = null, banner = null,
-      open_to_collaborate = 0, platform_role = 'member', tier = 'community', deleted_at = ?4, trashed_at = null, trashed_by = null, updated_at = ?4 where id = ?1`)
+    // trashed_at stays set (defense in depth): every place that hides a trashed member hides a deleted one too.
+    env.DB.prepare(`update profiles set handle = ?2, email = ?3, display_name = 'Deleted member', pronouns = null, title = null, member_since_year = null, location = '', bio = '', avatar = null, banner = null,
+      open_to_collaborate = 0, platform_role = 'member', tier = 'community', deleted_at = ?4, trashed_at = coalesce(trashed_at, ?4), trashed_by = null, updated_at = ?4 where id = ?1`)
       .bind(target, 'deleted-' + target.replace(/-/g, '').slice(0, 12), `${target}@deleted.invalid`, now),
     env.DB.prepare("delete from content_translations where kind = 'profile' and item_id = ?1").bind(target),
     env.DB.prepare('insert or ignore into account_deletions (profile_id, sign_in_removed_at) values (?1, ?2)').bind(target, now),
     del('auth_identities'), del('sessions'),
+    // Every other member-linked table, from the schema (memberLinks.js): nothing of theirs is left to show again.
+    ...(await memberSweepStatements(env, target)),
   ];
+}
+
+/**
+ * A deleted member's name is scrubbed from audit text only when it is safe to look for: at least four characters, and
+ * not a single common word ("Film", "Editor", "Studio"), which would also match ordinary text on her own lines.
+ * HANDOFF names the rule; her email and @handle are always scrubbed.
+ */
+const COMMON_WORDS = new Set(`about after again also audio award back best beta blue camera card cast chapter city club
+  code color colour comment community crew cut dark data day days deleted demo director draft dream east edit editor
+  event events film films final first free gaffer gold good grant green group guest hello help home house indie invite
+  just lab late light lights live lounge love main make maker media meet member members music name news night north
+  open page photo picture place play post posts power press producer project projects reel rough room rose scene school
+  score script short shot show silver sky sound south space spaces star story studio summer sun team test that the
+  this title today video watch west what when where white winter with work world writer year young`.split(/\s+/).filter(Boolean));
+
+const escapeRe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** The replacements for one deleted member's audit text, in order: email, @handle, full name (when safe; see COMMON_WORDS). */
+export function auditScrubTerms(p) {
+  const out = [];
+  const email = String(p?.email ?? '').trim();
+  if (email.length >= 3) out.push(new RegExp(escapeRe(email), 'gi'));
+  const handle = String(p?.handle ?? '').trim().replace(/^@/, '');
+  if (handle) out.push(new RegExp(`(?<![\\p{L}\\p{N}_])@${escapeRe(handle)}(?![\\p{L}\\p{N}_])`, 'giu'));
+  const name = btrim(p?.display_name ?? '').replace(/\s+/g, ' ');
+  const oneWord = !name.includes(' ');
+  if (name.length >= 4 && !(oneWord && COMMON_WORDS.has(name.toLowerCase()))) {
+    out.push(new RegExp(`(?<![\\p{L}\\p{N}_])${escapeRe(name).replace(/ /g, '\\s+')}(?![\\p{L}\\p{N}_])`, 'gu'));
+  }
+  return out;
+}
+
+export function auditScrubText(text, terms) {
+  let out = String(text);
+  for (const re of terms) out = out.replace(re, 'Deleted member');
+  return out;
+}
+
+// The audit lines linked to the member by id: she acted, she is the subject, or her id is a value in its JSON.
+const LINKED_AUDIT = `select a.* from audit_log a where a.actor_id = ?1 or a.target_id = ?1
+  or (a.detail like ?2 escape '\\' and exists (select 1 from json_tree(a.detail) t where t.type = 'text' and t.atom = ?1))
+  or (a."before" like ?2 escape '\\' and exists (select 1 from json_tree(a."before") t where t.type = 'text' and t.atom = ?1))
+  or (a."after" like ?2 escape '\\' and exists (select 1 from json_tree(a."after") t where t.type = 'text' and t.atom = ?1))`;
+
+/**
+ * Statements that scrub a deleted member's email, @handle and full name (auditScrubTerms) from the audit lines linked to
+ * her by id (LINKED_AUDIT), and from no other line. In summary the text is replaced; in detail / before / after only
+ * string values change, with json_set on each value's own path, so keys, numbers and the rest of the JSON stay as they
+ * were. Only lines and values whose text changes are written. The statements go in the erase batch.
+ */
+export async function auditScrubStatements(env, target, p) {
+  const terms = auditScrubTerms(p);
+  if (!terms.length) return [];
+  const like = '%' + String(target).replace(/[\\%_]/g, (c) => '\\' + c) + '%';
+  const linked = LINKED_AUDIT;
+  const out = [];
+  const lines = (await env.DB.prepare(`select id, summary from (${linked})`).bind(target, like).all()).results ?? [];
+  for (const l of lines) {
+    if (l.summary == null) continue;
+    const next = auditScrubText(l.summary, terms);
+    if (next !== l.summary) out.push(env.DB.prepare('update audit_log set summary = ?2 where id = ?1').bind(l.id, next));
+  }
+  if (!lines.length) return out;
+  const values = (await env.DB.prepare(`with l as (${linked}), c (col) as (values ('detail'), ('before'), ('after'))
+    select l.id, c.col, t.fullkey, t.atom from l join c
+    join json_tree(coalesce(case c.col when 'detail' then l.detail when 'before' then l."before" else l."after" end, 'null')) t
+    where t.type = 'text'`).bind(target, like).all()).results ?? [];
+  const sets = new Map();
+  for (const v of values) {
+    const next = auditScrubText(v.atom, terms);
+    if (next === v.atom) continue;
+    const key = `${v.id}\u0000${v.col}`;
+    if (!sets.has(key)) sets.set(key, { id: v.id, col: v.col, pairs: [] });
+    sets.get(key).pairs.push(v.fullkey, next);
+  }
+  for (const { id, col, pairs } of sets.values()) {
+    // D1 binds at most 100 values a statement: forty paths and values each, plus the id.
+    for (let i = 0; i < pairs.length; i += 80) {
+      const chunk = pairs.slice(i, i + 80);
+      const args = chunk.map((_, j) => `?${j + 2}`).join(', ');
+      out.push(env.DB.prepare(`update audit_log set "${col}" = json_set("${col}", ${args}) where id = ?1`).bind(id, ...chunk));
+    }
+  }
+  return out;
 }
 
 /** private.purge_trash_entry: the item goes for good, and the entry keeps only that it was removed. */
