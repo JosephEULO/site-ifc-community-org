@@ -173,6 +173,24 @@ test('copies go with the card, with the account, and after 12 months', async () 
   assert.deepEqual((await w.db.prepare('select email from email_sent_copies').all()).results.map((r) => r.email), ['new@example.test']);
 });
 
+test('account erase: copies kept for its cards go by card id too, whatever address they were sent to', async () => {
+  const who = await person({ name: 'Moved Member' });
+  const c = await card({ email: who.email, profileId: who.id });
+  await invite(c);
+  // The card's address was corrected after the email went out, so the copy's address is neither the card's nor the account's.
+  await w.db.prepare('update email_sent_copies set email = ?1 where signup_id = ?2').bind('earlier-address@example.test', c).run();
+  await w.db.prepare('update onboarding_signups set email = ?1 where id = ?2').bind('corrected-address@example.test', c).run();
+  const other = await card({ email: 'earlier-neighbour@example.test' });
+  await invite(other);
+  assert.equal((await copiesOf(c)).length, 1);
+  assert.equal((await copiesOf(c))[0].email, 'earlier-address@example.test');
+  const { eraseStatements } = await import('../src/modules/operations.js');
+  await w.db.batch(await eraseStatements({ DB: w.db }, who.id));
+  assert.equal((await copiesOf(c)).length, 0, 'the copy linked by signup_id is gone');
+  assert.equal((await w.db.prepare('select count(*) as n from email_sent_copies where email = ?1').bind('earlier-address@example.test').first()).n, 0);
+  assert.equal((await copiesOf(other)).length, 1, 'another card’s copy stays');
+});
+
 test('webhook: Brevo sending the same event again keeps one row; the website’s confirmation lands on email 1 by tag and recipient', async () => {
   const one = { event: 'delivered', email: 'Pat.Site@example.test', 'message-id': '<abc@brevo>', date: '2026-12-19 10:00:00', tags: ['front-site-confirmation'] };
   assert.equal((await hook(one)).body.kept, 1);

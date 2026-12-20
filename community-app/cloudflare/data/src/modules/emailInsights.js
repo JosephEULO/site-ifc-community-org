@@ -44,8 +44,12 @@ export async function recordSentCopy(env, { signupId, series, email, wording, fi
 /** A card's copies, for removing the card (a statement for the caller's batch; only once the table exists). */
 export const forgetCardCopiesStatement = (env, signupId) => env.DB.prepare('delete from email_sent_copies where signup_id = ?1').bind(signupId);
 
-/** An account's copies (its address and its cards' addresses), for deleting the account. */
+/**
+ * An account's copies, for deleting the account: those kept for its cards (by card id, so a copy sent to an address the
+ * card no longer has goes too), then those sent to its cards' addresses and to its own address. Runs before the cards go.
+ */
 export const forgetAccountCopiesStatements = (env, profileId, email) => [
+  env.DB.prepare('delete from email_sent_copies where signup_id in (select id from onboarding_signups where profile_id = ?1)').bind(profileId),
   env.DB.prepare('delete from email_sent_copies where email in (select lower(email) from onboarding_signups where profile_id = ?1)').bind(profileId),
   env.DB.prepare('delete from email_sent_copies where email = ?1').bind(String(email ?? '').trim().toLowerCase()),
 ];
