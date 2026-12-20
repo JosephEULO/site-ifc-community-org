@@ -150,7 +150,13 @@ export async function issueAppealLink(env, sanctionId, site) {
     .bind(sanctionId, await sha256Hex('sanction-appeal:' + token), nowIso()).run();
   return r.meta.changes === 1 ? `${trimSlash(site)}/appeal?s=${encodeURIComponent(sanctionId)}&t=${token}` : null;
 }
-const trimSlash = (u) => String(u ?? '').replace(/\/+$/, '');
+const trimSlash = (u) => {
+  // Linear scan rather than a regex: no backtracking on long runs of '/'.
+  const s = String(u ?? '');
+  let end = s.length;
+  while (end > 0 && s.charCodeAt(end - 1) === 47) end -= 1;
+  return s.slice(0, end);
+};
 
 // Sign-in -------------------------------------------------------------------------------------------------------------
 
