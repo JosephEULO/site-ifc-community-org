@@ -2894,6 +2894,73 @@
         "email_service": "Le service d’e-mail ne répond pas. Il en reste {{remaining}} : réessayez le lot plus tard (personne ne le reçoit deux fois)."
       },
       "done": "Terminé. Envoyés : {{sent}}. Non envoyés : {{failed}}."
+    },
+    "wording": {
+      "edit": "Modifier le texte",
+      "title": "Modifier le texte",
+      "intro": "Changez l’objet et le texte. L’enregistrement crée un brouillon ; rien de ce qui est envoyé ne change tant que vous ne l’avez pas approuvé.",
+      "locked": "La mise en page, le lien du bouton pour rejoindre, la signature, le pied de page, le lien de désinscription et l’adresse restent tels quels et ne peuvent pas être modifiés ici.",
+      "close": "Fermer l’éditeur",
+      "loading": "Chargement du texte…",
+      "loadFailed": "Le texte n’a pas pu être chargé. Fermez cet onglet et réessayez depuis la fiche.",
+      "draftWaiting": "La version {{version}} est un brouillon en attente de votre approbation.",
+      "reviewDraft": "Vérifier et approuver",
+      "field": {
+        "subject": "Objet",
+        "heading": "Titre",
+        "greeting": "Salutation",
+        "body": "Message",
+        "button": "Texte du bouton",
+        "small": "Petits caractères"
+      },
+      "canUse": "Vous pouvez utiliser :",
+      "noPlaceholders": "Pas de variables ici.",
+      "mustKeep": "À garder :",
+      "count": "{{used}} / {{max}} caractères",
+      "problem": {
+        "missing": "Ce champ ne peut pas être vide.",
+        "too_long": "Ce texte dépasse {{max}} caractères.",
+        "new_line": "Ce texte doit tenir sur une ligne.",
+        "bad_characters": "Ce texte contient des caractères cachés qui ne peuvent pas être envoyés. Retapez-le.",
+        "link": "Les liens ne peuvent pas aller dans le texte. Le bouton porte déjà le lien pour rejoindre.",
+        "unknown_placeholder": "{{placeholder}} ne fonctionne pas ici.",
+        "broken_placeholder": "Une variable est cassée. Écrivez-la avec deux accolades de chaque côté.",
+        "required_placeholder": "Gardez {{placeholder}} ici.",
+        "not_editable": "Cette partie ne peut pas être modifiée."
+      },
+      "fixFirst": "Corrigez les parties signalées pour enregistrer.",
+      "noChanges": "Rien n’a encore changé.",
+      "saveNote": "L’enregistrement crée un brouillon. Les e-mails gardent le texte actuel tant que vous ne l’avez pas approuvé.",
+      "saveDraft": "Enregistrer le brouillon",
+      "reviewTitle": "Vérifiez la version {{version}} avant qu’elle soit utilisée",
+      "reviewNote": "Avant, c’est ce qui part maintenant ; Après, c’est le brouillon. Tous les liens sont désactivés des deux côtés.",
+      "before": "Avant : version {{version}} (utilisée maintenant)",
+      "beforeBuiltIn": "Avant : le texte d’origine (utilisé maintenant)",
+      "after": "Après : brouillon, version {{version}}",
+      "approve": "Approuver et utiliser",
+      "backToEdit": "Revenir à la modification",
+      "approveNote": "Dès lors, chaque e-mail d’invitation envoyé utilise ce texte.",
+      "approved": "La version {{version}} est approuvée. Chaque e-mail d’invitation envoyé à partir de maintenant l’utilise.",
+      "restored": "La version {{version}} revient comme nouveau brouillon (version {{draft}}). Vérifiez-le et approuvez-le pour l’utiliser.",
+      "restoredBuiltIn": "Le texte d’origine revient comme nouveau brouillon (version {{draft}}). Vérifiez-le et approuvez-le pour l’utiliser.",
+      "history": "Toutes les versions",
+      "version": "Version {{version}}",
+      "status": {
+        "live": "Utilisée",
+        "draft": "Brouillon",
+        "earlier": "Utilisée avant"
+      },
+      "fromBuiltIn": "copie du texte d’origine",
+      "fromVersion": "copie de la version {{version}}",
+      "savedBy": "Enregistrée par {{name}}, {{at}}",
+      "approvedBy": "Approuvée par {{name}}, {{at}}",
+      "someone": "un ancien membre",
+      "restore": "Restaurer",
+      "restoreLabel": "Restaurer la version {{version}} comme nouveau brouillon",
+      "builtIn": "Le texte d’origine",
+      "builtInNote": "Le texte de cet e-mail avant toute modification.",
+      "restoreBuiltInLabel": "Restaurer le texte d’origine comme nouveau brouillon",
+      "goldHint": "Mettez un mot entre astérisques, comme *ready*, pour l’afficher en doré."
     }
   }
 }

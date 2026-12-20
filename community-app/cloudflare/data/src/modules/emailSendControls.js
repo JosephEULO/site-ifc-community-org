@@ -20,6 +20,7 @@ import { adminCardV2On, switchedOff, missingColumn, inviteSendsFor } from './onb
 import { SERIES, emailEventsExist } from './emailTracking.js';
 import { RESENDABLE } from './invitationCard.js';
 import { inviteCard, inviteSettings, renderInviteEmail, siteUrl } from './senders.js';
+import { emailWordingRoutes, wordingVersion } from './emailWording.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const isSuperAdmin = (actor) => actor.signedIn && actor.role === 'super_admin';
@@ -227,7 +228,7 @@ export function inertLinks(html) {
   return String(html).replace(/<a\b([^>]*?)\shref\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '<a$1 href="#" aria-disabled="true" data-preview-inert="true"');
 }
 
-/** GET /admin/onboarding/email/preview?signupId=&email= */
+/** GET /admin/onboarding/email/preview?signupId=&email=[&version=] (version: a wording version id, or 'built-in'; left out: the live words) */
 async function preview({ env, actor, request }) {
   const g = await guard(env, actor, request, { body: false });
   if (g.res) return g.res;
@@ -241,10 +242,18 @@ async function preview({ env, actor, request }) {
   const row = await env.DB.prepare('select first_name from onboarding_signups where id = ?1').bind(signupId).first();
   if (!row) return json({ error: 'That sign-up isn’t there any more.' }, 404);
   const s = await inviteSettings(env);
+  // The words: the live (approved) version a send would use now, or, for the wording editor's before-and-after, the version
+  // asked for (a draft, an older version, or the built-in words).
+  let wording = s.wording;
+  const asked = q.get('version');
+  if (asked) {
+    wording = await wordingVersion(env, series, asked);
+    if (wording === undefined) return json({ error: 'That version can’t be found.' }, 404);
+  }
   // The same renderer, layout and signature as the real send; the join link is a placeholder, never a live token.
-  const e = renderInviteEmail(String(row.first_name ?? ''), 'https://preview.invalid/join', { v2: s.v2, siteUrl: siteUrl(env), signature: s.signature });
+  const e = renderInviteEmail(String(row.first_name ?? ''), 'https://preview.invalid/join', { v2: s.v2, siteUrl: siteUrl(env), signature: s.signature, wording: wording?.id ? wording : null });
   const text = String(e.text).replace(/https?:\/\/\S+/g, '[link turned off in the preview]');
-  return json({ ok: true, email: series, subject: e.subject, html: inertLinks(e.html), text });
+  return json({ ok: true, email: series, subject: e.subject, html: inertLinks(e.html), text, wording: { id: wording?.id ?? null, version: wording?.version ?? 0 } });
 }
 
 export const emailSendControlRoutes = [
@@ -252,4 +261,6 @@ export const emailSendControlRoutes = [
   { method: 'POST', path: '/admin/onboarding/email/send', module: 'email_send_controls', allow: anyone, handler: sendOne },
   { method: 'POST', path: '/admin/onboarding/email/batch', module: 'email_send_controls', allow: anyone, handler: sendBatch },
   { method: 'GET', path: '/admin/onboarding/email/preview', module: 'email_send_controls', allow: anyone, handler: preview },
+  // The wording editor (EMAILSEND-002): the same switch and the same gate.
+  ...emailWordingRoutes,
 ];

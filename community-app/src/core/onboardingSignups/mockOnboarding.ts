@@ -6,6 +6,7 @@ import { adminStore } from '../api/adminStore';
 import type { WriteResult } from '../profile/schema';
 import type { Viewer } from '../types';
 import type { BulkInviteResult, EmailBatchStep, EmailPreview, InvitePreview, OnboardingSignup, SeriesEmailEvents } from './types';
+import { builtInWording, wordingFields, editableEmail, fillWording, validateWording, type Wording, type WordingVersion, type WordingView } from './wording';
 
 const ago = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
 const AGREED = '2026-12-18T15:04:05.000Z';
@@ -53,7 +54,7 @@ const V2_ONLY = new Set(['ob-5', 'ob-6']);
 let cards: OnboardingSignup[] = seed();
 const tokens = new Map<string, string>();
 
-export function resetDemoOnboarding() { cards = seed(); tokens.clear(); }
+export function resetDemoOnboarding() { cards = seed(); tokens.clear(); mockVersions.length = 0; }
 
 export async function listOnboardingSignups(viewer: Viewer): Promise<OnboardingSignup[] | null> {
   if (viewer.member?.platformRole !== 'super_admin') return [];
@@ -182,18 +183,81 @@ export async function batchSendOnboardingEmail(viewer: Viewer, req: { batchId: s
   return { ok: true, value: { done: remaining === 0, stopped: null, remaining, sentNow, failedNow: 0, sent: done.size, failed: 0, skipped } };
 }
 
-/** email_send_controls: the invite as this person would get it, in the preview's own words; links go nowhere. */
-export async function onboardingEmailPreview(viewer: Viewer, id: string, email: string): Promise<EmailPreview | null> {
-  if (viewer.member?.platformRole !== 'super_admin' || !SENDABLE_HERE.has(email)) return null;
+/** The preview's wording versions (EMAILSEND-002), newest first; kept in memory, gone on reload, like the preview's sends. */
+interface MockVersion extends WordingVersion { id: string; status: 'draft' | 'approved'; createdBy: string; approvedBy: string | null }
+const mockVersions: MockVersion[] = [];
+const mockLive = () => mockVersions.filter((v) => v.status === 'approved').sort((a, b) => String(b.approvedAt).localeCompare(String(a.approvedAt)) || b.version - a.version)[0] ?? null;
+const notSuper = (viewer: Viewer) => viewer.member?.platformRole !== 'super_admin';
+
+/** email_send_controls: the invite as this person would get it, in the live words (or the version asked for); links go nowhere. */
+export async function onboardingEmailPreview(viewer: Viewer, id: string, email: string, version?: string): Promise<EmailPreview | null> {
+  if (notSuper(viewer) || !SENDABLE_HERE.has(email)) return null;
   const c = cards.find((x) => x.id === id);
   if (!c) return null;
+  const chosen = version === 'built-in' ? null : version ? mockVersions.find((v) => v.id === version) : mockLive();
+  if (version && version !== 'built-in' && !chosen) return null;
+  const w = fillWording(chosen ?? builtInWording(email), { firstName: c.firstName });
   const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  const hi = `Hi ${c.firstName},`;
-  const body = 'Thanks for signing up. Your spot in the Indie Film Collective is ready: actors, artists and filmmakers sharing work, crewing up and making films together.';
+  const lines = (t: string) => esc(t).replace(/\n/g, '<br>');
+  // The heading's *word* is drawn gold, as the branded layout does.
+  const heading = esc(w.blocks.heading ?? '').replace(/\*([^*]+)\*/g, '<span style="color:#fcc01a">$1</span>');
+  const b = w.blocks;
   const html = `<!doctype html><html lang="en"><body style="margin:0;padding:24px;background:#0b0b0d;color:#f2f1ee;font-family:Helvetica,Arial,sans-serif">
-<div style="max-width:600px;margin:0 auto"><h1 style="font-family:Georgia,serif">Your spot is <span style="color:#fcc01a">ready</span></h1>
-<p>${esc(hi)}</p><p>${esc(body)}</p><p><a href="#" aria-disabled="true" data-preview-inert="true" style="display:inline-block;background:#fcc01a;color:#0b0b0d;padding:12px 20px;text-decoration:none">Come join us</a></p>
+<div style="max-width:600px;margin:0 auto"><h1 style="font-family:Georgia,serif">${heading}</h1>
+<p>${lines(b.greeting ?? '')}</p><p>${lines(b.body ?? '')}</p><p><a href="#" aria-disabled="true" data-preview-inert="true" style="display:inline-block;background:#fcc01a;color:#0b0b0d;padding:12px 20px;text-decoration:none">${esc(b.button ?? '')}</a></p>
+<p style="font-size:12px;color:#8a8a8f">${lines(b.small ?? '')}</p>
 <p style="font-size:12px;color:#8a8a8f">Indie Film Collective<br>Incorporated nonprofit · Federal 501(c)(3) recognition pending</p>
 <p style="font-size:12px"><a href="#" aria-disabled="true" data-preview-inert="true" style="color:#fcc01a">Unsubscribe</a></p></div></body></html>`;
-  return { subject: 'You’re invited to the Indie Film Collective', html, text: `${hi}\n\n${body}\n\nJoin here: [link turned off in the preview]` };
+  return { subject: w.subject, html, text: `${b.greeting}\n\n${b.body}\n\nJoin here: [link turned off in the preview]\n\n${b.small}`,
+    wording: { id: chosen?.id ?? null, version: chosen?.version ?? 0 } };
 }
+
+/** The wording editor's view in the preview (the same shape as the data service's). */
+export async function onboardingEmailWording(viewer: Viewer, email: string): Promise<WordingView | null> {
+  if (notSuper(viewer) || !editableEmail(email)) return null;
+  const live = mockLive();
+  const newest = mockVersions[0];
+  const draft = newest && newest.status === 'draft' && newest.version > (live?.version ?? 0) ? newest : null;
+  return {
+    email, fields: wordingFields(email), builtIn: builtInWording(email),
+    live: live ?? { id: null, version: 0, ...builtInWording(email), approvedAt: null },
+    draft,
+    versions: mockVersions.map((v) => ({ id: v.id, version: v.version, status: v.status, live: v.id === live?.id, restoredFrom: v.restoredFrom ?? null,
+      createdBy: v.createdBy, createdAt: v.createdAt ?? '', approvedBy: v.approvedBy, approvedAt: v.approvedAt ?? null })),
+  };
+}
+
+function addMockVersion(viewer: Viewer, w: Wording, restoredFrom: number | null): MockVersion {
+  const v: MockVersion = { id: crypto.randomUUID(), version: (mockVersions[0]?.version ?? 0) + 1, subject: w.subject.trim(), blocks: { ...w.blocks },
+    status: 'draft', createdBy: viewer.member?.displayName ?? 'You', createdAt: new Date().toISOString(), approvedBy: null, approvedAt: null, restoredFrom };
+  mockVersions.unshift(v);
+  return v;
+}
+
+/** Save as a new draft (checked the same way as the data service). */
+export async function saveOnboardingEmailWording(viewer: Viewer, email: string, w: Wording): Promise<WriteResult<WordingVersion>> {
+  if (notSuper(viewer)) return { ok: false, errors: ['Only the Super Admin can do this.'] };
+  if (!editableEmail(email)) return { ok: false, errors: ['That email’s words can’t be changed here.'] };
+  if (validateWording(email, w).length) return { ok: false, errors: ['Some of the words can’t be saved. Fix the marked parts.'] };
+  return { ok: true, value: addMockVersion(viewer, w, null) };
+}
+
+/** "Approve and use" in the preview. */
+export async function approveOnboardingEmailWording(viewer: Viewer, _email: string, versionId: string): Promise<WriteResult<null>> {
+  if (notSuper(viewer)) return { ok: false, errors: ['Only the Super Admin can do this.'] };
+  const v = mockVersions.find((x) => x.id === versionId);
+  if (!v) return { ok: false, errors: ['That version can’t be found.'] };
+  if (v.status !== 'draft') return { ok: false, errors: ['That version was already approved. Restore it to use it again.'] };
+  v.status = 'approved'; v.approvedBy = viewer.member?.displayName ?? 'You'; v.approvedAt = new Date().toISOString();
+  return { ok: true, value: null };
+}
+
+/** An older version, or the built-in words, as a new draft. */
+export async function restoreOnboardingEmailWording(viewer: Viewer, email: string, versionId: string): Promise<WriteResult<WordingVersion>> {
+  if (notSuper(viewer)) return { ok: false, errors: ['Only the Super Admin can do this.'] };
+  if (!editableEmail(email)) return { ok: false, errors: ['That email’s words can’t be changed here.'] };
+  const from = versionId === 'built-in' ? { version: 0, ...builtInWording(email) } : mockVersions.find((x) => x.id === versionId);
+  if (!from) return { ok: false, errors: ['That version can’t be found.'] };
+  return { ok: true, value: addMockVersion(viewer, from, from.version) };
+}
+

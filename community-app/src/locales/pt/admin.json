@@ -2894,6 +2894,73 @@
         "email_service": "O serviço de e-mail não está respondendo. Faltam {{remaining}}: tente o lote mais tarde (ninguém recebe duas vezes)."
       },
       "done": "Pronto. Enviados: {{sent}}. Não enviados: {{failed}}."
+    },
+    "wording": {
+      "edit": "Editar o texto",
+      "title": "Editar o texto",
+      "intro": "Mude o assunto e o texto. Salvar cria um rascunho; nada do que é enviado muda até você aprovar.",
+      "locked": "O layout, o link do botão para entrar, a assinatura, o rodapé, o link para cancelar a inscrição e o endereço ficam como estão e não podem ser mudados aqui.",
+      "close": "Fechar o editor",
+      "loading": "Carregando o texto…",
+      "loadFailed": "Não foi possível carregar o texto. Feche esta aba e tente de novo pelo cartão.",
+      "draftWaiting": "A versão {{version}} é um rascunho aguardando sua aprovação.",
+      "reviewDraft": "Revisar e aprovar",
+      "field": {
+        "subject": "Assunto",
+        "heading": "Título",
+        "greeting": "Saudação",
+        "body": "Mensagem",
+        "button": "Texto do botão",
+        "small": "Letras miúdas"
+      },
+      "canUse": "Você pode usar:",
+      "noPlaceholders": "Sem marcadores aqui.",
+      "mustKeep": "Precisa manter:",
+      "count": "{{used}} / {{max}} caracteres",
+      "problem": {
+        "missing": "Isto não pode ficar vazio.",
+        "too_long": "Isto passa de {{max}} caracteres.",
+        "new_line": "Isto precisa caber em uma linha.",
+        "bad_characters": "Isto tem caracteres ocultos que não podem ser enviados. Digite de novo.",
+        "link": "Links não podem ir no texto. O botão já leva o link para entrar.",
+        "unknown_placeholder": "{{placeholder}} não funciona aqui.",
+        "broken_placeholder": "Um marcador está quebrado. Escreva com duas chaves de cada lado.",
+        "required_placeholder": "Mantenha {{placeholder}} aqui.",
+        "not_editable": "Esta parte não pode ser mudada."
+      },
+      "fixFirst": "Corrija as partes marcadas para salvar.",
+      "noChanges": "Nada mudou ainda.",
+      "saveNote": "Salvar cria um rascunho. Os e-mails mantêm o texto atual até você aprovar.",
+      "saveDraft": "Salvar rascunho",
+      "reviewTitle": "Confira a versão {{version}} antes de ela ser usada",
+      "reviewNote": "Antes é o que sai agora; Depois é o rascunho. Todos os links estão desativados nos dois.",
+      "before": "Antes: versão {{version}} (em uso agora)",
+      "beforeBuiltIn": "Antes: o texto original (em uso agora)",
+      "after": "Depois: rascunho, versão {{version}}",
+      "approve": "Aprovar e usar",
+      "backToEdit": "Voltar a editar",
+      "approveNote": "A partir daí, cada e-mail de convite enviado usa este texto.",
+      "approved": "A versão {{version}} foi aprovada. Cada e-mail de convite enviado a partir de agora a usa.",
+      "restored": "A versão {{version}} voltou como um novo rascunho (versão {{draft}}). Confira e aprove para usar.",
+      "restoredBuiltIn": "O texto original voltou como um novo rascunho (versão {{draft}}). Confira e aprove para usar.",
+      "history": "Todas as versões",
+      "version": "Versão {{version}}",
+      "status": {
+        "live": "Em uso",
+        "draft": "Rascunho",
+        "earlier": "Usada antes"
+      },
+      "fromBuiltIn": "cópia do texto original",
+      "fromVersion": "cópia da versão {{version}}",
+      "savedBy": "Salva por {{name}}, {{at}}",
+      "approvedBy": "Aprovada por {{name}}, {{at}}",
+      "someone": "um ex-membro",
+      "restore": "Restaurar",
+      "restoreLabel": "Restaurar a versão {{version}} como um novo rascunho",
+      "builtIn": "O texto original",
+      "builtInNote": "O texto que este e-mail tinha antes de qualquer mudança.",
+      "restoreBuiltInLabel": "Restaurar o texto original como um novo rascunho",
+      "goldHint": "Coloque uma palavra entre asteriscos, como *ready*, para mostrá-la em dourado."
     }
   }
 }
