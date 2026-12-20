@@ -11,7 +11,7 @@ import { noteSessionExpired } from './sessionExpiry';
 const TOKEN_KEY = 'ifc.dataSession';
 
 /** reason: a fixed code some routes add beside the words (the Engagement Tracker's check-in refusals). */
-export interface DataError { status: number; error: string; errors: string[]; reason?: string }
+export interface DataError { status: number; error: string; errors: string[]; reason?: string; /** The form field a refusal is about, when the service names one. */ field?: string; code?: string }
 
 type Listener = () => void;
 const listeners = new Set<Listener>();
@@ -97,7 +97,8 @@ export async function call<T>(path: string, init: { method?: string; body?: unkn
   // The maintenance write-pause: the bar at the top says the Collective is read-only for now.
   noteMaintenanceRefusal(error);
   const errors = Array.isArray(body?.errors) ? body.errors.map(String) : [plainError(error)];
-  return { ok: false, error: { status: res.status, error, errors, ...(typeof body?.reason === 'string' ? { reason: body.reason } : {}) } };
+  return { ok: false, error: { status: res.status, error, errors, ...(typeof body?.reason === 'string' ? { reason: body.reason } : {}),
+    ...(typeof body?.field === 'string' ? { field: body.field } : {}), ...(typeof body?.code === 'string' ? { code: body.code } : {}) } };
 }
 
 /** Throws on a refusal, for reads that the screens expect to throw. */

@@ -51,7 +51,40 @@ export interface OnboardingSignup {
   referral?: CardReferral | null;
   /** admin_card_v2: the channel they came from (the website's utm_source / ?src=), when known. */
   source?: CardSource | null;
+  /** signup_card_edit: what the Super Admin edited on the card. Sent only while the switch is on (Super Admin only). */
+  edited?: CardEdits;
 }
+
+/** signup_card_edit: the card's columns only the edit form writes, and when it last did (null: never edited). */
+export interface CardEdits {
+  role2: string | null;
+  role3: string | null;
+  placeLabel: string | null;
+  editedAt: string | null;
+  bio: string | null;
+  pronouns: string | null;
+}
+
+/**
+ * signup_card_edit: what the edit form sends. Roles are role ids from the community list (primary first, then up to two
+ * more); the country is its ISO code. Empty optional fields are sent as ''.
+ */
+export interface SignupCardEdit {
+  email: string;
+  firstName: string;
+  lastName: string;
+  pronouns: string;
+  roles: string[];
+  country: string;
+  state: string;
+  city: string;
+  placeLabel: string;
+  workLink: string;
+  whyJoining: WhyJoining[];
+  bio: string;
+}
+/** What a card edit answers: done, or the reason with the field it is about when there is one. */
+export type CardEditResult = { ok: true; value: null } | { ok: false; errors: string[]; field?: string; code?: string };
 
 /** admin_card_v2: a card's code resolved to the member whose live link it is, or a code nothing answers to. */
 export type CardReferral = { status: 'referred'; profile: CardMember } | { status: 'unrecognised' };
