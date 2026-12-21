@@ -69,7 +69,13 @@
   "Steps": {
     "progress": "Step {{step}} of {{total}}",
     "next": "Next",
-    "back": "Back"
+    "back": "Back",
+    "header": "Before you join",
+    "eyebrow": "Indie Film Collective",
+    "subtitle": "Our code of conduct guides how we treat each other on set, at events, online and in private messages.",
+    "count": "{{step}} of {{total}}",
+    "valuesTitleTop": "What we",
+    "valuesTitleBottom": "stand for"
   },
   "Listen": {
     "listen": "Listen",

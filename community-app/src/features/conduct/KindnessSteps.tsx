@@ -10,10 +10,10 @@
  * Every word is the single card's (the conduct namespace); only "Step X of 4", "Next" and "Back" are new. There is one
  * agreement, on the last card, and it posts the same version (Version 1, or Version 2 while kindness_code_v2 is on).
  *
- * Accessible: four dots (decorative) and "Step X of 4" in a polite live region, so moving card to card is announced;
+ * Accessible: four dashes (decorative) and "Step X of 4" in a polite live region, so moving card to card is announced;
  * Back and Next are real buttons; each move puts focus on the new card's heading; "Read the full Code" is on every card;
  * the slide-in is skipped under prefers-reduced-motion (.kc-step-in in styles.css). Every card has a heading at the
- * card-title level, and cards 2 to 4 keep the Code's name as a hidden heading above it, so the outline stays whole.
+ * card-title level, under the header bar's heading (KC-007), so the outline stays whole.
  * The owner's colours are the single card's (KC_COLOURS), scoped to this screen.
  *
  * Listen (owner approval, Dec 20, 2026): each card has a small "Listen" button that plays the owner's own recorded voice
@@ -26,6 +26,18 @@
  * recordings serve both; card 1's recording is the welcome, so a member re-agreeing to an updated Code (the "We've
  * updated the Kindness Code" intro) doesn't get card 1's button or transcript. Nothing here animates, so reduced motion
  * has nothing to skip.
+ *
+ * KC-007 (owner mockups, Dec 21, 2026): the cards are restyled inside the same module and switch. Every card has a header
+ * bar (a gold clapperboard and "Before you join", the screen's heading, where focus starts; no close button, as agreeing
+ * is still the only way on), a dark body with a warm gradient and a decorative diagonal film strip (aria-hidden, hidden
+ * on phones, behind the words), and a footer (Back, four dashes and "X of 4", the gold Next). Card 1: the gold eyebrow
+ * "Indie Film Collective" (stays in English), the title in two lines ("Kindness Code" in gold italic), the new subtitle,
+ * "Read the full Code", then Listen and Read transcript; its old eyebrow, subtitle, "where" line and intro line are
+ * replaced (owner approved the new wording). Card 2: "The Collective Kindness Code" as the eyebrow, "What we stand for"
+ * with "stand for" in gold italic, the four values in a 2x2 grid (one column on phones). Cards 2 to 4 end with a divider,
+ * "Read the full Code" on the left and Listen on the right. Cards 3 and 4 keep their words and order. The "Step X of 4"
+ * live region is now visually hidden (the footer's "X of 4" is what shows). The Listen pill shows a headphones mark
+ * (a pause mark while playing); its name is still only Listen or Pause.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
@@ -49,14 +61,56 @@ export const CARD_AUDIO = [1, 2, 3, 4].map((n) => ({
   transcript: `${AUDIO_DIR}/kindness-card-${n}-${AUDIO_VERSION}.txt`,
 }));
 
-/** The play and pause marks on the Listen button (decorative; the button has its own name). */
-function PlayIcon({ playing }: { playing: boolean }) {
+/** Small line icons for the redesigned cards (KC-007; decorative, aria-hidden; each control has its own name). */
+function LineIcon({ d, className = 'size-4' }: { d: React.ReactNode; className?: string }) {
   return (
-    <svg aria-hidden="true" focusable="false" viewBox="0 0 16 16" className="size-3.5 shrink-0" fill="currentColor">
-      {playing ? <><rect x="3.5" y="2.5" width="3" height="11" rx="0.8" /><rect x="9.5" y="2.5" width="3" height="11" rx="0.8" /></> : <path d="M4.5 2.6v10.8a.6.6 0 0 0 .9.5l8.4-5.4a.6.6 0 0 0 0-1L5.4 2.1a.6.6 0 0 0-.9.5z" />}
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}
+      strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`}>{d}</svg>
+  );
+}
+const ICON = {
+  clapper: <><path d="M3.5 10h17v9a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19z" /><path d="M3.3 10 19.4 5.6l-.8-3L2.5 7z" /><path d="m7.6 4.6 2.3 3.6M12.5 3.3l2.3 3.6" /><path d="M3.5 14h17" /></>,
+  headphones: <><path d="M4 16v-4a8 8 0 0 1 16 0v4" /><rect x="3" y="14" width="4.5" height="6.5" rx="1.6" /><rect x="16.5" y="14" width="4.5" height="6.5" rx="1.6" /></>,
+  pause: <><path d="M9 5v14M15 5v14" /></>,
+  right: <><path d="M4.5 12h15M13.5 6l6 6-6 6" /></>,
+  left: <><path d="M19.5 12h-15M10.5 6l-6 6 6 6" /></>,
+};
+
+/**
+ * The large diagonal film strip behind card 1 (and a smaller one at the top of cards 2 to 4): decorative, aria-hidden,
+ * behind the words (the words sit above it), faded at both ends, and hidden on phones so it never sits under text.
+ */
+function FilmStrip({ id, small = false }: { id: string; small?: boolean }) {
+  const frames = 6;
+  const h = frames * 100;
+  return (
+    <svg aria-hidden="true" focusable="false" viewBox={`0 0 110 ${h}`}
+      className={`pointer-events-none absolute hidden sm:block ${small ? '-top-24 right-6 h-[300px] rotate-[32deg] opacity-60' : '-top-36 right-[-1.5rem] h-[640px] rotate-[26deg] opacity-90'}`}>
+      <defs>
+        <linearGradient id={`${id}-fade`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#fff" stopOpacity={small ? 0.9 : 0} /><stop offset="0.25" stopColor="#fff" stopOpacity="1" />
+          <stop offset="0.7" stopColor="#fff" stopOpacity="0.8" /><stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </linearGradient>
+        <mask id={`${id}-mask`}><rect width="110" height={h} fill={`url(#${id}-fade)`} /></mask>
+      </defs>
+      <g mask={`url(#${id}-mask)`}>
+        <rect x="0" y="0" width="110" height={h} rx="4" fill="#f0b23c" fillOpacity="0.28" />
+        {Array.from({ length: frames }, (_, i) => (
+          <rect key={`f${i}`} x="20" y={i * 100 + 8} width="70" height="84" rx="2" fill="#141318" fillOpacity="0.92" />
+        ))}
+        {Array.from({ length: frames * 5 }, (_, i) => (
+          <g key={`h${i}`} fill="#141318" fillOpacity="0.95">
+            <rect x="5" y={i * 20 + 6} width="8" height="9" rx="1.5" /><rect x="97" y={i * 20 + 6} width="8" height="9" rx="1.5" />
+          </g>
+        ))}
+      </g>
     </svg>
   );
 }
+
+/** The card titles (KC-007 mockup): a light serif, the second part in gold italic. */
+const CARD_TITLE: React.CSSProperties = { fontFamily: TITLE_FONT.fontFamily, fontWeight: 450, lineHeight: 1.06, letterSpacing: '-0.01em' };
+const BODY_GROUND = 'radial-gradient(120% 90% at 88% 12%, rgba(240,178,60,0.09), transparent 55%), linear-gradient(180deg, #17161b 0%, #121115 100%)';
 
 type Transcript = { state: 'loading' } | { state: 'ok'; text: string } | { state: 'failed' };
 
@@ -142,140 +196,183 @@ export function KindnessSteps({ titleId, level = 2, updated = false, onFullCode,
 
   const go = (n: number) => { stop(); moved.current = true; setStep(n); };
 
+  // The footer's progress: four short dashes (the done and current ones gold) and "X of 4"; decorative, as the live
+  // "Step X of 4" above says it.
+  const progress = (
+    <div className="flex items-center gap-3">
+      <ol aria-hidden="true" className="flex gap-1.5">
+        {Array.from({ length: TOTAL }, (_, i) => (
+          <li key={i} className={`h-[3px] rounded-full ${i === 0 && step === 0 ? 'w-6' : 'w-5'} ${i <= step ? 'bg-[var(--kc-gold)]' : 'bg-white/15'}`} />
+        ))}
+      </ol>
+      <span aria-hidden="true" className="whitespace-nowrap text-[13px] font-semibold text-[var(--kc-muted)]">{t('Steps.count', { step: step + 1, total: TOTAL })}</span>
+    </div>
+  );
+
   const cardHeading = 'outline-none';
-  const hiddenName = step > 0 && <Intro className="sr-only" lang="en">{t('names.conduct')}</Intro>;
+  const eyebrow = 'text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--kc-gold)] sm:text-xs';
+
+  const fullCode = (
+    <Link to={CONDUCT_PATH} onClick={onFullCode}
+      className="inline-flex items-center gap-2 whitespace-nowrap text-sm font-bold text-[var(--kc-gold)] underline-offset-4 hover:underline focus-visible:underline">
+      {t('Card.fullCode')}<LineIcon d={ICON.right} />
+    </Link>
+  );
+  // Listen (a pill with the headphones mark) and Read transcript (a plain text button), the same on every card.
+  const listenRow = hasAudio && (
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+      {canListen && (
+        <button ref={listenButton} type="button" onClick={listen} aria-pressed={playing}
+          className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-white/15 bg-white/[0.03] px-4 py-1.5 text-sm font-bold sm:py-2 text-[var(--kc-text)] transition-colors hover:border-[var(--kc-gold)] aria-pressed:border-[var(--kc-gold)] aria-pressed:bg-[var(--kc-gold)]/10">
+          <LineIcon d={playing ? ICON.pause : ICON.headphones} className="size-[18px] text-[var(--kc-gold)]" />
+          {playing ? t('Listen.pause') : t('Listen.listen')}
+        </button>
+      )}
+      <button type="button" onClick={toggleTranscript} aria-expanded={openTranscript} aria-controls={transcriptId}
+        className="whitespace-nowrap text-sm font-semibold text-[var(--kc-muted)] underline-offset-4 hover:text-[var(--kc-text)] hover:underline aria-expanded:text-[var(--kc-text)]">
+        {t('Listen.transcript')}
+      </button>
+    </div>
+  );
+  const transcriptPanel = hasAudio && (
+    <div id={transcriptId} hidden={!openTranscript} lang="en"
+      className="mt-3 max-h-56 overflow-y-auto whitespace-pre-line rounded-lg border border-[var(--kc-line)] bg-black/20 px-3 py-2.5 text-start text-[13.5px] leading-relaxed text-[var(--kc-muted)]">
+      {openTranscript && (transcript?.state === 'ok' ? transcript.text
+        : transcript?.state === 'failed' ? <a href={CARD_AUDIO[step]!.transcript} target="_blank" rel="noopener" className="font-semibold text-[var(--kc-gold)] underline underline-offset-4">{t('Listen.transcript')}</a>
+        : <span aria-hidden>…</span>)}
+    </div>
+  );
+  // Cards 2 to 4: a divider, then "Read the full Code" on the left and Listen on the right (they wrap on a phone).
+  const bottomRow = (
+    <>
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2.5 border-t border-[var(--kc-line)] pt-3.5 sm:mt-6 sm:gap-y-3 sm:pt-5">
+        {fullCode}
+        {listenRow}
+      </div>
+      {transcriptPanel}
+    </>
+  );
 
   return (
     <div ref={root} data-theme="dark" style={KC_COLOURS} data-step={step + 1}
-      className="kc-screen kc-steps scroll-mt-3 rounded-2xl bg-[var(--kc-ground)] px-2.5 pb-3 pt-3 text-[var(--kc-text)] sm:px-5 sm:pb-5 sm:pt-5">
-      {hiddenName}
-      <div className="mb-2.5 flex flex-col items-center gap-1.5 sm:mb-4">
-        <ol aria-hidden="true" className="flex gap-2">
-          {Array.from({ length: TOTAL }, (_, i) => (
-            <li key={i} className={`size-2.5 rounded-full transition-colors ${i === step ? 'bg-[var(--kc-gold)]' : i < step ? 'bg-[var(--kc-gold)]/45' : 'bg-[var(--kc-line)]'}`} />
-          ))}
-        </ol>
-        <p aria-live="polite" aria-atomic="true" className="text-xs font-semibold tracking-wide text-[var(--kc-muted)]">
-          {t('Steps.progress', { step: step + 1, total: TOTAL })}
-        </p>
+      className="kc-screen kc-steps scroll-mt-3 overflow-hidden rounded-2xl border border-[var(--kc-line)] bg-[var(--kc-card)] text-[var(--kc-text)] shadow-2xl">
+      {/* "Step X of 4", read aloud on every move; the dashes and "X of 4" in the footer are what shows. */}
+      <p aria-live="polite" aria-atomic="true" className="sr-only">{t('Steps.progress', { step: step + 1, total: TOTAL })}</p>
+
+      {/* The header bar: the clapperboard and "Before you join" (the screen's heading, where focus starts). There is no
+          close button: agreeing is the only way on (the pop-up ignores Escape), as before. */}
+      <div className="flex items-center gap-3 border-b border-[var(--kc-line)] px-5 py-3.5 sm:px-8 sm:py-5">
+        <LineIcon d={ICON.clapper} className="size-6 text-[var(--kc-gold)]" />
+        <Intro id={headingId(0)} tabIndex={-1} className={`text-[15px] font-bold text-[var(--kc-text)] sm:text-base ${cardHeading}`}>
+          {t(updated ? 'Agree.updatedHeading' : 'Steps.header')}
+        </Intro>
       </div>
 
       {/* The one audio element for every card's recording: nothing loads before Listen, nothing plays by itself. */}
       <audio ref={audio} preload="none" className="hidden" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
         onEnded={() => setPlaying(false)} onError={() => { if (loadedCard.current !== null) fail(loadedCard.current); }} />
 
-      <section key={step} aria-labelledby={headingId(step)}
-        className="kc-card kc-step-in rounded-2xl border border-[var(--kc-line)] border-t-[3px] border-t-[var(--kc-gold)] bg-[var(--kc-card)] px-4 pb-4 pt-4 shadow-2xl sm:px-11 sm:pb-6 sm:pt-6">
-        {hasAudio && (
-          <div className="mb-3 sm:mb-4">
-            <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1">
-              {canListen && (
-                <button ref={listenButton} type="button" onClick={listen} aria-pressed={playing}
-                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--kc-gold)] px-3 py-1 text-[13px] font-semibold text-[var(--kc-gold)] transition-colors hover:bg-[var(--kc-gold)]/10 aria-pressed:bg-[var(--kc-gold)]/15">
-                  <PlayIcon playing={playing} />{playing ? t('Listen.pause') : t('Listen.listen')}
-                </button>
-              )}
-              <button type="button" onClick={toggleTranscript} aria-expanded={openTranscript} aria-controls={transcriptId}
-                className="whitespace-nowrap text-[13px] font-semibold text-[var(--kc-muted)] underline underline-offset-4 hover:text-[var(--kc-text)]">
-                {t('Listen.transcript')}
-              </button>
-            </div>
-            <div id={transcriptId} hidden={!openTranscript} lang="en"
-              className="mt-2 whitespace-pre-line rounded-lg border border-[var(--kc-line)] bg-white/[0.02] px-3 py-2.5 text-start text-[13.5px] leading-relaxed text-[var(--kc-muted)]">
-              {openTranscript && (transcript?.state === 'ok' ? transcript.text
-                : transcript?.state === 'failed' ? <a href={CARD_AUDIO[step]!.transcript} target="_blank" rel="noopener" className="font-semibold text-[var(--kc-gold)] underline underline-offset-4">{t('Listen.transcript')}</a>
-                : <span aria-hidden>…</span>)}
-            </div>
-          </div>
-        )}
-        {step === 0 && (
-          <div className="text-center">
-            <Intro id={headingId(0)} tabIndex={-1} className={`text-xl font-semibold text-[var(--kc-text)] sm:text-2xl ${cardHeading}`}>{t(updated ? 'Agree.updatedHeading' : 'Agree.heading')}</Intro>
-            <p id={`${titleId}-introline`} className="mt-2 text-[15px] leading-relaxed text-[var(--kc-muted)]">{updated ? t('Agree.updatedIntro', { version: currentConduct().version }) : t('Agree.intro')}</p>
-            <div className="mx-auto mt-6 max-w-xl border-t border-[var(--kc-line)] pt-6 text-start sm:mt-8 sm:pt-8">
-              <p className="text-[0.8rem] font-bold uppercase tracking-[0.1em] text-[var(--kc-gold)]">{t('Card.eyebrow')}</p>
-              <Title id={titleId} lang="en" className="mt-1.5" style={TITLE_FONT}>
-                <span className="text-[var(--kc-text)]">{t('names.cardTitleTop')}</span>{' '}
-                <span className="text-[var(--kc-gold)]">{t('names.cardTitleBottom')}</span>
+      <section key={step} aria-labelledby={step === 0 ? titleId : headingId(step)}
+        className="kc-card kc-step-in relative isolate overflow-hidden px-5 pb-5 pt-5 sm:px-11 sm:pb-8 sm:pt-9" style={{ background: BODY_GROUND }}>
+        <FilmStrip id={`${titleId}-strip`} small={step > 0} />
+        <div className="relative">
+          {step === 0 && (
+            <div className="sm:max-w-[27rem]">
+              <p className={eyebrow} lang="en">{t('Steps.eyebrow')}</p>
+              <Title id={titleId} lang="en" className="mt-3 text-[2.5rem] sm:mt-4 sm:text-[3.4rem]" style={CARD_TITLE}>
+                <span className="block text-[var(--kc-text)]">{t('names.cardTitleTop')}</span>{' '}
+                <span className="block italic text-[var(--kc-gold)]">{t('names.cardTitleBottom')}</span>
               </Title>
-              <p className="mt-4 text-base font-semibold">{t('Card.subtitle')}</p>
-              <p className="mt-1.5 text-[15px] italic leading-snug text-[var(--kc-muted)]">{t('Card.where')}</p>
+              <p id={updated ? undefined : `${titleId}-introline`} className="mt-4 text-[15px] leading-relaxed text-[var(--kc-muted)] sm:mt-5 sm:text-base">{t('Steps.subtitle')}</p>
+              {updated && <p id={`${titleId}-introline`} className="mt-3 text-[15px] leading-relaxed text-[var(--kc-text)]">{t('Agree.updatedIntro', { version: currentConduct().version })}</p>}
+              <div className="mt-4 sm:mt-5">{fullCode}</div>
+              {hasAudio && <div className="mt-5 sm:mt-7">{listenRow}{transcriptPanel}</div>}
             </div>
-          </div>
-        )}
+          )}
 
-        {step === 1 && (
-          <div className="rounded-xl border border-[var(--kc-gold)] px-4 pb-5 pt-5 sm:px-6">
-            <Title id={headingId(1)} tabIndex={-1} className={`text-center text-[18px] font-bold uppercase tracking-[0.1em] text-[var(--kc-gold)] ${cardHeading}`}>{t('Card.valuesTitle')}</Title>
-            <ul aria-labelledby={headingId(1)} className="mt-5 grid gap-x-10 gap-y-4 sm:grid-cols-2 sm:gap-y-5">
-              {VALUE_KEYS.map((k) => (
-                <li key={k} className="flex gap-3 text-[15px] leading-relaxed">
-                  <ValueIcon name={k} />
-                  <span>
-                    <strong className="block font-bold text-[var(--kc-gold)]">{t(`Card.values.${k}.name`)}</strong>
-                    <span>{t(`Card.values.${k}.text`)}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+          {step === 1 && (
+            <>
+              <p className={eyebrow} lang="en">{t('names.conduct')}</p>
+              <Title id={headingId(1)} tabIndex={-1} className={`mt-2.5 text-[2.1rem] sm:mt-3 sm:text-[2.75rem] ${cardHeading}`} style={CARD_TITLE}>
+                <span className="text-[var(--kc-text)]">{t('Steps.valuesTitleTop')}</span>{' '}
+                <span className="italic text-[var(--kc-gold)]">{t('Steps.valuesTitleBottom')}</span>
+              </Title>
+              <ul aria-labelledby={headingId(1)} className="mt-5 grid gap-x-12 gap-y-4 sm:mt-6 sm:grid-cols-2 sm:gap-y-6">
+                {VALUE_KEYS.map((k) => (
+                  <li key={k} className="flex gap-3.5">
+                    <ValueIcon name={k} />
+                    <span>
+                      <strong className="block text-base font-bold text-[var(--kc-text)]">{t(`Card.values.${k}.name`)}</strong>
+                      <span className="mt-1 block text-[14.5px] leading-relaxed text-[var(--kc-muted)] sm:text-[15px]">{t(`Card.values.${k}.text`)}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              {bottomRow}
+            </>
+          )}
 
-        {/* We do / We don't: row n lines up with row n across the columns (subgrid); stacked and a little tighter on phones. */}
-        {step === 2 && (
-          <div className="flex flex-col gap-3.5 sm:grid sm:grid-cols-2 sm:grid-rows-[repeat(7,auto)] sm:gap-x-8 sm:gap-y-2.5">
-            {([['do', DO_KEYS, 'var(--kc-green)', '✓'], ['dont', DONT_KEYS, 'var(--kc-red)', '×']] as const).map(([side, keys, colour, mark]) => (
-              <div key={side} className={`sm:row-span-7 sm:grid sm:grid-rows-subgrid sm:gap-y-2.5 ${side === 'dont' ? 'border-t border-[var(--kc-line)] pt-3.5 sm:border-t-0 sm:pt-0' : ''}`}>
-                <Title id={`${titleId}-${side}`} tabIndex={side === 'do' ? -1 : undefined} className={`text-[0.8rem] font-bold uppercase tracking-[0.12em] ${cardHeading}`} style={{ color: colour }}>{t(side === 'do' ? 'Card.doTitle' : 'Card.dontTitle')}</Title>
-                <ul aria-labelledby={`${titleId}-${side}`} className="mt-2 flex flex-col gap-1.5 sm:row-span-6 sm:mt-1.5 sm:grid sm:grid-rows-subgrid sm:gap-y-2.5">
-                  {keys.map((k) => (
-                    <li key={k} className="flex gap-2.5 text-[14.5px] leading-snug sm:gap-3 sm:text-[15px]">
-                      <span aria-hidden className="w-4 shrink-0 font-bold" style={{ color: colour }}>{mark}</span>
-                      <span>{t(`Card.${side}.${k}`)}</span>
-                    </li>
-                  ))}
-                </ul>
+          {/* We do / We don't: row n lines up with row n across the columns (subgrid); stacked and a little tighter on phones. */}
+          {step === 2 && (
+            <>
+              <p className={`mb-4 hidden sm:block ${eyebrow}`} lang="en">{t('names.conduct')}</p>
+              <div className="flex flex-col gap-3.5 sm:grid sm:grid-cols-2 sm:grid-rows-[repeat(7,auto)] sm:gap-x-8 sm:gap-y-2.5">
+                {([['do', DO_KEYS, 'var(--kc-green)', '✓'], ['dont', DONT_KEYS, 'var(--kc-red)', '×']] as const).map(([side, keys, colour, mark]) => (
+                  <div key={side} className={`sm:row-span-7 sm:grid sm:grid-rows-subgrid sm:gap-y-2.5 ${side === 'dont' ? 'border-t border-[var(--kc-line)] pt-3.5 sm:border-t-0 sm:pt-0' : ''}`}>
+                    <Title id={`${titleId}-${side}`} tabIndex={side === 'do' ? -1 : undefined} className={`text-[0.8rem] font-bold uppercase tracking-[0.12em] ${cardHeading}`} style={{ color: colour }}>{t(side === 'do' ? 'Card.doTitle' : 'Card.dontTitle')}</Title>
+                    <ul aria-labelledby={`${titleId}-${side}`} className="mt-2 flex flex-col gap-1.5 sm:row-span-6 sm:mt-1.5 sm:grid sm:grid-rows-subgrid sm:gap-y-2.5">
+                      {keys.map((k) => (
+                        <li key={k} className="flex gap-2.5 text-[14.5px] leading-snug sm:gap-3 sm:text-[15px]">
+                          <span aria-hidden className="w-4 shrink-0 font-bold" style={{ color: colour }}>{mark}</span>
+                          <span>{t(`Card.${side}.${k}`)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-        )}
+              {bottomRow}
+            </>
+          )}
 
-        {step === 3 && (
-          <>
-            {/* The report box's words are the single card's; its lead is this card's heading. */}
-            <div className="rounded-xl border border-[var(--kc-line)] border-l-[3px] border-l-[var(--kc-gold)] bg-white/[0.02] px-4 py-3 text-[15px] leading-snug sm:px-5 sm:py-3.5 sm:leading-relaxed">
-              <Title id={headingId(3)} tabIndex={-1} className={`inline text-[15px] font-bold text-[var(--kc-gold)] ${cardHeading}`}>{t('Card.calloutLead')}</Title>{' '}
-              {t('Card.calloutAnd')} <em>{t('Card.calloutLookOut')}</em> {t('Card.calloutBody')}
-            </div>
-            {/* Pressing Agree stops the recording (the form's submit, caught on its way up). */}
-            <div className="pt-3 sm:pt-5" onSubmitCapture={stop}>
-              <KindnessAgreement onAgreed={onAgreed} compact />
-            </div>
-          </>
-        )}
-
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-x-2 gap-y-3 border-t border-[var(--kc-line)] pt-3 sm:mt-6 sm:flex-nowrap sm:pt-4">
-          <div className="min-w-[5.5rem]">
-            {step > 0 && (
-              <button type="button" onClick={() => go(step - 1)}
-                className="whitespace-nowrap rounded-lg border border-[var(--kc-line)] px-4 py-2.5 text-sm font-semibold text-[var(--kc-text)] transition hover:border-[var(--kc-muted)]">
-                <span aria-hidden>← </span>{t('Steps.back')}
-              </button>
-            )}
-          </div>
-          <Link to={CONDUCT_PATH} onClick={onFullCode} className="order-last w-full text-center text-sm font-bold text-[var(--kc-gold)] underline-offset-4 hover:underline focus-visible:underline sm:order-none sm:w-auto">
-            {t('Card.fullCode')}{'\u00a0'}<span aria-hidden>→</span>
-          </Link>
-          <div className="flex min-w-[5.5rem] justify-end">
-            {step < TOTAL - 1 && (
-              <button type="button" onClick={() => go(step + 1)}
-                className="whitespace-nowrap rounded-lg bg-[var(--kc-gold)] px-5 py-2.5 text-sm font-bold text-[#141006] transition hover:brightness-110 active:brightness-95">
-                {t('Steps.next')}<span aria-hidden> →</span>
-              </button>
-            )}
-          </div>
+          {step === 3 && (
+            <>
+              <p className={`mb-4 hidden sm:block ${eyebrow}`} lang="en">{t('names.conduct')}</p>
+              {/* The report box's words are the single card's; its lead is this card's heading. */}
+              <div className="rounded-xl border border-[var(--kc-line)] border-l-[3px] border-l-[var(--kc-gold)] bg-white/[0.02] px-4 py-3 text-[15px] leading-snug sm:px-5 sm:py-3.5 sm:leading-relaxed">
+                <Title id={headingId(3)} tabIndex={-1} className={`inline text-[15px] font-bold text-[var(--kc-gold)] ${cardHeading}`}>{t('Card.calloutLead')}</Title>{' '}
+                {t('Card.calloutAnd')} <em>{t('Card.calloutLookOut')}</em> {t('Card.calloutBody')}
+              </div>
+              {bottomRow}
+              {/* Pressing Agree stops the recording (the form's submit, caught on its way up). */}
+              <div className="pt-3 sm:pt-4" onSubmitCapture={stop}>
+                <KindnessAgreement onAgreed={onAgreed} compact />
+              </div>
+            </>
+          )}
         </div>
       </section>
+
+      {/* The footer: Back on the left, the dashes and "X of 4" (in the middle; on the left on card 1), Next on the right. */}
+      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 border-t border-[var(--kc-line)] px-5 py-3.5 sm:px-8 sm:py-5">
+        <div className="flex">
+          {step > 0 ? (
+            <button type="button" onClick={() => go(step - 1)}
+              className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg py-2 pe-2 text-sm font-bold text-[var(--kc-text)] transition-colors hover:text-[var(--kc-gold)]">
+              <LineIcon d={ICON.left} />{t('Steps.back')}
+            </button>
+          ) : progress}
+        </div>
+        <div>{step > 0 && progress}</div>
+        <div className="flex justify-end">
+          {step < TOTAL - 1 && (
+            <button type="button" onClick={() => go(step + 1)}
+              className="inline-flex items-center gap-3 whitespace-nowrap rounded-xl bg-[var(--kc-gold)] px-5 py-3 text-sm font-bold text-[#141006] transition hover:brightness-110 active:brightness-95 sm:px-6">
+              {t('Steps.next')}<LineIcon d={ICON.right} />
+            </button>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

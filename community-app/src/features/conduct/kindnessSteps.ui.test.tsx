@@ -92,18 +92,22 @@ describe('Kindness Code in four cards (kindness_cards_split)', () => {
     const next = () => within(dialog).getByRole('button', { name: 'Next' });
     const back = () => within(dialog).queryByRole('button', { name: 'Back' });
     const fullCode = () => within(dialog).getByRole('link', { name: /Read the full Code/ });
-    expect(dialog).toHaveAccessibleDescription('This is how we take care of each other, on set and online. Please read it, then tick the box and agree.');
+    expect(dialog).toHaveAccessibleDescription('Our code of conduct guides how we treat each other on set, at events, online and in private messages.');
 
-    // Card 1: welcome, eyebrow, title, subtitle, where. No values, no columns, no box yet; no Back.
+    // Card 1 (KC-007 mockup): the "Before you join" header, the eyebrow, the title, the new subtitle. The old intro line,
+    // eyebrow, subtitle and "where" line are gone (owner approved). No values, no columns, no box yet; no Back.
     expect(status()).toHaveTextContent('Step 1 of 4');
     expect(status()).toHaveAttribute('aria-live', 'polite');
-    const intro = within(dialog).getByRole('heading', { level: 2, name: 'Welcome to the community. Before you begin.' });
+    expect(within(dialog).getByText('1 of 4')).toBeInTheDocument();
+    const intro = within(dialog).getByRole('heading', { level: 2, name: 'Before you join' });
     expect(intro).toHaveFocus();
-    expect(within(dialog).getByText('This is how we take care of each other, on set and online. Please read it, then tick the box and agree.')).toBeInTheDocument();
-    expect(within(dialog).getByText('How we take care of each other')).toBeInTheDocument();
+    expect(within(dialog).getByText('Indie Film Collective')).toBeInTheDocument();
     expect(within(dialog).getByRole('heading', { level: 3, name: dialogName })).toBeInTheDocument();
-    expect(within(dialog).getByText('The Indie Film Collective Code of Conduct')).toBeInTheDocument();
-    expect(within(dialog).getByText('For everywhere we gather as a community: Online, in messages, at events and on set.')).toBeInTheDocument();
+    expect(within(dialog).getByText('Our code of conduct guides how we treat each other on set, at events, online and in private messages.')).toBeInTheDocument();
+    expect(within(dialog).queryByText('This is how we take care of each other, on set and online. Please read it, then tick the box and agree.')).not.toBeInTheDocument();
+    expect(within(dialog).queryByText('How we take care of each other')).not.toBeInTheDocument();
+    expect(within(dialog).queryByText('The Indie Film Collective Code of Conduct')).not.toBeInTheDocument();
+    expect(within(dialog).queryByText('For everywhere we gather as a community: Online, in messages, at events and on set.')).not.toBeInTheDocument();
     expect(within(dialog).queryByRole('list', { name: 'What we stand for' })).not.toBeInTheDocument();
     expect(within(dialog).queryByRole('checkbox')).not.toBeInTheDocument();
     expect(back()).not.toBeInTheDocument();
@@ -112,6 +116,8 @@ describe('Kindness Code in four cards (kindness_cards_split)', () => {
     // Card 2: the four values with their icons; focus on its heading.
     await user.click(next());
     expect(status()).toHaveTextContent('Step 2 of 4');
+    expect(within(dialog).getByText('2 of 4')).toBeInTheDocument();
+    expect(within(dialog).getByText('The Collective Kindness Code')).toBeInTheDocument(); // card 2's eyebrow
     const valuesHeading = within(dialog).getByRole('heading', { level: 3, name: 'What we stand for' });
     expect(valuesHeading).toHaveFocus();
     const values = within(dialog).getByRole('list', { name: 'What we stand for' });
@@ -120,14 +126,14 @@ describe('Kindness Code in four cards (kindness_cards_split)', () => {
       'FairnessClear agreements, honest credit, and people get paid what they were promised.',
       'Emotional honestyCreative work is personal, so we give feedback with care and receive it with grace.']);
     expect(values.querySelectorAll('svg[aria-hidden="true"]')).toHaveLength(4);
-    expect(within(dialog).queryByText('Welcome to the community. Before you begin.')).not.toBeInTheDocument();
+    expect(within(dialog).queryByText('Indie Film Collective')).not.toBeInTheDocument();
     expect(within(dialog).queryByRole('checkbox')).not.toBeInTheDocument();
     expect(fullCode()).toBeInTheDocument();
 
     // Back returns to card 1 (focus on its heading), Next again goes on.
     await user.click(back()!);
     expect(status()).toHaveTextContent('Step 1 of 4');
-    expect(within(dialog).getByRole('heading', { level: 2, name: 'Welcome to the community. Before you begin.' })).toHaveFocus();
+    expect(within(dialog).getByRole('heading', { level: 2, name: 'Before you join' })).toHaveFocus();
     await user.click(next());
     await user.click(next());
 
@@ -191,13 +197,13 @@ describe('Kindness Code in four cards (kindness_cards_split)', () => {
   it('on: /welcome/code-of-conduct shows the four cards as a page (an h1 on every card), then goes on', { timeout: 30000 }, async () => {
     adminStore.replaceModules({ code_of_conduct: true, kindness_cards_split: true });
     const router = renderAt('/welcome/code-of-conduct?next=%2Fconnections');
-    expect(await screen.findByRole('heading', { level: 1, name: 'Welcome to the community. Before you begin.' }, W)).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Before you join' }, W)).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: dialogName })).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     const user = userEvent.setup();
     for (let i = 0; i < 3; i++) {
       await user.click(screen.getByRole('button', { name: 'Next' }));
-      expect(screen.getByRole('heading', { level: 1, name: dialogName })).toHaveClass('sr-only');
+      expect(screen.getByRole('heading', { level: 1, name: 'Before you join' })).toBeInTheDocument(); // the header bar, on every card
     }
     expect(screen.getByRole('heading', { level: 2, name: 'Every member agrees to this Code' })).toHaveFocus();
     await user.click(screen.getByRole('checkbox', { name: /I’ve read The Collective Kindness Code/ }));
@@ -219,10 +225,10 @@ describe('Kindness Code in four cards (kindness_cards_split)', () => {
     const listen = within(dialog).getByRole('button', { name: 'Listen' });
     const transcript = within(dialog).getByRole('button', { name: 'Read transcript' });
     await user.tab(); expect(link).toHaveFocus();
-    await user.tab(); expect(next).toHaveFocus();
-    await user.tab(); expect(listen).toHaveFocus(); // wraps to the top of the card
+    await user.tab(); expect(listen).toHaveFocus();
     await user.tab(); expect(transcript).toHaveFocus();
-    await user.tab(); expect(link).toHaveFocus();
+    await user.tab(); expect(next).toHaveFocus();
+    await user.tab(); expect(link).toHaveFocus(); // wraps to the top of the card
   });
 });
 
@@ -292,7 +298,7 @@ describe('Listen: the owner reading each card (kindness_cards_split on)', () => 
     await user.click(within(dialog).getByRole('button', { name: LABEL }));
     act(() => { fireEvent.error(audioEl()); });
     expect(within(dialog).queryByRole('button', { name: LABEL })).not.toBeInTheDocument();
-    expect(within(dialog).getByRole('heading', { level: 2, name: 'Welcome to the community. Before you begin.' })).toHaveFocus();
+    expect(within(dialog).getByRole('heading', { level: 2, name: 'Before you join' })).toHaveFocus();
     expect(within(dialog).queryByRole('alert')).toBeNull();
     // A play() the browser refuses, on card 4.
     media.playError = 'NotSupportedError';
@@ -341,7 +347,7 @@ describe('Listen: the owner reading each card (kindness_cards_split on)', () => 
 
   it('a new member while Version 2 is on (not a re-accept) gets card 1’s button too', { timeout: 25000 }, async () => {
     const { dialog } = await openCards({ kindness_code_v2: true });
-    expect(within(dialog).getByRole('heading', { level: 2, name: 'Welcome to the community. Before you begin.' })).toBeInTheDocument();
+    expect(within(dialog).getByRole('heading', { level: 2, name: 'Before you join' })).toBeInTheDocument();
     expect(within(dialog).getByRole('button', { name: LABEL })).toBeInTheDocument();
   });
 

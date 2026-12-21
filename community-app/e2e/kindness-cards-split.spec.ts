@@ -29,11 +29,12 @@ for (const v2 of [false, true]) {
   test(`switch on${v2 ? ' with Version 2' : ''}: four cards that fit the screen, Back and Next, one tick box, the same version`, async ({ page }) => {
     await signIn(page, { code_of_conduct: true, kindness_cards_split: true, ...(v2 ? { kindness_code_v2: true } : {}) });
     const dialog = dialogOf(page);
-    await expect(dialog.getByRole('heading', { level: 2, name: 'Welcome to the community. Before you begin.' })).toBeFocused();
+    await expect(dialog.getByRole('heading', { level: 2, name: 'Before you join' })).toBeFocused();
     await page.evaluate(() => document.fonts.ready);
-    const headings = ['Welcome to the community. Before you begin.', 'What we stand for', 'We do', 'Every member agrees to this Code'];
+    const headings = ['Before you join', 'What we stand for', 'We do', 'Every member agrees to this Code'];
     for (let i = 0; i < 4; i++) {
       await expect(dialog.getByText(`Step ${i + 1} of 4`)).toBeVisible();
+      await expect(dialog.getByText(`${i + 1} of 4`, { exact: true })).toBeVisible();
       await expect(dialog.getByRole('heading', { name: headings[i], exact: true })).toBeFocused();
       await expect(dialog.getByRole('link', { name: /Read the full Code/ })).toBeVisible();
       await expect(dialog.getByRole('checkbox')).toHaveCount(i === 3 ? 1 : 0);

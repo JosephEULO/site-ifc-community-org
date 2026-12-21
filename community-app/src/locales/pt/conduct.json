@@ -69,7 +69,13 @@
   "Steps": {
     "progress": "Passo {{step}} de {{total}}",
     "next": "Próximo",
-    "back": "Voltar"
+    "back": "Voltar",
+    "header": "Antes de entrar",
+    "eyebrow": "Indie Film Collective",
+    "subtitle": "Nosso código de conduta orienta como tratamos uns aos outros no set, nos eventos, online e nas mensagens privadas.",
+    "count": "{{step}} de {{total}}",
+    "valuesTitleTop": "O que",
+    "valuesTitleBottom": "defendemos"
   },
   "Listen": {
     "listen": "Ouvir",
