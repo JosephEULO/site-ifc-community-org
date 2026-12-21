@@ -38,12 +38,19 @@
  * "Read the full Code" on the left and Listen on the right. Cards 3 and 4 keep their words and order. The "Step X of 4"
  * live region is now visually hidden (the footer's "X of 4" is what shows). The Listen pill shows a headphones mark
  * (a pause mark while playing); its name is still only Listen or Pause.
+ *
+ * KC-007, card 4 (owner mockup): the eyebrow, "We look out for each other." (the heading, "each other." in gold italic),
+ * the mockup's report line, the link and Listen row, then an inset panel with the mockup's note, the ONE tick box and
+ * "Version N · If the Code changes..." (the current version). Agree sits in the footer (submit for the same form via its
+ * form attribute) and posts currentConduct().version through the same useConductAgreement as the single card. The link
+ * on the four cards says "Read the full code" (lowercase, owner's mockups); the single card keeps "Read the full Code".
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { CONDUCT_PATH, currentConduct } from '@/core/conduct';
 import { useT } from '@/core/i18n';
-import { DO_KEYS, DONT_KEYS, HEADING, KC_COLOURS, KindnessAgreement, TITLE_FONT, VALUE_KEYS, ValueIcon, type Level } from './KindnessCard';
+import { ErrorList } from '@/design-system';
+import { DO_KEYS, DONT_KEYS, HEADING, KC_COLOURS, TITLE_FONT, useConductAgreement, VALUE_KEYS, ValueIcon, type Level } from './KindnessCard';
 
 const TOTAL = 4;
 /** The id suffix of each card's heading (the one that takes focus). Card 1's is the intro heading, as on the single card. */
@@ -194,6 +201,10 @@ export function KindnessSteps({ titleId, level = 2, updated = false, onFullCode,
   const transcript = transcripts[step];
   const transcriptId = `${titleId}-transcript`;
 
+  // The agreement on card 4 (the same state and save as the single card's, KindnessCard's useConductAgreement).
+  const agreement = useConductAgreement(onAgreed);
+  const agreeFormId = `${titleId}-agree`;
+
   const go = (n: number) => { stop(); moved.current = true; setStep(n); };
 
   // The footer's progress: four short dashes (the done and current ones gold) and "X of 4"; decorative, as the live
@@ -215,7 +226,7 @@ export function KindnessSteps({ titleId, level = 2, updated = false, onFullCode,
   const fullCode = (
     <Link to={CONDUCT_PATH} onClick={onFullCode}
       className="inline-flex items-center gap-2 whitespace-nowrap text-sm font-bold text-[var(--kc-gold)] underline-offset-4 hover:underline focus-visible:underline">
-      {t('Card.fullCode')}<LineIcon d={ICON.right} />
+      {t('Steps.fullCode')}<LineIcon d={ICON.right} />
     </Link>
   );
   // Listen (a pill with the headphones mark) and Read transcript (a plain text button), the same on every card.
@@ -335,18 +346,36 @@ export function KindnessSteps({ titleId, level = 2, updated = false, onFullCode,
             </>
           )}
 
+          {/* Card 4 (KC-007 mockup): the eyebrow, "We look out for each other." (the heading), the report line, the link and
+              Listen row, then the agreement in an inset panel: the note, the ONE tick box, the version line. Agree is in
+              the footer (the same form, through its form attribute). */}
           {step === 3 && (
             <>
-              <p className={`mb-4 hidden sm:block ${eyebrow}`} lang="en">{t('names.conduct')}</p>
-              {/* The report box's words are the single card's; its lead is this card's heading. */}
-              <div className="rounded-xl border border-[var(--kc-line)] border-l-[3px] border-l-[var(--kc-gold)] bg-white/[0.02] px-4 py-3 text-[15px] leading-snug sm:px-5 sm:py-3.5 sm:leading-relaxed">
-                <Title id={headingId(3)} tabIndex={-1} className={`inline text-[15px] font-bold text-[var(--kc-gold)] ${cardHeading}`}>{t('Card.calloutLead')}</Title>{' '}
-                {t('Card.calloutAnd')} <em>{t('Card.calloutLookOut')}</em> {t('Card.calloutBody')}
-              </div>
+              <p className={eyebrow} lang="en">{t('names.conduct')}</p>
+              <Title id={headingId(3)} tabIndex={-1} className={`mt-2.5 text-[1.9rem] sm:mt-3 sm:text-[2.6rem] ${cardHeading}`} style={CARD_TITLE}>
+                <span className="text-[var(--kc-text)]">{t('Steps.lookTitleTop')}</span>{' '}
+                <span className="italic text-[var(--kc-gold)]">{t('Steps.lookTitleBottom')}</span>
+              </Title>
+              <p className="mt-3 text-[15px] leading-relaxed text-[var(--kc-muted)] sm:mt-4 sm:max-w-[36rem]">{t('Steps.lookBody')}</p>
               {bottomRow}
               {/* Pressing Agree stops the recording (the form's submit, caught on its way up). */}
-              <div className="pt-3 sm:pt-4" onSubmitCapture={stop}>
-                <KindnessAgreement onAgreed={onAgreed} compact />
+              <div className="mt-4 border-t border-[var(--kc-line)] pt-4 sm:mt-5 sm:pt-5" onSubmitCapture={stop}>
+                <form id={agreeFormId} onSubmit={agreement.agree} noValidate
+                  className="rounded-xl border border-[var(--kc-line)] bg-white/[0.035] px-4 py-3.5 sm:px-6 sm:py-5">
+                  <p className="text-[14.5px] leading-relaxed text-[var(--kc-muted)] sm:text-[15px]">{t('Steps.agreeNote')}</p>
+                  <div className="mt-3 flex items-start gap-3 sm:mt-4">
+                    <input ref={agreement.box} id="conduct-agree" type="checkbox" checked={agreement.ticked}
+                      onChange={(e) => agreement.setTicked(e.target.checked)} aria-invalid={agreement.missing || undefined}
+                      aria-describedby="conduct-agree-error" className="mt-0.5 size-5 shrink-0 accent-[var(--kc-gold)]" />
+                    <span>
+                      <label htmlFor="conduct-agree" className="block text-[15px] font-bold leading-snug text-[var(--kc-text)] sm:text-base">{t('Agree.checkbox')}</label>
+                      <span className="mt-1.5 block text-xs text-[var(--kc-muted)]">{t('Steps.versionNote', { version: currentConduct().version })}</span>
+                    </span>
+                  </div>
+                  {/* Always in the page (empty until needed) so the alert is announced when its words appear. */}
+                  <p id="conduct-agree-error" role="alert" className="mt-2 text-sm font-semibold text-[var(--kc-red)] empty:mt-0">{agreement.missing ? t('Agree.tickFirst') : ''}</p>
+                  {agreement.errors.length > 0 && <ErrorList errors={agreement.errors} />}
+                </form>
               </div>
             </>
           )}
@@ -365,6 +394,12 @@ export function KindnessSteps({ titleId, level = 2, updated = false, onFullCode,
         </div>
         <div>{step > 0 && progress}</div>
         <div className="flex justify-end">
+          {step === TOTAL - 1 && (
+            <button type="submit" form={agreeFormId} disabled={agreement.busy}
+              className="inline-flex items-center whitespace-nowrap rounded-xl bg-[var(--kc-gold)] px-7 py-3 text-sm font-bold text-[#141006] transition hover:brightness-110 active:brightness-95 disabled:cursor-progress disabled:opacity-70 sm:px-9">
+              {agreement.busy ? t('Agree.saving') : t('Agree.agree')}
+            </button>
+          )}
           {step < TOTAL - 1 && (
             <button type="button" onClick={() => go(step + 1)}
               className="inline-flex items-center gap-3 whitespace-nowrap rounded-xl bg-[var(--kc-gold)] px-5 py-3 text-sm font-bold text-[#141006] transition hover:brightness-110 active:brightness-95 sm:px-6">

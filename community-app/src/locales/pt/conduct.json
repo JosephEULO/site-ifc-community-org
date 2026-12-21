@@ -75,7 +75,13 @@
     "subtitle": "Nosso código de conduta orienta como tratamos uns aos outros no set, nos eventos, online e nas mensagens privadas.",
     "count": "{{step}} de {{total}}",
     "valuesTitleTop": "O que",
-    "valuesTitleBottom": "defendemos"
+    "valuesTitleBottom": "defendemos",
+    "fullCode": "Ler o código completo",
+    "lookTitleTop": "Cuidamos",
+    "lookTitleBottom": "uns dos outros.",
+    "lookBody": "Se você vir alguém sendo maltratado, fale ou denuncie. Você pode denunciar em privado. Uma pessoa de verdade lê cada denúncia, e ninguém é punido por denunciar de boa-fé.",
+    "agreeNote": "Todo membro precisa aceitar o Kindness Code. Se não for para você, tudo bem. Desejamos muito sucesso no seu trabalho.",
+    "versionNote": "Versão {{version}} · Se o Código mudar, vamos pedir que você concorde com a nova versão."
   },
   "Listen": {
     "listen": "Ouvir",

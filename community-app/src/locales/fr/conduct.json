@@ -75,7 +75,13 @@
     "subtitle": "Notre code de conduite guide la façon dont nous nous traitons sur le tournage, lors des événements, en ligne et dans les messages privés.",
     "count": "{{step}} sur {{total}}",
     "valuesTitleTop": "Nos",
-    "valuesTitleBottom": "valeurs"
+    "valuesTitleBottom": "valeurs",
+    "fullCode": "Lire le code complet",
+    "lookTitleTop": "Nous veillons",
+    "lookTitleBottom": "les uns sur les autres.",
+    "lookBody": "Si vous voyez quelqu’un être maltraité, prenez la parole ou signalez-le. Vous pouvez le signaler en privé. Une vraie personne lit chaque signalement, et personne n’est jamais sanctionné pour un signalement fait de bonne foi.",
+    "agreeNote": "Chaque membre doit accepter le Kindness Code. Si ce n’est pas pour vous, ce n’est pas grave. Nous vous souhaitons beaucoup de succès dans votre travail.",
+    "versionNote": "Version {{version}} · Si le Code change, nous vous demanderons d’accepter la nouvelle version."
   },
   "Listen": {
     "listen": "Écouter",

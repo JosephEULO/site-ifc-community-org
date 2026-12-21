@@ -137,21 +137,21 @@ export function KindnessCard({ titleId, level = 2, children, onFullCode, updated
 }
 
 /** The agree box and button under the card. onAgreed runs once the agreement is saved. */
-export function KindnessAgreement({ onAgreed, boxRef, compact = false }: {
-  onAgreed: () => void;
-  boxRef?: React.RefObject<HTMLInputElement | null>;
-  /** Tighter spacing for the last of the four cards (KC-004), so it fits a phone screen; the same words and box. */
-  compact?: boolean;
-}) {
-  const { t } = useT('conduct');
+/**
+ * The agreement's state and its submit (KC-007): the tick, the "tick first" message, the save and its errors. Shared by
+ * KindnessAgreement (the single card) and the fourth of the four cards, which lays the same box out differently and puts
+ * Agree in its footer. Agree posts currentConduct().version, as before.
+ */
+export function useConductAgreement(onAgreed: () => void, boxRef?: React.RefObject<HTMLInputElement | null>) {
   const { viewer } = useViewer();
   const qc = useQueryClient();
-  const [ticked, setTicked] = useState(false);
+  const [ticked, setTickedState] = useState(false);
   const [missing, setMissing] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const ownBox = useRef<HTMLInputElement>(null);
   const box = boxRef ?? ownBox;
+  const setTicked = (on: boolean) => { setTickedState(on); if (on) setMissing(false); };
 
   async function agree(e: React.FormEvent) {
     e.preventDefault();
@@ -163,6 +163,17 @@ export function KindnessAgreement({ onAgreed, boxRef, compact = false }: {
     await qc.invalidateQueries({ queryKey: ['conduct-status'] });
     onAgreed();
   }
+  return { ticked, setTicked, missing, errors, busy, box, agree };
+}
+
+export function KindnessAgreement({ onAgreed, boxRef, compact = false }: {
+  onAgreed: () => void;
+  boxRef?: React.RefObject<HTMLInputElement | null>;
+  /** Tighter spacing (no longer used by the four cards since KC-007; kept for the option). */
+  compact?: boolean;
+}) {
+  const { t } = useT('conduct');
+  const { ticked, setTicked, missing, errors, busy, box, agree } = useConductAgreement(onAgreed, boxRef);
 
   return (
     <form onSubmit={agree} noValidate className={compact ? 'flex flex-col items-center gap-3 text-center' : 'flex flex-col items-center gap-4 text-center'}>
@@ -173,7 +184,7 @@ export function KindnessAgreement({ onAgreed, boxRef, compact = false }: {
           id="conduct-agree"
           type="checkbox"
           checked={ticked}
-          onChange={(e) => { setTicked(e.target.checked); if (e.target.checked) setMissing(false); }}
+          onChange={(e) => setTicked(e.target.checked)}
           aria-invalid={missing || undefined}
           aria-describedby="conduct-agree-error"
           className="mt-0.5 size-5 shrink-0 accent-[var(--kc-gold)]"

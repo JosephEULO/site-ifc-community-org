@@ -31,12 +31,12 @@ for (const v2 of [false, true]) {
     const dialog = dialogOf(page);
     await expect(dialog.getByRole('heading', { level: 2, name: 'Before you join' })).toBeFocused();
     await page.evaluate(() => document.fonts.ready);
-    const headings = ['Before you join', 'What we stand for', 'We do', 'Every member agrees to this Code'];
+    const headings = ['Before you join', 'What we stand for', 'We do', 'We look out for each other.'];
     for (let i = 0; i < 4; i++) {
       await expect(dialog.getByText(`Step ${i + 1} of 4`)).toBeVisible();
       await expect(dialog.getByText(`${i + 1} of 4`, { exact: true })).toBeVisible();
       await expect(dialog.getByRole('heading', { name: headings[i], exact: true })).toBeFocused();
-      await expect(dialog.getByRole('link', { name: /Read the full Code/ })).toBeVisible();
+      await expect(dialog.getByRole('link', { name: 'Read the full code', exact: true })).toBeVisible();
       await expect(dialog.getByRole('checkbox')).toHaveCount(i === 3 ? 1 : 0);
       // One phone screen (390x844) or computer screen, no scrolling inside the pop-up, nothing wider than the screen.
       await page.waitForTimeout(300);
@@ -58,7 +58,7 @@ for (const v2 of [false, true]) {
       if (i < 3) await dialog.getByRole('button', { name: 'Next' }).click();
     }
     await expect(dialog.getByRole('button', { name: 'Next' })).toHaveCount(0);
-    await expect(dialog.getByText(`The Kindness Code, version ${v2 ? 2 : 1}. If it changes, you’ll be asked to agree to the new version.`)).toBeVisible();
+    await expect(dialog.getByText(`Version ${v2 ? 2 : 1} · If the Code changes, we’ll ask you to agree to the new version.`)).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(dialog).toBeVisible();
     await dialog.getByRole('button', { name: 'Agree' }).click();
@@ -131,7 +131,7 @@ test('switch on: a recording that can’t load hides its button and never blocks
   for (let i = 0; i < 3; i++) await dialog.getByRole('button', { name: 'Next' }).click();
   await dialog.getByRole('button', { name: LISTEN }).click();
   await expect(dialog.getByRole('button', { name: LISTEN })).toHaveCount(0);
-  await expect(dialog.getByRole('heading', { name: 'Every member agrees to this Code' })).toBeFocused();
+  await expect(dialog.getByRole('heading', { name: 'We look out for each other.' })).toBeFocused();
   await dialog.getByRole('checkbox', { name: /I’ve read The Collective Kindness Code/ }).check();
   await dialog.getByRole('button', { name: 'Agree' }).click();
   await expect(dialog).toHaveCount(0);
@@ -164,5 +164,5 @@ test('switch on with Version 2, re-agreeing: no button on card 1 (its “updated
     await dialog.getByRole('button', { name: 'Next' }).click();
     await expect(dialog.getByRole('button', { name: LISTEN })).toBeVisible();
   }
-  await expect(dialog.getByText('The Kindness Code, version 2. If it changes, you’ll be asked to agree to the new version.')).toBeVisible();
+  await expect(dialog.getByText('Version 2 · If the Code changes, we’ll ask you to agree to the new version.')).toBeVisible();
 });

@@ -1,7 +1,7 @@
 /**
  * The Kindness Code in four cards (KC-004, switch kindness_cards_split, off) in the preview: off, the single card shows
  * exactly as before; on, the pop-up and /welcome/code-of-conduct show four short cards with the single card's words, Back
- * and Next, "Step X of 4" read aloud, focus on each card's heading, "Read the full Code" on every card and ONE tick box,
+ * and Next, "Step X of 4" read aloud, focus on each card's heading, "Read the full code" on every card and ONE tick box,
  * on the last card; Agree posts the same version as the single card (Version 1, or Version 2 while kindness_code_v2 is on).
  */
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
@@ -77,6 +77,7 @@ describe('Kindness Code in four cards (kindness_cards_split)', () => {
     expect(within(dialog).getByRole('checkbox')).toBeInTheDocument();
     expect(within(dialog).queryByRole('button', { name: 'Next' })).not.toBeInTheDocument();
     expect(within(dialog).queryByText(/Step \d of 4/)).not.toBeInTheDocument();
+    expect(within(dialog).getByRole('link', { name: /^Read the full Code/ })).toBeInTheDocument(); // the single card keeps its words
     // No recordings on the single card.
     expect(within(dialog).queryByRole('button', { name: 'Listen' })).not.toBeInTheDocument();
     expect(within(dialog).queryByRole('button', { name: 'Read transcript' })).not.toBeInTheDocument();
@@ -91,7 +92,7 @@ describe('Kindness Code in four cards (kindness_cards_split)', () => {
     const status = () => within(dialog).getByText(/^Step \d of 4$/);
     const next = () => within(dialog).getByRole('button', { name: 'Next' });
     const back = () => within(dialog).queryByRole('button', { name: 'Back' });
-    const fullCode = () => within(dialog).getByRole('link', { name: /Read the full Code/ });
+    const fullCode = () => within(dialog).getByRole('link', { name: /^Read the full code$/ });
     expect(dialog).toHaveAccessibleDescription('Our code of conduct guides how we treat each other on set, at events, online and in private messages.');
 
     // Card 1 (KC-007 mockup): the "Before you join" header, the eyebrow, the title, the new subtitle. The old intro line,
@@ -151,16 +152,17 @@ describe('Kindness Code in four cards (kindness_cards_split)', () => {
     expect(within(dialog).queryByRole('checkbox')).not.toBeInTheDocument();
     expect(fullCode()).toBeInTheDocument();
 
-    // Card 4: the report box, the membership note, ONE tick box, Agree, the version line. No Next.
+    // Card 4 (KC-007 mockup): the eyebrow, "We look out for each other.", the report line, the panel with the note, ONE
+    // tick box and the version line; Agree in the footer. No Next.
     await user.click(next());
     expect(status()).toHaveTextContent('Step 4 of 4');
-    const lead = within(dialog).getByRole('heading', { level: 3, name: 'Every member agrees to this Code' });
-    expect(lead).toHaveFocus();
-    expect(within(dialog).getByText('we look out for each other.').tagName).toBe('EM');
-    expect(lead.parentElement).toHaveTextContent('Every member agrees to this Code & we look out for each other. If you see someone being mistreated, speak up or report it, privately if you like. A real person reads every report, & no one is ever punished for reporting in good faith.');
-    expect(within(dialog).getByText('Agreeing to the Kindness Code is required for membership. If it’s not for you, that’s okay, and we wish you every success with your work.')).toBeInTheDocument();
+    const look = within(dialog).getByRole('heading', { level: 3, name: 'We look out for each other.' });
+    expect(look).toHaveFocus();
+    expect(within(dialog).getByText('each other.')).toHaveClass('italic');
+    expect(within(dialog).getByText('If you see someone being mistreated, speak up or report it. You can report privately. A real person reads every report, and no one is ever punished for reporting in good faith.')).toBeInTheDocument();
+    expect(within(dialog).getByText('Every member must agree to the Kindness Code. If it’s not for you, that’s okay. We wish you every success with your work.')).toBeInTheDocument();
     expect(within(dialog).getAllByRole('checkbox')).toHaveLength(1);
-    expect(within(dialog).getByText('The Kindness Code, version 1. If it changes, you’ll be asked to agree to the new version.')).toBeInTheDocument();
+    expect(within(dialog).getByText('Version 1 · If the Code changes, we’ll ask you to agree to the new version.')).toBeInTheDocument();
     expect(within(dialog).queryByRole('button', { name: 'Next' })).not.toBeInTheDocument();
     expect(back()).toBeInTheDocument();
     expect(fullCode()).toBeInTheDocument();
@@ -186,7 +188,7 @@ describe('Kindness Code in four cards (kindness_cards_split)', () => {
     expect(within(dialog).getByText(/^This is version 2\. It now explains the AI Moderator/)).toBeInTheDocument();
     const user = userEvent.setup();
     for (let i = 0; i < 3; i++) await user.click(within(dialog).getByRole('button', { name: 'Next' }));
-    expect(within(dialog).getByText('The Kindness Code, version 2. If it changes, you’ll be asked to agree to the new version.')).toBeInTheDocument();
+    expect(within(dialog).getByText('Version 2 · If the Code changes, we’ll ask you to agree to the new version.')).toBeInTheDocument();
     await user.click(within(dialog).getByRole('checkbox'));
     await user.click(within(dialog).getByRole('button', { name: 'Agree' }));
     await screen.findByRole('heading', { level: 1, name: /Connections/i }, W);
@@ -205,7 +207,7 @@ describe('Kindness Code in four cards (kindness_cards_split)', () => {
       await user.click(screen.getByRole('button', { name: 'Next' }));
       expect(screen.getByRole('heading', { level: 1, name: 'Before you join' })).toBeInTheDocument(); // the header bar, on every card
     }
-    expect(screen.getByRole('heading', { level: 2, name: 'Every member agrees to this Code' })).toHaveFocus();
+    expect(screen.getByRole('heading', { level: 2, name: 'We look out for each other.' })).toHaveFocus();
     await user.click(screen.getByRole('checkbox', { name: /I’ve read The Collective Kindness Code/ }));
     await user.click(screen.getByRole('button', { name: 'Agree' }));
     await screen.findByRole('heading', { level: 1, name: /Connections/i }, W);
@@ -220,7 +222,7 @@ describe('Kindness Code in four cards (kindness_cards_split)', () => {
     const user = userEvent.setup();
     await user.keyboard('{Escape}');
     expect(screen.getByRole('dialog', { name: dialogName })).toBeInTheDocument();
-    const link = within(dialog).getByRole('link', { name: /Read the full Code/ });
+    const link = within(dialog).getByRole('link', { name: /^Read the full code$/ });
     const next = within(dialog).getByRole('button', { name: 'Next' });
     const listen = within(dialog).getByRole('button', { name: 'Listen' });
     const transcript = within(dialog).getByRole('button', { name: 'Read transcript' });
@@ -304,7 +306,7 @@ describe('Listen: the owner reading each card (kindness_cards_split on)', () => 
     media.playError = 'NotSupportedError';
     for (let i = 0; i < 3; i++) await user.click(within(dialog).getByRole('button', { name: 'Next' }));
     await user.click(within(dialog).getByRole('button', { name: LABEL }));
-    expect(await within(dialog).findByRole('heading', { level: 3, name: 'Every member agrees to this Code' })).toHaveFocus();
+    expect(await within(dialog).findByRole('heading', { level: 3, name: 'We look out for each other.' })).toHaveFocus();
     expect(within(dialog).queryByRole('button', { name: LABEL })).not.toBeInTheDocument();
     expect(within(dialog).getByRole('button', { name: 'Read transcript' })).toBeInTheDocument();
     await user.click(within(dialog).getByRole('checkbox'));
