@@ -670,7 +670,8 @@ async function changeMemberSignIn({ env, actor, params, request }) {
 
 // The level names the site shows (core.json Tiers).
 const VIEW_AS_LABELS = { visitor: 'Visitor', community: 'Community', storyteller: 'Collective+ Emerging', talent: 'Collective+ Talent',
-  filmmaker: 'Collective+ Creator', studio: 'Studio', talent_creator: 'Collective+ Talent & Creator' };
+  filmmaker: 'Collective+ Creator', studio: 'Studio', talent_creator: 'Collective+ Talent & Creator',
+  moderator: 'Moderator', sponsor: 'Sponsor', space_admin: 'Space Admin' };
 // Talent & Creator can be viewed as only while collective_plus is on (actor.js applyViewAs).
 const viewAsLevelOk = async (env, level) => VIEW_AS_LEVELS.includes(level)
   || (level === VIEW_AS_PLUS && (await env.DB.prepare("select enabled from community_modules where id = 'collective_plus'").first())?.enabled === 1);

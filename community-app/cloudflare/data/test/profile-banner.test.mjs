@@ -54,7 +54,7 @@ test('the owner saves a look; every value is clamped into its range and stored',
   assert.equal((await one('select banner_zoom from profiles where id = ?1', ana.id)).banner_zoom, 250);
 });
 
-test('refused: not a number, someone else’s profile (even the Super Admin), a visitor', async () => {
+test('refused: not a number, someone else’s profile (a member), a visitor; the Super Admin may, logged (SA-001)', async () => {
   const bad = await post(ana, '/profile/banner-look', { banner: { zoom: 'huge' } });
   assert.equal(bad.status, 400);
   assert.deepEqual(bad.body.errors, ['Zoom, position and overlay are numbers.']);
@@ -62,8 +62,14 @@ test('refused: not a number, someone else’s profile (even the Super Admin), a 
   const other = await post(ben, '/profile/banner-look', { member: ana.id, banner: { zoom: 120 } });
   assert.equal(other.status, 403);
   assert.deepEqual(other.body.errors, ['Only the member can change how their banner looks.']);
-  assert.equal((await post(boss, '/profile/banner-look', { member: ana.id, picture: { x: 1 } })).status, 403);
   assert.equal((await one('select picture_x from profiles where id = ?1', ana.id)).picture_x, 100, 'nothing changed');
+  // SA-001 (owner, Dec 22, 2026): the Super Admin edits everything, with an audit line.
+  assert.equal((await post(boss, '/profile/banner-look', { member: ana.id, picture: { x: 1 } })).status, 200);
+  assert.equal((await one('select picture_x from profiles where id = ?1', ana.id)).picture_x, 1, 'the Super Admin changed it');
+  const line = await one("select summary, target_id, action from audit_log where target_id = ?1 and summary like 'Changed how%banner looks'", ana.id);
+  assert.ok(line, 'an audit line was written');
+  assert.equal(line.action, 'profile_edit');
+  await post(ana, '/profile/banner-look', { picture: { x: 100 } });
   assert.equal((await post(null, '/profile/banner-look', { banner: { zoom: 120 } })).status, 401);
 });
 

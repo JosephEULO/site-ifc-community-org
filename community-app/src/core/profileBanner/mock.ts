@@ -3,6 +3,7 @@
  * demo badges and Ambassador lists, so the banner can be tried.
  */
 import { buildViewer } from '../api/mockApi';
+import { isSuperAdmin } from '../permissions';
 import { getPinnedBadges } from '../badges';
 import { isAmbassador } from '../billing';
 import { t } from '@/core/i18n';
@@ -40,7 +41,8 @@ export async function setMemberSince(claimed: Viewer, memberId: string, year: nu
 
 export async function saveBannerLook(claimed: Viewer, memberId: string, patch: BannerLookPatch): Promise<WriteResult<{ look: BannerLook; badges: BannerBadges }>> {
   const viewer = trusted(claimed);
-  if (!viewer.member || viewer.member.id !== memberId) return delay({ ok: false, errors: [t('profiles:BannerV2.onlyOwner')] });
+  // The member, or the Super Admin for anyone (SA-001); never Moderators.
+  if (!viewer.member || (viewer.member.id !== memberId && !isSuperAdmin(viewer))) return delay({ ok: false, errors: [t('profiles:BannerV2.onlyOwner')] });
   const next: BannerLook = structuredClone(looks.get(memberId) ?? BANNER_LOOK_DEFAULTS);
   for (const p of ['banner', 'picture'] as const) {
     const given = patch[p];

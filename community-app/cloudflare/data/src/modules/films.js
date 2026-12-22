@@ -7,7 +7,7 @@
 import { anyone, member, superAdminPasses } from '../policies.js';
 import { guideJobStatements } from './guides.js';
 import { json, readJson, nowIso } from '../http.js';
-import { auditStatement } from '../audit.js';
+import { auditStatement, othersContentAudit } from '../audit.js';
 import { notifyStatements } from '../notify.js';
 import { Problems, btrim, chars } from '../rules/profile.js';
 import { viewerOf, byIds } from '../posts.js';
@@ -292,6 +292,10 @@ async function withdrawFilm(env, actor, params) {
   const r = isId(params.id) && v.signedIn ? await env.DB.prepare("update films set status = 'withdrawn', listed_at = null where id = ?1 and (owner_id = ?2 or ?3 = 1) and status <> 'withdrawn'")
     .bind(params.id, v.id, superAdminPasses(v) ? 1 : 0).run() : null;
   if (!r?.meta.changes) refuse("That film isn't yours to take down.");
+  // SA-001: the Super Admin taking down someone else's film is logged.
+  const f = await env.DB.prepare('select owner_id, title from films where id = ?1').bind(params.id).first();
+  const line = othersContentAudit(env, v.id, f?.owner_id, 'content', `Took down the film ${f?.title ?? ''}`.trim(), { kind: 'film', target: params.id, after: { status: 'withdrawn' }, action: 'delete' });
+  if (line) await line.run();
   return json(true);
 }
 
@@ -687,8 +691,13 @@ async function setInsightConfig(env, actor, params, request) {
   }
   const cfg = cleanInsightConfig(d.categories, d.questions);
   const next = Number((await env.DB.prepare('select coalesce(max(revision), 0) + 1 as n from insight_configs where film_id = ?1').bind(params.id).first()).n);
-  await env.DB.prepare('insert into insight_configs (id, film_id, revision, categories, questions, created_at) values (?1, ?2, ?3, ?4, ?5, ?6)')
-    .bind(crypto.randomUUID(), params.id, next, JSON.stringify(cfg.categories), JSON.stringify(cfg.questions), nowIso()).run();
+  const owner = (await env.DB.prepare('select owner_id from films where id = ?1').bind(params.id).first())?.owner_id;
+  await env.DB.batch([
+    env.DB.prepare('insert into insight_configs (id, film_id, revision, categories, questions, created_at) values (?1, ?2, ?3, ?4, ?5, ?6)')
+      .bind(crypto.randomUUID(), params.id, next, JSON.stringify(cfg.categories), JSON.stringify(cfg.questions), nowIso()),
+    // SA-001: the Super Admin changing a filmmaker's Rough Cut questions is logged.
+    othersContentAudit(env, v.id, owner, 'content', "Changed the feedback questions on a member's Rough Cut", { kind: 'film', target: params.id, after: { revision: next } }),
+  ].filter(Boolean));
   return json(next);
 }
 
@@ -713,7 +722,10 @@ async function addFilmVersion(env, actor, params, request) {
     env.DB.prepare('insert into film_versions (id, film_id, label, video_url, runtime_seconds, is_current, created_at) values (?1, ?2, ?3, ?4, ?5, 1, ?6)')
       .bind(id, f.id, l, u, minutes === null ? null : minutes * 60, nowIso()),
     env.DB.prepare('update films set video_url = ?2, runtime_minutes = coalesce(?3, runtime_minutes) where id = ?1').bind(f.id, u, minutes),
-  ]);
+    // SA-001: the Super Admin adding a version to someone else's Rough Cut is logged.
+    othersContentAudit(env, v.id, (await env.DB.prepare('select owner_id from films where id = ?1').bind(f.id).first())?.owner_id, 'content',
+      "Added a version to a member's Rough Cut", { kind: 'film', target: f.id, after: { label: l, url: u } }),
+  ].filter(Boolean));
   return json(id);
 }
 

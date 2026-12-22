@@ -346,3 +346,7 @@ Strings I was unsure of. One line each: namespace.key, English, my translation(s
 - Names kept in English everywhere: The Lounge, Indie Film Lab, Rough Cuts, Spotlight, Collective+ Emerging, Filmmaker/Talent tiers, Studio. Spanish/Portuguese articles sit around them ("el Indie Film Lab", "do The Lounge"), which can sound a bit odd.
 - studioLounge.Side.labTitle: "INDIE FILM LAB" is uppercase in the source text rather than through CSS; kept as is.
 - studioProfile.Overview.reel: "Reel". fr uses "Bande démo" (the usual French term); es/pt keep "Reel", which is common in Latin American and Brazilian production.
+
+## SA-001 View as roles (drafts, Dec 22, 2026)
+
+- app.ViewAs.rolesLabel / role_moderator / role_sponsor / role_space_admin: "Roles", "Moderator", "Sponsor", "Space Admin". Drafts, not reviewed by a native speaker. es "Funciones"? kept "Roles"; "Admin. del Espacio" is abbreviated to fit the menu; fr "Sponsor" (common in French) rather than "Commanditaire"; pt "Admin do Espaço".

@@ -145,7 +145,7 @@ export default {
       const actor = await applyViewAs(request, env, await resolveActor(request, env, { extend: !paused }));
       // Viewing as a member level is look-only: every change is refused, except a few questions that only read.
       if (actor.viewAs && request.method !== 'GET' && !VIEW_AS_READS.has(route.path)) {
-        return send(json({ error: 'viewing_as', errors: [actor.viewAs === 'visitor' ? "You're viewing the site as a visitor. Exit View as to make changes." : "You're viewing the site as a member. Exit View as to make changes."] }, 403));
+        return send(json({ error: 'viewing_as', errors: [actor.viewAs === 'visitor' ? "You're viewing the site as a visitor. Exit View as to make changes." : actor.viewAsRole ? "You're viewing the site as a role. Exit View as to make changes." : "You're viewing the site as a member. Exit View as to make changes."] }, 403));
       }
       // A switched-off module answers 404 module_off (moduleGate.js); the team still gets through where the Admin screens need it.
       const off = await moduleOffResponse(env, route, actor);

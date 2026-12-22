@@ -80,13 +80,20 @@ describe('Studio member profile (Joey’s mockup, 2026-11-15)', () => {
     expect(screen.queryByRole('tab', { name: 'Admin' })).not.toBeInTheDocument();
   });
 
-  it('gives staff no edit actions on another member of staff’s profile (Joey, Nov 27)', async () => {
+  it('gives a Moderator no edit actions on another member of staff’s profile (Joey, Nov 27); the Super Admin gets them (SA-001)', async () => {
+    as('moderator');
+    renderAt('/members/joseph');
+    await screen.findByRole('heading', { level: 1, name: /Joseph/ }, W);
+    expect(screen.queryByRole('link', { name: 'Edit profile' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('menuitem', { name: 'Edit profile' })).not.toBeInTheDocument();
+    cleanup();
     as('admin');
     renderAt('/members/sam-whitlock');
     await screen.findByRole('heading', { level: 1, name: 'Sam Whitlock' }, W);
-    expect(screen.queryByRole('button', { name: 'More actions' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Edit profile' })).not.toBeInTheDocument();
-  });
+    await userEvent.click(await screen.findByRole('button', { name: 'More actions' }, W));
+    const menu = screen.getByRole('menu', { name: 'More actions' });
+    expect(within(menu).getByRole('menuitem', { name: 'Edit profile' })).toHaveAttribute('href', '/members/sam-whitlock/edit');
+  }, 20000);
 
   it('shows visitors only the members-only card', async () => {
     as('visitor');
