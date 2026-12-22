@@ -72,6 +72,14 @@ for (const kind of ['voice', 'video'] as const) {
     await expect(call.getByText('Theo Marsh')).toBeVisible();
     for (const name of [/^Turn camera (on|off)$/, 'Mute', 'Hang up']) await expect(call.getByRole('button', { name })).toBeVisible();
     if (kind === 'video') await expect(call.getByText('Your camera')).toBeVisible();
+    if (kind === 'video') {
+      // A video call opens in the middle of the screen (owner, Dec 22, 2026).
+      const b = (await call.boundingBox())!;
+      const v = page.viewportSize()!;
+      expect(Math.abs(b.x + b.width / 2 - v.width / 2)).toBeLessThanOrEqual(8);
+      expect(Math.abs(b.y + b.height / 2 - v.height / 2)).toBeLessThanOrEqual(8);
+      if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}-video-${isPhone(page) ? 'phone' : 'computer'}.png` });
+    }
     await call.getByRole('button', { name: 'Hang up' }).click();
     await expect(call.getByText('Call cancelled.')).toBeVisible();
     expect((await stored(page)).calls[0]?.status).toBe('cancelled');
@@ -100,4 +108,28 @@ test('switch on: Decline stops the ringing', async ({ page }) => {
   await ring.getByRole('button', { name: 'Decline' }).click();
   await expect(ring).toHaveCount(0);
   expect((await stored(page)).calls[0]?.status).toBe('declined');
+});
+
+test('switch on: the tabbed window and the Messages page have the call buttons too (MSG-002)', async ({ page }) => {
+  await signIn(page, { ...ON, delete_notifications_messages: true });
+  if (!isPhone(page)) {
+    await page.getByRole('button', { name: 'All chats', exact: false }).first().click();
+    await page.getByRole('tab', { name: /^Messages/ }).click();
+    await page.getByRole('list', { name: 'Your conversations' }).getByRole('button', { name: /Theo Marsh/ }).click();
+    await expect(page.getByRole('button', { name: /^Call Theo/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Delete chat' })).toBeVisible();
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}-tabbed.png` });
+  }
+  await page.goto('/messages/conv-theo-maya');
+  const video = page.getByRole('button', { name: /^Video call Theo/ });
+  await expect(video).toBeVisible();
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}-page-${isPhone(page) ? 'phone' : 'computer'}.png` });
+  // The phone icon isn't covered by the name (a narrow header once hid it), and the last text action stays on screen.
+  await page.getByRole('button', { name: /^Call Theo/ }).click({ trial: true });
+  const del = (await page.getByRole('button', { name: 'Delete chat' }).boundingBox())!;
+  expect(del.x + del.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+  const box = (await video.boundingBox())!;
+  expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+  await video.click();
+  await expect(page.getByRole('dialog', { name: /^Call with Theo/ })).toBeVisible();
 });
