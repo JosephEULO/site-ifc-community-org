@@ -20,6 +20,8 @@ import { NewMessageDialog } from '@/features/collab/MessageButton';
 import { RichText } from '@/features/richtext/RichText';
 import { TranslatedRichText } from '@/features/languages/Translated';
 import { useChatDock } from './ChatDock';
+import { ChatHeadCallButtons, ChatHeadSubline } from '@/features/messenger/ChatHeadParts';
+import { useChatHeadsOn } from '@/features/messenger/CallLayer';
 
 /**
  * Docked desktop chat (Joey, 2026-11-28: "any way to make the messaging on desktop mimic facebooks messaging?", then
@@ -57,6 +59,8 @@ export function useDockedMode(): boolean {
 interface DockedState {
   open: string[];
   minimised: string[];
+  /** Chats closed with the close button, and when (messenger_chat_heads: their bubble stays away until a new message). */
+  closedAt: Record<string, string>;
   openChat: (id: string) => void;
   minimise: (id: string) => void;
   closeChat: (id: string) => void;
@@ -65,18 +69,27 @@ interface DockedState {
 export const useDockedChats = create<DockedState>((set) => ({
   open: [],
   minimised: [],
+  closedAt: {},
   // A chat pushed out of the three open ones leaves the minimised list too, so it never shows twice in the column (code check L1).
   openChat: (id) => set((s) => {
     const open = [id, ...s.open.filter((x) => x !== id)].slice(0, MAX_OPEN);
-    return { open, minimised: s.minimised.filter((x) => x !== id && open.includes(x)) };
+    const closedAt = { ...s.closedAt };
+    delete closedAt[id];
+    return { open, minimised: s.minimised.filter((x) => x !== id && open.includes(x)), closedAt };
   }),
   minimise: (id) => set((s) => ({ minimised: s.minimised.includes(id) ? s.minimised : [...s.minimised, id] })),
-  closeChat: (id) => set((s) => ({ open: s.open.filter((x) => x !== id), minimised: s.minimised.filter((x) => x !== id) })),
-  reset: () => set({ open: [], minimised: [] }),
+  closeChat: (id) => set((s) => ({ open: s.open.filter((x) => x !== id), minimised: s.minimised.filter((x) => x !== id), closedAt: { ...s.closedAt, [id]: new Date().toISOString() } })),
+  reset: () => set({ open: [], minimised: [], closedAt: {} }),
 }));
 
 /** The bubble column and the docked chat windows. Renders nothing unless the docked layout is in use. */
 export function DockedChats() {
+  const heads = useChatHeadsOn();
+  // Messenger chat heads (messenger_chat_heads, off to start) have their own layout; switched off, this is exactly as before.
+  return heads ? <ChatHeads /> : <ClassicDockedChats />;
+}
+
+function ClassicDockedChats() {
   const { t } = useT('support');
   const { viewer } = useViewer();
   const on = useDockedMode();
@@ -135,6 +148,81 @@ export function DockedChats() {
   );
 }
 
+/**
+ * Messenger chat heads (MSG-001; owner, Dec 17, 2026), behind messenger_chat_heads, off to start. The chat windows are the
+ * docked ones, with a Messenger header: photo, name, when they were last active, Call, Video call, Minimise and Close.
+ * Minimise folds a chat into a round photo bubble on the right edge; a click reopens it as it was left (the window stays
+ * mounted, so a half-written message is still there). Close removes the window and its bubble; the conversation stays in
+ * Messages, and a new message from them brings a bubble back. Several minimised chats stack as several bubbles. On a phone
+ * one chat shows at a time, above the bottom of the screen, and the tabbed chat button stays where it is.
+ */
+function ChatHeads() {
+  const { t } = useT('support');
+  const { viewer } = useViewer();
+  const wide = useWide();
+  const version = useSession((s) => s.storeVersion);
+  const memberId = viewer.member?.id ?? null;
+  const { open, minimised, closedAt, openChat, minimise, closeChat, reset } = useDockedChats();
+  const dockOpen = useChatDock((s) => s.open);
+  const [writing, setWriting] = useState(false);
+  useEffect(() => { reset(); }, [memberId, reset]);
+  const { data: conversations } = useQuery({
+    queryKey: ['conversations', memberId, false, version], queryFn: () => listConversations(viewer, false), refetchInterval: 15_000,
+  });
+  const all = conversations ?? [];
+  const byId = new Map(all.map((c) => [c.id, c]));
+  const unminimised = open.filter((id) => !minimised.includes(id));
+  // A phone has room for one chat window; the others wait as bubbles.
+  const visible = wide ? unminimised : unminimised.slice(0, 1);
+  const headIds = open.filter((id) => !visible.includes(id));
+  const heads = headIds.map((id) => byId.get(id)).filter((c): c is Conversation => Boolean(c));
+  // Like Messenger, a new message pops a bubble up; one closed with the close button stays away until the next one.
+  const waiting = all.filter((c) => !open.includes(c.id) && c.unread > 0 && !(closedAt[c.id] && c.lastMessageAt <= closedAt[c.id]!));
+  const bubbles = [...heads, ...waiting].slice(0, wide ? MAX_BUBBLES : 4);
+
+  return (
+    <>
+      <div className={clsx('fixed bottom-0 z-40 flex flex-row-reverse items-end gap-3', wide ? (dockOpen ? 'right-[calc(5.5rem+23rem+0.75rem)]' : 'right-[5.5rem]') : 'left-2 right-[4.25rem]')}>
+        {open.map((id) => (
+          <DockedConversation key={id} id={id} heads hidden={!visible.includes(id)}
+            onMinimise={() => minimise(id)} onClose={() => closeChat(id)} />
+        ))}
+      </div>
+      <nav aria-label={t('Docked.recent')} className={clsx('fixed z-40 flex flex-col items-center gap-3', wide ? 'bottom-5 right-5' : 'bottom-40 right-2.5')}>
+        {bubbles.map((c) => (
+          <span key={c.id} className="group relative">
+            <button type="button" onClick={() => openChat(c.id)} title={c.member.displayName}
+              aria-label={c.unread ? t('Docked.openUnread', { name: c.member.displayName, count: c.unread }) : t('Docked.open', { name: c.member.displayName })}
+              className="block rounded-full shadow-lg shadow-black/40 transition hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tungsten">
+              <Avatar member={c.member} size={wide ? 'md' : 'sm'} shape="round" liveAs={null} className={wide ? '!size-12' : '!size-11'} />
+              {c.unread > 0 && <span aria-hidden className="absolute -right-1 -top-1 min-w-5 rounded-full border-2 border-ink bg-tungsten px-1 text-center text-[10px] font-bold leading-4 text-ink">{c.unread > 9 ? '9+' : c.unread}</span>}
+            </button>
+            {open.includes(c.id) && (
+              <button type="button" onClick={() => closeChat(c.id)} aria-label={t('Docked.close', { name: c.member.displayName })}
+                className="absolute -left-1.5 -top-1.5 grid size-5 place-items-center rounded-full border border-line bg-surface text-[11px] leading-none text-text opacity-0 shadow focus:opacity-100 group-hover:opacity-100">×</button>
+            )}
+          </span>
+        ))}
+        {wide && (
+          <>
+            <button type="button" onClick={() => (dockOpen ? useChatDock.getState().close() : useChatDock.getState().openDock())} aria-expanded={dockOpen} aria-label={t('Docked.allChats')} title={t('Docked.allChats')}
+              className="grid size-11 place-items-center rounded-full border border-line bg-surface text-text shadow-lg shadow-black/40 hover:text-tungsten">
+              <Icon name="messages" className="size-5" />
+            </button>
+            {isModuleOn('message_member_search') && (
+              <button type="button" onClick={() => setWriting(true)} aria-label={t('Docked.newMessage')} title={t('Docked.newMessage')}
+                className="grid size-12 place-items-center rounded-full bg-tungsten text-ink shadow-lg shadow-black/40 transition hover:brightness-110">
+                <Icon name="pen" className="size-5" />
+              </button>
+            )}
+          </>
+        )}
+      </nav>
+      {writing && <NewMessageDialog onClose={() => setWriting(false)} onOpen={(id) => { setWriting(false); openChat(id); }} />}
+    </>
+  );
+}
+
 const EMOJI = ['😀', '😂', '😍', '🥹', '😮', '😢', '🙏', '👍', '👏', '🔥', '🎬', '🎥', '🎉', '💯', '✨', '❤️'];
 const dayKey = (iso: string) => iso.slice(0, 10);
 
@@ -181,7 +269,7 @@ function ReactButton({ open, onToggle }: { open: boolean; onToggle: () => void }
   );
 }
 
-function DockedConversation({ id, onMinimise, onClose }: { id: string; onMinimise: () => void; onClose: () => void }) {
+function DockedConversation({ id, onMinimise, onClose, heads = false, hidden = false }: { id: string; onMinimise: () => void; onClose: () => void; heads?: boolean; hidden?: boolean }) {
   const { t } = useT('support');
   const { viewer } = useViewer();
   const me = viewer.member?.id;
@@ -205,8 +293,9 @@ function DockedConversation({ id, onMinimise, onClose }: { id: string; onMinimis
   });
   const unread = data?.conversation.unread ?? 0;
   useEffect(() => {
-    if (unread > 0) void markConversationRead(viewer, id).then(() => Promise.all(['conversations', 'unread-messages'].map((k) => qc.invalidateQueries({ queryKey: [k] }))));
-  }, [id, unread, viewer, qc]);
+    // A chat folded into its bubble (messenger_chat_heads) keeps its unread count until it is opened again.
+    if (unread > 0 && !hidden) void markConversationRead(viewer, id).then(() => Promise.all(['conversations', 'unread-messages'].map((k) => qc.invalidateQueries({ queryKey: [k] }))));
+  }, [id, unread, viewer, qc, hidden]);
   useEffect(() => { endRef.current?.scrollIntoView?.({ block: 'end' }); }, [data?.messages.length]);
 
   const c = data?.conversation;
@@ -242,18 +331,19 @@ function DockedConversation({ id, onMinimise, onClose }: { id: string; onMinimis
   };
 
   return (
-    <section aria-label={t('Docked.window', { name })} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); onMinimise(); } }}
-      className="flex h-[min(28.5rem,calc(100dvh-5rem))] w-[20.5rem] flex-col overflow-hidden rounded-t-xl border border-b-0 border-line bg-surface shadow-2xl shadow-black/50">
+    <section hidden={hidden} aria-label={t('Docked.window', { name })} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); onMinimise(); } }}
+      className={clsx(hidden ? 'hidden' : 'flex', 'h-[min(28.5rem,calc(100dvh-5rem))] flex-col overflow-hidden rounded-t-xl border border-b-0 border-line bg-surface shadow-2xl shadow-black/50', heads ? 'w-full sm:w-[20.5rem]' : 'w-[20.5rem]')}>
       <div className="flex items-center gap-1 border-b border-line px-2 py-1.5">
         {c ? (
           <Link to={`/messages/${id}`} title={t('Docked.openFull')} className="flex min-w-0 flex-1 items-center gap-2 rounded-md p-1 hover:bg-surface-2">
             <Avatar member={c.member} size="sm" liveAs={null} />
             <span className="min-w-0">
               <span className="flex items-center gap-1 text-sm font-semibold"><span className="truncate">{name}</span>{showsAiTag(c.member) && <AiBadge />}<Icon name="chevron" className="size-3.5 shrink-0 text-tungsten" /></span>
-              {online && <span className="block text-[11px] text-muted">{t('Docked.activeNow')}</span>}
+              {heads ? <ChatHeadSubline memberId={c.member.id} online={online} isAi={isGuide} /> : online && <span className="block text-[11px] text-muted">{t('Docked.activeNow')}</span>}
             </span>
           </Link>
         ) : <span className="flex-1" />}
+        {heads && c && !isGuide && <ChatHeadCallButtons member={c.member} canCall={c.canReply} onNote={setNote} />}
         <button type="button" onClick={onMinimise} aria-label={t('Docked.minimise', { name })} className="grid size-8 shrink-0 place-items-center rounded-md text-tungsten hover:bg-surface-2">
           <span aria-hidden className="block h-0.5 w-3.5 bg-current" />
         </button>

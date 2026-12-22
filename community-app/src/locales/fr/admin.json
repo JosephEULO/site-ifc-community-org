@@ -739,6 +739,10 @@
       "label": "Chat ancré sur ordinateur",
       "description": "Sur ordinateur, les conversations récentes forment une colonne de bulles photo sur le bord droit, avec les non-lus, un +N pour le reste, le bouton de la fenêtre de chat et Nouveau message. Un clic ouvre une petite fenêtre de chat ancrée en bas ; jusqu’à trois restent ouvertes côte à côte, chacune peut être réduite en bulle ou fermée, et elles restent en place quand les membres naviguent. Chaque fenêtre montre des séparateurs de date, des aperçus de liens, des emojis et un bouton cœur à côté de la case Aa. Sur téléphone, la fenêtre de chat à onglets reste. Désactivé au départ."
     },
+    "messenger_chat_heads": {
+      "label": "Bulles de discussion et appels façon Messenger",
+      "description": "Transforme les fenêtres de discussion ancrées en bulles façon Messenger. En haut de chaque fenêtre : la photo, le nom et la dernière activité de la personne, avec Appeler, Appel vidéo, Réduire et Fermer. Réduire replie la discussion en une bulle ronde avec la photo sur le bord droit ; un clic la rouvre là où elle en était. Fermer retire la fenêtre et sa bulle ; la conversation reste dans Messages. Les appels sonnent chez l’autre membre (Accepter ou Refuser) et utilisent le même service vidéo Cloudflare que les Réunions ; ils ne sont jamais enregistrés, et un membre bloqué ne peut pas appeler. Sur téléphone, même chose, une discussion à la fois. Nécessite la discussion ancrée sur ordinateur, la vidéo Cloudflare et la mise à jour de la base de données des bulles. Désactivé au départ."
+    },
     "chat_photos": {
       "label": "Envoyer des photos dans les messages",
       "description": "Un bouton photo dans les fenêtres de chat ancré sur ordinateur. Les membres envoient des images (images seulement, jusqu’à 10 Mo), gardées en privé pour que seules les deux personnes de la conversation les voient. Nécessite le chat ancré sur ordinateur et la mise à jour de la base de données des photos du chat. Désactivé au départ."

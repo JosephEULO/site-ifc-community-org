@@ -739,6 +739,10 @@
       "label": "Docked chat on desktop",
       "description": "On computers, recent conversations sit as a column of photo bubbles on the right edge, with unread counts, a +N for the rest, the chat window button and New message. A click opens a small chat window docked along the bottom; up to three stay open side by side, each can be minimised back to its bubble or closed, and they stay put as members move around the site. Each window shows date dividers, link previews, emoji and a heart button beside the Aa box. Phones keep the tabbed chat window. Starts off."
     },
+    "messenger_chat_heads": {
+      "label": "Messenger chat heads and calls",
+      "description": "Turns the docked chat windows into Messenger-style chat heads. The top of each window shows the person's photo, name and when they were last active, with Call, Video call, Minimise and Close. Minimise folds the chat into a round photo bubble on the right edge; a click reopens it where it was left. Close removes the window and its bubble; the conversation stays in Messages. Calls ring the other member (Accept or Decline) and use the same Cloudflare video service as Meetings; they are never recorded, and a blocked member can't call. Phones get the same, one chat at a time. Needs Docked chat on desktop, Cloudflare video and the chat heads database update. Starts off."
+    },
     "chat_photos": {
       "label": "Send photos in messages",
       "description": "A photo button in docked desktop chat windows. Members send pictures (images only, up to 10 MB), stored privately so only the two people in the conversation can see them. Needs Docked chat on desktop and the chat photos database update. Starts off."

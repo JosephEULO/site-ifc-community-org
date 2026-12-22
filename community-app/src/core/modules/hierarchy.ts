@@ -74,7 +74,7 @@ export const HIERARCHY: Record<CommunityModuleId, Entry> = {
   screening_film_details: f('screening'), rough_cut_events: f('rough_cuts'), luminary_badge: f('badges'), collective_fellow: f('badges'), green_rooms: f('core_spaces'),
   event_networking: f('events'), engagement_tracker: f('events'), newsletter_signup: f('newsletter'),
   comment_reactions: f('core_feed'), saved_everything: f('core_profiles'),
-  message_member_search: f('messages'), delete_notifications_messages: f('messages'), docked_desktop_chat: f('messages'),
+  message_member_search: f('messages'), delete_notifications_messages: f('messages'), docked_desktop_chat: f('messages'), messenger_chat_heads: f('messages'),
   chat_photos: f('messages'), message_reactions: f('messages'), read_receipts: f('messages'),
   messenger_notifications_help: f('messages'), staff_message_anyone: f('messages'), bug_screenshots: f('report_bug'),
   signin_passkeys: f('core_signin'), signin_linking: f('core_signin'), facebook_email_fallback: f('core_signin'),
