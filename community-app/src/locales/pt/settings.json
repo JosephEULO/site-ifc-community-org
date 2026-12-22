@@ -20,15 +20,6 @@
     "light": { "label": "Claro", "hint": "Branco suave com dourado mais escuro" },
     "system": { "label": "Igual ao meu dispositivo", "hint": "Segue a configuração do seu dispositivo" }
   },
-  "Layouts": {
-    "studio": { "label": "Studio", "hint": "Carvão e dourado, cabeçalhos com foto, a nova barra superior" },
-    "calm": { "label": "Calmo", "hint": "Menu agrupado, menos linhas, uma página inicial mais leve" },
-    "classic": { "label": "Clássico", "hint": "Todos os itens do menu à mostra, cartões com moldura, o grande banner da página inicial" }
-  },
-  "LayoutPicker": {
-    "legend": "Layout",
-    "default": "Padrão"
-  },
   "AccentPicker": {
     "legend": "Cor de destaque",
     "hint": "Muda botões, links e destaques só para você. O logotipo e as cores de função continuam iguais.",

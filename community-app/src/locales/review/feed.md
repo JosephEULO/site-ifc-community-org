@@ -18,7 +18,6 @@ Strings I was unsure of. Format: namespace.key | English | translations | why.
 - feed.Welcome.homeFor | A home for <em>independent storytellers.</em> | es Un hogar para narradores independientes / fr Une maison pour les conteurs indépendants / pt Uma casa para contadores de histórias independentes | Marketing line; worth a native copywriter.
 - feed.Welcome.welcomeBack (pt) | Welcome back, {{name}}. | Que bom ver você de novo, {{name}}. | "Bem-vindo de volta" is gendered; chose a neutral phrasing.
 - settings.HandleSection.* | Handle | es Nombre de usuario, fr Identifiant, pt Nome de usuário | "Handle" has no single word; must match the Profiles/Onboarding areas.
-- settings.Layouts.*.label | Studio / Calm / Classic | Studio kept; es Calma/Clásico, fr Calme/Classique, pt Calmo/Clássico | Layout names; unsure if they're product names to keep in English.
 - richtext.Case.title | Title Case | es Tipo Título, fr Majuscule À Chaque Mot, pt Iniciais Maiúsculas | No standard term; Word uses "Tipo Título" (es) and "Majuscule En Début De Mot" (fr).
 - richtext.Embed.siteVideo (fr) | {{site}} video | Vidéo {{site}} | Word order differs; fine for brand names.
 - cardLayout.Column.cards | {{column}} cards | es Tarjetas: {{column}} … | Column names come from StudioHome (not my area) and are still English there.

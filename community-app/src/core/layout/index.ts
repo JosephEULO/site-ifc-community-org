@@ -5,8 +5,9 @@
  *             user menu. The default.
  *   calm    - grouped side menu, quieter labels, fewer frames and lines, a lighter Home page.
  *   classic - the earlier look: every menu item listed, uppercase labels, framed cards, the big Home banner.
- * Each person's choice is kept in this browser (Settings > Appearance). The site-wide default can be changed at
- * build time with VITE_DEFAULT_LAYOUT=calm or =classic, so another look comes back without a code change.
+ * UI-001 (owner, 2026-12-22): Settings > Appearance no longer offers a layout choice; everyone sees the site default
+ * (Studio). A choice saved in this browser before then is dropped (store version 1). The site-wide default can still
+ * be changed at build time with VITE_DEFAULT_LAYOUT=calm or =classic, so another look comes back without a code change.
  */
 import { useEffect } from 'react';
 import { create } from 'zustand';
@@ -27,11 +28,10 @@ const safeStorage: StateStorage = {
 };
 
 interface LayoutState {
-  /** null: no choice made, so the site default applies. */
+  /** null: the site default applies. Not saved and not set by the app any more (UI-001); tests set it directly. */
   choice: LayoutChoice | null;
   /** Which side-menu groups are open, by group id (calm layout). */
   openGroups: Record<string, boolean>;
-  setChoice: (choice: LayoutChoice | null) => void;
   setGroupOpen: (id: string, open: boolean) => void;
 }
 
@@ -40,10 +40,16 @@ export const useLayoutStore = create<LayoutState>()(
     (set) => ({
       choice: null,
       openGroups: {},
-      setChoice: (choice) => set({ choice: choice && LAYOUTS.includes(choice) ? choice : null }),
       setGroupOpen: (id, open) => set((s) => ({ openGroups: { ...s.openGroups, [id]: open } })),
     }),
-    { name: 'ifc-layout-v1', storage: createJSONStorage(() => safeStorage) },
+    {
+      name: 'ifc-layout-v1',
+      storage: createJSONStorage(() => safeStorage),
+      // Version 1 (UI-001): only the open menu groups are kept; a Calm or Classic pick saved earlier is dropped.
+      version: 1,
+      partialize: (s) => ({ openGroups: s.openGroups }),
+      migrate: (old) => ({ openGroups: (old as Partial<LayoutState> | null)?.openGroups ?? {} }),
+    },
   ),
 );
 
