@@ -3,10 +3,11 @@ import clsx from 'clsx';
 import { useState } from 'react';
 import {
   BILLING_IS_DEMO, completeDemoCheckout, createReferralLink, demoPortalAction, getBillingSummary, getCheckoutPlan, getMyReferralLink, getTierPlans,
-  openBillingPortal, referralUrl, revokeReferralLink, shortReferralUrl, startCheckout, tierName,
-  type BillingSummary, type CheckoutPlan, type DemoPortalAction, type PaidTierId, type ReferralLink, type TierPlan,
+  openBillingPortal, planOf, referralUrl, revokeReferralLink, shortReferralUrl, startCheckout, tierName,
+  type BillingSummary, type CheckoutPlan, type DemoPortalAction, type PlanId, type ReferralLink, type TierPlan,
 } from '@/core/billing';
-import { TIERS, tierRank } from '@/core/membership/tiers';
+import { isModuleOn } from '@/core/api';
+import { NOT_AVAILABLE_PLANS, TALENT_CREATOR_PLAN, TIERS, talentCreatorPrice, tierRank } from '@/core/membership/tiers';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { Button, ButtonLink, MockBadge, Pill } from '@/design-system';
@@ -17,7 +18,16 @@ import { fmtNumber, useT } from '@/core/i18n';
 import { cents, longDate, standingWords, trialLabel } from './billingWords';
 import { shortReferralLinksOn } from './InviteFriendsButton';
 
-/** Settings, Membership: your tier, upgrading (with a trial or a code), Manage billing, and your referral link. */
+/**
+ * The paths a member sees under "Choose a path" (PLUS-002, owner, Dec 22, 2026): every plan, cheapest first, except
+ * Collective+ Talent & Creator while collective_plus is off (then Creator already includes Talent). Studio is shown but
+ * can't be chosen yet (NOT_AVAILABLE_PLANS).
+ */
+export function shownPaths(plans: TierPlan[], plusOn: boolean): TierPlan[] {
+  return plans.filter((p) => p.tier !== TALENT_CREATOR_PLAN || plusOn);
+}
+
+/** Settings, Membership: your tier, choosing a path (with a trial or a code), Manage billing, and your referral link. */
 export function MembershipSection({ memberId }: { memberId: string }) {
   const { t } = useT('billing');
   const { viewer } = useViewer();
@@ -29,7 +39,9 @@ export function MembershipSection({ memberId }: { memberId: string }) {
   const portalOpen = useAdminMutation(() => openBillingPortal(viewer), (r) => (r.kind === 'redirect' ? window.location.assign(r.url) : setPortal(true)));
 
   const s = summary.data;
+  const plusOn = isModuleOn('collective_plus');
   const tier = TIERS.find((x) => x.id === (s?.tier ?? 'community'))!;
+  const paidPath = s?.source === 'stripe' && s.subscription ? planOf(s.subscription) : null;
   const included = TIERS.slice(0, tierRank(tier.id) + 1).flatMap((x) => x.unlocks);
   const paying = !!s?.subscription && s.source === 'stripe';
   const badge = BILLING_IS_DEMO ? <MockBadge>{t('MembershipSection.demoBadge')}</MockBadge> : undefined;
@@ -37,8 +49,8 @@ export function MembershipSection({ memberId }: { memberId: string }) {
   return (
     <Section anchor="membership" title={t('MembershipSection.title')} description={t('MembershipSection.description')} badge={badge}>
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <p className="font-display text-3xl text-tungsten">{tier.name}</p>
-        <p className="text-sm text-muted">{tier.price}</p>
+        <p className="font-display text-3xl text-tungsten">{paidPath === TALENT_CREATOR_PLAN ? tierName(paidPath) : tier.name}</p>
+        <p className="text-sm text-muted">{paidPath === TALENT_CREATOR_PLAN ? talentCreatorPrice() : tier.price}</p>
       </div>
       {s && <p className="text-sm" data-testid="membership-standing">{standingWords(s)}</p>}
       <ul className="grid gap-1.5 text-sm sm:grid-cols-2" aria-label={t('MembershipSection.included')}>
@@ -54,10 +66,22 @@ export function MembershipSection({ memberId }: { memberId: string }) {
       ) : (
         plans.data && (
           <div className="flex flex-col gap-3 border-t border-line pt-4">
-            <p className="text-sm font-medium">{s?.tier === 'community' ? t('MembershipSection.upgrade') : t('MembershipSection.choosePlan')}</p>
+            <p className="text-sm font-medium">{t('MembershipSection.choosePlan')}</p>
             <ul className="grid gap-3 sm:grid-cols-2">
-              {plans.data.map((p) => {
+              {shownPaths(plans.data, plusOn).map((p) => {
                 const current = s?.tier === p.tier;
+                if (NOT_AVAILABLE_PLANS.includes(p.tier)) {
+                  return (
+                    <li key={p.tier} className={clsx('flex flex-col gap-2 border p-4', current ? 'border-tungsten bg-tungsten-soft' : 'border-dashed border-line')} data-testid={`path-${p.tier}-soon`}>
+                      <div className="flex flex-wrap items-baseline justify-between gap-2">
+                        <span className="font-medium">{tierName(p.tier)}</span>
+                        <span className="text-sm tabular-nums text-muted">{t('MembershipSection.perMonth', { amount: cents(p.priceCents) })}</span>
+                      </div>
+                      <Pill className="self-start">{t('MembershipSection.comingSoon')}</Pill>
+                      <p className="text-xs text-muted">{current ? t('MembershipSection.youKeepIt', { tier: tierName(p.tier) }) : t('MembershipSection.notAvailable')}</p>
+                    </li>
+                  );
+                }
                 return (
                   <li key={p.tier} className={clsx('flex flex-col gap-2 border p-4', current ? 'border-tungsten bg-tungsten-soft' : 'border-line')}>
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -153,12 +177,13 @@ function DemoPortal({ summary, onClose }: { summary: BillingSummary; onClose: ()
   const { viewer } = useViewer();
   const act = useAdminMutation((a: DemoPortalAction) => demoPortalAction(viewer, a));
   const sub = summary.subscription!;
-  const others = (['storyteller', 'talent', 'filmmaker', 'studio'] as PaidTierId[]).filter((x) => x !== sub.tier);
+  // The same paths as checkout: never Studio (not available yet); Talent & Creator only while Collective+ levels is on.
+  const others = (['storyteller', 'talent', 'filmmaker', ...(isModuleOn('collective_plus') ? [TALENT_CREATOR_PLAN] : [])] as PlanId[]).filter((x) => x !== planOf(sub));
   return (
     <AdminDialog title={t('MembershipSection.manage')} description={t('Words.previewStripe')} onClose={onClose}>
       <div className="mt-6 flex flex-col gap-4 text-sm">
         <p><MockBadge>{t('DemoPortal.badge')}</MockBadge></p>
-        <p>{tierName(sub.tier)} · {sub.status === 'trialing' ? t('DemoPortal.trialUntil', { date: longDate(sub.trialEnd) }) : sub.cancelAtPeriodEnd ? t('DemoPortal.ends', { date: longDate(sub.currentPeriodEnd) }) : sub.status === 'past_due' ? t('DemoPortal.failed', { date: longDate(sub.graceUntil) }) : t('DemoPortal.renews', { date: longDate(sub.currentPeriodEnd) })}</p>
+        <p>{tierName(planOf(sub))} · {sub.status === 'trialing' ? t('DemoPortal.trialUntil', { date: longDate(sub.trialEnd) }) : sub.cancelAtPeriodEnd ? t('DemoPortal.ends', { date: longDate(sub.currentPeriodEnd) }) : sub.status === 'past_due' ? t('DemoPortal.failed', { date: longDate(sub.graceUntil) }) : t('DemoPortal.renews', { date: longDate(sub.currentPeriodEnd) })}</p>
         <div className="flex flex-wrap gap-2">
           {others.map((x) => <Button key={x} type="button" variant="secondary" onClick={() => act.run({ switchTo: x })}>{t('DemoPortal.switchTo', { tier: tierName(x) })}</Button>)}
         </div>

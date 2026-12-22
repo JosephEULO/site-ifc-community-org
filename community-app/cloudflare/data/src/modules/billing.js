@@ -31,6 +31,7 @@ import { Problems, btrim, isReservedHandle } from '../rules/profile.js';
 import { demoOn, visitorPhotoOf } from '../profiles.js';
 import { gateOpen } from '../modules.js';
 import { inviteRequestCreditOn, invitedCountFor, inviteCountsByMember } from './inviteRequestCredit.js';
+import { collectivePlusOn } from './collectivePlus.js';
 
 const fail = (message, status = 400, extra = {}) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean), ...extra }, status);
 const run = async (fn) => {
@@ -48,10 +49,20 @@ const STRIPE_API = 'https://api.stripe.com/v1';
 const SITE = 'https://community.theindiefilmcollective.org';
 
 export const TIERS = ['community', 'storyteller', 'talent', 'filmmaker', 'studio'];
-const tierRank = (t) => TIERS.indexOf(t);
-/** Supabase's starting plans (insert into public.tier_plans ...): the owner's list prices (Dec 19, 2026). Collective+
- *  Talent & Creator ($39.99) is not a stored level, so it has no plan row until plus_dual_checkout. */
-export const START_PLANS = [['storyteller', 999], ['talent', 1999], ['filmmaker', 2999], ['studio', 4999]];
+/** Supabase's starting plans (insert into public.tier_plans ...): the owner's list prices (Dec 19, 2026), and Collective+
+ *  Talent & Creator at $39.99 as a plan a member pays for (PLUS-002, Dec 22, 2026; migrations/0094_plus_paths_pricing.sql). */
+export const START_PLANS = [['storyteller', 999], ['talent', 1999], ['filmmaker', 2999], ['talent_creator', 3999], ['studio', 4999]];
+/** Talent & Creator is a plan, not a member level: a member paying for it has level Creator (filmmaker), and Talent is
+ *  added to it (collectivePlus.js activeExtras while collective_plus is on; on the ladder Creator already includes Talent). */
+export const TALENT_CREATOR_PLAN = 'talent_creator';
+const PLAN_ORDER = ['storyteller', 'talent', 'filmmaker', TALENT_CREATOR_PLAN, 'studio'];
+/** The member level a plan gives. */
+export const levelOfPlan = (plan) => (plan === TALENT_CREATOR_PLAN ? 'filmmaker' : plan);
+/** Plans members can't choose or pay for yet (owner, Dec 22, 2026: "Studio is not available yet"). Members who already
+ *  have one keep it: an existing subscription to it still renews through the webhook, and the Super Admin can still set it. */
+export const NOT_AVAILABLE_PLANS = Object.freeze(['studio']);
+export const STUDIO_NOT_AVAILABLE = 'Studio isn’t available yet.';
+export const TALENT_CREATOR_NEEDS_PLUS = 'Collective+ Talent & Creator is offered while Collective+ levels is on.';
 
 // The keys -----------------------------------------------------------------------------------------------------------
 
@@ -89,7 +100,7 @@ function settingsOut(s) {
 async function planRows(env) {
   const rows = new Map((await env.DB.prepare('select tier, price_cents, trial_days, stripe_price_id, updated_at from tier_plans').all()).results.map((r) => [r.tier, r]));
   for (const [tier, price] of START_PLANS) if (!rows.has(tier)) rows.set(tier, { tier, price_cents: price, trial_days: 0, stripe_price_id: null, updated_at: null });
-  return [...rows.values()].filter((p) => p.tier !== 'community').sort((a, b) => a.price_cents - b.price_cents || tierRank(a.tier) - tierRank(b.tier));
+  return [...rows.values()].filter((p) => p.tier !== 'community').sort((a, b) => a.price_cents - b.price_cents || PLAN_ORDER.indexOf(a.tier) - PLAN_ORDER.indexOf(b.tier));
 }
 
 const profileOf = (env, id) => env.DB.prepare('select id, display_name, handle, tier, is_ai, deleted_at, created_at from profiles where id = ?1').bind(id).first();
@@ -178,7 +189,7 @@ async function billingSummary({ env, actor, url }) {
     return json({
       tier: tierFrom(p, g, s, now), source,
       handTier: g ? { tier: g.tier, endsAt: g.ends_at, note: isSuperAdmin(actor) ? g.note : null } : null,
-      subscription: s ? { tier: s.tier, status: s.status, trialEnd: s.trial_end, currentPeriodEnd: s.current_period_end, cancelAtPeriodEnd: s.cancel_at_period_end === 1, graceUntil: s.grace_until } : null,
+      subscription: s ? { tier: s.tier, plan: s.plan ?? s.tier, status: s.status, trialEnd: s.trial_end, currentPeriodEnd: s.current_period_end, cancelAtPeriodEnd: s.cancel_at_period_end === 1, graceUntil: s.grace_until } : null,
       trialAvailable: !c?.trial_used_at && !s,
       billingConnected: secretKey(env) !== null,
       isAmbassador: amb,
@@ -438,6 +449,8 @@ async function checkoutPlan(env, actor, tier, code) {
   if (!plan) refuse('Community is free: there\'s nothing to pay.');
   const s = await subscriptionOf(env, me);
   if (subscriptionGivesAccess(s)) refuse('You already have a membership. Change it from Manage billing.');
+  if (NOT_AVAILABLE_PLANS.includes(plan.tier)) refuse(STUDIO_NOT_AVAILABLE);
+  if (plan.tier === TALENT_CREATOR_PLAN && !(await collectivePlusOn(env))) refuse(TALENT_CREATOR_NEEDS_PLUS);
   let codeInfo = null; let c = null;
   if (code !== null && code !== undefined && btrim(String(code)) !== '') {
     codeInfo = await checkCode(env, me, code);
@@ -992,19 +1005,21 @@ export async function applyStripeEvent(env, event) {
       // Cancelled straight away (not at the period's end): access ends when Stripe ended it.
       if (evtType === 'customer.subscription.deleted' && ts(obj.ended_at)) ends = ts(obj.ended_at);
       const cancelAtEnd = obj.cancel_at_period_end === true || obj.cancel_at_period_end === 'true';
-      out.push(env.DB.prepare(`insert into subscriptions (profile_id, stripe_subscription_id, tier, status, trial_end, current_period_end, cancel_at_period_end, grace_until, updated_at)
-        values (?1, ?2, ?3, ?4, ?5, ?6, ?7, null, ?8)
-        on conflict (profile_id) do update set stripe_subscription_id = excluded.stripe_subscription_id, tier = excluded.tier, status = excluded.status,
+      // The subscription keeps the member's level (tier) and the plan they pay for: Talent & Creator is level Creator.
+      const level = levelOfPlan(planTier);
+      out.push(env.DB.prepare(`insert into subscriptions (profile_id, stripe_subscription_id, tier, status, trial_end, current_period_end, cancel_at_period_end, grace_until, updated_at, plan)
+        values (?1, ?2, ?3, ?4, ?5, ?6, ?7, null, ?8, ?9)
+        on conflict (profile_id) do update set stripe_subscription_id = excluded.stripe_subscription_id, tier = excluded.tier, plan = excluded.plan, status = excluded.status,
           trial_end = excluded.trial_end, current_period_end = coalesce(excluded.current_period_end, subscriptions.current_period_end),
           cancel_at_period_end = excluded.cancel_at_period_end,
           grace_until = case when excluded.status = 'past_due' then subscriptions.grace_until else null end, updated_at = excluded.updated_at`)
-        .bind(who, text(obj.id), planTier, status, ts(obj.trial_end), ends, cancelAtEnd ? 1 : 0, now));
-      sub = { profile_id: who, tier: planTier, status, trial_end: ts(obj.trial_end), current_period_end: ends ?? sub?.current_period_end ?? null,
+        .bind(who, text(obj.id), level, status, ts(obj.trial_end), ends, cancelAtEnd ? 1 : 0, now, planTier));
+      sub = { profile_id: who, tier: level, plan: planTier, status, trial_end: ts(obj.trial_end), current_period_end: ends ?? sub?.current_period_end ?? null,
         cancel_at_period_end: cancelAtEnd ? 1 : 0, grace_until: status === 'past_due' ? sub?.grace_until ?? null : null };
       outcome = `subscription ${status} (${planTier})`;
     }
   } else if (evtType === 'customer.subscription.trial_will_end') {
-    out.push(queueEmail(env, 'trial_ending', who, { trialEnd: ts(obj.trial_end), tier: sub?.tier ?? null }, now));
+    out.push(queueEmail(env, 'trial_ending', who, { trialEnd: ts(obj.trial_end), tier: sub?.plan ?? sub?.tier ?? null }, now));
     outcome = 'trial reminder queued';
   } else if (evtType === 'invoice.payment_failed') {
     let ends = null;

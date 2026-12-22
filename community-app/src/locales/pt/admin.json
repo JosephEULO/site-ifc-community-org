@@ -2687,8 +2687,9 @@
     "modulesAdded": "Módulos abertos neste nível além dos de Comunidade: {{list}}.",
     "none": "nenhum ainda",
     "offModule": "{{name}} (desligado)",
-    "talentCreatorOn": "Uma conta e um perfil: o nível do membro mais um extra {{talent}} ou {{creator}}, dado apenas por um Super Admin.",
+    "talentCreatorOn": "Uma conta e um perfil: o nível Collective+ Creator com Talent incluído. Os membros podem escolhê-lo como caminho em Configurações, Assinatura, ou um Super Admin dá o nível de um membro mais um extra {{talent}} ou {{creator}}.",
     "talentCreatorOff": "Oferecido enquanto Níveis Collective+ está ligado.",
+    "studioSoon": "Ainda não está disponível para os membros: ninguém pode escolhê-lo nem pagar por ele. Quem já tem continua com ele.",
     "howToChange": "Para mudar quem pode usar um módulo, abra-o abaixo e escolha o nível em “Quem pode usar”."
   },
   "CardEdit": {

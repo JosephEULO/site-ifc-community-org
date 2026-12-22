@@ -81,5 +81,5 @@ test('without KIT_SAMPLES the sample takes no level setting', async () => {
 });
 
 test('the stored plans carry the owner’s list prices (Dec 19, 2026); nothing here charges', () => {
-  assert.deepEqual(START_PLANS, [['storyteller', 999], ['talent', 1999], ['filmmaker', 2999], ['studio', 4999]]);
+  assert.deepEqual(START_PLANS, [['storyteller', 999], ['talent', 1999], ['filmmaker', 2999], ['talent_creator', 3999], ['studio', 4999]]);
 });

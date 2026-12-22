@@ -2687,8 +2687,9 @@
     "modulesAdded": "Modules ouverts à ce niveau en plus de ceux de Communauté : {{list}}.",
     "none": "aucun pour l’instant",
     "offModule": "{{name}} (désactivé)",
-    "talentCreatorOn": "Un seul compte et un seul profil : le niveau du membre plus un extra {{talent}} ou {{creator}}, accordé uniquement par un Super Admin.",
+    "talentCreatorOn": "Un compte et un profil : le niveau Collective+ Creator avec Talent en plus. Les membres peuvent le choisir comme parcours dans Paramètres, Adhésion, ou un Super Admin donne le niveau d’un membre plus un extra {{talent}} ou {{creator}}.",
     "talentCreatorOff": "Proposé tant que Niveaux Collective+ est activé.",
+    "studioSoon": "Pas encore disponible pour les membres : personne ne peut le choisir ni le payer. Ceux qui l’ont déjà le gardent.",
     "howToChange": "Pour changer qui peut utiliser un module, ouvrez-le plus bas et choisissez son niveau dans « Qui peut l’utiliser »."
   },
   "CardEdit": {

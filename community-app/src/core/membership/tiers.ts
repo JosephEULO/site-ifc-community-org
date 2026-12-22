@@ -38,11 +38,23 @@ export function talentCreatorName(): string {
 }
 
 /**
- * Collective+ Talent & Creator's list price (owner, Dec 19, 2026: $39.99 a month, a saving on Talent plus Creator,
- * $49.98). Shown only: it is not a stored level, so there is no plan row and nothing is charged until checkout
- * (plus_dual_checkout) exists. The other list prices are TIER_DATA above (the owner kept them).
+ * Collective+ Talent & Creator's price (owner, Dec 19 and Dec 22, 2026: $39.99 a month, a saving on Talent plus Creator,
+ * $49.98). Since PLUS-002 it is a path a member can pay for (plan talent_creator), while collective_plus is on. It is a
+ * plan, not a stored level: the member's level is Creator, and Talent is added to it (levelOfPlan, extrasFor). The other
+ * list prices are TIER_DATA above (the owner kept them).
  */
 export const TALENT_CREATOR_DOLLARS = 39.99;
+/** The plan id of Collective+ Talent & Creator (billing tier_plans and subscriptions.plan). */
+export const TALENT_CREATOR_PLAN = 'talent_creator' as const;
+/** The member level a plan gives: Creator for Talent & Creator, else the plan's own level. */
+export function levelOfPlan<T extends string>(plan: T): Exclude<T, typeof TALENT_CREATOR_PLAN> | 'filmmaker' {
+  return (plan === TALENT_CREATOR_PLAN ? 'filmmaker' : plan) as Exclude<T, typeof TALENT_CREATOR_PLAN> | 'filmmaker';
+}
+/**
+ * Paths members can't choose or pay for yet (owner, Dec 22, 2026: "Studio is not available yet"). Members who already have
+ * Studio keep it; the Super Admin can still set it by hand. The data Worker refuses the same (billing.js NOT_AVAILABLE_PLANS).
+ */
+export const NOT_AVAILABLE_PLANS: readonly string[] = ['studio'];
 export function talentCreatorPrice(): string {
   return t('core:Tiers.perMonth', { amount: fmtMoney(TALENT_CREATOR_DOLLARS) });
 }
@@ -87,13 +99,37 @@ export function assignTier(memberId: string, id: Tier['id']) {
 
 export function resetTierOverrides() {
   overrides = {};
-  try { window.localStorage.removeItem(OVERRIDES_KEY); } catch { /* ignore */ }
+  extras = {};
+  try { window.localStorage.removeItem(OVERRIDES_KEY); window.localStorage.removeItem(EXTRAS_KEY); } catch { /* ignore */ }
 }
 
 /** The member's own tier, ignoring View as (for keeping the demo's stored tiers in step). */
 export function baseTierFor(memberId: string): Tier {
   const id = overrides[memberId] ?? DEMO_TIERS[memberId] ?? 'community';
   return TIERS.find((t) => t.id === id)!;
+}
+
+const EXTRAS_KEY = 'ifc-demo-tier-extras-v1';
+function loadExtras(): Record<string, Tier['id'][]> {
+  try {
+    const raw = window.localStorage.getItem(EXTRAS_KEY);
+    if (raw) return JSON.parse(raw) as Record<string, Tier['id'][]>;
+  } catch { /* ignore */ }
+  return {};
+}
+/** Levels a paid path adds to a member's level in this demo (Talent, for Collective+ Talent & Creator). */
+let extras = loadExtras();
+
+/** Only the mock billing calls this, when a member's paid path changes. */
+export function assignPlanExtras(memberId: string, ids: Tier['id'][]) {
+  const { [memberId]: _old, ...rest } = extras;
+  extras = ids.length ? { ...rest, [memberId]: ids } : rest;
+  try { window.localStorage.setItem(EXTRAS_KEY, JSON.stringify(extras)); } catch { /* ignore */ }
+}
+
+/** The levels a member's paid path adds to their own (none while a Super Admin is viewing the site as a level). */
+export function extrasFor(memberId: string): Tier['id'][] {
+  return viewAsTierFor(memberId) ? [] : extras[memberId] ?? [];
 }
 
 /** The tier the site treats this member as: the level a Super Admin is viewing as (core/viewAs), else their own. */
