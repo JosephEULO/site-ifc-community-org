@@ -1,0 +1,545 @@
+
+> indie-film-collective-community@0.1.0 build /tmp/claude-0/s/486771065547/scratchpad/msg001/repo/community-app
+> node scripts/modules/check.mjs && tsc -p tsconfig.json && vite build
+
+Module kit check: 0 problem(s)
+vite v8.3.8 building client environment for production...
+transforming...
+✓ 2022 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/assets/learning-1-DPAmlZ0i.webp                        4.26 kB
+dist/assets/learning-2-aV-1_xE7.webp                        4.27 kB
+dist/assets/demo-in-the-loop-DXb9fKlU.webp                  4.34 kB
+dist/assets/demo-uninvited-B2rGlXqU.webp                    4.69 kB
+dist/assets/demo-eternal-DzoHrWXn.webp                      4.74 kB
+dist/assets/featured-casting-bFRYazm2.webp                  4.74 kB
+dist/assets/demo-its-okay-D0G0RDin.webp                     4.75 kB
+dist/assets/space-actors-network-CvM-fDvD.webp              4.88 kB
+dist/assets/space-sound-music-CSDBN_lz.webp                 4.95 kB
+dist/assets/event-challenge-DO7gLJjm.webp                   5.03 kB
+dist/assets/event-5-CoM8ADyM.webp                           5.06 kB
+dist/assets/demo-daemons-C5nmeBFc.webp                      5.12 kB
+dist/assets/lab-card-wide-BkYscCLm.webp                     5.16 kB
+dist/assets/host-card-0u24L43Z.webp                         5.31 kB
+dist/assets/featured-project-BgAT0IIh.webp                  5.52 kB
+dist/assets/demo-persona-XTv13Uq-.webp                      5.64 kB
+dist/assets/space-cinematography-opYs3c-i.webp              5.77 kB
+dist/assets/tile-lab-DXi7GZDg.webp                          6.10 kB
+dist/assets/project-c-VfHZqFl-.webp                         6.10 kB
+dist/assets/project-e-DJSAcX4v.webp                         6.17 kB
+dist/assets/event-4-DtJoWxxm.webp                           6.38 kB
+dist/assets/space-film-editing-D3pvGvzE.webp                6.40 kB
+dist/assets/project-d-Cc3RL9jE.webp                         6.93 kB
+dist/assets/tile-lounge-J5yYVsy9.webp                       7.04 kB
+dist/assets/category-chair-BAOzqRkC.webp                    7.20 kB
+dist/assets/space-post-production-DwFq-ciZ.webp             7.35 kB
+dist/assets/space-indie-filmmakers-C8mXaQTP.webp            7.35 kB
+dist/assets/space-lounge-BbmPjumR.webp                      7.40 kB
+dist/assets/space-writers-ax7vuRp_.webp                     7.54 kB
+dist/assets/featured-event-Bx4QbtBh.webp                    7.62 kB
+dist/assets/event-workshop-CeLMbQhK.webp                    7.68 kB
+dist/assets/tile-projects-CYr90nmS.webp                     7.68 kB
+dist/assets/space-writers-room-Bk4i5EPt.webp                8.09 kB
+dist/assets/space-production-design-CrNh5V3d.webp           8.17 kB
+dist/assets/space-post-CmcbwnrY.webp                        8.20 kB
+dist/assets/event-editing-DKV1JcuY.webp                     8.32 kB
+dist/assets/featured-space-DduHW2Ai.webp                    8.34 kB
+dist/assets/project-b-xwU0cLpU.webp                         8.48 kB
+dist/assets/event-6-B37cS7RM.webp                           8.72 kB
+dist/assets/demo-blink-DvW_kp6_.webp                        8.76 kB
+dist/assets/event-shorts-BDu8C6yc.webp                      8.84 kB
+dist/assets/event-meetup-BTApz_oz.webp                      8.96 kB
+dist/assets/tile-roughcuts-D1FFSU0I.webp                    9.21 kB
+dist/assets/tile-events-CuzS-88G.webp                       9.60 kB
+dist/assets/demo-help-next-door-CxbsmUWd.webp              10.13 kB
+dist/index.html                                            10.97 kB │ gzip:   2.75 kB
+dist/assets/project-a-B9Jux957.webp                        12.32 kB
+dist/assets/person-jordan-kim-DsWKns1D.webp                13.71 kB
+dist/assets/lab-card-CVTYuXU6.webp                         13.99 kB
+dist/assets/members-header-Gn4Mt0b0.webp                   14.27 kB
+dist/assets/project-feature-BLUSrV35.webp                  15.14 kB
+dist/assets/theo-marsh-l0f2112L.webp                       15.50 kB
+dist/assets/person-lucia-moreno-DCHY5_uQ.webp              15.51 kB
+dist/assets/maya-okafor-Dxan4yew.webp                      15.76 kB
+dist/assets/person-kenji-watanabe-DlCz_uZj.webp            16.33 kB
+dist/assets/events-header-BPRohGPi.webp                    16.38 kB
+dist/assets/event-rough-cuts-CKPzYgdg.webp                 16.64 kB
+dist/assets/person-lena-cho-DtgITNii.webp                  17.01 kB
+dist/assets/person-nia-thompson-n0TI9btt.webp              17.26 kB
+dist/assets/spaces-header-DhG9fqKf.webp                    17.28 kB
+dist/assets/dev-patel-rios-CAQs20Xm.webp                   17.36 kB
+dist/assets/person-priya-raman-CvIIqc4d.webp               17.94 kB
+dist/assets/person-siobhan-kelly-CE_7hvsd.webp             17.97 kB
+dist/assets/person-darius-cole-DdO1OIYT.webp               19.53 kB
+dist/assets/person-tyler-brennan-CFa5glYL.webp             19.70 kB
+dist/assets/event-feature-Bx-Gtoii.webp                    19.75 kB
+dist/assets/luis-ferreira-DyKBosEn.webp                    20.17 kB
+dist/assets/amara-lin-CW_N6zdy.webp                        20.27 kB
+dist/assets/ifc-logo-arm-noir-D1V5sx4Z.webp                21.17 kB
+dist/assets/discover-header-wynTleU1.webp                  21.25 kB
+dist/assets/rosa-delgado-DynHckcP.webp                     21.50 kB
+dist/assets/lounge-header-CiLaf3Js.webp                    21.51 kB
+dist/assets/person-elena-rivera-D8wfydhC.webp              21.56 kB
+dist/assets/sam-whitlock-pk12rzTf.webp                     21.68 kB
+dist/assets/projects-header-6jGm4lMW.webp                  22.57 kB
+dist/assets/ifc-logo-arm-matinee-Czv1ILLX.webp             22.71 kB
+dist/assets/person-ethan-brooks-DD5N2YKB.webp              23.48 kB
+dist/assets/person-maricel-santos-CIggMkK2.webp            23.67 kB
+dist/assets/person-marcus-reed-D53ZHPRn.webp               23.71 kB
+dist/assets/person-marisol-vega-3gcRU3HU.webp              23.80 kB
+dist/assets/person-mateo-alvarez-CqIhiWcF.webp             23.89 kB
+dist/assets/ifc-logo-arm-daylight-B-lqa1PA.webp            24.29 kB
+dist/assets/person-jasmine-allen-DgaIPGkg.webp             24.36 kB
+dist/assets/ifc-logo-arm-technicolor-CZeaBcHT.webp         24.52 kB
+dist/assets/ifc-logo-arm-neon_night-CAvgWlxa.webp          24.85 kB
+dist/assets/ifc-logo-arm-location_scout-dOqN_n16.webp      24.89 kB
+dist/assets/ifc-logo-arm-script_paper-BTrYVMxo.webp        24.93 kB
+dist/assets/person-victor-diaz-CpBgd1iy.webp               25.02 kB
+dist/assets/ifc-logo-arm-darkroom-HG7tx18D.webp            25.09 kB
+dist/assets/ifc-logo-arm-blue_hour-Ck6ouebf.webp           25.50 kB
+dist/assets/nia-brooks-CLlsyrIZ.webp                       26.50 kB
+dist/assets/person-frank-dellaro-CjgzsjS_.webp             26.65 kB
+dist/assets/june-park-CVar6luP.webp                        27.28 kB
+dist/assets/profile-cover-_e5dF7MP.webp                    27.89 kB
+dist/assets/events-header-v2-DeBWGX0p.webp                 28.01 kB
+dist/assets/person-omar-haddad-B1AyCWXP.webp               29.14 kB
+dist/assets/ifc-logo-light-plain-B-SR9cWj.webp             31.55 kB
+dist/assets/person-gordon-hayes-CJKc8LlE.webp              31.70 kB
+dist/assets/home-hero-CDr4Xiae.webp                        38.83 kB
+dist/assets/ifc-logo-hero-arm-C8OX8Sqn.webp                44.93 kB
+dist/assets/ifc-logo-body-noir-Bvmpwl3t.webp               74.72 kB
+dist/assets/ifc-logo-body-technicolor-BBihnB9S.webp        75.83 kB
+dist/assets/ifc-logo-body-matinee-FxVWPrIV.webp            76.09 kB
+dist/assets/ifc-logo-body-darkroom-hB8Hq3xO.webp           76.66 kB
+dist/assets/ifc-logo-body-script_paper-BFjxCDpc.webp       77.57 kB
+dist/assets/ifc-logo-body-neon_night-BKdoYKdM.webp         77.74 kB
+dist/assets/ifc-logo-body-location_scout-QIXKHZth.webp     77.88 kB
+dist/assets/ifc-logo-body-daylight-mJYDjA-B.webp           78.02 kB
+dist/assets/ifc-logo-body-blue_hour-C21LgFfv.webp          79.14 kB
+dist/assets/ifc-logo-hero-noir-D8VG0tau.webp               94.67 kB
+dist/assets/ifc-logo-hero-body-h4l1KOqh.webp               96.59 kB
+dist/assets/ifc-logo-hero-matinee-DAswn7w2.webp            96.72 kB
+dist/assets/ifc-logo-hero-technicolor-DZiRJgcQ.webp        97.41 kB
+dist/assets/ifc-logo-hero-darkroom-DtK2nlMB.webp           98.16 kB
+dist/assets/ifc-logo-hero-location_scout-Dl7KoY0u.webp     98.67 kB
+dist/assets/ifc-logo-hero-script_paper-Bg6fQ8Nj.webp       98.75 kB
+dist/assets/ifc-logo-hero-neon_night-CsK3hmCe.webp         99.42 kB
+dist/assets/ifc-logo-hero-daylight-DfnU2_2k.webp           99.70 kB
+dist/assets/ifc-logo-hero-blue_hour-D2zlP8y3.webp         100.98 kB
+dist/assets/ifc-logo-hero-B_tUeBSR.webp                   121.98 kB
+dist/assets/AdminPage-D7JQhG06.css                          7.13 kB │ gzip:   1.90 kB
+dist/assets/index-DhErGIp1.css                            182.51 kB │ gzip:  29.29 kB
+dist/assets/uploadAdapter-CtABFD56.js                       0.03 kB │ gzip:   0.05 kB
+dist/assets/useQuery-CV9T-Rzz.js                            0.09 kB │ gzip:   0.10 kB
+dist/assets/useSetupQuiet-gihdnLyH.js                       0.11 kB │ gzip:   0.12 kB
+dist/assets/usePictureSaver-BFq5x7Mz.js                     0.11 kB │ gzip:   0.12 kB
+dist/assets/_meta-CVRXhaKP.js                               0.15 kB │ gzip:   0.15 kB
+dist/assets/_meta-CnRYSCMt.js                               0.15 kB │ gzip:   0.15 kB
+dist/assets/_meta-MZdbn_8l.js                               0.16 kB │ gzip:   0.15 kB
+dist/assets/useChaptersKey-B6gi0k31.js                      0.17 kB │ gzip:   0.16 kB
+dist/assets/services-Dne5vc0x.js                            0.22 kB │ gzip:   0.17 kB
+dist/assets/services-DZl8numi.js                            0.23 kB │ gzip:   0.18 kB
+dist/assets/services-D8Fk8y-m.js                            0.23 kB │ gzip:   0.19 kB
+dist/assets/labels-CiIsyy0y.js                              0.25 kB │ gzip:   0.22 kB
+dist/assets/es-Bkaxx_Am.js                                  0.36 kB │ gzip:   0.26 kB
+dist/assets/pt-CDU957dx.js                                  0.37 kB │ gzip:   0.26 kB
+dist/assets/liveSession-PsE-srs0.js                         0.37 kB │ gzip:   0.27 kB
+dist/assets/fr-dMr9yEgM.js                                  0.38 kB │ gzip:   0.27 kB
+dist/assets/memberCard-BnzY4koY.js                          0.43 kB │ gzip:   0.31 kB
+dist/assets/jsx-runtime-LKYXHABd.js                         0.43 kB │ gzip:   0.30 kB
+dist/assets/ui-CX-VfmK0.js                                  0.48 kB │ gzip:   0.27 kB
+dist/assets/ui-M1UbaEZa.js                                  0.49 kB │ gzip:   0.26 kB
+dist/assets/ui-D5GxTVIf.js                                  0.49 kB │ gzip:   0.27 kB
+dist/assets/useSignedUrl-cka7WziW.js                        0.50 kB │ gzip:   0.33 kB
+dist/assets/format-Do9StuuM.js                              0.53 kB │ gzip:   0.33 kB
+dist/assets/use-presence-Bk5AapVk.js                        0.54 kB │ gzip:   0.38 kB
+dist/assets/useAdminMutation-DUasMYcc.js                    0.55 kB │ gzip:   0.37 kB
+dist/assets/useViewer-DEOw-f2v.js                           0.61 kB │ gzip:   0.35 kB
+dist/assets/format-_6x-jYp1.js                              0.61 kB │ gzip:   0.35 kB
+dist/assets/useMembersById-F7qmnDlj.js                      0.61 kB │ gzip:   0.40 kB
+dist/assets/memberScore-HjInCmSd.js                         0.70 kB │ gzip:   0.37 kB
+dist/assets/rolldown-runtime-XKyaHtl9.js                    0.72 kB │ gzip:   0.42 kB
+dist/assets/hibernation-Dl-f6rKw.js                         0.80 kB │ gzip:   0.44 kB
+dist/assets/layout-CSErFmWD.js                              0.80 kB │ gzip:   0.46 kB
+dist/assets/hibernation-Cw9L7ooQ.js                         0.81 kB │ gzip:   0.44 kB
+dist/assets/hibernation-DQ6prTb3.js                         0.86 kB │ gzip:   0.46 kB
+dist/assets/LabelledTabList-Ca8Kaoqw.js                     0.86 kB │ gzip:   0.54 kB
+dist/assets/labels-B5NyKhyT.js                              0.86 kB │ gzip:   0.42 kB
+dist/assets/OnlinePresence-s5zs-r4-.js                      0.87 kB │ gzip:   0.54 kB
+dist/assets/billingWords-vdmgSz5u.js                        0.92 kB │ gzip:   0.44 kB
+dist/assets/terms-Bh7c0i_s.js                               0.93 kB │ gzip:   0.47 kB
+dist/assets/cardLayout-BCJh41IE.js                          0.96 kB │ gzip:   0.52 kB
+dist/assets/cardLayout-C32J-fwh.js                          0.96 kB │ gzip:   0.51 kB
+dist/assets/UnsubscribePage-Db6zO_op.js                     0.99 kB │ gzip:   0.50 kB
+dist/assets/labels-C33qxrBm.js                              1.04 kB │ gzip:   0.45 kB
+dist/assets/PostPage-BY29k8FM.js                            1.04 kB │ gzip:   0.61 kB
+dist/assets/eventFilters-B4b9rRur.js                        1.07 kB │ gzip:   0.67 kB
+dist/assets/NewsletterUnsubscribePage-YYDoJ0iM.js           1.08 kB │ gzip:   0.52 kB
+dist/assets/cardLayout-C04W6wop.js                          1.08 kB │ gzip:   0.55 kB
+dist/assets/common-BJjisNfy.js                              1.12 kB │ gzip:   0.66 kB
+dist/assets/NewsletterConfirmPage-D-yNIEdA.js               1.12 kB │ gzip:   0.50 kB
+dist/assets/common-B5AfWXrZ.js                              1.13 kB │ gzip:   0.66 kB
+dist/assets/common-8w27riMO.js                              1.17 kB │ gzip:   0.69 kB
+dist/assets/legal-CXl7unpk.js                               1.18 kB │ gzip:   0.66 kB
+dist/assets/AgreePage-BK4H7rp9.js                           1.20 kB │ gzip:   0.61 kB
+dist/assets/legal-Buznxv5n.js                               1.20 kB │ gzip:   0.65 kB
+dist/assets/legal-BCv7MIEM.js                               1.31 kB │ gzip:   0.71 kB
+dist/assets/NewsletterPage-BAYjKF0p.js                      1.34 kB │ gzip:   0.67 kB
+dist/assets/SavedMembers-DLr7whXi.js                        1.52 kB │ gzip:   0.79 kB
+dist/assets/mockMemberScore-DOFQyExT.js                     1.53 kB │ gzip:   0.74 kB
+dist/assets/RoomWall-sZPIa7rO.js                            1.57 kB │ gzip:   0.82 kB
+dist/assets/HumanCheck-BZ4DfIRz.js                          1.57 kB │ gzip:   0.85 kB
+dist/assets/AppealPage-ej0oqOE0.js                          1.59 kB │ gzip:   0.81 kB
+dist/assets/ChapterEventFilter-BvoYUoRR.js                  1.60 kB │ gzip:   0.86 kB
+dist/assets/SuspensionNotice-DmKFFR6v.js                    1.61 kB │ gzip:   0.77 kB
+dist/assets/memberScore-DqQh55Ns.js                         1.65 kB │ gzip:   0.87 kB
+dist/assets/memberScore-CALHiw3m.js                         1.66 kB │ gzip:   0.86 kB
+dist/assets/projects-AMkq1-Xq.js                            1.67 kB │ gzip:   0.85 kB
+dist/assets/projects-BSMVOLnD.js                            1.68 kB │ gzip:   0.84 kB
+dist/assets/connections-C_MnwjFR.js                         1.68 kB │ gzip:   0.75 kB
+dist/assets/ReferralLanding-nUrXKM40.js                     1.71 kB │ gzip:   0.88 kB
+dist/assets/connections-B8rIjeS3.js                         1.71 kB │ gzip:   0.78 kB
+dist/assets/FeedbackSentWith-t6vFCAk7.js                    1.73 kB │ gzip:   0.78 kB
+dist/assets/projects-YQahwZuL.js                            1.80 kB │ gzip:   0.91 kB
+dist/assets/memberScore-DXGQ1JP8.js                         1.82 kB │ gzip:   0.93 kB
+dist/assets/location-DwnsCRPl.js                            1.83 kB │ gzip:   0.82 kB
+dist/assets/connections-orDKNh0p.js                         1.83 kB │ gzip:   0.80 kB
+dist/assets/MoveToTrash-CRfrV12q.js                         1.86 kB │ gzip:   0.92 kB
+dist/assets/CommunityStandardsPage-DezfEn1n.js              2.00 kB │ gzip:   0.73 kB
+dist/assets/languages-BCPRW2Kd.js                           2.00 kB │ gzip:   1.00 kB
+dist/assets/StreamVideo-Bhv1d5pm.js                         2.04 kB │ gzip:   0.98 kB
+dist/assets/misc-Cm8G9xRD.js                                2.04 kB │ gzip:   1.07 kB
+dist/assets/languages-BIsww8L7.js                           2.05 kB │ gzip:   1.01 kB
+dist/assets/misc-BkSxog-U.js                                2.06 kB │ gzip:   1.07 kB
+dist/assets/auditions-Dgk__5vf.js                           2.09 kB │ gzip:   0.88 kB
+dist/assets/location-8X2e7wtK.js                            2.14 kB │ gzip:   1.00 kB
+dist/assets/FoundingMemberBadge-CEb4NbPX.js                 2.15 kB │ gzip:   1.11 kB
+dist/assets/EmailCode-DuHzfUN9.js                           2.16 kB │ gzip:   1.03 kB
+dist/assets/perks-DWfu2Swv.js                               2.18 kB │ gzip:   1.03 kB
+dist/assets/location-BT8z2lHH.js                            2.22 kB │ gzip:   0.99 kB
+dist/assets/misc-CDo-sfTG.js                                2.23 kB │ gzip:   1.16 kB
+dist/assets/perks-CydUCftn.js                               2.23 kB │ gzip:   1.05 kB
+dist/assets/languages-B0de0P6S.js                           2.26 kB │ gzip:   1.08 kB
+dist/assets/location-1rYGUxrX.js                            2.32 kB │ gzip:   1.05 kB
+dist/assets/perks-BevDs20N.js                               2.35 kB │ gzip:   1.12 kB
+dist/assets/CrewDiscoverRows-C1_ERq2t.js                    2.38 kB │ gzip:   0.94 kB
+dist/assets/useMutation-iZ89tNBH.js                         2.40 kB │ gzip:   1.00 kB
+dist/assets/richtext-Eu4WLc-W.js                            2.43 kB │ gzip:   1.10 kB
+dist/assets/richtext-Bj7cxPND.js                            2.44 kB │ gzip:   1.09 kB
+dist/assets/richtext-DTfdOHuh.js                            2.47 kB │ gzip:   1.15 kB
+dist/assets/AcceptInvitePage-DIDoniLJ.js                    2.51 kB │ gzip:   1.15 kB
+dist/assets/TourSettingsSection-Ehvcu0u5.js                 2.60 kB │ gzip:   1.14 kB
+dist/assets/app-DPk-QEDw.js                                 2.61 kB │ gzip:   1.42 kB
+dist/assets/studioLounge-WaIJfHyv.js                        2.63 kB │ gzip:   1.33 kB
+dist/assets/app-BWadZhJP.js                                 2.64 kB │ gzip:   1.40 kB
+dist/assets/auditions-ic5yjWDC.js                           2.72 kB │ gzip:   1.26 kB
+dist/assets/auditions-Ba7hfbNv.js                           2.75 kB │ gzip:   1.27 kB
+dist/assets/studioLounge-C982dhBY.js                        2.75 kB │ gzip:   1.35 kB
+dist/assets/app-GUMwPR7s.js                                 2.77 kB │ gzip:   1.48 kB
+dist/assets/LegalPage-CS7DurSp.js                           2.79 kB │ gzip:   1.19 kB
+dist/assets/auditions-B2rAoHBk.js                           2.82 kB │ gzip:   1.31 kB
+dist/assets/studioLounge-DYlMLcNv.js                        2.89 kB │ gzip:   1.44 kB
+dist/assets/mockLocation-Ca-eFgPM.js                        2.91 kB │ gzip:   1.43 kB
+dist/assets/studioSpaces-DIUDuDvg.js                        2.97 kB │ gzip:   1.42 kB
+dist/assets/studioSpaces-CX3M27gF.js                        2.99 kB │ gzip:   1.43 kB
+dist/assets/builder-DvJ0Vvu8.js                             3.07 kB │ gzip:   1.18 kB
+dist/assets/onboarding-BXjClT76.js                          3.07 kB │ gzip:   1.42 kB
+dist/assets/onboarding-DaP3L_Zr.js                          3.08 kB │ gzip:   1.46 kB
+dist/assets/EmailSentCopyPage-BmXlcytP.js                   3.10 kB │ gzip:   1.25 kB
+dist/assets/eventsDir-Olz0J6Ka.js                           3.11 kB │ gzip:   1.51 kB
+dist/assets/MyAuditions-CXm6iyTW.js                         3.12 kB │ gzip:   1.25 kB
+dist/assets/studioSpaces-GKXfNzeD.js                        3.22 kB │ gzip:   1.54 kB
+dist/assets/CopyInviteLinkPage-D4iLVj2_.js                  3.23 kB │ gzip:   1.42 kB
+dist/assets/badges-Bkv8uIBH.js                              3.27 kB │ gzip:   1.30 kB
+dist/assets/ReportDialog-BRHKRVZ3.js                        3.30 kB │ gzip:   1.41 kB
+dist/assets/badges-DK4mBCQD.js                              3.32 kB │ gzip:   1.31 kB
+dist/assets/onboarding-Dgx98_sG.js                          3.34 kB │ gzip:   1.55 kB
+dist/assets/studioEvents-BFINDBWZ.js                        3.38 kB │ gzip:   1.62 kB
+dist/assets/types-D6hlHAMR.js                               3.40 kB │ gzip:   1.66 kB
+dist/assets/CheckInPage-BJjXQcP1.js                         3.43 kB │ gzip:   1.41 kB
+dist/assets/studioEvents-BWS3Wyyt.js                        3.45 kB │ gzip:   1.67 kB
+dist/assets/connections-BXUwA-7f.js                         3.47 kB │ gzip:   1.15 kB
+dist/assets/mutation-C8oHNMvr.js                            3.48 kB │ gzip:   1.15 kB
+dist/assets/fiscal-wLF0KTA7.js                              3.49 kB │ gzip:   1.60 kB
+dist/assets/events-Bpyi9Nvk.js                              3.52 kB │ gzip:   1.67 kB
+dist/assets/memberActivity-ZfM84TOs.js                      3.53 kB │ gzip:   1.63 kB
+dist/assets/studioMembers-GvWqwvDw.js                       3.53 kB │ gzip:   1.67 kB
+dist/assets/studioProfile-B9aZ9ZQT.js                       3.53 kB │ gzip:   1.72 kB
+dist/assets/tour-BJwSBDiL.js                                3.55 kB │ gzip:   1.68 kB
+dist/assets/badges-Rcs78M9t.js                              3.57 kB │ gzip:   1.40 kB
+dist/assets/studioMembers-B-3j2ZiB.js                       3.58 kB │ gzip:   1.68 kB
+dist/assets/events-DXt2az0X.js                              3.59 kB │ gzip:   1.67 kB
+dist/assets/fiscal-DI6d9bQA.js                              3.61 kB │ gzip:   1.66 kB
+dist/assets/fiscal-BP5AICOJ.js                              3.61 kB │ gzip:   1.60 kB
+dist/assets/studioProfile-0mh0QzUx.js                       3.63 kB │ gzip:   1.74 kB
+dist/assets/tour-BlKh6JYo.js                                3.65 kB │ gzip:   1.71 kB
+dist/assets/studioEvents-CI8wDItc.js                        3.67 kB │ gzip:   1.70 kB
+dist/assets/studioMembers-ByRS060I.js                       3.69 kB │ gzip:   1.74 kB
+dist/assets/tour--IqtP3WH.js                                3.81 kB │ gzip:   1.79 kB
+dist/assets/studioProfile-Dl9gNwzP.js                       3.86 kB │ gzip:   1.83 kB
+dist/assets/react-dom-1flDk5uq.js                           3.89 kB │ gzip:   1.41 kB
+dist/assets/richtext-LrNGJOwS.js                            3.91 kB │ gzip:   1.57 kB
+dist/assets/events-DIHkT1Sx.js                              3.94 kB │ gzip:   1.79 kB
+dist/assets/memberActivity-D75VIGrD.js                      3.94 kB │ gzip:   1.74 kB
+dist/assets/moderation-CnUt_mDO.js                          3.94 kB │ gzip:   1.54 kB
+dist/assets/CreateSpaceDialog-jI4YreIz.js                   3.95 kB │ gzip:   1.46 kB
+dist/assets/moderation-DCeCYra9.js                          4.00 kB │ gzip:   1.54 kB
+dist/assets/shared-CI8RxKce.js                              4.06 kB │ gzip:   1.80 kB
+dist/assets/PageAdminPanel-Bx3hrsmy.js                      4.06 kB │ gzip:   1.55 kB
+dist/assets/memberActivity-BIT1XATZ.js                      4.07 kB │ gzip:   1.75 kB
+dist/assets/ChallengesPage-hAz_wLTD.js                      4.07 kB │ gzip:   1.63 kB
+dist/assets/memberActivity-DgyT7GYk.js                      4.13 kB │ gzip:   1.79 kB
+dist/assets/AmbassadorPage-Ba8M0ArN.js                      4.14 kB │ gzip:   1.37 kB
+dist/assets/FiscalApplyPage-DPM_fJTN.js                     4.19 kB │ gzip:   1.49 kB
+dist/assets/InvitePage-KALAY-6m.js                          4.19 kB │ gzip:   1.34 kB
+dist/assets/moderation-Bn8sM-xT.js                          4.20 kB │ gzip:   1.60 kB
+dist/assets/markdown-CMX9ZcBE.js                            4.21 kB │ gzip:   1.82 kB
+dist/assets/MediaEmbed-D0wijglk.js                          4.23 kB │ gzip:   1.66 kB
+dist/assets/useLanguages-CpP5ZDZZ.js                        4.24 kB │ gzip:   1.58 kB
+dist/assets/conduct-C7l0r_Da.js                             4.27 kB │ gzip:   2.04 kB
+dist/assets/conduct-BVMlhz-4.js                             4.37 kB │ gzip:   2.08 kB
+dist/assets/SignInPage-NhNXGUJT.js                          4.38 kB │ gzip:   1.71 kB
+dist/assets/sdkLoaders-CwP4P3Un.js                          4.46 kB │ gzip:   1.91 kB
+dist/assets/registry-CuQIU8SL.js                            4.50 kB │ gzip:   1.23 kB
+dist/assets/engagement-DqllJPle.js                          4.51 kB │ gzip:   1.52 kB
+dist/assets/CrewsPage-2hQzGLv9.js                           4.55 kB │ gzip:   1.81 kB
+dist/assets/reportCard-CJCILRWT.js                          4.56 kB │ gzip:   1.90 kB
+dist/assets/cloudflareFilms-D03heAKD.js                     4.57 kB │ gzip:   1.72 kB
+dist/assets/reportCard-ml392IsS.js                          4.64 kB │ gzip:   1.92 kB
+dist/assets/feed-D4QVfpWr.js                                4.71 kB │ gzip:   2.15 kB
+dist/assets/conduct-DJ00F7Y0.js                             4.75 kB │ gzip:   2.18 kB
+dist/assets/feed-DE3pf4a7.js                                4.83 kB │ gzip:   2.13 kB
+dist/assets/reportCard-CM8YQk-N.js                          4.86 kB │ gzip:   2.05 kB
+dist/assets/ChapterSite-De1-ww66.js                         4.87 kB │ gzip:   1.76 kB
+dist/assets/places-DOvmzV42.js                              4.87 kB │ gzip:   2.55 kB
+dist/assets/realtimeRoom-BB1kSbWA.js                        4.88 kB │ gzip:   1.99 kB
+dist/assets/feed-DhzeZcY8.js                                5.08 kB │ gzip:   2.22 kB
+dist/assets/AnimatePresence-BCCxPOqA.js                     5.13 kB │ gzip:   2.40 kB
+dist/assets/countries-CwfngBGD.js                           5.21 kB │ gzip:   2.49 kB
+dist/assets/hero-CRBCnb7A.js                                5.31 kB │ gzip:   2.21 kB
+dist/assets/PasswordPages-C2bXu6dL.js                       5.32 kB │ gzip:   1.88 kB
+dist/assets/FiscalProjectPage-Cxu-Bndw.js                   5.44 kB │ gzip:   2.00 kB
+dist/assets/StudioJob-DPi0gRjN.js                           5.53 kB │ gzip:   2.15 kB
+dist/assets/ConnectionsPage-DFMViKYH.js                     5.54 kB │ gzip:   1.88 kB
+dist/assets/LiveParts-BuyItwon.js                           5.55 kB │ gzip:   2.06 kB
+dist/assets/GuideProfilePage-BjLLwPtp.js                    5.64 kB │ gzip:   2.07 kB
+dist/assets/StartCrewPage-CvCarHoD.js                       5.67 kB │ gzip:   2.11 kB
+dist/assets/bits-CFDWpBv2.js                                5.69 kB │ gzip:   2.54 kB
+dist/assets/feedback-BWoSSdAk.js                            5.74 kB │ gzip:   2.55 kB
+dist/assets/hero-WjWG18uW.js                                5.75 kB │ gzip:   2.23 kB
+dist/assets/feedback-osyCx6-s.js                            5.81 kB │ gzip:   2.57 kB
+dist/assets/account-C7y3OwqY.js                             5.85 kB │ gzip:   2.50 kB
+dist/assets/JobsPage-D5bMgHz1.js                            5.86 kB │ gzip:   2.13 kB
+dist/assets/studioDiscover-C8RHm5tN.js                      5.89 kB │ gzip:   2.45 kB
+dist/assets/directory-6-ORKRCB.js                           5.92 kB │ gzip:   1.98 kB
+dist/assets/studioDiscover-DYi7rMkU.js                      6.00 kB │ gzip:   2.45 kB
+dist/assets/LocationPicker-8QCthYCE.js                      6.09 kB │ gzip:   2.27 kB
+dist/assets/MemberActivityPage-B1Ts2h2c.js                  6.11 kB │ gzip:   2.51 kB
+dist/assets/types-hrt_0LUq.js                               6.11 kB │ gzip:   2.39 kB
+dist/assets/networking-BUYPp_gW.js                          6.12 kB │ gzip:   2.84 kB
+dist/assets/account-vlrbWJGj.js                             6.16 kB │ gzip:   2.58 kB
+dist/assets/feedback-vVa2ww7k.js                            6.19 kB │ gzip:   2.72 kB
+dist/assets/media-CLcgNl7l.js                               6.20 kB │ gzip:   2.52 kB
+dist/assets/hero-BrKEkYgd.js                                6.20 kB │ gzip:   2.39 kB
+dist/assets/networking-CHbfT-UK.js                          6.20 kB │ gzip:   2.88 kB
+dist/assets/Translated-DMWe6ZL9.js                          6.23 kB │ gzip:   2.98 kB
+dist/assets/AdminDialog-PLrbCnaO.js                         6.32 kB │ gzip:   2.45 kB
+dist/assets/challenges-C9AZ8Jq3.js                          6.33 kB │ gzip:   2.68 kB
+dist/assets/EventRow-y_tKbnBQ.js                            6.35 kB │ gzip:   2.40 kB
+dist/assets/media-CHwyETyx.js                               6.37 kB │ gzip:   2.57 kB
+dist/assets/studioDiscover-coYhqlDs.js                      6.38 kB │ gzip:   2.58 kB
+dist/assets/ReportCardPage-GRdMSHxy.js                      6.42 kB │ gzip:   2.26 kB
+dist/assets/engagement-CiAr37-W.js                          6.45 kB │ gzip:   2.32 kB
+dist/assets/engagement-QZTo-bct.js                          6.48 kB │ gzip:   2.33 kB
+dist/assets/networking-Rs8NCSTF.js                          6.48 kB │ gzip:   2.97 kB
+dist/assets/TourHost-CWC34B4r.js                            6.52 kB │ gzip:   2.92 kB
+dist/assets/account-B41jSDrM.js                             6.55 kB │ gzip:   2.68 kB
+dist/assets/challenges-BOiddlTj.js                          6.59 kB │ gzip:   2.75 kB
+dist/assets/CastingPage-mlGeRn8U.js                         6.60 kB │ gzip:   2.31 kB
+dist/assets/media-8z-vc5Dw.js                               6.62 kB │ gzip:   2.59 kB
+dist/assets/ChallengeFormDialog-BNPtYhWd.js                 6.62 kB │ gzip:   2.18 kB
+dist/assets/billing-BvIXfdkZ.js                             6.73 kB │ gzip:   2.78 kB
+dist/assets/billing-C58A3PU9.js                             6.73 kB │ gzip:   2.80 kB
+dist/assets/JoinPage-DkPSgBqg.js                            6.81 kB │ gzip:   2.76 kB
+dist/assets/EventFormDialog-B7oTlDRu.js                     6.91 kB │ gzip:   2.34 kB
+dist/assets/challenges-Cg5U_n0J.js                          6.97 kB │ gzip:   2.89 kB
+dist/assets/engagement-Dc-7gbzh.js                          6.97 kB │ gzip:   2.46 kB
+dist/assets/memberActions-CIzezNDr.js                       7.06 kB │ gzip:   2.40 kB
+dist/assets/studioOpportunities-BBHpbKLC.js                 7.21 kB │ gzip:   2.78 kB
+dist/assets/HelpPage-TWnmjeiX.js                            7.34 kB │ gzip:   2.35 kB
+dist/assets/billing-BYAHK12b.js                             7.42 kB │ gzip:   2.99 kB
+dist/assets/notifications-BlxWoRPp.js                       7.44 kB │ gzip:   2.68 kB
+dist/assets/useAfterWrite-BFPwt6ju.js                       7.45 kB │ gzip:   2.39 kB
+dist/assets/notifications-BuHwgy0_.js                       7.47 kB │ gzip:   2.63 kB
+dist/assets/studioOpportunities-CEoTzjwW.js                 7.55 kB │ gzip:   2.85 kB
+dist/assets/memberActions-CPiBZq6O.js                       7.56 kB │ gzip:   2.87 kB
+dist/assets/ResourcesPage-CVErVTE7.js                       7.58 kB │ gzip:   2.59 kB
+dist/assets/FeedbackTriagePage-CLaq-A36.js                  7.59 kB │ gzip:   2.08 kB
+dist/assets/studioOpportunities-C0Zh82pC.js                 7.63 kB │ gzip:   2.91 kB
+dist/assets/removable-BMbh9GUa.js                           7.69 kB │ gzip:   3.02 kB
+dist/assets/lab-CJioqcYx.js                                 7.70 kB │ gzip:   3.09 kB
+dist/assets/taxonomy-BPg6gqSm.js                            7.71 kB │ gzip:   2.99 kB
+dist/assets/taxonomy-DXZNFchV.js                            7.72 kB │ gzip:   2.93 kB
+dist/assets/IdeasPage-Bd93Uoy7.js                           7.76 kB │ gzip:   2.61 kB
+dist/assets/taxonomy-CdWrajSs.js                            7.76 kB │ gzip:   3.06 kB
+dist/assets/studioProjects-QP0PQCv7.js                      7.77 kB │ gzip:   3.10 kB
+dist/assets/lab-CUymdXuw.js                                 7.80 kB │ gzip:   3.15 kB
+dist/assets/memberActions-Ce2x9Wom.js                       7.81 kB │ gzip:   2.95 kB
+dist/assets/MessageButton-TUsW4bCs.js                       7.84 kB │ gzip:   2.77 kB
+dist/assets/react-DlmbjZJV.js                               7.87 kB │ gzip:   3.00 kB
+dist/assets/studioProjects-5XjnaqfR.js                      7.88 kB │ gzip:   3.11 kB
+dist/assets/query-CbmNm4hh.js                               7.92 kB │ gzip:   2.74 kB
+dist/assets/StudioCastingCall-C1xCGyVs.js                   7.94 kB │ gzip:   2.85 kB
+dist/assets/useBaseQuery-etX2rXOH.js                        8.05 kB │ gzip:   2.97 kB
+dist/assets/PictureEditor-Cd9p79nw.js                       8.12 kB │ gzip:   3.45 kB
+dist/assets/RoleSlotPicker-Baw0CpRt.js                      8.17 kB │ gzip:   2.87 kB
+dist/assets/lab-CB5gb0Ql.js                                 8.20 kB │ gzip:   3.31 kB
+dist/assets/ProjectsPage-CBGc6J7i.js                        8.20 kB │ gzip:   2.72 kB
+dist/assets/studioProjects-DshA_-12.js                      8.23 kB │ gzip:   3.20 kB
+dist/assets/notifications-DzixnUUS.js                       8.23 kB │ gzip:   2.73 kB
+dist/assets/memberActions-U5DHxfNj.js                       8.27 kB │ gzip:   3.04 kB
+dist/assets/SessionSync-DgcUToEd.js                         8.43 kB │ gzip:   3.46 kB
+dist/assets/Trans-PuPz7qCT.js                               8.49 kB │ gzip:   3.73 kB
+dist/assets/FiscalPage-BdeRnWGW.js                          8.56 kB │ gzip:   2.52 kB
+dist/assets/builder-ByzXoEHk.js                             8.57 kB │ gzip:   2.32 kB
+dist/assets/CastingCallForm-BkkuZD2g.js                     8.68 kB │ gzip:   2.40 kB
+dist/assets/builder-OmjhmSno.js                             8.75 kB │ gzip:   2.35 kB
+dist/assets/SupportInbox-CJFW1hjq.js                        8.77 kB │ gzip:   2.67 kB
+dist/assets/builder-DZAmr2HE.js                             9.26 kB │ gzip:   2.43 kB
+dist/assets/mock-54Lq-Fip.js                                9.58 kB │ gzip:   3.38 kB
+dist/assets/support-BmAtTJhM.js                             9.66 kB │ gzip:   3.89 kB
+dist/assets/useFiscal-BMqEqeWr.js                           9.71 kB │ gzip:   3.81 kB
+dist/assets/support-DbwS6J0R.js                             9.76 kB │ gzip:   3.92 kB
+dist/assets/AuthParts-ZC_IndQG.js                           9.89 kB │ gzip:   3.86 kB
+dist/assets/live-CfVa-q_W.js                                9.91 kB │ gzip:   3.65 kB
+dist/assets/settings-Cf7smlK0.js                           10.07 kB │ gzip:   4.18 kB
+dist/assets/crews-Ch6f-9av.js                              10.14 kB │ gzip:   3.89 kB
+dist/assets/crews-BsliZ9Qk.js                              10.17 kB │ gzip:   3.85 kB
+dist/assets/live-D_JREPa5.js                               10.17 kB │ gzip:   3.71 kB
+dist/assets/parts-DPimzRbv.js                              10.27 kB │ gzip:   3.45 kB
+dist/assets/support-CS0lLOUF.js                            10.30 kB │ gzip:   4.06 kB
+dist/assets/ReportBugPage-BiLLuvY2.js                      10.30 kB │ gzip:   3.25 kB
+dist/assets/ReportCardCompanyPage-xKarZ0Oh.js              10.39 kB │ gzip:   3.16 kB
+dist/assets/settings-BKRNKRay.js                           10.42 kB │ gzip:   4.26 kB
+dist/assets/MemberSince-DgOwg1Nl.js                        10.47 kB │ gzip:   3.86 kB
+dist/assets/live-CkDqJkiw.js                               10.79 kB │ gzip:   3.86 kB
+dist/assets/ProjectPage-B7yKocXH.js                        10.84 kB │ gzip:   3.50 kB
+dist/assets/AttachmentPicker-CTWVwLnL.js                   10.86 kB │ gzip:   4.08 kB
+dist/assets/crews-B08yMudI.js                              10.91 kB │ gzip:   4.06 kB
+dist/assets/ModerationPage-DEmrXOpv.js                     10.93 kB │ gzip:   3.11 kB
+dist/assets/settings-DPztUFN9.js                           11.03 kB │ gzip:   4.41 kB
+dist/assets/HeroBanner-tQh0MTYq.js                         11.03 kB │ gzip:   4.40 kB
+dist/assets/MeetingPage-Cgbf3OSi.js                        11.37 kB │ gzip:   3.51 kB
+dist/assets/DiscoverPage-Bm7RrHim.js                       11.43 kB │ gzip:   3.60 kB
+dist/assets/ApplyPage-9wcPL1cs.js                          11.82 kB │ gzip:   3.99 kB
+dist/assets/JobForm-BGIgoT4S.js                            12.10 kB │ gzip:   3.89 kB
+dist/assets/studio--bNDVCbd.js                             12.24 kB │ gzip:   4.75 kB
+dist/assets/StudioCasting-zLUPqSq_.js                      12.26 kB │ gzip:   3.82 kB
+dist/assets/OnboardingPage-B6zK2hba.js                     12.27 kB │ gzip:   4.19 kB
+dist/assets/RoughCutEventPage-Cvl0DEVC.js                  12.39 kB │ gzip:   3.56 kB
+dist/assets/EmailPreviewPage-CrUK9Y1G.js                   12.42 kB │ gzip:   3.47 kB
+dist/assets/studio-DChOQSgH.js                             12.50 kB │ gzip:   4.76 kB
+dist/assets/spaces-DU14GDRq.js                             12.61 kB │ gzip:   4.75 kB
+dist/assets/StudioJobs-D1a-wkVQ.js                         12.61 kB │ gzip:   4.00 kB
+dist/assets/community-BWd0bie4.js                          12.65 kB │ gzip:   5.16 kB
+dist/assets/spaces-BlHdwCQb.js                             12.88 kB │ gzip:   4.76 kB
+dist/assets/SpacesPage-C46Dg547.js                         12.92 kB │ gzip:   4.41 kB
+dist/assets/studio-feiZHaAU.js                             12.92 kB │ gzip:   4.86 kB
+dist/assets/SearchPage-C4nyaRJk.js                         12.93 kB │ gzip:   3.75 kB
+dist/assets/community-L2sqDyKi.js                          12.93 kB │ gzip:   5.20 kB
+dist/assets/guide-DIZfqp57.js                              13.07 kB │ gzip:   4.20 kB
+dist/assets/outreach-CGobKoj2.js                           13.45 kB │ gzip:   4.62 kB
+dist/assets/spaces-Cr67mREM.js                             13.66 kB │ gzip:   5.03 kB
+dist/assets/outreach-LFWLXa2x.js                           13.75 kB │ gzip:   4.76 kB
+dist/assets/MessagesPage-D97xzxhB.js                       13.77 kB │ gzip:   4.36 kB
+dist/assets/ProjectDetails-BmN9Y-Pp.js                     13.80 kB │ gzip:   4.20 kB
+dist/assets/community-BBkeHYjs.js                          13.96 kB │ gzip:   5.44 kB
+dist/assets/insight-uUmIqDgc.js                            14.05 kB │ gzip:   5.57 kB
+dist/assets/insight-IZSkXplN.js                            14.41 kB │ gzip:   5.60 kB
+dist/assets/outreach-DAl1indr.js                           14.63 kB │ gzip:   4.88 kB
+dist/assets/StudioMembers-c2Ia72ns.js                      15.04 kB │ gzip:   4.88 kB
+dist/assets/profiles-CLqqnrXP.js                           15.09 kB │ gzip:   5.87 kB
+dist/assets/insight-DuR8bY-e.js                            15.10 kB │ gzip:   5.85 kB
+dist/assets/PerksPage-BzbOWnHp.js                          15.34 kB │ gzip:   5.09 kB
+dist/assets/profiles-SOI4RaqK.js                           15.44 kB │ gzip:   5.95 kB
+dist/assets/projectsDir-BJh3jciN.js                        15.73 kB │ gzip:   5.08 kB
+dist/assets/ActorsCrewPage-Comaq7Sh.js                     16.18 kB │ gzip:   4.39 kB
+dist/assets/ChapterLocal-BFt7iUck.js                       16.48 kB │ gzip:   4.11 kB
+dist/assets/conduct-BzP9b9wt.js                            16.49 kB │ gzip:   5.80 kB
+dist/assets/profiles-Bc12Nya_.js                           16.51 kB │ gzip:   6.17 kB
+dist/assets/chapters-Bon1IinK.js                           16.59 kB │ gzip:   5.81 kB
+dist/assets/billing-dYyVXSIa.js                            16.66 kB │ gzip:   4.75 kB
+dist/assets/chapters-Cg70PXIO.js                           16.94 kB │ gzip:   5.94 kB
+dist/assets/ChapterLeadership-B80F4gUD.js                  16.96 kB │ gzip:   4.63 kB
+dist/assets/Applications-mclJNRqH.js                       17.17 kB │ gzip:   4.51 kB
+dist/assets/chapters-Bt3jiwF6.js                           17.75 kB │ gzip:   6.20 kB
+dist/assets/HeroSlidesEditor-Mv7wvKgY.js                   17.83 kB │ gzip:   5.11 kB
+dist/assets/CrewParts-CaiHU99k.js                          18.24 kB │ gzip:   5.46 kB
+dist/assets/StudioLounge-CSssPKlu.js                       18.25 kB │ gzip:   5.80 kB
+dist/assets/LivePage-mBduBh3a.js                           18.31 kB │ gzip:   5.78 kB
+dist/assets/floating-ui.dom-vtOd0C_f.js                    18.37 kB │ gzip:   7.25 kB
+dist/assets/MembersParts-D8uE-j5T.js                       18.74 kB │ gzip:   5.85 kB
+dist/assets/outreach-Bcvt_Yqr.js                           18.91 kB │ gzip:   5.96 kB
+dist/assets/useReportCard-CsZAtFaE.js                      19.52 kB │ gzip:   6.57 kB
+dist/assets/collab-DnUfMjgz.js                             19.84 kB │ gzip:   7.54 kB
+dist/assets/collab-BMLrOlD9.js                             20.03 kB │ gzip:   7.57 kB
+dist/assets/WelcomeGate-f79rPvP3.js                        20.18 kB │ gzip:   5.92 kB
+dist/assets/OlderPosts-B8Aj3WgY.js                         20.66 kB │ gzip:   6.65 kB
+dist/assets/collab-BOh5DMP3.js                             20.69 kB │ gzip:   7.81 kB
+dist/assets/ChallengePage-BMGz0pda.js                      21.26 kB │ gzip:   6.27 kB
+dist/assets/qr-BqrGdtIR.js                                 21.77 kB │ gzip:   7.92 kB
+dist/assets/collab-CTuOpWH9.js                             23.91 kB │ gzip:   7.24 kB
+dist/assets/live-qI64ewB7.js                               24.69 kB │ gzip:   8.02 kB
+dist/assets/StudioEvents-Du3fVzt4.js                       24.83 kB │ gzip:   7.11 kB
+dist/assets/StudioHome-Q6p4QeVv.js                         25.40 kB │ gzip:   7.04 kB
+dist/assets/StudioSpaces-4ldfboO4.js                       25.53 kB │ gzip:   6.76 kB
+dist/assets/community-C9JDCD9e.js                          25.55 kB │ gzip:   7.54 kB
+dist/assets/StudioProjects-D0q5IkTG.js                     25.96 kB │ gzip:   6.94 kB
+dist/assets/mockCommunity-fIzFAhw_.js                      26.68 kB │ gzip:   8.99 kB
+dist/assets/ProfileEditorPage-Ds0IHlBU.js                  27.53 kB │ gzip:   7.85 kB
+dist/assets/PostCard-BDTZy5sh.js                           28.92 kB │ gzip:   8.66 kB
+dist/assets/core-DmurHwng.js                               29.01 kB │ gzip:  10.74 kB
+dist/assets/CrewPage-CHdN5e_z.js                           29.52 kB │ gzip:   6.34 kB
+dist/assets/core-BEhYSfS1.js                               29.75 kB │ gzip:  10.79 kB
+dist/assets/StudioProfile-Cldxalua.js                      30.57 kB │ gzip:   8.18 kB
+dist/assets/SwitchLayoutGroupContext-Ckynoznl.js           30.99 kB │ gzip:  11.29 kB
+dist/assets/core-C2N_CYwO.js                               31.47 kB │ gzip:  11.20 kB
+dist/assets/dist-C5s_dmB0.js                               33.39 kB │ gzip:  11.10 kB
+dist/assets/es2015-iSOWP_lZ.js                             34.31 kB │ gzip:  11.96 kB
+dist/assets/EventsPage-tcz25TVQ.js                         35.80 kB │ gzip:   9.85 kB
+dist/assets/kit-DgYFrZhL.js                                39.24 kB │ gzip:  25.60 kB
+dist/assets/mockChallenges-Cx35OF_V.js                     43.37 kB │ gzip:  13.48 kB
+dist/assets/chapters-D9jxJeqj.js                           45.21 kB │ gzip:  12.44 kB
+dist/assets/StudioDiscover-DKKa9wv9.js                     47.44 kB │ gzip:  12.55 kB
+dist/assets/SettingsPage-CEIvJ62M.js                       48.41 kB │ gzip:  12.03 kB
+dist/assets/CardArranger-D_DHnc_l.js                       66.94 kB │ gzip:  22.13 kB
+dist/assets/chunk-6KYCQHYJ-4dm0kPit.js                     92.02 kB │ gzip:  30.41 kB
+dist/assets/motionFeatures-BhI-Wj_Y.js                     98.27 kB │ gzip:  33.32 kB
+dist/assets/design-system-C4W__WOv.js                     103.59 kB │ gzip:  35.73 kB
+dist/assets/FilmsPage-WI1mt5lk.js                         113.66 kB │ gzip:  26.87 kB
+dist/assets/admin-BQP9U4qW.js                             173.46 kB │ gzip:  55.73 kB
+dist/assets/admin-BELZoqg4.js                             178.80 kB │ gzip:  56.74 kB
+dist/assets/admin-CUibBqEO.js                             188.52 kB │ gzip:  58.48 kB
+dist/assets/api-C5mx6eM6.js                               195.13 kB │ gzip:  63.26 kB
+dist/assets/module-DrnjfNap.js                            345.43 kB │ gzip: 117.68 kB
+dist/assets/AdminPage-D86XjSei.js                         389.48 kB │ gzip:  90.41 kB
+dist/assets/RichTextEditor-kS-ZoS47.js                    440.86 kB │ gzip: 139.91 kB
+dist/assets/hls-D6a35TnA.js                               578.15 kB │ gzip: 180.38 kB
+dist/assets/index-DcZrsEGd.js                             684.88 kB │ gzip: 189.59 kB
+dist/assets/index.esm-CERmMNsj.js                       1,068.48 kB │ gzip: 295.42 kB
+dist/assets/chooseBackend-CPY-5sY4.js                   1,116.72 kB │ gzip: 369.09 kB
+dist/assets/AgoraRTC_N-production-CnRUByuA.js           1,553.90 kB │ gzip: 425.48 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/features/notifications/NotificationsPage.tsx is dynamically imported by src/app/router.tsx but also statically imported by src/features/support/ChatDock.tsx, dynamic import will not move module into another chunk.
+
+[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/features/conduct/ConductPage.tsx is dynamically imported by src/app/router.tsx but also statically imported by src/app/AppShell.tsx, dynamic import will not move module into another chunk.
+
+[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/features/chapters/ChaptersPages.tsx is dynamically imported by src/app/router.tsx but also statically imported by src/features/chapters/ProfileChapters.tsx, dynamic import will not move module into another chunk.
+
+✓ built in 3.67s

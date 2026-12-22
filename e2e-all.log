@@ -1,0 +1,182 @@
+
+Running 120 tests using 2 workers
+
+  ✓    2 [computer] › e2e/card-edit.spec.ts:16:1 › switch off: no Edit button on any card (10.7s)
+  ✓    1 [computer] › e2e/card-edit.spec.ts:21:1 › edit a card: the form fits the screen, saves, keeps the status and shows Edited (13.1s)
+  ✓    3 [computer] › e2e/card-edit.spec.ts:44:1 › a photo that isn’t a JPEG is refused in the form; a JPEG is accepted (7.7s)
+  ✓    4 [computer] › e2e/card-edit.spec.ts:59:1 › with the invitation card redesign on, Edit card is in the ⋯ menu (7.3s)
+  ✓    5 [computer] › e2e/email-insights.spec.ts:13:1 › tracking on the tile and in the details, then the sent copy in its own tab with every link off (10.0s)
+  ✓    6 [computer] › e2e/email-send-controls.spec.ts:13:1 › send from the card: hover Send, confirm with the preview a click away, then the tile updates (11.1s)
+  ✓    7 [computer] › e2e/email-send-controls.spec.ts:34:1 › batch send all: pick the email, review the exact count, send, done (6.6s)
+  ✓    8 [computer] › e2e/email-wording.spec.ts:13:1 › edit the wording: save a draft, check Before and After, approve and use, and the preview shows the new words (4.9s)
+  ✓    9 [computer] › e2e/feedback-card.spec.ts:15:1 › switch off: Help is as before, with no card buttons (4.1s)
+  ✓   11 [computer] › e2e/feedback-card.spec.ts:66:1 › Report a Bug opens the card on Bug (4.9s)
+  -   12 [computer] › e2e/feedback-card.spec.ts:74:1 › screenshots
+  ✓   10 [computer] › e2e/feedback-card.spec.ts:22:1 › switch on: each type opens the card, which keeps focus, attaches a screenshot, sends and says thanks (11.7s)
+  ✓   13 [computer] › e2e/invitation-card.spec.ts:17:1 › switch off: today’s card, no compact list (4.7s)
+  ✓   14 [computer] › e2e/invitation-card.spec.ts:30:1 › open a card, switch tabs, open an email by click and close it with Escape (5.8s)
+  ✓   15 [computer] › e2e/invitation-card.spec.ts:55:1 › the ⋯ menu works by keyboard, and Remove asks first (5.3s)
+  ✓   16 [computer] › e2e/invitation-card.spec.ts:75:1 › a ?card= link opens that card straight away (4.9s)
+  ✓   17 [computer] › e2e/invitation-card.spec.ts:82:1 › Bulk invite asks with the count (6.2s)
+  ✓   18 [computer] › e2e/invitation-card.spec.ts:92:1 › a ?card= link to an archived card still opens (above the list on a phone, in the panel on a computer) (4.2s)
+  ✓   19 [computer] › e2e/invitation-card.spec.ts:100:1 › the open card fits the width: tabs on one row, nothing wider than the window (5.5s)
+  ✓   20 [computer] › e2e/kindness-card.spec.ts:13:1 › switch off: no pop-up, the page opens (3.4s)
+  ✓   21 [computer] › e2e/kindness-card.spec.ts:19:1 › switch on: the card pops up, stays on Escape, keeps focus inside, and goes away once agreed (4.7s)
+  ✓   22 [computer] › e2e/kindness-card.spec.ts:69:1 › switch on: Read the full Code opens the full Code (4.5s)
+  ✓   23 [computer] › e2e/kindness-cards-split.spec.ts:18:1 › switch off: the single card, everything at once (no steps) (3.0s)
+  ✓   24 [computer] › e2e/kindness-cards-split.spec.ts:29:3 › switch on: four cards that fit the screen, Back and Next, one tick box, the same version (8.1s)
+  ✓   25 [computer] › e2e/kindness-cards-split.spec.ts:29:3 › switch on with Version 2: four cards that fit the screen, Back and Next, one tick box, the same version (7.0s)
+  ✓   26 [computer] › e2e/kindness-cards-split.spec.ts:75:3 › switch on: on /welcome only the cards' own dots show, not the welcome wizard's progress (3.3s)
+  ✓   27 [computer] › e2e/kindness-cards-split.spec.ts:75:3 › switch on: on / only the cards' own dots show, not the welcome wizard's progress (4.2s)
+  ✓   29 [computer] › e2e/kindness-cards-split.spec.ts:126:1 › switch on: a recording that can’t load hides its button and never blocks Agree (5.0s)
+  ✓   28 [computer] › e2e/kindness-cards-split.spec.ts:90:1 › switch on: Listen plays each card’s own recording in a real browser; nothing loads first; Next and Agree stop it (8.3s)
+  ✓   31 [computer] › e2e/kindness-code-v2.spec.ts:36:1 › switch off: the card and the full Code stay at Version 1 (3.3s)
+  ✓   30 [computer] › e2e/kindness-cards-split.spec.ts:139:1 › switch on with Version 2, re-agreeing: no button on card 1 (its “updated” intro), Listen on cards 2 to 4 (7.1s)
+  ✓   32 [computer] › e2e/kindness-code-v2.spec.ts:49:1 › switch on: a member who never agreed agrees to Version 2 (no "updated" line); the full Code is Version 2 (3.1s)
+  ✓   34 [computer] › e2e/member-actions.spec.ts:23:1 › switch off: no ⋯ menu on member cards (3.2s)
+  ✓   33 [computer] › e2e/kindness-code-v2.spec.ts:62:1 › the re-accept: agreed to Version 1, Version 2 turned on, the card shows once more with "updated", then never again (6.2s)
+  ✓   35 [computer] › e2e/member-actions.spec.ts:30:1 › the menu, the hibernate and suspend confirms (5.7s)
+  ✓   36 [computer] › e2e/member-actions.spec.ts:56:1 › Delete: two steps with the typed name; the card leaves the member view (4.7s)
+  ✓   37 [computer] › e2e/member-actions.spec.ts:76:1 › the suspension notice (2.3s)
+  ✓   38 [computer] › e2e/member-actions.spec.ts:84:1 › the staff guide and the public Community Standards page (4.9s)
+  ✓   39 [computer] › e2e/member-activity.spec.ts:29:1 › switch off: no Activity link, and the page is Not found (5.0s)
+  ✓   41 [computer] › e2e/member-activity.spec.ts:76:1 › moderator: the Moderation filter only (2.6s)
+  ✓   42 [computer] › e2e/member-themes.spec.ts:23:1 › switch off: Settings keeps dark, light and match my device, and no theme cards (2.6s)
+  ✓   40 [computer] › e2e/member-activity.spec.ts:39:1 › Super Admin: Activity link, filter buttons, filter in the address (7.6s)
+  ✓   43 [computer] › e2e/member-themes.spec.ts:30:1 › choosing a theme applies at once, and a reload paints it before the app runs (3.2s)
+  ✓   44 [computer] › e2e/member-themes.spec.ts:45:1 › keyboard: arrow keys move through the cards and apply each theme (3.0s)
+  ✓   45 [computer] › e2e/member-themes.spec.ts:54:1 › a light theme shows the clapper logo in its colours, not the light wordmark (3.1s)
+  -   47 [computer] › e2e/member-themes.spec.ts:78:1 › screenshots (SHOTS only)
+  ✓   46 [computer] › e2e/member-themes.spec.ts:63:1 › the cards sit two to a row on a phone (3.3s)
+  ✓   49 [computer] › e2e/messenger-chat-heads.spec.ts:38:1 › switch on: four icons, minimise to a round bubble that reopens as left, close removes window and bubble (2.8s)
+  ✓   48 [computer] › e2e/messenger-chat-heads.spec.ts:25:1 › switch off: docked chat as before, no call icons, nothing rings (7.7s)
+  ✓   50 [computer] › e2e/messenger-chat-heads.spec.ts:65:3 › switch on: an outgoing voice call shows "Calling…" with camera, mic and a red hang-up (5.2s)
+  ✓   52 [computer] › e2e/messenger-chat-heads.spec.ts:82:1 › switch on: an incoming call rings with Accept and Decline; Accept connects and hang-up ends it (2.1s)
+  ✓   51 [computer] › e2e/messenger-chat-heads.spec.ts:65:3 › switch on: an outgoing video call shows "Calling…" with camera, mic and a red hang-up (5.4s)
+  ✓   53 [computer] › e2e/messenger-chat-heads.spec.ts:96:1 › switch on: Decline stops the ringing (2.0s)
+  ✓   54 [computer] › e2e/newsletter-subscribers.spec.ts:13:1 › switch off: the Newsletter panel has no Subscribers section (3.1s)
+  ✓   55 [computer] › e2e/newsletter-subscribers.spec.ts:18:1 › switch on: totals, labels and Remove fit the screen; Open card opens the sign-up card (4.4s)
+  ✓   56 [computer] › e2e/role-categories-v2.spec.ts:22:1 › switch off: the role picker and the directory show the categories from before, nothing new (5.3s)
+  ✓   57 [computer] › e2e/role-categories-v2.spec.ts:31:1 › switch on: the five categories show, Industry lists Casting Director, a new role is picked; nothing is wider than the screen (6.5s)
+  ✓   59 [computer] › e2e/welcome-order.spec.ts:80:1 › an admin who hasn’t agreed opens the admin pages; member pages still ask (4.1s)
+[WebServer] 4:12:15 AM [vite] (client) [console.error] In HTML, <p> cannot be a descendant of <p>.
+[WebServer] This will cause a hydration error.
+[WebServer] 
+[WebServer]   ...
+[WebServer]     <OnboardingPage>
+[WebServer]       <div className="mx-auto fl...">
+[WebServer]         <OnboardingLanguageStep>
+[WebServer]         <div>
+[WebServer]         <AnimatePresence mode="wait">
+[WebServer]           <PresenceChild isPresent={true} initial={undefined} custom={undefined} presenceAffectsLayout={true} mode="wait" ...>
+[WebServer]             <PopChild pop={false} isPresent={true} anchorX="left" anchorY="top" root={undefined} ...>
+[WebServer]               <PopChildMeasure isPresent={true} getElement={function getElement} sizeRef={{...}} pop={false}>
+[WebServer]                 <motion.div initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-8}} ...>
+[WebServer]                   <div style={{opacity:0, ...}} ref={function}>
+[WebServer]                     <StepView step="roles" member={{id:"m-new-...", ...}} save={function save} onBack={function onBack}>
+[WebServer]                       <section aria-labelledby="setup-step" className="flex flex-...">
+[WebServer]                         <div>
+[WebServer]                         <RolesStep member={{id:"m-new-...", ...}} run={function run} pending={false}>
+[WebServer]                           <form noValidate={true} className="flex flex-..." onSubmit={function onSubmit}>
+[WebServer]                             <RoleSlotPicker>
+[WebServer] >                           <p className="text-sm text-muted">
+[WebServer]                               <RoleLine roles={[...]} linked={false} size="sm" className="inline-flex">
+[WebServer] >                               <p className="block min-w-0 break-words text-xs inline-flex" title="Actor">
+[WebServer]                             ...
+[WebServer]                         ...
+[WebServer] 
+[WebServer] 4:12:15 AM [vite] (client) [console.error] <p> cannot contain a nested <p>.
+[WebServer] See this log for the ancestor stack trace.
+  ✓   60 [computer] › e2e/welcome-order.spec.ts:91:1 › the language card closes and stays closed after a reload (4.6s)
+  ✓   58 [computer] › e2e/welcome-order.spec.ts:26:1 › join, then the Kindness Code, then the profile, then the tour (13.1s)
+  ✓   61 [phone] › e2e/card-edit.spec.ts:16:1 › switch off: no Edit button on any card (2.8s)
+  ✓   62 [phone] › e2e/card-edit.spec.ts:21:1 › edit a card: the form fits the screen, saves, keeps the status and shows Edited (4.4s)
+  ✓   63 [phone] › e2e/card-edit.spec.ts:44:1 › a photo that isn’t a JPEG is refused in the form; a JPEG is accepted (4.1s)
+  ✓   64 [phone] › e2e/card-edit.spec.ts:59:1 › with the invitation card redesign on, Edit card is in the ⋯ menu (4.7s)
+  ✓   65 [phone] › e2e/email-insights.spec.ts:13:1 › tracking on the tile and in the details, then the sent copy in its own tab with every link off (6.3s)
+  ✓   67 [phone] › e2e/email-send-controls.spec.ts:34:1 › batch send all: pick the email, review the exact count, send, done (4.0s)
+  ✓   66 [phone] › e2e/email-send-controls.spec.ts:13:1 › send from the card: hover Send, confirm with the preview a click away, then the tile updates (6.9s)
+  ✓   69 [phone] › e2e/feedback-card.spec.ts:15:1 › switch off: Help is as before, with no card buttons (2.4s)
+  ✓   68 [phone] › e2e/email-wording.spec.ts:13:1 › edit the wording: save a draft, check Before and After, approve and use, and the preview shows the new words (3.8s)
+  ✓   71 [phone] › e2e/feedback-card.spec.ts:66:1 › Report a Bug opens the card on Bug (2.5s)
+  -   72 [phone] › e2e/feedback-card.spec.ts:74:1 › screenshots
+  ✓   73 [phone] › e2e/invitation-card.spec.ts:17:1 › switch off: today’s card, no compact list (2.6s)
+  ✓   70 [phone] › e2e/feedback-card.spec.ts:22:1 › switch on: each type opens the card, which keeps focus, attaches a screenshot, sends and says thanks (7.9s)
+  ✓   74 [phone] › e2e/invitation-card.spec.ts:30:1 › open a card, switch tabs, open an email by click and close it with Escape (4.2s)
+  ✓   75 [phone] › e2e/invitation-card.spec.ts:55:1 › the ⋯ menu works by keyboard, and Remove asks first (4.0s)
+  ✓   76 [phone] › e2e/invitation-card.spec.ts:75:1 › a ?card= link opens that card straight away (3.4s)
+  ✓   77 [phone] › e2e/invitation-card.spec.ts:82:1 › Bulk invite asks with the count (4.3s)
+  ✓   78 [phone] › e2e/invitation-card.spec.ts:92:1 › a ?card= link to an archived card still opens (above the list on a phone, in the panel on a computer) (3.4s)
+  ✓   80 [phone] › e2e/kindness-card.spec.ts:13:1 › switch off: no pop-up, the page opens (2.5s)
+  ✓   79 [phone] › e2e/invitation-card.spec.ts:100:1 › the open card fits the width: tabs on one row, nothing wider than the window (3.6s)
+  ✓   81 [phone] › e2e/kindness-card.spec.ts:19:1 › switch on: the card pops up, stays on Escape, keeps focus inside, and goes away once agreed (3.7s)
+  ✓   82 [phone] › e2e/kindness-card.spec.ts:69:1 › switch on: Read the full Code opens the full Code (3.8s)
+  ✓   83 [phone] › e2e/kindness-cards-split.spec.ts:18:1 › switch off: the single card, everything at once (no steps) (2.5s)
+  ✓   84 [phone] › e2e/kindness-cards-split.spec.ts:29:3 › switch on: four cards that fit the screen, Back and Next, one tick box, the same version (6.0s)
+  ✓   86 [phone] › e2e/kindness-cards-split.spec.ts:75:3 › switch on: on /welcome only the cards' own dots show, not the welcome wizard's progress (2.0s)
+  ✓   85 [phone] › e2e/kindness-cards-split.spec.ts:29:3 › switch on with Version 2: four cards that fit the screen, Back and Next, one tick box, the same version (5.8s)
+  ✓   87 [phone] › e2e/kindness-cards-split.spec.ts:75:3 › switch on: on / only the cards' own dots show, not the welcome wizard's progress (2.2s)
+  ✓   88 [phone] › e2e/kindness-cards-split.spec.ts:90:1 › switch on: Listen plays each card’s own recording in a real browser; nothing loads first; Next and Agree stop it (5.8s)
+  ✓   89 [phone] › e2e/kindness-cards-split.spec.ts:126:1 › switch on: a recording that can’t load hides its button and never blocks Agree (4.8s)
+  ✓   91 [phone] › e2e/kindness-code-v2.spec.ts:36:1 › switch off: the card and the full Code stay at Version 1 (3.5s)
+  ✓   90 [phone] › e2e/kindness-cards-split.spec.ts:139:1 › switch on with Version 2, re-agreeing: no button on card 1 (its “updated” intro), Listen on cards 2 to 4 (7.1s)
+  ✓   92 [phone] › e2e/kindness-code-v2.spec.ts:49:1 › switch on: a member who never agreed agrees to Version 2 (no "updated" line); the full Code is Version 2 (3.1s)
+  ✓   94 [phone] › e2e/member-actions.spec.ts:23:1 › switch off: no ⋯ menu on member cards (3.4s)
+  ✓   93 [phone] › e2e/kindness-code-v2.spec.ts:62:1 › the re-accept: agreed to Version 1, Version 2 turned on, the card shows once more with "updated", then never again (6.3s)
+  ✓   95 [phone] › e2e/member-actions.spec.ts:30:1 › the menu, the hibernate and suspend confirms (5.6s)
+  ✓   96 [phone] › e2e/member-actions.spec.ts:56:1 › Delete: two steps with the typed name; the card leaves the member view (4.6s)
+  ✓   97 [phone] › e2e/member-actions.spec.ts:76:1 › the suspension notice (2.2s)
+  ✓   98 [phone] › e2e/member-actions.spec.ts:84:1 › the staff guide and the public Community Standards page (4.7s)
+  ✓   99 [phone] › e2e/member-activity.spec.ts:29:1 › switch off: no Activity link, and the page is Not found (5.6s)
+  ✓  101 [phone] › e2e/member-activity.spec.ts:76:1 › moderator: the Moderation filter only (2.3s)
+  ✓  102 [phone] › e2e/member-themes.spec.ts:23:1 › switch off: Settings keeps dark, light and match my device, and no theme cards (2.6s)
+  ✓  100 [phone] › e2e/member-activity.spec.ts:39:1 › Super Admin: Activity link, filter buttons, filter in the address (7.1s)
+  ✓  103 [phone] › e2e/member-themes.spec.ts:30:1 › choosing a theme applies at once, and a reload paints it before the app runs (3.1s)
+  ✓  104 [phone] › e2e/member-themes.spec.ts:45:1 › keyboard: arrow keys move through the cards and apply each theme (3.0s)
+  ✓  105 [phone] › e2e/member-themes.spec.ts:54:1 › a light theme shows the clapper logo in its colours, not the light wordmark (3.0s)
+  -  107 [phone] › e2e/member-themes.spec.ts:78:1 › screenshots (SHOTS only)
+  ✓  106 [phone] › e2e/member-themes.spec.ts:63:1 › the cards sit two to a row on a phone (2.7s)
+  -  108 [phone] › e2e/messenger-chat-heads.spec.ts:25:1 › switch off: docked chat as before, no call icons, nothing rings
+  ✓  109 [phone] › e2e/messenger-chat-heads.spec.ts:38:1 › switch on: four icons, minimise to a round bubble that reopens as left, close removes window and bubble (3.5s)
+  ✓  110 [phone] › e2e/messenger-chat-heads.spec.ts:65:3 › switch on: an outgoing voice call shows "Calling…" with camera, mic and a red hang-up (6.3s)
+  ✓  112 [phone] › e2e/messenger-chat-heads.spec.ts:82:1 › switch on: an incoming call rings with Accept and Decline; Accept connects and hang-up ends it (1.9s)
+  ✓  111 [phone] › e2e/messenger-chat-heads.spec.ts:65:3 › switch on: an outgoing video call shows "Calling…" with camera, mic and a red hang-up (5.2s)
+  ✓  113 [phone] › e2e/messenger-chat-heads.spec.ts:96:1 › switch on: Decline stops the ringing (2.3s)
+  ✓  114 [phone] › e2e/newsletter-subscribers.spec.ts:13:1 › switch off: the Newsletter panel has no Subscribers section (2.8s)
+  ✓  115 [phone] › e2e/newsletter-subscribers.spec.ts:18:1 › switch on: totals, labels and Remove fit the screen; Open card opens the sign-up card (3.5s)
+  ✓  116 [phone] › e2e/role-categories-v2.spec.ts:22:1 › switch off: the role picker and the directory show the categories from before, nothing new (4.7s)
+  ✓  117 [phone] › e2e/role-categories-v2.spec.ts:31:1 › switch on: the five categories show, Industry lists Casting Director, a new role is picked; nothing is wider than the screen (5.5s)
+  ✓  119 [phone] › e2e/welcome-order.spec.ts:80:1 › an admin who hasn’t agreed opens the admin pages; member pages still ask (3.8s)
+  ✓  120 [phone] › e2e/welcome-order.spec.ts:91:1 › the language card closes and stays closed after a reload (4.6s)
+[WebServer] 4:14:19 AM [vite] (client) [console.error] In HTML, <p> cannot be a descendant of <p>.
+[WebServer] This will cause a hydration error.
+[WebServer] 
+[WebServer]   ...
+[WebServer]     <OnboardingPage>
+[WebServer]       <div className="mx-auto fl...">
+[WebServer]         <OnboardingLanguageStep>
+[WebServer]         <div>
+[WebServer]         <AnimatePresence mode="wait">
+[WebServer]           <PresenceChild isPresent={true} initial={undefined} custom={undefined} presenceAffectsLayout={true} mode="wait" ...>
+[WebServer]             <PopChild pop={false} isPresent={true} anchorX="left" anchorY="top" root={undefined} ...>
+[WebServer]               <PopChildMeasure isPresent={true} getElement={function getElement} sizeRef={{...}} pop={false}>
+[WebServer]                 <motion.div initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-8}} ...>
+[WebServer]                   <div style={{opacity:0, ...}} ref={function}>
+[WebServer]                     <StepView step="roles" member={{id:"m-new-...", ...}} save={function save} onBack={function onBack}>
+[WebServer]                       <section aria-labelledby="setup-step" className="flex flex-...">
+[WebServer]                         <div>
+[WebServer]                         <RolesStep member={{id:"m-new-...", ...}} run={function run} pending={false}>
+[WebServer]                           <form noValidate={true} className="flex flex-..." onSubmit={function onSubmit}>
+[WebServer]                             <RoleSlotPicker>
+[WebServer] >                           <p className="text-sm text-muted">
+[WebServer]                               <RoleLine roles={[...]} linked={false} size="sm" className="inline-flex">
+[WebServer] >                               <p className="block min-w-0 break-words text-xs inline-flex" title="Actor">
+[WebServer]                             ...
+[WebServer]                         ...
+[WebServer] 
+[WebServer] 4:14:19 AM [vite] (client) [console.error] <p> cannot contain a nested <p>.
+[WebServer] See this log for the ancestor stack trace.
+  ✓  118 [phone] › e2e/welcome-order.spec.ts:26:1 › join, then the Kindness Code, then the profile, then the tour (15.8s)
+
+  5 skipped
+  115 passed (4.8m)

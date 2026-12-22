@@ -1,0 +1,384 @@
+
+ RUN  v5.1.0 /tmp/claude-0/s/486771065547/scratchpad/msg001/repo/community-app
+
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: navigation to another Document
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the @napi-rs/canvas npm package
+ ❯ |app| src/features/hero/heroEditor.ui.test.tsx (7 tests | 1 failed) 10209ms
+   ❯ who sees Edit slides (5)
+     × a member does in Edit Profile’s banner and picture, not on the banner (Joey, Nov 27) 1800ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |app| src/features/hero/heroEditor.ui.test.tsx > who sees Edit slides > a member does in Edit Profile’s banner and picture, not on the banner (Joey, Nov 27)
+TestingLibraryElementError: Unable to find role="button" and name `/Edit slides/`
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-h-dvh bg-ink text-text"[39m
+    [36m>[39m
+      [36m<a[39m
+        [33mclass[39m=[32m"sr-only z-[70] rounded-[var(--radius-card)] bg-tungsten px-4 py-2 text-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4"[39m
+        [33mhref[39m=[32m"#main"[39m
+      [36m>[39m
+        [0mSkip to content[0m
+      [36m</a>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"border-b border-tungsten/25 bg-tungsten-soft px-4 py-2 text-center text-[11px] text-tungsten"[39m
+        [33mrole[39m=[32m"note"[39m
+      [36m>[39m
+        [36m<strong[39m
+          [33mclass[39m=[32m"font-semibold uppercase tracking-[0.16em]"[39m
+        [36m>[39m
+          [0mDemo mode[0m
+        [36m</strong>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"text-text/80"[39m
+        [36m>[39m
+          [0m · [0m
+          [0mPrototype with mock data and test accounts. No real backend, uploads or sign-in.[0m
+        [36m</span>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"mx-auto flex max-w-[1400px]"[39m
+      [36m>[39m
+        [36m<aside[39m
+          [33maria-label[39m=[32m"Site navigation"[39m
+          [33mclass[39m=[32m"sticky top-[var(--view-as-h,0px)] hidden h-[calc(100dvh_-_var(--view-as-h,0px))] w-52 shrink-0 flex-col gap-8 border-r border-line bg-ink px-4 py-6 lg:flex"[39m
+        [36m>[39m
+          [36m<a[39m
+            [33maria-label[39m=[32m"Indie Film Collective home"[39m
+            [33mclass[39m=[32m"group block"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m"Indie Film Collective"[39m
+              [33mclass[39m=[32m"block max-w-full transition-opacity duration-200 group-hover:opacity-90 mx-auto h-32 w-auto"[39m
+              [33mdecoding[39m=[32m"async"[39m
+              [33mheight[39m=[32m"790"[39m
+              [33msrc[39m=[32m"/src/assets/brand/ifc-logo-hero.webp"[39m
+              [33mstyle[39m=[32m"aspect-ratio: 0.962025 / 1;"[39m
+              [33mwidth[39m=[32m"760"[39m
+            [36m/>[39m
+          [36m</a>[39m
+          [36m<nav[39m
+            [33maria-label[39m=[32m"Main"[39m
+            [33mclass[39m=[32m"flex flex-col gap-0.5"[39m
+          [36m>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"group relative flex items-center gap-3 px-3 text-start text-[12px] font-medium uppercase tracking-[0.14em] transition duration-200 py-1.5 text-muted hover:text-tungsten"[39m
+              [33mdata-discover[39m=[32m"true"[39m
+              [33mdata-tour[39m=[32m"feed"[39m
+              [33mhref[39m=[32m"/"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"size-5 shrink-0"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"1.6"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [36m>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"min-w-0 break-words"[39m
+              [36m>[39m
+                [0mHome[0m
+              [36m</span>[39m
+            [36m</a>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"group relative flex items-center gap-3 px-3 text-start text-[12px] font-medium uppercase tracking-[0.14em] transition duration-200 py-1.5 text-muted hover:text-tungsten"[39m
+              [33mdata-discover[39m=[32m"true"[39m
+              [33mdata-tour[39m=[32m"discover"[39m
+              [33mhref[39m=[32m"/discover"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"size-5 shrink-0"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"1.6"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [36m>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM15.5 8.5l-2 5-5 2 2-5z"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"min-w-0 break-words"[39m
+              [36m>[39m
+                [0mDiscover[0m
+              [36m</span>[39m
+            [36m</a>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"group relative flex items-center gap-3 px-3 text-start text-[12px] font-medium uppercase tracking-[0.14em] transition duration-200 py-1.5 text-muted hover:text-tungsten"[39m
+              [33mdata-discover[39m=[32m"true"[39m
+              [33mdata-tour[39m=[32m"spaces"[39m
+              [33mhref[39m=[32m"/spaces"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"size-5 shrink-0"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"1.6"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [36m>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M4 5h7v7H4zM13 5h7v7h-7zM4 14h7v6H4zM13 14h7v6h-7z"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"min-w-0 break-words"[39m
+              [36m>[39m
+                [0mRooms[0m
+              [36m</span>[39m
+            [36m</a>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"group relative flex items-center gap-3 px-3 text-start text-[12px] font-medium uppercase tracking-[0.14em] transition duration-200 py-1.5 text-muted hover:text-tungsten"[39m
+              [33mdata-discover[39m=[32m"true"[39m
+              [33mdata-tour[39m=[32m"lounge"[39m
+              [33mhref[39m=[32m"/spaces/lounge"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"size-5 shrink-0"[39m
+                ...
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"min-h-dvh bg-ink text-text"[39m
+    [36m>[39m
+      [36m<a[39m
+        [33mclass[39m=[32m"sr-only z-[70] rounded-[var(--radius-card)] bg-tungsten px-4 py-2 text-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4"[39m
+        [33mhref[39m=[32m"#main"[39m
+      [36m>[39m
+        [0mSkip to content[0m
+      [36m</a>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"border-b border-tungsten/25 bg-tungsten-soft px-4 py-2 text-center text-[11px] text-tungsten"[39m
+        [33mrole[39m=[32m"note"[39m
+      [36m>[39m
+        [36m<strong[39m
+          [33mclass[39m=[32m"font-semibold uppercase tracking-[0.16em]"[39m
+        [36m>[39m
+          [0mDemo mode[0m
+        [36m</strong>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"text-text/80"[39m
+        [36m>[39m
+          [0m · [0m
+          [0mPrototype with mock data and test accounts. No real backend, uploads or sign-in.[0m
+        [36m</span>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"mx-auto flex max-w-[1400px]"[39m
+      [36m>[39m
+        [36m<aside[39m
+          [33maria-label[39m=[32m"Site navigation"[39m
+          [33mclass[39m=[32m"sticky top-[var(--view-as-h,0px)] hidden h-[calc(100dvh_-_var(--view-as-h,0px))] w-52 shrink-0 flex-col gap-8 border-r border-line bg-ink px-4 py-6 lg:flex"[39m
+        [36m>[39m
+          [36m<a[39m
+            [33maria-label[39m=[32m"Indie Film Collective home"[39m
+            [33mclass[39m=[32m"group block"[39m
+            [33mdata-discover[39m=[32m"true"[39m
+            [33mhref[39m=[32m"/"[39m
+          [36m>[39m
+            [36m<img[39m
+              [33malt[39m=[32m"Indie Film Collective"[39m
+              [33mclass[39m=[32m"block max-w-full transition-opacity duration-200 group-hover:opacity-90 mx-auto h-32 w-auto"[39m
+              [33mdecoding[39m=[32m"async"[39m
+              [33mheight[39m=[32m"790"[39m
+              [33msrc[39m=[32m"/src/assets/brand/ifc-logo-hero.webp"[39m
+              [33mstyle[39m=[32m"aspect-ratio: 0.962025 / 1;"[39m
+              [33mwidth[39m=[32m"760"[39m
+            [36m/>[39m
+          [36m</a>[39m
+          [36m<nav[39m
+            [33maria-label[39m=[32m"Main"[39m
+            [33mclass[39m=[32m"flex flex-col gap-0.5"[39m
+          [36m>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"group relative flex items-center gap-3 px-3 text-start text-[12px] font-medium uppercase tracking-[0.14em] transition duration-200 py-1.5 text-muted hover:text-tungsten"[39m
+              [33mdata-discover[39m=[32m"true"[39m
+              [33mdata-tour[39m=[32m"feed"[39m
+              [33mhref[39m=[32m"/"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"size-5 shrink-0"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"1.6"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [36m>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"min-w-0 break-words"[39m
+              [36m>[39m
+                [0mHome[0m
+              [36m</span>[39m
+            [36m</a>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"group relative flex items-center gap-3 px-3 text-start text-[12px] font-medium uppercase tracking-[0.14em] transition duration-200 py-1.5 text-muted hover:text-tungsten"[39m
+              [33mdata-discover[39m=[32m"true"[39m
+              [33mdata-tour[39m=[32m"discover"[39m
+              [33mhref[39m=[32m"/discover"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"size-5 shrink-0"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"1.6"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [36m>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM15.5 8.5l-2 5-5 2 2-5z"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"min-w-0 break-words"[39m
+              [36m>[39m
+                [0mDiscover[0m
+              [36m</span>[39m
+            [36m</a>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"group relative flex items-center gap-3 px-3 text-start text-[12px] font-medium uppercase tracking-[0.14em] transition duration-200 py-1.5 text-muted hover:text-tungsten"[39m
+              [33mdata-discover[39m=[32m"true"[39m
+              [33mdata-tour[39m=[32m"spaces"[39m
+              [33mhref[39m=[32m"/spaces"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"size-5 shrink-0"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"1.6"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [36m>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M4 5h7v7H4zM13 5h7v7h-7zM4 14h7v6H4zM13 14h7v6h-7z"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"min-w-0 break-words"[39m
+              [36m>[39m
+                [0mRooms[0m
+              [36m</span>[39m
+            [36m</a>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"group relative flex items-center gap-3 px-3 text-start text-[12px] font-medium uppercase tracking-[0.14em] transition duration-200 py-1.5 text-muted hover:text-tungsten"[39m
+              [33mdata-discover[39m=[32m"true"[39m
+              [33mdata-tour[39m=[32m"lounge"[39m
+              [33mhref[39m=[32m"/spaces/lounge"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"size-5 shrink-0"[39m
+                ...
+ ❯ waitForWrapper node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/features/hero/heroEditor.ui.test.tsx:52:25
+     50|     cleanup();
+     51|     open('/me/edit', 'member');
+     52|     expect(await screen.findByRole('button', { name: /Edit slides/ }))…
+       |                         ^
+     53|   });
+     54| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 335 passed | 2 skipped (338)
+      Tests  1 failed | 2702 passed | 17 skipped (2720)
+   Start at  04:19:49
+   Duration  538.25s (tests 53%, setup 22%, environment 15%, import 6%, transform 5%)
+
+    Isolate  338 workers spawned · ~848ms startup each (spawn + environment, per file)
+             at least ~94.67s faster with isolate: false — reuses workers across files instead of one per file
+

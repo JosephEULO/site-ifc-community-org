@@ -50,7 +50,9 @@ test('switch on: four icons, minimise to a round bubble that reopens as left, cl
   await expect(win).toBeHidden();
   const head = rail.getByRole('button', { name: /^Open chat with Theo/ });
   await expect(head).toBeVisible();
-  expect(await head.evaluate((el) => getComputedStyle(el).borderRadius)).toMatch(/9999px|50%/);
+  // A round face: the photo's corner radius is at least half its size (Tailwind's rounded-full is a huge radius).
+  const round = await head.evaluate((el) => { const pic = el.querySelector('span') ?? el; return parseFloat(getComputedStyle(pic).borderRadius) >= pic.getBoundingClientRect().height / 2; });
+  expect(round).toBe(true);
   await head.click();
   await expect(win).toBeVisible();
   await expect(win.getByLabel(/^Message Theo/)).toHaveValue('Half a thought');

@@ -1,0 +1,18 @@
+
+Running 12 tests using 2 workers
+
+  ✓   1 [computer] › e2e/messenger-chat-heads.spec.ts:38:1 › switch on: four icons, minimise to a round bubble that reopens as left, close removes window and bubble (8.0s)
+  ✓   2 [computer] › e2e/messenger-chat-heads.spec.ts:25:1 › switch off: docked chat as before, no call icons, nothing rings (12.3s)
+  ✓   3 [computer] › e2e/messenger-chat-heads.spec.ts:65:3 › switch on: an outgoing voice call shows "Calling…" with camera, mic and a red hang-up (6.4s)
+  ✓   5 [computer] › e2e/messenger-chat-heads.spec.ts:82:1 › switch on: an incoming call rings with Accept and Decline; Accept connects and hang-up ends it (2.4s)
+  ✓   4 [computer] › e2e/messenger-chat-heads.spec.ts:65:3 › switch on: an outgoing video call shows "Calling…" with camera, mic and a red hang-up (6.4s)
+  ✓   6 [computer] › e2e/messenger-chat-heads.spec.ts:96:1 › switch on: Decline stops the ringing (2.2s)
+  -   7 [phone] › e2e/messenger-chat-heads.spec.ts:25:1 › switch off: docked chat as before, no call icons, nothing rings
+  ✓   8 [phone] › e2e/messenger-chat-heads.spec.ts:38:1 › switch on: four icons, minimise to a round bubble that reopens as left, close removes window and bubble (3.7s)
+  ✓   9 [phone] › e2e/messenger-chat-heads.spec.ts:65:3 › switch on: an outgoing voice call shows "Calling…" with camera, mic and a red hang-up (6.3s)
+  ✓  11 [phone] › e2e/messenger-chat-heads.spec.ts:82:1 › switch on: an incoming call rings with Accept and Decline; Accept connects and hang-up ends it (2.1s)
+  ✓  10 [phone] › e2e/messenger-chat-heads.spec.ts:65:3 › switch on: an outgoing video call shows "Calling…" with camera, mic and a red hang-up (5.3s)
+  ✓  12 [phone] › e2e/messenger-chat-heads.spec.ts:96:1 › switch on: Decline stops the ringing (1.9s)
+
+  1 skipped
+  11 passed (32.1s)

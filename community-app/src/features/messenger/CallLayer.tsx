@@ -118,7 +118,7 @@ function IncomingCall({ call }: { call: MessengerCall }) {
       className="fixed inset-x-3 top-20 z-[60] mx-auto flex max-w-sm flex-col items-center gap-3 rounded-2xl border border-line bg-surface p-5 text-center shadow-2xl shadow-black/60 sm:top-24">
       <span className="relative grid place-items-center">
         <span aria-hidden className="absolute inset-0 animate-ping rounded-full bg-tungsten/30" />
-        <Avatar member={{ ...call.other }} size="lg" shape="round" liveAs={null} onlineDot={false} />
+        <Avatar member={{ ...call.other }} size="lg" shape="round" liveAs={null} onlineDot={false} className="!rounded-full" />
       </span>
       <p className="font-display text-xl leading-tight">{name}</p>
       <p id="ifc-incoming-kind" className="text-sm text-muted">{call.kind === 'video' ? t('Calls.ringingVideo') : t('Calls.ringingVoice')}</p>
@@ -259,7 +259,7 @@ function CallWindow() {
       {remote && !isVideo && <audio ref={(el) => { if (el) el.srcObject = remote; }} autoPlay />}
       {remote && isVideo && !showRemoteVideo && <audio ref={(el) => { if (el) el.srcObject = remote; }} autoPlay />}
       <div className={clsx('relative flex flex-1 flex-col items-center gap-2 px-4 text-center', showRemoteVideo ? 'justify-start pt-4' : 'justify-center')}>
-        {!showRemoteVideo && <Avatar member={{ ...call.other }} size="xl" shape="round" liveAs={null} onlineDot={false} />}
+        {!showRemoteVideo && <Avatar member={{ ...call.other }} size="xl" shape="round" liveAs={null} onlineDot={false} className="!rounded-full" />}
         <p className="font-display text-2xl leading-tight drop-shadow">{name}</p>
         <p role="status" aria-live="polite" className="text-sm text-white/80 drop-shadow">{status}</p>
         {!callMediaReady && call.status === 'accepted' && <p className="max-w-[16rem] text-[11px] text-white/60">{t('Calls.previewMedia')}</p>}

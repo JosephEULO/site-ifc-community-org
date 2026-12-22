@@ -194,7 +194,7 @@ function ChatHeads() {
             <button type="button" onClick={() => openChat(c.id)} title={c.member.displayName}
               aria-label={c.unread ? t('Docked.openUnread', { name: c.member.displayName, count: c.unread }) : t('Docked.open', { name: c.member.displayName })}
               className="block rounded-full shadow-lg shadow-black/40 transition hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tungsten">
-              <Avatar member={c.member} size={wide ? 'md' : 'sm'} shape="round" liveAs={null} className={wide ? '!size-12' : '!size-11'} />
+              <Avatar member={c.member} size={wide ? 'md' : 'sm'} shape="round" liveAs={null} className={clsx('!rounded-full', wide ? '!size-12' : '!size-11')} />
               {c.unread > 0 && <span aria-hidden className="absolute -right-1 -top-1 min-w-5 rounded-full border-2 border-ink bg-tungsten px-1 text-center text-[10px] font-bold leading-4 text-ink">{c.unread > 9 ? '9+' : c.unread}</span>}
             </button>
             {open.includes(c.id) && (
