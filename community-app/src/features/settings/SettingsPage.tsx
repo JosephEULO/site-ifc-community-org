@@ -14,7 +14,6 @@ import { useRefreshSession } from '../account/SessionSync';
 import { DataSection, SignInSection } from './AccountSections';
 import { Row, Section, selectClass } from './SettingsParts';
 import { BlockedMembers } from '@/features/collab/MessagesPage';
-import { defaultLayout, useLayout, useLayoutStore, type LayoutChoice } from '@/core/layout';
 import { ACCENTS, DEFAULT_ACCENT, useAccentPickerShown } from '@/core/settings/accent';
 import { useThemesModuleOn } from '@/core/themes';
 import { ThemePicker } from './ThemePicker';
@@ -24,40 +23,12 @@ import { EventActivitySection } from '@/features/engagement/EventActivitySection
 import { ScorecardSection } from '@/features/builder/ScorecardSection';
 import { TourSettingsSection } from '@/features/tour/TourSettingsSection';
 
-// Names and hints are in locales/<lang>/settings.json (Themes.<id>, Layouts.<id>).
+// Names and hints are in locales/<lang>/settings.json (Themes.<id>).
 const THEMES: { id: ThemeChoice; icon: 'moon' | 'sun' | 'monitor' }[] = [
   { id: 'dark', icon: 'moon' },
   { id: 'light', icon: 'sun' },
   { id: 'system', icon: 'monitor' },
 ];
-
-const LAYOUT_OPTIONS: { id: LayoutChoice }[] = [{ id: 'studio' }, { id: 'calm' }, { id: 'classic' }];
-
-/** The layout module's picker. Kept in this browser; nothing is saved to the account. */
-function LayoutPicker() {
-  const { t } = useT('settings');
-  const layout = useLayout();
-  const setChoice = useLayoutStore((s) => s.setChoice);
-  return (
-    <fieldset className="mt-6">
-      <legend className="mb-3 text-sm font-medium">{t('LayoutPicker.legend')}</legend>
-      <div className="grid gap-3 sm:grid-cols-3">
-        {LAYOUT_OPTIONS.map((o) => {
-          const on = layout === o.id;
-          return (
-            <label key={o.id} className={clsx('flex cursor-pointer items-start gap-3 border p-4 transition', on ? 'border-tungsten bg-tungsten-soft' : 'border-line hover:border-tungsten/60')}>
-              <input type="radio" name="layout" value={o.id} checked={on} onChange={() => setChoice(o.id === defaultLayout() ? null : o.id)} className="mt-1 size-4 accent-[var(--color-tungsten)]" />
-              <span className="min-w-0 break-words">
-                <span className="block text-sm font-medium">{t(`Layouts.${o.id}.label`)}{o.id === defaultLayout() && <span className="ms-2 text-xs font-normal text-muted">{t('LayoutPicker.default')}</span>}</span>
-                <span className="block text-xs text-muted">{t(`Layouts.${o.id}.hint`)}</span>
-              </span>
-            </label>
-          );
-        })}
-      </div>
-    </fieldset>
-  );
-}
 
 /**
  * The accent colour picker (member_accent module, Joey 2026-11-27). Each swatch shows its dark and light versions; the
@@ -117,7 +88,6 @@ function AppearanceSection({ settings, save }: { settings: MemberSettings; save:
         </div>
       </fieldset>}
       <AccentPicker settings={settings} save={save} />
-      <LayoutPicker />
     </Section>
   );
 }

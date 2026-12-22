@@ -7,6 +7,13 @@ import type { MockStill } from '../types';
 export const WHY_JOINING = ['find_collaborators', 'cast_or_crew', 'learn_and_grow', 'get_work_seen', 'find_paid_work', 'come_to_events'] as const;
 export type WhyJoining = (typeof WHY_JOINING)[number];
 export type SignupStatus = 'new' | 'invited' | 'joined';
+/** KC-008: the social platforms the sign-up card offers (stored lower case; migration 0093). */
+export const SOCIAL_PLATFORMS = ['instagram', 'tiktok', 'youtube', 'vimeo', 'linkedin', 'x', 'facebook', 'other'] as const;
+export type SocialPlatform = (typeof SOCIAL_PLATFORMS)[number];
+export const SOCIAL_URL_MAX = 300;
+export const WHY_OTHER_MAX = 200;
+/** KC-008: a card's social profile. */
+export interface SocialProfile { platform: SocialPlatform; url: string }
 
 export interface OnboardingSignup {
   id: string;
@@ -58,6 +65,9 @@ export interface OnboardingSignup {
    * when invitedAt is set). Email status reads "Sent" only from this or Brevo's events, never from invitedAt alone.
    */
   inviteSentAt?: string | null;
+  /** KC-008 (migration 0093): the card's social profile (null: none) and its "why joining" Other answer. Super Admin only. */
+  social?: SocialProfile | null;
+  whyOther?: string | null;
 }
 
 /** signup_card_edit: the card's columns only the edit form writes, and when it last did (null: never edited). */
@@ -87,6 +97,10 @@ export interface SignupCardEdit {
   workLink: string;
   whyJoining: WhyJoining[];
   bio: string;
+  /** KC-008: the social profile ('' for none) and the Other reason ('' for none). */
+  socialPlatform: SocialPlatform | '';
+  socialUrl: string;
+  whyOther: string;
 }
 /** What a card edit answers: done, or the reason with the field it is about when there is one. */
 export type CardEditResult = { ok: true; value: null } | { ok: false; errors: string[]; field?: string; code?: string };

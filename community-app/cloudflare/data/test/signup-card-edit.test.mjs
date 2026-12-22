@@ -214,3 +214,33 @@ test('photo: replaced in MEDIA under signup/ (the old one deleted), removed, and
   for (const l of lines) assert.doesNotMatch(JSON.stringify(l), /signup\//, 'no storage key in the audit line');
   assert.equal((await row(id)).status, 'new');
 });
+
+test('KC-008 (migration 0093): the social profile and the Other reason are checked, saved, listed and kept out of the audit values', async () => {
+  await setSwitch(true);
+  const id = await card();
+  const bad = async (over, field) => {
+    const r = await edit(admin, id, full({ email: 'sam.kc008@example.test', ...over }));
+    assert.equal(r.status, 400, JSON.stringify(over)); assert.equal(r.body.field, field);
+  };
+  await bad({ social_platform: 'instagram', social_url: 'http://instagram.com/alex' }, 'social_url');
+  await bad({ social_platform: 'instagram', social_url: 'instagram.com/alex' }, 'social_url');
+  await bad({ social_platform: 'myspace', social_url: 'https://myspace.com/alex' }, 'social_platform');
+  await bad({ social_platform: '', social_url: 'https://instagram.com/alex' }, 'social_platform');
+  await bad({ why_other: 'w'.repeat(201) }, 'why_other');
+  const r = await edit(admin, id, full({ email: 'sam.kc008@example.test', social_platform: 'instagram', social_url: 'https://instagram.com/alex.rivera.films', why_other: 'To find a writing partner' }));
+  assert.equal(r.status, 200);
+  const saved = await row(id);
+  assert.equal(saved.social_platform, 'instagram');
+  assert.equal(saved.social_url, 'https://instagram.com/alex.rivera.films');
+  assert.equal(saved.why_other, 'To find a writing partner');
+  const line = (await audits(id)).at(-1);
+  assert.ok(!line.after.includes('alex.rivera.films') && !line.after.includes('writing partner'));
+  assert.equal(JSON.parse(line.after).social_platform, 'instagram');
+  const mine = (await w.call('/admin/onboarding', { token: admin.token })).body.cards.find((c) => c.id === id);
+  assert.deepEqual(mine.social, { platform: 'instagram', url: 'https://instagram.com/alex.rivera.films' });
+  assert.equal(mine.why_other, 'To find a writing partner');
+  // Clearing both empties the profile.
+  assert.equal((await edit(admin, id, full({ email: 'sam.kc008@example.test', social_platform: '', social_url: '', why_other: '' }))).status, 200);
+  const cleared = await row(id);
+  assert.equal(cleared.social_platform, null); assert.equal(cleared.social_url, null); assert.equal(cleared.why_other, null);
+});

@@ -27,3 +27,10 @@ One line each: key · English · translation (es / fr / pt) · why I was unsure.
 - admin.Ambassadors.hosts · Hosts (optional) · Espacio a su cargo / Anime / Cuida de · "hosts a Space" is unusual wording; check the tone.
 - admin.TrashPanel.removedOn · Removed for good on {{date}}. · future tense in es/pt ("Se eliminará…", "Será removido…") because the date is in the future.
 - admin.StripeConnection.liveMode · Live mode: real payments · Modo real / Mode production / Modo produção · Stripe's own dashboards say "live mode"; translated by meaning.
+
+### KC-008, sign-up card social profile and Other reason (Dec 21, 2026)
+
+admin.Onboarding.social, Onboarding.whyOther, CardEdit.whyOther, CardEdit.social, socialPlatform, socialUrl, socialNone,
+socialHint and CardEdit.platforms.other are machine-written drafts in es, fr and pt (platform names are brand names and stay
+as written). Onboarding.reasons.get_work_seen and come_to_events now read "Share my work" and "Attend events" (the owner's
+mockups); es, fr and pt drafts updated.

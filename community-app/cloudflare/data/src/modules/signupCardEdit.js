@@ -2,7 +2,8 @@
 // edits a sign-up card in Admin, Members, Onboarding. Both routes are the Super Admin's only (a moderator gets 403), each
 // edit writes one audit line in the same batch as the save, and they answer 404 module_off while the switch is off, its
 // row is missing (moduleGate.js SEEDED_OFF, before migration 0075) or Onboarding is off.
-//   POST /admin/onboarding/edit        { signupId, card }   names, pronouns, roles, place, work link, why joining, bio, email
+//   POST /admin/onboarding/edit        { signupId, card }   names, pronouns, roles, place, work link, why joining (and its
+//                                                         Other answer), social profile (KC-008, migration 0093), bio, email
 //   POST /admin/onboarding/edit-photo  { signupId, photo }  replace (base64 JPEG, at most 300 KB) or remove (null) the photo
 // Rules:
 //   * Editing never changes a card's status and sends nothing (no email, no invite).
@@ -27,15 +28,16 @@ import { switchedOff } from './onboardingShared.js';
 import { checkCard } from './onboarding.js';
 import { onboardingCountryCode } from './onboardingCards.js';
 import { BIO_MAX, PRONOUNS_MAX, PHOTO_MAX_BYTES, PHOTO_KEY, deleteCardPhoto } from './frontDoorV2.js';
+import { checkSocial, SOCIAL_COLUMNS } from './signupSocial.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const PLACE_LABEL_MAX = 200;
 const isSuperAdmin = (actor) => actor.signedIn && actor.role === 'super_admin';
 const PRIVATE = '(private)';
 /** Fields whose values never go into the audit line. */
-const PRIVATE_FIELDS = ['email', 'first_name', 'last_name', 'pronouns', 'bio', 'work_link', 'state', 'city', 'place_label'];
+const PRIVATE_FIELDS = ['email', 'first_name', 'last_name', 'pronouns', 'bio', 'work_link', 'state', 'city', 'place_label', 'social_url', 'why_other'];
 /** Fields whose values the audit line carries. */
-const OPEN_FIELDS = ['role', 'role_2', 'role_3', 'country', 'why_joining'];
+const OPEN_FIELDS = ['role', 'role_2', 'role_3', 'country', 'why_joining', 'social_platform'];
 
 /** signup_card_edit, strictly: on only when its row exists and says on, and Onboarding (its gate) is on. */
 export async function signupCardEditOn(env) {
@@ -93,8 +95,11 @@ async function checkEdit(env, b) {
   if ([...bio].length > BIO_MAX) return { res: invalid('bio', `The bio can be at most ${BIO_MAX} characters.`) };
   const place = optText(b.place_label);
   if ([...place].length > PLACE_LABEL_MAX) return { res: invalid('place_label', `The place can be at most ${PLACE_LABEL_MAX} characters.`) };
+  // KC-008: the social profile (platform + https address) and the Other reason (migration 0093).
+  const social = checkSocial(b);
+  if (social.field) return { res: invalid(social.field, social.field === 'social_url' ? 'Use a full https:// address.' : 'Check this field.') };
   const { role_other: _kept, ...cols } = card;
-  return { card: { ...cols, state: cols.state || null, work_link: cols.work_link || null, role_2: labels[1]?.label ?? null,
+  return { card: { social_platform: social.social_platform, social_url: social.social_url, why_other: social.why_other, ...cols, state: cols.state || null, work_link: cols.work_link || null, role_2: labels[1]?.label ?? null,
     role_3: labels[2]?.label ?? null, pronouns: pronouns || null, bio: bio || null, place_label: place || null } };
 }
 
@@ -154,6 +159,8 @@ async function editCard({ env, actor, request }) {
     if (member.results.length) return json({ error: 'A member already uses that email.', field: 'email', code: 'email_taken_member' }, 409);
   }
   const fields = ['email', 'first_name', 'last_name', 'pronouns', 'role', 'role_2', 'role_3', 'country', 'state', 'city', 'place_label', 'work_link', 'why_joining', 'bio'];
+  // KC-008: the social profile and the Other reason, only once migration 0093 has added their columns (the row has them).
+  if (SOCIAL_COLUMNS.every((c) => c in row)) fields.push(...SOCIAL_COLUMNS);
   const { changed, before, after } = auditDiff(row, next, fields);
   if (!changed.length) return json({ ok: true, changed: [] });
   const set = {};

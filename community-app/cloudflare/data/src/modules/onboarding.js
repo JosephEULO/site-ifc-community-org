@@ -162,7 +162,7 @@ async function listCards({ env, url }) {
   // reads "Sent" from invited_at alone. Ids and times only.
   const inviteSends = extras ? await inviteSendsFor(env, results.map((r) => r.id)) : null;
   return json({ cards: results.map(({ photo_key, bio, pronouns, signup_source, signup_campaign, archived_at, send_claimed_at, admin_card_v2_,
-    signup_card_edit_, role_2, role_3, place_label, website_email, edited_at, ...row }) => {
+    signup_card_edit_, role_2, role_3, place_label, website_email, edited_at, social_platform, social_url, why_other, ...row }) => {
     const w = site?.get(website_email ?? row.email) ?? null;
     // B1: the token, its expiry, who invited, the raw referral code, the profile id and the update time never leave.
     const r = publicCard(row);
@@ -174,7 +174,10 @@ async function listCards({ env, url }) {
         invite_sent_at: inviteSends.get(row.id) ?? null } : {}),
       // signup_card_edit: what the Super Admin edited (other roles, the place as written, when). Off, the list is as before.
       ...(signup_card_edit_ === 1 ? { edited: { role_2: role_2 ?? null, role_3: role_3 ?? null, place_label: place_label ?? null, edited_at: edited_at ?? null,
-        bio: bio ?? null, pronouns: pronouns ?? null } } : {}) };
+        bio: bio ?? null, pronouns: pronouns ?? null } } : {}),
+      // KC-008 (migration 0093): the social profile and the Other reason, once those columns exist. Super Admin only (route).
+      ...(social_platform !== undefined ? { social: social_platform && social_url ? { platform: social_platform, url: social_url } : null,
+        why_other: why_other ?? null } : {}) };
   }) });
 }
 

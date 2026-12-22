@@ -374,5 +374,18 @@
       "onlySuperAdmin": "Solo el Super Admin puede cambiar el año desde el que alguien es miembro.",
       "range": "El año es un número entero de {{min}} a {{max}}."
     }
+  },
+  "Pronouns": {
+    "choose": "Elegir",
+    "sheHer": "ella",
+    "heHim": "él",
+    "theyThem": "elle",
+    "sheThey": "ella/elle",
+    "heThey": "él/elle",
+    "any": "Cualquier pronombre",
+    "none": "Prefiero no decirlo",
+    "own": "Escribir los míos…",
+    "ownLabel": "Tus pronombres",
+    "ownPlaceholder": "p. ej., ze/zir"
   }
 }

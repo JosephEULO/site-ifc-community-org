@@ -20,15 +20,6 @@
     "light": { "label": "Light", "hint": "Off-white with darker gold" },
     "system": { "label": "Match my device", "hint": "Follows your device setting" }
   },
-  "Layouts": {
-    "studio": { "label": "Studio", "hint": "Charcoal and gold, photo headers, the new top bar" },
-    "calm": { "label": "Calm", "hint": "Grouped menu, fewer lines, a lighter Home page" },
-    "classic": { "label": "Classic", "hint": "Every menu item listed, framed cards, the big Home banner" }
-  },
-  "LayoutPicker": {
-    "legend": "Layout",
-    "default": "Default"
-  },
   "AccentPicker": {
     "legend": "Accent color",
     "hint": "Changes buttons, links and highlights for you only. The logo and role colors stay the same.",
