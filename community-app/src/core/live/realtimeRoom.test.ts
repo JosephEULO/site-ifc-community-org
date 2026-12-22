@@ -21,7 +21,7 @@ class FakePeer extends EventTarget {
 const fakeTrack = (kind: string) => ({ kind, enabled: true, stopped: false, stop() { this.stopped = true; } });
 const fakeStream = () => {
   const tracks = [fakeTrack('audio'), fakeTrack('video')];
-  return { getTracks: () => tracks, getAudioTracks: () => tracks.filter((t) => t.kind === 'audio') } as unknown as MediaStream;
+  return { getTracks: () => tracks, getAudioTracks: () => tracks.filter((t) => t.kind === 'audio'), getVideoTracks: () => tracks.filter((t) => t.kind === 'video') } as unknown as MediaStream;
 };
 
 function setup(answers: (body: Record<string, unknown>) => { status: number; body: Record<string, unknown> }) {
@@ -105,8 +105,55 @@ describe('RealtimeRoom', () => {
     const pub = calls.find((c) => c.action === 'publish')!;
     expect(pub.tracks).toEqual([{ mid: '0', trackName: 'audio' }, { mid: '1', trackName: 'video' }]);
     expect((pub.offer as { type: string }).type).toBe('offer');
-    await room.setCamera(false);
-    expect(room.localStream()!.getTracks().every((t) => !t.enabled)).toBe(true);
+  });
+
+  describe('the camera and the microphone are apart (both faults were live since MSG-001)', () => {
+    const ok = (b: Record<string, unknown>) => (b.action === 'publish' ? { status: 200, body: { sessionDescription: { type: 'answer', sdp: 'v=0 a' } } } : { status: 200, body: { peers: [] } });
+    const sent = (room: RealtimeRoom) => ({ sound: room.localStream()!.getAudioTracks()[0]!.enabled, picture: room.localStream()!.getVideoTracks()[0]!.enabled });
+
+    it('camera off: still heard', async () => {
+      const { room } = setup(ok);
+      await room.join(); await room.setCamera(true); await room.setCamera(false);
+      expect(sent(room)).toEqual({ sound: true, picture: false });
+    });
+    it('mute, camera off, camera on: still muted', async () => {
+      const { room } = setup(ok);
+      await room.join(); await room.setCamera(true);
+      room.setMicrophone(false); await room.setCamera(false); await room.setCamera(true);
+      expect(sent(room)).toEqual({ sound: false, picture: true });
+      room.setMicrophone(true);
+      expect(sent(room)).toEqual({ sound: true, picture: true });
+    });
+    it('muted before anything is shared: muted from the first moment', async () => {
+      const { room } = setup(ok);
+      await room.join(); room.setMicrophone(false); await room.setCamera(true);
+      expect(sent(room)).toEqual({ sound: false, picture: true });
+    });
+    it('camera switched off and on again while the first sharing is still on its way: shared once, as last chosen', async () => {
+      const { room, calls } = setup(ok);
+      await room.join();
+      const first = room.setCamera(true);
+      room.setMicrophone(false); await room.setCamera(false); const again = room.setCamera(true); await room.setCamera(false);
+      await first; await again;
+      expect(calls.filter((c) => c.action === 'publish')).toHaveLength(1);
+      expect(sent(room)).toEqual({ sound: false, picture: false });
+    });
+    it('a sharing that fails, or a call left while the browser asks, leaves no camera or microphone running', async () => {
+      const failed = setup((b) => (b.action === 'publish' ? { status: 500, body: {} } : { status: 200, body: { peers: [] } }));
+      const stream = fakeStream();
+      const room = new RealtimeRoom('m1', { call: async (b) => (b.action === 'publish' ? { status: 500, body: {} } : { status: 200, body: { peers: [] } }), createPeer: () => new FakePeer() as unknown as RTCPeerConnection, getMedia: async () => stream }, { onPeers: failed.peers, onStopped: failed.stopped });
+      await room.join();
+      await expect(room.setCamera(true)).rejects.toThrow();
+      const stopped = (x: MediaStream) => x.getTracks().every((t) => (t as unknown as { stopped: boolean }).stopped);
+      expect(stopped(stream)).toBe(true);
+      await room.leave();
+      const late = fakeStream(); let allow: (s: MediaStream) => void = () => undefined;
+      const other = new RealtimeRoom('m1', { call: async (b) => ok(b), createPeer: () => new FakePeer() as unknown as RTCPeerConnection, getMedia: () => new Promise((r) => { allow = r; }) }, { onPeers: failed.peers, onStopped: failed.stopped });
+      await other.join();
+      const asking = other.setCamera(true).catch(() => undefined);
+      await other.leave(); allow(late); await asking;
+      expect(stopped(late)).toBe(true);
+    });
   });
 
   it('stops at the monthly cap and closes everything', async () => {

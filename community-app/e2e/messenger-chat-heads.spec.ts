@@ -275,6 +275,17 @@ test('a voice call window stays where it is: no move handle (MSG-004)', async ({
   await drag(page, { x: start.x + 60, y: start.y + 40 }, { x: start.x + 60, y: start.y - 60 });
   await settled(page);
   expect(await call.boundingBox()).toEqual(start);
+  // Sideways on a phone, and in a short browser window, the whole window and its buttons stay on screen.
+  for (const [width, height] of [[844, 390], [568, 320], [1024, 480]] as const) {
+    await page.setViewportSize({ width, height });
+    await settled(page);
+    const box = (await call.boundingBox())!;
+    expect(box.y, `${width}x${height}`).toBeGreaterThanOrEqual(0);
+    expect(box.y + box.height).toBeLessThanOrEqual(height);
+    for (const name of ['Mute', 'Hang up']) await expect(call.getByRole('button', { name })).toBeInViewport({ ratio: 1 });
+    await expect(call.getByText('Theo Marsh')).toBeInViewport({ ratio: 1 });
+    if (process.env.SHOTS && height === 390) await page.screenshot({ path: `${process.env.SHOTS}-voice-sideways.png` });
+  }
 });
 
 /** Counts what the real browser plays: every sound started and not yet stopped, in this tab. */

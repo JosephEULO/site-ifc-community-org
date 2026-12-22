@@ -193,6 +193,8 @@ function CallWindow() {
   const isVideo = call.kind === 'video';
   const [camera, setCamera] = useState(isVideo);
   const [mic, setMic] = useState(true);
+  // The same two choices for the call's connection, which is made after they answer and again if it has to reconnect.
+  const chosen = useRef({ mic: true, camera: isVideo });
   const [note, setNote] = useState('');
   const [local, setLocal] = useState<MediaStream | null>(null);
   const [remote, setRemote] = useState<MediaStream | null>(null);
@@ -237,14 +239,14 @@ function CallWindow() {
   useEffect(() => {
     if (!callMediaReady || call.status !== 'accepted') return;
     const room = new RealtimeRoom(call.id, {
-      call: callRoomCall, heartbeatMs: 3_000,
+      call: callRoomCall, heartbeatMs: 3_000, ...chosen.current,
       getMedia: (c) => navigator.mediaDevices.getUserMedia({ audio: c.audio ?? true, video: isVideo ? { ...(typeof c.video === 'object' ? c.video : {}), ...cameraShape() } : false }),
     }, {
       onPeers: (streams) => setRemote(streams.get(call.other.id) ?? null),
       onStopped: (reason) => setNote(reason),
     });
     roomRef.current = room;
-    void room.join().then(() => room.setCamera(true)).then(() => setLocal(room.localStream())).catch(() => setNote(t('Calls.mediaFailed')));
+    void room.join().then(() => room.share()).then(() => setLocal(room.localStream())).catch(() => setNote(t('Calls.mediaFailed')));
     return () => { roomRef.current = null; void room.leave(); };
   }, [call.id, call.status, call.other.id, isVideo, t]);
 
@@ -270,12 +272,15 @@ function CallWindow() {
     if (!isVideo) { setNote(t('Calls.voiceOnly')); return; }
     const next = !camera;
     setCamera(next);
+    chosen.current.camera = next;
+    // Only the picture: the microphone has its own button.
     local?.getVideoTracks().forEach((x) => { x.enabled = next; });
     if (roomRef.current) void roomRef.current.setCamera(next).catch(() => undefined);
   };
   const toggleMic = () => {
     const next = !mic;
     setMic(next);
+    chosen.current.mic = next;
     roomRef.current?.setMicrophone(next);
   };
 
@@ -291,7 +296,7 @@ function CallWindow() {
         // A video call opens in the middle of the screen (owner, Dec 22, 2026); a voice call stays out of the way at the bottom.
         isVideo
           ? VIDEO_WINDOW
-          : 'inset-x-0 bottom-0 h-[min(34rem,100dvh)] sm:inset-x-auto sm:bottom-5 sm:right-24 sm:h-[30rem] sm:w-[22rem] sm:rounded-2xl sm:border sm:border-line')}>
+          : 'inset-x-0 bottom-0 h-[min(34rem,100dvh)] sm:inset-x-auto sm:bottom-5 sm:right-24 sm:h-[min(30rem,calc(100dvh-2.5rem))] sm:w-[22rem] sm:rounded-2xl sm:border sm:border-line')}>
       {/* The top area moves the video window (MSG-004): drag it, or use the handle's arrow keys. It never scrolls the page. */}
       {isVideo && <div {...areaProps} data-testid="call-move-area" className="absolute inset-x-0 top-0 z-10 flex h-16 cursor-grab touch-none select-none justify-center active:cursor-grabbing">
         <button type="button" {...handleProps} aria-label={t('Calls.move')} aria-describedby="ifc-call-move-hint" title={t('Calls.moveHint')}

@@ -27,7 +27,8 @@ export const gathered = () => Promise.resolve();
 export class RealtimeRoom {
   constructor(id, deps, events) { this.events = events; this.local = null; this.gone = false; }
   async join() { const all = await Promise.all(people.map(async (p) => [p.id, await picture(p)])); if (!this.gone) this.events.onPeers(new Map(all), new Map(people.map((p) => [p.id, p.name]))); }
-  async setCamera(on) { this.local ??= await picture(mine); }
+  async setCamera() {}
+  async share() { this.local ??= await picture(mine); }
   setMicrophone() {} tell() {} localStream() { return this.local; } receivedStreams() { return people.length; }
   async leave() { this.gone = true; this.events.onPeers(new Map(), new Map()); }
 }`,
