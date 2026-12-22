@@ -2414,9 +2414,9 @@
       "find_collaborators": "Find collaborators",
       "cast_or_crew": "Cast or crew a project",
       "learn_and_grow": "Learn and grow",
-      "get_work_seen": "Get my work seen",
+      "get_work_seen": "Share my work",
       "find_paid_work": "Find paid work",
-      "come_to_events": "Come to events"
+      "come_to_events": "Attend events"
     },
     "signedUp": "Signed up {{date}}",
     "invitedOn_one": "Invited {{date}}",
@@ -2512,7 +2512,9 @@
       "link": "a link",
       "nothing": "Nothing reported for this email yet.",
       "note": "Opens can be counted automatically by Apple Mail; clicks are the reliable signal."
-    }
+    },
+    "social": "Social profile",
+    "whyOther": "Other: {{text}}"
   },
   "FrontSite": {
     "title": "Front site sections",
@@ -2731,7 +2733,23 @@
     "save": "Save changes",
     "saving": "Saving…",
     "cancel": "Cancel",
-    "edited": "Edited {{date}}"
+    "edited": "Edited {{date}}",
+    "whyOther": "Other (optional)",
+    "social": "Social profile",
+    "socialPlatform": "Platform",
+    "socialUrl": "Profile address",
+    "socialNone": "None",
+    "socialHint": "Both or neither. Use the full address, starting with https://.",
+    "platforms": {
+      "instagram": "Instagram",
+      "tiktok": "TikTok",
+      "youtube": "YouTube",
+      "vimeo": "Vimeo",
+      "linkedin": "LinkedIn",
+      "x": "X",
+      "facebook": "Facebook",
+      "other": "Other"
+    }
   },
   "InvitationCard": {
     "status": {

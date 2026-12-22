@@ -68,13 +68,44 @@
   },
   "Steps": {
     "progress": "Paso {{step}} de {{total}}",
-    "next": "Siguiente",
-    "back": "Atrás"
+    "back": "Atrás",
+    "continue": "Continuar",
+    "eyebrow": "Indie Film Collective",
+    "body1": "Nuestro código de conducta guía cómo nos tratamos en todas partes: en el set, en los eventos, en línea y en los mensajes privados.",
+    "body2": "El cine independiente funciona gracias a la confianza, la seguridad creativa y la generosidad. La gente da su tiempo, su talento y a menudo su propio dinero para crear algo juntos. La amabilidad no es solo cuestión de buenos modales; es lo que hace posibles las ideas audaces, convierte a los colaboradores en equipos de toda la vida y mantiene a los grandes cineastas en el oficio.",
+    "count": "{{step}} de {{total}}",
+    "readTime": "1 min de lectura",
+    "valuesTitleTop": "Lo que",
+    "valuesTitleBottom": "defendemos",
+    "dosTitleTop": "Qué hacer y",
+    "dosTitleBottom": "qué no",
+    "doTitle": "Sí",
+    "dontTitle": "No",
+    "do": {
+      "respect": "Respeta a todos, sea cual sea su función.",
+      "feedback": "Da comentarios amables y concretos sobre el trabajo.",
+      "credit": "Da crédito a todos los que contribuyeron.",
+      "writing": "Pon por escrito el pago, los créditos y los derechos sobre el material, y di desde el principio si el trabajo es pagado, diferido o voluntario.",
+      "safety": "Mantén los sets seguros, y preséntate o avisa con antelación."
+    },
+    "dont": {
+      "harass": "Acosar, amenazar, menospreciar o discriminar.",
+      "pressure": "Presionar a alguien para hacer trabajos inseguros o íntimos.",
+      "share": "Compartir trabajos o datos personales sin consentimiento.",
+      "promise": "Hacer falsas promesas sobre pago o créditos.",
+      "scams": "Publicar spam, estafas, cuentas falsas o castings que piden pagar."
+    },
+    "fullCode": "Leer el código completo",
+    "lookTitleTop": "Nos cuidamos",
+    "lookTitleBottom": "unos a otros.",
+    "lookBody": "Si ves que alguien recibe malos tratos, alza la voz o repórtalo en privado. Una persona real lee cada reporte, y nadie recibe nunca una sanción por reportar de buena fe.",
+    "agreeNote": "Todos los miembros deben aceptar el Kindness Code. Si no es para ti, no pasa nada. Te deseamos mucho éxito con tu trabajo.",
+    "versionNote": "Versión {{version}} · Si el Código cambia, te pediremos que aceptes la nueva versión.",
+    "agreeJoin": "Aceptar y unirme"
   },
   "Listen": {
     "listen": "Escuchar",
-    "pause": "Pausa",
-    "transcript": "Leer la transcripción (en inglés)"
+    "pause": "Pausa"
   },
   "Page": {
     "eyebrow": "Comunidad",

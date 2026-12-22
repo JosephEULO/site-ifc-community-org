@@ -66,7 +66,7 @@ export function KindnessGate({ onAgreed, updated = false }: { onAgreed?: () => v
         <div className="fixed inset-0 z-[95] flex items-start justify-center bg-black/80 px-2 py-3 backdrop-blur-[2px] sm:items-center sm:px-6 sm:py-6" onKeyDown={onKeyDown}>
           {split ? (
             <div ref={dialog} role="dialog" aria-modal="true" aria-label={t('names.conduct')} aria-describedby={introId}
-              className="kc-dialog max-h-full w-full max-w-[52rem] overflow-y-auto overscroll-contain rounded-2xl">
+              className="kc-dialog max-h-full w-full max-w-[57rem] overflow-y-auto overscroll-contain rounded-2xl">
               <KindnessSteps titleId={titleId} level={2} updated={updated} onAgreed={() => onAgreed?.()} />
             </div>
           ) : (

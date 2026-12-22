@@ -105,6 +105,39 @@ describe('Edit sign-up cards (signup_card_edit)', () => {
     expect(within(await cardOf('Nia Reyes')).getByText('nia.reyes@example.test')).toBeInTheDocument();
   });
 
+  it('KC-008: pronouns are a drop-down; the social profile (platform + https address) and the Other reason are edited and shown on the card', { timeout: 30000 }, async () => {
+    adminStore.replaceModules({ onboarding: true, signup_card_edit: true });
+    useSession.setState({ accountId: 'admin' });
+    const user = userEvent.setup();
+    renderAt('/admin?tab=members');
+    const s = await section();
+    await user.click(await within(s).findByRole('button', { name: 'Edit Nia Reyes’s card' }, W));
+    const form = await screen.findByRole('form', { name: 'Edit Nia Reyes’s card' }, W);
+    const pronouns = within(form).getByRole('combobox', { name: 'Pronouns (optional)' });
+    await user.selectOptions(pronouns, 'Let me type my own…');
+    await user.type(within(form).getByRole('textbox', { name: 'Your pronouns' }), 'ze/zir');
+    await user.selectOptions(within(form).getByLabelText('Platform'), 'vimeo');
+    await user.type(within(form).getByLabelText('Profile address'), 'http://vimeo.com/nia');
+    await user.type(within(form).getByLabelText('Other (optional)'), 'Meet other cinematographers');
+    // The new controls are labelled (axe), before any error list is on screen.
+    const results = await axe.run(form, { rules: { 'color-contrast': { enabled: false } } });
+    expect(results.violations.map((v) => v.id)).toEqual([]);
+    await user.click(within(form).getByRole('button', { name: 'Save changes' }));
+    expect(await within(form).findByRole('alert')).toHaveTextContent('Use a full https:// address.');
+    expect(within(form).getByLabelText('Profile address')).toHaveAttribute('aria-invalid', 'true');
+    await user.clear(within(form).getByLabelText('Profile address'));
+    await user.type(within(form).getByLabelText('Profile address'), 'https://vimeo.com/nia');
+    await user.click(within(form).getByRole('button', { name: 'Save changes' }));
+    await waitFor(() => expect(screen.queryByRole('form', { name: 'Edit Nia Reyes’s card' })).not.toBeInTheDocument(), W);
+    const card = await cardOf('Nia Reyes');
+    expect(await within(card).findByRole('link', { name: 'https://vimeo.com/nia' }, W)).toHaveAttribute('href', 'https://vimeo.com/nia');
+    expect(within(card).getByText(/^Vimeo:/)).toBeInTheDocument();
+    expect(within(card).getByTestId('why-other')).toHaveTextContent('Other: Meet other cinematographers');
+    const saved = ((await listOnboardingSignups(boss)) ?? []).find((c) => c.firstName === 'Nia')!;
+    expect(saved.pronouns).toBe('ze/zir');
+    expect(editStart(saved)).toMatchObject({ socialPlatform: 'vimeo', socialUrl: 'https://vimeo.com/nia', whyOther: 'Meet other cinematographers', pronouns: 'ze/zir' });
+  });
+
   it('the form’s own rules: role order and duplicates, and only a JPEG of at most 300 KB', () => {
     expect(roleProblem(['', '', ''])).toBe('needPrimary');
     expect(roleProblem(['a', '', 'b'])).toBe('roleOrder');
