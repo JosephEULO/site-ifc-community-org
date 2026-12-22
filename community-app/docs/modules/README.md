@@ -47,7 +47,21 @@ Emerging, `filmmaker` is Creator). Each module's level is set in Admin › Modul
 | Collective+ Talent | $19.99 |
 | Collective+ Creator | $29.99 |
 | Collective+ Talent & Creator | $39.99 (a bundle: Talent plus Creator would be $49.98) |
-| Studio | $49.99 |
+| Studio | $49.99 (not available yet) |
+
+**Choose a path (PLUS-002, owner, Dec 22, 2026).** Settings › Membership lists the paths under "Choose a path".
+- **Collective+ Talent & Creator** is now a path a member can pay for, at $39.99, while `collective_plus` is on (no
+  new switch). It is a plan, not a stored level: `tier_plans.tier` and the new `subscriptions.plan` hold
+  `talent_creator`, and the subscription's level (`subscriptions.tier`, then `profiles.tier`) is `filmmaker` (Creator).
+  Talent is added to it while the subscription gives access and no hand-set level is in force
+  (`collectivePlus.js` `planExtras`). With `collective_plus` off the card is hidden and checkout refuses it; on the
+  ladder Creator already includes Talent. Migration `0094_plus_paths_pricing.sql`.
+- **Studio is not available yet.** Its card says "Coming soon" with no pay button, checkout refuses it
+  (`billing.js` `NOT_AVAILABLE_PLANS`, and the preview), and the demo billing portal no longer offers it. Members who
+  already have Studio keep it: the Super Admin can still set it by hand, and an existing Studio subscription still renews.
+- **Stripe:** nothing is created by the code. The owner creates a monthly $39.99 USD price for Collective+ Talent &
+  Creator and pastes its `price_...` id in Admin › Billing; in the Stripe customer portal, plan switching should offer
+  the same paths (no Studio; Talent & Creator added).
 
 The owner decided two more rules (Dec 19, 2026, "Yes, this plan"). **Neither is built yet**: `plus_dual_checkout` will
 build them, together with checkout.
@@ -55,9 +69,10 @@ build them, together with checkout.
   defined** (a date, a member count or an invite wave) and needs the owner's decision before checkout is built.
 - **Annual billing gives 2 months free**, i.e. 10 times the monthly price for 12 months.
 
-Nothing is charged anywhere until billing is switched on. Prices are only shown: on the Member levels card and the
-Membership settings page (src/core/membership/tiers.ts, with `TALENT_CREATOR_DOLLARS`), and in the stored plans
-(cloudflare/data/src/modules/billing.js `START_PLANS`; Talent & Creator has no plan row until checkout exists).
+Nothing is charged anywhere until billing is switched on (Stripe keys and each plan's Stripe price). The prices are on
+the Member levels card and the Membership settings page (src/core/membership/tiers.ts, with `TALENT_CREATOR_DOLLARS`),
+and in the stored plans (cloudflare/data/src/modules/billing.js `START_PLANS`, which includes `talent_creator` since
+PLUS-002).
 
 ## Building a new module with the kit (KIT-001, Dec 18, 2026)
 

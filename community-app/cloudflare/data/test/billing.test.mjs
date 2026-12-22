@@ -83,7 +83,8 @@ test('off by default, as on Supabase: no keys means not connected, no Stripe cal
   assert.deepEqual((await get(off, ana, `/billing/summary?member=${ben.id}`)).body.errors, ['Member not found.']);
   assert.deepEqual((await get(off, null, '/billing/plans')).body, [
     { tier: 'storyteller', price_cents: 999, trial_days: 0, stripe_price_id: null }, { tier: 'talent', price_cents: 1999, trial_days: 0, stripe_price_id: null },
-    { tier: 'filmmaker', price_cents: 2999, trial_days: 0, stripe_price_id: null }, { tier: 'studio', price_cents: 4999, trial_days: 0, stripe_price_id: null },
+    { tier: 'filmmaker', price_cents: 2999, trial_days: 0, stripe_price_id: null }, { tier: 'talent_creator', price_cents: 3999, trial_days: 0, stripe_price_id: null },
+    { tier: 'studio', price_cents: 4999, trial_days: 0, stripe_price_id: null },
   ], 'Supabase’s starting plans while D1 has no rows');
   const plan = await post(off, ana, '/billing/checkout-plan', { tier: 'talent' });
   assert.deepEqual(plan.body, { tier: 'talent', priceCents: 1999, trialDays: 0, stripePriceId: null, stripeCustomerId: null, profileId: ana.id, codeId: null, promotionCodeId: null, code: null, ready: false });

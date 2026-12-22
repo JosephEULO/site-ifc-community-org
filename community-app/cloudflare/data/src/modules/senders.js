@@ -280,7 +280,7 @@ function emailLang(lang) {
 const en = {
   locale: 'en-US',
   hi: (name) => `Hi ${name || 'there'},`,
-  tierNames: { storyteller: 'Collective+ Emerging', talent: 'Collective+ Talent', filmmaker: 'Collective+ Creator', studio: 'Studio' },
+  tierNames: { storyteller: 'Collective+ Emerging', talent: 'Collective+ Talent', filmmaker: 'Collective+ Creator', talent_creator: 'Collective+ Talent & Creator', studio: 'Studio' },
   membershipWord: 'membership',
   signOff: 'Joseph Eulo\nIndie Film Lab',
   footer: 'You’re getting this because you applied to Indie Film Lab. Emails about your application are always sent; they can’t be switched off.',
@@ -396,7 +396,7 @@ const en = {
 const es = {
   locale: 'es',
   hi: (name) => (name ? `Hola, ${name}:` : 'Hola:'),
-  tierNames: { storyteller: 'Collective+ Emerging', talent: 'Collective+ Talent', filmmaker: 'Collective+ Creator', studio: 'Studio' },
+  tierNames: { storyteller: 'Collective+ Emerging', talent: 'Collective+ Talent', filmmaker: 'Collective+ Creator', talent_creator: 'Collective+ Talent & Creator', studio: 'Studio' },
   membershipWord: 'membresía',
   signOff: 'Joseph Eulo\nIndie Film Lab',
   footer: 'Recibes este correo porque solicitaste unirte a Indie Film Lab. Los correos sobre tu solicitud siempre se envían; no se pueden desactivar.',
@@ -512,7 +512,7 @@ const es = {
 const fr = {
   locale: 'fr-FR',
   hi: (name) => (name ? `Bonjour ${name},` : 'Bonjour,'),
-  tierNames: { storyteller: 'Collective+ Emerging', talent: 'Collective+ Talent', filmmaker: 'Collective+ Creator', studio: 'Studio' },
+  tierNames: { storyteller: 'Collective+ Emerging', talent: 'Collective+ Talent', filmmaker: 'Collective+ Creator', talent_creator: 'Collective+ Talent & Creator', studio: 'Studio' },
   membershipWord: 'abonnement',
   signOff: 'Joseph Eulo\nIndie Film Lab',
   footer: 'Vous recevez ce message parce que vous avez postulé à Indie Film Lab. Les e-mails concernant votre candidature sont toujours envoyés ; ils ne peuvent pas être désactivés.',
@@ -628,7 +628,7 @@ const fr = {
 const pt = {
   locale: 'pt-BR',
   hi: (name) => (name ? `Olá, ${name},` : 'Olá,'),
-  tierNames: { storyteller: 'Collective+ Emerging', talent: 'Collective+ Talent', filmmaker: 'Collective+ Creator', studio: 'Studio' },
+  tierNames: { storyteller: 'Collective+ Emerging', talent: 'Collective+ Talent', filmmaker: 'Collective+ Creator', talent_creator: 'Collective+ Talent & Creator', studio: 'Studio' },
   membershipWord: 'assinatura',
   signOff: 'Joseph Eulo\nIndie Film Lab',
   footer: 'Você está recebendo este e-mail porque se candidatou ao Indie Film Lab. Os e-mails sobre a sua candidatura são sempre enviados; não é possível desativá-los.',

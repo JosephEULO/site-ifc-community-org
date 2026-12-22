@@ -10,7 +10,7 @@ import { useViewer } from '../auth/useViewer';
 import { adminStore } from '../api/adminStore';
 import { isSuperAdmin } from '../permissions';
 import { viewAsTierFor } from '../viewAs';
-import { tierFor } from './tiers';
+import { extrasFor, tierFor } from './tiers';
 import type { LevelId, LevelRule } from '../modules/kitTypes';
 
 export type LevelAccess = 'full' | 'view' | 'locked';
@@ -44,13 +44,14 @@ export function levelAccess(rule: LevelRule, held: readonly LevelId[], plusOn: b
 
 /**
  * The viewer's access under a rule. The Super Admin has full use, except while viewing the site as a level; visitors
- * count as Community. The app doesn't know a member's Collective+ extras, so it reads their main level only: the data
- * service still lets a member with an extra in (and the screen then shows what it returns).
+ * count as Community. The app knows the Talent a paid Talent & Creator path adds (extrasFor, in the preview), not the
+ * extras a Super Admin gives: the data service still lets a member with an extra in (and the screen then shows what it
+ * returns).
  */
 export function useLevel(rule: LevelRule): LevelAccess {
   const { viewer } = useViewer();
   const id = viewer.member?.id ?? null;
   if (isSuperAdmin(viewer) && !viewAsTierFor(id)) return 'full';
   const tier = id ? tierFor(id).id : 'community';
-  return levelAccess(rule, [tier], adminStore.isModuleOn('collective_plus'));
+  return levelAccess(rule, id ? [tier, ...extrasFor(id)] : [tier], adminStore.isModuleOn('collective_plus'));
 }

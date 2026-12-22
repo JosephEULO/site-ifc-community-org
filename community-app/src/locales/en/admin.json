@@ -2687,8 +2687,9 @@
     "modulesAdded": "Modules open at this level beyond Community: {{list}}.",
     "none": "none yet",
     "offModule": "{{name}} (switched off)",
-    "talentCreatorOn": "One account and one profile: a member's level plus a {{talent}} or {{creator}} extra, given only by a Super Admin.",
+    "talentCreatorOn": "One account and one profile: level Collective+ Creator with Talent added. Members can choose it as a path in Settings, Membership, or a Super Admin gives a member's level plus a {{talent}} or {{creator}} extra.",
     "talentCreatorOff": "Offered while Collective+ levels is on.",
+    "studioSoon": "Not available to members yet: no one can choose or pay for it. Members who already have it keep it.",
     "howToChange": "To change who can use a module, open it below and choose its level in “Who can use it”."
   },
   "CardEdit": {

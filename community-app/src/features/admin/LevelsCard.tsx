@@ -13,7 +13,8 @@ import { MEMBER_SCORE_NAME } from '@/core/memberScore';
 /**
  * Member levels (PLUS-001): each level, what it unlocks, and which modules it opens with the rules saved below. The owner
  * sets a module's level in its "Who can use it" box; this card reads those same rules, so it always matches them.
- * Looks only: no prices are charged here (checkout waits for the plus_dual_checkout switch).
+ * Looks only: nothing is charged here. Members choose and pay for a path in Settings › Membership (PLUS-002): Talent &
+ * Creator while collective_plus is on; Studio not yet.
  */
 export function LevelsCard({ plusOn }: { plusOn: boolean }) {
   const { t } = useT('admin');
@@ -61,7 +62,7 @@ export function LevelsCard({ plusOn }: { plusOn: boolean }) {
         {row('talent_creator', talentCreatorName(), talentCreatorPrice(), [], ['talent', 'filmmaker'],
           plusOn ? t('LevelsCard.talentCreatorOn', { talent: tier('talent').name, creator: tier('filmmaker').name })
             : t('LevelsCard.talentCreatorOff'))}
-        {levelRow(tier('studio'))}
+        {row('studio', tier('studio').name, tier('studio').price, tier('studio').unlocks, ['studio'], t('LevelsCard.studioSoon'))}
       </ul>
       <p className="mt-2 text-xs text-muted">{t('LevelsCard.howToChange')}</p>
     </Card>
