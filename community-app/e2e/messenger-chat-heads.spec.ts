@@ -5,6 +5,7 @@
  * an incoming call that rings with Accept and Decline.
  */
 import { expect, test, type Page } from '@playwright/test';
+import { fakeCallVideo } from './fakeCallVideo';
 
 if (process.env.SHOTS || process.env.SHOTS4) test.use({ deviceScaleFactor: 2 });
 const MOCK_KEY = 'ifc-demo-messenger-v1';
@@ -229,17 +230,141 @@ test('the call window moves: dragged by its top, never off screen, by keyboard, 
   centred(await box());
 });
 
-test('a voice window moves too, and stays on screen (MSG-004)', async ({ page }) => {
+test('the video call window is 16:9 on a computer and upright on phones and tablets, sideways too (MSG-004)', async ({ page }) => {
+  await signIn(page, ON);
+  await page.getByRole('navigation', { name: 'Recent chats' }).getByRole('button', { name: /^Open chat with Theo/ }).click();
+  await page.getByRole('region', { name: /^Chat with Theo/ }).getByRole('button', { name: /^Video call Theo/ }).click();
+  const call = page.getByRole('dialog', { name: /^Call with Theo/ });
+  await expect(call).toBeVisible();
+  const touch = isPhone(page);
+  const own = page.viewportSize()!;
+  const sizes = touch
+    // Touch emulation: the main input is a finger, so a tablet stays upright although it is as wide as a laptop.
+    ? [{ ...own, ratio: 22 / 34, name: 'upright' }, { width: 844, height: 390, ratio: 22 / 34, name: 'sideways' },
+      { width: 820, height: 1180, ratio: 22 / 34, name: 'tablet-upright' }, { width: 1180, height: 820, ratio: 22 / 34, name: 'tablet-sideways' }]
+    : [{ ...own, ratio: 16 / 9, name: '1280' }, { width: 1024, height: 640, ratio: 16 / 9, name: '1024' }, { width: 1024, height: 420, ratio: 16 / 9, name: 'short' }];
+  for (const s of sizes) {
+    await page.setViewportSize({ width: s.width, height: s.height });
+    await settled(page);
+    const b = (await call.boundingBox())!;
+    expect(Math.abs(b.width / b.height / s.ratio - 1)).toBeLessThanOrEqual(0.01);
+    expect(b.x).toBeGreaterThanOrEqual(0); expect(b.y).toBeGreaterThanOrEqual(0);
+    expect(b.x + b.width).toBeLessThanOrEqual(s.width); expect(b.y + b.height).toBeLessThanOrEqual(s.height);
+    if (s.name === '1280') expect(Math.round(b.width)).toBe(800);
+    if (['upright', 'tablet-upright', 'tablet-sideways'].includes(s.name)) expect([Math.round(b.width), Math.round(b.height)]).toEqual([352, 544]);
+    const mine = (await call.getByText('Your camera').locator('..').boundingBox())!;
+    if (touch) expect(mine.height).toBeGreaterThan(mine.width);
+    else expect(Math.abs(mine.width / mine.height / (16 / 9) - 1)).toBeLessThanOrEqual(0.03);
+    // Everything over the picture is inside the window and not on top of anything else.
+    const parts = [call.getByText('Theo Marsh'), call.getByText('Calling…'), call.getByRole('button', { name: 'Hang up' }), call.getByText('Calls are never recorded.')];
+    let below = b.y;
+    for (const part of parts) { const p = (await part.boundingBox())!; expect(p.y).toBeGreaterThanOrEqual(below - 1); below = p.y + p.height; }
+    expect(below).toBeLessThanOrEqual(b.y + b.height);
+    if (process.env.SHOTS4) await page.screenshot({ path: `${process.env.SHOTS4}-ratio-${touch ? 'phone' : 'computer'}-${s.name}.png` });
+  }
+});
+
+test('a voice call window stays where it is: no move handle (MSG-004)', async ({ page }) => {
   await signIn(page, ON);
   await page.getByRole('navigation', { name: 'Recent chats' }).getByRole('button', { name: /^Open chat with Theo/ }).click();
   await page.getByRole('region', { name: /^Chat with Theo/ }).getByRole('button', { name: /^Call Theo/ }).click();
   const call = page.getByRole('dialog', { name: /^Call with Theo/ });
   await expect(call).toBeVisible();
+  await expect(call.getByRole('button', { name: 'Move the call window' })).toHaveCount(0);
   const start = (await call.boundingBox())!;
   await drag(page, { x: start.x + 60, y: start.y + 40 }, { x: start.x + 60, y: start.y - 60 });
   await settled(page);
-  const b = (await call.boundingBox())!;
-  expect(Math.round(b.y - start.y)).toBe(-100);
-  expect(Math.round(b.x)).toBe(Math.round(start.x));
-  if (process.env.SHOTS4) await page.screenshot({ path: `${process.env.SHOTS4}-voice-${isPhone(page) ? 'phone' : 'computer'}.png` });
+  expect(await call.boundingBox()).toEqual(start);
 });
+
+/** Counts what the real browser plays: every sound started and not yet stopped, in this tab. */
+const spySound = (page: Page) => page.addInitScript(() => {
+  const w = window as unknown as { playing: number; started: number };
+  w.playing = 0; w.started = 0;
+  const { start, stop } = AudioBufferSourceNode.prototype;
+  AudioBufferSourceNode.prototype.start = function (...a: []) { w.playing++; w.started++; return start.apply(this, a); };
+  AudioBufferSourceNode.prototype.stop = function (...a: []) { w.playing--; return stop.apply(this, a); };
+});
+const playing = (page: Page) => page.evaluate(() => (window as unknown as { playing: number }).playing);
+
+test('an incoming call rings with sound; Silence stops the sound but not the call; Accept is quiet (MSG-004)', async ({ page }) => {
+  await spySound(page);
+  await signIn(page, ON, 'video');
+  await page.mouse.click(5, 5);
+  const ring = page.getByRole('alertdialog', { name: /^Theo Marsh is calling/ });
+  await expect(ring).toBeVisible({ timeout: 10_000 });
+  await expect.poll(() => playing(page)).toBe(1);
+  await expect.poll(() => page.title()).toBe('Theo Marsh is calling');
+  if (process.env.SHOTS4) await page.screenshot({ path: `${process.env.SHOTS4}-incoming-${isPhone(page) ? 'phone' : 'computer'}.png` });
+  await ring.getByRole('button', { name: 'Silence' }).click();
+  await expect(ring.getByText('Sound off. The call is still ringing.')).toBeVisible();
+  expect(await playing(page)).toBe(0);
+  expect((await stored(page)).calls[0]?.status).toBe('ringing');
+  await ring.getByRole('button', { name: 'Accept' }).click();
+  await expect(page.getByRole('dialog', { name: /^Call with Theo/ })).toBeVisible();
+  expect(await playing(page)).toBe(0);
+  await expect.poll(() => page.title()).not.toContain('is calling');
+});
+
+test('the caller hears a tone until hanging up (MSG-004)', async ({ page }) => {
+  await spySound(page);
+  await signIn(page, ON);
+  await page.getByRole('navigation', { name: 'Recent chats' }).getByRole('button', { name: /^Open chat with Theo/ }).click();
+  await page.getByRole('region', { name: /^Chat with Theo/ }).getByRole('button', { name: /^Call Theo/ }).click();
+  const call = page.getByRole('dialog', { name: /^Call with Theo/ });
+  await expect.poll(() => playing(page)).toBe(1);
+  await call.getByRole('button', { name: 'Hang up' }).click();
+  await expect.poll(() => playing(page)).toBe(0);
+});
+
+test('two tabs: only one rings, and answering in one quiets the other (MSG-004)', async ({ page, context }) => {
+  test.setTimeout(60_000);
+  const other = await context.newPage();
+  for (const p of [page, other]) { await spySound(p); await signIn(p, ON, 'voice'); await p.mouse.click(5, 5); }
+  const card = (p: Page) => p.getByRole('alertdialog', { name: /^Theo Marsh is calling/ });
+  for (const p of [page, other]) await expect(card(p)).toBeVisible({ timeout: 15_000 });
+  await page.waitForTimeout(1500);
+  expect((await playing(page)) + (await playing(other))).toBe(1);
+  await card(other).getByRole('button', { name: 'Accept' }).click();
+  await expect(card(page)).toHaveCount(0, { timeout: 2500 });
+  expect((await playing(page)) + (await playing(other))).toBe(0);
+});
+
+type Box = { x: number; y: number; width: number; height: number };
+const apart = (a: Box, b: Box) => a.x + a.width <= b.x + 0.5 || b.x + b.width <= a.x + 0.5 || a.y + a.height <= b.y + 0.5 || b.y + b.height <= a.y + 0.5;
+
+for (const tall of [false, true]) {
+  test(`a live video call: the slate logo and the ${tall ? 'whole upright picture' : 'picture filling the window'}, nothing covered (MSG-004)`, async ({ page }) => {
+    const touch = isPhone(page);
+    await fakeCallVideo(page, [{ id: 'm-theo', name: 'Theo Marsh', photo: 'person-marcus-reed', tall }], { photo: 'person-nia-thompson', tall: touch });
+    await signIn(page, ON, 'video');
+    await page.getByRole('alertdialog', { name: /^Theo Marsh is calling/ }).getByRole('button', { name: 'Accept' }).click({ timeout: 15_000 });
+    const call = page.getByRole('dialog', { name: /^Call with Theo/ });
+    const them = call.locator('video[aria-label^="Theo"]');
+    await expect(them).toBeVisible();
+    await expect(them).toHaveCSS('object-fit', tall && !touch ? 'contain' : 'cover');
+    const logo = call.getByTestId('call-logo');
+    await expect(logo).toHaveAttribute('aria-hidden', 'true');
+    const own = page.viewportSize()!;
+    const sizes = touch ? [{ ...own, name: 'upright' }, { width: 844, height: 390, name: 'sideways' }, { width: 320, height: 568, name: 'small' }]
+      : [{ ...own, name: '1280' }, { width: 1024, height: 640, name: '1024' }, { width: 500, height: 800, name: 'narrow' }];
+    for (const v of sizes) {
+      await page.setViewportSize({ width: v.width, height: v.height });
+      await settled(page);
+      if (process.env.SHOTS4) await page.screenshot({ path: `${process.env.SHOTS4}-live-${tall ? 'tall-' : ''}${touch ? 'phone' : 'computer'}-${v.name}.png` });
+      const w = (await call.boundingBox())!; const l = (await logo.boundingBox())!;
+      if (v.name === '1280') { expect(Math.round(l.width)).toBe(76); expect(Math.round(w.x + w.width - 1 - (l.x + l.width))).toBe(18); expect(Math.round(w.y + w.height - 1 - (l.y + l.height))).toBe(16); }
+      if (v.name === 'upright') { expect(Math.round(l.width)).toBe(58); expect(Math.round(l.x - w.x - 1)).toBe(14); expect(Math.round(l.y - w.y - 1)).toBe(12); }
+      // A very long name is cut short beside the logo and your own camera.
+      await call.locator('p[title]').evaluate((el) => { el.textContent = 'Bartholomew Featherstonehaugh Montgomery the Third'; });
+      const parts: Box[] = [l, (await call.locator('p[title]').boundingBox())!, (await call.locator('video[aria-label="Your camera"]').boundingBox())!, (await call.getByText('Calls are never recorded.').boundingBox())!];
+      for (const name of [/^Turn camera/, 'Mute', 'Hang up']) parts.push((await call.getByRole('button', { name }).boundingBox())!);
+      parts.forEach((a, i) => {
+        expect(a.x).toBeGreaterThanOrEqual(w.x - 0.5); expect(a.x + a.width).toBeLessThanOrEqual(w.x + w.width + 0.5); expect(a.y + a.height).toBeLessThanOrEqual(w.y + w.height + 0.5);
+        parts.slice(i + 1).forEach((b, j) => expect(i === 0 && j === 2 ? apart(a, { ...b, x: w.x + w.width / 2 - 65, width: 130 }) : apart(a, b), `${v.name}: ${i} and ${i + 1 + j}`).toBe(true));
+      });
+    }
+    // The logo takes no clicks and doesn't get in the way of moving the window.
+    expect(await logo.evaluate((el) => getComputedStyle(el).pointerEvents)).toBe('none');
+  });
+}

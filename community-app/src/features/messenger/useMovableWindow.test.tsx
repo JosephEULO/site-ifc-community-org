@@ -3,6 +3,7 @@ import { useRef } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MessengerCall } from '@/core/messenger';
 import { useCallStore } from './callStore';
+import { fitFor } from './CallVideo';
 import { HOME, keepOnScreen, useMovableWindow } from './useMovableWindow';
 
 const HOME_BOX = { left: 464, top: 178, width: 352, height: 544 };
@@ -22,7 +23,7 @@ const at = () => useCallStore.getState().moved;
 const pointer = (el: Element, type: 'pointerDown' | 'pointerMove' | 'pointerUp' | 'pointerCancel', x: number, y: number) =>
   fireEvent[type](el, { pointerId: 1, isPrimary: true, button: 0, clientX: x, clientY: y });
 
-describe('the movable call window (MSG-004)', () => {
+describe('the movable video call window (MSG-004)', () => {
   beforeEach(() => {
     screenSize = { width: 1280, height: 900 }; home = HOME_BOX;
     vi.spyOn(document.documentElement, 'clientWidth', 'get').mockImplementation(() => screenSize.width);
@@ -35,10 +36,8 @@ describe('the movable call window (MSG-004)', () => {
     expect(keepOnScreen({ x: 50, y: -20 }, HOME_BOX, screenSize)).toEqual({ x: 50, y: -20 });
     expect(keepOnScreen({ x: 5000, y: 5000 }, HOME_BOX, screenSize)).toEqual({ x: 1280 - 8 - 816, y: 900 - 8 - 722 });
     expect(keepOnScreen({ x: -5000, y: -5000 }, HOME_BOX, screenSize)).toEqual({ x: 8 - 464, y: 8 - 178 });
-    // A phone's voice window fills the width and sits flush at the bottom: only up is possible.
-    const voice = { left: 0, top: 300, width: 390, height: 544 };
-    expect(keepOnScreen({ x: 40, y: 40 }, voice, { width: 390, height: 844 })).toEqual(HOME);
-    expect(keepOnScreen({ x: -40, y: -400 }, voice, { width: 390, height: 844 })).toEqual({ x: 0, y: 8 - 300 });
+    const flush = { left: 0, top: 300, width: 390, height: 544 };
+    expect(keepOnScreen({ x: 40, y: 40 }, flush, { width: 390, height: 844 })).toEqual(HOME);
   });
 
   it('drags by the area or the handle, not by another button, and a small wobble is not a drag', () => {
@@ -78,6 +77,15 @@ describe('the movable call window (MSG-004)', () => {
     screenSize = { width: 844, height: 600 }; home = { left: 246, top: 28, width: 352, height: 544 };
     fireEvent(window, new Event('resize'));
     expect(at()).toEqual({ x: 844 - 8 - 598, y: 600 - 8 - 572 });
+  });
+
+  it('an upright phone\'s picture is shown whole on a wide window; every other picture fills its place', () => {
+    const wide = { width: 800, height: 450 }; const tall = { width: 366, height: 650 };
+    expect(fitFor({ width: 720, height: 1280 }, wide)).toBe('contain');
+    expect(fitFor({ width: 720, height: 1280 }, tall)).toBe('cover');
+    expect(fitFor({ width: 1280, height: 720 }, wide)).toBe('cover');
+    expect(fitFor({ width: 1280, height: 720 }, tall)).toBe('cover');
+    expect(fitFor({ width: 0, height: 0 }, wide)).toBe('cover');
   });
 
   it('is remembered for this call only: the next call opens where calls open', () => {

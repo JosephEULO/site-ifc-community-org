@@ -248,6 +248,8 @@
     "aMember": "Um membro",
     "notRecorded": "As chamadas nunca são gravadas.",
     "move": "Mover a janela da chamada",
-    "moveHint": "Arraste para mover a janela da chamada ou use as teclas de seta. Clique duas vezes, toque duas vezes ou pressione Enter para colocá-la de volta no lugar."
+    "moveHint": "Arraste para mover a janela da chamada ou use as teclas de seta. Clique duas vezes, toque duas vezes ou pressione Enter para colocá-la de volta no lugar.",
+    "silence": "Silenciar o toque",
+    "silenced": "Sem som. A chamada continua tocando."
   }
 }

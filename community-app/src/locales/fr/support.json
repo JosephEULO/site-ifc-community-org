@@ -248,6 +248,8 @@
     "aMember": "Un membre",
     "notRecorded": "Les appels ne sont jamais enregistrés.",
     "move": "Déplacer la fenêtre d’appel",
-    "moveHint": "Faites glisser pour déplacer la fenêtre d’appel, ou utilisez les touches fléchées. Double-cliquez, touchez deux fois ou appuyez sur Entrée pour la remettre en place."
+    "moveHint": "Faites glisser pour déplacer la fenêtre d’appel, ou utilisez les touches fléchées. Double-cliquez, touchez deux fois ou appuyez sur Entrée pour la remettre en place.",
+    "silence": "Couper la sonnerie",
+    "silenced": "Son coupé. L’appel sonne toujours."
   }
 }

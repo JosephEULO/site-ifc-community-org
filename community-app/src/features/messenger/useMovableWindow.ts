@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, type KeyboardEvent, type PointerEvent, type RefObject } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, type KeyboardEvent, type MouseEvent, type PointerEvent, type RefObject } from 'react';
 import { useCallStore } from './callStore';
 
 /**
- * Moving the call window (MSG-004, owner Dec 22, 2026: "allow the users to move the video call around the screen").
- * The window keeps its opening place in CSS (video centred, voice at the bottom) and is moved by an offset from there, so
- * "put it back" is an offset of nothing. The offset lives in callStore for the rest of the call; the next call starts at
+ * Moving the video call window (MSG-004, owner Dec 22, 2026: "allow the users to move the video call around the screen").
+ * The window keeps its opening place in CSS (the middle of the screen) and is moved by an offset from there, so
+ * "put it back" is an offset of nothing. A voice window doesn't move. The offset lives in callStore for the rest of the call; the next call starts at
  * nothing again. The window can never leave the screen, and is brought back in after a resize, a rotation or growing.
  */
 export interface Offset { x: number; y: number }
@@ -20,7 +20,7 @@ const DOUBLE_MS = 400;
 /** The offset nearest to the one asked for that keeps the window (opening at `home`) fully on a screen of this size. */
 export function keepOnScreen(want: Offset, home: Box, screen: { width: number; height: number }): Offset {
   const axis = (v: number, start: number, size: number, room: number) => {
-    // The opening place is always allowed, even flush with an edge (a phone's voice window at the bottom).
+    // The opening place is always allowed, even flush with an edge.
     const min = Math.min(MARGIN - start, 0);
     const max = Math.max(room - MARGIN - (start + size), 0);
     return Math.round(Math.min(Math.max(v, min), max)) + 0;
@@ -28,7 +28,7 @@ export function keepOnScreen(want: Offset, home: Box, screen: { width: number; h
   return { x: axis(want.x, home.left, home.width, screen.width), y: axis(want.y, home.top, home.height, screen.height) };
 }
 
-export function useMovableWindow(ref: RefObject<HTMLElement | null>) {
+export function useMovableWindow(ref: RefObject<HTMLElement | null>, movable = true) {
   const moved = useCallStore((s) => s.moved);
   const setMoved = useCallStore((s) => s.setMoved);
   const drag = useRef<{ id: number; x: number; y: number; from: Offset; moving: boolean } | null>(null);
@@ -36,13 +36,13 @@ export function useMovableWindow(ref: RefObject<HTMLElement | null>) {
 
   const moveTo = useCallback((want: Offset) => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || !movable) return;
     const at = useCallStore.getState().moved;
     const r = el.getBoundingClientRect();
     const home = { left: r.left - at.x, top: r.top - at.y, width: r.width, height: r.height };
     const next = keepOnScreen(want, home, { width: document.documentElement.clientWidth || window.innerWidth, height: window.innerHeight });
     if (next.x !== at.x || next.y !== at.y) setMoved(next);
-  }, [ref, setMoved]);
+  }, [ref, movable, setMoved]);
 
   // Still on screen after the browser or phone changes size, and after the window itself does.
   useLayoutEffect(() => { moveTo(useCallStore.getState().moved); }, [moveTo]);
@@ -66,9 +66,14 @@ export function useMovableWindow(ref: RefObject<HTMLElement | null>) {
   };
 
   return {
-    style: moved.x || moved.y ? { transform: `translate(${moved.x}px, ${moved.y}px)` } : undefined,
+    style: movable && (moved.x || moved.y) ? { transform: `translate(${moved.x}px, ${moved.y}px)` } : undefined,
     /** For the window's top area. Buttons in it keep working: only the area itself and the move handle start a drag. */
     areaProps: {
+      // Without this the browser starts dragging whatever picture or link lies under the window once it has moved away.
+      onMouseDown: (e: MouseEvent<HTMLElement>) => {
+        e.preventDefault();
+        (e.target as Element).closest<HTMLElement>('[data-move-handle]')?.focus();
+      },
       onPointerDown: (e: PointerEvent<HTMLElement>) => {
         if (!e.isPrimary || e.button !== 0 || drag.current) return;
         const button = (e.target as Element).closest('button, a, input');
