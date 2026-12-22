@@ -743,6 +743,10 @@
       "label": "Bulles de discussion et appels façon Messenger",
       "description": "Transforme les fenêtres de discussion ancrées en bulles façon Messenger. En haut de chaque fenêtre : la photo, le nom et la dernière activité de la personne, avec Appeler, Appel vidéo, Réduire et Fermer. Réduire replie la discussion en une bulle ronde avec la photo sur le bord droit ; un clic la rouvre là où elle en était. Fermer retire la fenêtre et sa bulle ; la conversation reste dans Messages. Les appels sonnent chez l’autre membre (Accepter ou Refuser) et utilisent le même service vidéo Cloudflare que les Réunions ; ils ne sont jamais enregistrés, et un membre bloqué ne peut pas appeler. Sur téléphone, même chose, une discussion à la fois. Nécessite la discussion ancrée sur ordinateur, la vidéo Cloudflare et la mise à jour de la base de données des bulles. Désactivé au départ."
     },
+    "messenger_group_calls": {
+      "label": "Appels de groupe",
+      "description": "Permet aux personnes en appel vocal ou vidéo d’y ajouter d’autres membres : un bouton Ajouter des personnes dans la fenêtre d’appel, une recherche de membres et l’appel d’une ou plusieurs personnes à la fois. Tout le monde s’entend et se voit, jusqu’au nombre de personnes fixé pour les Réunions (Admin, Direct), et les images comptent dans la même limite vidéo mensuelle. Seules les personnes en appel ou appelées peuvent le voir, et rien n’est enregistré. Nécessite les bulles de discussion et les appels. Désactivé au départ ; les appels restent alors à deux."
+    },
     "chat_photos": {
       "label": "Envoyer des photos dans les messages",
       "description": "Un bouton photo dans les fenêtres de chat ancré sur ordinateur. Les membres envoient des images (images seulement, jusqu’à 10 Mo), gardées en privé pour que seules les deux personnes de la conversation les voient. Nécessite le chat ancré sur ordinateur et la mise à jour de la base de données des photos du chat. Désactivé au départ."

@@ -743,6 +743,10 @@
       "label": "Burbujas de chat y llamadas tipo Messenger",
       "description": "Convierte las ventanas de chat acopladas en burbujas de chat al estilo Messenger. Arriba de cada ventana se ven la foto, el nombre y la última vez que la persona estuvo activa, con Llamar, Videollamada, Minimizar y Cerrar. Minimizar pliega el chat en una burbuja redonda con la foto en el borde derecho; un clic lo vuelve a abrir donde quedó. Cerrar quita la ventana y su burbuja; la conversación sigue en Mensajes. Las llamadas suenan en la pantalla del otro miembro (Aceptar o Rechazar) y usan el mismo servicio de video de Cloudflare que las Reuniones; nunca se graban y un miembro bloqueado no puede llamar. En el teléfono funciona igual, un chat a la vez. Necesita el chat acoplado en computadora, el video de Cloudflare y la actualización de la base de datos de las burbujas. Empieza apagado."
     },
+    "messenger_group_calls": {
+      "label": "Llamadas en grupo",
+      "description": "Permite que quienes están en una llamada de voz o video agreguen a más miembros: un botón Agregar personas en la ventana de la llamada, búsqueda de miembros y llamada a una o varias personas a la vez. Todos se oyen y se ven, hasta el número de personas definido para las Reuniones (Admin, En vivo), y las imágenes cuentan para el mismo límite mensual de video. Solo quienes están en la llamada o la están recibiendo pueden verla, y nada se graba. Necesita tener activadas las burbujas de chat y las llamadas. Empieza desactivado; mientras tanto, las llamadas son de dos personas."
+    },
     "chat_photos": {
       "label": "Enviar fotos en mensajes",
       "description": "Un botón de foto en las ventanas de chat acoplado en computadora. Los miembros envían imágenes (solo imágenes, hasta 10 MB), guardadas en privado para que solo las dos personas de la conversación las vean. Requiere el chat acoplado en computadora y la actualización de base de datos de fotos en el chat. Empieza apagado."
