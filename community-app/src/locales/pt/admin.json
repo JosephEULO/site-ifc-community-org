@@ -739,6 +739,10 @@
       "label": "Chat fixo no computador",
       "description": "No computador, as conversas recentes ficam numa coluna de bolhas com foto na borda direita, com não lidas, um +N para o resto, o botão da janela de chat e Nova mensagem. Um clique abre uma pequena janela de chat fixa embaixo; até três ficam abertas lado a lado, cada uma pode ser minimizada para a bolha ou fechada, e elas ficam no lugar enquanto os membros navegam. Cada janela mostra divisores de data, prévias de links, emojis e um botão de coração ao lado da caixa Aa. No celular fica a janela de chat com abas. Começa desligado."
     },
+    "messenger_chat_heads": {
+      "label": "Bolhas de conversa e chamadas estilo Messenger",
+      "description": "Transforma as janelas de conversa fixadas em bolhas de conversa estilo Messenger. No topo de cada janela aparecem a foto, o nome e quando a pessoa esteve ativa pela última vez, com Ligar, Videochamada, Minimizar e Fechar. Minimizar recolhe a conversa numa bolha redonda com a foto na borda direita; um clique a reabre onde parou. Fechar remove a janela e a bolha; a conversa continua em Mensagens. As chamadas tocam na tela do outro membro (Aceitar ou Recusar) e usam o mesmo serviço de vídeo da Cloudflare das Reuniões; nunca são gravadas, e um membro bloqueado não pode ligar. No celular funciona igual, uma conversa por vez. Precisa do chat fixado no computador, do vídeo da Cloudflare e da atualização do banco de dados das bolhas. Começa desligado."
+    },
     "chat_photos": {
       "label": "Enviar fotos nas mensagens",
       "description": "Um botão de foto nas janelas de chat fixo no computador. Os membros enviam imagens (só imagens, até 10 MB), guardadas em privado para que só as duas pessoas da conversa as vejam. Precisa do chat fixo no computador e da atualização do banco de dados de fotos no chat. Começa desligado."

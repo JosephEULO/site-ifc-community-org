@@ -1329,6 +1329,18 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": "messages"
     },
     {
+      "id": "messenger_chat_heads",
+      "label": "Messenger chat heads and calls",
+      "description": "Turns the docked chat windows into Messenger-style chat heads. The top of each window shows the person's photo, name and when they were last active, with Call, Video call, Minimise and Close. Minimise folds the chat into a round photo bubble on the right edge; a click reopens it where it was left. Close removes the window and its bubble; the conversation stays in Messages. Calls ring the other member (Accept or Decline) and use the same Cloudflare video service as Meetings; they are never recorded, and a blocked member can't call. Phones get the same, one chat at a time. Needs Docked chat on desktop, Cloudflare video and the chat heads database update. Starts off.",
+      "group": "everyday",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-MESSENGER-CHAT-HEADS",
+      "parent": "messages",
+      "gate": "messages"
+    },
+    {
       "id": "chat_photos",
       "label": "Send photos in messages",
       "description": "A photo button in docked desktop chat windows. Members send pictures (images only, up to 10 MB), stored privately so only the two people in the conversation can see them. Needs Docked chat on desktop and the chat photos database update. Starts off.",

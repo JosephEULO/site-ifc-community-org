@@ -57,7 +57,7 @@ async function guardModule(env, v, module) {
 const isActive = async (env, id) => Boolean(id && (await env.DB.prepare('select 1 from profiles where id = ?1 and deleted_at is null and trashed_at is null').bind(id).first()));
 
 /** private.blocked_between */
-const blockedBetween = async (env, a, b) => Boolean(await env.DB.prepare(
+export const blockedBetween = async (env, a, b) => Boolean(await env.DB.prepare(
   'select 1 from member_blocks where (blocker_id = ?1 and blocked_id = ?2) or (blocker_id = ?2 and blocked_id = ?1)').bind(a, b).first());
 
 /** private.connections_on: off unless its row says on. */
@@ -91,12 +91,12 @@ const isChatImagePath = (path, owner) => typeof path === 'string' && path.length
  * The staff_message_anyone switch (off unless its row says on): Super Admins and Moderators may message any member, past
  * that member's "Who can message me". Blocks and AI accounts still stop them.
  */
-const staffMessageAnyone = async (env, v) => canModerate(v)
+export const staffMessageAnyone = async (env, v) => canModerate(v)
   && ((await env.DB.prepare("select enabled from community_modules where id = 'staff_message_anyone'").first())?.enabled ?? 0) === 1
   && (await gateOpen(env, 'staff_message_anyone'));
 
 /** private.can_message: who may start or carry on a conversation with whom. staff: staffMessageAnyone for the sender. */
-async function canMessage(env, actor, target, staff = false) {
+export async function canMessage(env, actor, target, staff = false) {
   if (!actor || !target || actor === target) return false;
   if (!(await isActive(env, actor)) || !(await isActive(env, target))) return false;
   const t = await env.DB.prepare('select is_ai from profiles where id = ?1').bind(target).first();
