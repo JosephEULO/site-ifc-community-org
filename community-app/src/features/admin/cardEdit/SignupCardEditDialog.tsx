@@ -3,17 +3,19 @@ import { useId, useState, type FormEvent } from 'react';
 import { useViewer } from '@/core/auth/useViewer';
 import { COUNTRIES, countryName } from '@/core/location/countries';
 import {
-  editableRoles, editStart, photoProblem, roleProblem, updateOnboardingPhoto, updateOnboardingSignup, WHY_JOINING,
-  type OnboardingSignup, type SignupCardEdit, type WhyJoining,
+  editableRoles, editStart, photoProblem, roleProblem, SOCIAL_PLATFORMS, SOCIAL_URL_MAX, updateOnboardingPhoto, updateOnboardingSignup, WHY_JOINING, WHY_OTHER_MAX,
+  type OnboardingSignup, type SocialPlatform, type SignupCardEdit, type WhyJoining,
 } from '@/core/onboardingSignups';
 import { useT } from '@/core/i18n';
 import { Button } from '@/design-system';
 import { AdminDialog, Errors, inputClass, labelClass } from '../AdminDialog';
+import { PronounSelect } from '@/features/profiles/editor/PronounSelect';
 
 /** The server's field names (signupCardEdit.js) and the form's own. */
 const FIELD: Record<string, keyof SignupCardEdit | 'photo'> = {
   email: 'email', first_name: 'firstName', last_name: 'lastName', pronouns: 'pronouns', role: 'roles', country: 'country', state: 'state',
   city: 'city', place_label: 'placeLabel', work_link: 'workLink', why_joining: 'whyJoining', bio: 'bio', photo: 'photo',
+  social_platform: 'socialPlatform', social_url: 'socialUrl', why_other: 'whyOther',
 };
 const BIO_MAX = 160;
 type Photo = { kind: 'keep' } | { kind: 'remove' } | { kind: 'new'; base64: string; name: string };
@@ -94,7 +96,7 @@ export function SignupCardEditDialog({ card: c, onClose }: { card: OnboardingSig
             <input value={form.lastName} onChange={(e) => set('lastName', e.target.value)} maxLength={60} required autoComplete="off" className={inputClass} {...invalid('lastName')} />
           </label>
           <label className={labelClass}>{t('CardEdit.pronouns')}
-            <input value={form.pronouns} onChange={(e) => set('pronouns', e.target.value)} maxLength={40} autoComplete="off" className={inputClass} {...invalid('pronouns')} />
+            <PronounSelect id={`${id}-pronouns`} value={form.pronouns} onChange={(v) => set('pronouns', v)} selectClassName={inputClass} inputClassName={inputClass} invalid={Boolean(invalid('pronouns')['aria-invalid'])} />
           </label>
           <label className={labelClass}>{t('CardEdit.email')}
             <input type="email" value={form.email} onChange={(e) => set('email', e.target.value)} maxLength={254} required autoComplete="off" className={inputClass} aria-describedby={`${id}-email-hint`} {...invalid('email')} />
@@ -150,6 +152,28 @@ export function SignupCardEditDialog({ card: c, onClose }: { card: OnboardingSig
               </label>
             ))}
           </div>
+          {/* KC-008: the "Other (optional)" answer; an older card's own words are kept here. */}
+          <label className={`${labelClass} mt-3`}>{t('CardEdit.whyOther')}
+            <input value={form.whyOther} onChange={(e) => set('whyOther', e.target.value)} maxLength={WHY_OTHER_MAX} autoComplete="off" className={inputClass} {...invalid('whyOther')} />
+          </label>
+        </fieldset>
+
+        {/* KC-008: the card's social profile: a platform and its https address (both, or neither). */}
+        <fieldset className="flex flex-col gap-3">
+          <legend className="mb-2 font-display text-lg">{t('CardEdit.social')}</legend>
+          <div className="grid gap-4 sm:grid-cols-[minmax(0,12rem)_1fr]">
+            <label className={labelClass}>{t('CardEdit.socialPlatform')}
+              <select value={form.socialPlatform} onChange={(e) => set('socialPlatform', e.target.value as SocialPlatform | '')} className={inputClass} {...invalid('socialPlatform')}>
+                <option value="">{t('CardEdit.socialNone')}</option>
+                {SOCIAL_PLATFORMS.map((p) => <option key={p} value={p}>{t(`CardEdit.platforms.${p}`)}</option>)}
+              </select>
+            </label>
+            <label className={labelClass}>{t('CardEdit.socialUrl')}
+              <input type="url" inputMode="url" value={form.socialUrl} onChange={(e) => set('socialUrl', e.target.value)} maxLength={SOCIAL_URL_MAX} autoComplete="off"
+                placeholder="https://" /* i18n-ignore: a URL scheme, not wording */ className={inputClass} aria-describedby={`${id}-social-hint`} {...invalid('socialUrl')} />
+            </label>
+          </div>
+          <p id={`${id}-social-hint`} className="-mt-1 text-xs text-muted">{t('CardEdit.socialHint')}</p>
         </fieldset>
 
         <label className={labelClass}>{t('CardEdit.bio')}

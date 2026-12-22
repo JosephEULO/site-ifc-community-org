@@ -44,6 +44,7 @@ export function editStart(c: OnboardingSignup): SignupCardEdit {
     roles: [c.role === 'other' ? '' : roleIdFor(c.role), roleIdFor(second), roleIdFor(third)],
     country: countryCodeFor(c.country), state: c.state ?? '', city: c.city, placeLabel: c.edited?.placeLabel ?? '',
     workLink: c.workLink ?? '', whyJoining: [...c.whyJoining], bio: c.edited?.bio ?? c.bio ?? '',
+    socialPlatform: c.social?.platform ?? '', socialUrl: c.social?.url ?? '', whyOther: c.whyOther ?? '',
   };
 }
 

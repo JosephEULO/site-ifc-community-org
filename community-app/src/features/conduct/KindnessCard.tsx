@@ -40,7 +40,7 @@ export const KC_COLOURS = {
 export const TITLE_FONT: React.CSSProperties = { fontFamily: "'Fraunces', Georgia, 'Times New Roman', serif", fontSize: '37px', fontWeight: 650, lineHeight: 1.1 };
 
 /** The values' small gold line icons: a heart, two linked rings, scales, a speech bubble with a heart inside. */
-export function ValueIcon({ name }: { name: ValueKey }) {
+export function ValueIcon({ name, className = 'mt-0.5 size-5 shrink-0 text-[var(--kc-gold)]' }: { name: ValueKey; className?: string }) {
   const shape = {
     kindness: <path d="M12 19.5s-7-4.3-7-9.4A3.8 3.8 0 0 1 12 8a3.8 3.8 0 0 1 7 2.1c0 5.1-7 9.4-7 9.4z" />,
     collaboration: <><circle cx="9" cy="12" r="4.6" /><circle cx="15" cy="12" r="4.6" /></>,
@@ -48,7 +48,7 @@ export function ValueIcon({ name }: { name: ValueKey }) {
     honesty: <><path d="M4.5 5h15v11h-9l-4 3.5V16h-2z" /><path d="M12 13.3s-2.6-1.6-2.6-3.4a1.3 1.3 0 0 1 2.6-.6 1.3 1.3 0 0 1 2.6.6c0 1.8-2.6 3.4-2.6 3.4z" /></>,
   }[name];
   return (
-    <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 size-5 shrink-0 text-[var(--kc-gold)]">
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" className={className}>
       {shape}
     </svg>
   );
@@ -137,21 +137,21 @@ export function KindnessCard({ titleId, level = 2, children, onFullCode, updated
 }
 
 /** The agree box and button under the card. onAgreed runs once the agreement is saved. */
-export function KindnessAgreement({ onAgreed, boxRef, compact = false }: {
-  onAgreed: () => void;
-  boxRef?: React.RefObject<HTMLInputElement | null>;
-  /** Tighter spacing for the last of the four cards (KC-004), so it fits a phone screen; the same words and box. */
-  compact?: boolean;
-}) {
-  const { t } = useT('conduct');
+/**
+ * The agreement's state and its submit (KC-007): the tick, the "tick first" message, the save and its errors. Shared by
+ * KindnessAgreement (the single card) and the fourth of the four cards, which lays the same box out differently and puts
+ * Agree in its footer. Agree posts currentConduct().version, as before.
+ */
+export function useConductAgreement(onAgreed: () => void, boxRef?: React.RefObject<HTMLInputElement | null>) {
   const { viewer } = useViewer();
   const qc = useQueryClient();
-  const [ticked, setTicked] = useState(false);
+  const [ticked, setTickedState] = useState(false);
   const [missing, setMissing] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const ownBox = useRef<HTMLInputElement>(null);
   const box = boxRef ?? ownBox;
+  const setTicked = (on: boolean) => { setTickedState(on); if (on) setMissing(false); };
 
   async function agree(e: React.FormEvent) {
     e.preventDefault();
@@ -163,6 +163,17 @@ export function KindnessAgreement({ onAgreed, boxRef, compact = false }: {
     await qc.invalidateQueries({ queryKey: ['conduct-status'] });
     onAgreed();
   }
+  return { ticked, setTicked, missing, errors, busy, box, agree };
+}
+
+export function KindnessAgreement({ onAgreed, boxRef, compact = false }: {
+  onAgreed: () => void;
+  boxRef?: React.RefObject<HTMLInputElement | null>;
+  /** Tighter spacing (no longer used by the four cards since KC-007; kept for the option). */
+  compact?: boolean;
+}) {
+  const { t } = useT('conduct');
+  const { ticked, setTicked, missing, errors, busy, box, agree } = useConductAgreement(onAgreed, boxRef);
 
   return (
     <form onSubmit={agree} noValidate className={compact ? 'flex flex-col items-center gap-3 text-center' : 'flex flex-col items-center gap-4 text-center'}>
@@ -173,7 +184,7 @@ export function KindnessAgreement({ onAgreed, boxRef, compact = false }: {
           id="conduct-agree"
           type="checkbox"
           checked={ticked}
-          onChange={(e) => { setTicked(e.target.checked); if (e.target.checked) setMissing(false); }}
+          onChange={(e) => setTicked(e.target.checked)}
           aria-invalid={missing || undefined}
           aria-describedby="conduct-agree-error"
           className="mt-0.5 size-5 shrink-0 accent-[var(--kc-gold)]"

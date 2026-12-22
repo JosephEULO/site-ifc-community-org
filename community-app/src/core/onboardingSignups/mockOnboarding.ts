@@ -7,7 +7,7 @@ import type { WriteResult } from '../profile/schema';
 import type { Viewer } from '../types';
 import { getRole } from '../taxonomy';
 import { englishCountryName, isCountryCode } from '../location/countries';
-import { WHY_JOINING, type BulkInviteResult, type CardEditResult, type EmailBatchStep, type EmailPreview, type InvitePreview, type OnboardingSignup, type SentCopyView, type SeriesEmailEvents, type SignupCardEdit } from './types';
+import { SOCIAL_PLATFORMS, SOCIAL_URL_MAX, WHY_JOINING, WHY_OTHER_MAX, type SocialPlatform, type BulkInviteResult, type CardEditResult, type EmailBatchStep, type EmailPreview, type InvitePreview, type OnboardingSignup, type SentCopyView, type SeriesEmailEvents, type SignupCardEdit } from './types';
 import { builtInWording, wordingFields, editableEmail, fillWording, validateWording, type Wording, type WordingVersion, type WordingView } from './wording';
 
 const ago = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
@@ -149,6 +149,7 @@ export async function bulkInviteOnboarding(viewer: Viewer, ids: string[]): Promi
 }
 
 const URL_RE = /^https?:\/\/\S+$/i;
+const SOCIAL_URL_RE = /^https:\/\/[^\s/?#]+\.\S*$/i;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const chars = (v: string) => [...v].length;
 /** The data service's own words for a refused card edit (signupCardEdit.js), so the preview answers the same way. */
@@ -171,6 +172,13 @@ function editProblem(c: OnboardingSignup, e: SignupCardEdit): { error: string; f
   if (chars(e.pronouns.trim()) > 40) return { error: 'Pronouns can be at most 40 characters.', field: 'pronouns' };
   if (chars(e.bio.trim()) > 160) return { error: 'The bio can be at most 160 characters.', field: 'bio' };
   if (chars(e.placeLabel.trim()) > 200) return { error: 'The place can be at most 200 characters.', field: 'place_label' };
+  // KC-008: the social profile (both or neither; https only) and the Other reason.
+  const link = e.socialUrl.trim();
+  if (e.socialPlatform || link) {
+    if (!SOCIAL_PLATFORMS.includes(e.socialPlatform as SocialPlatform)) return { error: 'Check this field.', field: 'social_platform' };
+    if (link.length > SOCIAL_URL_MAX || !SOCIAL_URL_RE.test(link)) return { error: 'Use a full https:// address.', field: 'social_url' };
+  }
+  if (chars(e.whyOther.trim()) > WHY_OTHER_MAX) return { error: 'Check this field.', field: 'why_other' };
   if (email !== c.email && cards.some((x) => x.id !== c.id && x.email === email)) return { error: 'Another card already uses that email.', field: 'email', code: 'email_taken_card' };
   return null;
 }
@@ -188,7 +196,8 @@ export async function updateOnboardingSignup(viewer: Viewer, id: string, e: Sign
   if (email !== c.email) tokens.delete(id);
   Object.assign(c, { email, firstName: e.firstName.trim(), lastName: e.lastName.trim(), role: labels[0], country: englishCountryName(e.country),
     state: e.state.trim() || null, city: e.city.trim(), workLink: e.workLink.trim() || null, whyJoining: [...new Set(e.whyJoining)].sort(),
-    bio: e.bio.trim() || null, pronouns: e.pronouns.trim() || null });
+    bio: e.bio.trim() || null, pronouns: e.pronouns.trim() || null,
+    social: e.socialPlatform && e.socialUrl.trim() ? { platform: e.socialPlatform, url: e.socialUrl.trim() } : null, whyOther: e.whyOther.trim() || null });
   c.edited = { role2: labels[1] ?? null, role3: labels[2] ?? null, placeLabel: e.placeLabel.trim() || null, editedAt: new Date().toISOString(), bio: c.bio ?? null, pronouns: c.pronouns ?? null };
   return { ok: true, value: null };
 }

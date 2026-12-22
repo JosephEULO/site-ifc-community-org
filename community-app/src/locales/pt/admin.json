@@ -2418,9 +2418,9 @@
       "find_collaborators": "Encontrar colaboradores",
       "cast_or_crew": "Montar elenco ou equipe",
       "learn_and_grow": "Aprender e crescer",
-      "get_work_seen": "Mostrar meu trabalho",
+      "get_work_seen": "Compartilhar meu trabalho",
       "find_paid_work": "Encontrar trabalho pago",
-      "come_to_events": "Ir a eventos"
+      "come_to_events": "Participar de eventos"
     },
     "signedUp": "Cadastrou-se em {{date}}",
     "invitedOn_one": "Convidado em {{date}}",
@@ -2516,7 +2516,9 @@
       "link": "um link",
       "nothing": "Nada registrado para este e-mail ainda.",
       "note": "O Apple Mail pode contar aberturas automaticamente; os cliques são o sinal confiável."
-    }
+    },
+    "social": "Perfil social",
+    "whyOther": "Outro: {{text}}"
   },
   "FrontSite": {
     "title": "Seções do site público",
@@ -2735,7 +2737,23 @@
     "save": "Salvar mudanças",
     "saving": "Salvando…",
     "cancel": "Cancelar",
-    "edited": "Editado em {{date}}"
+    "edited": "Editado em {{date}}",
+    "whyOther": "Outro (opcional)",
+    "social": "Perfil social",
+    "socialPlatform": "Plataforma",
+    "socialUrl": "Endereço do perfil",
+    "socialNone": "Nenhum",
+    "socialHint": "Os dois ou nenhum. Use o endereço completo, começando com https://.",
+    "platforms": {
+      "instagram": "Instagram",
+      "tiktok": "TikTok",
+      "youtube": "YouTube",
+      "vimeo": "Vimeo",
+      "linkedin": "LinkedIn",
+      "x": "X",
+      "facebook": "Facebook",
+      "other": "Outra"
+    }
   },
   "InvitationCard": {
     "status": {

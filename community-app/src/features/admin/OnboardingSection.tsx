@@ -138,8 +138,12 @@ function SignupCard({ card: c }: { card: OnboardingSignup }) {
         <dt className="text-muted">{t(roles.length > 1 ? 'Onboarding.roles' : 'Onboarding.role')}</dt><dd className="break-words">{roles.join(' · ')}</dd>
         <dt className="text-muted">{t('Onboarding.place')}</dt><dd className="break-words">{place}</dd>
         {c.workLink && (<><dt className="text-muted">{t('Onboarding.work')}</dt><dd className="break-all"><a href={c.workLink} target="_blank" rel="noopener noreferrer nofollow" className="text-tungsten hover:underline">{c.workLink}</a></dd></>)}
-        {c.whyJoining.length > 0 && (<><dt className="text-muted">{t('Onboarding.why')}</dt>
-          <dd><ul className="flex flex-wrap gap-1.5">{c.whyJoining.map((w) => <li key={w} className="rounded-full border border-line bg-surface-2 px-2.5 py-0.5 text-xs">{t(`Onboarding.reasons.${w}`)}</li>)}</ul></dd></>)}
+        {c.social && (<><dt className="text-muted">{t('Onboarding.social')}</dt><dd className="break-all">
+          {t(`CardEdit.platforms.${c.social.platform}`)}: <a href={c.social.url} target="_blank" rel="noopener noreferrer nofollow" className="text-tungsten hover:underline">{c.social.url}</a></dd></>)}
+        {(c.whyJoining.length > 0 || c.whyOther) && (<><dt className="text-muted">{t('Onboarding.why')}</dt>
+          <dd><ul className="flex flex-wrap gap-1.5">{c.whyJoining.map((w) => <li key={w} className="rounded-full border border-line bg-surface-2 px-2.5 py-0.5 text-xs">{t(`Onboarding.reasons.${w}`)}</li>)}
+            {/* KC-008: the Other answer (an older card's own words are kept here too). */}
+            {c.whyOther && <li className="break-words rounded-full border border-line bg-surface-2 px-2.5 py-0.5 text-xs" data-testid="why-other">{t('Onboarding.whyOther', { text: c.whyOther })}</li>}</ul></dd></>)}
         {site !== undefined && (<>
           <dt className="text-muted">{t('Onboarding.agreement')}</dt><dd className="break-words"><Agreement site={site} /></dd>
           {site && (<><dt className="text-muted">{t('Onboarding.policies')}</dt><dd><Policies reads={site.policies} /></dd></>)}
