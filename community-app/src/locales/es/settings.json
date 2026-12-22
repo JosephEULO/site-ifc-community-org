@@ -20,15 +20,6 @@
     "light": { "label": "Claro", "hint": "Blanco roto con dorado más oscuro" },
     "system": { "label": "Igual que mi dispositivo", "hint": "Sigue la configuración de tu dispositivo" }
   },
-  "Layouts": {
-    "studio": { "label": "Studio", "hint": "Carbón y dorado, cabeceras con foto, la nueva barra superior" },
-    "calm": { "label": "Calma", "hint": "Menú agrupado, menos líneas, una página de inicio más ligera" },
-    "classic": { "label": "Clásico", "hint": "Todos los elementos del menú a la vista, tarjetas con marco, el gran banner de inicio" }
-  },
-  "LayoutPicker": {
-    "legend": "Diseño",
-    "default": "Predeterminado"
-  },
   "AccentPicker": {
     "legend": "Color de acento",
     "hint": "Cambia los botones, enlaces y resaltados solo para ti. El logotipo y los colores de rol no cambian.",

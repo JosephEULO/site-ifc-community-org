@@ -20,15 +20,6 @@
     "light": { "label": "Clair", "hint": "Blanc cassé avec un or plus foncé" },
     "system": { "label": "Comme mon appareil", "hint": "Suit le réglage de votre appareil" }
   },
-  "Layouts": {
-    "studio": { "label": "Studio", "hint": "Anthracite et or, en-têtes photo, la nouvelle barre du haut" },
-    "calm": { "label": "Calme", "hint": "Menu regroupé, moins de lignes, une page d’accueil plus légère" },
-    "classic": { "label": "Classique", "hint": "Tous les éléments du menu affichés, cartes encadrées, la grande bannière d’accueil" }
-  },
-  "LayoutPicker": {
-    "legend": "Mise en page",
-    "default": "Par défaut"
-  },
   "AccentPicker": {
     "legend": "Couleur d’accent",
     "hint": "Change les boutons, les liens et les surlignages pour vous seul. Le logo et les couleurs de rôle restent les mêmes.",
