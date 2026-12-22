@@ -47,7 +47,11 @@
     "bannerHint": "Solo para mirar: los cambios están desactivados.",
     "exit": "Salir",
     "exitLabel": "Salir de Ver como",
-    "region": "Ver como"
+    "region": "Ver como",
+    "rolesLabel": "Roles",
+    "role_moderator": "Moderador",
+    "role_sponsor": "Patrocinador",
+    "role_space_admin": "Admin. del Espacio"
   },
   "Maintenance": {
     "banner": "Volvemos pronto",

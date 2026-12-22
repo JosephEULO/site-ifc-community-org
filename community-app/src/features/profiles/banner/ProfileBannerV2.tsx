@@ -160,6 +160,13 @@ export function ProfileBannerV2({ member, isOwner, actions, compactActions, menu
           )}
           {/* On a phone the page's staff links (Edit, Admin) live here instead of the button row. */}
           {phone && menuLinks.map((l) => <MenuItem key={l.to} asChild><Link to={l.to}>{l.label}</Link></MenuItem>)}
+          {/* SA-001: the Super Admin adjusts any member's banner and picture (the server logs it). */}
+          {!isOwner && superAdmin && (
+            <>
+              <MenuItem onSelect={() => startAdjust('banner')}>{t('BannerV2.adjustBanner')}</MenuItem>
+              <MenuItem onSelect={() => startAdjust('picture')}>{t('BannerV2.adjustPicture')}</MenuItem>
+            </>
+          )}
           <MenuItem onSelect={() => void share()}>{t('BannerV2.share')}</MenuItem>
           <MenuItem onSelect={() => void copyLink()}>{t('BannerV2.copyLink')}</MenuItem>
           {isOwner && <MenuItem onSelect={() => setOpen('choose')}>{t('BannerV2.chooseFeatured')}</MenuItem>}

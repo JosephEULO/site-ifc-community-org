@@ -20,7 +20,7 @@ import { useT } from '@/core/i18n';
 import { tierName } from '@/core/membership/tiers';
 import { isRealSuperAdmin } from '@/core/permissions';
 import { Icon } from '@/design-system';
-import { isViewAsTier, stopViewAs, useViewAsStore, VIEW_AS_TIERS, type ViewAsTier } from '@/core/viewAs';
+import { isViewAsRole, isViewAsTier, stopViewAs, useViewAsStore, VIEW_AS_ROLES, VIEW_AS_TIERS, type ViewAsTier } from '@/core/viewAs';
 import { BACKEND } from '@/core/api/backend';
 import { installViewAsAudit } from '@/core/api/viewAsAudit';
 
@@ -57,10 +57,15 @@ export function useViewAsControls() {
   };
 }
 
-/** A level's name: Visitor, or the tier's own name. */
+/** A level's name: Visitor, the tier's own name, or a role (Moderator, Sponsor, Space Admin). */
 function levelName(t: (key: string, opts?: Record<string, unknown>) => string, id: ViewAsTier): string {
-  return id === 'visitor' ? t('ViewAs.visitor') : tierName(id);
+  if (id === 'visitor') return t('ViewAs.visitor');
+  if (isViewAsRole(id)) return t(`ViewAs.role_${id}`);
+  return tierName(id);
 }
+
+/** The levels (Visitor and the tiers), then the roles under their own heading (SA-001). */
+const VIEW_AS_LEVEL_IDS = VIEW_AS_TIERS.filter((id) => !isViewAsRole(id));
 
 const radioClass = 'flex cursor-pointer items-center rounded-lg px-3 py-2 text-sm outline-none data-[highlighted]:bg-surface-2 data-[state=checked]:bg-tungsten-soft data-[state=checked]:font-semibold data-[state=checked]:text-tungsten';
 const boxClass = 'flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg border border-line bg-surface-2 px-3 py-2 text-sm font-medium outline-none data-[highlighted]:border-tungsten aria-expanded:border-tungsten';
@@ -96,7 +101,11 @@ export function ViewAsMenuItems({ itemClassName, separatorClassName }: { itemCla
         {open && (
           <div id={listId} className="mt-1.5 rounded-lg border border-line p-1">
             <Dropdown.RadioGroup value={tier ?? ''} onValueChange={(v) => { if (isViewAsTier(v)) { setOpen(false); enter(v); } }}>
-              {VIEW_AS_TIERS.map((id) => (
+              {VIEW_AS_LEVEL_IDS.map((id) => (
+                <Dropdown.RadioItem key={id} value={id} className={radioClass}>{levelName(t, id)}</Dropdown.RadioItem>
+              ))}
+              <Dropdown.Label className="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-[0.12em] text-muted">{t('ViewAs.rolesLabel')}</Dropdown.Label>
+              {VIEW_AS_ROLES.map((id) => (
                 <Dropdown.RadioItem key={id} value={id} className={radioClass}>{levelName(t, id)}</Dropdown.RadioItem>
               ))}
             </Dropdown.RadioGroup>

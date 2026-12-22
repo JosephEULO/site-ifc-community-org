@@ -19,13 +19,16 @@ export const ownsOrSuperAdmin = (a, owners) => Boolean(a?.signedIn && ([].concat
 export const ownerOr = (fallback) => (a, ownerId) => a.signedIn && (a.id === ownerId || fallback(a));
 
 /**
- * Whether someone may change another person's profile, photo and banner (Joey, Nov 27): only Moderators and the
- * Super Admin, and only for members who aren't staff themselves. Protected: Super Admins, Moderators and Room
- * moderators (Joey's "Room Admin"); Crew and Chapter Admins don't exist yet and join this list when they do.
- * Everyone may edit their own profile (callers check that first).
+ * Whether someone may change another person's profile, photo and banner (Joey, Nov 27): Moderators, only for members
+ * who aren't staff themselves. Protected from Moderators: Super Admins, Moderators and Room moderators (Joey's "Room
+ * Admin"); Crew and Chapter Admins don't exist yet and join this list when they do. The Super Admin edits everyone's,
+ * staff included (SA-001, owner, Dec 22, 2026: "Super Admin can edit everything on the site, members profiles, ...").
+ * View as: the actor's role is then 'member' or 'moderator' (actor.js applyViewAs), never 'super_admin'.
+ * Everyone may edit their own profile (callers check that first). Callers write the audit line.
  */
 export async function staffMayEditProfile(env, actorRole, targetId, targetRole) {
-  if (actorRole !== 'moderator' && actorRole !== 'super_admin') return false;
+  if (actorRole === 'super_admin') return true;
+  if (actorRole !== 'moderator') return false;
   if ((targetRole ?? 'member') !== 'member') return false;
   return !(await env.DB.prepare('select 1 from space_moderators where profile_id = ?1 limit 1').bind(targetId).first());
 }

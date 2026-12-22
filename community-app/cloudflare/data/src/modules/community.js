@@ -5,7 +5,7 @@
 import { hideHibernatedSql } from './hibernation.js';
 import { anyone, member, ownsOrSuperAdmin, superAdminPasses } from '../policies.js';
 import { json, readJson, nowIso } from '../http.js';
-import { auditStatement } from '../audit.js';
+import { auditStatement, othersContentAudit } from '../audit.js';
 import { notifyStatements } from '../notify.js';
 import { moduleOn } from '../modules.js';
 import { rolesOf } from '../profiles.js';
@@ -514,7 +514,8 @@ async function createPoll({ env, actor, params, request }) {
     await env.DB.batch([
       ...labels.map((label, i) => env.DB.prepare('insert into poll_options (post_id, idx, label) values (?1, ?2, ?3)').bind(p.id, i, label)),
       env.DB.prepare("update posts set kind = 'poll', closes_at = ?2 where id = ?1").bind(p.id, closesAt === null ? null : new Date(Date.parse(closesAt)).toISOString()),
-    ]);
+      othersContentAudit(env, v.id, p.author_id, 'content', 'Added a poll to a member\'s post', { kind: 'post', target: p.id, after: { options: labels }, action: 'edit' }),
+    ].filter(Boolean));
     return json(null);
   });
 }
@@ -571,6 +572,9 @@ async function askQuestion({ env, actor, params }) {
       ? await env.DB.prepare("update posts set kind = 'question' where id = ?1 and (author_id = ?2 or ?3 = 1) and kind = 'post'").bind(params.id, actor.id, superAdminPasses(actor) ? 1 : 0).run()
       : null;
     if (!res?.meta.changes) refuse("Only the post's author can make it a question.");
+    const author = (await env.DB.prepare('select author_id from posts where id = ?1').bind(params.id).first())?.author_id;
+    const line = othersContentAudit(env, actor.id, author, 'content', 'Made a member\'s post a question', { kind: 'post', target: params.id, after: { kind: 'question' } });
+    if (line) await line.run();
     return json(null);
   });
 }
