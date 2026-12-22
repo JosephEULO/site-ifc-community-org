@@ -251,7 +251,11 @@ function CallWindow() {
 
   return (
     <section role="dialog" aria-modal="false" aria-label={t('Calls.window', { name })}
-      className="fixed inset-x-0 bottom-0 z-[60] flex h-[min(34rem,100dvh)] flex-col overflow-hidden bg-[#0b0b0d] text-white shadow-2xl shadow-black/70 sm:inset-x-auto sm:bottom-5 sm:right-24 sm:h-[30rem] sm:w-[22rem] sm:rounded-2xl sm:border sm:border-line">
+      className={clsx('fixed z-[60] flex flex-col overflow-hidden bg-[#0b0b0d] text-white shadow-2xl shadow-black/70',
+        // A video call opens in the middle of the screen (owner, Dec 22, 2026); a voice call stays out of the way at the bottom.
+        isVideo
+          ? 'inset-0 m-auto h-[min(34rem,calc(100dvh-2rem))] w-[min(22rem,calc(100vw-1.5rem))] rounded-2xl border border-line'
+          : 'inset-x-0 bottom-0 h-[min(34rem,100dvh)] sm:inset-x-auto sm:bottom-5 sm:right-24 sm:h-[30rem] sm:w-[22rem] sm:rounded-2xl sm:border sm:border-line')}>
       {/* Their video fills the window; before it arrives (and on voice calls), their photo. */}
       {showRemoteVideo
         ? <video ref={remoteVideo} autoPlay playsInline aria-label={t('Calls.them', { name })} className="absolute inset-0 size-full object-cover" />
