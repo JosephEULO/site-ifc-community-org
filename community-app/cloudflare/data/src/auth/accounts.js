@@ -8,6 +8,7 @@ import { HttpError } from '../http.js';
 import { handleFromName, nextFreeHandle } from '../rules/profile.js';
 import { sendTransactionalEmail } from '../email.js';
 import { brandedEmail, emailTemplateV2On } from '../emailLayout.js';
+import { signatureAreaBlock, signatureAreaOptions } from '../emailSignatureArea.js';
 import { rehearsalCodeDomain } from '../outbound.js';
 import { auditStatement } from '../audit.js';
 import { inviteOnlyJoinOn, hasLiveInvite } from '../modules/inviteOnlyJoin.js';
@@ -163,6 +164,7 @@ export function allowedRedirect(env, value) {
   } catch { return null; }
 }
 
+const CODE_REASON = 'You’re getting this because someone asked to sign in with this address.';
 export async function sendCodeEmail(env, email, code) {
   // Rehearsal only (OUTBOUND off and REHEARSAL_SIGNIN_CODE_DOMAIN set, src/outbound.js): a synthetic tester's code is
   // written to the Worker log instead of emailed. Any other address gets nothing (no sender: "email_not_set_up").
@@ -178,15 +180,17 @@ export async function sendCodeEmail(env, email, code) {
     ? brandedEmail({ lang: 'en', siteUrl: String(env.APP_ORIGIN || '').split(',')[0].trim() || undefined, subject, heading: 'Your *sign-in* code',
       preheader: `Your code is ${code}. It works for 10 minutes.`,
       blocks: [{ p: 'Enter this code to sign in to the Indie Film Collective:' }, { code }, { small: 'It works for 10 minutes. If you didn’t ask for it, you can ignore this email: nobody can sign in without the code.' }],
-      footer: { note: 'You’re getting this because someone asked to sign in with this address.' }, noLinks: true })
+      footer: { note: CODE_REASON }, noLinks: true, area: signatureAreaOptions(env) })
     : null;
+  // Without the branded layout: the plain words, then the sign-up email's signature area with no links (EM-SIG-001).
+  const area = branded ? null : signatureAreaBlock({ ...signatureAreaOptions(env), lang: 'en', reason: CODE_REASON, noLinks: true });
   const r = await sendTransactionalEmail(env, {
     kind: 'sign-in-code',
     to: { email },
     subject,
-    text: branded?.text ?? `Your sign-in code is ${code}\n\nIt works for 10 minutes. If you didn't ask for it, you can ignore this email.`,
+    text: branded?.text ?? `Your sign-in code is ${code}\n\nIt works for 10 minutes. If you didn't ask for it, you can ignore this email.\n\n${area.text}`,
     html: branded?.html ?? (`<p>Your sign-in code is</p><p style="font-size:28px;font-weight:bold;letter-spacing:4px">${code}</p>` +
-      `<p>It works for 10 minutes. If you didn't ask for it, you can ignore this email.</p>`),
+      `<p>It works for 10 minutes. If you didn't ask for it, you can ignore this email.</p>${area.html}`),
     tags: ['sign-in-code'],
   });
   if (r.outcome === 'not_configured') throw new HttpError(503, 'email_not_set_up');
