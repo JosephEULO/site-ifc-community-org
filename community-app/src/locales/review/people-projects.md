@@ -20,3 +20,9 @@ Format: key · English · es / fr / pt · why
 - Audit-log summaries written by src/core/projectsDir/mockProjectsDir.ts (for example "Hid X's project …") stay in English. They are saved records, and staff read them in any language.
 - Live-site errors: src/core/projectsDir/types.ts projectErrorText() maps the database's known English project messages to studioProjects:Errors.* (including the daily-limit, report-limit and note-length messages that carry numbers). Other database messages (for example "Choose Leave it up or Hide.", "Pick a reason.", "This account was deleted.") still show in English.
 - EventRow's date tile keeps left-0 / left-3 (studioEvents.ui.test.tsx checks those classes), with rtl:right-* added so it sits on the start side in right-to-left languages. pl-8 became ps-8.
+
+### KC-008, pronouns drop-down (Dec 21, 2026)
+
+profiles.Pronouns.* (choose, the six choices, Prefer not to say, Let me type my own…, the box's label and example) are
+machine-written drafts in es, fr and pt. The value saved is the English choice (she/her, Any pronouns...); only the label shown
+is translated. Please check the es/fr/pt pronoun forms (elle, iel, elu) with a fluent speaker.

@@ -374,5 +374,18 @@
       "onlySuperAdmin": "Seul le Super Admin peut changer l’année d’adhésion d’un membre.",
       "range": "L’année est un nombre entier de {{min}} à {{max}}."
     }
+  },
+  "Pronouns": {
+    "choose": "Choisir",
+    "sheHer": "elle",
+    "heHim": "il",
+    "theyThem": "iel",
+    "sheThey": "elle/iel",
+    "heThey": "il/iel",
+    "any": "Tous les pronoms",
+    "none": "Je préfère ne pas le dire",
+    "own": "Écrire les miens…",
+    "ownLabel": "Vos pronoms",
+    "ownPlaceholder": "p. ex. ze/zir"
   }
 }

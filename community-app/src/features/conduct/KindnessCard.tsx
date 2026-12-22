@@ -40,7 +40,7 @@ export const KC_COLOURS = {
 export const TITLE_FONT: React.CSSProperties = { fontFamily: "'Fraunces', Georgia, 'Times New Roman', serif", fontSize: '37px', fontWeight: 650, lineHeight: 1.1 };
 
 /** The values' small gold line icons: a heart, two linked rings, scales, a speech bubble with a heart inside. */
-export function ValueIcon({ name }: { name: ValueKey }) {
+export function ValueIcon({ name, className = 'mt-0.5 size-5 shrink-0 text-[var(--kc-gold)]' }: { name: ValueKey; className?: string }) {
   const shape = {
     kindness: <path d="M12 19.5s-7-4.3-7-9.4A3.8 3.8 0 0 1 12 8a3.8 3.8 0 0 1 7 2.1c0 5.1-7 9.4-7 9.4z" />,
     collaboration: <><circle cx="9" cy="12" r="4.6" /><circle cx="15" cy="12" r="4.6" /></>,
@@ -48,7 +48,7 @@ export function ValueIcon({ name }: { name: ValueKey }) {
     honesty: <><path d="M4.5 5h15v11h-9l-4 3.5V16h-2z" /><path d="M12 13.3s-2.6-1.6-2.6-3.4a1.3 1.3 0 0 1 2.6-.6 1.3 1.3 0 0 1 2.6.6c0 1.8-2.6 3.4-2.6 3.4z" /></>,
   }[name];
   return (
-    <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 size-5 shrink-0 text-[var(--kc-gold)]">
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" className={className}>
       {shape}
     </svg>
   );

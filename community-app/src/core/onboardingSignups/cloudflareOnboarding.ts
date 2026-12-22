@@ -7,7 +7,7 @@
 import { call, completeHandoff, dataUrl, sessionToken, viewAsHeaders } from '../api/cloudflareClient';
 import type * as Mock from './mockOnboarding';
 import { still, type PictureJson } from '../api/supabaseApi';
-import type { BulkInviteResult, CardSource, EmailBatchStep, EmailPreview, Consent, InvitePreview, OnboardingSignup, PolicyRead, SignupStatus, WhyJoining } from './types';
+import type { BulkInviteResult, CardSource, SocialPlatform, EmailBatchStep, EmailPreview, Consent, InvitePreview, OnboardingSignup, PolicyRead, SignupStatus, WhyJoining } from './types';
 import type { WordingVersion, WordingView } from './wording';
 import type { SentCopyView } from './types';
 
@@ -30,6 +30,9 @@ interface Row {
   /** Sent only while signup_card_edit is on. */
   edited?: { role_2: string | null; role_3: string | null; place_label: string | null; edited_at: string | null; bio: string | null; pronouns: string | null };
   invite_sent_at?: string | null;
+  /** KC-008: once migration 0093 is applied. */
+  social?: { platform: string; url: string } | null;
+  why_other?: string | null;
 }
 /** The same shaping as supabaseOnboarding.ts's toSignup (the data service also sends columns the screens never see). */
 const toSignup = (r: Row): OnboardingSignup => ({
@@ -51,6 +54,8 @@ const toSignup = (r: Row): OnboardingSignup => ({
   ...(r.edited ? { edited: { role2: r.edited.role_2 ?? null, role3: r.edited.role_3 ?? null, placeLabel: r.edited.place_label ?? null,
     editedAt: r.edited.edited_at ?? null, bio: r.edited.bio ?? null, pronouns: r.edited.pronouns ?? null } } : {}),
   ...('invite_sent_at' in r ? { inviteSentAt: r.invite_sent_at ?? null } : {}),
+  ...('social' in r ? { social: r.social ? { platform: r.social.platform as SocialPlatform, url: r.social.url } : null } : {}),
+  ...('why_other' in r ? { whyOther: r.why_other ?? null } : {}),
 });
 
 export const resetDemoOnboarding: typeof Mock.resetDemoOnboarding = () => { /* nothing to reset on the live site */ };
@@ -148,7 +153,7 @@ export const bulkInviteOnboarding: typeof Mock.bulkInviteOnboarding = async (_cl
 export const updateOnboardingSignup: typeof Mock.updateOnboardingSignup = async (_claimed, id, e) => {
   const r = await call('/admin/onboarding/edit', { body: { signupId: id, card: { email: e.email, first_name: e.firstName, last_name: e.lastName,
     pronouns: e.pronouns, roles: e.roles, country: e.country, state: e.state, city: e.city, place_label: e.placeLabel, work_link: e.workLink,
-    why_joining: e.whyJoining, bio: e.bio } } });
+    why_joining: e.whyJoining, bio: e.bio, social_platform: e.socialPlatform, social_url: e.socialUrl, why_other: e.whyOther } } });
   if (r.ok) return { ok: true, value: null };
   return { ok: false, errors: words(r, 'The card couldn’t be saved.'), ...(r.error.field ? { field: r.error.field } : {}), ...(r.error.code ? { code: r.error.code } : {}) };
 };

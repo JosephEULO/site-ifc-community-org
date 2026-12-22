@@ -69,10 +69,13 @@ export function InvitationManagementCard({ card: c, headingRef, onClose }: { car
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
         <span className="inline-flex min-w-0 items-center gap-1.5 break-all"><Icon name="envelope" className="size-4 shrink-0 text-muted" />{c.email}</span>
         {c.workLink && <a href={c.workLink} target="_blank" rel="noopener noreferrer nofollow" className="text-tungsten hover:underline focus-visible:underline">{t('InvitationCard.portfolio')} ↗</a>}
+        {/* KC-008: the card's social profile. */}
+        {c.social && <a href={c.social.url} target="_blank" rel="noopener noreferrer nofollow" className="text-tungsten hover:underline focus-visible:underline">{t(`CardEdit.platforms.${c.social.platform}`)} ↗</a>}
       </div>
       <ReferralLine card={c} />
-      {c.whyJoining.length > 0 && (
-        <ul aria-label={t('Onboarding.why')} className="flex flex-wrap gap-1.5">{c.whyJoining.map((w) => <li key={w} className="rounded-full border border-line bg-surface-2 px-3 py-1 text-sm">{t(`Onboarding.reasons.${w}`)}</li>)}</ul>
+      {(c.whyJoining.length > 0 || c.whyOther) && (
+        <ul aria-label={t('Onboarding.why')} className="flex flex-wrap gap-1.5">{c.whyJoining.map((w) => <li key={w} className="rounded-full border border-line bg-surface-2 px-3 py-1 text-sm">{t(`Onboarding.reasons.${w}`)}</li>)}
+          {c.whyOther && <li className="break-words rounded-full border border-line bg-surface-2 px-3 py-1 text-sm">{t('Onboarding.whyOther', { text: c.whyOther })}</li>}</ul>
       )}
       <InvitationStatusSummary card={c} />
       <div>
@@ -194,7 +197,8 @@ function ApplicantProfilePanel({ card: c, roles, place }: { card: OnboardingSign
       <dt className="text-muted">{t(roles.length > 1 ? 'Onboarding.roles' : 'Onboarding.role')}</dt><dd className="break-words">{roles.join(' · ')}</dd>
       <dt className="text-muted">{t('Onboarding.place')}</dt><dd className="break-words">{place}</dd>
       {c.workLink && (<><dt className="text-muted">{t('Onboarding.work')}</dt><dd className="break-all"><a href={c.workLink} target="_blank" rel="noopener noreferrer nofollow" className="text-tungsten hover:underline">{c.workLink}</a></dd></>)}
-      {c.whyJoining.length > 0 && (<><dt className="text-muted">{t('Onboarding.why')}</dt><dd>{c.whyJoining.map((w) => t(`Onboarding.reasons.${w}`)).join(' · ')}</dd></>)}
+      {c.social && (<><dt className="text-muted">{t('Onboarding.social')}</dt><dd className="break-all">{t(`CardEdit.platforms.${c.social.platform}`)}: <a href={c.social.url} target="_blank" rel="noopener noreferrer nofollow" className="text-tungsten hover:underline">{c.social.url}</a></dd></>)}
+      {(c.whyJoining.length > 0 || c.whyOther) && (<><dt className="text-muted">{t('Onboarding.why')}</dt><dd className="break-words">{[...c.whyJoining.map((w) => t(`Onboarding.reasons.${w}`)), ...(c.whyOther ? [t('Onboarding.whyOther', { text: c.whyOther })] : [])].join(' · ')}</dd></>)}
       <dt className="text-muted">{t('InvitationCard.signedUp')}</dt><dd>{dateText(c.createdAt)}</dd>
       {c.invitedAt && (<><dt className="text-muted">{t('InvitationCard.invited')}</dt><dd>{t('Onboarding.invitedOn', { date: dateText(c.invitedAt), count: c.inviteCount })}</dd></>)}
       {c.joinedAt && (<><dt className="text-muted">{t('InvitationCard.joined')}</dt><dd>{dateText(c.joinedAt)}</dd></>)}

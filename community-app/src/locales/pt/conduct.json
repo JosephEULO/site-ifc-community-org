@@ -68,25 +68,44 @@
   },
   "Steps": {
     "progress": "Passo {{step}} de {{total}}",
-    "next": "Próximo",
     "back": "Voltar",
-    "header": "Antes de entrar",
+    "continue": "Continuar",
     "eyebrow": "Indie Film Collective",
-    "subtitle": "Nosso código de conduta orienta como tratamos uns aos outros no set, nos eventos, online e nas mensagens privadas.",
+    "body1": "Nosso código de conduta orienta como tratamos uns aos outros em todos os lugares: no set, nos eventos, online e nas mensagens privadas.",
+    "body2": "O cinema independente funciona com confiança, segurança criativa e generosidade. As pessoas dão seu tempo, seu talento e muitas vezes seu próprio dinheiro para criar algo juntas. Gentileza não é só ser educado; é o que torna possíveis as ideias ousadas, transforma colaboradores em equipes para a vida toda e mantém grandes cineastas no ofício.",
     "count": "{{step}} de {{total}}",
+    "readTime": "1 min de leitura",
     "valuesTitleTop": "O que",
     "valuesTitleBottom": "defendemos",
+    "dosTitleTop": "O que fazer e",
+    "dosTitleBottom": "o que não fazer",
+    "doTitle": "Fazer",
+    "dontTitle": "Não fazer",
+    "do": {
+      "respect": "Respeite todos, seja qual for a função.",
+      "feedback": "Dê feedback gentil e específico sobre o trabalho.",
+      "credit": "Dê crédito a todos que contribuíram.",
+      "writing": "Coloque por escrito pagamento, créditos e direitos sobre as imagens, e diga desde o início se o trabalho é pago, diferido ou voluntário.",
+      "safety": "Mantenha os sets seguros, e apareça ou avise com antecedência."
+    },
+    "dont": {
+      "harass": "Assediar, ameaçar, menosprezar ou discriminar.",
+      "pressure": "Pressionar alguém a fazer trabalho inseguro ou íntimo.",
+      "share": "Compartilhar trabalhos ou dados pessoais sem consentimento.",
+      "promise": "Fazer falsas promessas sobre pagamento ou crédito.",
+      "scams": "Publicar spam, golpes, contas falsas ou testes que cobram para participar."
+    },
     "fullCode": "Ler o código completo",
     "lookTitleTop": "Cuidamos",
     "lookTitleBottom": "uns dos outros.",
-    "lookBody": "Se você vir alguém sendo maltratado, fale ou denuncie. Você pode denunciar em privado. Uma pessoa de verdade lê cada denúncia, e ninguém é punido por denunciar de boa-fé.",
+    "lookBody": "Se você vir alguém sendo maltratado, fale ou denuncie em privado. Uma pessoa de verdade lê cada denúncia, e ninguém é punido por denunciar de boa-fé.",
     "agreeNote": "Todo membro precisa aceitar o Kindness Code. Se não for para você, tudo bem. Desejamos muito sucesso no seu trabalho.",
-    "versionNote": "Versão {{version}} · Se o Código mudar, vamos pedir que você concorde com a nova versão."
+    "versionNote": "Versão {{version}} · Se o Código mudar, vamos pedir que você concorde com a nova versão.",
+    "agreeJoin": "Aceitar e entrar"
   },
   "Listen": {
     "listen": "Ouvir",
-    "pause": "Pausar",
-    "transcript": "Ler a transcrição (em inglês)"
+    "pause": "Pausar"
   },
   "Page": {
     "eyebrow": "Comunidade",
