@@ -68,13 +68,44 @@
   },
   "Steps": {
     "progress": "Étape {{step}} sur {{total}}",
-    "next": "Suivant",
-    "back": "Retour"
+    "back": "Retour",
+    "continue": "Continuer",
+    "eyebrow": "Indie Film Collective",
+    "body1": "Notre code de conduite guide la façon dont nous nous traitons partout : sur le tournage, lors des événements, en ligne et dans les messages privés.",
+    "body2": "Le cinéma indépendant repose sur la confiance, la sécurité créative et la générosité. Chacun donne son temps, son talent et souvent son propre argent pour créer quelque chose ensemble. La bienveillance, ce n’est pas seulement de la politesse ; c’est ce qui rend possibles les idées audacieuses, transforme des collaborateurs en équipes pour la vie et garde les grands cinéastes dans le métier.",
+    "count": "{{step}} sur {{total}}",
+    "readTime": "1 min de lecture",
+    "valuesTitleTop": "Nos",
+    "valuesTitleBottom": "valeurs",
+    "dosTitleTop": "À faire et",
+    "dosTitleBottom": "à ne pas faire",
+    "doTitle": "À faire",
+    "dontTitle": "À ne pas faire",
+    "do": {
+      "respect": "Respecter chacun, quel que soit son rôle.",
+      "feedback": "Faire des retours bienveillants et précis sur le travail.",
+      "credit": "Créditer toutes les personnes qui ont contribué.",
+      "writing": "Mettre par écrit la rémunération, les crédits et les droits sur les images, et dire dès le départ si le travail est payé, différé ou bénévole.",
+      "safety": "Garder les tournages sûrs, et venir ou prévenir à l’avance."
+    },
+    "dont": {
+      "harass": "Harceler, menacer, rabaisser ou discriminer.",
+      "pressure": "Pousser quelqu’un à un travail dangereux ou intime.",
+      "share": "Partager un travail ou des informations personnelles sans consentement.",
+      "promise": "Faire de fausses promesses de rémunération ou de crédit.",
+      "scams": "Publier du spam, des arnaques, de faux comptes ou des castings payants."
+    },
+    "fullCode": "Lire le code complet",
+    "lookTitleTop": "Nous veillons",
+    "lookTitleBottom": "les uns sur les autres.",
+    "lookBody": "Si vous voyez quelqu’un être maltraité, prenez la parole ou signalez-le en privé. Une vraie personne lit chaque signalement, et personne n’est jamais sanctionné pour un signalement fait de bonne foi.",
+    "agreeNote": "Chaque membre doit accepter le Kindness Code. Si ce n’est pas pour vous, ce n’est pas grave. Nous vous souhaitons beaucoup de succès dans votre travail.",
+    "versionNote": "Version {{version}} · Si le Code change, nous vous demanderons d’accepter la nouvelle version.",
+    "agreeJoin": "Accepter et rejoindre"
   },
   "Listen": {
     "listen": "Écouter",
-    "pause": "Pause",
-    "transcript": "Lire la transcription (en anglais)"
+    "pause": "Pause"
   },
   "Page": {
     "eyebrow": "Communauté",

@@ -29,7 +29,7 @@ export function AgreePage() {
 
   if (kindnessCardsSplitOn()) {
     return (
-      <div className="mx-auto w-full max-w-[52rem] pb-8">
+      <div className="mx-auto w-full max-w-[57rem] pb-8">
         <KindnessSteps titleId="conduct-agree-title" level={1} updated={Boolean(data?.previousVersion)} onAgreed={() => navigate(next, { replace: true })} />
       </div>
     );

@@ -53,7 +53,9 @@ test('mapFrontCard: empty text to null, links must be http(s), reasons kept to t
   const c = mapFrontCard({ email: ' Nia@Example.TEST ', first_name: 'Nia', last_name: 'Reyes', role: 'director', role_other: '', country: 'US',
     state: '', city: 'Newark', work_link: 'www.nia.film', why_joining: '["get_work_seen","nope","find_collaborators","get_work_seen"]', created_at: '2026-11-19T18:04:38.660Z' });
   assert.deepEqual(c, { email: 'nia@example.test', first_name: 'Nia', last_name: 'Reyes', role: 'Director', role_other: null, country: 'US',
-    state: null, city: 'Newark', work_link: null, why_joining: '["find_collaborators","get_work_seen"]', created_at: '2026-11-19T18:04:38.660Z' });
+    state: null, city: 'Newark', work_link: null, why_joining: '["find_collaborators","get_work_seen"]',
+    // KC-008: a reason outside the six is kept as the Other answer; no social profile on this card.
+    social_platform: null, social_url: null, why_other: 'nope', created_at: '2026-11-19T18:04:38.660Z' });
   assert.equal(mapFrontCard({ email: 'a@b.test', first_name: 'A', last_name: 'B', role: 'other', role_other: 'Puppeteer', city: 'X' }).role, 'other');
   assert.equal(mapFrontCard({ email: 'a@b.test', first_name: 'A', last_name: 'B', role: 'other', role_other: '', city: 'X' }).role, 'Other');
   assert.equal(mapFrontCard({ email: 'a@b.test', first_name: 'A', last_name: 'B', role: 'actor', city: '', place_label: 'Newark, NJ' }).city, 'Newark, NJ');
@@ -126,4 +128,19 @@ test('frontRead: the front site’s database is only read', () => {
   assert.equal(frontRead(fake).prepare('  select 1'), '  select 1');
   for (const sql of ['insert into x values (1)', 'update x set a = 1', 'delete from x', 'drop table x', 'with a as (select 1) delete from x'])
     assert.throws(() => frontRead(fake).prepare(sql), /only read/);
+});
+
+test('KC-008 mapFrontCard: the social profile is kept only as a known platform with an https address; why_other wins over free text', () => {
+  const base = { email: 'tam@example.test', first_name: 'Tam', last_name: 'Okafor', role: 'editor', city: 'Newark' };
+  const ok = mapFrontCard({ ...base, social_platform: 'Vimeo', social_url: 'https://vimeo.com/tamcuts', why_other: ' Mentoring ', why_joining: '["find_collaborators","free words"]' });
+  assert.equal(ok.social_platform, 'vimeo');
+  assert.equal(ok.social_url, 'https://vimeo.com/tamcuts');
+  assert.equal(ok.why_other, 'Mentoring');
+  assert.equal(ok.why_joining, '["find_collaborators"]');
+  for (const bad of [{ social_platform: 'myspace', social_url: 'https://x.test/a' }, { social_platform: 'x', social_url: 'http://x.com/a' },
+    { social_platform: 'x', social_url: 'https://' }, { social_platform: 'x' }, { social_url: 'https://x.com/a' }]) {
+    const c = mapFrontCard({ ...base, ...bad });
+    assert.equal(c.social_platform, null); assert.equal(c.social_url, null);
+  }
+  assert.equal(mapFrontCard({ ...base, why_other: 'w'.repeat(300) }).why_other.length, 200);
 });
