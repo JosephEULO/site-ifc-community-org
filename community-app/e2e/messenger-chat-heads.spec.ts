@@ -279,13 +279,15 @@ test('a voice call window stays where it is: no move handle (MSG-004)', async ({
 
 /** Counts what the real browser plays: every sound started and not yet stopped, in this tab. */
 const spySound = (page: Page) => page.addInitScript(() => {
-  const w = window as unknown as { playing: number; started: number };
-  w.playing = 0; w.started = 0;
+  const w = window as unknown as { playing: number; started: number; rounds: number[] };
+  w.playing = 0; w.started = 0; w.rounds = [];
   const { start, stop } = AudioBufferSourceNode.prototype;
-  AudioBufferSourceNode.prototype.start = function (...a: []) { w.playing++; w.started++; return start.apply(this, a); };
+  AudioBufferSourceNode.prototype.start = function (...a: []) { w.playing++; w.started++; w.rounds.push(this.buffer!.duration); return start.apply(this, a); };
   AudioBufferSourceNode.prototype.stop = function (...a: []) { w.playing--; return stop.apply(this, a); };
 });
 const playing = (page: Page) => page.evaluate(() => (window as unknown as { playing: number }).playing);
+/** The length in seconds of each sound started: 4.2 is the Collective's ringtone, 3.2 the tone used without it. */
+const rounds = (page: Page) => page.evaluate(() => (window as unknown as { rounds: number[] }).rounds.map((s) => Math.round(s * 1000) / 1000));
 
 test('an incoming call rings with sound; Silence stops the sound but not the call; Accept is quiet (MSG-004)', async ({ page }) => {
   await spySound(page);
@@ -294,6 +296,7 @@ test('an incoming call rings with sound; Silence stops the sound but not the cal
   const ring = page.getByRole('alertdialog', { name: /^Theo Marsh is calling/ });
   await expect(ring).toBeVisible({ timeout: 10_000 });
   await expect.poll(() => playing(page)).toBe(1);
+  expect(await rounds(page)).toEqual([4.2]);
   await expect.poll(() => page.title()).toBe('Theo Marsh is calling');
   if (process.env.SHOTS4) await page.screenshot({ path: `${process.env.SHOTS4}-incoming-${isPhone(page) ? 'phone' : 'computer'}.png` });
   await ring.getByRole('button', { name: 'Silence' }).click();
@@ -304,6 +307,39 @@ test('an incoming call rings with sound; Silence stops the sound but not the cal
   await expect(page.getByRole('dialog', { name: /^Call with Theo/ })).toBeVisible();
   expect(await playing(page)).toBe(0);
   await expect.poll(() => page.title()).not.toContain('is calling');
+});
+
+test('without the ringtone file the call still rings, with the browser\'s own tone (MSG-004)', async ({ page }) => {
+  await page.route('**/audio/calls/**', (r) => r.fulfill({ status: 404, body: 'gone' }));
+  await spySound(page);
+  await signIn(page, ON, 'voice');
+  await page.mouse.click(5, 5);
+  const ring = page.getByRole('alertdialog', { name: /^Theo Marsh is calling/ });
+  await expect(ring).toBeVisible({ timeout: 10_000 });
+  await expect.poll(() => playing(page)).toBe(1);
+  expect(await rounds(page)).toEqual([3.2]);
+  await ring.getByRole('button', { name: 'Decline' }).click();
+  await expect.poll(() => playing(page)).toBe(0);
+});
+
+test('the ringtone file, decoded in a real browser, repeats without a gap or a click (MSG-004)', async ({ page }) => {
+  await signIn(page, ON);
+  const r = await page.evaluate(async () => {
+    const path = '/src/features/messenger/ringTones.ts';
+    const { oneRound, RING_FILE } = await import(/* @vite-ignore */ path) as typeof import('../src/features/messenger/ringTones');
+    const answer = await fetch(RING_FILE);
+    const bytes = await answer.arrayBuffer();
+    const size = bytes.byteLength;
+    const file = await new OfflineAudioContext(1, 44100, 44100).decodeAudioData(bytes);
+    const s = oneRound(file.getChannelData(0), 44100);
+    let step = 0; for (let i = 1; i < 60; i++) step = Math.max(step, Math.abs(s[s.length - i]!));
+    return { size, seconds: s.length / 44100, peak: s.reduce((m, v) => Math.max(m, Math.abs(v)), 0), firstLoud: s.findIndex((v) => Math.abs(v) > 0.05) / 44100, first: Math.abs(s[0]!), step };
+  });
+  expect(r.size).toBeLessThan(80_000);
+  expect(r.seconds).toBe(4.2);
+  expect(r.peak).toBeGreaterThan(0.5); expect(r.peak).toBeLessThan(0.9);
+  expect(r.firstLoud).toBeLessThan(0.002);
+  expect(r.first).toBe(0); expect(r.step).toBeLessThan(0.005);
 });
 
 test('the caller hears a tone until hanging up (MSG-004)', async ({ page }) => {

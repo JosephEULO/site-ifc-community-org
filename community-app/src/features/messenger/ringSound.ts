@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { RING_MS } from '@/core/messenger';
-import { ringSamples, type RingKind } from './ringTones';
+import { oneRound, RING_FILE, ringSamples, type RingKind } from './ringTones';
 
 /**
  * Playing the ring (MSG-004). One sound at a time in this tab, never longer than a ring lasts, and never an error: where the
- * browser won't play it (nobody has clicked or tapped the page yet), the call simply shows without sound.
+ * browser won't play it (nobody has clicked or tapped the page yet), the call simply shows without sound. The person called
+ * hears the Collective's ringtone (RING_FILE); where that can't be loaded, the tone made in the browser (ringTones.ts).
  */
 type AudioSession = { type: string };
 const session = () => (navigator as Navigator & { audioSession?: AudioSession }).audioSession;
@@ -24,6 +25,32 @@ function context(): AudioContext | null {
   return ctx;
 }
 
+/** The ringtone file, ready to play, per audio context; null while it couldn't be loaded (tried again at the next call). */
+let tone: { ctx: AudioContext; ready: AudioBuffer | null; loading: Promise<AudioBuffer | null> } | null = null;
+function loadTone(c: AudioContext) {
+  if (tone?.ctx === c) return tone;
+  const mine = { ctx: c, ready: null as AudioBuffer | null, loading: Promise.resolve<AudioBuffer | null>(null) };
+  mine.loading = (async () => {
+    try {
+      const r = await fetch(RING_FILE);
+      if (!r.ok) throw new Error(String(r.status));
+      const file = await c.decodeAudioData(await r.arrayBuffer());
+      const samples = oneRound(file.getChannelData(0), file.sampleRate);
+      const buffer = c.createBuffer(1, samples.length, file.sampleRate);
+      buffer.copyToChannel(samples, 0);
+      mine.ready = buffer;
+      return buffer;
+    } catch {
+      if (tone === mine) tone = null;
+      return null;
+    }
+  })();
+  tone = mine;
+  return mine;
+}
+/** How long a ring waits for the file before it uses the browser's own tone: a late start is better than silence. */
+const TONE_WAIT_MS = 1_000;
+
 /** Whether a sound would be heard right now. */
 export const soundReady = () => ctx?.state === 'running';
 
@@ -31,7 +58,7 @@ export const soundReady = () => ctx?.state === 'running';
 export function unlockSoundOnFirstUse(): () => void {
   const events = ['pointerup', 'touchend', 'keydown', 'click'] as const;
   const off = () => events.forEach((e) => window.removeEventListener(e, go, true));
-  function go() { if (context()?.state === 'running') off(); }
+  function go() { const c = context(); if (c?.state === 'running') { off(); loadTone(c); } }
   events.forEach((e) => window.addEventListener(e, go, true));
   return off;
 }
@@ -43,18 +70,25 @@ export function startRing(kind: RingKind): () => void {
   stopCurrent?.();
   let source: AudioBufferSourceNode | null = null;
   let gain: GainNode | null = null;
+  let waiting: ReturnType<typeof setTimeout> | null = null;
   let buzz: ReturnType<typeof setInterval> | null = null;
   // An iPhone plays web sounds by its audio session. "ambient" is the polite kind: the silent switch mutes it and music
   // carries on. It is put back afterwards, so the call itself gets the microphone and speaker as usual.
   const s = session();
   const was = s?.type;
   try { if (s) s.type = 'ambient'; } catch { /* not allowed here */ }
-  try {
-    const c = context();
-    if (c) {
-      const samples = ringSamples(kind, c.sampleRate);
-      const buffer = c.createBuffer(1, samples.length, c.sampleRate);
-      buffer.copyToChannel(samples, 0);
+  let stopped = false;
+  /** Plays one round over and over; only the first call counts, and none after it was stopped. */
+  const play = (c: AudioContext, round: AudioBuffer | null) => {
+    if (stopped || source) return;
+    if (waiting) clearTimeout(waiting);
+    try {
+      let buffer = round;
+      if (!buffer) {
+        const samples = ringSamples(kind, c.sampleRate);
+        buffer = c.createBuffer(1, samples.length, c.sampleRate);
+        buffer.copyToChannel(samples, 0);
+      }
       source = c.createBufferSource();
       source.buffer = buffer;
       source.loop = true;
@@ -63,18 +97,28 @@ export function startRing(kind: RingKind): () => void {
       source.connect(gain);
       gain.connect(c.destination);
       source.start();
+    } catch { source = null; }
+  };
+  const c = context();
+  if (c && kind === 'ringback') play(c, null);
+  else if (c) {
+    const file = loadTone(c);
+    if (file.ready) play(c, file.ready);
+    else {
+      waiting = setTimeout(() => play(c, null), TONE_WAIT_MS);
+      void file.loading.then((round) => play(c, round));
     }
-  } catch { source = null; }
+  }
   if (kind === 'ring') {
     const shake = () => { try { navigator.vibrate?.(VIBRATE); } catch { /* not allowed yet */ } };
     shake();
     buzz = setInterval(shake, 2_000);
   }
-  let stopped = false;
   const stop = () => {
     if (stopped) return;
     stopped = true;
     clearTimeout(limit);
+    if (waiting) clearTimeout(waiting);
     if (buzz) { clearInterval(buzz); try { navigator.vibrate?.(0); } catch { /* nothing to stop */ } }
     try { source?.stop(); } catch { /* never started */ }
     try { source?.disconnect(); gain?.disconnect(); } catch { /* already gone */ }
@@ -87,7 +131,7 @@ export function startRing(kind: RingKind): () => void {
 }
 
 /** For tests. */
-export function resetSound() { stopCurrent?.(); ctx = null; }
+export function resetSound() { stopCurrent?.(); ctx = null; tone = null; }
 
 /** The caller's side: plays while `on`. */
 export function useRing(kind: RingKind, on: boolean) {
