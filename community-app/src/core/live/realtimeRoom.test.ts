@@ -112,7 +112,7 @@ describe('RealtimeRoom', () => {
   it('stops at the monthly cap and closes everything', async () => {
     const { room, stopped } = setup((b) => (b.action === 'heartbeat' ? { status: 200, body: { atCap: true } } : { status: 200, body: {} }));
     await room.join();
-    expect(stopped).toHaveBeenCalledWith(expect.stringMatching(/allowance/));
+    expect(stopped).toHaveBeenCalledWith(expect.stringMatching(/allowance/), false);
     expect(FakePeer.all.every((p) => p.closed)).toBe(true);
   });
 

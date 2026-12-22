@@ -13,13 +13,15 @@ export interface RoomDeps {
   createPeer?: (config: RTCConfiguration) => RTCPeerConnection;
   getMedia?: (constraints: MediaStreamConstraints) => Promise<MediaStream>;
   heartbeatMs?: number;
+  /** Sent with each heartbeat: what the others should be told about this browser (a group call's muted and camera off). */
+  state?: () => Record<string, unknown>;
 }
 
 export interface RoomEvents {
   /** Everyone else's video and sound, by member, whenever it changes, with each member's name for their tile. */
   onPeers(streams: Map<string, MediaStream>, names: Map<string, string>): void;
-  /** The call can't go on (ended, removed, the monthly cap reached): the reason in plain words. */
-  onStopped(reason: string): void;
+  /** The call can't go on: the reason in plain words, and whether it has ended for this member (not only its media). */
+  onStopped(reason: string, ended: boolean): void;
 }
 
 type TrackName = 'audio' | 'video';
@@ -100,6 +102,9 @@ export class RealtimeRoom {
 
   setMicrophone(on: boolean) { this.local?.getAudioTracks().forEach((t) => { t.enabled = on; }); }
 
+  /** Tells the others now, not at the next heartbeat (someone muted, or turned their camera off). */
+  tell() { if (this.timer) void this.beat(); }
+
   /** The member's own camera, for their own tile. */
   localStream(): MediaStream | null { return this.local; }
 
@@ -108,10 +113,10 @@ export class RealtimeRoom {
 
   private async beat(): Promise<void> {
     if (this.stopped) return;
-    const r = await this.send('heartbeat').catch(() => null);
+    const r = await this.send('heartbeat', this.deps.state?.() ?? {}).catch(() => null);
     if (!r) return;
     if (r.status !== 200) {
-      if (r.body.ended === true || r.status === 403) await this.stop(errorOf(r, 'The meeting has ended.'));
+      if (r.body.ended === true || r.status === 403) await this.stop(errorOf(r, 'The meeting has ended.'), true);
       return;
     }
     if (r.body.atCap === true) { await this.stop('This month’s video allowance is used up, so the call has stopped. Meetings can start again next month.'); return; }
@@ -183,7 +188,7 @@ export class RealtimeRoom {
     await this.send('leave').catch(() => null);
   }
 
-  private async stop(reason: string | null) {
+  private async stop(reason: string | null, ended = false) {
     if (this.stopped) return;
     this.stopped = true;
     if (this.timer) clearInterval(this.timer);
@@ -192,6 +197,6 @@ export class RealtimeRoom {
     this.rec?.close();
     this.streams.clear();
     this.events.onPeers(new Map(), new Map());
-    if (reason) this.events.onStopped(reason);
+    if (reason) this.events.onStopped(reason, ended);
   }
 }
