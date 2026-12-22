@@ -12,7 +12,6 @@ import { AddPeople } from './AddPeople';
 import { CallGroup } from './CallGroup';
 import { CallIcon } from './CallIcon';
 import { CallVideo } from './CallVideo';
-import { share } from './callTracks';
 import { useCallStore } from './callStore';
 import { tellTabs, unlockSoundOnFirstUse, useRing, useRingInOneTab, useRingNews, useTitleFlash } from './ringSound';
 import { useMovableWindow } from './useMovableWindow';
@@ -190,6 +189,8 @@ function CallWindow() {
   const isVideo = call.kind === 'video';
   const [camera, setCamera] = useState(isVideo);
   const [mic, setMic] = useState(true);
+  // The same two choices for the call's connection, which is made after they answer and again if it has to reconnect.
+  const chosen = useRef({ mic: true, camera: isVideo });
   const [note, setNote] = useState('');
   const [local, setLocal] = useState<MediaStream | null>(null);
   const [streams, setStreams] = useState<Map<string, MediaStream>>(() => new Map());
@@ -207,8 +208,6 @@ function CallWindow() {
   const [adding, setAdding] = useState(false);
   const addRef = useRef<HTMLButtonElement>(null);
   const canAdd = Boolean(call.maxPeople) && !over && (call.status === 'accepted' || call.direction === 'outgoing');
-  // What this browser is sharing, for the others' screens (group calls), read at each heartbeat.
-  const sharing = useRef({ mic: true, camera: isVideo });
   const [hanging, setHanging] = useState(false);
   // The caller hears a soft tone until it is answered, declined, missed or hung up.
   useRing('ringback', call.status === 'ringing' && call.direction === 'outgoing' && !hanging);
@@ -243,7 +242,9 @@ function CallWindow() {
   useEffect(() => {
     if (!callMediaReady || call.status !== 'accepted') return;
     const room = new RealtimeRoom(call.id, {
-      call: callRoomCall, heartbeatMs: 3_000, state: () => ({ muted: !sharing.current.mic, cameraOff: !sharing.current.camera }),
+      call: callRoomCall, heartbeatMs: 3_000, ...chosen.current,
+      // For the others in a group call: what this browser is sharing, at each heartbeat.
+      state: () => ({ muted: !chosen.current.mic, cameraOff: !chosen.current.camera }),
       getMedia: (c) => navigator.mediaDevices.getUserMedia({ audio: c.audio ?? true, video: isVideo ? { ...(typeof c.video === 'object' ? c.video : {}), ...cameraShape() } : false }),
     }, {
       onPeers: (all) => setStreams(all),
@@ -255,11 +256,7 @@ function CallWindow() {
       },
     });
     roomRef.current = room;
-    void room.join().then(() => room.setCamera(true)).then(() => {
-      // Muted, or camera off, while it was connecting: it stays that way.
-      share(room.localStream(), sharing.current);
-      setLocal(room.localStream());
-    }).catch(() => setNote(t('Calls.mediaFailed')));
+    void room.join().then(() => room.share()).then(() => setLocal(room.localStream())).catch(() => setNote(t('Calls.mediaFailed')));
     return () => { roomRef.current = null; void room.leave(); };
   }, [call.id, call.status, isVideo, t, update]);
 
@@ -305,16 +302,17 @@ function CallWindow() {
     if (!isVideo) { setNote(t('Calls.voiceOnly')); return; }
     const next = !camera;
     setCamera(next);
-    sharing.current.camera = next;
-    // Only the picture: the microphone has its own button (it once went off, and came back on, with the camera).
-    share(local, sharing.current);
+    chosen.current.camera = next;
+    // Only the picture: the microphone has its own button.
+    local?.getVideoTracks().forEach((x) => { x.enabled = next; });
+    if (roomRef.current) void roomRef.current.setCamera(next).catch(() => undefined);
     roomRef.current?.tell();
   };
   const toggleMic = () => {
     const next = !mic;
     setMic(next);
-    sharing.current.mic = next;
-    share(local, sharing.current);
+    chosen.current.mic = next;
+    roomRef.current?.setMicrophone(next);
     roomRef.current?.tell();
   };
 
