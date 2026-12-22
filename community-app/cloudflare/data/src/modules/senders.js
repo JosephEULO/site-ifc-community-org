@@ -53,6 +53,8 @@ import { fillWording, liveWording, LINK_DAYS } from './emailWording.js';
 import { emailInsightsOn, recordSentCopy, runSentCopyRetention } from './emailInsights.js';
 import { runEmailDigest } from './emailDigest.js';
 import { demoOn } from '../profiles.js';
+import { ONESIGNAL_ENDPOINT, oneSignalConfig, pushUrl, DEFAULT_SITE } from '../oneSignal.js';
+import { settleCallPushes } from '../callPush.js';
 import { btrim, chars } from '../rules/profile.js';
 import { serviceModuleReady } from './services.js';
 import { runUpkeep, issueMemberInviteToken } from './operations.js';
@@ -86,7 +88,6 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const isSuperAdmin = (actor) => actor.signedIn && actor.role === 'super_admin';
 
 /** The community's address for links: APP_ORIGIN's first entry, as the Edge Functions read it. */
-const DEFAULT_SITE = 'https://community.theindiefilmcollective.org';
 export const siteUrl = (env) => String(env.APP_ORIGIN || DEFAULT_SITE).split(',')[0].trim().replace(/\/+$/, '');
 /** This data service's own public address (for the newsletter's one-click unsubscribe), or null when it isn't known. */
 function publicUrl(env) {
@@ -191,20 +192,6 @@ async function brevoSendUpdate(env, cfg, to, email, opts) {
   if (updates === cfg || !r.senderRejected) return r;
   console.log(`email-send ${JSON.stringify({ kind: opts?.tags?.[0] ?? 'email', provider: 'brevo', outcome: 'sender_refused', detail: 'updates_sender' })}`);
   return brevoSend({ ...cfg, replyTo: updates.replyTo }, to, email, opts);
-}
-
-export const ONESIGNAL_ENDPOINT = 'https://api.onesignal.com/notifications';
-
-function oneSignalConfig(env) {
-  const appId = typeof env.ONESIGNAL_APP_ID === 'string' ? env.ONESIGNAL_APP_ID.trim() : '';
-  const apiKey = typeof env.ONESIGNAL_API_KEY === 'string' ? env.ONESIGNAL_API_KEY.trim() : '';
-  return appId && apiKey ? { appId, apiKey } : null;
-}
-
-/** _shared/onesignal.ts pushUrl: only addresses inside the site; a link that isn't a plain path falls back to Notifications. */
-export function pushUrl(site, link) {
-  const base = site.split(',')[0].trim().replace(/\/+$/, '');
-  return base + (/^\/[A-Za-z0-9/_?=&-]*$/.test(link) && !link.startsWith('//') ? link : '/notifications');
 }
 
 /** _shared/onesignal.ts sendPush */
@@ -2259,7 +2246,7 @@ export async function checkBackups(env, at = new Date()) {
 }
 
 export const JOBS = {
-  '* * * * *': ['send-emails', 'send-push'],
+  '* * * * *': ['send-emails', 'send-push', 'settle-call-pushes'],
   // media-backup: the nightly incremental copy of ifc-media-prod into ifc-media-backup (starts 07:40 UTC, continues on
   // later ticks if one call does not finish it); media-backup-check: one email when it is more than 26 hours old.
   // green-rooms: greenRooms.js runGreenRoomsBackfill, the referrals not yet in their inviter's Green Room (switch green_rooms).
@@ -2279,6 +2266,8 @@ export const dailyUpkeepOn = (env) => env.DAILY_UPKEEP === 'on' || env.DAILY_UPK
 const RUNNERS = {
   'send-emails': (env) => runEmailOutbox(env),
   'send-push': (env) => runPush(env),
+  // Unanswered calls' notifications become "Missed call" (messenger_call_push); does nothing while its switch is off.
+  'settle-call-pushes': async (env) => json({ missed: await settleCallPushes(env) }),
   'send-newsletter': (env) => runNewsletter(env),
   'community-guide': (env) => runGuideJobs(env),
   'daily-upkeep': (env, at) => runDaily(env, at),

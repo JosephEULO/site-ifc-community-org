@@ -42,7 +42,7 @@ const kitIn = (group: ModuleGroupId): CommunityModuleId[] =>
 
 const SITE_GROUPS: readonly ModuleGroup[] = [
   { id: 'everyday', label: 'Everyday', menuLabel: null,
-    moduleIds: ['discovery', 'messages', 'message_member_search', 'messenger_notifications_help', 'delete_notifications_messages', 'lounge_chat', 'polls', 'comment_reactions', 'docked_desktop_chat', 'messenger_chat_heads', 'messenger_group_calls', 'chat_photos', 'message_reactions', 'read_receipts'],
+    moduleIds: ['discovery', 'messages', 'message_member_search', 'messenger_notifications_help', 'delete_notifications_messages', 'lounge_chat', 'polls', 'comment_reactions', 'docked_desktop_chat', 'messenger_chat_heads', 'messenger_group_calls', 'messenger_call_push', 'chat_photos', 'message_reactions', 'read_receipts'],
     menuIds: ['feed', 'lounge', 'discover'] },
   { id: 'people', label: 'People',
     moduleIds: ['members', 'member_location', 'member_card_links', 'search_member_cards', 'online_dots', 'talent', 'independent_crews', 'connections', 'role_colors', 'badges', 'luminary_badge', 'collective_fellow', 'founding_member_badge', 'member_score'],

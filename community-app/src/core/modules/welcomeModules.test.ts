@@ -30,6 +30,7 @@ const SWITCHES = [
   { id: 'newsletter_subscribers_view', group: 'outreach', gate: null, migration: '0092_newsletter_subscribers_view.sql' },
   { id: 'messenger_chat_heads', group: 'everyday', gate: 'messages', migration: '0097_messenger_chat_heads.sql' },
   { id: 'messenger_group_calls', group: 'everyday', gate: 'messages', migration: '0098_messenger_group_calls.sql' },
+  { id: 'messenger_call_push', group: 'everyday', gate: 'messages', migration: '0099_messenger_call_push.sql' },
   { id: 'email_send_controls', group: 'outreach', gate: 'onboarding', migration: '0072_email_send_controls.sql' },
   { id: 'email_insights', group: 'outreach', gate: 'onboarding', migration: '0074_email_insights.sql' },
   { id: 'collective_plus', group: 'you', gate: null, migration: '0060_collective_plus.sql' },

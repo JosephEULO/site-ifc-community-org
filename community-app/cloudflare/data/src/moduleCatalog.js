@@ -1353,6 +1353,18 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": "messages"
     },
     {
+      "id": "messenger_call_push",
+      "label": "Call notifications",
+      "description": "Sends a phone or browser notification (\"X is calling you\") when a member is called and doesn't have the app open, and \"Missed call from X\" if nobody answers. Only to members who turned on phone and browser notifications, who can turn call notifications off in Settings. It shows the caller's name and nothing else. Needs Messenger chat heads and calls, and phone and browser notifications with the OneSignal keys. Off to start.",
+      "group": "everyday",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-MESSENGER-CALL-PUSH",
+      "parent": "messages",
+      "gate": "messages"
+    },
+    {
       "id": "chat_photos",
       "label": "Send photos in messages",
       "description": "A photo button in docked desktop chat windows. Members send pictures (images only, up to 10 MB), stored privately so only the two people in the conversation can see them. Needs Docked chat on desktop and the chat photos database update. Starts off.",
