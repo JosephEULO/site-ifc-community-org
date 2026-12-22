@@ -101,7 +101,8 @@ describe('profile banner v2 on a phone (390px)', () => {
     const menu = await openMenu(user);
     const items = within(menu).getAllByRole('menuitem').map((i) => i.textContent);
     expect(items).toEqual(expect.arrayContaining(['Share profile', 'Copy profile link', 'Member since year…']));
-    expect(items).toEqual(['Edit profile', 'Banner and picture', 'Share profile', 'Copy profile link', 'Member since year…']);
+    // SA-001: the Super Admin also adjusts another member's banner and picture, after the staff links.
+    expect(items).toEqual(['Edit profile', 'Banner and picture', 'Adjust banner', 'Adjust picture', 'Share profile', 'Copy profile link', 'Member since year…']);
   });
 });
 

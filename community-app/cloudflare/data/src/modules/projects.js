@@ -6,7 +6,7 @@
 // rules here (effectiveTier, moduleAccessFor, moduleOpen) are shared with ./listings.js.
 import { anyone } from '../policies.js';
 import { json, readJson, nowIso } from '../http.js';
-import { auditStatement } from '../audit.js';
+import { auditStatement, othersContentAudit } from '../audit.js';
 import { notifyStatements } from '../notify.js';
 import { Problems, btrim, chars, raiseProblems } from '../rules/profile.js';
 import { cleanRichText, richTextProblems, detectLang, REASON_LABELS } from '../rules/content.js';
@@ -273,7 +273,15 @@ async function saveProject({ env, actor, params, request }) {
     .bind(p.id, f.title, f.summary, f.stage_key, p.kind === 'project' ? f.stage : p.stage, f.looking_for, f.genre, f.format, f.location, f.needs, f.lang, nowIso())];
   if (f.summary !== p.summary || f.lang !== p.lang) out.push(env.DB.prepare("delete from content_translations where kind = 'project' and item_id = ?1").bind(p.id));
   if (details) out.push(detailsStatement(env, p.id, details));
-  await env.DB.batch(out);
+  // SA-001: the team (the Super Admin included) editing someone else's project leaves an audit line.
+  const fields = ['title', 'summary', 'stage_key', 'looking_for', 'genre', 'format', 'location', 'needs', 'lang'];
+  const changed = fields.filter((k) => JSON.stringify(f[k] ?? null) !== JSON.stringify(p[k] ?? null));
+  if (changed.length || details) {
+    out.push(othersContentAudit(env, v.id, p.owner_id, 'project', `Edited ${await nameOf(env, p.owner_id)}'s project ${left(f.title ?? p.title, 60)}`,
+      { kind: 'project', target: p.id, before: Object.fromEntries(changed.map((k) => [k, p[k] ?? null])), after: Object.fromEntries(changed.map((k) => [k, f[k] ?? null])),
+        detail: changed.length ? `Changed the ${changed.join(', ')}` : 'Changed the details' }));
+  }
+  await env.DB.batch(out.filter(Boolean));
   return json(true);
 }
 
@@ -518,7 +526,10 @@ async function answerJoinRequest({ env, actor, params, request }) {
     out.push(env.DB.prepare('insert or ignore into project_members (project_id, profile_id, role, joined_at) values (?1, ?2, ?3, ?4)').bind(r.project_id, r.requester_id, r.role, now));
   }
   out.push(...notifyStatements(env, r.requester_id, 'join_answer', v.id, { link: `/projects/${r.project_id}`, detail: accept ? 'accepted' : 'declined' }));
-  await env.DB.batch(out);
+  const owner = (await env.DB.prepare('select owner_id from projects where id = ?1').bind(r.project_id).first())?.owner_id;
+  out.push(othersContentAudit(env, v.id, owner, 'project', `${accept ? 'Accepted' : 'Declined'} a join request on a member's project`,
+    { kind: 'project', target: r.project_id, after: { requester: r.requester_id, accepted: Boolean(accept) } }));
+  await env.DB.batch(out.filter(Boolean));
   return json(true);
 }
 
@@ -541,6 +552,11 @@ async function leaveProject({ env, actor, params, request }) {
     ? await env.DB.prepare('delete from project_members where project_id = ?1 and profile_id = ?2').bind(params.id, who).run()
     : null;
   if (!res || res.meta.changes === 0) refuse("That person isn't on the team.");
+  if (who !== v.id) {
+    const owner = (await env.DB.prepare('select owner_id from projects where id = ?1').bind(params.id).first())?.owner_id;
+    const line = othersContentAudit(env, v.id, owner, 'project', "Took a member off a member's project team", { kind: 'project', target: params.id, before: { member: who } });
+    if (line) await line.run();
+  }
   return json(true);
 }
 

@@ -13,7 +13,7 @@
 // crews, and nothing else changes. D1 has no row security, so every rule is checked here.
 import { member, superAdmin, ownsOrSuperAdmin, superAdminPasses } from '../policies.js';
 import { json, readJson, nowIso } from '../http.js';
-import { auditStatement } from '../audit.js';
+import { auditStatement, othersContentAudit } from '../audit.js';
 import { notifyStatements } from '../notify.js';
 import { Problems, btrim, chars } from '../rules/profile.js';
 import { viewerOf, byIds } from '../posts.js';
@@ -709,7 +709,13 @@ async function changeGear({ env, actor, request, params }) {
       if (!ownsOrSuperAdmin(v, g.owner_id)) refuse('Only whoever offered the gear can change it.');
       const item = clean(d.item);
       if (chars(item) < 1 || chars(item) > CREW_LIMITS.item) refuse(`Name the gear in up to ${CREW_LIMITS.item} characters.`);
-      await env.DB.prepare('update crew_gear set item = ?2, notes = ?3 where id = ?1').bind(g.id, item, cappedText(d.notes, CREW_LIMITS.notes, 'notes')).run();
+      const notes = cappedText(d.notes, CREW_LIMITS.notes, 'notes');
+      await env.DB.batch([
+        env.DB.prepare('update crew_gear set item = ?2, notes = ?3 where id = ?1').bind(g.id, item, notes),
+        // SA-001: the Super Admin changing gear someone else offered is logged.
+        othersContentAudit(env, v.id, g.owner_id, 'crew', 'Edited gear a crew member offered', { kind: 'crew', target: g.crew_id ?? null,
+          before: { item: g.item, notes: g.notes ?? '' }, after: { item, notes } }),
+      ].filter(Boolean));
     } else refuse('Pick what to do with the gear.');
     return json(true);
   });
@@ -731,7 +737,11 @@ async function addAreaItem({ env, actor, request, params }) {
     const n = await env.DB.prepare('select count(*) as n from crew_area_items where crew_id = ?1 and kind = ?2').bind(c.id, kind).first();
     if (n.n >= CREW_LIMITS.area) refuse(`Keep up to ${CREW_LIMITS.area} of each kind in the crew area.`);
     const id = crypto.randomUUID();
-    await env.DB.prepare('insert into crew_area_items (id, crew_id, kind, name, notes, added_by, created_at) values (?1, ?2, ?3, ?4, ?5, ?6, ?7)').bind(id, c.id, kind, name, notes, v.id, nowIso()).run();
+    await env.DB.batch([
+      env.DB.prepare('insert into crew_area_items (id, crew_id, kind, name, notes, added_by, created_at) values (?1, ?2, ?3, ?4, ?5, ?6, ?7)').bind(id, c.id, kind, name, notes, v.id, nowIso()),
+      // SA-001: the Super Admin adding to a crew they aren't in is logged.
+      m ? null : auditStatement(env, v.id, 'crew', `Added to the crew area of ${c.name}`, { kind: 'crew', target: c.id, after: { kind, name } }),
+    ].filter(Boolean));
     return json(id);
   });
 }
@@ -743,7 +753,11 @@ async function removeAreaItem({ env, actor, params }) {
     if (!a) refuse("That isn't in the crew area any more.");
     const { m } = await openCrew(env, v, a.crew_id);
     if (!(leads(v, m) || (m && a.added_by === v.id))) refuse('Only whoever added it, the Producer or a Co-lead can take it out.');
-    await env.DB.prepare('delete from crew_area_items where id = ?1').bind(a.id).run();
+    await env.DB.batch([
+      env.DB.prepare('delete from crew_area_items where id = ?1').bind(a.id),
+      // SA-001: the Super Admin (as a lead) taking out something another member added is logged.
+      superAdminPasses(v) ? othersContentAudit(env, v.id, a.added_by, 'crew', 'Took an item out of a crew area', { kind: 'crew', target: a.crew_id, before: { kind: a.kind, name: a.name } }) : null,
+    ].filter(Boolean));
     return json(true);
   });
 }

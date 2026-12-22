@@ -47,7 +47,11 @@
     "bannerHint": "Lecture seule : les modifications sont désactivées.",
     "exit": "Quitter",
     "exitLabel": "Quitter Voir en tant que",
-    "region": "Voir en tant que"
+    "region": "Voir en tant que",
+    "rolesLabel": "Rôles",
+    "role_moderator": "Modérateur",
+    "role_sponsor": "Sponsor",
+    "role_space_admin": "Admin de l’Espace"
   },
   "Maintenance": {
     "banner": "De retour bientôt",

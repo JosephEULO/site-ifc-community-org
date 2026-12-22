@@ -47,7 +47,11 @@
     "bannerHint": "Look only: changes are turned off.",
     "exit": "Exit",
     "exitLabel": "Exit View as",
-    "region": "View as"
+    "region": "View as",
+    "rolesLabel": "Roles",
+    "role_moderator": "Moderator",
+    "role_sponsor": "Sponsor",
+    "role_space_admin": "Space Admin"
   },
   "Maintenance": {
     "banner": "Back soon",

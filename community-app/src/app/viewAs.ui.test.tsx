@@ -22,7 +22,9 @@ function renderAt(path: string, accountId: string) {
   return router;
 }
 const W = { timeout: 5000 };
-const LEVELS = ['Visitor (signed out)', 'Community', 'Collective+ Emerging', 'Collective+ Talent', 'Collective+ Creator', 'Studio'];
+const LEVELS = ['Visitor (signed out)', 'Community', 'Collective+ Emerging', 'Collective+ Talent', 'Collective+ Creator', 'Studio',
+  // SA-001: the roles, after the levels.
+  'Moderator', 'Sponsor', 'Space Admin'];
 
 async function openMenu() {
   const user = userEvent.setup();
@@ -122,6 +124,23 @@ describe('View as a member level', () => {
     await waitFor(() => expect(screen.queryByRole('region', { name: 'View as' })).not.toBeInTheDocument(), W);
     expect(activeViewAs()).toBeNull();
     await waitFor(async () => expect(await sidebarAdminLinks()).toHaveLength(1), W);
+  });
+
+  it('SA-001: picking Moderator, Sponsor or Space Admin shows the gold bar with the role, no Admin, and Exit brings it back', { timeout: 30000 }, async () => {
+    adminStore.setModule('view_as', true);
+    renderAt('/', 'admin');
+    await waitFor(async () => expect(await sidebarAdminLinks()).toHaveLength(1), W);
+    for (const [name, id] of [['Moderator', 'moderator'], ['Sponsor', 'sponsor'], ['Space Admin', 'space_admin']] as const) {
+      const { user, menu } = await openMenu();
+      await user.click(within(await levels(user, menu)).getByRole('menuitemradio', { name }));
+      const bar = await screen.findByRole('region', { name: 'View as' }, W);
+      expect(within(bar).getByRole('status')).toHaveTextContent(`Viewing as ${name}`);
+      expect(activeViewAs()).toBe(id);
+      await waitFor(async () => expect(await sidebarAdminLinks()).toHaveLength(0), W);
+      await userEvent.setup().click(within(bar).getByRole('button', { name: 'Exit View as' }));
+      await waitFor(() => expect(screen.queryByRole('region', { name: 'View as' })).not.toBeInTheDocument(), W);
+      await waitFor(async () => expect(await sidebarAdminLinks()).toHaveLength(1), W);
+    }
   });
 
   it('picking Visitor shows the site signed out, with the gold bar and Exit still there', { timeout: 30000 }, async () => {

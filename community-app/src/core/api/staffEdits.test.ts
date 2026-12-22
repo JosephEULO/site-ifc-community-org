@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildViewer, changeMemberSignIn, findCredits, getAuditLog, updateProfile } from './mockApi';
 import { store } from './store';
-import { canEditMemberProfile, canManageSignIn } from '../permissions';
+import { canEditMemberImages, canEditMemberProfile, canManageSignIn } from '../permissions';
 import { imdbNameId, linkProblems } from '../profile/links';
 import type { ProfileWrite } from '../profile/schema';
 
@@ -28,6 +28,20 @@ describe('staff edits', () => {
     expect((await updateProfile(sam(), 'm-joseph', writeFor('m-joseph', { bio: 'x' }))).ok).toBe(false);
     const log = await getAuditLog(joey());
     expect(log?.[0]).toMatchObject({ summary: "Edited Maya Okafor's profile", detail: 'Changed the bio' });
+  });
+
+  it('SA-001: the Super Admin edits everyone’s profile and pictures, staff included, logged; members and Moderators keep their limits', async () => {
+    const samRow = store.byId('m-sam')!; // a Moderator
+    expect(canEditMemberProfile(joey(), samRow)).toBe(true);
+    expect(canEditMemberImages(joey(), samRow)).toBe(true);
+    expect(canEditMemberProfile(joey(), { ...samRow, moderatesRoom: true })).toBe(true);
+    expect(canEditMemberProfile(maya(), samRow)).toBe(false);
+    expect(canEditMemberImages(maya(), samRow)).toBe(false);
+    expect(canEditMemberProfile(sam(), { ...store.byId('m-maya')!, moderatesRoom: true })).toBe(false);
+    expect(canEditMemberProfile(joey(), { ...samRow, isAi: true })).toBe(false);
+    const r = await updateProfile(joey(), 'm-sam', writeFor('m-sam', { bio: 'Moderator and editor.' }));
+    expect(r.ok).toBe(true);
+    expect((await getAuditLog(joey()))?.[0]).toMatchObject({ summary: "Edited Sam Whitlock's profile", detail: 'Changed the bio' });
   });
 
   it('only the Super Admin changes a member’s sign-in, never their own', async () => {
