@@ -1,4 +1,0 @@
-
-> indie-film-collective-community@0.1.0 typecheck /tmp/claude-0/s/486771065547/scratchpad/msg001/repo/community-app
-> tsc -p tsconfig.json && tsc -p tsconfig.node.json && tsc -p cloudflare/media/tsconfig.json && tsc -p cloudflare/functions/tsconfig.json && tsc -p cloudflare/scheduler/tsconfig.json && tsc -p superadmin/tsconfig.json
-
