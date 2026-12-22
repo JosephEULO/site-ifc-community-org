@@ -9,12 +9,13 @@ import { useViewer } from '@/core/auth/useViewer';
 import { useT } from '@/core/i18n';
 import { Avatar } from '@/design-system';
 import { useCallStore } from './callStore';
+import { useMovableWindow } from './useMovableWindow';
 
 /**
  * Messenger-style one-to-one calls (MSG-001, switch messenger_chat_heads, off to start). Mounted once in the app shell:
  *  - asks the data service every 4 seconds (15 while the tab is hidden) whether someone is calling, because nothing can
  *    push to one member: the incoming-call window rings with Accept and Decline;
- *  - shows the call window: the other person's photo and name with "Calling…" while it rings; their video filling the
+ *  - shows the call window, which the member can move around the screen (useMovableWindow): the other person's photo and name with "Calling…" while it rings; their video filling the
  *    window and your own camera small in the corner once it connects; camera, microphone and a red hang-up.
  * Calls use the same Cloudflare Realtime room as Meetings (RealtimeRoom). Nothing is recorded.
  */
@@ -169,6 +170,8 @@ function CallWindow() {
   const localVideo = useRef<HTMLVideoElement>(null);
   const remoteVideo = useRef<HTMLVideoElement>(null);
   const hangRef = useRef<HTMLButtonElement>(null);
+  const windowRef = useRef<HTMLElement>(null);
+  const { style, areaProps, handleProps } = useMovableWindow(windowRef);
   const name = call.other.displayName;
   const over = isOver(call.status);
 
@@ -250,19 +253,27 @@ function CallWindow() {
   const btn = 'grid size-12 place-items-center rounded-full transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tungsten';
 
   return (
-    <section role="dialog" aria-modal="false" aria-label={t('Calls.window', { name })}
+    <section ref={windowRef} style={style} role="dialog" aria-modal="false" aria-label={t('Calls.window', { name })}
       className={clsx('fixed z-[60] flex flex-col overflow-hidden bg-[#0b0b0d] text-white shadow-2xl shadow-black/70',
         // A video call opens in the middle of the screen (owner, Dec 22, 2026); a voice call stays out of the way at the bottom.
         isVideo
           ? 'inset-0 m-auto h-[min(34rem,calc(100dvh-2rem))] w-[min(22rem,calc(100vw-1.5rem))] rounded-2xl border border-line'
           : 'inset-x-0 bottom-0 h-[min(34rem,100dvh)] sm:inset-x-auto sm:bottom-5 sm:right-24 sm:h-[30rem] sm:w-[22rem] sm:rounded-2xl sm:border sm:border-line')}>
+      {/* The top area moves the window (MSG-004): drag it, or use the handle's arrow keys. It never scrolls the page. */}
+      <div {...areaProps} data-testid="call-move-area" className="absolute inset-x-0 top-0 z-10 flex h-16 cursor-grab touch-none select-none justify-center active:cursor-grabbing">
+        <button type="button" {...handleProps} aria-label={t('Calls.move')} aria-describedby="ifc-call-move-hint" title={t('Calls.moveHint')}
+          className="grid h-6 w-20 cursor-[inherit] touch-none place-items-center rounded-b-lg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-tungsten">
+          <span aria-hidden className="h-1 w-10 rounded-full bg-white/50" />
+        </button>
+        <span id="ifc-call-move-hint" className="sr-only">{t('Calls.moveHint')}</span>
+      </div>
       {/* Their video fills the window; before it arrives (and on voice calls), their photo. */}
       {showRemoteVideo
         ? <video ref={remoteVideo} autoPlay playsInline aria-label={t('Calls.them', { name })} className="absolute inset-0 size-full object-cover" />
         : <span aria-hidden className="absolute inset-0 bg-gradient-to-b from-[#2a2118] to-[#0b0b0d]" />}
       {remote && !isVideo && <audio ref={(el) => { if (el) el.srcObject = remote; }} autoPlay />}
       {remote && isVideo && !showRemoteVideo && <audio ref={(el) => { if (el) el.srcObject = remote; }} autoPlay />}
-      <div className={clsx('relative flex flex-1 flex-col items-center gap-2 px-4 text-center', showRemoteVideo ? 'justify-start pt-4' : 'justify-center')}>
+      <div className={clsx('relative flex flex-1 flex-col items-center gap-2 px-4 text-center', showRemoteVideo ? 'justify-start pt-7' : 'justify-center')}>
         {!showRemoteVideo && <Avatar member={{ ...call.other }} size="xl" shape="round" liveAs={null} onlineDot={false} className="!rounded-full" />}
         <p className="font-display text-2xl leading-tight drop-shadow">{name}</p>
         <p role="status" aria-live="polite" className="text-sm text-white/80 drop-shadow">{status}</p>
