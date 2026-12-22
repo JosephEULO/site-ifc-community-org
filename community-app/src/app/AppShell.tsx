@@ -21,6 +21,7 @@ import { StudioTopBar } from './studio/StudioTopBar';
 import { ChatDock } from '@/features/support/ChatDock';
 import { FeedbackCardHost } from '@/features/feedback/FeedbackCard';
 import { DockedChats } from '@/features/support/DockedChats';
+import { CallLayer } from '@/features/messenger/CallLayer';
 import { OnlinePresence } from '@/features/community/OnlinePresence';
 import { NotificationBell } from '@/features/notifications/NotificationBell';
 import { LiveNowBar } from '@/features/live/LiveParts';
@@ -295,6 +296,7 @@ export function AppShell() {
       <QuietBoundary name="ChatDock"><ChatDock /></QuietBoundary>
       <QuietBoundary name="FeedbackCard"><FeedbackCardHost /></QuietBoundary>
       <QuietBoundary name="DockedChats"><DockedChats /></QuietBoundary>
+      <QuietBoundary name="CallLayer"><CallLayer /></QuietBoundary>
       <QuietBoundary name="OnlinePresence"><OnlinePresence /></QuietBoundary>
 
       {/* Mobile tab bar */}

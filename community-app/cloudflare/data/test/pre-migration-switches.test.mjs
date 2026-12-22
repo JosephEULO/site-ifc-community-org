@@ -27,6 +27,7 @@ import { auditionRoutes } from '../src/modules/auditions.js';
 import { teenPlaceRoutes } from '../src/modules/teenPlaces.js';
 import { feedbackCardRoutes } from '../src/modules/feedbackCard.js';
 import { newsletterSubscriberRoutes } from '../src/modules/newsletterSubscribers.js';
+import { messengerCallRoutes } from '../src/modules/messengerCalls.js';
 
 const UUID = '00000000-0000-4000-8000-000000000001';
 let w; let token;
@@ -63,7 +64,7 @@ test('every switch a migration from 0053 on seeds off is in SEEDED_OFF (a new mi
 
 test('no switch row: every route of those modules is 404 module_off, for the Super Admin too', async () => {
   const routes = [...conductRoutes, ...feedbackRoutes, ...builderRoutes, ...betaPointsRoutes, ...collectivePlusRoutes, ...tourRoutes,
-    ...hibernationRoutes, ...frontDoorRoutes, ...emailTrackingRoutes, ...invitationCardRoutes, ...emailSendControlRoutes, ...emailSentCopyRoutes, ...signupCardEditRoutes, ...auditionRoutes, ...teenRoutes, ...teenPlaceRoutes, ...feedbackCardRoutes, ...memberActionRoutes, ...memberThemeRoutes, ...memberActivityPageRoutes, ...newsletterSubscriberRoutes].filter((r) => SEEDED_OFF.has(r.module));
+    ...hibernationRoutes, ...frontDoorRoutes, ...emailTrackingRoutes, ...invitationCardRoutes, ...emailSendControlRoutes, ...emailSentCopyRoutes, ...signupCardEditRoutes, ...auditionRoutes, ...teenRoutes, ...teenPlaceRoutes, ...feedbackCardRoutes, ...memberActionRoutes, ...memberThemeRoutes, ...memberActivityPageRoutes, ...newsletterSubscriberRoutes, ...messengerCallRoutes].filter((r) => SEEDED_OFF.has(r.module));
   assert.ok(routes.length >= 30, `${routes.length} routes`);
   for (const r of routes) {
     const path = r.path.replace(/:[a-z_]+/g, UUID); // as the router reads a parameter
