@@ -260,7 +260,7 @@ describe('Listen: the owner reading each card (kindness_cards_split on)', () => 
     }
     for (let i = 4; i >= 1; i--) {
       await user.click(within(dialog).getByRole('button', { name: LABEL }));
-      expect(audioEl().getAttribute('src')).toBe(`/audio/kindness/kindness-card-${i}-v1.mp3`);
+      expect(audioEl().getAttribute('src')).toBe(`/audio/kindness/kindness-card-${i}-v2.mp3`);
       expect(within(dialog).getByRole('button', { name: LABEL })).toHaveAttribute('aria-pressed', 'true');
       expect(within(dialog).getByRole('button', { name: LABEL })).toHaveAccessibleName('Pause');
       if (i > 1) await user.click(within(dialog).getByRole('button', { name: 'Back' }));
@@ -286,7 +286,7 @@ describe('Listen: the owner reading each card (kindness_cards_split on)', () => 
     expect(audioEl().paused).toBe(true);
     for (let i = 0; i < 3; i++) await user.click(within(dialog).getByRole('button', { name: 'Continue' }));
     await user.click(within(dialog).getByRole('button', { name: LABEL }));
-    expect(audioEl().getAttribute('src')).toBe('/audio/kindness/kindness-card-4-v1.mp3');
+    expect(audioEl().getAttribute('src')).toBe('/audio/kindness/kindness-card-4-v2.mp3');
     expect(audioEl().paused).toBe(false);
     await user.click(within(dialog).getByRole('checkbox'));
     await user.click(within(dialog).getByRole('button', { name: 'Agree & Join' }));
@@ -331,7 +331,7 @@ describe('Listen: the owner reading each card (kindness_cards_split on)', () => 
     for (let i = 2; i <= 4; i++) {
       await user.click(within(dialog).getByRole('button', { name: 'Continue' }));
       await user.click(within(dialog).getByRole('button', { name: LABEL }));
-      expect(audioEl().getAttribute('src')).toBe(`/audio/kindness/kindness-card-${i}-v1.mp3`);
+      expect(audioEl().getAttribute('src')).toBe(`/audio/kindness/kindness-card-${i}-v2.mp3`);
     }
   });
 
