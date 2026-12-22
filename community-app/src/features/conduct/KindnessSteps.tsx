@@ -81,11 +81,13 @@ const TOP_SPACE = ['pt-12 sm:pt-28', 'pt-8 sm:pt-20', 'pt-1 sm:pt-16', 'pt-6 sm:
 const PHOTOS = ['/kindness/kindness-on-set.webp', '/kindness/kindness-crew.webp', '/kindness/kindness-on-set.webp', '/kindness/kindness-crew.webp'];
 
 /**
- * Each card's recording, in public/audio/kindness. The "-v1" is the recording's own version: when a card's words change,
+ * Each card's recording, in public/audio/kindness. The "-v2" is the recording's own version: when a card's words change,
  * add new files with the next number (never overwrite one), so no browser or cache keeps playing the old words.
+ * KC-009 (owner's picks 1A 2A 3A 4A, Dec 22, 2026): v2 is the new English recording of the current card words; the v1
+ * files stay beside them.
  */
 const AUDIO_DIR = '/audio/kindness';
-const AUDIO_VERSION = 'v1';
+const AUDIO_VERSION = 'v2';
 export const CARD_AUDIO = [1, 2, 3, 4].map((n) => ({
   src: `${AUDIO_DIR}/kindness-card-${n}-${AUDIO_VERSION}.mp3`,
   transcript: `${AUDIO_DIR}/kindness-card-${n}-${AUDIO_VERSION}.txt`,

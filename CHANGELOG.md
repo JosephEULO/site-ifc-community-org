@@ -3,6 +3,7 @@ Created/updated: 2026-12-05 | ChatGPT | GPT-6.2 | initial draft
 
 ## Unreleased
 - [timestamp | platform | agent | task ID | change]
+- [2026-12-22T04:22:57+00:00 | Claude Code (cloud) | claude-code | KC-009 app | Proposed] The Kindness Code cards' Listen button plays the owner's new English recordings (his picks 1A 2A 3A 4A).
 - [2026-12-18T20:12:41-05:00 | Claude Code (cloud) | Claude | PLUS-001 | Proposed] Member levels card shows Collective+ Talent & Creator at $39.99/mo (owner's list prices, shown only; nothing charged).
 - [2026-12-18T19:40:10-05:00 | Claude Code (cloud) | Claude | PLUS-001 | Proposed] Membership levels carry their final names everywhere (Community, Collective+ Emerging, Collective+ Talent, Collective+ Creator, Collective+ Talent & Creator, Studio); Admin › Modules shows every level and what it opens, and lets the owner set the level of each new module. No prices or checkout.
 - [2026-12-18T19:08:21-05:00 | Claude Code (cloud) | Claude | KIT-001 | Proposed] Module kit for building each new module in its own folder (community-app/modules/<id>/) with its own build files, tests and translations; `pnpm new:module`, `pnpm gen:modules`, `pnpm check:modules`; reserved migration blocks; member-level checks for modules (requireLevel / useLevel); empty Production and Learning menu groups. Nothing visible to members changes.

@@ -1445,3 +1445,10 @@ export const liveRoutes = [
   { method: 'POST', path: '/meetings/:id/leave', module: 'live', allow: anyone, handler: leaveMeeting },
   { method: 'POST', path: '/stream/video', module: 'stream', allow: anyone, handler: streamVideo },
 ];
+
+// Shared with the one-to-one calls of messenger_chat_heads (messengerCalls.js, MSG-001): the same Cloudflare Realtime app,
+// requests and monthly cap as Meetings. Exported unchanged; nothing above behaves differently.
+export {
+  ICE_SERVERS, REALTIME_NOT_CONNECTED, readRealtimeConfig, isSessionDescription, isTrackName, isMid, newSession, publishTracks, pullTracks, renegotiate,
+  closeTracks, callRealtime, realtimeModuleOn, realtimeGbThisMonth, settingsOf, monthKey, keysOf,
+};

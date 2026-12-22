@@ -126,14 +126,14 @@ test('switch on: Listen plays each card’s own recording in a real browser; not
     await expect(listen).toHaveText('Pause');
     await expect(listen).toHaveAccessibleName('Pause');
     await expect.poll(async () => (await audioState(page)).time).toBeGreaterThan(0); // really playing
-    expect((await audioState(page)).src).toBe(`/audio/kindness/kindness-card-${i}-v1.mp3`);
+    expect((await audioState(page)).src).toBe(`/audio/kindness/kindness-card-${i}-v2.mp3`);
     if (i < 4) {
       await dialog.getByRole('button', { name: 'Continue' }).click();
       expect((await audioState(page)).paused).toBe(true);
       await expect(dialog.getByRole('button', { name: LISTEN })).toHaveAttribute('aria-pressed', 'false');
     }
   }
-  expect(requested).toEqual(expect.arrayContaining([1, 2, 3, 4].map((n) => `/audio/kindness/kindness-card-${n}-v1.mp3`)));
+  expect(requested).toEqual(expect.arrayContaining([1, 2, 3, 4].map((n) => `/audio/kindness/kindness-card-${n}-v2.mp3`)));
   await dialog.getByRole('checkbox', { name: /I’ve read The Collective Kindness Code/ }).check();
   await dialog.getByRole('button', { name: 'Agree & Join' }).click();
   await expect(dialog).toHaveCount(0);
