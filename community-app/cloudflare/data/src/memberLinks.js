@@ -185,6 +185,12 @@ export const MEMBER_LINKS = {
   'message_reports.author_id': 'delete',
   'message_reports.reporter_id': 'null',
   'message_reports.resolved_by': 'null',
+  // Messenger chat heads and calls (0097, MSG-001): a member's calls, call sessions and last-active time are theirs
+  // (also ON DELETE CASCADE).
+  'messenger_call_rtc.profile_id': 'delete',
+  'messenger_calls.callee_id': 'delete',
+  'messenger_calls.caller_id': 'delete',
+  'messenger_last_active.profile_id': 'delete',
   'newsletter_deliveries.profile_id': 'delete',
   'newsletter_issues.created_by': 'null',
   'newsletter_unsubscribes.profile_id': 'delete',
