@@ -80,7 +80,7 @@ export const HIERARCHY: Record<CommunityModuleId, Entry> = {
   chat_photos: f('messages'), message_reactions: f('messages'), read_receipts: f('messages'),
   messenger_notifications_help: f('messages'), staff_message_anyone: f('messages'), bug_screenshots: f('report_bug'),
   signin_passkeys: f('core_signin'), signin_linking: f('core_signin'), facebook_email_fallback: f('core_signin'),
-  demo_content: f('core_admin'), newsletter_subscribers_view: f('core_admin'), admin_in_profile_menu: f('core_admin'), view_as: f('core_admin'),
+  demo_content: f('core_admin'), newsletter_subscribers_view: f('core_admin'), admin_in_profile_menu: f('core_admin'), view_as: f('core_admin'), member_levels_editor: f('core_admin'),
   guide_skills: f('core_guides'), guide_memory: f('core_guides'), chapter_directory: f('chapters'), chapter_gap_hints: f('chapters'), chapter_rooms: f('chapters'), chapter_auto_join: f('chapters'), chapter_roles: f('chapters'), chapter_leadership_calls: f('chapters'), chapter_elections: f('chapters'), chapter_production_guide: f('chapters'), chapter_venues: f('chapters'), chapter_challenges_vs: f('chapters'), chapter_meetup_rhythm: f('chapters'), chapter_archive_ui: f('chapters'), chapter_wall: f('chapters'),
   // The menu group switches only matter while Grouped menu is on.
   group_everyday: f('grouped_menu'), group_people: f('grouped_menu'), group_rooms_events: f('grouped_menu'),

@@ -11,6 +11,8 @@ import { spaces as seedSpaces } from './seed';
 import { DEMO_SPACES } from '../demo/content';
 import type { HeroSlider, MockStill, Space, SpaceVisibility } from '../types';
 import { defaultAccess, type AccessModuleId, type AccessRule } from '../membership/moduleAccess';
+import { levelEditsFrom, type LevelEdit, type LevelEdits, type LevelWordId } from '../membership/levelWords';
+import { wordsChanged } from '../i18n';
 import { GROUP_OF_MODULE, groupSwitchId } from '../modules/groups';
 import { gateOf } from '../modules/hierarchy';
 import { KIT_IN_BUILD, type KitModuleId } from '../modules/kit';
@@ -123,6 +125,8 @@ const SITE_MODULES = [
   { id: 'account_hibernation', label: 'Hibernate inactive accounts', description: 'Members with no activity for 60 days are hibernated: hidden from the directory, people search, profile pages and Top Builders for everyone but staff. Nothing is deleted. Each member is told by a notification and an email 7 days before, and nobody is hibernated without that warning. Signing in again wakes the account at once. Moderators and the Super Admin are never hibernated. Admin, Hibernation shows counts and lets the Super Admin exempt or wake a member (audited). Starts off.' },
   { id: 'member_actions', label: 'Member actions (hibernate, suspend, delete)', description: 'Super Admin actions on a member, from Admin, Members: Hibernate, Suspend (a reminder, a formal warning, a timed suspension of 7 days, 30 on a repeat, or an immediate hold pending review) and Delete. Hibernated and suspended members are hidden from the whole community site and suspended members can\'t sign in; Wake or Lift brings everything back. Delete removes the member and everything they made, keeping only their name on credits on other people\'s projects. The always-on AI Moderator can give reminders, warnings and a 7-day hold, and proposes anything heavier for a person to confirm. Every sanction notifies staff in the app and is logged on the member\'s record. Starts off.' },
   { id: 'member_activity_page', label: 'Member activity page', description: 'A page for each member in Admin, Members (the Activity link on their card) with everything on their record, newest first: moderation, account, profile, posts and comments, projects, invites and onboarding, and staff actions, each a filter button that shows only when it has entries. The Super Admin sees all of it; moderators see the Moderation filter only. Uses what is already logged; it never shows secret ballot choices, direct-message text or blocks. Opening a member\'s page is written to the audit log. Starts off.' },
+  // Member levels editor (MOD-001; owner, Dec 23, 2026). Starts off; migration 0087 seeds it.
+  { id: 'member_levels_editor', label: 'Member levels editor', description: 'Makes the Member levels card at the top of Admin, Modules fold open and shut, and lets a Super Admin edit each level: which modules it opens, its shown name, its Unlocks list and its monthly price. A price change is for new sign ups only; members who already pay keep their price. Every edit is in the Audit log. Off to start; while off, the card, the names and the prices are the built in ones, and module settings stay as saved.' },
   { id: 'view_as', label: 'View as a member level', description: 'Adds “View as” to the menu under your photo, for Super Admins only: pick Community, Collective+ Emerging, Collective+ Talent, Collective+ Creator or Studio (and Collective+ Talent & Creator while Collective+ levels is on) and the site shows itself exactly as a member of that level sees it, with no admin links or buttons. A gold bar at the top of every page says which level you’re viewing as, with an Exit button. It’s look-only: every change is refused until you exit. It lasts across pages and reloads until you exit or sign out. Starts off.' },
   // Film-style icons and the one-line Events filters (Joey, 2026-11-26 to 28). Both start off.
   { id: 'film_icons', label: 'Film-style icons', description: 'Illustrated film icons in logo gold: a slate, stopwatch, film reel and signed contract on the Indie Film Lab cards, a velvet rope on the members-only discussions band, and pictures on the Discover page’s Browse by Category tiles (masks, director’s chair, camera, Rooms stage door, film strip, ticket, megaphone, call sheet). Rooms also gets the stage-door icon in the menu. Off: the current line icons.' },
@@ -252,7 +256,7 @@ export const COMMUNITY_MODULES: readonly { id: SiteModuleId | KitModuleId; label
 ];
 /** Modules that start switched off until the Super Admin turns them on. */
 // Demo content starts on in the preview only (not in tests, which switch it on themselves); off on the live site.
-export const MODULES_OFF_BY_DEFAULT: ReadonlySet<string> = new Set(['messenger_chat_heads', 'messenger_group_calls', 'messenger_call_push', 'kindness_cards_split', 'feedback_card', 'teen_membership', 'teen_jurisdiction_rules', 'audition_tracker', 'casting_self_tapes', 'casting_open_window', 'casting_rules_sides', 'casting_fair_play', 'casting_review_room', 'front_door_v2', 'email_tracking', 'admin_card_v2', 'email_send_controls', 'email_insights', 'signup_card_edit', 'newsletter_subscribers_view', 'invite_only_join', 'collective_plus', 'beta_points', 'account_hibernation', 'member_actions', 'member_activity_page', 'link_hints', 'guided_tour', 'beta_builder_scorecard', 'feature_suggestions', 'bug_report_v2', 'profile_required', 'code_of_conduct', 'founding_member_badge', 'member_accent', 'member_themes', 'grouped_menu', 'fiscal_sponsorship', 'legal_policies', 'signin_passkeys', 'signin_apple', 'facebook_email_fallback', 'admin_in_profile_menu', 'view_as', 'lab_page_look', 'admin_overview_look', 'mobile_layout_v2', 'email_template_v2', 'chapters', 'chapter_gap_hints', 'chapter_auto_join', 'chapter_roles', 'chapter_leadership_calls', 'chapter_elections', 'chapter_production_guide', 'chapter_venues', 'chapter_challenges_vs', 'chapter_meetup_rhythm', 'chapter_archive_ui', 'chapter_wall', 'independent_crews', 'ai_failover', 'guide_skills', 'guide_memory', 'guest_preview', 'film_icons', 'events_one_line_filters', 'logo_hover', 'comment_reactions', 'online_dots', 'member_card_links', 'saved_everything', 'search_member_cards', 'message_member_search', 'messenger_notifications_help', 'member_score', 'badges', 'luminary_badge', 'role_colors', 'event_networking', 'engagement_tracker', 'onboarding', 'turnstile', 'posthog', 'realtime_video', 'web_analytics', 'newsletter', 'push_notifications', 'report_bug', 'member_card', 'profile_banner_v2', 'bug_screenshots', 'listing_archive', 'delete_notifications_messages', 'event_cards', 'cinematic_event_page', 'rough_cut_events', 'screening_film_details', 'docked_desktop_chat', 'chat_photos', 'message_reactions', 'read_receipts', 'project_details', 'staff_message_anyone', 'short_referral_links', 'invite_to_front_signup', 'invite_request_credit', 'green_rooms', 'collective_fellow', 'invite_page_welcome', 'copy_invite_link', 'group_production', 'group_learning', 'role_categories_v2', 'kindness_code_v2', ...KIT_SWITCHES.map((m) => m.id), ...(BACKEND !== 'supabase' && import.meta.env.MODE !== 'test' ? [] : ['demo_content'])]);
+export const MODULES_OFF_BY_DEFAULT: ReadonlySet<string> = new Set(['member_levels_editor', 'messenger_chat_heads', 'messenger_group_calls', 'messenger_call_push', 'kindness_cards_split', 'feedback_card', 'teen_membership', 'teen_jurisdiction_rules', 'audition_tracker', 'casting_self_tapes', 'casting_open_window', 'casting_rules_sides', 'casting_fair_play', 'casting_review_room', 'front_door_v2', 'email_tracking', 'admin_card_v2', 'email_send_controls', 'email_insights', 'signup_card_edit', 'newsletter_subscribers_view', 'invite_only_join', 'collective_plus', 'beta_points', 'account_hibernation', 'member_actions', 'member_activity_page', 'link_hints', 'guided_tour', 'beta_builder_scorecard', 'feature_suggestions', 'bug_report_v2', 'profile_required', 'code_of_conduct', 'founding_member_badge', 'member_accent', 'member_themes', 'grouped_menu', 'fiscal_sponsorship', 'legal_policies', 'signin_passkeys', 'signin_apple', 'facebook_email_fallback', 'admin_in_profile_menu', 'view_as', 'lab_page_look', 'admin_overview_look', 'mobile_layout_v2', 'email_template_v2', 'chapters', 'chapter_gap_hints', 'chapter_auto_join', 'chapter_roles', 'chapter_leadership_calls', 'chapter_elections', 'chapter_production_guide', 'chapter_venues', 'chapter_challenges_vs', 'chapter_meetup_rhythm', 'chapter_archive_ui', 'chapter_wall', 'independent_crews', 'ai_failover', 'guide_skills', 'guide_memory', 'guest_preview', 'film_icons', 'events_one_line_filters', 'logo_hover', 'comment_reactions', 'online_dots', 'member_card_links', 'saved_everything', 'search_member_cards', 'message_member_search', 'messenger_notifications_help', 'member_score', 'badges', 'luminary_badge', 'role_colors', 'event_networking', 'engagement_tracker', 'onboarding', 'turnstile', 'posthog', 'realtime_video', 'web_analytics', 'newsletter', 'push_notifications', 'report_bug', 'member_card', 'profile_banner_v2', 'bug_screenshots', 'listing_archive', 'delete_notifications_messages', 'event_cards', 'cinematic_event_page', 'rough_cut_events', 'screening_film_details', 'docked_desktop_chat', 'chat_photos', 'message_reactions', 'read_receipts', 'project_details', 'staff_message_anyone', 'short_referral_links', 'invite_to_front_signup', 'invite_request_credit', 'green_rooms', 'collective_fellow', 'invite_page_welcome', 'copy_invite_link', 'group_production', 'group_learning', 'role_categories_v2', 'kindness_code_v2', ...KIT_SWITCHES.map((m) => m.id), ...(BACKEND !== 'supabase' && import.meta.env.MODE !== 'test' ? [] : ['demo_content'])]);
 export type CommunityModuleId = SiteModuleId | KitModuleId;
 
 /** Switches each Space has. */
@@ -325,6 +329,8 @@ interface AdminState {
   invites: { memberId: string; email: string; invitedAt: string }[];
   /** Which tiers can use each module (defaults: DEFAULT_ACCESS). */
   moduleAccess: Partial<Record<AccessModuleId, AccessRule>>;
+  /** What the Super Admin edited about each member level: name, Unlocks list, price (MOD-001). */
+  levelEdits: LevelEdits;
   /** Pictures on the Home page that the super-admin changed (Joey, 2026-11-12). */
   homeImages: Partial<Record<string, MockStill>>;
   /** Slides on the site's banners (Home, Indie Film Lab page). Super Admins only. */
@@ -332,7 +338,7 @@ interface AdminState {
 }
 
 const KEY = 'ifc-demo-admin-v1';
-const empty = (): AdminState => ({ modules: {}, spaceModules: {}, spaceSettings: {}, roles: { custom: [], retired: [] }, audit: [], createdSpaces: [], invites: [], moduleAccess: {}, homeImages: {}, siteHeroes: {} });
+const empty = (): AdminState => ({ modules: {}, spaceModules: {}, spaceSettings: {}, roles: { custom: [], retired: [] }, audit: [], createdSpaces: [], invites: [], moduleAccess: {}, levelEdits: {}, homeImages: {}, siteHeroes: {} });
 
 function load(): AdminState {
   try {
@@ -407,6 +413,7 @@ export const adminStore = {
     state = { ...state, modules: { ...state.modules, [id]: on } };
     save();
     syncRoleCategories();
+    if (id === 'member_levels_editor') wordsChanged();
   },
   isSpaceModuleOn(spaceId: string, id: SpaceModuleId): boolean {
     return state.spaceModules[spaceId]?.[id] ?? spaceModuleDefault(id);
@@ -455,6 +462,22 @@ export const adminStore = {
     state = { ...state, moduleAccess: { ...state.moduleAccess, [id]: rule } };
     save();
   },
+  /** Every level's edits as saved, whatever the switch says (levelWords.ts reads them only while it is on). */
+  levelEdits(): LevelEdits {
+    return state.levelEdits;
+  },
+  /** The live site's level names, lists and prices, as the data service has them (ModuleSync). */
+  replaceLevelEdits(edits: LevelEdits) {
+    state = { ...state, levelEdits: { ...edits } };
+    save();
+    wordsChanged();
+  },
+  setLevelEdit(id: LevelWordId, edit: Partial<LevelEdit>) {
+    const old = state.levelEdits[id] ?? { name: null, unlocks: null, priceCents: null };
+    state = { ...state, levelEdits: { ...state.levelEdits, [id]: { ...old, ...edit } } };
+    save();
+    wordsChanged();
+  },
   invites() {
     return state.invites;
   },
@@ -501,6 +524,9 @@ function syncRoleCategories() {
 syncRoleCategories();
 
 /** Spaces as the community sees them: seed data plus created Spaces, with the super-admin's settings applied. */
+/** Level names, lists and prices count only while the Member levels editor is on; off, everything is the built-in wording. */
+levelEditsFrom(() => (adminStore.isModuleOn('member_levels_editor') ? state.levelEdits : {}));
+
 export const spaceStore = {
   /** Every Space on show: Spaces in the trash are left out (milestone 7). */
   all(): Space[] {

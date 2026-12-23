@@ -13,6 +13,7 @@ import { membershipStore } from '../api/membershipStore';
 import { adminStore, spaceStore } from '../api/adminStore';
 import { LAB_SPACE_ID, LOUNGE_SPACE_ID } from '../api/seed';
 import { isSuperAdmin } from '../permissions';
+import { editedLevelPrice, withLevelNames } from '../membership/levelWords';
 import { assignPlanExtras, assignTier, baseTierFor, isTierId, levelOfPlan, NOT_AVAILABLE_PLANS, tierFor, tierRank, TALENT_CREATOR_PLAN } from '../membership/tiers';
 import { spaceTierStore } from './spaceTiers';
 import type { WriteResult } from '../profile/schema';
@@ -186,8 +187,11 @@ export function getBillingSummary(viewer: Viewer, memberId?: string): Promise<Bi
 
 // Plans and settings -------------------------------------------------------------------------------------------------
 
+/** What a new sign-up pays now: the Super Admin's edited price while the Member levels editor is on, else the plan's own. */
+const priceNow = (tier: PlanId): number => editedLevelPrice(tier) ?? state.plans[tier].priceCents;
+
 export function getTierPlans(): Promise<TierPlan[]> {
-  return delay((Object.entries(state.plans) as [PlanId, Omit<TierPlan, 'tier'>][]).map(([tier, p]) => ({ tier, ...p })).sort((a, b) => a.priceCents - b.priceCents));
+  return delay((Object.entries(state.plans) as [PlanId, Omit<TierPlan, 'tier'>][]).map(([tier, p]) => ({ tier, ...p, priceCents: priceNow(tier) })).sort((a, b) => a.priceCents - b.priceCents));
 }
 
 export function saveTierPlan(viewer: Viewer, tier: PlanId, trialDays: TrialDays, stripePriceId: string | null): Promise<WriteResult<TierPlan>> {
@@ -371,7 +375,7 @@ function planFor(memberId: string, tier: TierId | PlanId, code?: string | null):
   if (!plan) return { ok: false, errors: ['Community is free: there’s nothing to pay.'] };
   if (subGivesAccess(state.subs[memberId])) return { ok: false, errors: ['You already have a membership. Change it from Manage billing.'] };
   if (NOT_AVAILABLE_PLANS.includes(tier)) return { ok: false, errors: [STUDIO_NOT_AVAILABLE] };
-  if (tier === TALENT_CREATOR_PLAN && !adminStore.isModuleOn('collective_plus')) return { ok: false, errors: [TALENT_CREATOR_NEEDS_PLUS] };
+  if (tier === TALENT_CREATOR_PLAN && !adminStore.isModuleOn('collective_plus')) return { ok: false, errors: [withLevelNames(TALENT_CREATOR_NEEDS_PLUS)] };
   let codeCheck: CodeCheck | null = null;
   if (code?.trim()) {
     const c = findCode(code);
@@ -380,7 +384,7 @@ function planFor(memberId: string, tier: TierId | PlanId, code?: string | null):
     codeCheck = { valid: true, code: c.code, percentOff: c.percentOff, amountOffCents: c.amountOffCents, endsAt: c.endsAt, addsToSpaces: c.spaceIds.length, skipsTrial: true };
   }
   const trialDays = codeCheck || state.trialUsed[memberId] || state.subs[memberId] ? 0 : plan.trialDays;
-  return { ok: true, value: { tier: tier as PlanId, priceCents: plan.priceCents, trialDays, code: codeCheck, ready: state.stripe.secretKeySaved && !!plan.stripePriceId } };
+  return { ok: true, value: { tier: tier as PlanId, priceCents: priceNow(tier as PlanId), trialDays, code: codeCheck, ready: state.stripe.secretKeySaved && !!plan.stripePriceId } };
 }
 
 export function getCheckoutPlan(viewer: Viewer, tier: PlanId, code?: string | null): Promise<WriteResult<CheckoutPlan>> {
@@ -389,10 +393,14 @@ export function getCheckoutPlan(viewer: Viewer, tier: PlanId, code?: string | nu
 }
 
 /** In the preview, checkout is always the demo. */
-export function startCheckout(viewer: Viewer, tier: PlanId, code?: string | null): Promise<WriteResult<CheckoutStart>> {
+export const PRICE_CHANGED = 'The price has changed since this page opened. Nothing was charged. Reload the page to see it, then try again.';
+
+/** `shownCents`: the price the member was shown. If it isn't the price now, checkout doesn't open (as on the data service). */
+export function startCheckout(viewer: Viewer, tier: PlanId, code?: string | null, shownCents?: number): Promise<WriteResult<CheckoutStart>> {
   if (!viewer.member) return fail('Join the Collective first. It’s free.');
   const plan = planFor(viewer.member.id, tier, code);
   if (!plan.ok) return delay(plan);
+  if (shownCents !== undefined && shownCents !== plan.value.priceCents) return fail(PRICE_CHANGED);
   return ok({ kind: 'demo', plan: plan.value });
 }
 
@@ -407,16 +415,17 @@ function firstPayment(memberId: string) {
 }
 
 /** What Stripe would tell the webhook after a successful checkout, applied straight away. */
-export function completeDemoCheckout(viewer: Viewer, tier: PlanId, code?: string | null): Promise<WriteResult<BillingSummary>> {
+export function completeDemoCheckout(viewer: Viewer, tier: PlanId, code?: string | null, shownCents?: number): Promise<WriteResult<BillingSummary>> {
   if (!viewer.member) return fail('Join the Collective first. It’s free.');
   const id = viewer.member.id;
   const plan = planFor(id, tier, code);
   if (!plan.ok) return delay(plan);
+  if (shownCents !== undefined && shownCents !== plan.value.priceCents) return fail(PRICE_CHANGED);
   const now = Date.now();
   const trial = plan.value.trialDays > 0;
   state.subs = { ...state.subs, [id]: {
     tier: levelOfPlan(plan.value.tier), plan: plan.value.tier, status: trial ? 'trialing' : 'active', trialEnd: trial ? iso(now + plan.value.trialDays * DAY) : null,
-    currentPeriodEnd: iso(now + (trial ? plan.value.trialDays : 30) * DAY), cancelAtPeriodEnd: false, graceUntil: null,
+    currentPeriodEnd: iso(now + (trial ? plan.value.trialDays : 30) * DAY), cancelAtPeriodEnd: false, graceUntil: null, priceCents: plan.value.priceCents,
   } };
   if (trial) state.trialUsed = { ...state.trialUsed, [id]: true };
   const c = code?.trim() ? findCode(code) : undefined;
@@ -453,8 +462,8 @@ export function demoPortalAction(viewer: Viewer, action: DemoPortalAction): Prom
   } else if (typeof action === 'object') {
     // Stripe's portal offers the same paths as checkout: never Studio (not available yet), Talent & Creator only with Collective+ on.
     if (!state.plans[action.switchTo] || NOT_AVAILABLE_PLANS.includes(action.switchTo)) return fail(STUDIO_NOT_AVAILABLE);
-    if (action.switchTo === TALENT_CREATOR_PLAN && !adminStore.isModuleOn('collective_plus')) return fail(TALENT_CREATOR_NEEDS_PLUS);
-    next = { ...s, tier: levelOfPlan(action.switchTo), plan: action.switchTo };
+    if (action.switchTo === TALENT_CREATOR_PLAN && !adminStore.isModuleOn('collective_plus')) return fail(withLevelNames(TALENT_CREATOR_NEEDS_PLUS));
+    next = { ...s, tier: levelOfPlan(action.switchTo), plan: action.switchTo, priceCents: priceNow(action.switchTo) };
   }
   state.subs = { ...state.subs, [id]: next };
   sync(id);

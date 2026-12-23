@@ -6,6 +6,7 @@
  */
 import { fmtMoney, t } from '@/core/i18n';
 import { viewAsTierFor } from '../viewAs';
+import { editedLevelName, editedLevelPrice, editedLevelUnlocks, type LevelWordId } from './levelWords';
 
 export interface Tier {
   id: 'community' | 'storyteller' | 'talent' | 'filmmaker' | 'studio';
@@ -27,15 +28,23 @@ const TIER_DATA: { id: Tier['id']; dollars: number | null; unlocks: string[] }[]
  * Level names (owner, Dec 18, 2026; PLUS-001): Community (free), Collective+ Emerging, Collective+ Talent, Collective+
  * Creator, Collective+ Talent & Creator and Studio, whatever the collective_plus switch says (it only decides whether
  * Talent and Creator are separate options). The stored ids never change: Emerging is `storyteller`, Creator is
- * `filmmaker`. Names come from core.json Tiers.<id>.name, in the member's language.
+ * `filmmaker`. Names come from core.json Tiers.<id>.name, in the member's language, unless a Super Admin edited them
+ * (levelWords.ts, MOD-001).
  */
 export function tierName(id: Tier['id']): string {
-  return t(`core:Tiers.${id}.name`);
+  return editedLevelName(id) ?? builtInLevelName(id);
 }
 /** Collective+ Talent & Creator: a member's level with the other of Talent and Creator as an extra (not a stored level). */
 export function talentCreatorName(): string {
-  return t('core:Tiers.talentCreatorName');
+  return editedLevelName('talent_creator') ?? builtInLevelName('talent_creator');
 }
+/** A level's built-in name and list in the member's language, whatever a Super Admin edited (the levels editor compares with them). */
+export const builtInLevelName = (id: LevelWordId): string => (id === 'talent_creator' ? t('core:Tiers.talentCreatorName') : t(`core:Tiers.${id}.name`));
+export const builtInUnlocks = (id: LevelWordId): string[] => (TIER_DATA.find((x) => x.id === id)?.unlocks ?? []).map((k) => t(`core:Tiers.${id}.unlocks.${k}`));
+/** Talent & Creator's own Unlocks list: only one a Super Admin wrote; otherwise it is Talent's and Creator's. */
+export const talentCreatorUnlocks = (): string[] => editedLevelUnlocks('talent_creator') ?? [];
+/** "$9.99/mo", from cents. */
+export const perMonth = (cents: number): string => t('core:Tiers.perMonth', { amount: fmtMoney(cents / 100) });
 
 /**
  * Collective+ Talent & Creator's price (owner, Dec 19 and Dec 22, 2026: $39.99 a month, a saving on Talent plus Creator,
@@ -56,14 +65,14 @@ export function levelOfPlan<T extends string>(plan: T): Exclude<T, typeof TALENT
  */
 export const NOT_AVAILABLE_PLANS: readonly string[] = ['studio'];
 export function talentCreatorPrice(): string {
-  return t('core:Tiers.perMonth', { amount: fmtMoney(TALENT_CREATOR_DOLLARS) });
+  return perMonth(editedLevelPrice(TALENT_CREATOR_PLAN) ?? Math.round(TALENT_CREATOR_DOLLARS * 100));
 }
 
-export const TIERS: Tier[] = TIER_DATA.map(({ id, dollars, unlocks }) => ({
+export const TIERS: Tier[] = TIER_DATA.map(({ id, dollars }) => ({
   id,
   get name() { return tierName(id); },
-  get price() { return dollars === null ? t('core:Tiers.free') : t('core:Tiers.perMonth', { amount: fmtMoney(dollars) }); },
-  get unlocks() { return unlocks.map((k) => t(`core:Tiers.${id}.unlocks.${k}`)); },
+  get price() { return dollars === null ? t('core:Tiers.free') : perMonth(editedLevelPrice(id) ?? Math.round(dollars * 100)); },
+  get unlocks() { return editedLevelUnlocks(id) ?? builtInUnlocks(id); },
 }));
 
 /** Demo tiers for the test accounts; everyone else is on the free Community level. */

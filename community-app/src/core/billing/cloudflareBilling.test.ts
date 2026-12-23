@@ -99,7 +99,10 @@ describe('the Stripe connection, off by default', () => {
     expect(calls.at(-1)!.body).toEqual({ tier: 'talent', code: 'FEST' });
     script['POST /billing/checkout'] = { body: { url: 'https://checkout.stripe.test/c/1' } };
     expect(await cf.startCheckout(me, 'talent', '')).toEqual({ ok: true, value: { kind: 'redirect', url: 'https://checkout.stripe.test/c/1' } });
-    expect(calls.at(-1)!.body).toEqual({ tier: 'talent', code: null });
+    // The price shown goes with it, so the data service can refuse if it changed meanwhile (MOD-001).
+    expect(calls.at(-1)!.body).toEqual({ tier: 'talent', code: null, price_cents: 1999 });
+    await cf.startCheckout(me, 'talent', '', 1899);
+    expect(calls.at(-1)!.body).toMatchObject({ price_cents: 1899 });
     script['POST /billing/checkout-plan'] = refusal('You already have a membership. Change it from Manage billing.');
     expect(await cf.startCheckout(me, 'talent')).toEqual({ ok: false, errors: ['You already have a membership. Change it from Manage billing.'] });
     script['POST /billing/portal'] = { body: { url: 'https://billing.stripe.test/p/1' } };
