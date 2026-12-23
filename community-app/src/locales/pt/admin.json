@@ -1464,12 +1464,14 @@
     "cameraOnNotice": "A transmissão pela câmera está ativada, com {{provider}}.",
     "providerNames": {
       "cloudflare_stream": "Cloudflare Stream Live",
+      "cloudflare_realtime": "Cloudflare Realtime",
       "agora": "Agora",
       "zoom": "Zoom (Video SDK)",
       "other": "Outro: os anfitriões colam qualquer link https"
     },
     "cameraOff": {
       "cloudflare_stream": "A transmissão pela câmera está desativada. Ative quando as chaves do Cloudflare Stream estiverem salvas em Administração, Chaves de API (ou definidas como segredos do servidor); até lá aparece “Ainda não conectado”.",
+      "cloudflare_realtime": "A transmissão pela câmera está desativada. O Cloudflare Realtime precisa do módulo ativado em Administração, Módulos, e das duas chaves salvas como segredos do servidor. Depois, ative a transmissão pela câmera.",
       "agora": "A transmissão pela câmera está desativada. Ative quando as chaves do Agora estiverem salvas em Administração, Chaves de API (ou definidas como segredos do servidor); até lá aparece “Ainda não conectado”.",
       "zoom": "A transmissão pela câmera está desativada. Ative quando as chaves do Video SDK do Zoom estiverem salvas em Administração, Chaves de API (ou definidas como segredos do servidor); até lá aparece “Ainda não conectado”.",
       "other": "A transmissão pela câmera está desativada. Ative quando estiver pronto (Outro não precisa de chaves)."
@@ -1482,18 +1484,21 @@
     "provider": "Provedor da câmera",
     "providers": {
       "cloudflare_stream": "Cloudflare Stream Live (padrão)",
+      "cloudflare_realtime": "Cloudflare Realtime (grátis até o limite mensal)",
       "agora": "Agora",
       "zoom": "Zoom (Video SDK)",
       "other": "Outro: os anfitriões colam qualquer link https"
     },
     "providerNote": {
       "cloudflare_stream": "Toca dentro da página com WebRTC.",
+      "cloudflare_realtime": "Toca dentro da página. Usa o mesmo vídeo grátis das chamadas e das Reuniões, e para no seu limite mensal.",
       "agora": "Toca dentro da página com o player do Agora.",
       "zoom": "Toca dentro da página com o Video SDK do Zoom.",
       "other": "Os anfitriões colam qualquer link https em vez de usar a câmera. Transmissões HLS e arquivos de vídeo tocam dentro da página; outros sites ganham um botão “Entrar ao vivo”, porque a página nunca incorpora um site que não conhece."
     },
     "keepProvider": "Sessões que já estão ao vivo mantêm o provedor com que começaram.",
     "replaysTo": "As gravações vão para o Cloudflare Stream.",
+    "replaysNeedStream": "Sem as chaves do Cloudflare Stream não há reprise, e a página avisa.",
     "cameraOn": "Transmissão pela câmera ativada",
     "hosts": "Quem pode transmitir ao vivo pela câmera",
     "hostOptions": {
@@ -1533,6 +1538,18 @@
     "capHint": "No máximo os {{n}} GB grátis por mês, para que o vídeo nunca custe dinheiro. O Cloudflare cobra além disso, então o site para antes.",
     "warn": "Avisar quando chegar a (porcentagem do limite)",
     "warnHint": "Você recebe um aviso por mês quando o vídeo chega a este ponto."
+  },
+  "LiveVideo": {
+    "moduleOff": "O módulo Cloudflare Realtime está desativado, então a transmissão pela câmera ainda não pode começar. Ative em Administração, Módulos.",
+    "title": "Vídeo ao vivo neste mês (estimativa)",
+    "used": "Vídeo ao vivo usado neste mês",
+    "others": "As chamadas e as Reuniões usaram {{n}} GB. Juntos, dividem {{cap}} GB por mês.",
+    "atCap": "O limite foi atingido: nenhuma transmissão nova pode começar e ninguém mais pode assistir até o mês que vem, a menos que você aumente o limite.",
+    "nearCap": "Quase no limite.",
+    "cap": "Limite mensal das transmissões (GB)",
+    "capHint": "Uma parte dos {{n}} GB compartilhados, para que as transmissões não acabem com o que as chamadas e as Reuniões precisam.",
+    "viewers": "Máximo de pessoas assistindo a uma transmissão",
+    "viewersHint": "De 1 a 500. Uma transmissão lotada usa cerca de {{gb}} GB por hora."
   },
   "PictureToggle": {
     "shown": "Imagem mostrada sobre o banner.",

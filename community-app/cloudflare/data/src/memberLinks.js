@@ -149,6 +149,7 @@ export const MEMBER_LINKS = {
   'language_settings.updated_by': 'null',
   'live_messages.author_id': 'delete',
   'live_sessions.host_id': 'delete',
+  'live_rtc_viewers.profile_id': 'delete',
   'live_settings.updated_by': 'null',
   'lounge_messages.author_id': 'delete',
   'lounge_messages.hidden_by': 'null',

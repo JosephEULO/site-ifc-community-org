@@ -54,7 +54,7 @@ const sessions = async (path: string): Promise<LiveSession[]> => {
 export const liveAccess: typeof Mock.liveAccess = async (_claimed, spaceId) => {
   const r = await call<Partial<Awaited<ReturnType<typeof Mock.liveAccess>>>>(`/live/access${spaceId ? `?space=${id(spaceId)}` : ''}`);
   const d = r.ok && r.value ? r.value : {};
-  return { watch: Boolean(d.watch), goLive: Boolean(d.goLive), goLiveCamera: Boolean(d.goLiveCamera), cameraConnected: Boolean(d.cameraConnected), cameraProvider: asCameraProvider(d.cameraProvider), cameraMinutesLeft: Number(d.cameraMinutesLeft ?? 0) };
+  return { watch: Boolean(d.watch), goLive: Boolean(d.goLive), goLiveCamera: Boolean(d.goLiveCamera), cameraConnected: Boolean(d.cameraConnected), cameraAtCap: Boolean(d.cameraAtCap), cameraProvider: asCameraProvider(d.cameraProvider), cameraMinutesLeft: Number(d.cameraMinutesLeft ?? 0) };
 };
 
 export const liveNow: typeof Mock.liveNow = async (claimed) => (claimed.member ? sessions('/live/now') : []);
@@ -92,7 +92,7 @@ export const moderateLiveMessage: typeof Mock.moderateLiveMessage = async (_clai
   return r.ok ? { ok: true, value: true } : fail(r.error);
 };
 
-interface UsageRow { settings: Record<string, unknown>; minutesThisMonth: number; nearLimit: boolean; atLimit: boolean; realtimeGbThisMonth?: number; realtimeOn?: boolean; realtimeNearCap?: boolean; realtimeAtCap?: boolean }
+interface UsageRow { settings: Record<string, unknown>; minutesThisMonth: number; nearLimit: boolean; atLimit: boolean; realtimeGbThisMonth?: number; realtimeOn?: boolean; realtimeNearCap?: boolean; realtimeAtCap?: boolean; liveGbThisMonth?: number; otherGbThisMonth?: number; liveNearCap?: boolean; liveAtCap?: boolean }
 const toLiveSettings = (s: Record<string, unknown>): LiveSettings => ({
   cameraHosts: s.camera_hosts as LiveSettings['cameraHosts'], cameraProvider: asCameraProvider(s.camera_provider), cameraOn: Boolean(s.camera_on),
   monthlyMinuteCeiling: Number(s.monthly_minute_ceiling), warnAtPercent: Number(s.warn_at_percent),
@@ -100,10 +100,12 @@ const toLiveSettings = (s: Record<string, unknown>): LiveSettings => ({
   meetingsOn: Boolean(s.meetings_on), meetingParticipantCap: Number(s.meeting_participant_cap ?? 10),
   meetingProvider: s.meeting_provider === 'cloudflare_realtime' ? 'cloudflare_realtime' : 'zoom',
   realtimeMonthlyGbCap: Number(s.realtime_monthly_gb_cap ?? 800), realtimeWarnPercent: Number(s.realtime_warn_percent ?? 80),
+  liveMonthlyGbCap: Number(s.live_monthly_gb_cap ?? 400), liveViewerLimit: Number(s.live_viewer_limit ?? 100),
 });
 const toUsage = (r: UsageRow) => ({
   settings: toLiveSettings(r.settings), minutesThisMonth: Number(r.minutesThisMonth), nearLimit: r.nearLimit, atLimit: r.atLimit,
   realtimeGbThisMonth: Number(r.realtimeGbThisMonth ?? 0), realtimeOn: Boolean(r.realtimeOn), realtimeNearCap: Boolean(r.realtimeNearCap), realtimeAtCap: Boolean(r.realtimeAtCap),
+  liveGbThisMonth: Number(r.liveGbThisMonth ?? 0), otherGbThisMonth: Number(r.otherGbThisMonth ?? 0), liveNearCap: Boolean(r.liveNearCap), liveAtCap: Boolean(r.liveAtCap),
 });
 
 export const liveUsage: typeof Mock.liveUsage = async () => {
@@ -238,6 +240,9 @@ export function cloudflareCameraAdapter(): CameraAdapter {
 
 /** Meetings on Cloudflare Realtime through POST /meetings/realtime (the realtime-room function's twin). */
 export const cloudflareRealtimeCall: RoomCall = (body) => functionCall('/meetings/realtime', body);
+
+/** Live from the camera over Cloudflare Realtime (LIVE-004). */
+export const cloudflareLiveRealtimeCall: RoomCall = (body) => functionCall('/live/realtime', body);
 
 const MOVED: Record<string, string> = { 'live-pass': '/live/pass', 'realtime-room': '/meetings/realtime', 'stream-video': '/stream/video' };
 

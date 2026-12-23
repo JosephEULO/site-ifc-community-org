@@ -129,7 +129,7 @@ test('links: the fixed list of sites and the Other rule (private.live_link, priv
 
 test('who may watch and go live (public.live_access, can_go_live)', async () => {
   const visitor = (await get(null, `/live/access?space=${CREW}`)).body;
-  assert.deepEqual(visitor, { watch: false, goLive: false, goLiveCamera: false, cameraConnected: false, cameraProvider: 'cloudflare_stream', cameraMinutesLeft: 10000 });
+  assert.deepEqual(visitor, { watch: false, goLive: false, goLiveCamera: false, cameraConnected: false, cameraAtCap: false, cameraProvider: 'cloudflare_stream', cameraMinutesLeft: 10000 });
   assert.equal((await get(host, `/live/access?space=${CREW}`)).body.goLive, true, 'a Space moderator goes live in their Space');
   assert.equal((await get(host, `/live/access?space=${LOUNGE}`)).body.goLive, false);
   assert.equal((await get(ana, `/live/access?space=${CREW}`)).body.goLive, false);
