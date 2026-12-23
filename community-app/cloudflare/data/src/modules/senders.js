@@ -44,6 +44,7 @@
 //   is marked only after Brevo answers; runs are a minute apart and a run takes seconds.
 // - The member's language for an outbox email (private.email_in_member_language, a trigger on Supabase) is added when the
 //   email is sent, for rows queued without one.
+import { runMeetingRecordings } from './meetingRecording.js';
 import { anyone, superAdmin } from '../policies.js';
 import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
@@ -2259,7 +2260,8 @@ export const JOBS = {
   // later ticks if one call does not finish it); media-backup-check: one email when it is more than 26 hours old.
   // green-rooms: greenRooms.js runGreenRoomsBackfill, the referrals not yet in their inviter's Green Room (switch green_rooms).
   // member-actions: memberActions.js runMemberActions, timed suspensions lift when their time is up (switch member_actions).
-  '*/10 * * * *': ['send-newsletter', 'community-guide', 'front-site-signups', 'backup-check', 'media-backup', 'media-backup-check', 'green-rooms', 'member-actions'],
+  '*/10 * * * *': ['send-newsletter', 'community-guide', 'front-site-signups', 'backup-check', 'media-backup', 'media-backup-check', 'green-rooms', 'member-actions', 'meeting-recordings'],
+  // meeting-recordings: meetingRecording.js runMeetingRecordings, finishes a recording whose host's browser closed, deletes old ones.
   // builder-participation: builder.js runParticipationSync, Beta Builder participation points (switch beta_builder_scorecard).
   // account-hibernation: hibernation.js runHibernation, warn then hibernate inactive accounts (switch account_hibernation).
   // email-retention: emailTracking.js runEmailRetention, email events older than 12 months go (switch email_tracking).
@@ -2304,6 +2306,7 @@ const RUNNERS = {
   // Does nothing while the switch is off; answers counts only.
   'account-hibernation': async (env, at) => { const r = await runHibernation(env, at); return json(r.body, r.status); },
   // Does nothing while the switch is off; timed suspensions whose time is up lift (memberActions.js).
+  'meeting-recordings': async (env) => { const r = await runMeetingRecordings(env); return json(r.body, r.status); },
   'member-actions': async (env, at) => { const r = await runMemberActions(env, at); return json(r.body, r.status); },
   // Does nothing while the switch is off; answers counts only.
   'signup-photos': (env, at) => runSignupPhotoCleanup(env, at),

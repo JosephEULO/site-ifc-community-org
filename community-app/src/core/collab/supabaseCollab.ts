@@ -89,6 +89,7 @@ export const conversationWith: typeof Mock.conversationWith = async (claimed, me
 
 // Photos and reactions aren't on Supabase: no new Supabase work while the community moves to Cloudflare (Joey, 2026-11-27).
 export const sendMessage: typeof Mock.sendMessage = async (_claimed, memberId, body, image) => (image ? fail<string>('Photos in messages aren’t available here.') : rpc<string>('send_direct_message', { member: memberId, body }));
+export const sendCallMessage: typeof Mock.sendCallMessage = async () => fail<string>('Voice and video messages aren’t available here.');
 export const reactToMessage: typeof Mock.reactToMessage = async () => fail<true>('Reactions aren’t available here.');
 export const markConversationRead: typeof Mock.markConversationRead = async (_claimed, id) => { await db().rpc('mark_conversation_read', { conversation: id }); };
 export const archiveConversation: typeof Mock.archiveConversation = async (_claimed, id, archived) => done(await rpc('archive_conversation', { conversation: id, archived }));

@@ -42,13 +42,13 @@ const kitIn = (group: ModuleGroupId): CommunityModuleId[] =>
 
 const SITE_GROUPS: readonly ModuleGroup[] = [
   { id: 'everyday', label: 'Everyday', menuLabel: null,
-    moduleIds: ['discovery', 'messages', 'message_member_search', 'messenger_notifications_help', 'delete_notifications_messages', 'lounge_chat', 'polls', 'comment_reactions', 'docked_desktop_chat', 'messenger_chat_heads', 'messenger_group_calls', 'messenger_call_push', 'chat_photos', 'message_reactions', 'read_receipts'],
+    moduleIds: ['discovery', 'messages', 'message_member_search', 'messenger_notifications_help', 'delete_notifications_messages', 'lounge_chat', 'polls', 'comment_reactions', 'docked_desktop_chat', 'messenger_chat_heads', 'messenger_group_calls', 'messenger_call_push', 'messenger_call_messages', 'messenger_screen_share', 'chat_photos', 'message_reactions', 'read_receipts'],
     menuIds: ['feed', 'lounge', 'discover'] },
   { id: 'people', label: 'People',
     moduleIds: ['members', 'member_location', 'member_card_links', 'search_member_cards', 'online_dots', 'talent', 'independent_crews', 'connections', 'role_colors', 'badges', 'luminary_badge', 'collective_fellow', 'founding_member_badge', 'member_score'],
     menuIds: ['members', 'actors', 'above-the-line', 'below-the-line', 'talent', 'crews', 'connections'] },
   { id: 'rooms_events', label: 'Meetups',
-    moduleIds: ['events', 'events_one_line_filters', 'event_cards', 'cinematic_event_page', 'event_networking', 'engagement_tracker', 'live', 'realtime_video', 'chapters', 'chapter_directory', 'chapter_gap_hints', 'chapter_rooms', 'chapter_auto_join', 'chapter_roles', 'chapter_leadership_calls', 'chapter_elections', 'chapter_production_guide', 'chapter_venues', 'chapter_challenges_vs', 'chapter_meetup_rhythm', 'chapter_archive_ui', 'chapter_wall', 'guest_preview', 'green_rooms'],
+    moduleIds: ['events', 'events_one_line_filters', 'event_cards', 'cinematic_event_page', 'event_networking', 'engagement_tracker', 'live', 'realtime_video', 'meeting_recording', 'chapters', 'chapter_directory', 'chapter_gap_hints', 'chapter_rooms', 'chapter_auto_join', 'chapter_roles', 'chapter_leadership_calls', 'chapter_elections', 'chapter_production_guide', 'chapter_venues', 'chapter_challenges_vs', 'chapter_meetup_rhythm', 'chapter_archive_ui', 'chapter_wall', 'guest_preview', 'green_rooms'],
     menuIds: ['spaces', 'events', 'chapters'] },
   { id: 'work', label: 'Gigs',
     moduleIds: ['projects', 'member_projects', 'project_details', 'casting', 'casting_self_tapes', 'casting_open_window', 'casting_rules_sides', 'casting_fair_play', 'casting_review_room', 'audition_tracker', 'jobs', 'job_images', 'listing_archive', 'fiscal_sponsorship'],

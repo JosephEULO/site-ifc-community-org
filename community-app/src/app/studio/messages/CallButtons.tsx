@@ -42,7 +42,7 @@ export function CallButtons({ conversation, onStarted }: { conversation: Convers
     if (!conversation.canReply) return;
     if (heads) {
       setBusy(true);
-      const error = await ring(them.id, kind);
+      const error = await ring(them, kind);
       setBusy(false);
       if (error) setNote({ text: error });
       return;

@@ -23,6 +23,7 @@ import { useCollabLabels } from './labels';
 import { fmtDateTime, Trans, useT } from '@/core/i18n';
 import { TranslatedRichText } from '@/features/languages/Translated';
 import { ChatHeadCallButtons } from '@/features/messenger/ChatHeadParts';
+import { MessageClip, useClipWords } from '@/features/messenger/MessageClip';
 import { useChatHeadsOn } from '@/features/messenger/CallLayer';
 
 const when = (iso: string) => fmtDateTime(iso, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
@@ -31,6 +32,7 @@ const when = (iso: string) => fmtDateTime(iso, { month: 'short', day: 'numeric',
 export function ConversationList({ current, onOpen, archived = false, compact = false }: { current?: string; onOpen: (id: string) => void; archived?: boolean; compact?: boolean }) {
   const { viewer } = useViewer();
   const { t } = useT('collab');
+  const clipWords = useClipWords();
   const version = useSession((s) => s.storeVersion);
   const { data } = useQuery({ queryKey: ['conversations', viewer.member?.id, archived, version], queryFn: () => listConversations(viewer, archived), refetchInterval: 15_000 });
   const shown = (data ?? []).filter((c) => (archived ? c.archived : true));
@@ -48,7 +50,7 @@ export function ConversationList({ current, onOpen, archived = false, compact = 
                 <span className={clsx('truncate', c.unread ? 'font-semibold' : 'font-medium')}>{c.member.displayName}{showsAiTag(c.member) && <AiBadge />}</span>
                 <span className="shrink-0 text-[11px] text-muted">{timeAgo(c.lastMessageAt)}</span>
               </span>
-              <span className={clsx('block truncate text-xs', c.unread ? 'text-text' : 'text-muted')}>{c.lastFromMe ? t('ConversationList.you') : ''}{c.lastBody === '' ? t('ConversationList.photo') : c.lastBody ?? ''}</span>
+              <span className={clsx('block truncate text-xs', c.unread ? 'text-text' : 'text-muted')}>{c.lastFromMe ? t('ConversationList.you') : ''}{c.lastClip ? clipWords(c.lastClip) : c.lastBody === '' ? t('ConversationList.photo') : c.lastBody ?? ''}</span>
             </span>
             {c.unread > 0 && <span className="shrink-0 rounded-full bg-tungsten px-1.5 text-[11px] font-semibold text-ink">{c.unread}{' '}<span className="sr-only">{t('ConversationList.unread')}</span></span>}
           </button>
@@ -124,10 +126,10 @@ export function ConversationView({ id, compact = false, onBack }: { id: string; 
           const mine = m.senderId === me;
           return (
             <li key={m.id} className={clsx('group flex flex-col', mine ? 'items-end' : 'items-start')}>
-              <div className={clsx('max-w-[85%] px-3 py-2 text-sm', mine ? 'bg-tungsten-soft' : 'border border-line bg-surface-2')}>
+              {m.clip ? <MessageClip clip={m.clip} from={mine ? t('ConversationView.youSaid') : c.member.displayName} /> : <div className={clsx('max-w-[85%] px-3 py-2 text-sm', mine ? 'bg-tungsten-soft' : 'border border-line bg-surface-2')}>
                 <span className="sr-only">{mine ? t('ConversationView.youSaid') : c.member.displayName}: </span>
                 {mine ? <RichText text={m.body} size="sm" embeds={false} /> : <TranslatedRichText kind="message" id={m.id} text={m.body} size="sm" embeds={false} />}
-              </div>
+              </div>}
               <span className="mt-0.5 flex gap-2 text-[11px] text-muted">
                 {when(m.createdAt)}
                 {!mine && <button type="button" onClick={() => setReporting(m.id)} className="opacity-70 hover:text-tungsten hover:opacity-100 focus:opacity-100">{t('ConversationView.report')}{' '}<span className="sr-only">{t('ConversationView.thisMessage')}</span></button>}

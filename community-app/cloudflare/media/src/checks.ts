@@ -26,8 +26,9 @@ export class ViewingAs extends Error {}
 
 export interface UploadCheck { userId: string | null; allowed: boolean }
 
-/** The file buckets the /file route takes, in data mode: PDFs, and a bug report's or an idea's files. */
-export type FileBucket = 'challenge-scripts' | 'project-files' | 'feedback-files';
+/** The file buckets the /file route takes, in data mode: PDFs, a bug report's or an idea's files, and the voice and video
+ *  messages left after an unanswered call (MSG-007). */
+export type FileBucket = 'challenge-scripts' | 'project-files' | 'feedback-files' | 'call-messages';
 
 export interface Checker {
   mode: 'supabase' | 'data';

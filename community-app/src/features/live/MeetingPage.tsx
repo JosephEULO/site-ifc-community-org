@@ -11,6 +11,7 @@ import { Errors } from '@/features/admin/AdminDialog';
 import { useAdminMutation } from '@/features/admin/useAdminMutation';
 import { DarkFrame } from './DarkFrame';
 import { LiveDot } from './LiveParts';
+import { MeetingRecordings } from './MeetingRecordings';
 import { RealtimeMeetingRoom } from './RealtimeMeetingRoom';
 import { meetingWhen } from './SpaceMeetings';
 
@@ -58,6 +59,7 @@ export function MeetingPage() {
             <p className="text-sm text-muted">{t('MeetingPage.tierHelp')}</p>
             <ButtonLink to="/settings#membership">{t('Stage.seeMemberships')}</ButtonLink>
           </Card>)}
+      <MeetingRecordings meetingId={meeting.id} />
     </div>
   );
 }

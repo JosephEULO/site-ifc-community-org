@@ -61,21 +61,23 @@ interface Props {
   camera: boolean;
   mic: boolean;
   video: boolean;
+  /** Small places in one row, or one column in a wide window, beside a shared screen (MSG-005). */
+  strip?: boolean;
 }
 
-export function CallGroup({ people, me, streams, local, camera, mic, video }: Props) {
+export function CallGroup({ people, me, streams, local, camera, mic, video, strip = false }: Props) {
   const { t } = useT('support');
   const { ref, size } = useSize();
   // The people talking first, then those being rung, and yourself at the end.
   const rank = (p: CallPerson) => (p.id === me ? 2 : p.state === 'ringing' ? 1 : 0);
   const shown = [...people].sort((a, b) => rank(a) - rank(b));
-  const place = gridFor(shown.length, size.width, size.height);
+  const place = strip ? { width: 104, height: 72 } : gridFor(shown.length, size.width, size.height);
   const sounds = [...streams].filter(([id]) => id !== me);
   return (
     <>
       {sounds.map(([id, stream]) => <CallSound key={id} stream={stream} />)}
-      <div ref={ref} className={clsx('relative min-h-0 flex-1 overflow-y-auto overscroll-contain', video ? 'mx-1.5' : 'mx-3')}>
-        <ul aria-label={t('Calls.peopleList')} className={clsx('flex min-h-full flex-wrap content-center items-center justify-center', !video && 'gap-x-3 gap-y-4 py-2')} style={video ? { gap: GAP } : undefined}>
+      <div ref={ref} className={clsx('relative overscroll-contain', strip ? 'mx-1.5 h-[4.75rem] shrink-0 overflow-x-auto overflow-y-hidden @min-[44rem]:h-auto @min-[44rem]:w-[7.5rem] @min-[44rem]:overflow-y-auto @min-[44rem]:overflow-x-hidden' : ['min-h-0 flex-1 overflow-y-auto', video ? 'mx-1.5' : 'mx-3'])}>
+        <ul aria-label={t('Calls.peopleList')} className={clsx('flex items-center', strip ? 'mx-auto w-max @min-[44rem]:min-h-full @min-[44rem]:w-auto @min-[44rem]:flex-col @min-[44rem]:justify-center' : 'min-h-full flex-wrap content-center justify-center', !video && 'gap-x-3 gap-y-4 py-2')} style={video ? { gap: GAP } : undefined}>
           {shown.map((p) => {
             const mine = p.id === me;
             const name = mine ? t('Calls.you') : p.displayName;

@@ -14,6 +14,7 @@ import { embedFromUrl, supportedEmbedSites } from '../richtext';
 import type { WriteResult } from '../profile/schema';
 import { createMockUploadAdapter, kindOf, newFileId, UploadError, type UploadAdapter, type UploadTarget } from '../media/upload';
 import { mediaConfig, signWithWorker, type MediaConfig } from '../media/provider';
+import type { Recording } from '../collab/recording';
 import { createR2UploadAdapter } from '../media/r2Upload';
 import { SignedUrlCache } from '../media/signedUrls';
 import { createCloudflareStreamAdapter, streamUploadAdapter, type StreamAdapter } from '../media/stream';
@@ -225,11 +226,40 @@ export async function uploadFeedbackFileToMedia(file: File, ext: string): Promis
   return { ok: true, value: { bucket: 'feedback-files', path, name: file.name.slice(0, 160), mime: file.type, size: file.size } };
 }
 
+/**
+ * A voice or video message recorded after an unanswered call (messenger_call_messages, MSG-007), into the private
+ * call-messages bucket at {member}/{voice|video}-{file}.{ext}. The media Worker checks its bytes and size, and the data
+ * service whether this member may. Answers the file's path.
+ */
+export async function uploadCallMessageToMedia(rec: Recording): Promise<WriteResult<string>> {
+  const cfg = cloudflareMediaConfig();
+  if (!cfg) return fail(new NotOnCloudflareYet('voice and video messages').message);
+  const session = await mediaSession();
+  if (!session) return fail(t('support:Clip.signIn'));
+  const path = `${session.userId}/${rec.kind}-${newFileId()}.${rec.ext}`;
+  try {
+    const res = await fetch(`${cfg.mediaUrl}/file`, {
+      method: 'POST',
+      headers: { ...viewAsHeaders(), Authorization: `Bearer ${session.token}`, 'X-Upload-Bucket': 'call-messages', 'X-Upload-Path': path, 'Content-Type': rec.blob.type || 'application/octet-stream' },
+      body: rec.blob,
+    });
+    if (res.ok) return { ok: true, value: path };
+    const body = (await res.json().catch(() => null)) as { error?: string } | null;
+    return fail(body?.error ?? t('support:Clip.sendFailed'));
+  } catch {
+    return fail(t('support:Clip.sendFailed'));
+  }
+}
+
 /** A short-lived link to a bug report's or an idea's file, for its uploader and the team (the data service decides). */
 export const feedbackFileLink = (bucket: 'post-images' | 'feedback-files', path: string, name?: string): Promise<string | null> => signMediaFile(bucket, path, 300, name || undefined);
 
 /** A short-lived download link to a project's lookbook, for whoever may see the project (the data service decides). */
 export const projectLookbookLink = (path: string, name?: string): Promise<string | null> => signMediaFile('project-files', path, 300, name || undefined);
+
+/** A link to a meeting's recording, for its host and the people who were in it (the data service decides). It lasts an
+ *  hour; the player asks for another one when it runs out. */
+export const meetingRecordingLink = (path: string, name?: string): Promise<string | null> => signMediaFile('meeting-recordings', path, 3600, name || undefined);
 
 /** A short-lived link to a script, for its writer and the challenge team (the data service decides). */
 export const challengeScriptLink = (path: string): Promise<string | null> => signMediaFile('challenge-scripts', path, 300);

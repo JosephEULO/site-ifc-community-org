@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { answerCall, callMediaReady, callRoomCall, callSignal, endCall, getCall, isOver, RING_POLL_HIDDEN_MS, RING_POLL_MS, startCall, type CallKind, type MessengerCall } from '@/core/messenger';
 import { messageAccess } from '@/core/collab';
 import { isModuleOn } from '@/core/api';
-import { RealtimeRoom } from '@/core/live/realtimeRoom';
+import { RealtimeRoom, type RoomScreen } from '@/core/live/realtimeRoom';
+import { canOfferScreen, SharedScreen, SharingNotice } from '@/features/live/SharedScreen';
 import { useViewer } from '@/core/auth/useViewer';
 import { useT } from '@/core/i18n';
 import { Avatar, IfcLogo } from '@/design-system';
@@ -12,7 +13,9 @@ import { AddPeople } from './AddPeople';
 import { CallGroup } from './CallGroup';
 import { CallIcon } from './CallIcon';
 import { CallVideo } from './CallVideo';
-import { useCallStore } from './callStore';
+import { cameraShape, VIDEO_WINDOW, VOICE_WINDOW } from './callWindow';
+import { useCallStore, type Unanswered } from './callStore';
+import { LeaveMessage } from './LeaveMessage';
 import { tellTabs, unlockSoundOnFirstUse, useRing, useRingInOneTab, useRingNews, useTitleFlash } from './ringSound';
 import { useMovableWindow } from './useMovableWindow';
 
@@ -24,6 +27,8 @@ import { useMovableWindow } from './useMovableWindow';
  *    window and your own camera small in the corner once it connects; camera, microphone and a red hang-up.
  *  - with messenger_group_calls on (MSG-003), Add people rings more members into the call; from then on everyone is shown
  *    together (CallGroup).
+ *  - with messenger_call_messages on (MSG-007), a call nobody answered turns into the choice to leave a message (LeaveMessage).
+ *  - with messenger_screen_share on (MSG-005), one person at a time can share their screen in a video call (SharedScreen).
  * Calls use the same Cloudflare Realtime room as Meetings (RealtimeRoom). Nothing is recorded.
  */
 
@@ -38,10 +43,13 @@ export function useStartCall() {
   const { viewer } = useViewer();
   const show = useCallStore((s) => s.show);
   const setStarting = useCallStore((s) => s.setStarting);
-  return async (memberId: string, kind: CallKind): Promise<string | null> => {
-    setStarting({ memberId, kind });
-    const r = await startCall(viewer, memberId, kind);
+  const leave = useCallStore((s) => s.leave);
+  return async (member: Unanswered['member'], kind: CallKind): Promise<string | null> => {
+    setStarting({ memberId: member.id, kind });
+    const r = await startCall(viewer, member.id, kind);
     setStarting(null);
+    // They're on another call: offer to leave a message instead (messenger_call_messages).
+    if (!r.ok && r.busy && isModuleOn('messenger_call_messages')) { leave({ member, kind, why: 'busy' }); return null; }
     if (!r.ok) return r.errors[0] ?? null;
     show(r.value);
     return null;
@@ -69,6 +77,7 @@ function CallLayerOn() {
   const memberId = viewer.member?.id ?? null;
   const hidden = useHidden();
   const call = useCallStore((s) => s.call);
+  const unanswered = useCallStore((s) => s.unanswered);
   const clear = useCallStore((s) => s.clear);
   // A different account (or signing out) starts with no call on screen.
   useEffect(() => { clear(); }, [memberId, clear]);
@@ -87,6 +96,7 @@ function CallLayerOn() {
     <>
       {ringing && !call && <IncomingCall key={ringing.id} call={ringing} silenced={silenced.includes(ringing.id)} onSilence={() => silence(ringing.id)} />}
       {call && <CallWindow key={call.id} />}
+      {!call && unanswered && isModuleOn('messenger_call_messages') && <LeaveMessage key={`${unanswered.member.id}:${unanswered.why}`} to={unanswered} />}
     </>
   );
 }
@@ -157,22 +167,6 @@ const fmtClock = (ms: number) => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
 
-/** A phone or a tablet, by its main input: a sideways tablet is as wide as a laptop, and a touchscreen laptop is a computer. */
-const isHandheld = () => typeof window.matchMedia === 'function' && window.matchMedia('(hover: none) and (pointer: coarse)').matches;
-/** A computer's camera is asked for 16:9, never required to have it, so no camera is refused. A phone's keeps its own shape. */
-const cameraShape = (): MediaTrackConstraints => (isHandheld() ? {} : { aspectRatio: { ideal: 16 / 9 } });
-
-/**
- * The video window on a computer is 16:9 (owner, Dec 22, 2026: "can you make the video call window 16:9 ?"): 800 px wide
- * where there is room, else as large as the screen allows either way. Phones and tablets keep the upright window (owner:
- * "leave it portrait on slate and movile"), sideways too, narrowed to keep its shape when the screen is short. Its place is
- * the middle of the screen, until it is moved. In a very narrow browser window 16:9 is too short for several people or for the
- * list of members to add, so then it is at least --call-least high.
- */
-const VIDEO_WINDOW = `@container inset-0 m-auto h-[var(--call-h)] w-[var(--call-w)] rounded-2xl border border-line
-  [--call-w:min(50rem,calc(100vw-1.5rem),calc((100dvh-2rem)*16/9))] [--call-h:max(calc(var(--call-w)*9/16),min(var(--call-least),calc(100dvh-2rem)))]
-  handheld:[--call-h:min(34rem,calc(100dvh-2rem))] handheld:[--call-w:min(22rem,calc(100vw-1.5rem),calc(var(--call-h)*22/34))]`;
-
 /** What another person's side could have changed: the window redraws only when one of these did. */
 const shapeOf = (c: MessengerCall) => JSON.stringify([c.status, c.maxPeople ?? 0, c.people?.map((p) => [p.id, p.state, p.muted, p.cameraOff]) ?? null]);
 
@@ -185,6 +179,7 @@ function CallWindow() {
   const ending = useCallStore((s) => s.ending);
   const update = useCallStore((s) => s.update);
   const finish = useCallStore((s) => s.finish);
+  const leave = useCallStore((s) => s.leave);
   const clear = useCallStore((s) => s.clear);
   const isVideo = call.kind === 'video';
   const [camera, setCamera] = useState(isVideo);
@@ -194,6 +189,8 @@ function CallWindow() {
   const [note, setNote] = useState('');
   const [local, setLocal] = useState<MediaStream | null>(null);
   const [streams, setStreams] = useState<Map<string, MediaStream>>(() => new Map());
+  const [screen, setScreen] = useState<RoomScreen | null>(null);
+  const [asking, setAsking] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const roomRef = useRef<RealtimeRoom | null>(null);
   const localVideo = useRef<HTMLVideoElement>(null);
@@ -248,6 +245,7 @@ function CallWindow() {
       getMedia: (c) => navigator.mediaDevices.getUserMedia({ audio: c.audio ?? true, video: isVideo ? { ...(typeof c.video === 'object' ? c.video : {}), ...cameraShape() } : false }),
     }, {
       onPeers: (all) => setStreams(all),
+      onScreen: setScreen,
       onStopped: (reason, ended) => {
         // Out of a group call (left in another tab, or the call is over): the data service won't show it any more.
         const now = useCallStore.getState().call;
@@ -257,7 +255,7 @@ function CallWindow() {
     });
     roomRef.current = room;
     void room.join().then(() => room.share()).then(() => setLocal(room.localStream())).catch(() => setNote(t('Calls.mediaFailed')));
-    return () => { roomRef.current = null; void room.leave(); };
+    return () => { roomRef.current = null; setScreen(null); void room.leave(); };
   }, [call.id, call.status, isVideo, t, update]);
 
   useEffect(() => { if (localVideo.current) localVideo.current.srcObject = local; }, [local, camera]);
@@ -267,11 +265,16 @@ function CallWindow() {
     if (!over) return;
     const words = call.status === 'declined' ? (call.direction === 'outgoing' ? t('Calls.declined', { name }) : t('Calls.ended'))
       : call.status === 'missed' ? t('Calls.missed') : call.status === 'cancelled' ? t('Calls.cancelled') : t('Calls.ended');
-    finish(words);
     void qc.invalidateQueries({ queryKey: ['messenger-call-signal'] });
+    // Nobody picked up my one-to-one call: the window turns into the choice to leave a message (MSG-007).
+    if (call.direction === 'outgoing' && !call.people && (call.status === 'missed' || call.status === 'declined') && isModuleOn('messenger_call_messages')) {
+      leave({ member: call.other, kind: call.kind, why: call.status });
+      return;
+    }
+    finish(words);
     const i = setTimeout(() => clear(), 2_500);
     return () => clearTimeout(i);
-  }, [over, call.status, call.direction, name, t, finish, clear, qc]);
+  }, [over, call.status, call.direction, call.people, call.other, call.kind, name, t, finish, clear, leave, qc]);
 
   // In a group: who joined, left or didn't pick up, said once.
   const [news, setNews] = useState('');
@@ -316,22 +319,39 @@ function CallWindow() {
     roomRef.current?.tell();
   };
 
+  // The browser's own chooser opens first; closing it without choosing changes nothing.
+  const shareScreen = async () => {
+    if (!roomRef.current || asking) return;
+    setAsking(true); setNote('');
+    try { await roomRef.current.shareScreen(); } catch (e) { setNote(e instanceof Error && 'busy' in e && e.busy ? e.message : t('live:Screen.failed')); }
+    setAsking(false);
+  };
+  const stopSharing = () => { void roomRef.current?.stopScreen(); hangRef.current?.focus(); };
+
   const status = over ? ending ?? t('Calls.ended')
     : call.status === 'ringing' ? (call.direction === 'outgoing' ? t('Calls.calling') : t('Calls.connecting'))
     : call.answeredAt ? fmtClock(now - Date.parse(call.answeredAt)) : t('Calls.connecting');
   const inIt = people?.filter((p) => p.state === 'in').length ?? 0;
-  const showRemoteVideo = !people && isVideo && call.status === 'accepted' && Boolean(remote);
-  // Four buttons have to fit beside the logo in the narrowest window; three keep their size.
+  const canShare = isVideo && callMediaReady && !over && call.status === 'accepted' && canOfferScreen();
+  const watching = screen && !screen.mine && !over ? screen : null;
+  // Beside a shared screen a one-to-one call shows its two people in the same small row as a group does.
+  const shown = people ?? (watching ? [
+    { ...call.other, state: 'in' as const, muted: false, cameraOff: false },
+    ...(viewer.member ? [{ id: me, handle: viewer.member.handle, displayName: viewer.member.displayName, avatar: viewer.member.avatar, state: 'in' as const, muted: false, cameraOff: false }] : []),
+  ] : null);
+  const showRemoteVideo = !shown && isVideo && call.status === 'accepted' && Boolean(remote);
+  const many = canAdd || canShare;
+  // Four or five buttons have to fit beside the logo in the narrowest window; three keep their size.
   const btn = clsx('grid place-items-center rounded-full transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tungsten',
-    canAdd ? 'size-12 @max-[26rem]:size-10 handheld:size-12 handheld:short:size-10' : 'size-12');
+    many ? 'size-12 @max-[26rem]:size-10 handheld:size-12 handheld:short:size-10' : 'size-12');
 
   return (
     <section ref={windowRef} style={style} role="dialog" aria-modal="false" aria-label={people ? t('Calls.group') : t('Calls.window', { name })}
       className={clsx('fixed z-[60] flex flex-col overflow-hidden bg-[#0b0b0d] text-white shadow-2xl shadow-black/70',
         // A video call opens in the middle of the screen (owner, Dec 22, 2026); a voice call stays out of the way at the bottom.
         isVideo
-          ? [VIDEO_WINDOW, people || adding ? '[--call-least:26rem]' : '[--call-least:0rem]']
-          : 'inset-x-0 bottom-0 h-[min(34rem,100dvh)] sm:inset-x-auto sm:bottom-5 sm:right-24 sm:h-[min(30rem,calc(100dvh-2.5rem))] sm:w-[22rem] sm:rounded-2xl sm:border sm:border-line',
+          ? [VIDEO_WINDOW, watching && '[--call-max:80rem]', watching ? '[--call-least:30rem]' : shown || adding ? '[--call-least:26rem]' : '[--call-least:0rem]']
+          : VOICE_WINDOW,
         !isVideo && people && 'sm:h-[min(34rem,calc(100dvh-2.5rem))] sm:w-[26rem]')}>
       {/* The top area moves the video window (MSG-004): drag it, or use the handle's arrow keys. It never scrolls the page. */}
       {isVideo && <div {...areaProps} data-testid="call-move-area" className="absolute inset-x-0 top-0 z-10 flex h-16 cursor-grab touch-none select-none justify-center active:cursor-grabbing">
@@ -348,9 +368,9 @@ function CallWindow() {
           <span aria-hidden className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/60 to-transparent" />
           <span aria-hidden className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-black/70 to-transparent" /></>
         : <span aria-hidden className="absolute inset-0 bg-gradient-to-b from-[#2a2118] to-[#0b0b0d]" />}
-      {!people && remote && !isVideo && <audio ref={(el) => { if (el) el.srcObject = remote; }} autoPlay />}
-      {!people && remote && isVideo && !showRemoteVideo && <audio ref={(el) => { if (el) el.srcObject = remote; }} autoPlay />}
-      {!people && <div className={clsx('relative flex flex-1 flex-col items-center gap-2 px-4 text-center', showRemoteVideo
+      {!shown && remote && !isVideo && <audio ref={(el) => { if (el) el.srcObject = remote; }} autoPlay />}
+      {!shown && remote && isVideo && !showRemoteVideo && <audio ref={(el) => { if (el) el.srcObject = remote; }} autoPlay />}
+      {!shown && <div className={clsx('relative flex flex-1 flex-col items-center gap-2 px-4 text-center', showRemoteVideo
         // Beside the logo and your own camera, never under them: a long name is cut short instead.
         ? 'justify-start pt-7 px-[12.5rem] @max-[36rem]:px-32 handheld:pl-20 handheld:pr-[6.25rem] handheld:short:pl-16 handheld:short:pr-[4.75rem]' : 'justify-center')}>
         {!showRemoteVideo && <Avatar member={{ ...call.other }} size="xl" shape="round" liveAs={null} onlineDot={false} className={clsx('!rounded-full', isVideo && 'short:!size-20 @max-[36rem]:!size-16 @max-[26rem]:hidden handheld:!block handheld:!size-28 handheld:short:!size-20')} />}
@@ -359,14 +379,18 @@ function CallWindow() {
         {!callMediaReady && call.status === 'accepted' && <p className="max-w-[16rem] text-[11px] text-white/60">{t('Calls.previewMedia')}</p>}
         {note && <p role="alert" className="max-w-[17rem] rounded-lg bg-black/60 px-3 py-1.5 text-xs">{note}</p>}
       </div>}
-      {people && (
+      {shown && (
         <>
           {/* Beside the logo on phones and tablets; the grip to move the window is above it. */}
           <div className={clsx('relative flex min-h-[4.25rem] flex-col items-center justify-end px-[4.25rem] pb-1.5 pt-6 text-center', !isVideo && 'pt-4')}>
-            <p className="max-w-full truncate text-sm font-semibold">{t('Calls.group')}</p>
-            <p className="text-xs text-white/80"><span>{over ? '' : `${t('Calls.groupPeople', { count: inIt })} · `}</span><span role="status" aria-live="polite">{status}</span></p>
+            <p className="max-w-full truncate text-sm font-semibold">{people ? t('Calls.group') : name}</p>
+            <p className="text-xs text-white/80"><span>{over || !people ? '' : `${t('Calls.groupPeople', { count: inIt })} · `}</span><span role="status" aria-live="polite">{status}</span></p>
           </div>
-          <CallGroup people={people} me={me} streams={streams} local={local} camera={camera} mic={mic} video={isVideo} />
+          {/* The shared screen, with the people in a column beside it, or in a row below it where the window is narrow. */}
+          <div className={clsx('flex min-h-0 flex-1 flex-col', watching && '@min-[44rem]:flex-row')}>
+          {watching && <SharedScreen screen={watching} className="mx-1.5 mb-1.5 flex-1 rounded-lg @min-[44rem]:mb-0 @min-[44rem]:mr-0" />}
+          <CallGroup strip={Boolean(watching)} people={shown} me={me} streams={streams} local={local} camera={camera} mic={mic} video={isVideo} />
+          </div>
           <div className="relative px-3 text-center">
             <p role="status" aria-live="polite" className="text-xs text-white/85">{news}</p>
             {!callMediaReady && call.status === 'accepted' && !news && !note && <p className="text-[11px] text-white/60">{t('Calls.previewMedia')}</p>}
@@ -374,7 +398,7 @@ function CallWindow() {
           </div>
         </>
       )}
-      {isVideo && !people && (
+      {isVideo && !shown && (
         <div className="absolute right-3 top-3 aspect-video w-44 overflow-hidden rounded-xl border border-white/40 bg-black/70 shadow-lg @max-[36rem]:w-28 handheld:aspect-auto handheld:h-28 handheld:w-20 handheld:short:h-20 handheld:short:w-14">
           {local && camera
             ? <video ref={localVideo} autoPlay playsInline muted aria-label={t('Calls.yourCamera')} className="size-full -scale-x-100 object-cover" />
@@ -385,19 +409,25 @@ function CallWindow() {
       {isVideo && (
         <span aria-hidden data-testid="call-logo" className={clsx('pointer-events-none absolute bottom-4 right-[1.125rem] drop-shadow-[0_1px_4px_rgba(0,0,0,0.67)] handheld:bottom-auto handheld:right-auto handheld:left-3.5 handheld:top-3',
           // In a group it is small enough for the strip of controls (or the heading, on phones), so it never covers anyone.
-          people ? 'w-12 handheld:w-11' : 'w-[4.75rem] @max-[36rem]:w-12 handheld:w-[3.625rem] handheld:short:w-11')}>
+          shown ? 'w-12 handheld:w-11' : 'w-[4.75rem] @max-[36rem]:w-12 handheld:w-[3.625rem] handheld:short:w-11')}>
           <IfcLogo className="block h-auto w-full" title="" />
         </span>
       )}
-      <div className={clsx('relative flex items-center justify-center', people ? 'pb-3 pt-2' : 'pb-6 pt-3', canAdd ? 'gap-4 @max-[26rem]:gap-2 handheld:gap-4 handheld:short:gap-2' : 'gap-5')}>
+      {screen?.mine && !over && <SharingNotice onStop={stopSharing} className="relative mx-auto mb-1 w-fit max-w-[calc(100%-1rem)] rounded-full" />}
+      <div className={clsx('relative flex items-center justify-center', shown ? 'pb-3 pt-2' : 'pb-6 pt-3', many ? 'gap-4 @max-[26rem]:gap-2 handheld:gap-4 handheld:short:gap-2' : 'gap-5',
+        // Five buttons keep clear of the logo in the narrowest window.
+        canAdd && canShare && '@max-[26rem]:pr-16 handheld:pr-0')}>
         <button type="button" onClick={toggleCamera} aria-pressed={isVideo && camera} aria-label={isVideo && camera ? t('Calls.cameraOff') : t('Calls.cameraOn')} disabled={over}
           className={clsx(btn, isVideo && camera ? 'bg-white/15 text-white' : 'bg-white text-ink')}><CallIcon name="video" off={!(isVideo && camera)} className="size-5" /></button>
         <button type="button" onClick={toggleMic} aria-pressed={mic} aria-label={mic ? t('Calls.micOff') : t('Calls.micOn')} disabled={over}
           className={clsx(btn, mic ? 'bg-white/15 text-white' : 'bg-white text-ink')}><CallIcon name="mic" off={!mic} className="size-5" /></button>
+        {canShare && <button type="button" onClick={() => (screen?.mine ? stopSharing() : void shareScreen())} disabled={asking || Boolean(watching)}
+          aria-label={screen?.mine ? t('live:Screen.stop') : t('live:Screen.share')} title={screen?.mine ? t('live:Screen.stop') : watching ? t('live:Screen.theirs', { name: watching.name }) : t('live:Screen.share')}
+          className={clsx(btn, 'disabled:opacity-40', screen?.mine ? 'bg-tungsten text-ink' : 'bg-white/15 text-white')}><CallIcon name="screen" className="size-5" /></button>}
         {canAdd && <button ref={addRef} type="button" onClick={() => setAdding(true)} aria-haspopup="dialog" aria-expanded={adding} aria-label={t('Calls.add')} title={t('Calls.add')}
           className={clsx(btn, 'bg-white/15 text-white')}><CallIcon name="add" className="size-5" /></button>}
         <button ref={hangRef} type="button" onClick={() => void hangUp()} aria-label={t('Calls.hangUp')} disabled={over}
-          className={clsx(btn, !canAdd && 'size-14', 'bg-red-600 text-white disabled:opacity-60')}><CallIcon name="phone" className="size-6 rotate-[135deg]" /></button>
+          className={clsx(btn, !many && 'size-14', 'bg-red-600 text-white disabled:opacity-60')}><CallIcon name="phone" className="size-6 rotate-[135deg]" /></button>
       </div>
       <p className="relative pb-2 text-center text-[10px] text-white/50">{t('Calls.notRecorded')}</p>
       {adding && canAdd && <AddPeople call={call} me={me} onClose={closeAdding} onAdded={added} />}

@@ -72,7 +72,7 @@ export function cameraAdapter(): CameraAdapter {
   });
 }
 
-export { RealtimeRoom, type RoomCall } from './realtimeRoom';
+export { MustAgree, RealtimeRoom, type RecordingDoor, type RecordingNews, type RoomCall } from './realtimeRoom';
 export { LiveHost, LiveViewer, type HostStatus, type ViewerState } from './liveStream';
 
 /** Live from the camera over Cloudflare Realtime (LIVE-004): the data service's POST /live/realtime. Only there. */

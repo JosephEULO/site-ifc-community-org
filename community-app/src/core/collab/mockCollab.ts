@@ -27,10 +27,11 @@ import { areConnected } from '../connections/mockConnections';
 import { DEMO_CASTING_CALLS } from '../demo/content';
 import { auditionApplyCheck } from '../auditions/mockAuditions';
 import { callRoles, castingRoleProblems, cleanRoles, isAudition, isClosed, isExperience, isPayType, isProduction, isUnion } from './opportunities';
+import { CLIP_LIMITS, type Recording } from './recording';
 import type { WriteResult } from '../profile/schema';
 import type { Member, NotificationKind, Viewer } from '../types';
 import {
-  MESSAGE_LIMITS, MESSAGE_REACTIONS, LOGLINE_MAX, SYNOPSIS_MAX, type Application, type ApplicationStatus, type CastingCall, type ChatReportItem, type Conversation, type DirectMessage,
+  MESSAGE_LIMITS, MESSAGE_REACTIONS, LOGLINE_MAX, SYNOPSIS_MAX, type Application, type ApplicationStatus, type CastingCall, type ChatReportItem, type Conversation, type DirectMessage, type MessageClip,
   type Film, type FilmEdit, type FilmFeedback, type FilmKind, type Job, type JoinRequest, type LoungeMessage, type MemberCard, type RecipientCard, type ChatImageInput, type MessageReaction, type NewCastingCall, type NewFilm,
   type NewJob, type MyApplication, type MyPostings, type ListingRef, listingKey, CASTING_ROLE_LIMITS, JOB_IMAGE_LIMITS, type ProjectDetail, type TeamMember, INSIGHT_CATEGORIES, type FilmVersion, type InsightCategory, type InsightConfig,
   type InsightFilm, type InsightNote, type InsightQuestion, type InsightViewCounts, type NewInsightFilm, type NoteInput,
@@ -63,7 +64,7 @@ const pairKey = (a: string, b: string) => [a, b].sort().join(':');
 
 // cleared / hiddenFor: what a member deleted for themselves (delete_notifications_messages); the other person keeps it.
 interface StoredConversation { id: string; pair: [string, string]; createdAt: string; lastMessageAt: string; read: Record<string, string | null>; archived: Record<string, boolean>; cleared?: Record<string, string> }
-interface StoredMessage { id: string; conversationId: string; senderId: string; body: string; createdAt: string; hidden?: boolean; hiddenFor?: string[]; image?: ChatImageInput; reactions?: Record<string, string> }
+interface StoredMessage { id: string; conversationId: string; senderId: string; body: string; createdAt: string; hidden?: boolean; hiddenFor?: string[]; image?: ChatImageInput; clip?: Omit<MessageClip, 'bucket'>; reactions?: Record<string, string> }
 interface StoredLounge { id: string; authorId: string; body: string; createdAt: string; hidden?: boolean }
 interface StoredReport { id: string; loungeMessageId: string | null; directMessageId: string | null; reporterId: string; authorId: string; body: string; reason: string; note: string; createdAt: string; status: 'open' | 'dismissed' | 'actioned' }
 interface StoredTeam { projectId: string; memberId: string; role: string; joinedAt: string }
@@ -369,6 +370,8 @@ function shownTo(c: StoredConversation, me: string) {
 }
 
 /** chat_photos, message_reactions and read_receipts (docked desktop chat extras), each off to start. */
+/** messenger_call_messages: voice and video messages after an unanswered call; needs calls themselves on. */
+const clipsOn = () => adminStore.isModuleOn('messenger_call_messages') && adminStore.isModuleOn('messenger_chat_heads');
 const extra = (id: 'chat_photos' | 'message_reactions' | 'read_receipts') => adminStore.isModuleOn(id);
 function reactionsOf(m: StoredMessage, me: string): MessageReaction[] | undefined {
   if (!extra('message_reactions') || !m.reactions || !Object.keys(m.reactions).length) return undefined;
@@ -393,6 +396,7 @@ function toConversation(c: StoredConversation, me: string, staff = false): Conve
     id: c.id, member: other ? card(other) : guide!, lastBody: last?.body ?? null, lastFromMe: last?.senderId === me, lastMessageAt: c.lastMessageAt,
     unread: visible.filter((m) => m.senderId !== me && (!read || m.createdAt > read)).length, archived: Boolean(c.archived[me]),
     canReply: guide ? guideChatOpen(otherId) : other?.isDemo ? true : canMessageAs(me, otherId, staff),
+    ...(last?.clip && clipsOn() ? { lastClip: last.clip.kind } : {}),
     ...(extra('read_receipts') && !guide ? { theirReadAt: c.read[otherId] ?? null } : {}),
   };
 }
@@ -454,6 +458,7 @@ export function getConversation(claimed: Viewer, id: string): Promise<{ conversa
     return {
       id: m.id, senderId: m.senderId, body: m.body, createdAt: m.createdAt,
       ...(m.image && extra('chat_photos') ? { image: { bucket: 'post-images' as const, ...m.image } } : {}),
+      ...(m.clip && clipsOn() ? { clip: { bucket: 'call-messages' as const, ...m.clip } } : {}),
       ...(reactions ? { reactions } : {}),
     };
   }) });
@@ -466,7 +471,16 @@ export function conversationWith(claimed: Viewer, memberId: string): Promise<str
   return delay(state.conversations.find((c) => pairKey(...c.pair) === pairKey(me, memberId))?.id ?? null);
 }
 
-export function sendMessage(claimed: Viewer, memberId: string, body: string, image?: ChatImageInput): Promise<WriteResult<string>> {
+/** A voice or video message recorded after an unanswered call. The preview keeps it in this browser only. */
+export async function sendCallMessage(claimed: Viewer, memberId: string, rec: Recording): Promise<WriteResult<string>> {
+  if (!clipsOn()) return fail('Leaving a message after a call is switched off right now.');
+  if (rec.ms > (CLIP_LIMITS.seconds + 1) * 1000) return fail('A message can be up to 60 seconds.');
+  if (rec.blob.size > CLIP_LIMITS.bytes[rec.kind]) return fail('That recording is too large to send. Record a shorter one.');
+  const url = typeof URL.createObjectURL === 'function' ? URL.createObjectURL(rec.blob) : undefined;
+  return sendMessage(claimed, memberId, '', undefined, { path: `${trusted(claimed).member?.id}/${rec.kind}-${newId('clip')}.${rec.ext}`, kind: rec.kind, ms: rec.ms, width: rec.width, height: rec.height, url });
+}
+
+export function sendMessage(claimed: Viewer, memberId: string, body: string, image?: ChatImageInput, clip?: Omit<MessageClip, 'bucket'>): Promise<WriteResult<string>> {
   const v = trusted(claimed);
   const me = v.member?.id;
   if (!me) return fail('Sign in to send messages.');
@@ -474,7 +488,7 @@ export function sendMessage(claimed: Viewer, memberId: string, body: string, ima
   if (memberId === me) return fail('You can’t message yourself.');
   const words = body.trim();
   if (image && !extra('chat_photos')) return fail('Photos in messages are switched off right now.');
-  if (!words && !image) return fail('Write a message first.');
+  if (!words && !image && !clip) return fail('Write a message first.');
   if (words.length > MESSAGE_LIMITS.body) return fail('Keep a message to 2,000 characters.');
   if (!canMessageAs(me, memberId, staffAnyone(v))) return fail('This member isn’t taking messages from you.');
   if (state.messages.filter((m) => m.senderId === me && Date.parse(m.createdAt) > Date.now() - 10 * MIN).length >= MESSAGE_LIMITS.perTenMinutes) {
@@ -494,7 +508,7 @@ export function sendMessage(claimed: Viewer, memberId: string, body: string, ima
   const earlierUnread = state.messages.some((m) => m.conversationId === conv!.id && m.senderId === me && !m.hidden && (!theirRead || m.createdAt > theirRead));
   const at = now();
   const updated: StoredConversation = { ...conv, lastMessageAt: at, read: { ...conv.read, [me]: at }, archived: {} };
-  set({ conversations: conversations.map((c) => (c.id === conv!.id ? updated : c)), messages: [...state.messages, { id: newId('dm'), conversationId: conv.id, senderId: me, body: words, createdAt: at, ...(image ? { image } : {}) }] });
+  set({ conversations: conversations.map((c) => (c.id === conv!.id ? updated : c)), messages: [...state.messages, { id: newId('dm'), conversationId: conv.id, senderId: me, body: words, createdAt: at, ...(image ? { image } : {}), ...(clip ? { clip } : {}) }] });
   if (isNew || !earlierUnread) notify(memberId, 'message', me, `/messages/${conv.id}`);
   return ok(conv.id);
 }
@@ -628,6 +642,8 @@ export function chatReportQueue(claimed: Viewer): Promise<ChatReportItem[]> {
   for (const r of state.reports.filter((x) => x.status === 'open').sort((a, b) => a.createdAt.localeCompare(b.createdAt))) {
     const key = `${r.loungeMessageId}:${r.directMessageId}`;
     const item = groups.get(key) ?? { where: r.loungeMessageId ? 'lounge' : 'direct', loungeMessageId: r.loungeMessageId, directMessageId: r.directMessageId, author: cardOf(r.authorId), body: r.body, reports: [] };
+    const clip = clipsOn() && r.directMessageId ? state.messages.find((m) => m.id === r.directMessageId)?.clip : undefined;
+    if (clip) item.clip = { bucket: 'call-messages', ...clip };
     item.reports.push({ id: r.id, reason: r.reason, note: r.note, createdAt: r.createdAt });
     groups.set(key, item);
   }

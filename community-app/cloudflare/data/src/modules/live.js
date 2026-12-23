@@ -23,6 +23,8 @@ import { seesFullProfile, demoOn } from '../profiles.js';
 import { moduleAccessFor, moduleOpen } from './community.js';
 import { serviceModuleReady } from './services.js';
 import { pushForNotificationStatements } from '../push.js';
+import { mustAgree, recordingNews, recordingOver } from './meetingRecording.js';
+import { isPicture, screenNews, startScreen, stopScreen, wantedScreen } from './screenShare.js';
 import { liveRealtime, stopLiveStream } from './liveRealtime.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
@@ -1067,6 +1069,7 @@ async function endMeeting({ env, actor, params }) {
   const v = await viewerOf(env, actor);
   const m = await hostedMeeting(env, v, params.id, 'end');
   if (m.status !== 'ended') {
+    await recordingOver(env, m.id);
     const now = nowIso();
     const { out } = await accrueStatements(env, m.id);
     await env.DB.batch([
@@ -1085,6 +1088,8 @@ async function leaveMeetingOf(env, v, meetingId) {
   if (!v.signedIn || !isId(meetingId)) return;
   const row = await env.DB.prepare('select 1 from meeting_participants where meeting_id = ?1 and profile_id = ?2').bind(meetingId, v.id).first();
   if (!row) return;
+  // The host's browser makes the recording: without it there is none (REC-001).
+  await recordingOver(env, meetingId, v.id);
   await env.DB.batch([
     env.DB.prepare('update meeting_participants set left_at = ?3 where meeting_id = ?1 and profile_id = ?2').bind(meetingId, v.id, nowIso()),
     ...(await leftStatements(env, meetingId, v.id)),
@@ -1182,6 +1187,7 @@ async function realtimeRoom({ env, actor, request }) {
   const action = String(body.action ?? '');
 
   if (action === 'leave') {
+    await stopScreen(env, 'meeting', meetingId, me);
     await leaveMeetingOf(env, v, meetingId);
     return say(200, { ok: true });
   }
@@ -1193,6 +1199,14 @@ async function realtimeRoom({ env, actor, request }) {
   if (!a.on) return say(503, { error: REALTIME_NOT_CONNECTED, connected: false });
   const config = readRealtimeConfig(keysOf(env));
   if (!config) return say(503, { error: REALTIME_NOT_CONNECTED, connected: false });
+  // While a recording runs, nobody is connected who hasn't agreed to it (REC-001).
+  const refused = async () => {
+    const wall = await mustAgree(env, meetingId, me);
+    if (wall) await env.DB.prepare('delete from meeting_rtc where meeting_id = ?1 and profile_id = ?2').bind(meetingId, me).run();
+    return wall && say(403, wall);
+  };
+  const wall = await refused();
+  if (wall) return wall;
   const mine = async () => {
     const r = await env.DB.prepare('select publish_session, receive_session, tracks from meeting_rtc where meeting_id = ?1 and profile_id = ?2').bind(meetingId, me).first();
     return r ? { ...r, tracks: parse(r.tracks) ?? [] } : null;
@@ -1205,11 +1219,15 @@ async function realtimeRoom({ env, actor, request }) {
     if (!pub.ok || !rec.ok || !pub.sessionId || !rec.sessionId) return say(502, { error: pub.error ?? rec.error ?? 'The video service didn’t answer as expected. Try again.' });
     // Anything a previous visit still had connected is counted up to now before the new sessions replace it.
     await realtimeSettle(env, meetingId, me);
+    await stopScreen(env, 'meeting', meetingId, me);
     const now = nowIso();
     await env.DB.prepare(`insert into meeting_rtc (meeting_id, profile_id, publish_session, receive_session, tracks, receiving_mids, receiving_video, last_usage_at, last_beat_at, updated_at)
       values (?1, ?2, ?3, ?4, '[]', '[]', '[]', ?5, ?5, ?5) on conflict (meeting_id, profile_id) do update set publish_session = excluded.publish_session,
       receive_session = excluded.receive_session, tracks = '[]', receiving_mids = '[]', receiving_video = '[]', last_usage_at = excluded.last_usage_at,
       last_beat_at = excluded.last_beat_at, updated_at = excluded.updated_at`).bind(meetingId, me, pub.sessionId, rec.sessionId, now).run();
+    // Asked again now that they count as here: a recording that started meanwhile didn't wait for them.
+    const late = await refused();
+    if (late) return late;
     return say(200, { role: joined.role, iceServers: ICE_SERVERS, gbUsed: a.gbUsed, gbCap: a.gbCap });
   }
 
@@ -1228,19 +1246,32 @@ async function realtimeRoom({ env, actor, request }) {
     return say(200, { sessionDescription: answer.sessionDescription });
   }
 
+  // Sharing a screen (MSG-005, switch messenger_screen_share): see screenShare.js.
+  if (action === 'screen-start') {
+    if (a.atCap) return say(403, { error: CAP_NOTE, atCap: true });
+    const r = await startScreen(env, { kind: 'meeting', id: meetingId, me, config, body });
+    return say(r.status, r.body);
+  }
+
+  if (action === 'screen-stop') {
+    await stopScreen(env, 'meeting', meetingId, me);
+    return say(200, { ok: true });
+  }
+
   if (action === 'pull') {
     const wanted = Array.isArray(body.tracks) ? body.tracks : [];
     const peers = new Map((await realtimePeers(env, meetingId, me)).map((p) => [p.profileId, p]));
     // Only tracks that people in this meeting are publishing now.
     const remote = wanted.filter((t) => typeof t?.profileId === 'string' && isTrackName(t.trackName) && peers.get(t.profileId)?.tracks.includes(t.trackName))
-      .slice(0, 50).map((t) => ({ profileId: t.profileId, sessionId: peers.get(t.profileId).sessionId, trackName: t.trackName }));
+      .slice(0, 50).map((t) => ({ profileId: t.profileId, sessionId: peers.get(t.profileId).sessionId, trackName: t.trackName }))
+      .concat(await wantedScreen(env, 'meeting', meetingId, me, wanted));
     if (!remote.length) return say(200, { tracks: [] });
     const answer = await callRealtime(pullTracks(config, row.receive_session, remote));
     if (!answer.ok) return say(502, { error: answer.error ?? 'Others’ video couldn’t be connected. Try again.' });
     const bySession = new Map(remote.map((r) => [`${r.sessionId}/${r.trackName}`, r.profileId]));
     // What counts toward the cap is what the server connected, from now until it's closed.
     const connected = (answer.tracks ?? []).filter((t) => !t.error && isMid(t.mid));
-    await realtimeReceiving(env, meetingId, me, connected.map((t) => t.mid), connected.filter((t) => t.trackName === 'video').map((t) => t.mid), []);
+    await realtimeReceiving(env, meetingId, me, connected.map((t) => t.mid), connected.filter((t) => isPicture(t.trackName)).map((t) => t.mid), []);
     return say(200, {
       requiresImmediateRenegotiation: answer.requiresImmediateRenegotiation, sessionDescription: answer.sessionDescription,
       tracks: (answer.tracks ?? []).map((t) => ({ mid: t.mid, trackName: t.trackName, profileId: bySession.get(`${t.sessionId}/${t.trackName}`) ?? null, error: t.error })),
@@ -1273,7 +1304,7 @@ async function realtimeRoom({ env, actor, request }) {
       if (closed.ok) await realtimeReceiving(env, meetingId, s.profileId, [], [], mids);
     }
     const peers = await realtimePeers(env, meetingId, me);
-    return say(200, { peers: peers.map((p) => ({ profileId: p.profileId, name: p.name.slice(0, 80), tracks: p.tracks })), atCap: u.atCap, gbUsed: u.gbUsed, gbCap: u.gbCap });
+    return say(200, { peers: peers.map((p) => ({ profileId: p.profileId, name: p.name.slice(0, 80), tracks: p.tracks })), atCap: u.atCap, gbUsed: u.gbUsed, gbCap: u.gbCap, ...(await screenNews(env, 'meeting', meetingId)), ...(await recordingNews(env, meetingId, me)) });
   }
 
   return say(400, { error: 'Choose join, publish, pull, renegotiate, close, heartbeat or leave.' });

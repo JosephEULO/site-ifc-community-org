@@ -78,7 +78,7 @@ export async function startCall(claimed: Viewer, to: string, kind: CallKind): Pr
   if (!(await canMessage(claimed, to))) return fail(t('support:Calls.cantCall'));
   const s = tidy(load());
   if (live(s, id)) return fail(t('support:Calls.alreadyOn'));
-  if (live(s, to)) return fail(t('support:Calls.busy'));
+  if (live(s, to)) return { ok: false, errors: [t('support:Calls.busy')], busy: true };
   const call: StoredCall = { id: `call-${Date.now().toString(36)}-${(++seq).toString(36)}`, callerId: id, calleeId: to, kind, status: 'ringing', createdAt: now() };
   save({ ...s, calls: [...s.calls, call] });
   return { ok: true, value: toCall(call, id) };

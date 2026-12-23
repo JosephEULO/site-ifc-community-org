@@ -4,7 +4,7 @@
  * nothing is copied from it, and Script to Screen scripts can be uploaded and signed.
  */
 import { describe, expect, it } from 'vitest';
-import { handle, type Deps } from '../src/index';
+import { handle, rangeOf, type Deps } from '../src/index';
 import type { Env, R2Bucket } from '../src/env';
 
 const USER = '11111111-2222-4333-8444-555555555555';
@@ -25,9 +25,10 @@ const pdf = () => new TextEncoder().encode('%PDF-1.7\n% a script\n');
 function fakeR2() {
   const files = new Map<string, { bytes: Uint8Array; contentType?: string }>();
   const bucket: R2Bucket = {
-    async get(key) {
+    async get(key, options) {
       const f = files.get(key);
-      return f ? { body: new Blob([f.bytes as Uint8Array<ArrayBuffer>]).stream(), httpEtag: '"e"', size: f.bytes.length, httpMetadata: { contentType: f.contentType } } : null;
+      const r = options?.range;
+      return f ? { body: new Blob([(r ? f.bytes.slice(r.offset, r.offset + r.length) : f.bytes) as Uint8Array<ArrayBuffer>]).stream(), httpEtag: '"e"', size: f.bytes.length, httpMetadata: { contentType: f.contentType } } : null;
     },
     async head(key) { const f = files.get(key); return f ? { size: f.bytes.length } : null; },
     async put(key, value, options) { files.set(key, { bytes: value instanceof Uint8Array ? value : new Uint8Array(value as ArrayBuffer), contentType: options?.httpMetadata?.contentType }); },
@@ -313,5 +314,73 @@ describe('media Worker, data mode: View as', () => {
     const { env, deps } = setup();
     const res = await handle(new Request('https://media.example/sign', { method: 'OPTIONS', headers: { Origin: 'https://ifc-staging.pages.dev' } }), env, deps);
     expect(res.headers.get('Access-Control-Allow-Headers')).toContain('X-View-As');
+  });
+});
+
+describe('voice and video messages left after a call (MSG-007)', () => {
+  const enc = (t: string) => new TextEncoder().encode(t);
+  const mp4 = () => new Uint8Array([0, 0, 0, 24, ...enc('ftypisom'), ...new Array(40).fill(7)]);
+  const webm = () => new Uint8Array([0x1a, 0x45, 0xdf, 0xa3, 1, 2, 3, 4]);
+
+  it('stores what its bytes say it is, as sound for a voice message and as a video for a video message', async () => {
+    const { env, deps, r2, asked } = setup();
+    for (const [name, bytes, type] of [
+      ['voice-Aa345678.mp4', mp4(), 'audio/mp4'], ['voice-Ab345678.webm', webm(), 'audio/webm'], ['voice-Ac345678.ogg', enc('OggS....'), 'audio/ogg'],
+      ['video-Ad345678.mp4', mp4(), 'video/mp4'], ['video-Ae345678.webm', webm(), 'video/webm'],
+    ] as const) {
+      expect((await handle(fileReq(`${USER}/${name}`, bytes, 'call-messages'), env, deps)).status).toBe(200);
+      expect(r2.files.get(`call-messages/${USER}/${name}`)?.contentType).toBe(type);
+    }
+    expect(asked[0]!.body).toEqual({ path: `${USER}/voice-Aa345678.mp4`, bucket: 'call-messages' });
+  });
+
+  it('refuses the wrong bytes, the wrong name, somebody else’s folder, a voice message over 2 MB, and a no from the data service', async () => {
+    const s = setup();
+    const send = async (path: string, bytes: Uint8Array) => (await handle(fileReq(path, bytes, 'call-messages'), s.env, s.deps)).status;
+    expect(await send(`${USER}/voice-Aa345678.mp4`, enc('<html>not sound</html>'))).toBe(415);
+    expect(await send(`${USER}/video-Aa345678.ogg`, enc('OggS....'))).toBe(400);
+    expect(await send(`${USER}/clip-Aa3456789.mp4`, mp4())).toBe(400);
+    expect(await send(`${OTHER}/voice-Aa345678.mp4`, mp4())).toBe(400);
+    const big = new Uint8Array(2 * 1024 * 1024 + 1); big.set(mp4());
+    expect(await send(`${USER}/voice-Big45678.mp4`, big)).toBe(413);
+    expect(await send(`${USER}/video-Big45678.mp4`, big)).toBe(200);
+    const no = setup({ upload: { allowed: false, user_id: USER } });
+    expect((await handle(fileReq(`${USER}/voice-Aa345678.mp4`, mp4(), 'call-messages'), no.env, no.deps)).status).toBe(403);
+  });
+
+  it('plays through a signed link only, with the byte ranges Safari asks for', async () => {
+    const { env, deps, r2 } = setup();
+    r2.files.set(`call-messages/${USER}/voice-Aa345678.mp4`, { bytes: enc('0123456789'), contentType: 'audio/mp4' });
+    const { url } = (await (await handle(signReq('call-messages', `${USER}/voice-Aa345678.mp4`), env, deps)).json()) as { url: string };
+    const get = (range?: string, address = url) => handle(new Request(address, range ? { headers: { Range: range } } : {}), env, deps);
+    const whole = await get();
+    expect([whole.status, whole.headers.get('Accept-Ranges'), await whole.text()]).toEqual([200, 'bytes', '0123456789']);
+    const two = await get('bytes=0-1');
+    expect([two.status, two.headers.get('Content-Range'), two.headers.get('Content-Length'), two.headers.get('Content-Type'), await two.text()]).toEqual([206, 'bytes 0-1/10', '2', 'audio/mp4', '01']);
+    const rest = await get('bytes=4-');
+    expect([rest.status, rest.headers.get('Content-Range'), await rest.text()]).toEqual([206, 'bytes 4-9/10', '456789']);
+    const past = await get('bytes=10-');
+    expect([past.status, past.headers.get('Content-Range')]).toEqual([416, 'bytes */10']);
+    expect((await get('bytes=0-1', url.replace(/sig=[^&]+/, 'sig=nope'))).status).toBe(403);
+    const no = setup({ read: false });
+    expect((await handle(signReq('call-messages', `${USER}/voice-Aa345678.mp4`), no.env, no.deps)).status).toBe(403);
+  });
+
+  it('a meeting’s recording: watched through a signed link, never uploaded here (REC-001)', async () => {
+    const path = `${USER}/3f0c1a52-6d1b-4a55-9b53-0f1f5b8f2a11.mp4`;
+    const { env, deps, r2 } = setup();
+    r2.files.set(`meeting-recordings/${path}`, { bytes: enc('0123456789'), contentType: 'video/mp4' });
+    const { url } = (await (await handle(signReq('meeting-recordings', path), env, deps)).json()) as { url: string };
+    const part = await handle(new Request(url, { headers: { Range: 'bytes=2-5' } }), env, deps);
+    expect([part.status, part.headers.get('Content-Type'), await part.text()]).toEqual([206, 'video/mp4', '2345']);
+    expect((await handle(fileReq(path, mp4(), 'meeting-recordings'), env, deps)).status).toBeGreaterThanOrEqual(400);
+    const no = setup({ read: false });
+    expect((await handle(signReq('meeting-recordings', path), no.env, no.deps)).status).toBe(403);
+  });
+
+  it('reads a Range header', () => {
+    expect(rangeOf('bytes=-3', 10)).toEqual({ from: 7, to: 9 });
+    expect(rangeOf('bytes=2-99', 10)).toEqual({ from: 2, to: 9 });
+    for (const odd of [null, '', 'bytes=-', 'bytes=0-1,4-5', 'bytes=5-2', 'items=0-1']) expect(rangeOf(odd, 10)).toBeNull();
   });
 });
