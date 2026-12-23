@@ -16,5 +16,20 @@ export const MANIFEST_MODULES = [
       "below": "locked"
     },
     "sample": true
+  },
+  {
+    "id": "support_guide",
+    "label": "Support Guide",
+    "description": "The first guide of the ifc member support team: it answers questions about using the site from a knowledge base the Super Admin approves, and logs every question and answer, with the unanswered ones first. While it is being tested only the Super Admin can use it, even with this on. Starts off.",
+    "kind": "module",
+    "parent": null,
+    "group": "staff",
+    "defaultOn": false,
+    "rule": {
+      "kind": "min",
+      "tier": "community",
+      "below": "locked"
+    },
+    "sample": false
   }
 ] as const;

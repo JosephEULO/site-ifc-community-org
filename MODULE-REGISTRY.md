@@ -86,3 +86,6 @@ Populate from code inspection; proposed entries must be labeled Proposed. Status
 - [2026-12-23T03:28:38+00:00 | Claude Code (cloud) | claude-code | model not recorded | DOCK-001 | Proposed] No new module or switch. mobile_layout_v2 (unchanged): tap area rule corrected for photo links.
 
 - [2026-12-23T03:57:00+00:00 | Claude Code (cloud) | claude-code | model not recorded | TOUR-002 | Proposed] guided_tour (existing): also offered in the profile menu. No new module.
+
+- [2026-12-23T20:22:36+00:00 | Claude Code (cloud) | claude-code | model not recorded | GUIDE-001 | Proposed] New module support_guide (community-app/modules/support_guide), switch support_guide, default off, no parent, group staff, Super Admin only. Tables support_guide_answers and support_guide_log (migration 0370). Interfaces: /m/support-guide/ask, answers, log. Depends on the data service's public door, which gains askCloudflareAi and cloudflareAiReady (cloudflare/data/src/guideAi.js). Known gaps: MODULE.md, "Before members can use it".
+- [2026-12-23T23:04:14+00:00 | Claude Code (cloud) | claude-code | model not recorded | GUIDE-001 | Proposed] support_guide also adds one shared helper any kit module may use: superAdminAlert(env, kind, link) in cloudflare/data/src/staffAlert.js, through public.js. Owner: this module until another uses it.

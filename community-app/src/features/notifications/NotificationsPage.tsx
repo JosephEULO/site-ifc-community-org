@@ -61,6 +61,7 @@ export function notificationText(n: AppNotification): string {
     case 'moderation_warning': return t('moderationWarning');
     case 'feedback_update': return t(n.detail === 'idea_done' ? 'feedbackIdeaDone' : n.detail === 'idea_planned' ? 'feedbackIdeaPlanned' : 'feedbackBugFixed');
     case 'usage_alert': return n.detail ? t('usageAlertDetail', { detail: n.detail }) : t('usageAlert');
+    case 'guide_crisis': return t('guideCrisis');
     case 'live_now': return n.space ? t('liveIn', { who, space: n.space.name }) : t('live', { who });
     // Independent Crews: one line per detail (approved, declined, invite, request, request_accepted, request_declined, invite_accepted, producer).
     case 'crew': return t(`crew.${n.detail && CREW_DETAILS.has(n.detail) ? n.detail : 'other'}`, { who });

@@ -9,3 +9,7 @@ export { json, readJson, nowIso, HttpError } from './http.js';
 export { anyone, member, moderator, superAdmin } from './policies.js';
 export { requireLevel, levelAccess, kitModuleOn } from './entitlements.js';
 export { auditStatement } from './audit.js';
+/** An urgent alert to every Super Admin: a notification, a push, and an email of fixed words. Never put a member's words in it. */
+export { superAdminAlert } from './staffAlert.js';
+/** Cloudflare's own AI only (free each day, doesn't train on what it's sent): the words, or null when it isn't connected or fails. */
+export { askCloudflareAi, cloudflareAiReady } from './guideAi.js';

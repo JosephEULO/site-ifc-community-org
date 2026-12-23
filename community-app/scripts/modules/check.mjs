@@ -95,6 +95,8 @@ export async function checkModules({ dir = MODULES_DIR, catalog, imports = true 
     const n = Number(f.slice(0, 4));
     const copyOf = manifests.find((m) => !m.sample && filesIn(m.folder, 'migrations', dir).includes(f));
     if (copyOf) { kitCopies.add(f); continue; }
+    // A made-up modules/ folder (the kit's own tests) doesn't hold the real modules, so their copies aren't its business.
+    if (n >= 100 && dir !== MODULES_DIR) { kitCopies.add(f); continue; }
     if (n >= 100) problems.push(`cloudflare/data/migrations/${f}: numbers from 0100 belong to modules; this file has no module (add it to its module's migrations/ folder)`);
     if (numbers.has(n)) problems.push(`migration number ${f.slice(0, 4)} is used twice (${numbers.get(n)} and ${f})`);
     numbers.set(n, f);

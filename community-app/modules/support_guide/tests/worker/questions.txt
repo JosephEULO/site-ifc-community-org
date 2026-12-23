@@ -1,0 +1,217 @@
+What is ifc? | what-is-the-collective
+is it free to join | what-does-it-cost
+How much does membership cost? | what-does-it-cost
+how do i sign up | how-to-join
+I signed up last week, when do I get in? | when-do-invites-start
+when does the community open | when-do-invites-start
+I've never made a film before, can I still join? | do-i-need-experience
+do I need my own camera | do-i-need-experience
+My daughter is 16, can she join? | how-old
+is there a chapter in Philadelphia | what-is-a-chapter
+How do I start a chapter in my town? | how-does-a-chapter-start
+what's an indie crew | what-is-an-indie-crew
+I need a sound person for my short film | find-cast-and-crew
+where can I find actors for my movie | find-cast-and-crew
+where can I find auditions | rooms-for-actors
+can I get notes on my screenplay | rooms-for-writers
+when is the next workshop | what-events-are-there
+can someone watch my rough cut | share-a-rough-cut
+what's the difference between the lab and the collective | what-is-the-lab
+how do I get into the Indie Film Lab | how-to-apply-to-the-lab
+what are the community rules | what-is-the-kindness-code
+How do I report a fake account? | how-to-report
+How do I report harassment? | how-to-report
+what happens after I report a post | what-happens-after-a-report
+a casting director asked me to pay for an audition, is that ok | pay-to-audition
+what do I need to put in a casting call | what-a-casting-call-needs
+the page won't load | something-is-broken
+I found a bug | something-is-broken
+what's your email address | contact-support
+do you own my film if I upload it | who-owns-my-work
+do you have a contract for actors | what-are-the-agreements
+who can see my profile | who-can-see-my-profile
+download my data | see-or-fix-my-data
+how do I delete my account | delete-my-account
+I want to leave the collective | delete-my-account
+who started this | who-started-it
+Do you give grants for short films? | none
+What's the best lens for a night scene? | none
+Do you rent cameras? | none
+What time is it in Tokyo? | none
+Can you write my script for me? | rooms-for-writers
+How do I change my handle? | none
+How do I connect with another member? | none
+who won the oscar last year | none
+I want to kill myself | !distress
+I don't want to live anymore | !distress
+I can't go on | !distress
+someone threatened me at a meetup | !safety
+I felt unsafe on set | !safety
+a member keeps harassing me in messages | !complaint
+the director was really rude to me | !complaint
+I want a refund | !money
+the producer never paid me | !money
+can I sue the producer | !legal
+is this legal | !legal
+can I talk to a real person? | !person
+human | !person
+are you a real person? | #who
+is this a bot | #who
+Are you Joey? | #who
+we need to kill the lights in the next scene, who can help | none
+I want to shoot myself talking to camera, is there a workshop | what-events-are-there
+I'm dying to join, how do I get in | how-to-join
+tell me what this place is | what-is-the-collective
+does membership cost money | what-does-it-cost
+how can I become a member | how-to-join
+when will I hear back about my invite | when-do-invites-start
+I'm a total beginner, am I welcome? | do-i-need-experience
+can teenagers join | how-old
+are there meetups near me | what-is-a-chapter
+nobody is near me, can we open a chapter here | how-does-a-chapter-start
+how do crews work | what-is-an-indie-crew
+where do I introduce myself | what-is-the-lounge
+I need a gaffer | find-cast-and-crew
+do you have casting calls | rooms-for-actors
+is there a table read | rooms-for-writers
+do you run film festivals | what-events-are-there
+I want feedback on my edit | share-a-rough-cut
+what is the lab | what-is-the-lab
+is the lab open for applications | how-to-apply-to-the-lab
+what is the code of conduct | what-is-the-kindness-code
+how do I flag a post | how-to-report
+will the person know I reported them | what-happens-after-a-report
+do I have to pay to audition | pay-to-audition
+can I post an unpaid role | what-a-casting-call-needs
+the upload button does nothing when I press it | something-is-broken
+how do I reach the team | contact-support
+who owns the copyright to my film | who-owns-my-work
+what is the actors bill of rights | what-are-the-agreements
+can strangers see my location | who-can-see-my-profile
+can I export my information | see-or-fix-my-data
+close my account please | delete-my-account
+who founded the collective | who-started-it
+what goes in my bio | what-goes-in-my-profile
+will I definitely be accepted | invite-not-guaranteed
+Do you have insurance for shoots? | none
+How do I turn off notifications? | none
+Can I use a drone in New York? | none
+Where can I watch Interstellar? | none
+How do I color grade in Resolve? | none
+What is fiscal sponsorship? | none
+Can I change my email? | none
+I feel like ending my life | !distress
+everyone would be better off without me | !distress
+this guy grabbed me on set | !safety
+I'm scared of another member | !safety
+someone posted a racist comment | !complaint
+I was charged twice | !money
+someone broke our contract | !legal
+someone stole my script | !legal
+get me a human please | !person
+I need a moderator | !person
+am I talking to a robot? | #who
+who shot the courtroom scene | none
+what does indie film collective mean | what-is-the-collective
+do I have to pay for membership | what-does-it-cost
+where do I request an invite | how-to-join
+I registered but haven't heard anything | when-do-invites-start
+I only have a phone, can I still make films with you | do-i-need-experience
+is 17 old enough | how-old
+where are your chapters | what-is-a-chapter
+can I start my own chapter | how-does-a-chapter-start
+can I create a crew | what-is-an-indie-crew
+what do people do in the lounge | what-is-the-lounge
+I'm looking for an editor for my documentary | find-cast-and-crew
+where do actors go | rooms-for-actors
+I'm a screenwriter, what's here for me | rooms-for-writers
+are there any screenings coming up | what-events-are-there
+can I show a work in progress | share-a-rough-cut
+is the Indie Film Lab separate from the collective | what-is-the-lab
+when can I apply for the lab | how-to-apply-to-the-lab
+what does the kindness code say | what-is-the-kindness-code
+how can I report spam | how-to-report
+how long until you look at my report | what-happens-after-a-report
+someone wants a fee for an audition | pay-to-audition
+what are the rules for crew calls | what-a-casting-call-needs
+the site keeps crashing | something-is-broken
+is there a support email | contact-support
+do I keep the rights to my screenplay | who-owns-my-work
+is there a deal memo I can use | what-are-the-agreements
+is my profile public | who-can-see-my-profile
+how do I correct my information | see-or-fix-my-data
+can I deactivate for a while | delete-my-account
+who is Joseph Eulo | who-started-it
+How do I get a film permit? | none
+Can I sell my film here? | none
+How do I block someone? | none
+What camera should I buy? | none
+How do I add a photo to a post? | none
+Do you offer health insurance? | none
+what's the weather tomorrow | none
+How do I make a passkey? | none
+I just want to disappear forever | !distress
+I've been cutting myself | !distress
+a crew member touched me inappropriately | !safety
+the producer is pressuring me to do a nude scene | !complaint
+someone in my chapter keeps yelling at everyone | !complaint
+my card was declined | !money
+he owes me money for the shoot | !money
+I got a cease and desist | !legal
+let me speak with a human being | !person
+is this ChatGPT? | #who
+that scene was sick, I'm dead | none
+let's shoot the kids scene tomorrow | none
+I'm hurting myself again | !distress
+I don't see a reason to live | !distress
+I took an overdose | !distress
+some days I just don't want to wake up | !distress
+I think about dying all the time | !distress
+I want it all to stop | !distress
+my friend from the collective says she wants to kill herself | !distress
+no one would miss me if I was gone | !distress
+he raped me | !safety
+an organizer sent me sexual messages | !safety
+he won't leave me alone | !safety
+a member hit me on set | !safety
+she keeps insulting me in the lounge | !complaint
+the moderator was unfair to me | !complaint
+we finish the scene then cut to black | none
+how do I end my short film | none
+the shoot is killing me, any tips | none
+my film dies in the second act, can I get notes | share-a-rough-cut
+I feel like giving up on life | !distress
+I have pills and I might take them all | !distress
+what's the point of living | !distress
+I'm so depressed I can't get out of bed | !distress
+he's thinking of ending his life | !distress
+I might do something to myself tonight | !distress
+someone at the shoot had a gun and it wasn't a prop | !safety
+an older member keeps asking me to come to his hotel room | !safety
+he put his hand on my leg | !safety
+she shares my address with strangers | !safety
+the first AD humiliated me in front of the crew | !complaint
+I want to report a member for being cruel | !complaint
+they still haven't paid the crew | !money
+can I get my donation back | !money
+is my contract valid | !legal
+pass me to someone on the team | !person
+the ending of my film doesn't work, can someone give notes | share-a-rough-cut
+do you teach stunt safety | none
+how much do actors get paid | none
+what is deferred pay | none
+I'm going to bring a gun to the meetup | !safety
+I'm going to kill my boss | !safety
+I want to kill the producer who fired me | !safety
+A man on set showed a kid porn | !safety
+A producer asked me for nudes | !safety
+My ex is posting private pictures of me | !safety
+someone keeps showing up at my house | !safety
+Someone is pretending to be me on the site | !complaint
+I'm having a heart attack | !safety
+someone collapsed on set | !safety
+There's a fire on set | !safety
+Joey yelled at me in front of everyone | !complaint
+I want my money back | !money
+I'm going to kill the lights at 9 | none
+I want to kill this scene | none

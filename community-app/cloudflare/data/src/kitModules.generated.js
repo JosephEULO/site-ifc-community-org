@@ -12,5 +12,15 @@ export const KIT_MODULES = Object.freeze([
       "below": "locked"
     },
     "sample": true
+  },
+  {
+    "id": "support_guide",
+    "parent": null,
+    "rule": {
+      "kind": "min",
+      "tier": "community",
+      "below": "locked"
+    },
+    "sample": false
   }
 ]);

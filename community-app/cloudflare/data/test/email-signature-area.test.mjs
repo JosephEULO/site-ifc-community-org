@@ -9,6 +9,7 @@ import { brandedEmail } from '../src/emailLayout.js';
 import { signatureArea, signatureAreaBlock, signatureAreaOptions, EMAIL_ASSETS } from '../src/emailSignatureArea.js';
 import { renderEmail, renderNewsletter, renderInviteEmail, UPDATE_TEMPLATES } from '../src/modules/senders.js';
 import { renderDigest } from '../src/modules/emailDigest.js';
+import { renderStaffAlert } from '../src/staffAlert.js';
 
 const SITE = 'https://community.example.test';
 const TEMPLATES = ['lab_received', 'lab_info_requested', 'lab_approved', 'lab_declined', 'trial_ending', 'payment_failed', 'hibernation_warning',
@@ -94,12 +95,19 @@ test('every email the Worker builds carries the area: each template, on and off,
   }
 });
 
+test('the alert to Super Admins (staffAlert.js) ends with the area and keeps its words and its link', () => {
+  const e = renderStaffAlert('Words & more.', `${SITE}/admin?tab=x`, { siteUrl: SITE });
+  hasArea(e, 'staff alert');
+  assert.ok(e.html.includes('Words &amp; more.') && e.html.includes(`href="${SITE}/admin?tab=x"`));
+  assert.ok(e.text.startsWith(`Words & more.\n\n${SITE}/admin?tab=x\n\n`));
+});
+
 test('every file that sends email builds it with the shared area', () => {
   const src = new URL('../src/', import.meta.url);
   const walk = (dir) => readdirSync(dir).flatMap((f) => { const p = new URL(f, dir); return statSync(p).isDirectory() ? walk(new URL(`${f}/`, dir)) : [p]; });
   const senders = walk(src).filter((p) => p.pathname.endsWith('.js'))
     .filter((p) => /sendTransactionalEmail\(env|htmlContent:/.test(readFileSync(p, 'utf8')) && !p.pathname.endsWith('/src/email.js'));
   const names = senders.map((p) => p.pathname.replace(/.*\/src\//, '')).sort();
-  assert.deepEqual(names, ['auth/accounts.js', 'modules/emailDigest.js', 'modules/outreach.js', 'modules/senders.js'], 'a new sender must use the area too');
-  for (const p of senders) assert.match(readFileSync(p, 'utf8'), /from '\.\.\/emailSignatureArea\.js'/, p.pathname);
+  assert.deepEqual(names, ['auth/accounts.js', 'modules/emailDigest.js', 'modules/outreach.js', 'modules/senders.js', 'staffAlert.js'], 'a new sender must use the area too');
+  for (const p of senders) assert.match(readFileSync(p, 'utf8'), /from '\.\.?\/emailSignatureArea\.js'/, p.pathname);
 });

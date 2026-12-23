@@ -1999,6 +1999,18 @@ export const MODULE_CATALOG = Object.freeze({
       "code": "C-REALTIME-VIDEO",
       "parent": "live",
       "gate": "live"
+    },
+    {
+      "id": "support_guide",
+      "label": "Support Guide",
+      "description": "The first guide of the ifc member support team: it answers questions about using the site from a knowledge base the Super Admin approves, and logs every question and answer, with the unanswered ones first. While it is being tested only the Super Admin can use it, even with this on. Starts off.",
+      "group": "staff",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "module",
+      "code": "M-SUPPORT-GUIDE",
+      "parent": null,
+      "gate": null
     }
   ]
 });
