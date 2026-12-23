@@ -63,6 +63,19 @@ describe('Admin, Live: more providers and Meetings', () => {
   });
 });
 
+describe('the camera while its provider isn’t connected (LIVE-003)', () => {
+  it('Go live shows it switched off, says why in plain words and points to the link', { timeout: 20000 }, async () => {
+    const user = userEvent.setup();
+    renderAt('/spaces/crew-call', 'admin');
+    await user.click(await screen.findByRole('button', { name: 'Go live' }, W));
+    const dialog = await screen.findByRole('dialog', { name: /Go live in Crew Call/ }, W);
+    expect(await within(dialog).findByText(/Going live from your camera isn’t set up yet\. Choose “A stream or meeting link” instead\./, undefined, W)).toBeInTheDocument();
+    expect(within(dialog).getByRole('radio', { name: /From my camera/ })).toBeDisabled();
+    expect(within(dialog).getByRole('radio', { name: 'A stream or meeting link' })).toBeChecked();
+    expect(within(dialog).getByLabelText(/^Link/)).toBeEnabled();
+  });
+});
+
 describe('the Other provider: any https link', () => {
   it('an HLS link plays here; an unknown site gets “Join live” with the reason it isn’t framed', { timeout: 20000 }, async () => {
     await saveLiveSettings(admin(), { cameraProvider: 'other', cameraOn: true });
