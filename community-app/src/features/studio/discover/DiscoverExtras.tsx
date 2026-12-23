@@ -18,15 +18,19 @@ import { useT } from '@/core/i18n';
 
 type FeedItem = Awaited<ReturnType<typeof getFeed>>[number];
 
-/** The post's own picture or video still, when it has one. */
-function postStill(i: FeedItem): MockStill | null {
+/** The picture a post leads with: its own image or video still, or the author's portrait when it has none. */
+function postStill(i: FeedItem): MockStill {
   const m = i.post.media;
   if (m && (m.kind === 'image' || m.kind === 'video' || m.kind === 'project')) return m.still;
-  return m?.kind === 'images' ? m.items[0]?.still ?? null : null;
+  if (m?.kind === 'images' && m.items[0]) return m.items[0].still;
+  return i.author.avatar;
 }
 
-/** Small cards (owner, Dec 23, 2026: "These shouldnt be this big"): a round portrait beside the name, then the words, and
- *  the post's own picture as a small square. Faces are anchored toward the top, where heads are (Joey, 2026-11-29). */
+/** Faces are anchored toward the top, where heads are (Joey, 2026-11-29). */
+const faceFirst = (s: MockStill): MockStill => ({ ...s, focusY: s.focusY ?? 25 });
+
+/** Small cards (owner, Dec 23, 2026: "These shouldnt be this big"), each led by the post's own picture as a square with
+ *  rounded edges ("Never use round portraits. always Square with round edges the hero image for that members post"). */
 export function TopPosts({ title }: { title: string }) {
   const { viewer, account } = useViewer();
   const { data } = useQuery({ queryKey: ['feed', 'all', account.id], queryFn: () => getFeed(viewer) });
@@ -41,18 +45,17 @@ export function TopPosts({ title }: { title: string }) {
     <StudioCard aria-labelledby="discover-posts" className="flex flex-col gap-4 p-5">
       <SectionTitle id="discover-posts" to="/" linkLabel={t('Extras.goHome')}>{title}</SectionTitle>
       <ul className="grid gap-3 md:grid-cols-3">
-        {top.map((i) => { const still = postStill(i); return (
+        {top.map((i) => (
           <li key={i.post.id}>
             <Link to={`/posts/${i.post.id}`} className="flex h-full min-w-0 items-start gap-3 rounded-lg border border-line bg-surface-2 p-3.5 transition hover:border-tungsten/60">
-              <Still still={{ ...i.author.avatar, focusY: i.author.avatar.focusY ?? 25 }} decorative className="size-11 shrink-0 rounded-full" />
+              <Still still={faceFirst(postStill(i))} decorative className="size-20 shrink-0 rounded-xl" />
               <span className="min-w-0 flex-1">
                 <span className="block break-words text-sm font-semibold">{i.author.displayName}</span>
                 <span className="mt-0.5 line-clamp-3 text-sm text-text/85">{i.post.title ?? plainText(i.post.body)}</span>
               </span>
-              {still && <Still still={still} decorative className="size-16 shrink-0 rounded-md" />}
             </Link>
           </li>
-        ); })}
+        ))}
       </ul>
     </StudioCard>
   );
