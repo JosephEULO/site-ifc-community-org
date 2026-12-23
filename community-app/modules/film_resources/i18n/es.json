@@ -1,0 +1,95 @@
+{
+  "module": {
+    "label": "Recursos de cine",
+    "description": "Una página donde los cineastas encuentran lo que necesitan cerca: locaciones, equipo, estudios, festivales y plazos, oficinas de cine y permisos, becas y créditos fiscales, clases, lugares de encuentro y ofertas. Los miembros añaden anuncios y un moderador o el Super Admin aprueba cada uno primero. Muestra la ciudad o el estado, nunca una dirección. También llena las secciones de Cerca de mí. Empieza apagado."
+  },
+  "screen": {
+    "title": "Recursos de cine",
+    "intro": "Locaciones, equipo, estudios, festivales, oficinas de cine, becas, clases, lugares de encuentro y ofertas, compartidos por cineastas para cineastas.",
+    "add": "Añadir un anuncio",
+    "waiting": "Tu anuncio está enviado. El equipo lo revisará pronto.",
+    "saved": "Guardado.",
+    "archived": "Archivado.",
+    "kinds": "Tipos de anuncio",
+    "allKinds": "Todo",
+    "nearOnly": "Solo cerca de mí",
+    "failed": "No funcionó. Inténtalo de nuevo.",
+    "none": "Todavía no hay nada",
+    "noneBody": "¿Conoces algo bueno? Añade el primer anuncio.",
+    "by": "Hasta el {{date}}",
+    "website": "Sitio web",
+    "contact": "Contactar a {{name}}",
+    "safety": "Reúnanse primero en un lugar público, acuerden los detalles por escrito y comparte la dirección solo cuando quieras."
+  },
+  "kinds": {
+    "location": "Locaciones para rodar",
+    "gear": "Equipo para prestar o alquilar",
+    "studio": "Estudios y salas de ensayo",
+    "festival": "Festivales y plazos",
+    "film_office": "Oficinas de cine y permisos",
+    "grant": "Becas y créditos fiscales",
+    "class": "Clases y talleres",
+    "meetup": "Lugares de encuentro",
+    "deal": "Ofertas locales"
+  },
+  "examples": {
+    "location": "Cafetería de esquina, solo de noche",
+    "gear": "Dos C-stands y un softbox",
+    "studio": "Sala negra de ensayo",
+    "festival": "Festival de cortometrajes",
+    "film_office": "Oficina de cine de la ciudad",
+    "grant": "Fondos para terminar cortos",
+    "class": "Taller de iluminación de fin de semana",
+    "meetup": "Cafetería con mesas grandes",
+    "deal": "10 % de descuento en alquiler de cámaras"
+  },
+  "views": {
+    "all": "Todos",
+    "mine": "Mis anuncios",
+    "team": "Para el equipo"
+  },
+  "status": {
+    "pending": "En espera",
+    "approved": "Publicado",
+    "declined": "Rechazado",
+    "archived": "Archivado"
+  },
+  "reach": {
+    "city": "Una ciudad",
+    "state": "Todo un estado",
+    "everyone": "Todos"
+  },
+  "form": {
+    "add": "Añadir un anuncio",
+    "edit": "Cambiar este anuncio",
+    "kind": "¿Qué es?",
+    "title": "Nombre",
+    "details": "Detalles",
+    "reach": "¿Para quién es?",
+    "city": "Ciudad",
+    "state": "Estado",
+    "noAddress": "Con la ciudad basta. Nunca pongas la dirección aquí.",
+    "price": "Precio",
+    "priceExample": "Gratis, $50 al día, intercambio",
+    "deadline": "Fecha límite",
+    "link": "Enlace",
+    "fromTeam": "Añadirlo como equipo, sin nombre de miembro",
+    "waits": "El equipo revisa cada anuncio antes de publicarlo.",
+    "save": "Guardar",
+    "cancel": "Cancelar"
+  },
+  "actions": {
+    "approve": "Aprobar",
+    "approveLabel": "Aprobar {{title}}",
+    "restore": "Restaurar",
+    "decline": "Rechazar",
+    "declineLabel": "Rechazar {{title}}",
+    "edit": "Editar",
+    "editLabel": "Editar {{title}}",
+    "archive": "Archivar",
+    "archiveLabel": "Archivar {{title}}",
+    "delete": "Eliminar",
+    "deleteLabel": "Eliminar {{title}} para siempre",
+    "deleteSure": "¿Eliminar {{title}} para siempre? No se puede deshacer."
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "module": {
+    "label": "Ressources cinéma",
+    "description": "Une page où les cinéastes trouvent ce qu’il leur faut près d’eux : lieux de tournage, matériel, studios, festivals et dates limites, bureaux du film et autorisations, aides et crédits d’impôt, cours, lieux de rencontre et bons plans. Les membres ajoutent des annonces ; un modérateur ou le Super Admin approuve chacune d’abord. Montre la ville ou l’État, jamais une adresse. Remplit aussi les sections de Près de moi. Désactivé au départ."
+  },
+  "screen": {
+    "title": "Ressources cinéma",
+    "intro": "Lieux de tournage, matériel, studios, festivals, bureaux du film, aides, cours, lieux de rencontre et bons plans, partagés par des cinéastes pour des cinéastes.",
+    "add": "Ajouter une annonce",
+    "waiting": "Votre annonce est envoyée. L’équipe la regardera bientôt.",
+    "saved": "Enregistré.",
+    "archived": "Archivé.",
+    "kinds": "Types d’annonce",
+    "allKinds": "Tout",
+    "nearOnly": "Seulement près de moi",
+    "failed": "Cela n’a pas marché. Réessayez.",
+    "none": "Rien ici pour l’instant",
+    "noneBody": "Vous connaissez une bonne adresse ? Ajoutez la première annonce.",
+    "by": "Avant le {{date}}",
+    "website": "Site web",
+    "contact": "Contacter {{name}}",
+    "safety": "Rencontrez-vous d’abord dans un lieu public, mettez les détails par écrit et ne donnez une adresse que lorsque vous êtes prêt."
+  },
+  "kinds": {
+    "location": "Lieux de tournage",
+    "gear": "Matériel à prêter ou à louer",
+    "studio": "Studios et salles de répétition",
+    "festival": "Festivals et dates limites",
+    "film_office": "Bureaux du film et autorisations",
+    "grant": "Aides et crédits d’impôt",
+    "class": "Cours et ateliers",
+    "meetup": "Lieux de rencontre",
+    "deal": "Bons plans locaux"
+  },
+  "examples": {
+    "location": "Diner du coin, la nuit seulement",
+    "gear": "Deux pieds C-stand et une softbox",
+    "studio": "Salle de répétition noire",
+    "festival": "Festival de courts métrages",
+    "film_office": "Bureau du film de la ville",
+    "grant": "Aide à la finition de courts",
+    "class": "Atelier lumière du week-end",
+    "meetup": "Café avec de grandes tables",
+    "deal": "10 % sur la location de caméras"
+  },
+  "views": {
+    "all": "Tout",
+    "mine": "Mes annonces",
+    "team": "Pour l’équipe"
+  },
+  "status": {
+    "pending": "En attente",
+    "approved": "En ligne",
+    "declined": "Refusée",
+    "archived": "Archivée"
+  },
+  "reach": {
+    "city": "Une ville",
+    "state": "Tout un État",
+    "everyone": "Tout le monde"
+  },
+  "form": {
+    "add": "Ajouter une annonce",
+    "edit": "Modifier cette annonce",
+    "kind": "De quoi s’agit-il ?",
+    "title": "Nom",
+    "details": "Détails",
+    "reach": "Pour qui ?",
+    "city": "Ville",
+    "state": "État",
+    "noAddress": "La ville suffit. Ne mettez jamais d’adresse ici.",
+    "price": "Prix",
+    "priceExample": "Gratuit, 50 $ par jour, échange",
+    "deadline": "Date limite",
+    "link": "Lien",
+    "fromTeam": "L’ajouter au nom de l’équipe, sans nom de membre",
+    "waits": "L’équipe regarde chaque annonce avant de la publier.",
+    "save": "Enregistrer",
+    "cancel": "Annuler"
+  },
+  "actions": {
+    "approve": "Approuver",
+    "approveLabel": "Approuver {{title}}",
+    "restore": "Restaurer",
+    "decline": "Refuser",
+    "declineLabel": "Refuser {{title}}",
+    "edit": "Modifier",
+    "editLabel": "Modifier {{title}}",
+    "archive": "Archiver",
+    "archiveLabel": "Archiver {{title}}",
+    "delete": "Supprimer",
+    "deleteLabel": "Supprimer {{title}} pour de bon",
+    "deleteSure": "Supprimer {{title}} pour de bon ? C’est définitif."
+  }
+}

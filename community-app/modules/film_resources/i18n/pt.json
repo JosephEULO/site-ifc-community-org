@@ -1,0 +1,95 @@
+{
+  "module": {
+    "label": "Recursos de cinema",
+    "description": "Uma página onde cineastas encontram o que precisam por perto: locações, equipamento, estúdios, festivais e prazos, escritórios de cinema e licenças, editais e créditos fiscais, aulas, pontos de encontro e ofertas. Os membros adicionam anúncios e um moderador ou o Super Admin aprova cada um primeiro. Mostra a cidade ou o estado, nunca um endereço. Também preenche as seções de Perto de mim. Começa desligado."
+  },
+  "screen": {
+    "title": "Recursos de cinema",
+    "intro": "Locações, equipamento, estúdios, festivais, escritórios de cinema, editais, aulas, pontos de encontro e ofertas, compartilhados por cineastas para cineastas.",
+    "add": "Adicionar um anúncio",
+    "waiting": "Seu anúncio foi enviado. A equipe vai olhar em breve.",
+    "saved": "Salvo.",
+    "archived": "Arquivado.",
+    "kinds": "Tipos de anúncio",
+    "allKinds": "Tudo",
+    "nearOnly": "Só perto de mim",
+    "failed": "Não deu certo. Tente de novo.",
+    "none": "Nada aqui ainda",
+    "noneBody": "Conhece algo bom? Adicione o primeiro anúncio.",
+    "by": "Até {{date}}",
+    "website": "Site",
+    "contact": "Falar com {{name}}",
+    "safety": "Encontrem-se primeiro em um lugar público, combinem os detalhes por escrito e só passe o endereço quando quiser."
+  },
+  "kinds": {
+    "location": "Locações para filmar",
+    "gear": "Equipamento para emprestar ou alugar",
+    "studio": "Estúdios e salas de ensaio",
+    "festival": "Festivais e prazos",
+    "film_office": "Escritórios de cinema e licenças",
+    "grant": "Editais e créditos fiscais",
+    "class": "Aulas e oficinas",
+    "meetup": "Pontos de encontro",
+    "deal": "Ofertas locais"
+  },
+  "examples": {
+    "location": "Lanchonete de esquina, só à noite",
+    "gear": "Dois C-stands e um softbox",
+    "studio": "Sala preta de ensaio",
+    "festival": "Festival de curtas",
+    "film_office": "Escritório de cinema da cidade",
+    "grant": "Fundo para finalizar curtas",
+    "class": "Oficina de iluminação no fim de semana",
+    "meetup": "Café com mesas grandes",
+    "deal": "10% de desconto no aluguel de câmeras"
+  },
+  "views": {
+    "all": "Todos",
+    "mine": "Meus anúncios",
+    "team": "Para a equipe"
+  },
+  "status": {
+    "pending": "Aguardando",
+    "approved": "No ar",
+    "declined": "Recusado",
+    "archived": "Arquivado"
+  },
+  "reach": {
+    "city": "Uma cidade",
+    "state": "Um estado inteiro",
+    "everyone": "Todos"
+  },
+  "form": {
+    "add": "Adicionar um anúncio",
+    "edit": "Alterar este anúncio",
+    "kind": "O que é?",
+    "title": "Nome",
+    "details": "Detalhes",
+    "reach": "Para quem é?",
+    "city": "Cidade",
+    "state": "Estado",
+    "noAddress": "A cidade basta. Nunca coloque o endereço aqui.",
+    "price": "Preço",
+    "priceExample": "Grátis, US$ 50 por dia, troca",
+    "deadline": "Prazo",
+    "link": "Link",
+    "fromTeam": "Adicionar pela equipe, sem nome de membro",
+    "waits": "A equipe olha cada anúncio antes de publicar.",
+    "save": "Salvar",
+    "cancel": "Cancelar"
+  },
+  "actions": {
+    "approve": "Aprovar",
+    "approveLabel": "Aprovar {{title}}",
+    "restore": "Restaurar",
+    "decline": "Recusar",
+    "declineLabel": "Recusar {{title}}",
+    "edit": "Editar",
+    "editLabel": "Editar {{title}}",
+    "archive": "Arquivar",
+    "archiveLabel": "Arquivar {{title}}",
+    "delete": "Excluir",
+    "deleteLabel": "Excluir {{title}} de vez",
+    "deleteSure": "Excluir {{title}} de vez? Não dá para desfazer."
+  }
+}

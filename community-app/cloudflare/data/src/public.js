@@ -9,3 +9,5 @@ export { json, readJson, nowIso, HttpError } from './http.js';
 export { anyone, member, moderator, superAdmin } from './policies.js';
 export { requireLevel, levelAccess, kitModuleOn } from './entitlements.js';
 export { auditStatement } from './audit.js';
+/** "Newark, NJ" as { countryCode, region, city }, "Online" as { online: true }: the place rule the whole site uses. */
+export { placeText } from './modules/overview.js';

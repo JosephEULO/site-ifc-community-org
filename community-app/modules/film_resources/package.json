@@ -1,0 +1,11 @@
+{
+  "name": "@ifc-module/film_resources",
+  "private": true,
+  "type": "module",
+  "description": "Kit module film_resources. Its tests run with the app's (`pnpm test` and the data Worker's `npm test`); these scripts run only this module's.",
+  "scripts": {
+    "test": "pnpm --dir ../.. exec vitest run --project film_resources",
+    "test:worker": "cd ../../cloudflare/data && node --test ../../modules/film_resources/tests/worker/routes.test.mjs ../../modules/film_resources/tests/e2e/journey.test.mjs",
+    "check": "node ../../scripts/modules/check.mjs"
+  }
+}

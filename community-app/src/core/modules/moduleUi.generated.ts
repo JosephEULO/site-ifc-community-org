@@ -2,6 +2,8 @@
 // src/core/modules/kit.sync.test.ts fails when this file and the manifests differ. Samples are never listed.
 // Each module's ui/index.ts lists its pages; the screens themselves load only when a page is opened.
 import type { ModuleUi } from './kitTypes';
+import { ui as ui0 } from '../../../modules/film_resources/ui';
 
 export const MODULE_UI: readonly { id: string; ui: ModuleUi }[] = [
+  { id: "film_resources", ui: ui0 },
 ];

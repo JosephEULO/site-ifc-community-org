@@ -8,6 +8,9 @@ export const MEMBER_LINKS = {
   // No foreign key: the poster who last rated an application (0080_casting_auditions.sql). Their own calls, and so
   // these reviews, go with casting_calls.created_by; on someone else's call only the link is cleared.
   'audition_reviews.updated_by': 'null',
+  // Film Resources (FRES-001): a member's own listings go with them.
+  'film_resources.owner_id': 'delete',
+  'film_resources.decided_by': 'null',
   'account_deletions.profile_id': 'keep',
   'account_settings.profile_id': 'delete',
   'ai_failover_settings.updated_by': 'null',

@@ -16,5 +16,20 @@ export const MANIFEST_MODULES = [
       "below": "locked"
     },
     "sample": true
+  },
+  {
+    "id": "film_resources",
+    "label": "Film Resources",
+    "description": "A page where filmmakers find what they need nearby: locations to shoot, gear to borrow or rent, studios and rehearsal rooms, festivals and deadlines, film offices and permits, grants and tax credits, classes, meetup spots and local deals. Members add listings; a Moderator or the Super Admin approves each one first, and a member’s later change waits for approval again. Listings show a city or state, never a street address. Also fills the matching sections of Near Me. Starts off.",
+    "kind": "module",
+    "parent": null,
+    "group": "production",
+    "defaultOn": false,
+    "rule": {
+      "kind": "min",
+      "tier": "community",
+      "below": "locked"
+    },
+    "sample": false
   }
 ] as const;

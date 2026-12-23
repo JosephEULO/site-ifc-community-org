@@ -1,0 +1,95 @@
+{
+  "module": {
+    "label": "Film Resources",
+    "description": "A page where filmmakers find what they need nearby: locations to shoot, gear to borrow or rent, studios and rehearsal rooms, festivals and deadlines, film offices and permits, grants and tax credits, classes, meetup spots and local deals. Members add listings; a Moderator or the Super Admin approves each one first, and a member’s later change waits for approval again. Listings show a city or state, never a street address. Also fills the matching sections of Near Me. Starts off."
+  },
+  "screen": {
+    "title": "Film Resources",
+    "intro": "Locations, gear, studios, festivals, film offices, grants, classes, meetup spots and deals, shared by filmmakers for filmmakers.",
+    "add": "Add a listing",
+    "waiting": "Your listing is in. The team will look at it soon.",
+    "saved": "Saved.",
+    "archived": "Archived.",
+    "kinds": "Kinds of listing",
+    "allKinds": "Everything",
+    "nearOnly": "Only near me",
+    "failed": "That didn’t work. Try again.",
+    "none": "Nothing here yet",
+    "noneBody": "Know of something good? Add the first listing.",
+    "by": "By {{date}}",
+    "website": "Website",
+    "contact": "Contact {{name}}",
+    "safety": "Meet in a public place first, agree the details in writing, and share a street address only when you’re ready."
+  },
+  "kinds": {
+    "location": "Locations to shoot",
+    "gear": "Gear to borrow or rent",
+    "studio": "Studios and rehearsal rooms",
+    "festival": "Festivals and deadlines",
+    "film_office": "Film offices and permits",
+    "grant": "Grants and tax credits",
+    "class": "Classes and workshops",
+    "meetup": "Meetup spots",
+    "deal": "Local deals"
+  },
+  "examples": {
+    "location": "Corner diner, nights only",
+    "gear": "Two C-stands and a softbox",
+    "studio": "Black box rehearsal room",
+    "festival": "Short film festival",
+    "film_office": "City film office",
+    "grant": "Finishing funds for shorts",
+    "class": "Weekend lighting workshop",
+    "meetup": "Coffee shop with big tables",
+    "deal": "10% off camera rentals"
+  },
+  "views": {
+    "all": "All",
+    "mine": "My listings",
+    "team": "For the team"
+  },
+  "status": {
+    "pending": "Waiting",
+    "approved": "Live",
+    "declined": "Declined",
+    "archived": "Archived"
+  },
+  "reach": {
+    "city": "One city",
+    "state": "A whole state",
+    "everyone": "Everyone"
+  },
+  "form": {
+    "add": "Add a listing",
+    "edit": "Change this listing",
+    "kind": "What is it?",
+    "title": "Name",
+    "details": "Details",
+    "reach": "Who is it for?",
+    "city": "City",
+    "state": "State",
+    "noAddress": "The city is enough. Never put a street address here.",
+    "price": "Price",
+    "priceExample": "Free, $50 a day, trade",
+    "deadline": "Deadline",
+    "link": "Link",
+    "fromTeam": "Add it from the team, with no member’s name",
+    "waits": "The team looks at each listing before it shows.",
+    "save": "Save",
+    "cancel": "Cancel"
+  },
+  "actions": {
+    "approve": "Approve",
+    "approveLabel": "Approve {{title}}",
+    "restore": "Restore",
+    "decline": "Decline",
+    "declineLabel": "Decline {{title}}",
+    "edit": "Edit",
+    "editLabel": "Edit {{title}}",
+    "archive": "Archive",
+    "archiveLabel": "Archive {{title}}",
+    "delete": "Delete",
+    "deleteLabel": "Delete {{title}} for good",
+    "deleteSure": "Delete {{title}} for good? This can’t be undone."
+  }
+}
