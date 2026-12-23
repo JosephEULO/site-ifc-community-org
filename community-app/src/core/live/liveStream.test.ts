@@ -122,13 +122,16 @@ describe('LiveViewer', () => {
   });
 
   it('a wobble that heals is left alone; one that doesn’t, a failure and a new broadcast all connect again', async () => {
-    const d = deps((a, nth) => (a === 'watch' ? OFFER : a === 'beat' ? { status: 200, body: nth === 1 ? { again: true } : { ok: true } } : OK));
-    const { viewer, states } = run({ ...d, beatMs: 40 } as typeof d);
+    // The data service says "again" once, when this test is ready for it.
+    let again = false;
+    const d = deps((a) => { if (a !== 'beat' || !again) return a === 'watch' ? OFFER : OK; again = false; return { status: 200, body: { again: true } }; });
+    const { viewer, states } = run({ ...d, beatMs: 20 } as typeof d);
     await vi.waitFor(() => expect(d.count('answer')).toBe(1));
     last().receive();
     last().goes('disconnected'); last().goes('connected');
     await new Promise((r) => setTimeout(r, 15));
     expect(d.count('watch')).toBe(1);
+    again = true;
     await vi.waitFor(() => expect(d.count('answer')).toBe(2)); // the beat said: again
     expect(states).toEqual(['connecting', 'playing', 'reconnecting']);
     last().goes('disconnected');
