@@ -1,12 +1,12 @@
 /**
- * Taps reach the new buttons (MSG-007, MSG-005) with the phone and tablet layout on, after DOCK-001 found a photo's
- * enlarged tap area lying over a whole window: leaving a voice or video message, the players in the chat, and a shared
- * screen's buttons in a call. Real taps, on preview data (made-up people).
+ * Taps reach the new buttons (MSG-007, MSG-005, REC-001) with the phone and tablet layout on, after DOCK-001 found a photo's
+ * enlarged tap area lying over a whole window: leaving a voice or video message, the players in the chat, a shared screen's
+ * buttons in a call, and the answers about recording a meeting. Real taps, on preview data (made-up people).
  */
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { fakeCallVideo } from './fakeCallVideo';
 
-const ON = { mobile_layout_v2: true, messages: true, docked_desktop_chat: true, messenger_chat_heads: true, messenger_group_calls: true, messenger_call_messages: true, messenger_screen_share: true, realtime_video: true, live: true, online_dots: true };
+const ON = { mobile_layout_v2: true, messages: true, docked_desktop_chat: true, messenger_chat_heads: true, messenger_group_calls: true, messenger_call_messages: true, messenger_screen_share: true, realtime_video: true, live: true, meeting_recording: true, online_dots: true };
 const SIZES = [
   { name: 'phone', width: 390, height: 844 },
   { name: 'upright tablet', width: 820, height: 1180 },
@@ -14,6 +14,7 @@ const SIZES = [
 ];
 const CALLS = 'ifc-demo-messenger-v1';
 const THEO = { id: 'm-theo', name: 'Theo Marsh', photo: 'person-ethan-brooks' };
+const AMARA = { id: 'm-amara', name: 'Amara Blake', photo: 'person-nia-thompson' };
 
 /** Every control in it that can be pressed is the topmost thing at its own middle; names the ones that aren't. */
 async function allReachable(within: Locator) {
@@ -108,6 +109,28 @@ for (const size of SIZES) {
       await expect(call.getByRole('button', { name: 'Unmute' })).toBeVisible();
       await call.getByRole('button', { name: 'Hang up' }).tap();
       await expect(call).toHaveCount(0, { timeout: 8_000 });
+    });
+
+    test('a meeting: the answers about recording it, and stopping it', async ({ page }) => {
+      await fakeCallVideo(page, [THEO, AMARA], { photo: 'person-jasmine-allen' });
+      await page.route(/\/src\/features\/live\/MeetingPage\.tsx/, async (route) => { const r = await route.fetch(); await route.fulfill({ response: r, body: (await r.text()).replace(/access\?\.provider === ["']cloudflare_realtime["'] && !LIVE_IS_DEMO/, 'true') }); });
+      const at = new Date().toISOString();
+      await start(page, { 'ifc-demo-live-v2': { settings: { meetingsOn: true, meetingProvider: 'cloudflare_realtime' }, meetings: [{ id: 'meet-e2e', spaceId: '', hostId: 'm-theo', title: 'Schedule read-through', description: '', startsAt: at, status: 'live', startedAt: at, endedAt: null, privateFor: ['m-maya', 'm-theo'] }] } });
+      await page.goto('/meetings/meet-e2e');
+      const room = page.getByRole('region', { name: 'Meeting video' });
+      await room.getByRole('button', { name: 'Join meeting' }).tap();
+      await expect(room.getByRole('button', { name: 'Leave' })).toBeVisible();
+      const news = (over: object) => page.evaluate((n) => (window as unknown as { fakeRecording(n: object): void }).fakeRecording(n), { id: 'r1', status: 'asking', isHost: false, host: 'Theo Marsh', agreed: false, keepDays: 30, ...over });
+      const asked = () => page.evaluate(() => (window as unknown as { asked?: number }).asked ?? 0);
+      for (const [name, state] of [['I agree', {}], ['I don’t agree', {}], ['I changed my mind', { agreed: true }], ['I changed my mind, stop recording', { status: 'recording', agreed: true }]] as const) {
+        await news(state);
+        const before = await asked();
+        const button = room.getByRole('button', { name, exact: true });
+        await button.scrollIntoViewIfNeeded();
+        await button.tap();
+        await expect.poll(asked).toBeGreaterThan(before);
+      }
+      await expect(room.getByTestId('rec-sign')).toBeVisible();
     });
   });
 }
