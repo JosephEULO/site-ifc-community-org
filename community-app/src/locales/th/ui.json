@@ -1,0 +1,22 @@
+{
+  "RoleLine": {
+    "roles": "บทบาท:",
+    "everyoneInSpace": "ทุกคนในห้องนี้ที่เป็น {{role}}",
+    "everyoneInCollective": "{{role}} ทุกคนใน Collective"
+  },
+  "AiBadge": {
+    "title": "บัญชี AI ไม่ใช่คนจริง",
+    "tag": "AI",
+    "account": "บัญชี"
+  },
+  "LiveBadge": {
+    "live": "ไลฟ์",
+    "liveNowTitle": "กำลังไลฟ์: {{title}}",
+    "note": "กำลังไลฟ์",
+    "noteTitle": "กำลังไลฟ์: {{title}}"
+  },
+  "DateTile": {
+    "live": "{{date}} กำลังไลฟ์",
+    "liveTitle": "{{date}} กำลังไลฟ์: {{title}}"
+  }
+}

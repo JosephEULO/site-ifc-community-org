@@ -1,0 +1,353 @@
+{
+  "roles": {
+    "actor": "ممثل",
+    "voice-actor": "ممثل صوتي",
+    "stunt-performer": "مؤدّي مشاهد خطرة",
+    "dancer": "راقص",
+    "movement-artist": "فنان حركة",
+    "host": "مقدّم برامج",
+    "background": "ممثل كومبارس",
+    "screenwriter": "كاتب سيناريو",
+    "writer": "كاتب",
+    "composer": "مؤلف موسيقي",
+    "musician": "موسيقي",
+    "photographer": "مصوّر فوتوغرافي",
+    "illustrator": "رسّام أو فنان ستوري بورد",
+    "animator": "رسّام متحركة",
+    "production-designer": "مصمم إنتاج",
+    "art-director": "مدير فني",
+    "set-decorator": "منسّق ديكور",
+    "props": "مسؤول الإكسسوارات",
+    "costume-designer": "مصمم أزياء",
+    "wardrobe": "مسؤول الملابس",
+    "makeup-artist": "الشعر والمكياج",
+    "sfx-makeup": "مكياج المؤثرات الخاصة",
+    "director": "مخرج",
+    "assistant-director": "مساعد مخرج",
+    "casting-director": "مدير اختيار الممثلين",
+    "script-supervisor": "مشرف السكريبت",
+    "producer": "منتج",
+    "executive-producer": "منتج تنفيذي",
+    "line-producer": "منتج منفّذ",
+    "location-manager": "مدير مواقع التصوير",
+    "production-manager": "مدير إنتاج",
+    "production-coordinator": "منسّق إنتاج",
+    "production-assistant": "مساعد إنتاج",
+    "showrunner": "مبتكر العمل / شو رانر",
+    "development": "تطوير",
+    "story-editor": "محرر القصة",
+    "cinematographer": "مصوّر سينمائي",
+    "dop": "مدير تصوير (DoP)",
+    "camera-operator": "مشغّل كاميرا",
+    "first-ac": "مساعد مصوّر أول",
+    "second-ac": "مساعد مصوّر ثانٍ",
+    "dit": "فني التصوير الرقمي (DIT)",
+    "drone-operator": "مشغّل طائرة مسيّرة",
+    "steadicam-operator": "مشغّل Steadicam",
+    "bts-photographer": "مصوّر الكواليس",
+    "gaffer": "رئيس الإضاءة",
+    "best-boy": "مساعد رئيس الإضاءة",
+    "key-grip": "رئيس فنيي الغريب (Key Grip)",
+    "grip": "فني غريب (Grip)",
+    "production-sound-mixer": "مهندس صوت الموقع",
+    "boom-operator": "مشغّل البوم",
+    "sound": "مصمم صوت",
+    "re-recording-mixer": "مهندس مكساج",
+    "editor": "مونتير",
+    "assistant-editor": "مساعد مونتير",
+    "colorist": "ملوّن",
+    "vfx-artist": "فنان مؤثرات بصرية",
+    "motion-graphics": "موشن غرافيكس",
+    "film-fan": "محب للأفلام",
+    "festival-goer": "من رواد المهرجانات",
+    "critic": "ناقد أو كاتب مراجعات",
+    "podcaster": "مقدّم بودكاست",
+    "film-club-host": "منظّم نادي سينما",
+    "sponsor": "راعٍ",
+    "brand-partner": "علامة تجارية شريكة",
+    "investor": "مستثمر",
+    "donor": "متبرع أو داعم للفنون",
+    "venue-owner": "مالك قاعة أو موقع تصوير",
+    "volunteer": "متطوع",
+    "agent-manager": "وكيل أو مدير أعمال",
+    "distributor": "موزّع",
+    "festival-programmer": "مبرمج مهرجانات",
+    "publicist": "مسؤول دعاية",
+    "sales-agent": "وكيل مبيعات",
+    "student": "طالب",
+    "film-teacher": "معلّم أو مدرّب سينمائي",
+    "mentor": "موجّه",
+    "aspiring-filmmaker": "صانع أفلام طموح"
+  },
+  "showAs": {
+    "actor": {
+      "actress": "ممثلة"
+    }
+  },
+  "categories": {
+    "actor": {
+      "label": "ممثل",
+      "description": "مؤدّون على الشاشة وخشبة المسرح وأمام الميكروفون."
+    },
+    "artist": {
+      "label": "فنان",
+      "description": "كتّاب ومؤلفون موسيقيون ومصممون وفنانون بصريون."
+    },
+    "filmmaker": {
+      "label": "صانع أفلام",
+      "description": "مخرجون ومنتجون وطواقم إنتاج."
+    },
+    "film-lover": {
+      "label": "عاشق للسينما",
+      "description": "محبو الأفلام ورواد المهرجانات والنقاد ومقدمو البودكاست ومنظمو نوادي السينما."
+    },
+    "sponsor": {
+      "label": "راعٍ",
+      "description": "رعاة وعلامات تجارية شريكة ومستثمرون يدعمون السينما المستقلة."
+    },
+    "supporter": {
+      "label": "داعم",
+      "description": "متبرعون وداعمون ومالكو قاعات ومواقع ومتطوعون."
+    },
+    "industry": {
+      "label": "القطاع السينمائي",
+      "description": "وكلاء ومديرو أعمال واختيار ممثلين وتوزيع ومهرجانات ودعاية ومبيعات."
+    },
+    "learning": {
+      "label": "التعلّم",
+      "description": "طلاب ومعلمون وموجّهون وصنّاع أفلام طموحون."
+    }
+  },
+  "departments": {
+    "directing": "الإخراج",
+    "producing": "الإنتاج",
+    "writing": "الكتابة",
+    "camera": "التصوير",
+    "lighting-grip": "الإضاءة والغريب",
+    "sound": "الصوت",
+    "post": "ما بعد الإنتاج",
+    "art": "القسم الفني",
+    "hair-makeup": "الشعر والمكياج",
+    "wardrobe": "الملابس"
+  },
+  "sections": {
+    "headshots": {
+      "label": "صور شخصية احترافية",
+      "description": "صور حديثة مع ذكر اسم المصوّر.",
+      "fields": {
+        "media": "الصورة",
+        "caption": "المصوّر أو التعليق التوضيحي"
+      }
+    },
+    "acting-reel": {
+      "label": "شريط أعمال التمثيل",
+      "description": "أشرطة أعمال من YouTube أو Vimeo، تُعرض جنبًا إلى جنب.",
+      "fields": {
+        "video": "رابط الفيديو",
+        "title": "العنوان",
+        "length": "المدة"
+      }
+    },
+    "acting-credits": {
+      "label": "مساهمات التمثيل",
+      "description": "العمل والدور والمخرج والسنة.",
+      "fields": {
+        "title": "العنوان",
+        "role": "الشخصية أو الدور",
+        "year": "السنة",
+        "note": "المخرج أو المهرجان أو رابط"
+      },
+      "placeholders": {
+        "title": "عنوان المشروع"
+      }
+    },
+    "special-skills": {
+      "label": "مهارات خاصة",
+      "description": "اللهجات واللغات والقتال والآلات الموسيقية.",
+      "fields": {
+        "item": "المهارة"
+      }
+    },
+    "filmography": {
+      "label": "الفيلموغرافيا",
+      "description": "العناوين والسنوات والأدوار والمهرجانات.",
+      "fields": {
+        "title": "العنوان",
+        "role": "الدور في الفيلم",
+        "year": "السنة",
+        "note": "المخرج أو المهرجان أو رابط"
+      },
+      "placeholders": {
+        "title": "عنوان المشروع"
+      }
+    },
+    "production-credits": {
+      "label": "مساهمات الإنتاج",
+      "description": "العنوان والقسم والمنصب والسنة.",
+      "fields": {
+        "title": "العنوان",
+        "role": "المنصب",
+        "year": "السنة",
+        "note": "المخرج أو المهرجان أو رابط"
+      },
+      "placeholders": {
+        "title": "عنوان المشروع"
+      }
+    },
+    "demo-reel": {
+      "label": "شريط الأعمال",
+      "description": "أشرطة أعمال مهنية من YouTube أو Vimeo، تُعرض جنبًا إلى جنب.",
+      "fields": {
+        "video": "رابط الفيديو",
+        "title": "العنوان",
+        "length": "المدة"
+      }
+    },
+    "writing-samples": {
+      "label": "نماذج كتابية",
+      "description": "العنوان والملخص القصير (logline) والنوع وعدد الصفحات.",
+      "fields": {
+        "title": "العنوان",
+        "format": "النوع",
+        "detail": "الملخص القصير (logline)",
+        "meta": "الصفحات"
+      },
+      "placeholders": {
+        "meta": "12 صفحة"
+      }
+    },
+    "audio-samples": {
+      "label": "نماذج صوتية",
+      "description": "مقطوعات أو عينات صوتية أو مكساجات.",
+      "fields": {
+        "title": "العنوان",
+        "format": "النوع",
+        "detail": "ملاحظات",
+        "meta": "المدة"
+      }
+    },
+    "gallery": {
+      "label": "معرض الصور",
+      "description": "صور مع تعليقات توضيحية.",
+      "fields": {
+        "media": "الصورة",
+        "caption": "التعليق التوضيحي"
+      }
+    },
+    "equipment": {
+      "label": "المعدات",
+      "description": "المعدات التي تملكها أو تحضرها إلى موقع التصوير.",
+      "fields": {
+        "item": "العنصر"
+      }
+    }
+  },
+  "options": {
+    "feature": "فيلم طويل",
+    "short": "فيلم قصير",
+    "pilot": "حلقة تجريبية (Pilot)",
+    "play": "مسرحية",
+    "other": "أخرى",
+    "score": "موسيقى تصويرية",
+    "song": "أغنية",
+    "voiceSample": "عينة صوتية",
+    "mix": "مكساج",
+    "soundDesign": "تصميم صوت"
+  },
+  "groups": {
+    "actors": {
+      "label": "الممثلون",
+      "tagline": "العثور على المواهب",
+      "description": "مؤدّون للشاشة والمسرح والميكروفون، من أدوار البطولة إلى الكومبارس والأداء الصوتي والمشاهد الخطرة.",
+      "parts": {
+        "actors": {
+          "label": "الممثلون"
+        },
+        "voice": {
+          "label": "الصوت"
+        },
+        "stunts": {
+          "label": "المشاهد الخطرة"
+        },
+        "background": {
+          "label": "الكومبارس"
+        },
+        "movement": {
+          "label": "الرقص والحركة"
+        },
+        "hosts": {
+          "label": "مقدّمو البرامج"
+        }
+      }
+    },
+    "above-the-line": {
+      "label": "القيادة الإبداعية (Above-the-Line)",
+      "tagline": "الإخراج والإنتاج والكتابة",
+      "description": "الأدوار الإبداعية والقيادية الأساسية التي توجّه الفيلم من التطوير إلى الشاشة.",
+      "parts": {
+        "directors": {
+          "label": "المخرجون"
+        },
+        "producers": {
+          "label": "المنتجون"
+        },
+        "writers": {
+          "label": "الكتّاب"
+        },
+        "creators": {
+          "label": "مبتكرو الأعمال",
+          "note": "شو رانر"
+        },
+        "executive-producers": {
+          "label": "المنتجون التنفيذيون"
+        },
+        "development": {
+          "label": "تطوير",
+          "note": "السيناريو والقصة والتجهيز التسويقي للمشروع (Packaging)"
+        }
+      }
+    },
+    "below-the-line": {
+      "label": "الطاقم التنفيذي (Below-the-Line)",
+      "tagline": "طاقم العمل والأقسام",
+      "description": "طاقم العمل والأقسام التي تصنع الصورة والصوت، في موقع التصوير وفي ما بعد الإنتاج.",
+      "parts": {
+        "camera": {
+          "label": "التصوير"
+        },
+        "lighting-grip": {
+          "label": "الإضاءة والغريب"
+        },
+        "sound": {
+          "label": "الصوت"
+        },
+        "art": {
+          "label": "القسم الفني"
+        },
+        "hair-makeup": {
+          "label": "الشعر والمكياج"
+        },
+        "wardrobe": {
+          "label": "الملابس"
+        },
+        "post": {
+          "label": "ما بعد الإنتاج"
+        },
+        "production": {
+          "label": "الإنتاج",
+          "note": "مساعدو الإخراج والمنسّقون ومساعدو الإنتاج"
+        }
+      }
+    }
+  },
+  "errors": {
+    "choosePrimary": "يجب اختيار دور أساسي.",
+    "atMost": "الحد الأقصى هو {{max}} من الأدوار.",
+    "inOrder": "يجب ملء الأدوار بالترتيب: الأساسي ثم الثاني ثم الثالث.",
+    "once": "لا يمكن اختيار الدور نفسه أكثر من مرة.",
+    "cantShowAs": "لا يمكن إظهار {{role}} بصيغة «{{label}}».",
+    "unknown": "دور غير معروف: {{id}}",
+    "retired": "لم يعد {{role}} متاحًا كاختيار جديد.",
+    "notOffered": "{{role}} غير متاح كاختيار جديد حاليًا."
+  }
+}

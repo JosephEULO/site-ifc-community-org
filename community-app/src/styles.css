@@ -698,3 +698,25 @@ body {
 @media (prefers-reduced-motion: no-preference) {
   .kc-step-in { animation: sheet-in 220ms ease-out both; }
 }
+
+/*
+  Languages in other scripts (LANG-015). Latin letters and numbers keep Inter and Cormorant Garamond; the script's own
+  letters come from the matching Noto family (core/i18n/fonts.ts loads it only for that language).
+*/
+:root:lang(ar) { --font-sans: 'Inter', 'Noto Sans Arabic', ui-sans-serif, system-ui, 'Segoe UI', Tahoma, sans-serif; --font-display: 'Cormorant Garamond', 'Noto Naskh Arabic', 'Geeza Pro', 'Times New Roman', serif; }
+:root:lang(hi) { --font-sans: 'Inter', 'Noto Sans Devanagari', ui-sans-serif, system-ui, 'Nirmala UI', sans-serif; --font-display: 'Cormorant Garamond', 'Noto Serif Devanagari', 'Kohinoor Devanagari', 'Nirmala UI', serif; }
+:root:lang(th) { --font-sans: 'Inter', 'Noto Sans Thai', ui-sans-serif, system-ui, 'Leelawadee UI', Thonburi, sans-serif; --font-display: 'Cormorant Garamond', 'Noto Serif Thai', Thonburi, 'Leelawadee UI', serif; }
+:root:lang(zh) { --font-sans: 'Inter', 'Noto Sans SC', ui-sans-serif, system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif; --font-display: 'Cormorant Garamond', 'Noto Serif SC', 'Songti SC', SimSun, serif; }
+:root:lang(ja) { --font-sans: 'Inter', 'Noto Sans JP', ui-sans-serif, system-ui, 'Hiragino Sans', 'Yu Gothic UI', sans-serif; --font-display: 'Cormorant Garamond', 'Noto Serif JP', 'Hiragino Mincho ProN', 'Yu Mincho', serif; }
+:root:lang(ko) { --font-sans: 'Inter', 'Noto Sans KR', ui-sans-serif, system-ui, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; --font-display: 'Cormorant Garamond', 'Noto Serif KR', AppleMyungjo, Batang, serif; }
+/* These scripts have no italics: a slanted imitation is hard to read, so the browser never makes one up. */
+:root:is(:lang(ar), :lang(hi), :lang(th), :lang(zh), :lang(ja), :lang(ko)) { font-synthesis-style: none; }
+/* Spaced-out letters break Arabic's joined writing and pull Devanagari and Thai marks off their letters. */
+:root:is(:lang(ar), :lang(hi), :lang(th)) :is(*, ::before, ::after) { letter-spacing: 0 !important; }
+/* Marks above and below the letters need taller lines than Latin titles do. */
+:root:is(:lang(ar), :lang(hi), :lang(th)) :is(h1, h2, h3, h4, h5, h6, .font-display, .leading-none, .leading-tight, .leading-snug) { line-height: 1.45 !important; }
+:root:is(:lang(zh), :lang(ja), :lang(ko)) :is(h1, h2, h3, .font-display, .leading-none, .leading-tight) { line-height: 1.3 !important; }
+/* Korean breaks lines between words, not inside them. */
+:root:lang(ko) { word-break: keep-all; overflow-wrap: anywhere; }
+/* German's long compounds hyphenate instead of running out of a button. */
+:root:lang(de) :is(h1, h2, h3, h4, p, li, button, a, label, dt, dd) { hyphens: auto; }

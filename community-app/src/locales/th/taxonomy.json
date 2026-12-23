@@ -1,0 +1,353 @@
+{
+  "roles": {
+    "actor": "นักแสดง",
+    "voice-actor": "นักพากย์",
+    "stunt-performer": "สตันต์",
+    "dancer": "นักเต้น",
+    "movement-artist": "ศิลปินเคลื่อนไหวร่างกาย",
+    "host": "พิธีกร",
+    "background": "นักแสดงประกอบ",
+    "screenwriter": "คนเขียนบท",
+    "writer": "นักเขียน",
+    "composer": "นักแต่งเพลงประกอบ",
+    "musician": "นักดนตรี",
+    "photographer": "ช่างภาพ",
+    "illustrator": "นักวาดภาพประกอบหรือสตอรีบอร์ด",
+    "animator": "แอนิเมเตอร์",
+    "production-designer": "ผู้ออกแบบงานสร้าง",
+    "art-director": "ผู้กำกับศิลป์",
+    "set-decorator": "คนตกแต่งฉาก",
+    "props": "พร็อพ",
+    "costume-designer": "ผู้ออกแบบเครื่องแต่งกาย",
+    "wardrobe": "เสื้อผ้า",
+    "makeup-artist": "แต่งหน้าทำผม",
+    "sfx-makeup": "เมกอัปเอฟเฟกต์",
+    "director": "ผู้กำกับ",
+    "assistant-director": "ผู้ช่วยผู้กำกับ",
+    "casting-director": "ผู้กำกับแคสติ้ง",
+    "script-supervisor": "สคริปต์ซูเปอร์ไวเซอร์ (คอนทินิว)",
+    "producer": "โปรดิวเซอร์",
+    "executive-producer": "เอ็กเซกคิวทีฟโปรดิวเซอร์",
+    "line-producer": "ไลน์โปรดิวเซอร์",
+    "location-manager": "ผู้จัดการโลเคชัน",
+    "production-manager": "ผู้จัดการกองถ่าย",
+    "production-coordinator": "ผู้ประสานงานกองถ่าย",
+    "production-assistant": "ผู้ช่วยกองถ่าย (PA)",
+    "showrunner": "ผู้สร้างสรรค์ / โชว์รันเนอร์",
+    "development": "พัฒนา",
+    "story-editor": "บรรณาธิการบท",
+    "cinematographer": "ผู้กำกับภาพ",
+    "dop": "DoP",
+    "camera-operator": "ตากล้อง",
+    "first-ac": "ผู้ช่วยกล้อง 1 (1st AC)",
+    "second-ac": "ผู้ช่วยกล้อง 2 (2nd AC)",
+    "dit": "DIT",
+    "drone-operator": "คนบังคับโดรน",
+    "steadicam-operator": "คนคุมสเตดิแคม",
+    "bts-photographer": "ช่างภาพเบื้องหลัง",
+    "gaffer": "แกฟเฟอร์",
+    "best-boy": "เบสต์บอย",
+    "key-grip": "คีย์กริป",
+    "grip": "กริป",
+    "production-sound-mixer": "ซาวด์มิกเซอร์กองถ่าย",
+    "boom-operator": "คนถือบูม",
+    "sound": "ซาวด์ดีไซเนอร์",
+    "re-recording-mixer": "คนมิกซ์เสียงขั้นสุดท้าย",
+    "editor": "คนตัดต่อ",
+    "assistant-editor": "ผู้ช่วยตัดต่อ",
+    "colorist": "คัลเลอริสต์",
+    "vfx-artist": "ศิลปิน VFX",
+    "motion-graphics": "โมชันกราฟิก",
+    "film-fan": "แฟนหนัง",
+    "festival-goer": "ขาประจำเทศกาลหนัง",
+    "critic": "นักวิจารณ์หรือคนรีวิวหนัง",
+    "podcaster": "พอดแคสเตอร์",
+    "film-club-host": "คนจัดชมรมดูหนัง",
+    "sponsor": "สปอนเซอร์",
+    "brand-partner": "แบรนด์พาร์ตเนอร์",
+    "investor": "นักลงทุน",
+    "donor": "ผู้บริจาคหรือผู้อุปถัมภ์",
+    "venue-owner": "เจ้าของสถานที่หรือโลเคชัน",
+    "volunteer": "อาสาสมัคร",
+    "agent-manager": "เอเจนต์หรือผู้จัดการ",
+    "distributor": "ผู้จัดจำหน่าย",
+    "festival-programmer": "โปรแกรมเมอร์เทศกาลหนัง",
+    "publicist": "พีอาร์หนัง",
+    "sales-agent": "ตัวแทนขาย",
+    "student": "นักศึกษา",
+    "film-teacher": "ครูหรืออาจารย์สอนหนัง",
+    "mentor": "เมนเทอร์",
+    "aspiring-filmmaker": "คนที่ฝันอยากทำหนัง"
+  },
+  "showAs": {
+    "actor": {
+      "actress": "นักแสดงหญิง"
+    }
+  },
+  "categories": {
+    "actor": {
+      "label": "นักแสดง",
+      "description": "นักแสดงบนจอ บนเวที และหน้าไมค์"
+    },
+    "artist": {
+      "label": "ศิลปิน",
+      "description": "นักเขียน นักแต่งเพลง นักออกแบบ และศิลปินสายภาพ"
+    },
+    "filmmaker": {
+      "label": "คนทำหนัง",
+      "description": "ผู้กำกับ โปรดิวเซอร์ และทีมงานกองถ่าย"
+    },
+    "film-lover": {
+      "label": "คนรักหนัง",
+      "description": "แฟนหนัง ขาประจำเทศกาล นักวิจารณ์ พอดแคสเตอร์ และคนจัดชมรมดูหนัง"
+    },
+    "sponsor": {
+      "label": "สปอนเซอร์",
+      "description": "สปอนเซอร์ แบรนด์พาร์ตเนอร์ และนักลงทุนที่สนับสนุนหนังอิสระ"
+    },
+    "supporter": {
+      "label": "ผู้สนับสนุน",
+      "description": "ผู้บริจาค ผู้อุปถัมภ์ เจ้าของสถานที่และโลเคชัน และอาสาสมัคร"
+    },
+    "industry": {
+      "label": "คนในวงการ",
+      "description": "เอเจนต์ ผู้จัดการ แคสติ้ง จัดจำหน่าย เทศกาล ประชาสัมพันธ์ และขาย"
+    },
+    "learning": {
+      "label": "การเรียนรู้",
+      "description": "นักศึกษา ครู เมนเทอร์ และคนที่ฝันอยากทำหนัง"
+    }
+  },
+  "departments": {
+    "directing": "กำกับ",
+    "producing": "โปรดิวซ์",
+    "writing": "เขียนบท",
+    "camera": "กล้อง",
+    "lighting-grip": "ไฟและกริป",
+    "sound": "เสียง",
+    "post": "โพสต์โปรดักชัน",
+    "art": "ฝ่ายศิลป์",
+    "hair-makeup": "แต่งหน้าทำผม",
+    "wardrobe": "เสื้อผ้า"
+  },
+  "sections": {
+    "headshots": {
+      "label": "เฮดช็อต",
+      "description": "เฮดช็อตล่าสุดพร้อมเครดิตช่างภาพ",
+      "fields": {
+        "media": "ภาพ",
+        "caption": "ช่างภาพหรือคำบรรยาย"
+      }
+    },
+    "acting-reel": {
+      "label": "รีลการแสดง",
+      "description": "รีลจาก YouTube หรือ Vimeo แสดงเรียงข้างกัน",
+      "fields": {
+        "video": "ลิงก์วิดีโอ",
+        "title": "ชื่อเรื่อง",
+        "length": "ความยาว"
+      }
+    },
+    "acting-credits": {
+      "label": "เครดิตการแสดง",
+      "description": "ผลงาน บท ผู้กำกับ และปี",
+      "fields": {
+        "title": "ชื่อเรื่อง",
+        "role": "ตัวละครหรือบท",
+        "year": "ปี",
+        "note": "ผู้กำกับ เทศกาล หรือลิงก์"
+      },
+      "placeholders": {
+        "title": "ชื่อโปรเจกต์"
+      }
+    },
+    "special-skills": {
+      "label": "ทักษะพิเศษ",
+      "description": "สำเนียง ภาษา ฉากต่อสู้ เครื่องดนตรี",
+      "fields": {
+        "item": "ทักษะ"
+      }
+    },
+    "filmography": {
+      "label": "รายการผลงาน",
+      "description": "ชื่อเรื่อง ปี ตำแหน่ง และเทศกาล",
+      "fields": {
+        "title": "ชื่อเรื่อง",
+        "role": "ตำแหน่งในหนัง",
+        "year": "ปี",
+        "note": "ผู้กำกับ เทศกาล หรือลิงก์"
+      },
+      "placeholders": {
+        "title": "ชื่อโปรเจกต์"
+      }
+    },
+    "production-credits": {
+      "label": "เครดิตงานโปรดักชัน",
+      "description": "ชื่อเรื่อง แผนก ตำแหน่ง และปี",
+      "fields": {
+        "title": "ชื่อเรื่อง",
+        "role": "ตำแหน่ง",
+        "year": "ปี",
+        "note": "ผู้กำกับ เทศกาล หรือลิงก์"
+      },
+      "placeholders": {
+        "title": "ชื่อโปรเจกต์"
+      }
+    },
+    "demo-reel": {
+      "label": "เดโมรีล",
+      "description": "รีลผลงานจาก YouTube หรือ Vimeo แสดงเรียงข้างกัน",
+      "fields": {
+        "video": "ลิงก์วิดีโอ",
+        "title": "ชื่อเรื่อง",
+        "length": "ความยาว"
+      }
+    },
+    "writing-samples": {
+      "label": "ตัวอย่างงานเขียน",
+      "description": "ชื่อเรื่อง ล็อกไลน์ รูปแบบ และจำนวนหน้า",
+      "fields": {
+        "title": "ชื่อเรื่อง",
+        "format": "รูปแบบ",
+        "detail": "ล็อกไลน์",
+        "meta": "จำนวนหน้า"
+      },
+      "placeholders": {
+        "meta": "12 หน้า"
+      }
+    },
+    "audio-samples": {
+      "label": "ตัวอย่างเสียง",
+      "description": "เพลง ตัวอย่างเสียงพูด หรืองานมิกซ์",
+      "fields": {
+        "title": "ชื่อเรื่อง",
+        "format": "ประเภท",
+        "detail": "หมายเหตุ",
+        "meta": "ความยาว"
+      }
+    },
+    "gallery": {
+      "label": "แกลเลอรี",
+      "description": "ภาพพร้อมคำบรรยาย",
+      "fields": {
+        "media": "ภาพ",
+        "caption": "คำบรรยาย"
+      }
+    },
+    "equipment": {
+      "label": "อุปกรณ์",
+      "description": "อุปกรณ์ที่คุณมีหรือเอามาใช้ในกองถ่าย",
+      "fields": {
+        "item": "รายการ"
+      }
+    }
+  },
+  "options": {
+    "feature": "หนังยาว",
+    "short": "หนังสั้น",
+    "pilot": "ตอนนำร่อง",
+    "play": "บทละครเวที",
+    "other": "อื่นๆ",
+    "score": "ดนตรีประกอบ",
+    "song": "เพลง",
+    "voiceSample": "ตัวอย่างเสียงพูด",
+    "mix": "มิกซ์",
+    "soundDesign": "ซาวด์ดีไซน์"
+  },
+  "groups": {
+    "actors": {
+      "label": "นักแสดง",
+      "tagline": "หานักแสดง",
+      "description": "นักแสดงหน้าจอ บนเวที และหน้าไมค์ ตั้งแต่บทนำไปจนถึงตัวประกอบ งานพากย์ และสตันต์",
+      "parts": {
+        "actors": {
+          "label": "นักแสดง"
+        },
+        "voice": {
+          "label": "เสียงพากย์"
+        },
+        "stunts": {
+          "label": "สตันต์"
+        },
+        "background": {
+          "label": "ตัวประกอบ"
+        },
+        "movement": {
+          "label": "เต้นและเคลื่อนไหวร่างกาย"
+        },
+        "hosts": {
+          "label": "พิธีกร"
+        }
+      }
+    },
+    "above-the-line": {
+      "label": "Above-the-Line",
+      "tagline": "กำกับ โปรดิวซ์ เขียนบท",
+      "description": "บทบาทหลักด้านความคิดสร้างสรรค์และการนำทีม ที่พาหนังจากช่วงพัฒนาไปจนถึงจอ",
+      "parts": {
+        "directors": {
+          "label": "ผู้กำกับ"
+        },
+        "producers": {
+          "label": "โปรดิวเซอร์"
+        },
+        "writers": {
+          "label": "คนเขียนบท"
+        },
+        "creators": {
+          "label": "ผู้สร้างสรรค์",
+          "note": "โชว์รันเนอร์"
+        },
+        "executive-producers": {
+          "label": "เอ็กเซกคิวทีฟโปรดิวเซอร์"
+        },
+        "development": {
+          "label": "พัฒนา",
+          "note": "บท เรื่อง และการจัดแพ็กเกจโปรเจกต์"
+        }
+      }
+    },
+    "below-the-line": {
+      "label": "Below-the-Line",
+      "tagline": "ทีมงานและแผนกต่างๆ",
+      "description": "ทีมงานและแผนกที่สร้างภาพและเสียง ทั้งในกองถ่ายและในขั้นโพสต์โปรดักชัน",
+      "parts": {
+        "camera": {
+          "label": "กล้อง"
+        },
+        "lighting-grip": {
+          "label": "ไฟและกริป"
+        },
+        "sound": {
+          "label": "เสียง"
+        },
+        "art": {
+          "label": "ฝ่ายศิลป์"
+        },
+        "hair-makeup": {
+          "label": "แต่งหน้าทำผม"
+        },
+        "wardrobe": {
+          "label": "เสื้อผ้า"
+        },
+        "post": {
+          "label": "โพสต์โปรดักชัน"
+        },
+        "production": {
+          "label": "โปรดักชัน",
+          "note": "ผู้ช่วยผู้กำกับ ผู้ประสานงาน PA"
+        }
+      }
+    }
+  },
+  "errors": {
+    "choosePrimary": "เลือกบทบาทหลัก",
+    "atMost": "เลือกได้ไม่เกิน {{max}} บทบาท",
+    "inOrder": "ต้องเลือกบทบาทตามลำดับ: หลัก รอง แล้วจึงลำดับที่สาม",
+    "once": "แต่ละบทบาทเลือกได้ครั้งเดียว",
+    "cantShowAs": "แสดง {{role}} เป็น “{{label}}” ไม่ได้",
+    "unknown": "ไม่รู้จักบทบาท: {{id}}",
+    "retired": "{{role}} ไม่เปิดให้เลือกใหม่อีกต่อไป",
+    "notOffered": "ตอนนี้ {{role}} ไม่เปิดให้เลือกใหม่"
+  }
+}

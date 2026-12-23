@@ -1,0 +1,22 @@
+{
+  "RoleLine": {
+    "roles": "الأدوار:",
+    "everyoneInSpace": "كل من دوره {{role}} في هذه الغرفة",
+    "everyoneInCollective": "كل من دوره {{role}} في Collective"
+  },
+  "AiBadge": {
+    "title": "حساب ذكاء اصطناعي وليس شخصًا",
+    "tag": "ذكاء اصطناعي",
+    "account": "حساب"
+  },
+  "LiveBadge": {
+    "live": "مباشر",
+    "liveNowTitle": "مباشر الآن: {{title}}",
+    "note": "مباشر الآن",
+    "noteTitle": "مباشر الآن: {{title}}"
+  },
+  "DateTile": {
+    "live": "{{date}}، مباشر الآن",
+    "liveTitle": "{{date}}، مباشر الآن: {{title}}"
+  }
+}

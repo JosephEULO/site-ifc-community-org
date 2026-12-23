@@ -8,6 +8,7 @@
  */
 import i18next, { type Resource, type ResourceLanguage } from 'i18next';
 import { initReactI18next } from 'react-i18next';
+import { loadScriptFont } from './fonts';
 import { DEFAULT_LANGUAGE, isLanguage, languageMeta } from './languages';
 
 type Bundle = Record<string, unknown>;
@@ -93,7 +94,7 @@ export async function loadLanguage(code: string): Promise<boolean> {
   }
 }
 
-/** Shows the site in a language: loads it, switches every screen, and sets the page's lang and direction. */
+/** Shows the site in a language: loads it, switches every screen, and sets the page's lang, direction and letters. */
 export async function showLanguage(code: string): Promise<string> {
   const next = isLanguage(code) && (await loadLanguage(code)) ? code : DEFAULT_LANGUAGE;
   if (i18next.language !== next) await i18next.changeLanguage(next);
@@ -105,8 +106,10 @@ export function applyDocumentLanguage(code: string): void {
   try {
     const el = globalThis.document?.documentElement;
     if (!el) return;
-    el.lang = code;
-    el.dir = languageMeta(code).dir;
+    const meta = languageMeta(code);
+    el.lang = meta.tag ?? meta.code;
+    el.dir = meta.dir;
+    loadScriptFont(code);
   } catch {
     /* no document (server or tests without a DOM) */
   }

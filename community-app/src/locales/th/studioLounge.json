@@ -1,0 +1,77 @@
+{
+  "Page": {
+    "more": {
+      "about": "เกี่ยวกับ",
+      "members": "สมาชิก",
+      "events": "อีเวนต์",
+      "invites": "คำเชิญ",
+      "admin": "แอดมิน",
+      "label": "เพิ่มเติม"
+    },
+    "intro": "หัวใจของ Indie Film Collective แชร์ไอเดีย รับฟีดแบ็ก หาคนร่วมงาน และคุยกันต่อไปเรื่อยๆ",
+    "title": "Lounge",
+    "chat": "แชต Lounge",
+    "members_other": "สมาชิก {{n}} คน",
+    "photoLabel": "ส่วนหัวของหน้า Lounge",
+    "nothing": "ยังไม่มีอะไรที่นี่",
+    "nothingBody": "ตั้งกระทู้ในหมวดนี้ได้จากแท็บกระทู้",
+    "unavailable": "ห้องนี้ดูไม่ได้",
+    "browse": "ดูห้องต่างๆ",
+    "unavailableBody": "อาจเป็นห้องส่วนตัว หรือไม่มีห้องนี้อยู่ ห้องส่วนตัวจะแสดงให้เห็นเฉพาะสมาชิกของห้อง",
+    "tabs": {
+      "activity": "ความเคลื่อนไหว",
+      "discussions": "กระทู้",
+      "questions": "คำถาม"
+    },
+    "membersOnly": "เฉพาะสมาชิก",
+    "joinSpace": "เข้าห้องนี้เพื่ออ่านและแชร์โพสต์",
+    "joinCollective": "เข้าร่วม Collective ฟรีเพื่อดูว่าสมาชิกแชร์อะไรที่นี่",
+    "sections": "ส่วนต่างๆ ของ Lounge",
+    "moreSections": "ส่วนอื่นๆ ของ Lounge",
+    "paused": "หยุดความเคลื่อนไหวชั่วคราว",
+    "pausedBody": "ตอนนี้ปิดการโพสต์ในห้องนี้ไว้ ไม่มีอะไรถูกลบ",
+    "quiet": "ตอนนี้ยังเงียบๆ อยู่",
+    "quietBody": "มาเริ่มคุยเป็นคนแรกกัน",
+    "noQuestions": "ยังไม่มีคำถาม",
+    "noQuestionsBody": "ถามได้เลย: เลือก “คำถาม” ในช่องเขียนโพสต์"
+  },
+  "Composer": {
+    "prompt": "เริ่มคุยกับ Collective...",
+    "media": "เพิ่มรูปหรือวิดีโอ",
+    "post": "โพสต์"
+  },
+  "Side": {
+    "online": "ออนไลน์อยู่ ({{n}})",
+    "onlineList": "สมาชิกที่ออนไลน์อยู่",
+    "isOnline": "{{name}} ออนไลน์อยู่",
+    "andMore": "และอีก {{count}} คน",
+    "highlights": "ไฮไลต์ของคอมมูนิตี้",
+    "project": "โปรเจกต์: {{title}}",
+    "seeking": "กำลังหา {{roles}}",
+    "lab": "Indie Film Lab: {{title}}",
+    "upcoming": "กิจกรรมที่กำลังจะมา",
+    "upcomingList": "อีเวนต์ที่กำลังจะมา",
+    "labTitle": "INDIE FILM LAB",
+    "labTag": "เรียนรู้ สร้างสรรค์ ร่วมงาน",
+    "enterLab": "เข้า Lab",
+    "labPhoto": "การ์ด Indie Film Lab ใน Lounge",
+    "aside": "ความเป็นไปใน Collective"
+  },
+  "More": {
+    "aboutTitle": "เกี่ยวกับ Lounge",
+    "whoCanJoin": "ใครเข้าร่วมได้",
+    "moderators": "ผู้ดูแล",
+    "rules": "กติกาของห้อง",
+    "rule1": "ให้ฟีดแบ็กที่ซื่อตรง เจาะจง และมีน้ำใจ",
+    "rule2": "แชร์ฟุตเทจ ภาพบุคคล และข้อมูลติดต่อเฉพาะที่คุณได้รับอนุญาตให้แชร์",
+    "rule3": "ให้เครดิตคนที่ร่วมงานกับคุณ",
+    "private": "รายชื่อสมาชิกเป็นส่วนตัว",
+    "privateBody": "มีแค่สมาชิกของห้องนี้ที่เห็นว่ามีใครอยู่บ้าง",
+    "showingRole": "แสดงทุกคนที่นี่ที่เป็น <strong>{{role}}</strong> ({{count}})",
+    "showEveryone": "แสดงทุกคน",
+    "noMembers": "ยังไม่มีสมาชิกให้แสดง",
+    "noEvents": "ยังไม่มีอีเวนต์ในกำหนดการ",
+    "noEventsBody": "อีเวนต์ของ Lounge จะแสดงที่นี่",
+    "owner": "ของ {{name}}"
+  }
+}
