@@ -8,8 +8,8 @@ import { routeTests } from './routeTests.mjs';
 let w; let ai = null; const sent = [];
 before(async () => {
   w = await startWorker({
-    bindings: { AUTH_SECRET: 'test-secret-that-is-long-enough-0123456789', CLOUDFLARE_ACCOUNT_ID: 'acct', CLOUDFLARE_AI_TOKEN: 'not-a-real-token' },
-    outbound: async (req) => { sent.push({ url: req.url, body: await req.text() }); return ai ? Response.json({ choices: [{ message: { content: ai }, finish_reason: 'stop' }], usage: {} }) : new Response('{}', { status: 503 }); },
+    bindings: { AUTH_SECRET: 'test-secret-that-is-long-enough-0123456789', CLOUDFLARE_ACCOUNT_ID: 'acct', CLOUDFLARE_AI_TOKEN: 'not-a-real-token', BREVO_API_KEY: 'not-a-real-key', BREVO_SENDER_EMAIL: 'support@example.test' },
+    outbound: async (req) => { sent.push({ url: req.url, body: await req.text() }); if (req.url.includes('brevo')) return Response.json({ messageId: '<1@example.test>' }, { status: 201 }); return ai ? Response.json({ choices: [{ message: { content: ai }, finish_reason: 'stop' }], usage: {} }) : new Response('{}', { status: 503 }); },
   });
 });
 after(() => w?.mf.dispose());

@@ -18,10 +18,15 @@ question and everything it did goes into its log. For now only the Super Admin c
 
 1. `worker/crisis.js`, before anything else and with no AI: when someone may be thinking of ending their life, or is in
    serious distress, the guide always says the same fixed words. They refer to 988 (US and Canada), findahelpline.com
-   (everywhere else) and local emergency services. No advice, and no promise that anyone is alerted. Direct words are
+   (everywhere else) and local emergency services. No advice. Direct words are
    patterns; hints get a score from small fixed word weights (`worker/crisisWeights.js`, learned by `crisis/train.mjs`
    from example messages an AI wrote). When it isn't sure, the lines go under the normal reply, and the "I don't have an
    answer" reply always has them. The file is made for every guide to share. Check the lines at their sites once a year.
+   When it is shown, `worker/routes.js` alerts every Super Admin (the owner, Dec 23, 2026: "Alert me"): a notification that
+   opens the log, a push for whoever turned push on, and an email to each one's own address (30 a day at most; the
+   notification always comes). The alert never holds what was written. The reply then says the community director was
+   alerted, only once the alert is saved. If saving fails, the person still gets the crisis words, without that line. Two
+   within two minutes make one push, and two notifications.
 2. `worker/handoff.js`: fixed rules. Safety, complaints about a person, legal, money, and "I want a person" get fixed words and go to the log as waiting for a person.
 3. `worker/match.js`: keyword search over the answers. No close match means it says it doesn't know.
 4. `worker/reply.js`: the saved answer goes out word for word, or in warmer words from Cloudflare Workers AI when the keys
@@ -49,11 +54,12 @@ Before the migration runs and while the switch is off, nothing new is queried an
 None of this is built. The routes stay Super Admin only until all of it is.
 
 - The answers are approved, and members' questions read approved answers only (today drafts are used too, so they can be tested).
-- A hand-off really alerts a person. Today it only goes to the top of the log.
+- The other hand-offs (safety, complaints and so on) really alert a person. Today only the crisis reply does; the rest go to
+  the top of the log.
 - A person who works in crisis support reviews the crisis words and the check. Every example it was tested on was written by
   an AI, in English; in other languages it knows only a few direct phrases (es, fr, pt), and the words themselves are English.
-- The owner decides whether anyone is alerted when the crisis reply is shown. Today nobody is; it is in the log only.
-- Members are told that chats are saved, who reads them and for how long; the log knows who asked; and account deletion
+- Members are told that chats are saved, who reads them and for how long, before they write; the log knows who asked,
+  or the owner is alerted and can't tell who needs help; and account deletion
   covers it (`MEMBER_LINKS`).
 - The guide remembers the message before. Today each question stands alone.
 - A decision on languages other than English.

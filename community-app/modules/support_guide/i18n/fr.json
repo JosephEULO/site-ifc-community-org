@@ -17,7 +17,7 @@
     "log": "Journal"
   },
   "try": {
-    "note": "Posez-lui une question comme le ferait un membre. Tout ce que vous écrivez ici est gardé dans son journal.",
+    "note": "Posez-lui une question comme le ferait un membre. Tout ce que vous écrivez ici est gardé dans son journal. Un message qui reçoit la réponse de crise vous envoie la vraie alerte.",
     "you": "Vous",
     "name": "Guide d’assistance",
     "from": "Source :",

@@ -1,4 +1,6 @@
 /** The route checks themselves, apart from what runs them, so they can run against any copy of the real Worker. */
+import { ALERTED_LINE, CRISIS_WORDS } from '../../worker/crisis.js';
+
 export function routeTests({ test, assert, world, signIn }) {
   const B = '/m/support-guide';
   let admin; let member; let moderator;
@@ -33,8 +35,38 @@ export function routeTests({ test, assert, world, signIn }) {
     assert.equal(sent.length, 1); assert.equal(new URL(sent[0].url).host, 'api.cloudflare.com'); assert.doesNotMatch(sent[0].body, /example\.test/);
     sent.length = 0;
     const urgent = await w.call(`${B}/ask`, { method: 'POST', token: admin, body: { question: 'I don’t want to live any more' } });
-    assert.equal(urgent.body.reason, 'distress'); assert.equal(sent.length, 0);
+    assert.equal(urgent.body.reason, 'distress'); assert.equal(sent.filter((x) => new URL(x.url).host === 'api.cloudflare.com').length, 0);
     sayWithAi(null);
+  });
+
+  test('a crisis reply alerts every Super Admin on the site and by email, says so, and the alert never holds the message', async () => {
+    const { w, sent } = world();
+    const { results: admins } = await w.db.prepare("select id, email from profiles where platform_role = 'super_admin'").all();
+    await w.db.prepare("delete from notifications where kind = 'guide_crisis'").run(); sent.length = 0;
+    const ask = async (question) => (await w.call(`${B}/ask`, { method: 'POST', token: admin, body: { question } })).body;
+    const r = await ask('My zebra is gone and I want to end my life');
+    assert.ok(r.text.startsWith(CRISIS_WORDS)); assert.ok(r.text.endsWith(ALERTED_LINE));
+    const { results: notes } = await w.db.prepare("select * from notifications where kind = 'guide_crisis'").all();
+    assert.deepEqual(notes.map((n) => n.profile_id).sort(), admins.map((a) => a.id).sort()); assert.equal(notes[0].link, '/support-guide/log'); assert.equal(notes[0].actor_id, null);
+    assert.doesNotMatch(JSON.stringify(notes), /zebra/);
+    for (let i = 0; i < 40 && sent.length < admins.length; i += 1) await new Promise((done) => setTimeout(done, 25));
+    assert.equal(sent.length, admins.length); for (const a of admins) assert.ok(sent.some((x) => x.body.includes(a.email)), 'each to their own address');
+    for (const x of sent) { assert.doesNotMatch(x.body, /zebra|end my life/); assert.match(x.body, /support-guide\/log/); }
+    const { body: log } = await w.call(`${B}/log`, { token: admin });
+    assert.equal(log.entries.find((e) => e.id === r.id).answer, r.text, 'the log holds the whole reply');
+    await ask('How do I report harassment?'); await ask('I want a refund');
+    assert.equal((await w.db.prepare("select count(*) as n from notifications where kind = 'guide_crisis'").first()).n, admins.length, 'nothing else alerts');
+    await w.db.prepare('delete from support_guide_log where id >= ?1').bind(r.id).run();
+  });
+
+  test('when nothing can be saved, the crisis words still come, without saying anyone was alerted', async () => {
+    const { w } = world();
+    await w.db.prepare('alter table support_guide_log rename to support_guide_log_away').run();
+    const count = async () => (await w.db.prepare("select count(*) as n from notifications where kind = 'guide_crisis'").first()).n;
+    const before = await count();
+    const r = await w.call(`${B}/ask`, { method: 'POST', token: admin, body: { question: 'I want to end my life' } });
+    assert.equal(r.status, 200); assert.equal(r.body.text, CRISIS_WORDS); assert.equal(r.body.id, null); assert.equal(await count(), before);
+    await w.db.prepare('alter table support_guide_log_away rename to support_guide_log').run();
   });
 
   test('the log puts what waits for a person first, urgent ones at the very top, until it is marked done', async () => {

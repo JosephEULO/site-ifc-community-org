@@ -65,8 +65,8 @@ export const asksWhoThisIs = (message) => any(WHO_IS_THIS, plain(message));
 
 /**
  * What the guide says for each. Kind, short, no counselling, nothing promised. "I've put this on the list for a person"
- * is what happens (the log, first in line); nobody is messaged yet, and MODULE.md says that has to be built first. The
- * crisis reply says nothing about our team: whether anyone should be alerted is the owner's to decide.
+ * is what happens (the log, first in line); nobody is messaged about those yet, and MODULE.md says that has to be built first. The
+ * crisis reply alerts the owner (routes.js), and says so in a line of its own.
  */
 export const HANDOFF_WORDS = Object.freeze({
   distress: CRISIS_WORDS,

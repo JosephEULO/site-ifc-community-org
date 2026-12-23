@@ -70,6 +70,7 @@
     "connectionAccepted": "{{who}} aceptó tu solicitud de conexión",
     "usageAlertDetail": "{{detail}}. Revisa el límite en Admin, En vivo.",
     "usageAlert": "Las videollamadas se acercan al límite de este mes. Revisa Admin, En vivo.",
+    "guideCrisis": "Urgente: alguien puede estar en crisis. La Guía de soporte le dio el 988 y las otras líneas. Abre su registro.",
     "live": "{{who}} está en vivo",
     "liveIn": "{{who}} está en vivo en {{space}}",
     "fallback": "Tienes algo nuevo",

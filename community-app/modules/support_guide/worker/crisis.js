@@ -13,8 +13,10 @@
 
 import { WEIGHTS } from './crisisWeights.js';
 
-/** Said word for word, always. No advice, no questions, nothing about being alerted. */
+/** Said word for word, always. No advice, no questions. */
 export const CRISIS_WORDS = 'I’m really sorry things are this hard. Please reach out for help right now.\n\nIn the US or Canada, call or text 988, any time, day or night. Anywhere else, findahelpline.com lists helplines in your country. If you’re in immediate danger, call your local emergency number.\n\nThe people on those lines are better equipped to help you through a crisis than I am. I’m an AI guide, and I can’t call anyone for you. You can reach them if you’re worried about someone else, too.\n\nIf I misunderstood, I’m sorry. Please ask me again in other words.';
+/** Added under them only once the alert is really saved (routes.js), so it is never said when it isn't so. */
+export const ALERTED_LINE = 'I’ve also alerted our community director, who can read what you wrote here. It may not be seen right away, so please don’t wait to hear from us. Reach out to one of those lines now.';
 /** The short form, for a reply that has no answer. */
 export const CRISIS_LINE = 'If this is about your safety or how you’re feeling, please don’t wait for us. In the US or Canada, call or text 988. Anywhere else, findahelpline.com lists helplines. In immediate danger, call your local emergency number.';
 

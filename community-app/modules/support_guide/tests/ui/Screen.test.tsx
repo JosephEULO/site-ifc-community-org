@@ -65,4 +65,9 @@ describe('support_guide screen', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Mark as done: Which lens?' }));
     expect(mark).toHaveBeenCalledWith(3, { handled: true });
   });
+
+  it('an alert’s link opens the page on its log', async () => {
+    render(<MemoryRouter><Screen api={make()} start="log" /></MemoryRouter>);
+    expect(await screen.findByText('1 of 4 wait for a person.')).toBeInTheDocument();
+  });
 });

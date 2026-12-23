@@ -17,7 +17,7 @@
     "log": "Log"
   },
   "try": {
-    "note": "Ask it what a member might ask. Everything you type here is saved in its log.",
+    "note": "Ask it what a member might ask. Everything you type here is saved in its log. A message that gets the crisis reply sends you the real alert.",
     "you": "You",
     "name": "Support Guide",
     "from": "From:",

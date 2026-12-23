@@ -11,10 +11,10 @@ import { TryIt } from './TryIt';
 
 const TABS = ['try', 'answers', 'log'] as const;
 
-export default function Screen({ api = live }: { api?: Api }) {
+export default function Screen({ api = live, start = 'try' }: { api?: Api; start?: (typeof TABS)[number] }) {
   const { t } = useT(moduleNamespace('support_guide'));
   const { viewer } = useViewer();
-  const [tab, setTab] = useState<(typeof TABS)[number]>('try');
+  const [tab, setTab] = useState<(typeof TABS)[number]>(start);
   if (!isSuperAdmin(viewer)) return <EmptyState page title={t('screen.notOpen')}>{t('screen.notOpenBody')}</EmptyState>;
   return (
     <>

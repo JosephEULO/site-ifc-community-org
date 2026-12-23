@@ -27,6 +27,7 @@ export function TryIt({ api }: { api: Api }) {
     setText('');
   };
   const helped = async (turn: Turn, yes: boolean) => {
+    if (turn.reply.id === null) return;
     const r = await api.mark(turn.reply.id, { helped: yes });
     if (r.ok) setTurns((was) => was.map((x) => (x.reply.id === turn.reply.id ? { ...x, helped: yes } : x)));
     else setError(r.errors[0] ?? t('screen.failed'));
@@ -42,8 +43,8 @@ export function TryIt({ api }: { api: Api }) {
         </div>
       )}
       <ol className="flex flex-col gap-4" aria-live="polite">
-        {turns.map((x) => (
-          <li key={x.reply.id} className="flex flex-col gap-2">
+        {turns.map((x, i) => (
+          <li key={i} className="flex flex-col gap-2">
             <p className="max-w-xl self-end whitespace-pre-line break-words rounded-xl bg-surface-2 px-4 py-2.5 text-text"><span className="sr-only">{t('try.you')}: </span>{x.question}</p>
             <Card className="flex max-w-2xl flex-col gap-3 p-5">
               <p className="text-sm font-semibold text-tungsten">{t('try.name')}</p>

@@ -17,7 +17,7 @@
     "log": "Registro"
   },
   "try": {
-    "note": "Pergunte o que um membro perguntaria. Tudo o que você escrever aqui fica no registro dele.",
+    "note": "Pergunte o que um membro perguntaria. Tudo o que você escrever aqui fica no registro dele. Uma mensagem que recebe a resposta de crise envia o alerta de verdade para você.",
     "you": "Você",
     "name": "Guia de suporte",
     "from": "De:",

@@ -5,5 +5,5 @@
 import type { ModuleUi } from '@/core/public';
 
 export const ui: ModuleUi = {
-  routes: [{ path: 'support-guide', screen: () => import('./Screen') }],
+  routes: [{ path: 'support-guide', screen: () => import('./Screen') }, { path: 'support-guide/log', screen: () => import('./LogScreen') }],
 };

@@ -5,7 +5,8 @@ export type Status = 'draft' | 'approved' | 'retired';
 export type Action = 'answered' | 'unanswered' | 'handoff' | 'greeting';
 export type Reason = 'distress' | 'safety' | 'complaint' | 'money' | 'legal' | 'person';
 export type WordsBy = 'rule' | 'answer' | 'ai';
-export interface Reply { id: number; text: string; action: Action; reason: Reason | null; wordsBy: WordsBy; source: { label: string; url: string } | null; draft: boolean }
+/** id is null when a crisis reply couldn't be saved: the words still show. */
+export interface Reply { id: number | null; text: string; action: Action; reason: Reason | null; wordsBy: WordsBy; source: { label: string; url: string } | null; draft: boolean }
 export interface Answer { id: number; slug: string; topic: string; question: string; otherWords: string[]; answer: string; sourceLabel: string; sourceUrl: string; isFix: boolean; status: Status; updatedAt: string }
 export type AnswerForm = Pick<Answer, 'topic' | 'question' | 'otherWords' | 'answer' | 'sourceLabel' | 'sourceUrl' | 'isFix' | 'status'>;
 export interface Entry { id: number; at: string; guide: string; question: string; answer: string; action: Action; reason: Reason | null; wordsBy: WordsBy; usedAnswerIds: number[]; sourceUrl: string | null; helped: boolean | null; handledAt: string | null }
