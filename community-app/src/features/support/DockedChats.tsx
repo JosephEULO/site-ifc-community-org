@@ -183,7 +183,8 @@ function ChatHeads() {
 
   return (
     <>
-      <div className={clsx('fixed bottom-0 z-40 flex flex-row-reverse items-end gap-3', wide ? (dockOpen ? 'right-[calc(5.5rem+23rem+0.75rem)]' : 'right-[5.5rem]') : 'left-2 right-[4.25rem]')}>
+      {/* On phones and tablets it stands on the tab bar: at the very bottom, the bar lay over the message box and took its taps. */}
+      <div className={clsx('fixed z-40 flex flex-row-reverse items-end gap-3', wide ? clsx('bottom-0', dockOpen ? 'right-[calc(5.5rem+23rem+0.75rem)]' : 'right-[5.5rem]') : 'bottom-[calc(var(--m2-bar-h,54px)+env(safe-area-inset-bottom))] left-2 right-[4.25rem]')}>
         {open.map((id) => (
           <DockedConversation key={id} id={id} heads hidden={!visible.includes(id)}
             onMinimise={() => minimise(id)} onClose={() => closeChat(id)} />
@@ -333,7 +334,7 @@ function DockedConversation({ id, onMinimise, onClose, heads = false, hidden = f
 
   return (
     <section hidden={hidden} aria-label={t('Docked.window', { name })} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); onMinimise(); } }}
-      className={clsx(hidden ? 'hidden' : 'flex', 'h-[min(28.5rem,calc(100dvh-5rem))] flex-col overflow-hidden rounded-t-xl border border-b-0 border-line bg-surface shadow-2xl shadow-black/50', heads ? 'w-full sm:w-[20.5rem]' : 'w-[20.5rem]')}>
+      className={clsx(hidden ? 'hidden' : 'flex', heads ? 'h-[min(28.5rem,calc(100dvh-5rem))] max-lg:h-[min(28.5rem,calc(100dvh-8.5rem))]' : 'h-[min(28.5rem,calc(100dvh-5rem))]', 'flex-col overflow-hidden rounded-t-xl border border-b-0 border-line bg-surface shadow-2xl shadow-black/50', heads ? 'w-full sm:w-[20.5rem]' : 'w-[20.5rem]')}>
       <div className="flex items-center gap-1 border-b border-line px-2 py-1.5">
         {c ? (
           <Link to={`/messages/${id}`} title={t('Docked.openFull')} className="flex min-w-0 flex-1 items-center gap-2 rounded-md p-1 hover:bg-surface-2">
