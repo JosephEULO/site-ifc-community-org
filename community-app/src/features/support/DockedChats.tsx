@@ -21,6 +21,7 @@ import { RichText } from '@/features/richtext/RichText';
 import { TranslatedRichText } from '@/features/languages/Translated';
 import { useChatDock } from './ChatDock';
 import { ChatHeadCallButtons, ChatHeadSubline } from '@/features/messenger/ChatHeadParts';
+import { MessageClip } from '@/features/messenger/MessageClip';
 import { useChatHeadsOn } from '@/features/messenger/CallLayer';
 
 /**
@@ -366,6 +367,7 @@ function DockedConversation({ id, onMinimise, onClose, heads = false, hidden = f
                     {mine && reactionsOn && <ReactButton open={reactingTo === msg.id} onToggle={() => setReactingTo((r) => (r === msg.id ? null : msg.id))} />}
                     <div className={clsx('flex max-w-[78%] flex-col', mine ? 'items-end' : 'items-start')}>
                       {msg.image && <ChatPhoto image={msg.image} label={t('Docked.photoFrom', { name: mine ? t('Docked.you') : name })} />}
+                      {msg.clip && <MessageClip clip={msg.clip} from={mine ? t('Docked.you') : name} />}
                       {msg.body && (
                         <div title={fmtDateTime(msg.createdAt, { hour: 'numeric', minute: '2-digit' })}
                           className={clsx('rounded-2xl px-3 py-2 text-[13.5px]', msg.image && 'mt-1', mine ? 'rounded-br-md bg-tungsten text-ink [&_a]:text-ink [&_a]:underline [&_.mention]:text-ink' : 'rounded-bl-md bg-surface-2 text-text')}>

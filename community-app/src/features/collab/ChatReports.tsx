@@ -7,6 +7,7 @@ import { canModerate } from '@/core/permissions';
 import { Button, Card, Pill } from '@/design-system';
 import { Errors } from '../admin/AdminDialog';
 import { useAdminMutation } from '../admin/useAdminMutation';
+import { MessageClip } from '@/features/messenger/MessageClip';
 import { MemberChip } from './shared';
 import { useT } from '@/core/i18n';
 import { useCollabLabels } from './labels';
@@ -46,7 +47,7 @@ function ChatReportCard({ item }: { item: ChatReportItem }) {
         <span>{t('ChatReports.count', { count: item.reports.length, ago: timeAgo(item.reports[0]!.createdAt) })}</span>
       </div>
       {item.author ? <MemberChip member={item.author} /> : <p className="text-sm text-muted">{t('ChatReports.deleted')}</p>}
-      <blockquote className="whitespace-pre-line border-s-2 border-line ps-3 text-sm">{item.body}</blockquote>
+      {item.clip ? <MessageClip clip={item.clip} from={item.author?.displayName ?? t('ChatReports.deleted')} /> : <blockquote className="whitespace-pre-line border-s-2 border-line ps-3 text-sm">{item.body}</blockquote>}
       <p className="text-sm"><span className="text-muted">{t('ChatReports.reasons')}</span>{reasons.map(L.reportReason).join(', ')}</p>
       {item.reports.filter((r) => r.note.trim()).map((r) => <p key={r.id} className="text-sm text-muted">“{r.note}”</p>)}
       <div className="flex flex-wrap gap-2">

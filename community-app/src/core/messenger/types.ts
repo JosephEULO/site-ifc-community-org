@@ -45,6 +45,7 @@ export const RING_POLL_HIDDEN_MS = 8_000;
 
 export const isOver = (s: CallStatus) => s !== 'ringing' && s !== 'accepted';
 
-export type CallResult = WriteResult<MessengerCall>;
+/** busy: the other person is on another call. */
+export type CallResult = { ok: true; value: MessengerCall } | { ok: false; errors: string[]; busy?: boolean };
 /** Adding people: the call now, and who couldn't be added. The reason is never given, so a block can't be read from it. */
 export type AddResult = WriteResult<{ call: MessengerCall; notAdded: string[] }>;

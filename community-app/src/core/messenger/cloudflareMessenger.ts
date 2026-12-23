@@ -27,7 +27,7 @@ const toCall = (r: CallRow): MessengerCall => ({
 const id = (s: string) => encodeURIComponent(s);
 async function write(path: string, body: Record<string, unknown>): Promise<CallResult> {
   const r = await call<{ call: CallRow }>(path, { body });
-  return r.ok ? { ok: true, value: toCall(r.value.call) } : { ok: false, errors: r.error.errors };
+  return r.ok ? { ok: true, value: toCall(r.value.call) } : { ok: false, errors: r.error.errors, ...(r.error.code === 'busy' ? { busy: true } : {}) };
 }
 
 export const startCall: typeof Mock.startCall = (_v: Viewer, to: string, kind: CallKind) => write('/calls', { to, kind });

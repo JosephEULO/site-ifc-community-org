@@ -11,7 +11,8 @@ import { pictureSrc } from '../api/supabaseApi';
 import { call, type DataError } from '../api/cloudflareClient';
 import { GUIDE_PROFILE_ID } from '../guide/types';
 import type * as Mock from './mockCollab';
-import type { ChatImage, ChatReportItem, Conversation, LoungeMessage, MemberCard, MessageReaction, RecipientCard } from './types';
+import { uploadCallMessageToMedia } from '../api/cloudflareMedia';
+import type { ChatImage, ChatReportItem, Conversation, LoungeMessage, MemberCard, MessageClip, MessageReaction, RecipientCard } from './types';
 
 const fail = <T,>(e: DataError): WriteResult<T> => ({ ok: false, errors: e.errors });
 const uid = (v: Viewer) => v.member?.id ?? null;
@@ -50,10 +51,11 @@ export const findMessageRecipients: typeof Mock.findMessageRecipients = async (c
     .filter((c): c is RecipientCard => Boolean(c));
 };
 
-interface ConversationRow { conversation_id: string; member: CardRow; last_body: string | null; last_sender: string | null; last_message_at: string; unread: number; archived: boolean; can_reply: boolean; their_read_at?: string | null }
+interface ConversationRow { conversation_id: string; member: CardRow; last_body: string | null; last_sender: string | null; last_message_at: string; unread: number; archived: boolean; can_reply: boolean; their_read_at?: string | null; last_clip?: Conversation['lastClip'] }
 const toConversation = (r: ConversationRow, me: string | null): Conversation => ({
   id: r.conversation_id, member: toCard(r.member)!, lastBody: r.last_body, lastFromMe: r.last_sender === me, lastMessageAt: r.last_message_at,
   unread: Number(r.unread), archived: r.archived, canReply: r.can_reply,
+  ...(r.last_clip ? { lastClip: r.last_clip } : {}),
   ...(r.their_read_at !== undefined ? { theirReadAt: r.their_read_at } : {}),
 });
 
@@ -69,8 +71,8 @@ export const unreadMessageCount: typeof Mock.unreadMessageCount = async (claimed
 export const getConversation: typeof Mock.getConversation = async (claimed, convId) => {
   const conversation = (await listConversations(claimed, true)).find((c) => c.id === convId);
   if (!conversation) return null;
-  const rows = await quiet<{ id: string; sender_id: string | null; body: string; created_at: string; image?: ChatImage; reactions?: MessageReaction[] }[]>(`/conversations/${id(convId)}/messages`, []);
-  return { conversation, messages: rows.map((m) => ({ id: m.id, senderId: m.sender_id, body: m.body, createdAt: m.created_at, ...(m.image ? { image: m.image } : {}), ...(m.reactions ? { reactions: m.reactions } : {}) })) };
+  const rows = await quiet<{ id: string; sender_id: string | null; body: string; created_at: string; image?: ChatImage; clip?: MessageClip; reactions?: MessageReaction[] }[]>(`/conversations/${id(convId)}/messages`, []);
+  return { conversation, messages: rows.map((m) => ({ id: m.id, senderId: m.sender_id, body: m.body, createdAt: m.created_at, ...(m.image ? { image: m.image } : {}), ...(m.clip ? { clip: m.clip } : {}), ...(m.reactions ? { reactions: m.reactions } : {}) })) };
 };
 
 export const conversationWith: typeof Mock.conversationWith = async (claimed, memberId) =>
@@ -78,6 +80,12 @@ export const conversationWith: typeof Mock.conversationWith = async (claimed, me
 
 export const sendMessage: typeof Mock.sendMessage = async (_claimed, memberId, body, image) =>
   value(await call<string>('/messages/send', { body: { member: memberId, body, ...(image ? { image: { path: image.path, width: image.width ?? null, height: image.height ?? null } } : {}) } }));
+// messenger_call_messages: the recording goes to the private media bucket first, then the message carries it.
+export const sendCallMessage: typeof Mock.sendCallMessage = async (_claimed, memberId, rec) => {
+  const up = await uploadCallMessageToMedia(rec);
+  if (!up.ok) return up;
+  return value(await call<string>('/messages/send', { body: { member: memberId, body: '', clip: { path: up.value, ms: rec.ms, width: rec.width, height: rec.height } } }));
+};
 // message_reactions: the data service checks the switch and the set of reactions.
 export const reactToMessage: typeof Mock.reactToMessage = async (_claimed, convId, messageId, emoji) =>
   done(await call(`/conversations/${id(convId)}/messages/${id(messageId)}/react`, { body: { emoji } }));

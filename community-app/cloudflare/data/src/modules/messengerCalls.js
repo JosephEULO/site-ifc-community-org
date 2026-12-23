@@ -249,7 +249,7 @@ async function startCall({ env, actor, request, later }) {
   if (rt.atCap) return refuse('This month’s video allowance is used up, so calls can start again next month.', 403, { atCap: true });
   await tidy(env, [me, to]);
   if (await liveCallOf(env, me)) return refuse('You’re already on a call.', 409);
-  if (await liveCallOf(env, to)) return refuse('They’re on another call. Try again in a little while.', 409, { busy: true });
+  if (await liveCallOf(env, to)) return refuse('They’re on another call. Try again in a little while.', 409, { busy: true, code: 'busy' });
   const id = crypto.randomUUID();
   const now = nowIso();
   await env.DB.prepare("insert into messenger_calls (id, caller_id, callee_id, kind, status, created_at) values (?1, ?2, ?3, ?4, 'ringing', ?5)")
