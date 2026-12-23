@@ -72,3 +72,5 @@ Populate from code inspection; proposed entries must be labeled Proposed. Status
 - [2026-12-22T22:18:46+00:00 | Claude Code (cloud) | claude-code | model not recorded | MSG-002 | Proposed] No new module or switch. messenger_chat_heads (unchanged) now also puts the call buttons in the tabbed chat window and on the Messages page, and centres the video call window.
 
 - [2026-12-22T22:54:52+00:00 | Claude Code (cloud) | claude-code | model not recorded | MSG-004 | Proposed] No new module or switch. messenger_chat_heads (unchanged, still off to start) gains the movable 16:9 or portrait video call window, the ring sounds and the slate logo.
+
+- [2026-12-23T00:08:59+00:00 | Claude Code (cloud) | claude-code | model not recorded | MSG-003 | Proposed] New switch messenger_group_calls (Group calls), off to start, seeded off by 0098_messenger_group_calls.sql, in both Super Admin areas; a missing row reads off. Needs messenger_chat_heads and realtime_video. With it off, one-to-one calls work as before.
