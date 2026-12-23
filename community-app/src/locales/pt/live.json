@@ -229,5 +229,17 @@
     "unmute": "Ativar som",
     "inCall_one": "{{count}} na chamada",
     "inCall_other": "{{count}} na chamada"
+  },
+  "Screen": {
+    "share": "Compartilhar tela",
+    "stop": "Parar de compartilhar",
+    "mine": "Você está compartilhando sua tela",
+    "theirs": "{{name}} está compartilhando a tela",
+    "picture": "Tela de {{name}}",
+    "full": "Tela cheia",
+    "exitFull": "Sair da tela cheia",
+    "busy": "{{name}} já está compartilhando a tela.",
+    "failed": "Não foi possível compartilhar sua tela. Tente de novo.",
+    "ended": "O compartilhamento de tela parou."
   }
 }

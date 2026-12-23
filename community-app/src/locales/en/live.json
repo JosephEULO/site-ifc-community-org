@@ -229,5 +229,17 @@
     "unmute": "Unmute",
     "inCall_one": "{{count}} in the call",
     "inCall_other": "{{count}} in the call"
+  },
+  "Screen": {
+    "share": "Share screen",
+    "stop": "Stop sharing",
+    "mine": "You are sharing your screen",
+    "theirs": "{{name}} is sharing their screen",
+    "picture": "{{name}}’s screen",
+    "full": "Full screen",
+    "exitFull": "Leave full screen",
+    "busy": "{{name}} is already sharing their screen.",
+    "failed": "Your screen couldn’t be shared. Try again.",
+    "ended": "Screen sharing has stopped."
   }
 }

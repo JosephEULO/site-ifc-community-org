@@ -755,6 +755,10 @@
       "label": "Deixar uma mensagem depois de uma chamada",
       "description": "Depois de uma chamada individual perdida, recusada ou em que a outra pessoa está ocupada, quem ligou pode deixar uma mensagem de voz ou de vídeo de até 60 segundos: gravar, ouvir, gravar de novo, enviar ou descartar. Chega à conversa como qualquer mensagem, com um player, e só os dois podem reproduzir. As chamadas em si nunca são gravadas. Precisa das bolhas de chat e chamadas ativadas e do Worker de mídia desta versão. Começa desativado."
     },
+    "messenger_screen_share": {
+      "label": "Compartilhar tela nas chamadas",
+      "description": "Um botão Compartilhar tela nas chamadas de vídeo e nas Reuniões com Cloudflare Realtime. Uma pessoa por vez; as outras veem a tela inteira, com um botão de tela cheia. Só dá para compartilhar em um computador; celulares e tablets podem assistir. O som do computador não é enviado e nada é gravado. Uma tela compartilhada conta no limite mensal de vídeo como uma câmera. Nas chamadas, precisa das bolhas de chat e chamadas ativadas. Começa desativado."
+    },
     "chat_photos": {
       "label": "Enviar fotos nas mensagens",
       "description": "Um botão de foto nas janelas de chat fixo no computador. Os membros enviam imagens (só imagens, até 10 MB), guardadas em privado para que só as duas pessoas da conversa as vejam. Precisa do chat fixo no computador e da atualização do banco de dados de fotos no chat. Começa desligado."

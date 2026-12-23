@@ -1377,6 +1377,18 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": "messages"
     },
     {
+      "id": "messenger_screen_share",
+      "label": "Screen sharing in calls",
+      "description": "A Share screen button in video calls and in Meetings on Cloudflare Realtime. One person at a time; everyone else in the call sees the whole screen, with a full-screen button. Computers only can share; phones and tablets can watch. No computer sound is sent and nothing is recorded. A shared screen counts toward the monthly video limit like a camera. In calls it needs Messenger chat heads and calls on. Off to start.",
+      "group": "everyday",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-MESSENGER-SCREEN-SHARE",
+      "parent": "messages",
+      "gate": "messages"
+    },
+    {
       "id": "chat_photos",
       "label": "Send photos in messages",
       "description": "A photo button in docked desktop chat windows. Members send pictures (images only, up to 10 MB), stored privately so only the two people in the conversation can see them. Needs Docked chat on desktop and the chat photos database update. Starts off.",
