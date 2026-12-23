@@ -5,7 +5,7 @@
 //
 // The three Edge Functions behind Live moved here too, because each is database work plus one call to an outside service:
 //   live-pass      POST /live/pass        passes for camera Live (Cloudflare Stream Live, Agora or Zoom) and Zoom Meetings
-//   realtime-room  POST /meetings/realtime Meetings' video on Cloudflare Realtime
+//   realtime-room  POST /meetings/realtime Meetings' video on Cloudflare Realtime (camera Live's is ./liveRealtime.js)
 //   stream-video   POST /stream/video     the Super Admin's videos on Cloudflare Stream
 // They answer with the same statuses and bodies ({ error: '…' } on a refusal) as the functions did. Every secret is the
 // data service's own environment secret, set by the owner in the Cloudflare dashboard, under the same name the functions
@@ -24,6 +24,7 @@ import { moduleAccessFor, moduleOpen } from './community.js';
 import { serviceModuleReady } from './services.js';
 import { pushForNotificationStatements } from '../push.js';
 import { isPicture, screenNews, startScreen, stopScreen, wantedScreen } from './screenShare.js';
+import { liveRealtime, stopLiveStream } from './liveRealtime.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -246,8 +247,8 @@ function parseZoomJoinUrl(url) {
 
 // Passes (livePass.ts) ---------------------------------------------------------------------------------------------------
 
-const CAMERA_PROVIDERS = ['cloudflare_stream', 'agora', 'zoom'];
-const NOT_CONNECTED_BY_PROVIDER = { cloudflare_stream: 'Not connected yet: Cloudflare Stream Live (camera Live).', agora: AGORA_NOT_CONNECTED, zoom: ZOOM_VIDEO_NOT_CONNECTED };
+const CAMERA_PROVIDERS = ['cloudflare_stream', 'cloudflare_realtime', 'agora', 'zoom'];
+const NOT_CONNECTED_BY_PROVIDER = { cloudflare_stream: 'Not connected yet: Cloudflare Stream Live (camera Live).', cloudflare_realtime: 'Not connected yet: Cloudflare Realtime (camera Live).', agora: AGORA_NOT_CONNECTED, zoom: ZOOM_VIDEO_NOT_CONNECTED };
 /** Passes last 10 minutes at most; the player asks again while the session runs. */
 const PASS_TTL_SECONDS = 600;
 class PassError extends Error { constructor(message, status) { super(message); this.status = status; } }
@@ -279,6 +280,18 @@ function readLiveProvider(name, keys) {
         const request = liveInputRequest(config, saved.inputUid, 'DELETE');
         await fetch(request.url, request.init);
       },
+    };
+  }
+  if (name === 'cloudflare_realtime') {
+    if (!readRealtimeConfig(keys)) return null;
+    return {
+      name,
+      // Nothing secret here: every step of the video goes through POST /live/realtime, which checks who is asking.
+      // replay: the host's browser records only where there is somewhere to keep it (Cloudflare Stream).
+      async issuePass(ctx) {
+        return { credentials: { kind: 'realtime', sessionId: ctx.sessionId, role: ctx.role, replay: readStreamConfig(keys) !== null }, expiresAt: expiry(ctx.ttlSeconds) };
+      },
+      async finish() {},
     };
   }
   if (name === 'agora') {
@@ -316,7 +329,9 @@ function readLiveProvider(name, keys) {
  * Whether Live from the camera can really start now: switched on by the Super Admin, and the chosen provider has all its
  * keys on this Worker (the Other provider is a pasted link and needs none). Only yes or no ever leaves the server.
  */
-const cameraReady = (env, l) => l.camera_on === 1 && (l.camera_provider === 'other' || Boolean(readLiveProvider(l.camera_provider, keysOf(env))));
+const cameraReady = async (env, l) => l.camera_on === 1 && (l.camera_provider === 'other' || (Boolean(readLiveProvider(l.camera_provider, keysOf(env))) && (await providerOn(env, l.camera_provider))));
+/** Cloudflare Realtime also needs its module (realtime_video) switched on, as Meetings and calls do. */
+const providerOn = async (env, name) => name !== 'cloudflare_realtime' || realtimeModuleOn(env);
 
 /** livePass.ts meetingPass: the Video SDK, the meeting's host as host, everyone else as a participant. */
 async function meetingPass(keys, meetingId, role) {
@@ -404,7 +419,8 @@ async function callRealtime(r) {
 const liveOn = (env) => moduleOn(env, 'live');
 
 const SETTINGS_DEFAULTS = { camera_hosts: 'same_as_embedded', camera_provider: 'cloudflare_stream', camera_on: 0, monthly_minute_ceiling: 10000, warn_at_percent: 80,
-  replay_retention_days: null, meetings_on: 0, meeting_participant_cap: 10, meeting_provider: 'zoom', realtime_monthly_gb_cap: 800, realtime_warn_percent: 80, realtime_gb_per_stream_hour: 0.6 };
+  replay_retention_days: null, meetings_on: 0, meeting_participant_cap: 10, meeting_provider: 'zoom', realtime_monthly_gb_cap: 800, realtime_warn_percent: 80, realtime_gb_per_stream_hour: 0.6,
+  live_monthly_gb_cap: 400, live_viewer_limit: 100 };
 /** public.live_settings, its one row (the defaults if the row hasn't been copied over yet). */
 const settingsOf = async (env) => ({ ...SETTINGS_DEFAULTS, ...((await env.DB.prepare('select * from live_settings order by id desc limit 1').first()) ?? {}) });
 
@@ -542,6 +558,7 @@ async function endStaleSessions(env, v) {
     out.push(...lib.out);
   }
   await env.DB.batch(out);
+  for (const r of results) if (r.provider === 'cloudflare_realtime') await stopLiveStream(env, r.id);
   return results.length;
 }
 
@@ -604,7 +621,8 @@ async function liveAccessRoute({ env, actor, url }) {
     watch: v.signedIn && on && (await moduleAccessFor(env, v, 'live')) === 'full',
     goLive: space != null && (await canGoLive(env, v, space, 'embed', l)),
     goLiveCamera: space != null && (await canGoLive(env, v, space, 'camera', l)),
-    cameraConnected: cameraReady(env, l),
+    cameraConnected: await cameraReady(env, l),
+    cameraAtCap: l.camera_provider === 'cloudflare_realtime' && (await liveCapReached(env, l)),
     cameraProvider: l.camera_provider,
     cameraMinutesLeft: Math.max(l.monthly_minute_ceiling - (await cameraMinutesThisMonth(env)), 0),
   });
@@ -666,8 +684,9 @@ async function startSession({ env, actor, request }) {
   let kind; let provider; let url;
   if (mode === 'camera') {
     // Checked before anything is written: without a working provider nobody is shown as live and nobody is told (LIVE-003).
-    if (!cameraReady(env, l)) refuse('Live from the camera isn\'t connected yet. Go live with a stream or meeting link instead.');
+    if (!(await cameraReady(env, l))) refuse('Live from the camera isn\'t connected yet. Go live with a stream or meeting link instead.');
     if ((await cameraMinutesThisMonth(env)) >= l.monthly_minute_ceiling) refuse('This month\'s camera Live minutes are used up. Embedded Live still works.');
+    if (l.camera_provider === 'cloudflare_realtime' && (await liveCapReached(env, l))) refuse(LIVE_CAP_NOTE);
     [kind, provider, url] = ['camera', l.camera_provider, null];
   } else {
     let parsed;
@@ -734,6 +753,7 @@ async function endSession({ env, actor, params, request }) {
   const hasReplay = Boolean(linkAfter && (linkAfter.replay_url != null || (linkAfter.url != null && s.kind === 'embed' && RECORDING_KEPT.includes(s.provider))));
   out.push(auditStatement(env, v.id, 'live', `Ended a Live session: ${s.title}`, { kind: 'space', target: s.space_id, after: { session: s.id, replay: hasReplay, library: lib.id } }));
   await env.DB.batch(out);
+  if (s.provider === 'cloudflare_realtime') await stopLiveStream(env, s.id);
   return json(lib.id);
 }
 
@@ -787,6 +807,35 @@ async function moderateMessage({ env, actor, params, request }) {
 // Usage and settings (the Super Admin) ----------------------------------------------------------------------------------
 
 /** private.realtime_gb_this_month */
+const LIVE_CAP_NOTE = 'This month’s Live video is used up. Live from the camera can start again next month, and Live from a link still works.';
+/**
+ * This month's Realtime video: everything (calls, Meetings and Live) against the shared cap, and Live's part against its
+ * own limit, which can't be more than the shared one.
+ */
+async function realtimeTotals(env, l) {
+  const u = await env.DB.prepare('select * from realtime_usage where month = ?1').bind(monthKey()).first();
+  const gbOf = (minutes) => Math.round((Number(minutes ?? 0) * Number(l.realtime_gb_per_stream_hour) / 60) * 100) / 100;
+  const [gb, liveGb, cap] = [gbOf(u?.stream_minutes), gbOf(u?.live_stream_minutes), Number(l.realtime_monthly_gb_cap)];
+  const liveCap = Math.min(Number(l.live_monthly_gb_cap), cap);
+  const near = Number(l.realtime_warn_percent) / 100;
+  return { gb, liveGb, otherGb: Math.max(Math.round((gb - liveGb) * 100) / 100, 0), cap, liveCap, atCap: gb >= cap, liveAtCap: liveGb >= liveCap,
+    liveNearCap: liveGb >= liveCap * near, warned: Boolean(u?.warned_at), liveWarned: Boolean(u?.live_warned_at), counted: Boolean(u) };
+}
+const liveCapReached = async (env, l) => { const t = await realtimeTotals(env, l); return t.atCap || t.liveAtCap; };
+
+/** One notice a month to the Super Admin, and an audit line, when video (or Live's part of it) reaches the warning point. */
+async function capWarnStatements(env, l, t, live = false) {
+  const [gb, cap] = live ? [t.liveGb, t.liveCap] : [t.gb, t.cap];
+  if (!t.counted || (live ? t.liveWarned : t.warned) || gb < cap * l.realtime_warn_percent / 100) return [];
+  const admins = (await env.DB.prepare("select id from profiles where platform_role = 'super_admin' and deleted_at is null").all()).results;
+  return [
+    env.DB.prepare(`update realtime_usage set ${live ? 'live_warned_at' : 'warned_at'} = ?2 where month = ?1`).bind(monthKey(), nowIso()),
+    ...admins.flatMap((a) => notifyStatements(env, a.id, 'usage_alert', null, { link: '/admin', detail: left(`${live ? 'Live' : 'Video'} at ${Math.round(gb)} of ${Math.round(cap)} GB this month`, 40) })),
+    // Counted by the server (no signed-in person), so the line and the notices have no actor.
+    auditStatement(env, null, 'live', `${live ? 'Live from the camera' : 'Video calls'} reached ${l.realtime_warn_percent}% of this month's cap`,
+      { detail: `About ${Math.round(gb)} GB of ${Math.round(cap)} GB (an estimate; Cloudflare's bill is the final word).` }),
+  ];
+}
 async function realtimeGbThisMonth(env, l) {
   const u = await env.DB.prepare('select stream_minutes from realtime_usage where month = ?1').bind(monthKey()).first();
   return Math.round((Number(u?.stream_minutes ?? 0) * Number(l.realtime_gb_per_stream_hour) / 60) * 100) / 100;
@@ -802,17 +851,20 @@ const settingsJson = (l) => ({
   warn_at_percent: l.warn_at_percent, replay_retention_days: l.replay_retention_days ?? null, updated_at: l.updated_at ?? null,
   meetings_on: l.meetings_on === 1, meeting_participant_cap: l.meeting_participant_cap, meeting_provider: l.meeting_provider,
   realtime_monthly_gb_cap: Number(l.realtime_monthly_gb_cap), realtime_warn_percent: l.realtime_warn_percent, realtime_gb_per_stream_hour: Number(l.realtime_gb_per_stream_hour),
+  live_monthly_gb_cap: Number(l.live_monthly_gb_cap), live_viewer_limit: Number(l.live_viewer_limit),
 });
 
 async function usageOf(env) {
   const l = await settingsOf(env);
   const used = await cameraMinutesThisMonth(env);
-  const gb = await realtimeGbThisMonth(env, l);
+  const t = await realtimeTotals(env, l);
+  const gb = t.gb;
   return {
     settings: settingsJson(l), minutesThisMonth: used,
     nearLimit: used >= l.monthly_minute_ceiling * l.warn_at_percent / 100, atLimit: used >= l.monthly_minute_ceiling,
     realtimeGbThisMonth: gb, realtimeOn: await realtimeModuleOn(env),
     realtimeNearCap: gb >= l.realtime_monthly_gb_cap * l.realtime_warn_percent / 100, realtimeAtCap: gb >= l.realtime_monthly_gb_cap,
+    liveGbThisMonth: t.liveGb, otherGbThisMonth: t.otherGb, liveNearCap: t.liveNearCap, liveAtCap: t.liveAtCap,
   };
 }
 
@@ -847,16 +899,21 @@ async function saveSettingsRoute({ env, actor, request }) {
     // Never past the free 1,000 GB (code check M2): spending money on video needs Joey's yes first.
     realtime_monthly_gb_cap: Math.min(Math.max(Number(p.realtimeMonthlyGbCap ?? before.realtime_monthly_gb_cap), 0), 1000),
     realtime_warn_percent: pick('realtimeWarnPercent', 'realtime_warn_percent', intOf),
+    live_monthly_gb_cap: Number(p.liveMonthlyGbCap ?? before.live_monthly_gb_cap),
+    live_viewer_limit: pick('liveViewerLimit', 'live_viewer_limit', intOf),
   };
   // The table's checks (live_settings_*_check), which refused bad values on Supabase.
   const between = (x, a, b) => Number.isInteger(x) && x >= a && x <= b;
-  const ok = ['same_as_embedded', 'moderators', 'super_admin'].includes(next.camera_hosts) && ['cloudflare_stream', 'agora', 'zoom', 'other'].includes(next.camera_provider)
+  const ok = ['same_as_embedded', 'moderators', 'super_admin'].includes(next.camera_hosts) && [...CAMERA_PROVIDERS, 'other'].includes(next.camera_provider)
     && (next.camera_on === 0 || next.camera_on === 1) && (next.meetings_on === 0 || next.meetings_on === 1)
     && between(next.monthly_minute_ceiling, 0, 10000000) && between(next.warn_at_percent, 1, 100)
     && (next.replay_retention_days === null || between(next.replay_retention_days, 7, 3650)) && between(next.meeting_participant_cap, 2, 200)
-    && ['zoom', 'cloudflare_realtime'].includes(next.meeting_provider) && Number.isFinite(next.realtime_monthly_gb_cap) && between(next.realtime_warn_percent, 1, 100);
+    && ['zoom', 'cloudflare_realtime'].includes(next.meeting_provider) && Number.isFinite(next.realtime_monthly_gb_cap) && between(next.realtime_warn_percent, 1, 100)
+    && Number.isFinite(next.live_monthly_gb_cap) && next.live_monthly_gb_cap >= 0 && between(next.live_viewer_limit, 1, 500);
   if (!ok) refuse(SETTINGS_REFUSAL);
   next.realtime_monthly_gb_cap = Math.round(next.realtime_monthly_gb_cap * 10) / 10;
+  // Live's limit is a part of the shared cap, never more than it.
+  next.live_monthly_gb_cap = Math.min(Math.round(next.live_monthly_gb_cap * 10) / 10, next.realtime_monthly_gb_cap);
   const now = nowIso();
   const snapshot = (l) => ({ ...settingsJson(l), updated_at: undefined });
   const after = { ...before, ...next };
@@ -1313,7 +1370,7 @@ async function livePass({ env, actor, request }) {
     }
 
     const provider = readLiveProvider(session.provider, keys);
-    if (!provider) return say(503, { error: NOT_CONNECTED_BY_PROVIDER[session.provider], connected: false, provider: session.provider });
+    if (!provider || !(await providerOn(env, session.provider))) return say(503, { error: NOT_CONNECTED_BY_PROVIDER[session.provider], connected: false, provider: session.provider });
     const ctx = { sessionId, title: String(session.title), store, appOrigin: env.APP_ORIGIN ?? env.ALLOWED_ORIGINS };
     if (action === 'finish') {
       await provider.finish(ctx);
@@ -1450,6 +1507,7 @@ export const liveRoutes = [
   { method: 'GET', path: '/live/usage', module: 'live', allow: anyone, handler: liveUsageRoute },
   { method: 'POST', path: '/live/settings', module: 'live', allow: anyone, handler: h(saveSettingsRoute) },
   { method: 'POST', path: '/live/pass', module: 'live', allow: anyone, handler: livePass },
+  { method: 'POST', path: '/live/realtime', module: 'live', allow: anyone, handler: liveRealtime },
   { method: 'GET', path: '/live/spaces/:id/sessions', module: 'live', allow: anyone, handler: spaceSessionsRoute },
   { method: 'POST', path: '/live/sessions', module: 'live', allow: anyone, handler: h(startSession) },
   { method: 'GET', path: '/live/sessions/:id', module: 'live', allow: anyone, handler: sessionRoute },
@@ -1476,4 +1534,5 @@ export const liveRoutes = [
 export {
   ICE_SERVERS, REALTIME_NOT_CONNECTED, readRealtimeConfig, isSessionDescription, isTrackName, isMid, newSession, publishTracks, pullTracks, renegotiate,
   closeTracks, readSession, callRealtime, realtimeModuleOn, realtimeGbThisMonth, settingsOf, monthKey, keysOf,
+  livePassRole, realtimeTotals, capWarnStatements, LIVE_CAP_NOTE, bodyOf, parse,
 };

@@ -27,7 +27,7 @@ import type { WriteResult } from '../profile/schema';
 import type { Space, Viewer } from '../types';
 import type { MemberCard } from '../collab/types';
 import {
-  CALLS_OFF_NOTE, CAMERA_PROVIDERS, DEFAULT_LIVE_SETTINGS, LIVE_LIMITS, MEETING_CAP, PRIVATE_CALL_SPACE, liveSessionProblems, meetingProblems, otherLiveLink,
+  CALLS_OFF_NOTE, CAMERA_PROVIDERS, DEFAULT_LIVE_SETTINGS, LIVE_LIMITS, LIVE_VIEWERS_MAX, MEETING_CAP, PRIVATE_CALL_SPACE, liveSessionProblems, meetingProblems, otherLiveLink,
   type CallAccess, type CallKind, type LiveAccess, type LiveMessage, type LiveSession, type LiveSettings, type LiveUsage, type Meeting, type MeetingAccess,
   type NewLiveSession, type NewMeeting,
 } from './types';
@@ -132,7 +132,7 @@ export function liveAccess(claimed: Viewer, spaceId?: string): Promise<LiveAcces
   const space = spaceId ? spaceStore.byId(spaceId) : undefined;
   return delay({
     watch: canWatch(v), goLive: canGoLive(v, space), goLiveCamera: canGoLive(v, space, true),
-    cameraConnected: state.settings.cameraOn, cameraProvider: state.settings.cameraProvider, cameraMinutesLeft: Math.max(state.settings.monthlyMinuteCeiling - state.cameraMinutes, 0),
+    cameraConnected: state.settings.cameraOn, cameraAtCap: false, cameraProvider: state.settings.cameraProvider, cameraMinutesLeft: Math.max(state.settings.monthlyMinuteCeiling - state.cameraMinutes, 0),
   });
 }
 
@@ -298,6 +298,7 @@ export function liveUsage(claimed: Viewer): Promise<LiveUsage | null> {
     settings: state.settings, minutesThisMonth: state.cameraMinutes, nearLimit: state.cameraMinutes >= (c * state.settings.warnAtPercent) / 100, atLimit: state.cameraMinutes >= c,
     // The preview sends no video, so Realtime's estimate stays at 0.
     realtimeGbThisMonth: 0, realtimeOn: adminStore.isModuleOn('realtime_video'), realtimeNearCap: false, realtimeAtCap: false,
+    liveGbThisMonth: 0, otherGbThisMonth: 0, liveNearCap: false, liveAtCap: false,
   });
 }
 
@@ -305,7 +306,7 @@ export function saveLiveSettings(claimed: Viewer, patch: Partial<LiveSettings>):
   const v = trusted(claimed);
   if (!isSuperAdmin(v)) return fail('Only the Super Admin changes Live settings.');
   const next = { ...state.settings, ...patch };
-  if (!CAMERA_PROVIDERS.includes(next.cameraProvider)) return fail('Choose Cloudflare Stream Live, Agora, Zoom or Other.');
+  if (!CAMERA_PROVIDERS.includes(next.cameraProvider)) return fail('Choose Cloudflare Stream Live, Cloudflare Realtime, Agora, Zoom or Other.');
   if (!Number.isInteger(next.meetingParticipantCap) || next.meetingParticipantCap < MEETING_CAP.min || next.meetingParticipantCap > MEETING_CAP.max) return fail('A meeting holds 2 to 200 people.');
   if (!Number.isInteger(next.monthlyMinuteCeiling) || next.monthlyMinuteCeiling < 0 || next.monthlyMinuteCeiling > 10_000_000) return fail('The monthly ceiling must be a whole number of minutes.');
   if (!Number.isInteger(next.warnAtPercent) || next.warnAtPercent < 1 || next.warnAtPercent > 100) return fail('Warn at a percentage from 1 to 100.');
@@ -313,6 +314,10 @@ export function saveLiveSettings(claimed: Viewer, patch: Partial<LiveSettings>):
   if (next.meetingProvider !== 'zoom' && next.meetingProvider !== 'cloudflare_realtime') return fail('Choose Zoom or Cloudflare Realtime for meetings.');
   if (!Number.isFinite(next.realtimeMonthlyGbCap) || next.realtimeMonthlyGbCap < 0 || next.realtimeMonthlyGbCap > 1_000) return fail('The monthly video cap is 0 to 1,000 GB, the free amount.');
   if (!Number.isInteger(next.realtimeWarnPercent) || next.realtimeWarnPercent < 1 || next.realtimeWarnPercent > 100) return fail('Warn at a percentage from 1 to 100.');
+  if (!Number.isFinite(next.liveMonthlyGbCap) || next.liveMonthlyGbCap < 0) return fail('Live’s monthly limit is 0 GB or more.');
+  if (!Number.isInteger(next.liveViewerLimit) || next.liveViewerLimit < 1 || next.liveViewerLimit > LIVE_VIEWERS_MAX) return fail('A Live session holds 1 to 500 people watching.');
+  // Live's limit is a part of the shared cap, never more than it.
+  next.liveMonthlyGbCap = Math.min(next.liveMonthlyGbCap, next.realtimeMonthlyGbCap);
   set({ settings: next });
   return liveUsage(v).then((u) => ({ ok: true as const, value: u! }));
 }
