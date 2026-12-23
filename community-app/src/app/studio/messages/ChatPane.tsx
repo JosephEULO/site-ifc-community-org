@@ -20,6 +20,7 @@ import { RichText } from '@/features/richtext/RichText';
 import { CallButtons } from './CallButtons';
 import { StudioIcon } from './icons';
 import { fmtDateTime, fmtTime, Trans, useT } from '@/core/i18n';
+import { MessageClip } from '@/features/messenger/MessageClip';
 import { TranslatedRichText } from '@/features/languages/Translated';
 
 /** "10:24 AM" today, "Nov 12, 10:24 AM" before that. */
@@ -170,11 +171,11 @@ function Bubble({ message: m, mine, them, profile, onReport, onDelete }: { messa
     <li className={clsx('flex items-end gap-2.5', mine && 'flex-row-reverse')}>
       {mine ? viewer.member && <Avatar member={viewer.member} size="sm" /> : <Avatar member={them} to={profile} size="sm" />}
       <div className={clsx('flex max-w-[78%] flex-col gap-1', mine ? 'items-end' : 'items-start')}>
-        <div className={clsx('rounded-2xl px-4 py-2.5 text-sm', mine ? 'rounded-br-md bg-tungsten text-ink [&_.mention]:text-ink [&_strong]:text-ink [&_a]:text-ink [&_a]:underline' : 'rounded-bl-md border border-line bg-surface-2 text-text')}>
+        {m.clip ? <MessageClip clip={m.clip} from={mine ? t('Chat.you') : them.displayName} /> : <div className={clsx('rounded-2xl px-4 py-2.5 text-sm', mine ? 'rounded-br-md bg-tungsten text-ink [&_.mention]:text-ink [&_strong]:text-ink [&_a]:text-ink [&_a]:underline' : 'rounded-bl-md border border-line bg-surface-2 text-text')}>
           <span className="sr-only">{mine ? t('Chat.you') : them.displayName}: </span>
           {mine ? <RichText text={m.body} size="sm" embeds={false} /> : <TranslatedRichText kind="message" id={m.id} text={m.body} size="sm" embeds={false} />}
           {meeting && <Link to={`/meetings/${meeting}`} className={clsx('mt-2 inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-semibold', mine ? 'bg-ink text-tungsten' : 'bg-tungsten text-ink')}><StudioIcon name="video" className="size-4" />{t('Chat.joinCall')}</Link>}
-        </div>
+        </div>}
         <span className="flex gap-2 text-[11px] text-muted">
           <time dateTime={m.createdAt}>{stamp(m.createdAt)}</time>
           {!mine && <button type="button" onClick={onReport} className="hover:text-tungsten">{t('Chat.report')}<span className="sr-only">{t('Chat.thisMessage')}</span></button>}

@@ -751,6 +751,14 @@
       "label": "Avisos de llamadas",
       "description": "Envía un aviso al teléfono o al navegador (\"X te está llamando\") cuando llaman a un miembro que no tiene la app abierta, y \"Llamada perdida de X\" si nadie responde. Solo a quienes activaron los avisos en el teléfono y el navegador, que pueden desactivar los avisos de llamadas en Configuración. Muestra el nombre de quien llama y nada más. Necesita las burbujas de chat y llamadas, y los avisos en el teléfono y el navegador con las claves de OneSignal. Empieza desactivado."
     },
+    "messenger_call_messages": {
+      "label": "Dejar un mensaje después de una llamada",
+      "description": "Después de una llamada individual que nadie contesta, que se rechaza o que encuentra ocupada a la otra persona, quien llama puede dejar un mensaje de voz o de video de hasta 60 segundos: grabar, escucharlo, grabarlo de nuevo, enviarlo o descartarlo. Llega a su conversación como cualquier mensaje, con un reproductor, y solo ellos dos pueden reproducirlo. Las llamadas en sí nunca se graban. Necesita las burbujas de chat y llamadas activadas, y el Worker de medios de esta versión. Empieza desactivado."
+    },
+    "messenger_screen_share": {
+      "label": "Compartir pantalla en las llamadas",
+      "description": "Un botón Compartir pantalla en las videollamadas y en las Reuniones con Cloudflare Realtime. Una persona a la vez; las demás ven la pantalla completa, con un botón para verla en pantalla completa. Solo se puede compartir desde una computadora; en teléfonos y tabletas se puede ver. No se envía el sonido de la computadora y nada se graba. Una pantalla compartida cuenta para el límite mensual de video como una cámara. En las llamadas necesita las burbujas de chat y llamadas activadas. Empieza desactivado."
+    },
     "chat_photos": {
       "label": "Enviar fotos en mensajes",
       "description": "Un botón de foto en las ventanas de chat acoplado en computadora. Los miembros envían imágenes (solo imágenes, hasta 10 MB), guardadas en privado para que solo las dos personas de la conversación las vean. Requiere el chat acoplado en computadora y la actualización de base de datos de fotos en el chat. Empieza apagado."

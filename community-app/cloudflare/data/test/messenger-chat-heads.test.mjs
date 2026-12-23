@@ -128,7 +128,7 @@ test('on: a voice call rings the other member, who accepts; both read it; a thir
   const yes = await post(ben, `/calls/${call.id}/answer`, { accept: true });
   assert.equal(yes.body.call.status, 'accepted');
   assert.equal((await get(ana, `/calls/${call.id}`)).body.call.status, 'accepted', 'the caller sees it was answered');
-  assert.equal((await post(cal, '/calls', { to: ben.id, kind: 'video' })).body.busy, true, 'one call at a time: busy');
+  assert.equal((await post(cal, '/calls', { to: ben.id, kind: 'video' })).body.code, 'busy', 'one call at a time: busy');
   assert.equal((await post(ana, '/calls', { to: cal.id, kind: 'video' })).status, 409, 'the caller is on a call too');
 
   // Media: the same steps as Meetings, only between the two of them.

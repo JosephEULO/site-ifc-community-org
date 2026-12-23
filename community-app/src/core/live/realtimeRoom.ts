@@ -18,9 +18,16 @@ export interface RoomDeps {
   /** Whether the microphone and the camera are on when sharing starts; on unless said otherwise. */
   mic?: boolean;
   camera?: boolean;
+  /** Asks which screen or window to share; the browser's own chooser unless said otherwise. */
+  getScreen?: () => Promise<MediaStream>;
 }
 
+/** The screen being shared in the call: by whom, and its picture once it has arrived (never for your own). */
+export interface RoomScreen { id: string; profileId: string; name: string; mine: boolean; stream: MediaStream | null }
+
 export interface RoomEvents {
+  /** Someone started or stopped sharing their screen (MSG-005), or its picture arrived. */
+  onScreen?(screen: RoomScreen | null): void;
   /** Everyone else's video and sound, by member, whenever it changes, with each member's name for their tile. */
   onPeers(streams: Map<string, MediaStream>, names: Map<string, string>): void;
   /** The call can't go on: the reason in plain words, and whether it has ended for this member (not only its media). */
@@ -30,7 +37,19 @@ export interface RoomEvents {
 type TrackName = 'audio' | 'video';
 interface Peer { profileId: string; name?: string; tracks: TrackName[] }
 
+interface ScreenNews { id: string; profileId: string; name: string }
+
 const GATHER_MS = 2500;
+
+/** Whether this browser can share a screen. Phones and tablets can't, even where the function is there. */
+export function canShareScreen(): boolean {
+  if (typeof navigator === 'undefined' || typeof navigator.mediaDevices?.getDisplayMedia !== 'function') return false;
+  const mobile = (navigator as { userAgentData?: { mobile?: boolean } }).userAgentData?.mobile;
+  return !mobile && !/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+}
+/** Sharp enough to read, and never more than the monthly count assumes for one video (about 0.6 GB an hour). */
+const SCREEN_LIMITS: RTCRtpEncodingParameters = { maxBitrate: 1_300_000, maxFramerate: 15 };
+const chooseScreen = () => navigator.mediaDevices.getDisplayMedia({ video: { width: { max: 1920 }, height: { max: 1080 }, frameRate: { max: 15 } }, audio: false });
 
 /** Waits until the connection has its network addresses (or a short time has passed), as Cloudflare's examples do. */
 export function gathered(pc: RTCPeerConnection, ms = GATHER_MS): Promise<void> {
@@ -55,9 +74,16 @@ export class RealtimeRoom {
   private micOn: boolean;
   private cameraOn: boolean;
   private timer: ReturnType<typeof setInterval> | null = null;
-  /** Which member each incoming transceiver belongs to. */
-  private midOwner = new Map<string, string>();
-  /** Tracks asked for, "profileId/trackName". */
+  /** What each incoming transceiver carries: "profileId/audio", "profileId/video" or "profileId/screen:shareId". */
+  private midKey = new Map<string, string>();
+  private midTrack = new Map<string, MediaStreamTrack>();
+  /** My own shared screen: on its own connection, so it can't disturb the camera and microphone. */
+  private myScreen: { id: string; pc: RTCPeerConnection; stream: MediaStream } | null = null;
+  private startingScreen = false;
+  /** Someone else's shared screen, as the last heartbeat said. */
+  private theirScreen: ScreenNews | null = null;
+  private screenStream: MediaStream | null = null;
+  /** Tracks asked for, by the same keys. */
   private pulled = new Set<string>();
   private streams = new Map<string, MediaStream>();
   /** Each member's name, from the heartbeat. */
@@ -65,6 +91,7 @@ export class RealtimeRoom {
   /** Incoming changes run one at a time: one negotiation per connection. */
   private queue: Promise<unknown> = Promise.resolve();
   private stopped = false;
+  private iceServers: RTCIceServer[] = [];
   private readonly createPeer: (c: RTCConfiguration) => RTCPeerConnection;
   private readonly getMedia: (c: MediaStreamConstraints) => Promise<MediaStream>;
 
@@ -83,7 +110,7 @@ export class RealtimeRoom {
   async join(): Promise<void> {
     const r = await this.send('join');
     if (r.status !== 200) throw new Error(errorOf(r, 'The call can’t be joined right now.'));
-    const iceServers = Array.isArray(r.body.iceServers) ? (r.body.iceServers as RTCIceServer[]) : [{ urls: 'stun:stun.cloudflare.com:3478' }];
+    const iceServers = this.iceServers = Array.isArray(r.body.iceServers) ? (r.body.iceServers as RTCIceServer[]) : [{ urls: 'stun:stun.cloudflare.com:3478' }];
     this.pub = this.createPeer({ iceServers, bundlePolicy: 'max-bundle' });
     this.rec = this.createPeer({ iceServers, bundlePolicy: 'max-bundle' });
     this.rec.addEventListener('track', (e: RTCTrackEvent) => this.onTrack(e));
@@ -146,10 +173,79 @@ export class RealtimeRoom {
   localStream(): MediaStream | null { return this.local; }
 
   /** Video feeds this browser receives (the server keeps its own count for the cap). */
-  receivedStreams(): number { return [...this.pulled].filter((k) => k.endsWith('/video')).length; }
+  receivedStreams(): number { return [...this.pulled].filter((k) => k.endsWith('/video') || k.includes('/screen:')).length; }
+
+  /**
+   * Shares a screen the member chooses. False when they closed the browser's chooser without choosing. It ends with
+   * stopScreen, with the browser's own Stop, or when the server says the place is no longer theirs.
+   */
+  async shareScreen(): Promise<boolean> {
+    if (this.myScreen || this.startingScreen || this.stopped) return Boolean(this.myScreen);
+    this.startingScreen = true;
+    let stream: MediaStream | null = null;
+    let pc: RTCPeerConnection | null = null;
+    let claimed = false;
+    try {
+      try { stream = await (this.deps.getScreen ?? chooseScreen)(); } catch (e) {
+        if (e instanceof Error && (e.name === 'NotAllowedError' || e.name === 'AbortError')) return false;
+        throw e;
+      }
+      const track = stream.getVideoTracks()[0];
+      if (!track) throw new Error('No screen was chosen.');
+      if (this.stopped) throw new Error('The call has ended.');
+      // Text stays sharp rather than smooth.
+      track.contentHint = 'detail';
+      let ended = false;
+      track.addEventListener('ended', () => { ended = true; void this.stopScreen(); });
+      pc = this.createPeer({ iceServers: this.iceServers, bundlePolicy: 'max-bundle' });
+      const tr = pc.addTransceiver(track, { direction: 'sendonly', sendEncodings: [SCREEN_LIMITS] });
+      await pc.setLocalDescription(await pc.createOffer());
+      await gathered(pc);
+      const r = await this.send('screen-start', { offer: pc.localDescription, mid: tr.mid });
+      if (r.status !== 200 || !r.body.sessionDescription) throw Object.assign(new Error(errorOf(r, 'Your screen couldn’t be shared. Try again.')), { busy: r.body.code === 'busy' });
+      claimed = true;
+      await pc.setRemoteDescription(r.body.sessionDescription as RTCSessionDescriptionInit);
+      // Stopped, or left, while it was connecting.
+      if (ended || this.stopped) throw Object.assign(new Error('Screen sharing has stopped.'), { ended: true });
+      const mine = { id: String(r.body.shareId), pc, stream };
+      pc.addEventListener('connectionstatechange', () => { if (mine.pc.connectionState === 'failed' && this.myScreen === mine) void this.stopScreen(); });
+      this.myScreen = mine;
+      this.emitScreen();
+      return true;
+    } catch (e) {
+      stream?.getTracks().forEach((t) => t.stop());
+      pc?.close();
+      if (claimed) await this.send('screen-stop').catch(() => null);
+      if (e instanceof Error && 'ended' in e) return false;
+      throw e;
+    } finally {
+      this.startingScreen = false;
+    }
+  }
+
+  /** Stops sharing my screen, here first and then for everyone. */
+  async stopScreen(): Promise<void> {
+    if (!this.myScreen) return;
+    this.dropMyScreen();
+    this.emitScreen();
+    await this.send('screen-stop').catch(() => null);
+  }
+
+  private dropMyScreen() {
+    this.myScreen?.stream.getTracks().forEach((t) => t.stop());
+    this.myScreen?.pc.close();
+    this.myScreen = null;
+  }
+
+  private emitScreen() {
+    const theirs = this.theirScreen;
+    this.events.onScreen?.(this.myScreen ? { id: this.myScreen.id, profileId: '', name: '', mine: true, stream: null }
+      : theirs ? { ...theirs, mine: false, stream: this.screenStream } : null);
+  }
 
   private async beat(): Promise<void> {
     if (this.stopped) return;
+    const sharing = this.myScreen;
     const r = await this.send('heartbeat', this.deps.state?.() ?? {}).catch(() => null);
     if (!r) return;
     if (r.status !== 200) {
@@ -164,6 +260,12 @@ export class RealtimeRoom {
       if (this.names.get(p.profileId) !== name) { this.names.set(p.profileId, name); renamed = true; }
     }
     if (renamed && this.streams.size) this.emit();
+    const screen = (r.body.screen ?? null) as ScreenNews | null;
+    // The place is no longer mine (the switch went off, or this browser was away too long): stop showing my screen.
+    if (sharing && this.myScreen === sharing && screen?.id !== sharing.id) { this.dropMyScreen(); this.emitScreen(); }
+    // My own, told back to me (also from another tab), is nothing to receive: the server never connects it.
+    const theirs = screen && screen.id !== sharing?.id && screen.id !== this.myScreen?.id ? screen : null;
+    if (theirs?.id !== this.theirScreen?.id) { this.theirScreen = theirs; this.screenStream = null; if (!this.myScreen) this.emitScreen(); }
     await this.reconcile(peers);
   }
 
@@ -171,27 +273,35 @@ export class RealtimeRoom {
   private reconcile(peers: Peer[]) {
     return this.enqueue(async () => {
       const want = new Set(peers.flatMap((p) => p.tracks.map((t) => `${p.profileId}/${t}`)));
+      if (this.theirScreen) want.add(`${this.theirScreen.profileId}/screen:${this.theirScreen.id}`);
       const gone = [...this.pulled].filter((k) => !want.has(k));
       if (gone.length) {
-        const goneOwners = new Set(gone.map((k) => k.split('/')[0] ?? ''));
-        const mids = [...this.midOwner].filter(([, owner]) => goneOwners.has(owner)).map(([mid]) => mid);
+        const mids = [...this.midKey].filter(([, key]) => gone.includes(key)).map(([mid]) => mid);
         gone.forEach((k) => this.pulled.delete(k));
-        mids.forEach((m) => this.midOwner.delete(m));
-        goneOwners.forEach((o) => { if (![...this.pulled].some((k) => k.startsWith(`${o}/`))) { this.streams.delete(o); this.names.delete(o); } });
+        for (const m of mids) {
+          const owner = (this.midKey.get(m) ?? '').split('/')[0] ?? '';
+          const track = this.midTrack.get(m);
+          if (track) this.streams.get(owner)?.removeTrack?.(track);
+          this.midKey.delete(m); this.midTrack.delete(m);
+        }
+        for (const o of new Set(gone.map((k) => k.split('/')[0] ?? ''))) {
+          if (![...this.pulled].some((k) => k.startsWith(`${o}/`) && !k.includes('/screen:'))) { this.streams.delete(o); this.names.delete(o); }
+        }
         if (mids.length) await this.send('close', { mids });
         this.emit();
       }
-      const fresh = [...want].filter((k) => !this.pulled.has(k)).map((k) => { const [profileId = '', trackName = ''] = k.split('/'); return { profileId, trackName }; });
+      const fresh = [...want].filter((k) => !this.pulled.has(k)).map((k) => { const [profileId = '', name = ''] = k.split('/'); return { profileId, trackName: name.split(':')[0] ?? '', key: k }; });
       if (fresh.length) await this.pull(fresh);
     });
   }
 
-  private async pull(tracks: { profileId: string; trackName: string }[]) {
+  private async pull(tracks: { profileId: string; trackName: string; key: string }[]) {
     if (!this.rec) return;
-    const r = await this.send('pull', { tracks });
+    const r = await this.send('pull', { tracks: tracks.map(({ profileId, trackName }) => ({ profileId, trackName })) });
     if (r.status !== 200) return;
     for (const t of (Array.isArray(r.body.tracks) ? r.body.tracks : []) as { mid?: string; trackName?: string; profileId?: string | null; error?: string }[]) {
-      if (t.mid && t.profileId && !t.error) { this.midOwner.set(t.mid, t.profileId); this.pulled.add(`${t.profileId}/${t.trackName}`); }
+      const key = tracks.find((x) => x.profileId === t.profileId && x.trackName === t.trackName)?.key;
+      if (t.mid && key && !t.error) { this.midKey.set(t.mid, key); this.pulled.add(key); }
     }
     if (r.body.requiresImmediateRenegotiation === true && r.body.sessionDescription) {
       await this.rec.setRemoteDescription(r.body.sessionDescription as RTCSessionDescriptionInit);
@@ -203,8 +313,16 @@ export class RealtimeRoom {
   }
 
   private onTrack(e: RTCTrackEvent) {
-    const owner = e.transceiver.mid ? this.midOwner.get(e.transceiver.mid) : undefined;
-    if (!owner) return;
+    const mid = e.transceiver.mid;
+    const [owner, name] = (mid ? this.midKey.get(mid) ?? '' : '').split('/');
+    if (!mid || !owner) return;
+    if (name?.startsWith('screen:')) {
+      if (name !== `screen:${this.theirScreen?.id}`) return;
+      this.screenStream = new MediaStream([e.track]);
+      if (!this.myScreen) this.emitScreen();
+      return;
+    }
+    this.midTrack.set(mid, e.track);
     const stream = this.streams.get(owner) ?? new MediaStream();
     stream.addTrack(e.track);
     this.streams.set(owner, stream);
@@ -230,6 +348,10 @@ export class RealtimeRoom {
     this.stopped = true;
     if (this.timer) clearInterval(this.timer);
     this.local?.getTracks().forEach((t) => t.stop());
+    this.dropMyScreen();
+    this.theirScreen = null;
+    this.screenStream = null;
+    this.events.onScreen?.(null);
     this.pub?.close();
     this.rec?.close();
     this.streams.clear();

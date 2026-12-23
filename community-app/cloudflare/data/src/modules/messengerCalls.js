@@ -22,6 +22,9 @@
 // and only they can read it. A one-to-one call has no rows there, answers exactly as before, and works while the tables
 // don't exist yet. A group ends when fewer than two people are left and nobody is being rung. Every reason a member can't
 // be added (a block with anyone in the call, who-can-message, an AI account, another call, rung too often) reads the same.
+//
+// Sharing a screen in a video call (MSG-005, switch messenger_screen_share, migration 0089): the actions screen-start and
+// screen-stop of POST /calls/realtime, and `screen` in the heartbeat's answer. See screenShare.js.
 import { anyone } from '../policies.js';
 import { json, nowIso } from '../http.js';
 import { gateOpen } from '../modules.js';
@@ -33,6 +36,7 @@ import {
   ICE_SERVERS, REALTIME_NOT_CONNECTED, readRealtimeConfig, isSessionDescription, isTrackName, isMid, newSession, publishTracks, pullTracks,
   renegotiate, closeTracks, readSession, callRealtime, realtimeModuleOn, realtimeGbThisMonth, settingsOf, monthKey, keysOf,
 } from './live.js';
+import { isPicture, screenNews, startScreen, stopScreen, wantedScreen } from './screenShare.js';
 
 export const MODULE = 'messenger_chat_heads';
 export const GROUP_MODULE = 'messenger_group_calls';
@@ -249,7 +253,7 @@ async function startCall({ env, actor, request, later }) {
   if (rt.atCap) return refuse('This month’s video allowance is used up, so calls can start again next month.', 403, { atCap: true });
   await tidy(env, [me, to]);
   if (await liveCallOf(env, me)) return refuse('You’re already on a call.', 409);
-  if (await liveCallOf(env, to)) return refuse('They’re on another call. Try again in a little while.', 409, { busy: true });
+  if (await liveCallOf(env, to)) return refuse('They’re on another call. Try again in a little while.', 409, { busy: true, code: 'busy' });
   const id = crypto.randomUUID();
   const now = nowIso();
   await env.DB.prepare("insert into messenger_calls (id, caller_id, callee_id, kind, status, created_at) values (?1, ?2, ?3, ?4, 'ringing', ?5)")
@@ -516,6 +520,7 @@ async function realtime({ env, actor, request }) {
   const action = String(body.action ?? '');
   if (action === 'leave') {
     await settle(env, row.id, group ? me : null);
+    await stopScreen(env, 'call', row.id, me);
     if (group) await disconnect(env, row.id, me);
     await env.DB.prepare('delete from messenger_call_rtc where call_id = ?1 and profile_id = ?2').bind(row.id, me).run();
     return say(200, { ok: true });
@@ -536,6 +541,8 @@ async function realtime({ env, actor, request }) {
     const rec = await callRealtime(newSession(config));
     if (!pub.ok || !rec.ok || !pub.sessionId || !rec.sessionId) return refuse(pub.error ?? rec.error ?? 'The video service didn’t answer as expected. Try again.', 502);
     await settle(env, row.id);
+    // Connecting again: whatever this member's browser was sharing before is gone.
+    await stopScreen(env, 'call', row.id, me);
     const now = nowIso();
     await env.DB.prepare(`insert into messenger_call_rtc (call_id, profile_id, publish_session, receive_session, tracks, receiving_video, last_usage_at, last_beat_at)
       values (?1, ?2, ?3, ?4, '[]', '[]', ?5, ?5) on conflict (call_id, profile_id) do update set publish_session = excluded.publish_session,
@@ -563,17 +570,30 @@ async function realtime({ env, actor, request }) {
     return say(200, { sessionDescription: answer.sessionDescription });
   }
 
+  if (action === 'screen-start') {
+    if (rt.atCap) return refuse('This month’s video allowance is used up, so the call has stopped.', 403, { atCap: true, ended: true });
+    if (row.kind !== 'video') return refuse('A screen can be shared in video calls only.');
+    const r = await startScreen(env, { kind: 'call', id: row.id, me, config, body });
+    return say(r.status, r.body);
+  }
+
+  if (action === 'screen-stop') {
+    await stopScreen(env, 'call', row.id, me);
+    return say(200, { ok: true });
+  }
+
   if (action === 'pull' && group) {
     const peers = new Map((await groupPeers(env, row.id, me)).map((p) => [p.profileId, p]));
     // Only people in this call, and only tracks they are publishing now. The browser asks again for any beyond the first 60.
     const remote = (Array.isArray(body.tracks) ? body.tracks : [])
       .filter((t) => typeof t?.profileId === 'string' && isTrackName(t.trackName) && peers.get(t.profileId)?.tracks.includes(t.trackName))
-      .slice(0, 60).map((t) => ({ profileId: t.profileId, sessionId: peers.get(t.profileId).sessionId, trackName: t.trackName }));
+      .slice(0, 60).map((t) => ({ profileId: t.profileId, sessionId: peers.get(t.profileId).sessionId, trackName: t.trackName }))
+      .concat(await wantedScreen(env, 'call', row.id, me, body.tracks));
     if (!remote.length) return say(200, { tracks: [] });
     const answer = await callRealtime(pullTracks(config, mineRow.receive_session, remote));
     if (!answer.ok) return refuse(answer.error ?? 'Their video couldn’t be connected. Try again.', 502);
     const whose = new Map(remote.map((r) => [`${r.sessionId}/${r.trackName}`, r.profileId]));
-    const video = (answer.tracks ?? []).filter((t) => !t.error && isMid(t.mid) && t.trackName === 'video').map((t) => t.mid);
+    const video = (answer.tracks ?? []).filter((t) => !t.error && isMid(t.mid) && isPicture(t.trackName)).map((t) => t.mid);
     await settle(env, row.id, me);
     await env.DB.prepare('update messenger_call_rtc set receiving_video = ?3 where call_id = ?1 and profile_id = ?2').bind(row.id, me, JSON.stringify([...new Set([...parse(mineRow.receiving_video), ...video])])).run();
     return say(200, {
@@ -587,12 +607,13 @@ async function realtime({ env, actor, request }) {
     const wanted = Array.isArray(body.tracks) ? body.tracks : [];
     // Only the other person of this call, and only tracks they are publishing now.
     const remote = wanted.filter((t) => t?.profileId === other && isTrackName(t.trackName) && peer?.tracks.includes(t.trackName))
-      .slice(0, 2).map((t) => ({ profileId: other, sessionId: peer.sessionId, trackName: t.trackName }));
+      .slice(0, 2).map((t) => ({ profileId: other, sessionId: peer.sessionId, trackName: t.trackName }))
+      .concat(await wantedScreen(env, 'call', row.id, me, body.tracks));
     if (!remote.length) return say(200, { tracks: [] });
     const answer = await callRealtime(pullTracks(config, mineRow.receive_session, remote));
     if (!answer.ok) return refuse(answer.error ?? 'Their video couldn’t be connected. Try again.', 502);
     const connected = (answer.tracks ?? []).filter((t) => !t.error && isMid(t.mid));
-    const video = [...new Set([...parse(mineRow.receiving_video), ...connected.filter((t) => t.trackName === 'video').map((t) => t.mid)])];
+    const video = [...new Set([...parse(mineRow.receiving_video), ...connected.filter((t) => isPicture(t.trackName)).map((t) => t.mid)])];
     await settle(env, row.id);
     await env.DB.prepare('update messenger_call_rtc set receiving_video = ?3 where call_id = ?1 and profile_id = ?2').bind(row.id, me, JSON.stringify(video)).run();
     return say(200, {
@@ -628,7 +649,7 @@ async function realtime({ env, actor, request }) {
     ]);
     await closeQuiet(env, row.id);
     const peers = (await groupPeers(env, row.id, me)).map((p) => ({ profileId: p.profileId, name: p.name, tracks: p.tracks, muted: p.muted, cameraOff: p.cameraOff }));
-    return say(200, { peers, atCap: Boolean((await realtimeReady(env)).atCap) });
+    return say(200, { peers, atCap: Boolean((await realtimeReady(env)).atCap), ...(await screenNews(env, 'call', row.id)) });
   }
 
   if (action === 'heartbeat') {
@@ -637,7 +658,7 @@ async function realtime({ env, actor, request }) {
     const peer = await otherRow();
     const peers = peer && peer.tracks.length ? [{ profileId: other, name: (await nameOf(env, other)).slice(0, 80), tracks: peer.tracks }] : [];
     const after = await realtimeReady(env);
-    return say(200, { peers, atCap: Boolean(after.atCap) });
+    return say(200, { peers, atCap: Boolean(after.atCap), ...(await screenNews(env, 'call', row.id)) });
   }
 
   return refuse('Choose join, publish, pull, renegotiate, close, heartbeat or leave.');

@@ -252,5 +252,17 @@
     "unmute": "Réactiver le micro",
     "inCall_one": "{{count}} dans l’appel",
     "inCall_other": "{{count}} dans l’appel"
+  },
+  "Screen": {
+    "share": "Partager l’écran",
+    "stop": "Arrêter le partage",
+    "mine": "Vous partagez votre écran",
+    "theirs": "{{name}} partage son écran",
+    "picture": "Écran de {{name}}",
+    "full": "Plein écran",
+    "exitFull": "Quitter le plein écran",
+    "busy": "{{name}} partage déjà son écran.",
+    "failed": "Votre écran n’a pas pu être partagé. Réessayez.",
+    "ended": "Le partage d’écran est terminé."
   }
 }

@@ -751,6 +751,14 @@
       "label": "Notifications d’appel",
       "description": "Envoie une notification au téléphone ou au navigateur (« X vous appelle ») quand un membre est appelé sans avoir l’application ouverte, puis « Appel manqué de X » si personne ne répond. Seulement aux membres qui ont activé les notifications du téléphone et du navigateur ; ils peuvent couper celles des appels dans les Réglages. Elle montre le nom de la personne qui appelle et rien d’autre. Nécessite les bulles de discussion et appels, et les notifications du téléphone et du navigateur avec les clés OneSignal. Désactivé au départ."
     },
+    "messenger_call_messages": {
+      "label": "Laisser un message après un appel",
+      "description": "Après un appel à deux manqué, refusé ou quand l’autre membre est occupé, l’appelant peut laisser un message vocal ou vidéo de 60 secondes au plus : enregistrer, réécouter, recommencer, envoyer ou supprimer. Il arrive dans leur conversation comme tout message, avec un lecteur, et eux seuls peuvent le lire. Les appels eux-mêmes ne sont jamais enregistrés. Nécessite les bulles de chat et appels, et le Worker média de cette version. Désactivé au départ."
+    },
+    "messenger_screen_share": {
+      "label": "Partage d’écran dans les appels",
+      "description": "Un bouton Partager l’écran dans les appels vidéo et dans les Réunions sur Cloudflare Realtime. Une personne à la fois ; les autres voient tout l’écran, avec un bouton plein écran. Le partage se fait depuis un ordinateur ; les téléphones et tablettes peuvent regarder. Le son de l’ordinateur n’est pas envoyé et rien n’est enregistré. Un écran partagé compte dans la limite vidéo mensuelle comme une caméra. Dans les appels, nécessite les bulles de chat et appels. Désactivé au départ."
+    },
     "chat_photos": {
       "label": "Envoyer des photos dans les messages",
       "description": "Un bouton photo dans les fenêtres de chat ancré sur ordinateur. Les membres envoient des images (images seulement, jusqu’à 10 Mo), gardées en privé pour que seules les deux personnes de la conversation les voient. Nécessite le chat ancré sur ordinateur et la mise à jour de la base de données des photos du chat. Désactivé au départ."

@@ -1,9 +1,11 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
+import type { RoomScreen } from '@/core/live/realtimeRoom';
 import { endMeeting, RealtimeRoom, realtimeCall, type Meeting } from '@/core/live';
 import { useViewer } from '@/core/auth/useViewer';
 import { t as tr, useT } from '@/core/i18n';
 import { Button } from '@/design-system';
+import { canOfferScreen, SharedScreen, SharingNotice } from './SharedScreen';
 import { Errors } from '@/features/admin/AdminDialog';
 import { useAdminMutation } from '@/features/admin/useAdminMutation';
 import { DarkFrame } from './DarkFrame';
@@ -25,7 +27,8 @@ type Phase = 'out' | 'joining' | 'in' | 'left';
 /**
  * A meeting on Cloudflare Realtime (Admin, Live picks the provider; the module is in Admin, Modules). You join seeing and
  * hearing everyone; your camera and microphone stay off until you turn the camera on the first time. After that each has its own
- * button: turning the camera off doesn't mute you.
+ * button: turning the camera off doesn't mute you. With messenger_screen_share on (MSG-005), one person at a time can share
+ * their screen.
  */
 export function RealtimeMeetingRoom({ meeting, canRun }: { meeting: Meeting; canRun: boolean }) {
   const { viewer } = useViewer();
@@ -41,6 +44,8 @@ export function RealtimeMeetingRoom({ meeting, canRun }: { meeting: Meeting; can
   /** Sharing has started: the microphone is heard, camera on or off, until it is muted, so Mute is always there. */
   const [sharing, setSharing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [screen, setScreen] = useState<RoomScreen | null>(null);
+  const [asking, setAsking] = useState(false);
   const end = useAdminMutation(async () => { await room.current?.leave(); room.current = null; return endMeeting(viewer, meeting.id); }, () => { setPhase('left'); setNote(tr('live:Room.endedForAll')); });
 
   useEffect(() => () => { void room.current?.leave(); }, []);
@@ -50,6 +55,7 @@ export function RealtimeMeetingRoom({ meeting, canRun }: { meeting: Meeting; can
     setPhase('joining');
     const r = new RealtimeRoom(meeting.id, { call: realtimeCall, mic, camera: false }, {
       onPeers: (streams, who) => { setPeers(streams); setNames(who); },
+      onScreen: setScreen,
       onStopped: (reason) => { room.current = null; setCamera(false); setSharing(false); setPhase('left'); setNote(reason); },
     });
     try {
@@ -72,6 +78,14 @@ export function RealtimeMeetingRoom({ meeting, canRun }: { meeting: Meeting; can
 
   function toggleMic() { room.current?.setMicrophone(!mic); setMic(!mic); }
 
+  async function shareScreen() {
+    setError(null);
+    setAsking(true);
+    try { await room.current?.shareScreen(); }
+    catch (e) { setError(e instanceof Error && 'busy' in e && e.busy ? e.message : tr('live:Screen.failed')); }
+    setAsking(false);
+  }
+
   async function leave() {
     await room.current?.leave();
     room.current = null;
@@ -84,10 +98,14 @@ export function RealtimeMeetingRoom({ meeting, canRun }: { meeting: Meeting; can
   }
 
   const mine = room.current?.localStream();
+  const watching = phase === 'in' && screen && !screen.mine ? screen : null;
+  const canShare = canOfferScreen();
   return (
     <section aria-label={t('Room.label')} className="flex flex-col gap-3">
+      {phase === 'in' && screen?.mine && <SharingNotice onStop={() => void room.current?.stopScreen()} />}
+      {watching && <SharedScreen screen={watching} className="aspect-video max-h-[80dvh] w-full" />}
       {phase === 'in' ? (
-        <div className="grid min-h-64 grid-cols-1 gap-2 bg-black p-2 sm:grid-cols-2 lg:grid-cols-3">
+        <div className={watching ? 'grid grid-cols-3 gap-2 bg-black p-2 sm:grid-cols-4 lg:grid-cols-6' : 'grid min-h-64 grid-cols-1 gap-2 bg-black p-2 sm:grid-cols-2 lg:grid-cols-3'}>
           {camera && mine && <Tile stream={mine} label={t('Room.you')} mine />}
           {[...peers].map(([id, stream]) => <Tile key={id} stream={stream} label={names.get(id) ?? t('MessageItem.aMemberCap')} />)}
           {peers.size === 0 && !camera && <p className="col-span-full self-center p-6 text-center text-sm text-white/70" role="status">{t('Room.aloneIn')}</p>}
@@ -101,6 +119,7 @@ export function RealtimeMeetingRoom({ meeting, canRun }: { meeting: Meeting; can
         <div className="flex flex-wrap items-center gap-3">
           <Button type="button" variant="secondary" onClick={() => void toggleCamera()}>{camera ? t('Room.cameraOff') : t('Room.cameraOn')}</Button>
           {sharing && <Button type="button" variant="secondary" onClick={toggleMic} aria-pressed={!mic}>{mic ? t('Room.mute') : t('Room.unmute')}</Button>}
+          {canShare && !screen?.mine && <Button type="button" variant="secondary" onClick={() => void shareScreen()} disabled={asking || Boolean(watching)}>{t('Screen.share')}</Button>}
           <Button type="button" variant="secondary" onClick={() => void leave()}>{t('Room.leave')}</Button>
           {canRun && <Button type="button" variant="ghost" onClick={() => end.run(undefined)} disabled={end.pending}>{t('Room.endForAll')}</Button>}
           <span className="text-sm text-muted" role="status">{t('Room.inCall', { count: peers.size + 1 })}</span>

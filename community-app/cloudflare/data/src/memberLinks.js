@@ -254,6 +254,7 @@ export const MEMBER_LINKS = {
   'sanction_appeals.profile_id': 'delete',
   'saved_listings.owner_id': 'delete',
   'saved_posts.profile_id': 'delete',
+  'screen_shares.profile_id': 'delete',
   'service_settings.updated_by': 'null',
   'sessions.profile_id': 'delete',
   'site_images.updated_by': 'null',

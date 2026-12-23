@@ -1,6 +1,7 @@
 /** Community features II (milestone 9): messages, the Lounge chat, teams, casting calls, jobs and films. */
 import { t } from '@/core/i18n';
 import type { Member } from '../types';
+import type { ClipKind } from './recording';
 
 export type MemberCard = Pick<Member, 'id' | 'handle' | 'displayName' | 'avatar'> & { isAi?: boolean; aiTagOff?: boolean; isDemo?: boolean };
 /** A New message search result: every member shows; canMessage false means they don't take messages from you. */
@@ -20,15 +21,20 @@ export interface Conversation {
   canReply: boolean;
   /** read_receipts on: when the other person last read the conversation (the small "seen" photo); null before they have. */
   theirReadAt?: string | null;
+  /** messenger_call_messages on: the newest message is a voice or a video message. */
+  lastClip?: ClipKind;
 }
 
 /** A photo in a message (chat_photos): the sender's post-images upload. url is the preview's local copy. */
 export interface ChatImage { bucket: 'post-images'; path: string; width?: number | null; height?: number | null; url?: string }
+/** A voice or video message left after an unanswered call (messenger_call_messages): the sender's private upload, and its
+ *  length in milliseconds. url is the preview's local copy. */
+export interface MessageClip { bucket: 'call-messages'; path: string; kind: ClipKind; ms: number; width?: number | null; height?: number | null; url?: string }
 /** A message's reactions (message_reactions), counted by emoji, with whether one of them is yours. */
 export interface MessageReaction { emoji: string; count: number; mine: boolean }
 /** The reactions a member can leave on a message, the same set the data service accepts. */
 export const MESSAGE_REACTIONS = ['❤️', '👍', '😂', '😮', '😢', '🔥'] as const;
-export interface DirectMessage { id: string; senderId: string | null; body: string; createdAt: string; image?: ChatImage; reactions?: MessageReaction[] }
+export interface DirectMessage { id: string; senderId: string | null; body: string; createdAt: string; image?: ChatImage; clip?: MessageClip; reactions?: MessageReaction[] }
 /** What sendMessage takes with a photo: the uploaded file's path and size (url only in the preview). */
 export type ChatImageInput = Pick<ChatImage, 'path' | 'width' | 'height' | 'url'>;
 
@@ -42,6 +48,8 @@ export interface ChatReportItem {
   directMessageId: string | null;
   author: MemberCard | null;
   body: string;
+  /** The reported message is a voice or video message. */
+  clip?: MessageClip;
   reports: { id: string; reason: string; note: string; createdAt: string }[];
 }
 

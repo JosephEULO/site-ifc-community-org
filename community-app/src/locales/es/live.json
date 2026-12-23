@@ -252,5 +252,17 @@
     "unmute": "Activar sonido",
     "inCall_one": "{{count}} en la llamada",
     "inCall_other": "{{count}} en la llamada"
+  },
+  "Screen": {
+    "share": "Compartir pantalla",
+    "stop": "Dejar de compartir",
+    "mine": "Estás compartiendo tu pantalla",
+    "theirs": "{{name}} está compartiendo su pantalla",
+    "picture": "Pantalla de {{name}}",
+    "full": "Pantalla completa",
+    "exitFull": "Salir de pantalla completa",
+    "busy": "{{name}} ya está compartiendo su pantalla.",
+    "failed": "No se pudo compartir tu pantalla. Inténtalo de nuevo.",
+    "ended": "Se dejó de compartir la pantalla."
   }
 }

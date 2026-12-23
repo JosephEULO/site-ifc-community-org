@@ -1,6 +1,6 @@
 /** Meetings on Cloudflare Realtime in the browser, with a fake function and fake peer connections only. */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { RealtimeRoom, type RoomCall } from './realtimeRoom';
+import { canShareScreen, RealtimeRoom, type RoomCall } from './realtimeRoom';
 
 class FakePeer extends EventTarget {
   static all: FakePeer[] = [];
@@ -170,5 +170,110 @@ describe('RealtimeRoom', () => {
     await room.leave();
     expect(calls.at(-1)?.action).toBe('leave');
     expect(FakePeer.all.every((p) => p.closed)).toBe(true);
+  });
+
+  describe('sharing a screen (MSG-005)', () => {
+    class Stream { tracks: unknown[]; constructor(t: unknown[] = []) { this.tracks = [...t]; } addTrack(t: unknown) { this.tracks.push(t); } removeTrack(t: unknown) { this.tracks = this.tracks.filter((x) => x !== t); } }
+    const display = () => {
+      const track = Object.assign(new EventTarget(), { kind: 'video', contentHint: '', stopped: false, stop() { this.stopped = true; } });
+      return { track, stream: { getTracks: () => [track], getVideoTracks: () => [track] } as unknown as MediaStream };
+    };
+    type News = { id: string; profileId: string; name: string } | null;
+    async function start(getScreen: () => Promise<MediaStream>, startAnswer: { status: number; body: Record<string, unknown> } = { status: 200, body: { shareId: 'mine', sessionDescription: { type: 'answer', sdp: 'v=0 a' } } }) {
+      vi.stubGlobal('MediaStream', Stream);
+      vi.useFakeTimers();
+      FakePeer.all = [];
+      const calls: Record<string, unknown>[] = [];
+      const now = { screen: null as News, tracks: ['audio', 'video'] };
+      const onScreen = vi.fn(); const onPeers = vi.fn();
+      const room = new RealtimeRoom('c1', {
+        heartbeatMs: 1000, getScreen, getMedia: async () => fakeStream(), createPeer: () => new FakePeer() as unknown as RTCPeerConnection,
+        call: async (b) => {
+          calls.push(b);
+          if (b.action === 'heartbeat') return { status: 200, body: { peers: [{ profileId: 'p2', name: 'Maya Lin', tracks: now.tracks }], screen: now.screen } };
+          if (b.action === 'pull') return { status: 200, body: { tracks: (b.tracks as { profileId: string; trackName: string }[]).map((x) => ({ ...x, mid: x.trackName })) } };
+          if (b.action === 'publish') return { status: 200, body: { sessionDescription: { type: 'answer', sdp: 'v=0 a' } } };
+          if (b.action === 'screen-start') { if (startAnswer.status === 200) now.screen = { id: 'mine', profileId: 'me', name: 'Me' }; return startAnswer; }
+          return { status: 200, body: {} };
+        },
+      }, { onPeers, onStopped: vi.fn(), onScreen });
+      await room.join();
+      const beat = () => vi.advanceTimersByTimeAsync(1000);
+      const arrive = (mid: string) => { const track = { kind: 'video', mid }; FakePeer.all[1]!.dispatchEvent(Object.assign(new Event('track'), { transceiver: { mid }, track })); return track; };
+      return { room, calls, now, onScreen, onPeers, beat, arrive, last: () => onScreen.mock.calls.at(-1)?.[0] };
+    }
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('mine: its own connection; Stop closes it and tells the others; the camera is untouched', async () => {
+      const d = display();
+      const x = await start(async () => d.stream);
+      await x.room.setCamera(true);
+      expect(await x.room.shareScreen()).toBe(true);
+      expect(FakePeer.all).toHaveLength(3);
+      expect(x.last()).toMatchObject({ id: 'mine', mine: true });
+      expect(x.calls.find((c) => c.action === 'screen-start')).toMatchObject({ mid: '0', offer: { type: 'offer' } });
+      await x.beat();
+      expect(d.track.stopped).toBe(false);
+      expect(x.calls.filter((c) => c.action === 'pull').flatMap((c) => c.tracks as { trackName: string }[]).some((t) => t.trackName === 'screen')).toBe(false);
+      await x.room.stopScreen();
+      expect([d.track.stopped, FakePeer.all[2]!.closed, FakePeer.all[0]!.closed]).toEqual([true, true, false]);
+      expect(x.calls.at(-1)?.action).toBe('screen-stop');
+      expect(x.last()).toBeNull();
+      expect(x.room.localStream()!.getVideoTracks()[0]!.enabled).toBe(true);
+    });
+
+    it('the browser’s own Stop, leaving, and losing the place all end it', async () => {
+      for (const how of ['browser', 'leave', 'lost'] as const) {
+        const d = display();
+        const x = await start(async () => d.stream);
+        await x.room.shareScreen();
+        if (how === 'browser') { d.track.dispatchEvent(new Event('ended')); await vi.advanceTimersByTimeAsync(0); expect(x.calls.at(-1)?.action).toBe('screen-stop'); }
+        if (how === 'leave') await x.room.leave();
+        if (how === 'lost') { x.now.screen = null; await x.beat(); }
+        expect([how, d.track.stopped, FakePeer.all[2]!.closed, x.last()]).toEqual([how, true, true, null]);
+        await x.room.leave();
+      }
+    });
+
+    it('closing the chooser changes nothing; a refusal says why and stops the capture', async () => {
+      const no = await start(() => Promise.reject(Object.assign(new Error('no'), { name: 'NotAllowedError' })));
+      expect(await no.room.shareScreen()).toBe(false);
+      expect(no.calls.some((c) => c.action === 'screen-start')).toBe(false);
+      const d = display();
+      const busy = await start(async () => d.stream, { status: 409, body: { error: 'Someone else is already sharing their screen.', code: 'busy' } });
+      await expect(busy.room.shareScreen()).rejects.toMatchObject({ busy: true });
+      expect([d.track.stopped, FakePeer.all[2]!.closed]).toEqual([true, true]);
+    });
+
+    it('theirs: received beside their camera, and only the screen goes when they stop', async () => {
+      const x = await start(async () => display().stream);
+      x.arrive('video');
+      x.now.screen = { id: 's1', profileId: 'p2', name: 'Maya Lin' };
+      await x.beat();
+      expect(x.last()).toMatchObject({ id: 's1', mine: false, name: 'Maya Lin', stream: null });
+      const track = x.arrive('screen');
+      expect((x.last().stream as unknown as Stream).tracks).toEqual([track]);
+      expect(x.room.receivedStreams()).toBe(2);
+      x.now.screen = null;
+      await x.beat();
+      expect(x.last()).toBeNull();
+      expect(x.calls.find((c) => c.action === 'close')?.mids).toEqual(['screen']);
+      const streams = x.onPeers.mock.calls.at(-1)![0] as Map<string, Stream>;
+      expect(streams.get('p2')!.tracks).toHaveLength(1);
+      expect(x.room.receivedStreams()).toBe(1);
+      // Shared again by the same person: received again.
+      x.now.screen = { id: 's2', profileId: 'p2', name: 'Maya Lin' };
+      await x.beat();
+      expect(x.calls.filter((c) => c.action === 'pull')).toHaveLength(3);
+      await x.room.leave();
+    });
+
+    it('offered on computers only', () => {
+      const as = (userAgent: string, more = {}) => vi.stubGlobal('navigator', { userAgent, mediaDevices: { getDisplayMedia: () => undefined }, ...more });
+      as('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)'); expect(canShareScreen()).toBe(true);
+      as('Mozilla/5.0 (Linux; Android 15; Pixel 9)'); expect(canShareScreen()).toBe(false);
+      as('Mozilla/5.0 (X11; Linux)', { userAgentData: { mobile: true } }); expect(canShareScreen()).toBe(false);
+      as('Mozilla/5.0 (iPhone; CPU iPhone OS 19_0)', { mediaDevices: {} }); expect(canShareScreen()).toBe(false);
+    });
   });
 });
