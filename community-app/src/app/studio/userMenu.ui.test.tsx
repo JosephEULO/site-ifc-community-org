@@ -37,7 +37,7 @@ describe('Studio user menu', () => {
     }
   });
 
-  it('shows the member’s name and each page once (MENU-001)', { timeout: 20000 }, async () => {
+  it('shows the member’s name, My Profile’s choices and the other links', { timeout: 20000 }, async () => {
     renderAt('/', 'admin');
     // The demo switcher button is gone for signed-in people: the user menu is the account button.
     expect(screen.queryByRole('button', { name: /Switch demo account/ })).not.toBeInTheDocument();
@@ -46,12 +46,20 @@ describe('Studio user menu', () => {
     expect(within(menu).getByText(joseph.displayName)).toBeInTheDocument();
 
     const href = (name: string | RegExp) => within(menu).getByRole('menuitem', { name }).getAttribute('href');
-    expect(href(/View My Profile/)).toBe(`/members/${joseph.handle}`);
+    // The picture and name open the profile; My Profile folds open to the rest (MENU-001).
+    expect(href(joseph.displayName)).toBe(`/members/${joseph.handle}`);
+    expect(within(menu).queryByRole('menuitem', { name: 'Edit Profile' })).not.toBeInTheDocument();
+    const user = userEvent.setup();
+    const mine = within(menu).getByRole('menuitem', { name: 'My Profile' });
+    expect(mine).toHaveAttribute('aria-expanded', 'false');
+    await user.click(mine);
+    expect(mine).toHaveAttribute('aria-expanded', 'true');
+    expect(href('View My Profile')).toBe(`/members/${joseph.handle}`);
     expect(href('Edit Profile')).toBe('/me/edit');
-    // One line to the profile (the whole top) and one to edit it: the repeated lines are gone.
-    expect(within(menu).queryByRole('menuitem', { name: 'My Profile' })).not.toBeInTheDocument();
-    expect(within(menu).queryByRole('menuitem', { name: 'My Roles & Skills' })).not.toBeInTheDocument();
-    expect(within(menu).getAllByRole('menuitem').filter((el) => el.getAttribute('href') === `/members/${joseph.handle}`)).toHaveLength(1);
+    expect(href('Professional roles')).toBe('/me/edit#roles-h');
+    expect(href('Skills')).toBe('/me/edit#skills-h');
+    expect(href('Links')).toBe('/me/edit#links-h');
+    expect(href('Portfolio')).toBe('/me/edit#portfolio-h');
     expect(href('My Projects')).toBe('/projects');
     expect(href(/My Submissions/)).toBe('/rough-cuts');
     expect(within(menu).getByRole('menuitem', { name: /My Submissions/ })).toHaveTextContent('Rough Cuts');
@@ -60,6 +68,8 @@ describe('Studio user menu', () => {
     expect(href('Notification Preferences')).toBe('/settings#notifications');
     expect(href('Help & Support')).toBe('/help');
     expect(within(menu).getByRole('menuitem', { name: 'Log Out' })).toBeInTheDocument();
+    await user.click(mine);
+    expect(within(menu).queryByRole('menuitem', { name: 'Edit Profile' })).not.toBeInTheDocument();
   });
 
   it('follows a link', { timeout: 20000 }, async () => {
