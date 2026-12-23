@@ -366,6 +366,18 @@ describe('voice and video messages left after a call (MSG-007)', () => {
     expect((await handle(signReq('call-messages', `${USER}/voice-Aa345678.mp4`), no.env, no.deps)).status).toBe(403);
   });
 
+  it('a meeting’s recording: watched through a signed link, never uploaded here (REC-001)', async () => {
+    const path = `${USER}/3f0c1a52-6d1b-4a55-9b53-0f1f5b8f2a11.mp4`;
+    const { env, deps, r2 } = setup();
+    r2.files.set(`meeting-recordings/${path}`, { bytes: enc('0123456789'), contentType: 'video/mp4' });
+    const { url } = (await (await handle(signReq('meeting-recordings', path), env, deps)).json()) as { url: string };
+    const part = await handle(new Request(url, { headers: { Range: 'bytes=2-5' } }), env, deps);
+    expect([part.status, part.headers.get('Content-Type'), await part.text()]).toEqual([206, 'video/mp4', '2345']);
+    expect((await handle(fileReq(path, mp4(), 'meeting-recordings'), env, deps)).status).toBeGreaterThanOrEqual(400);
+    const no = setup({ read: false });
+    expect((await handle(signReq('meeting-recordings', path), no.env, no.deps)).status).toBe(403);
+  });
+
   it('reads a Range header', () => {
     expect(rangeOf('bytes=-3', 10)).toEqual({ from: 7, to: 9 });
     expect(rangeOf('bytes=2-99', 10)).toEqual({ from: 2, to: 9 });
