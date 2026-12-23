@@ -244,7 +244,7 @@ function featureHtml(f, w) {
 /**
  * The whole email.
  * input: {
- *   lang, siteUrl, logoUrl?, subject, kicker?, heading? (with *one gold word*), preheader?,
+ *   lang, siteUrl, logoUrl?, hero? ({ url, alt }: a picture the width of the email, in place of the logo), subject, kicker?, heading? (with *one gold word*), preheader?,
  *   blocks: [{ p } | { quote } | { code } | { button: { href, label, ghost? } } | { small } | { h2 }
  *            | { cards: { heading?, items } } | { members: { heading?, items, button? } } | { feature: {...} }],
  *   signature?: { closing?, name, title, photo? },  // a closing line ("See you on set,"; the digest's thanks before it)
@@ -317,10 +317,11 @@ export function brandedEmail(input) {
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${BRAND.ink}" style="background:${BRAND.ink}"><tr><td align="center" style="padding:0 0 24px">`,
     `<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="${BRAND.ink}" style="width:100%;max-width:600px;background:${BRAND.ink}">`,
     // The header: the full clapper logo over a soft gold glow, a small gold line, then the heading.
+    ...(input.hero ? [`<tr><td align="center" bgcolor="#0b0b0d" style="padding:0 0 8px;background:#0b0b0d"><img src="${esc(input.hero.url)}" width="600" alt="${esc(input.hero.alt)}" style="display:block;width:100%;max-width:600px;height:auto;border:0;color:${BRAND.gold};font-family:${SERIF};font-size:22px"/>`] : [
     `<tr><td class="px" align="center" bgcolor="${BRAND.ink}" style="padding:40px 32px 8px;background-color:${BRAND.ink};background-image:radial-gradient(ellipse at 50% 30%,${BRAND.glow} 0%,${BRAND.ink} 70%)">`,
     (noLinks ? '' : `<a href="${esc(site)}" style="text-decoration:none">`)
       + `<img src="${esc(logo)}" width="150" alt="${esc(w.logoAlt)}" style="display:block;margin:0 auto;border:0;width:150px;height:auto;color:${BRAND.gold};font-family:${SERIF};font-size:26px;font-weight:600;line-height:1.2"/>`
-      + (noLinks ? '' : '</a>'),
+      + (noLinks ? '' : '</a>')]),
     kicker ? `<p style="margin:18px 0 0;font-family:${SANS};font-size:12px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:${BRAND.gold}">${esc(kicker)}</p>` : '',
     '</td></tr>',
     input.isTest && input.testNote ? `<tr><td class="px" style="padding:12px 32px 0;font-family:${SANS};font-size:13px;color:${BRAND.gold}">${esc(input.testNote)}</td></tr>` : '',

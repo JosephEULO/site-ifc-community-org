@@ -103,3 +103,18 @@ test('every file that sends email builds it with the shared area', () => {
   assert.deepEqual(names, ['auth/accounts.js', 'modules/emailDigest.js', 'modules/outreach.js', 'modules/senders.js'], 'a new sender must use the area too');
   for (const p of senders) assert.match(readFileSync(p, 'utf8'), /from '\.\.\/emailSignatureArea\.js'/, p.pathname);
 });
+
+test('XMAS-001: the invitation wears the gift logo through January 6, then the usual logo', () => {
+  const at = (d) => renderInviteEmail('Gia', `${SITE}/join?invite=x`, { v2: true, siteUrl: SITE, at: d }).html;
+  assert.ok(at('2026-12-25T14:00:00Z').includes(`${SITE}/email/gift-logo-v1.jpg`));
+  assert.ok(at('2027-01-07T07:59:00Z').includes('gift-logo-v1.jpg'));
+  assert.ok(!at('2027-01-07T08:00:00Z').includes('gift-logo-v1.jpg'));
+  assert.ok(!at('2026-12-22T12:00:00Z').includes('gift-logo-v1.jpg'));
+});
+
+test('XMAS-001: a line between stars in the approved words is a section title', () => {
+  const wording = { id: 'v', version: 1, subject: 'S', blocks: { heading: 'H', greeting: 'Hi {{first_name}},', body: 'One.\n\n*What you do*\nTwo.', button: 'Go', small: '{{link_days}} days' } };
+  const e = renderInviteEmail('Gia', `${SITE}/join?invite=x`, { v2: true, siteUrl: SITE, wording });
+  assert.match(e.html, /<h2[^>]*>What you do<\/h2>/);
+  assert.ok(!/\*What you do\*/.test(e.html));
+});

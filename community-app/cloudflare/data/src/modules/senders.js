@@ -1903,6 +1903,17 @@ export function inviteLink(appOrigin, token) {
   return `${origin}/join?invite=${token}`;
 }
 
+/** A line of the message on its own between stars (*What happens next*) is a section title; the rest stays paragraphs. */
+const TITLE_LINE = /^\*([^*\n]+)\*$/gm;
+const bodyBlocks = (body) => body.split(/^(\*[^*\n]+\*)$/m).map((t) => t.trim()).filter(Boolean).map((t) => (/^\*[^*\n]+\*$/.test(t) ? { h2: t.slice(1, -1) } : { p: t }));
+
+/**
+ * The invitation's holiday picture (XMAS-001, owner Dec 23, 2026: the logo tied with a bow and a gift tag, for the
+ * invitations that go out on Christmas Day). By date alone, through Three Kings Day (January 6) Pacific; then the usual logo.
+ */
+export const GIFT_UNTIL = '2027-01-07T08:00:00Z';
+export const isGiftSeason = (at) => { const t = Date.parse(at ?? new Date().toISOString()); return t >= Date.parse('2026-12-23T00:00:00Z') && t < Date.parse(GIFT_UNTIL); };
+
 /**
  * _shared/onboardingInvite.ts renderInviteEmail. Changed on Cloudflare: the small print said "you choose your own
  * password or sign in with Google"; there are no passwords, so it says they sign in with a code we email them or with Google.
@@ -1920,8 +1931,9 @@ export function renderInviteEmail(firstName, link, opts = {}) {
   const subject = wd ? wd.subject : 'You’re invited to the Indie Film Collective';
   // The branded layout (email_template_v2): the same words, with the logo band, a heading and the footer.
   if (opts.v2) {
-    return brandedEmail({ lang: 'en', siteUrl: opts.siteUrl, subject, heading: wd ? wd.blocks.heading : 'Your spot is *ready*', preheader: body,
-      blocks: [{ p: hi }, { p: body }, { button: { href: link, label: wd ? wd.blocks.button : 'Come join us' } }, { small }],
+    return brandedEmail({ lang: 'en', siteUrl: opts.siteUrl, subject, heading: wd ? wd.blocks.heading : 'Your spot is *ready*', preheader: body.replace(TITLE_LINE, '$1'),
+      blocks: [{ p: hi }, ...bodyBlocks(body), { button: { href: link, label: wd ? wd.blocks.button : 'Come join us' } }, { small }],
+      hero: isGiftSeason(opts.at) ? { url: `${trimSlash(opts.siteUrl ?? '')}/email/gift-logo-v1.jpg`, alt: 'The Indie Film Collective logo tied with a red bow and a gift tag: To you, love, IFC' } : undefined,
       signature: opts.signature ?? DEFAULT_SIGNATURE, area: opts.area, footer: { note: INVITE_REASON, settingsUrl: `${trimSlash(opts.siteUrl ?? '')}/settings` } });
   }
   const area = signatureAreaBlock({ ...(opts.area ?? {}), lang: 'en', reason: INVITE_REASON });
