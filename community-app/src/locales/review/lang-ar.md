@@ -7,7 +7,14 @@ a Super Admin turns it on in Admin, Modules. Tone and plural forms: `../README.m
 
 One line each: `namespace:key` | English | Arabic | why it is unsure.
 
-_The translators’ notes go here._
+- `outreach:OutreachSettings.callsHint` | When someone calls you and the app is closed: “Ana is calling you”. | عندما يتصل بك أحدهم والتطبيق مغلق: «Ana يتصل بك». | masculine verb for any caller
+- `admin:modules.messenger_call_push.description` | Sends a phone or browser notification ("X is calling you") when a member is called and doesn't have the app open, and "Missed call from X" if nobody answers. Only to members who turned on phone and browser notifications, | يرسل إشعارًا إلى الهاتف أو المتصفح («X يتصل بك») عند الاتصال بعضو لم يكن التطبيق مفتوحًا لديه، و«مكالمة فائتة من X» إن لم يرد أحد. فقط إلى الأعضاء الذين شغّلوا إشعارات الهاتف والمتصفح، ويمكنهم إيقاف إشعارات المكالمات في  | masculine verb for any caller
+- `emails and push: call.ring` | {{who}} is calling you | {{who}} يتصل بك | masculine verb for any caller
+- `emails and push: mail.memberAction.appealLink` | If you think this is a mistake, you can appeal within {{days}} days here: {{url}}. A person on our team will review it, and it won't be the person who made this decision. | إذا كنت ترى أن هذا خطأ، يمكنك الاعتراض خلال مهلة محددة (بالأيام: {{days}}) من هنا: {{url}}. سيراجع الاعتراض شخص من فريقنا، ولن يكون هو من اتخذ هذا القرار. | stiff, so any number fits
+- `emails and push: mail.hibernation.soon` | You haven’t used the community in a while. In {{days}} days, on {{when}}, your account will be hibernated: hidden from the directory, search and profile pages. Nothing is deleted. | لم تستخدم المجتمع منذ مدة. سيوضع حسابك في السبات في {{when}} (الأيام المتبقية: {{days}})، أي سيُخفى من دليل الأعضاء والبحث وصفحات الملفات الشخصية. لن يُحذف شيء. | stiff, so any number fits
+- `emails and push: layout.newMembers` | Please welcome our *newest family* | لنرحّب معًا *بأحدث أفراد العائلة* | gold words start with an attached preposition
+- `emails and push: layout.comingUp` | Coming *up* | الفعاليات *القادمة* | "events" added for the gold word
+- `emails and push: mail.guideFooter` | This email was written by the Collective’s AI community guide, not a person. You’re getting it because “Let the guide email me” is on in Settings, Community guide. | كتب هذه الرسالة مرشد المجتمع في Collective، وهو ذكاء اصطناعي وليس شخصًا. تصلك لأن خيار «السماح للمرشد بمراسلتي بالبريد الإلكتروني» مفعّل في الإعدادات، مرشد المجتمع. | names a setting
 
 ## Site words to settle first
 

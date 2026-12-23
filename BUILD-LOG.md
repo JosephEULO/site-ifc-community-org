@@ -176,3 +176,5 @@ Example (illustrative): [timestamp] | [agent] | P2-004 | In Progress | filter im
 - [2026-12-23T03:28:38+00:00 | Claude Code (cloud) | claude-code | model not recorded | DOCK-001 | Completed, awaiting review] Taps reach the controls they land on in the Messenger window. Files: community-app/src/styles.css, e2e/messenger-dock-touch.spec.ts.
 
 - [2026-12-23T03:57:00+00:00 | Claude Code (cloud) | claude-code | model not recorded | TOUR-002 | Completed, awaiting owner] New TourMenuItem.tsx; UserMenu.tsx, SessionSync.tsx, TourHost.tsx, tour.json in en/es/fr/pt (es, fr, pt are drafts), tests.
+
+- [2026-12-23T18:41:25+00:00 | Claude Code (cloud) | claude-code | model not recorded | LANG-015 | Completed locally, awaiting owner] 10,415 phrases in each of 11 new languages, 194 email, push and call phrases each; layouts mirror for Arabic; Noto letters load only for the script on screen; push statement takes its words from one bound value; translation, language detection and chapter languages take all 15; check:i18n now checks every plural form, placeholder and tag, with src/locales/pending.json for phrases still waiting.
