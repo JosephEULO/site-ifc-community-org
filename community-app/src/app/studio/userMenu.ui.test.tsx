@@ -6,6 +6,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { routes } from '@/app/router';
 import { getMemberById } from '@/core/api';
+import { adminStore } from '@/core/api/adminStore';
 import { useSession } from '@/core/auth/session';
 import { useLayoutStore } from '@/core/layout';
 
@@ -87,13 +88,30 @@ describe('Studio user menu', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/'), W);
   });
 
-  it('in the demo, a last "Demo: view as" section switches test accounts; visitors keep the switcher to sign in', { timeout: 20000 }, async () => {
-    renderAt('/', 'member');
+  it('View as is for the Super Admin only: no other account has it, even in the preview', { timeout: 40000 }, async () => {
+    adminStore.replaceModules({ view_as: true });
+    try {
+      for (const id of ['member', 'applicant', 'lab', 'moderator']) {
+        renderAt('/', id);
+        const { menu } = await openMenu();
+        expect(within(menu).getByRole('menuitem', { name: 'Log Out' })).toBeInTheDocument();
+        expect(menu, id).not.toHaveTextContent(/view as/i);
+        expect(within(menu).queryByRole('menuitemradio'), id).not.toBeInTheDocument();
+        cleanup();
+      }
+      renderAt('/', 'admin');
+      const { menu } = await openMenu();
+      expect(menu).toHaveTextContent(/view as/i);
+    } finally { adminStore.replaceModules({}); }
+  });
+
+  it('in the demo, a last "Demo: view as" section switches the Super Admin between test accounts; visitors keep the switcher to sign in', { timeout: 20000 }, async () => {
+    renderAt('/', 'admin');
     const { user, menu } = await openMenu();
     expect(within(menu).getByText('Demo: view as')).toBeInTheDocument();
-    expect(within(menu).getByRole('menuitemradio', { name: /Collective member/ })).toHaveAttribute('aria-checked', 'true');
-    await user.click(within(menu).getByRole('menuitemradio', { name: /Super-admin/ }));
-    await waitFor(() => expect(useSession.getState().accountId).toBe('admin'), W);
+    expect(within(menu).getByRole('menuitemradio', { name: /Super-admin/ })).toHaveAttribute('aria-checked', 'true');
+    await user.click(within(menu).getByRole('menuitemradio', { name: /Collective member/ }));
+    await waitFor(() => expect(useSession.getState().accountId).toBe('member'), W);
 
     useSession.setState({ accountId: 'visitor' });
     expect(await screen.findByRole('button', { name: /Switch demo account/ }, W)).toBeInTheDocument();

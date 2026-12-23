@@ -7,6 +7,7 @@ import { BACKEND } from '@/core/api/backend';
 import { demoAccounts } from '@/core/auth/demoAccounts';
 import { joinedAccount, useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
+import { isRealSuperAdmin } from '@/core/permissions';
 import { adminInProfileMenu } from '@/core/modules/registry';
 import { Avatar, Icon } from '@/design-system';
 import { StudioIcon, type StudioIconName } from './messages/icons';
@@ -73,7 +74,7 @@ function MyProfileItems({ handle }: { handle: string }) {
 /**
  * The Studio top bar's account button and menu (Joey's mockup, 2026-11-15): the member's picture and name at the top open
  * their profile, then (MENU-001, Dec 23, 2026) Member card and My Profile, which folds open, their projects, submissions, saved items and settings, then Log Out.
- * In the preview (demo backend) a last "Demo: view as" section switches between the test accounts.
+ * View as is for Super Admins only, and so is the preview's (demo backend) "Demo: view as" list of test accounts.
  */
 export function UserMenu() {
   const { viewer, account } = useViewer();
@@ -136,7 +137,8 @@ export function UserMenu() {
           {/* View as: Super Admins only, while the view_as switch is on (Joey, 2026-11-28); one dropdown, last, below Log out (Joey, Dec 3). */}
           <ViewAsMenuItems itemClassName={item} separatorClassName={separator} />
 
-          {BACKEND === 'mock' && (
+          {/* The preview's test accounts, for the Super Admin only like View as (owner, Dec 23, 2026: "SUPER ADMIN is the only user who gets the VIEW AS menu option"). */}
+          {BACKEND === 'mock' && isRealSuperAdmin(viewer) && (
             <>
               <Dropdown.Separator className={separator} />
               <Dropdown.Label className="px-3 pb-1 pt-1 text-xs font-semibold uppercase tracking-[0.16em] text-tungsten">{t('UserMenu.demoViewAs')}</Dropdown.Label>

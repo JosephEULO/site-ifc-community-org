@@ -155,3 +155,5 @@ Example (illustrative): P2-004 | commit [actual SHA] | Blocked | integration env
 - [2026-12-23T04:13:03+00:00 | Claude Code (cloud) | claude-code | model not recorded | MENU-001 | builder self-check, not independent] vitest userMenu and tour: 20 passed. tsc -b and check:i18n: clean. Looked at on a 390px phone and a 1280px computer in Chromium. Whole app suite left to the GitHub check.
 
 - [2026-12-23T04:16:08+00:00 | Claude Code (cloud) | claude-code | model not recorded | MENU-001 | builder self-check, not independent] vitest for the menu, tour and member card run on the update: passed (totals in the pull request checks). Chromium: opened by tap at 390px and by click at 1280px; Skills landed at 128px from the top (0px, hidden, before the scroll fix); keyboard order correct in 5 of 5 runs. Not tested on a real phone.
+
+- [2026-12-23T04:25:55+00:00 | Claude Code (cloud) | claude-code | model not recorded | MENU-001 | builder self-check, not independent] userMenu and viewAs tests: 15 passed; tsc -b clean. The live site scripts loaded with the first page hold no preview account list.
