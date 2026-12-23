@@ -128,7 +128,7 @@
     "cantHostOther": "You can’t host other links here.",
     "cantHostCamera": "You can’t host Live from the camera here.",
     "offOther": "Not connected yet: other links are switched off.",
-    "offCamera": "Not connected yet: camera Live is switched off.",
+    "offCamera": "Going live from your camera isn’t set up yet. Choose “A stream or meeting link” instead.",
     "anyLink": "Any https stream or meeting link.",
     "minutesUsed": "This month’s camera minutes are used up.",
     "minutesLeft_one": "{{minutes}} camera minute left this month.",

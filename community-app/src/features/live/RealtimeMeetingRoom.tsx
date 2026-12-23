@@ -4,10 +4,11 @@ import type { RoomScreen } from '@/core/live/realtimeRoom';
 import { endMeeting, RealtimeRoom, realtimeCall, type Meeting } from '@/core/live';
 import { useViewer } from '@/core/auth/useViewer';
 import { t as tr, useT } from '@/core/i18n';
-import { Button, Card, Icon } from '@/design-system';
+import { Button } from '@/design-system';
 import { canOfferScreen, SharedScreen, SharingNotice } from './SharedScreen';
 import { Errors } from '@/features/admin/AdminDialog';
 import { useAdminMutation } from '@/features/admin/useAdminMutation';
+import { DarkFrame } from './DarkFrame';
 
 /** One video, kept playing as its stream changes. Others' tiles play sound; your own is muted so you don't hear yourself. */
 function Tile({ stream, label, mine }: { stream: MediaStream; label: string; mine?: boolean }) {
@@ -110,16 +111,9 @@ export function RealtimeMeetingRoom({ meeting, canRun }: { meeting: Meeting; can
           {peers.size === 0 && !camera && <p className="col-span-full self-center p-6 text-center text-sm text-white/70" role="status">{t('Room.aloneIn')}</p>}
         </div>
       ) : (
-        <Card className="grid aspect-video place-items-center bg-[linear-gradient(135deg,#2a2118,#0b0b0d)] p-6 text-center">
-          <span className="flex flex-col items-center gap-3">
-            <Icon name="film" className="size-8 text-muted" />
-            <span className="font-display text-xl">{phase === 'left' ? t('MeetingPage.meeting') : t('Room.joinOnVideo')}</span>
-            <span className="max-w-sm text-sm text-muted" role="status">
-              {phase === 'left' ? note : phase === 'joining' ? t('Room.joining') : t('Room.offUntil')}
-            </span>
-            <Button type="button" onClick={() => void join()} disabled={phase === 'joining'}>{phase === 'left' ? t('Room.joinAgain') : t('Room.join')}</Button>
-          </span>
-        </Card>
+        <DarkFrame title={phase === 'left' ? t('MeetingPage.meeting') : t('Room.joinOnVideo')} note={phase === 'left' ? note : phase === 'joining' ? t('Room.joining') : t('Room.offUntil')}>
+          <Button type="button" onClick={() => void join()} disabled={phase === 'joining'}>{phase === 'left' ? t('Room.joinAgain') : t('Room.join')}</Button>
+        </DarkFrame>
       )}
       {phase === 'in' && (
         <div className="flex flex-wrap items-center gap-3">

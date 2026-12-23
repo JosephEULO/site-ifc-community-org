@@ -312,6 +312,12 @@ function readLiveProvider(name, keys) {
   return null;
 }
 
+/**
+ * Whether Live from the camera can really start now: switched on by the Super Admin, and the chosen provider has all its
+ * keys on this Worker (the Other provider is a pasted link and needs none). Only yes or no ever leaves the server.
+ */
+const cameraReady = (env, l) => l.camera_on === 1 && (l.camera_provider === 'other' || Boolean(readLiveProvider(l.camera_provider, keysOf(env))));
+
 /** livePass.ts meetingPass: the Video SDK, the meeting's host as host, everyone else as a participant. */
 async function meetingPass(keys, meetingId, role) {
   const config = readZoomVideoConfig(keys);
@@ -598,7 +604,7 @@ async function liveAccessRoute({ env, actor, url }) {
     watch: v.signedIn && on && (await moduleAccessFor(env, v, 'live')) === 'full',
     goLive: space != null && (await canGoLive(env, v, space, 'embed', l)),
     goLiveCamera: space != null && (await canGoLive(env, v, space, 'camera', l)),
-    cameraConnected: l.camera_on === 1,
+    cameraConnected: cameraReady(env, l),
     cameraProvider: l.camera_provider,
     cameraMinutesLeft: Math.max(l.monthly_minute_ceiling - (await cameraMinutesThisMonth(env)), 0),
   });
@@ -659,7 +665,8 @@ async function startSession({ env, actor, request }) {
   const description = left(btrim(d.description ?? ''), 1000);
   let kind; let provider; let url;
   if (mode === 'camera') {
-    if (l.camera_on !== 1) refuse('Live from the camera isn\'t connected yet.');
+    // Checked before anything is written: without a working provider nobody is shown as live and nobody is told (LIVE-003).
+    if (!cameraReady(env, l)) refuse('Live from the camera isn\'t connected yet. Go live with a stream or meeting link instead.');
     if ((await cameraMinutesThisMonth(env)) >= l.monthly_minute_ceiling) refuse('This month\'s camera Live minutes are used up. Embedded Live still works.');
     [kind, provider, url] = ['camera', l.camera_provider, null];
   } else {

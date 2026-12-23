@@ -128,7 +128,7 @@
     "cantHostOther": "Vous ne pouvez pas diffuser d’autres liens ici.",
     "cantHostCamera": "Vous ne pouvez pas diffuser en direct depuis la caméra ici.",
     "offOther": "Pas encore connecté : les autres liens sont désactivés.",
-    "offCamera": "Pas encore connecté : le direct par caméra est désactivé.",
+    "offCamera": "Le direct depuis votre caméra n’est pas encore prêt. Choisissez « Un lien de flux ou de réunion ».",
     "anyLink": "N’importe quel lien https de flux ou de réunion.",
     "minutesUsed": "Les minutes de caméra de ce mois sont épuisées.",
     "minutesLeft_one": "Il reste {{minutes}} minute de caméra ce mois-ci.",
