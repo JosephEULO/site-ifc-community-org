@@ -83,3 +83,5 @@ Populate from code inspection; proposed entries must be labeled Proposed. Status
 
 - [2026-12-23T01:17:18+00:00 | Claude Code (cloud) | claude-code | model not recorded | LIVE-004 | Proposed] No new module or switch. live: one more camera provider, cloudflare_realtime, which needs realtime_video; new settings live_viewer_limit and live_monthly_gb_cap (see 0095_live_realtime_camera.sql).
 - [2026-12-23T03:28:38+00:00 | Claude Code (cloud) | claude-code | model not recorded | DOCK-001 | Proposed] No new module or switch. mobile_layout_v2 (unchanged): tap area rule corrected for photo links.
+
+- [2026-12-23T03:57:00+00:00 | Claude Code (cloud) | claude-code | model not recorded | TOUR-002 | Proposed] guided_tour (existing): also offered in the profile menu. No new module.

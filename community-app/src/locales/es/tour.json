@@ -4,6 +4,7 @@
   "back": "Atrás",
   "skip": "Saltar el recorrido",
   "done": "Listo",
+  "take": "Hacer el recorrido",
   "replay": "Repetir el recorrido",
   "stops": {
     "welcome": {
