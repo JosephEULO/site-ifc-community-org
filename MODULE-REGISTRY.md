@@ -74,3 +74,4 @@ Populate from code inspection; proposed entries must be labeled Proposed. Status
 - [2026-12-22T22:54:52+00:00 | Claude Code (cloud) | claude-code | model not recorded | MSG-004 | Proposed] No new module or switch. messenger_chat_heads (unchanged, still off to start) gains the movable 16:9 or portrait video call window, the ring sounds and the slate logo.
 
 - [2026-12-22T23:39:14+00:00 | Claude Code (cloud) | claude-code | model not recorded | LIVE-003 | Proposed] No new module or switch. live (unchanged): the camera is offered only while the active provider's keys are set on the data Worker.
+- [2026-12-23T01:17:18+00:00 | Claude Code (cloud) | claude-code | model not recorded | LIVE-004 | Proposed] No new module or switch. live: one more camera provider, cloudflare_realtime, which needs realtime_video; new settings live_viewer_limit and live_monthly_gb_cap (see 0095_live_realtime_camera.sql).
