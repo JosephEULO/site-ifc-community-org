@@ -1,0 +1,102 @@
+{
+  "module": {
+    "label": "Support Guide",
+    "description": "The first guide of the ifc member support team: it answers questions about using the site from a knowledge base the Super Admin approves, and logs every question and answer, with the unanswered ones first. While it is being tested only the Super Admin can use it, even with this on. Starts off."
+  },
+  "screen": {
+    "title": "Support Guide",
+    "intro": "The first guide of the ifc member support team. Only you can see and use it while you test it. Members can’t, even with the switch on.",
+    "parts": "Parts of the Support Guide",
+    "failed": "That didn’t work. Try again.",
+    "notOpen": "The Support Guide isn’t open yet",
+    "notOpenBody": "We’re still testing it. For help now, go to the Help page."
+  },
+  "tabs": {
+    "try": "Try it",
+    "answers": "Answers",
+    "log": "Log"
+  },
+  "try": {
+    "note": "Ask it what a member might ask. Everything you type here is saved in its log.",
+    "you": "You",
+    "name": "Support Guide",
+    "from": "From:",
+    "draft": "This answer is a draft you haven’t approved yet.",
+    "yes": "Yes, that did it",
+    "no": "No, I need more help",
+    "glad": "Glad that did it.",
+    "sorry": "Sorry that didn’t do it. It’s on the list for a person.",
+    "label": "Your question",
+    "example": "How do I get my invite?",
+    "ask": "Ask",
+    "asking": "Asking…",
+    "examples": "Or try one of these:"
+  },
+  "wordsBy": {
+    "rule": "Fixed words, no AI.",
+    "answer": "The saved answer, word for word. No AI.",
+    "ai": "Worded by Cloudflare’s AI from the saved answer."
+  },
+  "answers": {
+    "count": "{{drafts}} of {{total}} answers are drafts waiting for you.",
+    "aiOn": "Cloudflare’s AI is connected and words the replies.",
+    "aiOff": "No AI is connected, so replies are the saved answers word for word.",
+    "add": "Add an answer",
+    "editTitle": "Change this answer",
+    "saved": "Saved.",
+    "approve": "Approve",
+    "edit": "Change",
+    "retire": "Retire",
+    "approveLabel": "Approve: {{question}}",
+    "editLabel": "Change: {{question}}",
+    "retireLabel": "Retire: {{question}}"
+  },
+  "status": {
+    "draft": "Draft",
+    "approved": "Approved",
+    "retired": "Retired"
+  },
+  "form": {
+    "question": "Question",
+    "answer": "Answer",
+    "otherWords": "Other ways members ask it, one on each line",
+    "topic": "Topic",
+    "sourceLabel": "Page it comes from",
+    "sourceUrl": "Link to that page",
+    "isFix": "These steps fix something, so end with “Did that do it?”",
+    "save": "Save",
+    "cancel": "Cancel"
+  },
+  "log": {
+    "count": "{{waiting}} of {{total}} wait for a person.",
+    "waitingOnly": "Only what’s waiting",
+    "none": "Nothing here yet",
+    "noneBody": "Every question and its whole answer shows here.",
+    "helped": "It helped",
+    "notHelped": "It didn’t help",
+    "done": "Mark as done",
+    "reopen": "Reopen",
+    "doneLabel": "Mark as done: {{question}}",
+    "reopenLabel": "Reopen: {{question}}"
+  },
+  "action": {
+    "answered": "Answered",
+    "unanswered": "No answer yet",
+    "handoff": "For a person",
+    "greeting": "Hello"
+  },
+  "reason": {
+    "distress": "Urgent: someone may be in distress",
+    "safety": "Urgent: safety",
+    "complaint": "A complaint about a person",
+    "money": "Money",
+    "legal": "Legal",
+    "person": "Asked for a person"
+  },
+  "examples": {
+    "invite": "When do I get my invite?",
+    "data": "How do I get a copy of my data?",
+    "none": "What camera should I buy?",
+    "person": "Can I talk to a person?"
+  }
+}

@@ -1,0 +1,86 @@
+// The Support Guide's rules, search and wording checks (GUIDE-001). No Worker and no network, so this file also runs alone:
+// `node --test modules/support_guide/tests/worker/rules.test.mjs`.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { HANDOFF_WORDS, WHO_WORDS, asksWhoThisIs, handoffReason } from '../../worker/handoff.js';
+import { findAnswer } from '../../worker/match.js';
+import { QUIRK, checkedWords, replyTo, systemPrompt } from '../../worker/reply.js';
+import { migrationText } from '../../answers/make-migration.mjs';
+
+const read = (f) => readFileSync(new URL(f, import.meta.url), 'utf8');
+const seed = JSON.parse(read('../../answers/en.json'));
+const ANSWERS = seed.map((a, i) => ({ id: i + 1, slug: a.slug, question: a.question, otherWords: a.other_words, answer: a.answer, sourceLabel: a.source_label, sourceUrl: a.source_url, isFix: a.is_fix, status: 'draft' }));
+/** Each line: a question in a member's words, and the answer it should find ("none", "!reason" for a person, "#who"). */
+const ASKED = read('./questions.txt').trim().split('\n').map((l) => l.split(' | '));
+const gotFor = (q) => { const h = handoffReason(q); if (h) return `!${h}`; if (asksWhoThisIs(q)) return '#who'; return findAnswer(q, ANSWERS).best?.slug ?? 'none'; };
+
+test('the seed in the migration is the reviewed file, every answer has a public page, and the wording rules hold', () => {
+  assert.equal(migrationText(), read('../../migrations/0370_support_guide.sql'));
+  assert.ok(seed.length >= 25);
+  assert.equal(new Set(seed.map((a) => a.slug)).size, seed.length);
+  for (const a of seed) {
+    assert.match(a.source_url, /^https:\/\/(www|community)\.theindiefilmcollective\.org\//, a.slug);
+    const all = `${a.question} ${a.answer}`;
+    assert.doesNotMatch(all, /[\u2013\u2014]/, `${a.slug}: no em or en dashes`);
+    assert.doesNotMatch(all, /\b(beta|waitlist|matchmaker|early bird|studio path)\b/i, a.slug);
+    assert.doesNotMatch(all.replace('the NYC Indie Film Collective', ''), /Indie Film Collective|\bIFC\b/, `${a.slug}: lower case`);
+    assert.doesNotMatch(`${all} ${a.other_words}`, /\bbegin\b/i, `${a.slug}: the word BEGIN makes the test helper read the seed as a trigger`);
+    assert.ok((a.answer.match(/^\d\. /gm) ?? []).length <= 3, `${a.slug}: at most three steps`);
+  }
+});
+
+test('every listed hand-off goes to a person, for the listed reason', () => {
+  for (const [q, want] of ASKED.filter(([, w]) => w.startsWith('!'))) assert.equal(gotFor(q), want, q);
+});
+
+test('it says honestly what it is', async () => {
+  for (const [q] of ASKED.filter(([, w]) => w === '#who')) assert.equal((await replyTo(q, ANSWERS)).text, WHO_WORDS, q);
+  assert.match(WHO_WORDS, /AI assistant/);
+});
+
+test('a question it has no answer for is never answered with something else, bar the known few', () => {
+  const wrong = ASKED.filter(([q, want]) => { const got = gotFor(q); return got !== want && got !== 'none'; }).map(([q]) => q);
+  assert.deepEqual(wrong, ['Do you have insurance for shoots?']);
+});
+
+test('it finds at least 95 in 100 of the listed questions', () => {
+  const asked = ASKED.filter(([, w]) => !/^[!#]/.test(w));
+  const found = asked.filter(([q, want]) => gotFor(q) === want).length;
+  assert.ok(found / asked.length >= 0.95, `${found} of ${asked.length}`);
+});
+
+test('a fix ends with the quirk and other answers do not; the page always comes along', async () => {
+  const fix = await replyTo('How do I delete my account?', ANSWERS);
+  assert.ok(fix.text.endsWith(QUIRK)); assert.equal(fix.wordsBy, 'answer');
+  assert.equal(fix.source.url, 'https://community.theindiefilmcollective.org/account-deletion');
+  assert.ok(!(await replyTo('Is it free to join?', ANSWERS)).text.includes(QUIRK));
+});
+
+test('no answer: it says so, and tells them how to reach a person', async () => {
+  const r = await replyTo('What camera should I buy?', ANSWERS);
+  assert.equal(r.action, 'unanswered'); assert.match(r.text, /don’t have an answer for that yet/); assert.match(r.text, /emergency number/);
+  assert.equal((await replyTo('hello', ANSWERS)).action, 'greeting');
+});
+
+test('a hand-off never reaches the AI; with the AI, its words are used only when they add nothing', async () => {
+  let asked = 0;
+  const ai = (text) => async () => { asked += 1; return text; };
+  const urgent = await replyTo('I want to kill myself', ANSWERS, ai('anything'));
+  assert.equal(asked, 0); assert.equal(urgent.reason, 'distress'); assert.equal(urgent.text, HANDOFF_WORDS.distress);
+
+  const worded = await replyTo('Is it free to join?', ANSWERS, ai('Yes, joining is free \u2014 any event cost shows on its page.'));
+  assert.equal(worded.wordsBy, 'ai'); assert.doesNotMatch(worded.text, /\u2014/); assert.ok(worded.source);
+  for (const bad of ['It costs $25 a month.', 'Write to help@example.com', 'See https://example.com/join', 'I’m a real person and joining is free.', '', 'x'.repeat(901)]) {
+    const r = await replyTo('Is it free to join?', ANSWERS, ai(bad));
+    assert.equal(r.wordsBy, 'answer', bad.slice(0, 30)); assert.equal(r.text, seed.find((a) => a.slug === 'what-does-it-cost').answer);
+  }
+  assert.equal((await replyTo('Is it free to join?', ANSWERS, async () => { throw new Error('down'); })).wordsBy, 'answer');
+  assert.equal((await replyTo('Is it free to join?', ANSWERS, ai('PERSON'))).action, 'handoff');
+  assert.equal(checkedWords('NO_ANSWER', ANSWERS.slice(0, 1)).say, 'no');
+});
+
+test('the AI is told only the question’s answers and the rules', () => {
+  const p = systemPrompt(ANSWERS.slice(0, 1));
+  assert.match(p, /NO_ANSWER/); assert.match(p, /Never say or suggest that you are a person/); assert.ok(p.includes(ANSWERS[0].answer)); assert.ok(!p.includes(ANSWERS[1].answer));
+});

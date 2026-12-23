@@ -1,0 +1,572 @@
+[
+  {
+    "slug": "what-is-the-collective",
+    "topic": "About",
+    "question": "What is the indie film collective?",
+    "other_words": [
+      "what is ifc",
+      "who are you",
+      "what do you do",
+      "tell me about the collective",
+      "what is this place",
+      "what is this site"
+    ],
+    "answer": "The indie film collective is a nonprofit, community-driven network of more than 16,000 filmmakers, actors, artists and writers, with members and chapters around the world. We come together through screenings, workshops and meetups. (Federal 501(c)(3) recognition is pending.)",
+    "source_label": "About us, home page",
+    "source_url": "https://www.theindiefilmcollective.org/#about",
+    "is_fix": false
+  },
+  {
+    "slug": "who-started-it",
+    "topic": "About",
+    "question": "Who started the collective?",
+    "other_words": [
+      "who is the founder",
+      "who founded this",
+      "who runs it",
+      "joseph eulo",
+      "history"
+    ],
+    "answer": "Joseph Eulo, our founder and community director, started it in 2010 as the New School Student Film Collective. It grew into the NYC Indie Film Collective, and today it is the indie film collective.",
+    "source_label": "Home page",
+    "source_url": "https://www.theindiefilmcollective.org/",
+    "is_fix": false
+  },
+  {
+    "slug": "what-does-it-cost",
+    "topic": "Joining",
+    "question": "Does it cost anything to join?",
+    "other_words": [
+      "is it free",
+      "how much is membership",
+      "price",
+      "fee",
+      "do i have to pay to join",
+      "does membership cost money",
+      "membership fee"
+    ],
+    "answer": "There’s no cost to join the collective. If an event or program has a cost, it should be shown on its registration page before you sign up.",
+    "source_label": "Request an invite, home page",
+    "source_url": "https://www.theindiefilmcollective.org/#join",
+    "is_fix": false
+  },
+  {
+    "slug": "how-to-join",
+    "topic": "Joining",
+    "question": "How do I join?",
+    "other_words": [
+      "request an invite",
+      "sign up",
+      "become a member",
+      "register",
+      "get an invite",
+      "create an account",
+      "how do i get in"
+    ],
+    "answer": "1. Go to the home page and press Request an Invite.\n2. Enter your email and fill out a short profile.\n3. Agree to the Kindness Code. We email you when your invite is ready.",
+    "source_label": "Request an invite, home page",
+    "source_url": "https://www.theindiefilmcollective.org/#join",
+    "is_fix": true
+  },
+  {
+    "slug": "when-do-invites-start",
+    "topic": "Joining",
+    "question": "When will I get my invite?",
+    "other_words": [
+      "when does it open",
+      "launch date",
+      "i signed up what happens next",
+      "i have not got my invitation yet",
+      "how long do i wait",
+      "still waiting for access",
+      "i signed up when do i join",
+      "signed up last week",
+      "heard nothing back",
+      "when will i hear back",
+      "i registered but have not heard anything"
+    ],
+    "answer": "Pilot invitations start January 1, 2027. Signing up puts you on the pilot invitation list, but it does not open the community right away. We email you when your invite is ready.",
+    "source_label": "Request an invite, home page",
+    "source_url": "https://www.theindiefilmcollective.org/#join",
+    "is_fix": false
+  },
+  {
+    "slug": "do-i-need-experience",
+    "topic": "Joining",
+    "question": "Can I join if I have no experience?",
+    "other_words": [
+      "beginner",
+      "new to film",
+      "never made a film",
+      "i am a student",
+      "do i need equipment",
+      "no camera",
+      "not professional",
+      "do i need my own camera",
+      "do i need gear",
+      "total beginner",
+      "am i welcome",
+      "first timer",
+      "i only have a phone"
+    ],
+    "answer": "Yes. You do not need a finished film or professional equipment. Tell us what you do, what you want to learn, and the kinds of projects you would like to make.",
+    "source_label": "Request an invite, home page",
+    "source_url": "https://www.theindiefilmcollective.org/#join",
+    "is_fix": false
+  },
+  {
+    "slug": "how-old",
+    "topic": "Joining",
+    "question": "How old do I have to be?",
+    "other_words": [
+      "age limit",
+      "minimum age",
+      "under 18",
+      "teenager",
+      "my son",
+      "my daughter",
+      "kids",
+      "minor",
+      "my daughter is 16",
+      "my son is 17",
+      "can my child join"
+    ],
+    "answer": "The online community and the adult Indie Film Lab are for people 18 and older. Please do not register for someone under 18.",
+    "source_label": "Terms of Service",
+    "source_url": "https://community.theindiefilmcollective.org/terms-of-service",
+    "is_fix": false
+  },
+  {
+    "slug": "invite-not-guaranteed",
+    "topic": "Joining",
+    "question": "Is everyone who applies accepted?",
+    "other_words": [
+      "will i be approved",
+      "application review",
+      "was i rejected",
+      "guaranteed membership",
+      "will i be accepted",
+      "definitely accepted"
+    ],
+    "answer": "Membership applications are reviewed by hand, so sending one does not guarantee a place. Please give accurate information when you apply.",
+    "source_label": "Terms of Service",
+    "source_url": "https://community.theindiefilmcollective.org/terms-of-service",
+    "is_fix": false
+  },
+  {
+    "slug": "what-goes-in-my-profile",
+    "topic": "Joining",
+    "question": "What should I put in my profile?",
+    "other_words": [
+      "profile tips",
+      "fill out my profile",
+      "add my reel",
+      "portfolio link",
+      "main role",
+      "write my bio",
+      "what goes in my bio"
+    ],
+    "answer": "Share your main role, where you are based, and a link to your work, like a reel, a short film or a portfolio. Add your interests and experience so other members can find common ground with you.",
+    "source_label": "Get involved, home page",
+    "source_url": "https://www.theindiefilmcollective.org/#how",
+    "is_fix": false
+  },
+  {
+    "slug": "what-is-a-chapter",
+    "topic": "Chapters and crews",
+    "question": "What is a chapter?",
+    "other_words": [
+      "local group",
+      "near me",
+      "meet in person",
+      "is there a chapter in my city",
+      "which cities"
+    ],
+    "answer": "Chapters bring the collective together face to face, in cities that have one. Filmmakers, actors, artists and writers meet there for screenings, workshops and gatherings. You can take part in the wider collective whether or not there is a chapter near you.",
+    "source_label": "Get involved, home page",
+    "source_url": "https://www.theindiefilmcollective.org/#how",
+    "is_fix": false
+  },
+  {
+    "slug": "how-does-a-chapter-start",
+    "topic": "Chapters and crews",
+    "question": "How does a new chapter open?",
+    "other_words": [
+      "start a chapter",
+      "open a chapter in my town",
+      "no chapter near me",
+      "create chapter"
+    ],
+    "answer": "A chapter opens when two or more people in the area join. So the best first step is to request an invite and ask a filmmaker near you to do the same.",
+    "source_label": "Home page",
+    "source_url": "https://www.theindiefilmcollective.org/",
+    "is_fix": false
+  },
+  {
+    "slug": "what-is-an-indie-crew",
+    "topic": "Chapters and crews",
+    "question": "What is an Indie Crew?",
+    "other_words": [
+      "join a crew",
+      "find a team",
+      "build a crew",
+      "find collaborators",
+      "people to work with"
+    ],
+    "answer": "Indie Crews are project-based teams formed to make a film. Writers, actors, filmmakers and artists come together around a shared idea, and each person brings the skills the project needs. You can create one or join one.",
+    "source_label": "Get involved, home page",
+    "source_url": "https://www.theindiefilmcollective.org/#how",
+    "is_fix": false
+  },
+  {
+    "slug": "what-is-the-lounge",
+    "topic": "Rooms",
+    "question": "What is The Lounge?",
+    "other_words": [
+      "where do i say hello",
+      "introduce myself",
+      "main room",
+      "where do i start"
+    ],
+    "answer": "The Lounge is the main room, planned for launch. It is where members introduce themselves, swap stories from set, share wins and ask questions. New here? Say hello and tell us what you make.",
+    "source_label": "Rooms for everyone, home page",
+    "source_url": "https://www.theindiefilmcollective.org/#community",
+    "is_fix": false
+  },
+  {
+    "slug": "find-cast-and-crew",
+    "topic": "Rooms",
+    "question": "How do I find cast and crew for my film?",
+    "other_words": [
+      "post a project",
+      "looking for actors",
+      "need a cinematographer",
+      "need a sound person",
+      "list roles",
+      "projects room",
+      "need a gaffer",
+      "need crew",
+      "hire a crew"
+    ],
+    "answer": "1. Open Projects, one of the rooms planned for launch.\n2. Post your short, feature, web series or music video.\n3. List the roles you need to fill, and let the community find you.",
+    "source_label": "Rooms for everyone, home page",
+    "source_url": "https://www.theindiefilmcollective.org/#community",
+    "is_fix": true
+  },
+  {
+    "slug": "rooms-for-actors",
+    "topic": "Rooms",
+    "question": "Is there a room for actors?",
+    "other_words": [
+      "auditions",
+      "self tape",
+      "casting calls",
+      "greenroom",
+      "scene partner",
+      "headshot",
+      "where do actors go",
+      "i am an actor"
+    ],
+    "answer": "Yes. The Actors’ Greenroom is planned for launch. It is home base for actors: auditions and casting calls from filmmakers in the community, feedback on self-tapes, and scene partners.",
+    "source_label": "Rooms for everyone, home page",
+    "source_url": "https://www.theindiefilmcollective.org/#community",
+    "is_fix": false
+  },
+  {
+    "slug": "rooms-for-writers",
+    "topic": "Rooms",
+    "question": "Is there a room for writers?",
+    "other_words": [
+      "screenwriter",
+      "script feedback",
+      "table read",
+      "share my script",
+      "screenplay notes",
+      "i am a screenwriter"
+    ],
+    "answer": "Yes. The Writers’ Room is planned for launch. Bring a logline, an outline or a full draft, trade notes, and join table reads with actors from the community.",
+    "source_label": "Rooms for everyone, home page",
+    "source_url": "https://www.theindiefilmcollective.org/#community",
+    "is_fix": false
+  },
+  {
+    "slug": "what-events-are-there",
+    "topic": "Events",
+    "question": "What events do you have?",
+    "other_words": [
+      "workshops",
+      "meetups",
+      "screenings",
+      "challenges",
+      "festival",
+      "event dates",
+      "when is the next event",
+      "film festivals",
+      "is there a workshop",
+      "any screenings coming up",
+      "upcoming events"
+    ],
+    "answer": "We plan rough cut and fine cut screenings, hands-on workshops, meetups and film challenges. The ones on the home page are examples. Confirmed dates, places, accessibility details and registration will be posted when they are available.",
+    "source_label": "Events, home page",
+    "source_url": "https://www.theindiefilmcollective.org/#events",
+    "is_fix": false
+  },
+  {
+    "slug": "share-a-rough-cut",
+    "topic": "Events",
+    "question": "How do I get feedback on my film?",
+    "other_words": [
+      "rough cut",
+      "fine cut",
+      "notes on my edit",
+      "screen my film",
+      "watch my short",
+      "show a work in progress"
+    ],
+    "answer": "Bring a scene, an assembly or a near-final cut to a Rough Cuts screening. A small group of fellow filmmakers gives you notes on story, pacing, sound and picture, in person or in a live online session. Dates will be posted when they are confirmed.",
+    "source_label": "Events, home page",
+    "source_url": "https://www.theindiefilmcollective.org/#events",
+    "is_fix": false
+  },
+  {
+    "slug": "what-is-the-lab",
+    "topic": "Indie Film Lab",
+    "question": "What is the Indie Film Lab?",
+    "other_words": [
+      "lab",
+      "shoot with what you got",
+      "hands on program",
+      "difference between the lab and the collective"
+    ],
+    "answer": "The collective is the wider community for finding people and sharing your craft. The Lab is its hands-on side: making films, trying new roles, and sharing rough cuts for feedback. Shoot with what you got.",
+    "source_label": "Indie Film Lab, home page",
+    "source_url": "https://www.theindiefilmcollective.org/#lab",
+    "is_fix": false
+  },
+  {
+    "slug": "how-to-apply-to-the-lab",
+    "topic": "Indie Film Lab",
+    "question": "How do I apply to the Lab?",
+    "other_words": [
+      "lab application",
+      "join the lab",
+      "lab open",
+      "join the indie film lab"
+    ],
+    "answer": "Members apply to the Lab separately, once Lab applications open. For now, request an invite to the collective and you will get Lab updates.",
+    "source_label": "Indie Film Lab, home page",
+    "source_url": "https://www.theindiefilmcollective.org/#lab",
+    "is_fix": false
+  },
+  {
+    "slug": "what-is-the-kindness-code",
+    "topic": "Kindness Code",
+    "question": "What is the Kindness Code?",
+    "other_words": [
+      "code of conduct",
+      "rules",
+      "community guidelines",
+      "what are the rules",
+      "what do i agree to"
+    ],
+    "answer": "It is our code of conduct: how we treat each other on set, at events, online and in private messages. It stands for kindness, collaboration, fairness and emotional honesty. Everyone agrees to it when they join.",
+    "source_label": "The Collective Kindness Code",
+    "source_url": "https://community.theindiefilmcollective.org/code-of-conduct",
+    "is_fix": false
+  },
+  {
+    "slug": "how-to-report",
+    "topic": "Kindness Code",
+    "question": "How do I report a post, a profile or a message?",
+    "other_words": [
+      "flag a post",
+      "report button",
+      "report spam",
+      "report a fake account",
+      "report someone",
+      "report harassment",
+      "report bullying",
+      "report a member"
+    ],
+    "answer": "1. Press Report on the post, profile or message.\n2. Or contact a moderator, privately if you like.\nA real person reads every report, usually within 48 hours. We never punish anyone for reporting in good faith.",
+    "source_label": "The Collective Kindness Code",
+    "source_url": "https://community.theindiefilmcollective.org/code-of-conduct",
+    "is_fix": true
+  },
+  {
+    "slug": "what-happens-after-a-report",
+    "topic": "Kindness Code",
+    "question": "What happens after I report something?",
+    "other_words": [
+      "after reporting",
+      "is my report private",
+      "how long does a report take",
+      "what will you do about my report",
+      "how long until you look at my report"
+    ],
+    "answer": "A real person reads it, usually within 48 hours. Depending on what happened, the answer can be a conversation, a warning, removing content, a temporary suspension, or removal from the community. Serious harm is handled immediately.",
+    "source_label": "The Collective Kindness Code",
+    "source_url": "https://community.theindiefilmcollective.org/code-of-conduct",
+    "is_fix": false
+  },
+  {
+    "slug": "pay-to-audition",
+    "topic": "Kindness Code",
+    "question": "Should I ever pay to audition?",
+    "other_words": [
+      "they asked for money to audition",
+      "casting fee",
+      "is this casting call a scam",
+      "pay for a role"
+    ],
+    "answer": "No. No one should ever be asked to pay to audition. If a call asks you to, press Report on it or tell a moderator.",
+    "source_label": "The Collective Kindness Code",
+    "source_url": "https://community.theindiefilmcollective.org/code-of-conduct",
+    "is_fix": false
+  },
+  {
+    "slug": "what-a-casting-call-needs",
+    "topic": "Kindness Code",
+    "question": "What do I have to say in a casting or crew call?",
+    "other_words": [
+      "post a casting call",
+      "write a crew call",
+      "unpaid role rules",
+      "casting rules",
+      "what to put in a casting call",
+      "what goes in a casting call"
+    ],
+    "answer": "Every call must say what the role or job is, the dates, the location, and whether it is paid, deferred or volunteer. Auditions happen in professional settings, and nobody pays to audition.",
+    "source_label": "The Collective Kindness Code",
+    "source_url": "https://community.theindiefilmcollective.org/code-of-conduct",
+    "is_fix": false
+  },
+  {
+    "slug": "something-is-broken",
+    "topic": "Site help",
+    "question": "Something on the site is not working. What do I do?",
+    "other_words": [
+      "bug",
+      "error",
+      "page is broken",
+      "button does not work",
+      "site is down",
+      "glitch",
+      "report a bug",
+      "will not load",
+      "page will not load",
+      "page won't load",
+      "stuck loading",
+      "blank page",
+      "button does nothing",
+      "upload fails",
+      "nothing happens when i press",
+      "site keeps crashing",
+      "frozen"
+    ],
+    "answer": "1. Use Report a Bug and say which page you were on.\n2. Say what you did and what happened.\n3. If you can’t reach it, write to support@theindiefilmcollective.org.",
+    "source_label": "The Collective Kindness Code",
+    "source_url": "https://community.theindiefilmcollective.org/code-of-conduct",
+    "is_fix": true
+  },
+  {
+    "slug": "contact-support",
+    "topic": "Site help",
+    "question": "How do I contact support?",
+    "other_words": [
+      "email address",
+      "talk to the team",
+      "get in touch",
+      "phone number",
+      "reach you"
+    ],
+    "answer": "Write to support@theindiefilmcollective.org. For questions about your personal information, write to privacy@theindiefilmcollective.org.",
+    "source_label": "Terms of Service",
+    "source_url": "https://community.theindiefilmcollective.org/terms-of-service",
+    "is_fix": false
+  },
+  {
+    "slug": "who-owns-my-work",
+    "topic": "Your work",
+    "question": "Who owns the work I post?",
+    "other_words": [
+      "copyright",
+      "do you own my film",
+      "rights to my script",
+      "can you use my video",
+      "intellectual property",
+      "license"
+    ],
+    "answer": "You do. You keep ownership of your scripts, films, photos, audio and artwork. Posting gives the collective only a limited permission to store and show it on the site, following your visibility settings. It is not permission to sell or distribute your film.",
+    "source_label": "Terms of Service",
+    "source_url": "https://community.theindiefilmcollective.org/terms-of-service",
+    "is_fix": false
+  },
+  {
+    "slug": "what-are-the-agreements",
+    "topic": "Your work",
+    "question": "What are the working agreements?",
+    "other_words": [
+      "contract for my crew",
+      "bill of rights",
+      "deal memo",
+      "sweat equity",
+      "collaborators bill of rights",
+      "actors bill of rights",
+      "get it in writing"
+    ],
+    "answer": "There are two: the Collaborators Bill of Rights for crew and other talent, and the Actors Bill of Rights for actors. Each has a deal memo on top (the project, the producer, you, and what you get) and then the full agreement with every term. For legal questions, ask a lawyer.",
+    "source_label": "Working agreements, home page",
+    "source_url": "https://www.theindiefilmcollective.org/#agreements",
+    "is_fix": false
+  },
+  {
+    "slug": "who-can-see-my-profile",
+    "topic": "Privacy",
+    "question": "Who can see my profile?",
+    "other_words": [
+      "private profile",
+      "hide my profile",
+      "visibility settings",
+      "is my information public",
+      "who sees my location"
+    ],
+    "answer": "Private by default is our design standard. Where the site offers a choice, you decide who sees the optional parts of your profile. A private profile does not make your posts private, so check who a post or group is for before you share.",
+    "source_label": "Privacy Policy",
+    "source_url": "https://community.theindiefilmcollective.org/privacy-policy",
+    "is_fix": false
+  },
+  {
+    "slug": "see-or-fix-my-data",
+    "topic": "Privacy",
+    "question": "How do I get a copy of my data, or correct it?",
+    "other_words": [
+      "download my data",
+      "export",
+      "what do you know about me",
+      "change my information",
+      "gdpr"
+    ],
+    "answer": "1. On the community site, open Settings, then Your data.\n2. Or write to privacy@theindiefilmcollective.org.\nWe may ask you to confirm who you are first.",
+    "source_label": "Privacy Policy",
+    "source_url": "https://community.theindiefilmcollective.org/privacy-policy",
+    "is_fix": true
+  },
+  {
+    "slug": "delete-my-account",
+    "topic": "Privacy",
+    "question": "How do I delete my account?",
+    "other_words": [
+      "close my account",
+      "leave the collective",
+      "remove my profile",
+      "cancel membership",
+      "erase my data",
+      "deactivate"
+    ],
+    "answer": "1. On the community site, open Settings, then Your data.\n2. Or write to privacy@theindiefilmcollective.org, which also works if you can’t sign in.\nDeactivating stops normal use and limits who can see your profile, so you can come back later. Deleting may not be reversible once it is done.",
+    "source_label": "Account Deactivation and Deletion",
+    "source_url": "https://community.theindiefilmcollective.org/account-deletion",
+    "is_fix": true
+  }
+]

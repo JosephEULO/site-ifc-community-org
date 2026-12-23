@@ -27,7 +27,7 @@ before(async () => {
 after(() => w?.mf.dispose());
 
 test('the public door has what modules need, and nothing private', () => {
-  assert.deepEqual(Object.keys(door).sort(), ['HttpError', 'anyone', 'auditStatement', 'json', 'kitModuleOn', 'levelAccess', 'member', 'moderator', 'nowIso', 'readJson', 'requireLevel', 'superAdmin']);
+  assert.deepEqual(Object.keys(door).sort(), ['HttpError', 'anyone', 'askCloudflareAi', 'auditStatement', 'cloudflareAiReady', 'json', 'kitModuleOn', 'levelAccess', 'member', 'moderator', 'nowIso', 'readJson', 'requireLevel', 'superAdmin']);
 });
 
 test('collective_plus off: requireLevel gives the same answer as the existing modules’ rule for every level and rule', async () => {

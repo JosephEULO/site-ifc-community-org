@@ -49,3 +49,4 @@ Blocks reserved on Dec 18, 2026 for every Wave 1–3 module, in the order of the
 | `indiemdb_profile` | 0340–0349 | #28 | KIT-001 | 2026-12-18 |
 | `indiemdb_projects` | 0350–0359 | #29 | KIT-001 | 2026-12-18 |
 | `example_hello` | 9900–9909 | test-only sample | KIT-001 | 2026-12-18 |
+| `support_guide` | 0370–0379 | owner request, Dec 23, 2026 | GUIDE-001 | 2026-12-23 |

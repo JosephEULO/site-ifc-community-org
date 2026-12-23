@@ -1,0 +1,24 @@
+{
+  "$schema": "../../src/core/modules/manifest.schema.json",
+  "id": "support_guide",
+  "kind": "module",
+  "parent": null,
+  "group": "staff",
+  "label": "Support Guide",
+  "description": "The first guide of the ifc member support team: it answers questions about using the site from a knowledge base the Super Admin approves, and logs every question and answer, with the unanswered ones first. While it is being tested only the Super Admin can use it, even with this on. Starts off.",
+  "defaultOn": false,
+  "level": {
+    "min": "community",
+    "below": "locked"
+  },
+  "migrations": {
+    "block": [
+      370,
+      379
+    ]
+  },
+  "tables": [
+    "support_guide_answers",
+    "support_guide_log"
+  ]
+}

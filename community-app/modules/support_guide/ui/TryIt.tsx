@@ -1,0 +1,69 @@
+/** Try it: one question at a time, each reply with the page it came from and, for a fix, "Did that do it?". */
+import { useId, useState } from 'react';
+import { Button, Card, moduleNamespace, useT } from '@/core/public';
+import type { Api, Reply } from '../client/api';
+
+interface Turn { question: string; reply: Reply; helped?: boolean }
+
+/** One it answers, one that is a fix, one it has no answer for, and one that goes to a person. */
+const EXAMPLES = ['invite', 'data', 'none', 'person'] as const;
+
+export function TryIt({ api }: { api: Api }) {
+  const { t } = useT(moduleNamespace('support_guide'));
+  const id = useId();
+  const [text, setText] = useState('');
+  const [turns, setTurns] = useState<Turn[]>([]);
+  const [asking, setAsking] = useState(false);
+  const [error, setError] = useState('');
+
+  const ask = async (given?: string) => {
+    const question = (given ?? text).trim();
+    if (!question || asking) return;
+    setAsking(true); setError('');
+    const r = await api.ask(question);
+    setAsking(false);
+    if (!r.ok) { setError(r.errors[0] ?? t('screen.failed')); return; }
+    setTurns((was) => [...was, { question, reply: r.value }]);
+    setText('');
+  };
+  const helped = async (turn: Turn, yes: boolean) => {
+    const r = await api.mark(turn.reply.id, { helped: yes });
+    if (r.ok) setTurns((was) => was.map((x) => (x.reply.id === turn.reply.id ? { ...x, helped: yes } : x)));
+    else setError(r.errors[0] ?? t('screen.failed'));
+  };
+
+  return (
+    <div className="flex flex-col gap-4">
+      <p className="text-sm text-text/80">{t('try.note')}</p>
+      {turns.length === 0 && (
+        <div className="flex flex-col gap-2">
+          <p className="text-sm font-medium">{t('try.examples')}</p>
+          <div className="flex flex-wrap gap-2">{EXAMPLES.map((k) => <Button key={k} type="button" size="sm" variant="secondary" disabled={asking} onClick={() => void ask(t(`examples.${k}`))}>{t(`examples.${k}`)}</Button>)}</div>
+        </div>
+      )}
+      <ol className="flex flex-col gap-4" aria-live="polite">
+        {turns.map((x) => (
+          <li key={x.reply.id} className="flex flex-col gap-2">
+            <p className="max-w-xl self-end whitespace-pre-line break-words rounded-xl bg-surface-2 px-4 py-2.5 text-text"><span className="sr-only">{t('try.you')}: </span>{x.question}</p>
+            <Card className="flex max-w-2xl flex-col gap-3 p-5">
+              <p className="text-sm font-semibold text-tungsten">{t('try.name')}</p>
+              <p className="whitespace-pre-line break-words text-text">{x.reply.text}</p>
+              {x.reply.source && <p className="text-sm text-text/80">{t('try.from')} <a className="font-medium text-tungsten" href={x.reply.source.url} target="_blank" rel="noopener noreferrer">{x.reply.source.label}</a></p>}
+              <p className="text-xs text-text/75">{t(`wordsBy.${x.reply.wordsBy}`)}{x.reply.draft ? ` ${t('try.draft')}` : ''}</p>
+              {x.reply.action === 'answered' && x.reply.source && (x.helped === undefined
+                ? <div className="flex flex-wrap gap-2"><Button type="button" variant="secondary" size="sm" onClick={() => void helped(x, true)}>{t('try.yes')}</Button><Button type="button" variant="ghost" size="sm" onClick={() => void helped(x, false)}>{t('try.no')}</Button></div>
+                : <p role="status" className="text-sm">{t(x.helped ? 'try.glad' : 'try.sorry')}</p>)}
+            </Card>
+          </li>
+        ))}
+      </ol>
+      {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+      <form className="flex max-w-2xl flex-col gap-2" onSubmit={(e) => { e.preventDefault(); void ask(); }}>
+        <label className="text-sm font-medium" htmlFor={id}>{t('try.label')}</label>
+        <textarea id={id} rows={2} maxLength={600} value={text} onChange={(e) => setText(e.target.value)} placeholder={t('try.example')}
+          className="rounded-lg border border-line bg-surface px-3 py-2 text-text" />
+        <div><Button type="submit" disabled={asking}>{t(asking ? 'try.asking' : 'try.ask')}</Button></div>
+      </form>
+    </div>
+  );
+}

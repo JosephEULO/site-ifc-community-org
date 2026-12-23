@@ -2,7 +2,9 @@
 // src/core/modules/kit.sync.test.ts fails when this file and the manifests differ.
 // Samples are mounted only when the Worker has KIT_SAMPLES = "on" (the tests); no deployed Worker sets it.
 import { routes as routes0 } from '../../../modules/_example_hello/worker/routes.js';
+import { routes as routes1 } from '../../../modules/support_guide/worker/routes.js';
 
 export const KIT_ROUTES = Object.freeze([
   { module: "example_hello", sample: true, routes: routes0 },
+  { module: "support_guide", sample: false, routes: routes1 },
 ]);

@@ -1,0 +1,102 @@
+{
+  "module": {
+    "label": "Guide d’assistance",
+    "description": "Le premier guide de l’équipe d’assistance aux membres d’ifc : il répond aux questions sur l’utilisation du site à partir d’une base de connaissances approuvée par le Super Admin, et garde chaque question et réponse, celles sans réponse en premier. Pendant les essais, seul le Super Admin peut l’utiliser, même s’il est activé. Désactivé au départ."
+  },
+  "screen": {
+    "title": "Guide d’assistance",
+    "intro": "Le premier guide de l’équipe d’assistance aux membres d’ifc. Vous seul pouvez le voir et l’utiliser pendant vos essais. Les membres ne le peuvent pas, même s’il est activé.",
+    "parts": "Parties du Guide d’assistance",
+    "failed": "Cela n’a pas marché. Réessayez.",
+    "notOpen": "Le Guide d’assistance n’est pas encore ouvert",
+    "notOpenBody": "Nous le testons encore. Pour de l’aide maintenant, allez à la page Aide."
+  },
+  "tabs": {
+    "try": "Essayer",
+    "answers": "Réponses",
+    "log": "Journal"
+  },
+  "try": {
+    "note": "Posez-lui une question comme le ferait un membre. Tout ce que vous écrivez ici est gardé dans son journal.",
+    "you": "Vous",
+    "name": "Guide d’assistance",
+    "from": "Source :",
+    "draft": "Cette réponse est un brouillon que vous n’avez pas encore approuvé.",
+    "yes": "Oui, c’est réglé",
+    "no": "Non, il me faut plus d’aide",
+    "glad": "Ravi que ce soit réglé.",
+    "sorry": "Désolé que cela n’ait pas suffi. C’est sur la liste pour une personne.",
+    "label": "Votre question",
+    "example": "How do I get my invite?",
+    "ask": "Demander",
+    "asking": "En cours…",
+    "examples": "Ou essayez l’une d’elles (le guide comprend l’anglais pour l’instant) :"
+  },
+  "wordsBy": {
+    "rule": "Texte fixe, sans IA.",
+    "answer": "La réponse enregistrée, mot pour mot. Sans IA.",
+    "ai": "Rédigée par l’IA de Cloudflare à partir de la réponse enregistrée."
+  },
+  "answers": {
+    "count": "{{drafts}} réponses sur {{total}} sont des brouillons qui vous attendent.",
+    "aiOn": "L’IA de Cloudflare est connectée et rédige les réponses.",
+    "aiOff": "Aucune IA n’est connectée : les réponses sont celles enregistrées, mot pour mot.",
+    "add": "Ajouter une réponse",
+    "editTitle": "Modifier cette réponse",
+    "saved": "Enregistré.",
+    "approve": "Approuver",
+    "edit": "Modifier",
+    "retire": "Retirer",
+    "approveLabel": "Approuver : {{question}}",
+    "editLabel": "Modifier : {{question}}",
+    "retireLabel": "Retirer : {{question}}"
+  },
+  "status": {
+    "draft": "Brouillon",
+    "approved": "Approuvée",
+    "retired": "Retirée"
+  },
+  "form": {
+    "question": "Question",
+    "answer": "Réponse",
+    "otherWords": "Autres façons de le demander, une par ligne",
+    "topic": "Sujet",
+    "sourceLabel": "Page d’origine",
+    "sourceUrl": "Lien vers cette page",
+    "isFix": "Ces étapes règlent un problème : terminer par « Did that do it? »",
+    "save": "Enregistrer",
+    "cancel": "Annuler"
+  },
+  "log": {
+    "count": "{{waiting}} sur {{total}} attendent une personne.",
+    "waitingOnly": "Seulement ce qui attend",
+    "none": "Rien pour l’instant",
+    "noneBody": "Chaque question et sa réponse complète apparaissent ici.",
+    "helped": "Cela a aidé",
+    "notHelped": "Cela n’a pas aidé",
+    "done": "Marquer comme fait",
+    "reopen": "Rouvrir",
+    "doneLabel": "Marquer comme fait : {{question}}",
+    "reopenLabel": "Rouvrir : {{question}}"
+  },
+  "action": {
+    "answered": "Répondu",
+    "unanswered": "Pas encore de réponse",
+    "handoff": "Pour une personne",
+    "greeting": "Bonjour"
+  },
+  "reason": {
+    "distress": "Urgent : une personne est peut-être en détresse",
+    "safety": "Urgent : sécurité",
+    "complaint": "Une plainte au sujet d’une personne",
+    "money": "Argent",
+    "legal": "Juridique",
+    "person": "A demandé une personne"
+  },
+  "examples": {
+    "invite": "When do I get my invite?",
+    "data": "How do I get a copy of my data?",
+    "none": "What camera should I buy?",
+    "person": "Can I talk to a person?"
+  }
+}
