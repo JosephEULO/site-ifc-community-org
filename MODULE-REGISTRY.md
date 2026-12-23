@@ -80,3 +80,5 @@ Populate from code inspection; proposed entries must be labeled Proposed. Status
 - [2026-12-23T00:08:59+00:00 | Claude Code (cloud) | claude-code | model not recorded | MSG-003 | Proposed] New switch messenger_group_calls (Group calls), off to start, seeded off by 0098_messenger_group_calls.sql, in both Super Admin areas; a missing row reads off. Needs messenger_chat_heads and realtime_video. With it off, one-to-one calls work as before.
 
 - [2026-12-23T00:35:08+00:00 | Claude Code (cloud) | claude-code | model not recorded | MSG-008 | Proposed] New switch messenger_call_push (Call notifications), off to start, seeded off by 0099_messenger_call_push.sql, in both Super Admin areas; a missing row reads off. Needs messenger_chat_heads, push_notifications and the two OneSignal keys. New member columns are in MEMBER_LINKS.
+
+- [2026-12-23T03:28:38+00:00 | Claude Code (cloud) | claude-code | model not recorded | DOCK-001 | Proposed] No new module or switch. mobile_layout_v2 (unchanged): tap area rule corrected for photo links.
