@@ -6,7 +6,6 @@ import { useViewer } from '@/core/auth/useViewer';
 import { useT } from '@/core/i18n';
 import { Avatar, IfcLogo } from '@/design-system';
 import { CallIcon } from './CallIcon';
-import { CallVideo } from './CallVideo';
 import { cameraShape, VIDEO_WINDOW, VOICE_WINDOW } from './callWindow';
 import { useCallStore, type Unanswered } from './callStore';
 import { clock, VoicePlayer } from './MessageClip';
@@ -79,8 +78,8 @@ export function LeaveMessage({ to }: { to: Unanswered }) {
       {isVideo && !showing && <span aria-hidden data-testid="call-logo" className="pointer-events-none absolute bottom-4 right-[1.125rem] w-[4.75rem] @max-[36rem]:hidden handheld:bottom-auto handheld:left-3.5 handheld:right-auto handheld:top-3 handheld:!block handheld:w-11"><IfcLogo className="block h-auto w-full" title="" /></span>}
 
       <div className={clsx('relative flex min-h-0 flex-1 flex-col items-center justify-center gap-3 px-5 text-center', isVideo ? 'pt-9' : 'pt-5')}>
-        {/* The picture as it is recorded, then as it will be sent. */}
-        {step === 'recording' && kind === 'video' && stream && <div className="relative min-h-0 w-full flex-1 overflow-hidden rounded-xl bg-black"><CallVideo stream={stream} muted label={t('Calls.yourCamera')} className="absolute inset-0 size-full -scale-x-100" /></div>}
+        {/* The whole picture, never cropped: what is recorded, then what will be sent. */}
+        {step === 'recording' && kind === 'video' && stream && <video ref={(el) => { if (el && el.srcObject !== stream) el.srcObject = stream; }} autoPlay playsInline muted aria-label={t('Calls.yourCamera')} className="min-h-0 w-full flex-1 -scale-x-100 rounded-xl bg-black object-contain" />}
         {step === 'review' && kind === 'video' && url && !cantPlay && (
           <video src={url} controls playsInline aria-label={t('Clip.yours')} onError={() => setCantPlay(true)} onLoadedMetadata={(e) => setShape(e.currentTarget.videoWidth, e.currentTarget.videoHeight)} className="min-h-0 w-full flex-1 rounded-xl bg-black object-contain" />
         )}
@@ -100,19 +99,19 @@ export function LeaveMessage({ to }: { to: Unanswered }) {
         {note && <p role="alert" className="max-w-sm rounded-lg bg-black/60 px-3 py-1.5 text-xs">{note}</p>}
       </div>
 
-      <div className="relative mx-auto flex w-full max-w-[34rem] flex-wrap justify-center gap-2 px-5 pb-2 pt-3">
+      <div className="relative mx-auto flex w-full max-w-[40rem] flex-wrap justify-center gap-2 px-5 pb-2 pt-3">
         {step === 'recording' ? (
           <><button ref={mainRef} type="button" onClick={stop} className={clsx(wideButton, 'flex-1 bg-red-600 text-white')}>{t('Clip.stop')}</button>
             <button type="button" onClick={reset} className={clsx(wideButton, plain, 'flex-1')}>{t('Clip.discard')}</button></>
         ) : step === 'review' ? (!sent && (
-          <><button ref={mainRef} type="button" onClick={() => void send()} disabled={sending} className={clsx(wideButton, gold, 'basis-full')}>{t('Clip.send')}</button>
+          <><button ref={mainRef} type="button" onClick={() => void send()} disabled={sending} className={clsx(wideButton, gold, isVideo ? 'basis-full sm:basis-0 sm:flex-1 handheld:basis-full' : 'basis-full')}>{t('Clip.send')}</button>
             <button type="button" onClick={() => record(kind)} disabled={sending} className={clsx(wideButton, plain, 'flex-1')}>{t('Clip.again')}</button>
             <button type="button" onClick={reset} disabled={sending} className={clsx(wideButton, plain, 'flex-1')}>{t('Clip.discard')}</button></>
         )) : (
           <><button ref={mainRef} type="button" onClick={() => record('voice')} disabled={step === 'starting'} className={clsx(wideButton, gold, isVideo && 'sm:flex-1')}><CallIcon name="mic" className="size-5" />{t('Clip.leaveVoice')}</button>
             <button type="button" onClick={() => record('video')} disabled={step === 'starting'} className={clsx(wideButton, gold, isVideo && 'sm:flex-1')}><CallIcon name="video" className="size-5" />{t('Clip.leaveVideo')}</button></>
         )}
-        {step !== 'recording' && <button type="button" onClick={clear} disabled={sending} className={clsx(wideButton, 'text-white/80 hover:text-white')}>{t('Clip.close')}</button>}
+        {step !== 'recording' && <button type="button" onClick={clear} disabled={sending} className={clsx(wideButton, 'text-white/80 hover:text-white', isVideo && step === 'review' && 'sm:w-auto sm:px-3 handheld:w-full')}>{t('Clip.close')}</button>}
       </div>
       <p className="relative px-4 pb-2.5 text-center text-[11px] text-white/60">{t('Calls.notRecorded')} {t('Clip.private')}</p>
     </section>

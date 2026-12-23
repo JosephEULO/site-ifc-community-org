@@ -27,7 +27,7 @@ async function open(page: Page, { modules = ON as Record<string, boolean>, busy 
       }
       if (want?.video) {
         const c = document.createElement('canvas'); c.width = upright ? 360 : 640; c.height = upright ? 640 : 360;
-        const img = new Image(); img.src = '/src/assets/demo/maya-chen.webp'; await img.decode().catch(() => undefined);
+        const img = new Image(); img.src = '/src/assets/demo/person-elena-rivera.webp'; await img.decode().catch(() => undefined);
         const draw = () => { const g = c.getContext('2d')!; if (img.width) { const k = Math.max(c.width / img.width, c.height / img.height); g.drawImage(img, (c.width - img.width * k) / 2, (c.height - img.height * k) * 0.25, img.width * k, img.height * k); } else { g.fillStyle = '#a63'; g.fillRect(0, 0, c.width, c.height); } };
         draw(); setInterval(draw, 100);
         out.addTrack(c.captureStream(10).getVideoTracks()[0]!);
@@ -157,7 +157,8 @@ test('it stops by itself after 60 seconds; a blocked microphone is explained', a
   await chat.getByRole('button', { name: /^Call Theo/ }).click();
   const w = box(page);
   await w.getByRole('button', { name: 'Leave a voice message' }).click();
-  await expect(w.getByRole('timer')).toBeVisible();
+  // Counting down: the browser's recorder really has started.
+  await expect(w.getByRole('timer')).toHaveText(/^0:5[0-8] left$/, { timeout: 10_000 });
   await page.clock.fastForward(61_000);
   await expect(w.getByText('Ready to send, 1:00 long')).toBeVisible();
   await page.evaluate(() => { navigator.mediaDevices.getUserMedia = async () => { throw new DOMException('no', 'NotAllowedError'); }; });
