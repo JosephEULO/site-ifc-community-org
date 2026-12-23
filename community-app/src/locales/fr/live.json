@@ -124,6 +124,28 @@
     "replayLabel": "Rediffusion : {{title}}",
     "noReplay": "Cette session est terminée. Il n’y a pas de rediffusion."
   },
+  "RealtimeStage": {
+    "title": {
+      "stream": "Flux de la caméra",
+      "full": "Le direct est complet"
+    },
+    "state": {
+      "connecting": "Connexion…",
+      "waiting": "La caméra de l’hôte n’est pas encore allumée. L’image démarre toute seule.",
+      "full": "Toutes les places sont prises pour le moment. Vous entrerez automatiquement dès qu’une place se libère, et le chat reste ouvert.",
+      "capped": "La vidéo en direct de ce mois est épuisée : personne d’autre ne peut regarder pour le moment. Le chat reste ouvert.",
+      "ended": "Vous ne pouvez pas regarder cette session pour le moment.",
+      "failed": "Le flux ne peut pas être lu pour le moment. Nouvel essai…"
+    },
+    "unmute": "Toucher pour le son",
+    "reconnecting": "Reconnexion…",
+    "notRecorded": "Ce direct n’est pas enregistré : il n’y aura pas de rediffusion.",
+    "watching_one": "{{n}} personne regarde. {{limit}} places au total.",
+    "watching_other": "{{n}} personnes regardent. {{limit}} places au total.",
+    "hostReconnecting": "Votre connexion a été coupée. Reconnexion…",
+    "nearLimit": "Il reste peu de vidéo en direct ce mois-ci : {{used}} Go utilisés sur {{cap}}.",
+    "atCap": "La vidéo en direct de ce mois est épuisée. Les personnes présentes peuvent rester, mais personne d’autre ne peut entrer."
+  },
   "GoLiveDialog": {
     "cantHostOther": "Vous ne pouvez pas diffuser d’autres liens ici.",
     "cantHostCamera": "Vous ne pouvez pas diffuser en direct depuis la caméra ici.",
@@ -131,6 +153,7 @@
     "offCamera": "Le direct depuis votre caméra n’est pas encore prêt. Choisissez « Un lien de flux ou de réunion ».",
     "anyLink": "N’importe quel lien https de flux ou de réunion.",
     "minutesUsed": "Les minutes de caméra de ce mois sont épuisées.",
+    "videoUsed": "La vidéo en direct de ce mois est épuisée.",
     "minutesLeft_one": "Il reste {{minutes}} minute de caméra ce mois-ci.",
     "minutesLeft_other": "Il reste {{minutes}} minutes de caméra ce mois-ci.",
     "joinButton": "{{site}} : les membres voient un bouton « Rejoindre le direct ».",

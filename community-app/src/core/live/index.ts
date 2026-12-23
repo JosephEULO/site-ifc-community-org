@@ -8,7 +8,7 @@ import * as mock from './mockLive';
 import * as live from './supabaseLive';
 import * as cfLive from './cloudflareLive';
 import { chooseBackend } from '../api/chooseBackend';
-import { type CameraAdapter, demoCameraAdapter, type MeetingJoin, passCameraAdapter } from './camera';
+import { CAMERA_NOT_CONNECTED, type CameraAdapter, demoCameraAdapter, type MeetingJoin, passCameraAdapter } from './camera';
 
 export * from './types';
 export {
@@ -73,6 +73,10 @@ export function cameraAdapter(): CameraAdapter {
 }
 
 export { MustAgree, RealtimeRoom, type RecordingDoor, type RecordingNews, type RoomCall } from './realtimeRoom';
+export { LiveHost, LiveViewer, type HostStatus, type ViewerState } from './liveStream';
+
+/** Live from the camera over Cloudflare Realtime (LIVE-004): the data service's POST /live/realtime. Only there. */
+export const liveRealtimeCall: import('./realtimeRoom').RoomCall = async (body) => (BACKEND === 'cloudflare' ? cfLive.cloudflareLiveRealtimeCall(body) : { status: 503, body: { error: CAMERA_NOT_CONNECTED } });
 
 /** Calls the realtime-room function (Meetings on Cloudflare Realtime); errors come back with their status and message. */
 export const realtimeCall: import('./realtimeRoom').RoomCall = async (body) => {

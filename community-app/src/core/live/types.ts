@@ -13,7 +13,7 @@ export interface LiveSession {
   kind: LiveKind;
   /**
    * youtube, vimeo, facebook, twitch, streamyard, hls or video (players); zoom, riverside, meet or other (join links);
-   * cloudflare_stream, agora or zoom for the camera.
+   * cloudflare_stream, cloudflare_realtime, agora or zoom for the camera.
    */
   provider: string | null;
   title: string;
@@ -36,6 +36,8 @@ export interface LiveAccess {
   goLiveCamera: boolean;
   /** Camera Live can start: switched on by the Super Admin, and the chosen provider's keys are on the server (LIVE-003). */
   cameraConnected: boolean;
+  /** Cloudflare Realtime is the provider and this month's Live video is used up (LIVE-004). */
+  cameraAtCap: boolean;
   cameraProvider: CameraProvider;
   cameraMinutesLeft: number;
 }
@@ -48,10 +50,11 @@ export type CameraHosts = 'same_as_embedded' | 'moderators' | 'super_admin';
  * Cloudflare Stream Live is the default; the Super Admin can switch to Agora (Joey, 2026-11-13), Zoom (the Video SDK) or
  * Other, where hosts paste any https link instead of using the camera (Joey, 2026-11-14).
  */
-export type CameraProvider = 'cloudflare_stream' | 'agora' | 'zoom' | 'other';
-export const CAMERA_PROVIDERS: readonly CameraProvider[] = ['cloudflare_stream', 'agora', 'zoom', 'other'];
+export type CameraProvider = 'cloudflare_stream' | 'cloudflare_realtime' | 'agora' | 'zoom' | 'other';
+export const CAMERA_PROVIDERS: readonly CameraProvider[] = ['cloudflare_stream', 'cloudflare_realtime', 'agora', 'zoom', 'other'];
 export const CAMERA_PROVIDER_LABELS: Record<CameraProvider, string> = {
   cloudflare_stream: 'Cloudflare Stream Live (default)',
+  cloudflare_realtime: 'Cloudflare Realtime (free up to the monthly limit)',
   agora: 'Agora',
   zoom: 'Zoom (Video SDK)',
   other: 'Other: hosts paste any https link',
@@ -75,14 +78,21 @@ export interface LiveSettings {
   /** Cloudflare Realtime: the site's own monthly cap, in GB (the first 1,000 GB a month are free), and when to warn. */
   realtimeMonthlyGbCap: number;
   realtimeWarnPercent: number;
+  /** Live from the camera over Cloudflare Realtime (LIVE-004): its part of the cap above, in GB, and the most people watching one session. */
+  liveMonthlyGbCap: number;
+  liveViewerLimit: number;
 }
 export interface LiveUsage {
   settings: LiveSettings; minutesThisMonth: number; nearLimit: boolean; atLimit: boolean;
   /** Cloudflare Realtime this month: the site's estimate, in GB. */
   realtimeGbThisMonth: number; realtimeOn: boolean; realtimeNearCap: boolean; realtimeAtCap: boolean;
+  /** Live's part of that, and calls and Meetings together. */
+  liveGbThisMonth: number; otherGbThisMonth: number; liveNearCap: boolean; liveAtCap: boolean;
 }
 
-export const DEFAULT_LIVE_SETTINGS: LiveSettings = { cameraHosts: 'same_as_embedded', cameraProvider: 'cloudflare_stream', cameraOn: false, monthlyMinuteCeiling: 10000, warnAtPercent: 80, replayRetentionDays: null, meetingsOn: false, meetingParticipantCap: 10, meetingProvider: 'zoom', realtimeMonthlyGbCap: 800, realtimeWarnPercent: 80 };
+export const DEFAULT_LIVE_SETTINGS: LiveSettings = { cameraHosts: 'same_as_embedded', cameraProvider: 'cloudflare_stream', cameraOn: false, monthlyMinuteCeiling: 10000, warnAtPercent: 80, replayRetentionDays: null, meetingsOn: false, meetingParticipantCap: 10, meetingProvider: 'zoom', realtimeMonthlyGbCap: 800, realtimeWarnPercent: 80, liveMonthlyGbCap: 400, liveViewerLimit: 100 };
+/** The most the viewer limit can be set to. */
+export const LIVE_VIEWERS_MAX = 500;
 /** Cloudflare Realtime's free amount each month, in GB. */
 export const REALTIME_FREE_GB = 1000;
 

@@ -1484,12 +1484,14 @@
     "cameraOnNotice": "Le direct caméra est activé, avec {{provider}}.",
     "providerNames": {
       "cloudflare_stream": "Cloudflare Stream Live",
+      "cloudflare_realtime": "Cloudflare Realtime",
       "agora": "Agora",
       "zoom": "Zoom (Video SDK)",
       "other": "Autre : les hôtes collent n’importe quel lien https"
     },
     "cameraOff": {
       "cloudflare_stream": "Le direct caméra est désactivé. Activez-le une fois les clés Cloudflare Stream enregistrées dans Administration, Clés API (ou définies comme secrets serveur) ; d’ici là, il affiche « Pas encore connecté ».",
+      "cloudflare_realtime": "Le direct caméra est désactivé. Cloudflare Realtime a besoin de son module activé dans Administration, Modules, et de ses deux clés enregistrées comme secrets serveur. Activez ensuite le direct caméra.",
       "agora": "Le direct caméra est désactivé. Activez-le une fois les clés Agora enregistrées dans Administration, Clés API (ou définies comme secrets serveur) ; d’ici là, il affiche « Pas encore connecté ».",
       "zoom": "Le direct caméra est désactivé. Activez-le une fois les clés du Video SDK de Zoom enregistrées dans Administration, Clés API (ou définies comme secrets serveur) ; d’ici là, il affiche « Pas encore connecté ».",
       "other": "Le direct caméra est désactivé. Activez-le quand vous êtes prêt (Autre ne demande aucune clé)."
@@ -1502,18 +1504,21 @@
     "provider": "Fournisseur pour la caméra",
     "providers": {
       "cloudflare_stream": "Cloudflare Stream Live (par défaut)",
+      "cloudflare_realtime": "Cloudflare Realtime (gratuit jusqu’au plafond mensuel)",
       "agora": "Agora",
       "zoom": "Zoom (Video SDK)",
       "other": "Autre : les hôtes collent n’importe quel lien https"
     },
     "providerNote": {
       "cloudflare_stream": "Se lit dans la page via WebRTC.",
+      "cloudflare_realtime": "Se lit dans la page. Utilise la même vidéo gratuite que les appels et les Réunions, et s’arrête à votre plafond mensuel.",
       "agora": "Se lit dans la page avec le lecteur d’Agora.",
       "zoom": "Se lit dans la page avec le Video SDK de Zoom.",
       "other": "Les hôtes collent n’importe quel lien https au lieu d’utiliser la caméra. Les flux HLS et les fichiers vidéo se lisent dans la page ; les autres sites ont un bouton « Rejoindre le direct », car la page n’intègre jamais un site qu’elle ne connaît pas."
     },
     "keepProvider": "Les sessions déjà en direct gardent le fournisseur avec lequel elles ont commencé.",
     "replaysTo": "Les rediffusions vont sur Cloudflare Stream.",
+    "replaysNeedStream": "Sans les clés Cloudflare Stream, il n’y a pas de rediffusion, et la page le dit.",
     "cameraOn": "Direct caméra activé",
     "hosts": "Qui peut passer en direct depuis la caméra",
     "hostOptions": {
@@ -1553,6 +1558,18 @@
     "capHint": "Au maximum les {{n}} Go gratuits par mois, pour que la vidéo ne coûte jamais rien. Cloudflare facture au-delà, donc le site s’arrête avant.",
     "warn": "M’avertir à (pourcentage du plafond)",
     "warnHint": "Vous recevez un avis par mois quand la vidéo atteint ce seuil."
+  },
+  "LiveVideo": {
+    "moduleOff": "Le module Cloudflare Realtime est désactivé : le direct caméra ne peut pas encore démarrer. Activez-le dans Administration, Modules.",
+    "title": "Vidéo en direct ce mois-ci (estimation)",
+    "used": "Vidéo en direct utilisée ce mois-ci",
+    "others": "Les appels et les Réunions ont utilisé {{n}} Go. Ensemble, ils partagent {{cap}} Go par mois.",
+    "atCap": "Le plafond est atteint : aucun nouveau direct ne peut démarrer et personne d’autre ne peut regarder avant le mois prochain, sauf si vous le relevez.",
+    "nearCap": "Presque au plafond.",
+    "cap": "Plafond mensuel des directs (Go)",
+    "capHint": "Une part des {{n}} Go partagés, pour que les directs n’épuisent pas ce dont les appels et les Réunions ont besoin.",
+    "viewers": "Nombre maximal de personnes par direct",
+    "viewersHint": "De 1 à 500. Un direct complet utilise environ {{gb}} Go par heure."
   },
   "PictureToggle": {
     "shown": "Image affichée sur la bannière.",
