@@ -7,8 +7,9 @@ import {
 import { loadAgora, loadZoomVideo } from '@/core/live/sdkLoaders';
 import { useViewer } from '@/core/auth/useViewer';
 import { t as tr, useT } from '@/core/i18n';
-import { Button, Card, Icon, Notice } from '@/design-system';
+import { Button, Notice } from '@/design-system';
 import { StreamVideo } from '@/features/media/StreamVideo';
+import { DarkFrame } from './DarkFrame';
 
 const replayStill = () => ({ from: '#2a2118', to: '#0b0b0d', angle: 135, alt: tr('live:CameraStage.replayAlt') });
 
@@ -21,19 +22,6 @@ const replayStill = () => ({ from: '#2a2118', to: '#0b0b0d', angle: 135, alt: tr
 export function CameraStage({ session, isHost }: { session: LiveSession; isHost: boolean }) {
   if (session.status === 'ended') return <EndedCamera session={session} />;
   return isHost ? <HostCamera session={session} /> : <ViewerCamera session={session} />;
-}
-
-function Frame({ title, note, children }: { title: string; note?: string | null; children?: React.ReactNode }) {
-  return (
-    <Card className="grid aspect-video place-items-center overflow-hidden bg-[linear-gradient(135deg,#2a2118,#0b0b0d)] p-6 text-center">
-      <span className="flex flex-col items-center gap-3">
-        <Icon name="film" className="size-8 text-muted" />
-        <span className="font-display text-xl">{title}</span>
-        {note && <span className="max-w-sm text-sm text-muted" role="status">{note}</span>}
-        {children}
-      </span>
-    </Card>
-  );
 }
 
 /** "This player isn't loaded in the preview.", in the member's language (read when the error is made). */
@@ -104,7 +92,7 @@ function ViewerCamera({ session }: { session: LiveSession }) {
     <div className="relative">
       <video ref={video} className={playing && !sdk ? 'aspect-video w-full bg-black' : 'hidden'} autoPlay playsInline controls aria-label={t('LinkVideo.label', { title: session.title })} />
       <div ref={tiles} className={playing && sdk ? 'aspect-video w-full overflow-hidden bg-black' : 'hidden'} role="region" aria-label={t('LinkVideo.label', { title: session.title })} />
-      {!playing && <Frame title={t('CameraStage.stream')} note={note ?? t('CameraStage.connecting')} />}
+      {!playing && <DarkFrame title={t('CameraStage.stream')} note={note ?? t('CameraStage.connecting')} />}
     </div>
   );
 }
@@ -180,9 +168,9 @@ function HostCamera({ session }: { session: LiveSession }) {
       <video ref={preview} className={state === 'live' || state === 'stopping' ? 'aspect-video w-full bg-black' : 'hidden'} autoPlay playsInline muted aria-label={t('CameraStage.yourCamera')} />
       <div ref={tiles} className="hidden" aria-hidden="true" />
       {state !== 'live' && state !== 'stopping' && (
-        <Frame title={t('CameraStage.yourCamera')} note={note ?? (credentials ? t('CameraStage.ready') : t('CameraStage.connecting'))}>
+        <DarkFrame title={t('CameraStage.yourCamera')} note={note ?? (credentials ? t('CameraStage.ready') : t('CameraStage.connecting'))}>
           {canBroadcast(credentials) && state !== 'stopped' && <Button type="button" onClick={() => void start()} disabled={state === 'starting'}>{state === 'starting' ? t('CameraStage.starting') : t('CameraStage.start')}</Button>}
-        </Frame>
+        </DarkFrame>
       )}
       {(state === 'live' || state === 'stopping') && (
         <div className="flex flex-wrap items-center gap-3">
