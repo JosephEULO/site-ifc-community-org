@@ -12,7 +12,6 @@ import { useViewer } from '@/core/auth/useViewer';
 import { fmtNumber, useT } from '@/core/i18n';
 import { getMyMemberScore, MEMBER_SCORE_NAME, nextSteps, SCORE_GROUPS, type MemberScore, type ScorePartKey } from '@/core/memberScore';
 import { Icon } from '@/design-system';
-import { usePhone } from '@/core/useMediaQuery';
 import { usePrefersReducedMotion } from '../hero/useReducedMotion';
 import { StudioCard } from '../studio/kit';
 
@@ -32,19 +31,18 @@ export function useMemberScoreName(): string {
 }
 
 /**
- * `compactOnPhone` (Home, above the feed): under 640px the score starts as one line
+ * `compact` (Home on phones and upright tablets, above the feed): the score starts as one line
  * (a small ring, the name and the level) and taps open to the full card. Wider screens always get the full card.
  */
-export function MemberScoreCard({ className, compactOnPhone = false }: { className?: string; compactOnPhone?: boolean }) {
+export function MemberScoreCard({ className, compact = false }: { className?: string; compact?: boolean }) {
   const { viewer } = useViewer();
-  const phone = usePhone();
   const [open, setOpen] = useState(false);
   const on = isModuleOn('member_score') && Boolean(viewer.member);
   const { data } = useQuery({
     queryKey: ['member-score', viewer.member?.id], queryFn: () => getMyMemberScore(viewer), enabled: on, staleTime: 60_000,
   });
   if (!on || !data) return null;
-  if (compactOnPhone && phone && !open) return <CompactScore score={data} className={className} onOpen={() => setOpen(true)} />;
+  if (compact && !open) return <CompactScore score={data} className={className} onOpen={() => setOpen(true)} />;
   return <ScoreCard score={data} className={className} />;
 }
 
@@ -136,33 +134,34 @@ function ScoreLeader({ score, name, titleId }: { score: number; name: string; ti
   const r = 47;
   const c = 2 * Math.PI * r;
   return (
+    <div className="score-leader-box">
     <div ref={ref} data-theme="dark" data-leader={counting ? 'counting' : 'score'} style={{ '--leader': at } as CSSProperties}
-      className={clsx('score-leader relative isolate flex flex-col items-center gap-6 overflow-hidden bg-black px-5 pb-5 pt-6 text-center text-text', counting && 'is-counting')}>
+      className={clsx('score-leader relative isolate flex h-full flex-col items-center justify-center overflow-hidden bg-black px-5 text-center text-text', counting && 'is-counting')}>
       <div className="relative">
         <span aria-hidden className="score-leader-plate" />
         <svg aria-hidden viewBox="-100 -100 200 200" className="score-leader-marks" fill="none" stroke="currentColor" strokeWidth="1">
           <circle r="82" /><circle r="94" />
         </svg>
         <span aria-hidden className="score-leader-cross" />
-        <div role="img" aria-label={t('meter', { name, score })} className="relative grid size-36 place-items-center rounded-full bg-black/60">
+        <div role="img" aria-label={t('meter', { name, score })} className="score-leader-ring relative grid place-items-center rounded-full bg-black/60">
           <svg viewBox="0 0 100 100" aria-hidden className="absolute inset-0 size-full -rotate-90">
             <circle cx="50" cy="50" r={r} fill="none" strokeWidth="1.5" className="stroke-text/25" />
             {(counting || score > 0) && <circle cx="50" cy="50" r={r} fill="none" strokeWidth="3" strokeLinecap="round" className="stroke-tungsten"
               strokeDasharray={c} style={{ strokeDashoffset: `calc(${c} * (1 - var(--leader)))` }} />}
           </svg>
           {counting ? (
-            <span key={count} aria-hidden className="score-leader-count relative font-display text-[5.5rem] leading-[0.8] lining-nums tabular-nums text-text">{fmtNumber(count)}</span>
+            <span key={count} aria-hidden className="score-leader-count relative font-display text-[length:calc(var(--ring)*0.61)] leading-[0.8] lining-nums tabular-nums text-text">{fmtNumber(count)}</span>
           ) : (
             <span key="score" aria-hidden className="score-leader-count relative flex flex-col items-center leading-none">
-              <span className="font-display text-[4rem] leading-[0.85] lining-nums tabular-nums text-text">{fmtNumber(score)}</span>
-              <span className="mt-2 text-xs tabular-nums text-text/75">/{fmtNumber(100)}</span>
+              <span className="font-display text-[length:calc(var(--ring)*0.445)] leading-[0.85] lining-nums tabular-nums text-text">{fmtNumber(score)}</span>
+              <span className="mt-[0.6em] text-[length:max(0.75rem,calc(var(--ring)*0.085))] tabular-nums text-text/75">/{fmtNumber(100)}</span>
             </span>
           )}
         </div>
       </div>
       <div className="flex min-w-0 flex-col items-center">
-        <h2 id={titleId} className="title-serif break-words font-display text-[1.75rem] leading-tight">{t('title', { name })}</h2>
-        <p className="text-sm font-semibold text-tungsten">{t(`levels.${scoreLevel(score)}`)}</p>
+        <h2 id={titleId} className="title-serif break-words font-display text-[length:calc(var(--ring)*0.195)] leading-tight">{t('title', { name })}</h2>
+        <p className="text-[length:max(0.875rem,calc(var(--ring)*0.097))] font-semibold text-tungsten">{t(`levels.${scoreLevel(score)}`)}</p>
       </div>
       {canPlay && !counting && (
         <button type="button" onClick={play} aria-label={t('replay')} title={t('replay')}
@@ -170,6 +169,7 @@ function ScoreLeader({ score, name, titleId }: { score: number; name: string; ti
           <svg aria-hidden viewBox="0 0 16 16" className="size-4" fill="currentColor"><path d="M4.5 2.8v10.4L13 8z" /></svg>
         </button>
       )}
+    </div>
     </div>
   );
 }
@@ -187,7 +187,9 @@ function ScoreCard({ score, className }: { score: MemberScore; className?: strin
   const next = nextSteps(score, 1)[0];
   const gain = next && available ? Math.max(1, Math.round(((next.max - next.points) * 100) / available)) : 0;
   return (
-    <StudioCard aria-labelledby={titleId} className={clsx('flex flex-col overflow-hidden text-text', className)}>
+    <StudioCard aria-labelledby={titleId} className={clsx('@container/score overflow-hidden text-text', className)}>
+      {/* Side by side when there's room (a tablet): the countdown takes two fifths. One above the other when there isn't. */}
+      <div className="grid @2xl/score:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       <ScoreLeader score={score.score} name={name} titleId={titleId} />
       <div className="flex flex-col gap-5 p-5">
         <p className="flex items-start gap-2 text-xs text-muted"><Icon name="lock" className="mt-px size-3.5 shrink-0" />{t('private')}</p>
@@ -227,6 +229,7 @@ function ScoreCard({ score, className }: { score: MemberScore; className?: strin
           </Link>
         )}
         <p className="text-xs leading-relaxed text-muted">{t('how')}</p>
+      </div>
       </div>
     </StudioCard>
   );
