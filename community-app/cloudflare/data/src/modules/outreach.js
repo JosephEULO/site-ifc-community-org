@@ -24,6 +24,7 @@
 // Not here: the senders (send-newsletter, send-push, newsletter_claim_batch, newsletter_mark, push_claim_batch, push_mark,
 // prune_push_outbox): the scheduler called them every few minutes, not the app. The deliveries and pushes queued here
 // wait in newsletter_deliveries and push_outbox for them, exactly as on Supabase.
+import { callPushChoice, setCallPushStatement } from '../callPush.js';
 import { anyone, member } from '../policies.js';
 import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
@@ -794,7 +795,9 @@ async function pushConfig({ env, actor }) {
   const on = await serviceModuleOn(env, 'push_notifications');
   const appId = actor.signedIn && on && typeof env.ONESIGNAL_APP_ID === 'string' && env.ONESIGNAL_APP_ID.trim() !== '' ? env.ONESIGNAL_APP_ID.trim() : null;
   const optIn = actor.signedIn ? ((await env.DB.prepare('select push_opt_in as v from account_settings where profile_id = ?1').bind(actor.id).first())?.v ?? 0) === 1 : false;
-  return json({ available: on && serviceModuleReady(env, 'push_notifications'), appId, optIn });
+  // calls: their choice about "X is calling you" (messenger_call_push); left out while that switch is off.
+  const calls = actor.signedIn && on ? await callPushChoice(env, actor.id) : undefined;
+  return json({ available: on && serviceModuleReady(env, 'push_notifications'), appId, optIn, ...(calls === undefined ? {} : { calls }) });
 }
 
 /** public.set_push_opt_in: turning it off also drops pushes still waiting. */
@@ -809,6 +812,18 @@ async function setPushOptIn({ env, actor, request }) {
     if (!want) out.push(env.DB.prepare("update push_outbox set status = 'skipped' where profile_id = ?1 and status = 'queued'").bind(actor.id));
     await env.DB.batch(out);
     return json(want);
+  });
+}
+
+/** POST /push/calls { on }: the Calls choice in Settings (messenger_call_push). Turning it off always works. */
+async function setPushCalls({ env, actor, request }) {
+  return run(async () => {
+    const d = await readJson(request);
+    if (!actor.signedIn) refuse('Sign in to change your notification settings.');
+    const on = d.on === true;
+    if (on && (await callPushChoice(env, actor.id)) === undefined) refuse("Call notifications aren't switched on yet.");
+    await setCallPushStatement(env, actor.id, on).run();
+    return json(on);
   });
 }
 
@@ -853,5 +868,6 @@ export const outreachRoutes = [
   { method: 'POST', path: '/service-settings', module: 'services', allow: anyone, handler: saveServiceSettings },
   { method: 'GET', path: '/push/config', module: 'push_notifications', allow: anyone, handler: pushConfig },
   { method: 'POST', path: '/push/opt-in', module: 'push_notifications', allow: anyone, handler: setPushOptIn },
+  { method: 'POST', path: '/push/calls', module: 'push_notifications', allow: anyone, handler: setPushCalls },
   { method: 'GET', path: '/push/admin', module: 'push_notifications', allow: member, handler: pushAdminStatus },
 ];

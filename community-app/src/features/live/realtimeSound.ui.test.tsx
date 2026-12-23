@@ -81,7 +81,7 @@ describe('a call', () => {
     await waitFor(() => expect(opened).toHaveLength(1));
     await waitFor(() => expect(sent()).toEqual({ sound: false, picture: false }));
     // The call's connection is made again: a new room, with new tracks.
-    show(call({ other: { ...call({}).other, id: 'm-rosa' } }));
+    show(call({ status: 'ringing', answeredAt: null })); show(call({}));
     await waitFor(() => expect(opened).toHaveLength(2));
     await waitFor(() => expect(sent()).toEqual({ sound: false, picture: false }));
     await new Promise((r) => setTimeout(r, 50));

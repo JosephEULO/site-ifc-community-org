@@ -36,6 +36,17 @@ export function pushSupported(): boolean {
   return typeof window !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && window.isSecureContext;
 }
 
+/**
+ * An iPhone or iPad with the site open in a browser tab: Apple allows web notifications only from the Home Screen, so the
+ * member has to add the app there first. (An iPad says it is a Mac, but a Mac has no touch screen.)
+ */
+export function needsHomeScreen(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  const installed = (navigator as { standalone?: boolean }).standalone === true || Boolean(window.matchMedia?.('(display-mode: standalone)').matches);
+  return apple && !installed;
+}
+
 function load(appId: string): Promise<OneSignalApi> {
   if (ready && readyFor === appId) return ready;
   readyFor = appId;

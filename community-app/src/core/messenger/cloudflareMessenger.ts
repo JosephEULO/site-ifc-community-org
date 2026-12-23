@@ -14,11 +14,15 @@ import type { RoomCall } from '../live/realtimeRoom';
 interface CallRow {
   id: string; kind: CallKind; status: CallStatus; direction: 'outgoing' | 'incoming'; otherId: string; otherName: string; otherHandle: string | null;
   otherAvatar: PictureJson | null; createdAt: string; answeredAt: string | null; endedAt: string | null;
+  people?: { id: string; name: string; handle: string | null; avatar: PictureJson | null; state: 'in' | 'ringing'; muted: boolean; cameraOff: boolean }[]; maxPeople?: number;
 }
+const still = (name: string, picture: PictureJson | null) => ({ from: '#2a2118', to: '#0b0b0d', alt: name, src: pictureSrc(picture) });
 const toCall = (r: CallRow): MessengerCall => ({
   id: r.id, kind: r.kind, status: r.status, direction: r.direction,
-  other: { id: r.otherId, handle: r.otherHandle ?? '', displayName: r.otherName, avatar: { from: '#2a2118', to: '#0b0b0d', alt: r.otherName, src: pictureSrc(r.otherAvatar) } },
+  other: { id: r.otherId, handle: r.otherHandle ?? '', displayName: r.otherName, avatar: still(r.otherName, r.otherAvatar) },
   createdAt: r.createdAt, answeredAt: r.answeredAt, endedAt: r.endedAt,
+  ...(r.people ? { people: r.people.map((p) => ({ id: p.id, handle: p.handle ?? '', displayName: p.name, avatar: still(p.name, p.avatar), state: p.state, muted: p.muted, cameraOff: p.cameraOff })) } : {}),
+  ...(r.maxPeople ? { maxPeople: r.maxPeople } : {}),
 });
 const id = (s: string) => encodeURIComponent(s);
 async function write(path: string, body: Record<string, unknown>): Promise<CallResult> {
@@ -29,6 +33,10 @@ async function write(path: string, body: Record<string, unknown>): Promise<CallR
 export const startCall: typeof Mock.startCall = (_v: Viewer, to: string, kind: CallKind) => write('/calls', { to, kind });
 export const answerCall: typeof Mock.answerCall = (_v, callId, accept) => write(`/calls/${id(callId)}/answer`, { accept });
 export const endCall: typeof Mock.endCall = (_v, callId) => write(`/calls/${id(callId)}/end`, {});
+export const addToCall: typeof Mock.addToCall = async (_v, callId, ids) => {
+  const r = await call<{ call: CallRow; notAdded: string[] }>(`/calls/${id(callId)}/invite`, { body: { ids } });
+  return r.ok ? { ok: true, value: { call: toCall(r.value.call), notAdded: r.value.notAdded } } : { ok: false, errors: r.error.errors };
+};
 export const callSignal: typeof Mock.callSignal = async () => {
   const r = await call<{ incoming: CallRow | null; current: CallRow | null }>('/calls/incoming');
   const empty: CallSignal = { incoming: null, current: null };

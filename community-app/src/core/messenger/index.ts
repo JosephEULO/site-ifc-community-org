@@ -17,6 +17,7 @@ const off = {
   getCall: async () => null,
   answerCall: async () => ({ ok: false as const, errors: ['Calls aren’t available here.'] }),
   endCall: async () => ({ ok: false as const, errors: ['Calls aren’t available here.'] }),
+  addToCall: async () => ({ ok: false as const, errors: ['Calls aren’t available here.'] }),
   lastActive: async () => null,
 } as typeof mock;
 const api = chooseBackend(mock as typeof mock, off, cf as unknown as Partial<typeof mock>);
@@ -26,6 +27,8 @@ export const callSignal = api.callSignal;
 export const getCall = api.getCall;
 export const answerCall = api.answerCall;
 export const endCall = api.endCall;
+/** Rings more members into a call you are in (MSG-003, switch messenger_group_calls). */
+export const addToCall = api.addToCall;
 export const lastActive = api.lastActive;
 /** True where calls carry real sound and video (the data service); the preview shows the other person's picture. */
 export const callMediaReady: boolean = api.callMediaReady;

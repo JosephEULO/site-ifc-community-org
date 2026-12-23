@@ -375,6 +375,8 @@ const realtimeRequest = (config, method, path, body) => ({
   init: { method, headers: { Authorization: `Bearer ${config.appSecret}`, 'Content-Type': 'application/json' }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) },
 });
 const newSession = (config) => realtimeRequest(config, 'POST', '/sessions/new');
+/** What a session is connected to (its tracks and their mids). */
+const readSession = (config, sessionId) => realtimeRequest(config, 'GET', `/sessions/${sessionId}`);
 const publishTracks = (config, sessionId, offer, tracks) => realtimeRequest(config, 'POST', `/sessions/${sessionId}/tracks/new`,
   { sessionDescription: offer, tracks: tracks.map((t) => ({ location: 'local', mid: t.mid, trackName: t.trackName })) });
 const pullTracks = (config, sessionId, remote) => realtimeRequest(config, 'POST', `/sessions/${sessionId}/tracks/new`,
@@ -1515,6 +1517,6 @@ export const liveRoutes = [
 // requests and monthly cap as Meetings. Exported unchanged; nothing above behaves differently.
 export {
   ICE_SERVERS, REALTIME_NOT_CONNECTED, readRealtimeConfig, isSessionDescription, isTrackName, isMid, newSession, publishTracks, pullTracks, renegotiate,
-  closeTracks, callRealtime, realtimeModuleOn, realtimeGbThisMonth, settingsOf, monthKey, keysOf,
+  closeTracks, readSession, callRealtime, realtimeModuleOn, realtimeGbThisMonth, settingsOf, monthKey, keysOf,
   livePassRole, realtimeTotals, capWarnStatements, LIVE_CAP_NOTE, bodyOf, parse,
 };

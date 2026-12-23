@@ -90,7 +90,10 @@
     "pushHint": "Respostas, menções, mensagens e pedidos, neste dispositivo, seguindo suas escolhas acima. Elas dizem quem fez o quê, nunca as palavras de uma publicação ou mensagem. Esta opção vale para este dispositivo: em um celular ou navegador novo, ou se outra pessoa usou este, ative de novo aqui.",
     "descriptionBoth": "A newsletter fica ativada a menos que você a desative. As notificações no celular e no navegador ficam desativadas até você ativá-las. Você pode mudar qualquer uma delas quando quiser.",
     "descriptionNews": "A newsletter fica ativada a menos que você a desative. Você pode desativá-la ou ativá-la de novo quando quiser.",
-    "descriptionPush": "As notificações no celular e no navegador ficam desativadas até você ativá-las. Você pode desativá-las de novo quando quiser."
+    "descriptionPush": "As notificações no celular e no navegador ficam desativadas até você ativá-las. Você pode desativá-las de novo quando quiser.",
+    "calls": "Chamadas",
+    "callsHint": "Quando alguém liga para você e o app está fechado: “Ana está ligando para você”.",
+    "iphone": "No iPhone e no iPad, os avisos só funcionam pela Tela de Início: toque em Compartilhar e depois em Adicionar à Tela de Início. Abra o Collective por lá e ative esta opção."
   },
   "Uptime": {
     "title": "Disponibilidade",

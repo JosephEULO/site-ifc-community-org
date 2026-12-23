@@ -116,7 +116,7 @@ export default {
     if (maintenanceOn(env)) { console.log(`maintenance: skipped scheduled jobs for ${event.cron}`); return; }
     ctx.waitUntil(runScheduled(env, event.cron));
   },
-  async fetch(request, rawEnv) {
+  async fetch(request, rawEnv, ctx) {
     const env = guardOutbound(rawEnv); // rehearsal (OUTBOUND off): no sending credential reaches any route
     const cors = await corsHeadersFor(request, env);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
@@ -159,7 +159,7 @@ export default {
       // R-003: a Super Admin's write inside a Green Room they don't host is audited (greenRoomAudit.js). The room is found
       // before the handler runs, and the line written only when the write succeeded.
       const greenRoom = await greenRoomTarget(env, actor, route, params, request);
-      const res = await route.handler({ request, env, url, params, actor });
+      const res = await route.handler({ request, env, url, params, actor, later: (p) => ctx?.waitUntil?.(p) });
       if (greenRoom && res.status < 300) await auditGreenRoomAction(env, actor, greenRoom, route, request);
       return send(res);
     } catch (e) {

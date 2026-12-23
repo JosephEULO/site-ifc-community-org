@@ -108,6 +108,9 @@ function save() { try { window.localStorage.setItem(KEY, JSON.stringify(state));
 function set(next: Partial<State>) { state = { ...state, ...next }; save(); }
 export function resetDemoLive() { state = sample(); try { window.localStorage.removeItem(KEY); } catch { /* ignore */ } useLiveStatus.getState().clear(); emit({ kind: 'changed' }); }
 
+/** The most people in one call, for the preview's group calls (messenger_group_calls), as Meetings use it. */
+export const participantCap = () => state.settings.meetingParticipantCap;
+
 const liveOn = () => adminStore.isModuleOn('live');
 const canSee = (v: Viewer, s: Space | undefined) => Boolean(s) && (s!.visibility === 'public' || s!.visibility === 'members' || isSuperAdmin(v) || v.spaceIds.includes(s!.id));
 const canWatch = (v: Viewer) => Boolean(v.member) && liveOn() && accessFor(adminStore.moduleAccess('live'), v.member?.id ?? null, isSuperAdmin(v)) === 'full';

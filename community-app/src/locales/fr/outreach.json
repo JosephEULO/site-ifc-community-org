@@ -90,7 +90,10 @@
     "pushHint": "Réponses, mentions, messages et demandes, sur cet appareil, selon vos choix ci-dessus. Elles disent qui a fait quoi, jamais le contenu d’une publication ou d’un message. Cet interrupteur concerne cet appareil : sur un nouveau téléphone ou navigateur, ou si quelqu’un d’autre a utilisé celui-ci, réactivez-le ici.",
     "descriptionBoth": "La newsletter est activée sauf si vous la désactivez. Les notifications sur téléphone et navigateur sont désactivées jusqu’à ce que vous les activiez. Vous pouvez changer l’un ou l’autre à tout moment.",
     "descriptionNews": "La newsletter est activée sauf si vous la désactivez. Vous pouvez la désactiver ou la réactiver à tout moment.",
-    "descriptionPush": "Les notifications sur téléphone et navigateur sont désactivées jusqu’à ce que vous les activiez. Vous pouvez les désactiver à nouveau à tout moment."
+    "descriptionPush": "Les notifications sur téléphone et navigateur sont désactivées jusqu’à ce que vous les activiez. Vous pouvez les désactiver à nouveau à tout moment.",
+    "calls": "Appels",
+    "callsHint": "Quand quelqu’un vous appelle et que l’application est fermée : « Ana vous appelle ».",
+    "iphone": "Sur iPhone et iPad, les notifications ne marchent que depuis l’écran d’accueil : touchez Partager, puis Sur l’écran d’accueil. Ouvrez le Collective depuis là et activez cette option."
   },
   "Uptime": {
     "title": "Disponibilité",

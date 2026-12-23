@@ -743,6 +743,14 @@
       "label": "Bolhas de conversa e chamadas estilo Messenger",
       "description": "Transforma as janelas de conversa fixadas em bolhas de conversa estilo Messenger. No topo de cada janela aparecem a foto, o nome e quando a pessoa esteve ativa pela última vez, com Ligar, Videochamada, Minimizar e Fechar. Minimizar recolhe a conversa numa bolha redonda com a foto na borda direita; um clique a reabre onde parou. Fechar remove a janela e a bolha; a conversa continua em Mensagens. As chamadas tocam na tela do outro membro (Aceitar ou Recusar) e usam o mesmo serviço de vídeo da Cloudflare das Reuniões; nunca são gravadas, e um membro bloqueado não pode ligar. No celular funciona igual, uma conversa por vez. Precisa do chat fixado no computador, do vídeo da Cloudflare e da atualização do banco de dados das bolhas. Começa desligado."
     },
+    "messenger_group_calls": {
+      "label": "Chamadas em grupo",
+      "description": "Permite que quem está em uma chamada de voz ou vídeo adicione mais membros: um botão Adicionar pessoas na janela da chamada, busca de membros e chamada para uma ou várias pessoas de uma vez. Todos se ouvem e se veem, até o número de pessoas definido para as Reuniões (Admin, Ao vivo), e as imagens contam para o mesmo limite mensal de vídeo. Só quem está na chamada ou sendo chamado pode vê-la, e nada é gravado. Precisa das bolhas de conversa e chamadas ligadas. Começa desligado; enquanto isso, as chamadas são de duas pessoas."
+    },
+    "messenger_call_push": {
+      "label": "Avisos de chamadas",
+      "description": "Envia um aviso ao celular ou ao navegador (\"X está ligando para você\") quando ligam para um membro que não está com o app aberto, e \"Chamada perdida de X\" se ninguém atender. Só para quem ativou os avisos no celular e no navegador, que pode desligar os avisos de chamadas em Configurações. Mostra o nome de quem liga e nada mais. Precisa das bolhas de conversa e chamadas, e dos avisos no celular e no navegador com as chaves do OneSignal. Começa desligado."
+    },
     "chat_photos": {
       "label": "Enviar fotos nas mensagens",
       "description": "Um botão de foto nas janelas de chat fixo no computador. Os membros enviam imagens (só imagens, até 10 MB), guardadas em privado para que só as duas pessoas da conversa as vejam. Precisa do chat fixo no computador e da atualização do banco de dados de fotos no chat. Começa desligado."
