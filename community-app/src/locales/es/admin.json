@@ -994,6 +994,10 @@
     "newsletter_subscribers_view": {
       "label": "Lista de suscriptores del boletín",
       "description": "Activado, Admin › Boletín y notificaciones push muestra una sección Suscriptores (solo la ve el Super Admin): todas las personas que se suscribieron al boletín en el sitio web, leídas en directo de la lista del sitio, más quienes están en la lista de visitantes de la comunidad. Cada persona lleva la etiqueta Registro completo (también rellenó la tarjeta de inscripción, con un enlace para abrirla) o Solo boletín, con la fecha en que se unió y su estado. Los totales muestran a todos, registros completos, solo boletín, los últimos 7 días y bajas; puedes buscar por correo. Eliminar quita una dirección de la lista para siempre, después de que lo confirmes. Cada consulta de la lista y cada eliminación queda en el registro de auditoría, sin la dirección completa. No se copia nada a la comunidad. Desactivado, el panel del Boletín queda exactamente como antes. Empieza desactivado."
+    },
+    "near_me": {
+      "label": "Cerca de mí",
+      "description": "Una opción Cerca de mí en el menú y en Descubrir. Abre una página con las personas, proyectos, eventos, trabajos (bolsa de trabajo) y oportunidades (castings) cerca del miembro: primero su ciudad y luego el resto de su estado de EE. UU. Los lugares salen de lo que cada miembro puso en su perfil y eligió mostrar, y de lo escrito en cada anuncio; un proyecto cuenta como cercano cuando lo está quien lo dirige. Nunca usa la ubicación del dispositivo. Cada parte sigue su propio interruptor. Empieza apagado."
     }
   },
   "spaceModules": {

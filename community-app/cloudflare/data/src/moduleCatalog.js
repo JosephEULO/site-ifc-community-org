@@ -189,6 +189,18 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": null
     },
     {
+      "id": "near_me",
+      "label": "Near Me",
+      "description": "A Near Me option in the menu and on Discover. It opens one page of the people, projects, events, gigs (Job Board) and opportunities (casting calls) near the member: their city first, then the rest of their US state. Places come from what members put on their profile and chose to show, and from what was typed on each listing; a project counts as near when the person leading it is. Never uses a device’s location. Each part follows its own switch. Starts off.",
+      "group": "everyday",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "module",
+      "code": "M-NEAR-ME",
+      "parent": null,
+      "gate": null
+    },
+    {
       "id": "discovery",
       "label": "Discover",
       "description": "The Discover page: upcoming events, members near you, open calls and top posts.",
@@ -455,7 +467,7 @@ export const MODULE_CATALOG = Object.freeze({
     {
       "id": "member_score",
       "label": "SparkScore activity score",
-      "description": "A private activity score for each member, on their own profile and home page, with a breakdown and tips to raise it. Only the member sees their own: no one else, no rankings. Demo people and AI accounts never count. Starts off.",
+      "description": "A private activity score for each member, on their Home page, with a breakdown and tips to raise it. Only the member sees their own: no one else, no rankings. Demo people and AI accounts never count. Starts off.",
       "group": "people",
       "defaultOn": false,
       "optIn": true,

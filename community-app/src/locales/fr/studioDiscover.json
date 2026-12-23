@@ -103,7 +103,8 @@
       "spaces": "Salons",
       "events": "Événements",
       "opportunities": "Opportunités",
-      "resources": "Ressources"
+      "resources": "Ressources",
+      "nearPeople": "Personnes près de moi"
     },
     "seekingOne": "Recherche {{role}}",
     "titles": {
@@ -206,11 +207,21 @@
     }
   },
   "Near": {
-    "noPlace": "Ajoutez votre ville pour voir qui est à proximité",
+    "noPlace": "Ajoutez votre ville pour voir ce qui est près de vous",
     "noPlaceBody": "Votre ville vient de votre profil, jamais de votre appareil.",
     "addPlace": "Ajouter ma ville",
-    "none": "Personne à proximité pour l’instant",
-    "noneBody": "Personne d’autre près de {{place}} n’affiche encore sa ville.",
-    "browse": "Parcourir par lieu"
+    "none": "Rien à proximité pour l’instant",
+    "noneBody": "Rien ne s’affiche encore autour de {{place}}.",
+    "browse": "Parcourir par lieu",
+    "title": "Près de moi",
+    "intro": "Personnes, projets, événements, missions et opportunités autour de {{place}}.",
+    "introEmpty": "Personnes, projets, événements, missions et opportunités autour de vous.",
+    "people": "Personnes",
+    "projects": "Projets",
+    "events": "Événements",
+    "gigs": "Missions",
+    "opportunities": "Opportunités",
+    "nothingYet": "Rien près de vous pour l’instant : {{list}}.",
+    "photoLabel": "En-tête de Près de moi"
   }
 }

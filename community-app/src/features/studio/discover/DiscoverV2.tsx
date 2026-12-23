@@ -365,11 +365,11 @@ function ProjectRow({ project }: { project: ProjectPreview }) {
   );
 }
 
-export function ActiveProjects({ projects, className }: { projects: ProjectPreview[]; className?: string }) {
+export function ActiveProjects({ projects, title, className }: { projects: ProjectPreview[]; title?: string; className?: string }) {
   const { t } = useT('studioDiscover');
   return (
     <StudioCard aria-labelledby="discover-active-projects" className={clsx('flex flex-col gap-4 p-5', className)}>
-      <SectionTitle id="discover-active-projects" to="/projects">{t('V2.activeProjects')}</SectionTitle>
+      <SectionTitle id="discover-active-projects" to="/projects">{title ?? t('V2.activeProjects')}</SectionTitle>
       <ul className="flex flex-col gap-3">{projects.map((p) => <ProjectRow key={p.id} project={p} />)}</ul>
     </StudioCard>
   );

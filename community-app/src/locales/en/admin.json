@@ -994,6 +994,10 @@
     "newsletter_subscribers_view": {
       "label": "Newsletter subscribers list",
       "description": "On, Admin › Newsletter & push shows a Subscribers section (only the Super Admin sees it): everyone who signed up for the newsletter on the website, read live from the website’s list, plus anyone on the community’s own visitors’ list. Each person is labelled Full sign-up (they also filled in the join card, with a link to open it) or Newsletter only, with the date they joined and their status. Totals show everyone, full sign-ups, newsletter only, the last 7 days and unsubscribed; you can search by email. Remove takes an address off the list for good, after you confirm. Every look at the list and every removal is recorded in the audit log, without the full address. Nothing is copied into the community. Off, the Newsletter panel is exactly as before. Starts off."
+    },
+    "near_me": {
+      "label": "Near Me",
+      "description": "A Near Me option in the menu and on Discover. It opens one page of the people, projects, events, gigs (Job Board) and opportunities (casting calls) near the member: their city first, then the rest of their US state. Places come from what members put on their profile and chose to show, and from what was typed on each listing; a project counts as near when the person leading it is. Never uses a device’s location. Each part follows its own switch. Starts off."
     }
   },
   "spaceModules": {

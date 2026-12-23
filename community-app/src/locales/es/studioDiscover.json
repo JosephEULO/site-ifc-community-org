@@ -98,12 +98,13 @@
     "tabs": {
       "all": "Todo",
       "people": "Personas",
-      "near": "Personas cerca de mí",
+      "near": "Cerca de mí",
       "projects": "Proyectos",
       "spaces": "Salas",
       "events": "Eventos",
       "opportunities": "Oportunidades",
-      "resources": "Recursos"
+      "resources": "Recursos",
+      "nearPeople": "Personas cerca de mí"
     },
     "seekingOne": "Busca {{role}}",
     "titles": {
@@ -206,11 +207,21 @@
     }
   },
   "Near": {
-    "noPlace": "Añade tu ciudad para ver quién está cerca",
+    "noPlace": "Añade tu ciudad para ver qué hay cerca",
     "noPlaceBody": "Tu ciudad viene de tu perfil, nunca de tu dispositivo.",
     "addPlace": "Añadir mi ciudad",
-    "none": "Todavía no hay nadie cerca",
-    "noneBody": "Nadie más cerca de {{place}} muestra su ciudad todavía.",
-    "browse": "Explorar por ubicación"
+    "none": "Todavía no hay nada cerca",
+    "noneBody": "Todavía no aparece nada cerca de {{place}}.",
+    "browse": "Explorar por ubicación",
+    "title": "Cerca de mí",
+    "intro": "Personas, proyectos, eventos, trabajos y oportunidades cerca de {{place}}.",
+    "introEmpty": "Personas, proyectos, eventos, trabajos y oportunidades cerca de ti.",
+    "people": "Personas",
+    "projects": "Proyectos",
+    "events": "Eventos",
+    "gigs": "Trabajos",
+    "opportunities": "Oportunidades",
+    "nothingYet": "Todavía no hay nada cerca: {{list}}.",
+    "photoLabel": "Encabezado de Cerca de mí"
   }
 }
