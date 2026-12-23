@@ -37,6 +37,7 @@ export const serviceSettings = api.serviceSettings;
 export const saveServiceSettings = api.saveServiceSettings;
 export const pushConfig = api.pushConfig;
 export const setPushOptIn = api.setPushOptIn;
+export const setPushCalls = api.setPushCalls;
 export const pushAdminStatus = api.pushAdminStatus;
 export const resetDemoOutreach = mock.resetDemoOutreach;
 export const setDemoServiceKeys = mock.setDemoServiceKeys;

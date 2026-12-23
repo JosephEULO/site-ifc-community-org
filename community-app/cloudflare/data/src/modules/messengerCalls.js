@@ -28,6 +28,7 @@ import { gateOpen } from '../modules.js';
 import { viewerOf, authorCards } from '../posts.js';
 import { moduleAccessFor } from './community.js';
 import { blockedBetween, canMessage, staffMessageAnyone } from './chat.js';
+import { ringPush, seenPush, settleCallPushes } from '../callPush.js';
 import {
   ICE_SERVERS, REALTIME_NOT_CONNECTED, readRealtimeConfig, isSessionDescription, isTrackName, isMid, newSession, publishTracks, pullTracks,
   renegotiate, closeTracks, readSession, callRealtime, realtimeModuleOn, realtimeGbThisMonth, settingsOf, monthKey, keysOf,
@@ -230,7 +231,7 @@ async function realtimeReady(env) {
   return { config, atCap: gb >= Number(l.realtime_monthly_gb_cap) };
 }
 
-async function startCall({ env, actor, request }) {
+async function startCall({ env, actor, request, later }) {
   const c = await caller(env, actor);
   if (c.fail) return c.fail;
   const me = c.v.id;
@@ -253,12 +254,13 @@ async function startCall({ env, actor, request }) {
   const now = nowIso();
   await env.DB.prepare("insert into messenger_calls (id, caller_id, callee_id, kind, status, created_at) values (?1, ?2, ?3, ?4, 'ringing', ?5)")
     .bind(id, me, to, kind, now).run();
+  later(ringPush(env, { callId: id, callerId: me, ids: [to] }));
   const row = await env.DB.prepare('select * from messenger_calls where id = ?1').bind(id).first();
   return say(200, { call: await callJson(env, row, me) });
 }
 
 /** The ringing signal: the newest call ringing for me, and my own call if one is going on. Also notes "last active". */
-async function incoming({ env, actor }) {
+async function incoming({ env, actor, later }) {
   const c = await caller(env, actor);
   if (c.fail) return c.fail;
   const me = c.v.id;
@@ -273,6 +275,7 @@ async function incoming({ env, actor }) {
     ${groups ? 'and not exists (select 1 from messenger_call_people p where p.call_id = messenger_calls.id)' : ''} order by created_at desc limit 1`).bind(me).first();
   // A member who blocked the caller after the ring started never sees it.
   const shown = ringing && (await canMessage(env, ringing.caller_id, me, true)) ? ringing : groups ? await groupRinging(env, me) : null;
+  if (shown) later(seenPush(env, shown.id, me));
   const mine = await liveCallOf(env, me);
   return say(200, { incoming: shown ? await callJson(env, shown, me) : null, current: mine ? await callJson(env, mine, me) : null });
 }
@@ -293,11 +296,13 @@ async function mayJoin(env, call, me) {
   return true;
 }
 
-async function getCall({ env, actor, params }) {
+async function getCall({ env, actor, params, later }) {
   const c = await caller(env, actor);
   if (c.fail) return c.fail;
   await tidy(env, [c.v.id]);
   const row = await callFor(env, params.id, c.v.id);
+  // Nobody answered: the caller's own screen is the first to know. Anything else is settled within a minute (settle-call-pushes).
+  if (row?.status === 'missed' && row.caller_id === c.v.id) later(settleCallPushes(env, row.id));
   return row ? say(200, { call: await callJson(env, row, c.v.id) }) : refuse('That call can’t be found.', 404);
 }
 
@@ -354,7 +359,7 @@ const RINGS_PER_INVITEE_HOUR = 10;
 const INVITES_PER_HOUR = 60;
 
 /** Rings more members into a call the asker is in. The first time, the call becomes a group call. */
-async function invite({ env, actor, params, request }) {
+async function invite({ env, actor, params, request, later }) {
   const c = await caller(env, actor);
   if (c.fail) return c.fail;
   if (!(await groupCallsOn(env)) || !(await groupTables(env))) return say(404, { error: 'module_off', errors: ['This feature is switched off right now.'] });
@@ -406,6 +411,7 @@ async function invite({ env, actor, params, request }) {
     rung.push(id);
     await env.DB.prepare('insert into messenger_call_invites (id, call_id, inviter_id, invitee_id, created_at) values (?1, ?2, ?3, ?4, ?5)').bind(crypto.randomUUID(), row.id, me, id, now).run();
   }
+  later(ringPush(env, { callId: row.id, callerId: me, ids: rung }));
   const after = await env.DB.prepare('select * from messenger_calls where id = ?1').bind(row.id).first();
   return say(200, { call: await callJson(env, after, me), notAdded: ids.filter((id) => !rung.includes(id)) });
 }
@@ -654,13 +660,20 @@ async function lastActive({ env, actor, params }) {
   return say(200, { lastActiveAt: row?.last_active_at ?? null });
 }
 
+/** Answering, declining or hanging up settles that call's notifications (MSG-008), once the answer is ready. */
+const settled = (handler) => async (ctx) => {
+  const res = await handler(ctx);
+  if (res.status === 200) ctx.later(settleCallPushes(ctx.env, ctx.params.id));
+  return res;
+};
+
 export const messengerCallRoutes = [
   { method: 'POST', path: '/calls', module: MODULE, allow: anyone, handler: startCall },
   { method: 'GET', path: '/calls/incoming', module: MODULE, allow: anyone, handler: incoming },
   { method: 'POST', path: '/calls/realtime', module: MODULE, allow: anyone, handler: realtime },
   { method: 'GET', path: '/calls/last-active/:id', module: MODULE, allow: anyone, handler: lastActive },
   { method: 'GET', path: '/calls/:id', module: MODULE, allow: anyone, handler: getCall },
-  { method: 'POST', path: '/calls/:id/answer', module: MODULE, allow: anyone, handler: answerCall },
+  { method: 'POST', path: '/calls/:id/answer', module: MODULE, allow: anyone, handler: settled(answerCall) },
   { method: 'POST', path: '/calls/:id/invite', module: GROUP_MODULE, allow: anyone, handler: invite },
-  { method: 'POST', path: '/calls/:id/end', module: MODULE, allow: anyone, handler: endCall },
+  { method: 'POST', path: '/calls/:id/end', module: MODULE, allow: anyone, handler: settled(endCall) },
 ];

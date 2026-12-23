@@ -747,6 +747,10 @@
       "label": "Chamadas em grupo",
       "description": "Permite que quem está em uma chamada de voz ou vídeo adicione mais membros: um botão Adicionar pessoas na janela da chamada, busca de membros e chamada para uma ou várias pessoas de uma vez. Todos se ouvem e se veem, até o número de pessoas definido para as Reuniões (Admin, Ao vivo), e as imagens contam para o mesmo limite mensal de vídeo. Só quem está na chamada ou sendo chamado pode vê-la, e nada é gravado. Precisa das bolhas de conversa e chamadas ligadas. Começa desligado; enquanto isso, as chamadas são de duas pessoas."
     },
+    "messenger_call_push": {
+      "label": "Avisos de chamadas",
+      "description": "Envia um aviso ao celular ou ao navegador (\"X está ligando para você\") quando ligam para um membro que não está com o app aberto, e \"Chamada perdida de X\" se ninguém atender. Só para quem ativou os avisos no celular e no navegador, que pode desligar os avisos de chamadas em Configurações. Mostra o nome de quem liga e nada mais. Precisa das bolhas de conversa e chamadas, e dos avisos no celular e no navegador com as chaves do OneSignal. Começa desligado."
+    },
     "chat_photos": {
       "label": "Enviar fotos nas mensagens",
       "description": "Um botão de foto nas janelas de chat fixo no computador. Os membros enviam imagens (só imagens, até 10 MB), guardadas em privado para que só as duas pessoas da conversa as vejam. Precisa do chat fixo no computador e da atualização do banco de dados de fotos no chat. Começa desligado."

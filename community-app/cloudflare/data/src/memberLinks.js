@@ -192,6 +192,10 @@ export const MEMBER_LINKS = {
   'messenger_call_invites.inviter_id': 'delete',
   'messenger_call_people.invited_by': 'null',
   'messenger_call_people.profile_id': 'delete',
+  // Call notifications (0099, MSG-008): a ring sent to a member, who rang, and the choice to have none.
+  'messenger_call_push_off.profile_id': 'delete',
+  'messenger_call_pushes.caller_id': 'delete',
+  'messenger_call_pushes.profile_id': 'delete',
   'messenger_call_rtc.profile_id': 'delete',
   'messenger_calls.callee_id': 'delete',
   'messenger_calls.caller_id': 'delete',

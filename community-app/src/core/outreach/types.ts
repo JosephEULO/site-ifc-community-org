@@ -90,7 +90,8 @@ export const looksLikeEmail = (v: string) => v.trim().length >= 6 && v.trim().le
 
 export interface ServiceSettings { uptimeStatusUrl: string | null; newsletterDailyCap: number; /** Confirm emails a day for visitors' sign-ups (file 56), apart from the newsletter's limit. */ newsletterConfirmCap: number; brevoKeysSaved: boolean; oneSignalKeysSaved: boolean }
 
-export interface PushConfig { available: boolean; appId: string | null; optIn: boolean }
+/** calls: whether they want "X is calling you" (MSG-008); missing while the messenger_call_push switch is off. */
+export interface PushConfig { available: boolean; appId: string | null; optIn: boolean; calls?: boolean }
 
 export interface PushAdminStatus { moduleOn: boolean; keysSaved: boolean; membersOptedIn: number; sentToday: number; failedToday: number; waiting: number }
 
