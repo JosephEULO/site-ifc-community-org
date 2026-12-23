@@ -61,6 +61,9 @@ export function TourHost() {
   const started = useRef(false);
   const on = tourOn() && Boolean(viewer.member);
   const clear = !inGates && !pathSkipsTour(pathname);
+  // A tour opened from Help or the profile menu counts as started too: otherwise Skip closed it and, until that was
+  // saved, it started by itself again (TOUR-002).
+  useEffect(() => { if (open) started.current = true; }, [open]);
   useEffect(() => {
     if (!on || !clear || started.current || !data || open) return;
     if (data.finished || data.skipped || !data.showTour) return;
