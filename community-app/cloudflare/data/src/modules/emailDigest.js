@@ -14,7 +14,7 @@ import { SERIES } from './emailTracking.js';
 /** The onboarding emails' names, as the cards show them (1 to 8, then A to C). */
 export const SERIES_NAMES = {
   0: 'Sign-up confirmation', 1: 'Welcome home', 2: 'Your front door', 3: 'Find your people', 4: 'How to earn your year',
-  5: 'Show us your work', 6: 'A note from Joseph', 7: 'Beta testing begins', A: 'You earned points', B: 'You reached a new level', C: 'We miss you',
+  5: 'Show us your work', 6: 'A note from Joseph', 7: 'Pilot testing begins', A: 'You earned points', B: 'You reached a new level', C: 'We miss you',
 };
 export const displayNumber = (s) => (/^[0-7]$/.test(s) ? String(Number(s) + 1) : s);
 const COUNTS = ['sent', 'delivered', 'opened', 'clicked', 'bounced', 'complained'];

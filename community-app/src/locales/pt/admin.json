@@ -24,7 +24,7 @@
       "networking": "Event Networking",
       "engagement": "Engajamento",
       "welcome": "Fluxo de boas-vindas",
-      "builders": "Beta Builders",
+      "builders": "Pilot Builders",
       "hibernation": "Hibernação",
       "moderation": "Moderação"
     },
@@ -924,8 +924,8 @@
       "description": "Um único cartão Enviar feedback para um Bug, uma Ideia ou uma Pergunta, aberto em Ajuda, Relatar um bug, Sugerir um recurso e no menu, com o tipo já escolhido. Membros escrevem o que aconteceu ou o que ajudaria (até 2.000 caracteres) e podem anexar uma captura (PNG, JPEG ou WebP, até 3 MB). Bugs chegam em Relatórios de bugs, ideias no quadro de ideias e perguntas na caixa de Suporte como um chat que pede uma pessoa, assim a equipe vê cada um onde vê hoje. Enviado junto, só para a equipe: a página, o e-mail de login do membro e alguns erros recentes do navegador (tokens e endereços ocultos). Desligado: os formulários e botões ficam exatamente como estão. Começa desligado."
     },
     "beta_builder_scorecard": {
-      "label": "Pontos Beta Builder",
-      "description": "Membros ganham pontos Beta Builder só por feedback que a equipe analisou: um relato de bug confirmado (10; +15 se o impede; +5 pelo relato original, duplicados não valem; +3 quando a equipe marca passos ou captura úteis), uma ideia que a equipe planeja (10) e lança (+20), e +1 por voto de outros membros numa ideia analisada (no máximo 10 por ideia). Até 50 pontos por dia. Cada ponto é um registro que pode ser revertido; mudar uma análise retira seus pontos. Níveis: Beta Tester (25), Beta Builder (100), Founding Builder (250), cada um com selo e vantagens; Beta Builder e Founding Builder também ganham tempo de assinatura grátis, que aguarda sua aprovação em Admin, Beta Builders, e nunca altera o faturamento sozinho. Membros veem seu placar em Configurações e podem sair da lista pública Top Builders. Você vê os pontos de todos, ajusta com um motivo e aprova ou recusa o tempo grátis; tudo fica no registro de auditoria. Começa desligado."
+      "label": "Pontos Pilot Builder",
+      "description": "Membros ganham pontos Pilot Builder só por feedback que a equipe analisou: um relato de bug confirmado (10; +15 se o impede; +5 pelo relato original, duplicados não valem; +3 quando a equipe marca passos ou captura úteis), uma ideia que a equipe planeja (10) e lança (+20), e +1 por voto de outros membros numa ideia analisada (no máximo 10 por ideia). Até 50 pontos por dia. Cada ponto é um registro que pode ser revertido; mudar uma análise retira seus pontos. Níveis: Pilot Tester (25), Pilot Builder (100), Founding Builder (250), cada um com selo e vantagens; Pilot Builder e Founding Builder também ganham tempo de assinatura grátis, que aguarda sua aprovação em Admin, Pilot Builders, e nunca altera o faturamento sozinho. Membros veem seu placar em Configurações e podem sair da lista pública Top Builders. Você vê os pontos de todos, ajusta com um motivo e aprova ou recusa o tempo grátis; tudo fica no registro de auditoria. Começa desligado."
     },
     "front_door_v2": {
       "label": "Porta de entrada v2 (do cartão ao perfil)",
@@ -957,19 +957,19 @@
     },
     "teen_membership": {
       "label": "Adesão de adolescentes (13-17)",
-      "description": "Adesão para adolescentes (13-17), a Filmmaker Incubator. A beta continua só para maiores de 18. É o interruptor principal e a regra comum para adolescentes: sem mensagens privadas entre adultos e adolescentes, perfis privados, sem trabalho pago nem acordos, só eventos seguros e sem marketing. Não pode ser ligado até que todos os módulos de segurança para adolescentes estejam ligados, um advogado tenha marcado pelo menos uma regra de lugar como revista e a lista de proteção esteja concluída; enquanto existir uma conta de adolescente, nem este interruptor nem os seus módulos de segurança podem ser desligados. As datas de nascimento nunca são mostradas. Um advogado especializado em proteção de menores deve rever antes do lançamento. Começa desligado."
+      "description": "Adesão para adolescentes (13-17), a Filmmaker Incubator. O piloto continua só para maiores de 18. É o interruptor principal e a regra comum para adolescentes: sem mensagens privadas entre adultos e adolescentes, perfis privados, sem trabalho pago nem acordos, só eventos seguros e sem marketing. Não pode ser ligado até que todos os módulos de segurança para adolescentes estejam ligados, um advogado tenha marcado pelo menos uma regra de lugar como revista e a lista de proteção esteja concluída; enquanto existir uma conta de adolescente, nem este interruptor nem os seus módulos de segurança podem ser desligados. As datas de nascimento nunca são mostradas. Um advogado especializado em proteção de menores deve rever antes do lançamento. Começa desligado."
     },
     "collective_plus": {
       "label": "Níveis Collective+",
       "description": "A associação continua gratuita; os níveis pagos são Collective+ Emerging, Collective+ Talent, Collective+ Creator, Collective+ Talent & Creator e Studio. Ligado, Collective+ Talent e Collective+ Creator viram opções separadas: nenhuma inclui a outra. Collective+ Emerging é a base das duas; Studio continua incluindo tudo. Collective+ Talent & Creator é uma só conta e um só perfil: o nível do membro mais um extra de Collective+ Talent ou Collective+ Creator, por um tempo fixo ou sem fim, que só um Super Admin dá ou retira (cada um fica no registro de auditoria). Desligado, cada verificação de nível funciona como antes (cada nível inclui os de baixo). Começa desligado."
     },
     "beta_points": {
-      "label": "Pontos Beta (regras 2027)",
-      "description": "Precisa dos pontos Beta Builder ativados. Muda o placar para os pontos Beta 2027 aprovados: ganham-se testando, nunca com a atividade na comunidade. Um bug confirmado vale 5, 10 ou 20 conforme o nível definido pela equipe (menor, maior, crítico ou de segurança), +3 por passos claros, uma captura ou um vídeo; uma duplicata vale 1; uma ideia aceita vale 5, e +5 quando é lançada. Os multiplicadores aumentam os pontos de teste, nunca os meses, e só o maior conta: ×2 no dispositivo da fase, ×2 durante um bug bash que você anunciar, ×2 na versão candidata, ×1,5 por testar todas as semanas da fase. Posts, comentários, eventos e votos viram pontos de comunidade (só reconhecimento). O Super Admin define as datas das fases e os bug bashes pelo serviço de dados, tudo no registro de auditoria; a página no Admin vem com as ferramentas do Super Admin. Enquanto estiver ativado, os níveis e meses grátis anteriores não são dados; as recompensas 2027 vêm a seguir. Começa desativado."
+      "label": "Pontos Piloto (regras 2027)",
+      "description": "Precisa dos pontos Pilot Builder ativados. Muda o placar para os pontos Piloto 2027 aprovados: ganham-se testando, nunca com a atividade na comunidade. Um bug confirmado vale 5, 10 ou 20 conforme o nível definido pela equipe (menor, maior, crítico ou de segurança), +3 por passos claros, uma captura ou um vídeo; uma duplicata vale 1; uma ideia aceita vale 5, e +5 quando é lançada. Os multiplicadores aumentam os pontos de teste, nunca os meses, e só o maior conta: ×2 no dispositivo da fase, ×2 durante um bug bash que você anunciar, ×2 na versão candidata, ×1,5 por testar todas as semanas da fase. Posts, comentários, eventos e votos viram pontos de comunidade (só reconhecimento). O Super Admin define as datas das fases e os bug bashes pelo serviço de dados, tudo no registro de auditoria; a página no Admin vem com as ferramentas do Super Admin. Enquanto estiver ativado, os níveis e meses grátis anteriores não são dados; as recompensas 2027 vêm a seguir. Começa desativado."
     },
     "guided_tour": {
       "label": "Tour guiado",
-      "description": "Depois das etapas de boas-vindas, um tour curto na tela leva cada novo membro pela comunidade, parada por parada: o feed, os membros, Espaços e eventos, mensagens, os botões Relatar um bug e Sugerir um recurso, os pontos Beta Builder (quando ligados), e Ajuda e Configurações. Cada parada destaca a parte da página de que trata, com Próximo, Voltar, Pular e pontos de progresso. Começa sozinho uma vez, pode ser pulado, continua de onde o membro parou e pode ser revisto em Ajuda. Membros podem desligá-lo em Configurações (Mostrar o tour guiado). Admin, Fluxo de boas-vindas conta quem o concluiu. Começa desligado."
+      "description": "Depois das etapas de boas-vindas, um tour curto na tela leva cada novo membro pela comunidade, parada por parada: o feed, os membros, Espaços e eventos, mensagens, os botões Relatar um bug e Sugerir um recurso, os pontos Pilot Builder (quando ligados), e Ajuda e Configurações. Cada parada destaca a parte da página de que trata, com Próximo, Voltar, Pular e pontos de progresso. Começa sozinho uma vez, pode ser pulado, continua de onde o membro parou e pode ser revisto em Ajuda. Membros podem desligá-lo em Configurações (Mostrar o tour guiado). Admin, Fluxo de boas-vindas conta quem o concluiu. Começa desligado."
     },
     "link_hints": {
       "label": "Descrições dos links",
@@ -2499,7 +2499,7 @@
         "4": "Como ganhar seu ano",
         "5": "Mostre seu trabalho",
         "6": "Um recado do Joseph",
-        "7": "Começam os testes beta",
+        "7": "Começam os testes piloto",
         "A": "Você ganhou pontos",
         "B": "Você subiu de nível",
         "C": "Sentimos sua falta"

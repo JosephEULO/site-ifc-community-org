@@ -107,10 +107,10 @@
     "feedbackBugFixed": "Votre signalement de bug a été marqué comme corrigé. Merci !",
     "feedbackIdeaPlanned": "Votre idée est prévue.",
     "feedbackIdeaDone": "Votre idée est disponible. Merci !",
-    "builderPoints": "Vous avez gagné des points Beta Builder. Merci !",
+    "builderPoints": "Vous avez gagné des points Pilot Builder. Merci !",
     "builderLevel": {
-      "beta_tester": "Vous êtes maintenant Beta Tester !",
-      "beta_builder": "Vous êtes maintenant Beta Builder !",
+      "beta_tester": "Vous êtes maintenant Pilot Tester !",
+      "beta_builder": "Vous êtes maintenant Pilot Builder !",
       "founding_builder": "Vous êtes maintenant Founding Builder !"
     },
     "builderRewardApproved": "Votre temps d’adhésion gratuite a été approuvé.",

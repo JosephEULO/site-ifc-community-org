@@ -25,8 +25,8 @@
     "collective_fellow_3": "Collective Fellow III",
     "collective_fellow_4": "Collective Fellow IV",
     "luminary": "Luminary",
-    "beta_tester": "Beta Tester",
-    "beta_builder": "Beta Builder",
+    "beta_tester": "Pilot Tester",
+    "beta_builder": "Pilot Builder",
     "founding_builder": "Founding Builder"
   },
   "how": {
@@ -44,9 +44,9 @@
     "collective_fellow_3": "Trae a 20 personas que se hagan miembros con tu enlace de invitación.",
     "collective_fellow_4": "Trae a 50 personas que se hagan miembros con tu enlace de invitación.",
     "luminary": "Llega a un SparkScore de 100.",
-    "beta_tester": "Llega a 25 puntos Beta Builder con comentarios que el equipo revisó.",
-    "beta_builder": "Llega a 100 puntos Beta Builder.",
-    "founding_builder": "Llega a 250 puntos Beta Builder."
+    "beta_tester": "Llega a 25 puntos Pilot Builder con comentarios que el equipo revisó.",
+    "beta_builder": "Llega a 100 puntos Pilot Builder.",
+    "founding_builder": "Llega a 250 puntos Pilot Builder."
   },
   "luminary": {
     "eyebrow": "Insignia más alta",
