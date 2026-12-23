@@ -16,6 +16,7 @@ import { stopViewAs } from '@/core/viewAs';
 import { ViewAsMenuItems } from '../ViewAs';
 import { memberCardInMenu } from '@/features/memberCard/memberCard';
 import { MemberCardMenuItem } from '@/features/memberCard/MemberCardMenuItem';
+import { TourMenuItem } from '@/features/tour/TourMenuItem';
 
 const item = 'flex items-center gap-4 rounded-lg px-3 py-2.5 text-[15px] text-text outline-none transition data-[highlighted]:bg-surface-2 data-[highlighted]:text-tungsten';
 const iconClass = 'size-5 shrink-0 text-text';
@@ -96,6 +97,8 @@ export function UserMenu() {
           <Dropdown.Separator className={separator} />
           <MenuLink to="/settings" icon={{ ds: 'gear' }}>{t('UserMenu.accountSettings')}</MenuLink>
           <MenuLink to="/settings#notifications" icon={{ ds: 'bell' }}>{t('UserMenu.notificationPrefs')}</MenuLink>
+          {/* The guided tour, any time (TOUR-002), while the guided_tour switch is on. */}
+          <TourMenuItem className={item} iconClassName={iconClass} />
           <MenuLink to="/help" icon={{ ds: 'help' }}>{t('UserMenu.help')}</MenuLink>
           <Dropdown.Separator className={separator} />
           <Dropdown.Item className={item} onSelect={async () => { stopViewAs(); await signOut(); queryClient.clear(); navigate('/'); }}>

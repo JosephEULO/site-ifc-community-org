@@ -9,6 +9,7 @@ import { useViewer } from '@/core/auth/useViewer';
 import { adminInProfileMenu } from '@/core/modules/registry';
 import { memberCardInMenu } from '@/features/memberCard/memberCard';
 import { MemberCardMenuItem } from '@/features/memberCard/MemberCardMenuItem';
+import { TourMenuItem } from '@/features/tour/TourMenuItem';
 import { Avatar, Icon } from '@/design-system';
 import { useAfterWrite } from '@/core/useAfterWrite';
 import { useT } from '@/core/i18n';
@@ -100,6 +101,8 @@ export function AccountMenu() {
           {/* Member card (Joey, 2026-12-02): opens the member's card in the card app, while the member_card switch is on. */}
           {memberCardInMenu(viewer) && <MemberCardMenuItem handle={me.handle} className={item} iconClassName="size-4 shrink-0 text-tungsten" />}
           <Dropdown.Item asChild><Link to="/settings" className={item}><Icon name="gear" className="size-4 text-tungsten" />{t('common:settings')}</Link></Dropdown.Item>
+          {/* The guided tour, any time (TOUR-002), while the guided_tour switch is on. */}
+          <TourMenuItem className={`${item} w-full cursor-pointer`} iconClassName="size-4 text-tungsten" />
           {/* Super Admins only, while the admin_in_profile_menu switch is on (Joey, 2026-11-27). */}
           {adminInProfileMenu(viewer) && (
             <Dropdown.Item asChild><Link to="/admin" className={item}><Icon name="admin" className="size-4 text-tungsten" />{t('AccountMenu.superAdminPanel')}</Link></Dropdown.Item>
