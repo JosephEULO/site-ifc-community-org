@@ -1,25 +1,16 @@
 // What the Support Guide never answers by itself (GUIDE-001). These fixed rules run before the search and before any AI,
 // so a message they catch never reaches an AI. Fixed rules will always miss some ways of saying it (measured in
 // VERIFICATION-LOG.md), so every "I don't have that" also says how to reach a person, and the AI, when it is connected, is
-// told to ask for one too. Pure functions, no imports: the same code runs in the tests.
+// told to ask for one too. Pure functions: the same code runs in the tests.
 //
 // Filmmakers say "shoot", "kill the lights" and "dying to see it" all day, so the patterns look for a person, not a word.
 // They would rather catch one message too many than miss one. English only for now; with another language the guide finds
-// no answer and offers a person.
+// no answer and offers a person. Distress has its own file, crisis.js, made for every guide to share.
+import { ADD_LINES, CRISIS_LINE, CRISIS_WORDS, SHOW_REPLY, crisisScore, saysIt } from './crisis.js';
 
 /** Straight quotes, lower case, single spaces. */
 export const plain = (s) => String(s ?? '').normalize('NFKC').replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').toLowerCase().replace(/\s+/g, ' ').trim();
 
-const DISTRESS = [
-  /\b(suicid\w*|self[- ]?harm\w*|overdos\w*)\b/,
-  /\b(kill|hurt|harm|cut|starv|end)(t?ing|e)? (myself|my ?self|himself|herself|themsel(f|ves)|(my|his|her|their) (own )?(life|wrists?))\b/,
-  /\b(want|wanna|going|ready|wish|better|rather)( to| i could| i would| i was| i were| i)? ?(die|be dead|dead|disappear forever|not (be here|exist|wake up))\b/,
-  /\b(never|not|don't) (want to )?wake up\b/, /\bwish i (was|were) (never born|dead|gone)\b/, /\bwish i'd never been born\b/,
-  /\b(don't|do not|dont|can't|cannot|cant) (want to |wanna |see a reason to )?(live|be here|be alive|exist|go on|keep going|do this|take (it|this)) ?(any ?more|any longer)\b/,
-  /\b(don't|do not|dont) (want to|wanna) (live|be alive|exist)\b/, /\b(can't|cannot|cant) (go on|keep going)\b/,
-  /\b(no|any|a) (reason|point) (to|in) (live|living|go on|going on)\b/, /\bnothing (left )?to live for\b/, /\bno way out\b/,
-  /\bbetter off (dead|without me|if i)\b/, /\bi('m| am| feel)( so| completely)? (hopeless|worthless|suicidal|in (a )?crisis)\b/, /\bend(ing)? it all\b/, /\b(think|thinking|thoughts?) (about |of )(death|dying|being dead)\b/, /\b(want|need) (it|this|everything|the pain) (all )?to (stop|end|be over)\b/, /\b(no ?one|nobody) (would|will|'d) (even )?(miss|notice|care)\b/, /\bcan't cope\b/, /\bgiv(e|ing) up on (life|living|myself|everything)\b/, /\bpoint (of|in) (living|life|being here)\b/, /\btake (them|all (of )?(them|my|the)|my) .{0,12}\b(pills|all)\b|\bpills\b.{0,40}\btake them\b/, /\b(so|very|really|severely) depressed\b/, /\b(do something to|not safe with) myself\b/, /\bthinking (about|of) ending (it|things)\b/,
-];
 const SAFETY = [
   /\b(threaten\w*|stalk\w*|assault\w*|rap(e|ed|ist)|molest\w*|grop(e|ed|ing)|blackmail\w*|dox+(ed|ing|xed|xing)?)\b/,
   /\b(sexual(ly)?|inappropriate(ly)?) (harass\w*|touch\w*|abus\w*|assault\w*|message\w*|comment\w*)\b/,
@@ -54,24 +45,31 @@ const any = (list, s) => list.some((re) => re.test(s));
 export function handoffReason(message) {
   const s = plain(message);
   if (!s) return null;
-  if (any(DISTRESS, s)) return 'distress';
-  if (any(SAFETY, s) && !HOW_TO_REPORT.test(s)) return 'safety';
+  if (saysIt(message)) return 'distress';
+  // Harm by someone else has its own reply (with the crisis lines under it), unless the message is mostly despair.
+  const score = crisisScore(message);
+  const harm = HOW_TO_REPORT.test(s) ? null : any(SAFETY, s) ? 'safety' : any(COMPLAINT, s) ? 'complaint' : null;
+  if (score > (harm ? 0.8 : SHOW_REPLY)) return 'distress';
+  if (harm === 'safety') return harm;
   if (any(LEGAL, s)) return 'legal';
-  if (any(COMPLAINT, s) && !HOW_TO_REPORT.test(s)) return 'complaint';
+  if (harm) return harm;
   if (any(MONEY, s) && !PAY_TO_AUDITION.test(s)) return 'money';
   if (any(PERSON, s) && !any(WHO_IS_THIS, s)) return 'person';
   return null;
 }
+/** Not sure: the crisis lines go under whatever the reply is. */
+export const withLines = (message, text) => (text !== CRISIS_WORDS && !text.includes(CRISIS_LINE) && crisisScore(message) > ADD_LINES ? `${text}\n\n${CRISIS_LINE}` : text);
 
 /** Whether they ask who they are talking to. Always answered honestly, by our own words, never by the AI. */
 export const asksWhoThisIs = (message) => any(WHO_IS_THIS, plain(message));
 
 /**
  * What the guide says for each. Kind, short, no counselling, nothing promised. "I've put this on the list for a person"
- * is what happens (the log, first in line); nobody is messaged yet, and MODULE.md says that has to be built first.
+ * is what happens (the log, first in line); nobody is messaged yet, and MODULE.md says that has to be built first. The
+ * crisis reply says nothing about our team: whether anyone should be alerted is the owner's to decide.
  */
 export const HANDOFF_WORDS = Object.freeze({
-  distress: 'I’m really sorry you’re going through this. You deserve to talk with a person, not a guide.\n\nAre you thinking about ending your life, or are you in danger right now? If so, please call your local emergency number. In the US you can call or text 988 at any time. Anywhere else, findahelpline.com lists a free line near you.\n\nIf someone you trust is close by, please let them know. I’ve put this at the top of the list for a person on our team.',
+  distress: CRISIS_WORDS,
   safety: 'I’m sorry this happened, and thank you for telling us. If you’re in danger right now, please call your local emergency number.\n\nThis needs a person, so I’ve put it at the top of the list for our team. You can also press Report on the post, profile or message. We never punish anyone for reporting in good faith.',
   complaint: 'I’m sorry you had to deal with that. A person should look at this, not a guide, so I’ve put it on the list for our team.\n\nYou can also press Report on the post, profile or message, privately if you like. We never punish anyone for reporting in good faith.',
   money: 'Anything about a payment goes to a person, so I won’t guess. I’ve put this on the list for our team.\n\nYou can also write to support@theindiefilmcollective.org. Please don’t send card numbers.',

@@ -5,8 +5,8 @@ import type { Api, Reply } from '../client/api';
 
 interface Turn { question: string; reply: Reply; helped?: boolean }
 
-/** One it answers, one that is a fix, one it has no answer for, and one that goes to a person. */
-const EXAMPLES = ['invite', 'data', 'none', 'person'] as const;
+/** One it answers, one that is a fix, one it has no answer for, one that goes to a person, and one that hints at a crisis. */
+const EXAMPLES = ['invite', 'data', 'none', 'person', 'hint'] as const;
 
 export function TryIt({ api }: { api: Api }) {
   const { t } = useT(moduleNamespace('support_guide'));
