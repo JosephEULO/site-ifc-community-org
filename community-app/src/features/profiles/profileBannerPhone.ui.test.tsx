@@ -58,7 +58,7 @@ afterEach(() => {
 });
 
 describe('profile banner v2 on a phone (390px)', () => {
-  it('is compact: the green dot but no “Online now” line, the tabs in one scrolling row, the score as one line, no Links card', { timeout: 20000 }, async () => {
+  it('is compact: the green dot but no “Online now” line, the tabs in one scrolling row, no score, no Links card', { timeout: 20000 }, async () => {
     screenWidth(390);
     renderAt('/members/maya-okafor', 'member');
     const b = await banner();
@@ -80,15 +80,22 @@ describe('profile banner v2 on a phone (390px)', () => {
     expect(tabs.className).toMatch(/max-sm:flex-nowrap/);
     expect(tabs.className).toMatch(/max-sm:overflow-x-auto/);
     for (const tab of within(tabs).getAllByRole('tab')) expect(tab.className).toMatch(/max-sm:whitespace-nowrap/);
-    // SparkScore: one line that opens the full card.
-    const score = await screen.findByRole('button', { name: /Your SparkScore/ }, W);
-    expect(score).toHaveAttribute('data-score-compact');
-    expect(score).toHaveAttribute('aria-expanded', 'false');
-    await userEvent.setup().click(score);
-    expect(await screen.findByRole('img', { name: /out of 100/ }, W)).toBeInTheDocument();
+    // The SparkScore is on Home, not here (owner, Dec 23, 2026).
+    expect(screen.queryByRole('button', { name: /Your SparkScore/ })).toBeNull();
     // The Overview's Links card is hidden on a phone (the banner row shows the same links).
     const linksCard = document.querySelector('[data-links-card]');
     if (linksCard) expect(linksCard).toHaveClass('max-sm:hidden');
+  });
+
+  it('has the SparkScore on Home as one line above the feed that opens the full card', { timeout: 20000 }, async () => {
+    screenWidth(390);
+    renderAt('/', 'member');
+    const score = await screen.findByRole('button', { name: /Your SparkScore/ }, { timeout: 12000 });
+    expect(score).toHaveAttribute('data-score-compact');
+    expect(score).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.setup().click(score);
+    // One card, not a second one among the side cards.
+    expect(await screen.findAllByRole('img', { name: /out of 100/ }, W)).toHaveLength(1);
   });
 
   it('staff links move into ⋯; the page keeps one small row of buttons beside the picture', { timeout: 20000 }, async () => {
@@ -107,7 +114,7 @@ describe('profile banner v2 on a phone (390px)', () => {
 });
 
 describe('profile banner v2 on a desktop (1280px) is unchanged', () => {
-  it('everything sits on the banner, with the “Online now” line and the full score ring', { timeout: 20000 }, async () => {
+  it('everything sits on the banner, with the “Online now” line and no score', { timeout: 20000 }, async () => {
     screenWidth(1280);
     renderAt('/members/maya-okafor', 'member');
     const b = await banner();
@@ -116,7 +123,7 @@ describe('profile banner v2 on a desktop (1280px) is unchanged', () => {
     expect(b.querySelector('[data-banner-overlay]')).not.toBeNull();
     expect(within(b).getByRole('heading', { level: 1, name: /Maya Okafor/ })).toHaveClass('sm:text-[46px]');
     expect(within(b).getByRole('list', { name: 'Links' })).toHaveClass('flex-wrap');
-    expect(await screen.findByRole('img', { name: /out of 100/ }, W)).toBeInTheDocument();
+    expect(screen.queryByRole('img', { name: /out of 100/ })).toBeNull();
     expect(screen.queryByRole('button', { name: /Your SparkScore/ })).toBeNull();
   });
 });

@@ -51,14 +51,14 @@ describe('the private member score (Joey, Nov 17)', () => {
   });
 
   it('is off until the Super Admin switches it on', { timeout: 20000 }, async () => {
-    renderAt('/members/maya-okafor', 'member');
-    expect(await screen.findByRole('heading', { level: 1, name: 'Maya Okafor' }, W)).toBeInTheDocument();
+    renderAt('/', 'member');
+    expect(await screen.findByRole('heading', { level: 1 }, W)).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: title })).not.toBeInTheDocument();
   });
 
-  it('shows on the member’s own profile, marked private, with a breakdown and tips', { timeout: 20000 }, async () => {
+  it('shows on the member’s Home, marked private, with a breakdown and tips', { timeout: 20000 }, async () => {
     adminStore.replaceModules({ member_score: true });
-    renderAt('/members/maya-okafor', 'member');
+    renderAt('/', 'member');
     expect(await screen.findByRole('heading', { name: title }, W)).toBeInTheDocument();
     expect(screen.getByText(/Only you can see this/)).toBeInTheDocument();
     expect(screen.getByRole('img', { name: new RegExp(`^${title}: \\d+ out of 100$`) })).toBeInTheDocument();
@@ -74,17 +74,19 @@ describe('the private member score (Joey, Nov 17)', () => {
     expect(screen.queryByRole('heading', { name: title })).not.toBeInTheDocument();
   });
 
-  it('shows on the member’s home page', { timeout: 20000 }, async () => {
+  it.each(['studio', 'classic'] as const)('is not on the member’s own profile (%s layout; owner, Dec 23, 2026)', { timeout: 20000 }, async (choice) => {
     adminStore.replaceModules({ member_score: true });
-    renderAt('/', 'member');
-    expect(await screen.findByRole('heading', { name: title }, W)).toBeInTheDocument();
+    useLayoutStore.setState({ choice, openGroups: {} });
+    renderAt('/members/maya-okafor', 'member');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Maya Okafor' }, W)).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('heading', { name: title })).not.toBeInTheDocument());
   });
 
-  it('shows on the member’s own profile in the Classic layout too', { timeout: 20000 }, async () => {
+  it('shows on Home in the Classic layout too', { timeout: 20000 }, async () => {
     adminStore.replaceModules({ member_score: true });
     useLayoutStore.setState({ choice: 'classic', openGroups: {} });
-    renderAt('/members/maya-okafor', 'member');
-    expect(await screen.findByRole('heading', { name: title }, W)).toBeInTheDocument();
+    renderAt('/', 'member');
+    expect((await screen.findAllByRole('heading', { name: title }, W)).length).toBeGreaterThan(0);
   });
 
   it('plays the film countdown once by itself, again from its button, and always names the score (owner, Dec 23, 2026)', { timeout: 30000 }, async () => {
@@ -98,7 +100,7 @@ describe('the private member score (Joey, Nov 17)', () => {
       takeRecords() { return []; }
     });
     adminStore.replaceModules({ member_score: true });
-    renderAt('/members/maya-okafor', 'member');
+    renderAt('/', 'member');
     await screen.findByRole('heading', { name: title }, W);
     const card = () => document.querySelector('[data-leader]')!;
     const seen = () => cards.filter((c) => c.el === card());

@@ -1,6 +1,6 @@
 /**
  * The member's own score (Joey, Nov 17: "viewable just for that member to see no one else"). Shown only to the member,
- * on their own profile and their home page, while the switch is on. The database answers only for whoever asks, so
+ * on their Home, while the switch is on (it left the profile, which is what others come to see; owner, Dec 23, 2026). The database answers only for whoever asks, so
  * this card can never show anyone else's score. No rankings.
  */
 import { useQuery } from '@tanstack/react-query';
@@ -32,7 +32,7 @@ export function useMemberScoreName(): string {
 }
 
 /**
- * `compactOnPhone` (the profile's Overview with the new banner; iPhone.dc.html): under 640px the score starts as one line
+ * `compactOnPhone` (Home, above the feed): under 640px the score starts as one line
  * (a small ring, the name and the level) and taps open to the full card. Wider screens always get the full card.
  */
 export function MemberScoreCard({ className, compactOnPhone = false }: { className?: string; compactOnPhone?: boolean }) {

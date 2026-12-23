@@ -155,3 +155,5 @@ Example (illustrative): P2-004 | commit [actual SHA] | Blocked | integration env
 - [2026-12-23T04:29:33+00:00 | Claude Code (cloud) | claude-code | model not recorded | SPARK-001 | builder self-check, not independent] vitest memberScore and design-system: 34 passed; tsc -b clean. Looked at in Chromium: home side card, own profile, phone compact line, light and dark. Whole app suite left to the GitHub check.
 
 - [2026-12-23T04:40:27+00:00 | Claude Code (cloud) | claude-code | model not recorded | SPARK-001 | builder self-check, not independent] vitest memberScore: 10 passed, one new for the countdown; tsc -b clean; check:i18n clean. Recorded playing in Chromium on Home; looked at phone and computer, light and dark. Not checked on a real iPhone.
+
+- [2026-12-23T04:51:23+00:00 | Claude Code (cloud) | claude-code | model not recorded | SPARK-001 | builder self-check, not independent] vitest: memberScore 11, profileBannerPhone 8, studio home and profile 24, all passed. The new phone Home test timed out once at 5 seconds on a busy machine and passed when run again; it now waits 12. tsc and i18n clean.
