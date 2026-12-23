@@ -116,7 +116,7 @@ function Level(props: LevelProps) {
         <span className="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-4">
           <span className="min-w-0 break-words">
             <span role="heading" aria-level={3} className="font-medium">{name}</span>{' '}
-            {own && <span className="text-sm text-muted">{t('LevelsEditor.opens', { count: opens.length })}</span>}
+            {own && <span className="inline-block text-sm text-muted">{t('LevelsEditor.opens', { count: opens.length })}</span>}
           </span>
           <span className="text-sm tabular-nums text-muted">{price}</span>
         </span>
