@@ -10,7 +10,9 @@
  * - Event cards with a date tile, an "Online" tag and a gold "Save your seat" button; new members as chips with a
  *   "Come say hi" button; a featured Rough Cut; the founder's sign-off ("See you on set,"), whose name and title are a
  *   setting (email_settings, migration 0045), not written here.
- * - A darker footer: a small logo, why you got this, Change how often · Unsubscribe in gold, and the site's address.
+ * - Every email ends with the sign-up email's signature area (EM-SIG-001, owner Dec 22, 2026; emailSignatureArea.js): the
+ *   website confirmation's signature block and its dark footer, whose last line says why you got this and carries the
+ *   email's own Change how often / Email settings / Unsubscribe links.
  * - Tables with the styles written on each element, 600px wide at most, so Gmail, Outlook and Apple Mail keep it and it
  *   fits a phone; color-scheme dark, so mail apps leave it as it is rather than inverting it; a plain-text version of
  *   everything alongside; alt text on every picture, and it reads without pictures.
@@ -26,6 +28,8 @@ export const BRAND = {
   // The red calendar tile on event dates (owner's screenshot, Dec 14).
   calTop: '#8f0b1f', calBody: '#c8102e', calEdge: '#f2f1ee', calText: '#ffffff',
 };
+import { signatureArea } from './emailSignatureArea.js';
+
 const SANS = "Inter,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 const SERIF = "'Cormorant Garamond',Georgia,'Times New Roman',serif";
 
@@ -243,11 +247,13 @@ function featureHtml(f, w) {
  *   lang, siteUrl, logoUrl?, subject, kicker?, heading? (with *one gold word*), preheader?,
  *   blocks: [{ p } | { quote } | { code } | { button: { href, label, ghost? } } | { small } | { h2 }
  *            | { cards: { heading?, items } } | { members: { heading?, items, button? } } | { feature: {...} }],
- *   signature?: { closing?, name, title, photo? },  // the founder's sign-off (email_settings)
+ *   signature?: { closing?, name, title, photo? },  // a closing line ("See you on set,"; the digest's thanks before it)
  *   signOff?,                                       // a plain sign-off instead (a guide signs as itself)
  *   footer: { note?, unsubscribeUrl?, settingsUrl? }, isTest?, testNote?,
  *   noLinks?,                                       // the sign-in code: no links at all
+ *   area?,                                          // signatureAreaOptions(env): phone, WhatsApp, contact card, address
  * }
+ * Every email then ends with the shared signature area (emailSignatureArea.js), whatever it was given.
  * Answers { subject, html, text }.
  */
 export function brandedEmail(input) {
@@ -284,31 +290,27 @@ export function brandedEmail(input) {
   });
 
   const sig = input.signature && String(input.signature.name ?? '').trim() ? input.signature : null;
-  const signatureHtml = sig
+  // The closing words stay; who signs is the shared signature block under them (EM-SIG-001), not a name in a circle.
+  const closingHtml = sig
     ? (sig.thanks ? `<p style="margin:28px 0 0;padding-top:24px;border-top:1px solid ${BRAND.line};font-family:${SANS};font-size:17px;line-height:1.6;color:${BRAND.text}">${esc(sig.thanks)}</p>` : '')
-      + `<p style="margin:${sig.thanks ? '10px' : '28px'} 0 12px;font-family:${SERIF};font-size:24px;font-style:italic;font-weight:600;color:${BRAND.gold}">${esc(sig.closing ?? w.closing)}</p>`
-      + `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td valign="middle" style="padding:0 12px 0 0">${circle(sig.name, sig.photo, 48)}</td>`
-      + `<td valign="middle"><p style="margin:0;font-family:${SANS};font-size:16px;font-weight:600;color:${BRAND.text}">${esc(sig.name)}</p>`
-      + (sig.title ? `<p style="margin:2px 0 0;font-family:${SANS};font-size:13px;color:${BRAND.muted}">${esc(sig.title)}</p>` : '') + '</td></tr></table>'
+      + `<p style="margin:${sig.thanks ? '10px' : '28px'} 0 0;font-family:${SERIF};font-size:24px;font-style:italic;font-weight:600;color:${BRAND.gold}">${esc(sig.closing ?? w.closing)}</p>`
     : (input.signOff ? `<p style="margin:24px 0 0;font-family:${SANS};font-size:17px;line-height:1.6;color:${BRAND.text}">${esc(input.signOff).replace(/\n/g, '<br>')}</p>` : '');
 
-  const why = footer.note ? footer.note : (unsubscribeUrl ? '' : w.whyRequired);
-  const footerLinks = noLinks ? '' : [
-    `<a href="${esc(settingsUrl)}" style="color:${BRAND.gold};text-decoration:underline">${esc(unsubscribeUrl ? w.howOften : w.settings)}</a>`,
-    unsubscribeUrl ? `<a href="${esc(unsubscribeUrl)}" style="color:${BRAND.gold};text-decoration:underline">${esc(w.unsubscribe)}</a>` : '',
-  ].filter(Boolean).join(' &middot; ');
-  const host = site.replace(/^https:\/\//, '');
+  const why = footer.note ? footer.note : w.whyRequired;
+  const area = signatureArea({ ...(input.area ?? {}), lang, noLinks, reason: why,
+    links: [{ href: settingsUrl, label: unsubscribeUrl ? w.howOften : w.settings }, ...(unsubscribeUrl ? [{ href: unsubscribeUrl, label: w.unsubscribe }] : [])] });
 
   const preheader = String(input.preheader ?? '').trim();
   const html = [
     `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">`,
     '<meta name="x-apple-disable-message-reformatting"><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark">',
     `<title>${esc(plainWords(heading) || subject)}</title>`,
-    '<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&amp;family=Inter:wght@400;600&amp;display=swap" rel="stylesheet">',
+    '<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&amp;family=Inter:wght@400;600&amp;family=Montserrat:wght@600;700&amp;display=swap" rel="stylesheet">',
     '<style>',
     ':root{color-scheme:dark;supported-color-schemes:dark}',
     `body{margin:0;padding:0;background:${BRAND.ink}}`,
-    '@media (max-width:480px){.px{padding-left:20px!important;padding-right:20px!important}.card-pad{padding:14px 16px 16px!important}.m-h1{font-size:32px!important}.cal-col{width:92px!important;padding:14px 6px!important}}',
+    area.css,
+    `@media (max-width:480px){.px{padding-left:20px!important;padding-right:20px!important}.card-pad{padding:14px 16px 16px!important}.m-h1{font-size:32px!important}.cal-col{width:92px!important;padding:14px 6px!important}${area.mediaCss}${area.footerMediaCss}}`,
     '</style>',
     `</head><body style="margin:0;padding:0;background:${BRAND.ink}">`,
     preheader ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">${esc(preheader)}</div>` : '',
@@ -325,16 +327,12 @@ export function brandedEmail(input) {
     `<tr><td class="px" style="padding:18px 32px 36px">`,
     heading ? `<h1 class="m-h1" style="margin:0 0 22px;font-family:${SERIF};font-size:42px;line-height:1.12;font-weight:600;color:${BRAND.text}">${goldWords(heading)}</h1>` : '',
     ...rows,
-    signatureHtml,
+    closingHtml,
+    area.signatureHtml,
     '</td></tr>',
-    `<tr><td class="px" align="center" bgcolor="${BRAND.footer}" style="background:${BRAND.footer};padding:28px 32px;border-top:1px solid ${BRAND.line}">`,
-    `<img src="${esc(logo)}" width="44" alt="${esc(w.logoAlt)}" style="display:block;margin:0 auto 12px;border:0;width:44px;height:auto;color:${BRAND.gold};font-family:${SERIF};font-size:14px"/>`,
-    `<p style="margin:0 0 8px;font-family:${SANS};font-size:13px;line-height:1.6;color:${BRAND.muted}">${esc(w.human)}</p>`,
-    why ? `<p style="margin:0 0 8px;font-family:${SANS};font-size:12px;line-height:1.6;color:${BRAND.muted}">${esc(why)}</p>` : '',
-    footerLinks ? `<p style="margin:0 0 8px;font-family:${SANS};font-size:12px;line-height:1.6">${footerLinks}</p>` : '',
-    `<p style="margin:0;font-family:${SANS};font-size:12px;line-height:1.6;color:${BRAND.muted}">${esc(ORG_NAME)}<br>${esc(nonprofitLine(lang))}</p>`,
-    `<p style="margin:8px 0 0;font-family:${SANS};font-size:12px;color:${BRAND.muted}">${esc(host)}</p>`,
-    '</td></tr>',
+    // The footer is the shared one: Follow the collective, the company, the nonprofit line, the address, then why you got
+    // this with the email's own links.
+    area.footerHtml,
     '</table></td></tr></table></body></html>',
   ].join('');
 
@@ -365,14 +363,9 @@ export function brandedEmail(input) {
     input.isTest && input.testNote ? input.testNote : '',
     heading && plainWords(heading) !== subject ? plainWords(heading) : '',
     ...textBlocks,
-    sig ? `${sig.thanks ? `${sig.thanks}\n\n` : ''}${sig.closing ?? w.closing}\n${sig.name}${sig.title ? `\n${sig.title}` : ''}` : (input.signOff ?? ''),
-    '--',
-    w.human,
-    why,
-    unsubscribeUrl && !noLinks ? `${w.textUnsubscribe} ${unsubscribeUrl}` : '',
-    noLinks ? '' : `${unsubscribeUrl ? w.textSettings : w.textSettingsRequired} ${settingsUrl}`,
-    `${ORG_NAME}\n${nonprofitLine(lang)}`,
-    host,
+    sig ? `${sig.thanks ? `${sig.thanks}\n\n` : ''}${sig.closing ?? w.closing}` : (input.signOff ?? ''),
+    area.signatureText,
+    area.footerText,
   ].filter(Boolean).join('\n\n');
   return { subject, html, text };
 }

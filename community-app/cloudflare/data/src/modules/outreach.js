@@ -32,7 +32,7 @@ import { Problems, btrim, chars } from '../rules/profile.js';
 import { serviceModuleReady } from './services.js';
 import { gateOpen } from '../modules.js';
 import { ACCOUNT_SENDER_NAME } from '../email.js';
-import { ORG_NAME, nonprofitLine } from '../emailLayout.js';
+import { signatureAreaBlock, signatureAreaOptions } from '../emailSignatureArea.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -505,8 +505,10 @@ const emailLang = (lang) => {
 };
 const escapeHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 /** _shared/brevo.ts renderConfirmEmail */
-function renderConfirmEmail(confirmUrl, w, lang) {
+function renderConfirmEmail(confirmUrl, w, lang, areaOpts = {}) {
   const url = escapeHtml(confirmUrl);
+  // The sign-up email's signature area (EM-SIG-001): its footer has the company, the nonprofit line and the address.
+  const area = signatureAreaBlock({ ...areaOpts, lang: emailLang(lang), reason: w.small });
   const html = [
     `<!doctype html><html lang="${/^[a-z]{2,3}$/.test(lang) ? lang : 'en'}"><body style="margin:0;padding:24px;background:#f6f4ef;font-family:Georgia,serif;color:#1d1b18">`,
     '<div style="max-width:600px;margin:0 auto;background:#ffffff;padding:32px;border-radius:8px">',
@@ -514,10 +516,11 @@ function renderConfirmEmail(confirmUrl, w, lang) {
     `<p style="font-size:16px;line-height:1.6;margin:0 0 20px">${escapeHtml(w.body)}</p>`,
     `<p style="margin:0 0 24px"><a href="${url}" style="display:inline-block;background:#1d1b18;color:#ffffff;font-family:Arial,sans-serif;font-size:15px;text-decoration:none;padding:12px 20px;border-radius:6px">${escapeHtml(w.button)}</a></p>`,
     `<p style="font-family:Arial,sans-serif;font-size:12px;line-height:1.5;color:#6b665c">${escapeHtml(w.small)}</p>`,
-    `<p style="font-family:Arial,sans-serif;font-size:12px;line-height:1.5;color:#6b665c;margin:16px 0 0">${escapeHtml(ORG_NAME)}<br>${escapeHtml(nonprofitLine(lang))}</p>`,
-    '</div></body></html>',
+    '</div>',
+    area.html,
+    '</body></html>',
   ].join('');
-  return { subject: w.subject, html, text: `${w.textIntro}\n${confirmUrl}\n\n${w.small}\n\n--\n${ORG_NAME}\n${nonprofitLine(lang)}` };
+  return { subject: w.subject, html, text: `${w.textIntro}\n${confirmUrl}\n\n${w.small}\n\n${area.text}` };
 }
 /** _shared/newsletterSignup.ts confirmLink */
 const confirmLink = (appOrigin, token) => {
@@ -628,7 +631,7 @@ async function signUpForNewsletter({ env, request }) {
     await env.DB.prepare('update newsletter_subscribers set lang = ?2 where email = ?1').bind(r.email, lang).run();
     const cfg = brevoConfig(env);
     if (cfg) {
-      const sent = await sendConfirmEmail(cfg, r.email, renderConfirmEmail(confirmLink(env.APP_ORIGIN, r.token), CONFIRM_WORDS[lang], lang));
+      const sent = await sendConfirmEmail(cfg, r.email, renderConfirmEmail(confirmLink(env.APP_ORIGIN, r.token), CONFIRM_WORDS[lang], lang, signatureAreaOptions(env)));
       // public.newsletter_count_sent
       if (sent.sent) {
         await env.DB.prepare('insert into newsletter_daily (day, confirms) values (?1, 1) on conflict (day) do update set confirms = newsletter_daily.confirms + 1').bind(nyToday()).run();

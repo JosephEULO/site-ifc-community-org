@@ -4,6 +4,7 @@
   "back": "Back",
   "skip": "Skip the tour",
   "done": "Done",
+  "take": "Take the tour",
   "replay": "Replay the tour",
   "stops": {
     "welcome": {
