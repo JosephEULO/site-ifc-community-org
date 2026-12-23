@@ -48,7 +48,7 @@ const CITY_PHOTOS: StudioPhotoId[] = ['project-feature', 'project-a', 'featured-
 /** Two rows on a computer; "All chapters" has the rest. */
 const SHOWN = 6;
 
-function ChapterTile({ chapter: c, mine, at }: { chapter: Chapter; mine: boolean; at: number }) {
+export function ChapterTile({ chapter: c, mine, at }: { chapter: Chapter; mine: boolean; at: number }) {
   const { t } = useT('chapters');
   const qc = useQueryClient();
   // Until a chapter has its own header picture: one of the site's own city and street photos, a different one each.

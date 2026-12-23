@@ -997,7 +997,7 @@
     },
     "near_me": {
       "label": "Près de moi",
-      "description": "Une option Près de moi dans le menu et dans Découvrir. Elle ouvre une page avec les personnes, projets, événements, missions (offres d’emploi) et opportunités (castings) près du membre : sa ville d’abord, puis le reste de son État américain. Les lieux viennent de ce que chaque membre a mis sur son profil et choisi d’afficher, et de ce qui est écrit sur chaque annonce ; un projet compte comme proche quand la personne qui le mène l’est. N’utilise jamais la position de l’appareil. Chaque partie suit son propre interrupteur. Désactivé au départ."
+      "description": "Une option Près de moi dans le menu et dans Découvrir. Elle ouvre une page avec les personnes, projets, événements, missions (offres d’emploi) et opportunités (castings) près du membre : sa ville d’abord, puis le reste de son État américain. Les lieux viennent de ce que chaque membre a mis sur son profil et choisi d’afficher, et de ce qui est écrit sur chaque annonce ; un projet compte comme proche quand la personne qui le mène l’est. Elle montre aussi son chapitre local, les équipes indé, les projections, les nouveaux membres et les personnes disponibles, et ce que le Collective fait en ligne. N’utilise jamais la position de l’appareil. Chaque partie suit son propre interrupteur. Désactivé au départ."
     }
   },
   "spaceModules": {

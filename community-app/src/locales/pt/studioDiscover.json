@@ -222,6 +222,16 @@
     "gigs": "Trabalhos",
     "opportunities": "Oportunidades",
     "nothingYet": "Ainda não há nada por perto: {{list}}.",
-    "photoLabel": "Cabeçalho de Perto de mim"
+    "photoLabel": "Cabeçalho de Perto de mim",
+    "chapter": "Seu capítulo local",
+    "openToWork": "Disponíveis para trabalhar",
+    "newMembers": "Novos membros",
+    "crews": "Equipes indie",
+    "screenings": "Exibições",
+    "online": "Online com o Collective",
+    "onlineBody": "Aberto a todos os membros, onde quer que você esteja.",
+    "onlinePlaces": "Sempre aberto online",
+    "remoteGig": "Trabalho remoto",
+    "remoteCall": "Teste de elenco remoto"
   }
 }

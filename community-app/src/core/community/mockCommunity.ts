@@ -8,6 +8,7 @@
  *   - the resource library opens from Storyteller up; the Discovery sections are the Super Admin's.
  * The few listings, resources and RSVPs already here are sample data. Saved to this browser only; no email is sent.
  */
+import { withDirectory } from '../directory/mockDirectoryStore';
 import { t } from '@/core/i18n';
 import { builderParticipated } from '../builder/mockBuilder';
 import { store } from '../api/store';
@@ -685,7 +686,8 @@ export function membersNear(claimed: Viewer, roleId?: string, wide = false): Pro
   return delay(store.all().filter((m) => m.id !== me.id && !m.deletedAt && settingsFor(byMember, m.id).privacy.showLocation
     && (inCity(m) || (state !== '' && stateOf(m) === state)) && (!roleId || m.roles.some((r) => r.roleId === roleId)))
     .sort((a, b) => Number(inCity(b)) - Number(inCity(a)) || a.displayName.localeCompare(b.displayName)).slice(0, wide ? 48 : 12)
-    .map((m) => ({ id: m.id, handle: m.handle, displayName: m.displayName, avatar: m.avatar, location: m.location, roles: m.roles })));
+    .map((m) => ({ id: m.id, handle: m.handle, displayName: m.displayName, avatar: m.avatar, location: m.location, roles: m.roles,
+      ...(wide ? { availability: withDirectory(m).availability, isNew: m.joinedYear >= new Date().getFullYear() } : {}) })));
 }
 
 // Who's online (preview: a fixed sample) ----------------------------------------------------------------------

@@ -13,6 +13,12 @@ export function nearness(mine: string, place: string | undefined): 0 | 1 | 2 {
   return sameState && here.region ? 1 : 0;
 }
 
+/** Held online, by the place typed on it ("Online (Zoom)"). */
+export function isOnline(place: string | undefined): boolean {
+  const p = placeText(place);
+  return p !== null && 'online' in p;
+}
+
 /** What's near, the member's city before the rest of the state, otherwise in the order given. */
 export const nearOnly = <T,>(mine: string, items: T[], place: (x: T) => string | undefined): T[] => items
   .map((x) => ({ x, n: nearness(mine, place(x)) })).filter((r) => r.n > 0).sort((a, b) => b.n - a.n).map((r) => r.x);

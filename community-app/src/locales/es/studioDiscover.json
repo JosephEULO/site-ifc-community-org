@@ -222,6 +222,16 @@
     "gigs": "Trabajos",
     "opportunities": "Oportunidades",
     "nothingYet": "Todavía no hay nada cerca: {{list}}.",
-    "photoLabel": "Encabezado de Cerca de mí"
+    "photoLabel": "Encabezado de Cerca de mí",
+    "chapter": "Tu capítulo local",
+    "openToWork": "Disponibles para trabajar",
+    "newMembers": "Miembros nuevos",
+    "crews": "Equipos indie",
+    "screenings": "Proyecciones",
+    "online": "En línea con el Collective",
+    "onlineBody": "Abierto a todos los miembros, estés donde estés.",
+    "onlinePlaces": "Siempre abierto en línea",
+    "remoteGig": "Trabajo a distancia",
+    "remoteCall": "Casting a distancia"
   }
 }

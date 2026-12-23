@@ -222,6 +222,16 @@
     "gigs": "Gigs",
     "opportunities": "Opportunities",
     "nothingYet": "Nothing near you yet: {{list}}.",
-    "photoLabel": "Near Me header"
+    "photoLabel": "Near Me header",
+    "chapter": "Your local chapter",
+    "openToWork": "Open to work",
+    "newMembers": "New members",
+    "crews": "Indie crews",
+    "screenings": "Screenings",
+    "online": "Online with the Collective",
+    "onlineBody": "Open to every member, wherever you are.",
+    "onlinePlaces": "Always open online",
+    "remoteGig": "Remote gig",
+    "remoteCall": "Remote casting call"
   }
 }

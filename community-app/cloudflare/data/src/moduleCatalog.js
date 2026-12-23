@@ -191,7 +191,7 @@ export const MODULE_CATALOG = Object.freeze({
     {
       "id": "near_me",
       "label": "Near Me",
-      "description": "A Near Me option in the menu and on Discover. It opens one page of the people, projects, events, gigs (Job Board) and opportunities (casting calls) near the member: their city first, then the rest of their US state. Places come from what members put on their profile and chose to show, and from what was typed on each listing; a project counts as near when the person leading it is. Never uses a device’s location. Each part follows its own switch. Starts off.",
+      "description": "A Near Me option in the menu and on Discover. It opens one page of the people, projects, events, gigs (Job Board) and opportunities (casting calls) near the member: their city first, then the rest of their US state. Places come from what members put on their profile and chose to show, and from what was typed on each listing; a project counts as near when the person leading it is. It also shows their local chapter, indie crews, screenings, new members and people open to work, and what the Collective does online. Never uses a device’s location. Each part follows its own switch. Starts off.",
       "group": "everyday",
       "defaultOn": false,
       "optIn": true,

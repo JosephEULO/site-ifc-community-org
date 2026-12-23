@@ -252,10 +252,10 @@ export const saveDiscoverySettings: typeof Mock.saveDiscoverySettings = async (_
 
 export const membersNear: typeof Mock.membersNear = async (claimed, roleId, wide) => {
   if (!uid(claimed)) return [];
-  type Row = CardRow & { location: string; roles: { role_id: string; rank: 1 | 2 | 3; display_label: string | null }[] };
+  type Row = CardRow & { location: string; availability?: NearbyMember['availability'] | null; is_new?: boolean; roles: { role_id: string; rank: 1 | 2 | 3; display_label: string | null }[] };
   const rows = await quiet<Row[]>(`/discovery/near${roleId ? `?role=${id(roleId)}` : wide ? '?wide=1' : ''}`, []);
   return rows.map((m): NearbyMember => ({
-    ...toCard(m), location: m.location,
+    ...toCard(m), location: m.location, ...(m.availability ? { availability: m.availability } : {}), ...(m.is_new ? { isNew: true } : {}),
     roles: [...(m.roles ?? [])].sort((a, b) => a.rank - b.rank).map((r) => ({ roleId: r.role_id, rank: r.rank, ...(r.display_label ? { displayLabel: r.display_label } : {}) })),
   }));
 };

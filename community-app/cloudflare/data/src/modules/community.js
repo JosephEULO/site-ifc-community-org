@@ -738,7 +738,8 @@ async function saveDiscovery({ env, actor, request }) {
 
 /** public.members_near: members in the reader's city who show their location, optionally with a role, with their
  *  roles for the cards. Demo people only while Demo content is on. With wide=1 (Discover's People Near Me), members
- *  elsewhere in the reader's US state follow those in the city. */
+ *  elsewhere in the reader's US state follow those in the city, each with what they set themselves as (availability, as on
+ *  their member card) and whether they joined in the last 30 days. */
 async function membersNear({ env, actor, url }) {
   const v = await viewerOf(env, actor);
   if (!v.signedIn) return json([]);
@@ -746,16 +747,19 @@ async function membersNear({ env, actor, url }) {
   if (chars(btrim(mine)) < 2) return json([]);
   const city = mine.split(',')[0].toLowerCase();
   const role = url.searchParams.get('role') || null;
-  const { results } = await env.DB.prepare(`select p.id, p.handle, p.display_name, p.avatar, p.location from profiles p join account_settings s on s.profile_id = p.id
+  const { results } = await env.DB.prepare(`select p.id, p.handle, p.display_name, p.avatar, p.location, p.availability, p.created_at from profiles p join account_settings s on s.profile_id = p.id
     where p.id <> ?1 and p.deleted_at is null and p.trashed_at is null and coalesce(p.is_ai, 0) = 0 and s.show_location = 1
       and (coalesce(p.is_demo, 0) = 0 or ?2 = 1)
       and (?3 is null or exists (select 1 from profile_roles pr where pr.profile_id = p.id and pr.role_id = ?3))
     order by p.display_name collate nocase`).bind(v.id, v.demo ? 1 : 0, role).all();
   const inCity = (p) => String(p.location ?? '').split(',')[0].toLowerCase() === city;
-  const state = url.searchParams.get('wide') === '1' ? placeText(mine)?.region : '';
+  const wide = url.searchParams.get('wide') === '1';
+  const state = wide ? placeText(mine)?.region : '';
+  const monthAgo = Date.now() - 30 * 86_400_000;
   const near = [...results.filter(inCity), ...(state ? results.filter((p) => !inCity(p) && placeText(p.location)?.region === state) : [])].slice(0, state ? 48 : 12);
   const roles = await rolesOf(env, near.map((p) => p.id));
-  return json(near.map((p) => ({ id: p.id, handle: p.handle, display_name: p.display_name, avatar: parse(p.avatar), location: p.location, roles: roles.get(p.id) ?? [] })));
+  return json(near.map((p) => ({ id: p.id, handle: p.handle, display_name: p.display_name, avatar: parse(p.avatar), location: p.location, roles: roles.get(p.id) ?? [],
+    ...(wide ? { availability: p.availability ?? null, is_new: Date.parse(p.created_at) > monthAgo } : {}) })));
 }
 
 // Routes ----------------------------------------------------------------------------------------------------------

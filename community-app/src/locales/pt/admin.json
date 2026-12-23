@@ -997,7 +997,7 @@
     },
     "near_me": {
       "label": "Perto de mim",
-      "description": "Uma opção Perto de mim no menu e em Descobrir. Abre uma página com as pessoas, projetos, eventos, trabalhos (vagas) e oportunidades (testes de elenco) perto do membro: primeiro a cidade e depois o resto do estado nos EUA. Os lugares vêm do que cada membro colocou no perfil e escolheu mostrar, e do que foi escrito em cada anúncio; um projeto conta como próximo quando quem o lidera está perto. Nunca usa a localização do dispositivo. Cada parte segue seu próprio interruptor. Começa desligado."
+      "description": "Uma opção Perto de mim no menu e em Descobrir. Abre uma página com as pessoas, projetos, eventos, trabalhos (vagas) e oportunidades (testes de elenco) perto do membro: primeiro a cidade e depois o resto do estado nos EUA. Os lugares vêm do que cada membro colocou no perfil e escolheu mostrar, e do que foi escrito em cada anúncio; um projeto conta como próximo quando quem o lidera está perto. Também mostra o capítulo local, equipes indie, exibições, novos membros e pessoas disponíveis para trabalhar, e o que o Collective faz online. Nunca usa a localização do dispositivo. Cada parte segue seu próprio interruptor. Começa desligado."
     }
   },
   "spaceModules": {

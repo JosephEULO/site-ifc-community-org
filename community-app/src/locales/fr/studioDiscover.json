@@ -222,6 +222,16 @@
     "gigs": "Missions",
     "opportunities": "Opportunités",
     "nothingYet": "Rien près de vous pour l’instant : {{list}}.",
-    "photoLabel": "En-tête de Près de moi"
+    "photoLabel": "En-tête de Près de moi",
+    "chapter": "Votre chapitre local",
+    "openToWork": "Disponibles pour travailler",
+    "newMembers": "Nouveaux membres",
+    "crews": "Équipes indé",
+    "screenings": "Projections",
+    "online": "En ligne avec le Collective",
+    "onlineBody": "Ouvert à tous les membres, où que vous soyez.",
+    "onlinePlaces": "Toujours ouvert en ligne",
+    "remoteGig": "Mission à distance",
+    "remoteCall": "Casting à distance"
   }
 }

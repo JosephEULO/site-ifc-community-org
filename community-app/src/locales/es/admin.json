@@ -997,7 +997,7 @@
     },
     "near_me": {
       "label": "Cerca de mí",
-      "description": "Una opción Cerca de mí en el menú y en Descubrir. Abre una página con las personas, proyectos, eventos, trabajos (bolsa de trabajo) y oportunidades (castings) cerca del miembro: primero su ciudad y luego el resto de su estado de EE. UU. Los lugares salen de lo que cada miembro puso en su perfil y eligió mostrar, y de lo escrito en cada anuncio; un proyecto cuenta como cercano cuando lo está quien lo dirige. Nunca usa la ubicación del dispositivo. Cada parte sigue su propio interruptor. Empieza apagado."
+      "description": "Una opción Cerca de mí en el menú y en Descubrir. Abre una página con las personas, proyectos, eventos, trabajos (bolsa de trabajo) y oportunidades (castings) cerca del miembro: primero su ciudad y luego el resto de su estado de EE. UU. Los lugares salen de lo que cada miembro puso en su perfil y eligió mostrar, y de lo escrito en cada anuncio; un proyecto cuenta como cercano cuando lo está quien lo dirige. También muestra su capítulo local, equipos indie, proyecciones, miembros nuevos y personas disponibles para trabajar, y lo que el Collective hace en línea. Nunca usa la ubicación del dispositivo. Cada parte sigue su propio interruptor. Empieza apagado."
     }
   },
   "spaceModules": {

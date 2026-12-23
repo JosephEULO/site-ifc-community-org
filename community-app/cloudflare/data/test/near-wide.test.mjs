@@ -32,6 +32,10 @@ const names = async (path, token) => (await w.call(path, { token })).body.map((m
 test('wide=1 adds the state after the city; without it only the city, as before', async () => {
   assert.deepEqual(await names('/discovery/near?wide=1', me), ['Zoe City', 'Abe State'], 'hidden locations, demo people and other states stay out');
   assert.deepEqual(await names('/discovery/near', me), ['Zoe City']);
+  await w.db.prepare("update profiles set availability = 'available', created_at = '2020-01-01T00:00:00.000Z' where display_name = 'Abe State'").run();
+  const wide = (await w.call('/discovery/near?wide=1', { token: me })).body;
+  assert.deepEqual(wide.map((m) => [m.display_name, m.availability, m.is_new]), [['Zoe City', null, true], ['Abe State', 'available', false]]);
+  assert.ok(!('is_new' in (await w.call('/discovery/near', { token: me })).body[0]));
   assert.deepEqual(await names('/discovery/near?wide=1', abroad), [], 'no US state: the city only');
   assert.equal((await w.call('/discovery/near?wide=1')).status, 401);
 });

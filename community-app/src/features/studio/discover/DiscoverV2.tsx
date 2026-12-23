@@ -317,11 +317,11 @@ export function BrowseByCategory({ tiles, className }: { tiles: CategoryTile[]; 
 
 // The bottom row -----------------------------------------------------------------------------------------------
 
-export function PeopleToConnect({ members, title, className, showPlace }: { members: (Member | NearbyMember)[]; title: string; className?: string; /** Each member's city under their role (People Near Me). */ showPlace?: boolean }) {
+export function PeopleToConnect({ members, title, className, showPlace, id = 'discover-connect' }: { id?: string } & { members: (Member | NearbyMember)[]; title: string; className?: string; /** Each member's city under their role (People Near Me). */ showPlace?: boolean }) {
   const { t } = useT('studioDiscover');
   return (
-    <StudioCard aria-labelledby="discover-connect" className={clsx('flex flex-col gap-4 p-5', className)}>
-      <SectionTitle id="discover-connect" to="/members">{title}</SectionTitle>
+    <StudioCard aria-labelledby={id} className={clsx('flex flex-col gap-4 p-5', className)}>
+      <SectionTitle id={id} to="/members">{title}</SectionTitle>
       {/* As many columns as fit, at least 6.5rem each, so names and roles wrap whole (Governor 22: at 1280 the card is
           narrow and four columns cut names and broke roles mid-word). Phones keep two across. */}
       <ul className="grid grid-cols-2 gap-4 sm:grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))]">
