@@ -1,5 +1,10 @@
 @import 'tailwindcss';
 
+/* A phone or a tablet, by its main input (a finger), not its width: a touchscreen laptop with a trackpad is a computer. */
+@custom-variant handheld (@media (hover: none) and (pointer: coarse));
+/* A short screen, such as a phone held sideways. */
+@custom-variant short (@media (max-height: 26rem));
+
 /*
   Design tokens. Change the visual identity here; components only use these names.
   Matched to indiefilmlab.org (sampled 2026-11-11): near-black ground, gold accent,

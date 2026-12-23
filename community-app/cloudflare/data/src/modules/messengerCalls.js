@@ -10,7 +10,7 @@
 // Every route answers 404 module_off while the switch is off or its row is missing (moduleGate.js SEEDED_OFF, migration
 // 0097), and each handler checks the switch itself as well (strict: row enabled and its parent, Messages, on).
 // Ringing: there is no push path for one member (the presence room only broadcasts who is online), so the app asks
-// GET /calls/incoming every 4 seconds while it is open and the switch is on (15 seconds while the tab is hidden).
+// GET /calls/incoming every 4 seconds while it is open and the switch is on (8 seconds while the tab is hidden).
 // Rules: only members who may message each other can call (chat.js canMessage: blocks either way, who-can-message, AI
 // accounts, deleted or trashed people); one call at a time per person (the other side is busy); a ring lasts 45 seconds,
 // then it reads missed. R-003: a call is readable and joinable by its two people only, the Super Admin included; nothing

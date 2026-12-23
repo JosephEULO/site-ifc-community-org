@@ -24,7 +24,8 @@ type Phase = 'out' | 'joining' | 'in' | 'left';
 
 /**
  * A meeting on Cloudflare Realtime (Admin, Live picks the provider; the module is in Admin, Modules). You join seeing and
- * hearing everyone; your camera and microphone stay off until you turn them on.
+ * hearing everyone; your camera and microphone stay off until you turn the camera on the first time. After that each has its own
+ * button: turning the camera off doesn't mute you.
  */
 export function RealtimeMeetingRoom({ meeting, canRun }: { meeting: Meeting; canRun: boolean }) {
   const { viewer } = useViewer();
@@ -37,6 +38,8 @@ export function RealtimeMeetingRoom({ meeting, canRun }: { meeting: Meeting; can
   const [names, setNames] = useState<Map<string, string>>(new Map());
   const [camera, setCamera] = useState(false);
   const [mic, setMic] = useState(true);
+  /** Sharing has started: the microphone is heard, camera on or off, until it is muted, so Mute is always there. */
+  const [sharing, setSharing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const end = useAdminMutation(async () => { await room.current?.leave(); room.current = null; return endMeeting(viewer, meeting.id); }, () => { setPhase('left'); setNote(tr('live:Room.endedForAll')); });
 
@@ -45,9 +48,9 @@ export function RealtimeMeetingRoom({ meeting, canRun }: { meeting: Meeting; can
   async function join() {
     setError(null);
     setPhase('joining');
-    const r = new RealtimeRoom(meeting.id, { call: realtimeCall }, {
+    const r = new RealtimeRoom(meeting.id, { call: realtimeCall, mic, camera: false }, {
       onPeers: (streams, who) => { setPeers(streams); setNames(who); },
-      onStopped: (reason) => { room.current = null; setCamera(false); setPhase('left'); setNote(reason); },
+      onStopped: (reason) => { room.current = null; setCamera(false); setSharing(false); setPhase('left'); setNote(reason); },
     });
     try {
       await r.join();
@@ -63,7 +66,7 @@ export function RealtimeMeetingRoom({ meeting, canRun }: { meeting: Meeting; can
 
   async function toggleCamera() {
     setError(null);
-    try { await room.current?.setCamera(!camera); setCamera(!camera); }
+    try { await room.current?.setCamera(!camera); setCamera(!camera); if (!camera) setSharing(true); }
     catch (e) { setError(e instanceof Error && e.name === 'NotAllowedError' ? tr('live:Room.allowCamera') : e instanceof Error ? e.message : tr('live:CameraStage.cameraFailed')); }
   }
 
@@ -73,6 +76,7 @@ export function RealtimeMeetingRoom({ meeting, canRun }: { meeting: Meeting; can
     await room.current?.leave();
     room.current = null;
     setCamera(false);
+    setSharing(false);
     setPeers(new Map());
     void qc.invalidateQueries({ queryKey: ['meeting', meeting.id] });
     setPhase('left');
@@ -96,7 +100,7 @@ export function RealtimeMeetingRoom({ meeting, canRun }: { meeting: Meeting; can
       {phase === 'in' && (
         <div className="flex flex-wrap items-center gap-3">
           <Button type="button" variant="secondary" onClick={() => void toggleCamera()}>{camera ? t('Room.cameraOff') : t('Room.cameraOn')}</Button>
-          {camera && <Button type="button" variant="secondary" onClick={toggleMic} aria-pressed={!mic}>{mic ? t('Room.mute') : t('Room.unmute')}</Button>}
+          {sharing && <Button type="button" variant="secondary" onClick={toggleMic} aria-pressed={!mic}>{mic ? t('Room.mute') : t('Room.unmute')}</Button>}
           <Button type="button" variant="secondary" onClick={() => void leave()}>{t('Room.leave')}</Button>
           {canRun && <Button type="button" variant="ghost" onClick={() => end.run(undefined)} disabled={end.pending}>{t('Room.endForAll')}</Button>}
           <span className="text-sm text-muted" role="status">{t('Room.inCall', { count: peers.size + 1 })}</span>
