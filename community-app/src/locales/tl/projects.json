@@ -1,0 +1,57 @@
+{
+  "Kinds": {
+    "Project": "Proyekto",
+    "Challenge": "Challenge"
+  },
+  "Stages": {
+    "development": "Development",
+    "preproduction": "Pre-production",
+    "production": "Produksyon",
+    "postproduction": "Post-production",
+    "roughcut": "Rough cut",
+    "picturelock": "Picture lock",
+    "distribution": "Distribution",
+    "released": "Naipalabas na"
+  },
+  "ProjectCard": {
+    "closed": "Sarado na",
+    "lookingFor": "Naghahanap ng",
+    "deadline": "Deadline {{date}}",
+    "ledBy": "Pinamumunuan ni <a>{{name}}</a>",
+    "labMembers": "Mga miyembro ng Lab",
+    "ownerLabel": "{{title}}"
+  },
+  "ProjectsPage": {
+    "eyebrow": "Gumawa",
+    "challenges": "Mga Challenge",
+    "projects": "Mga proyekto",
+    "createChallenge": "Gumawa ng Challenge",
+    "createProject": "Gumawa ng proyekto",
+    "introChallenges": "Mga prompt at deadline na nagpapasimula ng mga bagong pelikula. Sumali gamit ang isang pelikula mula sa Screening Room.",
+    "introProjects": "Mga pelikulang ginagawa sa buong komunidad. Humiling na sumali sa isang team, o sumagot sa isang casting call.",
+    "noChallenges": "Wala pang Challenge.",
+    "noProjects": "Wala pang proyekto."
+  },
+  "ProjectFormDialog": {
+    "editTitle": "I-edit ang {{title}}",
+    "createTitle": "Gumawa ng proyekto o Challenge",
+    "editDescription": "Palitan ang mga detalye, deadline, o status nito. Mapupunta sa Audit log ang bawat pagbabago.",
+    "createDescription": "Lalabas ito sa Mga Proyekto at Challenge. Puwede mong palitan ang larawan nito pagkatapos.",
+    "type": "Uri",
+    "status": "Status",
+    "open": "Bukas: naghahanap ng mga tao",
+    "title": "Pamagat",
+    "stage": "Yugto",
+    "stagePlaceholderChallenge": "Magbubukas sa Biyernes",
+    "stagePlaceholderProject": "Pre-production",
+    "deadline": "Deadline (opsyonal)",
+    "summary": "Buod",
+    "lookingFor": "Naghahanap ng (paghiwalayin ng kuwit)",
+    "lookingForPlaceholder": "Mga direktor, Mga aktor, Mga gaffer",
+    "space": "Room (opsyonal)",
+    "wholeCollective": "Ang buong Collective",
+    "save": "I-save ang mga pagbabago",
+    "createChallenge": "Gawin ang Challenge",
+    "createProject": "Gawin ang proyekto"
+  }
+}

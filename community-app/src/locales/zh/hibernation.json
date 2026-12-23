@@ -1,0 +1,25 @@
+{
+  "Admin": {
+    "notYours": "只有超级管理员能看到这里。",
+    "intro": "{{days}} 天没有活动的成员，会从成员名录、搜索、个人资料页面和共建者榜中隐藏。他们会提前 {{warn}} 天收到提醒，登录即可唤醒账号。版主和超级管理员不会休眠。每次变动都记录在审计日志中。",
+    "countsLabel": "休眠统计",
+    "counts": {
+      "hibernated": "已休眠",
+      "warned": "已提醒",
+      "exempt": "已豁免"
+    },
+    "headings": {
+      "hibernated": "已休眠",
+      "warned": "已提醒，尚未休眠",
+      "exempt": "已豁免"
+    },
+    "none": "这里没有人。",
+    "reason": "原因（豁免时必填）",
+    "exempt": "豁免",
+    "unexempt": "取消豁免",
+    "wake": "唤醒",
+    "exemptFor": "让 {{name}} 免于休眠",
+    "unexemptFor": "取消对 {{name}} 的豁免",
+    "wakeFor": "唤醒 {{name}}"
+  }
+}

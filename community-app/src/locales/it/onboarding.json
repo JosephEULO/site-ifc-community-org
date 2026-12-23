@@ -1,0 +1,109 @@
+{
+  "Steps": {
+    "photo": {
+      "label": "Foto",
+      "title": "Aggiungi una foto del profilo",
+      "intro": "Una foto nitida aiuta chi collabora con te a riconoscerti. Appare rotonda, accanto al tuo nome."
+    },
+    "cover": {
+      "label": "Copertina",
+      "title": "Aggiungi un’immagine di copertina",
+      "intro": "L’immagine larga in cima al tuo profilo. Un fotogramma di un tuo lavoro è perfetto."
+    },
+    "basics": {
+      "label": "Nome e luogo",
+      "title": "Il tuo nome e dove ti trovi",
+      "intro": "Come ti vede la community, e più o meno dove lavori."
+    },
+    "roles": {
+      "label": "Ruoli",
+      "title": "Di cosa ti occupi?",
+      "intro": "Scegli un ruolo principale, poi fino ad altri due da qualsiasi categoria. Puoi cambiarli in qualsiasi momento."
+    },
+    "bio": {
+      "label": "Bio",
+      "title": "Una breve bio",
+      "intro": "Una o due righe su quello che fai e su quello che vuoi fare dopo."
+    }
+  },
+  "SetupBar": {
+    "label": "Configurazione del profilo",
+    "valueText": "{{done}} passaggi completati su {{total}}",
+    "done": "{{done}} su {{total}} completati"
+  },
+  "SetupSteps": {
+    "label": "Passaggi della configurazione",
+    "state": {
+      "done": "completato",
+      "skipped": "saltato",
+      "current": "passaggio attuale",
+      "todo": "da fare"
+    },
+    "done": "Completato",
+    "skipped": "Saltato"
+  },
+  "OnboardingPrompt": {
+    "title": "Completa la configurazione del profilo",
+    "left": "Ancora da fare: {{steps}}.",
+    "continue": "Riprendi la configurazione"
+  },
+  "OnboardingPage": {
+    "joinTitle": "Unisciti a noi per configurare il tuo profilo",
+    "join": "Unisciti al Collective",
+    "signIn": "Accedi",
+    "joinBody": "La configurazione guidata inizia quando hai un account.",
+    "loading": "Caricamento della configurazione"
+  },
+  "StepView": {
+    "notSaved": "Non è stato possibile salvare. Riprova.",
+    "stepOf": "Passaggio {{n}} di {{total}}",
+    "errorsTitle": "Non è stato possibile salvare questo passaggio:",
+    "saveContinue": "Salva e continua",
+    "required": "Questo passaggio è obbligatorio per entrare nella community."
+  },
+  "PictureStep": {
+    "change": {
+      "avatar": "Cambia foto",
+      "banner": "Cambia immagine di copertina"
+    },
+    "choose": {
+      "avatar": "Scegli una foto",
+      "banner": "Scegli un’immagine di copertina"
+    },
+    "keep": {
+      "avatar": "Tieni questa foto",
+      "banner": "Tieni questa immagine di copertina"
+    },
+    "formats": "JPG, PNG, WebP, GIF o AVIF, fino a 10 MB. Le immagini vengono ridimensionate per il web e i dati sulla posizione vengono rimossi prima del caricamento."
+  },
+  "BasicsStep": {
+    "name": "Nome",
+    "location": "Luogo",
+    "locationPlaceholder": "Brooklyn, NY",
+    "locationHint": "Una città o una regione. Puoi nasconderla nelle Impostazioni.",
+    "pronouns": "Pronomi (facoltativo)",
+    "pronounsPlaceholder": "lei, lui, loro…",
+    "locationNotSaved": "Non è stato possibile salvare il luogo."
+  },
+  "RolesStep": {
+    "onProfile": "Sul tuo profilo:"
+  },
+  "BioStep": {
+    "bio": "Bio",
+    "hint": "Fino a {{max}} caratteri.",
+    "placeholder": "Cosa fai, e cosa vuoi fare dopo?",
+    "open": "Mostra “Disponibile a collaborare” sul mio profilo",
+    "saveFinish": "Salva e concludi"
+  },
+  "Finished": {
+    "eyebrow": "Che bello averti qui",
+    "titleSkipped": "La configurazione è finita, <em>{{name}}.</em>",
+    "titleDone": "È tutto pronto, <em>{{name}}.</em>",
+    "skipped_one": "Hai saltato un passaggio. Puoi completarlo quando vuoi dalla scheda nella home, oppure adesso:",
+    "skipped_many": "Hai saltato {{count}} passaggi. Puoi completarli quando vuoi dalla scheda nella home, oppure adesso:",
+    "skipped_other": "Hai saltato {{count}} passaggi. Puoi completarli quando vuoi dalla scheda nella home, oppure adesso:",
+    "ready": "Il tuo profilo è pronto. Fai un saluto nella Lounge: ci sono tutti i membri.",
+    "lounge": "Vai alla Lounge",
+    "profile": "Vedi il tuo profilo"
+  }
+}

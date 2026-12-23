@@ -1,0 +1,199 @@
+{
+  "Extras": {
+    "steps": {
+      "profile": "プロフィールを仕上げる",
+      "profileBody": "役割、写真、作品を追加しましょう。",
+      "space": "ルームに参加",
+      "spaceBody": "脚本、音響、プロデューサーなど。",
+      "event": "イベントに参加",
+      "eventBody": "ワークショップ、上映会、交流会。",
+      "join": "無料で参加",
+      "joinBody": "コミュニティメンバーシップはずっと無料です。",
+      "look": "ルームを見て回る",
+      "lookBody": "メンバーの話題をのぞいてみましょう。",
+      "see": "今後のイベントを見る"
+    },
+    "picture": "{{name}} さんの写真",
+    "goHome": "ホームへ",
+    "editorTitle": "「発見」のセクション",
+    "editorDescription": "セクションの名前を変えたり、非表示にしたりできます。一度に表示できるのは {{max}} 個までです。Studio レイアウトでは、メインのセクションの位置はデザインどおりに固定されます。順番の変更が反映されるのは、クラシックレイアウトと、一番下のセクションだけです。",
+    "sectionTitle": "セクション {{n}} のタイトル",
+    "show": "「{{title}}」を表示",
+    "up": "「{{title}}」を上へ移動",
+    "down": "「{{title}}」を下へ移動",
+    "cancel": "キャンセル",
+    "save": "セクションを保存"
+  },
+  "V2": {
+    "kinds": {
+      "project": "プロジェクト",
+      "event": "イベント",
+      "space": "ルーム",
+      "casting": "キャスト募集"
+    },
+    "featuredNow": "今の注目",
+    "earlier": "前の注目を表示",
+    "more": "注目をもっと見る",
+    "panelPhoto": "{{label}}のパネルの写真",
+    "includes": "含まれるもの：",
+    "close": "{{label}}を閉じる",
+    "browseByCategory": "カテゴリーから探す",
+    "viewProfile": "プロフィールを見る",
+    "seeking": "募集中：{{roles}}",
+    "challenge": "チャレンジ",
+    "openProject": "プロジェクトを開く",
+    "activeProjects": "進行中のプロジェクト",
+    "moreTile_other": "ほか {{count}} 件",
+    "moreIn": "（{{label}}）"
+  },
+  "Sections": {
+    "viewAll": "すべて見る",
+    "featuredFilmmaker": "注目の映画制作者",
+    "viewProfile": "プロフィールを見る",
+    "kindProject": "プロジェクト",
+    "kindChallenge": "チャレンジ",
+    "viewProject": "プロジェクトを見る",
+    "viewChallenge": "チャレンジを見る",
+    "featuredProjects": "注目のプロジェクト",
+    "failed": "うまくいきませんでした。",
+    "openSpace": "{{name}} を開く",
+    "open": "開く",
+    "joinSpaceLabel": "{{name}} に参加",
+    "joining": "参加しています…",
+    "joinSpace": "ルームに参加",
+    "applyLabel": "{{name}} への参加を申し込む",
+    "apply": "参加を申し込む",
+    "inviteOnly": "招待のみ",
+    "tierAndUp": "{{tier}} 以上",
+    "paidMembers": "有料メンバー",
+    "upgrade": "アップグレード",
+    "joinCollective": "Collective に参加",
+    "members": " 人のメンバー",
+    "joinRsvp": "メンバーになって参加表明する",
+    "onWaitlist": "キャンセル待ち中",
+    "going": "参加予定です",
+    "leaveWaitlist": "キャンセル待ちをやめる",
+    "cancelRsvp": "参加表明を取り消す",
+    "closed": "申し込みは締め切りました",
+    "waitlist": "キャンセル待ち",
+    "signUp": "申し込む",
+    "rsvp": "参加表明",
+    "orRemote": "{{place}} またはリモート",
+    "remote": "リモート",
+    "rolesOpen": " • {{count}} 役を募集中",
+    "paid": "有償",
+    "unpaid": "無償",
+    "viewDetails": "詳細を見る",
+    "workshop": "ワークショップ",
+    "details": "詳細",
+    "resourceLibrary": "リソースライブラリ • {{category}}",
+    "resource": "リソース",
+    "openLibrary": "ライブラリを開く",
+    "crewCall": "スタッフ募集",
+    "paidGig": "有償の仕事",
+    "viewJob": "求人を見る"
+  },
+  "Page": {
+    "tabs": {
+      "all": "すべて",
+      "people": "人",
+      "projects": "プロジェクト",
+      "spaces": "ルーム",
+      "events": "イベント",
+      "opportunities": "募集情報",
+      "resources": "リソース"
+    },
+    "seekingOne": "募集中：{{role}}",
+    "titles": {
+      "near": "つながりたい人",
+      "spaces": "活発なルーム",
+      "events": "今後のイベント",
+      "calls": "キャスト募集",
+      "welcome": "はじめに",
+      "posts": "今週の人気の投稿"
+    },
+    "groups": {
+      "actors": {
+        "tagline": "出演者を探す",
+        "description": "映像、舞台、声の出演者。主演からエキストラ、声の仕事、スタントまで。"
+      },
+      "above-the-line": {
+        "tagline": "監督、プロデュース、脚本",
+        "description": "企画開発からスクリーンまで、作品を導く創作と統括の中心となる役割です。"
+      },
+      "below-the-line": {
+        "tagline": "スタッフと各部門",
+        "description": "現場とポストプロダクションで、映像と音を作り上げるスタッフと各部門です。"
+      }
+    },
+    "notes": {
+      "creators": "ショーランナー",
+      "development": "脚本、ストーリー、パッケージング",
+      "production": "助監督、コーディネーター、制作アシスタント"
+    },
+    "browseGroup": "{{group}}を見る",
+    "tiles": {
+      "spaces": {
+        "label": "ルーム",
+        "tagline": "コミュニティに参加",
+        "browse": "ルームを見て回る",
+        "description": "職種、場所、プロジェクトごとに集まる、Collective の中のコミュニティです。参加して、投稿したり、チャットしたり、仲間と出会ったりしましょう。"
+      },
+      "projects": {
+        "label": "プロジェクト",
+        "tagline": "見つけて、協力する",
+        "browse": "プロジェクトを見る",
+        "description": "メンバーが制作中の映画やシリーズと、探している仲間。"
+      },
+      "events": {
+        "label": "イベント",
+        "tagline": "出会う、学ぶ、つながる",
+        "browse": "イベントを見る",
+        "description": "オンラインと各地で開かれる、上映会、ワークショップ、交流会。"
+      },
+      "casting": {
+        "label": "キャスト募集",
+        "tagline": "オーディションと役",
+        "browse": "キャスト募集を見る",
+        "description": "メンバーが投稿したオーディションと役。有償も無償もあります。"
+      },
+      "jobs": {
+        "label": "求人掲示板",
+        "tagline": "仕事と報酬のある案件",
+        "browse": "求人掲示板を見る",
+        "description": "メンバーの制作現場からの、有償の仕事とスタッフ募集。"
+      }
+    },
+    "photoLabel": "「発見」のヘッダー",
+    "title": "発見",
+    "change": "セクションを変更",
+    "joinFree": "無料で参加",
+    "intro": "Collective のメンバー、プロジェクト、募集情報、今起きていることを見つけましょう。",
+    "show": "「発見」に表示",
+    "nothing": "まだ見つけられるものはありません",
+    "nothingBody": "新しいメンバー、プロジェクト、イベントが加わると、ここに表示されます。",
+    "jobBoard": "求人掲示板",
+    "learning": "学びとリソース",
+    "panel": {
+      "heading": {
+        "actors": "演じる人",
+        "above-the-line": "役割",
+        "below-the-line": "部門",
+        "spaces": "人気のルーム",
+        "projects": "進行中のプロジェクト",
+        "events": "今後の予定",
+        "casting": "募集中の役",
+        "jobs": "募集中の仕事"
+      },
+      "members_other": "メンバー {{count}} 人",
+      "roles_other": "{{count}} 種類の役割",
+      "departments_other": "{{count}} 部門",
+      "spaces_other": "ルーム {{count}} 件",
+      "projects_other": "プロジェクト {{count}} 件",
+      "events_other": "イベント {{count}} 件",
+      "open_other": "{{count}} 件受付中",
+      "paid": "有償",
+      "unpaid": "無償"
+    }
+  }
+}

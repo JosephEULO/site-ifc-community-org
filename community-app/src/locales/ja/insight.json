@@ -1,0 +1,398 @@
+{
+  "Category": {
+    "story": "ストーリーと語り",
+    "structure": "構成",
+    "dialogue": "セリフ",
+    "pacing": "テンポとリズム",
+    "editing": "編集",
+    "performances": "演技",
+    "direction": "演出",
+    "cinematography": "撮影",
+    "sound": "音響と音楽",
+    "design": "美術とプロダクションバリュー",
+    "originality": "独創性と創造性",
+    "engagement": "観客の引き込み",
+    "technical": "技術的な問題"
+  },
+  "Sentiment": {
+    "positive": "良い",
+    "concern": "気になる",
+    "mixed": "一長一短"
+  },
+  "Cell": {
+    "positive": "良い",
+    "concern": "気になる",
+    "mixed": "一長一短",
+    "split": "意見が分かれた",
+    "none": "メモなし"
+  },
+  "Audience": {
+    "members": "すべてのメンバー",
+    "filmmakers": "Collective+ Creator 以上",
+    "team": "自分とモデレーターのみ"
+  },
+  "FilmStage": {
+    "Assembly": "仮つなぎ",
+    "Rough cut": "ラフカット",
+    "Fine cut": "ファインカット",
+    "Picture lock": "ピクチャーロック",
+    "Sound mix": "サウンドミックス",
+    "Final": "完成版"
+  },
+  "FilmFormat": {
+    "Short": "短編",
+    "Feature": "長編",
+    "Series episode": "シリーズの1話",
+    "Pilot": "パイロット",
+    "Documentary": "ドキュメンタリー",
+    "Music video": "ミュージックビデオ",
+    "Web series": "ウェブシリーズ",
+    "Other": "その他"
+  },
+  "Count": {
+    "notes_other": "メモ {{count}} 件",
+    "viewers_other": "視聴者 {{count}} 人",
+    "people_other": "{{count}} 人"
+  },
+  "share": "{{of}} 人中 {{n}} 人（{{pct}}%）",
+  "shareNone": "0 人中 {{n}} 人",
+  "range": "{{from}}〜{{to}}",
+  "Bin": {
+    "empty": "{{range}}：メモなし",
+    "feel": "{{label}} {{count}}",
+    "described": "{{range}}：{{people}}から{{notes}}（{{feel}}）、{{categories}}"
+  },
+  "Timeline": {
+    "oldCategory": "現在は使われていないカテゴリー",
+    "and": "と",
+    "cluster": "{{when}}：{{notes}}、{{categories}}、{{feel}}",
+    "label": "タイムライン、長さ {{length}}",
+    "key": "カテゴリーの色"
+  },
+  "NoteItem": {
+    "rated": "5点中 {{rating}} 点の評価",
+    "at": "{{time}} の場面",
+    "jump": "、この場面へ移動",
+    "hidden": "モデレーターが非表示にしました",
+    "answering": "質問への回答：{{question}}"
+  },
+  "CategoryPicker": {
+    "legend": "視聴者に何についてのフィードバックを求めますか？",
+    "help": "視聴者には、選んだカテゴリーだけが表示されます。すべてに答える必要はありません。",
+    "rating": "1〜5の評価",
+    "ratingFor": "（{{category}}）",
+    "yours": "（自分で追加）",
+    "addOwn": "独自のカテゴリーを追加",
+    "addOwnPlaceholder": "ラストシーン",
+    "addCategory": "カテゴリーを追加",
+    "questions": "質問（任意）",
+    "about": "対象",
+    "wholeFilm": "作品全体",
+    "question": "質問 {{n}}",
+    "questionLower": "質問 {{n}}",
+    "addQuestion": "質問を追加"
+  },
+  "ScreeningPlayer": {
+    "cantPlay": "この作品のリンクは、ここでは再生できません。",
+    "film": "{{title}}、作品本編",
+    "player": "{{title}}、{{site}} プレーヤー",
+    "pressPlay": "再生すると、タイムラインが作品と連動します。"
+  },
+  "SubmitInsightDialog": {
+    "title": "ラフカットを共有",
+    "titleForEvent": "{{event}} のラフカットを共有",
+    "description": "視聴者は、作品の場面ごとに非公開のメモを残します。視聴者に見えるのは自分のメモだけで、あなたにはすべて見えます。映像は YouTube か Vimeo から表示されます（限定公開のリンクも使えます）。ここには何もアップロードされません。",
+    "filmTitle": "タイトル",
+    "synopsis": "あらすじ",
+    "genre": "ジャンル",
+    "genrePlaceholder": "スリラー",
+    "director": "監督",
+    "format": "形式",
+    "stage": "制作段階",
+    "thisCut": "このバージョン",
+    "link": "YouTube または Vimeo のリンク",
+    "version": "バージョン",
+    "runtime": "上映時間（分）",
+    "audience": "視聴できる人",
+    "window": "フィードバックの受付期間",
+    "opens": "開始（任意）",
+    "closes": "終了（任意）",
+    "windowHelp": "どちらも空欄にすると、今すぐ受付を始め、終了日は設けません。受付が終わるまで、視聴者はメモを変更できます。",
+    "statement": "視聴者へのひとこと（任意）",
+    "statementPlaceholder": "迷っているところ、前のバージョンから変えたところ",
+    "credits": "クレジット（任意）",
+    "beforeShare": "共有する前に",
+    "consentRights": "この作品は自分が作ったもの、または音楽も含めて共有する権利を持っているものです。",
+    "consentPeople": "映っている全員が、コミュニティのメンバーに見せることに同意しています。",
+    "submit": "ラフカットを共有"
+  },
+  "LoglineSynopsis": {
+    "logline": "ログライン",
+    "loglinePlaceholder": "1〜2文で：誰が、何を求め、何が立ちはだかるのか。",
+    "loglineHelp": "Rough Cuts のページと、作品ページの上部に表示されます。",
+    "synopsis": "あらすじ（任意）",
+    "synopsisHelp": "もう少し詳しい物語：4,000文字まで。作品のページに表示されます。",
+    "count": "{{n}} / {{max}}"
+  },
+  "InsightPanel": {
+    "cantSeek": "ここからはプレーヤーを動かせません。プレーヤーで {{time}} まで移動してください。",
+    "version": "バージョン",
+    "currentVersion": "{{label}}（現在）",
+    "openUntil": "フィードバック受付中（{{date}} まで）",
+    "open": "フィードバック受付中",
+    "opens": "フィードバックの受付は {{date}} から",
+    "closedOwner": "フィードバック受付終了",
+    "closed": "フィードバックの受付は終了しました",
+    "directedBy": "監督：{{name}}"
+  },
+  "ClusterNotes": {
+    "label": "{{time}} のメモ",
+    "atRange": "{{from}}〜{{to}}"
+  },
+  "ViewerView": {
+    "heading": "自分のメモ（{{n}}）",
+    "private": "メモが見えるのは、自分と作品の制作者だけです。他の視聴者には見えません。",
+    "filmmakerAsks": "制作者からの質問",
+    "currentOnly": "メモは現在のバージョンに付きます。",
+    "notOpen": "現在フィードバックは受け付けていないため、メモの追加や変更はできません。",
+    "editSr": "{{time}} の自分のメモ",
+    "noTime": "時間の指定なし",
+    "confirmDelete": "このメモを削除しますか？",
+    "deleteSr": "自分のメモ"
+  },
+  "NoteEditor": {
+    "needSentiment": "「良い」「気になる」「一長一短」のどれかを選んでください。",
+    "badTime": "時間は「4:05」のように、分:秒で入力してください。",
+    "changeLabel": "メモを変更",
+    "addLabel": "メモを追加",
+    "category": "カテゴリー",
+    "at": "時間（任意）",
+    "useNow": "プレーヤーの現在の時間 {{time}} を使う",
+    "now": "現在",
+    "howLanded": "どう感じましたか？",
+    "rating": "評価（任意）",
+    "of5": "/ 5",
+    "answering": "回答する質問（任意）",
+    "noQuestion": "特定の質問なし",
+    "note": "メモ",
+    "notePlaceholder": "具体的に、思いやりをもって：気づいたことと、その理由",
+    "saveChanges": "変更を保存",
+    "addNote": "メモを追加"
+  },
+  "OwnerView": {
+    "heading": "{{version}} の Insight",
+    "editQuestions": "カテゴリーと質問を編集",
+    "addCut": "新しいバージョンを追加",
+    "counts": "{{viewers}}から{{notes}}。全員のメモが見えるのは自分だけです。視聴者に見えるのは、それぞれ自分のメモだけです。",
+    "countsOpened": "{{viewers}}から{{notes}}、このバージョンを開いたのは{{people}}。全員のメモが見えるのは自分だけです。視聴者に見えるのは、それぞれ自分のメモだけです。",
+    "otherVersions_other": "他のバージョンにあと {{count}} 件。"
+  },
+  "EditQuestionsDialog": {
+    "title": "カテゴリーと質問",
+    "description": "新しいメモから適用されます。すでにあるメモは、回答したときの質問のまま残ります。"
+  },
+  "AddVersionDialog": {
+    "title": "新しいバージョンを追加",
+    "description": "視聴者は新しいバージョンを観るようになります。メモはバージョンごとに残るので、比べることができます。",
+    "versionPlaceholder": "V2、ピクチャーロック",
+    "submit": "バージョンを追加"
+  },
+  "ModerationPanel": {
+    "heading": "モデレーターによる確認",
+    "help": "ここにあるのは、各視聴者と制作者の間だけの非公開のメモです。通報や問題に対応するときだけ開いてください。開くたびに監査ログに記録されます。",
+    "open": "確認のためにメモを開く",
+    "restore": "復元",
+    "hide": "隠す",
+    "noteFrom": "{{name}} さんのメモ",
+    "none": "メモはまだありません。"
+  },
+  "InsightReport": {
+    "label": "{{version}} のレポート",
+    "tabs": {
+      "Summary": "まとめ",
+      "Grid": "グリッド",
+      "Heatmap": "ヒートマップ",
+      "Notes": "メモ"
+    },
+    "noneHere": "ここにはメモがありません。"
+  },
+  "SummaryView": {
+    "openedNoNotes_other": "{{count}} 人がこのバージョンを開きましたが、メモはまだありません。",
+    "empty": "メモはまだありません。視聴者がメモを残すと、ここにまとめが表示されます。",
+    "opened": "このバージョンを開いた人",
+    "leftNotes": "メモを残した人",
+    "notes": "メモ",
+    "explain": "数字はメモの数ではなく人数です。1人の視聴者がテンポについてメモを6件残しても、1人と数えます。「メモなし」は他のことについて書いたという意味で、その部分がうまくいっているという意味ではありません。1人だけの指摘が大切なこともあります。行を開くとメモを読めます。",
+    "caption": "カテゴリーごとの、メモを書いた視聴者の数と感じ方",
+    "category": "カテゴリー",
+    "wroteAbout": "これについて書いた人",
+    "mixedOrSplit": "一長一短、または意見が分かれた",
+    "raisedConcern": "気になると回答した人",
+    "rating": "評価",
+    "everyNote": "{{category}}：すべてのメモ",
+    "concernOf": "（これについて書いた人のうち）、メモを残した全員では {{share}}",
+    "ratingOf5": "{{rating}} / 5",
+    "ratedBy": "{{viewers}}の評価",
+    "hotSpots": "メモが多かった場面",
+    "noHotSpots": "2人以上がメモを残した場面はまだありません。"
+  },
+  "HotSpot": {
+    "viewersConcern": "{{viewers}}、うち {{count}} 人が気になると回答",
+    "jump": "この場面へ移動",
+    "read": "メモを読む",
+    "notesFrom": "{{range}} のメモ"
+  },
+  "GridView": {
+    "empty": "メモはまだありません。視聴者がメモを残すと、1人ずつここに行が追加されます。",
+    "cellNone": "{{name}} さん、{{category}}：メモなし",
+    "cell": "{{name}} さん、{{category}}：{{kind}}、{{notes}}",
+    "cellRated": "{{name}} さん、{{category}}：{{kind}}、{{notes}}、評価 {{rating}}",
+    "legend": "色の意味",
+    "splitMeans": "{{label}}（同じ人のメモの中で意見が分かれています）",
+    "caption": "視聴者ごとのメモ（カテゴリー別）",
+    "viewer": "視聴者",
+    "on": "{{category}}についての {{name}} さんのメモ"
+  },
+  "Filters": {
+    "category": "カテゴリー",
+    "allCategories": "すべてのカテゴリー",
+    "howLanded": "感じ方"
+  },
+  "HeatmapView": {
+    "explain": "それぞれのブロックは、作品の一定の区間を表します。明るいほど、多くの人がメモを残しています（同じ人のメモが複数あっても1人と数えます）。ブロックをクリックすると、その場面に移動してメモを読めます。",
+    "label": "ヒートマップ、長さ {{length}}",
+    "key": "赤い枠は、気になると答えた人がいる場面です。数字は人数を表します。",
+    "untimed_other": "{{count}} 件のメモは時間の指定がないため、ヒートマップに表示されません。"
+  },
+  "NotesView": {
+    "searchPlaceholder": "メモの言葉、視聴者の名前",
+    "sorts": {
+      "time": "作品内の時間順",
+      "newest": "新しい順",
+      "category": "カテゴリー",
+      "viewer": "視聴者",
+      "rating": "評価の高い順"
+    },
+    "allViewers": "すべての視聴者",
+    "from": "開始（時間）",
+    "to": "終了（時間）",
+    "clear": "絞り込みをクリア",
+    "someOf": "メモ {{count}} 件中 {{shown}} 件",
+    "noMatch": "条件に合うメモはありません。",
+    "empty": "メモはまだありません。視聴者がメモを残すと、ここと、タイムライン上の点に表示されます。"
+  },
+  "RoughCutEvents": {
+    "title": "イベント",
+    "archivedTitle": "アーカイブしたイベント",
+    "draft": "下書き",
+    "archived": "アーカイブ済み",
+    "open": "作品受付中",
+    "openUntil": "作品受付中（{{date}} まで）",
+    "closed": "作品受付終了",
+    "entry": {
+      "waiting": "確認待ち",
+      "approved": "ラインナップ入り",
+      "declined": "選外",
+      "withdrawn": "取り下げ"
+    },
+    "inLineup": "ラインナップ {{n}} / {{slots}} 作品",
+    "waitingCount_other": "{{count}} 件が確認待ち",
+    "offForMembers": "メンバーにはまだイベントが表示されません：管理で Rough Cuts イベントのスイッチがオフになっています。",
+    "showCurrent": "開催中・予定のイベント",
+    "showArchived": "アーカイブ済み",
+    "create": "イベントを作成",
+    "none": "イベントはまだありません。",
+    "noArchived": "アーカイブしたイベントはありません。"
+  },
+  "EventDialog": {
+    "newTitle": "Rough Cuts イベントを作成",
+    "editTitle": "このイベントを変更",
+    "description": "公開すると、Rough Cuts の上部に表示されます。メンバーは受付終了まで作品を送ることができ、あなたが1本ずつ承認します。",
+    "name": "イベント名",
+    "namePlaceholder": "Rough Cuts ナイト：冬の短編",
+    "starts": "開始",
+    "closes": "作品の受付終了（任意）",
+    "place": "場所",
+    "placePlaceholder": "オンライン（試写室）",
+    "about": "説明",
+    "slots": "ラインナップの作品数",
+    "maxMinutes": "作品の最大の長さ（分）",
+    "noLimit": "制限なし",
+    "status": "ステータス",
+    "statuses": {
+      "draft": "下書き（自分だけに表示）",
+      "open": "作品受付中",
+      "closed": "作品受付終了",
+      "archived": "アーカイブ済み"
+    },
+    "cover": "カバー画像（任意）",
+    "uploadCover": "カバー画像をアップロード",
+    "changeCover": "カバー画像を変更",
+    "coverNote": "Rough Cuts のイベントカードと、イベントページの上部に表示されます。変更はその都度すぐに保存されます。",
+    "coverNext": "カバー画像は、イベントを作成した直後に追加できます。",
+    "help": "何も削除されません。イベントが終わったら、アーカイブしてください。",
+    "save": "変更を保存",
+    "create": "イベントを作成",
+    "addCover": "カバー画像を追加",
+    "created": "「{{title}}」を作成しました。カバー画像は今すぐ、または後で「イベントを編集」から追加できます。",
+    "done": "完了"
+  },
+  "SendFilmDialog": {
+    "title": "{{event}} に作品を送る",
+    "description": "フィードバック付きで共有した自分の Rough Cuts から1本送りましょう。主催者が1本ずつ承認すると、ラインナップに加わります。",
+    "which": "どの作品ですか？",
+    "newTitle": "新しいラフカットを共有",
+    "newHelp": "フィードバックの質問も設定できる「ラフカットを共有」フォーム",
+    "sharedTitle": "すでに共有した作品を送る",
+    "sharedHelp": "フィードバックの質問とメモはそのまま残ります",
+    "yourFilms": "自分のラフカット",
+    "minutes": "{{n}} 分",
+    "tooLong": "上限の {{n}} 分を超えています",
+    "needsRuntime": "先に作品の長さを追加してください",
+    "send": "確認に送る",
+    "shareAndSend": "共有して確認に送る",
+    "sharedNotSent": "ラフカットは Rough Cuts で共有されましたが、このイベントには送信されませんでした。理由は下をご覧ください。"
+  },
+  "RoughCutEventPage": {
+    "eyebrow": "Rough Cuts イベント",
+    "back": "Rough Cuts",
+    "missing": "このイベントは見つかりません。",
+    "edit": "イベントを編集",
+    "lineup": "ラインナップ",
+    "noLineup": "ラインナップにはまだ作品がありません。承認された作品が上映順に表示されます。",
+    "slot": "{{n}} 番目",
+    "watch": "観てメモを残す",
+    "up": "上へ移動",
+    "down": "下へ移動",
+    "when": "時期",
+    "where": "場所",
+    "submitBy": "受付締め切り",
+    "length": "長さ",
+    "upTo": "{{n}} 分まで",
+    "anyLength": "すべての長さ",
+    "yourFilm": "自分の作品",
+    "hostNote": "主催者からのメモ：{{note}}",
+    "withdraw": "作品を取り下げる",
+    "sendAnother": "もう一度作品を送る",
+    "send": "作品を送る",
+    "sendHelp": "主催者が1本ずつ承認すると、ラインナップに加わります。",
+    "reviewTitle": "届いた作品を確認",
+    "filter": "表示",
+    "filters": {
+      "waiting": "確認待ち（{{n}}）",
+      "approved": "承認済み（{{n}}）",
+      "declined": "見送り（{{n}}）",
+      "all": "すべて（{{n}}）"
+    },
+    "filmGone": "現在は掲載されていない作品",
+    "noteLabel": "制作者へのメモ（任意、制作者に表示されます）",
+    "notePlaceholder": "2番目の枠、または次回に向けて変えるとよいところ",
+    "approve": "承認",
+    "decline": "断る",
+    "backToWaiting": "確認待ちに戻す",
+    "full": "ラインナップは満員です。先に作品数を増やすか、1本外してください。",
+    "caughtUp": "すべて確認済みです。",
+    "nothingHere": "ここには何もありません。",
+    "coverAlt": "{{title}} のカバー画像"
+  }
+}

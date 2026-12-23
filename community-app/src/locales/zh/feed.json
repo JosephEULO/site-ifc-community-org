@@ -1,0 +1,144 @@
+{
+  "eventKinds": {
+    "Workshop": "工作坊",
+    "Screening": "放映",
+    "Meetup": "聚会",
+    "Rough Cuts": "Rough Cuts",
+    "Panel": "座谈",
+    "Challenge": "挑战"
+  },
+  "Welcome": {
+    "bannerLabel": "首页",
+    "tagline": "灯光。摄影机。社区。",
+    "welcomeBack": "欢迎回来，<em>{{name}}。</em>",
+    "homeFor": "<em>独立故事讲述者</em>的家。",
+    "memberIntro": "看看社区在创作什么，分享你的最新作品，找到下一位合作伙伴。",
+    "visitorIntro": "与演员、艺术家和电影人建立联系。分享作品，一起学习，找到属于你的地方。",
+    "joinFree": "免费加入 Collective",
+    "meet": "认识社区"
+  },
+  "CalmWelcome": {
+    "memberIntro": "看看社区里大家在分享什么。",
+    "visitorIntro": "与演员、艺术家和电影人建立联系，分享作品，找到属于你的地方。"
+  },
+  "HomeAdmin": {
+    "context": "首页",
+    "ownerLabel": "首页",
+    "labCard": "Indie Film Lab 卡片",
+    "changeCardPicture": "更换卡片图片",
+    "labCardOwner": "首页上的 Indie Film Lab 卡片"
+  },
+  "UpcomingEvents": {
+    "title": "近期活动",
+    "all": "所有活动"
+  },
+  "YourSpaces": {
+    "title": "你的房间",
+    "browse": "浏览",
+    "none": "你还没有加入任何房间。"
+  },
+  "LabTeaser": {
+    "body": "工作坊、挑战和 <em>Rough Cuts</em> 放映。",
+    "enter": "进入 Lab"
+  },
+  "HomePage": {
+    "feed": "社区动态",
+    "publicOnly": "仅显示公开帖子",
+    "highlights": "精选"
+  },
+  "Reactions": {
+    "applause": "鼓掌",
+    "insight": "有启发",
+    "heart": "喜爱"
+  },
+  "VisibilityTag": {
+    "public": "公开",
+    "members": "成员",
+    "spaceOnly": "仅限 {{space}}",
+    "aSpaceOnly": "仅限房间"
+  },
+  "PostCard": {
+    "crashed": "无法显示这个帖子。",
+    "failed": "出了点问题。",
+    "authorsPost": "{{name}} 的帖子",
+    "primaryRole": "主要角色：",
+    "inSpace": "发布于 <a>{{space}}</a>",
+    "demoPost": "演示帖子",
+    "postOptions": "{{name}} 的帖子的选项",
+    "pinned": "已置顶",
+    "question": "提问",
+    "hidden": "已对成员隐藏。只有版主和超级管理员能看到。",
+    "videoRemovedMod": "视频已从成员视图中移除。可在帖子菜单中恢复或删除它。",
+    "videoRemoved": "这个视频已被移除。",
+    "joinToReact": "加入后即可回应",
+    "answers_other": "{{count}} 个回答",
+    "comments_other": "{{count}} 条评论",
+    "noComments": "还没有评论。来开个头吧。",
+    "writeComment": "写评论",
+    "commentPlaceholder": "写下尊重他人、有帮助的反馈…",
+    "joinToComment": "<a>加入 Collective</a> 即可评论和回应。",
+    "readOnly": "这是预览。加入分会即可阅读回复并参与讨论。"
+  },
+  "PostMenu": {
+    "edit": "编辑帖子",
+    "unpin": "取消置顶",
+    "pin": "置顶",
+    "restore": "恢复帖子",
+    "hide": "隐藏帖子",
+    "replaceVideo": "替换视频",
+    "removeVideo": "移除视频",
+    "restoreVideo": "恢复视频",
+    "deleteVideo": "删除视频",
+    "untag": "移除对我的标记",
+    "trash": "移到回收站",
+    "report": "举报帖子"
+  },
+  "CommentMenu": {
+    "options": "{{name}} 的评论的选项",
+    "optionsUnknown": "这位成员的评论的选项",
+    "edit": "编辑评论",
+    "restore": "恢复评论",
+    "hide": "隐藏评论",
+    "authorsComment": "{{name}} 的评论",
+    "thisMembersComment": "这位成员的评论",
+    "thisMember": "这位成员",
+    "report": "举报评论",
+    "hidden": "已对成员隐藏。"
+  },
+  "MockVideoNotice": {
+    "title": "示例视频",
+    "body": "这个演示帖子用的是占位剧照，不是真正的视频片段。你在发帖框中分享的视频会在这里播放。"
+  },
+  "PostMediaView": {
+    "english": "英语",
+    "play": "播放视频：{{title}}",
+    "captions": "字幕",
+    "projectUpdate": "项目进展"
+  },
+  "PostPage": {
+    "unavailableTitle": "无法查看这个帖子",
+    "backHome": "返回首页",
+    "unavailableBody": "它可能已被隐藏或移除，或者位于你未加入的房间。",
+    "heading": "{{name}} 的帖子"
+  },
+  "OlderPosts": {
+    "show": "显示更早的帖子",
+    "failed": "无法加载更早的帖子。请重试。"
+  },
+  "ReplaceVideoDialog": {
+    "notVideo": "{{name}}：请选择 MP4、MOV 或 WebM 视频。",
+    "title": "替换视频",
+    "description": "新视频会替换 {{name}} 的帖子中的视频。更改会记入审计日志。",
+    "chooseFirst": "请先选择视频。",
+    "newVideo": "新视频",
+    "notConnected": "尚未接入：Cloudflare Stream",
+    "preview": "新视频预览",
+    "alt": "描述视频（替代文字）",
+    "replacing": "正在替换…"
+  },
+  "DeleteVideoDialog": {
+    "title": "永久删除这个视频？",
+    "description": "{{name}} 的帖子中的视频将被删除，且无法恢复。帖子的文字会保留。如果只想暂时撤下，请使用“移除视频”。",
+    "deleting": "正在删除…"
+  }
+}

@@ -1,0 +1,261 @@
+{
+  "SettingsPage": {
+    "eyebrow": "アカウント",
+    "title": "設定",
+    "previewBadge": "プレビュー：このブラウザに保存されます",
+    "intro": "変更はその都度アカウントに保存されます。",
+    "savedToAccount": "アカウントに保存しました。",
+    "didntSave": "変更を保存できませんでした：",
+    "deletedTitle": "アカウントを削除しました",
+    "goHome": "ホームへ",
+    "deletedBody": "プロフィール、投稿、コメントは削除されました。Collective の一員でいてくださり、ありがとうございました。",
+    "loading": "設定を読み込んでいます",
+    "joinTitle": "参加してアカウントを管理",
+    "joinCollective": "Collective に参加",
+    "signIn": "ログイン",
+    "joinBody": "プロフィールを作成すると、通知、プライバシー、ユーザー名、メンバーシップをここで管理できます。"
+  },
+  "Themes": {
+    "dark": {
+      "label": "ダーク",
+      "hint": "Collective の定番"
+    },
+    "light": {
+      "label": "ライト",
+      "hint": "オフホワイトに濃いめのゴールド"
+    },
+    "system": {
+      "label": "デバイスに合わせる",
+      "hint": "デバイスの設定に従います"
+    }
+  },
+  "AccentPicker": {
+    "legend": "アクセントカラー",
+    "hint": "ボタン、リンク、強調部分の色が、自分の画面でだけ変わります。ロゴと役割の色はそのままです。",
+    "default": "デフォルト"
+  },
+  "Accents": {
+    "gold": "マーキーゴールド",
+    "amber": "ゴールデンアワー",
+    "rose": "ネオンピンク",
+    "violet": "バイオレット",
+    "blue": "ブルーアワー",
+    "cyan": "アメリカの夜",
+    "emerald": "エメラルド",
+    "silver": "シルバースクリーン"
+  },
+  "AppearanceSection": {
+    "title": "外観",
+    "description": "デフォルトはダークです。選んだ内容はこのアカウントに記憶されます。",
+    "theme": "テーマ"
+  },
+  "HandleSection": {
+    "title": "ユーザー名",
+    "description_other": "メンションとプロフィールのURLに使う @名前です。{{count}} 日に1回変更できます。",
+    "label": "ユーザー名",
+    "change": "ユーザー名を変更",
+    "locked": "ユーザー名は最近変更されました。次に変更できるのは {{date}} です。",
+    "saved": "ユーザー名が @{{handle}} になりました。"
+  },
+  "Audiences": {
+    "everyone": "すべてのメンバー",
+    "shared": "同じルームのメンバー",
+    "nobody": "誰にも許可しない",
+    "sharedAndConnections": "同じルームのメンバーとつながり"
+  },
+  "NotificationsSection": {
+    "title": "通知",
+    "description": "何の通知を受け取るかを選べます。",
+    "badge": "通知の配信はフェーズ2で始まります",
+    "mentions": "メンション",
+    "mentionsHint": "投稿、コメント、イベント、プロジェクトで誰かにタグ付けされたとき。",
+    "comments": "コメントと返信",
+    "commentsHint": "自分の投稿と、参加したスレッドへのもの。",
+    "events": "イベントとワークショップ",
+    "eventsHint": "参加表明したイベントのリマインダー。",
+    "spaceActivity": "参加中のルームの新しい投稿",
+    "messages": "新しいメッセージ",
+    "live": "参加中のルームのライブ配信",
+    "liveHint": "参加中のルームで誰かがライブ配信を始めたとき。",
+    "lab": "Lab への応募の状況",
+    "labHint": "結果を見逃さないように、常にオンです。",
+    "digest": "メールのまとめ",
+    "daily": "毎日",
+    "weekly": "毎週",
+    "digestOff": "オフ"
+  },
+  "PrivacySection": {
+    "title": "プライバシー",
+    "description": "誰に見えるか、誰が連絡できるかの設定です。メールアドレスと電話番号がメンバーに表示されることはありません。",
+    "profile": "プロフィールを見られる人",
+    "profileMembersHint": "ログインしていないビジターには、名前、写真、役割だけが表示され、ログインの案内が出ます。",
+    "profileEveryoneHint": "ログインしていなくても、誰でもプロフィール全体を見られます。",
+    "membersOnly": "メンバーのみ",
+    "everyoneVisitors": "ビジターを含む全員",
+    "tag": "自分をタグ付けできる人",
+    "tagHint": "自分へのタグ付けは、いつでも外せます。",
+    "message": "自分にメッセージを送れる人",
+    "blocked": "ブロックしたメンバー",
+    "blockedHint": "ブロックしたメンバーとは、お互いにメッセージを送れません。",
+    "showLocation": "プロフィールに場所を表示する",
+    "showOnline": "オンライン状態を表示する"
+  },
+  "EmailForm": {
+    "checkInbox": "{{email}} に届く確認リンクを開いてください。確認が済むとメールアドレスが変わります。現在のアドレスにもお知らせが届きます。",
+    "current": "メールアドレス：<b>{{email}}</b>",
+    "noneDemo": "なし（デモアカウント）",
+    "notSet": "未設定",
+    "newEmail": "新しいメールアドレス",
+    "sending": "送信しています…",
+    "change": "メールアドレスを変更"
+  },
+  "PasswordForm": {
+    "changed": "パスワードを変更しました。",
+    "newPassword": "新しいパスワード",
+    "change": "パスワードを変更"
+  },
+  "SignInMethods": {
+    "emailPassword": "メールアドレスとパスワード",
+    "emailPasswordHint": "メールアドレスでログインします。",
+    "signInWith": "{{provider}} でログイン",
+    "connectedHint": "連携済みです。",
+    "comingSoon": "近日公開。",
+    "connected": "連携済み",
+    "connect": "{{provider}} を連携"
+  },
+  "SignInMethodsPanel": {
+    "title": "ログイン方法",
+    "hint": "このアカウントにログインできる方法です。Google、Facebook、Apple をここで連携すると、別のメールアドレスを使っている場合でも、必ずこのアカウントが開きます。",
+    "email": "メールで届くコード",
+    "connected": "連携済み",
+    "notConnected": "未連携",
+    "connect": "{{provider}} を連携",
+    "disconnect": "{{provider}} の連携を解除",
+    "connectedNow": "{{provider}} を連携しました。これからはこの方法でもログインできます。",
+    "disconnected": "{{provider}} の連携を解除しました。",
+    "connectedOn": "{{date}} に連携",
+    "lastUsed": "最終使用：{{date}}",
+    "passkeys": "パスキー",
+    "passkeysHint": "追加と削除は下でできます。",
+    "passkeyCount_other": "パスキー {{count}} 個",
+    "thatAccount": "そのアカウント",
+    "error": {
+      "linking_off": "ログイン方法の連携は、現在オフになっています。",
+      "linked_elsewhere": "その {{provider}} アカウントはすでに別の Collective アカウントで使われているため、ここでは連携できません。どちらも自分のアカウントの場合は、<a>サポートにご連絡</a>ください。お手伝いします。",
+      "already_connected": "{{provider}} アカウントはすでに連携されています。別のアカウントを連携するには、先に今の連携を解除してください。",
+      "last_method": "唯一のログイン方法は解除できません。先に別の方法を追加してください。",
+      "sign_in_again": "安全のため、一度ログアウトしてログインし直し、15分以内にもう一度お試しください。",
+      "link_expired": "連携用リンクの有効期限が切れました。もう一度お試しください。",
+      "account_paused": "このアカウントは一時停止中です。間違いだと思われる場合は、サポートにご連絡ください。",
+      "slow_down": "試行回数が多すぎます。少し待ってから、もう一度お試しください。",
+      "not_set_up": "{{provider}} でのログインは現在利用できません。"
+    }
+  },
+  "Passkeys": {
+    "title": "パスキー",
+    "hint": "コードの代わりに、Face ID、指紋、デバイスのロックでログインできます。メールで届くコードも引き続き使えます。",
+    "added": "{{date}} に追加",
+    "lastUsed": "最終使用：{{date}}",
+    "rename": "名前を変更",
+    "remove": "削除",
+    "removed": "パスキーを削除しました。",
+    "renamed": "パスキーの名前を変更しました。",
+    "newName": "新しい名前",
+    "save": "保存",
+    "nameLabel": "このデバイスの名前",
+    "namePlaceholder": "例：自分のスマホ",
+    "defaultName": "パスキー",
+    "add": "パスキーを追加",
+    "addedNow": "パスキーを追加しました。次回は「パスキーでログイン」を選んでください。",
+    "waiting": "デバイスを待っています…",
+    "notSupported": "このブラウザではパスキーを作成できません。新しいブラウザかスマートフォンでお試しください。"
+  },
+  "SignInSection": {
+    "title": "メールアドレス、パスワード、ログイン",
+    "description": "Collective へのログイン方法です。メールアドレスがメンバーに表示されることはありません。",
+    "previewBadge": "プレビュー：デモアカウント"
+  },
+  "DataSection": {
+    "downloading": "データを {{filename}} としてダウンロードしています。",
+    "title": "自分のデータ",
+    "description": "Collective が保管している自分のデータをすべてダウンロードするか、アカウントを削除できます。",
+    "download": "自分のデータをダウンロード",
+    "downloadHint": "プロフィール、設定、ルーム、投稿、コメント、Lab への応募を、1つの JSON ファイルにまとめます。",
+    "preparing": "準備しています…",
+    "delete": "アカウントを削除",
+    "deleteHint": "アカウントを完全に削除します。実行前に確認があります。",
+    "superAdminNote": "スーパー管理者のアカウントは設定から削除できません。Indie Film Lab への応募の承認とコミュニティ全体の管理ができる唯一のアカウントなので、削除するとそれをできる人がいなくなります。"
+  },
+  "DeleteAccountDialog": {
+    "typeHandle": "確認のため、ユーザー名を入力してください。",
+    "title": "アカウントを削除しますか？",
+    "description": "この操作は取り消せません。控えが必要な場合は、先にデータをダウンロードしてください。",
+    "removedHeading": "完全に削除されるもの",
+    "staysHeading": "残るもの",
+    "removes": {
+      "profile": "プロフィール：名前、写真、カバー、自己紹介、場所、役割、リール",
+      "posts": "自分の投稿と、そこに付いたすべてのコメントと返信",
+      "comments": "他の人の投稿への自分のコメントとリアクション",
+      "memberships": "ルームへの参加、設定、ログイン情報",
+      "labAnswers": "Indie Film Lab への応募の回答"
+    },
+    "stays": {
+      "listings": "作成したイベントとプロジェクトは、コミュニティの掲載として残ります",
+      "history": "Indie Film Lab の選考結果と監査ログの履歴は残り、「削除されたメンバー」と表示されます",
+      "handle": "ユーザー名は90日間確保され、他の人は使えません"
+    },
+    "typeLabel": "確認のため、ユーザー名（@{{handle}}）を入力してください",
+    "deleting": "削除しています…"
+  },
+  "ThemePicker": {
+    "legend": "カラーテーマ",
+    "hint": "ロゴのカチンコまで、サイト全体の色がそろいます。選んだテーマは自分にだけ表示されます。",
+    "dark": "ダーク",
+    "light": "ライト",
+    "default": "デフォルト",
+    "description": "デフォルトはゴールデンアワーです。選んだ内容はこのアカウントに記憶されます。",
+    "didntSave": "テーマをアカウントに保存できませんでした。もう一度お試しください。"
+  },
+  "ColorThemes": {
+    "golden_hour": {
+      "label": "ゴールデンアワー",
+      "hint": "今の見た目：黒に近い地にゴールド"
+    },
+    "noir": {
+      "label": "ノワール",
+      "hint": "白黒にシルバー"
+    },
+    "technicolor": {
+      "label": "テクニカラー",
+      "hint": "プラムにコーラルとサフラン"
+    },
+    "blue_hour": {
+      "label": "ブルーアワー",
+      "hint": "深いネイビーにシアン"
+    },
+    "darkroom": {
+      "label": "暗室",
+      "hint": "温かみのあるチャコールにセーフライトの赤"
+    },
+    "neon_night": {
+      "label": "ネオンナイト",
+      "hint": "インクパープルにホットピンクとスカイブルー"
+    },
+    "script_paper": {
+      "label": "台本用紙",
+      "hint": "クリーム色の紙に真ちゅう色"
+    },
+    "daylight": {
+      "label": "デイライト",
+      "hint": "すっきりした白にティール"
+    },
+    "matinee": {
+      "label": "マチネ",
+      "hint": "淡いピンクに緞帳の赤"
+    },
+    "location_scout": {
+      "label": "ロケハン",
+      "hint": "セージにテラコッタ"
+    }
+  }
+}

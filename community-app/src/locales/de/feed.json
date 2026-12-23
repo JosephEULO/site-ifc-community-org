@@ -1,0 +1,146 @@
+{
+  "eventKinds": {
+    "Workshop": "Workshop",
+    "Screening": "Screening",
+    "Meetup": "Treffen",
+    "Rough Cuts": "Rough Cuts",
+    "Panel": "Panel",
+    "Challenge": "Challenge"
+  },
+  "Welcome": {
+    "bannerLabel": "Startseite",
+    "tagline": "Licht. Kamera. Community.",
+    "welcomeBack": "Willkommen zurück, <em>{{name}}.</em>",
+    "homeFor": "Ein Zuhause für alle, die <em>unabhängig Geschichten erzählen.</em>",
+    "memberIntro": "Sieh, woran die Community arbeitet, teile deine neuesten Arbeiten und finde Leute für dein nächstes Projekt.",
+    "visitorIntro": "Vernetz dich mit Cast, Kunst- und Filmschaffenden. Teile deine Arbeit, lern gemeinsam mit anderen und finde deinen Platz.",
+    "joinFree": "Dem Collective kostenlos beitreten",
+    "meet": "Community kennenlernen"
+  },
+  "CalmWelcome": {
+    "memberIntro": "Das teilt die Community gerade.",
+    "visitorIntro": "Vernetz dich mit Cast, Kunst- und Filmschaffenden, teile deine Arbeit und finde deinen Platz."
+  },
+  "HomeAdmin": {
+    "context": "Startseite",
+    "ownerLabel": "Startseite",
+    "labCard": "Karte „Indie Film Lab“",
+    "changeCardPicture": "Kartenbild ändern",
+    "labCardOwner": "Karte „Indie Film Lab“ auf der Startseite"
+  },
+  "UpcomingEvents": {
+    "title": "Demnächst",
+    "all": "Alle Events"
+  },
+  "YourSpaces": {
+    "title": "Deine Räume",
+    "browse": "Stöbern",
+    "none": "Du bist noch keinem Raum beigetreten."
+  },
+  "LabTeaser": {
+    "body": "Workshops, Challenges und <em>Rough Cuts</em>-Screenings.",
+    "enter": "Zum Lab"
+  },
+  "HomePage": {
+    "feed": "Community-Feed",
+    "publicOnly": "Nur öffentliche Beiträge",
+    "highlights": "Highlights"
+  },
+  "Reactions": {
+    "applause": "Applaus",
+    "insight": "Aufschlussreich",
+    "heart": "Liebe"
+  },
+  "VisibilityTag": {
+    "public": "Öffentlich",
+    "members": "Mitglieder",
+    "spaceOnly": "Nur {{space}}",
+    "aSpaceOnly": "Nur im Raum"
+  },
+  "PostCard": {
+    "crashed": "Dieser Beitrag konnte nicht angezeigt werden.",
+    "failed": "Etwas ist schiefgelaufen.",
+    "authorsPost": "Beitrag von {{name}}",
+    "primaryRole": "Hauptrolle:",
+    "inSpace": "In <a>{{space}}</a>",
+    "demoPost": "Demobeitrag",
+    "postOptions": "Optionen für den Beitrag von {{name}}",
+    "pinned": "Angeheftet",
+    "question": "Frage",
+    "hidden": "Für Mitglieder ausgeblendet. Nur das Moderationsteam und der Super Admin können ihn sehen.",
+    "videoRemovedMod": "Video für Mitglieder entfernt. Über das Menü des Beitrags kannst du es wieder einsetzen oder löschen.",
+    "videoRemoved": "Dieses Video wurde entfernt.",
+    "joinToReact": "Beitreten und reagieren",
+    "answers_one": "{{count}} Antwort",
+    "answers_other": "{{count}} Antworten",
+    "comments_one": "{{count}} Kommentar",
+    "comments_other": "{{count}} Kommentare",
+    "noComments": "Noch keine Kommentare. Mach den Anfang.",
+    "writeComment": "Kommentar schreiben",
+    "commentPlaceholder": "Gib respektvolles, hilfreiches Feedback…",
+    "joinToComment": "<a>Tritt dem Collective bei</a>, um zu kommentieren und zu reagieren.",
+    "readOnly": "Eine Vorschau. Tritt dem Chapter bei, um die Antworten zu lesen und mitzumachen."
+  },
+  "PostMenu": {
+    "edit": "Beitrag bearbeiten",
+    "unpin": "Nicht mehr anheften",
+    "pin": "Oben anheften",
+    "restore": "Beitrag wiederherstellen",
+    "hide": "Beitrag ausblenden",
+    "replaceVideo": "Video ersetzen",
+    "removeVideo": "Video entfernen",
+    "restoreVideo": "Video wieder einsetzen",
+    "deleteVideo": "Video löschen",
+    "untag": "Meine Markierung entfernen",
+    "trash": "In den Papierkorb",
+    "report": "Beitrag melden"
+  },
+  "CommentMenu": {
+    "options": "Optionen für den Kommentar von {{name}}",
+    "optionsUnknown": "Optionen für den Kommentar dieses Mitglieds",
+    "edit": "Kommentar bearbeiten",
+    "restore": "Kommentar wiederherstellen",
+    "hide": "Kommentar ausblenden",
+    "authorsComment": "Kommentar von {{name}}",
+    "thisMembersComment": "Kommentar dieses Mitglieds",
+    "thisMember": "dieses Mitglied",
+    "report": "Kommentar melden",
+    "hidden": "Für Mitglieder ausgeblendet."
+  },
+  "MockVideoNotice": {
+    "title": "Beispielvideo",
+    "body": "Dieser Demobeitrag zeigt ein Platzhalterbild, keinen echten Clip. Videos, die du beim Posten teilst, laufen hier."
+  },
+  "PostMediaView": {
+    "english": "Englisch",
+    "play": "Video abspielen: {{title}}",
+    "captions": "Untertitel",
+    "projectUpdate": "Projekt-Update"
+  },
+  "PostPage": {
+    "unavailableTitle": "Dieser Beitrag ist nicht verfügbar",
+    "backHome": "Zurück zur Startseite",
+    "unavailableBody": "Er wurde vielleicht ausgeblendet oder entfernt, oder er steht in einem Raum, in dem du nicht bist.",
+    "heading": "Beitrag von {{name}}"
+  },
+  "OlderPosts": {
+    "show": "Ältere Beiträge anzeigen",
+    "failed": "Ältere Beiträge konnten nicht geladen werden. Versuch es noch mal."
+  },
+  "ReplaceVideoDialog": {
+    "notVideo": "{{name}}: Wähle ein Video als MP4, MOV oder WebM.",
+    "title": "Video ersetzen",
+    "description": "Das neue Video ersetzt das Video im Beitrag von {{name}}. Die Änderung steht im Audit-Log.",
+    "chooseFirst": "Wähle zuerst ein Video.",
+    "newVideo": "Neues Video",
+    "notConnected": "Noch nicht verbunden: Cloudflare Stream",
+    "preview": "Vorschau des neuen Videos",
+    "alt": "Beschreib das Video (Alternativtext)",
+    "replacing": "Wird ersetzt…"
+  },
+  "DeleteVideoDialog": {
+    "title": "Dieses Video endgültig löschen?",
+    "description": "Das Video im Beitrag von {{name}} wird gelöscht und kann nicht wiederhergestellt werden. Der Text des Beitrags bleibt. Um es nur vorerst herunterzunehmen, nutze stattdessen „Video entfernen“.",
+    "deleting": "Wird gelöscht…"
+  }
+}

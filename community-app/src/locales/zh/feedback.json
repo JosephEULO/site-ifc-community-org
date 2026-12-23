@@ -1,0 +1,182 @@
+{
+  "Attach": {
+    "label": "截图和文件",
+    "hint": "可选。最多 {{max}} 个：截图（PNG、JPEG、WebP、GIF）、PDF、文本或日志文件，或短视频（MP4、MOV、WebM），每个不超过 10 MB。只有你和团队能打开。",
+    "chosen": "已选文件",
+    "remove": "移除 {{name}}",
+    "add": "添加截图或文件",
+    "list": "附件",
+    "uploading": "正在上传…",
+    "failed": "{{name}} 没能上传：{{error}}",
+    "signIn": "请重新登录后再添加附件。",
+    "problem": {
+      "type": "无法附加 {{name}}。请使用图片、PDF、文本或日志文件，或短视频。",
+      "size": "{{name}} 超过 10 MB。",
+      "count": "最多可附加 {{max}} 个文件；{{name}} 没有加入。"
+    }
+  },
+  "Bug": {
+    "thanks": "谢谢。你的报告已送达团队。",
+    "follow": "你可以在<a>帮助与客服支持</a>中查看进展，修复后你会收到通知。",
+    "back": "返回刚才的页面",
+    "another": "报告其他问题",
+    "formLabel": "报告 Bug",
+    "category": "这是哪类问题？",
+    "choose": "请选择",
+    "categories": {
+      "broken": "有东西坏了",
+      "looks_wrong": "显示不正常",
+      "too_slow": "太慢",
+      "account": "无法登录 / 账号",
+      "messages": "私信和通知",
+      "other": "其他"
+    },
+    "severity": "它对你影响有多大？",
+    "severities": {
+      "minor": "轻微",
+      "annoying": "有点烦人",
+      "blocks_me": "无法继续使用"
+    },
+    "what": "发生了什么？",
+    "expected": "你原本期望的结果是什么？（可选）",
+    "addedHeading": "自动为你添加",
+    "page": "页面",
+    "pageUnknown": "未知（你直接打开了这个页面）",
+    "device": "设备",
+    "privacy": "只有客服团队能看到你的报告和附带的文件。",
+    "send": "发送报告"
+  },
+  "Ideas": {
+    "signInTitle": "登录后即可建议新功能",
+    "signIn": "登录",
+    "signInBody": "成员可以发布想法，也可以为其他成员的想法投票。",
+    "offNote": "“建议新功能”已关闭。在它开启之前，只有你能看到这个页面。",
+    "eyebrow": "一起塑造这个社区",
+    "title": "建议新功能",
+    "intro": "告诉我们怎样能让社区更好。为你会用到的想法投票；团队会阅读每一条，并显示每个想法的进展。",
+    "formLabel": "建议新功能",
+    "formHeading": "你的想法",
+    "thanks": "谢谢。你的想法已在看板上。",
+    "area": "它和社区的哪个部分有关？",
+    "choose": "请选择",
+    "areas": {
+      "feed": "动态和帖子",
+      "members": "成员和个人资料",
+      "messages": "私信",
+      "events": "活动",
+      "projects": "项目和工作机会",
+      "rooms": "房间",
+      "learning": "学习和资源",
+      "account": "账号和设置",
+      "other": "其他原因"
+    },
+    "titleLabel": "简短的标题",
+    "body": "你想要什么？为什么？",
+    "send": "发布想法",
+    "boardHeading": "成员的想法",
+    "filter": "显示",
+    "all": "所有想法",
+    "statuses": {
+      "new": "新提交",
+      "under_review": "评估中",
+      "planned": "已列入计划",
+      "building": "开发中",
+      "done": "已完成",
+      "not_planned": "暂不考虑"
+    },
+    "none": "这里还没有想法。",
+    "ownIdea": "你不能为自己的想法投票",
+    "vote": "为“{{title}}”投票",
+    "unvote": "取消对“{{title}}”的投票",
+    "votes_other": "{{count}} 票",
+    "duplicate": "重复",
+    "yours": "你的想法"
+  },
+  "Triage": {
+    "notStaffTitle": "供客服团队使用",
+    "notStaffBody": "这个页面供负责 Bug 报告和想法的人使用。",
+    "eyebrow": "工作人员",
+    "title": "反馈",
+    "intro": "来自成员的 Bug 报告和想法。这里的每次更改都会写入审计日志。提交给版主的举报仍在“内容审核”页面。",
+    "bothOff": "新版 Bug 报告表单和“建议新功能”都已关闭。",
+    "bugsHeading": "Bug 报告",
+    "noBugs": "还没有 Bug 报告。",
+    "someone": "一位成员",
+    "status": "状态",
+    "bugStatus": {
+      "new": "新",
+      "looking": "正在调查",
+      "fixed": "已修复",
+      "closed": "已关闭"
+    },
+    "duplicateOf": "重复于",
+    "pickOriginal": "选择原始报告",
+    "markAs": "标记为",
+    "bugTriage": {
+      "confirmed": "已确认",
+      "duplicate": "重复",
+      "not_a_bug": "不是 Bug",
+      "spam": "垃圾信息"
+    },
+    "ideasHeading": "想法",
+    "noIdeas": "还没有想法。",
+    "ideaTriage": {
+      "duplicate": "重复",
+      "spam": "垃圾信息"
+    },
+    "clear": "清除标记",
+    "helpful": "步骤或截图很有帮助（+3 Beta 共建者积分）"
+  },
+  "Card": {
+    "title": "发送反馈",
+    "subtitle": "一个 Bug、一个想法或一个问题。会直接送达团队。",
+    "closeLabel": "关闭",
+    "typeLabel": "反馈类型",
+    "types": {
+      "bug": "Bug",
+      "idea": "想法",
+      "question": "提问"
+    },
+    "messageLabel": "发生了什么，或者怎样能帮到你？",
+    "placeholder": {
+      "bug": "发生了什么？你原本期望的结果是什么？",
+      "idea": "你想要什么？它能帮你做什么？",
+      "question": "你想了解什么？"
+    },
+    "count": "{{count}} / {{max}}",
+    "attach": "附加截图",
+    "attachHint": "也可以拖放或粘贴。PNG、JPEG 或 WebP，不超过 3 MB。",
+    "thumbAlt": "你的截图",
+    "remove": "移除",
+    "removeLabel": "移除 {{name}}",
+    "shotProblem": {
+      "type": "请附加 PNG、JPEG 或 WebP 图片。",
+      "size": "截图不能超过 3 MB。"
+    },
+    "uploadFailed": "截图没能上传：{{error}}",
+    "privacy": "会一并发送：你所在的页面、登录邮箱，以及浏览器中最近的错误，方便我们回复你。",
+    "cancel": "取消",
+    "send": "发送",
+    "sending": "正在发送…",
+    "thanksTitle": "谢谢，已送达团队",
+    "thanksBody": {
+      "bug": "我们会进行调查，修复后会告诉你。",
+      "idea": "它已在想法看板上，其他人可以为它投票。",
+      "question": "团队会在你的客服聊天中回答。"
+    },
+    "close": "关闭",
+    "open": "发送反馈",
+    "reportBug": "报告 Bug",
+    "shareIdea": "分享想法",
+    "askQuestion": "提问",
+    "bugIntro": "告诉团队哪里出了问题。你可以附加截图。",
+    "ideaIntro": "对社区有好点子？分享给团队吧。",
+    "sentWith": "一并发送",
+    "sentPage": "页面",
+    "sentEmail": "登录邮箱",
+    "sentEmailSuperAdmin": "超级管理员可见的邮箱",
+    "sentErrors": "最近的浏览器错误",
+    "sentNoErrors": "无",
+    "sentShot": "截图"
+  }
+}

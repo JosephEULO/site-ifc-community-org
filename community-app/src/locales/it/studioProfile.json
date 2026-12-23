@@ -1,0 +1,120 @@
+{
+  "Header": {
+    "edit": "Modifica profilo",
+    "admin": "Banner e foto",
+    "more": "Altre azioni",
+    "breadcrumb": "Percorso di navigazione",
+    "members": "Membri",
+    "moderator": "Moderatore",
+    "roles": "Ruoli: ",
+    "since": "Membro dal {{year}}",
+    "coverPhoto": "della copertina predefinita dei profili"
+  },
+  "Panels": {
+    "slots": {
+      "0": "Principale",
+      "1": "Secondario",
+      "2": "Terzo"
+    },
+    "addPortfolio": "Aggiungi al tuo portfolio",
+    "tmdb": "Alcuni crediti provengono da TMDB.",
+    "projects": "Progetti",
+    "browseProjects": "Sfoglia i progetti",
+    "projectsEmpty": "Qui appaiono i progetti che avvii o in cui entri.",
+    "edit": "Modifica",
+    "add": "Aggiungi",
+    "srRoles": " ruoli",
+    "srSkills": " abilità",
+    "roles": "Ruoli",
+    "skills": "Abilità",
+    "membersWith": "Membri con l’abilità {{skill}}",
+    "skillsPrompt": "Cosa sai fare, al di là dei tuoi ruoli: Steadicam, color grading, combattimento scenico. Aggiungi le abilità in Modifica profilo.",
+    "special": "Abilità particolari",
+    "equipment": "Attrezzatura",
+    "recentPosts": "Post recenti",
+    "nothing": "Ancora niente di condiviso qui",
+    "nothingOwner": "I tuoi post appaiono qui quando condividi qualcosa."
+  },
+  "Overview": {
+    "reel": "Showreel",
+    "featuredWork": "Lavori in evidenza",
+    "addReel": "Aggiungi uno showreel da YouTube o Vimeo e si riproduce qui.",
+    "viewAllWork": "Vedi tutti i lavori",
+    "prevReel": "Showreel precedente",
+    "untitled": "Showreel senza titolo",
+    "sample": "Showreel di esempio. Aggiungi un link YouTube o Vimeo per riprodurlo qui.",
+    "nextReel": "Showreel successivo",
+    "reelN": "Showreel {{n}}: {{title}}",
+    "closed": "Chiuso",
+    "owner": "Responsabile",
+    "viewAllProjects": "Vedi tutti i progetti",
+    "recentProjects": "Progetti recenti",
+    "primary": "Principale",
+    "also": "Anche",
+    "basedIn": "Vive a",
+    "pronouns": "Pronomi",
+    "openTo": "Disponibile a",
+    "collaborating": "Collaborare",
+    "glance": "In breve",
+    "labelColon": "{{label}}:",
+    "noRoles": "Ancora nessun ruolo scelto.",
+    "noSkills": "Ancora nessuna abilità indicata.",
+    "links": "Link",
+    "newTab": "(si apre in una nuova scheda)",
+    "about": "Informazioni",
+    "bioPrompt": "Racconta qualcosa di te e del tuo lavoro.",
+    "addBio": "Aggiungi una bio",
+    "noBio": "Ancora nessuna bio.",
+    "aside": "Informazioni su questo membro"
+  },
+  "Page": {
+    "tabs": {
+      "overview": "Panoramica",
+      "projects": "Progetti",
+      "work": "Showreel e lavori",
+      "credits": "Crediti",
+      "skills": "Abilità e ruoli",
+      "activity": "Attività",
+      "admin": "Admin"
+    },
+    "notFound": "Membro non trovato",
+    "browse": "Sfoglia i membri",
+    "your": "del tuo profilo",
+    "theirs": "di {{name}}",
+    "tabsLabel": "Profilo di {{name}}",
+    "noWork": "Ancora nessuno showreel o lavoro condiviso.",
+    "noCredits": "Ancora nessun credito indicato.",
+    "tmdbImport": "Puoi anche importare i crediti da TMDB nell’<a>editor del profilo</a>.",
+    "coverNote": "Senza un proprio banner, il profilo mostra la foto di copertina di Studio; quella si cambia con “Cambia foto” sulla copertina."
+  },
+  "Visitor": {
+    "title": "Accedi per vedere il profilo completo",
+    "body": "{{name}} condivide il proprio profilo con i membri del Collective: bio, portfolio e post. L’iscrizione è gratuita.",
+    "signIn": "Accedi",
+    "join": "Unisciti al Collective, è gratis"
+  },
+  "Arrange": {
+    "open": "Disponi le schede",
+    "region": "Disponi le schede",
+    "hint": "Trascina le schede dalla maniglia, oppure usa Su, Giù e i pulsanti delle colonne, poi salva. Chiunque guardi il profilo vede questo ordine.",
+    "auditNote": "La modifica viene annotata nel Registro di controllo con il tuo nome.",
+    "reset": "Ripristina predefinito",
+    "save": "Salva ordine",
+    "saveFailed": "Non è stato possibile salvare l’ordine.",
+    "toMain": "Nella colonna principale",
+    "toSide": "Nella colonna laterale",
+    "nothingYet": "Ancora niente qui."
+  },
+  "CardOrder": {
+    "cards": {
+      "about": "Informazioni",
+      "work": "Lavori in evidenza",
+      "projects": "Progetti recenti",
+      "glance": "In breve",
+      "roles": "Ruoli e abilità",
+      "links": "Link"
+    },
+    "unreadable": "Non è stato possibile leggere l’ordine. Riprova.",
+    "once": "Ogni scheda deve comparire una volta. Ricarica la pagina e riprova."
+  }
+}

@@ -1,6 +1,10 @@
 {
   "Parts": {
+    "members_zero": "لا أعضاء",
     "members_one": "عضو واحد",
+    "members_two": "عضوان",
+    "members_few": "{{n}} أعضاء",
+    "members_many": "{{n}} عضوًا",
     "members_other": "{{n}} عضو",
     "private": "خاصة",
     "failed": "لم ينجح ذلك.",
@@ -104,7 +108,11 @@
     "noMatch": "لا غرف مطابقة بعد",
     "noneMineBody": "استكشف الغرف وانضم إلى ما يناسب أعمالك.",
     "noMatchBody": "جرّب بحثًا أو نوعًا أو موضوعًا آخر.",
+    "showing_zero": "لا غرف لعرضها ({{shown}})",
     "showing_one": "عرض {{shown}} من غرفة واحدة",
+    "showing_two": "عرض {{shown}} من غرفتين",
+    "showing_few": "عرض {{shown}} من {{count}} غرف",
+    "showing_many": "عرض {{shown}} من {{count}} غرفة",
     "showing_other": "عرض {{shown}} من {{count}} غرفة",
     "loadMore": "تحميل المزيد",
     "aside": "غرفك"

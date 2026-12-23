@@ -9,7 +9,7 @@ import * as cf from './cloudflareTranslate';
 import type { TranslateAnswer, TranslateItem } from './types';
 
 export * from './types';
-export { detectLanguage } from '../../../supabase/functions/_shared/translate';
+export { detectLanguage } from './detect';
 // With VITE_BACKEND=cloudflare the data service answers (piece 9).
 const api = chooseBackend(mock as typeof mock, live as unknown as typeof mock, cf as unknown as Partial<typeof mock>);
 export const rememberText = api.rememberText;

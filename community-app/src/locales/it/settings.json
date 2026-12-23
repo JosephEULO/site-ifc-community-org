@@ -1,0 +1,265 @@
+{
+  "SettingsPage": {
+    "eyebrow": "Il tuo account",
+    "title": "Impostazioni",
+    "previewBadge": "Anteprima: salvato in questo browser",
+    "intro": "Le modifiche vengono salvate nel tuo account man mano che le fai.",
+    "savedToAccount": "Salvato nel tuo account.",
+    "didntSave": "Non è stato possibile salvare la modifica:",
+    "deletedTitle": "Il tuo account è stato eliminato",
+    "goHome": "Vai alla home",
+    "deletedBody": "Il tuo profilo, i tuoi post e i tuoi commenti non ci sono più. Grazie per aver fatto parte del Collective.",
+    "loading": "Caricamento delle impostazioni",
+    "joinTitle": "Unisciti a noi per gestire il tuo account",
+    "joinCollective": "Unisciti al Collective",
+    "signIn": "Accedi",
+    "joinBody": "Quando avrai un profilo, qui troverai le notifiche, la privacy, il nome utente e l’iscrizione."
+  },
+  "Themes": {
+    "dark": {
+      "label": "Scuro",
+      "hint": "Lo stile del Collective"
+    },
+    "light": {
+      "label": "Chiaro",
+      "hint": "Bianco sporco con oro più scuro"
+    },
+    "system": {
+      "label": "Come il mio dispositivo",
+      "hint": "Segue l’impostazione del tuo dispositivo"
+    }
+  },
+  "AccentPicker": {
+    "legend": "Colore in risalto",
+    "hint": "Cambia pulsanti, link ed evidenziazioni solo per te. Il logo e i colori dei ruoli restano gli stessi.",
+    "default": "Predefinito"
+  },
+  "Accents": {
+    "gold": "Oro insegna",
+    "amber": "Golden hour",
+    "rose": "Rosa neon",
+    "violet": "Viola",
+    "blue": "Blue hour",
+    "cyan": "Effetto notte",
+    "emerald": "Smeraldo",
+    "silver": "Schermo argentato"
+  },
+  "AppearanceSection": {
+    "title": "Aspetto",
+    "description": "Il tema predefinito è quello scuro. La tua scelta viene ricordata per questo account.",
+    "theme": "Tema"
+  },
+  "HandleSection": {
+    "title": "Nome utente",
+    "description_one": "Il tuo @nome per le menzioni e per l’indirizzo del profilo. Puoi cambiarlo una volta ogni {{count}} giorno.",
+    "description_many": "Il tuo @nome per le menzioni e per l’indirizzo del profilo. Puoi cambiarlo una volta ogni {{count}} giorni.",
+    "description_other": "Il tuo @nome per le menzioni e per l’indirizzo del profilo. Puoi cambiarlo una volta ogni {{count}} giorni.",
+    "label": "Nome utente",
+    "change": "Cambia nome utente",
+    "locked": "Hai cambiato il nome utente di recente. Potrai cambiarlo di nuovo il {{date}}.",
+    "saved": "Il tuo nome utente ora è @{{handle}}."
+  },
+  "Audiences": {
+    "everyone": "Qualsiasi membro",
+    "shared": "Chi è nelle mie Stanze",
+    "nobody": "Nessuno",
+    "sharedAndConnections": "Chi è nelle mie Stanze e i miei collegamenti"
+  },
+  "NotificationsSection": {
+    "title": "Notifiche",
+    "description": "Scegli cosa vuoi sapere.",
+    "badge": "L’invio arriva nella Fase 2",
+    "mentions": "Menzioni",
+    "mentionsHint": "Quando qualcuno ti tagga in un post, un commento, un evento o un progetto.",
+    "comments": "Commenti e risposte",
+    "commentsHint": "Sui tuoi post e nelle conversazioni a cui partecipi.",
+    "events": "Eventi e workshop",
+    "eventsHint": "Promemoria per gli eventi a cui confermi la partecipazione.",
+    "spaceActivity": "Nuovi post nelle mie Stanze",
+    "messages": "Nuovi messaggi",
+    "live": "Dirette nelle mie Stanze",
+    "liveHint": "Quando qualcuno va in diretta in una delle tue Stanze.",
+    "lab": "Aggiornamenti sulla candidatura al Lab",
+    "labHint": "Sempre attivi, così non ti perdi nessuna decisione.",
+    "digest": "Riepilogo via email",
+    "daily": "Ogni giorno",
+    "weekly": "Ogni settimana",
+    "digestOff": "Disattivato"
+  },
+  "PrivacySection": {
+    "title": "Privacy",
+    "description": "Chi può vederti e contattarti. La tua email e il tuo telefono non vengono mai mostrati ai membri.",
+    "profile": "Chi può vedere il mio profilo",
+    "profileMembersHint": "I visitatori che non hanno effettuato l’accesso vedono solo il tuo nome, la foto e i ruoli, con un invito ad accedere.",
+    "profileEveryoneHint": "Chiunque può vedere tutto il tuo profilo, anche senza accedere.",
+    "membersOnly": "Solo i membri",
+    "everyoneVisitors": "Tutti, visitatori compresi",
+    "tag": "Chi può taggarmi",
+    "tagHint": "Puoi sempre rimuovere un tag che ti riguarda.",
+    "message": "Chi può scrivermi",
+    "blocked": "Membri bloccati",
+    "blockedHint": "I membri bloccati non possono scriverti, e tu non puoi scrivere a loro.",
+    "showLocation": "Mostra il mio luogo sul profilo",
+    "showOnline": "Mostra quando sono online"
+  },
+  "EmailForm": {
+    "checkInbox": "Controlla {{email}}: trovi un link di conferma. L’email cambia quando la confermi; mandiamo un avviso anche all’indirizzo attuale.",
+    "current": "La tua email: <b>{{email}}</b>",
+    "noneDemo": "nessuna (account demo)",
+    "notSet": "non impostata",
+    "newEmail": "Nuova email",
+    "sending": "Invio in corso…",
+    "change": "Cambia email"
+  },
+  "PasswordForm": {
+    "changed": "La password è stata cambiata.",
+    "newPassword": "Nuova password",
+    "change": "Cambia password"
+  },
+  "SignInMethods": {
+    "emailPassword": "Email e password",
+    "emailPasswordHint": "Accedi con il tuo indirizzo email.",
+    "signInWith": "Accedi con {{provider}}",
+    "connectedHint": "Connesso.",
+    "comingSoon": "In arrivo.",
+    "connected": "Connesso",
+    "connect": "Connetti {{provider}}"
+  },
+  "SignInMethodsPanel": {
+    "title": "Metodi di accesso",
+    "hint": "I modi in cui puoi accedere a questo account. Connetti qui Google, Facebook o Apple perché aprano sempre questo account, anche se usano un’altra email.",
+    "email": "Codice via email",
+    "connected": "Connesso",
+    "notConnected": "Non connesso",
+    "connect": "Connetti {{provider}}",
+    "disconnect": "Disconnetti {{provider}}",
+    "connectedNow": "{{provider}} è connesso. Ora puoi usarlo per accedere.",
+    "disconnected": "{{provider}} è disconnesso.",
+    "connectedOn": "Connesso il {{date}}",
+    "lastUsed": "Ultimo utilizzo: {{date}}",
+    "passkeys": "Passkey",
+    "passkeysHint": "Aggiungile o rimuovile qui sotto.",
+    "passkeyCount_one": "{{count}} passkey",
+    "passkeyCount_many": "{{count}} passkey",
+    "passkeyCount_other": "{{count}} passkey",
+    "thatAccount": "quell’account",
+    "error": {
+      "linking_off": "Al momento non si possono connettere metodi di accesso.",
+      "linked_elsewhere": "Quell’account {{provider}} appartiene già a un altro account del Collective, quindi non può essere connesso qui. Se entrambi gli account sono tuoi, <a>contatta l’assistenza</a> e ti aiuteremo.",
+      "already_connected": "Un account {{provider}} è già connesso. Per connetterne un altro, prima disconnetti quello.",
+      "last_method": "Non puoi disconnettere il tuo unico metodo di accesso. Prima aggiungine un altro.",
+      "sign_in_again": "Per la tua sicurezza, esci e accedi di nuovo, poi riprova entro 15 minuti.",
+      "link_expired": "Quel link per la connessione è scaduto. Riprova.",
+      "account_paused": "Questo account è in pausa. Contatta l’assistenza se pensi che sia un errore.",
+      "slow_down": "Troppi tentativi. Aspetta un po’ e riprova.",
+      "not_set_up": "L’accesso con {{provider}} non è disponibile al momento."
+    }
+  },
+  "Passkeys": {
+    "title": "Passkey",
+    "hint": "Accedi con Face ID, un’impronta digitale o il blocco del dispositivo invece di un codice. Il codice via email continua a funzionare.",
+    "added": "Aggiunta il {{date}}",
+    "lastUsed": "Ultimo utilizzo: {{date}}",
+    "rename": "Rinomina",
+    "remove": "Rimuovi",
+    "removed": "Passkey rimossa.",
+    "renamed": "Passkey rinominata.",
+    "newName": "Nuovo nome",
+    "save": "Salva",
+    "nameLabel": "Nome per questo dispositivo",
+    "namePlaceholder": "Per esempio: Il mio telefono",
+    "defaultName": "Passkey",
+    "add": "Aggiungi una passkey",
+    "addedNow": "Passkey aggiunta. La prossima volta, scegli “Accedi con una passkey”.",
+    "waiting": "In attesa del tuo dispositivo…",
+    "notSupported": "Questo browser non può creare passkey. Prova un browser più recente o il tuo telefono."
+  },
+  "SignInSection": {
+    "title": "Email, password e accesso",
+    "description": "Come accedi al Collective. I membri non vedono mai la tua email.",
+    "previewBadge": "Anteprima: account demo"
+  },
+  "DataSection": {
+    "downloading": "È in corso il download dei tuoi dati: {{filename}}.",
+    "title": "I tuoi dati",
+    "description": "Scarica tutto ciò che il Collective conserva su di te, oppure elimina il tuo account.",
+    "download": "Scarica i miei dati",
+    "downloadHint": "Il tuo profilo, le impostazioni, le Stanze, i post, i commenti e la candidatura al Lab, in un unico file JSON.",
+    "preparing": "Preparazione…",
+    "delete": "Elimina il mio account",
+    "deleteHint": "Rimuove il tuo account per sempre. Ti chiederemo di confermare.",
+    "superAdminNote": "L’account Super Admin non può essere eliminato dalle Impostazioni. È l’unico account che può approvare le candidature all’Indie Film Lab e gestire tutta la community: se venisse eliminato, nessuno potrebbe più farlo."
+  },
+  "DeleteAccountDialog": {
+    "typeHandle": "Scrivi il tuo nome utente per confermare.",
+    "title": "Eliminare il tuo account?",
+    "description": "Questa operazione non può essere annullata. Se vuoi una copia dei tuoi dati, scaricali prima.",
+    "removedHeading": "Rimosso per sempre",
+    "staysHeading": "Cosa resta",
+    "removes": {
+      "profile": "Il tuo profilo: nome, foto, copertina, bio, luogo, ruoli e showreel",
+      "posts": "I tuoi post, con tutti i commenti e le risposte sotto di essi",
+      "comments": "I tuoi commenti e le tue reazioni ai post degli altri",
+      "memberships": "La tua presenza nelle Stanze, le impostazioni e l’accesso",
+      "labAnswers": "Le risposte della tua candidatura all’Indie Film Lab"
+    },
+    "stays": {
+      "listings": "Gli eventi e i progetti che hai creato restano visibili come annunci della community",
+      "history": "Le decisioni dell’Indie Film Lab e il Registro di controllo conservano la loro cronologia, dove apparirai come “Membro eliminato”",
+      "handle": "Il tuo nome utente resta riservato per 90 giorni, così nessun altro può prenderlo"
+    },
+    "typeLabel": "Scrivi il tuo nome utente (@{{handle}}) per confermare",
+    "deleting": "Eliminazione…"
+  },
+  "ThemePicker": {
+    "legend": "Tema di colori",
+    "hint": "Colori abbinati per tutto il sito, compreso il ciak del logo. La tua scelta la vedi solo tu.",
+    "dark": "Scuri",
+    "light": "Chiari",
+    "default": "Predefinito",
+    "description": "Golden hour è il tema predefinito. La tua scelta viene ricordata per questo account.",
+    "didntSave": "Non è stato possibile salvare il tema nel tuo account. Riprova."
+  },
+  "ColorThemes": {
+    "golden_hour": {
+      "label": "Golden hour",
+      "hint": "Lo stile attuale: oro su quasi nero"
+    },
+    "noir": {
+      "label": "Noir",
+      "hint": "Bianco e nero con argento"
+    },
+    "technicolor": {
+      "label": "Technicolor",
+      "hint": "Prugna con corallo e zafferano"
+    },
+    "blue_hour": {
+      "label": "Blue hour",
+      "hint": "Blu notte profondo con ciano"
+    },
+    "darkroom": {
+      "label": "Camera oscura",
+      "hint": "Antracite caldo con rosso da luce inattinica"
+    },
+    "neon_night": {
+      "label": "Notte al neon",
+      "hint": "Viola inchiostro con rosa acceso e celeste"
+    },
+    "script_paper": {
+      "label": "Carta da copione",
+      "hint": "Carta color crema con ottone"
+    },
+    "daylight": {
+      "label": "Luce diurna",
+      "hint": "Bianco pulito con verde petrolio"
+    },
+    "matinee": {
+      "label": "Matinée",
+      "hint": "Rosa cipria con il rosso di un sipario di velluto"
+    },
+    "location_scout": {
+      "label": "Sopralluogo",
+      "hint": "Salvia con terracotta"
+    }
+  }
+}

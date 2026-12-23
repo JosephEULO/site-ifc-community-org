@@ -86,7 +86,7 @@ export function ScorecardSection() {
           )}
           <details className="text-sm">
             <summary className="cursor-pointer text-tungsten">{t('Card.howHeading')}</summary>
-            <ul className="mt-2 flex list-disc flex-col gap-1 pl-5 text-muted">
+            <ul className="mt-2 flex list-disc flex-col gap-1 ps-5 text-muted">
               {(Object.keys(POINTS) as (keyof typeof POINTS)[]).map((k) => <li key={k}>{t(`how.${k}`, { count: POINTS[k], cap: UPVOTE_CAP })}</li>)}
               <li>{t('how.zero')}</li>
               <li>{t('how.daily', { count: DAILY_CAP })}</li>

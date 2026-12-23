@@ -63,7 +63,7 @@ function CompactScore({ score, className, onOpen }: { score: MemberScore; classN
           <span className="truncate text-xs text-muted">{t(`levels.${scoreLevel(score.score)}`)} · {t('compactPrivate')}</span>
         </span>
         <span className="sr-only">{t('meter', { name, score: score.score })}</span>
-        <Icon name="arrow" className="size-4 shrink-0 text-muted rtl:-scale-x-100" />
+        <Icon name="arrow" className="size-4 shrink-0 text-muted" />
       </button>
     </StudioCard>
   );
@@ -193,7 +193,7 @@ function ScoreCard({ score, className }: { score: MemberScore; className?: strin
                   </div>
                   <div aria-hidden className="h-2 overflow-hidden rounded-full bg-surface-2 shadow-[inset_0_1px_2px_rgba(0,0,0,0.35)]">
                     {pct > 0 && (
-                      <div className="h-full rounded-full bg-linear-to-r from-(--hue)/80 to-(--hue) shadow-[0_0_8px_-1px_var(--hue)]" style={{ width: `${Math.max(pct, 4)}%` }} />
+                      <div className="h-full rounded-full bg-linear-to-r rtl:bg-linear-to-l from-(--hue)/80 to-(--hue) shadow-[0_0_8px_-1px_var(--hue)]" style={{ width: `${Math.max(pct, 4)}%` }} />
                     )}
                   </div>
                 </div>
@@ -210,7 +210,7 @@ function ScoreCard({ score, className }: { score: MemberScore; className?: strin
           <span className="min-w-0 flex-1 break-words">
             <span className="font-semibold">{t('nudgeLead', { name })}</span> {t(`tips.${next.key}`)} <span className="font-medium text-tungsten">{t('nudgeGain', { count: gain })}</span>
           </span>
-          <Icon name="arrow" className="size-4 shrink-0 text-tungsten transition group-hover:translate-x-0.5 motion-reduce:transition-none rtl:-scale-x-100" />
+          <Icon name="arrow" className="size-4 shrink-0 text-tungsten transition group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 motion-reduce:transition-none" />
         </Link>
       )}
       <p className="relative text-xs text-text/75">{t('how')}</p>

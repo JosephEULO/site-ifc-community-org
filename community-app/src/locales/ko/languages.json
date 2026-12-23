@@ -1,0 +1,41 @@
+{
+  "Picker": {
+    "label": "언어",
+    "notSaved": "선택한 언어가 여기에는 표시되지만 계정에 저장하지 못했어요. 다시 시도해 주세요."
+  },
+  "Settings": {
+    "title": "언어",
+    "intro": "사이트의 메뉴, 버튼, 이메일, 알림에 쓰이는 언어예요. 멤버가 쓴 게시물은 원래 쓰인 그대로 보여요.",
+    "autoTitle": "게시물 자동 번역",
+    "autoHelp": "다른 언어로 쓰인 게시물, 댓글, 메시지, 소개를 내 언어로 번역하고, 각 글 아래에 “원문 보기”를 표시해요. 끄면 대신 번역 버튼이 보여요."
+  },
+  "Onboarding": {
+    "title": "언어를 선택하세요",
+    "intro": "사용할 언어를 고르세요. 설정이나 모든 페이지 하단에서 언제든지 바꿀 수 있어요.",
+    "useThis": "이 언어 사용",
+    "notNow": "나중에",
+    "close": "언어 카드 닫기"
+  },
+  "Bar": {
+    "translating": "번역하는 중…",
+    "translatedFrom": "{{language}}에서 번역됨",
+    "original": "원문 언어: {{language}}",
+    "seeOriginal": "원문 보기",
+    "seeTranslation": "번역 보기",
+    "translate": "번역"
+  },
+  "Admin": {
+    "languagesTitle": "멤버가 선택할 수 있는 언어",
+    "englishAlways": "영어는 항상 제공돼요",
+    "offer": "{{language}} 제공",
+    "englishNote": "영어는 항상 켜져 있어요. 끈 언어를 선택했던 멤버는 다른 언어를 고를 때까지 영어로 보게 돼요.",
+    "autoTitle": "멤버가 쓴 글 번역",
+    "autoHelp": "게시물, 댓글, 메시지, 소개, 이벤트와 프로젝트 설명을 읽는 사람의 언어로 각각 한 번씩 번역해 보관해요. Cloudflare Workers AI로 하루 약 300,000토큰(게시물 약 1,500개)까지 무료이고, 그 이후에는 UTC 자정까지 번역 버튼과 함께 원문이 보여요.",
+    "usage": "오늘: {{cap}}토큰 중 {{used}}토큰 사용, 번역 {{translations}}건 생성. 저장된 번역은 모두 {{saved}}건이에요.",
+    "usagePreview": "실제 사이트에서는 오늘 사용한 무료 한도가 여기에 표시돼요.",
+    "memberCap": "멤버 한 명이 글을 읽는 데 하루 최대 {{cap}}토큰까지 쓸 수 있어서, 누구도 한도를 혼자 다 쓰지 않아요."
+  },
+  "Footer": {
+    "label": "언어"
+  }
+}

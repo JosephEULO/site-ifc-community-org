@@ -1,0 +1,163 @@
+{
+  "Ring": {
+    "noRole": "아직 대표 역할이 없어요"
+  },
+  "groups": {
+    "directors": {
+      "label": "감독",
+      "glow": "파란색"
+    },
+    "producers": {
+      "label": "프로듀서",
+      "glow": "초록색"
+    },
+    "actors": {
+      "label": "배우",
+      "glow": "노란색"
+    },
+    "camera": {
+      "label": "촬영감독·카메라",
+      "glow": "빨간색"
+    },
+    "writers": {
+      "label": "작가·시나리오 작가",
+      "glow": "보라색"
+    },
+    "post": {
+      "label": "편집·후반 작업",
+      "glow": "주황색"
+    },
+    "hmw": {
+      "label": "메이크업·헤어·의상",
+      "glow": "분홍색"
+    },
+    "sound": {
+      "label": "사운드·오디오",
+      "glow": "흰색"
+    },
+    "art": {
+      "label": "프로덕션 디자인·미술",
+      "glow": "청록색"
+    },
+    "lighting": {
+      "label": "조명·그립",
+      "glow": "연두색"
+    }
+  },
+  "Pass": {
+    "kicker": "백스테이지 패스",
+    "also": "다른 역할: {{roles}}",
+    "noRole": "영화인",
+    "necklace": "{{color}} 목걸이",
+    "scanToConnect": "스캔해서 연결하기",
+    "qrProfile": "{{name}} 님의 프로필 QR 코드",
+    "qrEvent": "{{event}} QR 코드",
+    "backTitle": "대화를 이어 가세요",
+    "backBody": "스캔해서 {{event}}에서 만난 사람을 찾고, 연결하고, 프로젝트를 공유하세요.",
+    "tagline": "라이트. 카메라. 커뮤니티."
+  },
+  "Glow": {
+    "title": "야광 목걸이 테스트 카드",
+    "howTo": "어두운 방에서 야광 목걸이를 하나씩 해당 색 칸 옆에 대 보세요. 팔을 뻗은 거리와 방 건너편에서, 여러 사람과 함께(색을 구분하기 어려운 사람도 포함해서) 확인하세요. 서로 헷갈리는 색을 적어 두세요.",
+    "footer": "모든 패스에는 역할 이름, 코드, 목걸이 색도 함께 적혀 있어서 색만으로 역할을 구분하지 않아도 돼요."
+  },
+  "RoleColors": {
+    "title": "역할 색상",
+    "intro": "역할 그룹마다 단색 하나와 짧은 코드가 있어요. 멤버 아바타의 테두리와 백스테이지 패스에 쓰여요. 색과 함께 역할 이름과 코드가 항상 표시되므로 어두운 곳에서 색을 구분할 필요가 없어요.",
+    "off": "역할 색상이 꺼져 있어서 아바타에 아직 테두리가 없어요. 여기에서 색상을 미리 설정할 수 있어요.",
+    "openModules": "모듈 열기",
+    "liveReadOnly": "처음 설정된 색상이에요. 모든 사람에게 적용되는 변경 사항 저장은 Cloudflare로 이전하면 제공돼요. 그때까지는 미리보기에서 바꿀 수 있어요.",
+    "closeTitle": "어두운 행사장에서 헷갈리기 쉬운 색상이 있어요",
+    "closePair": "{{a}}, {{b}} 색상이 비슷해 보여요(차이 {{d}}, 12 미만이면 헷갈릴 수 있어요). 색상이나 코드를 바꾸면 도움이 돼요.",
+    "name": "이름",
+    "namePlaceholder": "그룹 이름",
+    "code": "코드",
+    "color": "색상",
+    "pickColor": "{{group}} 색상 선택",
+    "hex": "{{group}} 색상 코드",
+    "glow": "목걸이 색상",
+    "retire": "사용 중지",
+    "bringBack": "다시 사용",
+    "addGroup": "그룹 추가",
+    "rolesTitle": "역할별 소속 그룹",
+    "rolesIntro": "각 역할은 부서에 따라 그룹이 정해지고, 부서가 없으면 카테고리를 따라요. 한 역할만 따로 지정하려면 여기에서 그룹을 선택하세요.",
+    "source": {
+      "role": "{{group}}, 이 역할에 직접 지정됨",
+      "department": "{{group}}, 부서에 따름",
+      "category": "{{group}}, 카테고리에 따름",
+      "none": "{{group}}"
+    },
+    "noColorYet": "아직 색상 없음",
+    "roleGroup": "{{role}} 그룹",
+    "followGroup": "부서나 카테고리에 따르기",
+    "save": "변경 사항 저장",
+    "discard": "변경 사항 취소",
+    "reset": "처음 10개로 되돌리기",
+    "resetConfirm": "처음의 10개 그룹과 색상으로 되돌릴까요?",
+    "resetYes": "되돌리기",
+    "saved": "저장됐어요.",
+    "errColor": "{{group}}: 색상은 #2F6BFF 같은 형식으로 입력하세요.",
+    "errCode": "{{group}}: 코드는 대문자나 숫자 1~4자로 입력하세요.",
+    "errName": "새 그룹의 이름을 입력하세요.",
+    "errSameCode": "두 그룹의 코드가 같아요. 서로 다른 코드를 정해 주세요."
+  },
+  "Printer": {
+    "off": "이벤트 네트워킹이 꺼져 있어요. 여기에서 패스를 준비하고 인쇄할 수 있지만, 켤 때까지 멤버에게는 보이지 않아요.",
+    "title": "백스테이지 패스",
+    "intro": "오프라인 이벤트용 패스를 인쇄하세요. 패스마다 대표 역할이 역할 색상 띠에 표시되고 코드, 목걸이 색상, 다른 역할, 프로필로 연결되는 QR 코드가 함께 들어가요.",
+    "untitledEvent": "Indie Film Collective 이벤트",
+    "eventName": "이벤트 이름",
+    "eventNamePlaceholder": "루프톱 네트워킹 파티",
+    "when": "날짜와 시간",
+    "whenPlaceholder": "12월 4일 목요일 오후 7시",
+    "chapter": "지부(선택)",
+    "chapterPlaceholder": "뉴욕시",
+    "prefix": "패스 번호 앞부분",
+    "link": "패스 뒷면에 넣을 이벤트 링크(선택)",
+    "linkPlaceholder": "https://",
+    "peopleTitle": "패스를 받을 사람",
+    "source": {
+      "members": "멤버",
+      "sheet": "스프레드시트"
+    },
+    "search": "멤버 찾기",
+    "selectShown": "표시된 멤버 모두 선택",
+    "clear": "지우기",
+    "picked_other": "멤버 {{count}}명 선택됨",
+    "sheetHelp": "첫 행에 열 이름이 있는 CSV 파일이에요: 이름, 대표 역할, 두 번째 역할, 세 번째 역할, 지부, 프로필 링크(이름만 필수). 열 이름은 샘플 파일을 그대로 쓰세요. 역할은 커뮤니티 목록과 맞춰 보고, 일치하지 않는 역할은 회색으로 인쇄돼요.",
+    "chooseFile": "CSV 파일 선택",
+    "sample": "샘플 다운로드",
+    "loaded_other": "{{name}}: {{count}}명",
+    "unmatched": "역할 목록에 없어 회색으로 인쇄됨: {{roles}}",
+    "optionsTitle": "패스와 용지",
+    "size": "패스 크기",
+    "sizes": {
+      "s43": "4 × 3인치, 가로",
+      "s34": "3 × 4인치, 세로",
+      "s46": "4 × 6인치, 세로"
+    },
+    "paper": "용지",
+    "letter": "레터",
+    "a4": "A4",
+    "order": "순서",
+    "byColor": "색상순, 이름순",
+    "byName": "이름순",
+    "sides": "인쇄 면",
+    "frontAndBack": "앞면과 뒷면",
+    "frontOnly": "앞면만",
+    "inkSaver": "잉크 절약(흰 배경)",
+    "showMore": "다른 역할 표시",
+    "showChapter": "지부 표시",
+    "showNumber": "패스 번호 표시",
+    "previewTitle": "미리보기",
+    "glowCard": "야광 테스트 카드 인쇄",
+    "print_other": "패스 {{count}}장 인쇄",
+    "printHelp": "한 장에 {{perSheet}}개씩 실제 크기로 재단선과 함께 인쇄돼요(배율은 100%로 설정하세요). PDF로 받으려면 인쇄 창에서 “PDF로 저장”을 선택하세요. 뒷면까지 인쇄하려면 양면 인쇄에서 “{{flip}}”를 선택하세요.",
+    "flipLong": "긴 쪽으로 넘기기",
+    "flipShort": "짧은 쪽으로 넘기기",
+    "empty": "멤버를 선택하거나 스프레드시트를 불러오면 패스가 표시돼요.",
+    "showing": "{{count}}장 중 {{shown}}장 표시 중. 인쇄할 때는 모두 나와요.",
+    "phaseNote": "지금은 앞면의 QR 코드로 멤버의 프로필이 열려요. 이벤트 페이지, 입구 담당자의 체크인, 이벤트 네트워킹 룸은 다음 단계에 추가돼요.",
+    "sheetNote": "{{event}} · {{total}}장 중 {{n}}번째 장"
+  }
+}

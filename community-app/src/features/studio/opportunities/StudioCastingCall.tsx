@@ -76,12 +76,12 @@ export function StudioCastingCall() {
   ];
   return (
     <div className="flex flex-col gap-5">
-      <Link to="/casting" className="inline-flex items-center gap-1 text-sm text-text/85 hover:text-tungsten"><Icon name="chevron" className="size-4 rotate-180 rtl:rotate-0" />{t('Call.all')}</Link>
+      <Link to="/casting" className="inline-flex items-center gap-1 text-sm text-text/85 hover:text-tungsten"><Icon name="chevron" className="size-4 rotate-180" />{t('Call.all')}</Link>
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_21rem]">
         <article className="flex min-w-0 flex-col gap-5">
           <header className="relative isolate overflow-hidden rounded-xl border border-line">
             <div className="absolute inset-0 -z-10"><PhotoImg photo={photoOr(project?.still, fallback)} /></div>
-            <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-ink via-ink/70 to-transparent" />
+            <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r rtl:bg-gradient-to-l from-ink via-ink/70 to-transparent" />
             <div className="flex min-h-[220px] flex-col justify-end gap-3 p-6 sm:p-8">
               <div className="flex flex-wrap gap-2">
                 {call.featured && <Pill tone="goldSolid">{t('Common.spotlight')}</Pill>}

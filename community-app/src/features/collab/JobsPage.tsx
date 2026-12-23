@@ -5,7 +5,7 @@ import { COLLAB_IS_DEMO, getJob, inDepartment, JOB_DEPARTMENTS, listJobs, postin
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { canModerate, isSuperAdmin } from '@/core/permissions';
-import { Button, ButtonLink, Card, EmptyState, MockBadge, PageHeader, Pill, Skeleton } from '@/design-system';
+import { Button, ButtonLink, Card, EmptyState, MockBadge, PageHeader, Pill, Skeleton, TextArrow } from '@/design-system';
 import { inputClass } from '../admin/AdminDialog';
 import { JobForm } from './JobForm';
 import { ApplicationsPanel, ApplyDialog } from './Applications';
@@ -80,7 +80,7 @@ export function JobPage() {
   const closed = job.status !== 'open' || Boolean(job.applyBy && job.applyBy < new Date().toISOString().slice(0, 10));
   return (
     <div>
-      <Link to="/jobs" className="text-sm text-muted hover:text-tungsten">← {t('JobPage.allJobs')}</Link>
+      <Link to="/jobs" className="text-sm text-muted hover:text-tungsten"><TextArrow to="back" /> {t('JobPage.allJobs')}</Link>
       <Card className="mt-3 overflow-hidden">
         <Poster still={listingStill(job.id, t('JobCard.posterAlt', { department: L.department(job.department) }))} icon="jobs" className="h-40" />
         <div className="p-6">

@@ -1,0 +1,174 @@
+{
+  "cancel": "Hủy",
+  "aiModerator": "AI kiểm duyệt",
+  "staff": "Ban quản trị",
+  "menu": {
+    "more": "Thao tác khác với {{name}}",
+    "hibernate": "Cho ngủ đông",
+    "wake": "Đánh thức",
+    "suspend": "Đình chỉ…",
+    "lift": "Gỡ lệnh đình chỉ",
+    "delete": "Xóa thành viên…"
+  },
+  "status": {
+    "hibernated": "Đang ngủ đông",
+    "suspended": "Bị đình chỉ (mức {{level}})"
+  },
+  "hibernate": {
+    "title": "Cho {{name}} ngủ đông?",
+    "body": "Người này sẽ bị ẩn khỏi toàn bộ trang cộng đồng và bị đăng xuất. Không có gì bị xóa. Khi họ đăng nhập lại, hoặc khi bạn chọn Đánh thức, mọi thứ sẽ trở lại.",
+    "yes": "Cho ngủ đông"
+  },
+  "wake": {
+    "title": "Đánh thức {{name}}?",
+    "body": "Người này sẽ hiển thị lại trên trang cộng đồng, cùng mọi thứ họ đã tạo.",
+    "yes": "Đánh thức"
+  },
+  "lift": {
+    "title": "Gỡ lệnh đình chỉ của {{name}}?",
+    "body": "Người này có thể đăng nhập lại và hiển thị trên trang cộng đồng, cùng mọi thứ họ đã tạo.",
+    "yes": "Gỡ lệnh đình chỉ"
+  },
+  "suspend": {
+    "title": "Đình chỉ {{name}}?",
+    "body": "Chọn mức và lý do. Mọi biện pháp xử lý đều được ghi vào hồ sơ xử lý của họ, và ban quản trị được thông báo.",
+    "secondAdmin": "Thành viên này là Super Admin: phải có Super Admin thứ hai xác nhận thì biện pháp mới có hiệu lực.",
+    "level": "Mức",
+    "reason": "Lý do",
+    "note": "Ghi chú (không bắt buộc)",
+    "noteRequired": "Ghi chú (bắt buộc khi chọn Khác)",
+    "yes1": "Gửi lời nhắc",
+    "yes2": "Cảnh cáo",
+    "yes3": "Đình chỉ",
+    "yes4": "Tạm khóa ngay"
+  },
+  "levels": {
+    "1": {
+      "name": "Lời nhắc",
+      "short": "Một lời nhắc nhẹ. Không ghi là biện pháp xử lý.",
+      "long": "Một lời nhắc thân thiện về Bộ Quy tắc Tử tế. Không được ghi là biện pháp xử lý."
+    },
+    "2": {
+      "name": "Cảnh cáo chính thức",
+      "short": "Có ghi lại. Họ vẫn hiển thị.",
+      "long": "Một cảnh cáo chính thức, được ghi vào hồ sơ xử lý của thành viên. Họ vẫn hiển thị và vẫn đăng nhập được."
+    },
+    "3": {
+      "name": "Đình chỉ có thời hạn",
+      "short": "7 ngày, 30 ngày nếu tái phạm.",
+      "long": "Bị ẩn khỏi cộng đồng và không thể đăng nhập trong {{first}} ngày, {{repeat}} ngày nếu tái phạm. Lệnh tự hết hiệu lực."
+    },
+    "4": {
+      "name": "Tạm khóa ngay",
+      "short": "Đang chờ xem xét.",
+      "long": "Bị ẩn ngay lập tức và không thể đăng nhập trong lúc người thật xem xét. Dành cho đe dọa, hành vi tình dục sai trái, gây áp lực làm việc không an toàn và phát ngôn thù ghét."
+    },
+    "5": {
+      "name": "Loại khỏi cộng đồng",
+      "short": "Xóa.",
+      "long": "Tài khoản và mọi thứ tài khoản đã tạo đều bị xóa. Credit trong dự án của người khác chỉ giữ lại tên. Việc này không thể hoàn tác."
+    }
+  },
+  "reasons": {
+    "kindness_code": "Vi phạm Bộ Quy tắc Tử tế",
+    "under_review": "Đang xem xét",
+    "threats": "Đe dọa",
+    "sexual_misconduct": "Hành vi tình dục sai trái",
+    "unsafe_work_pressure": "Gây áp lực làm việc không an toàn",
+    "hate_speech": "Phát ngôn thù ghét",
+    "other": "Khác"
+  },
+  "delete": {
+    "title": "Xóa {{name}}?",
+    "body": "Việc này là vĩnh viễn và không thể hoàn tác.",
+    "goes": "Hồ sơ, bài đăng, bình luận, tin nhắn đã gửi, cảm xúc, lượt theo dõi, tệp tải lên và các bài gửi Rough Cuts của họ sẽ bị xóa, cùng thẻ đăng ký và ảnh.",
+    "credits": "Credit trong dự án của người khác chỉ giữ lại tên của họ, dưới dạng văn bản thường.",
+    "kept": "Chỉ giữ lại một dòng nhật ký kiểm tra gồm mã định danh và số lượng.",
+    "next": "Tiếp tục",
+    "confirmTitle": "Nhập để xác nhận",
+    "typeIt": "Nhập {{name}} hoặc DELETE để xóa thành viên này.",
+    "typeLabel": "Tên hoặc DELETE",
+    "yes": "Xóa vĩnh viễn"
+  },
+  "done": {
+    "hibernated": "{{name}} đang ngủ đông.",
+    "woken": "{{name}} đã trở lại.",
+    "lifted": "Đã gỡ lệnh đình chỉ của {{name}}.",
+    "deleted": "Đã xóa {{name}}.",
+    "pendingConfirm": "Đang chờ Super Admin thứ hai xác nhận.",
+    "level1": "Đã gửi lời nhắc đến {{name}}.",
+    "level2": "Đã cảnh cáo {{name}}.",
+    "level3": "{{name}} đang bị đình chỉ.",
+    "level4": "{{name}} đang bị tạm khóa để chờ xem xét."
+  },
+  "guidelines": {
+    "levelN": "Mức {{n}}"
+  },
+  "staffGuide": {
+    "title": "Hướng dẫn kiểm duyệt cho ban quản trị",
+    "intro": "Cách quyết định và xem xét các biện pháp xử lý. Mọi biện pháp xử lý đều cần có lý do được ghi lại và được lưu vào hồ sơ xử lý của thành viên. Thành viên đọc bản viết bằng ngôn ngữ dễ hiểu trên trang Tiêu chuẩn cộng đồng.",
+    "aiDecidesTitle": "AI kiểm duyệt quyết định như thế nào",
+    "aiDecides": "AI kiểm duyệt hoạt động liên tục, tự mình đưa ra lời nhắc hoặc cảnh cáo chính thức, và tạm khóa ngay {{days}} ngày đối với đe dọa, hành vi tình dục sai trái, gây áp lực làm việc không an toàn hoặc phát ngôn thù ghét. Với mọi biện pháp nặng hơn (đình chỉ có thời hạn, đình chỉ 30 ngày, tạm khóa lâu hơn hoặc loại khỏi cộng đồng), và mọi biện pháp xử lý đối với người trong ban quản trị, AI chỉ đề xuất. Mọi hành động của AI đều được ghi lại với người thực hiện là “AI kiểm duyệt” kèm lý do.",
+    "confirmTitle": "Khi nào cần người thật xác nhận",
+    "confirm": "Các đề xuất của AI chờ ở bên dưới cho đến khi một Super Admin xác nhận hoặc từ chối. Việc đình chỉ một Super Admin phải chờ Super Admin thứ hai. Để loại một thành viên, luôn phải nhập tên thành viên đó, hoặc DELETE, để xác nhận.",
+    "appealsReviewTitle": "Cách xem xét kháng nghị",
+    "appealsReview": "Thành viên có thể kháng nghị trong vòng {{appeal}} ngày. Người quyết định không được là người đã áp dụng biện pháp xử lý; biện pháp do AI áp dụng luôn được chuyển cho người thật. Hãy đọc lý do, lời nhắn của thành viên và hồ sơ xử lý của họ, rồi giữ nguyên hoặc hủy bỏ quyết định. Khi quyết định bị hủy bỏ, lệnh đình chỉ được gỡ ngay.",
+    "noticesTitle": "Thông báo cho ban quản trị",
+    "notices": "Mọi người trong ban quản trị (tất cả người kiểm duyệt, quản trị viên và Super Admin đang hoạt động) đều được báo trong ứng dụng về từng biện pháp xử lý, mỗi biện pháp một lần, bất kể ai áp dụng. Thành viên chỉ nhận email khi chủ sở hữu đã duyệt nội dung.",
+    "emailsTitle": "Email cho thành viên",
+    "emails": "Các email về ngủ đông, đình chỉ và loại khỏi cộng đồng là bản nháp cho đến khi chủ sở hữu duyệt. Bản thử chỉ gửi đến bạn.",
+    "publicPage": "Mở trang Tiêu chuẩn cộng đồng công khai"
+  },
+  "emails": {
+    "title": "Email cho thành viên",
+    "member_hibernated": "Ngủ đông",
+    "member_suspended": "Bị đình chỉ hoặc tạm khóa",
+    "member_deleted": "Bị loại khỏi cộng đồng",
+    "approved": "đã duyệt",
+    "draft": "bản nháp, chưa gửi",
+    "test": "Gửi bản thử cho tôi"
+  },
+  "queue": {
+    "title": "Đang chờ người thật",
+    "none": "Không có đơn nào đang chờ.",
+    "proposed": "{{by}} đề xuất {{level}} đối với {{name}} ({{reason}}).",
+    "pending": "{{level}} đối với {{name}} ({{reason}}) đang chờ Super Admin thứ hai.",
+    "confirm": "Xác nhận",
+    "reject": "Từ chối"
+  },
+  "appeals": {
+    "title": "Kháng nghị đang mở",
+    "none": "Không có kháng nghị nào đang mở.",
+    "row": "{{name}} đã kháng nghị: {{level}}.",
+    "uphold": "Giữ nguyên",
+    "overturn": "Hủy bỏ quyết định"
+  },
+  "notice": {
+    "title": "Tài khoản của bạn đang bị đình chỉ",
+    "reason": "Lý do: {{reason}}.",
+    "until": "Lệnh đình chỉ kết thúc vào {{date}}.",
+    "review": "Tài khoản đang bị tạm khóa trong lúc một người trong ban quản trị xem xét.",
+    "appeal": "Bạn có thể kháng nghị trong vòng {{days}} ngày. Một người không tham gia đưa ra quyết định này sẽ xem xét.",
+    "support": "Liên hệ bộ phận hỗ trợ"
+  },
+  "standards": {
+    "eyebrow": "Collective",
+    "title": "Tiêu chuẩn cộng đồng",
+    "intro": "Điều gì xảy ra khi có người vi phạm Bộ Quy tắc Tử tế, nói một cách dễ hiểu. Chúng tôi bắt đầu nhẹ nhàng và chỉ đi xa hơn khi buộc phải làm vậy.",
+    "levelsTitle": "Năm mức xử lý",
+    "seriousTitle": "Trường hợp nghiêm trọng",
+    "serious": "Đe dọa, hành vi tình dục sai trái, gây áp lực làm việc không an toàn và phát ngôn thù ghét có thể dẫn thẳng đến việc tạm khóa ngay trong lúc người thật xem xét sự việc.",
+    "aiTitle": "AI kiểm duyệt",
+    "ai": "AI kiểm duyệt theo dõi cộng đồng suốt ngày đêm. Tự mình, AI chỉ có thể gửi lời nhắc, đưa ra cảnh cáo chính thức, hoặc tạm khóa tài khoản tối đa {{days}} ngày trong trường hợp nghiêm trọng. Mọi biện pháp nặng hơn luôn do người thật quyết định, và ban quản trị luôn được thông báo.",
+    "appealsTitle": "Kháng nghị",
+    "appeals": "Bạn có thể kháng nghị bất kỳ biện pháp xử lý nào trong vòng {{days}} ngày. Một người trong ban quản trị sẽ xem xét, và đó sẽ không phải là người đã đưa ra quyết định.",
+    "readCode": "Đọc Bộ Quy tắc Tử tế"
+  },
+  "appealPage": {
+    "title": "Kháng nghị lệnh đình chỉ",
+    "intro": "Hãy cho chúng tôi biết vì sao bạn cho rằng quyết định này là nhầm lẫn. Bạn có thể kháng nghị trong vòng {{days}} ngày, và một người không đưa ra quyết định này sẽ xem xét.",
+    "why": "Nội dung kháng nghị",
+    "send": "Gửi kháng nghị",
+    "sent": "Cảm ơn bạn. Kháng nghị của bạn đã được gửi, và một người trong ban quản trị sẽ xem xét."
+  }
+}

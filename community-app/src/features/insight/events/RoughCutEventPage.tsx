@@ -11,7 +11,7 @@ import { useViewer } from '@/core/auth/useViewer';
 import { isSuperAdmin } from '@/core/permissions';
 import { useT } from '@/core/i18n';
 import { decideEntry, getEvent, orderLineup, withdrawEntry, type EntryDecision, type EventEntry, type RoughCutEventDetail } from '@/core/roughCutEvents';
-import { Button, ButtonLink, EmptyState, PageHeader, Skeleton, Still } from '@/design-system';
+import { Button, ButtonLink, EmptyState, PageHeader, Skeleton, Still, TextArrow } from '@/design-system';
 import { Errors, inputClass } from '../../admin/AdminDialog';
 import { useAdminMutation } from '../../admin/useAdminMutation';
 import { MemberChip } from '../../collab/shared';
@@ -127,7 +127,7 @@ export function RoughCutEventPage() {
   };
   return (
     <div>
-      <p className="mb-3"><Link to="/rough-cuts" className="text-sm text-muted hover:text-tungsten">← {t('RoughCutEventPage.back')}</Link></p>
+      <p className="mb-3"><Link to="/rough-cuts" className="text-sm text-muted hover:text-tungsten"><TextArrow to="back" /> {t('RoughCutEventPage.back')}</Link></p>
       {e.cover && <Still still={{ ...eventCoverStill(e), alt: t('RoughCutEventPage.coverAlt', { title: e.title }) }} className="mb-6 aspect-[21/9] w-full rounded-[var(--radius-card)]" />}
       <PageHeader eyebrow={t('RoughCutEventPage.eyebrow')} title={e.title}
         actions={<div className="flex flex-wrap items-center gap-2"><EventStatusPill event={e} />{admin && <Button type="button" variant="secondary" onClick={() => setEditing(true)}>{t('RoughCutEventPage.edit')}</Button>}</div>}>

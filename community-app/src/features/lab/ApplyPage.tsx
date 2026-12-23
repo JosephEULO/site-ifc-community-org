@@ -73,7 +73,7 @@ function Answers({ app }: { app: LabApplication }) {
   return (
     <details className="group border-t border-line pt-4">
       <summary className="label-caps cursor-pointer list-none text-muted hover:text-tungsten">
-        <span className="inline-flex items-center gap-2">{t('Answers.title')} <Icon name="chevron" className="size-3 transition group-open:rotate-90" /></span>
+        <span className="inline-flex items-center gap-2">{t('Answers.title')} <Icon name="chevron" className="size-3 transition group-open:rotate-90 rtl:group-open:-rotate-90" /></span>
       </summary>
       <AnswerList answers={app.answers} />
     </details>

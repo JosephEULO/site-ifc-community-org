@@ -4,9 +4,9 @@
 import { test, before, after } from 'node:test';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import { startWorker } from './helpers.mjs';
+import { splitSql, startWorker } from './helpers.mjs';
 import { sha256Hex } from '../src/actor.js';
-import { placeInArea, takesPartIn, isChapterSubdomain, foldText } from '../src/modules/chapters.js';
+import { CHAPTER_LANGUAGES, placeInArea, takesPartIn, isChapterSubdomain, foldText } from '../src/modules/chapters.js';
 
 let w;
 let n = 0;
@@ -152,7 +152,7 @@ test('Super Admin edits: settings, pages, places, order and new chapters, each l
   const paris = (await get(admin, '/chapters/slug/paris')).body;
   assert.deepEqual(errors(await post(brooklyn, `/chapters/${PARIS}/edit`, draftOf(paris, { description: 'Mine' }))), ['Only the Super Admin and this chapter’s coordinators can change it.']);
   assert.equal((await post(brooklyn, '/chapters', draftOf(paris, { slug: 'rome', name: 'Rome' }))).status, 403);
-  const bad = await post(admin, '/chapters', draftOf(paris, { slug: 'www', name: 'x', timeZone: 'Mars/Base', language: 'de' }));
+  const bad = await post(admin, '/chapters', draftOf(paris, { slug: 'www', name: 'x', timeZone: 'Mars/Base', language: 'nl' }));
   assert.deepEqual(errors(bad), ['A chapter name is 2 to 80 characters.', 'The subdomain is 1 to 32 lowercase letters, numbers or dashes (not at the start or end), and not one the Collective keeps, like www or api.',
     'Pick a time zone from the list.', 'Pick one of the site’s languages.']);
   assert.deepEqual(errors(await post(admin, '/chapters', draftOf(paris, { name: 'Paris Two' }))), ['Another chapter already uses that address.']);
@@ -203,6 +203,57 @@ test('Super Admin edits: settings, pages, places, order and new chapters, each l
   assert.equal(restored.is_open, true);
   assert.deepEqual(restored.member_ids, [brooklyn.id]);
   assert.equal((await audits('Restored the Rome chapter')).length, 1);
+});
+
+test('a chapter’s site can open in any of the fifteen languages; the newer ones are kept in newer_language (LANG-015, migration 0082)', async () => {
+  const row = () => w.db.prepare('select language, newer_language from chapters where id = ?1').bind(PARIS).first();
+  const paris = async () => (await get(admin, '/chapters/slug/paris')).body;
+  const start = await paris();
+  assert.equal(start.language, 'fr');
+  for (const language of CHAPTER_LANGUAGES) {
+    assert.equal((await post(admin, `/chapters/${PARIS}/edit`, draftOf(await paris(), { language }))).body, true, language);
+    assert.equal((await paris()).language, language);
+    assert.deepEqual(await row(), ['en', 'es', 'fr', 'pt'].includes(language) ? { language, newer_language: null } : { language: 'en', newer_language: language });
+  }
+  assert.equal(CHAPTER_LANGUAGES.length, 15);
+  assert.equal(JSON.parse((await audits('Edited the Paris chapter')).at(-1).detail).changed, 'Changed language to th');
+  // Saving something else leaves it, and going back to one of the first four clears it.
+  await post(admin, `/chapters/${PARIS}/edit`, draftOf(await paris(), { area: 'Paris' }));
+  assert.deepEqual(await row(), { language: 'en', newer_language: 'th' });
+  assert.equal((await get(admin, '/chapters')).body.find((c) => c.slug === 'paris').language, 'th');
+  await post(admin, `/chapters/${PARIS}/edit`, draftOf(await paris(), { language: 'fr', area: start.area }));
+  assert.deepEqual(await row(), { language: 'fr', newer_language: null });
+  const hanoi = await post(admin, '/chapters', draftOf(start, { slug: 'hanoi', name: 'Hanoi', area: 'Hanoi, Vietnam', timeZone: 'Asia/Bangkok', language: 'vi' }));
+  assert.equal(typeof hanoi.body, 'string');
+  assert.equal((await get(admin, '/chapters/slug/hanoi')).body.language, 'vi');
+  await w.db.prepare('delete from chapters where id = ?1').bind(hanoi.body).run();
+  // The table refuses a code the site doesn't have.
+  await assert.rejects(() => w.db.prepare("update chapters set newer_language = 'nl' where id = ?1").bind(PARIS).run(), /CHECK/);
+});
+
+test('before migration 0082 runs, everything but choosing a newer language works as it did', async () => {
+  await w.db.prepare('alter table chapters drop column newer_language').run();
+  try {
+    const paris = (await get(admin, '/chapters/slug/paris')).body;
+    assert.equal(paris.language, 'fr');
+    assert.equal((await post(admin, `/chapters/${PARIS}/edit`, draftOf(paris, { language: 'es', area: 'Paris' }))).body, true);
+    assert.equal((await get(admin, '/chapters/slug/paris')).body.language, 'es');
+    const notYet = ['A chapter’s site can’t open in that language yet: its database update hasn’t run. Pick English, Spanish, French or Portuguese for now.'];
+    const refused = await post(admin, `/chapters/${PARIS}/edit`, draftOf(paris, { language: 'th', area: 'Somewhere else' }));
+    assert.equal(refused.status, 400);
+    assert.deepEqual(errors(refused), notYet);
+    assert.deepEqual(errors(await post(admin, '/chapters', draftOf(paris, { slug: 'hanoi', name: 'Hanoi', language: 'vi' }))), notYet);
+    assert.equal((await get(admin, '/chapters/slug/hanoi')).body, null, 'nothing half made');
+    assert.equal((await get(admin, '/chapters/slug/paris')).body.area, 'Paris', 'nothing half saved');
+    const lisbon = await post(admin, '/chapters', draftOf(paris, { slug: 'lisbon', name: 'Lisbon', timeZone: 'Europe/Lisbon', language: 'pt' }));
+    assert.equal((await get(admin, '/chapters/slug/lisbon')).body.language, 'pt');
+    await w.db.prepare('delete from chapters where id = ?1').bind(lisbon.body).run();
+    assert.equal((await post(admin, `/chapters/${PARIS}/edit`, draftOf(paris))).body, true);
+  } finally {
+    // The migration itself, on a table that already has its chapters.
+    for (const s of splitSql(readFileSync(new URL('../migrations/0082_chapter_languages.sql', import.meta.url), 'utf8'))) await w.db.prepare(s).run();
+  }
+  assert.equal((await get(admin, '/chapters/slug/paris')).body.language, 'fr');
 });
 
 test('coordinators: picked by the Super Admin, they moderate the Space, edit the description only, invite and take invites back (logged); holds are the Super Admin’s', async () => {

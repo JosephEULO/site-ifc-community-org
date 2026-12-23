@@ -25,7 +25,7 @@ export function TranslatedText({ kind, id, field, text, lang, as: Tag = 'p', cla
   const tr = useMemberText(kind, id, field, text, lang);
   return (
     <>
-      <Tag className={className} lang={tr.translated && !tr.showingOriginal ? undefined : tr.from ?? undefined}>{tr.text}</Tag>
+      <Tag dir="auto" className={className} lang={tr.translated && !tr.showingOriginal ? undefined : tr.from ?? undefined}>{tr.text}</Tag>
       <TranslationBar tr={tr} className={barClassName} />
     </>
   );

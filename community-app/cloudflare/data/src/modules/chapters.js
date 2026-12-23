@@ -27,7 +27,9 @@ const isId = (s) => typeof s === 'string' && /^[0-9a-f-]{36}$/i.test(s);
 const parse = (s) => { if (s == null) return null; try { return JSON.parse(s); } catch { return null; } };
 
 export const CHAPTER_LIMITS = Object.freeze({ name: 80, area: 80, description: 1000, slug: 32 });
-export const CHAPTER_LANGUAGES = Object.freeze(['en', 'es', 'fr', 'pt']);
+/** The languages chapters.language may hold (its check in migration 0029), and the ones chapters.newer_language holds (0082). */
+const FIRST_LANGUAGES = Object.freeze(['en', 'es', 'fr', 'pt']);
+export const CHAPTER_LANGUAGES = Object.freeze([...FIRST_LANGUAGES, 'zh', 'ja', 'ko', 'hi', 'it', 'de', 'tl', 'ar', 'ru', 'vi', 'th']);
 /** Subdomains the Collective keeps for itself (the table's check refuses them too). */
 export const RESERVED_SUBDOMAINS = Object.freeze([
   'www', 'api', 'api-dev', 'api-staging', 'app', 'admin', 'community', 'staging', 'dev', 'mail', 'email', 'smtp', 'festival',
@@ -44,7 +46,20 @@ const OFF = 'Chapters are switched off right now.';
 const NOT_HERE = 'That chapter isn’t here.';
 const EDITORS_ONLY = 'Only the Super Admin and this chapter’s coordinators can change it.';
 const ADMIN_FIELDS = 'Only the Super Admin can change a chapter’s name, subdomain, area, Space, order or settings.';
+const LANGUAGE_NOT_YET = 'A chapter’s site can’t open in that language yet: its database update hasn’t run. Pick English, Spanish, French or Portuguese for now.';
 const AREA_ONLY = 'This chapter is for filmmakers in its area. Its coordinators can invite you.';
+
+/** A chapter row's language: the newer one when it has one (before migration 0082 the row has no such column). */
+const languageOf = (row) => row.newer_language ?? row.language;
+
+/** What saving a chapter's language takes: the value for chapters.language, and the statement for newer_language if any. */
+async function languageWrite(env, id, language, before = null) {
+  const newer = FIRST_LANGUAGES.includes(language) ? null : language;
+  // One of the first four on a chapter that has no newer one: newer_language isn't touched, so it needn't be there.
+  if (!newer && !before?.newer_language) return { first: language, more: [] };
+  if (newer && !(await env.DB.prepare("select 1 from pragma_table_info('chapters') where name = 'newer_language'").first())) refuse(LANGUAGE_NOT_YET);
+  return { first: newer ? 'en' : language, more: [env.DB.prepare('update chapters set newer_language = ?2 where id = ?1').bind(id, newer)] };
+}
 
 // The rules, as plain functions (copied from src/core/chapters/types.ts) ----------------------------------------------
 
@@ -162,7 +177,7 @@ async function shape(env, v, rows, { withMembers = false } = {}) {
     });
     return {
       id: r.id, slug: r.slug, name: r.name, area: r.area, description: r.description, cover: parse(r.cover), picture: parse(r.picture), space_id: r.space_id, position: r.position,
-      time_zone: r.time_zone, language: r.language, archived_at: r.archived_at, is_open: !r.archived_at && r.is_open === 1, guest_preview: !r.archived_at && r.guest_preview === 1,
+      time_zone: r.time_zone, language: languageOf(r), archived_at: r.archived_at, is_open: !r.archived_at && r.is_open === 1, guest_preview: !r.archived_at && r.guest_preview === 1,
       modules: Object.fromEntries(modules.filter((m) => m.chapter_id === r.id && CHAPTER_MODULE_IDS.includes(m.module_id)).map((m) => [m.module_id, m.enabled === 1])),
       areas: myAreas.map((a) => ({ id: a.id, country_code: a.country_code, region: a.region, city: a.city })),
       coordinator_ids: coordinatorIds, member_count: memberIds.length,
@@ -216,7 +231,7 @@ async function chaptersOf(env, actor, params) {
 export async function loadChapter(env, id) {
   const c = isId(id) ? await env.DB.prepare('select * from chapters where id = ?1').bind(id).first() : null;
   if (!c) refuse(NOT_HERE);
-  return c;
+  return { ...c, language: languageOf(c) };
 }
 
 /** A member joins an open chapter they take part in, for themselves, while the switch is on. */
@@ -398,10 +413,12 @@ async function createChapter(env, actor, request) {
   const id = crypto.randomUUID();
   const now = nowIso();
   const position = ((await env.DB.prepare('select max(position) as p from chapters').first())?.p ?? 0) + 1;
+  const language = await languageWrite(env, id, draft.language);
   await env.DB.batch([
     env.DB.prepare(`insert into chapters (id, slug, name, area, description, space_id, position, time_zone, language, is_open, guest_preview, created_at, updated_at, updated_by)
       values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?12, ?13)`)
-      .bind(id, draft.slug, draft.name, draft.area, draft.description, draft.space_id, position, draft.time_zone, draft.language, draft.is_open, draft.guest_preview, now, v.id),
+      .bind(id, draft.slug, draft.name, draft.area, draft.description, draft.space_id, position, draft.time_zone, language.first, draft.is_open, draft.guest_preview, now, v.id),
+    ...language.more,
     auditStatement(env, v.id, 'site', `Added the ${draft.name} chapter`, { kind: 'chapter', target: id }),
   ]);
   // Its own Room, unless the Super Admin picked an existing one (chapter_rooms on).
@@ -436,10 +453,12 @@ async function editChapter(env, actor, params, request) {
   if (draft.guest_preview !== c.guest_preview) changes.push(draft.guest_preview ? 'guest preview on' : 'guest preview off');
   if (draft.description !== c.description) changes.push('description');
   if (!changes.length) return json(true);
+  const language = await languageWrite(env, c.id, draft.language, c);
   const out = [
     env.DB.prepare(`update chapters set slug = ?2, name = ?3, area = ?4, description = ?5, space_id = ?6, time_zone = ?7, language = ?8, is_open = ?9,
       guest_preview = ?10, updated_at = ?11, updated_by = ?12 where id = ?1`)
-      .bind(c.id, draft.slug, draft.name, draft.area, draft.description, draft.space_id, draft.time_zone, draft.language, draft.is_open, draft.guest_preview, nowIso(), v.id),
+      .bind(c.id, draft.slug, draft.name, draft.area, draft.description, draft.space_id, draft.time_zone, language.first, draft.is_open, draft.guest_preview, nowIso(), v.id),
+    ...language.more,
   ];
   if (draft.space_id !== c.space_id) {
     const { results: coords } = await env.DB.prepare('select * from chapter_coordinators where chapter_id = ?1').bind(c.id).all();

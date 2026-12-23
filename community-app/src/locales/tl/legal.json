@@ -1,0 +1,31 @@
+{
+  "names": {
+    "terms": "Mga Tuntunin ng Serbisyo",
+    "privacy": "Patakaran sa Privacy",
+    "deletion": "Pag-deactivate at Pag-delete ng Account"
+  },
+  "Footer": {
+    "label": "Mga patakaran"
+  },
+  "LegalPage": {
+    "eyebrow": "Mga patakaran ng Indie Film Collective",
+    "draftNote": "Hindi pa naka-publish. Ikaw lang ang makakakita ng page na ito hangga’t hindi mo ino-on ang Mga legal na patakaran sa Admin, Mga Module.",
+    "draftTextNote": "Working draft para sa legal na pagsusuri. Hindi pa pinal ang pananalitang ito at kailangang suriin ng abogado bago i-publish.",
+    "notYetTitle": "Hindi pa available ang page na ito",
+    "notYetBody": "Malapit nang i-post dito ang mga patakaran ng Collective.",
+    "backHome": "Bumalik sa Home",
+    "deleteAside": "I-delete ang account mo",
+    "deleteCta": "I-delete ang account mo sa Settings",
+    "deleteSignedOut": "Para i-delete ang account mo, mag-sign in at buksan ang Settings, Ang data mo.",
+    "signIn": "Mag-sign in",
+    "otherPolicies": "Iba pang patakaran"
+  },
+  "Consent": {
+    "label": "Sumasang-ayon ako sa <terms>Mga Tuntunin ng Serbisyo</terms> at nabasa ko ang <privacy>Patakaran sa Privacy</privacy>.",
+    "newTab": "(magbubukas ang mga patakaran sa bagong tab)",
+    "required": "Lagyan ng tsek ang kahon para tanggapin ang Mga Tuntunin ng Serbisyo bago ka magpatuloy."
+  },
+  "Settings": {
+    "policyHint": "kung ano ang inaalis at ano ang nananatili kapag na-delete ang account mo"
+  }
+}

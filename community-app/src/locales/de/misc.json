@@ -1,0 +1,59 @@
+{
+  "NotFound": {
+    "title": "Diese Szene wurde rausgeschnitten",
+    "back": "Zurück zum Feed",
+    "body": "Wir konnten die gesuchte Seite nicht finden."
+  },
+  "ComingSoon": {
+    "eyebrow": "Kommt in Phase 2",
+    "badge": "Noch nicht gebaut",
+    "body": "Diese Seite ist ein Platzhalter in der Navigation, damit sich das vollständige Community-Layout jetzt schon testen lässt."
+  },
+  "RouteError": {
+    "title": "Auf dieser Seite ist etwas schiefgelaufen",
+    "body": "Es lag nicht an dir, und es ist nichts verloren gegangen. Versuch es mit der Seite noch mal oder geh zurück zur Startseite.",
+    "home": "Zur Startseite"
+  },
+  "ModuleGate": {
+    "loading": "Wird geladen: {{label}}",
+    "off": "{{label}}: ausgeschaltet",
+    "manage": "Module verwalten",
+    "backHome": "Zurück zur Startseite",
+    "offAdmin": "Du hast diesen Teil der Community ausgeschaltet. Die Inhalte bleiben erhalten und sind wieder da, sobald du ihn einschaltest.",
+    "offMember": "Dieser Teil der Community macht gerade Pause. Schau bald wieder vorbei.",
+    "adminsOnly": "{{label}}: gerade nur für Admins",
+    "checkBack": "Schau bald wieder vorbei.",
+    "lookAdminsOnly": "Du kannst dich umsehen. {{label}}: gerade nur für Admins.",
+    "higherTier": "eine höhere Mitgliedsstufe",
+    "upgrade": "Upgrade",
+    "join": "Dem Collective beitreten",
+    "partOf": "{{label}}: Dafür brauchst du {{tier}}",
+    "unlocks": "{{tier}} ({{price}}) schaltet das frei, zusammen mit allem aus den Stufen darunter.",
+    "higherUnlocks": "Eine höhere Mitgliedsstufe schaltet das frei.",
+    "lookNeedsTier": "Du kannst dich umsehen. Zum Mitmachen ({{label}}) brauchst du {{tier}}.",
+    "names": {
+      "members": "Mitgliederverzeichnis",
+      "events": "Events",
+      "projects": "Projekte",
+      "casting": "Casting-Aufrufe",
+      "jobs": "Jobbörse",
+      "screening": "Vorführraum",
+      "rough_cuts": "Rough Cuts",
+      "talent": "Cast & Crew",
+      "resources": "Ressourcen-Bibliothek",
+      "connections": "Kontakte",
+      "discovery": "Entdecken",
+      "messages": "Nachrichten",
+      "live": "Live",
+      "legal_policies": "Rechtliche Richtlinien",
+      "report_bug": "Fehler melden",
+      "feature_suggestions": "Funktion vorschlagen",
+      "beta_builder_scorecard": "Beta-Builder-Punkte",
+      "guided_tour": "Geführte Tour",
+      "link_hints": "Linkbeschreibungen",
+      "account_hibernation": "Ruhezustand für Konten",
+      "member_actions": "Maßnahmen bei Mitgliedern",
+      "audition_tracker": "Meine Castings"
+    }
+  }
+}

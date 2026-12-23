@@ -1,0 +1,141 @@
+{
+  "names": {
+    "conduct": "Codice della Gentilezza del Collective",
+    "cardTitleTop": "Collective",
+    "cardTitleBottom": "Codice della Gentilezza"
+  },
+  "Gate": {
+    "checking": "Controllo dei tuoi passaggi di benvenuto"
+  },
+  "Agree": {
+    "heading": "Ti diamo il benvenuto nella community. Prima di iniziare.",
+    "intro": "Ecco come ci prendiamo cura gli uni degli altri, sul set e online. Leggi, poi spunta la casella e accetta.",
+    "updatedHeading": "Abbiamo aggiornato il Codice della Gentilezza.",
+    "updatedIntro": "Questa è la versione {{version}}. Ora spiega il Moderatore IA, i cinque livelli, i ricorsi, l’ibernazione e cosa comporta l’eliminazione. Leggila, poi spunta la casella e accetta per continuare a usare la community.",
+    "note": "Per iscriversi è obbligatorio accettare il Codice della Gentilezza. Se non fa per te, va bene così, e ti auguriamo ogni successo con il tuo lavoro.",
+    "checkbox": "Ho letto il Codice della Gentilezza del Collective e mi impegno a rispettarlo.",
+    "tickFirst": "Spunta la casella per accettare il Codice della Gentilezza.",
+    "agree": "Accetto",
+    "saving": "Salvataggio…",
+    "versionNote": "Il Codice della Gentilezza, versione {{version}}. Se cambia, ti chiederemo di accettare la nuova versione."
+  },
+  "Card": {
+    "eyebrow": "Come ci prendiamo cura gli uni degli altri",
+    "subtitle": "Il Codice di condotta dell’Indie Film Collective",
+    "where": "Vale ovunque ci incontriamo come community: online, nei messaggi, agli eventi e sul set.",
+    "valuesTitle": "I nostri valori",
+    "values": {
+      "kindness": {
+        "name": "Gentilezza",
+        "text": "Qui ognuno è prima di tutto una persona, e solo dopo un nome nei titoli."
+      },
+      "collaboration": {
+        "name": "Collaborazione",
+        "text": "Valorizziamo il lavoro degli altri, perché il tuo successo è il nostro successo."
+      },
+      "fairness": {
+        "name": "Correttezza",
+        "text": "Accordi chiari, crediti onesti, e ognuno viene pagato quanto promesso."
+      },
+      "honesty": {
+        "name": "Onestà emotiva",
+        "text": "Il lavoro creativo è personale, quindi diamo feedback con cura e li riceviamo con grazia."
+      }
+    },
+    "doTitle": "Cosa facciamo",
+    "dontTitle": "Cosa non facciamo",
+    "do": {
+      "kindness": "Iniziare e chiudere ogni interazione con gentilezza.",
+      "respect": "Rispettare ogni membro, qualunque sia la sua esperienza o provenienza.",
+      "feedback": "Dare feedback onesti e gentili sul lavoro, non sulla persona.",
+      "credit": "Dare credito alle persone, sempre.",
+      "writing": "Mettere per iscritto compenso, crediti e uso del girato prima delle riprese.",
+      "safety": "Mantenere i set sicuri, e presentarci quando diciamo che ci saremo."
+    },
+    "dont": {
+      "rudeness": "Trattare qualcuno con maleducazione o disprezzo.",
+      "harass": "Molestare, fare bullismo, minacciare o discriminare.",
+      "share": "Condividere il lavoro o le informazioni private di qualcuno senza permesso.",
+      "promise": "Promettere compensi o crediti che non daremo.",
+      "scams": "Pubblicare truffe, account falsi o annunci che chiedono ai membri di pagare.",
+      "pressure": "Spingere qualcuno a un lavoro intimo o pericoloso."
+    },
+    "calloutLead": "Ogni membro accetta questo Codice",
+    "calloutAnd": "e",
+    "calloutLookOut": "ci prendiamo cura gli uni degli altri.",
+    "calloutBody": "Se vedi che qualcuno viene trattato male, fatti sentire o segnalalo, anche in privato se preferisci. Una persona reale legge ogni segnalazione, e nessuno viene mai punito per una segnalazione in buona fede.",
+    "fullCode": "Leggi il Codice completo"
+  },
+  "Steps": {
+    "progress": "Passaggio {{step}} di {{total}}",
+    "back": "Indietro",
+    "continue": "Continua",
+    "eyebrow": "Indie Film Collective",
+    "body1": "Il nostro codice di condotta guida il modo in cui ci trattiamo ovunque: sul set, agli eventi, online e nei messaggi privati.",
+    "body2": "Il cinema indipendente vive di fiducia, sicurezza creativa e generosità. Le persone danno il loro tempo, il loro talento e spesso anche i propri soldi per creare qualcosa insieme. La gentilezza non è solo buona educazione: è ciò che rende possibili le idee audaci, trasforma chi collabora in una troupe per la vita e fa restare nel mestiere chi sa fare grande cinema.",
+    "count": "{{step}} di {{total}}",
+    "readTime": "1 min di lettura",
+    "valuesTitleTop": "I nostri",
+    "valuesTitleBottom": "valori",
+    "dosTitleTop": "Cosa fare e",
+    "dosTitleBottom": "cosa no",
+    "doTitle": "Sì",
+    "dontTitle": "No",
+    "do": {
+      "respect": "Rispetta tutti, qualunque sia il loro ruolo.",
+      "feedback": "Dai feedback gentili e precisi sul lavoro.",
+      "credit": "Dai credito a chiunque abbia contribuito.",
+      "writing": "Metti per iscritto compenso, crediti e diritti sul girato, e chiarisci subito se il lavoro è pagato, differito o volontario.",
+      "safety": "Mantieni i set sicuri, e presentati o avvisa per tempo."
+    },
+    "dont": {
+      "harass": "Molestare, minacciare, sminuire o discriminare.",
+      "pressure": "Spingere qualcuno a un lavoro pericoloso o intimo.",
+      "share": "Condividere lavori o dati personali senza consenso.",
+      "promise": "Fare false promesse su compensi o crediti.",
+      "scams": "Pubblicare spam, truffe, account falsi o provini a pagamento."
+    },
+    "fullCode": "Leggi il codice completo",
+    "lookTitleTop": "Ci prendiamo cura",
+    "lookTitleBottom": "gli uni degli altri.",
+    "lookBody": "Se vedi che qualcuno viene trattato male, fatti sentire o segnalalo in privato. Una persona reale legge ogni segnalazione, e nessuno viene mai punito per una segnalazione in buona fede.",
+    "agreeNote": "Ogni membro deve accettare il Codice della Gentilezza. Se non fa per te, va bene così. Ti auguriamo ogni successo con il tuo lavoro.",
+    "versionNote": "Versione {{version}} · Se il Codice cambia, ti chiederemo di accettare la nuova versione.",
+    "agreeJoin": "Accetta e unisciti"
+  },
+  "Listen": {
+    "listen": "Ascolta",
+    "pause": "Pausa"
+  },
+  "Page": {
+    "eyebrow": "Community",
+    "subtitle": "Il Codice di condotta dell’Indie Film Collective",
+    "notYetTitle": "Il Codice della Gentilezza del Collective non è ancora pubblicato",
+    "notYetBody": "Sarà qui a breve.",
+    "backHome": "Torna alla home",
+    "offNote": "Non ancora pubblicata: solo tu puoi vedere questa pagina finché l’interruttore del Codice della Gentilezza è disattivato.",
+    "questions": "Domande sul Codice della Gentilezza?",
+    "help": "Chiedi aiuto",
+    "version": "versione {{version}}"
+  },
+  "Funnel": {
+    "title": "Percorso di benvenuto",
+    "intro": "Fin dove sono arrivati i membri nei passaggi di benvenuto. Solo numeri, mai nomi. Gli account IA e quelli eliminati non vengono contati.",
+    "stepsLabel": "Passaggi di benvenuto",
+    "steps": {
+      "signedUp": "Si sono iscritti",
+      "agreedCurrent": "Hanno accettato il Codice della Gentilezza",
+      "completedProfile": "Hanno completato il profilo",
+      "finishedTour": "Hanno finito il tour"
+    },
+    "everyone": "Tutte le persone con un account",
+    "percent": "{{percent}}% di tutti gli iscritti",
+    "notCounted": "Non ancora contato",
+    "byVersionTitle": "Accettazioni per versione (attuale: {{version}})",
+    "version": "Versione",
+    "members": "Membri",
+    "current": "(attuale)",
+    "noneYet": "Nessuno ha ancora accettato.",
+    "unavailable": "I numeri del percorso di benvenuto non sono disponibili al momento."
+  }
+}

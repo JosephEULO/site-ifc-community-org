@@ -1,0 +1,88 @@
+{
+  "Details": {
+    "opensOn": "{{date}}에 지원이 시작되는 공고예요. 그날부터 셀프 테이프를 보낼 수 있어요.",
+    "fairPlay": "공정 약속 카드",
+    "abor": "공고를 올린 사람이 이 공고로 캐스팅되는 모든 배우에게 배우 권리 장전을 지키기로 동의했어요.",
+    "noAbor": "배우 권리 장전에 동의하지 않은 공고예요.",
+    "pay": "보수",
+    "workCopy": "작업물 사본",
+    "credit": "크레딧",
+    "rules": "공고 규칙",
+    "tapeLength": "셀프 테이프 최대 {{seconds}}초",
+    "sides": "{{role}} 오디션 대본",
+    "edit": "오디션 상세 정보"
+  },
+  "Comp": {
+    "day_rate": "일당",
+    "deferred": "후불",
+    "profit": "수익 배분",
+    "equity": "소유 지분",
+    "exchange": "작업 교환",
+    "investment": "투자 수익",
+    "credit": "크레딧"
+  },
+  "Editor": {
+    "title": "오디션 상세 정보",
+    "description": "배우가 셀프 테이프를 보내기 전에 이 공고에서 보는 내용이에요. 관리자에서 켠 항목만 여기에 표시돼요.",
+    "opensOn": "지원 시작일",
+    "rules": "공고 규칙",
+    "rulesHint": "배우는 셀프 테이프를 보내기 전에 이 규칙에 동의해요.",
+    "fairPlay": "공정 약속 카드",
+    "comp": "배역의 보수 지급 방식",
+    "rate": "일당 또는 조건",
+    "workCopy": "배우가 작업물 사본을 받는 시점",
+    "credit": "크레딧",
+    "abor": "이 공고로 캐스팅하는 모든 배우에게 배우 권리 장전을 지키는 데 동의해요",
+    "role": "배역: {{role}}",
+    "tapeSeconds": "테이프 길이",
+    "seconds": "{{n}}초",
+    "sides": "오디션 대본",
+    "save": "상세 정보 저장"
+  },
+  "Apply": {
+    "tapeLink": "셀프 테이프 링크(YouTube 일부 공개, Vimeo, Google Drive 또는 Dropbox)",
+    "tapeLength": "테이프는 {{seconds}}초 이내로 준비하세요.",
+    "slated": "테이프 시작 부분에서 이름과 배역을 말했어요(슬레이트)",
+    "adult": "만 18세 이상이에요",
+    "agree": "이 공고의 규칙에 동의해요"
+  },
+  "Review": {
+    "watchTape": "셀프 테이프 보기",
+    "stars": "내 평점",
+    "star": "별 {{n}}개",
+    "note": "비공개 메모",
+    "saveNote": "메모 저장",
+    "callback": "콜백",
+    "setCallback": "콜백 정하기",
+    "clearCallback": "콜백 지우기",
+    "callbackSet": "콜백 {{when}}",
+    "confirmed": "슬레이트 완료, 만 18세 이상 확인",
+    "agreed": "공고 규칙에 동의함"
+  },
+  "Mine": {
+    "callback": "콜백이 잡혔어요: {{when}}."
+  },
+  "Tracker": {
+    "title": "내 오디션",
+    "intro": "지원한 모든 배역과 보낸 테이프, 진행 상태예요. 공고를 올린 사람의 평점과 메모는 그 사람만 볼 수 있어요.",
+    "link": "내 오디션",
+    "empty": "아직 지원한 캐스팅 공고가 없어요.",
+    "browse": "캐스팅 공고 살펴보기",
+    "role": "배역: {{role}}",
+    "tape": "내 테이프 보기",
+    "newTab": "새 탭에서 열림",
+    "noTape": "보낸 테이프 링크 없음",
+    "sent": "{{date}} 보냄",
+    "updated": "{{date}} 업데이트",
+    "closes": "{{date}} 마감",
+    "callback": "콜백 {{when}}",
+    "stage": {
+      "sent": "보냄",
+      "shortlisted": "최종 후보",
+      "callback": "콜백",
+      "booked": "캐스팅 확정",
+      "passed": "이번에는 어려움",
+      "withdrawn": "취소함"
+    }
+  }
+}

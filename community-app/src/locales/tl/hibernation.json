@@ -1,0 +1,25 @@
+{
+  "Admin": {
+    "notYours": "Ang Super Admin lang ang makakakita nito.",
+    "intro": "Itinatago sa directory, paghahanap, mga profile page, at Top Builders ang mga miyembrong walang aktibidad nang {{days}} araw. Binabalaan sila {{warn}} araw bago nito, at nagigising ang account nila kapag nag-sign in sila. Hindi kailanman nahi-hibernate ang mga moderator at ang Super Admin. Nasa Audit log ang bawat pagbabago.",
+    "countsLabel": "Mga bilang ng hibernation",
+    "counts": {
+      "hibernated": "Naka-hibernate",
+      "warned": "Nabalaan",
+      "exempt": "Exempted"
+    },
+    "headings": {
+      "hibernated": "Naka-hibernate",
+      "warned": "Nabalaan, hindi pa naka-hibernate",
+      "exempt": "Exempted"
+    },
+    "none": "Walang tao rito.",
+    "reason": "Dahilan (kailangan para mag-exempt)",
+    "exempt": "I-exempt",
+    "unexempt": "Itigil ang pag-exempt",
+    "wake": "Gisingin",
+    "exemptFor": "I-exempt si {{name}} sa hibernation",
+    "unexemptFor": "Itigil ang pag-exempt kay {{name}}",
+    "wakeFor": "Gisingin si {{name}}"
+  }
+}

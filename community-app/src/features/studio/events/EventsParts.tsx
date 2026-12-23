@@ -13,7 +13,7 @@ import { useViewer } from '@/core/auth/useViewer';
 import { EVENT_TAB_LIST, FEATURED_EVENT_LIMIT, KIND_PILL, reviewEvent, saveFeaturedEvents, type EventDirEntry, type EventTabId, type HostMode } from '@/core/eventsDir';
 import { canModerate } from '@/core/permissions';
 import type { CommunityEvent, EventKind } from '@/core/types';
-import { DateTile, Icon } from '@/design-system';
+import { DateTile, Icon, DropdownRoot } from '@/design-system';
 import { goldButton, Pill, PhotoImg, smallOutline, StudioCard, type PillTone } from '../kit';
 import { EventPhotoWithTile, EventStaffMenu, useEventPhoto } from './EventRow';
 import { RegisterButton } from './RegisterButton';
@@ -193,7 +193,7 @@ function MyEventRow({ entry, onCancel }: { entry: EventDirEntry; onCancel: () =>
       {entry.myRsvp === 'interested'
         ? <Icon name="spark" className="size-5 shrink-0 text-tungsten" />
         : entry.myRsvp ? <span aria-hidden className="grid size-5 shrink-0 place-items-center rounded-full bg-success text-[11px] font-bold text-ink">✓</span> : null}
-      <Dropdown.Root>
+      <DropdownRoot>
         <Dropdown.Trigger className="grid size-7 shrink-0 place-items-center rounded-md text-text hover:bg-surface-2 hover:text-tungsten" aria-label={t('Mine.more', { title: e.title })}>
           <Icon name="more" className="size-4" />
         </Dropdown.Trigger>
@@ -203,7 +203,7 @@ function MyEventRow({ entry, onCancel }: { entry: EventDirEntry; onCancel: () =>
             {entry.myRsvp && <Dropdown.Item onSelect={onCancel} className="cursor-pointer rounded-md px-3 py-2 text-sm outline-none data-[highlighted]:bg-surface data-[highlighted]:text-tungsten">{entry.myRsvp === 'interested' ? t('Mine.notInterested') : t('Mine.cancel')}</Dropdown.Item>}
           </Dropdown.Content>
         </Dropdown.Portal>
-      </Dropdown.Root>
+      </DropdownRoot>
     </li>
   );
 }

@@ -1,0 +1,120 @@
+{
+  "Header": {
+    "edit": "Chỉnh sửa hồ sơ",
+    "admin": "Ảnh bìa và ảnh đại diện",
+    "more": "Thao tác khác",
+    "breadcrumb": "Đường dẫn trang",
+    "members": "Thành viên",
+    "moderator": "Người kiểm duyệt",
+    "roles": "Vai trò:",
+    "since": "Thành viên từ {{year}}",
+    "coverPhoto": "Ảnh bìa hồ sơ mặc định"
+  },
+  "Panels": {
+    "slots": {
+      "0": "Chính",
+      "1": "Thứ hai",
+      "2": "Thứ ba"
+    },
+    "addPortfolio": "Thêm vào portfolio của bạn",
+    "tmdb": "Một số credit được lấy từ TMDB.",
+    "projects": "Dự án",
+    "browseProjects": "Xem các dự án",
+    "projectsEmpty": "Các dự án bạn tạo hoặc tham gia sẽ hiển thị ở đây.",
+    "edit": "Chỉnh sửa",
+    "add": "Thêm",
+    "srRoles": " vai trò",
+    "srSkills": " kỹ năng",
+    "roles": "Vai trò",
+    "skills": "Kỹ năng",
+    "membersWith": "Thành viên có kỹ năng {{skill}}",
+    "skillsPrompt": "Những gì bạn làm được, tách riêng với vai trò: Steadicam, chỉnh màu, đánh võ sân khấu. Thêm trong Chỉnh sửa hồ sơ.",
+    "special": "Kỹ năng đặc biệt",
+    "equipment": "Thiết bị",
+    "recentPosts": "Bài đăng gần đây",
+    "nothing": "Ở đây chưa chia sẻ gì",
+    "nothingOwner": "Bài đăng của bạn sẽ hiển thị ở đây khi bạn chia sẻ."
+  },
+  "Overview": {
+    "reel": "Reel",
+    "featuredWork": "Tác phẩm nổi bật",
+    "addReel": "Thêm reel từ YouTube hoặc Vimeo, reel sẽ phát ở đây.",
+    "viewAllWork": "Xem tất cả tác phẩm",
+    "prevReel": "Reel trước",
+    "untitled": "Reel chưa đặt tên",
+    "sample": "Reel mẫu. Thêm link YouTube hoặc Vimeo để phát ở đây.",
+    "nextReel": "Reel tiếp theo",
+    "reelN": "Reel {{n}}: {{title}}",
+    "closed": "Đã đóng",
+    "owner": "Chủ dự án",
+    "viewAllProjects": "Xem tất cả dự án",
+    "recentProjects": "Dự án gần đây",
+    "primary": "Chính",
+    "also": "Ngoài ra",
+    "basedIn": "Sống tại",
+    "pronouns": "Đại từ nhân xưng",
+    "openTo": "Sẵn sàng",
+    "collaborating": "Hợp tác",
+    "glance": "Đôi nét",
+    "labelColon": "{{label}}:",
+    "noRoles": "Chưa chọn vai trò nào.",
+    "noSkills": "Chưa liệt kê kỹ năng nào.",
+    "links": "Link",
+    "newTab": "(mở trong tab mới)",
+    "about": "Giới thiệu",
+    "bioPrompt": "Hãy kể đôi điều về bạn và công việc của bạn.",
+    "addBio": "Thêm tiểu sử",
+    "noBio": "Chưa có tiểu sử.",
+    "aside": "Giới thiệu về thành viên này"
+  },
+  "Page": {
+    "tabs": {
+      "overview": "Tổng quan",
+      "projects": "Dự án",
+      "work": "Reel & tác phẩm",
+      "credits": "Credit",
+      "skills": "Kỹ năng & vai trò",
+      "activity": "Hoạt động",
+      "admin": "Quản trị"
+    },
+    "notFound": "Không tìm thấy thành viên",
+    "browse": "Xem các thành viên",
+    "your": "của bạn",
+    "theirs": "của {{name}}",
+    "tabsLabel": "Hồ sơ của {{name}}",
+    "noWork": "Chưa chia sẻ reel hay tác phẩm nào.",
+    "noCredits": "Chưa liệt kê credit nào.",
+    "tmdbImport": "Bạn cũng có thể nhập credit từ TMDB trong <a>phần chỉnh sửa hồ sơ</a>.",
+    "coverNote": "Khi thành viên chưa có ảnh bìa riêng, hồ sơ hiển thị ảnh bìa của bố cục Studio; hãy đổi ảnh đó bằng nút “Đổi ảnh” trên ảnh bìa."
+  },
+  "Visitor": {
+    "title": "Đăng nhập để xem toàn bộ hồ sơ",
+    "body": "{{name}} chia sẻ hồ sơ với các thành viên Collective: tiểu sử, portfolio và bài đăng. Tư cách thành viên là miễn phí.",
+    "signIn": "Đăng nhập",
+    "join": "Tham gia Collective miễn phí"
+  },
+  "Arrange": {
+    "open": "Sắp xếp thẻ",
+    "region": "Sắp xếp thẻ",
+    "hint": "Kéo thẻ bằng tay nắm, hoặc dùng Lên, Xuống và các nút cột, rồi lưu lại. Mọi người xem hồ sơ đều thấy theo thứ tự này.",
+    "auditNote": "Thay đổi được ghi vào Nhật ký kiểm tra kèm tên của bạn.",
+    "reset": "Đặt lại về mặc định",
+    "save": "Lưu thứ tự",
+    "saveFailed": "Không lưu được thứ tự.",
+    "toMain": "Sang cột chính",
+    "toSide": "Sang cột bên",
+    "nothingYet": "Ở đây chưa có gì."
+  },
+  "CardOrder": {
+    "cards": {
+      "about": "Giới thiệu",
+      "work": "Tác phẩm nổi bật",
+      "projects": "Dự án gần đây",
+      "glance": "Đôi nét",
+      "roles": "Vai trò và kỹ năng",
+      "links": "Link"
+    },
+    "unreadable": "Không đọc được thứ tự. Hãy thử lại.",
+    "once": "Mỗi thẻ phải xuất hiện đúng một lần. Hãy tải lại trang và thử lại."
+  }
+}

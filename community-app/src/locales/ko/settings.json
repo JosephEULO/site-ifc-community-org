@@ -1,0 +1,261 @@
+{
+  "SettingsPage": {
+    "eyebrow": "내 계정",
+    "title": "설정",
+    "previewBadge": "미리보기: 이 브라우저에 저장됨",
+    "intro": "변경하는 즉시 계정에 저장돼요.",
+    "savedToAccount": "계정에 저장됐어요.",
+    "didntSave": "변경 사항이 저장되지 않았어요:",
+    "deletedTitle": "계정이 삭제됐어요",
+    "goHome": "홈으로 가기",
+    "deletedBody": "프로필, 게시물, 댓글이 모두 삭제됐어요. Collective와 함께해 주셔서 고마워요.",
+    "loading": "설정 불러오는 중",
+    "joinTitle": "가입하고 계정을 관리하세요",
+    "joinCollective": "Collective 가입",
+    "signIn": "로그인",
+    "joinBody": "프로필을 만들면 알림, 개인정보 보호, 핸들, 멤버십을 여기에서 관리할 수 있어요."
+  },
+  "Themes": {
+    "dark": {
+      "label": "다크",
+      "hint": "Collective 스타일"
+    },
+    "light": {
+      "label": "라이트",
+      "hint": "오프화이트에 짙은 골드"
+    },
+    "system": {
+      "label": "기기 설정에 맞춤",
+      "hint": "기기 설정을 따라가요"
+    }
+  },
+  "AccentPicker": {
+    "legend": "강조 색상",
+    "hint": "버튼, 링크, 강조 표시의 색이 내 화면에서만 바뀌어요. 로고와 역할 색상은 그대로예요.",
+    "default": "기본"
+  },
+  "Accents": {
+    "gold": "마키 골드",
+    "amber": "골든 아워",
+    "rose": "네온 핑크",
+    "violet": "바이올렛",
+    "blue": "블루 아워",
+    "cyan": "데이 포 나이트",
+    "emerald": "에메랄드",
+    "silver": "실버 스크린"
+  },
+  "AppearanceSection": {
+    "title": "화면 스타일",
+    "description": "기본은 다크예요. 선택한 내용은 이 계정에 저장돼요.",
+    "theme": "테마"
+  },
+  "HandleSection": {
+    "title": "핸들",
+    "description_other": "멘션과 프로필 주소에 쓰이는 @이름이에요. {{count}}일에 한 번 바꿀 수 있어요.",
+    "label": "핸들",
+    "change": "핸들 변경",
+    "locked": "최근에 핸들을 바꿨어요. {{date}}에 다시 바꿀 수 있어요.",
+    "saved": "이제 핸들은 @{{handle}}예요."
+  },
+  "Audiences": {
+    "everyone": "모든 멤버",
+    "shared": "내가 참여한 룸의 멤버",
+    "nobody": "아무도 없음",
+    "sharedAndConnections": "내가 참여한 룸의 멤버와 연결된 멤버"
+  },
+  "NotificationsSection": {
+    "title": "알림",
+    "description": "어떤 소식을 받을지 선택하세요.",
+    "badge": "알림 전송은 2단계에 시작돼요",
+    "mentions": "멘션",
+    "mentionsHint": "누군가 게시물, 댓글, 이벤트 또는 프로젝트에서 나를 태그할 때.",
+    "comments": "댓글과 답글",
+    "commentsHint": "내 게시물과 내가 참여한 대화에 달린 글.",
+    "events": "이벤트와 워크숍",
+    "eventsHint": "참석 신청한 이벤트 미리 알림.",
+    "spaceActivity": "내 룸의 새 게시물",
+    "messages": "새 메시지",
+    "live": "내 룸의 라이브",
+    "liveHint": "내가 속한 룸에서 누군가 라이브를 시작할 때.",
+    "lab": "Lab 지원 소식",
+    "labHint": "결과를 놓치지 않도록 항상 켜져 있어요.",
+    "digest": "이메일 요약",
+    "daily": "매일",
+    "weekly": "매주",
+    "digestOff": "꺼짐"
+  },
+  "PrivacySection": {
+    "title": "개인정보 보호",
+    "description": "나를 볼 수 있고 나에게 연락할 수 있는 사람을 정하세요. 이메일과 전화번호는 멤버에게 절대 보이지 않아요.",
+    "profile": "내 프로필을 볼 수 있는 사람",
+    "profileMembersHint": "로그인하지 않은 방문자에게는 이름, 사진, 역할만 로그인 안내와 함께 보여요.",
+    "profileEveryoneHint": "로그인하지 않아도 누구나 내 프로필 전체를 볼 수 있어요.",
+    "membersOnly": "멤버만",
+    "everyoneVisitors": "방문자를 포함한 모든 사람",
+    "tag": "나를 태그할 수 있는 사람",
+    "tagHint": "나를 태그한 표시는 언제든지 지울 수 있어요.",
+    "message": "나에게 메시지를 보낼 수 있는 사람",
+    "blocked": "차단한 멤버",
+    "blockedHint": "차단한 멤버와는 서로 메시지를 보낼 수 없어요.",
+    "showLocation": "프로필에 내 지역 표시",
+    "showOnline": "온라인 상태 표시"
+  },
+  "EmailForm": {
+    "checkInbox": "{{email}} 받은편지함에서 확인 링크를 찾아보세요. 확인하면 이메일이 변경되고, 현재 주소로도 안내 메일이 가요.",
+    "current": "내 이메일: <b>{{email}}</b>",
+    "noneDemo": "없음(데모 계정)",
+    "notSet": "설정 안 됨",
+    "newEmail": "새 이메일",
+    "sending": "보내는 중…",
+    "change": "이메일 변경"
+  },
+  "PasswordForm": {
+    "changed": "비밀번호가 변경됐어요.",
+    "newPassword": "새 비밀번호",
+    "change": "비밀번호 변경"
+  },
+  "SignInMethods": {
+    "emailPassword": "이메일과 비밀번호",
+    "emailPasswordHint": "이메일 주소로 로그인하세요.",
+    "signInWith": "{{provider}} 계정으로 로그인",
+    "connectedHint": "연결됨.",
+    "comingSoon": "곧 제공돼요.",
+    "connected": "연결됨",
+    "connect": "{{provider}} 연결"
+  },
+  "SignInMethodsPanel": {
+    "title": "로그인 방법",
+    "hint": "이 계정에 로그인할 수 있는 방법이에요. Google, Facebook 또는 Apple을 여기에서 연결해 두면 이메일이 달라도 항상 이 계정이 열려요.",
+    "email": "이메일 코드",
+    "connected": "연결됨",
+    "notConnected": "연결 안 됨",
+    "connect": "{{provider}} 연결",
+    "disconnect": "{{provider}} 연결 해제",
+    "connectedNow": "{{provider}} 계정이 연결됐어요. 이제 이 계정으로 로그인할 수 있어요.",
+    "disconnected": "{{provider}} 연결이 해제됐어요.",
+    "connectedOn": "{{date}}에 연결됨",
+    "lastUsed": "마지막 사용: {{date}}",
+    "passkeys": "패스키",
+    "passkeysHint": "아래에서 추가하거나 삭제하세요.",
+    "passkeyCount_other": "패스키 {{count}}개",
+    "thatAccount": "해당 계정",
+    "error": {
+      "linking_off": "지금은 로그인 방법 연결 기능이 꺼져 있어요.",
+      "linked_elsewhere": "이 {{provider}} 계정은 이미 다른 Collective 계정에 연결돼 있어서 여기에 연결할 수 없어요. 두 계정이 모두 본인 것이라면 <a>지원팀에 문의</a>해 주세요. 도와드릴게요.",
+      "already_connected": "이미 연결된 {{provider}} 계정이 있어요. 다른 계정을 연결하려면 먼저 연결을 해제하세요.",
+      "last_method": "하나뿐인 로그인 방법은 연결을 해제할 수 없어요. 먼저 다른 방법을 추가하세요.",
+      "sign_in_again": "안전을 위해 로그아웃했다가 다시 로그인한 다음 15분 안에 시도해 주세요.",
+      "link_expired": "연결 링크가 만료됐어요. 다시 시도해 주세요.",
+      "account_paused": "이 계정은 일시 중지됐어요. 착오라고 생각되면 지원팀에 문의하세요.",
+      "slow_down": "시도 횟수가 너무 많아요. 잠시 기다렸다가 다시 시도해 주세요.",
+      "not_set_up": "지금은 {{provider}} 로그인을 사용할 수 없어요."
+    }
+  },
+  "Passkeys": {
+    "title": "패스키",
+    "hint": "코드 대신 Face ID, 지문 또는 기기 잠금으로 로그인하세요. 이메일 코드도 계속 쓸 수 있어요.",
+    "added": "{{date}}에 추가됨",
+    "lastUsed": "마지막 사용: {{date}}",
+    "rename": "이름 변경",
+    "remove": "삭제",
+    "removed": "패스키를 삭제했어요.",
+    "renamed": "패스키 이름을 변경했어요.",
+    "newName": "새 이름",
+    "save": "저장",
+    "nameLabel": "이 기기의 이름",
+    "namePlaceholder": "예: 내 휴대폰",
+    "defaultName": "패스키",
+    "add": "패스키 추가",
+    "addedNow": "패스키를 추가했어요. 다음에는 “패스키로 로그인”을 선택하세요.",
+    "waiting": "기기를 기다리는 중…",
+    "notSupported": "이 브라우저에서는 패스키를 만들 수 없어요. 최신 브라우저나 휴대폰에서 시도해 보세요."
+  },
+  "SignInSection": {
+    "title": "이메일, 비밀번호, 로그인",
+    "description": "Collective에 로그인하는 방법이에요. 이메일은 멤버에게 절대 보이지 않아요.",
+    "previewBadge": "미리보기: 데모 계정"
+  },
+  "DataSection": {
+    "downloading": "데이터를 {{filename}} 파일로 다운로드하고 있어요.",
+    "title": "내 데이터",
+    "description": "Collective가 보관 중인 내 정보를 모두 다운로드하거나 계정을 삭제하세요.",
+    "download": "내 데이터 다운로드",
+    "downloadHint": "프로필, 설정, 룸, 게시물, 댓글, Lab 지원서를 JSON 파일 하나로 받아요.",
+    "preparing": "준비하는 중…",
+    "delete": "계정 삭제",
+    "deleteHint": "계정이 영구적으로 삭제돼요. 삭제하기 전에 확인을 요청해요.",
+    "superAdminNote": "최고 관리자 계정은 설정에서 삭제할 수 없어요. Indie Film Lab 지원을 승인하고 커뮤니티 전체를 관리할 수 있는 유일한 계정이라, 삭제하면 그 일을 할 수 있는 사람이 없어져요."
+  },
+  "DeleteAccountDialog": {
+    "typeHandle": "확인하려면 핸들을 입력하세요.",
+    "title": "계정을 삭제할까요?",
+    "description": "이 작업은 되돌릴 수 없어요. 사본이 필요하면 먼저 데이터를 다운로드하세요.",
+    "removedHeading": "영구 삭제되는 항목",
+    "staysHeading": "남는 항목",
+    "removes": {
+      "profile": "내 프로필: 이름, 사진, 커버, 소개, 지역, 역할, 릴",
+      "posts": "내 게시물과 그 아래 달린 모든 댓글과 답글",
+      "comments": "다른 사람의 게시물에 남긴 내 댓글과 반응",
+      "memberships": "룸 참여 기록, 설정, 로그인 정보",
+      "labAnswers": "Indie Film Lab 지원서 답변"
+    },
+    "stays": {
+      "listings": "내가 만든 이벤트와 프로젝트는 커뮤니티 목록에 그대로 남아요",
+      "history": "Indie Film Lab 심사 결과와 감사 로그의 기록은 유지되며, 이름은 “삭제된 멤버”로 표시돼요",
+      "handle": "다른 사람이 쓸 수 없도록 핸들을 90일 동안 보관해요"
+    },
+    "typeLabel": "확인하려면 핸들(@{{handle}})을 입력하세요",
+    "deleting": "삭제하는 중…"
+  },
+  "ThemePicker": {
+    "legend": "색상 테마",
+    "hint": "로고의 클래퍼보드까지 사이트 전체의 색을 어울리게 맞춰요. 선택한 테마는 나에게만 보여요.",
+    "dark": "어두운 테마",
+    "light": "밝은 테마",
+    "default": "기본",
+    "description": "기본은 골든 아워예요. 선택한 내용은 이 계정에 저장돼요.",
+    "didntSave": "테마를 계정에 저장하지 못했어요. 다시 시도해 주세요."
+  },
+  "ColorThemes": {
+    "golden_hour": {
+      "label": "골든 아워",
+      "hint": "현재 스타일: 검정에 가까운 배경에 골드"
+    },
+    "noir": {
+      "label": "누아르",
+      "hint": "흑백에 실버"
+    },
+    "technicolor": {
+      "label": "테크니컬러",
+      "hint": "플럼에 코럴과 사프란"
+    },
+    "blue_hour": {
+      "label": "블루 아워",
+      "hint": "짙은 네이비에 시안"
+    },
+    "darkroom": {
+      "label": "암실",
+      "hint": "따뜻한 차콜에 암등 레드"
+    },
+    "neon_night": {
+      "label": "네온 나이트",
+      "hint": "잉크 퍼플에 핫핑크와 스카이블루"
+    },
+    "script_paper": {
+      "label": "시나리오 용지",
+      "hint": "크림색 종이에 황동색"
+    },
+    "daylight": {
+      "label": "데이라이트",
+      "hint": "깨끗한 화이트에 틸"
+    },
+    "matinee": {
+      "label": "마티네",
+      "hint": "블러시에 벨벳 커튼 레드"
+    },
+    "location_scout": {
+      "label": "로케이션 헌팅",
+      "hint": "세이지에 테라코타"
+    }
+  }
+}

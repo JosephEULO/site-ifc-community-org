@@ -1,0 +1,29 @@
+{
+  "CardArranger": {
+    "saveFailed": "배치를 저장하지 못했어요.",
+    "card": "카드",
+    "placeIn": "{{column}} {{total}}개 중 {{n}}번째",
+    "place": "{{total}}개 중 {{n}}번째",
+    "pickedUp": "{{card}}: 집었어요. 화살표 키로 옮기고, Space로 놓고, Escape로 취소하세요.",
+    "isNow": "{{card}}: 이제 {{place}}예요.",
+    "dropped": "{{card}}: 놓았어요, {{place}}. 저장됐어요.",
+    "cancelled": "{{card}}: 이동을 취소했어요.",
+    "arrange": "카드 배치",
+    "help": "손잡이를 잡고 카드를 드래그하거나 이동을 사용하세요. 배치는 계정에 저장돼요.",
+    "reset": "배치 초기화",
+    "instructions": "이 카드를 옮기려면 Space를 누르고 화살표 키로 이동한 다음 Space를 다시 눌러 놓으세요."
+  },
+  "Column": {
+    "cards": "{{column}} 카드",
+    "dropHere": "여기에 카드 놓기"
+  },
+  "SortableCard": {
+    "handle": "{{card}} 이동, {{place}}",
+    "moveUpLabel": "{{card}} 위로 이동",
+    "moveDownLabel": "{{card}} 아래로 이동",
+    "moveToLabel": "{{card}} 이동: {{column}} 쪽으로",
+    "up": "위로",
+    "down": "아래로",
+    "moveTo": "{{column}} 쪽으로"
+  }
+}

@@ -1,0 +1,206 @@
+{
+  "StatusPanel": {
+    "apply": "Fürs Indie Film Lab bewerben",
+    "freeFirst": "Zuerst kommt die kostenlose Mitgliedschaft im Collective, dann deine Lab-Bewerbung.",
+    "member": "Du bist Mitglied im Lab",
+    "staff": "Du leitest das Lab",
+    "pendingTitle": "Bewerbung wartet auf Prüfung",
+    "pendingBody": "Joseph prüft jede Bewerbung persönlich. Bis dahin kannst du dir die öffentliche Vorschau ansehen, aber die Lab-Diskussionen bleiben geschlossen, bis du angenommen bist.",
+    "view": "Deine Bewerbung ansehen",
+    "infoTitle": "Joseph hat um weitere Angaben gebeten",
+    "infoBody": "Ergänze, was gefragt wurde, und sende deine Bewerbung noch mal.",
+    "update": "Bewerbung aktualisieren",
+    "declinedTitle": "Deine Bewerbung wurde diesmal nicht angenommen",
+    "details": "Details ansehen"
+  },
+  "LabPage": {
+    "adminContext": "Seite „Indie Film Lab“",
+    "ownerLabel": "Seite „Indie Film Lab“",
+    "eyebrow": "Ein Raum im Indie Film Collective",
+    "intro": "Eine offene Werkstatt für alle, die unabhängig Geschichten erzählen: Handwerk, Psychologie und das Geschäft, Filme zu machen, ohne auf Erlaubnis zu warten. Dreh mit dem, was du hast, Seite an Seite mit Leuten, die dir helfen, es besser zu machen.",
+    "inviteLinks": "Einladungslinks zur Bewerbung",
+    "insideTitle": "Was dich erwartet",
+    "inside": {
+      "workshops": {
+        "title": "Workshops",
+        "body": "Sessions in kleinen Gruppen zu Regie, Licht, Ton und dem Geschäft des Independent-Films."
+      },
+      "challenges": {
+        "title": "Monatliche Challenges",
+        "body": "Mach aus einem Briefing einen fertigen Kurzfilm, mit einer Crew aus dem Talentpool der Community."
+      },
+      "roughCuts": {
+        "title": "Rough Cuts-Screenings",
+        "body": "Zeig laufende Arbeiten und bekomm strukturiertes, respektvolles Feedback."
+      },
+      "resources": {
+        "title": "Ressourcen für Mitglieder",
+        "body": "Vorlagen, Vereinbarungen und Anleitungen, darunter das „Sweat Equity Agreement“."
+      }
+    },
+    "previewsTitle": "Öffentliche Vorschau",
+    "previewsNote": "Ausgewählte Aktivitäten aus dem Lab, offen für alle.",
+    "previews": {
+      "challenge": {
+        "kind": "Challenge-Vorschau",
+        "title": "Eine Location, ein Licht",
+        "body": "Briefing für Dezember: ein fertiger Kurzfilm mit nur einer Location und nur einer Lichtquelle."
+      },
+      "workshop": {
+        "kind": "Workshop-Vorschau",
+        "title": "Dreh mit dem, was du hast",
+        "body": "Filmen mit dem Handy: Objektive, Belichtung und Stabilisierung mit der Technik aus deiner Hosentasche."
+      },
+      "screening": {
+        "kind": "Screening-Vorschau",
+        "title": "Rough Cuts: Abend der laufenden Arbeiten",
+        "body": "Mitglieder zeigen ihre Schnittfassungen in einem Raum voller Rückhalt und gehen mit klaren Anmerkungen nach Hause."
+      }
+    },
+    "howTitle": "So wirst du Mitglied",
+    "how": {
+      "apply": {
+        "title": "Bewerben",
+        "body": "Erzähl uns von deiner Arbeit und was du dir vom Indie Film Lab wünschst."
+      },
+      "review": {
+        "title": "Persönliche Prüfung",
+        "body": "Joseph liest jede Bewerbung selbst. Eine Bewerbung allein gibt dir noch keinen Zugang."
+      },
+      "decision": {
+        "title": "Entscheidung",
+        "body": "Du wirst angenommen, um weitere Angaben gebeten oder abgelehnt, und du erfährst es in jedem Fall."
+      }
+    },
+    "fromMembers": "Stimmen von Mitgliedern",
+    "testimonials": {
+      "editor": {
+        "quote": "„Die Anmerkungen bei Rough Cuts haben mein Ende verändert. Endlich habe ich der stillen Szene vertraut.“",
+        "who": "Lab-Mitglied, Schnitt"
+      },
+      "director": {
+        "quote": "„Die Crew für meinen ersten Challenge-Kurzfilm bestand komplett aus Leuten, die ich hier kennengelernt habe.“",
+        "who": "Lab-Mitglied, Regie"
+      }
+    },
+    "discussions": "Lab-Diskussionen",
+    "share": "Mit Lab-Mitgliedern teilen…",
+    "closed": "Lab-Diskussionen, Workshop-Aufzeichnungen und Challenge-Einreichungen sind nur für angenommene Mitglieder."
+  },
+  "LabLook": {
+    "apply": "Fürs Lab bewerben",
+    "adminContext": "die Seite des Indie Film Lab",
+    "inviteLinks": "Einladungslinks",
+    "inviteNote": "Nur das Moderationsteam dieses Raums und Super Admins können Einladungslinks erstellen.",
+    "insideTitle": "Was im Lab passiert",
+    "previewsTitle": "Demnächst im Lab",
+    "howTitle": "So funktioniert die Mitgliedschaft",
+    "bannerAlt": "Filmschaffende rund um eine Kamera an einem schwach beleuchteten Set",
+    "goToDiscussions": "Zu den Diskussionen"
+  },
+  "ApplicationForm": {
+    "optional": "optional",
+    "draftBadge": "Fragen im Entwurf",
+    "draftNote": "Diese Fragen sind Platzhalter, bis Joseph den endgültigen Wortlaut freigibt.",
+    "checkAnswers": "Einige Antworten brauchen noch einen Blick. Sie sind oben markiert.",
+    "sending": "Wird gesendet…",
+    "readsEvery": "Joseph liest jede Bewerbung. Das Absenden allein gibt dir noch keinen Zugang zum Lab.",
+    "questions": {
+      "background": {
+        "label": "Erzähl uns von deiner bisherigen Filmarbeit.",
+        "hint": "Projekte, Rollen, Ausbildung oder einfach, wie es für dich angefangen hat. Jedes Niveau ist willkommen."
+      },
+      "goals": {
+        "label": "Was möchtest du in den nächsten sechs Monaten im Lab machen oder lernen?"
+      },
+      "workLink": {
+        "label": "Ein Link zu deiner Arbeit (optional)",
+        "hint": "Ein Reel, ein Kurzfilm, ein Portfolio oder eine Social-Media-Seite. Beginnt mit https://"
+      },
+      "feedback": {
+        "label": "Wie gibst und bekommst du am liebsten Feedback zu kreativer Arbeit?",
+        "hint": "Das Indie Film Lab lebt von ehrlichen, freundlichen Anmerkungen, besonders bei Rough Cuts-Screenings."
+      },
+      "interests": {
+        "label": "Welche Teile des Lab interessieren dich am meisten?",
+        "hint": "Wähle mindestens einen."
+      },
+      "agreement": {
+        "label": "Ich behandle andere Lab-Mitglieder mit Respekt und behalte geteilte Arbeiten und Feedback im Lab."
+      }
+    },
+    "interests": {
+      "workshops": "Workshops",
+      "challenges": "Monatliche Challenges",
+      "roughCuts": "Rough Cuts-Screenings",
+      "collaborating": "Zusammenarbeit an Projekten",
+      "resources": "Ressourcen für Mitglieder"
+    },
+    "errors": {
+      "tooLong": "Das muss kürzer als {{max}} Zeichen sein.",
+      "tooShort": {
+        "background": "Schreib mindestens {{min}} Zeichen über deine Filmarbeit.",
+        "goals": "Schreib mindestens {{min}} Zeichen über deine Ziele.",
+        "feedback": "Schreib mindestens {{min}} Zeichen darüber, wie du mit Feedback umgehst."
+      },
+      "workLink": "Gib einen vollständigen Link ein, der mit https:// beginnt",
+      "interests": "Wähle mindestens einen Teil des Lab.",
+      "agreement": "Bitte stimm zu, bevor du absendest."
+    }
+  },
+  "ApplicationStatus": {
+    "progress": "Stand der Bewerbung",
+    "steps": {
+      "sent": "Bewerbung gesendet",
+      "review": "Persönliche Prüfung durch Joseph",
+      "decision": "Entscheidung"
+    },
+    "pending": {
+      "title": "Deine Bewerbung liegt bei Joseph",
+      "body": "Er prüft jede Bewerbung persönlich. Bis sie angenommen ist, kannst du dir die öffentliche Lab-Vorschau ansehen, aber Diskussionen, Events und Ressourcen des Lab bleiben geschlossen."
+    },
+    "more_information_requested": {
+      "title": "Joseph braucht noch ein paar Angaben",
+      "body": "Ergänze unten, was gefragt wurde, und sende deine Bewerbung noch mal. Sie geht dann direkt zurück in die Prüfung."
+    },
+    "approved": {
+      "title": "Du bist dabei. Willkommen im Indie Film Lab",
+      "body": "Diskussionen, Events und Ressourcen des Lab stehen dir jetzt offen."
+    },
+    "declined": {
+      "title": "Deine Bewerbung wurde diesmal nicht angenommen",
+      "body": "Danke für deine Bewerbung. Du bist weiterhin volles Mitglied des Collective, mit allen Räumen und Events."
+    },
+    "fromJoseph": "Joseph, {{when}}",
+    "sent": "Gesendet {{when}}",
+    "updated": "aktualisiert {{when}}",
+    "invitedBy": "eingeladen von {{name}}"
+  },
+  "Answers": {
+    "title": "Deine Antworten",
+    "background": "Bisherige Filmarbeit",
+    "goals": "Ziele für sechs Monate",
+    "workLink": "Link zur Arbeit",
+    "noLink": "Keine Angabe",
+    "feedback": "Feedback",
+    "interests": "Interessen"
+  },
+  "ApplyPage": {
+    "applyTitle": "Fürs Indie Film Lab bewerben",
+    "yourTitle": "Deine Lab-Bewerbung",
+    "intro": "Joseph liest jede Bewerbung und entscheidet persönlich darüber. Das Absenden allein öffnet dir nie das Lab.",
+    "signInTitle": "Starte mit einem kostenlosen Profil im Collective",
+    "signInBody": "Das Indie Film Lab ist ein Raum im Indie Film Collective, deshalb bewirbst du dich mit deinem Profil im Collective. Das dauert ein paar Minuten und kostet nichts.",
+    "join": "Dem Collective beitreten",
+    "backToLab": "Zurück zur Lab-Vorschau",
+    "closedTitle": "Bewerbungen sind gerade pausiert",
+    "closedBody": "Neue Lab-Bewerbungen sind im Moment nicht möglich. Sieh dir die öffentliche Vorschau an und schau bald wieder vorbei.",
+    "alreadyTitle": "Du bist schon Mitglied im Lab",
+    "enter": "Zum Lab",
+    "invited": "{{name}} hat dich eingeladen, dich zu bewerben. Das steht dann auch in deiner Bewerbung; Joseph liest sie trotzdem und entscheidet persönlich darüber.",
+    "inviteBroken": "Dieser Einladungslink funktioniert nicht mehr, aber du kannst dich trotzdem bewerben.",
+    "send": "Bewerbung senden",
+    "updateTitle": "Aktualisiere deine Bewerbung",
+    "sendAgain": "Noch mal senden"
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "levels": {
+    "beta_tester": "Beta Tester",
+    "beta_builder": "Beta Builder",
+    "founding_builder": "Founding Builder"
+  },
+  "perks": {
+    "early_access": "dùng sớm các tính năng mới",
+    "builder_circle": "nhóm Builder",
+    "roadmap_call": "một chỗ trong cuộc gọi về lộ trình phát triển"
+  },
+  "reasons": {
+    "bug_confirmed": "Lỗi đã được xác nhận",
+    "serious": "Lỗi nghiêm trọng",
+    "first_reporter": "Người báo đầu tiên",
+    "helpful": "Các bước hoặc ảnh chụp màn hình hữu ích",
+    "idea_planned": "Ý tưởng được đưa vào kế hoạch",
+    "idea_done": "Ý tưởng đã ra mắt",
+    "upvote": "Lượt bình chọn cho ý tưởng của bạn",
+    "adjust": "Do ban quản trị điều chỉnh",
+    "post": "Bài đăng",
+    "helping": "Đã giúp một thành viên khác",
+    "best_answer": "Câu trả lời hay nhất",
+    "event_going": "Sẽ tham gia một sự kiện",
+    "event_attended": "Đã check-in tại một sự kiện",
+    "participation": "Góp mặt trong cộng đồng"
+  },
+  "how": {
+    "bug_confirmed": "{{count}} điểm cho mỗi báo lỗi được ban quản trị xác nhận.",
+    "serious": "Thêm {{count}} điểm khi lỗi khiến bạn không dùng được.",
+    "first_reporter": "Thêm {{count}} điểm cho báo lỗi đầu tiên.",
+    "helpful": "Thêm {{count}} điểm khi các bước hoặc ảnh chụp màn hình của bạn giúp ích cho ban quản trị.",
+    "idea_planned": "{{count}} điểm khi ban quản trị đưa ý tưởng của bạn vào kế hoạch.",
+    "idea_done": "Thêm {{count}} điểm khi ý tưởng ra mắt.",
+    "upvote": "{{count}} điểm cho mỗi lượt bình chọn từ thành viên khác sau khi ban quản trị đã xem xét ý tưởng của bạn, tối đa {{cap}} điểm mỗi ý tưởng.",
+    "zero": "Báo lỗi trùng lặp, spam, và những báo lỗi hoặc ý tưởng không được tiếp nhận thì không có điểm.",
+    "daily": "Tối đa {{count}} điểm mỗi ngày.",
+    "levels": "Beta Tester khi đạt {{a}} điểm, Beta Builder khi đạt {{b}}, Founding Builder khi đạt {{c}}.",
+    "post_other": "{{count}} điểm cho một bài đăng của bạn, tối đa {{cap}} mỗi ngày.",
+    "helping_other": "{{count}} điểm cho mỗi bình luận về bài đăng của thành viên khác, tối đa {{cap}} mỗi ngày.",
+    "best_answer_other": "{{count}} điểm khi bình luận của bạn được chọn là câu trả lời hay nhất cho câu hỏi của ai đó, tối đa {{cap}} mỗi ngày.",
+    "event_going_other": "{{count}} điểm cho mỗi sự kiện bạn xác nhận Sẽ tham gia, tối đa {{cap}} mỗi ngày.",
+    "event_attended_other": "{{count}} điểm cho mỗi sự kiện bạn check-in, tối đa {{cap}} mỗi ngày.",
+    "reward_other": "{{level}}: {{count}} tháng gói thành viên trả phí theo lộ trình phần thưởng bạn chọn, sau khi ban quản trị duyệt.",
+    "earned_other": "Ở đây, gói thành viên trả phí là thứ bạn đạt được, không phải được cho: tối đa {{count}} tháng tổng cộng."
+  },
+  "Card": {
+    "title": "Điểm Beta Builder",
+    "description": "Điểm cho các báo lỗi và ý tưởng đã được ban quản trị xem xét, và cho việc góp mặt trong cộng đồng. Mọi thành viên đều được mong đợi sẽ góp mặt.",
+    "points_other": "{{count}} điểm",
+    "noLevel": "Chưa có cấp độ",
+    "progressLabel": "Tiến độ đến {{level}}",
+    "toNext_other": "Còn {{count}} điểm để đạt {{level}}",
+    "top": "Bạn đã đạt cấp độ cao nhất. Cảm ơn bạn!",
+    "countsLabel": "Góp ý của bạn",
+    "counts": {
+      "reportsSent": "Báo lỗi đã gửi",
+      "confirmed": "Đã xác nhận",
+      "fixed": "Đã sửa",
+      "ideasPlanned": "Ý tưởng trong kế hoạch",
+      "ideasBuilt": "Ý tưởng đã thực hiện"
+    },
+    "rewardsHeading": "Phần thưởng của bạn",
+    "reward": {
+      "badge": "Huy hiệu {{level}}",
+      "perks": "{{level}}: {{perks}}",
+      "free_pending_other": "{{level}}: {{count}} tháng {{path}}, đang chờ ban quản trị duyệt",
+      "free_approved_other": "{{level}}: {{count}} tháng {{path}}, đã duyệt",
+      "free_declined_other": "{{level}}: {{count}} tháng {{path}}, chưa được duyệt",
+      "free_granted_other": "{{level}}: {{count}} tháng {{path}}"
+    },
+    "howHeading": "Cách nhận điểm",
+    "recentHeading": "Điểm gần đây",
+    "recentLine": "{{points}} · {{reason}}",
+    "showOnTop": "Hiển thị tôi trong Top Builders",
+    "showOnTopHint": "Tên, điểm và cấp độ của bạn trong danh sách công khai những người đóng góp nhiều nhất.",
+    "takingPartHeading": "Góp mặt trong cộng đồng",
+    "taking": {
+      "post": "Bài đăng",
+      "helping": "Giúp đỡ người khác",
+      "best_answer": "Câu trả lời hay nhất",
+      "event_going": "Xác nhận tham gia",
+      "event_attended": "Check-in"
+    },
+    "takingPartIntro_other": "{{count}} điểm từ việc góp mặt trong cộng đồng. Điểm từ bài đăng bị ẩn hoặc đã xóa và từ xác nhận tham gia đã thay đổi sẽ bị thu lại.",
+    "freeMonths_other": "Đến nay đã nhận {{count}} trên {{max}} tháng gói thành viên miễn phí.",
+    "pathHeading": "Lộ trình phần thưởng của bạn",
+    "pathIntro": "Chọn gói thành viên sẽ nhận các tháng miễn phí của bạn. Bạn có thể đổi bất cứ lúc nào; những phần thưởng ban quản trị đã quyết định vẫn giữ lộ trình cũ.",
+    "pathNone": "Hãy chọn một lộ trình phần thưởng để ban quản trị có thể duyệt các tháng miễn phí của bạn."
+  },
+  "Top": {
+    "title": "Top Builders",
+    "intro": "Những thành viên có góp ý đang định hình cộng đồng.",
+    "yours": "Điểm của bạn",
+    "none": "Chưa có ai có điểm. Hãy báo lỗi hoặc đề xuất tính năng để trở thành người đầu tiên.",
+    "line_other": "{{count}} điểm · {{level}}"
+  },
+  "Admin": {
+    "notYours": "Chỉ Super Admin mới xem được nội dung này.",
+    "intro": "Điểm đến từ góp ý đã được ban quản trị xem xét và từ việc góp mặt trong cộng đồng. Khi điều chỉnh điểm, hãy nêu lý do; mọi thay đổi đều có trong Nhật ký kiểm tra.",
+    "pendingHeading": "Thời gian gói thành viên cần quyết định",
+    "pendingNote": "Việc duyệt chỉ ghi lại quyết định của bạn. Hãy tự áp dụng thời gian đó; không bao giờ thay đổi thanh toán từ đây.",
+    "noPending": "Không có gì đang chờ.",
+    "pendingLine_other": "{{name}} đã đạt {{level}}: {{count}} tháng {{path}}",
+    "note": "Ghi chú (không bắt buộc)",
+    "approve": "Duyệt",
+    "decline": "Từ chối",
+    "boardHeading": "Bảng xếp hạng",
+    "noBoard": "Chưa có ai có điểm.",
+    "boardLine_other": "{{count}} điểm · {{level}}",
+    "hidden": "không có trong Top Builders",
+    "adjustFor": "Điều chỉnh điểm cho {{name}}",
+    "points": "Điểm (+/−)",
+    "reason": "Lý do (bắt buộc)",
+    "adjust": "Điều chỉnh",
+    "approveFor_other": "Duyệt {{count}} tháng {{path}} cho {{name}}",
+    "declineFor_other": "Từ chối {{count}} tháng {{path}} cho {{name}}"
+  },
+  "paths": {
+    "emerging": "Emerging",
+    "talent": "Talent",
+    "creator": "Creator",
+    "talent_creator": "Talent + Creator",
+    "none": "một lộ trình bạn chưa chọn"
+  }
+}

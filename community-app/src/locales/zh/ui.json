@@ -1,0 +1,22 @@
+{
+  "RoleLine": {
+    "roles": "角色：",
+    "everyoneInSpace": "这个房间里的每一位{{role}}",
+    "everyoneInCollective": "Collective 的每一位{{role}}"
+  },
+  "AiBadge": {
+    "title": "这是 AI 账号，不是真人",
+    "tag": "AI",
+    "account": "账号"
+  },
+  "LiveBadge": {
+    "live": "直播中",
+    "liveNowTitle": "正在直播：{{title}}",
+    "note": "正在直播",
+    "noteTitle": "正在直播：{{title}}"
+  },
+  "DateTile": {
+    "live": "{{date}}，正在直播",
+    "liveTitle": "{{date}}，正在直播：{{title}}"
+  }
+}

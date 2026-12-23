@@ -29,7 +29,7 @@
   "allChapters": "สาขาทั้งหมด",
   "edit": "แก้ไขหน้า",
   "changeCover": "เปลี่ยนภาพปก",
-  "coverOwner": "สาขา {{name}}",
+  "coverOwner": "ของสาขา {{name}}",
   "eventsTitle": "อีเวนต์ที่กำลังจะมา",
   "coordinatorsTitle": "ผู้ประสานงาน",
   "noCoordinators": "ยังไม่มีผู้ประสานงาน",

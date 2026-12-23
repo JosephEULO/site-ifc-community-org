@@ -1,0 +1,120 @@
+{
+  "Header": {
+    "edit": "编辑个人资料",
+    "admin": "横幅和头像",
+    "more": "更多操作",
+    "breadcrumb": "导航路径",
+    "members": "成员",
+    "moderator": "版主",
+    "roles": "角色：",
+    "since": "{{year}} 年加入",
+    "coverPhoto": "默认个人资料封面"
+  },
+  "Panels": {
+    "slots": {
+      "0": "主要",
+      "1": "第二",
+      "2": "第三"
+    },
+    "addPortfolio": "添加到你的作品集",
+    "tmdb": "部分署名来自 TMDB。",
+    "projects": "项目",
+    "browseProjects": "浏览项目",
+    "projectsEmpty": "你发起或加入的项目会显示在这里。",
+    "edit": "编辑",
+    "add": "添加",
+    "srRoles": "角色",
+    "srSkills": "技能",
+    "roles": "角色",
+    "skills": "技能",
+    "membersWith": "具备{{skill}}技能的成员",
+    "skillsPrompt": "你会做什么，与你的角色分开填写：斯坦尼康、调色、舞台打斗。可在“编辑个人资料”中添加。",
+    "special": "特殊技能",
+    "equipment": "器材",
+    "recentPosts": "近期帖子",
+    "nothing": "这里还没有分享内容",
+    "nothingOwner": "你分享内容后，帖子会显示在这里。"
+  },
+  "Overview": {
+    "reel": "作品集锦",
+    "featuredWork": "精选作品",
+    "addReel": "添加 YouTube 或 Vimeo 上的作品集锦，它会在这里播放。",
+    "viewAllWork": "查看所有作品",
+    "prevReel": "上一部作品集锦",
+    "untitled": "未命名的作品集锦",
+    "sample": "示例作品集锦。添加 YouTube 或 Vimeo 链接即可在这里播放。",
+    "nextReel": "下一部作品集锦",
+    "reelN": "作品集锦 {{n}}：{{title}}",
+    "closed": "已关闭",
+    "owner": "负责人",
+    "viewAllProjects": "查看所有项目",
+    "recentProjects": "近期项目",
+    "primary": "主要",
+    "also": "其他角色",
+    "basedIn": "所在地",
+    "pronouns": "代词",
+    "openTo": "愿意接受",
+    "collaborating": "合作",
+    "glance": "概览",
+    "labelColon": "{{label}}：",
+    "noRoles": "还没有选择角色。",
+    "noSkills": "还没有列出技能。",
+    "links": "链接",
+    "newTab": "（在新标签页中打开）",
+    "about": "关于",
+    "bioPrompt": "简单介绍一下你自己和你的作品。",
+    "addBio": "添加个人简介",
+    "noBio": "还没有个人简介。",
+    "aside": "关于这位成员"
+  },
+  "Page": {
+    "tabs": {
+      "overview": "总览",
+      "projects": "项目",
+      "work": "作品集锦与作品",
+      "credits": "履历",
+      "skills": "技能与角色",
+      "activity": "动向",
+      "admin": "管理后台"
+    },
+    "notFound": "找不到该成员",
+    "browse": "浏览成员",
+    "your": "你的",
+    "theirs": "{{name}} 的",
+    "tabsLabel": "{{name}} 的个人资料",
+    "noWork": "还没有分享作品集锦或作品。",
+    "noCredits": "还没有列出履历。",
+    "tmdbImport": "你也可以在<a>个人资料编辑器</a>中从 TMDB 导入履历。",
+    "coverNote": "如果没有自己的横幅，个人资料会显示 Studio 布局的封面照片；可用封面上的“更换照片”来更换它。"
+  },
+  "Visitor": {
+    "title": "登录后即可查看完整的个人资料",
+    "body": "{{name}} 向 Collective 成员分享个人资料：个人简介、作品集和帖子。成员资格免费。",
+    "signIn": "登录",
+    "join": "免费加入 Collective"
+  },
+  "Arrange": {
+    "open": "排列卡片",
+    "region": "排列卡片",
+    "hint": "用手柄拖动卡片，或使用“上移”、“下移”和分栏按钮，然后保存。所有查看个人资料的人都会看到这个顺序。",
+    "auditNote": "更改会连同你的名字记入审计日志。",
+    "reset": "恢复默认",
+    "save": "保存顺序",
+    "saveFailed": "无法保存顺序。",
+    "toMain": "移到主栏",
+    "toSide": "移到侧栏",
+    "nothingYet": "这里还没有内容。"
+  },
+  "CardOrder": {
+    "cards": {
+      "about": "关于",
+      "work": "精选作品",
+      "projects": "近期项目",
+      "glance": "概览",
+      "roles": "角色与技能",
+      "links": "链接"
+    },
+    "unreadable": "无法读取顺序。请重试。",
+    "once": "每张卡片必须出现一次，且只能出现一次。请重新加载后重试。"
+  }
+}

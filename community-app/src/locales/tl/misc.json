@@ -1,0 +1,59 @@
+{
+  "NotFound": {
+    "title": "Na-cut ang eksenang iyan",
+    "back": "Bumalik sa feed",
+    "body": "Hindi namin mahanap ang page na hinahanap mo."
+  },
+  "ComingSoon": {
+    "eyebrow": "Darating sa Phase 2",
+    "badge": "Hindi pa nagagawa",
+    "body": "Nakalaan ang page na ito sa navigation para masubukan na ngayon ang buong layout ng komunidad."
+  },
+  "RouteError": {
+    "title": "Nagkaproblema sa page na ito",
+    "body": "Hindi ikaw ang dahilan nito, at walang nawala. Subukan ulit ang page, o bumalik sa Home.",
+    "home": "Pumunta sa Home"
+  },
+  "ModuleGate": {
+    "loading": "Nilo-load ang {{label}}",
+    "off": "Naka-off ang {{label}}",
+    "manage": "Pamahalaan ang mga module",
+    "backHome": "Bumalik sa Home",
+    "offAdmin": "In-off mo ang bahaging ito ng komunidad. Nananatili ang nilalaman nito at babalik kapag in-on mo ito.",
+    "offMember": "Nagpapahinga muna ang bahaging ito ng komunidad. Silipin ulit ito sa mga susunod na araw.",
+    "adminsOnly": "Para sa mga admin lang sa ngayon ang {{label}}",
+    "checkBack": "Silipin ulit ito sa mga susunod na araw.",
+    "lookAdminsOnly": "Puwede kang tumingin-tingin. Para sa mga admin lang sa ngayon ang {{label}}.",
+    "higherTier": "mas mataas na tier",
+    "upgrade": "Mag-upgrade",
+    "join": "Sumali sa Collective",
+    "partOf": "Bahagi ng {{tier}} ang {{label}}",
+    "unlocks": "Mabubuksan ito sa {{tier}} ({{price}}), kasama ang lahat ng nasa ibaba nito.",
+    "higherUnlocks": "Mabubuksan ito sa mas mataas na tier.",
+    "lookNeedsTier": "Puwede kang tumingin-tingin. Kailangan ng {{tier}} para makilahok sa {{label}}.",
+    "names": {
+      "members": "Directory ng mga miyembro",
+      "events": "Mga event",
+      "projects": "Mga proyekto",
+      "casting": "Mga casting call",
+      "jobs": "Job board",
+      "screening": "Screening Room",
+      "rough_cuts": "Rough Cuts",
+      "talent": "Mga Aktor at Crew",
+      "resources": "Library ng mga resource",
+      "connections": "Mga Connection",
+      "discovery": "Tumuklas",
+      "messages": "Mga mensahe",
+      "live": "Live",
+      "legal_policies": "Mga legal na patakaran",
+      "report_bug": "Mag-report ng Bug",
+      "feature_suggestions": "Magmungkahi ng Feature",
+      "beta_builder_scorecard": "Mga puntos na Beta Builder",
+      "guided_tour": "Guided tour",
+      "link_hints": "Mga paglalarawan ng link",
+      "account_hibernation": "Hibernation ng account",
+      "member_actions": "Mga aksyon sa miyembro",
+      "audition_tracker": "Mga audition ko"
+    }
+  }
+}

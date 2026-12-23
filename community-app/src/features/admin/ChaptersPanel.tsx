@@ -14,7 +14,7 @@ import {
   createChapterRooms, planChapterRooms, removeChapter, removeCoordinator, saveChapter, setChapterArchived, setChapterCover, setChapterModule, setChapterPicture, slugFor,
   timeZones, type Chapter, type ChapterDraft,
 } from '@/core/chapters';
-import { fmtNumber, languageMeta, useT } from '@/core/i18n';
+import { fmtNumber, isLanguage, languageMeta, useT } from '@/core/i18n';
 import { isSuperAdmin } from '@/core/permissions';
 import type { WriteResult } from '@/core/profile/schema';
 import { Button, Card, Skeleton } from '@/design-system';
@@ -95,7 +95,7 @@ function ChapterForm({ chapter, onClose, onSaved }: { chapter: Chapter | null; o
           </label>
           <label className={labelClass}>{t('Chapters.language')}
             <select className={inputClass} value={d.language} onChange={(e) => set({ language: e.target.value as ChapterDraft['language'] })}>
-              {CHAPTER_LANGUAGES.map((l) => <option key={l} value={l}>{languageMeta(l).native}</option>)}
+              {CHAPTER_LANGUAGES.filter(isLanguage).map((l) => <option key={l} value={l}>{languageMeta(l).native}</option>)}
             </select>
           </label>
         </div>

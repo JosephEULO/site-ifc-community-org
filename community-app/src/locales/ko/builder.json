@@ -1,0 +1,126 @@
+{
+  "levels": {
+    "beta_tester": "베타 테스터",
+    "beta_builder": "베타 빌더",
+    "founding_builder": "창립 빌더"
+  },
+  "perks": {
+    "early_access": "새 기능 먼저 써 보기",
+    "builder_circle": "빌더 서클",
+    "roadmap_call": "로드맵 회의 참석"
+  },
+  "reasons": {
+    "bug_confirmed": "버그 확인됨",
+    "serious": "심각한 버그",
+    "first_reporter": "최초 신고",
+    "helpful": "도움이 된 재현 방법 또는 스크린샷",
+    "idea_planned": "아이디어 계획됨",
+    "idea_done": "아이디어 출시됨",
+    "upvote": "내 아이디어 추천",
+    "adjust": "운영팀 조정",
+    "post": "게시물",
+    "helping": "다른 멤버를 도움",
+    "best_answer": "베스트 답변",
+    "event_going": "이벤트 참석 신청",
+    "event_attended": "이벤트 체크인",
+    "participation": "참여"
+  },
+  "how": {
+    "bug_confirmed": "운영팀이 확인한 버그 신고마다 {{count}}포인트.",
+    "serious": "버그 때문에 진행할 수 없는 경우 {{count}}포인트 추가.",
+    "first_reporter": "최초 신고라면 {{count}}포인트 추가.",
+    "helpful": "재현 방법이나 스크린샷이 운영팀에 도움이 되면 {{count}}포인트 추가.",
+    "idea_planned": "운영팀이 아이디어를 계획에 넣으면 {{count}}포인트.",
+    "idea_done": "아이디어가 출시되면 {{count}}포인트 추가.",
+    "upvote": "운영팀이 아이디어를 검토한 뒤 다른 멤버의 추천마다 {{count}}포인트, 아이디어당 최대 {{cap}}포인트.",
+    "zero": "중복, 스팸, 채택되지 않은 신고나 아이디어에는 포인트가 없어요.",
+    "daily": "하루 최대 {{count}}포인트.",
+    "levels": "{{a}}포인트면 베타 테스터, {{b}}포인트면 베타 빌더, {{c}}포인트면 창립 빌더가 돼요.",
+    "post_other": "직접 올린 게시물마다 {{count}}포인트, 하루 최대 {{cap}}포인트.",
+    "helping_other": "다른 멤버의 게시물에 단 댓글마다 {{count}}포인트, 하루 최대 {{cap}}포인트.",
+    "best_answer_other": "내 댓글이 질문의 베스트 답변으로 뽑히면 {{count}}포인트, 하루 최대 {{cap}}포인트.",
+    "event_going_other": "참석 신청한 이벤트마다 {{count}}포인트, 하루 최대 {{cap}}포인트.",
+    "event_attended_other": "체크인한 이벤트마다 {{count}}포인트, 하루 최대 {{cap}}포인트.",
+    "reward_other": "{{level}}: 운영팀이 승인하면 선택한 리워드 플랜의 유료 멤버십 {{count}}개월.",
+    "earned_other": "유료 멤버십은 그냥 주어지는 것이 아니라 활동으로 얻는 거예요. 모두 합쳐 최대 {{count}}개월."
+  },
+  "Card": {
+    "title": "베타 빌더 포인트",
+    "description": "운영팀이 검토한 버그 신고와 아이디어, 커뮤니티 참여로 받는 포인트예요. 모든 멤버의 참여를 기대해요.",
+    "points_other": "{{count}}포인트",
+    "noLevel": "아직 레벨 없음",
+    "progressLabel": "{{level}} 달성까지 진행률",
+    "toNext_other": "{{level}}까지 {{count}}포인트",
+    "top": "최고 레벨에 도달했어요. 고마워요!",
+    "countsLabel": "내 피드백",
+    "counts": {
+      "reportsSent": "보낸 신고",
+      "confirmed": "확인됨",
+      "fixed": "수정됨",
+      "ideasPlanned": "계획된 아이디어",
+      "ideasBuilt": "실현된 아이디어"
+    },
+    "rewardsHeading": "내 리워드",
+    "reward": {
+      "badge": "{{level}} 배지",
+      "perks": "{{level}}: {{perks}}",
+      "free_pending_other": "{{level}}: {{path}} {{count}}개월, 운영팀 승인 대기 중",
+      "free_approved_other": "{{level}}: {{path}} {{count}}개월, 승인됨",
+      "free_declined_other": "{{level}}: {{path}} {{count}}개월, 승인되지 않음",
+      "free_granted_other": "{{level}}: {{path}} {{count}}개월"
+    },
+    "howHeading": "포인트를 받는 방법",
+    "recentHeading": "최근 포인트",
+    "recentLine": "{{points}} · {{reason}}",
+    "showOnTop": "톱 빌더에 나를 표시",
+    "showOnTopHint": "주요 기여자 공개 목록에 이름, 포인트, 레벨이 표시돼요.",
+    "takingPartHeading": "참여",
+    "taking": {
+      "post": "게시물",
+      "helping": "다른 멤버 돕기",
+      "best_answer": "베스트 답변",
+      "event_going": "참석 신청",
+      "event_attended": "체크인"
+    },
+    "takingPartIntro_other": "커뮤니티 참여로 받은 {{count}}포인트. 게시물이 숨겨지거나 삭제되고 참석 신청이 바뀌면 포인트가 회수돼요.",
+    "freeMonths_other": "지금까지 무료 멤버십 {{max}}개월 중 {{count}}개월을 받았어요.",
+    "pathHeading": "내 리워드 플랜",
+    "pathIntro": "무료 기간을 적용할 멤버십을 선택하세요. 언제든지 바꿀 수 있어요. 운영팀이 이미 결정한 리워드의 플랜은 그대로 유지돼요.",
+    "pathNone": "운영팀이 무료 기간을 승인할 수 있도록 리워드 플랜을 선택하세요."
+  },
+  "Top": {
+    "title": "톱 빌더",
+    "intro": "피드백으로 커뮤니티를 함께 만들어 가는 멤버들이에요.",
+    "yours": "내 포인트",
+    "none": "아직 포인트가 없어요. 버그를 신고하거나 기능을 제안해 첫 번째가 되어 보세요.",
+    "line_other": "{{count}}포인트 · {{level}}"
+  },
+  "Admin": {
+    "notYours": "최고 관리자만 볼 수 있어요.",
+    "intro": "포인트는 운영팀이 검토한 피드백과 커뮤니티 참여로 쌓여요. 조정할 때는 이유를 적으세요. 모든 변경은 감사 로그에 기록돼요.",
+    "pendingHeading": "결정할 멤버십 기간",
+    "pendingNote": "승인은 결정만 기록해요. 기간은 직접 적용하세요. 여기에서 결제가 변경되는 일은 없어요.",
+    "noPending": "대기 중인 항목이 없어요.",
+    "pendingLine_other": "{{name}} 님이 {{level}} 레벨에 도달: {{path}} {{count}}개월",
+    "note": "메모(선택)",
+    "approve": "승인",
+    "decline": "거절",
+    "boardHeading": "순위표",
+    "noBoard": "아직 포인트가 없어요.",
+    "boardLine_other": "{{count}}포인트 · {{level}}",
+    "hidden": "톱 빌더에 표시 안 함",
+    "adjustFor": "{{name}} 님의 포인트 조정",
+    "points": "포인트(+/−)",
+    "reason": "이유(필수)",
+    "adjust": "조정",
+    "approveFor_other": "{{name}} 님의 {{path}} {{count}}개월 승인",
+    "declineFor_other": "{{name}} 님의 {{path}} {{count}}개월 거절"
+  },
+  "paths": {
+    "emerging": "Emerging",
+    "talent": "Talent",
+    "creator": "Creator",
+    "talent_creator": "Talent + Creator",
+    "none": "아직 선택하지 않은 플랜"
+  }
+}

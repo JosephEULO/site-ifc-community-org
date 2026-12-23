@@ -1,0 +1,181 @@
+{
+  "Kinds": {
+    "fallback": "챌린지",
+    "weekly": {
+      "label": "매주",
+      "plural": "주간",
+      "blurb": "간단한 주제로 일주일 만에 영화 한 편."
+    },
+    "monthly": {
+      "label": "월간",
+      "plural": "월간",
+      "blurb": "한 달 동안 단편영화 만들기."
+    },
+    "festival": {
+      "label": "영화제",
+      "plural": "영화제",
+      "blurb": "영화제 상영으로 마무리하는 더 큰 챌린지."
+    },
+    "script_to_screen": {
+      "label": "Script to Screen",
+      "plural": "Script to Screen",
+      "blurb": "1년에 한 번, 시나리오만 받아요. 우승한 시나리오는 영화로 제작돼요."
+    }
+  },
+  "Phase": {
+    "upcoming": "다가오는 일정",
+    "open": "출품 접수 중",
+    "judging": "심사 중",
+    "results": "수상작 발표"
+  },
+  "ChallengesGate": {
+    "unavailableTitle": "이용할 수 없는 페이지예요",
+    "backHome": "홈으로 돌아가기",
+    "unavailableBody": "페이지가 옮겨졌거나 지금은 열려 있지 않을 수 있어요.",
+    "offNote": "챌린지가 꺼져 있어요. 설정하는 동안에는 나만 볼 수 있고, 모듈을 켤 때까지 멤버에게는 아무것도 보이지 않아요.",
+    "adminModules": "관리자 › 모듈"
+  },
+  "ChallengesPage": {
+    "tabs": {
+      "current": "진행 중",
+      "upcoming": "예정",
+      "past": "지난 챌린지"
+    },
+    "eyebrow": "제작",
+    "title": "챌린지",
+    "sample": "샘플 챌린지",
+    "create": "챌린지 만들기",
+    "intro": "주간·월간 주제, 영화제 챌린지, 그리고 매년 열리는 Script to Screen. 작품을 만들고, 출품하고, 큰 스크린에서 만나 보세요.",
+    "when": "시기",
+    "kind": "챌린지 종류",
+    "emptyCurrent": "지금은 진행 중인 챌린지가 없어요",
+    "emptyUpcoming": "아직 예정된 챌린지가 없어요",
+    "emptyPast": "아직 지난 챌린지가 없어요",
+    "emptyStaff": "챌린지를 만들면 시작 행사와 상영회가 이벤트에 추가돼요.",
+    "emptyMember": "곧 다시 확인하거나 다른 탭을 살펴보세요."
+  },
+  "ChallengeCard": {
+    "kicksOff": "{{date}} 시작",
+    "deadline": "마감 {{date}}",
+    "closed": "{{date}} 마감됨",
+    "entries_other": "출품작 {{count}}편",
+    "youEntered": "출품했어요"
+  },
+  "ChallengeFormDialog": {
+    "editTitle": "{{title}} 수정",
+    "description": "게시하면 시작 행사와 상영회가 이벤트에 추가되고, 여기에서 변경한 내용이 이벤트에도 반영돼요.",
+    "title": "제목",
+    "kind": "종류",
+    "kindOption": "{{label}}: {{blurb}}",
+    "summary": "요약(카드에 표시됨)",
+    "briefWriters": "작가를 위한 과제",
+    "brief": "과제(주제)",
+    "rules": "규칙(목록으로 쓰려면 줄을 “- ”로 시작하세요)",
+    "prize": "상품(선택)",
+    "prizePlaceholder": "우승한 시나리오는 Collective가 영화로 제작해요.",
+    "kickoffPlace": "시작 행사 장소",
+    "writingStarts": "집필 시작",
+    "productionStarts": "제작 시작",
+    "writingEnds": "집필 종료",
+    "productionEnds": "제작 종료",
+    "announceAtEvent": "이벤트에서 우승작 발표",
+    "holdScreening": "상영회 열기",
+    "winnerAnnouncement": "우승작 발표",
+    "announcementPlace": "발표 장소",
+    "screeningPlace": "상영회 장소",
+    "published": "게시됨: 멤버와 방문자가 볼 수 있고, 관련 이벤트가 이벤트에 표시돼요",
+    "save": "챌린지 저장",
+    "createButton": "챌린지 만들기",
+    "room": "룸",
+    "wholeCommunity": "커뮤니티 전체"
+  },
+  "ChallengePage": {
+    "all": "모든 챌린지",
+    "yearly": "연간",
+    "notPublished": "게시되지 않음",
+    "prize": "상품:",
+    "brief": "과제",
+    "rules": "규칙"
+  },
+  "Calendar": {
+    "heading": "캘린더",
+    "kickoff": "시작",
+    "writingPeriod": "집필 기간",
+    "productionPeriod": "제작 기간",
+    "range": "{{from}} ~ {{to}}",
+    "deadline": "출품 마감일",
+    "winnerAnnounced": "우승작 발표",
+    "screening": "상영회",
+    "seeInEvents": "이벤트에서 보기"
+  },
+  "EntryBox": {
+    "membersEnter": "멤버는 시작일부터 마감일까지 출품할 수 있어요.",
+    "signIn": "로그인하고 참가하기",
+    "opensAt": "출품은 시작일인 {{when}}부터 받아요.",
+    "youEntered": "“{{title}}” 출품을 마쳤어요.",
+    "passed": "마감일이 지나서 이제 바꿀 수 없어요."
+  },
+  "EntryForm": {
+    "yourEntry": "내 출품작",
+    "enter": "이 챌린지에 참가하기",
+    "changeIt": "마감일({{when}})까지 바꾸거나 취소할 수 있어요.",
+    "changeEntry": "마감일({{when}})까지 출품작을 바꾸거나 출품을 취소할 수 있어요.",
+    "scriptTitle": "시나리오 제목",
+    "filmTitle": "영화 제목",
+    "logline": "로그라인(선택)",
+    "script": "시나리오(PDF, 최대 10MB)",
+    "uploaded": "업로드됨: {{name}}. 바꾸려면 파일을 선택하세요.",
+    "filmLink": "영화 링크",
+    "credits": "크레딧(선택)",
+    "rightsScript": "이 시나리오는 내가 썼고, 출품할 권리가 나에게 있어요.",
+    "rightsFilm": "이 영화는 이 챌린지를 위해 내가 만들었고, 출품할 권리가 나에게 있으며, 출연한 모든 사람이 출연에 동의했어요.",
+    "scriptPrivacy": "시나리오는 나와 운영팀만 열 수 있어요. 다른 멤버는 마감일이 지난 뒤 제목과 로그라인을 볼 수 있어요.",
+    "saved": "출품작을 저장했어요.",
+    "save": "출품작 저장",
+    "send": "출품하기",
+    "confirmWithdraw": "출품을 취소할까요?",
+    "withdraw": "요청 취소"
+  },
+  "Gallery": {
+    "winners": "수상작과 출품작",
+    "entries": "출품작",
+    "staffEarly": "멤버는 마감일이 지나야 출품작을 볼 수 있어요. 운영팀이라서 지금 볼 수 있어요.",
+    "judging": "운영팀이 수상작을 고르고 있어요.",
+    "voteMember": "멤버 투표: 가장 마음에 든 작품을 고르세요. 운영팀이 결과를 발표하기 전까지 투표를 바꿀 수 있어요.",
+    "voteStaff": "멤버들이 투표하고 있어요. 결과를 발표하기 전까지 득표수는 운영팀만 볼 수 있고, 가장 많은 표를 받은 작품은 “멤버들의 선택”으로 뽑혀요.",
+    "emptyTitle": "아직 출품작이 없어요",
+    "emptyClosed": "이 챌린지에는 출품작이 없었어요.",
+    "emptyOpen": "출품작이 들어오면 여기에 표시돼요.",
+    "signIn": "출품작을 보려면 로그인하세요."
+  },
+  "EntryCard": {
+    "aMember": "멤버",
+    "previewScript": "미리보기에는 시나리오가 저장되지 않아요. 실제 사이트에서는 PDF가 열려요.",
+    "membersChoice": "멤버들의 선택",
+    "hidden": "운영팀이 숨겼어요.",
+    "hiddenReason": "운영팀이 숨겼어요: {{reason}}",
+    "watch": "감상",
+    "openScript": "시나리오 열기",
+    "scriptPrivate": "시나리오: 작가와 운영팀만 열 수 있어요",
+    "votes_other": "멤버 투표 {{count}}표",
+    "yourVote": "내 투표",
+    "vote": "투표",
+    "forTitle": "({{title}})",
+    "takeBack": "한 번 더 누르면 투표가 취소돼요.",
+    "award": "상",
+    "awardPlaceholder": "우승작",
+    "place": "순위",
+    "saveAward": "상 저장",
+    "whyHide": "숨기는 이유가 무엇인가요? 출품한 사람에게 보여요.",
+    "showAgain": "다시 표시",
+    "hide": "숨기기"
+  },
+  "StaffBar": {
+    "edit": "챌린지 수정",
+    "takeDown": "결과 내리기",
+    "publish": "결과 발표",
+    "confirmRemove": "“{{title}}” 챌린지를 출품작, 이벤트와 함께 삭제할까요?",
+    "awardsHint": "아래 출품작에 상을 준 다음 결과를 발표하세요. 그전까지는 운영팀만 상을 볼 수 있어요.",
+    "takeDownHint": "결과를 내리면 다시 발표할 때까지 멤버 투표가 다시 열려요."
+  }
+}

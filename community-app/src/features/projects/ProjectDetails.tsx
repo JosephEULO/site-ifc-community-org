@@ -126,7 +126,7 @@ export function ProjectDetailsSection({ project, className }: { project: Pick<Pr
   return (
     <section aria-labelledby={headingId} className={clsx('flex flex-col gap-4', className)}>
       <h2 id={headingId} className="sr-only">{t('Details.heading')}</h2>
-      {d.logline && <p className="font-display text-xl italic leading-snug">{d.logline}</p>}
+      {d.logline && <p dir="auto" className="font-display text-xl italic leading-snug">{d.logline}</p>}
       <ProjectVideo url={d.videoUrl} title={project.title} />
       {d.synopsis && (
         <div>

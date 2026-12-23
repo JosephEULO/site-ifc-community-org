@@ -46,7 +46,11 @@
   },
   "QueueItem": {
     "failed": "حدث خطأ ما.",
+    "reports_zero": "لا بلاغات",
     "reports_one": "بلاغ واحد",
+    "reports_two": "بلاغان",
+    "reports_few": "{{count}} بلاغات",
+    "reports_many": "{{count}} بلاغًا",
     "reports_other": "{{count}} بلاغ",
     "reported": {
       "post": "منشور مُبلَّغ عنه",
@@ -99,7 +103,11 @@
   "ProjectReports": {
     "title": "المشاريع المُبلَّغ عنها",
     "empty": "لا مشاريع مُبلَّغ عنها حاليًا.",
+    "reports_zero": "لا بلاغات",
     "reports_one": "بلاغ واحد",
+    "reports_two": "بلاغان",
+    "reports_few": "{{count}} بلاغات",
+    "reports_many": "{{count}} بلاغًا",
     "reports_other": "{{count}} بلاغ",
     "reportedProject": "مشروع مُبلَّغ عنه",
     "firstReported": "أول بلاغ {{ago}}",

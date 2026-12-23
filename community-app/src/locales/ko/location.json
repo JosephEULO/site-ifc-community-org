@@ -1,0 +1,48 @@
+{
+  "LocationDialog": {
+    "titleOwn": "어디에서 활동하세요?",
+    "titleOther": "{{name}} 님의 지역 수정",
+    "titleOtherUnnamed": "이 멤버의 지역 수정",
+    "descriptionOwn": "도시를 고르거나 “우리 동네가 목록에 없어요”를 선택하세요. 프로필에는 도시와 주 또는 지역만, 설정에서 지역을 표시하도록 한 경우에만 보여요.",
+    "descriptionOther": "변경 내용은 이름과 함께 감사 로그에 남아요.",
+    "save": "지역 저장"
+  },
+  "LocationPicker": {
+    "label": "활동 지역",
+    "placeholder": "도시 이름을 입력해 보세요",
+    "cities": "도시",
+    "looking": "찾는 중…",
+    "noMatch": "아직 일치하는 도시가 없어요. 계속 입력하거나 “우리 동네가 목록에 없어요”를 선택하세요.",
+    "hint": "전 세계 어느 도시든 입력할 수 있어요. 범위를 좁히려면 “Newark, NJ”처럼 쉼표 뒤에 주나 국가를 덧붙이세요. 프로필에는 도시와 주 또는 지역만, 표시하기로 선택한 경우에만 보여요.",
+    "notListed": "우리 동네가 목록에 없어요",
+    "country": "국가",
+    "region": "주 또는 지역",
+    "city": "도시 또는 마을",
+    "backToList": "도시 목록으로 돌아가기",
+    "credit": "도시 목록 출처: <geo>GeoNames</geo>, <license>CC BY 4.0</license> 라이선스."
+  },
+  "LocationPrompt": {
+    "label": "활동 지역을 추가하세요",
+    "body": "어디에서 활동하세요? 가까운 멤버가 나를 찾을 수 있도록 도시를 추가하세요. 금방 끝나요.",
+    "add": "내 지역 추가",
+    "notNow": "나중에"
+  },
+  "WhereMembersAre": {
+    "title": "멤버 분포",
+    "members_other": "멤버 {{count}}명",
+    "countries_other": "{{count}}개국",
+    "summary": "{{countries}}, {{members}}. 데모 계정과 AI 계정은 세지 않아요.",
+    "noRegion": "주 또는 지역 없음",
+    "empty": "아직 지역을 추가한 멤버가 없어요."
+  },
+  "Errors": {
+    "pickPlace": "활동 지역을 추가하세요. 도시를 고르거나 “우리 동네가 목록에 없어요”를 선택하세요.",
+    "country": "국가를 선택하세요.",
+    "city": "도시나 마을을 추가하세요.",
+    "cityTooLong": "도시는 {{max}}자까지 쓸 수 있어요.",
+    "regionTooLong": "주 또는 지역은 {{max}}자까지 쓸 수 있어요.",
+    "signIn": "먼저 로그인하세요.",
+    "notFound": "프로필을 찾을 수 없어요.",
+    "ownOnly": "내 지역만 변경할 수 있어요."
+  }
+}

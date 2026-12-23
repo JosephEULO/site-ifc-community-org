@@ -1,0 +1,199 @@
+{
+  "Extras": {
+    "steps": {
+      "profile": "Hoàn thiện hồ sơ của bạn",
+      "profileBody": "Thêm vai trò, ảnh và tác phẩm của bạn.",
+      "space": "Tham gia một Phòng",
+      "spaceBody": "Biên kịch, âm thanh, nhà sản xuất và nhiều hơn nữa.",
+      "event": "Đến một sự kiện",
+      "eventBody": "Workshop, buổi chiếu phim và buổi gặp mặt.",
+      "join": "Tham gia miễn phí",
+      "joinBody": "Tư cách thành viên cộng đồng miễn phí mãi mãi.",
+      "look": "Dạo quanh các Phòng",
+      "lookBody": "Xem các thành viên đang trò chuyện về điều gì.",
+      "see": "Xem sự kiện sắp tới"
+    },
+    "picture": "Ảnh của {{name}}",
+    "goHome": "Đến Trang chủ",
+    "editorTitle": "Các phần của trang Khám phá",
+    "editorDescription": "Đổi tên hoặc ẩn các phần. Hiển thị tối đa {{max}} phần cùng lúc. Ở bố cục Studio, các phần chính giữ nguyên vị trí theo bản thiết kế; thứ tự áp dụng cho bố cục Classic và các phần ở cuối trang.",
+    "sectionTitle": "Tiêu đề phần {{n}}",
+    "show": "Hiển thị {{title}}",
+    "up": "Chuyển {{title}} lên",
+    "down": "Chuyển {{title}} xuống",
+    "cancel": "Hủy",
+    "save": "Lưu các phần"
+  },
+  "V2": {
+    "kinds": {
+      "project": "Dự án",
+      "event": "Sự kiện",
+      "space": "Phòng",
+      "casting": "Thông báo casting"
+    },
+    "featuredNow": "Đang nổi bật",
+    "earlier": "Hiển thị các mục nổi bật trước đó",
+    "more": "Hiển thị thêm mục nổi bật",
+    "panelPhoto": "ảnh ô {{label}}",
+    "includes": "Bao gồm:",
+    "close": "Đóng {{label}}",
+    "browseByCategory": "Xem theo nhóm",
+    "viewProfile": "Xem hồ sơ",
+    "seeking": "Đang tìm {{roles}}",
+    "challenge": "Thử thách",
+    "openProject": "Mở dự án",
+    "activeProjects": "Dự án đang thực hiện",
+    "moreTile_other": "+{{count}} mục nữa",
+    "moreIn": "trong {{label}}"
+  },
+  "Sections": {
+    "viewAll": "Xem tất cả",
+    "featuredFilmmaker": "Nhà làm phim nổi bật",
+    "viewProfile": "Xem hồ sơ",
+    "kindProject": "Dự án",
+    "kindChallenge": "Thử thách",
+    "viewProject": "Xem dự án",
+    "viewChallenge": "Xem Thử thách",
+    "featuredProjects": "Dự án nổi bật",
+    "failed": "Chưa thực hiện được.",
+    "openSpace": "Mở {{name}}",
+    "open": "Mở",
+    "joinSpaceLabel": "Tham gia {{name}}",
+    "joining": "Đang tham gia…",
+    "joinSpace": "Tham gia Phòng",
+    "applyLabel": "Nộp đơn tham gia {{name}}",
+    "apply": "Nộp đơn tham gia",
+    "inviteOnly": "Chỉ qua lời mời",
+    "tierAndUp": "Từ {{tier}} trở lên",
+    "paidMembers": "Thành viên trả phí",
+    "upgrade": "Nâng cấp",
+    "joinCollective": "Tham gia Collective",
+    "members": " thành viên",
+    "joinRsvp": "Tham gia Collective để xác nhận",
+    "onWaitlist": "Trong danh sách chờ",
+    "going": "Bạn sẽ tham gia",
+    "leaveWaitlist": "Rời danh sách chờ",
+    "cancelRsvp": "Hủy xác nhận tham gia",
+    "closed": "Đã đóng đăng ký",
+    "waitlist": "Danh sách chờ",
+    "signUp": "Đăng ký",
+    "rsvp": "Xác nhận tham gia",
+    "orRemote": "{{place}} hoặc từ xa",
+    "remote": "Từ xa",
+    "rolesOpen": " • {{count}} vai diễn đang mở",
+    "paid": "Có thù lao",
+    "unpaid": "Không thù lao",
+    "viewDetails": "Xem chi tiết",
+    "workshop": "Workshop",
+    "details": "Chi tiết",
+    "resourceLibrary": "Thư viện tài nguyên • {{category}}",
+    "resource": "Tài nguyên",
+    "openLibrary": "Mở thư viện",
+    "crewCall": "Tin tìm ê-kíp",
+    "paidGig": "Việc có thù lao",
+    "viewJob": "Xem việc làm"
+  },
+  "Page": {
+    "tabs": {
+      "all": "Tất cả",
+      "people": "Mọi người",
+      "projects": "Dự án",
+      "spaces": "Phòng",
+      "events": "Sự kiện",
+      "opportunities": "Cơ hội",
+      "resources": "Tài nguyên"
+    },
+    "seekingOne": "Đang tìm {{role}}",
+    "titles": {
+      "near": "Những người để kết nối",
+      "spaces": "Phòng sôi nổi",
+      "events": "Sự kiện sắp tới",
+      "calls": "Casting",
+      "welcome": "Bắt đầu",
+      "posts": "Bài đăng nổi bật tuần này"
+    },
+    "groups": {
+      "actors": {
+        "tagline": "Tìm diễn viên",
+        "description": "Người biểu diễn cho màn ảnh, sân khấu và micro, từ vai chính đến quần chúng, lồng tiếng và đóng thế."
+      },
+      "above-the-line": {
+        "tagline": "Đạo diễn, sản xuất, biên kịch",
+        "description": "Những vai trò sáng tạo và lãnh đạo chủ chốt, dẫn dắt một bộ phim từ khâu phát triển đến màn ảnh."
+      },
+      "below-the-line": {
+        "tagline": "Ê-kíp & các bộ phận",
+        "description": "Ê-kíp và các bộ phận tạo nên hình ảnh và âm thanh, trên phim trường và ở khâu hậu kỳ."
+      }
+    },
+    "notes": {
+      "creators": "Showrunner",
+      "development": "Kịch bản, câu chuyện, packaging",
+      "production": "Trợ lý đạo diễn, điều phối, trợ lý sản xuất"
+    },
+    "browseGroup": "Xem {{group}}",
+    "tiles": {
+      "spaces": {
+        "label": "Phòng",
+        "tagline": "Tham gia một cộng đồng",
+        "browse": "Xem các Phòng",
+        "description": "Những cộng đồng bên trong Collective dành cho một nghề, một địa phương hoặc một dự án. Tham gia để đăng bài, trò chuyện và gặp gỡ mọi người."
+      },
+      "projects": {
+        "label": "Dự án",
+        "tagline": "Khám phá & hợp tác",
+        "browse": "Xem các dự án",
+        "description": "Phim và phim bộ mà các thành viên đang làm, cùng những người họ đang tìm."
+      },
+      "events": {
+        "label": "Sự kiện",
+        "tagline": "Gặp gỡ, học hỏi & kết nối",
+        "browse": "Xem các sự kiện",
+        "description": "Buổi chiếu phim, workshop và buổi gặp mặt, trực tuyến và khắp khu vực."
+      },
+      "casting": {
+        "label": "Casting",
+        "tagline": "Thử vai & vai diễn",
+        "browse": "Xem các thông báo casting",
+        "description": "Các buổi thử vai và vai diễn do thành viên đăng, có và không có thù lao."
+      },
+      "jobs": {
+        "label": "Bảng việc làm",
+        "tagline": "Việc làm & việc có thù lao",
+        "browse": "Xem Bảng việc làm",
+        "description": "Việc có thù lao và tin tìm ê-kíp từ các dự án của thành viên."
+      }
+    },
+    "photoLabel": "Ảnh đầu trang Khám phá",
+    "title": "Khám phá",
+    "change": "Thay đổi các phần",
+    "joinFree": "Tham gia miễn phí",
+    "intro": "Tìm người, dự án, cơ hội và những gì đang diễn ra trong khắp Collective.",
+    "show": "Hiển thị trong Khám phá",
+    "nothing": "Chưa có gì để khám phá",
+    "nothingBody": "Thành viên, dự án và sự kiện mới sẽ hiển thị ở đây khi có.",
+    "jobBoard": "Bảng việc làm",
+    "learning": "Học tập & tài nguyên",
+    "panel": {
+      "heading": {
+        "actors": "Diễn viên",
+        "above-the-line": "Vai trò",
+        "below-the-line": "Bộ phận",
+        "spaces": "Phòng được yêu thích",
+        "projects": "Dự án đang thực hiện",
+        "events": "Sắp diễn ra",
+        "casting": "Vai diễn đang mở",
+        "jobs": "Việc làm đang mở"
+      },
+      "members_other": "{{count}} thành viên",
+      "roles_other": "{{count}} vai trò",
+      "departments_other": "{{count}} bộ phận",
+      "spaces_other": "{{count}} Phòng",
+      "projects_other": "{{count}} dự án",
+      "events_other": "{{count}} sự kiện",
+      "open_other": "{{count}} đang mở",
+      "paid": "Có thù lao",
+      "unpaid": "Không thù lao"
+    }
+  }
+}

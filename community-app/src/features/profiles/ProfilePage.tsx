@@ -136,7 +136,7 @@ function ProfileCardView({ member }: { member: Member }) {
             {category && <p className="text-xs font-medium uppercase tracking-[0.2em]" style={{ color: `var(${category.accentVar})` }}>{categoryText(category)}</p>}
             <h1 data-keep-title className="font-display text-3xl sm:text-4xl">{member.displayName}</h1>
             <RoleLine roles={member.roles} size="md" className="mt-1" />
-            <p className="mt-1 text-sm text-muted">@{member.handle}</p>
+            <p className="mt-1 text-sm text-muted"><bdi dir="ltr">@{member.handle}</bdi></p>
           </div>
           {member.platformRole === 'moderator' && <div className="self-start sm:pt-[4.5rem]"><Pill tone="tungsten">{t('common:moderator')}</Pill></div>}
         </div>

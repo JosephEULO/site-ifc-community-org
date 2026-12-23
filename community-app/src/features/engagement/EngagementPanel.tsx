@@ -61,7 +61,7 @@ export function EngagementPanel() {
         <h2 id="eng-months" className="font-display text-xl">{t('Admin.byMonth')}</h2>
         {s.months.length === 0 ? <p className="text-sm text-muted">{t('Admin.nothingYet')}</p> : (
           <table className="w-full text-sm">
-            <thead><tr className="text-left text-xs uppercase tracking-wider text-muted"><th className="py-2 font-normal">{t('Admin.month')}</th><th className="font-normal">{t('Admin.totals.checkIns')}</th><th className="font-normal">{t('Admin.totals.cardShares')}</th></tr></thead>
+            <thead><tr className="text-start text-xs uppercase tracking-wider text-muted"><th className="py-2 font-normal">{t('Admin.month')}</th><th className="font-normal">{t('Admin.totals.checkIns')}</th><th className="font-normal">{t('Admin.totals.cardShares')}</th></tr></thead>
             <tbody>
               {s.months.map((m) => (
                 <tr key={m.month} className="border-t border-line">
@@ -84,7 +84,7 @@ export function EngagementPanel() {
                 <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
                   <Link to={`/events/${e.id}`} className="font-medium hover:text-tungsten">{e.title}</Link>
                   <span className="text-sm text-muted">{fmtDate(e.startsAt)} · {e.location}</span>
-                  <span className="ml-auto text-sm tabular-nums">{t('Admin.eventCounts', { checkIns: e.checkIns, shares: e.cardShares })}</span>
+                  <span className="ms-auto text-sm tabular-nums">{t('Admin.eventCounts', { checkIns: e.checkIns, shares: e.cardShares })}</span>
                   <Button variant="ghost" aria-expanded={openEvent === e.id} onClick={() => setOpenEvent(openEvent === e.id ? null : e.id)}>{openEvent === e.id ? t('Admin.hide') : t('Admin.whoCame')}</Button>
                 </div>
                 {openEvent === e.id && <EventWho eventId={e.id} />}
@@ -103,7 +103,7 @@ export function EngagementPanel() {
                 <div className="flex flex-wrap items-center gap-3">
                   <Avatar member={m.member} size="sm" shape="square" to={`/members/${m.member.handle}`} />
                   <Link to={`/members/${m.member.handle}`} className="font-medium hover:text-tungsten">{m.member.displayName}</Link>
-                  <span className="ml-auto text-sm tabular-nums text-muted">{t('Admin.memberCounts', { checkIns: m.checkIns, shares: m.cardShares, met: m.met, joined: m.joined })}</span>
+                  <span className="ms-auto text-sm tabular-nums text-muted">{t('Admin.memberCounts', { checkIns: m.checkIns, shares: m.cardShares, met: m.met, joined: m.joined })}</span>
                   <Button variant="ghost" aria-expanded={openMember === m.member.id} onClick={() => setOpenMember(openMember === m.member.id ? null : m.member.id)}>{openMember === m.member.id ? t('Admin.hide') : t('Admin.details')}</Button>
                 </div>
                 {openMember === m.member.id && <MemberDetail memberId={m.member.id} />}
@@ -133,7 +133,7 @@ function EventWho({ eventId }: { eventId: string }) {
   if (q.isLoading) return <Skeleton className="mt-2 h-20" />;
   if (!q.data?.ok) return <ErrorList errors={q.data?.errors ?? []} />;
   return (
-    <ul className="mt-3 flex flex-col gap-2 pl-2">
+    <ul className="mt-3 flex flex-col gap-2 ps-2">
       {q.data.value.checkIns.map((c) => (
         <li key={c.member.id} className="flex flex-wrap items-center gap-3 text-sm">
           <Avatar member={c.member} size="sm" shape="square" />

@@ -49,7 +49,7 @@ function Events() {
               <Link to={`/events/${e.id}`} className="relative block h-full overflow-hidden border border-line bg-surface transition hover:border-tungsten/60">
                 {pic ? <Still still={pic} decorative className="aspect-video" />
                   : <span aria-hidden className="block aspect-video bg-[radial-gradient(120%_90%_at_80%_15%,rgb(252_192_26/0.35),transparent_55%),linear-gradient(160deg,#2b2a33,#0e0e12_70%)]" />}
-                <span className="absolute left-3 top-3 rtl:left-auto rtl:right-3"><DateTile iso={e.startsAt} size="md" eventId={e.id} /></span>
+                <span className="absolute start-3 top-3"><DateTile iso={e.startsAt} size="md" eventId={e.id} /></span>
                 <span className="block p-3">
                   <span className="block break-words font-medium">{e.title}</span>
                   <span className="block break-words text-sm text-muted">{eventDate(e.startsAt).full}{e.location ? ` · ${e.location}` : ''}</span>

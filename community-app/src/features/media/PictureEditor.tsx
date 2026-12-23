@@ -128,7 +128,7 @@ export function PictureEditorDialog({ slot, ownerLabel, current, initials, shape
   const slider = (id: string, label: string, value: number, set: (v: number) => void, min: number, max: number, step: number, text: string, enabled = Boolean(src)) => (
     <div className="flex flex-col gap-1">
       <label htmlFor={id} className="flex justify-between gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted"><span>{label}</span><span className="normal-case tracking-normal" aria-hidden>{text}</span></label>
-      <input id={id} type="range" min={min} max={max} step={step} value={value} aria-valuetext={text} disabled={!enabled} onChange={(e) => set(Number(e.target.value))} className="accent-[var(--color-tungsten)]" />
+      <input id={id} type="range" dir={id === ids.x ? 'ltr' : undefined /* the picture's own left and right */} min={min} max={max} step={step} value={value} aria-valuetext={text} disabled={!enabled} onChange={(e) => set(Number(e.target.value))} className="accent-[var(--color-tungsten)]" />
     </div>
   );
   const shadeChanged = withShade && shade !== shadeValue;

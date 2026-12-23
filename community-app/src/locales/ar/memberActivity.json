@@ -15,7 +15,11 @@
     "invites": "الدعوات والترحيب",
     "staff": "إجراءات الفريق"
   },
+  "count_zero": "لا إدخالات",
   "count_one": "إدخال واحد",
+  "count_two": "إدخالان",
+  "count_few": "{{count}} إدخالات",
+  "count_many": "{{count}} إدخالًا",
   "count_other": "{{count}} إدخال",
   "empty": "لا شيء مسجّل هنا بعد.",
   "loadMore": "تحميل المزيد",

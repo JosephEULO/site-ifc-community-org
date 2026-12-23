@@ -1,0 +1,206 @@
+{
+  "StatusPanel": {
+    "apply": "Nộp đơn tham gia Indie Film Lab",
+    "freeFirst": "Bạn tham gia Collective miễn phí trước, rồi nộp đơn vào Lab.",
+    "member": "Bạn là thành viên Lab",
+    "staff": "Bạn điều hành Lab",
+    "pendingTitle": "Đơn đang chờ xem xét",
+    "pendingBody": "Joseph tự mình xem từng đơn. Trong lúc chờ, bạn có thể khám phá phần xem trước công khai, nhưng các cuộc thảo luận của Lab vẫn đóng cho đến khi bạn được duyệt.",
+    "view": "Xem đơn của bạn",
+    "infoTitle": "Joseph cần thêm thông tin",
+    "infoBody": "Bổ sung phần được yêu cầu rồi gửi lại đơn.",
+    "update": "Cập nhật đơn của bạn",
+    "declinedTitle": "Đơn của bạn chưa được chấp nhận lần này",
+    "details": "Xem chi tiết"
+  },
+  "LabPage": {
+    "adminContext": "trang Indie Film Lab",
+    "ownerLabel": "của trang Indie Film Lab",
+    "eyebrow": "Một Phòng trong Indie Film Collective",
+    "intro": "Một xưởng mở cho những người kể chuyện độc lập: tay nghề, tâm lý và chuyện kinh doanh khi làm phim mà không cần chờ ai cho phép. Có gì quay nấy, bên cạnh những người sẽ giúp bạn làm tốt hơn.",
+    "inviteLinks": "Link mời nộp đơn",
+    "insideTitle": "Có gì bên trong",
+    "inside": {
+      "workshops": {
+        "title": "Workshop",
+        "body": "Các buổi học nhóm nhỏ về đạo diễn, ánh sáng, âm thanh và chuyện kinh doanh của phim indie."
+      },
+      "challenges": {
+        "title": "Thử thách hằng tháng",
+        "body": "Làm trọn một phim ngắn từ đề bài, với ê-kíp tìm ngay trong cộng đồng."
+      },
+      "roughCuts": {
+        "title": "Các buổi chiếu Rough Cuts",
+        "body": "Chiếu tác phẩm đang làm dở và nhận góp ý có hệ thống, tôn trọng."
+      },
+      "resources": {
+        "title": "Tài nguyên dành cho thành viên",
+        "body": "Biểu mẫu, thỏa thuận và hướng dẫn, gồm cả Sweat Equity Agreement."
+      }
+    },
+    "previewsTitle": "Xem trước công khai",
+    "previewsNote": "Một số hoạt động chọn lọc của Lab, chia sẻ rộng rãi cho mọi người.",
+    "previews": {
+      "challenge": {
+        "kind": "Xem trước Thử thách",
+        "title": "Một bối cảnh, một ngọn đèn",
+        "body": "Đề bài tháng 12: một phim ngắn trọn vẹn chỉ dùng một bối cảnh và một nguồn sáng."
+      },
+      "workshop": {
+        "kind": "Xem trước workshop",
+        "title": "Có gì quay nấy",
+        "body": "Quay phim bằng điện thoại: ống kính, phơi sáng và chống rung với thiết bị ngay trong túi bạn."
+      },
+      "screening": {
+        "kind": "Xem trước buổi chiếu phim",
+        "title": "Rough Cuts: đêm phim đang làm dở",
+        "body": "Thành viên chiếu bản dựng trong không khí ủng hộ và ra về với những góp ý rõ ràng."
+      }
+    },
+    "howTitle": "Cách tham gia",
+    "how": {
+      "apply": {
+        "title": "Nộp đơn",
+        "body": "Kể cho chúng tôi về công việc của bạn và điều bạn mong muốn ở Indie Film Lab."
+      },
+      "review": {
+        "title": "Xem xét từng đơn",
+        "body": "Joseph tự mình đọc từng đơn. Chỉ nộp đơn thì chưa được vào Lab."
+      },
+      "decision": {
+        "title": "Quyết định",
+        "body": "Bạn sẽ được duyệt, được đề nghị bổ sung thông tin, hoặc bị từ chối, và trường hợp nào bạn cũng được báo."
+      }
+    },
+    "fromMembers": "Lời của thành viên",
+    "testimonials": {
+      "editor": {
+        "quote": "“Những góp ý ở Rough Cuts đã thay đổi cái kết của tôi. Cuối cùng tôi cũng dám tin vào cảnh phim lặng.”",
+        "who": "Thành viên Lab, dựng phim"
+      },
+      "director": {
+        "quote": "“Cả ê-kíp cho phim ngắn dự Thử thách đầu tiên của tôi đều là những người tôi gặp ở đây.”",
+        "who": "Thành viên Lab, đạo diễn"
+      }
+    },
+    "discussions": "Thảo luận của Lab",
+    "share": "Chia sẻ với thành viên Lab…",
+    "closed": "Các cuộc thảo luận, bản ghi workshop và bài dự thi Thử thách của Lab chỉ dành cho thành viên đã được duyệt."
+  },
+  "LabLook": {
+    "apply": "Nộp đơn tham gia Lab",
+    "adminContext": "trang Indie Film Lab",
+    "inviteLinks": "Link mời",
+    "inviteNote": "Chỉ người kiểm duyệt của Phòng này và Super Admin mới có thể tạo link mời.",
+    "insideTitle": "Lab có những gì",
+    "previewsTitle": "Sắp diễn ra ở Lab",
+    "howTitle": "Cách trở thành thành viên Lab",
+    "bannerAlt": "Các nhà làm phim quây quanh máy quay trên phim trường ánh sáng mờ",
+    "goToDiscussions": "Đến Thảo luận"
+  },
+  "ApplicationForm": {
+    "optional": "không bắt buộc",
+    "draftBadge": "Câu hỏi bản nháp",
+    "draftNote": "Các câu hỏi này chỉ là tạm thời cho đến khi Joseph duyệt nội dung cuối cùng.",
+    "checkAnswers": "Một số câu trả lời cần xem lại. Các câu đó đã được đánh dấu ở trên.",
+    "sending": "Đang gửi…",
+    "readsEvery": "Joseph đọc từng đơn. Chỉ gửi đơn thì chưa được vào Lab.",
+    "questions": {
+      "background": {
+        "label": "Hãy kể về chặng đường làm phim của bạn đến nay.",
+        "hint": "Dự án, vai trò, việc học, hoặc đơn giản là điều đã đưa bạn đến với phim. Mọi trình độ đều được chào đón."
+      },
+      "goals": {
+        "label": "Bạn muốn làm hoặc học gì ở Lab trong sáu tháng tới?"
+      },
+      "workLink": {
+        "label": "Link đến tác phẩm của bạn (không bắt buộc)",
+        "hint": "Reel, phim ngắn, portfolio hoặc trang mạng xã hội. Bắt đầu bằng https://"
+      },
+      "feedback": {
+        "label": "Bạn thích góp ý và nhận góp ý về tác phẩm sáng tạo như thế nào?",
+        "hint": "Indie Film Lab sống nhờ những góp ý chân thành, tử tế, nhất là ở các buổi chiếu Rough Cuts."
+      },
+      "interests": {
+        "label": "Bạn quan tâm nhất đến phần nào của Lab?",
+        "hint": "Chọn ít nhất một mục."
+      },
+      "agreement": {
+        "label": "Tôi sẽ tôn trọng các thành viên khác của Lab, và giữ các tác phẩm cùng góp ý được chia sẻ trong phạm vi Lab."
+      }
+    },
+    "interests": {
+      "workshops": "Workshop",
+      "challenges": "Thử thách hằng tháng",
+      "roughCuts": "Các buổi chiếu Rough Cuts",
+      "collaborating": "Hợp tác trong các dự án",
+      "resources": "Tài nguyên dành cho thành viên"
+    },
+    "errors": {
+      "tooLong": "Phần này cần dưới {{max}} ký tự.",
+      "tooShort": {
+        "background": "Viết ít nhất {{min}} ký tự về chặng đường làm phim của bạn.",
+        "goals": "Viết ít nhất {{min}} ký tự về mục tiêu của bạn.",
+        "feedback": "Viết ít nhất {{min}} ký tự về cách bạn góp ý và nhận góp ý."
+      },
+      "workLink": "Nhập link đầy đủ, bắt đầu bằng https://",
+      "interests": "Chọn ít nhất một phần của Lab.",
+      "agreement": "Vui lòng đồng ý trước khi gửi."
+    }
+  },
+  "ApplicationStatus": {
+    "progress": "Tiến trình của đơn",
+    "steps": {
+      "sent": "Đã gửi đơn",
+      "review": "Joseph tự mình xem xét",
+      "decision": "Quyết định"
+    },
+    "pending": {
+      "title": "Đơn của bạn đang ở chỗ Joseph",
+      "body": "Joseph tự mình xem từng đơn. Cho đến khi được duyệt, bạn có thể khám phá phần xem trước công khai của Lab, nhưng các cuộc thảo luận, sự kiện và tài nguyên của Lab vẫn đóng."
+    },
+    "more_information_requested": {
+      "title": "Joseph cần thêm một chút thông tin",
+      "body": "Bổ sung phần được yêu cầu bên dưới rồi gửi lại đơn. Đơn sẽ được đưa vào xem xét lại ngay."
+    },
+    "approved": {
+      "title": "Bạn đã được nhận. Chào mừng đến với Indie Film Lab",
+      "body": "Các cuộc thảo luận, sự kiện và tài nguyên của Lab giờ đã mở cho bạn."
+    },
+    "declined": {
+      "title": "Đơn của bạn chưa được chấp nhận lần này",
+      "body": "Cảm ơn bạn đã nộp đơn. Bạn vẫn là thành viên chính thức của Collective, với mọi Phòng và sự kiện."
+    },
+    "fromJoseph": "Joseph, {{when}}",
+    "sent": "Gửi {{when}}",
+    "updated": "cập nhật {{when}}",
+    "invitedBy": "do {{name}} mời"
+  },
+  "Answers": {
+    "title": "Câu trả lời của bạn",
+    "background": "Chặng đường làm phim đến nay",
+    "goals": "Mục tiêu sáu tháng",
+    "workLink": "Link tác phẩm",
+    "noLink": "Không có",
+    "feedback": "Góp ý",
+    "interests": "Quan tâm đến"
+  },
+  "ApplyPage": {
+    "applyTitle": "Nộp đơn tham gia Indie Film Lab",
+    "yourTitle": "Đơn ứng tuyển vào Lab của bạn",
+    "intro": "Mọi đơn đều do chính Joseph đọc và quyết định. Chỉ gửi đơn thì chưa được vào Lab.",
+    "signInTitle": "Bắt đầu với hồ sơ Collective miễn phí",
+    "signInBody": "Indie Film Lab là một Phòng trong Indie Film Collective, nên bạn nộp đơn bằng hồ sơ Collective của mình. Chỉ mất vài phút và hoàn toàn miễn phí.",
+    "join": "Tham gia Collective",
+    "backToLab": "Quay lại phần xem trước của Lab",
+    "closedTitle": "Hiện đang tạm dừng nhận đơn",
+    "closedBody": "Lab tạm thời không nhận đơn mới. Hãy khám phá phần xem trước công khai và sớm quay lại nhé.",
+    "alreadyTitle": "Bạn đã là thành viên Lab",
+    "enter": "Vào Lab",
+    "invited": "{{name}} mời bạn nộp đơn. Đơn của bạn sẽ ghi điều này; Joseph vẫn tự mình đọc và quyết định.",
+    "inviteBroken": "Link mời đó không còn dùng được, nhưng bạn vẫn có thể nộp đơn mà không cần link.",
+    "send": "Gửi đơn",
+    "updateTitle": "Cập nhật đơn của bạn",
+    "sendAgain": "Gửi lại"
+  }
+}

@@ -1,0 +1,256 @@
+{
+  "LivePage": {
+    "membersOnly": "Para sa mga miyembro ang Live",
+    "join": "Sumali sa Collective",
+    "signIn": "Mag-sign in para manood ng mga live session sa mga Room mo.",
+    "unavailable": "Hindi available ang session na ito",
+    "browseSpaces": "Tingnan ang mga Room",
+    "unavailableHelp": "Baka nasa Room ito na hindi mo nakikita, o baka wala talaga ito.",
+    "liveNow": "Live ngayon",
+    "ended": "Tapos na",
+    "demo": "Preview: halimbawang session",
+    "aHost": "Isang host",
+    "end": "Tapusin ang session",
+    "endedNotice": "Natapos na ang live session na ito.",
+    "savedWithReplay": "Naka-save ito sa <a>Library ng mga resource</a> sa ilalim ng Mga live replay, kasama ang replay nito, ang chat, at ang mga tanong.",
+    "saved": "Naka-save ito sa <a>Library ng mga resource</a> sa ilalim ng Mga live replay, kasama ang chat at ang mga tanong.",
+    "keptHere": "Nakatago rito ang chat at mga tanong nito."
+  },
+  "Stage": {
+    "tierTitle": "Bahagi ng Collective+ Emerging pataas ang Live",
+    "tierHelp": "I-upgrade ang membership mo para manood ng mga live session, makipag-chat, at magtanong.",
+    "seeMemberships": "Tingnan ang mga membership",
+    "noReplay": "Walang replay: hindi na-record ang session na ito. Nakatago rito ang chat at mga tanong nito.",
+    "replay": "Replay",
+    "twitchTitle": "Nasa Twitch ang replay",
+    "twitchHelp": "Itinatago ng Twitch ang mga nakaraang broadcast sa channel ng host. Nakatago rito ang chat at mga tanong mula sa session na ito.",
+    "watchOnTwitch": "Manood sa Twitch",
+    "newTab": "(magbubukas sa bagong tab)",
+    "onSite": "Nasa {{site}} ang session na ito",
+    "dontShare": "Ang mga taong nakakakita lang ng Room na ito ang nakakakuha ng link na ito. Huwag sana itong ibahagi sa labas ng Collective.",
+    "joinLive": "Sumali nang live",
+    "joinLiveSr": "sa {{site}} (magbubukas sa bagong tab)",
+    "meetingEnded": "Natapos na ang meeting.",
+    "anotherSite": "ibang site",
+    "zoomReason": "Sa Zoom muna bumubukas ang mga Zoom meeting sa ngayon. Kailangan ng in-page meeting player ng Zoom ng mas lumang bersyon ng toolkit na pinagbatayan ng site na ito.",
+    "otherReason": "Bubukas ito sa {{site}}, sa bagong tab. Mga link na kilala lang ng site na ito ang pine-play nito sa loob ng page: puwedeng magpanggap na Collective o humingi ng mga detalye mo ang isang naka-frame na page mula sa hindi kilalang site.",
+    "noFrameReason": "Hindi pinapayagan ng {{site}} na ipakita sa loob ng ibang site ang mga meeting nito, kaya bubukas ito sa bagong tab."
+  },
+  "LinkVideo": {
+    "cantPlay": "Hindi ma-play rito ang stream na ito.",
+    "label": "Live: {{title}}"
+  },
+  "ZoomMeetingInPage": {
+    "cantShow": "Hindi maipakita rito ang meeting na ito.",
+    "watchHere": "Manood dito"
+  },
+  "Conversation": {
+    "label": "Chat at mga tanong",
+    "tabs": {
+      "Chat": "Chat",
+      "Questions": "Mga tanong"
+    },
+    "chatMessages": "Mga mensahe sa chat",
+    "noMessages": "Wala pang mensahe. Mag-hello.",
+    "noQuestions": "Wala pang tanong.",
+    "ended": "Natapos na ang live session na ito. Pinanatili ang chat at mga tanong kung ano ang mga iyon."
+  },
+  "MessageItem": {
+    "deleted": "Na-delete na miyembro",
+    "answered": "Nasagot na",
+    "hidden": "Nakatago",
+    "markUnanswered": "Markahang hindi pa nasasagot",
+    "markAnswered": "Markahang nasagot na",
+    "restore": "I-restore",
+    "hide": "Itago",
+    "from": "mensahe mula kay {{name}}",
+    "aMember": "isang miyembro",
+    "aMemberCap": "Isang miyembro"
+  },
+  "Composer": {
+    "chatLabel": "Mag-message sa chat",
+    "questionLabel": "Magtanong",
+    "chatPlaceholder": "Magsabi ng kahit ano…",
+    "questionPlaceholder": "Ang tanong mo para sa host…",
+    "ask": "Itanong"
+  },
+  "EndDialog": {
+    "title": "Tapusin ang session na ito?",
+    "description": "Magsasara ang chat. Mapupunta sa library ng Room na ito ang link ng replay, kung saan mahahanap ito ng mga miyembro.",
+    "doneReplay": "Tapos na. Nasa library na ng Room ang replay.",
+    "doneNoReplay": "Tapos na. Walang link ng replay na mase-save.",
+    "cameraFirst": "Ihinto muna ang camera mo para ma-upload ang recording nito. Pagkatapos, mapupunta ang replay sa library ng Room na ito.",
+    "replayLink": "Link ng replay (opsyonal)",
+    "keepsRecording": "Iwanang blangko para i-save ang parehong link: doon itinatago ng platform ang recording.",
+    "pasteRecording": "I-paste kung saan nakatago ang recording, kung mayroon.",
+    "keepGoing": "Ituloy lang"
+  },
+  "LiveNowBar": {
+    "label": "Live ngayon",
+    "watch": "Manood"
+  },
+  "MoreLive": {
+    "more_one": "+{{count}} pang live",
+    "more_other": "+{{count}} pang live",
+    "label": "Iba pang live ngayon"
+  },
+  "sessionWhen": {
+    "since": "Live mula {{time}}",
+    "ended": "Natapos {{time}}"
+  },
+  "CameraStage": {
+    "replayAlt": "Live replay",
+    "notLoaded": "Hindi naka-load sa preview ang player na ito.",
+    "notReady": "Hindi pa handa ang player.",
+    "cantPlayPass": "Hindi kayang i-play ng pass na ito ang stream.",
+    "cantBroadcastPass": "Hindi makakapag-broadcast ang pass na ito.",
+    "cantPlayNow": "Hindi ma-play ang stream sa ngayon.",
+    "stream": "Stream ng camera",
+    "connecting": "Kumokonekta…",
+    "host": "Host",
+    "allowCamera": "Payagan ang camera at microphone para makapag-live.",
+    "cameraFailed": "Hindi gumana ang camera.",
+    "stopped": "Huminto na ang broadcast. Tapusin ang session para isara ang chat.",
+    "stoppedUploaded": "Huminto na ang broadcast at na-upload na ang replay. Tapusin ang session para i-save ito sa library ng Room.",
+    "stoppedNoUpload": "Huminto na ang broadcast, pero hindi na-upload ang replay.",
+    "stoppedError": "Huminto na ang broadcast. {{error}}",
+    "yourCamera": "Camera mo",
+    "ready": "Handa na kapag handa ka na. Mapapanood nang live ang camera at microphone mo ng mga taong nakakakita ng Room na ito.",
+    "starting": "Nagsisimula…",
+    "start": "Simulan ang camera",
+    "saving": "Sine-save ang replay…",
+    "stop": "Ihinto ang camera",
+    "recorded": "Nire-record ang camera mo para sa replay.",
+    "replayLabel": "Replay: {{title}}",
+    "noReplay": "Natapos na ang session na ito. Wala itong replay."
+  },
+  "RealtimeStage": {
+    "title": {
+      "stream": "Stream ng camera",
+      "full": "Puno na ang Live"
+    },
+    "state": {
+      "connecting": "Kumokonekta…",
+      "waiting": "Hindi pa naka-on ang camera ng host. Kusang lalabas ang larawan.",
+      "full": "Puno na ang lahat ng puwesto sa ngayon. Awtomatiko kang makakapasok kapag may bakante na, at puwede ka pa ring makipag-chat.",
+      "capped": "Naubos na ang Live video ngayong buwan, kaya walang bagong makakapanood sa ngayon. Puwede ka pa ring makipag-chat.",
+      "ended": "Hindi mo mapapanood ang session na ito sa ngayon.",
+      "failed": "Hindi ma-play ang stream sa ngayon. Sinusubukan ulit…"
+    },
+    "unmute": "I-tap para sa tunog",
+    "reconnecting": "Kumokonekta ulit…",
+    "notRecorded": "Hindi nire-record ang Live na ito, kaya walang magiging replay.",
+    "watching_one": "{{n}} tao ang nanonood. May puwesto para sa {{limit}}.",
+    "watching_other": "{{n}} tao ang nanonood. May puwesto para sa {{limit}}.",
+    "hostReconnecting": "Naputol ang koneksyon mo. Kumokonekta ulit…",
+    "nearLimit": "Paubos na ang Live video ngayong buwan: {{used}} sa {{cap}} GB ang nagamit.",
+    "atCap": "Naubos na ang Live video ngayong buwan. Puwedeng manatili ang mga nanonood, pero walang bagong makakasali."
+  },
+  "GoLiveDialog": {
+    "cantHostOther": "Hindi ka puwedeng mag-host ng ibang link dito.",
+    "cantHostCamera": "Hindi ka puwedeng mag-host ng Live mula sa camera dito.",
+    "offOther": "Hindi pa nakakonekta: naka-off ang ibang mga link.",
+    "offCamera": "Hindi pa naka-set up ang pag-live mula sa camera mo. Piliin na lang ang “Link ng stream o meeting”.",
+    "anyLink": "Anumang https na link ng stream o meeting.",
+    "minutesUsed": "Naubos na ang mga minuto ng camera ngayong buwan.",
+    "videoUsed": "Naubos na ang Live video ngayong buwan.",
+    "minutesLeft_one": "{{minutes}} minuto pa ng camera ang natitira ngayong buwan.",
+    "minutesLeft_other": "{{minutes}} minuto pa ng camera ang natitira ngayong buwan.",
+    "joinButton": "{{site}}: may button na “Sumali nang live” ang mga miyembro.",
+    "playsHere": "{{site}}: dito nagpe-play, sa loob ng komunidad.",
+    "fullLink": "Gumamit ng buong https na link, tulad ng https://example.com/live.",
+    "hls": "Isang live stream (HLS): dito nagpe-play, sa loob ng komunidad.",
+    "videoFile": "Isang video file: dito nagpe-play, sa loob ng komunidad.",
+    "unknownSite": "May button na “Sumali nang live” ang mga miyembro na nagbubukas nito sa bagong tab. Hindi ipinapakita sa loob ng page ang mga site na hindi kilala ng komunidad, para hindi sila makapagpanggap na Collective.",
+    "paste": "Mag-paste ng link mula sa YouTube, Facebook, Twitch, Vimeo, o StreamYard (isang player), o sa Zoom, Riverside, o Google Meet (isang button na “Sumali nang live”).",
+    "title": "Mag-live sa {{space}}",
+    "description": "Ipapaalam sa mga miyembro ng Room na ito na naka-live ka, ayon sa settings nila sa notification. Ang mga taong nakakakita lang ng Room na ito ang puwedeng manood o sumali.",
+    "how": "Paano ka magla-live",
+    "kindLink": "Link ng stream o meeting",
+    "kindOther": "Ibang link",
+    "kindCamera": "Mula sa camera ko",
+    "link": "Link",
+    "sessionTitle": "Pamagat",
+    "about": "Tungkol saan ito (opsyonal)",
+    "goLive": "Mag-live"
+  },
+  "SpaceLive": {
+    "heading": "Live",
+    "nobody": "Walang naka-live dito sa ngayon.",
+    "replay": "Replay · {{when}}",
+    "replayTag": "Replay",
+    "listLabel": "Mga live at replay sa {{space}}"
+  },
+  "UnsubscribePage": {
+    "working": "Nag-a-unsubscribe",
+    "done": "Naka-unsubscribe ka na",
+    "back": "Bumalik sa Collective",
+    "doneHelp": "Hindi ka na makakatanggap ng mga email mula sa community guide. Mananatili ang lahat ng iba pa kung ano ang mga iyon.",
+    "failed": "Hindi gumana ang link na iyan",
+    "failedHelp": "Baka hindi ito kumpleto. Subukan ulit ang link mula sa email."
+  },
+  "SpaceMeetings": {
+    "onNow": "Nagaganap ngayon",
+    "heading": "Mga meeting",
+    "start": "Magsimula ng meeting",
+    "empty": "Wala pang meeting. Magsimula ng isa ngayon o magplano ng isa para sa ibang araw: sasali ang mga miyembro sa video, dito mismo sa page.",
+    "inMeeting": "{{n}} sa {{cap}} ang nasa meeting",
+    "hostedBy": "Host si {{name}}"
+  },
+  "ScheduleMeetingDialog": {
+    "title": "Magsimula ng meeting sa {{space}}",
+    "description_one": "Sasali sa video ang mga miyembrong nakakakita ng Room na ito, dito mismo sa page. Hanggang {{count}} tao sa isang pagkakataon.",
+    "description_other": "Sasali sa video ang mga miyembrong nakakakita ng Room na ito, dito mismo sa page. Hanggang {{count}} tao sa isang pagkakataon.",
+    "when": "Kailan",
+    "now": "Ngayon",
+    "later": "Sa ibang oras",
+    "dateTime": "Petsa at oras",
+    "schedule": "I-schedule ang meeting"
+  },
+  "Scheduled": {
+    "starts": "Magsisimula {{when}}",
+    "hostHelp": "Simulan ito kapag handa ka na. Makakasali na sa video ang mga miyembrong nakakakita ng Room na ito.",
+    "memberHelp": "Bumalik kapag nagsimula na ito. Sasali ka sa video, dito mismo sa page.",
+    "start": "Simulan ang meeting"
+  },
+  "MeetingPage": {
+    "membersOnly": "Para sa mga miyembro ang mga meeting",
+    "signIn": "Mag-sign in para sumali sa mga meeting sa mga Room mo.",
+    "unavailable": "Hindi available ang meeting na ito",
+    "onNow": "May meeting ngayon",
+    "meeting": "Meeting",
+    "private": "Pribadong tawag",
+    "demo": "Preview: walang naka-video",
+    "ended": "Natapos na ang meeting na ito.",
+    "tierTitle": "Bahagi ng Collective+ Emerging pataas ang mga meeting",
+    "tierHelp": "I-upgrade ang membership mo para sumali sa mga meeting sa video."
+  },
+  "Room": {
+    "endedForAll": "Tinapos mo ang meeting para sa lahat.",
+    "notLoaded": "Hindi naka-load dito ang video player.",
+    "cantJoin": "Hindi masalihan ang meeting sa ngayon.",
+    "allowCamera": "Payagan ang camera at microphone para makita at marinig ka.",
+    "left": "Umalis ka sa meeting.",
+    "label": "Video ng meeting",
+    "youreIn": "Pasok ka na",
+    "joinOnVideo": "Sumali sa video",
+    "previewOnly": "Preview lang: walang binubuksang camera at walang naka-video.",
+    "joining": "Sumasali…",
+    "offUntil": "Mananatiling naka-off ang camera at microphone mo hanggang i-on mo ang mga ito. Ang mga taong nakakakita lang ng Room na ito ang makakasali.",
+    "joinAgain": "Sumali ulit",
+    "join": "Sumali sa meeting",
+    "cameraOff": "I-off ang camera",
+    "cameraOn": "I-on ang camera",
+    "leave": "Umalis",
+    "endForAll": "Tapusin para sa lahat",
+    "people_one": "{{count}} ang nasa meeting",
+    "people_other": "{{count}} ang nasa meeting",
+    "end": "Tapusin ang meeting",
+    "you": "Ikaw",
+    "aloneIn": "Pasok ka na. Wala pang ibang naka-video.",
+    "mute": "I-mute",
+    "unmute": "I-unmute",
+    "inCall_one": "{{count}} ang nasa tawag",
+    "inCall_other": "{{count}} ang nasa tawag"
+  }
+}

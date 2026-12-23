@@ -1,0 +1,185 @@
+{
+  "Kinds": {
+    "fallback": "Sfida",
+    "weekly": {
+      "label": "Ogni settimana",
+      "plural": "Settimanali",
+      "blurb": "Uno spunto veloce, un film in una settimana."
+    },
+    "monthly": {
+      "label": "Mensile",
+      "plural": "Mensili",
+      "blurb": "Un mese per realizzare un corto."
+    },
+    "festival": {
+      "label": "Festival",
+      "plural": "Festival",
+      "blurb": "Una Sfida più grande che finisce con una proiezione a un festival."
+    },
+    "script_to_screen": {
+      "label": "Script to Screen",
+      "plural": "Script to Screen",
+      "blurb": "Una volta l’anno e solo per sceneggiature. La sceneggiatura vincitrice viene prodotta."
+    }
+  },
+  "Phase": {
+    "upcoming": "In arrivo",
+    "open": "Partecipazione aperta",
+    "judging": "In valutazione",
+    "results": "Vincitori annunciati"
+  },
+  "ChallengesGate": {
+    "unavailableTitle": "Questa pagina non è disponibile",
+    "backHome": "Torna alla home",
+    "unavailableBody": "Potrebbe essere stata spostata, oppure al momento non è aperta.",
+    "offNote": "Le Sfide sono disattivate. Puoi vederle solo tu mentre le prepari; i membri non vedono nulla finché non attivi il modulo.",
+    "adminModules": "Admin, Moduli"
+  },
+  "ChallengesPage": {
+    "tabs": {
+      "current": "Aperte ora",
+      "upcoming": "In arrivo",
+      "past": "Passate"
+    },
+    "eyebrow": "Creare",
+    "title": "Sfide",
+    "sample": "Sfide di esempio",
+    "create": "Crea una Sfida",
+    "intro": "Spunti settimanali e mensili, Sfide da festival e il nostro Script to Screen annuale. Crea qualcosa, mettilo in gara e guardalo sul grande schermo.",
+    "when": "Quando",
+    "kind": "Tipo di Sfida",
+    "emptyCurrent": "Al momento nessuna Sfida è aperta",
+    "emptyUpcoming": "Ancora niente in arrivo",
+    "emptyPast": "Ancora nessuna Sfida passata",
+    "emptyStaff": "Creane una: il lancio e la proiezione appariranno in Eventi.",
+    "emptyMember": "Torna presto a dare un’occhiata, oppure guarda in un’altra scheda."
+  },
+  "ChallengeCard": {
+    "kicksOff": "Lancio il {{date}}",
+    "deadline": "Scadenza {{date}}",
+    "closed": "Chiusa il {{date}}",
+    "entries_one": "{{count}} opera in gara",
+    "entries_many": "{{count}} opere in gara",
+    "entries_other": "{{count}} opere in gara",
+    "youEntered": "Stai partecipando"
+  },
+  "ChallengeFormDialog": {
+    "editTitle": "Modifica {{title}}",
+    "description": "Quando la pubblichi, il lancio e la proiezione appaiono in Eventi e seguono ogni modifica che fai qui.",
+    "title": "Titolo",
+    "kind": "Tipo",
+    "kindOption": "{{label}}: {{blurb}}",
+    "summary": "Riassunto (appare sulla scheda)",
+    "briefWriters": "Il brief per chi scrive",
+    "brief": "Il brief (lo spunto)",
+    "rules": "Regole (inizia una riga con “- ” per un elenco)",
+    "prize": "Premio (facoltativo)",
+    "prizePlaceholder": "La sceneggiatura vincitrice viene prodotta dal Collective.",
+    "kickoffPlace": "Luogo del lancio",
+    "writingStarts": "Inizio della scrittura",
+    "productionStarts": "Inizio della produzione",
+    "writingEnds": "Fine della scrittura",
+    "productionEnds": "Fine della produzione",
+    "announceAtEvent": "Annuncia chi vince durante un evento",
+    "holdScreening": "Organizza una proiezione",
+    "winnerAnnouncement": "Annuncio di chi vince",
+    "announcementPlace": "Luogo dell’annuncio",
+    "screeningPlace": "Luogo della proiezione",
+    "published": "Pubblicata: la vedono membri e visitatori, e i suoi eventi appaiono in Eventi",
+    "save": "Salva Sfida",
+    "createButton": "Crea Sfida",
+    "room": "Stanza",
+    "wholeCommunity": "Tutta la community"
+  },
+  "ChallengePage": {
+    "all": "Tutte le Sfide",
+    "yearly": "Annuale",
+    "notPublished": "Non pubblicata",
+    "prize": "Premio:",
+    "brief": "Il brief",
+    "rules": "Regole"
+  },
+  "Calendar": {
+    "heading": "Calendario",
+    "kickoff": "Lancio",
+    "writingPeriod": "Periodo di scrittura",
+    "productionPeriod": "Periodo di produzione",
+    "range": "{{from}} – {{to}}",
+    "deadline": "Scadenza per l’invio",
+    "winnerAnnounced": "Annuncio di chi vince",
+    "screening": "Proiezione",
+    "seeInEvents": "Vedi in Eventi"
+  },
+  "EntryBox": {
+    "membersEnter": "I membri partecipano tra il lancio e la scadenza.",
+    "signIn": "Accedi per partecipare",
+    "opensAt": "La partecipazione si apre al lancio, {{when}}.",
+    "youEntered": "Stai partecipando con “{{title}}”.",
+    "passed": "La scadenza è passata, quindi ora non si può più modificare."
+  },
+  "EntryForm": {
+    "yourEntry": "La tua opera in gara",
+    "enter": "Partecipa a questa Sfida",
+    "changeIt": "Puoi modificarla o ritirarla fino alla scadenza, {{when}}.",
+    "changeEntry": "Puoi modificare la tua opera in gara o ritirarla fino alla scadenza, {{when}}.",
+    "scriptTitle": "Titolo della sceneggiatura",
+    "filmTitle": "Titolo del film",
+    "logline": "Logline (facoltativa)",
+    "script": "Sceneggiatura (PDF, fino a 10 MB)",
+    "uploaded": "File caricato: {{name}}. Scegli un file per sostituirlo.",
+    "filmLink": "Link al tuo film",
+    "credits": "Crediti (facoltativi)",
+    "rightsScript": "Ho scritto io questa sceneggiatura e ho il diritto di metterla in gara.",
+    "rightsFilm": "Ho realizzato io questo film per questa Sfida, ho il diritto di metterlo in gara e chiunque vi appaia ha accettato di farne parte.",
+    "scriptPrivacy": "Solo tu e il team potete aprire la tua sceneggiatura. Gli altri membri ne vedono titolo e logline dopo la scadenza.",
+    "saved": "Opera in gara salvata.",
+    "save": "Salva opera in gara",
+    "send": "Invia opera in gara",
+    "confirmWithdraw": "Ritirare la tua opera in gara?",
+    "withdraw": "Ritira"
+  },
+  "Gallery": {
+    "winners": "Vincitori e opere in gara",
+    "entries": "Opere in gara",
+    "staffEarly": "I membri vedono le opere in gara una volta passata la scadenza. Tu le vedi già perché fai parte del team.",
+    "judging": "Il team sta scegliendo i vincitori.",
+    "voteMember": "Voto dei membri: scegli l’opera che ti è piaciuta di più. Puoi cambiare voto finché il team non pubblica i risultati.",
+    "voteStaff": "I membri stanno votando. Solo il team vede i conteggi finché i risultati non vengono pubblicati; l’opera con più voti riceve la “Scelta dei membri”.",
+    "emptyTitle": "Ancora nessuna opera in gara",
+    "emptyClosed": "A questa Sfida non ha partecipato nessuno.",
+    "emptyOpen": "Le opere in gara appaiono qui man mano che arrivano.",
+    "signIn": "Accedi per vedere le opere in gara."
+  },
+  "EntryCard": {
+    "aMember": "Un membro",
+    "previewScript": "Nell’anteprima la sceneggiatura non viene conservata. Sul sito live questo pulsante apre il PDF.",
+    "membersChoice": "Scelta dei membri",
+    "hidden": "Nascosta dal team.",
+    "hiddenReason": "Nascosta dal team: {{reason}}",
+    "watch": "Guardare",
+    "openScript": "Apri la sceneggiatura",
+    "scriptPrivate": "Sceneggiatura: possono aprirla solo chi l’ha scritta e il team",
+    "votes_one": "{{count}} voto dei membri",
+    "votes_many": "{{count}} voti dei membri",
+    "votes_other": "{{count}} voti dei membri",
+    "yourVote": "Il tuo voto",
+    "vote": "Vota",
+    "forTitle": "per {{title}}",
+    "takeBack": "Premi di nuovo per ritirarlo.",
+    "award": "Premio",
+    "awardPlaceholder": "Primo premio",
+    "place": "Posto",
+    "saveAward": "Salva premio",
+    "whyHide": "Perché nasconderla? Chi partecipa lo vede.",
+    "showAgain": "Mostra di nuovo",
+    "hide": "Nascondi"
+  },
+  "StaffBar": {
+    "edit": "Modifica Sfida",
+    "takeDown": "Ritira i risultati",
+    "publish": "Pubblica i risultati",
+    "confirmRemove": "Rimuovere “{{title}}” con le sue opere in gara e i suoi eventi?",
+    "awardsHint": "Assegna i premi alle opere qui sotto, poi pubblica i risultati. Fino ad allora solo il team vede i premi.",
+    "takeDownHint": "Se ritiri i risultati, il voto dei membri si riapre finché non li pubblichi di nuovo."
+  }
+}

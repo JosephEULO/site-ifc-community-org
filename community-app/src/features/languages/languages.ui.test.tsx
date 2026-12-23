@@ -2,12 +2,13 @@ import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { describe, expect, it } from 'vitest';
-import { currentLanguage, fmtAgo, fmtDate, fmtNumber, i18next, showLanguage, t } from '@/core/i18n';
-import { chooseLanguage, readVisitorLanguage, getMyLanguage } from '@/core/languages';
+import { currentLanguage, fmtAgo, fmtDate, fmtNumber, i18next, LANGUAGES, showLanguage, STARTING_LANGUAGES, t } from '@/core/i18n';
+import { chooseLanguage, getLanguageConfig, getMyLanguage, readVisitorLanguage, setLanguageSettings } from '@/core/languages';
 import { adminStore } from '@/core/api/adminStore';
 import { buildViewer } from '@/core/api/mockApi';
 import { useSession } from '@/core/auth/session';
 import { LanguagePicker } from './LanguagePicker';
+import { LanguagesAdmin } from './LanguagesAdmin';
 import { LanguageSettingsSection } from './LanguageSettingsSection';
 import { TranslationBar } from './TranslationBar';
 import { useMemberText } from './useMemberText';
@@ -45,6 +46,8 @@ describe('choosing the language', () => {
 });
 
 describe('the picker', () => {
+  const options = (select: HTMLElement) => [...(select as HTMLSelectElement).options];
+
   it('lists each language by its own name, switches the site and saves a visitor’s choice in the browser', async () => {
     useSession.setState({ accountId: 'visitor' });
     const user = userEvent.setup();
@@ -69,10 +72,49 @@ describe('the picker', () => {
     await waitFor(async () => expect((await getMyLanguage(viewer))?.autoTranslate).toBe(false));
   });
 
+  it('lists every language a Super Admin switched on, each in its own letters, and Arabic turns the page round', async () => {
+    expect((await setLanguageSettings(buildViewer('m-joseph'), LANGUAGES.map((l) => l.code), true)).ok).toBe(true);
+    useSession.setState({ accountId: 'visitor' });
+    const user = userEvent.setup();
+    wrap(<LanguagePicker />);
+    const select = await screen.findByRole('combobox', { name: /Language/ });
+    expect(options(select).map((o) => o.text)).toEqual(LANGUAGES.map((l) => l.native));
+    expect(options(select).map((o) => o.lang)).toEqual(LANGUAGES.map((l) => l.tag ?? l.code));
+    await user.selectOptions(select, 'ar');
+    await waitFor(() => expect(document.documentElement.dir).toBe('rtl'));
+    await user.selectOptions(await screen.findByRole('combobox', { name: /اللغة/ }), 'en');
+    await waitFor(() => expect(document.documentElement.dir).toBe('ltr'));
+  });
+
   it('is gone when the Languages module is off', async () => {
     useSession.setState({ accountId: 'admin' });
     adminStore.replaceModules({ languages: false });
     const { container } = wrap(<LanguagePicker />);
+    await new Promise((r) => setTimeout(r, 80));
+    expect(container).toBeEmptyDOMElement();
+  });
+});
+
+describe('Admin, Modules: which languages are offered', () => {
+  it('a Super Admin sees a switch for every language, the new ones off, and turning one on puts it in the picker', async () => {
+    useSession.setState({ accountId: 'admin' });
+    const user = userEvent.setup();
+    wrap(<><LanguagesAdmin /><LanguagePicker /></>);
+    expect(await screen.findByRole('switch', { name: 'English is always offered' })).toBeDisabled();
+    for (const l of LANGUAGES.filter((x) => x.code !== 'en')) {
+      expect(screen.getByRole('switch', { name: `Offer ${l.native}` }), l.name).toHaveAttribute('aria-checked', String(STARTING_LANGUAGES.includes(l.code)));
+      expect(screen.getByText(`(${l.name})`)).toBeInTheDocument();
+    }
+    const listed = () => [...(screen.getByRole('combobox', { name: /Language/ }) as HTMLSelectElement).options].map((o) => o.value);
+    expect(listed()).toEqual(['en', 'es', 'fr', 'pt']);
+    await user.click(screen.getByRole('switch', { name: 'Offer ไทย' }));
+    await waitFor(() => expect(listed()).toEqual(['en', 'es', 'fr', 'pt', 'th']));
+    expect((await getLanguageConfig()).languages).toEqual(['en', 'es', 'fr', 'pt', 'th']);
+  });
+
+  it('a member doesn’t see it', async () => {
+    useSession.setState({ accountId: 'member' });
+    const { container } = wrap(<LanguagesAdmin />);
     await new Promise((r) => setTimeout(r, 80));
     expect(container).toBeEmptyDOMElement();
   });

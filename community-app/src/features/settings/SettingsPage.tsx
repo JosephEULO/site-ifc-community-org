@@ -122,8 +122,8 @@ function HandleSection({ memberId, handle, changedAt }: { memberId: string; hand
       <form onSubmit={submit} className="flex flex-col gap-3 sm:flex-row sm:items-end">
         <label htmlFor={inputId} className="flex flex-1 flex-col gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
           {t('HandleSection.label')}
-          <span className="relative">
-            <span aria-hidden className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm normal-case tracking-normal text-muted">@</span>
+          <span dir="ltr" className="relative">
+            <span aria-hidden className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-sm normal-case tracking-normal text-muted">@</span>
             <input
               id={inputId}
               value={value}
@@ -133,7 +133,7 @@ function HandleSection({ memberId, handle, changedAt }: { memberId: string; hand
               aria-describedby={errors.length ? errorId : undefined}
               autoComplete="off"
               spellCheck={false}
-              className={clsx(inputClass, 'pl-7 normal-case tracking-normal')}
+              className={clsx(inputClass, 'ps-7 normal-case tracking-normal')}
             />
           </span>
         </label>

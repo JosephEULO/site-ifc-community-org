@@ -98,7 +98,7 @@ function Spotlight({ calls, projects }: { calls: CastingCall[]; projects: Projec
           return (
             <li key={c.id} className="relative isolate flex min-h-48 overflow-hidden rounded-xl border border-tungsten/70">
               <div className="absolute inset-0 -z-10"><CallPhoto call={c} project={project} /></div>
-              <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-ink via-ink/75 to-transparent" />
+              <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r rtl:bg-gradient-to-l from-ink via-ink/75 to-transparent" />
               <div className="flex max-w-sm flex-col justify-end gap-2 p-5">
                 <Pill tone="goldSolid" className="self-start">{t('Common.spotlight')}</Pill>
                 <h3 className="font-display text-2xl leading-tight"><Link to={`/casting/${c.id}`} className="after:absolute after:inset-0 hover:text-tungsten">{c.title}</Link></h3>

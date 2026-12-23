@@ -1,0 +1,113 @@
+{
+  "PageLoading": {
+    "label": "Đang tải trang"
+  },
+  "Wordmark": {
+    "home": "Trang chủ Indie Film Collective"
+  },
+  "Nav": {
+    "soon": "Sắp có",
+    "ideas": "Đề xuất tính năng",
+    "feedback": "Góp ý"
+  },
+  "DemoBanner": {
+    "title": "Chế độ demo",
+    "body": "Bản mẫu dùng dữ liệu giả và tài khoản thử. Không có máy chủ, tải lên hay đăng nhập thật."
+  },
+  "AppShell": {
+    "skip": "Chuyển đến nội dung",
+    "siteNavigation": "Điều hướng trang web",
+    "main": "Chính",
+    "tagline": "Bản mẫu giai đoạn 1. Nơi những người kể chuyện độc lập thuộc về nhau, cùng hợp tác, học hỏi và chia sẻ.",
+    "signIn": "Đăng nhập",
+    "joinFree": "Tham gia miễn phí",
+    "myProfile": "Hồ sơ của tôi",
+    "search": "Tìm trong cộng đồng",
+    "mainTabs": "Các tab chính",
+    "more": "Thêm",
+    "moreDescription": "Các mục khác của cộng đồng",
+    "moreSections": "Mục khác",
+    "footer": "Chân trang web",
+    "legalStatus": "Tổ chức phi lợi nhuận đã đăng ký thành lập · Đang chờ liên bang công nhận theo mục 501(c)(3)"
+  },
+  "AccountSwitcher": {
+    "viewingAs": "Đang xem với vai trò",
+    "switch": "Đổi tài khoản demo",
+    "demoAccounts": "Tài khoản demo (không phải đăng nhập thật)",
+    "profileSetup": "Thiết lập hồ sơ",
+    "signInScreens": "Màn hình đăng nhập",
+    "signInScreensHint": "Giao diện đăng nhập trên trang chính thức"
+  },
+  "ViewAs": {
+    "menuLabel": "Xem với vai trò",
+    "visitor": "Khách (chưa đăng nhập)",
+    "choose": "Chọn chế độ xem",
+    "stop": "Dừng xem với vai trò {{level}}",
+    "banner": "Đang xem với vai trò {{level}}",
+    "bannerHint": "Chỉ xem: không thể thay đổi gì.",
+    "exit": "Thoát",
+    "exitLabel": "Thoát chế độ Xem với vai trò",
+    "region": "Xem với vai trò",
+    "rolesLabel": "Vai trò",
+    "role_moderator": "Người kiểm duyệt",
+    "role_sponsor": "Nhà tài trợ",
+    "role_space_admin": "Quản trị viên Không gian"
+  },
+  "Maintenance": {
+    "banner": "Sẽ sớm trở lại",
+    "bannerHint": "Collective đang tạm ở chế độ chỉ đọc để bảo trì. Bạn vẫn có thể xem quanh; mọi thay đổi đang tạm dừng.",
+    "region": "Bảo trì"
+  },
+  "BuildInfo": {
+    "title": "Chi tiết bản dựng. Chạm để sao chép.",
+    "build": "Bản dựng:",
+    "copied": "Đã sao chép chi tiết bản dựng",
+    "env": {
+      "preview": "Xem trước",
+      "staging": "Tiền phát hành",
+      "live": "Chính thức",
+      "development": "Phát triển",
+      "test": "Kiểm thử"
+    }
+  },
+  "Modules": {
+    "feed": "Trang chủ",
+    "discover": "Khám phá",
+    "spaces": "Phòng",
+    "lounge": "Lounge",
+    "lab": "Indie Film Lab",
+    "members": "Thành viên",
+    "projects": "Dự án",
+    "challenges": "Thử thách",
+    "casting": "Casting",
+    "jobs": "Bảng việc làm",
+    "screening": "Phòng chiếu",
+    "rough-cuts": "Rough Cuts",
+    "events": "Sự kiện",
+    "talent": "Diễn viên & ê-kíp",
+    "resources": "Tài nguyên",
+    "fiscal": "Bảo trợ tài chính",
+    "perks": "Ưu đãi thành viên",
+    "connections": "Kết nối",
+    "messages": "Tin nhắn",
+    "moderation": "Kiểm duyệt",
+    "support": "Hộp thư hỗ trợ",
+    "search": "Tìm kiếm",
+    "saved": "Đã lưu",
+    "help": "Trợ giúp",
+    "report-bug": "Báo lỗi",
+    "admin": "Quản trị",
+    "chapters": "Chi hội",
+    "crews": "ê-kíp indie"
+  },
+  "ModulesShort": {
+    "lab": "Lab"
+  },
+  "NavGroups": {
+    "community": "Cộng đồng",
+    "create": "Làm phim và việc làm",
+    "learn": "Nâng tay nghề",
+    "staff": "Ban quản trị",
+    "more": "Thêm"
+  }
+}

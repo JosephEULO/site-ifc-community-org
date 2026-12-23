@@ -1,0 +1,141 @@
+{
+  "names": {
+    "conduct": "Collective 善意守则",
+    "cardTitleTop": "Collective",
+    "cardTitleBottom": "善意守则"
+  },
+  "Gate": {
+    "checking": "正在检查你的欢迎步骤"
+  },
+  "Agree": {
+    "heading": "欢迎来到社区。开始之前。",
+    "intro": "这是我们在片场和网上彼此关照的方式。请先阅读，然后勾选方框并同意。",
+    "updatedHeading": "我们更新了善意守则。",
+    "updatedIntro": "这是版本 {{version}}。新版说明了 AI 版主、五个等级、申诉、休眠，以及删除的含义。请先阅读，然后勾选方框并同意，以继续使用社区。",
+    "note": "成为成员必须同意善意守则。如果它不适合你，也没关系，祝你的创作一切顺利。",
+    "checkbox": "我已阅读 Collective 善意守则，并同意遵守。",
+    "tickFirst": "请勾选方框以同意善意守则。",
+    "agree": "同意",
+    "saving": "正在保存…",
+    "versionNote": "善意守则，版本 {{version}}。如果守则有更新，我们会请你同意新版本。"
+  },
+  "Card": {
+    "eyebrow": "我们如何彼此关照",
+    "subtitle": "Indie Film Collective 行为准则",
+    "where": "适用于我们作为社区相聚的每个地方：网上、私信中、活动中和片场。",
+    "valuesTitle": "我们坚持的价值",
+    "values": {
+      "kindness": {
+        "name": "善意",
+        "text": "在这里，每个人首先是一个人，其次才是片尾字幕里的名字。"
+      },
+      "collaboration": {
+        "name": "协作",
+        "text": "我们互相成就彼此的作品，因为你的成功就是我们的成功。"
+      },
+      "fairness": {
+        "name": "公平",
+        "text": "约定清楚，署名诚实，承诺的报酬一分不少。"
+      },
+      "honesty": {
+        "name": "情感上的坦诚",
+        "text": "创作是很个人的事，所以我们用心给出反馈，也坦然接受反馈。"
+      }
+    },
+    "doTitle": "我们会",
+    "dontTitle": "我们不会",
+    "do": {
+      "kindness": "每次交流都以善意开始，以善意结束。",
+      "respect": "尊重每位成员，无论其经验或背景。",
+      "feedback": "针对作品给出诚实、友善的反馈，不针对个人。",
+      "credit": "每一次都为大家署名。",
+      "writing": "开拍前，把报酬、署名和素材使用写成书面约定。",
+      "safety": "保持片场安全，说到就到。"
+    },
+    "dont": {
+      "rudeness": "以粗鲁或轻蔑的态度对待任何人。",
+      "harass": "骚扰、霸凌、威胁或歧视。",
+      "share": "未经允许分享任何人的作品或私人信息。",
+      "promise": "承诺我们不会兑现的报酬或署名。",
+      "scams": "发布骗局、虚假账号或要求成员付费的招募。",
+      "pressure": "强迫任何人从事亲密或不安全的工作。"
+    },
+    "calloutLead": "每位成员都同意遵守本守则",
+    "calloutAnd": "并且",
+    "calloutLookOut": "我们彼此守护。",
+    "calloutBody": "如果你看到有人受到不当对待，请站出来说话或进行举报，也可以选择私下举报。每一份举报都由真人阅读，善意举报的人绝不会因此受罚。",
+    "fullCode": "阅读完整守则"
+  },
+  "Steps": {
+    "progress": "第 {{step}} 步，共 {{total}} 步",
+    "back": "返回",
+    "continue": "继续",
+    "eyebrow": "Indie Film Collective",
+    "body1": "我们的行为准则指引我们在任何地方如何对待彼此：片场、活动、网上以及私信中。",
+    "body2": "独立电影靠的是信任、创作上的安全感和慷慨。大家付出时间、才华，往往还有自己的钱，只为共同完成一部作品。善意不只是礼貌；它让大胆的想法成为可能，让合作伙伴成为一辈子的班底，也让优秀的电影人留在这一行。",
+    "count": "{{step}} / {{total}}",
+    "readTime": "阅读约 1 分钟",
+    "valuesTitleTop": "我们",
+    "valuesTitleBottom": "坚持的价值",
+    "dosTitleTop": "该做与",
+    "dosTitleBottom": "不该做",
+    "doTitle": "要做",
+    "dontTitle": "不要",
+    "do": {
+      "respect": "尊重每个人，无论其角色。",
+      "feedback": "对作品给出友善、具体的反馈。",
+      "credit": "为每一位贡献者署名。",
+      "writing": "把报酬、署名和素材权利写成书面约定，并提前说明工作是有偿、延期付款还是志愿。",
+      "safety": "保持片场安全，按时到场，或提前告知。"
+    },
+    "dont": {
+      "harass": "骚扰、威胁、贬低或歧视。",
+      "pressure": "强迫任何人从事不安全或亲密的工作。",
+      "share": "未经同意分享作品或个人信息。",
+      "promise": "对报酬或署名作出虚假承诺。",
+      "scams": "发布垃圾信息、骗局、虚假账号或付费试镜。"
+    },
+    "fullCode": "阅读完整守则",
+    "lookTitleTop": "我们",
+    "lookTitleBottom": "彼此守护。",
+    "lookBody": "如果你看到有人受到不当对待，请站出来说话，或私下举报。每一份举报都由真人阅读，善意举报的人绝不会因此受罚。",
+    "agreeNote": "每位成员都必须同意善意守则。如果它不适合你，也没关系。祝你的创作一切顺利。",
+    "versionNote": "版本 {{version}} · 如果守则有更新，我们会请你同意新版本。",
+    "agreeJoin": "同意并加入"
+  },
+  "Listen": {
+    "listen": "收听",
+    "pause": "暂停"
+  },
+  "Page": {
+    "eyebrow": "社区",
+    "subtitle": "Indie Film Collective 行为准则",
+    "notYetTitle": "Collective 善意守则尚未发布",
+    "notYetBody": "很快就会在这里与你见面。",
+    "backHome": "返回首页",
+    "offNote": "尚未发布：善意守则的开关关闭时，只有你能看到这个页面。",
+    "questions": "对善意守则有疑问？",
+    "help": "获取帮助",
+    "version": "版本 {{version}}"
+  },
+  "Funnel": {
+    "title": "欢迎流程",
+    "intro": "成员在欢迎步骤中走到了哪一步。只统计数量，不显示名字。AI 账号和已删除的账号不计入。",
+    "stepsLabel": "欢迎步骤",
+    "steps": {
+      "signedUp": "已注册",
+      "agreedCurrent": "已同意善意守则",
+      "completedProfile": "已完善个人资料",
+      "finishedTour": "已完成导览"
+    },
+    "everyone": "所有拥有账号的人",
+    "percent": "占全部注册人数的 {{percent}}%",
+    "notCounted": "尚未统计",
+    "byVersionTitle": "各版本的同意人数（当前版本：{{version}}）",
+    "version": "版本",
+    "members": "成员",
+    "current": "（当前）",
+    "noneYet": "还没有人同意。",
+    "unavailable": "欢迎流程的数据目前不可用。"
+  }
+}

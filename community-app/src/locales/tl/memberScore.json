@@ -1,0 +1,45 @@
+{
+  "title": "Ang {{name}} mo",
+  "private": "Ikaw lang ang makakakita nito. Hindi ito ipinapakita sa iba, at walang ranking.",
+  "meter": "Ang {{name}} mo: {{score}} sa 100",
+  "breakdown": "Paano ito nabubuo",
+  "points": "{{points}} sa {{max}}",
+  "how": "Binibilang ang mga ginawa mo rito kamakailan at kung gaano kakumpleto ang profile mo. May limitasyon ang bawat bahagi, kaya hindi na nadaragdagan kapag nag-post ka nang higit sa ilang beses; ang mga reply mula sa ibang miyembro ang nagpapataas nito.",
+  "groups": {
+    "profile": "Profile",
+    "posts": "Mga post",
+    "comments": "Mga comment",
+    "connections": "Mga connection",
+    "projects": "Mga proyekto",
+    "challenges": "Mga Challenge",
+    "events": "Mga event",
+    "check_ins": "Mga check-in"
+  },
+  "tips": {
+    "photo": "Magdagdag ng profile photo.",
+    "bio": "Magsulat ng maikling bio.",
+    "role": "Piliin ang mga role mo.",
+    "place": "Idagdag kung saan ka nakabase.",
+    "posts": "Magbahagi ng update, tulad ng still mula sa shoot mo o isang tanong.",
+    "answered": "Mag-post ng bagay na nag-aanyaya ng mga reply, tulad ng tanong para sa ibang miyembro.",
+    "comments": "Mag-reply sa mga post ng ibang miyembro.",
+    "connections": "Mag-connect sa mga miyembrong nakatrabaho mo na o gusto mong makatrabaho.",
+    "projects_started": "Magsimula ng proyekto at sabihin kung sino ang hinahanap mo.",
+    "projects_joined": "Sumali sa team ng isang proyekto.",
+    "challenge_entries": "Sumali sa isang Challenge.",
+    "challenge_votes": "Bumoto sa isang Challenge.",
+    "events": "Sabihing dadalo ka sa isang event.",
+    "check_ins": "Mag-check in sa in-person na event sa pamamagitan ng pag-scan ng QR code nito sa pinto."
+  },
+  "nudgeLead": "Para tumaas ang {{name}} mo:",
+  "nudgeGain_one": "Hanggang {{count}} puntos pa.",
+  "nudgeGain_other": "Hanggang {{count}} puntos pa.",
+  "levels": {
+    "start": "Nagsisimula pa lang",
+    "build": "Bumubuwelo na",
+    "roll": "Tuloy-tuloy na",
+    "spotlight": "Nasa spotlight",
+    "lit": "Buong ningning"
+  },
+  "compactPrivate": "ikaw lang ang nakakakita nito"
+}

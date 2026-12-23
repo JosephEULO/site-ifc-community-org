@@ -22,7 +22,7 @@ export function Switch({ checked, onChange, label, disabled, describedBy }: {
         checked ? 'border-tungsten bg-tungsten/90' : 'border-line bg-surface-2',
       )}
     >
-      <span aria-hidden className={clsx('inline-block size-4 rounded-full transition-transform duration-200', checked ? 'translate-x-6 bg-ink' : 'translate-x-1 bg-muted')} />
+      <span aria-hidden className={clsx('inline-block size-4 rounded-full transition-transform duration-200', checked ? 'translate-x-6 bg-ink rtl:-translate-x-6' : 'translate-x-1 bg-muted rtl:-translate-x-1')} />
     </button>
   );
 }

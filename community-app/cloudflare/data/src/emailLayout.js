@@ -29,6 +29,8 @@ export const BRAND = {
   calTop: '#8f0b1f', calBody: '#c8102e', calEdge: '#f2f1ee', calText: '#ffffff',
 };
 import { signatureArea } from './emailSignatureArea.js';
+import { withNewLanguages, phraseWithNewLanguages, NEW_LOCALES } from './words/index.js';
+import { dirAttr, forScript, htmlLang } from './words/script.js';
 
 const SANS = "Inter,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 const SERIF = "'Cormorant Garamond',Georgia,'Times New Roman',serif";
@@ -36,22 +38,22 @@ const SERIF = "'Cormorant Garamond',Georgia,'Times New Roman',serif";
 /**
  * The organisation's legal status, under its name in every community email's footer (owner, Dec 20, 2026), word for word as the
  * website's own footer says it. Static text, on whatever switch. Never "tax-deductible":
- * that is not true until the IRS decides. The es/fr/pt lines await a native speaker's review.
+ * that is not true until the IRS decides. Every line but the English awaits a native speaker's review.
  */
 export const ORG_NAME = 'Indie Film Collective';
-export const NONPROFIT_LINE = Object.freeze({
+export const NONPROFIT_LINE = Object.freeze(phraseWithNewLanguages({
   en: 'Incorporated nonprofit · Federal 501(c)(3) recognition pending',
   es: 'Organización sin fines de lucro constituida · Reconocimiento federal 501(c)(3) pendiente',
   fr: 'Association à but non lucratif constituée · Reconnaissance fédérale 501(c)(3) en attente',
   pt: 'Organização sem fins lucrativos constituída · Reconhecimento federal 501(c)(3) pendente',
-});
+}, 'extra.nonprofit'));
 export const nonprofitLine = (lang) => NONPROFIT_LINE[langOf(lang)] ?? NONPROFIT_LINE.en;
 
 /** The founder's sign-off, until the Super Admin changes it (email_settings). */
 export const DEFAULT_SIGNATURE = Object.freeze({ name: 'Joseph Eulo', title: 'Founder, Indie Film Collective' });
 
-/** The words the layout itself needs, in the four languages the emails are written in. */
-const WORDS = {
+/** The words the layout itself needs, in every language the emails are written in (the eleven of LANG-015 from words/). */
+const WORDS = withNewLanguages({
   en: { logoAlt: 'Indie Film Collective', unsubscribe: 'Unsubscribe', settings: 'Email settings', howOften: 'Change how often', rsvp: 'Save your seat', read: 'Read and reply', view: 'Open', tz: 'ET', by: 'By',
     whyRequired: 'You get this email because of your account with the Indie Film Collective.', online: 'Online', closing: 'See you on set,',
     kicker: 'From the Indie Film Collective', weekKicker: 'Your week in the Collective', digestHeading: (n) => (n ? `Hi ${n}, we saved you a *seat*` : 'We saved you a *seat*'),
@@ -80,8 +82,10 @@ const WORDS = {
     sayHi: 'Venha dizer oi', watch: "Assista e torça por eles", discover: 'Ver tudo em Descobrir', newMember: 'Novo membro',
     human: 'Uma comunidade de cineastas independentes fazendo filmes juntos.', textUnsubscribe: 'Cancelar inscrição:', textSettings: 'Mudar a frequência:', belong: "Seja no que for que você esteja trabalhando agora, grande ou pequeno, aqui é o seu lugar.", membersNote: "Um oi gentil faz muita diferença. Mande um recado e faça a primeira semana deles parecer um lar.", thanks: "Obrigado por fazer deste um lugar onde cineastas se apoiam.",
     textSettingsRequired: 'Configurações de e-mail:' },
-};
-const LOCALE = { en: 'en-US', es: 'es-ES', fr: 'fr-FR', pt: 'pt-BR' };
+}, 'layout');
+const LOCALE = { en: 'en-US', es: 'es-ES', fr: 'fr-FR', pt: 'pt-BR', ...NEW_LOCALES };
+/** Locales whose hour alone ("7 PM", "19 h") stands for a full hour; the others always say the minutes ("19:00"). */
+const HOUR_ALONE = ['en-US', 'es-ES', 'fr-FR', 'pt-BR'];
 const langOf = (lang) => (WORDS[lang] ? lang : 'en');
 export const layoutWords = (lang) => WORDS[langOf(lang)];
 
@@ -150,12 +154,13 @@ function dateTile(iso, locale) {
   if (Number.isNaN(d.getTime())) return null;
   const at = (o) => d.toLocaleString(locale, { timeZone: 'America/New_York', ...o });
   return {
-    month: at({ month: 'short' }).toUpperCase().replace('.', ''),
-    day: at({ day: 'numeric' }),
+    // Only a single dot at the end goes ("nov."): Thai writes "พ.ย.". The day and year are figures alone ("20", not "20日").
+    month: at({ month: 'short' }).toUpperCase().replace(/^([^.]*)\.$/, '$1'),
+    day: at({ day: 'numeric' }).replace(/\D/g, ''),
     weekday: at({ weekday: 'short' }),
-    year: at({ year: 'numeric' }),
+    year: at({ year: 'numeric' }).replace(/\D/g, ''),
     // "7 PM", or "6:30 PM" when the minutes aren't zero.
-    time: at(Number(at({ minute: 'numeric' })) === 0 ? { hour: 'numeric' } : { hour: 'numeric', minute: '2-digit' }),
+    time: at(HOUR_ALONE.includes(locale) && Number(at({ minute: 'numeric' })) === 0 ? { hour: 'numeric' } : { hour: 'numeric', minute: '2-digit' }),
     when: at({ weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }),
   };
 }
@@ -302,7 +307,7 @@ export function brandedEmail(input) {
 
   const preheader = String(input.preheader ?? '').trim();
   const html = [
-    `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">`,
+    `<!doctype html><html lang="${htmlLang(lang)}"${dirAttr(lang)}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">`,
     '<meta name="x-apple-disable-message-reformatting"><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark">',
     `<title>${esc(plainWords(heading) || subject)}</title>`,
     '<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&amp;family=Inter:wght@400;600&amp;family=Montserrat:wght@600;700&amp;display=swap" rel="stylesheet">',
@@ -367,7 +372,7 @@ export function brandedEmail(input) {
     area.signatureText,
     area.footerText,
   ].filter(Boolean).join('\n\n');
-  return { subject, html, text };
+  return { subject, html: forScript(html, lang, [area.signatureHtml, area.footerHtml]), text };
 }
 
 /** Whether the branded layout is on (email_template_v2). It starts off: a missing row reads as off. */

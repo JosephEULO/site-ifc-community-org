@@ -88,7 +88,11 @@
     "ownIdea": "لا يمكنك التصويت لفكرتك",
     "vote": "التصويت لـ {{title}}",
     "unvote": "سحب تصويتك لـ {{title}}",
+    "votes_zero": "لا أصوات",
     "votes_one": "صوت واحد",
+    "votes_two": "صوتان",
+    "votes_few": "{{count}} أصوات",
+    "votes_many": "{{count}} صوتًا",
     "votes_other": "{{count}} صوت",
     "duplicate": "مكررة",
     "yours": "فكرتك"

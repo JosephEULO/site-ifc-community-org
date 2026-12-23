@@ -1,0 +1,107 @@
+{
+  "Steps": {
+    "photo": {
+      "label": "照片",
+      "title": "添加头像",
+      "intro": "清晰的照片能让合作伙伴认出你。它会以圆形显示在你的名字旁边。"
+    },
+    "cover": {
+      "label": "封面",
+      "title": "添加封面图",
+      "intro": "个人资料顶部的宽幅图片。用一张你作品的剧照就很合适。"
+    },
+    "basics": {
+      "label": "名字和所在地",
+      "title": "你的名字和所在地",
+      "intro": "你在社区中的展示方式，以及你大致在哪里工作。"
+    },
+    "roles": {
+      "label": "角色",
+      "title": "你是做什么的？",
+      "intro": "先选一个主要角色，再从任意类别中选最多两个。你可以随时更改。"
+    },
+    "bio": {
+      "label": "个人简介",
+      "title": "简短的个人简介",
+      "intro": "用一两句话说说你在创作什么，以及接下来想创作什么。"
+    }
+  },
+  "SetupBar": {
+    "label": "设置个人资料",
+    "valueText": "已完成 {{done}} 步，共 {{total}} 步",
+    "done": "已完成 {{done}} / {{total}}"
+  },
+  "SetupSteps": {
+    "label": "设置步骤",
+    "state": {
+      "done": "已完成",
+      "skipped": "已跳过",
+      "current": "当前步骤",
+      "todo": "待完成"
+    },
+    "done": "已完成",
+    "skipped": "已跳过"
+  },
+  "OnboardingPrompt": {
+    "title": "完成个人资料设置",
+    "left": "还差：{{steps}}。",
+    "continue": "继续设置"
+  },
+  "OnboardingPage": {
+    "joinTitle": "加入后即可设置个人资料",
+    "join": "加入 Collective",
+    "signIn": "登录",
+    "joinBody": "有了账号之后，就会开始引导设置。",
+    "loading": "正在加载你的设置步骤"
+  },
+  "StepView": {
+    "notSaved": "没有保存成功，请重试。",
+    "stepOf": "第 {{n}} 步，共 {{total}} 步",
+    "errorsTitle": "这一步没有保存成功：",
+    "saveContinue": "保存并继续",
+    "required": "加入社区必须完成这一步。"
+  },
+  "PictureStep": {
+    "change": {
+      "avatar": "更换照片",
+      "banner": "更换封面图"
+    },
+    "choose": {
+      "avatar": "选择照片",
+      "banner": "选择封面图"
+    },
+    "keep": {
+      "avatar": "保留这张照片",
+      "banner": "保留这张封面图"
+    },
+    "formats": "JPG、PNG、WebP、GIF 或 AVIF，不超过 10 MB。上传前，图片会调整为适合网页的尺寸，并移除其中的位置信息。"
+  },
+  "BasicsStep": {
+    "name": "名字",
+    "location": "所在地",
+    "locationPlaceholder": "北京",
+    "locationHint": "城市或地区。你可以在“设置”中隐藏。",
+    "pronouns": "代词（可选）",
+    "pronounsPlaceholder": "她、他、TA…",
+    "locationNotSaved": "你的所在地没能保存。"
+  },
+  "RolesStep": {
+    "onProfile": "在你的个人资料上："
+  },
+  "BioStep": {
+    "bio": "个人简介",
+    "hint": "最多 {{max}} 个字符。",
+    "placeholder": "你在创作什么？接下来想创作什么？",
+    "open": "在我的个人资料上显示“期待合作”",
+    "saveFinish": "保存并完成"
+  },
+  "Finished": {
+    "eyebrow": "欢迎加入",
+    "titleSkipped": "设置到此结束，<em>{{name}}。</em>",
+    "titleDone": "一切就绪，<em>{{name}}。</em>",
+    "skipped_other": "你跳过了 {{count}} 个步骤。可以随时从首页的卡片继续完成，也可以现在就做：",
+    "ready": "你的个人资料已准备好。去 Lounge 打个招呼吧，每位成员都在那里。",
+    "lounge": "前往 Lounge",
+    "profile": "查看你的个人资料"
+  }
+}

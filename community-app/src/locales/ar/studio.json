@@ -9,7 +9,11 @@
   "Sidebar": {
     "main": "الرئيسي",
     "unread": "غير مقروءة",
+    "requestsWaiting_zero": "طلبات بالانتظار",
     "requestsWaiting_one": "طلب بالانتظار",
+    "requestsWaiting_two": "طلب بالانتظار",
+    "requestsWaiting_few": "طلبات بالانتظار",
+    "requestsWaiting_many": "طلبًا بالانتظار",
     "requestsWaiting_other": "طلب بالانتظار",
     "new": "(جديد)"
   },

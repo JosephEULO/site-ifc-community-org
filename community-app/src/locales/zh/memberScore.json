@@ -1,0 +1,44 @@
+{
+  "title": "你的 {{name}}",
+  "private": "只有你能看到。它不会显示给其他任何人，也没有排名。",
+  "meter": "你的 {{name}}：{{score}} 分，满分 100 分",
+  "breakdown": "得分构成",
+  "points": "{{points}} / {{max}}",
+  "how": "根据你近期在这里的活动和个人资料的完整程度计算。每个部分都有上限，所以多发几个帖子之后不会再加分；其他成员的回复则会加分。",
+  "groups": {
+    "profile": "个人资料",
+    "posts": "帖子",
+    "comments": "评论",
+    "connections": "人脉",
+    "projects": "项目",
+    "challenges": "挑战",
+    "events": "活动",
+    "check_ins": "签到"
+  },
+  "tips": {
+    "photo": "添加头像。",
+    "bio": "写一段简短的个人简介。",
+    "role": "选择你的角色。",
+    "place": "填写你的所在地。",
+    "posts": "分享近况，比如一张拍摄现场的剧照，或一个问题。",
+    "answered": "发布能引发回复的内容，比如向其他成员提问。",
+    "comments": "回复其他成员的帖子。",
+    "connections": "与合作过或想合作的成员建立联系。",
+    "projects_started": "发起一个项目，说说你在找什么样的人。",
+    "projects_joined": "加入一个项目团队。",
+    "challenge_entries": "参加一项挑战。",
+    "challenge_votes": "在挑战中投票。",
+    "events": "表示你会参加某个活动。",
+    "check_ins": "参加线下活动时，在入口扫描二维码签到。"
+  },
+  "nudgeLead": "如何提高你的 {{name}}：",
+  "nudgeGain_other": "最多可再得 {{count}} 分。",
+  "levels": {
+    "start": "刚刚起步",
+    "build": "势头渐起",
+    "roll": "状态正佳",
+    "spotlight": "聚光灯下",
+    "lit": "全场点亮"
+  },
+  "compactPrivate": "仅你可见"
+}

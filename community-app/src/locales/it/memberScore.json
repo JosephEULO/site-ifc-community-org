@@ -1,0 +1,46 @@
+{
+  "title": "Il tuo {{name}}",
+  "private": "Solo tu puoi vederlo. Non viene mostrato a nessun altro, e non ci sono classifiche.",
+  "meter": "Il tuo {{name}}: {{score}} su 100",
+  "breakdown": "Come si calcola",
+  "points": "{{points}} su {{max}}",
+  "how": "Conta quello che hai fatto qui di recente e quanto è completo il tuo profilo. Ogni parte ha un limite, quindi pubblicare più di qualche volta non aggiunge altro; le risposte degli altri membri sì.",
+  "groups": {
+    "profile": "Profilo",
+    "posts": "Post",
+    "comments": "Commenti",
+    "connections": "Collegamenti",
+    "projects": "Progetti",
+    "challenges": "Sfide",
+    "events": "Eventi",
+    "check_ins": "Check-in"
+  },
+  "tips": {
+    "photo": "Aggiungi una foto del profilo.",
+    "bio": "Scrivi una breve bio.",
+    "role": "Scegli i tuoi ruoli.",
+    "place": "Indica dove vivi.",
+    "posts": "Condividi un aggiornamento, come un fotogramma delle tue riprese o una domanda.",
+    "answered": "Pubblica qualcosa che inviti a rispondere, come una domanda per gli altri membri.",
+    "comments": "Rispondi ai post degli altri membri.",
+    "connections": "Collegati con membri con cui hai lavorato o vorresti lavorare.",
+    "projects_started": "Avvia un progetto e di’ chi stai cercando.",
+    "projects_joined": "Entra nel team di un progetto.",
+    "challenge_entries": "Partecipa a una Sfida.",
+    "challenge_votes": "Vota in una Sfida.",
+    "events": "Conferma la partecipazione a un evento.",
+    "check_ins": "Fai il check-in a un evento in presenza scansionando il codice QR all’ingresso."
+  },
+  "nudgeLead": "Per far salire il tuo {{name}}:",
+  "nudgeGain_one": "Fino a {{count}} punto in più.",
+  "nudgeGain_many": "Fino a {{count}} punti in più.",
+  "nudgeGain_other": "Fino a {{count}} punti in più.",
+  "levels": {
+    "start": "Primi passi",
+    "build": "Prendi slancio",
+    "roll": "In piena corsa",
+    "spotlight": "Sotto i riflettori",
+    "lit": "A piena luce"
+  },
+  "compactPrivate": "lo vedi solo tu"
+}

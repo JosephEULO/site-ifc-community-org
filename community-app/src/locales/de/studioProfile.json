@@ -1,0 +1,120 @@
+{
+  "Header": {
+    "edit": "Profil bearbeiten",
+    "admin": "Banner und Bild",
+    "more": "Weitere Aktionen",
+    "breadcrumb": "Navigationspfad",
+    "members": "Mitglieder",
+    "moderator": "Moderator:in",
+    "roles": "Rollen: ",
+    "since": "Mitglied seit {{year}}",
+    "coverPhoto": "Standard-Titelbild fürs Profil"
+  },
+  "Panels": {
+    "slots": {
+      "0": "Hauptrolle",
+      "1": "Zweite",
+      "2": "Dritte"
+    },
+    "addPortfolio": "Zum Portfolio hinzufügen",
+    "tmdb": "Einige Credits stammen von TMDB.",
+    "projects": "Projekte",
+    "browseProjects": "Projekte durchstöbern",
+    "projectsEmpty": "Projekte, die du startest oder denen du beitrittst, erscheinen hier.",
+    "edit": "Bearbeiten",
+    "add": "Hinzufügen",
+    "srRoles": " (Rollen)",
+    "srSkills": " (Fähigkeiten)",
+    "roles": "Rollen",
+    "skills": "Fähigkeiten",
+    "membersWith": "Mitglieder mit {{skill}}",
+    "skillsPrompt": "Was du kannst, unabhängig von deinen Rollen: Steadicam, Color Grading, Bühnenkampf. Füg es unter „Profil bearbeiten“ hinzu.",
+    "special": "Besondere Fähigkeiten",
+    "equipment": "Equipment",
+    "recentPosts": "Neueste Beiträge",
+    "nothing": "Hier wurde noch nichts geteilt",
+    "nothingOwner": "Deine Beiträge erscheinen hier, sobald du etwas teilst."
+  },
+  "Overview": {
+    "reel": "Reel",
+    "featuredWork": "Arbeiten im Fokus",
+    "addReel": "Füg ein Reel von YouTube oder Vimeo hinzu, dann läuft es hier.",
+    "viewAllWork": "Alle Arbeiten ansehen",
+    "prevReel": "Vorheriges Reel",
+    "untitled": "Reel ohne Titel",
+    "sample": "Beispiel-Reel. Füg einen Link von YouTube oder Vimeo hinzu, um es hier abzuspielen.",
+    "nextReel": "Nächstes Reel",
+    "reelN": "Reel {{n}}: {{title}}",
+    "closed": "Beendet",
+    "owner": "Projektleitung",
+    "viewAllProjects": "Alle Projekte ansehen",
+    "recentProjects": "Neueste Projekte",
+    "primary": "Hauptrolle",
+    "also": "Auch",
+    "basedIn": "Lebt in",
+    "pronouns": "Pronomen",
+    "openTo": "Offen für",
+    "collaborating": "Zusammenarbeit",
+    "glance": "Auf einen Blick",
+    "labelColon": "{{label}}:",
+    "noRoles": "Noch keine Rollen gewählt.",
+    "noSkills": "Noch keine Fähigkeiten eingetragen.",
+    "links": "Links",
+    "newTab": "(öffnet sich in einem neuen Tab)",
+    "about": "Über mich",
+    "bioPrompt": "Erzähl ein bisschen von dir und deiner Arbeit.",
+    "addBio": "Bio hinzufügen",
+    "noBio": "Noch keine Bio.",
+    "aside": "Über dieses Mitglied"
+  },
+  "Page": {
+    "tabs": {
+      "overview": "Überblick",
+      "projects": "Projekte",
+      "work": "Reels & Arbeiten",
+      "credits": "Credits",
+      "skills": "Fähigkeiten & Rollen",
+      "activity": "Aktivität",
+      "admin": "Admin"
+    },
+    "notFound": "Mitglied nicht gefunden",
+    "browse": "Mitglieder durchstöbern",
+    "your": "dein Profil",
+    "theirs": "{{name}}",
+    "tabsLabel": "Profil von {{name}}",
+    "noWork": "Noch keine Reels oder Arbeiten geteilt.",
+    "noCredits": "Noch keine Credits eingetragen.",
+    "tmdbImport": "Du kannst in deinem <a>Profil-Editor</a> auch Credits von TMDB importieren.",
+    "coverNote": "Ohne eigenes Banner zeigt das Profil das Titelbild von Studio; das änderst du über „Foto ändern“ auf dem Titelbild."
+  },
+  "Visitor": {
+    "title": "Melde dich an, um das ganze Profil zu sehen",
+    "body": "{{name}} teilt Bio, Portfolio und Beiträge mit Mitgliedern des Collective. Die Mitgliedschaft ist kostenlos.",
+    "signIn": "Anmelden",
+    "join": "Dem Collective kostenlos beitreten"
+  },
+  "Arrange": {
+    "open": "Karten anordnen",
+    "region": "Karten anordnen",
+    "hint": "Zieh Karten an ihrem Griff oder nutze „Nach oben“, „Nach unten“ und die Spalten-Buttons und speichere dann. Alle, die das Profil ansehen, sehen diese Reihenfolge.",
+    "auditNote": "Die Änderung steht mit deinem Namen im Audit-Log.",
+    "reset": "Auf Standard zurücksetzen",
+    "save": "Reihenfolge speichern",
+    "saveFailed": "Die Reihenfolge konnte nicht gespeichert werden.",
+    "toMain": "In die Hauptspalte",
+    "toSide": "In die Seitenspalte",
+    "nothingYet": "Hier ist noch nichts."
+  },
+  "CardOrder": {
+    "cards": {
+      "about": "Über mich",
+      "work": "Arbeiten im Fokus",
+      "projects": "Neueste Projekte",
+      "glance": "Auf einen Blick",
+      "roles": "Rollen und Fähigkeiten",
+      "links": "Links"
+    },
+    "unreadable": "Die Reihenfolge konnte nicht gelesen werden. Versuch es noch mal.",
+    "once": "Jede Karte muss genau einmal vorkommen. Lade die Seite neu und versuch es noch mal."
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "FiscalGate": {
+    "unavailableTitle": "Trang này không khả dụng",
+    "backHome": "Quay lại Trang chủ",
+    "unavailableBody": "Trang có thể đã được chuyển đi, hoặc chưa mở.",
+    "offNote": "Bảo trợ tài chính đang tắt. Chỉ bạn thấy trong lúc bạn thiết lập; thành viên không thấy gì cho đến khi bạn bật lên.",
+    "adminModules": "Quản trị, Mô-đun"
+  },
+  "Status": {
+    "submitted": "Đang chờ xem xét",
+    "approved": "Đã duyệt",
+    "declined": "Đã từ chối",
+    "withdrawn": "Đã rút"
+  },
+  "FiscalPage": {
+    "eyebrow": "Collective",
+    "title": "Bảo trợ tài chính",
+    "apply": "Nộp đơn xin bảo trợ",
+    "projects": "Các dự án được bảo trợ",
+    "aMember": "Một thành viên",
+    "goal": "Mục tiêu {{amount}}",
+    "hidden": "Đã ẩn",
+    "emptyTitle": "Chưa có dự án nào được bảo trợ",
+    "emptyBody": "Các dự án được duyệt sẽ hiển thị ở đây, mỗi dự án có trang riêng."
+  },
+  "FeeTerms": {
+    "heading": "Điều khoản về phí"
+  },
+  "MyApplications": {
+    "heading": "Đơn của tôi",
+    "empty": "Bạn chưa nộp đơn nào.",
+    "statusLine": "{{status}} · nộp {{ago}}",
+    "seeProject": "Xem trang dự án",
+    "withdraw": "Rút lại"
+  },
+  "ReviewQueue": {
+    "heading": "Đơn cần xem xét",
+    "waiting_other": "({{count}} đơn đang chờ)",
+    "nothing": "Không có đơn nào đang chờ.",
+    "decided": "Đã quyết định ({{n}})"
+  },
+  "ReviewCard": {
+    "meta": "{{name}} · nộp {{ago}} · ngân sách {{budget}}",
+    "timeline": "Lịch trình:",
+    "confirmed": "Đã xác nhận: nắm giữ bản quyền, dùng tiền cho mục đích từ thiện, chấp nhận điều khoản về phí.",
+    "note": "Ghi chú cho người nộp đơn (không bắt buộc)",
+    "approve": "Duyệt",
+    "decline": "Từ chối"
+  },
+  "SettingsEditor": {
+    "heading": "Cài đặt",
+    "superAdmin": "(Super Admin)",
+    "intro": "Giới thiệu",
+    "feeTerms": "Điều khoản về phí (người nộp đơn phải chấp nhận)",
+    "donations": "Mở nhận quyên góp. Chỉ khi tư cách phi lợi nhuận đã được công nhận và thanh toán đã được thiết lập; cho đến khi kết nối thanh toán, nút quyên góp vẫn không tính phí ai.",
+    "saved": "Đã lưu.",
+    "save": "Lưu cài đặt"
+  },
+  "FiscalApplyPage": {
+    "signInTitle": "Đăng nhập để nộp đơn",
+    "signIn": "Đăng nhập",
+    "signInBody": "Bảo trợ tài chính dành cho thành viên của Collective.",
+    "intro": "Hãy kể cho ban quản trị về dự án của bạn. Bạn sẽ nhận được trả lời tại đây, trong mục Đơn của tôi.",
+    "projectTitle": "Tên dự án",
+    "logline": "Logline (một hoặc hai câu)",
+    "about": "Về dự án",
+    "aboutPlaceholder": "Định dạng, thời lượng, đội ngũ, dự án đang ở đâu, tiền dùng vào việc gì.",
+    "budget": "Tổng ngân sách (đô la Mỹ)",
+    "timeline": "Tiến độ",
+    "timelinePlaceholder": "ví dụ: Quay vào mùa xuân, hoàn tất trước mùa thu",
+    "confirm": "Vui lòng xác nhận",
+    "copyright": "Tôi (hoặc công ty của tôi) nắm giữ bản quyền dự án này, hoặc có quyền thực hiện dự án.",
+    "charitable": "Số tiền gây quỹ qua Collective sẽ chỉ được dùng để thực hiện dự án này, cho mục đích từ thiện và giáo dục của dự án.",
+    "feeTerms": "Tôi đã đọc và chấp nhận các điều khoản về phí ở trên.",
+    "send": "Gửi đơn"
+  },
+  "FiscalProjectPage": {
+    "unavailableTitle": "Dự án này không có sẵn",
+    "allProjects": "Tất cả dự án được bảo trợ",
+    "unavailableBody": "Dự án có thể đã bị ẩn hoặc đổi tên.",
+    "sponsored": "Được Collective bảo trợ tài chính",
+    "hidden": "Trang này đang ẩn với thành viên.",
+    "edit": "Chỉnh sửa trang"
+  },
+  "DonateBox": {
+    "heading": "Ủng hộ bộ phim này",
+    "goal": "Mục tiêu: {{amount}}",
+    "amount": "Số tiền",
+    "donate": "Quyên góp {{amount}}",
+    "closed": "Sẽ mở nhận quyên góp khi tư cách phi lợi nhuận của Collective được công nhận.",
+    "demo": "Xem trước: không có khoản nào bị tính phí"
+  },
+  "ProjectEditor": {
+    "title": "Tên phim",
+    "logline": "Logline",
+    "goal": "Mục tiêu (đô la Mỹ, không bắt buộc)",
+    "published": "Hiển thị trang này với thành viên"
+  }
+}

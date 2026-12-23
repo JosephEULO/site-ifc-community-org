@@ -1,0 +1,88 @@
+{
+  "progress": "Điểm dừng {{n}} trên {{total}}",
+  "next": "Tiếp",
+  "back": "Quay lại",
+  "skip": "Bỏ qua tour",
+  "done": "Xong",
+  "take": "Xem tour",
+  "replay": "Xem lại tour",
+  "stops": {
+    "welcome": {
+      "title": "Chào mừng bạn đến với Collective",
+      "body": "Cùng dạo nhanh một vòng, từng điểm một. Bạn có thể bỏ qua bây giờ và xem lại bất cứ lúc nào trong Trợ giúp."
+    },
+    "feed": {
+      "title": "Bảng tin",
+      "body": "Bài đăng từ các thành viên và các Không gian bạn tham gia. Chia sẻ tác phẩm đang làm, tìm ê-kíp và cổ vũ mọi người."
+    },
+    "people": {
+      "title": "Tìm người cùng chí hướng",
+      "body": "Tìm thành viên theo nghề và nơi ở, kết nối với họ, và xem ai đang tìm cộng sự."
+    },
+    "gather": {
+      "title": "Không gian và sự kiện",
+      "body": "Không gian là những phòng dành cho một chủ đề hoặc một chi hội. Sự kiện là các buổi chiếu phim, gặp mặt và workshop bạn có thể tham gia."
+    },
+    "messages": {
+      "title": "Tin nhắn",
+      "body": "Trò chuyện một đối một hoặc theo nhóm nhỏ. Tin nhắn mới hiển thị ở đây."
+    },
+    "feedback": {
+      "title": "Báo lỗi, đề xuất tính năng",
+      "body": "Có gì đó bị hỏng hay bạn có ý tưởng hay? Dùng Báo lỗi hoặc Đề xuất tính năng, ngay trong menu này hoặc ở Trợ giúp. Chọn loại, kể chuyện gì đã xảy ra, rồi thêm ảnh chụp màn hình hoặc tệp."
+    },
+    "points": {
+      "title": "Điểm Beta Builder",
+      "body": "Bạn nhận điểm khi ban quản trị xác nhận báo lỗi hoặc đưa ý tưởng của bạn vào kế hoạch, và khi bạn tham gia: đăng bài, giúp đỡ người khác, dự sự kiện. Đạt một cấp độ để nhận huy hiệu, ưu đãi và nhiều tháng gói thành viên trả phí.",
+      "link": "Xem điểm của bạn"
+    },
+    "help": {
+      "title": "Trợ giúp và Cài đặt",
+      "body": "Trợ giúp có các câu trả lời và khung chat hỗ trợ. Trong Cài đặt, bạn có thể tắt tour này và phần mô tả link. Vậy là xong. Chúc bạn vui!"
+    }
+  },
+  "hints": {
+    "feed": "Bài đăng từ các thành viên và các Không gian của bạn.",
+    "lounge": "Trò chuyện thoải mái với cả cộng đồng.",
+    "discover": "Thành viên mới, dự án mới và những điều để tham gia.",
+    "members": "Danh bạ thành viên: tìm theo nghề và nơi ở.",
+    "actors": "Các diễn viên trong cộng đồng.",
+    "above-the-line": "Biên kịch, đạo diễn và nhà sản xuất.",
+    "below-the-line": "Ê-kíp: quay phim, âm thanh, mỹ thuật và nhiều hơn nữa.",
+    "crews": "Các ê-kíp độc lập để bạn tham gia hoặc lập mới.",
+    "connections": "Những người bạn đã kết nối, và các lời mời.",
+    "talent": "Diễn viên và ê-kíp đang sẵn sàng nhận việc.",
+    "spaces": "Phòng dành cho một chủ đề, một nghề hoặc một chi hội.",
+    "events": "Buổi chiếu phim, gặp mặt và workshop.",
+    "chapters": "Các chi hội gần bạn.",
+    "projects": "Những bộ phim đang được làm, và ai đang tham gia.",
+    "casting": "Các thông báo casting đang mở.",
+    "jobs": "Việc làm có thù lao cho ê-kíp và sản xuất.",
+    "fiscal": "Bảo trợ tài chính cho dự án của bạn.",
+    "challenges": "Các thử thách làm phim để bạn dự thi.",
+    "screening": "Xem và thảo luận phim của các thành viên.",
+    "rough-cuts": "Chia sẻ bản dựng thô và nhận góp ý.",
+    "lab": "Lab: cố vấn và phát triển dự án.",
+    "resources": "Hướng dẫn, biểu mẫu và công cụ.",
+    "messages": "Các cuộc trò chuyện của bạn.",
+    "saved": "Bài đăng và trang bạn đã lưu.",
+    "perks": "Giảm giá và ưu đãi dành cho thành viên.",
+    "help": "Câu trả lời, khung chat hỗ trợ và các báo cáo của bạn.",
+    "report-bug": "Cho ban quản trị biết có gì đó không hoạt động.",
+    "ideas": "Đề xuất tính năng và bình chọn cho các ý tưởng.",
+    "notifications": "Có gì mới dành cho bạn.",
+    "search": "Tìm người, bài đăng và dự án.",
+    "moderation": "Các báo cáo cần xem xét (chỉ ban quản trị).",
+    "support": "Các cuộc trò chuyện hỗ trợ (chỉ ban quản trị).",
+    "feedback": "Báo lỗi và ý tưởng cần phân loại (chỉ ban quản trị).",
+    "admin": "Cài đặt cộng đồng (chỉ quản trị viên)."
+  },
+  "Settings": {
+    "title": "Tour và mô tả link",
+    "description": "Tour chào mừng và các mô tả ngắn cho link trong menu.",
+    "showTour": "Hiển thị tour hướng dẫn",
+    "showTourHint": "Tắt để tour không tự chạy. Bạn có thể xem lại trong Trợ giúp.",
+    "showHints": "Hiển thị mô tả link",
+    "showHintsHint": "Một dòng ngắn cho biết mỗi link trong menu dẫn đến đâu, hiện ra khi bạn trỏ vào hoặc nhấn giữ link đó."
+  }
+}

@@ -1,0 +1,137 @@
+{
+  "PasswordField": {
+    "ruleLength": "至少 {{n}} 个字符",
+    "ruleMix": "包含字母和数字",
+    "hidePassword": "隐藏密码",
+    "showPassword": "显示密码",
+    "hide": "隐藏",
+    "show": "显示",
+    "rules": "密码要求",
+    "done": "：已满足",
+    "notYet": "：未满足"
+  },
+  "OAuthButtons": {
+    "continue": "继续",
+    "withProvider": "使用 {{provider}} {{verb}}",
+    "comingSoon": "即将推出"
+  },
+  "PasskeySignIn": {
+    "button": "使用通行密钥登录",
+    "waiting": "正在等待你的通行密钥…"
+  },
+  "FacebookEmail": {
+    "title": "还差一步",
+    "titleNamed": "还差一步，{{name}}",
+    "intro": "Facebook 已为你登录，但没有提供你的电子邮箱地址。请输入邮箱，我们会发送一个 6 位验证码来确认。",
+    "why": "你的账号需要一个已确认的邮箱，用来接收登录验证码和邀请。下次用 Facebook 就能直接登录。",
+    "expired": "这次 Facebook 登录等待太久，已失效。请重新使用 Facebook 登录，或使用邮件验证码登录。"
+  },
+  "OrDivider": {
+    "or": "或"
+  },
+  "AcceptInvitePage": {
+    "eyebrow": "欢迎",
+    "title": "邀请你加入 Indie Film Collective",
+    "failed": "邀请链接只能使用一次，有效期 7 天。如果你已经设置过密码，请<a>登录</a>。",
+    "done": "你已加入。下次登录时请使用这个密码。",
+    "setUpProfile": "设置你的个人资料"
+  },
+  "ChoosePassword": {
+    "mismatch": "两次输入的密码不一致。",
+    "intro": "你已登录。请设置一个密码，方便以后再次登录。",
+    "password": "密码",
+    "again": "再次输入密码",
+    "save": "保存密码"
+  },
+  "DemoAccountPicker": {
+    "tryAs": "选择身份体验预览版："
+  },
+  "SignInPage": {
+    "yourAccount": "你的账号",
+    "signedInTitle": "你已登录",
+    "signedInAs": "你已登录为 {{name}}（@{{handle}}）。",
+    "goToFeed": "前往动态",
+    "signOut": "退出登录",
+    "eyebrow": "欢迎回来",
+    "title": "登录",
+    "intro": "登录后即可发帖、评论、加入房间，以及申请 Indie Film Lab。",
+    "newHere": "第一次来？",
+    "join": "免费加入 Collective",
+    "email": "电子邮箱",
+    "forgot": "忘记密码？",
+    "signingIn": "正在登录…",
+    "codeIntro": "输入你的邮箱，我们会发送登录验证码给你。无需密码。",
+    "sendCode": "发送验证码到邮箱",
+    "sending": "正在发送…",
+    "sessionExpired": "为了你的安全，你已退出登录。请重新登录，从刚才的地方继续。"
+  },
+  "JoinPage": {
+    "almostThere": "就快好了",
+    "checkEmail": "请查收邮件",
+    "sentTo": "我们已将链接发送到 <b>{{email}}</b>。",
+    "openIt": "打开链接以确认你的邮箱地址。之后你会回到这里并自动登录，可以开始设置个人资料。",
+    "nothingThere": "过了几分钟还没收到？请检查垃圾邮件文件夹，或用同一个邮箱重新加入。",
+    "goToSignIn": "前往登录",
+    "alreadyMember": "你已经是成员了",
+    "switchToVisitor": "想体验加入流程，请在右上角切换到“访客”演示账号。",
+    "editProfile": "编辑你的个人资料",
+    "eyebrow": "灯光。摄影机。社区。",
+    "title": "加入 Collective",
+    "intro": "面向演员、艺术家和电影人，免费加入。一份个人资料，畅行每个房间。",
+    "alreadyAsk": "已经是成员？",
+    "firstName": "名",
+    "lastName": "姓",
+    "emailHint": "我们会发送链接来确认邮箱。成员看不到你的邮箱。",
+    "handleNote": "用户名根据你的名字生成（例如 Joseph Eulo 会变成 @josepheulo），可以在“设置”中更改。加入社区并不代表可以进入 Indie Film Lab：那需要提交申请，并经 Joseph 批准。",
+    "couldntCreate": "没能创建你的账号：",
+    "demoBadge": "预览版：在此浏览器中创建一份演示资料",
+    "creating": "正在创建…",
+    "create": "创建我的账号",
+    "newsletterNote": "你会收到我们的邮件简报，可以随时在“设置”中关闭。",
+    "inviteFilled": "欢迎，{{name}}。我们已根据你的注册信息填好这些内容。设置一个密码即可完成。",
+    "emailHintCode": "我们会通过邮件发送验证码来确认邮箱。成员看不到你的邮箱。",
+    "inviteFilledCode": "欢迎，{{name}}。我们已根据你的注册信息填好这些内容。请核对，之后我们会通过邮件发送验证码来完成加入。",
+    "noAccountYet": "{{email}} 还没有对应的账号。填写你的名字，勾选方框并加入即可：你刚才用的验证码仍然有效。",
+    "noAccountOAuth": "这个登录方式还没有对应的账号。请勾选方框，然后用 Google 或 Facebook 继续加入。",
+    "alreadyMemberConnect": "已经是成员？请<a>先登录</a>，再到“设置”中关联 Google、Facebook 或 Apple，这样它们会打开你现有的账号，而不是新建一个。"
+  },
+  "ForgotPasswordPage": {
+    "intro": "输入你加入时使用的邮箱，我们会发送设置新密码的链接。",
+    "back": "返回登录",
+    "sent": "如果 <b>{{email}}</b> 有对应的账号，设置新密码的链接正在发送中。链接只能使用一次。",
+    "demo": "这个预览版使用演示账号，因此不会发送邮件。",
+    "sending": "正在发送…",
+    "send": "发送链接"
+  },
+  "ResetPasswordPage": {
+    "title": "设置新密码",
+    "done": "密码已更改。下次登录时请使用新密码。",
+    "newPassword": "新密码",
+    "again": "再次输入",
+    "save": "保存新密码"
+  },
+  "AuthCallbackPage": {
+    "expired": "该链接已过期或已被使用。请登录，或重新获取链接。",
+    "signingIn": "正在为你登录",
+    "demo": "这个预览版使用演示账号：请在右上角切换账号。真实登录将随正式网站推出。",
+    "failed": "该链接无效",
+    "newLink": "获取新链接"
+  },
+  "AccountMenu": {
+    "label": "账号菜单",
+    "profile": "你的个人资料",
+    "superAdminPanel": "超级管理员面板"
+  },
+  "EmailCode": {
+    "title": "请查收邮件",
+    "sentTo": "我们已将 6 位验证码发送到 <b>{{email}}</b>，10 分钟内有效。",
+    "code": "验证码",
+    "verify": "继续",
+    "verifying": "正在验证…",
+    "resend": "重新发送验证码",
+    "resent": "新的验证码正在发送中。",
+    "changeEmail": "使用其他邮箱",
+    "spam": "过了几分钟还没收到？请检查垃圾邮件文件夹。",
+    "noAccount": "这个地址还没有对应的账号。请先加入。"
+  }
+}

@@ -2,7 +2,10 @@
 export const APP: string;
 export const MODULES_DIR: string;
 export const DATA: string;
+export const LOCALES: string;
+export function siteLanguages(dir?: string): string[];
 export const LANGS: string[];
+export const COMPLETE_LANGS: string[];
 export const LEVEL_IDS: Readonly<Record<string, string>>;
 export const GROUP_IDS: string[];
 export const ID_RE: RegExp;

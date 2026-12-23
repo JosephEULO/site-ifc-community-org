@@ -1,0 +1,88 @@
+{
+  "Details": {
+    "opensOn": "Magbubukas ang open call na ito sa {{date}}. Puwede kang magpadala ng tape simula noon.",
+    "fairPlay": "Fair-play card",
+    "abor": "Sumang-ayon ang nag-post sa Actor’s Bill of Rights para sa sinumang makukuha mula sa call na ito.",
+    "noAbor": "Hindi pa sumasang-ayon ang call na ito sa Actor’s Bill of Rights.",
+    "pay": "Bayad",
+    "workCopy": "Kopya ng gawa mo",
+    "credit": "Credit",
+    "rules": "Mga patakaran ng call",
+    "tapeLength": "Self-tape na hanggang {{seconds}} segundo",
+    "sides": "Sides para sa {{role}}",
+    "edit": "Mga detalye ng audition"
+  },
+  "Comp": {
+    "day_rate": "Day rate",
+    "deferred": "Deferred na bayad",
+    "profit": "Hati sa kita",
+    "equity": "Equity sa pagmamay-ari",
+    "exchange": "Palitan ng trabaho",
+    "investment": "Balik ng puhunan",
+    "credit": "Credit"
+  },
+  "Editor": {
+    "title": "Mga detalye ng audition",
+    "description": "Ang makikita ng mga aktor sa call na ito bago sila magpadala ng tape. Ang mga bahagi lang na naka-on sa Admin ang ipinapakita rito.",
+    "opensOn": "Pagbubukas ng open call",
+    "rules": "Mga patakaran ng call",
+    "rulesHint": "Sumasang-ayon ang mga aktor sa mga ito bago sila magpadala ng tape.",
+    "fairPlay": "Fair-play card",
+    "comp": "Paraan ng bayad sa role",
+    "rate": "Day rate o mga kondisyon",
+    "workCopy": "Kailan makukuha ng aktor ang kopya ng gawa niya",
+    "credit": "Credit",
+    "abor": "Sumasang-ayon ako sa Actor’s Bill of Rights para sa sinumang kukunin ko mula sa call na ito",
+    "role": "Role: {{role}}",
+    "tapeSeconds": "Haba ng tape",
+    "seconds": "{{n}} segundo",
+    "sides": "Sides",
+    "save": "I-save ang mga detalye"
+  },
+  "Apply": {
+    "tapeLink": "Link sa self-tape mo (YouTube unlisted, Vimeo, Google Drive, o Dropbox)",
+    "tapeLength": "Hanggang {{seconds}} segundo lang ang tape mo.",
+    "slated": "Sinabi ko ang pangalan ko at ang role sa simula ng tape ko (slate)",
+    "adult": "18 taong gulang na ako o mas matanda",
+    "agree": "Sumasang-ayon ako sa mga patakaran ng call na ito"
+  },
+  "Review": {
+    "watchTape": "Panoorin ang self-tape",
+    "stars": "Ang rating mo",
+    "star": "{{n}} star",
+    "note": "Pribadong note",
+    "saveNote": "I-save ang note",
+    "callback": "Callback",
+    "setCallback": "Itakda ang callback",
+    "clearCallback": "I-clear ang callback",
+    "callbackSet": "Callback sa {{when}}",
+    "confirmed": "Nag-slate at kinumpirmang 18+",
+    "agreed": "Sumang-ayon sa mga patakaran ng call"
+  },
+  "Mine": {
+    "callback": "May callback ka sa {{when}}."
+  },
+  "Tracker": {
+    "title": "Mga audition ko",
+    "intro": "Ang bawat role na pinag-apply-an mo, ang tape na ipinadala mo, at kung nasaan na ito. Pribado sa nag-post ang mga rating at note niya.",
+    "link": "Mga audition ko",
+    "empty": "Hindi ka pa nag-a-apply sa isang casting call.",
+    "browse": "Tingnan ang mga casting call",
+    "role": "Role: {{role}}",
+    "tape": "Panoorin ang tape ko",
+    "newTab": "magbubukas sa bagong tab",
+    "noTape": "Walang ipinadalang link ng tape",
+    "sent": "Naipadala noong {{date}}",
+    "updated": "Na-update noong {{date}}",
+    "closes": "Magsasara sa {{date}}",
+    "callback": "Callback sa {{when}}",
+    "stage": {
+      "sent": "Naipadala",
+      "shortlisted": "Nasa shortlist",
+      "callback": "Callback",
+      "booked": "Nakuha sa role",
+      "passed": "Hindi sa pagkakataong ito",
+      "withdrawn": "Binawi"
+    }
+  }
+}

@@ -11,7 +11,7 @@ import { useViewer } from '@/core/auth/useViewer';
 import { canEditEventPictures, canManageEvent } from '@/core/permissions';
 import type { CommunityEvent } from '@/core/types';
 import clsx from 'clsx';
-import { DateTile, Icon } from '@/design-system';
+import { DateTile, Icon, DropdownRoot } from '@/design-system';
 import { Pill, PhotoImg, photoOr, toneFor, useStudioPhoto, whenLabel } from '../kit';
 import { poolPhoto, type StudioPhotoId } from '../photos';
 import { LineIcon } from './icons';
@@ -65,7 +65,7 @@ export function EventStaffMenu({ event, onEdit }: { event: CommunityEvent; onEdi
   const { t } = useT('studioEvents');
   if (!canManage && !canPictures) return null;
   return (
-    <Dropdown.Root>
+    <DropdownRoot>
       <Dropdown.Trigger className="grid size-8 place-items-center rounded-md text-text hover:bg-surface-2 hover:text-tungsten" aria-label={t('Row.staff', { title: event.title })}>
         <Icon name="more" className="size-5" />
       </Dropdown.Trigger>
@@ -77,7 +77,7 @@ export function EventStaffMenu({ event, onEdit }: { event: CommunityEvent; onEdi
           </Dropdown.Item>
         </Dropdown.Content>
       </Dropdown.Portal>
-    </Dropdown.Root>
+    </DropdownRoot>
   );
 }
 

@@ -513,7 +513,7 @@
     },
     "languages": {
       "label": "Idiomas",
-      "description": "O site em inglês, espanhol, francês e português: os membros escolhem o idioma em Configurações, no rodapé ou ao entrar, e os textos do próprio site, os e-mails e as notificações seguem essa escolha. Também traduz o que os membros escrevem para o idioma de cada leitor, com “Ver original” em cada tradução (cota gratuita do Cloudflare Workers AI; quando acaba, o original aparece com um botão Traduzir). Escolha os idiomas e a chave de tradução logo abaixo desta chave. Desativado: só inglês."
+      "description": "O site em até 15 idiomas, começando por inglês, espanhol, francês e português: os membros escolhem o idioma em Configurações, no rodapé ou ao entrar, e os textos do próprio site, os e-mails e as notificações seguem essa escolha. Também traduz o que os membros escrevem para o idioma de cada leitor, com “Ver original” em cada tradução (cota gratuita do Cloudflare Workers AI; quando acaba, o original aparece com um botão Traduzir). Escolha os idiomas e a chave de tradução logo abaixo desta chave. Desativado: só inglês."
     },
     "legal_policies": {
       "label": "Políticas legais",

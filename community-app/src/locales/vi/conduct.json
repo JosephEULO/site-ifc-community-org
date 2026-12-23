@@ -1,0 +1,141 @@
+{
+  "names": {
+    "conduct": "Bộ Quy tắc Tử tế của Collective",
+    "cardTitleTop": "Collective",
+    "cardTitleBottom": "Bộ Quy tắc Tử tế"
+  },
+  "Gate": {
+    "checking": "Đang kiểm tra các bước chào mừng của bạn"
+  },
+  "Agree": {
+    "heading": "Chào mừng bạn đến với cộng đồng. Trước khi bắt đầu.",
+    "intro": "Đây là cách chúng ta chăm sóc lẫn nhau, trên phim trường và trên mạng. Vui lòng đọc, rồi đánh dấu vào ô và đồng ý.",
+    "updatedHeading": "Chúng tôi đã cập nhật Bộ Quy tắc Tử tế.",
+    "updatedIntro": "Đây là phiên bản {{version}}. Phiên bản này giải thích thêm về AI kiểm duyệt, năm mức xử lý, kháng nghị, chế độ ngủ đông và ý nghĩa của việc xóa tài khoản. Vui lòng đọc, rồi đánh dấu vào ô và đồng ý để tiếp tục sử dụng cộng đồng.",
+    "note": "Thành viên bắt buộc phải đồng ý với Bộ Quy tắc Tử tế. Nếu điều đó không hợp với bạn thì cũng không sao, chúng tôi chúc bạn mọi thành công trong công việc.",
+    "checkbox": "Tôi đã đọc Bộ Quy tắc Tử tế của Collective và đồng ý tuân theo.",
+    "tickFirst": "Hãy đánh dấu vào ô để đồng ý với Bộ Quy tắc Tử tế.",
+    "agree": "Đồng ý",
+    "saving": "Đang lưu…",
+    "versionNote": "Bộ Quy tắc Tử tế, phiên bản {{version}}. Nếu có thay đổi, bạn sẽ được mời đồng ý với phiên bản mới."
+  },
+  "Card": {
+    "eyebrow": "Cách chúng ta chăm sóc lẫn nhau",
+    "subtitle": "Quy tắc ứng xử của Indie Film Collective",
+    "where": "Áp dụng ở mọi nơi cộng đồng gặp gỡ: trên mạng, trong tin nhắn, tại sự kiện và trên phim trường.",
+    "valuesTitle": "Điều chúng ta trân trọng",
+    "values": {
+      "kindness": {
+        "name": "Sự tử tế",
+        "text": "Ở đây, ai cũng là một con người trước, rồi mới là một dòng credit."
+      },
+      "collaboration": {
+        "name": "Hợp tác",
+        "text": "Chúng ta nâng đỡ tác phẩm của nhau, vì thành công của bạn cũng là thành công của chúng ta."
+      },
+      "fairness": {
+        "name": "Công bằng",
+        "text": "Thỏa thuận rõ ràng, credit trung thực, và mọi người được trả đúng như đã hứa."
+      },
+      "honesty": {
+        "name": "Chân thật về cảm xúc",
+        "text": "Sáng tạo là chuyện rất riêng, nên chúng ta góp ý với sự quan tâm và đón nhận với lòng trân trọng."
+      }
+    },
+    "doTitle": "Chúng ta",
+    "dontTitle": "Chúng ta không",
+    "do": {
+      "kindness": "Bắt đầu và kết thúc mọi cuộc trao đổi bằng sự tử tế.",
+      "respect": "Tôn trọng mọi thành viên, bất kể kinh nghiệm hay xuất thân.",
+      "feedback": "Góp ý chân thành, tử tế về tác phẩm, không nhắm vào con người.",
+      "credit": "Luôn ghi credit cho mọi người, lần nào cũng vậy.",
+      "writing": "Thỏa thuận bằng văn bản về thù lao, credit và việc sử dụng cảnh quay trước khi bấm máy.",
+      "safety": "Giữ phim trường an toàn, và có mặt đúng như đã hẹn."
+    },
+    "dont": {
+      "rudeness": "Đối xử thô lỗ hay khinh miệt với bất kỳ ai.",
+      "harass": "Quấy rối, bắt nạt, đe dọa hoặc phân biệt đối xử.",
+      "share": "Chia sẻ tác phẩm hoặc thông tin riêng tư của người khác khi chưa được phép.",
+      "promise": "Hứa thù lao hay credit mà mình sẽ không thực hiện.",
+      "scams": "Đăng nội dung lừa đảo, tài khoản giả hoặc thông báo casting đòi thành viên trả tiền.",
+      "pressure": "Gây áp lực để ai đó làm cảnh thân mật hoặc công việc không an toàn."
+    },
+    "calloutLead": "Mọi thành viên đều đồng ý với Bộ Quy tắc này",
+    "calloutAnd": "và",
+    "calloutLookOut": "chúng ta bảo vệ lẫn nhau.",
+    "calloutBody": "Nếu bạn thấy ai đó bị đối xử tệ, hãy lên tiếng hoặc báo cáo, có thể báo cáo riêng nếu bạn muốn. Mọi báo cáo đều được người thật đọc, và không bao giờ có ai bị phạt vì báo cáo với thiện ý.",
+    "fullCode": "Đọc toàn bộ Bộ Quy tắc"
+  },
+  "Steps": {
+    "progress": "Bước {{step}} trên {{total}}",
+    "back": "Quay lại",
+    "continue": "Tiếp tục",
+    "eyebrow": "Indie Film Collective",
+    "body1": "Quy tắc ứng xử định hướng cách chúng ta đối xử với nhau ở mọi nơi: trên phim trường, tại sự kiện, trên mạng và trong tin nhắn riêng.",
+    "body2": "Phim độc lập sống nhờ lòng tin, sự an toàn trong sáng tạo và sự hào phóng. Mọi người góp thời gian, tài năng, và nhiều khi cả tiền túi để cùng nhau làm nên một điều gì đó. Tử tế không chỉ là lịch sự; đó là điều khiến những ý tưởng táo bạo thành hiện thực, biến cộng sự thành ê-kíp gắn bó cả đời, và giữ những nhà làm phim giỏi ở lại với nghề.",
+    "count": "{{step}} trên {{total}}",
+    "readTime": "Đọc trong 1 phút",
+    "valuesTitleTop": "Điều chúng ta",
+    "valuesTitleBottom": "trân trọng",
+    "dosTitleTop": "Việc nên làm và",
+    "dosTitleBottom": "việc không được làm",
+    "doTitle": "Hãy",
+    "dontTitle": "Đừng",
+    "do": {
+      "respect": "Tôn trọng mọi người, bất kể vai trò của họ.",
+      "feedback": "Góp ý tử tế và cụ thể về tác phẩm.",
+      "credit": "Ghi credit cho tất cả những ai đã đóng góp.",
+      "writing": "Thỏa thuận bằng văn bản về thù lao, credit và quyền đối với cảnh quay, đồng thời nói rõ ngay từ đầu công việc được trả thù lao, trả sau hay là tình nguyện.",
+      "safety": "Giữ phim trường an toàn, và có mặt đúng hẹn hoặc báo sớm."
+    },
+    "dont": {
+      "harass": "Quấy rối, đe dọa, hạ thấp hoặc phân biệt đối xử.",
+      "pressure": "Gây áp lực để ai đó làm công việc không an toàn hoặc cảnh thân mật.",
+      "share": "Chia sẻ tác phẩm hoặc thông tin cá nhân khi chưa có sự đồng ý.",
+      "promise": "Hứa hẹn sai sự thật về thù lao hoặc credit.",
+      "scams": "Đăng spam, nội dung lừa đảo, tài khoản giả hoặc thông báo casting đòi trả tiền để thử vai."
+    },
+    "fullCode": "Đọc toàn bộ Bộ Quy tắc",
+    "lookTitleTop": "Chúng ta bảo vệ",
+    "lookTitleBottom": "lẫn nhau.",
+    "lookBody": "Nếu bạn thấy ai đó bị đối xử tệ, hãy lên tiếng hoặc báo cáo riêng. Mọi báo cáo đều được người thật đọc, và không bao giờ có ai bị phạt vì báo cáo với thiện ý.",
+    "agreeNote": "Mọi thành viên phải đồng ý với Bộ Quy tắc Tử tế. Nếu điều đó không hợp với bạn thì cũng không sao. Chúng tôi chúc bạn mọi thành công trong công việc.",
+    "versionNote": "Phiên bản {{version}} · Nếu Bộ Quy tắc thay đổi, chúng tôi sẽ mời bạn đồng ý với phiên bản mới.",
+    "agreeJoin": "Đồng ý & Tham gia"
+  },
+  "Listen": {
+    "listen": "Nghe",
+    "pause": "Tạm dừng"
+  },
+  "Page": {
+    "eyebrow": "Cộng đồng",
+    "subtitle": "Quy tắc ứng xử của Indie Film Collective",
+    "notYetTitle": "Bộ Quy tắc Tử tế của Collective chưa được công bố",
+    "notYetBody": "Nội dung sẽ sớm có tại đây.",
+    "backHome": "Quay lại Trang chủ",
+    "offNote": "Chưa công bố: chỉ bạn thấy trang này khi công tắc Bộ Quy tắc Tử tế đang tắt.",
+    "questions": "Có câu hỏi về Bộ Quy tắc Tử tế?",
+    "help": "Nhận trợ giúp",
+    "version": "phiên bản {{version}}"
+  },
+  "Funnel": {
+    "title": "Quy trình chào mừng",
+    "intro": "Thành viên đã đi đến đâu trong các bước chào mừng. Chỉ có số lượng, không bao giờ có tên. Không tính tài khoản AI và tài khoản đã xóa.",
+    "stepsLabel": "Các bước chào mừng",
+    "steps": {
+      "signedUp": "Đã đăng ký",
+      "agreedCurrent": "Đã đồng ý với Bộ Quy tắc Tử tế",
+      "completedProfile": "Đã hoàn thiện hồ sơ",
+      "finishedTour": "Đã xem hết tour"
+    },
+    "everyone": "Tất cả những ai có tài khoản",
+    "percent": "{{percent}}% số người đã đăng ký",
+    "notCounted": "Chưa được tính",
+    "byVersionTitle": "Số lượt đồng ý theo phiên bản (hiện tại: {{version}})",
+    "version": "Phiên bản",
+    "members": "Thành viên",
+    "current": "(hiện tại)",
+    "noneYet": "Chưa có ai đồng ý.",
+    "unavailable": "Hiện chưa có số liệu chào mừng."
+  }
+}

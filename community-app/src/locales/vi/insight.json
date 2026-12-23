@@ -1,0 +1,398 @@
+{
+  "Category": {
+    "story": "Câu chuyện & lối kể",
+    "structure": "Cấu trúc",
+    "dialogue": "Lời thoại",
+    "pacing": "Nhịp phim & tiết tấu",
+    "editing": "Dựng phim",
+    "performances": "Diễn xuất",
+    "direction": "Đạo diễn",
+    "cinematography": "Quay phim",
+    "sound": "Âm thanh & âm nhạc",
+    "design": "Thiết kế mỹ thuật & chất lượng sản xuất",
+    "originality": "Độc đáo & sáng tạo",
+    "engagement": "Sức hút với khán giả",
+    "technical": "Lỗi kỹ thuật"
+  },
+  "Sentiment": {
+    "positive": "Hiệu quả",
+    "concern": "Băn khoăn",
+    "mixed": "Lẫn lộn"
+  },
+  "Cell": {
+    "positive": "Hiệu quả",
+    "concern": "Băn khoăn",
+    "mixed": "Lẫn lộn",
+    "split": "Trái chiều",
+    "none": "Không có ghi chú"
+  },
+  "Audience": {
+    "members": "Tất cả thành viên",
+    "filmmakers": "Collective+ Creator trở lên",
+    "team": "Chỉ tôi và người kiểm duyệt"
+  },
+  "FilmStage": {
+    "Assembly": "Bản ráp cảnh",
+    "Rough cut": "Bản dựng thô",
+    "Fine cut": "Bản dựng tinh",
+    "Picture lock": "Khóa hình",
+    "Sound mix": "Hòa âm",
+    "Final": "Bản hoàn chỉnh"
+  },
+  "FilmFormat": {
+    "Short": "Phim ngắn",
+    "Feature": "Phim dài",
+    "Series episode": "Tập phim bộ",
+    "Pilot": "Tập pilot",
+    "Documentary": "Phim tài liệu",
+    "Music video": "MV ca nhạc",
+    "Web series": "Web series",
+    "Other": "Khác"
+  },
+  "Count": {
+    "notes_other": "{{count}} ghi chú",
+    "viewers_other": "{{count}} người xem",
+    "people_other": "{{count}} người"
+  },
+  "share": "{{n}} trên {{of}} ({{pct}}%)",
+  "shareNone": "{{n}} trên 0",
+  "range": "{{from}} đến {{to}}",
+  "Bin": {
+    "empty": "{{range}}: không có ghi chú",
+    "feel": "{{count}} {{label}}",
+    "described": "{{range}}: {{notes}} từ {{people}} ({{feel}}); {{categories}}"
+  },
+  "Timeline": {
+    "oldCategory": "Một hạng mục không còn được hỏi nữa",
+    "and": " và",
+    "cluster": "{{when}}: {{notes}}, {{categories}}, {{feel}}",
+    "label": "Dòng thời gian, dài {{length}}",
+    "key": "Màu của các hạng mục"
+  },
+  "NoteItem": {
+    "rated": "Chấm {{rating}} trên 5",
+    "at": "Tại {{time}}",
+    "jump": ", chuyển đến đó",
+    "hidden": "Đã bị người kiểm duyệt ẩn",
+    "answering": "Trả lời câu hỏi: {{question}}"
+  },
+  "CategoryPicker": {
+    "legend": "Người xem nên góp ý về điều gì?",
+    "help": "Người xem chỉ thấy những hạng mục bạn chọn. Không ai phải trả lời hết tất cả.",
+    "rating": "Chấm điểm từ 1 đến 5",
+    "ratingFor": "cho {{category}}",
+    "yours": "(của bạn)",
+    "addOwn": "Thêm hạng mục riêng của bạn",
+    "addOwnPlaceholder": "Đoạn kết",
+    "addCategory": "Thêm hạng mục",
+    "questions": "Câu hỏi của bạn (không bắt buộc)",
+    "about": "Về",
+    "wholeFilm": "Toàn bộ phim",
+    "question": "Câu hỏi {{n}}",
+    "questionLower": "câu hỏi {{n}}",
+    "addQuestion": "Thêm câu hỏi"
+  },
+  "ScreeningPlayer": {
+    "cantPlay": "Không phát được link của phim này ở đây.",
+    "film": "{{title}}, bộ phim",
+    "player": "{{title}}, trình phát {{site}}",
+    "pressPlay": "Nhấn phát để liên kết dòng thời gian với phim."
+  },
+  "SubmitInsightDialog": {
+    "title": "Chia sẻ bản dựng thô",
+    "titleForEvent": "Chia sẻ bản dựng thô cho {{event}}",
+    "description": "Người xem để lại ghi chú riêng tư tại từng khoảnh khắc trong phim của bạn. Mỗi người chỉ thấy ghi chú của chính mình; bạn thấy tất cả. Bản dựng của bạn phát từ YouTube hoặc Vimeo (dùng được link không công khai); không có gì được tải lên đây.",
+    "filmTitle": "Tên phim",
+    "synopsis": "Tóm tắt nội dung",
+    "genre": "Thể loại",
+    "genrePlaceholder": "Phim giật gân",
+    "director": "Đạo diễn",
+    "format": "Định dạng",
+    "stage": "Giai đoạn",
+    "thisCut": "Bản dựng này",
+    "link": "Link YouTube hoặc Vimeo",
+    "version": "Phiên bản",
+    "runtime": "Thời lượng (phút)",
+    "audience": "Ai xem được",
+    "window": "Thời gian nhận góp ý",
+    "opens": "Mở (không bắt buộc)",
+    "closes": "Đóng (không bắt buộc)",
+    "windowHelp": "Để trống cả hai để mở nhận góp ý ngay, không có ngày kết thúc. Người xem có thể sửa ghi chú cho đến khi đóng.",
+    "statement": "Lời nhắn của bạn cho người xem (không bắt buộc)",
+    "statementPlaceholder": "Điều bạn còn phân vân, điều bạn đã thay đổi so với bản dựng trước",
+    "credits": "Credit (không bắt buộc)",
+    "beforeShare": "Trước khi chia sẻ",
+    "consentRights": "Tôi đã làm bộ phim này hoặc có quyền chia sẻ phim, kể cả phần nhạc.",
+    "consentPeople": "Tất cả những người xuất hiện trên màn hình đã đồng ý cho thành viên cộng đồng xem.",
+    "submit": "Chia sẻ bản dựng thô"
+  },
+  "LoglineSynopsis": {
+    "logline": "Logline",
+    "loglinePlaceholder": "Một hoặc hai câu: ai, họ muốn gì, điều gì cản đường.",
+    "loglineHelp": "Hiển thị trên trang Rough Cuts và ở đầu trang phim của bạn.",
+    "synopsis": "Tóm tắt nội dung (không bắt buộc)",
+    "synopsisHelp": "Câu chuyện đầy đủ hơn: tối đa 4.000 ký tự. Hiển thị trên trang phim của bạn.",
+    "count": "{{n}} / {{max}}"
+  },
+  "InsightPanel": {
+    "cantSeek": "Không thể tua trình phát từ đây. Hãy tua đến {{time}} trong trình phát.",
+    "version": "Phiên bản",
+    "currentVersion": "{{label}} (hiện tại)",
+    "openUntil": "Nhận góp ý đến {{date}}",
+    "open": "Đang nhận góp ý",
+    "opens": "Mở nhận góp ý vào {{date}}",
+    "closedOwner": "Đã đóng nhận góp ý",
+    "closed": "Phần góp ý đã đóng",
+    "directedBy": "Đạo diễn: {{name}}"
+  },
+  "ClusterNotes": {
+    "label": "Ghi chú tại {{time}}",
+    "atRange": "Từ {{from}} đến {{to}}"
+  },
+  "ViewerView": {
+    "heading": "Ghi chú của bạn ({{n}})",
+    "private": "Chỉ bạn và nhà làm phim thấy ghi chú của bạn. Người xem khác không bao giờ thấy.",
+    "filmmakerAsks": "Nhà làm phim muốn hỏi",
+    "currentOnly": "Ghi chú được thêm vào phiên bản hiện tại.",
+    "notOpen": "Hiện chưa mở nhận góp ý, nên không thể thêm hoặc sửa ghi chú.",
+    "editSr": "ghi chú của bạn tại {{time}}",
+    "noTime": "không có mốc thời gian",
+    "confirmDelete": "Xóa ghi chú này?",
+    "deleteSr": "ghi chú của bạn"
+  },
+  "NoteEditor": {
+    "needSentiment": "Hãy cho biết đoạn này hiệu quả, gây băn khoăn, hay nửa này nửa kia.",
+    "badTime": "Viết thời gian theo dạng phút:giây, như 4:05.",
+    "changeLabel": "Sửa ghi chú của bạn",
+    "addLabel": "Thêm ghi chú",
+    "category": "Hạng mục",
+    "at": "Tại (không bắt buộc)",
+    "useNow": "Dùng mốc thời gian của trình phát, {{time}}",
+    "now": "Bây giờ",
+    "howLanded": "Bạn cảm nhận thế nào?",
+    "rating": "Điểm (không bắt buộc)",
+    "of5": "trên 5",
+    "answering": "Trả lời một câu hỏi (không bắt buộc)",
+    "noQuestion": "Không câu hỏi cụ thể nào",
+    "note": "Ghi chú của bạn",
+    "notePlaceholder": "Cụ thể và tử tế: bạn nhận thấy điều gì, và vì sao",
+    "saveChanges": "Lưu thay đổi",
+    "addNote": "Thêm ghi chú"
+  },
+  "OwnerView": {
+    "heading": "Insight về {{version}}",
+    "editQuestions": "Chỉnh sửa hạng mục và câu hỏi",
+    "addCut": "Thêm bản dựng mới",
+    "counts": "{{notes}} từ {{viewers}}. Chỉ bạn thấy ghi chú của tất cả mọi người; mỗi người xem chỉ thấy ghi chú của mình.",
+    "countsOpened": "{{notes}} từ {{viewers}}; {{people}} đã mở bản dựng này. Chỉ bạn thấy ghi chú của tất cả mọi người; mỗi người xem chỉ thấy ghi chú của mình.",
+    "otherVersions_other": "Thêm {{count}} ghi chú ở các phiên bản khác."
+  },
+  "EditQuestionsDialog": {
+    "title": "Hạng mục và câu hỏi",
+    "description": "Ghi chú mới sẽ dùng các mục này. Ghi chú đã có vẫn giữ những câu hỏi mà chúng đã trả lời."
+  },
+  "AddVersionDialog": {
+    "title": "Thêm bản dựng mới",
+    "description": "Người xem sẽ xem bản dựng mới. Mỗi bản dựng giữ ghi chú riêng, để bạn có thể so sánh.",
+    "versionPlaceholder": "V2, Khóa hình",
+    "submit": "Thêm bản dựng"
+  },
+  "ModerationPanel": {
+    "heading": "Người kiểm duyệt xem xét",
+    "help": "Những ghi chú này là riêng tư giữa từng người xem và nhà làm phim. Chỉ mở để xử lý một báo cáo hoặc sự cố; mỗi lần mở đều được ghi vào Nhật ký kiểm tra.",
+    "open": "Mở ghi chú để xem xét",
+    "restore": "Khôi phục",
+    "hide": "Ẩn",
+    "noteFrom": "ghi chú của {{name}}",
+    "none": "Chưa có ghi chú nào."
+  },
+  "InsightReport": {
+    "label": "Báo cáo về {{version}}",
+    "tabs": {
+      "Summary": "Tổng hợp",
+      "Grid": "Lưới",
+      "Heatmap": "Bản đồ nhiệt",
+      "Notes": "Ghi chú"
+    },
+    "noneHere": "Không có ghi chú nào ở đây."
+  },
+  "SummaryView": {
+    "openedNoNotes_other": "{{count}} người đã mở bản dựng này, nhưng chưa ai để lại ghi chú.",
+    "empty": "Chưa có ghi chú nào. Phần tổng hợp sẽ đầy dần khi người xem để lại ghi chú.",
+    "opened": "Đã mở bản dựng này",
+    "leftNotes": "Đã để lại ghi chú",
+    "notes": "Ghi chú",
+    "explain": "Số liệu tính theo người, không theo ghi chú: sáu ghi chú về nhịp phim từ một người xem vẫn là một người xem. “Không có ghi chú” nghĩa là họ viết về những điều khác, không có nghĩa là phần này hiệu quả. Một ý chỉ do một người nêu vẫn có thể quan trọng; hãy mở bất kỳ hàng nào để đọc ghi chú.",
+    "caption": "Từng hạng mục: bao nhiêu người xem đã viết về hạng mục đó và họ cảm nhận thế nào",
+    "category": "Hạng mục",
+    "wroteAbout": "Đã viết về mục này",
+    "mixedOrSplit": "Lẫn lộn hoặc trái chiều",
+    "raisedConcern": "Đã nêu băn khoăn",
+    "rating": "Điểm",
+    "everyNote": "{{category}}: tất cả ghi chú",
+    "concernOf": "trong số người đã viết về mục này; {{share}} trong tổng số người đã để lại ghi chú",
+    "ratingOf5": "{{rating}} trên 5",
+    "ratedBy": "từ {{viewers}}",
+    "hotSpots": "Những khoảnh khắc nhiều người ghi chú nhất",
+    "noHotSpots": "Chưa có khoảnh khắc nào được từ hai người trở lên ghi chú."
+  },
+  "HotSpot": {
+    "viewersConcern": "{{viewers}}, {{count}} người có băn khoăn",
+    "jump": "Chuyển đến đó",
+    "read": "Đọc ghi chú",
+    "notesFrom": "Ghi chú từ đoạn {{range}}"
+  },
+  "GridView": {
+    "empty": "Chưa có ghi chú nào. Mỗi người xem sẽ có một hàng ở đây khi họ để lại ghi chú.",
+    "cellNone": "{{name}}, {{category}}: không có ghi chú",
+    "cell": "{{name}}, {{category}}: {{kind}}, {{notes}}",
+    "cellRated": "{{name}}, {{category}}: {{kind}}, {{notes}}, chấm {{rating}}",
+    "legend": "Ý nghĩa của các màu",
+    "splitMeans": "{{label}} (các ghi chú của họ không thống nhất)",
+    "caption": "Ghi chú của từng người xem theo hạng mục",
+    "viewer": "Người xem",
+    "on": "{{name}} về {{category}}"
+  },
+  "Filters": {
+    "category": "Hạng mục",
+    "allCategories": "Tất cả hạng mục",
+    "howLanded": "Cảm nhận"
+  },
+  "HeatmapView": {
+    "explain": "Mỗi ô là một đoạn phim. Ô càng sáng thì càng có nhiều người khác nhau để lại ghi chú ở đó (nhiều ghi chú từ một người chỉ tính một lần). Nhấp vào một ô để chuyển đến đó và đọc ghi chú.",
+    "label": "Bản đồ nhiệt, dài {{length}}",
+    "key": "Viền đỏ nghĩa là có người nêu băn khoăn ở đó. Con số cho biết có bao nhiêu người khác nhau.",
+    "untimed_other": "{{count}} ghi chú không có mốc thời gian nên không nằm trên bản đồ nhiệt."
+  },
+  "NotesView": {
+    "searchPlaceholder": "Từ trong ghi chú, tên người xem",
+    "sorts": {
+      "time": "Thời điểm trong phim",
+      "newest": "Mới nhất trước",
+      "category": "Hạng mục",
+      "viewer": "Người xem",
+      "rating": "Điểm, cao nhất trước"
+    },
+    "allViewers": "Tất cả người xem",
+    "from": "Từ (thời điểm)",
+    "to": "Đến (thời điểm)",
+    "clear": "Xóa bộ lọc",
+    "someOf": "{{shown}} trên {{count}} ghi chú",
+    "noMatch": "Không có ghi chú nào khớp với các bộ lọc đó.",
+    "empty": "Chưa có ghi chú nào. Ghi chú sẽ hiện ở đây, và dưới dạng các chấm trên dòng thời gian, khi người xem để lại."
+  },
+  "RoughCutEvents": {
+    "title": "Sự kiện",
+    "archivedTitle": "Sự kiện đã lưu trữ",
+    "draft": "Bản nháp",
+    "archived": "Đã lưu trữ",
+    "open": "Đang nhận phim",
+    "openUntil": "Nhận phim đến {{date}}",
+    "closed": "Đã ngừng nhận phim",
+    "entry": {
+      "waiting": "Đang chờ xem xét",
+      "approved": "Có trong chương trình",
+      "declined": "Chưa được chọn",
+      "withdrawn": "Đã rút"
+    },
+    "inLineup": "{{n}} trên {{slots}} phim trong chương trình",
+    "waitingCount_other": "{{count}} phim đang chờ xem xét",
+    "offForMembers": "Thành viên chưa thấy các sự kiện: công tắc sự kiện Rough Cuts đang tắt trong Quản trị.",
+    "showCurrent": "Sự kiện hiện tại",
+    "showArchived": "Đã lưu trữ",
+    "create": "Tạo sự kiện",
+    "none": "Chưa có sự kiện nào.",
+    "noArchived": "Không có sự kiện nào đã lưu trữ."
+  },
+  "EventDialog": {
+    "newTitle": "Tạo sự kiện Rough Cuts",
+    "editTitle": "Thay đổi sự kiện này",
+    "description": "Sự kiện hiển thị ở đầu trang Rough Cuts khi được mở. Thành viên gửi phim cho đến khi ngừng nhận, và bạn duyệt từng phim.",
+    "name": "Tên sự kiện",
+    "namePlaceholder": "Đêm Rough Cuts: Phim ngắn mùa đông",
+    "starts": "Bắt đầu",
+    "closes": "Ngừng nhận phim (không bắt buộc)",
+    "place": "Ở đâu",
+    "placePlaceholder": "Trực tuyến trong Phòng chiếu",
+    "about": "Mô tả",
+    "slots": "Số phim trong chương trình",
+    "maxMinutes": "Phim dài nhất (phút)",
+    "noLimit": "Không giới hạn",
+    "status": "Trạng thái",
+    "statuses": {
+      "draft": "Bản nháp (chỉ bạn thấy)",
+      "open": "Mở nhận phim",
+      "closed": "Đã ngừng nhận phim",
+      "archived": "Đã lưu trữ"
+    },
+    "cover": "Ảnh bìa (không bắt buộc)",
+    "uploadCover": "Tải ảnh bìa lên",
+    "changeCover": "Đổi ảnh bìa",
+    "coverNote": "Ảnh hiển thị trên thẻ sự kiện trong Rough Cuts và ở đầu trang sự kiện. Mỗi thay đổi được lưu ngay.",
+    "coverNext": "Bạn có thể thêm ảnh bìa ngay sau khi tạo sự kiện.",
+    "help": "Không có gì bị xóa: khi sự kiện kết thúc, hãy lưu trữ.",
+    "save": "Lưu thay đổi",
+    "create": "Tạo sự kiện",
+    "addCover": "Thêm ảnh bìa",
+    "created": "Đã tạo “{{title}}”. Hãy thêm ảnh bìa ngay bây giờ, hoặc sau này trong Chỉnh sửa sự kiện.",
+    "done": "Xong"
+  },
+  "SendFilmDialog": {
+    "title": "Gửi phim đến {{event}}",
+    "description": "Gửi một trong các Rough Cuts bạn đã chia sẻ để nhận góp ý. Người tổ chức duyệt từng phim trước khi đưa vào chương trình.",
+    "which": "Phim nào?",
+    "newTitle": "Chia sẻ bản dựng thô mới",
+    "newHelp": "Biểu mẫu Chia sẻ bản dựng thô, kèm các câu hỏi góp ý của bạn",
+    "sharedTitle": "Gửi phim tôi đã chia sẻ",
+    "sharedHelp": "Phim giữ nguyên các câu hỏi góp ý và ghi chú",
+    "yourFilms": "Các bản dựng thô của bạn",
+    "minutes": "{{n}} phút",
+    "tooLong": "vượt giới hạn {{n}} phút",
+    "needsRuntime": "hãy thêm thời lượng phim trước",
+    "send": "Gửi để xem xét",
+    "shareAndSend": "Chia sẻ và gửi để xem xét",
+    "sharedNotSent": "Bản dựng thô của bạn đã được chia sẻ trên Rough Cuts, nhưng chưa gửi được đến sự kiện này. Lý do ở bên dưới."
+  },
+  "RoughCutEventPage": {
+    "eyebrow": "Sự kiện Rough Cuts",
+    "back": "Rough Cuts",
+    "missing": "Không có sự kiện này ở đây.",
+    "edit": "Chỉnh sửa sự kiện",
+    "lineup": "Chương trình chiếu",
+    "noLineup": "Chưa có phim nào trong chương trình. Các phim được duyệt hiển thị ở đây theo thứ tự chiếu.",
+    "slot": "Suất {{n}}",
+    "watch": "Xem và để lại ghi chú",
+    "up": "Chuyển lên",
+    "down": "Chuyển xuống",
+    "when": "Khi nào",
+    "where": "Ở đâu",
+    "submitBy": "Gửi trước",
+    "length": "Thời lượng",
+    "upTo": "Tối đa {{n}} phút",
+    "anyLength": "Mọi thời lượng",
+    "yourFilm": "Phim của bạn",
+    "hostNote": "Ghi chú từ người tổ chức: {{note}}",
+    "withdraw": "Rút phim của tôi",
+    "sendAnother": "Gửi lại phim",
+    "send": "Gửi phim của bạn",
+    "sendHelp": "Người tổ chức duyệt từng phim trước khi đưa vào chương trình.",
+    "reviewTitle": "Xem xét phim đã gửi",
+    "filter": "Hiện",
+    "filters": {
+      "waiting": "Đang chờ ({{n}})",
+      "approved": "Đã duyệt ({{n}})",
+      "declined": "Đã từ chối ({{n}})",
+      "all": "Tất cả ({{n}})"
+    },
+    "filmGone": "Một bộ phim không còn trong danh sách",
+    "noteLabel": "Ghi chú cho nhà làm phim (không bắt buộc, họ sẽ thấy)",
+    "notePlaceholder": "Suất thứ hai, hoặc điều cần thay đổi cho lần sau",
+    "approve": "Duyệt",
+    "decline": "Từ chối",
+    "backToWaiting": "Đưa lại vào hàng chờ",
+    "full": "Chương trình đã đầy. Hãy tăng số phim hoặc bỏ bớt một phim trước.",
+    "caughtUp": "Bạn đã xem xét hết.",
+    "nothingHere": "Không có gì ở đây.",
+    "coverAlt": "Ảnh bìa của {{title}}"
+  }
+}

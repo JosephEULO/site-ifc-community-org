@@ -1,0 +1,108 @@
+{
+  "Steps": {
+    "photo": {
+      "label": "Foto",
+      "title": "Profilfoto hinzufügen",
+      "intro": "Auf einem klaren Foto erkennen dich Leute, mit denen du arbeitest. Es erscheint rund neben deinem Namen."
+    },
+    "cover": {
+      "label": "Titelbild",
+      "title": "Titelbild hinzufügen",
+      "intro": "Das breite Bild ganz oben in deinem Profil. Ein Standbild aus deiner Arbeit passt perfekt."
+    },
+    "basics": {
+      "label": "Name und Ort",
+      "title": "Dein Name und wo du bist",
+      "intro": "Wie du in der Community erscheinst und ungefähr, wo du arbeitest."
+    },
+    "roles": {
+      "label": "Rollen",
+      "title": "Was machst du?",
+      "intro": "Wähle eine Hauptrolle und dann bis zu zwei weitere aus beliebigen Kategorien. Du kannst sie jederzeit ändern."
+    },
+    "bio": {
+      "label": "Bio",
+      "title": "Eine kurze Bio",
+      "intro": "Ein, zwei Sätze darüber, was du machst und was du als Nächstes machen willst."
+    }
+  },
+  "SetupBar": {
+    "label": "Profil einrichten",
+    "valueText": "{{done}} von {{total}} Schritten erledigt",
+    "done": "{{done}} von {{total}} erledigt"
+  },
+  "SetupSteps": {
+    "label": "Schritte zum Einrichten",
+    "state": {
+      "done": "erledigt",
+      "skipped": "übersprungen",
+      "current": "aktueller Schritt",
+      "todo": "noch offen"
+    },
+    "done": "Erledigt",
+    "skipped": "Übersprungen"
+  },
+  "OnboardingPrompt": {
+    "title": "Richte dein Profil fertig ein",
+    "left": "Noch offen: {{steps}}.",
+    "continue": "Weiter einrichten"
+  },
+  "OnboardingPage": {
+    "joinTitle": "Tritt bei, um dein Profil einzurichten",
+    "join": "Dem Collective beitreten",
+    "signIn": "Anmelden",
+    "joinBody": "Sobald du ein Konto hast, führen wir dich durch die Einrichtung.",
+    "loading": "Deine Einrichtung wird geladen"
+  },
+  "StepView": {
+    "notSaved": "Das wurde nicht gespeichert. Versuch es noch mal.",
+    "stepOf": "Schritt {{n}} von {{total}}",
+    "errorsTitle": "Dieser Schritt wurde nicht gespeichert:",
+    "saveContinue": "Speichern und weiter",
+    "required": "Dieser Schritt ist nötig, um der Community beizutreten."
+  },
+  "PictureStep": {
+    "change": {
+      "avatar": "Foto ändern",
+      "banner": "Titelbild ändern"
+    },
+    "choose": {
+      "avatar": "Foto auswählen",
+      "banner": "Titelbild auswählen"
+    },
+    "keep": {
+      "avatar": "Dieses Foto behalten",
+      "banner": "Dieses Titelbild behalten"
+    },
+    "formats": "JPG, PNG, WebP, GIF oder AVIF, bis 10 MB. Bilder werden vor dem Hochladen fürs Web verkleinert und ihre Standortdaten entfernt."
+  },
+  "BasicsStep": {
+    "name": "Name",
+    "location": "Ort",
+    "locationPlaceholder": "Berlin",
+    "locationHint": "Eine Stadt oder Region. Du kannst sie in den Einstellungen ausblenden.",
+    "pronouns": "Pronomen (optional)",
+    "pronounsPlaceholder": "sie/ihr, er/ihm, dey/denen…",
+    "locationNotSaved": "Dein Ort konnte nicht gespeichert werden."
+  },
+  "RolesStep": {
+    "onProfile": "In deinem Profil:"
+  },
+  "BioStep": {
+    "bio": "Bio",
+    "hint": "Bis zu {{max}} Zeichen.",
+    "placeholder": "Was machst du, und was willst du als Nächstes machen?",
+    "open": "„Offen für Zusammenarbeit“ in meinem Profil anzeigen",
+    "saveFinish": "Speichern und abschließen"
+  },
+  "Finished": {
+    "eyebrow": "Schön, dass du da bist",
+    "titleSkipped": "Das war die Einrichtung, <em>{{name}}.</em>",
+    "titleDone": "Alles bereit, <em>{{name}}.</em>",
+    "skipped_one": "Du hast einen Schritt übersprungen. Hol ihn jederzeit über die Karte auf der Startseite nach oder gleich jetzt:",
+    "skipped_other": "Du hast {{count}} Schritte übersprungen. Hol sie jederzeit über die Karte auf der Startseite nach oder gleich jetzt:",
+    "ready": "Dein Profil ist fertig. Sag Hallo in der Lounge: Dort sind alle Mitglieder.",
+    "lounge": "Zur Lounge",
+    "profile": "Dein Profil ansehen"
+  }
+}

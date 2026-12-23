@@ -35,7 +35,11 @@
   },
   "ReviewQueue": {
     "heading": "طلبات تحتاج إلى مراجعة",
+    "waiting_zero": "(لا طلبات بالانتظار)",
     "waiting_one": "(طلب واحد بالانتظار)",
+    "waiting_two": "(طلبان بالانتظار)",
+    "waiting_few": "({{count}} طلبات بالانتظار)",
+    "waiting_many": "({{count}} طلبًا بالانتظار)",
     "waiting_other": "({{count}} طلب بالانتظار)",
     "nothing": "لا شيء بالانتظار.",
     "decided": "تم البتّ فيها ({{n}})"

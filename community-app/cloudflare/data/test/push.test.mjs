@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { startWorker } from './helpers.mjs';
 import { pushForNotificationStatements, pushText, PUSH_TEXT, NO_PUSH_KINDS } from '../src/push.js';
 import { notifyStatement, notifyStatements } from '../src/notify.js';
+import { SITE_LANGS, NEW_LANGS } from '../src/words/index.js';
 
 let w;
 let env;
@@ -140,16 +141,16 @@ test('the words in the member’s language while Languages is on, the AI tag alw
   const es = await person({ language: 'es' });
   const fr = await person({ language: 'fr' });
   const pt = await person({ language: 'pt' });
-  const de = await person({ language: 'de' });
+  const nl = await person({ language: 'nl' });
   const maya = await person({ name: 'Maya', extra: { is_ai: 1 } });
   const gone = await person({ name: 'Gone Person', extra: { deleted_at: '2026-01-01T00:00:00Z' } });
-  for (const to of [es, fr, pt, de]) await notify(to, 'mention', maya, { link: '/a' });
-  for (const to of [es, fr, pt, de]) await notify(to, 'reply', gone, { link: '/b' });
+  for (const to of [es, fr, pt, nl]) await notify(to, 'mention', maya, { link: '/a' });
+  for (const to of [es, fr, pt, nl]) await notify(to, 'reply', gone, { link: '/b' });
   const bodies = async (to) => (await pushesTo(to)).map((p) => p.body);
   assert.deepEqual(await bodies(es), ['Maya (IA) te mencionó', 'Alguien respondió a tu publicación']);
   assert.deepEqual(await bodies(fr), ['Maya (IA) vous a mentionné', 'Quelqu\'un a répondu à votre publication']);
   assert.deepEqual(await bodies(pt), ['Maya (IA) mencionou você', 'Alguém respondeu à sua publicação']);
-  assert.deepEqual(await bodies(de), ['Maya (AI) mentioned you', 'Someone replied to your post'], 'a language the site doesn’t speak: English');
+  assert.deepEqual(await bodies(nl), ['Maya (AI) mentioned you', 'Someone replied to your post'], 'a language the site doesn’t speak: English');
   // Languages off: English for everyone.
   await setModule('languages', false);
   const es2 = await person({ language: 'es' });
@@ -161,7 +162,7 @@ test('the words in the member’s language while Languages is on, the AI tag alw
 test('every kind’s words in every language, as the SQL writes them, match push_text (a long name is cut to 55 and the line to 120)', async () => {
   const long = 'L'.repeat(70);
   const actor = await person({ name: long });
-  for (const lang of ['en', 'es', 'fr', 'pt']) {
+  for (const lang of SITE_LANGS) {
     const to = await person({ language: lang === 'en' ? null : lang });
     // notify.js writes a space_post notification only to members who want Space activity.
     await w.db.prepare('update account_settings set notify_space_activity = 1 where profile_id = ?1').bind(to).run();
@@ -170,8 +171,29 @@ test('every kind’s words in every language, as the SQL writes them, match push
     const got = (await pushesTo(to)).map((p) => p.body);
     assert.deepEqual(got, kinds.map((k) => pushText(k, { display_name: long, is_ai: false }, lang)), lang);
     assert.ok(got.every((b) => [...b].length <= 120));
-    assert.ok(pushText('mention', { display_name: long }, lang).startsWith('L'.repeat(55) + ' '), 'the name is cut to 55 characters');
+    // Not every language starts with the name (Tagalog: "Binanggit ka ni …").
+    assert.equal(/L{2,}/.exec(pushText('mention', { display_name: long }, lang))?.[0].length, 55, 'the name is cut to 55 characters');
   }
+});
+
+test('LANG-015’s languages: the AI tag and Someone in their words too, a name with a quote or a $, and English when Languages is off', async () => {
+  const name = "Zoë $& 'O''Neil'";
+  const maya = await person({ name, extra: { is_ai: 1 } });
+  const gone = await person({ name: 'Gone', extra: { deleted_at: '2026-01-01T00:00:00Z' } });
+  const members = {};
+  for (const lang of NEW_LANGS) {
+    const to = await person({ language: lang });
+    members[lang] = to;
+    await notify(to, 'mention', maya, { link: '/a' });
+    await notify(to, 'reply', gone, { link: '/b' });
+    await notify(to, 'film_award', null, { link: '/c' });
+    assert.deepEqual((await pushesTo(to)).map((p) => p.body), [pushText('mention', { display_name: name, is_ai: 1 }, lang), pushText('reply', null, lang), pushText('film_award', null, lang)], lang);
+    assert.notEqual(pushText('film_award', null, lang), pushText('film_award', null, 'en'));
+  }
+  await setModule('languages', false);
+  await notify(members.ja, 'answer', gone, { link: '/d' });
+  assert.equal((await pushesTo(members.ja)).at(-1).body, 'Someone answered your question');
+  await w.db.prepare("delete from community_modules where id = 'languages'").run();
 });
 
 test('right after an insert that wrote nothing, nothing is queued; after one that wrote several rows, each gets its push', async () => {

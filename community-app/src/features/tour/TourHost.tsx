@@ -7,7 +7,7 @@ import { activeStops, getTourState, hintsOn, pathSkipsTour, saveTourState, tourO
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { useT } from '@/core/i18n';
-import { Button } from '@/design-system';
+import { Button, isRtl } from '@/design-system';
 import { useWelcomeGates } from '@/features/welcome/useWelcomeGates';
 
 /** Whether the tour is showing, and at which stop. Help's "Replay the tour" opens it. */
@@ -138,7 +138,7 @@ function TourOverlay() {
   // On wide screens the card sits beside the highlighted item; otherwise it is a sheet at the bottom of the screen.
   const wide = typeof window !== 'undefined' && window.innerWidth >= 768;
   const place: React.CSSProperties = rect && wide
-    ? { top: Math.max(16, Math.min(rect.top, window.innerHeight - 320)), left: Math.min(rect.right + 16, window.innerWidth - 400) }
+    ? { top: Math.max(16, Math.min(rect.top, window.innerHeight - 320)), ...(isRtl() ? { right: Math.min(window.innerWidth - rect.left + 16, window.innerWidth - 400) } : { left: Math.min(rect.right + 16, window.innerWidth - 400) }) }
     : {};
 
   return createPortal(

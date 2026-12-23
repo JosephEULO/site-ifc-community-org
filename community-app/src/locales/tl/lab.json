@@ -1,0 +1,206 @@
+{
+  "StatusPanel": {
+    "apply": "Mag-apply para Sumali sa Indie Film Lab",
+    "freeFirst": "Mauuna ang libreng membership sa Collective, saka ang application mo sa Lab.",
+    "member": "Miyembro ka ng Lab",
+    "staff": "Ikaw ang namamahala sa Lab",
+    "pendingTitle": "Naghihintay ng pagsusuri ang application",
+    "pendingBody": "Personal na sinusuri ni Joseph ang bawat application. Habang naghihintay ito, puwede mong tingnan ang pampublikong preview, pero sarado ang mga talakayan ng Lab hanggang maaprubahan ka.",
+    "view": "Tingnan ang application mo",
+    "infoTitle": "Humingi si Joseph ng dagdag na impormasyon",
+    "infoBody": "Idagdag ang hinihingi at ipadala ulit ang application mo.",
+    "update": "I-update ang application mo",
+    "declinedTitle": "Hindi tinanggap ang application mo sa pagkakataong ito",
+    "details": "Tingnan ang mga detalye"
+  },
+  "LabPage": {
+    "adminContext": "page ng Indie Film Lab",
+    "ownerLabel": "page ng Indie Film Lab",
+    "eyebrow": "Isang Room sa loob ng Indie Film Collective",
+    "intro": "Isang bukas na workshop para sa mga independent na storyteller: craft, sikolohiya, at ang negosyo ng paggawa ng pelikula nang hindi naghihintay ng pahintulot. Mag-shoot gamit kung ano ang mayroon ka, kasama ang mga taong tutulong sa iyong mas mapaganda ito.",
+    "inviteLinks": "Mga invite link para mag-apply",
+    "insideTitle": "Ano ang nasa loob",
+    "inside": {
+      "workshops": {
+        "title": "Mga Workshop",
+        "body": "Mga session sa maliliit na grupo tungkol sa pagdidirek, ilaw, tunog, at ang negosyo ng indie film."
+      },
+      "challenges": {
+        "title": "Mga Buwanang Challenge",
+        "body": "Gumawa ng kumpletong short mula sa isang brief, na may crew mula sa talent pool ng komunidad."
+      },
+      "roughCuts": {
+        "title": "Mga Screening ng Rough Cuts",
+        "body": "Ipalabas ang mga gawang hindi pa tapos at kumuha ng maayos at magalang na feedback."
+      },
+      "resources": {
+        "title": "Mga Resource para sa Miyembro",
+        "body": "Mga template, kasunduan, at gabay, kasama ang Sweat Equity Agreement."
+      }
+    },
+    "previewsTitle": "Mga pampublikong preview",
+    "previewsNote": "Piling aktibidad ng Lab, bukas na ibinabahagi sa lahat.",
+    "previews": {
+      "challenge": {
+        "kind": "Preview ng Challenge",
+        "title": "Isang Lokasyon, Isang Ilaw",
+        "body": "Brief para sa Disyembre: isang kumpletong short na gumagamit ng iisang lokasyon at iisang pinagmumulan ng ilaw."
+      },
+      "workshop": {
+        "kind": "Preview ng workshop",
+        "title": "Mag-shoot Gamit Kung Ano ang Mayroon Ka",
+        "body": "Sinematograpiya gamit ang phone: mga lente, exposure, at stabilization gamit ang gear na nasa bulsa mo."
+      },
+      "screening": {
+        "kind": "Preview ng screening",
+        "title": "Rough Cuts: Gabi ng Mga Gawang Hindi Pa Tapos",
+        "body": "Ipinapalabas ng mga miyembro ang mga cut nila sa isang silid na sumusuporta, at umuuwi silang may malinaw na notes."
+      }
+    },
+    "howTitle": "Paano ang pagsali",
+    "how": {
+      "apply": {
+        "title": "Mag-apply",
+        "body": "Ikuwento sa amin ang mga gawa mo at kung ano ang gusto mo mula sa Indie Film Lab."
+      },
+      "review": {
+        "title": "Personal na pagsusuri",
+        "body": "Si Joseph mismo ang nagbabasa ng bawat application. Hindi kailanman nagbibigay ng access ang pag-apply lang."
+      },
+      "decision": {
+        "title": "Desisyon",
+        "body": "Maaaprubahan ka, hihingan ng dagdag na impormasyon, o hindi tatanggapin, at sasabihan ka alinman ang mangyari."
+      }
+    },
+    "fromMembers": "Mula sa mga miyembro",
+    "testimonials": {
+      "editor": {
+        "quote": "“Binago ng notes sa Rough Cuts ang ending ko. Sa wakas, nagtiwala ako sa tahimik na eksena.”",
+        "who": "Miyembro ng Lab, editor"
+      },
+      "director": {
+        "quote": "“Nabuo ko ang crew ng una kong Challenge short nang buo mula sa mga taong nakilala ko rito.”",
+        "who": "Miyembro ng Lab, direktor"
+      }
+    },
+    "discussions": "Mga talakayan ng Lab",
+    "share": "Magbahagi sa mga miyembro ng Lab…",
+    "closed": "Para lang sa mga naaprubahang miyembro ang mga talakayan ng Lab, recording ng workshop, at isinumite sa Challenge."
+  },
+  "LabLook": {
+    "apply": "Mag-apply para Sumali sa Lab",
+    "adminContext": "ang page ng Indie Film Lab",
+    "inviteLinks": "Mga invite link",
+    "inviteNote": "Ang mga moderator lang ng Room na ito at ang mga Super Admin ang puwedeng gumawa ng mga invite link.",
+    "insideTitle": "Ano ang nangyayari sa Lab",
+    "previewsTitle": "Paparating sa Lab",
+    "howTitle": "Paano ang membership",
+    "bannerAlt": "Mga filmmaker na nakapalibot sa isang kamera sa set na bahagyang naiilawan",
+    "goToDiscussions": "Pumunta sa Mga talakayan"
+  },
+  "ApplicationForm": {
+    "optional": "opsyonal",
+    "draftBadge": "Draft na mga tanong",
+    "draftNote": "Pansamantala ang mga tanong na ito hanggang aprubahan ni Joseph ang pinal na pananalita.",
+    "checkAnswers": "May ilang sagot na kailangang tingnan ulit. Minarkahan ang mga ito sa itaas.",
+    "sending": "Ipinapadala…",
+    "readsEvery": "Binabasa ni Joseph ang bawat application. Hindi ka agad magkakaroon ng access sa Lab dahil lang ipinadala mo ito.",
+    "questions": {
+      "background": {
+        "label": "Ikuwento sa amin ang karanasan mo sa paggawa ng pelikula hanggang ngayon.",
+        "hint": "Mga proyekto, role, pagsasanay, o kung ano lang ang nag-udyok sa iyong magsimula. Tinatanggap ang bawat antas."
+      },
+      "goals": {
+        "label": "Ano ang gusto mong gawin o matutuhan sa Lab sa susunod na anim na buwan?"
+      },
+      "workLink": {
+        "label": "Link sa gawa mo (opsyonal)",
+        "hint": "Isang reel, short, portfolio, o social page. Nagsisimula sa https://"
+      },
+      "feedback": {
+        "label": "Paano mo gustong magbigay at tumanggap ng feedback sa malikhaing gawa?",
+        "hint": "Tapat at mabait na notes ang nagpapatakbo sa Indie Film Lab, lalo na sa mga screening ng Rough Cuts."
+      },
+      "interests": {
+        "label": "Aling mga bahagi ng Lab ang pinakainteresado ka?",
+        "hint": "Pumili ng kahit isa."
+      },
+      "agreement": {
+        "label": "Tatratuhin ko nang may paggalang ang mga kapwa ko miyembro ng Lab at pananatilihin ko sa loob ng Lab ang mga ibinahaging gawa at feedback."
+      }
+    },
+    "interests": {
+      "workshops": "Mga Workshop",
+      "challenges": "Mga buwanang Challenge",
+      "roughCuts": "Mga screening ng Rough Cuts",
+      "collaborating": "Pagtutulungan sa mga proyekto",
+      "resources": "Mga resource para sa miyembro"
+    },
+    "errors": {
+      "tooLong": "Dapat wala pang {{max}} character ito.",
+      "tooShort": {
+        "background": "Sumulat ng hindi bababa sa {{min}} character tungkol sa karanasan mo sa paggawa ng pelikula.",
+        "goals": "Sumulat ng hindi bababa sa {{min}} character tungkol sa mga layunin mo.",
+        "feedback": "Sumulat ng hindi bababa sa {{min}} character tungkol sa kung paano ka tumatanggap ng feedback."
+      },
+      "workLink": "Maglagay ng buong link na nagsisimula sa https://",
+      "interests": "Pumili ng kahit isang bahagi ng Lab.",
+      "agreement": "Pakitanggap muna ang kasunduan bago ka magsumite."
+    }
+  },
+  "ApplicationStatus": {
+    "progress": "Progreso ng application",
+    "steps": {
+      "sent": "Naipadala ang application",
+      "review": "Personal na pagsusuri ni Joseph",
+      "decision": "Desisyon"
+    },
+    "pending": {
+      "title": "Na kay Joseph na ang application mo",
+      "body": "Personal niyang sinusuri ang bawat application. Hanggang maaprubahan ito, puwede mong tingnan ang pampublikong preview ng Lab, pero sarado pa ang mga talakayan, event, at resource ng Lab."
+    },
+    "more_information_requested": {
+      "title": "Humingi si Joseph ng kaunti pang impormasyon",
+      "body": "Idagdag ang hinihingi sa ibaba at ipadala ulit ang application mo. Diretso itong babalik sa pagsusuri."
+    },
+    "approved": {
+      "title": "Pasok ka na. Maligayang pagdating sa Indie Film Lab",
+      "body": "Bukas na sa iyo ang mga talakayan, event, at resource para sa miyembro ng Lab."
+    },
+    "declined": {
+      "title": "Hindi tinanggap ang application mo sa pagkakataong ito",
+      "body": "Salamat sa pag-apply. Ganap ka pa ring miyembro ng Collective, kasama ang lahat ng Room at event nito."
+    },
+    "fromJoseph": "Joseph, {{when}}",
+    "sent": "Naipadala {{when}}",
+    "updated": "na-update {{when}}",
+    "invitedBy": "inimbitahan ni {{name}}"
+  },
+  "Answers": {
+    "title": "Mga sagot mo",
+    "background": "Karanasan sa paggawa ng pelikula",
+    "goals": "Mga layunin sa anim na buwan",
+    "workLink": "Link sa gawa",
+    "noLink": "Walang ibinigay",
+    "feedback": "Feedback",
+    "interests": "Interesado sa"
+  },
+  "ApplyPage": {
+    "applyTitle": "Mag-apply para Sumali sa Indie Film Lab",
+    "yourTitle": "Ang Application Mo sa Lab",
+    "intro": "Personal na binabasa at pinagpapasyahan ni Joseph ang bawat application. Hindi kailanman nabubuksan ang Lab dahil lang nagpadala ka nito.",
+    "signInTitle": "Magsimula sa libreng profile sa Collective",
+    "signInBody": "Room ang Indie Film Lab sa loob ng Indie Film Collective, kaya ang profile mo sa Collective ang gagamitin mo sa pag-apply. Ilang minuto lang ito at walang bayad.",
+    "join": "Sumali sa Collective",
+    "backToLab": "Bumalik sa preview ng Lab",
+    "closedTitle": "Naka-pause ang mga application sa ngayon",
+    "closedBody": "Sarado muna ang mga bagong application sa Lab. Tingnan ang pampublikong preview, at silipin ulit ito sa mga susunod na araw.",
+    "alreadyTitle": "Miyembro ka na ng Lab",
+    "enter": "Pumasok sa Lab",
+    "invited": "Inimbitahan ka ni {{name}} na mag-apply. Nakasaad ito sa application mo; si Joseph pa rin ang personal na babasa at magpapasya rito.",
+    "inviteBroken": "Hindi na gumagana ang invite link na iyan, pero puwede ka pa ring mag-apply nang wala ito.",
+    "send": "Ipadala ang application",
+    "updateTitle": "I-update ang application mo",
+    "sendAgain": "Ipadala ulit"
+  }
+}

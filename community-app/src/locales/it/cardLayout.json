@@ -1,0 +1,29 @@
+{
+  "CardArranger": {
+    "saveFailed": "Non è stato possibile salvare la disposizione.",
+    "card": "scheda",
+    "placeIn": "{{n}} di {{total}} in {{column}}",
+    "place": "{{n}} di {{total}}",
+    "pickedUp": "Hai preso {{card}}. Usa le frecce per spostare la scheda, Spazio per rilasciarla, Esc per annullare.",
+    "isNow": "{{card}} è ora in posizione {{place}}.",
+    "dropped": "Hai rilasciato {{card}} in posizione {{place}}. Salvato.",
+    "cancelled": "Spostamento di {{card}} annullato.",
+    "arrange": "Disponi le schede",
+    "help": "Trascina le schede dalla maniglia, oppure usa Sposta. La disposizione viene salvata nel tuo account.",
+    "reset": "Ripristina disposizione",
+    "instructions": "Per spostare questa scheda, premi Spazio, poi le frecce, poi di nuovo Spazio per rilasciarla."
+  },
+  "Column": {
+    "cards": "Schede: {{column}}",
+    "dropHere": "Rilascia una scheda qui"
+  },
+  "SortableCard": {
+    "handle": "Sposta {{card}}, {{place}}",
+    "moveUpLabel": "Sposta {{card}} su",
+    "moveDownLabel": "Sposta {{card}} giù",
+    "moveToLabel": "Sposta {{card}} in {{column}}",
+    "up": "Su",
+    "down": "Giù",
+    "moveTo": "In {{column}}"
+  }
+}

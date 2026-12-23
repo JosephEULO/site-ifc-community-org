@@ -4,6 +4,7 @@ import { hasHint, hintsOn } from '@/core/tour';
 import { useViewer } from '@/core/auth/useViewer';
 import { useT } from '@/core/i18n';
 import { useTourState } from './TourHost';
+import { isRtl } from '@/design-system';
 
 const HOLD_MS = 500;
 
@@ -59,7 +60,7 @@ export function useNavHint(id: string) {
   };
   const style: React.CSSProperties = rect
     ? (typeof window !== 'undefined' && window.innerWidth >= 768
-      ? { top: rect.top + rect.height / 2, left: rect.right + 8, transform: 'translateY(-50%)' }
+      ? { top: rect.top + rect.height / 2, ...(isRtl() ? { right: window.innerWidth - rect.left + 8 } : { left: rect.right + 8 }), transform: 'translateY(-50%)' }
       : { top: Math.max(8, rect.top - 8), left: 12, right: 12, transform: 'translateY(-100%)' })
     : {};
   const node = createPortal(

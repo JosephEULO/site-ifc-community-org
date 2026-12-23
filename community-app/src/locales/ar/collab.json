@@ -195,7 +195,11 @@
   },
   "CastingCallCard": {
     "posterAlt": "دعوة لتجارب الأداء: {{role}}",
+    "roles_zero": "لا أدوار",
     "roles_one": "دور واحد",
+    "roles_two": "دوران",
+    "roles_few": "{{count}} أدوار",
+    "roles_many": "{{count}} دورًا",
     "roles_other": "{{count}} دور",
     "unpaid": "غير مدفوع"
   },
@@ -318,7 +322,11 @@
   "FilmCard": {
     "insight": "Insight",
     "minutes": "{{n}} د",
+    "votes_zero": "لا أصوات",
     "votes_one": "صوت واحد",
+    "votes_two": "صوتان",
+    "votes_few": "{{count}} أصوات",
+    "votes_many": "{{count}} صوتًا",
     "votes_other": "{{count}} صوت"
   },
   "SubmitFilmDialog": {
@@ -477,7 +485,11 @@
     "none": "لا رسائل محادثات مُبلَّغ عنها.",
     "lounge": "Lounge",
     "direct": "رسالة مباشرة",
+    "count_zero": "لا بلاغات، {{ago}}",
     "count_one": "بلاغ واحد، {{ago}}",
+    "count_two": "بلاغان، أولهما {{ago}}",
+    "count_few": "{{count}} بلاغات، أولها {{ago}}",
+    "count_many": "{{count}} بلاغًا، أولها {{ago}}",
     "count_other": "{{count}} بلاغ، أولها {{ago}}",
     "deleted": "عضو محذوف",
     "reasons": "الأسباب:",
@@ -611,7 +623,11 @@
   },
   "GuideMemory": {
     "title": "ما يتذكره {{name}}",
+    "show_zero": "لا ملاحظات",
     "show_one": "عرض ملاحظة واحدة",
+    "show_two": "عرض ملاحظتين",
+    "show_few": "عرض {{count}} ملاحظات",
+    "show_many": "عرض {{count}} ملاحظة",
     "show_other": "عرض {{count}} ملاحظة",
     "hide": "إخفاء",
     "none": "يحتفظ {{name}} هنا ببضع ملاحظات قصيرة من محادثاتك، مثل مشروعك. لا شيء بعد.",

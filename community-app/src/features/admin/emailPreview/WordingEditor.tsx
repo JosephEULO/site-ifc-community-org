@@ -135,9 +135,9 @@ function WordField({ field, value, problems, onChange }: { field: WordingField; 
       {field.multiline ? <textarea rows={field.key === 'body' ? 6 : 3} {...common} /> : <input type="text" {...common} />}
       <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 text-xs text-muted">
         <span id={`${id}-help`}>
-          {field.allowed.length ? <>{t('InvitationCard.wording.canUse')} {field.allowed.map((p) => <code key={p} className="mr-1 rounded bg-surface-2 px-1">{`{{${p}}}`}</code>)}</> : t('InvitationCard.wording.noPlaceholders')}
+          {field.allowed.length ? <>{t('InvitationCard.wording.canUse')} {field.allowed.map((p) => <code key={p} className="me-1 rounded bg-surface-2 px-1">{`{{${p}}}`}</code>)}</> : t('InvitationCard.wording.noPlaceholders')}
           {field.key === 'heading' && <> · {t('InvitationCard.wording.goldHint')}</>}
-          {field.required.length > 0 && <> · {t('InvitationCard.wording.mustKeep')} {field.required.map((p) => <code key={p} className="mr-1 rounded bg-surface-2 px-1">{`{{${p}}}`}</code>)}</>}
+          {field.required.length > 0 && <> · {t('InvitationCard.wording.mustKeep')} {field.required.map((p) => <code key={p} className="me-1 rounded bg-surface-2 px-1">{`{{${p}}}`}</code>)}</>}
         </span>
         <span id={`${id}-count`} className={length > field.max ? 'text-danger' : undefined}>{t('InvitationCard.wording.count', { used: length, max: field.max })}</span>
       </div>

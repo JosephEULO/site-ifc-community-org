@@ -1,0 +1,263 @@
+{
+  "SettingsPage": {
+    "eyebrow": "Ang account mo",
+    "title": "Settings",
+    "previewBadge": "Preview: naka-save sa browser na ito",
+    "intro": "Nase-save sa account mo ang mga pagbabago habang ginagawa mo ang mga ito.",
+    "savedToAccount": "Na-save sa account mo.",
+    "didntSave": "Hindi na-save ang pagbabagong iyan:",
+    "deletedTitle": "Na-delete na ang account mo",
+    "goHome": "Pumunta sa home page",
+    "deletedBody": "Wala na ang profile, mga post, at mga comment mo. Salamat sa pagiging bahagi ng Collective.",
+    "loading": "Nilo-load ang settings mo",
+    "joinTitle": "Sumali para pamahalaan ang account mo",
+    "joinCollective": "Sumali sa Collective",
+    "signIn": "Mag-sign in",
+    "joinBody": "Narito ang mga notification, privacy, handle, at membership mo kapag may profile ka na."
+  },
+  "Themes": {
+    "dark": {
+      "label": "Madilim",
+      "hint": "Ang hitsura ng Collective"
+    },
+    "light": {
+      "label": "Maliwanag",
+      "hint": "Off-white na may mas madilim na ginto"
+    },
+    "system": {
+      "label": "Itugma sa device ko",
+      "hint": "Sumusunod sa setting ng device mo"
+    }
+  },
+  "AccentPicker": {
+    "legend": "Accent color",
+    "hint": "Para sa iyo lang nagbabago ang mga button, link, at highlight. Mananatili ang logo at ang mga kulay ng role.",
+    "default": "Default"
+  },
+  "Accents": {
+    "gold": "Marquee Gold",
+    "amber": "Golden Hour",
+    "rose": "Neon Pink",
+    "violet": "Lila",
+    "blue": "Blue Hour",
+    "cyan": "Day for Night",
+    "emerald": "Esmeralda",
+    "silver": "Silver Screen"
+  },
+  "AppearanceSection": {
+    "title": "Hitsura",
+    "description": "Madilim ang default. Tatandaan ang pinili mo para sa account na ito.",
+    "theme": "Theme"
+  },
+  "HandleSection": {
+    "title": "Handle",
+    "description_one": "Ang @pangalan mo para sa mga mention at sa address ng profile mo. Puwede mo itong palitan nang isang beses kada {{count}} araw.",
+    "description_other": "Ang @pangalan mo para sa mga mention at sa address ng profile mo. Puwede mo itong palitan nang isang beses kada {{count}} araw.",
+    "label": "Handle",
+    "change": "Palitan ang handle",
+    "locked": "Pinalitan mo kamakailan ang handle mo. Puwede mo itong palitan ulit sa {{date}}.",
+    "saved": "@{{handle}} na ang handle mo."
+  },
+  "Audiences": {
+    "everyone": "Kahit sinong miyembro",
+    "shared": "Mga tao sa mga Room ko",
+    "nobody": "Walang sinuman",
+    "sharedAndConnections": "Mga tao sa mga Room ko at mga connection ko"
+  },
+  "NotificationsSection": {
+    "title": "Mga notification",
+    "description": "Piliin kung ano ang ipapaalam sa iyo.",
+    "badge": "Sa Phase 2 magsisimula ang pagpapadala",
+    "mentions": "Mga mention",
+    "mentionsHint": "Kapag may nag-tag sa iyo sa isang post, comment, event, o proyekto.",
+    "comments": "Mga comment at reply",
+    "commentsHint": "Sa mga post mo at sa mga thread na sinalihan mo.",
+    "events": "Mga event at workshop",
+    "eventsHint": "Mga paalala para sa mga event na ni-RSVP mo.",
+    "spaceActivity": "Mga bagong post sa mga Room ko",
+    "messages": "Mga bagong mensahe",
+    "live": "Mga live session sa mga Room ko",
+    "liveHint": "Kapag may nag-live sa Room na kinabibilangan mo.",
+    "lab": "Mga update sa Lab application",
+    "labHint": "Laging naka-on, para wala kang makaligtaang desisyon.",
+    "digest": "Buod sa email",
+    "daily": "Araw-araw",
+    "weekly": "Linggo-linggo",
+    "digestOff": "Naka-off"
+  },
+  "PrivacySection": {
+    "title": "Privacy",
+    "description": "Kung sino ang puwedeng makakita at makipag-ugnayan sa iyo. Hindi kailanman ipinapakita sa mga miyembro ang email at telepono mo.",
+    "profile": "Sino ang makakakita ng profile ko",
+    "profileMembersHint": "Ang pangalan, larawan, at mga role mo lang ang makikita ng mga bisitang hindi naka-sign in, kasama ang paanyayang mag-sign in.",
+    "profileEveryoneHint": "Makikita ng kahit sino ang buong profile mo, kahit hindi naka-sign in.",
+    "membersOnly": "Mga miyembro lang",
+    "everyoneVisitors": "Lahat, pati mga bisita",
+    "tag": "Sino ang puwedeng mag-tag sa akin",
+    "tagHint": "Lagi mong puwedeng alisin ang tag sa iyo.",
+    "message": "Sino ang puwedeng mag-message sa akin",
+    "blocked": "Mga naka-block na miyembro",
+    "blockedHint": "Hindi ka puwedeng i-message ng mga naka-block na miyembro, at hindi mo rin sila puwedeng i-message.",
+    "showLocation": "Ipakita ang lokasyon ko sa profile ko",
+    "showOnline": "Ipakita kapag online ako"
+  },
+  "EmailForm": {
+    "checkInbox": "Tingnan ang {{email}} para sa link na pangkumpirma. Magbabago ang email mo kapag nakumpirma mo na ito; makakatanggap din ng abiso ang kasalukuyan mong address.",
+    "current": "Ang email mo: <b>{{email}}</b>",
+    "noneDemo": "wala (demo account)",
+    "notSet": "hindi nakatakda",
+    "newEmail": "Bagong email",
+    "sending": "Ipinapadala…",
+    "change": "Palitan ang email"
+  },
+  "PasswordForm": {
+    "changed": "Napalitan na ang password mo.",
+    "newPassword": "Bagong password",
+    "change": "Palitan ang password"
+  },
+  "SignInMethods": {
+    "emailPassword": "Email at password",
+    "emailPasswordHint": "Mag-sign in gamit ang email address mo.",
+    "signInWith": "Mag-sign in gamit ang {{provider}}",
+    "connectedHint": "Nakakonekta.",
+    "comingSoon": "Malapit na.",
+    "connected": "Nakakonekta",
+    "connect": "Ikonekta ang {{provider}}"
+  },
+  "SignInMethodsPanel": {
+    "title": "Mga paraan ng pag-sign in",
+    "hint": "Ang mga paraan para makapag-sign in ka sa account na ito. Ikonekta rito ang Google, Facebook, o Apple para laging ang account na ito ang mabuksan nila, kahit iba ang email na gamit nila.",
+    "email": "Code sa email",
+    "connected": "Nakakonekta",
+    "notConnected": "Hindi nakakonekta",
+    "connect": "Ikonekta ang {{provider}}",
+    "disconnect": "Idiskonekta ang {{provider}}",
+    "connectedNow": "Nakakonekta na ang {{provider}}. Puwede ka nang mag-sign in gamit ito.",
+    "disconnected": "Nadiskonekta na ang {{provider}}.",
+    "connectedOn": "Ikinonekta noong {{date}}",
+    "lastUsed": "Huling ginamit noong {{date}}",
+    "passkeys": "Mga passkey",
+    "passkeysHint": "Magdagdag o mag-alis ng mga ito sa ibaba.",
+    "passkeyCount_one": "{{count}} passkey",
+    "passkeyCount_other": "{{count}} passkey",
+    "thatAccount": "ang account na iyan",
+    "error": {
+      "linking_off": "Naka-off sa ngayon ang pagkonekta ng mga paraan ng pag-sign in.",
+      "linked_elsewhere": "Pag-aari na ng ibang Collective account ang {{provider}} account na iyan, kaya hindi ito maikokonekta rito. Kung sa iyo ang dalawang account, <a>makipag-ugnayan sa Support</a> at tutulungan ka namin.",
+      "already_connected": "May nakakonekta nang {{provider}} account. Idiskonekta muna ito para makapagkonekta ng iba.",
+      "last_method": "Hindi mo puwedeng idiskonekta ang nag-iisang paraan mo para mag-sign in. Magdagdag muna ng iba.",
+      "sign_in_again": "Para sa kaligtasan mo, mag-sign out at mag-sign in ulit, saka subukan ito sa loob ng 15 minuto.",
+      "link_expired": "Nag-expire na ang link na iyan sa pagkonekta. Subukan ulit.",
+      "account_paused": "Naka-pause ang account na ito. Makipag-ugnayan sa Support kung sa tingin mo ay pagkakamali iyan.",
+      "slow_down": "Masyadong maraming subok. Maghintay sandali at subukan ulit.",
+      "not_set_up": "Hindi available sa ngayon ang pag-sign in gamit ang {{provider}}."
+    }
+  },
+  "Passkeys": {
+    "title": "Mga passkey",
+    "hint": "Mag-sign in gamit ang Face ID, fingerprint, o lock ng device mo sa halip na code. Gumagana pa rin ang code sa email.",
+    "added": "Idinagdag noong {{date}}",
+    "lastUsed": "Huling ginamit noong {{date}}",
+    "rename": "Palitan ang pangalan",
+    "remove": "Alisin",
+    "removed": "Naalis na ang passkey.",
+    "renamed": "Napalitan na ang pangalan ng passkey.",
+    "newName": "Bagong pangalan",
+    "save": "I-save",
+    "nameLabel": "Pangalan para sa device na ito",
+    "namePlaceholder": "Halimbawa: Phone ko",
+    "defaultName": "Passkey",
+    "add": "Magdagdag ng passkey",
+    "addedNow": "Naidagdag na ang passkey. Sa susunod, piliin ang “Mag-sign in gamit ang passkey”.",
+    "waiting": "Hinihintay ang device mo…",
+    "notSupported": "Hindi makagawa ng mga passkey ang browser na ito. Subukan ang mas bagong browser o ang phone mo."
+  },
+  "SignInSection": {
+    "title": "Email, password, at pag-sign in",
+    "description": "Kung paano ka nagsa-sign in sa Collective. Hindi kailanman makikita ng mga miyembro ang email mo.",
+    "previewBadge": "Preview: mga demo account"
+  },
+  "DataSection": {
+    "downloading": "Dina-download ang data mo bilang {{filename}}.",
+    "title": "Ang data mo",
+    "description": "I-download ang lahat ng hawak ng Collective tungkol sa iyo, o i-delete ang account mo.",
+    "download": "I-download ang data ko",
+    "downloadHint": "Ang profile, settings, mga Room, post, comment, at Lab application mo, sa iisang JSON file.",
+    "preparing": "Inihahanda…",
+    "delete": "I-delete ang account ko",
+    "deleteHint": "Permanenteng inaalis ang account mo. Hihilingin sa iyong kumpirmahin ito.",
+    "superAdminNote": "Hindi puwedeng i-delete ang Super Admin account mula sa Settings. Ito lang ang account na makakapag-apruba ng mga application sa Indie Film Lab at makakapamahala sa buong komunidad, kaya kung made-delete ito, wala nang makakagawa niyon."
+  },
+  "DeleteAccountDialog": {
+    "typeHandle": "I-type ang handle mo para kumpirmahin.",
+    "title": "I-delete ang account mo?",
+    "description": "Hindi na ito mababawi. I-download muna ang data mo kung gusto mo ng kopya.",
+    "removedHeading": "Permanenteng aalisin",
+    "staysHeading": "Mananatili",
+    "removes": {
+      "profile": "Ang profile mo: pangalan, litrato, cover, bio, lokasyon, mga role, at mga reel",
+      "posts": "Ang mga post mo, kasama ang lahat ng comment at reply sa ilalim ng mga ito",
+      "comments": "Ang mga comment at reaction mo sa mga post ng iba",
+      "memberships": "Ang mga membership mo sa Room, settings, at pag-sign in",
+      "labAnswers": "Ang mga sagot mo sa Indie Film Lab application"
+    },
+    "stays": {
+      "listings": "Mananatiling naka-post bilang listing ng komunidad ang mga event at proyektong ginawa mo",
+      "history": "Mananatili ang kasaysayan ng mga desisyon ng Indie Film Lab at ng Audit log, kung saan ipapakita ka bilang “Na-delete na miyembro”",
+      "handle": "Irereserba ang handle mo nang 90 araw para walang ibang makakuha nito"
+    },
+    "typeLabel": "I-type ang handle mo (@{{handle}}) para kumpirmahin",
+    "deleting": "Dine-delete…"
+  },
+  "ThemePicker": {
+    "legend": "Theme ng kulay",
+    "hint": "Magkakatugmang kulay para sa buong site, pati ang clapperboard ng logo. Ikaw lang ang makakakita ng pinili mo.",
+    "dark": "Madilim",
+    "light": "Maliwanag",
+    "default": "Default",
+    "description": "Golden Hour ang default. Tatandaan ang pinili mo para sa account na ito.",
+    "didntSave": "Hindi na-save sa account mo ang theme mo. Subukan ulit."
+  },
+  "ColorThemes": {
+    "golden_hour": {
+      "label": "Golden Hour",
+      "hint": "Ang hitsura ngayon: ginto sa halos itim"
+    },
+    "noir": {
+      "label": "Noir",
+      "hint": "Itim at puti na may pilak"
+    },
+    "technicolor": {
+      "label": "Technicolor",
+      "hint": "Plum na may coral at saffron"
+    },
+    "blue_hour": {
+      "label": "Blue Hour",
+      "hint": "Matingkad na navy na may cyan"
+    },
+    "darkroom": {
+      "label": "Darkroom",
+      "hint": "Warm na charcoal na may pulang safelight"
+    },
+    "neon_night": {
+      "label": "Neon Night",
+      "hint": "Matingkad na lila na may hot pink at sky blue"
+    },
+    "script_paper": {
+      "label": "Papel ng Iskrip",
+      "hint": "Kulay-kremang papel na may brass"
+    },
+    "daylight": {
+      "label": "Liwanag ng Araw",
+      "hint": "Malinis na puti na may teal"
+    },
+    "matinee": {
+      "label": "Matinee",
+      "hint": "Blush na may pula ng telon na velvet"
+    },
+    "location_scout": {
+      "label": "Location Scout",
+      "hint": "Sage na may terracotta"
+    }
+  }
+}

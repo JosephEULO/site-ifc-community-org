@@ -1,0 +1,398 @@
+{
+  "Category": {
+    "story": "故事与叙事",
+    "structure": "结构",
+    "dialogue": "对白",
+    "pacing": "节奏与韵律",
+    "editing": "剪辑",
+    "performances": "表演",
+    "direction": "导演",
+    "cinematography": "摄影",
+    "sound": "声音与音乐",
+    "design": "美术设计与制作质感",
+    "originality": "原创性与创意",
+    "engagement": "观众投入度",
+    "technical": "技术问题"
+  },
+  "Sentiment": {
+    "positive": "效果好",
+    "concern": "有疑虑",
+    "mixed": "好坏参半"
+  },
+  "Cell": {
+    "positive": "效果好",
+    "concern": "有疑虑",
+    "mixed": "好坏参半",
+    "split": "意见不一",
+    "none": "无批注"
+  },
+  "Audience": {
+    "members": "所有成员",
+    "filmmakers": "Collective+ Creator 及以上",
+    "team": "仅限我和版主"
+  },
+  "FilmStage": {
+    "Assembly": "初剪",
+    "Rough cut": "粗剪",
+    "Fine cut": "精剪",
+    "Picture lock": "画面锁定",
+    "Sound mix": "混音",
+    "Final": "终版"
+  },
+  "FilmFormat": {
+    "Short": "短片",
+    "Feature": "长片",
+    "Series episode": "剧集单集",
+    "Pilot": "试播集",
+    "Documentary": "纪录片",
+    "Music video": "音乐视频",
+    "Web series": "网络剧",
+    "Other": "其他"
+  },
+  "Count": {
+    "notes_other": "{{count}} 条批注",
+    "viewers_other": "{{count}} 位观众",
+    "people_other": "{{count}} 人"
+  },
+  "share": "{{n}} / {{of}}（{{pct}}%）",
+  "shareNone": "{{n}} / 0",
+  "range": "{{from}} 至 {{to}}",
+  "Bin": {
+    "empty": "{{range}}：无批注",
+    "feel": "{{count}} 条{{label}}",
+    "described": "{{range}}：{{people}}留下 {{notes}}（{{feel}}）；{{categories}}"
+  },
+  "Timeline": {
+    "oldCategory": "已不再询问的类别",
+    "and": "和",
+    "cluster": "{{when}}：{{notes}}，{{categories}}，{{feel}}",
+    "label": "时间轴，全长 {{length}}",
+    "key": "类别颜色"
+  },
+  "NoteItem": {
+    "rated": "评分 {{rating}}，满分 5 分",
+    "at": "在 {{time}}",
+    "jump": "，跳到该处",
+    "hidden": "已被版主隐藏",
+    "answering": "回答问题：{{question}}"
+  },
+  "CategoryPicker": {
+    "legend": "你希望观众就哪些方面给出反馈？",
+    "help": "观众只会看到你选择的类别，不必每一项都回答。",
+    "rating": "1 到 5 分评分",
+    "ratingFor": "针对{{category}}",
+    "yours": "（你添加的）",
+    "addOwn": "添加你自己的类别",
+    "addOwnPlaceholder": "结尾",
+    "addCategory": "添加类别",
+    "questions": "你的问题（可选）",
+    "about": "关于",
+    "wholeFilm": "整部影片",
+    "question": "问题 {{n}}",
+    "questionLower": "问题 {{n}}",
+    "addQuestion": "添加问题"
+  },
+  "ScreeningPlayer": {
+    "cantPlay": "这部影片的链接无法在这里播放。",
+    "film": "{{title}}，影片",
+    "player": "{{title}}，{{site}} 播放器",
+    "pressPlay": "点按播放，让时间轴与影片同步。"
+  },
+  "SubmitInsightDialog": {
+    "title": "分享粗剪",
+    "titleForEvent": "为“{{event}}”分享粗剪",
+    "description": "观众可以在影片的某个时刻留下私密批注。每位观众只能看到自己的批注；你能看到全部。你的影片通过 YouTube 或 Vimeo 播放（不公开列出的链接也可以）；不会上传到这里。",
+    "filmTitle": "标题",
+    "synopsis": "剧情简介",
+    "genre": "体裁",
+    "genrePlaceholder": "惊悚",
+    "director": "导演",
+    "format": "体裁",
+    "stage": "阶段",
+    "thisCut": "这个版本",
+    "link": "YouTube 或 Vimeo 链接",
+    "version": "版本",
+    "runtime": "片长（分钟）",
+    "audience": "谁可以观看",
+    "window": "反馈开放时间",
+    "opens": "开始时间（可选）",
+    "closes": "截止时间（可选）",
+    "windowHelp": "两项都留空，就会立即开放反馈，没有截止日期。截止之前，观众可以修改自己的批注。",
+    "statement": "写给观众的话（可选）",
+    "statementPlaceholder": "你拿不准的地方、上一个版本之后改了什么",
+    "credits": "署名（可选）",
+    "beforeShare": "分享之前",
+    "consentRights": "这部影片由我制作，或我拥有分享它的权利，包括其中的音乐。",
+    "consentPeople": "出镜的每个人都同意向社区成员展示。",
+    "submit": "分享粗剪"
+  },
+  "LoglineSynopsis": {
+    "logline": "一句话梗概",
+    "loglinePlaceholder": "一两句话：主人公是谁、想要什么、有什么阻碍。",
+    "loglineHelp": "显示在 Rough Cuts 页面和你的影片页面顶部。",
+    "synopsis": "剧情简介（可选）",
+    "synopsisHelp": "更完整的故事：最多 4,000 个字符。显示在你的影片页面。",
+    "count": "{{n}} / {{max}}"
+  },
+  "InsightPanel": {
+    "cantSeek": "无法从这里控制播放器。请在播放器中跳到 {{time}}。",
+    "version": "版本",
+    "currentVersion": "{{label}}（当前）",
+    "openUntil": "反馈开放至 {{date}}",
+    "open": "反馈开放中",
+    "opens": "{{date}} 开放反馈",
+    "closedOwner": "反馈已截止",
+    "closed": "反馈已截止",
+    "directedBy": "导演：{{name}}"
+  },
+  "ClusterNotes": {
+    "label": "{{time}} 处的批注",
+    "atRange": "{{from}} 至 {{to}}"
+  },
+  "ViewerView": {
+    "heading": "你的批注（{{n}}）",
+    "private": "只有你和影片作者能看到你的批注，其他观众永远看不到。",
+    "filmmakerAsks": "影片作者想问",
+    "currentOnly": "批注会添加到当前版本。",
+    "notOpen": "反馈目前没有开放，因此无法添加或修改批注。",
+    "editSr": "你在 {{time}} 处的批注",
+    "noTime": "无时间点",
+    "confirmDelete": "删除这条批注？",
+    "deleteSr": "你的批注"
+  },
+  "NoteEditor": {
+    "needSentiment": "请选择：效果好、有疑虑，还是好坏参半。",
+    "badTime": "请按“分:秒”格式填写时间，例如 4:05。",
+    "changeLabel": "修改你的批注",
+    "addLabel": "添加批注",
+    "category": "类别",
+    "at": "时间点（可选）",
+    "useNow": "使用播放器当前时间 {{time}}",
+    "now": "现在",
+    "howLanded": "感觉如何？",
+    "rating": "评分（可选）",
+    "of5": "/ 5",
+    "answering": "回答一个问题（可选）",
+    "noQuestion": "不针对特定问题",
+    "note": "你的批注",
+    "notePlaceholder": "具体而友善：你注意到了什么，为什么",
+    "saveChanges": "保存更改",
+    "addNote": "添加批注"
+  },
+  "OwnerView": {
+    "heading": "{{version}} 的 Insight",
+    "editQuestions": "编辑类别和问题",
+    "addCut": "添加新版本",
+    "counts": "{{viewers}}留下 {{notes}}。只有你能看到所有人的批注；每位观众只能看到自己的。",
+    "countsOpened": "{{viewers}}留下 {{notes}}；{{people}}打开过这个版本。只有你能看到所有人的批注；每位观众只能看到自己的。",
+    "otherVersions_other": "其他版本还有 {{count}} 条。"
+  },
+  "EditQuestionsDialog": {
+    "title": "类别和问题",
+    "description": "新批注会使用这些设置。已留下的批注会保留当时回答的问题。"
+  },
+  "AddVersionDialog": {
+    "title": "添加新版本",
+    "description": "观众将观看新版本。每个版本都保留各自的批注，方便你比较。",
+    "versionPlaceholder": "V2，画面锁定",
+    "submit": "添加版本"
+  },
+  "ModerationPanel": {
+    "heading": "版主审核",
+    "help": "这些批注是每位观众与影片作者之间的私密内容。只有在处理举报或问题时才能打开；每次打开都会写入审计日志。",
+    "open": "打开批注进行审查",
+    "restore": "恢复",
+    "hide": "隐藏",
+    "noteFrom": "{{name}} 的批注",
+    "none": "还没有批注。"
+  },
+  "InsightReport": {
+    "label": "{{version}} 的报告",
+    "tabs": {
+      "Summary": "总结",
+      "Grid": "网格",
+      "Heatmap": "热力图",
+      "Notes": "备注"
+    },
+    "noneHere": "这里没有批注。"
+  },
+  "SummaryView": {
+    "openedNoNotes_other": "{{count}} 人打开过这个版本，但还没有人留下批注。",
+    "empty": "还没有批注。随着观众留下批注，这里会逐步生成总结。",
+    "opened": "打开过这个版本",
+    "leftNotes": "留下了批注",
+    "notes": "备注",
+    "explain": "这里统计的是人数，不是批注条数：一位观众写了六条关于节奏的批注，也只算一位观众。“无批注”表示他们写的是其他方面，并不代表这部分效果好。只有一个人提到的问题也可能很重要；打开任意一行即可阅读批注。",
+    "caption": "每个类别：有多少观众写到了它，以及他们的感受",
+    "category": "类别",
+    "wroteAbout": "写到了它",
+    "mixedOrSplit": "好坏参半或意见不一",
+    "raisedConcern": "提出疑虑",
+    "rating": "评分",
+    "everyNote": "{{category}}：所有批注",
+    "concernOf": "（在写到它的观众中）；占所有留下批注者的 {{share}}",
+    "ratingOf5": "{{rating}} / 5",
+    "ratedBy": "来自 {{viewers}}",
+    "hotSpots": "最多人批注的时刻",
+    "noHotSpots": "还没有哪个时刻得到两人或以上的批注。"
+  },
+  "HotSpot": {
+    "viewersConcern": "{{viewers}}，其中 {{count}} 位有疑虑",
+    "jump": "跳到该处",
+    "read": "阅读批注",
+    "notesFrom": "{{range}} 的批注"
+  },
+  "GridView": {
+    "empty": "还没有批注。观众留下批注后，每人会在这里占一行。",
+    "cellNone": "{{name}}，{{category}}：无批注",
+    "cell": "{{name}}，{{category}}：{{kind}}，{{notes}}",
+    "cellRated": "{{name}}，{{category}}：{{kind}}，{{notes}}，评分 {{rating}}",
+    "legend": "颜色的含义",
+    "splitMeans": "{{label}}（这位观众的批注彼此不一致）",
+    "caption": "每位观众的批注，按类别排列",
+    "viewer": "观众",
+    "on": "{{name}} 对{{category}}的批注"
+  },
+  "Filters": {
+    "category": "类别",
+    "allCategories": "所有类别",
+    "howLanded": "感受"
+  },
+  "HeatmapView": {
+    "explain": "每个色块代表影片的一段。色块越亮，说明在那里留下批注的人越多（同一个人的多条批注只计一次）。点按色块即可跳到该处并阅读批注。",
+    "label": "热力图，全长 {{length}}",
+    "key": "红色边框表示有人在那里提出了疑虑。数字表示有多少人。",
+    "untimed_other": "{{count}} 条批注没有时间点，不在热力图上。"
+  },
+  "NotesView": {
+    "searchPlaceholder": "批注中的字词、观众的名字",
+    "sorts": {
+      "time": "影片中的时间",
+      "newest": "最新的在前",
+      "category": "类别",
+      "viewer": "观众",
+      "rating": "评分从高到低"
+    },
+    "allViewers": "所有观众",
+    "from": "从（时间）",
+    "to": "到（时间）",
+    "clear": "清除筛选",
+    "someOf": "显示 {{shown}} 条，共 {{count}} 条批注",
+    "noMatch": "没有符合筛选条件的批注。",
+    "empty": "还没有批注。观众留下批注后，会显示在这里，并以圆点出现在时间轴上。"
+  },
+  "RoughCutEvents": {
+    "title": "活动",
+    "archivedTitle": "已归档的活动",
+    "draft": "草稿",
+    "archived": "已归档",
+    "open": "投稿开放中",
+    "openUntil": "投稿开放至 {{date}}",
+    "closed": "投稿已截止",
+    "entry": {
+      "waiting": "等待审核",
+      "approved": "已进入放映片单",
+      "declined": "未入选",
+      "withdrawn": "已撤回"
+    },
+    "inLineup": "放映片单中已有 {{n}} 部影片，共 {{slots}} 个名额",
+    "waitingCount_other": "{{count}} 部等待审核",
+    "offForMembers": "成员目前还看不到活动：“管理后台”中的 Rough Cuts 活动开关处于关闭状态。",
+    "showCurrent": "当前活动",
+    "showArchived": "已归档",
+    "create": "创建活动",
+    "none": "还没有活动。",
+    "noArchived": "没有已归档的活动。"
+  },
+  "EventDialog": {
+    "newTitle": "创建 Rough Cuts 活动",
+    "editTitle": "更改这个活动",
+    "description": "开放后，它会显示在 Rough Cuts 页面顶部。成员可以在投稿截止前提交影片，由你逐一批准。",
+    "name": "活动名称",
+    "namePlaceholder": "Rough Cuts 之夜：冬季短片",
+    "starts": "开始",
+    "closes": "投稿截止（可选）",
+    "place": "地点",
+    "placePlaceholder": "在放映室线上举行",
+    "about": "介绍",
+    "slots": "放映片单的影片数量",
+    "maxMinutes": "影片最长时长（分钟）",
+    "noLimit": "不限",
+    "status": "状态",
+    "statuses": {
+      "draft": "草稿（只有你能看到）",
+      "open": "开放投稿",
+      "closed": "投稿已截止",
+      "archived": "已归档"
+    },
+    "cover": "封面图（可选）",
+    "uploadCover": "上传封面",
+    "changeCover": "更换封面",
+    "coverNote": "它会显示在 Rough Cuts 的活动卡片和活动页面顶部。每次更改都会立即保存。",
+    "coverNext": "创建活动后，你可以马上添加封面图。",
+    "help": "不会删除任何内容：活动结束后，把它归档即可。",
+    "save": "保存更改",
+    "create": "创建活动",
+    "addCover": "添加封面图",
+    "created": "“{{title}}”已创建。现在就可以添加封面图，也可以之后在“编辑活动”中添加。",
+    "done": "完成"
+  },
+  "SendFilmDialog": {
+    "title": "向“{{event}}”投稿",
+    "description": "提交一部你在 Rough Cuts 中分享并开放反馈的粗剪。每部影片都须经主办人批准，才能进入放映片单。",
+    "which": "哪部影片？",
+    "newTitle": "分享新的粗剪",
+    "newHelp": "使用“分享粗剪”表单，附上你的反馈问题",
+    "sharedTitle": "提交我已分享的粗剪",
+    "sharedHelp": "会保留它的反馈问题和批注",
+    "yourFilms": "你的粗剪",
+    "minutes": "{{n}} 分钟",
+    "tooLong": "超过 {{n}} 分钟的上限",
+    "needsRuntime": "请先添加影片时长",
+    "send": "提交审核",
+    "shareAndSend": "分享并提交审核",
+    "sharedNotSent": "你的粗剪已分享到 Rough Cuts，但没有提交到这个活动。原因见下方。"
+  },
+  "RoughCutEventPage": {
+    "eyebrow": "Rough Cuts 活动",
+    "back": "Rough Cuts",
+    "missing": "找不到这个活动。",
+    "edit": "编辑活动",
+    "lineup": "放映片单",
+    "noLineup": "放映片单中还没有影片。获批的影片会按放映顺序显示在这里。",
+    "slot": "第 {{n}} 位",
+    "watch": "观看并留下批注",
+    "up": "上移",
+    "down": "下移",
+    "when": "时间",
+    "where": "地点",
+    "submitBy": "投稿截止时间",
+    "length": "时长",
+    "upTo": "最长 {{n}} 分钟",
+    "anyLength": "不限片长",
+    "yourFilm": "你的影片",
+    "hostNote": "主办人的备注：{{note}}",
+    "withdraw": "撤回我的影片",
+    "sendAnother": "重新投稿",
+    "send": "提交你的影片",
+    "sendHelp": "每部影片都须经主办人批准，才能进入放映片单。",
+    "reviewTitle": "审核投稿",
+    "filter": "显示",
+    "filters": {
+      "waiting": "待审核（{{n}}）",
+      "approved": "已批准（{{n}}）",
+      "declined": "未通过（{{n}}）",
+      "all": "全部（{{n}}）"
+    },
+    "filmGone": "一部已不在列表中的影片",
+    "noteLabel": "给影片作者的备注（可选，对方可以看到）",
+    "notePlaceholder": "安排在第二位，或下次可以改进的地方",
+    "approve": "批准",
+    "decline": "拒绝",
+    "backToWaiting": "退回待审核",
+    "full": "放映片单已满。请先增加影片数量，或移出一部影片。",
+    "caughtUp": "全部处理完了。",
+    "nothingHere": "这里没有内容。",
+    "coverAlt": "“{{title}}”的封面图"
+  }
+}

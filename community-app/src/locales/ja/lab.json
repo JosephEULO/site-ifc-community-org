@@ -1,0 +1,206 @@
+{
+  "StatusPanel": {
+    "apply": "Indie Film Lab に応募",
+    "freeFirst": "まず無料の Collective メンバーシップに参加し、その後 Lab に応募します。",
+    "member": "Lab のメンバーです",
+    "staff": "Lab の運営者です",
+    "pendingTitle": "応募は確認待ちです",
+    "pendingBody": "Joseph がすべての応募を自分で確認します。確認待ちの間も公開プレビューは見られますが、Lab のディスカッションは承認されるまで利用できません。",
+    "view": "応募内容を見る",
+    "infoTitle": "Joseph から追加情報のお願いが届いています",
+    "infoBody": "求められた内容を追加して、もう一度応募を送信してください。",
+    "update": "応募内容を更新",
+    "declinedTitle": "応募は今回は見送りとなりました",
+    "details": "詳細を見る"
+  },
+  "LabPage": {
+    "adminContext": "Indie Film Lab ページ",
+    "ownerLabel": "Indie Film Lab ページ",
+    "eyebrow": "Indie Film Collective の中のルーム",
+    "intro": "インディペンデントの語り手のための、開かれた工房です。技術、心理、そして誰かの許可を待たずに映画を作るためのビジネスを学びます。作品をより良くするために力を貸してくれる仲間と一緒に、手元にあるもので撮りましょう。",
+    "inviteLinks": "応募への招待リンク",
+    "insideTitle": "Lab の内容",
+    "inside": {
+      "workshops": {
+        "title": "ワークショップ",
+        "body": "演出、照明、音響、インディペンデント映画のビジネスを学ぶ少人数のセッション。"
+      },
+      "challenges": {
+        "title": "毎月のチャレンジ",
+        "body": "お題をもとに、コミュニティの仲間でスタッフを組み、短編を1本完成させます。"
+      },
+      "roughCuts": {
+        "title": "Rough Cuts の上映会",
+        "body": "制作中の作品を上映し、整理された、敬意のあるフィードバックをもらいます。"
+      },
+      "resources": {
+        "title": "メンバー向けリソース",
+        "body": "スウェットエクイティ契約書をはじめとする、テンプレート、合意書、ガイド。"
+      }
+    },
+    "previewsTitle": "公開プレビュー",
+    "previewsNote": "Lab の活動の一部を、誰でも見られるように公開しています。",
+    "previews": {
+      "challenge": {
+        "kind": "チャレンジのプレビュー",
+        "title": "ロケ地ひとつ、光ひとつ",
+        "body": "12月のお題：1つのロケ地と1つの光源だけで短編を完成させる。"
+      },
+      "workshop": {
+        "kind": "ワークショップのプレビュー",
+        "title": "手元にあるもので撮ろう",
+        "body": "スマートフォンでの撮影術：ポケットの中の機材でできるレンズ選び、露出、手ぶれ補正。"
+      },
+      "screening": {
+        "kind": "上映会のプレビュー",
+        "title": "Rough Cuts：制作中の作品の夜",
+        "body": "メンバーが温かい雰囲気の中で編集中の作品を上映し、具体的な意見を持ち帰ります。"
+      }
+    },
+    "howTitle": "参加の流れ",
+    "how": {
+      "apply": {
+        "title": "応募",
+        "body": "自分の作品と、Indie Film Lab に期待することを教えてください。"
+      },
+      "review": {
+        "title": "一人ひとりの確認",
+        "body": "Joseph がすべての応募を自分で読みます。応募しただけで参加できるわけではありません。"
+      },
+      "decision": {
+        "title": "決定",
+        "body": "承認、追加情報のお願い、見送りのいずれかになり、どの場合もお知らせします。"
+      }
+    },
+    "fromMembers": "メンバーの声",
+    "testimonials": {
+      "editor": {
+        "quote": "「Rough Cuts でもらった意見で、ラストが変わりました。静かなシーンを、ようやく信じられるようになりました。」",
+        "who": "Lab メンバー、編集"
+      },
+      "director": {
+        "quote": "「はじめてのチャレンジの短編は、スタッフ全員がここで出会った人でした。」",
+        "who": "Lab メンバー、監督"
+      }
+    },
+    "discussions": "Lab のディスカッション",
+    "share": "Lab のメンバーに共有…",
+    "closed": "Lab のディスカッション、ワークショップの録画、チャレンジの提出作品は、承認されたメンバーだけが利用できます。"
+  },
+  "LabLook": {
+    "apply": "Lab に応募",
+    "adminContext": "Indie Film Lab のページ",
+    "inviteLinks": "招待リンク",
+    "inviteNote": "招待リンクを作れるのは、このルームのモデレーターとスーパー管理者だけです。",
+    "insideTitle": "Lab でできること",
+    "previewsTitle": "Lab の今後の予定",
+    "howTitle": "メンバーになるまでの流れ",
+    "bannerAlt": "薄暗い現場でカメラを囲む映画制作者たち",
+    "goToDiscussions": "ディスカッションへ"
+  },
+  "ApplicationForm": {
+    "optional": "任意",
+    "draftBadge": "質問の下書き",
+    "draftNote": "これらの質問は、Joseph が最終的な文面を承認するまでの仮のものです。",
+    "checkAnswers": "見直しが必要な回答があります。上に印が付いています。",
+    "sending": "送信しています…",
+    "readsEvery": "Joseph がすべての応募を読みます。送信しただけで Lab に入れるわけではありません。",
+    "questions": {
+      "background": {
+        "label": "これまでの映画制作について教えてください。",
+        "hint": "プロジェクト、役割、学んだこと、あるいは始めたきっかけだけでもかまいません。どんなレベルの方も歓迎します。"
+      },
+      "goals": {
+        "label": "これからの6か月、Lab で何を作りたいですか、または学びたいですか？"
+      },
+      "workLink": {
+        "label": "作品へのリンク（任意）",
+        "hint": "リール、短編、ポートフォリオ、SNS のページ。https:// で始まるもの"
+      },
+      "feedback": {
+        "label": "創作へのフィードバックを、どのように伝えたり受け取ったりしたいですか？",
+        "hint": "Indie Film Lab は、正直で思いやりのある意見で成り立っています。Rough Cuts の上映会では特に大切です。"
+      },
+      "interests": {
+        "label": "Lab のどの部分に一番興味がありますか？",
+        "hint": "1つ以上選んでください。"
+      },
+      "agreement": {
+        "label": "Lab の仲間に敬意をもって接し、共有された作品とフィードバックを Lab の外に出しません。"
+      }
+    },
+    "interests": {
+      "workshops": "ワークショップ",
+      "challenges": "毎月のチャレンジ",
+      "roughCuts": "Rough Cuts の上映会",
+      "collaborating": "プロジェクトでの協力",
+      "resources": "メンバー向けリソース"
+    },
+    "errors": {
+      "tooLong": "{{max}} 文字未満にしてください。",
+      "tooShort": {
+        "background": "映画制作について {{min}} 文字以上で書いてください。",
+        "goals": "目標について {{min}} 文字以上で書いてください。",
+        "feedback": "フィードバックとの向き合い方について {{min}} 文字以上で書いてください。"
+      },
+      "workLink": "https:// で始まる完全なリンクを入力してください",
+      "interests": "Lab の内容を1つ以上選んでください。",
+      "agreement": "送信する前に同意してください。"
+    }
+  },
+  "ApplicationStatus": {
+    "progress": "応募の進み具合",
+    "steps": {
+      "sent": "応募を送信",
+      "review": "Joseph による確認",
+      "decision": "決定"
+    },
+    "pending": {
+      "title": "応募は Joseph に届いています",
+      "body": "Joseph がすべての応募を自分で確認します。承認されるまで Lab の公開プレビューは見られますが、Lab のディスカッション、イベント、リソースは利用できません。"
+    },
+    "more_information_requested": {
+      "title": "Joseph がもう少し詳しく知りたいそうです",
+      "body": "下に書かれている内容を追加して、もう一度応募を送信してください。すぐに確認に戻ります。"
+    },
+    "approved": {
+      "title": "承認されました。Indie Film Lab へようこそ",
+      "body": "Lab のディスカッション、イベント、メンバー向けリソースが使えるようになりました。"
+    },
+    "declined": {
+      "title": "応募は今回は見送りとなりました",
+      "body": "ご応募ありがとうございました。これからも Collective の正式なメンバーとして、すべてのルームとイベントを利用できます。"
+    },
+    "fromJoseph": "Joseph、{{when}}",
+    "sent": "送信：{{when}}",
+    "updated": "更新：{{when}}",
+    "invitedBy": "招待：{{name}} さん"
+  },
+  "Answers": {
+    "title": "自分の回答",
+    "background": "これまでの映画制作",
+    "goals": "6か月の目標",
+    "workLink": "作品のリンク",
+    "noLink": "記入なし",
+    "feedback": "フィードバック",
+    "interests": "興味のある内容"
+  },
+  "ApplyPage": {
+    "applyTitle": "Indie Film Lab に応募",
+    "yourTitle": "自分の Lab への応募",
+    "intro": "すべての応募を Joseph が自分で読み、判断します。送信しただけで Lab に入れるわけではありません。",
+    "signInTitle": "まず無料の Collective プロフィールを作りましょう",
+    "signInBody": "Indie Film Lab は Indie Film Collective の中のルームなので、応募には Collective のプロフィールを使います。数分で終わり、費用はかかりません。",
+    "join": "Collective に参加",
+    "backToLab": "Lab のプレビューに戻る",
+    "closedTitle": "現在、応募の受付を休止しています",
+    "closedBody": "Lab の新しい応募は、今は受け付けていません。公開プレビューを見ながら、また後でご確認ください。",
+    "alreadyTitle": "すでに Lab のメンバーです",
+    "enter": "Lab に入る",
+    "invited": "{{name}} さんから応募への招待が届いています。応募にはそのことが記されますが、判断は Joseph が自分で読んで行います。",
+    "inviteBroken": "その招待リンクはもう使えませんが、なくても応募できます。",
+    "send": "応募を送信",
+    "updateTitle": "応募内容を更新",
+    "sendAgain": "もう一度送信"
+  }
+}

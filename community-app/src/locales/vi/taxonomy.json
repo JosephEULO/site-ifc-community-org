@@ -1,0 +1,353 @@
+{
+  "roles": {
+    "actor": "Diễn viên",
+    "voice-actor": "Diễn viên lồng tiếng",
+    "stunt-performer": "Diễn viên đóng thế",
+    "dancer": "Diễn viên múa",
+    "movement-artist": "Nghệ sĩ hình thể",
+    "host": "Người dẫn chương trình",
+    "background": "Diễn viên quần chúng",
+    "screenwriter": "Biên kịch",
+    "writer": "Tác giả",
+    "composer": "Nhà soạn nhạc",
+    "musician": "Nhạc sĩ, nhạc công",
+    "photographer": "Nhiếp ảnh gia",
+    "illustrator": "Họa sĩ minh họa hoặc storyboard",
+    "animator": "Họa sĩ hoạt hình",
+    "production-designer": "Thiết kế mỹ thuật",
+    "art-director": "Giám đốc mỹ thuật",
+    "set-decorator": "Trang trí bối cảnh",
+    "props": "Đạo cụ",
+    "costume-designer": "Thiết kế phục trang",
+    "wardrobe": "Phục trang",
+    "makeup-artist": "Làm tóc & trang điểm",
+    "sfx-makeup": "Hóa trang hiệu ứng đặc biệt",
+    "director": "Đạo diễn",
+    "assistant-director": "Trợ lý đạo diễn",
+    "casting-director": "Đạo diễn casting",
+    "script-supervisor": "Thư ký trường quay",
+    "producer": "Nhà sản xuất",
+    "executive-producer": "Nhà sản xuất điều hành",
+    "line-producer": "Line producer",
+    "location-manager": "Quản lý bối cảnh",
+    "production-manager": "Quản lý sản xuất",
+    "production-coordinator": "Điều phối sản xuất",
+    "production-assistant": "Trợ lý sản xuất",
+    "showrunner": "Nhà sáng tạo / Showrunner",
+    "development": "Phát triển",
+    "story-editor": "Biên tập kịch bản",
+    "cinematographer": "Nhà quay phim",
+    "dop": "DoP",
+    "camera-operator": "Quay phim (camera operator)",
+    "first-ac": "Phụ quay 1 (1st AC)",
+    "second-ac": "Phụ quay 2 (2nd AC)",
+    "dit": "DIT",
+    "drone-operator": "Quay flycam",
+    "steadicam-operator": "Quay Steadicam",
+    "bts-photographer": "Chụp ảnh hậu trường",
+    "gaffer": "Trưởng ánh sáng",
+    "best-boy": "Phó ánh sáng",
+    "key-grip": "Trưởng tổ grip",
+    "grip": "Grip",
+    "production-sound-mixer": "Thu âm hiện trường",
+    "boom-operator": "Cầm boom",
+    "sound": "Thiết kế âm thanh",
+    "re-recording-mixer": "Hòa âm hậu kỳ",
+    "editor": "Dựng phim",
+    "assistant-editor": "Trợ lý dựng phim",
+    "colorist": "Chỉnh màu",
+    "vfx-artist": "Nghệ sĩ VFX",
+    "motion-graphics": "Đồ họa chuyển động",
+    "film-fan": "Người hâm mộ điện ảnh",
+    "festival-goer": "Khán giả liên hoan phim",
+    "critic": "Nhà phê bình hoặc người viết review",
+    "podcaster": "Podcaster",
+    "film-club-host": "Người tổ chức câu lạc bộ phim",
+    "sponsor": "Nhà tài trợ",
+    "brand-partner": "Thương hiệu đối tác",
+    "investor": "Nhà đầu tư",
+    "donor": "Người quyên góp hoặc bảo trợ",
+    "venue-owner": "Chủ địa điểm hoặc bối cảnh",
+    "volunteer": "Tình nguyện viên",
+    "agent-manager": "Người đại diện hoặc quản lý",
+    "distributor": "Nhà phát hành",
+    "festival-programmer": "Người tuyển chọn phim cho liên hoan",
+    "publicist": "Phụ trách truyền thông",
+    "sales-agent": "Đại lý bán phim",
+    "student": "Sinh viên",
+    "film-teacher": "Giảng viên hoặc nhà giáo dục điện ảnh",
+    "mentor": "Mentor",
+    "aspiring-filmmaker": "Người mới vào nghề làm phim"
+  },
+  "showAs": {
+    "actor": {
+      "actress": "Nữ diễn viên"
+    }
+  },
+  "categories": {
+    "actor": {
+      "label": "Diễn viên",
+      "description": "Người biểu diễn trên màn ảnh, sân khấu và trước micro."
+    },
+    "artist": {
+      "label": "Nghệ sĩ",
+      "description": "Tác giả, nhà soạn nhạc, nhà thiết kế và nghệ sĩ thị giác."
+    },
+    "filmmaker": {
+      "label": "Nhà làm phim",
+      "description": "Đạo diễn, nhà sản xuất và ê-kíp sản xuất."
+    },
+    "film-lover": {
+      "label": "Người yêu phim",
+      "description": "Người hâm mộ, khán giả liên hoan phim, nhà phê bình, podcaster và người tổ chức câu lạc bộ phim."
+    },
+    "sponsor": {
+      "label": "Nhà tài trợ",
+      "description": "Nhà tài trợ, thương hiệu đối tác và nhà đầu tư ủng hộ phim độc lập."
+    },
+    "supporter": {
+      "label": "Người ủng hộ",
+      "description": "Người quyên góp, người bảo trợ, chủ địa điểm và bối cảnh, tình nguyện viên."
+    },
+    "industry": {
+      "label": "Trong ngành",
+      "description": "Người đại diện, quản lý, casting, phát hành, liên hoan phim, truyền thông và bán phim."
+    },
+    "learning": {
+      "label": "Học tập",
+      "description": "Sinh viên, giảng viên, mentor và người mới vào nghề làm phim."
+    }
+  },
+  "departments": {
+    "directing": "Đạo diễn",
+    "producing": "Sản xuất",
+    "writing": "Biên kịch",
+    "camera": "Quay phim",
+    "lighting-grip": "Ánh sáng & Grip",
+    "sound": "Âm thanh",
+    "post": "Hậu kỳ",
+    "art": "Tổ mỹ thuật",
+    "hair-makeup": "Làm tóc & trang điểm",
+    "wardrobe": "Phục trang"
+  },
+  "sections": {
+    "headshots": {
+      "label": "Ảnh chân dung",
+      "description": "Ảnh chân dung gần đây, có ghi credit người chụp.",
+      "fields": {
+        "media": "Hình ảnh",
+        "caption": "Người chụp hoặc chú thích"
+      }
+    },
+    "acting-reel": {
+      "label": "Reel diễn xuất",
+      "description": "Reel từ YouTube hoặc Vimeo, hiển thị cạnh nhau.",
+      "fields": {
+        "video": "Link video",
+        "title": "Tên phim",
+        "length": "Thời lượng"
+      }
+    },
+    "acting-credits": {
+      "label": "Credit diễn xuất",
+      "description": "Tác phẩm, vai diễn, đạo diễn và năm.",
+      "fields": {
+        "title": "Tên phim",
+        "role": "Nhân vật hoặc vai diễn",
+        "year": "Năm",
+        "note": "Đạo diễn, liên hoan phim hoặc link"
+      },
+      "placeholders": {
+        "title": "Tên dự án"
+      }
+    },
+    "special-skills": {
+      "label": "Kỹ năng đặc biệt",
+      "description": "Giọng vùng miền, ngoại ngữ, võ thuật, nhạc cụ.",
+      "fields": {
+        "item": "Kỹ năng"
+      }
+    },
+    "filmography": {
+      "label": "Danh mục phim",
+      "description": "Tên phim, năm, vai trò và liên hoan phim.",
+      "fields": {
+        "title": "Tên phim",
+        "role": "Vai trò trong phim",
+        "year": "Năm",
+        "note": "Đạo diễn, liên hoan phim hoặc link"
+      },
+      "placeholders": {
+        "title": "Tên dự án"
+      }
+    },
+    "production-credits": {
+      "label": "Credit sản xuất",
+      "description": "Tên phim, bộ phận, vị trí và năm.",
+      "fields": {
+        "title": "Tên phim",
+        "role": "Vị trí",
+        "year": "Năm",
+        "note": "Đạo diễn, liên hoan phim hoặc link"
+      },
+      "placeholders": {
+        "title": "Tên dự án"
+      }
+    },
+    "demo-reel": {
+      "label": "Demo reel",
+      "description": "Reel nghề từ YouTube hoặc Vimeo, hiển thị cạnh nhau.",
+      "fields": {
+        "video": "Link video",
+        "title": "Tên phim",
+        "length": "Thời lượng"
+      }
+    },
+    "writing-samples": {
+      "label": "Bài viết mẫu",
+      "description": "Tên, logline, định dạng và số trang.",
+      "fields": {
+        "title": "Tên phim",
+        "format": "Định dạng",
+        "detail": "Logline",
+        "meta": "Số trang"
+      },
+      "placeholders": {
+        "meta": "12 trang"
+      }
+    },
+    "audio-samples": {
+      "label": "Mẫu âm thanh",
+      "description": "Bản nhạc, mẫu giọng hoặc bản mix.",
+      "fields": {
+        "title": "Tên phim",
+        "format": "Loại",
+        "detail": "Ghi chú",
+        "meta": "Thời lượng"
+      }
+    },
+    "gallery": {
+      "label": "Thư viện ảnh",
+      "description": "Hình ảnh kèm chú thích.",
+      "fields": {
+        "media": "Hình ảnh",
+        "caption": "Chú thích"
+      }
+    },
+    "equipment": {
+      "label": "Thiết bị",
+      "description": "Thiết bị bạn có hoặc mang đến phim trường.",
+      "fields": {
+        "item": "Món"
+      }
+    }
+  },
+  "options": {
+    "feature": "Phim dài",
+    "short": "Phim ngắn",
+    "pilot": "Tập pilot",
+    "play": "Kịch sân khấu",
+    "other": "Khác",
+    "score": "Nhạc phim",
+    "song": "Bài hát",
+    "voiceSample": "Mẫu giọng",
+    "mix": "Bản mix",
+    "soundDesign": "Thiết kế âm thanh"
+  },
+  "groups": {
+    "actors": {
+      "label": "Diễn viên",
+      "tagline": "Tìm diễn viên",
+      "description": "Người biểu diễn cho màn ảnh, sân khấu và micro, từ vai chính đến quần chúng, lồng tiếng và đóng thế.",
+      "parts": {
+        "actors": {
+          "label": "Diễn viên"
+        },
+        "voice": {
+          "label": "Lồng tiếng"
+        },
+        "stunts": {
+          "label": "Đóng thế"
+        },
+        "background": {
+          "label": "Quần chúng"
+        },
+        "movement": {
+          "label": "Múa & hình thể"
+        },
+        "hosts": {
+          "label": "Dẫn chương trình"
+        }
+      }
+    },
+    "above-the-line": {
+      "label": "Above-the-Line",
+      "tagline": "Đạo diễn, sản xuất, biên kịch",
+      "description": "Những vai trò sáng tạo và lãnh đạo chủ chốt, dẫn dắt một bộ phim từ khâu phát triển đến màn ảnh.",
+      "parts": {
+        "directors": {
+          "label": "Đạo diễn"
+        },
+        "producers": {
+          "label": "Nhà sản xuất"
+        },
+        "writers": {
+          "label": "Biên kịch"
+        },
+        "creators": {
+          "label": "Nhà sáng tạo",
+          "note": "Showrunner"
+        },
+        "executive-producers": {
+          "label": "Nhà sản xuất điều hành"
+        },
+        "development": {
+          "label": "Phát triển",
+          "note": "Kịch bản, câu chuyện, packaging"
+        }
+      }
+    },
+    "below-the-line": {
+      "label": "Below-the-Line",
+      "tagline": "Ê-kíp & các bộ phận",
+      "description": "Ê-kíp và các bộ phận tạo nên hình ảnh và âm thanh, trên phim trường và ở khâu hậu kỳ.",
+      "parts": {
+        "camera": {
+          "label": "Quay phim"
+        },
+        "lighting-grip": {
+          "label": "Ánh sáng & Grip"
+        },
+        "sound": {
+          "label": "Âm thanh"
+        },
+        "art": {
+          "label": "Tổ mỹ thuật"
+        },
+        "hair-makeup": {
+          "label": "Làm tóc & trang điểm"
+        },
+        "wardrobe": {
+          "label": "Phục trang"
+        },
+        "post": {
+          "label": "Hậu kỳ"
+        },
+        "production": {
+          "label": "Sản xuất",
+          "note": "Trợ lý đạo diễn, điều phối, trợ lý sản xuất"
+        }
+      }
+    }
+  },
+  "errors": {
+    "choosePrimary": "Hãy chọn một vai trò chính.",
+    "atMost": "Chọn tối đa {{max}} vai trò.",
+    "inOrder": "Phải điền vai trò theo thứ tự: chính, thứ hai, rồi thứ ba.",
+    "once": "Mỗi vai trò chỉ được chọn một lần.",
+    "cantShowAs": "{{role}} không thể hiển thị là “{{label}}”.",
+    "unknown": "Vai trò không xác định: {{id}}",
+    "retired": "{{role}} không còn là lựa chọn mới nữa.",
+    "notOffered": "Hiện không thể chọn mới {{role}}."
+  }
+}

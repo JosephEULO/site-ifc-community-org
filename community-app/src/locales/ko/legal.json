@@ -1,0 +1,31 @@
+{
+  "names": {
+    "terms": "서비스 약관",
+    "privacy": "개인정보 처리방침",
+    "deletion": "계정 비활성화 및 삭제"
+  },
+  "Footer": {
+    "label": "정책"
+  },
+  "LegalPage": {
+    "eyebrow": "Indie Film Collective 정책",
+    "draftNote": "아직 게시되지 않았어요. 관리자 › 모듈에서 약관 및 정책을 켤 때까지 이 페이지는 나에게만 보여요.",
+    "draftTextNote": "법률 검토용 작업 초안이에요. 최종 문구가 아니며, 게시하기 전에 반드시 변호사의 검토를 받아야 해요.",
+    "notYetTitle": "아직 이용할 수 없는 페이지예요",
+    "notYetBody": "Collective의 정책을 곧 여기에 게시할게요.",
+    "backHome": "홈으로 돌아가기",
+    "deleteAside": "계정 삭제",
+    "deleteCta": "설정에서 계정 삭제하기",
+    "deleteSignedOut": "계정을 삭제하려면 로그인한 다음 설정에서 내 데이터를 여세요.",
+    "signIn": "로그인",
+    "otherPolicies": "다른 정책"
+  },
+  "Consent": {
+    "label": "<terms>서비스 약관</terms>에 동의하며 <privacy>개인정보 처리방침</privacy>을 읽었어요.",
+    "newTab": "(정책은 새 탭에서 열려요)",
+    "required": "계속하려면 체크 상자를 선택해 서비스 약관에 동의해 주세요."
+  },
+  "Settings": {
+    "policyHint": "계정을 삭제하면 지워지는 것과 남는 것"
+  }
+}

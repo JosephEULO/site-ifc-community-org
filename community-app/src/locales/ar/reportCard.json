@@ -33,11 +33,19 @@
     "label": "{{value}} من 5 نجوم"
   },
   "StarInput": {
+    "stars_zero": "لا نجوم",
     "stars_one": "نجمة واحدة",
+    "stars_two": "نجمتان",
+    "stars_few": "{{count}} نجوم",
+    "stars_many": "{{count}} نجمة",
     "stars_other": "{{count}} نجمة"
   },
   "ScoreLine": {
+    "reviews_zero": "لا مراجعات",
     "reviews_one": "مراجعة واحدة",
+    "reviews_two": "مراجعتان",
+    "reviews_few": "{{count}} مراجعات",
+    "reviews_many": "{{count}} مراجعة",
     "reviews_other": "{{count}} مراجعة",
     "paidOnTime": "{{pct}}% دُفع لهم في الموعد",
     "workAgain": "{{pct}}% مستعدون للتعامل مجددًا",

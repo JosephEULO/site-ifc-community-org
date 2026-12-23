@@ -277,27 +277,27 @@ function SubscribersSection() {
           <Errors errors={remove.errors} />
           {!data.rows.length ? <p className="text-sm text-muted">{search ? t('SubscribersSection.noMatch') : t('SubscribersSection.noneYet')}</p> : (
             <div className="overflow-x-auto border-y border-line">
-              <table className="w-full text-left text-sm">
+              <table className="w-full text-start text-sm">
                 <caption className="sr-only">{t('SubscribersSection.caption', { count: data.matched })}</caption>
                 <thead className="text-xs uppercase tracking-wider text-muted">
                   <tr>
-                    <th scope="col" className="py-2 pr-3 font-normal">{t('SubscribersSection.col.email')}</th>
-                    <th scope="col" className="hidden py-2 pr-3 font-normal sm:table-cell">{t('SubscribersSection.col.joined')}</th>
-                    <th scope="col" className="py-2 pr-3 font-normal">{t('SubscribersSection.col.kind')}</th>
-                    <th scope="col" className="hidden py-2 pr-3 font-normal sm:table-cell">{t('SubscribersSection.col.status')}</th>
+                    <th scope="col" className="py-2 pe-3 font-normal">{t('SubscribersSection.col.email')}</th>
+                    <th scope="col" className="hidden py-2 pe-3 font-normal sm:table-cell">{t('SubscribersSection.col.joined')}</th>
+                    <th scope="col" className="py-2 pe-3 font-normal">{t('SubscribersSection.col.kind')}</th>
+                    <th scope="col" className="hidden py-2 pe-3 font-normal sm:table-cell">{t('SubscribersSection.col.status')}</th>
                     <th scope="col" className="py-2 font-normal"><span className="sr-only">{t('SubscribersSection.col.actions')}</span></th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line">
                   {data.rows.map((p) => (
                     <tr key={p.key} className="align-middle">
-                      <td className="py-3 pr-3">
+                      <td className="py-3 pe-3">
                         <p className="break-all">{p.email}</p>
                         <p className="text-xs text-muted sm:hidden">{[when(p.joinedAt), statusLabel(p.status)].filter(Boolean).join(' · ')}</p>
                       </td>
-                      <td className="hidden py-3 pr-3 text-muted tabular-nums sm:table-cell">{when(p.joinedAt)}</td>
-                      <td className="py-3 pr-3"><Pill tone={p.origin === 'full_signup' ? 'lab' : 'neutral'}>{t(p.origin === 'full_signup' ? 'SubscribersSection.fullSignup' : 'SubscribersSection.newsletterOnly')}</Pill></td>
-                      <td className="hidden py-3 pr-3 sm:table-cell">
+                      <td className="hidden py-3 pe-3 text-muted tabular-nums sm:table-cell">{when(p.joinedAt)}</td>
+                      <td className="py-3 pe-3"><Pill tone={p.origin === 'full_signup' ? 'lab' : 'neutral'}>{t(p.origin === 'full_signup' ? 'SubscribersSection.fullSignup' : 'SubscribersSection.newsletterOnly')}</Pill></td>
+                      <td className="hidden py-3 pe-3 sm:table-cell">
                         <span className={p.status === 'unsubscribed' ? 'text-muted' : undefined}>{statusLabel(p.status)}</span>
                         {p.unsubscribedAt && <span className="block text-xs text-muted">{when(p.unsubscribedAt)}</span>}
                       </td>

@@ -215,7 +215,7 @@ export function AppShell() {
       {/* Audit M3: a session that has ended sends the member to Sign in once, with a note there. */}
       <QuietBoundary name="SessionExpired"><SessionExpiredRedirect /></QuietBoundary>
       <QuietBoundary name="ViewAsSync"><ViewAsSync /></QuietBoundary>
-      <a href="#main" className="sr-only z-[70] rounded-[var(--radius-card)] bg-tungsten px-4 py-2 text-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
+      <a href="#main" className="sr-only z-[70] rounded-[var(--radius-card)] bg-tungsten px-4 py-2 text-ink focus:not-sr-only focus:fixed focus:start-4 focus:top-4">
         {t('AppShell.skip')}
       </a>
       {/* View as a member level: the gold bar pinned above every page while a Super Admin views the site as a level. */}
@@ -226,17 +226,17 @@ export function AppShell() {
       <div className={clsx('mx-auto flex', studio ? 'max-w-[1600px]' : 'max-w-[1400px]')}>
         {/* Desktop sidebar */}
         {studio ? (
-          <aside aria-label={t('AppShell.siteNavigation')} className="sticky top-[var(--view-as-h,0px)] hidden h-[calc(100dvh_-_var(--view-as-h,0px))] w-[216px] shrink-0 flex-col gap-6 overflow-y-auto overscroll-contain border-r border-line bg-sidebar px-3 pb-6 pt-5 lg:flex">
+          <aside aria-label={t('AppShell.siteNavigation')} className="sticky top-[var(--view-as-h,0px)] hidden h-[calc(100dvh_-_var(--view-as-h,0px))] w-[216px] shrink-0 flex-col gap-6 overflow-y-auto overscroll-contain border-e border-line bg-sidebar px-3 pb-6 pt-5 lg:flex">
             <div className="px-1"><Wordmark /></div>
             <StudioNav modules={modules} activeId={activeId} />
           </aside>
         ) : calm ? (
-          <aside aria-label={t('AppShell.siteNavigation')} className="sticky top-[var(--view-as-h,0px)] hidden h-[calc(100dvh_-_var(--view-as-h,0px))] w-[200px] shrink-0 flex-col gap-7 overflow-y-auto overscroll-contain border-r border-line/60 bg-ink px-3 py-6 lg:flex">
+          <aside aria-label={t('AppShell.siteNavigation')} className="sticky top-[var(--view-as-h,0px)] hidden h-[calc(100dvh_-_var(--view-as-h,0px))] w-[200px] shrink-0 flex-col gap-7 overflow-y-auto overscroll-contain border-e border-line/60 bg-ink px-3 py-6 lg:flex">
             <div className="px-3"><Wordmark small /></div>
             <CalmNav modules={modules} activeId={activeId} />
           </aside>
         ) : (
-          <aside aria-label={t('AppShell.siteNavigation')} className="sticky top-[var(--view-as-h,0px)] hidden h-[calc(100dvh_-_var(--view-as-h,0px))] w-52 shrink-0 flex-col gap-8 border-r border-line bg-ink px-4 py-6 lg:flex">
+          <aside aria-label={t('AppShell.siteNavigation')} className="sticky top-[var(--view-as-h,0px)] hidden h-[calc(100dvh_-_var(--view-as-h,0px))] w-52 shrink-0 flex-col gap-8 border-e border-line bg-ink px-4 py-6 lg:flex">
             <Wordmark />
             <nav aria-label={t('AppShell.main')} className="flex flex-col gap-0.5">
               {modules.map((m) => <NavItem key={m.id} module={m} active={m.id === activeId} />)}

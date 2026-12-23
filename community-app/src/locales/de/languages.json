@@ -1,0 +1,41 @@
+{
+  "Picker": {
+    "label": "Sprache",
+    "notSaved": "Deine Sprache wird hier angezeigt, konnte aber nicht in deinem Konto gespeichert werden. Versuch es noch mal."
+  },
+  "Settings": {
+    "title": "Sprache",
+    "intro": "Die Sprache für Menüs, Buttons, E-Mails und Benachrichtigungen der Website. Beiträge von Mitgliedern bleiben so, wie sie geschrieben wurden.",
+    "autoTitle": "Beiträge automatisch übersetzen",
+    "autoHelp": "Beiträge, Kommentare, Nachrichten und Bios in anderen Sprachen werden in deine übersetzt, jeweils mit „Original ansehen“ darunter. Aus: Du bekommst stattdessen einen Button zum Übersetzen."
+  },
+  "Onboarding": {
+    "title": "Wähle deine Sprache",
+    "intro": "Such dir die Sprache aus, die du verwenden möchtest. Du kannst sie jederzeit in den Einstellungen oder unten auf jeder Seite ändern.",
+    "useThis": "Diese Sprache verwenden",
+    "notNow": "Nicht jetzt",
+    "close": "Sprachkarte schließen"
+  },
+  "Bar": {
+    "translating": "Wird übersetzt…",
+    "translatedFrom": "Übersetzt (Original: {{language}})",
+    "original": "Original: {{language}}",
+    "seeOriginal": "Original ansehen",
+    "seeTranslation": "Übersetzung ansehen",
+    "translate": "Übersetzen"
+  },
+  "Admin": {
+    "languagesTitle": "Sprachen, die Mitglieder wählen können",
+    "englishAlways": "Englisch wird immer angeboten",
+    "offer": "{{language}} anbieten",
+    "englishNote": "Englisch ist immer eingeschaltet. Mitglieder, deren gewählte Sprache du ausschaltest, sehen Englisch, bis sie eine andere wählen.",
+    "autoTitle": "Übersetzen, was Mitglieder schreiben",
+    "autoHelp": "Beiträge, Kommentare, Nachrichten, Bios sowie Event- und Projektbeschreibungen werden in die Sprache der jeweiligen Lesenden übersetzt, je einmal, und dann aufbewahrt. Kostenlos mit Cloudflare Workers AI bis etwa 300.000 Tokens pro Tag (rund 1.500 Beiträge). Danach erscheinen die Originale mit einem Button zum Übersetzen, bis Mitternacht UTC.",
+    "usage": "Heute: {{used}} von {{cap}} Tokens verbraucht, {{translations}} Übersetzungen erstellt. Insgesamt {{saved}} Übersetzungen gespeichert.",
+    "usagePreview": "Auf der Live-Website siehst du hier, wie viel vom kostenlosen Kontingent heute verbraucht ist.",
+    "memberCap": "Was ein Mitglied liest, kann bis zu {{cap}} Tokens pro Tag verbrauchen. So braucht niemand das ganze Kontingent auf."
+  },
+  "Footer": {
+    "label": "Sprache"
+  }
+}

@@ -45,7 +45,11 @@
     "talentCreatorName": "Collective+ Talent & Creator"
   },
   "Billing": {
+    "trial_zero": "من دون فترة تجريبية مجانية",
     "trial_one": "فترة تجريبية مجانية ليوم واحد",
+    "trial_two": "فترة تجريبية مجانية ليومين",
+    "trial_few": "فترة تجريبية مجانية لمدة {{count}} أيام",
+    "trial_many": "فترة تجريبية مجانية لمدة {{count}} يومًا",
     "trial_other": "فترة تجريبية مجانية لمدة {{count}} يوم",
     "noTrial": "من دون فترة تجريبية",
     "percentOff": "خصم {{n}}%",

@@ -1,0 +1,12 @@
+{
+  "module": {
+    "label": "Halimbawang hello",
+    "description": "Halimbawang pansubok lang na ginawa gamit ang module kit. Hindi ito kailanman makikita ng mga miyembro."
+  },
+  "screen": {
+    "title": "Hello mula sa module kit",
+    "intro": "Isang halimbawang page: mula sa sariling table ng module na ito ang pagbati sa ibaba.",
+    "loading": "Nilo-load ang pagbati…",
+    "failed": "Hindi ma-load ang pagbati."
+  }
+}

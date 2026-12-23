@@ -1,0 +1,144 @@
+{
+  "eventKinds": {
+    "Workshop": "ワークショップ",
+    "Screening": "上映会",
+    "Meetup": "交流会",
+    "Rough Cuts": "Rough Cuts",
+    "Panel": "パネルトーク",
+    "Challenge": "チャレンジ"
+  },
+  "Welcome": {
+    "bannerLabel": "ホーム",
+    "tagline": "照明。カメラ。コミュニティ。",
+    "welcomeBack": "おかえりなさい、<em>{{name}} さん。</em>",
+    "homeFor": "<em>インディペンデントの語り手たち</em>の居場所。",
+    "memberIntro": "コミュニティのみんなが作っているものを見て、最新の作品を共有し、次のコラボ相手を見つけましょう。",
+    "visitorIntro": "俳優、アーティスト、映画制作者とつながりましょう。作品を共有し、一緒に学び、自分の居場所を見つけてください。",
+    "joinFree": "Collective に無料で参加",
+    "meet": "コミュニティを見る"
+  },
+  "CalmWelcome": {
+    "memberIntro": "コミュニティのみんなの近況です。",
+    "visitorIntro": "俳優、アーティスト、映画制作者とつながり、作品を共有して、自分の居場所を見つけましょう。"
+  },
+  "HomeAdmin": {
+    "context": "ホーム",
+    "ownerLabel": "ホーム",
+    "labCard": "Indie Film Lab のカード",
+    "changeCardPicture": "カードの画像を変更",
+    "labCardOwner": "ホームの Indie Film Lab カード"
+  },
+  "UpcomingEvents": {
+    "title": "今後の予定",
+    "all": "すべてのイベント"
+  },
+  "YourSpaces": {
+    "title": "参加中のルーム",
+    "browse": "見て回る",
+    "none": "まだルームに参加していません。"
+  },
+  "LabTeaser": {
+    "body": "ワークショップ、チャレンジ、<em>Rough Cuts</em> の上映。",
+    "enter": "Lab に入る"
+  },
+  "HomePage": {
+    "feed": "コミュニティのフィード",
+    "publicOnly": "公開の投稿を表示中",
+    "highlights": "ハイライト"
+  },
+  "Reactions": {
+    "applause": "拍手",
+    "insight": "参考になる",
+    "heart": "大好き"
+  },
+  "VisibilityTag": {
+    "public": "公開",
+    "members": "メンバー",
+    "spaceOnly": "{{space}} のみ",
+    "aSpaceOnly": "ルームのみ"
+  },
+  "PostCard": {
+    "crashed": "この投稿を表示できませんでした。",
+    "failed": "問題が発生しました。",
+    "authorsPost": "{{name}} さんの投稿",
+    "primaryRole": "メインの役割：",
+    "inSpace": "<a>{{space}}</a> で",
+    "demoPost": "デモ投稿",
+    "postOptions": "{{name}} さんの投稿のオプション",
+    "pinned": "ピン留め中",
+    "question": "質問",
+    "hidden": "メンバーには非表示です。見られるのはモデレーターとスーパー管理者だけです。",
+    "videoRemovedMod": "動画をメンバーに表示しないようにしました。元に戻すか削除するには、投稿のメニューを使ってください。",
+    "videoRemoved": "この動画は削除されました。",
+    "joinToReact": "参加してリアクション",
+    "answers_other": "回答 {{count}} 件",
+    "comments_other": "コメント {{count}} 件",
+    "noComments": "まだコメントはありません。会話を始めましょう。",
+    "writeComment": "コメントを書く",
+    "commentPlaceholder": "敬意のある、役に立つフィードバックを書きましょう…",
+    "joinToComment": "コメントやリアクションをするには、<a>Collective に参加</a>してください。",
+    "readOnly": "これはプレビューです。返信を読んだり会話に加わったりするには、支部に参加してください。"
+  },
+  "PostMenu": {
+    "edit": "投稿を編集",
+    "unpin": "ピン留めを外す",
+    "pin": "先頭にピン留め",
+    "restore": "投稿を復元",
+    "hide": "投稿を非表示にする",
+    "replaceVideo": "動画を差し替える",
+    "removeVideo": "動画を外す",
+    "restoreVideo": "動画を元に戻す",
+    "deleteVideo": "動画を削除",
+    "untag": "自分のタグを外す",
+    "trash": "ゴミ箱に移動",
+    "report": "投稿を通報する"
+  },
+  "CommentMenu": {
+    "options": "{{name}} さんのコメントのオプション",
+    "optionsUnknown": "このメンバーのコメントのオプション",
+    "edit": "コメントを編集",
+    "restore": "コメントを復元",
+    "hide": "コメントを非表示にする",
+    "authorsComment": "{{name}} さんのコメント",
+    "thisMembersComment": "このメンバーのコメント",
+    "thisMember": "このメンバー",
+    "report": "コメントを通報する",
+    "hidden": "メンバーには非表示です。"
+  },
+  "MockVideoNotice": {
+    "title": "サンプル動画",
+    "body": "このデモ投稿には、実際の動画ではなく仮の静止画が入っています。投稿画面で共有した動画は、ここで再生されます。"
+  },
+  "PostMediaView": {
+    "english": "英語",
+    "play": "動画を再生：{{title}}",
+    "captions": "字幕",
+    "projectUpdate": "プロジェクトの近況"
+  },
+  "PostPage": {
+    "unavailableTitle": "この投稿は表示できません",
+    "backHome": "ホームに戻る",
+    "unavailableBody": "非表示または削除されたか、参加していないルームの投稿の可能性があります。",
+    "heading": "{{name}} さんの投稿"
+  },
+  "OlderPosts": {
+    "show": "以前の投稿を表示",
+    "failed": "以前の投稿を読み込めませんでした。もう一度お試しください。"
+  },
+  "ReplaceVideoDialog": {
+    "notVideo": "{{name}}：MP4、MOV、WebM の動画を選んでください。",
+    "title": "動画を差し替える",
+    "description": "{{name}} さんの投稿の動画が、新しい動画に差し替わります。この変更は監査ログに記録されます。",
+    "chooseFirst": "先に動画を選んでください。",
+    "newVideo": "新しい動画",
+    "notConnected": "未接続：Cloudflare Stream",
+    "preview": "新しい動画のプレビュー",
+    "alt": "動画の説明（代替テキスト）",
+    "replacing": "差し替えています…"
+  },
+  "DeleteVideoDialog": {
+    "title": "この動画を完全に削除しますか？",
+    "description": "{{name}} さんの投稿の動画を削除します。元に戻すことはできません。投稿の文章は残ります。一時的に非表示にするだけなら、「動画を外す」を使ってください。",
+    "deleting": "削除しています…"
+  }
+}

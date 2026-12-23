@@ -1,0 +1,199 @@
+{
+  "Extras": {
+    "steps": {
+      "profile": "프로필 완성하기",
+      "profileBody": "역할, 사진, 작품을 추가하세요.",
+      "space": "룸에 참여하기",
+      "spaceBody": "작가, 사운드, 프로듀서 등 다양한 룸이 있어요.",
+      "event": "이벤트에 참석하기",
+      "eventBody": "워크숍, 상영회, 모임이 있어요.",
+      "join": "무료 가입",
+      "joinBody": "커뮤니티 멤버십은 평생 무료예요.",
+      "look": "룸 둘러보기",
+      "lookBody": "멤버들이 나누는 이야기를 살펴보세요.",
+      "see": "다가오는 이벤트 보기"
+    },
+    "picture": "{{name}} 님의 사진",
+    "goHome": "홈으로 가기",
+    "editorTitle": "둘러보기 섹션",
+    "editorDescription": "섹션의 이름을 바꾸거나 숨기세요. 한 번에 최대 {{max}}개까지 표시돼요. 스튜디오 레이아웃에서는 주요 섹션의 위치가 시안대로 고정되고, 순서는 클래식 레이아웃과 맨 아래 섹션에 적용돼요.",
+    "sectionTitle": "{{n}}번째 섹션 제목",
+    "show": "{{title}} 표시",
+    "up": "{{title}} 위로 이동",
+    "down": "{{title}} 아래로 이동",
+    "cancel": "취소",
+    "save": "섹션 저장"
+  },
+  "V2": {
+    "kinds": {
+      "project": "프로젝트",
+      "event": "이벤트",
+      "space": "룸",
+      "casting": "캐스팅 공고"
+    },
+    "featuredNow": "지금 주목할 소식",
+    "earlier": "이전 주목 항목 보기",
+    "more": "주목 항목 더 보기",
+    "panelPhoto": "{{label}} 패널 사진",
+    "includes": "포함:",
+    "close": "{{label}} 닫기",
+    "browseByCategory": "카테고리로 살펴보기",
+    "viewProfile": "프로필 보기",
+    "seeking": "찾는 역할: {{roles}}",
+    "challenge": "챌린지",
+    "openProject": "프로젝트 열기",
+    "activeProjects": "진행 중인 프로젝트",
+    "moreTile_other": "+{{count}}개 더 보기",
+    "moreIn": "({{label}})"
+  },
+  "Sections": {
+    "viewAll": "모두 보기",
+    "featuredFilmmaker": "주목할 영화인",
+    "viewProfile": "프로필 보기",
+    "kindProject": "프로젝트",
+    "kindChallenge": "챌린지",
+    "viewProject": "프로젝트 보기",
+    "viewChallenge": "챌린지 보기",
+    "featuredProjects": "주목할 프로젝트",
+    "failed": "처리하지 못했어요.",
+    "openSpace": "{{name}} 열기",
+    "open": "열기",
+    "joinSpaceLabel": "{{name}} 참여",
+    "joining": "참여하는 중…",
+    "joinSpace": "룸 참여",
+    "applyLabel": "{{name}} 참여 지원하기",
+    "apply": "참여 지원하기",
+    "inviteOnly": "초대 전용",
+    "tierAndUp": "{{tier}} 이상",
+    "paidMembers": "유료 멤버",
+    "upgrade": "업그레이드",
+    "joinCollective": "Collective 가입",
+    "members": " 멤버",
+    "joinRsvp": "가입하고 참석 신청하기",
+    "onWaitlist": "대기자 명단에 있음",
+    "going": "참석해요",
+    "leaveWaitlist": "대기자 명단에서 나가기",
+    "cancelRsvp": "참석 신청 취소",
+    "closed": "신청 마감됨",
+    "waitlist": "대기자 명단",
+    "signUp": "신청하기",
+    "rsvp": "참석 신청",
+    "orRemote": "{{place}} 또는 원격",
+    "remote": "원격",
+    "rolesOpen": " • 모집 중인 배역 {{count}}개",
+    "paid": "유급",
+    "unpaid": "무급",
+    "viewDetails": "자세히 보기",
+    "workshop": "워크숍",
+    "details": "자세히",
+    "resourceLibrary": "자료실 • {{category}}",
+    "resource": "자료",
+    "openLibrary": "자료실 열기",
+    "crewCall": "스태프 모집",
+    "paidGig": "유급 단기 작업",
+    "viewJob": "일자리 보기"
+  },
+  "Page": {
+    "tabs": {
+      "all": "전체",
+      "people": "사람",
+      "projects": "프로젝트",
+      "spaces": "룸",
+      "events": "이벤트",
+      "opportunities": "기회",
+      "resources": "자료실"
+    },
+    "seekingOne": "찾는 역할: {{role}}",
+    "titles": {
+      "near": "연결해 볼 만한 사람",
+      "spaces": "활발한 룸",
+      "events": "다가오는 이벤트",
+      "calls": "캐스팅 공고",
+      "welcome": "시작하기",
+      "posts": "이번 주 인기 게시물"
+    },
+    "groups": {
+      "actors": {
+        "tagline": "배우 찾기",
+        "description": "주연부터 보조 출연, 성우, 스턴트까지 스크린, 무대, 마이크 앞에서 연기하는 사람들."
+      },
+      "above-the-line": {
+        "tagline": "연출, 제작, 각본",
+        "description": "기획 개발부터 스크린까지 영화를 이끄는 핵심 창작·리더 역할."
+      },
+      "below-the-line": {
+        "tagline": "스태프와 부서",
+        "description": "현장과 후반 작업에서 화면과 소리를 만드는 스태프와 부서."
+      }
+    },
+    "notes": {
+      "creators": "쇼러너",
+      "development": "시나리오, 스토리, 패키징",
+      "production": "조감독, 코디네이터, 제작부"
+    },
+    "browseGroup": "{{group}} 살펴보기",
+    "tiles": {
+      "spaces": {
+        "label": "룸",
+        "tagline": "커뮤니티에 참여하기",
+        "browse": "룸 살펴보기",
+        "description": "분야, 지역, 프로젝트별로 모이는 Collective 안의 커뮤니티예요. 참여해서 글을 올리고, 채팅하고, 사람들을 만나 보세요."
+      },
+      "projects": {
+        "label": "프로젝트",
+        "tagline": "둘러보고 협업하기",
+        "browse": "프로젝트 살펴보기",
+        "description": "멤버들이 만들고 있는 영화와 시리즈, 그리고 함께할 사람을 찾는 소식이에요."
+      },
+      "events": {
+        "label": "이벤트",
+        "tagline": "만나고, 배우고, 교류하기",
+        "browse": "이벤트 살펴보기",
+        "description": "온라인과 지역 곳곳에서 열리는 상영회, 워크숍, 모임이에요."
+      },
+      "casting": {
+        "label": "캐스팅 공고",
+        "tagline": "오디션과 배역",
+        "browse": "캐스팅 공고 살펴보기",
+        "description": "멤버들이 올린 유급, 무급 오디션과 배역이에요."
+      },
+      "jobs": {
+        "label": "구인 게시판",
+        "tagline": "일자리와 유급 단기 작업",
+        "browse": "구인 게시판 살펴보기",
+        "description": "멤버들의 제작 현장에서 올린 유급 단기 작업과 스태프 모집 공고예요."
+      }
+    },
+    "photoLabel": "둘러보기 헤더",
+    "title": "둘러보기",
+    "change": "섹션 변경",
+    "joinFree": "무료 가입",
+    "intro": "Collective 곳곳의 사람, 프로젝트, 기회, 새로운 소식을 찾아보세요.",
+    "show": "둘러보기에 표시",
+    "nothing": "아직 둘러볼 내용이 없어요",
+    "nothingBody": "새 멤버, 프로젝트, 이벤트가 생기면 여기에 표시돼요.",
+    "jobBoard": "구인 게시판",
+    "learning": "배움과 자료",
+    "panel": {
+      "heading": {
+        "actors": "연기하는 사람들",
+        "above-the-line": "역할",
+        "below-the-line": "부서",
+        "spaces": "인기 룸",
+        "projects": "진행 중인 프로젝트",
+        "events": "다가오는 일정",
+        "casting": "모집 중인 배역",
+        "jobs": "모집 중인 일거리"
+      },
+      "members_other": "멤버 {{count}}명",
+      "roles_other": "역할 {{count}}개",
+      "departments_other": "부서 {{count}}개",
+      "spaces_other": "룸 {{count}}개",
+      "projects_other": "프로젝트 {{count}}개",
+      "events_other": "이벤트 {{count}}개",
+      "open_other": "{{count}}건 모집 중",
+      "paid": "유급",
+      "unpaid": "무급"
+    }
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "Kinds": {
+    "Meetup": "Meetup",
+    "Workshop": "Workshop",
+    "Screening": "Screening",
+    "RoughCuts": "Rough Cuts",
+    "Panel": "Panel",
+    "Challenge": "Challenge"
+  },
+  "KindOptions": {
+    "Meetup": "Meetup",
+    "Workshop": "Workshop",
+    "Screening": "Screening",
+    "RoughCuts": "Rough Cuts (screening ng mga gawang hindi pa tapos)",
+    "Panel": "Panel o talk",
+    "Challenge": "Challenge"
+  },
+  "Statuses": {
+    "scheduled": "Tuloy",
+    "postponed": "Ipinagpaliban",
+    "cancelled": "Kinansela"
+  },
+  "EventCard": {
+    "ownerLabel": "{{title}}",
+    "labMembers": "Mga miyembro ng Lab",
+    "pending": "Naghihintay ng pag-apruba",
+    "declined": "Tinanggihan",
+    "declinedNote": "Tinanggihan: {{note}}",
+    "view": "Tingnan ang event",
+    "locked": "Para sa mga miyembro ng Indie Film Lab ang event na ito.",
+    "aboutLab": "Tungkol sa Lab",
+    "edit": "I-edit ang event",
+    "pictureToggle": "Ipakita ang larawan ng event sa ibabaw ng banner",
+    "pictureToggleHint": "Naka-on bilang default. Kapag naka-off: ipinapakita ang banner nang wala ang larawan ng event."
+  },
+  "EventsPage": {
+    "eyebrow": "Magtipon",
+    "title": "Mga Event at Workshop",
+    "preview": "Preview: mananatili sa browser na ito ang mga RSVP",
+    "create": "Gumawa ng event",
+    "intro": "Mga workshop, screening, mixer, at gabi ng Rough Cuts, online at sa iba’t ibang panig ng NY, NJ, at Philadelphia."
+  },
+  "EventPage": {
+    "missing": "Hindi available ang event na ito",
+    "missingBody": "Baka naalis na ito, o baka para ito sa mga miyembro ng isang Room na hindi ka kasali.",
+    "seeAll": "Tingnan ang lahat ng event",
+    "all": "Lahat ng event"
+  },
+  "EventFormDialog": {
+    "addPictures": "Magdagdag ng banner at larawan",
+    "created": "Nagawa na ang {{title}}. Idagdag ang banner at larawan nito ngayon, o sa ibang araw mula sa Admin na seksyon ng event.",
+    "editTitle": "I-edit ang {{title}}",
+    "submitTitle": "Magsumite ng event",
+    "editDescription": "Palitan ang mga detalye, petsa, Room, o status nito. Mapupunta sa Audit log ang bawat pagbabago.",
+    "submitDescription": "Susuriin ito ng team bago ito lumabas sa Mga event. Susunod mong idaragdag ang banner at larawan nito.",
+    "createDescription": "Lalabas ito sa Mga event, at sa Room nito kung pipili ka ng isa. Susunod mong idaragdag ang banner at larawan nito.",
+    "title": "Pamagat",
+    "kind": "Uri",
+    "starts": "Magsisimula",
+    "ends": "Magtatapos (opsyonal, para sa mga event na tumatagal nang ilang araw)",
+    "where": "Saan",
+    "wherePlaceholder": "Brooklyn, NY, o Online (Zoom)",
+    "online": "Online ito gaganapin",
+    "space": "Room (opsyonal)",
+    "wholeCollective": "Ang buong Collective",
+    "status": "Status",
+    "summary": "Buod",
+    "summaryPlaceholder": "Isa o dalawang linya para sa listahan ng mga event",
+    "details": "Mga detalye (opsyonal)",
+    "save": "I-save ang mga pagbabago",
+    "submit": "Isumite para sa pagsusuri",
+    "createEvent": "Gawin ang event"
+  },
+  "EventPictures": {
+    "legend": "Banner at larawan",
+    "uploadBanner": "Mag-upload ng banner",
+    "uploadImage": "Mag-upload ng larawan",
+    "note": "Nase-save ang bawat larawan pagkapili mo, at mapupunta ito sa Audit log."
+  },
+  "CinematicEvent": {
+    "about": "Tungkol sa akin",
+    "edit": "I-edit",
+    "editAbout": "I-edit ang Tungkol dito ng {{title}}",
+    "inDays_one": "sa loob ng {{count}} araw",
+    "inDays_other": "sa loob ng {{count}} araw",
+    "tomorrow": "Bukas",
+    "today": "Ngayong araw",
+    "tonight": "Ngayong gabi",
+    "now": "Nangyayari ngayon",
+    "imGoing": "Dadalo ako",
+    "rsvp": "Mag-RSVP para sa {{title}}",
+    "ended": "Tapos na ang event na ito.",
+    "cancelled": "Kinansela ang event na ito.",
+    "addToCalendar": "Idagdag sa kalendaryo",
+    "ics": ".ics",
+    "google": "Google",
+    "whosGoing": "Sino ang mga dadalo",
+    "beFirst": "Wala pa sa ngayon. Ikaw na ang maunang magsabing dadalo ka.",
+    "more": "pa",
+    "where": "Saan",
+    "online": "Online",
+    "directions": "Kumuha ng direksyon",
+    "srNewTab": " (magbubukas sa bagong tab)",
+    "hostedBy": "Host",
+    "profile": "Profile",
+    "details": "Mga detalye ng {{title}}",
+    "bannerTip": "Banner: para sa malinaw na larawan, mag-upload ng pahalang na litratong hindi bababa sa 2400 × 1000 px. Ilagay ang mga mukha at salita malapit sa gitna: nako-crop ang mga gilid sa phone at humahalo sa page ang ibaba.",
+    "dateToggle": "Ipakita ang kahon ng petsa sa banner",
+    "dateToggleHint": "Naka-on bilang default. Kapag naka-off: ipinapakita ng banner ang pamagat nang wala ang kahon ng petsa."
+  }
+}

@@ -18,7 +18,7 @@ import type { WriteResult } from '@/core/profile/schema';
 import { Button } from '@/design-system';
 import { useChaptersKey } from './useChaptersKey';
 
-const input = 'w-full border border-line bg-surface-2 px-3 py-2.5 text-sm normal-case tracking-normal text-text focus:border-tungsten focus:outline-none';
+const input = 'w-full border border-line bg-surface-2 px-3 py-2.5 text-sm normal-case tracking-normal text-text focus:border-tungsten focus:outline-none not-[select]:[unicode-bidi:plaintext]';
 const label = 'flex flex-col gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted';
 const summary = 'cursor-pointer text-xs font-semibold uppercase tracking-[0.14em] text-muted hover:text-text';
 

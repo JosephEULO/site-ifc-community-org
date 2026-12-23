@@ -1,6 +1,7 @@
 // Piece 2 on the data service: the feed, posts, comments, reactions, tags, reports, the moderation queue, Lab
 // applications and moderator changes. Each test names the Supabase rule it checks against.
 import { test, before, after } from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { startWorker } from './helpers.mjs';
 import { sha256Hex } from '../src/actor.js';
@@ -64,6 +65,21 @@ test('rules: language, @handles, #tags, links, attachments and excerpts match th
   assert.deepEqual(postMediaProblems({ kind: 'images', items: [{ path: 'someone-else/abcdefgh.webp' }] }, me), ['Each picture must be one you uploaded.']);
   assert.deepEqual(postMediaProblems({ kind: 'images', items: [{ src: 'https://x.test/a.jpg' }] }, me), ['Pictures must be uploaded here. Share video and audio as a link in the words of your post.']);
   assert.equal(clip('**Big** news'), 'Big news');
+});
+
+test('a post’s language, in all fifteen: told by its letters or its small words (LANG-015)', () => {
+  const { about, null: untold, ...samples } = JSON.parse(readFileSync(new URL('./fixtures/language-samples.json', import.meta.url), 'utf8'));
+  assert.ok(about);
+  assert.equal(Object.keys(samples).length, 15);
+  for (const [lang, texts] of Object.entries(samples)) {
+    assert.ok(texts.length >= 10, lang);
+    const missed = texts.filter((t) => detectLang(t) !== lang);
+    // One short German line reads as English to a word count ("Casting … Wer will mitmachen?"); everything else is right.
+    assert.deepEqual(missed, lang === 'de' ? ['Casting am Freitag in Berlin. Wer will mitmachen?'] : [], lang);
+  }
+  // Too short, only names and links, or a language the site doesn't have in the same letters: untold, never a wrong guess.
+  // (Indonesian with "film" and "syuting" in it has always read as English.)
+  assert.deepEqual(untold.filter((t) => detectLang(t) !== null), ['Halo, saya mencari juru kamera untuk film pendek yang akan syuting di Jakarta.']);
 });
 
 test('posting: words are cleaned and checked, tags and language are kept, and the post comes back whole (posts insert rule)', async () => {

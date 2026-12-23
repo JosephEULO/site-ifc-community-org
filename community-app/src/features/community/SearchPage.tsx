@@ -34,7 +34,7 @@ type FoundMember = NonNullable<SearchResults['members']>[number];
 
 /** One short line per member, the look while the search cards switch is off (and while a card's details load). */
 function MemberRow({ m, big = false }: { m: FoundMember; big?: boolean }) {
-  return <Link to={`/members/${m.handle}`} className={`${rowClass} flex items-center gap-3`}><Avatar member={m} size={big ? 'row' : 'sm'} />{m.displayName}<span className="text-xs text-muted">@{m.handle}</span></Link>;
+  return <Link to={`/members/${m.handle}`} className={`${rowClass} flex items-center gap-3`}><Avatar member={m} size={big ? 'row' : 'sm'} />{m.displayName}<span dir="ltr" className="text-xs text-muted">@{m.handle}</span></Link>;
 }
 
 /**

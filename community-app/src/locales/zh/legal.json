@@ -1,0 +1,31 @@
+{
+  "names": {
+    "terms": "服务条款",
+    "privacy": "隐私政策",
+    "deletion": "账号停用与删除"
+  },
+  "Footer": {
+    "label": "政策"
+  },
+  "LegalPage": {
+    "eyebrow": "Indie Film Collective 政策",
+    "draftNote": "尚未发布。在你前往“管理后台 › 模块”开启“法律政策”之前，只有你能看到这个页面。",
+    "draftTextNote": "供法律审核的工作草稿。此文本并非定稿，发布前必须经律师审核。",
+    "notYetTitle": "这个页面尚未开放",
+    "notYetBody": "Collective 的政策很快会在这里发布。",
+    "backHome": "返回首页",
+    "deleteAside": "删除你的账号",
+    "deleteCta": "在“设置”中删除你的账号",
+    "deleteSignedOut": "要删除账号，请登录并打开“设置”中的“你的数据”。",
+    "signIn": "登录",
+    "otherPolicies": "其他政策"
+  },
+  "Consent": {
+    "label": "我同意<terms>服务条款</terms>，并已阅读<privacy>隐私政策</privacy>。",
+    "newTab": "（政策会在新标签页中打开）",
+    "required": "请先勾选方框接受服务条款，然后再继续。"
+  },
+  "Settings": {
+    "policyHint": "删除账号会移除什么、保留什么"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "RoleLine": {
+    "roles": "भूमिकाएँ:",
+    "everyoneInSpace": "इस रूम के वे सभी सदस्य जिनकी भूमिका {{role}} है",
+    "everyoneInCollective": "Collective में हर {{role}}"
+  },
+  "AiBadge": {
+    "title": "यह AI अकाउंट है, कोई इंसान नहीं",
+    "tag": "AI",
+    "account": "अकाउंट"
+  },
+  "LiveBadge": {
+    "live": "लाइव",
+    "liveNowTitle": "अभी लाइव: {{title}}",
+    "note": "अभी लाइव",
+    "noteTitle": "अभी लाइव: {{title}}"
+  },
+  "DateTile": {
+    "live": "{{date}}, अभी लाइव",
+    "liveTitle": "{{date}}, अभी लाइव: {{title}}"
+  }
+}

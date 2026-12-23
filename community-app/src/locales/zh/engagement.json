@@ -1,0 +1,133 @@
+{
+  "Panel": {
+    "title": "签到码",
+    "window": "签到开放时间：{{opens}} 至 {{closes}}",
+    "none": "为这个活动创建二维码。成员用 IFC 成员名片应用或手机相机扫描即可签到。",
+    "make": "创建签到码",
+    "qrLabel": "{{event}} 的签到二维码",
+    "how": "在入口处展示或打印这个二维码。成员扫描一次即可签到；它只在签到开放期间有效。",
+    "copy": "复制链接",
+    "copied": "已复制",
+    "print": "打印",
+    "rotate": "新签到码",
+    "rotateYes": "是，创建新的签到码",
+    "keep": "保留这个",
+    "rotateWarning": "你已打印或分享的签到码会立即失效。已签到的成员不受影响。",
+    "rotatedAt": "签到码上次更改：{{when}}",
+    "checkedIn_other": "{{count}} 人已签到",
+    "nobodyYet": "还没有人签到。",
+    "shares_other": "在此活动中分享了 {{count}} 张名片"
+  },
+  "Source": {
+    "card_app": "名片应用",
+    "site": "手机相机"
+  },
+  "Print": {
+    "eyebrow": "签到",
+    "how": "用 IFC 成员名片应用或手机相机扫描，登录后即可签到。"
+  },
+  "Page": {
+    "eyebrow": "活动签到",
+    "offTitle": "活动签到尚未开启",
+    "offBody": "请让活动主办人用其他方式为你签到。",
+    "home": "返回首页",
+    "signInTitle": "登录后即可签到",
+    "signInBody": "登录或加入后，你会直接回到这里签到。",
+    "signIn": "登录",
+    "join": "免费加入",
+    "badTitle": "这个签到码无法使用",
+    "badBody": "它可能已被更换。请向主办人索取当前的签到码。",
+    "events": "查看活动",
+    "checkIn": "签到",
+    "checkingIn": "正在签到…",
+    "checkedIn": "你已签到（{{when}}）",
+    "toEvent": "前往活动",
+    "myActivity": "我的活动参与记录",
+    "privacy": "可在“设置”的“你的活动参与记录”中查看保存了哪些内容。",
+    "timeOnly": "我们只保存你签到的时间，绝不保存你的位置。"
+  },
+  "Activity": {
+    "totals": {
+      "checkIns": "签到",
+      "shared": "分享的名片",
+      "met": "认识的人",
+      "joined": "之后加入"
+    },
+    "checkInsTitle": "签到",
+    "noCheckIns": "还没有签到记录。",
+    "metTitle": "你认识的人",
+    "noneMet": "还没有分享过名片。在活动中用 IFC 成员名片应用分享你的名片吧。",
+    "fromForm": "来自名片表单",
+    "nameOnly": "仅有名字",
+    "youShared": "你已分享",
+    "theyShared": "对方已分享",
+    "both": "互相分享",
+    "received_other": "其他成员分享了 {{count}} 次名片。",
+    "admin": {
+      "metTitle": "该成员认识的人",
+      "youShared": "已分享给对方",
+      "theyShared": "已分享给该成员",
+      "both": "互相分享",
+      "received_other": "其他成员分享了 {{count}} 次名片。"
+    },
+    "markMember": "成员",
+    "markJoined": "收到名片后加入",
+    "legendMember": "已经是成员",
+    "legendJoined": "收到名片后加入"
+  },
+  "Mine": {
+    "title": "你的活动参与记录",
+    "description": "你签到过的活动、你向谁分享过联系名片，以及你认识的人。有人填写你的名片表单时，你会看到其名字、邮箱和角色。只有你、活动主办人（仅限你的签到）和超级管理员能看到。绝不保存任何位置信息。",
+    "showCard": "向其他成员显示我的参与度卡片",
+    "showCardHint": "只在你的个人资料上显示数字：参加的活动、分享和收到的名片、认识的人，以及你首次和最近一次签到的时间。绝不显示你认识了谁或对方的详细信息。",
+    "failed": "无法加载你的活动参与记录。"
+  },
+  "Admin": {
+    "superAdminOnly": "仅限超级管理员",
+    "offTitle": "参与度追踪已关闭",
+    "offBody": "在“管理后台 › 模块”（聚会）中开启，即可开始活动签到。",
+    "failed": "无法加载参与度。",
+    "intro": "线下活动的签到，以及通过 IFC 成员名片应用分享的联系名片。",
+    "period": "时间段",
+    "days_other": "{{count}} 天",
+    "totals": {
+      "checkIns": "签到",
+      "membersCheckedIn": "签到的成员",
+      "events": "活动",
+      "cardShares": "分享的名片",
+      "membersSharing": "分享过名片的成员",
+      "peopleMet": "认识的人",
+      "formContacts": "表单联系人",
+      "joined": "分享后加入"
+    },
+    "byMonth": "按月",
+    "month": "月份",
+    "byEvent": "按活动",
+    "byMember": "按成员",
+    "nothingYet": "这个时间段还没有内容。",
+    "eventCounts": "{{checkIns}} 次签到 · {{shares}} 次分享",
+    "memberCounts": "签到 {{checkIns}} · 分享 {{shares}} · 认识 {{met}} · 加入 {{joined}}",
+    "whoCame": "参加的人",
+    "details": "详情",
+    "hide": "隐藏",
+    "privacy": "不保存任何位置信息。非成员填写名片表单时，其名字、邮箱和角色会保留给分享名片的成员和你。金色星标表示名片给了一位成员；绿色对勾表示此人收到名片后加入。成员只能看到自己选择的成员的星标，绝不会看到某个邮箱属于哪位成员，或谁加入了。"
+  },
+  "Card": {
+    "title": "参与度卡片",
+    "subtitleOwn": "你在 Collective 活动中的线下参与情况。",
+    "subtitleOther": "在 Collective 活动中的线下参与情况。",
+    "checkIns_other": "参加的活动",
+    "cardsShared_other": "分享的名片",
+    "peopleMet_other": "认识的人",
+    "cardsReceived_other": "收到的名片",
+    "since": "首次签到于 {{date}}",
+    "last": "最近签到于 {{date}}",
+    "privateOwn": "只有你能看到。如果想让其他成员看到这些数字，请在这里开启：",
+    "settingsLink": "设置",
+    "sharedOwn": "其他成员能看到这些数字，但绝不会看到你去过哪里或认识了谁。",
+    "adminView": "已对其他成员隐藏。你是超级管理员，因此可以看到。",
+    "seeActivity": "查看你的参与记录",
+    "empty": "还没有签到记录。在入口处扫描活动的二维码即可签到。",
+    "joinedAdmin_other": "{{count}} 人收到该成员的名片后加入"
+  }
+}

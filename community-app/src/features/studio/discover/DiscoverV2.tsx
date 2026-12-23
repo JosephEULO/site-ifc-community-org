@@ -10,7 +10,7 @@ import { Link } from 'react-router';
 import type { NearbyMember } from '@/core/community';
 import { rankedRoleLabels } from '@/core/taxonomy';
 import type { CommunityEvent, Member, MockStill, ProjectPreview } from '@/core/types';
-import { DateTile, FILM_ICON_HOVER, FilmIcon, Icon, type FilmArt } from '@/design-system';
+import { DateTile, FILM_ICON_HOVER, FilmIcon, Icon, type FilmArt, inlineSign, scrolledFromStart } from '@/design-system';
 import { DateChip, PhotoImg, photoOr, Pill, SectionTitle, smallOutline, StudioCard, StudioPhotoEdit, toneFor, useStudioPhoto, whenLabel, type StudioPhoto } from '../kit';
 import { poolPhoto, type StudioPhotoId } from '../photos';
 import { MemberPhoto, MiniIcon } from './bits';
@@ -48,7 +48,7 @@ function FeaturedCard({ item }: { item: FeaturedItem }) {
     <li className="relative isolate flex min-h-40 w-[16.5rem] shrink-0 snap-start flex-col justify-end overflow-hidden rounded-lg border border-line sm:w-[18.5rem]">
       <div className="absolute inset-0 -z-10"><PhotoImg photo={photo} /></div>
       <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/70 to-transparent" />
-      {item.kind === 'event' && item.iso && <span className="absolute left-4 top-4 rtl:left-auto rtl:right-4"><DateTile iso={item.iso} size="md" eventId={item.id} /></span>}
+      {item.kind === 'event' && item.iso && <span className="absolute start-4 top-4"><DateTile iso={item.iso} size="md" eventId={item.id} /></span>}
       <div className="flex items-end gap-3 p-4">
         <div className="min-w-0 flex-1">
           <p className="studio-eyebrow text-[11px]">{t(`V2.kinds.${item.kind}`)}</p>
@@ -69,26 +69,26 @@ export function FeaturedNow({ items, className }: { items: FeaturedItem[]; class
   useEffect(() => {
     const el = list.current;
     if (!el) return;
-    const measure = () => setEdges({ start: el.scrollLeft <= 4, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 });
+    const measure = () => setEdges({ start: scrolledFromStart(el) <= 4, end: scrolledFromStart(el) + el.clientWidth >= el.scrollWidth - 4 });
     measure();
     el.addEventListener('scroll', measure, { passive: true });
     window.addEventListener('resize', measure);
     return () => { el.removeEventListener('scroll', measure); window.removeEventListener('resize', measure); };
   }, [items.length]);
   const { t } = useT('studioDiscover');
-  const move = (dir: 1 | -1) => list.current?.scrollBy({ left: dir * Math.max(240, list.current.clientWidth * 0.8), behavior: 'smooth' });
+  const move = (dir: 1 | -1) => list.current?.scrollBy({ left: dir * inlineSign() * Math.max(240, list.current.clientWidth * 0.8), behavior: 'smooth' });
   const arrow = 'absolute top-1/2 z-10 grid size-9 -translate-y-1/2 place-items-center rounded-full border transition disabled:pointer-events-none disabled:opacity-0';
   return (
     <StudioCard aria-labelledby="discover-featured-now" className={clsx('flex flex-col gap-4 p-5', className)}>
       <SectionTitle id="discover-featured-now">{t('V2.featuredNow')}</SectionTitle>
       <div className="relative">
-        <button type="button" aria-label={t('V2.earlier')} disabled={edges.start} onClick={() => move(-1)} className={clsx(arrow, '-left-2 border-line bg-ink text-text hover:border-tungsten')}>
+        <button type="button" aria-label={t('V2.earlier')} disabled={edges.start} onClick={() => move(-1)} className={clsx(arrow, '-start-2 border-line bg-ink text-text hover:border-tungsten')}>
           <MiniIcon name="chevronLeft" className="size-4" />
         </button>
         <ul ref={list} className="no-scrollbar flex snap-x gap-4 overflow-x-auto scroll-smooth">
           {items.map((i) => <FeaturedCard key={`${i.kind}-${i.id}`} item={i} />)}
         </ul>
-        <button type="button" aria-label={t('V2.more')} disabled={edges.end} onClick={() => move(1)} className={clsx(arrow, '-right-2 border-tungsten bg-tungsten text-ink hover:brightness-110')}>
+        <button type="button" aria-label={t('V2.more')} disabled={edges.end} onClick={() => move(1)} className={clsx(arrow, '-end-2 border-tungsten bg-tungsten text-ink hover:brightness-110')}>
           <MiniIcon name="chevronRight" className="size-4" />
         </button>
       </div>

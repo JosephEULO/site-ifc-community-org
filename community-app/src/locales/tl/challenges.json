@@ -1,0 +1,183 @@
+{
+  "Kinds": {
+    "fallback": "Challenge",
+    "weekly": {
+      "label": "Linggo-linggo",
+      "plural": "Lingguhan",
+      "blurb": "Mabilis na prompt, pelikula sa loob ng isang linggo."
+    },
+    "monthly": {
+      "label": "Buwanan",
+      "plural": "Buwanan",
+      "blurb": "Isang buwan para gumawa ng short."
+    },
+    "festival": {
+      "label": "Festival",
+      "plural": "Mga festival",
+      "blurb": "Mas malaking Challenge na nagtatapos sa isang festival screening."
+    },
+    "script_to_screen": {
+      "label": "Script to Screen",
+      "plural": "Script to Screen",
+      "blurb": "Taunan at para sa iskrip lang. Ipo-produce ang mananalong iskrip."
+    }
+  },
+  "Phase": {
+    "upcoming": "Mga paparating",
+    "open": "Bukas para sa mga entry",
+    "judging": "Pinipili ang mga panalo",
+    "results": "Inanunsiyo na ang mga panalo"
+  },
+  "ChallengesGate": {
+    "unavailableTitle": "Hindi available ang page na ito",
+    "backHome": "Bumalik sa Home",
+    "unavailableBody": "Baka nailipat na ito, o baka hindi ito bukas sa ngayon.",
+    "offNote": "Naka-off ang mga Challenge. Ikaw lang ang nakakakita ng mga ito habang sine-set up mo; walang makikita ang mga miyembro hanggang i-on mo ang module.",
+    "adminModules": "Admin, Mga Module"
+  },
+  "ChallengesPage": {
+    "tabs": {
+      "current": "Bukas ngayon",
+      "upcoming": "Paparating",
+      "past": "Mga nakaraan"
+    },
+    "eyebrow": "Gumawa",
+    "title": "Mga Challenge",
+    "sample": "Mga sample na Challenge",
+    "create": "Gumawa ng Challenge",
+    "intro": "Mga lingguhan at buwanang prompt, mga festival Challenge, at ang taunan naming Script to Screen. Gumawa ng isang bagay, isali ito, at panoorin ito sa malaking screen.",
+    "when": "Kailan",
+    "kind": "Uri ng Challenge",
+    "emptyCurrent": "Walang bukas na Challenge sa ngayon",
+    "emptyUpcoming": "Wala pang paparating",
+    "emptyPast": "Wala pang nakaraang Challenge",
+    "emptyStaff": "Gumawa ng isa at mapupunta sa Mga event ang kickoff at screening nito.",
+    "emptyMember": "Silipin ulit ito sa mga susunod na araw, o tumingin sa ibang tab."
+  },
+  "ChallengeCard": {
+    "kicksOff": "Kickoff sa {{date}}",
+    "deadline": "Deadline {{date}}",
+    "closed": "Nagsara noong {{date}}",
+    "entries_one": "{{count}} entry",
+    "entries_other": "{{count}} entry",
+    "youEntered": "Kasali ka"
+  },
+  "ChallengeFormDialog": {
+    "editTitle": "I-edit ang {{title}}",
+    "description": "Kapag na-publish ito, mapupunta sa Mga event ang kickoff at ang screening, at susunod ang mga iyon sa kahit anong babaguhin mo rito.",
+    "title": "Pamagat",
+    "kind": "Uri",
+    "kindOption": "{{label}}: {{blurb}}",
+    "summary": "Buod (lumalabas sa card)",
+    "briefWriters": "Ang brief para sa mga manunulat",
+    "brief": "Ang brief (ang prompt)",
+    "rules": "Mga patakaran (simulan ang linya sa “- ” para sa listahan)",
+    "prize": "Premyo (opsyonal)",
+    "prizePlaceholder": "Ipo-produce ng Collective ang mananalong iskrip.",
+    "kickoffPlace": "Lugar ng kickoff",
+    "writingStarts": "Simula ng pagsusulat",
+    "productionStarts": "Simula ng produksyon",
+    "writingEnds": "Katapusan ng pagsusulat",
+    "productionEnds": "Katapusan ng produksyon",
+    "announceAtEvent": "Ianunsiyo ang panalo sa isang event",
+    "holdScreening": "Magdaos ng screening",
+    "winnerAnnouncement": "Pag-aanunsiyo ng panalo",
+    "announcementPlace": "Lugar ng pag-aanunsiyo",
+    "screeningPlace": "Lugar ng screening",
+    "published": "Naka-publish: makikita ito ng mga miyembro at bisita, at lalabas sa Mga event ang mga event nito",
+    "save": "I-save ang Challenge",
+    "createButton": "Gawin ang Challenge",
+    "room": "Room",
+    "wholeCommunity": "Ang buong komunidad"
+  },
+  "ChallengePage": {
+    "all": "Lahat ng Challenge",
+    "yearly": "Taunan",
+    "notPublished": "Hindi naka-publish",
+    "prize": "Premyo:",
+    "brief": "Ang brief",
+    "rules": "Mga patakaran"
+  },
+  "Calendar": {
+    "heading": "Kalendaryo",
+    "kickoff": "Kickoff",
+    "writingPeriod": "Panahon ng pagsusulat",
+    "productionPeriod": "Panahon ng produksyon",
+    "range": "{{from}} hanggang {{to}}",
+    "deadline": "Deadline ng pagsusumite",
+    "winnerAnnounced": "Iaanunsiyo ang panalo",
+    "screening": "Screening",
+    "seeInEvents": "Tingnan ito sa Mga event"
+  },
+  "EntryBox": {
+    "membersEnter": "Nagsasali ang mga miyembro mula sa kickoff hanggang sa deadline.",
+    "signIn": "Mag-sign in para sumali",
+    "opensAt": "Magbubukas ang mga entry sa kickoff, {{when}}.",
+    "youEntered": "Isinali mo ang “{{title}}”.",
+    "passed": "Lumipas na ang deadline, kaya hindi na ito mababago."
+  },
+  "EntryForm": {
+    "yourEntry": "Ang entry mo",
+    "enter": "Sumali sa Challenge na ito",
+    "changeIt": "Puwede mo itong baguhin o bawiin hanggang sa deadline, {{when}}.",
+    "changeEntry": "Puwede mong baguhin o bawiin ang entry mo hanggang sa deadline, {{when}}.",
+    "scriptTitle": "Pamagat ng iskrip",
+    "filmTitle": "Pamagat ng pelikula",
+    "logline": "Logline (opsyonal)",
+    "script": "Iskrip (PDF, hanggang 10 MB)",
+    "uploaded": "Na-upload: {{name}}. Pumili ng file para palitan ito.",
+    "filmLink": "Link sa pelikula mo",
+    "credits": "Mga credit (opsyonal)",
+    "rightsScript": "Ako ang sumulat ng iskrip na ito at akin ito para isali.",
+    "rightsFilm": "Ginawa ko ang pelikulang ito para sa Challenge na ito, akin ito para isali, at pumayag ang lahat ng nasa pelikula na mapasama rito.",
+    "scriptPrivacy": "Ikaw at ang team lang ang makakabukas ng iskrip mo. Makikita ng ibang miyembro ang pamagat at logline nito pagkatapos ng deadline.",
+    "saved": "Na-save na ang entry.",
+    "save": "I-save ang entry",
+    "send": "Ipadala ang entry",
+    "confirmWithdraw": "Bawiin ang entry mo?",
+    "withdraw": "Bawiin"
+  },
+  "Gallery": {
+    "winners": "Mga panalo at entry",
+    "entries": "Mga entry",
+    "staffEarly": "Makikita ng mga miyembro ang mga entry pagkalipas ng deadline. Nakikita mo na ang mga ito ngayon dahil nasa team ka.",
+    "judging": "Pinipili ng team ang mga panalo.",
+    "voteMember": "Boto ng mga miyembro: piliin ang pinakanagustuhan mo. Puwede mong palitan ang boto mo hanggang i-publish ng team ang mga resulta.",
+    "voteStaff": "Bumoboto na ang mga miyembro. Ang team lang ang nakakakita ng mga bilang hanggang ma-publish ang mga resulta; makukuha ng entry na may pinakamaraming boto ang “Pinili ng mga miyembro”.",
+    "emptyTitle": "Wala pang entry",
+    "emptyClosed": "Walang sumali rito.",
+    "emptyOpen": "Lalabas dito ang mga entry habang dumarating ang mga ito.",
+    "signIn": "Mag-sign in para makita ang mga entry."
+  },
+  "EntryCard": {
+    "aMember": "Isang miyembro",
+    "previewScript": "Sa preview, hindi iniimbak ang iskrip. Sa live na site, binubuksan nito ang PDF.",
+    "membersChoice": "Pinili ng mga miyembro",
+    "hidden": "Itinago ng team.",
+    "hiddenReason": "Itinago ng team: {{reason}}",
+    "watch": "Manood",
+    "openScript": "Buksan ang iskrip",
+    "scriptPrivate": "Iskrip: ang sumulat at ang team lang ang makakabukas nito",
+    "votes_one": "{{count}} boto ng mga miyembro",
+    "votes_other": "{{count}} boto ng mga miyembro",
+    "yourVote": "Ang boto mo",
+    "vote": "Bumoto",
+    "forTitle": "para sa {{title}}",
+    "takeBack": "Pindutin ulit para bawiin ito.",
+    "award": "Award",
+    "awardPlaceholder": "Panalo",
+    "place": "Puwesto",
+    "saveAward": "I-save ang award",
+    "whyHide": "Bakit ito itatago? Makikita ito ng sumali.",
+    "showAgain": "Ipakita ulit",
+    "hide": "Itago"
+  },
+  "StaffBar": {
+    "edit": "I-edit ang Challenge",
+    "takeDown": "Alisin ang mga resulta",
+    "publish": "I-publish ang mga resulta",
+    "confirmRemove": "Alisin ang “{{title}}” kasama ang mga entry at event nito?",
+    "awardsHint": "Magbigay ng mga award sa mga entry sa ibaba, saka i-publish ang mga resulta. Hanggang sa panahong iyon, ang team lang ang nakakakita ng mga award.",
+    "takeDownHint": "Kapag inalis ang mga resulta, muling magbubukas ang botohan ng mga miyembro hanggang mag-publish ka ulit."
+  }
+}

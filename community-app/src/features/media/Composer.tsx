@@ -23,7 +23,7 @@ const STAGES = ['Development', 'Pre-production', 'Production', 'Post-production'
 const placeholder = (alt: string): MockStill => ({ from: '#4a3a1c', to: '#0b0b0d', alt });
 /** How tall the post box starts (it grows with the words). Was 7rem; Joey asked for it taller, Nov 27. */
 const COMPOSER_MIN_HEIGHT = '13rem';
-const fieldClass = 'w-full border border-line bg-[var(--color-input)] px-3 py-2.5 text-sm placeholder:text-muted focus:border-tungsten focus:outline-none';
+const fieldClass = 'w-full border border-line bg-[var(--color-input)] px-3 py-2.5 text-sm placeholder:text-muted focus:border-tungsten focus:outline-none not-[select]:[unicode-bidi:plaintext]';
 
 /** `room`: the Room the box was opened from, so it's in the picker even when the list of Rooms you can post in doesn't have it. */
 export function ComposerDialog({ open, onOpenChange, defaultAudience, room }: { open: boolean; onOpenChange: (open: boolean) => void; defaultAudience?: string; room?: ComposerRoom }) {

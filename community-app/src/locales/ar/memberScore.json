@@ -32,7 +32,11 @@
     "check_ins": "سجّل وصولك إلى فعالية حضورية بمسح رمز QR عند الباب."
   },
   "nudgeLead": "لرفع {{name}} الخاص بك:",
+  "nudgeGain_zero": "لا نقاط إضافية.",
   "nudgeGain_one": "حتى نقطة إضافية واحدة.",
+  "nudgeGain_two": "حتى نقطتين إضافيتين.",
+  "nudgeGain_few": "حتى {{count}} نقاط إضافية.",
+  "nudgeGain_many": "حتى {{count}} نقطة إضافية.",
   "nudgeGain_other": "حتى {{count}} نقطة إضافية.",
   "levels": {
     "start": "البداية",

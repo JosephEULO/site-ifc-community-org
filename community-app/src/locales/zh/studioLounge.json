@@ -1,0 +1,77 @@
+{
+  "Page": {
+    "more": {
+      "about": "关于",
+      "members": "成员",
+      "events": "活动",
+      "invites": "邀请",
+      "admin": "管理后台",
+      "label": "更多"
+    },
+    "intro": "Indie Film Collective 的心脏。分享想法、获取反馈、寻找合作伙伴，让交流不断延续。",
+    "title": "Lounge",
+    "chat": "Lounge 聊天",
+    "members_other": "{{n}} 位成员",
+    "photoLabel": "Lounge 页面页眉",
+    "nothing": "这里还没有内容",
+    "nothingBody": "在“讨论”标签页中发起此类别的讨论。",
+    "unavailable": "无法查看这个房间",
+    "browse": "浏览房间",
+    "unavailableBody": "它可能是私密的，也可能不存在。私密房间只对其成员可见。",
+    "tabs": {
+      "activity": "动向",
+      "discussions": "讨论",
+      "questions": "提问"
+    },
+    "membersOnly": "仅限成员",
+    "joinSpace": "加入这个房间即可阅读和分享帖子。",
+    "joinCollective": "免费加入 Collective，看看成员在这里分享什么。",
+    "sections": "Lounge 版块",
+    "moreSections": "更多 Lounge 版块",
+    "paused": "动向已暂停",
+    "pausedBody": "这个房间的发帖功能暂时关闭。没有删除任何内容。",
+    "quiet": "这里暂时很安静",
+    "quietBody": "来开启第一场对话吧。",
+    "noQuestions": "还没有提问",
+    "noQuestionsBody": "来提一个吧：在发帖框中选择“提问”。"
+  },
+  "Composer": {
+    "prompt": "与 Collective 开启一场对话…",
+    "media": "添加照片或视频",
+    "post": "发布"
+  },
+  "Side": {
+    "online": "当前在线（{{n}}）",
+    "onlineList": "当前在线的成员",
+    "isOnline": "{{name}}，在线",
+    "andMore": "还有 {{count}} 人",
+    "highlights": "社区精彩内容",
+    "project": "项目：{{title}}",
+    "seeking": "寻找{{roles}}",
+    "lab": "Indie Film Lab：{{title}}",
+    "upcoming": "近期活动",
+    "upcomingList": "即将举行的活动",
+    "labTitle": "INDIE FILM LAB",
+    "labTag": "学习。创作。协作。",
+    "enterLab": "进入 Lab",
+    "labPhoto": "Lounge 中的 Indie Film Lab 卡片",
+    "aside": "Collective 各处动向"
+  },
+  "More": {
+    "aboutTitle": "关于 Lounge",
+    "whoCanJoin": "谁可以加入",
+    "moderators": "版主",
+    "rules": "房间规则",
+    "rule1": "给出诚实、具体、友善的反馈。",
+    "rule2": "只分享你已获得许可的素材、肖像和联系方式。",
+    "rule3": "为你的合作伙伴署名。",
+    "private": "成员名单不公开",
+    "privateBody": "只有这个房间的成员能看到还有谁在这里。",
+    "showingRole": "显示这里所有的<strong>{{role}}</strong>（{{count}}）",
+    "showEveryone": "显示所有人",
+    "noMembers": "还没有可显示的成员。",
+    "noEvents": "没有安排活动",
+    "noEventsBody": "Lounge 的活动会显示在这里。",
+    "owner": "{{name}} 的"
+  }
+}

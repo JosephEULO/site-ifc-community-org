@@ -1,0 +1,113 @@
+{
+  "PageLoading": {
+    "label": "पेज लोड हो रहा है"
+  },
+  "Wordmark": {
+    "home": "Indie Film Collective होम"
+  },
+  "Nav": {
+    "soon": "जल्द",
+    "ideas": "फ़ीचर सुझाएँ",
+    "feedback": "फ़ीडबैक"
+  },
+  "DemoBanner": {
+    "title": "डेमो मोड",
+    "body": "नकली डेटा और टेस्ट अकाउंट वाला प्रोटोटाइप। इसमें असली बैकएंड, अपलोड या साइन-इन नहीं है।"
+  },
+  "AppShell": {
+    "skip": "सीधे कॉन्टेंट पर जाएँ",
+    "siteNavigation": "साइट नेविगेशन",
+    "main": "मुख्य",
+    "tagline": "फ़ेज़ 1 का प्रोटोटाइप। एक ऐसी जगह जहाँ स्वतंत्र कहानीकार अपनापन पाते हैं, साथ काम करते हैं, सीखते हैं और साझा करते हैं।",
+    "signIn": "साइन इन करें",
+    "joinFree": "मुफ़्त में जुड़ें",
+    "myProfile": "मेरी प्रोफ़ाइल",
+    "search": "समुदाय में खोजें",
+    "mainTabs": "मुख्य टैब",
+    "more": "और",
+    "moreDescription": "समुदाय के बाकी सेक्शन",
+    "moreSections": "और सेक्शन",
+    "footer": "साइट फ़ुटर",
+    "legalStatus": "निगमित गैर-लाभकारी संस्था · फ़ेडरल 501(c)(3) मान्यता अभी लंबित है"
+  },
+  "AccountSwitcher": {
+    "viewingAs": "इस रूप में देख रहे हैं",
+    "switch": "डेमो अकाउंट बदलें",
+    "demoAccounts": "डेमो अकाउंट (असली साइन-इन नहीं)",
+    "profileSetup": "प्रोफ़ाइल सेटअप",
+    "signInScreens": "साइन-इन स्क्रीन",
+    "signInScreensHint": "लाइव साइट पर साइन-इन कैसा दिखता है"
+  },
+  "ViewAs": {
+    "menuLabel": "इस रूप में देखें",
+    "visitor": "विज़िटर (साइन इन किए बिना)",
+    "choose": "व्यू चुनें",
+    "stop": "{{level}} के रूप में देखना बंद करें",
+    "banner": "{{level}} के रूप में देख रहे हैं",
+    "bannerHint": "सिर्फ़ देखने के लिए: बदलाव बंद हैं।",
+    "exit": "बाहर निकलें",
+    "exitLabel": "“इस रूप में देखें” से बाहर निकलें",
+    "region": "इस रूप में देखें",
+    "rolesLabel": "भूमिकाएँ",
+    "role_moderator": "मॉडरेटर",
+    "role_sponsor": "स्पॉन्सर",
+    "role_space_admin": "स्पेस एडमिन"
+  },
+  "Maintenance": {
+    "banner": "जल्द लौटेंगे",
+    "bannerHint": "मेंटेनेंस के लिए Collective कुछ देर सिर्फ़ पढ़ने के लिए खुला है। आप घूमकर देख सकते हैं; बदलाव फ़िलहाल रुके हुए हैं।",
+    "region": "मेंटेनेंस"
+  },
+  "BuildInfo": {
+    "title": "बिल्ड की जानकारी। कॉपी करने के लिए टैप करें।",
+    "build": "बिल्ड:",
+    "copied": "बिल्ड की जानकारी कॉपी हो गई",
+    "env": {
+      "preview": "प्रीव्यू",
+      "staging": "स्टेजिंग",
+      "live": "लाइव",
+      "development": "डेवलपमेंट",
+      "test": "टेस्ट"
+    }
+  },
+  "Modules": {
+    "feed": "होम",
+    "discover": "एक्सप्लोर",
+    "spaces": "रूम",
+    "lounge": "Lounge",
+    "lab": "Indie Film Lab",
+    "members": "सदस्य",
+    "projects": "प्रोजेक्ट",
+    "challenges": "चैलेंज",
+    "casting": "कास्टिंग कॉल",
+    "jobs": "जॉब बोर्ड",
+    "screening": "स्क्रीनिंग रूम",
+    "rough-cuts": "Rough Cuts",
+    "events": "इवेंट",
+    "talent": "एक्टर और क्रू",
+    "resources": "संसाधन",
+    "fiscal": "फ़िस्कल स्पॉन्सरशिप",
+    "perks": "सदस्यों के फ़ायदे",
+    "connections": "कनेक्शन",
+    "messages": "संदेश",
+    "moderation": "मॉडरेशन",
+    "support": "सपोर्ट इनबॉक्स",
+    "search": "खोजें",
+    "saved": "सेव किए गए",
+    "help": "मदद",
+    "report-bug": "बग की रिपोर्ट करें",
+    "admin": "एडमिन",
+    "chapters": "चैप्टर",
+    "crews": "इंडी क्रू"
+  },
+  "ModulesShort": {
+    "lab": "Lab"
+  },
+  "NavGroups": {
+    "community": "समुदाय",
+    "create": "बनाएँ और काम पाएँ",
+    "learn": "आगे बढ़ें",
+    "staff": "स्टाफ़",
+    "more": "और"
+  }
+}

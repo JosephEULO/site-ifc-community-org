@@ -1,0 +1,353 @@
+{
+  "roles": {
+    "actor": "배우",
+    "voice-actor": "성우",
+    "stunt-performer": "스턴트 배우",
+    "dancer": "댄서",
+    "movement-artist": "무브먼트 아티스트",
+    "host": "진행자·프레젠터",
+    "background": "보조 출연자",
+    "screenwriter": "시나리오 작가",
+    "writer": "작가",
+    "composer": "작곡가",
+    "musician": "뮤지션",
+    "photographer": "사진작가",
+    "illustrator": "일러스트레이터·스토리보드 작가",
+    "animator": "애니메이터",
+    "production-designer": "프로덕션 디자이너",
+    "art-director": "아트 디렉터",
+    "set-decorator": "세트 데코레이터",
+    "props": "소품",
+    "costume-designer": "의상 디자이너",
+    "wardrobe": "의상팀",
+    "makeup-artist": "헤어·메이크업",
+    "sfx-makeup": "특수 분장",
+    "director": "감독",
+    "assistant-director": "조감독",
+    "casting-director": "캐스팅 디렉터",
+    "script-supervisor": "스크립터",
+    "producer": "프로듀서",
+    "executive-producer": "총괄 프로듀서",
+    "line-producer": "라인 프로듀서",
+    "location-manager": "로케이션 매니저",
+    "production-manager": "제작부장",
+    "production-coordinator": "제작 코디네이터",
+    "production-assistant": "제작부",
+    "showrunner": "크리에이터 / 쇼러너",
+    "development": "개발",
+    "story-editor": "스토리 에디터",
+    "cinematographer": "촬영감독",
+    "dop": "DoP",
+    "camera-operator": "카메라 오퍼레이터",
+    "first-ac": "촬영 퍼스트",
+    "second-ac": "촬영 세컨드",
+    "dit": "DIT",
+    "drone-operator": "드론 촬영",
+    "steadicam-operator": "스테디캠 오퍼레이터",
+    "bts-photographer": "현장 스틸·메이킹 작가",
+    "gaffer": "조명감독(개퍼)",
+    "best-boy": "베스트 보이",
+    "key-grip": "키 그립",
+    "grip": "그립",
+    "production-sound-mixer": "동시녹음 기사",
+    "boom-operator": "붐 오퍼레이터",
+    "sound": "사운드 디자이너",
+    "re-recording-mixer": "믹싱 엔지니어",
+    "editor": "편집자",
+    "assistant-editor": "편집 조수",
+    "colorist": "컬러리스트",
+    "vfx-artist": "VFX 아티스트",
+    "motion-graphics": "모션 그래픽",
+    "film-fan": "영화 팬",
+    "festival-goer": "영화제 관객",
+    "critic": "평론가·리뷰어",
+    "podcaster": "팟캐스터",
+    "film-club-host": "영화 모임 운영자",
+    "sponsor": "스폰서",
+    "brand-partner": "브랜드 파트너",
+    "investor": "투자자",
+    "donor": "기부자·후원자",
+    "venue-owner": "공연장·촬영 장소 소유자",
+    "volunteer": "자원봉사자",
+    "agent-manager": "에이전트·매니저",
+    "distributor": "배급사",
+    "festival-programmer": "영화제 프로그래머",
+    "publicist": "홍보 담당자",
+    "sales-agent": "세일즈 에이전트",
+    "student": "학생",
+    "film-teacher": "영화 교사·교육자",
+    "mentor": "멘토",
+    "aspiring-filmmaker": "예비 영화인"
+  },
+  "showAs": {
+    "actor": {
+      "actress": "여배우"
+    }
+  },
+  "categories": {
+    "actor": {
+      "label": "배우",
+      "description": "스크린, 무대, 마이크 앞에서 연기하는 사람들."
+    },
+    "artist": {
+      "label": "아티스트",
+      "description": "작가, 작곡가, 디자이너, 비주얼 아티스트."
+    },
+    "filmmaker": {
+      "label": "영화인",
+      "description": "감독, 프로듀서, 제작 스태프."
+    },
+    "film-lover": {
+      "label": "영화 애호가",
+      "description": "팬, 영화제 관객, 평론가, 팟캐스터, 영화 모임 운영자."
+    },
+    "sponsor": {
+      "label": "스폰서",
+      "description": "독립영화를 지원하는 스폰서, 브랜드 파트너, 투자자."
+    },
+    "supporter": {
+      "label": "서포터",
+      "description": "기부자, 후원자, 공연장·촬영 장소 소유자, 자원봉사자."
+    },
+    "industry": {
+      "label": "업계",
+      "description": "에이전트, 매니저, 캐스팅, 배급, 영화제, 홍보, 세일즈."
+    },
+    "learning": {
+      "label": "배움",
+      "description": "학생, 교사, 멘토, 예비 영화인."
+    }
+  },
+  "departments": {
+    "directing": "연출",
+    "producing": "제작",
+    "writing": "각본",
+    "camera": "촬영",
+    "lighting-grip": "조명·그립",
+    "sound": "사운드",
+    "post": "후반 작업",
+    "art": "미술팀",
+    "hair-makeup": "헤어·메이크업",
+    "wardrobe": "의상"
+  },
+  "sections": {
+    "headshots": {
+      "label": "헤드샷",
+      "description": "사진작가 크레딧이 있는 최근 헤드샷.",
+      "fields": {
+        "media": "이미지",
+        "caption": "사진작가 또는 캡션"
+      }
+    },
+    "acting-reel": {
+      "label": "연기 릴",
+      "description": "YouTube나 Vimeo의 릴을 나란히 보여 줘요.",
+      "fields": {
+        "video": "영상 링크",
+        "title": "제목",
+        "length": "길이"
+      }
+    },
+    "acting-credits": {
+      "label": "출연 크레딧",
+      "description": "작품, 배역, 감독, 연도.",
+      "fields": {
+        "title": "제목",
+        "role": "등장인물 또는 배역",
+        "year": "연도",
+        "note": "감독, 영화제 또는 링크"
+      },
+      "placeholders": {
+        "title": "작품 제목"
+      }
+    },
+    "special-skills": {
+      "label": "특기",
+      "description": "억양·사투리, 언어, 액션, 악기.",
+      "fields": {
+        "item": "특기"
+      }
+    },
+    "filmography": {
+      "label": "필모그래피",
+      "description": "제목, 연도, 역할, 영화제.",
+      "fields": {
+        "title": "제목",
+        "role": "작품에서 맡은 역할",
+        "year": "연도",
+        "note": "감독, 영화제 또는 링크"
+      },
+      "placeholders": {
+        "title": "작품 제목"
+      }
+    },
+    "production-credits": {
+      "label": "제작 크레딧",
+      "description": "제목, 부서, 직책, 연도.",
+      "fields": {
+        "title": "제목",
+        "role": "직책",
+        "year": "연도",
+        "note": "감독, 영화제 또는 링크"
+      },
+      "placeholders": {
+        "title": "작품 제목"
+      }
+    },
+    "demo-reel": {
+      "label": "데모 릴",
+      "description": "YouTube나 Vimeo의 분야별 릴을 나란히 보여 줘요.",
+      "fields": {
+        "video": "영상 링크",
+        "title": "제목",
+        "length": "길이"
+      }
+    },
+    "writing-samples": {
+      "label": "글 샘플",
+      "description": "제목, 로그라인, 형식, 페이지 수.",
+      "fields": {
+        "title": "제목",
+        "format": "형식",
+        "detail": "로그라인",
+        "meta": "페이지 수"
+      },
+      "placeholders": {
+        "meta": "12페이지"
+      }
+    },
+    "audio-samples": {
+      "label": "오디오 샘플",
+      "description": "음악, 목소리 샘플 또는 믹스.",
+      "fields": {
+        "title": "제목",
+        "format": "종류",
+        "detail": "메모",
+        "meta": "길이"
+      }
+    },
+    "gallery": {
+      "label": "갤러리",
+      "description": "캡션이 있는 이미지.",
+      "fields": {
+        "media": "이미지",
+        "caption": "캡션"
+      }
+    },
+    "equipment": {
+      "label": "장비",
+      "description": "갖고 있거나 현장에 가져오는 장비.",
+      "fields": {
+        "item": "항목"
+      }
+    }
+  },
+  "options": {
+    "feature": "장편",
+    "short": "단편",
+    "pilot": "파일럿",
+    "play": "희곡",
+    "other": "기타",
+    "score": "영화 음악",
+    "song": "노래",
+    "voiceSample": "목소리 샘플",
+    "mix": "믹스",
+    "soundDesign": "사운드 디자인"
+  },
+  "groups": {
+    "actors": {
+      "label": "배우",
+      "tagline": "배우 찾기",
+      "description": "주연부터 보조 출연, 성우, 스턴트까지 스크린, 무대, 마이크 앞에서 연기하는 사람들.",
+      "parts": {
+        "actors": {
+          "label": "배우"
+        },
+        "voice": {
+          "label": "목소리"
+        },
+        "stunts": {
+          "label": "스턴트"
+        },
+        "background": {
+          "label": "보조 출연"
+        },
+        "movement": {
+          "label": "댄스·무브먼트"
+        },
+        "hosts": {
+          "label": "진행자"
+        }
+      }
+    },
+    "above-the-line": {
+      "label": "어보브 더 라인",
+      "tagline": "연출, 제작, 각본",
+      "description": "기획 개발부터 스크린까지 영화를 이끄는 핵심 창작·리더 역할.",
+      "parts": {
+        "directors": {
+          "label": "감독"
+        },
+        "producers": {
+          "label": "프로듀서"
+        },
+        "writers": {
+          "label": "작가"
+        },
+        "creators": {
+          "label": "크리에이터",
+          "note": "쇼러너"
+        },
+        "executive-producers": {
+          "label": "총괄 프로듀서"
+        },
+        "development": {
+          "label": "개발",
+          "note": "시나리오, 스토리, 패키징"
+        }
+      }
+    },
+    "below-the-line": {
+      "label": "빌로 더 라인",
+      "tagline": "스태프와 부서",
+      "description": "현장과 후반 작업에서 화면과 소리를 만드는 스태프와 부서.",
+      "parts": {
+        "camera": {
+          "label": "촬영"
+        },
+        "lighting-grip": {
+          "label": "조명·그립"
+        },
+        "sound": {
+          "label": "사운드"
+        },
+        "art": {
+          "label": "미술팀"
+        },
+        "hair-makeup": {
+          "label": "헤어·메이크업"
+        },
+        "wardrobe": {
+          "label": "의상"
+        },
+        "post": {
+          "label": "후반 작업"
+        },
+        "production": {
+          "label": "제작",
+          "note": "조감독, 코디네이터, 제작부"
+        }
+      }
+    }
+  },
+  "errors": {
+    "choosePrimary": "주요 역할을 선택하세요.",
+    "atMost": "역할은 최대 {{max}}개까지 선택하세요.",
+    "inOrder": "역할은 주요, 두 번째, 세 번째 순서로 채워야 해요.",
+    "once": "같은 역할은 한 번만 선택할 수 있어요.",
+    "cantShowAs": "{{role}} 역할에는 “{{label}}” 표시를 쓸 수 없어요.",
+    "unknown": "알 수 없는 역할: {{id}}",
+    "retired": "{{role}} 역할은 더 이상 새로 선택할 수 없어요.",
+    "notOffered": "{{role}} 역할은 지금 새로 선택할 수 없어요."
+  }
+}

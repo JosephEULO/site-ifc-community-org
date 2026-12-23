@@ -1,0 +1,29 @@
+{
+  "CardArranger": {
+    "saveFailed": "Chưa lưu được bố cục của bạn.",
+    "card": "thẻ",
+    "placeIn": "{{n}} trên {{total}} trong {{column}}",
+    "place": "{{n}} trên {{total}}",
+    "pickedUp": "Đã nhấc {{card}}. Dùng các phím mũi tên để di chuyển, phím Space để thả, Escape để hủy.",
+    "isNow": "{{card}} hiện ở vị trí {{place}}.",
+    "dropped": "Đã thả {{card}}, vị trí {{place}}. Đã lưu.",
+    "cancelled": "Đã hủy di chuyển {{card}}.",
+    "arrange": "Sắp xếp thẻ",
+    "help": "Kéo thẻ bằng tay nắm, hoặc dùng Di chuyển. Bố cục được lưu vào tài khoản của bạn.",
+    "reset": "Đặt lại bố cục",
+    "instructions": "Để di chuyển thẻ này, nhấn phím Space, dùng các phím mũi tên, rồi nhấn Space lần nữa để thả."
+  },
+  "Column": {
+    "cards": "Thẻ trong {{column}}",
+    "dropHere": "Thả thẻ vào đây"
+  },
+  "SortableCard": {
+    "handle": "Di chuyển {{card}}, vị trí {{place}}",
+    "moveUpLabel": "Di chuyển {{card}} lên",
+    "moveDownLabel": "Di chuyển {{card}} xuống",
+    "moveToLabel": "Di chuyển {{card}} sang {{column}}",
+    "up": "Lên",
+    "down": "Xuống",
+    "moveTo": "Sang {{column}}"
+  }
+}

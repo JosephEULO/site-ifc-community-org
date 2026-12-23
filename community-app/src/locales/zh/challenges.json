@@ -1,0 +1,181 @@
+{
+  "Kinds": {
+    "fallback": "挑战",
+    "weekly": {
+      "label": "每周",
+      "plural": "每周",
+      "blurb": "一个简短的命题，一周拍出一部影片。"
+    },
+    "monthly": {
+      "label": "每月",
+      "plural": "每月",
+      "blurb": "用一个月完成一部短片。"
+    },
+    "festival": {
+      "label": "电影节",
+      "plural": "电影节",
+      "blurb": "规模更大的挑战，最后以电影节放映收尾。"
+    },
+    "script_to_screen": {
+      "label": "从剧本到银幕",
+      "plural": "从剧本到银幕",
+      "blurb": "每年一次，只收剧本。获胜剧本将投入制作。"
+    }
+  },
+  "Phase": {
+    "upcoming": "近期活动",
+    "open": "接受参赛",
+    "judging": "评审中",
+    "results": "获胜者已公布"
+  },
+  "ChallengesGate": {
+    "unavailableTitle": "无法查看此页面",
+    "backHome": "返回首页",
+    "unavailableBody": "它可能已被移动，或目前没有开放。",
+    "offNote": "挑战已关闭。在你设置期间，只有你能看到；在你开启该模块之前，成员什么都看不到。",
+    "adminModules": "管理后台 › 模块"
+  },
+  "ChallengesPage": {
+    "tabs": {
+      "current": "正在进行",
+      "upcoming": "即将开始",
+      "past": "往期"
+    },
+    "eyebrow": "创作",
+    "title": "挑战",
+    "sample": "示例挑战",
+    "create": "创建挑战",
+    "intro": "每周和每月的命题、电影节挑战，以及每年一次的“从剧本到银幕”。创作作品，报名参赛，在大银幕上看到它。",
+    "when": "时间",
+    "kind": "挑战类型",
+    "emptyCurrent": "目前没有正在进行的挑战",
+    "emptyUpcoming": "还没有即将开始的挑战",
+    "emptyPast": "还没有往期挑战",
+    "emptyStaff": "创建一项挑战，它的启动和放映就会显示在“活动”中。",
+    "emptyMember": "请稍后再来看看，或查看其他标签页。"
+  },
+  "ChallengeCard": {
+    "kicksOff": "{{date}} 启动",
+    "deadline": "截止日期：{{date}}",
+    "closed": "已于 {{date}} 截止",
+    "entries_other": "{{count}} 件参赛作品",
+    "youEntered": "你已参赛"
+  },
+  "ChallengeFormDialog": {
+    "editTitle": "编辑 {{title}}",
+    "description": "发布后，启动和放映会显示在“活动”中，并随你在这里的更改同步更新。",
+    "title": "标题",
+    "kind": "类型",
+    "kindOption": "{{label}}：{{blurb}}",
+    "summary": "摘要（显示在卡片上）",
+    "briefWriters": "给编剧的命题说明",
+    "brief": "命题说明",
+    "rules": "规则（行首输入“- ”即可生成列表）",
+    "prize": "奖品（可选）",
+    "prizePlaceholder": "获胜剧本将由 Collective 投入制作。",
+    "kickoffPlace": "启动地点",
+    "writingStarts": "写作开始",
+    "productionStarts": "制作开始",
+    "writingEnds": "写作结束",
+    "productionEnds": "制作结束",
+    "announceAtEvent": "在活动中公布获胜者",
+    "holdScreening": "举办放映",
+    "winnerAnnouncement": "公布获胜者",
+    "announcementPlace": "公布地点",
+    "screeningPlace": "放映地点",
+    "published": "已发布：成员和访客都能看到，其活动会显示在“活动”中",
+    "save": "保存挑战",
+    "createButton": "创建挑战",
+    "room": "房间",
+    "wholeCommunity": "整个社区"
+  },
+  "ChallengePage": {
+    "all": "所有挑战",
+    "yearly": "每年",
+    "notPublished": "未发布",
+    "prize": "奖品：",
+    "brief": "命题说明",
+    "rules": "规则"
+  },
+  "Calendar": {
+    "heading": "日历",
+    "kickoff": "启动",
+    "writingPeriod": "写作期",
+    "productionPeriod": "制作期",
+    "range": "{{from}} 至 {{to}}",
+    "deadline": "提交截止时间",
+    "winnerAnnounced": "公布获胜者",
+    "screening": "放映",
+    "seeInEvents": "在“活动”中查看"
+  },
+  "EntryBox": {
+    "membersEnter": "成员可在启动后、截止时间前参赛。",
+    "signIn": "登录后即可参赛",
+    "opensAt": "启动后开始接受参赛：{{when}}。",
+    "youEntered": "你已用“{{title}}”参赛。",
+    "passed": "截止时间已过，现在无法更改。"
+  },
+  "EntryForm": {
+    "yourEntry": "你的参赛作品",
+    "enter": "参加这项挑战",
+    "changeIt": "截止时间（{{when}}）之前，你可以更改或撤回。",
+    "changeEntry": "截止时间（{{when}}）之前，你可以更改或撤回参赛作品。",
+    "scriptTitle": "剧本标题",
+    "filmTitle": "片名",
+    "logline": "一句话梗概（可选）",
+    "script": "剧本（PDF，不超过 10 MB）",
+    "uploaded": "已上传：{{name}}。选择文件即可替换。",
+    "filmLink": "你的影片链接",
+    "credits": "署名（可选）",
+    "rightsScript": "这部剧本由我撰写，我有权用它参赛。",
+    "rightsFilm": "这部影片是我为这项挑战制作的，我有权用它参赛，影片中的每个人都同意出镜。",
+    "scriptPrivacy": "只有你和团队可以打开你的剧本。截止时间过后，其他成员可以看到剧本的标题和一句话梗概。",
+    "saved": "已保存参赛作品。",
+    "save": "保存参赛作品",
+    "send": "提交参赛作品",
+    "confirmWithdraw": "撤回你的参赛作品？",
+    "withdraw": "撤回"
+  },
+  "Gallery": {
+    "winners": "获胜者和参赛作品",
+    "entries": "参赛作品",
+    "staffEarly": "截止时间过后，成员才能看到参赛作品。你是团队成员，所以现在就能看到。",
+    "judging": "团队正在评选获胜者。",
+    "voteMember": "成员投票：选出你最喜欢的一部。在团队公布结果之前，你可以更改投票。",
+    "voteStaff": "成员正在投票。结果公布之前，只有团队能看到票数；得票最多的参赛作品将获得“成员之选”。",
+    "emptyTitle": "还没有参赛作品",
+    "emptyClosed": "这项挑战没有人参赛。",
+    "emptyOpen": "收到的参赛作品会显示在这里。",
+    "signIn": "登录后即可查看参赛作品。"
+  },
+  "EntryCard": {
+    "aMember": "一位成员",
+    "previewScript": "预览版中不会存储剧本。在正式网站上，这里会打开 PDF。",
+    "membersChoice": "成员之选",
+    "hidden": "已被团队隐藏。",
+    "hiddenReason": "已被团队隐藏：{{reason}}",
+    "watch": "观看",
+    "openScript": "打开剧本",
+    "scriptPrivate": "剧本：只有编剧和团队可以打开",
+    "votes_other": "{{count}} 张成员票",
+    "yourVote": "你的投票",
+    "vote": "投票",
+    "forTitle": "（{{title}}）",
+    "takeBack": "再按一次即可收回。",
+    "award": "奖项",
+    "awardPlaceholder": "获胜者",
+    "place": "名次",
+    "saveAward": "保存奖项",
+    "whyHide": "为什么隐藏？参赛者会看到这条说明。",
+    "showAgain": "重新显示",
+    "hide": "隐藏"
+  },
+  "StaffBar": {
+    "edit": "编辑挑战",
+    "takeDown": "撤下结果",
+    "publish": "公布结果",
+    "confirmRemove": "移除“{{title}}”及其参赛作品和活动？",
+    "awardsHint": "请在下方为参赛作品颁奖，然后公布结果。在此之前，只有团队能看到奖项。",
+    "takeDownHint": "撤下结果后，成员投票会重新开放，直到你再次公布。"
+  }
+}

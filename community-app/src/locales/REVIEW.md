@@ -349,3 +349,51 @@ Strings I was unsure of. One line each: namespace.key, English, my translation(s
 ## SA-001 View as roles (drafts, Dec 22, 2026)
 
 - app.ViewAs.rolesLabel / role_moderator / role_sponsor / role_space_admin: "Roles", "Moderator", "Sponsor", "Space Admin". Drafts, not reviewed by a native speaker. es "Funciones"? kept "Roles"; "Admin. del Espacio" is abbreviated to fit the menu; fr "Sponsor" (common in French) rather than "Commanditaire"; pt "Admin do Espaço".
+
+## The eleven newer languages (LANG-015, Dec 23, 2026)
+
+Translated by Claude, not by a native speaker, and switched off until a Super Admin turns them on. Each needs a native speaker's read-through first. Its strings to check are in its own file:
+
+### Arabic (العربية): needs a native speaker
+
+See `review/lang-ar.md`.
+
+### German (Deutsch): needs a native speaker
+
+See `review/lang-de.md`.
+
+### Hindi (हिन्दी): needs a native speaker
+
+See `review/lang-hi.md`.
+
+### Italian (Italiano): needs a native speaker
+
+See `review/lang-it.md`.
+
+### Japanese (日本語): needs a native speaker
+
+See `review/lang-ja.md`.
+
+### Korean (한국어): needs a native speaker
+
+See `review/lang-ko.md`.
+
+### Russian (Русский): needs a native speaker
+
+See `review/lang-ru.md`.
+
+### Thai (ไทย): needs a native speaker
+
+See `review/lang-th.md`.
+
+### Tagalog (Tagalog): needs a native speaker
+
+See `review/lang-tl.md`.
+
+### Vietnamese (Tiếng Việt): needs a native speaker
+
+See `review/lang-vi.md`.
+
+### Chinese (Simplified) (简体中文): needs a native speaker
+
+See `review/lang-zh.md`.

@@ -13,7 +13,7 @@ import { useSiteHeroes, useSiteImages } from '../media/useSiteImages';
 import { HeroBanner } from '../hero/HeroBanner';
 import { AdminSection, PageAdminPanel } from '../admin/PageAdminPanel';
 import { eventDate } from '@/core/format';
-import { ButtonLink, Card, DateTile, Icon, Reveal, Skeleton, Still } from '@/design-system';
+import { ButtonLink, Card, DateTile, Icon, Reveal, Skeleton, Still, TextArrow } from '@/design-system';
 import { RoomAvatar } from '@/features/spaces/RoomAvatar';
 import { SharePrompt } from '../media/SharePrompt';
 import { PostCard } from './PostCard';
@@ -96,7 +96,7 @@ function UpcomingEvents() {
     <Card as="section" className="p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-display text-3xl">{t('UpcomingEvents.title')}</h2>
-        <Link to="/events" className="label-caps text-[10px] text-tungsten hover:underline">{t('UpcomingEvents.all')} →</Link>
+        <Link to="/events" className="label-caps text-[10px] text-tungsten hover:underline">{t('UpcomingEvents.all')} <TextArrow /></Link>
       </div>
       <ul className="flex flex-col gap-4">
         {(data ?? []).slice(0, 3).map((e) => {
@@ -131,7 +131,7 @@ function YourSpaces() {
     <Card as="section" className="p-5">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-display text-2xl">{t('YourSpaces.title')}</h2>
-        <Link to="/spaces" className="label-caps text-[10px] text-tungsten hover:underline">{t('YourSpaces.browse')} →</Link>
+        <Link to="/spaces" className="label-caps text-[10px] text-tungsten hover:underline">{t('YourSpaces.browse')} <TextArrow /></Link>
       </div>
       {mine.length === 0 ? (
         <p className="text-sm text-muted">{t('YourSpaces.none')}</p>
@@ -163,7 +163,7 @@ function LabTeaser() {
         <p className="label-caps text-tungsten">Indie Film Lab</p>
         <p className="mt-2 font-display text-2xl leading-tight"><Trans t={t} i18nKey="LabTeaser.body" components={{ em: <em className="text-tungsten" /> }} /></p>
         <Link to="/lab" className="label-caps mt-4 inline-flex items-center gap-1 text-tungsten hover:underline">
-          {t('LabTeaser.enter')} <Icon name="arrow" className="size-4 rtl:-scale-x-100" />
+          {t('LabTeaser.enter')} <Icon name="arrow" className="size-4" />
         </Link>
       </div>
     </Card>

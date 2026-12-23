@@ -59,7 +59,7 @@ function SessionCard({ session: s }: { session: LiveSession }) {
       <div className="relative aspect-video overflow-hidden" style={host ? { background: `linear-gradient(140deg, ${host.avatar.from}, ${host.avatar.to})` } : undefined}>
         <span aria-hidden className="absolute inset-0 grid place-items-center font-display text-3xl font-semibold text-white drop-shadow">{initials}</span>
         {host?.avatar.src && <UploadedPicture still={host.avatar} />}
-        <span className="absolute left-2 top-2">
+        <span className="absolute start-2 top-2">
           {isLive
             ? <span aria-hidden className="live-badge" style={{ position: 'static', transform: 'none', fontSize: '12px' }}><span className="live-badge-dot" />{t('ui:LiveBadge.live')}</span>
             : <span className="rounded-md bg-ink/80 px-2 py-0.5 text-xs font-semibold text-text">{t('SpaceLive.replayTag')}</span>}

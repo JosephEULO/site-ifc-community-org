@@ -1,0 +1,10 @@
+{
+  "module": {
+    "label": "Vorlagenmodul",
+    "description": "Was dieses Modul macht, für den Super Admin."
+  },
+  "screen": {
+    "title": "Vorlagenmodul",
+    "intro": "Ersetze diese Seite durch die eigene Seite des Moduls."
+  }
+}

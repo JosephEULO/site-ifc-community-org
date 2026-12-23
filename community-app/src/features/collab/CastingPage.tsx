@@ -7,7 +7,7 @@ import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { canModerate, isSuperAdmin } from '@/core/permissions';
 import type { MockStill } from '@/core/types';
-import { Button, ButtonLink, Card, EmptyState, MockBadge, PageHeader, Pill, Skeleton } from '@/design-system';
+import { Button, ButtonLink, Card, EmptyState, MockBadge, PageHeader, Pill, Skeleton, TextArrow } from '@/design-system';
 import { MyAuditionsLink } from '../auditions/MyAuditions';
 import { ApplicationsPanel, ApplyDialog } from './Applications';
 import { CastingCallForm } from './CastingCallForm';
@@ -78,7 +78,7 @@ export function CastingCallPage() {
   const closed = call.status === 'closed' || Boolean(call.applyBy && call.applyBy < new Date().toISOString().slice(0, 10));
   return (
     <div>
-      <Link to="/casting" className="text-sm text-muted hover:text-tungsten">← {t('CastingCallPage.all')}</Link>
+      <Link to="/casting" className="text-sm text-muted hover:text-tungsten"><TextArrow to="back" /> {t('CastingCallPage.all')}</Link>
       <Card className="mt-3 overflow-hidden">
         <Poster still={listingStill(call.id, t('CastingCallCard.posterAlt', { role: call.roleName }), project?.still)} icon="casting" className="h-48" />
         <div className="p-6">

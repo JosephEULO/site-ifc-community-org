@@ -1,0 +1,74 @@
+{
+  "Kinds": {
+    "local_business": {
+      "label": "Lokales Geschäft",
+      "plural": "Lokale Geschäfte"
+    },
+    "gear": {
+      "label": "Equipment",
+      "plural": "Equipment"
+    },
+    "screening": {
+      "label": "Screening",
+      "plural": "Screenings"
+    },
+    "software": {
+      "label": "Software",
+      "plural": "Software"
+    },
+    "other": {
+      "label": "Sonstiges",
+      "plural": "Sonstiges"
+    }
+  },
+  "PerksGate": {
+    "signIn": "Melde dich an, um die Vorteile für Mitglieder zu sehen",
+    "signInButton": "Anmelden",
+    "signInBody": "Mitglieder bekommen Rabatte in lokalen Geschäften und beim Equipment-Verleih sowie Plätze bei Screenings nur für Mitglieder.",
+    "unavailable": "Diese Seite ist nicht verfügbar",
+    "home": "Zurück zur Startseite",
+    "unavailableBody": "Sie ist vielleicht umgezogen oder gerade nicht offen.",
+    "off": "Die Vorteile für Mitglieder sind ausgeschaltet. Nur du siehst sie, während du sie einrichtest; Mitglieder sehen nichts, bis du das Modul einschaltest.",
+    "adminModules": "Admin, Module"
+  },
+  "PerksPage": {
+    "eyebrow": "Für Mitglieder",
+    "title": "Vorteile für Mitglieder",
+    "sample": "Beispielvorteile",
+    "add": "Vorteil hinzufügen",
+    "intro": "Rabatte in lokalen Geschäften und beim Equipment-Verleih sowie Plätze bei Screenings nur für Mitglieder. Codes sind nur für Mitglieder, teile sie also bitte nicht außerhalb des Collective.",
+    "kindFilter": "Art des Vorteils",
+    "empty": "Noch keine Vorteile",
+    "emptyStaff": "Füg den ersten Vorteil für Mitglieder hinzu.",
+    "emptyMember": "Das Team stellt Vorteile hier ein. Schau bald wieder vorbei."
+  },
+  "PerkCard": {
+    "copyFailed": "Kopieren hat nicht geklappt. Markiere den Code und kopiere ihn selbst.",
+    "expired": "Abgelaufen am {{date}}",
+    "until": "Bis {{date}}",
+    "hidden": "Für Mitglieder ausgeblendet",
+    "noLongerSeen": "Mitglieder sehen ihn nicht mehr",
+    "code": "Code {{code}}",
+    "copy": "Code kopieren",
+    "for": "für {{title}}",
+    "get": "Vorteil nutzen",
+    "confirmRemove": "„{{title}}“ entfernen?"
+  },
+  "PerkDialog": {
+    "editTitle": "{{title}} bearbeiten",
+    "description": "Mitglieder sehen ihn unter „Vorteile für Mitglieder“. Gib einen Code, einen Link oder beides an.",
+    "title": "Titel",
+    "titlePlaceholder": "15 % Rabatt auf Wochenendmieten",
+    "partner": "Geschäft oder Partner",
+    "kind": "Art",
+    "how": "So funktioniert es",
+    "code": "Code",
+    "link": "Link",
+    "where": "Wo (optional)",
+    "wherePlaceholder": "Brooklyn, NY",
+    "lastDay": "Letzter Tag (optional)",
+    "show": "Mitgliedern zeigen",
+    "save": "Vorteil speichern",
+    "addPerk": "Vorteil hinzufügen"
+  }
+}

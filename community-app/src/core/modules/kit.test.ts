@@ -2,15 +2,16 @@
  * The module kit (KIT-001): the generated files are current, the checker refuses what it must, the scaffolder makes a
  * module that passes, and kit modules join the switches, the catalog, the groups and the languages like any other.
  */
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { generatedFiles } from '../../../scripts/modules/generate.mjs';
 import { checkModules } from '../../../scripts/modules/check.mjs';
 import { importProblems, importProblemsIn } from '../../../scripts/modules/check-imports.mjs';
-import { manifestProblems, readManifests, ruleOf, tablesTouched } from '../../../scripts/modules/manifest.mjs';
+import { COMPLETE_LANGS, LANGS as SITE_LANGS, manifestProblems, readManifests, ruleOf, tablesTouched } from '../../../scripts/modules/manifest.mjs';
 import { newModule } from '../../../scripts/modules/new-module.mjs';
+import { checkWords } from '../../../scripts/check-i18n.mjs';
 import { COMMUNITY_MODULES, MODULES_OFF_BY_DEFAULT, adminStore } from '../api/adminStore';
 import { buildModuleCatalog, catalogModuleSource } from './catalog';
 import { DESKTOP_MENU_GROUPS, GROUP_OF_MODULE, MODULE_GROUPS } from './groups';
@@ -18,7 +19,7 @@ import { HIERARCHY } from './hierarchy';
 import { KIT_MANIFESTS } from './kit';
 import { MODULE_UI } from './moduleUi.generated';
 import { routes } from '@/app/router';
-import { i18next, loadLanguage } from '@/core/i18n';
+import { i18next, LANGUAGE_CODES, loadLanguage, STARTING_LANGUAGES } from '@/core/i18n';
 
 // Tests run from community-app (vitest's root).
 const APP = process.cwd();
@@ -114,7 +115,7 @@ describe('module kit: the manifest rules', () => {
 describe('module kit: the checker on made-up modules', () => {
   let dir: string;
   afterEach(() => rmSync(dir, { recursive: true, force: true }));
-  const LANGS = ['en', 'es', 'fr', 'pt'];
+  const LANGS = COMPLETE_LANGS;
 
   /** A temporary modules/ folder with one valid module, `alpha_one`, block 0100–0109. */
   function setUp(extra: Record<string, unknown> = {}, sql: Record<string, string> = { '0100_alpha_one.sql': 'create table if not exists alpha_one_items (id integer primary key);' }) {
@@ -196,6 +197,11 @@ describe('module kit: the checker on made-up modules', () => {
     rmSync(join(dir, 'alpha_one', 'i18n', 'pt.json'));
     expect((await check()).join('\n')).toMatch(/i18n\/pt.json needs module.label/);
   });
+
+  it('asks for the four starting languages; the kit and the app read the same list of languages (LANG-015)', () => {
+    expect(COMPLETE_LANGS).toEqual([...STARTING_LANGUAGES]);
+    expect([...SITE_LANGS].sort()).toEqual([...LANGUAGE_CODES].sort());
+  });
 });
 
 describe('module kit: imports', () => {
@@ -246,7 +252,28 @@ describe('module kit: pnpm new:module', () => {
       expect(readFileSync(join(path, 'tests', kind), 'utf8')).not.toContain('template_module');
     }
     expect(await checkModules({ dir, catalog: [{ id: 'mentorship' }], imports: false })).toEqual([]);
+    // It starts with the four complete languages; a made-up folder leaves the real list of waiting words alone.
+    expect(readdirSync(join(path, 'i18n')).sort()).toEqual(['en.json', 'es.json', 'fr.json', 'pt.json']);
     expect(() => newModule('mentorship', { dir })).toThrow(/already exists/);
     expect(() => newModule('Bad-Id', { dir })).toThrow(/isn't a module id/);
+  });
+
+  it('puts the other languages on the list of waiting words, so the languages check passes (LANG-015)', () => {
+    dir = mkdtempSync(join(tmpdir(), 'kit-words-'));
+    cpSync(resolve(APP, 'modules/_template'), join(dir, '_template'), { recursive: true });
+    // As if the template had every language: the new module must not start with the template's own words.
+    for (const l of SITE_LANGS.filter((x) => x !== 'en')) cpSync(join(dir, '_template/i18n/en.json'), join(dir, '_template/i18n', `${l}.json`));
+    const pendingFile = join(dir, 'pending.json');
+    writeFileSync(pendingFile, '{}\n');
+    newModule('mentorship', { label: 'Mentorship', group: 'learning', dir, pendingFile });
+    const later = SITE_LANGS.filter((l) => !COMPLETE_LANGS.includes(l));
+    const pending = JSON.parse(readFileSync(pendingFile, 'utf8'));
+    expect(pending).toEqual(Object.fromEntries(later.map((l) => [l, ['modules/mentorship:*']])));
+    const mine = (p: string) => p.includes('mentorship');
+    expect(checkWords({ modules: dir, pending }).problems.filter(mine)).toEqual([]);
+    expect(checkWords({ modules: dir, pending: {} }).problems.filter(mine)).toEqual(later.map((l) => `modules/mentorship/i18n/${l}.json: missing (no file)`));
+    // The words arrive: the check says the list is out of date.
+    cpSync(join(dir, 'mentorship/i18n/en.json'), join(dir, `mentorship/i18n/${later[0]}.json`));
+    expect(checkWords({ modules: dir, pending }).problems.filter(mine)).toEqual([`pending.json: ${later[0]} "modules/mentorship:*" isn't missing any more: run pnpm i18n:pending`]);
   });
 });

@@ -1,0 +1,31 @@
+{
+  "names": {
+    "terms": "Nutzungsbedingungen",
+    "privacy": "Datenschutzerklärung",
+    "deletion": "Kontodeaktivierung und -löschung"
+  },
+  "Footer": {
+    "label": "Richtlinien"
+  },
+  "LegalPage": {
+    "eyebrow": "Richtlinien des Indie Film Collective",
+    "draftNote": "Noch nicht veröffentlicht. Nur du siehst diese Seite, bis du unter Admin, Module die rechtlichen Richtlinien einschaltest.",
+    "draftTextNote": "Arbeitsentwurf zur rechtlichen Prüfung. Dieser Wortlaut ist nicht endgültig und muss vor der Veröffentlichung anwaltlich geprüft werden.",
+    "notYetTitle": "Diese Seite ist noch nicht verfügbar",
+    "notYetBody": "Die Richtlinien des Collective werden bald hier veröffentlicht.",
+    "backHome": "Zurück zur Startseite",
+    "deleteAside": "Dein Konto löschen",
+    "deleteCta": "Konto in den Einstellungen löschen",
+    "deleteSignedOut": "Um dein Konto zu löschen, melde dich an und öffne Einstellungen, Deine Daten.",
+    "signIn": "Anmelden",
+    "otherPolicies": "Weitere Richtlinien"
+  },
+  "Consent": {
+    "label": "Ich stimme den <terms>Nutzungsbedingungen</terms> zu und habe die <privacy>Datenschutzerklärung</privacy> gelesen.",
+    "newTab": "(die Richtlinien öffnen sich in einem neuen Tab)",
+    "required": "Setz das Häkchen, um den Nutzungsbedingungen zuzustimmen, bevor du weitermachst."
+  },
+  "Settings": {
+    "policyHint": "was beim Löschen deines Kontos entfernt wird und was bleibt"
+  }
+}

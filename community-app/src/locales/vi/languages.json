@@ -1,0 +1,41 @@
+{
+  "Picker": {
+    "label": "Ngôn ngữ",
+    "notSaved": "Trang đang hiển thị bằng ngôn ngữ của bạn, nhưng chưa lưu được vào tài khoản. Hãy thử lại."
+  },
+  "Settings": {
+    "title": "Ngôn ngữ",
+    "intro": "Ngôn ngữ dùng cho menu, nút, email và thông báo của trang. Bài đăng của thành viên vẫn giữ nguyên như khi được viết.",
+    "autoTitle": "Tự động dịch bài đăng",
+    "autoHelp": "Bài đăng, bình luận, tin nhắn và tiểu sử viết bằng ngôn ngữ khác sẽ được dịch sang ngôn ngữ của bạn, kèm mục “Xem bản gốc” bên dưới. Khi tắt: bạn sẽ thấy nút Dịch thay cho bản dịch."
+  },
+  "Onboarding": {
+    "title": "Chọn ngôn ngữ của bạn",
+    "intro": "Chọn ngôn ngữ bạn muốn dùng. Bạn có thể đổi bất cứ lúc nào trong Cài đặt hoặc ở cuối mọi trang.",
+    "useThis": "Dùng ngôn ngữ này",
+    "notNow": "Để sau",
+    "close": "Đóng thẻ ngôn ngữ"
+  },
+  "Bar": {
+    "translating": "Đang dịch…",
+    "translatedFrom": "Dịch từ {{language}}",
+    "original": "Bản gốc bằng {{language}}",
+    "seeOriginal": "Xem bản gốc",
+    "seeTranslation": "Xem bản dịch",
+    "translate": "Dịch"
+  },
+  "Admin": {
+    "languagesTitle": "Ngôn ngữ thành viên có thể chọn",
+    "englishAlways": "Tiếng Anh luôn có sẵn",
+    "offer": "Cung cấp {{language}}",
+    "englishNote": "Tiếng Anh luôn bật. Thành viên đã chọn ngôn ngữ mà bạn tắt sẽ thấy tiếng Anh cho đến khi họ chọn ngôn ngữ khác.",
+    "autoTitle": "Dịch nội dung thành viên viết",
+    "autoHelp": "Bài đăng, bình luận, tin nhắn, tiểu sử, cùng mô tả sự kiện và dự án được dịch sang ngôn ngữ của từng người đọc, mỗi nội dung một lần, rồi được lưu lại. Miễn phí với Cloudflare Workers AI đến khoảng 300.000 token mỗi ngày (chừng 1.500 bài đăng); vượt mức đó, bản gốc sẽ hiển thị kèm nút Dịch cho đến nửa đêm theo giờ UTC.",
+    "usage": "Hôm nay: đã dùng {{used}} trên {{cap}} token, tạo {{translations}} bản dịch. Tổng cộng đã lưu {{saved}} bản dịch.",
+    "usagePreview": "Trên trang chính thức, lượng dùng hôm nay trong hạn mức miễn phí sẽ hiển thị ở đây.",
+    "memberCap": "Việc đọc của mỗi thành viên có thể dùng tối đa {{cap}} token mỗi ngày, để không ai dùng hết hạn mức chung."
+  },
+  "Footer": {
+    "label": "Ngôn ngữ"
+  }
+}

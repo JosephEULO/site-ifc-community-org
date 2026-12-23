@@ -14,7 +14,7 @@ import { DEFAULT_THEME, THEMES, useChooseTheme, useChosenTheme, type ThemeDef, t
 function MiniScreen({ theme }: { theme: ThemeDef }) {
   return (
     <span aria-hidden className="flex h-16 w-full overflow-hidden rounded-[var(--radius-card)] border border-line" style={{ background: theme.bg }}>
-      <span className="flex w-1/4 flex-col gap-1 p-1.5" style={{ background: theme.bg, borderRight: `1px solid ${theme.line}` }}>
+      <span className="flex w-1/4 flex-col gap-1 p-1.5" style={{ background: theme.bg, borderInlineEnd: `1px solid ${theme.line}` }}>
         <span className="h-1.5 w-3/4 rounded-sm" style={{ background: theme.accent }} />
         <span className="h-1 w-full rounded-sm" style={{ background: theme.muted, opacity: 0.6 }} />
         <span className="h-1 w-2/3 rounded-sm" style={{ background: theme.muted, opacity: 0.6 }} />

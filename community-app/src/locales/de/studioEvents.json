@@ -1,0 +1,119 @@
+{
+  "Page": {
+    "dates": {
+      "week": "Nächste 7 Tage",
+      "month": "Dieser Monat",
+      "next-month": "Nächster Monat",
+      "label": "Termine"
+    },
+    "eventsOn": "Events am {{date}}",
+    "upcoming": "Kommende Events",
+    "photoLabel": "Kopfbild der Seite „Events“",
+    "eyebrow": "EVENTS",
+    "title": "Events",
+    "preview": "Vorschau: Zusagen bleiben in diesem Browser",
+    "intro": "Screenings, Treffen, Workshops, Challenges und Community-Events für unabhängige Filmschaffende.",
+    "types": "Arten von Events",
+    "search": "Events suchen",
+    "searchPlaceholder": "Events nach Titel, Ort oder Stichwort suchen…",
+    "location": "Ort",
+    "allLocations": "Alle Orte",
+    "online": "Online",
+    "allDates": "Alle Termine",
+    "layout": "Ansicht",
+    "grid": "Rasteransicht",
+    "list": "Listenansicht",
+    "viewAll": "Alle Events ansehen",
+    "matches_one": "{{count}} Event gefunden.",
+    "matches_other": "{{count}} Events gefunden.",
+    "clear": "Filter zurücksetzen",
+    "noneScheduled": "Noch sind keine Events geplant. Neue Treffen, Workshops und Screenings erscheinen hier.",
+    "noMatch": "Keine passenden Events. Versuch es mit einem anderen Tab, Ort oder Termin.",
+    "showMore": "Mehr anzeigen",
+    "past": "Vergangene Events ({{count}})",
+    "pastLabel": "Vergangene Events",
+    "aside": "Erstellen, Kalender und deine Events"
+  },
+  "Row": {
+    "staff": "Team-Aktionen für {{title}}",
+    "edit": "Event bearbeiten",
+    "admin": "Bilder, Reservierungen und Admin",
+    "cancelled": "Abgesagt",
+    "postponed": "Verschoben"
+  },
+  "Register": {
+    "register": "Platz reservieren",
+    "failed": "Das hat nicht geklappt.",
+    "waitlisted": "Alle Plätze sind vergeben, deshalb stehst du auf der Warteliste.",
+    "registered": "Dein Platz für {{title}} ist reserviert.",
+    "cancelled": "Reservierung storniert.",
+    "join": "Beitreten und Platz reservieren",
+    "onWaitlist": "Auf der Warteliste",
+    "signedUp": "Dein Platz ist reserviert",
+    "going": "Du bist dabei",
+    "leave": "Warteliste verlassen",
+    "cancel": "Abbrechen",
+    "closed": "Die Platzreservierung ist geschlossen",
+    "joinWaitlist": "Auf die Warteliste"
+  },
+  "Calendar": {
+    "label": "Eventkalender",
+    "prev": "Vorheriger Monat",
+    "next": "Nächster Monat",
+    "events_one": ", {{count}} Event",
+    "events_other": ", {{count}} Events",
+    "noEvents": ", keine Events",
+    "today": ", heute"
+  },
+  "Card": {
+    "range": "{{start}} – {{end}} {{year}}",
+    "when": "{{day}} · {{time}}",
+    "waiting": "Wartet auf Genehmigung",
+    "declined": "Abgelehnt",
+    "declinedNote": "Abgelehnt: {{note}}",
+    "unfeature": "Nicht mehr hervorheben",
+    "feature": "Hervorheben",
+    "labMembers": "Lab-Mitglieder"
+  },
+  "Featured": {
+    "eyebrow": "Event im Fokus",
+    "view": "Event ansehen"
+  },
+  "Mine": {
+    "registered": "Reserviert",
+    "attending": "Dabei",
+    "interested": "Interessiert",
+    "waitlist": "Warteliste",
+    "title": "Meine Events",
+    "empty": "Events, für die du zusagst, erscheinen hier.",
+    "more": "Mehr zu {{title}}",
+    "view": "Event ansehen",
+    "notInterested": "Nicht interessiert",
+    "cancel": "Meine Zusage zurückziehen"
+  },
+  "Categories": {
+    "title": "Event-Kategorien",
+    "notes": {
+      "meetups": "Treffen in deiner Stadt und Region",
+      "workshops": "Fähigkeiten ausbauen, praktisch üben",
+      "screenings": "Filme von Mitgliedern und aus der Community",
+      "panels": "Branchengespräche und Diskussionsrunden",
+      "challenges": "Kreative Film- und Content-Challenges",
+      "lab": "Events und Programme des Indie Film Lab"
+    }
+  },
+  "Pending": {
+    "title": "Wartet auf Genehmigung",
+    "note": "Anmerkung für den Host (optional)",
+    "approve": "Genehmigen",
+    "decline": "Ablehnen"
+  },
+  "Host": {
+    "none": "Eigene Events gibt es ab Collective+ Creator.",
+    "memberships": "Mitgliedschaften ansehen",
+    "submit": "Event einreichen",
+    "create": "Event erstellen",
+    "submitNote": "Das Team prüft eingereichte Events, bevor sie online gehen.",
+    "spaceNote": "Events in den Räumen, die du moderierst, gehen sofort online."
+  }
+}

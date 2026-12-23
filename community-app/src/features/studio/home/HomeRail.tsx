@@ -35,7 +35,7 @@ export function MembersOnline() {
           <li key={m.id}>
             <Link to={`/members/${m.handle}`} title={m.displayName} className="relative block rounded-[22%]">
               <Avatar member={m} size="row" onlineDot={false} />
-              <span className="absolute -bottom-0.5 -right-0.5 block size-3 rounded-full bg-success ring-2 ring-surface" aria-hidden />
+              <span className="absolute -bottom-0.5 -end-0.5 block size-3 rounded-full bg-success ring-2 ring-surface" aria-hidden />
               <span className="sr-only">{m.displayName}</span>
             </Link>
           </li>
@@ -65,7 +65,7 @@ function EventRow({ event }: { event: CommunityEvent }) {
           <span className="block text-xs text-text/90">{whenLabel(event.startsAt)}</span>
           {event.status === 'postponed' && <Pill tone="rose" className="mt-1">{t('Rail.postponed')}</Pill>}
         </span>
-        <Icon name="chevron" className="size-5 shrink-0 -rotate-90 text-tungsten" />
+        <Icon name="chevron" className="size-5 shrink-0 -rotate-90 text-tungsten rtl:rotate-90" />
       </Link>
     </li>
   );

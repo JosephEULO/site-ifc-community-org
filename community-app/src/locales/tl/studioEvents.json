@@ -1,0 +1,119 @@
+{
+  "Page": {
+    "dates": {
+      "week": "Susunod na 7 araw",
+      "month": "Ngayong buwan",
+      "next-month": "Sa susunod na buwan",
+      "label": "Mga petsa"
+    },
+    "eventsOn": "Mga event sa {{date}}",
+    "upcoming": "Mga Paparating na Event",
+    "photoLabel": "Header ng page na Mga event",
+    "eyebrow": "MGA EVENT",
+    "title": "Mga event",
+    "preview": "Preview: mananatili sa browser na ito ang mga RSVP",
+    "intro": "Mga screening, meetup, workshop, Challenge, at event ng komunidad para sa mga independent na filmmaker.",
+    "types": "Mga uri ng event",
+    "search": "Maghanap ng mga event",
+    "searchPlaceholder": "Maghanap ng mga event ayon sa pamagat, lokasyon, o keyword…",
+    "location": "Lokasyon",
+    "allLocations": "Lahat ng Lokasyon",
+    "online": "Online",
+    "allDates": "Lahat ng Petsa",
+    "layout": "Layout",
+    "grid": "Grid view",
+    "list": "List view",
+    "viewAll": "Tingnan ang Lahat ng Event",
+    "matches_one": "{{count}} event ang tumutugma.",
+    "matches_other": "{{count}} event ang tumutugma.",
+    "clear": "I-clear ang mga filter",
+    "noneScheduled": "Wala pang naka-schedule na event. Lalabas dito ang mga bagong meetup, workshop, at screening.",
+    "noMatch": "Walang tumutugmang event. Sumubok ng ibang tab, lugar, o petsa.",
+    "showMore": "Magpakita pa",
+    "past": "Mga nakaraang event ({{count}})",
+    "pastLabel": "Mga nakaraang event",
+    "aside": "Gumawa, kalendaryo, at mga event mo"
+  },
+  "Row": {
+    "staff": "Mga aksyon ng staff para sa {{title}}",
+    "edit": "I-edit ang event",
+    "admin": "Mga larawan, pag-sign up, at admin",
+    "cancelled": "Kinansela",
+    "postponed": "Ipinagpaliban"
+  },
+  "Register": {
+    "register": "Magparehistro",
+    "failed": "Hindi iyan gumana.",
+    "waitlisted": "Puno na ito, kaya nasa waitlist ka.",
+    "registered": "Nakarehistro ka na para sa {{title}}.",
+    "cancelled": "Kinansela ang pagpaparehistro.",
+    "join": "Sumali para magparehistro",
+    "onWaitlist": "Nasa waitlist",
+    "signedUp": "Naka-sign up ka na",
+    "going": "Dadalo ka",
+    "leave": "Umalis sa waitlist",
+    "cancel": "Kanselahin",
+    "closed": "Sarado na ang pag-sign up",
+    "joinWaitlist": "Sumali sa waitlist"
+  },
+  "Calendar": {
+    "label": "Kalendaryo ng mga event",
+    "prev": "Nakaraang buwan",
+    "next": "Susunod na buwan",
+    "events_one": ", {{count}} event",
+    "events_other": ", {{count}} event",
+    "noEvents": ", walang event",
+    "today": ", ngayong araw"
+  },
+  "Card": {
+    "range": "{{start}} – {{end}}, {{year}}",
+    "when": "{{day}} · {{time}}",
+    "waiting": "Naghihintay ng pag-apruba",
+    "declined": "Tinanggihan",
+    "declinedNote": "Tinanggihan: {{note}}",
+    "unfeature": "Huwag nang itampok",
+    "feature": "Itampok",
+    "labMembers": "Mga miyembro ng Lab"
+  },
+  "Featured": {
+    "eyebrow": "Itinatampok na Event",
+    "view": "Tingnan ang Event"
+  },
+  "Mine": {
+    "registered": "Nakarehistro",
+    "attending": "Dadalo",
+    "interested": "Interesado",
+    "waitlist": "Waitlist",
+    "title": "Mga Event Ko",
+    "empty": "Lalabas dito ang mga event na ni-RSVP mo.",
+    "more": "Higit pa para sa {{title}}",
+    "view": "Tingnan ang event",
+    "notInterested": "Hindi interesado",
+    "cancel": "Kanselahin ang RSVP ko"
+  },
+  "Categories": {
+    "title": "Mga Kategorya ng Event",
+    "notes": {
+      "meetups": "Mga lokal at panrehiyong pagtitipon",
+      "workshops": "Paghasa ng kasanayan at hands-on na pagsasanay",
+      "screenings": "Mga screening ng pelikula ng mga miyembro at komunidad",
+      "panels": "Mga usapan at roundtable tungkol sa industriya",
+      "challenges": "Mga malikhaing Challenge sa pelikula at content",
+      "lab": "Mga event at programa ng Indie Film Lab"
+    }
+  },
+  "Pending": {
+    "title": "Naghihintay ng pag-apruba",
+    "note": "Note para sa host (opsyonal)",
+    "approve": "Aprubahan",
+    "decline": "Tanggihan"
+  },
+  "Host": {
+    "none": "Kasama sa Collective+ Creator pataas ang pagho-host ng mga event.",
+    "memberships": "Tingnan ang mga membership",
+    "submit": "Magsumite ng Event",
+    "create": "Gumawa ng Event",
+    "submitNote": "Sinusuri ng team ang mga isinumiteng event bago ilabas ang mga ito.",
+    "spaceNote": "Lumalabas agad ang mga event sa mga Room kung saan ka moderator."
+  }
+}

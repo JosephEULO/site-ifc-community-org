@@ -28,7 +28,7 @@ function errorText(field: keyof LabAnswers, message: string): string {
   return translate(`lab:ApplicationForm.errors.${field}`, { defaultValue: message });
 }
 
-const inputClass = 'w-full border border-line bg-[var(--color-input)] px-3 py-3 text-sm leading-relaxed placeholder:text-muted focus:border-tungsten focus:outline-none aria-[invalid=true]:border-danger';
+const inputClass = 'w-full border border-line bg-[var(--color-input)] px-3 py-3 text-sm leading-relaxed placeholder:text-muted focus:border-tungsten focus:outline-none aria-[invalid=true]:border-danger not-[select]:[unicode-bidi:plaintext]';
 
 function Question({ q, answers, set, error, showErrors }: {
   q: LabQuestion;

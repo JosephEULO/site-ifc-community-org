@@ -1,0 +1,120 @@
+{
+  "Header": {
+    "edit": "프로필 수정",
+    "admin": "배너와 사진",
+    "more": "작업 더보기",
+    "breadcrumb": "이동 경로",
+    "members": "멤버",
+    "moderator": "모더레이터",
+    "roles": "역할:",
+    "since": "{{year}}년부터 멤버",
+    "coverPhoto": "기본 프로필 커버"
+  },
+  "Panels": {
+    "slots": {
+      "0": "주요",
+      "1": "두 번째",
+      "2": "세 번째"
+    },
+    "addPortfolio": "내 포트폴리오에 추가",
+    "tmdb": "일부 크레딧은 TMDB에서 가져왔어요.",
+    "projects": "프로젝트",
+    "browseProjects": "프로젝트 살펴보기",
+    "projectsEmpty": "시작하거나 참여한 프로젝트가 여기에 표시돼요.",
+    "edit": "수정",
+    "add": "추가",
+    "srRoles": " 역할",
+    "srSkills": " 기술",
+    "roles": "역할",
+    "skills": "기술",
+    "membersWith": "{{skill}} 기술이 있는 멤버",
+    "skillsPrompt": "스테디캠, 색보정, 무대 격투처럼 역할과 별도로 할 수 있는 일이에요. 프로필 수정에서 추가하세요.",
+    "special": "특기",
+    "equipment": "장비",
+    "recentPosts": "최근 게시물",
+    "nothing": "아직 공유한 내용이 없어요",
+    "nothingOwner": "게시물을 공유하면 여기에 표시돼요."
+  },
+  "Overview": {
+    "reel": "릴",
+    "featuredWork": "대표 작업",
+    "addReel": "YouTube나 Vimeo의 릴을 추가하면 여기에서 재생돼요.",
+    "viewAllWork": "모든 작업 보기",
+    "prevReel": "이전 릴",
+    "untitled": "제목 없는 릴",
+    "sample": "샘플 릴이에요. YouTube나 Vimeo 링크를 추가하면 여기에서 재생돼요.",
+    "nextReel": "다음 릴",
+    "reelN": "릴 {{n}}: {{title}}",
+    "closed": "마감됨",
+    "owner": "책임자",
+    "viewAllProjects": "모든 프로젝트 보기",
+    "recentProjects": "최근 프로젝트",
+    "primary": "주요",
+    "also": "그 외 역할",
+    "basedIn": "활동 지역",
+    "pronouns": "대명사",
+    "openTo": "관심 있는 일",
+    "collaborating": "협업",
+    "glance": "한눈에 보기",
+    "labelColon": "{{label}}:",
+    "noRoles": "아직 선택한 역할이 없어요.",
+    "noSkills": "아직 추가한 기술이 없어요.",
+    "links": "링크",
+    "newTab": "(새 탭에서 열림)",
+    "about": "소개",
+    "bioPrompt": "나와 내 작업을 간단히 소개해 주세요.",
+    "addBio": "소개 추가",
+    "noBio": "아직 소개가 없어요.",
+    "aside": "멤버 소개"
+  },
+  "Page": {
+    "tabs": {
+      "overview": "개요",
+      "projects": "프로젝트",
+      "work": "릴과 작업",
+      "credits": "크레딧",
+      "skills": "기술과 역할",
+      "activity": "활동",
+      "admin": "관리자"
+    },
+    "notFound": "멤버를 찾을 수 없어요",
+    "browse": "멤버 살펴보기",
+    "your": "내 프로필",
+    "theirs": "{{name}}",
+    "tabsLabel": "{{name}} 님의 프로필",
+    "noWork": "아직 공유한 릴이나 작업이 없어요.",
+    "noCredits": "아직 추가한 크레딧이 없어요.",
+    "tmdbImport": "<a>프로필 편집 화면</a>에서 TMDB의 크레딧을 가져올 수도 있어요.",
+    "coverNote": "직접 올린 배너가 없으면 프로필에 스튜디오 커버 사진이 표시돼요. 커버의 “사진 변경”에서 바꿀 수 있어요."
+  },
+  "Visitor": {
+    "title": "전체 프로필을 보려면 로그인하세요",
+    "body": "{{name}} 님은 소개, 포트폴리오, 게시물이 담긴 프로필을 Collective 멤버에게 공개하고 있어요. 멤버십은 무료예요.",
+    "signIn": "로그인",
+    "join": "Collective 무료 가입"
+  },
+  "Arrange": {
+    "open": "카드 배치",
+    "region": "카드 배치",
+    "hint": "손잡이를 잡고 카드를 드래그하거나 위로, 아래로, 열 버튼으로 옮긴 다음 저장하세요. 프로필을 보는 모든 사람에게 이 순서로 표시돼요.",
+    "auditNote": "변경 내용은 이름과 함께 감사 로그에 남아요.",
+    "reset": "기본값으로 초기화",
+    "save": "순서 저장",
+    "saveFailed": "순서를 저장하지 못했어요.",
+    "toMain": "메인 열로",
+    "toSide": "사이드 열로",
+    "nothingYet": "아직 아무것도 없어요."
+  },
+  "CardOrder": {
+    "cards": {
+      "about": "소개",
+      "work": "대표 작업",
+      "projects": "최근 프로젝트",
+      "glance": "한눈에 보기",
+      "roles": "역할과 기술",
+      "links": "링크"
+    },
+    "unreadable": "순서를 읽지 못했어요. 다시 시도해 주세요.",
+    "once": "모든 카드가 한 번씩 있어야 해요. 새로고침하고 다시 시도해 주세요."
+  }
+}

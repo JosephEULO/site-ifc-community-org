@@ -1,0 +1,44 @@
+{
+  "title": "{{name}} của bạn",
+  "private": "Chỉ bạn thấy mục này. Không ai khác xem được, và không có bảng xếp hạng nào.",
+  "meter": "{{name}} của bạn: {{score}} trên 100",
+  "breakdown": "Cách tính điểm",
+  "points": "{{points}} trên {{max}}",
+  "how": "Tính những gì bạn đã làm ở đây gần đây và mức độ hoàn thiện của hồ sơ. Mỗi phần đều có giới hạn, nên đăng bài nhiều hơn vài lần không giúp thêm điểm; câu trả lời từ các thành viên khác thì có.",
+  "groups": {
+    "profile": "Hồ sơ",
+    "posts": "Bài đăng",
+    "comments": "Bình luận",
+    "connections": "Kết nối",
+    "projects": "Dự án",
+    "challenges": "Thử thách",
+    "events": "Sự kiện",
+    "check_ins": "Check-in"
+  },
+  "tips": {
+    "photo": "Thêm ảnh đại diện.",
+    "bio": "Viết tiểu sử ngắn.",
+    "role": "Chọn vai trò của bạn.",
+    "place": "Thêm nơi bạn đang sống.",
+    "posts": "Chia sẻ một cập nhật, như một khung hình từ buổi quay hoặc một câu hỏi.",
+    "answered": "Đăng nội dung gợi mở trao đổi, như một câu hỏi cho các thành viên khác.",
+    "comments": "Trả lời bài đăng của các thành viên khác.",
+    "connections": "Kết nối với những thành viên bạn từng làm việc cùng hoặc muốn làm việc cùng.",
+    "projects_started": "Tạo một dự án và cho biết bạn đang tìm ai.",
+    "projects_joined": "Tham gia đội ngũ của một dự án.",
+    "challenge_entries": "Tham gia một Thử thách.",
+    "challenge_votes": "Bình chọn trong một Thử thách.",
+    "events": "Cho biết bạn sẽ tham gia một sự kiện.",
+    "check_ins": "Check-in tại sự kiện trực tiếp bằng cách quét mã QR ở cửa."
+  },
+  "nudgeLead": "Để tăng {{name}} của bạn:",
+  "nudgeGain_other": "Thêm tối đa {{count}} điểm.",
+  "levels": {
+    "start": "Khởi động",
+    "build": "Đang lấy đà",
+    "roll": "Đang vào guồng",
+    "spotlight": "Dưới ánh đèn sân khấu",
+    "lit": "Tỏa sáng rực rỡ"
+  },
+  "compactPrivate": "chỉ bạn thấy"
+}

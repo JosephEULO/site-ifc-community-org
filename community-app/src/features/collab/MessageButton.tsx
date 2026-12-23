@@ -143,7 +143,7 @@ export function NewMessageDialog({ onClose, onOpen }: { onClose: () => void; onO
                       <Avatar member={m} size="sm" />
                       <span className="min-w-0">
                         <span className={clsx('block truncate font-medium', closed(m) && 'opacity-70')}>{m.displayName}</span>
-                        <span className={clsx('block truncate text-xs text-muted', closed(m) && 'opacity-70')}>@{m.handle}</span>
+                        <span className={clsx('block truncate text-xs text-muted', closed(m) && 'opacity-70')}><bdi dir="ltr">@{m.handle}</bdi></span>
                         {closed(m) && <span className="block text-xs text-text">{t('NewMessage.notTakingShort')}</span>}
                       </span>
                     </button>
@@ -156,7 +156,7 @@ export function NewMessageDialog({ onClose, onOpen }: { onClose: () => void; onO
       ) : (
         <form className="mt-5 flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); if (existing) onOpen(existing); else run.run(undefined); }}>
           <div className="flex items-center gap-3">
-            <Avatar member={picked} size="sm" /><span className="min-w-0"><span className="block truncate font-medium">{picked.displayName}</span>{findOn && <span className="block truncate text-xs text-muted">@{picked.handle}</span>}</span>
+            <Avatar member={picked} size="sm" /><span className="min-w-0"><span className="block truncate font-medium">{picked.displayName}</span>{findOn && <span className="block truncate text-xs text-muted"><bdi dir="ltr">@{picked.handle}</bdi></span>}</span>
             <Button type="button" variant="ghost" className="ms-auto px-2 py-1 text-xs" onClick={() => { setPicked(null); setBody(''); setNote(''); }}>{t('NewMessage.change')}</Button>
           </div>
           {!demo && checking ? <p className="text-sm text-muted">{t('NewMessage.checking')}</p>

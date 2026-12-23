@@ -1,0 +1,59 @@
+{
+  "NotFound": {
+    "title": "Cảnh này đã bị cắt",
+    "back": "Quay lại Bảng tin",
+    "body": "Chúng tôi không tìm thấy trang bạn cần."
+  },
+  "ComingSoon": {
+    "eyebrow": "Sẽ có ở giai đoạn 2",
+    "badge": "Chưa xây dựng",
+    "body": "Trang này giữ chỗ trong phần điều hướng để có thể thử toàn bộ bố cục cộng đồng ngay bây giờ."
+  },
+  "RouteError": {
+    "title": "Trang này đã gặp lỗi",
+    "body": "Lỗi này không phải do bạn, và không có gì bị mất. Hãy thử tải lại trang, hoặc quay lại Trang chủ.",
+    "home": "Đến Trang chủ"
+  },
+  "ModuleGate": {
+    "loading": "Đang tải {{label}}",
+    "off": "{{label}} đang tắt",
+    "manage": "Quản lý mô-đun",
+    "backHome": "Quay lại Trang chủ",
+    "offAdmin": "Bạn đã tắt phần này của cộng đồng. Nội dung vẫn được giữ và sẽ trở lại khi bạn bật lên.",
+    "offMember": "Phần này của cộng đồng đang tạm nghỉ. Hãy sớm quay lại nhé.",
+    "adminsOnly": "{{label}} hiện chỉ dành cho quản trị viên",
+    "checkBack": "Hãy sớm quay lại nhé.",
+    "lookAdminsOnly": "Bạn có thể xem quanh. {{label}} hiện chỉ dành cho quản trị viên.",
+    "higherTier": "gói cao hơn",
+    "upgrade": "Nâng cấp",
+    "join": "Tham gia Collective",
+    "partOf": "{{label}} thuộc {{tier}}",
+    "unlocks": "{{tier}} ({{price}}) mở khóa mục này, cùng mọi thứ ở các gói thấp hơn.",
+    "higherUnlocks": "Gói cao hơn sẽ mở khóa mục này.",
+    "lookNeedsTier": "Bạn có thể xem quanh. Để tham gia {{label}}, bạn cần {{tier}}.",
+    "names": {
+      "members": "Danh bạ thành viên",
+      "events": "Sự kiện",
+      "projects": "Dự án",
+      "casting": "Casting",
+      "jobs": "Bảng việc làm",
+      "screening": "Phòng chiếu",
+      "rough_cuts": "Rough Cuts",
+      "talent": "Diễn viên & ê-kíp",
+      "resources": "thư viện tài nguyên",
+      "connections": "Kết nối",
+      "discovery": "Khám phá",
+      "messages": "Tin nhắn",
+      "live": "Trực tiếp",
+      "legal_policies": "Chính sách pháp lý",
+      "report_bug": "Báo lỗi",
+      "feature_suggestions": "Đề xuất tính năng",
+      "beta_builder_scorecard": "Điểm Beta Builder",
+      "guided_tour": "Tour hướng dẫn",
+      "link_hints": "Mô tả link",
+      "account_hibernation": "Chế độ ngủ đông của tài khoản",
+      "member_actions": "Thao tác với thành viên",
+      "audition_tracker": "Buổi thử vai của tôi"
+    }
+  }
+}

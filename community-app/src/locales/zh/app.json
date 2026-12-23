@@ -1,0 +1,113 @@
+{
+  "PageLoading": {
+    "label": "正在加载页面"
+  },
+  "Wordmark": {
+    "home": "Indie Film Collective 首页"
+  },
+  "Nav": {
+    "soon": "即将推出",
+    "ideas": "建议新功能",
+    "feedback": "反馈"
+  },
+  "DemoBanner": {
+    "title": "演示模式",
+    "body": "原型版本，使用模拟数据和测试账号。没有真实的后端、上传或登录。"
+  },
+  "AppShell": {
+    "skip": "跳到正文",
+    "siteNavigation": "网站导航",
+    "main": "主导航",
+    "tagline": "第一阶段原型。独立影像创作者在这里找到归属，协作、学习、分享。",
+    "signIn": "登录",
+    "joinFree": "免费加入",
+    "myProfile": "我的个人资料",
+    "search": "搜索社区",
+    "mainTabs": "主要标签页",
+    "more": "更多",
+    "moreDescription": "社区的其他版块",
+    "moreSections": "更多版块",
+    "footer": "网站页脚",
+    "legalStatus": "已注册的非营利组织 · 联邦 501(c)(3) 资格待批"
+  },
+  "AccountSwitcher": {
+    "viewingAs": "当前查看身份",
+    "switch": "切换演示账号",
+    "demoAccounts": "演示账号（非真实登录）",
+    "profileSetup": "设置个人资料",
+    "signInScreens": "登录界面",
+    "signInScreensHint": "正式网站的登录界面是什么样子"
+  },
+  "ViewAs": {
+    "menuLabel": "切换查看身份",
+    "visitor": "访客（未登录）",
+    "choose": "选择查看身份",
+    "stop": "停止以{{level}}身份查看",
+    "banner": "正在以{{level}}身份查看",
+    "bannerHint": "仅供查看：无法进行更改。",
+    "exit": "退出",
+    "exitLabel": "退出“切换查看身份”",
+    "region": "切换查看身份",
+    "rolesLabel": "角色",
+    "role_moderator": "版主",
+    "role_sponsor": "赞助方",
+    "role_space_admin": "房间管理员"
+  },
+  "Maintenance": {
+    "banner": "很快回来",
+    "bannerHint": "Collective 正在维护，短时间内只能浏览。你可以随意看看，但暂时无法进行更改。",
+    "region": "维护"
+  },
+  "BuildInfo": {
+    "title": "版本详情。点按即可复制。",
+    "build": "版本：",
+    "copied": "已复制版本详情",
+    "env": {
+      "preview": "预览版",
+      "staging": "预发布版",
+      "live": "正式版",
+      "development": "开发版",
+      "test": "测试版"
+    }
+  },
+  "Modules": {
+    "feed": "首页",
+    "discover": "发现",
+    "spaces": "房间",
+    "lounge": "Lounge",
+    "lab": "Indie Film Lab",
+    "members": "成员",
+    "projects": "项目",
+    "challenges": "挑战",
+    "casting": "演员招募",
+    "jobs": "招聘栏",
+    "screening": "放映室",
+    "rough-cuts": "Rough Cuts",
+    "events": "活动",
+    "talent": "演员与剧组",
+    "resources": "资源",
+    "fiscal": "财务托管",
+    "perks": "成员福利",
+    "connections": "人脉",
+    "messages": "私信",
+    "moderation": "内容审核",
+    "support": "客服收件箱",
+    "search": "搜索",
+    "saved": "收藏",
+    "help": "帮助",
+    "report-bug": "报告 Bug",
+    "admin": "管理后台",
+    "chapters": "分会",
+    "crews": "独立剧组"
+  },
+  "ModulesShort": {
+    "lab": "Lab"
+  },
+  "NavGroups": {
+    "community": "社区",
+    "create": "创作与工作",
+    "learn": "提升自己",
+    "staff": "工作人员",
+    "more": "更多"
+  }
+}

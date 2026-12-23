@@ -3,7 +3,7 @@ import { useId, useRef, useState } from 'react';
 import { STATUS_LOOK, TONE_TEXT, WENT_OUT, trackingSummary, type EmailStatus, type SeriesEmail, type SeriesEmailEvents } from '@/core/onboardingSignups';
 import { linkLabel, shortDate, timeWithZone, zoneName } from '@/core/onboardingSignups/format';
 import { useT } from '@/core/i18n';
-import { Button, Icon } from '@/design-system';
+import { Button, Icon, TextArrow } from '@/design-system';
 import { EmailStatusIndicator } from './EmailStatusIndicator';
 
 /** One email as the panel draws it: plain data, so other screens (membership, support, chapters) can reuse the panel. */
@@ -105,7 +105,7 @@ export function EmailActivityPanel({ groups, label, controls, insights }: { grou
                         disabled={controls.busy}
                         aria-label={t(st.action === 'send' ? 'InvitationCard.send.tileSend' : 'InvitationCard.send.tileResend', { number: num, email: e.name, name: label })}
                         onClick={() => controls.onSend(e)}
-                        className="absolute -right-1 -top-1 flex size-7 items-center justify-center rounded-full border border-tungsten bg-surface text-tungsten opacity-0 shadow outline-none transition focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-tungsten group-hover:opacity-100 group-focus-within:opacity-100 disabled:cursor-not-allowed motion-reduce:transition-none"
+                        className="absolute -end-1 -top-1 flex size-7 items-center justify-center rounded-full border border-tungsten bg-surface text-tungsten opacity-0 shadow outline-none transition focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-tungsten group-hover:opacity-100 group-focus-within:opacity-100 disabled:cursor-not-allowed motion-reduce:transition-none"
                       >
                         <Icon name="send" className="size-3.5" />
                       </button>
@@ -184,7 +184,7 @@ function SendControls({ id, email: e, controls }: { id: string; email: ActivityE
       {href && (
         <a href={href} target="_blank" rel="noopener noreferrer" className="text-sm text-tungsten underline underline-offset-2 hover:no-underline"
           aria-label={t('InvitationCard.send.previewLabel', { email: e.name })}>
-          {t('InvitationCard.send.preview')} <span aria-hidden>↗</span>
+          {t('InvitationCard.send.preview')} <span aria-hidden><TextArrow to="out" /></span>
         </a>
       )}
     </div>
@@ -222,7 +222,7 @@ function InsightsDetails({ email: e, insights }: { email: ActivityEmail; insight
         : copy ? (
           <a href={copy} target="_blank" rel="noopener noreferrer" className="self-start text-tungsten underline underline-offset-2 hover:no-underline"
             aria-label={t('InvitationCard.insights.viewCopyLabel', { email: e.name })}>
-            {t('InvitationCard.insights.viewCopy')} <span aria-hidden>↗</span>
+            {t('InvitationCard.insights.viewCopy')} <span aria-hidden><TextArrow to="out" /></span>
           </a>
         ) : null}
     </section>

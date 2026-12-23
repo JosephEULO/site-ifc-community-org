@@ -1,0 +1,144 @@
+{
+  "eventKinds": {
+    "Workshop": "Workshop",
+    "Screening": "Buổi chiếu phim",
+    "Meetup": "Buổi gặp mặt",
+    "Rough Cuts": "Rough Cuts",
+    "Panel": "Tọa đàm",
+    "Challenge": "Thử thách"
+  },
+  "Welcome": {
+    "bannerLabel": "Trang chủ",
+    "tagline": "Ánh sáng. Máy quay. Cộng đồng.",
+    "welcomeBack": "Mừng bạn trở lại, <em>{{name}}.</em>",
+    "homeFor": "Mái nhà của <em>những người kể chuyện độc lập.</em>",
+    "memberIntro": "Xem cộng đồng đang làm gì, chia sẻ tác phẩm mới nhất và tìm cộng sự tiếp theo của bạn.",
+    "visitorIntro": "Kết nối với diễn viên, nghệ sĩ và nhà làm phim. Chia sẻ tác phẩm, cùng nhau học hỏi và tìm nơi bạn thuộc về.",
+    "joinFree": "Tham gia Collective miễn phí",
+    "meet": "Gặp gỡ cộng đồng"
+  },
+  "CalmWelcome": {
+    "memberIntro": "Đây là những gì cộng đồng đang chia sẻ.",
+    "visitorIntro": "Kết nối với diễn viên, nghệ sĩ và nhà làm phim, chia sẻ tác phẩm và tìm nơi bạn thuộc về."
+  },
+  "HomeAdmin": {
+    "context": "Trang chủ",
+    "ownerLabel": "của Trang chủ",
+    "labCard": "Thẻ Indie Film Lab",
+    "changeCardPicture": "Đổi ảnh thẻ",
+    "labCardOwner": "của thẻ Indie Film Lab trên Trang chủ"
+  },
+  "UpcomingEvents": {
+    "title": "Sắp diễn ra",
+    "all": "Tất cả sự kiện"
+  },
+  "YourSpaces": {
+    "title": "Phòng của bạn",
+    "browse": "Xem các Phòng",
+    "none": "Bạn chưa tham gia Phòng nào."
+  },
+  "LabTeaser": {
+    "body": "Workshop, thử thách và các buổi chiếu <em>Rough Cuts</em>.",
+    "enter": "Vào Lab"
+  },
+  "HomePage": {
+    "feed": "Bảng tin cộng đồng",
+    "publicOnly": "Đang hiển thị bài đăng công khai",
+    "highlights": "Nổi bật"
+  },
+  "Reactions": {
+    "applause": "Vỗ tay",
+    "insight": "Sâu sắc",
+    "heart": "Yêu thích"
+  },
+  "VisibilityTag": {
+    "public": "Công khai",
+    "members": "Thành viên",
+    "spaceOnly": "Chỉ trong {{space}}",
+    "aSpaceOnly": "Chỉ trong Phòng"
+  },
+  "PostCard": {
+    "crashed": "Không hiển thị được bài đăng này.",
+    "failed": "Đã xảy ra lỗi.",
+    "authorsPost": "bài đăng của {{name}}",
+    "primaryRole": "Vai trò chính:",
+    "inSpace": "Trong <a>{{space}}</a>",
+    "demoPost": "Bài đăng demo",
+    "postOptions": "Tùy chọn cho bài đăng của {{name}}",
+    "pinned": "Đã ghim",
+    "question": "Câu hỏi",
+    "hidden": "Đã ẩn khỏi thành viên. Chỉ người kiểm duyệt và Super Admin mới thấy.",
+    "videoRemovedMod": "Video đã được gỡ khỏi phần thành viên xem được. Dùng menu của bài đăng để đưa lại hoặc xóa video.",
+    "videoRemoved": "Video này đã bị gỡ.",
+    "joinToReact": "Tham gia để bày tỏ cảm xúc",
+    "answers_other": "{{count}} câu trả lời",
+    "comments_other": "{{count}} bình luận",
+    "noComments": "Chưa có bình luận nào. Hãy mở đầu cuộc trò chuyện.",
+    "writeComment": "Viết bình luận",
+    "commentPlaceholder": "Góp ý tôn trọng và hữu ích…",
+    "joinToComment": "<a>Tham gia Collective</a> để bình luận và bày tỏ cảm xúc.",
+    "readOnly": "Đây là bản xem trước. Tham gia chi hội để đọc các câu trả lời và góp lời."
+  },
+  "PostMenu": {
+    "edit": "Chỉnh sửa bài đăng",
+    "unpin": "Bỏ ghim",
+    "pin": "Ghim lên đầu",
+    "restore": "Khôi phục bài đăng",
+    "hide": "Ẩn bài đăng",
+    "replaceVideo": "Thay video",
+    "removeVideo": "Gỡ video",
+    "restoreVideo": "Đưa video trở lại",
+    "deleteVideo": "Xóa video",
+    "untag": "Gỡ thẻ gắn tên tôi",
+    "trash": "Chuyển vào Thùng rác",
+    "report": "Báo cáo bài đăng"
+  },
+  "CommentMenu": {
+    "options": "Tùy chọn cho bình luận của {{name}}",
+    "optionsUnknown": "Tùy chọn cho bình luận của thành viên này",
+    "edit": "Chỉnh sửa bình luận",
+    "restore": "Khôi phục bình luận",
+    "hide": "Ẩn bình luận",
+    "authorsComment": "bình luận của {{name}}",
+    "thisMembersComment": "bình luận của thành viên này",
+    "thisMember": "thành viên này",
+    "report": "Báo cáo bình luận",
+    "hidden": "Đã ẩn khỏi thành viên."
+  },
+  "MockVideoNotice": {
+    "title": "Video mẫu",
+    "body": "Bài đăng demo này dùng một khung hình giữ chỗ, không phải clip thật. Video bạn chia sẻ trong khung soạn bài sẽ phát ở đây."
+  },
+  "PostMediaView": {
+    "english": "Tiếng Anh",
+    "play": "Phát video: {{title}}",
+    "captions": "Phụ đề",
+    "projectUpdate": "Cập nhật dự án"
+  },
+  "PostPage": {
+    "unavailableTitle": "Bài đăng này không khả dụng",
+    "backHome": "Quay lại Trang chủ",
+    "unavailableBody": "Có thể bài đăng đã bị ẩn hoặc gỡ, hoặc nằm trong một Phòng bạn chưa tham gia.",
+    "heading": "Bài đăng của {{name}}"
+  },
+  "OlderPosts": {
+    "show": "Xem các bài đăng cũ hơn",
+    "failed": "Không tải được các bài đăng cũ hơn. Hãy thử lại."
+  },
+  "ReplaceVideoDialog": {
+    "notVideo": "{{name}}: hãy chọn video MP4, MOV hoặc WebM.",
+    "title": "Thay video",
+    "description": "Video mới sẽ thay cho video trên bài đăng của {{name}}. Thay đổi được ghi vào Nhật ký kiểm tra.",
+    "chooseFirst": "Hãy chọn video trước.",
+    "newVideo": "Video mới",
+    "notConnected": "Chưa kết nối: Cloudflare Stream",
+    "preview": "Xem trước video mới",
+    "alt": "Mô tả video (văn bản thay thế)",
+    "replacing": "Đang thay…"
+  },
+  "DeleteVideoDialog": {
+    "title": "Xóa vĩnh viễn video này?",
+    "description": "Video trên bài đăng của {{name}} sẽ bị xóa và không thể khôi phục. Phần chữ của bài đăng vẫn còn. Nếu chỉ muốn tạm gỡ xuống, hãy dùng Gỡ video.",
+    "deleting": "Đang xóa…"
+  }
+}

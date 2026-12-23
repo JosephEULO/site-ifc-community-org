@@ -1,0 +1,137 @@
+{
+  "PasswordField": {
+    "ruleLength": "Ít nhất {{n}} ký tự",
+    "ruleMix": "Có cả chữ và số",
+    "hidePassword": "Ẩn mật khẩu",
+    "showPassword": "Hiện mật khẩu",
+    "hide": "Ẩn",
+    "show": "Hiện",
+    "rules": "Quy tắc mật khẩu",
+    "done": ": đã đạt",
+    "notYet": ": chưa đạt"
+  },
+  "OAuthButtons": {
+    "continue": "Tiếp tục",
+    "withProvider": "{{verb}} bằng {{provider}}",
+    "comingSoon": "Sắp có"
+  },
+  "PasskeySignIn": {
+    "button": "Đăng nhập bằng khóa truy cập",
+    "waiting": "Đang chờ khóa truy cập của bạn…"
+  },
+  "FacebookEmail": {
+    "title": "Còn một bước nữa",
+    "titleNamed": "Còn một bước nữa, {{name}}",
+    "intro": "Facebook đã đăng nhập cho bạn nhưng không chia sẻ địa chỉ email. Hãy nhập email, chúng tôi sẽ gửi mã 6 chữ số để xác nhận.",
+    "why": "Tài khoản của bạn cần một email đã xác nhận để nhận mã đăng nhập và lời mời. Lần sau, Facebook sẽ đăng nhập thẳng cho bạn.",
+    "expired": "Lượt đăng nhập bằng Facebook này đã chờ quá lâu. Hãy bắt đầu lại với Facebook, hoặc đăng nhập bằng mã gửi qua email."
+  },
+  "OrDivider": {
+    "or": "hoặc"
+  },
+  "AcceptInvitePage": {
+    "eyebrow": "Chào mừng",
+    "title": "Bạn được mời tham gia Indie Film Collective",
+    "failed": "Link mời chỉ dùng được một lần và trong 7 ngày. Nếu bạn đã chọn mật khẩu, hãy <a>đăng nhập</a>.",
+    "done": "Bạn đã vào. Lần sau hãy đăng nhập bằng mật khẩu này.",
+    "setUpProfile": "Thiết lập hồ sơ"
+  },
+  "ChoosePassword": {
+    "mismatch": "Hai mật khẩu không khớp.",
+    "intro": "Bạn đã đăng nhập. Hãy chọn mật khẩu để có thể đăng nhập lại sau này.",
+    "password": "Mật khẩu",
+    "again": "Nhập lại mật khẩu",
+    "save": "Lưu mật khẩu"
+  },
+  "DemoAccountPicker": {
+    "tryAs": "Dùng thử bản xem trước với vai trò:"
+  },
+  "SignInPage": {
+    "yourAccount": "Tài khoản của bạn",
+    "signedInTitle": "Bạn đã đăng nhập",
+    "signedInAs": "Bạn đang đăng nhập với tên {{name}} (@{{handle}}).",
+    "goToFeed": "Đến Bảng tin",
+    "signOut": "Đăng xuất",
+    "eyebrow": "Mừng bạn trở lại",
+    "title": "Đăng nhập",
+    "intro": "Đăng nhập để đăng bài, bình luận, tham gia Phòng và ứng tuyển vào Indie Film Lab.",
+    "newHere": "Bạn mới đến?",
+    "join": "Tham gia Collective miễn phí",
+    "email": "Email",
+    "forgot": "Quên mật khẩu?",
+    "signingIn": "Đang đăng nhập…",
+    "codeIntro": "Nhập email, chúng tôi sẽ gửi mã để bạn đăng nhập. Không cần mật khẩu.",
+    "sendCode": "Gửi mã qua email cho tôi",
+    "sending": "Đang gửi…",
+    "sessionExpired": "Để bảo mật, bạn đã được đăng xuất. Hãy đăng nhập lại để tiếp tục từ chỗ đang dở."
+  },
+  "JoinPage": {
+    "almostThere": "Sắp xong rồi",
+    "checkEmail": "Kiểm tra email của bạn",
+    "sentTo": "Chúng tôi đã gửi link đến <b>{{email}}</b>.",
+    "openIt": "Mở link để xác nhận địa chỉ. Bạn sẽ quay lại đây, đã đăng nhập và sẵn sàng thiết lập hồ sơ.",
+    "nothingThere": "Vài phút rồi vẫn chưa thấy gì? Hãy kiểm tra thư mục thư rác, hoặc thử tham gia lại bằng chính email đó.",
+    "goToSignIn": "Đến trang đăng nhập",
+    "alreadyMember": "Bạn đã là thành viên",
+    "switchToVisitor": "Chuyển sang tài khoản demo Khách ở góc trên bên phải để thử tham gia.",
+    "editProfile": "Chỉnh sửa hồ sơ",
+    "eyebrow": "Ánh sáng. Máy quay. Cộng đồng.",
+    "title": "Tham gia Collective",
+    "intro": "Tư cách thành viên miễn phí cho diễn viên, nghệ sĩ và nhà làm phim. Một hồ sơ, mọi Phòng.",
+    "alreadyAsk": "Đã là thành viên?",
+    "firstName": "Tên",
+    "lastName": "Họ",
+    "emailHint": "Chúng tôi sẽ gửi link để xác nhận. Thành viên khác không bao giờ thấy email của bạn.",
+    "handleNote": "Tên người dùng được tạo từ tên của bạn (Joseph Eulo thành @josepheulo). Bạn có thể đổi trong Cài đặt. Việc tham gia không cho quyền vào Indie Film Lab: để vào Lab, bạn cần nộp đơn ứng tuyển và được Joseph duyệt.",
+    "couldntCreate": "Không tạo được tài khoản của bạn:",
+    "demoBadge": "Xem trước: tạo một hồ sơ demo trong trình duyệt này",
+    "creating": "Đang tạo…",
+    "create": "Tạo tài khoản",
+    "newsletterNote": "Bạn sẽ nhận bản tin email của chúng tôi. Có thể tắt bất cứ lúc nào trong Cài đặt.",
+    "inviteFilled": "Chào mừng {{name}}. Chúng tôi đã điền sẵn từ thông tin đăng ký của bạn. Chọn mật khẩu để hoàn tất.",
+    "emailHintCode": "Chúng tôi sẽ gửi mã qua email để xác nhận. Thành viên khác không bao giờ thấy email của bạn.",
+    "inviteFilledCode": "Chào mừng {{name}}. Chúng tôi đã điền sẵn từ thông tin đăng ký của bạn. Hãy kiểm tra lại, rồi chúng tôi sẽ gửi mã qua email để hoàn tất.",
+    "noAccountYet": "Chưa có tài khoản nào cho {{email}}. Hãy thêm tên, đánh dấu vào ô rồi tham gia: mã bạn vừa dùng vẫn còn hiệu lực.",
+    "noAccountOAuth": "Chưa có tài khoản nào cho cách đăng nhập đó. Hãy đánh dấu vào ô, rồi tiếp tục bằng Google hoặc Facebook để tham gia.",
+    "alreadyMemberConnect": "Đã là thành viên? <a>Đăng nhập trước</a>, rồi kết nối Google, Facebook hoặc Apple trong Cài đặt, để chúng mở đúng tài khoản của bạn thay vì tạo tài khoản mới."
+  },
+  "ForgotPasswordPage": {
+    "intro": "Nhập email bạn đã dùng khi tham gia, chúng tôi sẽ gửi link để đặt mật khẩu mới.",
+    "back": "Quay lại đăng nhập",
+    "sent": "Nếu có tài khoản cho <b>{{email}}</b>, link đặt mật khẩu mới đang được gửi đến. Link chỉ dùng được một lần.",
+    "demo": "Bản xem trước này dùng tài khoản demo nên không gửi email nào.",
+    "sending": "Đang gửi…",
+    "send": "Gửi link"
+  },
+  "ResetPasswordPage": {
+    "title": "Đặt mật khẩu mới",
+    "done": "Mật khẩu của bạn đã được đổi. Hãy dùng mật khẩu này khi đăng nhập lần sau.",
+    "newPassword": "Mật khẩu mới",
+    "again": "Nhập lại lần nữa",
+    "save": "Lưu mật khẩu mới"
+  },
+  "AuthCallbackPage": {
+    "expired": "Link đó đã hết hạn hoặc đã được dùng. Hãy đăng nhập, hoặc yêu cầu link mới.",
+    "signingIn": "Đang đăng nhập cho bạn",
+    "demo": "Bản xem trước này dùng tài khoản demo: đổi tài khoản ở góc trên bên phải. Đăng nhập thật sẽ có trên trang chính thức.",
+    "failed": "Link đó không dùng được",
+    "newLink": "Lấy link mới"
+  },
+  "AccountMenu": {
+    "label": "Menu tài khoản",
+    "profile": "Hồ sơ của bạn",
+    "superAdminPanel": "Bảng điều khiển Super Admin"
+  },
+  "EmailCode": {
+    "title": "Kiểm tra email của bạn",
+    "sentTo": "Chúng tôi đã gửi mã 6 chữ số đến <b>{{email}}</b>. Mã có hiệu lực trong 10 phút.",
+    "code": "Mã",
+    "verify": "Tiếp tục",
+    "verifying": "Đang kiểm tra…",
+    "resend": "Gửi mã mới",
+    "resent": "Mã mới đang được gửi đến bạn.",
+    "changeEmail": "Dùng email khác",
+    "spam": "Vài phút rồi vẫn chưa thấy gì? Hãy kiểm tra thư mục thư rác.",
+    "noAccount": "Chưa có tài khoản nào cho địa chỉ này. Hãy tham gia trước."
+  }
+}

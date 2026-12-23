@@ -1,0 +1,256 @@
+{
+  "LivePage": {
+    "membersOnly": "Live ist für Mitglieder",
+    "join": "Dem Collective beitreten",
+    "signIn": "Melde dich an, um Live-Sessions in deinen Räumen anzusehen.",
+    "unavailable": "Diese Session ist nicht verfügbar",
+    "browseSpaces": "Räume durchstöbern",
+    "unavailableHelp": "Vielleicht ist sie in einem Raum, den du nicht sehen kannst, oder es gibt sie nicht.",
+    "liveNow": "Jetzt live",
+    "ended": "Beendet",
+    "demo": "Vorschau: Beispiel-Session",
+    "aHost": "Ein Host",
+    "end": "Session beenden",
+    "endedNotice": "Diese Live-Session ist beendet.",
+    "savedWithReplay": "Sie ist in der <a>Ressourcen-Bibliothek</a> unter „Live-Aufzeichnungen“ gespeichert, mit Aufzeichnung, Chat und Fragen.",
+    "saved": "Sie ist in der <a>Ressourcen-Bibliothek</a> unter „Live-Aufzeichnungen“ gespeichert, mit Chat und Fragen.",
+    "keptHere": "Chat und Fragen bleiben hier erhalten."
+  },
+  "Stage": {
+    "tierTitle": "Live gibt es ab Collective+ Emerging",
+    "tierHelp": "Mach ein Upgrade deiner Mitgliedschaft, um Live-Sessions anzusehen, zu chatten und Fragen zu stellen.",
+    "seeMemberships": "Mitgliedschaften ansehen",
+    "noReplay": "Keine Aufzeichnung verfügbar: Diese Session wurde nicht aufgezeichnet. Chat und Fragen bleiben hier erhalten.",
+    "replay": "Aufzeichnung",
+    "twitchTitle": "Die Aufzeichnung ist auf Twitch",
+    "twitchHelp": "Twitch behält frühere Übertragungen im Kanal des Hosts. Chat und Fragen dieser Session bleiben hier erhalten.",
+    "watchOnTwitch": "Auf Twitch ansehen",
+    "newTab": "(öffnet sich in einem neuen Tab)",
+    "onSite": "Diese Session läuft auf {{site}}",
+    "dontShare": "Nur wer diesen Raum sehen kann, bekommt diesen Link. Bitte teil ihn nicht außerhalb des Collective.",
+    "joinLive": "Live dabei sein",
+    "joinLiveSr": "auf {{site}} (öffnet sich in einem neuen Tab)",
+    "meetingEnded": "Das Meeting ist beendet.",
+    "anotherSite": "einer anderen Website",
+    "zoomReason": "Zoom-Meetings öffnen sich vorerst in Zoom. Der Player von Zoom für Meetings direkt auf der Seite braucht eine ältere Version des Toolkits, mit dem diese Website gebaut ist.",
+    "otherReason": "Es öffnet sich auf {{site}}, in einem neuen Tab. Diese Website spielt nur Links direkt auf der Seite ab, die sie kennt: Eine eingebettete Seite von einer unbekannten Website könnte sich als das Collective ausgeben oder nach deinen Daten fragen.",
+    "noFrameReason": "{{site}} erlaubt nicht, dass Meetings in anderen Websites angezeigt werden. Deshalb öffnet es sich in einem neuen Tab."
+  },
+  "LinkVideo": {
+    "cantPlay": "Dieser Stream lässt sich hier nicht abspielen.",
+    "label": "Live: {{title}}"
+  },
+  "ZoomMeetingInPage": {
+    "cantShow": "Dieses Meeting lässt sich hier nicht anzeigen.",
+    "watchHere": "Hier ansehen"
+  },
+  "Conversation": {
+    "label": "Chat und Fragen",
+    "tabs": {
+      "Chat": "Chat",
+      "Questions": "Fragen"
+    },
+    "chatMessages": "Chatnachrichten",
+    "noMessages": "Noch keine Nachrichten. Sag Hallo.",
+    "noQuestions": "Noch keine Fragen.",
+    "ended": "Diese Live-Session ist beendet. Chat und Fragen bleiben, wie sie waren."
+  },
+  "MessageItem": {
+    "deleted": "Gelöschtes Mitglied",
+    "answered": "Beantwortet",
+    "hidden": "Ausgeblendet",
+    "markUnanswered": "Als nicht beantwortet markieren",
+    "markAnswered": "Als beantwortet markieren",
+    "restore": "Wiederherstellen",
+    "hide": "Verbergen",
+    "from": "Nachricht von {{name}}",
+    "aMember": "ein Mitglied",
+    "aMemberCap": "Ein Mitglied"
+  },
+  "Composer": {
+    "chatLabel": "Nachricht an den Chat",
+    "questionLabel": "Frage stellen",
+    "chatPlaceholder": "Sag etwas…",
+    "questionPlaceholder": "Deine Frage an den Host…",
+    "ask": "Fragen"
+  },
+  "EndDialog": {
+    "title": "Diese Session beenden?",
+    "description": "Der Chat wird geschlossen. Der Link zur Aufzeichnung kommt in die Bibliothek dieses Raums, wo Mitglieder ihn später finden.",
+    "doneReplay": "Beendet. Die Aufzeichnung ist in der Bibliothek des Raums.",
+    "doneNoReplay": "Beendet. Es gab keinen Link zu einer Aufzeichnung.",
+    "cameraFirst": "Stopp zuerst deine Kamera, damit die Aufnahme hochgeladen wird. Die Aufzeichnung kommt dann in die Bibliothek dieses Raums.",
+    "replayLink": "Link zur Aufzeichnung (optional)",
+    "keepsRecording": "Lass das Feld leer, um denselben Link zu speichern: Die Plattform behält die Aufnahme dort.",
+    "pasteRecording": "Füg ein, wo die Aufnahme liegt, falls es eine gibt.",
+    "keepGoing": "Weitermachen"
+  },
+  "LiveNowBar": {
+    "label": "Jetzt live",
+    "watch": "Ansehen"
+  },
+  "MoreLive": {
+    "more_one": "+{{count}} weitere Session live",
+    "more_other": "+{{count}} weitere Sessions live",
+    "label": "Weitere jetzt live"
+  },
+  "sessionWhen": {
+    "since": "Live seit {{time}}",
+    "ended": "Beendet {{time}}"
+  },
+  "CameraStage": {
+    "replayAlt": "Live-Aufzeichnung",
+    "notLoaded": "Dieser Player wird in der Vorschau nicht geladen.",
+    "notReady": "Der Player ist noch nicht bereit.",
+    "cantPlayPass": "Mit diesem Pass lässt sich der Stream nicht abspielen.",
+    "cantBroadcastPass": "Mit diesem Pass ist keine Übertragung möglich.",
+    "cantPlayNow": "Der Stream lässt sich gerade nicht abspielen.",
+    "stream": "Kamera-Stream",
+    "connecting": "Verbindung wird hergestellt…",
+    "host": "Host",
+    "allowCamera": "Erlaube den Zugriff auf Kamera und Mikrofon, um live zu gehen.",
+    "cameraFailed": "Die Kamera konnte nicht gestartet werden.",
+    "stopped": "Die Übertragung ist gestoppt. Beende die Session, um den Chat zu schließen.",
+    "stoppedUploaded": "Die Übertragung ist gestoppt und die Aufzeichnung hochgeladen. Beende die Session, um sie in der Bibliothek des Raums zu speichern.",
+    "stoppedNoUpload": "Die Übertragung ist gestoppt, aber die Aufzeichnung wurde nicht hochgeladen.",
+    "stoppedError": "Die Übertragung ist gestoppt. {{error}}",
+    "yourCamera": "Deine Kamera",
+    "ready": "Es kann losgehen, wenn du so weit bist. Deine Kamera und dein Mikrofon werden live an alle übertragen, die diesen Raum sehen können.",
+    "starting": "Startet…",
+    "start": "Kamera starten",
+    "saving": "Aufzeichnung wird gespeichert…",
+    "stop": "Kamera stoppen",
+    "recorded": "Deine Kamera wird für die Aufzeichnung aufgenommen.",
+    "replayLabel": "Aufzeichnung: {{title}}",
+    "noReplay": "Diese Session ist beendet. Es gibt keine Aufzeichnung davon."
+  },
+  "RealtimeStage": {
+    "title": {
+      "stream": "Kamera-Stream",
+      "full": "Live ist voll"
+    },
+    "state": {
+      "connecting": "Verbindung wird hergestellt…",
+      "waiting": "Die Kamera des Hosts ist noch nicht an. Das Bild startet von selbst.",
+      "full": "Gerade sind alle Plätze belegt. Du kommst automatisch rein, sobald etwas frei wird, und kannst trotzdem chatten.",
+      "capped": "Das Live-Video für diesen Monat ist aufgebraucht, deshalb kann gerade niemand neu zuschauen. Chatten kannst du weiterhin.",
+      "ended": "Du kannst diese Session gerade nicht ansehen.",
+      "failed": "Der Stream lässt sich gerade nicht abspielen. Neuer Versuch…"
+    },
+    "unmute": "Für Ton tippen",
+    "reconnecting": "Verbindung wird wiederhergestellt…",
+    "notRecorded": "Dieses Live wird nicht aufgezeichnet, es gibt also später keine Aufzeichnung.",
+    "watching_one": "{{n}} Person schaut zu. Platz für {{limit}}.",
+    "watching_other": "{{n}} Personen schauen zu. Platz für {{limit}}.",
+    "hostReconnecting": "Deine Verbindung ist abgebrochen. Sie wird wiederhergestellt…",
+    "nearLimit": "Das Live-Video für diesen Monat wird knapp: {{used}} von {{cap}} GB verbraucht.",
+    "atCap": "Das Live-Video für diesen Monat ist aufgebraucht. Wer gerade zuschaut, kann bleiben, aber niemand kann neu dazukommen."
+  },
+  "GoLiveDialog": {
+    "cantHostOther": "Du kannst hier keine anderen Links als Host nutzen.",
+    "cantHostCamera": "Du kannst hier nicht mit der Kamera live gehen.",
+    "offOther": "Noch nicht verbunden: Andere Links sind ausgeschaltet.",
+    "offCamera": "Mit der Kamera live zu gehen ist noch nicht eingerichtet. Wähle stattdessen „Link zu einem Stream oder Meeting“.",
+    "anyLink": "Jeder https-Link zu einem Stream oder Meeting.",
+    "minutesUsed": "Die Kameraminuten für diesen Monat sind aufgebraucht.",
+    "videoUsed": "Das Live-Video für diesen Monat ist aufgebraucht.",
+    "minutesLeft_one": "Diesen Monat noch {{minutes}} Kameraminute übrig.",
+    "minutesLeft_other": "Diesen Monat noch {{minutes}} Kameraminuten übrig.",
+    "joinButton": "{{site}}: Mitglieder bekommen einen Button „Live dabei sein“.",
+    "playsHere": "{{site}}: läuft hier, direkt in der Community.",
+    "fullLink": "Verwende einen vollständigen https-Link, zum Beispiel https://example.com/live.",
+    "hls": "Ein Livestream (HLS): läuft hier, direkt in der Community.",
+    "videoFile": "Eine Videodatei: läuft hier, direkt in der Community.",
+    "unknownSite": "Mitglieder bekommen einen Button „Live dabei sein“, der den Link in einem neuen Tab öffnet. Websites, die die Community nicht kennt, werden nicht direkt auf der Seite gezeigt, damit sie sich nicht als das Collective ausgeben können.",
+    "paste": "Füg einen Link von YouTube, Facebook, Twitch, Vimeo oder StreamYard ein (ein Player) oder von Zoom, Riverside oder Google Meet (ein Button „Live dabei sein“).",
+    "title": "Live gehen in {{space}}",
+    "description": "Mitglieder dieses Raums erfahren, dass du live bist, je nach ihren Benachrichtigungseinstellungen. Nur wer diesen Raum sehen kann, kann zuschauen oder mitmachen.",
+    "how": "Wie du live gehst",
+    "kindLink": "Link zu einem Stream oder Meeting",
+    "kindOther": "Ein anderer Link",
+    "kindCamera": "Mit meiner Kamera",
+    "link": "Link",
+    "sessionTitle": "Titel",
+    "about": "Worum es geht (optional)",
+    "goLive": "Live gehen"
+  },
+  "SpaceLive": {
+    "heading": "Live",
+    "nobody": "Gerade ist hier niemand live.",
+    "replay": "Aufzeichnung · {{when}}",
+    "replayTag": "Aufzeichnung",
+    "listLabel": "Live und Aufzeichnungen in {{space}}"
+  },
+  "UnsubscribePage": {
+    "working": "Wird abbestellt",
+    "done": "Du hast die E-Mails abbestellt",
+    "back": "Zurück zum Collective",
+    "doneHelp": "Du bekommst keine E-Mails mehr vom Community-Guide. Alles andere bleibt, wie es war.",
+    "failed": "Der Link hat nicht funktioniert",
+    "failedHelp": "Vielleicht ist er unvollständig. Versuch es noch mal mit dem Link aus der E-Mail."
+  },
+  "SpaceMeetings": {
+    "onNow": "Läuft gerade",
+    "heading": "Meetings",
+    "start": "Meeting starten",
+    "empty": "Noch keine Meetings. Starte jetzt eins oder plan eins für später: Mitglieder nehmen per Video teil, direkt hier auf der Seite.",
+    "inMeeting": "{{n}} von {{cap}} im Meeting",
+    "hostedBy": "Host: {{name}}"
+  },
+  "ScheduleMeetingDialog": {
+    "title": "Meeting in {{space}} starten",
+    "description_one": "Mitglieder, die diesen Raum sehen können, nehmen per Video teil, direkt hier auf der Seite. Bis zu {{count}} Person gleichzeitig.",
+    "description_other": "Mitglieder, die diesen Raum sehen können, nehmen per Video teil, direkt hier auf der Seite. Bis zu {{count}} Personen gleichzeitig.",
+    "when": "Wann",
+    "now": "Jetzt",
+    "later": "Später",
+    "dateTime": "Datum und Uhrzeit",
+    "schedule": "Meeting planen"
+  },
+  "Scheduled": {
+    "starts": "Beginn: {{when}}",
+    "hostHelp": "Starte es, wenn du so weit bist. Mitglieder, die diesen Raum sehen können, können dann per Video teilnehmen.",
+    "memberHelp": "Komm wieder, wenn es losgeht. Du nimmst per Video teil, direkt hier auf der Seite.",
+    "start": "Meeting starten"
+  },
+  "MeetingPage": {
+    "membersOnly": "Meetings sind für Mitglieder",
+    "signIn": "Melde dich an, um an Meetings in deinen Räumen teilzunehmen.",
+    "unavailable": "Dieses Meeting ist nicht verfügbar",
+    "onNow": "Meeting läuft gerade",
+    "meeting": "Meeting",
+    "private": "Privater Anruf",
+    "demo": "Vorschau: Niemand ist per Video dabei",
+    "ended": "Dieses Meeting ist beendet.",
+    "tierTitle": "Meetings gibt es ab Collective+ Emerging",
+    "tierHelp": "Mach ein Upgrade deiner Mitgliedschaft, um per Video an Meetings teilzunehmen."
+  },
+  "Room": {
+    "endedForAll": "Du hast das Meeting für alle beendet.",
+    "notLoaded": "Der Videoplayer wird hier nicht geladen.",
+    "cantJoin": "Du kannst dem Meeting gerade nicht beitreten.",
+    "allowCamera": "Erlaube den Zugriff auf Kamera und Mikrofon, damit andere dich sehen und hören.",
+    "left": "Du hast das Meeting verlassen.",
+    "label": "Video des Meetings",
+    "youreIn": "Du bist drin",
+    "joinOnVideo": "Per Video teilnehmen",
+    "previewOnly": "Nur Vorschau: Es wird keine Kamera geöffnet, und niemand ist per Video dabei.",
+    "joining": "Beitritt läuft…",
+    "offUntil": "Kamera und Mikrofon bleiben aus, bis du sie einschaltest. Nur wer diesen Raum sehen kann, kann teilnehmen.",
+    "joinAgain": "Wieder beitreten",
+    "join": "Meeting beitreten",
+    "cameraOff": "Kamera ausschalten",
+    "cameraOn": "Kamera einschalten",
+    "leave": "Verlassen",
+    "endForAll": "Für alle beenden",
+    "people_one": "{{count}} im Meeting",
+    "people_other": "{{count}} im Meeting",
+    "end": "Meeting beenden",
+    "you": "Du",
+    "aloneIn": "Du bist drin. Noch ist niemand sonst per Video dabei.",
+    "mute": "Mikrofon stummschalten",
+    "unmute": "Mikrofon einschalten",
+    "inCall_one": "{{count}} im Anruf",
+    "inCall_other": "{{count}} im Anruf"
+  }
+}

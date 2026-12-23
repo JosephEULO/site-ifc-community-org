@@ -1,0 +1,126 @@
+{
+  "levels": {
+    "beta_tester": "Beta 测试员",
+    "beta_builder": "Beta 共建者",
+    "founding_builder": "创始共建者"
+  },
+  "perks": {
+    "early_access": "抢先体验新功能",
+    "builder_circle": "共建者圈子",
+    "roadmap_call": "参加路线图会议的名额"
+  },
+  "reasons": {
+    "bug_confirmed": "Bug 已确认",
+    "serious": "严重 Bug",
+    "first_reporter": "首位报告者",
+    "helpful": "步骤或截图很有帮助",
+    "idea_planned": "想法已列入计划",
+    "idea_done": "想法已上线",
+    "upvote": "你的想法获得一票",
+    "adjust": "由团队调整",
+    "post": "帖子",
+    "helping": "帮助了其他成员",
+    "best_answer": "最佳回答",
+    "event_going": "报名参加活动",
+    "event_attended": "在活动中签到",
+    "participation": "参与社区"
+  },
+  "how": {
+    "bug_confirmed": "团队每确认一份 Bug 报告，得 {{count}} 分。",
+    "serious": "如果该 Bug 让你无法继续使用，再加 {{count}} 分。",
+    "first_reporter": "最先提交的报告再加 {{count}} 分。",
+    "helpful": "如果你的步骤或截图对团队有帮助，再加 {{count}} 分。",
+    "idea_planned": "团队将你的想法列入计划时，得 {{count}} 分。",
+    "idea_done": "想法上线时，再加 {{count}} 分。",
+    "upvote": "团队评估过你的想法之后，其他成员每投一票得 {{count}} 分，每个想法最多 {{cap}} 分。",
+    "zero": "重复内容、垃圾信息，以及未被采纳的报告或想法不得分。",
+    "daily": "每天最多 {{count}} 分。",
+    "levels": "{{a}} 分成为 Beta 测试员，{{b}} 分成为 Beta 共建者，{{c}} 分成为创始共建者。",
+    "post_other": "自己发布一个帖子得 {{count}} 分，每天最多 {{cap}} 分。",
+    "helping_other": "每条在其他成员帖子下的评论得 {{count}} 分，每天最多 {{cap}} 分。",
+    "best_answer_other": "你的评论被选为他人问题的最佳回答时，得 {{count}} 分，每天最多 {{cap}} 分。",
+    "event_going_other": "每报名一场活动并选择“会参加”，得 {{count}} 分，每天最多 {{cap}} 分。",
+    "event_attended_other": "每在一场活动中签到，得 {{count}} 分，每天最多 {{cap}} 分。",
+    "reward_other": "{{level}}：团队批准后，可按你选择的奖励方案获得 {{count}} 个月的付费会员。",
+    "earned_other": "付费会员需要在这里赢得，而不是赠送：总共最多 {{count}} 个月。"
+  },
+  "Card": {
+    "title": "Beta 共建者积分",
+    "description": "团队审核过的 Bug 报告和想法，以及参与社区，都可以获得积分。我们期待每位成员都参与进来。",
+    "points_other": "{{count}} 分",
+    "noLevel": "还没有等级",
+    "progressLabel": "距离{{level}}的进度",
+    "toNext_other": "距离{{level}}还差 {{count}} 分",
+    "top": "你已达到最高等级。谢谢你！",
+    "countsLabel": "你的反馈",
+    "counts": {
+      "reportsSent": "已发送的报告",
+      "confirmed": "已确认",
+      "fixed": "已修复",
+      "ideasPlanned": "已列入计划的想法",
+      "ideasBuilt": "已实现的想法"
+    },
+    "rewardsHeading": "你的奖励",
+    "reward": {
+      "badge": "{{level}}徽章",
+      "perks": "{{level}}：{{perks}}",
+      "free_pending_other": "{{level}}：{{count}} 个月的 {{path}}，等待团队批准",
+      "free_approved_other": "{{level}}：{{count}} 个月的 {{path}}，已批准",
+      "free_declined_other": "{{level}}：{{count}} 个月的 {{path}}，未获批准",
+      "free_granted_other": "{{level}}：{{count}} 个月的 {{path}}"
+    },
+    "howHeading": "如何获得积分",
+    "recentHeading": "最近的积分",
+    "recentLine": "{{points}} · {{reason}}",
+    "showOnTop": "在共建者榜上显示我",
+    "showOnTopHint": "你的名字、积分和等级会显示在公开的主要贡献者名单上。",
+    "takingPartHeading": "参与社区",
+    "taking": {
+      "post": "帖子",
+      "helping": "帮助他人",
+      "best_answer": "最佳回答",
+      "event_going": "报名",
+      "event_attended": "签到"
+    },
+    "takingPartIntro_other": "参与社区获得 {{count}} 分。帖子被隐藏或删除、报名有变动时，相应积分会收回。",
+    "freeMonths_other": "目前已获得 {{count}} 个月免费会员，最多 {{max}} 个月。",
+    "pathHeading": "你的奖励方案",
+    "pathIntro": "选择你的免费月份用于哪个会员方案。你可以随时更改；团队已经作出决定的奖励会保留原来的方案。",
+    "pathNone": "请选择奖励方案，以便团队批准你的免费月份。"
+  },
+  "Top": {
+    "title": "共建者榜",
+    "intro": "用反馈塑造社区的成员。",
+    "yours": "你的积分",
+    "none": "还没有积分。报告 Bug 或建议新功能，成为第一个上榜的人。",
+    "line_other": "{{count}} 分 · {{level}}"
+  },
+  "Admin": {
+    "notYours": "只有超级管理员能看到这里。",
+    "intro": "积分来自团队审核过的反馈，以及参与社区。调整积分时须填写原因；每次更改都会记入审计日志。",
+    "pendingHeading": "待决定的会员时长",
+    "pendingNote": "批准只会记录你的决定。请手动添加时长；这里绝不会更改账单。",
+    "noPending": "没有待处理的内容。",
+    "pendingLine_other": "{{name}} 已达到{{level}}：{{count}} 个月的 {{path}}",
+    "note": "备注（可选）",
+    "approve": "批准",
+    "decline": "拒绝",
+    "boardHeading": "排行榜",
+    "noBoard": "还没有积分。",
+    "boardLine_other": "{{count}} 分 · {{level}}",
+    "hidden": "不在共建者榜上显示",
+    "adjustFor": "为 {{name}} 调整积分",
+    "points": "积分（+/−）",
+    "reason": "原因（必填）",
+    "adjust": "调整",
+    "approveFor_other": "批准给予 {{name}} {{count}} 个月的 {{path}}",
+    "declineFor_other": "拒绝给予 {{name}} {{count}} 个月的 {{path}}"
+  },
+  "paths": {
+    "emerging": "Emerging",
+    "talent": "Talent",
+    "creator": "Creator",
+    "talent_creator": "Talent + Creator",
+    "none": "尚未选择的方案"
+  }
+}

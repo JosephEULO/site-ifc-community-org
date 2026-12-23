@@ -1,0 +1,29 @@
+{
+  "CardArranger": {
+    "saveFailed": "你的布局没能保存。",
+    "card": "卡片",
+    "placeIn": "{{column}}第 {{n}} 张，共 {{total}} 张",
+    "place": "第 {{n}} 张，共 {{total}} 张",
+    "pickedUp": "已拿起{{card}}。用方向键移动，按空格键放下，按 Esc 键取消。",
+    "isNow": "{{card}}现在的位置：{{place}}。",
+    "dropped": "已放下{{card}}，{{place}}。已保存。",
+    "cancelled": "已取消移动{{card}}。",
+    "arrange": "排列卡片",
+    "help": "拖动卡片上的手柄，或使用“移动”。布局会保存到你的账号。",
+    "reset": "重置布局",
+    "instructions": "要移动这张卡片，请按空格键，再用方向键移动，然后再按一次空格键放下。"
+  },
+  "Column": {
+    "cards": "{{column}}的卡片",
+    "dropHere": "把卡片放到这里"
+  },
+  "SortableCard": {
+    "handle": "移动{{card}}，{{place}}",
+    "moveUpLabel": "上移{{card}}",
+    "moveDownLabel": "下移{{card}}",
+    "moveToLabel": "将{{card}}移到{{column}}",
+    "up": "上移",
+    "down": "下移",
+    "moveTo": "移到{{column}}"
+  }
+}

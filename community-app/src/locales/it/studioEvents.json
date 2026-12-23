@@ -1,0 +1,121 @@
+{
+  "Page": {
+    "dates": {
+      "week": "Prossimi 7 giorni",
+      "month": "Questo mese",
+      "next-month": "Il mese prossimo",
+      "label": "Date"
+    },
+    "eventsOn": "Eventi del {{date}}",
+    "upcoming": "Prossimi eventi",
+    "photoLabel": "della testata della pagina Eventi",
+    "eyebrow": "EVENTI",
+    "title": "Eventi",
+    "preview": "Anteprima: le partecipazioni restano in questo browser",
+    "intro": "Proiezioni, incontri, workshop, Sfide ed eventi della community per filmmaker indipendenti.",
+    "types": "Tipi di evento",
+    "search": "Cerca eventi",
+    "searchPlaceholder": "Cerca eventi per titolo, luogo o parola chiave…",
+    "location": "Luogo",
+    "allLocations": "Tutti i luoghi",
+    "online": "Online",
+    "allDates": "Tutte le date",
+    "layout": "Disposizione",
+    "grid": "Vista a griglia",
+    "list": "Vista a elenco",
+    "viewAll": "Vedi tutti gli eventi",
+    "matches_one": "{{count}} evento corrispondente.",
+    "matches_many": "{{count}} eventi corrispondenti.",
+    "matches_other": "{{count}} eventi corrispondenti.",
+    "clear": "Cancella filtri",
+    "noneScheduled": "Ancora nessun evento in programma. I nuovi incontri, workshop e proiezioni appariranno qui.",
+    "noMatch": "Nessun evento corrispondente. Prova un’altra scheda, un altro luogo o un’altra data.",
+    "showMore": "Mostra altro",
+    "past": "Eventi passati ({{count}})",
+    "pastLabel": "Eventi passati",
+    "aside": "Crea, calendario e i tuoi eventi"
+  },
+  "Row": {
+    "staff": "Azioni dello staff per {{title}}",
+    "edit": "Modifica evento",
+    "admin": "Immagini, iscrizioni e admin",
+    "cancelled": "Annullato",
+    "postponed": "Rinviato"
+  },
+  "Register": {
+    "register": "Iscriviti",
+    "failed": "Non ha funzionato.",
+    "waitlisted": "È tutto pieno, quindi sei in lista d’attesa.",
+    "registered": "La tua iscrizione a {{title}} è confermata.",
+    "cancelled": "Iscrizione annullata.",
+    "join": "Unisciti per iscriverti",
+    "onWaitlist": "In lista d’attesa",
+    "signedUp": "Iscrizione fatta",
+    "going": "Parteciperai",
+    "leave": "Esci dalla lista d’attesa",
+    "cancel": "Annulla",
+    "closed": "Le iscrizioni sono chiuse",
+    "joinWaitlist": "Entra in lista d’attesa"
+  },
+  "Calendar": {
+    "label": "Calendario degli eventi",
+    "prev": "Mese precedente",
+    "next": "Mese successivo",
+    "events_one": ", {{count}} evento",
+    "events_many": ", {{count}} eventi",
+    "events_other": ", {{count}} eventi",
+    "noEvents": ", nessun evento",
+    "today": ", oggi"
+  },
+  "Card": {
+    "range": "{{start}} – {{end}}, {{year}}",
+    "when": "{{day}} · {{time}}",
+    "waiting": "In attesa di approvazione",
+    "declined": "Rifiutato",
+    "declinedNote": "Rifiutato: {{note}}",
+    "unfeature": "Togli dall’evidenza",
+    "feature": "Metti in evidenza",
+    "labMembers": "Membri del Lab"
+  },
+  "Featured": {
+    "eyebrow": "Evento in evidenza",
+    "view": "Vedi evento"
+  },
+  "Mine": {
+    "registered": "Iscrizione fatta",
+    "attending": "Partecipo",
+    "interested": "Mi interessa",
+    "waitlist": "Lista d’attesa",
+    "title": "I miei eventi",
+    "empty": "Qui appaiono gli eventi a cui confermi la partecipazione.",
+    "more": "Altre opzioni per {{title}}",
+    "view": "Vedi evento",
+    "notInterested": "Non mi interessa più",
+    "cancel": "Annulla la mia partecipazione"
+  },
+  "Categories": {
+    "title": "Categorie di eventi",
+    "notes": {
+      "meetups": "Ritrovi locali e di zona",
+      "workshops": "Sviluppo delle abilità e formazione pratica",
+      "screenings": "Proiezioni di film dei membri e della community",
+      "panels": "Conversazioni sul settore e tavole rotonde",
+      "challenges": "Sfide creative di cinema e contenuti",
+      "lab": "Eventi e programmi dell’Indie Film Lab"
+    }
+  },
+  "Pending": {
+    "title": "In attesa di approvazione",
+    "note": "Nota per l’host (facoltativa)",
+    "approve": "Approva",
+    "decline": "Rifiuta"
+  },
+  "Host": {
+    "none": "Per organizzare eventi serve almeno Collective+ Creator.",
+    "memberships": "Vedi i piani",
+    "submit": "Proponi un evento",
+    "create": "Crea un evento",
+    "submitNote": "Il team esamina gli eventi proposti prima che vengano pubblicati.",
+    "spaceNote": "Gli eventi nelle Stanze che moderi vengono pubblicati subito."
+  }
+}

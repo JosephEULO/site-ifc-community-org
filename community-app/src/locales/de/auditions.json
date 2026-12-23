@@ -1,0 +1,88 @@
+{
+  "Details": {
+    "opensOn": "Dieser offene Aufruf startet am {{date}}. Ab dann kannst du ein Tape schicken.",
+    "fairPlay": "Fair-Play-Karte",
+    "abor": "Wer diesen Aufruf gepostet hat, hat der „Actor’s Bill of Rights“ für alle zugestimmt, die darüber besetzt werden.",
+    "noAbor": "Für diesen Aufruf wurde der „Actor’s Bill of Rights“ nicht zugestimmt.",
+    "pay": "Bezahlung",
+    "workCopy": "Kopie deiner Arbeit",
+    "credit": "Credit",
+    "rules": "Regeln des Aufrufs",
+    "tapeLength": "Selftape mit höchstens {{seconds}} Sekunden",
+    "sides": "Sides für {{role}}",
+    "edit": "Angaben zum Casting"
+  },
+  "Comp": {
+    "day_rate": "Tagesgage",
+    "deferred": "Zurückgestellte Bezahlung",
+    "profit": "Gewinnbeteiligung",
+    "equity": "Eigentumsanteile",
+    "exchange": "Arbeit gegen Arbeit",
+    "investment": "Rendite aus Investition",
+    "credit": "Credit"
+  },
+  "Editor": {
+    "title": "Angaben zum Casting",
+    "description": "Was Schauspieltalente bei diesem Aufruf sehen, bevor sie ein Tape schicken. Hier erscheinen nur die Teile, die unter „Admin“ eingeschaltet sind.",
+    "opensOn": "Offener Aufruf startet",
+    "rules": "Regeln des Aufrufs",
+    "rulesHint": "Schauspieltalente stimmen ihnen zu, bevor sie ein Tape schicken.",
+    "fairPlay": "Fair-Play-Karte",
+    "comp": "Wie die Rolle bezahlt wird",
+    "rate": "Tagesgage oder Konditionen",
+    "workCopy": "Wann Schauspieltalente eine Kopie ihrer Arbeit bekommen",
+    "credit": "Credit",
+    "abor": "Ich stimme der „Actor’s Bill of Rights“ für alle zu, die ich über diesen Aufruf besetze",
+    "role": "Rolle: {{role}}",
+    "tapeSeconds": "Länge des Tapes",
+    "seconds": "{{n}} Sekunden",
+    "sides": "Sides",
+    "save": "Angaben speichern"
+  },
+  "Apply": {
+    "tapeLink": "Link zu deinem Selftape (YouTube, nicht gelistet, Vimeo, Google Drive oder Dropbox)",
+    "tapeLength": "Dein Tape darf höchstens {{seconds}} Sekunden lang sein.",
+    "slated": "Ich nenne am Anfang meines Tapes meinen Namen und die Rolle",
+    "adult": "Ich bin mindestens 18 Jahre alt",
+    "agree": "Ich stimme den Regeln dieses Aufrufs zu"
+  },
+  "Review": {
+    "watchTape": "Selftape ansehen",
+    "stars": "Deine Bewertung",
+    "star": "{{n}} Sterne",
+    "note": "Private Notiz",
+    "saveNote": "Notiz speichern",
+    "callback": "Callback",
+    "setCallback": "Callback festlegen",
+    "clearCallback": "Callback entfernen",
+    "callbackSet": "Callback {{when}}",
+    "confirmed": "Name und Rolle genannt, 18+ bestätigt",
+    "agreed": "Den Regeln des Aufrufs zugestimmt"
+  },
+  "Mine": {
+    "callback": "Du hast einen Callback {{when}}."
+  },
+  "Tracker": {
+    "title": "Meine Castings",
+    "intro": "Jede Rolle, auf die du dich beworben hast, das Tape, das du geschickt hast, und der Stand. Bewertungen und Notizen bleiben privat bei der Person, die den Aufruf gepostet hat.",
+    "link": "Meine Castings",
+    "empty": "Du hast dich noch auf keinen Casting-Aufruf beworben.",
+    "browse": "Casting-Aufrufe durchstöbern",
+    "role": "Rolle: {{role}}",
+    "tape": "Mein Tape ansehen",
+    "newTab": "öffnet sich in einem neuen Tab",
+    "noTape": "Kein Link zum Tape geschickt",
+    "sent": "Gesendet am {{date}}",
+    "updated": "Aktualisiert am {{date}}",
+    "closes": "Endet am {{date}}",
+    "callback": "Callback {{when}}",
+    "stage": {
+      "sent": "Gesendet",
+      "shortlisted": "In der engeren Auswahl",
+      "callback": "Callback",
+      "booked": "Gebucht",
+      "passed": "Diesmal nicht",
+      "withdrawn": "Zurückgezogen"
+    }
+  }
+}

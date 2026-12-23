@@ -1,0 +1,78 @@
+{
+  "Page": {
+    "more": {
+      "about": "Tungkol sa akin",
+      "members": "Mga miyembro",
+      "events": "Mga event",
+      "invites": "Mga imbitasyon",
+      "admin": "Admin",
+      "label": "Higit pa"
+    },
+    "intro": "Ang puso ng Indie Film Collective. Magbahagi ng mga ideya, kumuha ng feedback, maghanap ng makakatrabaho, at panatilihing buhay ang usapan.",
+    "title": "Lounge",
+    "chat": "Lounge chat",
+    "members_one": "{{n}} miyembro",
+    "members_other": "{{n}} miyembro",
+    "photoLabel": "Header ng page na Lounge",
+    "nothing": "Wala pa rito",
+    "nothingBody": "Magsimula ng talakayan sa kategoryang ito mula sa tab na Mga talakayan.",
+    "unavailable": "Hindi available ang Room na ito",
+    "browse": "Tingnan ang mga Room",
+    "unavailableBody": "Baka pribado ito, o baka wala nito. Mga miyembro lang ang nakakakita ng mga pribadong Room.",
+    "tabs": {
+      "activity": "Aktibidad",
+      "discussions": "Mga talakayan",
+      "questions": "Mga tanong"
+    },
+    "membersOnly": "Mga miyembro lang",
+    "joinSpace": "Sumali sa Room na ito para magbasa at magbahagi ng mga post.",
+    "joinCollective": "Sumali sa Collective nang libre para makita ang ibinabahagi rito ng mga miyembro.",
+    "sections": "Mga seksyon ng Lounge",
+    "moreSections": "Higit pang seksyon ng Lounge",
+    "paused": "Naka-pause ang aktibidad",
+    "pausedBody": "Naka-off sa ngayon ang pag-post sa Room na ito. Walang na-delete.",
+    "quiet": "Tahimik pa rito sa ngayon",
+    "quietBody": "Ikaw na ang maunang magsimula ng usapan.",
+    "noQuestions": "Wala pang tanong",
+    "noQuestionsBody": "Magtanong: piliin ang “Tanong” sa composer."
+  },
+  "Composer": {
+    "prompt": "Magsimula ng usapan sa Collective...",
+    "media": "Magdagdag ng litrato o video",
+    "post": "Mag-post"
+  },
+  "Side": {
+    "online": "Online Ngayon ({{n}})",
+    "onlineList": "Mga miyembrong online ngayon",
+    "isOnline": "{{name}}, online",
+    "andMore": "at {{count}} pa",
+    "highlights": "Mga Tampok sa Komunidad",
+    "project": "Proyekto: {{title}}",
+    "seeking": "Naghahanap ng {{roles}}",
+    "lab": "Indie Film Lab: {{title}}",
+    "upcoming": "Mga Paparating na Aktibidad",
+    "upcomingList": "Mga paparating na event",
+    "labTitle": "INDIE FILM LAB",
+    "labTag": "Matuto. Lumikha. Magtulungan.",
+    "enterLab": "Pumasok sa Lab",
+    "labPhoto": "Card ng Indie Film Lab sa Lounge",
+    "aside": "Sa buong Collective"
+  },
+  "More": {
+    "aboutTitle": "Tungkol sa Lounge",
+    "whoCanJoin": "Sino ang puwedeng sumali",
+    "moderators": "Mga moderator",
+    "rules": "Mga patakaran dito",
+    "rule1": "Magbigay ng feedback na tapat, tiyak, at mabait.",
+    "rule2": "Ibahagi lang ang footage, larawan ng tao, at contact details na may pahintulot kang ibahagi.",
+    "rule3": "Bigyan ng credit ang mga katrabaho mo.",
+    "private": "Pribado ang listahan ng mga miyembro",
+    "privateBody": "Mga miyembro lang ng Room na ito ang makakakita kung sino pa ang narito.",
+    "showingRole": "Ipinapakita ang lahat ng narito na <strong>{{role}}</strong> ({{count}})",
+    "showEveryone": "Ipakita ang lahat",
+    "noMembers": "Wala pang miyembrong maipapakita.",
+    "noEvents": "Walang naka-schedule na event",
+    "noEventsBody": "Lalabas dito ang mga event para sa Lounge.",
+    "owner": "{{name}}"
+  }
+}

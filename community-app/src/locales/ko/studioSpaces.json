@@ -1,0 +1,110 @@
+{
+  "Parts": {
+    "members_other": "멤버 {{n}}명",
+    "private": "비공개",
+    "failed": "처리하지 못했어요.",
+    "unfeature": "주목 해제",
+    "feature": "주목 이벤트로 설정",
+    "seeChallenges": "챌린지 보기",
+    "topicsOf": "{{name}} 주제",
+    "featured": "주목할 룸",
+    "earlier": "이전 주목할 룸",
+    "more": "주목할 룸 더보기",
+    "joinToCreate": "가입하고 룸 만들기",
+    "create": "룸 만들기",
+    "request": "룸 요청하기"
+  },
+  "Request": {
+    "description": "어떤 룸인지 운영팀에 알려 주세요. 승인되면 룸이 만들어지고 직접 모더레이터를 맡게 돼요.",
+    "name": "이름",
+    "tagline": "태그라인",
+    "taglinePlaceholder": "어떤 룸인지 한 줄로",
+    "purpose": "용도",
+    "who": "참여할 수 있는 사람",
+    "topics": "주제(최대 {{limit}}개, 쉼표로 구분)",
+    "topicsPlaceholder": "공포, 실물 특수효과",
+    "why": "Collective에 필요한 이유(선택)",
+    "cancel": "취소",
+    "send": "요청 보내기"
+  },
+  "Mine": {
+    "leaveConfirm": "{{name}}에서 나갈까요?",
+    "title": "내 룸",
+    "viewAll": "모두 보기",
+    "empty": "룸에 참여하면 여기에 표시돼요.",
+    "newPosts": "새 게시물",
+    "more": "{{name}} 더보기",
+    "open": "열기",
+    "leave": "나가기"
+  },
+  "Events": {
+    "title": "다가오는 룸 이벤트"
+  },
+  "About": {
+    "title": "룸 소개",
+    "body": "룸은 Collective 안에서 주제별로 모이는 커뮤니티예요. 기존 룸에 참여하거나 새 룸을 요청해서 마음이 맞는 창작자와 연결하고, 작업을 나누고, 피드백을 받고, 프로젝트를 함께하세요."
+  },
+  "Invites": {
+    "none": "대기 중인 초대가 없어요. 룸 모더레이터가 초대하면 여기에 표시돼요.",
+    "title": "내 초대",
+    "by": "{{name}} 님이 초대했어요",
+    "youWere": "초대받으셨어요",
+    "accept": "수락",
+    "decline": "거절"
+  },
+  "Requests": {
+    "status": {
+      "pending": "운영팀 검토 대기 중",
+      "approved": "승인됨",
+      "declined": "승인되지 않음"
+    },
+    "none": "아직 요청한 룸이 없어요.",
+    "title": "내 요청",
+    "teamSaid": "운영팀 답변: “{{note}}”",
+    "open": "내 룸 열기"
+  },
+  "Page": {
+    "tabs": {
+      "all": "모든 룸",
+      "mine": "내 룸",
+      "explore": "탐색",
+      "invites": "내 초대",
+      "requests": "내 요청"
+    },
+    "types": {
+      "all": "모든 종류",
+      "public": "공개",
+      "members": "멤버만",
+      "private": "비공개",
+      "green_rooms": "그린룸"
+    },
+    "photoLabel": "룸 헤더",
+    "title": "룸",
+    "intro": "관심사로 모여 연결하고, 협업하고, 배우고, 함께 만드는 커뮤니티예요.",
+    "views": "룸 보기 방식",
+    "waiting": " 대기 중",
+    "search": "룸 검색",
+    "searchPlaceholder": "룸 검색…",
+    "type": "종류",
+    "topic": "주제",
+    "allTopics": "모든 주제",
+    "layout": "레이아웃",
+    "grid": "그리드",
+    "list": "목록",
+    "mine": "내 룸",
+    "explore": "둘러볼 만한 룸",
+    "all": "모든 룸",
+    "sortBy": "정렬 기준",
+    "active": "활동 많은 순",
+    "members": "멤버 많은 순",
+    "newest": "최신순",
+    "name": "이름순",
+    "noneMine": "아직 참여한 룸이 없어요",
+    "noMatch": "아직 조건에 맞는 룸이 없어요",
+    "noneMineBody": "룸을 둘러보고 내 작업에 맞는 룸에 참여해 보세요.",
+    "noMatchBody": "다른 검색어, 종류, 주제로 찾아보세요.",
+    "showing_other": "룸 {{count}}개 중 {{shown}}개 표시",
+    "loadMore": "더 불러오기",
+    "aside": "내 룸"
+  }
+}

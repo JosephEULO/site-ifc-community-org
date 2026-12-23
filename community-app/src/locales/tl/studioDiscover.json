@@ -1,0 +1,207 @@
+{
+  "Extras": {
+    "steps": {
+      "profile": "Tapusin ang profile mo",
+      "profileBody": "Idagdag ang mga role mo, isang larawan, at ang mga gawa mo.",
+      "space": "Sumali sa isang Room",
+      "spaceBody": "Mga manunulat, tunog, prodyuser, at iba pa.",
+      "event": "Dumalo sa isang event",
+      "eventBody": "Mga workshop, screening, at meetup.",
+      "join": "Sumali nang libre",
+      "joinBody": "Libre habambuhay ang membership sa komunidad.",
+      "look": "Silipin ang mga Room",
+      "lookBody": "Tingnan kung ano ang pinag-uusapan ng mga miyembro.",
+      "see": "Tingnan ang mga paparating na event"
+    },
+    "picture": "Larawan ni {{name}}",
+    "goHome": "Pumunta sa Home",
+    "editorTitle": "Mga seksyon ng Tumuklas",
+    "editorDescription": "Palitan ang pangalan o itago ang mga seksyon. Hanggang {{max}} ang sabay-sabay na ipinapakita. Sa Studio layout, nananatili ang mga pangunahing seksyon sa puwesto nila sa mockup; para sa classic layout at sa mga seksyon sa ibaba ang pagkakasunod-sunod.",
+    "sectionTitle": "Pamagat ng seksyon {{n}}",
+    "show": "Ipakita ang {{title}}",
+    "up": "Itaas ang {{title}}",
+    "down": "Ibaba ang {{title}}",
+    "cancel": "Kanselahin",
+    "save": "I-save ang mga seksyon"
+  },
+  "V2": {
+    "kinds": {
+      "project": "Proyekto",
+      "event": "Event",
+      "space": "Room",
+      "casting": "Casting call"
+    },
+    "featuredNow": "Itinatampok Ngayon",
+    "earlier": "Ipakita ang mga naunang itinampok",
+    "more": "Magpakita pa ng mga itinatampok",
+    "panelPhoto": "Litrato ng panel na {{label}}",
+    "includes": "Kasama ang:",
+    "close": "Isara ang {{label}}",
+    "browseByCategory": "Tingnan Ayon sa Kategorya",
+    "viewProfile": "Tingnan ang profile",
+    "seeking": "Naghahanap ng {{roles}}",
+    "challenge": "Challenge",
+    "openProject": "Buksan ang proyekto",
+    "activeProjects": "Mga Aktibong Proyekto",
+    "moreTile_one": "+{{count}} pa",
+    "moreTile_other": "+{{count}} pa",
+    "moreIn": "sa {{label}}"
+  },
+  "Sections": {
+    "viewAll": "Tingnan lahat",
+    "featuredFilmmaker": "Itinatampok na filmmaker",
+    "viewProfile": "Tingnan ang profile",
+    "kindProject": "Proyekto",
+    "kindChallenge": "Challenge",
+    "viewProject": "Tingnan ang proyekto",
+    "viewChallenge": "Tingnan ang Challenge",
+    "featuredProjects": "Mga itinatampok na proyekto",
+    "failed": "Hindi iyan gumana.",
+    "openSpace": "Buksan ang {{name}}",
+    "open": "Buksan",
+    "joinSpaceLabel": "Sumali sa {{name}}",
+    "joining": "Sumasali…",
+    "joinSpace": "Sumali sa Room",
+    "applyLabel": "Mag-apply para sumali sa {{name}}",
+    "apply": "Mag-apply para sumali",
+    "inviteOnly": "Sa imbitasyon lang",
+    "tierAndUp": "{{tier}} pataas",
+    "paidMembers": "Mga nagbabayad na miyembro",
+    "upgrade": "Mag-upgrade",
+    "joinCollective": "Sumali sa Collective",
+    "members": " miyembro",
+    "joinRsvp": "Sumali para mag-RSVP",
+    "onWaitlist": "Nasa waitlist",
+    "going": "Dadalo ka",
+    "leaveWaitlist": "Umalis sa waitlist",
+    "cancelRsvp": "Kanselahin ang RSVP",
+    "closed": "Sarado na ang pag-sign up",
+    "waitlist": "Waitlist",
+    "signUp": "Mag-sign up",
+    "rsvp": "Mag-RSVP",
+    "orRemote": "{{place}} o remote",
+    "remote": "Remote",
+    "rolesOpen": " • {{count}} role ang bukas",
+    "paid": "May bayad",
+    "unpaid": "Walang bayad",
+    "viewDetails": "Tingnan ang mga detalye",
+    "workshop": "Workshop",
+    "details": "Mga detalye",
+    "resourceLibrary": "Library ng mga resource • {{category}}",
+    "resource": "Resource",
+    "openLibrary": "Buksan ang library",
+    "crewCall": "Crew call",
+    "paidGig": "Bayad na gig",
+    "viewJob": "Tingnan ang trabaho"
+  },
+  "Page": {
+    "tabs": {
+      "all": "Lahat",
+      "people": "Mga tao",
+      "projects": "Mga proyekto",
+      "spaces": "Mga Room",
+      "events": "Mga event",
+      "opportunities": "Mga Oportunidad",
+      "resources": "Mga resource"
+    },
+    "seekingOne": "Naghahanap ng {{role}}",
+    "titles": {
+      "near": "Mga Taong Puwedeng Maka-connect",
+      "spaces": "Mga Aktibong Room",
+      "events": "Mga Paparating na Event",
+      "calls": "Mga Casting Call",
+      "welcome": "Pagsisimula",
+      "posts": "Mga nangungunang post ngayong linggo"
+    },
+    "groups": {
+      "actors": {
+        "tagline": "Maghanap ng Talent",
+        "description": "Mga nagtatanghal para sa screen, entablado, at mikropono, mula sa mga bida hanggang extra, voice work, at stunt."
+      },
+      "above-the-line": {
+        "tagline": "Magdirek, Mag-produce, Magsulat",
+        "description": "Ang mga pangunahing malikhaing role at pamumunong gumagabay sa pelikula mula development hanggang screen."
+      },
+      "below-the-line": {
+        "tagline": "Crew at mga departamento",
+        "description": "Ang crew at mga departamentong bumubuo sa larawan at tunog, sa set at sa post."
+      }
+    },
+    "notes": {
+      "creators": "Mga showrunner",
+      "development": "Iskrip, Kuwento, Packaging",
+      "production": "Mga AD, coordinator, at PA"
+    },
+    "browseGroup": "Tingnan ang {{group}}",
+    "tiles": {
+      "spaces": {
+        "label": "Mga Room",
+        "tagline": "Sumali sa Isang Komunidad",
+        "browse": "Tingnan ang mga Room",
+        "description": "Mga komunidad sa loob ng Collective para sa isang craft, lugar, o proyekto. Sumali sa isa para mag-post, mag-chat, at makakilala ng mga tao."
+      },
+      "projects": {
+        "label": "Mga proyekto",
+        "tagline": "Tumuklas at Makipagtulungan",
+        "browse": "Tingnan ang mga Proyekto",
+        "description": "Mga pelikula at seryeng ginagawa ng mga miyembro, at ang mga taong hinahanap nila."
+      },
+      "events": {
+        "label": "Mga event",
+        "tagline": "Makipagkita, Matuto, at Mag-network",
+        "browse": "Tingnan ang mga Event",
+        "description": "Mga screening, workshop, at meetup, online at sa buong rehiyon."
+      },
+      "casting": {
+        "label": "Mga Casting Call",
+        "tagline": "Mga Audition at Role",
+        "browse": "Tingnan ang mga Casting Call",
+        "description": "Mga audition at role na ipinost ng mga miyembro, may bayad at wala."
+      },
+      "jobs": {
+        "label": "Job Board",
+        "tagline": "Trabaho at Mga Bayad na Gig",
+        "browse": "Tingnan ang Job Board",
+        "description": "Mga bayad na gig at crew call mula sa mga produksyon ng mga miyembro."
+      }
+    },
+    "photoLabel": "Header ng Tumuklas",
+    "title": "Tumuklas",
+    "change": "Baguhin ang mga seksyon",
+    "joinFree": "Sumali nang libre",
+    "intro": "Maghanap ng mga tao, proyekto, oportunidad, at mga nangyayari sa buong Collective.",
+    "show": "Ipakita sa Tumuklas",
+    "nothing": "Wala pang matutuklasan",
+    "nothingBody": "Lalabas dito ang mga bagong miyembro, proyekto, at event kapag dumating na ang mga ito.",
+    "jobBoard": "Job Board",
+    "learning": "Pag-aaral at Mga Resource",
+    "panel": {
+      "heading": {
+        "actors": "Mga nagtatanghal",
+        "above-the-line": "Mga role",
+        "below-the-line": "Mga departamento",
+        "spaces": "Mga sikat na Room",
+        "projects": "Mga aktibong proyekto",
+        "events": "Mga paparating",
+        "casting": "Mga bukas na role",
+        "jobs": "Mga bukas na gig"
+      },
+      "members_one": "{{count}} miyembro",
+      "members_other": "{{count}} miyembro",
+      "roles_one": "{{count}} role",
+      "roles_other": "{{count}} role",
+      "departments_one": "{{count}} departamento",
+      "departments_other": "{{count}} departamento",
+      "spaces_one": "{{count}} Room",
+      "spaces_other": "{{count}} Room",
+      "projects_one": "{{count}} proyekto",
+      "projects_other": "{{count}} proyekto",
+      "events_one": "{{count}} event",
+      "events_other": "{{count}} event",
+      "open_one": "{{count}} ang bukas",
+      "open_other": "{{count}} ang bukas",
+      "paid": "May bayad",
+      "unpaid": "Walang bayad"
+    }
+  }
+}

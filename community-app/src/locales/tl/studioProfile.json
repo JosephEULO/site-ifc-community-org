@@ -1,0 +1,120 @@
+{
+  "Header": {
+    "edit": "I-edit ang profile",
+    "admin": "Banner at larawan",
+    "more": "Higit pang aksyon",
+    "breadcrumb": "Breadcrumb",
+    "members": "Mga miyembro",
+    "moderator": "Moderator",
+    "roles": "Mga role: ",
+    "since": "Miyembro mula noong {{year}}",
+    "coverPhoto": "Default na cover ng profile"
+  },
+  "Panels": {
+    "slots": {
+      "0": "Pangunahin",
+      "1": "Pangalawa",
+      "2": "Pangatlo"
+    },
+    "addPortfolio": "Magdagdag sa portfolio mo",
+    "tmdb": "Galing sa TMDB ang ilang credit.",
+    "projects": "Mga proyekto",
+    "browseProjects": "Tingnan ang mga proyekto",
+    "projectsEmpty": "Lumalabas dito ang mga proyektong sinimulan o sinalihan mo.",
+    "edit": "I-edit",
+    "add": "Magdagdag",
+    "srRoles": " ng mga role",
+    "srSkills": " ng mga kasanayan",
+    "roles": "Mga role",
+    "skills": "Mga kasanayan",
+    "membersWith": "Mga miyembrong may kasanayan sa {{skill}}",
+    "skillsPrompt": "Ang mga kaya mong gawin, hiwalay sa mga role mo: Steadicam, color grading, stage combat. Idagdag ang mga ito sa I-edit ang profile.",
+    "special": "Mga espesyal na kasanayan",
+    "equipment": "Kagamitan",
+    "recentPosts": "Mga kamakailang post",
+    "nothing": "Wala pang ibinabahagi rito",
+    "nothingOwner": "Lalabas dito ang mga post mo kapag may ibinahagi ka na."
+  },
+  "Overview": {
+    "reel": "Reel",
+    "featuredWork": "Mga Itinatampok na Gawa",
+    "addReel": "Magdagdag ng reel mula sa YouTube o Vimeo at magpe-play ito rito.",
+    "viewAllWork": "Tingnan ang lahat ng gawa",
+    "prevReel": "Nakaraang reel",
+    "untitled": "Reel na walang pamagat",
+    "sample": "Sample na reel. Magdagdag ng link ng YouTube o Vimeo para mapanood ito rito.",
+    "nextReel": "Susunod na reel",
+    "reelN": "Reel {{n}}: {{title}}",
+    "closed": "Sarado na",
+    "owner": "May-ari",
+    "viewAllProjects": "Tingnan ang lahat ng proyekto",
+    "recentProjects": "Mga Kamakailang Proyekto",
+    "primary": "Pangunahin",
+    "also": "Iba pang role",
+    "basedIn": "Nakabase sa",
+    "pronouns": "Pronouns",
+    "openTo": "Bukas sa",
+    "collaborating": "Collab",
+    "glance": "Sa Isang Tingin",
+    "labelColon": "{{label}}:",
+    "noRoles": "Wala pang napiling role.",
+    "noSkills": "Wala pang nakalistang kasanayan.",
+    "links": "Mga link",
+    "newTab": "(magbubukas sa bagong tab)",
+    "about": "Tungkol sa akin",
+    "bioPrompt": "Magkuwento nang kaunti tungkol sa iyo at sa trabaho mo.",
+    "addBio": "Magdagdag ng bio",
+    "noBio": "Wala pang bio.",
+    "aside": "Tungkol sa miyembrong ito"
+  },
+  "Page": {
+    "tabs": {
+      "overview": "Overview",
+      "projects": "Mga proyekto",
+      "work": "Mga Reel at Gawa",
+      "credits": "Mga credit",
+      "skills": "Mga Kasanayan at Role",
+      "activity": "Aktibidad",
+      "admin": "Admin"
+    },
+    "notFound": "Hindi nahanap ang miyembro",
+    "browse": "Tingnan ang mga miyembro",
+    "your": "profile mo",
+    "theirs": "{{name}}",
+    "tabsLabel": "Profile ni {{name}}",
+    "noWork": "Wala pang ibinabahaging reel o gawa.",
+    "noCredits": "Wala pang nakalistang credit.",
+    "tmdbImport": "Puwede ka ring mag-import ng mga credit mula sa TMDB sa <a>profile editor</a> mo.",
+    "coverNote": "Kapag walang sariling banner, ang cover photo ng Studio ang ipinapakita ng profile; palitan iyon gamit ang “Palitan ang litrato” sa cover."
+  },
+  "Visitor": {
+    "title": "Mag-sign in para makita ang buong profile",
+    "body": "Ibinabahagi ni {{name}} ang profile niya sa mga miyembro ng Collective: ang bio, portfolio, at mga post niya. Libre ang membership.",
+    "signIn": "Mag-sign in",
+    "join": "Sumali sa Collective, libre"
+  },
+  "Arrange": {
+    "open": "Ayusin ang mga card",
+    "region": "Ayusin ang mga card",
+    "hint": "I-drag ang mga card sa hawakan nila, o gamitin ang Itaas, Ibaba, at ang mga button ng column, saka i-save. Ganitong pagkakasunod-sunod ang makikita ng lahat ng titingin sa profile.",
+    "auditNote": "Itinatala sa Audit log ang pagbabago kasama ang pangalan mo.",
+    "reset": "Ibalik sa default",
+    "save": "I-save ang pagkakasunod-sunod",
+    "saveFailed": "Hindi ma-save ang pagkakasunod-sunod.",
+    "toMain": "Sa pangunahing column",
+    "toSide": "Sa column sa gilid",
+    "nothingYet": "Wala pa rito."
+  },
+  "CardOrder": {
+    "cards": {
+      "about": "Tungkol sa akin",
+      "work": "Mga itinatampok na gawa",
+      "projects": "Mga kamakailang proyekto",
+      "glance": "Sa isang tingin",
+      "roles": "Mga role at kasanayan",
+      "links": "Mga link"
+    },
+    "unreadable": "Hindi mabasa ang pagkakasunod-sunod. Subukan ulit.",
+    "once": "Kailangang lumabas nang isang beses ang bawat card. I-reload at subukan ulit."
+  }
+}

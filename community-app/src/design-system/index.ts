@@ -14,3 +14,4 @@ export * from './DateTile';
 export * from './QuietBoundary';
 export * from './ChipRow';
 export * from './Hero';
+export * from './direction';

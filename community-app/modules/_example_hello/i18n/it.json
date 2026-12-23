@@ -1,0 +1,12 @@
+{
+  "module": {
+    "label": "Saluto di esempio",
+    "description": "Esempio solo per i test, creato con il kit dei moduli. I membri non lo vedono mai."
+  },
+  "screen": {
+    "title": "Un saluto dal kit dei moduli",
+    "intro": "Una pagina di esempio: il saluto qui sotto arriva dalla tabella di questo modulo.",
+    "loading": "Caricamento del saluto…",
+    "failed": "Non è stato possibile caricare il saluto."
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "Parts": {
+    "members_other": "{{n}} 位成员",
+    "private": "私密",
+    "failed": "操作没有成功。",
+    "unfeature": "取消精选",
+    "feature": "设为精选",
+    "seeChallenges": "查看挑战",
+    "topicsOf": "{{name}} 的话题",
+    "featured": "精选房间",
+    "earlier": "前面的精选房间",
+    "more": "更多精选房间",
+    "joinToCreate": "加入后即可创建房间",
+    "create": "创建房间",
+    "request": "申请开设房间"
+  },
+  "Request": {
+    "description": "告诉团队这个房间的用途。获批后，房间会创建好，并由你担任版主。",
+    "name": "名字",
+    "tagline": "标语",
+    "taglinePlaceholder": "用一句话说明它的用途",
+    "purpose": "用途",
+    "who": "谁可以加入",
+    "topics": "话题（最多 {{limit}} 个，用逗号分隔）",
+    "topicsPlaceholder": "恐怖、实拍特效",
+    "why": "Collective 为什么需要它（可选）",
+    "cancel": "取消",
+    "send": "发送申请"
+  },
+  "Mine": {
+    "leaveConfirm": "退出 {{name}}？",
+    "title": "我的房间",
+    "viewAll": "查看全部",
+    "empty": "加入房间后，它会显示在这里。",
+    "newPosts": "新帖子",
+    "more": "{{name}} 的更多选项",
+    "open": "打开",
+    "leave": "退出"
+  },
+  "Events": {
+    "title": "房间近期活动"
+  },
+  "About": {
+    "title": "关于房间",
+    "body": "房间是 Collective 中有明确主题的小社区。加入现有的房间，或申请开设自己的房间，与志同道合的创作者建立联系、分享作品、获取反馈并合作项目。"
+  },
+  "Invites": {
+    "none": "没有待处理的邀请。房间版主邀请你时，会显示在这里。",
+    "title": "我的邀请",
+    "by": "{{name}} 邀请了你",
+    "youWere": "你收到了邀请",
+    "accept": "接受",
+    "decline": "拒绝"
+  },
+  "Requests": {
+    "status": {
+      "pending": "等待团队处理",
+      "approved": "已批准",
+      "declined": "未获批准"
+    },
+    "none": "你还没有申请过房间。",
+    "title": "我的申请",
+    "teamSaid": "团队答复：“{{note}}”",
+    "open": "打开你的房间"
+  },
+  "Page": {
+    "tabs": {
+      "all": "所有房间",
+      "mine": "我的房间",
+      "explore": "探索",
+      "invites": "我的邀请",
+      "requests": "我的申请"
+    },
+    "types": {
+      "all": "所有类型",
+      "public": "开放",
+      "members": "仅限成员",
+      "private": "私密",
+      "green_rooms": "候场室"
+    },
+    "photoLabel": "房间页面页眉",
+    "title": "房间",
+    "intro": "以兴趣为纽带的社区，让大家一起交流、协作、学习和创作。",
+    "views": "房间视图",
+    "waiting": " 个待处理",
+    "search": "搜索房间",
+    "searchPlaceholder": "搜索房间…",
+    "type": "类型",
+    "topic": "话题",
+    "allTopics": "所有话题",
+    "layout": "布局",
+    "grid": "网格",
+    "list": "列表",
+    "mine": "我的房间",
+    "explore": "可以探索的房间",
+    "all": "所有房间",
+    "sortBy": "排序方式",
+    "active": "最活跃",
+    "members": "成员最多",
+    "newest": "最新",
+    "name": "名称 A 到 Z",
+    "noneMine": "你还没有加入任何房间",
+    "noMatch": "还没有符合条件的房间",
+    "noneMineBody": "探索各个房间，加入适合你作品的那些。",
+    "noMatchBody": "试试其他搜索词、类型或话题。",
+    "showing_other": "显示 {{shown}} 个房间，共 {{count}} 个",
+    "loadMore": "加载更多",
+    "aside": "你的房间"
+  }
+}

@@ -103,7 +103,7 @@ function Spotlight({ jobs }: { jobs: Job[] }) {
       <SectionTitle id="jobs-spotlight">{t('Jobs.spotlightTitle')}</SectionTitle>
       <ul className="grid gap-4 md:grid-cols-2">
         {jobs.slice(0, 2).map((j) => (
-          <li key={j.id} className="relative flex items-center gap-4 rounded-xl border border-tungsten/70 bg-gradient-to-r from-gold-wash to-surface p-5">
+          <li key={j.id} className="relative flex items-center gap-4 rounded-xl border border-tungsten/70 bg-gradient-to-r rtl:bg-gradient-to-l from-gold-wash to-surface p-5">
             <JobThumb job={j} className="size-16" />
             <div className="min-w-0">
               <Pill tone="goldSolid">{t('Common.spotlight')}</Pill>

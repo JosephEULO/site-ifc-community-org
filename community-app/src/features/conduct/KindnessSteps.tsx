@@ -63,7 +63,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { CONDUCT_PATH, currentConduct } from '@/core/conduct';
 import { useT } from '@/core/i18n';
-import { ErrorList, QuietBoundary } from '@/design-system';
+import { ErrorList, QuietBoundary, useDir } from '@/design-system';
 import { LanguagePicker } from '@/features/languages/LanguagePicker';
 import { HEADING, KC_COLOURS, TITLE_FONT, useConductAgreement, VALUE_KEYS, ValueIcon, type Level } from './KindnessCard';
 
@@ -97,7 +97,7 @@ export const CARD_AUDIO = [1, 2, 3, 4].map((n) => ({
 function LineIcon({ d, className = 'size-4', strokeWidth = 1.8 }: { d: React.ReactNode; className?: string; strokeWidth?: number }) {
   return (
     <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth}
-      strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`}>{d}</svg>
+      strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className} ${d === ICON.right || d === ICON.left ? 'rtl:-scale-x-100' : ''}`}>{d}</svg>
   );
 }
 const ICON = {
@@ -112,7 +112,7 @@ const ICON = {
 /** The card titles: a serif, the second part in gold italic. */
 const CARD_TITLE: React.CSSProperties = { fontFamily: TITLE_FONT.fontFamily, fontWeight: 450, lineHeight: 1.08, letterSpacing: '-0.01em' };
 /** Over the photo: dark enough everywhere for the words (contrast), a little lighter at the top where the faces are. */
-const SHADE = 'linear-gradient(180deg, rgba(16,15,18,0.42) 0%, rgba(16,15,18,0.66) 30%, rgba(16,15,18,0.80) 62%, rgba(16,15,18,0.90) 100%), linear-gradient(90deg, rgba(16,15,18,0.45) 0%, rgba(16,15,18,0.10) 70%)';
+const shade = (rtl: boolean) => `linear-gradient(180deg, rgba(16,15,18,0.42) 0%, rgba(16,15,18,0.66) 30%, rgba(16,15,18,0.80) 62%, rgba(16,15,18,0.90) 100%), linear-gradient(${rtl ? 270 : 90}deg, rgba(16,15,18,0.45) 0%, rgba(16,15,18,0.10) 70%)`;
 
 export function KindnessSteps({ titleId, level = 2, updated = false, onFullCode, onAgreed }: {
   titleId: string;
@@ -125,6 +125,7 @@ export function KindnessSteps({ titleId, level = 2, updated = false, onFullCode,
   onAgreed: () => void;
 }) {
   const { t } = useT('conduct');
+  const rtl = useDir() === 'rtl';
   const [step, setStep] = useState(0);
   const moved = useRef(false);
   const root = useRef<HTMLDivElement>(null);
@@ -230,7 +231,7 @@ export function KindnessSteps({ titleId, level = 2, updated = false, onFullCode,
       {/* The card's photo (decorative) and the shade that keeps the words readable over it. */}
       <img src={PHOTOS[step]} alt="" aria-hidden="true" decoding="async" data-testid="kc-photo"
         className="pointer-events-none absolute inset-0 -z-20 size-full object-cover object-top" style={{ filter: 'sepia(0.85) saturate(0.95) brightness(0.7)' }} />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10" style={{ background: SHADE }} />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10" style={{ background: shade(rtl) }} />
       {/* "Step n of 4", read aloud on every move; the dashes and "n of 4" in the footer are what shows. */}
       <p aria-live="polite" aria-atomic="true" className="sr-only">{t('Steps.progress', { step: step + 1, total: TOTAL })}</p>
 

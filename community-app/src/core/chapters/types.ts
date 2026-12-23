@@ -18,8 +18,9 @@ import type { FeedItem } from '../api/mockApi';
 
 export const FESTIVAL_SITE_URL = 'https://festivals.theindiefilmcollective.org';
 export const CHAPTER_LIMITS = { name: 80, area: 80, description: 1000, slug: 32 } as const;
-/** The languages a chapter's site can open in (Thai for Bangkok would come with a Thai translation). */
-export const CHAPTER_LANGUAGES = ['en', 'es', 'fr', 'pt'] as const;
+/** The languages a chapter's site can open in: every one the site has. It opens in one only while that language is switched on
+ *  (core/languages/choose.ts); otherwise the reader's browser language or English shows, as on the main site. */
+export const CHAPTER_LANGUAGES = ['en', 'es', 'fr', 'pt', 'zh', 'ja', 'ko', 'hi', 'it', 'de', 'tl', 'ar', 'ru', 'vi', 'th'] as const;
 export type ChapterLanguage = (typeof CHAPTER_LANGUAGES)[number];
 /** Subdomains the Collective keeps for itself; the database refuses them too. */
 export const RESERVED_SUBDOMAINS = [

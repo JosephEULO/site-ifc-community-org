@@ -123,7 +123,7 @@ function LabCard() {
   return (
     <StudioCard aria-labelledby="lounge-lab" className="relative isolate overflow-hidden">
       <div className="absolute inset-0 -z-10"><PhotoImg photo={photo} /></div>
-      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-l from-ink via-ink/80 to-ink/20" />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-l rtl:bg-gradient-to-r from-ink via-ink/80 to-ink/20" />
       <div className="flex min-h-[190px] flex-col items-center justify-center gap-3 p-6 text-center sm:items-end sm:pe-8">
         <div className="flex flex-col items-center gap-2">
           <h2 id="lounge-lab" className="text-2xl font-medium tracking-[0.22em]">{t('Side.labTitle')}</h2>

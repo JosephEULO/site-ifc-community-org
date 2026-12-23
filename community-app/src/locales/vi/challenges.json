@@ -1,0 +1,181 @@
+{
+  "Kinds": {
+    "fallback": "Thử thách",
+    "weekly": {
+      "label": "Hằng tuần",
+      "plural": "Hằng tuần",
+      "blurb": "Đề bài nhanh, một phim trong một tuần."
+    },
+    "monthly": {
+      "label": "Hằng tháng",
+      "plural": "Hằng tháng",
+      "blurb": "Một tháng để làm một phim ngắn."
+    },
+    "festival": {
+      "label": "Liên hoan phim",
+      "plural": "Liên hoan phim",
+      "blurb": "Thử thách quy mô lớn hơn, kết thúc bằng buổi chiếu ở liên hoan phim."
+    },
+    "script_to_screen": {
+      "label": "Script to Screen",
+      "plural": "Script to Screen",
+      "blurb": "Mỗi năm một lần và chỉ dành cho kịch bản. Kịch bản thắng giải sẽ được sản xuất."
+    }
+  },
+  "Phase": {
+    "upcoming": "Sắp diễn ra",
+    "open": "Đang nhận bài dự thi",
+    "judging": "Đang chấm giải",
+    "results": "Đã công bố người thắng giải"
+  },
+  "ChallengesGate": {
+    "unavailableTitle": "Trang này không khả dụng",
+    "backHome": "Quay lại Trang chủ",
+    "unavailableBody": "Có thể trang đã được chuyển đi, hoặc hiện chưa mở.",
+    "offNote": "Thử thách đang tắt. Chỉ bạn thấy trong lúc thiết lập; thành viên không thấy gì cho đến khi bạn bật mô-đun.",
+    "adminModules": "Quản trị, Mô-đun"
+  },
+  "ChallengesPage": {
+    "tabs": {
+      "current": "Đang mở",
+      "upcoming": "Sắp diễn ra",
+      "past": "Đã qua"
+    },
+    "eyebrow": "Làm phim",
+    "title": "Thử thách",
+    "sample": "Thử thách mẫu",
+    "create": "Tạo Thử thách",
+    "intro": "Đề bài hằng tuần và hằng tháng, các thử thách liên hoan phim, và Script to Screen mỗi năm một lần. Hãy làm một tác phẩm, gửi dự thi và xem tác phẩm trên màn ảnh lớn.",
+    "when": "Khi nào",
+    "kind": "Loại Thử thách",
+    "emptyCurrent": "Hiện không có Thử thách nào đang mở",
+    "emptyUpcoming": "Chưa có gì sắp diễn ra",
+    "emptyPast": "Chưa có Thử thách nào đã qua",
+    "emptyStaff": "Tạo một Thử thách, buổi khởi động và buổi chiếu phim sẽ được đưa vào Sự kiện.",
+    "emptyMember": "Hãy sớm quay lại, hoặc xem tab khác."
+  },
+  "ChallengeCard": {
+    "kicksOff": "Khởi động ngày {{date}}",
+    "deadline": "Hạn nộp {{date}}",
+    "closed": "Đã đóng ngày {{date}}",
+    "entries_other": "{{count}} bài dự thi",
+    "youEntered": "Bạn đã dự thi"
+  },
+  "ChallengeFormDialog": {
+    "editTitle": "Chỉnh sửa {{title}}",
+    "description": "Khi công bố, buổi khởi động và buổi chiếu phim được đưa vào Sự kiện, và tự cập nhật theo mọi thay đổi bạn thực hiện ở đây.",
+    "title": "Tên phim",
+    "kind": "Loại",
+    "kindOption": "{{label}}: {{blurb}}",
+    "summary": "Tóm tắt (hiển thị trên thẻ)",
+    "briefWriters": "Đề bài cho biên kịch",
+    "brief": "Đề bài",
+    "rules": "Thể lệ (bắt đầu dòng bằng “- ” để tạo danh sách)",
+    "prize": "Giải thưởng (không bắt buộc)",
+    "prizePlaceholder": "Kịch bản thắng giải sẽ được Collective sản xuất.",
+    "kickoffPlace": "Địa điểm khởi động",
+    "writingStarts": "Bắt đầu viết",
+    "productionStarts": "Bắt đầu sản xuất",
+    "writingEnds": "Kết thúc viết",
+    "productionEnds": "Kết thúc sản xuất",
+    "announceAtEvent": "Công bố người thắng giải tại một sự kiện",
+    "holdScreening": "Tổ chức buổi chiếu phim",
+    "winnerAnnouncement": "Công bố người thắng giải",
+    "announcementPlace": "Địa điểm công bố",
+    "screeningPlace": "Địa điểm chiếu phim",
+    "published": "Đã công bố: thành viên và khách đều thấy, và các sự kiện của Thử thách hiển thị trong Sự kiện",
+    "save": "Lưu Thử thách",
+    "createButton": "Tạo Thử thách",
+    "room": "Phòng",
+    "wholeCommunity": "Toàn thể cộng đồng"
+  },
+  "ChallengePage": {
+    "all": "Tất cả Thử thách",
+    "yearly": "Hằng năm",
+    "notPublished": "Chưa công bố",
+    "prize": "Giải thưởng:",
+    "brief": "Đề bài",
+    "rules": "Thể lệ"
+  },
+  "Calendar": {
+    "heading": "Lịch",
+    "kickoff": "Khởi động",
+    "writingPeriod": "Thời gian viết",
+    "productionPeriod": "Thời gian sản xuất",
+    "range": "{{from}} đến {{to}}",
+    "deadline": "Hạn nộp bài",
+    "winnerAnnounced": "Công bố người thắng giải",
+    "screening": "Buổi chiếu phim",
+    "seeInEvents": "Xem trong Sự kiện"
+  },
+  "EntryBox": {
+    "membersEnter": "Thành viên dự thi trong khoảng từ lúc khởi động đến hạn nộp.",
+    "signIn": "Đăng nhập để dự thi",
+    "opensAt": "Bắt đầu nhận bài dự thi từ lúc khởi động, {{when}}.",
+    "youEntered": "Bạn đã dự thi với “{{title}}”.",
+    "passed": "Đã hết hạn nộp nên giờ không thể thay đổi."
+  },
+  "EntryForm": {
+    "yourEntry": "Bài dự thi của bạn",
+    "enter": "Tham gia Thử thách này",
+    "changeIt": "Bạn có thể thay đổi hoặc rút bài cho đến hạn nộp, {{when}}.",
+    "changeEntry": "Bạn có thể thay đổi hoặc rút bài dự thi cho đến hạn nộp, {{when}}.",
+    "scriptTitle": "Tên kịch bản",
+    "filmTitle": "Tên phim",
+    "logline": "Logline (không bắt buộc)",
+    "script": "Kịch bản (PDF, tối đa 10 MB)",
+    "uploaded": "Đã tải lên: {{name}}. Chọn tệp khác để thay thế.",
+    "filmLink": "Link đến phim của bạn",
+    "credits": "Credit (không bắt buộc)",
+    "rightsScript": "Tôi đã viết kịch bản này và có quyền mang đi dự thi.",
+    "rightsFilm": "Tôi đã làm phim này cho Thử thách này, có quyền mang phim đi dự thi, và mọi người trong phim đều đã đồng ý xuất hiện.",
+    "scriptPrivacy": "Chỉ bạn và ban quản trị mới mở được kịch bản của bạn. Sau hạn nộp, các thành viên khác thấy tên và logline.",
+    "saved": "Đã lưu bài dự thi.",
+    "save": "Lưu bài dự thi",
+    "send": "Gửi bài dự thi",
+    "confirmWithdraw": "Rút bài dự thi của bạn?",
+    "withdraw": "Rút lại"
+  },
+  "Gallery": {
+    "winners": "Người thắng giải và bài dự thi",
+    "entries": "Bài dự thi",
+    "staffEarly": "Thành viên sẽ thấy các bài dự thi khi hết hạn nộp. Bạn thấy ngay bây giờ vì bạn thuộc ban quản trị.",
+    "judging": "Ban quản trị đang chọn người thắng giải.",
+    "voteMember": "Thành viên bình chọn: hãy chọn bài bạn thích nhất. Bạn có thể đổi lựa chọn cho đến khi ban quản trị công bố kết quả.",
+    "voteStaff": "Các thành viên đang bình chọn. Chỉ ban quản trị thấy số phiếu cho đến khi công bố kết quả; bài dự thi nhiều phiếu nhất sẽ nhận danh hiệu “Thành viên yêu thích nhất”.",
+    "emptyTitle": "Chưa có bài dự thi nào",
+    "emptyClosed": "Không có ai dự thi lần này.",
+    "emptyOpen": "Bài dự thi sẽ hiển thị ở đây khi được gửi đến.",
+    "signIn": "Đăng nhập để xem các bài dự thi."
+  },
+  "EntryCard": {
+    "aMember": "Một thành viên",
+    "previewScript": "Bản xem trước không lưu kịch bản. Trên trang chính thức, nút này sẽ mở tệp PDF.",
+    "membersChoice": "Thành viên yêu thích nhất",
+    "hidden": "Đã bị ban quản trị ẩn.",
+    "hiddenReason": "Đã bị ban quản trị ẩn: {{reason}}",
+    "watch": "Xem",
+    "openScript": "Mở kịch bản",
+    "scriptPrivate": "Kịch bản: chỉ tác giả và ban quản trị mới mở được",
+    "votes_other": "{{count}} phiếu của thành viên",
+    "yourVote": "Lựa chọn của bạn",
+    "vote": "Bình chọn",
+    "forTitle": "cho {{title}}",
+    "takeBack": "Nhấn lần nữa để rút lại.",
+    "award": "Giải",
+    "awardPlaceholder": "Giải Nhất",
+    "place": "Hạng",
+    "saveAward": "Lưu giải",
+    "whyHide": "Vì sao bạn ẩn bài này? Người dự thi sẽ thấy lý do.",
+    "showAgain": "Hiển thị lại",
+    "hide": "Ẩn"
+  },
+  "StaffBar": {
+    "edit": "Chỉnh sửa Thử thách",
+    "takeDown": "Gỡ kết quả",
+    "publish": "Công bố kết quả",
+    "confirmRemove": "Gỡ “{{title}}” cùng các bài dự thi và sự kiện của Thử thách này?",
+    "awardsHint": "Trao giải cho các bài dự thi bên dưới, rồi công bố kết quả. Cho đến lúc đó, chỉ ban quản trị thấy các giải.",
+    "takeDownHint": "Khi gỡ kết quả, phần bình chọn của thành viên sẽ mở lại cho đến khi bạn công bố lần nữa."
+  }
+}
