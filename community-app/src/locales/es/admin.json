@@ -1472,12 +1472,14 @@
     "cameraOnNotice": "La transmisión con cámara está activada, con {{provider}}.",
     "providerNames": {
       "cloudflare_stream": "Cloudflare Stream Live",
+      "cloudflare_realtime": "Cloudflare Realtime",
       "agora": "Agora",
       "zoom": "Zoom (Video SDK)",
       "other": "Otro: los anfitriones pegan cualquier enlace https"
     },
     "cameraOff": {
       "cloudflare_stream": "La transmisión con cámara está desactivada. Actívala cuando las claves de Cloudflare Stream estén guardadas en Administración, Claves de API (o configuradas como secretos del servidor); hasta entonces dice «Aún sin conectar».",
+      "cloudflare_realtime": "La transmisión con cámara está desactivada. Cloudflare Realtime necesita su módulo activado en Administración, Módulos, y sus dos claves guardadas como secretos del servidor. Después, activa la transmisión con cámara.",
       "agora": "La transmisión con cámara está desactivada. Actívala cuando las claves de Agora estén guardadas en Administración, Claves de API (o configuradas como secretos del servidor); hasta entonces dice «Aún sin conectar».",
       "zoom": "La transmisión con cámara está desactivada. Actívala cuando las claves del Video SDK de Zoom estén guardadas en Administración, Claves de API (o configuradas como secretos del servidor); hasta entonces dice «Aún sin conectar».",
       "other": "La transmisión con cámara está desactivada. Actívala cuando estés listo (Otro no necesita claves)."
@@ -1490,18 +1492,21 @@
     "provider": "Proveedor de cámara",
     "providers": {
       "cloudflare_stream": "Cloudflare Stream Live (predeterminado)",
+      "cloudflare_realtime": "Cloudflare Realtime (gratis hasta el límite mensual)",
       "agora": "Agora",
       "zoom": "Zoom (Video SDK)",
       "other": "Otro: los anfitriones pegan cualquier enlace https"
     },
     "providerNote": {
       "cloudflare_stream": "Se reproduce dentro de la página con WebRTC.",
+      "cloudflare_realtime": "Se reproduce dentro de la página. Usa el mismo video gratuito que las llamadas y las Reuniones, y se detiene en tu límite mensual.",
       "agora": "Se reproduce dentro de la página con el reproductor de Agora.",
       "zoom": "Se reproduce dentro de la página con el Video SDK de Zoom.",
       "other": "Los anfitriones pegan cualquier enlace https en lugar de usar la cámara. Las transmisiones HLS y los archivos de video se reproducen dentro de la página; otros sitios reciben un botón «Unirse en vivo», porque la página nunca inserta un sitio que no conoce."
     },
     "keepProvider": "Las sesiones que ya están en vivo mantienen el proveedor con el que empezaron.",
     "replaysTo": "Las grabaciones van a Cloudflare Stream.",
+    "replaysNeedStream": "Sin las claves de Cloudflare Stream no hay repetición, y la página lo dice.",
     "cameraOn": "Transmisión con cámara activada",
     "hosts": "Quién puede transmitir en vivo con la cámara",
     "hostOptions": {
@@ -1541,6 +1546,18 @@
     "capHint": "Como máximo los {{n}} GB gratuitos al mes, para que el video nunca cueste dinero. Cloudflare cobra a partir de ahí, así que el sitio se detiene antes.",
     "warn": "Avisarme al llegar a (porcentaje del límite)",
     "warnHint": "Recibes un aviso al mes cuando el video llega a este punto."
+  },
+  "LiveVideo": {
+    "moduleOff": "El módulo Cloudflare Realtime está desactivado, así que la transmisión con cámara aún no puede empezar. Actívalo en Administración, Módulos.",
+    "title": "Video en vivo este mes (estimado)",
+    "used": "Video en vivo usado este mes",
+    "others": "Las llamadas y las Reuniones usaron {{n}} GB. Juntos comparten {{cap}} GB al mes.",
+    "atCap": "Se alcanzó el límite: no puede empezar otra transmisión ni entrar nadie más a ver hasta el mes que viene, salvo que lo subas.",
+    "nearCap": "Casi en el límite.",
+    "cap": "Límite mensual para las transmisiones (GB)",
+    "capHint": "Una parte de los {{n}} GB compartidos, para que las transmisiones no agoten lo que necesitan las llamadas y las Reuniones.",
+    "viewers": "Máximo de personas viendo una transmisión",
+    "viewersHint": "De 1 a 500. Una transmisión llena usa unos {{gb}} GB por hora."
   },
   "PictureToggle": {
     "shown": "Imagen mostrada sobre el banner.",

@@ -829,3 +829,14 @@ A feature of **Profiles** (`core_profiles`), in the **You** group. Starts **off*
 - **Before the migration runs:** the switch reads off (no row), nothing reads a new row, and nothing answers 500.
 - **Website:** site-ifc-landing-org module `role-categories-v2` (off by default) adds the same groups to the sign-up card. Turn this switch on first, or together.
 - **Tests:** `cloudflare/data/test/role-categories-v2.test.mjs`, `src/features/profiles/roles/roleCategoriesV2.ui.test.tsx`, browser tests `e2e/role-categories-v2.spec.ts`.
+
+## Live from the camera over Cloudflare Realtime (LIVE-004)
+
+Not a module of its own: a camera provider, `cloudflare_realtime`, next to Cloudflare Stream Live, Agora and Zoom in Admin, Live. Not picked by default. It needs `realtime_video` on with `CLOUDFLARE_REALTIME_APP_ID` and `CLOUDFLARE_REALTIME_APP_SECRET`, and camera Live switched on. Who may host and who may watch are the rules Live already had.
+
+- **How it runs.** `cloudflare/data/src/modules/liveRealtime.js` (`POST /live/realtime`) and `src/core/live/liveStream.ts`. The host's browser sends the camera and sound once; each viewer has a connection that only receives. Who may watch is asked again at every step (viewers every 30 seconds, the host every 15), and losing the Room or the tier ends the picture. Both sides connect again by themselves when the network changes.
+- **Limits.** `live_settings.live_viewer_limit` (100; 1 to 500), taken in one statement so the last seat goes to one person. `live_settings.live_monthly_gb_cap` (400), a part of the shared `realtime_monthly_gb_cap`. At 80 percent the host sees it and the Super Admin gets one notice a month. At Live's limit no new Live starts and nobody new joins, but people watching can stay; at the shared cap everything stops.
+- **The count.** Each viewer's video, at 0.6 GB an hour, from connecting to 75 seconds after their last sign of life at most. The host's picture is held to 1.2 Mbit/s so the estimate holds. `realtime_usage.live_stream_minutes` is Live's part of `stream_minutes`.
+- **Load.** Measured in the test: a viewer's check reads about 18 rows and writes 1. A hundred viewers are about 12,000 requests, 216,000 rows read and 12,000 written an hour.
+- **Replays.** As with the other providers, the host's browser records and uploads to Cloudflare Stream. Without Stream's keys nothing is recorded and the page says so.
+- **Tests.** `cloudflare/data/test/live-realtime.test.mjs`, `src/core/live/liveStream.test.ts`, `src/features/live/realtimeStage.ui.test.tsx`, `e2e/live-realtime.spec.ts` (real WebRTC in the test browser, through a relay in the page).

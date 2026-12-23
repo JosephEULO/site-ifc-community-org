@@ -1,6 +1,6 @@
 /**
  * Live from the camera (plan section 2l item 12). The host's and viewers' screens talk to a CameraAdapter; the provider
- * behind it is Cloudflare Stream Live (the default), Agora or Zoom (the Video SDK), which the Super Admin picks in Admin,
+ * behind it is Cloudflare Stream Live (the default), Cloudflare Realtime, Agora or Zoom (the Video SDK), which the Super Admin picks in Admin,
  * Live (Joey, 2026-11-13 and 2026-11-14). The same adapter hands out Zoom passes for Meetings (group video) and Zoom
  * attendee signatures for Zoom meeting links played in the page. The preview uses the demo adapter (no camera is opened, nothing is sent). The real site asks the live-pass
  * Edge Function for a short-lived pass, which answers "Not connected yet" until the chosen provider's secrets are set.
@@ -14,6 +14,8 @@ export type CameraCredentials =
   | { kind: 'whip'; whipUrl: string }
   | { kind: 'whep'; whepUrl: string }
   | { kind: 'agora'; appId: string; channel: string; uid: string; token: string; clientRole: 'host' | 'audience' }
+  /** Cloudflare Realtime (LIVE-004): nothing secret; each step goes through POST /live/realtime. replay: a recording can be kept. */
+  | { kind: 'realtime'; sessionId: string; role: 'host' | 'viewer'; replay: boolean }
   | { kind: 'zoom-video'; topic: string; signature: string; role: 'host' | 'viewer' | 'participant' }
   | { kind: 'zoom-meeting'; sdkKey: string; signature: string; meetingNumber: string; password: string };
 
@@ -56,6 +58,7 @@ function isCredentials(v: unknown): v is CameraCredentials {
   if (!c || typeof c !== 'object') return false;
   if (c.kind === 'whip') return typeof c.whipUrl === 'string' && /^https:\/\/customer-[a-z0-9]+\.cloudflarestream\.com\//.test(c.whipUrl);
   if (c.kind === 'whep') return typeof c.whepUrl === 'string' && /^https:\/\/customer-[a-z0-9]+\.cloudflarestream\.com\//.test(c.whepUrl);
+  if (c.kind === 'realtime') return typeof c.sessionId === 'string' && /^[0-9a-f-]{36}$/.test(c.sessionId) && (c.role === 'host' || c.role === 'viewer') && typeof c.replay === 'boolean';
   if (c.kind === 'agora') return ['appId', 'channel', 'uid', 'token'].every((k) => typeof c[k] === 'string') && (c.clientRole === 'host' || c.clientRole === 'audience');
   if (c.kind === 'zoom-video') {
     return typeof c.topic === 'string' && /^ifc-(live|meeting)-[0-9a-f-]{36}$/.test(c.topic) && typeof c.signature === 'string'
