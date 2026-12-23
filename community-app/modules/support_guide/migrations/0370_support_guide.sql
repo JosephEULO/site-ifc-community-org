@@ -26,12 +26,14 @@ create table if not exists support_guide_log (
   question text not null check (length(question) <= 2400),
   answer text not null,
   action text not null check (action in ('answered', 'unanswered', 'handoff', 'greeting')),
-  reason text check (reason is null or reason in ('distress', 'safety', 'complaint', 'money', 'legal', 'person')),
+  reason text check (reason is null or reason in ('distress', 'safety', 'complaint', 'money', 'legal', 'person', 'unsure')),
   -- rule: fixed words. answer: the saved answer as it is. ai: Cloudflare's AI worded the saved answer.
   wording text not null check (wording in ('rule', 'answer', 'ai')),
   used_answer_ids text not null default '[]',
   source_url text,
   ai_asked integer not null default 0 check (ai_asked in (0, 1)),
+  -- A crisis reply's alert. notified: on the site, email not known yet or over the day's limit. repeat: the same words again within two minutes.
+  alert text check (alert is null or alert in ('notified', 'emailed', 'email_failed', 'repeat')),
   helped integer check (helped is null or helped in (0, 1)),
   handled_at text
 );

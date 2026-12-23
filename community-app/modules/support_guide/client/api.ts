@@ -3,13 +3,15 @@ import { call } from '@/core/public';
 
 export type Status = 'draft' | 'approved' | 'retired';
 export type Action = 'answered' | 'unanswered' | 'handoff' | 'greeting';
-export type Reason = 'distress' | 'safety' | 'complaint' | 'money' | 'legal' | 'person';
+export type Reason = 'distress' | 'safety' | 'complaint' | 'money' | 'legal' | 'person' | 'unsure';
+/** A crisis reply's alert: on the site only, emailed too, not emailed, or the same words again within two minutes. */
+export type Alerted = 'notified' | 'emailed' | 'email_failed' | 'repeat';
 export type WordsBy = 'rule' | 'answer' | 'ai';
-/** id is null when a crisis reply couldn't be saved: the words still show. */
+/** id is null when the reply couldn't be saved: it still shows. */
 export interface Reply { id: number | null; text: string; action: Action; reason: Reason | null; wordsBy: WordsBy; source: { label: string; url: string } | null; draft: boolean }
 export interface Answer { id: number; slug: string; topic: string; question: string; otherWords: string[]; answer: string; sourceLabel: string; sourceUrl: string; isFix: boolean; status: Status; updatedAt: string }
 export type AnswerForm = Pick<Answer, 'topic' | 'question' | 'otherWords' | 'answer' | 'sourceLabel' | 'sourceUrl' | 'isFix' | 'status'>;
-export interface Entry { id: number; at: string; guide: string; question: string; answer: string; action: Action; reason: Reason | null; wordsBy: WordsBy; usedAnswerIds: number[]; sourceUrl: string | null; helped: boolean | null; handledAt: string | null }
+export interface Entry { id: number; at: string; guide: string; question: string; answer: string; action: Action; reason: Reason | null; wordsBy: WordsBy; usedAnswerIds: number[]; sourceUrl: string | null; helped: boolean | null; handledAt: string | null; alert: Alerted | null }
 export interface Log { entries: Entry[]; total: number; waiting: number }
 export type Done<T> = { ok: true; value: T } | { ok: false; errors: string[] };
 

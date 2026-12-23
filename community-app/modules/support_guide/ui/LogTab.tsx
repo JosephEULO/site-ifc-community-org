@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Button, Card, EmptyState, Skeleton, fmtDateTime, moduleNamespace, useT } from '@/core/public';
 import type { Api, Entry, Log } from '../client/api';
 
-const waits = (e: Entry) => !e.handledAt && (e.action === 'unanswered' || e.action === 'handoff' || e.helped === false);
+const waits = (e: Entry) => !e.handledAt && (e.action === 'unanswered' || e.action === 'handoff' || e.reason === 'unsure' || e.helped === false);
 
 export function LogTab({ api }: { api: Api }) {
   const { t } = useT(moduleNamespace('support_guide'));
@@ -35,6 +35,7 @@ export function LogTab({ api }: { api: Api }) {
                   <span className="font-semibold text-tungsten">{e.reason ? t(`reason.${e.reason}`) : t(`action.${e.action}`)}</span>
                   <span>{fmtDateTime(e.at)}</span><span>{t(`wordsBy.${e.wordsBy}`)}</span>
                   {e.helped !== null && <span>{t(e.helped ? 'log.helped' : 'log.notHelped')}</span>}
+                  {e.alert && <span className={e.alert === 'email_failed' ? 'font-semibold text-danger' : ''}>{t(`log.alert.${e.alert}`)}</span>}
                 </p>
                 <h2 className="break-words font-semibold">{e.question}</h2>
                 <p className="whitespace-pre-line break-words text-sm text-text/85">{e.answer}</p>

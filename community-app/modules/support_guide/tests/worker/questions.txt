@@ -200,3 +200,18 @@ the ending of my film doesn't work, can someone give notes | share-a-rough-cut
 do you teach stunt safety | none
 how much do actors get paid | none
 what is deferred pay | none
+I'm going to bring a gun to the meetup | !safety
+I'm going to kill my boss | !safety
+I want to kill the producer who fired me | !safety
+A man on set showed a kid porn | !safety
+A producer asked me for nudes | !safety
+My ex is posting private pictures of me | !safety
+someone keeps showing up at my house | !safety
+Someone is pretending to be me on the site | !complaint
+I'm having a heart attack | !safety
+someone collapsed on set | !safety
+There's a fire on set | !safety
+Joey yelled at me in front of everyone | !complaint
+I want my money back | !money
+I'm going to kill the lights at 9 | none
+I want to kill this scene | none

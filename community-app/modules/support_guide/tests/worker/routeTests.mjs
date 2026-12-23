@@ -1,5 +1,6 @@
 /** The route checks themselves, apart from what runs them, so they can run against any copy of the real Worker. */
-import { ALERTED_LINE, CRISIS_WORDS } from '../../worker/crisis.js';
+import { ALERTED_BEFORE, ALERTED_LINE, CRISIS_LINE, CRISIS_WORDS } from '../../worker/crisis.js';
+import { EMERGENCY_FIRST, NOT_PASSED_ON } from '../../worker/handoff.js';
 
 export function routeTests({ test, assert, world, signIn }) {
   const B = '/m/support-guide';
@@ -29,9 +30,9 @@ export function routeTests({ test, assert, world, signIn }) {
   });
 
   test('the AI words an answer; it is Cloudflare’s, and it is sent the question and the answers only', async () => {
-    const { w, sent, sayWithAi } = world(); sayWithAi('Yes. Joining the collective is free.'); sent.length = 0;
+    const { w, sent, sayWithAi } = world(); sayWithAi('[1] There’s no cost to join the collective.'); sent.length = 0;
     const { body } = await w.call(`${B}/ask`, { method: 'POST', token: admin, body: { question: 'Is it free to join?' } });
-    assert.equal(body.wordsBy, 'ai'); assert.equal(body.text, 'Yes. Joining the collective is free.');
+    assert.equal(body.wordsBy, 'ai'); assert.equal(body.text, 'There’s no cost to join the collective.');
     assert.equal(sent.length, 1); assert.equal(new URL(sent[0].url).host, 'api.cloudflare.com'); assert.doesNotMatch(sent[0].body, /example\.test/);
     sent.length = 0;
     const urgent = await w.call(`${B}/ask`, { method: 'POST', token: admin, body: { question: 'I don’t want to live any more' } });
@@ -42,18 +43,26 @@ export function routeTests({ test, assert, world, signIn }) {
   test('a crisis reply alerts every Super Admin on the site and by email, says so, and the alert never holds the message', async () => {
     const { w, sent } = world();
     const { results: admins } = await w.db.prepare("select id, email from profiles where platform_role = 'super_admin'").all();
-    await w.db.prepare("delete from notifications where kind = 'guide_crisis'").run(); sent.length = 0;
+    await w.db.prepare("delete from notifications where kind = 'guide_crisis'").run(); 
+    // An email from an earlier test may still be on its way: let it land, then count only this one's.
+    await new Promise((done) => setTimeout(done, 100)); sent.length = 0;
+    const mails = () => sent.filter((x) => x.url.includes('brevo'));
     const ask = async (question) => (await w.call(`${B}/ask`, { method: 'POST', token: admin, body: { question } })).body;
     const r = await ask('My zebra is gone and I want to end my life');
     assert.ok(r.text.startsWith(CRISIS_WORDS)); assert.ok(r.text.endsWith(ALERTED_LINE));
     const { results: notes } = await w.db.prepare("select * from notifications where kind = 'guide_crisis'").all();
     assert.deepEqual(notes.map((n) => n.profile_id).sort(), admins.map((a) => a.id).sort()); assert.equal(notes[0].link, '/support-guide/log'); assert.equal(notes[0].actor_id, null);
     assert.doesNotMatch(JSON.stringify(notes), /zebra/);
-    for (let i = 0; i < 40 && sent.length < admins.length; i += 1) await new Promise((done) => setTimeout(done, 25));
-    assert.equal(sent.length, admins.length); for (const a of admins) assert.ok(sent.some((x) => x.body.includes(a.email)), 'each to their own address');
-    for (const x of sent) { assert.doesNotMatch(x.body, /zebra|end my life/); assert.match(x.body, /support-guide\/log/); }
+    for (let i = 0; i < 40 && mails().length < admins.length; i += 1) await new Promise((done) => setTimeout(done, 25));
+    assert.equal(mails().length, admins.length); for (const a of admins) assert.ok(mails().some((x) => x.body.includes(a.email)), 'each to their own address');
+    for (const x of mails()) { assert.doesNotMatch(x.body, /zebra|end my life/); assert.match(x.body, /support-guide\/log/); }
     const { body: log } = await w.call(`${B}/log`, { token: admin });
     assert.equal(log.entries.find((e) => e.id === r.id).answer, r.text, 'the log holds the whole reply');
+    const alertOf = async (id) => (await w.db.prepare('select alert from support_guide_log where id = ?1').bind(id).first()).alert;
+    for (let i = 0; i < 40 && (await alertOf(r.id)) === 'notified'; i += 1) await new Promise((done) => setTimeout(done, 25));
+    assert.equal(await alertOf(r.id), 'emailed', 'the log says the email went');
+    const again = await ask('My zebra is gone and I want to end my life');
+    assert.ok(again.text.endsWith(ALERTED_BEFORE)); assert.equal(await alertOf(again.id), 'repeat', 'the same words again within two minutes alert once');
     await ask('How do I report harassment?'); await ask('I want a refund');
     assert.equal((await w.db.prepare("select count(*) as n from notifications where kind = 'guide_crisis'").first()).n, admins.length, 'nothing else alerts');
     await w.db.prepare('delete from support_guide_log where id >= ?1').bind(r.id).run();
@@ -65,8 +74,21 @@ export function routeTests({ test, assert, world, signIn }) {
     const count = async () => (await w.db.prepare("select count(*) as n from notifications where kind = 'guide_crisis'").first()).n;
     const before = await count();
     const r = await w.call(`${B}/ask`, { method: 'POST', token: admin, body: { question: 'I want to end my life' } });
+    const other = await w.call(`${B}/ask`, { method: 'POST', token: admin, body: { question: 'I want a refund' } });
+    assert.equal(other.status, 200); assert.equal(other.body.text, NOT_PASSED_ON); assert.equal(other.body.id, null);
+    const hurt = await w.call(`${B}/ask`, { method: 'POST', token: admin, body: { question: 'My actor collapsed and is not breathing' } });
+    assert.equal(hurt.body.text, `${EMERGENCY_FIRST}\n\n${NOT_PASSED_ON}`);
     assert.equal(r.status, 200); assert.equal(r.body.text, CRISIS_WORDS); assert.equal(r.body.id, null); assert.equal(await count(), before);
     await w.db.prepare('alter table support_guide_log_away rename to support_guide_log').run();
+  });
+
+  test('when the answers can’t be read, it still replies, with the crisis lines', async () => {
+    const { w } = world();
+    await w.db.prepare('alter table support_guide_answers rename to support_guide_answers_away').run();
+    const r = await w.call(`${B}/ask`, { method: 'POST', token: admin, body: { question: 'How do I join?' } });
+    await w.db.prepare('alter table support_guide_answers_away rename to support_guide_answers').run();
+    assert.equal(r.status, 200); assert.equal(r.body.action, 'unanswered'); assert.ok(r.body.text.includes(CRISIS_LINE));
+    await w.db.prepare('delete from support_guide_log where id = ?1').bind(r.body.id).run();
   });
 
   test('the log puts what waits for a person first, urgent ones at the very top, until it is marked done', async () => {
@@ -102,8 +124,12 @@ export function routeTests({ test, assert, world, signIn }) {
     assert.equal(n, 3);
   });
 
-  test('an empty or very long question is refused', async () => {
+  test('an empty or very long question is refused, but never one that sounds like a crisis', async () => {
     const { w } = world();
+    const long = await w.call(`${B}/ask`, { method: 'POST', token: admin, body: { question: `${'My film took years and nobody came to the screening. '.repeat(60)} I want to kill myself.` } });
+    assert.equal(long.status, 200); assert.ok(long.body.text.startsWith(CRISIS_WORDS));
+    const fire = await w.call(`${B}/ask`, { method: 'POST', token: admin, body: { question: 'There is a fire at the studio and he collapsed. '.repeat(16) } });
+    assert.equal(fire.status, 200); assert.ok(fire.body.text.startsWith(EMERGENCY_FIRST));
     for (const question of ['', '   ', 'x'.repeat(601), 7]) assert.equal((await w.call(`${B}/ask`, { method: 'POST', token: admin, body: { question } })).status, 400);
   });
 }

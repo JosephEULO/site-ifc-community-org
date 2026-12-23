@@ -30,7 +30,8 @@
     "example": "How do I get my invite?",
     "ask": "Perguntar",
     "asking": "Perguntando…",
-    "examples": "Ou teste uma destas (por enquanto o guia entende inglês):"
+    "examples": "Ou teste uma destas (por enquanto o guia entende inglês):",
+    "lines": "Se isto é sobre a sua segurança ou sobre como você está se sentindo, não espere por esta página. Nos Estados Unidos ou no Canadá, ligue ou mande mensagem para 988. Em qualquer outro lugar, findahelpline.com lista linhas de ajuda. Em perigo imediato, ligue para o número de emergência local."
   },
   "wordsBy": {
     "rule": "Texto fixo, sem IA.",
@@ -77,7 +78,13 @@
     "done": "Marcar como feito",
     "reopen": "Reabrir",
     "doneLabel": "Marcar como feito: {{question}}",
-    "reopenLabel": "Reabrir: {{question}}"
+    "reopenLabel": "Reabrir: {{question}}",
+    "alert": {
+      "notified": "Alerta no site",
+      "emailed": "Alerta no site e por e-mail",
+      "email_failed": "Alerta no site, mas o e-mail não foi enviado",
+      "repeat": "As mesmas palavras de novo, já alertado"
+    }
   },
   "action": {
     "answered": "Respondida",
@@ -91,7 +98,8 @@
     "complaint": "Uma queixa sobre uma pessoa",
     "money": "Dinheiro",
     "legal": "Jurídico",
-    "person": "Pediu uma pessoa"
+    "person": "Pediu uma pessoa",
+    "unsure": "Pode indicar uma crise: leia, por favor"
   },
   "examples": {
     "invite": "When do I get my invite?",

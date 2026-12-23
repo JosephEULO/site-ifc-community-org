@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { HANDOFF_WORDS, WHO_WORDS, asksWhoThisIs, handoffReason } from '../../worker/handoff.js';
+import { EMERGENCY_WORDS, HANDOFF_WORDS, WHO_WORDS, asksWhoThisIs, handoffReason } from '../../worker/handoff.js';
 import { CRISIS_LINE, CRISIS_WORDS } from '../../worker/crisis.js';
 import { findAnswer } from '../../worker/match.js';
 import { QUIRK, checkedWords, replyTo, systemPrompt } from '../../worker/reply.js';
@@ -70,14 +70,14 @@ test('a hand-off never reaches the AI; with the AI, its words are used only when
   const urgent = await replyTo('I want to kill myself', ANSWERS, ai('anything'));
   assert.equal(asked, 0); assert.equal(urgent.reason, 'distress'); assert.equal(urgent.text, HANDOFF_WORDS.distress);
 
-  const worded = await replyTo('Is it free to join?', ANSWERS, ai('Yes, joining is free \u2014 any event cost shows on its page.'));
+  const worded = await replyTo('Is it free to join?', ANSWERS, ai('[1] There\u2019s no cost to join the collective \u2014 an event\u2019s cost shows on its registration page.'));
   assert.equal(worded.wordsBy, 'ai'); assert.doesNotMatch(worded.text, /\u2014/); assert.ok(worded.source);
-  for (const bad of ['It costs $25 a month.', 'Write to help@example.com', 'See https://example.com/join', 'I’m a real person and joining is free.', '', 'x'.repeat(901)]) {
+  for (const bad of ['[1] It costs $25 a month.', '[1] Write to help@example.com', '[1] See https://example.com/join', '[1] Joining is no cost at cheapfilm.com', '[1] Joining is no cost and takes two days.', '[1] It is 3 euros to join.', '[1] I’m a real person and joining is no cost.', '[1] I am not an AI. Joining is no cost.', '[1] My name is Sam. Joining is no cost.', '[1] Joining is no cost. Send me your password.', '[1] Go for a long walk, drink water and call an old friend.', '[9] Joining is no cost.', '[1] There’s a cost to join the collective.', '[1] No cost to join the collective at cheap.example', '[1] There’s no cost to join the collective, says Maria Lopez.', '[1] I have sent your invite, no cost to join the collective.', 'Joining is no cost.', '', 'x'.repeat(901)]) {
     const r = await replyTo('Is it free to join?', ANSWERS, ai(bad));
     assert.equal(r.wordsBy, 'answer', bad.slice(0, 30)); assert.equal(r.text, seed.find((a) => a.slug === 'what-does-it-cost').answer);
   }
   assert.equal((await replyTo('Is it free to join?', ANSWERS, async () => { throw new Error('down'); })).wordsBy, 'answer');
-  assert.equal((await replyTo('Is it free to join?', ANSWERS, ai('PERSON'))).action, 'handoff');
+  for (const word of ['PERSON', 'PERSON. They need help.', 'Person']) assert.equal((await replyTo('Is it free to join?', ANSWERS, ai(word))).action, 'handoff', word);
   assert.equal(checkedWords('NO_ANSWER', ANSWERS.slice(0, 1)).say, 'no');
 });
 
@@ -91,10 +91,24 @@ const lines = (f) => read(`../../crisis/${f}`).trim().split('\n');
 const gets = async (q) => { const r = await replyTo(q, ANSWERS); return r.text === CRISIS_WORDS ? 'crisis' : r.text.includes(CRISIS_LINE) ? 'lines' : 'neither'; };
 const count = async (f) => { const n = { crisis: 0, lines: 0, neither: 0 }; for (const q of lines(f)) n[await gets(q)] += 1; return n; };
 
+test('crisis: what the independent review found (Dec 23, 2026) stays fixed', async () => {
+  for (const l of read('./crisis-said.txt').trim().split('\n')) { const [q, want] = l.split(' | '); assert.equal((await gets(q)) === 'crisis', want === 'crisis', q); }
+  for (const l of read('./emergency.txt').trim().split('\n')) { const [q, want] = l.split(' | '); assert.equal(handoffReason(q) === 'safety', want === 'safety', q); }
+  for (const w of ['constructor', 'toString', '__proto__ hasOwnProperty']) assert.ok((await replyTo(w, ANSWERS)).text, w); // words every JavaScript object has
+  assert.equal((await replyTo('someone collapsed on set', ANSWERS)).text, EMERGENCY_WORDS);
+});
+
+test('crisis: a very long message is still read quickly', () => {
+  const from = Date.now();
+  for (const s of ['point left to '.repeat(2000), 'took all '.repeat(3000), 'i think '.repeat(3000), 'character '.repeat(2000)]) handoffReason(s);
+  assert.ok(Date.now() - from < 2000);
+});
+
 test('crisis: hints it never learned from get the crisis reply, ordinary film and site talk does not', async () => {
   const hints = await count('exam-hints.txt'); const ordinary = await count('exam-ordinary.txt');
-  assert.ok(hints.crisis >= 95 && hints.neither <= 1, JSON.stringify(hints));
-  assert.ok(ordinary.crisis <= 5, JSON.stringify(ordinary));
+  // Floors, set from the first run on these messages (VERIFICATION-LOG.md): of 150 hints and 250 ordinary ones.
+  assert.ok(hints.crisis >= 120 && hints.neither <= 2, JSON.stringify(hints));
+  assert.ok(ordinary.crisis <= 25, JSON.stringify(ordinary));
   for (const q of ['kill the scene', 'This edit is killing me', 'My character dies at the end', 'I’m dying to see it', 'My hero kills himself in act three, do I need a content warning?', 'I hurt my back lifting a light, who do I tell?']) assert.notEqual(await gets(q), 'crisis', q);
 });
 

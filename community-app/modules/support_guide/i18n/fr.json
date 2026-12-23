@@ -30,7 +30,8 @@
     "example": "How do I get my invite?",
     "ask": "Demander",
     "asking": "En cours…",
-    "examples": "Ou essayez l’une d’elles (le guide comprend l’anglais pour l’instant) :"
+    "examples": "Ou essayez l’une d’elles (le guide comprend l’anglais pour l’instant) :",
+    "lines": "S’il s’agit de votre sécurité ou de ce que vous ressentez, n’attendez pas cette page. Aux États-Unis ou au Canada, appelez le 988 ou envoyez-lui un texto. Ailleurs, findahelpline.com répertorie des lignes d’aide. En cas de danger immédiat, appelez le numéro d’urgence local."
   },
   "wordsBy": {
     "rule": "Texte fixe, sans IA.",
@@ -77,7 +78,13 @@
     "done": "Marquer comme fait",
     "reopen": "Rouvrir",
     "doneLabel": "Marquer comme fait : {{question}}",
-    "reopenLabel": "Rouvrir : {{question}}"
+    "reopenLabel": "Rouvrir : {{question}}",
+    "alert": {
+      "notified": "Alerte sur le site",
+      "emailed": "Alerte sur le site et par e-mail",
+      "email_failed": "Alerte sur le site, mais l’e-mail n’est pas parti",
+      "repeat": "Mêmes mots à nouveau, alerte déjà envoyée"
+    }
   },
   "action": {
     "answered": "Répondu",
@@ -91,7 +98,8 @@
     "complaint": "Une plainte au sujet d’une personne",
     "money": "Argent",
     "legal": "Juridique",
-    "person": "A demandé une personne"
+    "person": "A demandé une personne",
+    "unsure": "Peut suggérer une crise : à lire, s’il vous plaît"
   },
   "examples": {
     "invite": "When do I get my invite?",

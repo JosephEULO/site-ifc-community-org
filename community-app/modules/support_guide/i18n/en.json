@@ -30,7 +30,8 @@
     "example": "How do I get my invite?",
     "ask": "Ask",
     "asking": "Asking…",
-    "examples": "Or try one of these:"
+    "examples": "Or try one of these:",
+    "lines": "If this is about your safety or how you’re feeling, please don’t wait for this page. In the US or Canada, call or text 988. Anywhere else, findahelpline.com lists helplines. In immediate danger, call your local emergency number."
   },
   "wordsBy": {
     "rule": "Fixed words, no AI.",
@@ -77,7 +78,13 @@
     "done": "Mark as done",
     "reopen": "Reopen",
     "doneLabel": "Mark as done: {{question}}",
-    "reopenLabel": "Reopen: {{question}}"
+    "reopenLabel": "Reopen: {{question}}",
+    "alert": {
+      "notified": "Alerted on the site",
+      "emailed": "Alerted on the site and by email",
+      "email_failed": "Alerted on the site, but the email didn’t go",
+      "repeat": "Same words again, already alerted"
+    }
   },
   "action": {
     "answered": "Answered",
@@ -91,7 +98,8 @@
     "complaint": "A complaint about a person",
     "money": "Money",
     "legal": "Legal",
-    "person": "Asked for a person"
+    "person": "Asked for a person",
+    "unsure": "May hint at a crisis: please read it"
   },
   "examples": {
     "invite": "When do I get my invite?",

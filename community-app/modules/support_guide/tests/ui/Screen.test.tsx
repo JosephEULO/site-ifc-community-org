@@ -11,7 +11,7 @@ import Screen from '../../ui/Screen';
 
 const REPLY: Reply = { id: 7, text: 'Open Settings, then Your data.\n\nDid that do it?', action: 'answered', reason: null, wordsBy: 'answer', source: { label: 'Privacy Policy', url: 'https://community.theindiefilmcollective.org/privacy-policy' }, draft: true };
 const ANSWER: Answer = { id: 1, slug: 'a', topic: 'Joining', question: 'Is it free?', otherWords: ['cost'], answer: 'Yes.', sourceLabel: 'Home page', sourceUrl: 'https://www.theindiefilmcollective.org/', isFix: false, status: 'draft', updatedAt: '2026-12-23T00:00:00.000Z' };
-const ENTRY: Entry = { id: 3, at: '2026-12-23T20:00:00.000Z', guide: 'support', question: 'Which lens?', answer: 'I don’t have that yet.', action: 'unanswered', reason: null, wordsBy: 'rule', usedAnswerIds: [], sourceUrl: null, helped: null, handledAt: null };
+const ENTRY: Entry = { id: 3, at: '2026-12-23T20:00:00.000Z', guide: 'support', question: 'Which lens?', answer: 'I don’t have that yet.', action: 'unanswered', reason: null, wordsBy: 'rule', usedAnswerIds: [], sourceUrl: null, helped: null, handledAt: null, alert: null };
 const make = (o: Partial<Api> = {}): Api => ({
   ask: async () => ({ ok: true, value: REPLY }), answers: async () => ({ answers: [ANSWER], aiReady: false }), save: async () => ({ ok: true, value: ANSWER }),
   log: async () => ({ entries: [ENTRY], total: 4, waiting: 1 }), mark: async () => ({ ok: true, value: ENTRY }), ...o,
@@ -50,6 +50,7 @@ describe('support_guide screen', () => {
     await userEvent.type(screen.getByLabelText('Your question'), 'x');
     await userEvent.click(screen.getByRole('button', { name: 'Ask' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Keep it to 600 characters.');
+    expect(screen.getByRole('alert')).toHaveTextContent('call or text 988'); // whatever failed
   });
 
   it('approves an answer, and marks a log entry done', async () => {
@@ -64,6 +65,21 @@ describe('support_guide screen', () => {
     expect(await screen.findByText('1 of 4 wait for a person.')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Mark as done: Which lens?' }));
     expect(mark).toHaveBeenCalledWith(3, { handled: true });
+  });
+
+  it('the form to change an answer takes the keyboard, and gives it back when it closes', async () => {
+    show(make());
+    await userEvent.click(screen.getByRole('button', { name: 'Answers' }));
+    const change = await screen.findByRole('button', { name: 'Change: Is it free?' });
+    await userEvent.click(change);
+    expect(screen.getByRole('heading', { name: 'Change this answer' })).toHaveFocus();
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(change).toHaveFocus();
+  });
+
+  it('the log says when an alert’s email didn’t go', async () => {
+    render(<MemoryRouter><Screen api={make({ log: async () => ({ entries: [{ ...ENTRY, action: 'handoff', reason: 'distress', alert: 'email_failed' }], total: 1, waiting: 1 }) })} start="log" /></MemoryRouter>);
+    expect(await screen.findByText('Alerted on the site, but the email didn’t go')).toBeInTheDocument();
   });
 
   it('an alert’s link opens the page on its log', async () => {

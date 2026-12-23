@@ -20,10 +20,11 @@ function stem(w) {
   if (w.length > 3 && w.endsWith('s') && !w.endsWith('ss')) return w.slice(0, -1);
   return w;
 }
-const root = (w) => { const s = SAME[w] ?? w; const t = stem(s); return stem(SAME[t] ?? t).replace(/e$/, ''); };
+const same = (w) => (Object.hasOwn(SAME, w) ? SAME[w] : w);
+const root = (w) => { const t = stem(same(w)); return stem(same(t)).replace(/e$/, ''); };
 /** The words that carry the question, as roots, each once. */
 export function wordsOf(text) {
-  const all = plain(text).replace(/\b(get|let me|getting|got) (in|into)\b/g, 'join').replace(/[^a-z0-9'@.-]+/g, ' ').split(' ').map((w) => w.replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, '')).filter((w) => w.length > 1 && !STOP.has(w));
+  const all = plain(text).replace(/\b(shoot|drop|send) (me|us|you|them) (a|an|over)\b/g, 'send').replace(/\b(get|let me|getting|got) (in|into)\b/g, 'join').replace(/[^a-z0-9'@.-]+/g, ' ').split(' ').map((w) => w.replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, '')).filter((w) => w.length > 1 && !STOP.has(w));
   return [...new Set(all.map(root))];
 }
 

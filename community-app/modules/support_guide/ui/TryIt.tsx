@@ -1,5 +1,5 @@
 /** Try it: one question at a time, each reply with the page it came from and, for a fix, "Did that do it?". */
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Button, Card, moduleNamespace, useT } from '@/core/public';
 import type { Api, Reply } from '../client/api';
 
@@ -8,6 +8,13 @@ interface Turn { question: string; reply: Reply; helped?: boolean }
 /** One it answers, one that is a fix, one it has no answer for, one that goes to a person, and one that hints at a crisis. */
 const EXAMPLES = ['invite', 'data', 'none', 'person', 'hint'] as const;
 
+/** Takes the place of the two buttons once one is pressed, and the keyboard's place with them. */
+function Said({ children }: { children: string }) {
+  const at = useRef<HTMLParagraphElement>(null);
+  useEffect(() => { at.current?.focus(); }, []);
+  return <p ref={at} role="status" tabIndex={-1} className="text-sm">{children}</p>;
+}
+
 export function TryIt({ api }: { api: Api }) {
   const { t } = useT(moduleNamespace('support_guide'));
   const id = useId();
@@ -15,6 +22,7 @@ export function TryIt({ api }: { api: Api }) {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [asking, setAsking] = useState(false);
   const [error, setError] = useState('');
+  const box = useRef<HTMLTextAreaElement>(null);
 
   const ask = async (given?: string) => {
     const question = (given ?? text).trim();
@@ -25,6 +33,7 @@ export function TryIt({ api }: { api: Api }) {
     if (!r.ok) { setError(r.errors[0] ?? t('screen.failed')); return; }
     setTurns((was) => [...was, { question, reply: r.value }]);
     setText('');
+    if (given !== undefined) box.current?.focus(); // the examples are gone now
   };
   const helped = async (turn: Turn, yes: boolean) => {
     if (turn.reply.id === null) return;
@@ -53,15 +62,16 @@ export function TryIt({ api }: { api: Api }) {
               <p className="text-xs text-text/75">{t(`wordsBy.${x.reply.wordsBy}`)}{x.reply.draft ? ` ${t('try.draft')}` : ''}</p>
               {x.reply.action === 'answered' && x.reply.source && (x.helped === undefined
                 ? <div className="flex flex-wrap gap-2"><Button type="button" variant="secondary" size="sm" onClick={() => void helped(x, true)}>{t('try.yes')}</Button><Button type="button" variant="ghost" size="sm" onClick={() => void helped(x, false)}>{t('try.no')}</Button></div>
-                : <p role="status" className="text-sm">{t(x.helped ? 'try.glad' : 'try.sorry')}</p>)}
+                : <Said>{t(x.helped ? 'try.glad' : 'try.sorry')}</Said>)}
             </Card>
           </li>
         ))}
       </ol>
-      {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+      {/* Whatever went wrong, someone in a crisis still sees where to turn. */}
+      {error && <div role="alert" className="flex max-w-2xl flex-col gap-2 text-sm"><p className="text-danger">{error}</p>{!error.includes('988') && <p>{t('try.lines')}</p>}</div>}
       <form className="flex max-w-2xl flex-col gap-2" onSubmit={(e) => { e.preventDefault(); void ask(); }}>
         <label className="text-sm font-medium" htmlFor={id}>{t('try.label')}</label>
-        <textarea id={id} rows={2} maxLength={600} value={text} onChange={(e) => setText(e.target.value)} placeholder={t('try.example')}
+        <textarea id={id} ref={box} rows={2} value={text} onChange={(e) => setText(e.target.value)} placeholder={t('try.example')}
           className="rounded-lg border border-line bg-surface px-3 py-2 text-text" />
         <div><Button type="submit" disabled={asking}>{t(asking ? 'try.asking' : 'try.ask')}</Button></div>
       </form>
