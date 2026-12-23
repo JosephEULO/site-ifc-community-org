@@ -5,6 +5,7 @@ import { ComposerDialog } from '@/features/media/Composer';
 import { FeaturedMembers, YourSpaces } from '../home/FeaturedMembers';
 import { CommunityGlance } from '../home/CommunityGlance';
 import { FeaturedProjects } from '../home/FeaturedProjects';
+import { GettingStarted } from '../home/GettingStarted';
 import { HomeAdmin } from '../home/HomeAdmin';
 import { HomeFeed } from '../home/HomeFeed';
 import { HomeHero } from '../home/HomeHero';
@@ -47,6 +48,7 @@ export function StudioHome() {
             <HomeAdmin actions={toolbar} />
             {/* Chapter cards (Joey, Nov 20): one per open chapter, each opening the chapter's own site. */}
             <ChapterCards />
+            <GettingStarted />
           </div>
           <div className="min-w-0 lg:col-start-1 lg:row-start-2">
             <HomeFeed onCompose={compose} />

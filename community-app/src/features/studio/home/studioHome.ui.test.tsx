@@ -47,6 +47,13 @@ describe('Studio Home (Joey’s mockup, 2026-11-15)', () => {
     expect(screen.queryByRole('button', { name: /share a thought/i })).not.toBeInTheDocument();
   });
 
+  it('shows Getting started with its three steps, unless the Super Admin hid it (moved from Discover, Dec 23, 2026)', async () => {
+    useSession.setState({ accountId: 'member' });
+    renderHome();
+    const start = await screen.findByRole('region', { name: 'Getting started' }, W);
+    expect(within(start).getAllByRole('link').map(hrefOf)).toEqual(['/members/maya-okafor', '/spaces', '/events']);
+  });
+
   it('links the five tiles to their sections', async () => {
     useSession.setState({ accountId: 'member' });
     renderHome();

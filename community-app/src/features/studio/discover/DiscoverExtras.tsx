@@ -1,6 +1,7 @@
 /**
  * The parts of the classic Discover page that Joey's Studio mockup has no place for, kept so nothing is lost:
- * "Getting started" steps, "Top posts this week", and the Super Admin's section settings (rename or hide sections).
+ * "Top posts this week" and the Super Admin's section settings (rename or hide sections).
+ * "Getting started" moved to Home (home/GettingStarted.tsx); its name and Hide setting are still in this list.
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -14,29 +15,6 @@ import { AdminDialog } from '../../admin/AdminDialog';
 import { SectionTitle, StudioCard } from '../kit';
 import { plainText } from './bits';
 import { t as tr, useT } from '@/core/i18n';
-
-export function GettingStarted({ title }: { title: string }) {
-  const { viewer } = useViewer();
-  const { t } = useT('studioDiscover');
-  const steps = viewer.member
-    ? [{ to: `/members/${viewer.member.handle}`, label: t('Extras.steps.profile'), body: t('Extras.steps.profileBody') }, { to: '/spaces', label: t('Extras.steps.space'), body: t('Extras.steps.spaceBody') }, { to: '/events', label: t('Extras.steps.event'), body: t('Extras.steps.eventBody') }]
-    : [{ to: '/join', label: t('Extras.steps.join'), body: t('Extras.steps.joinBody') }, { to: '/spaces', label: t('Extras.steps.look'), body: t('Extras.steps.lookBody') }, { to: '/events', label: t('Extras.steps.see'), body: t('Extras.steps.eventBody') }];
-  return (
-    <StudioCard aria-labelledby="discover-welcome" className="flex flex-col gap-4 p-5">
-      <SectionTitle id="discover-welcome">{title}</SectionTitle>
-      <ul className="grid gap-3 sm:grid-cols-3">
-        {steps.map((s) => (
-          <li key={s.to}>
-            <Link to={s.to} className="block h-full rounded-lg border border-line bg-surface-2 p-4 transition hover:border-tungsten/60">
-              <span className="font-medium">{s.label}</span>
-              <span className="mt-1 block text-sm text-text/85">{s.body}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </StudioCard>
-  );
-}
 
 type FeedItem = Awaited<ReturnType<typeof getFeed>>[number];
 
