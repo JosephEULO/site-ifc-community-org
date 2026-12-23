@@ -246,6 +246,10 @@
     "notFound": "That call can’t be found.",
     "alreadyEnded": "That call has already ended.",
     "aMember": "A member",
-    "notRecorded": "Calls are never recorded."
+    "notRecorded": "Calls are never recorded.",
+    "move": "Move the call window",
+    "moveHint": "Drag to move the call window, or use the arrow keys. Double click, double tap or press Enter to put it back.",
+    "silence": "Silence",
+    "silenced": "Sound off. The call is still ringing."
   }
 }

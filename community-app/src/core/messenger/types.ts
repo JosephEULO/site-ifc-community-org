@@ -28,7 +28,8 @@ export interface CallSignal { incoming: MessengerCall | null; current: Messenger
 export const RING_MS = 45_000;
 /** How often the app asks whether someone is calling (no push path exists for one member). */
 export const RING_POLL_MS = 4_000;
-export const RING_POLL_HIDDEN_MS = 15_000;
+/** In a background tab, often enough to hear most of a 45 second ring (was 15 seconds until MSG-004). */
+export const RING_POLL_HIDDEN_MS = 8_000;
 
 export const isOver = (s: CallStatus) => s !== 'ringing' && s !== 'accepted';
 

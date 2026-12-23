@@ -13,6 +13,9 @@ export interface RoomDeps {
   createPeer?: (config: RTCConfiguration) => RTCPeerConnection;
   getMedia?: (constraints: MediaStreamConstraints) => Promise<MediaStream>;
   heartbeatMs?: number;
+  /** Whether the microphone and the camera are on when sharing starts; on unless said otherwise. */
+  mic?: boolean;
+  camera?: boolean;
 }
 
 export interface RoomEvents {
@@ -45,6 +48,10 @@ export class RealtimeRoom {
   private rec: RTCPeerConnection | null = null;
   private local: MediaStream | null = null;
   private published = false;
+  private sharing: Promise<void> | null = null;
+  /** What the member has switched on, kept apart from the tracks, which come later and can be made anew. */
+  private micOn: boolean;
+  private cameraOn: boolean;
   private timer: ReturnType<typeof setInterval> | null = null;
   /** Which member each incoming transceiver belongs to. */
   private midOwner = new Map<string, string>();
@@ -60,6 +67,8 @@ export class RealtimeRoom {
   private readonly getMedia: (c: MediaStreamConstraints) => Promise<MediaStream>;
 
   constructor(private readonly meetingId: string, private readonly deps: RoomDeps, private readonly events: RoomEvents) {
+    this.micOn = deps.mic ?? true;
+    this.cameraOn = deps.camera ?? true;
     this.createPeer = deps.createPeer ?? ((c) => new RTCPeerConnection(c));
     this.getMedia = deps.getMedia ?? ((c) => navigator.mediaDevices.getUserMedia(c));
   }
@@ -80,25 +89,53 @@ export class RealtimeRoom {
     this.timer = setInterval(() => { void this.beat(); }, this.deps.heartbeatMs ?? 10_000);
   }
 
-  /** Camera and microphone on (the first time, they are published) or off. */
+  /** The camera on or off. The microphone is left as it is. The first time it goes on, both start being shared. */
   async setCamera(on: boolean): Promise<void> {
-    if (!on) { this.local?.getTracks().forEach((t) => { t.enabled = false; }); return; }
-    if (this.published) { this.local?.getTracks().forEach((t) => { t.enabled = true; }); return; }
-    if (!this.pub) throw new Error('Join the call first.');
-    this.local = await this.getMedia({ audio: true, video: { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 24, max: 30 } } });
-    const tracks: { mid: string; trackName: TrackName }[] = [];
-    const transceivers = this.local.getTracks().map((t) => ({ name: t.kind as TrackName, tr: this.pub!.addTransceiver(t, { direction: 'sendonly' }) }));
-    const offer = await this.pub.createOffer();
-    await this.pub.setLocalDescription(offer);
-    await gathered(this.pub);
-    for (const { name, tr } of transceivers) if (tr.mid) tracks.push({ mid: tr.mid, trackName: name });
-    const r = await this.send('publish', { offer: this.pub.localDescription, tracks });
-    if (r.status !== 200 || !r.body.sessionDescription) throw new Error(errorOf(r, 'Your camera couldn’t be shared. Try again.'));
-    await this.pub.setRemoteDescription(r.body.sessionDescription as RTCSessionDescriptionInit);
-    this.published = true;
+    this.cameraOn = on;
+    this.applyChoices();
+    if (on && !this.published) await this.share();
   }
 
-  setMicrophone(on: boolean) { this.local?.getAudioTracks().forEach((t) => { t.enabled = on; }); }
+  /** The microphone on or off, whatever the camera does; kept for when sharing starts, if it hasn't yet. */
+  setMicrophone(on: boolean) { this.micOn = on; this.applyChoices(); }
+
+  /** Starts sharing the camera and the microphone, each only as the member has it switched on. Once, however often it's asked. */
+  share(): Promise<void> {
+    if (this.published) return Promise.resolve();
+    this.sharing ??= this.publish().finally(() => { this.sharing = null; });
+    return this.sharing;
+  }
+
+  /** The one place that switches tracks on or off: sound follows the microphone's button, the picture the camera's. */
+  private applyChoices() {
+    this.local?.getAudioTracks().forEach((t) => { t.enabled = this.micOn; });
+    this.local?.getVideoTracks().forEach((t) => { t.enabled = this.cameraOn; });
+  }
+
+  private async publish(): Promise<void> {
+    if (!this.pub) throw new Error('Join the call first.');
+    const local = await this.getMedia({ audio: true, video: { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 24, max: 30 } } });
+    // Left while the browser was asking: nothing may stay on.
+    if (this.stopped) { local.getTracks().forEach((t) => t.stop()); return; }
+    this.local = local;
+    this.applyChoices();
+    try {
+      const tracks: { mid: string; trackName: TrackName }[] = [];
+      const transceivers = local.getTracks().map((t) => ({ name: t.kind as TrackName, tr: this.pub!.addTransceiver(t, { direction: 'sendonly' }) }));
+      const offer = await this.pub.createOffer();
+      await this.pub.setLocalDescription(offer);
+      await gathered(this.pub);
+      for (const { name, tr } of transceivers) if (tr.mid) tracks.push({ mid: tr.mid, trackName: name });
+      const r = await this.send('publish', { offer: this.pub.localDescription, tracks });
+      if (r.status !== 200 || !r.body.sessionDescription) throw new Error(errorOf(r, 'Your camera couldn’t be shared. Try again.'));
+      await this.pub.setRemoteDescription(r.body.sessionDescription as RTCSessionDescriptionInit);
+      this.published = true;
+    } catch (e) {
+      local.getTracks().forEach((t) => t.stop());
+      this.local = null;
+      throw e;
+    }
+  }
 
   /** The member's own camera, for their own tile. */
   localStream(): MediaStream | null { return this.local; }

@@ -7,14 +7,17 @@ import { isModuleOn } from '@/core/api';
 import { RealtimeRoom } from '@/core/live/realtimeRoom';
 import { useViewer } from '@/core/auth/useViewer';
 import { useT } from '@/core/i18n';
-import { Avatar } from '@/design-system';
+import { Avatar, IfcLogo } from '@/design-system';
+import { CallVideo } from './CallVideo';
 import { useCallStore } from './callStore';
+import { tellTabs, unlockSoundOnFirstUse, useRing, useRingInOneTab, useRingNews, useTitleFlash } from './ringSound';
+import { useMovableWindow } from './useMovableWindow';
 
 /**
  * Messenger-style one-to-one calls (MSG-001, switch messenger_chat_heads, off to start). Mounted once in the app shell:
- *  - asks the data service every 4 seconds (15 while the tab is hidden) whether someone is calling, because nothing can
- *    push to one member: the incoming-call window rings with Accept and Decline;
- *  - shows the call window: the other person's photo and name with "Calling…" while it rings; their video filling the
+ *  - asks the data service every 4 seconds (8 while the tab is hidden) whether someone is calling, because nothing can
+ *    push to one member: the incoming-call window rings, with sound (ringSound.ts), Accept, Decline and Silence;
+ *  - shows the call window, for video 16:9 on a computer, upright on phones and tablets, and movable by its top (useMovableWindow): the other person's photo and name with "Calling…" while it rings; their video filling the
  *    window and your own camera small in the corner once it connects; camera, microphone and a red hang-up.
  * Calls use the same Cloudflare Realtime room as Meetings (RealtimeRoom). Nothing is recorded.
  */
@@ -85,29 +88,39 @@ function CallLayerOn() {
     refetchInterval: hidden ? RING_POLL_HIDDEN_MS : RING_POLL_MS,
     refetchIntervalInBackground: true,
   });
-  const ringing = data?.incoming && data.incoming.id !== call?.id ? data.incoming : null;
+  // Sound needs one click or tap on the page first; be ready for it before anyone calls.
+  useEffect(() => unlockSoundOnFirstUse(), []);
+  const qc = useQueryClient();
+  const { answered, silenced, silence } = useRingNews(data?.incoming?.id ?? null, () => { void qc.invalidateQueries({ queryKey: ['messenger-call-signal'] }); });
+  const ringing = data?.incoming && data.incoming.id !== call?.id && !answered.includes(data.incoming.id) ? data.incoming : null;
   return (
     <>
-      {ringing && !call && <IncomingCall call={ringing} />}
+      {ringing && !call && <IncomingCall key={ringing.id} call={ringing} silenced={silenced.includes(ringing.id)} onSilence={() => silence(ringing.id)} />}
       {call && <CallWindow key={call.id} />}
     </>
   );
 }
 
-/** The incoming-call window: the caller's photo and name, Accept and Decline. */
-function IncomingCall({ call }: { call: MessengerCall }) {
+/** The incoming-call window: the caller's photo and name, Accept and Decline, and Silence, which stops only the sound. */
+function IncomingCall({ call, silenced, onSilence }: { call: MessengerCall; silenced: boolean; onSilence: () => void }) {
   const { t } = useT('support');
   const { viewer } = useViewer();
   const qc = useQueryClient();
   const show = useCallStore((s) => s.show);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [answered, setAnswered] = useState(false);
   const acceptRef = useRef<HTMLButtonElement>(null);
+  useRingInOneTab(!answered && !silenced);
+  useTitleFlash(t('Calls.isCalling', { name: call.other.displayName }));
   useEffect(() => { acceptRef.current?.focus(); }, [call.id]);
   const answer = async (accept: boolean) => {
     setBusy(true);
+    // Quiet at once, here and in this member's other tabs, before the data service has answered.
+    setAnswered(true);
     const r = await answerCall(viewer, call.id, accept);
     setBusy(false);
+    if (r.ok) tellTabs({ id: call.id, what: 'answered' });
     await qc.invalidateQueries({ queryKey: ['messenger-call-signal'] });
     if (!r.ok) { setError(r.errors[0] ?? ''); return; }
     if (accept) show(r.value);
@@ -139,6 +152,10 @@ function IncomingCall({ call }: { call: MessengerCall }) {
           <span aria-hidden>{t('Calls.accept')}</span>
         </span>
       </div>
+      {silenced
+        ? <p role="status" className="py-1.5 text-xs text-muted">{t('Calls.silenced')}</p>
+        : <button type="button" onClick={() => { onSilence(); acceptRef.current?.focus(); }} disabled={busy}
+            className="rounded-full border border-line px-4 py-1.5 text-xs text-muted hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tungsten">{t('Calls.silence')}</button>}
     </div>
   );
 }
@@ -147,6 +164,21 @@ const fmtClock = (ms: number) => {
   const s = Math.max(0, Math.floor(ms / 1000));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
+
+/** A phone or a tablet, by its main input: a sideways tablet is as wide as a laptop, and a touchscreen laptop is a computer. */
+const isHandheld = () => typeof window.matchMedia === 'function' && window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+/** A computer's camera is asked for 16:9, never required to have it, so no camera is refused. A phone's keeps its own shape. */
+const cameraShape = (): MediaTrackConstraints => (isHandheld() ? {} : { aspectRatio: { ideal: 16 / 9 } });
+
+/**
+ * The video window on a computer is 16:9 (owner, Dec 22, 2026: "can you make the video call window 16:9 ?"): 800 px wide
+ * where there is room, else as large as the screen allows either way. Phones and tablets keep the upright window (owner:
+ * "leave it portrait on slate and movile"), sideways too, narrowed to keep its shape when the screen is short. Its place is
+ * the middle of the screen, until it is moved.
+ */
+const VIDEO_WINDOW = `@container inset-0 m-auto h-[var(--call-h)] w-[var(--call-w)] rounded-2xl border border-line
+  [--call-w:min(50rem,calc(100vw-1.5rem),calc((100dvh-2rem)*16/9))] [--call-h:calc(var(--call-w)*9/16)]
+  handheld:[--call-h:min(34rem,calc(100dvh-2rem))] handheld:[--call-w:min(22rem,calc(100vw-1.5rem),calc(var(--call-h)*22/34))]`;
 
 /** The call window: ringing ("Calling…"), then connected, with camera, mic and a red hang-up. */
 function CallWindow() {
@@ -161,16 +193,22 @@ function CallWindow() {
   const isVideo = call.kind === 'video';
   const [camera, setCamera] = useState(isVideo);
   const [mic, setMic] = useState(true);
+  // The same two choices for the call's connection, which is made after they answer and again if it has to reconnect.
+  const chosen = useRef({ mic: true, camera: isVideo });
   const [note, setNote] = useState('');
   const [local, setLocal] = useState<MediaStream | null>(null);
   const [remote, setRemote] = useState<MediaStream | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const roomRef = useRef<RealtimeRoom | null>(null);
   const localVideo = useRef<HTMLVideoElement>(null);
-  const remoteVideo = useRef<HTMLVideoElement>(null);
   const hangRef = useRef<HTMLButtonElement>(null);
+  const windowRef = useRef<HTMLElement>(null);
+  const { style, areaProps, handleProps } = useMovableWindow(windowRef, call.kind === 'video');
   const name = call.other.displayName;
   const over = isOver(call.status);
+  const [hanging, setHanging] = useState(false);
+  // The caller hears a soft tone until it is answered, declined, missed or hung up.
+  useRing('ringback', call.status === 'ringing' && call.direction === 'outgoing' && !hanging);
 
   useEffect(() => { hangRef.current?.focus(); }, []);
   useEffect(() => { const i = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(i); }, []);
@@ -193,7 +231,7 @@ function CallWindow() {
     if (!isVideo || callMediaReady || over) return;
     let stream: MediaStream | null = null;
     let gone = false;
-    navigator.mediaDevices?.getUserMedia?.({ video: true, audio: false }).then((s) => { if (gone) s.getTracks().forEach((x) => x.stop()); else { stream = s; setLocal(s); } }).catch(() => undefined);
+    navigator.mediaDevices?.getUserMedia?.({ video: cameraShape(), audio: false }).then((s) => { if (gone) s.getTracks().forEach((x) => x.stop()); else { stream = s; setLocal(s); } }).catch(() => undefined);
     return () => { gone = true; stream?.getTracks().forEach((x) => x.stop()); setLocal(null); };
   }, [isVideo, over]);
 
@@ -201,19 +239,18 @@ function CallWindow() {
   useEffect(() => {
     if (!callMediaReady || call.status !== 'accepted') return;
     const room = new RealtimeRoom(call.id, {
-      call: callRoomCall, heartbeatMs: 3_000,
-      getMedia: (c) => navigator.mediaDevices.getUserMedia({ audio: c.audio ?? true, video: isVideo ? c.video ?? true : false }),
+      call: callRoomCall, heartbeatMs: 3_000, ...chosen.current,
+      getMedia: (c) => navigator.mediaDevices.getUserMedia({ audio: c.audio ?? true, video: isVideo ? { ...(typeof c.video === 'object' ? c.video : {}), ...cameraShape() } : false }),
     }, {
       onPeers: (streams) => setRemote(streams.get(call.other.id) ?? null),
       onStopped: (reason) => setNote(reason),
     });
     roomRef.current = room;
-    void room.join().then(() => room.setCamera(true)).then(() => setLocal(room.localStream())).catch(() => setNote(t('Calls.mediaFailed')));
+    void room.join().then(() => room.share()).then(() => setLocal(room.localStream())).catch(() => setNote(t('Calls.mediaFailed')));
     return () => { roomRef.current = null; void room.leave(); };
   }, [call.id, call.status, call.other.id, isVideo, t]);
 
   useEffect(() => { if (localVideo.current) localVideo.current.srcObject = local; }, [local, camera]);
-  useEffect(() => { if (remoteVideo.current) remoteVideo.current.srcObject = remote; }, [remote]);
 
   // When it's over: say why for a moment, then close.
   useEffect(() => {
@@ -227,6 +264,7 @@ function CallWindow() {
   }, [over, call.status, call.direction, name, t, finish, clear, qc]);
 
   const hangUp = async () => {
+    setHanging(true);
     const r = await endCall(viewer, call.id);
     if (r.ok) update(r.value); else clear();
   };
@@ -234,12 +272,15 @@ function CallWindow() {
     if (!isVideo) { setNote(t('Calls.voiceOnly')); return; }
     const next = !camera;
     setCamera(next);
+    chosen.current.camera = next;
+    // Only the picture: the microphone has its own button.
     local?.getVideoTracks().forEach((x) => { x.enabled = next; });
     if (roomRef.current) void roomRef.current.setCamera(next).catch(() => undefined);
   };
   const toggleMic = () => {
     const next = !mic;
     setMic(next);
+    chosen.current.mic = next;
     roomRef.current?.setMicrophone(next);
   };
 
@@ -250,31 +291,50 @@ function CallWindow() {
   const btn = 'grid size-12 place-items-center rounded-full transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tungsten';
 
   return (
-    <section role="dialog" aria-modal="false" aria-label={t('Calls.window', { name })}
+    <section ref={windowRef} style={style} role="dialog" aria-modal="false" aria-label={t('Calls.window', { name })}
       className={clsx('fixed z-[60] flex flex-col overflow-hidden bg-[#0b0b0d] text-white shadow-2xl shadow-black/70',
         // A video call opens in the middle of the screen (owner, Dec 22, 2026); a voice call stays out of the way at the bottom.
         isVideo
-          ? 'inset-0 m-auto h-[min(34rem,calc(100dvh-2rem))] w-[min(22rem,calc(100vw-1.5rem))] rounded-2xl border border-line'
-          : 'inset-x-0 bottom-0 h-[min(34rem,100dvh)] sm:inset-x-auto sm:bottom-5 sm:right-24 sm:h-[30rem] sm:w-[22rem] sm:rounded-2xl sm:border sm:border-line')}>
+          ? VIDEO_WINDOW
+          : 'inset-x-0 bottom-0 h-[min(34rem,100dvh)] sm:inset-x-auto sm:bottom-5 sm:right-24 sm:h-[min(30rem,calc(100dvh-2.5rem))] sm:w-[22rem] sm:rounded-2xl sm:border sm:border-line')}>
+      {/* The top area moves the video window (MSG-004): drag it, or use the handle's arrow keys. It never scrolls the page. */}
+      {isVideo && <div {...areaProps} data-testid="call-move-area" className="absolute inset-x-0 top-0 z-10 flex h-16 cursor-grab touch-none select-none justify-center active:cursor-grabbing">
+        <button type="button" {...handleProps} aria-label={t('Calls.move')} aria-describedby="ifc-call-move-hint" title={t('Calls.moveHint')}
+          className="grid h-6 w-20 cursor-[inherit] touch-none place-items-center rounded-b-lg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-tungsten">
+          <span aria-hidden className="h-1 w-10 rounded-full bg-white/50" />
+        </button>
+        <span id="ifc-call-move-hint" className="sr-only">{t('Calls.moveHint')}</span>
+      </div>}
       {/* Their video fills the window; before it arrives (and on voice calls), their photo. */}
       {showRemoteVideo
-        ? <video ref={remoteVideo} autoPlay playsInline aria-label={t('Calls.them', { name })} className="absolute inset-0 size-full object-cover" />
+        ? <><CallVideo stream={remote!} label={t('Calls.them', { name })} className="absolute inset-0 size-full" />
+          {/* The name, controls and the recording line sit over the picture, so they stay readable on a bright one. */}
+          <span aria-hidden className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/60 to-transparent" />
+          <span aria-hidden className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-black/70 to-transparent" /></>
         : <span aria-hidden className="absolute inset-0 bg-gradient-to-b from-[#2a2118] to-[#0b0b0d]" />}
       {remote && !isVideo && <audio ref={(el) => { if (el) el.srcObject = remote; }} autoPlay />}
       {remote && isVideo && !showRemoteVideo && <audio ref={(el) => { if (el) el.srcObject = remote; }} autoPlay />}
-      <div className={clsx('relative flex flex-1 flex-col items-center gap-2 px-4 text-center', showRemoteVideo ? 'justify-start pt-4' : 'justify-center')}>
-        {!showRemoteVideo && <Avatar member={{ ...call.other }} size="xl" shape="round" liveAs={null} onlineDot={false} className="!rounded-full" />}
-        <p className="font-display text-2xl leading-tight drop-shadow">{name}</p>
+      <div className={clsx('relative flex flex-1 flex-col items-center gap-2 px-4 text-center', showRemoteVideo
+        // Beside the logo and your own camera, never under them: a long name is cut short instead.
+        ? 'justify-start pt-7 px-[12.5rem] @max-[36rem]:px-32 handheld:pl-20 handheld:pr-[6.25rem] handheld:short:pl-16 handheld:short:pr-[4.75rem]' : 'justify-center')}>
+        {!showRemoteVideo && <Avatar member={{ ...call.other }} size="xl" shape="round" liveAs={null} onlineDot={false} className={clsx('!rounded-full', isVideo && 'short:!size-20 @max-[36rem]:!size-16 @max-[26rem]:hidden handheld:!block handheld:!size-28 handheld:short:!size-20')} />}
+        <p title={name} className={clsx('max-w-full font-display leading-tight drop-shadow', showRemoteVideo ? 'truncate text-xl' : 'line-clamp-2 text-2xl')}>{name}</p>
         <p role="status" aria-live="polite" className="text-sm text-white/80 drop-shadow">{status}</p>
         {!callMediaReady && call.status === 'accepted' && <p className="max-w-[16rem] text-[11px] text-white/60">{t('Calls.previewMedia')}</p>}
         {note && <p role="alert" className="max-w-[17rem] rounded-lg bg-black/60 px-3 py-1.5 text-xs">{note}</p>}
       </div>
       {isVideo && (
-        <div className="absolute right-3 top-3 h-28 w-20 overflow-hidden rounded-xl border border-white/30 bg-black/70 shadow-lg">
+        <div className="absolute right-3 top-3 aspect-video w-44 overflow-hidden rounded-xl border border-white/40 bg-black/70 shadow-lg @max-[36rem]:w-28 handheld:aspect-auto handheld:h-28 handheld:w-20 handheld:short:h-20 handheld:short:w-14">
           {local && camera
             ? <video ref={localVideo} autoPlay playsInline muted aria-label={t('Calls.yourCamera')} className="size-full -scale-x-100 object-cover" />
-            : <span className="grid size-full place-items-center text-[10px] text-white/60">{t('Calls.yourCamera')}</span>}
+            : <span className="grid size-full place-items-center px-1 text-center text-[10px] text-white/60">{t('Calls.yourCamera')}</span>}
         </div>
+      )}
+      {/* The slate logo (owner, Dec 22, 2026): bottom right on a computer, top left on phones and tablets. Decoration only. */}
+      {isVideo && (
+        <span aria-hidden data-testid="call-logo" className="pointer-events-none absolute bottom-4 right-[1.125rem] w-[4.75rem] drop-shadow-[0_1px_4px_rgba(0,0,0,0.67)] @max-[36rem]:w-12 handheld:bottom-auto handheld:right-auto handheld:left-3.5 handheld:top-3 handheld:w-[3.625rem] handheld:short:w-11">
+          <IfcLogo className="block h-auto w-full" title="" />
+        </span>
       )}
       <div className="relative flex items-center justify-center gap-5 pb-6 pt-3">
         <button type="button" onClick={toggleCamera} aria-pressed={isVideo && camera} aria-label={isVideo && camera ? t('Calls.cameraOff') : t('Calls.cameraOn')} disabled={over}
