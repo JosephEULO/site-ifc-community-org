@@ -195,7 +195,7 @@ export function startSession(claimed: Viewer, input: NewLiveSession): Promise<Wr
     provider = knownOk ? known.provider : other!.provider;
     link = knownOk ? known.href : other!.url;
   } else if (camera) {
-    if (!state.settings.cameraOn) return fail('Live from the camera isn’t connected yet.');
+    if (!state.settings.cameraOn) return fail('Live from the camera isn’t connected yet. Go live with a stream or meeting link instead.');
     if (state.cameraMinutes >= state.settings.monthlyMinuteCeiling) return fail('This month’s camera Live minutes are used up. Embedded Live still works.');
   } else {
     const info = liveEmbedFromUrl(input.link);

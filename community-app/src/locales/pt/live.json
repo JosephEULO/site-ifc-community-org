@@ -128,7 +128,7 @@
     "cantHostOther": "Você não pode transmitir outros links aqui.",
     "cantHostCamera": "Você não pode transmitir ao vivo pela câmera aqui.",
     "offOther": "Ainda não conectado: outros links estão desativados.",
-    "offCamera": "Ainda não conectado: a transmissão pela câmera está desativada.",
+    "offCamera": "A transmissão pela sua câmera ainda não está pronta. Escolha “Um link de transmissão ou reunião”.",
     "anyLink": "Qualquer link https de transmissão ou reunião.",
     "minutesUsed": "Os minutos de câmera deste mês acabaram.",
     "minutesLeft_one": "Resta {{minutes}} minuto de câmera este mês.",

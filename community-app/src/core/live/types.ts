@@ -34,7 +34,7 @@ export interface LiveAccess {
   watch: boolean;
   goLive: boolean;
   goLiveCamera: boolean;
-  /** Camera Live is switched on (the Super Admin does that once the provider's server secrets are set). */
+  /** Camera Live can start: switched on by the Super Admin, and the chosen provider's keys are on the server (LIVE-003). */
   cameraConnected: boolean;
   cameraProvider: CameraProvider;
   cameraMinutesLeft: number;
