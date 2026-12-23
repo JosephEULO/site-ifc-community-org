@@ -1341,6 +1341,18 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": "messages"
     },
     {
+      "id": "messenger_group_calls",
+      "label": "Group calls",
+      "description": "Lets people in a voice or video call add more members to it: an Add people button in the call window, member search, and ringing one or several at once. Everyone hears and sees everyone, up to the number of people set for Meetings (Admin, Live), and pictures count toward the same monthly video limit. Only people in the call or being rung can see it, and nothing is recorded. Needs Messenger chat heads and calls on. Off to start; while off, calls stay one to one.",
+      "group": "everyday",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-MESSENGER-GROUP-CALLS",
+      "parent": "messages",
+      "gate": "messages"
+    },
+    {
       "id": "chat_photos",
       "label": "Send photos in messages",
       "description": "A photo button in docked desktop chat windows. Members send pictures (images only, up to 10 MB), stored privately so only the two people in the conversation can see them. Needs Docked chat on desktop and the chat photos database update. Starts off.",

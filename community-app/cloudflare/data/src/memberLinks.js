@@ -187,6 +187,11 @@ export const MEMBER_LINKS = {
   'message_reports.resolved_by': 'null',
   // Messenger chat heads and calls (0097, MSG-001): a member's calls, call sessions and last-active time are theirs
   // (also ON DELETE CASCADE).
+  // Group calls (0098, MSG-003): being in a call and being rung are about that member; who rang them is only a link.
+  'messenger_call_invites.invitee_id': 'delete',
+  'messenger_call_invites.inviter_id': 'delete',
+  'messenger_call_people.invited_by': 'null',
+  'messenger_call_people.profile_id': 'delete',
   'messenger_call_rtc.profile_id': 'delete',
   'messenger_calls.callee_id': 'delete',
   'messenger_calls.caller_id': 'delete',
