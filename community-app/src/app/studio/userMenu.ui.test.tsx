@@ -8,7 +8,6 @@ import { routes } from '@/app/router';
 import { getMemberById } from '@/core/api';
 import { useSession } from '@/core/auth/session';
 import { useLayoutStore } from '@/core/layout';
-import { rankedRoleLabels } from '@/core/taxonomy';
 
 function renderAt(path: string, accountId: string) {
   useSession.setState({ accountId });
@@ -38,20 +37,21 @@ describe('Studio user menu', () => {
     }
   });
 
-  it('shows the member’s name, ranked roles and the mockup’s links', { timeout: 20000 }, async () => {
+  it('shows the member’s name and each page once (MENU-001)', { timeout: 20000 }, async () => {
     renderAt('/', 'admin');
     // The demo switcher button is gone for signed-in people: the user menu is the account button.
     expect(screen.queryByRole('button', { name: /Switch demo account/ })).not.toBeInTheDocument();
     const { menu } = await openMenu();
     const joseph = getMemberById('m-joseph')!;
     expect(within(menu).getByText(joseph.displayName)).toBeInTheDocument();
-    expect(within(menu).getByText(rankedRoleLabels(joseph.roles).map((r) => r.label).join(' • '))).toBeInTheDocument();
 
     const href = (name: string | RegExp) => within(menu).getByRole('menuitem', { name }).getAttribute('href');
     expect(href(/View My Profile/)).toBe(`/members/${joseph.handle}`);
-    expect(href('My Profile')).toBe(`/members/${joseph.handle}`);
     expect(href('Edit Profile')).toBe('/me/edit');
-    expect(href('My Roles & Skills')).toBe('/me/edit#roles-h');
+    // One line to the profile (the whole top) and one to edit it: the repeated lines are gone.
+    expect(within(menu).queryByRole('menuitem', { name: 'My Profile' })).not.toBeInTheDocument();
+    expect(within(menu).queryByRole('menuitem', { name: 'My Roles & Skills' })).not.toBeInTheDocument();
+    expect(within(menu).getAllByRole('menuitem').filter((el) => el.getAttribute('href') === `/members/${joseph.handle}`)).toHaveLength(1);
     expect(href('My Projects')).toBe('/projects');
     expect(href(/My Submissions/)).toBe('/rough-cuts');
     expect(within(menu).getByRole('menuitem', { name: /My Submissions/ })).toHaveTextContent('Rough Cuts');

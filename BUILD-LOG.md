@@ -175,3 +175,5 @@ Example (illustrative): [timestamp] | [agent] | P2-004 | In Progress | filter im
 - [2026-12-23T03:28:38+00:00 | Claude Code (cloud) | claude-code | model not recorded | DOCK-001 | Completed, awaiting review] Taps reach the controls they land on in the Messenger window. Files: community-app/src/styles.css, e2e/messenger-dock-touch.spec.ts.
 
 - [2026-12-23T03:57:00+00:00 | Claude Code (cloud) | claude-code | model not recorded | TOUR-002 | Completed, awaiting owner] New TourMenuItem.tsx; UserMenu.tsx, SessionSync.tsx, TourHost.tsx, tour.json in en/es/fr/pt (es, fr, pt are drafts), tests.
+
+- [2026-12-23T04:13:03+00:00 | Claude Code (cloud) | claude-code | model not recorded | MENU-001 | Completed, awaiting owner] UserMenu.tsx, studio.json (unused words removed in en/es/fr/pt), userMenu.ui.test.tsx.

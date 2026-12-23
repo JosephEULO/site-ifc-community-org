@@ -8,7 +8,6 @@ import { demoAccounts } from '@/core/auth/demoAccounts';
 import { joinedAccount, useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { adminInProfileMenu } from '@/core/modules/registry';
-import { rankedRoleLabels } from '@/core/taxonomy';
 import { Avatar, Icon } from '@/design-system';
 import { StudioIcon, type StudioIconName } from './messages/icons';
 import { useT } from '@/core/i18n';
@@ -34,8 +33,8 @@ function MenuLink({ to, icon, children, extra }: { to: string; icon: Glyph; chil
 }
 
 /**
- * The Studio top bar's account button and menu (Joey's mockup, 2026-11-15): a large gold-ringed picture with the member's
- * name and ranked roles, links to their profile, editor, projects, submissions, saved items and settings, then Log Out.
+ * The Studio top bar's account button and menu (Joey's mockup, 2026-11-15): the member's picture and name at the top open
+ * their profile (shortened by MENU-001, Dec 23, 2026), then links to their editor, projects, submissions, saved items and settings, then Log Out.
  * In the preview (demo backend) a last "Demo: view as" section switches between the test accounts.
  */
 export function UserMenu() {
@@ -48,7 +47,6 @@ export function UserMenu() {
   useSession((s) => s.storeVersion); // follow the Admin-in-profile-menu and Member card switches when the Super Admin flips them
   const me = viewer.member;
   if (!me) return null;
-  const roles = rankedRoleLabels(me.roles ?? []).map((r) => r.label);
   const accounts = joinedMemberId ? [...demoAccounts, joinedAccount(joinedMemberId)] : demoAccounts;
 
   return (
@@ -66,22 +64,18 @@ export function UserMenu() {
           collisionPadding={12}
           className="z-50 max-h-[calc(100dvh-5rem)] w-[min(22rem,calc(100vw-1.5rem))] overflow-y-auto rounded-2xl border border-line bg-surface p-3 text-text shadow-2xl shadow-black/70"
         >
-          <div className="flex items-center gap-4 px-2 pb-3 pt-2">
-            <Avatar member={me} size="lg" className="ring-2 ring-tungsten" />
-            <div className="min-w-0">
-              <Dropdown.Label className="truncate font-display text-[1.7rem] leading-tight">{me.displayName}</Dropdown.Label>
-              {roles.length > 0 && <p className="break-words text-sm text-muted">{roles.join(' • ')}</p>}
-              <Dropdown.Item asChild>
-                <Link to={`/members/${me.handle}`} className="mt-1 inline-flex items-center gap-1.5 rounded text-sm font-medium text-tungsten outline-none data-[highlighted]:underline">
-                  {t('UserMenu.viewMyProfile')} <span aria-hidden>→</span>
-                </Link>
-              </Dropdown.Item>
-            </div>
-          </div>
+          {/* The whole top opens the member's profile (MENU-001: one way to it, instead of three lines). */}
+          <Dropdown.Item asChild>
+            <Link to={`/members/${me.handle}`} className="flex items-center gap-3 rounded-lg px-2 py-2 outline-none transition data-[highlighted]:bg-surface-2">
+              <Avatar member={me} size="md" className="ring-2 ring-tungsten" />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-display text-xl leading-tight">{me.displayName}</span>
+                <span className="block text-sm font-medium text-tungsten">{t('UserMenu.viewMyProfile')} <span aria-hidden>→</span></span>
+              </span>
+            </Link>
+          </Dropdown.Item>
           <Dropdown.Separator className={separator} />
-          <MenuLink to={`/members/${me.handle}`} icon={{ studio: 'user' }}>{t('UserMenu.myProfile')}</MenuLink>
           <MenuLink to="/me/edit" icon={{ studio: 'pencil' }}>{t('UserMenu.editProfile')}</MenuLink>
-          <MenuLink to="/me/edit#roles-h" icon={{ studio: 'layers' }}>{t('UserMenu.rolesSkills')}</MenuLink>
           <MenuLink to="/projects" icon={{ studio: 'folder' }}>{t('UserMenu.myProjects')}</MenuLink>
           <MenuLink to="/rough-cuts" icon={{ studio: 'clapper' }} extra={<span className="rounded-full bg-tungsten px-2.5 py-0.5 text-xs font-semibold text-ink">{t('UserMenu.roughCuts')}</span>}>{t('UserMenu.mySubmissions')}</MenuLink>
           <MenuLink to="/saved" icon={{ ds: 'saved' }}>{t('UserMenu.savedItems')}</MenuLink>
