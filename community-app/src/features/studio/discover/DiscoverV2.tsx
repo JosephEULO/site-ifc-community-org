@@ -279,7 +279,8 @@ export function BrowseByCategory({ tiles, className }: { tiles: CategoryTile[]; 
   };
   return (
     <section aria-labelledby={`${base}-title`} className={clsx('flex flex-col gap-3', className)}>
-      <h2 id={`${base}-title`} className="font-display text-[1.6rem] leading-tight">{t('V2.browseByCategory')}</h2>
+      {/* Not shown (Joseph, Dec 22, 2026); kept for screen readers, which use it to name this section. */}
+      <h2 id={`${base}-title`} className="sr-only">{t('V2.browseByCategory')}</h2>
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 2xl:grid-cols-8">
         {tiles.map((x) => {
           const on = x.id === open;
