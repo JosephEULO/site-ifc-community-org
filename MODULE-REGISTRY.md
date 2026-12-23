@@ -86,3 +86,4 @@ Populate from code inspection; proposed entries must be labeled Proposed. Status
 - [2026-12-23T03:28:38+00:00 | Claude Code (cloud) | claude-code | model not recorded | DOCK-001 | Proposed] No new module or switch. mobile_layout_v2 (unchanged): tap area rule corrected for photo links.
 
 - [2026-12-23T03:57:00+00:00 | Claude Code (cloud) | claude-code | model not recorded | TOUR-002 | Proposed] guided_tour (existing): also offered in the profile menu. No new module.
+- [2026-12-23T01:40:41+00:00 | Claude Code (cloud) | claude-code | model not recorded | MSG-007 | Proposed] New switch messenger_call_messages (Voice and video messages), off to start, seeded off by 0096_messenger_call_messages.sql, in both Super Admin areas; a missing row reads off. Needs messenger_chat_heads. Files under call-messages/{member}/ in the private media bucket.

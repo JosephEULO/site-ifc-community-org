@@ -1365,6 +1365,18 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": "messages"
     },
     {
+      "id": "messenger_call_messages",
+      "label": "Leave a message after a call",
+      "description": "After a one-to-one call that is missed, declined or finds the other member busy, the caller can leave a voice or a video message of up to 60 seconds: record, play it back, record again, send or discard. It arrives in their conversation like any message, with a player, and only the two of them can play it. Calls themselves are still never recorded. Needs Messenger chat heads and calls on, and the media Worker of this version. Off to start.",
+      "group": "everyday",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-MESSENGER-CALL-MESSAGES",
+      "parent": "messages",
+      "gate": "messages"
+    },
+    {
       "id": "chat_photos",
       "label": "Send photos in messages",
       "description": "A photo button in docked desktop chat windows. Members send pictures (images only, up to 10 MB), stored privately so only the two people in the conversation can see them. Needs Docked chat on desktop and the chat photos database update. Starts off.",

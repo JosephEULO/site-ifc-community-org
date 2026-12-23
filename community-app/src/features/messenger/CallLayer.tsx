@@ -12,7 +12,9 @@ import { AddPeople } from './AddPeople';
 import { CallGroup } from './CallGroup';
 import { CallIcon } from './CallIcon';
 import { CallVideo } from './CallVideo';
-import { useCallStore } from './callStore';
+import { cameraShape, VIDEO_WINDOW, VOICE_WINDOW } from './callWindow';
+import { useCallStore, type Unanswered } from './callStore';
+import { LeaveMessage } from './LeaveMessage';
 import { tellTabs, unlockSoundOnFirstUse, useRing, useRingInOneTab, useRingNews, useTitleFlash } from './ringSound';
 import { useMovableWindow } from './useMovableWindow';
 
@@ -24,6 +26,7 @@ import { useMovableWindow } from './useMovableWindow';
  *    window and your own camera small in the corner once it connects; camera, microphone and a red hang-up.
  *  - with messenger_group_calls on (MSG-003), Add people rings more members into the call; from then on everyone is shown
  *    together (CallGroup).
+ *  - with messenger_call_messages on (MSG-007), a call nobody answered turns into the choice to leave a message (LeaveMessage).
  * Calls use the same Cloudflare Realtime room as Meetings (RealtimeRoom). Nothing is recorded.
  */
 
@@ -38,10 +41,13 @@ export function useStartCall() {
   const { viewer } = useViewer();
   const show = useCallStore((s) => s.show);
   const setStarting = useCallStore((s) => s.setStarting);
-  return async (memberId: string, kind: CallKind): Promise<string | null> => {
-    setStarting({ memberId, kind });
-    const r = await startCall(viewer, memberId, kind);
+  const leave = useCallStore((s) => s.leave);
+  return async (member: Unanswered['member'], kind: CallKind): Promise<string | null> => {
+    setStarting({ memberId: member.id, kind });
+    const r = await startCall(viewer, member.id, kind);
     setStarting(null);
+    // They're on another call: offer to leave a message instead (messenger_call_messages).
+    if (!r.ok && r.busy && isModuleOn('messenger_call_messages')) { leave({ member, kind, why: 'busy' }); return null; }
     if (!r.ok) return r.errors[0] ?? null;
     show(r.value);
     return null;
@@ -69,6 +75,7 @@ function CallLayerOn() {
   const memberId = viewer.member?.id ?? null;
   const hidden = useHidden();
   const call = useCallStore((s) => s.call);
+  const unanswered = useCallStore((s) => s.unanswered);
   const clear = useCallStore((s) => s.clear);
   // A different account (or signing out) starts with no call on screen.
   useEffect(() => { clear(); }, [memberId, clear]);
@@ -87,6 +94,7 @@ function CallLayerOn() {
     <>
       {ringing && !call && <IncomingCall key={ringing.id} call={ringing} silenced={silenced.includes(ringing.id)} onSilence={() => silence(ringing.id)} />}
       {call && <CallWindow key={call.id} />}
+      {!call && unanswered && isModuleOn('messenger_call_messages') && <LeaveMessage key={`${unanswered.member.id}:${unanswered.why}`} to={unanswered} />}
     </>
   );
 }
@@ -157,22 +165,6 @@ const fmtClock = (ms: number) => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
 
-/** A phone or a tablet, by its main input: a sideways tablet is as wide as a laptop, and a touchscreen laptop is a computer. */
-const isHandheld = () => typeof window.matchMedia === 'function' && window.matchMedia('(hover: none) and (pointer: coarse)').matches;
-/** A computer's camera is asked for 16:9, never required to have it, so no camera is refused. A phone's keeps its own shape. */
-const cameraShape = (): MediaTrackConstraints => (isHandheld() ? {} : { aspectRatio: { ideal: 16 / 9 } });
-
-/**
- * The video window on a computer is 16:9 (owner, Dec 22, 2026: "can you make the video call window 16:9 ?"): 800 px wide
- * where there is room, else as large as the screen allows either way. Phones and tablets keep the upright window (owner:
- * "leave it portrait on slate and movile"), sideways too, narrowed to keep its shape when the screen is short. Its place is
- * the middle of the screen, until it is moved. In a very narrow browser window 16:9 is too short for several people or for the
- * list of members to add, so then it is at least --call-least high.
- */
-const VIDEO_WINDOW = `@container inset-0 m-auto h-[var(--call-h)] w-[var(--call-w)] rounded-2xl border border-line
-  [--call-w:min(50rem,calc(100vw-1.5rem),calc((100dvh-2rem)*16/9))] [--call-h:max(calc(var(--call-w)*9/16),min(var(--call-least),calc(100dvh-2rem)))]
-  handheld:[--call-h:min(34rem,calc(100dvh-2rem))] handheld:[--call-w:min(22rem,calc(100vw-1.5rem),calc(var(--call-h)*22/34))]`;
-
 /** What another person's side could have changed: the window redraws only when one of these did. */
 const shapeOf = (c: MessengerCall) => JSON.stringify([c.status, c.maxPeople ?? 0, c.people?.map((p) => [p.id, p.state, p.muted, p.cameraOff]) ?? null]);
 
@@ -185,6 +177,7 @@ function CallWindow() {
   const ending = useCallStore((s) => s.ending);
   const update = useCallStore((s) => s.update);
   const finish = useCallStore((s) => s.finish);
+  const leave = useCallStore((s) => s.leave);
   const clear = useCallStore((s) => s.clear);
   const isVideo = call.kind === 'video';
   const [camera, setCamera] = useState(isVideo);
@@ -267,11 +260,16 @@ function CallWindow() {
     if (!over) return;
     const words = call.status === 'declined' ? (call.direction === 'outgoing' ? t('Calls.declined', { name }) : t('Calls.ended'))
       : call.status === 'missed' ? t('Calls.missed') : call.status === 'cancelled' ? t('Calls.cancelled') : t('Calls.ended');
-    finish(words);
     void qc.invalidateQueries({ queryKey: ['messenger-call-signal'] });
+    // Nobody picked up my one-to-one call: the window turns into the choice to leave a message (MSG-007).
+    if (call.direction === 'outgoing' && !call.people && (call.status === 'missed' || call.status === 'declined') && isModuleOn('messenger_call_messages')) {
+      leave({ member: call.other, kind: call.kind, why: call.status });
+      return;
+    }
+    finish(words);
     const i = setTimeout(() => clear(), 2_500);
     return () => clearTimeout(i);
-  }, [over, call.status, call.direction, name, t, finish, clear, qc]);
+  }, [over, call.status, call.direction, call.people, call.other, call.kind, name, t, finish, clear, leave, qc]);
 
   // In a group: who joined, left or didn't pick up, said once.
   const [news, setNews] = useState('');
@@ -331,7 +329,7 @@ function CallWindow() {
         // A video call opens in the middle of the screen (owner, Dec 22, 2026); a voice call stays out of the way at the bottom.
         isVideo
           ? [VIDEO_WINDOW, people || adding ? '[--call-least:26rem]' : '[--call-least:0rem]']
-          : 'inset-x-0 bottom-0 h-[min(34rem,100dvh)] sm:inset-x-auto sm:bottom-5 sm:right-24 sm:h-[min(30rem,calc(100dvh-2.5rem))] sm:w-[22rem] sm:rounded-2xl sm:border sm:border-line',
+          : VOICE_WINDOW,
         !isVideo && people && 'sm:h-[min(34rem,calc(100dvh-2.5rem))] sm:w-[26rem]')}>
       {/* The top area moves the video window (MSG-004): drag it, or use the handle's arrow keys. It never scrolls the page. */}
       {isVideo && <div {...areaProps} data-testid="call-move-area" className="absolute inset-x-0 top-0 z-10 flex h-16 cursor-grab touch-none select-none justify-center active:cursor-grabbing">

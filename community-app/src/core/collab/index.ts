@@ -9,6 +9,7 @@ import * as live from './supabaseCollab';
 import * as cf from './cloudflareCollab';
 
 export * from './types';
+export * from './recording';
 export { recipientQuery } from './mockCollab';
 export { applicationProblems, castingProblems, cleanInsightConfig, customCategoryKey, filmProblems, insightProblems, jobProblems, type PostingAccess } from './mockCollab';
 
@@ -33,6 +34,8 @@ export const getConversation = api.getConversation;
 export const conversationWith = api.conversationWith;
 export const findMessageRecipients = api.findMessageRecipients;
 export const sendMessage = api.sendMessage;
+/** Sends a voice or video message recorded after an unanswered call (messenger_call_messages). */
+export const sendCallMessage = api.sendCallMessage;
 export const reactToMessage = api.reactToMessage;
 export const markConversationRead = api.markConversationRead;
 export const archiveConversation = api.archiveConversation;

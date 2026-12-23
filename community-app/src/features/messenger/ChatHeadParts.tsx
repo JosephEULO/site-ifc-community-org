@@ -36,7 +36,7 @@ export function ChatHeadSubline({ memberId, online, isAi }: { memberId: string; 
 const iconButton = 'grid size-8 shrink-0 place-items-center rounded-md text-tungsten hover:bg-surface-2 disabled:opacity-50';
 
 /** The phone and video buttons in a chat head's window: each rings the other member. */
-export function ChatHeadCallButtons({ member, canCall, onNote }: { member: Pick<MemberCard, 'id' | 'displayName'>; canCall: boolean; onNote: (note: string) => void }) {
+export function ChatHeadCallButtons({ member, canCall, onNote }: { member: Pick<MemberCard, 'id' | 'displayName' | 'handle' | 'avatar'>; canCall: boolean; onNote: (note: string) => void }) {
   const { t } = useT('support');
   const start = useStartCall();
   const busy = useCallStore((s) => Boolean(s.starting) || Boolean(s.call));
@@ -44,7 +44,7 @@ export function ChatHeadCallButtons({ member, canCall, onNote }: { member: Pick<
   const go = async (kind: 'voice' | 'video') => {
     onNote('');
     setPending(true);
-    const error = await start(member.id, kind);
+    const error = await start(member, kind);
     setPending(false);
     if (error) onNote(error);
   };

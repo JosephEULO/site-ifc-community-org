@@ -77,6 +77,7 @@ export const HIERARCHY: Record<CommunityModuleId, Entry> = {
   message_member_search: f('messages'), delete_notifications_messages: f('messages'), docked_desktop_chat: f('messages'), messenger_chat_heads: f('messages'),
   messenger_call_push: f('messages'), // also needs messenger_chat_heads and push_notifications (checked on the data service)
   messenger_group_calls: f('messages'), // also needs messenger_chat_heads (checked by its routes and screens); a parent must be a module
+  messenger_call_messages: f('messages'), // also needs messenger_chat_heads (checked on the data service)
   chat_photos: f('messages'), message_reactions: f('messages'), read_receipts: f('messages'),
   messenger_notifications_help: f('messages'), staff_message_anyone: f('messages'), bug_screenshots: f('report_bug'),
   signin_passkeys: f('core_signin'), signin_linking: f('core_signin'), facebook_email_fallback: f('core_signin'),
