@@ -112,9 +112,20 @@ test('XMAS-001: the invitation wears the gift logo through January 6, then the u
   assert.ok(!at('2026-12-22T12:00:00Z').includes('gift-logo-v1.jpg'));
 });
 
-test('XMAS-001: a line between stars in the approved words is a section title', () => {
-  const wording = { id: 'v', version: 1, subject: 'S', blocks: { heading: 'H', greeting: 'Hi {{first_name}},', body: 'One.\n\n*What you do*\nTwo.', button: 'Go', small: '{{link_days}} days' } };
+test('XMAS-001: titles, numbers, bullets and *words* in the approved message are gold, in the html and plain in the text', () => {
+  const body = 'One, the *gold badge*.\n\n*What you do*\n• Report a bug. Tell us.\n• <b>Ideas</b>\n\n*How*\n1. Tap it.\n2. Confirm. Use a code.\n\nLast.';
+  const wording = { id: 'v', version: 1, subject: 'S', blocks: { heading: 'H', greeting: 'Hi {{first_name}},', body, button: 'Go', small: '{{link_days}} days' } };
   const e = renderInviteEmail('Gia', `${SITE}/join?invite=x`, { v2: true, siteUrl: SITE, wording });
-  assert.match(e.html, /<h2[^>]*>What you do<\/h2>/);
-  assert.ok(!/\*What you do\*/.test(e.html));
+  assert.match(e.html, /<h2[^>]*color:#fcc01a[^>]*>What you do<\/h2>/i);
+  assert.equal((e.html.match(/&bull;/g) ?? []).length, 2);
+  assert.match(e.html, />1<\/td>[\s\S]*Tap it\.[\s\S]*>2<\/td>[\s\S]*<b[^>]*>Confirm\.<\/b> Use a code\./);
+  assert.match(e.html, /<b style="color:#fcc01a">gold badge<\/b>/i);
+  assert.ok(!e.html.includes('<b>Ideas</b>') && e.html.includes('&lt;b&gt;Ideas'), 'typed html stays text');
+  assert.ok(e.text.includes('What you do') && e.text.includes('• Report a bug. Tell us.\n') && e.text.includes('2. Confirm. Use a code.') && !e.text.includes('*'));
+});
+
+test('XMAS-001: a first name typed in small letters or capitals is tidied in the greeting, nothing else is', () => {
+  for (const [typed, shown] of [['maria', 'Maria'], ['MARIA', 'Maria'], ['ana-lucía', 'Ana-Lucía'], ['McKay', 'McKay'], ['JP', 'JP'], ['Q', 'Q'], ['DeShawn', 'DeShawn']]) {
+    assert.ok(renderInviteEmail(typed, `${SITE}/join?invite=x`, { v2: true, siteUrl: SITE }).text.includes(`Hi ${shown},`), typed);
+  }
 });

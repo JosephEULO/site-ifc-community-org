@@ -160,7 +160,13 @@ function dateTile(iso, locale) {
   };
 }
 
-const H2 = (text) => `<h2 style="margin:28px 0 14px;font-family:${SERIF};font-size:28px;line-height:1.2;font-weight:600;color:${BRAND.text}">${goldWords(text)}</h2>`;
+const H2 = (text) => `<h2 style="margin:28px 0 14px;font-family:${SERIF};font-size:28px;line-height:1.2;font-weight:600;color:${BRAND.gold}">${goldWords(text)}</h2>`;
+/** One line of a list: its first sentence stands out when there is more after it, as in the sign-up email's steps. */
+const listLine = (t) => { const m = /^(.{2,60}?[.!?])\s+(\S.*)$/.exec(t); return m ? `<b style="color:${BRAND.text}">${linkify(m[1])}</b> ${linkify(m[2])}` : linkify(t); };
+/** The sign-up email's gold numbers (steps) and gold bullets. */
+const listHtml = (items, numbered) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 10px">${items.map((t, i) => `<tr><td width="${numbered ? 40 : 24}" valign="top" style="padding:0 0 ${numbered ? 14 : 10}px;color:${BRAND.gold};font-family:${SANS};font-size:${numbered ? 14 : 22}px;line-height:27px">${numbered
+  ? `<table role="presentation" width="28" cellpadding="0" cellspacing="0" border="0" bgcolor="${BRAND.gold}" style="background:${BRAND.gold};border-radius:14px"><tr><td align="center" style="font-family:${SANS};font-size:14px;font-weight:700;line-height:28px;color:#0b0b0d">${i + 1}</td></tr></table>`
+  : '&bull;'}</td><td valign="top" style="padding:0 0 ${numbered ? 14 : 10}px;font-family:${SANS};font-size:17px;line-height:1.6;color:${BRAND.text}">${listLine(t)}</td></tr>`).join('')}</table>`;
 const box = (inner, pad = '18px 20px') => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${BRAND.card}" style="background:${BRAND.card};border:1px solid ${BRAND.line};border-radius:2px;border-collapse:separate;margin:0 0 14px"><tr><td class="card-pad" style="padding:${pad}">${inner}</td></tr></table>`;
 const space = (px) => `<div style="height:${px}px;line-height:${px}px;font-size:0">&nbsp;</div>`;
 
@@ -274,6 +280,9 @@ export function brandedEmail(input) {
 
   const rows = blocks.map((b) => {
     if (b.p != null) return P(String(b.p).split('\n').map((l) => linkify(l)).join('<br>'));
+    if (b.gold != null) return P(String(b.gold).split('\n').map((l) => linkify(l).replace(/\*([^*]+)\*/g, `<b style="color:${BRAND.gold}">$1</b>`)).join('<br>'));
+    if (b.steps) return listHtml(b.steps, true);
+    if (b.bullets) return listHtml(b.bullets, false);
     if (b.h2 != null) return H2(b.h2);
     if (b.quote != null) return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 16px"><tr><td style="border-left:3px solid ${BRAND.gold};padding:4px 0 4px 14px;font-family:${SERIF};font-size:19px;font-style:italic;line-height:1.5;color:${BRAND.text}">${String(b.quote).split('\n').map((l) => linkify(l)).join('<br>')}</td></tr></table>`;
     if (b.code != null) return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 20px"><tr><td bgcolor="${BRAND.tile}" style="background:${BRAND.tile};border:1px solid ${BRAND.gold};border-radius:2px;padding:16px 26px;font-family:${SANS};font-size:32px;font-weight:600;letter-spacing:8px;color:${BRAND.gold}">${esc(b.code)}</td></tr></table>`;
@@ -339,6 +348,9 @@ export function brandedEmail(input) {
 
   const textBlocks = blocks.map((b) => {
     if (b.p != null) return String(b.p);
+    if (b.gold != null) return String(b.gold).replace(/\*([^*]+)\*/g, '$1');
+    if (b.steps) return b.steps.map((t, i) => `${i + 1}. ${t}`).join('\n');
+    if (b.bullets) return b.bullets.map((t) => `• ${t}`).join('\n');
     if (b.h2 != null) return plainWords(b.h2);
     if (b.quote != null) return String(b.quote).split('\n').map((l) => `> ${l}`).join('\n');
     if (b.code != null) return String(b.code);
