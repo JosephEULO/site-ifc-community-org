@@ -275,9 +275,9 @@ function CategoryTileButton({ tile, on, panelId, onToggle, buttonRef }: { tile: 
     <button ref={buttonRef} type="button" data-theme="dark" aria-expanded={on} aria-controls={on ? panelId : undefined} onClick={onToggle}
       className={clsx('group relative isolate flex h-full min-h-36 w-full flex-col justify-end overflow-hidden rounded-xl bg-black p-3.5 text-start text-text ring-inset transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tungsten',
         on ? 'ring-2 ring-tungsten' : 'ring-1 ring-white/10 hover:ring-tungsten/70')}>
-      <span aria-hidden className="absolute inset-0 -z-20 transition duration-500 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"><PhotoImg photo={photo} /></span>
-      <span aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-black via-black/60 to-black/35" />
-      <Icon name={tile.icon} className="mb-auto size-5 text-tungsten [stroke-width:1.5]" />
+      <span aria-hidden className="absolute inset-0 -z-20 brightness-150 transition duration-500 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"><PhotoImg photo={photo} /></span>
+      <span aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-black/90 from-5% via-black/45 via-45% to-transparent to-80%" />
+      <span className="mb-auto grid size-9 place-items-center rounded-full bg-black/55"><Icon name={tile.icon} className="size-5 text-tungsten [stroke-width:1.5]" /></span>
       <span className="title-serif mt-6 break-words font-display text-[1.45rem] leading-[1.1] 2xl:text-[1.3rem]">{tile.label}</span>
       <span className="mt-1 break-words text-xs text-text/85">{tile.tagline}</span>
     </button>

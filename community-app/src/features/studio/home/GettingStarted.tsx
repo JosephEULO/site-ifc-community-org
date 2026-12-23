@@ -19,9 +19,9 @@ function StepTile({ step }: { step: Step }) {
   return (
     <Link to={step.to} data-theme="dark"
       className="group relative isolate flex h-full min-h-28 flex-col justify-end overflow-hidden rounded-xl bg-black p-4 pe-12 text-text ring-1 ring-inset ring-white/10 transition hover:ring-tungsten/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tungsten sm:min-h-40">
-      <span aria-hidden className="absolute inset-0 -z-20 transition duration-500 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"><PhotoImg photo={photo} /></span>
-      <span aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-black via-black/60 to-black/35" />
-      <Icon name={step.icon} className="mb-auto size-5 text-tungsten [stroke-width:1.5]" />
+      <span aria-hidden className="absolute inset-0 -z-20 brightness-150 transition duration-500 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"><PhotoImg photo={photo} /></span>
+      <span aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-black/90 from-5% via-black/45 via-45% to-transparent to-80%" />
+      <span className="mb-auto grid size-9 place-items-center rounded-full bg-black/55"><Icon name={step.icon} className="size-5 text-tungsten [stroke-width:1.5]" /></span>
       <span className="title-serif mt-4 break-words font-display text-[1.45rem] leading-[1.1]">{step.label}</span>
       <span className="mt-1 break-words text-sm text-text/85">{step.body}</span>
       <Icon name="arrow" className="absolute bottom-4 end-4 size-5 text-tungsten" />
