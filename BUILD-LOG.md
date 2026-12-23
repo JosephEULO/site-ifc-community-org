@@ -183,3 +183,7 @@ Example (illustrative): [timestamp] | [agent] | P2-004 | In Progress | filter im
 - [2026-12-23T04:51:23+00:00 | Claude Code (cloud) | claude-code | model not recorded | SPARK-001 | Completed, awaiting owner] StudioProfile.tsx, ProfilePage.tsx, StudioHome.tsx, module description in four languages.
 
 - [2026-12-23T04:56:14+00:00 | Claude Code (cloud) | claude-code | model not recorded | SPARK-001 | Addendum] Owner: "On mobile and tablet the spark score needs to be adjust portionally to the screens". The ring is a share of the card and everything in the countdown a share of the ring; side by side on tablets; the one-line version at the top of Home now covers upright tablets too.
+
+- [2026-12-23T04:34:52+00:00 | Claude Code (cloud) | claude-code | model not recorded | LOOK-001 | Completed, awaiting owner] ProjectsParts.tsx, DiscoverV2.tsx, DiscoverExtras.tsx, StudioDiscover.tsx, StudioHome.tsx, home/GettingStarted.tsx (new), Icon.tsx gains "card" (same lines as SPARK-001).
+
+- [2026-12-23T04:41:38+00:00 | Claude Code (cloud) | claude-code | model not recorded | LOOK-001 | Addendum] Owner: "the images look too dark". Category and Getting started tiles: brighter photos, shade only under the words, icons on a small dark disc.

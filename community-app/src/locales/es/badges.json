@@ -2,6 +2,8 @@
   "title": "Tus insignias",
   "private": "Solo tú ves tus insignias. Fija las que quieras en tu perfil.",
   "count": "{{earned}} de {{total}} ganadas",
+  "earnedHeading": "Conseguidas",
+  "toEarnHeading": "Por conseguir",
   "earnedOn": "Ganada el {{date}}",
   "notYet": "Aún no ganada",
   "pin": "Fijar en el perfil",

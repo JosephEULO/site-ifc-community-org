@@ -2,6 +2,8 @@
   "title": "Seus selos",
   "private": "Só você vê seus selos. Fixe no perfil os que quiser.",
   "count": "{{earned}} de {{total}} conquistados",
+  "earnedHeading": "Conquistados",
+  "toEarnHeading": "A conquistar",
   "earnedOn": "Conquistado em {{date}}",
   "notYet": "Ainda não conquistado",
   "pin": "Fixar no perfil",

@@ -87,3 +87,5 @@ Populate from code inspection; proposed entries must be labeled Proposed. Status
 - [2026-12-23T03:57:00+00:00 | Claude Code (cloud) | claude-code | model not recorded | TOUR-002 | Proposed] guided_tour (existing): also offered in the profile menu. No new module.
 
 - [2026-12-23T04:29:33+00:00 | Claude Code (cloud) | claude-code | model not recorded | SPARK-001 | Proposed] member_score (existing): new look. No new module or switch.
+
+- [2026-12-23T04:34:52+00:00 | Claude Code (cloud) | claude-code | model not recorded | LOOK-001 | Proposed] projects, discovery, event_cards, film_icons (existing): new look; Getting started moves to Home. No new module or switch.
