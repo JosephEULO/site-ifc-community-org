@@ -132,7 +132,7 @@ export function StudioProfile() {
       {/* One row that scrolls sideways on a phone, so the tabs stay on the first screen. */}
       <StudioTabs tabs={shown.map((id) => ({ id, label: t(`Page.tabs.${id}`) }))} current={current} onChange={setTab} label={t('Page.tabsLabel', { name: member.displayName })} scrollOnPhone />
 
-      {current === 'overview' && <div {...panel('overview')}><EngagementCard memberId={member.id} className="mb-5" /><PinnedBadges memberId={member.id} className="mb-5" /><ProfileChapters memberId={member.id} isOwner={isOwner} className="mb-5" /><ProfileOverview member={member} isOwner={isOwner} editTo={editTo} projects={projects} onTab={setTab} canArrange={canEdit} hideLinksOnPhone={bannerV2} startArranging={params.get('arrange') === '1'} /></div>}
+      {current === 'overview' && <div {...panel('overview')}>{!isOwner && <EngagementCard memberId={member.id} className="mb-5" />}<PinnedBadges memberId={member.id} className="mb-5" /><ProfileChapters memberId={member.id} isOwner={isOwner} className="mb-5" /><ProfileOverview member={member} isOwner={isOwner} editTo={editTo} projects={projects} onTab={setTab} canArrange={canEdit} hideLinksOnPhone={bannerV2} startArranging={params.get('arrange') === '1'} /></div>}
       {current === 'projects' && <div {...panel('projects')}><ProjectsPanel projects={projects} isOwner={isOwner} /></div>}
       {current === 'work' && (
         <div {...panel('work')}>

@@ -101,7 +101,7 @@ export function ProfilePage() {
       )}
 
       {/* The Engagement Card (Joey, Nov 30): numbers only; the data service decides who sees it. */}
-      <EngagementCard memberId={member.id} />
+      {!isOwner && <EngagementCard memberId={member.id} />}
       {/* The badges the member pinned, for everyone. Their full set is on their Home (BADGE-001). */}
       <PinnedBadges memberId={member.id} />
       {/* Chapters (Nov 18): the chapters they joined; on their own profile, choosing them. */}

@@ -98,8 +98,17 @@ describe('chapters', () => {
     on();
     renderAt('/');
     const cards = await screen.findByRole('list', { name: 'Local chapters' }, W);
-    expect(within(cards).getAllByRole('link')).toHaveLength(10);
+    expect(within(cards).getAllByRole('link')).toHaveLength(6);
     expect(within(cards).getByRole('link', { name: 'Open the Las Vegas chapter’s site' })).toHaveAttribute('href', '/?site=vegas');
+    // Hers first, with Join on the card (moved from her profile, Dec 23, 2026); the rest only open.
+    expect(within(cards).getAllByRole('link')[0]).toHaveAccessibleName('Open the New Jersey chapter’s site');
+    await userEvent.click(within(cards).getByRole('button', { name: 'Join the New Jersey chapter' }));
+    expect(await within(cards).findByRole('button', { name: 'Leave the New Jersey chapter' }, W)).toHaveAttribute('aria-pressed', 'true');
+    expect(within(cards).getAllByRole('button')).toHaveLength(1);
+    cleanup();
+    renderAt('/members/maya-okafor');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Maya Okafor' }, W)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /New Jersey chapter/ })).not.toBeInTheDocument();
     for (const layout of ['studio'] as const) {
       cleanup();
       useLayoutStore.setState({ choice: layout });

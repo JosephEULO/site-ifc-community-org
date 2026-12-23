@@ -161,3 +161,5 @@ Example (illustrative): P2-004 | commit [actual SHA] | Blocked | integration env
 - [2026-12-23T04:56:14+00:00 | Claude Code (cloud) | claude-code | model not recorded | SPARK-001 | builder self-check, not independent] Looked at 320, 390, 768, 820, 834, 1024 and 1180 px wide, no sideways scrolling. vitest memberScore and profileBannerPhone: 19 passed; tsc clean. Not checked on a real phone or tablet.
 
 - [2026-12-23T04:34:52+00:00 | Claude Code (cloud) | claude-code | model not recorded | LOOK-001 | builder self-check, not independent] vitest: discover and home 32 passed; projects and project details passed in the 30 run before. tsc -b clean. Looked at in Chromium on desktop, tablet and phone, light and dark. Whole app suite left to the GitHub check.
+
+- [2026-12-23T05:08:15+00:00 | Claude Code (cloud) | claude-code | model not recorded | HOME-001 | builder self-check, not independent] vitest: badges files 22 passed, chapters 17 passed, engagement 13 passed; tsc and i18n clean. Looked at Home on a computer and a phone. Whole app suite left to the GitHub check. Not checked on a real phone.
