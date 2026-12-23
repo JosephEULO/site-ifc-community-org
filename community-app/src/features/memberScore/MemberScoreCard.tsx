@@ -5,7 +5,7 @@
  */
 import { useQuery } from '@tanstack/react-query';
 import clsx from 'clsx';
-import { useEffect, useId, useState, type ComponentProps } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type ComponentProps, type CSSProperties } from 'react';
 import { Link } from 'react-router';
 import { isModuleOn } from '@/core/api';
 import { useViewer } from '@/core/auth/useViewer';
@@ -13,11 +13,10 @@ import { fmtNumber, useT } from '@/core/i18n';
 import { getMyMemberScore, MEMBER_SCORE_NAME, nextSteps, SCORE_GROUPS, type MemberScore, type ScorePartKey } from '@/core/memberScore';
 import { Icon } from '@/design-system';
 import { usePhone } from '@/core/useMediaQuery';
+import { usePrefersReducedMotion } from '../hero/useReducedMotion';
 import { StudioCard } from '../studio/kit';
 
 type IconName = ComponentProps<typeof Icon>['name'];
-/** The cinema lens behind the score (one of the site's own pictures, first used on the Lab page). */
-const LENS = '/lab/card-shoot-with-what-you-got.webp';
 
 /** Where each tip takes the member. */
 const TIP_LINKS: Record<ScorePartKey, string> = {
@@ -91,27 +90,86 @@ export function scoreLevel(score: number): 'start' | 'build' | 'roll' | 'spotlig
   return 'start';
 }
 
+/** The film leader counts down from here, one beat a number: 3.75 seconds, then the ring fills in one. */
+const COUNT_FROM = 5;
+const BEAT_MS = 750;
+/** It plays by itself once each time the site is opened, not on every visit to a page; the play button runs it again. */
+let playedByItself = false;
+
 /**
- * The score as a slim gold ring that fills to it, set on a cinema lens like its focus ring. It fills once on load, and
- * shows full at once for members who prefer less motion.
+ * The countdown's number, or null once the score is showing. It starts when the card is on screen. Members who prefer
+ * less motion, and browsers that can't tell when the card is on screen, get the score at once.
  */
-function ScoreRing({ score, label }: { score: number; label: string }) {
-  const [shown, setShown] = useState(0);
-  useEffect(() => { const id = requestAnimationFrame(() => setShown(score)); return () => cancelAnimationFrame(id); }, [score]);
+function useFilmLeader() {
+  const still = usePrefersReducedMotion();
+  const canPlay = !still && typeof IntersectionObserver !== 'undefined';
+  const ref = useRef<HTMLDivElement>(null);
+  const [count, setCount] = useState<number | null>(null);
+  const play = useCallback(() => { playedByItself = true; setCount(COUNT_FROM); }, []);
+  useEffect(() => {
+    if (!canPlay || playedByItself || !ref.current) return;
+    const io = new IntersectionObserver(([e]) => { if (e?.isIntersecting) { io.disconnect(); if (!playedByItself) play(); } }, { threshold: 0.6 });
+    io.observe(ref.current);
+    return () => io.disconnect();
+  }, [canPlay, play]);
+  useEffect(() => {
+    if (count === null) return;
+    const id = setTimeout(() => setCount(count > 1 ? count - 1 : null), BEAT_MS);
+    return () => clearTimeout(id);
+  }, [count]);
+  return { ref, count: canPlay ? count : null, canPlay, play };
+}
+
+/**
+ * The top of the card: a film countdown leader (owner, Dec 23, 2026: "I like the Film countdown. Can we animate it").
+ * The hand sweeps round once a number, 5 to 1, then the score lands and the ring and the sweep stop at it. Drawn, not a
+ * video, so it is sharp at any size and loads with the page. The score is in the ring's label the whole time, so screen
+ * readers never wait for it. `--leader` (styles.css) is how far round the hand is, from 0 to 1.
+ */
+function ScoreLeader({ score, name, titleId }: { score: number; name: string; titleId: string }) {
+  const { t } = useT('memberScore');
+  const { ref, count, canPlay, play } = useFilmLeader();
+  const [ready, setReady] = useState(false);
+  useEffect(() => { const id = requestAnimationFrame(() => setReady(true)); return () => cancelAnimationFrame(id); }, []);
+  const counting = count !== null;
+  const at = counting || !ready ? 0 : Math.max(0, Math.min(100, score)) / 100;
   const r = 47;
   const c = 2 * Math.PI * r;
   return (
-    <div role="img" aria-label={label} className="relative grid size-36 shrink-0 place-items-center rounded-full bg-black/55 backdrop-blur-[2px]">
-      <svg viewBox="0 0 100 100" aria-hidden className="absolute inset-0 size-full -rotate-90">
-        <circle cx="50" cy="50" r={r} fill="none" strokeWidth="1.5" className="stroke-text/25" />
-        {shown > 0 && <circle cx="50" cy="50" r={r} fill="none" strokeWidth="3" strokeLinecap="round"
-          className="stroke-tungsten transition-[stroke-dashoffset] duration-1000 ease-out motion-reduce:transition-none"
-          strokeDasharray={c} strokeDashoffset={c * (1 - shown / 100)} />}
-      </svg>
-      <span aria-hidden className="relative flex flex-col items-center leading-none">
-        <span className="font-display text-[4rem] leading-[0.85] lining-nums tabular-nums text-text">{fmtNumber(score)}</span>
-        <span className="mt-2 text-xs tabular-nums text-text/75">/{fmtNumber(100)}</span>
-      </span>
+    <div ref={ref} data-theme="dark" data-leader={counting ? 'counting' : 'score'} style={{ '--leader': at } as CSSProperties}
+      className={clsx('score-leader relative isolate flex flex-col items-center gap-6 overflow-hidden bg-black px-5 pb-5 pt-6 text-center text-text', counting && 'is-counting')}>
+      <div className="relative">
+        <span aria-hidden className="score-leader-plate" />
+        <svg aria-hidden viewBox="-100 -100 200 200" className="score-leader-marks" fill="none" stroke="currentColor" strokeWidth="1">
+          <circle r="82" /><circle r="94" />
+        </svg>
+        <span aria-hidden className="score-leader-cross" />
+        <div role="img" aria-label={t('meter', { name, score })} className="relative grid size-36 place-items-center rounded-full bg-black/60">
+          <svg viewBox="0 0 100 100" aria-hidden className="absolute inset-0 size-full -rotate-90">
+            <circle cx="50" cy="50" r={r} fill="none" strokeWidth="1.5" className="stroke-text/25" />
+            {(counting || score > 0) && <circle cx="50" cy="50" r={r} fill="none" strokeWidth="3" strokeLinecap="round" className="stroke-tungsten"
+              strokeDasharray={c} style={{ strokeDashoffset: `calc(${c} * (1 - var(--leader)))` }} />}
+          </svg>
+          {counting ? (
+            <span key={count} aria-hidden className="score-leader-count relative font-display text-[5.5rem] leading-[0.8] lining-nums tabular-nums text-text">{fmtNumber(count)}</span>
+          ) : (
+            <span key="score" aria-hidden className="score-leader-count relative flex flex-col items-center leading-none">
+              <span className="font-display text-[4rem] leading-[0.85] lining-nums tabular-nums text-text">{fmtNumber(score)}</span>
+              <span className="mt-2 text-xs tabular-nums text-text/75">/{fmtNumber(100)}</span>
+            </span>
+          )}
+        </div>
+      </div>
+      <div className="flex min-w-0 flex-col items-center">
+        <h2 id={titleId} className="title-serif break-words font-display text-[1.75rem] leading-tight">{t('title', { name })}</h2>
+        <p className="text-sm font-semibold text-tungsten">{t(`levels.${scoreLevel(score)}`)}</p>
+      </div>
+      {canPlay && !counting && (
+        <button type="button" onClick={play} aria-label={t('replay')} title={t('replay')}
+          className="absolute end-1 top-1 grid size-11 place-items-center rounded-full text-text/70 transition hover:text-tungsten focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-tungsten">
+          <svg aria-hidden viewBox="0 0 16 16" className="size-4" fill="currentColor"><path d="M4.5 2.8v10.4L13 8z" /></svg>
+        </button>
+      )}
     </div>
   );
 }
@@ -130,16 +188,7 @@ function ScoreCard({ score, className }: { score: MemberScore; className?: strin
   const gain = next && available ? Math.max(1, Math.round(((next.max - next.points) * 100) / available)) : 0;
   return (
     <StudioCard aria-labelledby={titleId} className={clsx('flex flex-col overflow-hidden text-text', className)}>
-      {/* The top is a film still in every theme, like the page headers: dark, with the brand gold. Decorative picture. */}
-      <div data-theme="dark" className="relative isolate flex flex-col items-center gap-4 overflow-hidden bg-black px-5 pb-5 pt-6 text-center text-text">
-        <img src={LENS} alt="" aria-hidden loading="lazy" decoding="async" className="absolute inset-0 -z-10 size-full object-cover object-[60%_35%] opacity-90" />
-        <span aria-hidden className="absolute inset-0 -z-10 bg-linear-to-b from-black/20 via-black/35 to-black/90" />
-        <ScoreRing score={score.score} label={t('meter', { name, score: score.score })} />
-        <div className="flex min-w-0 flex-col items-center">
-          <h2 id={titleId} className="title-serif break-words font-display text-[1.75rem] leading-tight">{t('title', { name })}</h2>
-          <p className="text-sm font-medium text-tungsten">{t(`levels.${scoreLevel(score.score)}`)}</p>
-        </div>
-      </div>
+      <ScoreLeader score={score.score} name={name} titleId={titleId} />
       <div className="flex flex-col gap-5 p-5">
         <p className="flex items-start gap-2 text-xs text-muted"><Icon name="lock" className="mt-px size-3.5 shrink-0" />{t('private')}</p>
         <div className="flex flex-col gap-4">
