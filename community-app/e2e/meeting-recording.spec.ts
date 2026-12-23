@@ -9,6 +9,7 @@ import { fakeCallVideo } from './fakeCallVideo';
 
 test.use({ deviceScaleFactor: 2 });
 const ON = { live: true, realtime_video: true, meeting_recording: true, messages: true, docked_desktop_chat: true, messenger_chat_heads: true, messenger_group_calls: true };
+const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 600;
 const shot = async (page: Page, name: string) => { if (process.env.SHOTS6) { await page.waitForTimeout(600); await page.screenshot({ path: `${process.env.SHOTS6}-${name}-${test.info().project.name}.png` }); } };
 const THEO = { id: 'm-theo', name: 'Theo Marsh', photo: 'person-ethan-brooks' };
 const AMARA = { id: 'm-amara', name: 'Amara Blake', photo: 'person-nia-thompson' };
@@ -52,6 +53,8 @@ test('asked, agreed, and out again: the question gives both answers the same wei
   await news(page, { status: 'recording', agreed: true });
   await expect(room.getByTestId('rec-sign')).toBeInViewport();
   await shot(page, 'recording');
+  await page.evaluate(() => window.scrollTo(0, 400));
+  if (isPhone(page)) { await room.getByRole('button', { name: 'Leave' }).scrollIntoViewIfNeeded(); await expect(room.getByTestId('rec-sign')).toBeInViewport(); await shot(page, 'recording-scrolled'); }
   await news(page, { status: 'over', reason: 'withdrew', wasOn: true });
   await expect(room.getByTestId('rec-sign')).toHaveCount(0);
   await expect(room.getByText('Someone changed their mind, so the recording stopped.')).toBeVisible();
@@ -115,7 +118,7 @@ test('the list: watch, save, delete with a question; the Super Admin only sees t
 });
 test('the Super Admin’s list', async ({ page }) => {
   await open(page, 'admin', ON, { list: LIST });
-  await page.goto('/admin/live');
+  await page.goto('/admin?tab=live');
   const list = page.getByRole('region', { name: 'Recordings' });
   await expect(list.getByRole('button', { name: 'Delete the recording of Schedule read-through' })).toBeVisible();
   await expect(list.getByRole('button', { name: /Watch|Save/ })).toHaveCount(0);

@@ -105,6 +105,11 @@ export class MeetingRecorder {
 
   start() {
     void this.audio.resume().catch(() => undefined);
+    // Silence, always: with nobody on a microphone the sound track would stay empty, and the browser then writes nothing at all.
+    const quiet = this.audio.createConstantSource();
+    quiet.offset.value = 0;
+    quiet.connect(this.mix);
+    quiet.start();
     this.clock = ticker(1000 / FPS, () => this.draw());
     this.recorder.start(1000);
   }

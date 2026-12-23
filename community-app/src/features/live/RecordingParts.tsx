@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import type { RecordingNews } from '@/core/live/realtimeRoom';
 import { useT } from '@/core/i18n';
 import { Button } from '@/design-system';
@@ -25,13 +25,18 @@ const bar = 'flex flex-wrap items-center gap-x-4 gap-y-3 border border-line bg-s
 export function RecordingBar({ news, outcome, busy, onAnswer, onStop }: { news: RecordingNews; outcome: Outcome | null; busy: boolean; onAnswer: (agree: boolean) => void; onStop: () => void }) {
   const { t } = useT('live');
   const heading = useId();
+  const question = useRef<HTMLElement>(null);
+  const asked = news.status === 'asking' && !news.isHost && !news.agreed;
+  // The question may come while the member has scrolled down.
+  useEffect(() => { if (asked) question.current?.scrollIntoView?.({ block: 'center' }); }, [asked]);
   if (news.status === 'over') {
     const why = news.isHost && outcome ? t(`Recording.outcome.${outcome}`) : '';
     return <p role="status" className={bar}>{[t(`Recording.over.${news.reason ?? 'stopped'}`, { defaultValue: t('Recording.over.stopped') }), why].filter(Boolean).join(' ')}</p>;
   }
   if (news.status === 'recording') {
     return (
-      <div className={bar}>
+      // Stays in view under the site's header however far this page is scrolled.
+      <div className={`${bar} sticky top-20 z-20`}>
         <RecSign />
         <p className="min-w-48 flex-1" role="status">{news.isHost && !news.everyoneTold ? t('Recording.starting') : t('Recording.on')}</p>
         <Button type="button" variant="secondary" disabled={busy} onClick={() => (news.isHost ? onStop() : onAnswer(false))}>{news.isHost ? t('Recording.stop') : t('Recording.withdraw')}</Button>
@@ -55,7 +60,7 @@ export function RecordingBar({ news, outcome, busy, onAnswer, onStop }: { news: 
     );
   }
   return (
-    <section role="alertdialog" aria-labelledby={heading} className="flex flex-col gap-3 border-2 border-tungsten bg-surface p-4 text-sm">
+    <section ref={question} role="alertdialog" aria-labelledby={heading} className="flex flex-col gap-3 border-2 border-tungsten bg-surface p-4 text-sm">
       <h2 id={heading} className="font-display text-xl">{t('Recording.ask', { name: news.host })}</h2>
       <p className="max-w-2xl text-muted">{t('Recording.askHelp', { count: news.keepDays })}</p>
       <div className="flex flex-wrap gap-3">
