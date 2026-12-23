@@ -85,3 +85,4 @@ Populate from code inspection; proposed entries must be labeled Proposed. Status
 - [2026-12-23T03:28:38+00:00 | Claude Code (cloud) | claude-code | model not recorded | DOCK-001 | Proposed] No new module or switch. mobile_layout_v2 (unchanged): tap area rule corrected for photo links.
 
 - [2026-12-23T03:57:00+00:00 | Claude Code (cloud) | claude-code | model not recorded | TOUR-002 | Proposed] guided_tour (existing): also offered in the profile menu. No new module.
+- [2026-12-23T05:07:18+00:00 | Claude Code (cloud) | claude-code | model not recorded | MOD-001 | Proposed] New switch member_levels_editor (F-MEMBER-LEVELS-EDITOR, feature of Admin, group Staff tools), off to start, a missing row reads off (0087_member_levels_editor.sql). New tables member_level_words, member_level_prices, plan_stripe_prices; new column subscriptions.price_cents.
