@@ -52,7 +52,12 @@ test('emailed code: sends, signs in, makes the account once, and the code works 
   assert.deepEqual(r.body, { result: 'sent' });
   const code = codeFor('ana@example.test');
   assert.match(code, /^\d{6}$/);
-  assert.ok(!JSON.stringify(sent.at(-1)).includes('http'), 'the email has no links');
+  // No links at all (EM-SIG-001 kept this): no anchor or href, no address in the text; the only addresses in the HTML are
+  // the signature area's pictures, on the website's own email folder.
+  const mail = sent.at(-1);
+  assert.ok(!/<a\b|href=/i.test(mail.htmlContent) && !mail.textContent.includes('http'), 'the email has no links');
+  assert.ok((mail.htmlContent.match(/https?:\/\/[^"'\s)]+/g) ?? []).every((u) => u.startsWith('https://www.theindiefilmcollective.org/assets/email/')), 'only the signature pictures');
+  assert.ok(mail.htmlContent.includes('Lights. Camera. <em style="color:#fcc01a">Community.</em>') && mail.textContent.includes('Lights. Camera. Community.'), 'the sign-up email signature area');
   const v = await w.call('/auth/email/verify', { method: 'POST', body: { join: true, email: 'ana@example.test', code }, headers: ip(1) });
   assert.equal(v.body.result, 'ok');
   assert.equal(v.body.isNew, true);
