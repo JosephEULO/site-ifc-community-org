@@ -10,6 +10,7 @@ import { Button, Card } from '@/design-system';
 import { AdminDialog, Errors, inputClass, labelClass } from '@/features/admin/AdminDialog';
 import { useAdminMutation } from '@/features/admin/useAdminMutation';
 import { LiveDot } from './LiveParts';
+import { MeetingRecordings } from './MeetingRecordings';
 
 export const meetingWhen = (m: Pick<Meeting, 'status' | 'startsAt'>) => m.status === 'live'
   ? tr('live:SpaceMeetings.onNow')
@@ -26,8 +27,9 @@ export function SpaceMeetings({ spaceId, spaceName }: { spaceId: string; spaceNa
   const { data: access } = useQuery({ queryKey: ['meeting-access', spaceId, account.id, version], queryFn: () => meetingAccess(viewer, spaceId), enabled, placeholderData: keepPreviousData });
   const { data: meetings = [] } = useQuery({ queryKey: ['space-meetings', spaceId, account.id, version], queryFn: () => spaceMeetings(viewer, spaceId), enabled: enabled && Boolean(access?.meetingsOn), refetchInterval: 30_000 });
   if (!enabled || !access?.meetingsOn) return null;
-  if (!meetings.length && !access.canHost) return null;
+  if (!meetings.length && !access.canHost) return <MeetingRecordings spaceId={spaceId} />;
   return (
+    <>
     <Card as="section" aria-labelledby={headingId} className="flex flex-col gap-3 p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id={headingId} className="font-display text-2xl">{t('SpaceMeetings.heading')}</h2>
@@ -47,6 +49,8 @@ export function SpaceMeetings({ spaceId, spaceName }: { spaceId: string; spaceNa
       </ul>
       {scheduling && <ScheduleMeetingDialog spaceId={spaceId} spaceName={spaceName} cap={access.participantCap} onClose={() => setScheduling(false)} />}
     </Card>
+    <MeetingRecordings spaceId={spaceId} />
+    </>
   );
 }
 

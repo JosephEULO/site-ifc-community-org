@@ -32,6 +32,8 @@
  *                           Or a voice or video message left after an unanswered call (MSG-007), X-Upload-Bucket:
  *                           call-messages and X-Upload-Path: {member}/{voice|video}-{file}.{mp4|webm|ogg}, 2 MB for a
  *                           voice message and 10 MB for a video one; its conversation's two people get a signed link.
+ *                           Meeting recordings (REC-001), meeting-recordings/{host}/{id}, are only read here: the data
+ *                           service stores them. Their host and the people who were in them get a signed link.
  */
 import { MediaError, type MediaBucket } from '../../../supabase/functions/_shared/media';
 import type { Env } from './env';
@@ -43,7 +45,7 @@ import { checkerFor, ChecksUnavailable, originAllowedByData, ViewingAs, type Che
 const MAX_BODY = 10 * 1024 * 1024;
 const PRIVATE_BUCKETS = ['post-images', 'portfolio', 'originals', 'resources'] as const;
 /** Only in data mode: scripts were kept by Supabase Storage itself before, never by this Worker. */
-const DATA_ONLY_BUCKETS = ['challenge-scripts', 'project-files', 'feedback-files', 'call-messages'] as const;
+const DATA_ONLY_BUCKETS = ['challenge-scripts', 'project-files', 'feedback-files', 'call-messages', 'meeting-recordings'] as const;
 const privateBuckets = (checks: Checker): readonly string[] => (checks.mode === 'data' ? [...PRIVATE_BUCKETS, ...DATA_ONLY_BUCKETS] : PRIVATE_BUCKETS);
 const SCRIPT_PATH = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[A-Za-z0-9_-]{8,64}\.pdf$/;
 /** A project's lookbook: {member}/{file}.pdf. */

@@ -25,7 +25,23 @@ export interface RoomDeps {
 /** The screen being shared in the call: by whom, and its picture once it has arrived (never for your own). */
 export interface RoomScreen { id: string; profileId: string; name: string; mine: boolean; stream: MediaStream | null }
 
+/** What the meeting says about being recorded (REC-001): asked for, running, or just over. Never there for a call. */
+export interface RecordingNews {
+  id: string; status: 'asking' | 'recording' | 'over'; isHost: boolean; host?: string; agreed?: boolean; keepDays?: number;
+  /** For the host: who hasn't answered, who agreed, and whether every page shows the sign. */
+  waitingFor?: string[]; people?: string[]; everyoneTold?: boolean;
+  /** Once it is over: why, whether it had started, and how long ago. */
+  reason?: string; wasOn?: boolean; overForMs?: number;
+}
+/** A meeting that is being recorded, seen from its door: agree first. */
+export interface RecordingDoor { id: string; host: string; keepDays: number }
+export class MustAgree extends Error { constructor(message: string, readonly recording: RecordingDoor) { super(message); } }
+
 export interface RoomEvents {
+  /** Someone asked to record this meeting, it is being recorded, or that is over (REC-001). */
+  onRecording?(news: RecordingNews | null): void;
+  /** This member isn't connected any more until they agree to the recording. */
+  onMustAgree?(recording: RecordingDoor): void;
   /** Someone started or stopped sharing their screen (MSG-005), or its picture arrived. */
   onScreen?(screen: RoomScreen | null): void;
   /** Everyone else's video and sound, by member, whenever it changes, with each member's name for their tile. */
@@ -62,6 +78,7 @@ export function gathered(pc: RTCPeerConnection, ms = GATHER_MS): Promise<void> {
   });
 }
 
+const doorOf = (body: Record<string, unknown>) => (body.needsConsent === true && body.recording ? (body.recording as RecordingDoor) : null);
 const errorOf = (r: { status: number; body: Record<string, unknown> }, fallback: string) => (typeof r.body.error === 'string' ? r.body.error : fallback);
 
 export class RealtimeRoom {
@@ -92,6 +109,8 @@ export class RealtimeRoom {
   private queue: Promise<unknown> = Promise.resolve();
   private stopped = false;
   private iceServers: RTCIceServer[] = [];
+  private everyMs = 0;
+  private recording: RecordingNews | null = null;
   private readonly createPeer: (c: RTCConfiguration) => RTCPeerConnection;
   private readonly getMedia: (c: MediaStreamConstraints) => Promise<MediaStream>;
 
@@ -109,13 +128,26 @@ export class RealtimeRoom {
   /** Joins without opening the camera: everyone else's video starts arriving. */
   async join(): Promise<void> {
     const r = await this.send('join');
+    const door = doorOf(r.body);
+    if (door) throw new MustAgree(errorOf(r, 'You can join once you agree.'), door);
     if (r.status !== 200) throw new Error(errorOf(r, 'The call can’t be joined right now.'));
     const iceServers = this.iceServers = Array.isArray(r.body.iceServers) ? (r.body.iceServers as RTCIceServer[]) : [{ urls: 'stun:stun.cloudflare.com:3478' }];
     this.pub = this.createPeer({ iceServers, bundlePolicy: 'max-bundle' });
     this.rec = this.createPeer({ iceServers, bundlePolicy: 'max-bundle' });
     this.rec.addEventListener('track', (e: RTCTrackEvent) => this.onTrack(e));
     await this.beat();
-    this.timer = setInterval(() => { void this.beat(); }, this.deps.heartbeatMs ?? 10_000);
+    // The first word may already have asked for more often.
+    if (!this.everyMs) this.beatEvery(this.deps.heartbeatMs ?? 10_000);
+  }
+
+  /** Asks the meeting for its news now, after this member did something about its recording. */
+  refresh() { void this.beat(); }
+
+  private beatEvery(ms: number) {
+    if (this.everyMs === ms || this.stopped) return;
+    this.everyMs = ms;
+    if (this.timer) clearInterval(this.timer);
+    this.timer = setInterval(() => { void this.beat(); }, ms);
   }
 
   /** The camera on or off. The microphone is left as it is. The first time it goes on, both start being shared. */
@@ -223,6 +255,9 @@ export class RealtimeRoom {
     }
   }
 
+  /** My own shared screen's picture, for the recording of a meeting I host. */
+  myScreenStream(): MediaStream | null { return this.myScreen?.stream ?? null; }
+
   /** Stops sharing my screen, here first and then for everyone. */
   async stopScreen(): Promise<void> {
     if (!this.myScreen) return;
@@ -249,6 +284,8 @@ export class RealtimeRoom {
     const r = await this.send('heartbeat', this.deps.state?.() ?? {}).catch(() => null);
     if (!r) return;
     if (r.status !== 200) {
+      const door = doorOf(r.body);
+      if (door) this.events.onMustAgree?.(door);
       if (r.body.ended === true || r.status === 403) await this.stop(errorOf(r, 'The meeting has ended.'), true);
       return;
     }
@@ -260,6 +297,10 @@ export class RealtimeRoom {
       if (this.names.get(p.profileId) !== name) { this.names.set(p.profileId, name); renamed = true; }
     }
     if (renamed && this.streams.size) this.emit();
+    const recording = (r.body.recording ?? null) as RecordingNews | null;
+    if (recording || this.recording) { this.recording = recording; this.events.onRecording?.(recording); }
+    // While a recording is asked for or running, everybody hears of a change within three seconds.
+    this.beatEvery(recording && recording.status !== 'over' ? Math.min(3_000, this.deps.heartbeatMs ?? 10_000) : this.deps.heartbeatMs ?? 10_000);
     const screen = (r.body.screen ?? null) as ScreenNews | null;
     // The place is no longer mine (the switch went off, or this browser was away too long): stop showing my screen.
     if (sharing && this.myScreen === sharing && screen?.id !== sharing.id) { this.dropMyScreen(); this.emitScreen(); }
@@ -347,6 +388,7 @@ export class RealtimeRoom {
     if (this.stopped) return;
     this.stopped = true;
     if (this.timer) clearInterval(this.timer);
+    if (this.recording) { this.recording = null; this.events.onRecording?.(null); }
     this.local?.getTracks().forEach((t) => t.stop());
     this.dropMyScreen();
     this.theirScreen = null;

@@ -35,9 +35,12 @@ function desk() {
 }
 export const canShareScreen = () => !matchMedia('(pointer: coarse)').matches;
 export const gathered = () => Promise.resolve();
+export class MustAgree extends Error { constructor(message, recording) { super(message); this.recording = recording; } }
 export class RealtimeRoom {
   constructor(id, deps, events) { this.events = events; this.local = null; this.gone = false; }
-  async join() { const all = await Promise.all(people.map(async (p) => [p.id, await picture(p)])); if (!this.gone) { this.events.onPeers(new Map(all), new Map(people.map((p) => [p.id, p.name]))); window.fakeScreen = (id) => this.theirs(id); if (sharing) this.theirs(sharing); } }
+  refresh() { window.asked = (window.asked ?? 0) + 1; }
+  myScreenStream() { return null; }
+  async join() { window.fakeRecording = (news) => this.events.onRecording?.(news); if (window.recordedFor && !window.recordedFor.agreed) throw new MustAgree('', window.recordedFor); const all = await Promise.all(people.map(async (p) => [p.id, await picture(p)])); if (!this.gone) { this.events.onPeers(new Map(all), new Map(people.map((p) => [p.id, p.name]))); window.fakeScreen = (id) => this.theirs(id); if (sharing) this.theirs(sharing); } }
   theirs(id) { const p = people.find((x) => x.id === id); this.events.onScreen?.(p ? { id: 'share-' + id, profileId: id, name: p.name, mine: false, stream: desk() } : null); }
   async shareScreen() { this.events.onScreen?.({ id: 'mine', profileId: '', name: '', mine: true, stream: null }); return true; }
   async stopScreen() { this.events.onScreen?.(null); }

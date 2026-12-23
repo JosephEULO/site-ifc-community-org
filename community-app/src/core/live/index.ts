@@ -72,7 +72,7 @@ export function cameraAdapter(): CameraAdapter {
   });
 }
 
-export { RealtimeRoom, type RoomCall } from './realtimeRoom';
+export { MustAgree, RealtimeRoom, type RecordingDoor, type RecordingNews, type RoomCall } from './realtimeRoom';
 
 /** Calls the realtime-room function (Meetings on Cloudflare Realtime); errors come back with their status and message. */
 export const realtimeCall: import('./realtimeRoom').RoomCall = async (body) => {

@@ -4,6 +4,7 @@ import { CAMERA_HOST_LABELS, CAMERA_PROVIDER_LABELS, CAMERA_PROVIDERS, LIVE_IS_D
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { Button, Card, MockBadge, Notice, Skeleton } from '@/design-system';
+import { MeetingRecordings } from '@/features/live/MeetingRecordings';
 import { Errors, inputClass, labelClass } from './AdminDialog';
 import { useAdminMutation } from './useAdminMutation';
 import { fmtNumber, useT } from '@/core/i18n';
@@ -23,7 +24,7 @@ export function LivePanel() {
   const { data, isLoading } = useQuery({ queryKey: ['live-usage', version], queryFn: () => liveUsage(viewer), placeholderData: keepPreviousData });
   if (isLoading) return <Skeleton className="h-64" />;
   if (!data) return <Notice>{t('LivePanel.adminOnly')}</Notice>;
-  return <LiveSettingsForm usage={data} />;
+  return <div className="flex flex-col gap-8"><LiveSettingsForm usage={data} /><MeetingRecordings admin /></div>;
 }
 
 function LiveSettingsForm({ usage }: { usage: LiveUsage }) {

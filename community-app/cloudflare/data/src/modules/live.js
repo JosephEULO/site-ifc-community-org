@@ -23,6 +23,7 @@ import { seesFullProfile, demoOn } from '../profiles.js';
 import { moduleAccessFor, moduleOpen } from './community.js';
 import { serviceModuleReady } from './services.js';
 import { pushForNotificationStatements } from '../push.js';
+import { mustAgree, recordingNews, recordingOver } from './meetingRecording.js';
 import { isPicture, screenNews, startScreen, stopScreen, wantedScreen } from './screenShare.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
@@ -1011,6 +1012,7 @@ async function endMeeting({ env, actor, params }) {
   const v = await viewerOf(env, actor);
   const m = await hostedMeeting(env, v, params.id, 'end');
   if (m.status !== 'ended') {
+    await recordingOver(env, m.id);
     const now = nowIso();
     const { out } = await accrueStatements(env, m.id);
     await env.DB.batch([
@@ -1029,6 +1031,8 @@ async function leaveMeetingOf(env, v, meetingId) {
   if (!v.signedIn || !isId(meetingId)) return;
   const row = await env.DB.prepare('select 1 from meeting_participants where meeting_id = ?1 and profile_id = ?2').bind(meetingId, v.id).first();
   if (!row) return;
+  // The host's browser makes the recording: without it there is none (REC-001).
+  await recordingOver(env, meetingId, v.id);
   await env.DB.batch([
     env.DB.prepare('update meeting_participants set left_at = ?3 where meeting_id = ?1 and profile_id = ?2').bind(meetingId, v.id, nowIso()),
     ...(await leftStatements(env, meetingId, v.id)),
@@ -1138,6 +1142,14 @@ async function realtimeRoom({ env, actor, request }) {
   if (!a.on) return say(503, { error: REALTIME_NOT_CONNECTED, connected: false });
   const config = readRealtimeConfig(keysOf(env));
   if (!config) return say(503, { error: REALTIME_NOT_CONNECTED, connected: false });
+  // While a recording runs, nobody is connected who hasn't agreed to it (REC-001).
+  const refused = async () => {
+    const wall = await mustAgree(env, meetingId, me);
+    if (wall) await env.DB.prepare('delete from meeting_rtc where meeting_id = ?1 and profile_id = ?2').bind(meetingId, me).run();
+    return wall && say(403, wall);
+  };
+  const wall = await refused();
+  if (wall) return wall;
   const mine = async () => {
     const r = await env.DB.prepare('select publish_session, receive_session, tracks from meeting_rtc where meeting_id = ?1 and profile_id = ?2').bind(meetingId, me).first();
     return r ? { ...r, tracks: parse(r.tracks) ?? [] } : null;
@@ -1156,6 +1168,9 @@ async function realtimeRoom({ env, actor, request }) {
       values (?1, ?2, ?3, ?4, '[]', '[]', '[]', ?5, ?5, ?5) on conflict (meeting_id, profile_id) do update set publish_session = excluded.publish_session,
       receive_session = excluded.receive_session, tracks = '[]', receiving_mids = '[]', receiving_video = '[]', last_usage_at = excluded.last_usage_at,
       last_beat_at = excluded.last_beat_at, updated_at = excluded.updated_at`).bind(meetingId, me, pub.sessionId, rec.sessionId, now).run();
+    // Asked again now that they count as here: a recording that started meanwhile didn't wait for them.
+    const late = await refused();
+    if (late) return late;
     return say(200, { role: joined.role, iceServers: ICE_SERVERS, gbUsed: a.gbUsed, gbCap: a.gbCap });
   }
 
@@ -1232,7 +1247,7 @@ async function realtimeRoom({ env, actor, request }) {
       if (closed.ok) await realtimeReceiving(env, meetingId, s.profileId, [], [], mids);
     }
     const peers = await realtimePeers(env, meetingId, me);
-    return say(200, { peers: peers.map((p) => ({ profileId: p.profileId, name: p.name.slice(0, 80), tracks: p.tracks })), atCap: u.atCap, gbUsed: u.gbUsed, gbCap: u.gbCap, ...(await screenNews(env, 'meeting', meetingId)) });
+    return say(200, { peers: peers.map((p) => ({ profileId: p.profileId, name: p.name.slice(0, 80), tracks: p.tracks })), atCap: u.atCap, gbUsed: u.gbUsed, gbCap: u.gbCap, ...(await screenNews(env, 'meeting', meetingId)), ...(await recordingNews(env, meetingId, me)) });
   }
 
   return say(400, { error: 'Choose join, publish, pull, renegotiate, close, heartbeat or leave.' });

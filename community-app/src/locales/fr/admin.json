@@ -759,6 +759,10 @@
       "label": "Partage d’écran dans les appels",
       "description": "Un bouton Partager l’écran dans les appels vidéo et dans les Réunions sur Cloudflare Realtime. Une personne à la fois ; les autres voient tout l’écran, avec un bouton plein écran. Le partage se fait depuis un ordinateur ; les téléphones et tablettes peuvent regarder. Le son de l’ordinateur n’est pas envoyé et rien n’est enregistré. Un écran partagé compte dans la limite vidéo mensuelle comme une caméra. Dans les appels, nécessite les bulles de chat et appels. Désactivé au départ."
     },
+    "meeting_recording": {
+      "label": "Enregistrer les réunions",
+      "description": "L’hôte d’une réunion sur Cloudflare Realtime peut l’enregistrer quand toutes les personnes présentes sont d’accord. Qui arrive ensuite doit accepter avant d’entrer, chacun peut changer d’avis, ce qui l’arrête, et tout le monde voit un signe REC rouge. Seuls l’hôte et les personnes présentes peuvent la regarder, pendant 30 jours. Les appels entre membres ne sont jamais enregistrés. Désactivé au départ."
+    },
     "chat_photos": {
       "label": "Envoyer des photos dans les messages",
       "description": "Un bouton photo dans les fenêtres de chat ancré sur ordinateur. Les membres envoient des images (images seulement, jusqu’à 10 Mo), gardées en privé pour que seules les deux personnes de la conversation les voient. Nécessite le chat ancré sur ordinateur et la mise à jour de la base de données des photos du chat. Désactivé au départ."

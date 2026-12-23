@@ -548,7 +548,7 @@ async function wake({ env, actor, params }) {
 
 /** The R2 prefixes that hold a member's uploads (the media Worker's layout), and each originals/ copy. */
 export function mediaPrefixes(id, projectIds = []) {
-  const own = [`pictures/profile/${id}/`, `post-images/${id}/`, `portfolio/${id}/`, `project-files/${id}/`, `feedback-files/${id}/`, `call-messages/${id}/`,
+  const own = [`pictures/profile/${id}/`, `post-images/${id}/`, `portfolio/${id}/`, `project-files/${id}/`, `feedback-files/${id}/`, `call-messages/${id}/`, `meeting-recordings/${id}/`,
     ...projectIds.map((p) => `pictures/project/${p}/`)];
   return [...own, ...own.map((p) => `originals/${p}`)];
 }

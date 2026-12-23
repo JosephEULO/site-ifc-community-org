@@ -759,6 +759,10 @@
       "label": "Compartilhar tela nas chamadas",
       "description": "Um botão Compartilhar tela nas chamadas de vídeo e nas Reuniões com Cloudflare Realtime. Uma pessoa por vez; as outras veem a tela inteira, com um botão de tela cheia. Só dá para compartilhar em um computador; celulares e tablets podem assistir. O som do computador não é enviado e nada é gravado. Uma tela compartilhada conta no limite mensal de vídeo como uma câmera. Nas chamadas, precisa das bolhas de chat e chamadas ativadas. Começa desativado."
     },
+    "meeting_recording": {
+      "label": "Gravar reuniões",
+      "description": "O anfitrião de uma reunião com Cloudflare Realtime pode gravá-la quando todas as pessoas presentes concordam. Quem chegar depois precisa concordar antes de entrar, qualquer pessoa pode mudar de ideia, o que a interrompe, e todos veem um sinal vermelho de REC. Só o anfitrião e quem esteve nela podem assistir, por 30 dias. As chamadas entre membros nunca são gravadas. Começa desativado."
+    },
     "chat_photos": {
       "label": "Enviar fotos nas mensagens",
       "description": "Um botão de foto nas janelas de chat fixo no computador. Os membros enviam imagens (só imagens, até 10 MB), guardadas em privado para que só as duas pessoas da conversa as vejam. Precisa do chat fixo no computador e da atualização do banco de dados de fotos no chat. Começa desligado."

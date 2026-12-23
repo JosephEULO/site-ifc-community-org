@@ -2013,6 +2013,18 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": null
     },
     {
+      "id": "meeting_recording",
+      "label": "Record meetings",
+      "description": "The host of a meeting on Cloudflare Realtime can record it once everyone in it has agreed. Anyone arriving must agree before they come in, anyone can change their mind, which stops it, and a red REC sign shows for everybody. Only the host and the people who were in it can watch, for 30 days. Calls between members are never recorded. Off to start.",
+      "group": "rooms_events",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-MEETING-RECORDING",
+      "parent": "live",
+      "gate": "live"
+    },
+    {
       "id": "realtime_video",
       "label": "Cloudflare Realtime video",
       "description": "Video for workshops and Lounge calls (Meetings) on Cloudflare Realtime instead of Zoom: pick it as the Meetings provider in Admin, Live. Free for the first 1,000 GB a month, then $0.05 per GB; the monthly cap in Admin, Live stops calls first. Needs its keys in Admin, API keys.",

@@ -257,6 +257,10 @@ export const feedbackFileLink = (bucket: 'post-images' | 'feedback-files', path:
 /** A short-lived download link to a project's lookbook, for whoever may see the project (the data service decides). */
 export const projectLookbookLink = (path: string, name?: string): Promise<string | null> => signMediaFile('project-files', path, 300, name || undefined);
 
+/** A link to a meeting's recording, for its host and the people who were in it (the data service decides). It lasts an
+ *  hour; the player asks for another one when it runs out. */
+export const meetingRecordingLink = (path: string, name?: string): Promise<string | null> => signMediaFile('meeting-recordings', path, 3600, name || undefined);
+
 /** A short-lived link to a script, for its writer and the challenge team (the data service decides). */
 export const challengeScriptLink = (path: string): Promise<string | null> => signMediaFile('challenge-scripts', path, 300);
 

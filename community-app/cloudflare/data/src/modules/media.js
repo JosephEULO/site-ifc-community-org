@@ -5,6 +5,7 @@
 // route stands in for the Supabase function, row rule or trigger named next to it (20261112101800_media_storage.sql,
 // 20261114183000_r2_media_access.sql, 20261117100000_challenges.sql, 20261114160000_staff_edits.sql,
 // 20261112101500_page_admin.sql), with the same refusal words. Nothing here calls anything outside the database.
+import { canReadRecording } from './meetingRecording.js';
 import { anyone, staffMayEditProfile } from '../policies.js';
 import { json, readJson } from '../http.js';
 import { auditStatement } from '../audit.js';
@@ -199,6 +200,8 @@ async function canReadMedia(env, v, bucket, path) {
     case 'feedback-files': return (v.signedIn && part(path, 1) === v.id) || (v.staff && (await isFeedbackFile(env, 'feedback-files', path)));
     // A voice or video message left after an unanswered call (messenger_call_messages, MSG-007): its two people.
     case 'call-messages': return canReadCallMessage(env, v, path);
+    // A meeting's recording (meeting_recording, REC-001): its host and the people who were in it.
+    case 'meeting-recordings': return canReadRecording(env, v, path);
     case 'portfolio': return canReadPortfolioFile(env, v, path);
     case 'originals': return v.superAdmin;
     case 'resources': {

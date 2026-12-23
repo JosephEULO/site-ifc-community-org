@@ -153,6 +153,8 @@ export const MEMBER_LINKS = {
   'lounge_messages.author_id': 'delete',
   'lounge_messages.hidden_by': 'null',
   'meeting_participants.profile_id': 'delete',
+  'meeting_recording_people.profile_id': 'delete',
+  'meeting_recordings.host_id': 'delete',
   'meeting_rtc.profile_id': 'delete',
   'meetings.host_id': 'delete',
   'member_action_emails.approved_by': 'null',
