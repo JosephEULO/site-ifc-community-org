@@ -8,8 +8,7 @@
  *   with one gold italic word (*like this* in the heading text); Inter for the words, with Georgia and the system sans
  *   as fallbacks.
  * - Event cards with a date tile, an "Online" tag and a gold "Save your seat" button; new members as chips with a
- *   "Come say hi" button; a featured Rough Cut; the founder's sign-off ("See you on set,"), whose name and title are a
- *   setting (email_settings, migration 0045), not written here.
+ *   "Come say hi" button; a featured Rough Cut.
  * - Every email ends with the sign-up email's signature area (EM-SIG-001, owner Dec 22, 2026; emailSignatureArea.js): the
  *   website confirmation's signature block and its dark footer, whose last line says why you got this and carries the
  *   email's own Change how often / Email settings / Unsubscribe links.
@@ -53,28 +52,28 @@ export const DEFAULT_SIGNATURE = Object.freeze({ name: 'Joseph Eulo', title: 'Fo
 /** The words the layout itself needs, in the four languages the emails are written in. */
 const WORDS = {
   en: { logoAlt: 'Indie Film Collective', unsubscribe: 'Unsubscribe', settings: 'Email settings', howOften: 'Change how often', rsvp: 'Save your seat', read: 'Read and reply', view: 'Open', tz: 'ET', by: 'By',
-    whyRequired: 'You get this email because of your account with the Indie Film Collective.', online: 'Online', closing: 'See you on set,',
+    whyRequired: 'You get this email because of your account with the Indie Film Collective.', online: 'Online',
     kicker: 'From the Indie Film Collective', weekKicker: 'Your week in the Collective', digestHeading: (n) => (n ? `Hi ${n}, we saved you a *seat*` : 'We saved you a *seat*'),
     digestIntro: "We’re so glad you’re part of this. This week the Collective grew a little bigger, a few brave films found their first audience, and there are screenings where we’d love to see your face in the crowd.", comingUp: 'Coming *up*', newMembers: "Please welcome our *newest family*", community: 'Fresh from the *community*',
     sayHi: 'Come say hi', watch: "Watch and cheer them on", discover: 'See everything on Discover', newMember: 'New member',
     human: 'A community of independent filmmakers, making films together.', textUnsubscribe: 'Unsubscribe:', textSettings: 'Change how often:', belong: "Whatever you’re working on right now, big or small, you belong here.", membersNote: "A kind hello goes a long way. Drop them a note and make their first week feel like home.", thanks: "Thank you for making this a place where filmmakers lift each other up.",
     textSettingsRequired: 'Email settings:' },
   es: { logoAlt: 'Indie Film Collective', unsubscribe: 'Darte de baja', settings: 'Configuración de correo', howOften: 'Cambiar la frecuencia', rsvp: 'Reserva tu lugar', read: 'Leer y responder', view: 'Abrir', tz: 'ET', by: 'Por',
-    whyRequired: 'Recibes este correo por tu cuenta en el Indie Film Collective.', online: 'En línea', closing: 'Nos vemos en el set,',
+    whyRequired: 'Recibes este correo por tu cuenta en el Indie Film Collective.', online: 'En línea',
     kicker: 'Del Indie Film Collective', weekKicker: 'Tu semana en el Collective', digestHeading: (n) => (n ? `Hola ${n}, te guardamos un *asiento*` : 'Te guardamos un *asiento*'),
     digestIntro: "Nos alegra mucho que seas parte de esto. Esta semana el Collective creció un poco más, algunas películas valientes encontraron a su primer público y hay proyecciones donde nos encantaría verte entre el público.", comingUp: '*Próximamente*', newMembers: "Démosle la bienvenida a nuestra *nueva familia*", community: 'Recién llegado de la *comunidad*',
     sayHi: 'Ven a saludar', watch: "Míralo y anímalos", discover: 'Ver todo en Descubrir', newMember: 'Nuevo miembro',
     human: 'Una comunidad de cineastas independientes que hacen películas juntos.', textUnsubscribe: 'Darte de baja:', textSettings: 'Cambiar la frecuencia:', belong: "Sea lo que sea en lo que estés trabajando ahora, grande o pequeño, este es tu lugar.", membersNote: "Un saludo amable ayuda mucho. Escríbeles una nota y haz que su primera semana se sienta como en casa.", thanks: "Gracias por hacer de esto un lugar donde los cineastas se apoyan unos a otros.",
     textSettingsRequired: 'Configuración de correo:' },
   fr: { logoAlt: 'Indie Film Collective', unsubscribe: 'Se désabonner', settings: 'Réglages des e-mails', howOften: 'Changer la fréquence', rsvp: 'Réserver ma place', read: 'Lire et répondre', view: 'Ouvrir', tz: 'ET', by: 'Par',
-    whyRequired: 'Vous recevez cet e-mail en raison de votre compte à l’Indie Film Collective.', online: 'En ligne', closing: 'À bientôt sur le plateau,',
+    whyRequired: 'Vous recevez cet e-mail en raison de votre compte à l’Indie Film Collective.', online: 'En ligne',
     kicker: 'De l’Indie Film Collective', weekKicker: 'Votre semaine au Collective', digestHeading: (n) => (n ? `Bonjour ${n}, on vous a gardé une *place*` : 'On vous a gardé une *place*'),
     digestIntro: "Nous sommes si heureux que vous en fassiez partie. Cette semaine, le Collective a encore grandi, quelques films courageux ont trouvé leur premier public, et il y a des projections où nous aimerions beaucoup vous voir dans la salle.", comingUp: 'À *venir*', newMembers: "Souhaitez la bienvenue à notre *nouvelle famille*", community: 'Tout frais de la *communauté*',
     sayHi: 'Venez dire bonjour', watch: "Regarder et les encourager", discover: 'Tout voir dans Découvrir', newMember: 'Nouveau membre',
     human: 'Une communauté de cinéastes indépendants qui font des films ensemble.', textUnsubscribe: 'Se désabonner :', textSettings: 'Changer la fréquence :', belong: "Quel que soit votre projet en ce moment, grand ou petit, vous avez votre place ici.", membersNote: "Un mot gentil compte beaucoup. Écrivez-leur et faites que leur première semaine ressemble à un retour à la maison.", thanks: "Merci de faire de ce lieu un endroit où les cinéastes se soutiennent les uns les autres.",
     textSettingsRequired: 'Réglages des e-mails :' },
   pt: { logoAlt: 'Indie Film Collective', unsubscribe: 'Cancelar inscrição', settings: 'Configurações de e-mail', howOften: 'Mudar a frequência', rsvp: 'Garanta seu lugar', read: 'Ler e responder', view: 'Abrir', tz: 'ET', by: 'Por',
-    whyRequired: 'Você recebe este e-mail por causa da sua conta no Indie Film Collective.', online: 'On-line', closing: 'Nos vemos no set,',
+    whyRequired: 'Você recebe este e-mail por causa da sua conta no Indie Film Collective.', online: 'On-line',
     kicker: 'Do Indie Film Collective', weekKicker: 'Sua semana no Collective', digestHeading: (n) => (n ? `Oi ${n}, guardamos um *lugar* para você` : 'Guardamos um *lugar* para você'),
     digestIntro: "Ficamos muito felizes por você fazer parte disto. Esta semana o Collective cresceu um pouco mais, alguns filmes corajosos encontraram seu primeiro público e há sessões onde adoraríamos ver você na plateia.", comingUp: 'Em *breve*', newMembers: "Deem as boas-vindas à nossa *nova família*", community: 'Fresquinho da *comunidade*',
     sayHi: 'Venha dizer oi', watch: "Assista e torça por eles", discover: 'Ver tudo em Descobrir', newMember: 'Novo membro',
@@ -253,7 +252,7 @@ function featureHtml(f, w) {
  *   lang, siteUrl, logoUrl?, hero? ({ url, alt }: a picture the width of the email, in place of the logo), subject, kicker?, heading? (with *one gold word*), preheader?,
  *   blocks: [{ p } | { quote } | { code } | { button: { href, label, ghost? } } | { small } | { h2 }
  *            | { cards: { heading?, items } } | { members: { heading?, items, button? } } | { feature: {...} }],
- *   signature?: { closing?, name, title, photo? },  // a closing line ("See you on set,"; the digest's thanks before it)
+ *   signature?: { closing?, name, title, photo? },  // thanks: the digest's line; closing: none unless given
  *   signOff?,                                       // a plain sign-off instead (a guide signs as itself)
  *   footer: { note?, unsubscribeUrl?, settingsUrl? }, isTest?, testNote?,
  *   noLinks?,                                       // the sign-in code: no links at all
@@ -299,10 +298,10 @@ export function brandedEmail(input) {
   });
 
   const sig = input.signature && String(input.signature.name ?? '').trim() ? input.signature : null;
-  // The closing words stay; who signs is the shared signature block under them (EM-SIG-001), not a name in a circle.
+  // The one sign-off is "With Kindness," in the signature area (EM-SIG-002); an email may still pass its own closing. Who signs is the shared signature block under them (EM-SIG-001), not a name in a circle.
   const closingHtml = sig
     ? (sig.thanks ? `<p style="margin:28px 0 0;padding-top:24px;border-top:1px solid ${BRAND.line};font-family:${SANS};font-size:17px;line-height:1.6;color:${BRAND.text}">${esc(sig.thanks)}</p>` : '')
-      + `<p style="margin:${sig.thanks ? '10px' : '28px'} 0 0;font-family:${SERIF};font-size:24px;font-style:italic;font-weight:600;color:${BRAND.gold}">${esc(sig.closing ?? w.closing)}</p>`
+      + (sig.closing ? `<p style="margin:${sig.thanks ? '10px' : '28px'} 0 0;font-family:${SERIF};font-size:24px;font-style:italic;font-weight:600;color:${BRAND.gold}">${esc(sig.closing)}</p>` : '')
     : (input.signOff ? `<p style="margin:24px 0 0;font-family:${SANS};font-size:17px;line-height:1.6;color:${BRAND.text}">${esc(input.signOff).replace(/\n/g, '<br>')}</p>` : '');
 
   const why = footer.note ? footer.note : w.whyRequired;
@@ -376,7 +375,7 @@ export function brandedEmail(input) {
     input.isTest && input.testNote ? input.testNote : '',
     heading && plainWords(heading) !== subject ? plainWords(heading) : '',
     ...textBlocks,
-    sig ? `${sig.thanks ? `${sig.thanks}\n\n` : ''}${sig.closing ?? w.closing}` : (input.signOff ?? ''),
+    sig ? [sig.thanks, sig.closing].filter(Boolean).join('\n\n') : (input.signOff ?? ''),
     area.signatureText,
     area.footerText,
   ].filter(Boolean).join('\n\n');

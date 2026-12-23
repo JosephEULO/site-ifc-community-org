@@ -40,7 +40,7 @@ test('the signature block is the website confirmation’s, word for word and pic
   for (const u of (s.signatureHtml + s.footerHtml).match(/(?:src|href)="([^"]+)"/g) ?? []) assert.match(u, /"(https:|mailto:|tel:)/, u);
   assert.match(s.footerHtml, /Follow the collective: <a target="_blank" rel="noopener" href="https:\/\/www\.facebook\.com\/groups\/IndieFilmCollective"[^>]*>Facebook group<\/a><\/p>/);
   assert.match(s.footerHtml, /<p style="margin:0;color:#8e8e94">Why\. · <a href="https:\/\/community\.example\.test\/u" style="color:#b0b0b4">Unsubscribe<\/a><\/p>/);
-  assert.match(s.signatureText, /^Lights\. Camera\. Community\.\n\nJoseph A\. Eulo\nFounder & Community Director\nindie film collective\njoseph\.eulo@theindiefilmcollective\.org\ntheindiefilmcollective\.org$/);
+  assert.match(s.signatureText, /^Lights\. Camera\. Community\.\n\nWith Kindness,\n\nJoseph A\. Eulo\nFounder & Community Director\nindie film collective\njoseph\.eulo@theindiefilmcollective\.org\ntheindiefilmcollective\.org$/);
   assert.doesNotMatch(s.signatureText + s.footerText + s.signatureHtml + s.footerHtml, /[—–]/, 'no dashes in what members read');
 });
 
@@ -128,4 +128,14 @@ test('XMAS-001: a first name typed in small letters or capitals is tidied in the
   for (const [typed, shown] of [['maria', 'Maria'], ['MARIA', 'Maria'], ['ana-lucía', 'Ana-Lucía'], ['McKay', 'McKay'], ['JP', 'JP'], ['Q', 'Q'], ['DeShawn', 'DeShawn']]) {
     assert.ok(renderInviteEmail(typed, `${SITE}/join?invite=x`, { v2: true, siteUrl: SITE }).text.includes(`Hi ${shown},`), typed);
   }
+});
+
+test('EM-SIG-002: With Kindness, then a blank line; the photo beside the signature; everything under the name, with no line between', () => {
+  const s = signatureArea({ reason: 'x' }).signatureHtml;
+  const at = ['Community.</em>', '>With Kindness,</td>', 'class="sig-photo"', 'class="sig-sig"', '>indie film collective</p>', 'class="sig-rows"', '>Follow my work</p>', 'class="sig-soctbl"'].map((t) => s.indexOf(t));
+  assert.ok(at.every((n, i) => n > 0 && (i === 0 || n > at[i - 1])), String(at));
+  assert.match(s, /class="sig-kind" style="padding:0 0 26px;/);
+  assert.match(s, /<td class="sig-photo-td" width="89\.5" valign="top"/);
+  assert.doesNotMatch(s, /#e6e6e6/, 'the white line is gone');
+  for (const [lang, words] of [['es', 'Con amabilidad,'], ['fr', 'Avec bienveillance,'], ['pt', 'Com gentileza,']]) assert.ok(signatureArea({ lang, reason: 'x' }).signatureHtml.includes(`>${words}</td>`), lang);
 });
