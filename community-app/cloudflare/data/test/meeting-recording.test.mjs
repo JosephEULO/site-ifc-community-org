@@ -9,6 +9,7 @@ import { root, startWorker } from './helpers.mjs';
 import { sha256Hex } from '../src/actor.js';
 import { SEEDED_OFF } from '../src/moduleGate.js';
 import { runMeetingRecordings } from '../src/modules/meetingRecording.js';
+import { eraseStatements } from '../src/modules/operations.js';
 import { runMediaBackup } from '../src/modules/mediaBackup.js';
 import { MODULE_CATALOG } from '../src/moduleCatalog.js';
 
@@ -278,4 +279,26 @@ test('a closed browser: what arrived is kept, nothing arrived keeps nothing; old
   await runMeetingRecordings(await jobEnv());
   assert.equal(await row(some.id), null);
   assert.ok(!(await files()).includes(key));
+});
+
+test('the host closes their account: the row goes, and its file within a day; a kept recording and other media stay', async () => {
+  await sql('update meeting_rtc set last_beat_at = ?1', back(3600e3)).run();
+  const kept = await recording(ben);
+  await send(host, kept.id, 1, webm(2000), true); await post(host, `${REC}/${kept.id}/stop`); await post(host, `${REC}/${kept.id}/finish`);
+  const leaver = await person({ role: 'moderator', name: 'Ola Brandt' });
+  const media = await w.mf.getR2Bucket('MEDIA');
+  const theirs = `${leaver.id}/11111111-1111-4111-8111-111111111111.webm`;
+  await sql("insert into meeting_recordings (id, host_id, title, status, asked_at, started_at, path, expires_at) values ('11111111-1111-4111-8111-111111111111', ?1, 'Theirs', 'ready', ?2, ?2, ?3, '2999-01-01')", leaver.id, back(3600e3), theirs).run();
+  await media.put(`meeting-recordings/${theirs}`, webm(100)); await media.put('post-images/other.webp', new Uint8Array(3));
+  await w.db.batch(await eraseStatements({ DB: w.db }, leaver.id));
+  assert.equal(await sql('select 1 from meeting_recordings where path = ?1', theirs).first(), null, 'the row went with the account');
+  // Today it is left alone; a day later it goes. The clock is moved for the job only.
+  await runMeetingRecordings(await jobEnv());
+  assert.ok(await media.head(`meeting-recordings/${theirs}`));
+  const now = Date.now;
+  Date.now = () => now() + 25 * 3600e3;
+  try { await runMeetingRecordings(await jobEnv()); } finally { Date.now = now; }
+  assert.equal(await media.head(`meeting-recordings/${theirs}`), null);
+  assert.ok(await media.head(`meeting-recordings/${(await row(kept.id)).path}`));
+  assert.ok(await media.head('post-images/other.webp'));
 });

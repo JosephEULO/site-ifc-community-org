@@ -29,6 +29,8 @@ export const MAX_MS = 2 * 3600e3;
 const QUIET_MS = 45_000;
 /** How long the host's browser has to send the rest after it ended. */
 const REST_MS = 10 * 60_000;
+/** How long a file without a row is left alone before it is deleted. */
+const ORPHAN_MS = 86_400_000;
 /** A meeting that said no this often isn't asked again. */
 const MAX_NOS = 3;
 const ID = /^[0-9a-f-]{36}$/i;
@@ -301,7 +303,28 @@ export async function runMeetingRecordings(env) {
   }
   const old = await rows("m.status = 'ready' and m.expires_at < ?1", nowIso());
   for (const r of old) await remove(env, r);
-  return { status: 200, body: { finished, deleted: old.length } };
+  return { status: 200, body: { finished, deleted: old.length + (await dropOrphans(env)) } };
+}
+
+/** A file whose row is gone: its host closed their account, or was removed for good, which deletes rows and not files. A day's
+ *  grace, so a file is never judged by a moment. Only ever looks under meeting-recordings/. */
+async function dropOrphans(env) {
+  let dropped = 0;
+  let cursor;
+  do {
+    const page = await env.MEDIA.list({ prefix: `${REC_BUCKET}/`, cursor, limit: 1000 });
+    const aged = page.objects.filter((o) => o.uploaded.getTime() < Date.now() - ORPHAN_MS).map((o) => o.key);
+    for (let i = 0; i < aged.length; i += 50) {
+      const some = aged.slice(i, i + 50);
+      const { results } = await env.DB.prepare(`select path from meeting_recordings where path in (${some.map((_, n) => `?${n + 1}`).join(', ')})`).bind(...some.map((k) => k.slice(REC_BUCKET.length + 1))).all();
+      const known = new Set(results.map((r) => `${REC_BUCKET}/${r.path}`));
+      const gone = some.filter((k) => !known.has(k));
+      if (gone.length) await env.MEDIA.delete(gone);
+      dropped += gone.length;
+    }
+    cursor = page.truncated ? page.cursor : undefined;
+  } while (cursor);
+  return dropped;
 }
 
 export const meetingRecordingRoutes = [
