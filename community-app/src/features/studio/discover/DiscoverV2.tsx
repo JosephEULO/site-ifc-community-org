@@ -317,7 +317,7 @@ export function BrowseByCategory({ tiles, className }: { tiles: CategoryTile[]; 
 
 // The bottom row -----------------------------------------------------------------------------------------------
 
-export function PeopleToConnect({ members, title, className }: { members: (Member | NearbyMember)[]; title: string; className?: string }) {
+export function PeopleToConnect({ members, title, className, showPlace }: { members: (Member | NearbyMember)[]; title: string; className?: string; /** Each member's city under their role (People Near Me). */ showPlace?: boolean }) {
   const { t } = useT('studioDiscover');
   return (
     <StudioCard aria-labelledby="discover-connect" className={clsx('flex flex-col gap-4 p-5', className)}>
@@ -332,6 +332,7 @@ export function PeopleToConnect({ members, title, className }: { members: (Membe
               <MemberPhoto member={m} to={`/members/${m.handle}`} className="aspect-square w-full max-w-[6rem] rounded-[22%]" initialsClass="text-2xl" />
               <h3 className="mt-1 w-full break-words text-sm font-medium">{m.displayName}</h3>
               {primary && <p className="w-full break-words text-xs text-text/85">{primary}</p>}
+              {showPlace && <p className="w-full break-words text-xs text-text/75">{m.location.split(',')[0]}</p>}
               {/* Connect while Connections is on (Builder 2, 2026-11-16); otherwise their profile. */}
               <div className="mt-1 flex flex-col items-center gap-1">
                 <ConnectButton member={m} className={clsx(smallOutline, 'max-w-full text-center')} fallback={<Link to={`/members/${m.handle}`} className={clsx(smallOutline, 'max-w-full text-center')}>{t('V2.viewProfile')}<span className="sr-only">: {m.displayName}</span></Link>} />

@@ -13,6 +13,7 @@ import { goldButton, outlineButton, PhotoHeader, photoOr } from '../kit';
 import { poolPhoto, STUDIO_PHOTOS, type StudioPhotoId } from '../photos';
 import { ActiveSpaces, CastingCalls, FeaturedFilmmaker, FeaturedProjects, LearningOpportunities, UpcomingEvents } from '../discover/DiscoverSections';
 import { DiscoverSectionsEditor, TopPosts } from '../discover/DiscoverExtras';
+import { PeopleNearMe } from '../discover/PeopleNearMe';
 import { ActiveProjects, BrowseByCategory, EventsSoon, FeaturedNow, PeopleToConnect, type CategoryTile, type FeaturedItem } from '../discover/DiscoverV2';
 import { jobRoleIcon } from '../discover/jobRoleIcon';
 import { useDiscoverData, type DiscoverData, type LearningItem } from '../discover/useDiscoverData';
@@ -20,12 +21,13 @@ import { kindText, stageText } from '../terms';
 import { fmtDate, t as tr, useT } from '@/core/i18n';
 import { CrewDiscoverRows } from '@/features/crews/CrewDiscoverRows';
 
-type Tab = 'all' | 'people' | 'projects' | 'spaces' | 'events' | 'opportunities' | 'resources';
+type Tab = 'all' | 'people' | 'near' | 'projects' | 'spaces' | 'events' | 'opportunities' | 'resources';
 type IconName = Parameters<typeof Icon>[0]['name'];
 /** Tab labels are studioDiscover.json Page.tabs.<id>. */
 const TABS: { id: Tab; icon: IconName }[] = [
   { id: 'all', icon: 'spaces' },
   { id: 'people', icon: 'members' },
+  { id: 'near', icon: 'pin' },
   { id: 'projects', icon: 'projects' },
   { id: 'spaces', icon: 'lounge' },
   { id: 'events', icon: 'events' },
@@ -195,6 +197,7 @@ export function StudioDiscover() {
 
   const has: Record<Exclude<Tab, 'all'>, boolean> = {
     people: Boolean(d.featured) || show.people || groupTiles.length > 0,
+    near: isModuleOn('members') && Boolean(viewer.member),
     projects: d.moreProjects.length > 0,
     spaces: !spacesS.hidden && d.moreSpaces.length > 0,
     events: !eventsS.hidden && d.moreEvents.length > 0,
@@ -203,7 +206,7 @@ export function StudioDiscover() {
   };
   const tabs = TABS.filter((x) => x.id === 'all' || has[x.id]);
   const current: Tab = tab === 'all' || has[tab] ? tab : 'all';
-  const nothing = !d.loading && !Object.values(has).some(Boolean) && featured.length === 0;
+  const nothing = !d.loading && !Object.entries(has).some(([id, x]) => id !== 'near' && x) && featured.length === 0;
 
   return (
     <div className="flex flex-col gap-5">
@@ -268,6 +271,7 @@ export function StudioDiscover() {
               </div>
             </>
           )}
+          {current === 'near' && <PeopleNearMe />}
           {current === 'projects' && (
             <div className="grid gap-5 lg:grid-cols-12">
               {d.projects.length > 0 && <FeaturedProjects projects={d.projects} className="lg:col-span-7" />}

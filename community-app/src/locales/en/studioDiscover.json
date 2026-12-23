@@ -98,6 +98,7 @@
     "tabs": {
       "all": "All",
       "people": "People",
+      "near": "People Near Me",
       "projects": "Projects",
       "spaces": "Rooms",
       "events": "Events",
@@ -203,5 +204,13 @@
       "paid": "Paid",
       "unpaid": "Unpaid"
     }
+  },
+  "Near": {
+    "noPlace": "Add your city to see who’s nearby",
+    "noPlaceBody": "Your city comes from your profile, never from your device.",
+    "addPlace": "Add my city",
+    "none": "Nobody nearby yet",
+    "noneBody": "No one else around {{place}} is showing their city yet.",
+    "browse": "Browse by location"
   }
 }

@@ -189,3 +189,5 @@ Example (illustrative): [timestamp] | [agent] | P2-004 | In Progress | filter im
 - [2026-12-23T04:41:38+00:00 | Claude Code (cloud) | claude-code | model not recorded | LOOK-001 | Addendum] Owner: "the images look too dark". Category and Getting started tiles: brighter photos, shade only under the words, icons on a small dark disc.
 
 - [2026-12-23T05:08:15+00:00 | Claude Code (cloud) | claude-code | model not recorded | HOME-001 | Completed, awaiting owner] MyBadgesCard, BadgeMark, ChapterCards, ProfileChapters, EngagementCard, StudioHome, HomePage, StudioProfile, ProfilePage; two new badge words in four languages (es, fr, pt drafts).
+
+- [2026-12-23T05:12:36+00:00 | Claude Code (cloud) | claude-code | model not recorded | HOME-001 | Completed, awaiting owner] People Near Me on the Discover menu (GET /discovery/near?wide=1: city, then US state; only shown locations). Community counts include website sign-ups without an account, each once. At release, with the owner's yes: demo_settings.count_in_stats to 0, so demo people, projects and events leave the counts. No migration.

@@ -98,6 +98,7 @@
     "tabs": {
       "all": "Todo",
       "people": "Personas",
+      "near": "Personas cerca de mí",
       "projects": "Proyectos",
       "spaces": "Salas",
       "events": "Eventos",
@@ -203,5 +204,13 @@
       "paid": "Pagado",
       "unpaid": "Sin pago"
     }
+  },
+  "Near": {
+    "noPlace": "Añade tu ciudad para ver quién está cerca",
+    "noPlaceBody": "Tu ciudad viene de tu perfil, nunca de tu dispositivo.",
+    "addPlace": "Añadir mi ciudad",
+    "none": "Todavía no hay nadie cerca",
+    "noneBody": "Nadie más cerca de {{place}} muestra su ciudad todavía.",
+    "browse": "Explorar por ubicación"
   }
 }

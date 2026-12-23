@@ -170,6 +170,16 @@ describe('Studio Discover v2 (Joey’s mockup, 2026-11-16)', () => {
     expect(await featuredNow()).toBeInTheDocument();
   });
 
+  it('has People Near Me on the menu: her city first, then her state (owner, Dec 23, 2026)', async () => {
+    renderAt('/discover');
+    await featuredNow();
+    await userEvent.click(within(tabs()).getByRole('button', { name: 'People Near Me' }));
+    const near = await screen.findByRole('region', { name: 'People Near Me' });
+    expect(within(near).getAllByRole('listitem').length).toBeGreaterThan(0);
+    expect(within(near).queryByRole('heading', { name: 'Maya Okafor' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Featured Right Now' })).not.toBeInTheDocument();
+  });
+
   it('joins a Room from the Rooms tab', async () => {
     renderAt('/discover');
     await featuredNow();

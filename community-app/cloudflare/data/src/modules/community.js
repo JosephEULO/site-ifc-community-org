@@ -14,6 +14,7 @@ import { detectLang } from '../rules/content.js';
 import { viewerOf, canModerateSpace, looksAfterSpace, readablePostSql, readablePosts, seePost, hydratePosts, byIds } from '../posts.js';
 import { chapterWriteRefusal } from './chapters.js';
 import { tierMeets, ruleAllows } from './collectivePlus.js';
+import { placeText } from './overview.js';
 
 export const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 export const run = async (fn) => {
@@ -736,7 +737,8 @@ async function saveDiscovery({ env, actor, request }) {
 }
 
 /** public.members_near: members in the reader's city who show their location, optionally with a role, with their
- *  roles for the cards. Demo people only while Demo content is on. */
+ *  roles for the cards. Demo people only while Demo content is on. With wide=1 (Discover's People Near Me), members
+ *  elsewhere in the reader's US state follow those in the city. */
 async function membersNear({ env, actor, url }) {
   const v = await viewerOf(env, actor);
   if (!v.signedIn) return json([]);
@@ -749,7 +751,9 @@ async function membersNear({ env, actor, url }) {
       and (coalesce(p.is_demo, 0) = 0 or ?2 = 1)
       and (?3 is null or exists (select 1 from profile_roles pr where pr.profile_id = p.id and pr.role_id = ?3))
     order by p.display_name collate nocase`).bind(v.id, v.demo ? 1 : 0, role).all();
-  const near = results.filter((p) => String(p.location ?? '').split(',')[0].toLowerCase() === city).slice(0, 12);
+  const inCity = (p) => String(p.location ?? '').split(',')[0].toLowerCase() === city;
+  const state = url.searchParams.get('wide') === '1' ? placeText(mine)?.region : '';
+  const near = [...results.filter(inCity), ...(state ? results.filter((p) => !inCity(p) && placeText(p.location)?.region === state) : [])].slice(0, state ? 48 : 12);
   const roles = await rolesOf(env, near.map((p) => p.id));
   return json(near.map((p) => ({ id: p.id, handle: p.handle, display_name: p.display_name, avatar: parse(p.avatar), location: p.location, roles: roles.get(p.id) ?? [] })));
 }
