@@ -1476,12 +1476,14 @@
     "cameraOnNotice": "Camera Live is on, using {{provider}}.",
     "providerNames": {
       "cloudflare_stream": "Cloudflare Stream Live",
+      "cloudflare_realtime": "Cloudflare Realtime",
       "agora": "Agora",
       "zoom": "Zoom (Video SDK)",
       "other": "Other: hosts paste any https link"
     },
     "cameraOff": {
       "cloudflare_stream": "Camera Live is off. Switch it on once the Cloudflare Stream keys are saved in Admin, API keys (or set as server secrets); until then it says “Not connected yet”.",
+      "cloudflare_realtime": "Camera Live is off. Cloudflare Realtime needs its module on in Admin, Modules, and its two keys saved as server secrets. Then switch camera Live on.",
       "agora": "Camera Live is off. Switch it on once the Agora keys are saved in Admin, API keys (or set as server secrets); until then it says “Not connected yet”.",
       "zoom": "Camera Live is off. Switch it on once the Zoom Video SDK keys are saved in Admin, API keys (or set as server secrets); until then it says “Not connected yet”.",
       "other": "Camera Live is off. Switch it on once you’re ready (Other needs no keys)."
@@ -1494,18 +1496,21 @@
     "provider": "Camera provider",
     "providers": {
       "cloudflare_stream": "Cloudflare Stream Live (default)",
+      "cloudflare_realtime": "Cloudflare Realtime (free up to the monthly limit)",
       "agora": "Agora",
       "zoom": "Zoom (Video SDK)",
       "other": "Other: hosts paste any https link"
     },
     "providerNote": {
       "cloudflare_stream": "Plays inside the page on WebRTC.",
+      "cloudflare_realtime": "Plays inside the page. Uses the same free video as calls and Meetings, and stops at your monthly limit.",
       "agora": "Plays inside the page with Agora’s player.",
       "zoom": "Plays inside the page with Zoom’s Video SDK.",
       "other": "Hosts paste any https link instead of using the camera. HLS streams and video files play inside the page; other sites get a “Join live” button, because the page never frames a site it doesn’t know."
     },
     "keepProvider": "Sessions already live keep the provider they started on.",
     "replaysTo": "Replays go to Cloudflare Stream.",
+    "replaysNeedStream": "Without Cloudflare Stream’s keys there is no replay, and the page says so.",
     "cameraOn": "Camera Live is on",
     "hosts": "Who may go live from the camera",
     "hostOptions": {
@@ -1545,6 +1550,18 @@
     "capHint": "At most the free {{n}} GB a month, so video never costs money. Cloudflare charges past that, so the site stops first.",
     "warn": "Warn me at (percent of the cap)",
     "warnHint": "You get one notice a month when video reaches this point."
+  },
+  "LiveVideo": {
+    "moduleOff": "The Cloudflare Realtime module is off, so camera Live can’t start yet. Switch it on in Admin, Modules.",
+    "title": "Live video this month (estimate)",
+    "used": "Live video used this month",
+    "others": "Calls and Meetings used {{n}} GB. Together they share {{cap}} GB a month.",
+    "atCap": "The limit is reached: no new Live can start and nobody new can watch until next month, unless you raise it.",
+    "nearCap": "Nearly at the limit.",
+    "cap": "Live’s monthly limit (GB)",
+    "capHint": "A part of the shared {{n}} GB, so Live can’t use up what calls and Meetings need.",
+    "viewers": "Most people watching one Live",
+    "viewersHint": "From 1 to 500. A full Live uses about {{gb}} GB an hour."
   },
   "PictureToggle": {
     "shown": "Picture shown over the banner.",

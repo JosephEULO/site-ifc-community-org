@@ -34,11 +34,11 @@ const admin = () => buildViewer('m-joseph');
 beforeEach(() => { resetDemoLive(); hlsLoads.sources = []; });
 
 describe('Admin, Live: more providers and Meetings', () => {
-  it('lists Cloudflare Stream (default), Agora, Zoom and Other, and switches Meetings on with a cap', { timeout: 20000 }, async () => {
+  it('lists Cloudflare Stream (default), Cloudflare Realtime, Agora, Zoom and Other, and switches Meetings on with a cap', { timeout: 20000 }, async () => {
     const user = userEvent.setup();
     renderAt('/admin?tab=live', 'admin');
     const provider = await screen.findByLabelText(/Camera provider/, undefined, W);
-    expect(within(provider).getAllByRole('option').map((o) => o.textContent)).toEqual(['Cloudflare Stream Live (default)', 'Agora', 'Zoom (Video SDK)', 'Other: hosts paste any https link']);
+    expect(within(provider).getAllByRole('option').map((o) => o.textContent)).toEqual(['Cloudflare Stream Live (default)', 'Cloudflare Realtime (free up to the monthly limit)', 'Agora', 'Zoom (Video SDK)', 'Other: hosts paste any https link']);
     await user.selectOptions(provider, 'other');
     expect(screen.getByText(/the page never frames a site it doesn’t know/)).toBeInTheDocument();
     expect(screen.getByRole('checkbox', { name: 'Meetings are on' })).not.toBeChecked();

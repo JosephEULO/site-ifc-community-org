@@ -13,6 +13,7 @@ export function oneSignalConfig(env) {
 
 /** _shared/onesignal.ts pushUrl: only addresses inside the site; a link that isn't a plain path falls back to Notifications. */
 export function pushUrl(site, link) {
-  const base = site.split(',')[0].trim().replace(/\/+$/, '');
+  let base = site.split(',')[0].trim();
+  while (base.endsWith('/')) base = base.slice(0, -1);
   return base + (/^\/[A-Za-z0-9/_?=&-]*$/.test(link) && !link.startsWith('//') ? link : '/notifications');
 }
