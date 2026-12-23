@@ -743,6 +743,14 @@
       "label": "Bulles de discussion et appels façon Messenger",
       "description": "Transforme les fenêtres de discussion ancrées en bulles façon Messenger. En haut de chaque fenêtre : la photo, le nom et la dernière activité de la personne, avec Appeler, Appel vidéo, Réduire et Fermer. Réduire replie la discussion en une bulle ronde avec la photo sur le bord droit ; un clic la rouvre là où elle en était. Fermer retire la fenêtre et sa bulle ; la conversation reste dans Messages. Les appels sonnent chez l’autre membre (Accepter ou Refuser) et utilisent le même service vidéo Cloudflare que les Réunions ; ils ne sont jamais enregistrés, et un membre bloqué ne peut pas appeler. Sur téléphone, même chose, une discussion à la fois. Nécessite la discussion ancrée sur ordinateur, la vidéo Cloudflare et la mise à jour de la base de données des bulles. Désactivé au départ."
     },
+    "messenger_group_calls": {
+      "label": "Appels de groupe",
+      "description": "Permet aux personnes en appel vocal ou vidéo d’y ajouter d’autres membres : un bouton Ajouter des personnes dans la fenêtre d’appel, une recherche de membres et l’appel d’une ou plusieurs personnes à la fois. Tout le monde s’entend et se voit, jusqu’au nombre de personnes fixé pour les Réunions (Admin, Direct), et les images comptent dans la même limite vidéo mensuelle. Seules les personnes en appel ou appelées peuvent le voir, et rien n’est enregistré. Nécessite les bulles de discussion et les appels. Désactivé au départ ; les appels restent alors à deux."
+    },
+    "messenger_call_push": {
+      "label": "Notifications d’appel",
+      "description": "Envoie une notification au téléphone ou au navigateur (« X vous appelle ») quand un membre est appelé sans avoir l’application ouverte, puis « Appel manqué de X » si personne ne répond. Seulement aux membres qui ont activé les notifications du téléphone et du navigateur ; ils peuvent couper celles des appels dans les Réglages. Elle montre le nom de la personne qui appelle et rien d’autre. Nécessite les bulles de discussion et appels, et les notifications du téléphone et du navigateur avec les clés OneSignal. Désactivé au départ."
+    },
     "chat_photos": {
       "label": "Envoyer des photos dans les messages",
       "description": "Un bouton photo dans les fenêtres de chat ancré sur ordinateur. Les membres envoient des images (images seulement, jusqu’à 10 Mo), gardées en privé pour que seules les deux personnes de la conversation les voient. Nécessite le chat ancré sur ordinateur et la mise à jour de la base de données des photos du chat. Désactivé au départ."
@@ -1464,12 +1472,14 @@
     "cameraOnNotice": "Le direct caméra est activé, avec {{provider}}.",
     "providerNames": {
       "cloudflare_stream": "Cloudflare Stream Live",
+      "cloudflare_realtime": "Cloudflare Realtime",
       "agora": "Agora",
       "zoom": "Zoom (Video SDK)",
       "other": "Autre : les hôtes collent n’importe quel lien https"
     },
     "cameraOff": {
       "cloudflare_stream": "Le direct caméra est désactivé. Activez-le une fois les clés Cloudflare Stream enregistrées dans Administration, Clés API (ou définies comme secrets serveur) ; d’ici là, il affiche « Pas encore connecté ».",
+      "cloudflare_realtime": "Le direct caméra est désactivé. Cloudflare Realtime a besoin de son module activé dans Administration, Modules, et de ses deux clés enregistrées comme secrets serveur. Activez ensuite le direct caméra.",
       "agora": "Le direct caméra est désactivé. Activez-le une fois les clés Agora enregistrées dans Administration, Clés API (ou définies comme secrets serveur) ; d’ici là, il affiche « Pas encore connecté ».",
       "zoom": "Le direct caméra est désactivé. Activez-le une fois les clés du Video SDK de Zoom enregistrées dans Administration, Clés API (ou définies comme secrets serveur) ; d’ici là, il affiche « Pas encore connecté ».",
       "other": "Le direct caméra est désactivé. Activez-le quand vous êtes prêt (Autre ne demande aucune clé)."
@@ -1482,18 +1492,21 @@
     "provider": "Fournisseur pour la caméra",
     "providers": {
       "cloudflare_stream": "Cloudflare Stream Live (par défaut)",
+      "cloudflare_realtime": "Cloudflare Realtime (gratuit jusqu’au plafond mensuel)",
       "agora": "Agora",
       "zoom": "Zoom (Video SDK)",
       "other": "Autre : les hôtes collent n’importe quel lien https"
     },
     "providerNote": {
       "cloudflare_stream": "Se lit dans la page via WebRTC.",
+      "cloudflare_realtime": "Se lit dans la page. Utilise la même vidéo gratuite que les appels et les Réunions, et s’arrête à votre plafond mensuel.",
       "agora": "Se lit dans la page avec le lecteur d’Agora.",
       "zoom": "Se lit dans la page avec le Video SDK de Zoom.",
       "other": "Les hôtes collent n’importe quel lien https au lieu d’utiliser la caméra. Les flux HLS et les fichiers vidéo se lisent dans la page ; les autres sites ont un bouton « Rejoindre le direct », car la page n’intègre jamais un site qu’elle ne connaît pas."
     },
     "keepProvider": "Les sessions déjà en direct gardent le fournisseur avec lequel elles ont commencé.",
     "replaysTo": "Les rediffusions vont sur Cloudflare Stream.",
+    "replaysNeedStream": "Sans les clés Cloudflare Stream, il n’y a pas de rediffusion, et la page le dit.",
     "cameraOn": "Direct caméra activé",
     "hosts": "Qui peut passer en direct depuis la caméra",
     "hostOptions": {
@@ -1533,6 +1546,18 @@
     "capHint": "Au maximum les {{n}} Go gratuits par mois, pour que la vidéo ne coûte jamais rien. Cloudflare facture au-delà, donc le site s’arrête avant.",
     "warn": "M’avertir à (pourcentage du plafond)",
     "warnHint": "Vous recevez un avis par mois quand la vidéo atteint ce seuil."
+  },
+  "LiveVideo": {
+    "moduleOff": "Le module Cloudflare Realtime est désactivé : le direct caméra ne peut pas encore démarrer. Activez-le dans Administration, Modules.",
+    "title": "Vidéo en direct ce mois-ci (estimation)",
+    "used": "Vidéo en direct utilisée ce mois-ci",
+    "others": "Les appels et les Réunions ont utilisé {{n}} Go. Ensemble, ils partagent {{cap}} Go par mois.",
+    "atCap": "Le plafond est atteint : aucun nouveau direct ne peut démarrer et personne d’autre ne peut regarder avant le mois prochain, sauf si vous le relevez.",
+    "nearCap": "Presque au plafond.",
+    "cap": "Plafond mensuel des directs (Go)",
+    "capHint": "Une part des {{n}} Go partagés, pour que les directs n’épuisent pas ce dont les appels et les Réunions ont besoin.",
+    "viewers": "Nombre maximal de personnes par direct",
+    "viewersHint": "De 1 à 500. Un direct complet utilise environ {{gb}} Go par heure."
   },
   "PictureToggle": {
     "shown": "Image affichée sur la bannière.",

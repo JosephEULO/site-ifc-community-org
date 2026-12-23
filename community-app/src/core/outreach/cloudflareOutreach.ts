@@ -96,6 +96,7 @@ export const saveServiceSettings: typeof Mock.saveServiceSettings = (_c, patch) 
 
 export const pushConfig: typeof Mock.pushConfig = () => quiet<PushConfig, PushConfig>('/push/config', { available: false, appId: null, optIn: false });
 export const setPushOptIn: typeof Mock.setPushOptIn = (_c, optIn) => write('/push/opt-in', { optIn });
+export const setPushCalls: typeof Mock.setPushCalls = (_c, on) => write('/push/calls', { on });
 export const pushAdminStatus: typeof Mock.pushAdminStatus = () => quiet<PushAdminStatus, null>('/push/admin', null);
 
 export const resetDemoOutreach: typeof Mock.resetDemoOutreach = () => {};

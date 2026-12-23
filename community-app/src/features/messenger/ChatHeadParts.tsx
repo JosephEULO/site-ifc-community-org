@@ -4,7 +4,8 @@ import { lastActive } from '@/core/messenger';
 import type { MemberCard } from '@/core/collab';
 import { useViewer } from '@/core/auth/useViewer';
 import { useT } from '@/core/i18n';
-import { CallIcon, useStartCall } from './CallLayer';
+import { useStartCall } from './CallLayer';
+import { CallIcon } from './CallIcon';
 import { useCallStore } from './callStore';
 
 /** "Active 3h ago" from a real last-active time; null when unknown or hidden. */

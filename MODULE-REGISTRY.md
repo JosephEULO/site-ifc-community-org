@@ -70,3 +70,17 @@ Populate from code inspection; proposed entries must be labeled Proposed. Status
 - [2026-12-22T05:19:15+00:00 | Claude Code (cloud) | claude-code | model not recorded | PLUS-002 | Proposed] No new module or switch. Collective+ Talent & Creator becomes a path members can pay for ($39.99, plan talent_creator, level Creator with Talent added) under the existing collective_plus switch (card and checkout only while it is on); Studio not available to members yet (checkout refuses it; existing Studio kept). Migration 0094_plus_paths_pricing.sql (tier_plans accepts talent_creator; subscriptions.plan). Stripe price for Talent & Creator to be created by the owner.
 
 - [2026-12-22T18:59:38+00:00 | Claude Code (cloud) | claude-code | model not recorded | EM-SIG-001 | Proposed] No new module or switch. New shared file cloudflare/data/src/emailSignatureArea.js used by every email the data Worker builds (brandedEmail when email_template_v2 is on, and the plain emails when it is off). Reads the optional Worker settings SENDER_PHONE, WHATSAPP_FOUNDING_URL, CONTACT_CARD_URL and POSTAL_ADDRESS (none set today).
+- [2026-12-22T22:18:46+00:00 | Claude Code (cloud) | claude-code | model not recorded | MSG-002 | Proposed] No new module or switch. messenger_chat_heads (unchanged) now also puts the call buttons in the tabbed chat window and on the Messages page, and centres the video call window.
+
+- [2026-12-22T22:54:52+00:00 | Claude Code (cloud) | claude-code | model not recorded | MSG-004 | Proposed] No new module or switch. messenger_chat_heads (unchanged, still off to start) gains the movable 16:9 or portrait video call window, the ring sounds and the slate logo.
+
+- [2026-12-22T23:39:14+00:00 | Claude Code (cloud) | claude-code | model not recorded | LIVE-003 | Proposed] No new module or switch. live (unchanged): the camera is offered only while the active provider's keys are set on the data Worker.
+
+- [2026-12-23T00:10:15+00:00 | Claude Code (cloud) | claude-code | model not recorded | UI-002 | Proposed] No new module or switch.
+
+- [2026-12-23T00:08:59+00:00 | Claude Code (cloud) | claude-code | model not recorded | MSG-003 | Proposed] New switch messenger_group_calls (Group calls), off to start, seeded off by 0098_messenger_group_calls.sql, in both Super Admin areas; a missing row reads off. Needs messenger_chat_heads and realtime_video. With it off, one-to-one calls work as before.
+
+- [2026-12-23T00:35:08+00:00 | Claude Code (cloud) | claude-code | model not recorded | MSG-008 | Proposed] New switch messenger_call_push (Call notifications), off to start, seeded off by 0099_messenger_call_push.sql, in both Super Admin areas; a missing row reads off. Needs messenger_chat_heads, push_notifications and the two OneSignal keys. New member columns are in MEMBER_LINKS.
+
+- [2026-12-23T01:17:18+00:00 | Claude Code (cloud) | claude-code | model not recorded | LIVE-004 | Proposed] No new module or switch. live: one more camera provider, cloudflare_realtime, which needs realtime_video; new settings live_viewer_limit and live_monthly_gb_cap (see 0095_live_realtime_camera.sql).
+- [2026-12-23T03:28:38+00:00 | Claude Code (cloud) | claude-code | model not recorded | DOCK-001 | Proposed] No new module or switch. mobile_layout_v2 (unchanged): tap area rule corrected for photo links.

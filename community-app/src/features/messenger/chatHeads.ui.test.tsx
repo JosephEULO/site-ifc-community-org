@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router';
@@ -144,6 +144,25 @@ describe('Messenger chat heads and calls (messenger_chat_heads, MSG-001)', () =>
     const call = await screen.findByRole('dialog', { name: /^Call with Theo/ }, { timeout: 4000 });
     expect(stored().calls[0]?.status).toBe('accepted');
     expect(within(call).getByText(/^0:0\d$/)).toBeInTheDocument();
+  });
+
+  it('the tabbed window and the Messages page show the call buttons only while on (MSG-002)', { timeout: 25000 }, async () => {
+    bump();
+    renderAt('/messages/conv-theo-maya');
+    await screen.findByRole('list', { name: /Theo/ }, { timeout: 6000 });
+    expect(screen.queryByRole('button', { name: /^Call Theo/ })).toBeNull();
+    cleanup();
+
+    adminStore.setModule('messenger_chat_heads', true);
+    bump();
+    const user = userEvent.setup();
+    renderAt('/');
+    await screen.findByRole('navigation', { name: 'Recent chats' }, { timeout: 4000 });
+    act(() => { useChatDock.setState({ open: true, tab: 'messages', conversationId: 'conv-theo-maya' }); });
+    expect(await screen.findByRole('button', { name: /^Video call Theo/ }, { timeout: 6000 })).toBeEnabled();
+    await user.click(screen.getByRole('button', { name: /^Call Theo/ }));
+    expect(await screen.findByRole('dialog', { name: /^Call with Theo/ }, { timeout: 4000 })).toBeInTheDocument();
+    expect(stored().calls[0]?.status).toBe('ringing');
   });
 
   it('a blocked member can\'t call, and the refusal doesn\'t say why', async () => {

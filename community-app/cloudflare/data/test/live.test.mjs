@@ -129,7 +129,7 @@ test('links: the fixed list of sites and the Other rule (private.live_link, priv
 
 test('who may watch and go live (public.live_access, can_go_live)', async () => {
   const visitor = (await get(null, `/live/access?space=${CREW}`)).body;
-  assert.deepEqual(visitor, { watch: false, goLive: false, goLiveCamera: false, cameraConnected: false, cameraProvider: 'cloudflare_stream', cameraMinutesLeft: 10000 });
+  assert.deepEqual(visitor, { watch: false, goLive: false, goLiveCamera: false, cameraConnected: false, cameraAtCap: false, cameraProvider: 'cloudflare_stream', cameraMinutesLeft: 10000 });
   assert.equal((await get(host, `/live/access?space=${CREW}`)).body.goLive, true, 'a Space moderator goes live in their Space');
   assert.equal((await get(host, `/live/access?space=${LOUNGE}`)).body.goLive, false);
   assert.equal((await get(ana, `/live/access?space=${CREW}`)).body.goLive, false);
@@ -170,7 +170,7 @@ test('going live: the checks, the link, "Live now" and the audit line (start_liv
   assert.deepEqual(errs(await start(guide)), ['Sign in to go live.']);
   assert.deepEqual(errs(await start(host, { title: 'ab' })), ['Give the session a title of 3 to 120 characters.']);
   assert.deepEqual(errs(await start(host, { link: 'https://example.org/stream' })), ['Paste a YouTube, Facebook, Twitch, Vimeo or StreamYard link, or a Zoom, Riverside or Google Meet link.']);
-  assert.deepEqual(errs(await start(host, { kind: 'camera' })), ['Live from the camera isn\'t connected yet.']);
+  assert.deepEqual(errs(await start(host, { kind: 'camera' })), ['Live from the camera isn\'t connected yet. Go live with a stream or meeting link instead.']);
   assert.deepEqual(errs(await start(host, { event: crypto.randomUUID() })), ['That event isn\'t in this Space.']);
   const r = await start(host);
   assert.equal(r.status, 200);
@@ -352,10 +352,58 @@ test('camera Live on Agora and Zoom, and Other links (readLiveProvider, start_li
   await setLive(w, { camera_provider: 'cloudflare_stream', camera_on: 0 });
 });
 
+test('the camera is offered and started only when the chosen provider has all its keys (LIVE-003)', async () => {
+  const refusal = 'Live from the camera isn\'t connected yet. Go live with a stream or meeting link instead.';
+  const KEYS = {
+    cloudflare_stream: { CLOUDFLARE_ACCOUNT_ID: ACCOUNT, CLOUDFLARE_STREAM_API_TOKEN: 'stream-token', CLOUDFLARE_STREAM_KEY_ID: 'key-1', CLOUDFLARE_STREAM_KEY_JWK: 'e30=', CLOUDFLARE_STREAM_CUSTOMER_CODE: CUSTOMER },
+    agora: { AGORA_APP_ID: 'd'.repeat(32), AGORA_APP_CERTIFICATE: 'e'.repeat(32) },
+    zoom: { ZOOM_VIDEO_SDK_KEY: 'zoomvideokey00001', ZOOM_VIDEO_SDK_SECRET: 'zoomvideosecret0000000001' },
+  };
+  const access = async (who, wk) => (await get(who, `/live/access?space=${CREW}`, wk)).body;
+  for (const [name, keys] of Object.entries(KEYS)) {
+    // Every other provider's keys are there, and all but one of its own: still not connected.
+    const others = Object.assign({}, ...Object.entries(KEYS).filter(([k]) => k !== name).map(([, v]) => v), Object.fromEntries(Object.entries(keys).slice(1)));
+    const wk = await startWorker({ bindings: { AUTH_SECRET: 'test-secret-that-is-long-enough-0123456789', ...others }, outbound: fakeOutside });
+    try {
+      await wk.db.batch([
+        wk.db.prepare("insert into spaces (id, slug, name, visibility, kind, created_at) values (?1, 'crew', 'Crew Room', 'members', 'group', '2026-01-02')").bind(CREW),
+        wk.db.prepare('insert or ignore into live_settings (id) values (1)'),
+      ]);
+      const kHost = await person(wk, { name: 'Kit Host', role: 'moderator' });
+      const member = await person(wk, { name: 'Mia Member' });
+      await wk.db.prepare('insert into space_members (space_id, profile_id) values (?1, ?2)').bind(CREW, member.id).run();
+      await setLive(wk, { camera_on: 1, camera_provider: name });
+      const a = await access(kHost, wk);
+      assert.deepEqual([a.goLiveCamera, a.cameraConnected, a.cameraProvider], [true, false, name]);
+      const r = await post(kHost, '/live/sessions', { space: CREW, kind: 'camera', link: '', title: 'No camera path' }, wk);
+      assert.deepEqual(errs(r), [refusal], name);
+      assert.equal((await wk.db.prepare('select count(*) as n from live_sessions').first()).n, 0, 'nobody is shown as live');
+      assert.equal((await wk.db.prepare("select count(*) as n from notifications where kind = 'live_now'").first()).n, 0, 'nobody is told');
+      assert.deepEqual((await get(member, '/live/status', wk)).body, []);
+      // A link still works, and so does the Other provider, which needs no keys.
+      const link = (await post(kHost, '/live/sessions', { space: CREW, kind: 'link', link: 'https://youtu.be/dQw4w9WgXcQ', title: 'By link' }, wk)).body;
+      assert.match(link, /^[0-9a-f-]{36}$/);
+      await post(kHost, `/live/sessions/${link}/end`, {}, wk);
+      await setLive(wk, { camera_provider: 'other' });
+      assert.equal((await access(kHost, wk)).cameraConnected, true);
+    } finally { await wk.mf.dispose(); }
+  }
+  // All the keys: connected, unless the Super Admin has the camera switched off.
+  for (const name of Object.keys(KEYS)) {
+    await setLive(w, { camera_on: 1, camera_provider: name });
+    assert.equal((await access(host, w)).cameraConnected, true, name);
+    await setLive(w, { camera_on: 0 });
+    assert.equal((await access(host, w)).cameraConnected, false);
+  }
+  await setLive(w, { camera_provider: 'cloudflare_stream' });
+});
+
 test('with no secrets set, every pass says "Not connected yet" and nothing is sent (live-pass, realtime-room, stream-video)', async () => {
   const bHost = await person(bare, { name: 'Bea Host', handle: 'beahost', role: 'moderator' });
   await setLive(bare, { camera_on: 1, meetings_on: 1, meeting_provider: 'cloudflare_realtime' });
-  const cam = (await post(bHost, '/live/sessions', { space: CREW, kind: 'camera', link: '', title: 'Bare camera' }, bare)).body;
+  // A session started while the keys were there (it can't be started without them since LIVE-003).
+  const cam = crypto.randomUUID();
+  await bare.db.prepare("insert into live_sessions (id, space_id, host_id, kind, provider, title, status, started_at, last_seen_at) values (?1, ?2, ?3, 'camera', 'cloudflare_stream', 'Bare camera', 'live', ?4, ?4)").bind(cam, CREW, bHost.id, new Date().toISOString()).run();
   outside.length = 0;
   const r = await post(bHost, '/live/pass', { sessionId: cam }, bare);
   assert.equal(r.status, 503);

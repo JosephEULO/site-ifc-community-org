@@ -34,11 +34,11 @@ const admin = () => buildViewer('m-joseph');
 beforeEach(() => { resetDemoLive(); hlsLoads.sources = []; });
 
 describe('Admin, Live: more providers and Meetings', () => {
-  it('lists Cloudflare Stream (default), Agora, Zoom and Other, and switches Meetings on with a cap', { timeout: 20000 }, async () => {
+  it('lists Cloudflare Stream (default), Cloudflare Realtime, Agora, Zoom and Other, and switches Meetings on with a cap', { timeout: 20000 }, async () => {
     const user = userEvent.setup();
     renderAt('/admin?tab=live', 'admin');
     const provider = await screen.findByLabelText(/Camera provider/, undefined, W);
-    expect(within(provider).getAllByRole('option').map((o) => o.textContent)).toEqual(['Cloudflare Stream Live (default)', 'Agora', 'Zoom (Video SDK)', 'Other: hosts paste any https link']);
+    expect(within(provider).getAllByRole('option').map((o) => o.textContent)).toEqual(['Cloudflare Stream Live (default)', 'Cloudflare Realtime (free up to the monthly limit)', 'Agora', 'Zoom (Video SDK)', 'Other: hosts paste any https link']);
     await user.selectOptions(provider, 'other');
     expect(screen.getByText(/the page never frames a site it doesn’t know/)).toBeInTheDocument();
     expect(screen.getByRole('checkbox', { name: 'Meetings are on' })).not.toBeChecked();
@@ -60,6 +60,19 @@ describe('Admin, Live: more providers and Meetings', () => {
       expect(within(group).getByRole('form', { name: new RegExp(name) })).toBeInTheDocument();
     }
     expect(within(group).getByText('Zoom can only be checked for the values’ shape.')).toBeInTheDocument();
+  });
+});
+
+describe('the camera while its provider isn’t connected (LIVE-003)', () => {
+  it('Go live shows it switched off, says why in plain words and points to the link', { timeout: 20000 }, async () => {
+    const user = userEvent.setup();
+    renderAt('/spaces/crew-call', 'admin');
+    await user.click(await screen.findByRole('button', { name: 'Go live' }, W));
+    const dialog = await screen.findByRole('dialog', { name: /Go live in Crew Call/ }, W);
+    expect(await within(dialog).findByText(/Going live from your camera isn’t set up yet\. Choose “A stream or meeting link” instead\./, undefined, W)).toBeInTheDocument();
+    expect(within(dialog).getByRole('radio', { name: /From my camera/ })).toBeDisabled();
+    expect(within(dialog).getByRole('radio', { name: 'A stream or meeting link' })).toBeChecked();
+    expect(within(dialog).getByLabelText(/^Link/)).toBeEnabled();
   });
 });
 

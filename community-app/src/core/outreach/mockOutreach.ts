@@ -19,7 +19,7 @@ const ok = <T,>(value: T): Promise<WriteResult<T>> => delay({ ok: true, value })
 const trusted = (claimed: Viewer): Viewer => buildViewer(claimed.member?.id ?? null);
 
 type DemoVisitor = NewsletterVisitor & { token: string | null };
-interface State { cards: Record<string, NewsletterCard[]>; issues: NewsletterIssue[]; optIn: Record<string, boolean>; push: Record<string, boolean>; uptimeStatusUrl: string | null; dailyCap: number; confirmCap: number; keys: { brevo: boolean; onesignal: boolean }; visitors: DemoVisitor[]; removedSubscribers: string[] }
+interface State { cards: Record<string, NewsletterCard[]>; issues: NewsletterIssue[]; optIn: Record<string, boolean>; push: Record<string, boolean>; noCalls?: Record<string, boolean>; uptimeStatusUrl: string | null; dailyCap: number; confirmCap: number; keys: { brevo: boolean; onesignal: boolean }; visitors: DemoVisitor[]; removedSubscribers: string[] }
 const sample = (): State => ({ cards: {}, issues: [], optIn: {}, push: {}, uptimeStatusUrl: null, dailyCap: 280, confirmCap: 50, keys: { brevo: false, onesignal: false }, visitors: [], removedSubscribers: [] });
 const KEY = 'ifc-demo-outreach-v1';
 function load(): State { try { const raw = window.localStorage.getItem(KEY); if (raw) return { ...sample(), ...(JSON.parse(raw) as Partial<State>) }; } catch { /* fall through */ } return sample(); }
@@ -292,7 +292,8 @@ export function pushConfig(claimed: Viewer): Promise<PushConfig> {
   const v = trusted(claimed);
   const on = adminStore.isModuleOn('push_notifications');
   // The preview has no OneSignal app, so it never offers the browser prompt.
-  return delay({ available: on && oneSignalKeys(), appId: null, optIn: Boolean(v.member && state.push[v.member.id]) });
+  return delay({ available: on && oneSignalKeys(), appId: null, optIn: Boolean(v.member && state.push[v.member.id]),
+    ...(v.member && adminStore.isModuleOn('messenger_call_push') && adminStore.isModuleOn('messenger_chat_heads') ? { calls: !state.noCalls?.[v.member.id] } : {}) });
 }
 
 export function setPushOptIn(claimed: Viewer, optIn: boolean): Promise<WriteResult<boolean>> {
@@ -301,6 +302,14 @@ export function setPushOptIn(claimed: Viewer, optIn: boolean): Promise<WriteResu
   if (optIn && !adminStore.isModuleOn('push_notifications')) return fail(t('outreach:Errors.pushOff'));
   set({ push: { ...state.push, [v.member.id]: optIn } });
   return ok(optIn);
+}
+
+/** The Calls choice under phone and browser notifications (MSG-008). */
+export function setPushCalls(claimed: Viewer, on: boolean): Promise<WriteResult<boolean>> {
+  const v = trusted(claimed);
+  if (!v.member) return fail(t('outreach:Errors.signInPush'));
+  set({ noCalls: { ...state.noCalls, [v.member.id]: !on } });
+  return ok(on);
 }
 
 export function pushAdminStatus(claimed: Viewer): Promise<PushAdminStatus | null> {

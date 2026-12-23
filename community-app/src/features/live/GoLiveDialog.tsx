@@ -28,10 +28,11 @@ export function GoLiveDialog({ spaceId, spaceName, onClose }: { spaceId: string;
   const info = link.trim() ? liveEmbedFromUrl(link) : null;
   const other = access?.cameraProvider === 'other';
   const otherInfo = kind === 'other' && link.trim() && !info ? otherLiveLink(link) : null;
-  const cameraOk = Boolean(access?.goLiveCamera && access.cameraConnected && (other || access.cameraMinutesLeft > 0));
+  const cameraOk = Boolean(access?.goLiveCamera && access.cameraConnected && (other || (access.cameraMinutesLeft > 0 && !access.cameraAtCap)));
   const cameraNote = !access?.goLiveCamera ? (other ? t('GoLiveDialog.cantHostOther') : t('GoLiveDialog.cantHostCamera'))
     : !access.cameraConnected ? (other ? t('GoLiveDialog.offOther') : t('GoLiveDialog.offCamera'))
     : other ? t('GoLiveDialog.anyLink')
+    : access.cameraAtCap ? t('GoLiveDialog.videoUsed')
     : access.cameraMinutesLeft <= 0 ? t('GoLiveDialog.minutesUsed') : t('GoLiveDialog.minutesLeft', { count: access.cameraMinutesLeft, minutes: fmtNumber(access.cameraMinutesLeft) });
   const known = info ? (info.player === 'join' ? t('GoLiveDialog.joinButton', { site: info.site }) : t('GoLiveDialog.playsHere', { site: info.site })) : null;
   const hint = kind === 'other' && link.trim()

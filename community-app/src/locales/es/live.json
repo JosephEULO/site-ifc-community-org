@@ -124,13 +124,36 @@
     "replayLabel": "Repetición: {{title}}",
     "noReplay": "Esta sesión ha terminado. No tiene repetición."
   },
+  "RealtimeStage": {
+    "title": {
+      "stream": "Emisión de cámara",
+      "full": "El directo está lleno"
+    },
+    "state": {
+      "connecting": "Conectando…",
+      "waiting": "La cámara del anfitrión aún no está encendida. La imagen empieza sola.",
+      "full": "Todos los lugares están ocupados ahora. Entrarás automáticamente cuando haya lugar, y puedes seguir en el chat.",
+      "capped": "El video en vivo de este mes se agotó, así que nadie más puede ver ahora. Puedes seguir en el chat.",
+      "ended": "No puedes ver esta sesión ahora.",
+      "failed": "La emisión no se puede reproducir ahora. Intentando de nuevo…"
+    },
+    "unmute": "Toca para oír",
+    "reconnecting": "Reconectando…",
+    "notRecorded": "Esta transmisión no se graba, así que no habrá repetición.",
+    "watching_one": "{{n}} persona viendo. Hay lugar para {{limit}}.",
+    "watching_other": "{{n}} personas viendo. Hay lugar para {{limit}}.",
+    "hostReconnecting": "Se cortó tu conexión. Reconectando…",
+    "nearLimit": "Queda poco video en vivo este mes: {{used}} de {{cap}} GB usados.",
+    "atCap": "El video en vivo de este mes se agotó. Quienes están viendo pueden quedarse, pero nadie más puede entrar."
+  },
   "GoLiveDialog": {
     "cantHostOther": "No puedes emitir otros enlaces aquí.",
     "cantHostCamera": "No puedes transmitir en vivo desde la cámara aquí.",
     "offOther": "Aún no está conectado: los otros enlaces están desactivados.",
-    "offCamera": "Aún no está conectado: la transmisión con cámara está desactivada.",
+    "offCamera": "La transmisión desde tu cámara aún no está lista. Elige “Un enlace de emisión o reunión”.",
     "anyLink": "Cualquier enlace https de emisión o reunión.",
     "minutesUsed": "Ya se usaron los minutos de cámara de este mes.",
+    "videoUsed": "El video en vivo de este mes se agotó.",
     "minutesLeft_one": "Queda {{minutes}} minuto de cámara este mes.",
     "minutesLeft_other": "Quedan {{minutes}} minutos de cámara este mes.",
     "joinButton": "{{site}}: los miembros ven un botón “Unirse en vivo”.",

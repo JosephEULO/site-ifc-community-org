@@ -149,6 +149,7 @@ export const MEMBER_LINKS = {
   'language_settings.updated_by': 'null',
   'live_messages.author_id': 'delete',
   'live_sessions.host_id': 'delete',
+  'live_rtc_viewers.profile_id': 'delete',
   'live_settings.updated_by': 'null',
   'lounge_messages.author_id': 'delete',
   'lounge_messages.hidden_by': 'null',
@@ -187,6 +188,15 @@ export const MEMBER_LINKS = {
   'message_reports.resolved_by': 'null',
   // Messenger chat heads and calls (0097, MSG-001): a member's calls, call sessions and last-active time are theirs
   // (also ON DELETE CASCADE).
+  // Group calls (0098, MSG-003): being in a call and being rung are about that member; who rang them is only a link.
+  'messenger_call_invites.invitee_id': 'delete',
+  'messenger_call_invites.inviter_id': 'delete',
+  'messenger_call_people.invited_by': 'null',
+  'messenger_call_people.profile_id': 'delete',
+  // Call notifications (0099, MSG-008): a ring sent to a member, who rang, and the choice to have none.
+  'messenger_call_push_off.profile_id': 'delete',
+  'messenger_call_pushes.caller_id': 'delete',
+  'messenger_call_pushes.profile_id': 'delete',
   'messenger_call_rtc.profile_id': 'delete',
   'messenger_calls.callee_id': 'delete',
   'messenger_calls.caller_id': 'delete',

@@ -1,5 +1,10 @@
 @import 'tailwindcss';
 
+/* A phone or a tablet, by its main input (a finger), not its width: a touchscreen laptop with a trackpad is a computer. */
+@custom-variant handheld (@media (hover: none) and (pointer: coarse));
+/* A short screen, such as a phone held sideways. */
+@custom-variant short (@media (max-height: 26rem));
+
 /*
   Design tokens. Change the visual identity here; components only use these names.
   Matched to indiefilmlab.org (sampled 2026-11-11): near-black ground, gold accent,
@@ -650,8 +655,14 @@ body {
      switches. Left alone: controls that already draw an ::after (their classes say after:), hidden skip links, links
      inside running text, and anything marked data-no-hit. Positioned controls keep their position (they already hold
      the hit area). Text fields and menus are simply 44px tall. */
-  [data-m2] :is(#main, header, nav, [data-chat-dock], [role='dialog']) :is(a[href], button, [role='button'], [role='switch'], [role='tab'], summary):not([class*='after:']):not(.sr-only):not(p a):not([data-no-hit]):not([class*='absolute']):not([class*='fixed']):not([class*='sticky']) { position: relative; }
-  [data-m2] :is(#main, header, nav, [data-chat-dock], [role='dialog']) :is(a[href], button, [role='button'], [role='switch'], [role='tab'], summary):not([class*='after:']):not(.sr-only):not(p a):not([data-no-hit])::after {
+  [data-m2] :is(#main, header, nav, [data-chat-dock], [role='dialog']) :is(a[href], button, [role='button'], [role='switch'], [role='tab'], summary):not([class*='after:']):not(.sr-only):not(p a):not([data-no-hit]):not(.contents):not([class*='absolute']):not([class*='fixed']):not([class*='sticky']) { position: relative; }
+  [data-m2] :is(#main, header, nav, [data-chat-dock], [role='dialog']) :is(a[href], button, [role='button'], [role='switch'], [role='tab'], summary):not([class*='after:']):not(.sr-only):not(p a):not([data-no-hit]):not(.contents)::after {
+    content: ''; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: max(100%, 44px); height: max(100%, 44px);
+  }
+  /* A member photo's link (PhotoLink) is display: contents, so it has no box to hold a tap area: an ::after there grew to
+     the whole card or window and took every tap (DOCK-001). The photo inside it, which is positioned, holds it instead. */
+  [data-m2] :is(#main, header, nav, [data-chat-dock], [role='dialog']) a.contents:not([data-no-hit]) > .relative:first-child::after {
     content: ''; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
     width: max(100%, 44px); height: max(100%, 44px);
   }

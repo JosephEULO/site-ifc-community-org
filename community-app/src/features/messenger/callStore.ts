@@ -11,10 +11,13 @@ interface CallState {
   ending: string | null;
   /** A call the member asked to start, before the data service has answered. */
   starting: { memberId: string; kind: CallKind } | null;
+  /** How far the member has moved this call's window from where it opened (MSG-004); a new call starts at nothing. */
+  moved: { x: number; y: number };
   show: (call: MessengerCall) => void;
   update: (call: MessengerCall) => void;
   setStarting: (s: { memberId: string; kind: CallKind } | null) => void;
   finish: (note: string | null) => void;
+  setMoved: (moved: { x: number; y: number }) => void;
   clear: () => void;
 }
 
@@ -22,9 +25,11 @@ export const useCallStore = create<CallState>((set) => ({
   call: null,
   ending: null,
   starting: null,
-  show: (call) => set({ call, ending: null, starting: null }),
+  moved: { x: 0, y: 0 },
+  show: (call) => set((s) => ({ call, ending: null, starting: null, moved: s.call?.id === call.id ? s.moved : { x: 0, y: 0 } })),
   update: (call) => set((s) => (s.call?.id === call.id ? { call } : s)),
   setStarting: (starting) => set({ starting }),
   finish: (ending) => set({ ending }),
-  clear: () => set({ call: null, ending: null, starting: null }),
+  setMoved: (moved) => set({ moved }),
+  clear: () => set({ call: null, ending: null, starting: null, moved: { x: 0, y: 0 } }),
 }));

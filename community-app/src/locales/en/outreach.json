@@ -90,7 +90,10 @@
     "pushHint": "Replies, mentions, messages and requests, on this device, following your choices above. They say who did what, never the words of a post or message. This switch is for this device: on a new phone or browser, or after someone else used this one, turn it on again here.",
     "descriptionBoth": "The newsletter is on unless you turn it off. Phone and browser notifications are off until you turn them on. You can change either any time.",
     "descriptionNews": "The newsletter is on unless you turn it off. You can turn it off or on again any time.",
-    "descriptionPush": "Phone and browser notifications are off until you turn them on. You can turn them off again any time."
+    "descriptionPush": "Phone and browser notifications are off until you turn them on. You can turn them off again any time.",
+    "calls": "Calls",
+    "callsHint": "When someone calls you and the app is closed: “Ana is calling you”.",
+    "iphone": "On iPhone and iPad, notifications work only from the Home Screen: tap Share, then Add to Home Screen. Open the Collective from there and turn this on."
   },
   "Uptime": {
     "title": "Uptime",

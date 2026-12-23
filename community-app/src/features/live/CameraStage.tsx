@@ -1,39 +1,28 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  agoraBroadcast, agoraWatch, cameraAdapter, liveReplay, recordCamera, uploadReplay, whepPlay, whipPublish, zoomJoin,
-  type CameraCredentials, type LiveSession, type Running,
+  agoraBroadcast, agoraWatch, cameraAdapter, LiveHost, liveRealtimeCall, liveReplay, recordCamera, uploadReplay, whepPlay, whipPublish, zoomJoin,
+  type CameraCredentials, type HostStatus, type LiveSession, type Running,
 } from '@/core/live';
 import { loadAgora, loadZoomVideo } from '@/core/live/sdkLoaders';
 import { useViewer } from '@/core/auth/useViewer';
 import { t as tr, useT } from '@/core/i18n';
-import { Button, Card, Icon, Notice } from '@/design-system';
+import { Button, Notice } from '@/design-system';
 import { StreamVideo } from '@/features/media/StreamVideo';
+import { DarkFrame } from './DarkFrame';
+import { HostLine, RealtimeViewer, useVideoShape } from './RealtimeStage';
 
 const replayStill = () => ({ from: '#2a2118', to: '#0b0b0d', angle: 135, alt: tr('live:CameraStage.replayAlt') });
 
 /**
  * Live from the camera (plan 2l, item 12). The host starts their camera and broadcasts; viewers watch, inside the page.
- * Cloudflare Stream Live (the default) runs on plain WebRTC; Agora and Zoom run on their browser SDKs, loaded only when
+ * Cloudflare Stream Live (the default) and Cloudflare Realtime run on plain WebRTC; Agora and Zoom run on their browser SDKs, loaded only when
  * needed (core/live/players.ts). The host's own recording becomes the replay on Stream. In the preview nothing is opened
  * or sent.
  */
 export function CameraStage({ session, isHost }: { session: LiveSession; isHost: boolean }) {
   if (session.status === 'ended') return <EndedCamera session={session} />;
   return isHost ? <HostCamera session={session} /> : <ViewerCamera session={session} />;
-}
-
-function Frame({ title, note, children }: { title: string; note?: string | null; children?: React.ReactNode }) {
-  return (
-    <Card className="grid aspect-video place-items-center overflow-hidden bg-[linear-gradient(135deg,#2a2118,#0b0b0d)] p-6 text-center">
-      <span className="flex flex-col items-center gap-3">
-        <Icon name="film" className="size-8 text-muted" />
-        <span className="font-display text-xl">{title}</span>
-        {note && <span className="max-w-sm text-sm text-muted" role="status">{note}</span>}
-        {children}
-      </span>
-    </Card>
-  );
 }
 
 /** "This player isn't loaded in the preview.", in the member's language (read when the error is made). */
@@ -71,7 +60,7 @@ async function startBroadcast(credentials: CameraCredentials, camera: MediaStrea
   }
   throw new Error(tr('live:CameraStage.cantBroadcastPass'));
 }
-const canBroadcast = (c: CameraCredentials | null) => c?.kind === 'whip' || (c?.kind === 'agora' && c.clientRole === 'host') || (c?.kind === 'zoom-video' && c.role === 'host');
+const canBroadcast = (c: CameraCredentials | null) => c?.kind === 'whip' || (c?.kind === 'agora' && c.clientRole === 'host') || (c?.kind === 'zoom-video' && c.role === 'host') || (c?.kind === 'realtime' && c.role === 'host');
 
 function ViewerCamera({ session }: { session: LiveSession }) {
   const adapter = useMemo(() => cameraAdapter(), []);
@@ -83,6 +72,7 @@ function ViewerCamera({ session }: { session: LiveSession }) {
   const [sdk, setSdk] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
+  const [realtime, setRealtime] = useState(false);
   useEffect(() => {
     let alive = true;
     let stop: (() => Promise<void>) | null = null;
@@ -90,6 +80,7 @@ function ViewerCamera({ session }: { session: LiveSession }) {
       if (!alive) return;
       if (!r.ok) { setNote(r.error); return; }
       if (!adapter.connected || !r.credentials) { setNote(adapter.label); return; }
+      if (r.credentials.kind === 'realtime') { setRealtime(true); return; }
       setSdk(r.credentials.kind !== 'whep');
       try {
         const p = await watch(r.credentials, video.current, tiles.current, name, (on) => { if (alive) setPlaying(on); });
@@ -100,16 +91,17 @@ function ViewerCamera({ session }: { session: LiveSession }) {
     });
     return () => { alive = false; void stop?.(); };
   }, [adapter, session.id, name]);
+  if (realtime) return <RealtimeViewer session={session} />;
   return (
     <div className="relative">
       <video ref={video} className={playing && !sdk ? 'aspect-video w-full bg-black' : 'hidden'} autoPlay playsInline controls aria-label={t('LinkVideo.label', { title: session.title })} />
       <div ref={tiles} className={playing && sdk ? 'aspect-video w-full overflow-hidden bg-black' : 'hidden'} role="region" aria-label={t('LinkVideo.label', { title: session.title })} />
-      {!playing && <Frame title={t('CameraStage.stream')} note={note ?? t('CameraStage.connecting')} />}
+      {!playing && <DarkFrame title={t('CameraStage.stream')} note={note ?? t('CameraStage.connecting')} />}
     </div>
   );
 }
 
-type Broadcast = { stopStream: () => Promise<void>; stopRecording: () => Promise<Blob>; camera: MediaStream };
+type Broadcast = { stopStream: () => Promise<void>; stopRecording: () => Promise<Blob>; camera: MediaStream; recorded: boolean };
 
 function HostCamera({ session }: { session: LiveSession }) {
   const adapter = useMemo(() => cameraAdapter(), []);
@@ -121,6 +113,12 @@ function HostCamera({ session }: { session: LiveSession }) {
   const [note, setNote] = useState<string | null>(null);
   const [state, setState] = useState<'idle' | 'starting' | 'live' | 'stopping' | 'stopped'>('idle');
   const broadcast = useRef<Broadcast | null>(null);
+  // Cloudflare Realtime only: who is watching, the month's video, and whether the connection is being made again.
+  const [status, setStatus] = useState<HostStatus | null>(null);
+  const [reconnecting, setReconnecting] = useState(false);
+  const shape = useVideoShape();
+  const realtime = credentials?.kind === 'realtime';
+  const records = credentials?.kind !== 'realtime' || credentials.replay;
 
   useEffect(() => {
     let alive = true;
@@ -142,11 +140,21 @@ function HostCamera({ session }: { session: LiveSession }) {
     try {
       camera = await navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720 }, audio: true });
       if (preview.current) preview.current.srcObject = camera;
-      const { stop } = await startBroadcast(credentials, camera, tiles.current, viewer.member?.displayName ?? tr('live:CameraStage.host'));
-      const recording = typeof MediaRecorder === 'undefined' ? null : recordCamera(camera);
-      broadcast.current = { stopStream: stop, stopRecording: recording ? recording.stop : async () => new Blob(), camera };
+      let stopStream: () => Promise<void>;
+      let early: string | null = null;
+      if (credentials.kind === 'realtime') {
+        const host = new LiveHost(session.id, camera, { call: liveRealtimeCall }, {
+          onStatus: setStatus, onConnection: (c) => setReconnecting(c === 'reconnecting'), onStopped: (why) => { if (broadcast.current) void stop(why); else early = why; },
+        });
+        await host.start();
+        stopStream = () => host.stop();
+      } else stopStream = (await startBroadcast(credentials, camera, tiles.current, viewer.member?.displayName ?? tr('live:CameraStage.host'))).stop;
+      const recording = !records || typeof MediaRecorder === 'undefined' ? null : recordCamera(camera);
+      broadcast.current = { stopStream, stopRecording: recording ? recording.stop : async () => new Blob(), camera, recorded: Boolean(recording) };
       setState('live');
       setNote(null);
+      // Told to stop before the camera was up (the month's video ran out at that moment).
+      if (early !== null) void stop(early);
     } catch (e) {
       camera?.getTracks().forEach((t) => t.stop());
       setState('idle');
@@ -154,14 +162,15 @@ function HostCamera({ session }: { session: LiveSession }) {
     }
   }
 
-  async function stop() {
+  /** reason: why it stopped by itself (the month's video is used up), said before what became of the replay. */
+  async function stop(reason?: string) {
     const b = broadcast.current;
     if (!b) return;
+    broadcast.current = null;
     setState('stopping');
     await b.stopStream();
     const recording = await b.stopRecording();
     b.camera.getTracks().forEach((t) => t.stop());
-    broadcast.current = null;
     let saved = tr('live:CameraStage.stopped');
     if (recording.size > 0) {
       const upload = await adapter.replayUpload(session.id);
@@ -172,22 +181,23 @@ function HostCamera({ session }: { session: LiveSession }) {
     }
     await adapter.finish(session.id).catch(() => undefined);
     setState('stopped');
-    setNote(saved);
+    setNote(reason ? `${reason} ${saved}` : saved);
   }
 
   return (
     <div className="flex flex-col gap-3">
-      <video ref={preview} className={state === 'live' || state === 'stopping' ? 'aspect-video w-full bg-black' : 'hidden'} autoPlay playsInline muted aria-label={t('CameraStage.yourCamera')} />
+      <video ref={preview} {...(realtime ? shape.video : {})} className={state !== 'live' && state !== 'stopping' ? 'hidden' : realtime ? shape.className : 'aspect-video w-full bg-black'} autoPlay playsInline muted aria-label={t('CameraStage.yourCamera')} />
       <div ref={tiles} className="hidden" aria-hidden="true" />
       {state !== 'live' && state !== 'stopping' && (
-        <Frame title={t('CameraStage.yourCamera')} note={note ?? (credentials ? t('CameraStage.ready') : t('CameraStage.connecting'))}>
+        <DarkFrame title={t('CameraStage.yourCamera')} note={note ?? (credentials ? records ? t('CameraStage.ready') : `${t('CameraStage.ready')} ${t('RealtimeStage.notRecorded')}` : t('CameraStage.connecting'))}>
           {canBroadcast(credentials) && state !== 'stopped' && <Button type="button" onClick={() => void start()} disabled={state === 'starting'}>{state === 'starting' ? t('CameraStage.starting') : t('CameraStage.start')}</Button>}
-        </Frame>
+        </DarkFrame>
       )}
       {(state === 'live' || state === 'stopping') && (
         <div className="flex flex-wrap items-center gap-3">
           <Button type="button" variant="secondary" onClick={() => void stop()} disabled={state === 'stopping'}>{state === 'stopping' ? t('CameraStage.saving') : t('CameraStage.stop')}</Button>
-          <span className="text-sm text-muted">{t('CameraStage.recorded')}</span>
+          <span className="text-sm text-muted">{records ? t('CameraStage.recorded') : t('RealtimeStage.notRecorded')}</span>
+          {realtime && <HostLine status={status} reconnecting={reconnecting} />}
         </div>
       )}
     </div>

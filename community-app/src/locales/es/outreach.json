@@ -90,7 +90,10 @@
     "pushHint": "Respuestas, menciones, mensajes y solicitudes, en este dispositivo, según tus preferencias de arriba. Dicen quién hizo qué, nunca las palabras de una publicación o mensaje. Este interruptor es para este dispositivo: en un teléfono o navegador nuevo, o si otra persona usó este, vuelve a activarlo aquí.",
     "descriptionBoth": "El boletín está activado a menos que lo desactives. Las notificaciones del teléfono y del navegador están desactivadas hasta que las actives. Puedes cambiar cualquiera de las dos cuando quieras.",
     "descriptionNews": "El boletín está activado a menos que lo desactives. Puedes desactivarlo o volver a activarlo cuando quieras.",
-    "descriptionPush": "Las notificaciones del teléfono y del navegador están desactivadas hasta que las actives. Puedes volver a desactivarlas cuando quieras."
+    "descriptionPush": "Las notificaciones del teléfono y del navegador están desactivadas hasta que las actives. Puedes volver a desactivarlas cuando quieras.",
+    "calls": "Llamadas",
+    "callsHint": "Cuando alguien te llama y la app está cerrada: “Ana te está llamando”.",
+    "iphone": "En iPhone y iPad, los avisos solo funcionan desde la pantalla de inicio: toca Compartir y luego Agregar a inicio. Abre el Collective desde ahí y activa esta opción."
   },
   "Uptime": {
     "title": "Disponibilidad",
