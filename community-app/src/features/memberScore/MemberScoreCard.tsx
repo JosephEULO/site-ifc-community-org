@@ -5,15 +5,19 @@
  */
 import { useQuery } from '@tanstack/react-query';
 import clsx from 'clsx';
-import { useEffect, useId, useState, type CSSProperties } from 'react';
+import { useEffect, useId, useState, type ComponentProps } from 'react';
 import { Link } from 'react-router';
 import { isModuleOn } from '@/core/api';
 import { useViewer } from '@/core/auth/useViewer';
 import { fmtNumber, useT } from '@/core/i18n';
 import { getMyMemberScore, MEMBER_SCORE_NAME, nextSteps, SCORE_GROUPS, type MemberScore, type ScorePartKey } from '@/core/memberScore';
-import { FilmIcon, Icon, type FilmArt } from '@/design-system';
+import { Icon } from '@/design-system';
 import { usePhone } from '@/core/useMediaQuery';
 import { StudioCard } from '../studio/kit';
+
+type IconName = ComponentProps<typeof Icon>['name'];
+/** The cinema lens behind the score (one of the site's own pictures, first used on the Lab page). */
+const LENS = '/lab/card-shoot-with-what-you-got.webp';
 
 /** Where each tip takes the member. */
 const TIP_LINKS: Record<ScorePartKey, string> = {
@@ -55,7 +59,7 @@ function CompactScore({ score, className, onOpen }: { score: MemberScore; classN
       <button type="button" onClick={onOpen} aria-expanded={false} data-score-compact
         className="flex min-h-11 w-full items-center gap-3 px-3.5 py-3 text-start text-text">
         <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full text-sm font-bold tabular-nums"
-          style={{ background: `radial-gradient(closest-side, var(--color-surface) 76%, transparent 78% 100%), conic-gradient(var(--color-score-ring-to) ${pct}%, color-mix(in srgb, var(--color-text) 12%, transparent) 0)` }}>
+          style={{ background: `radial-gradient(closest-side, var(--color-surface) 86%, transparent 88% 100%), conic-gradient(var(--color-tungsten) ${pct}%, color-mix(in srgb, var(--color-text) 12%, transparent) 0)` }}>
           {fmtNumber(score.score)}
         </span>
         <span className="flex min-w-0 flex-1 flex-col">
@@ -70,21 +74,13 @@ function CompactScore({ score, className, onOpen }: { score: MemberScore; classN
 }
 
 /**
- * Each group's picture and hue (Joey, Nov 28: "more visually appealing especially the icons"). The pictures are the
- * site's film-style icons (FilmIcon), the same set as the community menus, so Projects, Challenges and Events look as
- * they do there. The hue colours the tile and the bar; the tokens are in styles.css, with light-theme values.
+ * Each group's line icon: the side menu's own set, so Projects, Challenges and Events look as they do there (SPARK-001;
+ * owner, Dec 23, 2026: "more visually appealing and less cartoony"). One gold for every group; no tiles, no hues.
  */
-const GROUP_LOOK: Record<string, { art: FilmArt; hue: string }> = {
-  profile: { art: 'headshot', hue: 'var(--color-score-profile)' },
-  posts: { art: 'script', hue: 'var(--color-score-posts)' },
-  comments: { art: 'speech', hue: 'var(--color-score-comments)' },
-  connections: { art: 'walkie', hue: 'var(--color-score-connections)' },
-  projects: { art: 'filmstrip', hue: 'var(--color-score-projects)' },
-  challenges: { art: 'stopwatch', hue: 'var(--color-score-challenges)' },
-  events: { art: 'ticket', hue: 'var(--color-score-events)' },
-  check_ins: { art: 'pass', hue: 'var(--color-score-checkins)' },
+const GROUP_ICON: Record<string, IconName> = {
+  profile: 'card', posts: 'pen', comments: 'comment', connections: 'link', projects: 'projects', challenges: 'challenges',
+  events: 'events', check_ins: 'pin',
 };
-const FALLBACK_LOOK = { art: 'clapper', hue: 'var(--color-tungsten)' } as const;
 
 /** A level name for the score, so the ring says something besides the number. About the member alone, never a rank. */
 export function scoreLevel(score: number): 'start' | 'build' | 'roll' | 'spotlight' | 'lit' {
@@ -96,43 +92,25 @@ export function scoreLevel(score: number): 'start' | 'build' | 'roll' | 'spotlig
 }
 
 /**
- * The score as a ring that fills to it (Joey, Nov 17: "Make the Buzz Score more visual"), now in a gold-to-coral
- * glow with a spark riding the tip. It fills once on load, and shows full at once for members who prefer less motion.
+ * The score as a slim gold ring that fills to it, set on a cinema lens like its focus ring. It fills once on load, and
+ * shows full at once for members who prefer less motion.
  */
 function ScoreRing({ score, label }: { score: number; label: string }) {
   const [shown, setShown] = useState(0);
   useEffect(() => { const id = requestAnimationFrame(() => setShown(score)); return () => cancelAnimationFrame(id); }, [score]);
-  const gradId = useId();
-  const r = 44;
-  const w = 7;
+  const r = 47;
   const c = 2 * Math.PI * r;
-  const motion = 'duration-1000 ease-out motion-reduce:transition-none';
   return (
-    <div role="img" aria-label={label} className="relative grid size-32 shrink-0 place-items-center">
-      <span aria-hidden className="absolute inset-3 rounded-full bg-score-ring-from/15 blur-xl" />
-      <svg viewBox="0 0 100 100" aria-hidden className="absolute inset-0 size-full -rotate-90 overflow-visible">
-        <defs>
-          <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" style={{ stopColor: 'var(--color-score-ring-from)' }} />
-            <stop offset="100%" style={{ stopColor: 'var(--color-score-ring-to)' }} />
-          </linearGradient>
-        </defs>
-        {/* The track and the arc share one circle and one width, so the arc sits exactly on the track (Joey, Dec 2:
-            "this looks off"). The dial ticks are gone: they sat inside the track and made it look dotted. */}
-        <circle cx="50" cy="50" r={r} fill="none" strokeWidth={w} className="stroke-text/10" />
-        <circle cx="50" cy="50" r={r} fill="none" strokeWidth={w} strokeLinecap="round" stroke={`url(#${gradId})`}
-          className={`drop-shadow-[0_0_2px_var(--color-score-ring-from)] transition-[stroke-dashoffset] ${motion}`}
-          strokeDasharray={c} strokeDashoffset={c * (1 - shown / 100)} />
-        {/* Always drawn, so it starts at 12 o'clock and rides the arc as it fills (Code check L1). Hidden at zero. */}
-        <g className={clsx('transition-[transform,opacity]', motion, shown > 0 ? 'opacity-100' : 'opacity-0')}
-          style={{ transform: `rotate(${(shown / 100) * 360}deg)`, transformOrigin: '50px 50px' }}>
-          <circle cx={50 + r} cy="50" r={w / 2 + 1} className="fill-score-ring-from/35" />
-          <circle cx={50 + r} cy="50" r={w / 2 - 1} className="fill-text" />
-        </g>
+    <div role="img" aria-label={label} className="relative grid size-36 shrink-0 place-items-center rounded-full bg-black/55 backdrop-blur-[2px]">
+      <svg viewBox="0 0 100 100" aria-hidden className="absolute inset-0 size-full -rotate-90">
+        <circle cx="50" cy="50" r={r} fill="none" strokeWidth="1.5" className="stroke-text/25" />
+        {shown > 0 && <circle cx="50" cy="50" r={r} fill="none" strokeWidth="3" strokeLinecap="round"
+          className="stroke-tungsten transition-[stroke-dashoffset] duration-1000 ease-out motion-reduce:transition-none"
+          strokeDasharray={c} strokeDashoffset={c * (1 - shown / 100)} />}
       </svg>
       <span aria-hidden className="relative flex flex-col items-center leading-none">
-        <span className="text-[2.6rem] font-semibold tabular-nums text-text">{fmtNumber(score)}</span>
-        <span className="mt-1 text-xs tabular-nums text-text/70">/{fmtNumber(100)}</span>
+        <span className="font-display text-[4rem] leading-[0.85] lining-nums tabular-nums text-text">{fmtNumber(score)}</span>
+        <span className="mt-2 text-xs tabular-nums text-text/75">/{fmtNumber(100)}</span>
       </span>
     </div>
   );
@@ -151,69 +129,56 @@ function ScoreCard({ score, className }: { score: MemberScore; className?: strin
   const next = nextSteps(score, 1)[0];
   const gain = next && available ? Math.max(1, Math.round(((next.max - next.points) * 100) / available)) : 0;
   return (
-    <StudioCard aria-labelledby={titleId} className={clsx('relative flex flex-col gap-5 overflow-hidden p-5 text-text', className)}>
-      {/* A soft gold light behind the ring, centred over it. Decorative. */}
-      <span aria-hidden className="pointer-events-none absolute -top-16 left-1/2 size-56 -translate-x-1/2 rounded-full bg-score-ring-from/10 blur-3xl" />
-      {/* Ring, level, title and privacy line stacked and centred (Joey, Nov 30: "Can we center this"). */}
-      <div className="relative flex flex-col items-center gap-3 text-center">
+    <StudioCard aria-labelledby={titleId} className={clsx('flex flex-col overflow-hidden text-text', className)}>
+      {/* The top is a film still in every theme, like the page headers: dark, with the brand gold. Decorative picture. */}
+      <div data-theme="dark" className="relative isolate flex flex-col items-center gap-4 overflow-hidden bg-black px-5 pb-5 pt-6 text-center text-text">
+        <img src={LENS} alt="" aria-hidden loading="lazy" decoding="async" className="absolute inset-0 -z-10 size-full object-cover object-[60%_35%] opacity-90" />
+        <span aria-hidden className="absolute inset-0 -z-10 bg-linear-to-b from-black/20 via-black/35 to-black/90" />
         <ScoreRing score={score.score} label={t('meter', { name, score: score.score })} />
         <div className="flex min-w-0 flex-col items-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-score-ring-from/50 bg-score-ring-from/15 px-2.5 py-0.5 text-xs font-semibold text-tungsten">
-            <Icon name="spark" className="size-3.5" />{t(`levels.${scoreLevel(score.score)}`)}
-          </span>
-          <h2 id={titleId} className="mt-2 break-words font-display text-2xl leading-tight">{t('title', { name })}</h2>
-          <p className="mt-1.5 flex max-w-xs items-start justify-center gap-1.5 text-xs text-text/80"><Icon name="lock" className="mt-px size-3.5 shrink-0" />{t('private')}</p>
+          <h2 id={titleId} className="title-serif break-words font-display text-[1.75rem] leading-tight">{t('title', { name })}</h2>
+          <p className="text-sm font-medium text-tungsten">{t(`levels.${scoreLevel(score.score)}`)}</p>
         </div>
       </div>
-      <div className="relative flex flex-col gap-3">
-        <h3 className="text-sm font-semibold">{t('breakdown')}</h3>
-        {/* One column in a side card, more across on a wide profile. Labels wrap; the count stays on the right. */}
-        <ul className="grid grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] gap-x-6 gap-y-3.5">
-          {groups.map((g) => {
-            const look = GROUP_LOOK[g.id] ?? FALLBACK_LOOK;
-            const full = g.points >= g.max;
-            const pct = Math.round((g.points / g.max) * 100);
-            const hue = full ? 'var(--color-success)' : look.hue;
-            return (
-              <li key={g.id} className="flex items-center gap-3" style={{ '--hue': hue } as CSSProperties}>
-                <span aria-hidden className="relative grid size-11 shrink-0 place-items-center rounded-xl bg-linear-to-br from-(--hue)/25 to-(--hue)/5 ring-1 ring-inset ring-(--hue)/35">
-                  <FilmIcon name={look.art} className="size-8 drop-shadow-[0_1px_1px_rgba(0,0,0,0.35)]" />
-                  {full && (
-                    <span className="absolute -end-1 -top-1 grid size-4 place-items-center rounded-full bg-success text-ink ring-2 ring-surface">
-                      <svg viewBox="0 0 16 16" className="size-2.5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M3.5 8.5l3 3 6-7" /></svg>
-                    </span>
-                  )}
-                </span>
-                <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                  <div className="flex items-baseline gap-3 text-sm">
-                    <span className="min-w-0 flex-1 break-words">{t(`groups.${g.id}`)}</span>
-                    <span className={clsx('shrink-0 whitespace-nowrap text-xs font-medium tabular-nums', full ? 'text-success' : 'text-text/80')}>
-                      {t('points', { points: fmtNumber(g.points), max: fmtNumber(g.max) })}
-                    </span>
+      <div className="flex flex-col gap-5 p-5">
+        <p className="flex items-start gap-2 text-xs text-muted"><Icon name="lock" className="mt-px size-3.5 shrink-0" />{t('private')}</p>
+        <div className="flex flex-col gap-4">
+          <h3 className="text-sm font-semibold">{t('breakdown')}</h3>
+          {/* One column in a side card, more across on a wide profile. Labels wrap; the count stays on the right. */}
+          <ul className="grid grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] gap-x-8 gap-y-4">
+            {groups.map((g) => {
+              const full = g.points >= g.max;
+              const pct = Math.round((g.points / g.max) * 100);
+              return (
+                <li key={g.id} className="flex items-start gap-3">
+                  <Icon name={GROUP_ICON[g.id] ?? 'spark'} className={clsx('mt-0.5 size-5 shrink-0', g.points > 0 ? 'text-tungsten' : 'text-muted')} />
+                  <div className="flex min-w-0 flex-1 flex-col gap-2">
+                    <div className="flex items-baseline gap-3 text-sm">
+                      <span className="min-w-0 flex-1 break-words">{t(`groups.${g.id}`)}</span>
+                      <span className={clsx('inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs tabular-nums', full ? 'font-semibold text-tungsten' : 'text-muted')}>
+                        {full && <svg aria-hidden viewBox="0 0 16 16" className="size-3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 8.5l3.2 3.2L13 5" /></svg>}
+                        {t('points', { points: fmtNumber(g.points), max: fmtNumber(g.max) })}
+                      </span>
+                    </div>
+                    <div aria-hidden className="h-[3px] overflow-hidden rounded-full bg-text/12">
+                      {pct > 0 && <div className="h-full rounded-full bg-tungsten" style={{ width: `${Math.max(pct, 4)}%` }} />}
+                    </div>
                   </div>
-                  <div aria-hidden className="h-2 overflow-hidden rounded-full bg-surface-2 shadow-[inset_0_1px_2px_rgba(0,0,0,0.35)]">
-                    {pct > 0 && (
-                      <div className="h-full rounded-full bg-linear-to-r from-(--hue)/80 to-(--hue) shadow-[0_0_8px_-1px_var(--hue)]" style={{ width: `${Math.max(pct, 4)}%` }} />
-                    )}
-                  </div>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+        {next && (
+          <Link to={TIP_LINKS[next.key]} className="group flex items-center gap-3 border-y border-line py-4 text-sm">
+            <span className="min-w-0 flex-1 break-words leading-relaxed">
+              <span className="font-semibold">{t('nudgeLead', { name })}</span> {t(`tips.${next.key}`)} <span className="font-medium text-tungsten">{t('nudgeGain', { count: gain })}</span>
+            </span>
+            <Icon name="arrow" className="size-5 shrink-0 text-tungsten transition group-hover:translate-x-0.5 motion-reduce:transition-none rtl:-scale-x-100" />
+          </Link>
+        )}
+        <p className="text-xs leading-relaxed text-muted">{t('how')}</p>
       </div>
-      {next && (
-        <Link to={TIP_LINKS[next.key]} className="group relative flex items-center gap-3 rounded-xl border border-score-ring-from/50 bg-linear-to-br from-score-ring-from/15 via-score-ring-from/5 to-transparent p-3.5 text-sm transition hover:border-score-ring-from motion-reduce:transition-none">
-          <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-linear-to-br from-score-ring-from to-score-ring-to text-black/80 shadow-[0_0_14px_-2px_var(--color-score-ring-from)]">
-            <Icon name="spark" className="size-[18px] [stroke-width:2.2]" />
-          </span>
-          <span className="min-w-0 flex-1 break-words">
-            <span className="font-semibold">{t('nudgeLead', { name })}</span> {t(`tips.${next.key}`)} <span className="font-medium text-tungsten">{t('nudgeGain', { count: gain })}</span>
-          </span>
-          <Icon name="arrow" className="size-4 shrink-0 text-tungsten transition group-hover:translate-x-0.5 motion-reduce:transition-none rtl:-scale-x-100" />
-        </Link>
-      )}
-      <p className="relative text-xs text-text/75">{t('how')}</p>
     </StudioCard>
   );
 }
