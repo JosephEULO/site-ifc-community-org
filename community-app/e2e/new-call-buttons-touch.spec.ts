@@ -1,17 +1,19 @@
 /**
- * Taps reach the new buttons (MSG-007) with the phone and tablet layout on, after DOCK-001 found a photo's
- * enlarged tap area lying over a whole window: leaving a voice or video message, and the players in the chat. Real taps, on
- * preview data (made-up people).
+ * Taps reach the new buttons (MSG-007, MSG-005) with the phone and tablet layout on, after DOCK-001 found a photo's
+ * enlarged tap area lying over a whole window: leaving a voice or video message, the players in the chat, and a shared
+ * screen's buttons in a call. Real taps, on preview data (made-up people).
  */
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { fakeCallVideo } from './fakeCallVideo';
 
-const ON = { mobile_layout_v2: true, messages: true, docked_desktop_chat: true, messenger_chat_heads: true, messenger_group_calls: true, messenger_call_messages: true, online_dots: true };
+const ON = { mobile_layout_v2: true, messages: true, docked_desktop_chat: true, messenger_chat_heads: true, messenger_group_calls: true, messenger_call_messages: true, messenger_screen_share: true, realtime_video: true, live: true, online_dots: true };
 const SIZES = [
   { name: 'phone', width: 390, height: 844 },
   { name: 'upright tablet', width: 820, height: 1180 },
   { name: 'sideways tablet', width: 1180, height: 820 },
 ];
 const CALLS = 'ifc-demo-messenger-v1';
+const THEO = { id: 'm-theo', name: 'Theo Marsh', photo: 'person-ethan-brooks' };
 
 /** Every control in it that can be pressed is the topmost thing at its own middle; names the ones that aren't. */
 async function allReachable(within: Locator) {
@@ -88,6 +90,24 @@ for (const size of SIZES) {
       await expect.poll(() => chat.locator('audio').first().evaluate((a: HTMLAudioElement) => a.currentTime)).toBeGreaterThan(0.2);
       await chat.getByRole('button', { name: /^Play: Video message from You/ }).tap();
       await expect.poll(() => chat.getByLabel(/^Video message from You/).evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0.2);
+    });
+
+    test('a call while someone shares their screen: full screen, the call’s buttons, hang up', async ({ page }) => {
+      await fakeCallVideo(page, [THEO], { photo: 'person-jasmine-allen' }, 'm-theo');
+      const at = new Date().toISOString();
+      await start(page, { [CALLS]: { calls: [{ id: 'call-e2e-t', callerId: 'm-theo', calleeId: 'm-maya', kind: 'video', status: 'ringing', createdAt: at, answeredAt: null, endedAt: null }], lastActive: {} } });
+      await page.goto('/connections');
+      await page.getByRole('alertdialog', { name: /is calling/ }).getByRole('button', { name: 'Accept' }).tap();
+      const call = page.getByRole('dialog', { name: /^Call with Theo/ });
+      await expect(call.getByTestId('shared-screen')).toBeVisible();
+      await allReachable(call);
+      await call.getByRole('button', { name: 'Full screen' }).tap();
+      await expect.poll(() => page.evaluate(() => Boolean(document.fullscreenElement))).toBe(true);
+      await page.evaluate(() => document.exitFullscreen());
+      await call.getByRole('button', { name: 'Mute' }).tap();
+      await expect(call.getByRole('button', { name: 'Unmute' })).toBeVisible();
+      await call.getByRole('button', { name: 'Hang up' }).tap();
+      await expect(call).toHaveCount(0, { timeout: 8_000 });
     });
   });
 }
