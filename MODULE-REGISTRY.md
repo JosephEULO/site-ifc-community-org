@@ -75,4 +75,6 @@ Populate from code inspection; proposed entries must be labeled Proposed. Status
 
 - [2026-12-22T23:39:14+00:00 | Claude Code (cloud) | claude-code | model not recorded | LIVE-003 | Proposed] No new module or switch. live (unchanged): the camera is offered only while the active provider's keys are set on the data Worker.
 
+- [2026-12-23T00:10:15+00:00 | Claude Code (cloud) | claude-code | model not recorded | UI-002 | Proposed] No new module or switch.
+
 - [2026-12-23T00:08:59+00:00 | Claude Code (cloud) | claude-code | model not recorded | MSG-003 | Proposed] New switch messenger_group_calls (Group calls), off to start, seeded off by 0098_messenger_group_calls.sql, in both Super Admin areas; a missing row reads off. Needs messenger_chat_heads and realtime_video. With it off, one-to-one calls work as before.
