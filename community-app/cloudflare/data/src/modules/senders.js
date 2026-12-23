@@ -75,7 +75,8 @@ import { runListingArchive } from './listings.js';
 import { runChapterRoles } from './chapterRoles.js';
 import { runChapterMeetups } from './chapterMeetups.js';
 import { moduleAccessFor } from './projects.js';
-import { brandedEmail, emailTemplateV2On, emailSignature, layoutWords, emailButton, DEFAULT_SIGNATURE, ORG_NAME, nonprofitLine } from '../emailLayout.js';
+import { brandedEmail, emailTemplateV2On, emailSignature, layoutWords, emailButton, DEFAULT_SIGNATURE } from '../emailLayout.js';
+import { signatureAreaBlock, signatureAreaOptions } from '../emailSignatureArea.js';
 import { sendTransactionalEmail, fallbackReady, senderOrder, primaryOf, providerReady, brevoKey, senderOf, updatesSenderOf, ACCOUNT_SENDER_NAME, storedMessageId, RESEND_ID_PREFIX, CLOUDFLARE_ID_PREFIX } from '../email.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
@@ -981,7 +982,7 @@ function renderEmailV2(template, data, opts) {
   // A guide signs as itself; everything else carries the founder's sign-off (a setting: email_settings).
   const sign = isGuide(template) || isMemberAction(template) ? { signOff } : { signature: template === 'weekly_digest' ? { ...signature, thanks: L.thanks } : signature };
   const email = brandedEmail({ lang: emailLang(data.lang), siteUrl: site, subject, heading, kicker, preheader: template === 'weekly_digest' ? L.belong : body[1]?.text ?? '',
-    blocks, ...sign, footer: { note, unsubscribeUrl, settingsUrl } });
+    blocks, ...sign, footer: { note, unsubscribeUrl, settingsUrl }, area: opts.area });
   return { ...email, ...(isGuide(template) && data.unsubscribeUrl ? { listUnsubscribe: data.unsubscribeUrl } : isGuide(template) ? { listUnsubscribe: unsubscribeUrl } : {}) };
 }
 /** One email, as plain text and simple HTML, in the recipient's language (data.lang; English when unknown). */
@@ -993,8 +994,11 @@ function renderEmail(template, data, opts) {
   const tag = data.guideAiTag !== false;
   const signOff = isMemberAction(template) ? w.memberAction.signOff : isGuide(template) ? `${guideName}${tag ? w.guide.aiTag : ''}\n${w.guide.signOffLine}` : template === 'weekly_digest' ? w.teamSignOff : template === 'member_invite' ? w.membershipSignOff : isOperations(template) ? w.teamSignOff : isMembership(template) ? w.membershipSignOff : w.signOff;
   const unsubscribe = isGuide(template) ? (data.unsubscribeUrl ?? `${trimSlash(opts.siteUrl)}/settings#community-guide`) : null;
-  const footer = isGuide(template) ? `${tag ? w.guideFooter : w.guideFooterNoTag} ${w.unsubscribeInOneClick(unsubscribe)}` : template === 'weekly_digest' ? w.digestFooter : template === 'member_invite' ? w.inviteFooter : isOperations(template) ? w.teamFooter : isMembership(template) ? w.membershipFooter : w.footer;
-  const text = [...body.map((p) => p.text), signOff, `--\n${footer}`].join('\n\n');
+  const note = isGuide(template) ? (tag ? w.guideFooter : w.guideFooterNoTag) : template === 'weekly_digest' ? w.digestFooter : template === 'member_invite' ? w.inviteFooter : isOperations(template) ? w.teamFooter : isMembership(template) ? w.membershipFooter : w.footer;
+  // The sign-up email's signature area ends this email too (EM-SIG-001); the guide's unsubscribe link moves into its footer.
+  const area = signatureAreaBlock({ ...(opts.area ?? {}), lang: emailLang(data.lang), reason: note,
+    links: unsubscribe ? [{ href: unsubscribe, label: w.unsubscribeInOneClick('').replace(/[\s:]+$/, '') }] : [] });
+  const text = [...body.map((p) => p.text), signOff, area.text].join('\n\n');
   const linkify = (s) => escapeHtml(s).replace(/https?:\/\/[^\s<]+/g, (url) => `<a href="${url}">${url}</a>`);
   const html = [
     '<div style="font-family:Georgia,serif;font-size:16px;line-height:1.5;color:#1a1a1a;max-width:560px">',
@@ -1002,8 +1006,8 @@ function renderEmail(template, data, opts) {
       ? `<blockquote style="margin:0 0 16px;padding-left:12px;border-left:3px solid #c8963e">${linkify(p.text).replace(/\n/g, '<br>')}</blockquote>`
       : `<p style="margin:0 0 16px">${linkify(p.text)}</p>`),
     `<p style="margin:0 0 16px">${escapeHtml(signOff).replace(/\n/g, '<br>')}</p>`,
-    `<p style="margin:24px 0 0;font-size:12px;color:#666">${linkify(footer)}</p>`,
     '</div>',
+    area.html,
   ].join('\n');
   return { subject, text, html, ...(unsubscribe ? { listUnsubscribe: unsubscribe } : {}) };
 }
@@ -1145,7 +1149,7 @@ function renderNewsletter(input) {
       isTest: input.isTest, testNote: t.testCopy,
       blocks: [...intro, ...newsletterParagraphs(input.body).map((p) => ({ p })),
         { cards: { heading: t.posts, items: cards.filter((c) => c.kind === 'post') } }, { cards: { heading: t.events, items: cards.filter((c) => c.kind === 'event') } }],
-      signature: input.signature ?? DEFAULT_SIGNATURE,
+      signature: input.signature ?? DEFAULT_SIGNATURE, area: input.area,
       footer: { note: visitor ? t.visitorFooter : t.memberFooter, unsubscribeUrl: input.unsubscribeUrl, settingsUrl: visitor ? `${site}/newsletter` : `${site}/settings#notifications` } });
     return email;
   }
@@ -1157,6 +1161,8 @@ function renderNewsletter(input) {
   const posts = cards.filter((c) => c.kind === 'post');
   const events = cards.filter((c) => c.kind === 'event');
   const unsubscribe = escapeAll(input.unsubscribeUrl);
+  const area = signatureAreaBlock({ ...(input.area ?? {}), lang: /^[a-z]{2,3}$/.test(input.lang ?? '') ? input.lang : 'en', reason: visitor ? t.visitorFooter : t.memberFooter,
+    links: [...(visitor ? [] : [{ href: `${site}/settings#notifications`, label: layoutWords(input.lang).howOften }]), { href: input.unsubscribeUrl, label: t.unsubscribe }] });
   const subject = (input.isTest ? '[Test] ' : '') + input.subject.replace(/[\r\n]+/g, ' ').trim();
   const heading = escapeAll(subject.replace(/^\[Test\] /, ''));
   const html = [
@@ -1178,18 +1184,16 @@ function renderNewsletter(input) {
     '</td></tr>',
     cardSection(posts, t.posts, site, locale, t),
     cardSection(events, t.events, site, locale, t),
-    `<tr><td class="px" style="padding:16px 32px 28px"><p style="margin:0;padding-top:16px;border-top:1px solid ${LINE};font-family:${SANS};font-size:12px;line-height:1.5;color:${MUTED}">`,
-    visitor
-      ? `${escapeAll(t.visitorFooter)} <a href="${unsubscribe}" style="color:${MUTED}">${escapeAll(t.unsubscribe)}</a> ${escapeAll(t.inOneClick)}</p>`
-      : `${escapeAll(t.memberFooter)} <a href="${unsubscribe}" style="color:${MUTED}">${escapeAll(t.unsubscribe)}</a> ${escapeAll(t.settingsTail)}</p>`,
-    '</td></tr></table></td></tr></table></body></html>',
+    // The sign-up email's signature area (EM-SIG-001), with this email's unsubscribe link in its footer, as before.
+    '<tr><td style="padding:0 0 8px"></td></tr></table>',
+    area.html,
+    '</td></tr></table></body></html>',
   ].join('');
   const cardBlock = (list, heading) => (list.length ? `\n\n${heading}\n${list.map((c) => cardText(c, site, locale, t)).join('\n\n')}` : '');
   const text = [input.isTest ? `${t.testCopy}\n` : '',
     intro ? `${t.memberIntro} ${t.textUnsubscribe} ${input.unsubscribeUrl}\n\n` : '',
-    paras.join('\n\n'), cardBlock(posts, t.posts), cardBlock(events, t.events), '\n\n--\n',
-    visitor ? `${t.visitorFooter} ${t.textUnsubscribe}\n` : `${t.memberFooter} ${t.textSettings}\n`,
-    `${t.textUnsubscribeLabel} ${input.unsubscribeUrl}`].join('');
+    paras.join('\n\n'), cardBlock(posts, t.posts), cardBlock(events, t.events), '\n\n',
+    area.text].join('');
   return { subject, html, text };
 }
 /**
@@ -1366,7 +1370,7 @@ export async function runEmailOutbox(env) {
       results.push({ id: row.id, outcome: 'cancelled', error: why });
       continue;
     }
-    const email = renderEmail(row.template, data, { siteUrl: site, v2, signature });
+    const email = renderEmail(row.template, data, { siteUrl: site, v2, signature, area: signatureAreaOptions(env) });
     // Brevo first, then the fallbacks in EMAIL_FALLBACK (src/email.js). The provider is kept in
     // provider_message_id: Resend's ids start with "resend:", Cloudflare's with "cloudflare:".
     const r = await sendTransactionalEmail(env, { kind: row.template, stream: streamOf(row.template), to: { email: to }, subject: email.subject, html: email.html, text: email.text,
@@ -1404,7 +1408,7 @@ export async function sendMemberActionEmailNow(env, template, profileId, data = 
   const v2 = await emailTemplateV2On(env);
   const firstName = String(p.display_name ?? '').trim().split(/\s+/)[0] || 'there';
   const full = await withMemberLanguage(env, profileId, { firstName, ...data });
-  const email = renderEmail(template, full, { siteUrl: site, v2, signature: v2 ? await emailSignature(env) : null });
+  const email = renderEmail(template, full, { siteUrl: site, v2, signature: v2 ? await emailSignature(env) : null, area: signatureAreaOptions(env) });
   return sendTransactionalEmail(env, { kind: template, stream: streamOf(template), to: { email: p.email }, subject: email.subject, html: email.html, text: email.text, tags: [template] });
 }
 
@@ -1621,7 +1625,7 @@ export async function runNewsletter(env, { unsubscribeEndpoint } = {}) {
     if (!email) { await markNewsletterDelivery(env, row.id, 'failed', { error: 'No email address on the account' }); failed++; continue; }
     const unsubscribeUrl = `${site}/newsletter/unsubscribe?token=${encodeURIComponent(row.unsubscribeToken)}`;
     const words = newsletterWords(row.kind === 'visitor' ? langOf.get(`v:${email.toLowerCase()}`) : langOf.get(`m:${row.profileId}`));
-    const message = renderNewsletter({ v2, signature, subject: row.subject, body: row.body, name: row.name, unsubscribeUrl, isTest: row.isTest, kind: row.kind === 'visitor' ? 'visitor' : 'member',
+    const message = renderNewsletter({ v2, signature, area: signatureAreaOptions(env), subject: row.subject, body: row.body, name: row.name, unsubscribeUrl, isTest: row.isTest, kind: row.kind === 'visitor' ? 'visitor' : 'member',
       intro: Boolean(row.intro), cards: cardsOf[row.issueId] ?? [], siteUrl: site, text: words.text, locale: words.locale, lang: words.lang });
     const oneClickUrl = oneClick ? `${oneClick}?token=${encodeURIComponent(row.unsubscribeToken)}` : null;
     const r = await brevoSendUpdate(env, cfg, { email, name: row.kind === 'visitor' ? null : row.name }, message,
@@ -1904,6 +1908,7 @@ export function inviteLink(appOrigin, token) {
  * _shared/onboardingInvite.ts renderInviteEmail. Changed on Cloudflare: the small print said "you choose your own
  * password or sign in with Google"; there are no passwords, so it says they sign in with a code we email them or with Google.
  */
+const INVITE_REASON = 'You’re getting this because you signed up on the Indie Film Collective’s site.';
 export function renderInviteEmail(firstName, link, opts = {}) {
   const name = left(String(firstName ?? '').trim(), 60);
   // email_send_controls' wording editor (EMAILSEND-002): the latest APPROVED words, placeholders filled, when there are any
@@ -1918,8 +1923,9 @@ export function renderInviteEmail(firstName, link, opts = {}) {
   if (opts.v2) {
     return brandedEmail({ lang: 'en', siteUrl: opts.siteUrl, subject, heading: wd ? wd.blocks.heading : 'Your spot is *ready*', preheader: body,
       blocks: [{ p: hi }, { p: body }, { button: { href: link, label: wd ? wd.blocks.button : 'Come join us' } }, { small }],
-      signature: opts.signature ?? DEFAULT_SIGNATURE, footer: { note: 'You’re getting this because you signed up on the Indie Film Collective’s site.', settingsUrl: `${trimSlash(opts.siteUrl ?? '')}/settings` } });
+      signature: opts.signature ?? DEFAULT_SIGNATURE, area: opts.area, footer: { note: INVITE_REASON, settingsUrl: `${trimSlash(opts.siteUrl ?? '')}/settings` } });
   }
+  const area = signatureAreaBlock({ ...(opts.area ?? {}), lang: 'en', reason: INVITE_REASON });
   const url = escapeAll(link);
   const lines = (t) => escapeAll(t).replace(/\n/g, '<br>');
   const html = [
@@ -1929,10 +1935,12 @@ export function renderInviteEmail(firstName, link, opts = {}) {
     `<p style="font-size:16px;line-height:1.6;margin:0 0 20px">${lines(body)}</p>`,
     `<p style="margin:0 0 24px"><a href="${url}" style="display:inline-block;background:#1d1b18;color:#ffffff;font-family:Arial,sans-serif;font-size:15px;text-decoration:none;padding:12px 20px;border-radius:6px">${escapeAll(wd ? wd.blocks.button : 'Join the Collective')}</a></p>`,
     `<p style="font-family:Arial,sans-serif;font-size:12px;line-height:1.5;color:#6b665c">${lines(small)}</p>`,
-    `<p style="font-family:Arial,sans-serif;font-size:12px;line-height:1.5;color:#6b665c;margin:16px 0 0">${escapeAll(ORG_NAME)}<br>${escapeAll(nonprofitLine('en'))}</p>`,
-    '</div></body></html>',
+    '</div>',
+    // The sign-up email's signature area (EM-SIG-001): its footer carries the company, the nonprofit line and the address.
+    area.html,
+    '</body></html>',
   ].join('');
-  const text = `${hi}\n\n${body}\n\nJoin here: ${link}\n\n${small}\n\n--\n${ORG_NAME}\n${nonprofitLine('en')}`;
+  const text = `${hi}\n\n${body}\n\nJoin here: ${link}\n\n${small}\n\n${area.text}`;
   return { subject, html, text };
 }
 
@@ -2062,7 +2070,7 @@ async function sendInvite(env, actor, signupId, fresh, { audit, detail, s, brevo
   const cfg = brevoConfig(env);
   if (!cfg && !fallbackReady(env)) return { status: 503, body: { error: 'Brevo isn’t connected yet (its keys go in the data service’s settings in the Cloudflare dashboard). Copy the invite link and send it yourself for now.' } };
   // An invite the person asked for: transactional, so a fallback may take it when Brevo can't (src/email.js).
-  const invite = renderInviteEmail(String(l.firstName ?? ''), url, { v2: s.v2, siteUrl: siteUrl(env), signature: s.signature, wording: s.wording });
+  const invite = renderInviteEmail(String(l.firstName ?? ''), url, { v2: s.v2, siteUrl: siteUrl(env), signature: s.signature, wording: s.wording, area: signatureAreaOptions(env) });
   const sent = await sendTransactionalEmail(env, { kind: 'onboarding-invite', to: { email: l.email, name: String(l.firstName ?? '') || null },
     // email_tracking: the invite is email 1 of the onboarding series; its tag lets Brevo's webhook say what happened to it.
     subject: invite.subject, html: invite.html, text: invite.text, tags: ['newsletter-confirm', ...(s.tracking ? ['series-1'] : [])] }, { skipBrevo: !cfg || brevoFull });

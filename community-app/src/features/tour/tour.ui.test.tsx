@@ -112,6 +112,42 @@ describe('Guided tour', () => {
   });
 });
 
+describe('Take the tour, in the profile menu (TOUR-002)', () => {
+  it('is there after the tour was skipped and turned off in Settings, and starts at the first stop', { timeout: 30000 }, async () => {
+    adminStore.replaceModules({ guided_tour: true });
+    await saveTourState(maya(), { step: 3, skipped: true, showTour: false });
+    const user = userEvent.setup();
+    renderAt('/members', 'member');
+    await user.click(await screen.findByRole('button', { name: /Account menu/ }, W));
+    await user.click(await screen.findByRole('menuitem', { name: 'Take the tour' }, W));
+    const dialog = await screen.findByRole('dialog', { name: 'Welcome to the Collective' }, W);
+    await waitFor(() => expect(within(dialog).getByRole('heading', { name: 'Welcome to the Collective' })).toHaveFocus());
+    await user.click(within(dialog).getByRole('button', { name: 'Skip the tour' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await user.click(screen.getByRole('button', { name: /Account menu/ }));
+    expect(await screen.findByRole('menuitem', { name: 'Take the tour' }, W)).toBeInTheDocument();
+  });
+
+  it('from a page the tour never shows on, it goes Home first', { timeout: 30000 }, async () => {
+    adminStore.replaceModules({ guided_tour: true });
+    await saveTourState(maya(), { finished: true });
+    const user = userEvent.setup();
+    const router = renderAt('/terms', 'member');
+    await user.click(await screen.findByRole('button', { name: /Account menu/ }, W));
+    await user.click(await screen.findByRole('menuitem', { name: 'Take the tour' }, W));
+    expect(await screen.findByRole('dialog', { name: 'Welcome to the Collective' }, W)).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/');
+  });
+
+  it('is not there while the guided tour is switched off', { timeout: 20000 }, async () => {
+    const user = userEvent.setup();
+    renderAt('/members', 'member');
+    await user.click(await screen.findByRole('button', { name: /Account menu/ }, W));
+    expect(await screen.findByRole('menuitem', { name: 'Help & Support' }, W)).toBeInTheDocument();
+    expect(screen.queryByRole('menuitem', { name: 'Take the tour' })).not.toBeInTheDocument();
+  });
+});
+
 describe('Link descriptions', () => {
   it('off: menu links have no description', { timeout: 20000 }, async () => {
     renderAt('/help', 'member');
