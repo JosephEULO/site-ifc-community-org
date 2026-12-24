@@ -190,3 +190,9 @@ Example (illustrative): [timestamp] | [agent] | P2-004 | In Progress | filter im
 - [2026-12-23T04:51:23+00:00 | Claude Code (cloud) | claude-code | model not recorded | SPARK-001 | Completed, awaiting owner] StudioProfile.tsx, ProfilePage.tsx, StudioHome.tsx, module description in four languages.
 
 - [2026-12-23T04:56:14+00:00 | Claude Code (cloud) | claude-code | model not recorded | SPARK-001 | Addendum] Owner: "On mobile and tablet the spark score needs to be adjust portionally to the screens". The ring is a share of the card and everything in the countdown a share of the ring; side by side on tablets; the one-line version at the top of Home now covers upright tablets too.
+
+- [2026-12-23T04:13:03+00:00 | Claude Code (cloud) | claude-code | model not recorded | MENU-001 | Completed, awaiting owner] UserMenu.tsx, studio.json (unused words removed in en/es/fr/pt), userMenu.ui.test.tsx.
+
+- [2026-12-23T04:16:08+00:00 | Claude Code (cloud) | claude-code | model not recorded | MENU-001 | Updated, awaiting owner] Owner: Member card moves above the profile line; My Profile folds open in place to View My Profile, Edit Profile, Professional roles, Skills, Links and Portfolio (jumps to those sections). ProfileEditorPage headings get scroll-mt-32 so a jump lands below the top bar.
+
+- [2026-12-23T04:25:55+00:00 | Claude Code (cloud) | claude-code | model not recorded | MENU-001 | Updated] Owner rule: View as is in the profile menu for the Super Admin only. The live app already did this; the preview list of test accounts now follows it, with a test across member, applicant, lab and moderator accounts.
