@@ -139,3 +139,10 @@ test('EM-SIG-002: With Kindness, then a blank line; the photo beside the signatu
   assert.doesNotMatch(s, /#e6e6e6/, 'the white line is gone');
   for (const [lang, words] of [['es', 'Con amabilidad,'], ['fr', 'Avec bienveillance,'], ['pt', 'Com gentileza,']]) assert.ok(signatureArea({ lang, reason: 'x' }).signatureHtml.includes(`>${words}</td>`), lang);
 });
+
+test('XMAS-002: the invitation writes the name in lowercase: its footer line and the gift logo (owner, Dec 23, 2026)', () => {
+  const e = renderInviteEmail('Gia', `${SITE}/join?invite=x`, { v2: true, siteUrl: SITE, at: '2026-12-25T14:00:00Z' });
+  assert.ok(e.html.includes('you signed up on the indie film collective’s site.'));
+  assert.ok(e.text.includes('you signed up on the indie film collective’s site.'));
+  assert.ok(e.html.includes('alt="The indie film collective logo tied with a red bow'));
+});
