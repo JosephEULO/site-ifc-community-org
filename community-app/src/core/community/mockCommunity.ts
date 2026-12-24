@@ -19,7 +19,8 @@ import { adminStore, spaceStore } from '../api/adminStore';
 import { buildViewer } from '../api/mockApi';
 import { canDiscoverSpace, canModerate, canModerateInSpace, canParticipateInSpace, canReadPost, isSignedIn, isSuperAdmin } from '../permissions';
 import { tierFor, tierRank } from '../membership/tiers';
-import { accessFor } from '../membership/moduleAccess';
+import { memberAccess } from '../membership/memberAccess';
+import { withLevelNames } from '../membership/levelWords';
 import { getRole } from '../taxonomy';
 import { settingsFor, useSettingsStore } from '../settings/settingsStore';
 import type { WriteResult } from '../profile/schema';
@@ -281,11 +282,11 @@ const sideOf = (m: Member): TalentSide[] => {
 export function talentAccess(claimed: Viewer): TalentAccess {
   const viewer = trusted(claimed);
   const id = viewer.member?.id ?? null;
-  const full = accessFor(adminStore.moduleAccess('talent'), id, isSuperAdmin(viewer)) === 'full';
+  const full = memberAccess(adminStore.moduleAccess('talent'), id, isSuperAdmin(viewer)) === 'full';
   const tier = id ? tierFor(id).id : 'community';
   return {
     canList: Boolean(id) && full,
-    canSearch: Boolean(id) && (isSuperAdmin(viewer) || canModerate(viewer) || (accessFor(adminStore.moduleAccess('talent'), id, false) !== 'locked' && tierRank(tier) >= tierRank('filmmaker'))),
+    canSearch: Boolean(id) && (isSuperAdmin(viewer) || canModerate(viewer) || (memberAccess(adminStore.moduleAccess('talent'), id, false) !== 'locked' && tierRank(tier) >= tierRank('filmmaker'))),
     listTier: 'talent', searchTier: 'filmmaker',
   };
 }
@@ -312,7 +313,7 @@ const tidy = (items: string[], max: number) => [...new Set(items.map((s) => s.tr
 export function saveMyListing(claimed: Viewer, listing: TalentListing): Promise<WriteResult<TalentListing>> {
   const viewer = trusted(claimed);
   if (!viewer.member) return fail('Sign in first.');
-  if (!talentAccess(viewer).canList && !state.listings[viewer.member.id]) return fail('An Actors & Crew listing needs Collective+ Talent or above.');
+  if (!talentAccess(viewer).canList && !state.listings[viewer.member.id]) return fail(withLevelNames('An Actors & Crew listing needs Collective+ Talent or above.'));
   const errors = listingProblems(listing);
   if (errors.length) return fail(...errors);
   const clean: TalentListing = { ...listing, skills: tidy(listing.skills, 40), gear: tidy(listing.gear, 60), updatedAt: now() };
@@ -358,7 +359,7 @@ export function findTalent(claimed: Viewer, side: TalentSide, filters: TalentFil
 
 export function contactListing(claimed: Viewer, memberId: string, input: ContactInput): Promise<WriteResult<true>> {
   const viewer = trusted(claimed);
-  if (!talentAccess(viewer).canSearch) return fail('Contacting Actors & Crew needs Collective+ Creator or above.');
+  if (!talentAccess(viewer).canSearch) return fail(withLevelNames('Contacting Actors & Crew needs Collective+ Creator or above.'));
   const me = viewer.member!.id;
   if (memberId === me) return fail('That’s your own listing.');
   if (!state.listings[memberId]?.listed) return fail('This listing isn’t available.');

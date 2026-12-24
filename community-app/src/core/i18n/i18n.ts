@@ -9,6 +9,7 @@
 import i18next, { type Resource, type ResourceLanguage } from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { DEFAULT_LANGUAGE, isLanguage, languageMeta } from './languages';
+import { withLevelNames } from '../membership/levelWords';
 
 type Bundle = Record<string, unknown>;
 
@@ -71,6 +72,23 @@ void i18next.use(initReactI18next).init({
   initAsync: false,
   react: { useSuspense: false, bindI18n: 'languageChanged loaded' },
 });
+
+/**
+ * A level's name edited by the Super Admin (MOD-001) shows inside sentences too: the built-in Collective+ names are swapped as
+ * a sentence is read from its file, before anything is filled into it, so a name filled in is never changed. The names
+ * themselves (core: Tiers) stay as they are here; tiers.ts tierName decides those. With nothing edited every sentence is as is.
+ */
+type Words = { getResource: (lng: string, ns: string, key: string | string[], options?: object) => unknown };
+const words = i18next.services.resourceStore as unknown as Words;
+const readWords = words.getResource.bind(words);
+words.getResource = (lng, ns, key, options) => {
+  const value = readWords(lng, ns, key, options);
+  return typeof value === 'string' && !(ns === 'core' && String(key).startsWith('Tiers.')) ? withLevelNames(value) : value;
+};
+/** Shows every screen's words again after a level's name changed. */
+export function wordsChanged(): void {
+  i18next.emit('loaded', {});
+}
 
 /** Loads a language's files (once). Unknown codes and failed loads leave English in place. */
 export async function loadLanguage(code: string): Promise<boolean> {

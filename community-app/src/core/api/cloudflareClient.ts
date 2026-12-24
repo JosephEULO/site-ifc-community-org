@@ -5,6 +5,7 @@
  * (#ifc_handoff=...), swapped here for a session and then wiped from the address bar.
  */
 import { viewAsLevelForCall } from '../viewAs';
+import { withLevelNames } from '../membership/levelWords';
 import { noteMaintenanceRefusal } from './maintenance';
 import { noteSessionExpired } from './sessionExpiry';
 
@@ -96,7 +97,7 @@ export async function call<T>(path: string, init: { method?: string; body?: unkn
   if (res.status === 401 && token) noteSessionExpired(error);
   // The maintenance write-pause: the bar at the top says the Collective is read-only for now.
   noteMaintenanceRefusal(error);
-  const errors = Array.isArray(body?.errors) ? body.errors.map(String) : [plainError(error)];
+  const errors = Array.isArray(body?.errors) ? body.errors.map((e: unknown) => withLevelNames(String(e))) : [plainError(error)];
   return { ok: false, error: { status: res.status, error, errors, ...(typeof body?.reason === 'string' ? { reason: body.reason } : {}),
     ...(typeof body?.field === 'string' ? { field: body.field } : {}), ...(typeof body?.code === 'string' ? { code: body.code } : {}) } };
 }

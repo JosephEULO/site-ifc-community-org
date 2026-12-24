@@ -663,6 +663,10 @@
       "label": "Ver como um nível de membro",
       "description": "Adiciona “Ver como” ao menu sob a sua foto, só para Super Admins: escolha Comunidade, Collective+ Emerging, Collective+ Talent, Collective+ Creator ou Studio (e Collective+ Talent & Creator com os níveis Collective+ ligados) e o site aparece exatamente como um membro desse nível o vê, sem links nem botões de administração. Uma barra dourada no topo de cada página mostra qual nível você está vendo, com um botão Sair. É só para olhar: qualquer alteração é recusada até você sair. Continua ao mudar de página e ao recarregar até você sair ou encerrar a sessão. Começa desativado."
     },
+    "member_levels_editor": {
+      "label": "Editor de níveis de membros",
+      "description": "Faz o cartão Níveis de membro, no topo de Admin, Módulos, abrir e fechar, e permite que um Super Admin edite cada nível: quais módulos ele abre, o nome exibido, a lista do que abre e o preço mensal. Uma mudança de preço vale só para novas inscrições; quem já paga mantém o seu preço. Cada edição fica no registro de auditoria. Começa desligado; enquanto estiver desligado, o cartão, os nomes e os preços são os originais, e os ajustes dos módulos ficam como foram salvos."
+    },
     "signin_passkeys": {
       "label": "Chaves de acesso",
       "description": "Os membros adicionam uma chave de acesso em Configurações, Login (Face ID, digital ou o bloqueio do aparelho) e depois entram com um toque, sem código. Vários aparelhos cada um, com nome e removíveis. O código por email continua sempre como forma de voltar. Começa desligado."
@@ -2716,6 +2720,55 @@
     "talentCreatorOff": "Oferecido enquanto Níveis Collective+ está ligado.",
     "studioSoon": "Ainda não está disponível para os membros: ninguém pode escolhê-lo nem pagar por ele. Quem já tem continua com ele.",
     "howToChange": "Para mudar quem pode usar um módulo, abra-o abaixo e escolha o nível em “Quem pode usar”."
+  },
+  "LevelsEditor": {
+    "summary": "{{levels}} níveis. {{count}} de {{total}} módulos abertos para todos.",
+    "intro": "A adesão Comunidade é gratuita. Abra um nível para ver o que ele dá ou para editar. As caixas de módulos aqui e os quadros “Quem pode usar” abaixo são o mesmo ajuste, então sempre combinam.",
+    "alwaysOpen": "Entrar, o próprio perfil e as configurações, e denunciar e bloquear estão sempre abertos para todos. Eles não estão nestas listas, então nenhum nível pode perder isso.",
+    "opens_one": "Abre {{count}} módulo",
+    "opens_other": "Abre {{count}} módulos",
+    "adminsOnly": "Só para admins por enquanto: {{list}}.",
+    "edit": "Editar",
+    "editLevel": "Editar {{name}}",
+    "formLabel": "Editando {{name}}",
+    "name": "Nome exibido",
+    "nameHint": "Deixe vazio para usar o nome original, {{name}}.",
+    "unlocksField": "Lista do que abre, uma linha por item",
+    "unlocksHint": "Deixe vazia para usar a lista original.",
+    "unlocksHintNone": "Deixe vazia para não ter lista própria.",
+    "languages": "As suas palavras aparecem como você digita em todos os idiomas. As originais são traduzidas.",
+    "price": "Preço mensal para novas inscrições, em dólares americanos",
+    "priceHint": "Agora {{price}}. Quem já paga mantém o preço de quando entrou.",
+    "free": "Comunidade é sempre grátis, então não tem preço para editar.",
+    "priceUnknown": "Não dá para ler o preço agora, então ele não pode ser editado.",
+    "modules": "Módulos que este nível abre",
+    "modulesHint": "Marcar um módulo aqui muda só este nível. Algumas ações dentro de um módulo, como publicar uma vaga, têm o seu próprio nível.",
+    "canLook": "os outros podem olhar",
+    "off": "desligado",
+    "adminsTag": "só admins agora",
+    "lastLevel": "Nenhum outro nível abre este módulo. Para fechar para todos, desligue o módulo abaixo.",
+    "lastLive": "Nenhum outro nível abre o Live. Sem esta marca, fica só para admins.",
+    "both": "{{both}} reúne {{talent}} e {{creator}}, e abre o que qualquer um dos dois abrir. Para mudar os módulos, edite um desses dois.",
+    "bothOff": "Com Níveis Collective+ desligado, {{both}} não é oferecido e não tem módulos próprios.",
+    "alsoTitle": "Isto também muda {{both}}",
+    "also": "{{both}} reúne {{talent}} e {{creator}}, então estes módulos também mudam para esse nível: {{list}}.",
+    "alsoAgree": "Sim, mudar também {{both}}",
+    "needAgree": "Marque a caixa para mudar também {{both}}, ou desfaça esses módulos.",
+    "saved": "Salvo.",
+    "partly": "Uma parte das mudanças foi salva. O resto continua no formulário.",
+    "confirmTitle": "Mudar o preço de {{name}}?",
+    "confirm": "De {{old}} para {{next}} por mês, só para novas inscrições. Quem já paga mantém o preço de quando entrou, também na renovação.",
+    "confirmStripe": "As inscrições pagas abrem de novo com o novo preço quando o preço correspondente do Stripe for salvo em Admin, Cobrança.",
+    "confirmYes": "Mudar o preço",
+    "back": "Voltar",
+    "refused": {
+      "nameLong": "O nome pode ter até 40 caracteres.",
+      "nameTaken": "Outro nível já tem esse nome.",
+      "listLong": "A lista pode ter até 8 linhas.",
+      "lineLong": "Cada linha da lista pode ter até 80 caracteres.",
+      "price": "Digite um preço mensal de US$ 0,50 a US$ 500,00, como 12,99.",
+      "priceMoved": "O preço mudou enquanto você editava. Confira e tente de novo."
+    }
   },
   "CardEdit": {
     "edit": "Editar",

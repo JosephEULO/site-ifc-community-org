@@ -10,37 +10,12 @@ import { useViewer } from '../auth/useViewer';
 import { adminStore } from '../api/adminStore';
 import { isSuperAdmin } from '../permissions';
 import { viewAsTierFor } from '../viewAs';
+import { memberAccess } from './memberAccess';
 import { extrasFor, tierFor } from './tiers';
-import type { LevelId, LevelRule } from '../modules/kitTypes';
+import { levelAccess, type LevelAccess } from './levelRules';
+import type { LevelRule } from '../modules/kitTypes';
 
-export type LevelAccess = 'full' | 'view' | 'locked';
-
-const LADDER: readonly LevelId[] = ['community', 'storyteller', 'talent', 'filmmaker', 'studio'];
-const rank = (t: LevelId) => LADDER.indexOf(t);
-
-/** Separate options: whether any level held gives what `needed` asks for. */
-function heldMeets(held: readonly LevelId[], needed: LevelId): boolean {
-  if (needed === 'community' || held.includes('studio')) return true;
-  if (needed === 'storyteller') return held.some((t) => rank(t) > 0);
-  if (needed === 'talent' || needed === 'filmmaker') return held.includes(needed);
-  return false;
-}
-
-/**
- * Whether the levels a member holds pass a rule. `held` is their main level first, then any Collective+ extras; with
- * collective_plus off only the main level counts, on the ladder.
- */
-export function levelAllows(rule: LevelRule, held: readonly LevelId[], plusOn: boolean): boolean {
-  const main = held[0] ?? 'community';
-  if (!plusOn) return rule.kind === 'min' ? rank(main) >= rank(rule.tier) : rule.tiers.includes(main);
-  const all = held.length ? held : (['community'] as const);
-  return rule.kind === 'min' ? heldMeets(all, rule.tier) : all.some((t) => rule.tiers.includes(t));
-}
-
-/** What a rule gives: full use, a look only, or nothing. */
-export function levelAccess(rule: LevelRule, held: readonly LevelId[], plusOn: boolean): LevelAccess {
-  return levelAllows(rule, held, plusOn) ? 'full' : rule.below;
-}
+export { levelAccess, levelAllows, type LevelAccess } from './levelRules';
 
 /**
  * The viewer's access under a rule. The Super Admin has full use, except while viewing the site as a level; visitors
@@ -51,6 +26,8 @@ export function levelAccess(rule: LevelRule, held: readonly LevelId[], plusOn: b
 export function useLevel(rule: LevelRule): LevelAccess {
   const { viewer } = useViewer();
   const id = viewer.member?.id ?? null;
+  // With the Member levels editor on, the levels the data service says this member holds (memberAccess.ts).
+  if (adminStore.isModuleOn('member_levels_editor')) return memberAccess(rule, id, isSuperAdmin(viewer));
   if (isSuperAdmin(viewer) && !viewAsTierFor(id)) return 'full';
   const tier = id ? tierFor(id).id : 'community';
   return levelAccess(rule, id ? [tier, ...extrasFor(id)] : [tier], adminStore.isModuleOn('collective_plus'));

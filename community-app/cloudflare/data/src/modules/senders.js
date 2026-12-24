@@ -74,6 +74,7 @@ import { runListingArchive } from './listings.js';
 import { runChapterRoles } from './chapterRoles.js';
 import { runChapterMeetups } from './chapterMeetups.js';
 import { moduleAccessFor } from './projects.js';
+import { editedLevelName } from '../levelEdits.js';
 import { brandedEmail, emailTemplateV2On, emailSignature, layoutWords, emailButton, DEFAULT_SIGNATURE } from '../emailLayout.js';
 import { signatureAreaBlock, signatureAreaOptions } from '../emailSignatureArea.js';
 import { sendTransactionalEmail, fallbackReady, senderOrder, primaryOf, providerReady, brevoKey, senderOf, updatesSenderOf, ACCOUNT_SENDER_NAME, storedMessageId, RESEND_ID_PREFIX, CLOUDFLARE_ID_PREFIX } from '../email.js';
@@ -811,7 +812,7 @@ function paragraphs(template, data, siteUrl, w) {
   const lab = `${trimSlash(siteUrl)}/lab`;
   const quote = message ? [{ text: message, quote: true }] : [];
   const billing = `${trimSlash(siteUrl)}/settings#membership`;
-  const tierName = w.tierNames[String(data.tier ?? '')] ?? w.membershipWord;
+  const tierName = data.levelName ?? w.tierNames[String(data.tier ?? '')] ?? w.membershipWord;
   const who = (s) => (s ?? '').trim() || null;
   if (isGuide(template)) {
     const words = plainMessage(data.message);
@@ -1315,6 +1316,11 @@ async function prepareEmail(env, row, data, site) {
   if (row.template === 'member_suspended' && data.sanctionId) {
     const appealUrl = await issueAppealLink(env, data.sanctionId, site);
     return appealUrl ? { ...data, appealUrl } : data;
+  }
+  // The level's name as the Super Admin words it (member_levels_editor); the built-in one while that is off or empty.
+  if (row.template === 'trial_ending') {
+    const levelName = await editedLevelName(env, String(data.tier ?? ''));
+    return levelName ? { ...data, levelName } : data;
   }
   if (row.template !== 'member_invite') return data;
   // Added by the Super Admin on Cloudflare: they sign in with a code emailed to this address. No link to make.

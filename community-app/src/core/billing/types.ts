@@ -26,6 +26,8 @@ export interface SubscriptionInfo {
   currentPeriodEnd: string | null;
   cancelAtPeriodEnd: boolean;
   graceUntil: string | null;
+  /** What it was sold at, in cents a month before any discount; missing when it isn't known. A later price change never changes it. */
+  priceCents?: number | null;
 }
 
 /** Where the member's tier comes from right now. */

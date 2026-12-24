@@ -663,6 +663,10 @@
       "label": "View as a member level",
       "description": "Adds “View as” to the menu under your photo, for Super Admins only: pick Community, Collective+ Emerging, Collective+ Talent, Collective+ Creator or Studio (and Collective+ Talent & Creator while Collective+ levels is on) and the site shows itself exactly as a member of that level sees it, with no admin links or buttons. A gold bar at the top of every page says which level you’re viewing as, with an Exit button. It’s look-only: every change is refused until you exit. It lasts across pages and reloads until you exit or sign out. Starts off."
     },
+    "member_levels_editor": {
+      "label": "Member levels editor",
+      "description": "Makes the Member levels card at the top of Admin, Modules fold open and shut, and lets a Super Admin edit each level: which modules it opens, its shown name, its Unlocks list and its monthly price. A price change is for new sign ups only; members who already pay keep their price. Every edit is in the Audit log. Off to start; while off, the card, the names and the prices are the built in ones, and module settings stay as saved."
+    },
     "signin_passkeys": {
       "label": "Passkeys",
       "description": "Members add a passkey in Settings, Sign-in (Face ID, a fingerprint or the device lock), then sign in with one tap, no code needed. Several devices each, named and removable. The emailed code always stays as the way back in. Starts off."
@@ -2716,6 +2720,55 @@
     "talentCreatorOff": "Offered while Collective+ levels is on.",
     "studioSoon": "Not available to members yet: no one can choose or pay for it. Members who already have it keep it.",
     "howToChange": "To change who can use a module, open it below and choose its level in “Who can use it”."
+  },
+  "LevelsEditor": {
+    "summary": "{{levels}} levels. {{count}} of {{total}} modules open to everyone.",
+    "intro": "Community membership is free. Open a level to see what it gives, or to edit it. The module ticks here and the “Who can use it” boxes below are the same setting, so they always agree.",
+    "alwaysOpen": "Signing in, a member’s own profile and settings, and reporting and blocking are always open to everyone. They are not on these lists, so no level can lose them.",
+    "opens_one": "Opens {{count}} module",
+    "opens_other": "Opens {{count}} modules",
+    "adminsOnly": "Admins only for now: {{list}}.",
+    "edit": "Edit",
+    "editLevel": "Edit {{name}}",
+    "formLabel": "Editing {{name}}",
+    "name": "Shown name",
+    "nameHint": "Leave it empty for the built in name, {{name}}.",
+    "unlocksField": "Unlocks list, one line each",
+    "unlocksHint": "Leave it empty for the built in list.",
+    "unlocksHintNone": "Leave it empty for no list of its own.",
+    "languages": "Your own words show as you type them in every language. The built in ones are translated.",
+    "price": "Monthly price for new sign ups, in US dollars",
+    "priceHint": "Now {{price}}. Members who already pay keep the price they joined at.",
+    "free": "Community is always free, so it has no price to edit.",
+    "priceUnknown": "The price can’t be read right now, so it can’t be edited.",
+    "modules": "Modules this level opens",
+    "modulesHint": "Ticking a module here changes it for this level only. Some actions inside a module, such as posting a job, keep a level of their own.",
+    "canLook": "others can look",
+    "off": "switched off",
+    "adminsTag": "admins only now",
+    "lastLevel": "No other level opens this one. To close it to everyone, switch the module off below.",
+    "lastLive": "No other level opens Live. Without this tick it is for admins only.",
+    "both": "{{both}} holds {{talent}} and {{creator}}, and opens what either of them opens. To change its modules, edit one of those two.",
+    "bothOff": "With Collective+ levels off, {{both}} isn’t offered and has no modules of its own.",
+    "alsoTitle": "This also changes {{both}}",
+    "also": "{{both}} holds {{talent}} and {{creator}}, so these modules change for it too: {{list}}.",
+    "alsoAgree": "Yes, change {{both}} too",
+    "needAgree": "Tick the box to change {{both}} too, or undo those modules.",
+    "saved": "Saved.",
+    "partly": "Some of the changes were saved. The rest are still in the form.",
+    "confirmTitle": "Change the price of {{name}}?",
+    "confirm": "From {{old}} to {{next}} a month, for new sign ups only. Members who already pay keep the price they joined at, also when it renews.",
+    "confirmStripe": "Paid sign up opens again at the new price once the matching Stripe price is saved in Admin, Billing.",
+    "confirmYes": "Change the price",
+    "back": "Go back",
+    "refused": {
+      "nameLong": "Keep the name to 40 characters.",
+      "nameTaken": "Another level already has that name.",
+      "listLong": "Keep the Unlocks list to 8 lines.",
+      "lineLong": "Keep each Unlocks line to 80 characters.",
+      "price": "Type a monthly price from $0.50 to $500.00, like 12.99.",
+      "priceMoved": "The price changed while you were editing. Check it and try again."
+    }
   },
   "CardEdit": {
     "edit": "Edit",
