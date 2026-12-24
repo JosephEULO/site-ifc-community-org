@@ -5,6 +5,7 @@ import { ComposerDialog } from '@/features/media/Composer';
 import { FeaturedMembers, YourSpaces } from '../home/FeaturedMembers';
 import { CommunityGlance } from '../home/CommunityGlance';
 import { FeaturedProjects } from '../home/FeaturedProjects';
+import { GettingStarted } from '../home/GettingStarted';
 import { HomeAdmin } from '../home/HomeAdmin';
 import { HomeFeed } from '../home/HomeFeed';
 import { HomeHero } from '../home/HomeHero';
@@ -51,6 +52,7 @@ export function StudioHome() {
             <ChapterCards />
             {/* On a phone or an upright tablet the side cards come after the whole feed, so the score is one line up here that taps open. */}
             {oneColumn && <MemberScoreCard compact />}
+            <GettingStarted />
           </div>
           <div className="min-w-0 lg:col-start-1 lg:row-start-2">
             <HomeFeed onCompose={compose} />

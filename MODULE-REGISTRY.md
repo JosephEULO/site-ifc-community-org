@@ -89,3 +89,4 @@ Populate from code inspection; proposed entries must be labeled Proposed. Status
 
 - [2026-12-23T04:29:33+00:00 | Claude Code (cloud) | claude-code | model not recorded | SPARK-001 | Proposed] member_score (existing): new look. No new module or switch.
 - [2026-12-23T04:13:03+00:00 | Claude Code (cloud) | claude-code | model not recorded | MENU-001 | Proposed] No new module or switch.
+- [2026-12-23T04:34:52+00:00 | Claude Code (cloud) | claude-code | model not recorded | LOOK-001 | Proposed] projects, discovery, event_cards, film_icons (existing): new look; Getting started moves to Home. No new module or switch.
