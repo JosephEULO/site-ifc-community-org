@@ -9,7 +9,7 @@ import { adminStore, type CommunityModuleId } from '../api/adminStore';
 import { canReviewReports } from '../api/mockApi';
 import { chapterModuleOn, type Chapter } from '../chapters/types';
 
-export type IconName = 'home' | 'spaces' | 'lounge' | 'lab' | 'members' | 'projects' | 'events' | 'talent' | 'messages' | 'moderation' | 'admin' | 'help' | 'support' | 'search' | 'saved' | 'discover' | 'resources' | 'casting' | 'jobs' | 'screening' | 'challenges' | 'roughcuts' | 'heart' | 'masks' | 'chair' | 'gear' | 'spark' | 'link' | 'bug';
+export type IconName = 'home' | 'spaces' | 'lounge' | 'lab' | 'members' | 'projects' | 'events' | 'talent' | 'messages' | 'moderation' | 'admin' | 'help' | 'support' | 'search' | 'saved' | 'discover' | 'resources' | 'casting' | 'jobs' | 'screening' | 'challenges' | 'roughcuts' | 'heart' | 'masks' | 'chair' | 'gear' | 'spark' | 'link' | 'bug' | 'pin';
 
 export interface FeatureModule {
   id: string;
@@ -32,6 +32,8 @@ export interface FeatureModule {
 export const featureModules: FeatureModule[] = [
   { id: 'feed', label: 'Home', path: '/', icon: 'home', enabled: true, mobileTab: true, status: 'live-demo' },
   { id: 'discover', switchId: 'discovery', label: 'Discover', path: '/discover', icon: 'discover', enabled: true, status: 'live-demo' },
+  // Near Me (owner, Dec 23, 2026): people, projects, events, gigs and opportunities near you. Starts off; members only.
+  { id: 'near-me', switchId: 'near_me', label: 'Near Me', path: '/near-me', icon: 'pin', enabled: true, status: 'live-demo', visibleTo: (v) => Boolean(v.member), previewWhenOff: isSuperAdmin },
   { id: 'spaces', label: 'Rooms', path: '/spaces', icon: 'spaces', enabled: true, mobileTab: true, status: 'live-demo' },
   // The community's open Space, pinned to the menu above Indie Film Lab (Joey, 2026-11-11).
   { id: 'lounge', label: 'Lounge', path: '/spaces/lounge', icon: 'lounge', enabled: true, status: 'live-demo' },

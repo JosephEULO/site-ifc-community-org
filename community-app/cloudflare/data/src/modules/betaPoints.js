@@ -100,7 +100,7 @@ async function movePhase({ env, actor, request, params }) {
   const at = nowIso();
   await env.DB.batch([
     env.DB.prepare('update beta_phases set starts_on = ?2, ends_on = ?3, updated_by = ?4, updated_at = ?5 where id = ?1').bind(was.id, b.starts_on, b.ends_on, actor.id, at),
-    auditStatement(env, actor.id, 'members', `Beta phase ${was.id.replace(/_/g, ' ')} moved`, { kind: 'beta_phase', target: was.id, action: 'beta_phase_move',
+    auditStatement(env, actor.id, 'members', `Pilot phase ${was.id.replace(/_/g, ' ')} moved`, { kind: 'beta_phase', target: was.id, action: 'beta_phase_move',
       before: { starts_on: was.starts_on, ends_on: was.ends_on }, after: { starts_on: b.starts_on, ends_on: b.ends_on } }),
   ]);
   return json({ id: was.id, starts_on: b.starts_on, ends_on: b.ends_on });

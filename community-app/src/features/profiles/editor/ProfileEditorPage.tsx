@@ -120,7 +120,7 @@ function Editor({ member }: { member: Member }) {
 
         <section aria-labelledby="roles-h" className="flex flex-col gap-4">
           <div>
-            <h2 id="roles-h" className="font-display text-3xl">{t('ProfileEditorPage.roles')}</h2>
+            <h2 id="roles-h" className="scroll-mt-32 font-display text-3xl">{t('ProfileEditorPage.roles')}</h2>
             <p className="mt-1 text-sm text-muted">{t('ProfileEditorPage.rolesIntro')}</p>
           </div>
           <RoleSlotPicker value={draft.roles} onChange={draft.setRoles} error={draft.rolesError} />
@@ -128,7 +128,7 @@ function Editor({ member }: { member: Member }) {
 
         <section aria-labelledby="skills-h" className="flex flex-col gap-4 scroll-mt-24">
           <div>
-            <h2 id="skills-h" className="font-display text-3xl">{t('ProfileSections.skills')}</h2>
+            <h2 id="skills-h" className="scroll-mt-32 font-display text-3xl">{t('ProfileSections.skills')}</h2>
             <p className="mt-1 text-sm text-muted">{t('ProfileEditorPage.skillsIntro')}</p>
           </div>
           <SkillsField value={skills} onChange={setSkills} roles={draft.roles} />
@@ -136,7 +136,7 @@ function Editor({ member }: { member: Member }) {
 
         <section aria-labelledby="links-h" className="flex flex-col gap-4">
           <div>
-            <h2 id="links-h" className="font-display text-3xl">{t('ProfileSections.names.links')}</h2>
+            <h2 id="links-h" className="scroll-mt-32 font-display text-3xl">{t('ProfileSections.names.links')}</h2>
             <p className="mt-1 text-sm text-muted">{t('ProfileEditorPage.linksIntro')}</p>
           </div>
           <LinksFields value={draft.links} onChange={draft.setLinks} errors={draft.linkErrors} />
@@ -144,7 +144,7 @@ function Editor({ member }: { member: Member }) {
 
         <section aria-labelledby="portfolio-h" className="flex flex-col gap-4">
           <div>
-            <h2 id="portfolio-h" className="font-display text-3xl">{t('ProfileSections.names.portfolio')}</h2>
+            <h2 id="portfolio-h" className="scroll-mt-32 font-display text-3xl">{t('ProfileSections.names.portfolio')}</h2>
             <p className="mt-1 text-sm text-muted">{t('ProfileEditorPage.portfolioIntro')}</p>
           </div>
           <ImportCredits links={draft.links} sections={sections} portfolio={draft.portfolio} onChange={draft.setPortfolio} />

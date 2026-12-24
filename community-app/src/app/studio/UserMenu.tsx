@@ -1,14 +1,14 @@
 import * as Dropdown from '@radix-ui/react-dropdown-menu';
 import { useQueryClient } from '@tanstack/react-query';
-import type { ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { signOut } from '@/core/api';
 import { BACKEND } from '@/core/api/backend';
 import { demoAccounts } from '@/core/auth/demoAccounts';
 import { joinedAccount, useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
+import { isRealSuperAdmin } from '@/core/permissions';
 import { adminInProfileMenu } from '@/core/modules/registry';
-import { rankedRoleLabels } from '@/core/taxonomy';
 import { Avatar, Icon } from '@/design-system';
 import { StudioIcon, type StudioIconName } from './messages/icons';
 import { useT } from '@/core/i18n';
@@ -33,10 +33,48 @@ function MenuLink({ to, icon, children, extra }: { to: string; icon: Glyph; chil
   );
 }
 
+/** Edit Profile's sections, by the heading each one jumps to (features/profiles/editor/ProfileEditorPage). */
+const EDIT_SECTIONS = [
+  { hash: 'roles-h', key: 'ProfileEditorPage.roles' },
+  { hash: 'skills-h', key: 'ProfileSections.skills' },
+  { hash: 'links-h', key: 'ProfileSections.names.links' },
+  { hash: 'portfolio-h', key: 'ProfileSections.names.portfolio' },
+] as const;
+
 /**
- * The Studio top bar's account button and menu (Joey's mockup, 2026-11-15): a large gold-ringed picture with the member's
- * name and ranked roles, links to their profile, editor, projects, submissions, saved items and settings, then Log Out.
- * In the preview (demo backend) a last "Demo: view as" section switches between the test accounts.
+ * My Profile, folding open to its choices (MENU-001; owner, Dec 23, 2026: "a sub menu of my profile, and when somebody
+ * clicks on it, taps it, it drops down"): view it, edit it, or go straight to a section of Edit Profile. It opens in
+ * place, not to the side, so it works the same on a phone.
+ */
+function MyProfileItems({ handle }: { handle: string }) {
+  const { t } = useT(['studio', 'profiles']);
+  const [open, setOpen] = useState(false);
+  const listId = useId();
+  const sub = 'block rounded-lg py-2 pe-3 ps-4 text-[15px] text-text outline-none transition data-[highlighted]:bg-surface-2 data-[highlighted]:text-tungsten';
+  const link = (to: string, label: string) => <Dropdown.Item key={to} asChild><Link to={to} className={sub}>{label}</Link></Dropdown.Item>;
+  return (
+    <>
+      <Dropdown.Item className={`${item} w-full cursor-pointer`} aria-expanded={open} aria-controls={open ? listId : undefined}
+        onSelect={(e) => { e.preventDefault(); setOpen((o) => !o); }}>
+        <StudioIcon name="user" className={iconClass} />
+        <span className="min-w-0 flex-1 break-words">{t('UserMenu.myProfile')}</span>
+        <Icon name="chevron" className={`size-4 shrink-0 text-muted transition ${open ? 'rotate-180' : ''}`} />
+      </Dropdown.Item>
+      {open && (
+        <Dropdown.Group id={listId} aria-label={t('UserMenu.myProfile')} className="mb-1 ms-[1.35rem] border-s border-line ps-3">
+          {link(`/members/${handle}`, t('UserMenu.viewMyProfile'))}
+          {link('/me/edit', t('UserMenu.editProfile'))}
+          {EDIT_SECTIONS.map((x) => link(`/me/edit#${x.hash}`, t(`profiles:${x.key}`)))}
+        </Dropdown.Group>
+      )}
+    </>
+  );
+}
+
+/**
+ * The Studio top bar's account button and menu (Joey's mockup, 2026-11-15): the member's picture and name at the top open
+ * their profile, then (MENU-001, Dec 23, 2026) Member card and My Profile, which folds open, their projects, submissions, saved items and settings, then Log Out.
+ * View as is for Super Admins only, and so is the preview's (demo backend) "Demo: view as" list of test accounts.
  */
 export function UserMenu() {
   const { viewer, account } = useViewer();
@@ -48,7 +86,6 @@ export function UserMenu() {
   useSession((s) => s.storeVersion); // follow the Admin-in-profile-menu and Member card switches when the Super Admin flips them
   const me = viewer.member;
   if (!me) return null;
-  const roles = rankedRoleLabels(me.roles ?? []).map((r) => r.label);
   const accounts = joinedMemberId ? [...demoAccounts, joinedAccount(joinedMemberId)] : demoAccounts;
 
   return (
@@ -66,27 +103,20 @@ export function UserMenu() {
           collisionPadding={12}
           className="z-50 max-h-[var(--radix-dropdown-menu-content-available-height)] w-[min(22rem,calc(100vw-1.5rem))] overflow-y-auto rounded-2xl border border-line bg-surface p-3 text-text shadow-2xl shadow-black/70"
         >
-          <div className="flex items-center gap-4 px-2 pb-3 pt-2">
-            <Avatar member={me} size="lg" className="ring-2 ring-tungsten" />
-            <div className="min-w-0">
-              <Dropdown.Label className="truncate font-display text-[1.7rem] leading-tight">{me.displayName}</Dropdown.Label>
-              {roles.length > 0 && <p className="break-words text-sm text-muted">{roles.join(' • ')}</p>}
-              <Dropdown.Item asChild>
-                <Link to={`/members/${me.handle}`} className="mt-1 inline-flex items-center gap-1.5 rounded text-sm font-medium text-tungsten outline-none data-[highlighted]:underline">
-                  {t('UserMenu.viewMyProfile')} <span aria-hidden>→</span>
-                </Link>
-              </Dropdown.Item>
-            </div>
-          </div>
+          {/* The picture and name open the member's profile. */}
+          <Dropdown.Item asChild>
+            <Link to={`/members/${me.handle}`} className="flex items-center gap-3 rounded-lg px-2 py-2 outline-none transition data-[highlighted]:bg-surface-2">
+              <Avatar member={me} size="md" className="ring-2 ring-tungsten" />
+              <span className="min-w-0 flex-1 truncate font-display text-xl leading-tight">{me.displayName}</span>
+            </Link>
+          </Dropdown.Item>
           <Dropdown.Separator className={separator} />
-          <MenuLink to={`/members/${me.handle}`} icon={{ studio: 'user' }}>{t('UserMenu.myProfile')}</MenuLink>
-          <MenuLink to="/me/edit" icon={{ studio: 'pencil' }}>{t('UserMenu.editProfile')}</MenuLink>
-          <MenuLink to="/me/edit#roles-h" icon={{ studio: 'layers' }}>{t('UserMenu.rolesSkills')}</MenuLink>
+          {/* Member card (Joey, 2026-12-02): opens the member's card in the card app, while the member_card switch is on. */}
+          {memberCardInMenu(viewer) && <MemberCardMenuItem handle={me.handle} className={item} iconClassName={iconClass} />}
+          <MyProfileItems handle={me.handle} />
           <MenuLink to="/projects" icon={{ studio: 'folder' }}>{t('UserMenu.myProjects')}</MenuLink>
           <MenuLink to="/rough-cuts" icon={{ studio: 'clapper' }} extra={<span className="rounded-full bg-tungsten px-2.5 py-0.5 text-xs font-semibold text-ink">{t('UserMenu.roughCuts')}</span>}>{t('UserMenu.mySubmissions')}</MenuLink>
           <MenuLink to="/saved" icon={{ ds: 'saved' }}>{t('UserMenu.savedItems')}</MenuLink>
-          {/* Member card (Joey, 2026-12-02): opens the member's card in the card app, while the member_card switch is on. */}
-          {memberCardInMenu(viewer) && <MemberCardMenuItem handle={me.handle} className={item} iconClassName={iconClass} />}
           {/* Super Admins only, while the admin_in_profile_menu switch is on (Joey, 2026-11-27); the main menu then leaves Admin out. */}
           {adminInProfileMenu(viewer) && (
             <>
@@ -107,7 +137,8 @@ export function UserMenu() {
           {/* View as: Super Admins only, while the view_as switch is on (Joey, 2026-11-28); one dropdown, last, below Log out (Joey, Dec 3). */}
           <ViewAsMenuItems itemClassName={item} separatorClassName={separator} />
 
-          {BACKEND === 'mock' && (
+          {/* The preview's test accounts, for the Super Admin only like View as (owner, Dec 23, 2026: "SUPER ADMIN is the only user who gets the VIEW AS menu option"). */}
+          {BACKEND === 'mock' && isRealSuperAdmin(viewer) && (
             <>
               <Dropdown.Separator className={separator} />
               <Dropdown.Label className="px-3 pb-1 pt-1 text-xs font-semibold uppercase tracking-[0.16em] text-tungsten">{t('UserMenu.demoViewAs')}</Dropdown.Label>

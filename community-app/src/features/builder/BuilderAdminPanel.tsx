@@ -1,3 +1,4 @@
+import { pathName } from '@/core/builder/pathNames';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { adjustPoints, decideReward, getBuilderBoard } from '@/core/builder';
@@ -45,7 +46,7 @@ function PendingRow({ reward }: { reward: { id: string; name: string; level: str
   const { viewer } = useViewer();
   const [note, setNote] = useState('');
   const decide = useAdminMutation((d: 'approve' | 'decline') => decideReward(viewer, reward.id, d, note.trim() || undefined));
-  const what = { name: reward.name, count: reward.months ?? 0, path: t(`paths.${reward.path ?? 'none'}`) };
+  const what = { name: reward.name, count: reward.months ?? 0, path: pathName(reward.path) };
   return (
     <li>
       <Card className="flex flex-col gap-2 p-4">

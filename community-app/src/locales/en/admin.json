@@ -24,7 +24,7 @@
       "networking": "Event Networking",
       "engagement": "Engagement",
       "welcome": "Welcome flow",
-      "builders": "Beta Builders",
+      "builders": "Pilot Builders",
       "hibernation": "Hibernation",
       "moderation": "Moderation"
     },
@@ -663,6 +663,10 @@
       "label": "View as a member level",
       "description": "Adds “View as” to the menu under your photo, for Super Admins only: pick Community, Collective+ Emerging, Collective+ Talent, Collective+ Creator or Studio (and Collective+ Talent & Creator while Collective+ levels is on) and the site shows itself exactly as a member of that level sees it, with no admin links or buttons. A gold bar at the top of every page says which level you’re viewing as, with an Exit button. It’s look-only: every change is refused until you exit. It lasts across pages and reloads until you exit or sign out. Starts off."
     },
+    "member_levels_editor": {
+      "label": "Member levels editor",
+      "description": "Makes the Member levels card at the top of Admin, Modules fold open and shut, and lets a Super Admin edit each level: which modules it opens, its shown name, its Unlocks list and its monthly price. A price change is for new sign ups only; members who already pay keep their price. Every edit is in the Audit log. Off to start; while off, the card, the names and the prices are the built in ones, and module settings stay as saved."
+    },
     "signin_passkeys": {
       "label": "Passkeys",
       "description": "Members add a passkey in Settings, Sign-in (Face ID, a fingerprint or the device lock), then sign in with one tap, no code needed. Several devices each, named and removable. The emailed code always stays as the way back in. Starts off."
@@ -924,8 +928,8 @@
       "description": "One Send Feedback card for a Bug, an Idea or a Question, opened from Help, Report a Bug, Suggest a Feature and the menu, with the type already chosen. Members write what happened or what would help (up to 2,000 characters) and may attach one screenshot (PNG, JPEG or WebP, up to 3 MB). Bugs land in Bug reports, ideas on the ideas board and questions in the Support inbox as a chat that asks for a person, so the team sees each where it does today. Sent with it, for the team only: the page, the member’s sign-in email and a few recent browser errors (tokens and addresses hidden). Off: the forms and buttons stay exactly as they are. Starts off."
     },
     "beta_builder_scorecard": {
-      "label": "Beta Builder points",
-      "description": "Members earn Beta Builder points only for feedback the team has reviewed: a confirmed bug report (10; +15 if it blocks them; +5 for the original report, duplicates earn nothing; +3 when the team ticks helpful steps or a screenshot), an idea the team plans (10) and ships (+20), and +1 for each upvote from other members on a reviewed idea (10 at most per idea). At most 50 points a day. Every point is a ledger entry that can be reversed; changing a review takes its points back. Levels: Beta Tester (25), Beta Builder (100), Founding Builder (250), each with a badge and perks; Beta Builder and Founding Builder also earn free membership time, which waits for your approval in Admin, Beta Builders, and never changes billing by itself. Members see their scorecard in Settings and can leave the public Top Builders list. You see everyone\\'s points, adjust them with a reason, and approve or decline free time; all of it is in the Audit log. Starts off."
+      "label": "Pilot Builder points",
+      "description": "Members earn Pilot Builder points only for feedback the team has reviewed: a confirmed bug report (10; +15 if it blocks them; +5 for the original report, duplicates earn nothing; +3 when the team ticks helpful steps or a screenshot), an idea the team plans (10) and ships (+20), and +1 for each upvote from other members on a reviewed idea (10 at most per idea). At most 50 points a day. Every point is a ledger entry that can be reversed; changing a review takes its points back. Levels: Pilot Tester (25), Pilot Builder (100), Founding Builder (250), each with a badge and perks; Pilot Builder and Founding Builder also earn free membership time, which waits for your approval in Admin, Pilot Builders, and never changes billing by itself. Members see their scorecard in Settings and can leave the public Top Builders list. You see everyone\\'s points, adjust them with a reason, and approve or decline free time; all of it is in the Audit log. Starts off."
     },
     "front_door_v2": {
       "label": "Front door v2 (card to profile)",
@@ -957,19 +961,19 @@
     },
     "teen_membership": {
       "label": "Teen membership (13-17)",
-      "description": "Teen (13-17) membership, the Filmmaker Incubator. The beta stays 18+. This is the main switch and the one shared teen rule: no private messages between adults and teens, private teen profiles, no paid work or agreements, safe events only, no marketing. It cannot be turned on until every teen safety module is on, a lawyer has marked at least one place rule Reviewed, and the safeguarding launch checklist is finished; while any teen account exists, it and its safety modules cannot be turned off. Birth dates are never shown. A youth-safety lawyer must review before launch. Starts off."
+      "description": "Teen (13-17) membership, the Filmmaker Incubator. The pilot stays 18+. This is the main switch and the one shared teen rule: no private messages between adults and teens, private teen profiles, no paid work or agreements, safe events only, no marketing. It cannot be turned on until every teen safety module is on, a lawyer has marked at least one place rule Reviewed, and the safeguarding launch checklist is finished; while any teen account exists, it and its safety modules cannot be turned off. Birth dates are never shown. A youth-safety lawyer must review before launch. Starts off."
     },
     "collective_plus": {
       "label": "Collective+ levels",
       "description": "Membership stays free; the paid levels are Collective+ Emerging, Collective+ Talent, Collective+ Creator, Collective+ Talent & Creator and Studio. On, Collective+ Talent and Collective+ Creator become separate options: neither includes the other. Collective+ Emerging is the base both build on; Studio still includes everything. Collective+ Talent & Creator is one account and one profile: a member’s level plus a Collective+ Talent or Collective+ Creator extra, for a set time or with no end, which only a Super Admin gives or takes away (each one is in the Audit log). While it is off, every level check works as before (each level includes the ones below it). Starts off."
     },
     "beta_points": {
-      "label": "Beta points (2027 rules)",
-      "description": "Needs Beta Builder points on. Switches the scorecard to the approved 2027 Beta points: testing earns them, community activity never does. A confirmed bug earns 5, 10 or 20 by the level the team sets (minor, major, critical or security), +3 for clear steps, a screenshot or a video; a duplicate earns 1; an idea the team accepts earns 5 and +5 when it ships. Multipliers raise testing points, never months, and only the biggest one counts: ×2 on this phase's device, ×2 during a bug bash you announce, ×2 in the release candidate, ×1.5 for testing every week of the phase. Posts, comments, events and upvotes become community points (recognition only). Phase dates and bug bashes are set through the data service by the Super Admin, all in the Audit log; their Admin page comes with the Super Admin tools. While it is on, the earlier levels and free months are not given; the 2027 rewards come next. Starts off."
+      "label": "Pilot points (2027 rules)",
+      "description": "Needs Pilot Builder points on. Switches the scorecard to the approved 2027 Pilot points: testing earns them, community activity never does. A confirmed bug earns 5, 10 or 20 by the level the team sets (minor, major, critical or security), +3 for clear steps, a screenshot or a video; a duplicate earns 1; an idea the team accepts earns 5 and +5 when it ships. Multipliers raise testing points, never months, and only the biggest one counts: ×2 on this phase's device, ×2 during a bug bash you announce, ×2 in the release candidate, ×1.5 for testing every week of the phase. Posts, comments, events and upvotes become community points (recognition only). Phase dates and bug bashes are set through the data service by the Super Admin, all in the Audit log; their Admin page comes with the Super Admin tools. While it is on, the earlier levels and free months are not given; the 2027 rewards come next. Starts off."
     },
     "guided_tour": {
       "label": "Guided tour",
-      "description": "After the welcome steps, a short on-screen tour walks each new member through the community stop by stop: the feed, members, Spaces and events, messages, the Report a bug and Suggest a feature buttons, Beta Builder points (when that is on), and Help and Settings. Each stop highlights the part of the page it is about, with Next, Back and Skip and progress dots. It starts by itself once, can be skipped, picks up where the member left off, and can be replayed from Help. Members can turn it off in Settings (Show the guided tour). Admin, Welcome flow counts members who finished it. Starts off."
+      "description": "After the welcome steps, a short on-screen tour walks each new member through the community stop by stop: the feed, members, Spaces and events, messages, the Report a bug and Suggest a feature buttons, Pilot Builder points (when that is on), and Help and Settings. Each stop highlights the part of the page it is about, with Next, Back and Skip and progress dots. It starts by itself once, can be skipped, picks up where the member left off, and can be replayed from Help. Members can turn it off in Settings (Show the guided tour). Admin, Welcome flow counts members who finished it. Starts off."
     },
     "link_hints": {
       "label": "Link descriptions",
@@ -994,6 +998,10 @@
     "newsletter_subscribers_view": {
       "label": "Newsletter subscribers list",
       "description": "On, Admin › Newsletter & push shows a Subscribers section (only the Super Admin sees it): everyone who signed up for the newsletter on the website, read live from the website’s list, plus anyone on the community’s own visitors’ list. Each person is labelled Full sign-up (they also filled in the join card, with a link to open it) or Newsletter only, with the date they joined and their status. Totals show everyone, full sign-ups, newsletter only, the last 7 days and unsubscribed; you can search by email. Remove takes an address off the list for good, after you confirm. Every look at the list and every removal is recorded in the audit log, without the full address. Nothing is copied into the community. Off, the Newsletter panel is exactly as before. Starts off."
+    },
+    "near_me": {
+      "label": "Near Me",
+      "description": "A Near Me option in the menu and on Discover. It opens one page of the people, projects, events, gigs (Job Board) and opportunities (casting calls) near the member: their city first, then the rest of their US state. Places come from what members put on their profile and chose to show, and from what was typed on each listing; a project counts as near when the person leading it is. It also shows their local chapter, indie crews, screenings, new members and people open to work, and what the Collective does online. Never uses a device’s location. Each part follows its own switch. Starts off."
     }
   },
   "spaceModules": {
@@ -2499,7 +2507,7 @@
         "4": "How to earn your year",
         "5": "Show us your work",
         "6": "A note from Joseph",
-        "7": "Beta testing begins",
+        "7": "Pilot testing begins",
         "A": "You earned points",
         "B": "You reached a new level",
         "C": "We miss you"
@@ -2716,6 +2724,55 @@
     "talentCreatorOff": "Offered while Collective+ levels is on.",
     "studioSoon": "Not available to members yet: no one can choose or pay for it. Members who already have it keep it.",
     "howToChange": "To change who can use a module, open it below and choose its level in “Who can use it”."
+  },
+  "LevelsEditor": {
+    "summary": "{{levels}} levels. {{count}} of {{total}} modules open to everyone.",
+    "intro": "Community membership is free. Open a level to see what it gives, or to edit it. The module ticks here and the “Who can use it” boxes below are the same setting, so they always agree.",
+    "alwaysOpen": "Signing in, a member’s own profile and settings, and reporting and blocking are always open to everyone. They are not on these lists, so no level can lose them.",
+    "opens_one": "Opens {{count}} module",
+    "opens_other": "Opens {{count}} modules",
+    "adminsOnly": "Admins only for now: {{list}}.",
+    "edit": "Edit",
+    "editLevel": "Edit {{name}}",
+    "formLabel": "Editing {{name}}",
+    "name": "Shown name",
+    "nameHint": "Leave it empty for the built in name, {{name}}.",
+    "unlocksField": "Unlocks list, one line each",
+    "unlocksHint": "Leave it empty for the built in list.",
+    "unlocksHintNone": "Leave it empty for no list of its own.",
+    "languages": "Your own words show as you type them in every language. The built in ones are translated.",
+    "price": "Monthly price for new sign ups, in US dollars",
+    "priceHint": "Now {{price}}. Members who already pay keep the price they joined at.",
+    "free": "Community is always free, so it has no price to edit.",
+    "priceUnknown": "The price can’t be read right now, so it can’t be edited.",
+    "modules": "Modules this level opens",
+    "modulesHint": "Ticking a module here changes it for this level only. Some actions inside a module, such as posting a job, keep a level of their own.",
+    "canLook": "others can look",
+    "off": "switched off",
+    "adminsTag": "admins only now",
+    "lastLevel": "No other level opens this one. To close it to everyone, switch the module off below.",
+    "lastLive": "No other level opens Live. Without this tick it is for admins only.",
+    "both": "{{both}} holds {{talent}} and {{creator}}, and opens what either of them opens. To change its modules, edit one of those two.",
+    "bothOff": "With Collective+ levels off, {{both}} isn’t offered and has no modules of its own.",
+    "alsoTitle": "This also changes {{both}}",
+    "also": "{{both}} holds {{talent}} and {{creator}}, so these modules change for it too: {{list}}.",
+    "alsoAgree": "Yes, change {{both}} too",
+    "needAgree": "Tick the box to change {{both}} too, or undo those modules.",
+    "saved": "Saved.",
+    "partly": "Some of the changes were saved. The rest are still in the form.",
+    "confirmTitle": "Change the price of {{name}}?",
+    "confirm": "From {{old}} to {{next}} a month, for new sign ups only. Members who already pay keep the price they joined at, also when it renews.",
+    "confirmStripe": "Paid sign up opens again at the new price once the matching Stripe price is saved in Admin, Billing.",
+    "confirmYes": "Change the price",
+    "back": "Go back",
+    "refused": {
+      "nameLong": "Keep the name to 40 characters.",
+      "nameTaken": "Another level already has that name.",
+      "listLong": "Keep the Unlocks list to 8 lines.",
+      "lineLong": "Keep each Unlocks line to 80 characters.",
+      "price": "Type a monthly price from $0.50 to $500.00, like 12.99.",
+      "priceMoved": "The price changed while you were editing. Check it and try again."
+    }
   },
   "CardEdit": {
     "edit": "Edit",

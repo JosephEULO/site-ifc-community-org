@@ -28,11 +28,12 @@ import { layoutProblems, normalizeLayout, sameLayout, type ProfileLayout } from 
 import { cardOrderProblems, DEFAULT_CARD_ORDER, isDefaultCardOrder, normalizeCardOrder, sameCardOrder, type CardOrder } from '@/core/profile/cardOrder';
 import { cleanLinks, imdbNameId, type FoundCredit } from '../profile/links';
 import { handleFormatError, handleFromName, nextFreeHandle, nextHandleChange } from '../profile/handles';
-import { assignTier, isTierId, tierFor, tierRank, TIERS, type Tier } from '../membership/tiers';
+import { assignTier, isTierId, tierFor, tierName, tierRank, type Tier } from '../membership/tiers';
 import { effectiveTier } from '../billing/mockBilling';
 import { meetsSpaceTier, spaceTierStore } from '../billing/spaceTiers';
-const TIERS_BY_ID = Object.fromEntries(TIERS.map((t) => [t.id, t.name])) as Record<Tier['id'], string>;
-import { accessFor, describeRule, isAccessModule, isTieredModule, validRule, type AccessModuleId, type AccessRule, type ModuleAccess } from '../membership/moduleAccess';
+import { memberAccess } from '../membership/memberAccess';
+import { withLevelNames } from '../membership/levelWords';
+import { describeRule, isAccessModule, isTieredModule, validRule, type AccessModuleId, type AccessRule, type ModuleAccess } from '../membership/moduleAccess';
 import { settingsFor, settingsProblems, useSettingsStore, type MemberSettings } from '../settings/settingsStore';
 import { emailSchema, issues, onboardingProgress, passwordProblems, signUpSchema, type AccountSession, type OAuthProvider, type OnboardingData, type OnboardingProgress, type OnboardingStep, type SignUpInput } from '../auth/account';
 import { useSession, currentAccount } from '../auth/session';
@@ -1040,7 +1041,7 @@ export function joinSpace(claimed: Viewer, spaceId: string): Promise<WriteResult
   if (space.visibility === 'private') return delay({ ok: false, errors: ['This Room is invite only.'] });
   if (!meetsSpaceTier(space.id, tierFor(viewer.member.id).id, isSuperAdmin(viewer))) {
     const needed = spaceTierStore.get(space.id);
-    return delay({ ok: false, errors: [`This Room is for ${needed ? `${TIERS_BY_ID[needed]} members and up` : 'paid members'}. Upgrade in Settings, Membership.`] });
+    return delay({ ok: false, errors: [`This Room is for ${needed ? `${tierName(needed)} members and up` : 'paid members'}. Upgrade in Settings, Membership.`] });
   }
   membershipStore.add(viewer.member.id, space.id);
   return delay({ ok: true, value: space });
@@ -2061,7 +2062,7 @@ export function createEvent(claimed: Viewer, input: NewEventInput): Promise<Writ
   const page = eventHostMode(viewer, input.spaceId);
   // A Space moderator posting outside their Spaces is like any member: Collective+ Creator members submit.
   const mode = page === 'space' ? (viewer.member && tierRank(effectiveTier(viewer.member.id)) >= tierRank('filmmaker') ? 'submit' : 'none') : page;
-  if (mode === 'none') return delay({ ok: false, errors: [viewer.member ? 'Hosting events comes with Collective+ Creator and up.' : CONTENT_ONLY] });
+  if (mode === 'none') return delay({ ok: false, errors: [viewer.member ? withLevelNames('Hosting events comes with Collective+ Creator and up.') : CONTENT_ONLY] });
   if (mode === 'submit' && input.spaceId && !viewer.spaceIds.includes(input.spaceId)) return delay({ ok: false, errors: ['Choose a Room you belong to.'] });
   const { errors, title, location, summary, description, when, ends } = checkEvent(input);
   if (errors.length) return delay({ ok: false, errors });
@@ -2519,7 +2520,7 @@ export function getModuleAccessRule(id: AccessModuleId): AccessRule {
 export function moduleAccess(claimed: Viewer, id: CommunityModuleId): ModuleAccess {
   if (!isTieredModule(id)) return 'full';
   const viewer = trusted(claimed);
-  return accessFor(adminStore.moduleAccess(id), viewer.member?.id ?? null, isSuperAdmin(viewer));
+  return memberAccess(adminStore.moduleAccess(id), viewer.member?.id ?? null, isSuperAdmin(viewer));
 }
 
 export function setModuleAccess(claimed: Viewer, id: AccessModuleId, rule: AccessRule): Promise<WriteResult<AccessRule>> {

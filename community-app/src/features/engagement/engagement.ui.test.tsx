@@ -179,10 +179,14 @@ describe('Engagement Tracker (Joey, Nov 30: event QR check-in, card shares, who 
     joins: [{ email: 'priya@example.com', memberId: 'm-rosa', joinedAt: new Date().toISOString() }],
   });
 
-  it('the Engagement Card on your own profile: numbers only, private until you show it (Joey, Nov 30)', { timeout: 30000 }, async () => {
+  it('the Engagement Card on your Home, not your own profile: numbers only, private until you show it (Joey, Nov 30)', { timeout: 30000 }, async () => {
     adminStore.replaceModules({ engagement_tracker: true });
     seedTheo();
     renderAt('/members/theo-marsh', 'applicant');
+    expect(await screen.findByRole('heading', { name: 'Theo Marsh' }, W)).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Engagement Card' })).not.toBeInTheDocument();
+    cleanup();
+    renderAt('/', 'applicant');
     expect(await screen.findByRole('heading', { name: 'Engagement Card' }, W)).toBeInTheDocument();
     expect(screen.getByText('Event attended')).toBeInTheDocument();
     expect(screen.getByText('Cards shared')).toBeInTheDocument();
@@ -215,11 +219,11 @@ describe('Engagement Tracker (Joey, Nov 30: event QR check-in, card shares, who 
   it('SparkScore gets a Check-ins row while the Engagement Tracker is on; Settings has the show switch', { timeout: 30000 }, async () => {
     adminStore.replaceModules({ engagement_tracker: true, member_score: true });
     seedTheo();
-    renderAt('/members/theo-marsh', 'applicant');
+    renderAt('/', 'applicant');
     expect(await screen.findByText('Check-ins', {}, W)).toBeInTheDocument();
     cleanup();
     adminStore.replaceModules({ member_score: true });
-    renderAt('/members/theo-marsh', 'applicant');
+    renderAt('/', 'applicant');
     expect(await screen.findByText('Comments', {}, W)).toBeInTheDocument();
     expect(screen.queryByText('Check-ins')).not.toBeInTheDocument();
     cleanup();

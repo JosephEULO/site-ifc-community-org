@@ -1,6 +1,8 @@
 import { ChapterCards } from '@/features/chapters/ChapterCards';
 import { useQuery } from '@tanstack/react-query';
 import { useLayout } from '@/core/layout';
+import { MyEngagementCard } from '../engagement/EngagementCard';
+import { MyBadgesCard } from '../badges/MyBadgesCard';
 import { MemberScoreCard } from '../memberScore/MemberScoreCard';
 import { Link } from 'react-router';
 import { bannerShade, getEvents, getFeed, getSpaces, isModuleOn, setHomeImage, setHomeImageShade } from '@/core/api';
@@ -289,6 +291,8 @@ export function HomePage() {
           </section>
           <aside className="flex flex-col gap-8 xl:sticky xl:top-20 xl:self-start" aria-label={t('HomePage.highlights')}>
             <MemberScoreCard />
+            <MyBadgesCard />
+            <MyEngagementCard />
             <CalmComingUp />
             <CalmYourSpaces />
           </aside>
@@ -319,6 +323,8 @@ export function HomePage() {
         </section>
         <aside className="flex flex-col gap-5" aria-label={t('HomePage.highlights')}>
           <MemberScoreCard />
+            <MyBadgesCard />
+            <MyEngagementCard />
           <YourSpaces />
           <LabTeaser />
           <UpcomingEvents />

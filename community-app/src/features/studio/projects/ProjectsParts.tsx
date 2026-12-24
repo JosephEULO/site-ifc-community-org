@@ -161,20 +161,23 @@ export function ProjectItem({ project: p, layout, featuredIds, onEdit }: { proje
   }
   return (
     <li>
-      {/* Wraps instead of squeezing: the title and "Seeking" columns keep a minimum width (a fixed grid used to
-          leave "Seeking" about 65px wide, three lines for "Writers, Producers"). */}
-      <StudioCard as="article" className="flex flex-wrap items-center gap-x-4 gap-y-3 p-2">
-        <ProjectCardImage project={p} className="aspect-[16/9] w-full shrink-0 rounded-md sm:w-32" decorative />
-        <div className="min-w-[12rem] flex-1 basis-56">
-          <h3 className="break-words font-display text-lg leading-tight">{p.title}</h3>
-          {projectLine(p) && <p className="break-words text-xs text-text/85">{projectLine(p)}</p>}
+      {/* The same columns in every row, by the room the list has (LOOK-001; owner, Dec 23, 2026: "this looks off"): picture,
+          title with its stage, Seeking, then the buttons. With less room the buttons take their own line in every row, and
+          on a phone the parts stack. It used to wrap row by row, so one long line moved everything. */}
+      <StudioCard as="article" className="@container">
+        <div className="grid gap-x-5 gap-y-3 p-3 @xl:grid-cols-[8rem_minmax(0,1fr)_minmax(0,1fr)] @xl:items-center @4xl:grid-cols-[8rem_minmax(0,1.2fr)_minmax(0,1fr)_20.5rem]">
+          <ProjectCardImage project={p} className="aspect-[16/9] w-full rounded-md" decorative />
+          <div className="min-w-0">
+            <h3 className="break-words font-display text-lg leading-tight">{p.title}</h3>
+            {projectLine(p) && <p className="mt-0.5 break-words text-xs text-text/85">{projectLine(p)}</p>}
+            <div className="mt-2"><Pill tone={STAGE_TONE[p.dir.stageKey]}>{stageKeyText(p.dir.stageKey)}</Pill></div>
+          </div>
+          <div className="min-w-0 text-sm">
+            {seeking ? <><p className="text-xs text-text/85">{t('Parts.seeking')}</p><p className="break-words">{seeking}</p></> : <p className="text-text/85">{t('Parts.notSeeking')}</p>}
+            <div className="mt-1 -ms-2"><InterestedButton project={p} /></div>
+          </div>
+          <div className="@xl:col-span-3 @xl:justify-self-end @4xl:col-span-1 @4xl:[&>div]:justify-end">{actions}</div>
         </div>
-        <div className="shrink-0"><Pill tone={STAGE_TONE[p.dir.stageKey]}>{stageKeyText(p.dir.stageKey)}</Pill></div>
-        <div className="min-w-[9rem] flex-1 basis-40 text-sm">
-          {seeking ? <><p className="text-text/85">{t('Parts.seeking')}</p><p className="break-words">{seeking}</p></> : <p className="text-text/85">{t('Parts.notSeeking')}</p>}
-          <InterestedButton project={p} />
-        </div>
-        <div className="ms-auto">{actions}</div>
       </StudioCard>
     </li>
   );

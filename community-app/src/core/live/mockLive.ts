@@ -18,7 +18,8 @@ import { communityStore } from '../api/communityStore';
 import { buildViewer } from '../api/mockApi';
 import { LOUNGE_SPACE_ID } from '../api/seed';
 import { canModerate, canModerateInSpace, isSuperAdmin } from '../permissions';
-import { accessFor } from '../membership/moduleAccess';
+import { memberAccess } from '../membership/memberAccess';
+import { withLevelNames } from '../membership/levelWords';
 import { settingsFor, useSettingsStore } from '../settings/settingsStore';
 import { liveEmbedFromUrl } from '../richtext/embeds';
 import { useLiveStatus } from './status';
@@ -113,7 +114,7 @@ export const participantCap = () => state.settings.meetingParticipantCap;
 
 const liveOn = () => adminStore.isModuleOn('live');
 const canSee = (v: Viewer, s: Space | undefined) => Boolean(s) && (s!.visibility === 'public' || s!.visibility === 'members' || isSuperAdmin(v) || v.spaceIds.includes(s!.id));
-const canWatch = (v: Viewer) => Boolean(v.member) && liveOn() && accessFor(adminStore.moduleAccess('live'), v.member?.id ?? null, isSuperAdmin(v)) === 'full';
+const canWatch = (v: Viewer) => Boolean(v.member) && liveOn() && memberAccess(adminStore.moduleAccess('live'), v.member?.id ?? null, isSuperAdmin(v)) === 'full';
 function canGoLive(v: Viewer, space: Space | undefined, camera = false): boolean {
   if (!v.member || v.member.isAi || !space || !liveOn()) return false;
   if (!camera || state.settings.cameraHosts === 'same_as_embedded') return canModerateInSpace(v, space);
@@ -440,7 +441,7 @@ export function startPrivateCall(claimed: Viewer, memberId: string, kind: CallKi
   const v = trusted(claimed);
   if (!v.member) return fail('Sign in first.');
   if (!meetingsOn()) return fail(CALLS_OFF_NOTE);
-  if (v.member.isAi || !canWatch(v)) return fail('Calls are part of Collective+ Emerging and up.');
+  if (v.member.isAi || !canWatch(v)) return fail(withLevelNames('Calls are part of Collective+ Emerging and up.'));
   const other = store.byId(memberId);
   if (!other || other.isAi || other.id === v.member.id) return fail('You can’t call this member.');
   const at = new Date().toISOString();

@@ -1,10 +1,13 @@
 import { useState } from 'react';
 import { CardArranger } from '@/features/cardLayout/CardArranger';
+import { MyEngagementCard } from '../../engagement/EngagementCard';
+import { MyBadgesCard } from '../../badges/MyBadgesCard';
 import { MemberScoreCard } from '../../memberScore/MemberScoreCard';
 import { ComposerDialog } from '@/features/media/Composer';
 import { FeaturedMembers, YourSpaces } from '../home/FeaturedMembers';
 import { CommunityGlance } from '../home/CommunityGlance';
 import { FeaturedProjects } from '../home/FeaturedProjects';
+import { GettingStarted } from '../home/GettingStarted';
 import { HomeAdmin } from '../home/HomeAdmin';
 import { HomeFeed } from '../home/HomeFeed';
 import { HomeHero } from '../home/HomeHero';
@@ -51,6 +54,9 @@ export function StudioHome() {
             <ChapterCards />
             {/* On a phone or an upright tablet the side cards come after the whole feed, so the score is one line up here that taps open. */}
             {oneColumn && <MemberScoreCard compact />}
+            <GettingStarted />
+            <MyBadgesCard />
+            {oneColumn && <MyEngagementCard />}
           </div>
           <div className="min-w-0 lg:col-start-1 lg:row-start-2">
             <HomeFeed onCompose={compose} />
@@ -62,7 +68,7 @@ export function StudioHome() {
             </div>
             <aside aria-label={t('Home.happening')} className="flex flex-col gap-5 xl:col-start-3 xl:row-span-2 xl:row-start-1 xl:self-start">
               {/* The member's own private score (Joey, Nov 17), outside the arranged cards so it never lands in a shared layout. */}
-              {!oneColumn && <MemberScoreCard />}
+              {!oneColumn && <><MemberScoreCard /><MyEngagementCard /></>}
               {columns.right}
             </aside>
           </div>

@@ -24,7 +24,7 @@
       "networking": "Event Networking",
       "engagement": "Participation",
       "welcome": "Parcours d’accueil",
-      "builders": "Beta Builders",
+      "builders": "Pilot Builders",
       "hibernation": "Veille",
       "moderation": "Modération"
     },
@@ -663,6 +663,10 @@
       "label": "Voir en tant que niveau de membre",
       "description": "Ajoute « Voir en tant que » au menu sous votre photo, pour les Super Admins uniquement : choisissez Communauté, Collective+ Emerging, Collective+ Talent, Collective+ Creator ou Studio (et Collective+ Talent & Creator quand les niveaux Collective+ sont activés) et le site s’affiche exactement comme le voit un membre de ce niveau, sans liens ni boutons d’administration. Une barre dorée en haut de chaque page indique le niveau que vous consultez, avec un bouton Quitter. C’est en lecture seule : toute modification est refusée tant que vous n’avez pas quitté. Cela reste actif d’une page à l’autre et après un rechargement, jusqu’à ce que vous quittiez ou vous déconnectiez. Désactivé au départ."
     },
+    "member_levels_editor": {
+      "label": "Éditeur des niveaux de membres",
+      "description": "Permet de plier et déplier la carte Niveaux d’adhésion, en haut de Admin, Modules, et à un Super Admin de modifier chaque niveau : les modules qu’il ouvre, son nom affiché, sa liste de ce qu’il ouvre et son prix mensuel. Un changement de prix vaut seulement pour les nouvelles inscriptions ; les membres qui paient déjà gardent leur prix. Chaque modification figure dans le journal d’audit. Désactivé au départ ; tant qu’il l’est, la carte, les noms et les prix sont ceux d’origine, et les réglages des modules restent tels qu’enregistrés."
+    },
     "signin_passkeys": {
       "label": "Clés d’accès",
       "description": "Les membres ajoutent une clé d’accès dans Réglages, Connexion (Face ID, une empreinte ou le verrouillage de l’appareil), puis se connectent d’un geste, sans code. Plusieurs appareils chacun, nommés et supprimables. Le code par email reste toujours le moyen de revenir. Désactivé au départ."
@@ -924,8 +928,8 @@
       "description": "Une seule carte Envoyer un retour pour un Bug, une Idée ou une Question, ouverte depuis Aide, Signaler un bug, Proposer une fonctionnalité et le menu, avec le type déjà choisi. Les membres écrivent ce qui s’est passé ou ce qui aiderait (jusqu’à 2 000 caractères) et peuvent joindre une capture (PNG, JPEG ou WebP, jusqu’à 3 Mo). Les bugs arrivent dans Rapports de bugs, les idées sur le tableau des idées et les questions dans la boîte Support comme une conversation qui demande une personne, donc l’équipe voit chacun là où elle le voit aujourd’hui. Envoyé avec, pour l’équipe seulement : la page, l’e-mail de connexion du membre et quelques erreurs récentes du navigateur (jetons et adresses masqués). Désactivé : les formulaires et boutons restent exactement comme ils sont. Désactivé au départ."
     },
     "beta_builder_scorecard": {
-      "label": "Points Beta Builder",
-      "description": "Les membres gagnent des points Beta Builder uniquement pour des retours examinés par l’équipe : un bug confirmé (10 ; +15 s’il les bloque ; +5 pour le signalement d’origine, les doublons ne rapportent rien ; +3 quand l’équipe coche étapes ou capture utiles), une idée que l’équipe prévoit (10) et livre (+20), et +1 par vote d’un autre membre sur une idée examinée (10 au plus par idée). Au plus 50 points par jour. Chaque point est une entrée du registre qui peut être annulée ; changer un examen retire ses points. Niveaux : Beta Tester (25), Beta Builder (100), Founding Builder (250), chacun avec un badge et des avantages ; Beta Builder et Founding Builder gagnent aussi du temps d’adhésion gratuite, qui attend votre approbation dans Admin, Beta Builders, et ne modifie jamais la facturation seul. Les membres voient leur bilan dans Réglages et peuvent quitter la liste publique Top Builders. Vous voyez les points de tous, les ajustez avec un motif et approuvez ou refusez le temps gratuit ; tout est dans le journal d’audit. Désactivé au départ."
+      "label": "Points Pilot Builder",
+      "description": "Les membres gagnent des points Pilot Builder uniquement pour des retours examinés par l’équipe : un bug confirmé (10 ; +15 s’il les bloque ; +5 pour le signalement d’origine, les doublons ne rapportent rien ; +3 quand l’équipe coche étapes ou capture utiles), une idée que l’équipe prévoit (10) et livre (+20), et +1 par vote d’un autre membre sur une idée examinée (10 au plus par idée). Au plus 50 points par jour. Chaque point est une entrée du registre qui peut être annulée ; changer un examen retire ses points. Niveaux : Pilot Tester (25), Pilot Builder (100), Founding Builder (250), chacun avec un badge et des avantages ; Pilot Builder et Founding Builder gagnent aussi du temps d’adhésion gratuite, qui attend votre approbation dans Admin, Pilot Builders, et ne modifie jamais la facturation seul. Les membres voient leur bilan dans Réglages et peuvent quitter la liste publique Top Builders. Vous voyez les points de tous, les ajustez avec un motif et approuvez ou refusez le temps gratuit ; tout est dans le journal d’audit. Désactivé au départ."
     },
     "front_door_v2": {
       "label": "Porte d’entrée v2 (de la carte au profil)",
@@ -964,12 +968,12 @@
       "description": "L’adhésion reste gratuite ; les niveaux payants sont Collective+ Emerging, Collective+ Talent, Collective+ Creator, Collective+ Talent & Creator et Studio. Activé, Collective+ Talent et Collective+ Creator deviennent des options séparées : aucune n’inclut l’autre. Collective+ Emerging est la base des deux ; Studio inclut toujours tout. Collective+ Talent & Creator, c’est un seul compte et un seul profil : le niveau du membre plus un extra Collective+ Talent ou Collective+ Creator, pour une durée fixe ou sans fin, que seul un Super Admin donne ou retire (chacun figure dans le journal d’audit). Désactivé, chaque vérification de niveau fonctionne comme avant (chaque niveau inclut ceux du dessous). Désactivé au départ."
     },
     "beta_points": {
-      "label": "Points Beta (règles 2027)",
-      "description": "Nécessite les points Beta Builder activés. Passe le tableau de bord aux points Beta 2027 approuvés : on les gagne en testant, jamais par l’activité dans la communauté. Un bug confirmé rapporte 5, 10 ou 20 selon le niveau fixé par l’équipe (mineur, majeur, critique ou de sécurité), +3 pour des étapes claires, une capture ou une vidéo ; un doublon rapporte 1 ; une idée acceptée rapporte 5, et +5 quand elle sort. Les multiplicateurs augmentent les points de test, jamais les mois, et seul le plus fort compte : ×2 sur l’appareil de la phase, ×2 pendant un bug bash que vous annoncez, ×2 pendant la version candidate, ×1,5 pour avoir testé chaque semaine de la phase. Publications, commentaires, événements et votes deviennent des points de communauté (reconnaissance seulement). Le Super Admin fixe les dates des phases et les bug bashes par le service de données, le tout dans le journal d’audit ; leur page Admin arrive avec les outils du Super Admin. Tant qu’il est activé, les anciens niveaux et mois gratuits ne sont pas donnés ; les récompenses 2027 arrivent ensuite. Désactivé au départ."
+      "label": "Points Pilote (règles 2027)",
+      "description": "Nécessite les points Pilot Builder activés. Passe le tableau de bord aux points Pilote 2027 approuvés : on les gagne en testant, jamais par l’activité dans la communauté. Un bug confirmé rapporte 5, 10 ou 20 selon le niveau fixé par l’équipe (mineur, majeur, critique ou de sécurité), +3 pour des étapes claires, une capture ou une vidéo ; un doublon rapporte 1 ; une idée acceptée rapporte 5, et +5 quand elle sort. Les multiplicateurs augmentent les points de test, jamais les mois, et seul le plus fort compte : ×2 sur l’appareil de la phase, ×2 pendant un bug bash que vous annoncez, ×2 pendant la version candidate, ×1,5 pour avoir testé chaque semaine de la phase. Publications, commentaires, événements et votes deviennent des points de communauté (reconnaissance seulement). Le Super Admin fixe les dates des phases et les bug bashes par le service de données, le tout dans le journal d’audit ; leur page Admin arrive avec les outils du Super Admin. Tant qu’il est activé, les anciens niveaux et mois gratuits ne sont pas donnés ; les récompenses 2027 arrivent ensuite. Désactivé au départ."
     },
     "guided_tour": {
       "label": "Visite guidée",
-      "description": "Après les étapes d’accueil, une courte visite à l’écran guide chaque nouveau membre dans la communauté, étape par étape : le fil, les membres, Espaces et événements, les messages, les boutons Signaler un bug et Proposer une fonctionnalité, les points Beta Builder (s’ils sont activés), et Aide et Réglages. Chaque étape met en évidence la partie de la page concernée, avec Suivant, Retour, Passer et des points de progression. Elle démarre seule une fois, peut être passée, reprend là où le membre s’était arrêté et peut être revue depuis Aide. Les membres peuvent la désactiver dans Réglages (Afficher la visite guidée). Admin, Parcours d’accueil compte ceux qui l’ont terminée. Désactivé au départ."
+      "description": "Après les étapes d’accueil, une courte visite à l’écran guide chaque nouveau membre dans la communauté, étape par étape : le fil, les membres, Espaces et événements, les messages, les boutons Signaler un bug et Proposer une fonctionnalité, les points Pilot Builder (s’ils sont activés), et Aide et Réglages. Chaque étape met en évidence la partie de la page concernée, avec Suivant, Retour, Passer et des points de progression. Elle démarre seule une fois, peut être passée, reprend là où le membre s’était arrêté et peut être revue depuis Aide. Les membres peuvent la désactiver dans Réglages (Afficher la visite guidée). Admin, Parcours d’accueil compte ceux qui l’ont terminée. Désactivé au départ."
     },
     "link_hints": {
       "label": "Descriptions de liens",
@@ -994,6 +998,10 @@
     "newsletter_subscribers_view": {
       "label": "Liste des abonnés à la newsletter",
       "description": "Activé, Admin › Newsletter et notifications push affiche une section Abonnés (seul le Super Admin la voit) : toutes les personnes inscrites à la newsletter sur le site web, lues en direct dans la liste du site, plus celles de la liste des visiteurs de la communauté. Chaque personne porte l’étiquette Inscription complète (elle a aussi rempli la carte d’inscription, avec un lien pour l’ouvrir) ou Newsletter seule, avec sa date d’inscription et son statut. Les totaux montrent tout le monde, les inscriptions complètes, newsletter seule, les 7 derniers jours et les désabonnés ; vous pouvez chercher par e-mail. Retirer supprime une adresse de la liste pour de bon, après confirmation. Chaque consultation de la liste et chaque retrait sont consignés dans le journal d’audit, sans l’adresse complète. Rien n’est copié dans la communauté. Désactivé, le panneau Newsletter reste exactement comme avant. Désactivé au départ."
+    },
+    "near_me": {
+      "label": "Près de moi",
+      "description": "Une option Près de moi dans le menu et dans Découvrir. Elle ouvre une page avec les personnes, projets, événements, missions (offres d’emploi) et opportunités (castings) près du membre : sa ville d’abord, puis le reste de son État américain. Les lieux viennent de ce que chaque membre a mis sur son profil et choisi d’afficher, et de ce qui est écrit sur chaque annonce ; un projet compte comme proche quand la personne qui le mène l’est. Elle montre aussi son chapitre local, les équipes indé, les projections, les nouveaux membres et les personnes disponibles, et ce que le Collective fait en ligne. N’utilise jamais la position de l’appareil. Chaque partie suit son propre interrupteur. Désactivé au départ."
     }
   },
   "spaceModules": {
@@ -2716,6 +2724,55 @@
     "talentCreatorOff": "Proposé tant que Niveaux Collective+ est activé.",
     "studioSoon": "Pas encore disponible pour les membres : personne ne peut le choisir ni le payer. Ceux qui l’ont déjà le gardent.",
     "howToChange": "Pour changer qui peut utiliser un module, ouvrez-le plus bas et choisissez son niveau dans « Qui peut l’utiliser »."
+  },
+  "LevelsEditor": {
+    "summary": "{{levels}} niveaux. {{count}} modules sur {{total}} ouverts à tous.",
+    "intro": "L’adhésion Communauté est gratuite. Ouvrez un niveau pour voir ce qu’il donne ou pour le modifier. Les cases des modules ici et les encadrés « Qui peut l’utiliser » plus bas sont le même réglage, donc ils concordent toujours.",
+    "alwaysOpen": "La connexion, le profil et les paramètres de chacun, le signalement et le blocage sont toujours ouverts à tous. Ils ne figurent pas dans ces listes, donc aucun niveau ne peut les perdre.",
+    "opens_one": "Ouvre {{count}} module",
+    "opens_other": "Ouvre {{count}} modules",
+    "adminsOnly": "Réservé aux admins pour le moment : {{list}}.",
+    "edit": "Modifier",
+    "editLevel": "Modifier {{name}}",
+    "formLabel": "Modification de {{name}}",
+    "name": "Nom affiché",
+    "nameHint": "Laissez vide pour garder le nom d’origine, {{name}}.",
+    "unlocksField": "Liste de ce qu’il ouvre, une ligne par point",
+    "unlocksHint": "Laissez vide pour garder la liste d’origine.",
+    "unlocksHintNone": "Laissez vide pour ne pas avoir de liste propre.",
+    "languages": "Vos propres mots s’affichent tels que vous les tapez dans toutes les langues. Ceux d’origine sont traduits.",
+    "price": "Prix mensuel des nouvelles inscriptions, en dollars américains",
+    "priceHint": "Actuellement {{price}}. Les membres qui paient déjà gardent leur prix d’inscription.",
+    "free": "Communauté est toujours gratuit, donc sans prix à modifier.",
+    "priceUnknown": "Le prix est illisible pour le moment, donc il ne peut pas être modifié.",
+    "modules": "Modules ouverts par ce niveau",
+    "modulesHint": "Cocher un module ici le change pour ce niveau seulement. Certaines actions dans un module, comme publier une offre, gardent leur propre niveau.",
+    "canLook": "les autres peuvent regarder",
+    "off": "désactivé",
+    "adminsTag": "admins seulement pour le moment",
+    "lastLevel": "Aucun autre niveau ne l’ouvre. Pour le fermer à tous, désactivez le module plus bas.",
+    "lastLive": "Aucun autre niveau n’ouvre Live. Sans cette coche, il est réservé aux admins.",
+    "both": "{{both}} réunit {{talent}} et {{creator}}, et ouvre ce que l’un ou l’autre ouvre. Pour changer ses modules, modifiez un de ces deux niveaux.",
+    "bothOff": "Quand Niveaux Collective+ est désactivé, {{both}} n’est pas proposé et n’a pas de modules propres.",
+    "alsoTitle": "Cela change aussi {{both}}",
+    "also": "{{both}} réunit {{talent}} et {{creator}}, donc ces modules changent aussi pour ce niveau : {{list}}.",
+    "alsoAgree": "Oui, changer aussi {{both}}",
+    "needAgree": "Cochez la case pour changer aussi {{both}}, ou annulez ces modules.",
+    "saved": "Enregistré.",
+    "partly": "Une partie des modifications est enregistrée. Le reste est encore dans le formulaire.",
+    "confirmTitle": "Changer le prix de {{name}} ?",
+    "confirm": "De {{old}} à {{next}} par mois, seulement pour les nouvelles inscriptions. Les membres qui paient déjà gardent leur prix d’inscription, y compris au renouvellement.",
+    "confirmStripe": "Les inscriptions payantes rouvrent au nouveau prix quand le prix Stripe correspondant est enregistré dans Admin, Facturation.",
+    "confirmYes": "Changer le prix",
+    "back": "Retour",
+    "refused": {
+      "nameLong": "Le nom peut avoir 40 caractères au plus.",
+      "nameTaken": "Un autre niveau porte déjà ce nom.",
+      "listLong": "La liste peut avoir 8 lignes au plus.",
+      "lineLong": "Chaque ligne de la liste peut avoir 80 caractères au plus.",
+      "price": "Tapez un prix mensuel de 0,50 $ à 500,00 $, par exemple 12,99.",
+      "priceMoved": "Le prix a changé pendant la modification. Vérifiez et réessayez."
+    }
   },
   "CardEdit": {
     "edit": "Modifier",

@@ -6,9 +6,9 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { routes } from '@/app/router';
 import { getMemberById } from '@/core/api';
+import { adminStore } from '@/core/api/adminStore';
 import { useSession } from '@/core/auth/session';
 import { useLayoutStore } from '@/core/layout';
-import { rankedRoleLabels } from '@/core/taxonomy';
 
 function renderAt(path: string, accountId: string) {
   useSession.setState({ accountId });
@@ -38,20 +38,29 @@ describe('Studio user menu', () => {
     }
   });
 
-  it('shows the member’s name, ranked roles and the mockup’s links', { timeout: 20000 }, async () => {
+  it('shows the member’s name, My Profile’s choices and the other links', { timeout: 20000 }, async () => {
     renderAt('/', 'admin');
     // The demo switcher button is gone for signed-in people: the user menu is the account button.
     expect(screen.queryByRole('button', { name: /Switch demo account/ })).not.toBeInTheDocument();
     const { menu } = await openMenu();
     const joseph = getMemberById('m-joseph')!;
     expect(within(menu).getByText(joseph.displayName)).toBeInTheDocument();
-    expect(within(menu).getByText(rankedRoleLabels(joseph.roles).map((r) => r.label).join(' • '))).toBeInTheDocument();
 
     const href = (name: string | RegExp) => within(menu).getByRole('menuitem', { name }).getAttribute('href');
-    expect(href(/View My Profile/)).toBe(`/members/${joseph.handle}`);
-    expect(href('My Profile')).toBe(`/members/${joseph.handle}`);
+    // The picture and name open the profile; My Profile folds open to the rest (MENU-001).
+    expect(href(joseph.displayName)).toBe(`/members/${joseph.handle}`);
+    expect(within(menu).queryByRole('menuitem', { name: 'Edit Profile' })).not.toBeInTheDocument();
+    const user = userEvent.setup();
+    const mine = within(menu).getByRole('menuitem', { name: 'My Profile' });
+    expect(mine).toHaveAttribute('aria-expanded', 'false');
+    await user.click(mine);
+    expect(mine).toHaveAttribute('aria-expanded', 'true');
+    expect(href('View My Profile')).toBe(`/members/${joseph.handle}`);
     expect(href('Edit Profile')).toBe('/me/edit');
-    expect(href('My Roles & Skills')).toBe('/me/edit#roles-h');
+    expect(href('Professional roles')).toBe('/me/edit#roles-h');
+    expect(href('Skills')).toBe('/me/edit#skills-h');
+    expect(href('Links')).toBe('/me/edit#links-h');
+    expect(href('Portfolio')).toBe('/me/edit#portfolio-h');
     expect(href('My Projects')).toBe('/projects');
     expect(href(/My Submissions/)).toBe('/rough-cuts');
     expect(within(menu).getByRole('menuitem', { name: /My Submissions/ })).toHaveTextContent('Rough Cuts');
@@ -60,6 +69,8 @@ describe('Studio user menu', () => {
     expect(href('Notification Preferences')).toBe('/settings#notifications');
     expect(href('Help & Support')).toBe('/help');
     expect(within(menu).getByRole('menuitem', { name: 'Log Out' })).toBeInTheDocument();
+    await user.click(mine);
+    expect(within(menu).queryByRole('menuitem', { name: 'Edit Profile' })).not.toBeInTheDocument();
   });
 
   it('follows a link', { timeout: 20000 }, async () => {
@@ -77,13 +88,30 @@ describe('Studio user menu', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/'), W);
   });
 
-  it('in the demo, a last "Demo: view as" section switches test accounts; visitors keep the switcher to sign in', { timeout: 20000 }, async () => {
-    renderAt('/', 'member');
+  it('View as is for the Super Admin only: no other account has it, even in the preview', { timeout: 40000 }, async () => {
+    adminStore.replaceModules({ view_as: true });
+    try {
+      for (const id of ['member', 'applicant', 'lab', 'moderator']) {
+        renderAt('/', id);
+        const { menu } = await openMenu();
+        expect(within(menu).getByRole('menuitem', { name: 'Log Out' })).toBeInTheDocument();
+        expect(menu, id).not.toHaveTextContent(/view as/i);
+        expect(within(menu).queryByRole('menuitemradio'), id).not.toBeInTheDocument();
+        cleanup();
+      }
+      renderAt('/', 'admin');
+      const { menu } = await openMenu();
+      expect(menu).toHaveTextContent(/view as/i);
+    } finally { adminStore.replaceModules({}); }
+  });
+
+  it('in the demo, a last "Demo: view as" section switches the Super Admin between test accounts; visitors keep the switcher to sign in', { timeout: 20000 }, async () => {
+    renderAt('/', 'admin');
     const { user, menu } = await openMenu();
     expect(within(menu).getByText('Demo: view as')).toBeInTheDocument();
-    expect(within(menu).getByRole('menuitemradio', { name: /Collective member/ })).toHaveAttribute('aria-checked', 'true');
-    await user.click(within(menu).getByRole('menuitemradio', { name: /Super-admin/ }));
-    await waitFor(() => expect(useSession.getState().accountId).toBe('admin'), W);
+    expect(within(menu).getByRole('menuitemradio', { name: /Super-admin/ })).toHaveAttribute('aria-checked', 'true');
+    await user.click(within(menu).getByRole('menuitemradio', { name: /Collective member/ }));
+    await waitFor(() => expect(useSession.getState().accountId).toBe('member'), W);
 
     useSession.setState({ accountId: 'visitor' });
     expect(await screen.findByRole('button', { name: /Switch demo account/ }, W)).toBeInTheDocument();

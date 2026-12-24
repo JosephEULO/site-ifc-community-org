@@ -1,7 +1,7 @@
 {
   "levels": {
-    "beta_tester": "Beta Tester",
-    "beta_builder": "Beta Builder",
+    "beta_tester": "Pilot Tester",
+    "beta_builder": "Pilot Builder",
     "founding_builder": "Founding Builder"
   },
   "perks": {
@@ -35,7 +35,7 @@
     "upvote": "{{count}} point for each upvote from other members once the team has reviewed your idea, up to {{cap}} per idea.",
     "zero": "Duplicates, spam, and reports or ideas that aren’t taken up earn nothing.",
     "daily": "Up to {{count}} points a day.",
-    "levels": "Beta Tester at {{a}} points, Beta Builder at {{b}}, Founding Builder at {{c}}.",
+    "levels": "Pilot Tester at {{a}} points, Pilot Builder at {{b}}, Founding Builder at {{c}}.",
     "post_one": "{{count}} point for a post of your own, up to {{cap}} a day.",
     "post_other": "{{count}} points for a post of your own, up to {{cap}} a day.",
     "helping_one": "{{count}} point for each comment on another member’s post, up to {{cap}} a day.",
@@ -52,7 +52,7 @@
     "earned_other": "Paid membership is earned here, not given: up to {{count}} months in all."
   },
   "Card": {
-    "title": "Beta Builder points",
+    "title": "Pilot Builder points",
     "description": "Points for bug reports and ideas the team has reviewed, and for taking part in the community. Taking part is expected of every member.",
     "points_one": "{{count}} point",
     "points_other": "{{count}} points",
