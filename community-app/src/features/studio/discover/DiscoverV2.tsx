@@ -3,6 +3,7 @@
  * panel, and the bottom row (People to Connect With, Active Projects, Upcoming Events). Everything shown is real data
  * handed in by the page; a member's picture is always their own, never a face from the mockup.
  */
+import { ShortRole } from '../home/FeaturedMembers';
 import { ConnectButton } from '@/features/connections/ConnectButton';
 import clsx from 'clsx';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type RefObject } from 'react';
@@ -331,7 +332,7 @@ export function PeopleToConnect({ members, title, className, showPlace, id = 'di
             <li key={m.id} className="flex flex-col items-center gap-1 text-center">
               <MemberPhoto member={m} to={`/members/${m.handle}`} className="aspect-square w-full max-w-[6rem] rounded-[22%]" initialsClass="text-2xl" />
               <h3 className="mt-1 w-full break-words text-sm font-medium">{m.displayName}</h3>
-              {primary && <p className="w-full break-words text-xs text-text/85">{primary}</p>}
+              {primary && <p className="w-full break-words text-xs text-text/85"><ShortRole>{primary}</ShortRole></p>}
               {showPlace && <p className="w-full break-words text-xs text-text/75">{m.location.split(',')[0]}</p>}
               {/* Connect while Connections is on (Builder 2, 2026-11-16); otherwise their profile. */}
               <div className="mt-1 flex flex-col items-center gap-1">
