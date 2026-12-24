@@ -395,7 +395,7 @@ async function myScorecard({ env, actor }) {
  */
 async function savePrefs({ env, actor, request }) {
   if (actor.viewAs) return refused('Exit View as first.', 403);
-  if (!(await scorecardOn(env))) return refused('Beta Builder points are switched off right now.');
+  if (!(await scorecardOn(env))) return refused('Pilot Builder points are switched off right now.');
   const b = await readJson(request);
   const hasHide = typeof b.hide_from_top === 'boolean';
   const hasPath = b.reward_path !== undefined;
@@ -458,7 +458,7 @@ async function adjust({ env, actor, request }) {
   await env.DB.batch([
     env.DB.prepare("insert into builder_points (id, profile_id, source_kind, source_id, reason, points, note, created_by, created_at) values (?1, ?2, 'adjust', null, 'adjust', ?3, ?4, ?5, ?6)")
       .bind(id, b.profile_id, points, reason, actor.id, nowIso()),
-    auditStatement(env, actor.id, 'members', `Beta Builder points adjusted by ${points}`, { kind: 'builder_points', target: b.profile_id, action: 'builder_adjust',
+    auditStatement(env, actor.id, 'members', `Pilot Builder points adjusted by ${points}`, { kind: 'builder_points', target: b.profile_id, action: 'builder_adjust',
       before: { points: before }, after: { points: before + points, entry: id, reason } }),
   ]);
   if (points > 0) await afterPoints(env, b.profile_id, actor.id, 'adjust');
@@ -477,7 +477,7 @@ async function reverseEntry({ env, actor, request, params }) {
   const at = nowIso();
   await env.DB.batch([
     env.DB.prepare('update builder_points set reversed_at = ?2, reversed_by = ?3, reverse_note = ?4 where id = ?1').bind(e.id, at, actor.id, reason),
-    auditStatement(env, actor.id, 'members', 'Beta Builder points reversed', { kind: 'builder_points', target: e.profile_id, action: 'builder_reverse',
+    auditStatement(env, actor.id, 'members', 'Pilot Builder points reversed', { kind: 'builder_points', target: e.profile_id, action: 'builder_reverse',
       before: { entry: e.id, points: e.points, reason: e.reason }, after: { reversed: true, note: reason } }),
   ]);
   return json({ id: e.id, reversed: true });
@@ -510,7 +510,7 @@ async function decideReward({ env, actor, request, params }) {
   const at = nowIso();
   await env.DB.batch([
     env.DB.prepare("update builder_rewards set status = ?2, decided_by = ?3, decided_at = ?4, decision_note = ?5 where id = ?1 and status = 'pending'").bind(r.id, status, actor.id, at, note),
-    auditStatement(env, actor.id, 'members', `Beta Builder reward ${status}`, { kind: 'builder_reward', target: r.profile_id, action: `builder_reward_${b.decision}`,
+    auditStatement(env, actor.id, 'members', `Pilot Builder reward ${status}`, { kind: 'builder_reward', target: r.profile_id, action: `builder_reward_${b.decision}`,
       before: { reward: r.id, level: r.level, kind: r.kind, path: r.path, months: r.months, status: r.status }, after: { status, note } }),
     ...notifyStatements(env, r.profile_id, 'builder_reward', actor.id, { detail: status, link: '/settings#builder' }),
   ]);

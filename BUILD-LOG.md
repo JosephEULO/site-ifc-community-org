@@ -212,3 +212,5 @@ Example (illustrative): [timestamp] | [agent] | P2-004 | In Progress | filter im
 - [2026-12-23T05:20:49+00:00 | Claude Code (cloud) | claude-code | model not recorded | HOME-001 | Completed, awaiting owner] Near Me (switch near_me, off; migration 0084, switch row only): side menu page and Discover option with people, projects (by their lead's city), events, gigs and opportunities; People Near Me kept as its own Discover option. Top posts cards made small.
 
 - [2026-12-23T05:21:41+00:00 | Claude Code (cloud) | claude-code | model not recorded | HOME-001 | Owner rule] Dec 23, 2026: "Never use round portraits", always a square with rounded edges, and a post leads with its own hero image. Applied to Top posts. Still round today: Messenger chat heads and call windows, and the chapter page picture; not changed here.
+
+- [2026-12-23T07:27:22+00:00 | Claude Code (cloud) | app | model not recorded | PILOT-001 | Completed, awaiting review] Beta Tester, Beta Builder and Beta points now read Pilot Tester, Pilot Builder and Pilot points. Not merged or deployed. Translations are drafts.

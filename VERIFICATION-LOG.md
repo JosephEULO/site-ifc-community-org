@@ -184,3 +184,5 @@ Example (illustrative): P2-004 | commit [actual SHA] | Blocked | integration env
 - [2026-12-23T05:12:36+00:00 | Claude Code (cloud) | claude-code | model not recorded | HOME-001 | builder self-check, not independent] data service: stats 5, near-wide 1, community 9 passed; app: studioDiscover 15 passed; tsc and i18n clean. Full data service suite not run yet; run it before release.
 
 - [2026-12-23T05:20:49+00:00 | Claude Code (cloud) | claude-code | model not recorded | HOME-001 | builder self-check, not independent] kit 23, welcomeModules 56, studioDiscover 15, menu groups 7 passed; data service switch tests 17, catalog 4, near-wide 1 passed; tsc and i18n clean. Viewed at 1380 and 390 px. Full data service suite not run yet; run it before release.
+
+- [2026-12-23T07:27:22+00:00 | Claude Code (cloud) | app | model not recorded | PILOT-001] App tests for builder, badges, modules and feedback: 140 passed. Translation check: 0 problems. Type check clean. Data Worker tests run: beta-builder, beta-points, senders, teen-policy, 67 passed, 0 failed. Full suites not run.

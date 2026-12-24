@@ -136,7 +136,7 @@ test('off: the earlier rules still apply (a blocking bug earns 10 + 15 + 5)', as
   assert.equal((await get(ann, '/builder/me')).body.rules, '2026');
 });
 
-test('on: needs Beta Builder points on too', async () => {
+test('on: needs Pilot Builder points on too', async () => {
   await switchTo('beta_points', true);
   await switchTo('beta_builder_scorecard', false);
   const id = await fileBug(ben);
@@ -170,7 +170,7 @@ test('on: a duplicate earns its reporter 1', async () => {
   assert.equal((await live(cal, 'bug_duplicate'))[0].points, 1);
 });
 
-test('on: community activity and upvotes are kept apart and never count toward Beta points', async () => {
+test('on: community activity and upvotes are kept apart and never count toward Pilot points', async () => {
   const before = await beta(cal);
   const at = new Date().toISOString();
   // A real post: the scorecard counts it as participation (2 community points).
@@ -267,7 +267,7 @@ test('on: the earlier levels and free months are not given (they come with the r
   assert.equal((await w.db.prepare('select count(*) as n from builder_rewards where profile_id = ?1').bind(ben.id).first()).n, 0);
 });
 
-test('on: Top Builders and the Super Admin board count Beta points only', async () => {
+test('on: Top Builders and the Super Admin board count Pilot points only', async () => {
   const top = (await get(ben, '/builder/top')).body.find((r) => r.profile_id === cal.id);
   assert.equal(top.points, await beta(cal));
   const board = (await get(boss, '/admin/builder')).body.board.find((r) => r.profile_id === cal.id);
