@@ -21,6 +21,7 @@ const StudioLounge = lazy(() => import('@/features/studio/pages/StudioLounge').t
 const StudioMembers = lazy(() => import('@/features/studio/pages/StudioMembers').then((m) => ({ default: m.StudioMembers })));
 const StudioSpaces = lazy(() => import('@/features/studio/pages/StudioSpaces').then((m) => ({ default: m.StudioSpaces })));
 const StudioProjects = lazy(() => import('@/features/studio/pages/StudioProjects').then((m) => ({ default: m.StudioProjects })));
+const NearMePage = lazy(() => import('@/features/studio/pages/NearMePage').then((m) => ({ default: m.NearMePage })));
 const StudioDiscover = lazy(() => import('@/features/studio/pages/StudioDiscover').then((m) => ({ default: m.StudioDiscover })));
 const StudioProfile = lazy(() => import('@/features/studio/pages/StudioProfile').then((m) => ({ default: m.StudioProfile })));
 const StudioEvents = lazy(() => import('@/features/studio/pages/StudioEvents').then((m) => ({ default: m.StudioEvents })));
@@ -186,6 +187,7 @@ export const routes: RouteObject[] = [
       { path: 'connections/received', element: <ModuleGate id="connections"><ConnectionsPage view="received" /></ModuleGate> },
       { path: 'connections/sent', element: <ModuleGate id="connections"><ConnectionsPage view="sent" /></ModuleGate> },
       { path: 'resources/report-card/:slug', element: <ModuleGate id="resources"><ReportCardCompanyPage /></ModuleGate> },
+      { path: 'near-me', element: <ModuleGate id="near_me"><NearMePage /></ModuleGate> },
       { path: 'discover', element: <ModuleGate id="discovery"><ByLayout studio={<StudioDiscover />}><DiscoverPage /></ByLayout></ModuleGate> },
       { path: 'search', element: <SearchPage /> },
       { path: 'saved', element: <SavedPage /> },

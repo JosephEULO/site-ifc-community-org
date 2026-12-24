@@ -998,6 +998,10 @@
     "newsletter_subscribers_view": {
       "label": "Liste des abonnés à la newsletter",
       "description": "Activé, Admin › Newsletter et notifications push affiche une section Abonnés (seul le Super Admin la voit) : toutes les personnes inscrites à la newsletter sur le site web, lues en direct dans la liste du site, plus celles de la liste des visiteurs de la communauté. Chaque personne porte l’étiquette Inscription complète (elle a aussi rempli la carte d’inscription, avec un lien pour l’ouvrir) ou Newsletter seule, avec sa date d’inscription et son statut. Les totaux montrent tout le monde, les inscriptions complètes, newsletter seule, les 7 derniers jours et les désabonnés ; vous pouvez chercher par e-mail. Retirer supprime une adresse de la liste pour de bon, après confirmation. Chaque consultation de la liste et chaque retrait sont consignés dans le journal d’audit, sans l’adresse complète. Rien n’est copié dans la communauté. Désactivé, le panneau Newsletter reste exactement comme avant. Désactivé au départ."
+    },
+    "near_me": {
+      "label": "Près de moi",
+      "description": "Une option Près de moi dans le menu et dans Découvrir. Elle ouvre une page avec les personnes, projets, événements, missions (offres d’emploi) et opportunités (castings) près du membre : sa ville d’abord, puis le reste de son État américain. Les lieux viennent de ce que chaque membre a mis sur son profil et choisi d’afficher, et de ce qui est écrit sur chaque annonce ; un projet compte comme proche quand la personne qui le mène l’est. Elle montre aussi son chapitre local, les équipes indé, les projections, les nouveaux membres et les personnes disponibles, et ce que le Collective fait en ligne. N’utilise jamais la position de l’appareil. Chaque partie suit son propre interrupteur. Désactivé au départ."
     }
   },
   "spaceModules": {

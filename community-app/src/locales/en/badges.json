@@ -2,6 +2,8 @@
   "title": "Your badges",
   "private": "Only you see your badges. Pin the ones you want on your profile.",
   "count": "{{earned}} of {{total}} earned",
+  "earnedHeading": "Earned",
+  "toEarnHeading": "Still to earn",
   "earnedOn": "Earned {{date}}",
   "notYet": "Not earned yet",
   "pin": "Pin to profile",

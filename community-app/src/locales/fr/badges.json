@@ -2,6 +2,8 @@
   "title": "Vos badges",
   "private": "Vous seul voyez vos badges. Épinglez ceux que vous voulez sur votre profil.",
   "count": "{{earned}} sur {{total}} gagnés",
+  "earnedHeading": "Obtenus",
+  "toEarnHeading": "À obtenir",
   "earnedOn": "Gagné le {{date}}",
   "notYet": "Pas encore gagné",
   "pin": "Épingler au profil",

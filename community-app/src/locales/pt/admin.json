@@ -998,6 +998,10 @@
     "newsletter_subscribers_view": {
       "label": "Lista de assinantes da newsletter",
       "description": "Ativado, Admin › Newsletter e notificações push mostra uma seção Assinantes (só o Super Admin vê): todas as pessoas que assinaram a newsletter no site, lidas ao vivo da lista do site, mais quem está na lista de visitantes da comunidade. Cada pessoa tem a etiqueta Cadastro completo (também preencheu o cartão de inscrição, com um link para abri-lo) ou Só newsletter, com a data em que entrou e o status. Os totais mostram todos, cadastros completos, só newsletter, os últimos 7 dias e cancelados; dá para buscar por e-mail. Remover tira um endereço da lista de vez, depois que você confirma. Cada consulta à lista e cada remoção ficam no registro de auditoria, sem o endereço completo. Nada é copiado para a comunidade. Desativado, o painel da Newsletter fica exatamente como antes. Começa desativado."
+    },
+    "near_me": {
+      "label": "Perto de mim",
+      "description": "Uma opção Perto de mim no menu e em Descobrir. Abre uma página com as pessoas, projetos, eventos, trabalhos (vagas) e oportunidades (testes de elenco) perto do membro: primeiro a cidade e depois o resto do estado nos EUA. Os lugares vêm do que cada membro colocou no perfil e escolheu mostrar, e do que foi escrito em cada anúncio; um projeto conta como próximo quando quem o lidera está perto. Também mostra o capítulo local, equipes indie, exibições, novos membros e pessoas disponíveis para trabalhar, e o que o Collective faz online. Nunca usa a localização do dispositivo. Cada parte segue seu próprio interruptor. Começa desligado."
     }
   },
   "spaceModules": {

@@ -98,11 +98,13 @@
     "tabs": {
       "all": "All",
       "people": "People",
+      "near": "Near Me",
       "projects": "Projects",
       "spaces": "Rooms",
       "events": "Events",
       "opportunities": "Opportunities",
-      "resources": "Resources"
+      "resources": "Resources",
+      "nearPeople": "People Near Me"
     },
     "seekingOne": "Seeking {{role}}",
     "titles": {
@@ -203,5 +205,33 @@
       "paid": "Paid",
       "unpaid": "Unpaid"
     }
+  },
+  "Near": {
+    "noPlace": "Add your city to see what’s near you",
+    "noPlaceBody": "Your city comes from your profile, never from your device.",
+    "addPlace": "Add my city",
+    "none": "Nothing nearby yet",
+    "noneBody": "Nothing around {{place}} is showing yet.",
+    "browse": "Browse by location",
+    "title": "Near Me",
+    "intro": "People, projects, events, gigs and opportunities around {{place}}.",
+    "introEmpty": "People, projects, events, gigs and opportunities around you.",
+    "people": "People",
+    "projects": "Projects",
+    "events": "Events",
+    "gigs": "Gigs",
+    "opportunities": "Opportunities",
+    "nothingYet": "Nothing near you yet: {{list}}.",
+    "photoLabel": "Near Me header",
+    "chapter": "Your local chapter",
+    "openToWork": "Open to work",
+    "newMembers": "New members",
+    "crews": "Indie crews",
+    "screenings": "Screenings",
+    "online": "Online with the Collective",
+    "onlineBody": "Open to every member, wherever you are.",
+    "onlinePlaces": "Always open online",
+    "remoteGig": "Remote gig",
+    "remoteCall": "Remote casting call"
   }
 }

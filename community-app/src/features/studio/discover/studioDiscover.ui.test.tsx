@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router';
@@ -168,6 +168,34 @@ describe('Studio Discover v2 (Joey’s mockup, 2026-11-16)', () => {
 
     await userEvent.click(within(tabs()).getByRole('button', { name: 'All' }));
     expect(await featuredNow()).toBeInTheDocument();
+  });
+
+  it('Near Me: off to start; on, the menu and Discover show what is near her (owner, Dec 23, 2026)', { timeout: 20000 }, async () => {
+    renderAt('/discover');
+    await featuredNow();
+    expect(within(tabs()).queryByRole('button', { name: 'Near Me' })).not.toBeInTheDocument();
+    cleanup();
+    adminStore.setModule('near_me', true);
+    try {
+      renderAt('/discover');
+      await featuredNow();
+      await userEvent.click(within(tabs()).getByRole('button', { name: 'Near Me' }));
+      const people = await screen.findByRole('region', { name: 'People' });
+      expect(within(people).getAllByRole('listitem').length).toBeGreaterThan(0);
+      expect(within(people).queryByRole('heading', { name: 'Maya Okafor' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('region', { name: 'Featured Right Now' })).not.toBeInTheDocument();
+      expect(screen.getByRole('region', { name: 'Projects' })).toBeInTheDocument();
+      // People Near Me is its own option: the people alone.
+      await userEvent.click(within(tabs()).getByRole('button', { name: 'People Near Me' }));
+      expect(await screen.findByRole('region', { name: 'People Near Me' })).toBeInTheDocument();
+      expect(screen.queryByRole('region', { name: 'Projects' })).not.toBeInTheDocument();
+      cleanup();
+      renderAt('/near-me');
+      expect(await screen.findByRole('heading', { level: 1, name: 'Near Me' }, { timeout: 8000 })).toBeInTheDocument();
+      expect(await screen.findByRole('region', { name: 'Projects' })).toBeInTheDocument();
+    } finally {
+      adminStore.setModule('near_me', false);
+    }
   });
 
   it('joins a Room from the Rooms tab', async () => {

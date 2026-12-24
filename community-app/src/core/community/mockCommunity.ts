@@ -8,6 +8,7 @@
  *   - the resource library opens from Storyteller up; the Discovery sections are the Super Admin's.
  * The few listings, resources and RSVPs already here are sample data. Saved to this browser only; no email is sent.
  */
+import { withDirectory } from '../directory/mockDirectoryStore';
 import { t } from '@/core/i18n';
 import { builderParticipated } from '../builder/mockBuilder';
 import { store } from '../api/store';
@@ -673,17 +674,21 @@ export function saveDiscoverySettings(claimed: Viewer, sections: DiscoverySectio
   return ok(clean);
 }
 
-/** Members in the same city you chose to show (never device location). */
-export function membersNear(claimed: Viewer, roleId?: string): Promise<NearbyMember[]> {
+/** Members in the same city you chose to show (never device location); `wide` adds the rest of your state after them. */
+export function membersNear(claimed: Viewer, roleId?: string, wide = false): Promise<NearbyMember[]> {
   const viewer = trusted(claimed);
   const me = viewer.member;
   const city = me?.location.split(',')[0]?.trim().toLowerCase();
   if (!me || !city || city.length < 2) return delay([]);
   const byMember = useSettingsStore.getState().byMember;
+  const inCity = (m: { location: string }) => m.location.split(',')[0]?.trim().toLowerCase() === city;
+  const stateOf = (m: { location: string }) => (wide ? m.location.split(',')[1]?.trim().toLowerCase() ?? '' : '');
+  const state = stateOf(me);
   return delay(store.all().filter((m) => m.id !== me.id && !m.deletedAt && settingsFor(byMember, m.id).privacy.showLocation
-    && m.location.split(',')[0]?.trim().toLowerCase() === city && (!roleId || m.roles.some((r) => r.roleId === roleId)))
-    .sort((a, b) => a.displayName.localeCompare(b.displayName)).slice(0, 12)
-    .map((m) => ({ id: m.id, handle: m.handle, displayName: m.displayName, avatar: m.avatar, location: m.location, roles: m.roles })));
+    && (inCity(m) || (state !== '' && stateOf(m) === state)) && (!roleId || m.roles.some((r) => r.roleId === roleId)))
+    .sort((a, b) => Number(inCity(b)) - Number(inCity(a)) || a.displayName.localeCompare(b.displayName)).slice(0, wide ? 48 : 12)
+    .map((m) => ({ id: m.id, handle: m.handle, displayName: m.displayName, avatar: m.avatar, location: m.location, roles: m.roles,
+      ...(wide ? { availability: withDirectory(m).availability, isNew: m.joinedYear >= new Date().getFullYear() } : {}) })));
 }
 
 // Who's online (preview: a fixed sample) ----------------------------------------------------------------------

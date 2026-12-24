@@ -14,24 +14,23 @@ import { Button, ErrorList, inputClass, Still, Switch } from '@/design-system';
 import { AdminDialog } from '../../admin/AdminDialog';
 import { SectionTitle, StudioCard } from '../kit';
 import { plainText } from './bits';
-import { t as tr, useT } from '@/core/i18n';
+import { useT } from '@/core/i18n';
 
 type FeedItem = Awaited<ReturnType<typeof getFeed>>[number];
 
-/** The picture a post shows: its own image or video still, or the author's picture. */
+/** The picture a post leads with: its own image or video still, or the author's portrait when it has none. */
 function postStill(i: FeedItem): MockStill {
   const m = i.post.media;
   if (m && (m.kind === 'image' || m.kind === 'video' || m.kind === 'project')) return m.still;
   if (m?.kind === 'images' && m.items[0]) return m.items[0].still;
-  return { ...i.author.avatar, alt: tr('studioDiscover:Extras.picture', { name: i.author.displayName }) };
+  return i.author.avatar;
 }
 
-/**
- * Top posts pictures show faces in full (Joey, 2026-11-29): a 4:3 frame instead of a thin strip, and a picture with
- * no crop position of its own is anchored toward the top, where heads are, rather than the middle.
- */
+/** Faces are anchored toward the top, where heads are (Joey, 2026-11-29). */
 const faceFirst = (s: MockStill): MockStill => ({ ...s, focusY: s.focusY ?? 25 });
 
+/** Small cards (owner, Dec 23, 2026: "These shouldnt be this big"), each led by the post's own picture as a square with
+ *  rounded edges ("Never use round portraits. always Square with round edges the hero image for that members post"). */
 export function TopPosts({ title }: { title: string }) {
   const { viewer, account } = useViewer();
   const { data } = useQuery({ queryKey: ['feed', 'all', account.id], queryFn: () => getFeed(viewer) });
@@ -45,14 +44,14 @@ export function TopPosts({ title }: { title: string }) {
   return (
     <StudioCard aria-labelledby="discover-posts" className="flex flex-col gap-4 p-5">
       <SectionTitle id="discover-posts" to="/" linkLabel={t('Extras.goHome')}>{title}</SectionTitle>
-      <ul className="grid gap-3 sm:grid-cols-3">
+      <ul className="grid gap-3 md:grid-cols-3">
         {top.map((i) => (
           <li key={i.post.id}>
-            <Link to={`/posts/${i.post.id}`} className="flex h-full flex-col overflow-hidden rounded-lg border border-line bg-surface-2 transition hover:border-tungsten/60">
-              <Still still={faceFirst(postStill(i))} decorative className="aspect-[4/3]" />
-              <span className="flex-1 p-4">
-                <span className="text-sm font-medium">{i.author.displayName}</span>
-                <span className="mt-1 line-clamp-3 block text-sm text-text/85">{i.post.title ?? plainText(i.post.body)}</span>
+            <Link to={`/posts/${i.post.id}`} className="flex h-full min-w-0 items-start gap-3 rounded-lg border border-line bg-surface-2 p-3.5 transition hover:border-tungsten/60">
+              <Still still={faceFirst(postStill(i))} decorative className="size-20 shrink-0 rounded-xl" />
+              <span className="min-w-0 flex-1">
+                <span className="block break-words text-sm font-semibold">{i.author.displayName}</span>
+                <span className="mt-0.5 line-clamp-3 text-sm text-text/85">{i.post.title ?? plainText(i.post.body)}</span>
               </span>
             </Link>
           </li>

@@ -91,3 +91,9 @@ Populate from code inspection; proposed entries must be labeled Proposed. Status
 - [2026-12-23T04:13:03+00:00 | Claude Code (cloud) | claude-code | model not recorded | MENU-001 | Proposed] No new module or switch.
 - [2026-12-23T04:34:52+00:00 | Claude Code (cloud) | claude-code | model not recorded | LOOK-001 | Proposed] projects, discovery, event_cards, film_icons (existing): new look; Getting started moves to Home. No new module or switch.
 - [2026-12-23T05:07:18+00:00 | Claude Code (cloud) | claude-code | model not recorded | MOD-001 | Proposed] New switch member_levels_editor (F-MEMBER-LEVELS-EDITOR, feature of Admin, group Staff tools), off to start, a missing row reads off (0087_member_levels_editor.sql). New tables member_level_words, member_level_prices, plan_stripe_prices; new column subscriptions.price_cents.
+
+- [2026-12-23T04:34:52+00:00 | Claude Code (cloud) | claude-code | model not recorded | LOOK-001 | Proposed] projects, discovery, event_cards, film_icons (existing): new look; Getting started moves to Home. No new module or switch.
+
+- [2026-12-23T05:08:15+00:00 | Claude Code (cloud) | claude-code | model not recorded | HOME-001 | Proposed] badges, chapters, engagement_tracker (existing): new look and place. No new module or switch.
+
+- [2026-12-23T05:20:49+00:00 | Claude Code (cloud) | claude-code | model not recorded | HOME-001 | Proposed] near_me "Near Me": new, everyday group, no parent, starts off, in both Super Admin areas, seeded off by 0084_near_me.sql.

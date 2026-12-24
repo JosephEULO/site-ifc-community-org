@@ -317,11 +317,11 @@ export function BrowseByCategory({ tiles, className }: { tiles: CategoryTile[]; 
 
 // The bottom row -----------------------------------------------------------------------------------------------
 
-export function PeopleToConnect({ members, title, className }: { members: (Member | NearbyMember)[]; title: string; className?: string }) {
+export function PeopleToConnect({ members, title, className, showPlace, id = 'discover-connect' }: { id?: string } & { members: (Member | NearbyMember)[]; title: string; className?: string; /** Each member's city under their role (People Near Me). */ showPlace?: boolean }) {
   const { t } = useT('studioDiscover');
   return (
-    <StudioCard aria-labelledby="discover-connect" className={clsx('flex flex-col gap-4 p-5', className)}>
-      <SectionTitle id="discover-connect" to="/members">{title}</SectionTitle>
+    <StudioCard aria-labelledby={id} className={clsx('flex flex-col gap-4 p-5', className)}>
+      <SectionTitle id={id} to="/members">{title}</SectionTitle>
       {/* As many columns as fit, at least 6.5rem each, so names and roles wrap whole (Governor 22: at 1280 the card is
           narrow and four columns cut names and broke roles mid-word). Phones keep two across. */}
       <ul className="grid grid-cols-2 gap-4 sm:grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))]">
@@ -332,6 +332,7 @@ export function PeopleToConnect({ members, title, className }: { members: (Membe
               <MemberPhoto member={m} to={`/members/${m.handle}`} className="aspect-square w-full max-w-[6rem] rounded-[22%]" initialsClass="text-2xl" />
               <h3 className="mt-1 w-full break-words text-sm font-medium">{m.displayName}</h3>
               {primary && <p className="w-full break-words text-xs text-text/85">{primary}</p>}
+              {showPlace && <p className="w-full break-words text-xs text-text/75">{m.location.split(',')[0]}</p>}
               {/* Connect while Connections is on (Builder 2, 2026-11-16); otherwise their profile. */}
               <div className="mt-1 flex flex-col items-center gap-1">
                 <ConnectButton member={m} className={clsx(smallOutline, 'max-w-full text-center')} fallback={<Link to={`/members/${m.handle}`} className={clsx(smallOutline, 'max-w-full text-center')}>{t('V2.viewProfile')}<span className="sr-only">: {m.displayName}</span></Link>} />
@@ -364,11 +365,11 @@ function ProjectRow({ project }: { project: ProjectPreview }) {
   );
 }
 
-export function ActiveProjects({ projects, className }: { projects: ProjectPreview[]; className?: string }) {
+export function ActiveProjects({ projects, title, className }: { projects: ProjectPreview[]; title?: string; className?: string }) {
   const { t } = useT('studioDiscover');
   return (
     <StudioCard aria-labelledby="discover-active-projects" className={clsx('flex flex-col gap-4 p-5', className)}>
-      <SectionTitle id="discover-active-projects" to="/projects">{t('V2.activeProjects')}</SectionTitle>
+      <SectionTitle id="discover-active-projects" to="/projects">{title ?? t('V2.activeProjects')}</SectionTitle>
       <ul className="flex flex-col gap-3">{projects.map((p) => <ProjectRow key={p.id} project={p} />)}</ul>
     </StudioCard>
   );

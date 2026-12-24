@@ -18,13 +18,19 @@ function renderAt(path: string, accountId: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] });
   return render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><RouterProvider router={router} /></QueryClientProvider>);
 }
-beforeEach(() => { adminStore.replaceModules({}); resetDemoBadges(); resetDemoBilling(); useLayoutStore.setState({ choice: 'studio', openGroups: {} }); });
+/** Your badges is on Home and starts shut. */
+async function openBadges() {
+  const card = await screen.findByRole('region', { name: 'Your badges' }, { timeout: 12000 });
+  await userEvent.click(within(card).getByRole('button', { name: /^Your badges/, expanded: false }));
+  return card;
+}
+beforeEach(() => { localStorage.removeItem('ifc-badges-open'); adminStore.replaceModules({}); resetDemoBadges(); resetDemoBilling(); useLayoutStore.setState({ choice: 'studio', openGroups: {} }); });
 
 describe('Collective Fellow badges', () => {
   it('are hidden while their switch is off, even with Badges on', { timeout: 20000 }, async () => {
     adminStore.replaceModules({ badges: true });
-    renderAt('/members/maya-okafor', 'member');
-    const card = await screen.findByRole('region', { name: 'Your badges' }, W);
+    renderAt('/', 'member');
+    const card = await openBadges();
     expect(within(card).queryByText('Usher')).not.toBeInTheDocument();
     expect(within(card).queryByText('Collective Fellow I')).not.toBeInTheDocument();
     expect(within(card).getByText(/^\d+ of 8 earned$/)).toBeInTheDocument();
@@ -32,8 +38,8 @@ describe('Collective Fellow badges', () => {
 
   it('show in grey with how to earn them until earned', { timeout: 20000 }, async () => {
     adminStore.replaceModules({ badges: true, collective_fellow: true });
-    renderAt('/members/maya-okafor', 'member');
-    const card = await screen.findByRole('region', { name: 'Your badges' }, W);
+    renderAt('/', 'member');
+    const card = await openBadges();
     expect(within(card).getByText(/^\d+ of 13 earned$/)).toBeInTheDocument();
     expect(within(card).getByText('Have 10 people send the sign-up card through your invite link.')).toBeInTheDocument();
     expect(within(card).getByText('Bring in 5 people who become members through your invite link.')).toBeInTheDocument();
@@ -44,8 +50,8 @@ describe('Collective Fellow badges', () => {
     adminStore.replaceModules({ badges: true, collective_fellow: true });
     for (const id of ['m-theo', 'm-rosa', 'm-sam', 'm-amara', 'm-dev']) recordDemoReferral('m-maya', id);
     const user = userEvent.setup();
-    renderAt('/members/maya-okafor', 'member');
-    const card = await screen.findByRole('region', { name: 'Your badges' }, W);
+    renderAt('/', 'member');
+    const card = await openBadges();
     expect(await within(card).findByRole('button', { name: 'Pin Collective Fellow I to your profile' }, W)).toBeInTheDocument();
     expect(within(card).getByText('Bring in 10 people who become members through your invite link.')).toBeInTheDocument();
     await user.click(within(card).getByRole('button', { name: 'Collective Fellow I' }));

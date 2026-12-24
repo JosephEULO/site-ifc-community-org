@@ -31,6 +31,7 @@ const SWITCHES = [
   { id: 'messenger_chat_heads', group: 'everyday', gate: 'messages', migration: '0097_messenger_chat_heads.sql' },
   { id: 'messenger_group_calls', group: 'everyday', gate: 'messages', migration: '0098_messenger_group_calls.sql' },
   { id: 'messenger_call_push', group: 'everyday', gate: 'messages', migration: '0099_messenger_call_push.sql' },
+  { id: 'near_me', group: 'everyday', gate: null, migration: '0084_near_me.sql' },
   { id: 'email_send_controls', group: 'outreach', gate: 'onboarding', migration: '0072_email_send_controls.sql' },
   { id: 'email_insights', group: 'outreach', gate: 'onboarding', migration: '0074_email_insights.sql' },
   { id: 'collective_plus', group: 'you', gate: null, migration: '0060_collective_plus.sql' },
