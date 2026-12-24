@@ -156,3 +156,5 @@ Example (illustrative): P2-004 | commit [actual SHA] | Blocked | integration env
 - [2026-12-23T06:11:04+00:00 | Claude Code (cloud) | email | model not recorded | XMAS-001] email-signature-area 9, email-template-v2 12, email-wording 10, email-insights 9, email-send-controls 14, all passed. Full data suite not run yet.
 
 - [2026-12-23T08:44:55+00:00 | Claude Code (cloud) | app | model not recorded | EM-SIG-002 and XMAS-001] Full data Worker suite: pass 1278, fail 0. The website's and this app's signature HTML are identical (English). App test suite not run here; the pull request's checks run it.
+
+- [2026-12-23T07:57:44+00:00 | Claude Code (cloud) | app | model not recorded | VIEWAS-002] e2e/view-as-menu-fits.spec.ts: 4 of 4 failed before the fix, 4 of 4 pass after (four window sizes). viewAs.ui.test.tsx 9 passed. Type check clean. Whole app suite not run here; the pull request's checks run it.

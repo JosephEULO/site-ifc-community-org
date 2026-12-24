@@ -180,3 +180,5 @@ Example (illustrative): [timestamp] | [agent] | P2-004 | In Progress | filter im
 - [2026-12-23T06:11:04+00:00 | Claude Code (cloud) | email | model not recorded | XMAS-001 | Completed, awaiting owner review] Shared email design: section titles in gold, the sign-up email's gold numbers, gold bullets and gold words (emailLayout.js blocks steps, bullets, gold; senders.js bodyBlocks). A first name typed all small or all capitals is tidied in the invitation's greeting.
 
 - [2026-12-23T08:18:24+00:00 | Claude Code (cloud) | app | model not recorded | EM-SIG-002 | Completed, awaiting review] The same signature block as the website, byte for byte in English. Emails no longer add "See you on set,". Built on the XMAS-001 branch, which changes the same layout. Not merged or deployed.
+
+- [2026-12-23T07:57:44+00:00 | Claude Code (cloud) | app | model not recorded | VIEWAS-002 | Completed, awaiting review] The account menu ended 18 px below the window, and the View as list opened out of sight. Both fixed. Not merged or deployed.
