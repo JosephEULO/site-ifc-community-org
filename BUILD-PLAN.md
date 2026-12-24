@@ -183,3 +183,7 @@ Example (illustrative): P2-004 | searchable directory | depends P1-001 | accepta
 
 - HOME-001 (with BADGE-001) | Badges, Chapters and Engagement Card on Home (owner, Dec 23, 2026). Branch agent/claude-code/badge-001-home, on top of SPARK-001 and LOOK-001. [2026-12-23T05:08:15+00:00 | Claude Code (cloud) | claude-code | model not recorded | DEV Master Protocol v2.0.0 | Impact assessment] Your badges, joining and leaving chapters, and the member's own Engagement Card move from the profile to Home, in the site's film look. Pinned badges, a member's chapters and a shared Engagement Card still show to others on the profile. Owner chose to keep the sharing choice. No data, switch or permission change. Rollback: revert the commits.
 - [2026-12-23T07:27:22+00:00 | Claude Code (cloud) | app | model not recorded | PILOT-001 | Plan] Owner: "Change everything that says beta to pilot"; members who join from January 1, 2027 are Pilot Members. Impact: words people read only, four languages, module descriptions, audit wording and one email series label. Switch names, routes, tables, reason ids and file names keep their beta ids, so no migration and no saved data changes. Risk low; rollback is a revert.
+
+## XMAS-002 (Dec 23, 2026): the name in lowercase in the Christmas invitation
+
+Impact: two fixed strings in senders.js (the invitation's footer reason and the gift logo's alt text). No switch, table or other email changes. Undo: revert the commit.
