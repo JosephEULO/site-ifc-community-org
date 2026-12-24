@@ -8,9 +8,10 @@
  *   with one gold italic word (*like this* in the heading text); Inter for the words, with Georgia and the system sans
  *   as fallbacks.
  * - Event cards with a date tile, an "Online" tag and a gold "Save your seat" button; new members as chips with a
- *   "Come say hi" button; a featured Rough Cut; the founder's sign-off ("See you on set,"), whose name and title are a
- *   setting (email_settings, migration 0045), not written here.
- * - A darker footer: a small logo, why you got this, Change how often · Unsubscribe in gold, and the site's address.
+ *   "Come say hi" button; a featured Rough Cut.
+ * - Every email ends with the sign-up email's signature area (EM-SIG-001, owner Dec 22, 2026; emailSignatureArea.js): the
+ *   website confirmation's signature block and its dark footer, whose last line says why you got this and carries the
+ *   email's own Change how often / Email settings / Unsubscribe links.
  * - Tables with the styles written on each element, 600px wide at most, so Gmail, Outlook and Apple Mail keep it and it
  *   fits a phone; color-scheme dark, so mail apps leave it as it is rather than inverting it; a plain-text version of
  *   everything alongside; alt text on every picture, and it reads without pictures.
@@ -26,6 +27,8 @@ export const BRAND = {
   // The red calendar tile on event dates (owner's screenshot, Dec 14).
   calTop: '#8f0b1f', calBody: '#c8102e', calEdge: '#f2f1ee', calText: '#ffffff',
 };
+import { signatureArea } from './emailSignatureArea.js';
+
 const SANS = "Inter,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 const SERIF = "'Cormorant Garamond',Georgia,'Times New Roman',serif";
 
@@ -49,28 +52,28 @@ export const DEFAULT_SIGNATURE = Object.freeze({ name: 'Joseph Eulo', title: 'Fo
 /** The words the layout itself needs, in the four languages the emails are written in. */
 const WORDS = {
   en: { logoAlt: 'Indie Film Collective', unsubscribe: 'Unsubscribe', settings: 'Email settings', howOften: 'Change how often', rsvp: 'Save your seat', read: 'Read and reply', view: 'Open', tz: 'ET', by: 'By',
-    whyRequired: 'You get this email because of your account with the Indie Film Collective.', online: 'Online', closing: 'See you on set,',
+    whyRequired: 'You get this email because of your account with the Indie Film Collective.', online: 'Online',
     kicker: 'From the Indie Film Collective', weekKicker: 'Your week in the Collective', digestHeading: (n) => (n ? `Hi ${n}, we saved you a *seat*` : 'We saved you a *seat*'),
     digestIntro: "We’re so glad you’re part of this. This week the Collective grew a little bigger, a few brave films found their first audience, and there are screenings where we’d love to see your face in the crowd.", comingUp: 'Coming *up*', newMembers: "Please welcome our *newest family*", community: 'Fresh from the *community*',
     sayHi: 'Come say hi', watch: "Watch and cheer them on", discover: 'See everything on Discover', newMember: 'New member',
     human: 'A community of independent filmmakers, making films together.', textUnsubscribe: 'Unsubscribe:', textSettings: 'Change how often:', belong: "Whatever you’re working on right now, big or small, you belong here.", membersNote: "A kind hello goes a long way. Drop them a note and make their first week feel like home.", thanks: "Thank you for making this a place where filmmakers lift each other up.",
     textSettingsRequired: 'Email settings:' },
   es: { logoAlt: 'Indie Film Collective', unsubscribe: 'Darte de baja', settings: 'Configuración de correo', howOften: 'Cambiar la frecuencia', rsvp: 'Reserva tu lugar', read: 'Leer y responder', view: 'Abrir', tz: 'ET', by: 'Por',
-    whyRequired: 'Recibes este correo por tu cuenta en el Indie Film Collective.', online: 'En línea', closing: 'Nos vemos en el set,',
+    whyRequired: 'Recibes este correo por tu cuenta en el Indie Film Collective.', online: 'En línea',
     kicker: 'Del Indie Film Collective', weekKicker: 'Tu semana en el Collective', digestHeading: (n) => (n ? `Hola ${n}, te guardamos un *asiento*` : 'Te guardamos un *asiento*'),
     digestIntro: "Nos alegra mucho que seas parte de esto. Esta semana el Collective creció un poco más, algunas películas valientes encontraron a su primer público y hay proyecciones donde nos encantaría verte entre el público.", comingUp: '*Próximamente*', newMembers: "Démosle la bienvenida a nuestra *nueva familia*", community: 'Recién llegado de la *comunidad*',
     sayHi: 'Ven a saludar', watch: "Míralo y anímalos", discover: 'Ver todo en Descubrir', newMember: 'Nuevo miembro',
     human: 'Una comunidad de cineastas independientes que hacen películas juntos.', textUnsubscribe: 'Darte de baja:', textSettings: 'Cambiar la frecuencia:', belong: "Sea lo que sea en lo que estés trabajando ahora, grande o pequeño, este es tu lugar.", membersNote: "Un saludo amable ayuda mucho. Escríbeles una nota y haz que su primera semana se sienta como en casa.", thanks: "Gracias por hacer de esto un lugar donde los cineastas se apoyan unos a otros.",
     textSettingsRequired: 'Configuración de correo:' },
   fr: { logoAlt: 'Indie Film Collective', unsubscribe: 'Se désabonner', settings: 'Réglages des e-mails', howOften: 'Changer la fréquence', rsvp: 'Réserver ma place', read: 'Lire et répondre', view: 'Ouvrir', tz: 'ET', by: 'Par',
-    whyRequired: 'Vous recevez cet e-mail en raison de votre compte à l’Indie Film Collective.', online: 'En ligne', closing: 'À bientôt sur le plateau,',
+    whyRequired: 'Vous recevez cet e-mail en raison de votre compte à l’Indie Film Collective.', online: 'En ligne',
     kicker: 'De l’Indie Film Collective', weekKicker: 'Votre semaine au Collective', digestHeading: (n) => (n ? `Bonjour ${n}, on vous a gardé une *place*` : 'On vous a gardé une *place*'),
     digestIntro: "Nous sommes si heureux que vous en fassiez partie. Cette semaine, le Collective a encore grandi, quelques films courageux ont trouvé leur premier public, et il y a des projections où nous aimerions beaucoup vous voir dans la salle.", comingUp: 'À *venir*', newMembers: "Souhaitez la bienvenue à notre *nouvelle famille*", community: 'Tout frais de la *communauté*',
     sayHi: 'Venez dire bonjour', watch: "Regarder et les encourager", discover: 'Tout voir dans Découvrir', newMember: 'Nouveau membre',
     human: 'Une communauté de cinéastes indépendants qui font des films ensemble.', textUnsubscribe: 'Se désabonner :', textSettings: 'Changer la fréquence :', belong: "Quel que soit votre projet en ce moment, grand ou petit, vous avez votre place ici.", membersNote: "Un mot gentil compte beaucoup. Écrivez-leur et faites que leur première semaine ressemble à un retour à la maison.", thanks: "Merci de faire de ce lieu un endroit où les cinéastes se soutiennent les uns les autres.",
     textSettingsRequired: 'Réglages des e-mails :' },
   pt: { logoAlt: 'Indie Film Collective', unsubscribe: 'Cancelar inscrição', settings: 'Configurações de e-mail', howOften: 'Mudar a frequência', rsvp: 'Garanta seu lugar', read: 'Ler e responder', view: 'Abrir', tz: 'ET', by: 'Por',
-    whyRequired: 'Você recebe este e-mail por causa da sua conta no Indie Film Collective.', online: 'On-line', closing: 'Nos vemos no set,',
+    whyRequired: 'Você recebe este e-mail por causa da sua conta no Indie Film Collective.', online: 'On-line',
     kicker: 'Do Indie Film Collective', weekKicker: 'Sua semana no Collective', digestHeading: (n) => (n ? `Oi ${n}, guardamos um *lugar* para você` : 'Guardamos um *lugar* para você'),
     digestIntro: "Ficamos muito felizes por você fazer parte disto. Esta semana o Collective cresceu um pouco mais, alguns filmes corajosos encontraram seu primeiro público e há sessões onde adoraríamos ver você na plateia.", comingUp: 'Em *breve*', newMembers: "Deem as boas-vindas à nossa *nova família*", community: 'Fresquinho da *comunidade*',
     sayHi: 'Venha dizer oi', watch: "Assista e torça por eles", discover: 'Ver tudo em Descobrir', newMember: 'Novo membro',
@@ -156,7 +159,13 @@ function dateTile(iso, locale) {
   };
 }
 
-const H2 = (text) => `<h2 style="margin:28px 0 14px;font-family:${SERIF};font-size:28px;line-height:1.2;font-weight:600;color:${BRAND.text}">${goldWords(text)}</h2>`;
+const H2 = (text) => `<h2 style="margin:28px 0 14px;font-family:${SERIF};font-size:28px;line-height:1.2;font-weight:600;color:${BRAND.gold}">${goldWords(text)}</h2>`;
+/** One line of a list: its first sentence stands out when there is more after it, as in the sign-up email's steps. */
+const listLine = (t) => { const m = /^(.{2,60}?[.!?])\s+(\S.*)$/.exec(t); return m ? `<b style="color:${BRAND.text}">${linkify(m[1])}</b> ${linkify(m[2])}` : linkify(t); };
+/** The sign-up email's gold numbers (steps) and gold bullets. */
+const listHtml = (items, numbered) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 10px">${items.map((t, i) => `<tr><td width="${numbered ? 40 : 24}" valign="top" style="padding:0 0 ${numbered ? 14 : 10}px;color:${BRAND.gold};font-family:${SANS};font-size:${numbered ? 14 : 22}px;line-height:27px">${numbered
+  ? `<table role="presentation" width="28" cellpadding="0" cellspacing="0" border="0" bgcolor="${BRAND.gold}" style="background:${BRAND.gold};border-radius:14px"><tr><td align="center" style="font-family:${SANS};font-size:14px;font-weight:700;line-height:28px;color:#0b0b0d">${i + 1}</td></tr></table>`
+  : '&bull;'}</td><td valign="top" style="padding:0 0 ${numbered ? 14 : 10}px;font-family:${SANS};font-size:17px;line-height:1.6;color:${BRAND.text}">${listLine(t)}</td></tr>`).join('')}</table>`;
 const box = (inner, pad = '18px 20px') => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${BRAND.card}" style="background:${BRAND.card};border:1px solid ${BRAND.line};border-radius:2px;border-collapse:separate;margin:0 0 14px"><tr><td class="card-pad" style="padding:${pad}">${inner}</td></tr></table>`;
 const space = (px) => `<div style="height:${px}px;line-height:${px}px;font-size:0">&nbsp;</div>`;
 
@@ -240,14 +249,16 @@ function featureHtml(f, w) {
 /**
  * The whole email.
  * input: {
- *   lang, siteUrl, logoUrl?, subject, kicker?, heading? (with *one gold word*), preheader?,
+ *   lang, siteUrl, logoUrl?, hero? ({ url, alt }: a picture the width of the email, in place of the logo), subject, kicker?, heading? (with *one gold word*), preheader?,
  *   blocks: [{ p } | { quote } | { code } | { button: { href, label, ghost? } } | { small } | { h2 }
  *            | { cards: { heading?, items } } | { members: { heading?, items, button? } } | { feature: {...} }],
- *   signature?: { closing?, name, title, photo? },  // the founder's sign-off (email_settings)
+ *   signature?: { closing?, name, title, photo? },  // thanks: the digest's line; closing: none unless given
  *   signOff?,                                       // a plain sign-off instead (a guide signs as itself)
  *   footer: { note?, unsubscribeUrl?, settingsUrl? }, isTest?, testNote?,
  *   noLinks?,                                       // the sign-in code: no links at all
+ *   area?,                                          // signatureAreaOptions(env): phone, WhatsApp, contact card, address
  * }
+ * Every email then ends with the shared signature area (emailSignatureArea.js), whatever it was given.
  * Answers { subject, html, text }.
  */
 export function brandedEmail(input) {
@@ -268,6 +279,9 @@ export function brandedEmail(input) {
 
   const rows = blocks.map((b) => {
     if (b.p != null) return P(String(b.p).split('\n').map((l) => linkify(l)).join('<br>'));
+    if (b.gold != null) return P(String(b.gold).split('\n').map((l) => linkify(l).replace(/\*([^*]+)\*/g, `<b style="color:${BRAND.gold}">$1</b>`)).join('<br>'));
+    if (b.steps) return listHtml(b.steps, true);
+    if (b.bullets) return listHtml(b.bullets, false);
     if (b.h2 != null) return H2(b.h2);
     if (b.quote != null) return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 16px"><tr><td style="border-left:3px solid ${BRAND.gold};padding:4px 0 4px 14px;font-family:${SERIF};font-size:19px;font-style:italic;line-height:1.5;color:${BRAND.text}">${String(b.quote).split('\n').map((l) => linkify(l)).join('<br>')}</td></tr></table>`;
     if (b.code != null) return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 20px"><tr><td bgcolor="${BRAND.tile}" style="background:${BRAND.tile};border:1px solid ${BRAND.gold};border-radius:2px;padding:16px 26px;font-family:${SANS};font-size:32px;font-weight:600;letter-spacing:8px;color:${BRAND.gold}">${esc(b.code)}</td></tr></table>`;
@@ -284,62 +298,58 @@ export function brandedEmail(input) {
   });
 
   const sig = input.signature && String(input.signature.name ?? '').trim() ? input.signature : null;
-  const signatureHtml = sig
+  // The one sign-off is "With Kindness," in the signature area (EM-SIG-002); an email may still pass its own closing. Who signs is the shared signature block under them (EM-SIG-001), not a name in a circle.
+  const closingHtml = sig
     ? (sig.thanks ? `<p style="margin:28px 0 0;padding-top:24px;border-top:1px solid ${BRAND.line};font-family:${SANS};font-size:17px;line-height:1.6;color:${BRAND.text}">${esc(sig.thanks)}</p>` : '')
-      + `<p style="margin:${sig.thanks ? '10px' : '28px'} 0 12px;font-family:${SERIF};font-size:24px;font-style:italic;font-weight:600;color:${BRAND.gold}">${esc(sig.closing ?? w.closing)}</p>`
-      + `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td valign="middle" style="padding:0 12px 0 0">${circle(sig.name, sig.photo, 48)}</td>`
-      + `<td valign="middle"><p style="margin:0;font-family:${SANS};font-size:16px;font-weight:600;color:${BRAND.text}">${esc(sig.name)}</p>`
-      + (sig.title ? `<p style="margin:2px 0 0;font-family:${SANS};font-size:13px;color:${BRAND.muted}">${esc(sig.title)}</p>` : '') + '</td></tr></table>'
+      + (sig.closing ? `<p style="margin:${sig.thanks ? '10px' : '28px'} 0 0;font-family:${SERIF};font-size:24px;font-style:italic;font-weight:600;color:${BRAND.gold}">${esc(sig.closing)}</p>` : '')
     : (input.signOff ? `<p style="margin:24px 0 0;font-family:${SANS};font-size:17px;line-height:1.6;color:${BRAND.text}">${esc(input.signOff).replace(/\n/g, '<br>')}</p>` : '');
 
-  const why = footer.note ? footer.note : (unsubscribeUrl ? '' : w.whyRequired);
-  const footerLinks = noLinks ? '' : [
-    `<a href="${esc(settingsUrl)}" style="color:${BRAND.gold};text-decoration:underline">${esc(unsubscribeUrl ? w.howOften : w.settings)}</a>`,
-    unsubscribeUrl ? `<a href="${esc(unsubscribeUrl)}" style="color:${BRAND.gold};text-decoration:underline">${esc(w.unsubscribe)}</a>` : '',
-  ].filter(Boolean).join(' &middot; ');
-  const host = site.replace(/^https:\/\//, '');
+  const why = footer.note ? footer.note : w.whyRequired;
+  const area = signatureArea({ ...(input.area ?? {}), lang, noLinks, reason: why,
+    links: [{ href: settingsUrl, label: unsubscribeUrl ? w.howOften : w.settings }, ...(unsubscribeUrl ? [{ href: unsubscribeUrl, label: w.unsubscribe }] : [])] });
 
   const preheader = String(input.preheader ?? '').trim();
   const html = [
     `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">`,
     '<meta name="x-apple-disable-message-reformatting"><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark">',
     `<title>${esc(plainWords(heading) || subject)}</title>`,
-    '<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&amp;family=Inter:wght@400;600&amp;display=swap" rel="stylesheet">',
+    '<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&amp;family=Inter:wght@400;600&amp;family=Montserrat:wght@600;700&amp;display=swap" rel="stylesheet">',
     '<style>',
     ':root{color-scheme:dark;supported-color-schemes:dark}',
     `body{margin:0;padding:0;background:${BRAND.ink}}`,
-    '@media (max-width:480px){.px{padding-left:20px!important;padding-right:20px!important}.card-pad{padding:14px 16px 16px!important}.m-h1{font-size:32px!important}.cal-col{width:92px!important;padding:14px 6px!important}}',
+    area.css,
+    `@media (max-width:480px){.px{padding-left:20px!important;padding-right:20px!important}.card-pad{padding:14px 16px 16px!important}.m-h1{font-size:32px!important}.cal-col{width:92px!important;padding:14px 6px!important}${area.mediaCss}${area.footerMediaCss}}`,
     '</style>',
     `</head><body style="margin:0;padding:0;background:${BRAND.ink}">`,
     preheader ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">${esc(preheader)}</div>` : '',
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${BRAND.ink}" style="background:${BRAND.ink}"><tr><td align="center" style="padding:0 0 24px">`,
     `<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="${BRAND.ink}" style="width:100%;max-width:600px;background:${BRAND.ink}">`,
     // The header: the full clapper logo over a soft gold glow, a small gold line, then the heading.
+    ...(input.hero ? [`<tr><td align="center" bgcolor="#0b0b0d" style="padding:0 0 8px;background:#0b0b0d"><img src="${esc(input.hero.url)}" width="600" alt="${esc(input.hero.alt)}" style="display:block;width:100%;max-width:600px;height:auto;border:0;color:${BRAND.gold};font-family:${SERIF};font-size:22px"/>`] : [
     `<tr><td class="px" align="center" bgcolor="${BRAND.ink}" style="padding:40px 32px 8px;background-color:${BRAND.ink};background-image:radial-gradient(ellipse at 50% 30%,${BRAND.glow} 0%,${BRAND.ink} 70%)">`,
     (noLinks ? '' : `<a href="${esc(site)}" style="text-decoration:none">`)
       + `<img src="${esc(logo)}" width="150" alt="${esc(w.logoAlt)}" style="display:block;margin:0 auto;border:0;width:150px;height:auto;color:${BRAND.gold};font-family:${SERIF};font-size:26px;font-weight:600;line-height:1.2"/>`
-      + (noLinks ? '' : '</a>'),
+      + (noLinks ? '' : '</a>')]),
     kicker ? `<p style="margin:18px 0 0;font-family:${SANS};font-size:12px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:${BRAND.gold}">${esc(kicker)}</p>` : '',
     '</td></tr>',
     input.isTest && input.testNote ? `<tr><td class="px" style="padding:12px 32px 0;font-family:${SANS};font-size:13px;color:${BRAND.gold}">${esc(input.testNote)}</td></tr>` : '',
     `<tr><td class="px" style="padding:18px 32px 36px">`,
     heading ? `<h1 class="m-h1" style="margin:0 0 22px;font-family:${SERIF};font-size:42px;line-height:1.12;font-weight:600;color:${BRAND.text}">${goldWords(heading)}</h1>` : '',
     ...rows,
-    signatureHtml,
+    closingHtml,
+    area.signatureHtml,
     '</td></tr>',
-    `<tr><td class="px" align="center" bgcolor="${BRAND.footer}" style="background:${BRAND.footer};padding:28px 32px;border-top:1px solid ${BRAND.line}">`,
-    `<img src="${esc(logo)}" width="44" alt="${esc(w.logoAlt)}" style="display:block;margin:0 auto 12px;border:0;width:44px;height:auto;color:${BRAND.gold};font-family:${SERIF};font-size:14px"/>`,
-    `<p style="margin:0 0 8px;font-family:${SANS};font-size:13px;line-height:1.6;color:${BRAND.muted}">${esc(w.human)}</p>`,
-    why ? `<p style="margin:0 0 8px;font-family:${SANS};font-size:12px;line-height:1.6;color:${BRAND.muted}">${esc(why)}</p>` : '',
-    footerLinks ? `<p style="margin:0 0 8px;font-family:${SANS};font-size:12px;line-height:1.6">${footerLinks}</p>` : '',
-    `<p style="margin:0;font-family:${SANS};font-size:12px;line-height:1.6;color:${BRAND.muted}">${esc(ORG_NAME)}<br>${esc(nonprofitLine(lang))}</p>`,
-    `<p style="margin:8px 0 0;font-family:${SANS};font-size:12px;color:${BRAND.muted}">${esc(host)}</p>`,
-    '</td></tr>',
+    // The footer is the shared one: Follow the collective, the company, the nonprofit line, the address, then why you got
+    // this with the email's own links.
+    area.footerHtml,
     '</table></td></tr></table></body></html>',
   ].join('');
 
   const textBlocks = blocks.map((b) => {
     if (b.p != null) return String(b.p);
+    if (b.gold != null) return String(b.gold).replace(/\*([^*]+)\*/g, '$1');
+    if (b.steps) return b.steps.map((t, i) => `${i + 1}. ${t}`).join('\n');
+    if (b.bullets) return b.bullets.map((t) => `• ${t}`).join('\n');
     if (b.h2 != null) return plainWords(b.h2);
     if (b.quote != null) return String(b.quote).split('\n').map((l) => `> ${l}`).join('\n');
     if (b.code != null) return String(b.code);
@@ -365,14 +375,9 @@ export function brandedEmail(input) {
     input.isTest && input.testNote ? input.testNote : '',
     heading && plainWords(heading) !== subject ? plainWords(heading) : '',
     ...textBlocks,
-    sig ? `${sig.thanks ? `${sig.thanks}\n\n` : ''}${sig.closing ?? w.closing}\n${sig.name}${sig.title ? `\n${sig.title}` : ''}` : (input.signOff ?? ''),
-    '--',
-    w.human,
-    why,
-    unsubscribeUrl && !noLinks ? `${w.textUnsubscribe} ${unsubscribeUrl}` : '',
-    noLinks ? '' : `${unsubscribeUrl ? w.textSettings : w.textSettingsRequired} ${settingsUrl}`,
-    `${ORG_NAME}\n${nonprofitLine(lang)}`,
-    host,
+    sig ? [sig.thanks, sig.closing].filter(Boolean).join('\n\n') : (input.signOff ?? ''),
+    area.signatureText,
+    area.footerText,
   ].filter(Boolean).join('\n\n');
   return { subject, html, text };
 }

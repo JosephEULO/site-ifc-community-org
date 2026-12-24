@@ -3,7 +3,7 @@
 // each language, on no switch. Never "tax-deductible". Pure renders: no Worker, no network.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { brandedEmail, NONPROFIT_LINE, ORG_NAME, nonprofitLine } from '../src/emailLayout.js';
+import { brandedEmail, NONPROFIT_LINE, nonprofitLine } from '../src/emailLayout.js';
 import { renderInviteEmail } from '../src/modules/senders.js';
 
 const EN = 'Incorporated nonprofit · Federal 501(c)(3) recognition pending';
@@ -15,13 +15,15 @@ test('the line is the website footer’s exact wording, with translations, and n
   assert.equal(nonprofitLine('xx'), EN, 'unknown language falls back to English');
 });
 
-test('the branded layout: under the name in the footer, above the address, html and text, in each language', () => {
+test('the branded layout: under the company name in the footer, above the address, html and text, in each language', () => {
+  // Since EM-SIG-001 the footer is the sign-up email's: "indie film collective inc.", the nonprofit line, then the address.
   for (const lang of ['en', 'es', 'fr', 'pt']) {
     const e = brandedEmail({ lang, siteUrl: 'https://example.test', subject: 'Hi', blocks: [{ p: 'Hello' }], footer: { unsubscribeUrl: 'https://example.test/u' } });
-    const at = e.html.indexOf(`${ORG_NAME}<br>${NONPROFIT_LINE[lang]}`);
-    assert.ok(at > e.html.indexOf('Hello'), `${lang}: in the footer, after the body`);
-    assert.ok(e.html.indexOf('>example.test<', at) > at, `${lang}: above the site's address`);
-    assert.ok(e.text.includes(`${ORG_NAME}\n${NONPROFIT_LINE[lang]}`), `${lang}: text`);
+    const co = e.html.indexOf('>indie film collective inc.</span>');
+    const at = e.html.indexOf(`<p class="f-np" style="margin:0;color:#8e8e94">${NONPROFIT_LINE[lang]}</p>`);
+    assert.ok(co > e.html.indexOf('Hello') && at > co, `${lang}: in the footer, after the body, under the name`);
+    assert.ok(e.html.indexOf('668 N. Broad St, Studio A-7, Elizabeth, NJ 07208', at) > at, `${lang}: above the address`);
+    assert.ok(e.text.includes(`indie film collective inc.\n${NONPROFIT_LINE[lang]}\n668 N. Broad St`), `${lang}: text`);
   }
 });
 
@@ -29,6 +31,6 @@ test('the invite email: the branded and the plain version both carry it', () => 
   for (const v2 of [true, false]) {
     const e = renderInviteEmail('Alex', 'https://example.test/join?invite=x', { v2, siteUrl: 'https://example.test' });
     assert.ok(e.html.includes(EN), `v2=${v2} html`);
-    assert.ok(e.text.includes(`${ORG_NAME}\n${EN}`), `v2=${v2} text`);
+    assert.ok(e.text.includes(`indie film collective inc.\n${EN}`), `v2=${v2} text`);
   }
 });

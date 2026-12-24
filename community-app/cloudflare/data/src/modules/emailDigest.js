@@ -7,6 +7,7 @@
 import { nowIso } from '../http.js';
 import { sendTransactionalEmail } from '../email.js';
 import { brandedEmail, emailTemplateV2On } from '../emailLayout.js';
+import { signatureAreaBlock, signatureAreaOptions } from '../emailSignatureArea.js';
 import { emailInsightsOn } from './emailInsights.js';
 import { SERIES } from './emailTracking.js';
 
@@ -41,8 +42,12 @@ export async function digestCounts(env, at = new Date()) {
   return SERIES.filter((s) => (by.get(s)?.sent ?? 0) > 0).map((s) => ({ series: s, number: displayNumber(s), name: SERIES_NAMES[s], ...by.get(s) }));
 }
 
+// The sign-up email's signature area ends the digest too (EM-SIG-001), with its Email settings link.
+const block = (area, siteUrl) => signatureAreaBlock({ ...area, lang: 'en', reason: DIGEST_REASON, links: [{ href: `${siteUrl}/settings`, label: 'Email settings' }] });
+const sigText = (area, siteUrl) => block(area, siteUrl).text;
 /** The digest's words (plain text, and the branded layout when it is on). */
-export function renderDigest(rows, { day, siteUrl, v2 }) {
+const DIGEST_REASON = 'You get this because you are a Super Admin of the Indie Film Collective.';
+export function renderDigest(rows, { day, siteUrl, v2, area = {} }) {
   const total = rows.reduce((n, r) => n + r.sent, 0);
   const subject = `Email digest for ${day}: ${total} sent`;
   const line = (r) => `${r.number} · ${r.name}: sent ${r.sent}, delivered ${r.delivered}, opened ${r.opened}, clicked ${r.clicked}, bounced ${r.bounced}, spam ${r.complained}`;
@@ -53,12 +58,12 @@ export function renderDigest(rows, { day, siteUrl, v2 }) {
     const html = brandedEmail({ lang: 'en', siteUrl, subject, heading: 'Your daily email *digest*', preheader: `${total} sent`,
       blocks: [{ p: `In the last 24 hours, ${total} onboarding email${total === 1 ? '' : 's'} went out.` }, ...rows.map((r) => ({ p: line(r) })),
         { small: note }, { button: { href: where, label: 'Open the sign-up cards' } }],
-      footer: { note: 'You get this because you are a Super Admin of the Indie Film Collective.', settingsUrl: `${siteUrl}/settings` } });
-    return { subject, html: html.html, text };
+      footer: { note: DIGEST_REASON, settingsUrl: `${siteUrl}/settings` }, area });
+    return { subject, html: html.html, text: `${text}\n\n${sigText(area, siteUrl)}` };
   }
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  const html = `<!doctype html><html lang="en"><body style="font-family:Arial,sans-serif;color:#1d1b18"><p>${esc(`In the last 24 hours, ${total} onboarding email${total === 1 ? '' : 's'} went out.`)}</p><ul>${rows.map((r) => `<li>${esc(line(r))}</li>`).join('')}</ul><p style="font-size:12px;color:#6b665c">${esc(note)}</p><p><a href="${esc(where)}">Open the sign-up cards</a></p></body></html>`;
-  return { subject, html, text };
+  const html = `<!doctype html><html lang="en"><body style="font-family:Arial,sans-serif;color:#1d1b18"><p>${esc(`In the last 24 hours, ${total} onboarding email${total === 1 ? '' : 's'} went out.`)}</p><ul>${rows.map((r) => `<li>${esc(line(r))}</li>`).join('')}</ul><p style="font-size:12px;color:#6b665c">${esc(note)}</p><p><a href="${esc(where)}">Open the sign-up cards</a></p>${block(area, siteUrl).html}</body></html>`;
+  return { subject, html, text: `${text}\n\n${sigText(area, siteUrl)}` };
 }
 
 /** Every Super Admin's own address, from the data. */
@@ -81,7 +86,7 @@ export async function runEmailDigest(env, at = new Date(), { siteUrl = '' } = {}
   const claim = await env.DB.prepare('insert into email_digest_runs (day, recipients, sends, created_at) values (?1, 0, ?2, ?3) on conflict (day) do nothing')
     .bind(day, rows.reduce((n, r) => n + r.sent, 0), nowIso()).run();
   if (!claim.meta.changes) return { status: 200, body: { skipped: 'Already sent today.' } };
-  const mail = renderDigest(rows, { day, siteUrl, v2: await emailTemplateV2On(env) });
+  const mail = renderDigest(rows, { day, siteUrl, v2: await emailTemplateV2On(env), area: signatureAreaOptions(env) });
   let sent = 0;
   for (const p of to) {
     // One email per Super Admin, to their own address only.

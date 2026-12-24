@@ -123,33 +123,40 @@ test('on: the weekly summary in the site’s dark look, warm and personal, with 
   assert.match(html, /Paper Boats<\/p>/);
   assert.match(html, new RegExp(`href="${SITE}/rough-cuts/f1"[^>]*>Watch and cheer them on</a>`));
   assert.match(html, new RegExp(`href="${SITE}/discover"[^>]*>See everything on Discover</a>`));
-  // The thank-you line, then the founder's sign-off (the default in email_settings), not a generic one.
-  assert.match(html, />Thank you for making this a place where filmmakers lift each other up\.<\/p><p[^>]*color:#fcc01a">See you on set,<\/p>/);
-  assert.match(html, />Joseph Eulo<\/p><p[^>]*>Founder, Indie Film Collective<\/p>/);
-  assert.match(html, />JE<\/td>/);
-  // The footer: darker, why they get it, Change how often · Unsubscribe in gold, and the site's address.
+  // The thank-you line, then the sign-up email's signature area (EM-SIG-001), not a name in a circle.
+  assert.match(html, />Thank you for making this a place where filmmakers lift each other up\.<\/p>/);
+  assert.doesNotMatch(html, /See you on set/, 'one sign-off (EM-SIG-002)');
+  assert.match(html, /class="sig-kind"[^>]*>With Kindness,<\/td>/);
+  assert.match(html, /Lights\. Camera\. <em style="color:#fcc01a">Community\.<\/em>/);
+  assert.match(html, /class="sig-name">Joseph A\. Eulo<\/p>/);
+  assert.match(html, /<img class="sig-photo" src="https:\/\/www\.theindiefilmcollective\.org\/assets\/email\/photo2\.jpg"/);
+  assert.doesNotMatch(html, />JE<\/td>/);
+  // The footer: the sign-up email's, why they get it, then Change how often · Unsubscribe, and the street address.
   assert.match(html, /bgcolor="#08080a"/);
   assert.match(html, /Email summary is set to Weekly/);
-  assert.match(html, new RegExp(`href="${SITE}/settings#notifications" style="color:#fcc01a[^"]*">Change how often</a> &middot; <a href="${SITE}/settings#notifications" style="color:#fcc01a[^"]*">Unsubscribe</a>`));
-  assert.match(html, />ifc-staging\.pages\.dev<\/p>/);
+  assert.match(html, new RegExp(` · <a href="${SITE}/settings#notifications" style="color:#b0b0b4">Change how often</a> · <a href="${SITE}/settings#notifications" style="color:#b0b0b4">Unsubscribe</a></p>`));
+  assert.match(html, />668 N\. Broad St, Studio A-7, Elizabeth, NJ 07208<\/p>/);
   // Styles on each element; one small <style>; no scripts; the only outside link is the fonts, with fallbacks named.
   assert.equal((html.match(/<style>/g) ?? []).length, 1);
   assert.doesNotMatch(html, /<script|javascript:/i);
   assert.deepEqual([...html.matchAll(/<link [^>]*href="([^"]+)"/g)].map((x) => new URL(x[1].replace(/&amp;/g, '&')).host), ['fonts.googleapis.com']);
   assert.match(html, /Georgia/);
-  // Every picture has alt text.
-  for (const img of html.match(/<img [^>]*>/g) ?? []) assert.match(img, / alt="[^"]+"/);
+  // Every picture has alt text; the only empty ones are the signature area's decorative icons (as on the website's email).
+  for (const img of html.match(/<img [^>]*>/g) ?? []) {
+    if (/ alt=""/.test(img)) assert.match(img, /assets\/email\/(c-|g-)/, img);
+    else assert.match(img, / alt="[^"]+"/);
+  }
   // Plain text alongside, with the same content.
   const text = m.textContent;
   assert.match(text, /^Hi Ana, we saved you a seat/);
   assert.match(text, /- Shorts night: screening\n {2}Online · Fri, Jan 15, 6:30 PM ET · Hoboken, NJ\n {2}Save your seat: https:\/\/ifc-staging\.pages\.dev\/events\/e1/);
   assert.match(text, /- Gia Demo \(Actor · Testville\): https:\/\/ifc-staging\.pages\.dev\/members\/giademo/);
-  assert.match(text, /Thank you for making this a place where filmmakers lift each other up\.\n\nSee you on set,\nJoseph Eulo\nFounder, Indie Film Collective/);
+  assert.match(text, /Thank you for making this a place where filmmakers lift each other up\.\n\nLights\. Camera\. Community\.\n\nWith Kindness,\n\nJoseph A\. Eulo\nFounder & Community Director\nindie film collective/);
   assert.match(text, /Unsubscribe: https:\/\/ifc-staging\.pages\.dev\/settings#notifications/);
   assert.doesNotMatch(text, /<|\*seat\*/, 'no HTML or heading marks in the plain text');
 });
 
-test('the sign-off is a setting: the Super Admin changes it, it is logged, and the next emails carry it', async () => {
+test('the sign-off setting is still saved and logged, but every email signs with the sign-up email’s signature area', async () => {
   const get = await w.call('/admin/email-settings', { token: admin.token });
   assert.deepEqual(get.body, { name: 'Joseph Eulo', title: 'Founder, Indie Film Collective' });
   assert.equal((await w.call('/admin/email-settings', { token: ana.token })).status, 403);
@@ -160,7 +167,9 @@ test('the sign-off is a setting: the Super Admin changes it, it is logged, and t
   await setModule('email_template_v2', true);
   await queue('weekly_digest', ana.id, DIGEST);
   await run();
-  assert.match(sent.at(-1).htmlContent, />Sam Host<\/p><p[^>]*>Community lead<\/p>/);
+  // EM-SIG-001 (owner, Dec 22, 2026): every email uses the sign-up email's signature area, so the setting no longer shows.
+  assert.doesNotMatch(sent.at(-1).htmlContent, /Sam Host|Community lead/);
+  assert.match(sent.at(-1).htmlContent, /class="sig-name">Joseph A\. Eulo<\/p>/);
   await w.call('/admin/email-settings', { method: 'PUT', token: admin.token, body: { signoffName: 'Joseph Eulo', signoffTitle: 'Founder, Indie Film Collective' } });
 });
 
@@ -243,7 +252,7 @@ test('on: a Lab email keeps its words; a link at the end of a paragraph becomes 
   assert.doesNotMatch(m.htmlContent, />Unsubscribe</, 'no unsubscribe on a required email');
   assert.match(m.htmlContent, />Email settings</);
   assert.match(m.htmlContent, />From the Indie Film Collective<\/p>/, 'the small gold line');
-  assert.match(m.htmlContent, />See you on set,</);
+  assert.match(m.htmlContent, />With Kindness,</);
 });
 
 test('on: a guide email signs as the guide, and carries its one-click unsubscribe in the footer and in List-Unsubscribe', async () => {
@@ -256,8 +265,9 @@ test('on: a guide email signs as the guide, and carries its one-click unsubscrib
   const list = m.headers?.['List-Unsubscribe'];
   assert.match(list, /^<https:\/\/ifc-staging\.pages\.dev\/unsubscribe\?token=/);
   const url = list.slice(1, -1);
-  assert.ok(m.htmlContent.includes(`<a href="${url.replace(/&/g, '&amp;')}" style="color:#fcc01a;text-decoration:underline">Unsubscribe</a>`), 'the same one-click link in the footer');
+  assert.ok(m.htmlContent.includes(`<a href="${url.replace(/&/g, '&amp;')}" style="color:#b0b0b4">Unsubscribe</a>`), 'the same one-click link in the footer');
   assert.doesNotMatch(m.htmlContent, /See you on set,/, 'a guide signs as itself');
+  assert.match(m.htmlContent, /class="sig-name">Joseph A\. Eulo<\/p>/, 'then the sign-up email’s signature area');
 });
 
 test('the sign-in code: off, as before; on, the dark layout with the code set apart and still no links at all', async () => {
@@ -276,6 +286,9 @@ test('the sign-in code: off, as before; on, the dark layout with the code set ap
   assert.doesNotMatch(on.htmlContent, /<a /, 'no links: the logo is not linked and there is no settings link');
   assert.doesNotMatch(on.textContent, /https?:/, 'no links in the plain text either');
   assert.match(on.textContent, new RegExp(`^Your sign-in code\\n\\n[\\s\\S]*${code}`));
+  // EM-SIG-001: the sign-up email's signature area, with no links (the pictures are the website's files).
+  assert.match(on.htmlContent, /class="sig-name">Joseph A\. Eulo<\/p>/);
+  assert.match(on.textContent, /Lights\. Camera\. Community\./);
 });
 
 test('onboarding invite: off as before; on, the dark layout with an inviting button and the founder’s sign-off', async () => {
@@ -295,7 +308,7 @@ test('onboarding invite: off as before; on, the dark layout with an inviting but
   assert.equal(m.subject, 'You’re invited to the Indie Film Collective');
   assert.match(m.htmlContent, new RegExp(`href="${SITE}/join\\?invite=[0-9a-f]{64}" style="[^"]*">Come join us</a>`));
   assert.match(m.textContent, new RegExp(`Come join us: ${SITE}/join\\?invite=[0-9a-f]{64}`));
-  assert.match(m.htmlContent, />Joseph Eulo</);
+  assert.match(m.htmlContent, />Joseph A\. Eulo</);
 });
 
 test('the layout on its own: escaping, only https links and images, titles tidied but never reworded, no slow regexes', () => {

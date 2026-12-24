@@ -64,7 +64,7 @@ export function UserMenu() {
           align="end"
           sideOffset={10}
           collisionPadding={12}
-          className="z-50 max-h-[calc(100dvh-5rem)] w-[min(22rem,calc(100vw-1.5rem))] overflow-y-auto rounded-2xl border border-line bg-surface p-3 text-text shadow-2xl shadow-black/70"
+          className="z-50 max-h-[var(--radix-dropdown-menu-content-available-height)] w-[min(22rem,calc(100vw-1.5rem))] overflow-y-auto rounded-2xl border border-line bg-surface p-3 text-text shadow-2xl shadow-black/70"
         >
           <div className="flex items-center gap-4 px-2 pb-3 pt-2">
             <Avatar member={me} size="lg" className="ring-2 ring-tungsten" />
