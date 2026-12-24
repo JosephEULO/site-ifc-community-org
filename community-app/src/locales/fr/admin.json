@@ -493,7 +493,7 @@
     },
     "member_score": {
       "label": "Score d’activité {{name}}",
-      "description": "Un score d’activité privé pour chaque membre, sur son propre profil et sa page d’accueil, avec le détail et des conseils pour l’augmenter. Seul le membre voit le sien : personne d’autre, et aucun classement. Les personnes de démonstration et les comptes IA ne comptent jamais. Désactivé au départ."
+      "description": "Un score d’activité privé pour chaque membre, sur sa page d’accueil, avec le détail et des conseils pour l’augmenter. Seul le membre voit le sien : personne d’autre, et aucun classement. Les personnes de démonstration et les comptes IA ne comptent jamais. Désactivé au départ."
     },
     "turnstile": {
       "label": "Cloudflare Turnstile",

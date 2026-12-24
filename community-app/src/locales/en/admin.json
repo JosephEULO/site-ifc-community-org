@@ -493,7 +493,7 @@
     },
     "member_score": {
       "label": "{{name}} activity score",
-      "description": "A private activity score for each member, on their own profile and home page, with a breakdown and tips to raise it. Only the member sees their own: no one else, and no rankings. Demo people and AI accounts never count. Starts off."
+      "description": "A private activity score for each member, on their Home page, with a breakdown and tips to raise it. Only the member sees their own: no one else, and no rankings. Demo people and AI accounts never count. Starts off."
     },
     "turnstile": {
       "label": "Cloudflare Turnstile",

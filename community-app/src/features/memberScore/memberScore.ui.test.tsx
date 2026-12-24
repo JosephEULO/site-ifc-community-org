@@ -1,7 +1,7 @@
-import { render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { routes } from '@/app/router';
 import { useSession } from '@/core/auth/session';
 import { adminStore } from '@/core/api/adminStore';
@@ -19,6 +19,8 @@ function renderAt(path: string, accountId: string) {
 }
 const title = `Your ${MEMBER_SCORE_NAME}`;
 beforeEach(() => { adminStore.replaceModules({}); useLayoutStore.setState({ choice: 'studio', openGroups: {} }); });
+
+afterEach(() => vi.unstubAllGlobals());
 
 describe('the private member score (Joey, Nov 17)', () => {
   it('weights contributing over volume: caps stop extra posts from adding more, and the parts add up to 100', () => {
@@ -49,14 +51,14 @@ describe('the private member score (Joey, Nov 17)', () => {
   });
 
   it('is off until the Super Admin switches it on', { timeout: 20000 }, async () => {
-    renderAt('/members/maya-okafor', 'member');
-    expect(await screen.findByRole('heading', { level: 1, name: 'Maya Okafor' }, W)).toBeInTheDocument();
+    renderAt('/', 'member');
+    expect(await screen.findByRole('heading', { level: 1 }, W)).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: title })).not.toBeInTheDocument();
   });
 
-  it('shows on the member’s own profile, marked private, with a breakdown and tips', { timeout: 20000 }, async () => {
+  it('shows on the member’s Home, marked private, with a breakdown and tips', { timeout: 20000 }, async () => {
     adminStore.replaceModules({ member_score: true });
-    renderAt('/members/maya-okafor', 'member');
+    renderAt('/', 'member');
     expect(await screen.findByRole('heading', { name: title }, W)).toBeInTheDocument();
     expect(screen.getByText(/Only you can see this/)).toBeInTheDocument();
     expect(screen.getByRole('img', { name: new RegExp(`^${title}: \\d+ out of 100$`) })).toBeInTheDocument();
@@ -72,16 +74,44 @@ describe('the private member score (Joey, Nov 17)', () => {
     expect(screen.queryByRole('heading', { name: title })).not.toBeInTheDocument();
   });
 
-  it('shows on the member’s home page', { timeout: 20000 }, async () => {
+  it.each(['studio', 'classic'] as const)('is not on the member’s own profile (%s layout; owner, Dec 23, 2026)', { timeout: 20000 }, async (choice) => {
     adminStore.replaceModules({ member_score: true });
-    renderAt('/', 'member');
-    expect(await screen.findByRole('heading', { name: title }, W)).toBeInTheDocument();
+    useLayoutStore.setState({ choice, openGroups: {} });
+    renderAt('/members/maya-okafor', 'member');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Maya Okafor' }, W)).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('heading', { name: title })).not.toBeInTheDocument());
   });
 
-  it('shows on the member’s own profile in the Classic layout too', { timeout: 20000 }, async () => {
+  it('shows on Home in the Classic layout too', { timeout: 20000 }, async () => {
     adminStore.replaceModules({ member_score: true });
     useLayoutStore.setState({ choice: 'classic', openGroups: {} });
-    renderAt('/members/maya-okafor', 'member');
-    expect(await screen.findByRole('heading', { name: title }, W)).toBeInTheDocument();
+    renderAt('/', 'member');
+    expect((await screen.findAllByRole('heading', { name: title }, W)).length).toBeGreaterThan(0);
+  });
+
+  it('plays the film countdown once by itself, again from its button, and always names the score (owner, Dec 23, 2026)', { timeout: 30000 }, async () => {
+    const cards: { cb: IntersectionObserverCallback; el?: Element }[] = [];
+    vi.stubGlobal('IntersectionObserver', class {
+      own: { cb: IntersectionObserverCallback; el?: Element };
+      constructor(cb: IntersectionObserverCallback) { this.own = { cb }; cards.push(this.own); }
+      observe(el: Element) { this.own.el = el; }
+      unobserve() {}
+      disconnect() {}
+      takeRecords() { return []; }
+    });
+    adminStore.replaceModules({ member_score: true });
+    renderAt('/', 'member');
+    await screen.findByRole('heading', { name: title }, W);
+    const card = () => document.querySelector('[data-leader]')!;
+    const seen = () => cards.filter((c) => c.el === card());
+    await waitFor(() => expect(seen()).toHaveLength(1));
+    expect(card()).toHaveAttribute('data-leader', 'score');
+    act(() => seen()[0]!.cb([{ isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver));
+    expect(card()).toHaveAttribute('data-leader', 'counting');
+    // The score is named for screen readers while the numbers run.
+    expect(screen.getByRole('img', { name: new RegExp(`^${title}: \\d+ out of 100$`) })).toBeInTheDocument();
+    await waitFor(() => expect(card()).toHaveAttribute('data-leader', 'score'), { timeout: 7000 });
+    fireEvent.click(screen.getByRole('button', { name: 'Play the countdown' }));
+    expect(card()).toHaveAttribute('data-leader', 'counting');
   });
 });

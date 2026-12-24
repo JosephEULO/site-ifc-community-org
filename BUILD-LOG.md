@@ -182,3 +182,11 @@ Example (illustrative): [timestamp] | [agent] | P2-004 | In Progress | filter im
 - [2026-12-23T08:18:24+00:00 | Claude Code (cloud) | app | model not recorded | EM-SIG-002 | Completed, awaiting review] The same signature block as the website, byte for byte in English. Emails no longer add "See you on set,". Built on the XMAS-001 branch, which changes the same layout. Not merged or deployed.
 
 - [2026-12-23T07:57:44+00:00 | Claude Code (cloud) | app | model not recorded | VIEWAS-002 | Completed, awaiting review] The account menu ended 18 px below the window, and the View as list opened out of sight. Both fixed. Not merged or deployed.
+
+- [2026-12-23T04:29:33+00:00 | Claude Code (cloud) | claude-code | model not recorded | SPARK-001 | Completed, awaiting owner] MemberScoreCard.tsx; Icon.tsx gains "card".
+
+- [2026-12-23T04:40:27+00:00 | Claude Code (cloud) | claude-code | model not recorded | SPARK-001 | Completed, awaiting owner] MemberScoreCard.tsx (ScoreLeader replaces the lens photo), styles.css, memberScore.json in four languages (one new label; es, fr, pt are drafts).
+
+- [2026-12-23T04:51:23+00:00 | Claude Code (cloud) | claude-code | model not recorded | SPARK-001 | Completed, awaiting owner] StudioProfile.tsx, ProfilePage.tsx, StudioHome.tsx, module description in four languages.
+
+- [2026-12-23T04:56:14+00:00 | Claude Code (cloud) | claude-code | model not recorded | SPARK-001 | Addendum] Owner: "On mobile and tablet the spark score needs to be adjust portionally to the screens". The ring is a share of the card and everything in the countdown a share of the ring; side by side on tablets; the one-line version at the top of Home now covers upright tablets too.

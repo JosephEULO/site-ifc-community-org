@@ -493,7 +493,7 @@
     },
     "member_score": {
       "label": "Puntuación de actividad {{name}}",
-      "description": "Una puntuación de actividad privada para cada miembro, en su propio perfil y su página de inicio, con un desglose y consejos para subirla. Solo el miembro ve la suya: nadie más, y sin clasificaciones. Las personas de demostración y las cuentas de IA nunca cuentan. Empieza desactivado."
+      "description": "Una puntuación de actividad privada para cada miembro, en su página de inicio, con un desglose y consejos para subirla. Solo el miembro ve la suya: nadie más, y sin clasificaciones. Las personas de demostración y las cuentas de IA nunca cuentan. Empieza desactivado."
     },
     "turnstile": {
       "label": "Cloudflare Turnstile",
