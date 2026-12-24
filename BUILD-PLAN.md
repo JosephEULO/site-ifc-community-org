@@ -187,3 +187,7 @@ Example (illustrative): P2-004 | searchable directory | depends P1-001 | accepta
 ## XMAS-002 (Dec 23, 2026): the name in lowercase in the Christmas invitation
 
 Impact: two fixed strings in senders.js (the invitation's footer reason and the gift logo's alt text). No switch, table or other email changes. Undo: revert the commit.
+
+## SIGNIN-001 (Dec 23, 2026): Sign in on the phone top bar
+
+Impact: StudioTopBar.tsx (one link per width) and navGroups.ts (near-me listed). No data, switch or server change. Undo: revert the commit.
