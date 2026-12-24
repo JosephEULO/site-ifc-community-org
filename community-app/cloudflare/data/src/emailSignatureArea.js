@@ -14,6 +14,10 @@
  *   street address, then one line saying why the person got the email, followed by the email's own links (Change how
  *   often, Email settings, Unsubscribe), so every unsubscribe link keeps working as before.
  *
+ * EM-SIG-002 (owner, Dec 23, 2026): "With Kindness," sits above the handwritten signature with a blank line after it, the
+ * photo lines up with the signature, and the email, the website and "Follow my work" sit under "indie film collective", with
+ * no line between them. It is the one sign-off: emails no longer add "See you on set," above it.
+ *
  * Pictures are the website's own files (https://www.theindiefilmcollective.org/assets/email/), never attachments.
  *
  * The phone, the WhatsApp link and the contact card are private or live on the website, so they are never written here:
@@ -38,10 +42,10 @@ const SIG_NONPROFIT = Object.freeze({
 });
 /** The area's own words. */
 const SIG_WORDS = Object.freeze({
-  en: { followMyWork: 'Follow my work', saveContact: 'Save my contact', followCollective: 'Follow the collective: ', facebookGroup: 'Facebook group' },
-  es: { followMyWork: 'Sigue mi trabajo', saveContact: 'Guardar mi contacto', followCollective: 'Sigue al colectivo: ', facebookGroup: 'Grupo de Facebook' },
-  fr: { followMyWork: 'Suivez mon travail', saveContact: 'Enregistrer mon contact', followCollective: 'Suivez le collectif : ', facebookGroup: 'Groupe Facebook' },
-  pt: { followMyWork: 'Siga meu trabalho', saveContact: 'Salvar meu contato', followCollective: 'Siga o coletivo: ', facebookGroup: 'Grupo no Facebook' },
+  en: { withKindness: 'With Kindness,', followMyWork: 'Follow my work', saveContact: 'Save my contact', followCollective: 'Follow the collective: ', facebookGroup: 'Facebook group' },
+  es: { withKindness: 'Con amabilidad,', followMyWork: 'Sigue mi trabajo', saveContact: 'Guardar mi contacto', followCollective: 'Sigue al colectivo: ', facebookGroup: 'Grupo de Facebook' },
+  fr: { withKindness: 'Avec bienveillance,', followMyWork: 'Suivez mon travail', saveContact: 'Enregistrer mon contact', followCollective: 'Suivez le collectif : ', facebookGroup: 'Groupe Facebook' },
+  pt: { withKindness: 'Com gentileza,', followMyWork: 'Siga meu trabalho', saveContact: 'Salvar meu contato', followCollective: 'Siga o coletivo: ', facebookGroup: 'Grupo no Facebook' },
 });
 const sigLang = (lang) => (SIG_WORDS[lang] ? lang : 'en');
 
@@ -91,26 +95,25 @@ export function signatureArea(opts = {}) {
     .map(([k, href, alt, title, wd]) => `<td valign="middle" style="padding:0 9.5px 0 0;color:#ffffff">${a(`target="_blank" rel="noopener" href="${href}"`, `<img class="ico-w" src="${img('s-' + k + '.png')}" width="${wd}" height="17.5" alt="${alt}" title="${title}" style="display:block;width:${wd}px;height:17.5px;border:0">${noLinks ? '' : `<img class="ico-g" src="${img('g-' + k + '.png')}" width="${wd}" height="17.5" alt="" style="display:none;max-height:0;overflow:hidden;mso-hide:all;width:${wd}px;height:17.5px;border:0">`}`)}</td>`).join('');
   const cRow = (icon, cls, inner) => `<tr><td class="sig-ico-td" width="21" valign="middle" style="padding:1.0px 0;color:#ffffff"><img src="${img(icon)}" width="13" height="13" alt="" style="display:block;width:13px;height:13px;border:0"></td><td valign="middle" style="padding:1.0px 0;line-height:1.3;font-family:Montserrat,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:11px;font-weight:600;color:#ffffff" class="${cls}">${inner}</td></tr>`;
   const css = '.sig-soctbl a img{transition:transform .15s ease}.sig-soctbl a:hover img{transform:translateY(-2px)}.sig-soctbl a:hover .ico-w{display:none!important}.sig-soctbl a:hover .ico-g{display:block!important;max-height:none!important;overflow:visible!important}';
-  const mediaCss = '.sig-photo{width:76px!important;height:74px!important}.sig-photo-td{width:86px!important;padding-right:10px!important}.sig-lcc{font-size:18px!important}.sig-btnwrap{display:block!important;text-align:center!important;margin-top:6px!important}.sig-btntbl{margin:0 auto!important}.sig-socwrap{display:block!important;margin:0 0 4px!important}.sig-soctbl{margin:0 auto!important}.sig-mywork{text-align:center!important}.sig-soctbl td{padding:0 6px!important}.t-full{display:none!important}.t-short{display:inline!important;max-height:none!important;overflow:visible!important}';
+  const mediaCss = '.sig-photo{width:76px!important;height:74px!important}.sig-photo-td{width:86px!important;padding-right:10px!important}.sig-lcc{font-size:18px!important}.sig-rows td{font-size:9px!important}.sig-ico-td{width:15px!important}.sig-ico-td img{width:11px!important;height:11px!important}.sig-btnwrap{display:block!important;margin-top:6px!important}.sig-socwrap{display:block!important;margin:0 0 4px!important}.sig-soctbl td{padding:0 8px 0 0!important}.t-full{display:none!important}.t-short{display:inline!important;max-height:none!important;overflow:visible!important}';
   const footerMediaCss = '.f-co{display:block!important}.f-sep{display:none!important}';
   const signatureHtml = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:17.5px;border-top:1.0px solid #2a2a30"><tr><td style="padding:14.5px 0 0;color:#ffffff">
 <p class="sig-lcc" style="margin:0 0 17.5px;text-align:center;font-family:Georgia,'Times New Roman',serif;font-size:20px;font-weight:600;line-height:1.15;color:#ffffff">Lights. Camera. <em style="color:#fcc01a">Community.</em></p>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-<td class="sig-photo-td" width="89.5" valign="middle" style="padding:0 13px 0 0;color:#ffffff"><img class="sig-photo" src="${img('photo2.jpg')}" width="83" height="81" alt="Joseph Eulo" style="display:block;width:83px;height:81px;border:2.5px solid #fcc01a;border-radius:13px"></td>
-<td valign="middle" style="color:#ffffff">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="font-size:0;line-height:0;color:#ffffff">&nbsp;</td><td class="sig-kind" style="padding:0 0 26px;font-family:Georgia,'Times New Roman',serif;font-size:17px;font-style:italic;line-height:1.2;color:#ffffff">${esc(w.withKindness)}</td></tr>
+<tr><td class="sig-photo-td" width="89.5" valign="top" style="padding:0 13px 0 0;color:#ffffff"><img class="sig-photo" src="${img('photo2.jpg')}" width="83" height="81" alt="Joseph Eulo" style="display:block;width:83px;height:81px;border:2.5px solid #fcc01a;border-radius:13px"></td>
+<td valign="top" style="color:#ffffff">
 <img class="sig-sig" src="${img('signature-white.png')}" width="195" alt="Joseph Eulo signature" style="display:block;width:195px;max-width:100%;height:auto;border:0;margin:0 0 3px">
 <p style="margin:0;font-family:Montserrat,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:16px;font-weight:700;line-height:1.1;color:#ffffff" class="sig-name">Joseph A. Eulo</p>
 <p style="margin:1.5px 0 0;line-height:1.25;font-family:Montserrat,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:12px;font-weight:700;color:#fcc01a" class="sig-title">Founder &amp; Community <span class="t-full">Director</span><span class="t-short" style="display:none;max-height:0;overflow:hidden;mso-hide:all">Dir.</span></p>
 <p style="margin:0;line-height:1.25;font-family:Montserrat,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:12px;font-weight:700;color:#ffffff">indie film collective</p>
-</td></tr></table>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 3px"><tr><td style="border-top:1.0px solid #e6e6e6;font-size:0;line-height:0;color:#ffffff">&nbsp;</td></tr></table>
-<table role="presentation" cellpadding="0" cellspacing="0">
+<table class="sig-rows" role="presentation" cellpadding="0" cellspacing="0" style="margin:5px 0 0">
 ${phone ? cRow('c-phone.png', 'sig-c', a(`href="tel:${esc(phone.tel)}" style="color:#ffffff;text-decoration:none"`, esc(phone.show))) + '\n' : ''}${cRow('c-email.png', 'sig-c sig-mail', a('href="mailto:joseph.eulo@theindiefilmcollective.org" style="color:#ffffff;text-decoration:none"', 'joseph.eulo@theindiefilmcollective.org'))}
 ${cRow('c-community.png', 'sig-c', a('target="_blank" rel="noopener" href="https://www.theindiefilmcollective.org/" style="color:#ffffff;text-decoration:none"', 'theindiefilmcollective.org'))}
 </table>
-<div style="margin-top:6.5px">
+<div style="margin-top:12px">
 <div class="sig-socwrap" style="display:inline-block;vertical-align:bottom;margin:0 8px 5px 0"><p class="sig-mywork" style="margin:0 0 5px;font-family:Montserrat,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#8e8e94">${esc(w.followMyWork)}</p><table class="sig-soctbl" role="presentation" cellpadding="0" cellspacing="0"><tr>${social}</tr></table></div>
 ${vcard ? `<div class="sig-btnwrap" style="display:inline-block;vertical-align:bottom;margin:0 0 5px"><table class="sig-btntbl" role="presentation" cellpadding="0" cellspacing="0"><tr><td bgcolor="#fcc01a" style="background:#fcc01a;border-radius:3px;color:#0b0b0d"><a href="${esc(vcard)}" download="Joseph Eulo.vcf" style="display:inline-block;font-family:Montserrat,'Helvetica Neue',Helvetica,Arial,sans-serif;color:#0b0b0d;font-weight:700;font-size:10px;text-decoration:none;padding:5px 10px;white-space:nowrap">${esc(w.saveContact)}</a></td></tr></table></div>\n` : ''}</div>
+</td></tr></table>
 </td></tr></table>`;
   const linkHtml = links.map((l) => ` · <a href="${esc(l.href)}" style="color:#b0b0b4">${esc(l.label)}</a>`).join('');
   // The website's footer, with its font written on the cell: this layout's table sets no font of its own.
@@ -120,7 +123,7 @@ ${vcard ? `<div class="sig-btnwrap" style="display:inline-block;vertical-align:b
 <p class="f-np" style="margin:0;color:#8e8e94">${esc(SIG_NONPROFIT[lang])}</p>
 <p class="f-addr" style="margin:0;color:#8e8e94">${esc(street)}</p>
 ${reason || linkHtml ? `<p style="margin:0;color:#8e8e94">${esc(reason)}${reason ? linkHtml : linkHtml.replace(/^ · /, '')}</p>\n` : ''}</td></tr>`;
-  const signatureText = ['Lights. Camera. Community.',
+  const signatureText = ['Lights. Camera. Community.', w.withKindness,
     ['Joseph A. Eulo', 'Founder & Community Director', 'indie film collective', ...(phone ? [phone.show] : []), 'joseph.eulo@theindiefilmcollective.org', 'theindiefilmcollective.org'].join('\n')].join('\n\n');
   const footerText = ['---',
     `${w.followCollective}${w.facebookGroup}${noLinks ? '' : ` ${FACEBOOK_GROUP}`}${wa ? ` · WhatsApp ${wa}` : ''}`,
