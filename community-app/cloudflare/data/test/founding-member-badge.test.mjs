@@ -151,3 +151,16 @@ test('turned off again, nobody carries it, grants included; the Super Admin can 
   const r = await setStatus(boss, firstAfter, 'auto');
   assert.equal(r.status, 200);
 });
+
+test('signed up before January 1, activated after it: still a Founding Member, unless it was taken away', async () => {
+  await switchTo(true);
+  const join = async (who, signedUp, email) => w.db.prepare(`insert into onboarding_signups (id, email, first_name, last_name, role, country, state, city, status, joined_at, profile_id, created_at)
+    values (?1, ?2, 'A', 'B', 'Directing', 'US', 'NJ', 'Newark', 'joined', '2027-01-03T10:00:00.000Z', ?3, ?4)`).bind(crypto.randomUUID(), email, who.id, signedUp).run();
+  const dec = await person({ name: 'Dee Cember', handle: 'fmdec', createdAt: '2027-01-03T10:00:00.000Z' });
+  const jan = await person({ name: 'Jan Uary', handle: 'fmjan', createdAt: '2027-01-03T10:00:00.000Z' });
+  await join(dec, '2026-12-20T10:00:00.000Z', 'dec@example.test'); await join(jan, '2027-01-02T10:00:00.000Z', 'jan@example.test');
+  assert.deepEqual(await flags(boss, dec), { profile: true, page: true, card: true });
+  assert.deepEqual(await flags(boss, jan), { profile: false, page: false, card: false });
+  await setStatus(boss, dec, 'revoked');
+  assert.deepEqual(await flags(boss, dec), { profile: false, page: false, card: false });
+});

@@ -123,8 +123,10 @@ test('on: the weekly summary in the site’s dark look, warm and personal, with 
   assert.match(html, /Paper Boats<\/p>/);
   assert.match(html, new RegExp(`href="${SITE}/rough-cuts/f1"[^>]*>Watch and cheer them on</a>`));
   assert.match(html, new RegExp(`href="${SITE}/discover"[^>]*>See everything on Discover</a>`));
-  // The thank-you line and the closing words, then the sign-up email's signature area (EM-SIG-001), not a name in a circle.
-  assert.match(html, />Thank you for making this a place where filmmakers lift each other up\.<\/p><p[^>]*color:#fcc01a">See you on set,<\/p>/);
+  // The thank-you line, then the sign-up email's signature area (EM-SIG-001), not a name in a circle.
+  assert.match(html, />Thank you for making this a place where filmmakers lift each other up\.<\/p>/);
+  assert.doesNotMatch(html, /See you on set/, 'one sign-off (EM-SIG-002)');
+  assert.match(html, /class="sig-kind"[^>]*>With Kindness,<\/td>/);
   assert.match(html, /Lights\. Camera\. <em style="color:#fcc01a">Community\.<\/em>/);
   assert.match(html, /class="sig-name">Joseph A\. Eulo<\/p>/);
   assert.match(html, /<img class="sig-photo" src="https:\/\/www\.theindiefilmcollective\.org\/assets\/email\/photo2\.jpg"/);
@@ -149,7 +151,7 @@ test('on: the weekly summary in the site’s dark look, warm and personal, with 
   assert.match(text, /^Hi Ana, we saved you a seat/);
   assert.match(text, /- Shorts night: screening\n {2}Online · Fri, Jan 15, 6:30 PM ET · Hoboken, NJ\n {2}Save your seat: https:\/\/ifc-staging\.pages\.dev\/events\/e1/);
   assert.match(text, /- Gia Demo \(Actor · Testville\): https:\/\/ifc-staging\.pages\.dev\/members\/giademo/);
-  assert.match(text, /Thank you for making this a place where filmmakers lift each other up\.\n\nSee you on set,\n\nLights\. Camera\. Community\.\n\nJoseph A\. Eulo\nFounder & Community Director\nindie film collective/);
+  assert.match(text, /Thank you for making this a place where filmmakers lift each other up\.\n\nLights\. Camera\. Community\.\n\nWith Kindness,\n\nJoseph A\. Eulo\nFounder & Community Director\nindie film collective/);
   assert.match(text, /Unsubscribe: https:\/\/ifc-staging\.pages\.dev\/settings#notifications/);
   assert.doesNotMatch(text, /<|\*seat\*/, 'no HTML or heading marks in the plain text');
 });
@@ -250,7 +252,7 @@ test('on: a Lab email keeps its words; a link at the end of a paragraph becomes 
   assert.doesNotMatch(m.htmlContent, />Unsubscribe</, 'no unsubscribe on a required email');
   assert.match(m.htmlContent, />Email settings</);
   assert.match(m.htmlContent, />From the Indie Film Collective<\/p>/, 'the small gold line');
-  assert.match(m.htmlContent, />See you on set,</);
+  assert.match(m.htmlContent, />With Kindness,</);
 });
 
 test('on: a guide email signs as the guide, and carries its one-click unsubscribe in the footer and in List-Unsubscribe', async () => {

@@ -48,9 +48,19 @@ export async function foundingMembersAmong(env, people) {
       .bind(...chunk).all();
     for (const r of results) overrides.set(r.profile_id, r.status);
   }
+  // Who joined after the cutoff but signed up on the website before it (owner, Dec 23, 2026: everyone who signed up before
+  // January 1 gets the badge): the date on the sign-up card they joined with counts as well.
+  const later = people.filter((p) => !overrides.has(p.id) && !isFoundingMember(p.created_at)).map((p) => p.id);
+  const early = new Set();
+  for (let i = 0; i < later.length; i += 90) {
+    const chunk = later.slice(i, i + 90);
+    const { results } = await env.DB.prepare(`select profile_id, created_at from onboarding_signups where status = 'joined' and profile_id in (${chunk.map((_, k) => '?' + (k + 1)).join(',')})`)
+      .bind(...chunk).all();
+    for (const r of results) if (isFoundingMember(r.created_at)) early.add(r.profile_id);
+  }
   for (const p of people) {
     if (p.is_ai === 1 || p.is_ai === true || p.deleted_at) continue;
-    if (isFoundingMember(p.created_at, overrides.get(p.id) ?? null)) out.add(p.id);
+    if (isFoundingMember(p.created_at, overrides.get(p.id) ?? null) || early.has(p.id)) out.add(p.id);
   }
   return out;
 }
