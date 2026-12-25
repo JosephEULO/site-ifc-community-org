@@ -1,0 +1,181 @@
+{
+  "Kinds": {
+    "fallback": "チャレンジ",
+    "weekly": {
+      "label": "毎週",
+      "plural": "毎週",
+      "blurb": "短いお題で、1週間で1本。"
+    },
+    "monthly": {
+      "label": "毎月",
+      "plural": "毎月",
+      "blurb": "1か月で短編を作る。"
+    },
+    "festival": {
+      "label": "映画祭",
+      "plural": "映画祭",
+      "blurb": "映画祭での上映をゴールにした、大きなチャレンジ。"
+    },
+    "script_to_screen": {
+      "label": "Script to Screen",
+      "plural": "Script to Screen",
+      "blurb": "年に1回、脚本だけのチャレンジ。受賞した脚本は映画化されます。"
+    }
+  },
+  "Phase": {
+    "upcoming": "今後の予定",
+    "open": "エントリー受付中",
+    "judging": "審査中",
+    "results": "受賞者発表済み"
+  },
+  "ChallengesGate": {
+    "unavailableTitle": "このページは利用できません",
+    "backHome": "ホームに戻る",
+    "unavailableBody": "移動したか、現在公開されていない可能性があります。",
+    "offNote": "チャレンジはオフになっています。準備中は自分だけに表示され、モジュールをオンにするまでメンバーには何も表示されません。",
+    "adminModules": "管理 › モジュール"
+  },
+  "ChallengesPage": {
+    "tabs": {
+      "current": "受付中",
+      "upcoming": "今後の予定",
+      "past": "過去"
+    },
+    "eyebrow": "制作",
+    "title": "チャレンジ",
+    "sample": "サンプルのチャレンジ",
+    "create": "チャレンジを作成",
+    "intro": "毎週と毎月のお題、映画祭のチャレンジ、そして年に1回の Script to Screen。作品を作ってエントリーし、大きなスクリーンで観ましょう。",
+    "when": "時期",
+    "kind": "チャレンジの種類",
+    "emptyCurrent": "現在、受付中のチャレンジはありません",
+    "emptyUpcoming": "今後の予定はまだありません",
+    "emptyPast": "過去のチャレンジはまだありません",
+    "emptyStaff": "チャレンジを作成すると、キックオフと上映会が「イベント」に追加されます。",
+    "emptyMember": "また後でご覧になるか、別のタブを見てみてください。"
+  },
+  "ChallengeCard": {
+    "kicksOff": "キックオフ：{{date}}",
+    "deadline": "締め切り：{{date}}",
+    "closed": "{{date}} に締め切り済み",
+    "entries_other": "エントリー {{count}} 件",
+    "youEntered": "エントリー済み"
+  },
+  "ChallengeFormDialog": {
+    "editTitle": "{{title}} を編集",
+    "description": "公開すると、キックオフと上映会が「イベント」に追加され、ここでの変更も反映されます。",
+    "title": "タイトル",
+    "kind": "種類",
+    "kindOption": "{{label}}：{{blurb}}",
+    "summary": "概要（カードに表示）",
+    "briefWriters": "脚本家向けの課題の説明",
+    "brief": "課題の説明（お題）",
+    "rules": "ルール（箇条書きにするには行頭に「- 」を付けてください）",
+    "prize": "賞品（任意）",
+    "prizePlaceholder": "受賞した脚本を Collective が映画化します。",
+    "kickoffPlace": "キックオフの場所",
+    "writingStarts": "執筆開始",
+    "productionStarts": "制作開始",
+    "writingEnds": "執筆終了",
+    "productionEnds": "制作終了",
+    "announceAtEvent": "イベントで受賞者を発表する",
+    "holdScreening": "上映会を開く",
+    "winnerAnnouncement": "受賞者の発表",
+    "announcementPlace": "発表の場所",
+    "screeningPlace": "上映会の場所",
+    "published": "公開：メンバーとビジターに表示され、関連イベントが「イベント」に表示されます",
+    "save": "チャレンジを保存",
+    "createButton": "チャレンジを作成",
+    "room": "ルーム",
+    "wholeCommunity": "コミュニティ全体"
+  },
+  "ChallengePage": {
+    "all": "すべてのチャレンジ",
+    "yearly": "毎年",
+    "notPublished": "未公開",
+    "prize": "賞品：",
+    "brief": "課題の説明",
+    "rules": "ルール"
+  },
+  "Calendar": {
+    "heading": "カレンダー",
+    "kickoff": "キックオフ",
+    "writingPeriod": "執筆期間",
+    "productionPeriod": "制作期間",
+    "range": "{{from}}〜{{to}}",
+    "deadline": "提出の締め切り",
+    "winnerAnnounced": "受賞者の発表",
+    "screening": "上映会",
+    "seeInEvents": "「イベント」で見る"
+  },
+  "EntryBox": {
+    "membersEnter": "メンバーは、キックオフから締め切りまでの間にエントリーできます。",
+    "signIn": "エントリーするにはログインしてください",
+    "opensAt": "エントリーの受付は、キックオフの {{when}} に始まります。",
+    "youEntered": "「{{title}}」でエントリーしました。",
+    "passed": "締め切りを過ぎたため、変更できません。"
+  },
+  "EntryForm": {
+    "yourEntry": "自分のエントリー",
+    "enter": "このチャレンジにエントリー",
+    "changeIt": "締め切りの {{when}} までは、変更や取り下げができます。",
+    "changeEntry": "締め切りの {{when}} までは、エントリーの変更や取り下げができます。",
+    "scriptTitle": "脚本のタイトル",
+    "filmTitle": "作品のタイトル",
+    "logline": "ログライン（任意）",
+    "script": "脚本（PDF、10 MB まで）",
+    "uploaded": "アップロード済み：{{name}}。差し替えるにはファイルを選んでください。",
+    "filmLink": "作品へのリンク",
+    "credits": "クレジット（任意）",
+    "rightsScript": "この脚本は自分が書いたもので、自分にエントリーする権利があります。",
+    "rightsFilm": "この作品はこのチャレンジのために自分が作ったもので、自分にエントリーする権利があり、出演者全員が出演に同意しています。",
+    "scriptPrivacy": "脚本を開けるのは、自分と運営チームだけです。他のメンバーには、締め切り後にタイトルとログラインが表示されます。",
+    "saved": "エントリーを保存しました。",
+    "save": "エントリーを保存",
+    "send": "エントリーを送信",
+    "confirmWithdraw": "エントリーを取り下げますか？",
+    "withdraw": "取り下げる"
+  },
+  "Gallery": {
+    "winners": "受賞者とエントリー",
+    "entries": "エントリー",
+    "staffEarly": "メンバーには、締め切り後にエントリーが表示されます。運営チームの一員なので、今すぐ見られます。",
+    "judging": "運営チームが受賞者を選んでいます。",
+    "voteMember": "メンバー投票：一番気に入ったものを選んでください。運営チームが結果を公開するまで、投票を変更できます。",
+    "voteStaff": "メンバーが投票しています。結果が公開されるまで、票数が見えるのは運営チームだけです。一番票を集めたエントリーに「メンバーズチョイス」が贈られます。",
+    "emptyTitle": "まだエントリーはありません",
+    "emptyClosed": "エントリーした人はいませんでした。",
+    "emptyOpen": "エントリーがあると、ここに表示されます。",
+    "signIn": "エントリーを見るにはログインしてください。"
+  },
+  "EntryCard": {
+    "aMember": "メンバー",
+    "previewScript": "プレビューでは脚本は保存されません。本番サイトでは PDF が開きます。",
+    "membersChoice": "メンバーズチョイス",
+    "hidden": "運営チームが非表示にしました。",
+    "hiddenReason": "運営チームが非表示にしました：{{reason}}",
+    "watch": "観る",
+    "openScript": "脚本を開く",
+    "scriptPrivate": "脚本：開けるのは書いた本人と運営チームだけです",
+    "votes_other": "メンバーの投票 {{count}} 票",
+    "yourVote": "投票済み",
+    "vote": "投票",
+    "forTitle": "（{{title}}）",
+    "takeBack": "もう一度押すと取り消せます。",
+    "award": "賞",
+    "awardPlaceholder": "最優秀賞",
+    "place": "順位",
+    "saveAward": "賞を保存",
+    "whyHide": "非表示にする理由は何ですか？エントリーした人に表示されます。",
+    "showAgain": "再び表示する",
+    "hide": "隠す"
+  },
+  "StaffBar": {
+    "edit": "チャレンジを編集",
+    "takeDown": "結果の公開をやめる",
+    "publish": "結果を公開",
+    "confirmRemove": "「{{title}}」を、エントリーとイベントも含めて削除しますか？",
+    "awardsHint": "下のエントリーに賞を付けてから、結果を公開してください。それまで、賞が見えるのは運営チームだけです。",
+    "takeDownHint": "結果の公開をやめると、もう一度公開するまでメンバー投票が再開されます。"
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "Parts": {
+    "members_one": "{{n}} Mitglied",
+    "members_other": "{{n}} Mitglieder",
+    "private": "Privat",
+    "failed": "Das hat nicht geklappt.",
+    "unfeature": "Nicht mehr hervorheben",
+    "feature": "Hervorheben",
+    "seeChallenges": "Challenges ansehen",
+    "topicsOf": "Themen von {{name}}",
+    "featured": "Räume im Fokus",
+    "earlier": "Frühere Räume im Fokus",
+    "more": "Weitere Räume im Fokus",
+    "joinToCreate": "Beitreten und Raum erstellen",
+    "create": "Raum erstellen",
+    "request": "Raum anfragen"
+  },
+  "Request": {
+    "description": "Sag dem Team, wofür der Raum da ist. Wenn er genehmigt wird, wird er angelegt und du moderierst ihn.",
+    "name": "Name",
+    "tagline": "Kurzbeschreibung",
+    "taglinePlaceholder": "Eine Zeile dazu, wofür er da ist",
+    "purpose": "Wofür er da ist",
+    "who": "Wer beitreten kann",
+    "topics": "Themen (höchstens {{limit}}, durch Kommas getrennt)",
+    "topicsPlaceholder": "Horror, praktische Effekte",
+    "why": "Warum das Collective ihn braucht (optional)",
+    "cancel": "Abbrechen",
+    "send": "Anfrage senden"
+  },
+  "Mine": {
+    "leaveConfirm": "{{name}} verlassen?",
+    "title": "Meine Räume",
+    "viewAll": "Alle ansehen",
+    "empty": "Tritt einem Raum bei, dann siehst du ihn hier.",
+    "newPosts": "Neue Beiträge",
+    "more": "Mehr zu {{name}}",
+    "open": "Öffnen",
+    "leave": "Verlassen"
+  },
+  "Events": {
+    "title": "Kommende Events in Räumen"
+  },
+  "About": {
+    "title": "Über Räume",
+    "body": "Räume sind Communitys zu einem Thema im Collective. Tritt bestehenden Räumen bei oder frag einen eigenen an, um dich mit Gleichgesinnten zu vernetzen, Arbeiten zu teilen, Feedback zu bekommen und gemeinsam an Projekten zu arbeiten."
+  },
+  "Invites": {
+    "none": "Keine offenen Einladungen. Wenn dich das Moderationsteam eines Raums einlädt, erscheint es hier.",
+    "title": "Meine Einladungen",
+    "by": "{{name}} hat dich eingeladen",
+    "youWere": "Du wurdest eingeladen",
+    "accept": "Annehmen",
+    "decline": "Ablehnen"
+  },
+  "Requests": {
+    "status": {
+      "pending": "Wartet auf das Team",
+      "approved": "Genehmigt",
+      "declined": "Nicht genehmigt"
+    },
+    "none": "Du hast noch keinen Raum angefragt.",
+    "title": "Meine Anfragen",
+    "teamSaid": "Das Team schreibt: „{{note}}“",
+    "open": "Deinen Raum öffnen"
+  },
+  "Page": {
+    "tabs": {
+      "all": "Alle Räume",
+      "mine": "Meine Räume",
+      "explore": "Erkunden",
+      "invites": "Meine Einladungen",
+      "requests": "Meine Anfragen"
+    },
+    "types": {
+      "all": "Alle Arten",
+      "public": "Offen",
+      "members": "Nur Mitglieder",
+      "private": "Privat",
+      "green_rooms": "Green Rooms"
+    },
+    "photoLabel": "Kopfbild von „Räume“",
+    "title": "Räume",
+    "intro": "Communitys zu gemeinsamen Interessen, um dich zu vernetzen, zusammenzuarbeiten, zu lernen und gemeinsam etwas zu schaffen.",
+    "views": "Raumansichten",
+    "waiting": " offen",
+    "search": "Räume suchen",
+    "searchPlaceholder": "Räume suchen…",
+    "type": "Art",
+    "topic": "Thema",
+    "allTopics": "Alle Themen",
+    "layout": "Ansicht",
+    "grid": "Raster",
+    "list": "Liste",
+    "mine": "Meine Räume",
+    "explore": "Räume zum Erkunden",
+    "all": "Alle Räume",
+    "sortBy": "Sortieren nach",
+    "active": "Am aktivsten",
+    "members": "Meiste Mitglieder",
+    "newest": "Neueste",
+    "name": "Name A bis Z",
+    "noneMine": "Du bist noch keinem Raum beigetreten",
+    "noMatch": "Noch keine passenden Räume",
+    "noneMineBody": "Erkunde die Räume und tritt denen bei, die zu deiner Arbeit passen.",
+    "noMatchBody": "Versuch es mit einer anderen Suche, einer anderen Art oder einem anderen Thema.",
+    "showing_one": "{{shown}} von {{count}} Raum",
+    "showing_other": "{{shown}} von {{count}} Räumen",
+    "loadMore": "Mehr laden",
+    "aside": "Deine Räume"
+  }
+}

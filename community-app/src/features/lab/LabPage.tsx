@@ -75,9 +75,9 @@ function LabPageClassic() {
       {/* The Lab page's Admin section (Joey, 2026-11-12): Super Admins only. The page has no picture over
           its banner, so there is no picture switch. */}
       {isSuperAdmin(viewer) && (
-        <AdminSection context="the Indie Film Lab page" className="-mt-8">
+        <AdminSection context={t('LabPage.adminContext')} className="-mt-8">
           <PageAdminPanel
-            ownerLabel="the Indie Film Lab page’s"
+            ownerLabel={t('LabPage.ownerLabel')}
             pictureOwner={{ kind: 'site', id: 'lab_banner' }}
             banner={{ current: banner, shade: bannerShade(banner), onSave: async (p) => refresh(await setHomeImage(viewer, 'labPage', p)), onSaveShade: async (s) => refresh(await setHomeImageShade(viewer, 'labPage', s)) }}
             slides={{ owner: { kind: 'site', slot: 'labPage' }, banner, bannerShade: bannerShade(banner), pageHasTitle: true, onChanged: refresh }}

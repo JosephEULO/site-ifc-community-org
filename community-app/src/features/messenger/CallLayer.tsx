@@ -331,7 +331,7 @@ function CallWindow() {
         // A video call opens in the middle of the screen (owner, Dec 22, 2026); a voice call stays out of the way at the bottom.
         isVideo
           ? [VIDEO_WINDOW, people || adding ? '[--call-least:26rem]' : '[--call-least:0rem]']
-          : 'inset-x-0 bottom-0 h-[min(34rem,100dvh)] sm:inset-x-auto sm:bottom-5 sm:right-24 sm:h-[min(30rem,calc(100dvh-2.5rem))] sm:w-[22rem] sm:rounded-2xl sm:border sm:border-line',
+          : 'inset-x-0 bottom-0 h-[min(34rem,100dvh)] sm:inset-x-auto sm:bottom-5 sm:end-24 sm:h-[min(30rem,calc(100dvh-2.5rem))] sm:w-[22rem] sm:rounded-2xl sm:border sm:border-line',
         !isVideo && people && 'sm:h-[min(34rem,calc(100dvh-2.5rem))] sm:w-[26rem]')}>
       {/* The top area moves the video window (MSG-004): drag it, or use the handle's arrow keys. It never scrolls the page. */}
       {isVideo && <div {...areaProps} data-testid="call-move-area" className="absolute inset-x-0 top-0 z-10 flex h-16 cursor-grab touch-none select-none justify-center active:cursor-grabbing">
@@ -352,7 +352,7 @@ function CallWindow() {
       {!people && remote && isVideo && !showRemoteVideo && <audio ref={(el) => { if (el) el.srcObject = remote; }} autoPlay />}
       {!people && <div className={clsx('relative flex flex-1 flex-col items-center gap-2 px-4 text-center', showRemoteVideo
         // Beside the logo and your own camera, never under them: a long name is cut short instead.
-        ? 'justify-start pt-7 px-[12.5rem] @max-[36rem]:px-32 handheld:pl-20 handheld:pr-[6.25rem] handheld:short:pl-16 handheld:short:pr-[4.75rem]' : 'justify-center')}>
+        ? 'justify-start pt-7 px-[12.5rem] @max-[36rem]:px-32 handheld:ps-20 handheld:pe-[6.25rem] handheld:short:ps-16 handheld:short:pe-[4.75rem]' : 'justify-center')}>
         {!showRemoteVideo && <Avatar member={{ ...call.other }} size="xl" shape="round" liveAs={null} onlineDot={false} className={clsx('!rounded-full', isVideo && 'short:!size-20 @max-[36rem]:!size-16 @max-[26rem]:hidden handheld:!block handheld:!size-28 handheld:short:!size-20')} />}
         <p title={name} className={clsx('max-w-full font-display leading-tight drop-shadow', showRemoteVideo ? 'truncate text-xl' : 'line-clamp-2 text-2xl')}>{name}</p>
         <p role="status" aria-live="polite" className="text-sm text-white/80 drop-shadow">{status}</p>
@@ -375,7 +375,7 @@ function CallWindow() {
         </>
       )}
       {isVideo && !people && (
-        <div className="absolute right-3 top-3 aspect-video w-44 overflow-hidden rounded-xl border border-white/40 bg-black/70 shadow-lg @max-[36rem]:w-28 handheld:aspect-auto handheld:h-28 handheld:w-20 handheld:short:h-20 handheld:short:w-14">
+        <div className="absolute end-3 top-3 aspect-video w-44 overflow-hidden rounded-xl border border-white/40 bg-black/70 shadow-lg @max-[36rem]:w-28 handheld:aspect-auto handheld:h-28 handheld:w-20 handheld:short:h-20 handheld:short:w-14">
           {local && camera
             ? <video ref={localVideo} autoPlay playsInline muted aria-label={t('Calls.yourCamera')} className="size-full -scale-x-100 object-cover" />
             : <span className="grid size-full place-items-center px-1 text-center text-[10px] text-white/60">{t('Calls.yourCamera')}</span>}
@@ -383,7 +383,7 @@ function CallWindow() {
       )}
       {/* The slate logo (owner, Dec 22, 2026): bottom right on a computer, top left on phones and tablets. Decoration only. */}
       {isVideo && (
-        <span aria-hidden data-testid="call-logo" className={clsx('pointer-events-none absolute bottom-4 right-[1.125rem] drop-shadow-[0_1px_4px_rgba(0,0,0,0.67)] handheld:bottom-auto handheld:right-auto handheld:left-3.5 handheld:top-3',
+        <span aria-hidden data-testid="call-logo" className={clsx('pointer-events-none absolute bottom-4 end-[1.125rem] drop-shadow-[0_1px_4px_rgba(0,0,0,0.67)] handheld:bottom-auto handheld:end-auto handheld:start-3.5 handheld:top-3',
           // In a group it is small enough for the strip of controls (or the heading, on phones), so it never covers anyone.
           people ? 'w-12 handheld:w-11' : 'w-[4.75rem] @max-[36rem]:w-12 handheld:w-[3.625rem] handheld:short:w-11')}>
           <IfcLogo className="block h-auto w-full" title="" />

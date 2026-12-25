@@ -4,7 +4,8 @@
  *   - starts on (defaultOn true) or has no level rule,
  *   - names a parent that doesn't exist (a module, a core area, or another kit module),
  *   - is missing from either Super Admin area (Admin › Modules reads the generated manifest list; the Super Admin site
- *     reads the generated catalog) or has no label in one of the four languages,
+ *     reads the generated catalog) or has no label in English, Spanish, French or
+ *     Portuguese (the other languages' words may come later: `pnpm check:i18n` keeps count),
  *   - has a migration outside its reserved block (modules/MIGRATION-BLOCKS.md), a number used twice, or a migration that
  *     touches a table it does not own (another module's, or one of the existing site's).
  *   - has worker or end-to-end tests (tests/worker, tests/e2e) that the data Worker's `npm test` doesn't list
@@ -14,7 +15,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { APP, DATA, LANGS, MODULES_DIR, filesIn, readManifests, reservedBlocks, tablesTouched } from './manifest.mjs';
+import { APP, COMPLETE_LANGS, DATA, MODULES_DIR, filesIn, readManifests, reservedBlocks, tablesTouched } from './manifest.mjs';
 import { generatedFiles } from './generate.mjs';
 import { importProblems } from './check-imports.mjs';
 
@@ -72,7 +73,7 @@ export async function checkModules({ dir = MODULES_DIR, catalog, imports = true 
     if (!listed.includes(`"id": ${JSON.stringify(m.id)}`)) problems.push(`${m.id}: not in Admin › Modules (src/core/modules/manifests.generated.ts)`);
     if (!m.sample && !all.some((c) => c.id === m.id)) problems.push(`${m.id}: not in the Super Admin site's catalog (cloudflare/data/src/moduleCatalog.js): run \`pnpm gen:modules\``);
     if (m.sample && all.some((c) => c.id === m.id)) problems.push(`${m.id}: a sample must never be in the catalog`);
-    for (const lang of LANGS) {
+    for (const lang of COMPLETE_LANGS) {
       const f = join(dir, m.folder, 'i18n', `${lang}.json`);
       let t = null;
       try { t = JSON.parse(readFileSync(f, 'utf8')); } catch { /* reported below */ }

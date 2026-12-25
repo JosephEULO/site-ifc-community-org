@@ -1,0 +1,25 @@
+{
+  "Admin": {
+    "notYours": "Chỉ Super Admin mới xem được nội dung này.",
+    "intro": "Thành viên không hoạt động trong {{days}} ngày sẽ được ẩn khỏi danh bạ, tìm kiếm, trang hồ sơ và Top Builders. Họ được báo trước {{warn}} ngày, và chỉ cần đăng nhập là tài khoản được đánh thức. Người kiểm duyệt và Super Admin không bao giờ bị cho ngủ đông. Mọi thay đổi đều có trong Nhật ký kiểm tra.",
+    "countsLabel": "Số liệu ngủ đông",
+    "counts": {
+      "hibernated": "Đang ngủ đông",
+      "warned": "Đã báo trước",
+      "exempt": "Được miễn"
+    },
+    "headings": {
+      "hibernated": "Đang ngủ đông",
+      "warned": "Đã báo trước, chưa ngủ đông",
+      "exempt": "Được miễn"
+    },
+    "none": "Không có ai ở đây.",
+    "reason": "Lý do (bắt buộc khi miễn)",
+    "exempt": "Miễn",
+    "unexempt": "Ngừng miễn",
+    "wake": "Đánh thức",
+    "exemptFor": "Miễn cho {{name}} khỏi chế độ ngủ đông",
+    "unexemptFor": "Ngừng miễn cho {{name}}",
+    "wakeFor": "Đánh thức {{name}}"
+  }
+}

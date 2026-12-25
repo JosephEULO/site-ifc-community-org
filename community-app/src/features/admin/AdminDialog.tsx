@@ -2,7 +2,7 @@ import * as Dialog from '@radix-ui/react-dialog';
 import type { ReactNode } from 'react';
 import { keepEscapeInEditor } from '@/features/richtext';
 
-export const inputClass = 'w-full border border-line bg-[var(--color-input)] px-3 py-2.5 text-sm normal-case tracking-normal text-text focus:border-tungsten focus:outline-none';
+export const inputClass = 'w-full border border-line bg-[var(--color-input)] px-3 py-2.5 text-sm normal-case tracking-normal text-text focus:border-tungsten focus:outline-none not-[select]:[unicode-bidi:plaintext]';
 export const labelClass = 'flex flex-col gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted';
 
 /** The shared shell for the super-admin's create dialogs. */
@@ -23,5 +23,5 @@ export function AdminDialog({ title, description, onClose, children }: { title: 
 
 export function Errors({ errors }: { errors: string[] }) {
   if (!errors.length) return null;
-  return <ul role="alert" className="list-disc pl-5 text-sm text-danger">{errors.map((m) => <li key={m}>{m}</li>)}</ul>;
+  return <ul role="alert" className="list-disc ps-5 text-sm text-danger">{errors.map((m) => <li key={m}>{m}</li>)}</ul>;
 }

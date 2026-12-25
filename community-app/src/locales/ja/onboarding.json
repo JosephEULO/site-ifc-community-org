@@ -1,0 +1,107 @@
+{
+  "Steps": {
+    "photo": {
+      "label": "写真",
+      "title": "プロフィール写真を追加",
+      "intro": "はっきり写った写真だと、一緒に作る仲間が気づきやすくなります。名前の横に丸く表示されます。"
+    },
+    "cover": {
+      "label": "カバー",
+      "title": "カバー画像を追加",
+      "intro": "プロフィールの上部に広がる横長の画像です。作品のスチールがぴったりです。"
+    },
+    "basics": {
+      "label": "名前と場所",
+      "title": "お名前とお住まいの地域",
+      "intro": "コミュニティでの表示名と、おおよその活動拠点です。"
+    },
+    "roles": {
+      "label": "役割",
+      "title": "何をしていますか？",
+      "intro": "メインの役割を1つ選び、あと2つまで、どのカテゴリーからでも選べます。いつでも変更できます。"
+    },
+    "bio": {
+      "label": "自己紹介",
+      "title": "短い自己紹介",
+      "intro": "どんなものを作っているか、次に何を作りたいかを、1〜2行で。"
+    }
+  },
+  "SetupBar": {
+    "label": "プロフィールの設定",
+    "valueText": "{{total}} ステップ中 {{done}} ステップ完了",
+    "done": "{{done}} / {{total}} 完了"
+  },
+  "SetupSteps": {
+    "label": "設定のステップ",
+    "state": {
+      "done": "完了",
+      "skipped": "スキップ済み",
+      "current": "現在のステップ",
+      "todo": "未完了"
+    },
+    "done": "完了",
+    "skipped": "スキップ済み"
+  },
+  "OnboardingPrompt": {
+    "title": "プロフィールの設定を完了しましょう",
+    "left": "残りのステップ：{{steps}}。",
+    "continue": "設定を続ける"
+  },
+  "OnboardingPage": {
+    "joinTitle": "参加してプロフィールを設定",
+    "join": "Collective に参加",
+    "signIn": "ログイン",
+    "joinBody": "アカウントを作成すると、ガイド付きの設定が始まります。",
+    "loading": "設定を読み込んでいます"
+  },
+  "StepView": {
+    "notSaved": "保存できませんでした。もう一度お試しください。",
+    "stepOf": "ステップ {{n}} / {{total}}",
+    "errorsTitle": "このステップを保存できませんでした：",
+    "saveContinue": "保存して次へ",
+    "required": "コミュニティに参加するには、このステップが必要です。"
+  },
+  "PictureStep": {
+    "change": {
+      "avatar": "写真を変更",
+      "banner": "カバー画像を変更"
+    },
+    "choose": {
+      "avatar": "写真を選ぶ",
+      "banner": "カバー画像を選ぶ"
+    },
+    "keep": {
+      "avatar": "この写真を使う",
+      "banner": "このカバー画像を使う"
+    },
+    "formats": "JPG、PNG、WebP、GIF、AVIF、10 MBまで。画像はウェブ用にサイズを調整し、位置情報を取り除いてからアップロードします。"
+  },
+  "BasicsStep": {
+    "name": "名前",
+    "location": "場所",
+    "locationPlaceholder": "東京",
+    "locationHint": "都市または地域。設定で非表示にできます。",
+    "pronouns": "代名詞（任意）",
+    "pronounsPlaceholder": "彼女、彼、they/them…",
+    "locationNotSaved": "場所を保存できませんでした。"
+  },
+  "RolesStep": {
+    "onProfile": "プロフィールでの表示："
+  },
+  "BioStep": {
+    "bio": "自己紹介",
+    "hint": "{{max}} 文字まで。",
+    "placeholder": "どんなものを作っていますか？次は何を作りたいですか？",
+    "open": "プロフィールに「コラボ歓迎」と表示する",
+    "saveFinish": "保存して完了"
+  },
+  "Finished": {
+    "eyebrow": "ようこそ",
+    "titleSkipped": "これで設定は終わりです、<em>{{name}} さん。</em>",
+    "titleDone": "準備ができました、<em>{{name}} さん。</em>",
+    "skipped_other": "{{count}} 個のステップをスキップしました。ホームのカードからいつでも完了できます。今すぐでも大丈夫です：",
+    "ready": "プロフィールの準備ができました。Lounge であいさつしてみましょう。メンバー全員がいます。",
+    "lounge": "Lounge へ行く",
+    "profile": "プロフィールを見る"
+  }
+}

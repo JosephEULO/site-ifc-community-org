@@ -1,0 +1,45 @@
+{
+  "title": "내 {{name}}",
+  "private": "나에게만 보여요. 다른 사람에게는 표시되지 않고, 순위도 없어요.",
+  "meter": "내 {{name}}: 100점 만점에 {{score}}점",
+  "replay": "카운트다운 재생",
+  "breakdown": "점수 계산 방식",
+  "points": "{{points}} / {{max}}",
+  "how": "최근 여기에서 한 활동과 프로필 완성도를 반영해요. 항목마다 한도가 있어서 게시물을 몇 번 넘게 올려도 점수가 더 오르지 않지만, 다른 멤버의 답글은 점수를 올려 줘요.",
+  "groups": {
+    "profile": "프로필",
+    "posts": "게시물",
+    "comments": "댓글",
+    "connections": "연결",
+    "projects": "프로젝트",
+    "challenges": "챌린지",
+    "events": "이벤트",
+    "check_ins": "체크인"
+  },
+  "tips": {
+    "photo": "프로필 사진을 추가하세요.",
+    "bio": "짧은 소개를 써 보세요.",
+    "role": "역할을 선택하세요.",
+    "place": "활동 지역을 추가하세요.",
+    "posts": "촬영 현장 스틸컷이나 질문 같은 근황을 공유하세요.",
+    "answered": "다른 멤버에게 묻는 질문처럼 답글을 부르는 게시물을 올려 보세요.",
+    "comments": "다른 멤버의 게시물에 답글을 달아 보세요.",
+    "connections": "함께 일했거나 함께 일하고 싶은 멤버와 연결하세요.",
+    "projects_started": "프로젝트를 시작하고 어떤 사람을 찾는지 알려 주세요.",
+    "projects_joined": "프로젝트 팀에 참여하세요.",
+    "challenge_entries": "챌린지에 참가하세요.",
+    "challenge_votes": "챌린지에 투표하세요.",
+    "events": "이벤트에 참석한다고 알려 주세요.",
+    "check_ins": "오프라인 이벤트에서는 입구의 QR 코드를 스캔해 체크인하세요."
+  },
+  "nudgeLead": "{{name}} 올리는 방법:",
+  "nudgeGain_other": "최대 {{count}}포인트 더 받을 수 있어요.",
+  "levels": {
+    "start": "첫걸음",
+    "build": "탄력 받는 중",
+    "roll": "상승세",
+    "spotlight": "스포트라이트",
+    "lit": "조명 풀가동"
+  },
+  "compactPrivate": "나에게만 보여요"
+}

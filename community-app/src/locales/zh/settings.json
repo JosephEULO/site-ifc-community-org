@@ -1,0 +1,261 @@
+{
+  "SettingsPage": {
+    "eyebrow": "你的账号",
+    "title": "设置",
+    "previewBadge": "预览版：保存在此浏览器中",
+    "intro": "更改会即时保存到你的账号。",
+    "savedToAccount": "已保存到你的账号。",
+    "didntSave": "该更改没有保存成功：",
+    "deletedTitle": "你的账号已删除",
+    "goHome": "前往首页",
+    "deletedBody": "你的个人资料、帖子和评论都已删除。感谢你曾是 Collective 的一员。",
+    "loading": "正在加载你的设置",
+    "joinTitle": "加入后即可管理你的账号",
+    "joinCollective": "加入 Collective",
+    "signIn": "登录",
+    "joinBody": "有了个人资料之后，通知、隐私、用户名和会员都在这里管理。"
+  },
+  "Themes": {
+    "dark": {
+      "label": "深色",
+      "hint": "Collective 的经典外观"
+    },
+    "light": {
+      "label": "浅色",
+      "hint": "米白色配深金色"
+    },
+    "system": {
+      "label": "跟随设备",
+      "hint": "跟随你的设备设置"
+    }
+  },
+  "AccentPicker": {
+    "legend": "强调色",
+    "hint": "只更改你自己看到的按钮、链接和高亮颜色。标志和角色颜色保持不变。",
+    "default": "默认"
+  },
+  "Accents": {
+    "gold": "影院灯牌金",
+    "amber": "黄金时刻",
+    "rose": "霓虹粉",
+    "violet": "紫罗兰",
+    "blue": "蓝调时刻",
+    "cyan": "日以作夜",
+    "emerald": "祖母绿",
+    "silver": "银幕"
+  },
+  "AppearanceSection": {
+    "title": "外观",
+    "description": "默认为深色。你的选择会记录在这个账号中。",
+    "theme": "主题"
+  },
+  "HandleSection": {
+    "title": "用户名",
+    "description_other": "你的 @用户名，用于提及和个人资料网址。每 {{count}} 天可以更改一次。",
+    "label": "用户名",
+    "change": "更改用户名",
+    "locked": "你最近更改过用户名。{{date}} 之后可以再次更改。",
+    "saved": "你的用户名现在是 @{{handle}}。"
+  },
+  "Audiences": {
+    "everyone": "任何成员",
+    "shared": "与我同在房间的人",
+    "nobody": "没有人",
+    "sharedAndConnections": "与我同在房间的人和我的人脉"
+  },
+  "NotificationsSection": {
+    "title": "通知",
+    "description": "选择你想收到哪些消息。",
+    "badge": "第二阶段开始发送通知",
+    "mentions": "提及",
+    "mentionsHint": "有人在帖子、评论、活动或项目中提到你时。",
+    "comments": "评论和回复",
+    "commentsHint": "你的帖子和你参与过的讨论中的评论和回复。",
+    "events": "活动和工作坊",
+    "eventsHint": "你已报名活动的提醒。",
+    "spaceActivity": "我的房间中的新帖子",
+    "messages": "新私信",
+    "live": "我的房间中的直播",
+    "liveHint": "你所在的房间有人开始直播时。",
+    "lab": "Lab 申请进展",
+    "labHint": "始终开启，让你不会错过审核结果。",
+    "digest": "邮件摘要",
+    "daily": "每天",
+    "weekly": "每周",
+    "digestOff": "关"
+  },
+  "PrivacySection": {
+    "title": "隐私",
+    "description": "谁能看到你、联系你。成员永远看不到你的邮箱和电话。",
+    "profile": "谁能看到我的个人资料",
+    "profileMembersHint": "未登录的访客只能看到你的名字、头像和角色，以及登录提示。",
+    "profileEveryoneHint": "任何人都能看到你的完整个人资料，无需登录。",
+    "membersOnly": "仅限成员",
+    "everyoneVisitors": "所有人，包括访客",
+    "tag": "谁能提到我",
+    "tagHint": "你随时可以移除对自己的标记。",
+    "message": "谁能给我发私信",
+    "blocked": "已屏蔽的成员",
+    "blockedHint": "已屏蔽的成员不能给你发私信，你也不能给他们发私信。",
+    "showLocation": "在我的个人资料上显示所在地",
+    "showOnline": "在线时显示在线状态"
+  },
+  "EmailForm": {
+    "checkInbox": "请到 {{email}} 查收确认链接。确认后邮箱才会更改；你当前的邮箱也会收到通知。",
+    "current": "你的邮箱：<b>{{email}}</b>",
+    "noneDemo": "无（演示账号）",
+    "notSet": "未设置",
+    "newEmail": "新邮箱",
+    "sending": "正在发送…",
+    "change": "更改邮箱"
+  },
+  "PasswordForm": {
+    "changed": "密码已更改。",
+    "newPassword": "新密码",
+    "change": "更改密码"
+  },
+  "SignInMethods": {
+    "emailPassword": "邮箱和密码",
+    "emailPasswordHint": "使用你的邮箱地址登录。",
+    "signInWith": "使用 {{provider}} 登录",
+    "connectedHint": "已关联。",
+    "comingSoon": "即将推出。",
+    "connected": "已关联",
+    "connect": "关联 {{provider}}"
+  },
+  "SignInMethodsPanel": {
+    "title": "登录方式",
+    "hint": "你可以用来登录这个账号的方式。在这里关联 Google、Facebook 或 Apple 后，即使它们使用不同的邮箱，也始终会打开这个账号。",
+    "email": "邮件验证码",
+    "connected": "已关联",
+    "notConnected": "未关联",
+    "connect": "关联 {{provider}}",
+    "disconnect": "取消关联 {{provider}}",
+    "connectedNow": "{{provider}} 已关联。现在你可以用它登录。",
+    "disconnected": "已取消关联 {{provider}}。",
+    "connectedOn": "关联于 {{date}}",
+    "lastUsed": "上次使用：{{date}}",
+    "passkeys": "通行密钥",
+    "passkeysHint": "在下方添加或移除。",
+    "passkeyCount_other": "{{count}} 个通行密钥",
+    "thatAccount": "该账号",
+    "error": {
+      "linking_off": "关联登录方式的功能目前已关闭。",
+      "linked_elsewhere": "这个 {{provider}} 账号已属于另一个 Collective 账号，无法在这里关联。如果两个账号都是你的，请<a>联系客服支持</a>，我们会帮你处理。",
+      "already_connected": "已关联一个 {{provider}} 账号。要关联其他账号，请先取消关联现有账号。",
+      "last_method": "不能取消关联你唯一的登录方式。请先添加另一种。",
+      "sign_in_again": "为了你的安全，请先退出登录再重新登录，并在 15 分钟内重试此操作。",
+      "link_expired": "关联链接已过期，请重试。",
+      "account_paused": "这个账号已暂停。如果你认为有误，请联系客服支持。",
+      "slow_down": "尝试次数过多，请稍后再试。",
+      "not_set_up": "{{provider}} 登录目前不可用。"
+    }
+  },
+  "Passkeys": {
+    "title": "通行密钥",
+    "hint": "使用面容 ID、指纹或设备锁屏密码登录，无需验证码。邮件验证码仍然可用。",
+    "added": "添加于 {{date}}",
+    "lastUsed": "上次使用：{{date}}",
+    "rename": "重命名",
+    "remove": "移除",
+    "removed": "已移除通行密钥。",
+    "renamed": "已重命名通行密钥。",
+    "newName": "新名称",
+    "save": "保存",
+    "nameLabel": "此设备的名称",
+    "namePlaceholder": "例如：我的手机",
+    "defaultName": "通行密钥",
+    "add": "添加通行密钥",
+    "addedNow": "已添加通行密钥。下次请选择“使用通行密钥登录”。",
+    "waiting": "正在等待你的设备…",
+    "notSupported": "此浏览器无法创建通行密钥。请换用较新的浏览器或手机。"
+  },
+  "SignInSection": {
+    "title": "邮箱、密码和登录",
+    "description": "你登录 Collective 的方式。成员看不到你的邮箱。",
+    "previewBadge": "预览版：演示账号"
+  },
+  "DataSection": {
+    "downloading": "你的数据正在下载，文件名为 {{filename}}。",
+    "title": "你的数据",
+    "description": "下载 Collective 保存的所有关于你的数据，或删除你的账号。",
+    "download": "下载我的数据",
+    "downloadHint": "你的个人资料、设置、房间、帖子、评论和 Lab 申请，合并为一个 JSON 文件。",
+    "preparing": "正在准备…",
+    "delete": "删除我的账号",
+    "deleteHint": "永久移除你的账号。系统会请你确认。",
+    "superAdminNote": "超级管理员账号不能在“设置”中删除。只有这个账号能批准 Indie Film Lab 申请并管理整个社区，删除后就没有人能做这些事了。"
+  },
+  "DeleteAccountDialog": {
+    "typeHandle": "输入你的用户名以确认。",
+    "title": "删除你的账号？",
+    "description": "此操作无法撤销。如果想保留一份副本，请先下载你的数据。",
+    "removedHeading": "将永久移除",
+    "staysHeading": "将会保留",
+    "removes": {
+      "profile": "你的个人资料：名字、头像、封面、个人简介、所在地、角色和作品集锦",
+      "posts": "你的帖子，以及其下的所有评论和回复",
+      "comments": "你在他人帖子上的评论和回应",
+      "memberships": "你的房间成员身份、设置和登录信息",
+      "labAnswers": "你的 Indie Film Lab 申请内容"
+    },
+    "stays": {
+      "listings": "你创建的活动和项目会作为社区信息保留",
+      "history": "Indie Film Lab 的审核结果和审计日志会保留历史记录，其中你显示为“已删除的成员”",
+      "handle": "你的用户名会保留 90 天，期间其他人无法使用"
+    },
+    "typeLabel": "输入你的用户名（@{{handle}}）以确认",
+    "deleting": "正在删除…"
+  },
+  "ThemePicker": {
+    "legend": "颜色主题",
+    "hint": "为整个网站搭配的颜色，包括标志上的场记板。只有你能看到自己的选择。",
+    "dark": "深色",
+    "light": "浅色",
+    "default": "默认",
+    "description": "默认为黄金时刻。你的选择会记录在这个账号中。",
+    "didntSave": "你的主题没能保存到账号。请重试。"
+  },
+  "ColorThemes": {
+    "golden_hour": {
+      "label": "黄金时刻",
+      "hint": "现在的外观：近黑底色配金色"
+    },
+    "noir": {
+      "label": "黑色电影",
+      "hint": "黑白配银色"
+    },
+    "technicolor": {
+      "label": "特艺彩色",
+      "hint": "梅紫配珊瑚色和藏红花色"
+    },
+    "blue_hour": {
+      "label": "蓝调时刻",
+      "hint": "深海军蓝配青色"
+    },
+    "darkroom": {
+      "label": "暗房",
+      "hint": "暖炭灰配安全灯红"
+    },
+    "neon_night": {
+      "label": "霓虹夜",
+      "hint": "墨紫配艳粉和天蓝"
+    },
+    "script_paper": {
+      "label": "剧本纸",
+      "hint": "米色纸张配黄铜色"
+    },
+    "daylight": {
+      "label": "日光",
+      "hint": "纯净白配蓝绿色"
+    },
+    "matinee": {
+      "label": "日场",
+      "hint": "浅粉配丝绒幕布红"
+    },
+    "location_scout": {
+      "label": "勘景",
+      "hint": "鼠尾草绿配陶土色"
+    }
+  }
+}

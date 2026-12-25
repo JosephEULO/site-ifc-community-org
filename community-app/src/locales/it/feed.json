@@ -1,0 +1,148 @@
+{
+  "eventKinds": {
+    "Workshop": "Workshop",
+    "Screening": "Proiezione",
+    "Meetup": "Incontro",
+    "Rough Cuts": "Rough Cuts",
+    "Panel": "Tavola rotonda",
+    "Challenge": "Sfida"
+  },
+  "Welcome": {
+    "bannerLabel": "Pagina Home",
+    "tagline": "Luci. Camera. Community.",
+    "welcomeBack": "È bello rivederti, <em>{{name}}.</em>",
+    "homeFor": "Una casa per chi <em>racconta storie in modo indipendente.</em>",
+    "memberIntro": "Guarda cosa sta creando la community, condividi il tuo ultimo lavoro e trova la prossima persona con cui collaborare.",
+    "visitorIntro": "Collegati con attori, artisti e filmmaker. Condividi il tuo lavoro, impara insieme agli altri e trova il tuo posto.",
+    "joinFree": "Unisciti al Collective, è gratis",
+    "meet": "Conosci la community"
+  },
+  "CalmWelcome": {
+    "memberIntro": "Ecco cosa condivide la community.",
+    "visitorIntro": "Collegati con attori, artisti e filmmaker, condividi il tuo lavoro e trova il tuo posto."
+  },
+  "HomeAdmin": {
+    "context": "la Home",
+    "ownerLabel": "della Home",
+    "labCard": "Scheda dell’Indie Film Lab",
+    "changeCardPicture": "Cambia immagine della scheda",
+    "labCardOwner": "della scheda dell’Indie Film Lab nella Home"
+  },
+  "UpcomingEvents": {
+    "title": "In arrivo",
+    "all": "Tutti gli eventi"
+  },
+  "YourSpaces": {
+    "title": "Le tue Stanze",
+    "browse": "Sfoglia",
+    "none": "Non fai ancora parte di nessuna Stanza."
+  },
+  "LabTeaser": {
+    "body": "Workshop, Sfide e proiezioni <em>Rough Cuts</em>.",
+    "enter": "Entra nel Lab"
+  },
+  "HomePage": {
+    "feed": "Feed della community",
+    "publicOnly": "Solo post pubblici",
+    "highlights": "In evidenza"
+  },
+  "Reactions": {
+    "applause": "Applausi",
+    "insight": "Illuminante",
+    "heart": "Adoro"
+  },
+  "VisibilityTag": {
+    "public": "Pubblico",
+    "members": "Membri",
+    "spaceOnly": "Solo {{space}}",
+    "aSpaceOnly": "Solo Stanza"
+  },
+  "PostCard": {
+    "crashed": "Non è stato possibile mostrare questo post.",
+    "failed": "Qualcosa è andato storto.",
+    "authorsPost": "il post di {{name}}",
+    "primaryRole": "Ruolo principale:",
+    "inSpace": "In <a>{{space}}</a>",
+    "demoPost": "Post demo",
+    "postOptions": "Opzioni per il post di {{name}}",
+    "pinned": "Fissato",
+    "question": "Domanda",
+    "hidden": "Nascosto ai membri. Possono vederlo solo i moderatori e il Super Admin.",
+    "videoRemovedMod": "Video rimosso dalla vista dei membri. Usa il menu del post per ripristinarlo o eliminarlo.",
+    "videoRemoved": "Questo video è stato rimosso.",
+    "joinToReact": "Unisciti per reagire",
+    "answers_one": "{{count}} risposta",
+    "answers_many": "{{count}} risposte",
+    "answers_other": "{{count}} risposte",
+    "comments_one": "{{count}} commento",
+    "comments_many": "{{count}} commenti",
+    "comments_other": "{{count}} commenti",
+    "noComments": "Ancora nessun commento. Inizia tu la conversazione.",
+    "writeComment": "Scrivi un commento",
+    "commentPlaceholder": "Aggiungi un feedback utile e rispettoso…",
+    "joinToComment": "<a>Unisciti al Collective</a> per commentare e reagire.",
+    "readOnly": "Un’anteprima. Entra nella sezione locale per leggere le risposte e partecipare."
+  },
+  "PostMenu": {
+    "edit": "Modifica post",
+    "unpin": "Non fissare più",
+    "pin": "Fissa in alto",
+    "restore": "Ripristina post",
+    "hide": "Nascondi post",
+    "replaceVideo": "Sostituisci video",
+    "removeVideo": "Rimuovi video",
+    "restoreVideo": "Ripristina video",
+    "deleteVideo": "Elimina video",
+    "untag": "Rimuovi il mio tag",
+    "trash": "Sposta nel Cestino",
+    "report": "Segnala post"
+  },
+  "CommentMenu": {
+    "options": "Opzioni per il commento di {{name}}",
+    "optionsUnknown": "Opzioni per il commento di questo membro",
+    "edit": "Modifica commento",
+    "restore": "Ripristina commento",
+    "hide": "Nascondi commento",
+    "authorsComment": "il commento di {{name}}",
+    "thisMembersComment": "il commento di questo membro",
+    "thisMember": "questo membro",
+    "report": "Segnala commento",
+    "hidden": "Nascosto ai membri."
+  },
+  "MockVideoNotice": {
+    "title": "Video di esempio",
+    "body": "Questo post demo ha un fermo immagine segnaposto, non una clip reale. I video che condividi quando scrivi un post si riproducono qui."
+  },
+  "PostMediaView": {
+    "english": "Inglese",
+    "play": "Riproduci video: {{title}}",
+    "captions": "Sottotitoli",
+    "projectUpdate": "Aggiornamento sul progetto"
+  },
+  "PostPage": {
+    "unavailableTitle": "Questo post non è disponibile",
+    "backHome": "Torna alla home",
+    "unavailableBody": "Potrebbe essere stato nascosto o rimosso, oppure è in una Stanza di cui non fai parte.",
+    "heading": "Post di {{name}}"
+  },
+  "OlderPosts": {
+    "show": "Mostra post meno recenti",
+    "failed": "Non è stato possibile caricare i post meno recenti. Riprova."
+  },
+  "ReplaceVideoDialog": {
+    "notVideo": "{{name}}: scegli un video MP4, MOV o WebM.",
+    "title": "Sostituisci video",
+    "description": "Il nuovo video prende il posto di quello nel post di {{name}}. La modifica finisce nel Registro di controllo.",
+    "chooseFirst": "Prima scegli un video.",
+    "newVideo": "Nuovo video",
+    "notConnected": "Non ancora connesso: Cloudflare Stream",
+    "preview": "Anteprima del nuovo video",
+    "alt": "Descrivi il video (testo alternativo)",
+    "replacing": "Sostituzione…"
+  },
+  "DeleteVideoDialog": {
+    "title": "Eliminare definitivamente questo video?",
+    "description": "Il video nel post di {{name}} viene eliminato e non può essere ripristinato. Il testo del post resta. Per toglierlo solo per ora, usa invece Rimuovi video.",
+    "deleting": "Eliminazione…"
+  }
+}

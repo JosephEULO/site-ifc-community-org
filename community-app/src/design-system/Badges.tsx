@@ -68,7 +68,7 @@ export const showsAiTag = (m?: { isAi?: boolean; aiTagOff?: boolean } | null): b
 export function AiBadge({ className }: { className?: string }) {
   const { t } = useT('ui');
   return (
-    <span title={t('AiBadge.title')} className={clsx('ml-1.5 inline-flex items-center border border-projector/40 bg-projector-soft px-1.5 py-px align-middle text-[10px] font-semibold uppercase tracking-[0.12em] text-projector', className)}>
+    <span title={t('AiBadge.title')} className={clsx('ms-1.5 inline-flex items-center border border-projector/40 bg-projector-soft px-1.5 py-px align-middle text-[10px] font-semibold uppercase tracking-[0.12em] text-projector', className)}>
       {t('AiBadge.tag')}<span className="sr-only"> {t('AiBadge.account')}</span>
     </span>
   );

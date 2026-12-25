@@ -77,6 +77,8 @@ import { moduleAccessFor } from './projects.js';
 import { editedLevelName } from '../levelEdits.js';
 import { brandedEmail, emailTemplateV2On, emailSignature, layoutWords, emailButton, DEFAULT_SIGNATURE } from '../emailLayout.js';
 import { signatureAreaBlock, signatureAreaOptions } from '../emailSignatureArea.js';
+import { withNewLanguages, siteLang, ORIGINAL_LANGS, NEW_LOCALES } from '../words/index.js';
+import { dirAttr, forScript, htmlLang } from '../words/script.js';
 import { sendTransactionalEmail, fallbackReady, senderOrder, primaryOf, providerReady, brevoKey, senderOf, updatesSenderOf, ACCOUNT_SENDER_NAME, storedMessageId, RESEND_ID_PREFIX, CLOUDFLARE_ID_PREFIX } from '../email.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
@@ -232,7 +234,7 @@ async function sendPush(cfg, site, row) {
  * "choose your password". signIn/onceCode: the member signs in with a code emailed to this address; open/onceLink: the
  * one-time link signs them in.
  */
-const CLOUDFLARE_INVITE = {
+export const CLOUDFLARE_INVITE = withNewLanguages({
   en: {
     signIn: (url) => `Sign in with this email address here: ${url}`,
     onceCode: 'Each time you sign in, we email you a short code, so there’s no password to choose or remember.',
@@ -257,15 +259,9 @@ const CLOUDFLARE_INVITE = {
     open: (url) => `Abra seu convite aqui: ${url}`,
     onceLink: 'Este link funciona uma única vez e por 7 dias. Depois disso, você entra com um código que enviamos por e-mail; não há senha.',
   },
-};
+}, 'invite');
 
 // ---- Email words: supabase/functions/_shared/emailWords.ts, copied as it is ----
-const EMAIL_LANGS = ['en', 'es', 'fr', 'pt'];
-/** "es", "es-MX", "pt_BR" → the language; anything else → English. */
-function emailLang(lang) {
-  const code = String(lang ?? '').trim().toLowerCase().split(/[-_]/)[0] ?? '';
-  return EMAIL_LANGS.includes(code) ? code : 'en';
-}
 const en = {
   locale: 'en-US',
   hi: (name) => `Hi ${name || 'there'},`,
@@ -730,10 +726,11 @@ const pt = {
     stillMemberHope: 'Você continua sendo membro pleno do Indie Film Collective, com todos os seus Espaços e eventos, e espero ver você lá.',
   },
 };
-const WORDS = { en, es, fr, pt };
+// The eleven languages of LANG-015 have the same words in ../words/. The names in the sign-offs stay as Spanish has them.
+const WORDS = withNewLanguages({ en, es, fr, pt }, 'mail', (words, lang) => ({ ...words, locale: NEW_LOCALES[lang], membershipSignOff: es.membershipSignOff, teamSignOff: es.teamSignOff }));
 /** The words for a recipient's language (English when it's unknown or missing). */
 function emailWords(lang) {
-  return WORDS[emailLang(lang)];
+  return WORDS[siteLang(lang)];
 }
 
 // ---- The site's emails: supabase/functions/_shared/email.ts (the templates and renderEmail), copied as it is ----
@@ -763,13 +760,13 @@ const TEMPLATE_NAMES = {
   guide_note: 'Guide: a note',
 };
 /** A date in words, in the recipient's language ("Friday, November 20" in US English). */
-function longDate(iso, locale = 'en-US') {
+function longDate(iso, locale = 'en-US', weekday = true) {
   if (!iso)
     return null;
   const d = new Date(iso);
   if (Number.isNaN(d.getTime()))
     return null;
-  return d.toLocaleDateString(locale, { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'America/New_York' });
+  return d.toLocaleDateString(locale, { ...(weekday ? { weekday: 'long' } : {}), month: 'long', day: 'numeric', timeZone: 'America/New_York' });
 }
 function isGuide(template) {
   return GUIDE_EMAIL_TEMPLATES.includes(template);
@@ -812,6 +809,8 @@ function paragraphs(template, data, siteUrl, w) {
   const lab = `${trimSlash(siteUrl)}/lab`;
   const quote = message ? [{ text: message, quote: true }] : [];
   const billing = `${trimSlash(siteUrl)}/settings#membership`;
+  // A date in the middle of a sentence. Russian would have to decline the weekday ("до пятницы"), so there it's left out.
+  const onDate = (iso) => longDate(iso, w.locale, w.locale !== 'ru-RU');
   const tierName = data.levelName ?? w.tierNames[String(data.tier ?? '')] ?? w.membershipWord;
   const who = (s) => (s ?? '').trim() || null;
   if (isGuide(template)) {
@@ -831,8 +830,8 @@ function paragraphs(template, data, siteUrl, w) {
           { text: w.invite.added(who(data.inviterName) ?? w.invite.defaultInviter) },
           // Changed on Cloudflare (no passwords): how they sign in, instead of w.invite.choose and w.invite.once.
           ...(data.signInWith === 'email_code'
-            ? [{ text: CLOUDFLARE_INVITE[emailLang(data.lang)].signIn(data.inviteUrl ?? `${trimSlash(siteUrl)}/sign-in`) }, { text: CLOUDFLARE_INVITE[emailLang(data.lang)].onceCode }]
-            : [{ text: CLOUDFLARE_INVITE[emailLang(data.lang)].open(data.inviteUrl ?? `${trimSlash(siteUrl)}/accept-invite`) }, { text: CLOUDFLARE_INVITE[emailLang(data.lang)].onceLink }]),
+            ? [{ text: CLOUDFLARE_INVITE[siteLang(data.lang)].signIn(data.inviteUrl ?? `${trimSlash(siteUrl)}/sign-in`) }, { text: CLOUDFLARE_INVITE[siteLang(data.lang)].onceCode }]
+            : [{ text: CLOUDFLARE_INVITE[siteLang(data.lang)].open(data.inviteUrl ?? `${trimSlash(siteUrl)}/accept-invite`) }, { text: CLOUDFLARE_INVITE[siteLang(data.lang)].onceLink }]),
         ],
       };
     case 'bug_report':
@@ -882,12 +881,12 @@ function paragraphs(template, data, siteUrl, w) {
     case 'trial_ending':
       return {
         subject: w.trial.subject,
-        body: [hi, { text: w.trial.ends(tierName, longDate(data.trialEnd, w.locale)) }, { text: w.trial.change(billing) }, { text: w.trial.thanks }],
+        body: [hi, { text: w.trial.ends(tierName, onDate(data.trialEnd)) }, { text: w.trial.change(billing) }, { text: w.trial.thanks }],
       };
     case 'payment_failed':
       return {
         subject: w.payment.subject,
-        body: [hi, { text: w.payment.didnt }, { text: w.payment.keep(longDate(data.graceUntil, w.locale), billing) }, { text: w.payment.after }],
+        body: [hi, { text: w.payment.didnt }, { text: w.payment.keep(onDate(data.graceUntil), billing) }, { text: w.payment.after }],
       };
     case 'member_hibernated':
       return { subject: w.memberAction.hibernatedSubject, body: [hi, { text: w.memberAction.hibernated }, { text: w.memberAction.hibernatedBack(`${trimSlash(siteUrl)}/sign-in`) }] };
@@ -897,7 +896,7 @@ function paragraphs(template, data, siteUrl, w) {
       const held = !data.until;
       return {
         subject: m.suspendedSubject,
-        body: [hi, { text: held ? m.suspendedReview : m.suspendedUntil(longDate(data.until, w.locale)) },
+        body: [hi, { text: held ? m.suspendedReview : m.suspendedUntil(onDate(data.until)) },
           { text: m.why(m.reasons[data.reason] ?? m.reasons.other) }, { text: m.standards(`${trimSlash(siteUrl)}/community-standards`) },
           { text: m.meanwhile }, { text: m.appealLink(14, data.appealUrl || `${trimSlash(siteUrl)}/account-suspended`) },
           { text: held ? m.decision : m.endsAuto }],
@@ -908,7 +907,7 @@ function paragraphs(template, data, siteUrl, w) {
     case 'hibernation_warning':
       return {
         subject: w.hibernation.subject,
-        body: [hi, { text: w.hibernation.soon(data.days ?? 7, longDate(data.on, w.locale)) }, { text: w.hibernation.back(`${trimSlash(siteUrl)}/sign-in`) }],
+        body: [hi, { text: w.hibernation.soon(data.days ?? 7, onDate(data.on)) }, { text: w.hibernation.back(`${trimSlash(siteUrl)}/sign-in`) }],
       };
     case 'lab_received':
       return data.again
@@ -940,13 +939,13 @@ function paragraphs(template, data, siteUrl, w) {
  */
 /** "Sign in here: https://…" becomes "Sign in here:" and a button; any other paragraph stays as it is. */
 function linkToButton(text, label) {
-  const m = /^([\s\S]*?\S)\s*(https:\/\/[^\s<>"']+?)[.]?$/.exec(text);
+  const m = /^([\s\S]*?\S)\s*(https:\/\/[^\s<>"']+?)\s*[.。।]?$/.exec(text);
   if (m && !/https:\/\//.test(m[1])) return [{ p: m[1] }, { button: { href: m[2], label } }];
   return [{ p: text }];
 }
 function renderEmailV2(template, data, opts) {
   const w = emailWords(data.lang);
-  const L = layoutWords(emailLang(data.lang));
+  const L = layoutWords(siteLang(data.lang));
   const site = trimSlash(opts.siteUrl);
   const { subject, body } = paragraphs(template, data, opts.siteUrl, w);
   const guideName = (data.guideName ?? '').trim() || w.guide.defaultName;
@@ -981,12 +980,16 @@ function renderEmailV2(template, data, opts) {
   }
   // A guide signs as itself; everything else carries the founder's sign-off (a setting: email_settings).
   const sign = isGuide(template) || isMemberAction(template) ? { signOff } : { signature: template === 'weekly_digest' ? { ...signature, thanks: L.thanks } : signature };
-  const email = brandedEmail({ lang: emailLang(data.lang), siteUrl: site, subject, heading, kicker, preheader: template === 'weekly_digest' ? L.belong : body[1]?.text ?? '',
+  const email = brandedEmail({ lang: siteLang(data.lang), siteUrl: site, subject, heading, kicker, preheader: template === 'weekly_digest' ? L.belong : body[1]?.text ?? '',
     blocks, ...sign, footer: { note, unsubscribeUrl, settingsUrl }, area: opts.area });
   return { ...email, ...(isGuide(template) && data.unsubscribeUrl ? { listUnsubscribe: data.unsubscribeUrl } : isGuide(template) ? { listUnsubscribe: unsubscribeUrl } : {}) };
 }
+/** Emails are queued with 'there' for a member who has no name: right after "Hi", a stray English word in LANG-015's languages. */
+const greeted = (data, lang) => (data.firstName === 'there' && !ORIGINAL_LANGS.includes(lang) ? { ...data, firstName: '' } : data);
 /** One email, as plain text and simple HTML, in the recipient's language (data.lang; English when unknown). */
-function renderEmail(template, data, opts) {
+function renderEmail(template, queued, opts) {
+  const lang = siteLang(queued.lang);
+  const data = greeted(queued, lang);
   if (opts.v2) return renderEmailV2(template, data, opts);
   const w = emailWords(data.lang);
   const { subject, body } = paragraphs(template, data, opts.siteUrl, w);
@@ -996,12 +999,17 @@ function renderEmail(template, data, opts) {
   const unsubscribe = isGuide(template) ? (data.unsubscribeUrl ?? `${trimSlash(opts.siteUrl)}/settings#community-guide`) : null;
   const note = isGuide(template) ? (tag ? w.guideFooter : w.guideFooterNoTag) : template === 'weekly_digest' ? w.digestFooter : template === 'member_invite' ? w.inviteFooter : isOperations(template) ? w.teamFooter : isMembership(template) ? w.membershipFooter : w.footer;
   // The sign-up email's signature area ends this email too (EM-SIG-001); the guide's unsubscribe link moves into its footer.
-  const area = signatureAreaBlock({ ...(opts.area ?? {}), lang: emailLang(data.lang), reason: note,
-    links: unsubscribe ? [{ href: unsubscribe, label: w.unsubscribeInOneClick('').replace(/[\s:]+$/, '') }] : [] });
+  const area = signatureAreaBlock({ ...(opts.area ?? {}), lang: siteLang(data.lang), reason: note,
+    links: unsubscribe ? [{ href: unsubscribe, label: w.unsubscribeInOneClick('').replace(/[\s:：]+$/, '') }] : [] });
   const text = [...body.map((p) => p.text), signOff, area.text].join('\n\n');
-  const linkify = (s) => escapeHtml(s).replace(/https?:\/\/[^\s<]+/g, (url) => `<a href="${url}">${url}</a>`);
+  const added = !ORIGINAL_LANGS.includes(lang);
+  // A full stop right after an address isn't part of it. The original four still link it (LANG-015 leaves them as they are).
+  const linkify = (s) => escapeHtml(s).replace(/https?:\/\/[^\s<]+/g, (all) => {
+    const url = added ? all.replace(/[.,;:!?)]$/, '') : all;
+    return `<a href="${url}">${url}</a>${all.slice(url.length)}`;
+  });
   const html = [
-    '<div style="font-family:Georgia,serif;font-size:16px;line-height:1.5;color:#1a1a1a;max-width:560px">',
+    `<div${added ? ` lang="${htmlLang(lang)}"${dirAttr(lang)}` : ''} style="font-family:Georgia,serif;font-size:16px;line-height:1.5;color:#1a1a1a;max-width:560px">`,
     ...body.map((p) => p.quote
       ? `<blockquote style="margin:0 0 16px;padding-left:12px;border-left:3px solid #c8963e">${linkify(p.text).replace(/\n/g, '<br>')}</blockquote>`
       : `<p style="margin:0 0 16px">${linkify(p.text)}</p>`),
@@ -1009,7 +1017,7 @@ function renderEmail(template, data, opts) {
     '</div>',
     area.html,
   ].join('\n');
-  return { subject, text, html, ...(unsubscribe ? { listUnsubscribe: unsubscribe } : {}) };
+  return { subject, text, html: forScript(html, lang, [area.html]), ...(unsubscribe ? { listUnsubscribe: unsubscribe } : {}) };
 }
 
 // ---- The newsletter email: supabase/functions/_shared/brevo.ts and newsletterWords.ts, copied as they are ----
@@ -1080,7 +1088,8 @@ function dateTile(iso, locale) {
     return { month: '', day: '' };
   return {
     month: d.toLocaleString(locale, { timeZone: COMMUNITY_TZ, month: 'short' }).toUpperCase(),
-    day: d.toLocaleString(locale, { timeZone: COMMUNITY_TZ, day: 'numeric' }),
+    // The figure alone, as on a calendar: Chinese, Japanese and Korean would add their word for "day".
+    day: d.toLocaleString(locale, { timeZone: COMMUNITY_TZ, day: 'numeric' }).replace(/\D/g, ''),
   };
 }
 const safeColour = (c) => (c && /^#[0-9A-Fa-f]{6}$/.test(c) ? c : '#3a342b');
@@ -1154,6 +1163,7 @@ function renderNewsletter(input) {
     return email;
   }
   const logo = input.logoUrl ?? `${site}/email/ifc-logo.png`;
+  const lang = /^[a-z]{2,3}$/.test(input.lang ?? '') ? input.lang : 'en';
   const paras = newsletterParagraphs(input.body);
   const visitor = input.kind === 'visitor';
   const intro = !visitor && Boolean(input.intro);
@@ -1161,12 +1171,12 @@ function renderNewsletter(input) {
   const posts = cards.filter((c) => c.kind === 'post');
   const events = cards.filter((c) => c.kind === 'event');
   const unsubscribe = escapeAll(input.unsubscribeUrl);
-  const area = signatureAreaBlock({ ...(input.area ?? {}), lang: /^[a-z]{2,3}$/.test(input.lang ?? '') ? input.lang : 'en', reason: visitor ? t.visitorFooter : t.memberFooter,
+  const area = signatureAreaBlock({ ...(input.area ?? {}), lang, reason: visitor ? t.visitorFooter : t.memberFooter,
     links: [...(visitor ? [] : [{ href: `${site}/settings#notifications`, label: layoutWords(input.lang).howOften }]), { href: input.unsubscribeUrl, label: t.unsubscribe }] });
   const subject = (input.isTest ? '[Test] ' : '') + input.subject.replace(/[\r\n]+/g, ' ').trim();
   const heading = escapeAll(subject.replace(/^\[Test\] /, ''));
   const html = [
-    `<!doctype html><html lang="${escapeAll(/^[a-z]{2,3}$/.test(input.lang ?? '') ? input.lang : 'en')}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">`,
+    `<!doctype html><html lang="${htmlLang(lang)}"${dirAttr(lang)}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">`,
     '<meta name="x-apple-disable-message-reformatting"><meta name="color-scheme" content="light only">',
     `<title>${heading}</title>`,
     '<style>@media (max-width:480px){.px{padding-left:20px!important;padding-right:20px!important}.card-pad{padding:14px 16px 18px!important}}</style>',
@@ -1194,7 +1204,7 @@ function renderNewsletter(input) {
     intro ? `${t.memberIntro} ${t.textUnsubscribe} ${input.unsubscribeUrl}\n\n` : '',
     paras.join('\n\n'), cardBlock(posts, t.posts), cardBlock(events, t.events), '\n\n',
     area.text].join('');
-  return { subject, html, text };
+  return { subject, html: forScript(html, lang, [area.html]), text };
 }
 /**
  * The List-Unsubscribe headers: the one-click https address (an answer to a POST, as Gmail and Yahoo send it) when
@@ -1207,7 +1217,8 @@ function unsubscribeHeaders(pageUrl, oneClickUrl) {
 }
 /** After this many refused addresses in a row, a run stops and keeps the rest queued: something bigger is wrong. */
 const MAX_FAILURES_IN_A_ROW = 5;
-const NEWSLETTER_TEXT = {
+const NEWSLETTER_TEXT = withNewLanguages({
+  en: NEWSLETTER_TEXT_EN,
   es: {
     logoAlt: 'Indie Film Collective',
     testCopy: 'Copia de prueba: solo tú la recibiste.',
@@ -1271,12 +1282,12 @@ const NEWSLETTER_TEXT = {
     timeZoneLabel: 'horário de Nova York',
     textUnsubscribeLabel: 'Cancelar inscrição:',
   },
-};
-const LOCALE = { en: 'en-US', es: 'es', fr: 'fr-FR', pt: 'pt-BR' };
+}, 'news');
+const LOCALE = { en: 'en-US', es: 'es', fr: 'fr-FR', pt: 'pt-BR', ...NEW_LOCALES };
 /** The newsletter's words, date locale and html lang for a recipient's language (anything unknown: English). */
 function newsletterWords(lang) {
-  const l = emailLang(lang);
-  return { text: l === 'en' ? NEWSLETTER_TEXT_EN : NEWSLETTER_TEXT[l], locale: LOCALE[l], lang: l };
+  const l = siteLang(lang);
+  return { text: NEWSLETTER_TEXT[l], locale: LOCALE[l], lang: l };
 }
 
 // send-emails: the email outbox ---------------------------------------------------------------------------------------

@@ -1,0 +1,88 @@
+{
+  "Details": {
+    "opensOn": "Đợt casting mở này bắt đầu ngày {{date}}. Bạn có thể gửi video từ ngày đó.",
+    "fairPlay": "Thẻ công bằng",
+    "abor": "Người đăng đã đồng ý áp dụng Actor’s Bill of Rights cho mọi diễn viên được chọn từ thông báo này.",
+    "noAbor": "Thông báo casting này chưa cam kết theo Actor’s Bill of Rights.",
+    "pay": "Thù lao",
+    "workCopy": "Bản sao tác phẩm của bạn",
+    "credit": "Credit",
+    "rules": "Quy định casting",
+    "tapeLength": "Self-tape tối đa {{seconds}} giây",
+    "sides": "Trích đoạn thử vai cho {{role}}",
+    "edit": "Thông tin thử vai"
+  },
+  "Comp": {
+    "day_rate": "Thù lao theo ngày",
+    "deferred": "Thù lao trả sau",
+    "profit": "Chia lợi nhuận",
+    "equity": "Cổ phần sở hữu",
+    "exchange": "Đổi công",
+    "investment": "Lợi nhuận đầu tư",
+    "credit": "Credit"
+  },
+  "Editor": {
+    "title": "Thông tin thử vai",
+    "description": "Những gì diễn viên thấy trong thông báo này trước khi gửi video. Chỉ những phần đã bật trong Quản trị mới hiển thị ở đây.",
+    "opensOn": "Casting mở bắt đầu",
+    "rules": "Quy định casting",
+    "rulesHint": "Diễn viên đồng ý với các quy định này trước khi gửi video.",
+    "fairPlay": "Thẻ công bằng",
+    "comp": "Vai diễn được trả thù lao thế nào",
+    "rate": "Thù lao theo ngày hoặc điều kiện",
+    "workCopy": "Khi nào diễn viên nhận bản sao tác phẩm của mình",
+    "credit": "Credit",
+    "abor": "Tôi đồng ý áp dụng Actor’s Bill of Rights cho mọi diễn viên tôi chọn từ thông báo này",
+    "role": "Vai diễn: {{role}}",
+    "tapeSeconds": "Độ dài video",
+    "seconds": "{{n}} giây",
+    "sides": "Trích đoạn thử vai",
+    "save": "Lưu thông tin"
+  },
+  "Apply": {
+    "tapeLink": "Link đến self-tape của bạn (YouTube không công khai, Vimeo, Google Drive hoặc Dropbox)",
+    "tapeLength": "Giữ video trong {{seconds}} giây trở xuống.",
+    "slated": "Tôi đã giới thiệu tên và vai diễn (slate) ở đầu video",
+    "adult": "Tôi từ 18 tuổi trở lên",
+    "agree": "Tôi đồng ý với quy định của thông báo casting này"
+  },
+  "Review": {
+    "watchTape": "Xem self-tape",
+    "stars": "Đánh giá của bạn",
+    "star": "{{n}} sao",
+    "note": "Ghi chú riêng",
+    "saveNote": "Lưu ghi chú",
+    "callback": "Callback",
+    "setCallback": "Đặt lịch callback",
+    "clearCallback": "Bỏ callback",
+    "callbackSet": "Callback {{when}}",
+    "confirmed": "Đã slate và xác nhận từ 18 tuổi trở lên",
+    "agreed": "Đã đồng ý với quy định casting"
+  },
+  "Mine": {
+    "callback": "Bạn có buổi callback {{when}}."
+  },
+  "Tracker": {
+    "title": "Buổi thử vai của tôi",
+    "intro": "Mọi vai diễn bạn đã ứng tuyển, video bạn đã gửi và tình trạng hiện tại. Đánh giá và ghi chú của người đăng chỉ mình họ thấy.",
+    "link": "Buổi thử vai của tôi",
+    "empty": "Bạn chưa ứng tuyển vào thông báo casting nào.",
+    "browse": "Xem các thông báo casting",
+    "role": "Vai diễn: {{role}}",
+    "tape": "Xem video của tôi",
+    "newTab": "mở trong tab mới",
+    "noTape": "Chưa gửi link video",
+    "sent": "Gửi ngày {{date}}",
+    "updated": "Cập nhật ngày {{date}}",
+    "closes": "Đóng ngày {{date}}",
+    "callback": "Callback {{when}}",
+    "stage": {
+      "sent": "Đã gửi",
+      "shortlisted": "Vào danh sách rút gọn",
+      "callback": "Callback",
+      "booked": "Đã nhận vai",
+      "passed": "Chưa phải lần này",
+      "withdrawn": "Đã rút"
+    }
+  }
+}

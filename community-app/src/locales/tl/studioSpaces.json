@@ -1,0 +1,112 @@
+{
+  "Parts": {
+    "members_one": "{{n}} miyembro",
+    "members_other": "{{n}} miyembro",
+    "private": "Pribado",
+    "failed": "Hindi iyan gumana.",
+    "unfeature": "Huwag nang itampok",
+    "feature": "Itampok",
+    "seeChallenges": "Tingnan ang mga Challenge",
+    "topicsOf": "Mga paksa ng {{name}}",
+    "featured": "Mga Itinatampok na Room",
+    "earlier": "Mga naunang itinampok na Room",
+    "more": "Higit pang itinatampok na Room",
+    "joinToCreate": "Sumali para gumawa ng Room",
+    "create": "Gumawa ng Room",
+    "request": "Humiling ng Room"
+  },
+  "Request": {
+    "description": "Sabihin sa team kung para saan ang Room. Kapag naaprubahan, gagawin ang Room at ikaw ang magiging moderator nito.",
+    "name": "Pangalan",
+    "tagline": "Tagline",
+    "taglinePlaceholder": "Isang linya kung para saan ito",
+    "purpose": "Para saan ito",
+    "who": "Sino ang puwedeng sumali",
+    "topics": "Mga paksa (hanggang {{limit}}, paghiwalayin ng kuwit)",
+    "topicsPlaceholder": "Horror, Practical effects",
+    "why": "Bakit ito kailangan ng Collective (opsyonal)",
+    "cancel": "Kanselahin",
+    "send": "Ipadala ang request"
+  },
+  "Mine": {
+    "leaveConfirm": "Umalis sa {{name}}?",
+    "title": "Mga Room Ko",
+    "viewAll": "Tingnan lahat",
+    "empty": "Sumali sa isang Room para makita ito rito.",
+    "newPosts": "Mga bagong post",
+    "more": "Higit pa para sa {{name}}",
+    "open": "Buksan",
+    "leave": "Umalis"
+  },
+  "Events": {
+    "title": "Mga Paparating na Event sa mga Room"
+  },
+  "About": {
+    "title": "Tungkol sa Mga Room",
+    "body": "Mga komunidad na may iisang pokus ang mga Room sa loob ng Collective. Sumali sa mga kasalukuyang Room o humiling ng sarili mo para maka-connect ang mga malikhaing kapareho mo ng hilig, magbahagi ng gawa, kumuha ng feedback, at magtulungan sa mga proyekto."
+  },
+  "Invites": {
+    "none": "Walang naghihintay na imbitasyon. Lalabas ito rito kapag inimbitahan ka ng mga moderator ng isang Room.",
+    "title": "Mga Imbitasyon Ko",
+    "by": "Inimbitahan ka ni {{name}}",
+    "youWere": "Inimbitahan ka",
+    "accept": "Tanggapin",
+    "decline": "Tanggihan"
+  },
+  "Requests": {
+    "status": {
+      "pending": "Naghihintay sa team",
+      "approved": "Naaprubahan",
+      "declined": "Hindi naaprubahan"
+    },
+    "none": "Hindi ka pa humihiling ng Room.",
+    "title": "Mga Request Ko",
+    "teamSaid": "Sabi ng team: “{{note}}”",
+    "open": "Buksan ang Room mo"
+  },
+  "Page": {
+    "tabs": {
+      "all": "Lahat ng Room",
+      "mine": "Mga Room Ko",
+      "explore": "Tumuklas",
+      "invites": "Mga Imbitasyon Ko",
+      "requests": "Mga Request Ko"
+    },
+    "types": {
+      "all": "Lahat ng Uri",
+      "public": "Bukas",
+      "members": "Mga miyembro lang",
+      "private": "Pribado",
+      "green_rooms": "Mga Green Room"
+    },
+    "photoLabel": "Header ng Mga Room",
+    "title": "Mga Room",
+    "intro": "Mga komunidad na batay sa interes para mag-connect, magtulungan, matuto, at lumikha nang magkakasama.",
+    "views": "Mga view ng Room",
+    "waiting": " ang naghihintay",
+    "search": "Maghanap ng mga Room",
+    "searchPlaceholder": "Maghanap ng mga Room…",
+    "type": "Uri",
+    "topic": "Paksa",
+    "allTopics": "Lahat ng Paksa",
+    "layout": "Layout",
+    "grid": "Grid",
+    "list": "Listahan",
+    "mine": "Mga Room Ko",
+    "explore": "Mga Room na puwedeng tuklasin",
+    "all": "Lahat ng Room",
+    "sortBy": "I-sort ayon sa",
+    "active": "Pinakaaktibo",
+    "members": "Pinakamaraming miyembro",
+    "newest": "Pinakabago",
+    "name": "Pangalan A hanggang Z",
+    "noneMine": "Hindi ka pa sumasali sa isang Room",
+    "noMatch": "Wala pang tumutugmang Room",
+    "noneMineBody": "Tuklasin ang mga Room at sumali sa mga bagay sa trabaho mo.",
+    "noMatchBody": "Sumubok ng ibang paghahanap, uri, o paksa.",
+    "showing_one": "Ipinapakita ang {{shown}} sa {{count}} Room",
+    "showing_other": "Ipinapakita ang {{shown}} sa {{count}} Room",
+    "loadMore": "Mag-load pa",
+    "aside": "Mga Room mo"
+  }
+}

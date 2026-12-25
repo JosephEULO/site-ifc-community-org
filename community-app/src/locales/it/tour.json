@@ -1,0 +1,88 @@
+{
+  "progress": "Tappa {{n}} di {{total}}",
+  "next": "Avanti",
+  "back": "Indietro",
+  "skip": "Salta il tour",
+  "done": "Fine",
+  "take": "Fai il tour",
+  "replay": "Rivedi il tour",
+  "stops": {
+    "welcome": {
+      "title": "Ti diamo il benvenuto nel Collective",
+      "body": "Un rapido giro, una tappa alla volta. Puoi saltarlo ora e rivederlo quando vuoi da Aiuto."
+    },
+    "feed": {
+      "title": "Il feed",
+      "body": "I post dei membri e degli Spazi di cui fai parte. Condividi lavori in corso, cerca la tua troupe e fai il tifo per gli altri."
+    },
+    "people": {
+      "title": "Trova la tua gente",
+      "body": "Sfoglia i membri per mestiere e luogo, collegati con loro e scopri chi cerca collaboratori."
+    },
+    "gather": {
+      "title": "Spazi ed eventi",
+      "body": "Gli Spazi sono stanze dedicate a un tema o a una sezione locale. Gli eventi sono proiezioni, incontri e workshop a cui puoi partecipare."
+    },
+    "messages": {
+      "title": "Messaggi",
+      "body": "Parla a tu per tu o in piccoli gruppi. I nuovi messaggi appaiono qui."
+    },
+    "feedback": {
+      "title": "Segnala un bug, proponi una funzione",
+      "body": "Qualcosa non funziona o hai una grande idea? Usa Segnala un bug o Proponi una funzione, qui nel menu o in Aiuto. Scegli di che tipo si tratta, racconta cosa è successo e aggiungi screenshot o file."
+    },
+    "points": {
+      "title": "Punti Pilot Builder",
+      "body": "Guadagni punti quando il team conferma la tua segnalazione di bug o mette in programma la tua idea, e quando partecipi: post, aiuto agli altri, eventi. Raggiungi un livello per ottenere un badge, vantaggi e mesi di iscrizione a pagamento.",
+      "link": "Vedi i tuoi punti"
+    },
+    "help": {
+      "title": "Aiuto e Impostazioni",
+      "body": "In Aiuto trovi le risposte e la chat dell’assistenza. Nelle Impostazioni puoi disattivare questo tour e le descrizioni dei link. È tutto. Buon divertimento!"
+    }
+  },
+  "hints": {
+    "feed": "I post dei membri e dei tuoi Spazi.",
+    "lounge": "Quattro chiacchiere con tutta la community.",
+    "discover": "Nuovi membri, progetti e cose a cui partecipare.",
+    "members": "L’elenco dei membri: cerca per mestiere e luogo.",
+    "actors": "Gli attori e le attrici della community.",
+    "above-the-line": "Sceneggiatura, regia e produzione.",
+    "below-the-line": "Troupe: camera, suono, scenografia e altro.",
+    "crews": "Crew indipendenti in cui entrare o da creare.",
+    "connections": "Le persone con cui hai un collegamento, e le richieste.",
+    "talent": "Attori e troupe disponibili a lavorare.",
+    "spaces": "Stanze dedicate a un tema, un mestiere o una sezione locale.",
+    "events": "Proiezioni, incontri e workshop.",
+    "chapters": "Le sezioni locali vicino a te.",
+    "projects": "I film in lavorazione, e chi ci lavora.",
+    "casting": "Casting aperti.",
+    "jobs": "Lavori retribuiti nella troupe e in produzione.",
+    "fiscal": "Sponsorizzazione fiscale per il tuo progetto.",
+    "challenges": "Sfide di cinema a cui partecipare.",
+    "screening": "Guarda e commenta i film dei membri.",
+    "rough-cuts": "Condividi un premontaggio e ricevi note.",
+    "lab": "Il Lab: mentoring e sviluppo.",
+    "resources": "Guide, modelli e strumenti.",
+    "messages": "Le tue conversazioni.",
+    "saved": "I post e le pagine che hai salvato.",
+    "perks": "Sconti e offerte per i membri.",
+    "help": "Risposte, la chat dell’assistenza e le tue segnalazioni.",
+    "report-bug": "Di’ al team che qualcosa non funziona.",
+    "ideas": "Proponi una funzione e vota le idee.",
+    "notifications": "Le novità per te.",
+    "search": "Cerca persone, post e progetti.",
+    "moderation": "Segnalazioni da esaminare (solo team).",
+    "support": "Conversazioni con l’assistenza (solo team).",
+    "feedback": "Segnalazioni di bug e idee da smistare (solo team).",
+    "admin": "Impostazioni della community (solo admin)."
+  },
+  "Settings": {
+    "title": "Tour e descrizioni dei link",
+    "description": "Il tour di benvenuto e le brevi descrizioni sui link del menu.",
+    "showTour": "Mostra il tour guidato",
+    "showTourHint": "Disattiva per non far partire il tour. Puoi rivederlo da Aiuto.",
+    "showHints": "Mostra le descrizioni dei link",
+    "showHintsHint": "Una breve riga su dove porta ogni link del menu, quando ci passi sopra con il puntatore o lo tieni premuto."
+  }
+}

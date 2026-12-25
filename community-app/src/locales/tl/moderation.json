@@ -1,0 +1,115 @@
+{
+  "Reasons": {
+    "spam": {
+      "label": "Spam o scam",
+      "hint": "Mga ad, pekeng alok, o parehong bagay na paulit-ulit na ipino-post."
+    },
+    "harassment": {
+      "label": "Harassment o pambu-bully",
+      "hint": "Mga pag-atake, insulto, o pagtutulungan laban sa isang tao."
+    },
+    "hate": {
+      "label": "Pagkapoot o diskriminasyon",
+      "hint": "Laban sa mga tao dahil sa kung sino sila."
+    },
+    "sexual": {
+      "label": "Sekswal na content",
+      "hint": "Kahubaran o sekswal na materyal na hindi nababagay rito."
+    },
+    "violence": {
+      "label": "Karahasan o mga pagbabanta",
+      "hint": "Pagbabanta o paghihikayat ng pananakit."
+    },
+    "privacy": {
+      "label": "Pribadong impormasyon",
+      "hint": "Address, numero ng telepono, o larawan ng isang tao na ibinahagi nang wala siyang pahintulot."
+    },
+    "copyright": {
+      "label": "Gawa ng iba na walang pahintulot",
+      "hint": "Footage, musika, o sulat na ginamit nang walang credit o pahintulot."
+    },
+    "other": {
+      "label": "Iba pa",
+      "hint": "Sabihin sa mga moderator kung ano ang mali."
+    }
+  },
+  "ModerationPage": {
+    "modsOnly": "Mga moderator lang",
+    "modsOnlyHelp": "Para sa mga moderator ng komunidad, moderator ng Room, at Super Admin ang moderation queue.",
+    "eyebrow": "Pangangalaga sa komunidad",
+    "title": "Moderation queue",
+    "intro": "Mga ni-report na post at comment, pinakaluma muna. Hindi pinapangalanan ang mga nag-report. Napupunta sa Audit log ang bawat desisyon.",
+    "introSpaces": "Mga ni-report na post at comment sa mga Room na mino-moderate mo, pinakaluma muna. Hindi pinapangalanan ang mga nag-report. Napupunta sa Audit log ang bawat desisyon.",
+    "open": "Mga bukas na report",
+    "nothing": "Walang kailangang suriin",
+    "nothingHelp": "Walang bukas na report sa ngayon."
+  },
+  "QueueItem": {
+    "failed": "Nagkaproblema.",
+    "reports_one": "{{count}} report",
+    "reports_other": "{{count}} report",
+    "reported": {
+      "post": "Ni-report na post",
+      "comment": "Ni-report na comment"
+    },
+    "firstReported": "unang ni-report {{ago}}",
+    "alreadyHidden": "Nakatago na",
+    "hasMedia": "May larawan o video rin ang post.",
+    "openPost": "Buksan ang post",
+    "openPostOfComment": "Buksan ang post na kinaroroonan ng comment na ito",
+    "reasons": "Mga dahilan",
+    "auditNote": "Note para sa Audit log (opsyonal)",
+    "keepHidden": {
+      "post": "Panatilihing nakatago ang post",
+      "comment": "Panatilihing nakatago ang comment"
+    },
+    "hide": {
+      "post": "Itago ang post",
+      "comment": "Itago ang comment"
+    },
+    "dismiss": "I-dismiss"
+  },
+  "ReportDialog": {
+    "pickReason": "Pumili ng dahilan.",
+    "tooLong": "Dapat wala pang {{max}} character ang note.",
+    "sayWhat": "Sabihin kung ano ang mali, para alam ng moderator kung ano ang titingnan.",
+    "thanks": "Salamat sa pagsasabi sa amin",
+    "thanksHelp": {
+      "post": "May moderator na titingin sa post na ito. Makakatanggap ka ng notification kapag natingnan na.",
+      "comment": "May moderator na titingin sa comment na ito. Makakatanggap ka ng notification kapag natingnan na.",
+      "project": "May moderator na titingin sa proyektong ito. Hanggang doon, ang may-ari lang nito at ang mga moderator ang makakakita nito. Makakatanggap ka ng notification kapag natingnan na."
+    },
+    "title": {
+      "post": "I-report ang post na ito",
+      "comment": "I-report ang comment na ito",
+      "project": "I-report ang proyektong ito"
+    },
+    "description": {
+      "post": "Ano ang mali sa post ni {{name}}? Makikita ng mga moderator ang dahilan at note mo, hindi ang pangalan mo.",
+      "comment": "Ano ang mali sa comment ni {{name}}? Makikita ng mga moderator ang dahilan at note mo, hindi ang pangalan mo.",
+      "project": "Ano ang mali sa proyekto ni {{name}}? Makikita ng mga moderator ang dahilan at note mo, hindi ang pangalan mo."
+    },
+    "reason": "Dahilan",
+    "noteRequired": "Anumang dapat malaman ng mga moderator",
+    "noteOptional": "Anumang dapat malaman ng mga moderator (opsyonal)",
+    "characters": "{{n}}/{{max}} character",
+    "sending": "Ipinapadala…",
+    "send": "Ipadala ang report"
+  },
+  "ProjectReports": {
+    "title": "Mga ni-report na proyekto",
+    "empty": "Walang ni-report na proyekto sa ngayon.",
+    "reports_one": "{{count}} report",
+    "reports_other": "{{count}} report",
+    "reportedProject": "Ni-report na proyekto",
+    "firstReported": "unang ni-report {{ago}}",
+    "alreadyHidden": "Nakatago na",
+    "hiddenWaiting": "Nakatago habang naghihintay",
+    "byOwner": "ni <a>{{name}}</a>",
+    "reasons": "Mga dahilan",
+    "note": "Note para sa Audit log (opsyonal)",
+    "keepHidden": "Panatilihing nakatago ang proyekto",
+    "hide": "Itago ang proyekto",
+    "leaveUp": "Hayaang manatili"
+  }
+}

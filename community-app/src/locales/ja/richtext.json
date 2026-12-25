@@ -1,0 +1,72 @@
+{
+  "newTab": "（新しいタブで開きます）",
+  "Mention": {
+    "everyoneNotified": "メンバー全員に通知されました"
+  },
+  "Embed": {
+    "videoFile": "動画ファイル",
+    "audioFile": "音声ファイル",
+    "siteVideo": "{{site}} の動画",
+    "siteAudio": "{{site}} の音声"
+  },
+  "MediaEmbed": {
+    "openOn": "{{site}} で開く",
+    "watchOn": "{{site}} で見る",
+    "openItsSite": "元のサイトで開く",
+    "watchItsSite": "元のサイトで見る",
+    "download": "動画をダウンロード",
+    "listenOn": "{{site}} で聴く",
+    "playOn": "{{site}} で再生",
+    "videoPlayer": "{{site}} の動画プレーヤー",
+    "audioPlayer": "{{site}} の音声プレーヤー"
+  },
+  "EmbedNodeView": {
+    "unsupported": "対応していないリンク",
+    "hidePreview": "プレビューを隠す",
+    "preview": "プレビュー",
+    "player": "プレーヤー"
+  },
+  "Case": {
+    "changedTo": "{{mode}}に変更しました",
+    "upper": "すべて大文字",
+    "lower": "すべて小文字",
+    "title": "単語の先頭を大文字",
+    "selectFirst": "大文字と小文字を変えるには、テキストを選択してください"
+  },
+  "RichTextEditor": {
+    "noPaste": "ここにファイルを貼り付けることはできません。画像は添付ボタンを使い、動画と音声はリンクで共有してください。",
+    "noDrop": "ここにファイルをドロップすることはできません。画像は添付ボタンを使い、動画と音声はリンクで共有してください。",
+    "found_other": "{{count}} 人見つかりました。上下の矢印キーで選び、Enter キーでタグ付けします。",
+    "noMatch": "一致する人はいません。",
+    "hintEmbeds": "@ を入力すると誰かをタグ付けできます。動画や音声のリンクを1行に単独で貼り付けると、プレーヤーが追加されます。",
+    "hint": "@ を入力すると誰かをタグ付けできます。",
+    "charsLeft_other": "残り {{n}} 文字"
+  },
+  "Toolbar": {
+    "label": "書式",
+    "bold": "太字",
+    "italic": "斜体",
+    "heading": "見出し",
+    "subheading": "小見出し",
+    "changeCase": "大文字と小文字を変更（すべて大文字、すべて小文字、単語の先頭を大文字）",
+    "bullets": "箇条書き",
+    "numbers": "番号付きリスト",
+    "quote": "引用",
+    "editLink": "リンクを編集",
+    "addLink": "リンクを追加",
+    "addEmbed": "動画か音声のリンクを追加"
+  },
+  "UrlPanel": {
+    "cantPlay": "このリンクは再生できません。{{sites}} を使ってください。",
+    "badLink": "https:// で始まるウェブアドレスか、メールのリンクを使ってください。",
+    "linkAddress": "リンクのアドレス",
+    "embedLink": "動画か音声のリンク",
+    "addPlayer": "プレーヤーを追加",
+    "removeLink": "リンクを外す",
+    "worksWith": "対応サイト：{{sites}}"
+  },
+  "MentionList": {
+    "label": "タグ付けできる人",
+    "everyoneHint": "これを見られるメンバー全員に通知します"
+  }
+}

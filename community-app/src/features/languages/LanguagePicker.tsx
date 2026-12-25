@@ -46,7 +46,7 @@ export function LanguagePicker({ variant = 'field', className, onChosen }: { var
         </label>
         <select id={id} value={value} onChange={(e) => void choose(e.target.value)}
           className="min-w-0 max-w-full rounded-md border border-white/5 bg-[#151417]/85 py-1.5 ps-3 pe-8 text-sm font-semibold text-[var(--kc-text,#f1ede6)]">
-          {config.languages.map((code) => <option key={code} value={code} lang={code}>{languageMeta(code).native}</option>)}
+          {config.languages.map((code) => { const meta = languageMeta(code); return <option key={code} value={code} lang={meta.tag ?? code}>{meta.native}</option>; })}
         </select>
         {error && <p role="alert" className="text-xs text-red-400">{error}</p>}
       </div>
@@ -69,7 +69,7 @@ export function LanguagePicker({ variant = 'field', className, onChosen }: { var
       >
         {config.languages.map((code) => {
           const meta = languageMeta(code);
-          return <option key={code} value={code} lang={code}>{meta.native}</option>;
+          return <option key={code} value={code} lang={meta.tag ?? code}>{meta.native}</option>;
         })}
       </select>
       {error && <p role="alert" className="text-xs text-red-400">{error}</p>}

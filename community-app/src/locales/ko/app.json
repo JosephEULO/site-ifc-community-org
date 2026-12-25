@@ -1,0 +1,113 @@
+{
+  "PageLoading": {
+    "label": "페이지 불러오는 중"
+  },
+  "Wordmark": {
+    "home": "Indie Film Collective 홈"
+  },
+  "Nav": {
+    "soon": "곧 공개",
+    "ideas": "기능 제안",
+    "feedback": "피드백"
+  },
+  "DemoBanner": {
+    "title": "데모 모드",
+    "body": "가상 데이터와 테스트 계정을 쓰는 프로토타입이에요. 실제 백엔드, 업로드, 로그인은 없어요."
+  },
+  "AppShell": {
+    "skip": "본문으로 건너뛰기",
+    "siteNavigation": "사이트 내비게이션",
+    "main": "메인",
+    "tagline": "1단계 프로토타입. 독립 스토리텔러가 소속감을 느끼고, 협업하고, 배우고, 나누는 곳.",
+    "signIn": "로그인",
+    "joinFree": "무료 가입",
+    "myProfile": "내 프로필",
+    "search": "커뮤니티 검색",
+    "mainTabs": "주요 탭",
+    "more": "더보기",
+    "moreDescription": "커뮤니티의 다른 섹션",
+    "moreSections": "섹션 더보기",
+    "footer": "사이트 푸터",
+    "legalStatus": "설립 등기된 비영리 법인 · 연방 501(c)(3) 인정 대기 중"
+  },
+  "AccountSwitcher": {
+    "viewingAs": "보기 기준",
+    "switch": "데모 계정 전환",
+    "demoAccounts": "데모 계정(실제 로그인 아님)",
+    "profileSetup": "프로필 설정",
+    "signInScreens": "로그인 화면",
+    "signInScreensHint": "실제 사이트의 로그인 화면 모습"
+  },
+  "ViewAs": {
+    "menuLabel": "다른 시점으로 보기",
+    "visitor": "방문자(로그아웃 상태)",
+    "choose": "시점 선택",
+    "stop": "{{level}} 시점 보기 중지",
+    "banner": "{{level}} 시점으로 보는 중",
+    "bannerHint": "보기 전용: 변경 기능은 꺼져 있어요.",
+    "exit": "나가기",
+    "exitLabel": "다른 시점으로 보기 종료",
+    "region": "다른 시점으로 보기",
+    "rolesLabel": "역할",
+    "role_moderator": "모더레이터",
+    "role_sponsor": "스폰서",
+    "role_space_admin": "스페이스 관리자"
+  },
+  "Maintenance": {
+    "banner": "곧 돌아올게요",
+    "bannerHint": "점검 때문에 잠시 Collective가 읽기 전용으로 바뀌었어요. 둘러볼 수는 있지만 변경은 일시 중지돼요.",
+    "region": "점검"
+  },
+  "BuildInfo": {
+    "title": "빌드 정보. 탭하면 복사돼요.",
+    "build": "빌드:",
+    "copied": "빌드 정보를 복사했어요",
+    "env": {
+      "preview": "미리보기",
+      "staging": "스테이징",
+      "live": "운영",
+      "development": "개발",
+      "test": "테스트"
+    }
+  },
+  "Modules": {
+    "feed": "홈",
+    "discover": "둘러보기",
+    "spaces": "룸",
+    "lounge": "Lounge",
+    "lab": "Indie Film Lab",
+    "members": "멤버",
+    "projects": "프로젝트",
+    "challenges": "챌린지",
+    "casting": "캐스팅 공고",
+    "jobs": "구인 게시판",
+    "screening": "상영관",
+    "rough-cuts": "Rough Cuts",
+    "events": "이벤트",
+    "talent": "배우·스태프",
+    "resources": "자료실",
+    "fiscal": "재정 후원",
+    "perks": "멤버 혜택",
+    "connections": "연결",
+    "messages": "메시지",
+    "moderation": "모더레이션",
+    "support": "문의함",
+    "search": "검색",
+    "saved": "저장한 항목",
+    "help": "도움말",
+    "report-bug": "버그 신고",
+    "admin": "관리자",
+    "chapters": "지부",
+    "crews": "인디 크루"
+  },
+  "ModulesShort": {
+    "lab": "Lab"
+  },
+  "NavGroups": {
+    "community": "커뮤니티",
+    "create": "제작과 일거리",
+    "learn": "레벨업",
+    "staff": "운영진",
+    "more": "더보기"
+  }
+}

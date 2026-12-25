@@ -443,7 +443,7 @@ export const MODULE_CATALOG = Object.freeze({
     {
       "id": "languages",
       "label": "Languages",
-      "description": "The site in English, Spanish, French and Portuguese: members pick their language in Settings, the footer or when they join, and the site’s own words, emails and notifications follow it. Also translates what members write into each reader’s language, with “See original” on every translation (free Cloudflare Workers AI allowance; the original shows with a Translate button when it runs out). Choose the languages and the translation switch just below this switch. Off: English only.",
+      "description": "The site in up to 15 languages, English, Spanish, French and Portuguese to begin with: members pick their language in Settings, the footer or when they join, and the site’s own words, emails and notifications follow it. Also translates what members write into each reader’s language, with “See original” on every translation (free Cloudflare Workers AI allowance; the original shows with a Translate button when it runs out). Choose the languages and the translation switch just below this switch. Off: English only.",
       "group": "you",
       "defaultOn": true,
       "optIn": false,

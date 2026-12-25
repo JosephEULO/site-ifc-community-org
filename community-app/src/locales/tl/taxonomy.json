@@ -1,0 +1,353 @@
+{
+  "roles": {
+    "actor": "Aktor",
+    "voice-actor": "Voice actor",
+    "stunt-performer": "Stunt performer",
+    "dancer": "Mananayaw",
+    "movement-artist": "Movement artist",
+    "host": "Host o tagapagpakilala",
+    "background": "Extra",
+    "screenwriter": "Manunulat ng iskrip",
+    "writer": "Manunulat",
+    "composer": "Kompositor",
+    "musician": "Musikero",
+    "photographer": "Potograpo",
+    "illustrator": "Ilustrador o storyboard artist",
+    "animator": "Animator",
+    "production-designer": "Production designer",
+    "art-director": "Art director",
+    "set-decorator": "Set decorator",
+    "props": "Props",
+    "costume-designer": "Costume designer",
+    "wardrobe": "Wardrobe",
+    "makeup-artist": "Buhok at makeup",
+    "sfx-makeup": "SFX makeup",
+    "director": "Direktor",
+    "assistant-director": "Assistant director",
+    "casting-director": "Casting director",
+    "script-supervisor": "Script continuity",
+    "producer": "Prodyuser",
+    "executive-producer": "Executive producer",
+    "line-producer": "Line producer",
+    "location-manager": "Location manager",
+    "production-manager": "Production manager",
+    "production-coordinator": "Production coordinator",
+    "production-assistant": "Production assistant",
+    "showrunner": "Creator / Showrunner",
+    "development": "Development",
+    "story-editor": "Story editor",
+    "cinematographer": "Sinematograpo",
+    "dop": "DoP",
+    "camera-operator": "Camera operator",
+    "first-ac": "1st AC",
+    "second-ac": "2nd AC",
+    "dit": "DIT",
+    "drone-operator": "Drone operator",
+    "steadicam-operator": "Steadicam operator",
+    "bts-photographer": "BTS photographer",
+    "gaffer": "Gaffer",
+    "best-boy": "Best boy",
+    "key-grip": "Key grip",
+    "grip": "Grip",
+    "production-sound-mixer": "Production sound mixer",
+    "boom-operator": "Boom operator",
+    "sound": "Sound designer",
+    "re-recording-mixer": "Re-recording mixer",
+    "editor": "Editor",
+    "assistant-editor": "Assistant editor",
+    "colorist": "Colorist",
+    "vfx-artist": "VFX artist",
+    "motion-graphics": "Motion graphics",
+    "film-fan": "Film fan",
+    "festival-goer": "Dumadalo sa festival",
+    "critic": "Kritiko o reviewer",
+    "podcaster": "Podcaster",
+    "film-club-host": "Host ng film club",
+    "sponsor": "Sponsor",
+    "brand-partner": "Brand partner",
+    "investor": "Investor",
+    "donor": "Donor o patron",
+    "venue-owner": "May-ari ng venue o location",
+    "volunteer": "Volunteer",
+    "agent-manager": "Agent o manager",
+    "distributor": "Distributor",
+    "festival-programmer": "Festival programmer",
+    "publicist": "Publicist",
+    "sales-agent": "Sales agent",
+    "student": "Estudyante",
+    "film-teacher": "Guro o tagapagturo ng pelikula",
+    "mentor": "Mentor",
+    "aspiring-filmmaker": "Nangangarap maging filmmaker"
+  },
+  "showAs": {
+    "actor": {
+      "actress": "Aktres"
+    }
+  },
+  "categories": {
+    "actor": {
+      "label": "Aktor",
+      "description": "Mga nagtatanghal sa screen, entablado, at mikropono."
+    },
+    "artist": {
+      "label": "Alagad ng sining",
+      "description": "Mga manunulat, kompositor, designer, at visual artist."
+    },
+    "filmmaker": {
+      "label": "Filmmaker",
+      "description": "Mga direktor, prodyuser, at production crew."
+    },
+    "film-lover": {
+      "label": "Mahilig sa pelikula",
+      "description": "Mga fan, dumadalo sa festival, kritiko, podcaster, at host ng film club."
+    },
+    "sponsor": {
+      "label": "Sponsor",
+      "description": "Mga sponsor, brand partner, at investor na sumusuporta sa independent na pelikula."
+    },
+    "supporter": {
+      "label": "Tagasuporta",
+      "description": "Mga donor, patron, may-ari ng venue at location, at volunteer."
+    },
+    "industry": {
+      "label": "Industriya",
+      "description": "Mga agent, manager, casting, distribution, festival, publicity, at sales."
+    },
+    "learning": {
+      "label": "Pag-aaral",
+      "description": "Mga estudyante, guro, mentor, at nangangarap maging filmmaker."
+    }
+  },
+  "departments": {
+    "directing": "Pagdidirek",
+    "producing": "Produksyon",
+    "writing": "Pagsusulat",
+    "camera": "Kamera",
+    "lighting-grip": "Ilaw at grip",
+    "sound": "Tunog",
+    "post": "Post-production",
+    "art": "Departamento ng sining",
+    "hair-makeup": "Buhok at makeup",
+    "wardrobe": "Kasuotan"
+  },
+  "sections": {
+    "headshots": {
+      "label": "Mga headshot",
+      "description": "Mga bagong headshot na may credit sa photographer.",
+      "fields": {
+        "media": "Larawan",
+        "caption": "Photographer o caption"
+      }
+    },
+    "acting-reel": {
+      "label": "Acting reel",
+      "description": "Mga reel mula sa YouTube o Vimeo, ipinapakita nang magkatabi.",
+      "fields": {
+        "video": "Link ng video",
+        "title": "Pamagat",
+        "length": "Haba"
+      }
+    },
+    "acting-credits": {
+      "label": "Mga credit sa pag-arte",
+      "description": "Produksyon, role, direktor, at taon.",
+      "fields": {
+        "title": "Pamagat",
+        "role": "Karakter o role",
+        "year": "Taon",
+        "note": "Direktor, festival, o link"
+      },
+      "placeholders": {
+        "title": "Pamagat ng proyekto"
+      }
+    },
+    "special-skills": {
+      "label": "Mga espesyal na kasanayan",
+      "description": "Mga accent, wika, combat, at instrumento.",
+      "fields": {
+        "item": "Kasanayan"
+      }
+    },
+    "filmography": {
+      "label": "Filmography",
+      "description": "Mga pamagat, taon, role, at festival.",
+      "fields": {
+        "title": "Pamagat",
+        "role": "Role sa pelikula",
+        "year": "Taon",
+        "note": "Direktor, festival, o link"
+      },
+      "placeholders": {
+        "title": "Pamagat ng proyekto"
+      }
+    },
+    "production-credits": {
+      "label": "Mga credit sa produksyon",
+      "description": "Pamagat, departamento, posisyon, at taon.",
+      "fields": {
+        "title": "Pamagat",
+        "role": "Posisyon",
+        "year": "Taon",
+        "note": "Direktor, festival, o link"
+      },
+      "placeholders": {
+        "title": "Pamagat ng proyekto"
+      }
+    },
+    "demo-reel": {
+      "label": "Demo reel",
+      "description": "Mga craft reel mula sa YouTube o Vimeo, ipinapakita nang magkatabi.",
+      "fields": {
+        "video": "Link ng video",
+        "title": "Pamagat",
+        "length": "Haba"
+      }
+    },
+    "writing-samples": {
+      "label": "Mga writing sample",
+      "description": "Pamagat, logline, format, at bilang ng pahina.",
+      "fields": {
+        "title": "Pamagat",
+        "format": "Format",
+        "detail": "Logline",
+        "meta": "Mga pahina"
+      },
+      "placeholders": {
+        "meta": "12 pahina"
+      }
+    },
+    "audio-samples": {
+      "label": "Mga audio sample",
+      "description": "Mga track, voice sample, o mix.",
+      "fields": {
+        "title": "Pamagat",
+        "format": "Uri",
+        "detail": "Mga tala",
+        "meta": "Haba"
+      }
+    },
+    "gallery": {
+      "label": "Gallery",
+      "description": "Mga larawang may caption.",
+      "fields": {
+        "media": "Larawan",
+        "caption": "Caption"
+      }
+    },
+    "equipment": {
+      "label": "Kagamitan",
+      "description": "Gear na pag-aari mo o dinadala mo sa set.",
+      "fields": {
+        "item": "Item"
+      }
+    }
+  },
+  "options": {
+    "feature": "Full-length",
+    "short": "Short",
+    "pilot": "Pilot",
+    "play": "Dula",
+    "other": "Iba pa",
+    "score": "Score",
+    "song": "Kanta",
+    "voiceSample": "Voice sample",
+    "mix": "Mix",
+    "soundDesign": "Sound design"
+  },
+  "groups": {
+    "actors": {
+      "label": "Mga aktor",
+      "tagline": "Maghanap ng Talent",
+      "description": "Mga nagtatanghal para sa screen, entablado, at mikropono, mula sa mga bida hanggang extra, voice work, at stunt.",
+      "parts": {
+        "actors": {
+          "label": "Mga aktor"
+        },
+        "voice": {
+          "label": "Boses"
+        },
+        "stunts": {
+          "label": "Mga stunt"
+        },
+        "background": {
+          "label": "Mga extra"
+        },
+        "movement": {
+          "label": "Sayaw at galaw"
+        },
+        "hosts": {
+          "label": "Mga host"
+        }
+      }
+    },
+    "above-the-line": {
+      "label": "Above-the-Line",
+      "tagline": "Magdirek, Mag-produce, Magsulat",
+      "description": "Ang mga pangunahing malikhaing role at pamumunong gumagabay sa pelikula mula development hanggang screen.",
+      "parts": {
+        "directors": {
+          "label": "Mga direktor"
+        },
+        "producers": {
+          "label": "Mga prodyuser"
+        },
+        "writers": {
+          "label": "Mga manunulat"
+        },
+        "creators": {
+          "label": "Mga creator",
+          "note": "Mga showrunner"
+        },
+        "executive-producers": {
+          "label": "Mga executive producer"
+        },
+        "development": {
+          "label": "Development",
+          "note": "Iskrip, Kuwento, Packaging"
+        }
+      }
+    },
+    "below-the-line": {
+      "label": "Below-the-Line",
+      "tagline": "Crew at mga departamento",
+      "description": "Ang crew at mga departamentong bumubuo sa larawan at tunog, sa set at sa post.",
+      "parts": {
+        "camera": {
+          "label": "Kamera"
+        },
+        "lighting-grip": {
+          "label": "Ilaw at grip"
+        },
+        "sound": {
+          "label": "Tunog"
+        },
+        "art": {
+          "label": "Departamento ng sining"
+        },
+        "hair-makeup": {
+          "label": "Buhok at makeup"
+        },
+        "wardrobe": {
+          "label": "Kasuotan"
+        },
+        "post": {
+          "label": "Post-production"
+        },
+        "production": {
+          "label": "Produksyon",
+          "note": "Mga AD, coordinator, at PA"
+        }
+      }
+    }
+  },
+  "errors": {
+    "choosePrimary": "Pumili ng pangunahing role.",
+    "atMost": "Pumili ng hindi hihigit sa {{max}} role.",
+    "inOrder": "Kailangang punan ang mga role nang sunod-sunod: pangunahin, pangalawa, saka pangatlo.",
+    "once": "Isang beses lang mapipili ang bawat role.",
+    "cantShowAs": "Hindi puwedeng ipakita ang {{role}} bilang “{{label}}”.",
+    "unknown": "Hindi kilalang role: {{id}}",
+    "retired": "Hindi na iniaalok ang {{role}} bilang bagong pagpipilian.",
+    "notOffered": "Hindi iniaalok sa ngayon ang {{role}} bilang bagong pagpipilian."
+  }
+}

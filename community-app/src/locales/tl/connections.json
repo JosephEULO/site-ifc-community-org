@@ -1,0 +1,59 @@
+{
+  "failed": "Hindi iyan gumana. Subukan ulit.",
+  "ConnectButton": {
+    "connected": "Nakakonekta",
+    "pendingTitle": "Hinihintay ang sagot niya. Pindutin para bawiin ang request mo.",
+    "pendingLabel": "Naghihintay: bawiin ang request mo kay {{name}}",
+    "pending": "Naghihintay",
+    "acceptLabel": "Tanggapin ang connection request ni {{name}}",
+    "accept": "Tanggapin",
+    "connectLabel": "Mag-connect kay {{name}}",
+    "sending": "Ipinapadala…",
+    "connect": "Mag-connect"
+  },
+  "MessageConnection": {
+    "title": "Naka-connect na kayo",
+    "label": "Naka-connect na. I-message si {{name}}",
+    "message": "Mensahe"
+  },
+  "Views": {
+    "connections": "Mga connection ko",
+    "received": "Mga natanggap na request",
+    "sent": "Mga naipadala"
+  },
+  "Empty": {
+    "connections": {
+      "title": "Wala pang connection",
+      "body": "Pindutin ang Mag-connect sa card o profile ng isang miyembro. Kapag tinanggap nila, lalabas sila rito."
+    },
+    "received": {
+      "title": "Walang naghihintay na request",
+      "body": "Kapag may gustong mag-connect sa iyo, puwede mo itong tanggapin o tanggihan dito."
+    },
+    "sent": {
+      "title": "Walang naipadala",
+      "body": "Naghihintay rito ang mga request na ipinapadala mo hanggang sumagot ang kabilang tao."
+    }
+  },
+  "ConnectionsPage": {
+    "signIn": "Mag-sign in para makita ang mga connection mo",
+    "signInButton": "Mag-sign in",
+    "signInBody": "Mag-connect sa mga filmmaker, aktor, at crew na nakikilala mo rito.",
+    "eyebrow": "Ang network mo",
+    "title": "Mga connection",
+    "sample": "Mga sample na connection",
+    "intro": "Ang mga taong naka-connect sa iyo sa buong Collective. <a>Maghanap ng mga miyembro</a> para mag-connect sa mas marami pa.",
+    "browse": "Tingnan ang mga miyembro"
+  },
+  "Row": {
+    "connected": "Nag-connect {{ago}}",
+    "asked": "Humiling {{ago}}",
+    "sent": "Naipadala {{ago}}",
+    "acceptLabel": "Tanggapin ang request ni {{name}}",
+    "declineLabel": "Tanggihan ang request ni {{name}}",
+    "decline": "Tanggihan",
+    "withdrawLabel": "Bawiin ang request mo kay {{name}}",
+    "withdraw": "Bawiin",
+    "removeLabel": "Alisin si {{name}} sa mga connection mo"
+  }
+}

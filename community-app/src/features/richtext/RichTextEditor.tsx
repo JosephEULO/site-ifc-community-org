@@ -26,7 +26,7 @@ import { useViewer } from '@/core/auth/useViewer';
 import { canMentionEveryone } from '@/core/permissions';
 import { embedFromUrl, EVERYONE_HANDLE, safeHref, supportedEmbedSites } from '@/core/richtext';
 import type { Member } from '@/core/types';
-import { Avatar, Icon, RoleLine } from '@/design-system';
+import { Avatar, Icon, RoleLine, arrowStep, isRtl } from '@/design-system';
 import { fromEditorDoc, toEditorDoc } from './editorDoc';
 import { changeSelectionCase } from './changeCase';
 import { fmtNumber, t as tr, useT } from '@/core/i18n';
@@ -72,7 +72,7 @@ function EmbedNodeView({ node, deleteNode, selected }: NodeViewProps) {
         <span className="grid size-9 shrink-0 place-items-center bg-tungsten-soft text-tungsten"><Icon name={info?.media === 'audio' ? 'mic' : 'film'} className="size-4" /></span>
         <span className="min-w-0 flex-1 text-sm">
           <span className="block font-medium text-text">{info ? (info.provider === 'file' ? t(info.media === 'video' ? 'Embed.videoFile' : 'Embed.audioFile') : t(info.media === 'video' ? 'Embed.siteVideo' : 'Embed.siteAudio', { site: info.site })) : t('EmbedNodeView.unsupported')}</span>
-          <span className="block truncate text-xs text-muted">{url}</span>
+          <span dir="ltr" className="block truncate text-xs text-muted rtl:text-right">{url}</span>
         </span>
         {info && (
           <button type="button" aria-expanded={preview} aria-controls={previewId} onClick={() => setPreview((p) => !p)} className="label-caps shrink-0 text-tungsten hover:underline">
@@ -218,7 +218,8 @@ export default function RichTextEditor(props: RichTextFieldProps) {
         'aria-multiline': 'true',
         ...(labelId ? { 'aria-labelledby': labelId } : {}),
         ...(ariaLabel ? { 'aria-label': ariaLabel } : {}),
-        class: clsx(bare ? 'px-0' : 'px-3', 'py-2.5'),
+        // Each paragraph reads its own way as it's typed, so Arabic runs from the right on any page (LANG-015).
+        class: clsx(bare ? 'px-0' : 'px-3', 'py-2.5', '[&_:is(p,h2,h3)]:[unicode-bidi:plaintext]'),
       },
       handlePaste: (_view, event) => {
         const data = event.clipboardData;
@@ -368,8 +369,8 @@ function Toolbar({ editor, variant, embeds, editorId, bare, panel, setPanel, onC
   function onKeyDown(e: React.KeyboardEvent) {
     const idx = buttons.findIndex((b) => b.key === focusKey);
     let next = idx;
-    if (e.key === 'ArrowRight') next = (idx + 1) % buttons.length;
-    else if (e.key === 'ArrowLeft') next = (idx - 1 + buttons.length) % buttons.length;
+    const step = arrowStep(e.key);
+    if (step) next = (idx + step + buttons.length) % buttons.length;
     else if (e.key === 'Home') next = 0;
     else if (e.key === 'End') next = buttons.length - 1;
     else return;
@@ -475,7 +476,7 @@ function MentionList({ id, state, anchor, onPick, onHover }: { id: string; state
     if (!list || !host) return;
     const caret = state.clientRect?.() ?? null;
     const box = anchor?.getBoundingClientRect();
-    const r = caret && caret.height > 0 ? caret : box ? { top: box.top, bottom: box.bottom, left: box.left } : null;
+    const r = caret && caret.height > 0 ? caret : box ? { top: box.top, bottom: box.bottom, left: box.left, right: box.right } : null;
     if (!r) return;
     const vw = window.innerWidth;
     const vh = window.innerHeight;
@@ -488,7 +489,8 @@ function MentionList({ id, state, anchor, onPick, onHover }: { id: string; state
     const maxHeight = Math.max(96, Math.min(MENTION_LIST_MAX, up ? above : below));
     const height = Math.min(natural, maxHeight);
     let top = up ? r.top - gap - height : r.bottom + gap;
-    let left = Math.min(Math.max(margin, r.left), vw - list.offsetWidth - margin);
+    // The list starts at the caret and opens the way the page reads.
+    let left = Math.min(Math.max(margin, isRtl() ? r.right - list.offsetWidth : r.left), vw - list.offsetWidth - margin);
     const inBody = host === document.body;
     if (!inBody) {
       // Inside a dialog the list is positioned against the dialog box, which may be scrolled.
@@ -537,7 +539,7 @@ function MentionList({ id, state, anchor, onPick, onHover }: { id: string; state
           <div className="min-w-0 flex-1">
             <div className="flex min-w-0 items-baseline gap-1.5">
               <span className="truncate text-sm font-medium text-text">{m.displayName}</span>
-              <span className="shrink-0 truncate text-xs text-muted">@{m.handle}</span>
+              <span dir="ltr" className="shrink-0 truncate text-xs text-muted">@{m.handle}</span>
             </div>
             <RoleLine roles={m.roles} size="sm" linked={false} />
           </div>

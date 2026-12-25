@@ -1,0 +1,82 @@
+{
+  "Page": {
+    "more": {
+      "about": "نبذة عني",
+      "members": "الأعضاء",
+      "events": "الفعاليات",
+      "invites": "الدعوات",
+      "admin": "الإدارة",
+      "label": "المزيد"
+    },
+    "intro": "قلب Indie Film Collective. شارك الأفكار، واحصل على ملاحظات، واعثر على متعاونين، وأبقِ المحادثة مستمرة.",
+    "title": "Lounge",
+    "chat": "دردشة Lounge",
+    "members_zero": "لا أعضاء",
+    "members_one": "عضو واحد",
+    "members_two": "عضوان",
+    "members_few": "{{n}} أعضاء",
+    "members_many": "{{n}} عضوًا",
+    "members_other": "{{n}} عضو",
+    "photoLabel": "ترويسة صفحة Lounge",
+    "nothing": "لا شيء هنا بعد",
+    "nothingBody": "ابدأ نقاشًا في هذه الفئة من تبويب النقاشات.",
+    "unavailable": "هذه الغرفة غير متاحة",
+    "browse": "تصفح الغرف",
+    "unavailableBody": "ربما تكون خاصة أو غير موجودة. لا تظهر الغرف الخاصة إلا لأعضائها.",
+    "tabs": {
+      "activity": "النشاط",
+      "discussions": "النقاشات",
+      "questions": "الأسئلة"
+    },
+    "membersOnly": "للأعضاء فقط",
+    "joinSpace": "انضم إلى هذه الغرفة لقراءة المنشورات ومشاركتها.",
+    "joinCollective": "انضم إلى Collective مجانًا لرؤية ما يشاركه الأعضاء هنا.",
+    "sections": "أقسام Lounge",
+    "moreSections": "المزيد من أقسام Lounge",
+    "paused": "النشاط متوقف مؤقتًا",
+    "pausedBody": "النشر في هذه الغرفة متوقف حاليًا. لم يُحذف أي شيء.",
+    "quiet": "المكان هادئ حاليًا",
+    "quietBody": "يمكنك أن تكون أول من يبدأ محادثة.",
+    "noQuestions": "لا أسئلة بعد",
+    "noQuestionsBody": "اطرح سؤالًا: اختر «سؤال» في محرر المنشورات."
+  },
+  "Composer": {
+    "prompt": "ابدأ محادثة مع Collective...",
+    "media": "إضافة صورة أو فيديو",
+    "post": "نشر"
+  },
+  "Side": {
+    "online": "متصلون الآن ({{n}})",
+    "onlineList": "الأعضاء المتصلون الآن",
+    "isOnline": "{{name}}، متصل",
+    "andMore": "و{{count}} آخرون",
+    "highlights": "أبرز ما في المجتمع",
+    "project": "مشروع: {{title}}",
+    "seeking": "مطلوب: {{roles}}",
+    "lab": "Indie Film Lab: {{title}}",
+    "upcoming": "الأنشطة القادمة",
+    "upcomingList": "الفعاليات القادمة",
+    "labTitle": "INDIE FILM LAB",
+    "labTag": "تعلّم. إبداع. تعاون.",
+    "enterLab": "الدخول إلى Lab",
+    "labPhoto": "بطاقة Indie Film Lab في Lounge",
+    "aside": "في أرجاء Collective"
+  },
+  "More": {
+    "aboutTitle": "عن Lounge",
+    "whoCanJoin": "من يمكنه الانضمام",
+    "moderators": "المشرفون",
+    "rules": "قواعد المكان",
+    "rule1": "قدّم ملاحظات صادقة ومحددة ولطيفة.",
+    "rule2": "شارك فقط المواد المصوّرة والصور الشخصية وبيانات الاتصال التي لديك إذن بمشاركتها.",
+    "rule3": "اذكر أسماء المتعاونين معك.",
+    "private": "قائمة الأعضاء خاصة",
+    "privateBody": "لا يمكن لغير أعضاء هذه الغرفة رؤية من فيها.",
+    "showingRole": "عرض كل من دوره <strong>{{role}}</strong> هنا ({{count}})",
+    "showEveryone": "عرض الجميع",
+    "noMembers": "لا أعضاء لعرضهم بعد.",
+    "noEvents": "لا فعاليات مجدولة",
+    "noEventsBody": "ستظهر هنا فعاليات Lounge.",
+    "owner": "{{name}}"
+  }
+}

@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { buildViewer } from '@/core/api/mockApi';
 import { adminStore, spaceStore } from '@/core/api/adminStore';
 import {
-  addCoordinator, canEditChapterPage, canJoinChapter, canJoinChapters, canManageChapters, canSeeChapter, canSeeChapters, chapterModuleOn,
+  CHAPTER_LANGUAGES, addCoordinator, canEditChapterPage, canJoinChapter, canJoinChapters, canManageChapters, canSeeChapter, canSeeChapters, chapterModuleOn,
   chapterProblems, chaptersOf, draftOf, listChapterAccess, placeInArea, setChapterAccess, takesPartIn, addChapterArea, removeChapterArea, getChapter, guestsMayPreview, isChapterSubdomain, joinChapter, leaveChapter, listChapters, moveChapter,
   openDemoChapters, removeChapter, removeCoordinator, saveChapter, setChapterArchived, setChapterModule, slugFor, type ChapterDraft,
 } from './index';
@@ -102,7 +102,8 @@ describe('chapter rules', () => {
     expect(chapterProblems({ ...draft, area: 'x'.repeat(81) })).toHaveLength(1);
     expect(chapterProblems({ ...draft, timeZone: 'Mars/Olympus' })).toHaveLength(1);
     expect(chapterProblems({ ...draft, timeZone: 'Test Zone' })).toHaveLength(1);
-    expect(chapterProblems({ ...draft, language: 'th' as ChapterDraft['language'] })).toHaveLength(1);
+    expect(chapterProblems({ ...draft, language: 'nl' as ChapterDraft['language'] })).toHaveLength(1);
+    for (const language of CHAPTER_LANGUAGES) expect(chapterProblems({ ...draft, language })).toEqual([]);
     expect(slugFor('  São Paulo & Rio! ')).toBe('saopaulorio');
     expect(slugFor('Las Vegas')).toBe('lasvegas');
   });

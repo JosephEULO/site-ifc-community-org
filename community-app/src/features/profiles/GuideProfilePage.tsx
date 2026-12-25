@@ -32,11 +32,11 @@ export function GuideProfilePage() {
         <Avatar member={member} size="xl" />
         <div className="min-w-0 flex-1">
           <h1 className="font-display text-3xl sm:text-4xl">{g.displayName}{g.aiTagOn !== false && <AiBadge className="text-xs" />}</h1>
-          <p className="text-sm text-muted">@{g.handle}</p>
+          <p className="text-sm text-muted"><bdi dir="ltr">@{g.handle}</bdi></p>
           {g.aiTagOn !== false
             ? <p className="mt-3 inline-block border border-projector/40 bg-projector-soft px-3 py-1.5 text-sm text-projector">{t('GuideProfilePage.aiNote')}</p>
             : <p className="mt-2 text-sm text-muted">{t('GuideProfilePage.poweredByAi')}</p>}
-          {g.bio && <p className="mt-4 max-w-2xl">{g.bio}</p>}
+          {g.bio && <p dir="auto" className="mt-4 max-w-2xl">{g.bio}</p>}
           <div className="mt-5 flex flex-wrap items-center gap-3">
             {g.chatOpen
               ? <Button type="button" onClick={() => setChatting(true)}>{t('GuideProfilePage.chat')}</Button>

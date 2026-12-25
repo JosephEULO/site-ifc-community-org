@@ -1,0 +1,57 @@
+{
+  "Kinds": {
+    "Project": "プロジェクト",
+    "Challenge": "チャレンジ"
+  },
+  "Stages": {
+    "development": "開発",
+    "preproduction": "プリプロダクション",
+    "production": "撮影中",
+    "postproduction": "ポストプロダクション",
+    "roughcut": "ラフカット",
+    "picturelock": "ピクチャーロック",
+    "distribution": "配給",
+    "released": "公開済み"
+  },
+  "ProjectCard": {
+    "closed": "受付終了",
+    "lookingFor": "募集中",
+    "deadline": "締め切り：{{date}}",
+    "ledBy": "リーダー：<a>{{name}}</a> さん",
+    "labMembers": "Lab メンバー",
+    "ownerLabel": "{{title}}"
+  },
+  "ProjectsPage": {
+    "eyebrow": "制作",
+    "challenges": "チャレンジ",
+    "projects": "プロジェクト",
+    "createChallenge": "チャレンジを作成",
+    "createProject": "プロジェクトを作成",
+    "introChallenges": "新しい作品を作るきっかけになる、お題と締め切りです。試写室の作品でエントリーできます。",
+    "introProjects": "コミュニティで動いている作品です。チームへの参加をリクエストしたり、キャスト募集に応募したりできます。",
+    "noChallenges": "まだチャレンジはありません。",
+    "noProjects": "まだプロジェクトはありません。"
+  },
+  "ProjectFormDialog": {
+    "editTitle": "{{title}} を編集",
+    "createTitle": "プロジェクトかチャレンジを作成",
+    "editDescription": "詳細、締め切り、ステータスを変更します。変更はすべて監査ログに記録されます。",
+    "createDescription": "「プロジェクトとチャレンジ」に表示されます。画像は後から変更できます。",
+    "type": "種類",
+    "status": "ステータス",
+    "open": "受付中：参加者を募集しています",
+    "title": "タイトル",
+    "stage": "制作段階",
+    "stagePlaceholderChallenge": "金曜日に受付開始",
+    "stagePlaceholderProject": "プリプロダクション",
+    "deadline": "締め切り（任意）",
+    "summary": "概要",
+    "lookingFor": "募集している役割（カンマ区切り）",
+    "lookingForPlaceholder": "監督、俳優、ガファー",
+    "space": "ルーム（任意）",
+    "wholeCollective": "Collective 全体",
+    "save": "変更を保存",
+    "createChallenge": "チャレンジを作成",
+    "createProject": "プロジェクトを作成"
+  }
+}

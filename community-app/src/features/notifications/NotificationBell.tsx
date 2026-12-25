@@ -25,7 +25,7 @@ export function NotificationBell() {
     <Link to="/notifications" aria-label={label} title={label} className="relative inline-flex p-2 text-muted transition hover:text-tungsten">
       <Icon name="bell" className="size-5" />
       {unread > 0 && (
-        <span aria-hidden className="absolute right-0.5 top-0.5 grid min-w-[1.1rem] place-items-center rounded-full bg-tungsten px-1 text-[10px] font-semibold leading-[1.1rem] text-ink">
+        <span aria-hidden className="absolute end-0.5 top-0.5 grid min-w-[1.1rem] place-items-center rounded-full bg-tungsten px-1 text-[10px] font-semibold leading-[1.1rem] text-ink">
           {unread > 99 ? '99+' : unread}
         </span>
       )}

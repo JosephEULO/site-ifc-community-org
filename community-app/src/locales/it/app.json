@@ -1,0 +1,113 @@
+{
+  "PageLoading": {
+    "label": "Caricamento della pagina"
+  },
+  "Wordmark": {
+    "home": "Home dell’Indie Film Collective"
+  },
+  "Nav": {
+    "soon": "Presto",
+    "ideas": "Proponi una funzione",
+    "feedback": "Feedback"
+  },
+  "DemoBanner": {
+    "title": "Modalità demo",
+    "body": "Prototipo con dati fittizi e account di prova. Nessun backend, caricamento o accesso reale."
+  },
+  "AppShell": {
+    "skip": "Vai al contenuto",
+    "siteNavigation": "Navigazione del sito",
+    "main": "Principale",
+    "tagline": "Prototipo della Fase 1. Un luogo dove chi racconta storie in modo indipendente si sente a casa, collabora, impara e condivide.",
+    "signIn": "Accedi",
+    "joinFree": "Unisciti gratis",
+    "myProfile": "Il mio profilo",
+    "search": "Cerca nella community",
+    "mainTabs": "Schede principali",
+    "more": "Altro",
+    "moreDescription": "Altre aree della community",
+    "moreSections": "Altre aree",
+    "footer": "Piè di pagina del sito",
+    "legalStatus": "Ente non profit costituito · Riconoscimento federale 501(c)(3) in attesa"
+  },
+  "AccountSwitcher": {
+    "viewingAs": "Vista come",
+    "switch": "Cambia account demo",
+    "demoAccounts": "Account demo (non è un accesso reale)",
+    "profileSetup": "Configurazione del profilo",
+    "signInScreens": "Schermate di accesso",
+    "signInScreensHint": "Come appare l’accesso sul sito live"
+  },
+  "ViewAs": {
+    "menuLabel": "Vedi come",
+    "visitor": "Visitatore (senza accesso)",
+    "choose": "Scegli una vista",
+    "stop": "Interrompi la vista come {{level}}",
+    "banner": "Vista come {{level}}",
+    "bannerHint": "Sola visualizzazione: le modifiche sono disattivate.",
+    "exit": "Esci",
+    "exitLabel": "Esci da Vedi come",
+    "region": "Vedi come",
+    "rolesLabel": "Ruoli",
+    "role_moderator": "Moderatore",
+    "role_sponsor": "Sponsor",
+    "role_space_admin": "Admin dello Spazio"
+  },
+  "Maintenance": {
+    "banner": "Torniamo presto",
+    "bannerHint": "Per un breve periodo il Collective è in sola lettura per manutenzione. Puoi dare un’occhiata in giro; le modifiche sono in pausa.",
+    "region": "Manutenzione"
+  },
+  "BuildInfo": {
+    "title": "Dettagli della build. Tocca per copiare.",
+    "build": "Build:",
+    "copied": "Dettagli della build copiati",
+    "env": {
+      "preview": "Anteprima",
+      "staging": "Staging",
+      "live": "Live",
+      "development": "Sviluppo",
+      "test": "Test"
+    }
+  },
+  "Modules": {
+    "feed": "Home",
+    "discover": "Scopri",
+    "spaces": "Stanze",
+    "lounge": "Lounge",
+    "lab": "Indie Film Lab",
+    "members": "Membri",
+    "projects": "Progetti",
+    "challenges": "Sfide",
+    "casting": "Casting",
+    "jobs": "Bacheca lavori",
+    "screening": "Sala proiezioni",
+    "rough-cuts": "Rough Cuts",
+    "events": "Eventi",
+    "talent": "Attori e troupe",
+    "resources": "Risorse",
+    "fiscal": "Sponsorizzazione fiscale",
+    "perks": "Vantaggi per i membri",
+    "connections": "Collegamenti",
+    "messages": "Messaggi",
+    "moderation": "Moderazione",
+    "support": "Posta dell’assistenza",
+    "search": "Cerca",
+    "saved": "Salvati",
+    "help": "Aiuto",
+    "report-bug": "Segnala un bug",
+    "admin": "Admin",
+    "chapters": "Sezioni locali",
+    "crews": "crew indie"
+  },
+  "ModulesShort": {
+    "lab": "Lab"
+  },
+  "NavGroups": {
+    "community": "Community",
+    "create": "Creare e lavorare",
+    "learn": "Crescere",
+    "staff": "Staff",
+    "more": "Altro"
+  }
+}

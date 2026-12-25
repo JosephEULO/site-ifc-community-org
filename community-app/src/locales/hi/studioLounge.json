@@ -1,0 +1,78 @@
+{
+  "Page": {
+    "more": {
+      "about": "परिचय",
+      "members": "सदस्य",
+      "events": "इवेंट",
+      "invites": "आमंत्रण",
+      "admin": "एडमिन",
+      "label": "और"
+    },
+    "intro": "Indie Film Collective का दिल। आइडिया साझा करें, फ़ीडबैक पाएँ, साथ काम करने वाले खोजें, और बातचीत जारी रखें।",
+    "title": "Lounge",
+    "chat": "Lounge चैट",
+    "members_one": "{{n}} सदस्य",
+    "members_other": "{{n}} सदस्य",
+    "photoLabel": "Lounge पेज का हेडर",
+    "nothing": "यहाँ अभी कुछ नहीं है",
+    "nothingBody": "“चर्चाएँ” टैब से इस श्रेणी में चर्चा शुरू करें।",
+    "unavailable": "यह रूम उपलब्ध नहीं है",
+    "browse": "रूम देखें",
+    "unavailableBody": "हो सकता है कि यह प्राइवेट हो, या मौजूद ही न हो। प्राइवेट रूम सिर्फ़ उनके सदस्यों को दिखते हैं।",
+    "tabs": {
+      "activity": "गतिविधि",
+      "discussions": "चर्चाएँ",
+      "questions": "सवाल"
+    },
+    "membersOnly": "सिर्फ़ सदस्यों के लिए",
+    "joinSpace": "पोस्ट पढ़ने और साझा करने के लिए इस रूम से जुड़ें।",
+    "joinCollective": "सदस्य यहाँ क्या साझा कर रहे हैं, यह देखने के लिए Collective से मुफ़्त में जुड़ें।",
+    "sections": "Lounge के सेक्शन",
+    "moreSections": "Lounge के और सेक्शन",
+    "paused": "गतिविधि रुकी हुई है",
+    "pausedBody": "इस रूम में पोस्ट करना फ़िलहाल बंद है। कुछ भी डिलीट नहीं हुआ है।",
+    "quiet": "यहाँ अभी शांति है",
+    "quietBody": "सबसे पहले बातचीत शुरू करें।",
+    "noQuestions": "अभी तक कोई सवाल नहीं",
+    "noQuestionsBody": "एक पूछें: पोस्ट लिखते समय “सवाल” चुनें।"
+  },
+  "Composer": {
+    "prompt": "Collective के साथ बातचीत शुरू करें...",
+    "media": "फ़ोटो या वीडियो जोड़ें",
+    "post": "पोस्ट करें"
+  },
+  "Side": {
+    "online": "अभी ऑनलाइन ({{n}})",
+    "onlineList": "अभी ऑनलाइन सदस्य",
+    "isOnline": "{{name}}, ऑनलाइन",
+    "andMore": "और {{count}} अन्य",
+    "highlights": "समुदाय के हाइलाइट",
+    "project": "प्रोजेक्ट: {{title}}",
+    "seeking": "तलाश है: {{roles}}",
+    "lab": "Indie Film Lab: {{title}}",
+    "upcoming": "आने वाली गतिविधियाँ",
+    "upcomingList": "आने वाले इवेंट",
+    "labTitle": "INDIE FILM LAB",
+    "labTag": "सीखें। रचें। साथ काम करें।",
+    "enterLab": "Lab में जाएँ",
+    "labPhoto": "Lounge के Indie Film Lab कार्ड",
+    "aside": "Collective में क्या चल रहा है"
+  },
+  "More": {
+    "aboutTitle": "Lounge के बारे में",
+    "whoCanJoin": "कौन जुड़ सकता है",
+    "moderators": "मॉडरेटर",
+    "rules": "यहाँ के नियम",
+    "rule1": "ईमानदार, ठोस और दयालु फ़ीडबैक दें।",
+    "rule2": "सिर्फ़ वही फ़ुटेज, चेहरा या छवि और संपर्क जानकारी साझा करें जिसे साझा करने की आपको अनुमति है।",
+    "rule3": "साथ काम करने वालों को श्रेय दें।",
+    "private": "सदस्यों की सूची प्राइवेट है",
+    "privateBody": "यहाँ और कौन है, यह सिर्फ़ इस रूम के सदस्य देख सकते हैं।",
+    "showingRole": "यहाँ के वे सभी सदस्य जिनकी भूमिका <strong>{{role}}</strong> है ({{count}})",
+    "showEveryone": "सभी को दिखाएँ",
+    "noMembers": "अभी दिखाने के लिए कोई सदस्य नहीं है।",
+    "noEvents": "कोई इवेंट शेड्यूल नहीं है",
+    "noEventsBody": "Lounge के इवेंट यहाँ दिखेंगे।",
+    "owner": "{{name}}"
+  }
+}

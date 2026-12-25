@@ -1,0 +1,72 @@
+{
+  "newTab": "(mở trong tab mới)",
+  "Mention": {
+    "everyoneNotified": "Mọi thành viên đã nhận được thông báo"
+  },
+  "Embed": {
+    "videoFile": "Tệp video",
+    "audioFile": "Tệp âm thanh",
+    "siteVideo": "Video {{site}}",
+    "siteAudio": "Âm thanh {{site}}"
+  },
+  "MediaEmbed": {
+    "openOn": "Mở trên {{site}}",
+    "watchOn": "Xem trên {{site}}",
+    "openItsSite": "Mở trên trang gốc",
+    "watchItsSite": "Xem trên trang gốc",
+    "download": "Tải video xuống",
+    "listenOn": "Nghe trên {{site}}",
+    "playOn": "Phát trên {{site}}",
+    "videoPlayer": "Trình phát video {{site}}",
+    "audioPlayer": "Trình phát âm thanh {{site}}"
+  },
+  "EmbedNodeView": {
+    "unsupported": "Link không được hỗ trợ",
+    "hidePreview": "Ẩn bản xem trước",
+    "preview": "Xem trước",
+    "player": "trình phát"
+  },
+  "Case": {
+    "changedTo": "Đã đổi thành {{mode}}",
+    "upper": "CHỮ HOA",
+    "lower": "chữ thường",
+    "title": "Viết Hoa Đầu Mỗi Từ",
+    "selectFirst": "Chọn một đoạn chữ để đổi kiểu chữ hoa, chữ thường"
+  },
+  "RichTextEditor": {
+    "noPaste": "Không thể dán tệp vào đây. Dùng nút đính kèm để thêm ảnh; chia sẻ video và âm thanh bằng link.",
+    "noDrop": "Không thể thả tệp vào đây. Dùng nút đính kèm để thêm ảnh; chia sẻ video và âm thanh bằng link.",
+    "found_other": "Tìm thấy {{count}} người. Dùng phím mũi tên lên và xuống, rồi nhấn Enter để gắn thẻ.",
+    "noMatch": "Không có ai phù hợp để gắn thẻ.",
+    "hintEmbeds": "Gõ @ để gắn thẻ ai đó. Dán link video hoặc âm thanh trên một dòng riêng để thêm trình phát.",
+    "hint": "Gõ @ để gắn thẻ ai đó.",
+    "charsLeft_other": "Còn {{n}} ký tự"
+  },
+  "Toolbar": {
+    "label": "Định dạng",
+    "bold": "Đậm",
+    "italic": "Nghiêng",
+    "heading": "Tiêu đề",
+    "subheading": "Tiêu đề phụ",
+    "changeCase": "Đổi kiểu chữ (CHỮ HOA, chữ thường, Viết Hoa Đầu Mỗi Từ)",
+    "bullets": "Danh sách gạch đầu dòng",
+    "numbers": "Danh sách đánh số",
+    "quote": "Trích dẫn",
+    "editLink": "Chỉnh sửa link",
+    "addLink": "Thêm link",
+    "addEmbed": "Thêm link video hoặc âm thanh"
+  },
+  "UrlPanel": {
+    "cantPlay": "Chúng tôi không phát được link đó. Hãy dùng {{sites}}.",
+    "badLink": "Dùng địa chỉ web bắt đầu bằng https://, hoặc link email.",
+    "linkAddress": "Địa chỉ link",
+    "embedLink": "Link video hoặc âm thanh",
+    "addPlayer": "Thêm trình phát",
+    "removeLink": "Gỡ link",
+    "worksWith": "Dùng được với {{sites}}."
+  },
+  "MentionList": {
+    "label": "Những người có thể gắn thẻ",
+    "everyoneHint": "Thông báo cho mọi thành viên xem được nội dung này"
+  }
+}

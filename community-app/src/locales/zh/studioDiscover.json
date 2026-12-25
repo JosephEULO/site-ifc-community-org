@@ -1,0 +1,229 @@
+{
+  "Extras": {
+    "steps": {
+      "profile": "完善你的个人资料",
+      "profileBody": "添加你的角色、一张图片和你的作品。",
+      "space": "加入一个房间",
+      "spaceBody": "编剧、声音、制片等等。",
+      "event": "来参加活动",
+      "eventBody": "工作坊、放映和聚会。",
+      "join": "免费加入",
+      "joinBody": "社区成员资格永久免费。",
+      "look": "逛逛各个房间",
+      "lookBody": "看看成员们在聊什么。",
+      "see": "查看即将举行的活动"
+    },
+    "picture": "{{name}} 的照片",
+    "goHome": "前往首页",
+    "editorTitle": "“发现”页面的版块",
+    "editorDescription": "重命名或隐藏版块。最多同时显示 {{max}} 个。在 Studio 布局中，主要版块保持设计稿中的位置；顺序设置适用于“经典”布局和页面底部的版块。",
+    "sectionTitle": "第 {{n}} 个版块的标题",
+    "show": "显示{{title}}",
+    "up": "上移{{title}}",
+    "down": "下移{{title}}",
+    "cancel": "取消",
+    "save": "保存版块"
+  },
+  "V2": {
+    "kinds": {
+      "project": "项目",
+      "event": "活动",
+      "space": "房间",
+      "casting": "演员招募"
+    },
+    "featuredNow": "当前精选",
+    "earlier": "显示前面的精选",
+    "more": "显示更多精选",
+    "panelPhoto": "{{label}}面板照片",
+    "includes": "包括：",
+    "close": "关闭{{label}}",
+    "browseByCategory": "按类别浏览",
+    "viewProfile": "查看个人资料",
+    "seeking": "寻找{{roles}}",
+    "challenge": "挑战",
+    "openProject": "打开项目",
+    "activeProjects": "进行中的项目",
+    "moreTile_other": "还有 {{count}} 个",
+    "moreIn": "（{{label}}）"
+  },
+  "Sections": {
+    "viewAll": "查看全部",
+    "featuredFilmmaker": "精选电影人",
+    "viewProfile": "查看个人资料",
+    "kindProject": "项目",
+    "kindChallenge": "挑战",
+    "viewProject": "查看项目",
+    "viewChallenge": "查看挑战",
+    "featuredProjects": "精选项目",
+    "failed": "操作没有成功。",
+    "openSpace": "打开 {{name}}",
+    "open": "打开",
+    "joinSpaceLabel": "加入 {{name}}",
+    "joining": "正在加入…",
+    "joinSpace": "加入房间",
+    "applyLabel": "申请加入 {{name}}",
+    "apply": "申请加入",
+    "inviteOnly": "仅限邀请",
+    "tierAndUp": "{{tier}} 及以上",
+    "paidMembers": "付费会员",
+    "upgrade": "升级",
+    "joinCollective": "加入 Collective",
+    "members": " 位成员",
+    "joinRsvp": "加入后即可报名",
+    "onWaitlist": "在候补名单上",
+    "going": "你会参加",
+    "leaveWaitlist": "退出候补名单",
+    "cancelRsvp": "取消报名",
+    "closed": "报名已截止",
+    "waitlist": "候补名单",
+    "signUp": "报名",
+    "rsvp": "报名",
+    "orRemote": "{{place}}或远程",
+    "remote": "远程",
+    "rolesOpen": " • {{count}} 个角色开放中",
+    "paid": "有偿",
+    "unpaid": "无偿",
+    "viewDetails": "查看详情",
+    "workshop": "工作坊",
+    "details": "详情",
+    "resourceLibrary": "资源库 • {{category}}",
+    "resource": "资源",
+    "openLibrary": "打开资源库",
+    "crewCall": "剧组招募",
+    "paidGig": "有偿工作",
+    "viewJob": "查看工作"
+  },
+  "Page": {
+    "tabs": {
+      "all": "全部",
+      "people": "人员",
+      "near": "附近",
+      "projects": "项目",
+      "spaces": "房间",
+      "events": "活动",
+      "opportunities": "机会",
+      "resources": "资源",
+      "nearPeople": "附近的人"
+    },
+    "seekingOne": "寻找{{role}}",
+    "titles": {
+      "near": "可以认识的人",
+      "spaces": "活跃的房间",
+      "events": "即将举行的活动",
+      "calls": "演员招募",
+      "welcome": "新手入门",
+      "posts": "本周热门帖子"
+    },
+    "groups": {
+      "actors": {
+        "tagline": "寻找演员",
+        "description": "银幕、舞台和话筒前的表演者，从主演到群众演员、配音和特技。"
+      },
+      "above-the-line": {
+        "tagline": "导演、制片、编剧",
+        "description": "引领影片从开发走向银幕的核心创作与领导角色。"
+      },
+      "below-the-line": {
+        "tagline": "剧组与各部门",
+        "description": "在片场和后期打造画面与声音的剧组人员和各部门。"
+      }
+    },
+    "notes": {
+      "creators": "总制作人",
+      "development": "剧本、故事、项目包装",
+      "production": "副导演、协调、助理"
+    },
+    "browseGroup": "浏览{{group}}",
+    "tiles": {
+      "spaces": {
+        "label": "房间",
+        "tagline": "加入一个社区",
+        "browse": "浏览房间",
+        "description": "Collective 中围绕某个专业、地点或项目的社区。加入后即可发帖、聊天和认识他人。"
+      },
+      "projects": {
+        "label": "项目",
+        "tagline": "发现与协作",
+        "browse": "浏览项目",
+        "description": "成员正在制作的影片和剧集，以及他们在寻找的人。"
+      },
+      "events": {
+        "label": "活动",
+        "tagline": "相聚、学习、拓展人脉",
+        "browse": "浏览活动",
+        "description": "线上和本地区各处的放映、工作坊和聚会。"
+      },
+      "casting": {
+        "label": "演员招募",
+        "tagline": "试镜与角色",
+        "browse": "浏览演员招募",
+        "description": "成员发布的试镜和角色，有偿和无偿均有。"
+      },
+      "jobs": {
+        "label": "招聘栏",
+        "tagline": "工作与有偿机会",
+        "browse": "浏览招聘栏",
+        "description": "来自成员制作项目的有偿工作和剧组招募。"
+      }
+    },
+    "photoLabel": "“发现”页面页眉",
+    "title": "发现",
+    "change": "更改版块",
+    "joinFree": "免费加入",
+    "intro": "寻找人员、项目和机会，了解整个 Collective 的最新动向。",
+    "show": "在“发现”中显示",
+    "nothing": "还没有可发现的内容",
+    "nothingBody": "有新成员、项目和活动时，会显示在这里。",
+    "jobBoard": "招聘栏",
+    "learning": "学习与资源",
+    "panel": {
+      "heading": {
+        "actors": "表演者",
+        "above-the-line": "职务",
+        "below-the-line": "部门",
+        "spaces": "热门房间",
+        "projects": "进行中的项目",
+        "events": "近期活动",
+        "casting": "开放的角色",
+        "jobs": "开放的工作"
+      },
+      "members_other": "{{count}} 位成员",
+      "roles_other": "{{count}} 个角色",
+      "departments_other": "{{count}} 个部门",
+      "spaces_other": "{{count}} 个房间",
+      "projects_other": "{{count}} 个项目",
+      "events_other": "{{count}} 个活动",
+      "open_other": "{{count}} 个开放中",
+      "paid": "有偿",
+      "unpaid": "无偿"
+    }
+  },
+  "Near": {
+    "noPlace": "添加你的城市，看看附近有什么",
+    "noPlaceBody": "城市来自你的个人资料，绝不来自你的设备。",
+    "addPlace": "添加我的城市",
+    "none": "附近还没有内容",
+    "noneBody": "{{place}} 周边暂时没有内容。",
+    "browse": "按地点浏览",
+    "title": "附近",
+    "intro": "{{place}} 周边的人员、项目、活动、工作和机会。",
+    "introEmpty": "你周边的人员、项目、活动、工作和机会。",
+    "people": "人员",
+    "projects": "项目",
+    "events": "活动",
+    "gigs": "工作",
+    "opportunities": "机会",
+    "nothingYet": "你附近还没有：{{list}}。",
+    "photoLabel": "“附近”页面顶部图片",
+    "chapter": "你当地的分会",
+    "openToWork": "开放接活",
+    "newMembers": "新成员",
+    "crews": "独立剧组",
+    "screenings": "放映",
+    "online": "Collective 线上活动",
+    "onlineBody": "无论你在哪里，都对每位成员开放。",
+    "onlinePlaces": "线上始终开放",
+    "remoteGig": "远程工作",
+    "remoteCall": "远程演员招募"
+  }
+}

@@ -35,7 +35,7 @@ export function StudioTopBar({ logo }: { logo: React.ReactNode }) {
           className="h-10 w-full rounded-full border border-line bg-[var(--color-input)] ps-11 pe-4 text-sm text-text placeholder:text-muted focus:border-tungsten/70 focus:outline-none"
         />
       </form>
-      <div className="ml-auto flex items-center gap-1.5 md:ml-0">
+      <div className="ms-auto flex items-center gap-1.5 md:ms-0">
         <Link to="/search" className="grid size-10 place-items-center rounded-full text-muted hover:text-tungsten md:hidden" aria-label={t('TopBar.searchCommunity')}><Icon name="search" className="size-5" /></Link>
         {!viewer.member && <Link to="/sign-in" className="hidden px-3 text-sm font-medium text-text/90 hover:text-tungsten sm:inline">{t('TopBar.signIn')}</Link>}
         {/* Phones have room for one button, and it's Sign in (owner, Dec 23, 2026); joining stays in Home's hero. Wider: both. */}

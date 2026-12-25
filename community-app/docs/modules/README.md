@@ -122,7 +122,7 @@ pnpm check:modules      # the kit's checker (also the first step of pnpm build)
 | `client/` | Its calls to the data service. |
 | `worker/routes.js` | Its data-service routes, mounted automatically. Each still names its module and policy. Paths start `/m/<id-with-dashes>/`. |
 | `migrations/` | Its own tables only, numbered inside its block in `modules/MIGRATION-BLOCKS.md` (append-only; new modules start at 0100). |
-| `i18n/{en,es,fr,pt}.json` | Its words (namespace `mod_<id>`); `module.label` and `module.description` are its switch's words in Admin › Modules. |
+| `i18n/<lang>.json` | Its words (namespace `mod_<id>`); `module.label` and `module.description` are its switch's words in Admin › Modules. English, Spanish, French and Portuguese come with the module; the other eleven languages may follow later (`pnpm new:module` lists them in `src/locales/pending.json`, and they show the English until then). |
 | `tests/unit`, `tests/ui` | Vitest, run as the project `<id>` (found automatically: `pnpm test --project <id>`). |
 | `tests/worker`, `tests/e2e` | The real Worker (Miniflare), run by the data Worker's `npm test`. Add each file to `cloudflare/data/package.json` `scripts.test` (an explicit list); `pnpm check:modules` fails while one is missing. |
 | `package.json`, `tsconfig.json`, `vitest.config.ts` | The module's own build files. |
@@ -131,7 +131,7 @@ pnpm check:modules      # the kit's checker (also the first step of pnpm build)
 
 - the switch starts off (`defaultOn: false`; on the data service a kit switch with **no row reads off**, and with no row the module answers 404 to everyone, the Super Admin and moderators too, since its tables may not exist yet; the team gets through once the row exists) and has a level rule;
 - the parent exists (a module, a core area or another kit module, never a feature);
-- it is in both Super Admin areas: Admin › Modules (`src/core/modules/manifests.generated.ts`) and the Super Admin site's catalog (`cloudflare/data/src/moduleCatalog.js`), with its words in all four languages;
+- it is in both Super Admin areas: Admin › Modules (`src/core/modules/manifests.generated.ts`) and the Super Admin site's catalog (`cloudflare/data/src/moduleCatalog.js`), with its switch's words in English, Spanish, French and Portuguese (`pnpm check:i18n` checks all fifteen languages);
 - its migrations are inside its reserved block, no number is used twice anywhere, and no migration touches a table outside the module's own `tables`;
 - no deep imports: a module uses the app only through `src/core/public.ts` (`@/core/public`) and the data service only through `cloudflare/data/src/public.js`. Outside `modules/`, only the generated wiring may import a module.
 
@@ -171,7 +171,7 @@ The steps below are for switches added to the existing site code; new modules us
    - For a smaller check inside a handler, read it with `moduleOn(env, '<id>')`, or with a literal `community_modules where id = '<id>'` query plus `gateOpen(env, '<id>')`.
    - Every route declares `module: '<id>'`.
 6. **Hide it in the app** behind `adminStore.isModuleOn('<id>')`.
-7. **Translate it.** Add `modules.<id>.label` and `modules.<id>.description` in all four languages, then run `pnpm check:i18n`.
+7. **Translate it.** Add `modules.<id>.label` and `modules.<id>.description` in English, Spanish, French and Portuguese, run `pnpm i18n:pending` to list the other eleven languages as waiting (`src/locales/README.md`), then `pnpm check:i18n`.
 8. **Write tests:** switch off → refused or hidden, switch on → works, both in the app and in `cloudflare/data/test`.
 
 ## Nested switches (parent off = children off)

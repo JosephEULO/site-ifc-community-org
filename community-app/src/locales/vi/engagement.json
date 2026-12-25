@@ -1,0 +1,133 @@
+{
+  "Panel": {
+    "title": "Mã check-in",
+    "window": "Check-in mở từ {{opens}} đến {{closes}}",
+    "none": "Tạo mã QR cho sự kiện này. Thành viên quét mã bằng ứng dụng thẻ thành viên IFC, hoặc bằng máy ảnh điện thoại, để check-in.",
+    "make": "Tạo mã check-in",
+    "qrLabel": "Mã QR check-in cho {{event}}",
+    "how": "Để mã này ở cửa hoặc in ra. Mỗi thành viên quét một lần để check-in; mã chỉ có tác dụng trong thời gian check-in mở.",
+    "copy": "Sao chép link",
+    "copied": "Đã sao chép",
+    "print": "In",
+    "rotate": "Mã mới",
+    "rotateYes": "Có, tạo mã mới",
+    "keep": "Giữ mã này",
+    "rotateWarning": "Mã bạn đã in hoặc chia sẻ sẽ ngừng hoạt động ngay. Thành viên đã check-in vẫn được tính.",
+    "rotatedAt": "Đổi mã lần cuối {{when}}",
+    "checkedIn_other": "{{count}} người đã check-in",
+    "nobodyYet": "Chưa có ai check-in.",
+    "shares_other": "{{count}} thẻ được chia sẻ tại sự kiện này"
+  },
+  "Source": {
+    "card_app": "Ứng dụng thẻ",
+    "site": "Máy ảnh điện thoại"
+  },
+  "Print": {
+    "eyebrow": "Check-in",
+    "how": "Quét bằng ứng dụng thẻ thành viên IFC hoặc máy ảnh điện thoại, rồi đăng nhập để check-in."
+  },
+  "Page": {
+    "eyebrow": "Check-in sự kiện",
+    "offTitle": "Check-in sự kiện chưa được bật",
+    "offBody": "Hãy nhờ người tổ chức sự kiện check-in cho bạn theo cách khác.",
+    "home": "Quay lại Trang chủ",
+    "signInTitle": "Đăng nhập để check-in",
+    "signInBody": "Đăng nhập hoặc tham gia, rồi bạn sẽ quay lại ngay đây để check-in.",
+    "signIn": "Đăng nhập",
+    "join": "Tham gia miễn phí",
+    "badTitle": "Mã này không dùng được",
+    "badBody": "Có thể mã đã được thay. Hãy hỏi người tổ chức mã hiện tại.",
+    "events": "Xem các sự kiện",
+    "checkIn": "Check-in",
+    "checkingIn": "Đang check-in…",
+    "checkedIn": "Bạn đã check-in ({{when}})",
+    "toEvent": "Đến trang sự kiện",
+    "myActivity": "Hoạt động sự kiện của tôi",
+    "privacy": "Xem những gì được lưu trong Cài đặt, Hoạt động sự kiện của bạn.",
+    "timeOnly": "Chúng tôi chỉ lưu thời điểm bạn check-in, không bao giờ lưu nơi bạn đang ở."
+  },
+  "Activity": {
+    "totals": {
+      "checkIns": "Lượt check-in",
+      "shared": "Thẻ đã chia sẻ",
+      "met": "Người đã gặp",
+      "joined": "Tham gia sau đó"
+    },
+    "checkInsTitle": "Lượt check-in",
+    "noCheckIns": "Chưa có lượt check-in nào.",
+    "metTitle": "Những người bạn đã gặp",
+    "noneMet": "Chưa có lượt chia sẻ thẻ nào. Hãy chia sẻ thẻ của bạn bằng ứng dụng thẻ thành viên IFC tại một sự kiện.",
+    "fromForm": "Từ biểu mẫu trên thẻ",
+    "nameOnly": "Chỉ có tên",
+    "youShared": "Bạn đã chia sẻ",
+    "theyShared": "Họ đã chia sẻ",
+    "both": "Cả hai đã chia sẻ",
+    "received_other": "{{count}} lượt chia sẻ thẻ từ các thành viên khác.",
+    "admin": {
+      "metTitle": "Những người thành viên này đã gặp",
+      "youShared": "Đã chia sẻ với người đó",
+      "theyShared": "Đã chia sẻ với thành viên này",
+      "both": "Cả hai đã chia sẻ",
+      "received_other": "{{count}} lượt chia sẻ thẻ từ các thành viên khác."
+    },
+    "markMember": "Thành viên",
+    "markJoined": "Đã tham gia sau khi nhận thẻ",
+    "legendMember": "Đã là thành viên",
+    "legendJoined": "Đã tham gia sau khi nhận thẻ"
+  },
+  "Mine": {
+    "title": "Hoạt động sự kiện của bạn",
+    "description": "Những sự kiện bạn đã check-in, những người bạn đã chia sẻ thẻ liên hệ và những người bạn đã gặp. Khi ai đó điền biểu mẫu trên thẻ của bạn, bạn thấy tên, email và vai trò của họ. Chỉ bạn, người tổ chức sự kiện (lượt check-in của bạn) và Super Admin mới thấy. Không bao giờ lưu vị trí.",
+    "showCard": "Hiển thị Thẻ tương tác của tôi cho các thành viên khác",
+    "showCardHint": "Chỉ hiển thị các con số trên hồ sơ của bạn: sự kiện đã dự, thẻ đã chia sẻ và đã nhận, số người đã gặp, lần check-in đầu tiên và gần nhất. Không bao giờ cho biết bạn đã gặp ai hay thông tin của họ.",
+    "failed": "Không tải được hoạt động sự kiện của bạn."
+  },
+  "Admin": {
+    "superAdminOnly": "Chỉ Super Admin",
+    "offTitle": "Theo dõi tương tác đang tắt",
+    "offBody": "Bật trong Quản trị, Mô-đun (Buổi gặp mặt) để bắt đầu check-in sự kiện.",
+    "failed": "Không tải được dữ liệu tương tác.",
+    "intro": "Lượt check-in tại các sự kiện trực tiếp và thẻ liên hệ được chia sẻ qua ứng dụng thẻ thành viên IFC.",
+    "period": "Khoảng thời gian",
+    "days_other": "{{count}} ngày",
+    "totals": {
+      "checkIns": "Lượt check-in",
+      "membersCheckedIn": "Thành viên đã check-in",
+      "events": "Sự kiện",
+      "cardShares": "Thẻ đã chia sẻ",
+      "membersSharing": "Thành viên đã chia sẻ",
+      "peopleMet": "Người đã gặp",
+      "formContacts": "Liên hệ từ biểu mẫu",
+      "joined": "Tham gia sau khi nhận thẻ"
+    },
+    "byMonth": "Theo tháng",
+    "month": "Tháng",
+    "byEvent": "Theo sự kiện",
+    "byMember": "Theo thành viên",
+    "nothingYet": "Chưa có gì trong khoảng thời gian này.",
+    "eventCounts": "{{checkIns}} check-in · {{shares}} chia sẻ",
+    "memberCounts": "Check-in {{checkIns}} · chia sẻ {{shares}} · gặp {{met}} · tham gia {{joined}}",
+    "whoCame": "Ai đã đến",
+    "details": "Chi tiết",
+    "hide": "Ẩn",
+    "privacy": "Không lưu vị trí. Khi một người chưa là thành viên điền biểu mẫu trên thẻ, tên, email và vai trò của họ được lưu cho thành viên đã chia sẻ thẻ và cho bạn. Ngôi sao vàng nghĩa là thẻ được gửi cho một thành viên; dấu tích xanh nghĩa là người đó đã tham gia sau khi nhận thẻ. Thành viên chỉ thấy ngôi sao với những thành viên do chính họ chọn, không bao giờ biết email thuộc về thành viên nào hay ai đã tham gia."
+  },
+  "Card": {
+    "title": "Thẻ tương tác",
+    "subtitleOwn": "Hoạt động trực tiếp của bạn tại các sự kiện của Collective.",
+    "subtitleOther": "Hoạt động trực tiếp tại các sự kiện của Collective.",
+    "checkIns_other": "Sự kiện đã dự",
+    "cardsShared_other": "Thẻ đã chia sẻ",
+    "peopleMet_other": "Người đã gặp",
+    "cardsReceived_other": "Thẻ đã nhận",
+    "since": "Check-in từ {{date}}",
+    "last": "Check-in gần nhất {{date}}",
+    "privateOwn": "Chỉ bạn thấy mục này. Để các thành viên khác thấy những con số này, hãy bật trong",
+    "settingsLink": "Cài đặt",
+    "sharedOwn": "Các thành viên khác có thể thấy những con số này, không bao giờ thấy bạn đã ở đâu hay gặp ai.",
+    "adminView": "Đã ẩn khỏi các thành viên khác. Bạn thấy được vì là Super Admin.",
+    "seeActivity": "Xem hoạt động của bạn",
+    "empty": "Chưa có lượt check-in nào. Quét mã QR của sự kiện ở cửa để check-in.",
+    "joinedAdmin_other": "{{count}} người đã tham gia sau khi nhận thẻ của thành viên này"
+  }
+}

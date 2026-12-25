@@ -1,0 +1,146 @@
+{
+  "eventKinds": {
+    "Workshop": "Workshop",
+    "Screening": "Screening",
+    "Meetup": "Meetup",
+    "Rough Cuts": "Rough Cuts",
+    "Panel": "Panel",
+    "Challenge": "Challenge"
+  },
+  "Welcome": {
+    "bannerLabel": "Home page",
+    "tagline": "Lights. Camera. Komunidad.",
+    "welcomeBack": "Maligayang pagbabalik, <em>{{name}}.</em>",
+    "homeFor": "Tahanan para sa mga <em>independent na storyteller.</em>",
+    "memberIntro": "Tingnan ang ginagawa ng komunidad, ibahagi ang pinakabago mong gawa, at hanapin ang susunod mong makakatrabaho.",
+    "visitorIntro": "Mag-connect sa mga aktor, alagad ng sining, at filmmaker. Ibahagi ang gawa mo, matuto kasama ng iba, at hanapin kung saan ka nabibilang.",
+    "joinFree": "Sumali sa Collective, libre",
+    "meet": "Kilalanin ang komunidad"
+  },
+  "CalmWelcome": {
+    "memberIntro": "Narito ang ibinabahagi ng komunidad.",
+    "visitorIntro": "Mag-connect sa mga aktor, alagad ng sining, at filmmaker, ibahagi ang gawa mo, at hanapin kung saan ka nabibilang."
+  },
+  "HomeAdmin": {
+    "context": "ang Home page",
+    "ownerLabel": "Home page",
+    "labCard": "Card ng Indie Film Lab",
+    "changeCardPicture": "Palitan ang larawan ng card",
+    "labCardOwner": "card ng Indie Film Lab sa Home page"
+  },
+  "UpcomingEvents": {
+    "title": "Mga paparating",
+    "all": "Lahat ng event"
+  },
+  "YourSpaces": {
+    "title": "Mga Room mo",
+    "browse": "Tumingin-tingin",
+    "none": "Hindi ka pa sumasali sa isang Room."
+  },
+  "LabTeaser": {
+    "body": "Mga workshop, Challenge, at screening ng <em>Rough Cuts</em>.",
+    "enter": "Pumasok sa Lab"
+  },
+  "HomePage": {
+    "feed": "Feed ng komunidad",
+    "publicOnly": "Mga pampublikong post ang ipinapakita",
+    "highlights": "Mga tampok"
+  },
+  "Reactions": {
+    "applause": "Palakpak",
+    "insight": "Makabuluhan",
+    "heart": "Love"
+  },
+  "VisibilityTag": {
+    "public": "Pampubliko",
+    "members": "Mga miyembro",
+    "spaceOnly": "{{space}} lang",
+    "aSpaceOnly": "Room lang"
+  },
+  "PostCard": {
+    "crashed": "Hindi maipakita ang post na ito.",
+    "failed": "Nagkaproblema.",
+    "authorsPost": "post ni {{name}}",
+    "primaryRole": "Pangunahing role:",
+    "inSpace": "Sa <a>{{space}}</a>",
+    "demoPost": "Demo post",
+    "postOptions": "Mga opsyon para sa post ni {{name}}",
+    "pinned": "Naka-pin",
+    "question": "Tanong",
+    "hidden": "Nakatago sa mga miyembro. Ang mga moderator at ang Super Admin lang ang makakakita nito.",
+    "videoRemovedMod": "Inalis ang video sa nakikita ng mga miyembro. Gamitin ang menu ng post para ibalik ito o i-delete.",
+    "videoRemoved": "Inalis ang video na ito.",
+    "joinToReact": "Sumali para mag-react",
+    "answers_one": "{{count}} sagot",
+    "answers_other": "{{count}} sagot",
+    "comments_one": "{{count}} comment",
+    "comments_other": "{{count}} comment",
+    "noComments": "Wala pang comment. Simulan ang usapan.",
+    "writeComment": "Sumulat ng comment",
+    "commentPlaceholder": "Magdagdag ng magalang at kapaki-pakinabang na feedback…",
+    "joinToComment": "<a>Sumali sa Collective</a> para mag-comment at mag-react.",
+    "readOnly": "Preview ito. Sumali sa chapter para mabasa ang mga reply at makilahok."
+  },
+  "PostMenu": {
+    "edit": "I-edit ang post",
+    "unpin": "I-unpin",
+    "pin": "I-pin sa itaas",
+    "restore": "I-restore ang post",
+    "hide": "Itago ang post",
+    "replaceVideo": "Palitan ang video",
+    "removeVideo": "Alisin ang video",
+    "restoreVideo": "Ibalik ang video",
+    "deleteVideo": "I-delete ang video",
+    "untag": "Alisin ang tag sa akin",
+    "trash": "Ilipat sa Basurahan",
+    "report": "I-report ang post"
+  },
+  "CommentMenu": {
+    "options": "Mga opsyon para sa comment ni {{name}}",
+    "optionsUnknown": "Mga opsyon para sa comment ng miyembrong ito",
+    "edit": "I-edit ang comment",
+    "restore": "I-restore ang comment",
+    "hide": "Itago ang comment",
+    "authorsComment": "comment ni {{name}}",
+    "thisMembersComment": "comment ng miyembrong ito",
+    "thisMember": "miyembrong ito",
+    "report": "I-report ang comment",
+    "hidden": "Nakatago sa mga miyembro."
+  },
+  "MockVideoNotice": {
+    "title": "Sample na video",
+    "body": "Placeholder na still ang nasa demo post na ito, hindi totoong clip. Dito magpe-play ang mga video na ibinabahagi mo sa composer."
+  },
+  "PostMediaView": {
+    "english": "Ingles",
+    "play": "I-play ang video: {{title}}",
+    "captions": "Captions",
+    "projectUpdate": "Update sa proyekto"
+  },
+  "PostPage": {
+    "unavailableTitle": "Hindi available ang post na ito",
+    "backHome": "Bumalik sa Home",
+    "unavailableBody": "Baka naitago o naalis na ito, o nasa Room na hindi ka kasali.",
+    "heading": "Post ni {{name}}"
+  },
+  "OlderPosts": {
+    "show": "Ipakita ang mga mas lumang post",
+    "failed": "Hindi ma-load ang mga mas lumang post. Subukan ulit."
+  },
+  "ReplaceVideoDialog": {
+    "notVideo": "{{name}}: pumili ng video na MP4, MOV, o WebM.",
+    "title": "Palitan ang video",
+    "description": "Papalitan ng bagong video ang nasa post ni {{name}}. Mapupunta sa Audit log ang pagbabago.",
+    "chooseFirst": "Pumili muna ng video.",
+    "newVideo": "Bagong video",
+    "notConnected": "Hindi pa nakakonekta: Cloudflare Stream",
+    "preview": "Preview ng bagong video",
+    "alt": "Ilarawan ang video (alt text)",
+    "replacing": "Pinapalitan…"
+  },
+  "DeleteVideoDialog": {
+    "title": "I-delete ang video na ito nang tuluyan?",
+    "description": "Made-delete ang video sa post ni {{name}} at hindi na ito maibabalik. Mananatili ang mga salita sa post. Para alisin lang ito muna, gamitin ang Alisin ang video.",
+    "deleting": "Dine-delete…"
+  }
+}

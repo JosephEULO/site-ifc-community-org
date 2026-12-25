@@ -53,7 +53,7 @@ export function AddPeople({ call, me, onClose, onAdded }: { call: MessengerCall;
   };
   return (
     <div role="dialog" aria-modal="false" aria-labelledby={ids.title} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }}
-      className="absolute inset-x-0 bottom-0 top-7 z-20 flex flex-col gap-2 bg-[#141416] px-3 pb-3 pt-2 text-left">
+      className="absolute inset-x-0 bottom-0 top-7 z-20 flex flex-col gap-2 bg-[#141416] px-3 pb-3 pt-2 text-start">
       <div className="flex items-center justify-between gap-2">
         <h2 id={ids.title} className="min-w-0 text-sm font-semibold">{t('Calls.addTitle')}</h2>
         <button type="button" onClick={onClose} className="shrink-0 rounded-full border border-white/30 px-3 py-1.5 text-xs hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tungsten">{t('Calls.addClose')}</button>
@@ -84,7 +84,7 @@ export function AddPeople({ call, me, onClose, onAdded }: { call: MessengerCall;
                       <Avatar member={{ ...m }} size="sm" shape="round" liveAs={null} onlineDot={false} className="!rounded-full" />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm">{m.displayName}</span>
-                        <span className="block truncate text-xs text-white/65">{closed ? tc('NewMessage.notTakingShort') : `@${m.handle}`}</span>
+                        <span className="block truncate text-xs text-white/65">{closed ? tc('NewMessage.notTakingShort') : <bdi dir="ltr">@{m.handle}</bdi>}</span>
                       </span>
                       <input type="checkbox" checked={isPicked(m.id)} disabled={off} onChange={() => toggle(m)} className="size-5 shrink-0 accent-[#fcc01a]" />
                     </label>

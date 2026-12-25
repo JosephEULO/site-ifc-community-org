@@ -9,7 +9,7 @@ import {
   toggleProjectBookmark, toggleProjectInterest, type NeedKey, type ProjectAllowance, type ProjectDirEntry, type ProjectFormInput, type StageKey,
 } from '@/core/projectsDir';
 import type { ProjectPreview } from '@/core/types';
-import { Avatar, Icon } from '@/design-system';
+import { Avatar, Icon, inlineSign } from '@/design-system';
 import { AdminDialog, Errors, inputClass, labelClass } from '@/features/admin/AdminDialog';
 import { goldButton, Pill, SectionTitle, smallOutline, StudioCard, type PillTone } from '../kit';
 import { formatText, needText, stageKeyText } from '../terms';
@@ -95,7 +95,7 @@ export function FeaturedProjects({ projects }: { projects: DirProject[] }) {
   const rail = useRef<HTMLUListElement>(null);
   const { t } = useT('studioProjects');
   if (!projects.length) return null;
-  const scroll = (d: 1 | -1) => rail.current?.scrollBy?.({ left: d * 260, behavior: 'smooth' });
+  const scroll = (d: 1 | -1) => rail.current?.scrollBy?.({ left: d * 260 * inlineSign(), behavior: 'smooth' });
   return (
     <section aria-labelledby="projects-featured" className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -238,7 +238,7 @@ export function MyProjectsCard({ projects, onViewAll }: { projects: DirProject[]
                 <span className="block break-words font-medium">{p.title}</span>
                 <Pill tone={STAGE_TONE[p.dir.stageKey]}>{stageKeyText(p.dir.stageKey)}</Pill>
               </span>
-              <Icon name="chevron" className="size-4 -rotate-90 text-text/85" />
+              <Icon name="chevron" className="size-4 -rotate-90 text-text/85 rtl:rotate-90" />
             </Link>
           </li>
         ))}

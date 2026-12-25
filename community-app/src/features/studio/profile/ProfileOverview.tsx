@@ -197,7 +197,7 @@ function LinksCard({ links }: { links: ProfileLink[] }) {
                 <SocialIcon kind={kind} className="size-5 shrink-0" />
                 <span className="w-24 shrink-0 break-words font-medium">{label}</span>
                 <span className="min-w-0 flex-1 truncate text-text/85">{where}</span>
-                <MiniIcon name="external" className="size-4 text-text/85 rtl:-scale-x-100" />
+                <MiniIcon name="external" className="size-4 text-text/85" />
                 <span className="sr-only">{t('Overview.newTab')}</span>
               </a>
             </li>

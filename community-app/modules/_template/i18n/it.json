@@ -1,0 +1,10 @@
+{
+  "module": {
+    "label": "Modulo modello",
+    "description": "Cosa fa questo modulo, per il Super Admin."
+  },
+  "screen": {
+    "title": "Modulo modello",
+    "intro": "Sostituisci questa pagina con quella del modulo."
+  }
+}

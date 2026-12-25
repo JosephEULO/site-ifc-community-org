@@ -1,0 +1,12 @@
+{
+  "module": {
+    "label": "Beispielgruß",
+    "description": "Reines Testbeispiel, erstellt mit dem Modul-Kit. Mitglieder sehen es nie."
+  },
+  "screen": {
+    "title": "Hallo vom Modul-Kit",
+    "intro": "Eine Beispielseite: Der Gruß unten kommt aus der eigenen Tabelle dieses Moduls.",
+    "loading": "Der Gruß wird geladen…",
+    "failed": "Der Gruß konnte nicht geladen werden."
+  }
+}

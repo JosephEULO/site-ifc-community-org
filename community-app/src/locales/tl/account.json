@@ -1,0 +1,137 @@
+{
+  "PasswordField": {
+    "ruleLength": "Hindi bababa sa {{n}} character",
+    "ruleMix": "Mga letra at numero",
+    "hidePassword": "Itago ang password",
+    "showPassword": "Ipakita ang password",
+    "hide": "Itago",
+    "show": "Ipakita",
+    "rules": "Mga patakaran sa password",
+    "done": ": ayos na",
+    "notYet": ": hindi pa"
+  },
+  "OAuthButtons": {
+    "continue": "Magpatuloy",
+    "withProvider": "{{verb}} gamit ang {{provider}}",
+    "comingSoon": "Malapit na"
+  },
+  "PasskeySignIn": {
+    "button": "Mag-sign in gamit ang passkey",
+    "waiting": "Hinihintay ang passkey mo…"
+  },
+  "FacebookEmail": {
+    "title": "Isang hakbang na lang",
+    "titleNamed": "Isang hakbang na lang, {{name}}",
+    "intro": "Na-sign in ka ng Facebook pero hindi nito ibinahagi ang email address mo. I-type ang email mo at padadalhan ka namin ng 6-digit na code para kumpirmahin ito.",
+    "why": "Kailangan ng account mo ng kumpirmadong email para sa mga sign-in code at imbitasyon. Sa susunod, diretso ka nang isa-sign in ng Facebook.",
+    "expired": "Masyadong matagal na naghintay ang Facebook sign-in na ito. Magsimula ulit gamit ang Facebook, o mag-sign in gamit ang code na ipapadala sa email."
+  },
+  "OrDivider": {
+    "or": "o"
+  },
+  "AcceptInvitePage": {
+    "eyebrow": "Maligayang pagdating",
+    "title": "Imbitado ka sa Indie Film Collective",
+    "failed": "Isang beses lang at sa loob ng 7 araw gumagana ang mga invite link. Kung nakapili ka na ng password, <a>mag-sign in</a>.",
+    "done": "Pasok ka na. Gamitin ang password na ito sa susunod mong pag-sign in.",
+    "setUpProfile": "I-set up ang profile mo"
+  },
+  "ChoosePassword": {
+    "mismatch": "Hindi magkapareho ang dalawang password.",
+    "intro": "Naka-sign in ka na. Pumili ng password para makapag-sign in ka ulit sa susunod.",
+    "password": "Password",
+    "again": "Ulitin ang password",
+    "save": "I-save ang password"
+  },
+  "DemoAccountPicker": {
+    "tryAs": "Subukan ang preview bilang:"
+  },
+  "SignInPage": {
+    "yourAccount": "Ang account mo",
+    "signedInTitle": "Naka-sign in ka na",
+    "signedInAs": "Naka-sign in ka bilang {{name}} (@{{handle}}).",
+    "goToFeed": "Pumunta sa feed",
+    "signOut": "Mag-sign out",
+    "eyebrow": "Maligayang pagbabalik",
+    "title": "Mag-sign in",
+    "intro": "Mag-sign in para mag-post, mag-comment, sumali sa mga Room, at mag-apply sa Indie Film Lab.",
+    "newHere": "Bago ka rito?",
+    "join": "Sumali sa Collective, libre",
+    "email": "Email",
+    "forgot": "Nakalimutan ang password mo?",
+    "signingIn": "Nagsa-sign in…",
+    "codeIntro": "Ilagay ang email mo at padadalhan ka namin ng code para makapag-sign in. Hindi kailangan ng password.",
+    "sendCode": "I-email sa akin ang code",
+    "sending": "Ipinapadala…",
+    "sessionExpired": "Para sa seguridad mo, na-sign out ka. Mag-sign in ulit para ituloy kung saan ka huminto."
+  },
+  "JoinPage": {
+    "almostThere": "Malapit nang matapos",
+    "checkEmail": "Tingnan ang email mo",
+    "sentTo": "Nagpadala kami ng link sa <b>{{email}}</b>.",
+    "openIt": "Buksan ito para kumpirmahin ang address mo. Babalik ka rito nang naka-sign in na, handa nang i-set up ang profile mo.",
+    "nothingThere": "Wala pa rin pagkalipas ng ilang minuto? Tingnan ang spam folder mo, o subukang sumali ulit gamit ang parehong email.",
+    "goToSignIn": "Pumunta sa pag-sign in",
+    "alreadyMember": "Miyembro ka na",
+    "switchToVisitor": "Lumipat sa Bisita na demo account sa kanang itaas para masubukang sumali.",
+    "editProfile": "I-edit ang profile mo",
+    "eyebrow": "Lights. Camera. Komunidad.",
+    "title": "Sumali sa Collective",
+    "intro": "Libreng membership para sa mga aktor, alagad ng sining, at filmmaker. Isang profile, lahat ng Room.",
+    "alreadyAsk": "Miyembro na?",
+    "firstName": "Pangalan",
+    "lastName": "Apelyido",
+    "emailHint": "Magpapadala kami ng link para kumpirmahin ito. Hindi kailanman makikita ng mga miyembro ang email mo.",
+    "handleNote": "Binubuo ang handle mo mula sa pangalan mo (nagiging @josepheulo ang Joseph Eulo). Puwede mo itong palitan sa Settings. Hindi nagbibigay ng access sa Indie Film Lab ang pagsali: kailangan doon ng application at ng pag-apruba ni Joseph.",
+    "couldntCreate": "Hindi namin nagawa ang account mo:",
+    "demoBadge": "Preview: gumagawa ng demo profile sa browser na ito",
+    "creating": "Ginagawa…",
+    "create": "Gawin ang account ko",
+    "newsletterNote": "Makakatanggap ka ng newsletter namin. Puwede mo itong i-off anumang oras sa Settings.",
+    "inviteFilled": "Maligayang pagdating, {{name}}. Pinunan namin ito mula sa pag-sign up mo. Pumili ng password para matapos.",
+    "emailHintCode": "Mag-e-email kami ng code para kumpirmahin ito. Hindi kailanman makikita ng mga miyembro ang email mo.",
+    "inviteFilledCode": "Maligayang pagdating, {{name}}. Pinunan namin ito mula sa pag-sign up mo. Suriin ito, at mag-e-email kami ng code para matapos.",
+    "noAccountYet": "Wala pang account para sa {{email}}. Idagdag ang pangalan mo, lagyan ng tsek ang kahon, at sumali: gumagana pa rin ang code na kagagamit mo lang.",
+    "noAccountOAuth": "Wala pang account para sa sign-in na iyan. Lagyan ng tsek ang kahon, saka magpatuloy gamit ang Google o Facebook para sumali.",
+    "alreadyMemberConnect": "Miyembro na? <a>Mag-sign in muna</a>, saka ikonekta ang Google, Facebook, o Apple sa Settings, para ang account mo ang mabuksan ng mga ito sa halip na gumawa ng bago."
+  },
+  "ForgotPasswordPage": {
+    "intro": "Ilagay ang email na ginamit mo sa pagsali at magpapadala kami ng link para magtakda ng bagong password.",
+    "back": "Bumalik sa pag-sign in",
+    "sent": "Kung may account para sa <b>{{email}}</b>, papunta na ang link para magtakda ng bagong password. Isang beses lang ito gagana.",
+    "demo": "Mga demo account ang gamit sa preview na ito, kaya walang ipinapadalang email.",
+    "sending": "Ipinapadala…",
+    "send": "Ipadala ang link"
+  },
+  "ResetPasswordPage": {
+    "title": "Magtakda ng bagong password",
+    "done": "Napalitan na ang password mo. Gamitin ito sa susunod mong pag-sign in.",
+    "newPassword": "Bagong password",
+    "again": "I-type ulit ito",
+    "save": "I-save ang bagong password"
+  },
+  "AuthCallbackPage": {
+    "expired": "Nag-expire na o nagamit na ang link na iyan. Mag-sign in, o humingi ng bagong link.",
+    "signingIn": "Isina-sign in ka",
+    "demo": "Mga demo account ang gamit sa preview na ito: magpalit ng account sa kanang itaas. Kasama ng live na site ang totoong pag-sign in.",
+    "failed": "Hindi gumana ang link na iyan",
+    "newLink": "Kumuha ng bagong link"
+  },
+  "AccountMenu": {
+    "label": "Menu ng account",
+    "profile": "Ang profile mo",
+    "superAdminPanel": "Super Admin Panel"
+  },
+  "EmailCode": {
+    "title": "Tingnan ang email mo",
+    "sentTo": "Nagpadala kami ng 6-digit na code sa <b>{{email}}</b>. Gumagana ito nang 10 minuto.",
+    "code": "Code",
+    "verify": "Magpatuloy",
+    "verifying": "Sinusuri…",
+    "resend": "Magpadala ng bagong code",
+    "resent": "Papunta na ang bagong code.",
+    "changeEmail": "Gumamit ng ibang email",
+    "spam": "Wala pa rin pagkalipas ng ilang minuto? Tingnan ang spam folder mo.",
+    "noAccount": "Wala pang account para sa address na ito. Sumali muna."
+  }
+}

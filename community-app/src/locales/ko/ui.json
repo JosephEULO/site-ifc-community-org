@@ -1,0 +1,22 @@
+{
+  "RoleLine": {
+    "roles": "역할:",
+    "everyoneInSpace": "이 룸의 모든 {{role}}",
+    "everyoneInCollective": "Collective의 모든 {{role}}"
+  },
+  "AiBadge": {
+    "title": "사람이 아닌 AI 계정이에요",
+    "tag": "AI",
+    "account": "계정"
+  },
+  "LiveBadge": {
+    "live": "LIVE",
+    "liveNowTitle": "지금 라이브 중: {{title}}",
+    "note": "지금 라이브 중",
+    "noteTitle": "지금 라이브 중: {{title}}"
+  },
+  "DateTile": {
+    "live": "{{date}}, 지금 라이브 중",
+    "liveTitle": "{{date}}, 지금 라이브 중: {{title}}"
+  }
+}

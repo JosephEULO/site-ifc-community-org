@@ -1,0 +1,126 @@
+{
+  "levels": {
+    "beta_tester": "パイロットテスター",
+    "beta_builder": "パイロットビルダー",
+    "founding_builder": "創設ビルダー"
+  },
+  "perks": {
+    "early_access": "新機能の先行利用",
+    "builder_circle": "ビルダーズサークル",
+    "roadmap_call": "ロードマップ会議への参加枠"
+  },
+  "reasons": {
+    "bug_confirmed": "不具合の確認",
+    "serious": "重大な不具合",
+    "first_reporter": "最初の報告",
+    "helpful": "役に立つ手順またはスクリーンショット",
+    "idea_planned": "アイデアの採用決定",
+    "idea_done": "アイデアの実現",
+    "upvote": "アイデアへの賛成票",
+    "adjust": "運営チームによる調整",
+    "post": "投稿",
+    "helping": "他のメンバーの手助け",
+    "best_answer": "ベストアンサー",
+    "event_going": "イベントに参加予定",
+    "event_attended": "イベントでチェックイン",
+    "participation": "コミュニティへの参加"
+  },
+  "how": {
+    "bug_confirmed": "不具合の報告を運営チームが確認するごとに {{count}} ポイント。",
+    "serious": "その不具合で先に進めない場合は、さらに {{count}} ポイント。",
+    "first_reporter": "最初の報告には、さらに {{count}} ポイント。",
+    "helpful": "手順やスクリーンショットが運営チームの役に立った場合は、さらに {{count}} ポイント。",
+    "idea_planned": "アイデアの採用が決まると {{count}} ポイント。",
+    "idea_done": "実現すると、さらに {{count}} ポイント。",
+    "upvote": "運営チームがアイデアを確認した後、他のメンバーからの賛成票1票ごとに {{count}} ポイント。アイデア1件につき {{cap}} ポイントまで。",
+    "zero": "重複、スパム、採用されなかった報告やアイデアには、ポイントは付きません。",
+    "daily": "1日 {{count}} ポイントまで。",
+    "levels": "パイロットテスターは {{a}} ポイント、パイロットビルダーは {{b}} ポイント、創設ビルダーは {{c}} ポイントで到達します。",
+    "post_other": "自分の投稿1件につき {{count}} ポイント、1日 {{cap}} ポイントまで。",
+    "helping_other": "他のメンバーの投稿へのコメント1件につき {{count}} ポイント、1日 {{cap}} ポイントまで。",
+    "best_answer_other": "自分のコメントが質問のベストアンサーに選ばれると {{count}} ポイント、1日 {{cap}} ポイントまで。",
+    "event_going_other": "「参加予定」と参加表明したイベント1件につき {{count}} ポイント、1日 {{cap}} ポイントまで。",
+    "event_attended_other": "チェックインしたイベント1件につき {{count}} ポイント、1日 {{cap}} ポイントまで。",
+    "reward_other": "{{level}}：運営チームの承認後、選んだリワードのプランの有料メンバーシップ {{count}} か月分。",
+    "earned_other": "有料メンバーシップの期間は、贈られるものではなく、活動で獲得するものです。合計で最大 {{count}} か月分です。"
+  },
+  "Card": {
+    "title": "パイロットビルダーのポイント",
+    "description": "運営チームが確認した不具合の報告とアイデア、そしてコミュニティでの活動でもらえるポイントです。すべてのメンバーに、コミュニティへの参加をお願いしています。",
+    "points_other": "{{count}} ポイント",
+    "noLevel": "まだレベルがありません",
+    "progressLabel": "{{level}} までの進み具合",
+    "toNext_other": "{{level}} まであと {{count}} ポイント",
+    "top": "最高レベルに到達しました。ありがとうございます！",
+    "countsLabel": "自分のフィードバック",
+    "counts": {
+      "reportsSent": "送信した報告",
+      "confirmed": "確認済み",
+      "fixed": "修正済み",
+      "ideasPlanned": "採用が決まったアイデア",
+      "ideasBuilt": "実現したアイデア"
+    },
+    "rewardsHeading": "自分のリワード",
+    "reward": {
+      "badge": "{{level}} バッジ",
+      "perks": "{{level}}：{{perks}}",
+      "free_pending_other": "{{level}}：{{path}} {{count}} か月分、運営チームの承認待ち",
+      "free_approved_other": "{{level}}：{{path}} {{count}} か月分、承認済み",
+      "free_declined_other": "{{level}}：{{path}} {{count}} か月分、承認されませんでした",
+      "free_granted_other": "{{level}}：{{path}} {{count}} か月分"
+    },
+    "howHeading": "ポイントのもらい方",
+    "recentHeading": "最近のポイント",
+    "recentLine": "{{points}} · {{reason}}",
+    "showOnTop": "トップビルダーに自分を表示する",
+    "showOnTopHint": "貢献度の高いメンバーの公開リストに、名前、ポイント、レベルが表示されます。",
+    "takingPartHeading": "コミュニティへの参加",
+    "taking": {
+      "post": "投稿",
+      "helping": "他のメンバーの手助け",
+      "best_answer": "ベストアンサー",
+      "event_going": "参加表明",
+      "event_attended": "チェックイン"
+    },
+    "takingPartIntro_other": "コミュニティでの活動で {{count}} ポイント。非表示または削除された投稿や、変更された参加表明のポイントは取り消されます。",
+    "freeMonths_other": "これまでに、最大 {{max}} か月のうち {{count}} か月分の無料メンバーシップを獲得しました。",
+    "pathHeading": "リワードのプラン",
+    "pathIntro": "獲得した無料期間を使うメンバーシップを選んでください。いつでも変更できます。運営チームがすでに決定したリワードのプランは変わりません。",
+    "pathNone": "運営チームが無料期間を承認できるように、リワードのプランを選んでください。"
+  },
+  "Top": {
+    "title": "トップビルダー",
+    "intro": "フィードバックでコミュニティを形づくっているメンバーです。",
+    "yours": "自分のポイント",
+    "none": "ポイントはまだありません。不具合を報告するか機能を提案して、最初の1人になりましょう。",
+    "line_other": "{{count}} ポイント · {{level}}"
+  },
+  "Admin": {
+    "notYours": "これを見られるのはスーパー管理者だけです。",
+    "intro": "ポイントは、運営チームが確認したフィードバックと、コミュニティでの活動から付きます。調整するときは理由を入力してください。変更はすべて監査ログに残ります。",
+    "pendingHeading": "決定待ちのメンバーシップ期間",
+    "pendingNote": "承認は、決定を記録するだけです。期間は手動で適用してください。ここからお支払いの内容が変わることはありません。",
+    "noPending": "決定待ちはありません。",
+    "pendingLine_other": "{{name}} さんが {{level}} に到達：{{path}} {{count}} か月分",
+    "note": "メモ（任意）",
+    "approve": "承認",
+    "decline": "断る",
+    "boardHeading": "ランキング",
+    "noBoard": "ポイントはまだありません。",
+    "boardLine_other": "{{count}} ポイント · {{level}}",
+    "hidden": "トップビルダーに非表示",
+    "adjustFor": "{{name}} さんのポイントを調整",
+    "points": "ポイント（+/−）",
+    "reason": "理由（必須）",
+    "adjust": "調整",
+    "approveFor_other": "{{name}} さんの {{path}} {{count}} か月分を承認",
+    "declineFor_other": "{{name}} さんの {{path}} {{count}} か月分を見送る"
+  },
+  "paths": {
+    "emerging": "Emerging",
+    "talent": "Talent",
+    "creator": "Creator",
+    "talent_creator": "Talent + Creator",
+    "none": "まだ選んでいないプラン"
+  }
+}

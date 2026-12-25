@@ -1,0 +1,59 @@
+{
+  "NotFound": {
+    "title": "このシーンはカットされました",
+    "back": "フィードに戻る",
+    "body": "お探しのページが見つかりませんでした。"
+  },
+  "ComingSoon": {
+    "eyebrow": "フェーズ2で公開予定",
+    "badge": "未制作",
+    "body": "コミュニティ全体のレイアウトを今から試せるように、ナビゲーションの場所だけを用意したページです。"
+  },
+  "RouteError": {
+    "title": "このページで問題が発生しました",
+    "body": "あなたの操作が原因ではなく、何も失われていません。もう一度ページを開くか、ホームに戻ってください。",
+    "home": "ホームへ"
+  },
+  "ModuleGate": {
+    "loading": "{{label}}を読み込んでいます",
+    "off": "{{label}}はオフになっています",
+    "manage": "モジュールを管理",
+    "backHome": "ホームに戻る",
+    "offAdmin": "コミュニティのこの部分は、自分でオフにしています。内容は残っていて、オンにすると元に戻ります。",
+    "offMember": "コミュニティのこの部分は、今はお休み中です。また後でご覧ください。",
+    "adminsOnly": "{{label}}は、現在管理者だけが利用できます",
+    "checkBack": "また後でご覧ください。",
+    "lookAdminsOnly": "見て回ることはできます。{{label}}は、現在管理者だけが利用できます。",
+    "higherTier": "上位プラン",
+    "upgrade": "アップグレード",
+    "join": "Collective に参加",
+    "partOf": "{{label}}は {{tier}} に含まれています",
+    "unlocks": "{{tier}}（{{price}}）にすると、これと、それより下のプランの内容がすべて使えます。",
+    "higherUnlocks": "上位プランで使えるようになります。",
+    "lookNeedsTier": "見て回ることはできます。{{label}}に参加するには {{tier}} が必要です。",
+    "names": {
+      "members": "メンバー一覧",
+      "events": "イベント",
+      "projects": "プロジェクト",
+      "casting": "キャスト募集",
+      "jobs": "求人掲示板",
+      "screening": "試写室",
+      "rough_cuts": "Rough Cuts",
+      "talent": "俳優・スタッフ",
+      "resources": "リソースライブラリ",
+      "connections": "つながり",
+      "discovery": "発見",
+      "messages": "メッセージ",
+      "live": "ライブ配信",
+      "legal_policies": "法的ポリシー",
+      "report_bug": "不具合を報告",
+      "feature_suggestions": "機能を提案",
+      "beta_builder_scorecard": "パイロットビルダーのポイント",
+      "guided_tour": "ガイドツアー",
+      "link_hints": "リンクの説明",
+      "account_hibernation": "アカウントの休眠",
+      "member_actions": "メンバーへの対応",
+      "audition_tracker": "自分のオーディション"
+    }
+  }
+}

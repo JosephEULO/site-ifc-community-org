@@ -1,0 +1,57 @@
+{
+  "Kinds": {
+    "Project": "مشروع",
+    "Challenge": "تحدٍّ"
+  },
+  "Stages": {
+    "development": "تطوير",
+    "preproduction": "ما قبل الإنتاج",
+    "production": "الإنتاج",
+    "postproduction": "ما بعد الإنتاج",
+    "roughcut": "مونتاج أولي",
+    "picturelock": "إقفال الصورة (Picture lock)",
+    "distribution": "التوزيع",
+    "released": "صدر"
+  },
+  "ProjectCard": {
+    "closed": "مغلق",
+    "lookingFor": "مطلوب",
+    "deadline": "الموعد النهائي {{date}}",
+    "ledBy": "بقيادة <a>{{name}}</a>",
+    "labMembers": "أعضاء Lab",
+    "ownerLabel": "{{title}}"
+  },
+  "ProjectsPage": {
+    "eyebrow": "إنتاج",
+    "challenges": "التحديات",
+    "projects": "المشاريع",
+    "createChallenge": "إنشاء تحدٍّ",
+    "createProject": "إنشاء مشروع",
+    "introChallenges": "أفكار ومواعيد نهائية تطلق أفلامًا جديدة. شارك بفيلم من قاعة العرض.",
+    "introProjects": "أفلام قيد الحركة في أرجاء المجتمع. اطلب الانضمام إلى فريق، أو استجب لدعوة تجارب أداء.",
+    "noChallenges": "لا تحديات بعد.",
+    "noProjects": "لا مشاريع بعد."
+  },
+  "ProjectFormDialog": {
+    "editTitle": "تعديل {{title}}",
+    "createTitle": "إنشاء مشروع أو تحدٍّ",
+    "editDescription": "غيّر تفاصيله أو موعده النهائي أو حالته. يُدوَّن كل تغيير في سجل التدقيق.",
+    "createDescription": "يظهر في المشاريع والتحديات. يمكنك تغيير صورته لاحقًا.",
+    "type": "النوع",
+    "status": "الحالة",
+    "open": "مفتوح: يبحث عن أشخاص",
+    "title": "العنوان",
+    "stage": "المرحلة",
+    "stagePlaceholderChallenge": "يفتح يوم الجمعة",
+    "stagePlaceholderProject": "ما قبل الإنتاج",
+    "deadline": "الموعد النهائي (اختياري)",
+    "summary": "الملخص",
+    "lookingFor": "مطلوب (افصل بفواصل)",
+    "lookingForPlaceholder": "مخرجون، ممثلون، رؤساء إضاءة",
+    "space": "الغرفة (اختياري)",
+    "wholeCollective": "Collective بأكمله",
+    "save": "حفظ التغييرات",
+    "createChallenge": "إنشاء التحدي",
+    "createProject": "إنشاء المشروع"
+  }
+}

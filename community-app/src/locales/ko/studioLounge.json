@@ -1,0 +1,77 @@
+{
+  "Page": {
+    "more": {
+      "about": "소개",
+      "members": "멤버",
+      "events": "이벤트",
+      "invites": "초대",
+      "admin": "관리자",
+      "label": "더보기"
+    },
+    "intro": "Indie Film Collective의 중심이에요. 아이디어를 나누고, 피드백을 받고, 협업할 사람을 찾고, 대화를 이어 가세요.",
+    "title": "Lounge",
+    "chat": "Lounge 채팅",
+    "members_other": "멤버 {{n}}명",
+    "photoLabel": "Lounge 페이지 헤더",
+    "nothing": "아직 아무것도 없어요",
+    "nothingBody": "토론 탭에서 이 카테고리의 토론을 시작해 보세요.",
+    "unavailable": "이용할 수 없는 룸이에요",
+    "browse": "룸 살펴보기",
+    "unavailableBody": "비공개이거나 없는 룸일 수 있어요. 비공개 룸은 해당 룸의 멤버에게만 보여요.",
+    "tabs": {
+      "activity": "활동",
+      "discussions": "토론",
+      "questions": "질문"
+    },
+    "membersOnly": "멤버 전용",
+    "joinSpace": "게시물을 읽고 공유하려면 이 룸에 참여하세요.",
+    "joinCollective": "멤버들이 여기에서 나누는 이야기를 보려면 Collective에 무료로 가입하세요.",
+    "sections": "Lounge 섹션",
+    "moreSections": "Lounge 섹션 더보기",
+    "paused": "활동이 일시 중지됐어요",
+    "pausedBody": "지금은 이 룸에 게시할 수 없어요. 삭제된 것은 없어요.",
+    "quiet": "아직은 조용하네요",
+    "quietBody": "첫 번째로 대화를 시작해 보세요.",
+    "noQuestions": "아직 질문이 없어요",
+    "noQuestionsBody": "글쓰기 창에서 “질문”을 선택하고 물어보세요."
+  },
+  "Composer": {
+    "prompt": "Collective와 대화를 시작해 보세요…",
+    "media": "사진 또는 영상 추가",
+    "post": "게시"
+  },
+  "Side": {
+    "online": "지금 온라인({{n}})",
+    "onlineList": "지금 온라인인 멤버",
+    "isOnline": "{{name}} 님, 온라인",
+    "andMore": "외 {{count}}명",
+    "highlights": "커뮤니티 하이라이트",
+    "project": "프로젝트: {{title}}",
+    "seeking": "찾는 역할: {{roles}}",
+    "lab": "Indie Film Lab: {{title}}",
+    "upcoming": "다가오는 활동",
+    "upcomingList": "다가오는 이벤트",
+    "labTitle": "INDIE FILM LAB",
+    "labTag": "배우고, 만들고, 협업하세요.",
+    "enterLab": "Lab 들어가기",
+    "labPhoto": "Lounge의 Indie Film Lab 카드",
+    "aside": "Collective 소식"
+  },
+  "More": {
+    "aboutTitle": "Lounge 소개",
+    "whoCanJoin": "참여할 수 있는 사람",
+    "moderators": "모더레이터",
+    "rules": "룸 규칙",
+    "rule1": "솔직하고 구체적이며 친절한 피드백을 주세요.",
+    "rule2": "허락받은 촬영본, 초상, 연락처만 공유하세요.",
+    "rule3": "함께 작업한 사람을 크레딧에 올리세요.",
+    "private": "멤버 목록은 비공개예요",
+    "privateBody": "이 룸의 멤버만 다른 멤버를 볼 수 있어요.",
+    "showingRole": "이 룸의 모든 <strong>{{role}}</strong> 표시 중({{count}})",
+    "showEveryone": "모두 표시",
+    "noMembers": "아직 표시할 멤버가 없어요.",
+    "noEvents": "예정된 이벤트가 없어요",
+    "noEventsBody": "Lounge의 이벤트가 여기에 표시돼요.",
+    "owner": "{{name}}"
+  }
+}

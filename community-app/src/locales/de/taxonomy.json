@@ -1,0 +1,353 @@
+{
+  "roles": {
+    "actor": "Schauspieler:in",
+    "voice-actor": "Synchronsprecher:in",
+    "stunt-performer": "Stuntperformer:in",
+    "dancer": "Tänzer:in",
+    "movement-artist": "Bewegungskünstler:in",
+    "host": "Moderator:in (vor der Kamera)",
+    "background": "Komparse/Komparsin",
+    "screenwriter": "Drehbuchautor:in",
+    "writer": "Autor:in",
+    "composer": "Komponist:in",
+    "musician": "Musiker:in",
+    "photographer": "Fotograf:in",
+    "illustrator": "Illustrator:in oder Storyboard-Artist",
+    "animator": "Animator:in",
+    "production-designer": "Szenenbildner:in",
+    "art-director": "Art Director",
+    "set-decorator": "Set-Decorator / Ausstatter:in",
+    "props": "Requisite",
+    "costume-designer": "Kostümbildner:in",
+    "wardrobe": "Garderobe",
+    "makeup-artist": "Maske (Haare & Make-up)",
+    "sfx-makeup": "SFX-Maske",
+    "director": "Regisseur:in",
+    "assistant-director": "Regieassistenz",
+    "casting-director": "Casting Director",
+    "script-supervisor": "Script/Continuity",
+    "producer": "Produzent:in",
+    "executive-producer": "Executive Producer",
+    "line-producer": "Herstellungsleitung",
+    "location-manager": "Location Manager:in",
+    "production-manager": "Produktionsleitung",
+    "production-coordinator": "Produktionskoordination",
+    "production-assistant": "Set-Aufnahmeleitung / Produktionsassistenz",
+    "showrunner": "Creator / Showrunner",
+    "development": "Entwicklung",
+    "story-editor": "Dramaturg:in",
+    "cinematographer": "Bildgestalter:in",
+    "dop": "DoP",
+    "camera-operator": "Kameraoperator:in",
+    "first-ac": "1. Kameraassistenz",
+    "second-ac": "2. Kameraassistenz",
+    "dit": "DIT",
+    "drone-operator": "Drohnenpilot:in",
+    "steadicam-operator": "Steadicam-Operator:in",
+    "bts-photographer": "Setfotograf:in",
+    "gaffer": "Oberbeleuchter:in",
+    "best-boy": "Best Boy",
+    "key-grip": "Key Grip / Bühnenmeister:in",
+    "grip": "Grip / Bühne",
+    "production-sound-mixer": "Tonmeister:in (Set)",
+    "boom-operator": "Tonangler:in",
+    "sound": "Sounddesigner:in",
+    "re-recording-mixer": "Mischtonmeister:in",
+    "editor": "Editor:in / Cutter:in",
+    "assistant-editor": "Schnittassistenz",
+    "colorist": "Colorist:in",
+    "vfx-artist": "VFX-Artist",
+    "motion-graphics": "Motion Graphics",
+    "film-fan": "Filmfan",
+    "festival-goer": "Festivalgast",
+    "critic": "Filmkritiker:in oder Rezensent:in",
+    "podcaster": "Podcaster:in",
+    "film-club-host": "Filmclub-Leitung",
+    "sponsor": "Sponsor",
+    "brand-partner": "Markenpartner",
+    "investor": "Investor:in",
+    "donor": "Spender:in oder Mäzen:in",
+    "venue-owner": "Location-Inhaber:in",
+    "volunteer": "Ehrenamtliche:r",
+    "agent-manager": "Agent:in oder Manager:in",
+    "distributor": "Verleih",
+    "festival-programmer": "Festivalkurator:in",
+    "publicist": "PR / Pressebetreuung",
+    "sales-agent": "Sales Agent / Weltvertrieb",
+    "student": "Student:in",
+    "film-teacher": "Filmlehrer:in oder Dozent:in",
+    "mentor": "Mentor:in",
+    "aspiring-filmmaker": "Filmnachwuchs"
+  },
+  "showAs": {
+    "actor": {
+      "actress": "Schauspielerin"
+    }
+  },
+  "categories": {
+    "actor": {
+      "label": "Schauspieler:in",
+      "description": "Alle, die vor der Kamera, auf der Bühne oder am Mikrofon stehen."
+    },
+    "artist": {
+      "label": "Kunst",
+      "description": "Drehbuch, Musik, Design und bildende Kunst."
+    },
+    "filmmaker": {
+      "label": "Filmschaffende",
+      "description": "Regie, Produktion und Produktionscrew."
+    },
+    "film-lover": {
+      "label": "Filmbegeisterte",
+      "description": "Fans, Festivalgäste, Kritik, Podcasts und Filmclub-Leitungen."
+    },
+    "sponsor": {
+      "label": "Sponsor",
+      "description": "Sponsoren, Markenpartner und Investierende, die den unabhängigen Film fördern."
+    },
+    "supporter": {
+      "label": "Unterstützung",
+      "description": "Spenden, Mäzenatentum, Locations und Ehrenamt."
+    },
+    "industry": {
+      "label": "Branche",
+      "description": "Agenturen, Management, Casting, Verleih, Festivals, PR und Vertrieb."
+    },
+    "learning": {
+      "label": "Lernen",
+      "description": "Studierende, Lehrende, Mentoring und Filmnachwuchs."
+    }
+  },
+  "departments": {
+    "directing": "Regie",
+    "producing": "Produktion",
+    "writing": "Drehbuch",
+    "camera": "Kamera",
+    "lighting-grip": "Licht & Bühne",
+    "sound": "Ton",
+    "post": "Postproduktion",
+    "art": "Szenenbild",
+    "hair-makeup": "Maske (Haare & Make-up)",
+    "wardrobe": "Kostüm"
+  },
+  "sections": {
+    "headshots": {
+      "label": "Headshots",
+      "description": "Aktuelle Headshots mit Fotocredit.",
+      "fields": {
+        "media": "Bild",
+        "caption": "Fotocredit oder Bildunterschrift"
+      }
+    },
+    "acting-reel": {
+      "label": "Schauspiel-Showreel",
+      "description": "Reels von YouTube oder Vimeo, nebeneinander gezeigt.",
+      "fields": {
+        "video": "Videolink",
+        "title": "Titel",
+        "length": "Länge"
+      }
+    },
+    "acting-credits": {
+      "label": "Schauspiel-Credits",
+      "description": "Produktion, Rolle, Regie und Jahr.",
+      "fields": {
+        "title": "Titel",
+        "role": "Figur oder Rolle",
+        "year": "Jahr",
+        "note": "Regie, Festival oder Link"
+      },
+      "placeholders": {
+        "title": "Projekttitel"
+      }
+    },
+    "special-skills": {
+      "label": "Besondere Fähigkeiten",
+      "description": "Dialekte und Akzente, Sprachen, Bühnenkampf, Instrumente.",
+      "fields": {
+        "item": "Fähigkeit"
+      }
+    },
+    "filmography": {
+      "label": "Filmografie",
+      "description": "Titel, Jahre, Rollen und Festivals.",
+      "fields": {
+        "title": "Titel",
+        "role": "Rolle beim Film",
+        "year": "Jahr",
+        "note": "Regie, Festival oder Link"
+      },
+      "placeholders": {
+        "title": "Projekttitel"
+      }
+    },
+    "production-credits": {
+      "label": "Produktions-Credits",
+      "description": "Titel, Department, Position und Jahr.",
+      "fields": {
+        "title": "Titel",
+        "role": "Position",
+        "year": "Jahr",
+        "note": "Regie, Festival oder Link"
+      },
+      "placeholders": {
+        "title": "Projekttitel"
+      }
+    },
+    "demo-reel": {
+      "label": "Showreel",
+      "description": "Reels aus deinem Fach von YouTube oder Vimeo, nebeneinander gezeigt.",
+      "fields": {
+        "video": "Videolink",
+        "title": "Titel",
+        "length": "Länge"
+      }
+    },
+    "writing-samples": {
+      "label": "Textproben",
+      "description": "Titel, Logline, Format und Seitenzahl.",
+      "fields": {
+        "title": "Titel",
+        "format": "Format",
+        "detail": "Logline",
+        "meta": "Seiten"
+      },
+      "placeholders": {
+        "meta": "12 Seiten"
+      }
+    },
+    "audio-samples": {
+      "label": "Hörproben",
+      "description": "Tracks, Stimmproben oder Mischungen.",
+      "fields": {
+        "title": "Titel",
+        "format": "Art",
+        "detail": "Notizen",
+        "meta": "Länge"
+      }
+    },
+    "gallery": {
+      "label": "Galerie",
+      "description": "Bilder mit Bildunterschriften.",
+      "fields": {
+        "media": "Bild",
+        "caption": "Bildunterschrift"
+      }
+    },
+    "equipment": {
+      "label": "Equipment",
+      "description": "Technik, die dir gehört oder die du ans Set mitbringst.",
+      "fields": {
+        "item": "Gegenstand"
+      }
+    }
+  },
+  "options": {
+    "feature": "Spielfilm",
+    "short": "Kurzfilm",
+    "pilot": "Pilot",
+    "play": "Theaterstück",
+    "other": "Sonstiges",
+    "score": "Filmmusik",
+    "song": "Song",
+    "voiceSample": "Stimmprobe",
+    "mix": "Mischung",
+    "soundDesign": "Sounddesign"
+  },
+  "groups": {
+    "actors": {
+      "label": "Schauspiel",
+      "tagline": "Talente finden",
+      "description": "Talente für Leinwand, Bühne und Mikrofon, von Hauptrollen bis Komparserie, Sprechrollen und Stunts.",
+      "parts": {
+        "actors": {
+          "label": "Schauspiel"
+        },
+        "voice": {
+          "label": "Stimme"
+        },
+        "stunts": {
+          "label": "Stunts"
+        },
+        "background": {
+          "label": "Komparserie"
+        },
+        "movement": {
+          "label": "Tanz & Bewegung"
+        },
+        "hosts": {
+          "label": "Moderation"
+        }
+      }
+    },
+    "above-the-line": {
+      "label": "Above-the-Line",
+      "tagline": "Regie, Produktion, Drehbuch",
+      "description": "Die zentralen kreativen und leitenden Rollen, die einen Film von der Entwicklung bis auf die Leinwand führen.",
+      "parts": {
+        "directors": {
+          "label": "Regie"
+        },
+        "producers": {
+          "label": "Produktion"
+        },
+        "writers": {
+          "label": "Drehbuch"
+        },
+        "creators": {
+          "label": "Creators",
+          "note": "Showrunner"
+        },
+        "executive-producers": {
+          "label": "Executive Producer"
+        },
+        "development": {
+          "label": "Entwicklung",
+          "note": "Drehbuch, Stoff, Packaging"
+        }
+      }
+    },
+    "below-the-line": {
+      "label": "Below-the-Line",
+      "tagline": "Crew & Departments",
+      "description": "Die Crew und die Departments, die Bild und Ton schaffen, am Set und in der Postproduktion.",
+      "parts": {
+        "camera": {
+          "label": "Kamera"
+        },
+        "lighting-grip": {
+          "label": "Licht & Bühne"
+        },
+        "sound": {
+          "label": "Ton"
+        },
+        "art": {
+          "label": "Szenenbild"
+        },
+        "hair-makeup": {
+          "label": "Maske (Haare & Make-up)"
+        },
+        "wardrobe": {
+          "label": "Kostüm"
+        },
+        "post": {
+          "label": "Postproduktion"
+        },
+        "production": {
+          "label": "Produktion",
+          "note": "Regieassistenz, Koordination, Produktionsassistenz"
+        }
+      }
+    }
+  },
+  "errors": {
+    "choosePrimary": "Wähle eine Hauptrolle.",
+    "atMost": "Wähle höchstens {{max}} Rollen.",
+    "inOrder": "Rollen müssen der Reihe nach ausgefüllt werden: erst die Hauptrolle, dann die zweite, dann die dritte.",
+    "once": "Jede Rolle kann nur einmal gewählt werden.",
+    "cantShowAs": "{{role}} kann nicht als „{{label}}“ angezeigt werden.",
+    "unknown": "Unbekannte Rolle: {{id}}",
+    "retired": "{{role}} wird nicht mehr neu angeboten.",
+    "notOffered": "{{role}} steht gerade nicht neu zur Auswahl."
+  }
+}

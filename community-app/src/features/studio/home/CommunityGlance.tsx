@@ -35,7 +35,7 @@ export function CommunityGlance() {
       <h2 id="home-glance" className="flex items-center gap-2.5 font-display text-[1.45rem] leading-tight">
         <BarsIcon className="size-5 text-tungsten" /> {t('Glance.title')}
       </h2>
-      <ul className="mt-4 grid grid-cols-3 divide-x divide-line rtl:divide-x-reverse text-center">
+      <ul className="mt-4 grid grid-cols-3 divide-x divide-line text-center">
         {stats.map((s) => {
           const inner = (
             <>

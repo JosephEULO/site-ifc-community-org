@@ -1,0 +1,110 @@
+{
+  "Parts": {
+    "members_other": "メンバー {{n}} 人",
+    "private": "非公開",
+    "failed": "うまくいきませんでした。",
+    "unfeature": "注目から外す",
+    "feature": "注目に設定",
+    "seeChallenges": "チャレンジを見る",
+    "topicsOf": "{{name}} のトピック",
+    "featured": "注目のルーム",
+    "earlier": "前の注目のルーム",
+    "more": "注目のルームをもっと見る",
+    "joinToCreate": "メンバーになってルームを作成",
+    "create": "ルームを作成",
+    "request": "ルームをリクエスト"
+  },
+  "Request": {
+    "description": "何のためのルームかを運営チームに伝えてください。承認されるとルームが作られ、あなたがモデレーターになります。",
+    "name": "名前",
+    "tagline": "キャッチコピー",
+    "taglinePlaceholder": "何のためのルームかを一文で",
+    "purpose": "ルームの目的",
+    "who": "参加できる人",
+    "topics": "トピック（{{limit}} 個まで、カンマ区切り）",
+    "topicsPlaceholder": "ホラー、特殊効果",
+    "why": "Collective に必要な理由（任意）",
+    "cancel": "キャンセル",
+    "send": "リクエストを送信"
+  },
+  "Mine": {
+    "leaveConfirm": "{{name}} を退出しますか？",
+    "title": "自分のルーム",
+    "viewAll": "すべて見る",
+    "empty": "ルームに参加すると、ここに表示されます。",
+    "newPosts": "新しい投稿",
+    "more": "{{name}} のその他の操作",
+    "open": "開く",
+    "leave": "退出"
+  },
+  "Events": {
+    "title": "ルームの今後のイベント"
+  },
+  "About": {
+    "title": "ルームについて",
+    "body": "ルームは、テーマごとに集まる Collective の中のコミュニティです。今あるルームに参加したり、新しいルームをリクエストしたりして、気の合う仲間とつながり、作品を共有し、フィードバックをもらい、一緒にプロジェクトを進めましょう。"
+  },
+  "Invites": {
+    "none": "返事待ちの招待はありません。ルームのモデレーターから招待されると、ここに表示されます。",
+    "title": "届いた招待",
+    "by": "{{name}} さんから招待が届いています",
+    "youWere": "招待が届いています",
+    "accept": "承認",
+    "decline": "断る"
+  },
+  "Requests": {
+    "status": {
+      "pending": "運営チームの確認待ち",
+      "approved": "承認済み",
+      "declined": "承認されませんでした"
+    },
+    "none": "まだルームをリクエストしていません。",
+    "title": "自分のリクエスト",
+    "teamSaid": "運営チームのコメント：「{{note}}」",
+    "open": "自分のルームを開く"
+  },
+  "Page": {
+    "tabs": {
+      "all": "すべてのルーム",
+      "mine": "自分のルーム",
+      "explore": "探す",
+      "invites": "届いた招待",
+      "requests": "自分のリクエスト"
+    },
+    "types": {
+      "all": "すべての種類",
+      "public": "オープン",
+      "members": "メンバーのみ",
+      "private": "非公開",
+      "green_rooms": "グリーンルーム"
+    },
+    "photoLabel": "ルームのヘッダー",
+    "title": "ルーム",
+    "intro": "興味に合わせて集まり、つながり、協力し、学び、一緒に作るためのコミュニティ。",
+    "views": "ルームの表示",
+    "waiting": " 件待ち",
+    "search": "ルームを検索",
+    "searchPlaceholder": "ルームを検索…",
+    "type": "種類",
+    "topic": "トピック",
+    "allTopics": "すべてのトピック",
+    "layout": "レイアウト",
+    "grid": "グリッド",
+    "list": "リスト",
+    "mine": "自分のルーム",
+    "explore": "見てみたいルーム",
+    "all": "すべてのルーム",
+    "sortBy": "並べ替え",
+    "active": "活動が多い順",
+    "members": "メンバーが多い順",
+    "newest": "新しい順",
+    "name": "名前順（A〜Z）",
+    "noneMine": "まだルームに参加していません",
+    "noMatch": "条件に合うルームはまだありません",
+    "noneMineBody": "ルームを見て回り、自分の活動に合うものに参加しましょう。",
+    "noMatchBody": "別の検索語、種類、トピックをお試しください。",
+    "showing_other": "ルーム {{count}} 件中 {{shown}} 件を表示",
+    "loadMore": "さらに読み込む",
+    "aside": "参加中のルーム"
+  }
+}

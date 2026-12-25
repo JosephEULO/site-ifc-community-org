@@ -12,7 +12,7 @@ import { RichTextField } from '@/features/richtext';
 let tempSeq = 0;
 const newEntry = (): PortfolioEntry => ({ id: `pe-draft-${Date.now().toString(36)}-${++tempSeq}`, values: {} });
 
-const inputClass = 'w-full border border-line bg-[var(--color-input)] px-3 py-2.5 text-sm placeholder:text-muted focus:border-tungsten focus:outline-none';
+const inputClass = 'w-full border border-line bg-[var(--color-input)] px-3 py-2.5 text-sm placeholder:text-muted focus:border-tungsten focus:outline-none not-[select]:[unicode-bidi:plaintext]';
 
 function FieldInput({ sectionId, field, value, onChange, entryLabel }: { sectionId: string; field: FieldDef; value: string; onChange: (v: string) => void; entryLabel: string }) {
   const { t } = useT('profiles');

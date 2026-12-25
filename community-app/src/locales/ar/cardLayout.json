@@ -1,0 +1,29 @@
+{
+  "CardArranger": {
+    "saveFailed": "تعذّر حفظ التخطيط.",
+    "card": "بطاقة",
+    "placeIn": "{{n}} من {{total}} في {{column}}",
+    "place": "{{n}} من {{total}}",
+    "pickedUp": "تم التقاط {{card}}. مفاتيح الأسهم للنقل، والمسافة للإفلات، وEscape للإلغاء.",
+    "isNow": "موضع {{card}} الآن: {{place}}.",
+    "dropped": "تم إفلات {{card}}، {{place}}. تم الحفظ.",
+    "cancelled": "أُلغي نقل {{card}}.",
+    "arrange": "ترتيب البطاقات",
+    "help": "يمكنك سحب البطاقات من مقبضها أو استخدام «نقل». يُحفظ التخطيط في حسابك.",
+    "reset": "إعادة ضبط التخطيط",
+    "instructions": "لنقل هذه البطاقة، اضغط على المسافة، ثم مفاتيح الأسهم، ثم المسافة مجددًا لإفلاتها."
+  },
+  "Column": {
+    "cards": "بطاقات {{column}}",
+    "dropHere": "إفلات بطاقة هنا"
+  },
+  "SortableCard": {
+    "handle": "نقل {{card}}، {{place}}",
+    "moveUpLabel": "نقل {{card}} إلى أعلى",
+    "moveDownLabel": "نقل {{card}} إلى أسفل",
+    "moveToLabel": "نقل {{card}} إلى {{column}}",
+    "up": "أعلى",
+    "down": "أسفل",
+    "moveTo": "إلى {{column}}"
+  }
+}

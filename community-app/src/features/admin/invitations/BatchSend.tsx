@@ -3,7 +3,7 @@ import { useId, useState } from 'react';
 import { useViewer } from '@/core/auth/useViewer';
 import { batchSendOnboardingEmail, displayNumber, previewPath, SENDABLE_EMAILS, SEQUENCES, type EmailBatchStep, type OnboardingSignup, type SeriesEmail } from '@/core/onboardingSignups';
 import { useT } from '@/core/i18n';
-import { Button } from '@/design-system';
+import { Button, TextArrow } from '@/design-system';
 import { Errors, inputClass } from '../AdminDialog';
 import { ConfirmDialog } from './ConfirmDialog';
 
@@ -96,7 +96,7 @@ export function BatchSend({ list, picked }: { list: OnboardingSignup[]; picked: 
           {targets[0] && (
             <p className="mt-3 text-sm">
               <a href={previewPath(targets[0].id, email)} target="_blank" rel="noopener noreferrer" className="text-tungsten underline underline-offset-2 hover:no-underline">
-                {t('InvitationCard.batch.preview', { name: targets[0].firstName })} <span aria-hidden>↗</span>
+                {t('InvitationCard.batch.preview', { name: targets[0].firstName })} <span aria-hidden><TextArrow to="out" /></span>
               </a>
             </p>
           )}

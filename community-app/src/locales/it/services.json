@@ -1,0 +1,7 @@
+{
+  "HumanCheck": {
+    "label": "Controllo “Sono umano”",
+    "failed": "Non è stato possibile completare il controllo. Verrà ripetuto; se continua a non riuscire, ricarica la pagina.",
+    "notLoaded": "Il controllo non si è caricato."
+  }
+}

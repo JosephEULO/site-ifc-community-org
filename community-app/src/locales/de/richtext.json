@@ -1,0 +1,74 @@
+{
+  "newTab": "(öffnet sich in einem neuen Tab)",
+  "Mention": {
+    "everyoneNotified": "Alle Mitglieder wurden benachrichtigt"
+  },
+  "Embed": {
+    "videoFile": "Videodatei",
+    "audioFile": "Audiodatei",
+    "siteVideo": "{{site}}-Video",
+    "siteAudio": "{{site}}-Audio"
+  },
+  "MediaEmbed": {
+    "openOn": "Auf {{site}} öffnen",
+    "watchOn": "Auf {{site}} ansehen",
+    "openItsSite": "Auf der Originalseite öffnen",
+    "watchItsSite": "Auf der Originalseite ansehen",
+    "download": "Video herunterladen",
+    "listenOn": "Auf {{site}} anhören",
+    "playOn": "Auf {{site}} abspielen",
+    "videoPlayer": "{{site}}-Videoplayer",
+    "audioPlayer": "{{site}}-Audioplayer"
+  },
+  "EmbedNodeView": {
+    "unsupported": "Nicht unterstützter Link",
+    "hidePreview": "Vorschau ausblenden",
+    "preview": "Vorschau",
+    "player": "(Player)"
+  },
+  "Case": {
+    "changedTo": "Geändert zu: {{mode}}",
+    "upper": "GROSSBUCHSTABEN",
+    "lower": "kleinbuchstaben",
+    "title": "Wortanfänge Groß",
+    "selectFirst": "Markiere Text, um die Groß- und Kleinschreibung zu ändern"
+  },
+  "RichTextEditor": {
+    "noPaste": "Dateien können hier nicht eingefügt werden. Nutze für Bilder den Button zum Anhängen und teile Video und Audio als Link.",
+    "noDrop": "Dateien können hier nicht abgelegt werden. Nutze für Bilder den Button zum Anhängen und teile Video und Audio als Link.",
+    "found_one": "{{count}} Person gefunden. Mit den Pfeiltasten nach oben und unten auswählen, mit der Eingabetaste markieren.",
+    "found_other": "{{count}} Personen gefunden. Mit den Pfeiltasten nach oben und unten auswählen, mit der Eingabetaste markieren.",
+    "noMatch": "Niemand zum Markieren gefunden.",
+    "hintEmbeds": "Tippe @, um jemanden zu markieren. Füg einen Video- oder Audiolink in einer eigenen Zeile ein, um einen Player hinzuzufügen.",
+    "hint": "Tippe @, um jemanden zu markieren.",
+    "charsLeft_one": "Noch {{n}} Zeichen",
+    "charsLeft_other": "Noch {{n}} Zeichen"
+  },
+  "Toolbar": {
+    "label": "Formatierung",
+    "bold": "Fett",
+    "italic": "Kursiv",
+    "heading": "Überschrift",
+    "subheading": "Zwischenüberschrift",
+    "changeCase": "Groß- und Kleinschreibung ändern (GROSSBUCHSTABEN, kleinbuchstaben, Wortanfänge Groß)",
+    "bullets": "Aufzählung",
+    "numbers": "Nummerierte Liste",
+    "quote": "Zitat",
+    "editLink": "Link bearbeiten",
+    "addLink": "Link hinzufügen",
+    "addEmbed": "Video- oder Audiolink hinzufügen"
+  },
+  "UrlPanel": {
+    "cantPlay": "Diesen Link können wir nicht abspielen. Verwende {{sites}}.",
+    "badLink": "Verwende eine Webadresse, die mit https:// beginnt, oder einen E-Mail-Link.",
+    "linkAddress": "Linkadresse",
+    "embedLink": "Video- oder Audiolink",
+    "addPlayer": "Player hinzufügen",
+    "removeLink": "Link entfernen",
+    "worksWith": "Funktioniert mit {{sites}}."
+  },
+  "MentionList": {
+    "label": "Personen zum Markieren",
+    "everyoneHint": "Benachrichtigt alle Mitglieder, die das sehen können"
+  }
+}

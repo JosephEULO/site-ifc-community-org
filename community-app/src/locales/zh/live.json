@@ -1,0 +1,250 @@
+{
+  "LivePage": {
+    "membersOnly": "直播仅对成员开放",
+    "join": "加入 Collective",
+    "signIn": "登录后即可观看你所在房间的直播。",
+    "unavailable": "这场直播无法观看",
+    "browseSpaces": "浏览房间",
+    "unavailableHelp": "它可能在你看不到的房间里，也可能不存在。",
+    "liveNow": "正在直播",
+    "ended": "已结束",
+    "demo": "预览版：示例直播",
+    "aHost": "主持人",
+    "end": "结束直播",
+    "endedNotice": "这场直播已结束。",
+    "savedWithReplay": "它已保存到<a>资源库</a>的“直播回放”中，包括回放、聊天和提问。",
+    "saved": "它已保存到<a>资源库</a>的“直播回放”中，包括聊天和提问。",
+    "keptHere": "聊天和提问会保留在这里。"
+  },
+  "Stage": {
+    "tierTitle": "直播包含在 Collective+ Emerging 及以上方案中",
+    "tierHelp": "升级会员，即可观看直播、聊天和提问。",
+    "seeMemberships": "查看会员方案",
+    "noReplay": "没有回放：这场直播没有录制。聊天和提问会保留在这里。",
+    "replay": "回放",
+    "twitchTitle": "回放在 Twitch 上",
+    "twitchHelp": "Twitch 会在主持人的频道中保留过往直播。这场直播的聊天和提问会保留在这里。",
+    "watchOnTwitch": "在 Twitch 上观看",
+    "newTab": "（在新标签页中打开）",
+    "onSite": "这场直播在 {{site}} 上进行",
+    "dontShare": "只有能看到这个房间的人才能获得此链接。请不要分享到 Collective 以外。",
+    "joinLive": "加入直播",
+    "joinLiveSr": "在 {{site}} 上（在新标签页中打开）",
+    "meetingEnded": "会议已结束。",
+    "anotherSite": "其他网站",
+    "zoomReason": "Zoom 会议目前会在 Zoom 中打开。Zoom 的页面内会议播放器需要使用较旧版本的工具包，与本网站所用的版本不同。",
+    "otherReason": "它会在新标签页中打开 {{site}}。本网站只在页面内播放已知来源的链接：嵌入来自未知网站的页面，对方可能冒充 Collective 或索取你的信息。",
+    "noFrameReason": "{{site}} 不允许在其他网站中显示其会议，因此会在新标签页中打开。"
+  },
+  "LinkVideo": {
+    "cantPlay": "无法在这里播放这个直播流。",
+    "label": "直播：{{title}}"
+  },
+  "ZoomMeetingInPage": {
+    "cantShow": "无法在这里显示这个会议。",
+    "watchHere": "在这里观看"
+  },
+  "Conversation": {
+    "label": "聊天和提问",
+    "tabs": {
+      "Chat": "聊天",
+      "Questions": "提问"
+    },
+    "chatMessages": "聊天消息",
+    "noMessages": "还没有消息。打个招呼吧。",
+    "noQuestions": "还没有人提问。",
+    "ended": "这场直播已结束。聊天和提问会按原样保留。"
+  },
+  "MessageItem": {
+    "deleted": "已删除的成员",
+    "answered": "已回答",
+    "hidden": "已隐藏",
+    "markUnanswered": "标为未回答",
+    "markAnswered": "标为已回答",
+    "restore": "恢复",
+    "hide": "隐藏",
+    "from": "{{name}} 的消息",
+    "aMember": "一位成员",
+    "aMemberCap": "一位成员"
+  },
+  "Composer": {
+    "chatLabel": "在聊天中发消息",
+    "questionLabel": "提问",
+    "chatPlaceholder": "说点什么…",
+    "questionPlaceholder": "向主持人提问…",
+    "ask": "提问"
+  },
+  "EndDialog": {
+    "title": "结束这场直播？",
+    "description": "聊天将关闭。回放链接会存入这个房间的资源库，成员之后可以在那里找到。",
+    "doneReplay": "已结束。回放已存入房间的资源库。",
+    "doneNoReplay": "已结束。没有可保存的回放链接。",
+    "cameraFirst": "请先关闭你的摄像头，以便上传录像。之后，回放会存入这个房间的资源库。",
+    "replayLink": "回放链接（可选）",
+    "keepsRecording": "留空则保存同一个链接：平台会在那里保留录像。",
+    "pasteRecording": "如果有录像，请粘贴它的链接。",
+    "keepGoing": "继续直播"
+  },
+  "LiveNowBar": {
+    "label": "正在直播",
+    "watch": "观看"
+  },
+  "MoreLive": {
+    "more_other": "还有 {{count}} 场直播",
+    "label": "更多正在进行的直播"
+  },
+  "sessionWhen": {
+    "since": "{{time}} 开始直播",
+    "ended": "{{time}} 结束"
+  },
+  "CameraStage": {
+    "replayAlt": "直播回放",
+    "notLoaded": "预览版中不会加载这个播放器。",
+    "notReady": "播放器尚未就绪。",
+    "cantPlayPass": "这个通行证不能播放直播流。",
+    "cantBroadcastPass": "这个通行证不能用来直播。",
+    "cantPlayNow": "目前无法播放直播流。",
+    "stream": "摄像头画面",
+    "connecting": "正在连接…",
+    "host": "主持人",
+    "allowCamera": "请允许使用摄像头和麦克风，以便开始直播。",
+    "cameraFailed": "摄像头无法启动。",
+    "stopped": "直播已停止。结束这场直播即可关闭聊天。",
+    "stoppedUploaded": "直播已停止，回放已上传。结束这场直播即可将回放保存到房间的资源库。",
+    "stoppedNoUpload": "直播已停止，但回放没有上传成功。",
+    "stoppedError": "直播已停止。{{error}}",
+    "yourCamera": "你的摄像头",
+    "ready": "准备好就可以开始。能看到这个房间的人，都会看到你的摄像头画面并听到你的声音。",
+    "starting": "正在启动…",
+    "start": "打开摄像头",
+    "saving": "正在保存回放…",
+    "stop": "关闭摄像头",
+    "recorded": "你的摄像头画面会被录制，用于回放。",
+    "replayLabel": "回放：{{title}}",
+    "noReplay": "这场直播已结束，没有回放。"
+  },
+  "RealtimeStage": {
+    "title": {
+      "stream": "摄像头画面",
+      "full": "直播人数已满"
+    },
+    "state": {
+      "connecting": "正在连接…",
+      "waiting": "主持人的摄像头还没有打开。画面会自动开始。",
+      "full": "目前人数已满。有空位时你会自动进入，在此期间你仍可以聊天。",
+      "capped": "本月的直播视频用量已用完，所以目前新观众无法观看。你仍可以聊天。",
+      "ended": "你目前无法观看这场直播。",
+      "failed": "目前无法播放直播流。正在重试…"
+    },
+    "unmute": "点按打开声音",
+    "reconnecting": "正在重新连接…",
+    "notRecorded": "这场直播不会录制，因此没有回放。",
+    "watching_other": "{{n}} 人正在观看，最多可容纳 {{limit}} 人。",
+    "hostReconnecting": "你的连接已断开。正在重新连接…",
+    "nearLimit": "本月的直播视频用量所剩不多：已使用 {{used}} / {{cap}} GB。",
+    "atCap": "本月的直播视频用量已用完。正在观看的人可以继续，但新观众无法加入。"
+  },
+  "GoLiveDialog": {
+    "cantHostOther": "你不能在这里用其他链接直播。",
+    "cantHostCamera": "你不能在这里用摄像头直播。",
+    "offOther": "尚未接通：其他链接已关闭。",
+    "offCamera": "摄像头直播尚未设置好。请改选“直播或会议链接”。",
+    "anyLink": "任意 https 直播或会议链接。",
+    "minutesUsed": "本月的摄像头直播分钟数已用完。",
+    "videoUsed": "本月的直播视频用量已用完。",
+    "minutesLeft_other": "本月还剩 {{minutes}} 分钟摄像头直播时长。",
+    "joinButton": "{{site}}：成员会看到“加入直播”按钮。",
+    "playsHere": "{{site}}：在这里播放，无需离开社区。",
+    "fullLink": "请使用完整的 https 链接，例如 https://example.com/live。",
+    "hls": "直播流（HLS）：在这里播放，无需离开社区。",
+    "videoFile": "视频文件：在这里播放，无需离开社区。",
+    "unknownSite": "成员会看到“加入直播”按钮，点按后在新标签页中打开。社区不认识的网站不会显示在页面内，这样它们就无法冒充 Collective。",
+    "paste": "粘贴 YouTube、Facebook、Twitch、Vimeo 或 StreamYard 的链接（显示播放器），或 Zoom、Riverside 或 Google Meet 的链接（显示“加入直播”按钮）。",
+    "title": "在 {{space}} 开始直播",
+    "description": "这个房间的成员会根据各自的通知设置得知你正在直播。只有能看到这个房间的人才能观看或加入。",
+    "how": "你的直播方式",
+    "kindLink": "直播或会议链接",
+    "kindOther": "其他链接",
+    "kindCamera": "使用我的摄像头",
+    "link": "链接",
+    "sessionTitle": "标题",
+    "about": "直播内容（可选）",
+    "goLive": "开始直播"
+  },
+  "SpaceLive": {
+    "heading": "直播",
+    "nobody": "这里目前没有人在直播。",
+    "replay": "回放 · {{when}}",
+    "replayTag": "回放",
+    "listLabel": "{{space}} 的直播和回放"
+  },
+  "UnsubscribePage": {
+    "working": "正在退订",
+    "done": "你已退订",
+    "back": "返回 Collective",
+    "doneHelp": "你不会再收到社区向导的邮件。其他一切保持不变。",
+    "failed": "该链接无效",
+    "failedHelp": "链接可能不完整。请再次打开邮件中的链接。"
+  },
+  "SpaceMeetings": {
+    "onNow": "正在进行",
+    "heading": "会议",
+    "start": "发起会议",
+    "empty": "还没有会议。现在就发起一个，或安排在以后：成员直接在这个页面上通过视频加入。",
+    "inMeeting": "{{n}} / {{cap}} 人在会议中",
+    "hostedBy": "主持人：{{name}}"
+  },
+  "ScheduleMeetingDialog": {
+    "title": "在 {{space}} 发起会议",
+    "description_other": "能看到这个房间的成员，可以直接在这个页面上通过视频加入。最多同时 {{count}} 人。",
+    "when": "时间",
+    "now": "现在",
+    "later": "稍后",
+    "dateTime": "日期和时间",
+    "schedule": "安排会议"
+  },
+  "Scheduled": {
+    "starts": "{{when}} 开始",
+    "hostHelp": "准备好后即可开始。之后，能看到这个房间的成员就可以通过视频加入。",
+    "memberHelp": "会议开始时再回来。你可以直接在这个页面上通过视频加入。",
+    "start": "开始会议"
+  },
+  "MeetingPage": {
+    "membersOnly": "会议仅对成员开放",
+    "signIn": "登录后即可加入你所在房间的会议。",
+    "unavailable": "这个会议无法查看",
+    "onNow": "会议正在进行",
+    "meeting": "会议",
+    "private": "私人通话",
+    "demo": "预览版：没有人开启视频",
+    "ended": "这个会议已结束。",
+    "tierTitle": "会议包含在 Collective+ Emerging 及以上方案中",
+    "tierHelp": "升级会员，即可通过视频加入会议。"
+  },
+  "Room": {
+    "endedForAll": "你已为所有人结束会议。",
+    "notLoaded": "这里没有加载视频播放器。",
+    "cantJoin": "目前无法加入会议。",
+    "allowCamera": "请允许使用摄像头和麦克风，这样别人才能看到你、听到你。",
+    "left": "你已离开会议。",
+    "label": "会议视频",
+    "youreIn": "你已加入",
+    "joinOnVideo": "通过视频加入",
+    "previewOnly": "仅为预览：不会打开摄像头，也没有人开启视频。",
+    "joining": "正在加入…",
+    "offUntil": "你的摄像头和麦克风会保持关闭，直到你自己打开。只有能看到这个房间的人才能加入。",
+    "joinAgain": "重新加入",
+    "join": "加入会议",
+    "cameraOff": "关闭摄像头",
+    "cameraOn": "打开摄像头",
+    "leave": "退出",
+    "endForAll": "为所有人结束",
+    "people_other": "{{count}} 人在会议中",
+    "end": "结束会议",
+    "you": "你",
+    "aloneIn": "你已加入。目前还没有其他人开启视频。",
+    "mute": "静音",
+    "unmute": "取消静音",
+    "inCall_other": "{{count}} 人在通话中"
+  }
+}

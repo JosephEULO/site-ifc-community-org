@@ -23,11 +23,12 @@ code { color: var(--muted); font-size: .8rem; }
 .switch { display: flex; align-items: center; gap: 8px; } .switch input { width: 20px; height: 20px; }
 .item { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; width: 100%; }
 li { flex-direction: column; }
-.children { margin: 8px 0 0 16px; padding-left: 12px; border-left: 1px solid var(--line); }
+.children { margin: 8px 0 0; margin-inline-start: 16px; padding-inline-start: 12px; border-inline-start: 1px solid var(--line); }
 .fold { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; padding: 2px 6px; background: none; border: 0; color: var(--muted); font-size: .85rem; cursor: pointer; }
 .fold:hover { color: inherit; }
 .fold .arrow { display: inline-block; transition: transform .15s; }
 .fold[aria-expanded="false"] .arrow { transform: rotate(-90deg); }
+[dir="rtl"] .fold[aria-expanded="false"] .arrow { transform: rotate(90deg); }
 .held { opacity: .55; }
 .confirm { margin-top: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; }
 .toggle { display: flex; flex-wrap: wrap; gap: 4px; }

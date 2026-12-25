@@ -1,0 +1,163 @@
+{
+  "Ring": {
+    "noRole": "还没有主要角色"
+  },
+  "groups": {
+    "directors": {
+      "label": "导演",
+      "glow": "蓝色"
+    },
+    "producers": {
+      "label": "制片人",
+      "glow": "绿色"
+    },
+    "actors": {
+      "label": "演员",
+      "glow": "黄色"
+    },
+    "camera": {
+      "label": "摄影师 / 摄影组",
+      "glow": "红色"
+    },
+    "writers": {
+      "label": "作家 / 编剧",
+      "glow": "紫色"
+    },
+    "post": {
+      "label": "剪辑师 / 后期制作",
+      "glow": "橙色"
+    },
+    "hmw": {
+      "label": "化妆 / 发型 / 服装",
+      "glow": "粉色"
+    },
+    "sound": {
+      "label": "声音 / 音频",
+      "glow": "白色"
+    },
+    "art": {
+      "label": "美术设计 / 美术部门",
+      "glow": "蓝绿色"
+    },
+    "lighting": {
+      "label": "灯光 / 机械",
+      "glow": "青柠绿"
+    }
+  },
+  "Pass": {
+    "kicker": "后台通行证",
+    "also": "还担任：{{roles}}",
+    "noRole": "电影人",
+    "necklace": "{{color}}项链",
+    "scanToConnect": "扫码建立联系",
+    "qrProfile": "{{name}} 个人资料的二维码",
+    "qrEvent": "{{event}} 的二维码",
+    "backTitle": "让对话继续",
+    "backBody": "扫码找到你在 {{event}} 认识的人，与他们建立联系，分享你的项目。",
+    "tagline": "灯光。摄影机。社区。"
+  },
+  "Glow": {
+    "title": "发光项链测试卡",
+    "howTo": "在黑暗的房间里，把每条发光项链放在对应色块旁边。请几个人（包括色觉障碍者）分别在一臂距离和房间另一端查看。记下哪些颜色容易混淆。",
+    "footer": "每张通行证还会显示角色名称、代码和项链颜色，因此颜色绝不是区分角色的唯一方式。"
+  },
+  "RoleColors": {
+    "title": "角色颜色",
+    "intro": "每组角色对应一种纯色和一个短代码，用于头像边框和后台通行证。颜色旁边始终带有角色名称和代码，所以没有人需要在黑暗的房间里靠颜色分辨。",
+    "off": "角色颜色已关闭，所以头像还没有边框。你可以先在这里设置颜色。",
+    "openModules": "打开“模块”",
+    "liveReadOnly": "这些是初始颜色。为所有人保存更改的功能将在迁移到 Cloudflare 后提供；在此之前，可以在预览版中更改。",
+    "closeTitle": "有些颜色在昏暗的场地中容易混淆",
+    "closePair": "{{a}}和{{b}}看起来很像（差异值 {{d}}；低于 12 就有混淆风险）。换一种颜色或代码会更好。",
+    "name": "名字",
+    "namePlaceholder": "组名称",
+    "code": "验证码",
+    "color": "颜色",
+    "pickColor": "为{{group}}选择颜色",
+    "hex": "{{group}}的颜色代码",
+    "glow": "项链颜色",
+    "retire": "停用",
+    "bringBack": "重新启用",
+    "addGroup": "添加组",
+    "rolesTitle": "每个角色属于哪一组",
+    "rolesIntro": "每个角色按所属部门归组；没有部门时，则按类别归组。你可以在这里为某个角色单独选择组。",
+    "source": {
+      "role": "{{group}}，为此角色单独设定",
+      "department": "{{group}}，来自所属部门",
+      "category": "{{group}}，来自所属类别",
+      "none": "{{group}}"
+    },
+    "noColorYet": "还没有颜色",
+    "roleGroup": "{{role}}所属的组",
+    "followGroup": "跟随所属部门或类别",
+    "save": "保存更改",
+    "discard": "放弃更改",
+    "reset": "恢复最初的十组",
+    "resetConfirm": "要恢复最初的十组及其颜色吗？",
+    "resetYes": "恢复",
+    "saved": "已保存。",
+    "errColor": "{{group}}的颜色须写成 #2F6BFF 这样的格式。",
+    "errCode": "{{group}}的代码须为 1 到 4 个大写字母或数字。",
+    "errName": "新的组需要一个名称。",
+    "errSameCode": "有两个组的代码相同。请为每组设置不同的代码。"
+  },
+  "Printer": {
+    "off": "活动社交已关闭。你可以在这里设置并打印通行证；开启之前，成员看不到任何相关内容。",
+    "title": "后台通行证",
+    "intro": "为线下活动打印通行证。每张通行证都会以角色颜色的色带显示主要角色，附上代码和项链颜色、其他角色，以及指向个人资料的二维码。",
+    "untitledEvent": "Indie Film Collective 活动",
+    "eventName": "活动名称",
+    "eventNamePlaceholder": "屋顶交流会",
+    "when": "日期和时间",
+    "whenPlaceholder": "12 月 4 日 周四 晚上 7 点",
+    "chapter": "分会（可选）",
+    "chapterPlaceholder": "纽约市",
+    "prefix": "通行证编号开头",
+    "link": "印在通行证背面的活动链接（可选）",
+    "linkPlaceholder": "https://",
+    "peopleTitle": "谁会拿到通行证",
+    "source": {
+      "members": "成员",
+      "sheet": "电子表格"
+    },
+    "search": "查找成员",
+    "selectShown": "选中当前显示的所有人",
+    "clear": "清除",
+    "picked_other": "已选 {{count}} 位成员",
+    "sheetHelp": "带标题行的 CSV 文件：名字、主要角色、第二角色、第三角色、分会和个人资料链接（只有名字为必填）。角色会与社区的角色列表匹配；不匹配的角色仍会打印，显示为灰色。",
+    "chooseFile": "选择 CSV 文件",
+    "sample": "下载示例",
+    "loaded_other": "{{name}}：{{count}} 人",
+    "unmatched": "不在角色列表中，将以灰色打印：{{roles}}",
+    "optionsTitle": "通行证和纸张",
+    "size": "通行证尺寸",
+    "sizes": {
+      "s43": "4 × 3 英寸，横向",
+      "s34": "3 × 4 英寸，纵向",
+      "s46": "4 × 6 英寸，纵向"
+    },
+    "paper": "纸张",
+    "letter": "Letter（美国信纸）",
+    "a4": "A4",
+    "order": "顺序",
+    "byColor": "先按颜色，再按名字",
+    "byName": "按名字",
+    "sides": "打印面",
+    "frontAndBack": "正面和背面",
+    "frontOnly": "仅正面",
+    "inkSaver": "省墨（白色背景）",
+    "showMore": "显示其他角色",
+    "showChapter": "显示分会",
+    "showNumber": "显示通行证编号",
+    "previewTitle": "预览版",
+    "glowCard": "打印发光项链测试卡",
+    "print_other": "打印 {{count}} 张通行证",
+    "printHelp": "按实际尺寸每页打印 {{perSheet}} 张（请将缩放设为 100%），带裁切线。如需 PDF，请在打印窗口中选择“另存为 PDF”。要打印背面，请使用双面打印，并{{flip}}。",
+    "flipLong": "沿长边翻转",
+    "flipShort": "沿短边翻转",
+    "empty": "选择成员或载入电子表格，即可查看通行证。",
+    "showing": "显示 {{shown}} 张，共 {{count}} 张。打印时会包含全部。",
+    "phaseNote": "目前，正面的二维码会打开成员的个人资料。活动页面、由入口工作人员签到，以及活动的社交房间将在后续阶段推出。",
+    "sheetNote": "{{event}} · 第 {{n}} 页，共 {{total}} 页"
+  }
+}

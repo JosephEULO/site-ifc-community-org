@@ -1,0 +1,133 @@
+{
+  "Panel": {
+    "title": "체크인 코드",
+    "window": "체크인 가능 시간: {{opens}}~{{closes}}",
+    "none": "이 이벤트의 QR 코드를 만드세요. 멤버가 IFC 멤버 카드 앱이나 휴대폰 카메라로 스캔해 체크인해요.",
+    "make": "체크인 코드 만들기",
+    "qrLabel": "{{event}} 체크인 QR 코드",
+    "how": "입구에서 이 코드를 보여 주거나 인쇄해 두세요. 멤버가 스캔하면 한 번 체크인되고, 체크인 가능 시간에만 작동해요.",
+    "copy": "링크 복사",
+    "copied": "복사됨",
+    "print": "인쇄",
+    "rotate": "새 코드",
+    "rotateYes": "네, 새 코드 만들기",
+    "keep": "이 코드 유지",
+    "rotateWarning": "인쇄하거나 공유한 코드는 바로 사용할 수 없게 돼요. 이미 체크인한 멤버의 기록은 그대로 남아요.",
+    "rotatedAt": "마지막 코드 변경: {{when}}",
+    "checkedIn_other": "{{count}}명 체크인",
+    "nobodyYet": "아직 체크인한 사람이 없어요.",
+    "shares_other": "이 이벤트에서 공유된 카드 {{count}}장"
+  },
+  "Source": {
+    "card_app": "카드 앱",
+    "site": "휴대폰 카메라"
+  },
+  "Print": {
+    "eyebrow": "체크인",
+    "how": "IFC 멤버 카드 앱이나 휴대폰 카메라로 스캔하고 로그인하면 체크인돼요."
+  },
+  "Page": {
+    "eyebrow": "이벤트 체크인",
+    "offTitle": "이벤트 체크인이 켜져 있지 않아요",
+    "offBody": "이벤트 호스트에게 다른 방법으로 체크인해 달라고 요청하세요.",
+    "home": "홈으로 돌아가기",
+    "signInTitle": "로그인하고 체크인하세요",
+    "signInBody": "로그인하거나 가입하면 바로 여기로 돌아와 체크인할 수 있어요.",
+    "signIn": "로그인",
+    "join": "무료 가입",
+    "badTitle": "작동하지 않는 코드예요",
+    "badBody": "코드가 바뀌었을 수 있어요. 호스트에게 현재 코드를 요청하세요.",
+    "events": "이벤트 보기",
+    "checkIn": "체크인",
+    "checkingIn": "체크인하는 중…",
+    "checkedIn": "체크인했어요({{when}})",
+    "toEvent": "이벤트로 가기",
+    "myActivity": "내 이벤트 활동",
+    "privacy": "어떤 기록이 보관되는지는 설정의 내 이벤트 활동에서 확인하세요.",
+    "timeOnly": "체크인한 시간만 보관하고, 위치는 절대 보관하지 않아요."
+  },
+  "Activity": {
+    "totals": {
+      "checkIns": "체크인",
+      "shared": "공유한 카드",
+      "met": "만난 사람",
+      "joined": "이후 가입"
+    },
+    "checkInsTitle": "체크인",
+    "noCheckIns": "아직 체크인 기록이 없어요.",
+    "metTitle": "만난 사람",
+    "noneMet": "아직 카드를 공유하지 않았어요. 이벤트에서 IFC 멤버 카드 앱으로 카드를 공유해 보세요.",
+    "fromForm": "카드 양식으로 받음",
+    "nameOnly": "이름만",
+    "youShared": "내가 공유함",
+    "theyShared": "상대가 공유함",
+    "both": "서로 공유함",
+    "received_other": "다른 멤버에게 카드를 {{count}}번 공유받았어요.",
+    "admin": {
+      "metTitle": "이 멤버가 만난 사람",
+      "youShared": "이 멤버가 공유함",
+      "theyShared": "이 멤버에게 공유함",
+      "both": "서로 공유함",
+      "received_other": "다른 멤버에게 카드를 {{count}}번 공유받았어요."
+    },
+    "markMember": "멤버",
+    "markJoined": "카드를 받은 뒤 가입함",
+    "legendMember": "이미 멤버",
+    "legendJoined": "카드를 받은 뒤 가입함"
+  },
+  "Mine": {
+    "title": "내 이벤트 활동",
+    "description": "체크인한 이벤트, 연락처 카드를 공유한 사람, 만난 사람이에요. 누군가 내 카드의 양식을 작성하면 이름, 이메일, 역할이 나에게 보여요. 나와 이벤트 호스트(체크인 기록만), 최고 관리자만 볼 수 있어요. 위치는 절대 보관하지 않아요.",
+    "showCard": "다른 멤버에게 내 활동 카드 표시",
+    "showCardHint": "프로필에는 참석한 이벤트, 공유하고 받은 카드, 만난 사람의 수와 첫 체크인, 마지막 체크인 날짜만 표시돼요. 누구를 만났는지나 그 사람의 정보는 절대 보이지 않아요.",
+    "failed": "이벤트 활동을 불러오지 못했어요."
+  },
+  "Admin": {
+    "superAdminOnly": "최고 관리자 전용",
+    "offTitle": "활동 트래커가 꺼져 있어요",
+    "offBody": "이벤트 체크인을 시작하려면 관리자 › 모듈(모임)에서 켜세요.",
+    "failed": "활동을 불러오지 못했어요.",
+    "intro": "오프라인 이벤트 체크인과 IFC 멤버 카드 앱으로 공유된 연락처 카드예요.",
+    "period": "기간",
+    "days_other": "{{count}}일",
+    "totals": {
+      "checkIns": "체크인",
+      "membersCheckedIn": "체크인한 멤버",
+      "events": "이벤트",
+      "cardShares": "공유한 카드",
+      "membersSharing": "공유한 멤버",
+      "peopleMet": "만난 사람",
+      "formContacts": "양식으로 받은 연락처",
+      "joined": "공유받은 뒤 가입"
+    },
+    "byMonth": "월별",
+    "month": "월",
+    "byEvent": "이벤트별",
+    "byMember": "멤버별",
+    "nothingYet": "이 기간에는 아직 기록이 없어요.",
+    "eventCounts": "체크인 {{checkIns}} · 공유 {{shares}}",
+    "memberCounts": "체크인 {{checkIns}} · 공유 {{shares}} · 만남 {{met}} · 가입 {{joined}}",
+    "whoCame": "참석한 사람",
+    "details": "자세히",
+    "hide": "숨기기",
+    "privacy": "위치는 보관하지 않아요. 멤버가 아닌 사람이 카드의 양식을 작성하면 이름, 이메일, 역할이 카드를 공유한 멤버와 최고 관리자를 위해 보관돼요. 금색 별은 카드가 멤버에게 전달됐다는 뜻이고, 초록색 체크는 카드를 받은 뒤 가입했다는 뜻이에요. 멤버에게는 직접 고른 멤버에만 별이 보이고, 어떤 이메일이 어느 멤버의 것인지, 누가 가입했는지는 절대 보이지 않아요."
+  },
+  "Card": {
+    "title": "활동 카드",
+    "subtitleOwn": "Collective 이벤트에서 한 내 오프라인 활동이에요.",
+    "subtitleOther": "Collective 이벤트에서 한 오프라인 활동이에요.",
+    "checkIns_other": "참석한 이벤트",
+    "cardsShared_other": "공유한 카드",
+    "peopleMet_other": "만난 사람",
+    "cardsReceived_other": "받은 카드",
+    "since": "첫 체크인 {{date}}",
+    "last": "마지막 체크인 {{date}}",
+    "privateOwn": "나만 볼 수 있어요. 다른 멤버에게 이 숫자를 보여 주려면 여기에서 켜세요:",
+    "settingsLink": "설정",
+    "sharedOwn": "다른 멤버는 이 숫자를 볼 수 있지만, 어디에 있었는지나 누구를 만났는지는 절대 볼 수 없어요.",
+    "adminView": "다른 멤버에게는 숨겨져 있어요. 최고 관리자라서 볼 수 있어요.",
+    "seeActivity": "내 활동 보기",
+    "empty": "아직 체크인 기록이 없어요. 입구에서 이벤트의 QR 코드를 스캔해 체크인하세요.",
+    "joinedAdmin_other": "카드를 받은 뒤 {{count}}명이 가입했어요"
+  }
+}

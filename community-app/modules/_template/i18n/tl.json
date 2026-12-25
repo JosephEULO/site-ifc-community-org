@@ -1,0 +1,10 @@
+{
+  "module": {
+    "label": "Template na module",
+    "description": "Kung ano ang ginagawa ng module na ito, para sa Super Admin."
+  },
+  "screen": {
+    "title": "Template na module",
+    "intro": "Palitan ang page na ito ng sariling page ng module."
+  }
+}

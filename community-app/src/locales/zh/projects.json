@@ -1,0 +1,57 @@
+{
+  "Kinds": {
+    "Project": "项目",
+    "Challenge": "挑战"
+  },
+  "Stages": {
+    "development": "开发版",
+    "preproduction": "前期筹备",
+    "production": "拍摄制作",
+    "postproduction": "后期制作",
+    "roughcut": "粗剪",
+    "picturelock": "画面锁定",
+    "distribution": "发行",
+    "released": "已上映"
+  },
+  "ProjectCard": {
+    "closed": "已关闭",
+    "lookingFor": "正在寻找",
+    "deadline": "截止日期：{{date}}",
+    "ledBy": "负责人：<a>{{name}}</a>",
+    "labMembers": "Lab 成员",
+    "ownerLabel": "{{title}} 的"
+  },
+  "ProjectsPage": {
+    "eyebrow": "创作",
+    "challenges": "挑战",
+    "projects": "项目",
+    "createChallenge": "创建挑战",
+    "createProject": "创建项目",
+    "introChallenges": "用命题和截止日期推动新影片诞生。用放映室中的影片参赛。",
+    "introProjects": "社区中正在推进的影片。请求加入团队，或应征演员招募。",
+    "noChallenges": "还没有挑战。",
+    "noProjects": "还没有项目。"
+  },
+  "ProjectFormDialog": {
+    "editTitle": "编辑 {{title}}",
+    "createTitle": "创建项目或挑战",
+    "editDescription": "更改其详情、截止日期或状态。每次更改都会记入审计日志。",
+    "createDescription": "它会显示在“项目与挑战”中。之后可以更换图片。",
+    "type": "类型",
+    "status": "状态",
+    "open": "开放：正在招人",
+    "title": "标题",
+    "stage": "阶段",
+    "stagePlaceholderChallenge": "周五开放",
+    "stagePlaceholderProject": "前期筹备",
+    "deadline": "截止日期（可选）",
+    "summary": "摘要",
+    "lookingFor": "正在寻找（用逗号分隔）",
+    "lookingForPlaceholder": "导演、演员、灯光师",
+    "space": "房间（可选）",
+    "wholeCollective": "整个 Collective",
+    "save": "保存更改",
+    "createChallenge": "创建挑战",
+    "createProject": "创建项目"
+  }
+}

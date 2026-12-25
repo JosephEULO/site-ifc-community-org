@@ -3,6 +3,7 @@
  * translation, against a stand-in data service, shaped as supabaseLanguages.ts and supabaseTranslate.ts did.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { chooseLanguage } from './choose';
 import * as cf from './cloudflareLanguages';
 import { translateBatch } from '../translate/cloudflareTranslate';
 import { setSessionToken } from '../api/cloudflareClient';
@@ -57,6 +58,18 @@ describe('languages', () => {
     script['POST /languages/mine'] = { body: { language: null, autoTranslate: true } };
     expect(await cf.setMyLanguage(me, null, true)).toEqual({ ok: true, value: { language: null, autoTranslate: true } });
     expect(calls.at(-1)!.body).toEqual({ lang: null, auto: true });
+  });
+
+  it('takes all fifteen languages as they come, and shows a chapter site’s own language only while it’s switched on (LANG-015)', async () => {
+    const languages = ['ar', 'de', 'en', 'es', 'fr', 'hi', 'it', 'ja', 'ko', 'pt', 'ru', 'th', 'tl', 'vi', 'zh'];
+    script['POST /languages/settings'] = { body: { ...config, languages } };
+    expect(await cf.setLanguageSettings(me, languages, true)).toEqual({ ok: true, value: { ...config, languages } });
+    expect(calls.at(-1)!.body).toEqual({ enabled: languages, translate: true });
+    expect(chooseLanguage({ module: true, offered: languages, site: 'th', browser: ['en-US'] })).toBe('th');
+    const offered = ['en', 'es', 'fr', 'pt'];
+    expect(chooseLanguage({ module: true, offered, site: 'th', browser: ['th-TH'] })).toBe('en');
+    expect(chooseLanguage({ module: true, offered, site: 'th', browser: ['fr-FR'] })).toBe('fr');
+    expect(chooseLanguage({ module: false, offered: languages, site: 'th' })).toBe('en');
   });
 
   it('reads today’s translation usage for the Super Admin, null otherwise', async () => {

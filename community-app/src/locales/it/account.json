@@ -1,0 +1,137 @@
+{
+  "PasswordField": {
+    "ruleLength": "Almeno {{n}} caratteri",
+    "ruleMix": "Lettere e numeri",
+    "hidePassword": "Nascondi password",
+    "showPassword": "Mostra password",
+    "hide": "Nascondi",
+    "show": "Mostra",
+    "rules": "Regole per la password",
+    "done": ": fatto",
+    "notYet": ": non ancora"
+  },
+  "OAuthButtons": {
+    "continue": "Continua",
+    "withProvider": "{{verb}} con {{provider}}",
+    "comingSoon": "In arrivo"
+  },
+  "PasskeySignIn": {
+    "button": "Accedi con una passkey",
+    "waiting": "In attesa della tua passkey…"
+  },
+  "FacebookEmail": {
+    "title": "Ancora un passaggio",
+    "titleNamed": "Ancora un passaggio, {{name}}",
+    "intro": "Hai effettuato l’accesso con Facebook, che però non ha condiviso il tuo indirizzo email. Scrivi la tua email e ti invieremo un codice di 6 cifre per confermarla.",
+    "why": "Al tuo account serve un’email confermata per i codici di accesso e gli inviti. La prossima volta con Facebook entrerai direttamente.",
+    "expired": "Questo accesso con Facebook è rimasto in attesa troppo a lungo. Ricomincia con Facebook, oppure accedi con un codice via email."
+  },
+  "OrDivider": {
+    "or": "oppure"
+  },
+  "AcceptInvitePage": {
+    "eyebrow": "Ti diamo il benvenuto",
+    "title": "Hai ricevuto un invito nell’Indie Film Collective",
+    "failed": "I link d’invito funzionano una sola volta e per 7 giorni. Se hai già scelto una password, <a>accedi</a>.",
+    "done": "Ci sei. Usa questa password la prossima volta che accedi.",
+    "setUpProfile": "Configura il tuo profilo"
+  },
+  "ChoosePassword": {
+    "mismatch": "Le due password non coincidono.",
+    "intro": "Hai effettuato l’accesso. Scegli una password per poter accedere di nuovo in futuro.",
+    "password": "Password",
+    "again": "Ripeti la password",
+    "save": "Salva password"
+  },
+  "DemoAccountPicker": {
+    "tryAs": "Prova l’anteprima come:"
+  },
+  "SignInPage": {
+    "yourAccount": "Il tuo account",
+    "signedInTitle": "Hai effettuato l’accesso",
+    "signedInAs": "Hai effettuato l’accesso come {{name}} (@{{handle}}).",
+    "goToFeed": "Vai al feed",
+    "signOut": "Esci",
+    "eyebrow": "È bello rivederti",
+    "title": "Accedi",
+    "intro": "Accedi per pubblicare, commentare, entrare nelle Stanze e candidarti all’Indie Film Lab.",
+    "newHere": "È la prima volta qui?",
+    "join": "Unisciti al Collective, è gratis",
+    "email": "Email",
+    "forgot": "Hai dimenticato la password?",
+    "signingIn": "Accesso in corso…",
+    "codeIntro": "Inserisci la tua email e ti invieremo un codice per accedere. Non serve una password.",
+    "sendCode": "Inviami un codice via email",
+    "sending": "Invio in corso…",
+    "sessionExpired": "Per la tua sicurezza, la sessione è stata chiusa. Accedi di nuovo per riprendere da dove eri."
+  },
+  "JoinPage": {
+    "almostThere": "Ci siamo quasi",
+    "checkEmail": "Controlla la tua email",
+    "sentTo": "Abbiamo inviato un link a <b>{{email}}</b>.",
+    "openIt": "Aprilo per confermare il tuo indirizzo. Tornerai qui con l’accesso già effettuato, e potrai configurare il tuo profilo.",
+    "nothingThere": "Dopo qualche minuto non è arrivato nulla? Controlla la cartella dello spam, oppure riprova a iscriverti con la stessa email.",
+    "goToSignIn": "Vai all’accesso",
+    "alreadyMember": "Fai già parte del Collective",
+    "switchToVisitor": "Per provare l’iscrizione, passa all’account demo Visitatore in alto a destra.",
+    "editProfile": "Modifica il tuo profilo",
+    "eyebrow": "Luci. Camera. Community.",
+    "title": "Unisciti al Collective",
+    "intro": "Iscrizione gratuita per chi recita, crea arte o fa cinema. Un solo profilo, tutte le Stanze.",
+    "alreadyAsk": "Hai già un account?",
+    "firstName": "Nome",
+    "lastName": "Cognome",
+    "emailHint": "Ti invieremo un link per confermarla. I membri non vedono mai la tua email.",
+    "handleNote": "Il nome utente nasce dal tuo nome (Joseph Eulo diventa @josepheulo). Puoi cambiarlo nelle Impostazioni. L’iscrizione non dà mai accesso all’Indie Film Lab: servono una candidatura e l’approvazione di Joseph.",
+    "couldntCreate": "Non è stato possibile creare il tuo account:",
+    "demoBadge": "Anteprima: crea un profilo demo in questo browser",
+    "creating": "Creazione…",
+    "create": "Crea il mio account",
+    "newsletterNote": "Riceverai la nostra newsletter. Puoi disattivarla in qualsiasi momento nelle Impostazioni.",
+    "inviteFilled": "Ciao, {{name}}. Abbiamo inserito i dati della tua iscrizione. Scegli una password per concludere.",
+    "emailHintCode": "Ti invieremo un codice via email per confermarla. I membri non vedono mai la tua email.",
+    "inviteFilledCode": "Ciao, {{name}}. Abbiamo inserito i dati della tua iscrizione. Controllali, e ti invieremo un codice via email per concludere.",
+    "noAccountYet": "Non c’è ancora un account per {{email}}. Aggiungi il tuo nome, spunta la casella e iscriviti: il codice che hai appena usato è ancora valido.",
+    "noAccountOAuth": "Non c’è ancora un account per questo accesso. Spunta la casella, poi continua con Google o Facebook per iscriverti.",
+    "alreadyMemberConnect": "Hai già un account? <a>Prima accedi</a>, poi connetti Google, Facebook o Apple dalle Impostazioni: così apriranno il tuo account invece di crearne uno nuovo."
+  },
+  "ForgotPasswordPage": {
+    "intro": "Inserisci l’email che hai usato per iscriverti e ti invieremo un link per impostare una nuova password.",
+    "back": "Torna all’accesso",
+    "sent": "Se esiste un account per <b>{{email}}</b>, sta arrivando un link per impostare una nuova password. Funziona una sola volta.",
+    "demo": "Questa anteprima usa account demo, quindi non viene inviata nessuna email.",
+    "sending": "Invio in corso…",
+    "send": "Invia il link"
+  },
+  "ResetPasswordPage": {
+    "title": "Imposta una nuova password",
+    "done": "La password è stata cambiata. Usa quella nuova la prossima volta che accedi.",
+    "newPassword": "Nuova password",
+    "again": "Scrivila di nuovo",
+    "save": "Salva nuova password"
+  },
+  "AuthCallbackPage": {
+    "expired": "Quel link è scaduto o è già stato usato. Accedi, oppure richiedi un nuovo link.",
+    "signingIn": "Accesso in corso",
+    "demo": "Questa anteprima usa account demo: cambia account in alto a destra. L’accesso reale arriva con il sito live.",
+    "failed": "Quel link non ha funzionato",
+    "newLink": "Richiedi un nuovo link"
+  },
+  "AccountMenu": {
+    "label": "Menu dell’account",
+    "profile": "Il tuo profilo",
+    "superAdminPanel": "Pannello Super Admin"
+  },
+  "EmailCode": {
+    "title": "Controlla la tua email",
+    "sentTo": "Abbiamo inviato un codice di 6 cifre a <b>{{email}}</b>. È valido per 10 minuti.",
+    "code": "Codice",
+    "verify": "Continua",
+    "verifying": "Verifica in corso…",
+    "resend": "Invia un nuovo codice",
+    "resent": "Un nuovo codice è in arrivo.",
+    "changeEmail": "Usa un’altra email",
+    "spam": "Dopo qualche minuto non è arrivato nulla? Controlla la cartella dello spam.",
+    "noAccount": "Non c’è ancora un account per questo indirizzo. Prima iscriviti."
+  }
+}

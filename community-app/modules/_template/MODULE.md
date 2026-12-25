@@ -19,7 +19,7 @@ One paragraph, in plain words: what members can do with it, and who it is for.
 | Pages | `ui/` (listed in `ui/index.ts`, mounted by the app behind the switch and level) |
 | Calls | `client/` → the data service routes in `worker/routes.js` (all under `/m/template-module/`) |
 | Tables | `migrations/` (block in `modules/MIGRATION-BLOCKS.md`), listed in `module.json` `tables` |
-| Words | `i18n/en.json`, `es.json`, `fr.json`, `pt.json` (namespace `mod_template_module`) |
+| Words | `i18n/<lang>.json` (namespace `mod_template_module`): `en`, `es`, `fr` and `pt` from the start, the site's other languages when translated (`src/locales/README.md`) |
 | Tests | `tests/unit`, `tests/ui` (Vitest), `tests/worker`, `tests/e2e` (the real Worker) |
 
 A module uses the app only through `@/core/public` and the data service only through `cloudflare/data/src/public.js`;

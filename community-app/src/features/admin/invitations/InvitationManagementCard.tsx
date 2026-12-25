@@ -6,7 +6,7 @@ import { agreementState, cardPlace, COPY_KEPT, displayNumber, insightsOn, sentCo
 import { dateText } from '@/core/onboardingSignups/format';
 import { untrackedDate } from '@/core/onboardingSignups/emailStatus';
 import { useT } from '@/core/i18n';
-import { Button, Icon, Pill, TabList, panelId, tabId } from '@/design-system';
+import { Button, Icon, Pill, TabList, panelId, tabId, TextArrow } from '@/design-system';
 import { Errors, inputClass } from '../AdminDialog';
 import { AgreementPanel } from '../agreements/AgreementPanel';
 import { EmailActivityPanel, type ActivityControls, type ActivityInsights, type ActivityEmail, type ActivityGroup } from '../emailActivity/EmailActivityPanel';
@@ -68,9 +68,9 @@ export function InvitationManagementCard({ card: c, headingRef, onClose }: { car
       {v2 && c.bio && <blockquote className="break-words border-s-2 border-tungsten ps-3 italic">“{c.bio}”</blockquote>}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
         <span className="inline-flex min-w-0 items-center gap-1.5 break-all"><Icon name="envelope" className="size-4 shrink-0 text-muted" />{c.email}</span>
-        {c.workLink && <a href={c.workLink} target="_blank" rel="noopener noreferrer nofollow" className="text-tungsten hover:underline focus-visible:underline">{t('InvitationCard.portfolio')} ↗</a>}
+        {c.workLink && <a href={c.workLink} target="_blank" rel="noopener noreferrer nofollow" className="text-tungsten hover:underline focus-visible:underline">{t('InvitationCard.portfolio')} <TextArrow to="out" /></a>}
         {/* KC-008: the card's social profile. */}
-        {c.social && <a href={c.social.url} target="_blank" rel="noopener noreferrer nofollow" className="text-tungsten hover:underline focus-visible:underline">{t(`CardEdit.platforms.${c.social.platform}`)} ↗</a>}
+        {c.social && <a href={c.social.url} target="_blank" rel="noopener noreferrer nofollow" className="text-tungsten hover:underline focus-visible:underline">{t(`CardEdit.platforms.${c.social.platform}`)} <TextArrow to="out" /></a>}
       </div>
       <ReferralLine card={c} />
       {(c.whyJoining.length > 0 || c.whyOther) && (
@@ -178,7 +178,7 @@ function EmailActivity({ card: c, name, actions: a }: { card: OnboardingSignup; 
         >
           <p className="mt-3 text-sm">
             <a href={previewPath(c.id, ask.email.id)} target="_blank" rel="noopener noreferrer" className="text-tungsten underline underline-offset-2 hover:no-underline">
-              {t('InvitationCard.send.previewExact')} <span aria-hidden>↗</span>
+              {t('InvitationCard.send.previewExact')} <span aria-hidden><TextArrow to="out" /></span>
             </a>
           </p>
           <div className="mt-2"><Errors errors={a.errors} /></div>

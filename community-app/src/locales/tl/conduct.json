@@ -1,0 +1,141 @@
+{
+  "names": {
+    "conduct": "Kodigo ng Kabaitan ng Collective",
+    "cardTitleTop": "Collective",
+    "cardTitleBottom": "Kodigo ng Kabaitan"
+  },
+  "Gate": {
+    "checking": "Sinusuri ang mga hakbang mo sa pagsali"
+  },
+  "Agree": {
+    "heading": "Maligayang pagdating sa komunidad. Bago ka magsimula.",
+    "intro": "Ganito natin inaalagaan ang isa’t isa, sa set at online. Pakibasa ito, saka lagyan ng tsek ang kahon at sumang-ayon.",
+    "updatedHeading": "In-update namin ang Kodigo ng Kabaitan.",
+    "updatedIntro": "Ito ang bersyon {{version}}. Ipinapaliwanag na nito ang AI Moderator, ang limang level, ang mga apela, ang hibernation, at kung ano ang ibig sabihin ng pag-delete. Pakibasa ito, saka lagyan ng tsek ang kahon at sumang-ayon para patuloy na magamit ang komunidad.",
+    "note": "Kailangang sumang-ayon sa Kodigo ng Kabaitan para maging miyembro. Kung hindi ito para sa iyo, ayos lang, at hangad namin ang tagumpay mo sa iyong trabaho.",
+    "checkbox": "Nabasa ko ang Kodigo ng Kabaitan ng Collective at sumasang-ayon akong sundin ito.",
+    "tickFirst": "Lagyan ng tsek ang kahon para sumang-ayon sa Kodigo ng Kabaitan.",
+    "agree": "Sumang-ayon",
+    "saving": "Sine-save…",
+    "versionNote": "Ang Kodigo ng Kabaitan, bersyon {{version}}. Kapag nagbago ito, hihilingin sa iyong sumang-ayon sa bagong bersyon."
+  },
+  "Card": {
+    "eyebrow": "Kung paano natin inaalagaan ang isa’t isa",
+    "subtitle": "Ang Code of Conduct ng Indie Film Collective",
+    "where": "Para saanman tayo nagtitipon bilang komunidad: online, sa mga mensahe, sa mga event, at sa set.",
+    "valuesTitle": "Ang aming pinaninindigan",
+    "values": {
+      "kindness": {
+        "name": "Kabaitan",
+        "text": "Dito, bawat isa ay tao muna bago pangalan sa kredito."
+      },
+      "collaboration": {
+        "name": "Pagtutulungan",
+        "text": "Inaangat namin ang gawa ng isa’t isa, dahil ang tagumpay mo ay tagumpay naming lahat."
+      },
+      "fairness": {
+        "name": "Pagiging patas",
+        "text": "Malinaw na kasunduan, tapat na kredito, at nababayaran ang mga tao ayon sa ipinangako."
+      },
+      "honesty": {
+        "name": "Tapat na damdamin",
+        "text": "Personal ang malikhaing gawa, kaya nagbibigay kami ng puna nang may malasakit at tumatanggap nito nang may kababaang-loob."
+      }
+    },
+    "doTitle": "Ginagawa namin",
+    "dontTitle": "Hindi namin ginagawa",
+    "do": {
+      "kindness": "Simulan at tapusin nang may kabaitan ang bawat pakikipag-ugnayan.",
+      "respect": "Igalang ang bawat miyembro, anuman ang karanasan o pinagmulan nila.",
+      "feedback": "Magbigay ng tapat at mabait na feedback sa gawa, hindi sa tao.",
+      "credit": "Bigyan ng credit ang mga tao, sa bawat pagkakataon.",
+      "writing": "Isulat ang bayad, credit, at paggamit ng footage bago ang shoot.",
+      "safety": "Panatilihing ligtas ang set, at sumipot kapag sinabing sisipot."
+    },
+    "dont": {
+      "rudeness": "Makitungo nang bastos o may paghamak kaninuman.",
+      "harass": "Mangharass, mam-bully, magbanta, o magdiskrimina.",
+      "share": "Magbahagi ng gawa o pribadong impormasyon ng sinuman nang walang pahintulot.",
+      "promise": "Mangako ng bayad o credit na hindi ibibigay.",
+      "scams": "Mag-post ng mga scam, pekeng account, o mga call na humihingi ng bayad sa mga miyembro.",
+      "pressure": "Pilitin ang sinuman sa intimate o hindi ligtas na trabaho."
+    },
+    "calloutLead": "Sumasang-ayon ang bawat miyembro sa Kodigong ito",
+    "calloutAnd": "at",
+    "calloutLookOut": "nagbabantayan tayo sa isa’t isa.",
+    "calloutBody": "Kung may makita kang minamaltrato, magsalita o i-report ito, nang pribado kung gusto mo. Totoong tao ang nagbabasa ng bawat report, at walang sinumang pinarurusahan dahil sa pagre-report nang may mabuting loob.",
+    "fullCode": "Basahin ang buong Kodigo"
+  },
+  "Steps": {
+    "progress": "Hakbang {{step}} sa {{total}}",
+    "back": "Bumalik",
+    "continue": "Magpatuloy",
+    "eyebrow": "Indie Film Collective",
+    "body1": "Ginagabayan ng aming code of conduct kung paano namin tinatrato ang isa’t isa saanman: sa set, sa mga event, online, at sa mga pribadong mensahe.",
+    "body2": "Tumatakbo ang independent na pelikula sa tiwala, ligtas na paglikha, at pagiging bukas-palad. Ibinibigay ng mga tao ang oras nila, ang talento nila, at madalas pati sariling pera para may magawa nang magkakasama. Hindi lang pagiging magalang ang kabaitan; ito ang dahilan kung bakit posible ang matatapang na ideya, nagiging panghabambuhay na crew ang mga nagkatrabaho, at nananatili sa craft ang mahuhusay na filmmaker.",
+    "count": "{{step}} sa {{total}}",
+    "readTime": "1 min basahin",
+    "valuesTitleTop": "Ang aming",
+    "valuesTitleBottom": "pinaninindigan",
+    "dosTitleTop": "Mga Dapat at",
+    "dosTitleBottom": "Hindi Dapat",
+    "doTitle": "Gawin",
+    "dontTitle": "Huwag",
+    "do": {
+      "respect": "Igalang ang lahat, anuman ang kanilang role.",
+      "feedback": "Magbigay ng mabait at tiyak na feedback sa gawa.",
+      "credit": "Bigyan ng credit ang lahat ng nag-ambag.",
+      "writing": "Isulat ang bayad, credit at karapatan sa footage, at sabihin agad kung bayad, deferred, o volunteer ang trabaho.",
+      "safety": "Panatilihing ligtas ang set, at sumipot o magpaalam nang maaga."
+    },
+    "dont": {
+      "harass": "Mangharass, magbanta, mangmaliit, o magdiskrimina.",
+      "pressure": "Pilitin ang sinuman sa hindi ligtas o intimate na trabaho.",
+      "share": "Magbahagi ng gawa o personal na detalye nang walang pahintulot.",
+      "promise": "Mangako nang hindi totoo tungkol sa bayad o credit.",
+      "scams": "Mag-post ng spam, scam, pekeng account, o pay-to-audition na calls."
+    },
+    "fullCode": "Basahin ang buong kodigo",
+    "lookTitleTop": "Nagbabantayan",
+    "lookTitleBottom": "tayo sa isa’t isa.",
+    "lookBody": "Kung may makita kang minamaltrato, magsalita o i-report ito nang pribado. Totoong tao ang nagbabasa ng bawat report, at walang sinumang pinarurusahan dahil sa pagre-report nang may mabuting loob.",
+    "agreeNote": "Kailangang sumang-ayon ng bawat miyembro sa Kodigo ng Kabaitan. Kung hindi ito para sa iyo, ayos lang. Hangad namin ang tagumpay mo sa iyong trabaho.",
+    "versionNote": "Bersyon {{version}} · Kapag nagbago ang Kodigo, hihilingin namin sa iyong sumang-ayon sa bagong bersyon.",
+    "agreeJoin": "Sumang-ayon at Sumali"
+  },
+  "Listen": {
+    "listen": "Pakinggan",
+    "pause": "I-pause"
+  },
+  "Page": {
+    "eyebrow": "Komunidad",
+    "subtitle": "Ang Code of Conduct ng Indie Film Collective",
+    "notYetTitle": "Hindi pa naka-publish ang Kodigo ng Kabaitan ng Collective",
+    "notYetBody": "Malapit na itong lumabas dito.",
+    "backHome": "Bumalik sa Home",
+    "offNote": "Hindi pa naka-publish: ikaw lang ang makakakita ng page na ito habang naka-off ang switch ng Kodigo ng Kabaitan.",
+    "questions": "May tanong tungkol sa Kodigo ng Kabaitan?",
+    "help": "Humingi ng tulong",
+    "version": "bersyon {{version}}"
+  },
+  "Funnel": {
+    "title": "Daloy ng pagsali",
+    "intro": "Kung hanggang saan na ang narating ng mga miyembro sa mga hakbang sa pagsali. Bilang lang, walang pangalan kailanman. Hindi kasama sa bilang ang mga AI at na-delete na account.",
+    "stepsLabel": "Mga hakbang sa pagsali",
+    "steps": {
+      "signedUp": "Nag-sign up",
+      "agreedCurrent": "Sumang-ayon sa Kodigo ng Kabaitan",
+      "completedProfile": "Nakumpleto ang profile",
+      "finishedTour": "Natapos ang tour"
+    },
+    "everyone": "Lahat ng may account",
+    "percent": "{{percent}}% ng lahat ng nag-sign up",
+    "notCounted": "Hindi pa nabibilang",
+    "byVersionTitle": "Mga pagsang-ayon ayon sa bersyon (kasalukuyan: {{version}})",
+    "version": "Bersyon",
+    "members": "Mga miyembro",
+    "current": "(kasalukuyan)",
+    "noneYet": "Wala pang sumasang-ayon.",
+    "unavailable": "Hindi available sa ngayon ang mga bilang na ito."
+  }
+}

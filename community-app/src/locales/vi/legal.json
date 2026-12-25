@@ -1,0 +1,31 @@
+{
+  "names": {
+    "terms": "Điều khoản dịch vụ",
+    "privacy": "Chính sách quyền riêng tư",
+    "deletion": "Vô hiệu hóa & xóa tài khoản"
+  },
+  "Footer": {
+    "label": "Chính sách"
+  },
+  "LegalPage": {
+    "eyebrow": "Chính sách của Indie Film Collective",
+    "draftNote": "Chưa công bố. Chỉ bạn thấy trang này cho đến khi bạn bật Chính sách pháp lý trong Quản trị, Mô-đun.",
+    "draftTextNote": "Bản thảo đang chờ xem xét pháp lý. Nội dung này chưa phải bản cuối và phải được luật sư xem xét trước khi công bố.",
+    "notYetTitle": "Trang này chưa có",
+    "notYetBody": "Các chính sách của Collective sẽ sớm được đăng tại đây.",
+    "backHome": "Quay lại Trang chủ",
+    "deleteAside": "Xóa tài khoản của bạn",
+    "deleteCta": "Xóa tài khoản trong Cài đặt",
+    "deleteSignedOut": "Để xóa tài khoản, hãy đăng nhập rồi mở Cài đặt, Dữ liệu của bạn.",
+    "signIn": "Đăng nhập",
+    "otherPolicies": "Các chính sách khác"
+  },
+  "Consent": {
+    "label": "Tôi đồng ý với <terms>Điều khoản dịch vụ</terms> và đã đọc <privacy>Chính sách quyền riêng tư</privacy>.",
+    "newTab": "(các chính sách mở trong tab mới)",
+    "required": "Hãy đánh dấu vào ô để chấp nhận Điều khoản dịch vụ trước khi tiếp tục."
+  },
+  "Settings": {
+    "policyHint": "khi xóa tài khoản, những gì bị xóa và những gì được giữ lại"
+  }
+}

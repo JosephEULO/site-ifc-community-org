@@ -1,0 +1,117 @@
+{
+  "Page": {
+    "dates": {
+      "week": "未来 7 天",
+      "month": "本月",
+      "next-month": "下个月",
+      "label": "日期"
+    },
+    "eventsOn": "{{date}} 的活动",
+    "upcoming": "即将举行的活动",
+    "photoLabel": "活动页面页眉",
+    "eyebrow": "活动",
+    "title": "活动",
+    "preview": "预览版：报名信息只保留在此浏览器中",
+    "intro": "面向独立电影人的放映、聚会、工作坊、挑战和社区活动。",
+    "types": "活动类型",
+    "search": "搜索活动",
+    "searchPlaceholder": "按标题、地点或关键词搜索活动…",
+    "location": "地点",
+    "allLocations": "所有地点",
+    "online": "在线",
+    "allDates": "所有日期",
+    "layout": "布局",
+    "grid": "网格视图",
+    "list": "列表视图",
+    "viewAll": "查看所有活动",
+    "matches_other": "{{count}} 个活动符合条件。",
+    "clear": "清除筛选",
+    "noneScheduled": "还没有安排活动。新的聚会、工作坊和放映会显示在这里。",
+    "noMatch": "没有符合条件的活动。试试其他标签页、地点或日期。",
+    "showMore": "展开",
+    "past": "往期活动（{{count}}）",
+    "pastLabel": "往期活动",
+    "aside": "创建、日历和你的活动"
+  },
+  "Row": {
+    "staff": "{{title}} 的团队操作",
+    "edit": "编辑活动",
+    "admin": "图片、报名和管理",
+    "cancelled": "已取消",
+    "postponed": "已延期"
+  },
+  "Register": {
+    "register": "报名",
+    "failed": "操作没有成功。",
+    "waitlisted": "名额已满，你已进入候补名单。",
+    "registered": "你已报名 {{title}}。",
+    "cancelled": "已取消报名。",
+    "join": "加入后即可报名",
+    "onWaitlist": "在候补名单上",
+    "signedUp": "你已报名",
+    "going": "你会参加",
+    "leave": "退出候补名单",
+    "cancel": "取消",
+    "closed": "报名已截止",
+    "joinWaitlist": "加入候补名单"
+  },
+  "Calendar": {
+    "label": "活动日历",
+    "prev": "上个月",
+    "next": "下个月",
+    "events_other": "，{{count}} 个活动",
+    "noEvents": "，没有活动",
+    "today": "，今天"
+  },
+  "Card": {
+    "range": "{{start}} – {{end}}, {{year}}",
+    "when": "{{day}} · {{time}}",
+    "waiting": "等待批准",
+    "declined": "已拒绝",
+    "declinedNote": "已拒绝：{{note}}",
+    "unfeature": "取消精选",
+    "feature": "设为精选",
+    "labMembers": "Lab 成员"
+  },
+  "Featured": {
+    "eyebrow": "精选活动",
+    "view": "查看活动"
+  },
+  "Mine": {
+    "registered": "已报名",
+    "attending": "会参加",
+    "interested": "感兴趣",
+    "waitlist": "候补名单",
+    "title": "我的活动",
+    "empty": "你报名的活动会显示在这里。",
+    "more": "{{title}} 的更多选项",
+    "view": "查看活动",
+    "notInterested": "不感兴趣",
+    "cancel": "取消我的报名"
+  },
+  "Categories": {
+    "title": "活动类别",
+    "notes": {
+      "meetups": "本地和区域聚会",
+      "workshops": "技能提升和动手实践培训",
+      "screenings": "成员和社区影片放映",
+      "panels": "行业对话和圆桌讨论",
+      "challenges": "创意影片和内容挑战",
+      "lab": "Indie Film Lab 的活动和计划"
+    }
+  },
+  "Pending": {
+    "title": "等待批准",
+    "note": "给主办人的备注（可选）",
+    "approve": "批准",
+    "decline": "拒绝"
+  },
+  "Host": {
+    "none": "Collective+ Creator 及以上即可主办活动。",
+    "memberships": "查看会员方案",
+    "submit": "提交活动",
+    "create": "创建活动",
+    "submitNote": "提交的活动经团队审核后才会发布。",
+    "spaceNote": "你担任版主的房间中的活动会立即发布。"
+  }
+}

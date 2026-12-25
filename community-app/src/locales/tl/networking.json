@@ -1,0 +1,166 @@
+{
+  "Ring": {
+    "noRole": "Wala pang pangunahing role"
+  },
+  "groups": {
+    "directors": {
+      "label": "Mga direktor",
+      "glow": "Asul"
+    },
+    "producers": {
+      "label": "Mga prodyuser",
+      "glow": "Berde"
+    },
+    "actors": {
+      "label": "Mga aktor",
+      "glow": "Dilaw"
+    },
+    "camera": {
+      "label": "Mga sinematograpo / Kamera",
+      "glow": "Pula"
+    },
+    "writers": {
+      "label": "Mga manunulat / Manunulat ng iskrip",
+      "glow": "Lila"
+    },
+    "post": {
+      "label": "Mga editor / Post-production",
+      "glow": "Orange"
+    },
+    "hmw": {
+      "label": "Makeup / Buhok / Wardrobe",
+      "glow": "Pink"
+    },
+    "sound": {
+      "label": "Tunog / Audio",
+      "glow": "Puti"
+    },
+    "art": {
+      "label": "Production Design / Departamento ng Sining",
+      "glow": "Teal"
+    },
+    "lighting": {
+      "label": "Ilaw / Grip",
+      "glow": "Lime Green"
+    }
+  },
+  "Pass": {
+    "kicker": "Backstage pass",
+    "also": "Pati: {{roles}}",
+    "noRole": "Filmmaker",
+    "necklace": "Kuwintas na {{color}}",
+    "scanToConnect": "I-scan para mag-connect",
+    "qrProfile": "QR code para sa profile ni {{name}}",
+    "qrEvent": "QR code para sa {{event}}",
+    "backTitle": "Ituloy ang usapan",
+    "backBody": "I-scan para mahanap ang mga nakilala mo sa {{event}}, mag-connect, at ibahagi ang mga proyekto mo.",
+    "tagline": "Lights. Camera. Komunidad."
+  },
+  "Glow": {
+    "title": "Card na pansubok ng mga glow necklace",
+    "howTo": "Sa madilim na silid, itapat ang bawat glow necklace sa tabi ng tile nito. Tingnan mula sa abot ng kamay at mula sa kabilang dulo ng silid, kasama ang ilang tao (pati ang sinumang color blind). Itala kung aling mga pares ang napagpapalit.",
+    "footer": "Ipinapakita rin sa bawat pass ang pangalan ng role, code, at kulay ng kuwintas, kaya hindi kailanman kulay lang ang paraan para makilala ang mga role."
+  },
+  "RoleColors": {
+    "title": "Mga kulay ng role",
+    "intro": "Isang solidong kulay at maikling code para sa bawat grupo ng mga role. Ito ang outline ng mga avatar ng mga miyembro at ang kulay ng mga backstage pass. Laging kasama ng kulay ang pangalan at code ng role, para walang kailangang kumilala ng mga kulay sa madilim na silid.",
+    "off": "Naka-off ang Mga kulay ng role, kaya wala pang outline ang mga avatar. Puwede mo munang i-set up ang mga kulay rito.",
+    "openModules": "Buksan ang Mga Module",
+    "liveReadOnly": "Ito ang mga panimulang kulay. Darating ang pag-save ng mga pagbabago para sa lahat kapag lumipat na sa Cloudflare; hanggang doon, puwedeng baguhin ang mga ito sa preview.",
+    "closeTitle": "May mga kulay na madaling mapagpalit sa madilim na venue",
+    "closePair": "Magkamukha ang {{a}} at {{b}} (pagkakaiba {{d}}; delikado kapag wala pang 12). Makakatulong ang ibang kulay o code.",
+    "name": "Pangalan",
+    "namePlaceholder": "Pangalan ng grupo",
+    "code": "Code",
+    "color": "Kulay",
+    "pickColor": "Pumili ng kulay para sa {{group}}",
+    "hex": "Code ng kulay para sa {{group}}",
+    "glow": "Kulay ng kuwintas",
+    "retire": "I-retire",
+    "bringBack": "Ibalik",
+    "addGroup": "Magdagdag ng grupo",
+    "rolesTitle": "Aling grupo kabilang ang bawat role",
+    "rolesIntro": "Kinukuha ng bawat role ang grupo nito mula sa departamento nito, o mula sa kategorya nito kapag wala itong departamento. Pumili ng grupo rito para ilagay nang mag-isa ang isang role.",
+    "source": {
+      "role": "{{group}}, itinakda para sa role na ito",
+      "department": "{{group}}, mula sa departamento nito",
+      "category": "{{group}}, mula sa kategorya nito",
+      "none": "{{group}}"
+    },
+    "noColorYet": "Wala pang kulay",
+    "roleGroup": "Grupo para sa {{role}}",
+    "followGroup": "Sundin ang departamento o kategorya nito",
+    "save": "I-save ang mga pagbabago",
+    "discard": "Itapon ang mga pagbabago",
+    "reset": "Bumalik sa panimulang sampu",
+    "resetConfirm": "Ibalik ang sampung panimulang grupo at kulay?",
+    "resetYes": "Ibalik ang mga ito",
+    "saved": "Na-save na.",
+    "errColor": "Kailangan ng {{group}} ng kulay na nakasulat nang tulad ng #2F6BFF.",
+    "errCode": "Kailangan ng {{group}} ng code na 1 hanggang 4 na malalaking letra o numero.",
+    "errName": "Kailangan ng pangalan ng bagong grupo.",
+    "errSameCode": "May dalawang grupong magkapareho ang code. Bigyan ng sariling code ang bawat isa."
+  },
+  "Printer": {
+    "off": "Naka-off ang Event Networking. Puwede kang mag-set up at mag-print ng mga pass dito; walang makikita ang mga miyembro hangga’t hindi ito naka-on.",
+    "title": "Mga backstage pass",
+    "intro": "Mag-print ng mga pass para sa isang in-person na event. Ipinapakita sa bawat pass ang pangunahing role ng tao sa isang band na nasa kulay ng role niya, kasama ang code at kulay ng kuwintas nito, ang iba pa niyang role, at isang QR code papunta sa profile niya.",
+    "untitledEvent": "Event ng Indie Film Collective",
+    "eventName": "Pangalan ng event",
+    "eventNamePlaceholder": "Rooftop Mixer",
+    "when": "Petsa at oras",
+    "whenPlaceholder": "Huw, Dis 4, 7 PM",
+    "chapter": "Chapter (opsyonal)",
+    "chapterPlaceholder": "New York City",
+    "prefix": "Nagsisimula ang numero ng pass sa",
+    "link": "Link ng event para sa likod ng pass (opsyonal)",
+    "linkPlaceholder": "https://",
+    "peopleTitle": "Sino ang makakakuha ng pass",
+    "source": {
+      "members": "Mga miyembro",
+      "sheet": "Spreadsheet"
+    },
+    "search": "Maghanap ng miyembro",
+    "selectShown": "Piliin ang lahat ng ipinapakita",
+    "clear": "I-clear",
+    "picked_one": "{{count}} miyembro ang napili",
+    "picked_other": "{{count}} miyembro ang napili",
+    "sheetHelp": "Isang CSV file na may header row: pangalan, pangunahing role, pangalawang role, pangatlong role, chapter, at link ng profile (pangalan lang ang kailangan). Itinutugma ang mga role sa listahan ng komunidad; napi-print pa rin ang role na walang katugma, sa kulay-abo.",
+    "chooseFile": "Pumili ng CSV file",
+    "sample": "Mag-download ng halimbawa",
+    "loaded_one": "{{name}}: {{count}} tao",
+    "loaded_other": "{{name}}: {{count}} tao",
+    "unmatched": "Wala sa listahan ng mga role, naka-print sa kulay-abo: {{roles}}",
+    "optionsTitle": "Pass at papel",
+    "size": "Laki ng pass",
+    "sizes": {
+      "s43": "4 × 3 in, landscape",
+      "s34": "3 × 4 in, portrait",
+      "s46": "4 × 6 in, portrait"
+    },
+    "paper": "Papel",
+    "letter": "Letter",
+    "a4": "A4",
+    "order": "Pagkakasunod-sunod",
+    "byColor": "Ayon sa kulay, saka pangalan",
+    "byName": "Ayon sa pangalan",
+    "sides": "Mga side",
+    "frontAndBack": "Harap at likod",
+    "frontOnly": "Harap lang",
+    "inkSaver": "Tipid sa tinta (puting background)",
+    "showMore": "Ipakita ang ibang role",
+    "showChapter": "Ipakita ang chapter",
+    "showNumber": "Ipakita ang numero ng pass",
+    "previewTitle": "Preview",
+    "glowCard": "I-print ang card na pansubok ng glow",
+    "print_one": "Mag-print ng {{count}} pass",
+    "print_other": "Mag-print ng {{count}} pass",
+    "printHelp": "Nagpi-print ng {{perSheet}} sa isang papel sa aktuwal na laki (itakda ang scale sa 100%), na may mga linya ng paggupit. Piliin ang “Save as PDF” sa print window para sa PDF. Para sa mga likod, mag-print nang double-sided at {{flip}}.",
+    "flipLong": "i-flip sa mahabang gilid",
+    "flipShort": "i-flip sa maikling gilid",
+    "empty": "Pumili ng mga miyembro o mag-load ng spreadsheet para makita ang mga pass.",
+    "showing": "Ipinapakita ang {{shown}} sa {{count}}. Mapi-print ang lahat.",
+    "phaseNote": "Sa ngayon, profile ng miyembro ang binubuksan ng QR code sa harap. Darating sa mga susunod na phase ang mga page ng event, ang pag-check in sa pamamagitan ng door crew mo, at ang networking Room ng event.",
+    "sheetNote": "{{event}} · papel {{n}} sa {{total}}"
+  }
+}

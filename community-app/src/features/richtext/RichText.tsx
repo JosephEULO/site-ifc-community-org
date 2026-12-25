@@ -13,6 +13,9 @@ import { useT } from '@/core/i18n';
  *
  * `tagged`: on posts and comments, the handles actually tagged (milestone 3). Only those link; anyone
  * who couldn't be tagged, or removed their tag, shows as plain text.
+ *
+ * The text reads in its own direction whatever the page's (dir="auto": Arabic from the right, English from the left).
+ * A tag is marked left to right, so its @ stays in front and it doesn't decide the direction of the words around it.
  */
 export function RichText({ text, className, size = 'md', embeds = true, tagged }: { text: string; className?: string; size?: 'sm' | 'md'; embeds?: boolean; tagged?: string[] }) {
   const doc = useMemo(() => parseRichText(text), [text]);
@@ -20,7 +23,7 @@ export function RichText({ text, className, size = 'md', embeds = true, tagged }
   if (!doc.content.length) return null;
   return (
     <TagContext.Provider value={tags}>
-      <div className={clsx('rich-text', size === 'sm' ? 'rich-text-sm' : 'rich-text-md', className)}>{doc.content.map((b, i) => <Block key={i} block={b} embeds={embeds} />)}</div>
+      <div dir="auto" className={clsx('rich-text', size === 'sm' ? 'rich-text-sm' : 'rich-text-md', className)}>{doc.content.map((b, i) => <Block key={i} block={b} embeds={embeds} />)}</div>
     </TagContext.Provider>
   );
 }
@@ -63,16 +66,16 @@ function wrap(mark: Mark, child: ReactNode): ReactNode {
 
 function ExternalLink({ href, children }: { href: string; children: ReactNode }) {
   const { t } = useT('richtext');
-  return <a href={href} target="_blank" rel="noopener noreferrer nofollow ugc">{children}<span className="sr-only"> {t('newTab')}</span></a>;
+  return <a href={href} dir={typeof children === 'string' && /^https?:/.test(children) ? 'ltr' : undefined} target="_blank" rel="noopener noreferrer nofollow ugc">{children}<span className="sr-only"> {t('newTab')}</span></a>;
 }
 
 function Mention({ handle }: { handle: string }) {
   const { t } = useT('richtext');
   const tags = useContext(TagContext);
   // @everyone is highlighted (not a link) only where an admin or moderator's @everyone notified everyone.
-  if (handle === EVERYONE_HANDLE) return tags?.has(handle) ? <span className="mention mention-everyone" title={t('Mention.everyoneNotified')}>@everyone</span> : <>@{handle}</>; // i18n-ignore: the @everyone handle
-  if (tags) return tags.has(handle) ? <Link to={`/members/${handle}`} className="mention">@{handle}</Link> : <>@{handle}</>;
+  if (handle === EVERYONE_HANDLE) return tags?.has(handle) ? <span dir="ltr" className="mention mention-everyone" title={t('Mention.everyoneNotified')}>@everyone</span> : <>@{handle}</>; // i18n-ignore: the @everyone handle
+  if (tags) return tags.has(handle) ? <Link to={`/members/${handle}`} dir="ltr" className="mention">@{handle}</Link> : <>@{handle}</>;
   const member = getMemberByHandle(handle);
   if (!member) return <>@{handle}</>;
-  return <Link to={`/members/${member.handle}`} className="mention" title={member.displayName}>@{member.handle}</Link>;
+  return <Link to={`/members/${member.handle}`} dir="ltr" className="mention" title={member.displayName}>@{member.handle}</Link>;
 }

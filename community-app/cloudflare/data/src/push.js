@@ -16,7 +16,7 @@
 //   * the link is the notification's own, else /posts/<post id>, else /notifications; one longer than 200 characters or
 //     with anything but letters, digits and / _ ? = & - becomes /notifications;
 //   * the words are push_text's (names and fixed words only, never a post's or message's text), in the member's language
-//     (es, fr or pt) while the Languages module is on (a missing row is on), and English otherwise.
+//     while the Languages module is on (a missing row is on), and English otherwise or for a language without words here.
 //
 // Two ways to call it:
 //   * pushForNotificationStatements(env) with no notification: the statement reads the rows the statement just before
@@ -25,13 +25,14 @@
 //     several rows (an insert ... select) gets a push considered for each.
 //   * pushForNotificationStatements(env, { id }) for a notification already in the table.
 import { serviceModuleReady } from './modules/services.js';
+import { withNewLanguages, phraseWithNewLanguages } from './words/index.js';
 
 /** queue_push: the kinds that never make a push. */
 export const NO_PUSH_KINDS = ['reaction', 'report_outcome'];
 export const PUSH_HEADING = 'Indie Film Collective';
 
-/** private.push_text and private.push_text_in: each kind's words; who is the actor's name. */
-export const PUSH_TEXT = {
+/** private.push_text and private.push_text_in: each kind's words; who is the actor's name. LANG-015's eleven languages are in words/. */
+export const PUSH_TEXT = withNewLanguages({
   en: {
     mention: (who) => who + ' mentioned you',
     everyone: (who) => who + ' posted to everyone',
@@ -140,10 +141,10 @@ export const PUSH_TEXT = {
     invite_accepted: (who) => who + ' aceitou seu convite',
     other: () => 'Você tem uma nova notificação',
   },
-};
+}, 'push');
 /** Who an unknown or deleted actor is, and the tag an AI account always carries, in each language. */
-const SOMEONE = { en: 'Someone', es: 'Alguien', fr: 'Quelqu\'un', pt: 'Alguém' };
-const AI_TAG = { en: ' (AI)', es: ' (IA)', fr: ' (IA)', pt: ' (IA)' };
+const SOMEONE = phraseWithNewLanguages({ en: 'Someone', es: 'Alguien', fr: 'Quelqu\'un', pt: 'Alguém' }, 'extra.someone');
+const AI_TAG = phraseWithNewLanguages({ en: ' (AI)', es: ' (IA)', fr: ' (IA)', pt: ' (IA)' }, 'extra.aiTag');
 
 /** Postgres left(): characters, not UTF-16 units. */
 const left = (s, n) => [...String(s ?? '')].slice(0, n).join('');
@@ -158,20 +159,23 @@ export function pushText(kind, actor, lang = 'en') {
   return left((PUSH_TEXT[l][kind] ?? PUSH_TEXT[l].other)(who), 120);
 }
 
-// The same words as SQL. Built once from PUSH_TEXT, so there is one copy of the wording.
+// The same words for the SQL. Built once from PUSH_TEXT, so there is one copy of the wording. Fifteen languages written out
+// as SQL would be a 50 KB statement for every notification (D1 allows 100 KB), so the words travel beside the statement as
+// one bound JSON value, { language: { kind, …, other, someone, ai } }, and the SQL picks the one line it needs.
 const q = (s) => `'${String(s).replace(/'/g, "''")}'`;
-const WHO = '\u0001';
-const wordsSql = (lang, whoSql) => {
-  const piece = (fn) => fn(WHO).split(WHO).map(q).join(` || ${whoSql} || `).replace(/'' \|\| | \|\| ''/g, '');
-  const kinds = Object.keys(PUSH_TEXT[lang]).filter((k) => k !== 'other');
-  return `case n.kind ${kinds.map((k) => `when ${q(k)} then ${piece(PUSH_TEXT[lang][k])}`).join(' ')} else ${piece(PUSH_TEXT[lang].other)} end`;
-};
-const whoSql = (lang) => `coalesce(substr(a.display_name, 1, 55) || case when a.is_ai = 1 then ${q(AI_TAG[lang])} else '' end, ${q(SOMEONE[lang])})`;
-const BODY_SQL = `substr(case
-    when coalesce((select m.enabled from community_modules m where m.id = 'languages'), 1) = 1 and s.language = 'es' then ${wordsSql('es', whoSql('es'))}
-    when coalesce((select m.enabled from community_modules m where m.id = 'languages'), 1) = 1 and s.language = 'fr' then ${wordsSql('fr', whoSql('fr'))}
-    when coalesce((select m.enabled from community_modules m where m.id = 'languages'), 1) = 1 and s.language = 'pt' then ${wordsSql('pt', whoSql('pt'))}
-    else ${wordsSql('en', whoSql('en'))} end, 1, 120)`;
+const WHO = '\u0001'; // where the actor's name goes; char(1) in the SQL
+const LANGS = Object.keys(PUSH_TEXT);
+const KINDS = Object.keys(PUSH_TEXT.en).filter((k) => k !== 'other');
+const WORDS_JSON = JSON.stringify(Object.fromEntries(LANGS.map((l) => [l, {
+  ...Object.fromEntries([...KINDS, 'other'].map((k) => [k, PUSH_TEXT[l][k](WHO)])), someone: SOMEONE[l], ai: AI_TAG[l],
+}])));
+/** The member's language while the Languages module is on (a missing row is on) and there are words in it; else English. */
+const LANG_SQL = `case when coalesce((select m.enabled from community_modules m where m.id = 'languages'), 1) = 1
+      and s.language in (${LANGS.map(q).join(', ')}) then s.language else 'en' end`;
+// Only known languages and kinds are ever put in a path, so the path is always a plain one.
+const wordSql = (key) => `json_extract(?3, '$.' || ${LANG_SQL} || '.' || ${key})`;
+const WHO_SQL = `coalesce(substr(a.display_name, 1, 55) || case when a.is_ai = 1 then ${wordSql("'ai'")} else '' end, ${wordSql("'someone'")})`;
+const BODY_SQL = `substr(replace(${wordSql(`case when n.kind in (${KINDS.map(q).join(', ')}) then n.kind else 'other' end`)}, char(1), ${WHO_SQL}), 1, 120)`;
 // queue_push's link: the notification's own, a post's page, or Notifications; anything that isn't a plain site path
 // (^/[A-Za-z0-9/_?=&-]*$, at most 200 characters) becomes Notifications. D1 has no regular expressions: GLOB says the same.
 const DEST_SQL = `coalesce(n.link, case when n.post_id is not null then '/posts/' || n.post_id end, '/notifications')`;
@@ -195,7 +199,9 @@ const insertSql = (which) => `with b as materialized (select last_insert_rowid()
     and not exists (select 1 from push_outbox o join notifications o2 on o2.id = o.notification_id
       where o.profile_id = n.profile_id and o2.kind = n.kind and o2.actor_id is n.actor_id and o.created_at > ?2)`;
 const JUST_INSERTED = insertSql('n.id > (select hi - k from b) and n.id <= (select hi from b)');
-const BY_ID = insertSql('n.id = ?3');
+const BY_ID = insertSql('n.id = ?4');
+/** How big a push statement and its words are, for the test that keeps them well inside D1's limits. */
+export const PUSH_SIZES = { sql: () => Math.max(JUST_INSERTED.length, BY_ID.length), words: () => new TextEncoder().encode(WORDS_JSON).length };
 
 /**
  * The push for a notification, as statements for the same env.DB.batch([...]): [] when the push module's keys aren't
@@ -210,6 +216,6 @@ export function pushForNotificationStatements(env, notification = null) {
   const twoMinutesAgo = new Date(now - 2 * 60e3).toISOString();
   const id = notification?.id;
   return id === undefined || id === null
-    ? [env.DB.prepare(JUST_INSERTED).bind(at, twoMinutesAgo)]
-    : [env.DB.prepare(BY_ID).bind(at, twoMinutesAgo, Number(id))];
+    ? [env.DB.prepare(JUST_INSERTED).bind(at, twoMinutesAgo, WORDS_JSON)]
+    : [env.DB.prepare(BY_ID).bind(at, twoMinutesAgo, WORDS_JSON, Number(id))];
 }

@@ -1,0 +1,76 @@
+{
+  "newTab": "(si apre in una nuova scheda)",
+  "Mention": {
+    "everyoneNotified": "Tutti i membri hanno ricevuto una notifica"
+  },
+  "Embed": {
+    "videoFile": "File video",
+    "audioFile": "File audio",
+    "siteVideo": "Video {{site}}",
+    "siteAudio": "Audio {{site}}"
+  },
+  "MediaEmbed": {
+    "openOn": "Apri su {{site}}",
+    "watchOn": "Guarda su {{site}}",
+    "openItsSite": "Apri sul sito di origine",
+    "watchItsSite": "Guarda sul sito di origine",
+    "download": "Scarica il video",
+    "listenOn": "Ascolta su {{site}}",
+    "playOn": "Riproduci su {{site}}",
+    "videoPlayer": "Player video {{site}}",
+    "audioPlayer": "Player audio {{site}}"
+  },
+  "EmbedNodeView": {
+    "unsupported": "Link non supportato",
+    "hidePreview": "Nascondi anteprima",
+    "preview": "Anteprima",
+    "player": "player"
+  },
+  "Case": {
+    "changedTo": "Testo cambiato in {{mode}}",
+    "upper": "MAIUSCOLO",
+    "lower": "minuscolo",
+    "title": "Iniziali Maiuscole",
+    "selectFirst": "Seleziona del testo per cambiare maiuscole e minuscole"
+  },
+  "RichTextEditor": {
+    "noPaste": "Qui non si possono incollare file. Usa il pulsante per allegare le immagini; condividi video e audio come link.",
+    "noDrop": "Qui non si possono trascinare file. Usa il pulsante per allegare le immagini; condividi video e audio come link.",
+    "found_one": "{{count}} persona trovata. Usa le frecce su e giù, poi Invio per taggare.",
+    "found_many": "{{count}} persone trovate. Usa le frecce su e giù, poi Invio per taggare.",
+    "found_other": "{{count}} persone trovate. Usa le frecce su e giù, poi Invio per taggare.",
+    "noMatch": "Nessuna persona da taggare corrisponde.",
+    "hintEmbeds": "Scrivi @ per taggare qualcuno. Incolla un link video o audio su una riga a sé per aggiungere un player.",
+    "hint": "Scrivi @ per taggare qualcuno.",
+    "charsLeft_one": "{{n}} carattere rimasto",
+    "charsLeft_many": "{{n}} caratteri rimasti",
+    "charsLeft_other": "{{n}} caratteri rimasti"
+  },
+  "Toolbar": {
+    "label": "Formattazione",
+    "bold": "Grassetto",
+    "italic": "Corsivo",
+    "heading": "Titolo",
+    "subheading": "Sottotitolo",
+    "changeCase": "Cambia maiuscole e minuscole (MAIUSCOLO, minuscolo, Iniziali Maiuscole)",
+    "bullets": "Elenco puntato",
+    "numbers": "Elenco numerato",
+    "quote": "Citazione",
+    "editLink": "Modifica link",
+    "addLink": "Aggiungi link",
+    "addEmbed": "Aggiungi un link video o audio"
+  },
+  "UrlPanel": {
+    "cantPlay": "Non è un link che possiamo riprodurre. Usa {{sites}}.",
+    "badLink": "Usa un indirizzo web che inizi con https://, oppure un link email.",
+    "linkAddress": "Indirizzo del link",
+    "embedLink": "Link video o audio",
+    "addPlayer": "Aggiungi player",
+    "removeLink": "Rimuovi link",
+    "worksWith": "Funziona con {{sites}}."
+  },
+  "MentionList": {
+    "label": "Persone da taggare",
+    "everyoneHint": "Avvisa ogni membro che può vedere questo post"
+  }
+}

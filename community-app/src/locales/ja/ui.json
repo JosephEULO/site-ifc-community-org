@@ -1,0 +1,22 @@
+{
+  "RoleLine": {
+    "roles": "役割：",
+    "everyoneInSpace": "このルームの{{role}}全員",
+    "everyoneInCollective": "Collective の{{role}}全員"
+  },
+  "AiBadge": {
+    "title": "人ではなく、AI のアカウントです",
+    "tag": "AI",
+    "account": "アカウント"
+  },
+  "LiveBadge": {
+    "live": "ライブ",
+    "liveNowTitle": "ライブ配信中：{{title}}",
+    "note": "ライブ配信中",
+    "noteTitle": "ライブ配信中：{{title}}"
+  },
+  "DateTile": {
+    "live": "{{date}}、ライブ配信中",
+    "liveTitle": "{{date}}、ライブ配信中：{{title}}"
+  }
+}

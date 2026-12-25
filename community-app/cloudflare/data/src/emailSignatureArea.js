@@ -25,28 +25,31 @@
  * contact card only from CONTACT_CARD_URL. This Worker has none of them today, so those rows are left out (the website's
  * own emails show them). signatureAreaOptions(env) reads them, so setting them later fills the rows in with no code change.
  *
- * Small labels are in the four email languages (es/fr/pt await a native speaker's review); the name, title and the
- * "Lights. Camera. Community." line stay as the owner wrote them.
+ * Small labels are in every email language (all but English await a native speaker's review; the eleven added in LANG-015
+ * are in words/); the name, title and the "Lights. Camera. Community." line stay as the owner wrote them. In Arabic the
+ * signature block keeps its left-to-right layout (a name, addresses and icons); only the footer's words run right to left.
  */
+import { withNewLanguages, phraseWithNewLanguages } from './words/index.js';
+import { dirAttr, isRtl, letterSpacing } from './words/script.js';
 
 /** Where the website keeps the email pictures. */
 export const EMAIL_ASSETS = 'https://www.theindiefilmcollective.org/assets/email/';
 /** The organisation's public address, as on the website's footer and its emails (CAN-SPAM). POSTAL_ADDRESS can change it. */
 export const DEFAULT_POSTAL = 'Indie Film Collective, 668 N. Broad St, Studio A-7, Elizabeth, NJ 07208';
 const FACEBOOK_GROUP = 'https://www.facebook.com/groups/IndieFilmCollective';
-const SIG_NONPROFIT = Object.freeze({
+const SIG_NONPROFIT = Object.freeze(phraseWithNewLanguages({
   en: 'Incorporated nonprofit · Federal 501(c)(3) recognition pending',
   es: 'Organización sin fines de lucro constituida · Reconocimiento federal 501(c)(3) pendiente',
   fr: 'Association à but non lucratif constituée · Reconnaissance fédérale 501(c)(3) en attente',
   pt: 'Organização sem fins lucrativos constituída · Reconhecimento federal 501(c)(3) pendente',
-});
+}, 'extra.nonprofit'));
 /** The area's own words. */
-const SIG_WORDS = Object.freeze({
+export const SIG_WORDS = Object.freeze(withNewLanguages({
   en: { withKindness: 'With Kindness,', followMyWork: 'Follow my work', saveContact: 'Save my contact', followCollective: 'Follow the collective: ', facebookGroup: 'Facebook group' },
   es: { withKindness: 'Con amabilidad,', followMyWork: 'Sigue mi trabajo', saveContact: 'Guardar mi contacto', followCollective: 'Sigue al colectivo: ', facebookGroup: 'Grupo de Facebook' },
   fr: { withKindness: 'Avec bienveillance,', followMyWork: 'Suivez mon travail', saveContact: 'Enregistrer mon contact', followCollective: 'Suivez le collectif : ', facebookGroup: 'Groupe Facebook' },
   pt: { withKindness: 'Com gentileza,', followMyWork: 'Siga meu trabalho', saveContact: 'Salvar meu contato', followCollective: 'Siga o coletivo: ', facebookGroup: 'Grupo no Facebook' },
-});
+}, 'sig'));
 const sigLang = (lang) => (SIG_WORDS[lang] ? lang : 'en');
 
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -78,6 +81,8 @@ export function signatureAreaOptions(env) {
 export function signatureArea(opts = {}) {
   const lang = sigLang(opts.lang);
   const w = SIG_WORDS[lang];
+  // Nothing for a left-to-right language, so its emails read as they always did.
+  const ltr = isRtl(lang) ? ' dir="ltr"' : '';
   const noLinks = opts.noLinks === true;
   const wa = noLinks ? '' : httpsUrl(opts.whatsappUrl);
   const phone = phoneOf(opts.senderPhone);
@@ -97,9 +102,9 @@ export function signatureArea(opts = {}) {
   const css = '.sig-soctbl a img{transition:transform .15s ease}.sig-soctbl a:hover img{transform:translateY(-2px)}.sig-soctbl a:hover .ico-w{display:none!important}.sig-soctbl a:hover .ico-g{display:block!important;max-height:none!important;overflow:visible!important}';
   const mediaCss = '.sig-photo{width:76px!important;height:74px!important}.sig-photo-td{width:86px!important;padding-right:10px!important}.sig-lcc{font-size:18px!important}.sig-rows td{font-size:9px!important}.sig-ico-td{width:15px!important}.sig-ico-td img{width:11px!important;height:11px!important}.sig-btnwrap{display:block!important;margin-top:6px!important}.sig-socwrap{display:block!important;margin:0 0 4px!important}.sig-soctbl td{padding:0 8px 0 0!important}.t-full{display:none!important}.t-short{display:inline!important;max-height:none!important;overflow:visible!important}';
   const footerMediaCss = '.f-co{display:block!important}.f-sep{display:none!important}';
-  const signatureHtml = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:17.5px;border-top:1.0px solid #2a2a30"><tr><td style="padding:14.5px 0 0;color:#ffffff">
+  const signatureHtml = `<table${ltr} role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:17.5px;border-top:1.0px solid #2a2a30"><tr><td style="padding:14.5px 0 0;color:#ffffff">
 <p class="sig-lcc" style="margin:0 0 17.5px;text-align:center;font-family:Georgia,'Times New Roman',serif;font-size:20px;font-weight:600;line-height:1.15;color:#ffffff">Lights. Camera. <em style="color:#fcc01a">Community.</em></p>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="font-size:0;line-height:0;color:#ffffff">&nbsp;</td><td class="sig-kind" style="padding:0 0 26px;font-family:Georgia,'Times New Roman',serif;font-size:17px;font-style:italic;line-height:1.2;color:#ffffff">${esc(w.withKindness)}</td></tr>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="font-size:0;line-height:0;color:#ffffff">&nbsp;</td><td class="sig-kind" style="padding:0 0 26px;font-family:Georgia,'Times New Roman',serif;font-size:17px;font-style:${isRtl(lang) ? 'normal' : 'italic'};line-height:1.2;color:#ffffff">${isRtl(lang) ? `<span dir="rtl">${esc(w.withKindness)}</span>` : esc(w.withKindness)}</td></tr>
 <tr><td class="sig-photo-td" width="89.5" valign="top" style="padding:0 13px 0 0;color:#ffffff"><img class="sig-photo" src="${img('photo2.jpg')}" width="83" height="81" alt="Joseph Eulo" style="display:block;width:83px;height:81px;border:2.5px solid #fcc01a;border-radius:13px"></td>
 <td valign="top" style="color:#ffffff">
 <img class="sig-sig" src="${img('signature-white.png')}" width="195" alt="Joseph Eulo signature" style="display:block;width:195px;max-width:100%;height:auto;border:0;margin:0 0 3px">
@@ -111,17 +116,17 @@ ${phone ? cRow('c-phone.png', 'sig-c', a(`href="tel:${esc(phone.tel)}" style="co
 ${cRow('c-community.png', 'sig-c', a('target="_blank" rel="noopener" href="https://www.theindiefilmcollective.org/" style="color:#ffffff;text-decoration:none"', 'theindiefilmcollective.org'))}
 </table>
 <div style="margin-top:12px">
-<div class="sig-socwrap" style="display:inline-block;vertical-align:bottom;margin:0 8px 5px 0"><p class="sig-mywork" style="margin:0 0 5px;font-family:Montserrat,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#8e8e94">${esc(w.followMyWork)}</p><table class="sig-soctbl" role="presentation" cellpadding="0" cellspacing="0"><tr>${social}</tr></table></div>
+<div class="sig-socwrap" style="display:inline-block;vertical-align:bottom;margin:0 8px 5px 0"><p class="sig-mywork" style="margin:0 0 5px;font-family:Montserrat,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:9px;font-weight:700;letter-spacing:${letterSpacing(lang, '1.5px')};text-transform:uppercase;color:#8e8e94">${esc(w.followMyWork)}</p><table class="sig-soctbl" role="presentation" cellpadding="0" cellspacing="0"><tr>${social}</tr></table></div>
 ${vcard ? `<div class="sig-btnwrap" style="display:inline-block;vertical-align:bottom;margin:0 0 5px"><table class="sig-btntbl" role="presentation" cellpadding="0" cellspacing="0"><tr><td bgcolor="#fcc01a" style="background:#fcc01a;border-radius:3px;color:#0b0b0d"><a href="${esc(vcard)}" download="Joseph Eulo.vcf" style="display:inline-block;font-family:Montserrat,'Helvetica Neue',Helvetica,Arial,sans-serif;color:#0b0b0d;font-weight:700;font-size:10px;text-decoration:none;padding:5px 10px;white-space:nowrap">${esc(w.saveContact)}</a></td></tr></table></div>\n` : ''}</div>
 </td></tr></table>
 </td></tr></table>`;
   const linkHtml = links.map((l) => ` · <a href="${esc(l.href)}" style="color:#b0b0b4">${esc(l.label)}</a>`).join('');
   // The website's footer, with its font written on the cell: this layout's table sets no font of its own.
-  const footerHtml = `<tr><td bgcolor="#08080a" align="center" style="background:#08080a;border-top:1px solid #2a2a30;padding:16px 20px 14px;font-family:Helvetica,Arial,sans-serif;font-size:11px;line-height:1.5;color:#8e8e94">
+  const footerHtml = `<tr><td${dirAttr(lang)} bgcolor="#08080a" align="center" style="background:#08080a;border-top:1px solid #2a2a30;padding:16px 20px 14px;font-family:Helvetica,Arial,sans-serif;font-size:11px;line-height:1.5;color:#8e8e94">
 <p style="margin:0 0 8px;color:#8e8e94">${esc(w.followCollective)}${a(`target="_blank" rel="noopener" href="${FACEBOOK_GROUP}" style="color:#fcc01a;font-weight:600;text-decoration:none"`, esc(w.facebookGroup))}${wa ? ` · <a target="_blank" rel="noopener" href="${esc(wa)}" style="color:#fcc01a;font-weight:600;text-decoration:none">WhatsApp</a>` : ''}</p>
-<p style="margin:0;color:#8e8e94"><span class="f-co" style="color:#c8c8cc;font-weight:600">indie film collective inc.</span></p>
+<p${ltr} style="margin:0;color:#8e8e94"><span class="f-co" style="color:#c8c8cc;font-weight:600">indie film collective inc.</span></p>
 <p class="f-np" style="margin:0;color:#8e8e94">${esc(SIG_NONPROFIT[lang])}</p>
-<p class="f-addr" style="margin:0;color:#8e8e94">${esc(street)}</p>
+<p class="f-addr"${ltr} style="margin:0;color:#8e8e94">${esc(street)}</p>
 ${reason || linkHtml ? `<p style="margin:0;color:#8e8e94">${esc(reason)}${reason ? linkHtml : linkHtml.replace(/^ · /, '')}</p>\n` : ''}</td></tr>`;
   const signatureText = ['Lights. Camera. Community.', w.withKindness,
     ['Joseph A. Eulo', 'Founder & Community Director', 'indie film collective', ...(phone ? [phone.show] : []), 'joseph.eulo@theindiefilmcollective.org', 'theindiefilmcollective.org'].join('\n')].join('\n\n');

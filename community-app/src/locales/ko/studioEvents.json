@@ -1,0 +1,117 @@
+{
+  "Page": {
+    "dates": {
+      "week": "앞으로 7일",
+      "month": "이번 달",
+      "next-month": "다음 달",
+      "label": "날짜"
+    },
+    "eventsOn": "{{date}} 이벤트",
+    "upcoming": "다가오는 이벤트",
+    "photoLabel": "이벤트 페이지 헤더",
+    "eyebrow": "이벤트",
+    "title": "이벤트",
+    "preview": "미리보기: 참석 신청은 이 브라우저에만 남아요",
+    "intro": "독립 영화인을 위한 상영회, 모임, 워크숍, 챌린지, 커뮤니티 이벤트예요.",
+    "types": "이벤트 종류",
+    "search": "이벤트 검색",
+    "searchPlaceholder": "제목, 장소, 키워드로 이벤트 검색…",
+    "location": "장소",
+    "allLocations": "모든 장소",
+    "online": "온라인",
+    "allDates": "모든 날짜",
+    "layout": "레이아웃",
+    "grid": "그리드 보기",
+    "list": "목록 보기",
+    "viewAll": "모든 이벤트 보기",
+    "matches_other": "조건에 맞는 이벤트가 {{count}}개 있어요.",
+    "clear": "필터 지우기",
+    "noneScheduled": "아직 예정된 이벤트가 없어요. 새 모임, 워크숍, 상영회가 여기에 표시돼요.",
+    "noMatch": "조건에 맞는 이벤트가 없어요. 다른 탭, 장소, 날짜로 찾아보세요.",
+    "showMore": "더 보기",
+    "past": "지난 이벤트({{count}})",
+    "pastLabel": "지난 이벤트",
+    "aside": "만들기, 캘린더, 내 이벤트"
+  },
+  "Row": {
+    "staff": "{{title}} 운영진 작업",
+    "edit": "이벤트 수정",
+    "admin": "사진, 신청, 관리",
+    "cancelled": "취소됨",
+    "postponed": "연기됨"
+  },
+  "Register": {
+    "register": "신청하기",
+    "failed": "처리하지 못했어요.",
+    "waitlisted": "자리가 다 차서 대기자 명단에 올랐어요.",
+    "registered": "{{title}} 신청이 완료됐어요.",
+    "cancelled": "신청이 취소됐어요.",
+    "join": "가입하고 신청하기",
+    "onWaitlist": "대기자 명단에 있음",
+    "signedUp": "신청했어요",
+    "going": "참석해요",
+    "leave": "대기자 명단에서 나가기",
+    "cancel": "취소",
+    "closed": "신청이 마감됐어요",
+    "joinWaitlist": "대기자 명단에 등록"
+  },
+  "Calendar": {
+    "label": "이벤트 캘린더",
+    "prev": "이전 달",
+    "next": "다음 달",
+    "events_other": ", 이벤트 {{count}}개",
+    "noEvents": ", 이벤트 없음",
+    "today": ", 오늘"
+  },
+  "Card": {
+    "range": "{{year}} {{start}} – {{end}}",
+    "when": "{{day}} · {{time}}",
+    "waiting": "승인 대기 중",
+    "declined": "거절됨",
+    "declinedNote": "거절됨: {{note}}",
+    "unfeature": "주목 해제",
+    "feature": "주목 이벤트로 설정",
+    "labMembers": "Lab 멤버"
+  },
+  "Featured": {
+    "eyebrow": "주목할 이벤트",
+    "view": "이벤트 보기"
+  },
+  "Mine": {
+    "registered": "신청함",
+    "attending": "참석",
+    "interested": "관심 있음",
+    "waitlist": "대기자 명단",
+    "title": "내 이벤트",
+    "empty": "참석 신청한 이벤트가 여기에 표시돼요.",
+    "more": "{{title}} 더보기",
+    "view": "이벤트 보기",
+    "notInterested": "관심 없음",
+    "cancel": "내 참석 신청 취소"
+  },
+  "Categories": {
+    "title": "이벤트 카테고리",
+    "notes": {
+      "meetups": "동네와 지역에서 열리는 모임",
+      "workshops": "실력을 키우는 실습 교육",
+      "screenings": "멤버와 커뮤니티의 영화 상영회",
+      "panels": "업계 이야기와 라운드테이블",
+      "challenges": "영화와 콘텐츠 창작 챌린지",
+      "lab": "Indie Film Lab 이벤트와 프로그램"
+    }
+  },
+  "Pending": {
+    "title": "승인 대기 중",
+    "note": "호스트에게 남기는 메모(선택)",
+    "approve": "승인",
+    "decline": "거절"
+  },
+  "Host": {
+    "none": "이벤트 주최는 Collective+ Creator 이상에서 할 수 있어요.",
+    "memberships": "멤버십 보기",
+    "submit": "이벤트 제안하기",
+    "create": "이벤트 만들기",
+    "submitNote": "제안한 이벤트는 운영팀이 검토한 다음 공개돼요.",
+    "spaceNote": "내가 모더레이터로 있는 룸의 이벤트는 바로 공개돼요."
+  }
+}

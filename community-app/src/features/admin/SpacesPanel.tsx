@@ -18,7 +18,7 @@ import { SpaceRequestsSection } from './SpaceRequestsSection';
 import { isSuperAdmin } from '@/core/permissions';
 import { fmtNumber, Trans, useT } from '@/core/i18n';
 
-const inputClass = 'w-full border border-line bg-[var(--color-input)] px-3 py-2.5 text-sm text-text focus:border-tungsten focus:outline-none';
+const inputClass = 'w-full border border-line bg-[var(--color-input)] px-3 py-2.5 text-sm text-text focus:border-tungsten focus:outline-none not-[select]:[unicode-bidi:plaintext]';
 const labelClass = 'flex flex-col gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted';
 const editableVisibility: SpaceVisibility[] = ['public', 'members', 'private'];
 

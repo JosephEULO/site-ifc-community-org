@@ -1,0 +1,353 @@
+{
+  "roles": {
+    "actor": "अभिनेता / अभिनेत्री",
+    "voice-actor": "वॉइस आर्टिस्ट",
+    "stunt-performer": "स्टंट परफ़ॉर्मर",
+    "dancer": "डांसर",
+    "movement-artist": "मूवमेंट आर्टिस्ट",
+    "host": "होस्ट या प्रेज़ेंटर",
+    "background": "जूनियर आर्टिस्ट",
+    "screenwriter": "पटकथा लेखक",
+    "writer": "लेखक",
+    "composer": "संगीतकार",
+    "musician": "संगीतकार (वादक/गायक)",
+    "photographer": "फ़ोटोग्राफ़र",
+    "illustrator": "इलस्ट्रेटर या स्टोरीबोर्ड आर्टिस्ट",
+    "animator": "एनिमेटर",
+    "production-designer": "प्रोडक्शन डिज़ाइनर",
+    "art-director": "आर्ट डायरेक्टर",
+    "set-decorator": "सेट डेकोरेटर",
+    "props": "प्रॉप्स",
+    "costume-designer": "कॉस्ट्यूम डिज़ाइनर",
+    "wardrobe": "वॉर्डरोब",
+    "makeup-artist": "हेयर और मेकअप",
+    "sfx-makeup": "SFX मेकअप",
+    "director": "निर्देशक",
+    "assistant-director": "सहायक निर्देशक",
+    "casting-director": "कास्टिंग डायरेक्टर",
+    "script-supervisor": "स्क्रिप्ट सुपरवाइज़र",
+    "producer": "प्रोड्यूसर",
+    "executive-producer": "एग्ज़ीक्यूटिव प्रोड्यूसर",
+    "line-producer": "लाइन प्रोड्यूसर",
+    "location-manager": "लोकेशन मैनेजर",
+    "production-manager": "प्रोडक्शन मैनेजर",
+    "production-coordinator": "प्रोडक्शन कोऑर्डिनेटर",
+    "production-assistant": "प्रोडक्शन असिस्टेंट",
+    "showrunner": "क्रिएटर / शोरनर",
+    "development": "डेवलपमेंट",
+    "story-editor": "स्टोरी एडिटर",
+    "cinematographer": "सिनेमैटोग्राफ़र",
+    "dop": "DoP",
+    "camera-operator": "कैमरा ऑपरेटर",
+    "first-ac": "फ़र्स्ट AC",
+    "second-ac": "सेकंड AC",
+    "dit": "DIT",
+    "drone-operator": "ड्रोन ऑपरेटर",
+    "steadicam-operator": "स्टेडीकैम ऑपरेटर",
+    "bts-photographer": "BTS फ़ोटोग्राफ़र",
+    "gaffer": "गैफ़र",
+    "best-boy": "बेस्ट बॉय",
+    "key-grip": "की ग्रिप",
+    "grip": "ग्रिप",
+    "production-sound-mixer": "प्रोडक्शन साउंड मिक्सर",
+    "boom-operator": "बूम ऑपरेटर",
+    "sound": "साउंड डिज़ाइनर",
+    "re-recording-mixer": "री-रिकॉर्डिंग मिक्सर",
+    "editor": "एडिटर",
+    "assistant-editor": "असिस्टेंट एडिटर",
+    "colorist": "कलरिस्ट",
+    "vfx-artist": "VFX आर्टिस्ट",
+    "motion-graphics": "मोशन ग्राफ़िक्स",
+    "film-fan": "फ़िल्म फ़ैन",
+    "festival-goer": "फ़ेस्टिवल के शौकीन",
+    "critic": "समीक्षक",
+    "podcaster": "पॉडकास्टर",
+    "film-club-host": "फ़िल्म क्लब होस्ट",
+    "sponsor": "स्पॉन्सर",
+    "brand-partner": "ब्रांड पार्टनर",
+    "investor": "निवेशक",
+    "donor": "दानदाता या संरक्षक",
+    "venue-owner": "वेन्यू या लोकेशन के मालिक",
+    "volunteer": "वॉलंटियर",
+    "agent-manager": "एजेंट या मैनेजर",
+    "distributor": "डिस्ट्रीब्यूटर",
+    "festival-programmer": "फ़ेस्टिवल प्रोग्रामर",
+    "publicist": "पब्लिसिस्ट",
+    "sales-agent": "सेल्स एजेंट",
+    "student": "विद्यार्थी",
+    "film-teacher": "फ़िल्म शिक्षक या एजुकेटर",
+    "mentor": "मेंटर",
+    "aspiring-filmmaker": "उभरते फ़िल्मकार"
+  },
+  "showAs": {
+    "actor": {
+      "actress": "अभिनेत्री"
+    }
+  },
+  "categories": {
+    "actor": {
+      "label": "अभिनेता / अभिनेत्री",
+      "description": "स्क्रीन, मंच और माइक के कलाकार।"
+    },
+    "artist": {
+      "label": "कलाकार",
+      "description": "लेखक, संगीतकार, डिज़ाइनर और विज़ुअल आर्टिस्ट।"
+    },
+    "filmmaker": {
+      "label": "फ़िल्मकार",
+      "description": "निर्देशक, प्रोड्यूसर और प्रोडक्शन क्रू।"
+    },
+    "film-lover": {
+      "label": "फ़िल्म प्रेमी",
+      "description": "फ़ैन, फ़ेस्टिवल के शौकीन, समीक्षक, पॉडकास्टर और फ़िल्म क्लब होस्ट।"
+    },
+    "sponsor": {
+      "label": "स्पॉन्सर",
+      "description": "स्वतंत्र फ़िल्मों का साथ देने वाले स्पॉन्सर, ब्रांड पार्टनर और निवेशक।"
+    },
+    "supporter": {
+      "label": "समर्थक",
+      "description": "दानदाता, संरक्षक, वेन्यू और लोकेशन के मालिक और वॉलंटियर।"
+    },
+    "industry": {
+      "label": "इंडस्ट्री",
+      "description": "एजेंट, मैनेजर, कास्टिंग, डिस्ट्रीब्यूशन, फ़ेस्टिवल, पब्लिसिटी और सेल्स।"
+    },
+    "learning": {
+      "label": "सीखना",
+      "description": "विद्यार्थी, शिक्षक, मेंटर और उभरते फ़िल्मकार।"
+    }
+  },
+  "departments": {
+    "directing": "निर्देशन",
+    "producing": "प्रोडक्शन",
+    "writing": "लेखन",
+    "camera": "कैमरा",
+    "lighting-grip": "लाइटिंग और ग्रिप",
+    "sound": "साउंड",
+    "post": "पोस्ट-प्रोडक्शन",
+    "art": "आर्ट डिपार्टमेंट",
+    "hair-makeup": "हेयर और मेकअप",
+    "wardrobe": "वॉर्डरोब"
+  },
+  "sections": {
+    "headshots": {
+      "label": "हेडशॉट",
+      "description": "हाल के हेडशॉट, फ़ोटोग्राफ़र के क्रेडिट के साथ।",
+      "fields": {
+        "media": "इमेज",
+        "caption": "फ़ोटोग्राफ़र या कैप्शन"
+      }
+    },
+    "acting-reel": {
+      "label": "एक्टिंग रील",
+      "description": "YouTube या Vimeo की रील, साथ-साथ दिखाई गईं।",
+      "fields": {
+        "video": "वीडियो लिंक",
+        "title": "टाइटल",
+        "length": "अवधि"
+      }
+    },
+    "acting-credits": {
+      "label": "एक्टिंग क्रेडिट",
+      "description": "प्रोडक्शन, भूमिका, निर्देशक और साल।",
+      "fields": {
+        "title": "टाइटल",
+        "role": "किरदार या भूमिका",
+        "year": "साल",
+        "note": "निर्देशक, फ़ेस्टिवल या लिंक"
+      },
+      "placeholders": {
+        "title": "प्रोजेक्ट का टाइटल"
+      }
+    },
+    "special-skills": {
+      "label": "खास हुनर",
+      "description": "लहजे, भाषाएँ, फ़ाइट, वाद्ययंत्र।",
+      "fields": {
+        "item": "हुनर"
+      }
+    },
+    "filmography": {
+      "label": "फ़िल्मोग्राफ़ी",
+      "description": "टाइटल, साल, भूमिकाएँ और फ़ेस्टिवल।",
+      "fields": {
+        "title": "टाइटल",
+        "role": "फ़िल्म में भूमिका",
+        "year": "साल",
+        "note": "निर्देशक, फ़ेस्टिवल या लिंक"
+      },
+      "placeholders": {
+        "title": "प्रोजेक्ट का टाइटल"
+      }
+    },
+    "production-credits": {
+      "label": "प्रोडक्शन क्रेडिट",
+      "description": "टाइटल, डिपार्टमेंट, पद और साल।",
+      "fields": {
+        "title": "टाइटल",
+        "role": "पद",
+        "year": "साल",
+        "note": "निर्देशक, फ़ेस्टिवल या लिंक"
+      },
+      "placeholders": {
+        "title": "प्रोजेक्ट का टाइटल"
+      }
+    },
+    "demo-reel": {
+      "label": "डेमो रील",
+      "description": "YouTube या Vimeo से आपके हुनर की रील, साथ-साथ दिखाई गईं।",
+      "fields": {
+        "video": "वीडियो लिंक",
+        "title": "टाइटल",
+        "length": "अवधि"
+      }
+    },
+    "writing-samples": {
+      "label": "लेखन के नमूने",
+      "description": "टाइटल, लॉगलाइन, फ़ॉर्मैट और पेज की संख्या।",
+      "fields": {
+        "title": "टाइटल",
+        "format": "फ़ॉर्मैट",
+        "detail": "लॉगलाइन",
+        "meta": "पेज"
+      },
+      "placeholders": {
+        "meta": "12 पेज"
+      }
+    },
+    "audio-samples": {
+      "label": "ऑडियो नमूने",
+      "description": "ट्रैक, आवाज़ के नमूने या मिक्स।",
+      "fields": {
+        "title": "टाइटल",
+        "format": "प्रकार",
+        "detail": "नोट्स",
+        "meta": "अवधि"
+      }
+    },
+    "gallery": {
+      "label": "गैलरी",
+      "description": "कैप्शन वाली इमेज।",
+      "fields": {
+        "media": "इमेज",
+        "caption": "कैप्शन"
+      }
+    },
+    "equipment": {
+      "label": "इक्विपमेंट",
+      "description": "गियर जो आपका अपना है या जो आप सेट पर लाते हैं।",
+      "fields": {
+        "item": "आइटम"
+      }
+    }
+  },
+  "options": {
+    "feature": "फ़ीचर फ़िल्म",
+    "short": "शॉर्ट फ़िल्म",
+    "pilot": "पायलट",
+    "play": "नाटक",
+    "other": "अन्य",
+    "score": "बैकग्राउंड स्कोर",
+    "song": "गाना",
+    "voiceSample": "आवाज़ का नमूना",
+    "mix": "मिक्स",
+    "soundDesign": "साउंड डिज़ाइन"
+  },
+  "groups": {
+    "actors": {
+      "label": "एक्टर",
+      "tagline": "टैलेंट खोजें",
+      "description": "स्क्रीन, मंच और माइक के कलाकार: लीड से लेकर बैकग्राउंड, वॉइस और स्टंट तक।",
+      "parts": {
+        "actors": {
+          "label": "एक्टर"
+        },
+        "voice": {
+          "label": "वॉइस"
+        },
+        "stunts": {
+          "label": "स्टंट"
+        },
+        "background": {
+          "label": "बैकग्राउंड"
+        },
+        "movement": {
+          "label": "डांस और मूवमेंट"
+        },
+        "hosts": {
+          "label": "होस्ट"
+        }
+      }
+    },
+    "above-the-line": {
+      "label": "अबव-द-लाइन",
+      "tagline": "निर्देशन, प्रोडक्शन, लेखन",
+      "description": "मुख्य रचनात्मक और नेतृत्व वाली भूमिकाएँ, जो फ़िल्म को डेवलपमेंट से स्क्रीन तक ले जाती हैं।",
+      "parts": {
+        "directors": {
+          "label": "निर्देशक"
+        },
+        "producers": {
+          "label": "प्रोड्यूसर"
+        },
+        "writers": {
+          "label": "लेखक"
+        },
+        "creators": {
+          "label": "क्रिएटर",
+          "note": "शोरनर"
+        },
+        "executive-producers": {
+          "label": "एग्ज़ीक्यूटिव प्रोड्यूसर"
+        },
+        "development": {
+          "label": "डेवलपमेंट",
+          "note": "स्क्रिप्ट, कहानी, पैकेजिंग"
+        }
+      }
+    },
+    "below-the-line": {
+      "label": "बिलो-द-लाइन",
+      "tagline": "क्रू और डिपार्टमेंट",
+      "description": "वह क्रू और डिपार्टमेंट जो सेट पर और पोस्ट-प्रोडक्शन में तस्वीर और साउंड तैयार करते हैं।",
+      "parts": {
+        "camera": {
+          "label": "कैमरा"
+        },
+        "lighting-grip": {
+          "label": "लाइटिंग और ग्रिप"
+        },
+        "sound": {
+          "label": "साउंड"
+        },
+        "art": {
+          "label": "आर्ट डिपार्टमेंट"
+        },
+        "hair-makeup": {
+          "label": "हेयर और मेकअप"
+        },
+        "wardrobe": {
+          "label": "वॉर्डरोब"
+        },
+        "post": {
+          "label": "पोस्ट-प्रोडक्शन"
+        },
+        "production": {
+          "label": "प्रोडक्शन",
+          "note": "सहायक निर्देशक, कोऑर्डिनेटर, प्रोडक्शन असिस्टेंट"
+        }
+      }
+    }
+  },
+  "errors": {
+    "choosePrimary": "एक मुख्य भूमिका चुनें।",
+    "atMost": "ज़्यादा से ज़्यादा {{max}} भूमिकाएँ चुनें।",
+    "inOrder": "भूमिकाएँ क्रम से भरें: पहले मुख्य, फिर दूसरी, फिर तीसरी।",
+    "once": "हर भूमिका सिर्फ़ एक बार चुनी जा सकती है।",
+    "cantShowAs": "{{role}} को “{{label}}” के रूप में नहीं दिखाया जा सकता।",
+    "unknown": "अनजान भूमिका: {{id}}",
+    "retired": "{{role}} अब नए विकल्प के रूप में उपलब्ध नहीं है।",
+    "notOffered": "{{role}} अभी नए विकल्प के रूप में उपलब्ध नहीं है।"
+  }
+}

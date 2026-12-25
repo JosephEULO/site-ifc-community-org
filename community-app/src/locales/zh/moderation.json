@@ -1,0 +1,113 @@
+{
+  "Reasons": {
+    "spam": {
+      "label": "垃圾信息或骗局",
+      "hint": "广告、虚假优惠，或反复发布相同内容。"
+    },
+    "harassment": {
+      "label": "骚扰或霸凌",
+      "hint": "针对某个人的攻击、侮辱或围攻。"
+    },
+    "hate": {
+      "label": "仇恨或歧视",
+      "hint": "因他人的身份而针对他们。"
+    },
+    "sexual": {
+      "label": "色情内容",
+      "hint": "不应出现在这里的裸露或性相关内容。"
+    },
+    "violence": {
+      "label": "暴力或威胁",
+      "hint": "威胁伤害他人或鼓励伤害行为。"
+    },
+    "privacy": {
+      "label": "私人信息",
+      "hint": "未经允许分享他人的地址、电话号码或肖像。"
+    },
+    "copyright": {
+      "label": "未经许可使用他人作品",
+      "hint": "未经署名或允许使用影像素材、音乐或文字。"
+    },
+    "other": {
+      "label": "其他原因",
+      "hint": "告诉版主哪里有问题。"
+    }
+  },
+  "ModerationPage": {
+    "modsOnly": "仅限版主",
+    "modsOnlyHelp": "审核队列供社区版主、房间版主和超级管理员使用。",
+    "eyebrow": "社区关怀",
+    "title": "审核队列",
+    "intro": "被举报的帖子和评论，最早的在前。不显示举报人的名字。每项决定都会写入审计日志。",
+    "introSpaces": "你管理的房间中被举报的帖子和评论，最早的在前。不显示举报人的名字。每项决定都会写入审计日志。",
+    "open": "待处理的举报",
+    "nothing": "没有需要审核的内容",
+    "nothingHelp": "目前没有待处理的举报。"
+  },
+  "QueueItem": {
+    "failed": "出了点问题。",
+    "reports_other": "{{count}} 次举报",
+    "reported": {
+      "post": "被举报的帖子",
+      "comment": "被举报的评论"
+    },
+    "firstReported": "首次举报：{{ago}}",
+    "alreadyHidden": "已隐藏",
+    "hasMedia": "该帖子还包含图片或视频。",
+    "openPost": "打开帖子",
+    "openPostOfComment": "打开这条评论所在的帖子",
+    "reasons": "原因",
+    "auditNote": "审计日志备注（可选）",
+    "keepHidden": {
+      "post": "保持隐藏这个帖子",
+      "comment": "保持隐藏这条评论"
+    },
+    "hide": {
+      "post": "隐藏帖子",
+      "comment": "隐藏评论"
+    },
+    "dismiss": "不予处理"
+  },
+  "ReportDialog": {
+    "pickReason": "请选择原因。",
+    "tooLong": "备注请控制在 {{max}} 个字符以内。",
+    "sayWhat": "请说明哪里有问题，方便版主知道该查看什么。",
+    "thanks": "谢谢你告诉我们",
+    "thanksHelp": {
+      "post": "版主会查看这个帖子。查看完毕后，你会收到通知。",
+      "comment": "版主会查看这条评论。查看完毕后，你会收到通知。",
+      "project": "版主会查看这个项目。在此之前，只有项目所有者和版主能看到它。查看完毕后，你会收到通知。"
+    },
+    "title": {
+      "post": "举报这个帖子",
+      "comment": "举报这条评论",
+      "project": "举报这个项目"
+    },
+    "description": {
+      "post": "{{name}} 的帖子有什么问题？版主会看到你填写的原因和备注，但看不到你的名字。",
+      "comment": "{{name}} 的评论有什么问题？版主会看到你填写的原因和备注，但看不到你的名字。",
+      "project": "{{name}} 的项目有什么问题？版主会看到你填写的原因和备注，但看不到你的名字。"
+    },
+    "reason": "原因",
+    "noteRequired": "需要让版主知道的情况",
+    "noteOptional": "需要让版主知道的情况（可选）",
+    "characters": "{{n}}/{{max}} 个字符",
+    "sending": "正在发送…",
+    "send": "提交举报"
+  },
+  "ProjectReports": {
+    "title": "被举报的项目",
+    "empty": "目前没有被举报的项目。",
+    "reports_other": "{{count}} 次举报",
+    "reportedProject": "被举报的项目",
+    "firstReported": "首次举报：{{ago}}",
+    "alreadyHidden": "已隐藏",
+    "hiddenWaiting": "等待审核期间已隐藏",
+    "byOwner": "所有者：<a>{{name}}</a>",
+    "reasons": "原因",
+    "note": "审计日志备注（可选）",
+    "keepHidden": "保持隐藏这个项目",
+    "hide": "隐藏项目",
+    "leaveUp": "予以保留"
+  }
+}

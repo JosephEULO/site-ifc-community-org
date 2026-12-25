@@ -181,7 +181,7 @@ function PersonField({ row, index, known, onChange, onRemove }: { row: PersonRow
               <li key={m.id} id={optionId(i)} role="option" aria-selected={i === active}
                 className={clsx('flex w-full cursor-pointer items-center gap-2 px-3 py-2 text-start text-sm hover:bg-surface-2', i === active && 'bg-surface-2')}
                 onMouseDown={(e) => e.preventDefault()} onClick={() => pick(m)}>
-                <Avatar member={m} size="sm" /><span className="min-w-0 flex-1 break-words">{m.displayName}</span><span className="text-xs text-muted">@{m.handle}</span>
+                <Avatar member={m} size="sm" /><span className="min-w-0 flex-1 break-words">{m.displayName}</span><span dir="ltr" className="text-xs text-muted">@{m.handle}</span>
               </li>
             ))}
           </ul>
@@ -309,7 +309,7 @@ export function FilmDetailsFields({ value, title, runtime, members, onChange, on
 /** A laurel: the festival inside two wreath branches, the award or selection above it. */
 export function Laurel({ laurel }: { laurel: FilmLaurel }) {
   const branch = (flip: boolean) => (
-    <svg aria-hidden viewBox="0 0 20 56" className={clsx('h-14 w-5 shrink-0 text-tungsten', flip && '-scale-x-100')} fill="currentColor">
+    <svg aria-hidden viewBox="0 0 20 56" className={clsx('h-14 w-5 shrink-0 text-tungsten', flip ? '-scale-x-100 rtl:scale-x-100' : 'rtl:-scale-x-100')} fill="currentColor">
       <path d="M15 54C6 46 3 36 4 26 5 16 9 8 15 2" fill="none" stroke="currentColor" strokeWidth="1.4" />
       {[8, 15, 22, 29, 36, 43].map((y, i) => <ellipse key={y} cx={i < 3 ? 9 + i : 6 + (i - 3) * 0.6} cy={y} rx="4.2" ry="2" transform={`rotate(${-35 + i * 6} ${i < 3 ? 9 + i : 6} ${y})`} />)}
     </svg>

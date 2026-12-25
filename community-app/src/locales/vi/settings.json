@@ -1,0 +1,261 @@
+{
+  "SettingsPage": {
+    "eyebrow": "Tài khoản của bạn",
+    "title": "Cài đặt",
+    "previewBadge": "Xem trước: lưu trong trình duyệt này",
+    "intro": "Thay đổi được lưu vào tài khoản ngay khi bạn thực hiện.",
+    "savedToAccount": "Đã lưu vào tài khoản của bạn.",
+    "didntSave": "Thay đổi đó chưa lưu được:",
+    "deletedTitle": "Tài khoản của bạn đã được xóa",
+    "goHome": "Đến trang chủ",
+    "deletedBody": "Hồ sơ, bài đăng và bình luận của bạn đã được xóa. Cảm ơn bạn đã là một phần của Collective.",
+    "loading": "Đang tải cài đặt của bạn",
+    "joinTitle": "Tham gia để quản lý tài khoản",
+    "joinCollective": "Tham gia Collective",
+    "signIn": "Đăng nhập",
+    "joinBody": "Khi bạn có hồ sơ, thông báo, quyền riêng tư, tên người dùng và gói thành viên của bạn sẽ nằm ở đây."
+  },
+  "Themes": {
+    "dark": {
+      "label": "Tối",
+      "hint": "Phong cách của Collective"
+    },
+    "light": {
+      "label": "Sáng",
+      "hint": "Trắng ngà với vàng kim đậm hơn"
+    },
+    "system": {
+      "label": "Theo thiết bị của tôi",
+      "hint": "Theo cài đặt trên thiết bị của bạn"
+    }
+  },
+  "AccentPicker": {
+    "legend": "Màu nhấn",
+    "hint": "Chỉ đổi màu nút, link và phần nổi bật trên màn hình của bạn. Logo và màu vai trò vẫn giữ nguyên.",
+    "default": "Mặc định"
+  },
+  "Accents": {
+    "gold": "Vàng rạp hát",
+    "amber": "Giờ vàng",
+    "rose": "Hồng neon",
+    "violet": "Tím violet",
+    "blue": "Giờ xanh",
+    "cyan": "Ngày giả đêm",
+    "emerald": "Ngọc lục bảo",
+    "silver": "Màn bạc"
+  },
+  "AppearanceSection": {
+    "title": "Giao diện",
+    "description": "Mặc định là Tối. Lựa chọn của bạn được ghi nhớ cho tài khoản này.",
+    "theme": "Chủ đề"
+  },
+  "HandleSection": {
+    "title": "Tên người dùng",
+    "description_other": "@tên của bạn, dùng khi được nhắc đến và trong địa chỉ hồ sơ. Bạn có thể đổi {{count}} ngày một lần.",
+    "label": "Tên người dùng",
+    "change": "Đổi tên người dùng",
+    "locked": "Bạn vừa đổi tên người dùng gần đây. Bạn có thể đổi lại vào {{date}}.",
+    "saved": "Tên người dùng của bạn giờ là @{{handle}}."
+  },
+  "Audiences": {
+    "everyone": "Mọi thành viên",
+    "shared": "Người trong các Phòng của tôi",
+    "nobody": "Không ai",
+    "sharedAndConnections": "Người trong các Phòng của tôi và kết nối của tôi"
+  },
+  "NotificationsSection": {
+    "title": "Thông báo",
+    "description": "Chọn những gì bạn muốn được báo.",
+    "badge": "Tính năng gửi sẽ có ở giai đoạn 2",
+    "mentions": "Lượt nhắc đến",
+    "mentionsHint": "Khi có người gắn thẻ bạn trong bài đăng, bình luận, sự kiện hoặc dự án.",
+    "comments": "Bình luận và câu trả lời",
+    "commentsHint": "Trên bài đăng của bạn và các chuỗi thảo luận bạn đã tham gia.",
+    "events": "Sự kiện và workshop",
+    "eventsHint": "Lời nhắc về các sự kiện bạn đã xác nhận tham gia.",
+    "spaceActivity": "Bài đăng mới trong các Phòng của tôi",
+    "messages": "Tin nhắn mới",
+    "live": "Buổi phát trực tiếp trong các Phòng của tôi",
+    "liveHint": "Khi có người phát trực tiếp trong Phòng bạn tham gia.",
+    "lab": "Cập nhật về đơn ứng tuyển vào Lab",
+    "labHint": "Luôn bật, để bạn không bỏ lỡ quyết định nào.",
+    "digest": "Tóm tắt qua email",
+    "daily": "Hằng ngày",
+    "weekly": "Hằng tuần",
+    "digestOff": "Tắt"
+  },
+  "PrivacySection": {
+    "title": "Quyền riêng tư",
+    "description": "Ai có thể thấy và liên hệ với bạn. Email và số điện thoại của bạn không bao giờ hiển thị với thành viên khác.",
+    "profile": "Ai có thể xem hồ sơ của tôi",
+    "profileMembersHint": "Khách chưa đăng nhập chỉ thấy tên, ảnh và vai trò của bạn, kèm lời nhắc đăng nhập.",
+    "profileEveryoneHint": "Bất kỳ ai cũng xem được toàn bộ hồ sơ của bạn, kể cả khi chưa đăng nhập.",
+    "membersOnly": "Chỉ thành viên",
+    "everyoneVisitors": "Mọi người, kể cả khách",
+    "tag": "Ai có thể gắn thẻ tôi",
+    "tagHint": "Bạn luôn có thể gỡ thẻ gắn mình.",
+    "message": "Ai có thể nhắn tin cho tôi",
+    "blocked": "Thành viên bị chặn",
+    "blockedHint": "Thành viên bị chặn không thể nhắn tin cho bạn, và bạn cũng không thể nhắn tin cho họ.",
+    "showLocation": "Hiển thị địa điểm trên hồ sơ của tôi",
+    "showOnline": "Hiển thị khi tôi đang online"
+  },
+  "EmailForm": {
+    "checkInbox": "Hãy tìm link xác nhận trong hộp thư {{email}}. Email của bạn sẽ đổi sau khi bạn xác nhận; địa chỉ hiện tại cũng sẽ nhận được thông báo.",
+    "current": "Email của bạn: <b>{{email}}</b>",
+    "noneDemo": "không có (tài khoản demo)",
+    "notSet": "chưa đặt",
+    "newEmail": "Email mới",
+    "sending": "Đang gửi…",
+    "change": "Đổi email"
+  },
+  "PasswordForm": {
+    "changed": "Mật khẩu của bạn đã được đổi.",
+    "newPassword": "Mật khẩu mới",
+    "change": "Đổi mật khẩu"
+  },
+  "SignInMethods": {
+    "emailPassword": "Email và mật khẩu",
+    "emailPasswordHint": "Đăng nhập bằng địa chỉ email của bạn.",
+    "signInWith": "Đăng nhập bằng {{provider}}",
+    "connectedHint": "Đã kết nối.",
+    "comingSoon": "Sắp có.",
+    "connected": "Đã kết nối",
+    "connect": "Kết nối {{provider}}"
+  },
+  "SignInMethodsPanel": {
+    "title": "Cách đăng nhập",
+    "hint": "Những cách bạn có thể đăng nhập vào tài khoản này. Kết nối Google, Facebook hoặc Apple tại đây để chúng luôn mở tài khoản này, kể cả khi dùng email khác.",
+    "email": "Mã gửi qua email",
+    "connected": "Đã kết nối",
+    "notConnected": "Chưa kết nối",
+    "connect": "Kết nối {{provider}}",
+    "disconnect": "Ngắt kết nối {{provider}}",
+    "connectedNow": "Đã kết nối {{provider}}. Giờ bạn có thể dùng để đăng nhập.",
+    "disconnected": "Đã ngắt kết nối {{provider}}.",
+    "connectedOn": "Kết nối ngày {{date}}",
+    "lastUsed": "Dùng lần cuối {{date}}",
+    "passkeys": "Khóa truy cập",
+    "passkeysHint": "Thêm hoặc xóa bên dưới.",
+    "passkeyCount_other": "{{count}} khóa truy cập",
+    "thatAccount": "tài khoản đó",
+    "error": {
+      "linking_off": "Hiện đang tắt việc kết nối thêm cách đăng nhập.",
+      "linked_elsewhere": "Tài khoản {{provider}} đó đã thuộc về một tài khoản Collective khác nên không thể kết nối ở đây. Nếu cả hai tài khoản đều là của bạn, hãy <a>liên hệ bộ phận hỗ trợ</a> để chúng tôi giúp.",
+      "already_connected": "Đã có một tài khoản {{provider}} được kết nối. Hãy ngắt kết nối tài khoản đó trước khi kết nối tài khoản khác.",
+      "last_method": "Bạn không thể ngắt kết nối cách đăng nhập duy nhất của mình. Hãy thêm một cách khác trước.",
+      "sign_in_again": "Để an toàn, hãy đăng xuất rồi đăng nhập lại, sau đó thử lại trong vòng 15 phút.",
+      "link_expired": "Link kết nối đó đã hết hạn. Hãy thử lại.",
+      "account_paused": "Tài khoản này đang tạm dừng. Hãy liên hệ bộ phận hỗ trợ nếu bạn cho rằng đây là nhầm lẫn.",
+      "slow_down": "Thử quá nhiều lần. Hãy đợi một lát rồi thử lại.",
+      "not_set_up": "Hiện chưa thể đăng nhập bằng {{provider}}."
+    }
+  },
+  "Passkeys": {
+    "title": "Khóa truy cập",
+    "hint": "Đăng nhập bằng Face ID, vân tay hoặc khóa thiết bị thay cho mã. Mã gửi qua email vẫn dùng được.",
+    "added": "Thêm ngày {{date}}",
+    "lastUsed": "Dùng lần cuối {{date}}",
+    "rename": "Đổi tên",
+    "remove": "Xóa",
+    "removed": "Đã xóa khóa truy cập.",
+    "renamed": "Đã đổi tên khóa truy cập.",
+    "newName": "Tên mới",
+    "save": "Lưu",
+    "nameLabel": "Tên cho thiết bị này",
+    "namePlaceholder": "Ví dụ: Điện thoại của tôi",
+    "defaultName": "Khóa truy cập",
+    "add": "Thêm khóa truy cập",
+    "addedNow": "Đã thêm khóa truy cập. Lần sau, hãy chọn “Đăng nhập bằng khóa truy cập”.",
+    "waiting": "Đang chờ thiết bị của bạn…",
+    "notSupported": "Trình duyệt này không tạo được khóa truy cập. Hãy thử trình duyệt mới hơn hoặc dùng điện thoại."
+  },
+  "SignInSection": {
+    "title": "Email, mật khẩu và đăng nhập",
+    "description": "Cách bạn đăng nhập vào Collective. Thành viên khác không bao giờ thấy email của bạn.",
+    "previewBadge": "Xem trước: tài khoản demo"
+  },
+  "DataSection": {
+    "downloading": "Dữ liệu của bạn đang được tải xuống với tên {{filename}}.",
+    "title": "Dữ liệu của bạn",
+    "description": "Tải xuống mọi dữ liệu Collective lưu giữ về bạn, hoặc xóa tài khoản.",
+    "download": "Tải dữ liệu của tôi",
+    "downloadHint": "Hồ sơ, cài đặt, Phòng, bài đăng, bình luận và đơn ứng tuyển vào Lab của bạn, trong một tệp JSON.",
+    "preparing": "Đang chuẩn bị…",
+    "delete": "Xóa tài khoản của tôi",
+    "deleteHint": "Xóa vĩnh viễn tài khoản của bạn. Bạn sẽ được yêu cầu xác nhận.",
+    "superAdminNote": "Không thể xóa tài khoản Super Admin trong Cài đặt. Đây là tài khoản duy nhất có thể duyệt đơn ứng tuyển vào Indie Film Lab và quản lý toàn bộ cộng đồng, nên nếu xóa thì sẽ không còn ai làm được việc đó."
+  },
+  "DeleteAccountDialog": {
+    "typeHandle": "Nhập tên người dùng của bạn để xác nhận.",
+    "title": "Xóa tài khoản của bạn?",
+    "description": "Việc này không thể hoàn tác. Hãy tải dữ liệu xuống trước nếu bạn muốn giữ một bản.",
+    "removedHeading": "Bị xóa vĩnh viễn",
+    "staysHeading": "Những gì được giữ lại",
+    "removes": {
+      "profile": "Hồ sơ của bạn: tên, ảnh, ảnh bìa, tiểu sử, địa điểm, vai trò và reel",
+      "posts": "Các bài đăng của bạn, cùng mọi bình luận và câu trả lời bên dưới",
+      "comments": "Bình luận và cảm xúc của bạn trên bài đăng của người khác",
+      "memberships": "Tư cách thành viên trong các Phòng, cài đặt và thông tin đăng nhập của bạn",
+      "labAnswers": "Các câu trả lời trong đơn ứng tuyển vào Indie Film Lab của bạn"
+    },
+    "stays": {
+      "listings": "Sự kiện và dự án bạn đã tạo vẫn được giữ như tin của cộng đồng",
+      "history": "Các quyết định của Indie Film Lab và Nhật ký kiểm tra vẫn giữ lịch sử, trong đó bạn hiển thị là “Thành viên đã xóa”",
+      "handle": "Tên người dùng của bạn được giữ trong 90 ngày để không ai khác lấy được"
+    },
+    "typeLabel": "Nhập tên người dùng của bạn (@{{handle}}) để xác nhận",
+    "deleting": "Đang xóa…"
+  },
+  "ThemePicker": {
+    "legend": "Chủ đề màu",
+    "hint": "Bộ màu hài hòa cho toàn trang, kể cả tấm clapperboard trên logo. Chỉ mình bạn thấy lựa chọn này.",
+    "dark": "Tối",
+    "light": "Sáng",
+    "default": "Mặc định",
+    "description": "Giờ vàng là chủ đề mặc định. Lựa chọn của bạn được ghi nhớ cho tài khoản này.",
+    "didntSave": "Chưa lưu được chủ đề vào tài khoản của bạn. Hãy thử lại."
+  },
+  "ColorThemes": {
+    "golden_hour": {
+      "label": "Giờ vàng",
+      "hint": "Phong cách hiện tại: vàng kim trên nền gần như đen"
+    },
+    "noir": {
+      "label": "Noir",
+      "hint": "Đen trắng với sắc bạc"
+    },
+    "technicolor": {
+      "label": "Technicolor",
+      "hint": "Tím mận với cam san hô và vàng nghệ tây"
+    },
+    "blue_hour": {
+      "label": "Giờ xanh",
+      "hint": "Xanh navy đậm với xanh lơ"
+    },
+    "darkroom": {
+      "label": "Phòng tối",
+      "hint": "Than ấm với đỏ đèn phòng tối"
+    },
+    "neon_night": {
+      "label": "Đêm neon",
+      "hint": "Tím mực với hồng rực và xanh da trời"
+    },
+    "script_paper": {
+      "label": "Giấy kịch bản",
+      "hint": "Giấy màu kem với sắc đồng thau"
+    },
+    "daylight": {
+      "label": "Ánh sáng ban ngày",
+      "hint": "Trắng tinh với xanh mòng két"
+    },
+    "matinee": {
+      "label": "Suất chiếu chiều",
+      "hint": "Hồng phấn với đỏ màn nhung"
+    },
+    "location_scout": {
+      "label": "Khảo sát bối cảnh",
+      "hint": "Xanh xô thơm với cam đất nung"
+    }
+  }
+}

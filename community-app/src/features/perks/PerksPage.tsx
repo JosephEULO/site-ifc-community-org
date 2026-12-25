@@ -106,7 +106,7 @@ function PerkCard({ perk: p, staff, onEdit }: { perk: Perk; staff: boolean; onEd
       <div className="mt-auto flex flex-wrap items-center gap-2 pt-2">
         {p.code && (
           <>
-            <code className="rounded-md border border-dashed border-tungsten/60 px-3 py-1.5 font-mono text-sm tracking-wider text-tungsten" aria-label={t('PerkCard.code', { code: p.code })}>{p.code}</code>
+            <code dir="ltr" className="rounded-md border border-dashed border-tungsten/60 px-3 py-1.5 font-mono text-sm tracking-wider text-tungsten" aria-label={t('PerkCard.code', { code: p.code })}>{p.code}</code>
             <Button type="button" variant="secondary" className="px-3 py-1.5" onClick={() => void copy()}>{copied ? t('common:copied') : t('PerkCard.copy')}{" "}<span className="sr-only">{t('PerkCard.for', { title: p.title })}</span></Button>
           </>
         )}

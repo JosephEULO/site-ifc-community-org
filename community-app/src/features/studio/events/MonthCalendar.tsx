@@ -38,11 +38,11 @@ export function MonthCalendar({ events, selected, onSelect, id }: {
     <StudioCard id={id} aria-label={t('Calendar.label')} className="p-4 sm:p-5">
       <div className="flex items-center justify-between">
         <button type="button" onClick={() => step(-1)} aria-label={t('Calendar.prev')} className="grid size-8 place-items-center rounded-md hover:bg-surface-2 hover:text-tungsten">
-          <Icon name="chevron" className="size-5 rotate-90" />
+          <Icon name="chevron" className="size-5 rotate-90 rtl:-rotate-90" />
         </button>
         <h2 aria-live="polite" className="text-base font-medium">{title}</h2>
         <button type="button" onClick={() => step(1)} aria-label={t('Calendar.next')} className="grid size-8 place-items-center rounded-md hover:bg-surface-2 hover:text-tungsten">
-          <Icon name="chevron" className="size-5 -rotate-90" />
+          <Icon name="chevron" className="size-5 -rotate-90 rtl:rotate-90" />
         </button>
       </div>
       <table className="mt-3 w-full table-fixed border-collapse text-center text-sm">

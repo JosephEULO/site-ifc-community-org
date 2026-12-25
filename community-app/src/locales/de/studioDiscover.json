@@ -1,0 +1,237 @@
+{
+  "Extras": {
+    "steps": {
+      "profile": "Mach dein Profil fertig",
+      "profileBody": "Füg deine Rollen, ein Bild und deine Arbeiten hinzu.",
+      "space": "Tritt einem Raum bei",
+      "spaceBody": "Drehbuch, Ton, Produktion und mehr.",
+      "event": "Komm zu einem Event",
+      "eventBody": "Workshops, Screenings und Treffen.",
+      "join": "Kostenlos beitreten",
+      "joinBody": "Die Community-Mitgliedschaft ist für immer kostenlos.",
+      "look": "Sieh dich in den Räumen um",
+      "lookBody": "Sieh, worüber Mitglieder sprechen.",
+      "see": "Kommende Events ansehen"
+    },
+    "picture": "Bild von {{name}}",
+    "goHome": "Zur Startseite",
+    "editorTitle": "Abschnitte von „Entdecken“",
+    "editorDescription": "Abschnitte umbenennen oder ausblenden. Höchstens {{max}} werden gleichzeitig angezeigt. Im Studio-Layout behalten die Hauptabschnitte ihre festen Plätze; die Reihenfolge gilt für das klassische Layout und die Abschnitte ganz unten.",
+    "sectionTitle": "Titel von Abschnitt {{n}}",
+    "show": "{{title}} anzeigen",
+    "up": "{{title}} nach oben verschieben",
+    "down": "{{title}} nach unten verschieben",
+    "cancel": "Abbrechen",
+    "save": "Abschnitte speichern"
+  },
+  "V2": {
+    "kinds": {
+      "project": "Projekt",
+      "event": "Event",
+      "space": "Raum",
+      "casting": "Casting-Aufruf"
+    },
+    "featuredNow": "Gerade im Fokus",
+    "earlier": "Frühere Empfehlungen anzeigen",
+    "more": "Weitere Empfehlungen anzeigen",
+    "panelPhoto": "Foto der Kachel „{{label}}“",
+    "includes": "Dazu gehören:",
+    "close": "{{label}} schließen",
+    "browseByCategory": "Nach Kategorie stöbern",
+    "viewProfile": "Profil ansehen",
+    "seeking": "Gesucht: {{roles}}",
+    "challenge": "Challenge",
+    "openProject": "Projekt öffnen",
+    "activeProjects": "Laufende Projekte",
+    "moreTile_one": "+{{count}} weitere",
+    "moreTile_other": "+{{count}} weitere",
+    "moreIn": "in {{label}}"
+  },
+  "Sections": {
+    "viewAll": "Alle ansehen",
+    "featuredFilmmaker": "Filmschaffende im Fokus",
+    "viewProfile": "Profil ansehen",
+    "kindProject": "Projekt",
+    "kindChallenge": "Challenge",
+    "viewProject": "Projekt ansehen",
+    "viewChallenge": "Challenge ansehen",
+    "featuredProjects": "Projekte im Fokus",
+    "failed": "Das hat nicht geklappt.",
+    "openSpace": "{{name}} öffnen",
+    "open": "Öffnen",
+    "joinSpaceLabel": "{{name}} beitreten",
+    "joining": "Beitritt läuft…",
+    "joinSpace": "Raum beitreten",
+    "applyLabel": "Um Aufnahme in {{name}} bewerben",
+    "apply": "Um Aufnahme bewerben",
+    "inviteOnly": "Nur mit Einladung",
+    "tierAndUp": "Ab {{tier}}",
+    "paidMembers": "Zahlende Mitglieder",
+    "upgrade": "Upgrade",
+    "joinCollective": "Dem Collective beitreten",
+    "members": " Mitglieder",
+    "joinRsvp": "Beitreten und zusagen",
+    "onWaitlist": "Auf der Warteliste",
+    "going": "Du bist dabei",
+    "leaveWaitlist": "Warteliste verlassen",
+    "cancelRsvp": "Zusage zurückziehen",
+    "closed": "Reservierung geschlossen",
+    "waitlist": "Warteliste",
+    "signUp": "Platz reservieren",
+    "rsvp": "Zusagen",
+    "orRemote": "{{place}} oder remote",
+    "remote": "Remote",
+    "rolesOpen": " • {{count}} Rollen offen",
+    "paid": "Bezahlt",
+    "unpaid": "Unbezahlt",
+    "viewDetails": "Details ansehen",
+    "workshop": "Workshop",
+    "details": "Details",
+    "resourceLibrary": "Ressourcen-Bibliothek • {{category}}",
+    "resource": "Ressource",
+    "openLibrary": "Bibliothek öffnen",
+    "crewCall": "Crew-Aufruf",
+    "paidGig": "Bezahlter Job",
+    "viewJob": "Job ansehen"
+  },
+  "Page": {
+    "tabs": {
+      "all": "Alle",
+      "people": "Leute",
+      "near": "In meiner Nähe",
+      "projects": "Projekte",
+      "spaces": "Räume",
+      "events": "Events",
+      "opportunities": "Angebote",
+      "resources": "Ressourcen",
+      "nearPeople": "Leute in meiner Nähe"
+    },
+    "seekingOne": "Gesucht: {{role}}",
+    "titles": {
+      "near": "Leute zum Vernetzen",
+      "spaces": "Aktive Räume",
+      "events": "Kommende Events",
+      "calls": "Casting-Aufrufe",
+      "welcome": "Erste Schritte",
+      "posts": "Top-Beiträge der Woche"
+    },
+    "groups": {
+      "actors": {
+        "tagline": "Talente finden",
+        "description": "Talente für Leinwand, Bühne und Mikrofon, von Hauptrollen bis Komparserie, Sprechrollen und Stunts."
+      },
+      "above-the-line": {
+        "tagline": "Regie, Produktion, Drehbuch",
+        "description": "Die zentralen kreativen und leitenden Rollen, die einen Film von der Entwicklung bis auf die Leinwand führen."
+      },
+      "below-the-line": {
+        "tagline": "Crew & Departments",
+        "description": "Die Crew und die Departments, die Bild und Ton schaffen, am Set und in der Postproduktion."
+      }
+    },
+    "notes": {
+      "creators": "Showrunner",
+      "development": "Drehbuch, Stoff, Packaging",
+      "production": "Regieassistenz, Koordination, Produktionsassistenz"
+    },
+    "browseGroup": "{{group}} durchstöbern",
+    "tiles": {
+      "spaces": {
+        "label": "Räume",
+        "tagline": "Teil einer Community werden",
+        "browse": "Räume durchstöbern",
+        "description": "Communitys im Collective für ein Fach, einen Ort oder ein Projekt. Tritt einer bei, um zu posten, zu chatten und Leute kennenzulernen."
+      },
+      "projects": {
+        "label": "Projekte",
+        "tagline": "Entdecken & zusammenarbeiten",
+        "browse": "Projekte durchstöbern",
+        "description": "Filme und Serien, an denen Mitglieder arbeiten, und die Leute, die sie suchen."
+      },
+      "events": {
+        "label": "Events",
+        "tagline": "Treffen, lernen & vernetzen",
+        "browse": "Events durchstöbern",
+        "description": "Screenings, Workshops und Treffen, online und in der Region."
+      },
+      "casting": {
+        "label": "Casting-Aufrufe",
+        "tagline": "Castings & Rollen",
+        "browse": "Casting-Aufrufe durchstöbern",
+        "description": "Castings und Rollen von Mitgliedern, bezahlt und unbezahlt."
+      },
+      "jobs": {
+        "label": "Jobbörse",
+        "tagline": "Arbeit & bezahlte Jobs",
+        "browse": "Jobbörse durchstöbern",
+        "description": "Bezahlte Jobs und Crew-Aufrufe aus Produktionen von Mitgliedern."
+      }
+    },
+    "photoLabel": "Kopfbild von „Entdecken“",
+    "title": "Entdecken",
+    "change": "Abschnitte ändern",
+    "joinFree": "Kostenlos beitreten",
+    "intro": "Finde Leute, Projekte, Angebote und alles, was im Collective gerade passiert.",
+    "show": "Unter „Entdecken“ zeigen",
+    "nothing": "Noch nichts zu entdecken",
+    "nothingBody": "Neue Mitglieder, Projekte und Events erscheinen hier, sobald es sie gibt.",
+    "jobBoard": "Jobbörse",
+    "learning": "Lernen & Ressourcen",
+    "panel": {
+      "heading": {
+        "actors": "Schauspieltalente",
+        "above-the-line": "Rollen",
+        "below-the-line": "Departments",
+        "spaces": "Beliebte Räume",
+        "projects": "Laufende Projekte",
+        "events": "Demnächst",
+        "casting": "Offene Rollen",
+        "jobs": "Offene Jobs"
+      },
+      "members_one": "{{count}} Mitglied",
+      "members_other": "{{count}} Mitglieder",
+      "roles_one": "{{count}} Rolle",
+      "roles_other": "{{count}} Rollen",
+      "departments_one": "{{count}} Department",
+      "departments_other": "{{count}} Departments",
+      "spaces_one": "{{count}} Raum",
+      "spaces_other": "{{count}} Räume",
+      "projects_one": "{{count}} Projekt",
+      "projects_other": "{{count}} Projekte",
+      "events_one": "{{count}} Event",
+      "events_other": "{{count}} Events",
+      "open_one": "{{count}} offen",
+      "open_other": "{{count}} offen",
+      "paid": "Bezahlt",
+      "unpaid": "Unbezahlt"
+    }
+  },
+  "Near": {
+    "noPlace": "Füg deine Stadt hinzu und sieh, was in deiner Nähe ist",
+    "noPlaceBody": "Deine Stadt kommt aus deinem Profil, nie von deinem Gerät.",
+    "addPlace": "Meine Stadt hinzufügen",
+    "none": "Noch nichts in der Nähe",
+    "noneBody": "Rund um {{place}} gibt es noch nichts zu sehen.",
+    "browse": "Nach Ort stöbern",
+    "title": "In meiner Nähe",
+    "intro": "Leute, Projekte, Events, Jobs und Angebote rund um {{place}}.",
+    "introEmpty": "Leute, Projekte, Events, Jobs und Angebote in deiner Umgebung.",
+    "people": "Leute",
+    "projects": "Projekte",
+    "events": "Events",
+    "gigs": "Jobs",
+    "opportunities": "Angebote",
+    "nothingYet": "In deiner Nähe gibt es noch nichts davon: {{list}}.",
+    "photoLabel": "Titelbild von „In meiner Nähe“",
+    "chapter": "Dein lokales Chapter",
+    "openToWork": "Offen für Arbeit",
+    "newMembers": "Neue Mitglieder",
+    "crews": "Indie-Crews",
+    "screenings": "Screenings",
+    "online": "Online mit dem Collective",
+    "onlineBody": "Offen für jedes Mitglied, egal wo du bist.",
+    "onlinePlaces": "Online immer offen",
+    "remoteGig": "Remote-Job",
+    "remoteCall": "Remote-Casting-Aufruf"
+  }
+}

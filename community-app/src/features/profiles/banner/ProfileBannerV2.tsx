@@ -31,7 +31,7 @@ import { getBannerExtras, lookImageStyle, saveBannerLook, type BannerBadgeId, ty
 import { usePhone } from '@/core/useMediaQuery';
 import { rankedRoleLabels } from '@/core/taxonomy';
 import type { Member } from '@/core/types';
-import { AiBadge, showsAiTag } from '@/design-system';
+import { AiBadge, showsAiTag, DropdownRoot, useDir } from '@/design-system';
 import { PictureEditorDialog } from '@/features/media/PictureEditor';
 import { useRefreshAfterPicture } from '@/features/media/usePictureSaver';
 import { AdjustDialog, type AdjustPart } from './AdjustDialog';
@@ -63,6 +63,7 @@ export function ProfileBannerV2({ member, isOwner, actions, compactActions, menu
   fallbackBanner?: string;
 }) {
   const { t } = useT('profiles');
+  const rtl = useDir() === 'rtl';
   const { viewer } = useViewer();
   const version = useSession((s) => s.storeVersion);
   const refresh = useRefreshAfterPicture();
@@ -140,7 +141,7 @@ export function ProfileBannerV2({ member, isOwner, actions, compactActions, menu
     </span>
   );
   const menu = (
-    <Dropdown.Root modal={false}>
+    <DropdownRoot modal={false}>
       <Dropdown.Trigger aria-label={t('BannerV2.more')} className={clsx(
         'grid shrink-0 place-items-center rounded-full bg-transparent leading-none hover:border-tungsten hover:text-tungsten focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tungsten',
         phone ? 'relative size-[34px] border border-line text-base after:absolute after:-inset-[5px] after:content-[""]' : 'size-11 border-[1.5px] border-current text-lg')}>
@@ -173,12 +174,12 @@ export function ProfileBannerV2({ member, isOwner, actions, compactActions, menu
           {superAdmin && <MenuItem onSelect={() => setOpen('since')}>{t('BannerV2.memberSince.menu')}</MenuItem>}
         </Dropdown.Content>
       </Dropdown.Portal>
-    </Dropdown.Root>
+    </DropdownRoot>
   );
   const dialogs = (
     <>
       <p role="status" className="sr-only">{note}</p>
-      {note && <p className="px-5 pb-2 text-sm text-muted sm:absolute sm:bottom-2 sm:right-7 sm:p-0 sm:text-white/80" aria-hidden>{note}</p>}
+      {note && <p className="px-5 pb-2 text-sm text-muted sm:absolute sm:bottom-2 sm:end-7 sm:p-0 sm:text-white/80" aria-hidden>{note}</p>}
 
       {(open === 'badges' || open === 'choose') && (
         <BadgeSheet memberId={member.id} memberName={member.displayName} badges={badges} isOwner={isOwner} choosing={open === 'choose'}
@@ -222,7 +223,7 @@ export function ProfileBannerV2({ member, isOwner, actions, compactActions, menu
         <div className="relative h-[120px] overflow-hidden rounded-[14px] bg-[#1E293B]">
           {bannerImage}
           <div aria-hidden className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(11,11,13,0.45) 0%, rgba(11,11,13,0) 50%)' }} />
-          <nav aria-label={t('BannerV2.breadcrumb')} className="absolute left-2.5 top-2 z-10 text-[13px] text-white">
+          <nav aria-label={t('BannerV2.breadcrumb')} className="absolute start-2.5 top-2 z-10 text-[13px] text-white">
             <Link to="/members" className={clsx(PLAIN_LINK, 'inline-flex min-h-8 items-center')}>‹ {t('BannerV2.members')}</Link>
           </nav>
         </div>
@@ -235,7 +236,7 @@ export function ProfileBannerV2({ member, isOwner, actions, compactActions, menu
                 {avatarFace}
               </div>
               {/* Online: the dot on the picture only; no "Online now" line on a phone. */}
-              {online && <span role="img" aria-label={t('BannerV2.onlineNow')} title={t('BannerV2.onlineNow')} className="absolute -bottom-1 -right-1 block size-4 rounded-full border-[3px] border-ink bg-success" />}
+              {online && <span role="img" aria-label={t('BannerV2.onlineNow')} title={t('BannerV2.onlineNow')} className="absolute -bottom-1 -end-1 block size-4 rounded-full border-[3px] border-ink bg-success" />}
             </div>
           )}
           <div className="flex min-w-0 flex-wrap items-center justify-end gap-2 pb-0.5" data-banner-actions>
@@ -245,7 +246,7 @@ export function ProfileBannerV2({ member, isOwner, actions, compactActions, menu
         </div>
 
         <h1 className="mt-2.5 break-words font-display text-[30px] font-semibold leading-[1.05]">
-          {member.displayName}{showsAiTag(member) && <AiBadge className="ms-2 align-middle text-xs" />}
+          {member.displayName}{showsAiTag(member) && <AiBadge className="align-middle text-xs" />}
         </h1>
         <FoundingMemberBadge member={member} className="mt-2 self-start" />
         {badges.featured && <div className="mt-2"><BadgePills badges={badges} onOpen={() => setOpen('badges')} compact /></div>}
@@ -267,10 +268,10 @@ export function ProfileBannerV2({ member, isOwner, actions, compactActions, menu
       <div className="absolute inset-x-0 top-0 h-[200px] overflow-hidden bg-[#1E293B] sm:bottom-0 sm:h-auto sm:rounded-[14px]">
         {bannerImage}
         <div aria-hidden className="absolute inset-0 hidden sm:block"
-          style={{ background: 'linear-gradient(90deg, rgba(2,6,23,0.88) 0%, rgba(2,6,23,0.7) 45%, rgba(2,6,23,0.15) 100%)', opacity: (look?.banner.overlay ?? 100) / 100 }} data-banner-overlay />
+          style={{ background: `linear-gradient(${rtl ? 270 : 90}deg, rgba(2,6,23,0.88) 0%, rgba(2,6,23,0.7) 45%, rgba(2,6,23,0.15) 100%)`, opacity: (look?.banner.overlay ?? 100) / 100 }} data-banner-overlay />
         <div aria-hidden className="absolute inset-0 sm:hidden" style={{ background: 'linear-gradient(180deg, transparent 40%, var(--color-ink) 100%)' }} />
       </div>
-      <nav aria-label={t('BannerV2.breadcrumb')} className="absolute left-5 top-3.5 z-10 text-sm text-white sm:left-7 sm:top-[18px] sm:text-[#E2E8F0]">
+      <nav aria-label={t('BannerV2.breadcrumb')} className="absolute start-5 top-3.5 z-10 text-sm text-white sm:start-7 sm:top-[18px] sm:text-[#E2E8F0]">
         <Link to="/members" className={PLAIN_LINK}>‹ {t('BannerV2.members')}</Link><span className="hidden sm:inline"> / {member.displayName}</span>
       </nav>
 
@@ -281,14 +282,14 @@ export function ProfileBannerV2({ member, isOwner, actions, compactActions, menu
               style={{ background: `linear-gradient(140deg, ${member.avatar.from}, ${member.avatar.to})` }}>
               {avatarFace}
             </div>
-            {online && <span role="img" aria-label={t('BannerV2.onlineNow')} title={t('BannerV2.onlineNow')} className="absolute -bottom-1 -right-1 block size-[26px] rounded-full border-4 border-ink bg-success" />}
+            {online && <span role="img" aria-label={t('BannerV2.onlineNow')} title={t('BannerV2.onlineNow')} className="absolute -bottom-1 -end-1 block size-[26px] rounded-full border-4 border-ink bg-success" />}
           </div>
         )}
 
         <div className="flex min-w-0 flex-1 flex-col gap-2.5 sm:gap-1.5 sm:self-stretch sm:justify-end">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5">
             <h1 className="mt-1 font-display text-[38px] font-semibold leading-[1.05] sm:mt-0 sm:text-[46px]">
-              {member.displayName}{showsAiTag(member) && <AiBadge className="ms-2 align-middle text-xs" />}
+              {member.displayName}{showsAiTag(member) && <AiBadge className="align-middle text-xs" />}
             </h1>
             <BadgePills badges={badges} onOpen={() => setOpen('badges')} />
             <FoundingMemberBadge member={member} />

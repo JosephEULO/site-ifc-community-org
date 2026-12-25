@@ -1,0 +1,101 @@
+{
+  "FiscalGate": {
+    "unavailableTitle": "Questa pagina non è disponibile",
+    "backHome": "Torna alla home",
+    "unavailableBody": "Potrebbe essere stata spostata, o non è ancora aperta.",
+    "offNote": "L’area Sponsorizzazione fiscale è disattivata. Solo tu puoi vederla mentre la configuri; i membri non vedono nulla finché non la attivi.",
+    "adminModules": "Admin, Moduli"
+  },
+  "Status": {
+    "submitted": "In attesa di esame",
+    "approved": "Approvata",
+    "declined": "Rifiutata",
+    "withdrawn": "Ritirata"
+  },
+  "FiscalPage": {
+    "eyebrow": "Il Collective",
+    "title": "Sponsorizzazione fiscale",
+    "apply": "Richiedi la sponsorizzazione",
+    "projects": "Progetti sponsorizzati",
+    "aMember": "Un membro",
+    "goal": "Obiettivo {{amount}}",
+    "hidden": "Nascosto",
+    "emptyTitle": "Ancora nessun progetto sponsorizzato",
+    "emptyBody": "I progetti approvati appaiono qui, ciascuno con la propria pagina."
+  },
+  "FeeTerms": {
+    "heading": "Condizioni sulle commissioni"
+  },
+  "MyApplications": {
+    "heading": "Le mie candidature",
+    "empty": "Non hai ancora inviato candidature.",
+    "statusLine": "{{status}} · candidatura inviata {{ago}}",
+    "seeProject": "Vedi la pagina del progetto",
+    "withdraw": "Ritira"
+  },
+  "ReviewQueue": {
+    "heading": "Candidature da esaminare",
+    "waiting_one": "({{count}} in attesa)",
+    "waiting_many": "({{count}} in attesa)",
+    "waiting_other": "({{count}} in attesa)",
+    "nothing": "Nulla in attesa.",
+    "decided": "Decise ({{n}})"
+  },
+  "ReviewCard": {
+    "meta": "{{name}} · candidatura inviata {{ago}} · budget {{budget}}",
+    "timeline": "Tempi:",
+    "confirmed": "Confermato: detiene i diritti d’autore, uso dei fondi a scopo benefico, accetta le condizioni sulle commissioni.",
+    "note": "Nota per chi si è candidato (facoltativa)",
+    "approve": "Approva",
+    "decline": "Rifiuta"
+  },
+  "SettingsEditor": {
+    "heading": "Impostazioni",
+    "superAdmin": "(Super Admin)",
+    "intro": "Introduzione",
+    "feeTerms": "Condizioni sulle commissioni (chi si candida le accetta)",
+    "donations": "Apri le donazioni. Solo quando lo status di ente non profit è approvato e i pagamenti sono configurati; finché i pagamenti non sono connessi, il pulsante per donare non addebita nulla a nessuno.",
+    "saved": "Salvato.",
+    "save": "Salva impostazioni"
+  },
+  "FiscalApplyPage": {
+    "signInTitle": "Accedi per candidarti",
+    "signIn": "Accedi",
+    "signInBody": "La sponsorizzazione fiscale è per i membri del Collective.",
+    "intro": "Racconta il tuo progetto al team. Riceverai risposta qui, in Le mie candidature.",
+    "projectTitle": "Titolo del progetto",
+    "logline": "Logline (una o due frasi)",
+    "about": "Il progetto",
+    "aboutPlaceholder": "Formato, durata, team, a che punto siete, a cosa servono i soldi.",
+    "budget": "Budget totale (dollari USA)",
+    "timeline": "Calendario",
+    "timelinePlaceholder": "per es. Riprese in primavera, fine entro l’autunno",
+    "confirm": "Conferma questi punti",
+    "copyright": "Io (o la mia società) detengo i diritti d’autore di questo progetto, o ho i diritti per realizzarlo.",
+    "charitable": "I soldi raccolti tramite il Collective saranno usati solo per realizzare questo progetto, per il suo scopo benefico ed educativo.",
+    "feeTerms": "Ho letto e accetto le condizioni sulle commissioni qui sopra.",
+    "send": "Invia candidatura"
+  },
+  "FiscalProjectPage": {
+    "unavailableTitle": "Questo progetto non è disponibile",
+    "allProjects": "Tutti i progetti sponsorizzati",
+    "unavailableBody": "Potrebbe essere stato nascosto o rinominato.",
+    "sponsored": "Con la sponsorizzazione fiscale del Collective",
+    "hidden": "Questa pagina è nascosta ai membri.",
+    "edit": "Modifica pagina"
+  },
+  "DonateBox": {
+    "heading": "Sostieni questo film",
+    "goal": "Obiettivo: {{amount}}",
+    "amount": "Importo",
+    "donate": "Dona {{amount}}",
+    "closed": "Le donazioni si aprono quando lo status di ente non profit del Collective sarà approvato.",
+    "demo": "Anteprima: non viene addebitato nulla"
+  },
+  "ProjectEditor": {
+    "title": "Titolo",
+    "logline": "Logline",
+    "goal": "Obiettivo (dollari USA, facoltativo)",
+    "published": "Mostra questa pagina ai membri"
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "Steps": {
+    "photo": {
+      "label": "Litrato",
+      "title": "Magdagdag ng profile photo",
+      "intro": "Mas madali kang makikilala ng mga makakatrabaho mo kung malinaw ang litrato. Bilog itong lalabas sa tabi ng pangalan mo."
+    },
+    "cover": {
+      "label": "Cover",
+      "title": "Magdagdag ng cover photo",
+      "intro": "Ang malapad na larawan sa itaas ng profile mo. Bagay na bagay ang isang still mula sa gawa mo."
+    },
+    "basics": {
+      "label": "Pangalan at lugar",
+      "title": "Ang pangalan mo at kung nasaan ka",
+      "intro": "Kung paano ka makikita ng komunidad, at kung saan ka humigit-kumulang nagtatrabaho."
+    },
+    "roles": {
+      "label": "Mga role",
+      "title": "Ano ang ginagawa mo?",
+      "intro": "Pumili ng pangunahing role, saka hanggang dalawa pa mula sa anumang kategorya. Puwede mong palitan ang mga ito anumang oras."
+    },
+    "bio": {
+      "label": "Bio",
+      "title": "Isang maikling bio",
+      "intro": "Isa o dalawang linya tungkol sa mga ginagawa mo, at sa gusto mong susunod na gawin."
+    }
+  },
+  "SetupBar": {
+    "label": "Pag-set up ng profile",
+    "valueText": "Tapos na ang {{done}} sa {{total}} hakbang",
+    "done": "Tapos na ang {{done}} sa {{total}}"
+  },
+  "SetupSteps": {
+    "label": "Mga hakbang sa pag-set up",
+    "state": {
+      "done": "tapos na",
+      "skipped": "nilaktawan",
+      "current": "kasalukuyang hakbang",
+      "todo": "gagawin pa"
+    },
+    "done": "Tapos na",
+    "skipped": "Nilaktawan"
+  },
+  "OnboardingPrompt": {
+    "title": "Tapusin ang pag-set up ng profile mo",
+    "left": "Kailangan pang gawin: {{steps}}.",
+    "continue": "Ituloy ang pag-set up"
+  },
+  "OnboardingPage": {
+    "joinTitle": "Sumali para i-set up ang profile mo",
+    "join": "Sumali sa Collective",
+    "signIn": "Mag-sign in",
+    "joinBody": "Magsisimula ang may-gabay na pag-set up kapag may account ka na.",
+    "loading": "Nilo-load ang setup mo"
+  },
+  "StepView": {
+    "notSaved": "Hindi iyan na-save. Subukan ulit.",
+    "stepOf": "Hakbang {{n}} sa {{total}}",
+    "errorsTitle": "Hindi na-save ang hakbang na iyan:",
+    "saveContinue": "I-save at magpatuloy",
+    "required": "Kailangan ang hakbang na ito para makasali sa komunidad."
+  },
+  "PictureStep": {
+    "change": {
+      "avatar": "Palitan ang litrato",
+      "banner": "Palitan ang cover photo"
+    },
+    "choose": {
+      "avatar": "Pumili ng litrato",
+      "banner": "Pumili ng cover photo"
+    },
+    "keep": {
+      "avatar": "Panatilihin ang litratong ito",
+      "banner": "Panatilihin ang cover photo na ito"
+    },
+    "formats": "JPG, PNG, WebP, GIF, o AVIF, hanggang 10 MB. Nire-resize ang mga larawan para sa web at inaalis ang location data nila bago i-upload."
+  },
+  "BasicsStep": {
+    "name": "Pangalan",
+    "location": "Lokasyon",
+    "locationPlaceholder": "Quezon City",
+    "locationHint": "Isang lungsod o rehiyon. Puwede mo itong itago sa Settings.",
+    "pronouns": "Pronouns (opsyonal)",
+    "pronounsPlaceholder": "siya, she/her, he/him, they/them…",
+    "locationNotSaved": "Hindi na-save ang lokasyon mo."
+  },
+  "RolesStep": {
+    "onProfile": "Sa profile mo:"
+  },
+  "BioStep": {
+    "bio": "Bio",
+    "hint": "Hanggang {{max}} character.",
+    "placeholder": "Ano ang mga ginagawa mo, at ano ang gusto mong susunod na gawin?",
+    "open": "Ipakita ang “Bukas sa collab” sa profile ko",
+    "saveFinish": "I-save at tapusin"
+  },
+  "Finished": {
+    "eyebrow": "Maligayang pagdating",
+    "titleSkipped": "Iyan na ang setup, <em>{{name}}.</em>",
+    "titleDone": "Handa ka na, <em>{{name}}.</em>",
+    "skipped_one": "{{count}} hakbang ang nilaktawan mo. Tapusin ito anumang oras mula sa card sa home page, o ngayon na:",
+    "skipped_other": "{{count}} hakbang ang nilaktawan mo. Tapusin ang mga iyon anumang oras mula sa card sa home page, o ngayon na:",
+    "ready": "Handa na ang profile mo. Mag-hello sa Lounge: naroon ang lahat ng miyembro.",
+    "lounge": "Pumunta sa Lounge",
+    "profile": "Tingnan ang profile mo"
+  }
+}

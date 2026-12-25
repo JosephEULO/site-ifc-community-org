@@ -31,7 +31,7 @@ export function ChapterBoard({ challenge: c }: { challenge: Challenge }) {
               <span className="w-6 text-muted">{fmtNumber(i + 1)}</span>
               <span className="min-w-0 flex-1 break-words font-medium">{r.chapterName}</span>
               <span>{t('Versus.entries', { count: r.entries, n: fmtNumber(r.entries) })}</span>
-              {r.shownNames.length > 0 && <span className="basis-full break-words pl-9 text-xs text-muted">{fmtList(r.shownNames)}</span>}
+              {r.shownNames.length > 0 && <span className="basis-full break-words ps-9 text-xs text-muted">{fmtList(r.shownNames)}</span>}
             </li>
           ))}
         </ol>

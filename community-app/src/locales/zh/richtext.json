@@ -1,0 +1,72 @@
+{
+  "newTab": "（在新标签页中打开）",
+  "Mention": {
+    "everyoneNotified": "已通知每位成员"
+  },
+  "Embed": {
+    "videoFile": "视频文件",
+    "audioFile": "音频文件",
+    "siteVideo": "{{site}} 视频",
+    "siteAudio": "{{site}} 音频"
+  },
+  "MediaEmbed": {
+    "openOn": "在 {{site}} 上打开",
+    "watchOn": "在 {{site}} 上观看",
+    "openItsSite": "在其网站上打开",
+    "watchItsSite": "在其网站上观看",
+    "download": "下载视频",
+    "listenOn": "在 {{site}} 上收听",
+    "playOn": "在 {{site}} 上播放",
+    "videoPlayer": "{{site}} 视频播放器",
+    "audioPlayer": "{{site}} 音频播放器"
+  },
+  "EmbedNodeView": {
+    "unsupported": "不支持的链接",
+    "hidePreview": "隐藏预览",
+    "preview": "预览版",
+    "player": "播放器"
+  },
+  "Case": {
+    "changedTo": "已改为{{mode}}",
+    "upper": "全部大写",
+    "lower": "全部小写",
+    "title": "首字母大写",
+    "selectFirst": "选中文字后即可更改大小写"
+  },
+  "RichTextEditor": {
+    "noPaste": "这里不能粘贴文件。图片请使用附件按钮；视频和音频请以链接形式分享。",
+    "noDrop": "这里不能拖入文件。图片请使用附件按钮；视频和音频请以链接形式分享。",
+    "found_other": "找到 {{count}} 人。用上下方向键选择，再按 Enter 键提到对方。",
+    "noMatch": "没有匹配的人可以提到。",
+    "hintEmbeds": "输入 @ 可以提到他人。将视频或音频链接单独粘贴成一行，即可添加播放器。",
+    "hint": "输入 @ 可以提到他人。",
+    "charsLeft_other": "还可输入 {{n}} 个字符"
+  },
+  "Toolbar": {
+    "label": "格式",
+    "bold": "粗体",
+    "italic": "斜体",
+    "heading": "标题",
+    "subheading": "小标题",
+    "changeCase": "更改大小写（全部大写、全部小写、首字母大写）",
+    "bullets": "项目符号列表",
+    "numbers": "编号列表",
+    "quote": "引用",
+    "editLink": "编辑链接",
+    "addLink": "添加链接",
+    "addEmbed": "添加视频或音频链接"
+  },
+  "UrlPanel": {
+    "cantPlay": "这不是我们能播放的链接。请使用 {{sites}}。",
+    "badLink": "请使用以 https:// 开头的网址，或邮件链接。",
+    "linkAddress": "链接地址",
+    "embedLink": "视频或音频链接",
+    "addPlayer": "添加播放器",
+    "removeLink": "移除链接",
+    "worksWith": "支持 {{sites}}。"
+  },
+  "MentionList": {
+    "label": "可以提到的人",
+    "everyoneHint": "通知每位能看到此内容的成员"
+  }
+}

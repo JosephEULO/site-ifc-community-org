@@ -1,0 +1,113 @@
+{
+  "PageLoading": {
+    "label": "Nilo-load ang page"
+  },
+  "Wordmark": {
+    "home": "Home ng Indie Film Collective"
+  },
+  "Nav": {
+    "soon": "Malapit na",
+    "ideas": "Magmungkahi ng feature",
+    "feedback": "Feedback"
+  },
+  "DemoBanner": {
+    "title": "Demo mode",
+    "body": "Prototype na may mock data at mga test account. Walang totoong backend, upload, o sign-in."
+  },
+  "AppShell": {
+    "skip": "Dumiretso sa nilalaman",
+    "siteNavigation": "Navigation ng site",
+    "main": "Pangunahin",
+    "tagline": "Phase 1 prototype. Isang lugar kung saan kabilang, nagtutulungan, natututo, at nagbabahagi ang mga independent na storyteller.",
+    "signIn": "Mag-sign in",
+    "joinFree": "Sumali nang libre",
+    "myProfile": "Profile ko",
+    "search": "Maghanap sa komunidad",
+    "mainTabs": "Mga pangunahing tab",
+    "more": "Higit pa",
+    "moreDescription": "Iba pang seksyon ng komunidad",
+    "moreSections": "Higit pang seksyon",
+    "footer": "Footer ng site",
+    "legalStatus": "Incorporated na nonprofit · Hinihintay pa ang pederal na pagkilala bilang 501(c)(3)"
+  },
+  "AccountSwitcher": {
+    "viewingAs": "Tinitingnan bilang",
+    "switch": "Magpalit ng demo account",
+    "demoAccounts": "Mga demo account (hindi totoong sign-in)",
+    "profileSetup": "Pag-set up ng profile",
+    "signInScreens": "Mga sign-in screen",
+    "signInScreensHint": "Ang hitsura ng pag-sign in sa live na site"
+  },
+  "ViewAs": {
+    "menuLabel": "Tingnan bilang",
+    "visitor": "Bisita (hindi naka-sign in)",
+    "choose": "Pumili ng view",
+    "stop": "Itigil ang pagtingin bilang {{level}}",
+    "banner": "Tinitingnan bilang {{level}}",
+    "bannerHint": "Tingin lang: naka-off ang mga pagbabago.",
+    "exit": "Lumabas",
+    "exitLabel": "Lumabas sa Tingnan bilang",
+    "region": "Tingnan bilang",
+    "rolesLabel": "Mga role",
+    "role_moderator": "Moderator",
+    "role_sponsor": "Sponsor",
+    "role_space_admin": "Space Admin"
+  },
+  "Maintenance": {
+    "banner": "Babalik agad",
+    "bannerHint": "Read-only muna sandali ang Collective para sa maintenance. Puwede kang tumingin-tingin; naka-pause ang mga pagbabago.",
+    "region": "Maintenance"
+  },
+  "BuildInfo": {
+    "title": "Mga detalye ng build. I-tap para kopyahin.",
+    "build": "Build:",
+    "copied": "Nakopya ang mga detalye ng build",
+    "env": {
+      "preview": "Preview",
+      "staging": "Staging",
+      "live": "Live",
+      "development": "Development",
+      "test": "Test"
+    }
+  },
+  "Modules": {
+    "feed": "Home",
+    "discover": "Tumuklas",
+    "spaces": "Mga Room",
+    "lounge": "Lounge",
+    "lab": "Indie Film Lab",
+    "members": "Mga miyembro",
+    "projects": "Mga proyekto",
+    "challenges": "Mga Challenge",
+    "casting": "Mga casting call",
+    "jobs": "Job board",
+    "screening": "Screening Room",
+    "rough-cuts": "Rough Cuts",
+    "events": "Mga event",
+    "talent": "Mga Aktor at Crew",
+    "resources": "Mga resource",
+    "fiscal": "Fiscal Sponsorship",
+    "perks": "Mga perk ng miyembro",
+    "connections": "Mga Connection",
+    "messages": "Mga mensahe",
+    "moderation": "Moderation",
+    "support": "Support inbox",
+    "search": "Maghanap",
+    "saved": "Mga Naka-save",
+    "help": "Tulong",
+    "report-bug": "Mag-report ng bug",
+    "admin": "Admin",
+    "chapters": "Mga chapter",
+    "crews": "mga indie crew"
+  },
+  "ModulesShort": {
+    "lab": "Lab"
+  },
+  "NavGroups": {
+    "community": "Komunidad",
+    "create": "Paglikha at mga gig",
+    "learn": "Mag-level up",
+    "staff": "Staff",
+    "more": "Higit pa"
+  }
+}

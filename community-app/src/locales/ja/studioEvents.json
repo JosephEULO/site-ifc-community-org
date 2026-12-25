@@ -1,0 +1,117 @@
+{
+  "Page": {
+    "dates": {
+      "week": "今後7日間",
+      "month": "今月",
+      "next-month": "来月",
+      "label": "日程"
+    },
+    "eventsOn": "{{date}} のイベント",
+    "upcoming": "今後のイベント",
+    "photoLabel": "イベントページのヘッダー",
+    "eyebrow": "イベント",
+    "title": "イベント",
+    "preview": "プレビュー：参加表明はこのブラウザにのみ保存されます",
+    "intro": "インディペンデント映画制作者のための、上映会、交流会、ワークショップ、チャレンジ、コミュニティイベント。",
+    "types": "イベントの種類",
+    "search": "イベントを検索",
+    "searchPlaceholder": "タイトル、場所、キーワードでイベントを検索…",
+    "location": "場所",
+    "allLocations": "すべての場所",
+    "online": "オンライン",
+    "allDates": "すべての日付",
+    "layout": "レイアウト",
+    "grid": "グリッド表示",
+    "list": "リスト表示",
+    "viewAll": "すべてのイベントを見る",
+    "matches_other": "{{count}} 件のイベントが一致しました。",
+    "clear": "絞り込みをクリア",
+    "noneScheduled": "予定されているイベントはまだありません。新しい交流会、ワークショップ、上映会がここに表示されます。",
+    "noMatch": "条件に合うイベントはありません。別のタブ、場所、日付をお試しください。",
+    "showMore": "もっと見る",
+    "past": "過去のイベント（{{count}}）",
+    "pastLabel": "過去のイベント",
+    "aside": "作成、カレンダー、自分のイベント"
+  },
+  "Row": {
+    "staff": "{{title}} の運営用の操作",
+    "edit": "イベントを編集",
+    "admin": "画像、申し込み、管理",
+    "cancelled": "中止",
+    "postponed": "延期"
+  },
+  "Register": {
+    "register": "申し込む",
+    "failed": "うまくいきませんでした。",
+    "waitlisted": "満席のため、キャンセル待ちに入りました。",
+    "registered": "{{title}} に申し込みました。",
+    "cancelled": "申し込みを取り消しました。",
+    "join": "メンバーになって申し込む",
+    "onWaitlist": "キャンセル待ち中",
+    "signedUp": "申し込み済みです",
+    "going": "参加予定です",
+    "leave": "キャンセル待ちをやめる",
+    "cancel": "キャンセル",
+    "closed": "申し込みは締め切りました",
+    "joinWaitlist": "キャンセル待ちに登録"
+  },
+  "Calendar": {
+    "label": "イベントカレンダー",
+    "prev": "前の月",
+    "next": "次の月",
+    "events_other": "、イベント {{count}} 件",
+    "noEvents": "、イベントなし",
+    "today": "、今日"
+  },
+  "Card": {
+    "range": "{{year}} 年 {{start}}〜{{end}}",
+    "when": "{{day}} · {{time}}",
+    "waiting": "承認待ち",
+    "declined": "見送り",
+    "declinedNote": "見送り：{{note}}",
+    "unfeature": "注目から外す",
+    "feature": "注目に設定",
+    "labMembers": "Lab メンバー"
+  },
+  "Featured": {
+    "eyebrow": "注目のイベント",
+    "view": "イベントを見る"
+  },
+  "Mine": {
+    "registered": "申し込み済み",
+    "attending": "参加予定",
+    "interested": "興味あり",
+    "waitlist": "キャンセル待ち",
+    "title": "自分のイベント",
+    "empty": "参加表明したイベントがここに表示されます。",
+    "more": "{{title}} のその他の操作",
+    "view": "イベントを見る",
+    "notInterested": "興味ありを取り消す",
+    "cancel": "参加表明を取り消す"
+  },
+  "Categories": {
+    "title": "イベントのカテゴリー",
+    "notes": {
+      "meetups": "地元や地域の集まり",
+      "workshops": "スキルアップと実践的なトレーニング",
+      "screenings": "メンバーとコミュニティの作品の上映",
+      "panels": "業界トークと座談会",
+      "challenges": "映画とコンテンツの創作チャレンジ",
+      "lab": "Indie Film Lab のイベントとプログラム"
+    }
+  },
+  "Pending": {
+    "title": "承認待ち",
+    "note": "主催者へのメモ（任意）",
+    "approve": "承認",
+    "decline": "断る"
+  },
+  "Host": {
+    "none": "イベントの主催は Collective+ Creator 以上で利用できます。",
+    "memberships": "メンバーシップを見る",
+    "submit": "イベントを提案",
+    "create": "イベントを作成",
+    "submitNote": "提案されたイベントは、運営チームが確認してから公開されます。",
+    "spaceNote": "自分がモデレーターを務めるルームのイベントは、すぐに公開されます。"
+  }
+}

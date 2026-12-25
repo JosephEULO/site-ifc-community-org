@@ -1,3 +1,4 @@
+import clsx from 'clsx';
 import type { IconName } from '@/core/modules/registry';
 
 type Name = IconName | 'play' | 'chevron' | 'search' | 'plus' | 'lock' | 'globe' | 'users' | 'spark' | 'card' | 'comment' | 'applause' | 'heart' | 'insight' | 'cc' | 'arrow' | 'gear' | 'sun' | 'moon' | 'monitor' | 'film' | 'mic' | 'speaker' | 'link' | 'list' | 'listOrdered' | 'quote' | 'image' | 'bell' | 'more' | 'pin' | 'clapper' | 'calendar' | 'camera' | 'bulb' | 'scissors' | 'palette' | 'stunt' | 'dance' | 'walkie' | 'brush' | 'hanger' | 'clipboard' | 'pen' | 'creator' | 'dollar' | 'script' | 'podium' | 'cube' | 'roomsDoor' | 'trash' | 'envelope' | 'envelopeCheck' | 'envelopeOpen' | 'clock' | 'send' | 'cursorClick' | 'warning' | 'check' | 'archive';
@@ -95,13 +96,16 @@ const paths: Record<Name, string> = {
   roughcuts: 'M6 4.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5ZM6 14.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5ZM8 8.5 20 18M8 15.5 20 6',
 };
 
+/** Icons that point the reading way, so they turn round in a right-to-left language (LANG-015). */
+const TURNS: ReadonlySet<Name> = new Set<Name>(['arrow', 'send', 'list']);
+
 /** `solid` fills the shape in its color as well as outlining it (the Love heart once liked). */
 export function Icon({ name, className = 'size-5', label, solid = false }: { name: Name; className?: string; label?: string; solid?: boolean }) {
   const filled = name === 'play';
   return (
     <svg
       viewBox="0 0 24 24"
-      className={className}
+      className={clsx(className, TURNS.has(name) && 'rtl:-scale-x-100')}
       fill={filled || solid ? 'currentColor' : 'none'}
       stroke={filled ? 'none' : 'currentColor'}
       strokeWidth={1.6}

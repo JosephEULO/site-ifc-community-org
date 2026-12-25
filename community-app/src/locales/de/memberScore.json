@@ -1,0 +1,46 @@
+{
+  "title": "Dein {{name}}",
+  "private": "Nur du kannst das sehen. Es wird niemandem sonst gezeigt, und es gibt keine Ranglisten.",
+  "meter": "Dein {{name}}: {{score}} von 100",
+  "replay": "Countdown abspielen",
+  "breakdown": "So setzt er sich zusammen",
+  "points": "{{points}} von {{max}}",
+  "how": "Zählt, was du in letzter Zeit hier gemacht hast und wie vollständig dein Profil ist. Jeder Teil hat eine Obergrenze: Mehr als ein paar Beiträge bringen also nichts zusätzlich, Antworten von anderen Mitgliedern schon.",
+  "groups": {
+    "profile": "Profil",
+    "posts": "Beiträge",
+    "comments": "Kommentare",
+    "connections": "Kontakte",
+    "projects": "Projekte",
+    "challenges": "Challenges",
+    "events": "Events",
+    "check_ins": "Check-ins"
+  },
+  "tips": {
+    "photo": "Füg ein Profilfoto hinzu.",
+    "bio": "Schreib eine kurze Bio.",
+    "role": "Wähle deine Rollen.",
+    "place": "Gib an, wo du lebst.",
+    "posts": "Teil etwas Neues, zum Beispiel ein Standbild von deinem Dreh oder eine Frage.",
+    "answered": "Poste etwas, das zu Antworten einlädt, zum Beispiel eine Frage an andere Mitglieder.",
+    "comments": "Antworte auf Beiträge anderer Mitglieder.",
+    "connections": "Vernetz dich mit Mitgliedern, mit denen du gearbeitet hast oder arbeiten möchtest.",
+    "projects_started": "Starte ein Projekt und sag, wen du suchst.",
+    "projects_joined": "Mach in einem Projektteam mit.",
+    "challenge_entries": "Mach bei einer Challenge mit.",
+    "challenge_votes": "Stimm bei einer Challenge ab.",
+    "events": "Sag für ein Event zu.",
+    "check_ins": "Check bei einem Event vor Ort ein, indem du den QR-Code am Eingang scannst."
+  },
+  "nudgeLead": "So steigt dein {{name}}:",
+  "nudgeGain_one": "Bis zu {{count}} Punkt mehr.",
+  "nudgeGain_other": "Bis zu {{count}} Punkte mehr.",
+  "levels": {
+    "start": "Erste Schritte",
+    "build": "Kommt in Schwung",
+    "roll": "Läuft richtig gut",
+    "spotlight": "Im Rampenlicht",
+    "lit": "Volles Licht"
+  },
+  "compactPrivate": "nur für dich sichtbar"
+}

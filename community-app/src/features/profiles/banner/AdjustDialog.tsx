@@ -38,7 +38,7 @@ export function AdjustDialog({ part, look, onPreview, onDone, onCancel, busy, er
         <Dialog.Content className="fixed inset-x-0 bottom-0 z-50 flex max-h-[92dvh] flex-col gap-3 overflow-y-auto border-t border-line bg-surface p-5 text-text shadow-2xl sm:inset-auto sm:left-1/2 sm:top-1/2 sm:w-[min(92vw,26rem)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[14px] sm:border">
           <Dialog.Title className="text-[17px] font-bold">{title}</Dialog.Title>
           <Dialog.Description className="sr-only">{t('BannerV2.adjustHelp')}</Dialog.Description>
-          {keys.map((key) => <Slider key={key} label={t(`BannerV2.slider.${key}`)} value={(draft[part] as Record<string, number>)[key]!} range={ranges[key]!} onChange={(v) => change(key, v)} />)}
+          {keys.map((key) => <Slider key={key} sideways={key === 'x'} label={t(`BannerV2.slider.${key}`)} value={(draft[part] as Record<string, number>)[key]!} range={ranges[key]!} onChange={(v) => change(key, v)} />)}
           {errors && errors.length > 0 && <ul role="alert" className="text-sm text-danger">{errors.map((e) => <li key={e}>{e}</li>)}</ul>}
           <div className="mt-1 flex justify-between gap-2">
             <button type="button" onClick={() => set({ ...draft, [part]: { ...BANNER_LOOK_DEFAULTS[part] } })}
@@ -52,12 +52,12 @@ export function AdjustDialog({ part, look, onPreview, onDone, onCancel, busy, er
   );
 }
 
-function Slider({ label, value, range: [min, max], onChange }: { label: string; value: number; range: readonly [number, number]; onChange: (v: string) => void }) {
+function Slider({ label, value, range: [min, max], onChange, sideways }: { /** Moves the picture left and right, so it stays left to right in every language. */ sideways?: boolean; label: string; value: number; range: readonly [number, number]; onChange: (v: string) => void }) {
   const id = useId();
   return (
     <div className="grid grid-cols-[7.5rem_minmax(0,1fr)_3rem] items-center gap-2.5 text-sm">
       <label htmlFor={id}>{label}</label>
-      <input id={id} type="range" min={min} max={max} step={1} value={value} onChange={(e) => onChange(e.target.value)} className="w-full accent-[var(--color-tungsten)]" />
+      <input id={id} type="range" dir={sideways ? 'ltr' : undefined} min={min} max={max} step={1} value={value} onChange={(e) => onChange(e.target.value)} className="w-full accent-[var(--color-tungsten)]" />
       <output htmlFor={id} className="text-end text-[13px] text-muted">{value}%</output>
     </div>
   );

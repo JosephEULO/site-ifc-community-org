@@ -9,7 +9,7 @@
  */
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { currentLanguage, useT } from '@/core/i18n';
+import { currentLanguage, STARTING_LANGUAGES, useT } from '@/core/i18n';
 import { detectLanguage, rememberText, translateItem, type TranslateKind } from '@/core/translate';
 import { useLanguageConfig, useMyLanguage } from './useLanguages';
 
@@ -36,7 +36,9 @@ export function useMemberText(kind: TranslateKind, id: string | undefined, field
   const from = (lang ?? detectLanguage(text ?? '')) || null;
   const [asked, setAsked] = useState(false);
   const [showingOriginal, setShowingOriginal] = useState(false);
-  const differs = Boolean(id && text && from && from !== to && config.translateOn && config.languages.includes(to));
+  // The service doesn't translate from a newer language that is still switched off, so don't ask it to (LANG-015).
+  const known = Boolean(from && (STARTING_LANGUAGES.includes(from) || config.languages.includes(from)));
+  const differs = Boolean(id && text && from && from !== to && config.translateOn && config.languages.includes(to) && known);
   const auto = mine?.autoTranslate ?? true;
   const wanted = differs && (auto || asked);
   if (id && text) rememberText({ kind, id, field }, text);

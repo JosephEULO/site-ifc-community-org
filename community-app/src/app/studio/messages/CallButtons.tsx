@@ -78,7 +78,7 @@ export function CallButtons({ conversation, onStarted }: { conversation: Convers
         <StudioIcon name="video" className="size-[18px]" />
       </button>
       {note && (
-        <p role="status" className="absolute right-0 top-full z-10 mt-2 w-64 rounded-lg border border-line bg-surface-2 px-3 py-2 text-xs text-text shadow-xl shadow-black/50">
+        <p role="status" className="absolute end-0 top-full z-10 mt-2 w-64 rounded-lg border border-line bg-surface-2 px-3 py-2 text-xs text-text shadow-xl shadow-black/50">
           {note.text}
           {note.tier && <> <Link to="/settings#membership" className="text-tungsten underline-offset-4 hover:underline">{t('Calls.memberships')}</Link></>}
         </p>

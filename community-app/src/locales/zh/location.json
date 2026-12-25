@@ -1,0 +1,48 @@
+{
+  "LocationDialog": {
+    "titleOwn": "你在哪里？",
+    "titleOther": "更正 {{name}} 的所在地",
+    "titleOtherUnnamed": "更正这位成员的所在地",
+    "descriptionOwn": "选择你的城市，或选择“我的城镇不在列表中”。你的个人资料只显示城市和州、省或地区，而且只有你在“设置”中选择显示所在地时才会显示。",
+    "descriptionOther": "更改会连同你的名字记入审计日志。",
+    "save": "保存所在地"
+  },
+  "LocationPicker": {
+    "label": "你的所在地",
+    "placeholder": "输入你的城市",
+    "cities": "城市",
+    "looking": "正在查找…",
+    "noMatch": "还没有匹配的城市。请继续输入，或选择“我的城镇不在列表中”。",
+    "hint": "你所在的城市，世界各地均可。要缩小范围，可加上逗号和州（省）或国家，例如“Newark, NJ”。你的个人资料只显示城市和州、省或地区，而且只有你选择显示时才会显示。",
+    "notListed": "我的城镇不在列表中",
+    "country": "国家或地区",
+    "region": "州、省或地区",
+    "city": "城市或城镇",
+    "backToList": "返回城市列表",
+    "credit": "城市列表来自 <geo>GeoNames</geo>，遵循 <license>CC BY 4.0</license> 许可。"
+  },
+  "LocationPrompt": {
+    "label": "添加你的所在地",
+    "body": "你在哪里？添加你的城市，让附近的成员找到你。只需片刻。",
+    "add": "添加我的所在地",
+    "notNow": "暂时不用"
+  },
+  "WhereMembersAre": {
+    "title": "成员分布",
+    "members_other": "{{count}} 位成员",
+    "countries_other": "{{count}} 个国家或地区",
+    "summary": "{{members}}，分布在 {{countries}}。演示账号和 AI 账号不计入。",
+    "noRegion": "未填写州、省或地区",
+    "empty": "还没有成员添加所在地。"
+  },
+  "Errors": {
+    "pickPlace": "请添加你的所在地：选择你的城市，或选择“我的城镇不在列表中”。",
+    "country": "请选择国家或地区。",
+    "city": "请填写你所在的城市或城镇。",
+    "cityTooLong": "城市请控制在 {{max}} 个字符以内。",
+    "regionTooLong": "州、省或地区请控制在 {{max}} 个字符以内。",
+    "signIn": "请先登录。",
+    "notFound": "找不到该个人资料。",
+    "ownOnly": "你只能更改自己的所在地。"
+  }
+}

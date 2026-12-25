@@ -14,7 +14,7 @@ import {
   type OpenVisibility, type SpaceDirEntry, type SpaceInviteView, type SpaceRequest, type SpaceRequestInput,
 } from '@/core/spacesDir';
 import type { Space } from '@/core/types';
-import { Avatar, DateTile, Icon, Still } from '@/design-system';
+import { Avatar, DateTile, Icon, Still, inlineSign } from '@/design-system';
 import { AdminDialog, Errors, inputClass, labelClass } from '@/features/admin/AdminDialog';
 import { CreateSpaceDialog } from '@/features/admin/CreateSpaceDialog';
 import { useAdminMutation } from '@/features/admin/useAdminMutation';
@@ -175,7 +175,7 @@ export function FeaturedSpaces({ spaces }: { spaces: DirSpace[] }) {
   const rail = useRef<HTMLUListElement>(null);
   const { t } = useT('studioSpaces');
   if (!spaces.length) return null;
-  const scroll = (dir: 1 | -1) => rail.current?.scrollBy?.({ left: dir * 280, behavior: 'smooth' });
+  const scroll = (dir: 1 | -1) => rail.current?.scrollBy?.({ left: dir * 280 * inlineSign(), behavior: 'smooth' });
   return (
     <section aria-labelledby="spaces-featured" className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -333,7 +333,7 @@ export function UpcomingSpaceEvents({ spaces, mine }: { spaces: Space[]; mine: S
                 <span className="block truncate text-xs text-text/85">{named.get(e.spaceId!)}</span>
                 <span className="block text-xs text-text/85">{fmtDateTime(e.startsAt)}</span>
               </span>
-              <Icon name="chevron" className="size-4 -rotate-90 text-tungsten" />
+              <Icon name="chevron" className="size-4 -rotate-90 text-tungsten rtl:rotate-90" />
             </Link>
           </li>
         ))}

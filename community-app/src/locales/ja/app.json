@@ -1,0 +1,113 @@
+{
+  "PageLoading": {
+    "label": "ページを読み込んでいます"
+  },
+  "Wordmark": {
+    "home": "Indie Film Collective ホーム"
+  },
+  "Nav": {
+    "soon": "近日公開",
+    "ideas": "機能を提案",
+    "feedback": "フィードバック"
+  },
+  "DemoBanner": {
+    "title": "デモモード",
+    "body": "サンプルデータとテスト用アカウントを使った試作版です。実際のサーバー処理、アップロード、ログインはありません。"
+  },
+  "AppShell": {
+    "skip": "本文へスキップ",
+    "siteNavigation": "サイトナビゲーション",
+    "main": "メイン",
+    "tagline": "フェーズ1の試作版。インディペンデントの語り手たちが居場所を見つけ、協力し、学び、共有する場所です。",
+    "signIn": "ログイン",
+    "joinFree": "無料で参加",
+    "myProfile": "自分のプロフィール",
+    "search": "コミュニティを検索",
+    "mainTabs": "メインタブ",
+    "more": "その他",
+    "moreDescription": "コミュニティのその他のセクション",
+    "moreSections": "その他のセクション",
+    "footer": "サイトのフッター",
+    "legalStatus": "非営利法人として設立済み · 連邦税法 501(c)(3) の認定待ち"
+  },
+  "AccountSwitcher": {
+    "viewingAs": "表示中の立場",
+    "switch": "デモアカウントを切り替える",
+    "demoAccounts": "デモアカウント（実際のログインではありません）",
+    "profileSetup": "プロフィールの設定",
+    "signInScreens": "ログイン画面",
+    "signInScreensHint": "本番サイトのログイン画面の見え方"
+  },
+  "ViewAs": {
+    "menuLabel": "別の立場で表示",
+    "visitor": "ビジター（未ログイン）",
+    "choose": "表示する立場を選ぶ",
+    "stop": "「{{level}}」としての表示をやめる",
+    "banner": "「{{level}}」として表示中",
+    "bannerHint": "閲覧のみ：変更はできません。",
+    "exit": "終了",
+    "exitLabel": "「別の立場で表示」を終了",
+    "region": "別の立場で表示",
+    "rolesLabel": "役割",
+    "role_moderator": "モデレーター",
+    "role_sponsor": "スポンサー",
+    "role_space_admin": "スペース管理者"
+  },
+  "Maintenance": {
+    "banner": "まもなく再開します",
+    "bannerHint": "メンテナンスのため、Collective はしばらく閲覧のみになっています。見て回ることはできますが、変更は一時停止中です。",
+    "region": "メンテナンス"
+  },
+  "BuildInfo": {
+    "title": "ビルドの詳細。タップでコピーできます。",
+    "build": "ビルド：",
+    "copied": "ビルドの詳細をコピーしました",
+    "env": {
+      "preview": "プレビュー",
+      "staging": "ステージング",
+      "live": "本番",
+      "development": "開発",
+      "test": "テスト"
+    }
+  },
+  "Modules": {
+    "feed": "ホーム",
+    "discover": "発見",
+    "spaces": "ルーム",
+    "lounge": "Lounge",
+    "lab": "Indie Film Lab",
+    "members": "メンバー",
+    "projects": "プロジェクト",
+    "challenges": "チャレンジ",
+    "casting": "キャスト募集",
+    "jobs": "求人掲示板",
+    "screening": "試写室",
+    "rough-cuts": "Rough Cuts",
+    "events": "イベント",
+    "talent": "俳優・スタッフ",
+    "resources": "リソース",
+    "fiscal": "フィスカルスポンサーシップ",
+    "perks": "メンバー特典",
+    "connections": "つながり",
+    "messages": "メッセージ",
+    "moderation": "モデレーション",
+    "support": "サポート受信箱",
+    "search": "検索",
+    "saved": "保存済み",
+    "help": "ヘルプ",
+    "report-bug": "不具合を報告",
+    "admin": "管理",
+    "chapters": "支部",
+    "crews": "インディークルー"
+  },
+  "ModulesShort": {
+    "lab": "Lab"
+  },
+  "NavGroups": {
+    "community": "コミュニティ",
+    "create": "制作と仕事",
+    "learn": "スキルアップ",
+    "staff": "運営",
+    "more": "その他"
+  }
+}

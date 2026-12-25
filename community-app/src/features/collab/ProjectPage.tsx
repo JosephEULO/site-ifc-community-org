@@ -8,7 +8,7 @@ import {
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import type { ProjectPreview } from '@/core/types';
-import { Button, ButtonLink, Card, EmptyState, Pill, Skeleton } from '@/design-system';
+import { Button, ButtonLink, Card, EmptyState, Pill, Skeleton, TextArrow } from '@/design-system';
 import { HeroBanner } from '../hero/HeroBanner';
 import { RichText } from '../richtext/RichText';
 import { AdminDialog, Errors, inputClass, labelClass } from '../admin/AdminDialog';
@@ -79,7 +79,7 @@ export function ProjectPage({ kind }: { kind: ProjectPreview['kind'] }) {
   const mine = detail?.requests.find((r) => r.requester.id === viewer.member?.id && r.status === 'pending');
   return (
     <div>
-      <Link to={back.to} className="text-sm text-muted hover:text-tungsten">← {back.label}</Link>
+      <Link to={back.to} className="text-sm text-muted hover:text-tungsten"><TextArrow to="back" /> {back.label}</Link>
       <Card className="mt-3 overflow-hidden">
         {/* An uploaded banner (project_details) takes the place of the picture; otherwise the page looks as before. */}
         {detailsOf(project)?.banner ? <ProjectBannerImage project={project} className="h-56" /> : <HeroBanner banner={project.still} hero={project.hero} label={project.title} className="h-56" />}

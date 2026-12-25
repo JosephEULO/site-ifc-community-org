@@ -1,0 +1,117 @@
+{
+  "Page": {
+    "dates": {
+      "week": "7 ngày tới",
+      "month": "Tháng này",
+      "next-month": "Tháng sau",
+      "label": "Ngày"
+    },
+    "eventsOn": "Sự kiện ngày {{date}}",
+    "upcoming": "Sự kiện sắp tới",
+    "photoLabel": "Ảnh đầu trang Sự kiện",
+    "eyebrow": "SỰ KIỆN",
+    "title": "Sự kiện",
+    "preview": "Xem trước: xác nhận tham gia chỉ lưu trong trình duyệt này",
+    "intro": "Buổi chiếu phim, buổi gặp mặt, workshop, thử thách và sự kiện cộng đồng dành cho các nhà làm phim độc lập.",
+    "types": "Loại sự kiện",
+    "search": "Tìm sự kiện",
+    "searchPlaceholder": "Tìm sự kiện theo tên, địa điểm hoặc từ khóa…",
+    "location": "Địa điểm",
+    "allLocations": "Tất cả địa điểm",
+    "online": "Trực tuyến",
+    "allDates": "Tất cả các ngày",
+    "layout": "Bố cục",
+    "grid": "Xem dạng lưới",
+    "list": "Xem dạng danh sách",
+    "viewAll": "Xem tất cả sự kiện",
+    "matches_other": "{{count}} sự kiện phù hợp.",
+    "clear": "Xóa bộ lọc",
+    "noneScheduled": "Chưa có sự kiện nào được lên lịch. Các buổi gặp mặt, workshop và buổi chiếu phim mới sẽ hiển thị ở đây.",
+    "noMatch": "Không có sự kiện nào phù hợp. Hãy thử tab, địa điểm hoặc ngày khác.",
+    "showMore": "Xem thêm",
+    "past": "Sự kiện đã qua ({{count}})",
+    "pastLabel": "Sự kiện đã qua",
+    "aside": "Tạo sự kiện, lịch và sự kiện của bạn"
+  },
+  "Row": {
+    "staff": "Thao tác của ban quản trị cho {{title}}",
+    "edit": "Chỉnh sửa sự kiện",
+    "admin": "Ảnh, đăng ký và quản trị",
+    "cancelled": "Đã hủy",
+    "postponed": "Đã hoãn"
+  },
+  "Register": {
+    "register": "Đăng ký",
+    "failed": "Chưa thực hiện được.",
+    "waitlisted": "Đã hết chỗ nên bạn được đưa vào danh sách chờ.",
+    "registered": "Bạn đã đăng ký {{title}}.",
+    "cancelled": "Đã hủy đăng ký.",
+    "join": "Tham gia Collective để đăng ký",
+    "onWaitlist": "Trong danh sách chờ",
+    "signedUp": "Bạn đã đăng ký",
+    "going": "Bạn sẽ tham gia",
+    "leave": "Rời danh sách chờ",
+    "cancel": "Hủy",
+    "closed": "Đã đóng đăng ký",
+    "joinWaitlist": "Vào danh sách chờ"
+  },
+  "Calendar": {
+    "label": "Lịch sự kiện",
+    "prev": "Tháng trước",
+    "next": "Tháng sau",
+    "events_other": ", {{count}} sự kiện",
+    "noEvents": ", không có sự kiện",
+    "today": ", hôm nay"
+  },
+  "Card": {
+    "range": "{{start}} – {{end}}, {{year}}",
+    "when": "{{day}} · {{time}}",
+    "waiting": "Đang chờ duyệt",
+    "declined": "Đã từ chối",
+    "declinedNote": "Đã từ chối: {{note}}",
+    "unfeature": "Bỏ nổi bật",
+    "feature": "Đặt nổi bật",
+    "labMembers": "Thành viên Lab"
+  },
+  "Featured": {
+    "eyebrow": "Sự kiện nổi bật",
+    "view": "Xem sự kiện"
+  },
+  "Mine": {
+    "registered": "Đã đăng ký",
+    "attending": "Sẽ tham gia",
+    "interested": "Quan tâm",
+    "waitlist": "Danh sách chờ",
+    "title": "Sự kiện của tôi",
+    "empty": "Các sự kiện bạn xác nhận tham gia sẽ hiển thị ở đây.",
+    "more": "Tùy chọn khác cho {{title}}",
+    "view": "Xem sự kiện",
+    "notInterested": "Không quan tâm nữa",
+    "cancel": "Hủy xác nhận tham gia của tôi"
+  },
+  "Categories": {
+    "title": "Các loại sự kiện",
+    "notes": {
+      "meetups": "Các buổi gặp gỡ tại địa phương và trong vùng",
+      "workshops": "Rèn kỹ năng và thực hành trực tiếp",
+      "screenings": "Chiếu phim của thành viên và cộng đồng",
+      "panels": "Trò chuyện trong nghề và bàn tròn",
+      "challenges": "Các thử thách sáng tạo phim và nội dung",
+      "lab": "Sự kiện và chương trình của Indie Film Lab"
+    }
+  },
+  "Pending": {
+    "title": "Đang chờ duyệt",
+    "note": "Lời nhắn cho người tổ chức (không bắt buộc)",
+    "approve": "Duyệt",
+    "decline": "Từ chối"
+  },
+  "Host": {
+    "none": "Quyền tổ chức sự kiện có từ Collective+ Creator trở lên.",
+    "memberships": "Xem các gói thành viên",
+    "submit": "Gửi đề xuất sự kiện",
+    "create": "Tạo sự kiện",
+    "submitNote": "Ban quản trị xem xét các sự kiện được gửi trước khi công khai.",
+    "spaceNote": "Sự kiện trong các Phòng bạn kiểm duyệt được công khai ngay."
+  }
+}

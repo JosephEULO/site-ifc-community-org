@@ -1,0 +1,120 @@
+{
+  "Header": {
+    "edit": "プロフィールを編集",
+    "admin": "バナー画像とプロフィール写真",
+    "more": "その他の操作",
+    "breadcrumb": "パンくずリスト",
+    "members": "メンバー",
+    "moderator": "モデレーター",
+    "roles": "役割：",
+    "since": "{{year}} 年からメンバー",
+    "coverPhoto": "デフォルトのプロフィールのカバー画像"
+  },
+  "Panels": {
+    "slots": {
+      "0": "メイン",
+      "1": "2番目",
+      "2": "3番目"
+    },
+    "addPortfolio": "ポートフォリオに追加",
+    "tmdb": "一部のクレジットは TMDB から取り込まれています。",
+    "projects": "プロジェクト",
+    "browseProjects": "プロジェクトを見る",
+    "projectsEmpty": "始めたプロジェクトや参加したプロジェクトがここに表示されます。",
+    "edit": "編集",
+    "add": "追加",
+    "srRoles": "（役割）",
+    "srSkills": "（スキル）",
+    "roles": "役割",
+    "skills": "スキル",
+    "membersWith": "{{skill}}のスキルを持つメンバー",
+    "skillsPrompt": "ステディカム、カラーグレーディング、舞台アクションなど、役割とは別に自分にできることです。「プロフィールを編集」で追加できます。",
+    "special": "特技",
+    "equipment": "機材",
+    "recentPosts": "最近の投稿",
+    "nothing": "まだ何も共有されていません",
+    "nothingOwner": "何か共有すると、自分の投稿がここに表示されます。"
+  },
+  "Overview": {
+    "reel": "リール",
+    "featuredWork": "代表作",
+    "addReel": "YouTube か Vimeo のリールを追加すると、ここで再生できます。",
+    "viewAllWork": "すべての作品を見る",
+    "prevReel": "前のリール",
+    "untitled": "無題のリール",
+    "sample": "サンプルのリールです。YouTube か Vimeo のリンクを追加すると、ここで再生できます。",
+    "nextReel": "次のリール",
+    "reelN": "リール {{n}}：{{title}}",
+    "closed": "受付終了",
+    "owner": "オーナー",
+    "viewAllProjects": "すべてのプロジェクトを見る",
+    "recentProjects": "最近のプロジェクト",
+    "primary": "メイン",
+    "also": "その他",
+    "basedIn": "活動拠点",
+    "pronouns": "代名詞",
+    "openTo": "歓迎",
+    "collaborating": "コラボ",
+    "glance": "ひと目でわかる紹介",
+    "labelColon": "{{label}}：",
+    "noRoles": "まだ役割は選ばれていません。",
+    "noSkills": "まだスキルはありません。",
+    "links": "リンク",
+    "newTab": "（新しいタブで開きます）",
+    "about": "紹介",
+    "bioPrompt": "自分や作品のことを少し書いてみましょう。",
+    "addBio": "自己紹介を追加",
+    "noBio": "まだ自己紹介はありません。",
+    "aside": "このメンバーについて"
+  },
+  "Page": {
+    "tabs": {
+      "overview": "概要",
+      "projects": "プロジェクト",
+      "work": "リールと作品",
+      "credits": "クレジット",
+      "skills": "スキルと役割",
+      "activity": "アクティビティ",
+      "admin": "管理"
+    },
+    "notFound": "メンバーが見つかりません",
+    "browse": "メンバーを見る",
+    "your": "自分",
+    "theirs": "{{name}}",
+    "tabsLabel": "{{name}} さんのプロフィール",
+    "noWork": "共有されたリールや作品はまだありません。",
+    "noCredits": "まだクレジットはありません。",
+    "tmdbImport": "<a>プロフィールの編集画面</a>で、TMDB からクレジットを取り込むこともできます。",
+    "coverNote": "自分のバナー画像がない場合、プロフィールには Studio レイアウトのカバー写真が表示されます。変更するには、カバーの「写真を変更」を使ってください。"
+  },
+  "Visitor": {
+    "title": "プロフィール全体を見るにはログインしてください",
+    "body": "{{name}} さんは、自己紹介、ポートフォリオ、投稿などのプロフィールを Collective のメンバーに公開しています。メンバーシップは無料です。",
+    "signIn": "ログイン",
+    "join": "Collective に無料で参加"
+  },
+  "Arrange": {
+    "open": "カードを並べ替える",
+    "region": "カードを並べ替える",
+    "hint": "カードのつまみをドラッグするか、「上へ」「下へ」や列のボタンで動かして、保存してください。プロフィールを見る全員に、この順番で表示されます。",
+    "auditNote": "この変更は、あなたの名前とともに監査ログに記録されます。",
+    "reset": "初期設定に戻す",
+    "save": "順番を保存",
+    "saveFailed": "順番を保存できませんでした。",
+    "toMain": "メインの列へ",
+    "toSide": "サイドの列へ",
+    "nothingYet": "まだ何もありません。"
+  },
+  "CardOrder": {
+    "cards": {
+      "about": "紹介",
+      "work": "代表作",
+      "projects": "最近のプロジェクト",
+      "glance": "ひと目でわかる紹介",
+      "roles": "役割とスキル",
+      "links": "リンク"
+    },
+    "unreadable": "順番を読み込めませんでした。もう一度お試しください。",
+    "once": "すべてのカードを1回ずつ配置する必要があります。再読み込みして、もう一度お試しください。"
+  }
+}

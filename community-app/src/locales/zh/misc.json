@@ -1,0 +1,59 @@
+{
+  "NotFound": {
+    "title": "这场戏被剪掉了",
+    "back": "返回动态",
+    "body": "找不到你要访问的页面。"
+  },
+  "ComingSoon": {
+    "eyebrow": "第二阶段推出",
+    "badge": "尚未开发",
+    "body": "这个页面先在导航中占个位置，以便现在就能测试完整的社区布局。"
+  },
+  "RouteError": {
+    "title": "这个页面出了点问题",
+    "body": "这不是你的操作造成的，也没有丢失任何内容。请重试，或返回首页。",
+    "home": "前往首页"
+  },
+  "ModuleGate": {
+    "loading": "正在加载{{label}}",
+    "off": "{{label}}已关闭",
+    "manage": "管理模块",
+    "backHome": "返回首页",
+    "offAdmin": "你关闭了社区的这个部分。其中的内容会保留，重新开启后就会恢复。",
+    "offMember": "社区的这个部分暂时休息中。请稍后再来看看。",
+    "adminsOnly": "{{label}}目前仅对管理员开放",
+    "checkBack": "请稍后再来看看。",
+    "lookAdminsOnly": "你可以随意看看。{{label}}目前仅对管理员开放。",
+    "higherTier": "更高的会员方案",
+    "upgrade": "升级",
+    "join": "加入 Collective",
+    "partOf": "{{label}}包含在 {{tier}} 中",
+    "unlocks": "{{tier}}（{{price}}）可解锁它，以及更低方案的全部内容。",
+    "higherUnlocks": "更高的会员方案可解锁。",
+    "lookNeedsTier": "你可以随意看看。参与{{label}}需要 {{tier}}。",
+    "names": {
+      "members": "成员名录",
+      "events": "活动",
+      "projects": "项目",
+      "casting": "演员招募",
+      "jobs": "招聘栏",
+      "screening": "放映室",
+      "rough_cuts": "Rough Cuts",
+      "talent": "演员与剧组",
+      "resources": "资源库",
+      "connections": "人脉",
+      "discovery": "发现",
+      "messages": "私信",
+      "live": "直播",
+      "legal_policies": "法律政策",
+      "report_bug": "报告 Bug",
+      "feature_suggestions": "建议新功能",
+      "beta_builder_scorecard": "试点共建者积分",
+      "guided_tour": "导览",
+      "link_hints": "链接说明",
+      "account_hibernation": "账号休眠",
+      "member_actions": "成员管理操作",
+      "audition_tracker": "我的试镜"
+    }
+  }
+}

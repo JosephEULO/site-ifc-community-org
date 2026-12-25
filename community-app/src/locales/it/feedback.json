@@ -1,0 +1,184 @@
+{
+  "Attach": {
+    "label": "Screenshot e file",
+    "hint": "Facoltativo. Fino a {{max}}: screenshot (PNG, JPEG, WebP, GIF), PDF, file di testo o di log, oppure brevi video (MP4, MOV, WebM), 10 MB ciascuno. Possono aprirli solo tu e il team.",
+    "chosen": "File scelti",
+    "remove": "Rimuovi {{name}}",
+    "add": "Aggiungi uno screenshot o un file",
+    "list": "Allegati",
+    "uploading": "Caricamento…",
+    "failed": "Non è stato possibile caricare {{name}}: {{error}}",
+    "signIn": "Accedi di nuovo per allegare file.",
+    "problem": {
+      "type": "Non è possibile allegare {{name}}. Usa un’immagine, un PDF, un file di testo o di log, oppure un breve video.",
+      "size": "{{name}} supera i 10 MB.",
+      "count": "Puoi allegare fino a {{max}} file; {{name}} è rimasto escluso."
+    }
+  },
+  "Bug": {
+    "thanks": "Grazie. Il team ha ricevuto la tua segnalazione.",
+    "follow": "Puoi seguirla in <a>Aiuto e assistenza</a>, e riceverai una notifica quando il problema sarà risolto.",
+    "back": "Torna dove ero",
+    "another": "Segnala qualcos’altro",
+    "formLabel": "Segnala un bug",
+    "category": "Che tipo di problema è?",
+    "choose": "Scegli un’opzione",
+    "categories": {
+      "broken": "Qualcosa non funziona",
+      "looks_wrong": "Si vede male",
+      "too_slow": "Troppo lento",
+      "account": "Accesso / account",
+      "messages": "Messaggi e notifiche",
+      "other": "Altro"
+    },
+    "severity": "Quanto ti ostacola?",
+    "severities": {
+      "minor": "Poco",
+      "annoying": "È fastidioso",
+      "blocks_me": "Mi blocca"
+    },
+    "what": "Cosa è successo?",
+    "expected": "Cosa ti aspettavi che succedesse? (facoltativo)",
+    "addedHeading": "Aggiunto per te",
+    "page": "Pagina",
+    "pageUnknown": "Non nota (hai aperto direttamente questa pagina)",
+    "device": "Dispositivo",
+    "privacy": "Solo il team di assistenza vede la tua segnalazione e i suoi file.",
+    "send": "Invia segnalazione"
+  },
+  "Ideas": {
+    "signInTitle": "Accedi per proporre una funzione",
+    "signIn": "Accedi",
+    "signInBody": "I membri possono pubblicare idee e votare quelle degli altri.",
+    "offNote": "Proponi una funzione è disattivato. Solo tu puoi vedere questa pagina finché non lo attivi.",
+    "eyebrow": "Aiutaci a dare forma alla community",
+    "title": "Proponi una funzione",
+    "intro": "Dicci cosa renderebbe migliore la community. Vota le idee che useresti; il team le legge tutte e mostra a che punto è ciascuna.",
+    "formLabel": "Proponi una funzione",
+    "formHeading": "La tua idea",
+    "thanks": "Grazie. La tua idea è in bacheca.",
+    "area": "Quale parte della community riguarda?",
+    "choose": "Scegli un’opzione",
+    "areas": {
+      "feed": "Feed e post",
+      "members": "Membri e profili",
+      "messages": "Messaggi",
+      "events": "Eventi",
+      "projects": "Progetti e ingaggi",
+      "rooms": "Spazi e stanze",
+      "learning": "Formazione e risorse",
+      "account": "Account e impostazioni",
+      "other": "Altro"
+    },
+    "titleLabel": "Un titolo breve",
+    "body": "Cosa vorresti, e perché?",
+    "send": "Pubblica idea",
+    "boardHeading": "Idee dei membri",
+    "filter": "Mostra",
+    "all": "Tutte le idee",
+    "statuses": {
+      "new": "Nuova",
+      "under_review": "In esame",
+      "planned": "In programma",
+      "building": "In lavorazione",
+      "done": "Realizzata",
+      "not_planned": "Non prevista"
+    },
+    "none": "Qui non ci sono ancora idee.",
+    "ownIdea": "Non puoi votare la tua idea",
+    "vote": "Vota {{title}}",
+    "unvote": "Togli il tuo voto da {{title}}",
+    "votes_one": "{{count}} voto",
+    "votes_many": "{{count}} voti",
+    "votes_other": "{{count}} voti",
+    "duplicate": "Doppione",
+    "yours": "La tua idea"
+  },
+  "Triage": {
+    "notStaffTitle": "Per il team di assistenza",
+    "notStaffBody": "Questa pagina è per chi si occupa delle segnalazioni di bug e delle idee.",
+    "eyebrow": "Staff",
+    "title": "Feedback",
+    "intro": "Segnalazioni di bug e idee dei membri. Ogni modifica fatta qui viene scritta nel Registro di controllo. Le segnalazioni per la moderazione restano nella pagina Moderazione.",
+    "bothOff": "Il nuovo modulo per segnalare i bug e Proponi una funzione sono entrambi disattivati.",
+    "bugsHeading": "Segnalazioni di bug",
+    "noBugs": "Ancora nessuna segnalazione di bug.",
+    "someone": "Un membro",
+    "status": "Stato",
+    "bugStatus": {
+      "new": "Nuovo",
+      "looking": "In esame",
+      "fixed": "Corretto",
+      "closed": "Chiuso"
+    },
+    "duplicateOf": "Ripete",
+    "pickOriginal": "Scegli l’originale",
+    "markAs": "Segna come",
+    "bugTriage": {
+      "confirmed": "Confermato",
+      "duplicate": "Doppione",
+      "not_a_bug": "Non è un bug",
+      "spam": "Spam"
+    },
+    "ideasHeading": "Idee",
+    "noIdeas": "Ancora nessuna idea.",
+    "ideaTriage": {
+      "duplicate": "Doppione",
+      "spam": "Spam"
+    },
+    "clear": "Togli il contrassegno",
+    "helpful": "Passaggi utili o screenshot (+3 punti Pilot Builder)"
+  },
+  "Card": {
+    "title": "Invia feedback",
+    "subtitle": "Un bug, un’idea o una domanda. Arriva direttamente al team.",
+    "closeLabel": "Chiudi",
+    "typeLabel": "Che tipo di feedback",
+    "types": {
+      "bug": "Bug",
+      "idea": "Idea",
+      "question": "Domanda"
+    },
+    "messageLabel": "Cosa è successo, o cosa ti aiuterebbe?",
+    "placeholder": {
+      "bug": "Cosa è successo, e cosa ti aspettavi invece?",
+      "idea": "Cosa vorresti, e cosa ti aiuterebbe a fare?",
+      "question": "Cosa vorresti sapere?"
+    },
+    "count": "{{count}} / {{max}}",
+    "attach": "Allega screenshot",
+    "attachHint": "Oppure trascinane o incollane uno. PNG, JPEG o WebP, fino a 3 MB.",
+    "thumbAlt": "Il tuo screenshot",
+    "remove": "Rimuovi",
+    "removeLabel": "Rimuovi {{name}}",
+    "shotProblem": {
+      "type": "Allega un’immagine PNG, JPEG o WebP.",
+      "size": "Gli screenshot possono pesare fino a 3 MB."
+    },
+    "uploadFailed": "Non è stato possibile caricare lo screenshot: {{error}}",
+    "privacy": "Inviati insieme: la pagina in cui ti trovi, la tua email di accesso e gli eventuali errori recenti del browser, così possiamo risponderti.",
+    "cancel": "Annulla",
+    "send": "Invia",
+    "sending": "Invio in corso…",
+    "thanksTitle": "Grazie — il team ha ricevuto tutto",
+    "thanksBody": {
+      "bug": "Lo esamineremo e ti faremo sapere quando sarà corretto.",
+      "idea": "È nella bacheca delle idee, dove gli altri possono votarla.",
+      "question": "Una persona del team ti risponderà nelle tue chat dell’assistenza."
+    },
+    "close": "Chiudi",
+    "open": "Invia feedback",
+    "reportBug": "Segnala un bug",
+    "shareIdea": "Condividi un’idea",
+    "askQuestion": "Fai una domanda",
+    "bugIntro": "Di’ al team cosa è andato storto. Puoi allegare uno screenshot.",
+    "ideaIntro": "Hai un’idea per la community? Condividila con il team.",
+    "sentWith": "Inviato insieme",
+    "sentPage": "Pagina",
+    "sentEmail": "Email di accesso",
+    "sentEmailSuperAdmin": "Email visibile al Super Admin",
+    "sentErrors": "Errori recenti del browser",
+    "sentNoErrors": "Nessuno",
+    "sentShot": "Screenshot"
+  }
+}

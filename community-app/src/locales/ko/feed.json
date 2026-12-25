@@ -1,0 +1,144 @@
+{
+  "eventKinds": {
+    "Workshop": "워크숍",
+    "Screening": "상영회",
+    "Meetup": "모임",
+    "Rough Cuts": "Rough Cuts",
+    "Panel": "패널 토크",
+    "Challenge": "챌린지"
+  },
+  "Welcome": {
+    "bannerLabel": "홈 페이지",
+    "tagline": "라이트. 카메라. 커뮤니티.",
+    "welcomeBack": "다시 만나 반가워요, <em>{{name}} 님.</em>",
+    "homeFor": "<em>독립 스토리텔러</em>를 위한 보금자리.",
+    "memberIntro": "커뮤니티에서 무엇을 만들고 있는지 살펴보고, 최근 작업을 공유하고, 다음 작업을 함께할 사람을 찾아보세요.",
+    "visitorIntro": "배우, 아티스트, 영화인과 연결하세요. 작업을 나누고, 함께 배우고, 내 자리를 찾아보세요.",
+    "joinFree": "Collective 무료 가입",
+    "meet": "커뮤니티 만나 보기"
+  },
+  "CalmWelcome": {
+    "memberIntro": "커뮤니티에서 나누고 있는 이야기예요.",
+    "visitorIntro": "배우, 아티스트, 영화인과 연결하고, 작업을 나누고, 내 자리를 찾아보세요."
+  },
+  "HomeAdmin": {
+    "context": "홈 페이지",
+    "ownerLabel": "홈 페이지",
+    "labCard": "Indie Film Lab 카드",
+    "changeCardPicture": "카드 사진 변경",
+    "labCardOwner": "홈 페이지의 Indie Film Lab 카드"
+  },
+  "UpcomingEvents": {
+    "title": "다가오는 일정",
+    "all": "모든 이벤트"
+  },
+  "YourSpaces": {
+    "title": "내 룸",
+    "browse": "살펴보기",
+    "none": "아직 참여한 룸이 없어요."
+  },
+  "LabTeaser": {
+    "body": "워크숍, 챌린지, <em>Rough Cuts</em> 상영회.",
+    "enter": "Lab 들어가기"
+  },
+  "HomePage": {
+    "feed": "커뮤니티 피드",
+    "publicOnly": "공개 게시물만 표시 중",
+    "highlights": "하이라이트"
+  },
+  "Reactions": {
+    "applause": "박수",
+    "insight": "유익해요",
+    "heart": "최고예요"
+  },
+  "VisibilityTag": {
+    "public": "공개",
+    "members": "멤버",
+    "spaceOnly": "{{space}} 전용",
+    "aSpaceOnly": "룸 전용"
+  },
+  "PostCard": {
+    "crashed": "이 게시물을 표시할 수 없어요.",
+    "failed": "문제가 생겼어요.",
+    "authorsPost": "{{name}} 님의 게시물",
+    "primaryRole": "주요 역할:",
+    "inSpace": "<a>{{space}}</a>에 게시",
+    "demoPost": "데모 게시물",
+    "postOptions": "{{name}} 님의 게시물 옵션",
+    "pinned": "고정됨",
+    "question": "질문",
+    "hidden": "멤버에게 숨겨져 있어요. 모더레이터와 최고 관리자만 볼 수 있어요.",
+    "videoRemovedMod": "영상이 멤버에게 보이지 않도록 내려졌어요. 게시물 메뉴에서 되돌리거나 삭제할 수 있어요.",
+    "videoRemoved": "영상이 내려졌어요.",
+    "joinToReact": "가입하고 반응 남기기",
+    "answers_other": "답변 {{count}}개",
+    "comments_other": "댓글 {{count}}개",
+    "noComments": "아직 댓글이 없어요. 대화를 시작해 보세요.",
+    "writeComment": "댓글 쓰기",
+    "commentPlaceholder": "존중을 담은 유익한 피드백을 남겨 주세요…",
+    "joinToComment": "댓글과 반응을 남기려면 <a>Collective에 가입</a>하세요.",
+    "readOnly": "미리보기예요. 답글을 읽고 참여하려면 지부에 가입하세요."
+  },
+  "PostMenu": {
+    "edit": "게시물 수정",
+    "unpin": "고정 해제",
+    "pin": "상단에 고정",
+    "restore": "게시물 복원",
+    "hide": "게시물 숨기기",
+    "replaceVideo": "영상 교체",
+    "removeVideo": "영상 내리기",
+    "restoreVideo": "영상 되돌리기",
+    "deleteVideo": "영상 삭제",
+    "untag": "내 태그 지우기",
+    "trash": "휴지통으로 이동",
+    "report": "게시물 신고하기"
+  },
+  "CommentMenu": {
+    "options": "{{name}} 님의 댓글 옵션",
+    "optionsUnknown": "이 멤버의 댓글 옵션",
+    "edit": "댓글 수정",
+    "restore": "댓글 복원",
+    "hide": "댓글 숨기기",
+    "authorsComment": "{{name}} 님의 댓글",
+    "thisMembersComment": "이 멤버의 댓글",
+    "thisMember": "이 멤버",
+    "report": "댓글 신고하기",
+    "hidden": "멤버에게 숨겨져 있어요."
+  },
+  "MockVideoNotice": {
+    "title": "샘플 영상",
+    "body": "이 데모 게시물에는 실제 클립 대신 임시 이미지가 있어요. 글쓰기 창에서 공유한 영상은 여기에서 재생돼요."
+  },
+  "PostMediaView": {
+    "english": "영어",
+    "play": "영상 재생: {{title}}",
+    "captions": "자막",
+    "projectUpdate": "프로젝트 소식"
+  },
+  "PostPage": {
+    "unavailableTitle": "볼 수 없는 게시물이에요",
+    "backHome": "홈으로 돌아가기",
+    "unavailableBody": "숨겨졌거나 삭제됐을 수 있고, 참여하지 않은 룸의 게시물일 수도 있어요.",
+    "heading": "{{name}} 님의 게시물"
+  },
+  "OlderPosts": {
+    "show": "이전 게시물 보기",
+    "failed": "이전 게시물을 불러오지 못했어요. 다시 시도해 주세요."
+  },
+  "ReplaceVideoDialog": {
+    "notVideo": "{{name}}: MP4, MOV 또는 WebM 영상을 선택하세요.",
+    "title": "영상 교체",
+    "description": "{{name}} 님의 게시물에 있는 영상이 새 영상으로 바뀌어요. 변경 내용은 감사 로그에 남아요.",
+    "chooseFirst": "먼저 영상을 선택하세요.",
+    "newVideo": "새 영상",
+    "notConnected": "아직 연결되지 않음: Cloudflare Stream",
+    "preview": "새 영상 미리보기",
+    "alt": "영상 설명(대체 텍스트)",
+    "replacing": "교체하는 중…"
+  },
+  "DeleteVideoDialog": {
+    "title": "이 영상을 영구 삭제할까요?",
+    "description": "{{name}} 님의 게시물에 있는 영상이 삭제되며 되돌릴 수 없어요. 게시물의 글은 남아요. 잠시만 내리려면 영상 내리기를 사용하세요.",
+    "deleting": "삭제하는 중…"
+  }
+}

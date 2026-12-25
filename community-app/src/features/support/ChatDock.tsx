@@ -146,7 +146,7 @@ export function ChatDock() {
   const helperName = help?.helperName ?? t('SupportChats.defaultHelper');
 
   return (
-    <div data-chat-dock data-open={open || undefined} className={clsx('ifc-chat-dock fixed z-40 flex flex-col items-end gap-3', docked ? 'bottom-0 right-[5.5rem]' : 'bottom-20 right-3 sm:right-5 lg:bottom-5')}>
+    <div data-chat-dock data-open={open || undefined} className={clsx('ifc-chat-dock fixed z-40 flex flex-col items-end gap-3', docked ? 'bottom-0 end-[5.5rem]' : 'bottom-20 end-3 sm:end-5 lg:bottom-5')}>
       <AnimatePresence>
         {open && (
           <m.div
@@ -159,12 +159,12 @@ export function ChatDock() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.98 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className={clsx('flex h-[min(34rem,calc(100dvh-9rem))] w-[min(23rem,calc(100vw-1.5rem))] origin-bottom-right flex-col overflow-hidden border border-line bg-surface shadow-2xl shadow-black/50', docked && 'rounded-t-xl border-b-0')}
+            className={clsx('flex h-[min(34rem,calc(100dvh-9rem))] w-[min(23rem,calc(100vw-1.5rem))] origin-bottom-right rtl:origin-bottom-left flex-col overflow-hidden border border-line bg-surface shadow-2xl shadow-black/50', docked && 'rounded-t-xl border-b-0')}
           >
             <div className="flex items-center gap-2 border-b border-line bg-ink px-3 py-2.5">
               {inside && (
                 <button type="button" onClick={showList} aria-label={current === 'messages' ? t('ChatDock.allConversations') : t('ChatDock.allChats')} className="p-1 text-muted hover:text-tungsten">
-                  <Icon name="chevron" className="size-4 rotate-90" />
+                  <Icon name="chevron" className="size-4 rotate-90 rtl:-rotate-90" />
                 </button>
               )}
               <div className="min-w-0 flex-1">
@@ -190,7 +190,7 @@ export function ChatDock() {
                         current === tb.id ? 'border-tungsten text-text' : 'border-transparent text-muted hover:text-text')}>
                       <span className="relative inline-flex">
                         <Icon name={tb.icon} className={clsx('size-[18px]', current === tb.id && 'text-tungsten')} />
-                        {count > 0 && <span className="absolute -right-2.5 -top-1.5 min-w-4 rounded-full bg-tungsten px-1 text-center text-[10px] font-bold leading-4 text-ink">{countLabel}{' '}<span className="sr-only">{t('ChatDock.unread')}</span></span>}
+                        {count > 0 && <span className="absolute -end-2.5 -top-1.5 min-w-4 rounded-full bg-tungsten px-1 text-center text-[10px] font-bold leading-4 text-ink">{countLabel}{' '}<span className="sr-only">{t('ChatDock.unread')}</span></span>}
                       </span>
                       <span className="max-w-full truncate">{t(`ChatDock.tabs.${tb.id}`)}</span>
                     </button>
@@ -245,7 +245,7 @@ export function ChatDock() {
         className="ifc-chat-fab relative flex size-14 items-center justify-center rounded-full bg-tungsten text-ink shadow-lg shadow-black/40 transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tungsten"
       >
         <Icon name={open ? 'chevron' : 'messages'} className="size-6" />
-        {!open && unread > 0 && <span aria-hidden className="absolute -right-0.5 -top-0.5 flex size-5 items-center justify-center rounded-full border-2 border-ink bg-text text-[10px] font-bold text-ink">{unread > 9 ? '9+' : unread}</span>}
+        {!open && unread > 0 && <span aria-hidden className="absolute -end-0.5 -top-0.5 flex size-5 items-center justify-center rounded-full border-2 border-ink bg-text text-[10px] font-bold text-ink">{unread > 9 ? '9+' : unread}</span>}
       </button>}
     </div>
   );

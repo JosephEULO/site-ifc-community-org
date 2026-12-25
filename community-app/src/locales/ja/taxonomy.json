@@ -1,0 +1,353 @@
+{
+  "roles": {
+    "actor": "俳優",
+    "voice-actor": "声優",
+    "stunt-performer": "スタントパフォーマー",
+    "dancer": "ダンサー",
+    "movement-artist": "ムーブメントアーティスト",
+    "host": "司会・プレゼンター",
+    "background": "エキストラ",
+    "screenwriter": "脚本家",
+    "writer": "ライター",
+    "composer": "作曲家",
+    "musician": "ミュージシャン",
+    "photographer": "フォトグラファー",
+    "illustrator": "イラストレーター・絵コンテ",
+    "animator": "アニメーター",
+    "production-designer": "美術監督（プロダクションデザイナー）",
+    "art-director": "アートディレクター",
+    "set-decorator": "装飾",
+    "props": "小道具",
+    "costume-designer": "衣装デザイナー",
+    "wardrobe": "衣装",
+    "makeup-artist": "ヘアメイク",
+    "sfx-makeup": "特殊メイク",
+    "director": "監督",
+    "assistant-director": "助監督",
+    "casting-director": "キャスティングディレクター",
+    "script-supervisor": "記録（スクリプター）",
+    "producer": "プロデューサー",
+    "executive-producer": "エグゼクティブプロデューサー",
+    "line-producer": "ラインプロデューサー",
+    "location-manager": "ロケーションマネージャー",
+    "production-manager": "制作担当",
+    "production-coordinator": "制作コーディネーター",
+    "production-assistant": "制作アシスタント",
+    "showrunner": "クリエイター／ショーランナー",
+    "development": "開発",
+    "story-editor": "ストーリーエディター",
+    "cinematographer": "撮影監督",
+    "dop": "DoP",
+    "camera-operator": "カメラオペレーター",
+    "first-ac": "撮影助手（チーフ）",
+    "second-ac": "撮影助手（セカンド）",
+    "dit": "DIT",
+    "drone-operator": "ドローンオペレーター",
+    "steadicam-operator": "ステディカムオペレーター",
+    "bts-photographer": "メイキング・スチールカメラマン",
+    "gaffer": "照明技師（ガファー）",
+    "best-boy": "照明助手（ベストボーイ）",
+    "key-grip": "特機チーフ（キーグリップ）",
+    "grip": "特機（グリップ）",
+    "production-sound-mixer": "録音技師",
+    "boom-operator": "ブームオペレーター",
+    "sound": "サウンドデザイナー",
+    "re-recording-mixer": "リレコーディングミキサー",
+    "editor": "編集",
+    "assistant-editor": "編集助手",
+    "colorist": "カラリスト",
+    "vfx-artist": "VFXアーティスト",
+    "motion-graphics": "モーショングラフィックス",
+    "film-fan": "映画ファン",
+    "festival-goer": "映画祭の常連",
+    "critic": "批評家・レビュアー",
+    "podcaster": "ポッドキャスター",
+    "film-club-host": "映画サークル主宰",
+    "sponsor": "スポンサー",
+    "brand-partner": "ブランドパートナー",
+    "investor": "投資家",
+    "donor": "寄付者・パトロン",
+    "venue-owner": "会場・ロケ地オーナー",
+    "volunteer": "ボランティア",
+    "agent-manager": "エージェント・マネージャー",
+    "distributor": "配給",
+    "festival-programmer": "映画祭プログラマー",
+    "publicist": "宣伝（パブリシスト）",
+    "sales-agent": "セールスエージェント",
+    "student": "学生",
+    "film-teacher": "映画の講師・教育者",
+    "mentor": "メンター",
+    "aspiring-filmmaker": "映画制作者志望"
+  },
+  "showAs": {
+    "actor": {
+      "actress": "女優"
+    }
+  },
+  "categories": {
+    "actor": {
+      "label": "俳優",
+      "description": "映像、舞台、声の演じ手。"
+    },
+    "artist": {
+      "label": "アーティスト",
+      "description": "脚本家、作曲家、デザイナー、ビジュアルアーティスト。"
+    },
+    "filmmaker": {
+      "label": "映画制作者",
+      "description": "監督、プロデューサー、制作スタッフ。"
+    },
+    "film-lover": {
+      "label": "映画好き",
+      "description": "ファン、映画祭の常連、批評家、ポッドキャスター、映画サークルの主宰者。"
+    },
+    "sponsor": {
+      "label": "スポンサー",
+      "description": "インディペンデント映画を支えるスポンサー、ブランドパートナー、投資家。"
+    },
+    "supporter": {
+      "label": "サポーター",
+      "description": "寄付者、パトロン、会場やロケ地のオーナー、ボランティア。"
+    },
+    "industry": {
+      "label": "業界",
+      "description": "エージェント、マネージャー、キャスティング、配給、映画祭、宣伝、セールス。"
+    },
+    "learning": {
+      "label": "学び",
+      "description": "学生、講師、メンター、映画制作者を目指す人。"
+    }
+  },
+  "departments": {
+    "directing": "演出",
+    "producing": "プロデュース",
+    "writing": "脚本",
+    "camera": "撮影",
+    "lighting-grip": "照明・特機",
+    "sound": "音響",
+    "post": "ポストプロダクション",
+    "art": "美術部",
+    "hair-makeup": "ヘアメイク",
+    "wardrobe": "衣装"
+  },
+  "sections": {
+    "headshots": {
+      "label": "宣材写真",
+      "description": "最新の宣材写真。撮影者のクレジット付き。",
+      "fields": {
+        "media": "画像",
+        "caption": "撮影者またはキャプション"
+      }
+    },
+    "acting-reel": {
+      "label": "演技リール",
+      "description": "YouTube や Vimeo のリールを並べて表示します。",
+      "fields": {
+        "video": "動画リンク",
+        "title": "タイトル",
+        "length": "長さ"
+      }
+    },
+    "acting-credits": {
+      "label": "出演クレジット",
+      "description": "作品、役、監督、年。",
+      "fields": {
+        "title": "タイトル",
+        "role": "役名または役どころ",
+        "year": "年",
+        "note": "監督、映画祭、リンク"
+      },
+      "placeholders": {
+        "title": "作品のタイトル"
+      }
+    },
+    "special-skills": {
+      "label": "特技",
+      "description": "なまり、言語、アクション、楽器。",
+      "fields": {
+        "item": "特技"
+      }
+    },
+    "filmography": {
+      "label": "フィルモグラフィー",
+      "description": "タイトル、年、役割、映画祭。",
+      "fields": {
+        "title": "タイトル",
+        "role": "作品での役割",
+        "year": "年",
+        "note": "監督、映画祭、リンク"
+      },
+      "placeholders": {
+        "title": "作品のタイトル"
+      }
+    },
+    "production-credits": {
+      "label": "制作クレジット",
+      "description": "タイトル、部門、担当、年。",
+      "fields": {
+        "title": "タイトル",
+        "role": "担当",
+        "year": "年",
+        "note": "監督、映画祭、リンク"
+      },
+      "placeholders": {
+        "title": "作品のタイトル"
+      }
+    },
+    "demo-reel": {
+      "label": "デモリール",
+      "description": "YouTube や Vimeo の技術リールを並べて表示します。",
+      "fields": {
+        "video": "動画リンク",
+        "title": "タイトル",
+        "length": "長さ"
+      }
+    },
+    "writing-samples": {
+      "label": "執筆サンプル",
+      "description": "タイトル、ログライン、形式、ページ数。",
+      "fields": {
+        "title": "タイトル",
+        "format": "形式",
+        "detail": "ログライン",
+        "meta": "ページ数"
+      },
+      "placeholders": {
+        "meta": "12ページ"
+      }
+    },
+    "audio-samples": {
+      "label": "音声サンプル",
+      "description": "楽曲、ボイスサンプル、ミックス。",
+      "fields": {
+        "title": "タイトル",
+        "format": "種類",
+        "detail": "メモ",
+        "meta": "長さ"
+      }
+    },
+    "gallery": {
+      "label": "ギャラリー",
+      "description": "キャプション付きの画像。",
+      "fields": {
+        "media": "画像",
+        "caption": "キャプション"
+      }
+    },
+    "equipment": {
+      "label": "機材",
+      "description": "所有している、または現場に持ち込む機材。",
+      "fields": {
+        "item": "機材名"
+      }
+    }
+  },
+  "options": {
+    "feature": "長編",
+    "short": "短編",
+    "pilot": "パイロット",
+    "play": "戯曲",
+    "other": "その他",
+    "score": "劇伴",
+    "song": "歌",
+    "voiceSample": "ボイスサンプル",
+    "mix": "ミックス",
+    "soundDesign": "サウンドデザイン"
+  },
+  "groups": {
+    "actors": {
+      "label": "俳優",
+      "tagline": "出演者を探す",
+      "description": "映像、舞台、声の出演者。主演からエキストラ、声の仕事、スタントまで。",
+      "parts": {
+        "actors": {
+          "label": "俳優"
+        },
+        "voice": {
+          "label": "声"
+        },
+        "stunts": {
+          "label": "スタント"
+        },
+        "background": {
+          "label": "エキストラ"
+        },
+        "movement": {
+          "label": "ダンス・ムーブメント"
+        },
+        "hosts": {
+          "label": "司会"
+        }
+      }
+    },
+    "above-the-line": {
+      "label": "メインスタッフ",
+      "tagline": "監督、プロデュース、脚本",
+      "description": "企画開発からスクリーンまで、作品を導く創作と統括の中心となる役割です。",
+      "parts": {
+        "directors": {
+          "label": "監督"
+        },
+        "producers": {
+          "label": "プロデューサー"
+        },
+        "writers": {
+          "label": "脚本家・ライター"
+        },
+        "creators": {
+          "label": "クリエイター",
+          "note": "ショーランナー"
+        },
+        "executive-producers": {
+          "label": "エグゼクティブプロデューサー"
+        },
+        "development": {
+          "label": "開発",
+          "note": "脚本、ストーリー、パッケージング"
+        }
+      }
+    },
+    "below-the-line": {
+      "label": "技術・制作スタッフ",
+      "tagline": "スタッフと各部門",
+      "description": "現場とポストプロダクションで、映像と音を作り上げるスタッフと各部門です。",
+      "parts": {
+        "camera": {
+          "label": "撮影"
+        },
+        "lighting-grip": {
+          "label": "照明・特機"
+        },
+        "sound": {
+          "label": "音響"
+        },
+        "art": {
+          "label": "美術部"
+        },
+        "hair-makeup": {
+          "label": "ヘアメイク"
+        },
+        "wardrobe": {
+          "label": "衣装"
+        },
+        "post": {
+          "label": "ポストプロダクション"
+        },
+        "production": {
+          "label": "制作",
+          "note": "助監督、コーディネーター、制作アシスタント"
+        }
+      }
+    }
+  },
+  "errors": {
+    "choosePrimary": "メインの役割を選んでください。",
+    "atMost": "役割は {{max}} つまで選べます。",
+    "inOrder": "役割はメイン、2番目、3番目の順に入力してください。",
+    "once": "同じ役割は1回しか選べません。",
+    "cantShowAs": "{{role}}は「{{label}}」と表示できません。",
+    "unknown": "不明な役割：{{id}}",
+    "retired": "{{role}}は新しく選べなくなりました。",
+    "notOffered": "{{role}}は現在、新しく選べません。"
+  }
+}

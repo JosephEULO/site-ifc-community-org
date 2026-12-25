@@ -143,7 +143,7 @@ function PictureStep({ slot, member, run, pending }: { slot: 'avatar' | 'banner'
         <PictureEditButton
           slot={slot}
           label={current.src ? t(`PictureStep.change.${slot}`) : t(`PictureStep.choose.${slot}`)}
-          ownerLabel="your"
+          ownerLabel={t('profiles:PicturesSection.ownerYour')}
           owner={{ kind: 'profile', id: member.id }}
           initials={initials}
           current={current}

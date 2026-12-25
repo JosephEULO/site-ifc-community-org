@@ -1,0 +1,137 @@
+{
+  "PasswordField": {
+    "ruleLength": "{{n}}자 이상",
+    "ruleMix": "문자와 숫자 포함",
+    "hidePassword": "비밀번호 숨기기",
+    "showPassword": "비밀번호 표시",
+    "hide": "숨기기",
+    "show": "표시",
+    "rules": "비밀번호 규칙",
+    "done": ": 충족",
+    "notYet": ": 아직"
+  },
+  "OAuthButtons": {
+    "continue": "계속",
+    "withProvider": "{{provider}} 계정으로 {{verb}}",
+    "comingSoon": "곧 제공"
+  },
+  "PasskeySignIn": {
+    "button": "패스키로 로그인",
+    "waiting": "패스키를 기다리는 중…"
+  },
+  "FacebookEmail": {
+    "title": "한 단계 남았어요",
+    "titleNamed": "한 단계 남았어요, {{name}} 님",
+    "intro": "Facebook으로 로그인했지만 이메일 주소는 전달받지 못했어요. 이메일을 입력하면 확인용 6자리 코드를 보내 드릴게요.",
+    "why": "로그인 코드와 초대를 받으려면 계정에 확인된 이메일이 필요해요. 다음부터는 Facebook으로 바로 로그인돼요.",
+    "expired": "Facebook 로그인 대기 시간이 지났어요. Facebook으로 다시 시작하거나 이메일로 받은 코드로 로그인하세요."
+  },
+  "OrDivider": {
+    "or": "또는"
+  },
+  "AcceptInvitePage": {
+    "eyebrow": "환영해요",
+    "title": "Indie Film Collective에 초대받으셨어요",
+    "failed": "초대 링크는 7일 동안 한 번만 쓸 수 있어요. 이미 비밀번호를 정했다면 <a>로그인</a>하세요.",
+    "done": "가입됐어요. 다음에 로그인할 때 이 비밀번호를 사용하세요.",
+    "setUpProfile": "프로필 설정하기"
+  },
+  "ChoosePassword": {
+    "mismatch": "두 비밀번호가 일치하지 않아요.",
+    "intro": "로그인됐어요. 나중에 다시 로그인할 수 있도록 비밀번호를 정하세요.",
+    "password": "비밀번호",
+    "again": "비밀번호 다시 입력",
+    "save": "비밀번호 저장"
+  },
+  "DemoAccountPicker": {
+    "tryAs": "미리보기에 사용할 계정:"
+  },
+  "SignInPage": {
+    "yourAccount": "내 계정",
+    "signedInTitle": "로그인되어 있어요",
+    "signedInAs": "{{name}}(@{{handle}}) 계정으로 로그인되어 있어요.",
+    "goToFeed": "피드로 가기",
+    "signOut": "로그아웃",
+    "eyebrow": "다시 만나 반가워요",
+    "title": "로그인",
+    "intro": "로그인하고 게시물과 댓글을 쓰고, 룸에 참여하고, Indie Film Lab에 지원해 보세요.",
+    "newHere": "처음이세요?",
+    "join": "Collective 무료 가입",
+    "email": "이메일",
+    "forgot": "비밀번호를 잊으셨나요?",
+    "signingIn": "로그인하는 중…",
+    "codeIntro": "이메일을 입력하면 로그인 코드를 보내 드릴게요. 비밀번호는 필요 없어요.",
+    "sendCode": "이메일로 코드 받기",
+    "sending": "보내는 중…",
+    "sessionExpired": "보안을 위해 로그아웃됐어요. 하던 일을 이어서 하려면 다시 로그인하세요."
+  },
+  "JoinPage": {
+    "almostThere": "거의 다 됐어요",
+    "checkEmail": "이메일을 확인하세요",
+    "sentTo": "<b>{{email}}</b> 주소로 링크를 보냈어요.",
+    "openIt": "링크를 열어 주소를 확인하세요. 로그인된 상태로 여기에 돌아와 바로 프로필을 설정할 수 있어요.",
+    "nothingThere": "몇 분이 지나도 오지 않았나요? 스팸함을 확인하거나 같은 이메일로 다시 가입해 보세요.",
+    "goToSignIn": "로그인하러 가기",
+    "alreadyMember": "이미 멤버예요",
+    "switchToVisitor": "가입을 체험해 보려면 오른쪽 위에서 방문자 데모 계정으로 전환하세요.",
+    "editProfile": "내 프로필 수정",
+    "eyebrow": "라이트. 카메라. 커뮤니티.",
+    "title": "Collective 가입",
+    "intro": "배우, 아티스트, 영화인을 위한 무료 멤버십. 프로필 하나로 모든 룸을 이용하세요.",
+    "alreadyAsk": "이미 멤버인가요?",
+    "firstName": "이름",
+    "lastName": "성",
+    "emailHint": "확인 링크를 보내 드릴게요. 이메일은 멤버에게 절대 보이지 않아요.",
+    "handleNote": "핸들은 이름으로 만들어져요(Joseph Eulo → @josepheulo). 설정에서 바꿀 수 있어요. 가입만으로는 Indie Film Lab을 이용할 수 없으며, 따로 지원해서 Joseph의 승인을 받아야 해요.",
+    "couldntCreate": "계정을 만들지 못했어요:",
+    "demoBadge": "미리보기: 이 브라우저에 데모 프로필을 만들어요",
+    "creating": "만드는 중…",
+    "create": "계정 만들기",
+    "newsletterNote": "뉴스레터를 보내 드려요. 설정에서 언제든지 끌 수 있어요.",
+    "inviteFilled": "{{name}} 님, 환영해요. 가입 신청 때 적은 내용으로 채워 두었어요. 비밀번호를 정하면 완료돼요.",
+    "emailHintCode": "이메일로 확인 코드를 보내 드릴게요. 이메일은 멤버에게 절대 보이지 않아요.",
+    "inviteFilledCode": "{{name}} 님, 환영해요. 가입 신청 때 적은 내용으로 채워 두었어요. 확인해 주시면 가입을 마칠 코드를 이메일로 보내 드릴게요.",
+    "noAccountYet": "{{email}} 주소로 만든 계정이 아직 없어요. 이름을 입력하고 체크 상자를 선택한 다음 가입하세요. 방금 사용한 코드를 그대로 쓸 수 있어요.",
+    "noAccountOAuth": "이 로그인으로 만든 계정이 아직 없어요. 체크 상자를 선택한 다음 Google이나 Facebook으로 계속해서 가입하세요.",
+    "alreadyMemberConnect": "이미 멤버인가요? <a>먼저 로그인</a>한 다음 설정에서 Google, Facebook 또는 Apple을 연결하세요. 그러면 새 계정이 만들어지지 않고 기존 계정이 열려요."
+  },
+  "ForgotPasswordPage": {
+    "intro": "가입할 때 쓴 이메일을 입력하면 새 비밀번호를 설정할 링크를 보내 드릴게요.",
+    "back": "로그인으로 돌아가기",
+    "sent": "<b>{{email}}</b> 주소로 만든 계정이 있다면 새 비밀번호를 설정할 링크가 곧 도착해요. 링크는 한 번만 쓸 수 있어요.",
+    "demo": "이 미리보기는 데모 계정을 사용해서 이메일이 전송되지 않아요.",
+    "sending": "보내는 중…",
+    "send": "링크 보내기"
+  },
+  "ResetPasswordPage": {
+    "title": "새 비밀번호 설정",
+    "done": "비밀번호가 변경됐어요. 다음에 로그인할 때 사용하세요.",
+    "newPassword": "새 비밀번호",
+    "again": "다시 입력하세요",
+    "save": "새 비밀번호 저장"
+  },
+  "AuthCallbackPage": {
+    "expired": "만료되었거나 이미 사용한 링크예요. 로그인하거나 새 링크를 요청하세요.",
+    "signingIn": "로그인하는 중",
+    "demo": "이 미리보기는 데모 계정을 사용해요. 오른쪽 위에서 계정을 전환하세요. 실제 로그인은 사이트가 공개되면 제공돼요.",
+    "failed": "링크가 작동하지 않았어요",
+    "newLink": "새 링크 받기"
+  },
+  "AccountMenu": {
+    "label": "계정 메뉴",
+    "profile": "내 프로필",
+    "superAdminPanel": "최고 관리자 패널"
+  },
+  "EmailCode": {
+    "title": "이메일을 확인하세요",
+    "sentTo": "<b>{{email}}</b> 주소로 6자리 코드를 보냈어요. 10분 동안 쓸 수 있어요.",
+    "code": "코드",
+    "verify": "계속",
+    "verifying": "확인하는 중…",
+    "resend": "새 코드 보내기",
+    "resent": "새 코드를 보냈어요. 곧 도착해요.",
+    "changeEmail": "다른 이메일 사용",
+    "spam": "몇 분이 지나도 오지 않았나요? 스팸함을 확인해 보세요.",
+    "noAccount": "이 주소로 만든 계정이 아직 없어요. 먼저 가입하세요."
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "NotFound": {
+    "title": "Questa scena è stata tagliata",
+    "back": "Torna al feed",
+    "body": "Non abbiamo trovato la pagina che cercavi."
+  },
+  "ComingSoon": {
+    "eyebrow": "In arrivo nella Fase 2",
+    "badge": "Non ancora realizzato",
+    "body": "Questa pagina tiene il posto nella navigazione, così la struttura completa della community può essere provata già ora."
+  },
+  "RouteError": {
+    "title": "Qualcosa è andato storto in questa pagina",
+    "body": "Non dipende da nulla che hai fatto, e non è andato perso nulla. Riprova la pagina, oppure torna alla Home.",
+    "home": "Vai alla home"
+  },
+  "ModuleGate": {
+    "loading": "Caricamento: {{label}}",
+    "off": "L’area “{{label}}” è disattivata",
+    "manage": "Gestisci i moduli",
+    "backHome": "Torna alla home",
+    "offAdmin": "Hai disattivato questa parte della community. I contenuti sono conservati e tornano quando la riattivi.",
+    "offMember": "Questa parte della community per ora è a riposo. Torna presto a dare un’occhiata.",
+    "adminsOnly": "“{{label}}” al momento è solo per gli admin",
+    "checkBack": "Torna presto a dare un’occhiata.",
+    "lookAdminsOnly": "Puoi dare un’occhiata in giro. “{{label}}” al momento è solo per gli admin.",
+    "higherTier": "un piano superiore",
+    "upgrade": "Cambia piano",
+    "join": "Unisciti al Collective",
+    "partOf": "“{{label}}” fa parte di {{tier}}",
+    "unlocks": "Con {{tier}} ({{price}}) puoi accedervi, insieme a tutto ciò che offrono i piani inferiori.",
+    "higherUnlocks": "Puoi accedervi con un piano superiore.",
+    "lookNeedsTier": "Puoi dare un’occhiata in giro. Per partecipare a “{{label}}” serve {{tier}}.",
+    "names": {
+      "members": "Elenco dei membri",
+      "events": "Eventi",
+      "projects": "Progetti",
+      "casting": "Casting",
+      "jobs": "Bacheca lavori",
+      "screening": "Sala proiezioni",
+      "rough_cuts": "Rough Cuts",
+      "talent": "Attori e troupe",
+      "resources": "Raccolta di risorse",
+      "connections": "Collegamenti",
+      "discovery": "Scopri",
+      "messages": "Messaggi",
+      "live": "Diretta",
+      "legal_policies": "Documenti legali",
+      "report_bug": "Segnala un bug",
+      "feature_suggestions": "Proponi una funzione",
+      "beta_builder_scorecard": "Punti Pilot Builder",
+      "guided_tour": "Tour guidato",
+      "link_hints": "Descrizioni dei link",
+      "account_hibernation": "Ibernazione degli account",
+      "member_actions": "Azioni sui membri",
+      "audition_tracker": "I miei provini"
+    }
+  }
+}

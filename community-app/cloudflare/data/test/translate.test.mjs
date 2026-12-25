@@ -5,6 +5,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { startWorker } from './helpers.mjs';
 import { sha256Hex } from '../src/actor.js';
+import { TRANSLATABLE_LANGUAGES, estimateTokens, inPieces, splitForTranslation, translateText } from '../src/modules/translate.js';
 
 const LOUNGE = '22222222-0000-4000-8000-000000000001';
 const PRIV = '22222222-0000-4000-8000-000000000002';
@@ -126,7 +127,9 @@ test('what can’t or needn’t be translated: same, unknown, missing, off, and 
   const r = await post(ben, '/translate', { to: 'es', items: [item('spanish'), item('short'), item('secret'), item('00000000-0000-4000-8000-000000000000')] });
   assert.deepEqual(r.body.items.map((x) => x.status), ['same', 'unknown', 'missing', 'missing']);
   assert.equal(r.body.items[0].from, 'es');
-  assert.equal((await post(ana, '/translate', { to: 'de', items: [item('english')] })).status, 400);
+  assert.equal((await post(ana, '/translate', { to: 'nl', items: [item('english')] })).status, 400);
+  // One of the newer languages (LANG-015), not switched on: off, like any language the site doesn't offer.
+  assert.deepEqual((await post(ana, '/translate', { to: 'de', items: [item('english')] })).body.items.map((x) => x.status), ['off']);
   assert.deepEqual((await post(ana, '/translate', { to: 'es', items: [] })).body, { error: 'Send a language and 1 to 20 items.' });
   assert.deepEqual((await post(ana, '/translate', { to: 'es', items: [{ kind: 'post', id: posts.english, field: 'title' }] })).body, { error: 'One of the items can’t be translated.' });
   // A language the site doesn't offer (Portuguese switched off) answers off.
@@ -141,6 +144,83 @@ test('what can’t or needn’t be translated: same, unknown, missing, off, and 
   assert.equal(aiCalls.length, calls);
   await w.db.prepare("insert into content_translations (kind, item_id, field, lang, source_lang, body) values ('post', ?1, 'body', 'es', 'en', 'secreto')").bind(posts.secret).run();
   assert.deepEqual((await post(null, '/translate', { to: 'es', items: [item('secret')] })).body.items.map((x) => x.status), ['unavailable'], 'a saved copy of something they can\'t read stays hidden');
+});
+
+test('the fifteen languages: all can be switched on, and until one is, nothing is translated into it or out of it (LANG-015)', async () => {
+  const all = ['ar', 'de', 'en', 'es', 'fr', 'hi', 'it', 'ja', 'ko', 'pt', 'ru', 'th', 'tl', 'vi', 'zh'];
+  assert.deepEqual([...TRANSLATABLE_LANGUAGES].sort(), all);
+  const chinese = crypto.randomUUID();
+  await w.db.prepare("insert into posts (id, author_id, visibility, body, lang) values (?1, ?2, 'public', '谢谢@benito的帮助，新的剪辑在这里：https://example.com/film，欢迎提意见。', 'zh')").bind(chinese, ben.id).run();
+  const ask = async (to) => (await post(ana, '/translate', { to, items: [{ kind: 'post', id: chinese, field: 'body' }] })).body.items[0];
+  const before = await one('select translations, refused from translation_usage');
+  const model = aiAnswer;
+  aiAnswer = () => ({ body: { result: { translated_text: 'Hello.' }, success: true } });
+  let calls = aiCalls.length;
+  assert.deepEqual(await ask('en'), { kind: 'post', id: chinese, field: 'body', status: 'off', from: 'zh' });
+  assert.equal(aiCalls.length, calls, 'nothing sent');
+
+  const r = await post(admin, '/languages/settings', { enabled: all, translate: true });
+  assert.deepEqual(r.body.languages, all);
+  assert.deepEqual(JSON.parse((await one('select enabled_languages from language_settings')).enabled_languages), all);
+  assert.deepEqual((await post(ana, '/languages/mine', { lang: 'th' })).body, { language: 'th', autoTranslate: true });
+  await post(ana, '/languages/mine', { lang: null });
+  const a = await ask('en');
+  assert.deepEqual([a.status, a.from], ['ok', 'zh']);
+  assert.equal(a.text, 'Hello. @benito Hello. https://example.com/film Hello.', 'with the spaces Chinese leaves out');
+  const sent = aiCalls.slice(calls).map((c) => c.body);
+  assert.deepEqual(sent.map((b) => b.text).sort(), ['谢谢', '的帮助，新的剪辑在这里：', '，欢迎提意见。'].sort());
+  assert.ok(sent.every((b) => b.source_lang === 'zh' && b.target_lang === 'en'));
+  // A code the model gets is the site's own, for every one.
+  for (const to of all.filter((l) => l !== 'zh' && l !== 'en')) {
+    calls = aiCalls.length;
+    assert.equal((await ask(to)).status, 'ok', to);
+    assert.ok(aiCalls.slice(calls).every((c) => c.body.target_lang === to), to);
+  }
+  // Leave things as they were for the tests below.
+  aiAnswer = model;
+  await w.db.batch([
+    w.db.prepare('delete from posts where id = ?1').bind(chinese), w.db.prepare('delete from content_translations where item_id = ?1').bind(chinese),
+    w.db.prepare('update translation_usage set translations = ?1, refused = ?2').bind(before.translations, before.refused), w.db.prepare('delete from translation_member_usage'),
+  ]);
+  await post(admin, '/languages/settings', { enabled: ['es', 'fr', 'pt'], translate: true });
+});
+
+test('long texts without spaces go in pieces cut at 。！？, ؟, । or Thai’s spaces; between the original four a part still goes whole (LANG-015)', async () => {
+  const long = {
+    zh: '我们下个月在上海拍一部短片，正在找美术指导。你有空吗？', ja: '来月、京都で短編映画を撮影します。手伝ってくれませんか？', ko: '다음 달에 단편 영화를 찍습니다. 도와주실 분 계신가요? ',
+    hi: 'हम अगले महीने एक फ़िल्म शूट कर रहे हैं। क्या कोई मदद कर सकता है? ', ar: 'نصور فيلما قصيرا الشهر القادم. هل يمكن لأحد المساعدة؟ ', ru: 'Мы снимаем короткометражку в марте. Кто может помочь? ',
+    th: 'เดือนหน้าเราจะถ่ายหนังสั้นที่เชียงใหม่ กำลังหาคนช่วยครับ ',
+  };
+  for (const [lang, line] of Object.entries(long)) {
+    const text = line.repeat(40).trim();
+    const pieces = inPieces(text);
+    assert.equal(pieces.join(''), text, `${lang}: nothing lost`);
+    assert.ok(pieces.length > 1 && pieces.length <= 40, `${lang}: ${pieces.length} pieces`);
+    assert.ok(pieces.every((p) => estimateTokens(p) <= 200), lang);
+    if (lang !== 'th') assert.ok(pieces.every((p) => /[。？！.?؟।]\s*$/u.test(p)), `${lang}: cut after a sentence`);
+    else assert.ok(pieces.slice(0, -1).every((p) => p.endsWith(' ')), 'th: cut at a space');
+  }
+  // No sentence end and no space at all: still cut, and never between a letter and its marks.
+  assert.ok(inPieces('字'.repeat(900)).every((p) => p.length <= 200));
+  assert.ok(inPieces('ที่'.repeat(400)).slice(1).every((p) => p.startsWith('ท')));
+  const sent = [];
+  const echo = async (t) => { sent.push(t); return 'Done.'; };
+  assert.equal(await translateText('我们在上海拍短片。'.repeat(60), 'zh', 'en', echo), Array(sent.length).fill('Done.').join(' '), 'the spaces Chinese leaves out');
+  sent.length = 0;
+  const spanish = 'Buscamos a alguien para el rodaje. '.repeat(57).trim();
+  await translateText(spanish, 'es', 'en', echo);
+  assert.deepEqual(sent, [spanish], 'Spanish to English is sent as it always was');
+  // Counting: about 3.5 letters to a token in Latin letters, as before; a whole token for each Chinese character.
+  assert.deepEqual([estimateTokens('a'.repeat(350)), estimateTokens('字'.repeat(350)), estimateTokens('ก'.repeat(350))], [100, 350, 140]);
+});
+
+test('names stay as written in the newer languages too (LANG-015)', () => {
+  const kept = (text, names, from) => splitForTranslation(text, names, from).filter((p) => !p.translate).map((p) => p.text);
+  assert.deepEqual(kept('谢谢Maya的帮助，李小明也来了', ['Maya', '李小明'], 'zh'), ['Maya', '李小明']);
+  assert.deepEqual(kept('maya-okafor님, @benito에게 물어보세요', [], 'ko'), ['@benito']);
+  // German capitalises its nouns, so two capitals in a row aren't a name there; a known name still is.
+  assert.deepEqual(kept('Wir suchen ein Berliner Filmteam mit Maya Okafor', ['Maya Okafor'], 'de'), ['Maya Okafor']);
+  assert.deepEqual(kept('We met the Berliner Filmteam', [], 'en'), ['Berliner Filmteam']);
 });
 
 test('the free allowance: the reader’s share and the site’s day, failures counted, usage for the Super Admin (translation_take_budget, translation_failed, translation_usage_today)', async () => {

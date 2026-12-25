@@ -1,0 +1,41 @@
+{
+  "Picker": {
+    "label": "Wika",
+    "notSaved": "Ipinapakita rito ang wika mo, pero hindi ito na-save sa account mo. Subukan ulit."
+  },
+  "Settings": {
+    "title": "Wika",
+    "intro": "Ang wikang gamit sa mga menu, button, email, at notification ng site. Mananatili ang mga post ng mga miyembro kung paano nila isinulat.",
+    "autoTitle": "Awtomatikong isalin ang mga post",
+    "autoHelp": "Isinasalin sa wika mo ang mga post, comment, mensahe, at bio na nakasulat sa ibang wika, na may “Tingnan ang orihinal” sa ilalim ng bawat isa. Kapag naka-off: button na Isalin ang makikita mo."
+  },
+  "Onboarding": {
+    "title": "Piliin ang wika mo",
+    "intro": "Piliin ang wikang gusto mong gamitin. Puwede mo itong palitan anumang oras sa Settings o sa ibaba ng kahit anong page.",
+    "useThis": "Gamitin ang wikang ito",
+    "notNow": "Huwag muna ngayon",
+    "close": "Isara ang card ng wika"
+  },
+  "Bar": {
+    "translating": "Isinasalin…",
+    "translatedFrom": "Isinalin mula sa {{language}}",
+    "original": "Orihinal na nasa {{language}}",
+    "seeOriginal": "Tingnan ang orihinal",
+    "seeTranslation": "Tingnan ang salin",
+    "translate": "Isalin"
+  },
+  "Admin": {
+    "languagesTitle": "Mga wikang mapipili ng mga miyembro",
+    "englishAlways": "Laging available ang Ingles",
+    "offer": "Ialok ang {{language}}",
+    "englishNote": "Laging naka-on ang Ingles. Ingles ang makikita ng mga miyembrong pumili ng wikang in-off mo hanggang pumili sila ng iba.",
+    "autoTitle": "Isalin ang isinusulat ng mga miyembro",
+    "autoHelp": "Isinasalin sa wika ng bawat mambabasa ang mga post, comment, mensahe, bio, at paglalarawan ng event at proyekto, isang beses lang bawat isa, at itinatago ang salin. Libre ito sa Cloudflare Workers AI hanggang humigit-kumulang 300,000 token kada araw (mga 1,500 post); kapag lumampas, orihinal ang ipapakita na may button na Isalin hanggang hatinggabi ng UTC.",
+    "usage": "Ngayong araw: {{used}} sa {{cap}} token ang nagamit, {{translations}} salin ang nagawa. {{saved}} salin ang naka-save sa kabuuan.",
+    "usagePreview": "Sa live na site, dito makikita ang nagamit ngayong araw mula sa libreng allowance.",
+    "memberCap": "Hanggang {{cap}} token kada araw ang magagamit sa pagbabasa ng bawat miyembro, para walang makaubos ng allowance."
+  },
+  "Footer": {
+    "label": "Wika"
+  }
+}

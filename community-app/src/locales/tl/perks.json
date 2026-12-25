@@ -1,0 +1,74 @@
+{
+  "Kinds": {
+    "local_business": {
+      "label": "Lokal na negosyo",
+      "plural": "Mga lokal na negosyo"
+    },
+    "gear": {
+      "label": "Gear",
+      "plural": "Gear"
+    },
+    "screening": {
+      "label": "Screening",
+      "plural": "Mga Screening"
+    },
+    "software": {
+      "label": "Software",
+      "plural": "Software"
+    },
+    "other": {
+      "label": "Iba pa",
+      "plural": "Iba pa"
+    }
+  },
+  "PerksGate": {
+    "signIn": "Mag-sign in para makita ang mga perk ng miyembro",
+    "signInButton": "Mag-sign in",
+    "signInBody": "Nakakakuha ang mga miyembro ng mga diskuwento mula sa mga lokal na negosyo at gear house, at ng mga upuan sa mga screening na para lang sa mga miyembro.",
+    "unavailable": "Hindi available ang page na ito",
+    "home": "Bumalik sa Home",
+    "unavailableBody": "Baka nailipat na ito, o baka hindi ito bukas sa ngayon.",
+    "off": "Naka-off ang mga perk ng miyembro. Ikaw lang ang nakakakita ng mga ito habang sine-set up mo; walang makikita ang mga miyembro hanggang i-on mo ang module.",
+    "adminModules": "Admin, Mga Module"
+  },
+  "PerksPage": {
+    "eyebrow": "Para sa mga miyembro",
+    "title": "Mga perk ng miyembro",
+    "sample": "Mga sample na perk",
+    "add": "Magdagdag ng perk",
+    "intro": "Mga diskuwento mula sa mga lokal na negosyo at gear house, at mga upuan sa mga screening na para lang sa mga miyembro. Para lang sa mga miyembro ang mga code, kaya pakiusap, huwag ibahagi ang mga ito sa labas ng Collective.",
+    "kindFilter": "Uri ng perk",
+    "empty": "Wala pang perk",
+    "emptyStaff": "Idagdag ang unang perk para sa mga miyembro.",
+    "emptyMember": "Dito nagdaragdag ang team ng mga perk. Silipin ulit ito sa mga susunod na araw."
+  },
+  "PerkCard": {
+    "copyFailed": "Hindi nakopya. Piliin ang code at ikaw mismo ang kumopya nito.",
+    "expired": "Nag-expire noong {{date}}",
+    "until": "Hanggang {{date}}",
+    "hidden": "Nakatago sa mga miyembro",
+    "noLongerSeen": "Hindi na ito nakikita ng mga miyembro",
+    "code": "Code {{code}}",
+    "copy": "Kopyahin ang code",
+    "for": "para sa {{title}}",
+    "get": "Kunin ang perk",
+    "confirmRemove": "Alisin ang “{{title}}”?"
+  },
+  "PerkDialog": {
+    "editTitle": "I-edit ang {{title}}",
+    "description": "Makikita ito ng mga miyembro sa Mga perk ng miyembro. Magbigay ng code, link, o pareho.",
+    "title": "Pamagat",
+    "titlePlaceholder": "15% diskuwento sa weekend rental",
+    "partner": "Negosyo o partner",
+    "kind": "Uri",
+    "how": "Paano ito gumagana",
+    "code": "Code",
+    "link": "Link",
+    "where": "Saan (opsyonal)",
+    "wherePlaceholder": "Quezon City",
+    "lastDay": "Huling araw (opsyonal)",
+    "show": "Ipakita ito sa mga miyembro",
+    "save": "I-save ang perk",
+    "addPerk": "Idagdag ang perk"
+  }
+}

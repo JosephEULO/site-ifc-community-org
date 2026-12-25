@@ -11,7 +11,7 @@ import { Link } from 'react-router';
 import type { NearbyMember } from '@/core/community';
 import { rankedRoleLabels } from '@/core/taxonomy';
 import type { CommunityEvent, Member, MockStill, ProjectPreview } from '@/core/types';
-import { DateTile, Icon } from '@/design-system';
+import { DateTile, Icon, inlineSign, scrolledFromStart } from '@/design-system';
 import { DateChip, PhotoImg, photoOr, Pill, SectionTitle, smallOutline, StudioCard, StudioPhotoEdit, toneFor, useStudioPhoto, whenLabel, type StudioPhoto } from '../kit';
 import { poolPhoto, type StudioPhotoId } from '../photos';
 import { MemberPhoto, MiniIcon } from './bits';
@@ -71,26 +71,26 @@ export function FeaturedNow({ items, className }: { items: FeaturedItem[]; class
   useEffect(() => {
     const el = list.current;
     if (!el) return;
-    const measure = () => setEdges({ start: el.scrollLeft <= 4, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 });
+    const measure = () => setEdges({ start: scrolledFromStart(el) <= 4, end: scrolledFromStart(el) + el.clientWidth >= el.scrollWidth - 4 });
     measure();
     el.addEventListener('scroll', measure, { passive: true });
     window.addEventListener('resize', measure);
     return () => { el.removeEventListener('scroll', measure); window.removeEventListener('resize', measure); };
   }, [items.length]);
   const { t } = useT('studioDiscover');
-  const move = (dir: 1 | -1) => list.current?.scrollBy({ left: dir * Math.max(240, list.current.clientWidth * 0.8), behavior: 'smooth' });
+  const move = (dir: 1 | -1) => list.current?.scrollBy({ left: dir * inlineSign() * Math.max(240, list.current.clientWidth * 0.8), behavior: 'smooth' });
   const arrow = 'absolute top-1/2 z-10 grid size-9 -translate-y-1/2 place-items-center rounded-full border transition disabled:pointer-events-none disabled:opacity-0';
   return (
     <StudioCard aria-labelledby="discover-featured-now" className={clsx('flex flex-col gap-4 p-5', className)}>
       <SectionTitle id="discover-featured-now">{t('V2.featuredNow')}</SectionTitle>
       <div className="relative">
-        <button type="button" aria-label={t('V2.earlier')} disabled={edges.start} onClick={() => move(-1)} className={clsx(arrow, '-left-2 border-line bg-ink text-text hover:border-tungsten')}>
+        <button type="button" aria-label={t('V2.earlier')} disabled={edges.start} onClick={() => move(-1)} className={clsx(arrow, '-start-2 border-line bg-ink text-text hover:border-tungsten')}>
           <MiniIcon name="chevronLeft" className="size-4" />
         </button>
         <ul ref={list} className="no-scrollbar flex snap-x gap-4 overflow-x-auto scroll-smooth">
           {items.map((i) => <FeaturedCard key={`${i.kind}-${i.id}`} item={i} />)}
         </ul>
-        <button type="button" aria-label={t('V2.more')} disabled={edges.end} onClick={() => move(1)} className={clsx(arrow, '-right-2 border-tungsten bg-tungsten text-ink hover:brightness-110')}>
+        <button type="button" aria-label={t('V2.more')} disabled={edges.end} onClick={() => move(1)} className={clsx(arrow, '-end-2 border-tungsten bg-tungsten text-ink hover:brightness-110')}>
           <MiniIcon name="chevronRight" className="size-4" />
         </button>
       </div>

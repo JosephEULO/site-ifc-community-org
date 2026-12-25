@@ -1,0 +1,107 @@
+{
+  "Steps": {
+    "photo": {
+      "label": "Ảnh",
+      "title": "Thêm ảnh đại diện",
+      "intro": "Ảnh rõ mặt giúp cộng sự nhận ra bạn. Ảnh hiển thị hình tròn, bên cạnh tên bạn."
+    },
+    "cover": {
+      "label": "Ảnh bìa",
+      "title": "Thêm ảnh bìa",
+      "intro": "Tấm ảnh rộng ở đầu trang hồ sơ của bạn. Một khung hình từ tác phẩm của bạn là hợp nhất."
+    },
+    "basics": {
+      "label": "Tên và nơi ở",
+      "title": "Tên và nơi bạn sống",
+      "intro": "Cách bạn xuất hiện trong cộng đồng, và khu vực bạn thường làm việc."
+    },
+    "roles": {
+      "label": "Vai trò",
+      "title": "Bạn làm công việc gì?",
+      "intro": "Chọn một vai trò chính, rồi thêm tối đa hai vai trò nữa ở bất kỳ nhóm nào. Bạn có thể đổi bất cứ lúc nào."
+    },
+    "bio": {
+      "label": "Tiểu sử",
+      "title": "Tiểu sử ngắn",
+      "intro": "Một hai dòng về những gì bạn làm, và điều bạn muốn làm tiếp theo."
+    }
+  },
+  "SetupBar": {
+    "label": "Thiết lập hồ sơ",
+    "valueText": "Đã xong {{done}} trên {{total}} bước",
+    "done": "Đã xong {{done}}/{{total}}"
+  },
+  "SetupSteps": {
+    "label": "Các bước thiết lập",
+    "state": {
+      "done": "đã xong",
+      "skipped": "đã bỏ qua",
+      "current": "bước hiện tại",
+      "todo": "cần làm"
+    },
+    "done": "Đã xong",
+    "skipped": "Đã bỏ qua"
+  },
+  "OnboardingPrompt": {
+    "title": "Hoàn tất thiết lập hồ sơ",
+    "left": "Còn lại: {{steps}}.",
+    "continue": "Tiếp tục thiết lập"
+  },
+  "OnboardingPage": {
+    "joinTitle": "Tham gia để thiết lập hồ sơ",
+    "join": "Tham gia Collective",
+    "signIn": "Đăng nhập",
+    "joinBody": "Phần hướng dẫn thiết lập sẽ bắt đầu khi bạn có tài khoản.",
+    "loading": "Đang tải phần thiết lập của bạn"
+  },
+  "StepView": {
+    "notSaved": "Chưa lưu được. Hãy thử lại.",
+    "stepOf": "Bước {{n}} trên {{total}}",
+    "errorsTitle": "Bước đó chưa lưu được:",
+    "saveContinue": "Lưu và tiếp tục",
+    "required": "Đây là bước bắt buộc để tham gia cộng đồng."
+  },
+  "PictureStep": {
+    "change": {
+      "avatar": "Đổi ảnh",
+      "banner": "Đổi ảnh bìa"
+    },
+    "choose": {
+      "avatar": "Chọn ảnh",
+      "banner": "Chọn ảnh bìa"
+    },
+    "keep": {
+      "avatar": "Giữ ảnh này",
+      "banner": "Giữ ảnh bìa này"
+    },
+    "formats": "JPG, PNG, WebP, GIF hoặc AVIF, tối đa 10 MB. Ảnh được chỉnh kích thước cho web và xóa dữ liệu vị trí trước khi tải lên."
+  },
+  "BasicsStep": {
+    "name": "Tên",
+    "location": "Địa điểm",
+    "locationPlaceholder": "TP. Hồ Chí Minh",
+    "locationHint": "Thành phố hoặc khu vực. Bạn có thể ẩn trong Cài đặt.",
+    "pronouns": "Đại từ nhân xưng (không bắt buộc)",
+    "pronounsPlaceholder": "cô ấy, anh ấy, họ…",
+    "locationNotSaved": "Chưa lưu được địa điểm của bạn."
+  },
+  "RolesStep": {
+    "onProfile": "Trên hồ sơ của bạn:"
+  },
+  "BioStep": {
+    "bio": "Tiểu sử",
+    "hint": "Tối đa {{max}} ký tự.",
+    "placeholder": "Bạn làm gì, và muốn làm gì tiếp theo?",
+    "open": "Hiển thị “Sẵn sàng hợp tác” trên hồ sơ của tôi",
+    "saveFinish": "Lưu và hoàn tất"
+  },
+  "Finished": {
+    "eyebrow": "Chào mừng bạn",
+    "titleSkipped": "Phần thiết lập đã xong, <em>{{name}}.</em>",
+    "titleDone": "Bạn đã sẵn sàng, <em>{{name}}.</em>",
+    "skipped_other": "Bạn đã bỏ qua {{count}} bước. Hoàn tất bất cứ lúc nào từ thẻ trên trang chủ, hoặc ngay bây giờ:",
+    "ready": "Hồ sơ của bạn đã sẵn sàng. Hãy vào Lounge chào mọi người: tất cả thành viên đều ở đó.",
+    "lounge": "Đến Lounge",
+    "profile": "Xem hồ sơ của bạn"
+  }
+}

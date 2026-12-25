@@ -1,0 +1,154 @@
+{
+  "eventKinds": {
+    "Workshop": "ورشة عمل",
+    "Screening": "عرض",
+    "Meetup": "لقاء",
+    "Rough Cuts": "Rough Cuts",
+    "Panel": "ندوة نقاش",
+    "Challenge": "تحدٍّ"
+  },
+  "Welcome": {
+    "bannerLabel": "الصفحة الرئيسية",
+    "tagline": "إضاءة. كاميرا. مجتمع.",
+    "welcomeBack": "أهلًا بعودتك، <em>{{name}}.</em>",
+    "homeFor": "بيت <em>لرواة القصص المستقلين.</em>",
+    "memberIntro": "اطّلع على ما يصنعه المجتمع، وشارك أحدث أعمالك، واعثر على شريكك الإبداعي القادم.",
+    "visitorIntro": "تواصل مع الممثلين والفنانين وصنّاع الأفلام. شارك أعمالك، وتعلّم مع الآخرين، واعثر على المكان الذي تنتمي إليه.",
+    "joinFree": "الانضمام إلى Collective مجانًا",
+    "meet": "التعرف إلى المجتمع"
+  },
+  "CalmWelcome": {
+    "memberIntro": "هذا ما يشاركه المجتمع.",
+    "visitorIntro": "تواصل مع الممثلين والفنانين وصنّاع الأفلام، وشارك أعمالك واعثر على المكان الذي تنتمي إليه."
+  },
+  "HomeAdmin": {
+    "context": "الصفحة الرئيسية",
+    "ownerLabel": "الصفحة الرئيسية",
+    "labCard": "بطاقة Indie Film Lab",
+    "changeCardPicture": "تغيير صورة البطاقة",
+    "labCardOwner": "بطاقة Indie Film Lab في الصفحة الرئيسية"
+  },
+  "UpcomingEvents": {
+    "title": "القادم",
+    "all": "كل الفعاليات"
+  },
+  "YourSpaces": {
+    "title": "غرفك",
+    "browse": "تصفح",
+    "none": "لم تنضم إلى أي غرفة بعد."
+  },
+  "LabTeaser": {
+    "body": "ورش عمل وتحديات وعروض <em>Rough Cuts</em>.",
+    "enter": "الدخول إلى Lab"
+  },
+  "HomePage": {
+    "feed": "موجز المجتمع",
+    "publicOnly": "عرض المنشورات العامة",
+    "highlights": "أبرز المحتوى"
+  },
+  "Reactions": {
+    "applause": "تصفيق",
+    "insight": "مفيد",
+    "heart": "حب"
+  },
+  "VisibilityTag": {
+    "public": "عام",
+    "members": "الأعضاء",
+    "spaceOnly": "{{space}} فقط",
+    "aSpaceOnly": "الغرفة فقط"
+  },
+  "PostCard": {
+    "crashed": "تعذّر عرض هذا المنشور.",
+    "failed": "حدث خطأ ما.",
+    "authorsPost": "منشور {{name}}",
+    "primaryRole": "الدور الأساسي:",
+    "inSpace": "في <a>{{space}}</a>",
+    "demoPost": "منشور تجريبي",
+    "postOptions": "خيارات منشور {{name}}",
+    "pinned": "مثبّت",
+    "question": "سؤال",
+    "hidden": "مخفي عن الأعضاء. لا يراه إلا المشرفون والمسؤول الأعلى.",
+    "videoRemovedMod": "أُزيل الفيديو من عرض الأعضاء. استخدم قائمة المنشور لإعادته أو حذفه.",
+    "videoRemoved": "أُزيل هذا الفيديو.",
+    "joinToReact": "الانضمام للتفاعل",
+    "answers_zero": "لا إجابات",
+    "answers_one": "إجابة واحدة",
+    "answers_two": "إجابتان",
+    "answers_few": "{{count}} إجابات",
+    "answers_many": "{{count}} إجابة",
+    "answers_other": "{{count}} إجابة",
+    "comments_zero": "لا تعليقات",
+    "comments_one": "تعليق واحد",
+    "comments_two": "تعليقان",
+    "comments_few": "{{count}} تعليقات",
+    "comments_many": "{{count}} تعليقًا",
+    "comments_other": "{{count}} تعليق",
+    "noComments": "لا تعليقات بعد. يمكنك بدء المحادثة.",
+    "writeComment": "كتابة تعليق",
+    "commentPlaceholder": "إضافة ملاحظات مفيدة ومحترمة…",
+    "joinToComment": "<a>انضم إلى Collective</a> للتعليق والتفاعل.",
+    "readOnly": "هذه معاينة. انضم إلى الفرع لقراءة الردود والمشاركة."
+  },
+  "PostMenu": {
+    "edit": "تعديل المنشور",
+    "unpin": "إلغاء التثبيت",
+    "pin": "تثبيت في الأعلى",
+    "restore": "استعادة المنشور",
+    "hide": "إخفاء المنشور",
+    "replaceVideo": "استبدال الفيديو",
+    "removeVideo": "إزالة الفيديو",
+    "restoreVideo": "إعادة الفيديو",
+    "deleteVideo": "حذف الفيديو",
+    "untag": "إزالة الإشارة إليّ",
+    "trash": "نقل إلى سلة المهملات",
+    "report": "الإبلاغ عن المنشور"
+  },
+  "CommentMenu": {
+    "options": "خيارات تعليق {{name}}",
+    "optionsUnknown": "خيارات تعليق هذا العضو",
+    "edit": "تعديل التعليق",
+    "restore": "استعادة التعليق",
+    "hide": "إخفاء التعليق",
+    "authorsComment": "تعليق {{name}}",
+    "thisMembersComment": "تعليق هذا العضو",
+    "thisMember": "هذا العضو",
+    "report": "الإبلاغ عن التعليق",
+    "hidden": "مخفي عن الأعضاء."
+  },
+  "MockVideoNotice": {
+    "title": "فيديو نموذجي",
+    "body": "يحتوي هذا المنشور التجريبي على لقطة ثابتة مؤقتة، لا على مقطع حقيقي. الفيديوهات التي تشاركها من محرر المنشورات تُشغَّل هنا."
+  },
+  "PostMediaView": {
+    "english": "الإنجليزية",
+    "play": "تشغيل الفيديو: {{title}}",
+    "captions": "الترجمة المصاحبة",
+    "projectUpdate": "مستجدات المشروع"
+  },
+  "PostPage": {
+    "unavailableTitle": "هذا المنشور غير متاح",
+    "backHome": "العودة إلى الرئيسية",
+    "unavailableBody": "ربما أُخفي أو أُزيل، أو أنه في غرفة لا تنتمي إليها.",
+    "heading": "منشور من {{name}}"
+  },
+  "OlderPosts": {
+    "show": "عرض المنشورات الأقدم",
+    "failed": "تعذّر تحميل المنشورات الأقدم. يُرجى المحاولة مرة أخرى."
+  },
+  "ReplaceVideoDialog": {
+    "notVideo": "{{name}}: يُرجى اختيار فيديو MP4 أو MOV أو WebM.",
+    "title": "استبدال الفيديو",
+    "description": "يحل الفيديو الجديد محل الفيديو الموجود في منشور {{name}}. يُدوَّن التغيير في سجل التدقيق.",
+    "chooseFirst": "يُرجى اختيار فيديو أولًا.",
+    "newVideo": "الفيديو الجديد",
+    "notConnected": "غير متصل بعد: Cloudflare Stream",
+    "preview": "معاينة الفيديو الجديد",
+    "alt": "وصف الفيديو (النص البديل)",
+    "replacing": "جارٍ الاستبدال…"
+  },
+  "DeleteVideoDialog": {
+    "title": "هل تريد حذف هذا الفيديو نهائيًا؟",
+    "description": "يُحذف الفيديو الموجود في منشور {{name}} ولا يمكن إعادته. يبقى نص المنشور. لإخفائه مؤقتًا بدلًا من ذلك، استخدم «إزالة الفيديو».",
+    "deleting": "جارٍ الحذف…"
+  }
+}

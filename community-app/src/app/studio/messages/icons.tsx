@@ -2,6 +2,8 @@
  * A few line icons the Studio messages panel and user menu need that the design system's Icon set doesn't have yet
  * (phone, video, expand, send, pencil...). Same 24px grid, stroke and rounding as '@/design-system' Icon.
  */
+import clsx from 'clsx';
+
 const paths = {
   phone: 'M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z',
   video: 'M3 7h12v10H3zM15 10.5l6-3.5v10l-6-3.5',
@@ -20,9 +22,12 @@ const paths = {
 
 export type StudioIconName = keyof typeof paths;
 
+/** Icons that point the reading way, so they turn round in a right-to-left language (LANG-015). */
+const TURNS: ReadonlySet<StudioIconName> = new Set<StudioIconName>(['back', 'send', 'logout', 'external']);
+
 export function StudioIcon({ name, className = 'size-5' }: { name: StudioIconName; className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <svg viewBox="0 0 24 24" className={clsx(className, TURNS.has(name) && 'rtl:-scale-x-100')} fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <path d={paths[name]} />
     </svg>
   );

@@ -1,0 +1,88 @@
+{
+  "progress": "Hinto {{n}} sa {{total}}",
+  "next": "Susunod",
+  "back": "Bumalik",
+  "skip": "Laktawan ang tour",
+  "done": "Tapos na",
+  "take": "Simulan ang tour",
+  "replay": "Ulitin ang tour",
+  "stops": {
+    "welcome": {
+      "title": "Maligayang pagdating sa Collective",
+      "body": "Narito ang mabilis na paglilibot, isang hinto sa bawat pagkakataon. Puwede mo itong laktawan ngayon at ulitin anumang oras mula sa Tulong."
+    },
+    "feed": {
+      "title": "Ang feed",
+      "body": "Mga post mula sa mga miyembro at sa mga Space na kinabibilangan mo. Magbahagi ng ginagawa mo pa lang, maghanap ng crew, at i-cheer ang iba."
+    },
+    "people": {
+      "title": "Hanapin ang mga kasama mo",
+      "body": "Tingnan ang mga miyembro ayon sa craft at lugar, mag-connect sa kanila, at alamin kung sino ang naghahanap ng makakatrabaho."
+    },
+    "gather": {
+      "title": "Mga Space at event",
+      "body": "Mga silid ang mga Space para sa isang paksa o chapter. Mga screening, meetup, at workshop na puwede mong salihan ang mga event."
+    },
+    "messages": {
+      "title": "Mga mensahe",
+      "body": "Makipag-usap nang isa-sa-isa o sa maliliit na grupo. Dito lumalabas ang mga bagong mensahe."
+    },
+    "feedback": {
+      "title": "Mag-report ng bug, magmungkahi ng feature",
+      "body": "May sira o may magandang ideya? Gamitin ang Mag-report ng bug o Magmungkahi ng feature, dito sa menu o sa Tulong. Piliin kung anong uri ito, sabihin kung ano ang nangyari, at magdagdag ng mga screenshot o file."
+    },
+    "points": {
+      "title": "Mga puntos na Pilot Builder",
+      "body": "Nakakakuha ka ng puntos kapag kinumpirma ng team ang bug report mo o isinama sa plano ang ideya mo, at kapag nakikilahok ka: mga post, pagtulong sa iba, mga event. Umabot sa isang level para sa badge, mga perk, at mga buwan ng bayad na membership.",
+      "link": "Tingnan ang mga puntos mo"
+    },
+    "help": {
+      "title": "Tulong at Settings",
+      "body": "Nasa Tulong ang mga sagot at ang support chat. Sa Settings, puwede mong i-off ang tour na ito at ang mga paglalarawan ng link. Iyon lang. Mag-enjoy!"
+    }
+  },
+  "hints": {
+    "feed": "Mga post mula sa mga miyembro at sa mga Space mo.",
+    "lounge": "Kaswal na chat kasama ang buong komunidad.",
+    "discover": "Mga bagong miyembro, proyekto, at puwedeng salihan.",
+    "members": "Ang directory ng mga miyembro: maghanap ayon sa craft at lugar.",
+    "actors": "Mga aktor sa komunidad.",
+    "above-the-line": "Mga manunulat, direktor, at prodyuser.",
+    "below-the-line": "Crew: kamera, tunog, sining, at iba pa.",
+    "crews": "Mga independent na crew na puwede mong salihan o simulan.",
+    "connections": "Mga taong naka-connect sa iyo, at mga request.",
+    "talent": "Mga aktor at crew na available sa trabaho.",
+    "spaces": "Mga silid para sa isang paksa, craft, o chapter.",
+    "events": "Mga screening, meetup, at workshop.",
+    "chapters": "Mga lokal na chapter na malapit sa iyo.",
+    "projects": "Mga pelikulang ginagawa, at kung sino ang kasama sa mga ito.",
+    "casting": "Mga bukas na casting call.",
+    "jobs": "Mga bayad na trabaho para sa crew at produksyon.",
+    "fiscal": "Fiscal sponsorship para sa proyekto mo.",
+    "challenges": "Mga Challenge sa paggawa ng pelikula na puwede mong salihan.",
+    "screening": "Panoorin at pag-usapan ang mga pelikula ng mga miyembro.",
+    "rough-cuts": "Magbahagi ng rough cut at kumuha ng notes.",
+    "lab": "Ang Lab: mentoring at development.",
+    "resources": "Mga gabay, template, at tool.",
+    "messages": "Ang mga usapan mo.",
+    "saved": "Mga post at page na na-save mo.",
+    "perks": "Mga diskuwento at alok para sa mga miyembro.",
+    "help": "Mga sagot, ang support chat, at ang mga report mo.",
+    "report-bug": "Sabihin sa team na may hindi gumagana.",
+    "ideas": "Magmungkahi ng feature at i-upvote ang mga ideya.",
+    "notifications": "Ano ang bago para sa iyo.",
+    "search": "Maghanap ng mga tao, post, at proyekto.",
+    "moderation": "Mga report na susuriin (team lang).",
+    "support": "Mga usapan sa Support (team lang).",
+    "feedback": "Mga bug report at ideyang pagbubukud-bukurin (team lang).",
+    "admin": "Settings ng komunidad (mga admin lang)."
+  },
+  "Settings": {
+    "title": "Tour at mga paglalarawan ng link",
+    "description": "Ang welcome tour at ang maiikling paglalarawan sa mga link ng menu.",
+    "showTour": "Ipakita ang guided tour",
+    "showTourHint": "I-off para hindi magsimula ang tour. Puwede mo itong ulitin mula sa Tulong.",
+    "showHints": "Ipakita ang mga paglalarawan ng link",
+    "showHintsHint": "Isang maikling linya tungkol sa pupuntahan ng bawat link ng menu, kapag itinuro mo ito o pinindot nang matagal."
+  }
+}

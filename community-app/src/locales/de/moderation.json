@@ -1,0 +1,115 @@
+{
+  "Reasons": {
+    "spam": {
+      "label": "Spam oder Betrug",
+      "hint": "Werbung, falsche Angebote oder immer wieder derselbe Beitrag."
+    },
+    "harassment": {
+      "label": "Belästigung oder Mobbing",
+      "hint": "Angriffe, Beleidigungen oder gemeinsames Losgehen auf jemanden."
+    },
+    "hate": {
+      "label": "Hass oder Diskriminierung",
+      "hint": "Gegen Menschen, weil sie sind, wer sie sind."
+    },
+    "sexual": {
+      "label": "Sexuelle Inhalte",
+      "hint": "Nacktheit oder sexuelle Inhalte, die nicht hierher gehören."
+    },
+    "violence": {
+      "label": "Gewalt oder Drohungen",
+      "hint": "Androhen von Gewalt oder Aufrufen dazu."
+    },
+    "privacy": {
+      "label": "Private Informationen",
+      "hint": "Adresse, Telefonnummer oder Abbild einer Person, ohne deren Erlaubnis geteilt."
+    },
+    "copyright": {
+      "label": "Arbeit anderer ohne Erlaubnis",
+      "hint": "Filmmaterial, Musik oder Texte, ohne Nennung oder Erlaubnis verwendet."
+    },
+    "other": {
+      "label": "Etwas anderes",
+      "hint": "Sag dem Moderationsteam, was nicht stimmt."
+    }
+  },
+  "ModerationPage": {
+    "modsOnly": "Nur für das Moderationsteam",
+    "modsOnlyHelp": "Die Moderationswarteschlange ist für das Moderationsteam der Community, Raum-Moderator:innen und Super Admins.",
+    "eyebrow": "Achtsam in der Community",
+    "title": "Moderationswarteschlange",
+    "intro": "Gemeldete Beiträge und Kommentare, die ältesten zuerst. Wer gemeldet hat, wird nicht genannt. Jede Entscheidung kommt ins Audit-Log.",
+    "introSpaces": "Gemeldete Beiträge und Kommentare in den Räumen, die du moderierst, die ältesten zuerst. Wer gemeldet hat, wird nicht genannt. Jede Entscheidung kommt ins Audit-Log.",
+    "open": "Offene Meldungen",
+    "nothing": "Nichts zu prüfen",
+    "nothingHelp": "Gerade gibt es keine offenen Meldungen."
+  },
+  "QueueItem": {
+    "failed": "Etwas ist schiefgelaufen.",
+    "reports_one": "{{count}} Meldung",
+    "reports_other": "{{count}} Meldungen",
+    "reported": {
+      "post": "Gemeldeter Beitrag",
+      "comment": "Gemeldeter Kommentar"
+    },
+    "firstReported": "zuerst gemeldet {{ago}}",
+    "alreadyHidden": "Schon ausgeblendet",
+    "hasMedia": "Der Beitrag enthält auch ein Bild oder Video.",
+    "openPost": "Beitrag öffnen",
+    "openPostOfComment": "Beitrag zu diesem Kommentar öffnen",
+    "reasons": "Gründe",
+    "auditNote": "Anmerkung fürs Audit-Log (optional)",
+    "keepHidden": {
+      "post": "Beitrag ausgeblendet lassen",
+      "comment": "Kommentar ausgeblendet lassen"
+    },
+    "hide": {
+      "post": "Beitrag ausblenden",
+      "comment": "Kommentar ausblenden"
+    },
+    "dismiss": "Abweisen"
+  },
+  "ReportDialog": {
+    "pickReason": "Wähle einen Grund.",
+    "tooLong": "Die Anmerkung darf höchstens {{max}} Zeichen lang sein.",
+    "sayWhat": "Schreib, was nicht stimmt, damit das Moderationsteam weiß, worauf es achten soll.",
+    "thanks": "Danke, dass du uns Bescheid gibst",
+    "thanksHelp": {
+      "post": "Das Moderationsteam sieht sich diesen Beitrag an. Danach bekommst du eine Benachrichtigung.",
+      "comment": "Das Moderationsteam sieht sich diesen Kommentar an. Danach bekommst du eine Benachrichtigung.",
+      "project": "Das Moderationsteam sieht sich dieses Projekt an. Bis dahin können es nur die Projektleitung und das Moderationsteam sehen. Danach bekommst du eine Benachrichtigung."
+    },
+    "title": {
+      "post": "Diesen Beitrag melden",
+      "comment": "Diesen Kommentar melden",
+      "project": "Dieses Projekt melden"
+    },
+    "description": {
+      "post": "Was stimmt mit dem Beitrag von {{name}} nicht? Das Moderationsteam sieht deinen Grund und deine Anmerkung, aber nicht deinen Namen.",
+      "comment": "Was stimmt mit dem Kommentar von {{name}} nicht? Das Moderationsteam sieht deinen Grund und deine Anmerkung, aber nicht deinen Namen.",
+      "project": "Was stimmt mit dem Projekt von {{name}} nicht? Das Moderationsteam sieht deinen Grund und deine Anmerkung, aber nicht deinen Namen."
+    },
+    "reason": "Grund",
+    "noteRequired": "Was das Moderationsteam wissen sollte",
+    "noteOptional": "Was das Moderationsteam wissen sollte (optional)",
+    "characters": "{{n}}/{{max}} Zeichen",
+    "sending": "Wird gesendet…",
+    "send": "Meldung senden"
+  },
+  "ProjectReports": {
+    "title": "Gemeldete Projekte",
+    "empty": "Gerade gibt es keine gemeldeten Projekte.",
+    "reports_one": "{{count}} Meldung",
+    "reports_other": "{{count}} Meldungen",
+    "reportedProject": "Gemeldetes Projekt",
+    "firstReported": "zuerst gemeldet {{ago}}",
+    "alreadyHidden": "Schon ausgeblendet",
+    "hiddenWaiting": "Bis zur Prüfung ausgeblendet",
+    "byOwner": "von <a>{{name}}</a>",
+    "reasons": "Gründe",
+    "note": "Anmerkung fürs Audit-Log (optional)",
+    "keepHidden": "Projekt ausgeblendet lassen",
+    "hide": "Projekt ausblenden",
+    "leaveUp": "Stehen lassen"
+  }
+}

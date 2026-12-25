@@ -1,0 +1,206 @@
+{
+  "StatusPanel": {
+    "apply": "申请加入 Indie Film Lab",
+    "freeFirst": "先免费成为 Collective 成员，再提交 Lab 申请。",
+    "member": "你是 Lab 成员",
+    "staff": "你负责管理 Lab",
+    "pendingTitle": "申请等待审核",
+    "pendingBody": "Joseph 会亲自审核每份申请。等待期间，你可以浏览公开预览，但在获批之前，Lab 讨论不会对你开放。",
+    "view": "查看你的申请",
+    "infoTitle": "Joseph 希望了解更多信息",
+    "infoBody": "补充所需内容，然后重新提交申请。",
+    "update": "更新你的申请",
+    "declinedTitle": "你的申请这次没有通过",
+    "details": "查看详情"
+  },
+  "LabPage": {
+    "adminContext": "Indie Film Lab 页面",
+    "ownerLabel": "Indie Film Lab 页面",
+    "eyebrow": "Indie Film Collective 中的一个房间",
+    "intro": "面向独立故事讲述者的开放工作坊：技艺、心理，以及不等别人点头就动手拍片的门道。用你手头的东西开拍，身边还有人帮你把作品做得更好。",
+    "inviteLinks": "申请邀请链接",
+    "insideTitle": "这里有什么",
+    "inside": {
+      "workshops": {
+        "title": "工作坊",
+        "body": "小班课程，涵盖导演、灯光、声音和独立电影的经营之道。"
+      },
+      "challenges": {
+        "title": "每月挑战",
+        "body": "根据命题完成一部完整的短片，剧组人员来自社区的人才库。"
+      },
+      "roughCuts": {
+        "title": "Rough Cuts 放映",
+        "body": "放映制作中的作品，获得有条理、尊重他人的反馈。"
+      },
+      "resources": {
+        "title": "成员资源",
+        "body": "模板、协议和指南，包括 Sweat Equity Agreement。"
+      }
+    },
+    "previewsTitle": "公开预览",
+    "previewsNote": "精选的 Lab 动向，向所有人公开分享。",
+    "previews": {
+      "challenge": {
+        "kind": "挑战预览",
+        "title": "一个场景，一盏灯",
+        "body": "十二月命题：只用一个场景和一个光源，完成一部完整的短片。"
+      },
+      "workshop": {
+        "kind": "工作坊预览",
+        "title": "用手头的东西开拍",
+        "body": "手机摄影：用口袋里的器材玩转镜头、曝光和稳定。"
+      },
+      "screening": {
+        "kind": "放映预览",
+        "title": "Rough Cuts：制作中作品之夜",
+        "body": "成员在互相支持的氛围中放映自己的版本，带着清晰的意见离开。"
+      }
+    },
+    "howTitle": "如何加入",
+    "how": {
+      "apply": {
+        "title": "申请",
+        "body": "介绍你的作品，以及你希望从 Indie Film Lab 获得什么。"
+      },
+      "review": {
+        "title": "亲自审核",
+        "body": "Joseph 会亲自阅读每份申请。提交申请本身并不意味着获得访问权限。"
+      },
+      "decision": {
+        "title": "决定",
+        "body": "你的申请会被批准、要求补充信息或拒绝，无论哪种结果都会通知你。"
+      }
+    },
+    "fromMembers": "成员心声",
+    "testimonials": {
+      "editor": {
+        "quote": "“Rough Cuts 上的意见改变了我的结尾。我终于敢相信那场安静的戏了。”",
+        "who": "Lab 成员，剪辑师"
+      },
+      "director": {
+        "quote": "“我第一部挑战短片的剧组，全是在这里认识的人。”",
+        "who": "Lab 成员，导演"
+      }
+    },
+    "discussions": "Lab 讨论",
+    "share": "与 Lab 成员分享…",
+    "closed": "Lab 讨论、工作坊录像和挑战投稿仅对获批成员开放。"
+  },
+  "LabLook": {
+    "apply": "申请加入 Lab",
+    "adminContext": "Indie Film Lab 页面",
+    "inviteLinks": "邀请链接",
+    "inviteNote": "只有这个房间的版主和超级管理员可以创建邀请链接。",
+    "insideTitle": "Lab 里都做些什么",
+    "previewsTitle": "Lab 近期安排",
+    "howTitle": "成员资格说明",
+    "bannerAlt": "昏暗片场上，电影人围聚在摄影机旁",
+    "goToDiscussions": "前往讨论"
+  },
+  "ApplicationForm": {
+    "optional": "可选",
+    "draftBadge": "问题草稿",
+    "draftNote": "这些问题只是占位内容，最终措辞由 Joseph 确认。",
+    "checkAnswers": "有些回答需要再看一下，已在上方标出。",
+    "sending": "正在发送…",
+    "readsEvery": "Joseph 会阅读每份申请。提交申请本身并不意味着可以进入 Lab。",
+    "questions": {
+      "background": {
+        "label": "谈谈你至今的电影创作经历。",
+        "hint": "项目、角色、培训，或者只是让你入行的契机。任何水平都欢迎。"
+      },
+      "goals": {
+        "label": "未来六个月，你想在 Lab 中创作或学习什么？"
+      },
+      "workLink": {
+        "label": "你的作品链接（可选）",
+        "hint": "作品集锦、短片、作品集或社交媒体页面。以 https:// 开头"
+      },
+      "feedback": {
+        "label": "对于创意作品，你喜欢怎样给出和接受反馈？",
+        "hint": "Indie Film Lab 靠诚实而友善的意见运转，在 Rough Cuts 放映中尤其如此。"
+      },
+      "interests": {
+        "label": "你对 Lab 的哪些部分最感兴趣？",
+        "hint": "请至少选择一项。"
+      },
+      "agreement": {
+        "label": "我会尊重其他 Lab 成员，并将大家分享的作品和反馈保留在 Lab 内部。"
+      }
+    },
+    "interests": {
+      "workshops": "工作坊",
+      "challenges": "每月挑战",
+      "roughCuts": "Rough Cuts 放映",
+      "collaborating": "合作项目",
+      "resources": "成员资源"
+    },
+    "errors": {
+      "tooLong": "请控制在 {{max}} 个字符以内。",
+      "tooShort": {
+        "background": "请用至少 {{min}} 个字符介绍你的电影创作经历。",
+        "goals": "请用至少 {{min}} 个字符介绍你的目标。",
+        "feedback": "请用至少 {{min}} 个字符说明你如何对待反馈。"
+      },
+      "workLink": "请输入以 https:// 开头的完整链接",
+      "interests": "请至少选择 Lab 的一个部分。",
+      "agreement": "请先同意再提交。"
+    }
+  },
+  "ApplicationStatus": {
+    "progress": "申请进度",
+    "steps": {
+      "sent": "申请已发送",
+      "review": "由 Joseph 亲自审核",
+      "decision": "决定"
+    },
+    "pending": {
+      "title": "你的申请已交到 Joseph 手中",
+      "body": "他会亲自审核每份申请。在获批之前，你可以浏览 Lab 的公开预览，但 Lab 讨论、活动和资源不会对你开放。"
+    },
+    "more_information_requested": {
+      "title": "Joseph 希望再多了解一些",
+      "body": "在下方补充所需内容，然后重新提交申请。它会直接回到审核流程。"
+    },
+    "approved": {
+      "title": "你已入选。欢迎来到 Indie Film Lab",
+      "body": "Lab 讨论、活动和成员资源现已对你开放。"
+    },
+    "declined": {
+      "title": "你的申请这次没有通过",
+      "body": "感谢你的申请。你仍然是 Collective 的正式成员，可以使用它的所有房间和活动。"
+    },
+    "fromJoseph": "Joseph，{{when}}",
+    "sent": "发送于{{when}}",
+    "updated": "更新于{{when}}",
+    "invitedBy": "由 {{name}} 邀请"
+  },
+  "Answers": {
+    "title": "你的回答",
+    "background": "至今的电影创作经历",
+    "goals": "六个月目标",
+    "workLink": "作品链接",
+    "noLink": "未提供",
+    "feedback": "反馈",
+    "interests": "感兴趣的部分"
+  },
+  "ApplyPage": {
+    "applyTitle": "申请加入 Indie Film Lab",
+    "yourTitle": "你的 Lab 申请",
+    "intro": "每份申请都由 Joseph 亲自阅读并决定。提交申请本身绝不会让你直接进入 Lab。",
+    "signInTitle": "先创建免费的 Collective 个人资料",
+    "signInBody": "Indie Film Lab 是 Indie Film Collective 中的一个房间，因此需要用你的 Collective 个人资料申请。只需几分钟，完全免费。",
+    "join": "加入 Collective",
+    "backToLab": "返回 Lab 预览",
+    "closedTitle": "目前暂停接受申请",
+    "closedBody": "Lab 暂时不接受新的申请。你可以先浏览公开预览，稍后再来看看。",
+    "alreadyTitle": "你已经是 Lab 成员了",
+    "enter": "进入 Lab",
+    "invited": "{{name}} 邀请你提交申请。你的申请会注明这一点；仍由 Joseph 亲自阅读并决定。",
+    "inviteBroken": "这个邀请链接已失效，但没有它你仍然可以申请。",
+    "send": "提交申请",
+    "updateTitle": "更新你的申请",
+    "sendAgain": "重新提交"
+  }
+}

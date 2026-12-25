@@ -1,0 +1,41 @@
+{
+  "Picker": {
+    "label": "Lingua",
+    "notSaved": "Qui vedi la tua lingua, ma non è stato possibile salvarla nel tuo account. Riprova."
+  },
+  "Settings": {
+    "title": "Lingua",
+    "intro": "La lingua dei menu, dei pulsanti, delle email e delle notifiche del sito. I post dei membri restano come sono stati scritti.",
+    "autoTitle": "Traduci i post automaticamente",
+    "autoHelp": "Post, commenti, messaggi e bio scritti in un’altra lingua vengono tradotti nella tua, con “Vedi originale” sotto ciascuno. Se disattivi l’opzione, trovi invece un pulsante Traduci."
+  },
+  "Onboarding": {
+    "title": "Scegli la tua lingua",
+    "intro": "Scegli la lingua che vuoi usare. Puoi cambiarla in qualsiasi momento nelle Impostazioni o in fondo a ogni pagina.",
+    "useThis": "Usa questa lingua",
+    "notNow": "Non ora",
+    "close": "Chiudi la scheda della lingua"
+  },
+  "Bar": {
+    "translating": "Traduzione…",
+    "translatedFrom": "Tradotto (originale in {{language}})",
+    "original": "Originale in {{language}}",
+    "seeOriginal": "Vedi originale",
+    "seeTranslation": "Vedi traduzione",
+    "translate": "Traduci"
+  },
+  "Admin": {
+    "languagesTitle": "Lingue che i membri possono scegliere",
+    "englishAlways": "L’inglese è sempre disponibile",
+    "offer": "Offri {{language}}",
+    "englishNote": "L’inglese è sempre attivo. I membri che avevano scelto una lingua che disattivi vedono l’inglese finché non ne scelgono un’altra.",
+    "autoTitle": "Traduci ciò che scrivono i membri",
+    "autoHelp": "Post, commenti, messaggi, bio e descrizioni di eventi e progetti vengono tradotti nella lingua di chi legge, una sola volta ciascuno, e conservati. Gratis con Cloudflare Workers AI fino a circa 300.000 token al giorno (più o meno 1.500 post); oltre questa soglia si vedono gli originali con un pulsante Traduci fino a mezzanotte UTC.",
+    "usage": "Oggi: {{used}} token usati su {{cap}}, {{translations}} traduzioni fatte. {{saved}} traduzioni salvate in tutto.",
+    "usagePreview": "Sul sito live, qui vedi quanto della quota gratuita è stato usato oggi.",
+    "memberCap": "Le letture di ogni membro possono usare fino a {{cap}} token al giorno, così nessuno esaurisce la quota."
+  },
+  "Footer": {
+    "label": "Lingua"
+  }
+}

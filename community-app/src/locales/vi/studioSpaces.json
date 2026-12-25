@@ -1,0 +1,110 @@
+{
+  "Parts": {
+    "members_other": "{{n}} thành viên",
+    "private": "Riêng tư",
+    "failed": "Chưa thực hiện được.",
+    "unfeature": "Bỏ nổi bật",
+    "feature": "Đặt nổi bật",
+    "seeChallenges": "Xem các Thử thách",
+    "topicsOf": "Chủ đề của {{name}}",
+    "featured": "Phòng nổi bật",
+    "earlier": "Các Phòng nổi bật trước đó",
+    "more": "Thêm Phòng nổi bật",
+    "joinToCreate": "Tham gia để tạo Phòng",
+    "create": "Tạo Phòng",
+    "request": "Yêu cầu mở Phòng"
+  },
+  "Request": {
+    "description": "Cho ban quản trị biết Phòng này để làm gì. Nếu được duyệt, Phòng sẽ được tạo và bạn là người kiểm duyệt.",
+    "name": "Tên",
+    "tagline": "Khẩu hiệu",
+    "taglinePlaceholder": "Một dòng về mục đích của Phòng",
+    "purpose": "Dùng để làm gì",
+    "who": "Ai có thể tham gia",
+    "topics": "Chủ đề (tối đa {{limit}}, cách nhau bằng dấu phẩy)",
+    "topicsPlaceholder": "Kinh dị, Hiệu ứng thực tế",
+    "why": "Vì sao Collective cần Phòng này (không bắt buộc)",
+    "cancel": "Hủy",
+    "send": "Gửi yêu cầu"
+  },
+  "Mine": {
+    "leaveConfirm": "Rời {{name}}?",
+    "title": "Phòng của tôi",
+    "viewAll": "Xem tất cả",
+    "empty": "Tham gia một Phòng để thấy Phòng đó ở đây.",
+    "newPosts": "Bài đăng mới",
+    "more": "Tùy chọn khác cho {{name}}",
+    "open": "Mở",
+    "leave": "Rời đi"
+  },
+  "Events": {
+    "title": "Sự kiện sắp tới của các Phòng"
+  },
+  "About": {
+    "title": "Giới thiệu về các Phòng",
+    "body": "Phòng là những cộng đồng chuyên biệt bên trong Collective. Tham gia các Phòng sẵn có hoặc yêu cầu mở Phòng của riêng bạn để kết nối với những người sáng tạo cùng chí hướng, chia sẻ tác phẩm, nhận góp ý và hợp tác trong các dự án."
+  },
+  "Invites": {
+    "none": "Không có lời mời nào đang chờ. Khi người kiểm duyệt của một Phòng mời bạn, lời mời sẽ hiển thị ở đây.",
+    "title": "Lời mời của tôi",
+    "by": "{{name}} đã mời bạn",
+    "youWere": "Bạn đã được mời",
+    "accept": "Chấp nhận",
+    "decline": "Từ chối"
+  },
+  "Requests": {
+    "status": {
+      "pending": "Đang chờ ban quản trị",
+      "approved": "Đã duyệt",
+      "declined": "Không được duyệt"
+    },
+    "none": "Bạn chưa yêu cầu mở Phòng nào.",
+    "title": "Yêu cầu của tôi",
+    "teamSaid": "Ban quản trị trả lời: “{{note}}”",
+    "open": "Mở Phòng của bạn"
+  },
+  "Page": {
+    "tabs": {
+      "all": "Tất cả Phòng",
+      "mine": "Phòng của tôi",
+      "explore": "Khám phá",
+      "invites": "Lời mời của tôi",
+      "requests": "Yêu cầu của tôi"
+    },
+    "types": {
+      "all": "Tất cả các loại",
+      "public": "Mở",
+      "members": "Chỉ thành viên",
+      "private": "Riêng tư",
+      "green_rooms": "Green Room"
+    },
+    "photoLabel": "Ảnh đầu trang Phòng",
+    "title": "Phòng",
+    "intro": "Những cộng đồng theo sở thích để cùng nhau kết nối, hợp tác, học hỏi và sáng tạo.",
+    "views": "Các cách xem Phòng",
+    "waiting": " đang chờ",
+    "search": "Tìm Phòng",
+    "searchPlaceholder": "Tìm Phòng…",
+    "type": "Loại",
+    "topic": "Chủ đề",
+    "allTopics": "Tất cả chủ đề",
+    "layout": "Bố cục",
+    "grid": "Lưới",
+    "list": "Danh sách",
+    "mine": "Phòng của tôi",
+    "explore": "Các Phòng để khám phá",
+    "all": "Tất cả Phòng",
+    "sortBy": "Sắp xếp theo",
+    "active": "Hoạt động nhiều nhất",
+    "members": "Nhiều thành viên nhất",
+    "newest": "Mới nhất",
+    "name": "Tên từ A đến Z",
+    "noneMine": "Bạn chưa tham gia Phòng nào",
+    "noMatch": "Chưa có Phòng nào phù hợp",
+    "noneMineBody": "Khám phá các Phòng và tham gia những Phòng hợp với công việc của bạn.",
+    "noMatchBody": "Hãy thử từ khóa, loại hoặc chủ đề khác.",
+    "showing_other": "Đang hiển thị {{shown}} trên {{count}} Phòng",
+    "loadMore": "Tải thêm",
+    "aside": "Phòng của bạn"
+  }
+}

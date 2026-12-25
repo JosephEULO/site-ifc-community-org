@@ -1,8 +1,11 @@
 import clsx from 'clsx';
 import { forwardRef, useId } from 'react';
 
-/** The text input look shared by every form. Invalid fields get a red border through aria-invalid. */
-export const inputClass = 'w-full border border-line bg-[var(--color-input)] px-3 py-3 text-sm text-text placeholder:text-muted focus:border-tungsten focus:outline-none aria-[invalid=true]:border-danger';
+/**
+ * The text input look shared by every form. Invalid fields get a red border through aria-invalid. What is typed reads its
+ * own way (unicode-bidi: plaintext): Arabic from the right, an email or web address from the left, on any page (LANG-015).
+ */
+export const inputClass = 'w-full border border-line bg-[var(--color-input)] px-3 py-3 text-sm text-text placeholder:text-muted focus:border-tungsten focus:outline-none aria-[invalid=true]:border-danger not-[select]:[unicode-bidi:plaintext]';
 
 export const fieldLabelClass = 'mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-muted';
 
@@ -39,7 +42,7 @@ export function ErrorList({ errors, title, id, className }: { errors: string[]; 
     <div id={id} role="alert" className={clsx('border border-danger/50 bg-danger/10 p-4 text-sm', className)}>
       {title && <p className="font-medium text-danger">{title}</p>}
       {errors.length === 1 && !title ? <p className="text-danger">{errors[0]}</p> : (
-        <ul className={clsx('list-disc pl-5', title ? 'mt-2' : 'text-danger')}>{errors.map((e) => <li key={e}>{e}</li>)}</ul>
+        <ul className={clsx('list-disc ps-5', title ? 'mt-2' : 'text-danger')}>{errors.map((e) => <li key={e}>{e}</li>)}</ul>
       )}
     </div>
   );

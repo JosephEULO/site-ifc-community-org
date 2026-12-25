@@ -10,7 +10,7 @@ import { adminInProfileMenu } from '@/core/modules/registry';
 import { memberCardInMenu } from '@/features/memberCard/memberCard';
 import { MemberCardMenuItem } from '@/features/memberCard/MemberCardMenuItem';
 import { TourMenuItem } from '@/features/tour/TourMenuItem';
-import { Avatar, Icon } from '@/design-system';
+import { Avatar, Icon, DropdownRoot } from '@/design-system';
 import { useAfterWrite } from '@/core/useAfterWrite';
 import { useT } from '@/core/i18n';
 import { clearPendingAcceptance, pendingAcceptance, recordPolicyAcceptances } from '@/core/legal';
@@ -87,7 +87,7 @@ export function AccountMenu() {
   if (!me) return <Link to="/sign-in" className="label-caps border border-line px-4 py-2.5 text-sm hover:border-tungsten hover:text-tungsten">{t('SignInPage.title')}</Link>;
   const item = 'flex items-center gap-2 rounded-[var(--radius-card)] px-3 py-2 text-sm outline-none data-[highlighted]:bg-surface';
   return (
-    <Dropdown.Root>
+    <DropdownRoot>
       <Dropdown.Trigger className="flex items-center gap-2 border border-line bg-surface py-1 ps-1 pe-3 text-sm transition hover:border-tungsten/60">
         <Avatar member={me} size="sm" />
         <span className="hidden font-medium sm:block">{me.displayName}</span>
@@ -96,7 +96,7 @@ export function AccountMenu() {
       </Dropdown.Trigger>
       <Dropdown.Portal>
         <Dropdown.Content align="end" sideOffset={8} collisionPadding={12} className="z-50 max-h-[var(--radix-dropdown-menu-content-available-height)] w-60 overflow-y-auto rounded-[var(--radius-card)] border border-line bg-surface-2 p-2 shadow-2xl shadow-black/60">
-          <Dropdown.Label className="px-3 pb-2 pt-1 text-xs text-muted">@{me.handle}</Dropdown.Label>
+          <Dropdown.Label className="px-3 pb-2 pt-1 text-xs text-muted"><bdi dir="ltr">@{me.handle}</bdi></Dropdown.Label>
           <Dropdown.Item asChild><Link to={`/members/${me.handle}`} className={item}>{t('AccountMenu.profile')}</Link></Dropdown.Item>
           {/* Member card (Joey, 2026-12-02): opens the member's card in the card app, while the member_card switch is on. */}
           {memberCardInMenu(viewer) && <MemberCardMenuItem handle={me.handle} className={item} iconClassName="size-4 shrink-0 text-tungsten" />}
@@ -113,6 +113,6 @@ export function AccountMenu() {
           <ViewAsMenuItems itemClassName={item} separatorClassName="my-2 h-px bg-line" />
         </Dropdown.Content>
       </Dropdown.Portal>
-    </Dropdown.Root>
+    </DropdownRoot>
   );
 }

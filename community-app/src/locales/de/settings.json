@@ -1,0 +1,263 @@
+{
+  "SettingsPage": {
+    "eyebrow": "Dein Konto",
+    "title": "Einstellungen",
+    "previewBadge": "Vorschau: in diesem Browser gespeichert",
+    "intro": "Änderungen werden direkt in deinem Konto gespeichert.",
+    "savedToAccount": "In deinem Konto gespeichert.",
+    "didntSave": "Diese Änderung wurde nicht gespeichert:",
+    "deletedTitle": "Dein Konto ist gelöscht",
+    "goHome": "Zur Startseite",
+    "deletedBody": "Dein Profil, deine Beiträge und deine Kommentare sind gelöscht. Danke, dass du Teil des Collective warst.",
+    "loading": "Deine Einstellungen werden geladen",
+    "joinTitle": "Tritt bei, um dein Konto zu verwalten",
+    "joinCollective": "Dem Collective beitreten",
+    "signIn": "Anmelden",
+    "joinBody": "Benachrichtigungen, Privatsphäre, dein Nutzername und deine Mitgliedschaft sind hier, sobald du ein Profil hast."
+  },
+  "Themes": {
+    "dark": {
+      "label": "Dunkel",
+      "hint": "Der Look des Collective"
+    },
+    "light": {
+      "label": "Hell",
+      "hint": "Cremeweiß mit dunklerem Gold"
+    },
+    "system": {
+      "label": "Wie mein Gerät",
+      "hint": "Folgt der Einstellung deines Geräts"
+    }
+  },
+  "AccentPicker": {
+    "legend": "Akzentfarbe",
+    "hint": "Ändert Buttons, Links und Hervorhebungen nur für dich. Logo und Rollenfarben bleiben gleich.",
+    "default": "Standard"
+  },
+  "Accents": {
+    "gold": "Kinogold",
+    "amber": "Goldene Stunde",
+    "rose": "Neonpink",
+    "violet": "Violett",
+    "blue": "Blaue Stunde",
+    "cyan": "Amerikanische Nacht",
+    "emerald": "Smaragd",
+    "silver": "Silberleinwand"
+  },
+  "AppearanceSection": {
+    "title": "Darstellung",
+    "description": "Dunkel ist voreingestellt. Deine Wahl wird für dieses Konto gemerkt.",
+    "theme": "Design"
+  },
+  "HandleSection": {
+    "title": "Nutzername",
+    "description_one": "Dein @Name für Erwähnungen und deine Profiladresse. Du kannst ihn einmal pro {{count}} Tag ändern.",
+    "description_other": "Dein @Name für Erwähnungen und deine Profiladresse. Du kannst ihn alle {{count}} Tage einmal ändern.",
+    "label": "Nutzername",
+    "change": "Nutzernamen ändern",
+    "locked": "Du hast deinen Nutzernamen vor Kurzem geändert. Ab dem {{date}} kannst du ihn wieder ändern.",
+    "saved": "Dein Nutzername ist jetzt @{{handle}}."
+  },
+  "Audiences": {
+    "everyone": "Alle Mitglieder",
+    "shared": "Leute in meinen Räumen",
+    "nobody": "Niemand",
+    "sharedAndConnections": "Leute in meinen Räumen und meine Kontakte"
+  },
+  "NotificationsSection": {
+    "title": "Benachrichtigungen",
+    "description": "Wähle, worüber du informiert wirst.",
+    "badge": "Zustellung kommt in Phase 2",
+    "mentions": "Erwähnungen",
+    "mentionsHint": "Wenn dich jemand in einem Beitrag, Kommentar, Event oder Projekt markiert.",
+    "comments": "Kommentare und Antworten",
+    "commentsHint": "Zu deinen Beiträgen und Unterhaltungen, an denen du beteiligt bist.",
+    "events": "Events und Workshops",
+    "eventsHint": "Erinnerungen an Events, für die du zugesagt hast.",
+    "spaceActivity": "Neue Beiträge in meinen Räumen",
+    "messages": "Neue Nachrichten",
+    "live": "Live-Sessions in meinen Räumen",
+    "liveHint": "Wenn jemand in einem deiner Räume live geht.",
+    "lab": "Neues zur Lab-Bewerbung",
+    "labHint": "Immer an, damit du keine Entscheidung verpasst.",
+    "digest": "E-Mail-Zusammenfassung",
+    "daily": "Täglich",
+    "weekly": "Wöchentlich",
+    "digestOff": "Aus"
+  },
+  "PrivacySection": {
+    "title": "Privatsphäre",
+    "description": "Wer dich sehen und erreichen kann. Deine E-Mail-Adresse und Telefonnummer werden Mitgliedern nie gezeigt.",
+    "profile": "Wer mein Profil sehen kann",
+    "profileMembersHint": "Gäste, die nicht angemeldet sind, sehen nur deinen Namen, dein Bild und deine Rollen und werden gebeten, sich anzumelden.",
+    "profileEveryoneHint": "Alle können dein ganzes Profil sehen, auch ohne Anmeldung.",
+    "membersOnly": "Nur Mitglieder",
+    "everyoneVisitors": "Alle, auch Gäste",
+    "tag": "Wer mich markieren kann",
+    "tagHint": "Eine Markierung von dir kannst du immer entfernen.",
+    "message": "Wer mir Nachrichten schicken kann",
+    "blocked": "Blockierte Mitglieder",
+    "blockedHint": "Blockierte Mitglieder können dir keine Nachrichten schicken und du ihnen auch nicht.",
+    "showLocation": "Meinen Ort im Profil anzeigen",
+    "showOnline": "Anzeigen, wenn ich online bin"
+  },
+  "EmailForm": {
+    "checkInbox": "Schau im Postfach von {{email}} nach dem Bestätigungslink. Deine E-Mail-Adresse ändert sich, sobald du sie bestätigst. An deine bisherige Adresse geht auch ein Hinweis.",
+    "current": "Deine E-Mail-Adresse: <b>{{email}}</b>",
+    "noneDemo": "keine (Demokonto)",
+    "notSet": "nicht angegeben",
+    "newEmail": "Neue E-Mail-Adresse",
+    "sending": "Wird gesendet…",
+    "change": "E-Mail-Adresse ändern"
+  },
+  "PasswordForm": {
+    "changed": "Dein Passwort ist geändert.",
+    "newPassword": "Neues Passwort",
+    "change": "Passwort ändern"
+  },
+  "SignInMethods": {
+    "emailPassword": "E-Mail und Passwort",
+    "emailPasswordHint": "Melde dich mit deiner E-Mail-Adresse an.",
+    "signInWith": "Mit {{provider}} anmelden",
+    "connectedHint": "Verbunden.",
+    "comingSoon": "Kommt bald.",
+    "connected": "Verbunden",
+    "connect": "{{provider}} verbinden"
+  },
+  "SignInMethodsPanel": {
+    "title": "Anmeldemethoden",
+    "hint": "So kannst du dich bei diesem Konto anmelden. Verbinde hier Google, Facebook oder Apple, damit sie immer dieses Konto öffnen, auch wenn dort eine andere E-Mail-Adresse hinterlegt ist.",
+    "email": "Code per E-Mail",
+    "connected": "Verbunden",
+    "notConnected": "Nicht verbunden",
+    "connect": "{{provider}} verbinden",
+    "disconnect": "{{provider}} trennen",
+    "connectedNow": "{{provider}} ist verbunden. Du kannst dich jetzt damit anmelden.",
+    "disconnected": "{{provider}} ist getrennt.",
+    "connectedOn": "Verbunden am {{date}}",
+    "lastUsed": "Zuletzt verwendet: {{date}}",
+    "passkeys": "Passkeys",
+    "passkeysHint": "Unten kannst du sie hinzufügen oder entfernen.",
+    "passkeyCount_one": "{{count}} Passkey",
+    "passkeyCount_other": "{{count}} Passkeys",
+    "thatAccount": "dieses Konto",
+    "error": {
+      "linking_off": "Das Verbinden von Anmeldemethoden ist gerade ausgeschaltet.",
+      "linked_elsewhere": "Dieses {{provider}}-Konto gehört schon zu einem anderen Collective-Konto und kann deshalb hier nicht verbunden werden. Wenn beide Konten dir gehören, <a>schreib dem Support</a>, wir helfen dir.",
+      "already_connected": "Es ist schon ein {{provider}}-Konto verbunden. Trenne es zuerst, um ein anderes zu verbinden.",
+      "last_method": "Du kannst deine einzige Anmeldemethode nicht trennen. Füge zuerst eine andere hinzu.",
+      "sign_in_again": "Zu deiner Sicherheit: Melde dich ab und wieder an und versuch es dann innerhalb von 15 Minuten noch mal.",
+      "link_expired": "Dieser Link zum Verbinden ist abgelaufen. Versuch es noch mal.",
+      "account_paused": "Dieses Konto ist pausiert. Schreib dem Support, wenn du das für einen Fehler hältst.",
+      "slow_down": "Zu viele Versuche. Warte ein bisschen und versuch es noch mal.",
+      "not_set_up": "Die Anmeldung mit {{provider}} ist gerade nicht verfügbar."
+    }
+  },
+  "Passkeys": {
+    "title": "Passkeys",
+    "hint": "Melde dich mit Face ID, Fingerabdruck oder deiner Gerätesperre an statt mit einem Code. Der Code per E-Mail funktioniert weiterhin.",
+    "added": "Hinzugefügt am {{date}}",
+    "lastUsed": "Zuletzt verwendet: {{date}}",
+    "rename": "Umbenennen",
+    "remove": "Entfernen",
+    "removed": "Passkey entfernt.",
+    "renamed": "Passkey umbenannt.",
+    "newName": "Neuer Name",
+    "save": "Speichern",
+    "nameLabel": "Name für dieses Gerät",
+    "namePlaceholder": "Zum Beispiel: Mein Handy",
+    "defaultName": "Passkey",
+    "add": "Passkey hinzufügen",
+    "addedNow": "Passkey hinzugefügt. Wähle beim nächsten Mal „Mit einem Passkey anmelden“.",
+    "waiting": "Warten auf dein Gerät…",
+    "notSupported": "Dieser Browser kann keine Passkeys erstellen. Versuch es mit einem neueren Browser oder deinem Handy."
+  },
+  "SignInSection": {
+    "title": "E-Mail, Passwort und Anmeldung",
+    "description": "Wie du dich beim Collective anmeldest. Mitglieder sehen deine E-Mail-Adresse nie.",
+    "previewBadge": "Vorschau: Demokonten"
+  },
+  "DataSection": {
+    "downloading": "Deine Daten werden als {{filename}} heruntergeladen.",
+    "title": "Deine Daten",
+    "description": "Lade alles herunter, was das Collective über dich gespeichert hat, oder lösche dein Konto.",
+    "download": "Meine Daten herunterladen",
+    "downloadHint": "Dein Profil, deine Einstellungen, Räume, Beiträge, Kommentare und deine Lab-Bewerbung als eine JSON-Datei.",
+    "preparing": "Wird vorbereitet…",
+    "delete": "Mein Konto löschen",
+    "deleteHint": "Entfernt dein Konto endgültig. Du wirst vorher um Bestätigung gebeten.",
+    "superAdminNote": "Das Super-Admin-Konto kann nicht in den Einstellungen gelöscht werden. Nur dieses Konto kann Bewerbungen fürs Indie Film Lab annehmen und die ganze Community verwalten. Ohne es könnte das niemand mehr."
+  },
+  "DeleteAccountDialog": {
+    "typeHandle": "Gib zur Bestätigung deinen Nutzernamen ein.",
+    "title": "Dein Konto löschen?",
+    "description": "Das lässt sich nicht rückgängig machen. Lade vorher deine Daten herunter, wenn du eine Kopie möchtest.",
+    "removedHeading": "Wird endgültig entfernt",
+    "staysHeading": "Was bleibt",
+    "removes": {
+      "profile": "Dein Profil: Name, Foto, Titelbild, Bio, Ort, Rollen und Reels",
+      "posts": "Deine Beiträge mit allen Kommentaren und Antworten darunter",
+      "comments": "Deine Kommentare und Reaktionen zu Beiträgen anderer",
+      "memberships": "Deine Mitgliedschaften in Räumen, deine Einstellungen und deine Anmeldung",
+      "labAnswers": "Deine Antworten aus der Bewerbung fürs Indie Film Lab"
+    },
+    "stays": {
+      "listings": "Events und Projekte, die du erstellt hast, bleiben als Einträge der Community online",
+      "history": "Entscheidungen des Indie Film Lab und das Audit-Log behalten ihren Verlauf und zeigen dich als „Gelöschtes Mitglied“",
+      "handle": "Dein Nutzername bleibt 90 Tage reserviert, damit ihn niemand sonst nehmen kann"
+    },
+    "typeLabel": "Gib zur Bestätigung deinen Nutzernamen (@{{handle}}) ein",
+    "deleting": "Wird gelöscht…"
+  },
+  "ThemePicker": {
+    "legend": "Farbdesign",
+    "hint": "Abgestimmte Farben für die ganze Website, samt der Filmklappe im Logo. Nur du siehst deine Wahl.",
+    "dark": "Dunkel",
+    "light": "Hell",
+    "default": "Standard",
+    "description": "Goldene Stunde ist voreingestellt. Deine Wahl wird für dieses Konto gemerkt.",
+    "didntSave": "Dein Design wurde nicht in deinem Konto gespeichert. Versuch es noch mal."
+  },
+  "ColorThemes": {
+    "golden_hour": {
+      "label": "Goldene Stunde",
+      "hint": "Der aktuelle Look: Gold auf fast Schwarz"
+    },
+    "noir": {
+      "label": "Film noir",
+      "hint": "Schwarz-Weiß mit Silber"
+    },
+    "technicolor": {
+      "label": "Technicolor",
+      "hint": "Pflaume mit Koralle und Safran"
+    },
+    "blue_hour": {
+      "label": "Blaue Stunde",
+      "hint": "Tiefes Marineblau mit Cyan"
+    },
+    "darkroom": {
+      "label": "Dunkelkammer",
+      "hint": "Warmes Anthrazit mit dem Rot der Dunkelkammerlampe"
+    },
+    "neon_night": {
+      "label": "Neonnacht",
+      "hint": "Tintenviolett mit Pink und Himmelblau"
+    },
+    "script_paper": {
+      "label": "Drehbuchpapier",
+      "hint": "Cremefarbenes Papier mit Messing"
+    },
+    "daylight": {
+      "label": "Tageslicht",
+      "hint": "Klares Weiß mit Petrol"
+    },
+    "matinee": {
+      "label": "Matinee",
+      "hint": "Zartrosa mit Samtvorhang-Rot"
+    },
+    "location_scout": {
+      "label": "Motivsuche",
+      "hint": "Salbei mit Terrakotta"
+    }
+  }
+}

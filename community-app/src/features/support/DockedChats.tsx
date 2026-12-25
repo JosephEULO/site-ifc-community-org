@@ -115,16 +115,16 @@ function ClassicDockedChats() {
   return (
     <>
       {/* The chat windows sit left of the bubble column, and left of the tabbed window when that is open too. */}
-      <div className={clsx('fixed bottom-0 z-40 flex flex-row-reverse items-end gap-3', dockOpen ? 'right-[calc(5.5rem+23rem+0.75rem)]' : 'right-[5.5rem]')}>
+      <div className={clsx('fixed bottom-0 z-40 flex flex-row-reverse items-end gap-3', dockOpen ? 'end-[calc(5.5rem+23rem+0.75rem)]' : 'end-[5.5rem]')}>
         {showing.map((id) => <DockedConversation key={id} id={id} onMinimise={() => minimise(id)} onClose={() => closeChat(id)} />)}
       </div>
-      <nav aria-label={t('Docked.recent')} className="fixed bottom-5 right-5 z-40 flex flex-col items-center gap-3">
+      <nav aria-label={t('Docked.recent')} className="fixed bottom-5 end-5 z-40 flex flex-col items-center gap-3">
         {bubbles.map((c) => (
           <button key={c.id} type="button" onClick={() => openChat(c.id)} title={c.member.displayName}
             aria-label={c.unread ? t('Docked.openUnread', { name: c.member.displayName, count: c.unread }) : t('Docked.open', { name: c.member.displayName })}
             className="relative rounded-[22%] shadow-lg shadow-black/40 transition hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tungsten">
             <Avatar member={c.member} size="md" liveAs={null} />
-            {c.unread > 0 && <span aria-hidden className="absolute -right-1.5 -top-1.5 min-w-5 rounded-full border-2 border-ink bg-tungsten px-1 text-center text-[10px] font-bold leading-4 text-ink">{c.unread > 9 ? '9+' : c.unread}</span>}
+            {c.unread > 0 && <span aria-hidden className="absolute -end-1.5 -top-1.5 min-w-5 rounded-full border-2 border-ink bg-tungsten px-1 text-center text-[10px] font-bold leading-4 text-ink">{c.unread > 9 ? '9+' : c.unread}</span>}
           </button>
         ))}
         {more > 0 && (
@@ -182,24 +182,24 @@ function ChatHeads() {
 
   return (
     <>
-      <div className={clsx('fixed bottom-0 z-40 flex flex-row-reverse items-end gap-3', wide ? (dockOpen ? 'right-[calc(5.5rem+23rem+0.75rem)]' : 'right-[5.5rem]') : 'left-2 right-[4.25rem]')}>
+      <div className={clsx('fixed bottom-0 z-40 flex flex-row-reverse items-end gap-3', wide ? (dockOpen ? 'end-[calc(5.5rem+23rem+0.75rem)]' : 'end-[5.5rem]') : 'start-2 end-[4.25rem]')}>
         {open.map((id) => (
           <DockedConversation key={id} id={id} heads hidden={!visible.includes(id)}
             onMinimise={() => minimise(id)} onClose={() => closeChat(id)} />
         ))}
       </div>
-      <nav aria-label={t('Docked.recent')} className={clsx('fixed z-40 flex flex-col items-center gap-3', wide ? 'bottom-5 right-5' : 'bottom-40 right-2.5')}>
+      <nav aria-label={t('Docked.recent')} className={clsx('fixed z-40 flex flex-col items-center gap-3', wide ? 'bottom-5 end-5' : 'bottom-40 end-2.5')}>
         {bubbles.map((c) => (
           <span key={c.id} className="group relative">
             <button type="button" onClick={() => openChat(c.id)} title={c.member.displayName}
               aria-label={c.unread ? t('Docked.openUnread', { name: c.member.displayName, count: c.unread }) : t('Docked.open', { name: c.member.displayName })}
               className="block rounded-full shadow-lg shadow-black/40 transition hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tungsten">
               <Avatar member={c.member} size={wide ? 'md' : 'sm'} shape="round" liveAs={null} className={clsx('!rounded-full', wide ? '!size-12' : '!size-11')} />
-              {c.unread > 0 && <span aria-hidden className="absolute -right-1 -top-1 min-w-5 rounded-full border-2 border-ink bg-tungsten px-1 text-center text-[10px] font-bold leading-4 text-ink">{c.unread > 9 ? '9+' : c.unread}</span>}
+              {c.unread > 0 && <span aria-hidden className="absolute -end-1 -top-1 min-w-5 rounded-full border-2 border-ink bg-tungsten px-1 text-center text-[10px] font-bold leading-4 text-ink">{c.unread > 9 ? '9+' : c.unread}</span>}
             </button>
             {open.includes(c.id) && (
               <button type="button" onClick={() => closeChat(c.id)} aria-label={t('Docked.close', { name: c.member.displayName })}
-                className="absolute -left-1.5 -top-1.5 grid size-5 place-items-center rounded-full border border-line bg-surface text-[11px] leading-none text-text opacity-0 shadow focus:opacity-100 group-hover:opacity-100">×</button>
+                className="absolute -start-1.5 -top-1.5 grid size-5 place-items-center rounded-full border border-line bg-surface text-[11px] leading-none text-text opacity-0 shadow focus:opacity-100 group-hover:opacity-100">×</button>
             )}
           </span>
         ))}
@@ -368,7 +368,7 @@ function DockedConversation({ id, onMinimise, onClose, heads = false, hidden = f
                       {msg.image && <ChatPhoto image={msg.image} label={t('Docked.photoFrom', { name: mine ? t('Docked.you') : name })} />}
                       {msg.body && (
                         <div title={fmtDateTime(msg.createdAt, { hour: 'numeric', minute: '2-digit' })}
-                          className={clsx('rounded-2xl px-3 py-2 text-[13.5px]', msg.image && 'mt-1', mine ? 'rounded-br-md bg-tungsten text-ink [&_a]:text-ink [&_a]:underline [&_.mention]:text-ink' : 'rounded-bl-md bg-surface-2 text-text')}>
+                          className={clsx('rounded-2xl px-3 py-2 text-[13.5px]', msg.image && 'mt-1', mine ? 'rounded-ee-md bg-tungsten text-ink [&_a]:text-ink [&_a]:underline [&_.mention]:text-ink' : 'rounded-es-md bg-surface-2 text-text')}>
                           <span className="sr-only">{mine ? t('Docked.you') : name}: </span>
                           {mine ? <RichText text={msg.body} size="sm" /> : <TranslatedRichText kind="message" id={msg.id} text={msg.body} size="sm" />}
                         </div>
@@ -400,7 +400,7 @@ function DockedConversation({ id, onMinimise, onClose, heads = false, hidden = f
       {c?.canReply ? (
         <form className="relative flex items-end gap-1.5 px-2 pb-2.5 pt-1.5" onSubmit={(e) => { e.preventDefault(); go(text); }}>
           {picking && (
-            <div role="group" aria-label={t('Docked.emoji')} className="absolute bottom-full left-2 right-2 mb-1 grid grid-cols-8 gap-1 rounded-lg border border-line bg-surface-2 p-2 shadow-xl">
+            <div role="group" aria-label={t('Docked.emoji')} className="absolute bottom-full start-2 end-2 mb-1 grid grid-cols-8 gap-1 rounded-lg border border-line bg-surface-2 p-2 shadow-xl">
               {EMOJI.map((e) => <button key={e} type="button" onClick={() => { setText((s) => s + e); setPicking(false); }} className="rounded p-1 text-lg hover:bg-surface">{e}</button>)}
             </div>
           )}
@@ -415,7 +415,7 @@ function DockedConversation({ id, onMinimise, onClose, heads = false, hidden = f
           <div className="flex min-w-0 flex-1 items-end rounded-[1.1rem] bg-surface-2 pe-1 ps-3 focus-within:ring-2 focus-within:ring-tungsten/60">
             <textarea id={fieldId} rows={1} maxLength={MESSAGE_LIMITS.body} value={text} placeholder={t('Docked.placeholder')} onChange={(e) => setText(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); go(text); } }}
-              className="max-h-24 min-w-0 flex-1 resize-none bg-transparent py-2 text-[13.5px] text-text outline-none placeholder:text-muted" />
+              className="max-h-24 min-w-0 flex-1 resize-none [unicode-bidi:plaintext] bg-transparent py-2 text-[13.5px] text-text outline-none placeholder:text-muted" />
             <button type="button" onClick={() => setPicking((p) => !p)} aria-expanded={picking} aria-label={t('Docked.emoji')} className="mb-1 grid size-7 shrink-0 place-items-center rounded-full text-base hover:bg-surface">🙂</button>
           </div>
           {text.trim()

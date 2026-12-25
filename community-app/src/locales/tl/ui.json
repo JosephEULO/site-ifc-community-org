@@ -1,0 +1,22 @@
+{
+  "RoleLine": {
+    "roles": "Mga role:",
+    "everyoneInSpace": "Lahat ng {{role}} sa Room na ito",
+    "everyoneInCollective": "Bawat {{role}} sa Collective"
+  },
+  "AiBadge": {
+    "title": "AI account, hindi tao",
+    "tag": "AI",
+    "account": "account"
+  },
+  "LiveBadge": {
+    "live": "LIVE",
+    "liveNowTitle": "Live ngayon: {{title}}",
+    "note": "live ngayon",
+    "noteTitle": "live ngayon: {{title}}"
+  },
+  "DateTile": {
+    "live": "{{date}}, live ngayon",
+    "liveTitle": "{{date}}, live ngayon: {{title}}"
+  }
+}

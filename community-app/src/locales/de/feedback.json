@@ -1,0 +1,183 @@
+{
+  "Attach": {
+    "label": "Screenshots und Dateien",
+    "hint": "Optional. Bis zu {{max}}: Screenshots (PNG, JPEG, WebP, GIF), PDFs, Text- oder Logdateien oder kurze Videoclips (MP4, MOV, WebM), je bis 10 MB. Nur du und das Team könnt sie öffnen.",
+    "chosen": "Ausgewählte Dateien",
+    "remove": "{{name}} entfernen",
+    "add": "Screenshot oder Datei hinzufügen",
+    "list": "Anhänge",
+    "uploading": "Wird hochgeladen…",
+    "failed": "{{name}} konnte nicht hochgeladen werden: {{error}}",
+    "signIn": "Melde dich wieder an, um Dateien anzuhängen.",
+    "problem": {
+      "type": "{{name}} kann nicht angehängt werden. Nimm ein Bild, ein PDF, eine Text- oder Logdatei oder einen kurzen Videoclip.",
+      "size": "{{name}} ist größer als 10 MB.",
+      "count": "Du kannst bis zu {{max}} Dateien anhängen. {{name}} wurde weggelassen."
+    }
+  },
+  "Bug": {
+    "thanks": "Danke. Deine Meldung liegt beim Team.",
+    "follow": "Du kannst sie unter <a>Hilfe & Support</a> verfolgen und bekommst eine Benachrichtigung, sobald der Fehler behoben ist.",
+    "back": "Zurück dorthin, wo ich war",
+    "another": "Etwas anderes melden",
+    "formLabel": "Fehler melden",
+    "category": "Was für ein Problem ist es?",
+    "choose": "Bitte auswählen",
+    "categories": {
+      "broken": "Etwas ist kaputt",
+      "looks_wrong": "Sieht falsch aus",
+      "too_slow": "Zu langsam",
+      "account": "Anmeldung / Konto klappt nicht",
+      "messages": "Nachrichten & Benachrichtigungen",
+      "other": "Sonstiges"
+    },
+    "severity": "Wie sehr behindert es dich?",
+    "severities": {
+      "minor": "Kaum",
+      "annoying": "Es nervt",
+      "blocks_me": "Es blockiert mich"
+    },
+    "what": "Was ist passiert?",
+    "expected": "Was hättest du erwartet? (optional)",
+    "addedHeading": "Für dich ergänzt",
+    "page": "Seite",
+    "pageUnknown": "Nicht bekannt (du hast diese Seite direkt geöffnet)",
+    "device": "Gerät",
+    "privacy": "Nur das Support-Team sieht deine Meldung und ihre Dateien.",
+    "send": "Meldung senden"
+  },
+  "Ideas": {
+    "signInTitle": "Melde dich an, um eine Funktion vorzuschlagen",
+    "signIn": "Anmelden",
+    "signInBody": "Mitglieder können Ideen posten und für Ideen anderer Mitglieder abstimmen.",
+    "offNote": "„Funktion vorschlagen“ ist ausgeschaltet. Nur du siehst diese Seite, bis sie eingeschaltet wird.",
+    "eyebrow": "Gestalte die Community mit",
+    "title": "Funktion vorschlagen",
+    "intro": "Sag uns, was die Community besser machen würde. Stimm für die Ideen, die du nutzen würdest. Das Team liest jede einzelne und zeigt, wie weit sie ist.",
+    "formLabel": "Funktion vorschlagen",
+    "formHeading": "Deine Idee",
+    "thanks": "Danke. Deine Idee ist auf dem Ideenbrett.",
+    "area": "Um welchen Teil der Community geht es?",
+    "choose": "Bitte auswählen",
+    "areas": {
+      "feed": "Feed und Beiträge",
+      "members": "Mitglieder und Profile",
+      "messages": "Nachrichten",
+      "events": "Events",
+      "projects": "Projekte und Jobs",
+      "rooms": "Spaces und Räume",
+      "learning": "Lernen und Ressourcen",
+      "account": "Konto und Einstellungen",
+      "other": "Etwas anderes"
+    },
+    "titleLabel": "Ein kurzer Titel",
+    "body": "Was wünschst du dir, und warum?",
+    "send": "Idee posten",
+    "boardHeading": "Ideen von Mitgliedern",
+    "filter": "Anzeigen",
+    "all": "Alle Ideen",
+    "statuses": {
+      "new": "Neu",
+      "under_review": "Wird geprüft",
+      "planned": "Geplant",
+      "building": "In Arbeit",
+      "done": "Umgesetzt",
+      "not_planned": "Nicht geplant"
+    },
+    "none": "Hier gibt es noch keine Ideen.",
+    "ownIdea": "Du kannst nicht für deine eigene Idee stimmen",
+    "vote": "Für {{title}} stimmen",
+    "unvote": "Deine Stimme für {{title}} zurücknehmen",
+    "votes_one": "{{count}} Stimme",
+    "votes_other": "{{count}} Stimmen",
+    "duplicate": "Doppelt",
+    "yours": "Deine Idee"
+  },
+  "Triage": {
+    "notStaffTitle": "Für das Support-Team",
+    "notStaffBody": "Diese Seite ist für alle, die sich um Fehlerberichte und Ideen kümmern.",
+    "eyebrow": "Team",
+    "title": "Feedback",
+    "intro": "Fehlerberichte und Ideen von Mitgliedern. Jede Änderung hier wird ins Audit-Log geschrieben. Meldungen an die Moderation bleiben auf der Moderationsseite.",
+    "bothOff": "Das neue Formular für Fehlerberichte und „Funktion vorschlagen“ sind beide ausgeschaltet.",
+    "bugsHeading": "Fehlerberichte",
+    "noBugs": "Noch keine Fehlerberichte.",
+    "someone": "Ein Mitglied",
+    "status": "Status",
+    "bugStatus": {
+      "new": "Neu",
+      "looking": "Wird geprüft",
+      "fixed": "Behoben",
+      "closed": "Geschlossen"
+    },
+    "duplicateOf": "Wiederholt",
+    "pickOriginal": "Original auswählen",
+    "markAs": "Markieren als",
+    "bugTriage": {
+      "confirmed": "Bestätigt",
+      "duplicate": "Doppelt",
+      "not_a_bug": "Kein Fehler",
+      "spam": "Spam"
+    },
+    "ideasHeading": "Ideen",
+    "noIdeas": "Noch keine Ideen.",
+    "ideaTriage": {
+      "duplicate": "Doppelt",
+      "spam": "Spam"
+    },
+    "clear": "Markierung aufheben",
+    "helpful": "Hilfreiche Schritte oder Screenshot (+3 Pilot-Builder-Punkte)"
+  },
+  "Card": {
+    "title": "Feedback senden",
+    "subtitle": "Ein Fehler, eine Idee oder eine Frage. Es geht direkt ans Team.",
+    "closeLabel": "Schließen",
+    "typeLabel": "Art des Feedbacks",
+    "types": {
+      "bug": "Fehler",
+      "idea": "Idee",
+      "question": "Frage"
+    },
+    "messageLabel": "Was ist passiert, oder was würde helfen?",
+    "placeholder": {
+      "bug": "Was ist passiert, und was hättest du stattdessen erwartet?",
+      "idea": "Was wünschst du dir, und wobei würde es dir helfen?",
+      "question": "Was möchtest du wissen?"
+    },
+    "count": "{{count}} / {{max}}",
+    "attach": "Screenshot anhängen",
+    "attachHint": "Oder zieh einen hierher oder füg ihn ein. PNG, JPEG oder WebP, bis 3 MB.",
+    "thumbAlt": "Dein Screenshot",
+    "remove": "Entfernen",
+    "removeLabel": "{{name}} entfernen",
+    "shotProblem": {
+      "type": "Häng ein Bild im Format PNG, JPEG oder WebP an.",
+      "size": "Screenshots dürfen bis zu 3 MB groß sein."
+    },
+    "uploadFailed": "Der Screenshot konnte nicht hochgeladen werden: {{error}}",
+    "privacy": "Wird mitgesendet: die Seite, auf der du bist, deine E-Mail-Adresse für die Anmeldung und aktuelle Fehler in deinem Browser, damit wir dir antworten können.",
+    "cancel": "Abbrechen",
+    "send": "Senden",
+    "sending": "Wird gesendet…",
+    "thanksTitle": "Danke, es ist beim Team",
+    "thanksBody": {
+      "bug": "Wir gehen der Sache nach und sagen dir Bescheid, sobald der Fehler behoben ist.",
+      "idea": "Deine Idee ist auf dem Ideenbrett, wo andere dafür stimmen können.",
+      "question": "Jemand aus dem Team antwortet dir in deinen Support-Chats."
+    },
+    "close": "Schließen",
+    "open": "Feedback senden",
+    "reportBug": "Fehler melden",
+    "shareIdea": "Idee teilen",
+    "askQuestion": "Frage stellen",
+    "bugIntro": "Sag dem Team, was schiefgelaufen ist. Du kannst einen Screenshot anhängen.",
+    "ideaIntro": "Hast du eine Idee für die Community? Teil sie mit dem Team.",
+    "sentWith": "Wird mitgesendet",
+    "sentPage": "Seite",
+    "sentEmail": "E-Mail-Adresse für die Anmeldung",
+    "sentEmailSuperAdmin": "E-Mail-Adresse, für den Super Admin sichtbar",
+    "sentErrors": "Aktuelle Browserfehler",
+    "sentNoErrors": "Keine",
+    "sentShot": "Screenshot"
+  }
+}

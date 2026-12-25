@@ -1,0 +1,57 @@
+{
+  "Kinds": {
+    "Project": "प्रोजेक्ट",
+    "Challenge": "चैलेंज"
+  },
+  "Stages": {
+    "development": "डेवलपमेंट",
+    "preproduction": "प्री-प्रोडक्शन",
+    "production": "प्रोडक्शन",
+    "postproduction": "पोस्ट-प्रोडक्शन",
+    "roughcut": "रफ़ कट",
+    "picturelock": "पिक्चर लॉक",
+    "distribution": "डिस्ट्रीब्यूशन",
+    "released": "रिलीज़ हो चुकी"
+  },
+  "ProjectCard": {
+    "closed": "बंद",
+    "lookingFor": "किसकी तलाश है",
+    "deadline": "डेडलाइन {{date}}",
+    "ledBy": "लीड: <a>{{name}}</a>",
+    "labMembers": "Lab सदस्य",
+    "ownerLabel": "{{title}}"
+  },
+  "ProjectsPage": {
+    "eyebrow": "बनाएँ",
+    "challenges": "चैलेंज",
+    "projects": "प्रोजेक्ट",
+    "createChallenge": "चैलेंज बनाएँ",
+    "createProject": "प्रोजेक्ट बनाएँ",
+    "introChallenges": "ऐसे विषय और डेडलाइन जो नई फ़िल्में शुरू करवाते हैं। स्क्रीनिंग रूम की किसी फ़िल्म से हिस्सा लें।",
+    "introProjects": "पूरे समुदाय में बन रही फ़िल्में। किसी टीम से जुड़ने का अनुरोध करें, या किसी कास्टिंग कॉल का जवाब दें।",
+    "noChallenges": "अभी तक कोई चैलेंज नहीं।",
+    "noProjects": "अभी तक कोई प्रोजेक्ट नहीं।"
+  },
+  "ProjectFormDialog": {
+    "editTitle": "{{title}} एडिट करें",
+    "createTitle": "प्रोजेक्ट या चैलेंज बनाएँ",
+    "editDescription": "इसका विवरण, डेडलाइन या स्थिति बदलें। हर बदलाव ऑडिट लॉग में दर्ज होता है।",
+    "createDescription": "यह “प्रोजेक्ट और चैलेंज” में दिखता है। इसकी तस्वीर बाद में बदली जा सकती है।",
+    "type": "प्रकार",
+    "status": "स्थिति",
+    "open": "खुला: लोगों की तलाश है",
+    "title": "टाइटल",
+    "stage": "स्टेज",
+    "stagePlaceholderChallenge": "शुक्रवार को खुलेगा",
+    "stagePlaceholderProject": "प्री-प्रोडक्शन",
+    "deadline": "डेडलाइन (वैकल्पिक)",
+    "summary": "सारांश",
+    "lookingFor": "किसकी तलाश है (कॉमा लगाकर अलग करें)",
+    "lookingForPlaceholder": "निर्देशक, एक्टर, गैफ़र",
+    "space": "रूम (वैकल्पिक)",
+    "wholeCollective": "पूरा Collective",
+    "save": "बदलाव सेव करें",
+    "createChallenge": "चैलेंज बनाएँ",
+    "createProject": "प्रोजेक्ट बनाएँ"
+  }
+}

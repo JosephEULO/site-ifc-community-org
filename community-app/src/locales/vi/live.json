@@ -1,0 +1,250 @@
+{
+  "LivePage": {
+    "membersOnly": "Trực tiếp dành cho thành viên",
+    "join": "Tham gia Collective",
+    "signIn": "Đăng nhập để xem các buổi phát trực tiếp trong các Phòng của bạn.",
+    "unavailable": "Buổi phát này không có sẵn",
+    "browseSpaces": "Xem các Phòng",
+    "unavailableHelp": "Buổi phát có thể nằm trong một Phòng bạn không xem được, hoặc không tồn tại.",
+    "liveNow": "Đang trực tiếp",
+    "ended": "Đã kết thúc",
+    "demo": "Xem trước: buổi phát mẫu",
+    "aHost": "Một người phát",
+    "end": "Kết thúc buổi phát",
+    "endedNotice": "Buổi phát trực tiếp này đã kết thúc.",
+    "savedWithReplay": "Buổi phát được lưu trong <a>Thư viện tài nguyên</a>, mục Xem lại buổi trực tiếp, kèm bản xem lại, phần chat và các câu hỏi.",
+    "saved": "Buổi phát được lưu trong <a>Thư viện tài nguyên</a>, mục Xem lại buổi trực tiếp, kèm phần chat và các câu hỏi.",
+    "keptHere": "Phần chat và các câu hỏi được giữ tại đây."
+  },
+  "Stage": {
+    "tierTitle": "Trực tiếp thuộc Collective+ Emerging trở lên",
+    "tierHelp": "Nâng cấp gói thành viên để xem các buổi phát trực tiếp, chat và đặt câu hỏi.",
+    "seeMemberships": "Xem các gói thành viên",
+    "noReplay": "Không có bản xem lại: buổi phát này không được ghi lại. Phần chat và các câu hỏi được giữ tại đây.",
+    "replay": "Xem lại",
+    "twitchTitle": "Bản xem lại có trên Twitch",
+    "twitchHelp": "Twitch giữ các buổi phát trước đây trên kênh của người phát. Phần chat và các câu hỏi của buổi này được giữ tại đây.",
+    "watchOnTwitch": "Xem trên Twitch",
+    "newTab": "(mở trong tab mới)",
+    "onSite": "Buổi phát này ở trên {{site}}",
+    "dontShare": "Chỉ những người xem được Phòng này mới nhận link. Vui lòng không chia sẻ ra ngoài Collective.",
+    "joinLive": "Tham gia trực tiếp",
+    "joinLiveSr": "trên {{site}} (mở trong tab mới)",
+    "meetingEnded": "Cuộc họp đã kết thúc.",
+    "anotherSite": "một trang khác",
+    "zoomReason": "Hiện tại các cuộc họp Zoom mở trong Zoom. Trình phát cuộc họp nhúng trong trang của Zoom cần một phiên bản cũ hơn của bộ công cụ dùng để xây dựng trang này.",
+    "otherReason": "Buổi phát mở trên {{site}}, trong tab mới. Trang này chỉ phát bên trong những link mà nó nhận biết: một trang nhúng từ nơi không rõ nguồn gốc có thể giả mạo Collective hoặc hỏi thông tin của bạn.",
+    "noFrameReason": "{{site}} không cho phép hiển thị cuộc họp bên trong trang khác, nên cuộc họp mở trong tab mới."
+  },
+  "LinkVideo": {
+    "cantPlay": "Không thể phát luồng này tại đây.",
+    "label": "Trực tiếp: {{title}}"
+  },
+  "ZoomMeetingInPage": {
+    "cantShow": "Không thể hiển thị cuộc họp này tại đây.",
+    "watchHere": "Xem tại đây"
+  },
+  "Conversation": {
+    "label": "Chat và câu hỏi",
+    "tabs": {
+      "Chat": "Chat",
+      "Questions": "Câu hỏi"
+    },
+    "chatMessages": "Tin nhắn chat",
+    "noMessages": "Chưa có tin nhắn nào. Hãy gửi lời chào.",
+    "noQuestions": "Chưa có câu hỏi nào.",
+    "ended": "Buổi phát trực tiếp này đã kết thúc. Phần chat và các câu hỏi được giữ nguyên."
+  },
+  "MessageItem": {
+    "deleted": "Thành viên đã xóa",
+    "answered": "Đã trả lời",
+    "hidden": "Đã ẩn",
+    "markUnanswered": "Đánh dấu là chưa trả lời",
+    "markAnswered": "Đánh dấu là đã trả lời",
+    "restore": "Khôi phục",
+    "hide": "Ẩn",
+    "from": "tin nhắn của {{name}}",
+    "aMember": "một thành viên",
+    "aMemberCap": "Một thành viên"
+  },
+  "Composer": {
+    "chatLabel": "Nhắn vào khung chat",
+    "questionLabel": "Đặt câu hỏi",
+    "chatPlaceholder": "Hãy nói gì đó…",
+    "questionPlaceholder": "Câu hỏi của bạn cho người phát…",
+    "ask": "Hỏi"
+  },
+  "EndDialog": {
+    "title": "Kết thúc buổi phát này?",
+    "description": "Phần chat sẽ đóng. Link xem lại được đưa vào thư viện của Phòng này, nơi thành viên có thể tìm lại sau.",
+    "doneReplay": "Đã kết thúc. Bản xem lại nằm trong thư viện của Phòng.",
+    "doneNoReplay": "Đã kết thúc. Không có link xem lại để lưu.",
+    "cameraFirst": "Hãy dừng camera trước để bản ghi được tải lên. Sau đó bản xem lại sẽ vào thư viện của Phòng này.",
+    "replayLink": "Link xem lại (không bắt buộc)",
+    "keepsRecording": "Để trống để lưu chính link này: nền tảng đó giữ bản ghi tại đó.",
+    "pasteRecording": "Dán link nơi lưu bản ghi, nếu có.",
+    "keepGoing": "Tiếp tục phát"
+  },
+  "LiveNowBar": {
+    "label": "Đang trực tiếp",
+    "watch": "Xem"
+  },
+  "MoreLive": {
+    "more_other": "+{{count}} buổi trực tiếp khác",
+    "label": "Các buổi đang trực tiếp khác"
+  },
+  "sessionWhen": {
+    "since": "Trực tiếp từ {{time}}",
+    "ended": "Kết thúc {{time}}"
+  },
+  "CameraStage": {
+    "replayAlt": "Xem lại buổi trực tiếp",
+    "notLoaded": "Trình phát này không được tải trong bản xem trước.",
+    "notReady": "Trình phát chưa sẵn sàng.",
+    "cantPlayPass": "Thẻ truy cập này không phát được luồng.",
+    "cantBroadcastPass": "Thẻ truy cập này không thể phát sóng.",
+    "cantPlayNow": "Hiện không thể phát luồng này.",
+    "stream": "Luồng camera",
+    "connecting": "Đang kết nối…",
+    "host": "Người phát",
+    "allowCamera": "Hãy cho phép dùng camera và micro để phát trực tiếp.",
+    "cameraFailed": "Không bật được camera.",
+    "stopped": "Buổi phát sóng đã dừng. Hãy kết thúc buổi phát để đóng phần chat.",
+    "stoppedUploaded": "Buổi phát sóng đã dừng và bản xem lại đã được tải lên. Hãy kết thúc buổi phát để lưu vào thư viện của Phòng.",
+    "stoppedNoUpload": "Buổi phát sóng đã dừng, nhưng bản xem lại chưa tải lên được.",
+    "stoppedError": "Buổi phát sóng đã dừng. {{error}}",
+    "yourCamera": "Camera của bạn",
+    "ready": "Sẵn sàng khi bạn sẵn sàng. Camera và micro của bạn sẽ phát trực tiếp đến những người xem được Phòng này.",
+    "starting": "Đang bắt đầu…",
+    "start": "Bật camera",
+    "saving": "Đang lưu bản xem lại…",
+    "stop": "Dừng camera",
+    "recorded": "Camera của bạn được ghi lại để xem lại.",
+    "replayLabel": "Xem lại: {{title}}",
+    "noReplay": "Buổi phát này đã kết thúc. Không có bản xem lại."
+  },
+  "RealtimeStage": {
+    "title": {
+      "stream": "Luồng camera",
+      "full": "Buổi trực tiếp đã đầy"
+    },
+    "state": {
+      "connecting": "Đang kết nối…",
+      "waiting": "Camera của người phát chưa bật. Hình ảnh sẽ tự bắt đầu.",
+      "full": "Hiện đã hết chỗ. Bạn sẽ tự động được vào khi có chỗ trống, và vẫn có thể chat.",
+      "capped": "Video Trực tiếp của tháng này đã dùng hết, nên hiện không ai mới có thể xem. Bạn vẫn có thể chat.",
+      "ended": "Hiện bạn không thể xem buổi phát này.",
+      "failed": "Hiện không thể phát luồng này. Đang thử lại…"
+    },
+    "unmute": "Chạm để bật tiếng",
+    "reconnecting": "Đang kết nối lại…",
+    "notRecorded": "Buổi trực tiếp này không được ghi lại, nên sẽ không có bản xem lại.",
+    "watching_other": "{{n}} người đang xem. Đủ chỗ cho {{limit}} người.",
+    "hostReconnecting": "Kết nối của bạn bị ngắt. Đang kết nối lại…",
+    "nearLimit": "Video Trực tiếp của tháng này sắp hết: đã dùng {{used}} trên {{cap}} GB.",
+    "atCap": "Video Trực tiếp của tháng này đã dùng hết. Những người đang xem có thể ở lại, nhưng không ai mới có thể vào."
+  },
+  "GoLiveDialog": {
+    "cantHostOther": "Bạn không thể phát từ link khác ở đây.",
+    "cantHostCamera": "Bạn không thể phát trực tiếp từ camera ở đây.",
+    "offOther": "Chưa kết nối: các link khác đang tắt.",
+    "offCamera": "Tính năng phát trực tiếp từ camera chưa được thiết lập. Hãy chọn “Link luồng phát hoặc cuộc họp”.",
+    "anyLink": "Bất kỳ link https nào của luồng phát hoặc cuộc họp.",
+    "minutesUsed": "Số phút camera của tháng này đã dùng hết.",
+    "videoUsed": "Video Trực tiếp của tháng này đã dùng hết.",
+    "minutesLeft_other": "Tháng này còn {{minutes}} phút camera.",
+    "joinButton": "{{site}}: thành viên thấy nút “Tham gia trực tiếp”.",
+    "playsHere": "{{site}}: phát tại đây, ngay trong cộng đồng.",
+    "fullLink": "Hãy dùng link https đầy đủ, như https://example.com/live.",
+    "hls": "Luồng phát trực tiếp (HLS): phát tại đây, ngay trong cộng đồng.",
+    "videoFile": "Tệp video: phát tại đây, ngay trong cộng đồng.",
+    "unknownSite": "Thành viên thấy nút “Tham gia trực tiếp”, mở link trong tab mới. Những trang mà cộng đồng không nhận biết sẽ không hiển thị bên trong trang, để chúng không thể giả mạo Collective.",
+    "paste": "Dán link từ YouTube, Facebook, Twitch, Vimeo hoặc StreamYard (có trình phát), hoặc Zoom, Riverside hay Google Meet (nút “Tham gia trực tiếp”).",
+    "title": "Phát trực tiếp trong {{space}}",
+    "description": "Thành viên của Phòng này được báo rằng bạn đang phát trực tiếp, tùy theo cài đặt thông báo của họ. Chỉ những người xem được Phòng này mới có thể xem hoặc tham gia.",
+    "how": "Bạn phát trực tiếp bằng cách nào",
+    "kindLink": "Link luồng phát hoặc cuộc họp",
+    "kindOther": "Link khác",
+    "kindCamera": "Từ camera của tôi",
+    "link": "Link",
+    "sessionTitle": "Tên phim",
+    "about": "Nội dung về điều gì (không bắt buộc)",
+    "goLive": "Phát trực tiếp"
+  },
+  "SpaceLive": {
+    "heading": "Trực tiếp",
+    "nobody": "Hiện không có ai phát trực tiếp ở đây.",
+    "replay": "Xem lại · {{when}}",
+    "replayTag": "Xem lại",
+    "listLabel": "Trực tiếp và xem lại trong {{space}}"
+  },
+  "UnsubscribePage": {
+    "working": "Đang hủy đăng ký",
+    "done": "Bạn đã hủy đăng ký",
+    "back": "Quay lại Collective",
+    "doneHelp": "Bạn sẽ không nhận thêm email nào từ hướng dẫn viên cộng đồng. Mọi thứ khác vẫn giữ nguyên.",
+    "failed": "Link đó không dùng được",
+    "failedHelp": "Link có thể không đầy đủ. Hãy thử lại link trong email."
+  },
+  "SpaceMeetings": {
+    "onNow": "Đang diễn ra",
+    "heading": "Cuộc họp",
+    "start": "Bắt đầu cuộc họp",
+    "empty": "Chưa có cuộc họp nào. Hãy bắt đầu ngay hoặc lên lịch cho lúc khác: thành viên tham gia bằng video, ngay trên trang này.",
+    "inMeeting": "{{n}} trên {{cap}} người trong cuộc họp",
+    "hostedBy": "Người tổ chức: {{name}}"
+  },
+  "ScheduleMeetingDialog": {
+    "title": "Bắt đầu cuộc họp trong {{space}}",
+    "description_other": "Những thành viên xem được Phòng này tham gia bằng video, ngay trên trang này. Tối đa {{count}} người cùng lúc.",
+    "when": "Khi nào",
+    "now": "Bây giờ",
+    "later": "Lúc khác",
+    "dateTime": "Ngày và giờ",
+    "schedule": "Lên lịch cuộc họp"
+  },
+  "Scheduled": {
+    "starts": "Bắt đầu {{when}}",
+    "hostHelp": "Hãy bắt đầu khi bạn sẵn sàng. Khi đó những thành viên xem được Phòng này có thể tham gia bằng video.",
+    "memberHelp": "Hãy quay lại khi cuộc họp bắt đầu. Bạn sẽ tham gia bằng video, ngay trên trang này.",
+    "start": "Bắt đầu cuộc họp"
+  },
+  "MeetingPage": {
+    "membersOnly": "Cuộc họp dành cho thành viên",
+    "signIn": "Đăng nhập để tham gia các cuộc họp trong các Phòng của bạn.",
+    "unavailable": "Cuộc họp này không có sẵn",
+    "onNow": "Cuộc họp đang diễn ra",
+    "meeting": "Cuộc họp",
+    "private": "Cuộc gọi riêng",
+    "demo": "Xem trước: không có ai lên video",
+    "ended": "Cuộc họp này đã kết thúc.",
+    "tierTitle": "Cuộc họp thuộc Collective+ Emerging trở lên",
+    "tierHelp": "Nâng cấp gói thành viên để tham gia cuộc họp bằng video."
+  },
+  "Room": {
+    "endedForAll": "Bạn đã kết thúc cuộc họp cho tất cả mọi người.",
+    "notLoaded": "Trình phát video không được tải ở đây.",
+    "cantJoin": "Hiện không thể tham gia cuộc họp.",
+    "allowCamera": "Hãy cho phép dùng camera và micro để mọi người thấy và nghe bạn.",
+    "left": "Bạn đã rời cuộc họp.",
+    "label": "Video cuộc họp",
+    "youreIn": "Bạn đã vào",
+    "joinOnVideo": "Tham gia bằng video",
+    "previewOnly": "Chỉ là bản xem trước: không có camera nào được bật và không có ai lên video.",
+    "joining": "Đang tham gia…",
+    "offUntil": "Camera và micro của bạn vẫn tắt cho đến khi bạn bật lên. Chỉ những người xem được Phòng này mới tham gia được.",
+    "joinAgain": "Tham gia lại",
+    "join": "Tham gia cuộc họp",
+    "cameraOff": "Tắt camera",
+    "cameraOn": "Bật camera",
+    "leave": "Rời đi",
+    "endForAll": "Kết thúc cho tất cả mọi người",
+    "people_other": "{{count}} người trong cuộc họp",
+    "end": "Kết thúc cuộc họp",
+    "you": "Bạn",
+    "aloneIn": "Bạn đã vào. Chưa có ai khác lên video.",
+    "mute": "Tắt tiếng",
+    "unmute": "Bật tiếng",
+    "inCall_other": "{{count}} người trong cuộc gọi"
+  }
+}

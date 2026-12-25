@@ -1,0 +1,114 @@
+{
+  "Parts": {
+    "members_one": "{{n}} membro",
+    "members_many": "{{n}} membri",
+    "members_other": "{{n}} membri",
+    "private": "Privata",
+    "failed": "Non ha funzionato.",
+    "unfeature": "Togli dall’evidenza",
+    "feature": "Metti in evidenza",
+    "seeChallenges": "Vedi le Sfide",
+    "topicsOf": "Temi di {{name}}",
+    "featured": "Stanze in evidenza",
+    "earlier": "Stanze in evidenza precedenti",
+    "more": "Altre Stanze in evidenza",
+    "joinToCreate": "Unisciti per creare una Stanza",
+    "create": "Crea una Stanza",
+    "request": "Richiedi una Stanza"
+  },
+  "Request": {
+    "description": "Spiega al team a cosa serve la Stanza. Se viene approvata, la Stanza viene creata e sarai tu a moderarla.",
+    "name": "Nome",
+    "tagline": "Motto",
+    "taglinePlaceholder": "Una riga su a cosa serve",
+    "purpose": "A cosa serve",
+    "who": "Chi può entrare",
+    "topics": "Temi (al massimo {{limit}}, separati da virgole)",
+    "topicsPlaceholder": "Horror, effetti pratici",
+    "why": "Perché serve al Collective (facoltativo)",
+    "cancel": "Annulla",
+    "send": "Invia richiesta"
+  },
+  "Mine": {
+    "leaveConfirm": "Uscire da {{name}}?",
+    "title": "Le mie Stanze",
+    "viewAll": "Vedi tutto",
+    "empty": "Entra in una Stanza per vederla qui.",
+    "newPosts": "Nuovi post",
+    "more": "Altre opzioni per {{name}}",
+    "open": "Apri",
+    "leave": "Esci"
+  },
+  "Events": {
+    "title": "Prossimi eventi nelle Stanze"
+  },
+  "About": {
+    "title": "Informazioni sulle Stanze",
+    "body": "Le Stanze sono community tematiche dentro il Collective. Entra in quelle che ci sono già o chiedine una tua, per collegarti con creativi affini, condividere il tuo lavoro, ricevere feedback e collaborare a progetti."
+  },
+  "Invites": {
+    "none": "Nessun invito in attesa. Quando i moderatori di una Stanza ti invitano, lo trovi qui.",
+    "title": "I miei inviti",
+    "by": "Invito da {{name}}",
+    "youWere": "Hai ricevuto un invito",
+    "accept": "Accetta",
+    "decline": "Rifiuta"
+  },
+  "Requests": {
+    "status": {
+      "pending": "In attesa del team",
+      "approved": "Approvata",
+      "declined": "Non approvata"
+    },
+    "none": "Non hai ancora richiesto nessuna Stanza.",
+    "title": "Le mie richieste",
+    "teamSaid": "Il team ha detto: “{{note}}”",
+    "open": "Apri la tua Stanza"
+  },
+  "Page": {
+    "tabs": {
+      "all": "Tutte le Stanze",
+      "mine": "Le mie Stanze",
+      "explore": "Esplora",
+      "invites": "I miei inviti",
+      "requests": "Le mie richieste"
+    },
+    "types": {
+      "all": "Tutti i tipi",
+      "public": "Aperta",
+      "members": "Solo i membri",
+      "private": "Privata",
+      "green_rooms": "Green Room"
+    },
+    "photoLabel": "della testata della pagina Stanze",
+    "title": "Stanze",
+    "intro": "Community legate a un interesse, per collegarsi, collaborare, imparare e creare insieme.",
+    "views": "Viste delle Stanze",
+    "waiting": " in attesa",
+    "search": "Cerca Stanze",
+    "searchPlaceholder": "Cerca Stanze…",
+    "type": "Tipo",
+    "topic": "Tema",
+    "allTopics": "Tutti i temi",
+    "layout": "Disposizione",
+    "grid": "Griglia",
+    "list": "Elenco",
+    "mine": "Le mie Stanze",
+    "explore": "Stanze da esplorare",
+    "all": "Tutte le Stanze",
+    "sortBy": "Ordina per",
+    "active": "Più attive",
+    "members": "Più membri",
+    "newest": "Più recenti",
+    "name": "Nome dalla A alla Z",
+    "noneMine": "Non fai ancora parte di nessuna Stanza",
+    "noMatch": "Ancora nessuna Stanza corrispondente",
+    "noneMineBody": "Esplora le Stanze ed entra in quelle adatte al tuo lavoro.",
+    "noMatchBody": "Prova un’altra ricerca, un altro tipo o un altro tema.",
+    "showing_one": "{{shown}} di {{count}} Stanza",
+    "showing_many": "{{shown}} di {{count}} Stanze",
+    "showing_other": "{{shown}} di {{count}} Stanze",
+    "loadMore": "Carica altro",
+    "aside": "Le tue Stanze"
+  }
+}

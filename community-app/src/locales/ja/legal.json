@@ -1,0 +1,31 @@
+{
+  "names": {
+    "terms": "利用規約",
+    "privacy": "プライバシーポリシー",
+    "deletion": "アカウントの無効化と削除"
+  },
+  "Footer": {
+    "label": "ポリシー"
+  },
+  "LegalPage": {
+    "eyebrow": "Indie Film Collective のポリシー",
+    "draftNote": "まだ公開されていません。管理 › モジュール で「法的ポリシー」をオンにするまで、このページは自分だけに表示されます。",
+    "draftTextNote": "法務確認用の作業中の草案です。この文面は最終版ではなく、公開前に弁護士の確認を受ける必要があります。",
+    "notYetTitle": "このページはまだ利用できません",
+    "notYetBody": "Collective のポリシーは、まもなくここに掲載されます。",
+    "backHome": "ホームに戻る",
+    "deleteAside": "アカウントを削除",
+    "deleteCta": "設定でアカウントを削除",
+    "deleteSignedOut": "アカウントを削除するには、ログインして、設定の「自分のデータ」を開いてください。",
+    "signIn": "ログイン",
+    "otherPolicies": "その他のポリシー"
+  },
+  "Consent": {
+    "label": "<terms>利用規約</terms>に同意し、<privacy>プライバシーポリシー</privacy>を読みました。",
+    "newTab": "（ポリシーは新しいタブで開きます）",
+    "required": "次へ進むには、チェックを入れて利用規約に同意してください。"
+  },
+  "Settings": {
+    "policyHint": "アカウントを削除すると消えるものと残るもの"
+  }
+}

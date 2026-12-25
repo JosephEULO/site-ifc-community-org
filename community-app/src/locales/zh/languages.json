@@ -1,0 +1,41 @@
+{
+  "Picker": {
+    "label": "语言",
+    "notSaved": "这里已显示你选的语言，但没能保存到你的账号。请重试。"
+  },
+  "Settings": {
+    "title": "语言",
+    "intro": "网站菜单、按钮、邮件和通知所使用的语言。成员自己的帖子保持原文。",
+    "autoTitle": "自动翻译帖子",
+    "autoHelp": "用其他语言写的帖子、评论、私信和个人简介会翻译成你的语言，每条下方都有“查看原文”。关闭后，会改为显示“翻译”按钮。"
+  },
+  "Onboarding": {
+    "title": "选择你的语言",
+    "intro": "选择你想使用的语言。你可以随时在“设置”中或任意页面底部更改。",
+    "useThis": "使用这种语言",
+    "notNow": "暂时不用",
+    "close": "关闭语言卡片"
+  },
+  "Bar": {
+    "translating": "正在翻译…",
+    "translatedFrom": "译自{{language}}",
+    "original": "原文为{{language}}",
+    "seeOriginal": "查看原文",
+    "seeTranslation": "查看译文",
+    "translate": "翻译"
+  },
+  "Admin": {
+    "languagesTitle": "成员可选的语言",
+    "englishAlways": "始终提供英语",
+    "offer": "提供{{language}}",
+    "englishNote": "英语始终开启。如果你关闭了某种语言，选用它的成员会看到英语，直到他们改选其他语言。",
+    "autoTitle": "翻译成员写的内容",
+    "autoHelp": "帖子、评论、私信、个人简介，以及活动和项目介绍，会翻译成每位读者的语言，每种语言只翻译一次并保存下来。使用 Cloudflare Workers AI，每天约 300,000 个 token 以内免费（大约 1,500 篇帖子）；超出后会显示原文和“翻译”按钮，直到 UTC 午夜。",
+    "usage": "今天：已使用 {{used}} / {{cap}} 个 token，完成 {{translations}} 条翻译。累计保存 {{saved}} 条翻译。",
+    "usagePreview": "在正式网站上，这里会显示今天免费额度的使用情况。",
+    "memberCap": "每位成员的阅读每天最多使用 {{cap}} 个 token，以免有人用完全部额度。"
+  },
+  "Footer": {
+    "label": "语言"
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "failed": "Non ha funzionato. Riprova.",
+  "ConnectButton": {
+    "connected": "Connesso",
+    "pendingTitle": "In attesa di risposta. Premi per ritirare la tua richiesta.",
+    "pendingLabel": "In attesa: ritira la tua richiesta a {{name}}",
+    "pending": "In attesa",
+    "acceptLabel": "Accetta la richiesta di collegamento di {{name}}",
+    "accept": "Accetta",
+    "connectLabel": "Collegati con {{name}}",
+    "sending": "Invio in corso…",
+    "connect": "Collegati"
+  },
+  "MessageConnection": {
+    "title": "Siete collegati",
+    "label": "Siete collegati. Scrivi a {{name}}",
+    "message": "Messaggio"
+  },
+  "Views": {
+    "connections": "I miei collegamenti",
+    "received": "Richieste ricevute",
+    "sent": "Inviate"
+  },
+  "Empty": {
+    "connections": {
+      "title": "Ancora nessun collegamento",
+      "body": "Premi Collegati sulla scheda o sul profilo di un membro. Quando accetta, lo trovi qui."
+    },
+    "received": {
+      "title": "Nessuna richiesta in attesa",
+      "body": "Quando qualcuno chiede di collegarsi con te, puoi accettare o rifiutare qui."
+    },
+    "sent": {
+      "title": "Nessuna richiesta inviata",
+      "body": "Le richieste che invii restano qui finché l’altra persona non risponde."
+    }
+  },
+  "ConnectionsPage": {
+    "signIn": "Accedi per vedere i tuoi collegamenti",
+    "signInButton": "Accedi",
+    "signInBody": "Collegati con i filmmaker, gli attori e la troupe che incontri qui.",
+    "eyebrow": "La tua rete",
+    "title": "Collegamenti",
+    "sample": "Collegamenti di esempio",
+    "intro": "Le persone con cui hai un collegamento nel Collective. <a>Trova membri</a> per collegarti con altri.",
+    "browse": "Sfoglia i membri"
+  },
+  "Row": {
+    "connected": "Vi siete collegati {{ago}}",
+    "asked": "Richiesta ricevuta {{ago}}",
+    "sent": "Inviata {{ago}}",
+    "acceptLabel": "Accetta la richiesta di {{name}}",
+    "declineLabel": "Rifiuta la richiesta di {{name}}",
+    "decline": "Rifiuta",
+    "withdrawLabel": "Ritira la tua richiesta a {{name}}",
+    "withdraw": "Ritira",
+    "removeLabel": "Rimuovi {{name}} dai tuoi collegamenti"
+  }
+}

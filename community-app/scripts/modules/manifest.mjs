@@ -10,7 +10,12 @@ import { fileURLToPath } from 'node:url';
 export const APP = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const MODULES_DIR = join(APP, 'modules');
 export const DATA = join(APP, 'cloudflare', 'data');
-export const LANGS = ['en', 'es', 'fr', 'pt'];
+export const LOCALES = join(APP, 'src', 'locales');
+/** The site's languages: a folder in src/locales with a _meta.json (review/ holds notes, not a language), English first. */
+export const siteLanguages = (dir = LOCALES) => readdirSync(dir).filter((d) => existsSync(join(dir, d, '_meta.json'))).sort((a, b) => (a === 'en' ? -1 : b === 'en' ? 1 : a.localeCompare(b)));
+export const LANGS = siteLanguages();
+/** The languages whose words are never allowed to wait: a module comes with all four. The others may (src/locales/pending.json). */
+export const COMPLETE_LANGS = ['en', 'es', 'fr', 'pt'];
 
 /**
  * Member levels a manifest may name, and the stored level id each one is (the stored ids never change: Emerging is

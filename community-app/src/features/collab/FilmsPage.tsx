@@ -10,7 +10,7 @@ import { FilmAdvisory, FilmCardPoster, FilmCredits, FilmDetailsFields, filmDetai
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { canModerate, isSuperAdmin } from '@/core/permissions';
-import { Button, ButtonLink, Card, EmptyState, MockBadge, PageHeader, Pill, Skeleton } from '@/design-system';
+import { Button, ButtonLink, Card, EmptyState, MockBadge, PageHeader, Pill, Skeleton, TextArrow } from '@/design-system';
 import { AdminDialog, Errors, inputClass, labelClass } from '../admin/AdminDialog';
 import { useAdminMutation } from '../admin/useAdminMutation';
 import { FilmPlayer, filmStill, MemberChip, Poster, shortDate } from './shared';
@@ -40,7 +40,7 @@ export function FilmCard({ film: f, linked = false }: { film: Film; linked?: boo
       <div className="p-4">
         <div className="flex flex-wrap gap-1.5">{f.insight && <Pill tone="tungsten">{t('FilmCard.insight')}</Pill>}{f.status !== 'listed' && <Pill>{t(`FilmStatus.${f.status}`)}</Pill>}{f.awards.map((a) => <Pill key={a.id} tone="tungsten">{a.title}</Pill>)}</div>
         <p className="mt-1 font-medium">{f.title}</p>
-        <p className="mt-1 line-clamp-2 text-sm text-muted">{f.logline}</p>
+        <p dir="auto" className="mt-1 line-clamp-2 text-sm text-muted">{f.logline}</p>
         {f.details && <FilmFacts film={{ ...f, runtimeMinutes: null }} compact className="mt-2" />}
         <p className="mt-2 text-xs text-muted">{f.owner.displayName}{f.runtimeMinutes ? ` · ${t('FilmCard.minutes', { n: f.runtimeMinutes })}` : ''}{f.kind === 'screening' ? ` · ${t('FilmCard.votes', { count: f.votes })}` : ''}</p>
       </div>
@@ -250,7 +250,7 @@ export function FilmPage({ kind }: { kind: FilmKind }) {
         <div className="min-w-0 flex-1">
           <h1 className="font-display text-4xl">{film.title}</h1>
           {d && <FilmFacts film={film} className="mt-3" />}
-          <p className="mt-3 text-lg">{film.logline}</p>
+          <p dir="auto" className="mt-3 text-lg">{film.logline}</p>
           {film.synopsis && <p className="mt-3 max-w-prose whitespace-pre-line text-sm leading-relaxed text-muted">{film.synopsis}</p>}
           <FilmLaurels details={d} className="mt-5" />
         </div>
@@ -276,7 +276,7 @@ export function FilmPage({ kind }: { kind: FilmKind }) {
   );
   return (
     <div>
-      <Link to={copy.path} className="text-sm text-muted hover:text-tungsten">← {t(`Films.${kind}.title`)}</Link>
+      <Link to={copy.path} className="text-sm text-muted hover:text-tungsten"><TextArrow to="back" /> {t(`Films.${kind}.title`)}</Link>
       <Card className="mt-3 overflow-hidden">
         {film.insight ? (
           <div className="pb-6"><InsightPanel film={film}><div className="mt-4">{header}</div></InsightPanel></div>

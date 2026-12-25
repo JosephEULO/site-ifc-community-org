@@ -17,7 +17,7 @@ import { Link } from 'react-router';
 import { backgroundVideoSrc, DEFAULT_SLIDE_SHADE, heroVideoLink, isSafeHeroLink, normalizeHero } from '@/core/hero';
 import type { HeroSettings, HeroSlide, HeroSlider, MockStill } from '@/core/types';
 import { useT } from '@/core/i18n';
-import { Icon, ShadeOverlay, StillLayer, UploadedPicture } from '@/design-system';
+import { Icon, ShadeOverlay, StillLayer, UploadedPicture, useDir, arrowStep } from '@/design-system';
 import { usePrefersReducedMotion } from './useReducedMotion';
 import { useSliderRevolution } from './sliderRevolution';
 
@@ -58,6 +58,7 @@ export function HeroBanner({ banner, shade, hero: stored, className, decorative 
   const slider = useSlider(srShowing ? 0 : slides.length, settings);
   const root = useRef<HTMLDivElement>(null);
   const slidesId = useId();
+  const rtl = useDir() === 'rtl';
 
   const note = sr.state.status === 'failed' && showAdminNotes ? (
     <p role="status" className="absolute bottom-3 end-3 z-20 max-w-[16rem] break-words bg-black/70 px-2 py-1 text-[11px] leading-snug text-white">
@@ -98,7 +99,7 @@ export function HeroBanner({ banner, shade, hero: stored, className, decorative 
   // A video plays only while the slider is "running": paused means nothing moves on screen.
   const videosMayPlay = !reduced && !userPaused && !PREVIEW;
   const watchLink = activeVideo && !videosMayPlay ? (
-    <a href={activeVideo.href} target="_blank" rel="noopener noreferrer nofollow" className={clsx('label-caps px-2 py-1 text-[10px] hover:text-tungsten', count === 1 && 'absolute left-3 top-3 z-20 bg-black/55 text-white')}>
+    <a href={activeVideo.href} target="_blank" rel="noopener noreferrer nofollow" className={clsx('label-caps px-2 py-1 text-[10px] hover:text-tungsten', count === 1 && 'absolute start-3 top-3 z-20 bg-black/55 text-white')}>
       {t('HeroBanner.watchOn', { site: activeVideo.site })}<span className="sr-only"> {t('HeroBanner.newTab')}</span>
     </a>
   ) : null;
@@ -117,8 +118,10 @@ export function HeroBanner({ banner, shade, hero: stored, className, decorative 
       onBlur={(e) => { if (!root.current?.contains(e.relatedTarget as Node | null)) slider.setFocused(false); }}
       onKeyDown={(e) => {
         if ((e.target as HTMLElement).closest('[data-hero-controls]') === null) return;
-        if (e.key === 'ArrowRight') { e.preventDefault(); slider.next(); }
-        if (e.key === 'ArrowLeft') { e.preventDefault(); slider.prev(); }
+        const step = arrowStep(e.key);
+        if (!step) return;
+        e.preventDefault();
+        if (step > 0) slider.next(); else slider.prev();
       }}
     >
       {/* z-0 keeps the slides under the page's own title and buttons. */}
@@ -138,7 +141,7 @@ export function HeroBanner({ banner, shade, hero: stored, className, decorative 
               className="absolute inset-0"
               style={{
                 opacity: settings.transition === 'fade' ? (isActive ? 1 : 0) : Math.abs(off) <= 1 ? 1 : 0,
-                transform: settings.transition === 'slide' ? `translateX(${off * 100}%)` : undefined,
+                transform: settings.transition === 'slide' ? `translateX(${(rtl ? -off : off) * 100}%)` : undefined,
                 transition: `opacity ${slider.duration}ms ease, transform ${slider.duration}ms cubic-bezier(0.22, 1, 0.36, 1)`,
                 zIndex: isActive ? 1 : 0,
               }}
@@ -158,8 +161,8 @@ export function HeroBanner({ banner, shade, hero: stored, className, decorative 
       ) : null}
 
       {count > 1 ? (
-        <div data-hero-controls className="absolute left-3 top-3 z-20 flex items-center gap-1 bg-black/55 p-1 text-white backdrop-blur-sm">
-          <ControlButton label={t('HeroBanner.previous')} onClick={slider.prev} controls={slidesId}><Icon name="chevron" className="size-4 rotate-90" /></ControlButton>
+        <div data-hero-controls className="absolute start-3 top-3 z-20 flex items-center gap-1 bg-black/55 p-1 text-white backdrop-blur-sm">
+          <ControlButton label={t('HeroBanner.previous')} onClick={slider.prev} controls={slidesId}><Icon name="chevron" className="size-4 rotate-90 rtl:-rotate-90" /></ControlButton>
           <div className="flex items-center gap-0.5 px-1">
             {slides.map((s, i) => (
               <button
@@ -175,7 +178,7 @@ export function HeroBanner({ banner, shade, hero: stored, className, decorative 
               </button>
             ))}
           </div>
-          <ControlButton label={t('HeroBanner.next')} onClick={slider.next} controls={slidesId}><Icon name="chevron" className="size-4 -rotate-90" /></ControlButton>
+          <ControlButton label={t('HeroBanner.next')} onClick={slider.next} controls={slidesId}><Icon name="chevron" className="size-4 -rotate-90 rtl:rotate-90" /></ControlButton>
           {canPlay && (
             <ControlButton label={userPaused ? t('HeroBanner.play') : t('HeroBanner.pause')} onClick={() => slider.setUserPaused((p) => !p)} pressed={userPaused}>
               {userPaused ? <Icon name="play" className="size-3.5" /> : <PauseGlyph />}
@@ -279,7 +282,7 @@ function SlideMedia({ slide, banner, active, playVideo, kenBurns, seconds }: { s
 function SlideWords({ slide, compact }: { slide: HeroSlide; compact?: boolean }) {
   if (!slide.headline && !slide.text && !slide.button) return null;
   return (
-    <div className={clsx('absolute left-3 z-20 flex max-w-[min(28rem,70%)] flex-col items-start gap-1.5 bg-black/55 text-white backdrop-blur-sm', compact ? 'top-14 p-2' : 'top-14 p-3 sm:p-4')}>
+    <div className={clsx('absolute start-3 z-20 flex max-w-[min(28rem,70%)] flex-col items-start gap-1.5 bg-black/55 text-white backdrop-blur-sm', compact ? 'top-14 p-2' : 'top-14 p-3 sm:p-4')}>
       {slide.headline && <p className={clsx('font-display leading-tight', compact ? 'line-clamp-1 text-base' : 'text-xl sm:text-2xl')}>{slide.headline}</p>}
       {slide.text && !compact && <p className="line-clamp-3 text-sm text-white/85">{slide.text}</p>}
       {slide.button && <SlideButton button={slide.button} compact={compact} />}

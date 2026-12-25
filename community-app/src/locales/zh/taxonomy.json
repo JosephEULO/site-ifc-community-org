@@ -1,0 +1,353 @@
+{
+  "roles": {
+    "actor": "演员",
+    "voice-actor": "配音演员",
+    "stunt-performer": "特技演员",
+    "dancer": "舞者",
+    "movement-artist": "形体艺术家",
+    "host": "主持人",
+    "background": "群众演员",
+    "screenwriter": "编剧",
+    "writer": "作家",
+    "composer": "作曲",
+    "musician": "音乐人",
+    "photographer": "摄影师（静态）",
+    "illustrator": "插画师或分镜师",
+    "animator": "动画师",
+    "production-designer": "美术指导",
+    "art-director": "美术总监",
+    "set-decorator": "陈设师",
+    "props": "道具",
+    "costume-designer": "服装设计",
+    "wardrobe": "服装管理",
+    "makeup-artist": "化妆与发型",
+    "sfx-makeup": "特效化妆",
+    "director": "导演",
+    "assistant-director": "副导演",
+    "casting-director": "选角导演",
+    "script-supervisor": "场记",
+    "producer": "制片人",
+    "executive-producer": "执行制片人",
+    "line-producer": "制片主任",
+    "location-manager": "外景经理",
+    "production-manager": "制片经理",
+    "production-coordinator": "制片协调",
+    "production-assistant": "制片助理",
+    "showrunner": "创作者 / 总制作人",
+    "development": "开发版",
+    "story-editor": "剧本编辑",
+    "cinematographer": "摄影师",
+    "dop": "摄影指导 (DoP)",
+    "camera-operator": "摄像师",
+    "first-ac": "第一摄影助理",
+    "second-ac": "第二摄影助理",
+    "dit": "数字影像技术员 (DIT)",
+    "drone-operator": "无人机操作员",
+    "steadicam-operator": "斯坦尼康操作员",
+    "bts-photographer": "剧照/花絮摄影师",
+    "gaffer": "灯光师",
+    "best-boy": "灯光助理 (Best Boy)",
+    "key-grip": "机械组长",
+    "grip": "机械员",
+    "production-sound-mixer": "现场录音师",
+    "boom-operator": "话筒员",
+    "sound": "声音设计师",
+    "re-recording-mixer": "混音师",
+    "editor": "剪辑师",
+    "assistant-editor": "剪辑助理",
+    "colorist": "调色师",
+    "vfx-artist": "视效艺术家",
+    "motion-graphics": "动态图形",
+    "film-fan": "影迷",
+    "festival-goer": "电影节观众",
+    "critic": "影评人",
+    "podcaster": "播客主播",
+    "film-club-host": "电影俱乐部主持人",
+    "sponsor": "赞助方",
+    "brand-partner": "品牌合作方",
+    "investor": "投资人",
+    "donor": "捐赠人或资助人",
+    "venue-owner": "场地或外景地业主",
+    "volunteer": "志愿者",
+    "agent-manager": "经纪人或经理人",
+    "distributor": "发行商",
+    "festival-programmer": "电影节选片人",
+    "publicist": "宣传人员",
+    "sales-agent": "影片销售代理",
+    "student": "学生",
+    "film-teacher": "电影教师或教育工作者",
+    "mentor": "导师",
+    "aspiring-filmmaker": "有志成为电影人"
+  },
+  "showAs": {
+    "actor": {
+      "actress": "女演员"
+    }
+  },
+  "categories": {
+    "actor": {
+      "label": "演员",
+      "description": "银幕、舞台和话筒前的表演者。"
+    },
+    "artist": {
+      "label": "艺术家",
+      "description": "作家、作曲、设计师和视觉艺术家。"
+    },
+    "filmmaker": {
+      "label": "电影人",
+      "description": "导演、制片人和制作团队。"
+    },
+    "film-lover": {
+      "label": "电影爱好者",
+      "description": "影迷、电影节观众、影评人、播客主播和电影俱乐部主持人。"
+    },
+    "sponsor": {
+      "label": "赞助方",
+      "description": "支持独立电影的赞助方、品牌合作方和投资人。"
+    },
+    "supporter": {
+      "label": "支持者",
+      "description": "捐赠人、资助人、场地和外景地业主以及志愿者。"
+    },
+    "industry": {
+      "label": "行业人士",
+      "description": "经纪、经理、选角、发行、电影节、宣传和销售。"
+    },
+    "learning": {
+      "label": "学习",
+      "description": "学生、教师、导师和有志成为电影人的人。"
+    }
+  },
+  "departments": {
+    "directing": "导演",
+    "producing": "制片",
+    "writing": "编剧",
+    "camera": "摄影",
+    "lighting-grip": "灯光与机械",
+    "sound": "声音",
+    "post": "后期",
+    "art": "美术部门",
+    "hair-makeup": "化妆与发型",
+    "wardrobe": "服装"
+  },
+  "sections": {
+    "headshots": {
+      "label": "形象照",
+      "description": "近期形象照，并注明摄影师。",
+      "fields": {
+        "media": "图片",
+        "caption": "摄影师或说明文字"
+      }
+    },
+    "acting-reel": {
+      "label": "表演集锦",
+      "description": "来自 YouTube 或 Vimeo 的作品集锦，并排展示。",
+      "fields": {
+        "video": "视频链接",
+        "title": "标题",
+        "length": "时长"
+      }
+    },
+    "acting-credits": {
+      "label": "表演履历",
+      "description": "作品、角色、导演和年份。",
+      "fields": {
+        "title": "标题",
+        "role": "人物或角色",
+        "year": "年份",
+        "note": "导演、电影节或链接"
+      },
+      "placeholders": {
+        "title": "项目名称"
+      }
+    },
+    "special-skills": {
+      "label": "特殊技能",
+      "description": "口音、语言、武打、乐器。",
+      "fields": {
+        "item": "技能"
+      }
+    },
+    "filmography": {
+      "label": "作品年表",
+      "description": "片名、年份、职务和电影节。",
+      "fields": {
+        "title": "标题",
+        "role": "在影片中的职务",
+        "year": "年份",
+        "note": "导演、电影节或链接"
+      },
+      "placeholders": {
+        "title": "项目名称"
+      }
+    },
+    "production-credits": {
+      "label": "制作履历",
+      "description": "片名、部门、职务和年份。",
+      "fields": {
+        "title": "标题",
+        "role": "职务",
+        "year": "年份",
+        "note": "导演、电影节或链接"
+      },
+      "placeholders": {
+        "title": "项目名称"
+      }
+    },
+    "demo-reel": {
+      "label": "作品集锦",
+      "description": "来自 YouTube 或 Vimeo 的专业作品集锦，并排展示。",
+      "fields": {
+        "video": "视频链接",
+        "title": "标题",
+        "length": "时长"
+      }
+    },
+    "writing-samples": {
+      "label": "写作样本",
+      "description": "标题、一句话梗概、体裁和页数。",
+      "fields": {
+        "title": "标题",
+        "format": "体裁",
+        "detail": "一句话梗概",
+        "meta": "页数"
+      },
+      "placeholders": {
+        "meta": "12 页"
+      }
+    },
+    "audio-samples": {
+      "label": "音频样本",
+      "description": "曲目、声音样本或混音。",
+      "fields": {
+        "title": "标题",
+        "format": "类型",
+        "detail": "备注",
+        "meta": "时长"
+      }
+    },
+    "gallery": {
+      "label": "图库",
+      "description": "带说明文字的图片。",
+      "fields": {
+        "media": "图片",
+        "caption": "说明文字"
+      }
+    },
+    "equipment": {
+      "label": "器材",
+      "description": "你自有或会带到片场的器材。",
+      "fields": {
+        "item": "物品"
+      }
+    }
+  },
+  "options": {
+    "feature": "长片",
+    "short": "短片",
+    "pilot": "试播集",
+    "play": "舞台剧",
+    "other": "其他",
+    "score": "配乐",
+    "song": "歌曲",
+    "voiceSample": "声音样本",
+    "mix": "混音",
+    "soundDesign": "声音设计"
+  },
+  "groups": {
+    "actors": {
+      "label": "演员",
+      "tagline": "寻找演员",
+      "description": "银幕、舞台和话筒前的表演者，从主演到群众演员、配音和特技。",
+      "parts": {
+        "actors": {
+          "label": "演员"
+        },
+        "voice": {
+          "label": "配音"
+        },
+        "stunts": {
+          "label": "特技"
+        },
+        "background": {
+          "label": "群众演员"
+        },
+        "movement": {
+          "label": "舞蹈与形体"
+        },
+        "hosts": {
+          "label": "主持人"
+        }
+      }
+    },
+    "above-the-line": {
+      "label": "线上主创",
+      "tagline": "导演、制片、编剧",
+      "description": "引领影片从开发走向银幕的核心创作与领导角色。",
+      "parts": {
+        "directors": {
+          "label": "导演"
+        },
+        "producers": {
+          "label": "制片人"
+        },
+        "writers": {
+          "label": "编剧"
+        },
+        "creators": {
+          "label": "创作者",
+          "note": "总制作人"
+        },
+        "executive-producers": {
+          "label": "执行制片人"
+        },
+        "development": {
+          "label": "开发版",
+          "note": "剧本、故事、项目包装"
+        }
+      }
+    },
+    "below-the-line": {
+      "label": "线下制作",
+      "tagline": "剧组与各部门",
+      "description": "在片场和后期打造画面与声音的剧组人员和各部门。",
+      "parts": {
+        "camera": {
+          "label": "摄影"
+        },
+        "lighting-grip": {
+          "label": "灯光与机械"
+        },
+        "sound": {
+          "label": "声音"
+        },
+        "art": {
+          "label": "美术部门"
+        },
+        "hair-makeup": {
+          "label": "化妆与发型"
+        },
+        "wardrobe": {
+          "label": "服装"
+        },
+        "post": {
+          "label": "后期制作"
+        },
+        "production": {
+          "label": "制片组",
+          "note": "副导演、协调、助理"
+        }
+      }
+    }
+  },
+  "errors": {
+    "choosePrimary": "请选择主要角色。",
+    "atMost": "最多选择 {{max}} 个角色。",
+    "inOrder": "角色须按顺序填写：先主要角色，再第二角色，最后第三角色。",
+    "once": "每个角色只能选择一次。",
+    "cantShowAs": "{{role}}不能显示为“{{label}}”。",
+    "unknown": "未知角色：{{id}}",
+    "retired": "{{role}}已不再作为新选项提供。",
+    "notOffered": "{{role}}目前不作为新选项提供。"
+  }
+}

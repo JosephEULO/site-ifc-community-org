@@ -1,0 +1,74 @@
+{
+  "newTab": "(magbubukas sa bagong tab)",
+  "Mention": {
+    "everyoneNotified": "Naabisuhan ang bawat miyembro"
+  },
+  "Embed": {
+    "videoFile": "Video file",
+    "audioFile": "Audio file",
+    "siteVideo": "Video sa {{site}}",
+    "siteAudio": "Audio sa {{site}}"
+  },
+  "MediaEmbed": {
+    "openOn": "Buksan sa {{site}}",
+    "watchOn": "Panoorin sa {{site}}",
+    "openItsSite": "Buksan sa site nito",
+    "watchItsSite": "Panoorin sa site nito",
+    "download": "I-download ang video",
+    "listenOn": "Pakinggan sa {{site}}",
+    "playOn": "I-play sa {{site}}",
+    "videoPlayer": "Video player ng {{site}}",
+    "audioPlayer": "Audio player ng {{site}}"
+  },
+  "EmbedNodeView": {
+    "unsupported": "Hindi suportadong link",
+    "hidePreview": "Itago ang preview",
+    "preview": "Preview",
+    "player": "player"
+  },
+  "Case": {
+    "changedTo": "Pinalitan ng {{mode}}",
+    "upper": "MALALAKING TITIK",
+    "lower": "maliliit na titik",
+    "title": "Malaki Ang Unang Titik",
+    "selectFirst": "Pumili ng text para palitan ang laki ng mga titik"
+  },
+  "RichTextEditor": {
+    "noPaste": "Hindi puwedeng mag-paste ng mga file dito. Gamitin ang button na mag-attach para sa mga larawan; ibahagi ang video at audio bilang link.",
+    "noDrop": "Hindi puwedeng mag-drop ng mga file dito. Gamitin ang button na mag-attach para sa mga larawan; ibahagi ang video at audio bilang link.",
+    "found_one": "{{count}} tao ang nahanap. Gamitin ang pataas at pababang arrow key, saka Enter para mag-tag.",
+    "found_other": "{{count}} tao ang nahanap. Gamitin ang pataas at pababang arrow key, saka Enter para mag-tag.",
+    "noMatch": "Walang tumutugmang puwedeng i-tag.",
+    "hintEmbeds": "I-type ang @ para mag-tag ng tao. Mag-paste ng link ng video o audio sa sarili nitong linya para magdagdag ng player.",
+    "hint": "I-type ang @ para mag-tag ng tao.",
+    "charsLeft_one": "{{n}} character pa ang natitira",
+    "charsLeft_other": "{{n}} character pa ang natitira"
+  },
+  "Toolbar": {
+    "label": "Formatting",
+    "bold": "Bold",
+    "italic": "Italic",
+    "heading": "Heading",
+    "subheading": "Subheading",
+    "changeCase": "Palitan ang laki ng mga titik (MALALAKING TITIK, maliliit na titik, Malaki Ang Unang Titik)",
+    "bullets": "Listahang may bullet",
+    "numbers": "Listahang may numero",
+    "quote": "Sipi",
+    "editLink": "I-edit ang link",
+    "addLink": "Magdagdag ng link",
+    "addEmbed": "Magdagdag ng link ng video o audio"
+  },
+  "UrlPanel": {
+    "cantPlay": "Hindi namin mapapatugtog ang link na iyan. Gumamit ng {{sites}}.",
+    "badLink": "Gumamit ng web address na nagsisimula sa https://, o email link.",
+    "linkAddress": "Address ng link",
+    "embedLink": "Link ng video o audio",
+    "addPlayer": "Magdagdag ng player",
+    "removeLink": "Alisin ang link",
+    "worksWith": "Gumagana sa {{sites}}."
+  },
+  "MentionList": {
+    "label": "Mga taong puwedeng i-tag",
+    "everyoneHint": "Inaabisuhan ang bawat miyembrong makakakita nito"
+  }
+}

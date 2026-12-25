@@ -92,7 +92,7 @@ function CardView({ card, className }: { card: CardData; className?: string }) {
                 : <span>{t('Card.privateOwn')} <Link to="/settings#event-activity" className="text-tungsten hover:underline">{t('Card.settingsLink')}</Link>.</span>}
             </p>
             <Link to="/settings#event-activity" className="inline-flex items-center gap-1 self-start text-sm font-medium text-tungsten hover:underline">
-              {t('Card.seeActivity')}<Icon name="arrow" className="size-4 rtl:-scale-x-100" />
+              {t('Card.seeActivity')}<Icon name="arrow" className="size-4" />
             </Link>
           </>
         ) : adminLooking ? (

@@ -1,0 +1,59 @@
+{
+  "NotFound": {
+    "title": "이 장면은 편집에서 잘렸어요",
+    "back": "피드로 돌아가기",
+    "body": "찾으시는 페이지를 찾을 수 없었어요."
+  },
+  "ComingSoon": {
+    "eyebrow": "2단계에 공개 예정",
+    "badge": "아직 만들지 않음",
+    "body": "전체 커뮤니티 구성을 미리 테스트할 수 있도록 메뉴에 자리를 잡아 둔 페이지예요."
+  },
+  "RouteError": {
+    "title": "이 페이지에 문제가 생겼어요",
+    "body": "회원님이 한 일 때문이 아니며, 사라진 것도 없어요. 페이지를 다시 열거나 홈으로 돌아가세요.",
+    "home": "홈으로 가기"
+  },
+  "ModuleGate": {
+    "loading": "{{label}} 불러오는 중",
+    "off": "{{label}} 기능이 꺼져 있어요",
+    "manage": "모듈 관리",
+    "backHome": "홈으로 돌아가기",
+    "offAdmin": "커뮤니티의 이 기능을 꺼 두셨어요. 콘텐츠는 그대로 보관되고, 다시 켜면 돌아와요.",
+    "offMember": "커뮤니티의 이 기능은 잠시 쉬고 있어요. 곧 다시 확인해 주세요.",
+    "adminsOnly": "{{label}} 기능은 지금 관리자만 이용할 수 있어요",
+    "checkBack": "곧 다시 확인해 주세요.",
+    "lookAdminsOnly": "둘러볼 수 있어요. {{label}} 기능은 지금 관리자만 이용할 수 있어요.",
+    "higherTier": "상위 등급",
+    "upgrade": "업그레이드",
+    "join": "Collective 가입",
+    "partOf": "{{label}} 기능은 {{tier}}에 포함돼 있어요",
+    "unlocks": "{{tier}}({{price}})에서 이용할 수 있고, 그 아래 등급의 기능도 모두 포함돼요.",
+    "higherUnlocks": "상위 등급에서 이용할 수 있어요.",
+    "lookNeedsTier": "둘러볼 수 있어요. {{label}} 기능에 참여하려면 {{tier}} 멤버십이 필요해요.",
+    "names": {
+      "members": "멤버 디렉터리",
+      "events": "이벤트",
+      "projects": "프로젝트",
+      "casting": "캐스팅 공고",
+      "jobs": "구인 게시판",
+      "screening": "상영관",
+      "rough_cuts": "Rough Cuts",
+      "talent": "배우·스태프",
+      "resources": "자료실",
+      "connections": "연결",
+      "discovery": "둘러보기",
+      "messages": "메시지",
+      "live": "라이브",
+      "legal_policies": "약관 및 정책",
+      "report_bug": "버그 신고",
+      "feature_suggestions": "기능 제안",
+      "beta_builder_scorecard": "파일럿 빌더 포인트",
+      "guided_tour": "안내 투어",
+      "link_hints": "링크 설명",
+      "account_hibernation": "계정 휴면",
+      "member_actions": "멤버 조치",
+      "audition_tracker": "내 오디션"
+    }
+  }
+}

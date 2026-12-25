@@ -17,7 +17,7 @@ import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { moduleOn } from '../modules.js';
 import { Problems } from '../rules/profile.js';
-import { detectLang } from '../rules/content.js';
+import { detectLang, UNSPACED } from '../rules/content.js';
 import { viewerOf, seePost, canModerateSpace } from '../posts.js';
 import { projectCtx, projectSql } from './projects.js';
 import { moduleAccessFor } from './community.js';
@@ -35,6 +35,8 @@ const utcDay = () => new Date().toISOString().slice(0, 10);
 
 // The site's languages ----------------------------------------------------------------------------------------------
 
+/** The original four, offered from the start. The eleven newer ones (LANG-015) wait until the Super Admin turns each one on. */
+const STARTING_LANGUAGES = ['en', 'es', 'fr', 'pt'];
 /** The single language_settings row (made by file 60); missing, it reads as its defaults. */
 const DEFAULT_LANGUAGES = { id: 1, enabled_languages: '["en","es","fr","pt"]', auto_translate: 1, daily_token_cap: 300000, member_daily_token_cap: 20000 };
 const languageRow = async (env) => (await env.DB.prepare('select * from language_settings order by id desc limit 1').first()) ?? DEFAULT_LANGUAGES;
@@ -156,21 +158,26 @@ export async function takeBudget(env, tokens, memberId = null) {
 
 // Translation rules (supabase/functions/_shared/translate.ts) ---------------------------------------------------------
 
-export const TRANSLATABLE_LANGUAGES = ['en', 'es', 'fr', 'pt'];
+/** The model (M2M100) names all fifteen by the site's own codes, "zh" and "tl" included, so they're sent as they are. */
+export const TRANSLATABLE_LANGUAGES = ['en', 'es', 'fr', 'pt', 'zh', 'ja', 'ko', 'hi', 'it', 'de', 'tl', 'ar', 'ru', 'vi', 'th'];
 export const TRANSLATION_MODEL = '@cf/meta/m2m100-1.2b';
 export const TRANSLATABLE = { post: ['body'], comment: ['body'], message: ['body'], lounge: ['body'], profile: ['bio'], listing: ['headline'], event: ['summary', 'description'], project: ['summary'] };
 const isTranslatable = (kind, field) => typeof kind === 'string' && typeof field === 'string' && (Object.prototype.hasOwnProperty.call(TRANSLATABLE, kind) && TRANSLATABLE[kind].includes(field));
 const isLang = (v) => typeof v === 'string' && TRANSLATABLE_LANGUAGES.includes(v);
 
-const KEEP = /(```[\s\S]*?```|`[^`\n]*`|\]\([^)\s]+\)|https?:\/\/[^\s)]+|www\.[^\s)]+|[@#][\p{L}\p{N}_.-]+)/gu;
+// A link ends at Chinese or Japanese punctuation, and an @handle where letters written without spaces begin
+// ("看https://example.com，谢谢@maya的帮助"): neither has a space after it there.
+const KEEP = new RegExp('(```[\\s\\S]*?```|`[^`\\n]*`|\\]\\([^)\\s]+\\)|(?:https?:\\/\\/|www\\.)[^\\s)，。！？、；：）】」』]+'
+  + `|@(?:(?![${UNSPACED}])[\\p{L}\\p{N}_.-])+|#[\\p{L}\\p{N}_.-]+)`, 'gu');
 const LINE_START = /^(\s*(?:[-*+]|\d+[.)]|>|#{1,6})\s+)/;
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const CAPS_RUN = /\p{Lu}[\p{Ll}\p{M}]+(?:[ '’-]\p{Lu}[\p{Ll}\p{M}]+)+/gu;
 
-function keepNames(segment, names) {
+function keepNames(segment, names, from) {
   const spans = [];
   if (names) for (const m of segment.matchAll(names)) spans.push([m.index ?? 0, (m.index ?? 0) + m[0].length]);
-  for (const m of segment.matchAll(CAPS_RUN)) {
+  // German capitalises every noun ("Berliner Filmteam"), so capitals don't tell a name there.
+  for (const m of from === 'de' ? [] : segment.matchAll(CAPS_RUN)) {
     let start = m.index ?? 0;
     const end = start + m[0].length;
     const before = segment.slice(0, start);
@@ -197,21 +204,23 @@ function keepNames(segment, names) {
 }
 
 /** The parts to translate and the parts kept exactly as written (@mentions, links, #tags, code, names, Markdown markers). */
-export function splitForTranslation(text, names = []) {
+export function splitForTranslation(text, names = [], from = null) {
   const usable = [...new Set(names.map((n) => n.trim()).filter((n) => n.length >= 2))].sort((x, y) => y.length - x.length);
-  const nameRe = usable.length ? new RegExp(`(?<![\\p{L}\\p{N}])(?:${usable.map(escapeRe).join('|')})(?![\\p{L}\\p{N}])`, 'gu') : null;
+  // A name's edge is where letters stop, or where letters written without spaces begin ("谢谢Maya的帮助").
+  const letter = `(?![${UNSPACED}])[\\p{L}\\p{N}]`;
+  const nameRe = usable.length ? new RegExp(`(?<!${letter})(?:${usable.map(escapeRe).join('|')})(?!${letter})`, 'gu') : null;
   const out = [];
   const pushOne = (t, translate) => {
     if (!t) return;
     const last = out[out.length - 1];
-    const worth = translate && /\p{L}{2,}/u.test(t);
+    const worth = translate && /\p{L}{2,}|[\p{Script=Devanagari}\p{Script=Thai}]{2,}/u.test(t);
     if (last && last.translate === worth) last.text += t;
     else out.push({ text: t, translate: worth });
   };
   const push = (t, translate) => {
     if (!t) return;
     if (translate) {
-      const pieces = keepNames(t, nameRe);
+      const pieces = keepNames(t, nameRe, from);
       if (pieces.length > 1 || !pieces[0].translate) { for (const p of pieces) pushOne(p.text, p.translate); return; }
     }
     pushOne(t, translate);
@@ -234,13 +243,59 @@ export function splitForTranslation(text, names = []) {
   return out;
 }
 
-/** About one token per 3.5 characters, at least one. */
-export const estimateTokens = (text) => Math.max(1, Math.ceil(text.length / 3.5));
+const DENSE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/gu;
+const MIDDLING = /[\p{Script=Thai}\p{Script=Devanagari}\p{Script=Arabic}\p{Script=Cyrillic}]/gu;
+/**
+ * About one token per 3.5 characters, at least one. Chinese, Japanese and Korean pack more into a character, so each
+ * counts as a whole token, and the other new scripts as one per 2.5: a little high, to stay inside the free allowance.
+ */
+export function estimateTokens(text) {
+  const dense = (text.match(DENSE) ?? []).length;
+  const middling = (text.match(MIDDLING) ?? []).length;
+  return Math.max(1, Math.ceil((text.length - dense - middling) / 3.5 + dense + middling / 2.5));
+}
+
+/**
+ * The model learned from sentences of up to 250 tokens and may leave out the end of anything much longer, and a paragraph
+ * of Chinese or Thai gets there fast. So with one of the newer languages on either side, a long part goes in pieces of
+ * at most this many tokens. Between the original four, parts go whole, as they always have.
+ */
+const PIECE_TOKENS = 200;
+// Where to cut, best first: after a sentence (。！？ need no space after them; . ! ? ؟ ۔ । do), after a comma, then at a space,
+// which is all Thai has: it writes no full stops, and leaves a space between phrases.
+const CUTS = [
+  /(?![。！？｡」』）”’])(?<=[。！？｡][」』）”’]*)|(?=\S)(?<=[.!?…؟۔।॥]["'”’»)]*\s+)/u,
+  /(?<=[，、；：])|(?=\S)(?<=[,;:،؛]\s+)/u,
+  /(?=\S)(?<=\s)/u,
+];
+export function inPieces(text, level = 0) {
+  if (estimateTokens(text) <= PIECE_TOKENS) return [text];
+  // No space to cut at either: between letters, never between a letter and its marks.
+  const parts = level < CUTS.length ? text.split(CUTS[level]) : text.match(/\P{M}\p{M}*|\p{M}+/gu);
+  const out = [];
+  for (const part of parts) {
+    for (const piece of level < CUTS.length ? inPieces(part, level + 1) : [part]) {
+      if (out.length && estimateTokens(out[out.length - 1] + piece) <= PIECE_TOKENS) out[out.length - 1] += piece;
+      else out.push(piece);
+    }
+  }
+  return out;
+}
+
+/** Languages whose writing runs on without spaces around names and sentences (Korean glues endings onto names). */
+const RUNS_ON = new Set(['zh', 'ja', 'th', 'ko']);
+const NO_SPACES = new Set(['zh', 'ja', 'th']);
+/** Puts the parts back together. From a language without spaces into one with them, it adds the space that's missing. */
+function joinParts(parts, from, to) {
+  if (!RUNS_ON.has(from) || NO_SPACES.has(to)) return parts.join('');
+  return parts.reduce((text, part) => text + (/[\p{L}\p{M}\p{N}.!?…,;:)`]$/u.test(text) && /^[\p{L}\p{N}@#(`]|^https?:/u.test(part) ? ' ' : '') + part, '');
+}
 
 /** Translates the translatable parts (at most 40) and joins everything back. */
 export async function translateText(text, from, to, translator, names = []) {
   if (from === to) return text;
-  const parts = splitForTranslation(text, names);
+  const whole = STARTING_LANGUAGES.includes(from) && STARTING_LANGUAGES.includes(to);
+  const parts = splitForTranslation(text, names, from).flatMap((p) => (p.translate && !whole ? inPieces(p.text).map((t) => ({ text: t, translate: true })) : [p]));
   let sent = 0;
   const done = await Promise.all(parts.map(async (p) => {
     if (!p.translate || sent >= 40) return p.text;
@@ -252,7 +307,7 @@ export async function translateText(text, from, to, translator, names = []) {
     const out = (await translator(core, from, to)).trim();
     return lead + (out || core) + trail;
   }));
-  return done.join('');
+  return joinParts(done, from, to);
 }
 
 function readTranslated(out) {
@@ -390,6 +445,8 @@ async function translate({ env, actor, request }) {
     const from = isLang(row.lang) ? row.lang : detectLang(text);
     if (!from) { answers.push({ ...item, status: 'unknown' }); continue; }
     if (from === to) { answers.push({ ...item, status: 'same', from }); continue; }
+    // A newer language is off in both directions until the Super Admin turns it on: nothing is translated from it either.
+    if (!STARTING_LANGUAGES.includes(from) && !cfg.languages.includes(from)) { answers.push({ ...item, status: 'off', from }); continue; }
     const saved = await savedCopy(env, item, to);
     if (typeof saved?.body === 'string') { answers.push({ ...item, status: 'ok', text: saved.body, from }); continue; }
     if (!translator) { answers.push({ ...item, status: 'unavailable', from }); continue; }
