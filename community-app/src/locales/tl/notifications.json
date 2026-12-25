@@ -107,10 +107,10 @@
     "feedbackBugFixed": "Minarkahang naayos na ang bug report mo. Salamat!",
     "feedbackIdeaPlanned": "Kasama na sa plano ang ideya mo.",
     "feedbackIdeaDone": "Nailabas na ang ideya mo. Salamat!",
-    "builderPoints": "Nakakuha ka ng mga puntos na Beta Builder. Salamat!",
+    "builderPoints": "Nakakuha ka ng mga puntos na Pilot Builder. Salamat!",
     "builderLevel": {
-      "beta_tester": "Isa ka nang Beta Tester!",
-      "beta_builder": "Isa ka nang Beta Builder!",
+      "beta_tester": "Isa ka nang Pilot Tester!",
+      "beta_builder": "Isa ka nang Pilot Builder!",
       "founding_builder": "Isa ka nang Founding Builder!"
     },
     "builderRewardApproved": "Naaprubahan ang libreng panahon ng membership mo.",

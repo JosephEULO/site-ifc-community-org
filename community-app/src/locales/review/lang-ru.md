@@ -32,3 +32,14 @@ These English phrases drop the number for exactly 1 ("Once", "You skipped one st
 `node scripts/check-i18n.mjs --warnings` for the ones that still leave the number out:
 `admin:Onboarding.invitedOn`, `admin:Onboarding.mail.opens`, `admin:Onboarding.mail.times`,
 `admin:InvitationCard.timeline.opens`, `admin:InvitationCard.insights.lastOf`, `onboarding:Finished.skipped`.
+
+Added on Dec 25 2026, with the words that came in from the Pilot, Near Me and Member levels work:
+
+- `admin:LevelsEditor.confirm` | From {{old}} to {{next}} a month, for new sign ups only. Members who already pay keep the price they joined at, also when it renews. | С {{old}} на {{next}} в месяц, только для новых регистраций. У тех, кто уже платит, остаётся цена, действовавшая при вступлении, в том числе при продлении. | a promise to members who already pay: check that it says their price stays, also when it renews
+- `admin:LevelsEditor.unlocksField` | Unlocks list, one line each | Список «Открывает», по одному пункту в строке | the name of the “Unlocks” list
+- `badges:names.beta_builder` | Pilot Builder | Pilot Builder | “Pilot” replaced “Beta” (PILOT-001): a trial phase, not an aeroplane pilot
+- `admin:modules.beta_points.label` | Pilot points (2027 rules) | Баллы Pilot (правила 2027 года) | “Pilot points”, the same word
+- `studioDiscover:Near.title` | Near Me | Рядом со мной | “Near Me”, a menu item and a page title
+- `studioDiscover:Near.openToWork` | Open to work | Открыты для работы | the heading over people who say they are open to work
+- `studioDiscover:Near.nothingYet` | Nothing near you yet: {{list}}. | Рядом с вами пока нет: {{list}}. | the list holds things like events and gigs; does the sentence read well before it
+- `emails: sig.withKindness` | With Kindness, | С добротой, | the sign-off over Joseph Eulo’s signature in every email

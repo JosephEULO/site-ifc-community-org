@@ -105,10 +105,10 @@
     "feedbackBugFixed": "あなたが報告した不具合が修正済みになりました。ありがとうございます！",
     "feedbackIdeaPlanned": "あなたのアイデアの採用が決まりました。",
     "feedbackIdeaDone": "あなたのアイデアが実現しました。ありがとうございます！",
-    "builderPoints": "ベータビルダーのポイントを獲得しました。ありがとうございます！",
+    "builderPoints": "パイロットビルダーのポイントを獲得しました。ありがとうございます！",
     "builderLevel": {
-      "beta_tester": "ベータテスターになりました！",
-      "beta_builder": "ベータビルダーになりました！",
+      "beta_tester": "パイロットテスターになりました！",
+      "beta_builder": "パイロットビルダーになりました！",
       "founding_builder": "創設ビルダーになりました！"
     },
     "builderRewardApproved": "メンバーシップの無料期間が承認されました。",

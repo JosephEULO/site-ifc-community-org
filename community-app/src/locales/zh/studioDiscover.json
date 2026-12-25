@@ -97,11 +97,13 @@
     "tabs": {
       "all": "全部",
       "people": "人员",
+      "near": "附近",
       "projects": "项目",
       "spaces": "房间",
       "events": "活动",
       "opportunities": "机会",
-      "resources": "资源"
+      "resources": "资源",
+      "nearPeople": "附近的人"
     },
     "seekingOne": "寻找{{role}}",
     "titles": {
@@ -195,5 +197,33 @@
       "paid": "有偿",
       "unpaid": "无偿"
     }
+  },
+  "Near": {
+    "noPlace": "添加你的城市，看看附近有什么",
+    "noPlaceBody": "城市来自你的个人资料，绝不来自你的设备。",
+    "addPlace": "添加我的城市",
+    "none": "附近还没有内容",
+    "noneBody": "{{place}} 周边暂时没有内容。",
+    "browse": "按地点浏览",
+    "title": "附近",
+    "intro": "{{place}} 周边的人员、项目、活动、工作和机会。",
+    "introEmpty": "你周边的人员、项目、活动、工作和机会。",
+    "people": "人员",
+    "projects": "项目",
+    "events": "活动",
+    "gigs": "工作",
+    "opportunities": "机会",
+    "nothingYet": "你附近还没有：{{list}}。",
+    "photoLabel": "“附近”页面顶部图片",
+    "chapter": "你当地的分会",
+    "openToWork": "开放接活",
+    "newMembers": "新成员",
+    "crews": "独立剧组",
+    "screenings": "放映",
+    "online": "Collective 线上活动",
+    "onlineBody": "无论你在哪里，都对每位成员开放。",
+    "onlinePlaces": "线上始终开放",
+    "remoteGig": "远程工作",
+    "remoteCall": "远程演员招募"
   }
 }

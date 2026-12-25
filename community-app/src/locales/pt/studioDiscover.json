@@ -98,11 +98,13 @@
     "tabs": {
       "all": "Tudo",
       "people": "Pessoas",
+      "near": "Perto de mim",
       "projects": "Projetos",
       "spaces": "Salas",
       "events": "Eventos",
       "opportunities": "Oportunidades",
-      "resources": "Recursos"
+      "resources": "Recursos",
+      "nearPeople": "Pessoas perto de mim"
     },
     "seekingOne": "Procurando {{role}}",
     "titles": {
@@ -203,5 +205,33 @@
       "paid": "Remunerado",
       "unpaid": "Não remunerado"
     }
+  },
+  "Near": {
+    "noPlace": "Adicione sua cidade para ver o que há por perto",
+    "noPlaceBody": "Sua cidade vem do seu perfil, nunca do seu dispositivo.",
+    "addPlace": "Adicionar minha cidade",
+    "none": "Nada por perto ainda",
+    "noneBody": "Ainda não aparece nada perto de {{place}}.",
+    "browse": "Explorar por local",
+    "title": "Perto de mim",
+    "intro": "Pessoas, projetos, eventos, trabalhos e oportunidades perto de {{place}}.",
+    "introEmpty": "Pessoas, projetos, eventos, trabalhos e oportunidades perto de você.",
+    "people": "Pessoas",
+    "projects": "Projetos",
+    "events": "Eventos",
+    "gigs": "Trabalhos",
+    "opportunities": "Oportunidades",
+    "nothingYet": "Ainda não há nada por perto: {{list}}.",
+    "photoLabel": "Cabeçalho de Perto de mim",
+    "chapter": "Seu capítulo local",
+    "openToWork": "Disponíveis para trabalhar",
+    "newMembers": "Novos membros",
+    "crews": "Equipes indie",
+    "screenings": "Exibições",
+    "online": "Online com o Collective",
+    "onlineBody": "Aberto a todos os membros, onde quer que você esteja.",
+    "onlinePlaces": "Sempre aberto online",
+    "remoteGig": "Trabalho remoto",
+    "remoteCall": "Teste de elenco remoto"
   }
 }

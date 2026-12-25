@@ -2,6 +2,7 @@
   "title": "Seu {{name}}",
   "private": "Só você pode ver isto. Não aparece para mais ninguém, e não há rankings.",
   "meter": "Seu {{name}}: {{score}} de 100",
+  "replay": "Reproduzir a contagem regressiva",
   "breakdown": "Como soma",
   "points": "{{points}} de {{max}}",
   "how": "Conta o que você fez aqui recentemente e quão completo está seu perfil. Cada parte tem um limite, então publicar mais do que algumas vezes não soma mais; as respostas de outros membros, sim.",

@@ -25,3 +25,14 @@ One line each: `namespace:key` | English | Korean | why it is unsure.
 - `admin:Onboarding.mail.name.1` | Welcome home | 환영해요, 우리 집처럼 | email title, loose rendering
 - `admin:InvitationCard.wording.someone` | a former member | 이전 멤버 | reads with 님 after it
 - `emails and push: mail.guideFooter` | This email was written by the Collective’s AI community guide, not a person. You’re getting it because “Let the guide email me” is on in Settings, Community guide. | 이 이메일은 사람이 아니라 Collective의 AI 커뮤니티 도우미가 썼어요. 설정 › 커뮤니티 도우미에서 “도우미가 보내는 이메일 받기”가 켜져 있어서 보내 드려요. | names a setting
+
+Added on Dec 25 2026, with the words that came in from the Pilot, Near Me and Member levels work:
+
+- `admin:LevelsEditor.confirm` | From {{old}} to {{next}} a month, for new sign ups only. Members who already pay keep the price they joined at, also when it renews. | 월 {{old}}에서 {{next}}(으)로 바뀌며, 신규 가입에만 적용돼요. 이미 결제 중인 멤버는 갱신할 때도 가입할 때의 요금이 유지돼요. | a promise to members who already pay: check that it says their price stays, also when it renews
+- `admin:LevelsEditor.unlocksField` | Unlocks list, one line each | 이용할 수 있는 기능 목록, 한 줄에 하나씩 | the name of the “Unlocks” list
+- `badges:names.beta_builder` | Pilot Builder | 파일럿 빌더 | “Pilot” replaced “Beta” (PILOT-001): a trial phase, not an aeroplane pilot
+- `admin:modules.beta_points.label` | Pilot points (2027 rules) | 파일럿 포인트(2027년 규칙) | “Pilot points”, the same word
+- `studioDiscover:Near.title` | Near Me | 내 주변 | “Near Me”, a menu item and a page title
+- `studioDiscover:Near.openToWork` | Open to work | 일 구하는 중 | the heading over people who say they are open to work
+- `studioDiscover:Near.nothingYet` | Nothing near you yet: {{list}}. | 주변에 아직 없는 항목: {{list}}. | the list holds things like events and gigs; does the sentence read well before it
+- `emails: sig.withKindness` | With Kindness, | 따뜻한 마음을 담아, | the sign-off over Joseph Eulo’s signature in every email

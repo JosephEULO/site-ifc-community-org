@@ -2,6 +2,8 @@
   "title": "I tuoi badge",
   "private": "Solo tu vedi i tuoi badge. Fissa quelli che vuoi sul tuo profilo.",
   "count": "{{earned}} ottenuti su {{total}}",
+  "earnedHeading": "Ottenuti",
+  "toEarnHeading": "Ancora da ottenere",
   "earnedOn": "Ottenuto il {{date}}",
   "notYet": "Non ancora ottenuto",
   "pin": "Fissa sul profilo",
@@ -25,8 +27,8 @@
     "collective_fellow_3": "Collective Fellow III",
     "collective_fellow_4": "Collective Fellow IV",
     "luminary": "Luminary",
-    "beta_tester": "Beta Tester",
-    "beta_builder": "Beta Builder",
+    "beta_tester": "Pilot Tester",
+    "beta_builder": "Pilot Builder",
     "founding_builder": "Founding Builder"
   },
   "how": {
@@ -44,9 +46,9 @@
     "collective_fellow_3": "Porta 20 persone che diventano membri con il tuo link d’invito.",
     "collective_fellow_4": "Porta 50 persone che diventano membri con il tuo link d’invito.",
     "luminary": "Raggiungi uno SparkScore di 100.",
-    "beta_tester": "Raggiungi 25 punti Beta Builder con feedback esaminati dal team.",
-    "beta_builder": "Raggiungi 100 punti Beta Builder.",
-    "founding_builder": "Raggiungi 250 punti Beta Builder."
+    "beta_tester": "Raggiungi 25 punti Pilot Builder con feedback esaminati dal team.",
+    "beta_builder": "Raggiungi 100 punti Pilot Builder.",
+    "founding_builder": "Raggiungi 250 punti Pilot Builder."
   },
   "luminary": {
     "eyebrow": "Badge più alto",

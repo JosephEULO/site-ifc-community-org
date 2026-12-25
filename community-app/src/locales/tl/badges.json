@@ -2,6 +2,8 @@
   "title": "Mga badge mo",
   "private": "Ikaw lang ang nakakakita ng mga badge mo. I-pin ang mga gusto mong lumabas sa profile mo.",
   "count": "{{earned}} sa {{total}} ang nakuha",
+  "earnedHeading": "Nakuha na",
+  "toEarnHeading": "Makukuha pa",
   "earnedOn": "Nakuha noong {{date}}",
   "notYet": "Hindi pa nakukuha",
   "pin": "I-pin sa profile",
@@ -25,8 +27,8 @@
     "collective_fellow_3": "Collective Fellow III",
     "collective_fellow_4": "Collective Fellow IV",
     "luminary": "Luminary",
-    "beta_tester": "Beta Tester",
-    "beta_builder": "Beta Builder",
+    "beta_tester": "Pilot Tester",
+    "beta_builder": "Pilot Builder",
     "founding_builder": "Founding Builder"
   },
   "how": {
@@ -44,9 +46,9 @@
     "collective_fellow_3": "Magdala ng 20 taong magiging miyembro gamit ang invite link mo.",
     "collective_fellow_4": "Magdala ng 50 taong magiging miyembro gamit ang invite link mo.",
     "luminary": "Umabot sa SparkScore na 100.",
-    "beta_tester": "Umabot sa 25 puntos na Beta Builder mula sa feedback na nasuri na ng team.",
-    "beta_builder": "Umabot sa 100 puntos na Beta Builder.",
-    "founding_builder": "Umabot sa 250 puntos na Beta Builder."
+    "beta_tester": "Umabot sa 25 puntos na Pilot Builder mula sa feedback na nasuri na ng team.",
+    "beta_builder": "Umabot sa 100 puntos na Pilot Builder.",
+    "founding_builder": "Umabot sa 250 puntos na Pilot Builder."
   },
   "luminary": {
     "eyebrow": "Pinakamataas na badge",

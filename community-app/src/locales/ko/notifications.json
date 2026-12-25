@@ -105,10 +105,10 @@
     "feedbackBugFixed": "신고하신 버그가 수정된 것으로 표시됐어요. 고마워요!",
     "feedbackIdeaPlanned": "제안하신 아이디어가 계획에 들어갔어요.",
     "feedbackIdeaDone": "제안하신 아이디어가 출시됐어요. 고마워요!",
-    "builderPoints": "베타 빌더 포인트를 받았어요. 고마워요!",
+    "builderPoints": "파일럿 빌더 포인트를 받았어요. 고마워요!",
     "builderLevel": {
-      "beta_tester": "이제 베타 테스터예요!",
-      "beta_builder": "이제 베타 빌더예요!",
+      "beta_tester": "이제 파일럿 테스터예요!",
+      "beta_builder": "이제 파일럿 빌더예요!",
       "founding_builder": "이제 창립 빌더예요!"
     },
     "builderRewardApproved": "무료 멤버십 기간이 승인됐어요.",

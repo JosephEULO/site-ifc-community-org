@@ -8,6 +8,7 @@
  *   - the resource library opens from Storyteller up; the Discovery sections are the Super Admin's.
  * The few listings, resources and RSVPs already here are sample data. Saved to this browser only; no email is sent.
  */
+import { withDirectory } from '../directory/mockDirectoryStore';
 import { t } from '@/core/i18n';
 import { builderParticipated } from '../builder/mockBuilder';
 import { store } from '../api/store';
@@ -19,7 +20,8 @@ import { adminStore, spaceStore } from '../api/adminStore';
 import { buildViewer } from '../api/mockApi';
 import { canDiscoverSpace, canModerate, canModerateInSpace, canParticipateInSpace, canReadPost, isSignedIn, isSuperAdmin } from '../permissions';
 import { tierFor, tierRank } from '../membership/tiers';
-import { accessFor } from '../membership/moduleAccess';
+import { memberAccess } from '../membership/memberAccess';
+import { withLevelNames } from '../membership/levelWords';
 import { getRole } from '../taxonomy';
 import { settingsFor, useSettingsStore } from '../settings/settingsStore';
 import type { WriteResult } from '../profile/schema';
@@ -281,11 +283,11 @@ const sideOf = (m: Member): TalentSide[] => {
 export function talentAccess(claimed: Viewer): TalentAccess {
   const viewer = trusted(claimed);
   const id = viewer.member?.id ?? null;
-  const full = accessFor(adminStore.moduleAccess('talent'), id, isSuperAdmin(viewer)) === 'full';
+  const full = memberAccess(adminStore.moduleAccess('talent'), id, isSuperAdmin(viewer)) === 'full';
   const tier = id ? tierFor(id).id : 'community';
   return {
     canList: Boolean(id) && full,
-    canSearch: Boolean(id) && (isSuperAdmin(viewer) || canModerate(viewer) || (accessFor(adminStore.moduleAccess('talent'), id, false) !== 'locked' && tierRank(tier) >= tierRank('filmmaker'))),
+    canSearch: Boolean(id) && (isSuperAdmin(viewer) || canModerate(viewer) || (memberAccess(adminStore.moduleAccess('talent'), id, false) !== 'locked' && tierRank(tier) >= tierRank('filmmaker'))),
     listTier: 'talent', searchTier: 'filmmaker',
   };
 }
@@ -312,7 +314,7 @@ const tidy = (items: string[], max: number) => [...new Set(items.map((s) => s.tr
 export function saveMyListing(claimed: Viewer, listing: TalentListing): Promise<WriteResult<TalentListing>> {
   const viewer = trusted(claimed);
   if (!viewer.member) return fail('Sign in first.');
-  if (!talentAccess(viewer).canList && !state.listings[viewer.member.id]) return fail('An Actors & Crew listing needs Collective+ Talent or above.');
+  if (!talentAccess(viewer).canList && !state.listings[viewer.member.id]) return fail(withLevelNames('An Actors & Crew listing needs Collective+ Talent or above.'));
   const errors = listingProblems(listing);
   if (errors.length) return fail(...errors);
   const clean: TalentListing = { ...listing, skills: tidy(listing.skills, 40), gear: tidy(listing.gear, 60), updatedAt: now() };
@@ -358,7 +360,7 @@ export function findTalent(claimed: Viewer, side: TalentSide, filters: TalentFil
 
 export function contactListing(claimed: Viewer, memberId: string, input: ContactInput): Promise<WriteResult<true>> {
   const viewer = trusted(claimed);
-  if (!talentAccess(viewer).canSearch) return fail('Contacting Actors & Crew needs Collective+ Creator or above.');
+  if (!talentAccess(viewer).canSearch) return fail(withLevelNames('Contacting Actors & Crew needs Collective+ Creator or above.'));
   const me = viewer.member!.id;
   if (memberId === me) return fail('That’s your own listing.');
   if (!state.listings[memberId]?.listed) return fail('This listing isn’t available.');
@@ -672,17 +674,21 @@ export function saveDiscoverySettings(claimed: Viewer, sections: DiscoverySectio
   return ok(clean);
 }
 
-/** Members in the same city you chose to show (never device location). */
-export function membersNear(claimed: Viewer, roleId?: string): Promise<NearbyMember[]> {
+/** Members in the same city you chose to show (never device location); `wide` adds the rest of your state after them. */
+export function membersNear(claimed: Viewer, roleId?: string, wide = false): Promise<NearbyMember[]> {
   const viewer = trusted(claimed);
   const me = viewer.member;
   const city = me?.location.split(',')[0]?.trim().toLowerCase();
   if (!me || !city || city.length < 2) return delay([]);
   const byMember = useSettingsStore.getState().byMember;
+  const inCity = (m: { location: string }) => m.location.split(',')[0]?.trim().toLowerCase() === city;
+  const stateOf = (m: { location: string }) => (wide ? m.location.split(',')[1]?.trim().toLowerCase() ?? '' : '');
+  const state = stateOf(me);
   return delay(store.all().filter((m) => m.id !== me.id && !m.deletedAt && settingsFor(byMember, m.id).privacy.showLocation
-    && m.location.split(',')[0]?.trim().toLowerCase() === city && (!roleId || m.roles.some((r) => r.roleId === roleId)))
-    .sort((a, b) => a.displayName.localeCompare(b.displayName)).slice(0, 12)
-    .map((m) => ({ id: m.id, handle: m.handle, displayName: m.displayName, avatar: m.avatar, location: m.location, roles: m.roles })));
+    && (inCity(m) || (state !== '' && stateOf(m) === state)) && (!roleId || m.roles.some((r) => r.roleId === roleId)))
+    .sort((a, b) => Number(inCity(b)) - Number(inCity(a)) || a.displayName.localeCompare(b.displayName)).slice(0, wide ? 48 : 12)
+    .map((m) => ({ id: m.id, handle: m.handle, displayName: m.displayName, avatar: m.avatar, location: m.location, roles: m.roles,
+      ...(wide ? { availability: withDirectory(m).availability, isNew: m.joinedYear >= new Date().getFullYear() } : {}) })));
 }
 
 // Who's online (preview: a fixed sample) ----------------------------------------------------------------------

@@ -97,11 +97,13 @@
     "tabs": {
       "all": "Tất cả",
       "people": "Mọi người",
+      "near": "Gần tôi",
       "projects": "Dự án",
       "spaces": "Phòng",
       "events": "Sự kiện",
       "opportunities": "Cơ hội",
-      "resources": "Tài nguyên"
+      "resources": "Tài nguyên",
+      "nearPeople": "Mọi người gần tôi"
     },
     "seekingOne": "Đang tìm {{role}}",
     "titles": {
@@ -195,5 +197,33 @@
       "paid": "Có thù lao",
       "unpaid": "Không thù lao"
     }
+  },
+  "Near": {
+    "noPlace": "Thêm thành phố của bạn để xem có gì ở gần",
+    "noPlaceBody": "Thành phố lấy từ hồ sơ của bạn, không bao giờ từ thiết bị.",
+    "addPlace": "Thêm thành phố của tôi",
+    "none": "Chưa có gì ở gần",
+    "noneBody": "Quanh {{place}} chưa có gì để hiển thị.",
+    "browse": "Xem theo địa điểm",
+    "title": "Gần tôi",
+    "intro": "Mọi người, dự án, sự kiện, việc làm và cơ hội quanh {{place}}.",
+    "introEmpty": "Mọi người, dự án, sự kiện, việc làm và cơ hội quanh bạn.",
+    "people": "Mọi người",
+    "projects": "Dự án",
+    "events": "Sự kiện",
+    "gigs": "Việc làm",
+    "opportunities": "Cơ hội",
+    "nothingYet": "Gần bạn chưa có: {{list}}.",
+    "photoLabel": "Ảnh đầu trang Gần tôi",
+    "chapter": "Chi hội địa phương của bạn",
+    "openToWork": "Sẵn sàng nhận việc",
+    "newMembers": "Thành viên mới",
+    "crews": "Ê-kíp indie",
+    "screenings": "Buổi chiếu phim",
+    "online": "Trực tuyến cùng Collective",
+    "onlineBody": "Mở cho mọi thành viên, dù bạn ở đâu.",
+    "onlinePlaces": "Luôn mở trực tuyến",
+    "remoteGig": "Việc làm từ xa",
+    "remoteCall": "Casting từ xa"
   }
 }

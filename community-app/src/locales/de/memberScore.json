@@ -2,6 +2,7 @@
   "title": "Dein {{name}}",
   "private": "Nur du kannst das sehen. Es wird niemandem sonst gezeigt, und es gibt keine Ranglisten.",
   "meter": "Dein {{name}}: {{score}} von 100",
+  "replay": "Countdown abspielen",
   "breakdown": "So setzt er sich zusammen",
   "points": "{{points}} von {{max}}",
   "how": "Zählt, was du in letzter Zeit hier gemacht hast und wie vollständig dein Profil ist. Jeder Teil hat eine Obergrenze: Mehr als ein paar Beiträge bringen also nichts zusätzlich, Antworten von anderen Mitgliedern schon.",

@@ -17,7 +17,6 @@ export default {
   'invite.signIn': 'Đăng nhập bằng địa chỉ email này tại đây: {{url}}',
   'layout.belong': 'Dù bạn đang làm gì lúc này, lớn hay nhỏ, đây là nơi dành cho bạn.',
   'layout.by': 'Đăng bởi',
-  'layout.closing': 'Hẹn gặp bạn trên phim trường,',
   'layout.comingUp': 'Sắp *diễn ra*',
   'layout.community': 'Mới từ *cộng đồng*',
   'layout.digestHeading': 'Chào {{n}}, chúng tôi đã giữ cho bạn một *chỗ ngồi*',
@@ -192,6 +191,7 @@ export default {
   'push.waitlist_spot': 'Đã có một chỗ trống cho bạn tại một sự kiện',
   'sig.facebookGroup': 'Nhóm Facebook',
   'sig.followCollective': 'Theo dõi Collective: ',
+  'sig.withKindness': 'Với sự tử tế,',
   'sig.followMyWork': 'Theo dõi công việc của tôi',
   'sig.saveContact': 'Lưu liên hệ của tôi',
 };

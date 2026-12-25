@@ -47,14 +47,14 @@
     "chapters": "Sezioni locali",
     "crews": "crew indie",
     "ideas": "Proponi una funzione",
-    "feedback": "Feedback"
+    "feedback": "Feedback",
+    "near-me": "Vicino a me"
   },
   "UserMenu": {
     "accountMenu": "Menu dell’account",
     "viewMyProfile": "Vedi il mio profilo",
     "myProfile": "Il mio profilo",
     "editProfile": "Modifica profilo",
-    "rolesSkills": "I miei ruoli e abilità",
     "myProjects": "I miei progetti",
     "roughCuts": "Rough Cuts",
     "mySubmissions": "I miei film inviati",

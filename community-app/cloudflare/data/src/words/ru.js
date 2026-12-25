@@ -17,7 +17,6 @@ export default {
   'invite.signIn': 'Войдите с этим адресом почты здесь: {{url}}',
   'layout.belong': 'Над чем бы вы сейчас ни работали, над большим или маленьким, здесь вы среди своих.',
   'layout.by': 'Автор:',
-  'layout.closing': 'До встречи на площадке,',
   'layout.comingUp': 'Уже *скоро*',
   'layout.community': 'Свежее из *сообщества*',
   'layout.digestHeading': '{{n}}, мы заняли вам *место*',
@@ -192,6 +191,7 @@ export default {
   'push.waitlist_spot': 'Для вас освободилось место на мероприятии',
   'sig.facebookGroup': 'Группа в Facebook',
   'sig.followCollective': 'Подписывайтесь на Collective: ',
+  'sig.withKindness': 'С добротой,',
   'sig.followMyWork': 'Следите за моей работой',
   'sig.saveContact': 'Сохранить мой контакт',
 };

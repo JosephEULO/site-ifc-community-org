@@ -24,7 +24,7 @@
       "networking": "Networking agli eventi",
       "engagement": "Coinvolgimento",
       "welcome": "Percorso di benvenuto",
-      "builders": "Beta Builder",
+      "builders": "Pilot Builder",
       "hibernation": "Ibernazione",
       "moderation": "Moderazione"
     },
@@ -510,7 +510,7 @@
     },
     "member_score": {
       "label": "Punteggio di attività {{name}}",
-      "description": "Un punteggio di attività privato per ogni membro, sul suo profilo e nella sua Home, con il dettaglio e consigli per farlo salire. Ogni membro vede solo il proprio: nessun altro lo vede, e non ci sono classifiche. Le persone demo e gli account IA non contano mai. Inizialmente disattivato."
+      "description": "Un punteggio di attività privato per ogni membro, nella sua Home, con il dettaglio e consigli per farlo salire. Ogni membro vede solo il proprio: nessun altro lo vede, e non ci sono classifiche. Le persone demo e gli account IA non contano mai. Inizialmente disattivato."
     },
     "turnstile": {
       "label": "Cloudflare Turnstile",
@@ -679,6 +679,10 @@
     "view_as": {
       "label": "Vedi come un livello di membri",
       "description": "Aggiunge “Vedi come” al menu sotto la tua foto, solo per i Super Admin: scegli Community, Collective+ Emerging, Collective+ Talent, Collective+ Creator o Studio (e Collective+ Talent & Creator quando Livelli Collective+ è attivato) e il sito si mostra esattamente come lo vede un membro di quel livello, senza link o pulsanti di amministrazione. Una barra dorata in cima a ogni pagina indica il livello che stai usando, con un pulsante Esci. È in sola visualizzazione: ogni modifica viene rifiutata finché non esci. Resta attiva tra una pagina e l’altra e dopo un ricaricamento, finché non esci dalla vista o dall’account. Inizialmente disattivato."
+    },
+    "member_levels_editor": {
+      "label": "Editor dei livelli dei membri",
+      "description": "Permette di aprire e chiudere la scheda Livelli dei membri in cima ad Admin › Moduli e consente a un Super Admin di modificare ogni livello: i moduli che apre, il nome mostrato, l’elenco “Sblocca” e il prezzo mensile. Un cambio di prezzo vale solo per le nuove iscrizioni; i membri che pagano già mantengono il loro prezzo. Ogni modifica finisce nel Registro di controllo. Inizialmente disattivato; finché è disattivato, la scheda, i nomi e i prezzi sono quelli predefiniti e le impostazioni dei moduli restano come sono state salvate."
     },
     "signin_passkeys": {
       "label": "Passkey",
@@ -941,8 +945,8 @@
       "description": "Un’unica scheda Invia feedback per un Bug, un’Idea o una Domanda, che si apre da Aiuto, Segnala un bug, Proponi una funzione e dal menu, con il tipo già scelto. I membri scrivono cosa è successo o cosa aiuterebbe (fino a 2.000 caratteri) e possono allegare uno screenshot (PNG, JPEG o WebP, fino a 3 MB). I bug arrivano in Segnalazioni di bug, le idee nella bacheca delle idee e le domande nella Posta dell’assistenza, come una chat che chiede una persona, così il team vede ogni cosa dove la vede oggi. Inviati insieme, solo per il team: la pagina, l’email di accesso del membro e alcuni errori recenti del browser (con token e indirizzi nascosti). Se disattivato: i moduli e i pulsanti restano esattamente come sono. Inizialmente disattivato."
     },
     "beta_builder_scorecard": {
-      "label": "Punti Beta Builder",
-      "description": "I membri guadagnano punti Beta Builder solo per i feedback esaminati dal team: una segnalazione di bug confermata (10; +15 se il bug li blocca; +5 per la segnalazione originale, i doppioni non danno nulla; +3 quando il team indica che i passaggi o uno screenshot sono stati utili), un’idea che il team mette in programma (10) e realizza (+20), e +1 per ogni voto degli altri membri su un’idea esaminata (al massimo 10 per idea). Al massimo 50 punti al giorno. Ogni punto è una voce di registro che si può stornare; cambiare una valutazione ne toglie i punti. Livelli: Beta Tester (25), Beta Builder (100), Founding Builder (250), ognuno con un badge e dei vantaggi; Beta Builder e Founding Builder danno anche periodi di iscrizione gratuita, che attendono la tua approvazione in Admin, Beta Builder, e non modificano mai la fatturazione da soli. I membri vedono il proprio riepilogo nelle Impostazioni e possono uscire dall’elenco pubblico Top Builder. Tu vedi i punti di tutti, li modifichi indicando un motivo, e approvi o rifiuti i periodi gratuiti; tutto è nel Registro di controllo. Inizialmente disattivato."
+      "label": "Punti Pilot Builder",
+      "description": "I membri guadagnano punti Pilot Builder solo per i feedback esaminati dal team: una segnalazione di bug confermata (10; +15 se il bug li blocca; +5 per la segnalazione originale, i doppioni non danno nulla; +3 quando il team indica che i passaggi o uno screenshot sono stati utili), un’idea che il team mette in programma (10) e realizza (+20), e +1 per ogni voto degli altri membri su un’idea esaminata (al massimo 10 per idea). Al massimo 50 punti al giorno. Ogni punto è una voce di registro che si può stornare; cambiare una valutazione ne toglie i punti. Livelli: Pilot Tester (25), Pilot Builder (100), Founding Builder (250), ognuno con un badge e dei vantaggi; Pilot Builder e Founding Builder danno anche periodi di iscrizione gratuita, che attendono la tua approvazione in Admin, Pilot Builder, e non modificano mai la fatturazione da soli. I membri vedono il proprio riepilogo nelle Impostazioni e possono uscire dall’elenco pubblico Top Builder. Tu vedi i punti di tutti, li modifichi indicando un motivo, e approvi o rifiuti i periodi gratuiti; tutto è nel Registro di controllo. Inizialmente disattivato."
     },
     "front_door_v2": {
       "label": "Porta d’ingresso v2 (dalla scheda al profilo)",
@@ -974,19 +978,19 @@
     },
     "teen_membership": {
       "label": "Iscrizione dei minorenni (13-17)",
-      "description": "Iscrizione dei minorenni (13-17), il Filmmaker Incubator. La beta resta riservata ai maggiori di 18 anni. Questo è l’interruttore principale e l’unica regola condivisa per i minorenni: nessun messaggio privato tra adulti e minorenni, profili dei minorenni privati, nessun lavoro retribuito o accordo, solo eventi sicuri, niente marketing. Non si può attivare finché ogni modulo di sicurezza per i minorenni non è attivato, un avvocato non ha segnato almeno una regola per luogo come Revisionata e la lista di controllo per la tutela prima del lancio non è completata; finché esiste un account di un minorenne, questo interruttore e i suoi moduli di sicurezza non si possono disattivare. Le date di nascita non vengono mai mostrate. Prima del lancio serve la revisione di un avvocato esperto di tutela dei minori. Inizialmente disattivato."
+      "description": "Iscrizione dei minorenni (13-17), il Filmmaker Incubator. La fase pilota resta riservata ai maggiori di 18 anni. Questo è l’interruttore principale e l’unica regola condivisa per i minorenni: nessun messaggio privato tra adulti e minorenni, profili dei minorenni privati, nessun lavoro retribuito o accordo, solo eventi sicuri, niente marketing. Non si può attivare finché ogni modulo di sicurezza per i minorenni non è attivato, un avvocato non ha segnato almeno una regola per luogo come Revisionata e la lista di controllo per la tutela prima del lancio non è completata; finché esiste un account di un minorenne, questo interruttore e i suoi moduli di sicurezza non si possono disattivare. Le date di nascita non vengono mai mostrate. Prima del lancio serve la revisione di un avvocato esperto di tutela dei minori. Inizialmente disattivato."
     },
     "collective_plus": {
       "label": "Livelli Collective+",
       "description": "L’iscrizione resta gratuita; i livelli a pagamento sono Collective+ Emerging, Collective+ Talent, Collective+ Creator, Collective+ Talent & Creator e Studio. Se attivato, Collective+ Talent e Collective+ Creator diventano opzioni separate: nessuno dei due comprende l’altro. Collective+ Emerging è la base di entrambi; Studio comprende ancora tutto. Collective+ Talent & Creator è un solo account e un solo profilo: il livello di un membro più un extra Collective+ Talent o Collective+ Creator, per un periodo stabilito o senza scadenza, che solo un Super Admin dà o toglie (ogni volta è nel Registro di controllo). Finché è disattivato, ogni controllo dei livelli funziona come prima (ogni livello comprende quelli inferiori). Inizialmente disattivato."
     },
     "beta_points": {
-      "label": "Punti beta (regole 2027)",
-      "description": "Richiede che i punti Beta Builder siano attivati. Passa il riepilogo ai punti beta approvati per il 2027: li dà fare test, mai l’attività nella community. Un bug confermato dà 5, 10 o 20 punti in base al livello stabilito dal team (minore, grave, critico o di sicurezza), +3 per passaggi chiari, uno screenshot o un video; un doppione dà 1; un’idea accettata dal team dà 5, e +5 quando viene realizzata. I moltiplicatori aumentano i punti dei test, mai i mesi, e conta solo il più alto: ×2 sul dispositivo di questa fase, ×2 durante un bug bash che annunci, ×2 nella release candidate, ×1,5 per chi fa test ogni settimana della fase. Post, commenti, eventi e voti diventano punti community (solo un riconoscimento). Le date delle fasi e i bug bash si impostano tramite il servizio dati dal Super Admin, tutto nel Registro di controllo; la loro pagina in Admin arriverà con gli strumenti Super Admin. Finché è attivato, i livelli precedenti e i mesi gratuiti non vengono assegnati; seguiranno i premi 2027. Inizialmente disattivato."
+      "label": "Punti pilota (regole 2027)",
+      "description": "Richiede che i punti Pilot Builder siano attivati. Passa il riepilogo ai punti pilota approvati per il 2027: li dà fare test, mai l’attività nella community. Un bug confermato dà 5, 10 o 20 punti in base al livello stabilito dal team (minore, grave, critico o di sicurezza), +3 per passaggi chiari, uno screenshot o un video; un doppione dà 1; un’idea accettata dal team dà 5, e +5 quando viene realizzata. I moltiplicatori aumentano i punti dei test, mai i mesi, e conta solo il più alto: ×2 sul dispositivo di questa fase, ×2 durante un bug bash che annunci, ×2 nella release candidate, ×1,5 per chi fa test ogni settimana della fase. Post, commenti, eventi e voti diventano punti community (solo un riconoscimento). Le date delle fasi e i bug bash si impostano tramite il servizio dati dal Super Admin, tutto nel Registro di controllo; la loro pagina in Admin arriverà con gli strumenti Super Admin. Finché è attivato, i livelli precedenti e i mesi gratuiti non vengono assegnati; seguiranno i premi 2027. Inizialmente disattivato."
     },
     "guided_tour": {
       "label": "Tour guidato",
-      "description": "Dopo i passaggi di benvenuto, un breve tour sullo schermo accompagna ogni nuovo membro nella community, una tappa alla volta: il feed, i membri, gli Spazi e gli eventi, i messaggi, i pulsanti Segnala un bug e Proponi una funzione, i punti Beta Builder (quando sono attivati), Aiuto e Impostazioni. Ogni tappa evidenzia la parte della pagina di cui parla, con Avanti, Indietro e Salta e i puntini di avanzamento. Parte da solo una volta, si può saltare, riprende da dove il membro si era fermato e si può rivedere da Aiuto. I membri possono disattivarlo nelle Impostazioni (Mostra il tour guidato). Admin, Percorso di benvenuto conta i membri che l’hanno finito. Inizialmente disattivato."
+      "description": "Dopo i passaggi di benvenuto, un breve tour sullo schermo accompagna ogni nuovo membro nella community, una tappa alla volta: il feed, i membri, gli Spazi e gli eventi, i messaggi, i pulsanti Segnala un bug e Proponi una funzione, i punti Pilot Builder (quando sono attivati), Aiuto e Impostazioni. Ogni tappa evidenzia la parte della pagina di cui parla, con Avanti, Indietro e Salta e i puntini di avanzamento. Parte da solo una volta, si può saltare, riprende da dove il membro si era fermato e si può rivedere da Aiuto. I membri possono disattivarlo nelle Impostazioni (Mostra il tour guidato). Admin, Percorso di benvenuto conta i membri che l’hanno finito. Inizialmente disattivato."
     },
     "link_hints": {
       "label": "Descrizioni dei link",
@@ -1011,6 +1015,10 @@
     "newsletter_subscribers_view": {
       "label": "Elenco degli iscritti alla newsletter",
       "description": "Se attivato, Admin › Newsletter e notifiche push mostra una sezione Iscritti alla newsletter (la vede solo il Super Admin): tutti quelli che si sono iscritti alla newsletter sul sito web, letti in diretta dal suo elenco, più chi è nell’elenco dei visitatori della community. Ogni persona è indicata come Iscrizione completa (ha compilato anche la scheda di iscrizione, con un link per aprirla) o Solo newsletter, con la data di iscrizione e lo stato. I totali mostrano tutti, le iscrizioni complete, solo newsletter, gli ultimi 7 giorni e i disiscritti; puoi cercare per email. Rimuovi toglie per sempre un indirizzo dall’elenco, dopo la tua conferma. Ogni consultazione dell’elenco e ogni rimozione viene scritta nel Registro di controllo, senza l’indirizzo completo. Nulla viene copiato nella community. Se disattivato, il pannello Newsletter è esattamente come prima. Inizialmente disattivato."
+    },
+    "near_me": {
+      "label": "Vicino a me",
+      "description": "Un’opzione Vicino a me nel menu e in Scopri. Apre un’unica pagina con le persone, i progetti, gli eventi, i lavori (Bacheca lavori) e le opportunità (casting) vicino al membro: prima la sua città, poi il resto del suo Stato negli USA. I luoghi vengono da ciò che i membri hanno messo nel profilo e scelto di mostrare, e da ciò che è stato scritto in ogni annuncio; un progetto conta come vicino quando lo è la persona che lo guida. Mostra anche la sezione locale, le crew indie, le proiezioni, i nuovi membri e le persone disponibili a lavorare, e ciò che il Collective fa online. Non usa mai la posizione del dispositivo. Ogni parte segue il proprio interruttore. Inizialmente disattivato."
     }
   },
   "spaceModules": {
@@ -2525,7 +2533,7 @@
         "4": "Come guadagnare il tuo anno",
         "5": "Mostraci il tuo lavoro",
         "6": "Un messaggio da Joseph",
-        "7": "Inizia il beta test",
+        "7": "Inizia il test pilota",
         "A": "Hai guadagnato punti",
         "B": "Hai raggiunto un nuovo livello",
         "C": "Ci manchi"
@@ -2749,6 +2757,56 @@
     "talentCreatorOff": "Disponibile finché Livelli Collective+ è attivato.",
     "studioSoon": "Non ancora disponibile per i membri: nessuno può sceglierlo o pagarlo. I membri che ce l’hanno già lo mantengono.",
     "howToChange": "Per cambiare chi può usare un modulo, aprilo qui sotto e scegli il suo livello in “Chi può usarlo”."
+  },
+  "LevelsEditor": {
+    "summary": "{{levels}} livelli. {{count}} moduli su {{total}} aperti a tutti.",
+    "intro": "L’iscrizione Community è gratuita. Apri un livello per vedere cosa offre o per modificarlo. Le spunte dei moduli qui e i riquadri “Chi può usarlo” qui sotto sono la stessa impostazione, quindi coincidono sempre.",
+    "alwaysOpen": "L’accesso, il profilo e le impostazioni di ogni membro, le segnalazioni e i blocchi sono sempre aperti a tutti. Non sono in questi elenchi, quindi nessun livello può perderli.",
+    "opens_one": "Apre {{count}} modulo",
+    "opens_many": "Apre {{count}} di moduli",
+    "opens_other": "Apre {{count}} moduli",
+    "adminsOnly": "Per ora solo per gli admin: {{list}}.",
+    "edit": "Modifica",
+    "editLevel": "Modifica {{name}}",
+    "formLabel": "Modifica di {{name}}",
+    "name": "Nome mostrato",
+    "nameHint": "Lascia vuoto per il nome predefinito, {{name}}.",
+    "unlocksField": "Elenco “Sblocca”, una voce per riga",
+    "unlocksHint": "Lascia vuoto per l’elenco predefinito.",
+    "unlocksHintNone": "Lascia vuoto per non avere un elenco proprio.",
+    "languages": "Le tue parole appaiono come le scrivi in ogni lingua. Quelle predefinite sono tradotte.",
+    "price": "Prezzo mensile per le nuove iscrizioni, in dollari USA",
+    "priceHint": "Ora {{price}}. I membri che pagano già mantengono il prezzo di quando si sono iscritti.",
+    "free": "Community è sempre gratis, quindi non c’è un prezzo da modificare.",
+    "priceUnknown": "Al momento il prezzo non può essere letto, quindi non si può modificare.",
+    "modules": "Moduli aperti da questo livello",
+    "modulesHint": "Spuntare un modulo qui lo cambia solo per questo livello. Alcune azioni all’interno di un modulo, come pubblicare un lavoro, hanno un livello proprio.",
+    "canLook": "gli altri possono guardare",
+    "off": "disattivato",
+    "adminsTag": "ora solo per gli admin",
+    "lastLevel": "Nessun altro livello lo apre. Per chiuderlo a tutti, disattiva il modulo qui sotto.",
+    "lastLive": "Nessun altro livello apre Diretta. Senza questa spunta è solo per gli admin.",
+    "both": "{{both}} comprende {{talent}} e {{creator}}, e apre ciò che apre l’uno o l’altro. Per cambiare i suoi moduli, modifica uno dei due.",
+    "bothOff": "Con Livelli Collective+ disattivato, {{both}} non viene offerto e non ha moduli propri.",
+    "alsoTitle": "Questo cambia anche {{both}}",
+    "also": "{{both}} comprende {{talent}} e {{creator}}, quindi questi moduli cambiano anche lì: {{list}}.",
+    "alsoAgree": "Sì, cambia anche {{both}}",
+    "needAgree": "Spunta la casella per cambiare anche {{both}}, oppure annulla quei moduli.",
+    "saved": "Salvato.",
+    "partly": "Alcune modifiche sono state salvate. Le altre sono ancora nel modulo da compilare.",
+    "confirmTitle": "Cambiare il prezzo di {{name}}?",
+    "confirm": "Da {{old}} a {{next}} al mese, solo per le nuove iscrizioni. I membri che pagano già mantengono il prezzo di quando si sono iscritti, anche al rinnovo.",
+    "confirmStripe": "L’iscrizione a pagamento riapre al nuovo prezzo quando il prezzo Stripe corrispondente viene salvato in Admin › Fatturazione.",
+    "confirmYes": "Cambia il prezzo",
+    "back": "Torna indietro",
+    "refused": {
+      "nameLong": "Il nome può avere al massimo 40 caratteri.",
+      "nameTaken": "Un altro livello ha già questo nome.",
+      "listLong": "L’elenco “Sblocca” può avere al massimo 8 righe.",
+      "lineLong": "Ogni riga di “Sblocca” può avere al massimo 80 caratteri.",
+      "price": "Scrivi un prezzo mensile da $0.50 a $500.00, ad esempio 12.99.",
+      "priceMoved": "Il prezzo è cambiato durante la modifica. Controllalo e riprova."
+    }
   },
   "CardEdit": {
     "edit": "Modifica",

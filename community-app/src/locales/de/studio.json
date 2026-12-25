@@ -46,14 +46,14 @@
     "chapters": "Chapter",
     "crews": "Indie-Crews",
     "ideas": "Funktion vorschlagen",
-    "feedback": "Feedback"
+    "feedback": "Feedback",
+    "near-me": "In meiner Nähe"
   },
   "UserMenu": {
     "accountMenu": "Kontomenü",
     "viewMyProfile": "Mein Profil ansehen",
     "myProfile": "Mein Profil",
     "editProfile": "Profil bearbeiten",
-    "rolesSkills": "Meine Rollen & Fähigkeiten",
     "myProjects": "Meine Projekte",
     "roughCuts": "Rough Cuts",
     "mySubmissions": "Meine Einreichungen",

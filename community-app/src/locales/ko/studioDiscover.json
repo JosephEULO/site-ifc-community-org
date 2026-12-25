@@ -97,11 +97,13 @@
     "tabs": {
       "all": "전체",
       "people": "사람",
+      "near": "내 주변",
       "projects": "프로젝트",
       "spaces": "룸",
       "events": "이벤트",
       "opportunities": "기회",
-      "resources": "자료실"
+      "resources": "자료실",
+      "nearPeople": "내 주변 사람"
     },
     "seekingOne": "찾는 역할: {{role}}",
     "titles": {
@@ -195,5 +197,33 @@
       "paid": "유급",
       "unpaid": "무급"
     }
+  },
+  "Near": {
+    "noPlace": "도시를 추가하고 주변을 살펴보세요",
+    "noPlaceBody": "도시는 프로필에서 가져오며, 기기에서는 절대 가져오지 않아요.",
+    "addPlace": "내 도시 추가",
+    "none": "아직 주변에 아무것도 없어요",
+    "noneBody": "{{place}} 주변에는 아직 표시할 항목이 없어요.",
+    "browse": "지역으로 살펴보기",
+    "title": "내 주변",
+    "intro": "{{place}} 주변의 사람, 프로젝트, 이벤트, 일거리, 기회.",
+    "introEmpty": "내 주변의 사람, 프로젝트, 이벤트, 일거리, 기회.",
+    "people": "사람",
+    "projects": "프로젝트",
+    "events": "이벤트",
+    "gigs": "일거리",
+    "opportunities": "기회",
+    "nothingYet": "주변에 아직 없는 항목: {{list}}.",
+    "photoLabel": "‘내 주변’ 상단 사진",
+    "chapter": "우리 지역 지부",
+    "openToWork": "일 구하는 중",
+    "newMembers": "새 멤버",
+    "crews": "인디 크루",
+    "screenings": "상영회",
+    "online": "Collective와 온라인으로",
+    "onlineBody": "어디에 있든 모든 멤버에게 열려 있어요.",
+    "onlinePlaces": "온라인에서 언제나 열려 있는 곳",
+    "remoteGig": "원격 일거리",
+    "remoteCall": "원격 캐스팅 공고"
   }
 }

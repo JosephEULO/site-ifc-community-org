@@ -705,6 +705,41 @@ body {
   .kc-step-in { animation: sheet-in 220ms ease-out both; }
 }
 
+/* The SparkScore card's film countdown (SPARK-001). --leader is how far round the hand is, 0 to 1; the ring, the sweep
+   and the hand all read it, so they stay together. While counting it runs once a number (750ms, as in the component);
+   then it glides to the score. */
+@property --leader { syntax: '<number>'; inherits: true; initial-value: 0; }
+/* Everything in it is a share of the ring, and the ring is a share of the card, so it keeps its proportions on any screen. */
+.score-leader-box { container-type: inline-size; }
+.score-leader { --ring: clamp(7.5rem, 46cqi, 13rem); gap: calc(var(--ring) * 0.17); padding-block: calc(var(--ring) * 0.17) calc(var(--ring) * 0.14); transition: --leader 1s ease-out; }
+/* Beside the breakdown it has a tall panel to itself, so the ring takes more of it. */
+@container score (min-width: 42rem) { .score-leader { --ring: clamp(7.5rem, 62cqi, 15rem); } }
+.score-leader-ring { width: var(--ring); height: var(--ring); }
+.score-leader.is-counting { transition: none; animation: score-leader-sweep 750ms linear infinite; }
+@keyframes score-leader-sweep { from { --leader: 0; } to { --leader: 1; } }
+.score-leader-plate, .score-leader-cross { position: absolute; z-index: -1; top: 50%; left: 50%; width: 90rem; height: 90rem; translate: -50% -50%; pointer-events: none; }
+.score-leader-plate {
+  background:
+    conic-gradient(color-mix(in srgb, var(--color-tungsten) 17%, transparent) calc(var(--leader) * 360deg), transparent 0),
+    radial-gradient(circle, #5a4312 0, #35280f 12rem, #211a0d 26rem, #1a150c 44rem);
+}
+/* The cross stops under the ring, so no line runs through the title. */
+.score-leader-cross {
+  color: color-mix(in srgb, var(--color-tungsten) 45%, transparent);
+  background:
+    linear-gradient(currentColor, currentColor) 0 50% / 100% 1px no-repeat,
+    linear-gradient(currentColor, currentColor) 50% 0 / 1px calc(50% + var(--ring) * 0.597) no-repeat;
+}
+.score-leader-marks { position: absolute; z-index: -1; top: 50%; left: 50%; width: calc(var(--ring) * 1.389); height: calc(var(--ring) * 1.389); max-width: none; translate: -50% -50%; color: color-mix(in srgb, var(--color-tungsten) 48%, transparent); }
+@media (prefers-reduced-motion: no-preference) {
+  .score-leader-count { animation: score-leader-count 160ms ease-out; }
+  /* The small wobble of film in the gate, while it runs. */
+  .is-counting .score-leader-marks, .is-counting .score-leader-cross { animation: score-leader-weave 600ms steps(1) infinite; }
+}
+@media (prefers-reduced-motion: reduce) { .score-leader { transition: none; } }
+@keyframes score-leader-count { from { opacity: 0.2; transform: scale(1.06); } }
+@keyframes score-leader-weave { 0% { transform: translate(0, 0); } 25% { transform: translate(0.6px, -0.8px); } 50% { transform: translate(-0.5px, 0.5px); } 75% { transform: translate(0.3px, 0.9px); } }
+
 /*
   Languages in other scripts (LANG-015). Latin letters and numbers keep Inter and Cormorant Garamond; the script's own
   letters come from the matching Noto family (core/i18n/fonts.ts loads it only for that language).

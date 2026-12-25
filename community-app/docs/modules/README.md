@@ -69,10 +69,39 @@ build them, together with checkout.
   defined** (a date, a member count or an invite wave) and needs the owner's decision before checkout is built.
 - **Annual billing gives 2 months free**, i.e. 10 times the monthly price for 12 months.
 
-Nothing is charged anywhere until billing is switched on (Stripe keys and each plan's Stripe price). The prices are on
+Nothing is charged anywhere until billing is switched on (Stripe keys and each plan's Stripe price). The built-in prices are on
 the Member levels card and the Membership settings page (src/core/membership/tiers.ts, with `TALENT_CREATOR_DOLLARS`),
 and in the stored plans (cloudflare/data/src/modules/billing.js `START_PLANS`, which includes `talent_creator` since
 PLUS-002).
+
+### Editing the levels (MOD-001; owner, Dec 23, 2026)
+
+Switch `member_levels_editor`: a feature of Admin, **off to start**; a missing row reads off. Migration
+`0087_member_levels_editor.sql` (additive: the switch row, three new tables, one nullable column). While it is off, the
+Member levels card, every name and every price are the built-in ones, exactly as before.
+
+While it is on, the card folds (the section and each level, remembered in the browser like the module groups) and a Super
+Admin can edit each level. Every edit is a Super Admin only route and one Audit log line.
+
+- **Modules it opens.** Saved with the same `setModuleAccess` as "Who can use it". `src/core/membership/levelModules.ts`
+  works out which of the five stored levels a rule opens under the way in force (ladder or separate options), flips the
+  edited one and saves exactly that set, so no other level changes. Collective+ Talent & Creator holds two levels, so it has no
+  ticks of its own; a Talent or Creator change that also changes it is listed and needs its own yes. A module can't lose its
+  last level (switch it off instead), except Live, which goes back to admins only. A set that isn't the same both ways is
+  saved as named levels, so flipping `collective_plus` later keeps it for the single levels.
+- **Shown name and Unlocks list.** Stored in `member_level_words`; the ids never change; empty is the built-in wording. A
+  name shows in `tierName` and inside sentences (`core/membership/levelWords.ts` `withLevelNames`, applied where sentences are
+  read). Edited words show as typed in every language; the built-in ones stay translated. Kept built-in: "Community" and
+  "Studio" inside a sentence (everyday words), old Audit log lines, and Stripe's product names.
+- **Monthly price, new sign-ups only.** Stored in `member_level_prices` (cents, $0.50 to $500.00). `billing.js` `planRows`
+  is the one reader: the plans, checkout and the card all use it. `subscriptions.price_cents` records what each subscription
+  was sold at; a price edit never touches a subscription. Checkout refuses (409) when the price the member was shown isn't
+  the price now, and when the plan's Stripe price isn't active, monthly, US dollars and exactly the saved amount.
+- **Switched off again:** names, lists and prices go back to the built-in ones together, for showing and for charging. The
+  edits are kept and come back with the switch. Members who joined at an edited price keep it. Module rules stay as saved.
+- **When Stripe is connected** (the owner's decision, not done): create a monthly USD price for each saved amount and paste its
+  id in Admin › Billing. After each price edit, create a new Stripe price (an amount can't be changed) and paste that id; leave
+  the old price active for the members on it. `plan_stripe_prices` remembers replaced ids, so their renewals still count.
 
 ## Building a new module with the kit (KIT-001, Dec 18, 2026)
 

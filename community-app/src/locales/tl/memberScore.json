@@ -2,6 +2,7 @@
   "title": "Ang {{name}} mo",
   "private": "Ikaw lang ang makakakita nito. Hindi ito ipinapakita sa iba, at walang ranking.",
   "meter": "Ang {{name}} mo: {{score}} sa 100",
+  "replay": "I-play ang countdown",
   "breakdown": "Paano ito nabubuo",
   "points": "{{points}} sa {{max}}",
   "how": "Binibilang ang mga ginawa mo rito kamakailan at kung gaano kakumpleto ang profile mo. May limitasyon ang bawat bahagi, kaya hindi na nadaragdagan kapag nag-post ka nang higit sa ilang beses; ang mga reply mula sa ibang miyembro ang nagpapataas nito.",

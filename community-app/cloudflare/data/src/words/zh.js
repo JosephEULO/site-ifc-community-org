@@ -17,7 +17,6 @@ export default {
   'invite.signIn': '在这里用这个邮箱地址登录：{{url}}',
   'layout.belong': '无论你现在在做什么，项目是大是小，这里都有你的位置。',
   'layout.by': '作者：',
-  'layout.closing': '片场见，',
   'layout.comingUp': '*即将*举行',
   'layout.community': '来自*社区*的新鲜事',
   'layout.digestHeading': '你好，{{n}}，我们为你留了*座位*',
@@ -192,6 +191,7 @@ export default {
   'push.waitlist_spot': '有一场活动为你空出了名额',
   'sig.facebookGroup': 'Facebook 小组',
   'sig.followCollective': '关注 Collective：',
+  'sig.withKindness': '谨致善意，',
   'sig.followMyWork': '关注我的作品',
   'sig.saveContact': '保存我的联系方式',
 };

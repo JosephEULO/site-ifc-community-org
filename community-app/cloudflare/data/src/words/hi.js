@@ -17,7 +17,6 @@ export default {
   'invite.signIn': 'इस ईमेल पते से यहाँ साइन इन करें: {{url}}',
   'layout.belong': 'आप इस समय जिस भी चीज़ पर काम कर रहे हों, छोटी हो या बड़ी, यह जगह आपकी अपनी है।',
   'layout.by': 'पोस्ट करने वाले:',
-  'layout.closing': 'सेट पर मिलते हैं,',
   'layout.comingUp': 'आगे *क्या है*',
   'layout.community': '*समुदाय* से ताज़ा',
   'layout.digestHeading': 'नमस्ते {{n}}, हमने आपके लिए एक *सीट* रखी है',
@@ -192,6 +191,7 @@ export default {
   'push.waitlist_spot': 'एक इवेंट में आपके लिए जगह खाली हुई है',
   'sig.facebookGroup': 'Facebook ग्रुप',
   'sig.followCollective': 'Collective को फ़ॉलो करें: ',
+  'sig.withKindness': 'दयालुता के साथ,',
   'sig.followMyWork': 'मेरा काम फ़ॉलो करें',
   'sig.saveContact': 'मेरा कॉन्टैक्ट सेव करें',
 };

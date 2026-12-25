@@ -34,3 +34,14 @@ These English phrases drop the number for exactly 1 ("Once", "You skipped one st
 `node scripts/check-i18n.mjs --warnings` for the ones that still leave the number out:
 `admin:Onboarding.invitedOn`, `admin:Onboarding.mail.opens`, `admin:Onboarding.mail.times`,
 `admin:InvitationCard.timeline.opens`, `admin:InvitationCard.insights.lastOf`, `onboarding:Finished.skipped`.
+
+Added on Dec 25 2026, with the words that came in from the Pilot, Near Me and Member levels work:
+
+- `admin:LevelsEditor.confirm` | From {{old}} to {{next}} a month, for new sign ups only. Members who already pay keep the price they joined at, also when it renews. | Mula {{old}} magiging {{next}} bawat buwan, para sa mga bagong sign-up lang. Mananatili sa mga miyembrong nagbabayad na ang presyo noong sumali sila, pati kapag nag-renew. | a promise to members who already pay: check that it says their price stays, also when it renews
+- `admin:LevelsEditor.unlocksField` | Unlocks list, one line each | Listahang “Nabubuksan,” isang linya bawat isa | the name of the “Unlocks” list
+- `badges:names.beta_builder` | Pilot Builder | Pilot Builder | “Pilot” replaced “Beta” (PILOT-001): a trial phase, not an aeroplane pilot
+- `admin:modules.beta_points.label` | Pilot points (2027 rules) | Mga Pilot point (mga patakaran sa 2027) | “Pilot points”, the same word
+- `studioDiscover:Near.title` | Near Me | Malapit sa Akin | “Near Me”, a menu item and a page title
+- `studioDiscover:Near.openToWork` | Open to work | Bukas sa trabaho | the heading over people who say they are open to work
+- `studioDiscover:Near.nothingYet` | Nothing near you yet: {{list}}. | Wala pang malapit sa iyo: {{list}}. | the list holds things like events and gigs; does the sentence read well before it
+- `emails: sig.withKindness` | With Kindness, | Nang may kabaitan, | the sign-off over Joseph Eulo’s signature in every email

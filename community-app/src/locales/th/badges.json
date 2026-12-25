@@ -2,6 +2,8 @@
   "title": "แบดจ์ของคุณ",
   "private": "มีแค่คุณที่เห็นแบดจ์ของคุณ ปักหมุดแบดจ์ที่อยากให้แสดงบนโปรไฟล์",
   "count": "ได้แล้ว {{earned}} จาก {{total}}",
+  "earnedHeading": "ได้รับแล้ว",
+  "toEarnHeading": "ยังรอให้คุณได้รับ",
   "earnedOn": "ได้รับเมื่อ {{date}}",
   "notYet": "ยังไม่ได้รับ",
   "pin": "ปักหมุดบนโปรไฟล์",
@@ -25,8 +27,8 @@
     "collective_fellow_3": "Collective Fellow III",
     "collective_fellow_4": "Collective Fellow IV",
     "luminary": "Luminary",
-    "beta_tester": "Beta Tester",
-    "beta_builder": "Beta Builder",
+    "beta_tester": "Pilot Tester",
+    "beta_builder": "Pilot Builder",
     "founding_builder": "Founding Builder"
   },
   "how": {
@@ -44,9 +46,9 @@
     "collective_fellow_3": "ชวน 20 คนเข้ามาเป็นสมาชิกผ่านลิงก์คำเชิญของคุณ",
     "collective_fellow_4": "ชวน 50 คนเข้ามาเป็นสมาชิกผ่านลิงก์คำเชิญของคุณ",
     "luminary": "ทำ SparkScore ให้ถึง 100",
-    "beta_tester": "ได้คะแนน Beta Builder ครบ 25 จากฟีดแบ็กที่ทีมตรวจแล้ว",
-    "beta_builder": "ได้คะแนน Beta Builder ครบ 100",
-    "founding_builder": "ได้คะแนน Beta Builder ครบ 250"
+    "beta_tester": "ได้คะแนน Pilot Builder ครบ 25 จากฟีดแบ็กที่ทีมตรวจแล้ว",
+    "beta_builder": "ได้คะแนน Pilot Builder ครบ 100",
+    "founding_builder": "ได้คะแนน Pilot Builder ครบ 250"
   },
   "luminary": {
     "eyebrow": "แบดจ์สูงสุด",

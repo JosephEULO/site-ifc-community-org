@@ -145,7 +145,7 @@ export function getMyScorecard(claimed: Viewer): Promise<Scorecard | null> {
 export function setHideFromTop(claimed: Viewer, hide: boolean): Promise<WriteResult<{ hideFromTop: boolean }>> {
   const v = me(claimed);
   if (!v.member) return fail('Sign in first.');
-  if (!on()) return fail('Beta Builder points are switched off right now.');
+  if (!on()) return fail('Pilot Builder points are switched off right now.');
   if (hide) hidden.add(v.member.id); else hidden.delete(v.member.id);
   return delay({ ok: true, value: { hideFromTop: hide } });
 }
@@ -154,7 +154,7 @@ export function setHideFromTop(claimed: Viewer, hide: boolean): Promise<WriteRes
 export function setRewardPath(claimed: Viewer, path: RewardPath): Promise<WriteResult<{ rewardPath: RewardPath }>> {
   const v = me(claimed);
   if (!v.member) return fail('Sign in first.');
-  if (!on()) return fail('Beta Builder points are switched off right now.');
+  if (!on()) return fail('Pilot Builder points are switched off right now.');
   if (!(REWARD_PATHS as readonly string[]).includes(path)) return fail('Choose Emerging, Talent, Creator, or Talent + Creator.');
   const id = v.member.id;
   paths.set(id, path);

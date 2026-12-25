@@ -1,7 +1,7 @@
 {
   "levels": {
-    "beta_tester": "Beta Tester",
-    "beta_builder": "Beta Builder",
+    "beta_tester": "Pilot Tester",
+    "beta_builder": "Pilot Builder",
     "founding_builder": "Founding Builder"
   },
   "perks": {
@@ -35,7 +35,7 @@
     "upvote": "Баллы за каждый голос других участников, когда команда сайта рассмотрела вашу идею: {{count}}, но не больше {{cap}} за идею.",
     "zero": "За дубликаты, спам, а также сообщения и идеи, которые не приняты в работу, баллов нет.",
     "daily": "Баллов в день: не больше {{count}}.",
-    "levels": "Beta Tester: от {{a}} баллов, Beta Builder: от {{b}}, Founding Builder: от {{c}}.",
+    "levels": "Pilot Tester: от {{a}} баллов, Pilot Builder: от {{b}}, Founding Builder: от {{c}}.",
     "post_one": "{{count}} балл за ваш собственный пост, но не больше {{cap}} в день.",
     "post_few": "{{count}} балла за ваш собственный пост, но не больше {{cap}} в день.",
     "post_many": "{{count}} баллов за ваш собственный пост, но не больше {{cap}} в день.",
@@ -66,7 +66,7 @@
     "earned_other": "Платное членство здесь не дарят, а зарабатывают: всего не больше {{count}} месяца."
   },
   "Card": {
-    "title": "Баллы Beta Builder",
+    "title": "Баллы Pilot Builder",
     "description": "Баллы за сообщения об ошибках и идеи, которые рассмотрела команда сайта, и за участие в жизни сообщества. Участия мы ждём от каждого.",
     "points_one": "{{count}} балл",
     "points_few": "{{count}} балла",

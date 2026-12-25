@@ -27,3 +27,14 @@ One line each: `namespace:key` | English | Italian | why it is unsure.
 - `networking:Printer.sides` | Sides | Lati | sides: check the sense
 - `admin:ModulesPanel.actions.talent.talent` | An Actors & Crew listing | Un annuncio in Attori e troupe | listing: annuncio here, scheda elsewhere
 - `emails and push: mail.hibernation.soon` | You haven’t used the community in a while. In {{days}} days, on {{when}}, your account will be hibernated: hidden from the directory, search and profile pages. Nothing is deleted. | Non usi la community da un po’. Il {{when}} (giorni rimasti: {{days}}) il tuo account verrà ibernato, cioè nascosto dall’elenco dei membri, dalla ricerca e dalle pagine dei profili. Non viene eliminato nulla. | stiff, so any number fits
+
+Added on Dec 25 2026, with the words that came in from the Pilot, Near Me and Member levels work:
+
+- `admin:LevelsEditor.confirm` | From {{old}} to {{next}} a month, for new sign ups only. Members who already pay keep the price they joined at, also when it renews. | Da {{old}} a {{next}} al mese, solo per le nuove iscrizioni. I membri che pagano già mantengono il prezzo di quando si sono iscritti, anche al rinnovo. | a promise to members who already pay: check that it says their price stays, also when it renews
+- `admin:LevelsEditor.unlocksField` | Unlocks list, one line each | Elenco “Sblocca”, una voce per riga | the name of the “Unlocks” list
+- `badges:names.beta_builder` | Pilot Builder | Pilot Builder | “Pilot” replaced “Beta” (PILOT-001): a trial phase, not an aeroplane pilot
+- `admin:modules.beta_points.label` | Pilot points (2027 rules) | Punti pilota (regole 2027) | “Pilot points”, the same word
+- `studioDiscover:Near.title` | Near Me | Vicino a me | “Near Me”, a menu item and a page title
+- `studioDiscover:Near.openToWork` | Open to work | Disponibili a lavorare | the heading over people who say they are open to work
+- `studioDiscover:Near.nothingYet` | Nothing near you yet: {{list}}. | Ancora niente vicino a te: {{list}}. | the list holds things like events and gigs; does the sentence read well before it
+- `emails: sig.withKindness` | With Kindness, | Con gentilezza, | the sign-off over Joseph Eulo’s signature in every email

@@ -99,11 +99,13 @@
     "tabs": {
       "all": "Tutto",
       "people": "Persone",
+      "near": "Vicino a me",
       "projects": "Progetti",
       "spaces": "Stanze",
       "events": "Eventi",
       "opportunities": "Opportunità",
-      "resources": "Risorse"
+      "resources": "Risorse",
+      "nearPeople": "Persone vicino a me"
     },
     "seekingOne": "Cerca {{role}}",
     "titles": {
@@ -211,5 +213,33 @@
       "paid": "Retribuito",
       "unpaid": "Non retribuito"
     }
+  },
+  "Near": {
+    "noPlace": "Aggiungi la tua città per vedere cosa c’è vicino a te",
+    "noPlaceBody": "La città viene dal tuo profilo, mai dal tuo dispositivo.",
+    "addPlace": "Aggiungi la mia città",
+    "none": "Ancora niente nelle vicinanze",
+    "noneBody": "Per ora non c’è nulla da mostrare nei dintorni di {{place}}.",
+    "browse": "Sfoglia per luogo",
+    "title": "Vicino a me",
+    "intro": "Persone, progetti, eventi, lavori e opportunità nei dintorni di {{place}}.",
+    "introEmpty": "Persone, progetti, eventi, lavori e opportunità intorno a te.",
+    "people": "Persone",
+    "projects": "Progetti",
+    "events": "Eventi",
+    "gigs": "Lavori",
+    "opportunities": "Opportunità",
+    "nothingYet": "Ancora niente vicino a te: {{list}}.",
+    "photoLabel": "Intestazione di Vicino a me",
+    "chapter": "La tua sezione locale",
+    "openToWork": "Disponibili a lavorare",
+    "newMembers": "Nuovi membri",
+    "crews": "Crew indie",
+    "screenings": "Proiezioni",
+    "online": "Online con il Collective",
+    "onlineBody": "Aperto a ogni membro, ovunque tu sia.",
+    "onlinePlaces": "Sempre aperti online",
+    "remoteGig": "Lavoro da remoto",
+    "remoteCall": "Casting da remoto"
   }
 }

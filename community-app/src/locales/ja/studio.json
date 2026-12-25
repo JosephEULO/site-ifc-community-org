@@ -45,14 +45,14 @@
     "chapters": "支部",
     "crews": "インディークルー",
     "ideas": "機能を提案",
-    "feedback": "フィードバック"
+    "feedback": "フィードバック",
+    "near-me": "近く"
   },
   "UserMenu": {
     "accountMenu": "アカウントメニュー",
     "viewMyProfile": "自分のプロフィールを見る",
     "myProfile": "自分のプロフィール",
     "editProfile": "プロフィールを編集",
-    "rolesSkills": "自分の役割とスキル",
     "myProjects": "自分のプロジェクト",
     "roughCuts": "Rough Cuts",
     "mySubmissions": "自分の提出作品",

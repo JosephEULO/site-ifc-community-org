@@ -1,7 +1,7 @@
 import clsx from 'clsx';
 import type { IconName } from '@/core/modules/registry';
 
-type Name = IconName | 'play' | 'chevron' | 'search' | 'plus' | 'lock' | 'globe' | 'users' | 'spark' | 'comment' | 'applause' | 'heart' | 'insight' | 'cc' | 'arrow' | 'gear' | 'sun' | 'moon' | 'monitor' | 'film' | 'mic' | 'speaker' | 'link' | 'list' | 'listOrdered' | 'quote' | 'image' | 'bell' | 'more' | 'pin' | 'clapper' | 'calendar' | 'camera' | 'bulb' | 'scissors' | 'palette' | 'stunt' | 'dance' | 'walkie' | 'brush' | 'hanger' | 'clipboard' | 'pen' | 'creator' | 'dollar' | 'script' | 'podium' | 'cube' | 'roomsDoor' | 'trash' | 'envelope' | 'envelopeCheck' | 'envelopeOpen' | 'clock' | 'send' | 'cursorClick' | 'warning' | 'check' | 'archive';
+type Name = IconName | 'play' | 'chevron' | 'search' | 'plus' | 'lock' | 'globe' | 'users' | 'spark' | 'card' | 'comment' | 'applause' | 'heart' | 'insight' | 'cc' | 'arrow' | 'gear' | 'sun' | 'moon' | 'monitor' | 'film' | 'mic' | 'speaker' | 'link' | 'list' | 'listOrdered' | 'quote' | 'image' | 'bell' | 'more' | 'pin' | 'clapper' | 'calendar' | 'camera' | 'bulb' | 'scissors' | 'palette' | 'stunt' | 'dance' | 'walkie' | 'brush' | 'hanger' | 'clipboard' | 'pen' | 'creator' | 'dollar' | 'script' | 'podium' | 'cube' | 'roomsDoor' | 'trash' | 'envelope' | 'envelopeCheck' | 'envelopeOpen' | 'clock' | 'send' | 'cursorClick' | 'warning' | 'check' | 'archive';
 
 const paths: Record<Name, string> = {
   // Email status indicators (admin_card_v2; the owner's status table, Dec 18, 2026).
@@ -44,6 +44,8 @@ const paths: Record<Name, string> = {
   globe: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3Z',
   users: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5M16.5 11a3 3 0 1 0 0-6M17.5 14.6c1.9.6 3.1 2.4 3.5 5.4',
   spark: 'M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6',
+  /** A headshot on a card: the Profile part of the SparkScore. */
+  card: 'M5 3.5h14v17H5zM12 12a2.6 2.6 0 1 0 0-5.2 2.6 2.6 0 0 0 0 5.2ZM8 17.5c.5-2 2-3.1 4-3.1s3.5 1.1 4 3.1',
   comment: 'M4 5h16v11H9l-5 4z',
   applause: 'M7 11l4-6 1.5 1-2 5h6.5a1.5 1.5 0 0 1 1.5 1.8l-1.3 6A2 2 0 0 1 15.2 20H7zM3 11h4v9H3z',
   heart: 'M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10Z',

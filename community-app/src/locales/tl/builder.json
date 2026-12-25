@@ -1,7 +1,7 @@
 {
   "levels": {
-    "beta_tester": "Beta Tester",
-    "beta_builder": "Beta Builder",
+    "beta_tester": "Pilot Tester",
+    "beta_builder": "Pilot Builder",
     "founding_builder": "Founding Builder"
   },
   "perks": {
@@ -35,7 +35,7 @@
     "upvote": "{{count}} puntos para sa bawat upvote ng ibang miyembro kapag nasuri na ng team ang ideya mo, hanggang {{cap}} bawat ideya.",
     "zero": "Walang nakukuhang puntos ang mga duplicate, spam, at mga report o ideyang hindi tinanggap.",
     "daily": "Hanggang {{count}} puntos kada araw.",
-    "levels": "Beta Tester sa {{a}} puntos, Beta Builder sa {{b}}, Founding Builder sa {{c}}.",
+    "levels": "Pilot Tester sa {{a}} puntos, Pilot Builder sa {{b}}, Founding Builder sa {{c}}.",
     "post_one": "{{count}} puntos para sa sarili mong post, hanggang {{cap}} kada araw.",
     "post_other": "{{count}} puntos para sa sarili mong post, hanggang {{cap}} kada araw.",
     "helping_one": "{{count}} puntos para sa bawat comment sa post ng ibang miyembro, hanggang {{cap}} kada araw.",
@@ -52,7 +52,7 @@
     "earned_other": "Pinaghihirapan dito ang bayad na membership, hindi ibinibigay: hanggang {{count}} buwan sa kabuuan."
   },
   "Card": {
-    "title": "Mga puntos na Beta Builder",
+    "title": "Mga puntos na Pilot Builder",
     "description": "Mga puntos para sa mga bug report at ideyang nasuri na ng team, at para sa pakikilahok sa komunidad. Inaasahan sa bawat miyembro ang pakikilahok.",
     "points_one": "{{count}} puntos",
     "points_other": "{{count}} puntos",

@@ -2,6 +2,8 @@
   "title": "Huy hiệu của bạn",
   "private": "Chỉ bạn thấy các huy hiệu của mình. Hãy ghim những huy hiệu bạn muốn hiển thị trên hồ sơ.",
   "count": "Đã đạt {{earned}} trên {{total}}",
+  "earnedHeading": "Đã đạt được",
+  "toEarnHeading": "Còn chờ bạn đạt được",
   "earnedOn": "Đạt được ngày {{date}}",
   "notYet": "Chưa đạt được",
   "pin": "Ghim lên hồ sơ",
@@ -25,8 +27,8 @@
     "collective_fellow_3": "Collective Fellow III",
     "collective_fellow_4": "Collective Fellow IV",
     "luminary": "Luminary",
-    "beta_tester": "Beta Tester",
-    "beta_builder": "Beta Builder",
+    "beta_tester": "Pilot Tester",
+    "beta_builder": "Pilot Builder",
     "founding_builder": "Founding Builder"
   },
   "how": {
@@ -44,9 +46,9 @@
     "collective_fellow_3": "Có 20 người trở thành thành viên qua link mời của bạn.",
     "collective_fellow_4": "Có 50 người trở thành thành viên qua link mời của bạn.",
     "luminary": "Đạt SparkScore 100.",
-    "beta_tester": "Đạt 25 điểm Beta Builder với những góp ý đã được ban quản trị xem xét.",
-    "beta_builder": "Đạt 100 điểm Beta Builder.",
-    "founding_builder": "Đạt 250 điểm Beta Builder."
+    "beta_tester": "Đạt 25 điểm Pilot Builder với những góp ý đã được ban quản trị xem xét.",
+    "beta_builder": "Đạt 100 điểm Pilot Builder.",
+    "founding_builder": "Đạt 250 điểm Pilot Builder."
   },
   "luminary": {
     "eyebrow": "Huy hiệu cao nhất",

@@ -1,7 +1,7 @@
 {
   "levels": {
-    "beta_tester": "Beta Tester",
-    "beta_builder": "Beta Builder",
+    "beta_tester": "Pilot Tester",
+    "beta_builder": "Pilot Builder",
     "founding_builder": "Founding Builder"
   },
   "perks": {
@@ -35,7 +35,7 @@
     "upvote": "{{count}} điểm cho mỗi lượt bình chọn từ thành viên khác sau khi ban quản trị đã xem xét ý tưởng của bạn, tối đa {{cap}} điểm mỗi ý tưởng.",
     "zero": "Báo lỗi trùng lặp, spam, và những báo lỗi hoặc ý tưởng không được tiếp nhận thì không có điểm.",
     "daily": "Tối đa {{count}} điểm mỗi ngày.",
-    "levels": "Beta Tester khi đạt {{a}} điểm, Beta Builder khi đạt {{b}}, Founding Builder khi đạt {{c}}.",
+    "levels": "Pilot Tester khi đạt {{a}} điểm, Pilot Builder khi đạt {{b}}, Founding Builder khi đạt {{c}}.",
     "post_other": "{{count}} điểm cho một bài đăng của bạn, tối đa {{cap}} mỗi ngày.",
     "helping_other": "{{count}} điểm cho mỗi bình luận về bài đăng của thành viên khác, tối đa {{cap}} mỗi ngày.",
     "best_answer_other": "{{count}} điểm khi bình luận của bạn được chọn là câu trả lời hay nhất cho câu hỏi của ai đó, tối đa {{cap}} mỗi ngày.",
@@ -45,7 +45,7 @@
     "earned_other": "Ở đây, gói thành viên trả phí là thứ bạn đạt được, không phải được cho: tối đa {{count}} tháng tổng cộng."
   },
   "Card": {
-    "title": "Điểm Beta Builder",
+    "title": "Điểm Pilot Builder",
     "description": "Điểm cho các báo lỗi và ý tưởng đã được ban quản trị xem xét, và cho việc góp mặt trong cộng đồng. Mọi thành viên đều được mong đợi sẽ góp mặt.",
     "points_other": "{{count}} điểm",
     "noLevel": "Chưa có cấp độ",

@@ -95,7 +95,7 @@ export function AccountMenu() {
         <span className="sr-only">{t('AccountMenu.label')}</span>
       </Dropdown.Trigger>
       <Dropdown.Portal>
-        <Dropdown.Content align="end" sideOffset={8} className="z-50 max-h-[calc(100dvh-5rem)] w-60 overflow-y-auto rounded-[var(--radius-card)] border border-line bg-surface-2 p-2 shadow-2xl shadow-black/60">
+        <Dropdown.Content align="end" sideOffset={8} collisionPadding={12} className="z-50 max-h-[var(--radix-dropdown-menu-content-available-height)] w-60 overflow-y-auto rounded-[var(--radius-card)] border border-line bg-surface-2 p-2 shadow-2xl shadow-black/60">
           <Dropdown.Label className="px-3 pb-2 pt-1 text-xs text-muted"><bdi dir="ltr">@{me.handle}</bdi></Dropdown.Label>
           <Dropdown.Item asChild><Link to={`/members/${me.handle}`} className={item}>{t('AccountMenu.profile')}</Link></Dropdown.Item>
           {/* Member card (Joey, 2026-12-02): opens the member's card in the card app, while the member_card switch is on. */}

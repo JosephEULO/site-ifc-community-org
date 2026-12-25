@@ -35,3 +35,14 @@ Used all over the site, so a better word here changes many strings. From the glo
 | Connection | คอนเนกชัน |  |
 | Casting call | ประกาศแคสติ้ง |  |
 | Self-tape | เซลฟ์เทป |  |
+
+Added on Dec 25 2026, with the words that came in from the Pilot, Near Me and Member levels work:
+
+- `admin:LevelsEditor.confirm` | From {{old}} to {{next}} a month, for new sign ups only. Members who already pay keep the price they joined at, also when it renews. | จาก {{old}} เป็น {{next}} ต่อเดือน สำหรับผู้สมัครใหม่เท่านั้น สมาชิกที่จ่ายอยู่แล้วยังใช้ราคาตอนที่เข้าร่วม รวมถึงตอนต่ออายุด้วย | a promise to members who already pay: check that it says their price stays, also when it renews
+- `admin:LevelsEditor.unlocksField` | Unlocks list, one line each | รายการ “ปลดล็อก” บรรทัดละหนึ่งอย่าง | the name of the “Unlocks” list
+- `badges:names.beta_builder` | Pilot Builder | Pilot Builder | “Pilot” replaced “Beta” (PILOT-001): a trial phase, not an aeroplane pilot
+- `admin:modules.beta_points.label` | Pilot points (2027 rules) | คะแนนนำร่อง (กติกาปี 2027) | “Pilot points”, the same word
+- `studioDiscover:Near.title` | Near Me | ใกล้ฉัน | “Near Me”, a menu item and a page title
+- `studioDiscover:Near.openToWork` | Open to work | พร้อมรับงาน | the heading over people who say they are open to work
+- `studioDiscover:Near.nothingYet` | Nothing near you yet: {{list}}. | ใกล้คุณยังไม่มี: {{list}} | the list holds things like events and gigs; does the sentence read well before it
+- `emails: sig.withKindness` | With Kindness, | ด้วยน้ำใจ | the sign-off over Joseph Eulo’s signature in every email

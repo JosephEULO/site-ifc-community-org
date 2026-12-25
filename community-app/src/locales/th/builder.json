@@ -1,7 +1,7 @@
 {
   "levels": {
-    "beta_tester": "Beta Tester",
-    "beta_builder": "Beta Builder",
+    "beta_tester": "Pilot Tester",
+    "beta_builder": "Pilot Builder",
     "founding_builder": "Founding Builder"
   },
   "perks": {
@@ -35,7 +35,7 @@
     "upvote": "{{count}} คะแนนสำหรับแต่ละโหวตจากสมาชิกคนอื่นหลังทีมพิจารณาไอเดียของคุณแล้ว ไม่เกิน {{cap}} คะแนนต่อไอเดีย",
     "zero": "รายการซ้ำ สแปม และรายงานหรือไอเดียที่ไม่ได้นำไปใช้จะไม่ได้คะแนน",
     "daily": "ไม่เกินวันละ {{count}} คะแนน",
-    "levels": "Beta Tester ที่ {{a}} คะแนน Beta Builder ที่ {{b}} Founding Builder ที่ {{c}}",
+    "levels": "Pilot Tester ที่ {{a}} คะแนน Pilot Builder ที่ {{b}} Founding Builder ที่ {{c}}",
     "post_other": "{{count}} คะแนนสำหรับโพสต์ของคุณเอง ไม่เกินวันละ {{cap}}",
     "helping_other": "{{count}} คะแนนสำหรับแต่ละคอมเมนต์ในโพสต์ของสมาชิกคนอื่น ไม่เกินวันละ {{cap}}",
     "best_answer_other": "{{count}} คะแนนเมื่อคอมเมนต์ของคุณได้รับเลือกเป็นคำตอบที่ดีที่สุดของคำถามใครสักคน ไม่เกินวันละ {{cap}}",
@@ -45,7 +45,7 @@
     "earned_other": "สมาชิกภาพแบบเสียเงินที่นี่ได้มาจากการลงมือทำ ไม่ได้แจก: รวมไม่เกิน {{count}} เดือน"
   },
   "Card": {
-    "title": "คะแนน Beta Builder",
+    "title": "คะแนน Pilot Builder",
     "description": "คะแนนสำหรับรายงานบั๊กและไอเดียที่ทีมพิจารณาแล้ว และสำหรับการมีส่วนร่วมในคอมมูนิตี้ เราคาดหวังให้สมาชิกทุกคนมีส่วนร่วม",
     "points_other": "{{count}} คะแนน",
     "noLevel": "ยังไม่มีระดับ",

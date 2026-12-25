@@ -156,5 +156,7 @@ export const DEFAULT_DISCOVERY: DiscoverySection[] = [
 ];
 export const DISCOVERY_MAX_SHOWN = 8;
 
-export type NearbyMember = Pick<Member, 'id' | 'handle' | 'displayName' | 'avatar' | 'location' | 'roles'>;
+export type NearbyMember = Pick<Member, 'id' | 'handle' | 'displayName' | 'avatar' | 'location' | 'roles'>
+  /** Near Me only: what they set themselves as, and whether they joined in the last 30 days. */
+  & { availability?: Member['availability']; isNew?: boolean };
 export type { MockStill };

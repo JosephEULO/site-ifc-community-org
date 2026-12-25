@@ -46,14 +46,14 @@
     "chapters": "Mga chapter",
     "crews": "mga indie crew",
     "ideas": "Magmungkahi ng Feature",
-    "feedback": "Feedback"
+    "feedback": "Feedback",
+    "near-me": "Malapit sa Akin"
   },
   "UserMenu": {
     "accountMenu": "Menu ng account",
     "viewMyProfile": "Tingnan ang Profile Ko",
     "myProfile": "Profile Ko",
     "editProfile": "I-edit ang Profile",
-    "rolesSkills": "Mga Role at Kasanayan Ko",
     "myProjects": "Mga Proyekto Ko",
     "roughCuts": "Rough Cuts",
     "mySubmissions": "Mga Isinumite Ko",

@@ -82,13 +82,13 @@ export async function moduleOffResponse(env, route, actor) {
   return json({ error: 'module_off', errors: [words] }, 404);
 }
 
-/** Off-to-start modules whose migration (numbered 0053 or later; 0080 for the casting_* auditions switches and audition_tracker; 0069 for member_actions; 0068 for member_activity_page; 0066 for feedback_card; 0081 for kindness_code_v2; 0086 for kindness_cards_split; 0092 for newsletter_subscribers_view; 0097 for messenger_chat_heads; 0098 for messenger_group_calls; 0099 for messenger_call_push) seeds the switch row and adds their tables or columns. */
+/** Off-to-start modules whose migration (numbered 0053 or later; 0080 for the casting_* auditions switches and audition_tracker; 0069 for member_actions; 0068 for member_activity_page; 0066 for feedback_card; 0081 for kindness_code_v2; 0086 for kindness_cards_split; 0087 for member_levels_editor; 0092 for newsletter_subscribers_view; 0097 for messenger_chat_heads; 0098 for messenger_group_calls; 0099 for messenger_call_push; 0084 for near_me) seeds the switch row and adds their tables or columns. */
 export const SEEDED_OFF = new Set(['code_of_conduct', 'profile_required', 'bug_report_v2', 'feature_suggestions', 'beta_builder_scorecard',
   'guided_tour', 'link_hints', 'account_hibernation', 'beta_points', 'collective_plus', 'invite_only_join', 'front_door_v2', 'email_tracking', 'admin_card_v2', 'teen_membership', 'teen_jurisdiction_rules',
   'group_production', 'group_learning', 'role_categories_v2',
   'casting_self_tapes', 'casting_open_window', 'casting_rules_sides', 'casting_fair_play', 'casting_review_room', 'audition_tracker',
   'member_actions', 'member_themes', 'member_activity_page', 'email_send_controls', 'email_insights', 'feedback_card', 'signup_card_edit', 'kindness_code_v2', 'kindness_cards_split',
-  'newsletter_subscribers_view', 'messenger_chat_heads', 'messenger_group_calls', 'messenger_call_push']);
+  'newsletter_subscribers_view', 'messenger_chat_heads', 'messenger_group_calls', 'messenger_call_push', 'member_levels_editor', 'near_me']);
 
 /** The modules this file gates (for tests). */
 export const GATED_MODULES = Object.keys(SWITCHES);

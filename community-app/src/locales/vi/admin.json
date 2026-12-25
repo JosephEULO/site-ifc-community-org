@@ -24,7 +24,7 @@
       "networking": "Kết nối tại sự kiện",
       "engagement": "Mức độ tương tác",
       "welcome": "Quy trình chào mừng",
-      "builders": "Beta Builder",
+      "builders": "Pilot Builder",
       "hibernation": "Ngủ đông",
       "moderation": "Kiểm duyệt"
     },
@@ -476,7 +476,7 @@
     },
     "member_score": {
       "label": "Điểm hoạt động {{name}}",
-      "description": "Điểm hoạt động riêng tư của từng thành viên, trên hồ sơ và trang chủ của chính họ, kèm cách tính và gợi ý để tăng điểm. Chỉ thành viên đó thấy điểm của mình: không ai khác thấy, và không có xếp hạng. Người demo và tài khoản AI không bao giờ được tính. Mặc định tắt."
+      "description": "Điểm hoạt động riêng tư của từng thành viên, trên trang chủ của chính họ, kèm cách tính và gợi ý để tăng điểm. Chỉ thành viên đó thấy điểm của mình: không ai khác thấy, và không có xếp hạng. Người demo và tài khoản AI không bao giờ được tính. Mặc định tắt."
     },
     "turnstile": {
       "label": "Cloudflare Turnstile",
@@ -645,6 +645,10 @@
     "view_as": {
       "label": "Xem với vai trò một cấp thành viên",
       "description": "Thêm “Xem với vai trò” vào menu dưới ảnh của bạn, chỉ dành cho Super Admin: chọn Community, Collective+ Emerging, Collective+ Talent, Collective+ Creator hoặc Studio (và Collective+ Talent & Creator khi các cấp Collective+ đang bật), và trang hiển thị đúng như thành viên ở cấp đó thấy, không có link hay nút quản trị. Một thanh màu vàng ở đầu mọi trang cho biết bạn đang xem với vai trò cấp nào, kèm nút Thoát. Chế độ này chỉ để xem: mọi thay đổi đều bị từ chối cho đến khi bạn thoát. Chế độ được giữ khi chuyển trang và tải lại, cho đến khi bạn thoát hoặc đăng xuất. Mặc định tắt."
+    },
+    "member_levels_editor": {
+      "label": "Trình chỉnh sửa cấp thành viên",
+      "description": "Cho phép mở và thu gọn thẻ Các cấp thành viên ở đầu Quản trị › Mô-đun, và cho Super Admin chỉnh sửa từng cấp: cấp đó mở những mô-đun nào, tên hiển thị, danh sách “Mở ra” và giá hằng tháng. Thay đổi giá chỉ áp dụng cho người đăng ký mới; thành viên đang trả tiền vẫn giữ giá của mình. Mọi chỉnh sửa đều có trong Nhật ký kiểm tra. Mặc định tắt; khi tắt, thẻ, tên và giá là bản có sẵn, còn cài đặt mô-đun vẫn như đã lưu."
     },
     "signin_passkeys": {
       "label": "Khóa truy cập",
@@ -907,8 +911,8 @@
       "description": "Một thẻ Gửi góp ý cho Lỗi, Ý tưởng hoặc Câu hỏi, mở từ Trợ giúp, Báo lỗi, Đề xuất tính năng và menu, với loại đã được chọn sẵn. Thành viên viết chuyện gì đã xảy ra hoặc điều gì sẽ giúp ích (tối đa 2.000 ký tự) và có thể đính kèm một ảnh chụp màn hình (PNG, JPEG hoặc WebP, tối đa 3 MB). Lỗi đến mục Báo lỗi, ý tưởng lên bảng ý tưởng và câu hỏi vào Hộp thư hỗ trợ dưới dạng cuộc chat muốn gặp người thật, nên ban quản trị thấy từng loại ở đúng nơi như hiện nay. Gửi kèm, chỉ dành cho ban quản trị: trang đang xem, email đăng nhập của thành viên và một vài lỗi trình duyệt gần đây (token và địa chỉ được ẩn). Khi tắt: các biểu mẫu và nút vẫn y như hiện tại. Mặc định tắt."
     },
     "beta_builder_scorecard": {
-      "label": "Điểm Beta Builder",
-      "description": "Thành viên chỉ nhận điểm Beta Builder cho góp ý đã được ban quản trị xem xét: một báo lỗi được xác nhận (10; +15 nếu lỗi khiến họ không dùng được; +5 cho báo lỗi đầu tiên, báo lỗi trùng lặp không có điểm; +3 khi ban quản trị đánh dấu có các bước hoặc ảnh chụp màn hình hữu ích), một ý tưởng được đưa vào kế hoạch (10) và ra mắt (+20), và +1 cho mỗi lượt bình chọn từ thành viên khác cho một ý tưởng đã được xem xét (tối đa 10 mỗi ý tưởng). Tối đa 50 điểm mỗi ngày. Mỗi điểm là một mục trong sổ ghi và có thể đảo ngược; khi thay đổi kết quả xem xét, điểm tương ứng bị thu lại. Các cấp độ: Beta Tester (25), Beta Builder (100), Founding Builder (250), mỗi cấp có huy hiệu và ưu đãi; Beta Builder và Founding Builder còn nhận thời gian dùng gói thành viên miễn phí, phải chờ bạn duyệt trong Quản trị, Beta Builder, và không bao giờ tự thay đổi thanh toán. Thành viên xem bảng điểm của mình trong Cài đặt và có thể rời danh sách công khai Top Builders. Bạn thấy điểm của mọi người, điều chỉnh kèm lý do, và duyệt hoặc từ chối thời gian miễn phí; tất cả đều có trong Nhật ký kiểm tra. Mặc định tắt."
+      "label": "Điểm Pilot Builder",
+      "description": "Thành viên chỉ nhận điểm Pilot Builder cho góp ý đã được ban quản trị xem xét: một báo lỗi được xác nhận (10; +15 nếu lỗi khiến họ không dùng được; +5 cho báo lỗi đầu tiên, báo lỗi trùng lặp không có điểm; +3 khi ban quản trị đánh dấu có các bước hoặc ảnh chụp màn hình hữu ích), một ý tưởng được đưa vào kế hoạch (10) và ra mắt (+20), và +1 cho mỗi lượt bình chọn từ thành viên khác cho một ý tưởng đã được xem xét (tối đa 10 mỗi ý tưởng). Tối đa 50 điểm mỗi ngày. Mỗi điểm là một mục trong sổ ghi và có thể đảo ngược; khi thay đổi kết quả xem xét, điểm tương ứng bị thu lại. Các cấp độ: Pilot Tester (25), Pilot Builder (100), Founding Builder (250), mỗi cấp có huy hiệu và ưu đãi; Pilot Builder và Founding Builder còn nhận thời gian dùng gói thành viên miễn phí, phải chờ bạn duyệt trong Quản trị, Pilot Builder, và không bao giờ tự thay đổi thanh toán. Thành viên xem bảng điểm của mình trong Cài đặt và có thể rời danh sách công khai Top Builders. Bạn thấy điểm của mọi người, điều chỉnh kèm lý do, và duyệt hoặc từ chối thời gian miễn phí; tất cả đều có trong Nhật ký kiểm tra. Mặc định tắt."
     },
     "front_door_v2": {
       "label": "Cửa vào v2 (từ thẻ đến hồ sơ)",
@@ -940,19 +944,19 @@
     },
     "teen_membership": {
       "label": "Thành viên thiếu niên (13-17)",
-      "description": "Tư cách thành viên cho thiếu niên (13-17), Filmmaker Incubator. Bản beta vẫn chỉ dành cho người từ 18 tuổi. Đây là công tắc chính và là bộ quy định chung về thiếu niên: không có tin nhắn riêng giữa người lớn và thiếu niên, hồ sơ thiếu niên là riêng tư, không có việc làm trả thù lao hay thỏa thuận, chỉ có sự kiện an toàn, không có tiếp thị. Không thể bật cho đến khi mọi mô-đun an toàn cho thiếu niên đều bật, luật sư đã đánh dấu ít nhất một quy định theo nơi ở là Đã xem xét, và danh sách kiểm tra bảo vệ trẻ em trước khi ra mắt đã hoàn tất; khi còn bất kỳ tài khoản thiếu niên nào, không thể tắt tính năng này và các mô-đun an toàn của nó. Ngày sinh không bao giờ được hiển thị. Phải có luật sư chuyên về an toàn cho thanh thiếu niên xem xét trước khi ra mắt. Mặc định tắt."
+      "description": "Tư cách thành viên cho thiếu niên (13-17), Filmmaker Incubator. Giai đoạn thí điểm vẫn chỉ dành cho người từ 18 tuổi. Đây là công tắc chính và là bộ quy định chung về thiếu niên: không có tin nhắn riêng giữa người lớn và thiếu niên, hồ sơ thiếu niên là riêng tư, không có việc làm trả thù lao hay thỏa thuận, chỉ có sự kiện an toàn, không có tiếp thị. Không thể bật cho đến khi mọi mô-đun an toàn cho thiếu niên đều bật, luật sư đã đánh dấu ít nhất một quy định theo nơi ở là Đã xem xét, và danh sách kiểm tra bảo vệ trẻ em trước khi ra mắt đã hoàn tất; khi còn bất kỳ tài khoản thiếu niên nào, không thể tắt tính năng này và các mô-đun an toàn của nó. Ngày sinh không bao giờ được hiển thị. Phải có luật sư chuyên về an toàn cho thanh thiếu niên xem xét trước khi ra mắt. Mặc định tắt."
     },
     "collective_plus": {
       "label": "Các cấp Collective+",
       "description": "Tư cách thành viên vẫn miễn phí; các cấp trả phí là Collective+ Emerging, Collective+ Talent, Collective+ Creator, Collective+ Talent & Creator và Studio. Khi bật, Collective+ Talent và Collective+ Creator trở thành hai lựa chọn riêng: không cấp nào bao gồm cấp kia. Collective+ Emerging là nền tảng của cả hai; Studio vẫn bao gồm mọi thứ. Collective+ Talent & Creator là một tài khoản và một hồ sơ: cấp của thành viên cộng thêm phần Collective+ Talent hoặc Collective+ Creator, trong một thời hạn nhất định hoặc không có ngày kết thúc, do chỉ Super Admin trao hoặc thu lại (mỗi lần đều có trong Nhật ký kiểm tra). Khi đang tắt, mọi phép kiểm tra cấp hoạt động như trước đây (mỗi cấp bao gồm các cấp bên dưới). Mặc định tắt."
     },
     "beta_points": {
-      "label": "Điểm beta (quy định 2027)",
-      "description": "Cần bật Điểm Beta Builder. Chuyển bảng điểm sang điểm Beta 2027 đã được duyệt: việc thử nghiệm có điểm, hoạt động cộng đồng thì không bao giờ. Một lỗi được xác nhận nhận 5, 10 hoặc 20 điểm theo mức ban quản trị đặt (nhỏ, lớn, nghiêm trọng hoặc bảo mật), +3 cho các bước rõ ràng, ảnh chụp màn hình hoặc video; báo lỗi trùng lặp nhận 1; ý tưởng được ban quản trị chấp nhận nhận 5 và +5 khi ra mắt. Hệ số nhân làm tăng điểm thử nghiệm, không bao giờ tăng số tháng, và chỉ hệ số lớn nhất được tính: ×2 trên thiết bị của giai đoạn này, ×2 trong đợt săn lỗi do bạn công bố, ×2 ở bản ứng viên phát hành, ×1.5 khi thử nghiệm mỗi tuần trong giai đoạn. Bài đăng, bình luận, sự kiện và lượt bình chọn trở thành điểm cộng đồng (chỉ để ghi nhận). Ngày của các giai đoạn và đợt săn lỗi do Super Admin đặt qua dịch vụ dữ liệu, tất cả đều có trong Nhật ký kiểm tra; trang Quản trị cho phần này sẽ đến cùng các công cụ Super Admin. Khi đang bật, không trao các cấp độ và tháng miễn phí trước đây; phần thưởng 2027 sẽ đến sau. Mặc định tắt."
+      "label": "Điểm Pilot (quy định 2027)",
+      "description": "Cần bật Điểm Pilot Builder. Chuyển bảng điểm sang điểm Pilot 2027 đã được duyệt: việc thử nghiệm có điểm, hoạt động cộng đồng thì không bao giờ. Một lỗi được xác nhận nhận 5, 10 hoặc 20 điểm theo mức ban quản trị đặt (nhỏ, lớn, nghiêm trọng hoặc bảo mật), +3 cho các bước rõ ràng, ảnh chụp màn hình hoặc video; báo lỗi trùng lặp nhận 1; ý tưởng được ban quản trị chấp nhận nhận 5 và +5 khi ra mắt. Hệ số nhân làm tăng điểm thử nghiệm, không bao giờ tăng số tháng, và chỉ hệ số lớn nhất được tính: ×2 trên thiết bị của giai đoạn này, ×2 trong đợt săn lỗi do bạn công bố, ×2 ở bản ứng viên phát hành, ×1.5 khi thử nghiệm mỗi tuần trong giai đoạn. Bài đăng, bình luận, sự kiện và lượt bình chọn trở thành điểm cộng đồng (chỉ để ghi nhận). Ngày của các giai đoạn và đợt săn lỗi do Super Admin đặt qua dịch vụ dữ liệu, tất cả đều có trong Nhật ký kiểm tra; trang Quản trị cho phần này sẽ đến cùng các công cụ Super Admin. Khi đang bật, không trao các cấp độ và tháng miễn phí trước đây; phần thưởng 2027 sẽ đến sau. Mặc định tắt."
     },
     "guided_tour": {
       "label": "Tour hướng dẫn",
-      "description": "Sau các bước chào mừng, một tour ngắn trên màn hình đưa từng thành viên mới đi qua cộng đồng theo từng điểm dừng: bảng tin, thành viên, Không gian và sự kiện, tin nhắn, các nút Báo lỗi và Đề xuất tính năng, điểm Beta Builder (khi đang bật), và Trợ giúp cùng Cài đặt. Mỗi điểm dừng làm nổi bật phần trang liên quan, có Tiếp, Quay lại và Bỏ qua cùng các chấm tiến độ. Tour tự chạy một lần, có thể bỏ qua, tiếp tục từ chỗ thành viên đang dở, và xem lại được trong Trợ giúp. Thành viên có thể tắt trong Cài đặt (Hiển thị tour hướng dẫn). Quản trị, Quy trình chào mừng đếm số thành viên đã xem hết. Mặc định tắt."
+      "description": "Sau các bước chào mừng, một tour ngắn trên màn hình đưa từng thành viên mới đi qua cộng đồng theo từng điểm dừng: bảng tin, thành viên, Không gian và sự kiện, tin nhắn, các nút Báo lỗi và Đề xuất tính năng, điểm Pilot Builder (khi đang bật), và Trợ giúp cùng Cài đặt. Mỗi điểm dừng làm nổi bật phần trang liên quan, có Tiếp, Quay lại và Bỏ qua cùng các chấm tiến độ. Tour tự chạy một lần, có thể bỏ qua, tiếp tục từ chỗ thành viên đang dở, và xem lại được trong Trợ giúp. Thành viên có thể tắt trong Cài đặt (Hiển thị tour hướng dẫn). Quản trị, Quy trình chào mừng đếm số thành viên đã xem hết. Mặc định tắt."
     },
     "link_hints": {
       "label": "Mô tả link",
@@ -977,6 +981,10 @@
     "newsletter_subscribers_view": {
       "label": "Danh sách người đăng ký bản tin email",
       "description": "Khi bật, Quản trị › Bản tin email & thông báo đẩy hiển thị phần Người đăng ký (chỉ Super Admin thấy): tất cả những ai đã đăng ký bản tin email trên trang web, đọc trực tiếp từ danh sách của trang web, cùng những người trong danh sách khách của chính cộng đồng. Mỗi người được gắn nhãn Đăng ký đầy đủ (họ cũng đã điền thẻ tham gia, có link để mở thẻ) hoặc Chỉ bản tin email, kèm ngày tham gia và trạng thái. Phần tổng số hiển thị tất cả, đăng ký đầy đủ, chỉ bản tin email, 7 ngày qua và đã hủy đăng ký; bạn có thể tìm theo email. Xóa sẽ xóa vĩnh viễn một địa chỉ khỏi danh sách, sau khi bạn xác nhận. Mỗi lần xem danh sách và mỗi lần xóa đều được ghi vào Nhật ký kiểm tra, không kèm địa chỉ đầy đủ. Không có gì được sao chép vào cộng đồng. Khi tắt, bảng Bản tin email giống hệt trước đây. Mặc định tắt."
+    },
+    "near_me": {
+      "label": "Gần tôi",
+      "description": "Mục Gần tôi trong menu và trong Khám phá. Mục này mở một trang gồm mọi người, dự án, sự kiện, việc làm (Bảng việc làm) và cơ hội (casting) gần thành viên: trước hết là thành phố của họ, rồi đến phần còn lại của tiểu bang tại Mỹ. Địa điểm lấy từ những gì thành viên ghi trong hồ sơ và chọn hiển thị, cùng những gì được ghi trong từng tin đăng; một dự án được tính là ở gần khi người dẫn dắt dự án ở gần. Trang cũng cho thấy chi hội địa phương, ê-kíp indie, buổi chiếu phim, thành viên mới và những người sẵn sàng nhận việc, cùng những hoạt động trực tuyến của Collective. Không bao giờ dùng vị trí của thiết bị. Mỗi phần theo công tắc riêng. Mặc định tắt."
     }
   },
   "spaceModules": {
@@ -2473,7 +2481,7 @@
         "4": "Cách để có được một năm của bạn",
         "5": "Cho chúng tôi xem tác phẩm của bạn",
         "6": "Lời nhắn từ Joseph",
-        "7": "Bắt đầu thử nghiệm beta",
+        "7": "Bắt đầu thử nghiệm thí điểm",
         "A": "Bạn đã nhận được điểm",
         "B": "Bạn đã đạt cấp độ mới",
         "C": "Chúng tôi nhớ bạn"
@@ -2683,6 +2691,54 @@
     "talentCreatorOff": "Có khi Các cấp Collective+ đang bật.",
     "studioSoon": "Chưa mở cho thành viên: không ai có thể chọn hay trả tiền cho cấp này. Những thành viên đã có thì vẫn giữ.",
     "howToChange": "Để đổi ai dùng được một mô-đun, hãy mở mô-đun đó bên dưới và chọn cấp trong “Ai dùng được”."
+  },
+  "LevelsEditor": {
+    "summary": "{{levels}} cấp. {{count}} trên {{total}} mô-đun mở cho tất cả mọi người.",
+    "intro": "Cấp Cộng đồng miễn phí. Mở một cấp để xem cấp đó có gì, hoặc để chỉnh sửa. Các dấu chọn mô-đun ở đây và ô “Ai dùng được” bên dưới là cùng một cài đặt, nên luôn khớp nhau.",
+    "alwaysOpen": "Đăng nhập, hồ sơ và cài đặt của chính thành viên, cùng việc báo cáo và chặn luôn mở cho tất cả mọi người. Những mục này không nằm trong các danh sách ở đây, nên không cấp nào mất chúng.",
+    "opens_other": "Mở {{count}} mô-đun",
+    "adminsOnly": "Hiện chỉ dành cho quản trị viên: {{list}}.",
+    "edit": "Chỉnh sửa",
+    "editLevel": "Chỉnh sửa {{name}}",
+    "formLabel": "Đang chỉnh sửa {{name}}",
+    "name": "Tên hiển thị",
+    "nameHint": "Để trống để dùng tên có sẵn, {{name}}.",
+    "unlocksField": "Danh sách “Mở ra”, mỗi mục một dòng",
+    "unlocksHint": "Để trống để dùng danh sách có sẵn.",
+    "unlocksHintNone": "Để trống nếu không có danh sách riêng.",
+    "languages": "Lời bạn tự viết hiện đúng như bạn gõ ở mọi ngôn ngữ. Lời có sẵn thì đã được dịch.",
+    "price": "Giá hằng tháng cho người đăng ký mới, bằng đô la Mỹ",
+    "priceHint": "Hiện là {{price}}. Thành viên đang trả tiền vẫn giữ giá lúc họ tham gia.",
+    "free": "Cấp Cộng đồng luôn miễn phí, nên không có giá để chỉnh sửa.",
+    "priceUnknown": "Hiện không đọc được giá, nên không thể chỉnh sửa.",
+    "modules": "Các mô-đun cấp này mở",
+    "modulesHint": "Chọn một mô-đun ở đây chỉ thay đổi cho cấp này. Một số thao tác trong mô-đun, chẳng hạn đăng việc làm, có cấp riêng.",
+    "canLook": "người khác có thể xem",
+    "off": "đang tắt",
+    "adminsTag": "hiện chỉ dành cho quản trị viên",
+    "lastLevel": "Không cấp nào khác mở mô-đun này. Để đóng với tất cả mọi người, hãy tắt mô-đun bên dưới.",
+    "lastLive": "Không cấp nào khác mở Trực tiếp. Nếu bỏ dấu chọn này, mục đó chỉ dành cho quản trị viên.",
+    "both": "{{both}} gồm {{talent}} và {{creator}}, và mở mọi thứ mà một trong hai cấp đó mở. Để đổi các mô-đun của cấp này, hãy chỉnh sửa một trong hai cấp kia.",
+    "bothOff": "Khi Các cấp Collective+ đang tắt, {{both}} không được cung cấp và không có mô-đun riêng.",
+    "alsoTitle": "Việc này cũng thay đổi {{both}}",
+    "also": "{{both}} gồm {{talent}} và {{creator}}, nên các mô-đun này cũng thay đổi cho cấp đó: {{list}}.",
+    "alsoAgree": "Có, thay đổi cả {{both}}",
+    "needAgree": "Hãy đánh dấu vào ô để thay đổi cả {{both}}, hoặc hoàn tác các mô-đun đó.",
+    "saved": "Đã lưu.",
+    "partly": "Một số thay đổi đã được lưu. Phần còn lại vẫn ở trong biểu mẫu.",
+    "confirmTitle": "Đổi giá của {{name}}?",
+    "confirm": "Từ {{old}} thành {{next}} mỗi tháng, chỉ cho người đăng ký mới. Thành viên đang trả tiền vẫn giữ giá lúc họ tham gia, kể cả khi gia hạn.",
+    "confirmStripe": "Đăng ký trả phí sẽ mở lại với giá mới khi giá Stripe tương ứng được lưu trong Quản trị › Thanh toán.",
+    "confirmYes": "Đổi giá",
+    "back": "Quay lại",
+    "refused": {
+      "nameLong": "Tên chỉ được tối đa 40 ký tự.",
+      "nameTaken": "Một cấp khác đã có tên đó.",
+      "listLong": "Danh sách “Mở ra” chỉ được tối đa 8 dòng.",
+      "lineLong": "Mỗi dòng trong “Mở ra” chỉ được tối đa 80 ký tự.",
+      "price": "Nhập giá hằng tháng từ $0.50 đến $500.00, ví dụ 12.99.",
+      "priceMoved": "Giá đã thay đổi trong lúc bạn chỉnh sửa. Hãy kiểm tra rồi thử lại."
+    }
   },
   "CardEdit": {
     "edit": "Chỉnh sửa",

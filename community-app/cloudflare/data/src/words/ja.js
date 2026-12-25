@@ -17,7 +17,6 @@ export default {
   'invite.signIn': 'このメールアドレスで、こちらからログインしてください：{{url}}',
   'layout.belong': '今取り組んでいるものが大きくても小さくても、ここはあなたの居場所です。',
   'layout.by': '投稿者：',
-  'layout.closing': '現場でお会いしましょう。',
   'layout.comingUp': '*これから*の予定',
   'layout.community': '*コミュニティ*の最新の話題',
   'layout.digestHeading': '{{n}} さん、*お席*をご用意しました',
@@ -192,6 +191,7 @@ export default {
   'push.waitlist_spot': 'イベントに空きが出て、参加できるようになりました',
   'sig.facebookGroup': 'Facebook グループ',
   'sig.followCollective': 'collective をフォロー： ',
+  'sig.withKindness': '思いやりを込めて',
   'sig.followMyWork': '活動をフォロー',
   'sig.saveContact': '連絡先を保存',
 };

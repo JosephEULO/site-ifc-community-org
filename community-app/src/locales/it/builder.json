@@ -1,7 +1,7 @@
 {
   "levels": {
-    "beta_tester": "Beta Tester",
-    "beta_builder": "Beta Builder",
+    "beta_tester": "Pilot Tester",
+    "beta_builder": "Pilot Builder",
     "founding_builder": "Founding Builder"
   },
   "perks": {
@@ -35,7 +35,7 @@
     "upvote": "Punti per ogni voto degli altri membri, dopo che il team ha esaminato la tua idea: {{count}}, fino a {{cap}} per idea.",
     "zero": "Doppioni, spam e segnalazioni o idee non accolte non danno punti.",
     "daily": "Fino a {{count}} punti al giorno.",
-    "levels": "Beta Tester a {{a}} punti, Beta Builder a {{b}}, Founding Builder a {{c}}.",
+    "levels": "Pilot Tester a {{a}} punti, Pilot Builder a {{b}}, Founding Builder a {{c}}.",
     "post_one": "{{count}} punto per un tuo post, fino a {{cap}} al giorno.",
     "post_many": "{{count}} punti per un tuo post, fino a {{cap}} al giorno.",
     "post_other": "{{count}} punti per un tuo post, fino a {{cap}} al giorno.",
@@ -59,7 +59,7 @@
     "earned_other": "Qui l’iscrizione a pagamento si guadagna, non si regala: fino a {{count}} mesi in tutto."
   },
   "Card": {
-    "title": "Punti Beta Builder",
+    "title": "Punti Pilot Builder",
     "description": "Punti per le segnalazioni di bug e le idee esaminate dal team, e per la partecipazione alla community. Partecipare è ciò che ci aspettiamo da ogni membro.",
     "points_one": "{{count}} punto",
     "points_many": "{{count}} punti",

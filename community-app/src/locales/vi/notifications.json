@@ -105,10 +105,10 @@
     "feedbackBugFixed": "Lỗi bạn báo đã được đánh dấu là đã sửa. Cảm ơn bạn!",
     "feedbackIdeaPlanned": "Ý tưởng của bạn đã được đưa vào kế hoạch.",
     "feedbackIdeaDone": "Ý tưởng của bạn đã ra mắt. Cảm ơn bạn!",
-    "builderPoints": "Bạn đã nhận được điểm Beta Builder. Cảm ơn bạn!",
+    "builderPoints": "Bạn đã nhận được điểm Pilot Builder. Cảm ơn bạn!",
     "builderLevel": {
-      "beta_tester": "Giờ bạn là Beta Tester!",
-      "beta_builder": "Giờ bạn là Beta Builder!",
+      "beta_tester": "Giờ bạn là Pilot Tester!",
+      "beta_builder": "Giờ bạn là Pilot Builder!",
       "founding_builder": "Giờ bạn là Founding Builder!"
     },
     "builderRewardApproved": "Thời gian dùng gói thành viên miễn phí của bạn đã được duyệt.",

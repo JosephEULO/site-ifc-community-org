@@ -2,6 +2,8 @@
   "title": "你的徽章",
   "private": "只有你能看到自己的徽章。把想展示的徽章置顶到个人资料。",
   "count": "已获得 {{earned}}/{{total}}",
+  "earnedHeading": "已获得",
+  "toEarnHeading": "尚待获得",
   "earnedOn": "获得于 {{date}}",
   "notYet": "尚未获得",
   "pin": "置顶到个人资料",
@@ -25,8 +27,8 @@
     "collective_fellow_3": "Collective Fellow III",
     "collective_fellow_4": "Collective Fellow IV",
     "luminary": "Luminary",
-    "beta_tester": "Beta 测试员",
-    "beta_builder": "Beta 共建者",
+    "beta_tester": "试点测试员",
+    "beta_builder": "试点共建者",
     "founding_builder": "创始共建者"
   },
   "how": {
@@ -44,9 +46,9 @@
     "collective_fellow_3": "通过你的邀请链接带来 20 位正式加入的成员。",
     "collective_fellow_4": "通过你的邀请链接带来 50 位正式加入的成员。",
     "luminary": "SparkScore 达到 100 分。",
-    "beta_tester": "通过经团队审核的反馈获得 25 个 Beta 共建者积分。",
-    "beta_builder": "获得 100 个 Beta 共建者积分。",
-    "founding_builder": "获得 250 个 Beta 共建者积分。"
+    "beta_tester": "通过经团队审核的反馈获得 25 个试点共建者积分。",
+    "beta_builder": "获得 100 个试点共建者积分。",
+    "founding_builder": "获得 250 个试点共建者积分。"
   },
   "luminary": {
     "eyebrow": "最高徽章",

@@ -17,7 +17,6 @@ export default {
   'invite.signIn': 'เข้าสู่ระบบด้วยอีเมลนี้ที่นี่: {{url}}',
   'layout.belong': 'ไม่ว่าตอนนี้คุณกำลังทำอะไรอยู่ เล็กหรือใหญ่ ที่นี่คือที่ของคุณ',
   'layout.by': 'โดย',
-  'layout.closing': 'แล้วเจอกันในกองถ่าย',
   'layout.comingUp': 'อีเวนต์*เร็วๆ นี้*',
   'layout.community': 'สดใหม่จาก*คอมมูนิตี้*',
   'layout.digestHeading': 'สวัสดี {{n}} เราเก็บ*ที่นั่ง*ไว้ให้คุณแล้ว',
@@ -192,6 +191,7 @@ export default {
   'push.waitlist_spot': 'มีที่ว่างสำหรับคุณในอีเวนต์แล้ว',
   'sig.facebookGroup': 'กลุ่ม Facebook',
   'sig.followCollective': 'ติดตาม Collective: ',
+  'sig.withKindness': 'ด้วยน้ำใจ',
   'sig.followMyWork': 'ติดตามผลงาน',
   'sig.saveContact': 'บันทึกข้อมูลติดต่อ',
 };

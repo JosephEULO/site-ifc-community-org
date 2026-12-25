@@ -109,10 +109,10 @@
     "feedbackBugFixed": "Il bug che hai segnalato risulta corretto. Grazie!",
     "feedbackIdeaPlanned": "La tua idea è in programma.",
     "feedbackIdeaDone": "La tua idea è stata realizzata. Grazie!",
-    "builderPoints": "Hai guadagnato punti Beta Builder. Grazie!",
+    "builderPoints": "Hai guadagnato punti Pilot Builder. Grazie!",
     "builderLevel": {
-      "beta_tester": "Ora sei Beta Tester!",
-      "beta_builder": "Ora sei Beta Builder!",
+      "beta_tester": "Ora sei Pilot Tester!",
+      "beta_builder": "Ora sei Pilot Builder!",
       "founding_builder": "Ora sei Founding Builder!"
     },
     "builderRewardApproved": "Il tuo periodo di iscrizione gratuita è stato approvato.",

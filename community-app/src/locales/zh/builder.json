@@ -1,7 +1,7 @@
 {
   "levels": {
-    "beta_tester": "Beta 测试员",
-    "beta_builder": "Beta 共建者",
+    "beta_tester": "试点测试员",
+    "beta_builder": "试点共建者",
     "founding_builder": "创始共建者"
   },
   "perks": {
@@ -35,7 +35,7 @@
     "upvote": "团队评估过你的想法之后，其他成员每投一票得 {{count}} 分，每个想法最多 {{cap}} 分。",
     "zero": "重复内容、垃圾信息，以及未被采纳的报告或想法不得分。",
     "daily": "每天最多 {{count}} 分。",
-    "levels": "{{a}} 分成为 Beta 测试员，{{b}} 分成为 Beta 共建者，{{c}} 分成为创始共建者。",
+    "levels": "{{a}} 分成为 试点测试员，{{b}} 分成为试点共建者，{{c}} 分成为创始共建者。",
     "post_other": "自己发布一个帖子得 {{count}} 分，每天最多 {{cap}} 分。",
     "helping_other": "每条在其他成员帖子下的评论得 {{count}} 分，每天最多 {{cap}} 分。",
     "best_answer_other": "你的评论被选为他人问题的最佳回答时，得 {{count}} 分，每天最多 {{cap}} 分。",
@@ -45,7 +45,7 @@
     "earned_other": "付费会员需要在这里赢得，而不是赠送：总共最多 {{count}} 个月。"
   },
   "Card": {
-    "title": "Beta 共建者积分",
+    "title": "试点共建者积分",
     "description": "团队审核过的 Bug 报告和想法，以及参与社区，都可以获得积分。我们期待每位成员都参与进来。",
     "points_other": "{{count}} 分",
     "noLevel": "还没有等级",

@@ -98,11 +98,13 @@
     "tabs": {
       "all": "Lahat",
       "people": "Mga tao",
+      "near": "Malapit sa Akin",
       "projects": "Mga proyekto",
       "spaces": "Mga Room",
       "events": "Mga event",
       "opportunities": "Mga Oportunidad",
-      "resources": "Mga resource"
+      "resources": "Mga resource",
+      "nearPeople": "Mga Taong Malapit sa Akin"
     },
     "seekingOne": "Naghahanap ng {{role}}",
     "titles": {
@@ -203,5 +205,33 @@
       "paid": "May bayad",
       "unpaid": "Walang bayad"
     }
+  },
+  "Near": {
+    "noPlace": "Idagdag ang lungsod mo para makita kung ano ang malapit sa iyo",
+    "noPlaceBody": "Galing ang lungsod mo sa profile mo, hindi kailanman sa device mo.",
+    "addPlace": "Idagdag ang lungsod ko",
+    "none": "Wala pang malapit",
+    "noneBody": "Wala pang lumalabas sa paligid ng {{place}}.",
+    "browse": "Tingnan ayon sa lokasyon",
+    "title": "Malapit sa Akin",
+    "intro": "Mga tao, proyekto, event, gig, at oportunidad sa paligid ng {{place}}.",
+    "introEmpty": "Mga tao, proyekto, event, gig, at oportunidad sa paligid mo.",
+    "people": "Mga tao",
+    "projects": "Mga proyekto",
+    "events": "Mga event",
+    "gigs": "Mga gig",
+    "opportunities": "Mga oportunidad",
+    "nothingYet": "Wala pang malapit sa iyo: {{list}}.",
+    "photoLabel": "Header ng Malapit sa Akin",
+    "chapter": "Ang lokal mong chapter",
+    "openToWork": "Bukas sa trabaho",
+    "newMembers": "Mga bagong miyembro",
+    "crews": "Mga indie crew",
+    "screenings": "Mga screening",
+    "online": "Online kasama ang Collective",
+    "onlineBody": "Bukas sa bawat miyembro, saan ka man naroroon.",
+    "onlinePlaces": "Laging bukas online",
+    "remoteGig": "Remote na gig",
+    "remoteCall": "Remote na casting call"
   }
 }

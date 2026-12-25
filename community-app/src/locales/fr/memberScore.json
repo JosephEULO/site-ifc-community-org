@@ -2,6 +2,7 @@
   "title": "Votre {{name}}",
   "private": "Vous seul pouvez voir ceci. Ce n’est montré à personne d’autre, et il n’y a aucun classement.",
   "meter": "Votre {{name}} : {{score}} sur 100",
+  "replay": "Lancer le compte à rebours",
   "breakdown": "Le détail",
   "points": "{{points}} sur {{max}}",
   "how": "Compte ce que vous avez fait ici récemment et à quel point votre profil est complet. Chaque partie a une limite : publier plus que quelques fois n’ajoute rien ; les réponses des autres membres, si.",

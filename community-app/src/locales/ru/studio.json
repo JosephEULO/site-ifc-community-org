@@ -48,14 +48,14 @@
     "chapters": "Отделения",
     "crews": "инди-команды",
     "ideas": "Предложить функцию",
-    "feedback": "Отзывы"
+    "feedback": "Отзывы",
+    "near-me": "Рядом со мной"
   },
   "UserMenu": {
     "accountMenu": "Меню аккаунта",
     "viewMyProfile": "Посмотреть мой профиль",
     "myProfile": "Мой профиль",
     "editProfile": "Изменить профиль",
-    "rolesSkills": "Мои роли и навыки",
     "myProjects": "Мои проекты",
     "roughCuts": "Rough Cuts",
     "mySubmissions": "Мои отправленные работы",

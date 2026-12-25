@@ -45,14 +45,14 @@
     "chapters": "分会",
     "crews": "独立剧组",
     "ideas": "建议新功能",
-    "feedback": "反馈"
+    "feedback": "反馈",
+    "near-me": "附近"
   },
   "UserMenu": {
     "accountMenu": "账号菜单",
     "viewMyProfile": "查看我的个人资料",
     "myProfile": "我的个人资料",
     "editProfile": "编辑个人资料",
-    "rolesSkills": "我的角色与技能",
     "myProjects": "我的项目",
     "roughCuts": "Rough Cuts",
     "mySubmissions": "我的投稿",

@@ -45,14 +45,14 @@
     "chapters": "สาขา",
     "crews": "ทีมถ่ายทำอินดี้",
     "ideas": "เสนอฟีเจอร์",
-    "feedback": "ฟีดแบ็ก"
+    "feedback": "ฟีดแบ็ก",
+    "near-me": "ใกล้ฉัน"
   },
   "UserMenu": {
     "accountMenu": "เมนูบัญชี",
     "viewMyProfile": "ดูโปรไฟล์ของฉัน",
     "myProfile": "โปรไฟล์ของฉัน",
     "editProfile": "แก้ไขโปรไฟล์",
-    "rolesSkills": "บทบาทและทักษะของฉัน",
     "myProjects": "โปรเจกต์ของฉัน",
     "roughCuts": "Rough Cuts",
     "mySubmissions": "ผลงานที่ฉันส่ง",

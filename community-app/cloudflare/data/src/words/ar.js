@@ -17,7 +17,6 @@ export default {
   'invite.signIn': 'سجّل الدخول بعنوان البريد الإلكتروني هذا من هنا: {{url}}',
   'layout.belong': 'أيًا كان ما تعمل عليه الآن، كبيرًا أو صغيرًا، فمكانك هنا.',
   'layout.by': 'بواسطة',
-  'layout.closing': 'نراك في موقع التصوير،',
   'layout.comingUp': 'الفعاليات *القادمة*',
   'layout.community': 'جديد *المجتمع*',
   'layout.digestHeading': 'مرحبًا {{n}}، حجزنا لك *مقعدًا*',
@@ -192,6 +191,7 @@ export default {
   'push.waitlist_spot': 'توفّر لك مكان في إحدى الفعاليات',
   'sig.facebookGroup': 'مجموعة Facebook',
   'sig.followCollective': 'متابعة Collective: ',
+  'sig.withKindness': 'مع خالص اللطف،',
   'sig.followMyWork': 'متابعة أعمالي',
   'sig.saveContact': 'حفظ بيانات الاتصال بي',
 };

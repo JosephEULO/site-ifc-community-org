@@ -98,11 +98,13 @@
     "tabs": {
       "all": "Alle",
       "people": "Leute",
+      "near": "In meiner Nähe",
       "projects": "Projekte",
       "spaces": "Räume",
       "events": "Events",
       "opportunities": "Angebote",
-      "resources": "Ressourcen"
+      "resources": "Ressourcen",
+      "nearPeople": "Leute in meiner Nähe"
     },
     "seekingOne": "Gesucht: {{role}}",
     "titles": {
@@ -203,5 +205,33 @@
       "paid": "Bezahlt",
       "unpaid": "Unbezahlt"
     }
+  },
+  "Near": {
+    "noPlace": "Füg deine Stadt hinzu und sieh, was in deiner Nähe ist",
+    "noPlaceBody": "Deine Stadt kommt aus deinem Profil, nie von deinem Gerät.",
+    "addPlace": "Meine Stadt hinzufügen",
+    "none": "Noch nichts in der Nähe",
+    "noneBody": "Rund um {{place}} gibt es noch nichts zu sehen.",
+    "browse": "Nach Ort stöbern",
+    "title": "In meiner Nähe",
+    "intro": "Leute, Projekte, Events, Jobs und Angebote rund um {{place}}.",
+    "introEmpty": "Leute, Projekte, Events, Jobs und Angebote in deiner Umgebung.",
+    "people": "Leute",
+    "projects": "Projekte",
+    "events": "Events",
+    "gigs": "Jobs",
+    "opportunities": "Angebote",
+    "nothingYet": "In deiner Nähe gibt es noch nichts davon: {{list}}.",
+    "photoLabel": "Titelbild von „In meiner Nähe“",
+    "chapter": "Dein lokales Chapter",
+    "openToWork": "Offen für Arbeit",
+    "newMembers": "Neue Mitglieder",
+    "crews": "Indie-Crews",
+    "screenings": "Screenings",
+    "online": "Online mit dem Collective",
+    "onlineBody": "Offen für jedes Mitglied, egal wo du bist.",
+    "onlinePlaces": "Online immer offen",
+    "remoteGig": "Remote-Job",
+    "remoteCall": "Remote-Casting-Aufruf"
   }
 }

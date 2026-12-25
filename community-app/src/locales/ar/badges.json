@@ -2,6 +2,8 @@
   "title": "شاراتك",
   "private": "لا يرى شاراتك غيرك. ثبّت ما تريده منها في ملفك الشخصي.",
   "count": "حصلت على {{earned}} من {{total}}",
+  "earnedHeading": "الشارات المكتسبة",
+  "toEarnHeading": "شارات لم تُكتسب بعد",
   "earnedOn": "تاريخ الحصول عليها {{date}}",
   "notYet": "لم تحصل عليها بعد",
   "pin": "تثبيت في الملف الشخصي",
@@ -25,8 +27,8 @@
     "collective_fellow_3": "Collective Fellow III",
     "collective_fellow_4": "Collective Fellow IV",
     "luminary": "Luminary",
-    "beta_tester": "Beta Tester",
-    "beta_builder": "Beta Builder",
+    "beta_tester": "Pilot Tester",
+    "beta_builder": "Pilot Builder",
     "founding_builder": "Founding Builder"
   },
   "how": {
@@ -44,9 +46,9 @@
     "collective_fellow_3": "أن ينضم 20 عضوًا عبر رابط دعوتك.",
     "collective_fellow_4": "أن ينضم 50 عضوًا عبر رابط دعوتك.",
     "luminary": "بلوغ 100 في SparkScore.",
-    "beta_tester": "بلوغ 25 من نقاط Beta Builder بملاحظات راجعها الفريق.",
-    "beta_builder": "بلوغ 100 من نقاط Beta Builder.",
-    "founding_builder": "بلوغ 250 من نقاط Beta Builder."
+    "beta_tester": "بلوغ 25 من نقاط Pilot Builder بملاحظات راجعها الفريق.",
+    "beta_builder": "بلوغ 100 من نقاط Pilot Builder.",
+    "founding_builder": "بلوغ 250 من نقاط Pilot Builder."
   },
   "luminary": {
     "eyebrow": "الشارة الأعلى",

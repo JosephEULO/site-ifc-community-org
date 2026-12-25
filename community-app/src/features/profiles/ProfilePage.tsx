@@ -1,10 +1,8 @@
 import { ConnectButton } from '@/features/connections/ConnectButton';
 import { useQuery } from '@tanstack/react-query';
-import { MyBadgesCard } from '../badges/MyBadgesCard';
 import { PinnedBadges } from '../badges/PinnedBadges';
 import { ProfileChapterInvite } from '../chapters/ChapterAccess';
 import { ProfileChapters } from '../chapters/ProfileChapters';
-import { MemberScoreCard } from '../memberScore/MemberScoreCard';
 import { EngagementCard } from '@/features/engagement/EngagementCard';
 import clsx from 'clsx';
 import { Navigate, useParams, useSearchParams } from 'react-router';
@@ -102,13 +100,10 @@ export function ProfilePage() {
       </Card>
       )}
 
-      {/* The member's own private score (Joey, Nov 17); never on anyone else's profile. */}
-      {isOwner && <MemberScoreCard />}
       {/* The Engagement Card (Joey, Nov 30): numbers only; the data service decides who sees it. */}
-      <EngagementCard memberId={member.id} />
-      {/* Badges (Nov 17): pinned ones for everyone; the member's own full set, private, only to them. */}
+      {!isOwner && <EngagementCard memberId={member.id} />}
+      {/* The badges the member pinned, for everyone. Their full set is on their Home (BADGE-001). */}
       <PinnedBadges memberId={member.id} />
-      {isOwner && <MyBadgesCard />}
       {/* Chapters (Nov 18): the chapters they joined; on their own profile, choosing them. */}
       <ProfileChapters memberId={member.id} isOwner={isOwner} />
       {/* Invites (Nov 20: "Unless invited"): the Super Admin and a chapter's coordinators invite a member from elsewhere. */}

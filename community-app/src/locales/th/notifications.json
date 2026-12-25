@@ -105,10 +105,10 @@
     "feedbackBugFixed": "รายงานบั๊กของคุณแก้ไขเรียบร้อยแล้ว ขอบคุณมาก",
     "feedbackIdeaPlanned": "ไอเดียของคุณอยู่ในแผนแล้ว",
     "feedbackIdeaDone": "ไอเดียของคุณเปิดใช้งานจริงแล้ว ขอบคุณมาก",
-    "builderPoints": "คุณได้คะแนน Beta Builder ขอบคุณมาก",
+    "builderPoints": "คุณได้คะแนน Pilot Builder ขอบคุณมาก",
     "builderLevel": {
-      "beta_tester": "ตอนนี้คุณเป็น Beta Tester แล้ว",
-      "beta_builder": "ตอนนี้คุณเป็น Beta Builder แล้ว",
+      "beta_tester": "ตอนนี้คุณเป็น Pilot Tester แล้ว",
+      "beta_builder": "ตอนนี้คุณเป็น Pilot Builder แล้ว",
       "founding_builder": "ตอนนี้คุณเป็น Founding Builder แล้ว"
     },
     "builderRewardApproved": "สมาชิกภาพฟรีของคุณได้รับอนุมัติแล้ว",

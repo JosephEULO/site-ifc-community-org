@@ -2,6 +2,7 @@
   "title": "{{name}} của bạn",
   "private": "Chỉ bạn thấy mục này. Không ai khác xem được, và không có bảng xếp hạng nào.",
   "meter": "{{name}} của bạn: {{score}} trên 100",
+  "replay": "Phát phần đếm ngược",
   "breakdown": "Cách tính điểm",
   "points": "{{points}} trên {{max}}",
   "how": "Tính những gì bạn đã làm ở đây gần đây và mức độ hoàn thiện của hồ sơ. Mỗi phần đều có giới hạn, nên đăng bài nhiều hơn vài lần không giúp thêm điểm; câu trả lời từ các thành viên khác thì có.",

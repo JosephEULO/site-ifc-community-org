@@ -45,14 +45,14 @@
     "chapters": "지부",
     "crews": "인디 크루",
     "ideas": "기능 제안",
-    "feedback": "피드백"
+    "feedback": "피드백",
+    "near-me": "내 주변"
   },
   "UserMenu": {
     "accountMenu": "계정 메뉴",
     "viewMyProfile": "내 프로필 보기",
     "myProfile": "내 프로필",
     "editProfile": "프로필 수정",
-    "rolesSkills": "내 역할과 기술",
     "myProjects": "내 프로젝트",
     "roughCuts": "Rough Cuts",
     "mySubmissions": "내 출품작",

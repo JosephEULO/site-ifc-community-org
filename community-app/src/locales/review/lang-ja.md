@@ -24,3 +24,14 @@ One line each: `namespace:key` | English | Japanese | why it is unsure.
 - `chapters:wallTitle` | Chapter wall | 支部のウォール | chapter wall
 - `emails and push: layout.digestHeading` | Hi {{n}}, we saved you a *seat* | {{n}} さん、*お席*をご用意しました | warm wording, not literal
 - `emails and push: mail.guideFooter` | This email was written by the Collective’s AI community guide, not a person. You’re getting it because “Let the guide email me” is on in Settings, Community guide. | このメールは人ではなく、Collective の AI コミュニティガイドが書いたものです。設定 › コミュニティガイド で「ガイドからのメールを受け取る」がオンになっているためお送りしています。 | names a setting
+
+Added on Dec 25 2026, with the words that came in from the Pilot, Near Me and Member levels work:
+
+- `admin:LevelsEditor.confirm` | From {{old}} to {{next}} a month, for new sign ups only. Members who already pay keep the price they joined at, also when it renews. | 月額 {{old}} から {{next}} に変わります。新規登録だけが対象です。すでに支払っているメンバーは、更新時も加入時の料金のままです。 | a promise to members who already pay: check that it says their price stays, also when it renews
+- `admin:LevelsEditor.unlocksField` | Unlocks list, one line each | 「使えるもの」のリスト（1行に1つ） | the name of the “Unlocks” list
+- `badges:names.beta_builder` | Pilot Builder | パイロットビルダー | “Pilot” replaced “Beta” (PILOT-001): a trial phase, not an aeroplane pilot
+- `admin:modules.beta_points.label` | Pilot points (2027 rules) | パイロットポイント（2027年ルール） | “Pilot points”, the same word
+- `studioDiscover:Near.title` | Near Me | 近く | “Near Me”, a menu item and a page title
+- `studioDiscover:Near.openToWork` | Open to work | 仕事を受付中 | the heading over people who say they are open to work
+- `studioDiscover:Near.nothingYet` | Nothing near you yet: {{list}}. | 近くにまだないもの：{{list}}。 | the list holds things like events and gigs; does the sentence read well before it
+- `emails: sig.withKindness` | With Kindness, | 思いやりを込めて | the sign-off over Joseph Eulo’s signature in every email

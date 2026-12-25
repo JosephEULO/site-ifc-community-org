@@ -17,7 +17,6 @@ export default {
   'invite.signIn': 'Mag-sign in dito gamit ang email address na ito: {{url}}',
   'layout.belong': 'Anuman ang ginagawa mo ngayon, malaki man o maliit, kabilang ka rito.',
   'layout.by': 'Ni',
-  'layout.closing': 'Magkita-kita tayo sa set,',
   'layout.comingUp': 'Mga *paparating*',
   'layout.community': 'Bagong-bago mula sa *komunidad*',
   'layout.digestHeading': 'Hi {{n}}, nagtabi kami ng *upuan* para sa iyo',
@@ -192,6 +191,7 @@ export default {
   'push.waitlist_spot': 'May nabakanteng puwesto para sa iyo sa isang event',
   'sig.facebookGroup': 'Facebook group',
   'sig.followCollective': 'I-follow ang collective: ',
+  'sig.withKindness': 'Nang may kabaitan,',
   'sig.followMyWork': 'I-follow ang gawa ko',
   'sig.saveContact': 'I-save ang contact ko',
 };

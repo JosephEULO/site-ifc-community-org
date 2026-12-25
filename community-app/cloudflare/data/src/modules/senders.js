@@ -74,6 +74,7 @@ import { runListingArchive } from './listings.js';
 import { runChapterRoles } from './chapterRoles.js';
 import { runChapterMeetups } from './chapterMeetups.js';
 import { moduleAccessFor } from './projects.js';
+import { editedLevelName } from '../levelEdits.js';
 import { brandedEmail, emailTemplateV2On, emailSignature, layoutWords, emailButton, DEFAULT_SIGNATURE } from '../emailLayout.js';
 import { signatureAreaBlock, signatureAreaOptions } from '../emailSignatureArea.js';
 import { withNewLanguages, siteLang, ORIGINAL_LANGS, NEW_LOCALES } from '../words/index.js';
@@ -810,7 +811,7 @@ function paragraphs(template, data, siteUrl, w) {
   const billing = `${trimSlash(siteUrl)}/settings#membership`;
   // A date in the middle of a sentence. Russian would have to decline the weekday ("до пятницы"), so there it's left out.
   const onDate = (iso) => longDate(iso, w.locale, w.locale !== 'ru-RU');
-  const tierName = w.tierNames[String(data.tier ?? '')] ?? w.membershipWord;
+  const tierName = data.levelName ?? w.tierNames[String(data.tier ?? '')] ?? w.membershipWord;
   const who = (s) => (s ?? '').trim() || null;
   if (isGuide(template)) {
     const words = plainMessage(data.message);
@@ -1326,6 +1327,11 @@ async function prepareEmail(env, row, data, site) {
   if (row.template === 'member_suspended' && data.sanctionId) {
     const appealUrl = await issueAppealLink(env, data.sanctionId, site);
     return appealUrl ? { ...data, appealUrl } : data;
+  }
+  // The level's name as the Super Admin words it (member_levels_editor); the built-in one while that is off or empty.
+  if (row.template === 'trial_ending') {
+    const levelName = await editedLevelName(env, String(data.tier ?? ''));
+    return levelName ? { ...data, levelName } : data;
   }
   if (row.template !== 'member_invite') return data;
   // Added by the Super Admin on Cloudflare: they sign in with a code emailed to this address. No link to make.
@@ -1915,12 +1921,41 @@ export function inviteLink(appOrigin, token) {
 }
 
 /**
+ * The approved message as the email's blocks: a line on its own between stars is a gold section title, lines that start with
+ * "1." are the sign-up email's gold numbers, lines that start with a bullet get gold bullets, and *words* between stars
+ * inside a paragraph are gold. The rest stays paragraphs, exactly as written.
+ */
+const TITLE = /^\*[^*\n]+\*$/, STEP = /^\d{1,2}\.\s+/, BULLET = /^[•-]\s+/;
+export function bodyBlocks(body) {
+  const kind = (l) => (TITLE.test(l) ? 'h2' : STEP.test(l) ? 'steps' : BULLET.test(l) ? 'bullets' : 'p');
+  const out = [];
+  for (const raw of body.split('\n')) {
+    const l = raw.trim(), k = l ? kind(l) : 'gap', last = out.at(-1);
+    if (k === 'steps' || k === 'bullets') { const t = l.replace(k === 'steps' ? STEP : BULLET, ''); if (last?.k === k) last.v.push(t); else out.push({ k, v: [t] }); }
+    else if (k === 'p' && last?.k === 'p') last.v += `\n${l}`;
+    else out.push({ k, v: k === 'h2' ? l.slice(1, -1) : l });
+  }
+  return out.filter((b) => b.k !== 'gap').map((b) => (b.k === 'p' ? (/\*[^*\n]+\*/.test(b.v) ? { gold: b.v } : { p: b.v }) : { [b.k]: b.v }));
+}
+const plainWords = (t) => t.replace(/\*([^*\n]+)\*/g, '$1');
+/** A first name typed all in small letters or all in capitals, tidied for a greeting: maria and MARIA become Maria. */
+export const tidyName = (n) => (n.length > 1 && (n === n.toLowerCase() || (n.length > 2 && n === n.toUpperCase()))
+  ? n.toLowerCase().replace(/(^|[\s'’-])(\p{L})/gu, (_, a, b) => a + b.toUpperCase()) : n);
+
+/**
+ * The invitation's holiday picture (XMAS-001, owner Dec 23, 2026: the logo tied with a bow and a gift tag, for the
+ * invitations that go out on Christmas Day). By date alone, through Three Kings Day (January 6) Pacific; then the usual logo.
+ */
+export const GIFT_UNTIL = '2027-01-07T08:00:00Z';
+export const isGiftSeason = (at) => { const t = Date.parse(at ?? new Date().toISOString()); return t >= Date.parse('2026-12-23T00:00:00Z') && t < Date.parse(GIFT_UNTIL); };
+
+/**
  * _shared/onboardingInvite.ts renderInviteEmail. Changed on Cloudflare: the small print said "you choose your own
  * password or sign in with Google"; there are no passwords, so it says they sign in with a code we email them or with Google.
  */
-const INVITE_REASON = 'You’re getting this because you signed up on the Indie Film Collective’s site.';
+const INVITE_REASON = 'You’re getting this because you signed up on the indie film collective’s site.';
 export function renderInviteEmail(firstName, link, opts = {}) {
-  const name = left(String(firstName ?? '').trim(), 60);
+  const name = tidyName(left(String(firstName ?? '').trim(), 60));
   // email_send_controls' wording editor (EMAILSEND-002): the latest APPROVED words, placeholders filled, when there are any
   // (emailWording.js liveWording); otherwise the built-in words below, exactly as before. Either way the words are plain
   // text: the layout escapes them, and the join link, signature and footer are never part of them.
@@ -1931,8 +1966,9 @@ export function renderInviteEmail(firstName, link, opts = {}) {
   const subject = wd ? wd.subject : 'You’re invited to the Indie Film Collective';
   // The branded layout (email_template_v2): the same words, with the logo band, a heading and the footer.
   if (opts.v2) {
-    return brandedEmail({ lang: 'en', siteUrl: opts.siteUrl, subject, heading: wd ? wd.blocks.heading : 'Your spot is *ready*', preheader: body,
-      blocks: [{ p: hi }, { p: body }, { button: { href: link, label: wd ? wd.blocks.button : 'Come join us' } }, { small }],
+    return brandedEmail({ lang: 'en', siteUrl: opts.siteUrl, subject, heading: wd ? wd.blocks.heading : 'Your spot is *ready*', preheader: plainWords(body),
+      blocks: [{ p: hi }, ...bodyBlocks(body), { button: { href: link, label: wd ? wd.blocks.button : 'Come join us' } }, { small }],
+      hero: isGiftSeason(opts.at) ? { url: `${trimSlash(opts.siteUrl ?? '')}/email/gift-logo-v1.jpg`, alt: 'The indie film collective logo tied with a red bow and a gift tag: To you, love, IFC' } : undefined,
       signature: opts.signature ?? DEFAULT_SIGNATURE, area: opts.area, footer: { note: INVITE_REASON, settingsUrl: `${trimSlash(opts.siteUrl ?? '')}/settings` } });
   }
   const area = signatureAreaBlock({ ...(opts.area ?? {}), lang: 'en', reason: INVITE_REASON });
@@ -1942,7 +1978,7 @@ export function renderInviteEmail(firstName, link, opts = {}) {
     '<!doctype html><html lang="en"><body style="margin:0;padding:24px;background:#f6f4ef;font-family:Georgia,serif;color:#1d1b18">',
     '<div style="max-width:600px;margin:0 auto;background:#ffffff;padding:32px;border-radius:8px">',
     `<p style="font-size:16px;line-height:1.6;margin:0 0 12px">${lines(hi)}</p>`,
-    `<p style="font-size:16px;line-height:1.6;margin:0 0 20px">${lines(body)}</p>`,
+    `<p style="font-size:16px;line-height:1.6;margin:0 0 20px">${lines(plainWords(body))}</p>`,
     `<p style="margin:0 0 24px"><a href="${url}" style="display:inline-block;background:#1d1b18;color:#ffffff;font-family:Arial,sans-serif;font-size:15px;text-decoration:none;padding:12px 20px;border-radius:6px">${escapeAll(wd ? wd.blocks.button : 'Join the Collective')}</a></p>`,
     `<p style="font-family:Arial,sans-serif;font-size:12px;line-height:1.5;color:#6b665c">${lines(small)}</p>`,
     '</div>',
@@ -1950,7 +1986,7 @@ export function renderInviteEmail(firstName, link, opts = {}) {
     area.html,
     '</body></html>',
   ].join('');
-  const text = `${hi}\n\n${body}\n\nJoin here: ${link}\n\n${small}\n\n${area.text}`;
+  const text = `${hi}\n\n${plainWords(body)}\n\nJoin here: ${link}\n\n${small}\n\n${area.text}`;
   return { subject, html, text };
 }
 

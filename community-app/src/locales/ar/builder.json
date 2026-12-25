@@ -1,7 +1,7 @@
 {
   "levels": {
-    "beta_tester": "Beta Tester",
-    "beta_builder": "Beta Builder",
+    "beta_tester": "Pilot Tester",
+    "beta_builder": "Pilot Builder",
     "founding_builder": "Founding Builder"
   },
   "perks": {
@@ -35,7 +35,7 @@
     "upvote": "{{count}} من النقاط لكل تصويت من الأعضاء الآخرين بعد أن يراجع الفريق فكرتك، حتى {{cap}} لكل فكرة.",
     "zero": "لا نقاط للبلاغات المكررة أو غير المرغوب فيها، ولا للبلاغات أو الأفكار التي لا يُعمل بها.",
     "daily": "حتى {{count}} من النقاط في اليوم.",
-    "levels": "Beta Tester عند {{a}} من النقاط، وBeta Builder عند {{b}}، وFounding Builder عند {{c}}.",
+    "levels": "Pilot Tester عند {{a}} من النقاط، وPilot Builder عند {{b}}، وFounding Builder عند {{c}}.",
     "post_zero": "لا نقاط لمنشور من كتابتك، حتى {{cap}} في اليوم.",
     "post_one": "نقطة واحدة لمنشور من كتابتك، حتى {{cap}} في اليوم.",
     "post_two": "نقطتان لمنشور من كتابتك، حتى {{cap}} في اليوم.",
@@ -80,7 +80,7 @@
     "earned_other": "العضوية المدفوعة تُكتسب هنا ولا تُمنح: {{count}} شهر كحد أقصى في المجموع."
   },
   "Card": {
-    "title": "نقاط Beta Builder",
+    "title": "نقاط Pilot Builder",
     "description": "نقاط مقابل بلاغات الأعطال والأفكار التي راجعها الفريق، ومقابل المشاركة في المجتمع. المشاركة متوقعة من كل عضو.",
     "points_zero": "لا نقاط",
     "points_one": "نقطة واحدة",

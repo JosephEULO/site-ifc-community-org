@@ -2,6 +2,8 @@
   "title": "내 배지",
   "private": "내 배지는 나만 볼 수 있어요. 프로필에 보여 주고 싶은 배지를 고정하세요.",
   "count": "{{total}}개 중 {{earned}}개 획득",
+  "earnedHeading": "획득함",
+  "toEarnHeading": "아직 남은 배지",
   "earnedOn": "{{date}} 획득",
   "notYet": "아직 획득하지 못함",
   "pin": "프로필에 고정",
@@ -25,8 +27,8 @@
     "collective_fellow_3": "Collective 펠로 III",
     "collective_fellow_4": "Collective 펠로 IV",
     "luminary": "Luminary",
-    "beta_tester": "베타 테스터",
-    "beta_builder": "베타 빌더",
+    "beta_tester": "파일럿 테스터",
+    "beta_builder": "파일럿 빌더",
     "founding_builder": "창립 빌더"
   },
   "how": {
@@ -44,9 +46,9 @@
     "collective_fellow_3": "내 초대 링크로 20명이 멤버가 되면 받아요.",
     "collective_fellow_4": "내 초대 링크로 50명이 멤버가 되면 받아요.",
     "luminary": "SparkScore 100점을 달성하세요.",
-    "beta_tester": "운영팀이 검토한 피드백으로 베타 빌더 포인트 25점을 모으세요.",
-    "beta_builder": "베타 빌더 포인트 100점을 모으세요.",
-    "founding_builder": "베타 빌더 포인트 250점을 모으세요."
+    "beta_tester": "운영팀이 검토한 피드백으로 파일럿 빌더 포인트 25점을 모으세요.",
+    "beta_builder": "파일럿 빌더 포인트 100점을 모으세요.",
+    "founding_builder": "파일럿 빌더 포인트 250점을 모으세요."
   },
   "luminary": {
     "eyebrow": "최고 배지",

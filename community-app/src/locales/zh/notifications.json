@@ -105,10 +105,10 @@
     "feedbackBugFixed": "你的 Bug 报告已标记为修复。谢谢你！",
     "feedbackIdeaPlanned": "你的想法已列入计划。",
     "feedbackIdeaDone": "你的想法已上线。谢谢你！",
-    "builderPoints": "你获得了 Beta 共建者积分。谢谢你！",
+    "builderPoints": "你获得了试点共建者积分。谢谢你！",
     "builderLevel": {
-      "beta_tester": "你现在是 Beta 测试员了！",
-      "beta_builder": "你现在是 Beta 共建者了！",
+      "beta_tester": "你现在是 试点测试员了！",
+      "beta_builder": "你现在是试点共建者了！",
       "founding_builder": "你现在是创始共建者了！"
     },
     "builderRewardApproved": "你的免费会员时长已获批准。",

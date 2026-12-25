@@ -50,14 +50,14 @@
     "chapters": "الفروع",
     "crews": "الطواقم المستقلة",
     "ideas": "اقتراح ميزة",
-    "feedback": "ملاحظات"
+    "feedback": "ملاحظات",
+    "near-me": "بالقرب مني"
   },
   "UserMenu": {
     "accountMenu": "قائمة الحساب",
     "viewMyProfile": "عرض ملفي الشخصي",
     "myProfile": "ملفي الشخصي",
     "editProfile": "تعديل الملف الشخصي",
-    "rolesSkills": "أدواري ومهاراتي",
     "myProjects": "مشاريعي",
     "roughCuts": "Rough Cuts",
     "mySubmissions": "أعمالي المرسلة",

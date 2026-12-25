@@ -2,6 +2,7 @@
   "title": "Il tuo {{name}}",
   "private": "Solo tu puoi vederlo. Non viene mostrato a nessun altro, e non ci sono classifiche.",
   "meter": "Il tuo {{name}}: {{score}} su 100",
+  "replay": "Riproduci il conto alla rovescia",
   "breakdown": "Come si calcola",
   "points": "{{points}} su {{max}}",
   "how": "Conta quello che hai fatto qui di recente e quanto è completo il tuo profilo. Ogni parte ha un limite, quindi pubblicare più di qualche volta non aggiunge altro; le risposte degli altri membri sì.",

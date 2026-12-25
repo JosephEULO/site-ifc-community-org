@@ -23,7 +23,7 @@ export async function drawCopy(env, row) {
   let wording = null;
   if (row.wording_id) wording = (await wordingVersion(env, row.series, row.wording_id)) ?? null;
   const v2 = row.layout === 'v2';
-  const e = renderInviteEmail(String(row.first_name ?? ''), COPY_JOIN_LINK, { v2, siteUrl: siteUrl(env), signature: v2 ? await emailSignature(env) : undefined, wording: wording?.id ? wording : null });
+  const e = renderInviteEmail(String(row.first_name ?? ''), COPY_JOIN_LINK, { v2, siteUrl: siteUrl(env), signature: v2 ? await emailSignature(env) : undefined, wording: wording?.id ? wording : null, at: row.sent_at });
   return { subject: e.subject, html: inertLinks(e.html), text: String(e.text).replace(/https?:\/\/\S+/g, '[link turned off in the copy]') };
 }
 

@@ -46,14 +46,14 @@
     "chapters": "चैप्टर",
     "crews": "इंडी क्रू",
     "ideas": "फ़ीचर सुझाएँ",
-    "feedback": "फ़ीडबैक"
+    "feedback": "फ़ीडबैक",
+    "near-me": "मेरे आस-पास"
   },
   "UserMenu": {
     "accountMenu": "अकाउंट मेन्यू",
     "viewMyProfile": "मेरी प्रोफ़ाइल देखें",
     "myProfile": "मेरी प्रोफ़ाइल",
     "editProfile": "प्रोफ़ाइल एडिट करें",
-    "rolesSkills": "मेरी भूमिकाएँ और हुनर",
     "myProjects": "मेरे प्रोजेक्ट",
     "roughCuts": "Rough Cuts",
     "mySubmissions": "मेरे सबमिशन",

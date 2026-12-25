@@ -24,7 +24,7 @@
       "networking": "Event Networking",
       "engagement": "Engagement",
       "welcome": "Daloy ng pagsali",
-      "builders": "Mga Beta Builder",
+      "builders": "Mga Pilot Builder",
       "hibernation": "Hibernation",
       "moderation": "Moderation"
     },
@@ -493,7 +493,7 @@
     },
     "member_score": {
       "label": "Activity score na {{name}}",
-      "description": "Pribadong activity score para sa bawat miyembro, sa sarili nilang profile at home page, na may breakdown at mga tip para mapataas ito. Ang miyembro lang ang nakakakita ng sa kanya: walang iba, at walang ranking. Hindi kailanman binibilang ang mga demo na tao at AI account. Naka-off sa simula."
+      "description": "Pribadong activity score para sa bawat miyembro, sa sarili nilang home page, na may breakdown at mga tip para mapataas ito. Ang miyembro lang ang nakakakita ng sa kanya: walang iba, at walang ranking. Hindi kailanman binibilang ang mga demo na tao at AI account. Naka-off sa simula."
     },
     "turnstile": {
       "label": "Cloudflare Turnstile",
@@ -662,6 +662,10 @@
     "view_as": {
       "label": "Tingnan bilang isang level ng miyembro",
       "description": "Idinaragdag ang “Tingnan bilang” sa menu sa ilalim ng litrato mo, para lang sa mga Super Admin: piliin ang Community, Collective+ Emerging, Collective+ Talent, Collective+ Creator, o Studio (at Collective+ Talent & Creator habang naka-on ang Mga level ng Collective+) at ipapakita ng site ang sarili nito nang eksakto kung paano ito nakikita ng miyembro sa level na iyon, nang walang mga link o button ng admin. Sinasabi ng gintong bar sa itaas ng bawat page kung aling level ang tinitingnan mo, na may button na Lumabas. Tingin lang ito: tinatanggihan ang bawat pagbabago hanggang lumabas ka. Nananatili ito sa mga page at pag-reload hanggang lumabas ka o mag-sign out. Naka-off sa simula."
+    },
+    "member_levels_editor": {
+      "label": "Editor ng mga level ng miyembro",
+      "description": "Nabubuksan at naisasara ang card na Mga level ng miyembro sa itaas ng Admin › Mga Module, at nae-edit ng Super Admin ang bawat level: kung aling mga module ang binubuksan nito, ang ipinapakitang pangalan, ang listahang “Nabubuksan,” at ang buwanang presyo. Para sa mga bagong sign-up lang ang pagbabago ng presyo; mananatili ang presyo ng mga miyembrong nagbabayad na. Nasa Audit log ang bawat pag-edit. Naka-off sa simula; habang naka-off, ang card, mga pangalan, at mga presyo ay ang mga nakatakda na, at mananatili ang mga setting ng module kung paano na-save."
     },
     "signin_passkeys": {
       "label": "Mga passkey",
@@ -924,8 +928,8 @@
       "description": "Iisang card na Magpadala ng Feedback para sa Bug, Ideya, o Tanong, na binubuksan mula sa Tulong, Mag-report ng Bug, Magmungkahi ng Feature, at sa menu, na nakapili na ang uri. Isinusulat ng mga miyembro kung ano ang nangyari o ano ang makakatulong (hanggang 2,000 character) at puwede silang mag-attach ng isang screenshot (PNG, JPEG, o WebP, hanggang 3 MB). Napupunta ang mga bug sa Mga bug report, ang mga ideya sa board ng mga ideya, at ang mga tanong sa Support inbox bilang chat na humihiling ng tao, kaya nakikita ng team ang bawat isa kung saan din ito nakikita ngayon. Kasamang ipinapadala, para lang sa team: ang page, ang email sa pag-sign in ng miyembro, at ilang kamakailang error sa browser (nakatago ang mga token at address). Kapag naka-off: walang pagbabago sa mga form at button. Naka-off sa simula."
     },
     "beta_builder_scorecard": {
-      "label": "Mga puntos na Beta Builder",
-      "description": "Nakakakuha ng mga puntos na Beta Builder ang mga miyembro para lang sa feedback na nasuri na ng team: isang nakumpirmang bug report (10; +15 kung hindi sila makatuloy dahil dito; +5 para sa orihinal na report, walang puntos ang mga duplicate; +3 kapag minarkahan ng team ang nakakatulong na mga hakbang o screenshot), isang ideyang isinama ng team sa plano (10) at inilabas (+20), at +1 para sa bawat upvote ng ibang miyembro sa nasuring ideya (10 ang pinakamarami bawat ideya). 50 puntos ang pinakamarami kada araw. May entry sa ledger ang bawat puntos na puwedeng baligtarin; binabawi ang mga puntos ng isang pagsusuri kapag binago ito. Mga level: Beta Tester (25), Beta Builder (100), Founding Builder (250), bawat isa ay may badge at mga perk; nakakakuha rin ang Beta Builder at Founding Builder ng libreng panahon ng membership, na naghihintay ng pag-apruba mo sa Admin, Mga Beta Builder, at hindi kailanman kusang nagbabago ng billing. Nakikita ng mga miyembro ang scorecard nila sa Settings at puwede silang umalis sa pampublikong listahan ng Top Builders. Nakikita mo ang mga puntos ng lahat, ina-adjust ang mga ito nang may dahilan, at inaaprubahan o tinatanggihan ang libreng panahon; nasa Audit log ang lahat ng ito. Naka-off sa simula."
+      "label": "Mga puntos na Pilot Builder",
+      "description": "Nakakakuha ng mga puntos na Pilot Builder ang mga miyembro para lang sa feedback na nasuri na ng team: isang nakumpirmang bug report (10; +15 kung hindi sila makatuloy dahil dito; +5 para sa orihinal na report, walang puntos ang mga duplicate; +3 kapag minarkahan ng team ang nakakatulong na mga hakbang o screenshot), isang ideyang isinama ng team sa plano (10) at inilabas (+20), at +1 para sa bawat upvote ng ibang miyembro sa nasuring ideya (10 ang pinakamarami bawat ideya). 50 puntos ang pinakamarami kada araw. May entry sa ledger ang bawat puntos na puwedeng baligtarin; binabawi ang mga puntos ng isang pagsusuri kapag binago ito. Mga level: Pilot Tester (25), Pilot Builder (100), Founding Builder (250), bawat isa ay may badge at mga perk; nakakakuha rin ang Pilot Builder at Founding Builder ng libreng panahon ng membership, na naghihintay ng pag-apruba mo sa Admin, Mga Pilot Builder, at hindi kailanman kusang nagbabago ng billing. Nakikita ng mga miyembro ang scorecard nila sa Settings at puwede silang umalis sa pampublikong listahan ng Top Builders. Nakikita mo ang mga puntos ng lahat, ina-adjust ang mga ito nang may dahilan, at inaaprubahan o tinatanggihan ang libreng panahon; nasa Audit log ang lahat ng ito. Naka-off sa simula."
     },
     "front_door_v2": {
       "label": "Front door v2 (mula card hanggang profile)",
@@ -957,19 +961,19 @@
     },
     "teen_membership": {
       "label": "Teen membership (13-17)",
-      "description": "Teen (13-17) membership, ang Filmmaker Incubator. Mananatiling 18+ ang beta. Ito ang pangunahing switch at ang iisang pinagsasaluhang patakaran para sa mga teen: walang pribadong mensahe sa pagitan ng mga nasa hustong gulang at teen, pribado ang mga profile ng teen, walang bayad na trabaho o kasunduan, mga ligtas na event lang, walang marketing. Hindi ito mai-on hanggang naka-on ang bawat teen safety module, may minarkahan ang abogado na kahit isang patakaran ng lugar bilang Nasuri, at tapos na ang safeguarding launch checklist; habang may anumang teen account, hindi mai-off ito at ang mga safety module nito. Hindi kailanman ipinapakita ang mga petsa ng kapanganakan. Dapat itong suriin ng abogado sa kaligtasan ng kabataan bago ang launch. Naka-off sa simula."
+      "description": "Teen (13-17) membership, ang Filmmaker Incubator. Mananatiling 18+ ang pilot. Ito ang pangunahing switch at ang iisang pinagsasaluhang patakaran para sa mga teen: walang pribadong mensahe sa pagitan ng mga nasa hustong gulang at teen, pribado ang mga profile ng teen, walang bayad na trabaho o kasunduan, mga ligtas na event lang, walang marketing. Hindi ito mai-on hanggang naka-on ang bawat teen safety module, may minarkahan ang abogado na kahit isang patakaran ng lugar bilang Nasuri, at tapos na ang safeguarding launch checklist; habang may anumang teen account, hindi mai-off ito at ang mga safety module nito. Hindi kailanman ipinapakita ang mga petsa ng kapanganakan. Dapat itong suriin ng abogado sa kaligtasan ng kabataan bago ang launch. Naka-off sa simula."
     },
     "collective_plus": {
       "label": "Mga level ng Collective+",
       "description": "Mananatiling libre ang membership; ang mga bayad na level ay Collective+ Emerging, Collective+ Talent, Collective+ Creator, Collective+ Talent & Creator, at Studio. Kapag naka-on, nagiging magkahiwalay na opsyon ang Collective+ Talent at Collective+ Creator: hindi kasama sa isa ang isa pa. Ang Collective+ Emerging ang batayan ng dalawa; kasama pa rin sa Studio ang lahat. Ang Collective+ Talent & Creator ay isang account at isang profile: ang level ng miyembro at dagdag na Collective+ Talent o Collective+ Creator, sa itinakdang panahon o walang katapusan, na ang Super Admin lang ang nagbibigay o nag-aalis (nasa Audit log ang bawat isa). Habang naka-off ito, gumagana ang bawat pagsusuri ng level tulad ng dati (kasama sa bawat level ang mga nasa ibaba nito). Naka-off sa simula."
     },
     "beta_points": {
-      "label": "Mga Beta point (mga patakaran sa 2027)",
-      "description": "Kailangang naka-on ang Mga puntos na Beta Builder. Inililipat ang scorecard sa mga naaprubahang Beta point ng 2027: sa pag-test nakukuha ang mga ito, hindi kailanman sa aktibidad sa komunidad. Nakakakuha ang nakumpirmang bug ng 5, 10, o 20 ayon sa level na itinakda ng team (minor, major, critical, o security), +3 para sa malinaw na mga hakbang, screenshot, o video; 1 ang nakukuha ng duplicate; 5 ang nakukuha ng ideyang tinanggap ng team at +5 kapag nailabas ito. Pinapataas ng mga multiplier ang mga puntos sa pag-test, hindi kailanman ang mga buwan, at ang pinakamalaki lang ang binibilang: ×2 sa device ng phase na ito, ×2 sa bug bash na iaanunsyo mo, ×2 sa release candidate, ×1.5 sa pag-test bawat linggo ng phase. Nagiging mga puntos sa komunidad ang mga post, comment, event, at upvote (pagkilala lang). Itinatakda ng Super Admin ang mga petsa ng phase at bug bash sa pamamagitan ng data service, na nasa Audit log ang lahat; kasama ng mga tool ng Super Admin ang Admin page ng mga ito. Habang naka-on ito, hindi ibinibigay ang mga naunang level at libreng buwan; susunod ang mga reward ng 2027. Naka-off sa simula."
+      "label": "Mga Pilot point (mga patakaran sa 2027)",
+      "description": "Kailangang naka-on ang Mga puntos na Pilot Builder. Inililipat ang scorecard sa mga naaprubahang Pilot point ng 2027: sa pag-test nakukuha ang mga ito, hindi kailanman sa aktibidad sa komunidad. Nakakakuha ang nakumpirmang bug ng 5, 10, o 20 ayon sa level na itinakda ng team (minor, major, critical, o security), +3 para sa malinaw na mga hakbang, screenshot, o video; 1 ang nakukuha ng duplicate; 5 ang nakukuha ng ideyang tinanggap ng team at +5 kapag nailabas ito. Pinapataas ng mga multiplier ang mga puntos sa pag-test, hindi kailanman ang mga buwan, at ang pinakamalaki lang ang binibilang: ×2 sa device ng phase na ito, ×2 sa bug bash na iaanunsyo mo, ×2 sa release candidate, ×1.5 sa pag-test bawat linggo ng phase. Nagiging mga puntos sa komunidad ang mga post, comment, event, at upvote (pagkilala lang). Itinatakda ng Super Admin ang mga petsa ng phase at bug bash sa pamamagitan ng data service, na nasa Audit log ang lahat; kasama ng mga tool ng Super Admin ang Admin page ng mga ito. Habang naka-on ito, hindi ibinibigay ang mga naunang level at libreng buwan; susunod ang mga reward ng 2027. Naka-off sa simula."
     },
     "guided_tour": {
       "label": "Guided tour",
-      "description": "Pagkatapos ng mga hakbang ng pagbati, inililibot ng maikling tour sa screen ang bawat bagong miyembro sa komunidad, isa-isang hinto: ang feed, mga miyembro, mga Space at event, mga mensahe, ang mga button na Mag-report ng bug at Magmungkahi ng feature, mga puntos na Beta Builder (kapag naka-on iyon), at Tulong at Settings. Hina-highlight ng bawat hinto ang bahagi ng page na tinutukoy nito, na may Susunod, Bumalik, at Laktawan at mga tuldok ng pag-usad. Kusa itong nagsisimula nang isang beses, puwedeng laktawan, itinutuloy kung saan huminto ang miyembro, at puwedeng ulitin mula sa Tulong. Puwede itong i-off ng mga miyembro sa Settings (Ipakita ang guided tour). Binibilang ng Admin, Daloy ng pagsali ang mga miyembrong nakatapos nito. Naka-off sa simula."
+      "description": "Pagkatapos ng mga hakbang ng pagbati, inililibot ng maikling tour sa screen ang bawat bagong miyembro sa komunidad, isa-isang hinto: ang feed, mga miyembro, mga Space at event, mga mensahe, ang mga button na Mag-report ng bug at Magmungkahi ng feature, mga puntos na Pilot Builder (kapag naka-on iyon), at Tulong at Settings. Hina-highlight ng bawat hinto ang bahagi ng page na tinutukoy nito, na may Susunod, Bumalik, at Laktawan at mga tuldok ng pag-usad. Kusa itong nagsisimula nang isang beses, puwedeng laktawan, itinutuloy kung saan huminto ang miyembro, at puwedeng ulitin mula sa Tulong. Puwede itong i-off ng mga miyembro sa Settings (Ipakita ang guided tour). Binibilang ng Admin, Daloy ng pagsali ang mga miyembrong nakatapos nito. Naka-off sa simula."
     },
     "link_hints": {
       "label": "Mga paglalarawan ng link",
@@ -994,6 +998,10 @@
     "newsletter_subscribers_view": {
       "label": "Listahan ng mga subscriber ng newsletter",
       "description": "Kapag naka-on, nagpapakita ang Admin › Newsletter at push ng seksyong Mga subscriber (ang Super Admin lang ang nakakakita nito): lahat ng nag-sign up para sa newsletter sa website, na live na binabasa mula sa listahan ng website, at ang sinumang nasa sariling listahan ng mga bisita ng komunidad. May label ang bawat tao na Kumpletong sign-up (pinunan din nila ang join card, na may link para buksan ito) o Newsletter lang, kasama ang petsa ng pagsali nila at ang status nila. Ipinapakita ng mga kabuuan ang lahat, mga kumpletong sign-up, newsletter lang, ang huling 7 araw, at mga nag-unsubscribe; puwede kang maghanap ayon sa email. Tuluyang inaalis ng Alisin ang address sa listahan, pagkatapos mong kumpirmahin. Itinatala sa Audit log ang bawat pagtingin sa listahan at bawat pag-alis, nang wala ang buong address. Walang kinokopya papunta sa komunidad. Kapag naka-off, pareho ang panel ng Newsletter sa dati. Naka-off sa simula."
+    },
+    "near_me": {
+      "label": "Malapit sa Akin",
+      "description": "Isang opsyong Malapit sa Akin sa menu at sa Tumuklas. Nagbubukas ito ng isang page ng mga tao, proyekto, event, gig (Job Board), at oportunidad (mga casting call) na malapit sa miyembro: una ang lungsod niya, saka ang iba pang bahagi ng estado niya sa US. Galing ang mga lugar sa inilagay ng mga miyembro sa profile nila at piniling ipakita, at sa isinulat sa bawat listing; itinuturing na malapit ang isang proyekto kapag malapit ang namumuno rito. Ipinapakita rin nito ang lokal na chapter, mga indie crew, mga screening, mga bagong miyembro, at mga taong bukas sa trabaho, at ang mga ginagawa ng Collective online. Hindi kailanman ginagamit ang lokasyon ng device. Sumusunod ang bawat bahagi sa sarili nitong switch. Naka-off sa simula."
     }
   },
   "spaceModules": {
@@ -2499,7 +2507,7 @@
         "4": "Paano makukuha ang isang taon mo",
         "5": "Ipakita sa amin ang gawa mo",
         "6": "Mensahe mula kay Joseph",
-        "7": "Simula na ng beta testing",
+        "7": "Simula na ng pilot testing",
         "A": "Nakakuha ka ng mga puntos",
         "B": "Naabot mo ang bagong level",
         "C": "Nami-miss ka namin"
@@ -2716,6 +2724,55 @@
     "talentCreatorOff": "Iniaalok habang naka-on ang mga level ng Collective+.",
     "studioSoon": "Hindi pa available sa mga miyembro: walang makakapili o makakapagbayad para dito. Mananatili ito sa mga miyembrong mayroon na nito.",
     "howToChange": "Para baguhin kung sino ang puwedeng gumamit ng module, buksan ito sa ibaba at piliin ang level nito sa “Sino ang puwedeng gumamit nito”."
+  },
+  "LevelsEditor": {
+    "summary": "{{levels}} level. {{count}} sa {{total}} module ang bukas sa lahat.",
+    "intro": "Libre ang membership sa Komunidad. Buksan ang isang level para makita ang ibinibigay nito, o para i-edit ito. Iisang setting lang ang mga tsek ng module dito at ang mga kahong “Sino ang puwedeng gumamit nito” sa ibaba, kaya lagi silang magkatugma.",
+    "alwaysOpen": "Laging bukas sa lahat ang pag-sign in, ang sariling profile at settings ng miyembro, at ang pag-report at pag-block. Wala ang mga ito sa mga listahang ito, kaya walang level na mawawalan ng mga ito.",
+    "opens_one": "Nagbubukas ng {{count}} module",
+    "opens_other": "Nagbubukas ng {{count}} na module",
+    "adminsOnly": "Mga admin lang muna: {{list}}.",
+    "edit": "I-edit",
+    "editLevel": "I-edit ang {{name}}",
+    "formLabel": "Ine-edit ang {{name}}",
+    "name": "Ipinapakitang pangalan",
+    "nameHint": "Iwang blangko para sa nakatakdang pangalan na {{name}}.",
+    "unlocksField": "Listahang “Nabubuksan,” isang linya bawat isa",
+    "unlocksHint": "Iwang blangko para sa nakatakdang listahan.",
+    "unlocksHintNone": "Iwang blangko kung walang sariling listahan.",
+    "languages": "Lalabas ang sarili mong mga salita nang eksakto sa pagkakasulat mo sa bawat wika. May salin na ang mga nakatakda na.",
+    "price": "Buwanang presyo para sa mga bagong sign-up, sa US dollars",
+    "priceHint": "Ngayon ay {{price}}. Mananatili sa mga miyembrong nagbabayad na ang presyo noong sumali sila.",
+    "free": "Laging libre ang Komunidad, kaya wala itong presyong mae-edit.",
+    "priceUnknown": "Hindi mabasa ang presyo ngayon, kaya hindi ito mae-edit.",
+    "modules": "Mga module na binubuksan ng level na ito",
+    "modulesHint": "Kapag nilagyan ng tsek ang module dito, para sa level na ito lang ang pagbabago. May sariling level ang ilang aksyon sa loob ng module, gaya ng pag-post ng trabaho.",
+    "canLook": "puwedeng tumingin ang iba",
+    "off": "naka-off",
+    "adminsTag": "mga admin lang ngayon",
+    "lastLevel": "Walang ibang level na nagbubukas nito. Para isara ito sa lahat, i-off ang module sa ibaba.",
+    "lastLive": "Walang ibang level na nagbubukas ng Live. Kung walang tsek dito, para sa mga admin lang ito.",
+    "both": "Kasama sa {{both}} ang {{talent}} at {{creator}}, at binubuksan nito ang anumang binubuksan ng alinman sa dalawa. Para baguhin ang mga module nito, i-edit ang isa sa dalawang iyon.",
+    "bothOff": "Kapag naka-off ang mga level ng Collective+, hindi iniaalok ang {{both}} at wala itong sariling mga module.",
+    "alsoTitle": "Mababago rin nito ang {{both}}",
+    "also": "Kasama sa {{both}} ang {{talent}} at {{creator}}, kaya mababago rin para dito ang mga module na ito: {{list}}.",
+    "alsoAgree": "Oo, baguhin din ang {{both}}",
+    "needAgree": "Lagyan ng tsek ang kahon para baguhin din ang {{both}}, o ibalik sa dati ang mga module na iyon.",
+    "saved": "Na-save na.",
+    "partly": "Na-save ang ilan sa mga pagbabago. Nasa form pa ang iba.",
+    "confirmTitle": "Baguhin ang presyo ng {{name}}?",
+    "confirm": "Mula {{old}} magiging {{next}} bawat buwan, para sa mga bagong sign-up lang. Mananatili sa mga miyembrong nagbabayad na ang presyo noong sumali sila, pati kapag nag-renew.",
+    "confirmStripe": "Magbubukas ulit ang bayad na sign-up sa bagong presyo kapag na-save na ang katugmang presyo sa Stripe sa Admin › Billing.",
+    "confirmYes": "Baguhin ang presyo",
+    "back": "Bumalik",
+    "refused": {
+      "nameLong": "Hanggang 40 character lang ang pangalan.",
+      "nameTaken": "May ibang level nang gumagamit ng pangalang iyan.",
+      "listLong": "Hanggang 8 linya lang ang listahang “Nabubuksan.”",
+      "lineLong": "Hanggang 80 character lang ang bawat linya ng “Nabubuksan.”",
+      "price": "Mag-type ng buwanang presyo mula $0.50 hanggang $500.00, gaya ng 12.99.",
+      "priceMoved": "Nagbago ang presyo habang nag-e-edit ka. Tingnan ito at subukan ulit."
+    }
   },
   "CardEdit": {
     "edit": "I-edit",

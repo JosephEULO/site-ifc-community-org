@@ -2,6 +2,8 @@
   "title": "Deine Abzeichen",
   "private": "Nur du siehst deine Abzeichen. Heft die, die du zeigen möchtest, an dein Profil an.",
   "count": "{{earned}} von {{total}} erhalten",
+  "earnedHeading": "Erhalten",
+  "toEarnHeading": "Noch zu holen",
   "earnedOn": "Erhalten am {{date}}",
   "notYet": "Noch nicht erhalten",
   "pin": "An Profil anheften",
@@ -25,8 +27,8 @@
     "collective_fellow_3": "Collective Fellow III",
     "collective_fellow_4": "Collective Fellow IV",
     "luminary": "Luminary",
-    "beta_tester": "Beta Tester",
-    "beta_builder": "Beta Builder",
+    "beta_tester": "Pilot Tester",
+    "beta_builder": "Pilot Builder",
     "founding_builder": "Founding Builder"
   },
   "how": {
@@ -44,9 +46,9 @@
     "collective_fellow_3": "Hol 20 Leute dazu, die über deinen Einladungslink Mitglied werden.",
     "collective_fellow_4": "Hol 50 Leute dazu, die über deinen Einladungslink Mitglied werden.",
     "luminary": "Erreiche einen SparkScore von 100.",
-    "beta_tester": "Erreiche 25 Beta-Builder-Punkte mit Feedback, das das Team geprüft hat.",
-    "beta_builder": "Erreiche 100 Beta-Builder-Punkte.",
-    "founding_builder": "Erreiche 250 Beta-Builder-Punkte."
+    "beta_tester": "Erreiche 25 Pilot-Builder-Punkte mit Feedback, das das Team geprüft hat.",
+    "beta_builder": "Erreiche 100 Pilot-Builder-Punkte.",
+    "founding_builder": "Erreiche 250 Pilot-Builder-Punkte."
   },
   "luminary": {
     "eyebrow": "Höchstes Abzeichen",

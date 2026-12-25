@@ -37,3 +37,14 @@ Used all over the site, so a better word here changes many strings. From the glo
 | Connection | جهة تواصل (ج. جهات تواصل) |  |
 | Casting call | دعوة لتجارب الأداء |  |
 | Self-tape | تجربة أداء مصوّرة ذاتيًا |  |
+
+Added on Dec 25 2026, with the words that came in from the Pilot, Near Me and Member levels work:
+
+- `admin:LevelsEditor.confirm` | From {{old}} to {{next}} a month, for new sign ups only. Members who already pay keep the price they joined at, also when it renews. | من {{old}} إلى {{next}} شهريًا، للاشتراكات الجديدة فقط. يحتفظ الأعضاء الذين يدفعون بالفعل بالسعر الذي انضموا به، وعند التجديد أيضًا. | a promise to members who already pay: check that it says their price stays, also when it renews
+- `admin:LevelsEditor.unlocksField` | Unlocks list, one line each | قائمة «يفتح»، عنصر واحد في كل سطر | the name of the “Unlocks” list
+- `badges:names.beta_builder` | Pilot Builder | Pilot Builder | “Pilot” replaced “Beta” (PILOT-001): a trial phase, not an aeroplane pilot
+- `admin:modules.beta_points.label` | Pilot points (2027 rules) | نقاط Pilot (قواعد 2027) | “Pilot points”, the same word
+- `studioDiscover:Near.title` | Near Me | بالقرب مني | “Near Me”, a menu item and a page title
+- `studioDiscover:Near.openToWork` | Open to work | متاحون للعمل | the heading over people who say they are open to work
+- `studioDiscover:Near.nothingYet` | Nothing near you yet: {{list}}. | لا شيء قريب منك بعد من: {{list}}. | the list holds things like events and gigs; does the sentence read well before it
+- `emails: sig.withKindness` | With Kindness, | مع خالص اللطف، | the sign-off over Joseph Eulo’s signature in every email

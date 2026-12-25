@@ -17,7 +17,6 @@ export default {
   'invite.signIn': '여기에서 이 이메일 주소로 로그인하세요: {{url}}',
   'layout.belong': '지금 만들고 있는 작업이 크든 작든, 이곳은 회원님의 자리예요.',
   'layout.by': '작성자',
-  'layout.closing': '현장에서 만나요.',
   'layout.comingUp': '다가오는 *일정*',
   'layout.community': '*커뮤니티*의 따끈한 소식',
   'layout.digestHeading': '{{n}} 님, 안녕하세요. *자리*를 맡아 두었어요',
@@ -192,6 +191,7 @@ export default {
   'push.waitlist_spot': '대기 중이던 이벤트에 자리가 났어요',
   'sig.facebookGroup': 'Facebook 그룹',
   'sig.followCollective': 'Collective 팔로우하기: ',
+  'sig.withKindness': '따뜻한 마음을 담아,',
   'sig.followMyWork': '제 작업 팔로우하기',
   'sig.saveContact': '제 연락처 저장하기',
 };

@@ -17,7 +17,6 @@ export default {
   'invite.signIn': 'Melde dich hier mit dieser E-Mail-Adresse an: {{url}}',
   'layout.belong': 'Woran du auch gerade arbeitest, groß oder klein: Du gehörst hierher.',
   'layout.by': 'Von',
-  'layout.closing': 'Wir sehen uns am Set',
   'layout.comingUp': 'Das kommt *demnächst*',
   'layout.community': 'Frisch aus der *Community*',
   'layout.digestHeading': 'Hi {{n}}, wir haben dir einen *Platz* freigehalten',
@@ -192,6 +191,7 @@ export default {
   'push.waitlist_spot': 'Bei einem Event ist ein Platz für dich frei geworden',
   'sig.facebookGroup': 'Facebook-Gruppe',
   'sig.followCollective': 'Folge dem Collective: ',
+  'sig.withKindness': 'Mit Herzlichkeit,',
   'sig.followMyWork': 'Folge meiner Arbeit',
   'sig.saveContact': 'Meinen Kontakt speichern',
 };

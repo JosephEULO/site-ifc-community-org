@@ -1,3 +1,4 @@
+import { pathName } from '@/core/builder/pathNames';
 import { useQuery } from '@tanstack/react-query';
 import { getMyScorecard, LEVELS, MAX_FREE_MONTHS, PARTICIPATION, POINTS, REWARD_PATHS, scorecardOn, setHideFromTop, setRewardPath, type RewardPath, DAILY_CAP, UPVOTE_CAP, type BuilderReward, type ParticipationReason } from '@/core/builder';
 import { useSession } from '@/core/auth/session';
@@ -72,7 +73,7 @@ export function ScorecardSection() {
               {REWARD_PATHS.map((p) => (
                 <label key={p} className="flex min-h-11 cursor-pointer items-center gap-2 border border-line px-3 py-2 text-sm has-[:checked]:border-tungsten has-[:focus-visible]:outline has-[:focus-visible]:outline-2">
                   <input type="radio" name="builder-reward-path" value={p} checked={data.rewardPath === p} onChange={() => pick.run(p)} />
-                  {t(`paths.${p}`)}
+                  {pathName(p)}
                 </label>
               ))}
             </div>
@@ -120,5 +121,5 @@ function rewardLine(t: (k: string, o?: Record<string, unknown>) => string, r: Bu
   const level = t(`levels.${r.level}`);
   if (r.kind === 'badge') return t('Card.reward.badge', { level });
   if (r.kind === 'perks') return t('Card.reward.perks', { level, perks: r.detail.split(',').filter(Boolean).map((p) => t(`perks.${p}`)).join(', ') });
-  return t(`Card.reward.free_${r.status}`, { level, count: r.months ?? 0, path: t(`paths.${r.path ?? 'none'}`) });
+  return t(`Card.reward.free_${r.status}`, { level, count: r.months ?? 0, path: pathName(r.path) });
 }

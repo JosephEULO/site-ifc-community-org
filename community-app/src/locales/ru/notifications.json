@@ -111,10 +111,10 @@
     "feedbackBugFixed": "Ошибка, о которой вы сообщили, исправлена. Спасибо!",
     "feedbackIdeaPlanned": "Ваша идея в плане.",
     "feedbackIdeaDone": "Ваша идея воплощена. Спасибо!",
-    "builderPoints": "Вы получили баллы Beta Builder. Спасибо!",
+    "builderPoints": "Вы получили баллы Pilot Builder. Спасибо!",
     "builderLevel": {
-      "beta_tester": "Теперь вы Beta Tester!",
-      "beta_builder": "Теперь вы Beta Builder!",
+      "beta_tester": "Теперь вы Pilot Tester!",
+      "beta_builder": "Теперь вы Pilot Builder!",
       "founding_builder": "Теперь вы Founding Builder!"
     },
     "builderRewardApproved": "Ваш бесплатный период членства одобрен.",

@@ -2,7 +2,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { MEMBER_SCORE_NAME } from '@/core/memberScore';
-import { getAdminSettings, getModuleAccessRule, setCommunityModule, setModuleAccess, setSpaceModule } from '@/core/api';
+import { getAdminSettings, getModuleAccessRule, isModuleOn, setCommunityModule, setModuleAccess, setSpaceModule } from '@/core/api';
 import { ACTION_TIERS, ADMINS_ONLY_MODULES, adminsOnly, isAccessModule, isAdminsOnly, isTieredModule, type AccessModuleId, type AccessRule } from '@/core/membership/moduleAccess';
 import { TIERS } from '@/core/membership/tiers';
 import { isRoomFeature, type CommunityModuleId, type SpaceModuleId } from '@/core/api/adminStore';
@@ -21,6 +21,7 @@ import { fmtList, fmtNumber, useT } from '@/core/i18n';
 import { LanguagesAdmin } from '@/features/languages/LanguagesAdmin';
 import { SweatEquityLinkSetting } from '@/features/projects/SweatEquityLinkSetting';
 import { LevelsCard } from './LevelsCard';
+import { LevelsEditor } from './LevelsEditor';
 import { LevelView, NotOnView, RecentView, StatusView, ViewByToggle, nestedRows, notOnList, useModuleWords, useModulesView, type RenderRow } from './ModulesViews';
 
 type ModuleSetting = { id: CommunityModuleId; label: string; description: string; on: boolean };
@@ -38,6 +39,7 @@ export function ModulesPanel() {
 
   if (!data) return <Skeleton className="h-64" />;
   const errors = [...community.errors, ...perSpace.errors];
+  const plusOn = data.modules.find((m) => m.id === 'collective_plus')?.on ?? false;
 
   // Grouped menu (Joey, 2026-11-28): the switches in groups, each with a switch for the whole group (core/modules/groups.ts).
   const grouped = data.modules.find((m) => m.id === 'grouped_menu')?.on ?? false;
@@ -63,7 +65,7 @@ export function ModulesPanel() {
 
   return (
     <div className="flex flex-col gap-8">
-      <LevelsCard plusOn={data.modules.find((m) => m.id === 'collective_plus')?.on ?? false} />
+      {isModuleOn('member_levels_editor') ? <LevelsEditor plusOn={plusOn} /> : <LevelsCard plusOn={plusOn} />}
       <Card as="section" className="p-6">
         <h2 className="font-display text-3xl">{t('ModulesPanel.communityTitle')}</h2>
         <p className="mt-1 text-sm text-muted">{t('ModulesPanel.communityIntro')}</p>

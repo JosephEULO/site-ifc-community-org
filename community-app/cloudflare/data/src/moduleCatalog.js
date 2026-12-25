@@ -189,6 +189,18 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": null
     },
     {
+      "id": "near_me",
+      "label": "Near Me",
+      "description": "A Near Me option in the menu and on Discover. It opens one page of the people, projects, events, gigs (Job Board) and opportunities (casting calls) near the member: their city first, then the rest of their US state. Places come from what members put on their profile and chose to show, and from what was typed on each listing; a project counts as near when the person leading it is. It also shows their local chapter, indie crews, screenings, new members and people open to work, and what the Collective does online. Never uses a device’s location. Each part follows its own switch. Starts off.",
+      "group": "everyday",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "module",
+      "code": "M-NEAR-ME",
+      "parent": null,
+      "gate": null
+    },
+    {
       "id": "discovery",
       "label": "Discover",
       "description": "The Discover page: upcoming events, members near you, open calls and top posts.",
@@ -455,7 +467,7 @@ export const MODULE_CATALOG = Object.freeze({
     {
       "id": "member_score",
       "label": "SparkScore activity score",
-      "description": "A private activity score for each member, on their own profile and home page, with a breakdown and tips to raise it. Only the member sees their own: no one else, no rankings. Demo people and AI accounts never count. Starts off.",
+      "description": "A private activity score for each member, on their Home page, with a breakdown and tips to raise it. Only the member sees their own: no one else, no rankings. Demo people and AI accounts never count. Starts off.",
       "group": "people",
       "defaultOn": false,
       "optIn": true,
@@ -802,8 +814,8 @@ export const MODULE_CATALOG = Object.freeze({
     },
     {
       "id": "beta_builder_scorecard",
-      "label": "Beta Builder points",
-      "description": "Members earn Beta Builder points only for feedback the team has reviewed: a confirmed bug report (10; +15 if it blocks them; +5 for the original report, duplicates earn nothing; +3 when the team ticks helpful steps or a screenshot), an idea the team plans (10) and ships (+20), and +1 for each upvote from other members on a reviewed idea (10 at most per idea). At most 50 points a day. Every point is a ledger entry that can be reversed; changing a review takes its points back. Levels: Beta Tester (25), Beta Builder (100), Founding Builder (250), each with a badge and perks; Beta Builder and Founding Builder also earn free membership time, which waits for your approval in Admin, Beta Builders, and never changes billing by itself. Members see their scorecard in Settings and can leave the public Top Builders list. You see everyone's points, adjust them with a reason, and approve or decline free time; all of it is in the Audit log. Starts off.",
+      "label": "Pilot Builder points",
+      "description": "Members earn Pilot Builder points only for feedback the team has reviewed: a confirmed bug report (10; +15 if it blocks them; +5 for the original report, duplicates earn nothing; +3 when the team ticks helpful steps or a screenshot), an idea the team plans (10) and ships (+20), and +1 for each upvote from other members on a reviewed idea (10 at most per idea). At most 50 points a day. Every point is a ledger entry that can be reversed; changing a review takes its points back. Levels: Pilot Tester (25), Pilot Builder (100), Founding Builder (250), each with a badge and perks; Pilot Builder and Founding Builder also earn free membership time, which waits for your approval in Admin, Pilot Builders, and never changes billing by itself. Members see their scorecard in Settings and can leave the public Top Builders list. You see everyone's points, adjust them with a reason, and approve or decline free time; all of it is in the Audit log. Starts off.",
       "group": "you",
       "defaultOn": false,
       "optIn": true,
@@ -923,7 +935,7 @@ export const MODULE_CATALOG = Object.freeze({
     {
       "id": "teen_membership",
       "label": "Teen membership (13-17)",
-      "description": "Teen (13-17) membership, the Filmmaker Incubator. The beta stays 18+. This is the main switch and the one shared teen rule: no private messages between adults and teens, private teen profiles, no paid work or agreements, safe events only, no marketing. It cannot be turned on until every teen safety module is on, a lawyer has marked at least one place rule Reviewed, and the safeguarding launch checklist is finished; while any teen account exists, it and its safety modules cannot be turned off. Birth dates are never shown. A youth-safety lawyer must review before launch. Starts off.",
+      "description": "Teen (13-17) membership, the Filmmaker Incubator. The pilot stays 18+. This is the main switch and the one shared teen rule: no private messages between adults and teens, private teen profiles, no paid work or agreements, safe events only, no marketing. It cannot be turned on until every teen safety module is on, a lawyer has marked at least one place rule Reviewed, and the safeguarding launch checklist is finished; while any teen account exists, it and its safety modules cannot be turned off. Birth dates are never shown. A youth-safety lawyer must review before launch. Starts off.",
       "group": "signin",
       "defaultOn": false,
       "optIn": true,
@@ -946,8 +958,8 @@ export const MODULE_CATALOG = Object.freeze({
     },
     {
       "id": "beta_points",
-      "label": "Beta points (2027 rules)",
-      "description": "Needs Beta Builder points on. Switches the scorecard to the approved 2027 Beta points: testing earns them, community activity never does. A confirmed bug earns 5, 10 or 20 by the level the team sets (minor, major, critical or security), +3 for clear steps, a screenshot or a video; a duplicate earns 1; an idea the team accepts earns 5 and +5 when it ships. Multipliers raise testing points, never months, and only the biggest one counts: ×2 on this phase's device, ×2 during a bug bash you announce, ×2 in the release candidate, ×1.5 for testing every week of the phase. Posts, comments, events and upvotes become community points (recognition only). Phase dates and bug bashes are set through the data service by the Super Admin, all in the Audit log; their Admin page comes with the Super Admin tools. While it is on, the earlier levels and free months are not given; the 2027 rewards come next. Starts off.",
+      "label": "Pilot points (2027 rules)",
+      "description": "Needs Pilot Builder points on. Switches the scorecard to the approved 2027 Pilot points: testing earns them, community activity never does. A confirmed bug earns 5, 10 or 20 by the level the team sets (minor, major, critical or security), +3 for clear steps, a screenshot or a video; a duplicate earns 1; an idea the team accepts earns 5 and +5 when it ships. Multipliers raise testing points, never months, and only the biggest one counts: ×2 on this phase's device, ×2 during a bug bash you announce, ×2 in the release candidate, ×1.5 for testing every week of the phase. Posts, comments, events and upvotes become community points (recognition only). Phase dates and bug bashes are set through the data service by the Super Admin, all in the Audit log; their Admin page comes with the Super Admin tools. While it is on, the earlier levels and free months are not given; the 2027 rewards come next. Starts off.",
       "group": "you",
       "defaultOn": false,
       "optIn": true,
@@ -959,7 +971,7 @@ export const MODULE_CATALOG = Object.freeze({
     {
       "id": "guided_tour",
       "label": "Guided tour",
-      "description": "After the welcome steps, a short on-screen tour walks each new member through the community stop by stop: the feed, members, Spaces and events, messages, the Report a bug and Suggest a feature buttons, Beta Builder points (when that is on), and Help and Settings. Each stop highlights the part of the page it is about, with Next, Back and Skip and progress dots. It starts by itself once, can be skipped, picks up where the member left off, and can be replayed from Help. Members can turn it off in Settings (Show the guided tour). Admin, Welcome flow counts members who finished it. Starts off.",
+      "description": "After the welcome steps, a short on-screen tour walks each new member through the community stop by stop: the feed, members, Spaces and events, messages, the Report a bug and Suggest a feature buttons, Pilot Builder points (when that is on), and Help and Settings. Each stop highlights the part of the page it is about, with Next, Back and Skip and progress dots. It starts by itself once, can be skipped, picks up where the member left off, and can be replayed from Help. Members can turn it off in Settings (Show the guided tour). Admin, Welcome flow counts members who finished it. Starts off.",
       "group": "you",
       "defaultOn": false,
       "optIn": true,
@@ -1014,6 +1026,18 @@ export const MODULE_CATALOG = Object.freeze({
       "level": "module",
       "code": "M-MEMBER-ACTIVITY-PAGE",
       "parent": null,
+      "gate": null
+    },
+    {
+      "id": "member_levels_editor",
+      "label": "Member levels editor",
+      "description": "Makes the Member levels card at the top of Admin, Modules fold open and shut, and lets a Super Admin edit each level: which modules it opens, its shown name, its Unlocks list and its monthly price. A price change is for new sign ups only; members who already pay keep their price. Every edit is in the Audit log. Off to start; while off, the card, the names and the prices are the built in ones, and module settings stay as saved.",
+      "group": "staff",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-MEMBER-LEVELS-EDITOR",
+      "parent": "core_admin",
       "gate": null
     },
     {

@@ -2,6 +2,8 @@
   "title": "Ваши значки",
   "private": "Свои значки видите только вы. Закрепите в профиле те, которые хотите показать.",
   "count": "Получено: {{earned}} из {{total}}",
+  "earnedHeading": "Получены",
+  "toEarnHeading": "Ещё можно получить",
   "earnedOn": "Получен {{date}}",
   "notYet": "Ещё не получен",
   "pin": "Закрепить в профиле",
@@ -25,8 +27,8 @@
     "collective_fellow_3": "Collective Fellow III",
     "collective_fellow_4": "Collective Fellow IV",
     "luminary": "Luminary",
-    "beta_tester": "Beta Tester",
-    "beta_builder": "Beta Builder",
+    "beta_tester": "Pilot Tester",
+    "beta_builder": "Pilot Builder",
     "founding_builder": "Founding Builder"
   },
   "how": {
@@ -44,9 +46,9 @@
     "collective_fellow_3": "Приведите 20 человек, которые станут участниками по вашей ссылке-приглашению.",
     "collective_fellow_4": "Приведите 50 человек, которые станут участниками по вашей ссылке-приглашению.",
     "luminary": "Наберите SparkScore 100.",
-    "beta_tester": "Наберите 25 баллов Beta Builder за отзывы, которые проверила команда сайта.",
-    "beta_builder": "Наберите 100 баллов Beta Builder.",
-    "founding_builder": "Наберите 250 баллов Beta Builder."
+    "beta_tester": "Наберите 25 баллов Pilot Builder за отзывы, которые проверила команда сайта.",
+    "beta_builder": "Наберите 100 баллов Pilot Builder.",
+    "founding_builder": "Наберите 250 баллов Pilot Builder."
   },
   "luminary": {
     "eyebrow": "Высший значок",

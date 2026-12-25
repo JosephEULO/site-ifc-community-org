@@ -2,6 +2,8 @@
   "title": "自分のバッジ",
   "private": "バッジは自分だけに表示されます。見せたいものをプロフィールにピン留めしましょう。",
   "count": "{{total}} 個中 {{earned}} 個を獲得",
+  "earnedHeading": "獲得済み",
+  "toEarnHeading": "これから獲得",
   "earnedOn": "{{date}} に獲得",
   "notYet": "未獲得",
   "pin": "プロフィールにピン留め",
@@ -25,8 +27,8 @@
     "collective_fellow_3": "Collective フェロー III",
     "collective_fellow_4": "Collective フェロー IV",
     "luminary": "Luminary",
-    "beta_tester": "ベータテスター",
-    "beta_builder": "ベータビルダー",
+    "beta_tester": "パイロットテスター",
+    "beta_builder": "パイロットビルダー",
     "founding_builder": "創設ビルダー"
   },
   "how": {
@@ -44,9 +46,9 @@
     "collective_fellow_3": "自分の招待リンクから、20人にメンバーになってもらう。",
     "collective_fellow_4": "自分の招待リンクから、50人にメンバーになってもらう。",
     "luminary": "SparkScore を100点にする。",
-    "beta_tester": "運営チームが確認したフィードバックで、ベータビルダーのポイントを25ポイントためる。",
-    "beta_builder": "ベータビルダーのポイントを100ポイントためる。",
-    "founding_builder": "ベータビルダーのポイントを250ポイントためる。"
+    "beta_tester": "運営チームが確認したフィードバックで、パイロットビルダーのポイントを25ポイントためる。",
+    "beta_builder": "パイロットビルダーのポイントを100ポイントためる。",
+    "founding_builder": "パイロットビルダーのポイントを250ポイントためる。"
   },
   "luminary": {
     "eyebrow": "最高位のバッジ",
