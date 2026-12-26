@@ -72,6 +72,11 @@ export async function loadServiceConfig(): Promise<ServiceConfig> {
     return cached;
   }
   const { data, error } = BACKEND === 'cloudflare' ? await serviceConfigFromDataService() : await supabase().rpc('service_config');
-  cached = error ? SERVICES_OFF : withGroups(toServiceConfig(data));
+  // Cloudflare: one failed re-read keeps the last answer, or the "I'm human" check would vanish while it is still asked for.
+  if (error && BACKEND === 'cloudflare') return cached;
+  const served = error ? SERVICES_OFF : toServiceConfig(data);
+  cached = withGroups(served);
+  // The data service asks for the check whatever the menu's groups say, so there its answer alone decides.
+  if (BACKEND === 'cloudflare') cached = { ...cached, turnstile: served.turnstile };
   return cached;
 }

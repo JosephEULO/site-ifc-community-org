@@ -22,6 +22,7 @@ export function EmailCodeStep({ email, name, join, onSignedIn, onNoAccount, onCh
   const [errors, setErrors] = useState<string[]>([]);
   const [note, setNote] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [resending, setResending] = useState(false);
   // "Send a new code" needs its own "I'm human" check while that is on: the first one was used for the first code.
   const checkAction = join ? 'signup' : 'signin';
 
@@ -43,7 +44,9 @@ export function EmailCodeStep({ email, name, join, onSignedIn, onNoAccount, onCh
   async function resend() {
     setErrors([]);
     setNote(null);
+    setResending(true);
     const result = await startEmailCode(email, checkAction);
+    setResending(false);
     if (!result.ok) return setErrors(result.errors);
     setCode('');
     setNote(t('EmailCode.resent'));
@@ -60,7 +63,7 @@ export function EmailCodeStep({ email, name, join, onSignedIn, onNoAccount, onCh
         {note && <p role="status" className="text-sm text-muted">{note}</p>}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap gap-3">
-            <button type="button" onClick={() => void resend()} className="text-sm text-tungsten hover:underline">{t('EmailCode.resend')}</button>
+            <button type="button" onClick={() => void resend()} disabled={resending} className="text-sm text-tungsten hover:underline disabled:opacity-60">{t('EmailCode.resend')}</button>
             <button type="button" onClick={onChangeEmail} className="text-sm text-muted hover:underline">{t('EmailCode.changeEmail')}</button>
           </div>
           <Button type="submit" disabled={pending}>{pending ? t('EmailCode.verifying') : t('EmailCode.verify')}</Button>

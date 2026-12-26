@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const SITE_KEY = '0x4AAAAAAAAAAAAAAAAAAAAA';
 let checkOn = true;
+let configFails = false;
 let start: { status?: number; body: unknown };
 let bodies: unknown[] = [];
 
@@ -15,11 +16,13 @@ beforeEach(() => {
   vi.stubEnv('VITE_BACKEND', 'cloudflare');
   vi.stubEnv('VITE_DATA_URL', 'https://api.test');
   checkOn = true;
+  configFails = false;
   start = { body: { result: 'sent' } };
   bodies = [];
   vi.stubGlobal('fetch', vi.fn(async (url: string, init: RequestInit = {}) => {
     let a: { status?: number; body: unknown } = { status: 404, body: { error: 'not_found' } };
     if (url.endsWith('/services/config')) a = { body: { turnstile: { on: checkOn, siteKey: checkOn ? SITE_KEY : null } } };
+    if (url.endsWith('/services/config') && configFails) a = { status: 500, body: { error: 'server_error' } };
     if (url.endsWith('/auth/email/start')) { bodies.push(JSON.parse(String(init.body))); a = start; }
     return new Response(JSON.stringify(a.body), { status: a.status ?? 200, headers: { 'Content-Type': 'application/json' } });
   }));
@@ -35,6 +38,22 @@ async function app() {
 describe('the check is on', () => {
   it('reaches the screens on Cloudflare, as the data service says', async () => {
     const { services } = await app();
+    expect(services.currentServiceConfig().turnstile).toEqual({ on: true, siteKey: SITE_KEY });
+  });
+
+  it('stays on when the Sign-in & safety group is off in the menu: the data service still asks for it', async () => {
+    const { services } = await app();
+    const { adminStore } = await import('./adminStore');
+    adminStore.replaceModules({ grouped_menu: true, group_signin: false, turnstile: true });
+    expect(adminStore.groupAllows('turnstile')).toBe(false);
+    await services.loadServiceConfig();
+    expect(services.currentServiceConfig().turnstile.on).toBe(true);
+  });
+
+  it('stays on when one re-read of the config fails', async () => {
+    const { services } = await app();
+    configFails = true;
+    await services.loadServiceConfig();
     expect(services.currentServiceConfig().turnstile).toEqual({ on: true, siteKey: SITE_KEY });
   });
 

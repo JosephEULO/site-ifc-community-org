@@ -14,6 +14,8 @@ let used: string[] = [];
 let starts: { email: string; token?: string }[] = [];
 let rendered: string[] = [];
 let n = 0;
+/** Set to hold the data service's next answer until it resolves. */
+let hold: Promise<void> | null = null;
 
 function standInTurnstile() {
   const widgets = new Map<string, Record<string, unknown>>();
@@ -38,7 +40,7 @@ beforeEach(() => {
   vi.resetModules();
   vi.stubEnv('VITE_BACKEND', 'cloudflare');
   vi.stubEnv('VITE_DATA_URL', 'https://api.test');
-  checkOn = true; used = []; starts = []; rendered = [];
+  checkOn = true; hold = null; used = []; starts = []; rendered = [];
   window.turnstile = standInTurnstile();
   vi.stubGlobal('fetch', vi.fn(async (url: string, init: RequestInit = {}) => {
     const path = String(url).replace('https://api.test', '');
@@ -48,6 +50,7 @@ beforeEach(() => {
     if (path === '/auth/email/start') {
       const b = JSON.parse(String(init.body)) as { email: string; token?: string };
       starts.push(b);
+      if (hold) await hold;
       const passed = !checkOn || (Boolean(b.token) && !used.includes(b.token!) && /^(signin|signup)-/.test(b.token!));
       if (b.token) used.push(b.token);
       status = passed ? 200 : 400;
@@ -91,7 +94,11 @@ describe('emailed codes with the check on', () => {
     await user.click(screen.getByRole('button', { name: /email me a code/i }));
     await codeField();
     await checked('signin', 2);
+    let answer = () => {};
+    hold = new Promise((r) => { answer = r; });
     await user.click(screen.getByRole('button', { name: /new code/i }));
+    await user.click(screen.getByRole('button', { name: /new code/i })); // a second press while the first is sending does nothing
+    answer();
     await waitFor(() => expect(starts).toHaveLength(2), WAIT);
     expect(await screen.findByRole('status', undefined, WAIT)).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();

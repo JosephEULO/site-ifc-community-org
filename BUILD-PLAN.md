@@ -191,3 +191,8 @@ Impact: two fixed strings in senders.js (the invitation's footer reason and the 
 ## SIGNIN-001 (Dec 23, 2026): Sign in on the phone top bar
 
 Impact: StudioTopBar.tsx (one link per width) and navGroups.ts (near-me listed). No data, switch or server change. Undo: revert the commit.
+
+## SIGNIN-002 (Dec 26, 2026): emailed codes with the "I'm human" check on
+
+[2026-12-26T03:17:34+00:00 | Claude Code (cloud) | claude-code | model not recorded | Impact assessment] Owner, Dec 25: a member couldn't sign in by emailed code. Branch agent/claude-code/signin-002-human-check-codes from main 8f2d7c29. Modules: turnstile (C-TURNSTILE) and core_signin. App only: core/services/config.ts, core/api/cloudflareApi.ts and cloudflareClient.ts, and the Sign in, Join, code step and Facebook email screens. No data service, switch, table or migration change; the service still never says whether an address is a member's. Acceptance: with the check on, every form that asks for a code shows the check and sends its token, and a refusal shows its own words; with it off, the request is unchanged. Undo: revert the commits, and keep the check off.
+
