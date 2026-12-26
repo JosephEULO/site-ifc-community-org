@@ -123,6 +123,7 @@ export function SignInPage() {
       {byCode ? (
         <form onSubmit={sendCode} noValidate className="flex flex-col gap-4">
           <TextField label={t('SignInPage.email')} type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+          <HumanCheck action="signin" />
           <div className="flex justify-end"><Button type="submit" disabled={pending}>{pending ? t('SignInPage.sending') : t('SignInPage.sendCode')}</Button></div>
           <ErrorList errors={errors} />
         </form>

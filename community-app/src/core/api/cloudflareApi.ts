@@ -34,6 +34,7 @@ import { dataServiceFunctions } from '../live/cloudflareLive';
 import * as mockApi from './mockApi';
 import { call, read, dataUrl, setSessionToken, onSessionChange, type DataError } from './cloudflareClient';
 import { logViewAsEnd } from './viewAsAudit';
+import { currentServiceConfig, HUMAN_CHECK_FIRST, HUMAN_CHECK_RELOAD, takeHumanToken, type HumanAction } from '../services';
 import type * as Mock from './mockApi';
 
 const fail = <T>(e: DataError | string): WriteResult<T> => ({ ok: false, errors: typeof e === 'string' ? [e] : e.errors });
@@ -41,12 +42,20 @@ const NO_PASSWORDS = 'Sign-in uses a code we email you, so there’s no password
 
 // Sign-in -------------------------------------------------------------------------------------------------
 
-/** Step one of signing in or joining: a 6-digit code to the address. Answers the same for members and newcomers. */
-export async function startEmailCode(email: string): Promise<WriteResult<true>> {
+/**
+ * Step one of signing in or joining: a 6-digit code to the address. Answers the same for members and newcomers. While the
+ * "I'm human" check is on, the data service wants its token with every request, so the form that calls this shows
+ * <HumanCheck> with the same action. A token works once: taking it resets the check for the next try.
+ */
+export async function startEmailCode(email: string, action: Extract<HumanAction, 'signin' | 'signup'> = 'signin'): Promise<WriteResult<true>> {
   const parsed = emailSchema.safeParse(email);
   if (!parsed.success) return { ok: false, errors: issues(parsed) };
-  const r = await call<{ result: string }>('/auth/email/start', { body: { email: parsed.data } });
-  return r.ok ? { ok: true, value: true } : fail(r.error);
+  const checkOn = currentServiceConfig().turnstile.on;
+  const token = checkOn ? takeHumanToken(action) : null;
+  if (checkOn && !token) return fail(HUMAN_CHECK_FIRST);
+  const r = await call<{ result: string }>('/auth/email/start', { body: { email: parsed.data, ...(token ? { token } : {}) } });
+  if (r.ok) return { ok: true, value: true };
+  return fail(r.error.error === 'human_check' && !checkOn ? HUMAN_CHECK_RELOAD : r.error);
 }
 
 /**
@@ -72,7 +81,7 @@ export async function verifyEmailCode(email: string, code: string, name?: string
 export const signUp: typeof Mock.signUp = async (input) => {
   const parsed = signUpSchema.omit({ password: true }).safeParse(input);
   if (!parsed.success) return { ok: false, errors: issues(parsed) };
-  const sent = await startEmailCode(parsed.data.email);
+  const sent = await startEmailCode(parsed.data.email, 'signup');
   return sent.ok ? { ok: true, value: { needsEmailConfirmation: true } } : sent;
 };
 

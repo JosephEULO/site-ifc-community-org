@@ -73,7 +73,5 @@ export async function loadServiceConfig(): Promise<ServiceConfig> {
   }
   const { data, error } = BACKEND === 'cloudflare' ? await serviceConfigFromDataService() : await supabase().rpc('service_config');
   cached = error ? SERVICES_OFF : withGroups(toServiceConfig(data));
-  // The data service doesn't check the "I'm human" answer yet, so on Cloudflare the check stays off until it moves.
-  if (BACKEND === 'cloudflare') cached = { ...cached, turnstile: { on: false, siteKey: null } };
   return cached;
 }
