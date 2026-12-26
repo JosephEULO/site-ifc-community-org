@@ -25,7 +25,7 @@ Membership applications are reviewed manually. Submitting an application does no
 
 Membership in the Indie Film Collective community is always free. There are no membership fees and no hidden fees, and you never have to buy anything to join or to stay a member.
 
-The Collective also offers optional paths for members who want to go to the next level: Emerging, Talent, Creator, and Talent & Creator. Paths are extras and are never required. Some paths cost money, and some may not be open yet. Before you pay for a path or any other paid feature, the Collective will show you its price, renewal terms, how to cancel, and any refund terms. You will never be charged on a recurring basis unless you clearly agree to it. If the paid terms of a path change in a material way, the Collective will tell you as required by law.
+The Collective also offers optional paths for members who want to go to the next level: Emerging, Talent, Creator, and Talent & Creator. Paths are extras and are never required. Some paths cost money, and some may not be open yet. Before you pay for a path or any other paid feature, the Collective will show you its price, renewal terms, how to cancel, and any refund terms. You will never be charged on a recurring basis unless you clearly agree to it. If the paid terms of a path or any other paid feature change in a material way, the Collective will tell you as required by law.
 
 ## 4. Community standards
 
