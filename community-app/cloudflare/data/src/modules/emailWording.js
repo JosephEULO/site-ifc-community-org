@@ -11,21 +11,50 @@
 // join link, the signature, the footer (why you got this, email settings, unsubscribe), the organisation's name and legal
 // line and its address are the layout's own and never editable. Every edited word is escaped where the email is drawn
 // (emailLayout.js brandedEmail, senders.js renderInviteEmail); links can't be typed into the words, and only the known
-// placeholders are accepted ({{first_name}}, {{link_days}}), with the ones a block needs kept. Sends always use the latest
+// placeholders are accepted ({{first_name}}, {{link_days}}, and in the body {{whatsapp_link}} and {{kindness_code_link}},
+// INVITE-010), with the ones a block needs kept. Sends always use the latest
 // APPROVED version; with none, or while the switch is off, the email is exactly the built-in one. Every save, approval and
 // restore is audited (ids, version numbers and field names only, never the words or an address).
 import { anyone } from '../policies.js';
 import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
+import { httpsUrl } from '../emailSignatureArea.js';
 import { adminCardV2On, switchedOff } from './onboardingShared.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const isSuperAdmin = (actor) => actor.signedIn && actor.role === 'super_admin';
 
 /** The placeholders and what each stands for. */
-export const PLACEHOLDERS = Object.freeze({ first_name: 'The person’s first name', link_days: 'How many days the join link works (30)' });
+export const PLACEHOLDERS = Object.freeze({ first_name: 'The person’s first name', link_days: 'How many days the join link works (30)',
+  whatsapp_link: 'A link to the WhatsApp group', kindness_code_link: 'A link to the Kindness Code' });
 /** How long a join link works (senders.js onboardingLinkFor makes it for 30 days). */
 export const LINK_DAYS = '30';
+
+/**
+ * The link placeholders (INVITE-010, owner Dec 26, 2026: the WhatsApp group and the Kindness Code in the invitation). The
+ * Super Admin still can't type an address into the words: a placeholder becomes a link whose words and address are set
+ * here. The Kindness Code page is public. The WhatsApp invite is only for people we invite, so its address is never in the
+ * code or the database: it comes from the Worker setting INVITE_WHATSAPP_URL (this email only), else WHATSAPP_FOUNDING_URL
+ * (which would also show in every email's footer, emailSignatureArea.js). While words use a link that isn't set, they can't
+ * be approved and nothing is sent with them (missingLinks).
+ */
+export const KINDNESS_CODE_URL = 'https://www.theindiefilmcollective.org/kindness-code';
+const LINK_WORDS = Object.freeze({ whatsapp_link: 'WhatsApp group', kindness_code_link: 'Kindness Code' });
+const LINK_TOKEN = /\{\{\s*(whatsapp_link|kindness_code_link)\s*\}\}/g;
+/** Each link placeholder's address, '' when it isn't set. */
+export function wordingLinks(env) {
+  return { whatsapp_link: httpsUrl(env?.INVITE_WHATSAPP_URL) || httpsUrl(env?.WHATSAPP_FOUNDING_URL), kindness_code_link: KINDNESS_CODE_URL };
+}
+/** The link placeholders these words use whose address isn't set. */
+export function missingLinks(w, links) {
+  const used = [...Object.values(w?.blocks ?? {}).join('\n').matchAll(LINK_TOKEN)].map((m) => m[1]);
+  return [...new Set(used)].filter((k) => !links?.[k]);
+}
+export const LINK_NOT_SET = Object.freeze({ error: 'These words use the WhatsApp link, but its address isn’t set in the data service’s settings yet. Nothing was sent.', code: 'link_not_set' });
+/** The link placeholders drawn into finished HTML (anchor(href, words)), into plain text, or as their words alone. */
+export const linksInHtml = (html, links, anchor) => String(html).replace(LINK_TOKEN, (_, k) => (links?.[k] ? anchor(links[k], LINK_WORDS[k]) : LINK_WORDS[k]));
+export const linksInText = (text, links) => String(text).replace(LINK_TOKEN, (_, k) => LINK_WORDS[k] + (links?.[k] ? ` (${links[k]})` : ''));
+export const linkWordsOnly = (text) => linksInText(text, null);
 
 /**
  * The editable parts of each email, in order: the most characters, whether new lines are allowed, the placeholders it may
@@ -36,7 +65,7 @@ export const WORDING_FIELDS = Object.freeze({
     { key: 'subject', max: 150, multiline: false, allowed: ['first_name'], required: [] },
     { key: 'heading', max: 120, multiline: false, allowed: ['first_name'], required: [] },
     { key: 'greeting', max: 120, multiline: false, allowed: ['first_name'], required: ['first_name'] },
-    { key: 'body', max: 1500, multiline: true, allowed: ['first_name', 'link_days'], required: [] },
+    { key: 'body', max: 1500, multiline: true, allowed: ['first_name', 'link_days', 'whatsapp_link', 'kindness_code_link'], required: [] },
     { key: 'button', max: 40, multiline: false, allowed: [], required: [] },
     { key: 'small', max: 600, multiline: true, allowed: ['link_days'], required: ['link_days'] },
   ]),
@@ -244,6 +273,7 @@ async function approveWording({ env, actor, request }) {
   // Checked again: a draft kept from before a rule changed must still pass.
   const problems = validateWording(series, v.subject, parseBlocks(v.blocks));
   if (problems.length) return json({ error: 'Some of the words can’t be used. Edit them first.', code: 'invalid', problems }, 400);
+  if (missingLinks(rowWording(v), wordingLinks(env)).length) return json(LINK_NOT_SET, 409);
   const before = await liveRow(env, series);
   const now = nowIso();
   const r = await env.DB.prepare(`update email_wording_versions set status = 'approved', approved_by = ?2, approved_at = ?3

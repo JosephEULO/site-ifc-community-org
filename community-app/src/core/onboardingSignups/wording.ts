@@ -6,7 +6,7 @@
  */
 
 export type WordingKey = 'subject' | 'heading' | 'greeting' | 'body' | 'button' | 'small';
-export type Placeholder = 'first_name' | 'link_days';
+export type Placeholder = 'first_name' | 'link_days' | 'whatsapp_link' | 'kindness_code_link';
 export interface WordingField { key: WordingKey; max: number; multiline: boolean; allowed: Placeholder[]; required: Placeholder[] }
 export interface Wording { subject: string; blocks: Partial<Record<Exclude<WordingKey, 'subject'>, string>> }
 /** One saved version. Version 0 is the built-in words. */
@@ -24,7 +24,12 @@ export type WordingProblemCode = 'missing' | 'too_long' | 'new_line' | 'bad_char
 export interface WordingProblem { field: string; code: WordingProblemCode; placeholder?: string; max?: number }
 
 export const LINK_DAYS = '30';
-export const PLACEHOLDERS: Placeholder[] = ['first_name', 'link_days'];
+export const PLACEHOLDERS: Placeholder[] = ['first_name', 'link_days', 'whatsapp_link', 'kindness_code_link'];
+/** The body's link placeholders and the words each link shows (INVITE-010); the data service keeps their addresses. */
+export const LINK_WORDS = { whatsapp_link: 'WhatsApp group', kindness_code_link: 'Kindness Code' } as const;
+/** Link placeholders drawn with `draw` (the preview's inert links), or as their words alone. */
+export const drawLinks = (s: string, draw: (words: string) => string = (w) => w) =>
+  s.replace(/\{\{\s*(whatsapp_link|kindness_code_link)\s*\}\}/g, (_, k: keyof typeof LINK_WORDS) => draw(LINK_WORDS[k]));
 
 /** Only email 1 (the invite) has words this service sends. */
 export const WORDING_FIELDS: Record<string, WordingField[]> = {
@@ -32,7 +37,7 @@ export const WORDING_FIELDS: Record<string, WordingField[]> = {
     { key: 'subject', max: 150, multiline: false, allowed: ['first_name'], required: [] },
     { key: 'heading', max: 120, multiline: false, allowed: ['first_name'], required: [] },
     { key: 'greeting', max: 120, multiline: false, allowed: ['first_name'], required: ['first_name'] },
-    { key: 'body', max: 1500, multiline: true, allowed: ['first_name', 'link_days'], required: [] },
+    { key: 'body', max: 1500, multiline: true, allowed: ['first_name', 'link_days', 'whatsapp_link', 'kindness_code_link'], required: [] },
     { key: 'button', max: 40, multiline: false, allowed: [], required: [] },
     { key: 'small', max: 600, multiline: true, allowed: ['link_days'], required: ['link_days'] },
   ],
