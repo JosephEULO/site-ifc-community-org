@@ -1,8 +1,8 @@
 # Indie Film Collective — Terms of Service
 
-Version: 0.1
-Effective date: November 20, 2026
-Last updated: November 20, 2026
+Version: 0.1.1
+Effective date: December 26, 2026
+Last updated: December 26, 2026
 Operator: Indie Film Collective, a New Jersey nonprofit corporation
 Website: theindiefilmcollective.org and its subdomains, including community.theindiefilmcollective.org
 Contact: support@theindiefilmcollective.org, 668 N. Broad St, Studio A-7, Elizabeth, NJ 07208
@@ -21,9 +21,11 @@ The general online community and adult Indie Film Lab are intended for individua
 
 Membership applications are reviewed manually. Submitting an application does not guarantee acceptance. Applicants must provide accurate information, keep credentials secure, and notify the Collective of suspected unauthorized access. The Collective may refuse or limit accounts for legitimate, nondiscriminatory, safety-related or operational reasons consistent with applicable law.
 
-## 3. Membership tiers, fees, and changes
+## 3. Free membership, optional paths, and fees
 
-The free Community level is currently contemplated at $0. Other tiers, benefits, or pricing may be introduced after approval. Any paid feature must display its pricing, renewal terms, cancellation method, and applicable refund terms before purchase. No recurring charge will be imposed without affirmative authorization. Changes to material paid terms will be communicated as required by law.
+Membership in the Indie Film Collective community is always free. There are no membership fees and no hidden fees, and you never have to buy anything to join or to stay a member.
+
+The Collective also offers optional paths for members who want to go to the next level: Emerging, Talent, Creator, and Talent & Creator. Paths are extras and are never required. Some paths cost money, and some may not be open yet. Before you pay for a path or any other paid feature, the Collective will show you its price, renewal terms, how to cancel, and any refund terms. You will never be charged on a recurring basis unless you clearly agree to it. If the paid terms of a path change in a material way, the Collective will tell you as required by law.
 
 ## 4. Community standards
 
