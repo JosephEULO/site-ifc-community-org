@@ -92,12 +92,14 @@ export async function call<T>(path: string, init: { method?: string; body?: unkn
   // A session that has ended is dropped, so the app shows the visitor view instead of failing over and over.
   // Not while viewing the site as a Visitor: those answers ask to sign in on purpose, and the session is fine.
   if (res.status === 401 && token && viewing['X-View-As'] !== 'visitor') setSessionToken(null);
-  const error = String(body?.error ?? body?.result ?? 'server_error');
+  // A refused "I'm human" check is the one answer with its code in result and its own words, ready to show, in error.
+  const human = body?.result === 'human_check';
+  const error = human ? 'human_check' : String(body?.error ?? body?.result ?? 'server_error');
   // Audit M3: the session reached its maximum age (or sat idle too long). The member is sent to sign in again.
   if (res.status === 401 && token) noteSessionExpired(error);
   // The maintenance write-pause: the bar at the top says the Collective is read-only for now.
   noteMaintenanceRefusal(error);
-  const errors = Array.isArray(body?.errors) ? body.errors.map((e: unknown) => withLevelNames(String(e))) : [plainError(error)];
+  const errors = Array.isArray(body?.errors) ? body.errors.map((e: unknown) => withLevelNames(String(e))) : [human && typeof body?.error === 'string' ? body.error : plainError(error)];
   return { ok: false, error: { status: res.status, error, errors, ...(typeof body?.reason === 'string' ? { reason: body.reason } : {}),
     ...(typeof body?.field === 'string' ? { field: body.field } : {}), ...(typeof body?.code === 'string' ? { code: body.code } : {}) } };
 }
@@ -139,6 +141,7 @@ const PLAIN: Record<string, string> = {
   sign_in_not_set_up: 'Sign-in isn’t set up yet.',
   email_not_set_up: 'Sign-in emails aren’t set up yet.',
   email_failed: 'The sign-in email couldn’t be sent. Try again in a minute.',
+  human_check: 'Finish the quick “I’m human” check first.',
   invalid: 'Check the email address and the code.',
   expired: 'That code has expired. Ask for a new one.',
   wrong_code: 'That code isn’t right. Check the email and try again.',

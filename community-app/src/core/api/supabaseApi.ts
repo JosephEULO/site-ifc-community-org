@@ -42,7 +42,7 @@ import { supabase } from './supabaseClient';
 import { normalizeLook, type BannerBadgeId, type BannerBadges } from '../profileBanner/types';
 import { isBadgeId } from '../badges/types';
 import { RESEND_NOT_CONNECTED } from '../email/labEmails';
-import { currentServiceConfig, ensureHumanPass, HUMAN_CHECK_FIRST, isHumanCheckError, setHumanPass, takeHumanToken } from '../services';
+import { currentServiceConfig, ensureHumanPass, HUMAN_CHECK_FIRST, HUMAN_CHECK_RELOAD, isHumanCheckError, setHumanPass, takeHumanToken } from '../services';
 
 // Row shapes, as the database returns them ---------------------------------------------------------
 
@@ -551,7 +551,7 @@ export function toAccountSession(user: User | null | undefined): AccountSession 
 export function friendlyAuth(error: AuthError): string {
   if (error.status === 429 || /rate limit|too many/i.test(error.message)) return 'Too many tries. Wait a few minutes and try again.';
   if (/invalid login credentials/i.test(error.message)) return "That email and password don't match.";
-  if (/captcha/i.test(error.message)) return 'The “I’m human” check didn’t go through. Reload the page, let the check finish, then try again.';
+  if (/captcha/i.test(error.message)) return HUMAN_CHECK_RELOAD;
   if (/email not confirmed/i.test(error.message)) return 'Confirm your email first: the link is in your inbox.';
   if (/already registered|already been registered/i.test(error.message)) return 'There is already an account with that email. Sign in, or reset your password.';
   if (/identity.*already exists|already linked/i.test(error.message)) return 'That account is already connected to another member.';

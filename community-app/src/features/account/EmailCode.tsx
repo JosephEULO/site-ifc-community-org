@@ -3,6 +3,7 @@ import { startEmailCode, verifyEmailCode } from '@/core/api';
 import { Button, ErrorList, TextField } from '@/design-system';
 import { Trans, useT } from '@/core/i18n';
 import type { WriteResult } from '@/core/profile/schema';
+import { HumanCheck } from '@/features/services/HumanCheck';
 import { AuthLayout } from './AuthParts';
 
 /**
@@ -21,6 +22,9 @@ export function EmailCodeStep({ email, name, join, onSignedIn, onNoAccount, onCh
   const [errors, setErrors] = useState<string[]>([]);
   const [note, setNote] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [resending, setResending] = useState(false);
+  // "Send a new code" needs its own "I'm human" check while that is on: the first one was used for the first code.
+  const checkAction = join ? 'signup' : 'signin';
 
   async function verify(e: React.FormEvent) {
     e.preventDefault();
@@ -39,7 +43,10 @@ export function EmailCodeStep({ email, name, join, onSignedIn, onNoAccount, onCh
 
   async function resend() {
     setErrors([]);
-    const result = await startEmailCode(email);
+    setNote(null);
+    setResending(true);
+    const result = await startEmailCode(email, checkAction);
+    setResending(false);
     if (!result.ok) return setErrors(result.errors);
     setCode('');
     setNote(t('EmailCode.resent'));
@@ -51,11 +58,12 @@ export function EmailCodeStep({ email, name, join, onSignedIn, onNoAccount, onCh
       <form onSubmit={verify} noValidate className="flex flex-col gap-4">
         <TextField label={t('EmailCode.code')} name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={7}
           value={code} onChange={(e) => setCode(e.target.value.replace(/[^\d ]/g, ''))} />
+        <HumanCheck action={checkAction} />
         <ErrorList errors={errors} />
         {note && <p role="status" className="text-sm text-muted">{note}</p>}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap gap-3">
-            <button type="button" onClick={() => void resend()} className="text-sm text-tungsten hover:underline">{t('EmailCode.resend')}</button>
+            <button type="button" onClick={() => void resend()} disabled={resending} className="text-sm text-tungsten hover:underline disabled:opacity-60">{t('EmailCode.resend')}</button>
             <button type="button" onClick={onChangeEmail} className="text-sm text-muted hover:underline">{t('EmailCode.changeEmail')}</button>
           </div>
           <Button type="submit" disabled={pending}>{pending ? t('EmailCode.verifying') : t('EmailCode.verify')}</Button>

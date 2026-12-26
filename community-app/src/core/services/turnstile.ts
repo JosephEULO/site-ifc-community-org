@@ -1,8 +1,9 @@
 /**
  * Cloudflare Turnstile in the browser: loads Cloudflare's script once, renders the check where a form asks for it, and
  * keeps the newest token until a form takes it. A token is good once, for about 5 minutes; taking it resets the check so
- * the next attempt gets a fresh one. The server side: Supabase Auth checks sign-up, sign-in and password reset; the
- * verify-human function checks posts and comments (supabase/migrations/20261117310000_turnstile_human_pass.sql).
+ * the next attempt gets a fresh one. The server side: on Cloudflare the data service checks emailed sign-in codes and the
+ * newsletter box; on Supabase, Auth checks sign-up, sign-in and password reset, and the verify-human function checks
+ * posts and comments (supabase/migrations/20261117310000_turnstile_human_pass.sql).
  */
 
 export const TURNSTILE_SCRIPT = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
@@ -53,6 +54,8 @@ export function takeHumanToken(action: HumanAction): string | null {
 }
 
 export const HUMAN_CHECK_FIRST = 'Finish the quick “I’m human” check first.';
+/** The server asked for a check this page isn't showing (switched on after it loaded): a reload brings it. */
+export const HUMAN_CHECK_RELOAD = 'The “I’m human” check didn’t go through. Reload the page, let the check finish, then try again.';
 
 /** A member's human pass for posts and comments, as the verify-human function last gave it. */
 let passUntil = 0;
