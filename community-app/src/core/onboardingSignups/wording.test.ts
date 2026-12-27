@@ -40,6 +40,7 @@ describe('wording checks', () => {
   it('link placeholders (INVITE-010) work in the body only and show their own words', () => {
     expect(codes({ blocks: { body: 'Say hello in our {{whatsapp_link}} and read our {{kindness_code_link}}.' } })).toEqual([]);
     expect(codes({ blocks: { button: '{{whatsapp_link}}' } })).toEqual(['button:unknown_placeholder:whatsapp_link']);
+    expect(codes({ blocks: { body: 'Our {{\nwhatsapp_link\n}}.' } })[0]).toMatch(/^body:unknown_placeholder/);
     expect(drawLinks('Our {{whatsapp_link}} and {{ kindness_code_link }}.')).toBe('Our WhatsApp group and Kindness Code.');
     expect(drawLinks('Our {{whatsapp_link}}.', (w) => `[${w}]`)).toBe('Our [WhatsApp group].');
   });

@@ -40,7 +40,7 @@ export const LINK_DAYS = '30';
  */
 export const KINDNESS_CODE_URL = 'https://www.theindiefilmcollective.org/kindness-code';
 const LINK_WORDS = Object.freeze({ whatsapp_link: 'WhatsApp group', kindness_code_link: 'Kindness Code' });
-const LINK_TOKEN = /\{\{\s*(whatsapp_link|kindness_code_link)\s*\}\}/g;
+const LINK_TOKEN = /\{\{[^\S\r\n]*(whatsapp_link|kindness_code_link)[^\S\r\n]*\}\}/g;
 /** Each link placeholder's address, '' when it isn't set. */
 export function wordingLinks(env) {
   return { whatsapp_link: httpsUrl(env?.INVITE_WHATSAPP_URL) || httpsUrl(env?.WHATSAPP_FOUNDING_URL), kindness_code_link: KINDNESS_CODE_URL };
@@ -86,7 +86,8 @@ export const BUILT_IN = Object.freeze({
   }),
 });
 
-const TOKEN = /\{\{\s*([^{}]*?)\s*\}\}/g;
+// Spaces inside the braces are fine, a new line isn't: the body is drawn line by line, so a split placeholder would show as typed.
+const TOKEN = /\{\{[^\S\r\n]*([^{}]*?)[^\S\r\n]*\}\}/g;
 // eslint-disable-next-line no-control-regex
 const CONTROL = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/;
 const LINKISH = /(https?:\/\/|www\.|mailto:|javascript:|data:)/i;

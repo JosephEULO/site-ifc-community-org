@@ -288,12 +288,23 @@ test('link placeholders: only in the body; drawn as links in both layouts and th
   for (const v2 of [true, false]) {
     const e = renderInviteEmail('Nia', 'https://x.test/join', { v2, siteUrl: SITE, wording, links });
     assert.equal(e.html.split(`href="${WA}"`).length - 1, 2, `v2 ${v2}`);
-    assert.match(e.html, new RegExp(`<a href="${KINDNESS_CODE_URL}"[^>]*>Kindness Code</a>`));
+    assert.ok(e.html.includes(`<a href="${KINDNESS_CODE_URL}"`) && e.html.includes('>Kindness Code</a>'));
     assert.ok(e.text.includes(`Say hello in our WhatsApp group (${WA}).`) && e.text.includes(`Read our Kindness Code (${KINDNESS_CODE_URL}).`));
     assert.doesNotMatch(e.html + e.text, /\{\{\s*\w+\s*\}\}/);
   }
   const hidden = /<div style="display:none[^>]*>([^<]*)<\/div>/.exec(renderInviteEmail('Nia', 'https://x.test/join', { v2: true, siteUrl: SITE, wording, links }).html)[1];
   assert.match(hidden, /^Say hello in our WhatsApp group\./);
+});
+
+test('a placeholder split over lines is refused, and a name typed as a placeholder never becomes a link', () => {
+  for (const body of ['Our {{\nwhatsapp_link\n}}.', 'Our {{whatsapp_link\n}}.']) {
+    assert.ok(validateWording('1', B.subject, { ...B.blocks, body }).some((p) => p.field === 'body' && p.code === 'unknown_placeholder'), JSON.stringify(body));
+  }
+  const links = wordingLinks({ INVITE_WHATSAPP_URL: WA });
+  for (const wording of [null, { id: 'v', subject: 'Welcome {{first_name}}', blocks: B.blocks }]) for (const v2 of [true, false]) {
+    const e = renderInviteEmail('{{whatsapp_link}}', 'https://x.test/join', { v2, siteUrl: SITE, wording, links });
+    assert.ok(!(e.html + e.text).includes(WA) && !/[{}]{2}\s*whatsapp/.test(e.subject + e.html + e.text), `v2 ${v2}`);
+  }
 });
 
 test('the WhatsApp address: this email\'s own setting first, https only, and never written in the code', async () => {

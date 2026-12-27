@@ -29,7 +29,7 @@ export const PLACEHOLDERS: Placeholder[] = ['first_name', 'link_days', 'whatsapp
 export const LINK_WORDS = { whatsapp_link: 'WhatsApp group', kindness_code_link: 'Kindness Code' } as const;
 /** Link placeholders drawn with `draw` (the preview's inert links), or as their words alone. */
 export const drawLinks = (s: string, draw: (words: string) => string = (w) => w) =>
-  s.replace(/\{\{\s*(whatsapp_link|kindness_code_link)\s*\}\}/g, (_, k: keyof typeof LINK_WORDS) => draw(LINK_WORDS[k]));
+  s.replace(/\{\{[^\S\r\n]*(whatsapp_link|kindness_code_link)[^\S\r\n]*\}\}/g, (_, k: keyof typeof LINK_WORDS) => draw(LINK_WORDS[k]));
 
 /** Only email 1 (the invite) has words this service sends. */
 export const WORDING_FIELDS: Record<string, WordingField[]> = {
@@ -59,7 +59,7 @@ export const BUILT_IN_WORDING: Record<string, Wording> = {
   },
 };
 
-const TOKEN = /\{\{\s*([^{}]*?)\s*\}\}/g;
+const TOKEN = /\{\{[^\S\r\n]*([^{}]*?)[^\S\r\n]*\}\}/g;
 // eslint-disable-next-line no-control-regex
 const CONTROL = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/;
 const LINKISH = /(https?:\/\/|www\.|mailto:|javascript:|data:)/i;

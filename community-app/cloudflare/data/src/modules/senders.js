@@ -1944,7 +1944,8 @@ export const isGiftSeason = (at) => { const t = Date.parse(at ?? new Date().toIS
  */
 const INVITE_REASON = 'You’re getting this because you signed up on the indie film collective’s site.';
 export function renderInviteEmail(firstName, link, opts = {}) {
-  const name = tidyName(left(String(firstName ?? '').trim(), 60));
+  // No braces in a name: someone who signs up as "{{whatsapp_link}}" must not turn their greeting into a link (INVITE-010).
+  const name = tidyName(left(String(firstName ?? '').replace(/[{}]/g, '').trim(), 60));
   // email_send_controls' wording editor (EMAILSEND-002): the latest APPROVED words, placeholders filled, when there are any
   // (emailWording.js liveWording); otherwise the built-in words below, exactly as before. Either way the words are plain
   // text: the layout escapes them, and the join link, signature and footer are never part of them.
