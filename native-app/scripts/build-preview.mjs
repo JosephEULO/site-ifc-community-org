@@ -1,8 +1,7 @@
 // Builds the preview: the real app with sample members inside a page with phone buttons, as plain files that work from any
 // folder or shared page. `npm run build:preview` writes dist-preview/. Nothing is uploaded.
 import { execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
-import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -14,19 +13,18 @@ rmSync(built, { recursive: true, force: true }); rmSync(out, { recursive: true, 
 execFileSync('npx', ['expo', 'export', '--platform', 'web', '--output-dir', 'dist'], { cwd: here, env, stdio: 'inherit' });
 
 const files = (dir, base = '') => readdirSync(join(dir, base)).flatMap((n) => { const p = base ? `${base}/${n}` : n; return statSync(join(dir, p)).isDirectory() ? files(dir, p) : [p]; });
-mkdirSync(join(out, 'files'), { recursive: true });
+mkdirSync(out, { recursive: true });
 const all = files(built);
-const short = new Map(); // "/assets/long/path/x.hash.webp" -> "files/abcd1234.webp"
-for (const f of all.filter((f) => !/\.(html|js|map|json)$/.test(f))) {
-  const data = readFileSync(join(built, f));
-  const name = `files/${createHash('sha256').update(data).digest('hex').slice(0, 12)}${extname(f)}`;
-  cpSync(join(built, f), join(out, name));
-  short.set(`/${f}`, name);
-}
+// Pictures and fonts go inside the script itself, so the preview is two files that work wherever they are put.
+const TYPES = { '.webp': 'image/webp', '.png': 'image/png', '.ttf': 'font/ttf', '.ico': 'image/x-icon' };
+const inside = new Map(all.filter((f) => !/\.(html|js|map|json)$/.test(f)).map((f) => {
+  if (!TYPES[extname(f)]) throw new Error(`No type known for ${f}`);
+  return [`/${f}`, `data:${TYPES[extname(f)]};base64,${readFileSync(join(built, f)).toString('base64')}`];
+}));
 const script = all.filter((f) => f.endsWith('.js'));
 if (script.length !== 1) throw new Error(`Expected one script, found ${script.length}`);
 let code = readFileSync(join(built, script[0]), 'utf8');
-for (const [from, to] of short) code = code.replaceAll(`"${from}"`, `"${to}"`);
+for (const [from, to] of inside) code = code.replaceAll(`"${from}"`, `"${to}"`);
 const left = code.match(/"\/assets\/[^"]{0,80}"/);
 if (left) throw new Error(`An address still starts at the site's root: ${left[0]}`);
 writeFileSync(join(out, 'app.js'), code);
@@ -35,7 +33,8 @@ writeFileSync(join(out, 'index.html'), `<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <title>ifc app preview</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:search" content="Working preview of a film community's phone app, made in React Native, with made-up sample members. Buttons put it on a closed, open, half folded or turned Duo or Fold, an iPhone or an Android phone, or fill the screen. Home feed, Rooms, Messages, Members, You and sign-in. Dark, gold and cinematic. Also called: app prototype, foldable demo, app mock-up.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <style>html,body{height:100%;margin:0;background:#050506}body{overflow:hidden}#root{display:flex;height:100%}</style>
 </head>

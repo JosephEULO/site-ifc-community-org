@@ -1,5 +1,5 @@
 import { type ReactNode, useState } from 'react';
-import { ActivityIndicator, Platform, Pressable, type PressableProps, TextInput, type TextInputProps, View, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Linking, Platform, Pressable, type PressableProps, TextInput, type TextInputProps, View, type ViewStyle } from 'react-native';
 import { useAppWindow } from '@/state/window';
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
@@ -8,6 +8,12 @@ import { FONT, TOUCH, useTheme } from './theme';
 /** Anything pressable that isn't a button shape: a row, a card, a photo. Dims while pressed. */
 export function Press({ style, children, ...rest }: Omit<PressableProps, 'style' | 'children'> & { style?: ViewStyle; children: ReactNode }) {
   return <Pressable role="button" {...rest} style={({ pressed }) => [style, pressed ? { opacity: 0.72 } : null]}>{children}</Pressable>;
+}
+
+/** A way out to the website. A real link in a browser, so it opens even where a page may not open windows itself. */
+export function LinkOut({ url, style, children }: { url: string; style?: ViewStyle; children: ReactNode }) {
+  const go = Platform.OS === 'web' ? ({ href: url, hrefAttrs: { target: '_blank', rel: 'noopener' } } as object) : { onPress: () => void Linking.openURL(url) };
+  return <Press role="link" {...go} style={style}>{children}</Press>;
 }
 
 export function Button({ label, onPress, kind = 'gold', icon, busy = false, disabled = false, wide = false }: { label: string; onPress: () => void; kind?: 'gold' | 'line' | 'quiet'; icon?: IconName; busy?: boolean; disabled?: boolean; wide?: boolean }) {

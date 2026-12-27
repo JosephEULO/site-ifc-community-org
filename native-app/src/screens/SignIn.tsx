@@ -1,10 +1,10 @@
 import { Image } from 'expo-image';
 import { useState } from 'react';
-import { Linking, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { SAMPLE_CODE } from '@/core/api/sample';
 import { useSession } from '@/state/session';
 import { useAppWindow } from '@/state/window';
-import { Button, Field, Press } from '@/ui/controls';
+import { Button, Field, LinkOut } from '@/ui/controls';
 import { Shade } from '@/ui/Shade';
 import { Text, Title } from '@/ui/Text';
 import { Typing } from '@/ui/Typing';
@@ -46,7 +46,7 @@ export function SignIn() {
                 <Text tone="muted">Type your email and we’ll send you a code. No password to remember.</Text>
                 <Field label="Email" placeholder="you@example.com" value={email} onChangeText={setEmail} inputMode="email" autoCapitalize="none" autoComplete="email" textContentType="emailAddress" autoCorrect={false} onSubmitEditing={() => void start()} />
                 <Button wide label="Email me a code" busy={busy} disabled={!email.trim()} onPress={() => void start()} />
-                <Press role="link" onPress={() => void Linking.openURL(`${WEBSITE}/join`)} style={{ minHeight: TOUCH, justifyContent: 'center' }}><Text look="small" tone="muted">New here? <Text look="smallStrong" tone="gold">Join on the website.</Text> It’s always free.</Text></Press>
+                <LinkOut url={`${WEBSITE}/join`} style={{ minHeight: TOUCH, justifyContent: 'center' }}><Text look="small" tone="muted">New here? <Text look="smallStrong" tone="gold">Join on the website.</Text> It’s always free.</Text></LinkOut>
               </>
             )}
             {wrong ? <Text look="small" tone="danger" role="alert">{wrong}</Text> : null}

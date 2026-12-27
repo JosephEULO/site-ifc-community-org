@@ -30,6 +30,7 @@ export function Preview({ children }: { children: ReactNode }) {
           {whole ? null : <Chip toggle on={turned} label="Turned" onPress={() => setTurned(!turned)} />}
           <Chip toggle on={big} label="Big text" onPress={() => setBig(!big)} />
         </Row>
+        <Text style={{ color: MUTED, fontSize: 13, fontFamily: 'Inter_400Regular', textAlign: 'center' }}>Made-up members, running in a browser.</Text>
       </View>
       <View style={{ flex: 1, alignItems: 'center', justifyContent: whole ? 'flex-start' : 'center', overflow: 'hidden' }}>
         <View style={{ width: (w.width + shell * 2) * scale, height: (w.height + shell * 2) * scale }}>
@@ -44,11 +45,12 @@ export function Preview({ children }: { children: ReactNode }) {
     </View>
   );
 }
-function Row({ label, children }: { label: string; children: ReactNode }) { return <View role="group" aria-label={label} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, justifyContent: 'center' }}>{children}</View>; }
+function Row({ label, children }: { label: string; children: ReactNode }) { return <View role="group" aria-label={label} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 5, justifyContent: 'center' }}>{children}</View>; }
 function Chip({ label, on, onPress, toggle = false }: { label: string; on: boolean; onPress: () => void; toggle?: boolean }) {
+  const narrow = useWindowDimensions().width < 480;
   return (
-    <Pressable role={toggle ? 'switch' : 'radio'} aria-checked={on} onPress={onPress} style={{ minHeight: 40, paddingHorizontal: 13, borderRadius: 8, justifyContent: 'center', borderWidth: 1, borderColor: on ? GOLD : LINE }}>
-      <Text style={{ color: on ? GOLD : toggle ? MUTED : WORDS, fontSize: 14, fontFamily: 'Inter_500Medium' }}>{label}</Text>
+    <Pressable role={toggle ? 'switch' : 'radio'} aria-checked={on} onPress={onPress} style={{ minHeight: 40, paddingHorizontal: narrow ? 8 : 13, borderRadius: 8, justifyContent: 'center', borderWidth: 1, borderColor: on ? GOLD : LINE }}>
+      <Text style={{ color: on ? GOLD : toggle ? MUTED : WORDS, fontSize: narrow ? 13 : 14, fontFamily: 'Inter_500Medium' }}>{label}</Text>
     </Pressable>
   );
 }

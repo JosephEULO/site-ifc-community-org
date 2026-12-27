@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { Linking, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { roleLine } from '@/core/format';
 import { ListDetail } from '@/navigation/ListDetail';
 import { usePane } from '@/navigation/pane';
 import { useMe, useSession } from '@/state/session';
 import { type ThemeChoice, useApp } from '@/state/store';
-import { Button, Choice, Press } from '@/ui/controls';
+import { Button, Choice, LinkOut, Press } from '@/ui/controls';
 import { Icon } from '@/ui/Icon';
 import { PageTop } from '@/ui/PageTop';
 import { Photo } from '@/ui/Photo';
@@ -40,9 +40,9 @@ function Settings() {
         <View style={{ gap: 4 }}>
           <Text look="strong">On the website</Text>
           <Text look="small" tone="muted">Events, films, casting calls and your full settings live there for now.</Text>
-          <Press role="link" onPress={() => void Linking.openURL(WEBSITE)} style={{ minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <LinkOut url={WEBSITE} style={{ minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <Icon name="globe" size={20} color={c.gold} /><Text look="smallStrong" tone="gold">Open the community website</Text>
-          </Press>
+          </LinkOut>
         </View>
         <View style={{ gap: 10, alignItems: 'flex-start' }}>
           <Button kind="line" label="Sign out" busy={leaving} onPress={() => { setLeaving(true); void signOut(); }} />
