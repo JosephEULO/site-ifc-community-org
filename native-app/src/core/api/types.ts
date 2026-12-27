@@ -16,9 +16,11 @@ export interface Api {
   rooms(): Promise<Room[]>;
   setJoined(roomId: string, joined: boolean): Promise<Result<true>>;
   members(query: string): Promise<Member[]>;
+  /** Null when there is no such member for this viewer. Any other trouble is an error, so it is never told as a fact about a person. */
   member(id: string): Promise<Member | null>;
   /** The service's own rule: a member takes messages from everyone, from people they share a Room or connection with, or nobody. */
   canMessage(memberId: string): Promise<boolean>;
+  /** Archived ones too: the list leaves them out, but opening a member shows what was said before. */
   conversations(): Promise<Conversation[]>;
   messages(conversationId: string): Promise<Message[]>;
   send(memberId: string, body: string): Promise<Result<string>>;

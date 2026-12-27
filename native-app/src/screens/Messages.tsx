@@ -24,7 +24,7 @@ function ConversationList() {
   const q = useConversations();
   const unread = q.data?.filter((x) => x.unread).length ?? 0;
   return (
-    <PlaceList items={q.data ?? []} keyOf={(x) => x.id}
+    <PlaceList refresh={q.refetch} items={q.data ?? []} keyOf={(x) => x.id}
       header={<PageTop title="*Messages*" words={unread ? `${unread} waiting for you` : 'You’re all caught up.'} />}
       empty={stateOf(q) ?? <Notice icon="messages" title="No messages yet" words="Open a member’s card and say hello." />}
       render={(x) => <Row x={x} marked={p.marked === itemKey({ kind: 'thread', memberId: x.member.id })} />} />
@@ -34,8 +34,9 @@ function ConversationList() {
 function Row({ x, marked }: { x: Conversation; marked: boolean }) {
   const p = usePane(); const { c } = useTheme();
   const draft = useApp((s) => s.drafts[`thread:${x.member.id}`])?.trim();
+  const last = x.lastFromMe ? `You: ${x.lastBody}` : x.lastBody;
   return (
-    <Press aria-label={`${x.member.name}${x.unread ? ', new message' : ''}`} onPress={() => p.open({ kind: 'thread', memberId: x.member.id })} style={{ flexDirection: 'row', gap: 14, alignItems: 'center', minHeight: 80, paddingVertical: 12, paddingLeft: p.margin, paddingRight: p.margin + p.right, borderBottomWidth: 1, borderColor: c.line, backgroundColor: marked ? c.surface : 'transparent' }}>
+    <Press aria-label={`${x.member.name}${x.unread ? ', new message' : ''}. ${last}. ${timeAgo(x.lastAt)}`} onPress={() => p.open({ kind: 'thread', memberId: x.member.id })} style={{ flexDirection: 'row', gap: 14, alignItems: 'center', minHeight: 80, paddingVertical: 12, paddingLeft: p.margin, paddingRight: p.margin + p.right, borderBottomWidth: 1, borderColor: c.line, backgroundColor: marked ? c.surface : 'transparent' }}>
       {marked ? <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 3, backgroundColor: c.gold }} /> : null}
       <Photo member={x.member} size={52} />
       <View style={{ flex: 1, minWidth: 0 }}>
@@ -43,7 +44,7 @@ function Row({ x, marked }: { x: Conversation; marked: boolean }) {
           <Text look="strong" numberOfLines={1} style={{ flex: 1 }}>{x.member.name}</Text>
           <Text look="small" tone={x.unread ? 'gold' : 'muted'}>{timeAgo(x.lastAt)}</Text>
         </View>
-        <Text look={x.unread ? 'smallStrong' : 'small'} tone={x.unread ? 'text' : 'muted'} numberOfLines={2}>{draft ? <Text look="small" tone="gold">Draft: </Text> : null}{draft || (x.lastFromMe ? `You: ${x.lastBody}` : x.lastBody)}</Text>
+        <Text look={x.unread ? 'smallStrong' : 'small'} tone={x.unread ? 'text' : 'muted'} numberOfLines={2}>{draft ? <Text look="small" tone="gold">Draft: </Text> : null}{draft || last}</Text>
       </View>
       {x.unread ? <View style={{ width: 9, height: 9, borderRadius: 2, backgroundColor: c.gold }} /> : null}
     </Press>

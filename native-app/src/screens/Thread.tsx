@@ -16,13 +16,13 @@ import { useIsFocused } from 'expo-router';
 export function Thread({ memberId }: { memberId: string }) {
   const p = usePane(); const { c, isDark } = useTheme();
   const focused = useIsFocused();
-  const conversations = useConversations();
+  const conversations = useConversations(true);
   const talk = conversations.data?.find((x) => x.member.id === memberId);
   const member = useMember(memberId).data ?? talk?.member;
   const q = useMessages(talk?.id);
   const send = useSend(memberId);
   const { mutate: markRead } = useMarkRead();
-  useEffect(() => { if (focused && talk?.unread) markRead(talk.id); }, [focused, talk?.id, talk?.unread, markRead]);
+  useEffect(() => { if (focused && p.shown && talk?.unread) markRead(talk.id); }, [focused, p.shown, talk?.id, talk?.unread, markRead]);
 
   // Opens at the newest message and follows new ones, unless the reader has scrolled up to read older ones.
   const page = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -44,13 +44,14 @@ export function Thread({ memberId }: { memberId: string }) {
         onScroll={({ nativeEvent: e }) => { atEnd.current = e.contentSize.height - e.layoutMeasurement.height - e.contentOffset.y < 60; }}
         contentContainerStyle={{ flexGrow: 1, justifyContent: 'flex-end', paddingVertical: 18, paddingLeft: p.margin, paddingRight: p.margin + p.right }}>
         <View style={{ width: '100%', maxWidth: READING, alignSelf: 'center', gap: 6 }}>
+          {conversations.data ? null : stateOf(conversations)}
           {talk && !q.data ? stateOf(q) : null}
-          {!talk && !conversations.isPending ? <Notice icon="messages" title={`Say hello to ${member ? firstName(member.name) : 'them'}`} words="Tell them what caught your eye. That’s usually enough." /> : null}
+          {!talk && conversations.data ? <Notice icon="messages" title={`Say hello to ${member ? firstName(member.name) : 'them'}`} words="Tell them what caught your eye. That’s usually enough." /> : null}
           {rows.map((m, i) => {
             const last = rows[i + 1]?.fromMe !== m.fromMe;
             return (
               <View key={m.id} style={{ alignItems: m.fromMe ? 'flex-end' : 'flex-start', paddingBottom: last ? 10 : 0 }}>
-                <View style={{ maxWidth: '84%', paddingHorizontal: 14, paddingVertical: 10, borderRadius: 14, borderBottomRightRadius: m.fromMe && last ? 3 : 14, borderBottomLeftRadius: !m.fromMe && last ? 3 : 14, backgroundColor: m.fromMe ? (isDark ? '#3a2f10' : '#f3e4ba') : c.surface2 }}><Text selectable>{m.body}</Text></View>
+                <View style={{ maxWidth: '84%', paddingHorizontal: 14, paddingVertical: 10, borderRadius: 14, borderBottomRightRadius: m.fromMe && last ? 3 : 14, borderBottomLeftRadius: !m.fromMe && last ? 3 : 14, backgroundColor: m.fromMe ? (isDark ? '#3a2f10' : '#f3e4ba') : c.surface2 }}>{m.hasPhoto ? <Text look="small" tone="muted">A photo. See it on the website.</Text> : null}{m.body ? <Text selectable>{m.body}</Text> : null}</View>
                 {last ? <Text look="small" tone="muted" style={{ paddingTop: 4, paddingHorizontal: 4 }}>{timeAgo(m.createdAt)}</Text> : null}
               </View>
             );

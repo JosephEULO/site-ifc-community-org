@@ -22,14 +22,14 @@ const hello = (hour: number) => (hour < 5 ? 'Up late' : hour < 12 ? 'Good mornin
 export function Home() {
   const feed = useFeed();
   const first = feed.data?.[0];
-  return <ListDetail tab="home" standIn={first ? { kind: 'post', id: first.id } : { kind: 'compose' }} list={<FeedList />} />;
+  return <ListDetail tab="home" standIn={first ? { kind: 'post', id: first.id } : feed.isSuccess ? { kind: 'compose' } : null} list={<FeedList />} />;
 }
 
 function FeedList() {
   const p = usePane();
   const feed = useFeed();
   return (
-    <PlaceList items={feed.data ?? []} keyOf={(x) => x.id} header={<Top />} empty={stateOf(feed) ?? <Notice icon="comment" title="It’s quiet in here" words="Say what you’re making. Somebody’s been waiting for a reason to answer." action={{ label: 'Write the first post', onPress: () => p.open({ kind: 'compose' }) }} />}
+    <PlaceList refresh={feed.refetch} items={feed.data ?? []} keyOf={(x) => x.id} header={<Top />} empty={stateOf(feed) ?? <Notice icon="comment" title="It’s quiet in here" words="Say what you’re making. Somebody’s been waiting for a reason to answer." action={{ label: 'Write the first post', onPress: () => p.open({ kind: 'compose' }) }} />}
       render={(post) => <PostRow post={post} marked={p.marked === itemKey({ kind: 'post', id: post.id })} />} />
   );
 }

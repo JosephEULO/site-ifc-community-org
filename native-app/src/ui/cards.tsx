@@ -1,4 +1,5 @@
 import { Image } from 'expo-image';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { plural, roleLine } from '@/core/format';
 import type { Member, Room } from '@/core/types';
@@ -12,17 +13,25 @@ import { Press } from './controls';
 import { Text, Title } from './Text';
 import { ON_PHOTO, TOUCH, useTheme } from './theme';
 
+/** Leaving asks once: the first press on Joined turns it into Leave?, as on the website, and it turns back by itself. */
 export function JoinButton({ room, onPhoto = false }: { room: Room; onPhoto?: boolean }) {
   const { c } = useTheme();
   const join = useJoin();
+  const [sure, setSure] = useState(false);
+  useEffect(() => { if (!sure) return; const t = setTimeout(() => setSure(false), 4000); return () => clearTimeout(t); }, [sure]);
+  const press = () => { if (room.joined && !sure) return setSure(true); setSure(false); join.mutate({ room, joined: !room.joined }); };
   if (room.isPrivate && !room.joined) return <View style={{ minHeight: TOUCH, justifyContent: 'center' }}><Icon name="lock" size={20} color={onPhoto ? ON_PHOTO.text : c.muted} /></View>;
   const gold = !room.joined;
+  if (room.joined && !room.canLeave) return <View style={{ minHeight: TOUCH, justifyContent: 'center' }}><Text look="smallStrong" color={onPhoto ? ON_PHOTO.text : c.muted}>Member</Text></View>;
   return (
-    <Pressable role="button" aria-label={room.joined ? `Leave ${room.name}` : `Join ${room.name}`} disabled={join.isPending} onPress={() => join.mutate({ room, joined: !room.joined })} style={({ pressed }) => ({ minHeight: TOUCH, minWidth: 84, justifyContent: 'center', opacity: pressed || join.isPending ? 0.6 : 1 })}>
-      <View style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 6, alignItems: 'center', backgroundColor: gold ? (onPhoto ? ON_PHOTO.gold : c.gold) : onPhoto ? 'rgba(11,11,13,0.55)' : 'transparent', borderWidth: 1, borderColor: gold ? 'transparent' : onPhoto ? 'rgba(247,245,240,0.5)' : c.fieldLine }}>
-        <Text look="smallStrong" color={gold ? (onPhoto ? '#0b0b0d' : c.onGold) : onPhoto ? ON_PHOTO.text : c.text}>{room.joined ? 'Joined' : 'Join'}</Text>
-      </View>
-    </Pressable>
+    <View style={{ alignItems: 'flex-end' }}>
+      {join.error ? <Text look="small" color={onPhoto ? ON_PHOTO.text : c.danger} role="alert" style={{ maxWidth: 170, textAlign: 'right' }}>{join.error.message}</Text> : null}
+      <Pressable role="button" aria-label={!room.joined ? `Join ${room.name}` : sure ? `Leave ${room.name}?` : `Joined ${room.name}`} disabled={join.isPending} onPress={press} style={({ pressed }) => ({ minHeight: TOUCH, minWidth: 84, justifyContent: 'center', opacity: pressed || join.isPending ? 0.6 : 1 })}>
+        <View style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 6, alignItems: 'center', backgroundColor: gold ? (onPhoto ? ON_PHOTO.gold : c.gold) : onPhoto ? 'rgba(11,11,13,0.55)' : 'transparent', borderWidth: 1, borderColor: gold ? 'transparent' : onPhoto ? 'rgba(247,245,240,0.5)' : c.fieldLine }}>
+          <Text look="smallStrong" color={gold ? (onPhoto ? '#0b0b0d' : c.onGold) : onPhoto ? ON_PHOTO.text : c.text}>{!room.joined ? 'Join' : sure ? 'Leave?' : 'Joined'}</Text>
+        </View>
+      </Pressable>
+    </View>
   );
 }
 

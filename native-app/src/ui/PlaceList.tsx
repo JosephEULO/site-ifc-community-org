@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, type ReactElement } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { FlatList, type ListRenderItem, Platform, View } from 'react-native';
 import { usePane } from '@/navigation/pane';
 
@@ -6,9 +6,11 @@ import { usePane } from '@/navigation/pane';
  * A scrolling list or grid that keeps the reader's place when the phone folds. The pane gets wider or narrower, so every row
  * changes height; the first item they were looking at is brought back to the top instead of leaving them somewhere else.
  */
-export function PlaceList<T>({ items, keyOf, render, columns = 1, gap = 0, header, empty, padded = false }: {
-  items: T[]; keyOf: (t: T) => string; render: (t: T) => ReactElement; columns?: number; gap?: number; header?: ReactElement; empty?: ReactElement | null; padded?: boolean;
+export function PlaceList<T>({ items, keyOf, render, columns = 1, gap = 0, header, empty, padded = false, refresh }: {
+  items: T[]; keyOf: (t: T) => string; render: (t: T) => ReactElement; columns?: number; gap?: number; header?: ReactElement; empty?: ReactElement | null; padded?: boolean; /** Pull down to ask again. */ refresh?: () => Promise<unknown>;
 }) {
+  const [asking, setAsking] = useState(false);
+  const ask = () => { setAsking(true); void refresh!().finally(() => setAsking(false)); };
   const pane = usePane();
   const list = useRef<FlatList<T[]>>(null);
   const seen = useRef({ item: 0, top: true });
@@ -49,6 +51,7 @@ export function PlaceList<T>({ items, keyOf, render, columns = 1, gap = 0, heade
   return (
     <FlatList
       ref={list} data={rows} renderItem={renderItem} keyExtractor={(row) => keyOf(row[0]!)} ListHeaderComponent={header} ListEmptyComponent={empty ?? undefined}
+      {...(refresh && Platform.OS !== 'web' ? { refreshing: asking, onRefresh: ask, progressViewOffset: pane.top } : {})}
       contentInsetAdjustmentBehavior="never" keyboardShouldPersistTaps="handled" keyboardDismissMode={Platform.OS === 'web' ? 'none' : 'on-drag'}
       onViewableItemsChanged={viewable} viewabilityConfig={VIEWABLE}
       onScroll={(e) => { if (!holding.current) { moved.current = true; seen.current.top = e.nativeEvent.contentOffset.y < 24; } }} scrollEventThrottle={64}

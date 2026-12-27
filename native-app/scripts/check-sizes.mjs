@@ -69,7 +69,7 @@ const look = (page, seam) => page.evaluate((fold) => {
 }, seam);
 
 const TABS = ['Home', 'Rooms', 'Messages', 'Members', 'You'];
-const FIRST = { Home: 'Read the whole post', Rooms: 'Open Cinematography', Messages: 'Elena Rivera', Members: 'Elena Rivera', You: 'See your profile' };
+const FIRST = { Home: /^We locked the last location/, Rooms: 'Open Cinematography', Messages: 'Elena Rivera', Members: 'Elena Rivera', You: 'See your profile' };
 async function checkSize(size) {
   const page = await start(size);
   const check = async (where) => {
@@ -123,7 +123,7 @@ async function folding() {
   const before = (await names())[0] ?? '';
   say(before.startsWith('Lena'), `Folding: the feed didn’t scroll (${before})`);
   for (const [w, h] of [[951, 585], [669, 867], [382, 580]]) { await at(page, w, h); const now = await names(); say(now.includes(before), `Folding to ${w}x${h}: the feed left ${before} for ${now[0]}`); }
-  await page.getByRole('button', { name: 'Read the whole post' }).filter({ visible: true }).first().click(); await settle(page);
+  await page.getByRole('button', { name: /^We locked the last location/ }).filter({ visible: true }).first().click(); await settle(page);
   const chosen = await page.getByTestId('detail-pane').filter({ visible: true }).getByRole('button').nth(1).getAttribute('aria-label');
   await at(page, 951, 585); await at(page, 382, 580);
   say(await page.getByTestId('detail-pane').filter({ visible: true }).getByRole('button').nth(1).getAttribute('aria-label') === chosen, 'Folding: the open post changed');

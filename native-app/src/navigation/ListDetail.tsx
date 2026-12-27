@@ -13,7 +13,7 @@ const NONE: Item[] = [];
 /**
  * One tab: a list and what was opened from it. Closed phone: one at a time. Open phone: side by side, the seam on the middle.
  * Half folded like a laptop: the open item on top, the list below. Both halves stay mounted through every fold and turn, so
- * scroll, half-typed words and the open item are never lost.
+ * scroll, half-typed words and the item someone chose or touched are never lost.
  */
 export function ListDetail({ tab, list, standIn }: { tab: TabId; list: ReactNode; /** Shown beside the list until something is chosen, so the second half is never empty. */ standIn: Item | null }) {
   const w = useAppWindow();
@@ -22,7 +22,11 @@ export function ListDetail({ tab, list, standIn }: { tab: TabId; list: ReactNode
   const { show, deeper, back } = useApp.getState();
   const laptop = w.layout === 'laptop';
   const both = w.twoPane || laptop;
-  const items = stack.length ? stack : both && standIn ? [standIn] : NONE;
+  // The stand-in is held while it shows, so a list that reorders by itself doesn't swap what someone is reading. One touch makes it theirs.
+  const held = useRef<Item | null>(null);
+  held.current = stack.length || !both ? null : held.current ?? standIn;
+  const items = stack.length ? stack : held.current ? [held.current] : NONE;
+  const claim = () => { if (held.current) show(tab, held.current); return false; };
   const listShown = both || !stack.length;
 
   // iOS draws the menu (a strip at a side the app can't know), so there the pane asks where it really is.
@@ -65,7 +69,7 @@ export function ListDetail({ tab, list, standIn }: { tab: TabId; list: ReactNode
         <PaneProvider value={{ ...edge, shown: listShown, width: listAt, top: laptop ? 0 : top, right: w.twoPane ? 0 : right, back: null, open: (i) => show(tab, i), marked: both && items[0] ? itemKey(items[0]) : null }}>{list}</PaneProvider>
       </View>
       {seam || laptop ? <View style={{ width: laptop ? undefined : seam, height: laptop ? gap : undefined }} /> : null}
-      <Animated.View testID="detail-pane" style={{ flex: laptop ? undefined : 1, height: laptop ? (w.height - gap) / 2 : undefined, display: items.length ? 'flex' : 'none', opacity: fade, overflow: 'hidden', borderLeftWidth: w.twoPane && !seam ? 1 : 0, borderColor: c.line, backgroundColor: c.ink }}>
+      <Animated.View testID="detail-pane" onStartShouldSetResponderCapture={claim} style={{ flex: laptop ? undefined : 1, height: laptop ? (w.height - gap) / 2 : undefined, display: items.length ? 'flex' : 'none', opacity: fade, overflow: 'hidden', borderLeftWidth: w.twoPane && !seam ? 1 : 0, borderColor: c.line, backgroundColor: c.ink }}>
         {items.map((item, i) => (
           <View key={itemKey(item)} style={{ flex: 1, display: i === items.length - 1 ? 'flex' : 'none' }}>
             <PaneProvider value={{ ...edge, shown: i === items.length - 1, width: itemAt, top, bottom: laptop ? 0 : bottom, right, back: i > 0 || !both ? goBack : null, open: (x) => deeper(tab, x), marked: null }}>

@@ -96,6 +96,15 @@ describe('leaving', () => {
     const old = tokens.ben; await ben.signOut(); tokens.ben = old ?? null;
     over = 0; await expect(ben.conversations()).rejects.toThrow(); expect(over).toBeGreaterThan(0);
   });
+  it('a late answer about an earlier session does not end the one that came after it', async () => {
+    let token = 'first', ended = 0;
+    const api = createLiveApi({ dataUrl: 'https://data.local', mediaUrl: '', token: () => token, onSessionOver: () => { ended += 1; }, fetch: (async () => { token = 'second'; return new Response('{"error":"session_expired"}', { status: 401 }); }) as unknown as typeof fetch });
+    await expect(api.conversations()).rejects.toThrow(); expect(ended).toBe(0);
+  });
+  it('trouble at the service is never told as a fact about a member', async () => {
+    const answer = (status: number) => createLiveApi({ dataUrl: 'https://data.local', mediaUrl: '', token: () => 't', onSessionOver: () => {}, fetch: (async () => new Response('{}', { status })) as unknown as typeof fetch });
+    expect(await answer(404).member('x')).toBeNull(); await expect(answer(500).member('x')).rejects.toThrow(); await expect(answer(500).canMessage('x')).rejects.toThrow();
+  });
   it('no connection is said in plain words, not thrown at the reader', async () => {
     const off = createLiveApi({ dataUrl: 'https://data.local', mediaUrl: '', token: () => null, onSessionOver: () => {}, fetch: (async () => { throw new TypeError('x'); }) as unknown as typeof fetch });
     const r = await off.startCode('a@b.co'); expect(!r.ok && r.code).toBe('offline');

@@ -30,7 +30,7 @@ interface PostRow {
 }
 interface SpaceRow {
   id: string; slug: string; name: string; tagline: string; description: string; visibility: string; cover: PictureRow | null; topics?: string[];
-  space_members?: { count: number }[];
+  space_members?: { count: number }[]; kind?: string;
 }
 interface DirectoryRow { id: string; topics: string[]; hasNew: boolean; faces: CardRow[] }
 interface ConversationRow {
@@ -78,8 +78,8 @@ export function createLiveApi(o: LiveOptions): Api {
     const answer = await res.json().catch(() => null) as { error?: string; result?: string; errors?: unknown[] } | null;
     if (res.ok) return { ok: true, value: answer as T };
     const code = answer?.result ?? answer?.error ?? 'server_error';
-    if (res.status === 401 && token) o.onSessionOver();
-    return { ok: false, code, message: typeof answer?.errors?.[0] === 'string' ? answer.errors[0] : wordsFor(code) };
+    if (res.status === 401 && token && token === o.token()) o.onSessionOver(); // a late answer about an earlier session says nothing about this one
+    return { ok: false, code, status: res.status, message: typeof answer?.errors?.[0] === 'string' ? answer.errors[0] : wordsFor(code) };
   }
   async function read<T>(path: string, body?: unknown): Promise<T> {
     const r = await call<T>(path, body);
@@ -102,6 +102,12 @@ export function createLiveApi(o: LiveOptions): Api {
     };
   }
   const toComment = (c: CommentRow): Comment => ({ id: c.id, author: toMember(c.author), body: plainText(c.body), createdAt: c.created_at });
+  /** A post by someone this member can't see comes without an author; the website leaves it out too. */
+  const toPosts = (rows: PostRow[]) => rows.filter((r) => r.author).map(toPost);
+  function moreIn(m: MediaRow | null): string {
+    const extra = (m?.items?.length ?? 0) - 1;
+    return m?.kind === 'video' ? 'This post has a video. Watch it on the website.' : extra > 0 ? `${extra} more ${extra === 1 ? 'picture' : 'pictures'} on the website.` : '';
+  }
   function toPost(p: PostRow): Post {
     const counts = { heart: 0, applause: 0, insight: 0 };
     const mine: ReactionKind[] = [];
@@ -109,7 +115,7 @@ export function createLiveApi(o: LiveOptions): Api {
     const path = p.media?.items?.[0]?.path ?? p.media?.path ?? p.media?.posterPath;
     return {
       id: p.id, author: toMember(p.author), room: p.space ? { id: p.space.id, name: p.space.name } : null, title: p.title, body: plainText(p.body),
-      image: path ? { picture: null, path, alt: p.media?.items?.[0]?.alt ?? p.media?.still?.alt ?? '', ratio: 1.5 } : null,
+      image: path ? { picture: null, path, alt: p.media?.items?.[0]?.alt ?? p.media?.still?.alt ?? '', ratio: 1.5 } : null, more: moreIn(p.media),
       createdAt: p.created_at, pinned: p.pinned, counts, mine, comments: (p.comments ?? []).filter((c) => !c.hidden_at).map(toComment),
     };
   }
@@ -120,13 +126,13 @@ export function createLiveApi(o: LiveOptions): Api {
     switches: async () => Object.fromEntries((await read<{ id: string; enabled: boolean }[]>('/modules')).map((m) => [m.id, m.enabled])),
     startCode: async (email) => mapped(await call('/auth/email/start', { email: email.trim() }), () => true as const),
     verifyCode: async (email, code) => mapped(await call<{ token: string }>('/auth/email/verify', { email: email.trim(), code: code.replace(/\s+/g, '') }), (v) => v.token),
-    async signOut() { await call('/auth/sign-out', {}); me = null; },
+    async signOut() { me = null; await call('/auth/sign-out', {}); },
     async viewer(): Promise<Viewer | null> {
       const v = await read<{ profile: CardRow | null; spaces?: { space_id: string }[] }>('/viewer');
       me = v.profile?.id ?? null;
       return v.profile ? { member: toMember(v.profile), isSuperAdmin: v.profile.platform_role === 'super_admin', roomIds: (v.spaces ?? []).map((s) => s.space_id) } : null;
     },
-    feed: async (roomId) => (await read<{ rows: PostRow[] }>(`/feed${roomId ? `?space=${encodeURIComponent(roomId)}` : ''}`)).rows.map(toPost),
+    feed: async (roomId) => toPosts((await read<{ rows: PostRow[] }>(`/feed${roomId ? `?space=${encodeURIComponent(roomId)}` : ''}`)).rows),
     react: async (id, kind) => mapped(await call<PostRow>(`/posts/${id}/react`, { kind }), toPost),
     comment: async (id, body) => mapped(await call<CommentRow>(`/posts/${id}/comments`, { body }), toComment),
     publish: async (body, audience) => mapped(await call<PostRow>('/posts', { body, audience, media: null }), toPost),
@@ -136,21 +142,21 @@ export function createLiveApi(o: LiveOptions): Api {
       return spaces.map((s) => ({
         id: s.id, slug: s.slug, name: s.name, tagline: s.tagline, description: plainText(s.description), cover: picture(s.cover), memberCount: s.space_members?.[0]?.count ?? 0,
         joined: viewer?.roomIds.includes(s.id) ?? false, hasNew: more.get(s.id)?.hasNew ?? false, isPrivate: s.visibility === 'private' || s.visibility === 'application',
-        topics: s.topics ?? [], faces: (more.get(s.id)?.faces ?? []).map((c) => ({ id: c.id, name: c.display_name, photo: picture(c.avatar) })),
+        canLeave: s.kind !== 'lounge' && s.kind !== 'lab', topics: s.topics ?? [], faces: (more.get(s.id)?.faces ?? []).map((c) => ({ id: c.id, name: c.display_name, photo: picture(c.avatar) })),
       }));
     },
     setJoined: async (id, joined) => mapped(await call(`/spaces/${id}/${joined ? 'join' : 'leave'}`, {}), () => true as const),
     members: async (query) => (await read<CardRow[]>('/members/find', { query })).map(toMember),
-    async member(id) { const r = await call<CardRow>(`/profiles/${encodeURIComponent(id)}`); return r.ok ? toMember(r.value) : null; },
-    async canMessage(id) { const r = await call<boolean>(`/messages/can/${encodeURIComponent(id)}`); return r.ok && r.value === true; },
+    async member(id) { const r = await call<CardRow>(`/profiles/${encodeURIComponent(id)}`); if (r.ok) return toMember(r.value); if (r.status === 404) return null; throw new Error(r.message); },
+    canMessage: async (id) => (await read<boolean>(`/messages/can/${encodeURIComponent(id)}`)) === true,
     async conversations(): Promise<Conversation[]> {
-      return (await read<ConversationRow[]>('/conversations')).filter((c) => !c.archived && c.member).map((c) => ({
+      return (await read<ConversationRow[]>('/conversations?archived=1')).filter((c) => c.member).map((c) => ({
         id: c.conversation_id, member: toMember({ id: c.member!.id, handle: c.member!.handle, display_name: c.member!.displayName, avatar: c.member!.avatar }),
-        lastBody: c.last_body ?? `Say hello to ${firstName(c.member!.displayName)}`, lastFromMe: c.last_sender !== null && c.last_sender !== c.member!.id, lastAt: c.last_message_at, unread: c.unread > 0, canReply: c.can_reply,
+        lastBody: c.last_body === '' ? 'Sent a photo' : c.last_body ?? `Say hello to ${firstName(c.member!.displayName)}`, lastFromMe: c.last_sender !== null && c.last_sender !== c.member!.id, lastAt: c.last_message_at, unread: c.unread > 0, canReply: c.can_reply, archived: c.archived,
       }));
     },
     messages: async (id): Promise<Message[]> =>
-      (await read<{ id: string; sender_id: string; body: string; created_at: string }[]>(`/conversations/${id}/messages`)).map((m) => ({ id: m.id, fromMe: m.sender_id === me, body: m.body, createdAt: m.created_at })),
+      (await read<{ id: string; sender_id: string; body: string; image?: object; created_at: string }[]>(`/conversations/${id}/messages`)).map((m) => ({ id: m.id, fromMe: m.sender_id === me, body: m.body, hasPhoto: !!m.image, createdAt: m.created_at })),
     send: async (member, body) => call<string>('/messages/send', { member, body }),
     async markRead(id) { await call(`/conversations/${id}/read`, {}); },
     async privatePicture(path) {

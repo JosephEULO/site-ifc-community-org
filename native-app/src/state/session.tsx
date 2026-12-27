@@ -1,6 +1,8 @@
 /** Who is signed in, and the one door to the data (sample members or the community's own service). */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
+import { AppState, Platform } from 'react-native';
+import { focusManager, useQueryClient } from '@tanstack/react-query';
+import { Image } from 'expo-image';
 import type { Api } from '@/core/api/types';
 import { createLiveApi } from '@/core/api/live';
 import { createSampleApi } from '@/core/api/sample';
@@ -33,21 +35,24 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const leave = useCallback(async () => {
     token.current = null;
-    await forget('ifc.session');
     queries.clear();
     useApp.getState().clear();
     setState((s) => ({ ...s, status: 'out', viewer: null }));
+    // Pictures too, some of which only members of a Room may see.
+    await Promise.allSettled([forget('ifc.session'), Image.clearMemoryCache(), Image.clearDiskCache()]);
   }, [queries]);
   const api = useMemo(() => (DATA_URL
     ? createLiveApi({ dataUrl: DATA_URL, mediaUrl: MEDIA_URL, token: () => token.current, onSessionOver: () => void leave() })
     : createSampleApi({ signedIn: PREVIEW })), [leave]);
 
-  const load = useCallback(async () => {
+  /** `quiet`: the app came back to the front. Switches and who the member is are read again; without a connection it stays as it was. */
+  const load = useCallback(async (quiet = false) => {
+    const mine = token.current;
     try {
       const switches = await api.switches();
       const viewer = api.kind === 'sample' || token.current ? await api.viewer() : null;
-      setState({ status: viewer ? 'in' : 'out', viewer, switches });
-    } catch { setState((s) => (s.status === 'out' ? s : { ...s, status: 'unreachable' })); }
+      if (token.current === mine) setState({ status: viewer ? 'in' : 'out', viewer, switches });
+    } catch { if (!quiet && token.current === mine) setState((s) => (s.status === 'out' && !mine ? s : { ...s, status: 'unreachable' })); }
   }, [api]);
   useEffect(() => {
     void (async () => {
@@ -59,10 +64,17 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     return useApp.subscribe((now, before) => { if (now.theme !== before.theme) void keep('ifc.theme', now.theme); });
   }, [load]);
 
+  // A browser tells react-query when its tab is back in front; on a phone the app has to.
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    const watch = AppState.addEventListener('change', (now) => { focusManager.setFocused(now === 'active'); if (now === 'active' && api.kind === 'live') void load(true); });
+    return () => watch.remove();
+  }, [api, load]);
+
   const value: Session = {
     api, ...state,
-    finishSignIn: async (t) => { token.current = t; if (api.kind === 'live') await keep('ifc.session', t); await load(); },
-    signOut: async () => { await api.signOut(); await leave(); },
+    finishSignIn: async (t) => { token.current = t; if (api.kind === 'live') await keep('ifc.session', t).catch(() => {}); await load(); }, // if the phone won't keep it, they're signed in until the app closes
+    signOut: async () => { const told = api.signOut(); await leave(); await told; }, // the phone forgets first; the service hears when it can
     retry: () => { setState((s) => ({ ...s, status: 'starting' })); void load(); },
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

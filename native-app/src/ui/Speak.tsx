@@ -15,8 +15,13 @@ export function Speak({ draftKey, label, send }: { draftKey: string; label: stri
   const [wrong, setWrong] = useState('');
   const go = async () => {
     if (!words.trim() || busy) return;
-    setBusy(true); setWrong('');
-    try { await send(words.trim()); setDraft(draftKey, ''); } catch (e) { setWrong(e instanceof Error ? e.message : 'That didn’t send. Try again.'); }
+    // The box is free for the next words at once. If these don't go, they come back ahead of whatever was typed since.
+    setBusy(true); setWrong(''); setDraft(draftKey, '');
+    try { await send(words.trim()); } catch (e) {
+      const since = useApp.getState().drafts[draftKey] ?? '';
+      setDraft(draftKey, since ? `${words.trim()}\n${since}` : words);
+      setWrong(e instanceof Error ? e.message : 'That didn’t send. Try again.');
+    }
     setBusy(false);
   };
   return (

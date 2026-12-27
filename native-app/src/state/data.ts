@@ -1,6 +1,6 @@
 /** The questions screens ask, and what changes when a member does something. */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { Post, ReactionKind, Room } from '@/core/types';
+import type { Conversation, Post, ReactionKind, Room } from '@/core/types';
 import { useSession } from './session';
 
 export const useFeed = (roomId?: string) => { const { api } = useSession(); return useQuery({ queryKey: ['feed', roomId ?? ''], queryFn: () => api.feed(roomId) }); };
@@ -13,7 +13,11 @@ export function useMember(id: string) {
 }
 export function useCanMessage(id: string) { const { api, viewer } = useSession(); return useQuery({ queryKey: ['can-message', id], queryFn: () => api.canMessage(id), enabled: viewer?.member.id !== id }); }
 /** New words arrive when the app asks: every 20 seconds while a conversation is open. The live socket is a later step (README). */
-export const useConversations = () => { const { api } = useSession(); return useQuery({ queryKey: ['conversations'], queryFn: api.conversations, refetchInterval: api.kind === 'live' ? 60e3 : false }); };
+export function useConversations(archivedToo = false) {
+  const { api } = useSession();
+  return useQuery({ queryKey: ['conversations'], queryFn: api.conversations, refetchInterval: api.kind === 'live' ? 60e3 : false, select: archivedToo ? undefined : current });
+}
+const current = (all: Conversation[]) => all.filter((c) => !c.archived);
 export const useMessages = (conversationId: string | undefined) => {
   const { api } = useSession();
   return useQuery({ queryKey: ['messages', conversationId], queryFn: () => api.messages(conversationId!), enabled: !!conversationId, refetchInterval: api.kind === 'live' ? 20e3 : false });

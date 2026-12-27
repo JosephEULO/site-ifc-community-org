@@ -34,7 +34,7 @@ export function PostPicture({ post, ratio }: { post: Post; ratio?: number }) {
   const hidden = usePrivatePicture(post.image?.path);
   if (!post.image) return null;
   const picture = post.image.picture ?? hidden.data ?? null;
-  return <Image source={picture} accessibilityLabel={post.image.alt} contentFit="cover" transition={150} style={{ width: '100%', aspectRatio: ratio ?? post.image.ratio, backgroundColor: c.surface2 }} />;
+  return <Image source={picture} accessibilityLabel={post.image.alt} cachePolicy={post.image.path ? 'memory' : 'disk'} contentFit="cover" transition={150} style={{ width: '100%', aspectRatio: ratio ?? post.image.ratio, backgroundColor: c.surface2 }} />;
 }
 
 export function PostActions({ post, onComments }: { post: Post; onComments?: () => void }) {
@@ -46,7 +46,7 @@ export function PostActions({ post, onComments }: { post: Post; onComments?: () 
         const mine = post.mine.includes(kind); const n = post.counts[kind];
         const color = kind === 'heart' ? c.love : mine ? c.gold : c.muted;
         return (
-          <Pressable key={kind} role="button" aria-pressed={mine} aria-label={`${WORD[kind]}, ${n}`} onPress={() => react.mutate({ post, kind })} style={({ pressed }) => ({ minWidth: TOUCH, minHeight: TOUCH, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
+          <Pressable key={kind} role="button" aria-pressed={mine} aria-selected={mine} aria-label={`${WORD[kind]}, ${n}`} onPress={() => react.mutate({ post, kind })} style={({ pressed }) => ({ minWidth: TOUCH, minHeight: TOUCH, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
             <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8, backgroundColor: mine ? c.surface2 : 'transparent' }}>
               <Icon name={kind} size={20} color={color} solid={kind === 'heart' || mine} />
               {n ? <Text look={mine ? 'smallStrong' : 'small'} tone={mine ? 'text' : 'muted'}>{String(n)}</Text> : null}
@@ -76,9 +76,11 @@ export function PostRow({ post, inRoom = false, marked = false, roomId }: { post
       {marked ? <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 3, backgroundColor: c.gold }} /> : null}
       <View style={{ width: '100%', maxWidth: READING + p.margin * 2 + p.right, alignSelf: 'center', paddingTop: 14, paddingBottom: 4 }}>
         <View style={pad}><PostHead post={post} /></View>
-        <Press onPress={open} aria-label="Read the whole post" style={{ paddingTop: 10, gap: 12 }}>
+        <Press onPress={open} testID="post-words" accessibilityHint="Opens the whole post" style={{ paddingTop: 10, gap: 12 }}>
+          {post.title ? <Text look="heading" style={pad}>{post.title}</Text> : null}
           <Text numberOfLines={beside ? 3 : 6} style={pad}>{post.body}</Text>
           <PostPicture post={post} ratio={beside ? 2.6 : undefined} />
+          {post.more ? <Text look="small" tone="muted" style={pad}>{post.more}</Text> : null}
         </Press>
         <View style={pad}>
           {post.room && !inRoom ? <Text look="small" tone="muted" style={{ paddingTop: 10 }}>In <Text look="smallStrong" tone="gold">{post.room.name}</Text></Text> : null}

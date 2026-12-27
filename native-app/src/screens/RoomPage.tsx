@@ -21,7 +21,7 @@ export function RoomPage({ id }: { id: string }) {
   const room = rooms.data?.find((r) => r.id === id);
   if (!room) return <View style={{ flex: 1 }}><ItemBar title="Room" />{stateOf(rooms) ?? <Notice title="This Room isn’t here anymore" />}</View>;
   return (
-    <PlaceList items={feed.data ?? []} keyOf={(x) => x.id} header={<Banner room={room} />}
+    <PlaceList refresh={feed.refetch} items={feed.data ?? []} keyOf={(x) => x.id} header={<Banner room={room} />}
       empty={stateOf(feed) ?? <Notice icon="comment" title="Nobody has spoken yet" words="Every Room starts with one person saying what they’re working on." />}
       render={(post) => <PostRow post={post} inRoom roomId={id} />} />
   );

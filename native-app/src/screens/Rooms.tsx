@@ -25,7 +25,7 @@ function RoomList() {
   const view = useApp((s) => s.roomsView); const setView = useApp((s) => s.setRoomsView);
   const shown = useMemo(() => inOrder(rooms.data ?? []).filter((r) => view === 'all' || r.joined), [rooms.data, view]);
   return (
-    <PlaceList items={shown} keyOf={(r) => r.id} columns={p.width >= 600 ? 2 : 1} gap={12} padded
+    <PlaceList refresh={rooms.refetch} items={shown} keyOf={(r) => r.id} columns={p.width >= 600 ? 2 : 1} gap={12} padded
       header={<PageTop title="Find your *Room*" words="Small places for one craft at a time."><Choice label="Which Rooms" value={view} onChange={setView} options={[{ value: 'all', label: 'All Rooms' }, { value: 'mine', label: 'Yours' }]} /></PageTop>}
       empty={stateOf(rooms) ?? <Notice icon="spaces" title="No Rooms yet" words="Join one and it will wait for you here." action={{ label: 'See all Rooms', onPress: () => setView('all') }} />}
       render={(room) => <RoomCard room={room} marked={p.marked === itemKey({ kind: 'room', id: room.id })} />} />

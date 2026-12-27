@@ -99,3 +99,5 @@ Populate from code inspection; proposed entries must be labeled Proposed. Status
 - [2026-12-23T05:20:49+00:00 | Claude Code (cloud) | claude-code | model not recorded | HOME-001 | Proposed] near_me "Near Me": new, everyday group, no parent, starts off, in both Super Admin areas, seeded off by 0084_near_me.sql.
 
 - [2026-12-26T03:17:34+00:00 | Claude Code (cloud) | claude-code | model not recorded | SIGNIN-002 | Proposed] turnstile (existing): on Cloudflare the app now follows the data service's answer. No new module or switch.
+
+- [2026-12-27T10:23:16+00:00 | Claude Code (cloud) | claude-code | model not recorded | NATIVE-001 | Proposed] native_app "Phone app": new, starts off, a missing row reads off (only Super Admins get past sign-in). Known to the app only; the service catalog and migration are not changed and need their own approval.

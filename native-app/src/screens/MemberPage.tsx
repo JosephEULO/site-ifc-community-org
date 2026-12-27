@@ -37,7 +37,7 @@ export function MemberPage({ id }: { id: string }) {
               </View>
             </View>
             {mine || !isOn(switches, 'messages') || can === undefined ? null : !can
-              ? <Text look="small" tone="muted">You can write to {firstName(m.name)} once you share a Room.</Text>
+              ? <Text look="small" tone="muted">{firstName(m.name)} can’t get messages from you yet. Sharing a Room usually opens that.</Text>
               : <View style={{ alignItems: 'flex-start' }}><Button label={`Message ${firstName(m.name)}`} icon="messages" onPress={say} /></View>}
             {m.openToCollaborate ? <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center', padding: 14, borderRadius: 10, backgroundColor: c.surface, borderWidth: 1, borderColor: c.line }}><Icon name="spark" color={c.gold} /><Text look="smallStrong" style={{ flex: 1 }}>Open to working together</Text></View> : null}
             {m.bio ? <Text selectable>{m.bio}</Text> : null}

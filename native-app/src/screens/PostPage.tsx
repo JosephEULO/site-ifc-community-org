@@ -28,8 +28,10 @@ export function PostPage({ id, roomId }: { id: string; roomId?: string }) {
       <ScrollView ref={page} style={{ flex: 1 }} contentContainerStyle={{ paddingVertical: 18 }} keyboardShouldPersistTaps="handled">
         <View style={{ width: '100%', maxWidth: READING + p.margin * 2 + p.right, alignSelf: 'center', gap: 14 }}>
           <View style={pad}><PostHead post={post} /></View>
+          {post.title ? <Text look="heading" style={pad}>{post.title}</Text> : null}
           <Text selectable style={pad}>{post.body}</Text>
           <PostPicture post={post} />
+          {post.more ? <Text look="small" tone="muted" style={pad}>{post.more}</Text> : null}
           <View style={pad}><PostActions post={post} /></View>
           <View style={[pad, { gap: 18, borderTopWidth: 1, borderColor: c.line, paddingTop: 18 }]}>
             <Text look="strong">{post.comments.length ? plural(post.comments.length, 'comment') : 'Be the first to answer'}</Text>

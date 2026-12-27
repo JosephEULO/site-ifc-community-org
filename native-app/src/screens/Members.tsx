@@ -20,7 +20,7 @@ function MemberGrid() {
   const search = useApp((s) => s.search); const setSearch = useApp((s) => s.setSearch);
   const q = useMembers(useDeferredValue(search.trim()));
   return (
-    <PlaceList items={q.data ?? []} keyOf={(m) => m.id} columns={columnsFor(p.width)} gap={12} padded
+    <PlaceList refresh={q.refetch} items={q.data ?? []} keyOf={(m) => m.id} columns={columnsFor(p.width)} gap={12} padded
       header={<PageTop title="Find your *people*"><Field label="Search members" placeholder="A name, a role, a city" icon="search" value={search} onChangeText={setSearch} autoCorrect={false} returnKeyType="search" /></PageTop>}
       empty={stateOf(q) ?? <Notice icon="search" title="Nobody by those words" words="Try a role, like editor, or a city." />}
       render={(m) => <MemberCard member={m} marked={p.marked === itemKey({ kind: 'member', id: m.id })} />} />

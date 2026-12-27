@@ -39,12 +39,12 @@ export function createSampleApi({ signedIn = false }: { signedIn?: boolean } = {
   };
   const rooms: Room[] = SAMPLE_ROOMS.map((r) => ({
     id: r.slug, slug: r.slug, name: r.name, tagline: r.tagline, description: about[r.slug] ?? '', cover: SAMPLE_PICTURES[`room-${r.slug}` as SamplePicture], memberCount: sizes[r.slug] ?? 1, joined: joined.includes(r.slug),
-    hasNew: ['cinematography', 'writers-room'].includes(r.slug), isPrivate: false, topics: r.topics, faces: (faces[r.slug] ?? []).map(who).map((m) => ({ id: m.id, name: m.name, photo: m.photo })),
+    hasNew: ['cinematography', 'writers-room'].includes(r.slug), isPrivate: false, canLeave: true, topics: r.topics, faces: (faces[r.slug] ?? []).map(who).map((m) => ({ id: m.id, name: m.name, photo: m.photo })),
   }));
 
   const comment = (slug: string, ago: number, body: string): Comment => ({ id: id('comment'), author: who(slug), body, createdAt: minutes(ago) });
   const post = (slug: string, room: string | null, ago: number, body: string, counts: [number, number, number], comments: Comment[] = [], image?: [SamplePicture, string], mine: ReactionKind[] = []): Post => ({
-    id: id('post'), author: who(slug), room: room ? { id: room, name: rooms.find((r) => r.id === room)!.name } : null, title: null, body, image: image ? { picture: SAMPLE_PICTURES[image[0]], alt: image[1], ratio: 16 / 9 } : null,
+    id: id('post'), author: who(slug), room: room ? { id: room, name: rooms.find((r) => r.id === room)!.name } : null, title: null, body, image: image ? { picture: SAMPLE_PICTURES[image[0]], alt: image[1], ratio: 16 / 9 } : null, more: '',
     createdAt: minutes(ago), pinned: false, counts: { heart: counts[0], applause: counts[1], insight: counts[2] }, mine, comments,
   });
   let posts: Post[] = [
@@ -66,7 +66,7 @@ export function createSampleApi({ signedIn = false }: { signedIn?: boolean } = {
     post('darius-cole', null, 3 * DAY, 'Looking for a first-time director with a one-page idea and no plan. I have a folding table, a calendar, and coffee. We’ll turn it into next steps in an hour.', [16, 9, 4], [], ['still-crew', 'A small crew gathered around a camera monitor']),
   ];
 
-  const say = (from: 'me' | 'them', ago: number, body: string): Message => ({ id: id('message'), fromMe: from === 'me', body, createdAt: minutes(ago) });
+  const say = (from: 'me' | 'them', ago: number, body: string): Message => ({ id: id('message'), fromMe: from === 'me', body, hasPhoto: false, createdAt: minutes(ago) });
   const threads = new Map<string, { messages: Message[]; unread: boolean }>([
     ['elena-rivera', { unread: true, messages: [
       say('them', 3 * HOUR, 'Are you free the weekend of the 16th? I have four pages, one porch, and I want it to feel like the last warm night of the year.'),
@@ -119,13 +119,13 @@ export function createSampleApi({ signedIn = false }: { signedIn?: boolean } = {
     async conversations(): Promise<Conversation[]> {
       return [...threads].filter(([, t]) => t.messages.length).map(([slug, t]) => {
         const last = t.messages[t.messages.length - 1]!;
-        return { id: slug, member: who(slug), lastBody: last.body, lastFromMe: last.fromMe, lastAt: last.createdAt, unread: t.unread, canReply: true };
+        return { id: slug, member: who(slug), lastBody: last.body, lastFromMe: last.fromMe, lastAt: last.createdAt, unread: t.unread, canReply: true, archived: false };
       }).sort((a, b) => b.lastAt.localeCompare(a.lastAt));
     },
     messages: async (conversationId) => threads.get(conversationId)?.messages.slice() ?? [],
     async send(memberId, body) {
       const t = threads.get(memberId) ?? { messages: [], unread: false };
-      threads.set(memberId, { ...t, messages: [...t.messages, { id: id('message'), fromMe: true, body: body.trim(), createdAt: minutes(0) }] });
+      threads.set(memberId, { ...t, messages: [...t.messages, { id: id('message'), fromMe: true, body: body.trim(), hasPhoto: false, createdAt: minutes(0) }] });
       return ok(memberId);
     },
     async markRead(conversationId) { const t = threads.get(conversationId); if (t) t.unread = false; },

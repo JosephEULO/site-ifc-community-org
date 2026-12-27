@@ -19,7 +19,7 @@ export function SignIn() {
   const { api, finishSignIn } = useSession();
   const [email, setEmail] = useState(''); const [code, setCode] = useState('');
   const [sent, setSent] = useState(false); const [busy, setBusy] = useState(false); const [wrong, setWrong] = useState('');
-  const run = async (step: () => Promise<{ ok: boolean; message?: string }>) => { setBusy(true); setWrong(''); const r = await step(); setBusy(false); if (!r.ok) setWrong(r.message ?? ''); };
+  const run = async (step: () => Promise<{ ok: boolean; message?: string }>) => { setBusy(true); setWrong(''); try { const r = await step(); if (!r.ok) setWrong(r.message ?? ''); } finally { setBusy(false); } };
   const start = () => run(async () => { const r = await api.startCode(email); if (r.ok) setSent(true); return r; });
   const finish = () => run(async () => { const r = await api.verifyCode(email, code); if (r.ok) await finishSignIn(r.value); return r; });
   const beside = w.twoPane || w.layout === 'short' || (w.layout === 'wide' && w.width > w.height);
