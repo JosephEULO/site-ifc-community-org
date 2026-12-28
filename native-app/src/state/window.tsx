@@ -2,7 +2,8 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, Keyboard, Platform, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { type Fold, type Insets, type Layout, type NavPlace, type Size, NO_INSETS, isTwoPane, navPlace, pickLayout, steadySize } from '@/core/layout';
+import { type Fold, foldIn, type Insets, type Layout, type NavPlace, type Rect, type Size, NO_INSETS, isTwoPane, navPlace, pickLayout, steadySize } from '@/core/layout';
+import { BendProvider, useBends } from './bend';
 
 export interface AppWindow {
   width: number; height: number; insets: Insets; fold: Fold; layout: Layout; nav: NavPlace; twoPane: boolean;
@@ -15,7 +16,7 @@ export interface AppWindow {
   reducedMotion: boolean;
 }
 /** The preview page puts the app in a pretend window of any size. Nothing else uses this. */
-export interface PretendWindow extends Size { insets?: Insets; fold?: Fold; textScale?: number; reducedMotion?: boolean; keyboardOpen?: boolean }
+export interface PretendWindow extends Size { insets?: Insets; bend?: Rect | null; textScale?: number; reducedMotion?: boolean; keyboardOpen?: boolean }
 const Pretend = createContext<PretendWindow | null>(null);
 export const PretendWindowProvider = Pretend.Provider;
 
@@ -51,7 +52,9 @@ function useReducedMotion(): boolean {
 }
 const webTextScale = () => (Platform.OS === 'web' ? (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16 : 1);
 
-export function AppWindowProvider({ children }: { children: ReactNode }) {
+export function AppWindowProvider({ children }: { children: ReactNode }) { return <BendProvider><Measure>{children}</Measure></BendProvider>; }
+
+function Measure({ children }: { children: ReactNode }) {
   const pretend = useContext(Pretend);
   const real = useWindowDimensions();
   const safe = useSafeAreaInsets();
@@ -62,11 +65,11 @@ export function AppWindowProvider({ children }: { children: ReactNode }) {
   const settled = useRef(now);
   settled.current = steadySize(settled.current, now, pretend ? pretend.keyboardOpen ?? false : keyboard);
   const { width, height } = settled.current;
-  /*
-   * Where a half-folded phone bends: only the preview can say today. On a phone it needs react-native-reserved-regions
-   * (not installed; see README), so the app treats every phone as flat until then.
-   */
-  const fold = pretend?.fold ?? null;
+  const bends = useBends();
+  const lastFold = useRef<Fold>(null);
+  // While the keyboard holds the size still, it holds the bend too: a shorter window can end above it.
+  if (settled.current === now) lastFold.current = foldIn(now, pretend ? (pretend.bend ? [pretend.bend] : []) : bends);
+  const fold = lastFold.current;
   const layout = pickLayout({ width: width - insets.left - insets.right, height: height - insets.top - insets.bottom, fold });
   const textScale = pretend?.textScale ?? webTextScale();
   const value: AppWindow = {

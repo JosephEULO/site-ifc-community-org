@@ -1,23 +1,26 @@
 // Opens the app (sample members, web build) at every size in the design guide and checks each page: right layout, nothing
-// past the edge, nothing on the fold, targets big enough to touch; then folds it while someone types. Browser only: this is
-// not a phone. Run: npm run check:sizes   Needs Chromium: CHROMIUM=/path/to/chrome, or Playwright's own.
-import { execFileSync } from 'node:child_process';
+// past the edge, nothing on the fold, targets big enough to touch; then folds it while someone types. Half folded is checked
+// in the preview build, which has a pretend bend. Browser only: this is not a phone. Run: npm run check:sizes   Needs Chromium: CHROMIUM=/path/to/chrome, or Playwright's own.
+import { execFile } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import http from 'node:http';
 import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
 import { chromium } from 'playwright-core';
 
 const here = fileURLToPath(new URL('../', import.meta.url));
 const dist = join(here, 'dist-check');
 const shots = process.env.SHOTS || ''; // a folder: also keeps a picture of each page at each size
-if (!process.env.KEEP_BUILD) execFileSync('npx', ['expo', 'export', '--platform', 'web', '--output-dir', 'dist-check'], { cwd: here, stdio: 'ignore', env: { ...process.env, EXPO_PUBLIC_PREVIEW: '', EXPO_PUBLIC_DATA_URL: '', EXPO_PUBLIC_MEDIA_URL: '', EXPO_NO_DOTENV: '1', EXPO_NO_TELEMETRY: '1', CI: '1' } });
+const run = promisify(execFile);
+if (!process.env.KEEP_BUILD) await Promise.all([run('node', ['scripts/build-preview.mjs'], { cwd: here, maxBuffer: 1e8 }), run('npx', ['expo', 'export', '--platform', 'web', '--output-dir', 'dist-check'], { cwd: here, maxBuffer: 1e8, env: { ...process.env, EXPO_PUBLIC_PREVIEW: '', EXPO_PUBLIC_DATA_URL: '', EXPO_PUBLIC_MEDIA_URL: '', EXPO_NO_DOTENV: '1', EXPO_NO_TELEMETRY: '1', CI: '1' } })]);
 const SIZES = [...readFileSync(join(here, 'test/sizes.ts'), 'utf8').matchAll(/\['([^']+)', (\d+), (\d+), '([^']+)'\]/g)].map((m) => ({ name: m[1], width: +m[2], height: +m[3], layout: m[4] }));
 
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.webp': 'image/webp', '.png': 'image/png', '.ttf': 'font/ttf' };
 const server = http.createServer((q, r) => {
-  const f = join(dist, decodeURIComponent(q.url.split('?')[0]));
-  const file = extname(f) && existsSync(f) ? f : join(dist, 'index.html');
+  const path = decodeURIComponent(q.url.split('?')[0]), preview = path.startsWith('/preview/');
+  const root = preview ? join(here, 'dist-preview') : dist, f = join(root, preview ? path.slice(8) : path);
+  const file = extname(f) && existsSync(f) ? f : join(root, 'index.html');
   r.writeHead(200, { 'Content-Type': types[extname(file)] ?? 'application/octet-stream' }); r.end(readFileSync(file));
 }).listen(0);
 const url = `http://127.0.0.1:${server.address().port}/`;
@@ -43,30 +46,39 @@ async function signIn(page) {
 const settle = (page) => page.waitForTimeout(320);
 
 /** Everything a person would see now: what crosses the edge, what lies on the fold, what is too small to touch. */
-const look = (page, seam) => page.evaluate((fold) => {
-  const W = innerWidth, H = innerHeight, out = { side: document.documentElement.scrollWidth > W, past: [], onFold: [], small: [] };
+const look = (page, seam, bend = null) => page.evaluate(([fold, bend]) => {
+  const root = bend ? document.querySelector('[data-testid=window]') : document.body, frame = bend ? root.getBoundingClientRect() : { left: 0, top: 0, right: innerWidth, bottom: innerHeight };
+  const L = frame.left, W = frame.right, H = frame.bottom, out = { side: document.documentElement.scrollWidth > W, past: [], onFold: [], small: [] };
   const words = (e) => (e.getAttribute('aria-label') || e.textContent || '').slice(0, 40);
+  /** What is left of it after every scrolling or clipping box around it. */
+  const seen = (e, r) => { let { left, top, right, bottom } = r; for (let p = e.parentElement; p; p = p.parentElement) if (getComputedStyle(p).overflow !== 'visible') { const b = p.getBoundingClientRect(); left = Math.max(left, b.left); top = Math.max(top, b.top); right = Math.min(right, b.right); bottom = Math.min(bottom, b.bottom); } return { left, top, right, bottom }; };
   const showing = (e, r) => r.width > 1 && r.height > 1 && r.bottom > 0 && r.top < H && e.checkVisibility({ visibilityProperty: true });
-  for (const e of document.querySelectorAll('[role=button],[role=tab],[role=radio],[role=link],input,textarea')) {
+  /** On the seam of an open phone, or inside the strip a half-folded one bends along. */
+  const crosses = (e, r) => {
+    if (!bend) return fold && r.left < fold - 1 && r.right > fold + 1;
+    const s = seen(e, r);
+    return s.right - s.left > 1 && s.bottom - s.top > 1 && s.left < L + bend.x + bend.width - 1 && s.right > L + bend.x + 1 && s.top < frame.top + bend.y + bend.height - 1 && s.bottom > frame.top + bend.y + 1;
+  };
+  for (const e of root.querySelectorAll('[role=button],[role=tab],[role=radio],[role=link],input,textarea')) {
     const r = e.getBoundingClientRect();
     if (!showing(e, r)) continue;
-    if (r.right > W + 1 || r.left < -1) out.past.push(words(e));
+    if (r.right > W + 1 || r.left < L - 1) out.past.push(words(e));
     const box = e.matches('input,textarea') ? e.parentElement.getBoundingClientRect() : r;
     if (box.width < 40 || box.height < 47.5) out.small.push(`${words(e)} ${Math.round(box.width)}x${Math.round(box.height)}`);
-    if (fold && r.left < fold - 1 && r.right > fold + 1) out.onFold.push(words(e));
+    if (crosses(e, r)) out.onFold.push(words(e));
   }
-  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   for (let n = walk.nextNode(); n; n = walk.nextNode()) {
     if (!n.data.trim()) continue;
     const range = document.createRange(); range.selectNodeContents(n);
     for (const r of range.getClientRects()) {
       if (!showing(n.parentElement, r)) continue;
-      if (getComputedStyle(n.parentElement).textOverflow !== 'ellipsis' && (r.right > W + 1 || r.left < -1)) out.past.push(n.data.slice(0, 40));
-      if (fold && r.left < fold - 1 && r.right > fold + 1 && getComputedStyle(n.parentElement).textOverflow !== 'ellipsis') out.onFold.push(n.data.slice(0, 40));
+      if (getComputedStyle(n.parentElement).textOverflow !== 'ellipsis' && (r.right > W + 1 || r.left < L - 1)) out.past.push(n.data.slice(0, 40));
+      if (crosses(n.parentElement, r) && (bend || getComputedStyle(n.parentElement).textOverflow !== 'ellipsis')) out.onFold.push(n.data.slice(0, 40));
     }
   }
   return out;
-}, seam);
+}, [seam, bend]);
 
 const TABS = ['Home', 'Rooms', 'Messages', 'Members', 'You'];
 const FIRST = { Home: /^We locked the last location/, Rooms: 'Open Cinematography', Messages: 'Elena Rivera', Members: 'Elena Rivera', You: 'See your profile' };
@@ -159,9 +171,41 @@ async function lessMotion() {
   say(await page.getByTestId('detail-pane').filter({ visible: true }).evaluate((e) => getComputedStyle(e).opacity) === '1', 'Less motion: the second half still fades in');
   await page.close();
 }
-await several([...SIZES.map((size) => () => checkSize(size)), folding, keyboard, lessMotion, ...LARGE.map((size) => () => largeText(size))].map((job) => async () => { try { await job(); } catch (e) { wrong.push(`Stopped: ${e.message.slice(0, 300)}`); } }));
+// Half folded, both ways, on both phones: nothing to read or touch lies on the bend, and folding keeps what was being typed.
+const HALF = [
+  { name: 'Duo like a book', phone: 'Duo', layout: 'book', width: 951, height: 585, bend: { x: 463.5, y: 0, width: 24, height: 585 } }, { name: 'Duo like a laptop', phone: 'Duo', turned: true, layout: 'laptop', width: 669, height: 867, bend: { x: 0, y: 409.5, width: 669, height: 48 } },
+  { name: 'Fold like a book', phone: 'Fold', layout: 'book', width: 816, height: 616, bend: { x: 396, y: 0, width: 24, height: 616 } }, { name: 'Fold like a laptop', phone: 'Fold', turned: true, layout: 'laptop', width: 616, height: 816, bend: { x: 0, y: 384, width: 616, height: 48 } },
+];
+async function halfFolded(size) {
+  const page = await browser.newPage({ viewport: { width: 1020, height: 1080 } });
+  page.on('pageerror', (e) => wrong.push(`${size.name}: the page broke: ${e.message}`));
+  await page.goto(`${url}preview/index.html`);
+  const hold = async (how) => { await page.getByRole('radio', { name: how, exact: true }).click(); await settle(page); };
+  await page.getByRole('radio', { name: size.phone, exact: true }).click(); if (size.turned) await page.getByRole('switch', { name: 'Turned' }).click();
+  const app = page.getByTestId('window');
+  const check = async (where) => {
+    await settle(page);
+    const l = await look(page, 0, size.bend), at = `${size.name}, ${where}`;
+    say(!l.past.length, `${at}: past the edge: ${l.past.slice(0, 3).join(' | ')}`); say(!l.onFold.length, `${at}: on the bend: ${l.onFold.slice(0, 3).join(' | ')}`); say(!l.small.length, `${at}: too small to touch: ${l.small.slice(0, 3).join(' | ')}`);
+    if (shots) await app.screenshot({ path: join(shots, `half-${size.name.replace(/ /g, '-')}--${where.replace(/ /g, '-')}.png`) });
+  };
+  await hold('Half folded');
+  { const b = await app.boundingBox(); say(b.width === size.width && b.height === size.height, `${size.name}: the pretend window is ${b.width}x${b.height}`); }
+  say(await page.getByTestId(`layout-${size.layout}`).count() === 1, `${size.name}: the layout isn’t ${size.layout}`);
+  for (const tab of TABS) {
+    await app.getByRole('tab', { name: tab }).click(); await check(tab.toLowerCase());
+    say(await page.getByTestId('detail-pane').filter({ visible: true }).count() === 1 && await page.getByTestId('list-pane').filter({ visible: true }).count() === 1, `${size.name}, ${tab}: a half is empty`);
+    await app.getByRole('button', { name: FIRST[tab] }).filter({ visible: true }).first().click(); await check(`${tab.toLowerCase()} open`);
+  }
+  await app.getByRole('tab', { name: 'Messages' }).click(); await app.getByRole('button', { name: 'Marcus Reed' }).filter({ visible: true }).first().click();
+  const box = app.getByLabel('Write to Marcus').filter({ visible: true }); await box.fill('Half a thought'); await box.evaluate((e) => { e.dataset.mark = 'same'; });
+  for (const how of ['Open', 'Half folded', 'Closed', 'Half folded']) { await hold(how); say(await box.count() === 1 && await box.inputValue() === 'Half a thought' && await box.evaluate((e) => e.dataset.mark === 'same'), `${size.name} to ${how}: the half-typed message is gone or its box was rebuilt`); }
+  await app.getByRole('tab', { name: 'You' }).click(); await app.getByRole('button', { name: 'Sign out' }).filter({ visible: true }).first().click(); await app.getByLabel('Email').waitFor(); await check('sign in');
+  await page.close();
+}
+await several([...SIZES.map((size) => () => checkSize(size)), ...HALF.map((size) => () => halfFolded(size)), folding, keyboard, lessMotion, ...LARGE.map((size) => () => largeText(size))].map((job) => async () => { try { await job(); } catch (e) { wrong.push(`Stopped: ${e.message.slice(0, 300)}`); } }));
 await browser.close(); server.close();
-const report = `${SIZES.length} sizes, ${checks} checks, ${wrong.length} wrong`;
+const report = `${SIZES.length} sizes and ${HALF.length} half folded, ${checks} checks, ${wrong.length} wrong`;
 if (shots) writeFileSync(join(shots, 'result.txt'), [report, ...wrong].join('\n'));
 console.log([report, ...wrong].join('\n'));
 process.exit(wrong.length ? 1 : 0);

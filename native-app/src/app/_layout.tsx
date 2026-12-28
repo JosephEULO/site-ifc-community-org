@@ -36,7 +36,9 @@ export default function RootLayout() {
 
 function Gate() {
   const { c, isDark } = useTheme();
-  const { layout } = useAppWindow();
+  const { layout, fold, width, height } = useAppWindow();
+  // A page with one thing on it takes one half of a half-folded phone: left of the bend, or above it.
+  const oneHalf = !fold ? null : layout === 'book' ? { paddingRight: width - fold.x } : { paddingBottom: height - fold.y };
   const { status, viewer, switches, retry } = useSession();
   useEffect(() => { void SystemUI.setBackgroundColorAsync(c.ink); }, [c.ink]);
   useEffect(() => { if (status !== 'starting') void SplashScreen.hideAsync(); }, [status]);
@@ -44,9 +46,9 @@ function Gate() {
     <View testID={`layout-${layout}`} style={{ flex: 1, backgroundColor: c.ink }}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
       {status === 'starting' ? null
-        : status === 'unreachable' ? <View style={{ flex: 1, justifyContent: 'center' }}><Notice icon="warning" title="The collective couldn’t be reached" words="Check your connection and try again." action={{ label: 'Try again', onPress: retry }} /></View>
+        : status === 'unreachable' ? <View style={[{ flex: 1, justifyContent: 'center' }, oneHalf]}><Notice icon="warning" title="The collective couldn’t be reached" words="Check your connection and try again." action={{ label: 'Try again', onPress: retry }} /></View>
           : status === 'out' || !viewer ? <SignIn />
-            : appOpenFor(switches, viewer) ? <AdaptiveTabs /> : <NotOpen />}
+            : appOpenFor(switches, viewer) ? <AdaptiveTabs /> : <View style={[{ flex: 1 }, oneHalf]}><NotOpen /></View>}
     </View>
   );
 }

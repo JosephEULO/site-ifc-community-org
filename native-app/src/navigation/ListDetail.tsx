@@ -38,8 +38,8 @@ export function ListDetail({ tab, list, standIn }: { tab: TabId; list: ReactNode
   const right = system ? 0 : w.insets.right;
   const start = left ?? w.insets.left + rail;
   const whole = w.width - start - w.insets.right;
-  const listAt = !w.twoPane ? whole : left !== null && w.width < 1100 ? Math.round(w.width / 2 - left) : listWidth(w, w.insets, w.nav, w.fold);
-  const gap = laptop ? Math.max(48, w.fold?.height ?? 0) : 0; // clear on both sides of the bend, which is the middle of the window
+  const listAt = !w.twoPane ? whole : left !== null && (w.fold || w.width < 1100) ? Math.round((w.fold?.x ?? w.width / 2) - left) : listWidth(w, w.insets, w.nav, w.fold);
+  const gap = laptop ? w.fold!.height : 0; // clear on both sides of the bend
   const seam = w.twoPane && w.fold ? w.fold.width : 0;
   const itemAt = w.twoPane ? whole - listAt - seam : whole;
 
@@ -69,7 +69,7 @@ export function ListDetail({ tab, list, standIn }: { tab: TabId; list: ReactNode
         <PaneProvider value={{ ...edge, shown: listShown, width: listAt, top: laptop ? 0 : top, right: w.twoPane ? 0 : right, back: null, open: (i) => show(tab, i), marked: both && items[0] ? itemKey(items[0]) : null }}>{list}</PaneProvider>
       </View>
       {seam || laptop ? <View style={{ width: laptop ? undefined : seam, height: laptop ? gap : undefined }} /> : null}
-      <Animated.View testID="detail-pane" onStartShouldSetResponderCapture={claim} style={{ flex: laptop ? undefined : 1, height: laptop ? (w.height - gap) / 2 : undefined, display: items.length ? 'flex' : 'none', opacity: fade, overflow: 'hidden', borderLeftWidth: w.twoPane && !seam ? 1 : 0, borderColor: c.line, backgroundColor: c.ink }}>
+      <Animated.View testID="detail-pane" onStartShouldSetResponderCapture={claim} style={{ flex: laptop ? undefined : 1, height: laptop ? w.fold!.y : undefined, display: items.length ? 'flex' : 'none', opacity: fade, overflow: 'hidden', borderLeftWidth: w.twoPane && !seam ? 1 : 0, borderColor: c.line, backgroundColor: c.ink }}>
         {items.map((item, i) => (
           <View key={itemKey(item)} style={{ flex: 1, display: i === items.length - 1 ? 'flex' : 'none' }}>
             <PaneProvider value={{ ...edge, shown: i === items.length - 1, width: itemAt, top, bottom: laptop ? 0 : bottom, right, back: i > 0 || !both ? goBack : null, open: (x) => deeper(tab, x), marked: null }}>

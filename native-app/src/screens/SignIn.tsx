@@ -22,11 +22,12 @@ export function SignIn() {
   const run = async (step: () => Promise<{ ok: boolean; message?: string }>) => { setBusy(true); setWrong(''); try { const r = await step(); if (!r.ok) setWrong(r.message ?? ''); } finally { setBusy(false); } };
   const start = () => run(async () => { const r = await api.startCode(email); if (r.ok) setSent(true); return r; });
   const finish = () => run(async () => { const r = await api.verifyCode(email, code); if (r.ok) await finishSignIn(r.value); return r; });
+  const book = w.layout === 'book' ? w.fold : null, laptop = w.layout === 'laptop' ? w.fold : null; // half folded: the picture on one half, the form on the other
   const beside = w.twoPane || w.layout === 'short' || (w.layout === 'wide' && w.width > w.height);
   return (
     <Typing>
       <View style={{ flex: 1, flexDirection: beside ? 'row' : 'column', backgroundColor: c.ink }}>
-        <View style={{ flex: beside ? 1 : undefined, height: beside ? undefined : Math.min(w.height * 0.34, 380) + w.insets.top, paddingTop: w.insets.top, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', backgroundColor: '#0b0b0d' }}>
+        <View style={{ flex: beside && !book ? 1 : undefined, width: book?.x, marginRight: book?.width, marginBottom: laptop?.height, height: beside ? undefined : laptop ? laptop.y : Math.min(w.height * 0.34, 380) + w.insets.top, paddingTop: w.insets.top, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', backgroundColor: '#0b0b0d' }}>
           <Image source={art} contentFit="cover" style={StyleSheet.absoluteFill} accessibilityLabel="" /><Shade strength={0.8} />
           <Image source={logo} accessibilityLabel="indie film collective" contentFit="contain" style={{ width: '62%', height: '74%', maxWidth: 260, maxHeight: 270 }} />
         </View>

@@ -50,18 +50,24 @@ New members join on the website for now.
 
 ## Fold position on a real phone
 
-Closed, open and turned come from the window's size and need nothing more. Knowing that a phone is *half* folded, and where the bend is, needs a small native part. The candidate is `react-native-reserved-regions` (0.2.0, MIT, first published September 2026, one maintainer). **It is not installed**; adding it is the owner's decision. Until then a real phone is treated as flat, and the half-folded layouts show only in the preview. `src/state/window.tsx` is the one place it would plug in.
+Closed, open and turned come from the window's size. Where a *half*-folded phone bends comes from the phone itself, through `react-native-reserved-regions` (exactly 0.2.0, MIT, by App & Flow, first published September 2026, one maintainer; added with the owner's yes on Dec 28, 2026). It only reports positions; it has no install scripts and sends nothing anywhere.
+
+- One file uses it: `src/state/bend.native.tsx`. To take it out, delete that file and run `npm uninstall react-native-reserved-regions`; every phone then counts as flat.
+- `foldIn` in `src/core/layout.ts` decides what to do with the answer: at least 24 points clear beside a bend held like a book, 48 for one held like a laptop, and no split at all when a half would be too small to use.
+- The phone answers only while it is half folded. A flat phone, open or closed, and one that can't fold give nothing and are laid out exactly as before. On iPhone it needs iOS 27.1 and an app built with that version's tools; on Android, 7 or later.
+- Updating it: read the new version's code first, then run every check. It is young and may change.
 
 ## Checks
 
     npm run typecheck
     npm test                # layouts, switches, sample data
     npm run test:contract   # against the real data service, run on this machine; needs npm ci in community-app/cloudflare/data
-    npm run check:sizes     # every screen at every size in Chromium; needs CHROMIUM set to its path
+    npm run check:sizes     # every screen at every size, and half folded, in Chromium; needs CHROMIUM set to its path
 
 ## Not checked
 
-- Any real phone, simulator or emulator. The code bundles for iPhone and Android, and that is all that is known.
+- Any real phone, simulator or emulator. The code bundles for iPhone and Android, the add-on is found and its connecting code is generated for both, and the native projects are created without error. Neither project has been compiled.
+- The bend: that a real Duo or Fold reports it, how quickly, and how it looks in the hand. The tests use a pretend bend.
 - On iPhone: the system's own menu, the safe edges, the keyboard, and the strip at the side of an open Duo.
 - On Android: the back gesture, the keyboard, and the Fold's own window changes.
 - Voice readers on a phone, and the keychain.

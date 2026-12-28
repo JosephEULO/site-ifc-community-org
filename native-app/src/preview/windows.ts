@@ -1,5 +1,5 @@
 /** Window sizes for the preview page, from the design guide's test list. The app itself never sees these names. */
-import type { Fold, Size } from '@/core/layout';
+import type { Rect, Size } from '@/core/layout';
 export type Device = 'duo' | 'fold' | 'iphone' | 'android' | 'screen';
 export type Posture = 'closed' | 'open' | 'half';
 export const DEVICES: { id: Device; label: string; folds: boolean }[] = [
@@ -11,10 +11,9 @@ const SIZES: Record<Exclude<Device, 'screen'>, { closed: Size; closedTurned: Siz
   iphone: { closed: { width: 440, height: 956 }, closedTurned: { width: 956, height: 440 } },
   android: { closed: { width: 360, height: 780 }, closedTurned: { width: 780, height: 360 } },
 };
-const BEND = 24;
-export function windowFor(device: Exclude<Device, 'screen'>, posture: Posture, turned: boolean): Size & { fold: Fold } {
+export function windowFor(device: Exclude<Device, 'screen'>, posture: Posture, turned: boolean): Size & { bend: Rect | null } {
   const s = SIZES[device];
   const open = posture !== 'closed' && s.open && s.openTurned;
   const size = open ? (turned ? s.openTurned! : s.open!) : turned ? s.closedTurned : s.closed;
-  return { ...size, fold: open && posture === 'half' ? (turned ? { width: size.width, height: BEND } : { width: BEND, height: size.height }) : null };
+  return { ...size, bend: open && posture === 'half' ? (turned ? { x: 0, y: size.height / 2, width: size.width, height: 0 } : { x: size.width / 2, y: 0, width: 0, height: size.height }) : null };
 }

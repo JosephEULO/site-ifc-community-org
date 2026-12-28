@@ -17,7 +17,7 @@ export function Preview({ children }: { children: ReactNode }) {
   const folds = DEVICES.find((d) => d.id === device)!.folds;
   const whole = device === 'screen';
   const room = { width: page.width, height: page.height - bar };
-  const w = whole ? { ...room, fold: null } : windowFor(device, folds ? posture : 'closed', turned);
+  const w = whole ? { ...room, bend: null } : windowFor(device, folds ? posture : 'closed', turned);
   const scale = whole ? 1 : Math.min(1, (room.width - 16) / (w.width + EDGE * 2), (room.height - 20) / (w.height + EDGE * 2));
   const shell = whole ? 0 : EDGE;
   const open = folds && posture !== 'closed' && !whole;
@@ -36,7 +36,7 @@ export function Preview({ children }: { children: ReactNode }) {
         <View style={{ width: (w.width + shell * 2) * scale, height: (w.height + shell * 2) * scale }}>
           <View testID="phone" style={[{ width: w.width + shell * 2, height: w.height + shell * 2, borderRadius: whole ? 0 : 34, backgroundColor: '#1a1a1e', padding: shell, transformOrigin: 'top left', transform: [{ scale }] } as ViewStyle]}>
             <View testID="window" style={{ width: w.width, height: w.height, overflow: 'hidden', borderRadius: whole ? 0 : 24, backgroundColor: '#0b0b0d' }}>
-              <PretendWindowProvider value={{ width: w.width, height: w.height, fold: w.fold, textScale: big ? 1.6 : undefined }}>{children}</PretendWindowProvider>
+              <PretendWindowProvider value={{ width: w.width, height: w.height, bend: w.bend, textScale: big ? 1.6 : undefined }}>{children}</PretendWindowProvider>
               {open ? <View pointerEvents="none" style={{ position: 'absolute', backgroundColor: 'rgba(255,255,255,0.05)', ...(turned ? { left: 0, right: 0, top: w.height / 2 - 1, height: 2 } : { top: 0, bottom: 0, left: w.width / 2 - 1, width: 2 }) }} /> : null}
             </View>
           </View>
