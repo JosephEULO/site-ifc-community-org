@@ -1,6 +1,6 @@
 /** The wording editor's checks (EMAILSEND-002): the same rules as the data service's emailWording.js. */
 import { describe, expect, it } from 'vitest';
-import { BUILT_IN_WORDING, builtInWording, fillWording, sameWording, validateWording, type Wording } from './wording';
+import { BUILT_IN_WORDING, builtInWording, drawLinks, fillWording, sameWording, validateWording, type Wording } from './wording';
 
 const B = builtInWording('1');
 const codes = (w: Partial<Wording> & { blocks?: Wording['blocks'] }) =>
@@ -36,5 +36,12 @@ describe('wording checks', () => {
   it('knows when nothing changed (spaces at the ends do not count)', () => {
     expect(sameWording(B, { ...B, subject: ` ${B.subject} ` })).toBe(true);
     expect(sameWording(B, { ...B, blocks: { ...B.blocks, button: 'Join' } })).toBe(false);
+  });
+  it('link placeholders (INVITE-010) work in the body only and show their own words', () => {
+    expect(codes({ blocks: { body: 'Say hello in our {{whatsapp_link}} and read our {{kindness_code_link}}.' } })).toEqual([]);
+    expect(codes({ blocks: { button: '{{whatsapp_link}}' } })).toEqual(['button:unknown_placeholder:whatsapp_link']);
+    expect(codes({ blocks: { body: 'Our {{\nwhatsapp_link\n}}.' } })[0]).toMatch(/^body:unknown_placeholder/);
+    expect(drawLinks('Our {{whatsapp_link}} and {{ kindness_code_link }}.')).toBe('Our WhatsApp group and Kindness Code.');
+    expect(drawLinks('Our {{whatsapp_link}}.', (w) => `[${w}]`)).toBe('Our [WhatsApp group].');
   });
 });

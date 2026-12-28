@@ -49,7 +49,7 @@ import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { moduleOn } from '../modules.js';
 import { runEmailRetention, emailTrackingOn } from './emailTracking.js';
-import { fillWording, liveWording, LINK_DAYS } from './emailWording.js';
+import { fillWording, liveWording, LINK_DAYS, linksInHtml, linksInText, linkWordsOnly, missingLinks, wordingLinks, LINK_NOT_SET } from './emailWording.js';
 import { emailInsightsOn, recordSentCopy, runSentCopyRetention } from './emailInsights.js';
 import { runEmailDigest } from './emailDigest.js';
 import { demoOn } from '../profiles.js';
@@ -1949,7 +1949,8 @@ export const isGiftSeason = (at) => { const t = Date.parse(at ?? new Date().toIS
  */
 const INVITE_REASON = 'You’re getting this because you signed up on the indie film collective’s site.';
 export function renderInviteEmail(firstName, link, opts = {}) {
-  const name = tidyName(left(String(firstName ?? '').trim(), 60));
+  // No braces in a name: someone who signs up as "{{whatsapp_link}}" must not turn their greeting into a link (INVITE-010).
+  const name = tidyName(left(String(firstName ?? '').replace(/[{}]/g, '').trim(), 60));
   // email_send_controls' wording editor (EMAILSEND-002): the latest APPROVED words, placeholders filled, when there are any
   // (emailWording.js liveWording); otherwise the built-in words below, exactly as before. Either way the words are plain
   // text: the layout escapes them, and the join link, signature and footer are never part of them.
@@ -1958,12 +1959,16 @@ export function renderInviteEmail(firstName, link, opts = {}) {
   const body = wd ? wd.blocks.body : 'Thanks for signing up. Your spot in the Indie Film Collective is ready: actors, artists and filmmakers sharing work, crewing up and making films together.';
   const small = wd ? wd.blocks.small : 'The link works for 30 days. It fills in the join form with what you told us; you sign in with a code we email you, or with Google. If this wasn’t you, ignore this email.';
   const subject = wd ? wd.subject : 'You’re invited to the Indie Film Collective';
+  // The body's {{whatsapp_link}} and {{kindness_code_link}} (INVITE-010), drawn last, once every word is escaped.
+  const withLinks = (e, style) => ({ ...e, html: linksInHtml(e.html, opts.links, (href, words) => `<a href="${escapeAll(href)}" target="_blank" rel="noopener" style="${style}">${escapeAll(words)}</a>`),
+    text: linksInText(e.text, opts.links) });
   // The branded layout (email_template_v2): the same words, with the logo band, a heading and the footer.
   if (opts.v2) {
-    return brandedEmail({ lang: 'en', siteUrl: opts.siteUrl, subject, heading: wd ? wd.blocks.heading : 'Your spot is *ready*', preheader: plainWords(body),
+    return withLinks(brandedEmail({ lang: 'en', siteUrl: opts.siteUrl, subject, heading: wd ? wd.blocks.heading : 'Your spot is *ready*', preheader: linkWordsOnly(plainWords(body)),
       blocks: [{ p: hi }, ...bodyBlocks(body), { button: { href: link, label: wd ? wd.blocks.button : 'Come join us' } }, { small }],
       hero: isGiftSeason(opts.at) ? { url: `${trimSlash(opts.siteUrl ?? '')}/email/gift-logo-v1.jpg`, alt: 'The indie film collective logo tied with a red bow and a gift tag: To you, love, IFC' } : undefined,
-      signature: opts.signature ?? DEFAULT_SIGNATURE, area: opts.area, footer: { note: INVITE_REASON, settingsUrl: `${trimSlash(opts.siteUrl ?? '')}/settings` } });
+      signature: opts.signature ?? DEFAULT_SIGNATURE, area: opts.area, footer: { note: INVITE_REASON, settingsUrl: `${trimSlash(opts.siteUrl ?? '')}/settings` } }),
+    'color:#fcc01a;text-decoration:underline');
   }
   const area = signatureAreaBlock({ ...(opts.area ?? {}), lang: 'en', reason: INVITE_REASON });
   const url = escapeAll(link);
@@ -1981,7 +1986,7 @@ export function renderInviteEmail(firstName, link, opts = {}) {
     '</body></html>',
   ].join('');
   const text = `${hi}\n\n${plainWords(body)}\n\nJoin here: ${link}\n\n${small}\n\n${area.text}`;
-  return { subject, html, text };
+  return withLinks({ subject, html, text }, 'color:#1d1b18');
 }
 
 class Refusal extends Error { constructor(message, status = 400) { super(message); this.status = status; } }
@@ -2048,7 +2053,7 @@ export async function inviteSettings(env) {
   const v2 = await emailTemplateV2On(env);
   // wording: the invite's latest approved words (email_send_controls' wording editor), or null for the built-in ones.
   // insights: email_insights (EMAILSEND-003) keeps a copy of each invite sent (emailInsights.js recordSentCopy).
-  return { room, v2, signature: v2 ? await emailSignature(env) : null, tracking: await emailTrackingOn(env), wording: await liveWording(env, '1'), insights: await emailInsightsOn(env) };
+  return { room, v2, signature: v2 ? await emailSignature(env) : null, tracking: await emailTrackingOn(env), wording: await liveWording(env, '1'), links: wordingLinks(env), insights: await emailInsightsOn(env) };
 }
 
 /** Review M2: one card's send slot, every SEND_SLOT_MS at most, claimed before an email goes out. */
@@ -2090,6 +2095,7 @@ async function releaseSendSlot(env, signupId, claim) {
 export async function inviteCard(env, actor, signupId, fresh, { audit = 'invite', detail = {}, settings = null, requireInvited = false, answerCard = true } = {}) {
   // Bulk invite reads the shared settings once and passes them in (review M1); one invite reads them here, as before.
   const s = settings ?? await inviteSettings(env);
+  if (missingLinks(s.wording, s.links).length) return { status: 409, body: { ...LINK_NOT_SET } };
   const brevoFull = s.room <= 0;
   if (brevoFull && !fallbackReady(env)) return { status: 429, body: { error: 'Today’s 300 emails through Brevo are used up. Try again tomorrow.' } };
   const slot = await claimSendSlot(env, signupId, { requireInvited });
@@ -2110,7 +2116,7 @@ async function sendInvite(env, actor, signupId, fresh, { audit, detail, s, brevo
   const cfg = brevoConfig(env);
   if (!cfg && !fallbackReady(env)) return { status: 503, body: { error: 'Brevo isn’t connected yet (its keys go in the data service’s settings in the Cloudflare dashboard). Copy the invite link and send it yourself for now.' } };
   // An invite the person asked for: transactional, so a fallback may take it when Brevo can't (src/email.js).
-  const invite = renderInviteEmail(String(l.firstName ?? ''), url, { v2: s.v2, siteUrl: siteUrl(env), signature: s.signature, wording: s.wording, area: signatureAreaOptions(env) });
+  const invite = renderInviteEmail(String(l.firstName ?? ''), url, { v2: s.v2, siteUrl: siteUrl(env), signature: s.signature, wording: s.wording, links: s.links, area: signatureAreaOptions(env) });
   const sent = await sendTransactionalEmail(env, { kind: 'onboarding-invite', to: { email: l.email, name: String(l.firstName ?? '') || null },
     // email_tracking: the invite is email 1 of the onboarding series; its tag lets Brevo's webhook say what happened to it.
     subject: invite.subject, html: invite.html, text: invite.text, tags: ['newsletter-confirm', ...(s.tracking ? ['series-1'] : [])] }, { skipBrevo: !cfg || brevoFull });
