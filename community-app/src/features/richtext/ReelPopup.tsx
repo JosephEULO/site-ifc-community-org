@@ -110,11 +110,12 @@ export function ReelPopupTile({ info, title, length, still, className }: { info:
 
 /**
  * A small "Reel" style link (listing cards, casting applications): while the switch is on and the link is playable it
- * opens the card instead; otherwise it stays the plain new-tab link it always was.
+ * opens the card instead; otherwise it stays the plain new-tab link it always was. `buttonLabel` names the button for a
+ * screen reader where the link's own words say it opens a new tab, which the card doesn't.
  */
-export function ReelLink({ url, title, className, children }: { url: string; title: string; className?: string; children: React.ReactNode }) {
+export function ReelLink({ url, title, className, buttonLabel, children }: { url: string; title: string; className?: string; buttonLabel?: string; children: React.ReactNode }) {
   const on = useReelPopupOn();
   const info = on ? reelPlayable(url) : null;
   if (!info) return <a href={url} target="_blank" rel="noreferrer noopener" className={className}>{children}</a>;
-  return <ReelDialog info={info} title={title}><button type="button" className={className}>{children}</button></ReelDialog>;
+  return <ReelDialog info={info} title={title}><button type="button" aria-label={buttonLabel} className={className}>{children}</button></ReelDialog>;
 }

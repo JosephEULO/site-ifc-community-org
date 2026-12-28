@@ -72,8 +72,14 @@ describe('demo reels in a pop-up card (Joey, 2026-11-26)', () => {
   });
 
   it('switched off, a reel link stays the plain new-tab link', () => {
-    render(<ReelLink url={YT} title="Rosa’s reel">Reel</ReelLink>);
-    expect(screen.getByRole('link', { name: 'Reel' })).toHaveAttribute('target', '_blank');
+    render(<ReelLink url={YT} title="Rosa’s reel" buttonLabel="Play the reel: Rosa’s reel">Reel (opens in a new tab)</ReelLink>);
+    expect(screen.getByRole('link', { name: 'Reel (opens in a new tab)' })).toHaveAttribute('target', '_blank');
+  });
+
+  it('a screen reader isn’t told “opens in a new tab” when the reel opens in the card', () => {
+    adminStore.setModule('reel_popup', true);
+    render(<ReelLink url={YT} title="Rosa’s reel" buttonLabel="Play the reel: Rosa’s reel">Reel (opens in a new tab)</ReelLink>);
+    expect(screen.getByRole('button')).toHaveAccessibleName('Play the reel: Rosa’s reel');
   });
 
   it('plays only YouTube, Vimeo, video files and a Super Admin’s upload', () => {
