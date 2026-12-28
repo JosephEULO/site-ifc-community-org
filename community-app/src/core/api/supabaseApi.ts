@@ -692,13 +692,15 @@ export interface SettingsRow {
   accent?: string;
   /** Cloudflare only (D1 migration 0091_founder_feedback), saved while chat_icon_setting is on. */
   chat_icon_messages_only?: boolean;
+  /** Cloudflare only (D1 migration 0079_member_notice_emails), saved while member_notice_emails is on. */
+  email_notices?: MemberSettings['notifications']['reachedOut'];
 }
 
 export function toSettings(r: SettingsRow): MemberSettings {
   return {
     theme: r.theme,
     accent: isAccent(r.accent) ? r.accent : DEFAULT_ACCENT,
-    notifications: { mentions: r.notify_mentions, comments: r.notify_comments, events: r.notify_events, spaceActivity: r.notify_space_activity, messages: r.notify_messages ?? true, live: r.notify_live ?? true, digest: r.email_digest },
+    notifications: { mentions: r.notify_mentions, comments: r.notify_comments, events: r.notify_events, spaceActivity: r.notify_space_activity, messages: r.notify_messages ?? true, live: r.notify_live ?? true, digest: r.email_digest, reachedOut: r.email_notices ?? 'all' },
     privacy: { profileVisibleTo: r.profile_visible_to, whoCanTag: r.who_can_tag, whoCanMessage: r.who_can_message, showLocation: r.show_location, showOnline: r.show_online ?? true },
     chat: { iconOnlyInMessages: r.chat_icon_messages_only ?? false },
     // The guide is on for everyone (Joey, 2026-11-15); only the Super Admin's site-wide switch turns it off.

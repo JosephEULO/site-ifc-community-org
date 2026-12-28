@@ -40,6 +40,8 @@ export const quietOnlineDotOn = (env) => startsOffOn(env, 'quiet_online_dot');
 export const chatIconSettingOn = (env) => startsOffOn(env, 'chat_icon_setting');
 /** Members choose their handle while setting up, and get one early change inside the 30 days. */
 export const handleChoiceOn = (env) => startsOffOn(env, 'handle_choice');
+/** Emails to members who are away when someone reaches out (NOTICE-001, migrations/0079_member_notice_emails.sql). */
+export const memberNoticeEmailsOn = (env) => startsOffOn(env, 'member_notice_emails');
 
 /**
  * Reactions on comments (migrations/0010_comment_reactions.sql). Unlike most switches a missing row means off: this

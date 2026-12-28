@@ -2,6 +2,7 @@
  * Piece 1 of the move to Cloudflare (App-Switch-Map.md): the account functions against a stand-in data service. They
  * must send the same things Supabase got, keep the session token, and map the answers to the app's types the same way.
  */
+import { adminStore } from './adminStore';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as cf from './cloudflareApi';
 import { completeHandoff, sessionToken, setSessionToken } from './cloudflareClient';
@@ -144,6 +145,25 @@ describe('profiles, setup and settings', () => {
     expect((calls.at(-1)!.body as { accent?: string }).accent).toBe('violet');
     script['/settings'] = { body: row };
     expect((await cf.getMySettings(viewer)).accent).toBe('gold');
+  });
+
+  it('the emails about who reached out: sent only when the member just picked it, so an old tab can’t undo an unsubscribe', async () => {
+    const row = { theme: 'dark', notify_mentions: true, notify_comments: true, notify_events: true, notify_space_activity: false, email_digest: 'weekly',
+      profile_visible_to: 'members', who_can_tag: 'everyone', who_can_message: 'shared', show_location: true, show_online: true, notify_messages: true, notify_live: true, guide_email: true };
+    const viewer = { member: { id: 'm1' } as never, spaceIds: [], labApplication: 'not_applied' as const };
+    script['/settings'] = { body: { ...row, email_notices: 'all' } };
+    const s = await cf.getMySettings(viewer);
+    expect(s.notifications.reachedOut).toBe('all');
+    const sent = () => (calls.at(-1)!.body as { email_notices?: string }).email_notices;
+    adminStore.setModule('member_notice_emails', true);
+    try {
+      await cf.saveMySettings(viewer, { ...s, theme: 'light' });
+      expect(sent()).toBeUndefined();
+      await cf.saveMySettings(viewer, { ...s, notifications: { ...s.notifications, reachedOut: 'no_likes' } }, { reachedOut: true });
+      expect(sent()).toBe('no_likes');
+    } finally { adminStore.setModule('member_notice_emails', false); }
+    await cf.saveMySettings(viewer, s, { reachedOut: true });
+    expect(sent()).toBeUndefined();
   });
 
   it('deleting the account signs out in this browser', async () => {

@@ -73,6 +73,7 @@ import { runSignupPhotoCleanup } from './frontDoorV2.js';
 import { runListingArchive } from './listings.js';
 import { runChapterRoles } from './chapterRoles.js';
 import { runChapterMeetups } from './chapterMeetups.js';
+import { NOTICE_TEMPLATE, dropNoticeEmail, noticeEmailRoutes, prepareNoticeEmail, renderNoticeEmail, runNoticeEmails } from './noticeEmails.js';
 import { moduleAccessFor } from './projects.js';
 import { editedLevelName } from '../levelEdits.js';
 import { brandedEmail, emailTemplateV2On, emailSignature, layoutWords, emailButton, DEFAULT_SIGNATURE } from '../emailLayout.js';
@@ -128,6 +129,18 @@ export async function brevoRoom(env) {
     and (provider_message_id is null or (provider_message_id not like ?2 and provider_message_id not like ?3))`)
     .bind(nyDayStart(), `${RESEND_ID_PREFIX}%`, `${CLOUDFLARE_ID_PREFIX}%`).first();
   return 300 - ((d?.sent ?? 0) + (d?.confirms ?? 0) + (d?.invites ?? 0)) - (outbox?.n ?? 0);
+}
+
+/**
+ * What the emails about who reached out may use (noticeEmails.js): the lower of the count above and Brevo's allowance less
+ * every email it took today (email_send_counts, sign-in codes too, and the newsletter's, which that table leaves out), less
+ * the emails already waiting.
+ */
+export async function noticeRoom(env) {
+  const all = await env.DB.prepare("select n from email_send_counts where day = ?1 and provider = 'brevo' and outcome = 'sent'").bind(nyToday()).first();
+  const letters = await env.DB.prepare('select sent + confirms as n from newsletter_daily where day = ?1').bind(nyToday()).first();
+  const waiting = await env.DB.prepare("select count(*) as n from email_outbox where status = 'queued'").first();
+  return Math.min(await brevoRoom(env), 300 - (all?.n ?? 0) - (letters?.n ?? 0)) - (waiting?.n ?? 0);
 }
 
 // Brevo and OneSignal ----------------------------------------------------------------------------------------------
@@ -740,7 +753,7 @@ function emailWords(lang) {
 const EMAIL_TEMPLATES = ['lab_received', 'lab_info_requested', 'lab_approved', 'lab_declined'];
 const MEMBERSHIP_EMAIL_TEMPLATES = ['trial_ending', 'payment_failed', 'hibernation_warning', 'member_hibernated', 'member_suspended', 'member_deleted'];
 const OPERATIONS_EMAIL_TEMPLATES = ['member_invite', 'bug_report', 'support_person', 'health_alert'];
-const COMMUNITY_EMAIL_TEMPLATES = ['weekly_digest'];
+const COMMUNITY_EMAIL_TEMPLATES = ['weekly_digest', NOTICE_TEMPLATE];
 const GUIDE_EMAIL_TEMPLATES = ['guide_welcome', 'guide_checkin', 'guide_note'];
 const TEMPLATE_NAMES = {
   lab_received: 'Application received',
@@ -758,6 +771,7 @@ const TEMPLATE_NAMES = {
   support_person: 'Support: a member wants a person',
   health_alert: 'Site health alert',
   weekly_digest: 'Weekly summary',
+  member_notices: 'Someone reached out',
   guide_welcome: 'Guide: welcome',
   guide_checkin: 'Guide: check-in',
   guide_note: 'Guide: a note',
@@ -987,6 +1001,8 @@ function renderEmailV2(template, data, opts) {
 }
 /** One email, as plain text and simple HTML, in the recipient's language (data.lang; English when unknown). */
 function renderEmail(template, data, opts) {
+  // member_notice_emails has its own words and both looks (noticeEmails.js).
+  if (template === NOTICE_TEMPLATE) return renderNoticeEmail(data, opts);
   if (opts.v2) return renderEmailV2(template, data, opts);
   const w = emailWords(data.lang);
   const { subject, body } = paragraphs(template, data, opts.siteUrl, w);
@@ -1284,7 +1300,7 @@ function newsletterWords(lang) {
 const ALL_TEMPLATES = [...EMAIL_TEMPLATES, ...MEMBERSHIP_EMAIL_TEMPLATES, ...OPERATIONS_EMAIL_TEMPLATES, ...COMMUNITY_EMAIL_TEMPLATES, ...GUIDE_EMAIL_TEMPLATES];
 /**
  * Which sender each email comes from (src/email.js). Member updates come from UPDATES_SENDER_EMAIL (hello@), with
- * Reply-To to it: the weekly summary, the Community Guide's emails, and the newsletter (runNewsletter). Everything else
+ * Reply-To to it: the weekly summary, the emails about who reached out, the Community Guide's emails, and the newsletter (runNewsletter). Everything else
  * is account email from BREVO_SENDER_EMAIL (support@): the Lab's application notices, trial and payment notices,
  * invites, support and bug-report mail to the team, the health alert, onboarding invites and sign-in codes.
  */
@@ -1307,6 +1323,7 @@ async function withMemberLanguage(env, profileId, data) {
 
 /** send-emails prepare: what's made at send time. Null cancels the email. */
 async function prepareEmail(env, row, data, site) {
+  if (row.template === NOTICE_TEMPLATE) return prepareNoticeEmail(env, row, data, { site, api: publicUrl(env) });
   // A guide email's one-click unsubscribe link is made now; opening it only turns guide emails off.
   if (row.template.startsWith('guide_')) {
     const token = await issueGuideUnsubscribe(env, row.profile_id);
@@ -1368,18 +1385,30 @@ export async function runEmailOutbox(env) {
       continue;
     }
     const stored = parse(row.data);
-    const data = await prepareEmail(env, row, await withMemberLanguage(env, row.profile_id, stored && typeof stored === 'object' ? stored : {}), site);
+    let data; let email;
+    try {
+      data = await prepareEmail(env, row, await withMemberLanguage(env, row.profile_id, stored && typeof stored === 'object' ? stored : {}), site);
+      if (data) email = renderEmail(row.template, data, { siteUrl: site, v2, signature, area: signatureAreaOptions(env) });
+    }
+    catch (e) {
+      // An email about who reached out never holds up the others: it is dropped, and its news waits four hours.
+      if (row.template !== NOTICE_TEMPLATE) throw e;
+      console.error('member notice email not made', e?.message);
+      await dropNoticeEmail(env, stored);
+      await mark("update email_outbox set status = 'failed', last_error = ?2, attempts = attempts + 1 where id = ?1 and status = 'queued'", row.id, 'This email could not be made.');
+      results.push({ id: row.id, outcome: 'failed', error: 'This email could not be made.' });
+      continue;
+    }
     if (!data) {
       const why = 'Nothing to send any more (the invite was used or cancelled).';
       await mark("update email_outbox set status = 'cancelled', last_error = ?2 where id = ?1 and status = 'queued'", row.id, why);
       results.push({ id: row.id, outcome: 'cancelled', error: why });
       continue;
     }
-    const email = renderEmail(row.template, data, { siteUrl: site, v2, signature, area: signatureAreaOptions(env) });
     // Brevo first, then the fallbacks in EMAIL_FALLBACK (src/email.js). The provider is kept in
     // provider_message_id: Resend's ids start with "resend:", Cloudflare's with "cloudflare:".
     const r = await sendTransactionalEmail(env, { kind: row.template, stream: streamOf(row.template), to: { email: to }, subject: email.subject, html: email.html, text: email.text,
-      headers: email.listUnsubscribe ? { 'List-Unsubscribe': `<${email.listUnsubscribe}>` } : null, tags: [row.template] }, { skipBrevo: !cfg || room <= 0 });
+      headers: email.headers ?? (email.listUnsubscribe ? { 'List-Unsubscribe': `<${email.listUnsubscribe}>` } : null), tags: [row.template] }, { skipBrevo: !cfg || room <= 0 });
     if (r.outcome === 'not_configured') r.outcome = 'retry';
     if (r.outcome === 'sent') {
       await mark("update email_outbox set status = 'sent', sent_at = ?2, provider_message_id = ?3, attempts = attempts + 1, last_error = null where id = ?1 and status = 'queued'",
@@ -2301,7 +2330,8 @@ export const JOBS = {
   // later ticks if one call does not finish it); media-backup-check: one email when it is more than 26 hours old.
   // green-rooms: greenRooms.js runGreenRoomsBackfill, the referrals not yet in their inviter's Green Room (switch green_rooms).
   // member-actions: memberActions.js runMemberActions, timed suspensions lift when their time is up (switch member_actions).
-  '*/10 * * * *': ['send-newsletter', 'community-guide', 'front-site-signups', 'backup-check', 'media-backup', 'media-backup-check', 'green-rooms', 'member-actions'],
+  // notice-emails: noticeEmails.js runNoticeEmails, members who are away when someone reaches out (switch member_notice_emails).
+  '*/10 * * * *': ['notice-emails', 'send-newsletter', 'community-guide', 'front-site-signups', 'backup-check', 'media-backup', 'media-backup-check', 'green-rooms', 'member-actions'],
   // builder-participation: builder.js runParticipationSync, Beta Builder participation points (switch beta_builder_scorecard).
   // account-hibernation: hibernation.js runHibernation, warn then hibernate inactive accounts (switch account_hibernation).
   // email-retention: emailTracking.js runEmailRetention, email events older than 12 months go (switch email_tracking).
@@ -2319,6 +2349,8 @@ const RUNNERS = {
   // Unanswered calls' notifications become "Missed call" (messenger_call_push); does nothing while its switch is off.
   'settle-call-pushes': async (env) => json({ missed: await settleCallPushes(env) }),
   'send-newsletter': (env) => runNewsletter(env),
+  // Does nothing while the switch is off; answers counts only.
+  'notice-emails': async (env, at) => runNoticeEmails(env, at, { room: await noticeRoom(env) }),
   'community-guide': (env) => runGuideJobs(env),
   'daily-upkeep': (env, at) => runDaily(env, at),
   // email_insights' sent copies also go after 12 months, whatever the switches (counts only in the log).
@@ -2482,6 +2514,7 @@ async function emailSettings({ env, actor, request }) {
 }
 
 export const senderRoutes = [
+  ...noticeEmailRoutes(siteUrl),
   { method: 'POST', path: '/senders/emails/run', module: 'senders', allow: superAdmin, handler: async ({ env }) => answer(await runEmailOutbox(env)) },
   { method: 'POST', path: '/senders/newsletter/run', module: 'senders', allow: superAdmin, handler: async ({ env }) => answer(await runNewsletter(env)) },
   { method: 'POST', path: '/senders/push/run', module: 'senders', allow: superAdmin, handler: async ({ env }) => answer(await runPush(env)) },

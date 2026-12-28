@@ -75,7 +75,11 @@
     "digest": "Email summary",
     "daily": "Daily",
     "weekly": "Weekly",
-    "digestOff": "Off"
+    "digestOff": "Off",
+    "reachedOut": "Email me when someone reaches out",
+    "reachedOutHint": "Only while you’re away, and never more than one every few hours. We don’t put the words of your messages in an email.",
+    "reachedOutAll": "Messages, requests, comments and likes",
+    "reachedOutNoLikes": "Everything but likes"
   },
   "ChatButtonSection": {
     "title": "Chat button",

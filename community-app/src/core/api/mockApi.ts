@@ -2780,7 +2780,8 @@ export function getMySettings(claimed: Viewer): Promise<MemberSettings> {
   return delay(settingsFor(useSettingsStore.getState().byMember, viewer.member?.id ?? 'visitor'));
 }
 
-export function saveMySettings(claimed: Viewer, settings: MemberSettings): Promise<WriteResult<MemberSettings>> {
+/** changed.reachedOut: the member just picked it. Only then is it sent, so an old tab can't undo an unsubscribe made from an email. */
+export function saveMySettings(claimed: Viewer, settings: MemberSettings, _changed: { reachedOut?: boolean } = {}): Promise<WriteResult<MemberSettings>> {
   const viewer = trusted(claimed);
   if (!viewer.member) return delay({ ok: false, errors: ['Join the Collective to save settings to an account.'] });
   const problems = settingsProblems(settings);

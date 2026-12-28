@@ -578,14 +578,15 @@ test('the Cron Triggers: every minute sends emails and pushes; the daily job run
     'the listing archive, the chapter leadership job, the chapter meetups, Pilot Builder participation, email retention and the sign-up photo clean-up run daily on their own switches (off here)');
   assert.deepEqual((await post(w, admin, '/senders/run', { cron: 'nope' })).body.errors, ['Pick one of: * * * * *, */10 * * * *, 0 9 * * *, 37 7 * * *.']);
   const r2 = await post(w, admin, '/senders/run', { cron: '*/10 * * * *' });
-  assert.deepEqual(r2.body.jobs.map((j) => j.job), ['send-newsletter', 'community-guide', 'front-site-signups', 'backup-check', 'media-backup', 'media-backup-check', 'green-rooms', 'member-actions']);
-  assert.equal(r2.body.jobs[7].status, 200, 'the member actions job answers (and does nothing while its switch is off)');
-  assert.equal(r2.body.jobs[6].status, 200, 'the Green Rooms job answers (and does nothing while its switch is off)');
-  assert.equal(r2.body.jobs[3].status, 503, 'no GitHub token here: the backup check does nothing');
-  assert.equal(r2.body.jobs[4].status, 503, 'no backup bucket here: the media backup does nothing');
-  assert.equal(r2.body.jobs[5].status, 503, 'no backup bucket here: the media backup check does nothing');
-  assert.equal(r2.body.jobs[1].status, 503, 'no AI key here: the guide does nothing');
-  assert.equal(r2.body.jobs[2].status, 503, 'no front-site database bound here: nothing copied');
+  assert.deepEqual(r2.body.jobs.map((j) => j.job), ['notice-emails', 'send-newsletter', 'community-guide', 'front-site-signups', 'backup-check', 'media-backup', 'media-backup-check', 'green-rooms', 'member-actions']);
+  assert.equal(r2.body.jobs[0].status, 200, 'the emails about who reached out do nothing while their switch is off');
+  assert.equal(r2.body.jobs[8].status, 200, 'the member actions job answers (and does nothing while its switch is off)');
+  assert.equal(r2.body.jobs[7].status, 200, 'the Green Rooms job answers (and does nothing while its switch is off)');
+  assert.equal(r2.body.jobs[4].status, 503, 'no GitHub token here: the backup check does nothing');
+  assert.equal(r2.body.jobs[5].status, 503, 'no backup bucket here: the media backup does nothing');
+  assert.equal(r2.body.jobs[6].status, 503, 'no backup bucket here: the media backup check does nothing');
+  assert.equal(r2.body.jobs[2].status, 503, 'no AI key here: the guide does nothing');
+  assert.equal(r2.body.jobs[3].status, 503, 'no front-site database bound here: nothing copied');
   const on = await startWorker({ bindings: { ...KEYS, DAILY_UPKEEP: 'on' }, outbound });
   try {
     const onWorker = await on.mf.getWorker();

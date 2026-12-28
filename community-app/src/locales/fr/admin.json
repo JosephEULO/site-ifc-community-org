@@ -1014,6 +1014,10 @@
     "handle_choice": {
       "label": "Choisir son identifiant à l’inscription",
       "description": "Les nouveaux membres voient l’identifiant créé à partir de leur nom pendant qu’ils complètent leur profil, et peuvent en choisir un autre. Ce choix compte comme un changement : les 30 jours commencent. Chaque membre a aussi un changement anticipé pendant les 30 jours, une seule fois, pour corriger un identifiant qui ne convient pas. Ensuite, une fois tous les 30 jours, comme avant. Les anciens liens de profil fonctionnent pendant 90 jours. Désactivé au départ."
+    },
+    "member_notice_emails": {
+      "label": "E-mails quand quelqu’un vous fait signe",
+      "description": "Écrit à un membre absent quand quelqu’un lui envoie un message, demande à se connecter, commente une publication ou y répond, le mentionne, laisse un retour sur un film ou aime quelque chose de lui. Un seul e-mail rassemble tout, au plus toutes les quatre heures et trois par jour ; les mentions J’aime seules partent une fois par jour. Il ne part jamais tant que le site est ouvert, ne traverse jamais un blocage et ne parle jamais d’un guide IA. Il dit qui et quoi, jamais les mots d’un message. Chaque membre choisit tout, tout sauf les mentions J’aime ou rien dans les Paramètres, et chaque e-mail a un lien de désabonnement. Désactivé au départ."
     }
   },
   "spaceModules": {

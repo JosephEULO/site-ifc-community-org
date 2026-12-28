@@ -13,8 +13,9 @@ import { renderDigest } from '../src/modules/emailDigest.js';
 const SITE = 'https://community.example.test';
 const TEMPLATES = ['lab_received', 'lab_info_requested', 'lab_approved', 'lab_declined', 'trial_ending', 'payment_failed', 'hibernation_warning',
   'member_hibernated', 'member_suspended', 'member_deleted', 'member_invite', 'bug_report', 'support_person', 'health_alert', 'weekly_digest',
-  'guide_welcome', 'guide_checkin', 'guide_note'];
-const DATA = { firstName: 'Ana', message: 'A note.', guideName: 'Maya', posts: [], events: [], weekOf: '2026-12-14', link: `${SITE}/x`, reason: 'A reason.' };
+  'guide_welcome', 'guide_checkin', 'guide_note', 'member_notices'];
+const DATA = { firstName: 'Ana', message: 'A note.', guideName: 'Maya', posts: [], events: [], weekOf: '2026-12-14', link: `${SITE}/x`, reason: 'A reason.',
+  groups: [{ kind: 'message', path: '/messages/c1', people: [{ id: 'p1', name: 'Sam Ortiz' }] }] }; // groups: member_notices (NOTICE-001)
 
 /** The signature area is in the email: its block, its footer, its text. */
 function hasArea(e, label, lang = 'en') {
@@ -75,13 +76,13 @@ test('every branded email (email_template_v2 on) ends with the area, in every la
 });
 
 test('every email the Worker builds carries the area: each template, on and off, the newsletter, the invite and the digest', () => {
-  assert.deepEqual([...UPDATE_TEMPLATES].sort(), ['guide_checkin', 'guide_note', 'guide_welcome', 'weekly_digest'], 'the template list below is complete');
+  assert.deepEqual([...UPDATE_TEMPLATES].sort(), ['guide_checkin', 'guide_note', 'guide_welcome', 'member_notices', 'weekly_digest'], 'the template list below is complete');
   for (const v2 of [true, false]) {
     for (const t of TEMPLATES) {
       for (const lang of v2 ? ['en', 'es', 'fr', 'pt'] : ['en', 'pt']) {
         const e = renderEmail(t, { ...DATA, lang, unsubscribeUrl: `${SITE}/unsubscribe?token=abc` }, { siteUrl: SITE, v2 });
         hasArea(e, `${t} v2=${v2} ${lang}`, lang);
-        if (t.startsWith('guide_')) assert.ok(e.html.includes(`href="${SITE}/unsubscribe?token=abc"`), `${t}: one-click unsubscribe kept`);
+        if (t.startsWith('guide_') || t === 'member_notices') assert.ok(e.html.includes(`href="${SITE}/unsubscribe?token=abc"`), `${t}: one-click unsubscribe kept`);
       }
     }
     for (const kind of ['member', 'visitor']) {

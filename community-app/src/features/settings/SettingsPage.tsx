@@ -156,8 +156,9 @@ const AUDIENCES: Audience[] = ['everyone', 'shared', 'nobody'];
 function NotificationsSection({ settings, save }: { settings: MemberSettings; save: (patch: (s: MemberSettings) => MemberSettings) => void }) {
   const { t } = useT('settings');
   const n = settings.notifications;
-  const set = (key: keyof Omit<MemberSettings['notifications'], 'digest'>) => (v: boolean) => save((s) => ({ ...s, notifications: { ...s.notifications, [key]: v } }));
+  const set = (key: keyof Omit<MemberSettings['notifications'], 'digest' | 'reachedOut'>) => (v: boolean) => save((s) => ({ ...s, notifications: { ...s.notifications, [key]: v } }));
   const digestId = useId();
+  const reachedOutId = useId();
   const L = (k: string) => t(`NotificationsSection.${k}`);
   return (
     <Section anchor="notifications" title={L('title')} description={L('description')} badge={<MockBadge>{L('badge')}</MockBadge>}>
@@ -176,6 +177,17 @@ function NotificationsSection({ settings, save }: { settings: MemberSettings; sa
           <option value="off">{L('digestOff')}</option>
         </select>
       </Row>
+      {/* member_notice_emails (NOTICE-001): hidden while the switch is off, and the choice is kept. */}
+      {isModuleOn('member_notice_emails') && (
+        <Row label={L('reachedOut')} hint={L('reachedOutHint')}>
+          <label htmlFor={reachedOutId} className="sr-only">{L('reachedOut')}</label>
+          <select id={reachedOutId} value={n.reachedOut} onChange={(e) => save((s) => ({ ...s, notifications: { ...s.notifications, reachedOut: e.target.value as MemberSettings['notifications']['reachedOut'] } }))} className={selectClass}>
+            <option value="all">{L('reachedOutAll')}</option>
+            <option value="no_likes">{L('reachedOutNoLikes')}</option>
+            <option value="off">{L('digestOff')}</option>
+          </select>
+        </Row>
+      )}
     </Section>
   );
 }
@@ -246,12 +258,13 @@ function useAccountSettings(member: Member, loaded: MemberSettings) {
 
   const save = (patch: (s: MemberSettings) => MemberSettings) => {
     const next = patch(settings);
+    const changed = { reachedOut: next.notifications.reachedOut !== settings.notifications.reachedOut };
     setSettings(next);
     setErrors([]);
     setStatus('saving');
     keepInBrowser(member.id, (s) => ({ ...s, theme: next.theme, accent: next.accent }));
     queue.current = queue.current.then(async () => {
-      const result = await saveMySettings(viewer, next);
+      const result = await saveMySettings(viewer, next, changed);
       if (result.ok) {
         lastSaved.current = result.value;
         // The online dot and the chat button read this browser's copy on every page: keep it in step with the account.
