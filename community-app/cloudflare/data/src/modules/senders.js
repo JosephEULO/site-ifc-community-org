@@ -133,12 +133,14 @@ export async function brevoRoom(env) {
 
 /**
  * What the emails about who reached out may use (noticeEmails.js): the lower of the count above and Brevo's allowance less
- * every email it took today (email_send_counts, sign-in codes too), less the emails already waiting.
+ * every email it took today (email_send_counts, sign-in codes too, and the newsletter's, which that table leaves out), less
+ * the emails already waiting.
  */
-async function noticeRoom(env) {
+export async function noticeRoom(env) {
   const all = await env.DB.prepare("select n from email_send_counts where day = ?1 and provider = 'brevo' and outcome = 'sent'").bind(nyToday()).first();
+  const letters = await env.DB.prepare('select sent + confirms as n from newsletter_daily where day = ?1').bind(nyToday()).first();
   const waiting = await env.DB.prepare("select count(*) as n from email_outbox where status = 'queued'").first();
-  return Math.min(await brevoRoom(env), 300 - (all?.n ?? 0)) - (waiting?.n ?? 0);
+  return Math.min(await brevoRoom(env), 300 - (all?.n ?? 0) - (letters?.n ?? 0)) - (waiting?.n ?? 0);
 }
 
 // Brevo and OneSignal ----------------------------------------------------------------------------------------------
@@ -1383,10 +1385,13 @@ export async function runEmailOutbox(env) {
       continue;
     }
     const stored = parse(row.data);
-    let data;
-    try { data = await prepareEmail(env, row, await withMemberLanguage(env, row.profile_id, stored && typeof stored === 'object' ? stored : {}), site); }
+    let data; let email;
+    try {
+      data = await prepareEmail(env, row, await withMemberLanguage(env, row.profile_id, stored && typeof stored === 'object' ? stored : {}), site);
+      if (data) email = renderEmail(row.template, data, { siteUrl: site, v2, signature, area: signatureAreaOptions(env) });
+    }
     catch (e) {
-      // An email about who reached out never holds up the others: it is dropped, and its news waits for the next one.
+      // An email about who reached out never holds up the others: it is dropped, and its news waits four hours.
       if (row.template !== NOTICE_TEMPLATE) throw e;
       console.error('member notice email not made', e?.message);
       await dropNoticeEmail(env, stored);
@@ -1400,7 +1405,6 @@ export async function runEmailOutbox(env) {
       results.push({ id: row.id, outcome: 'cancelled', error: why });
       continue;
     }
-    const email = renderEmail(row.template, data, { siteUrl: site, v2, signature, area: signatureAreaOptions(env) });
     // Brevo first, then the fallbacks in EMAIL_FALLBACK (src/email.js). The provider is kept in
     // provider_message_id: Resend's ids start with "resend:", Cloudflare's with "cloudflare:".
     const r = await sendTransactionalEmail(env, { kind: row.template, stream: streamOf(row.template), to: { email: to }, subject: email.subject, html: email.html, text: email.text,

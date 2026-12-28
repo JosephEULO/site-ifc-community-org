@@ -38,6 +38,8 @@ export const DAY_MAX = 3;
 export const LIKES_WAIT_MS = 2 * HOUR;
 export const LIKES_GAP_MS = 24 * HOUR;
 export const WINDOW_MS = 72 * HOUR;
+/** News this fresh waits for the next look: its time is taken before it is saved, so it may not all be there yet. */
+const SETTLE_MS = 5e3;
 export const ROOM_KEPT = 100;
 /** At most this many emails queued in one run; the rest wait ten minutes. Few, because send-emails runs every minute and
  *  each of these is read again before it goes. */
@@ -73,14 +75,15 @@ const TOLD = (who, column) => `coalesce((select max(e.${column}) from member_not
  *
  * Messages are read from the conversations, not from notifications: chat.js makes one notification for each unread stretch,
  * so somebody writing again to a member who hasn't opened the first message makes none. again: an earlier message of theirs,
- * still unread, was in an email already.
+ * still unread, was in an email already. A member who marked the notice read, archived the conversation or deleted the
+ * message for themselves has seen it.
  *
  * A notification is told when it is under both marks. The id alone isn't enough: a deleted newest row (a like taken back)
  * gives its id to the next one.
  */
 async function unseen(env, { since, upTo, at, member = null, except = '' }) {
   const [messages, connections, commentLikes] = await Promise.all([moduleOn(env, 'messages'), moduleOn(env, 'connections'), commentReactionsOn(env)]);
-  const until = at.toISOString();
+  const until = before(at, SETTLE_MS);
   const notices = (await env.DB.prepare(`select n.profile_id, m.display_name as member_name, n.kind, n.actor_id, a.display_name as actor, n.post_id, n.link, n.created_at,
       case when po.author_id = m.id then coalesce(nullif(po.title, ''), po.body) end as own_text
     from notifications n
@@ -100,8 +103,9 @@ async function unseen(env, { since, upTo, at, member = null, except = '' }) {
       and case n.kind
         when 'connection_request' then exists (select 1 from connections k where k.requester_id = n.actor_id and k.addressee_id = m.id and k.status = 'pending')
         when 'mention' then s.notify_mentions = 1
-        when 'film_feedback' then s.notify_comments = 1 and exists (select 1 from film_feedback f join films fi on fi.id = f.film_id
-          where f.author_id = n.actor_id and f.hidden_at is null and fi.owner_id = m.id and fi.id = substr(n.link, -length(fi.id)))
+        when 'film_feedback' then s.notify_comments = 1 and exists (select 1 from films fi where fi.owner_id = m.id and fi.id = substr(n.link, -length(fi.id))
+          and (exists (select 1 from film_feedback f where f.film_id = fi.id and f.author_id = n.actor_id and f.hidden_at is null)
+            or exists (select 1 from insight_notes i where i.film_id = fi.id and i.viewer_id = n.actor_id and i.hidden_at is null)))
         when 'reaction' then s.email_notices = 'all' and exists (select 1 from reactions r where r.post_id = n.post_id and r.profile_id = n.actor_id)
         else s.notify_comments = 1 end
     order by n.id limit 2000`).bind(since, upTo, member, except, connections ? 1 : 0, until).all()).results;
@@ -109,16 +113,18 @@ async function unseen(env, { since, upTo, at, member = null, except = '' }) {
       null as post_id, '/messages/' || c.id as link, min(d.created_at) as created_at, null as own_text,
       exists (select 1 from direct_messages o where o.conversation_id = c.id and o.sender_id = d.sender_id and o.hidden_at is null
         and o.created_at > coalesce(cm.last_read_at, '') and o.created_at > coalesce(cm.cleared_at, '')
-        and o.created_at <= ${TOLD('cm.profile_id', 'through_at')}) as again
+        and o.created_at > ?1 and o.created_at <= ${TOLD('cm.profile_id', 'through_at')}) as again
     from conversations c
       join conversation_members cm on cm.conversation_id = c.id
       join direct_messages d on d.conversation_id = c.id and d.created_at > ?1 and d.created_at <= ?2 and d.sender_id <> cm.profile_id and d.hidden_at is null
       join profiles m on m.id = cm.profile_id
       join account_settings s on s.profile_id = m.id
       join profiles a on a.id = d.sender_id
-    where c.last_message_at > ?1 and (?3 is null or cm.profile_id = ?3)
+    where c.last_message_at > ?1 and cm.hidden_at is null and (?3 is null or cm.profile_id = ?3)
       and d.created_at > coalesce(cm.last_read_at, '') and d.created_at > coalesce(cm.cleared_at, '')
       and d.created_at > ${TOLD('cm.profile_id', 'through_at')}
+      and d.created_at > coalesce((select max(x.read_at) from notifications x where x.profile_id = cm.profile_id and x.kind = 'message' and x.link = '/messages/' || c.id), '')
+      and not exists (select 1 from direct_message_hides h where h.message_id = d.id and h.profile_id = cm.profile_id)
       and ${PEOPLE}
       and s.email_notices <> 'off' and s.notify_messages = 1
     group by c.id, cm.profile_id, d.sender_id order by created_at limit 2000`).bind(since, until, member, except).all()).results;
@@ -196,7 +202,7 @@ export async function runNoticeEmails(env, at = new Date(), { room = Infinity } 
     // The gap is checked again inside the insert, so two runs at once queue one email.
     const res = await env.DB.batch([
       env.DB.prepare(`insert into member_notice_emails (id, profile_id, through_id, through_at, created_at)
-        select ?1, ?2, ?3, ?4, ?4 where not exists (select 1 from member_notice_emails where profile_id = ?2 and created_at > ?5)`).bind(id, profileId, upTo, now, before(at, GAP_MS)),
+        select ?1, ?2, ?3, ?6, ?4 where not exists (select 1 from member_notice_emails where profile_id = ?2 and created_at > ?5)`).bind(id, profileId, upTo, now, before(at, GAP_MS), before(at, SETTLE_MS)),
       env.DB.prepare(`insert into email_outbox (template, profile_id, data, created_at)
         select ?1, ?2, ?3, ?4 where exists (select 1 from member_notice_emails where id = ?5)`).bind(NOTICE_TEMPLATE, profileId, JSON.stringify({ notice: id }), now, id),
     ]);
@@ -210,12 +216,15 @@ export async function runNoticeEmails(env, at = new Date(), { room = Infinity } 
 
 /**
  * Text somebody else wrote, made unable to become a link: no formatting or hidden marks, no web address, and no "name.com"
- * or "a@b.c" a mail app would turn into one ("Dr.Smith" reads "Dr. Smith"). Cleaned before the addresses go and again
- * after, because taking a mark out of "ht*tps://" makes an address.
+ * a mail app would turn into one ("Dr.Smith" reads "Dr. Smith"). The marks come out until none is left, because taking one
+ * out of "ht*tps://" makes an address; after the addresses are broken up nothing more is taken out.
  */
 function unlinked(text, max) {
-  const clean = cleanTitle(String(text ?? '').normalize('NFKC').replace(/\p{Cc}+/gu, ' ').replace(/\p{Cf}+/gu, '').replace(/[<>]/g, ''), 400);
-  return cleanTitle(clean.replace(/\S*(?::\/\/|www\.)\S*/gi, ' ').replace(/[/\\@]+/g, ' ').replace(/[.\u3002\uff0e\uff61]+(?=\p{L}{2})/gu, '. '), max);
+  let t = String(text ?? '').normalize('NFKC').replace(/\p{Cc}+/gu, ' ').replace(/[\p{Cf}\p{Default_Ignorable_Code_Point}<>]+/gu, '').slice(0, 1000);
+  for (let was = null; was !== t;) { was = t; t = cleanTitle(t, 1000); }
+  t = t.replace(/\S*(?::\/\/|www\.)\S*/gi, ' ').replace(/\/{2,}|[\\@]+/g, ' ').replace(/[.\u3002]+(?=\p{M}*\p{L}[\p{L}\p{M}])/gu, '. ').replace(/\s+/g, ' ').trim();
+  const chars = [...t];
+  return chars.length > max ? `${chars.slice(0, max - 1).join('').trimEnd()}…` : t;
 }
 /** A display name fit for a subject line, at most 60 characters. */
 const nameOf = (name) => unlinked(name, 60);
@@ -254,16 +263,16 @@ export async function prepareNoticeEmail(env, row, data, { site, api = null, at 
   const token = crypto.randomUUID().replace(/-/g, '') + crypto.randomUUID().replace(/-/g, '');
   await env.DB.batch([
     // What came in while it waited rides along, so it counts as told; and the hours to the next one start now.
-    env.DB.prepare('update member_notice_emails set through_id = ?2, through_at = ?3, created_at = ?3 where id = ?1').bind(id, upTo, at.toISOString()),
+    env.DB.prepare('update member_notice_emails set through_id = ?2, through_at = ?3, created_at = ?4 where id = ?1').bind(id, upTo, before(at, SETTLE_MS), at.toISOString()),
     env.DB.prepare('insert into member_notice_unsubscribes (token_hash, profile_id, created_at) values (?1, ?2, ?3)').bind(await sha256Hex(token), row.profile_id, at.toISOString()),
   ]);
   return { ...data, firstName: nameOf(String(rows[0].member_name ?? '').trim().split(/\s+/)[0]), ...groupNotices(rows),
     unsubscribeUrl: `${site}/unsubscribe/notices?token=${token}`, oneClickUrl: api ? `${api}/notices/one-click?token=${token}` : null };
 }
 
-/** Forgets an email that could not be made, so what it was about is still news. data: its outbox row's. Never throws. */
+/** An email that could not be made told nothing: its news is news again in four hours. data: its outbox row's. Never throws. */
 export async function dropNoticeEmail(env, data) {
-  try { await env.DB.prepare('delete from member_notice_emails where id = ?1').bind(String(data?.notice ?? '')).run(); }
+  try { await env.DB.prepare("update member_notice_emails set through_id = 0, through_at = '', created_at = ?2 where id = ?1").bind(String(data?.notice ?? ''), nowIso()).run(); }
   catch (e) { console.error('member notice email not dropped', e?.message); }
 }
 

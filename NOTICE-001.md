@@ -6,7 +6,7 @@ Supplement to the shared logs, kept apart because other open pull requests edit 
 
 Owner request, Dec 28, 2026: a regular member who is not on the site gets no email when someone messages them, asks to connect, comments or likes. Add those emails, only while the member is away.
 
-Architecture impact: one new switch, one new Worker module, one new cron job on the existing ten-minute trigger, one column and two tables. It reads notifications, messages, connections and reactions as they are; no code that writes them changes. Nothing in this branch is applied to a database, released or switched on.
+Architecture impact: one new switch, one new Worker module, one new cron job on the existing ten-minute trigger, one column, two tables and two indexes on notifications. It reads notifications, messages, connections and reactions as they are; no code that writes them changes. Nothing in this branch is applied to a database, released or switched on.
 
 - One email gathers everything a member has not seen. Reason: a post that takes off must never become a pile of emails.
 - First email after 15 minutes unseen; at least four hours between two; at most three in 24 hours; likes alone at most once a day. Reason: a message is worth a prompt email, a like can wait.
@@ -39,6 +39,8 @@ A fresh reviewing agent, started by the building session, read 328e27f2 and aske
 - Saving any setting from an old tab could undo an unsubscribe. The choice is sent only when the member just picked it.
 - Also: at most 20 emails queued in a run (was 50); the day's room counts every email Brevo took and those waiting; the four hours count from the sending; an email that can't be made no longer stops the others; film feedback taken down since is left out; an index for the job's query.
 
+A second fresh agent read b9ede112, confirmed three of the four and found smaller gaps. Fixed, each with a test: nested marks could still rebuild an address in a name; private notes on a rough cut no longer made an email; somebody's first message could count as a repeat; a message marked read in the bell, archived or deleted for oneself still made one; the day's room left the newsletter out; an email that can't be made is tried again after four hours, not every ten minutes; news younger than five seconds waits for the next look, so nothing half saved is missed.
+
 Known and left: two overlapping send-emails runs can send the same row twice. That is older than this branch and affects every email; it needs its own task. Each retry of an email adds one unsubscribe token, so that a link in any copy that did arrive works; they go after 400 days.
 
 ## VERIFICATION-LOG supplement
@@ -49,7 +51,7 @@ Known and left: two overlapping send-emails runs can send the same row twice. Th
 - GitHub full run 52340256770 on 5ea845ac. First attempt: 2,882 app tests passed and 1 failed (legal.ui.test.tsx, Join and the Terms box; the intermittent failure in ERR-STACK002-16), so the later steps did not run. Second attempt: types, all 2,883 app tests, the build and the Worker bundle passed; Worker tests 1,320 passed and 1 failed.
 - That failure was right: email-signature-area.test.mjs lists every member email so each is checked for the shared signature area, and member_notices was missing from it. Added, both looks and all languages, with its unsubscribe link. All of that file passes.
 - GitHub full run 52346081343 on 328e27f2: types, 2,883 app tests, the build and 1,321 Worker tests passed.
-- After the review's fixes, on the stand-in: 21 of 22 in member-notice-emails.test.mjs pass (the other needs the real runtime), neighbours as before. Each commit after 328e27f2 needs its own full run and review; the results are in the pull request's checks.
+- After both reviews' fixes, on the stand-in: 23 of 24 in member-notice-emails.test.mjs pass (the other needs the real runtime), neighbours as before. Each commit after 328e27f2 needs its own full run and review; the results are in the pull request's checks.
 - es, fr and pt words: not yet read by a native speaker.
 
 ## HANDOFF supplement

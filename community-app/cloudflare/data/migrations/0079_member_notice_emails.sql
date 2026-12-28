@@ -20,8 +20,9 @@ create table if not exists member_notice_emails (
 );
 create index if not exists member_notice_emails_person on member_notice_emails (profile_id, created_at);
 
--- The job reads the last three days of notifications every ten minutes; there was no index on them.
+-- The job reads the last three days of notifications every ten minutes, and each member's own; there was no index on them.
 create index if not exists notifications_created_at on notifications (created_at);
+create index if not exists notifications_profile_created_at on notifications (profile_id, created_at);
 
 -- The unsubscribe link in each email: only the token's SHA-256 is kept.
 create table if not exists member_notice_unsubscribes (
