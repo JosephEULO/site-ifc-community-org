@@ -49,7 +49,9 @@ export function ProjectCardImage({ project, className, decorative }: { project: 
   const { t } = useT('studioProjects');
   const image = detailsOf(project)?.image;
   if (!image) return <Still still={project.still} className={className} decorative={decorative} />;
-  return <ProjectPicture path={image} alt={decorative ? '' : t('Details.imageAlt', { title: project.title })} className={clsx('w-full', className)} />;
+  // Full width unless the caller gives a width: both together let the full width win, and a small thumbnail filled its row.
+  const sized = /(^|\s)w-/.test(className ?? '');
+  return <ProjectPicture path={image} alt={decorative ? '' : t('Details.imageAlt', { title: project.title })} className={clsx(!sized && 'w-full', className)} />;
 }
 
 /** The banner across the top of the project's page, when one was added (null otherwise, so the page keeps its own). */

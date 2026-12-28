@@ -12,7 +12,7 @@ import { useSession } from '@/core/auth/session';
 import { useLayoutStore } from '@/core/layout';
 import { adminStore, MODULES_OFF_BY_DEFAULT } from '@/core/api/adminStore';
 import { projectStore } from '@/core/api/projectStore';
-import { aboutLeftOver, projectBlurb, startingDetails, withoutNewLogline } from './ProjectDetails';
+import { aboutLeftOver, projectBlurb, ProjectCardImage, startingDetails, withoutNewLogline } from './ProjectDetails';
 import { emptyProjectDetails, projectDetailProblems, videoEmbedUrl } from '@/core/projectsDir';
 
 function renderAt(path: string) {
@@ -275,6 +275,15 @@ describe('A founding member’s feedback (FOUNDER-001)', () => {
     expect(projectStore.byId('pr3')).toMatchObject({ summary: about, details: { logline: '', synopsis: 'The story so far.', productionCompany: 'First Frame Media' } });
     projectStore.upsert(base);
   }, 30000);
+
+  it('a small thumbnail keeps its own width; a card’s picture fills the card', () => {
+    const project = { ...projectStore.byId('pr3')!, details: { ...emptyProjectDetails(), image: PNG } };
+    const { container, rerender } = render(<ProjectCardImage project={project} className="aspect-square w-12 shrink-0" decorative />);
+    expect(container.querySelector('img')).toHaveClass('w-12');
+    expect(container.querySelector('img')).not.toHaveClass('w-full');
+    rerender(<ProjectCardImage project={project} className="aspect-[16/9]" decorative />);
+    expect(container.querySelector('img')).toHaveClass('w-full');
+  });
 
   it('Enter in the logline neither breaks the line nor sends the form', async () => {
     useSession.setState({ accountId: 'lab' });
