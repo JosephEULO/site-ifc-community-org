@@ -148,6 +148,7 @@ describe('AUD-001 auditions update', () => {
         expect(link).toHaveAttribute('target', '_blank');
         expect(link).toHaveAttribute('href', 'https://vimeo.com/123456789');
         expect(screen.queryByRole('button', { name: /Watch (self-tape|their reel)|Play the reel/ })).toBeNull();
+        expect(document.querySelector('iframe, video')).toBeNull();
         unmount();
       }
     };

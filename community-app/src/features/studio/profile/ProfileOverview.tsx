@@ -51,7 +51,7 @@ function ReelPlayer({ item }: { item: ReelItem }) {
   const video = item.entry.values.video?.trim();
   const embed = video ? embedFromUrl(video) : null;
   const playable = useReelPopupOn() ? reelPlayable(video) : null;
-  if (playable) return <ReelPopupTile info={playable} title={item.entry.values.title || tr('studioProfile:Overview.reel')} length={item.entry.values.length} still={item.entry.still} className="rounded-lg" />;
+  if (playable) return <ReelPopupTile key={item.entry.id} info={playable} title={item.entry.values.title || tr('studioProfile:Overview.reel')} length={item.entry.values.length} still={item.entry.still} className="rounded-lg" />;
   if (video && embed?.player === 'iframe') return <MediaEmbed url={video} className="my-0 rounded-lg" />;
   if (video && (video.startsWith('blob:') || embed?.player === 'video')) {
     return <video src={video} controls preload="metadata" className="block aspect-video w-full rounded-lg border border-line bg-black" aria-label={item.entry.values.title || tr('studioProfile:Overview.reel')} />;
