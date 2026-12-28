@@ -207,3 +207,10 @@ Impact: StudioTopBar.tsx (one link per width) and navGroups.ts (near-me listed).
 - Kept: the 30 days between handle changes, the 90-day hold on old handles, reserved words, who may edit a project.
 - Acceptance: no About text is lost or left blank; members already here keep their dot; before the migration everything works as today.
 - Undo: switches off, or revert the commit; the columns can stay.
+
+## RELEASE-001 (Dec 28, 2026): no blank page after a release
+
+[2026-12-28T14:01:58+00:00 | Claude Code (cloud) | claude-code | model not recorded | RELEASE-001 | Impact assessment] Owner, Dec 28, 2026, asked whether to prepare a fix for the blank page after releases: "Prepare the fix". Merging and going live need a separate yes. Branch agent/claude-code/release-001-blank-page from main bd58d400.
+- Scope: index.html (a small recovery script that runs without the app) and core/operations/staleChunkReload.ts. No switch: it must work before the app, and so before any switch, can load. No database, Worker, Cloudflare setting or new package.
+- Considered and not done: assets/404.html (Pages sends that 404 with no Cache-Control, so Cloudflare could keep it at the edge for minutes and browsers for hours); a Pages Function on every file (counts against the free daily requests); "respect existing headers" for the browser cache setting (a live setting for the whole domain, the owner's decision).
+- Undo: revert the commit and release.

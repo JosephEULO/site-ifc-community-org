@@ -30,6 +30,18 @@ describe('reload once when a page file from an older version is gone', () => {
     win.dispatchEvent(new Event('vite:preloadError', { cancelable: true }));
     expect(reload).toHaveBeenCalledTimes(2);
   });
+  it('hands the reload to the page’s own recovery when it is there, so a wrong saved copy is replaced first', () => {
+    const { win, reload } = fakeWindow();
+    const recover = vi.fn();
+    win.ifcRecoverFiles = recover;
+    installStaleChunkReload(win, () => 1_000_000);
+    const failed = 'https://community.example/assets/es-1.js';
+    win.dispatchEvent(Object.assign(new Event('vite:preloadError', { cancelable: true }), { payload: new TypeError(`Failed to fetch dynamically imported module: ${failed}`) }));
+    win.dispatchEvent(new Event('vite:preloadError', { cancelable: true }));
+    expect(recover).toHaveBeenCalledTimes(1);
+    expect(recover).toHaveBeenCalledWith(failed);
+    expect(reload).not.toHaveBeenCalled();
+  });
   it('does not reload when the browser blocks storage, so a missing file can never loop', () => {
     const target = new EventTarget();
     const reload = vi.fn();
