@@ -177,7 +177,7 @@ function ImageSlot({ slot, value, title, onChange, onBusy }: { slot: Slot; value
   const [status, setStatus] = useState<'idle' | 'uploading' | 'error'>('idle');
   const [error, setError] = useState<string | null>(null);
   const alive = useRef(true);
-  useEffect(() => () => { alive.current = false; }, []);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   const pick = async (file: File | undefined) => {
     if (!file) return;
     if (!(L.imageTypes as readonly string[]).includes(file.type)) { setStatus('error'); setError(t('Details.wrongType', { name: file.name })); return; }
@@ -261,13 +261,14 @@ function LookbookField({ value, onChange, onBusy }: { value: ProjectDetails['loo
  * logline is asked for at the top of the form, not here.
  * Calls onBusy while an upload is going, so the form can hold Save until it's done.
  */
-export function ProjectDetailsFields({ value, title, onChange, onBusy }: { value: ProjectDetails; title: string; onChange: (d: ProjectDetails) => void; onBusy: (busy: boolean) => void }) {
+export function ProjectDetailsFields({ value, title, onChange, onBusy }: { value: ProjectDetails; title: string; onChange: (change: (d: ProjectDetails) => ProjectDetails) => void; onBusy: (busy: boolean) => void }) {
   const { t } = useT('studioProjects');
   const [busy, setBusy] = useState<Record<string, boolean>>({});
   const [open, setOpen] = useState(true);
   useEffect(() => { onBusy(Object.values(busy).some(Boolean)); }, [busy, onBusy]);
   const busyFor = (k: string) => (b: boolean) => setBusy((s) => ({ ...s, [k]: b }));
-  const set = <K extends keyof ProjectDetails>(k: K, v: ProjectDetails[K]) => onChange({ ...value, [k]: v });
+  // Always onto the newest answers: an upload finishes while the member is still typing (FOUNDER-001).
+  const set = <K extends keyof ProjectDetails>(k: K, v: ProjectDetails[K]) => onChange((d) => ({ ...d, [k]: v }));
   const [festivals, setFestivals] = useState(value.festivals.join(', '));
   const videoOk = !value.videoUrl.trim() || Boolean(videoEmbedUrl(value.videoUrl));
   const videoHint = useId();

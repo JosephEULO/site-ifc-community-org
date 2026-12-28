@@ -51,7 +51,13 @@ test('a project with a picture: the poster beside the title, one opening line, E
     await expect(dialog.getByLabel(/^What it’s about/)).toHaveCount(0);
     await dialog.getByLabel(/^Title/).fill(title);
     await dialog.getByLabel(/^Logline/).fill(line);
-    if (picture) await dialog.locator('input[type=file]').first().setInputFiles({ name: 'poster.png', mimeType: 'image/png', buffer: poster() });
+    if (picture) {
+      await dialog.locator('input[type=file]').first().setInputFiles({ name: 'poster.png', mimeType: 'image/png', buffer: poster() });
+      await dialog.getByLabel(/^Synopsis/).fill('Typed while the picture uploads.');
+      await expect(dialog.getByRole('img', { name: `${title}: project image` })).toBeVisible();
+      await expect(dialog.getByRole('button', { name: 'Create project' })).toBeEnabled();
+      await expect(dialog.getByLabel(/^Synopsis/)).toHaveValue('Typed while the picture uploads.');
+    }
     await shot(page, picture ? 'create' : 'create-second');
     await dialog.getByRole('button', { name: 'Create project' }).click();
     await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();

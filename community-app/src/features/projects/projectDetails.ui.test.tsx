@@ -161,6 +161,27 @@ describe('A founding member’s feedback (FOUNDER-001)', () => {
     expect(projectStore.byId(ids[1]!)).toMatchObject({ summary: 'The reel plays a day that never happened.', details: { logline: 'The reel plays a day that never happened.', synopsis: 'Second Reel synopsis.', productionCompany: 'Second Reel Pictures' } });
   }, 40000);
 
+  it('what is typed while a picture uploads is kept, and so is the picture', async () => {
+    useSession.setState({ accountId: 'lab' });
+    const router = renderAt('/projects');
+    const dialog = await openCreate();
+    await userEvent.type(within(dialog).getByLabelText(/^Title/), 'Night Swim');
+    const file = new File([new Uint8Array([137, 80, 78, 71])], 'poster.png', { type: 'image/png' });
+    await userEvent.upload(dialog.querySelector<HTMLInputElement>('input[type=file]')!, file);
+    expect(await within(dialog).findByRole('status')).toHaveTextContent('Uploading');
+    await userEvent.type(within(dialog).getByLabelText(/^Logline/), 'She swims out every night.');
+    await userEvent.type(within(dialog).getByLabelText(/^Synopsis/), 'Mara keeps looking.');
+    expect(within(dialog).getByRole('status')).toHaveTextContent('Uploading');
+    await waitFor(() => expect(within(dialog).queryByRole('status')).not.toBeInTheDocument(), W);
+    expect(within(dialog).getByLabelText(/^Logline/)).toHaveValue('She swims out every night.');
+    expect(within(dialog).getByLabelText(/^Synopsis/)).toHaveValue('Mara keeps looking.');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Create project' }));
+    await waitFor(() => expect(router.state.location.pathname).toMatch(/^\/projects\/pr-new-/), W);
+    const saved = projectStore.byId(router.state.location.pathname.split('/').pop()!)!;
+    expect(saved.details).toMatchObject({ logline: 'She swims out every night.', synopsis: 'Mara keeps looking.' });
+    expect(saved.details?.image).toBeTruthy();
+  }, 30000);
+
   it('clearing the last detail doesn’t fold the section away while you type', async () => {
     useSession.setState({ accountId: 'lab' });
     renderAt('/projects');
