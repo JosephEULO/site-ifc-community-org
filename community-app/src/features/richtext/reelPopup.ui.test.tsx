@@ -85,6 +85,24 @@ describe('demo reels in a pop-up card (Joey, 2026-11-26)', () => {
     expect(reelPlayable('')).toBeNull();
   });
 
+  it('whatever is pasted, the card only ever gets an https address, and a frame only YouTube’s or Vimeo’s (the four CodeQL notes on #174)', () => {
+    const hostile = [
+      'javascript:alert(1)//.mp4', 'JaVaScRiPt:alert(1)', ' javascript:alert(1)', 'java\nscript:alert(1)', 'data:text/html,<script>alert(1)</script>.mp4',
+      'vbscript:msgbox(1)', 'file:///etc/passwd.mp4', '//cdn.example.com/reel.mp4', 'http://cdn.example.com/reel.mp4', 'https://user:pass@cdn.example.com/reel.mp4',
+      'https://youtu.be/"><script>', 'https://youtube.com.evil.example/watch?v=dQw4w9WgXcQ', 'https://player.vimeo.com.evil.example/video/76979871',
+      'https://vimeo.com/76979871"onload="alert(1)', '<img src=x onerror=alert(1)>.mp4',
+    ];
+    for (const link of hostile) expect(reelPlayable(link), link).toBeNull();
+    const odd = reelPlayable('https://cdn.example.com/a"onerror="alert(1)<b>.mp4?x="<i>')!;
+    expect(odd.player).toBe('video');
+    expect(odd.src).not.toMatch(/["<>]/);
+    for (const link of [YT, 'https://www.youtube.com/shorts/dQw4w9WgXcQ?t=5', 'https://vimeo.com/76979871', 'https://cdn.example.com/reel.mp4']) {
+      const info = reelPlayable(link)!;
+      for (const address of [info.src!, info.href]) expect(new URL(address).protocol, address).toBe('https:');
+      if (info.player === 'iframe') expect(['www.youtube-nocookie.com', 'player.vimeo.com']).toContain(new URL(info.src!).host);
+    }
+  });
+
   it('a blob: link plays only when it is a file this page holds, and its address is rebuilt', () => {
     const id = '0f8fad5b-d9cb-469f-a165-70867728950e';
     const own = `blob:${window.location.origin}/${id}`;
