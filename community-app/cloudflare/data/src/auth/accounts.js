@@ -6,6 +6,7 @@ import { randomToken, keyedHash } from './crypto.js';
 import { moduleOn } from '../modules.js';
 import { HttpError } from '../http.js';
 import { handleFromName, nextFreeHandle } from '../rules/profile.js';
+import { quietOnlineDotOn } from '../modules.js';
 import { sendTransactionalEmail } from '../email.js';
 import { brandedEmail, emailTemplateV2On } from '../emailLayout.js';
 import { signatureAreaBlock, signatureAreaOptions } from '../emailSignatureArea.js';
@@ -64,9 +65,13 @@ export async function newAccountStatements(env, profileId, email, name) {
   const first = words.split(' ')[0];
   const last = words.slice(first.length + 1);
   const handle = await nextFreeHandle(env, handleFromName(first, last));
+  const quiet = await quietOnlineDotOn(env);
   return [
     env.DB.prepare('insert into profiles (id, email, display_name, handle) values (?1, ?2, ?3, ?4)').bind(profileId, email, displayName, handle),
-    env.DB.prepare('insert into account_settings (profile_id) values (?1)').bind(profileId),
+    // Their dot starts off while quiet_online_dot is on (FOUNDER-001); members who are already here keep what they have.
+    quiet
+      ? env.DB.prepare('insert into account_settings (profile_id, show_online) values (?1, 0)').bind(profileId)
+      : env.DB.prepare('insert into account_settings (profile_id) values (?1)').bind(profileId),
     // Everyone is in the Lounge (Joey, 2026-11-11), in the same step as the account itself.
     env.DB.prepare("insert or ignore into space_members (space_id, profile_id) select id, ?1 from spaces where kind = 'lounge'").bind(profileId),
   ];

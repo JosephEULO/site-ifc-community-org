@@ -20,6 +20,7 @@ import { NewMessageButton } from '../collab/MessageButton';
 import { NotificationList, useMyNotifications } from '../notifications/NotificationsPage';
 import { SupportChatView } from './SupportChatView';
 import { useDockedMode } from './DockedChats';
+import { useChatIconHidden } from '@/core/settings/chatIcon';
 
 export type DockTab = 'lounge' | 'messages' | 'notifications' | 'support' | 'help';
 /**
@@ -113,6 +114,8 @@ export function ChatDock() {
   // Docked desktop chat (docked_desktop_chat): the bubble column opens this window, so its round button steps aside and the
   // window docks along the bottom, left of the column.
   const docked = useDockedMode();
+  // chat_icon_setting: members can keep the button to Messages; an open window keeps its button until it's closed.
+  const iconHidden = useChatIconHidden();
   // Four tabs on a phone: Help lives at the top of Support there.
   const fourUp = extra && phone;
   const tabs = TABS.filter((tb) => (tb.id !== 'messages' || dms) && (tb.id !== 'lounge' || loungeOn) && (extra || !EXTRA_TABS.has(tb.id)) && !(fourUp && tb.id === 'help'));
@@ -236,7 +239,7 @@ export function ChatDock() {
           </m.div>
         )}
       </AnimatePresence>
-      {!docked && <button
+      {!docked && (open || !iconHidden) && <button
         ref={buttonRef}
         type="button"
         onClick={() => (open ? close() : openDock())}

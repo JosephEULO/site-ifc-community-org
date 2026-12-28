@@ -10,12 +10,13 @@ import { eraseStatements } from './operations.js';
 import { json, readJson, HttpError, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { staffMayEditProfile } from '../policies.js';
-import { moduleOn } from '../modules.js';
+import { tellPresence } from '../presence.js';
+import { chatIconSettingOn, handleChoiceOn, moduleOn } from '../modules.js';
 import { LOOK_COLUMNS, lookJson, bannerBadgesJson } from './profileBanner.js';
 import { PROFILE_COLUMNS, fromRow, rolesOf, loadProfileRow, demoOn, seesFullProfile, profileIsPublic, memberCards, locationFor } from '../profiles.js';
 import {
   Problems, raiseProblems, btrim, plainLength, basicsProblems, bioProblems, pictureProblem, cleanLinks, linksProblems, cleanPortfolio,
-  portfolioProblems, roleSelectionProblems, replaceRolesStatements, handleChangeProblems, profileLayoutOk, profileCardOrderOk,
+  portfolioProblems, roleSelectionProblems, replaceRolesStatements, handleChangeProblems, handleLockedUntil, earlyHandleFixLeft, profileLayoutOk, profileCardOrderOk,
   ONBOARDING_STEPS, onboardingJson, jsonChanged,
 } from '../rules/profile.js';
 
@@ -46,13 +47,16 @@ async function rolesJson(env, id) {
 }
 
 /** private.apply_handle_change, as statements. */
-function handleChangeStatements(env, actor, target, displayName, oldHandle, next) {
+function handleChangeStatements(env, actor, target, { display_name: displayName, handle: oldHandle, handle_changed_at: changedAt }, next) {
   const now = nowIso();
+  // A change of your own inside the 30 days only gets this far on the one early change (handleChangeProblems), so it's used now.
+  const early = actor.role !== 'super_admin' && target === actor.id && handleLockedUntil(changedAt);
   return [
     env.DB.prepare('delete from private_handle_holds where handle = ?1 and profile_id = ?2').bind(next, target),
     env.DB.prepare(`insert into private_handle_holds (handle, profile_id, held_until) values (?1, ?2, ?3)
       on conflict (handle) do update set profile_id = excluded.profile_id, held_until = excluded.held_until`).bind(oldHandle.toLowerCase(), target, new Date(Date.now() + 90 * 86400e3).toISOString()),
     env.DB.prepare('update profiles set handle = ?2, handle_changed_at = ?3 where id = ?1').bind(target, next, now),
+    ...(early ? [env.DB.prepare('update profiles set handle_early_fix_at = ?2 where id = ?1').bind(target, now)] : []),
     auditStatement(env, actor.id, 'member', target === actor.id ? `${displayName} changed their handle` : `Changed ${displayName}'s handle`,
       { detail: `@${oldHandle} → @${next}`, action: 'handle_change' }),
   ];
@@ -119,7 +123,7 @@ async function saveProfile({ env, request, actor }) {
       title: 'title' in profile ? btrim(profile.title ?? '') || null : old.title ?? null,
     };
     const stmts = [];
-    if (handleChanges) stmts.push(...handleChangeStatements(env, actor, target, old.display_name, old.handle, nextHandle));
+    if (handleChanges) stmts.push(...handleChangeStatements(env, actor, target, old, nextHandle));
     stmts.push(env.DB.prepare('update profiles set display_name = ?2, pronouns = ?3, location = ?4, bio = ?5, open_to_collaborate = ?6, links = ?7, portfolio = ?8, updated_at = ?9, title = ?10 where id = ?1')
       .bind(target, next.display_name, next.pronouns, next.location, next.bio, next.open_to_collaborate ? 1 : 0, JSON.stringify(next.links), JSON.stringify(next.portfolio), nowIso(), next.title));
     stmts.push(...replaceRolesStatements(env, target, profile.roles));
@@ -154,9 +158,20 @@ async function changeHandle({ env, request, actor }) {
     if (!old || old.deleted_at) return fail('Profile not found.', 404);
     if (next === old.handle) return fail('That is already your handle.');
     raiseProblems(await handleChangeProblems(env, actor, target, next));
-    await env.DB.batch(handleChangeStatements(env, actor, target, old.display_name, old.handle, next));
+    await env.DB.batch(handleChangeStatements(env, actor, target, old, next));
     return json(await loadProfileRow(env, actor, target));
   });
+}
+
+/**
+ * GET /profile/handle-rules (handle_choice, FOUNDER-001): what this member may do with their handle right now.
+ * choose: pick it in the setup steps, once, while the setup is unfinished and the handle has never changed.
+ * earlyFix: the one change inside the 30 days is still theirs.
+ */
+async function handleRules({ env, actor }) {
+  if (!(await handleChoiceOn(env))) return json({ choose: false, earlyFix: false });
+  const p = await env.DB.prepare('select onboarding_finished_at, handle_changed_at, handle_early_fix_at from profiles where id = ?1').bind(actor.id).first();
+  return json({ choose: Boolean(p) && !p.onboarding_finished_at && !p.handle_changed_at, earlyFix: Boolean(p) && !p.handle_early_fix_at });
 }
 
 /** One of the three small staff-logged saves: skills, card order, layout. */
@@ -335,7 +350,13 @@ async function saveOnboardingStep({ env, request, actor }) {
         raiseProblems([pictureProblem(d.banner)].filter(Boolean));
         set('banner = ?2', JSON.stringify(d.banner));
       } else if (step === 'basics') {
-        raiseProblems(basicsProblems(d));
+        // Choosing a handle (handle_choice, FOUNDER-001): the same rules and records as a change in Settings, so it starts the 30 days.
+        const wanted = typeof d.handle === 'string' && (await handleChoiceOn(env)) ? btrim(d.handle).replace(/^@/, '') : null;
+        const old = wanted === null ? null : await profileFor(env, actor.id);
+        const picks = old && wanted !== old.handle;
+        const late = picks && (p.onboarding_finished_at || old.handle_changed_at);
+        raiseProblems([...basicsProblems(d), ...(late ? ['You can change your handle in Settings.'] : picks ? await handleChangeProblems(env, actor, actor.id, wanted) : [])]);
+        if (picks) stmts.push(...handleChangeStatements(env, actor, actor.id, old, wanted));
         set('display_name = ?2, location = ?3, pronouns = ?4', btrim(d.displayName), btrim(d.location), btrim(d.pronouns ?? '') || null);
       } else if (step === 'roles') {
         const keep = (await rolesJson(env, actor.id)).map((r) => r[0]);
@@ -363,7 +384,7 @@ async function saveOnboardingStep({ env, request, actor }) {
 
 // Settings -------------------------------------------------------------------------------------------------
 
-const SETTINGS_BOOL = ['notify_mentions', 'notify_comments', 'notify_events', 'notify_space_activity', 'show_location', 'show_online', 'notify_messages', 'notify_live', 'guide_mention', 'guide_introduce', 'guide_message', 'guide_email'];
+const SETTINGS_BOOL = ['notify_mentions', 'notify_comments', 'notify_events', 'notify_space_activity', 'show_location', 'show_online', 'notify_messages', 'notify_live', 'guide_mention', 'guide_introduce', 'guide_message', 'guide_email', 'chat_icon_messages_only'];
 // Accent colours (Joey, 2026-11-27; migration 0012_member_accent): the same list as src/core/settings/accentColors.ts.
 const ACCENTS = ['gold', 'amber', 'rose', 'violet', 'blue', 'cyan', 'emerald', 'silver'];
 const SETTINGS_TEXT = { accent: ACCENTS, theme: ['dark', 'light', 'system'], email_digest: ['off', 'daily', 'weekly'], profile_visible_to: ['everyone', 'members'], who_can_tag: ['everyone', 'shared', 'nobody'], who_can_message: ['everyone', 'shared', 'nobody'] };
@@ -380,7 +401,10 @@ async function getSettings({ env, actor }) {
 async function saveSettings({ env, request, actor }) {
   const b = await readJson(request);
   const sets = []; const vals = [];
-  for (const k of SETTINGS_EDITABLE) {
+  // The chat button setting (chat_icon_setting, FOUNDER-001) is saved only while its switch is on; before its migration
+  // there is no column, and an unknown column would refuse every settings save.
+  const editable = 'chat_icon_messages_only' in b && (await chatIconSettingOn(env)) ? [...SETTINGS_EDITABLE, 'chat_icon_messages_only'] : SETTINGS_EDITABLE;
+  for (const k of editable) {
     if (!(k in b)) continue;
     const v = b[k];
     if (SETTINGS_BOOL.includes(k)) { if (typeof v !== 'boolean') return fail('Your settings could not be saved.'); vals.push(v ? 1 : 0); }
@@ -390,6 +414,7 @@ async function saveSettings({ env, request, actor }) {
   if (!sets.length) return fail('Nothing to save.');
   await env.DB.prepare(`update account_settings set ${sets.join(', ')}, updated_at = '${nowIso()}' where profile_id = ?1`).bind(actor.id, ...vals).run();
   const r = await env.DB.prepare('select * from account_settings where profile_id = ?1').bind(actor.id).first();
+  if (r && 'show_online' in b) await tellPresence(env, actor.id, r.show_online === 1);
   return r ? json(settingsOut(r)) : fail('Your settings could not be saved.');
 }
 
@@ -472,6 +497,7 @@ export const memberRoutes = [
   { method: 'GET', path: '/profiles/:id', module: 'accounts', allow: anyone, handler: getProfile },
   { method: 'POST', path: '/profile/save', module: 'accounts', allow: member, handler: saveProfile },
   { method: 'POST', path: '/profile/handle', module: 'accounts', allow: member, handler: changeHandle },
+  { method: 'GET', path: '/profile/handle-rules', module: 'handle_choice', allow: member, handler: handleRules },
   { method: 'POST', path: '/profile/skills', module: 'accounts', allow: member, handler: saveSkills },
   { method: 'POST', path: '/profile/card-order', module: 'accounts', allow: member, handler: saveCardOrder },
   { method: 'POST', path: '/profile/layout', module: 'accounts', allow: member, handler: saveLayout },

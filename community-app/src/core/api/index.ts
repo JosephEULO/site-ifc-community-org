@@ -73,6 +73,7 @@ export const getCommunityStats = pick('getCommunityStats');
 export const getAdminSummary: typeof mock.getAdminSummary = BACKEND === 'cloudflare' ? cf.getAdminSummary : mock.getAdminSummary;
 export const findCredits = pick('findCredits');
 export const changeHandle = pick('changeHandle');
+export const getHandleRules = pick('getHandleRules');
 export const signUp = pick('signUp');
 export const signIn = pick('signIn');
 export const signOut = pick('signOut');

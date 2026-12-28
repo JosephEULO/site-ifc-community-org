@@ -12,6 +12,8 @@ import { normalizeLayout, layoutProblems } from '@/core/profile/layout';
 import { cardOrderProblems, normalizeCardOrder, type CardOrder } from '@/core/profile/cardOrder';
 import { normalizeSkills, skillProblems } from '@/core/profile/skills';
 import { cleanLinks } from '../profile/links';
+import type { HandleRules } from '../profile/handles';
+import { adminStore } from './adminStore';
 import { emailSchema, issues, onboardingProgress, signUpSchema, type AccountSession, type OnboardingProgress, type OnboardingStep } from '../auth/account';
 import { DEFAULT_SETTINGS, settingsProblems } from '../settings/settingsStore';
 import { normalizeRichText } from '../richtext';
@@ -153,6 +155,13 @@ export const changeHandle: typeof Mock.changeHandle = async (_claimed, memberId,
   return r.ok ? { ok: true, value: toMember(r.value) } : fail(r.error);
 };
 
+/** What this member may do with their handle now (handle_choice). While the switch is off the route is closed, and nothing changes. */
+export const getHandleRules: typeof Mock.getHandleRules = async () => {
+  if (!adminStore.isModuleOn('handle_choice')) return { choose: false, earlyFix: false };
+  const r = await call<HandleRules>('/profile/handle-rules');
+  return r.ok ? r.value : { choose: false, earlyFix: false };
+};
+
 export const saveProfileSkills: typeof Mock.saveProfileSkills = async (_claimed, memberId, skills) => {
   const problems = skillProblems(skills);
   if (problems.length) return { ok: false, errors: problems };
@@ -243,7 +252,9 @@ export const saveMySettings: typeof Mock.saveMySettings = async (_claimed, setti
   if (problems.length) return { ok: false, errors: problems };
   // The accent colour is saved on Cloudflare only (account_settings.accent, D1 migration 0012); toSettingsRow stays
   // as Supabase has it, so a rollback to Supabase doesn't send a column it lacks.
-  const r = await call<SettingsRow>('/settings', { method: 'PUT', body: { ...toSettingsRow(settings), accent: settings.accent } });
+  const r = await call<SettingsRow>('/settings', { method: 'PUT', body: { ...toSettingsRow(settings), accent: settings.accent,
+    // The chat button setting: only while its switch is on (migration 0091); the data service checks the switch too.
+    ...(adminStore.isModuleOn('chat_icon_setting') ? { chat_icon_messages_only: settings.chat.iconOnlyInMessages } : {}) } });
   return r.ok ? { ok: true, value: toSettings(r.value) } : fail(r.error);
 };
 

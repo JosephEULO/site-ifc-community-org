@@ -11,6 +11,7 @@ import { canEditMemberImages, canEditMemberProfile } from '@/core/permissions';
 import { HeroBanner } from '../hero/HeroBanner';
 import { isSuperAdmin } from '@/core/permissions';
 import { useRefreshAfterPicture } from '../media/usePictureSaver';
+import { useCurrentAddress } from './currentAddress';
 import { useViewer } from '@/core/auth/useViewer';
 import { categoryText, profileCategory } from '@/core/taxonomy';
 import { useT } from '@/core/i18n';
@@ -34,10 +35,13 @@ export function ProfilePage() {
   // Shaped for whoever is asking: a signed-out visitor gets only the card of a members-only profile.
   const { data: page, isLoading } = useQuery({ queryKey: ['member', handle, account.id], queryFn: () => getProfilePage(viewer, handle) });
   const member = page?.member;
+  const movedTo = useCurrentAddress(member);
   const { data: feed } = useQuery({ queryKey: ['feed', account.id], queryFn: () => getFeed(viewer), enabled: Boolean(page?.full) });
 
   if (isLoading) return <Skeleton className="h-96" />;
   if (!member) return <EmptyState page title={t('memberNotFound')} action={<ButtonLink to="/members" variant="secondary">{t('browseMembers')}</ButtonLink>} />;
+  // An old handle's link moves on to the member's current one (FOUNDER-001).
+  if (movedTo) return <Navigate to={movedTo} replace state={{ moved: true }} />;
   // An AI guide has its own page, for members only (custom guides, 2026-11-13).
   if (member.isAi && !member.isDemo) return <Navigate to={`/guides/${member.handle}`} replace />;
   if (!page.full) return <ProfileCardView member={member} />;

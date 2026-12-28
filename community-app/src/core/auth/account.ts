@@ -73,7 +73,8 @@ export interface PictureInput { src: string; focusX: number; focusY: number; zoo
 export interface OnboardingData {
   photo: { avatar: PictureInput };
   cover: { banner: PictureInput };
-  basics: { displayName: string; location: string; pronouns?: string };
+  /** handle: only while handle_choice is on, for a new member choosing theirs (FOUNDER-001). */
+  basics: { displayName: string; location: string; pronouns?: string; handle?: string };
   roles: { roles: RoleSelection[] };
   bio: { bio: string; openToCollaborate?: boolean };
 }

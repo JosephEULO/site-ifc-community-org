@@ -1002,6 +1002,18 @@
     "near_me": {
       "label": "Cerca de mí",
       "description": "Una opción Cerca de mí en el menú y en Descubrir. Abre una página con las personas, proyectos, eventos, trabajos (bolsa de trabajo) y oportunidades (castings) cerca del miembro: primero su ciudad y luego el resto de su estado de EE. UU. Los lugares salen de lo que cada miembro puso en su perfil y eligió mostrar, y de lo escrito en cada anuncio; un proyecto cuenta como cercano cuando lo está quien lo dirige. También muestra su capítulo local, equipos indie, proyecciones, miembros nuevos y personas disponibles para trabajar, y lo que el Collective hace en línea. Nunca usa la ubicación del dispositivo. Cada parte sigue su propio interruptor. Empieza apagado."
+    },
+    "quiet_online_dot": {
+      "label": "Punto de conexión apagado para miembros nuevos",
+      "description": "Los miembros nuevos empiezan con “Mostrar cuando estoy en línea” apagado, así que nadie ve un punto verde en su foto hasta que lo encienden en Ajustes. Los miembros que ya están aquí conservan lo que tienen ahora. Empieza apagado."
+    },
+    "chat_icon_setting": {
+      "label": "Ajuste del botón de chat",
+      "description": "Un ajuste para los miembros: mostrar el botón redondo de chat solo en Mensajes y no en todas las páginas. Empieza como ahora, en todas las páginas, y cada miembro decide. Una ventana de chat ya abierta se queda hasta que se cierra. Necesita Mensajes. Empieza apagado."
+    },
+    "handle_choice": {
+      "label": "Elegir el nombre de usuario al registrarse",
+      "description": "Los miembros nuevos ven el nombre de usuario creado a partir de su nombre mientras completan su perfil, y pueden elegir otro ahí. Elegir uno cuenta como su cambio, así que empiezan los 30 días. Cada miembro tiene además un cambio anticipado dentro de los 30 días, una sola vez, para corregirlo si no está bien. Después, una vez cada 30 días, como antes. Los enlaces antiguos al perfil funcionan 90 días. Empieza apagado."
     }
   },
   "spaceModules": {
