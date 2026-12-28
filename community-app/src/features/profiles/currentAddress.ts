@@ -18,5 +18,7 @@ export function currentAddress(asked: string, member: Pick<Member, 'handle'>, at
 export function useCurrentAddress(member: Pick<Member, 'handle'> | undefined): string | null {
   const { handle = '' } = useParams();
   const at = useLocation();
-  return member ? currentAddress(handle, member, at) : null;
+  // Moved here once already: stay, so two remembered pages that point at each other can't bounce the member between them.
+  if (!member || (at.state as { moved?: boolean } | null)?.moved) return null;
+  return currentAddress(handle, member, at);
 }

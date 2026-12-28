@@ -14,7 +14,7 @@ import { AdminDialog, Errors, inputClass, labelClass } from '@/features/admin/Ad
 import { goldButton, Pill, SectionTitle, smallOutline, StudioCard, type PillTone } from '../kit';
 import { formatText, needText, stageKeyText } from '../terms';
 import { fmtList, fmtNumber, useT } from '@/core/i18n';
-import { aboutLeftOver, projectBlurb, ProjectCardImage, ProjectDetailsFields, projectDetailsOn, startingDetails } from '@/features/projects/ProjectDetails';
+import { aboutLeftOver, projectBlurb, ProjectCardImage, ProjectDetailsFields, projectDetailsOn, startingDetails, withoutNewLogline } from '@/features/projects/ProjectDetails';
 
 export interface DirProject extends ProjectPreview { dir: ProjectDirEntry }
 
@@ -302,11 +302,12 @@ export function ProjectDialog({ project, onClose, onSaved }: { project?: DirProj
   const [busy, setBusy] = useState(false);
   // Image, banner, video and the rest (project_details, Joey 2026-11-28): only while the switch is on.
   const detailsOn = projectDetailsOn();
-  const [details, setDetails] = useState(() => startingDetails(project));
+  const [starting] = useState(() => startingDetails(project));
+  const [details, setDetails] = useState(starting);
   // The logline takes the place of "What it's about" while the details are on (FOUNDER-001). The project list, search,
   // saved projects and the reports queue read the summary, so the logline is saved as the summary too. The old box only
   // stays for an older project whose About text fits nowhere else.
-  const [keepAbout] = useState(() => !detailsOn || aboutLeftOver(project, startingDetails(project)));
+  const [keepAbout] = useState(() => !detailsOn || aboutLeftOver(project, starting));
   const [uploading, setUploading] = useState(false);
   const loglineHint = useId();
   const { t } = useT('studioProjects');
@@ -316,8 +317,10 @@ export function ProjectDialog({ project, onClose, onSaved }: { project?: DirProj
       <form className="mt-5 flex flex-col gap-4" onSubmit={async (e) => {
         e.preventDefault();
         const logline = details.logline.trim();
-        const data = { ...input, summary: keepAbout ? input.summary : logline, lookingFor: roles.split(',').map((x) => x.trim()).filter(Boolean), ...(detailsOn ? { details } : {}) };
-        const shortLogline = !keepAbout && [...logline].length < LOGLINE_MIN;
+        // Another change to an older project doesn't wait for a logline: with none written, its About text stays where it was.
+        const asBefore = project && !keepAbout && [...logline].length < LOGLINE_MIN ? withoutNewLogline(project, starting, details) : null;
+        const data = { ...input, summary: keepAbout || asBefore ? input.summary : logline, lookingFor: roles.split(',').map((x) => x.trim()).filter(Boolean), ...(detailsOn ? { details: asBefore ?? details } : {}) };
+        const shortLogline = !keepAbout && !asBefore && [...logline].length < LOGLINE_MIN;
         const problems = [
           ...(shortLogline ? [t('Details.errors.loglineShort', { min: LOGLINE_MIN, max: PROJECT_DETAIL_LIMITS.logline })] : []),
           // The logline's own message above says what to fix; the summary's would name a box that isn't there.
@@ -337,7 +340,7 @@ export function ProjectDialog({ project, onClose, onSaved }: { project?: DirProj
         {detailsOn && (
           <label className={labelClass}>{t('Details.logline')}
             <textarea value={details.logline} rows={2} maxLength={PROJECT_DETAIL_LIMITS.logline} onChange={(e) => setDetails((d) => ({ ...d, logline: e.target.value.replace(/\n/g, ' ') }))}
-              className={inputClass} placeholder={t('Details.loglinePlaceholder')} required={!keepAbout} aria-describedby={loglineHint} />
+              className={inputClass} placeholder={t('Details.loglinePlaceholder')} required={!keepAbout && !project} onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) e.preventDefault(); }} aria-describedby={loglineHint} />
             <span id={loglineHint} className="text-xs font-normal normal-case tracking-normal text-muted">{t('Details.loglineHint')}</span>
           </label>
         )}

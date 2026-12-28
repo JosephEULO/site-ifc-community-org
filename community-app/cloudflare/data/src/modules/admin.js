@@ -131,6 +131,10 @@ const SERVICE_MODULE_NEEDS = {
   realtime_video: 'Save the Cloudflare Realtime app ID and app secret in Admin, API keys first.',
 };
 
+// Switches that read columns their own migration adds (0091, FOUNDER-001). Turned on before it, settings saves and handle
+// changes would fail, so they wait for their row, which the same migration makes.
+const NEEDS_MIGRATION_FIRST = new Set(['quiet_online_dot', 'chat_icon_setting', 'handle_choice']);
+
 /** setCommunityModule: "super-admin switches modules", with the triggers on community_modules: guard_service_module
  *  (a free service needs its keys saved first), audit_settings ("Turned on/off <id>") and demo_guides_follow_module. */
 async function setCommunityModule({ env, actor, params, request }) {
@@ -144,6 +148,7 @@ async function setCommunityModule({ env, actor, params, request }) {
     // turning one of those on with no row is a real change: it is audited, and the teen interlock below sees it.
     const was = row ? row.enabled === 1 : !(id === 'demo_content' || SEEDED_OFF.has(id));
     const next = Boolean(on);
+    if (next && !row && NEEDS_MIGRATION_FIRST.has(id)) refuse('This switch needs its database update first.');
     // guard_service_module: a free service is switched on only with its keys saved (a missing row counts as off here).
     // On Cloudflare the keys are the data service's own secrets, set in the Cloudflare dashboard (services.js).
     if (next && row?.enabled !== 1 && SERVICE_MODULE_KEYS[id] && !serviceModuleReady(env, id)) refuse(SERVICE_MODULE_NEEDS[id]);

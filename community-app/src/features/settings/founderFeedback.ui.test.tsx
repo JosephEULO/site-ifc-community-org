@@ -2,10 +2,10 @@
  * A founding member's feedback (FOUNDER-001): the online dot, the chat button setting, choosing a handle and old profile
  * links. Each new behaviour sits behind its own switch, off to start.
  */
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, renderHook, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { createMemoryRouter, RouterProvider } from 'react-router';
+import { createMemoryRouter, MemoryRouter, Route, RouterProvider, Routes } from 'react-router';
 import { afterEach, describe, expect, it } from 'vitest';
 import { routes } from '@/app/router';
 import { adminStore } from '@/core/api/adminStore';
@@ -16,7 +16,7 @@ import { onlineMemberIds } from '@/core/community/mockCommunity';
 import { useLayoutStore } from '@/core/layout';
 import { inMessages } from '@/core/settings/chatIcon';
 import { settingsFor, useSettingsStore } from '@/core/settings/settingsStore';
-import { currentAddress } from '@/features/profiles/currentAddress';
+import { currentAddress, useCurrentAddress } from '@/features/profiles/currentAddress';
 
 const W = { timeout: 8000 };
 function renderAt(path: string) {
@@ -161,4 +161,14 @@ describe('old profile links', () => {
     expect(router.state.location.search).toBe('?from=card');
     expect(await screen.findByRole('heading', { level: 1, name: /Theo Marsh/ }, W)).toBeInTheDocument();
   }, 20000);
+});
+
+describe('old profile links (moving on once)', () => {
+  const at = (state?: unknown) => renderHook(() => useCurrentAddress({ handle: 'new' }), {
+    wrapper: ({ children }) => <MemoryRouter initialEntries={[{ pathname: '/members/old', state }]}><Routes><Route path="/members/:handle" element={children} /></Routes></MemoryRouter>,
+  }).result.current;
+  it('moves on from an old link, and never a second time in a row', () => {
+    expect(at()).toBe('/members/new');
+    expect(at({ moved: true })).toBeNull();
+  });
 });

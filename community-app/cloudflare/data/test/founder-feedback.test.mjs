@@ -77,6 +77,37 @@ test('presence follows the saved setting: with it off, a page that says "show" s
   shown.ws.close(1000, 'bye'); watcher.ws.close(1000, 'bye');
 });
 
+test('turning the dot off hides the member at once, whatever their other open pages say, and turning it on lists them again', async () => {
+  const m = await join('Ivy Lane');
+  const put = (body) => w.call('/settings', { method: 'PUT', token: m.token, body });
+  const open = async (protocols) => {
+    const res = await w.mf.dispatchFetch('https://data.local/presence', { headers: { Upgrade: 'websocket', Origin: ORIGIN, 'Sec-WebSocket-Protocol': protocols.join(', ') } });
+    let last = []; res.webSocket.addEventListener('message', (e) => { if (e.data !== 'pong') last = JSON.parse(e.data).ids; });
+    res.webSocket.accept();
+    return { ws: res.webSocket, listed: () => last.includes(m.id) };
+  };
+  const settle = () => new Promise((r) => setTimeout(r, 300));
+  const watcher = await open(['ifc-presence']);
+  const phone = await open(['ifc-presence', m.token]);
+  const laptop = await open(['ifc-presence', m.token]);
+  for (const s of [phone, laptop]) s.ws.send(JSON.stringify({ type: 'show', on: true }));
+  await settle();
+  assert.ok(watcher.listed());
+  // Turned off on the laptop; the phone still says "show", and says it again.
+  assert.equal((await put({ show_online: false })).body.show_online, false);
+  await settle();
+  assert.ok(!watcher.listed(), 'hidden at once');
+  phone.ws.send(JSON.stringify({ type: 'show', on: false }));
+  phone.ws.send(JSON.stringify({ type: 'show', on: true }));
+  await put({ theme: 'light' });
+  await settle();
+  assert.ok(!watcher.listed(), 'still hidden');
+  await put({ show_online: true });
+  await settle();
+  assert.ok(watcher.listed(), 'back on');
+  for (const s of [watcher, phone, laptop]) s.ws.close(1000, 'bye');
+});
+
 test('chat_icon_setting: saved only while the switch is on; off, the other settings still save', async () => {
   const m = await join('Eli Gray');
   const put = (body) => w.call('/settings', { method: 'PUT', token: m.token, body });
@@ -105,6 +136,14 @@ test('before the migration (no switch rows, no columns) sign-up, settings and ha
   assert.equal((await m.row('handle')).handle, 'fayhill');
   assert.equal((await change(m, 'fayfilms')).status, 200);
   assert.equal((await change(m, 'fayagain')).status, 400);
+  // Admin can't turn them on yet: they need the migration's columns.
+  const admin = await join('Jo Kerr');
+  await w.db.prepare("update profiles set platform_role = 'super_admin' where id = ?1").bind(admin.id).run();
+  for (const id of ['quiet_online_dot', 'chat_icon_setting', 'handle_choice']) {
+    const r = await w.call(`/admin/modules/${id}`, { method: 'POST', token: admin.token, body: { on: true } });
+    assert.equal(r.status, 400, id);
+    assert.match(r.body.errors[0], /needs its database update first/);
+  }
   const { readFileSync } = await import('node:fs');
   const { root } = await import('./helpers.mjs');
   const sql = readFileSync(root + 'migrations/0091_founder_feedback.sql', 'utf8').replace(/^--.*$/gm, '');

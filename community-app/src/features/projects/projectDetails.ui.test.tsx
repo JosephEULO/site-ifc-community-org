@@ -2,7 +2,7 @@
  * Project details (Joey, 2026-11-28: image, banner and video link on Create a Project, then "Add all of them"). Behind
  * the project_details switch, which starts off: off, the form and pages are as before.
  */
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router';
@@ -12,7 +12,7 @@ import { useSession } from '@/core/auth/session';
 import { useLayoutStore } from '@/core/layout';
 import { adminStore, MODULES_OFF_BY_DEFAULT } from '@/core/api/adminStore';
 import { projectStore } from '@/core/api/projectStore';
-import { aboutLeftOver, projectBlurb, startingDetails } from './ProjectDetails';
+import { aboutLeftOver, projectBlurb, startingDetails, withoutNewLogline } from './ProjectDetails';
 import { emptyProjectDetails, projectDetailProblems, videoEmbedUrl } from '@/core/projectsDir';
 
 function renderAt(path: string) {
@@ -222,6 +222,10 @@ describe('A founding member’s feedback (FOUNDER-001)', () => {
     // Already one line, or already carried over: nothing is added twice.
     const same = about('The logline.', { logline: 'The logline.' });
     expect(startingDetails(same).synopsis).toBe('');
+    // Line breaks in the older text become spaces, and it is still known as the same text.
+    const lines = about('A lifeguard looks\nfor something lost.');
+    expect(startingDetails(lines)).toMatchObject({ logline: 'A lifeguard looks for something lost.', synopsis: '' });
+    expect(aboutLeftOver(lines, startingDetails(lines))).toBe(false);
     // Cards show the logline when there is one, and the older About text when there isn't.
     const base = projectStore.byId('pr3')!;
     expect(projectBlurb({ ...base, ...both })).toBe('The logline.');
@@ -245,6 +249,58 @@ describe('A founding member’s feedback (FOUNDER-001)', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: 'Save changes' }));
     await waitFor(() => expect(projectStore.byId('pr3')).toMatchObject({ summary: 'Six strangers, one night shift.', details: { logline: 'Six strangers, one night shift.', synopsis: 'The older About text of this project.', image: PNG, productionCompany: 'First Frame Media' } }), W);
     await waitFor(() => expect(screen.getAllByText('Six strangers, one night shift.')).toHaveLength(1), W);
+    projectStore.upsert(base);
+  }, 30000);
+
+  it('another change to an older project doesn’t wait for a logline, and its About text stays where it was', async () => {
+    const about = 'An older About text, longer than a logline can be. '.repeat(5).trim();
+    const older = { summary: about, details: { ...emptyProjectDetails(), synopsis: 'The story so far.' } };
+    const start = startingDetails(older);
+    expect(withoutNewLogline(older, start, { ...start, timeline: 'March' })).toMatchObject({ logline: '', synopsis: 'The story so far.', timeline: 'March' });
+    expect(withoutNewLogline(older, start, { ...start, synopsis: `${start.synopsis} And more.` })).toMatchObject({ synopsis: 'The story so far. And more.' });
+    // The About text itself reworded, or a logline begun: the form asks for the logline.
+    expect(withoutNewLogline(older, start, { ...start, synopsis: 'All new.' })).toBeNull();
+    expect(withoutNewLogline(older, start, { ...start, logline: 'Short' })).toBeNull();
+
+    const base = projectStore.byId('pr3')!;
+    projectStore.upsert({ ...base, ownerId: 'm-rosa', ...older });
+    useSession.setState({ accountId: 'lab' });
+    renderAt('/projects/pr3');
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit project' }, W));
+    const dialog = await screen.findByRole('dialog', { name: `Edit ${base.title}` }, W);
+    const company = within(dialog).getByLabelText(/^Production company/);
+    await userEvent.type(company, 'First Frame Media');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Save changes' }));
+    await waitFor(() => expect(dialog).not.toBeInTheDocument(), W);
+    expect(projectStore.byId('pr3')).toMatchObject({ summary: about, details: { logline: '', synopsis: 'The story so far.', productionCompany: 'First Frame Media' } });
+    projectStore.upsert(base);
+  }, 30000);
+
+  it('Enter in the logline neither breaks the line nor sends the form', async () => {
+    useSession.setState({ accountId: 'lab' });
+    renderAt('/projects');
+    const dialog = await openCreate();
+    await userEvent.type(within(dialog).getByLabelText(/^Logline/), 'One line{Enter} only');
+    expect(within(dialog).getByLabelText(/^Logline/)).toHaveValue('One line only');
+    expect(dialog).toBeInTheDocument();
+  }, 20000);
+
+  it('Edit stays open with what was typed when the page’s data drops out for a moment', async () => {
+    const base = projectStore.byId('pr3')!;
+    projectStore.upsert({ ...base, ownerId: 'm-rosa' });
+    useSession.setState({ accountId: 'lab' });
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(<QueryClientProvider client={client}><RouterProvider router={createMemoryRouter(routes, { initialEntries: ['/projects/pr3'] })} /></QueryClientProvider>);
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit project' }, W));
+    const dialog = await screen.findByRole('dialog', { name: `Edit ${base.title}` }, W);
+    const company = within(dialog).getByLabelText(/^Production company/);
+    await userEvent.type(company, 'Half typed');
+    act(() => {
+      client.setQueriesData({ queryKey: ['projects'] }, []);
+      client.setQueriesData({ queryKey: ['project-directory'] }, []);
+    });
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Edit project', hidden: true })).not.toBeInTheDocument(), W);
+    expect(within(screen.getByRole('dialog', { name: `Edit ${base.title}` })).getByLabelText(/^Production company/)).toHaveValue('Half typed');
     projectStore.upsert(base);
   }, 30000);
 

@@ -25,7 +25,7 @@ import { useProjectLabels } from '../projects/labels';
 import { TranslatedText } from '@/features/languages/Translated';
 import { loglineClass, ProjectBannerImage, ProjectDetailsSection, ProjectPoster, detailsOf } from '../projects/ProjectDetails';
 import { getProjectDirectory, getProjectReviewState, setProjectHidden } from '@/core/projectsDir';
-import { ProjectDialog } from '../studio/projects/ProjectsParts';
+import { ProjectDialog, type DirProject } from '../studio/projects/ProjectsParts';
 
 function AskToJoinDialog({ project, onClose }: { project: ProjectPreview; onClose: () => void }) {
   const { viewer } = useViewer();
@@ -46,8 +46,23 @@ function AskToJoinDialog({ project, onClose }: { project: ProjectPreview; onClos
   );
 }
 
-/** A project's or challenge's own page: the team, asking to join, its casting calls and (for a challenge) its entries. */
+/**
+ * A project's or challenge's own page. The Edit window lives beside the page, with the project as it was when Edit was
+ * pressed: if the page's data drops out for a moment (a phone coming back online), what's being typed stays.
+ */
 export function ProjectPage({ kind }: { kind: ProjectPreview['kind'] }) {
+  const { id } = useParams();
+  const [editing, setEditing] = useState<DirProject | null>(null);
+  return (
+    <>
+      <ProjectPageBody kind={kind} onEdit={setEditing} />
+      {editing?.id === id && editing && <ProjectDialog project={editing} onClose={() => setEditing(null)} />}
+    </>
+  );
+}
+
+/** The team, asking to join, its casting calls and (for a challenge) its entries. */
+function ProjectPageBody({ kind, onEdit }: { kind: ProjectPreview['kind']; onEdit: (project: DirProject) => void }) {
   const { id = '' } = useParams();
   const { viewer, account } = useViewer();
   const { t } = useT('collab');
@@ -63,7 +78,6 @@ export function ProjectPage({ kind }: { kind: ProjectPreview['kind'] }) {
   const [newCall, setNewCall] = useState(false);
   const [entering, setEntering] = useState(false);
   const [reporting, setReporting] = useState(false);
-  const [editing, setEditing] = useState(false);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const isMod = canModerate(viewer);
@@ -108,9 +122,9 @@ export function ProjectPage({ kind }: { kind: ProjectPreview['kind'] }) {
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <Pill tone={isChallenge ? 'lab' : 'tungsten'}>{labels.kind(project.kind)}</Pill><Pill>{labels.stage(project.stage)}</Pill>{project.status === 'closed' && <Pill>{t('JobPage.closed')}</Pill>}
-              {canEdit && dir && <Button type="button" variant="secondary" className="ms-auto px-3 py-1.5" onClick={() => setEditing(true)}><Icon name="pen" className="size-4" />{t('ProjectPage.edit')}</Button>}
+              {canEdit && dir && <Button type="button" variant="secondary" className="ms-auto px-3 py-1.5" onClick={() => onEdit({ ...project, dir })}><Icon name="pen" className="size-4" />{t('ProjectPage.edit')}</Button>}
             </div>
-            <h1 className={clsx('mt-3 break-words font-display', poster ? 'text-3xl sm:text-4xl' : 'text-4xl')}>{project.title}</h1>
+            <h1 className={clsx('mt-3 break-words font-display', poster ? 'text-2xl hyphens-auto sm:text-4xl' : 'text-4xl')}>{project.title}</h1>
           </div>
           <div className={clsx('min-w-0', poster && 'col-span-2 sm:col-span-1 sm:col-start-2')}>
           <TranslatedText kind="project" id={project.id} field="summary" text={project.summary} className={clsx(!poster && 'mt-2', oneLine ? loglineClass : 'text-text/90')} />
@@ -202,7 +216,6 @@ export function ProjectPage({ kind }: { kind: ProjectPreview['kind'] }) {
         </section>
       )}
 
-      {editing && dir && <ProjectDialog project={{ ...project, dir }} onClose={() => setEditing(false)} />}
       {asking && <AskToJoinDialog project={project} onClose={() => setAsking(false)} />}
       {newCall && <CastingCallDialog projectId={project.id} onClose={() => setNewCall(false)} />}
       {reporting && owner && <ReportDialog projectId={project.id} authorName={owner.displayName} onClose={() => setReporting(false)} onDone={() => { void queryClient.invalidateQueries({ queryKey: ['projects'] }); navigate(back.to); }} />}

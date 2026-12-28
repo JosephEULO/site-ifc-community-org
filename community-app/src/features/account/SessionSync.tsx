@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { IS_LIVE, getMySettings, getSessionViewer, onAccountSessionChange, signOut } from '@/core/api';
 import { useLiveSession } from '@/core/auth/liveSession';
-import { followAccount, useSettingsStore } from '@/core/settings/settingsStore';
+import { DEFAULT_SETTINGS, followAccount, useSettingsStore } from '@/core/settings/settingsStore';
 import { useViewer } from '@/core/auth/useViewer';
 import { adminInProfileMenu } from '@/core/modules/registry';
 import { memberCardInMenu } from '@/features/memberCard/memberCard';
@@ -51,7 +51,9 @@ export function SessionSync() {
             .then((r) => { if (r.ok) clearPendingAcceptance(); })
             .finally(() => { recordingPending = false; });
         }
-        useSettingsStore.getState().update(viewer.member.id, followAccount(await getMySettings(viewer)));
+        // A read that failed answers the defaults themselves: this browser then keeps the choices it has.
+        const saved = await getMySettings(viewer);
+        if (saved !== DEFAULT_SETTINGS) useSettingsStore.getState().update(viewer.member.id, followAccount(saved));
       }
       await queryClient.invalidateQueries();
     };

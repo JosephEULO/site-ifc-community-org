@@ -62,7 +62,7 @@ export function StudioProfile() {
   if (isLoading) return <Skeleton className="h-96" />;
   if (!member) return <EmptyState page title={t('Page.notFound')} action={<ButtonLink to="/members" variant="secondary">{t('Page.browse')}</ButtonLink>} />;
   // An old handle's link moves on to the member's current one (FOUNDER-001).
-  if (movedTo) return <Navigate to={movedTo} replace />;
+  if (movedTo) return <Navigate to={movedTo} replace state={{ moved: true }} />;
   // An AI guide has its own page, for members only (custom guides, 2026-11-13).
   if (member.isAi && !member.isDemo) return <Navigate to={`/guides/${member.handle}`} replace />;
   if (!full) return <VisitorCard member={member} />;

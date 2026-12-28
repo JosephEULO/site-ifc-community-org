@@ -10,6 +10,7 @@ import { eraseStatements } from './operations.js';
 import { json, readJson, HttpError, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { staffMayEditProfile } from '../policies.js';
+import { tellPresence } from '../presence.js';
 import { chatIconSettingOn, handleChoiceOn, moduleOn } from '../modules.js';
 import { LOOK_COLUMNS, lookJson, bannerBadgesJson } from './profileBanner.js';
 import { PROFILE_COLUMNS, fromRow, rolesOf, loadProfileRow, demoOn, seesFullProfile, profileIsPublic, memberCards, locationFor } from '../profiles.js';
@@ -413,6 +414,7 @@ async function saveSettings({ env, request, actor }) {
   if (!sets.length) return fail('Nothing to save.');
   await env.DB.prepare(`update account_settings set ${sets.join(', ')}, updated_at = '${nowIso()}' where profile_id = ?1`).bind(actor.id, ...vals).run();
   const r = await env.DB.prepare('select * from account_settings where profile_id = ?1').bind(actor.id).first();
+  if (r && 'show_online' in b) await tellPresence(env, actor.id, r.show_online === 1);
   return r ? json(settingsOut(r)) : fail('Your settings could not be saved.');
 }
 

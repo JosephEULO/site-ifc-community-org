@@ -45,7 +45,7 @@ function StaffEditor({ handle }: { handle: string }) {
   const movedTo = useCurrentAddress(page?.member);
   if (isLoading) return <Skeleton className="h-96" />;
   const member = page?.member;
-  if (movedTo) return <Navigate to={movedTo} replace />;
+  if (movedTo) return <Navigate to={movedTo} replace state={{ moved: true }} />;
   if (!member || !page.full) return <EmptyState page title={t('memberNotFound')} action={<ButtonLink to="/members" variant="secondary">{t('browseMembers')}</ButtonLink>} />;
   if (!canEditMemberProfile(viewer, member)) {
     return <EmptyState page title={t('ProfileEditorPage.cantEdit')} action={<ButtonLink to={`/members/${member.handle}`} variant="secondary">{t('ProfileEditorPage.backToProfile')}</ButtonLink>}>{t('ProfileEditorPage.cantEditBody')}</EmptyState>;

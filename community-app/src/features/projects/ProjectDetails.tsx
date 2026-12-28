@@ -65,7 +65,7 @@ export function ProjectPoster({ project, className }: { project: Pick<ProjectPre
   const { t } = useT('studioProjects');
   const image = detailsOf(project)?.image;
   if (!image) return null;
-  return <ProjectPicture path={image} alt={t('Details.imageAlt', { title: project.title })} className={clsx('h-auto min-h-20 w-full rounded-lg', className)} />;
+  return <ProjectPicture path={image} alt={t('Details.imageAlt', { title: project.title })} className={clsx('h-auto max-h-72 min-h-20 w-full self-start rounded-lg sm:max-h-[26rem]', className)} />;
 }
 
 /**
@@ -330,25 +330,43 @@ export function ProjectDetailsFields({ value, title, onChange, onBusy }: { value
   );
 }
 
+/** The logline is one line: an older text's line breaks become spaces, as they do when it's typed. */
+const onOneLine = (s: string) => s.trim().replace(/\s*\n\s*/g, ' ');
+
 /**
  * The form's starting details: the project's own, or empty. The logline takes the place of "What it's about"
  * (FOUNDER-001), so an older project's About text comes along and is never dropped: it fills an empty logline when it
  * fits, otherwise it goes on top of the synopsis. The owner sees both before saving; nothing changes until they save.
  */
 export function startingDetails(p?: Pick<ProjectPreview, 'details' | 'summary'>): ProjectDetails {
-  const d = { ...emptyProjectDetails(), ...(p?.details ?? {}) };
+  const saved = { ...emptyProjectDetails(), ...(p?.details ?? {}) };
+  const d = { ...saved, logline: onOneLine(saved.logline) };
   const about = p?.summary.trim() ?? '';
-  if (!about || about === d.logline.trim()) return d;
-  if (!d.logline.trim() && [...about].length <= L.logline) return { ...d, logline: about };
+  if (!about || onOneLine(about) === d.logline) return d;
+  if (!d.logline && [...about].length <= L.logline) return { ...d, logline: onOneLine(about) };
   if (d.synopsis.includes(about)) return d;
   const synopsis = [about, d.synopsis.trim()].filter(Boolean).join('\n\n');
   // Too long to join: the About text is handed back by aboutLeftOver, and the form keeps its box for it.
   return [...synopsis].length <= L.synopsis ? { ...d, synopsis } : d;
 }
 
+/**
+ * What to save when an older project is edited without a logline being written (FOUNDER-001): changing the stage or a role
+ * doesn't wait for one. Its About text then stays in its own place and doesn't also go into the synopsis. Null when the
+ * logline was changed, or the carried-over About text was reworded: the form then asks for a logline.
+ */
+export function withoutNewLogline(p: Pick<ProjectPreview, 'details' | 'summary'>, starting: ProjectDetails, d: ProjectDetails): ProjectDetails | null {
+  if (d.logline.trim() !== starting.logline.trim()) return null;
+  const synopsis = p.details?.synopsis ?? '';
+  if (starting.synopsis === synopsis) return d;
+  if (d.synopsis === starting.synopsis) return { ...d, synopsis };
+  const about = p.summary.trim();
+  return d.synopsis.startsWith(`${about}\n\n`) || d.synopsis === about ? { ...d, synopsis: d.synopsis.slice(about.length).trimStart() } : null;
+}
+
 /** True when an older About text fits neither the logline nor the synopsis, so the form still has to show its own box. */
 export function aboutLeftOver(p: Pick<ProjectPreview, 'details' | 'summary'> | undefined, d: ProjectDetails): boolean {
   const about = p?.summary.trim() ?? '';
-  return Boolean(about) && about !== d.logline.trim() && !d.synopsis.includes(about);
+  return Boolean(about) && onOneLine(about) !== onOneLine(d.logline) && !d.synopsis.includes(about);
 }
 

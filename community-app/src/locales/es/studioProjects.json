@@ -136,7 +136,7 @@
     "videoTitle": "{{title}}: video",
     "logline": "Logline",
     "loglinePlaceholder": "Una línea que venda la historia",
-    "loglineHint": "La línea que abre la tarjeta y la página de tu proyecto.",
+    "loglineHint": "La línea que abre la página de tu proyecto.",
     "synopsis": "Sinopsis",
     "shootMonth": "Mes de rodaje",
     "timelineNote": "Fechas de rodaje o calendario",
