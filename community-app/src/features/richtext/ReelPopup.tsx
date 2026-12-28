@@ -109,7 +109,8 @@ export function ReelPopupTile({ info, title, length, still, className }: { info:
 }
 
 /**
- * A small "Reel" style link (Actors & Crew cards; never a casting application, which may hold a self-tape): while the switch is on and the link is playable it
+ * A small "Reel" style link (Actors & Crew cards; never a casting application, which may hold a self-tape): while the
+ * switch is on and the link is playable it
  * opens the card instead; otherwise it stays the plain new-tab link it always was. `buttonLabel` names the button for a
  * screen reader where the link's own words say it opens a new tab, which the card doesn't.
  */

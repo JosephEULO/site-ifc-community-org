@@ -597,7 +597,7 @@
     },
     "reel_popup": {
       "label": "Reels en una tarjeta emergente",
-      "description": "Los reels de demostración y de actuación en los perfiles, Trabajo destacado y las tarjetas de Actores y equipo se abren en una tarjeta sobre la página y se reproducen ahí; la X, Escape o un clic fuera la cierran. Funciona con YouTube, Vimeo y archivos de video; cualquier otro enlace se sigue abriendo en su propio sitio en una pestaña nueva, igual que todos los enlaces de las postulaciones a castings: un self-tape nunca se reproduce en la página. Apagado: los reels se reproducen en la página, como ahora. Empieza apagado."
+      "description": "Los reels de demostración y de actuación en los perfiles, Trabajo destacado y las tarjetas de Actores y equipo se abren en una tarjeta sobre la página y se reproducen ahí; la X, Escape o un clic fuera la cierran. Funciona con YouTube, Vimeo y archivos de video; cualquier otro enlace se sigue abriendo en su propio sitio en una pestaña nueva, igual que todos los enlaces de las postulaciones a castings: un self-tape nunca se reproduce en la página. Apagado: los reels se reproducen en los perfiles y los enlaces abren una pestaña nueva, como ahora. Empieza apagado."
     },
     "email_template_v2": {
       "label": "Diseño de correo con la marca",

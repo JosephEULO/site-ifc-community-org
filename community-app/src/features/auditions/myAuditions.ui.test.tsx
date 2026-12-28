@@ -14,12 +14,14 @@ import { buildModuleCatalog } from '@/core/modules/catalog';
 import { ModuleGate } from '../misc/ModuleGate';
 import { MyAuditionsLink, MyAuditionsPage } from './MyAuditions';
 import { ApplicationsPanel } from '../collab/Applications';
+import { CastingCallPage } from '../collab/CastingPage';
+import { StudioCastingCall } from '../studio/opportunities/StudioCastingCall';
 
 const as = (id: string) => buildViewer(id);
 const ALL = [...AUDITION_SWITCH_IDS, 'audition_tracker'] as const;
 const setAll = (on: boolean) => ALL.forEach((id) => adminStore.setModule(id, on));
 const msg = 'I would love to read for June.';
-async function newCall(title = 'Salt and static', audition: 'self_tape' | 'in_person' = 'self_tape', id: string | null = null) {
+async function newCall(title = 'Salt and static', audition: 'self_tape' | 'in_person' | null = 'self_tape', id: string | null = null) {
   const r = await c.saveCastingCall(as('m-rosa'), id, {
     title, roleName: 'June', description: 'A radio host on the night shift.', paid: true, pay: '$250 a day', shootDates: 'March',
     location: 'Testcity', remote: false, applyBy: null, audition, roles: [{ id: 'r1', name: 'June', kind: 'lead', ageRange: '30-45', gender: 'Any', description: '' }],
@@ -134,27 +136,31 @@ describe('AUD-001 auditions update', () => {
     expect(await screen.findByRole('link', { name: /Watch their reel/ })).toBeInTheDocument();
   });
 
-  it('reel_popup: nothing sent with a casting application plays on the page, on any kind of call, even one edited after the tapes came in', async () => {
-    useSession.setState({ accountId: 'lab' }); // Rosa posts the calls
+  it('reel_popup: nothing sent with a casting application plays on the page, on either casting page, even when the call is edited after the tape came in', async () => {
+    useSession.setState({ accountId: 'lab' }); // Rosa posts the call
     adminStore.setModule('reel_popup', true);
-    const plainLink = async (id: string) => {
-      const { unmount } = render(<QueryClientProvider client={new QueryClient()}>
-        <RouterProvider router={createMemoryRouter([{ path: '/', element: <ApplicationsPanel target={{ castingCallId: id }} isPoster /> }])} /></QueryClientProvider>);
-      expect(await screen.findByRole('link', { name: /Watch (self-tape|their reel)/ })).toHaveAttribute('target', '_blank');
-      expect(screen.queryByRole('button', { name: /Watch|Play/ })).toBeNull();
-      unmount();
+    // The real pages, as the poster sees them: the page is what knows how the call auditions.
+    const plainOnBothPages = async (id: string) => {
+      for (const element of [<CastingCallPage />, <StudioCastingCall />]) {
+        const router = createMemoryRouter([{ path: '/casting/:id', element }], { initialEntries: [`/casting/${id}`] });
+        const { unmount } = render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><RouterProvider router={router} /></QueryClientProvider>);
+        const link = await screen.findByRole('link', { name: /Watch (self-tape|their reel)/ });
+        expect(link).toHaveAttribute('target', '_blank');
+        expect(link).toHaveAttribute('href', 'https://vimeo.com/123456789');
+        expect(screen.queryByRole('button', { name: /Watch (self-tape|their reel)|Play the reel/ })).toBeNull();
+        unmount();
+      }
     };
     try {
       setAll(true);
-      const tapes = await newCall('Low tide', 'self_tape');
-      await c.apply(as('m-maya'), { castingCallId: tapes, message: msg, link: 'https://vimeo.com/123456789', slated: true, adult: true });
-      await plainLink(tapes);
-      await newCall('Low tide', 'in_person', tapes); // edited after the tape came in: the case the review found
-      expect((await c.getCastingCall(as('m-rosa'), tapes))!.audition).toBe('in_person');
-      await plainLink(tapes);
-      const inPerson = await newCall('High tide', 'in_person');
-      await c.apply(as('m-maya'), { castingCallId: inPerson, message: msg, link: 'https://vimeo.com/123456789' });
-      await plainLink(inPerson);
+      const id = await newCall('Low tide', 'self_tape');
+      expect((await c.apply(as('m-maya'), { castingCallId: id, message: msg, link: 'https://vimeo.com/123456789', slated: true, adult: true })).ok).toBe(true);
+      await plainOnBothPages(id);
+      for (const audition of ['in_person', null] as const) { // what the reviews found: the type can change, or be cleared, afterwards
+        await newCall('Low tide', audition, id);
+        expect((await c.getCastingCall(as('m-rosa'), id))!.audition ?? null).toBe(audition);
+        await plainOnBothPages(id);
+      }
     } finally { adminStore.setModule('reel_popup', false); }
   });
 });
