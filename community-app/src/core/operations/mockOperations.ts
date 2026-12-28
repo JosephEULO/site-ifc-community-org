@@ -113,7 +113,7 @@ function describe(kind: TrashKind, id: string): { label: string } | { problem: s
       const s = spaceStore.byId(id);
       if (!s) return { problem: 'Not found, or already in the trash.' };
       if (s.id === LAB_SPACE_ID || s.id === LOUNGE_SPACE_ID) return { problem: 'Indie Film Lab and The Lounge can’t be moved to the trash.' };
-      return { label: `Space: ${s.name}` };
+      return { label: `Room: ${s.name}` };
     }
     case 'event': {
       const e = eventStore.byId(id);
@@ -471,10 +471,13 @@ export function fileBugReport(claimed: Viewer, input: BugInput): Promise<WriteRe
   if (!viewer.member) return fail('Sign in to report a bug.');
   if (!input.whatHappened.trim()) return fail('Say what happened.');
   if (input.chatId && !chatFor(viewer, input.chatId)) return fail('Chat not found.');
+  const shots = input.screenshots ?? [];
+  if (shots.length > 0 && !adminStore.isModuleOn('bug_screenshots')) return fail('Screenshots are switched off right now.');
+  if (shots.length > 3) return fail('Add up to 3 screenshots.');
   const bug: BugReport = {
     id: newId('bug'), reporterId: viewer.member.id, reporterName: viewer.member.displayName, chatId: input.chatId ?? null,
     whatHappened: input.whatHappened.trim().slice(0, 2000), whereSeen: input.whereSeen.trim().slice(0, 300), device: input.device.trim().slice(0, 300),
-    steps: input.steps.trim().slice(0, 2000), filedByHelper: false, status: 'new', staffNote: '', createdAt: now(),
+    steps: input.steps.trim().slice(0, 2000), filedByHelper: false, status: 'new', staffNote: '', createdAt: now(), screenshots: shots,
   };
   set({ bugs: [bug, ...state.bugs] });
   return ok(bug);

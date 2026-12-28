@@ -65,7 +65,7 @@ test('video links are YouTube or Vimeo only (private.is_reel_link)', () => {
 
 test('sharing a film: the checks, the tier and five a day (submit_film)', async () => {
   assert.equal((await post(null, '/films', film())).status, 401);
-  assert.deepEqual((await post(ben, '/films', film())).body.errors, ['Sharing Rough Cuts starts at the Filmmaker tier.']);
+  assert.deepEqual((await post(ben, '/films', film())).body.errors, ['Sharing Rough Cuts starts at Collective+ Creator.']);
   assert.deepEqual((await post(ana, '/films', film({ kind: 'trailer' }))).body.errors, ['Choose Rough Cuts or the Screening room.']);
   const bad = await post(ana, '/films', film({ title: 'x', logline: 'short', videoUrl: 'https://example.com/a.mp4', runtimeMinutes: 900, consentRights: false, consentPeople: false, audience: 'everyone' }));
   assert.deepEqual(bad.body.errors, ['Give the film a title (2 to 100 characters).', 'Write a logline of 10 to 300 characters.',
@@ -87,7 +87,7 @@ test('sharing a film: the checks, the tier and five a day (submit_film)', async 
 
   // A tier grant counts; an ended one doesn't (private.effective_tier).
   await w.db.prepare("insert into tier_grants (profile_id, tier, ends_at) values (?1, 'filmmaker', ?2)").bind(dee.id, '2020-01-01T00:00:00.000Z').run();
-  assert.deepEqual((await post(dee, '/films', film())).body.errors, ['Sharing Rough Cuts starts at the Filmmaker tier.']);
+  assert.deepEqual((await post(dee, '/films', film())).body.errors, ['Sharing Rough Cuts starts at Collective+ Creator.']);
   await w.db.prepare('update tier_grants set ends_at = null where profile_id = ?1').bind(dee.id).run();
   for (let i = 0; i < 5; i++) assert.equal((await post(dee, '/films', film({ title: 'Take ' + i }))).status, 200);
   assert.deepEqual((await post(dee, '/films', film())).body.errors, ["You've shared 5 films today. Try again tomorrow."]);
@@ -282,7 +282,7 @@ test('the filmmaker’s categories and questions are checked (clean_insight_conf
 });
 
 test('Rough Cuts Insight: sharing, reading, private notes, versions, views and moderation', async () => {
-  assert.deepEqual((await post(ben, '/insight-films', insightFilm())).body.errors, ['Sharing Rough Cuts starts at the Filmmaker tier.']);
+  assert.deepEqual((await post(ben, '/insight-films', insightFilm())).body.errors, ['Sharing Rough Cuts starts at Collective+ Creator.']);
   assert.deepEqual((await post(ana, '/insight-films', insightFilm({ versionLabel: 'x'.repeat(31) }))).body.errors, ['Name the version in up to 30 characters, like V1.']);
   assert.deepEqual((await post(ana, '/insight-films', insightFilm({ opensAt: 'soon' }))).body.errors, ['Check the dates feedback opens and closes.']);
   assert.deepEqual((await post(ana, '/insight-films', insightFilm({ opensAt: '2030-01-02T00:00:00Z', closesAt: '2030-01-01T00:00:00Z' }))).body.errors, ['Feedback has to close after it opens.']);
@@ -397,6 +397,31 @@ test('Rough Cuts Insight: sharing, reading, private notes, versions, views and m
     feedbackWanted: 'ignored', genre: 'Comedy', stage: 'Fine cut' })).status, 200);
   const ed = await w.db.prepare('select feedback_wanted, genre, stage, film_format from films where id = ?1').bind(id).first();
   assert.deepEqual({ ...ed }, { feedback_wanted: '', genre: 'Comedy', stage: 'Fine cut', film_format: 'Short' });
+});
+
+test('a logline and a synopsis of up to 4,000 characters (Joey, 2026-11-26)', async () => {
+  const synopsis = 'Walt works the overnight booth.\n\nOn Monday a grey sedan pays in exact change.';
+  assert.deepEqual((await post(cy, '/insight-films', insightFilm({ title: 'Booth', synopsis: 's'.repeat(4001) }))).body.errors, ['The synopsis is up to 4,000 characters.']);
+  assert.deepEqual((await post(cy, '/insight-films', insightFilm({ title: 'Booth', logline: 'l'.repeat(301), synopsis: 'ok' }))).body.errors, ['Write a logline of 10 to 300 characters.'],
+    'the logline keeps its own 300-character limit');
+  const made = await post(cy, '/insight-films', insightFilm({ title: 'Booth', synopsis: `  ${synopsis}  ` }));
+  assert.equal(made.status, 200);
+  const id = made.body;
+  assert.equal((await w.db.prepare('select synopsis from films where id = ?1').bind(id).first()).synopsis, synopsis, 'trimmed, line breaks kept');
+  assert.equal((await get(ana, `/films/${id}`)).body.synopsis, synopsis);
+  assert.ok((await get(ana, '/films?kind=rough_cut')).body.some((f) => f.id === id && f.synopsis === synopsis));
+  const full = 'x'.repeat(4000);
+  assert.equal((await post(cy, '/insight-films', insightFilm({ title: 'Booth Two', synopsis: full }))).status, 200, 'exactly 4,000 is fine');
+
+  const edit = { title: 'Booth', logline: insightFilm().logline, runtimeMinutes: 20, credits: '', feedbackWanted: '' };
+  assert.deepEqual((await post(cy, `/films/${id}/edit`, { ...edit, synopsis: 'y'.repeat(4001) })).body.errors, ['The synopsis is up to 4,000 characters.']);
+  assert.equal((await post(cy, `/films/${id}/edit`, edit)).status, 200);
+  assert.equal((await w.db.prepare('select synopsis from films where id = ?1').bind(id).first()).synopsis, synopsis, 'left out of an edit: kept');
+  assert.equal((await post(mod, `/films/${id}/edit`, { ...edit, synopsis: 'A shorter synopsis.' })).status, 200);
+  const [line] = await audits('Edited the film Booth');
+  assert.deepEqual(JSON.parse(line.after), { synopsis: 'A shorter synopsis.' }, 'a staff edit of the synopsis is logged');
+  const old = await post(cy, '/films', film({ kind: 'screening', title: 'No Synopsis' }));
+  assert.equal((await w.db.prepare('select synopsis from films where id = ?1').bind(old.body).first()).synopsis, '', 'empty by default');
 });
 
 test('a deleted account takes its films, feedback, notes and visits with it (forget_community_two, forget_insight_notes, forget_insight_views)', async () => {

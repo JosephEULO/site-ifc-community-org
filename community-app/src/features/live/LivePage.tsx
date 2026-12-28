@@ -61,7 +61,7 @@ export function LivePage() {
     <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-3">
         <p className="label-caps inline-flex flex-wrap items-center gap-2 text-muted">
-          {session.status === 'live' ? <><LiveDot /><span className="text-[#ff8a8d]">{t('LivePage.liveNow')}</span></> : t('LivePage.ended')}
+          {session.status === 'live' ? <><LiveDot /><span className="text-live-text">{t('LivePage.liveNow')}</span></> : t('LivePage.ended')}
           <span>· <Link to={`/spaces/${session.space.slug}`} className="hover:text-tungsten">{session.space.name}</Link></span>
           {LIVE_IS_DEMO && <MockBadge>{t('LivePage.demo')}</MockBadge>}
         </p>

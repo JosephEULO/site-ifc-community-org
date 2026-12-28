@@ -193,7 +193,7 @@ export const spaces: Space[] = [
   {
     id: LAB_SPACE_ID, slug: 'lab', moderatorIds: ['m-joseph'], name: 'Indie Film Lab', visibility: 'application', accent: 'projector',
     tagline: 'Workshops, challenges and screenings for working filmmakers.',
-    description: 'A curated, application-only Space. Every application is reviewed personally by Joseph.',
+    description: 'A curated, application-only Room. Every application is reviewed personally by Joseph.',
     cover: still('#7a6230', '#0b0b0d', 'A projector beam cutting through haze'), memberCount: 312,
   },
   {
@@ -216,7 +216,7 @@ export const spaces: Space[] = [
   },
   {
     id: 'space-ocean-city', slug: 'shore-shorts', name: 'Shore Shorts Production', visibility: 'private', accent: 'tungsten',
-    tagline: 'A private production Space for one short film.',
+    tagline: 'A private production Room for one short film.',
     description: 'Invite-only workspace for the cast and crew of a single project.',
     cover: still('#5f9fb5', '#0e1f26', 'Grey ocean at first light'), memberCount: 14,
   },

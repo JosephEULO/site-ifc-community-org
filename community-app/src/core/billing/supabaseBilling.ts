@@ -8,9 +8,10 @@ import { supabase } from '../api/supabaseClient';
 import type { WriteResult } from '../profile/schema';
 import type { Viewer } from '../types';
 import type {
-  AmbassadorDashboard, AmbassadorRow, BillingSettings, BillingSummary, CheckoutPlan, CheckoutStart, CodeCheck, DiscountCode,
-  NewDiscountCode, PaidTierId, ReferralLink, StripeKeysInput, StripeStatus, TierId, TierPlan, TrialDays,
+  AmbassadorDashboard, AmbassadorRow, InviteCountRow, BillingSettings, BillingSummary, CheckoutPlan, CheckoutStart, CodeCheck, DiscountCode,
+  NewDiscountCode, PaidTierId, ReferralClick, ReferralLink, StripeKeysInput, StripeStatus, TierId, TierPlan, TrialDays,
 } from './types';
+import { isInviteCodeShape, type InviteLinkCheck } from './types';
 import type { DemoPortalAction } from './mockBilling';
 
 export { PREVIEW_STRIPE_LABEL, previewStripeLabel, ADMIN_ONLY } from './mockBilling';
@@ -190,7 +191,14 @@ export async function revokeReferralLink(_viewer: Viewer): Promise<WriteResult<t
   return r.ok ? { ok: true, value: true } : r;
 }
 
-export async function referralClick(token: string): Promise<{ valid: boolean; referrer?: string }> {
+/** Supabase has no check that leaves the click count alone (referral_click counts one), so there the "Copy my invite link"
+ *  page checks the code's shape only. */
+export async function checkInviteLink(code: string): Promise<InviteLinkCheck> {
+  return { on: true, valid: isInviteCodeShape(code) };
+}
+
+/** Supabase's referral_click has no photo: the invite page shows the warm headline without one there. */
+export async function referralClick(token: string): Promise<ReferralClick> {
   const r = await rpc<{ valid: boolean; referrer?: string }>('referral_click', { token });
   return r.ok ? r.value : { valid: false };
 }
@@ -202,6 +210,11 @@ export function claimReferral(_viewer: Viewer, token: string): Promise<WriteResu
 export async function getAmbassadorDashboard(_viewer: Viewer, memberId?: string): Promise<AmbassadorDashboard | null> {
   const r = await rpc<AmbassadorDashboard>('ambassador_dashboard', memberId ? { member: memberId } : {});
   return r.ok ? r.value : null;
+}
+
+/** Invite requests are counted by the Cloudflare data service only. */
+export async function getInviteCounts(_viewer: Viewer): Promise<InviteCountRow[] | null> {
+  return null;
 }
 
 const minTierCache = new Map<string, TierId | null>();

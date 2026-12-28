@@ -41,7 +41,7 @@ describe('the 30-day trash', () => {
   it('moderators get no Move to trash, and the Lab and the Lounge are never offered', async () => {
     useSession.setState({ accountId: 'admin' });
     renderAt('/admin?tab=spaces');
-    await screen.findByRole('button', { name: 'Create a Space' });
+    await screen.findByRole('button', { name: 'Create a Room' });
     expect(screen.queryByRole('button', { name: 'Move Indie Film Lab to the trash' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Move (The )?Lounge to the trash/ })).not.toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: /to the trash$/ }).length).toBeGreaterThan(0);

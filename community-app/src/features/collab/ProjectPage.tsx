@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import clsx from 'clsx';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { getProjects, isModuleOn } from '@/core/api';
@@ -8,7 +9,7 @@ import {
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import type { ProjectPreview } from '@/core/types';
-import { Button, ButtonLink, Card, EmptyState, Pill, Skeleton } from '@/design-system';
+import { Button, ButtonLink, Card, EmptyState, Icon, Pill, Skeleton } from '@/design-system';
 import { HeroBanner } from '../hero/HeroBanner';
 import { RichText } from '../richtext/RichText';
 import { AdminDialog, Errors, inputClass, labelClass } from '../admin/AdminDialog';
@@ -17,12 +18,14 @@ import { CastingCallCard, CastingCallDialog } from './CastingPage';
 import { FilmCard, SubmitFilmDialog } from './FilmsPage';
 import { MemberChip, shortDate } from './shared';
 import { useMembersById } from '@/core/members/useMembersById';
-import { getProjectReviewState, setProjectHidden } from '@/core/projectsDir';
 import { canModerate } from '@/core/permissions';
 import { ReportDialog } from '../moderation/ReportDialog';
 import { Trans, useT } from '@/core/i18n';
 import { useProjectLabels } from '../projects/labels';
 import { TranslatedText } from '@/features/languages/Translated';
+import { loglineClass, ProjectBannerImage, ProjectDetailsSection, ProjectPoster, detailsOf } from '../projects/ProjectDetails';
+import { getProjectDirectory, getProjectReviewState, setProjectHidden } from '@/core/projectsDir';
+import { ProjectDialog, type DirProject } from '../studio/projects/ProjectsParts';
 
 function AskToJoinDialog({ project, onClose }: { project: ProjectPreview; onClose: () => void }) {
   const { viewer } = useViewer();
@@ -43,10 +46,25 @@ function AskToJoinDialog({ project, onClose }: { project: ProjectPreview; onClos
   );
 }
 
-/** A project's or challenge's own page: the team, asking to join, its casting calls and (for a challenge) its entries. */
+/**
+ * A project's or challenge's own page. The Edit window lives beside the page, with the project as it was when Edit was
+ * pressed: if the page's data drops out for a moment (a phone coming back online), what's being typed stays.
+ */
 export function ProjectPage({ kind }: { kind: ProjectPreview['kind'] }) {
+  const { id } = useParams();
+  const [editing, setEditing] = useState<DirProject | null>(null);
+  return (
+    <>
+      <ProjectPageBody kind={kind} onEdit={setEditing} />
+      {editing?.id === id && editing && <ProjectDialog project={editing} onClose={() => setEditing(null)} />}
+    </>
+  );
+}
+
+/** The team, asking to join, its casting calls and (for a challenge) its entries. */
+function ProjectPageBody({ kind, onEdit }: { kind: ProjectPreview['kind']; onEdit: (project: DirProject) => void }) {
   const { id = '' } = useParams();
-  const { viewer } = useViewer();
+  const { viewer, account } = useViewer();
   const { t } = useT('collab');
   const labels = useProjectLabels();
   const version = useSession((s) => s.storeVersion);
@@ -65,6 +83,10 @@ export function ProjectPage({ kind }: { kind: ProjectPreview['kind'] }) {
   const isMod = canModerate(viewer);
   const isOwnerHere = Boolean(project && viewer.member?.id === project.ownerId);
   const { data: review } = useQuery({ queryKey: ['project-review', id, viewer.member?.id, version], queryFn: () => getProjectReviewState(viewer, id), enabled: Boolean(project) && kind === 'Project' && (isOwnerHere || isMod) });
+  // Edit on the project's own page (FOUNDER-001): the same dialog, and the same people, as Edit on the Projects list.
+  const canEdit = kind === 'Project' && Boolean(viewer.member) && (isOwnerHere || isMod);
+  const { data: directory } = useQuery({ queryKey: ['project-directory', account.id, version], queryFn: () => getProjectDirectory(viewer), enabled: Boolean(project) && canEdit });
+  const dir = directory?.find((d) => d.id === id);
   const hide = useAdminMutation((hidden: boolean) => setProjectHidden(viewer, id, hidden));
   const answer = useAdminMutation(({ request, accept }: { request: string; accept: boolean }) => answerJoinRequest(viewer, request, accept));
   const withdraw = useAdminMutation((request: string) => withdrawJoinRequest(viewer, request));
@@ -75,12 +97,17 @@ export function ProjectPage({ kind }: { kind: ProjectPreview['kind'] }) {
   const owner = owners.get(project.ownerId);
   const access = postingAccess(viewer);
   const isChallenge = kind === 'Challenge';
+  const details = isChallenge ? undefined : detailsOf(project);
+  const poster = Boolean(details?.image);
+  // The logline is the project's opening line; the summary shows only when it says something else (an older project's About).
+  const oneLine = Boolean(details) && details!.logline.trim() === project.summary.trim();
   const mine = detail?.requests.find((r) => r.requester.id === viewer.member?.id && r.status === 'pending');
   return (
     <div>
       <Link to={back.to} className="text-sm text-muted hover:text-tungsten">← {back.label}</Link>
       <Card className="mt-3 overflow-hidden">
-        <HeroBanner banner={project.still} hero={project.hero} label={project.title} className="h-56" />
+        {/* An uploaded banner (project_details) takes the place of the picture; otherwise the page looks as before. */}
+        {detailsOf(project)?.banner ? <ProjectBannerImage project={project} className="h-56" /> : <HeroBanner banner={project.still} hero={project.hero} label={project.title} className="h-56" />}
         <div className="p-6">
           {review && (
             <p role="status" className="mb-4 border border-tungsten/60 bg-tungsten/10 px-3 py-2 text-sm">
@@ -89,10 +116,20 @@ export function ProjectPage({ kind }: { kind: ProjectPreview['kind'] }) {
                 : (isOwnerHere ? t('ProjectPage.reviewReportedOwner') : t('ProjectPage.reviewReported'))}
             </p>
           )}
-          <div className="flex flex-wrap gap-2"><Pill tone={isChallenge ? 'lab' : 'tungsten'}>{labels.kind(project.kind)}</Pill><Pill>{labels.stage(project.stage)}</Pill>{project.status === 'closed' && <Pill>{t('JobPage.closed')}</Pill>}</div>
-          <h1 className="mt-3 font-display text-4xl">{project.title}</h1>
-          <TranslatedText kind="project" id={project.id} field="summary" text={project.summary} className="mt-2 text-text/90" />
+          {/* With a project image, the poster stands beside the title (FOUNDER-001): small on a phone, a full column when there's room. */}
+          <div className={clsx(poster && 'grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-4 gap-y-4 sm:grid-cols-[13rem_minmax(0,1fr)] sm:grid-rows-[auto_1fr] sm:gap-x-6 sm:gap-y-2')}>
+          {poster && <ProjectPoster project={project} className="sm:row-span-2" />}
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <Pill tone={isChallenge ? 'lab' : 'tungsten'}>{labels.kind(project.kind)}</Pill><Pill>{labels.stage(project.stage)}</Pill>{project.status === 'closed' && <Pill>{t('JobPage.closed')}</Pill>}
+              {canEdit && dir && <Button type="button" variant="secondary" className="ms-auto px-3 py-1.5" onClick={() => onEdit({ ...project, dir })}><Icon name="pen" className="size-4" />{t('ProjectPage.edit')}</Button>}
+            </div>
+            <h1 className={clsx('mt-3 break-words font-display', poster ? 'text-2xl hyphens-auto sm:text-4xl' : 'text-4xl')}>{project.title}</h1>
+          </div>
+          <div className={clsx('min-w-0', poster && 'col-span-2 sm:col-span-1 sm:col-start-2')}>
+          <TranslatedText kind="project" id={project.id} field="summary" text={project.summary} className={clsx(!poster && 'mt-2', oneLine ? loglineClass : 'text-text/90')} />
           {project.description && <RichText text={project.description} size="sm" className="mt-3" />}
+          {!isChallenge && <ProjectDetailsSection project={project} className="mt-5" hideLogline={oneLine} />}
           {project.lookingFor.length > 0 && project.status !== 'closed' && <p className="mt-4 text-sm"><span className="label-caps text-muted">{t('ProjectPage.lookingFor')}</span> {project.lookingFor.join(' · ')}</p>}
           {project.deadline && <p className="mt-2 text-sm text-muted">{isChallenge ? t('ProjectPage.entriesClose', { date: shortDate(project.deadline) }) : t('ProjectPage.deadline', { date: shortDate(project.deadline) })}</p>}
           {owner && <p className="mt-3 text-sm text-muted"><Trans t={t} i18nKey="ProjectPage.ledBy" values={{ name: owner.displayName }} components={{ a: <Link to={`/members/${owner.handle}`} className="text-text hover:underline" /> }} /></p>}
@@ -112,6 +149,8 @@ export function ProjectPage({ kind }: { kind: ProjectPreview['kind'] }) {
               : <p className="text-sm text-muted">{t('ProjectPage.signInToEnter')}</p>)}
           </div>
           <Errors errors={[...answer.errors, ...withdraw.errors, ...remove.errors, ...hide.errors]} />
+          </div>
+          </div>
         </div>
       </Card>
 
@@ -126,6 +165,11 @@ export function ProjectPage({ kind }: { kind: ProjectPreview['kind'] }) {
                   <li key={tm.member.id} className="flex items-center justify-between gap-3">
                     <MemberChip member={tm.member} note={tm.role || t('ProjectPage.teamMember')} />
                     {(detail.isOwner || tm.member.id === viewer.member?.id) && <Button type="button" variant="ghost" className="px-2 py-1 text-xs" onClick={() => remove.run(tm.member.id)}>{tm.member.id === viewer.member?.id ? t('ProjectPage.leave') : t('common:remove')}{' '}<span className="sr-only">{tm.member.displayName}</span></Button>}
+                  </li>
+                ))}
+                {detail?.formerCredits?.map((c, i) => (
+                  <li key={`former-${i}`} data-testid="former-credit" className="text-sm">
+                    <span className="font-medium">{c.name}</span> <span className="text-muted">{c.role || t('ProjectPage.teamMember')}</span>
                   </li>
                 ))}
               </ul>

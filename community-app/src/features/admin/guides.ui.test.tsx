@@ -23,7 +23,7 @@ const W = { timeout: 5000 };
 const admin = () => buildViewer('m-joseph');
 
 describe('Admin, Guides', () => {
-  it('lists the default community guide and the engagement guide (off, all open Spaces)', async () => {
+  it('lists the default community guide and the engagement guide (off, all open Rooms)', async () => {
     renderAt('/admin?tab=guides');
     const list = await screen.findByRole('list', { name: 'Your guides' }, W);
     const items = within(list).getAllByRole('listitem');
@@ -31,7 +31,7 @@ describe('Admin, Guides', () => {
     expect(items[0]).toHaveTextContent(/Community guide.*AI.*Default/);
     expect(items[0]).toHaveTextContent('On, waiting for the master switch · The whole community · Friendly');
     expect(items[1]).toHaveTextContent('Engagement guide');
-    expect(items[1]).toHaveTextContent('Off · All open Spaces · Friendly');
+    expect(items[1]).toHaveTextContent('Off · All open Rooms · Friendly');
   });
 
   it('turns a guide\'s AI tag off and on; the guide stays an AI account', { timeout: 20000 }, async () => {
@@ -54,13 +54,13 @@ describe('Admin, Guides', () => {
     expect(showsAiTag(guideCard(card.id))).toBe(true);
   });
 
-  it('makes a guide with its own Spaces, instructions and personality; refuses a custom tone with no words or a guide that claims to be a person', { timeout: 20000 }, async () => {
+  it('makes a guide with its own Rooms, instructions and personality; refuses a custom tone with no words or a guide that claims to be a person', { timeout: 20000 }, async () => {
     const user = userEvent.setup();
     renderAt('/admin?tab=guides');
     await user.click(await screen.findByRole('button', { name: 'New guide' }, W));
     const form = screen.getByRole('region', { name: 'New guide' });
     await user.type(within(form).getByLabelText(/^Name/), 'Gear Guru');
-    await user.click(within(form).getByRole('radio', { name: /Only the Spaces I choose/ }));
+    await user.click(within(form).getByRole('radio', { name: /Only the Rooms I choose/ }));
     // Never the Lab: it isn't offered.
     expect(within(form).queryByRole('checkbox', { name: /Indie Film Lab/ })).not.toBeInTheDocument();
     await user.click(within(form).getAllByRole('checkbox')[0]!);
@@ -90,7 +90,7 @@ describe('Admin, Guides', () => {
     await user.click(await screen.findByRole('button', { name: 'Edit Engagement guide' }, W));
     const form = screen.getByRole('region', { name: 'Edit Engagement guide' });
     expect(within(form).getByRole('switch', { name: 'Reply to quiet posts' })).toHaveAttribute('aria-checked', 'true');
-    expect(within(form).getByRole('switch', { name: 'Welcome new Space members' })).toHaveAttribute('aria-checked', 'true');
+    expect(within(form).getByRole('switch', { name: 'Welcome new Room members' })).toHaveAttribute('aria-checked', 'true');
     expect(within(form).queryByRole('switch', { name: 'Introduce members' })).not.toBeInTheDocument();
     await user.click(within(form).getByRole('switch', { name: 'This guide is on' }));
     await user.click(within(form).getByRole('button', { name: 'Save guide' }));
@@ -106,7 +106,7 @@ describe('Admin, Guides', () => {
 });
 
 describe('a guide’s profile and chats', () => {
-  it('visitors see nothing; members see it marked as AI, with its bio and Spaces', async () => {
+  it('visitors see nothing; members see it marked as AI, with its bio and Rooms', async () => {
     renderAt('/guides/guide', 'visitor');
     expect(await screen.findByRole('heading', { name: 'Members only' }, W)).toBeInTheDocument();
     expect(screen.queryByText(/welcomes newcomers/)).not.toBeInTheDocument();

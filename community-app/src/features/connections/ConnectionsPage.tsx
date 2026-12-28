@@ -7,7 +7,8 @@ import { useViewer } from '@/core/auth/useViewer';
 import { timeAgo } from '@/core/format';
 import { rankedRoleLabels } from '@/core/taxonomy';
 import type { RoleSelection } from '@/core/types';
-import { Avatar, Button, ButtonLink, Card, EmptyState, MockBadge, PageHeader, Skeleton } from '@/design-system';
+import { Avatar, Button, ButtonLink, EmptyState, MockBadge, PageHeader, Skeleton } from '@/design-system';
+import { MemberCardGrid } from '@/features/studio/members/MemberCardGrid';
 import { ConnectButton } from './ConnectButton';
 import { useConnectionAction } from './useConnections';
 import { Trans, useT } from '@/core/i18n';
@@ -43,13 +44,32 @@ export function ConnectionsPage({ view }: { view: ConnectionsView }) {
       {isLoading ? <Skeleton className="h-64" /> : list.length === 0 ? (
         <EmptyState title={t(`Empty.${view}.title`)} action={view === 'connections' ? <ButtonLink to="/members" variant="secondary">{t('ConnectionsPage.browse')}</ButtonLink> : undefined}>{t(`Empty.${view}.body`)}</EmptyState>
       ) : (
-        <Card className="p-0">
-          <ul className="divide-y divide-line">
-            {list.map((e) => <Row key={e.requestId} entry={e} view={view} />)}
-          </ul>
-        </Card>
+        // The Members page's cards (Joey, 2026-11-29: "Members to appear as cards everywhere"); the card's own
+        // button is Message, Pending or Accept, and the footer adds when, and Decline or Remove.
+        <MemberCardGrid testId="connection-cards" rowsClassName="divide-y divide-line rounded-xl border border-line bg-surface"
+          items={list.map((e) => ({ id: e.member.id, row: <Row entry={e} view={view} />, footer: <CardFooter entry={e} view={view} /> }))} />
       )}
     </div>
+  );
+}
+
+/** Under a connection's card: when, and the choice the card's own button doesn't offer (Decline, Remove). */
+function CardFooter({ entry, view }: { entry: ConnectionEntry; view: ConnectionsView }) {
+  const m = entry.member;
+  const action = useConnectionAction();
+  const { t } = useT('connections');
+  const when = t(view === 'connections' ? 'Row.connected' : view === 'received' ? 'Row.asked' : 'Row.sent', { ago: timeAgo(entry.at) });
+  return (
+    <>
+      <p className="text-xs text-muted">{when}</p>
+      {view === 'received' && (
+        <button type="button" className={clsx(small, 'text-text/85')} disabled={action.pending} onClick={() => action.run({ kind: 'answer', requestId: entry.requestId, accept: false })} aria-label={t('Row.declineLabel', { name: m.displayName })}>{t('Row.decline')}</button>
+      )}
+      {view === 'connections' && (
+        <button type="button" className={clsx(small, 'text-text/85')} disabled={action.pending} onClick={() => action.run({ kind: 'remove', memberId: m.id })} aria-label={t('Row.removeLabel', { name: m.displayName })}>{t('common:remove')}</button>
+      )}
+      {action.error && <p role="alert" className="text-xs text-danger">{action.error}</p>}
+    </>
   );
 }
 

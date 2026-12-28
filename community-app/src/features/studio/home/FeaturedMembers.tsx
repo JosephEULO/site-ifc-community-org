@@ -1,11 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
-import { getMembers, getSpaces, spaceIcon } from '@/core/api';
+import { getMembers, getSpaces } from '@/core/api';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { roleLabelFor } from '@/core/taxonomy';
 import type { Member } from '@/core/types';
 import { Avatar } from '@/design-system';
+import { RoomAvatar } from '@/features/spaces/RoomAvatar';
 import { SectionTitle, StudioCard } from '../kit';
 import { useHomeModules } from './useHomeModules';
 import { useT } from '@/core/i18n';
@@ -22,6 +23,13 @@ export function useHomeMembers() {
     // Real people only: no AI guide accounts and no deleted members.
     select: (list: Member[]) => list.filter((m) => (!m.isAi || m.isDemo) && !m.deletedAt),
   });
+}
+
+/** Small people cards say "Prod." for a leading "Production", so the role stays on one line (owner, Dec 23, 2026). The full
+ *  role is still the hover text and what a screen reader says. */
+export function ShortRole({ children }: { children: string }) {
+  const short = children.replace(/^Production (?=\S)/, 'Prod. ');
+  return short === children ? <>{children}</> : <span title={children}><span aria-hidden>{short}</span><span className="sr-only">{children}</span></span>;
 }
 
 /** The title shown under a member's name: their primary role. */
@@ -59,7 +67,7 @@ export function FeaturedMembers() {
                 <Avatar member={m} size="lg" shape="square" />
                 <span className="w-full break-words text-sm font-medium group-hover:text-tungsten">{m.displayName}</span>
               </Link>
-              {primaryRole(m) && <span className="block break-words text-xs text-muted">{primaryRole(m)}</span>}
+              {primaryRole(m) && <span className="block break-words text-xs text-muted"><ShortRole>{primaryRole(m)!}</ShortRole></span>}
             </li>
           ))}
         </ul>
@@ -86,7 +94,7 @@ export function YourSpaces() {
           {mine.map((s) => (
             <li key={s.id}>
               <Link to={s.slug === 'lab' ? '/lab' : `/spaces/${s.slug}`} className="flex items-center gap-3 py-1.5 text-sm hover:text-tungsten">
-                <Avatar member={{ displayName: s.name, avatar: spaceIcon(s) }} liveAs={{ type: 'space', id: s.id }} size="sm" shape="square" className="size-8" />
+                <RoomAvatar space={s} className="size-8" />
                 <span className="truncate">{s.name}</span>
               </Link>
             </li>

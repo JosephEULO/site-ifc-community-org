@@ -98,7 +98,7 @@ export function useDiscoverData(): DiscoverData {
 
   // Active Spaces: the busiest ones the viewer could open or join (never a private Space they're not in).
   const openSpaces = (spacesQ.data ?? [])
-    .filter((s) => s.visibility !== 'private' || joinState(viewer, s) === 'joined')
+    .filter((s) => s.visibility !== 'private' || ['joined', 'staff'].includes(joinState(viewer, s)))
     .sort((a, b) => spaceMemberCount(b) - spaceMemberCount(a));
   const spaces = openSpaces.slice(0, 3);
 

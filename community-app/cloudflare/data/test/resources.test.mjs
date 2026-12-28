@@ -75,7 +75,8 @@ test('listing: titles for members, files for those who may open them (resources 
   assert.equal((await get(admin, '/resources')).body.length, 3, 'the Super Admin sees every Space');
 
   await setModule('resources', false);
-  assert.deepEqual((await get(ana, '/resources')).body, [], 'the switch hides the library from members');
+  const off = await get(ana, '/resources');
+  assert.deepEqual([off.status, off.body.error], [404, 'module_off'], 'the switch hides the library from members (R-001: refused on the data service)');
   assert.equal((await get(mod, '/resources')).body.length, 2);
   await setModule('resources', true);
   await w.db.prepare(`insert into module_access (module_id, rule) values ('resources', '{"kind":"min","tier":"talent","below":"locked"}')`).run();

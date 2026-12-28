@@ -25,9 +25,14 @@
 // Supabase's starting plan for that tier.
 import { anyone, member } from '../policies.js';
 import { json, readJson, nowIso } from '../http.js';
+import { onNewReferral } from './greenRooms.js';
 import { auditStatement } from '../audit.js';
-import { Problems, btrim } from '../rules/profile.js';
-import { demoOn } from '../profiles.js';
+import { Problems, btrim, isReservedHandle } from '../rules/profile.js';
+import { demoOn, visitorPhotoOf } from '../profiles.js';
+import { gateOpen } from '../modules.js';
+import { inviteRequestCreditOn, invitedCountFor, inviteCountsByMember } from './inviteRequestCredit.js';
+import { collectivePlusOn } from './collectivePlus.js';
+import { editedPrices, levelTablesReady, mustCheckStripePrice } from '../levelEdits.js';
 
 const fail = (message, status = 400, extra = {}) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean), ...extra }, status);
 const run = async (fn) => {
@@ -45,9 +50,20 @@ const STRIPE_API = 'https://api.stripe.com/v1';
 const SITE = 'https://community.theindiefilmcollective.org';
 
 export const TIERS = ['community', 'storyteller', 'talent', 'filmmaker', 'studio'];
-const tierRank = (t) => TIERS.indexOf(t);
-/** Supabase's starting plans (insert into public.tier_plans ...). */
-const START_PLANS = [['storyteller', 999], ['talent', 1999], ['filmmaker', 2999], ['studio', 4999]];
+/** Supabase's starting plans (insert into public.tier_plans ...): the owner's list prices (Dec 19, 2026), and Collective+
+ *  Talent & Creator at $39.99 as a plan a member pays for (PLUS-002, Dec 22, 2026; migrations/0094_plus_paths_pricing.sql). */
+export const START_PLANS = [['storyteller', 999], ['talent', 1999], ['filmmaker', 2999], ['talent_creator', 3999], ['studio', 4999]];
+/** Talent & Creator is a plan, not a member level: a member paying for it has level Creator (filmmaker), and Talent is
+ *  added to it (collectivePlus.js activeExtras while collective_plus is on; on the ladder Creator already includes Talent). */
+export const TALENT_CREATOR_PLAN = 'talent_creator';
+const PLAN_ORDER = ['storyteller', 'talent', 'filmmaker', TALENT_CREATOR_PLAN, 'studio'];
+/** The member level a plan gives. */
+export const levelOfPlan = (plan) => (plan === TALENT_CREATOR_PLAN ? 'filmmaker' : plan);
+/** Plans members can't choose or pay for yet (owner, Dec 22, 2026: "Studio is not available yet"). Members who already
+ *  have one keep it: an existing subscription to it still renews through the webhook, and the Super Admin can still set it. */
+export const NOT_AVAILABLE_PLANS = Object.freeze(['studio']);
+export const STUDIO_NOT_AVAILABLE = 'Studio isn’t available yet.';
+export const TALENT_CREATOR_NEEDS_PLUS = 'Collective+ Talent & Creator is offered while Collective+ levels is on.';
 
 // The keys -----------------------------------------------------------------------------------------------------------
 
@@ -72,7 +88,7 @@ const SETTING_DEFAULTS = {
   stripe_check_at: null, stripe_check_ok: null, stripe_check_message: null, updated_at: null,
 };
 /** The one billing_settings row (its column defaults while D1 has none yet). */
-async function settingsRow(env) {
+export async function settingsRow(env) {
   return { ...SETTING_DEFAULTS, ...((await env.DB.prepare('select * from billing_settings order by id desc limit 1').first()) ?? {}) };
 }
 /** to_jsonb(billing_settings) - 'stripe_secret_vault_id' - 'stripe_webhook_vault_id' */
@@ -81,11 +97,16 @@ function settingsOut(s) {
   return { ...rest, stripe_check_ok: bool(rest.stripe_check_ok) };
 }
 
-/** tier_plans, with Supabase's starting plan for any tier D1 has no row for yet. */
-async function planRows(env) {
+/**
+ * tier_plans, with Supabase's starting plan for any tier D1 has no row for yet. price_cents is what a new sign-up pays now:
+ * the Super Admin's edited price while member_levels_editor is on (MOD-001), else tier_plans'. Everything that shows or
+ * charges a price reads it here. list_cents is tier_plans' own price, before any edit.
+ */
+export async function planRows(env) {
   const rows = new Map((await env.DB.prepare('select tier, price_cents, trial_days, stripe_price_id, updated_at from tier_plans').all()).results.map((r) => [r.tier, r]));
   for (const [tier, price] of START_PLANS) if (!rows.has(tier)) rows.set(tier, { tier, price_cents: price, trial_days: 0, stripe_price_id: null, updated_at: null });
-  return [...rows.values()].filter((p) => p.tier !== 'community').sort((a, b) => a.price_cents - b.price_cents || tierRank(a.tier) - tierRank(b.tier));
+  const edits = await editedPrices(env);
+  return [...rows.values()].filter((p) => p.tier !== 'community').map((p) => ({ ...p, list_cents: p.price_cents, price_cents: edits.get(p.tier) ?? p.price_cents })).sort((a, b) => a.price_cents - b.price_cents || PLAN_ORDER.indexOf(a.tier) - PLAN_ORDER.indexOf(b.tier));
 }
 
 const profileOf = (env, id) => env.DB.prepare('select id, display_name, handle, tier, is_ai, deleted_at, created_at from profiles where id = ?1').bind(id).first();
@@ -168,13 +189,15 @@ async function billingSummary({ env, actor, url }) {
     if (!actor.signedIn) refuse('Sign in to see your membership.');
     const who = url.searchParams.get('member') || actor.id;
     if (who !== actor.id && !isSuperAdmin(actor)) refuse('Member not found.');
-    const [p, g, s, c, bs, amb] = await Promise.all([profileOf(env, who), grantOf(env, who), subscriptionOf(env, who), customerOf(env, who), settingsRow(env), isAmbassadorRow(env, who)]);
+    const [p, g, s, c, bs, amb, plans] = await Promise.all([profileOf(env, who), grantOf(env, who), subscriptionOf(env, who), customerOf(env, who), settingsRow(env), isAmbassadorRow(env, who), planRows(env)]);
     const now = nowIso();
     const source = g && (!g.ends_at || g.ends_at > now) ? 'hand' : subscriptionGivesAccess(s, now) ? 'stripe' : 'free';
     return json({
       tier: tierFrom(p, g, s, now), source,
       handTier: g ? { tier: g.tier, endsAt: g.ends_at, note: isSuperAdmin(actor) ? g.note : null } : null,
-      subscription: s ? { tier: s.tier, status: s.status, trialEnd: s.trial_end, currentPeriodEnd: s.current_period_end, cancelAtPeriodEnd: s.cancel_at_period_end === 1, graceUntil: s.grace_until } : null,
+      subscription: s ? { tier: s.tier, plan: s.plan ?? s.tier, status: s.status, trialEnd: s.trial_end, currentPeriodEnd: s.current_period_end, cancelAtPeriodEnd: s.cancel_at_period_end === 1, graceUntil: s.grace_until,
+        // Their own price: what it was sold at. A row from before that was kept joined at tier_plans' price, never an edited one.
+        priceCents: s.price_cents ?? plans.find((x) => x.tier === (s.plan ?? s.tier))?.list_cents ?? null } : null,
       trialAvailable: !c?.trial_used_at && !s,
       billingConnected: secretKey(env) !== null,
       isAmbassador: amb,
@@ -199,12 +222,17 @@ async function saveTierPlan({ env, actor, params, request }) {
     const price = priceId === null ? null : btrim(String(priceId)) || null;
     if (price !== null && !/^price_[A-Za-z0-9]{6,100}$/.test(price)) refuse('A Stripe price ID starts with price_ (copy it from the product in Stripe).');
     const now = nowIso();
+    // Members who joined on the Stripe price being replaced still have it: keep it, so their events are still understood.
+    const replaced = old.stripe_price_id && old.stripe_price_id !== price && (await levelTablesReady(env)) ? [
+      env.DB.prepare(`insert into plan_stripe_prices (stripe_price_id, plan, replaced_at) values (?1, ?2, ?3)
+        on conflict (stripe_price_id) do update set plan = excluded.plan, replaced_at = excluded.replaced_at`).bind(old.stripe_price_id, old.tier, now)] : [];
     const result = { tier: old.tier, price_cents: old.price_cents, trial_days: trialDays, stripe_price_id: price, updated_at: now };
     const trial = (d) => (d === 0 ? 'off' : `${d} days`);
     await env.DB.batch([
       env.DB.prepare(`insert into tier_plans (tier, price_cents, trial_days, stripe_price_id, updated_at) values (?1, ?2, ?3, ?4, ?5)
         on conflict (tier) do update set trial_days = excluded.trial_days, stripe_price_id = excluded.stripe_price_id, updated_at = excluded.updated_at`)
-        .bind(old.tier, old.price_cents, trialDays, price, now),
+        .bind(old.tier, old.list_cents, trialDays, price, now),
+      ...replaced,
       auditStatement(env, actor.id, 'billing', `Changed the ${old.tier} plan`, {
         detail: `Trial: ${trial(trialDays)} (was ${trial(old.trial_days)}).${price !== old.stripe_price_id ? ` Stripe price ${price ?? 'removed'}.` : ''}`,
       }),
@@ -431,9 +459,11 @@ async function checkoutPlan(env, actor, tier, code) {
   const p = await profileOf(env, me);
   if ((p?.is_ai ?? 0) === 1) refuse('AI accounts don\'t have memberships.');
   const plan = (await planRows(env)).find((x) => x.tier === tier);
-  if (!plan) refuse('Community Member is free: there\'s nothing to pay.');
+  if (!plan) refuse('Community is free: there\'s nothing to pay.');
   const s = await subscriptionOf(env, me);
   if (subscriptionGivesAccess(s)) refuse('You already have a membership. Change it from Manage billing.');
+  if (NOT_AVAILABLE_PLANS.includes(plan.tier)) refuse(STUDIO_NOT_AVAILABLE);
+  if (plan.tier === TALENT_CREATOR_PLAN && !(await collectivePlusOn(env))) refuse(TALENT_CREATOR_NEEDS_PLUS);
   let codeInfo = null; let c = null;
   if (code !== null && code !== undefined && btrim(String(code)) !== '') {
     codeInfo = await checkCode(env, me, code);
@@ -478,6 +508,22 @@ function checkoutSessionFields(plan, site, email) {
   } };
 }
 
+export const PRICE_CHANGED = 'The price has changed since this page opened. Nothing was charged. Reload the page to see it, then try again.';
+export const PRICE_NOT_READY = 'This level’s new price isn’t set up for payment yet. Nothing was charged. Please try again later.';
+/**
+ * Whether the Stripe price saved for a plan charges exactly what we show: the same amount in US dollars, every month. Stripe
+ * prices can't be edited, so after a price edit the plan needs a new one; until its id is saved in Admin, Billing, checkout
+ * refuses rather than charge another amount. Any doubt (no answer, a changed or switched-off price) is a no.
+ */
+async function stripePriceMatches(key, plan) {
+  try {
+    const res = await stripeFetch(key, 'GET', `/prices/${encodeURIComponent(plan.stripePriceId)}`);
+    if (!res.ok) return false;
+    const p = await res.json();
+    return p.active === true && p.currency === 'usd' && p.unit_amount === plan.priceCents && p.recurring?.interval === 'month' && p.recurring?.interval_count === 1;
+  } catch { return false; }
+}
+
 /** The create-checkout Edge Function: a Stripe Checkout Session's address for a paid tier. */
 async function createCheckout({ env, actor, request }) {
   if (!actor.signedIn) return fail('Sign in first.', 401);
@@ -490,9 +536,14 @@ async function createCheckout({ env, actor, request }) {
     if (e instanceof Problems) return fail(e.message, 400);
     throw e;
   }
+  // The price the member was shown is the price now, or checkout doesn't open (MOD-001). The app always sends it; a page
+  // opened before that is only asked to while prices can be edited.
+  const guarded = await mustCheckStripePrice(env, plan.tier);
+  if (body.price_cents === undefined ? guarded : body.price_cents !== plan.priceCents) return fail(PRICE_CHANGED, 409);
   const email = (await env.DB.prepare('select email from profiles where id = ?1').bind(actor.id).first())?.email ?? null;
   const built = checkoutSessionFields(plan, siteUrl(env), email);
   if (!built.ok) return fail(built.error, 409);
+  if (guarded && !(await stripePriceMatches(key, plan))) return fail(PRICE_NOT_READY, 409);
   let res; let session = {};
   try { res = await stripeFetch(key, 'POST', '/checkout/sessions', built.fields); session = await res.json().catch(() => ({})); } catch { res = null; }
   if (!res?.ok || !session.url) return fail(`Stripe couldn’t open checkout${session.error?.message ? `: ${session.error.message}` : '.'}`, 502);
@@ -616,31 +667,88 @@ async function sha256HexOf(text) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
-/** private.invite_hash, compared as hex (referral_links.token_hash is the SHA-256 digest's bytes). */
-const linkByToken = async (env, token, extra = '') => env.DB.prepare(`select * from referral_links where token_hash = unhex(?1) ${extra}`).bind(await sha256HexOf(String(token ?? ''))).first();
+// Short referral links (migrations/0026_short_referral_links.sql; Joey, Nov 29, 2026). A short code is the member's handle,
+// or six random letters and digits; it never changes once given. Long tokens are 43 characters, so they never look like one.
+const SHORT_CODE = /^[a-z0-9_-]{3,30}$/i;
+const CODE_LETTERS = 'abcdefghjkmnpqrstuvwxyz23456789';
+const randomCode = () => [...crypto.getRandomValues(new Uint8Array(6))].map((b) => CODE_LETTERS[b % CODE_LETTERS.length]).join('');
+
+/** The switch short_referral_links: on only when its row says so (it starts off). It decides who gets a code; a code already
+ * given keeps working when the switch is off, so links people shared never break. */
+async function shortLinksOn(env) {
+  const row = await env.DB.prepare("select enabled from community_modules where id = 'short_referral_links'").first();
+  return row?.enabled === 1 && (await gateOpen(env, 'short_referral_links'));
+}
+
+/** Another member's link has this code (any case). */
+const codeHeldByOther = async (env, code, owner) => Boolean(await env.DB.prepare(
+  'select 1 from referral_links where short_code is not null and lower(short_code) = lower(?1) and owner_id is not ?2').bind(code, owner).first());
+
+/** The member's short code: the one an earlier link of theirs had, else their handle, else a random code that is neither
+ * another link's code nor anyone's handle. */
+async function shortCodeFor(env, owner) {
+  const mine = await env.DB.prepare('select short_code from referral_links where owner_id = ?1 and short_code is not null order by created_at desc limit 1').bind(owner).first();
+  if (mine) return mine.short_code;
+  const p = await profileOf(env, owner);
+  const handle = String(p?.handle ?? '').toLowerCase();
+  if (SHORT_CODE.test(handle) && !isReservedHandle(handle) && !(await codeHeldByOther(env, handle, owner))) return handle;
+  for (let i = 0; i < 8; i++) {
+    const code = randomCode();
+    if (await codeHeldByOther(env, code, owner)) continue;
+    if (await env.DB.prepare('select 1 from profiles where handle = ?1 collate nocase').bind(code).first()) continue;
+    return code;
+  }
+  refuse('Something went wrong making your link. Try again.');
+}
+
+/** A link by its short code (any case), else by its long token: private.invite_hash, compared as hex (referral_links.token_hash
+ * is the SHA-256 digest's bytes). */
+export const linkByToken = async (env, token, extra = '') => {
+  const t = String(token ?? '');
+  if (SHORT_CODE.test(t)) {
+    const byCode = await env.DB.prepare(`select * from referral_links where short_code is not null and lower(short_code) = lower(?1) ${extra}`).bind(t).first();
+    if (byCode) return byCode;
+  }
+  return env.DB.prepare(`select * from referral_links where token_hash = unhex(?1) ${extra}`).bind(await sha256HexOf(t)).first();
+};
 
 /** public.my_referral_link */
 async function myReferralLink({ env, actor }) {
   if (!actor.signedIn) return json(null);
   const l = await env.DB.prepare('select * from referral_links where owner_id = ?1 and revoked_at is null').bind(actor.id).first();
-  return json(l ? { id: l.id, tokenHint: l.token_hint, createdAt: l.created_at, clicks: l.clicks, signups: l.signups } : null);
+  return json(l ? { id: l.id, tokenHint: l.token_hint, shortCode: l.short_code ?? null, createdAt: l.created_at, clicks: l.clicks, signups: l.signups } : null);
 }
 
-/** public.create_referral_link: the token is shown once; only its hash and last 4 characters are kept. */
+/** public.create_referral_link: the token is shown once; only its hash and last 4 characters are kept. With the
+ * short_referral_links switch on, the link gets a short code instead: a member who has a link keeps it (and its counts, and its
+ * long token) and gets the code added; a member with none gets a new link carrying their code. */
 async function createReferralLink({ env, actor }) {
   return run(async () => {
     if (!actor.signedIn) refuse('Sign in to get a referral link.');
     if (!(await mayHaveReferralLink(env, actor.id))) refuse('Referral links are for Ambassadors right now.');
+    const short = await shortLinksOn(env);
+    const active = await env.DB.prepare('select * from referral_links where owner_id = ?1 and revoked_at is null').bind(actor.id).first();
+    const shape = (l, extra = {}) => ({ id: l.id, tokenHint: l.token_hint, shortCode: l.short_code ?? null, createdAt: l.created_at, clicks: l.clicks, signups: l.signups, ...extra });
+    if (short && active?.short_code) return json(shape(active));
+    // A code moves from the member's older link, so this goes first in each batch (codes are unique).
+    const freeMine = (keep) => env.DB.prepare('update referral_links set short_code = null where owner_id = ?1 and short_code is not null and id is not ?2').bind(actor.id, keep);
+    if (short && active) {
+      const code = await shortCodeFor(env, actor.id);
+      await env.DB.batch([freeMine(active.id), env.DB.prepare('update referral_links set short_code = ?2 where id = ?1').bind(active.id, code)]);
+      return json(shape({ ...active, short_code: code }));
+    }
     const bytes = crypto.getRandomValues(new Uint8Array(32));
     const token = btoa(String.fromCharCode(...bytes)).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
     const id = crypto.randomUUID();
     const now = nowIso();
+    const code = short ? await shortCodeFor(env, actor.id) : null;
     await env.DB.batch([
       env.DB.prepare('update referral_links set revoked_at = ?2 where owner_id = ?1 and revoked_at is null').bind(actor.id, now),
-      env.DB.prepare('insert into referral_links (id, owner_id, token_hash, token_hint, created_at) values (?1, ?2, unhex(?3), ?4, ?5)')
-        .bind(id, actor.id, await sha256HexOf(token), token.slice(-4), now),
+      ...(code ? [freeMine(id)] : []),
+      env.DB.prepare('insert into referral_links (id, owner_id, token_hash, token_hint, short_code, created_at) values (?1, ?2, unhex(?3), ?4, ?5, ?6)')
+        .bind(id, actor.id, await sha256HexOf(token), token.slice(-4), code, now),
     ]);
-    return json({ id, token, tokenHint: token.slice(-4), createdAt: now, clicks: 0, signups: 0 });
+    return json({ id, token, tokenHint: token.slice(-4), shortCode: code, createdAt: now, clicks: 0, signups: 0 });
   });
 }
 
@@ -660,7 +768,57 @@ async function referralClick({ env, request }) {
   const l = await linkByToken(env, token, 'and revoked_at is null');
   if (!l) return json({ valid: false });
   await env.DB.prepare('update referral_links set clicks = clicks + 1 where id = ?1').bind(l.id).run();
-  return json({ valid: true, referrer: await displayNameOf(env, l.owner_id) });
+  const referrer = await displayNameOf(env, l.owner_id);
+  if (!(await invitePageWelcomeOn(env))) return json({ valid: true, referrer });
+  const photo = await referrerPhotoOf(env, l.owner_id);
+  if (!photo) return json({ valid: true, referrer });
+  return json({ valid: true, referrer, referrerPhoto: photo.src, ...(photo.role ? { referrerRole: photo.role } : {}) });
+}
+
+/** The switch invite_page_welcome: on only when its row says so (it starts off; a missing row reads as off). */
+async function invitePageWelcomeOn(env) {
+  const row = await env.DB.prepare("select enabled from community_modules where id = 'invite_page_welcome'").first();
+  return row?.enabled === 1 && (await gateOpen(env, 'invite_page_welcome'));
+}
+
+/**
+ * The invite page's photo (switch invite_page_welcome; migrations/0046_invite_page_welcome.sql), drawn as the inviter's
+ * own community avatar: the picture at 400px, and their primary role id for the avatar's role-colour outline. The same
+ * rule as the visitor card (profiles.js CARD_FIELDS: name, picture and roles are shown to visitors), and never for a
+ * deleted, trashed or hidden demo profile. An AI account sends no role (its outline is the no-role grey). Only these two:
+ * no email or any other field. Null when there is no picture.
+ */
+async function referrerPhotoOf(env, id) {
+  const pic = await visitorPhotoOf(env, id, 400);
+  return pic ? { src: pic.photo, role: pic.roleId } : null;
+}
+
+/** The switch copy_invite_link: on only when its row says so (it starts off; a missing row reads as off). */
+async function copyInviteLinkOn(env) {
+  const row = await env.DB.prepare("select enabled from community_modules where id = 'copy_invite_link'").first();
+  return row?.enabled === 1 && (await gateOpen(env, 'copy_invite_link'));
+}
+
+/** An invite code with the shape an /r/<code> link carries: a short code (3 to 30, as SHORT_CODE) or a long token (43). */
+export const INVITE_CODE_SHAPE = /^(?:[A-Za-z0-9_-]{3,30}|[A-Za-z0-9_-]{43})$/;
+
+/**
+ * POST /billing/invite-link-check { code } (switch copy_invite_link; migrations/0051_copy_invite_link.sql): the "Copy my
+ * invite link" page asks whether the code is a live invite link before it offers to copy it. { on: false } while the
+ * switch is off; otherwise { on: true, valid }. Valid only for a code with an invite code's shape, on a link that isn't
+ * turned off, whose member isn't deleted, trashed or a hidden demo profile, as the main site's invite lookup decides. It
+ * counts no click and sends nothing about the member: not even their name.
+ */
+async function inviteLinkCheck({ env, request }) {
+  if (!(await copyInviteLinkOn(env))) return json({ on: false });
+  const raw = (await readJson(request, 2048))?.code;
+  const code = typeof raw === 'string' ? raw : '';
+  if (!INVITE_CODE_SHAPE.test(code)) return json({ on: true, valid: false });
+  const l = await linkByToken(env, code, 'and revoked_at is null');
+  if (!l) return json({ on: true, valid: false });
+  const p = await env.DB.prepare('select is_demo from profiles where id = ?1 and deleted_at is null and trashed_at is null').bind(l.owner_id).first();
+  if (!p || (p.is_demo === 1 && !(await demoOn(env)))) return json({ on: true, valid: false });
+  return json({ on: true, valid: true });
 }
 
 /** public.claim_referral */
@@ -680,6 +838,8 @@ async function claimReferral({ env, actor, request }) {
       env.DB.prepare('insert into referrals (referred_id, referrer_id, link_id, joined_at) values (?1, ?2, ?3, ?4)').bind(actor.id, l.owner_id, l.id, nowIso()),
       env.DB.prepare('update referral_links set signups = signups + 1 where id = ?1').bind(l.id),
     ]);
+    // Green Rooms (greenRooms.js): the inviter's room, made if needed, with this new member added. Never fails the claim.
+    await onNewReferral(env, l.owner_id, actor.id);
     return json({ referrer: await displayNameOf(env, l.owner_id) });
   });
 }
@@ -694,7 +854,7 @@ async function ambassadorDashboard({ env, actor, url }) {
     if (!a && !(await mayHaveReferralLink(env, who))) refuse('This is for Ambassadors.');
     const quietBefore = new Date(Date.now() - 30 * 86400e3).toISOString();
     const [link, referrals, rewards] = await Promise.all([
-      env.DB.prepare('select token_hint, clicks, signups, created_at from referral_links where owner_id = ?1 and revoked_at is null').bind(who).first(),
+      env.DB.prepare('select token_hint, short_code, clicks, signups, created_at from referral_links where owner_id = ?1 and revoked_at is null').bind(who).first(),
       env.DB.prepare(`select p.display_name, p.handle, r.joined_at, r.first_paid_at, (select max(x.created_at) from posts x where x.author_id = r.referred_id) as last_post
         from referrals r join profiles p on p.id = r.referred_id and p.deleted_at is null where r.referrer_id = ?1 order by r.joined_at desc`).bind(who).all(),
       env.DB.prepare(`select w.kind, w.amount_cents, w.status, w.created_at, coalesce(p.display_name, 'a member') as for_name
@@ -703,11 +863,24 @@ async function ambassadorDashboard({ env, actor, url }) {
     return json({
       ambassador: Boolean(a),
       spaceId: a?.space_id ?? null,
-      link: link ? { tokenHint: link.token_hint, clicks: link.clicks, signups: link.signups, createdAt: link.created_at } : null,
+      link: link ? { tokenHint: link.token_hint, shortCode: link.short_code ?? null, clicks: link.clicks, signups: link.signups, createdAt: link.created_at } : null,
       referrals: referrals.results.map((r) => ({ name: r.display_name, handle: r.handle, joinedAt: r.joined_at, paid: r.first_paid_at !== null, lastPostAt: r.last_post,
         quiet: (r.last_post ?? r.joined_at) < quietBefore })),
       rewards: rewards.results.map((w) => ({ kind: w.kind, amountCents: w.amount_cents, status: w.status, createdAt: w.created_at, for: w.for_name })),
+      // invite_request_credit: people who sent the sign-up card through this member's link ("Invited"); only while the
+      // switch is on. A count only.
+      ...((await inviteRequestCreditOn(env)) ? { invited: await invitedCountFor(env, who) } : {}),
     });
+  });
+}
+
+/** GET /billing/invite-counts (Super Admin): { on: false } | { on: true, members: [{ memberId, name, handle, invited,
+ *  becameMembers }] }. Each inviter's two counts (invite_request_credit); counts only, no one's email. */
+async function inviteCounts({ env, actor }) {
+  return run(async () => {
+    if (!isSuperAdmin(actor)) refuse('Only the Super Admin sees everyone\'s invites.');
+    if (!(await inviteRequestCreditOn(env))) return json({ on: false });
+    return json({ on: true, members: await inviteCountsByMember(env) });
   });
 }
 
@@ -855,7 +1028,9 @@ export async function applyStripeEvent(env, event) {
     }
   } else if (['customer.subscription.created', 'customer.subscription.updated', 'customer.subscription.deleted'].includes(evtType)) {
     const price = text(obj.items?.data?.[0]?.price?.id) ?? text(obj.plan?.id);
-    const planTier = price ? (await env.DB.prepare('select tier from tier_plans where stripe_price_id = ?1').bind(price).first())?.tier : null;
+    const ready = await levelTablesReady(env);
+    const planTier = price ? (await env.DB.prepare('select tier from tier_plans where stripe_price_id = ?1').bind(price).first())?.tier
+      ?? (ready ? (await env.DB.prepare('select plan from plan_stripe_prices where stripe_price_id = ?1').bind(price).first())?.plan : null) : null;
     if (!planTier) {
       outcome = `ignored: price ${price ?? 'missing'} isn't one of our plans`;
     } else {
@@ -866,19 +1041,26 @@ export async function applyStripeEvent(env, event) {
       // Cancelled straight away (not at the period's end): access ends when Stripe ended it.
       if (evtType === 'customer.subscription.deleted' && ts(obj.ended_at)) ends = ts(obj.ended_at);
       const cancelAtEnd = obj.cancel_at_period_end === true || obj.cancel_at_period_end === 'true';
-      out.push(env.DB.prepare(`insert into subscriptions (profile_id, stripe_subscription_id, tier, status, trial_end, current_period_end, cancel_at_period_end, grace_until, updated_at)
-        values (?1, ?2, ?3, ?4, ?5, ?6, ?7, null, ?8)
-        on conflict (profile_id) do update set stripe_subscription_id = excluded.stripe_subscription_id, tier = excluded.tier, status = excluded.status,
+      // The subscription keeps the member's level (tier) and the plan they pay for: Talent & Creator is level Creator.
+      const level = levelOfPlan(planTier);
+      out.push(env.DB.prepare(`insert into subscriptions (profile_id, stripe_subscription_id, tier, status, trial_end, current_period_end, cancel_at_period_end, grace_until, updated_at, plan)
+        values (?1, ?2, ?3, ?4, ?5, ?6, ?7, null, ?8, ?9)
+        on conflict (profile_id) do update set stripe_subscription_id = excluded.stripe_subscription_id, tier = excluded.tier, plan = excluded.plan, status = excluded.status,
           trial_end = excluded.trial_end, current_period_end = coalesce(excluded.current_period_end, subscriptions.current_period_end),
           cancel_at_period_end = excluded.cancel_at_period_end,
           grace_until = case when excluded.status = 'past_due' then subscriptions.grace_until else null end, updated_at = excluded.updated_at`)
-        .bind(who, text(obj.id), planTier, status, ts(obj.trial_end), ends, cancelAtEnd ? 1 : 0, now));
-      sub = { profile_id: who, tier: planTier, status, trial_end: ts(obj.trial_end), current_period_end: ends ?? sub?.current_period_end ?? null,
+        .bind(who, text(obj.id), level, status, ts(obj.trial_end), ends, cancelAtEnd ? 1 : 0, now, planTier));
+      // What Stripe charges for it, before any discount: the member's own price, whatever the level costs later (MOD-001).
+      // Should Stripe leave it out, a new subscription was sold at the price now; one we know already keeps what it has.
+      const sold = obj.items?.data?.[0]?.price?.unit_amount ?? obj.plan?.amount
+        ?? (sub?.stripe_subscription_id === text(obj.id) ? null : (await planRows(env)).find((x) => x.tier === planTier)?.price_cents);
+      if (ready && Number.isInteger(sold) && sold >= 0) out.push(env.DB.prepare('update subscriptions set price_cents = ?2 where profile_id = ?1').bind(who, sold));
+      sub = { profile_id: who, tier: level, plan: planTier, status, trial_end: ts(obj.trial_end), current_period_end: ends ?? sub?.current_period_end ?? null,
         cancel_at_period_end: cancelAtEnd ? 1 : 0, grace_until: status === 'past_due' ? sub?.grace_until ?? null : null };
       outcome = `subscription ${status} (${planTier})`;
     }
   } else if (evtType === 'customer.subscription.trial_will_end') {
-    out.push(queueEmail(env, 'trial_ending', who, { trialEnd: ts(obj.trial_end), tier: sub?.tier ?? null }, now));
+    out.push(queueEmail(env, 'trial_ending', who, { trialEnd: ts(obj.trial_end), tier: sub?.plan ?? sub?.tier ?? null }, now));
     outcome = 'trial reminder queued';
   } else if (evtType === 'invoice.payment_failed') {
     let ends = null;
@@ -967,8 +1149,10 @@ export const billingRoutes = [
   { method: 'POST', path: '/billing/referral-link', module: 'billing', allow: member, handler: createReferralLink },
   { method: 'POST', path: '/billing/referral-link/revoke', module: 'billing', allow: member, handler: revokeReferralLink },
   { method: 'POST', path: '/billing/referral-click', module: 'billing', allow: anyone, handler: referralClick },
+  { method: 'POST', path: '/billing/invite-link-check', module: 'billing', allow: anyone, handler: inviteLinkCheck },
   { method: 'POST', path: '/billing/referral-claim', module: 'billing', allow: member, handler: claimReferral },
   { method: 'GET', path: '/billing/ambassador-dashboard', module: 'billing', allow: member, handler: ambassadorDashboard },
+  { method: 'GET', path: '/billing/invite-counts', module: 'billing', allow: member, handler: inviteCounts },
   { method: 'GET', path: '/billing/spaces/:id/min-tier', module: 'billing', allow: anyone, handler: spaceMinTier },
   { method: 'POST', path: '/billing/spaces/:id/min-tier', module: 'billing', allow: member, handler: setSpaceMinTier },
   { method: 'POST', path: '/stripe-webhook', module: 'billing', allow: anyone, handler: stripeWebhook },

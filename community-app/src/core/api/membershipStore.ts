@@ -51,12 +51,17 @@ export const membershipStore = {
     return this.spacesOf(memberId).includes(spaceId);
   },
   add(memberId: string, spaceId: string) {
-    if (isApplicationSpace(spaceId)) throw new Error('Application-only Spaces are granted by an approved application, never added directly.');
+    if (isApplicationSpace(spaceId)) throw new Error('Application-only Rooms are granted by an approved application, never added directly.');
     put(memberId, spaceId);
   },
   /** Every new member joins the Lounge (and, in Phase 2, the Space of the invite link they used). */
   joinDefaultSpaces(memberId: string) {
     put(memberId, LOUNGE_SPACE_ID);
+  },
+  /** Green Rooms (core/greenRooms/mockGreenRooms.ts): the host, members who joined through the host's link, and requests the
+   *  host or a Super Admin approved. Only that module calls it. */
+  addToGreenRoom(memberId: string, spaceId: string) {
+    put(memberId, spaceId);
   },
   /** Called only by the mock API's super-admin approval. Keep it that way. */
   grantFromApproval(memberId: string, spaceId: string) {

@@ -13,6 +13,8 @@ const paths = {
   folder: 'M3 6h6l2 2h10v11H3z',
   clapper: 'M3 10h18v10H3zM3 10l2-5 16 1-1 4M8 5.5 7 10M13.5 6 12.5 10',
   logout: 'M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10',
+  external: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
+  idCard: 'M3 5h18v14H3zM9 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM5.5 16c.6-1.8 1.9-2.8 3.5-2.8s2.9 1 3.5 2.8M14.5 9h4M14.5 12.5h3',
   back: 'M15 5l-7 7 7 7',
 } as const;
 

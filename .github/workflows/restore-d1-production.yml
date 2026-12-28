@@ -1,0 +1,95 @@
+# Production data load (DEV-PROD-001 Phase 3, Gate G2): load one nightly D1 backup of ifc-community-staging into the
+# EMPTY production database ifc-community-prod. Manual only; the same script as restore-d1-rehearsal.yml.
+#
+# What a run does (community-app/scripts/backup/d1-restore-rehearsal.sh with RESTORE_TARGET=ifc-community-prod):
+# downloads d1-staging/<backup_folder>/ from the private R2 bucket ifc-db-backups, checks SHA256SUMS, gunzips it,
+# prepares it (every CREATE TABLE first, rows parents-first by foreign key, nullable cycle edges set after the rows,
+# sqlite_sequence set aside), loads it into a throwaway in-memory SQLite with foreign keys on, refuses unless
+# ifc-community-prod has no user tables (only _cf_*/sqlite_* internals), loads it with wrangler 4.165.0
+# `d1 execute --remote --file`, writes the sqlite_sequence values back, and prints each table's row count.
+# No migrations: 0034/0035 are applied separately after the load.
+#
+# Safety:
+#   - The target is fixed to ifc-community-prod here; the script accepts only ifc-community-rehearsal or
+#     ifc-community-prod, and production only with CONFIRM_TARGET=ifc-community-prod (the `confirm` input, typed by hand).
+#   - It refuses to load into a database that already holds any table, view, index or trigger, so it cannot overwrite
+#     production data. Run it once, into the empty database.
+#   - backup_folder must match ^ifc-community-staging-YYYY-MM-DDTHHMMZ$ and is passed through env, never pasted into
+#     the shell. Nothing printed contains SQL, row data, credentials or links; there are no artifacts.
+#
+# Secrets (environment "staging", the same ones restore-d1-rehearsal.yml uses):
+#   CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_D1_BACKUP_TOKEN (D1 Edit), R2_BACKUP_ACCESS_KEY_ID, R2_BACKUP_SECRET_ACCESS_KEY
+name: restore-d1-production
+
+on:
+  workflow_dispatch:
+    inputs:
+      backup_folder:
+        description: 'Backup folder under d1-staging/, e.g. ifc-community-staging-2026-12-12T0829Z'
+        required: true
+        type: string
+      confirm:
+        description: 'Type ifc-community-prod to load into PRODUCTION'
+        required: true
+        type: string
+      strip_sqlite_sequence:
+        description: 'Leave the dump''s sqlite_sequence statements out and write their values back after the load'
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: restore-d1-production
+  cancel-in-progress: false
+
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 60
+    steps:
+      - name: Check the confirmation, the input and the secrets
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+          BACKUP_FOLDER: ${{ inputs.backup_folder }}
+          HAS_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+          HAS_TOKEN: ${{ secrets.CLOUDFLARE_D1_BACKUP_TOKEN != '' }}
+          HAS_KEY_ID: ${{ secrets.R2_BACKUP_ACCESS_KEY_ID != '' }}
+          HAS_SECRET: ${{ secrets.R2_BACKUP_SECRET_ACCESS_KEY != '' }}
+        run: |
+          [ "$CONFIRM" = ifc-community-prod ] || { echo "::error::confirm must be exactly ifc-community-prod"; exit 1; }
+          [[ "$BACKUP_FOLDER" =~ ^ifc-community-staging-[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{4}Z$ ]] \
+            || { echo "::error::backup_folder must look like ifc-community-staging-YYYY-MM-DDTHHMMZ"; exit 1; }
+          if [ "$HAS_ACCOUNT" != true ] || [ "$HAS_TOKEN" != true ] || [ "$HAS_KEY_ID" != true ] || [ "$HAS_SECRET" != true ]; then
+            echo "::error::Needs CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_D1_BACKUP_TOKEN, R2_BACKUP_ACCESS_KEY_ID and R2_BACKUP_SECRET_ACCESS_KEY in the staging environment"
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install wrangler 4.165.0 (from the data Worker's lockfile)
+        working-directory: community-app/cloudflare/data
+        run: |
+          npm ci --no-audit --no-fund
+          test "$(node_modules/.bin/wrangler --version | grep -o '[0-9][0-9.]*' | head -1)" = "4.165.0"
+      - name: Self-test the restore script (offline, fake Cloudflare)
+        run: bash community-app/scripts/backup/d1-restore-rehearsal.test.sh
+      - name: Download, check and load into ifc-community-prod
+        env:
+          RESTORE_TARGET: ifc-community-prod
+          CONFIRM_TARGET: ${{ inputs.confirm }}
+          BACKUP_FOLDER: ${{ inputs.backup_folder }}
+          STRIP_SQLITE_SEQUENCE: ${{ inputs.strip_sqlite_sequence && '1' || '0' }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_D1_BACKUP_TOKEN }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_BACKUP_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_BACKUP_SECRET_ACCESS_KEY }}
+        run: |
+          export WRANGLER="$GITHUB_WORKSPACE/community-app/cloudflare/data/node_modules/.bin/wrangler"
+          bash community-app/scripts/backup/d1-restore-rehearsal.sh

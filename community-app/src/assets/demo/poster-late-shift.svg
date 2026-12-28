@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="400" height="600">
+  <!-- Sample poster for the preview's "Late Shift" (a made-up demo film). -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14101f"/><stop offset=".6" stop-color="#3b1d2e"/><stop offset="1" stop-color="#d0643a"/></linearGradient>
+    <radialGradient id="neon" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff5d7a" stop-opacity=".9"/><stop offset="1" stop-color="#ff5d7a" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="400" height="600" fill="url(#sky)"/>
+  <circle cx="290" cy="180" r="120" fill="url(#neon)"/>
+  <rect x="40" y="330" width="320" height="150" fill="#120d14"/>
+  <rect x="60" y="350" width="80" height="60" fill="#f2c230" opacity=".85"/><rect x="160" y="350" width="80" height="60" fill="#f2c230" opacity=".55"/><rect x="260" y="350" width="80" height="60" fill="#f2c230" opacity=".75"/>
+  <text x="200" y="300" text-anchor="middle" font-family="Georgia, serif" font-size="26" fill="#ff8aa0" letter-spacing="6">OPEN ALL NIGHT</text>
+  <text x="200" y="540" text-anchor="middle" font-family="Georgia, serif" font-size="58" fill="#f6efe6" letter-spacing="3">LATE SHIFT</text>
+  <text x="200" y="572" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#cbb9a8" letter-spacing="4">A FILM BY AMARA LIN</text>
+</svg>

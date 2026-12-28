@@ -9,14 +9,16 @@ import type { MemberCard } from '../collab/types';
 import type { WriteResult } from '../profile/schema';
 import type { MockStill } from '../types';
 import { reportProblems } from '../moderation/reports';
+import { projectLookbookLink, uploadProjectLookbook } from '../api/cloudflareMedia';
 import type * as Mock from './mockProjectsDir';
-import { projectErrorText, type ProjectAllowance, type ProjectDirEntry, type ProjectFormInput, type ProjectReportItem } from './types';
+import { cleanProjectDetails, projectErrorText, type ProjectAllowance, type ProjectDirEntry, type ProjectFormInput, type ProjectReportItem } from './types';
 
 const fail = <T,>(e: DataError): WriteResult<T> => ({ ok: false, errors: e.errors.map((m) => projectErrorText(m.replace(/^.*?:\s*/, ''))) });
 type Face = { id: string; handle: string; display_name: string; avatar: MockStill | null };
 type Row = Omit<ProjectDirEntry, 'faces'> & { faces: Face[] };
 const toCard = (f: Face): MemberCard => ({ id: f.id, handle: f.handle, displayName: f.display_name, avatar: f.avatar ?? { from: '#2a2118', to: '#0b0b0d', alt: f.display_name } });
-const payload = (i: ProjectFormInput) => ({ ...i, title: i.title.trim(), summary: i.summary.trim(), lookingFor: i.lookingFor.map((x) => x.trim()).filter(Boolean) });
+const payload = (i: ProjectFormInput) => ({ ...i, title: i.title.trim(), summary: i.summary.trim(), lookingFor: i.lookingFor.map((x) => x.trim()).filter(Boolean),
+  ...(i.details ? { details: cleanProjectDetails(i.details) } : {}) });
 const id = (s: string) => encodeURIComponent(s);
 type Answer<T> = { ok: true; value: T } | { ok: false; error: DataError };
 const value = <T,>(r: Answer<T>): WriteResult<T> => (r.ok ? { ok: true, value: r.value } : fail(r.error));
@@ -81,3 +83,16 @@ export const getProjectReviewState: typeof Mock.getProjectReviewState = async (c
   const r = await call<string | null>(`/projects/${id(projectId)}/review-state`);
   return !r.ok || (r.value !== 'in_review' && r.value !== 'hidden') ? null : r.value;
 };
+
+// Project details (Joey, 2026-11-28) ---------------------------------------------------------------------------------
+
+export const uploadLookbook: typeof Mock.uploadLookbook = (_claimed, file) => uploadProjectLookbook(file);
+export const lookbookLink: typeof Mock.lookbookLink = (path, name) => projectLookbookLink(path, name);
+
+export const getProjectSettings: typeof Mock.getProjectSettings = async () => {
+  const r = await call<{ sweatEquityUrl: string }>('/project-settings');
+  return r.ok ? r.value : { sweatEquityUrl: '' };
+};
+
+export const saveProjectSettings: typeof Mock.saveProjectSettings = async (_claimed, settings) =>
+  value(await call<{ sweatEquityUrl: string }>('/project-settings', { body: { sweatEquityUrl: settings.sweatEquityUrl.trim() } }));

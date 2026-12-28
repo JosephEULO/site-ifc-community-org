@@ -30,11 +30,15 @@ describe('Connections (Builder 2, 2026-11-16)', () => {
     const item = await within(menu).findByRole('link', { name: /^Connections/ }, W);
     await waitFor(() => expect(item).toHaveTextContent('Connections1 request waiting'), W);
     expect(await screen.findByRole('heading', { level: 1, name: 'Connections' }, W)).toBeInTheDocument();
-    await userEvent.click(await screen.findByRole('button', { name: 'Accept Rosa Delgado’s request' }, W));
+    // Requests show as member cards: the card's own button accepts, the footer declines.
+    const cards = await screen.findByTestId('connection-cards', {}, W);
+    expect(within(cards).getByRole('heading', { level: 3, name: 'Rosa Delgado' })).toBeInTheDocument();
+    expect(within(cards).getByRole('button', { name: 'Decline Rosa Delgado’s request' })).toBeInTheDocument();
+    await userEvent.click(await within(cards).findByRole('button', { name: 'Accept Rosa Delgado’s connection request' }, W));
     await waitFor(() => expect(screen.queryByRole('button', { name: /Accept Rosa/ })).not.toBeInTheDocument(), W);
     await waitFor(() => expect(within(menu).queryByText(/request waiting/)).not.toBeInTheDocument(), W);
     await userEvent.click(screen.getByRole('link', { name: /My connections/ }));
-    expect(await screen.findByRole('link', { name: 'Rosa Delgado' }, W)).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 3, name: 'Rosa Delgado' }, W)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Remove Rosa Delgado from your connections' })).toBeInTheDocument();
   }, 20_000);
 

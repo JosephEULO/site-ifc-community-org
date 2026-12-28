@@ -9,9 +9,10 @@ import { canModerate, isSuperAdmin } from '@/core/permissions';
 import { EmptyState, Icon, Skeleton } from '@/design-system';
 import { ApplicationsPanel, ApplyDialog } from '@/features/collab/Applications';
 import { JobForm } from '@/features/collab/JobForm';
+import { JobGallery } from '@/features/collab/JobImages';
 import { MemberChip, shortDate } from '@/features/collab/shared';
 import { goldButton, outlineButton, Pill, StudioCard } from '../kit';
-import { DeadlinePill, SaveListingButton, SpotlightButton, useSavedListings } from './parts';
+import { DeadlinePill, DeleteListingButton, SaveListingButton, SpotlightButton, useSavedListings } from './parts';
 import { DeptTile, kindLabel } from './StudioJobs';
 import { deptText, experienceText, payTypeText, unionText } from './labels';
 import { useT } from '@/core/i18n';
@@ -54,7 +55,7 @@ export function StudioJob() {
       <Link to="/jobs" className="inline-flex items-center gap-1 text-sm text-text/85 hover:text-tungsten"><Icon name="chevron" className="size-4 rotate-180 rtl:rotate-0" />{t('Job.all')}</Link>
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_21rem]">
         <article className="flex min-w-0 flex-col gap-5">
-          <header className="flex flex-col gap-4 rounded-xl border border-line bg-gradient-to-r from-[#2a2010] via-surface to-surface p-6 sm:flex-row sm:items-center sm:p-8">
+          <header className="flex flex-col gap-4 rounded-xl border border-line bg-gradient-to-r from-gold-wash via-surface to-surface p-6 sm:flex-row sm:items-center sm:p-8">
             <DeptTile department={job.department} className="size-20" />
             <div className="min-w-0 flex flex-col gap-2">
               <div className="flex flex-wrap gap-2">
@@ -62,12 +63,15 @@ export function StudioJob() {
                 <Pill tone="violet">{kindLabel(job.kind)}</Pill>
                 {job.remote && <Pill tone="blue">{t('Common.remote')}</Pill>}
                 {job.status !== 'open' ? <Pill tone="neutral">{job.status === 'filled' ? t('Parts.filled') : t('Parts.closed')}</Pill> : <DeadlinePill applyBy={job.applyBy} />}
+                {job.archived && <Pill tone="neutral">{t('Parts.archived')}</Pill>}
               </div>
               <p className="studio-eyebrow">{deptText(job.department)}</p>
               <h1 className="font-display text-4xl leading-tight sm:text-5xl">{job.title}</h1>
               <p className="text-lg font-semibold text-tungsten">{job.rate}{job.payType ? ` · ${payTypeText(job.payType)}` : ''}</p>
             </div>
           </header>
+
+          <JobGallery job={job} />
 
           <StudioCard className="flex flex-col gap-4 p-5 sm:p-6">
             <dl className="grid gap-3 text-sm sm:grid-cols-4">
@@ -85,9 +89,11 @@ export function StudioJob() {
             {canApply && <button type="button" className={clsx(goldButton, 'w-full py-3 text-base')} onClick={() => setApplying(true)}>{t('Common.applyNow')}</button>}
             {!isPoster && !closed && !access.canApplyJob && <p className="text-sm text-text/85">{t('Job.notInPlan')} <Link to="/settings#membership" className="text-tungsten hover:underline">{t('Parts.seeTiers')}</Link></p>}
             {closed && <p className="text-sm text-text/85">{job.status === 'filled' ? t('Job.filled') : t('Job.closed')}</p>}
+            {job.archived && <p className="text-sm text-text/85">{t('Parts.archivedNote')}</p>}
             <span className="flex items-center gap-2 text-sm"><SaveListingButton target={{ jobId: job.id }} saved={saved.has(`job:${job.id}`)} title={job.title} />{saved.has(`job:${job.id}`) ? t('Common.saved') : t('Common.saveForLater')}</span>
             {canEdit && <button type="button" className={outlineButton} onClick={() => setEditing(true)}>{t('Job.edit')}</button>}
             <SpotlightButton target={{ jobId: job.id }} featured={Boolean(job.featured)} title={job.title} />
+            <DeleteListingButton target={{ jobId: job.id }} canDelete={isPoster} title={job.title} />
           </StudioCard>
         </aside>
       </div>

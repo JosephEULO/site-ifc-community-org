@@ -1,6 +1,6 @@
 import clsx from 'clsx';
 import { useId, useMemo, useState } from 'react';
-import { categories, categoryText, departments, departmentText, getCategory, getRole, MAX_ROLES, roleLabelFor, roles, roleText, roleTitleText, showAsText, type ProfessionalRole } from '@/core/taxonomy';
+import { categories, categoryText, departments, departmentText, getCategory, getRole, MAX_ROLES, roleLabelFor, isRoleCategoryV2, roles, roleText, roleTitleText, rolesOfferedIn, showAsText, type ProfessionalRole } from '@/core/taxonomy';
 import { useT } from '@/core/i18n';
 import type { RoleSelection } from '@/core/types';
 import { Icon } from '@/design-system';
@@ -30,19 +30,22 @@ export function RoleSlotPicker({ value, onChange, error }: { value: RoleSelectio
     const q = query.trim().toLowerCase();
     const active = roles.filter((r) => r.active);
     if (q) return active.filter((r) => [r.label, roleText(r), ...r.aliases].some((name) => name.toLowerCase().includes(q)));
-    return active.filter((r) => r.categoryId === categoryId);
+    // A category's own roles, then any existing role linked into it (ROLES-002: Industry lists Casting Director).
+    return rolesOfferedIn(categoryId);
   }, [query, categoryId]);
 
   // Browsing a category groups its roles by crew department; search results stay one flat list.
   const groups = useMemo(() => {
     if (query.trim()) return [{ id: 'results', label: null as string | null, roles: options }];
+    // The ROLES-002 categories have no crew departments: one flat list (Industry's linked Casting Director included).
+    if (isRoleCategoryV2(categoryId)) return [{ id: 'all', label: null as string | null, roles: options }];
     const grouped = departments
       .map((d) => ({ id: d.id, label: departmentText(d) as string | null, roles: options.filter((r) => r.department === d.id) }))
       .filter((g) => g.roles.length);
     const rest = options.filter((r) => !r.department || !departments.some((d) => d.id === r.department));
     if (!grouped.length) return [{ id: 'all', label: null, roles: rest }];
     return rest.length ? [...grouped, { id: 'other', label: t('RoleSlotPicker.other'), roles: rest }] : grouped;
-  }, [options, query, t]);
+  }, [options, query, categoryId, t]);
 
   function commit(next: RoleSelection[], message: string) {
     onChange(next);
@@ -103,7 +106,7 @@ export function RoleSlotPicker({ value, onChange, error }: { value: RoleSelectio
                         <select
                           value={shown}
                           onChange={(e) => commit(setDisplayLabel(value, role.id, e.target.value === role.label ? undefined : e.target.value), t('RoleSlotPicker.willShow', { label: showAsText(role.id, e.target.value) }))}
-                          className="border border-line bg-surface-2 px-2 py-1 text-xs text-text focus:border-tungsten focus:outline-none"
+                          className="border border-line bg-[var(--color-input)] px-2 py-1 text-xs text-text focus:border-tungsten focus:outline-none"
                         >
                           {role.displayLabels.map((l) => <option key={l} value={l}>{showAsText(role.id, l)}</option>)}
                         </select>
@@ -152,7 +155,7 @@ export function RoleSlotPicker({ value, onChange, error }: { value: RoleSelectio
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t('RoleSlotPicker.searchAll')}
-              className="w-full border border-line bg-surface-2 py-2.5 ps-9 pe-3 text-sm placeholder:text-muted focus:border-tungsten focus:outline-none"
+              className="w-full border border-line bg-[var(--color-input)] py-2.5 ps-9 pe-3 text-sm placeholder:text-muted focus:border-tungsten focus:outline-none"
             />
           </label>
         </div>

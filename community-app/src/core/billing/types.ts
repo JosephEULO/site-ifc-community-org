@@ -6,18 +6,28 @@ import type { Tier } from '../membership/tiers';
 
 export type TierId = Tier['id'];
 export type PaidTierId = Exclude<TierId, 'community'>;
+/**
+ * A path a member can pay for (PLUS-002, owner, Dec 22, 2026: "Choose a path"): a paid level, or Collective+ Talent &
+ * Creator, which is a plan and not a level (its level is Creator, with Talent added: membership/tiers.ts levelOfPlan).
+ */
+export type PlanId = PaidTierId | 'talent_creator';
 export type TrialDays = 0 | 7 | 14 | 30;
 export const TRIAL_CHOICES: readonly TrialDays[] = [0, 7, 14, 30];
 
 export type SubscriptionStatus = 'trialing' | 'active' | 'past_due' | 'canceled' | 'unpaid' | 'incomplete' | 'incomplete_expired' | 'paused';
 
 export interface SubscriptionInfo {
+  /** The member level the subscription gives (Creator for Talent & Creator). */
   tier: PaidTierId;
+  /** The plan paid for; missing on older rows, where it is the same as tier. */
+  plan?: PlanId;
   status: SubscriptionStatus;
   trialEnd: string | null;
   currentPeriodEnd: string | null;
   cancelAtPeriodEnd: boolean;
   graceUntil: string | null;
+  /** What it was sold at, in cents a month before any discount; missing when it isn't known. A later price change never changes it. */
+  priceCents?: number | null;
 }
 
 /** Where the member's tier comes from right now. */
@@ -35,7 +45,7 @@ export interface BillingSummary {
 }
 
 export interface TierPlan {
-  tier: PaidTierId;
+  tier: PlanId;
   priceCents: number;
   trialDays: TrialDays;
   stripePriceId: string | null;
@@ -98,7 +108,7 @@ export type CodeCheck =
   | { valid: false; problem: string };
 
 export interface CheckoutPlan {
-  tier: PaidTierId;
+  tier: PlanId;
   priceCents: number;
   trialDays: number;
   code: CodeCheck | null;
@@ -108,10 +118,30 @@ export interface CheckoutPlan {
 /** Starting checkout: the live site goes to Stripe; the preview (or an unconnected site) shows a demo instead. */
 export type CheckoutStart = { kind: 'redirect'; url: string } | { kind: 'demo'; plan: CheckoutPlan };
 
+/**
+ * What a referral link's page is told: whether it works, who shared it and, with invite_page_welcome on, their photo and
+ * primary role id (for the role-colour outline of their avatar).
+ */
+export interface ReferralClick { valid: boolean; referrer?: string; referrerPhoto?: string; referrerRole?: string }
+
+/**
+ * An invite code with the shape an /r/<code> link carries (copy_invite_link): a short code, 3 to 30 letters, digits, _ and -
+ * (short_referral_links), or a long token of exactly 43 (base64url). The data Worker checks the same shape
+ * (billing.js INVITE_CODE_SHAPE).
+ */
+export const INVITE_CODE_SHAPE = /^(?:[A-Za-z0-9_-]{3,30}|[A-Za-z0-9_-]{43})$/;
+export const isInviteCodeShape = (code: string): boolean => INVITE_CODE_SHAPE.test(code);
+
+/** What the "Copy my invite link" page is told: whether the switch is on and whether the code is a live invite link. Nothing
+ *  about the member. */
+export interface InviteLinkCheck { on: boolean; valid: boolean }
+
 export interface ReferralLink {
   id: string;
   token?: string;
   tokenHint: string;
+  /** The short code (short_referral_links): the member's handle, or 6 random characters. Null for a long-token-only link. */
+  shortCode?: string | null;
   createdAt: string;
   clicks: number;
   signups: number;
@@ -120,9 +150,21 @@ export interface ReferralLink {
 export interface AmbassadorDashboard {
   ambassador: boolean;
   spaceId: string | null;
-  link: { tokenHint: string; clicks: number; signups: number; createdAt: string } | null;
+  link: { tokenHint: string; shortCode?: string | null; clicks: number; signups: number; createdAt: string } | null;
   referrals: { name: string; handle: string; joinedAt: string; paid: boolean; lastPostAt: string | null; quiet: boolean }[];
   rewards: { kind: 'credit' | 'discount'; amountCents: number; status: 'pending' | 'applied' | 'void'; createdAt: string; for: string }[];
+  /** invite_request_credit: people who sent the sign-up card through this member's link ("Invited"). Present only while
+   *  that switch is on; "Became members" is referrals.length. */
+  invited?: number;
+}
+
+/** One inviter's two counts, for the Super Admin (invite_request_credit). Counts only. */
+export interface InviteCountRow {
+  memberId: string;
+  name: string;
+  handle: string;
+  invited: number;
+  becameMembers: number;
 }
 
 export interface AmbassadorRow {

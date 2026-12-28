@@ -16,8 +16,8 @@ import { communityStore } from '../api/communityStore';
 import { projectReviewStateOf, projectShownTo, projectsDirState, saveProjectsDirState, type StoredDetails } from './mockStore';
 import { reportProblems, reportReasonLabel } from '../moderation/reports';
 import {
-  FEATURED_PROJECT_LIMIT, NEEDS, PROJECT_DAILY_LIMIT, projectLimitMessage, projectProblems, stageKeyFrom, stageLabel,
-  type NeedKey, type ProjectAllowance, type ProjectDirEntry, type ProjectFormat, type ProjectFormInput, type ProjectReportItem, type ProjectReviewState, type StageKey,
+  cleanProjectDetails, FEATURED_PROJECT_LIMIT, isHttpsUrl, NEEDS, PROJECT_DETAIL_LIMITS, projectDetailProblems, PROJECT_DAILY_LIMIT, projectLimitMessage, projectProblems, stageKeyFrom, stageLabel,
+  type NeedKey, type ProjectDetails, type ProjectAllowance, type ProjectDirEntry, type ProjectFormat, type ProjectFormInput, type ProjectReportItem, type ProjectReviewState, type StageKey,
 } from './types';
 
 const delay = <T,>(v: T): Promise<T> => new Promise((r) => setTimeout(() => r(v), 60));
@@ -94,6 +94,19 @@ export function getProjectAllowance(claimed: Viewer): Promise<ProjectAllowance> 
   return delay(allowanceOf(trusted(claimed)));
 }
 
+/** The details a create or save asks for (project_details, Joey 2026-11-28): undefined keeps what is there, as the data
+ *  service does; with the switch off nothing filled in may be saved. */
+function detailsFrom(input: ProjectFormInput, before: ProjectDetails | undefined): { errors: string[]; details?: ProjectDetails } {
+  if (!input.details) return { errors: [], details: before };
+  const d = cleanProjectDetails(input.details);
+  if (!adminStore.isModuleOn('project_details')) {
+    const filled = Object.values(d).some((v) => (Array.isArray(v) ? v.length > 0 : v !== null && v !== ''));
+    return filled ? { errors: [t('studioProjects:Details.errors.off')] } : { errors: [], details: before };
+  }
+  const errors = projectDetailProblems(d);
+  return errors.length ? { errors } : { errors: [], details: d };
+}
+
 const PROJECT_TONES: [string, string][] = [['#3a2a1a', '#0b0b0d'], ['#1b3b4a', '#05080a'], ['#4a2a3a', '#0d0710'], ['#2c4a2a', '#070d06']];
 
 export async function createProjectFull(claimed: Viewer, input: ProjectFormInput): Promise<WriteResult<string>> {
@@ -104,10 +117,13 @@ export async function createProjectFull(claimed: Viewer, input: ProjectFormInput
   if (!allowance.canCreate && allowance.limit !== null) return fail(projectLimitMessage(allowance.limit, allowance.nextAt));
   const problems = projectProblems(input);
   if (problems.length) return delay({ ok: false, errors: problems });
+  const extra = detailsFrom(input, undefined);
+  if (extra.errors.length) return delay({ ok: false, errors: extra.errors });
   const id = `pr-new-${Date.now().toString(36)}`;
   const [from, to] = PROJECT_TONES[projectStore.all().length % PROJECT_TONES.length]!;
   projectStore.upsert({ id, title: input.title.trim(), kind: 'Project', stage: stageLabel(input.stageKey), summary: input.summary.trim(),
-    lookingFor: input.lookingFor.map((x) => x.trim()).filter(Boolean).slice(0, 8), still: { from, to, alt: input.title.trim() }, ownerId: v.member.id });
+    lookingFor: input.lookingFor.map((x) => x.trim()).filter(Boolean).slice(0, 8), still: { from, to, alt: input.title.trim() }, ownerId: v.member.id,
+    ...(extra.details ? { details: extra.details } : {}) });
   saveDetails(id, input);
   const st = projectsDirState();
   saveProjectsDirState({ started: { ...st.started, [v.member.id]: [...(st.started[v.member.id] ?? []), new Date().toISOString()] } });
@@ -127,8 +143,11 @@ export function saveProjectDetails(claimed: Viewer, projectId: string, input: Pr
   if (!v.member || !(canModerate(v) || p.ownerId === v.member.id)) return fail(t('studioProjects:Errors.ownerOnly'));
   const problems = projectProblems(input);
   if (problems.length) return delay({ ok: false, errors: problems });
-  projectStore.upsert({ ...p, title: input.title.trim(), summary: input.summary.trim(), stage: p.kind === 'Project' ? stageLabel(input.stageKey) : p.stage,
-    lookingFor: input.lookingFor.map((x) => x.trim()).filter(Boolean).slice(0, 8) });
+  const extra = detailsFrom(input, p.details);
+  if (extra.errors.length) return delay({ ok: false, errors: extra.errors });
+  const { details: _old, ...rest } = p;
+  projectStore.upsert({ ...rest, title: input.title.trim(), summary: input.summary.trim(), stage: p.kind === 'Project' ? stageLabel(input.stageKey) : p.stage,
+    lookingFor: input.lookingFor.map((x) => x.trim()).filter(Boolean).slice(0, 8), ...(extra.details ? { details: extra.details } : {}) });
   saveDetails(projectId, input);
   return ok(undefined);
 }
@@ -253,4 +272,33 @@ export function getProjectReviewState(claimed: Viewer, projectId: string): Promi
   const p = projectStore.byId(projectId);
   if (!p || !v.member || !(p.ownerId === v.member.id || canModerate(v))) return delay(null);
   return delay(projectReviewStateOf(p.id));
+}
+
+// Project details (Joey, 2026-11-28) ---------------------------------------------------------------------------------
+
+/** The preview keeps a lookbook in this browser only (its local address stands in for the stored path). */
+export async function uploadLookbook(claimed: Viewer, file: File): Promise<WriteResult<{ path: string; name: string }>> {
+  if (!trusted(claimed).member) return fail(t('studioProjects:Details.lookbookSignIn'));
+  if (!adminStore.isModuleOn('project_details')) return fail(t('studioProjects:Details.errors.off'));
+  if (file.type !== 'application/pdf' && !/\.pdf$/i.test(file.name)) return fail(t('studioProjects:Details.lookbookPdf'));
+  if (file.size > PROJECT_DETAIL_LIMITS.maxPdfBytes) return fail(t('studioProjects:Details.lookbookBig', { mb: 10 }));
+  const url = typeof URL.createObjectURL === 'function' ? URL.createObjectURL(file) : `local/${file.name}`;
+  return ok({ path: url, name: file.name.slice(0, 120) });
+}
+
+export async function lookbookLink(path: string, _name?: string): Promise<string | null> {
+  return delay(path || null);
+}
+
+const SETTINGS_KEY = 'ifc-demo-project-settings-v1';
+export async function getProjectSettings(): Promise<{ sweatEquityUrl: string }> {
+  try { return delay({ sweatEquityUrl: String(JSON.parse(window.localStorage.getItem(SETTINGS_KEY) ?? '{}').sweatEquityUrl ?? '') }); } catch { return delay({ sweatEquityUrl: '' }); }
+}
+
+export async function saveProjectSettings(claimed: Viewer, settings: { sweatEquityUrl: string }): Promise<WriteResult<{ sweatEquityUrl: string }>> {
+  if (trusted(claimed).member?.platformRole !== 'super_admin') return fail(t('studioProjects:Details.settingsOnlyAdmin'));
+  const url = settings.sweatEquityUrl.trim();
+  if (url && !isHttpsUrl(url)) return fail(t('studioProjects:Details.errors.sweatLink'));
+  try { window.localStorage.setItem(SETTINGS_KEY, JSON.stringify({ sweatEquityUrl: url })); } catch { /* ignore */ }
+  return ok({ sweatEquityUrl: url });
 }

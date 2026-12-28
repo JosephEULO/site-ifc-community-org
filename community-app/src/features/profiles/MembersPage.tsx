@@ -6,7 +6,7 @@ import { getMembers } from '@/core/api';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { SKILL_GROUPS } from '@/core/profile/skills';
-import { categories, categoryText, departments, departmentText, groupPartText, groupText, roles, roleText } from '@/core/taxonomy';
+import { categories, categoryText, departments, departmentText, groupPartText, groupText, roles, rolesOfferedIn, roleText } from '@/core/taxonomy';
 import { groupRoleIds, MEMBER_GROUPS, memberGroup } from '@/core/taxonomy/groups';
 import { EmptyState, Icon, PageHeader, Reveal, Skeleton } from '@/design-system';
 import { ProfileCard } from './ProfileCard';
@@ -56,7 +56,8 @@ export function MembersPage() {
   const departmentSelectId = useId();
   const filters = { query: deferred, categoryId, departmentId, roleId, primaryOnly, skill: deferredSkill.trim() || null, roleIds: groupRoles };
   const { data, isLoading } = useQuery({ queryKey: ['members', filters, version, account.id], queryFn: () => getMembers(filters, viewer) });
-  const inCategory = roles.filter((r) => r.active && (!categoryId || r.categoryId === categoryId));
+  // A category's roles, with any existing role linked into it (ROLES-002: Industry lists Casting Director).
+  const inCategory = categoryId ? rolesOfferedIn(categoryId) : roles.filter((r) => r.active);
   const departmentOptions = departments.filter((d) => inCategory.some((r) => r.department === d.id));
   const roleOptions = inCategory.filter((r) => !departmentId || r.department === departmentId);
   const results = data ?? [];

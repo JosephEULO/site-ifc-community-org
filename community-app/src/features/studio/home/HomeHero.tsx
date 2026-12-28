@@ -52,14 +52,14 @@ export function HomeHero({ onShare }: { onShare: () => void }) {
   const tiles = TILES.filter((t) => modules.has(t.module));
   const collaborators = modules.has('talent') ? '/talent' : modules.has('members') ? '/members' : null;
   return (
-    <header className="relative isolate overflow-hidden rounded-xl border border-line bg-ink">
+    <header className="ifc-hero ifc-hero-split relative isolate overflow-hidden rounded-xl border border-line bg-ink">
       <div className="absolute inset-0 -z-10"><PhotoImg photo={{ ...photo, focusX: photo.focusX ?? 70 }} /></div>
       {/* A dark wash from the left keeps the words readable over any photo. */}
       <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-ink via-ink/80 to-ink/5" />
       <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-1/2 bg-gradient-to-t from-ink/90 to-transparent" />
       <StudioPhotoEdit id="home-hero" label={t('Hero.heroPhoto')} className="absolute end-3 top-3 z-10" />
 
-      <div className="flex flex-col gap-3 px-6 pb-6 pt-8 sm:px-10 sm:pt-10">
+      <div className="ifc-hero-body flex flex-col gap-3 px-6 pb-6 pt-8 sm:px-10 sm:pt-10">
         <p className="studio-eyebrow">{t('Hero.eyebrow')}</p>
         <h1 className="max-w-2xl font-display text-4xl leading-[1.05] sm:text-[3.4rem]">
           {first ? (
@@ -68,12 +68,12 @@ export function HomeHero({ onShare }: { onShare: () => void }) {
             <Trans t={t} i18nKey="Hero.homeFor" components={{ em: <em className="text-tungsten" /> }} />
           )}
         </h1>
-        <p className="max-w-md text-[15px] leading-relaxed text-text sm:text-base">
+        <p className="ifc-hero-intro max-w-md text-[15px] leading-relaxed text-text sm:text-base">
           {first
             ? t('Hero.memberLine')
             : t('Hero.visitorLine')}
         </p>
-        <div className="mt-2 flex flex-wrap gap-3">
+        <div className="ifc-hero-actions mt-2 flex flex-wrap gap-3">
           {viewer.member ? (
             <>
               <button type="button" onClick={onShare} className={goldButton}>

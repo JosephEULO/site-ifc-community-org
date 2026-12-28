@@ -6,6 +6,8 @@
  * Indie Film Lab is never tier-controlled: Lab access always needs an approved application.
  */
 import { TIERS, tierFor, tierRank, type Tier } from './tiers';
+import { viewAsTierFor } from '../viewAs';
+import { KIT_IN_BUILD, kitManifest, type KitModuleId } from '../modules/kit';
 
 export type TierId = Tier['id'];
 
@@ -28,7 +30,7 @@ export const DEFAULT_ACCESS: Record<TieredModuleId, AccessRule> = {
   jobs: { kind: 'min', tier: 'community', below: 'locked' },
   rough_cuts: { kind: 'min', tier: 'community', below: 'locked' },
   screening: { kind: 'min', tier: 'community', below: 'locked' },
-  // Plan section 2i: Emerging Storyteller and up watch Live (milestone 9b).
+  // Plan section 2i: Collective+ Emerging and up watch Live (milestone 9b).
   live: { kind: 'min', tier: 'storyteller', below: 'locked' },
 };
 
@@ -56,6 +58,20 @@ export function isTieredModule(id: string): id is TieredModuleId {
   return (TIERED_MODULES as readonly string[]).includes(id);
 }
 
+/**
+ * Kit modules (KIT-001, PLUS-001) take the same "who can use it" setting: their module.json level is the default, and the
+ * owner's saved rule (module_access) wins. The older modules keep DEFAULT_ACCESS.
+ */
+export type AccessModuleId = TieredModuleId | KitModuleId;
+export const isKitAccessModule = (id: string): id is KitModuleId => KIT_IN_BUILD.some((m) => m.id === id);
+export const isAccessModule = (id: string): id is AccessModuleId => isTieredModule(id) || isKitAccessModule(id);
+const EVERYONE: AccessRule = { kind: 'min', tier: 'community', below: 'locked' };
+/** The rule a module starts with, before the owner changes it. */
+export function defaultAccess(id: AccessModuleId): AccessRule {
+  if (isTieredModule(id)) return DEFAULT_ACCESS[id];
+  return (kitManifest(id)?.rule as AccessRule | undefined) ?? EVERYONE;
+}
+
 export function tierAllowed(rule: AccessRule, tier: TierId): boolean {
   return rule.kind === 'min' ? tierRank(tier) >= tierRank(rule.tier) : rule.tiers.includes(tier);
 }
@@ -75,11 +91,11 @@ export function describeRule(rule: AccessRule): string {
 }
 
 /**
- * What a member can do with a module. The super-admin always has full use. People who
- * aren't signed in count as the free tier.
+ * What a member can do with a module. The super-admin always has full use, except while viewing the site as a member
+ * level (core/viewAs), when the chosen tier decides. People who aren't signed in count as the free tier.
  */
 export function accessFor(rule: AccessRule, memberId: string | null, isSuperAdmin: boolean): ModuleAccess {
-  if (isSuperAdmin) return 'full';
+  if (isSuperAdmin && !viewAsTierFor(memberId)) return 'full';
   const tier = memberId ? tierFor(memberId).id : 'community';
   if (tierAllowed(rule, tier)) return 'full';
   return rule.below;

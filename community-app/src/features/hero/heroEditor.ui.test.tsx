@@ -1,5 +1,5 @@
 /** "Edit slides" on the real pages: who sees it, and adding, reordering and removing slides. */
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router';
@@ -16,13 +16,13 @@ function open(path: string, account: string) {
 }
 
 describe('who sees Edit slides', () => {
-  it('a member doesn’t, on a Space they don’t moderate', async () => {
+  it('a member doesn’t, on a Room they don’t moderate', async () => {
     open('/spaces/crew-call', 'member');
     await screen.findByRole('heading', { level: 1, name: 'Crew Call' });
     expect(screen.queryByRole('button', { name: /Edit slides/ })).toBeNull();
   });
 
-  it('a moderator does in a Space’s Admin tab, not on its banner, and not on the Home or Indie Film Lab page', async () => {
+  it('a moderator does in a Room’s Admin tab, not on its banner, and not on the Home or Indie Film Lab page', async () => {
     open('/spaces/crew-call', 'moderator');
     await screen.findByRole('heading', { level: 1, name: 'Crew Call' });
     expect(screen.queryByRole('button', { name: /Edit slides/ })).toBeNull();
@@ -43,17 +43,18 @@ describe('who sees Edit slides', () => {
     expect(screen.queryByRole('button', { name: /Edit slides/ })).toBeNull();
   });
 
-  it('a member does in their own profile’s Admin tab, not on the banner', async () => {
+  it('a member does in Edit Profile’s banner and picture, not on the banner (Joey, Nov 27)', async () => {
     open('/members/maya-okafor', 'member');
     await screen.findByRole('heading', { level: 1, name: 'Maya Okafor' });
     expect(screen.queryByRole('button', { name: /Edit slides/ })).toBeNull();
-    await userEvent.setup().click(screen.getByRole('tab', { name: 'Admin' }));
-    expect(screen.getByRole('button', { name: /Edit slides/ })).toBeInTheDocument();
+    cleanup();
+    open('/me/edit', 'member');
+    expect(await screen.findByRole('button', { name: /Edit slides/ })).toBeInTheDocument();
   });
 });
 
 describe('editing slides', () => {
-  it('a moderator adds, reorders and removes slides on a Space, all logged, with no Slider Revolution option', async () => {
+  it('a moderator adds, reorders and removes slides on a Room, all logged, with no Slider Revolution option', async () => {
     const user = userEvent.setup();
     open('/spaces/crew-call?tab=admin', 'moderator');
     await screen.findByRole('heading', { level: 1, name: 'Crew Call' });

@@ -2,7 +2,7 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { useId, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { createSpace, type NewSpaceInput } from '@/core/api';
-import { SPACE_MODULES } from '@/core/api/adminStore';
+import { isRoomFeature, SPACE_MODULES } from '@/core/api/adminStore';
 import { useViewer } from '@/core/auth/useViewer';
 import type { Member } from '@/core/types';
 import { Button } from '@/design-system';
@@ -37,7 +37,8 @@ export function CreateSpaceDialog({ allMembers, onClose }: { allMembers: Member[
         <p className="-mt-2 text-xs text-muted">{t(`visibilityExplainer.${input.visibility}`)} {t('CreateSpaceDialog.noApplication')}</p>
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{t('CreateSpaceDialog.switches')}</legend>
-          {SPACE_MODULES.map((m) => (
+          {/* The Room features start off and are switched on in Admin > Modules > Per Room. */}
+          {SPACE_MODULES.filter((m) => !isRoomFeature(m.id)).map((m) => (
             <label key={m.id} className="flex items-start gap-2 text-sm">
               <input type="checkbox" className="mt-0.5 size-4 accent-[var(--color-tungsten)]" checked={input.modules[m.id] !== false} onChange={(e) => set('modules', { ...input.modules, [m.id]: e.target.checked })} />
               <span><span className="font-medium">{t(`spaceModules.${m.id}.label`, { defaultValue: m.label })}</span> <span className="text-muted">{t(`spaceModules.${m.id}.description`, { defaultValue: m.description })}</span></span>

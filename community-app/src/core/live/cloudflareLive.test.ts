@@ -48,7 +48,7 @@ describe('Live sessions', () => {
     expect(a).toMatchObject({ id: 's1', kind: 'embed', provider: 'youtube', startedAt: '2026-11-20T11:00:00.000Z', eventId: null, url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', replayUrl: null,
       space: { slug: 'crew' }, host: { handle: 'halhost', displayName: 'Hal Host' } });
     expect(a!.host!.isAi).toBeUndefined();
-    expect(b).toMatchObject({ url: null, space: { id: '', name: 'A Space', slug: '' }, host: { isAi: true, aiTagOff: true } });
+    expect(b).toMatchObject({ url: null, space: { id: '', name: 'A Room', slug: '' }, host: { isAi: true, aiTagOff: true } });
     script['GET /live/spaces/sp1/sessions'] = { body: [sessionRow] };
     expect((await cf.spaceSessions(me, 'sp1')).map((s) => s.id)).toEqual(['s1']);
     script['GET /live/sessions/s1'] = { body: sessionRow };
@@ -56,7 +56,7 @@ describe('Live sessions', () => {
     script['GET /live/sessions/nope'] = { body: null };
     expect(await cf.getSession(me, 'nope')).toBeNull();
     script['GET /live/access'] = { body: { watch: true, goLive: true, goLiveCamera: false, cameraConnected: false, cameraProvider: 'agora', cameraMinutesLeft: 9000 } };
-    expect(await cf.liveAccess(me, 'sp1')).toEqual({ watch: true, goLive: true, goLiveCamera: false, cameraConnected: false, cameraProvider: 'agora', cameraMinutesLeft: 9000 });
+    expect(await cf.liveAccess(me, 'sp1')).toEqual({ watch: true, goLive: true, goLiveCamera: false, cameraConnected: false, cameraAtCap: false, cameraProvider: 'agora', cameraMinutesLeft: 9000 });
     expect(calls.at(-1)!.url).toBe('/live/access?space=sp1');
     script['GET /live/access'] = { status: 500, body: { error: 'server_error' } };
     expect((await cf.liveAccess(me)).watch).toBe(false);

@@ -12,7 +12,7 @@ export function ProfileCard({ member, spaceSlug }: { member: Member; spaceSlug?:
       <Still still={member.banner} decorative className="h-16" />
       <div className="-mt-8 px-5 pb-5">
         {/* Avatar centred on the card (Joey, 2026-11-14). */}
-        <div className="flex justify-center"><span className="relative inline-block"><Avatar member={member} size="lg" className="ring-4 ring-surface" /><OnlineDot memberId={member.id} /></span></div>
+        <div className="flex justify-center"><span className="relative inline-block"><Avatar member={member} size="lg" className="ring-4 ring-surface" onlineDot={false} /><OnlineDot memberId={member.id} /></span></div>
         <h2 className="mt-3 font-display text-2xl leading-tight">
           <Link to={`/members/${member.handle}`} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">{member.displayName}</Link>
         </h2>

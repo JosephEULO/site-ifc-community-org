@@ -12,6 +12,7 @@ import { publicText } from '@/core/legal/publicText';
 
 globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
 const W = { timeout: 5000 };
+const SLOW = { timeout: 20000, interval: 100 };
 function renderAt(path: string, accountId: string) {
   useSession.setState({ accountId });
   const router = createMemoryRouter(routes, { initialEntries: [path] });
@@ -76,7 +77,7 @@ describe('Legal policies module (built switched off, 2026-11-20)', () => {
     expect(within(footer).getByRole('link', { name: 'Account Deactivation & Deletion' })).toHaveAttribute('href', '/account-deletion');
   });
 
-  it('switched on: Join needs the unticked Terms box, for email and for Google', { timeout: 30000 }, async () => {
+  it('switched on: Join needs the unticked Terms box, for email and for Google', { timeout: 45000 }, async () => {
     adminStore.setModule('legal_policies', true);
     const user = userEvent.setup();
     const router = renderAt('/join', 'visitor');
@@ -86,7 +87,7 @@ describe('Legal policies module (built switched off, 2026-11-20)', () => {
     expect(within(box.closest('div')!.parentElement!).getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute('href', '/privacy-policy');
 
     await user.click(screen.getByRole('button', { name: /Google/ }));
-    expect(await screen.findByText('Tick the box to accept the Terms of Service before you continue.')).toBeInTheDocument();
+    expect(await screen.findByText('Tick the box to accept the Terms of Service before you continue.', undefined, W)).toBeInTheDocument();
 
     await user.type(screen.getByLabelText('First name'), 'Ana');
     await user.type(screen.getByLabelText('Last name'), 'Ruiz');
@@ -96,9 +97,16 @@ describe('Legal policies module (built switched off, 2026-11-20)', () => {
     expect(router.state.location.pathname).toBe('/join');
 
     await user.click(box);
-    expect(screen.queryByText('Tick the box to accept the Terms of Service before you continue.')).not.toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /Create/ }));
-    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/welcome'), W);
+    await vi.waitFor(() => expect(box).toBeChecked(), W);
+    await vi.waitFor(() => expect(screen.queryByText('Tick the box to accept the Terms of Service before you continue.')).not.toBeInTheDocument(), W);
+    // Click Create only once it can take the click: while busy the button reads "Creating…" (JoinPage.creating), so
+    // find it by its exact idle label (JoinPage.create), which waits out any busy spell from the attempts above. Then
+    // wait for the route change itself; if it never comes, say what the form showed instead of only the path.
+    const create = await screen.findByRole('button', { name: 'Create my account' }, SLOW);
+    await vi.waitFor(() => expect(create).toBeEnabled(), SLOW);
+    await user.click(create);
+    // Making the preview account, recording the acceptance and the guided-setup redirect can take several seconds under a loaded CI runner.
+    await vi.waitFor(() => expect(router.state.location.pathname, `still on /join; the form shows: ${document.body.querySelector('form')?.textContent?.slice(0, 300) ?? ''}`).toBe('/welcome'), SLOW);
     expect(pendingAcceptance()).toBeNull(); // the preview records it straight away
   });
 
@@ -120,7 +128,9 @@ describe('Legal policies module (built switched off, 2026-11-20)', () => {
     expect(screen.queryByText(/Accuracy requirement|Do not publish the sentence|Publish a current cookie/)).not.toBeInTheDocument();
     const list = screen.getByText(/^Account and application data:/).closest('ul');
     expect(list).not.toBeNull();
-    expect(within(list!).getAllByRole('listitem')).toHaveLength(7);
+    // Version 0.2 (Dec 18, 2026) added the Sign-up source line after Technical data.
+    expect(within(list!).getAllByRole('listitem')).toHaveLength(8);
+    expect(within(list!).getByText(/^Sign-up source:/)).toBeInTheDocument();
   });
 
   it('switched on: Settings links the deletion policy beside Delete my account', { timeout: 20000 }, async () => {
@@ -144,7 +154,7 @@ describe('policy files', () => {
       expect(shipped).toBe(publicText(readFileSync(join(process.cwd(), '../docs/legal', doc!), 'utf8')));
       expect(shipped).not.toMatch(/<!--|─{4,}|☐|checklist|Team note/i);
     }
-    expect(POLICIES.terms.version).toBe('0.1');
+    expect(POLICIES.terms.version).toBe('0.1.1');
     expect(POLICIES.terms.draft).toBe(false); // Joey removed the draft status lines (Nov 20)
   });
 });

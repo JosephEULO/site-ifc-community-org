@@ -1,9 +1,12 @@
+import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { CHALLENGE_KINDS, saveChallenge, type Challenge, type ChallengeDraft, type ChallengeKind } from '@/core/challenges';
 import { Button, ErrorList, fieldLabelClass, inputClass } from '@/design-system';
 import { AdminDialog } from '../admin/AdminDialog';
 import { useT } from '@/core/i18n';
+import { getSpaces, spaceModuleOn } from '@/core/api';
+import { useViewer } from '@/core/auth/useViewer';
 import { kindLabel, useChallenges } from './ChallengeParts';
 
 const DAY = 86_400_000;
@@ -33,6 +36,10 @@ export function ChallengeFormDialog({ challenge, onClose }: { challenge?: Challe
   const [errors, setErrors] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const field = <K extends keyof ChallengeDraft>(k: K, v: ChallengeDraft[K]) => setD((x) => ({ ...x, [k]: v }));
+  // Room features: a challenge can belong to a Room whose Challenges tab is on. The picker hides while no Room has one.
+  const { account } = useViewer();
+  const { data: spaces } = useQuery({ queryKey: ['spaces', 'challenge-rooms', account.id], queryFn: () => getSpaces(viewer) });
+  const rooms = (spaces ?? []).filter((s) => s.id !== 'lab' && (spaceModuleOn(s, 'challenges') || s.id === challenge?.spaceId));
   const dateField = (k: 'kickoffAt' | 'productionStartsAt' | 'productionEndsAt' | 'deadlineAt' | 'screeningAt', label: string) => (
     <label className={fieldLabelClass}>{label}
       <input type="datetime-local" value={local(d[k])} onChange={(e) => field(k, e.target.value ? new Date(e.target.value).toISOString() : '')} className={`${inputClass} mt-1 normal-case tracking-normal`} />
@@ -74,6 +81,14 @@ export function ChallengeFormDialog({ challenge, onClose }: { challenge?: Challe
             {dateField('screeningAt', script ? t('ChallengeFormDialog.winnerAnnouncement') : t('Calendar.screening'))}
             <label className={fieldLabelClass}>{script ? t('ChallengeFormDialog.announcementPlace') : t('ChallengeFormDialog.screeningPlace')}<input value={d.screeningLocation} maxLength={100} onChange={(e) => field('screeningLocation', e.target.value)} className={`${inputClass} mt-1 normal-case tracking-normal`} /></label>
           </div>
+        )}
+        {rooms.length > 0 && (
+          <label className={fieldLabelClass}>{t('ChallengeFormDialog.room')}
+            <select value={d.spaceId ?? ''} onChange={(e) => field('spaceId', e.target.value || null)} className={`${inputClass} mt-1 normal-case tracking-normal`}>
+              <option value="">{t('ChallengeFormDialog.wholeCommunity')}</option>
+              {rooms.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+            </select>
+          </label>
         )}
         <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={d.published} onChange={(e) => field('published', e.target.checked)} className="mt-1" /><span>{t('ChallengeFormDialog.published')}</span></label>
         <div className="flex flex-wrap justify-end gap-2"><Button type="button" variant="ghost" onClick={onClose}>{t('common:cancel')}</Button><Button type="submit" disabled={busy}>{challenge ? t('ChallengeFormDialog.save') : t('ChallengeFormDialog.createButton')}</Button></div>

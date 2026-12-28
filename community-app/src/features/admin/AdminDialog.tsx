@@ -2,7 +2,7 @@ import * as Dialog from '@radix-ui/react-dialog';
 import type { ReactNode } from 'react';
 import { keepEscapeInEditor } from '@/features/richtext';
 
-export const inputClass = 'w-full border border-line bg-surface-2 px-3 py-2.5 text-sm normal-case tracking-normal text-text focus:border-tungsten focus:outline-none';
+export const inputClass = 'w-full border border-line bg-[var(--color-input)] px-3 py-2.5 text-sm normal-case tracking-normal text-text focus:border-tungsten focus:outline-none';
 export const labelClass = 'flex flex-col gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted';
 
 /** The shared shell for the super-admin's create dialogs. */

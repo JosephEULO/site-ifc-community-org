@@ -6,7 +6,8 @@
 //
 // Writes are open to anyone at the router and check who is asking themselves, because each Supabase function had its
 // own words for a visitor ("Sign in to save members.") and the app shows those words.
-import { anyone, member } from '../policies.js';
+import { anyone, member, staffMayEditProfile } from '../policies.js';
+import { autoPlace } from './chapters.js';
 import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { moduleOn } from '../modules.js';
@@ -403,8 +404,8 @@ async function memberPlace({ env, actor, params }) {
 }
 
 /** private.can_edit_profile */
-const canEditProfile = (actor, target) => target.id === actor.id
-  || (!target.deleted_at && target.is_ai !== 1 && (isSuperAdmin(actor) || (canModerate(actor) && target.platform_role !== 'super_admin')));
+const canEditProfile = async (env, actor, target) => target.id === actor.id
+  || (!target.deleted_at && target.is_ai !== 1 && (await staffMayEditProfile(env, actor.role, target.id, target.platform_role)));
 
 /** public.save_member_place: saves the place and the profile's location line, which it returns. */
 async function saveMemberPlace({ env, actor, request, params }) {
@@ -417,7 +418,7 @@ async function saveMemberPlace({ env, actor, request, params }) {
     const t = btrim(city ?? '');
     const who = isId(params.id) ? await env.DB.prepare('select id, display_name, location, platform_role, is_ai, deleted_at from profiles where id = ?1 and deleted_at is null').bind(params.id).first() : null;
     if (!who) refuse('Profile not found.');
-    if (who.id !== me && !canEditProfile(actor, who)) refuse('You can only change your own location.');
+    if (who.id !== me && !(await canEditProfile(env, actor, who))) refuse('You can only change your own location.');
     if (who.is_ai === 1) refuse('AI guides don\'t have a location.');
     const problem = placeProblem(c, r, t);
     if (problem) refuse(problem);
@@ -438,6 +439,8 @@ async function saveMemberPlace({ env, actor, request, params }) {
       }));
     }
     await env.DB.batch(out);
+    // Chapter auto-join (switch chapter_auto_join): a member setting their own place is placed in the most local chapter.
+    if (who.id === me) await autoPlace(env, who.id);
     return json(line);
   });
 }

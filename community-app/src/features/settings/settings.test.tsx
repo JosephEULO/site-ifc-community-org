@@ -85,11 +85,11 @@ describe('settings page', () => {
     useSession.setState({ accountId: 'member' }); // Maya: Talent
     const user = userEvent.setup();
     renderAt('/settings');
-    expect(await screen.findByText('Talent', { selector: 'p' })).toBeInTheDocument();
+    expect(await screen.findByText('Collective+ Talent', { selector: 'p' })).toBeInTheDocument();
     expect(screen.getByText('An Actors & Crew listing')).toBeInTheDocument();
     expect(screen.getByText('Monthly challenges')).toBeInTheDocument(); // included from the tier below
     expect(screen.getByText(/Indie Film Lab is separate from every tier/)).toBeInTheDocument();
-    await user.click(screen.getByRole('switch', { name: 'New posts in my Spaces' }));
+    await user.click(screen.getByRole('switch', { name: 'New posts in my Rooms' }));
     await user.selectOptions(screen.getByLabelText('Who can tag me'), 'nobody');
     // Saved through saveMySettings() (the mock keeps the account's settings in this browser).
     await waitFor(() => {

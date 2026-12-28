@@ -33,7 +33,7 @@ export function SaveButton({ post }: { post: Post }) {
         aria-pressed={isSaved}
         onClick={() => toggle.mutate()}
         disabled={toggle.isPending}
-        className={clsx('inline-flex items-center gap-1.5 px-3 py-1.5 text-sm transition hover:bg-surface-2', isSaved ? 'font-semibold text-tungsten' : 'text-muted hover:text-text')}
+        className={clsx('ifc-btn-sm inline-flex items-center gap-1.5 px-3 py-1.5 text-sm transition hover:bg-surface-2', isSaved ? 'font-semibold text-tungsten' : 'text-muted hover:text-text')}
       >
         <Icon name="saved" className="size-4" />{isSaved ? t('common:saved') : t('common:save')}{" "}<span className="sr-only">{t('SaveButton.post')}</span>
       </button>

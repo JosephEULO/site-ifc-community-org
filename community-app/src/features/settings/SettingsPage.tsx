@@ -2,11 +2,11 @@ import { connectionsOn } from '@/core/connections';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useId, useRef, useState } from 'react';
 import clsx from 'clsx';
-import { BACKEND, changeHandle, getMySettings, saveMySettings } from '@/core/api';
+import { BACKEND, changeHandle, getHandleRules, getMySettings, isModuleOn, saveMySettings } from '@/core/api';
 import { useViewer } from '@/core/auth/useViewer';
 import { MembershipSection } from '@/features/billing/MembershipSection';
 import { HANDLE_CHANGE_DAYS, nextHandleChange } from '@/core/profile/handles';
-import { settingsFor, settingsKey, useSettingsStore, type Audience, type MemberSettings, type ThemeChoice } from '@/core/settings/settingsStore';
+import { followAccount, settingsFor, settingsKey, useSettingsStore, type Audience, type MemberSettings, type ThemeChoice } from '@/core/settings/settingsStore';
 import type { Member } from '@/core/types';
 import { OutreachSettings } from '@/features/outreach/OutreachSettings';
 import { Button, ButtonLink, EmptyState, ErrorList, Icon, MockBadge, PageHeader, Skeleton, Switch, inputClass } from '@/design-system';
@@ -14,36 +14,47 @@ import { useRefreshSession } from '../account/SessionSync';
 import { DataSection, SignInSection } from './AccountSections';
 import { Row, Section, selectClass } from './SettingsParts';
 import { BlockedMembers } from '@/features/collab/MessagesPage';
-import { defaultLayout, useLayout, useLayoutStore, type LayoutChoice } from '@/core/layout';
+import { ACCENTS, DEFAULT_ACCENT, useAccentPickerShown } from '@/core/settings/accent';
+import { useThemesModuleOn } from '@/core/themes';
+import { ThemePicker } from './ThemePicker';
 import { fmtDate, useT } from '@/core/i18n';
 import { LanguageSettingsSection } from '@/features/languages/LanguageSettingsSection';
+import { EventActivitySection } from '@/features/engagement/EventActivitySection';
+import { ScorecardSection } from '@/features/builder/ScorecardSection';
+import { TourSettingsSection } from '@/features/tour/TourSettingsSection';
 
-// Names and hints are in locales/<lang>/settings.json (Themes.<id>, Layouts.<id>).
+// Names and hints are in locales/<lang>/settings.json (Themes.<id>).
 const THEMES: { id: ThemeChoice; icon: 'moon' | 'sun' | 'monitor' }[] = [
   { id: 'dark', icon: 'moon' },
   { id: 'light', icon: 'sun' },
   { id: 'system', icon: 'monitor' },
 ];
 
-const LAYOUT_OPTIONS: { id: LayoutChoice }[] = [{ id: 'studio' }, { id: 'calm' }, { id: 'classic' }];
-
-/** The layout module's picker. Kept in this browser; nothing is saved to the account. */
-function LayoutPicker() {
+/**
+ * The accent colour picker (member_accent module, Joey 2026-11-27). Each swatch shows its dark and light versions; the
+ * pick changes only this member's view and is saved with their other settings. Hidden while the module is off.
+ */
+function AccentPicker({ settings, save }: { settings: MemberSettings; save: (patch: (s: MemberSettings) => MemberSettings) => void }) {
   const { t } = useT('settings');
-  const layout = useLayout();
-  const setChoice = useLayoutStore((s) => s.setChoice);
+  // Hidden while the switch is off, and while a colour theme other than Golden Hour is chosen (member_themes).
+  if (!useAccentPickerShown()) return null;
   return (
     <fieldset className="mt-6">
-      <legend className="mb-3 text-sm font-medium">{t('LayoutPicker.legend')}</legend>
-      <div className="grid gap-3 sm:grid-cols-3">
-        {LAYOUT_OPTIONS.map((o) => {
-          const on = layout === o.id;
+      <legend className="mb-1 text-sm font-medium">{t('AccentPicker.legend')}</legend>
+      <p className="mb-3 text-xs text-muted">{t('AccentPicker.hint')}</p>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {ACCENTS.map((a) => {
+          const on = settings.accent === a.id;
           return (
-            <label key={o.id} className={clsx('flex cursor-pointer items-start gap-3 border p-4 transition', on ? 'border-tungsten bg-tungsten-soft' : 'border-line hover:border-tungsten/60')}>
-              <input type="radio" name="layout" value={o.id} checked={on} onChange={() => setChoice(o.id === defaultLayout() ? null : o.id)} className="mt-1 size-4 accent-[var(--color-tungsten)]" />
-              <span className="min-w-0 break-words">
-                <span className="block text-sm font-medium">{t(`Layouts.${o.id}.label`)}{o.id === defaultLayout() && <span className="ms-2 text-xs font-normal text-muted">{t('LayoutPicker.default')}</span>}</span>
-                <span className="block text-xs text-muted">{t(`Layouts.${o.id}.hint`)}</span>
+            <label key={a.id} className={clsx('flex cursor-pointer flex-col gap-2 border p-3 transition has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-tungsten', on ? 'border-tungsten bg-tungsten-soft' : 'border-line hover:border-tungsten/60')}>
+              <input type="radio" name="accent" value={a.id} checked={on} onChange={() => save((s) => ({ ...s, accent: a.id }))} className="sr-only" />
+              <span aria-hidden className="flex h-7 w-full overflow-hidden rounded-[var(--radius-card)] border border-line">
+                <span className="flex-1" style={{ background: a.dark }} />
+                <span className="flex-1" style={{ background: a.light }} />
+              </span>
+              <span className="min-w-0 break-words text-sm font-medium">
+                {t(`Accents.${a.id}`)}
+                {a.id === DEFAULT_ACCENT && <span className="ms-2 text-xs font-normal text-muted">{t('AccentPicker.default')}</span>}
               </span>
             </label>
           );
@@ -55,9 +66,11 @@ function LayoutPicker() {
 
 function AppearanceSection({ settings, save }: { settings: MemberSettings; save: (patch: (s: MemberSettings) => MemberSettings) => void }) {
   const { t } = useT('settings');
+  // Member themes (THEMES-001): with the switch on, the colour themes take the place of the dark / light / system choice.
+  const themesOn = useThemesModuleOn();
   return (
-    <Section title={t('AppearanceSection.title')} description={t('AppearanceSection.description')}>
-      <fieldset>
+    <Section title={t('AppearanceSection.title')} description={themesOn ? t('ThemePicker.description') : t('AppearanceSection.description')}>
+      {themesOn ? <ThemePicker /> : <fieldset>
         <legend className="mb-3 text-sm font-medium">{t('AppearanceSection.theme')}</legend>
         <div className="grid gap-3 sm:grid-cols-3">
           {THEMES.map((theme) => {
@@ -73,8 +86,8 @@ function AppearanceSection({ settings, save }: { settings: MemberSettings; save:
             );
           })}
         </div>
-      </fieldset>
-      <LayoutPicker />
+      </fieldset>}
+      <AccentPicker settings={settings} save={save} />
     </Section>
   );
 }
@@ -89,8 +102,12 @@ function HandleSection({ memberId, handle, changedAt }: { memberId: string; hand
   const [pending, setPending] = useState(false);
   const inputId = useId();
   const errorId = useId();
-  const locked = nextHandleChange(changedAt);
-  const lockedLabel = locked ? fmtDate(locked, { month: 'long', day: 'numeric', year: 'numeric' }) : undefined;
+  const { data: rules } = useQuery({ queryKey: ['handle-rules', memberId, changedAt], queryFn: () => getHandleRules(viewer), enabled: isModuleOn('handle_choice') });
+  const again = nextHandleChange(changedAt);
+  // One early change inside the 30 days (handle_choice, FOUNDER-001): the field stays open, and says so.
+  const early = Boolean(again && rules?.earlyFix);
+  const locked = early ? null : again;
+  const lockedLabel = again ? fmtDate(again, { month: 'long', day: 'numeric', year: 'numeric' }) : undefined;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -127,6 +144,7 @@ function HandleSection({ memberId, handle, changedAt }: { memberId: string; hand
         <Button type="submit" disabled={pending || Boolean(locked) || value.trim() === handle}>{pending ? t('common:saving') : t('HandleSection.change')}</Button>
       </form>
       {locked && <p className="text-sm text-muted">{t('HandleSection.locked', { date: lockedLabel })}</p>}
+      {early && <p className="text-sm text-muted">{t('HandleSection.earlyFix', { date: lockedLabel })}</p>}
       {errors.length > 0 && <ul id={errorId} role="alert" className="list-disc ps-5 text-sm text-danger">{errors.map((m) => <li key={m}>{m}</li>)}</ul>}
       {saved && <p role="status" className="text-sm text-tungsten">{t('HandleSection.saved', { handle: saved })}</p>}
     </Section>
@@ -157,6 +175,19 @@ function NotificationsSection({ settings, save }: { settings: MemberSettings; sa
           <option value="weekly">{L('weekly')}</option>
           <option value="off">{L('digestOff')}</option>
         </select>
+      </Row>
+    </Section>
+  );
+}
+
+/** The round chat button (chat_icon_setting, FOUNDER-001): on every page, or only in Messages. Hidden while the switch is off. */
+function ChatButtonSection({ settings, save }: { settings: MemberSettings; save: (patch: (s: MemberSettings) => MemberSettings) => void }) {
+  const { t } = useT('settings');
+  if (!isModuleOn('chat_icon_setting')) return null;
+  return (
+    <Section title={t('ChatButtonSection.title')} description={t('ChatButtonSection.description')}>
+      <Row label={t('ChatButtonSection.onlyInMessages')} hint={t('ChatButtonSection.onlyInMessagesHint')}>
+        <Switch label={t('ChatButtonSection.onlyInMessages')} checked={settings.chat.iconOnlyInMessages} onChange={(v) => save((s) => ({ ...s, chat: { ...s.chat, iconOnlyInMessages: v } }))} />
       </Row>
     </Section>
   );
@@ -199,7 +230,7 @@ function PrivacySection({ settings, save }: { settings: MemberSettings; save: (p
 
 /**
  * Saves settings to the member's account through '@/core/api' (the database row on the live site,
- * the demo store in the preview). The theme is also kept in the browser, so the right theme shows
+ * the demo store in the preview). The theme and accent colour are also kept in the browser, so they show
  * before sign-in finishes. Saves run one after another, and a refused save puts the last saved
  * settings back.
  */
@@ -218,17 +249,19 @@ function useAccountSettings(member: Member, loaded: MemberSettings) {
     setSettings(next);
     setErrors([]);
     setStatus('saving');
-    keepInBrowser(member.id, (s) => ({ ...s, theme: next.theme }));
+    keepInBrowser(member.id, (s) => ({ ...s, theme: next.theme, accent: next.accent }));
     queue.current = queue.current.then(async () => {
       const result = await saveMySettings(viewer, next);
       if (result.ok) {
         lastSaved.current = result.value;
+        // The online dot and the chat button read this browser's copy on every page: keep it in step with the account.
+        keepInBrowser(member.id, (s) => ({ ...followAccount(result.value)(s), theme: s.theme, accent: s.accent }));
         queryClient.setQueryData(['my-settings', account.id], result.value);
         setStatus('saved');
       } else {
         setErrors(result.errors);
         setSettings(lastSaved.current);
-        keepInBrowser(member.id, (s) => ({ ...s, theme: lastSaved.current.theme }));
+        keepInBrowser(member.id, (s) => ({ ...s, theme: lastSaved.current.theme, accent: lastSaved.current.accent }));
         setStatus('idle');
       }
     });
@@ -249,8 +282,14 @@ function MemberSettingsView({ member, loaded, onDeleted }: { member: Member; loa
       <MembershipSection memberId={member.id} />
       <HandleSection key={member.id} memberId={member.id} handle={member.handle} changedAt={member.handleChangedAt} />
       <NotificationsSection settings={settings} save={save} />
+      <ChatButtonSection settings={settings} save={save} />
+      {/* Guided tour and link descriptions (switches guided_tour, link_hints): show them or not. */}
+      <TourSettingsSection />
       <OutreachSettings />
       <PrivacySection settings={settings} save={save} />
+      <EventActivitySection />
+      {/* Beta Builder points (switch beta_builder_scorecard): the member's own scorecard. */}
+      <ScorecardSection />
       <SignInSection />
       <DataSection member={member} onDeleted={onDeleted} />
     </>
@@ -284,7 +323,7 @@ export function SettingsPage() {
       <PageHeader eyebrow={t('SettingsPage.eyebrow')} title={t('SettingsPage.title')} actions={BACKEND === 'mock' ? <MockBadge>{t('SettingsPage.previewBadge')}</MockBadge> : undefined}>
         {t('SettingsPage.intro')}
       </PageHeader>
-      <div className="flex max-w-3xl flex-col gap-6">
+      <div className="ifc-reading flex max-w-3xl flex-col gap-6">
         {member ? (
           loaded ? (
             <MemberSettingsView key={member.id} member={member} loaded={loaded} onDeleted={() => { setDeleted(true); void queryClient.invalidateQueries(); }} />

@@ -5,13 +5,20 @@
 // route stands in for the Supabase function, row rule or trigger named next to it (20261112101800_media_storage.sql,
 // 20261114183000_r2_media_access.sql, 20261117100000_challenges.sql, 20261114160000_staff_edits.sql,
 // 20261112101500_page_admin.sql), with the same refusal words. Nothing here calls anything outside the database.
-import { anyone } from '../policies.js';
+import { anyone, staffMayEditProfile } from '../policies.js';
 import { json, readJson } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { Problems, raiseProblems, pictureProblem, btrim } from '../rules/profile.js';
-import { viewerOf, seePost, spaceRows } from '../posts.js';
+import { viewerOf, looksAfterSpace, seePost, spaceRows } from '../posts.js';
 import { loadProfileRow, profileIsPublic } from '../profiles.js';
 import { moduleAccessFor, meetsTier } from './community.js';
+import { chatPhotosOn, deleteForMeOn } from './chat.js';
+import { canReadFilmPoster } from './films.js';
+import { canReadProjectFile, canUploadLookbook } from './projectDetails.js';
+import { jobImagesOn, canSeeJob } from './listings.js';
+import { chaptersOn } from './chapters.js';
+import { FILE_PATH as FEEDBACK_FILE_PATH, bugReportV2On, isFeedbackFile, suggestionsOn } from './feedback.js';
+import { isFeedbackCardShot } from './feedbackCard.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -43,13 +50,21 @@ const hostsEvent = async (env, v, eventId) => {
 };
 
 /** private.can_edit_hero_owner(space, event, profile, site) */
+/** A member's own banner, slides and picture, or a member's as staff, never another member of staff's (Joey, Nov 27). */
+async function canEditMemberPictures(env, v, profileId) {
+  if (!v.signedIn) return false;
+  if (profileId === v.id) return true;
+  const p = await env.DB.prepare('select platform_role from profiles where id = ?1').bind(profileId).first();
+  return Boolean(p) && staffMayEditProfile(env, v.role, profileId, p.platform_role);
+}
+
 async function canEditHeroOwner(env, v, { space = null, event = null, profile = null, site = null }) {
   if (!v.signedIn) return false;
+  if (profile != null) return canEditMemberPictures(env, v, profile);
   if (v.superAdmin) return true;
   if (site != null) return false;
   if (space != null) return v.staff || v.moderates.has(space);
   if (event != null) return v.staff || (await hostsEvent(env, v, event));
-  if (profile != null) return v.staff || profile === v.id;
   return false;
 }
 
@@ -57,11 +72,11 @@ async function canEditHeroOwner(env, v, { space = null, event = null, profile = 
 async function canEditHero(env, v, sliderId) {
   const h = await env.DB.prepare('select space_id, event_id, profile_id, project_id, site_slot from hero_sliders where id = ?1').bind(sliderId).first();
   if (!h) return false;
+  if (h.profile_id != null) return canEditMemberPictures(env, v, h.profile_id);
   if (v.superAdmin) return true;
   if (h.site_slot != null) return false;
   if (h.space_id != null) return v.staff || v.moderates.has(h.space_id);
   if (h.event_id != null) return v.staff || (v.signedIn && (await hostsEvent(env, v, h.event_id)));
-  if (h.profile_id != null) return v.staff || (v.signedIn && h.profile_id === v.id);
   if (h.project_id != null) return v.staff;
   return false;
 }
@@ -83,6 +98,12 @@ async function canWritePicture(env, v, kind, owner, slot) {
     case 'hero': return uuid && (await exists(env, 'hero_sliders', owner)) && canEditHero(env, v, owner);
     case 'site': return SITE_SLOTS.includes(owner) && v.superAdmin;
     case 'resource': return uuid && (await exists(env, 'resources', owner)) && v.staff;
+    // Rough Cuts Events (migration 0024): an event's cover picture, the Super Admin's to change.
+    case 'rough_cut_event': return uuid && (await exists(env, 'rough_cut_events', owner)) && v.superAdmin;
+    // Chapters (migrations 0029, 0040): a chapter's header picture (banner) and its own picture (avatar), the Super Admin's
+    // and, while the switch is on, its coordinators'.
+    case 'chapter': return uuid && (await exists(env, 'chapters', owner))
+      && (v.superAdmin || ((await chaptersOn(env)) && Boolean(await env.DB.prepare('select 1 from chapter_coordinators where chapter_id = ?1 and profile_id = ?2').bind(owner, v.id).first())));
     default: return false;
   }
 }
@@ -122,12 +143,28 @@ const canReadChallengeScript = async (env, v, path) => (v.signedIn && part(path,
 /** private.can_read_post_file(name): their own upload, or a file of a post they may see (private.can_see_post). */
 async function canReadPostFile(env, v, name) {
   if (v.signedIn && part(name, 1) === v.id) return true;
+  // chat_photos: a photo sent in a direct message, for the two people in that conversation. With
+  // delete_notifications_messages on, not for a member who deleted that message or the conversation for themselves.
+  const gone = (await deleteForMeOn(env))
+    ? ' and (m.cleared_at is null or d.created_at > m.cleared_at) and not exists (select 1 from direct_message_hides h where h.message_id = d.id and h.profile_id = ?2)'
+    : '';
+  if (v.signedIn && (await chatPhotosOn(env)) && await env.DB.prepare(`select 1 from direct_messages d join conversation_members m on m.conversation_id = d.conversation_id and m.profile_id = ?2
+    where d.image_path = ?1 and d.hidden_at is null${gone} limit 1`).bind(name, v.id).first()) return true;
   const { results } = await env.DB.prepare('select post_id from post_files where path = ?1').bind(name).all();
   for (const f of results) if (await seePost(env, v, f.post_id)) return true;
-  return false;
+  // screening_film_details: a Screening Room film's poster, for anyone who may watch the film (Joey, Nov 28).
+  return canReadFilmPoster(env, v, name);
 }
 
 /** private.can_read_portfolio_file(name): their own, or a member whose full profile the asker may see (sees_full_profile). */
+const isBugScreenshot = async (env, path) => Boolean(await env.DB.prepare('select 1 from bug_report_screenshots where path = ?1').bind(path).first());
+/** A job post's image: anyone who may see one of the jobs it is on, while the job_images switch is on (Joey, Nov 28). */
+async function canReadJobImage(env, v, path) {
+  const { results } = await env.DB.prepare('select job_id from job_images where path = ?1').bind(path).all();
+  if (!results.length || !(await jobImagesOn(env))) return false;
+  for (const r of results) if (await canSeeJob(env, v, r.job_id)) return true;
+  return false;
+}
 async function canReadPortfolioFile(env, v, name) {
   const owner = part(name, 1);
   if (!isUuid(owner)) return false;
@@ -147,7 +184,19 @@ async function canReadResource(env, v, resourceId) {
 async function canReadMedia(env, v, bucket, path) {
   switch (bucket) {
     case 'pictures': return true;
-    case 'post-images': return canReadPostFile(env, v, path);
+    // A bug report's screenshot is also read by the support team (moderators and the Super Admin); the reporter reads it
+    // as its owner (Joey, Nov 28: screenshots on Report a Bug).
+    // A project's image and banner (project_details, Joey Nov 28): whoever may see the project.
+    // A job post's image is read by whoever may see the job (Joey, Nov 28: images on job posts).
+    // A screenshot on a bug report or an idea (bug_report_v2, feature_suggestions): the team reads it too.
+    // A screenshot sent with the Send Feedback card (feedback_card, any kind, a question too): the team reads it too.
+    case 'post-images': return (await canReadPostFile(env, v, path)) || (v.staff && ((await isBugScreenshot(env, path)) || (await isFeedbackFile(env, 'post-images', path)) || (await isFeedbackCardShot(env, path))))
+      || (await canReadProjectFile(env, v, 'image_path', path)) || (await canReadProjectFile(env, v, 'banner_path', path))
+      || canReadJobImage(env, v, path);
+    // A project's lookbook or pitch deck PDF: its uploader, or whoever may see the project (project_details, Joey Nov 28).
+    case 'project-files': return (v.signedIn && part(path, 1) === v.id) || canReadProjectFile(env, v, 'lookbook_path', path);
+    // A file on a bug report or an idea: its uploader, or the team once it is attached to one.
+    case 'feedback-files': return (v.signedIn && part(path, 1) === v.id) || (v.staff && (await isFeedbackFile(env, 'feedback-files', path)));
     case 'portfolio': return canReadPortfolioFile(env, v, path);
     case 'originals': return v.superAdmin;
     case 'resources': {
@@ -196,8 +245,19 @@ async function canUpload({ env, actor, request }) {
   const d = await readJson(request);
   const v = await viewerOf(env, actor);
   const path = typeof d.path === 'string' ? d.path : '';
-  const allowed = d.bucket === 'challenge-scripts' ? await canUploadChallengeScript(env, v, path) : await canUploadMedia(env, v, path);
+  const allowed = d.bucket === 'challenge-scripts' ? await canUploadChallengeScript(env, v, path)
+    : d.bucket === 'project-files' ? await canUploadLookbook(env, v, path)
+      : d.bucket === 'feedback-files' ? await canUploadFeedbackFile(env, v, path) : await canUploadMedia(env, v, path);
   return json({ allowed: Boolean(allowed), user_id: v.id });
+}
+
+/**
+ * A file for a bug report or an idea (switches bug_report_v2 and feature_suggestions): a signed-in member's own
+ * {member}/{file}.{pdf,txt,log,mp4,webm,mov}, while either switch is on. Not while viewing as a member level.
+ */
+async function canUploadFeedbackFile(env, v, path) {
+  if (!v.signedIn || v.viewAs || !FEEDBACK_FILE_PATH.test(path) || path.split('/')[0] !== v.id) return false;
+  return (await bugReportV2On(env)) || (await suggestionsOn(env));
 }
 
 /** public.can_read_media(bucket, path), for a visitor (no token) or a member. */
@@ -230,9 +290,10 @@ async function setMemberPicture({ env, actor, params, request }) {
   return run(async () => {
     const d = await readJson(request);
     const v = await viewerOf(env, actor);
-    const p = isUuid(params.id) ? await env.DB.prepare('select id, display_name, avatar, banner, deleted_at, trashed_at, is_demo from profiles where id = ?1').bind(params.id).first() : null;
+    const p = isUuid(params.id) ? await env.DB.prepare('select id, display_name, avatar, banner, deleted_at, trashed_at, is_demo, platform_role from profiles where id = ?1').bind(params.id).first() : null;
     if (!v.signedIn || !p || (p.trashed_at && p.id !== v.id) || (p.is_demo === 1 && !v.demo)) refuse(OWN_PICTURES);
-    if (p.id !== v.id && !v.staff) refuse(OWN_PICTURES);
+    // Staff change members' pictures, never another member of staff's (Joey, Nov 27).
+    if (p.id !== v.id && !(await staffMayEditProfile(env, v.role, p.id, p.platform_role))) refuse(OWN_PICTURES);
     if (d.slot !== 'avatar' && d.slot !== 'banner') refuse(BAD_PICTURE);
     if (p.deleted_at) refuse('This account was deleted.');
     const column = d.slot;
@@ -255,7 +316,7 @@ async function setMemberPicture({ env, actor, params, request }) {
 /** private.can_see_space, with the demo and trash rules on spaces (the row an update can reach). */
 async function canSeeSpace(env, v, s) {
   if (!s || (s.trashed_at && !v.superAdmin) || (s.is_demo === 1 && !v.demo)) return false;
-  if (s.visibility !== 'private' || v.superAdmin) return true;
+  if (s.visibility !== 'private' || v.superAdmin || looksAfterSpace(v, s.id)) return true;
   return v.signedIn && Boolean(await env.DB.prepare('select 1 from space_members where space_id = ?1 and profile_id = ?2').bind(s.id, v.id).first());
 }
 

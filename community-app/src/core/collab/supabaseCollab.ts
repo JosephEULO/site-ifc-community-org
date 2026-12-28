@@ -8,11 +8,11 @@ import type { WriteResult } from '../profile/schema';
 import type { Viewer } from '../types';
 import { supabase } from '../api/supabaseClient';
 import { adminStore } from '../api/adminStore';
-import { pictureSrc } from '../api/supabaseApi';
+import { findMentionCandidates, pictureSrc } from '../api/supabaseApi';
 import { GUIDE_PROFILE_ID } from '../guide/types';
 import type * as Mock from './mockCollab';
 import { applicationProblems, castingProblems, cleanInsightConfig, customCategoryKey, filmProblems, insightProblems, jobProblems } from './mockCollab';
-import { listingKey, type Application, type CastingCall, type CastingRole, type MyApplication, type ChatReportItem, type Conversation, type Film, type FilmFeedback, type FilmVersion, type InsightConfig, type InsightNote, type Job, type JoinRequest, type LoungeMessage, type MemberCard, type TeamMember } from './types';
+import { listingKey, type Application, type CastingCall, type CastingRole, type MyApplication, type ChatReportItem, type Conversation, type Film, type FilmFeedback, type FilmVersion, type InsightConfig, type InsightNote, type Job, type JoinRequest, type LoungeMessage, type MemberCard, type RecipientCard, type TeamMember } from './types';
 import { callRoles } from './opportunities';
 
 export { applicationProblems, castingProblems, cleanInsightConfig, customCategoryKey, filmProblems, insightProblems, jobProblems };
@@ -48,6 +48,20 @@ export const canMessage: typeof Mock.canMessage = async (_claimed, memberId) => 
   return Boolean(data);
 };
 
+/**
+ * The New message box's search on Supabase (rollback only; no new Supabase changes): @ suggestions, kept to people
+ * can_message_member lets you write to.
+ */
+export const findMessageRecipients: typeof Mock.findMessageRecipients = async (claimed, query) => {
+  const q = query.trim().replace(/^@+/, '').trim();
+  if (!uid(claimed) || !q) return [];
+  const found = (await findMentionCandidates(claimed, q)).filter((m) => m.id !== uid(claimed) && !m.isAi && !m.deletedAt).slice(0, 12);
+  const allowed = await Promise.all(found.map((m) => (m.isDemo ? Promise.resolve(true) : canMessage(claimed, m.id))));
+  // Supabase keeps its earlier search (only people who take messages from you): no new Supabase work (Joey, 2026-11-27).
+  return found.filter((_, i) => allowed[i]).slice(0, 8)
+    .map((m): RecipientCard => ({ id: m.id, handle: m.handle, displayName: m.displayName, avatar: m.avatar, ...(m.isDemo ? { isDemo: true } : {}), canMessage: true }));
+};
+
 interface ConversationRow { conversation_id: string; member: CardRow; last_body: string | null; last_sender: string | null; last_message_at: string; unread: number; archived: boolean; can_reply: boolean }
 const toConversation = (r: ConversationRow, me: string | null): Conversation => ({
   id: r.conversation_id, member: toCard(r.member)!, lastBody: r.last_body, lastFromMe: r.last_sender === me, lastMessageAt: r.last_message_at,
@@ -73,9 +87,14 @@ export const getConversation: typeof Mock.getConversation = async (claimed, id) 
 export const conversationWith: typeof Mock.conversationWith = async (claimed, memberId) =>
   (await listConversations(claimed, true)).find((c) => c.member.id === memberId)?.id ?? null;
 
-export const sendMessage: typeof Mock.sendMessage = (_claimed, memberId, body) => rpc<string>('send_direct_message', { member: memberId, body });
+// Photos and reactions aren't on Supabase: no new Supabase work while the community moves to Cloudflare (Joey, 2026-11-27).
+export const sendMessage: typeof Mock.sendMessage = async (_claimed, memberId, body, image) => (image ? fail<string>('Photos in messages aren’t available here.') : rpc<string>('send_direct_message', { member: memberId, body }));
+export const reactToMessage: typeof Mock.reactToMessage = async () => fail<true>('Reactions aren’t available here.');
 export const markConversationRead: typeof Mock.markConversationRead = async (_claimed, id) => { await db().rpc('mark_conversation_read', { conversation: id }); };
 export const archiveConversation: typeof Mock.archiveConversation = async (_claimed, id, archived) => done(await rpc('archive_conversation', { conversation: id, archived }));
+// Not on Supabase: no new Supabase changes while the community moves to Cloudflare (Joey, 2026-11-27).
+export const deleteMessageForMe: typeof Mock.deleteMessageForMe = async () => fail('Deleting messages isn’t available here.');
+export const deleteConversationForMe: typeof Mock.deleteConversationForMe = async () => fail('Deleting messages isn’t available here.');
 
 export const blockedMembers: typeof Mock.blockedMembers = async (claimed) => {
   if (!uid(claimed)) return [];
@@ -180,6 +199,8 @@ const toJob = (r: JobRow): Job => ({
   id: r.id, title: r.title, kind: r.kind, department: r.department, rate: r.rate, dates: r.dates, location: r.location, remote: r.remote, description: r.description,
   applyBy: r.apply_by, status: r.status, postedBy: toCard(r.poster), createdAt: r.created_at,
   positions: r.positions ?? 1, experience: r.experience, payType: r.pay_type, unionStatus: r.union_status, featured: Boolean(r.featured_at),
+  // Images on jobs are built on the Cloudflare data service only (no new Supabase changes while the community moves).
+  images: [],
 });
 
 export const listJobs: typeof Mock.listJobs = async (_claimed, opts = {}) => {
@@ -195,7 +216,10 @@ export const getJob: typeof Mock.getJob = async (_claimed, id) => {
 export const saveJob: typeof Mock.saveJob = async (_claimed, id, input) => {
   const errors = jobProblems(input);
   if (errors.length) return { ok: false, errors };
-  return rpc<string>('save_job', { job: id, d: input });
+  // Images on jobs are on the Cloudflare data service only: the database has no column for them.
+  const { images, ...d } = input;
+  if (images?.length) return { ok: false, errors: ['Job images aren’t available here yet.'] };
+  return rpc<string>('save_job', { job: id, d });
 };
 
 export const apply: typeof Mock.apply = async (_claimed, input) => {
@@ -215,6 +239,8 @@ export const listApplications: typeof Mock.listApplications = async (_claimed, t
 export const setListingFeatured: typeof Mock.setListingFeatured = async (_claimed, target, featured) =>
   done(await rpc('set_listing_featured', { call: 'castingCallId' in target ? target.castingCallId : null, job: 'jobId' in target ? target.jobId : null, featured }));
 
+/** Deleting listings is built on the Cloudflare data service only (no new Supabase changes while the community moves). */
+export const deleteListing: typeof Mock.deleteListing = async () => ({ ok: false, errors: ['Deleting listings isn’t available here yet.'] });
 export const listSavedListings: typeof Mock.listSavedListings = async (claimed) => {
   if (!uid(claimed)) return [];
   const { data } = await db().from('saved_listings').select('casting_call_id, job_id');

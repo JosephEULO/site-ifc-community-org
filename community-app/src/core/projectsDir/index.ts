@@ -24,4 +24,8 @@ export const getProjectReportQueue = api.getProjectReportQueue;
 export const resolveProjectReport = api.resolveProjectReport;
 export const setProjectHidden = api.setProjectHidden;
 export const getProjectReviewState = api.getProjectReviewState;
+export const uploadLookbook = api.uploadLookbook;
+export const lookbookLink = api.lookbookLink;
+export const getProjectSettings = api.getProjectSettings;
+export const saveProjectSettings = api.saveProjectSettings;
 export { resetDemoProjectsDir } from './mockStore';

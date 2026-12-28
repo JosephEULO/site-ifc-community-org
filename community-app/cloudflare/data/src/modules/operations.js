@@ -14,10 +14,15 @@
 // - Ending a trashed member's sign-in deletes their data-service sessions (Supabase deleted auth.sessions).
 // - "Stripe connected" in site health means the STRIPE_SECRET_KEY secret is set on the data service (the owner types
 //   secrets into Cloudflare's dashboard), not a Vault id in billing_settings.
-import { anyone, member } from '../policies.js';
+import { anyone, member, superAdmin } from '../policies.js';
 import { forgetFilmStatements } from './films.js';
 import { forgetLiveStatements } from './live.js';
 import { forgetGuideChatsStatements } from './guides.js';
+import { forgetEngagementStatements } from './engagement.js';
+import { forgetChapterStatements } from './chapters.js';
+import { forgetCrewStatements } from './crews.js';
+import { emailEventsExist, forgetEmailEventsStatement } from './emailTracking.js';
+import { forgetAccountCopiesStatements, sentCopiesExist } from './emailInsights.js';
 import { json, readJson, nowIso, HttpError } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { sha256Hex } from '../actor.js';
@@ -26,6 +31,7 @@ import { SESSION_DAYS } from '../auth/accounts.js';
 import { demoOn } from '../profiles.js';
 import { byIds } from '../posts.js';
 import { Problems, btrim } from '../rules/profile.js';
+import { memberSweepStatements } from '../memberLinks.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -164,12 +170,40 @@ const translationsOf = (env, kind, idsSql, ...binds) =>
  * private.erase_account, as members.js's deleteAccount writes it on D1 (without its audit line): the member's posts,
  * comments and memberships go, the profile becomes "Deleted member", the handle is held for 90 days, and sign-in ends.
  */
-async function eraseStatements(env, target) {
-  const p = await env.DB.prepare('select handle, deleted_at from profiles where id = ?1').bind(target).first();
+export async function eraseStatements(env, target) {
+  const p = await env.DB.prepare('select handle, email, display_name, deleted_at from profiles where id = ?1').bind(target).first();
   if (!p || p.deleted_at) return [];
+  const name = btrim(p.display_name ?? '') || 'Member';
+  const tables = new Set((await env.DB.prepare("select name from sqlite_master where type = 'table'").all()).results.map((r) => r.name));
+  const ifTable = (table, ...st) => (tables.has(table) ? st : []);
   const del = (table, col = 'profile_id') => env.DB.prepare(`delete from ${table} where ${col} = ?1`).bind(target);
   const now = nowIso();
+  // email_tracking: the account's and its card's email events, as members.js deleteAccount does (whatever the switch;
+  // only once migration 0063 made the table). The card's first, before the card itself goes below.
+  const mail = (await emailEventsExist(env)) ? [
+    env.DB.prepare('delete from email_events where email in (select lower(email) from onboarding_signups where profile_id = ?1)').bind(target),
+    forgetEmailEventsStatement(env, p.email),
+  ] : [];
+  // email_insights: the copies of emails sent to the account's and its cards' addresses (once migration 0074 ran).
+  if (await sentCopiesExist(env)) mail.push(...forgetAccountCopiesStatements(env, target, p.email));
   return [
+    // Credits on other people's projects keep the member's name as plain text (owner, 2026-12-19), with nothing that
+    // points at the account; the rows that did point at it go with the sweep below.
+    ...ifTable('project_former_credits', env.DB.prepare(`insert into project_former_credits (project_id, name, role, joined_at)
+      select m.project_id, ?2, m.role, m.joined_at from project_members m join projects x on x.id = m.project_id where m.profile_id = ?1 and x.owner_id <> ?1`).bind(target, name)),
+    env.DB.prepare(`update films set film_people = (select json_group_array(case when json_extract(e.value, '$.member_id') = ?1
+        then json_object('role', json_extract(e.value, '$.role'), 'name', coalesce(nullif(trim(json_extract(e.value, '$.name')), ''), ?2), 'member_id', null)
+        else json(e.value) end) from json_each(films.film_people) e)
+      where owner_id <> ?1 and json_valid(film_people) and exists (select 1 from json_each(films.film_people) e where json_extract(e.value, '$.member_id') = ?1)`).bind(target, name),
+    // The audit lines stay (R-003: ids, actions and counts), but on the lines linked to her by id her email, @handle and
+    // full name are scrubbed from the text: "Declined Nora Vance as …" becomes "Declined Deleted member as …" (owner,
+    // 2026-12-19: remove everything). Lines about anyone else are never touched (R-003 review 6427103888).
+    ...(await auditScrubStatements(env, target, p)),
+    // Rows kept by email, not by id: sign-in codes and the newsletter (cards shared to the address are blanked by
+    // forgetEngagementStatements, so the sharer keeps a count).
+    ...ifTable('email_codes', env.DB.prepare('delete from email_codes where lower(email) = lower(?1)').bind(p.email)),
+    ...ifTable('newsletter_subscribers', env.DB.prepare('delete from newsletter_subscribers where lower(email) = lower(?1)').bind(p.email)),
+    ...mail,
     translationsOf(env, 'comment', 'select c.id from comments c join posts x on x.id = c.post_id where x.author_id = ?1', target),
     translationsOf(env, 'post', 'select id from posts where author_id = ?1', target),
     translationsOf(env, 'comment', 'select id from comments where author_id = ?1', target),
@@ -178,18 +212,108 @@ async function eraseStatements(env, target) {
     ...forgetFilmStatements(env, target),
     ...forgetLiveStatements(env, target),
     ...forgetGuideChatsStatements(env, target),
+    ...forgetEngagementStatements(env, target),
+    ...forgetChapterStatements(env, target),
+    ...forgetCrewStatements(env, target),
     env.DB.prepare(`update lab_applications set answers = '{"removed": "Deleted with the account"}', reviewer_message = null where profile_id = ?1`).bind(target),
     env.DB.prepare('update lab_application_events set note = null where application_id in (select id from lab_applications where profile_id = ?1)').bind(target),
     del('private_handle_holds'),
     env.DB.prepare(`insert into private_handle_holds (handle, profile_id, held_until) values (?1, ?2, ?3)
       on conflict (handle) do update set profile_id = excluded.profile_id, held_until = excluded.held_until`).bind(String(p.handle).toLowerCase(), target, later(90 * DAY)),
-    env.DB.prepare(`update profiles set handle = ?2, email = ?3, display_name = 'Deleted member', pronouns = null, location = '', bio = '', avatar = null, banner = null,
-      open_to_collaborate = 0, platform_role = 'member', tier = 'community', deleted_at = ?4, trashed_at = null, trashed_by = null, updated_at = ?4 where id = ?1`)
+    // trashed_at stays set (defense in depth): every place that hides a trashed member hides a deleted one too.
+    env.DB.prepare(`update profiles set handle = ?2, email = ?3, display_name = 'Deleted member', pronouns = null, title = null, member_since_year = null, location = '', bio = '', avatar = null, banner = null,
+      open_to_collaborate = 0, platform_role = 'member', tier = 'community', deleted_at = ?4, trashed_at = coalesce(trashed_at, ?4), trashed_by = null, updated_at = ?4 where id = ?1`)
       .bind(target, 'deleted-' + target.replace(/-/g, '').slice(0, 12), `${target}@deleted.invalid`, now),
     env.DB.prepare("delete from content_translations where kind = 'profile' and item_id = ?1").bind(target),
     env.DB.prepare('insert or ignore into account_deletions (profile_id, sign_in_removed_at) values (?1, ?2)').bind(target, now),
     del('auth_identities'), del('sessions'),
+    // Every other member-linked table, from the schema (memberLinks.js): nothing of theirs is left to show again.
+    ...(await memberSweepStatements(env, target)),
   ];
+}
+
+/**
+ * A deleted member's name is scrubbed from audit text only when it is safe to look for: at least four characters, and
+ * not a single common word ("Film", "Editor", "Studio"), which would also match ordinary text on her own lines.
+ * HANDOFF names the rule; her email and @handle are always scrubbed.
+ */
+const COMMON_WORDS = new Set(`about after again also audio award back best beta blue camera card cast chapter city club
+  code color colour comment community crew cut dark data day days deleted demo director draft dream east edit editor
+  event events film films final first free gaffer gold good grant green group guest hello help home house indie invite
+  just lab late light lights live lounge love main make maker media meet member members music name news night north
+  open page photo picture place play post posts power press producer project projects reel rough room rose scene school
+  score script short shot show silver sky sound south space spaces star story studio summer sun team test that the
+  this title today video watch west what when where white winter with work world writer year young`.split(/\s+/).filter(Boolean));
+
+const escapeRe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** The replacements for one deleted member's audit text, in order: email, @handle, full name (when safe; see COMMON_WORDS). */
+export function auditScrubTerms(p) {
+  const out = [];
+  const email = String(p?.email ?? '').trim();
+  if (email.length >= 3) out.push(new RegExp(escapeRe(email), 'gi'));
+  const handle = String(p?.handle ?? '').trim().replace(/^@/, '');
+  if (handle) out.push(new RegExp(`(?<![\\p{L}\\p{N}_])@${escapeRe(handle)}(?![\\p{L}\\p{N}_])`, 'giu'));
+  const name = btrim(p?.display_name ?? '').replace(/\s+/g, ' ');
+  const oneWord = !name.includes(' ');
+  if (name.length >= 4 && !(oneWord && COMMON_WORDS.has(name.toLowerCase()))) {
+    out.push(new RegExp(`(?<![\\p{L}\\p{N}_])${escapeRe(name).replace(/ /g, '\\s+')}(?![\\p{L}\\p{N}_])`, 'gu'));
+  }
+  return out;
+}
+
+export function auditScrubText(text, terms) {
+  let out = String(text);
+  for (const re of terms) out = out.replace(re, 'Deleted member');
+  return out;
+}
+
+// The audit lines linked to the member by id: she acted, she is the subject, or her id is a value in its JSON.
+const LINKED_AUDIT = `select a.* from audit_log a where a.actor_id = ?1 or a.target_id = ?1
+  or (a.detail like ?2 escape '\\' and exists (select 1 from json_tree(a.detail) t where t.type = 'text' and t.atom = ?1))
+  or (a."before" like ?2 escape '\\' and exists (select 1 from json_tree(a."before") t where t.type = 'text' and t.atom = ?1))
+  or (a."after" like ?2 escape '\\' and exists (select 1 from json_tree(a."after") t where t.type = 'text' and t.atom = ?1))`;
+
+/**
+ * Statements that scrub a deleted member's email, @handle and full name (auditScrubTerms) from the audit lines linked to
+ * her by id (LINKED_AUDIT), and from no other line. In summary the text is replaced; in detail / before / after only
+ * string values change, with json_set on each value's own path, so keys, numbers and the rest of the JSON stay as they
+ * were. Only lines and values whose text changes are written. The statements go in the erase batch.
+ */
+export async function auditScrubStatements(env, target, p) {
+  const terms = auditScrubTerms(p);
+  if (!terms.length) return [];
+  const like = '%' + String(target).replace(/[\\%_]/g, (c) => '\\' + c) + '%';
+  const linked = LINKED_AUDIT;
+  const out = [];
+  const lines = (await env.DB.prepare(`select id, summary from (${linked})`).bind(target, like).all()).results ?? [];
+  for (const l of lines) {
+    if (l.summary == null) continue;
+    const next = auditScrubText(l.summary, terms);
+    if (next !== l.summary) out.push(env.DB.prepare('update audit_log set summary = ?2 where id = ?1').bind(l.id, next));
+  }
+  if (!lines.length) return out;
+  const values = (await env.DB.prepare(`with l as (${linked}), c (col) as (values ('detail'), ('before'), ('after'))
+    select l.id, c.col, t.fullkey, t.atom from l join c
+    join json_tree(coalesce(case c.col when 'detail' then l.detail when 'before' then l."before" else l."after" end, 'null')) t
+    where t.type = 'text'`).bind(target, like).all()).results ?? [];
+  const sets = new Map();
+  for (const v of values) {
+    const next = auditScrubText(v.atom, terms);
+    if (next === v.atom) continue;
+    const key = `${v.id}\u0000${v.col}`;
+    if (!sets.has(key)) sets.set(key, { id: v.id, col: v.col, pairs: [] });
+    sets.get(key).pairs.push(v.fullkey, next);
+  }
+  for (const { id, col, pairs } of sets.values()) {
+    // D1 binds at most 100 values a statement: forty paths and values each, plus the id.
+    for (let i = 0; i < pairs.length; i += 80) {
+      const chunk = pairs.slice(i, i + 80);
+      const args = chunk.map((_, j) => `?${j + 2}`).join(', ');
+      out.push(env.DB.prepare(`update audit_log set "${col}" = json_set("${col}", ${args}) where id = ?1`).bind(id, ...chunk));
+    }
+  }
+  return out;
 }
 
 /** private.purge_trash_entry: the item goes for good, and the entry keeps only that it was removed. */
@@ -539,6 +663,60 @@ async function saveRetention({ env, actor, request }) {
 }
 
 /**
+ * What one upkeep run deletes, after the trash that is due: one entry per table and rule, shared by runUpkeep (delete)
+ * and previewUpkeep (count). counted: the run records its count in retention_runs (as before; the two tidy-ups of the
+ * upkeep's own bookkeeping are not counted there). Audit lines only when audit_days is set (audit lines written by the
+ * Worker itself, sign-ins, have no `at`, only created_at).
+ */
+export function retentionSweeps(r, now = Date.now()) {
+  const daysAgo = (n) => new Date(now - n * DAY).toISOString();
+  const list = [
+    { key: 'notificationsRead', table: 'notifications', where: 'read_at is not null and created_at < ?1', binds: [daysAgo(r.notifications_read_days)], counted: true },
+    { key: 'notificationsOld', table: 'notifications', where: 'created_at < ?1', binds: [daysAgo(r.notifications_unread_days)], counted: true },
+    { key: 'emails', table: 'email_outbox', where: "status in ('sent', 'cancelled', 'failed') and created_at < ?1", binds: [daysAgo(r.emails_days)], counted: true },
+    { key: 'supportChats', table: 'support_conversations', where: "status = 'closed' and closed_at < ?1", binds: [daysAgo(r.support_days)], counted: true },
+    { key: 'bugReports', table: 'bug_reports', where: "status in ('fixed', 'closed') and updated_at < ?1", binds: [daysAgo(r.bug_reports_days)], counted: true },
+    { key: 'errorReports', table: 'client_errors', where: 'last_at < ?1', binds: [daysAgo(r.client_errors_days)], counted: true },
+    { key: 'stripeEvents', table: 'stripe_events', where: 'received_at < ?1', binds: [daysAgo(r.stripe_events_days)], counted: true },
+    { key: 'trashStubs', table: 'trash_items', where: 'purged_at < ?1', binds: [daysAgo(90)], counted: false },
+    { key: 'upkeepRuns', table: 'retention_runs', where: 'at < ?1', binds: [daysAgo(365)], counted: false },
+  ];
+  if (r.audit_days !== null && r.audit_days !== undefined) {
+    list.push({ key: 'auditLines', table: 'audit_log', where: 'coalesce(at, created_at) < ?1', binds: [daysAgo(r.audit_days)], counted: true });
+  }
+  return list;
+}
+
+/**
+ * The upkeep's dry run (audit M5, the rehearsal): what runUpkeep would remove right now, per table, without changing
+ * anything. Counts only (and the due trash by kind), never names or content. The real run's own counts may differ by
+ * what changes in between, and notifications are counted by both rules (a read notification past 365 days is in both).
+ */
+export async function previewUpkeep(env) {
+  const r = await retentionRow(env);
+  const at = nowIso();
+  const due = (await env.DB.prepare(`select kind, count(*) as n from trash_items where restored_at is null and purged_at is null and purge_after <= ?1
+    group by kind order by kind`).bind(at).all()).results;
+  const wouldRemove = { trash: due.reduce((n, row) => n + Number(row.n), 0) };
+  const rules = [];
+  for (const s of retentionSweeps(r, Date.parse(at))) {
+    const n = Number((await env.DB.prepare(`select count(*) as n from ${s.table} where ${s.where}`).bind(...s.binds).first())?.n ?? 0);
+    wouldRemove[s.key] = n;
+    rules.push({ key: s.key, table: s.table, olderThan: s.binds[0], n });
+  }
+  const { id: _i, updated_by: _u, ...retention } = r;
+  return { at, retention, wouldRemove, trashDueByKind: Object.fromEntries(due.map((row) => [row.kind, Number(row.n)])), rules };
+}
+
+/** GET /upkeep/preview: the dry run, for the Super Admin only. A read: it changes nothing and works while paused. */
+async function previewUpkeepNow({ env, actor }) {
+  return run(async () => {
+    if (!isSuperAdmin(actor)) refuse('Only the Super Admin sees the upkeep preview.');
+    return json(await previewUpkeep(env));
+  });
+}
+
+/**
  * private.run_retention: trash past its 30 days goes for good, then old data under the retention settings, in one
  * batch. The run's counts are written into its retention_runs row inside the same batch with SQLite's changes()
  * (rows each delete removed itself, not rows that went with them, like Postgres's row_count). Answers the counts.
@@ -557,20 +735,10 @@ export async function runUpkeep(env, { byHand = false, actorId = null } = {}) {
     out.push(env.DB.prepare(sql).bind(...binds),
       env.DB.prepare(`update retention_runs set removed = json_set(removed, '$.${key}', changes()) where id = (select max(id) from retention_runs)`));
   };
-  const daysAgo = (n) => ago(n * DAY);
-  sweep('notificationsRead', 'delete from notifications where read_at is not null and created_at < ?1', daysAgo(r.notifications_read_days));
-  sweep('notificationsOld', 'delete from notifications where created_at < ?1', daysAgo(r.notifications_unread_days));
-  sweep('emails', "delete from email_outbox where status in ('sent', 'cancelled', 'failed') and created_at < ?1", daysAgo(r.emails_days));
-  sweep('supportChats', "delete from support_conversations where status = 'closed' and closed_at < ?1", daysAgo(r.support_days));
-  sweep('bugReports', "delete from bug_reports where status in ('fixed', 'closed') and updated_at < ?1", daysAgo(r.bug_reports_days));
-  sweep('errorReports', 'delete from client_errors where last_at < ?1', daysAgo(r.client_errors_days));
-  sweep('stripeEvents', 'delete from stripe_events where received_at < ?1', daysAgo(r.stripe_events_days));
-  out.push(
-    env.DB.prepare('delete from trash_items where purged_at < ?1').bind(daysAgo(90)),
-    env.DB.prepare('delete from retention_runs where at < ?1').bind(daysAgo(365)),
-  );
-  // Audit lines written by the Worker itself (sign-ins) have no `at`, only created_at.
-  if (r.audit_days !== null && r.audit_days !== undefined) sweep('auditLines', 'delete from audit_log where coalesce(at, created_at) < ?1', daysAgo(r.audit_days));
+  for (const s of retentionSweeps(r)) {
+    const sql = `delete from ${s.table} where ${s.where}`;
+    if (s.counted) sweep(s.key, sql, ...s.binds); else out.push(env.DB.prepare(sql).bind(...s.binds));
+  }
   if (byHand) {
     out.push(env.DB.prepare(`insert into audit_log (actor_id, area, action, detail, created_at, at, summary, after)
       select ?1, 'operations', 'upkeep', '{}', ?2, ?2, 'Ran the data upkeep by hand', removed from retention_runs where id = (select max(id) from retention_runs)`).bind(actorId, nowIso()));
@@ -606,5 +774,6 @@ export const operationsRoutes = [
   { method: 'GET', path: '/retention', module: 'operations', allow: member, handler: readRetention },
   { method: 'POST', path: '/retention', module: 'operations', allow: anyone, handler: saveRetention },
   { method: 'POST', path: '/upkeep/run', module: 'operations', allow: anyone, handler: runUpkeepNow },
+  { method: 'GET', path: '/upkeep/preview', module: 'operations', allow: superAdmin, handler: previewUpkeepNow },
 ];
 

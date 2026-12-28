@@ -272,3 +272,40 @@ test('demo people are named only while demo content is on ("demo rows only while
   await w.db.prepare("insert into community_modules (id, enabled) values ('demo_content', 1) on conflict (id) do update set enabled = 1").run();
   assert.deepEqual((await get(mod, '/support/inbox')).body.find((c) => c.id === id).member, { display_name: 'Demo Dana' });
 });
+
+test('screenshots on a bug report: off by default, up to 3 of your own images, seen by you and the support team (Joey, Nov 28)', async () => {
+  const input = { what_happened: 'The menu covers the page', where_seen: 'Home', device: 'iPhone', steps: '', conversation: null, screenshot: null };
+  const mine = (n) => `${ben.id}/shotfile0${n}.webp`;
+  assert.deepEqual(errors(await post(ben, '/bug-reports', { ...input, screenshots: [mine(1)] })), ['Screenshots are switched off right now.']);
+  await w.db.prepare("insert or replace into community_modules (id, enabled) values ('bug_screenshots', 1)").run();
+  // Screenshots fold under Report a bug: with it off they count as off too (nested switches).
+  await w.db.prepare("insert or replace into community_modules (id, enabled) values ('report_bug', 0)").run();
+  assert.deepEqual(errors(await post(ben, '/bug-reports', { ...input, screenshots: [mine(1)] })), ['Screenshots are switched off right now.']);
+  await w.db.prepare("insert or replace into community_modules (id, enabled) values ('report_bug', 1)").run();
+  try {
+    assert.deepEqual(errors(await post(ben, '/bug-reports', { ...input, screenshots: [mine(1), mine(2), mine(3), mine(4)] })), ['Add up to 3 screenshots.']);
+    assert.deepEqual(errors(await post(ben, '/bug-reports', { ...input, screenshots: [`${ana.id}/shotfile01.webp`] })), ['That screenshot isn\'t yours.']);
+    assert.deepEqual(errors(await post(ben, '/bug-reports', { ...input, screenshots: [`${ben.id}/../x/shotfile01.webp`] })), ['That screenshot isn\'t yours.']);
+    assert.deepEqual(errors(await post(ben, '/bug-reports', { ...input, screenshots: [mine(1), mine(1)] })), ['That screenshot isn\'t yours.']);
+    assert.deepEqual(errors(await post(ben, '/bug-reports', { ...input, screenshots: 'nope' })), ['Those screenshots can\'t be used.']);
+
+    const r = await post(ben, '/bug-reports', { ...input, screenshots: [mine(1), mine(2)] });
+    assert.equal(r.status, 200);
+    assert.deepEqual((await get(ben, `/bug-reports/${r.body}`)).body.screenshots, [mine(1), mine(2)]);
+    assert.deepEqual((await get(mod, `/bug-reports/${r.body}`)).body.screenshots, [mine(1), mine(2)], 'the support team sees them with the report');
+    assert.deepEqual((await get(mod, '/bug-reports')).body.find((b) => b.id === r.body).screenshots, [mine(1), mine(2)]);
+
+    const canRead = async (who) => (await post(who, '/media/can-read', { bucket: 'post-images', path: mine(1) })).body.allowed;
+    assert.equal(await canRead(ben), true, 'the reporter');
+    assert.equal(await canRead(mod), true, 'a moderator');
+    assert.equal(await canRead(admin), true, 'the Super Admin');
+    assert.equal(await canRead(ana), false, 'another member');
+    assert.equal(await canRead(null), false, 'a visitor');
+    assert.equal((await post(mod, '/media/can-read', { bucket: 'post-images', path: `${ben.id}/notashot01.webp` })).body.allowed, false, 'only files on a bug report');
+
+    const plain = await post(ben, '/bug-reports', input);
+    assert.deepEqual((await get(ben, `/bug-reports/${plain.body}`)).body.screenshots, [], 'no screenshots: an empty list');
+  } finally {
+    await w.db.prepare("update community_modules set enabled = 0 where id = 'bug_screenshots'").run();
+  }
+});

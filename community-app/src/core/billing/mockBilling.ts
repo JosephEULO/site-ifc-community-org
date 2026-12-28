@@ -13,16 +13,18 @@ import { membershipStore } from '../api/membershipStore';
 import { adminStore, spaceStore } from '../api/adminStore';
 import { LAB_SPACE_ID, LOUNGE_SPACE_ID } from '../api/seed';
 import { isSuperAdmin } from '../permissions';
-import { assignTier, isTierId, tierFor, tierRank } from '../membership/tiers';
+import { editedLevelPrice, withLevelNames } from '../membership/levelWords';
+import { assignPlanExtras, assignTier, baseTierFor, isTierId, levelOfPlan, NOT_AVAILABLE_PLANS, tierFor, tierRank, TALENT_CREATOR_PLAN } from '../membership/tiers';
 import { spaceTierStore } from './spaceTiers';
 import type { WriteResult } from '../profile/schema';
 import type { Viewer } from '../types';
 import { discountWords, money, tierName } from './format';
 import { t } from '@/core/i18n';
 import type {
-  AmbassadorDashboard, AmbassadorRow, BillingSettings, BillingSummary, CheckoutPlan, CheckoutStart, CodeCheck, DiscountCode,
-  NewDiscountCode, PaidTierId, ReferralLink, StripeKeysInput, StripeStatus, SubscriptionInfo, TierId, TierPlan, TrialDays,
+  AmbassadorDashboard, AmbassadorRow, InviteCountRow, BillingSettings, BillingSummary, CheckoutPlan, CheckoutStart, CodeCheck, DiscountCode,
+  NewDiscountCode, PlanId, ReferralLink, StripeKeysInput, StripeStatus, SubscriptionInfo, TierId, TierPlan, TrialDays,
 } from './types';
+import { isInviteCodeShape, type InviteLinkCheck } from './types';
 
 const LATENCY_MS = import.meta.env.MODE === 'test' ? 0 : 160;
 const delay = <T,>(value: T): Promise<T> => new Promise((resolve) => setTimeout(() => resolve(value), LATENCY_MS));
@@ -37,12 +39,12 @@ export const previewStripeLabel = () => t('core:Billing.previewStripe');
 export const ADMIN_ONLY = 'Only the Super Admin can do that.';
 
 interface Grant { tier: TierId; endsAt: string | null; note: string }
-interface StoredLink { id: string; token: string; tokenHint: string; createdAt: string; clicks: number; signups: number; revoked: boolean }
+interface StoredLink { id: string; token: string; tokenHint: string; shortCode?: string | null; createdAt: string; clicks: number; signups: number; revoked: boolean }
 interface Referral { referredId: string; referrerId: string; joinedAt: string; firstPaidAt: string | null }
 interface Reward { referralId: string; referrerId: string; kind: 'credit' | 'discount'; amountCents: number; status: 'pending' | 'applied' | 'void'; createdAt: string }
 
 interface State {
-  plans: Record<PaidTierId, Omit<TierPlan, 'tier'>>;
+  plans: Record<PlanId, Omit<TierPlan, 'tier'>>;
   settings: BillingSettings;
   stripe: StripeStatus;
   subs: Record<string, SubscriptionInfo>;
@@ -54,6 +56,8 @@ interface State {
   links: Record<string, StoredLink[]>;
   referrals: Referral[];
   rewards: Reward[];
+  /** invite_request_credit: one per sign-up card that came through a member's link. */
+  inviteRequests: { referrerId: string; at: string }[];
 }
 
 const KEY = 'ifc-demo-billing-v1';
@@ -64,19 +68,25 @@ function fresh(): State {
       storyteller: { priceCents: 999, trialDays: 0, stripePriceId: null },
       talent: { priceCents: 1999, trialDays: 0, stripePriceId: null },
       filmmaker: { priceCents: 2999, trialDays: 0, stripePriceId: null },
+      // PLUS-002 (owner, Dec 22, 2026): Collective+ Talent & Creator, a path at $39.99 (level Creator, with Talent added).
+      talent_creator: { priceCents: 3999, trialDays: 0, stripePriceId: null },
       studio: { priceCents: 4999, trialDays: 0, stripePriceId: null },
     },
     // Placeholders until Joey decides (plan 2l, decisions 5 and 6).
     settings: { graceDays: 7, referralLinksFor: 'ambassadors', referralRewardKind: 'credit', referralRewardCents: 999, referralWindowDays: 30 },
     stripe: { mode: null, publishableKey: null, secretKeySaved: false, secretKeyHint: null, webhookSecretSaved: false, webhookSecretHint: null, connectedAt: null, checkedAt: null, checkOk: null, checkMessage: null, lastEventAt: null },
-    subs: {}, grants: {}, trialUsed: {}, codes: [], codeUses: [], ambassadors: {}, links: {}, referrals: [], rewards: [],
+    subs: {}, grants: {}, trialUsed: {}, codes: [], codeUses: [], ambassadors: {}, links: {}, referrals: [], rewards: [], inviteRequests: [],
   };
 }
 
 function load(): State {
   try {
     const raw = window.localStorage.getItem(KEY);
-    if (raw) return { ...fresh(), ...(JSON.parse(raw) as Partial<State>) };
+    if (raw) {
+      const saved = JSON.parse(raw) as Partial<State>;
+      // A browser that saved the plans before Talent & Creator existed gets it added.
+      return { ...fresh(), ...saved, plans: { ...fresh().plans, ...(saved.plans ?? {}) } };
+    }
   } catch { /* ignore */ }
   return fresh();
 }
@@ -123,15 +133,29 @@ export function effectiveTier(memberId: string): TierId {
   return 'community';
 }
 
+/** The plan whose subscription decides the member's level right now (none while a hand-set level is in force). */
+function paidPlanOf(memberId: string): PlanId | null {
+  const s = state.subs[memberId];
+  if (grantActive(state.grants[memberId]) || !subGivesAccess(s)) return null;
+  return s!.plan ?? s!.tier;
+}
+
+/** Talent, for a member whose paid path is Collective+ Talent & Creator (the data Worker's collectivePlus.js planExtras). */
+function syncExtras(memberId: string) {
+  assignPlanExtras(memberId, paidPlanOf(memberId) === TALENT_CREATOR_PLAN ? ['talent'] : []);
+}
+
 function sync(memberId: string) {
   if (state.grants[memberId] || state.subs[memberId]) assignTier(memberId, effectiveTier(memberId));
+  syncExtras(memberId);
   save();
 }
 
 /** Keeps demo tiers in step once a hand-set tier, a trial, a paid period or a grace period ends. */
 export function refreshDemoTiers() {
   for (const id of new Set([...Object.keys(state.grants), ...Object.keys(state.subs)])) {
-    if (tierFor(id).id !== effectiveTier(id)) assignTier(id, effectiveTier(id));
+    if (baseTierFor(id).id !== effectiveTier(id)) assignTier(id, effectiveTier(id));
+    syncExtras(id);
   }
 }
 
@@ -163,11 +187,14 @@ export function getBillingSummary(viewer: Viewer, memberId?: string): Promise<Bi
 
 // Plans and settings -------------------------------------------------------------------------------------------------
 
+/** What a new sign-up pays now: the Super Admin's edited price while the Member levels editor is on, else the plan's own. */
+const priceNow = (tier: PlanId): number => editedLevelPrice(tier) ?? state.plans[tier].priceCents;
+
 export function getTierPlans(): Promise<TierPlan[]> {
-  return delay((Object.entries(state.plans) as [PaidTierId, Omit<TierPlan, 'tier'>][]).map(([tier, p]) => ({ tier, ...p })));
+  return delay((Object.entries(state.plans) as [PlanId, Omit<TierPlan, 'tier'>][]).map(([tier, p]) => ({ tier, ...p, priceCents: priceNow(tier) })).sort((a, b) => a.priceCents - b.priceCents));
 }
 
-export function saveTierPlan(viewer: Viewer, tier: PaidTierId, trialDays: TrialDays, stripePriceId: string | null): Promise<WriteResult<TierPlan>> {
+export function saveTierPlan(viewer: Viewer, tier: PlanId, trialDays: TrialDays, stripePriceId: string | null): Promise<WriteResult<TierPlan>> {
   if (!isAdmin(viewer)) return fail(ADMIN_ONLY);
   const plan = state.plans[tier];
   if (!plan) return fail('The free tier has no plan.');
@@ -293,10 +320,10 @@ export function createDiscountCode(viewer: Viewer, input: NewDiscountCode): Prom
   if (input.endsAt && Date.parse(input.endsAt) <= Date.now()) errors.push('Pick an end date in the future, or leave it empty.');
   if (input.maxUses != null && (!Number.isInteger(input.maxUses) || input.maxUses < 1 || input.maxUses > 100000)) errors.push('A code can be used 1 to 100,000 times.');
   const spaceIds = [...new Set(input.spaceIds ?? [])];
-  if (spaceIds.length > 10) errors.push('A code can add someone to up to 10 Spaces.');
+  if (spaceIds.length > 10) errors.push('A code can add someone to up to 10 Rooms.');
   if (spaceIds.includes(LAB_SPACE_ID) || spaceIds.some((id) => spaceStore.byId(id)?.visibility === 'application')) errors.push('A code can never add anyone to Indie Film Lab: every Lab application is reviewed by hand.');
   if (spaceIds.includes(LOUNGE_SPACE_ID)) errors.push('Everyone is in the Lounge already, so a code doesn’t need to add it.');
-  if (spaceIds.some((id) => !spaceStore.byId(id))) errors.push('Space not found.');
+  if (spaceIds.some((id) => !spaceStore.byId(id))) errors.push('Room not found.');
   const promo = input.stripePromotionCodeId?.trim() || null;
   if (promo && !/^promo_[A-Za-z0-9]{6,100}$/.test(promo)) errors.push('A Stripe promotion code ID starts with promo_.');
   if (!errors.length && findCode(code)) errors.push('That code already exists.');
@@ -334,15 +361,21 @@ function useCode(c: DiscountCode, memberId: string) {
   }
   state.codeUses = [...state.codeUses, { codeId: c.id, memberId, at: new Date().toISOString(), spacesAdded: added }];
   state.codes = state.codes.map((x) => (x.id === c.id ? { ...x, useCount: x.useCount + 1 } : x));
-  log(undefined, `${nameOf(memberId)} used discount code ${c.code}`, added.length ? `Added to ${added.map((id) => spaceStore.byId(id)?.name).join(', ')}.` : 'No Spaces added.');
+  log(undefined, `${nameOf(memberId)} used discount code ${c.code}`, added.length ? `Added to ${added.map((id) => spaceStore.byId(id)?.name).join(', ')}.` : 'No Rooms added.');
 }
 
 // Checkout (demo) ------------------------------------------------------------------------------------------------------
 
-function planFor(memberId: string, tier: TierId, code?: string | null): WriteResult<CheckoutPlan> {
-  if (tier === 'community' || !isTierId(tier)) return { ok: false, errors: ['Community Member is free: there’s nothing to pay.'] };
-  const plan = state.plans[tier as PaidTierId];
+/** Studio isn't available yet (owner, Dec 22, 2026); the same words as the data Worker's billing.js. */
+export const STUDIO_NOT_AVAILABLE = 'Studio isn’t available yet.';
+export const TALENT_CREATOR_NEEDS_PLUS = 'Collective+ Talent & Creator is offered while Collective+ levels is on.';
+
+function planFor(memberId: string, tier: TierId | PlanId, code?: string | null): WriteResult<CheckoutPlan> {
+  const plan = tier === 'community' ? undefined : state.plans[tier as PlanId];
+  if (!plan) return { ok: false, errors: ['Community is free: there’s nothing to pay.'] };
   if (subGivesAccess(state.subs[memberId])) return { ok: false, errors: ['You already have a membership. Change it from Manage billing.'] };
+  if (NOT_AVAILABLE_PLANS.includes(tier)) return { ok: false, errors: [STUDIO_NOT_AVAILABLE] };
+  if (tier === TALENT_CREATOR_PLAN && !adminStore.isModuleOn('collective_plus')) return { ok: false, errors: [withLevelNames(TALENT_CREATOR_NEEDS_PLUS)] };
   let codeCheck: CodeCheck | null = null;
   if (code?.trim()) {
     const c = findCode(code);
@@ -351,19 +384,23 @@ function planFor(memberId: string, tier: TierId, code?: string | null): WriteRes
     codeCheck = { valid: true, code: c.code, percentOff: c.percentOff, amountOffCents: c.amountOffCents, endsAt: c.endsAt, addsToSpaces: c.spaceIds.length, skipsTrial: true };
   }
   const trialDays = codeCheck || state.trialUsed[memberId] || state.subs[memberId] ? 0 : plan.trialDays;
-  return { ok: true, value: { tier: tier as PaidTierId, priceCents: plan.priceCents, trialDays, code: codeCheck, ready: state.stripe.secretKeySaved && !!plan.stripePriceId } };
+  return { ok: true, value: { tier: tier as PlanId, priceCents: priceNow(tier as PlanId), trialDays, code: codeCheck, ready: state.stripe.secretKeySaved && !!plan.stripePriceId } };
 }
 
-export function getCheckoutPlan(viewer: Viewer, tier: TierId, code?: string | null): Promise<WriteResult<CheckoutPlan>> {
+export function getCheckoutPlan(viewer: Viewer, tier: PlanId, code?: string | null): Promise<WriteResult<CheckoutPlan>> {
   if (!viewer.member) return fail('Join the Collective first. It’s free.');
   return delay(planFor(viewer.member.id, tier, code));
 }
 
 /** In the preview, checkout is always the demo. */
-export function startCheckout(viewer: Viewer, tier: TierId, code?: string | null): Promise<WriteResult<CheckoutStart>> {
+export const PRICE_CHANGED = 'The price has changed since this page opened. Nothing was charged. Reload the page to see it, then try again.';
+
+/** `shownCents`: the price the member was shown. If it isn't the price now, checkout doesn't open (as on the data service). */
+export function startCheckout(viewer: Viewer, tier: PlanId, code?: string | null, shownCents?: number): Promise<WriteResult<CheckoutStart>> {
   if (!viewer.member) return fail('Join the Collective first. It’s free.');
   const plan = planFor(viewer.member.id, tier, code);
   if (!plan.ok) return delay(plan);
+  if (shownCents !== undefined && shownCents !== plan.value.priceCents) return fail(PRICE_CHANGED);
   return ok({ kind: 'demo', plan: plan.value });
 }
 
@@ -378,16 +415,17 @@ function firstPayment(memberId: string) {
 }
 
 /** What Stripe would tell the webhook after a successful checkout, applied straight away. */
-export function completeDemoCheckout(viewer: Viewer, tier: TierId, code?: string | null): Promise<WriteResult<BillingSummary>> {
+export function completeDemoCheckout(viewer: Viewer, tier: PlanId, code?: string | null, shownCents?: number): Promise<WriteResult<BillingSummary>> {
   if (!viewer.member) return fail('Join the Collective first. It’s free.');
   const id = viewer.member.id;
   const plan = planFor(id, tier, code);
   if (!plan.ok) return delay(plan);
+  if (shownCents !== undefined && shownCents !== plan.value.priceCents) return fail(PRICE_CHANGED);
   const now = Date.now();
   const trial = plan.value.trialDays > 0;
   state.subs = { ...state.subs, [id]: {
-    tier: plan.value.tier, status: trial ? 'trialing' : 'active', trialEnd: trial ? iso(now + plan.value.trialDays * DAY) : null,
-    currentPeriodEnd: iso(now + (trial ? plan.value.trialDays : 30) * DAY), cancelAtPeriodEnd: false, graceUntil: null,
+    tier: levelOfPlan(plan.value.tier), plan: plan.value.tier, status: trial ? 'trialing' : 'active', trialEnd: trial ? iso(now + plan.value.trialDays * DAY) : null,
+    currentPeriodEnd: iso(now + (trial ? plan.value.trialDays : 30) * DAY), cancelAtPeriodEnd: false, graceUntil: null, priceCents: plan.value.priceCents,
   } };
   if (trial) state.trialUsed = { ...state.trialUsed, [id]: true };
   const c = code?.trim() ? findCode(code) : undefined;
@@ -400,7 +438,7 @@ export function completeDemoCheckout(viewer: Viewer, tier: TierId, code?: string
 
 // Billing portal (demo) -------------------------------------------------------------------------------------------------
 
-export type DemoPortalAction = 'cancel' | 'resume' | 'fail-payment' | 'pay' | 'end-trial' | { switchTo: PaidTierId };
+export type DemoPortalAction = 'cancel' | 'resume' | 'fail-payment' | 'pay' | 'end-trial' | { switchTo: PlanId };
 
 export function openBillingPortal(viewer: Viewer): Promise<WriteResult<{ kind: 'demo' } | { kind: 'redirect'; url: string }>> {
   if (!viewer.member) return fail('Sign in first.');
@@ -421,7 +459,12 @@ export function demoPortalAction(viewer: Viewer, action: DemoPortalAction): Prom
   else if (action === 'pay' || action === 'end-trial') {
     next = { ...s, status: 'active', graceUntil: null, trialEnd: action === 'end-trial' ? iso(now) : s.trialEnd, currentPeriodEnd: iso(now + 30 * DAY) };
     firstPayment(id);
-  } else if (typeof action === 'object' && state.plans[action.switchTo]) next = { ...s, tier: action.switchTo };
+  } else if (typeof action === 'object') {
+    // Stripe's portal offers the same paths as checkout: never Studio (not available yet), Talent & Creator only with Collective+ on.
+    if (!state.plans[action.switchTo] || NOT_AVAILABLE_PLANS.includes(action.switchTo)) return fail(STUDIO_NOT_AVAILABLE);
+    if (action.switchTo === TALENT_CREATOR_PLAN && !adminStore.isModuleOn('collective_plus')) return fail(withLevelNames(TALENT_CREATOR_NEEDS_PLUS));
+    next = { ...s, tier: levelOfPlan(action.switchTo), plan: action.switchTo, priceCents: priceNow(action.switchTo) };
+  }
   state.subs = { ...state.subs, [id]: next };
   sync(id);
   return ok(summaryFor(id));
@@ -479,8 +522,8 @@ export function setAmbassador(viewer: Viewer, memberId: string, on: boolean, spa
   }
   if (spaceId) {
     const space = spaceStore.byId(spaceId);
-    if (!space) return fail('Space not found.');
-    if (space.visibility === 'application' || space.id === LOUNGE_SPACE_ID) return fail('An Ambassador hosts a group Space, never the Lounge or Indie Film Lab.');
+    if (!space) return fail('Room not found.');
+    if (space.visibility === 'application' || space.id === LOUNGE_SPACE_ID) return fail('An Ambassador hosts a group Room, never the Lounge or Indie Film Lab.');
     if (!membershipStore.has(memberId, spaceId)) membershipStore.add(memberId, spaceId);
   }
   state.ambassadors = { ...state.ambassadors, [memberId]: { spaceId: spaceId ?? state.ambassadors[memberId]?.spaceId ?? null, addedAt: state.ambassadors[memberId]?.addedAt ?? new Date().toISOString() } };
@@ -495,7 +538,22 @@ export function isAmbassador(memberId: string): Promise<boolean> {
 
 const mayHaveLink = (memberId: string) => state.settings.referralLinksFor === 'everyone' || !!state.ambassadors[memberId];
 const activeLink = (memberId: string) => (state.links[memberId] ?? []).find((l) => !l.revoked);
-const publicLink = (l: StoredLink): ReferralLink => ({ id: l.id, tokenHint: l.tokenHint, createdAt: l.createdAt, clicks: l.clicks, signups: l.signups });
+const publicLink = (l: StoredLink): ReferralLink => ({ id: l.id, tokenHint: l.tokenHint, shortCode: l.shortCode ?? null, createdAt: l.createdAt, clicks: l.clicks, signups: l.signups });
+
+// Short codes, as the data Worker gives them (short_referral_links): the handle, else 6 random characters, never changed.
+const SHORT_CODE = /^[a-z0-9_-]{3,30}$/i;
+const CODE_LETTERS = 'abcdefghjkmnpqrstuvwxyz23456789';
+const codeHeldByOther = (code: string, owner: string) => Object.entries(state.links).some(([o, ls]) => o !== owner && ls.some((l) => l.shortCode?.toLowerCase() === code.toLowerCase()));
+function shortCodeFor(owner: string): string {
+  const mine = [...(state.links[owner] ?? [])].reverse().find((l) => l.shortCode);
+  if (mine?.shortCode) return mine.shortCode;
+  const handle = (store.byId(owner)?.handle ?? '').toLowerCase();
+  if (SHORT_CODE.test(handle) && !codeHeldByOther(handle, owner)) return handle;
+  for (;;) {
+    const code = Array.from({ length: 6 }, () => CODE_LETTERS[Math.floor(Math.random() * CODE_LETTERS.length)]).join('');
+    if (!codeHeldByOther(code, owner) && !store.all().some((m) => m.handle.toLowerCase() === code)) return code;
+  }
+}
 
 export function getMyReferralLink(viewer: Viewer): Promise<ReferralLink | null> {
   if (!viewer.member) return delay(null);
@@ -507,9 +565,19 @@ export function createReferralLink(viewer: Viewer): Promise<WriteResult<Referral
   if (!viewer.member) return fail('Sign in to get a referral link.');
   const id = viewer.member.id;
   if (!mayHaveLink(id)) return fail('Referral links are for Ambassadors right now.');
+  const short = adminStore.isModuleOn('short_referral_links');
+  const active = activeLink(id);
+  if (short && active?.shortCode) return ok(publicLink(active));
+  if (short && active) {
+    const code = shortCodeFor(id);
+    state.links = { ...state.links, [id]: (state.links[id] ?? []).map((l) => (l.id === active.id ? { ...l, shortCode: code } : { ...l, shortCode: null })) };
+    save();
+    return ok(publicLink(activeLink(id)!));
+  }
   const token = `${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}`.slice(0, 22);
-  const link: StoredLink = { id: newId('ref'), token, tokenHint: token.slice(-4), createdAt: new Date().toISOString(), clicks: 0, signups: 0, revoked: false };
-  state.links = { ...state.links, [id]: [...(state.links[id] ?? []).map((l) => ({ ...l, revoked: true })), link] };
+  const shortCode = short ? shortCodeFor(id) : null;
+  const link: StoredLink = { id: newId('ref'), token, tokenHint: token.slice(-4), shortCode, createdAt: new Date().toISOString(), clicks: 0, signups: 0, revoked: false };
+  state.links = { ...state.links, [id]: [...(state.links[id] ?? []).map((l) => ({ ...l, revoked: true, ...(shortCode ? { shortCode: null } : {}) })), link] };
   save();
   return ok({ ...publicLink(link), token });
 }
@@ -524,7 +592,7 @@ export function revokeReferralLink(viewer: Viewer): Promise<WriteResult<true>> {
 
 function linkByToken(token: string): { ownerId: string; link: StoredLink } | null {
   for (const [ownerId, links] of Object.entries(state.links)) {
-    const link = links.find((l) => l.token === token && !l.revoked);
+    const link = links.find((l) => !l.revoked && (l.token === token || (!!l.shortCode && l.shortCode.toLowerCase() === token.toLowerCase())));
     if (link) return { ownerId, link };
   }
   return null;
@@ -538,6 +606,16 @@ export function referralClick(token: string): Promise<{ valid: boolean; referrer
   return delay({ valid: true, referrer: nameOf(found.ownerId) });
 }
 
+/** The "Copy my invite link" page's check (copy_invite_link), as the data Worker's /billing/invite-link-check: no click is
+ *  counted and nothing about the member is sent. */
+export function checkInviteLink(code: string): Promise<InviteLinkCheck> {
+  if (adminStore.isModuleOn('copy_invite_link') !== true) return delay({ on: false, valid: false });
+  if (!isInviteCodeShape(code)) return delay({ on: true, valid: false });
+  const found = linkByToken(code);
+  const owner = found ? store.byId(found.ownerId) : undefined;
+  return delay({ on: true, valid: Boolean(found && owner) });
+}
+
 export function claimReferral(viewer: Viewer, token: string): Promise<WriteResult<{ referrer: string }>> {
   if (!viewer.member) return fail('Join the Collective first.');
   const found = linkByToken(token);
@@ -547,7 +625,24 @@ export function claimReferral(viewer: Viewer, token: string): Promise<WriteResul
   state.referrals = [...state.referrals, { referredId: viewer.member.id, referrerId: found.ownerId, joinedAt: new Date().toISOString(), firstPaidAt: null }];
   found.link.signups += 1;
   save();
+  // Green Rooms: the inviter's room, made if needed, with the new member added (as greenRooms.js does on the live site).
+  for (const hook of referralHooks) hook(found.ownerId, viewer.member.id);
   return ok({ referrer: nameOf(found.ownerId) });
+}
+
+/** Called after each new referral (the Green Rooms preview registers one), without an import cycle. */
+const referralHooks: ((referrerId: string, referredId: string) => void)[] = [];
+export function onDemoReferral(hook: (referrerId: string, referredId: string) => void) { referralHooks.push(hook); }
+
+/** The preview's referrals ("Became members") and invite requests ("Invited"), for Green Rooms and the Collective Fellow badges. */
+export function demoReferrals(): readonly { referrerId: string; referredId: string; joinedAt: string }[] { return state.referrals; }
+export function demoInviteRequests(): readonly { referrerId: string; at: string }[] { return state.inviteRequests; }
+/** The preview's stand-in for someone becoming a member through a member's link, for tests and the preview's seed. */
+export function recordDemoReferral(referrerId: string, referredId: string, joinedAt = new Date().toISOString()) {
+  if (state.referrals.some((r) => r.referredId === referredId)) return;
+  state.referrals = [...state.referrals, { referredId, referrerId, joinedAt, firstPaidAt: null }];
+  save();
+  for (const hook of referralHooks) hook(referrerId, referredId);
 }
 
 export function getAmbassadorDashboard(viewer: Viewer, memberId?: string): Promise<AmbassadorDashboard | null> {
@@ -559,13 +654,31 @@ export function getAmbassadorDashboard(viewer: Viewer, memberId?: string): Promi
   return delay({
     ambassador: !!state.ambassadors[who],
     spaceId: state.ambassadors[who]?.spaceId ?? null,
-    link: link ? { tokenHint: link.tokenHint, clicks: link.clicks, signups: link.signups, createdAt: link.createdAt } : null,
+    link: link ? { tokenHint: link.tokenHint, shortCode: link.shortCode ?? null, clicks: link.clicks, signups: link.signups, createdAt: link.createdAt } : null,
     referrals: state.referrals.filter((r) => r.referrerId === who).map((r) => {
       const m = store.byId(r.referredId);
       return { name: m?.displayName ?? 'Deleted member', handle: m?.handle ?? '', joinedAt: r.joinedAt, paid: !!r.firstPaidAt, lastPostAt: null, quiet: Date.parse(r.joinedAt) < Date.now() - 30 * DAY };
     }),
     rewards: state.rewards.filter((w) => w.referrerId === who).map((w) => ({ kind: w.kind, amountCents: w.amountCents, status: w.status, createdAt: w.createdAt, for: nameOf(w.referralId) })),
+    ...(adminStore.isModuleOn('invite_request_credit') ? { invited: state.inviteRequests.filter((r) => r.referrerId === who).length } : {}),
   });
+}
+
+/** The preview's stand-in for a sign-up card arriving through a member's link (the data service records these itself). */
+export function recordDemoInviteRequest(referrerId: string) {
+  state.inviteRequests = [...state.inviteRequests, { referrerId, at: new Date().toISOString() }];
+  save();
+}
+
+/** Each inviter's two counts, for the Super Admin, while invite_request_credit is on; otherwise null. */
+export function getInviteCounts(viewer: Viewer): Promise<InviteCountRow[] | null> {
+  if (!isAdmin(viewer) || !adminStore.isModuleOn('invite_request_credit')) return delay(null);
+  const ids = [...new Set([...state.inviteRequests.map((r) => r.referrerId), ...state.referrals.map((r) => r.referrerId)])];
+  return delay(ids.filter((id) => store.byId(id)).map((id) => ({
+    memberId: id, name: nameOf(id), handle: store.byId(id)?.handle ?? '',
+    invited: state.inviteRequests.filter((r) => r.referrerId === id).length,
+    becameMembers: state.referrals.filter((r) => r.referrerId === id).length,
+  })).sort((a, b) => b.invited - a.invited || b.becameMembers - a.becameMembers || a.name.localeCompare(b.name)));
 }
 
 // Spaces that need a tier ----------------------------------------------------------------------------------------------------
@@ -575,9 +688,9 @@ export function getSpaceMinTier(spaceId: string): TierId | null {
 }
 
 export function setSpaceMinTier(viewer: Viewer, spaceId: string, tier: TierId | null): Promise<WriteResult<TierId | null>> {
-  if (!isAdmin(viewer)) return fail('Only the Super Admin sets the tier a Space needs.');
+  if (!isAdmin(viewer)) return fail('Only the Super Admin sets the tier a Room needs.');
   const space = spaceStore.byId(spaceId);
-  if (!space) return fail('Space not found.');
+  if (!space) return fail('Room not found.');
   if (space.visibility === 'application' || space.id === LOUNGE_SPACE_ID) return fail('The Lounge and Indie Film Lab can’t need a tier.');
   spaceTierStore.set(spaceId, tier);
   log(viewer.member?.id, `Set who can join ${space.name}`, tier && tier !== 'community' ? `${tierName(tier)} and up.` : 'Every member.');

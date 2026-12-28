@@ -4,7 +4,7 @@ import { KeyLinks } from './ApiKeysPanel';
 import { useId, useState } from 'react';
 import { getSpaces, isDefaultSpace, listAllMembers } from '@/core/api';
 import {
-  BILLING_IS_DEMO, checkStripeConnection, createDiscountCode, discountWords, getBillingSettings, getStripeStatus, getTierPlans, listAmbassadors,
+  BILLING_IS_DEMO, checkStripeConnection, createDiscountCode, discountWords, getBillingSettings, getInviteCounts, getStripeStatus, getTierPlans, listAmbassadors,
   listDiscountCodes, removeStripeKeys, saveBillingSettings, saveStripeKeys, saveTierPlan, setAmbassador, setDiscountCodeActive,
   stripeWebhookUrls, TRIAL_CHOICES, type BillingSettings, type NewDiscountCode, type StripeKeysInput, type TierPlan, type TrialDays,
 } from '@/core/billing';
@@ -27,6 +27,7 @@ export function BillingPanel() {
       <SettingsForm />
       <DiscountCodes />
       <Ambassadors />
+      <InviteCounts />
     </div>
   );
 }
@@ -361,6 +362,43 @@ function Ambassadors() {
               </li>
             ))}
           </ul>
+        )}
+      </Card>
+    </section>
+  );
+}
+
+/** Each inviter's two counts (invite_request_credit): Invited and Became members. Shown only while that switch is on. */
+export function InviteCounts() {
+  const { t } = useT('admin');
+  const { viewer } = useViewer();
+  const version = useSession((s) => s.storeVersion);
+  const headingId = useId();
+  const { data: rows, isLoading } = useQuery({ queryKey: ['invite-counts', version], queryFn: () => getInviteCounts(viewer) });
+  if (isLoading || !rows) return null;
+  return (
+    <section aria-labelledby={headingId} className="flex flex-col gap-4">
+      <PanelHeading id={headingId} title={t('InviteCounts.title')}>
+        {t('InviteCounts.intro')}
+      </PanelHeading>
+      <Card className="p-5">
+        {rows.length === 0 ? <p className="text-sm text-muted">{t('InviteCounts.none')}</p> : (
+          <table className="w-full text-sm">
+            <thead><tr className="text-left text-xs uppercase tracking-wider text-muted">
+              <th className="py-2 font-normal">{t('InviteCounts.member')}</th>
+              <th className="py-2 text-right font-normal">{t('InviteCounts.invited')}</th>
+              <th className="py-2 text-right font-normal">{t('InviteCounts.becameMembers')}</th>
+            </tr></thead>
+            <tbody className="divide-y divide-line border-t border-line">
+              {rows.map((r) => (
+                <tr key={r.memberId}>
+                  <td className="py-2">{r.name} <span className="text-muted">@{r.handle}</span></td>
+                  <td className="py-2 text-right tabular-nums">{fmtNumber(r.invited)}</td>
+                  <td className="py-2 text-right tabular-nums">{fmtNumber(r.becameMembers)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         )}
       </Card>
     </section>

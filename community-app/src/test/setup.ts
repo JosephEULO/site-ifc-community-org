@@ -7,6 +7,8 @@ import { resetDemoEventsDir } from '@/core/eventsDir/mockStore';
 import { resetDemoOnboarding as resetDemoSignups } from '@/core/onboardingSignups/mockOnboarding';
 import { resetDemoBadges } from '@/core/badges/mockBadges';
 import { resetDemoFrontSite } from '@/core/frontSite/mockFrontSite';
+import { resetDemoChapters } from '@/core/chapters/mockChapters';
+import { resetDemoCrews } from '@/core/crews/mock';
 import { beforeEach } from 'vitest';
 import { store } from '@/core/api/store';
 import { postStore } from '@/core/api/postStore';
@@ -26,11 +28,13 @@ import { resetDemoBilling } from '@/core/billing/mockBilling';
 import { resetDemoOperations } from '@/core/operations/mockOperations';
 import { resetDemoCommunity } from '@/core/community/mockCommunity';
 import { resetDemoCollab } from '@/core/collab/mockCollab';
+import { resetRoomFeatures } from '@/core/roomFeatures';
 import { trashedStore } from '@/core/api/trashedStore';
 import { useChatDock } from '@/features/support/ChatDock';
 import { useLayoutStore } from '@/core/layout';
 import { i18next } from '@/core/i18n';
 import { resetDemoLanguages } from '@/core/languages';
+import { resetDemoThemes, useThemeChoiceStore } from '@/core/themes';
 
 // jsdom does not implement scrolling.
 window.scrollTo = () => {};
@@ -68,7 +72,14 @@ beforeEach(async () => {
   resetDemoSignups();
   resetDemoBadges();
   resetDemoFrontSite();
+  resetDemoChapters();
+  resetDemoCrews();
   delete document.documentElement.dataset.theme;
+  // Member themes (THEMES-001): no theme chosen, and none of its colours left on <html>.
+  useThemeChoiceStore.getState().reset();
+  resetDemoThemes();
+  delete document.documentElement.dataset.palette;
+  document.documentElement.removeAttribute('style');
   postStore.reset();
   eventStore.reset();
   projectStore.reset();
@@ -83,6 +94,7 @@ beforeEach(async () => {
   communityStore.reset();
   resetDemoCommunity();
   resetDemoCollab();
+  resetRoomFeatures();
   emailOutbox.reset();
   mockUploadSettings.failNext = false;
   useSession.setState({ accountId: 'member', joinedMemberId: null, storeVersion: STORE_VERSION_BASE });

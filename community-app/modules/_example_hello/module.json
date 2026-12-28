@@ -1,0 +1,24 @@
+{
+  "$schema": "../../src/core/modules/manifest.schema.json",
+  "id": "example_hello",
+  "kind": "module",
+  "parent": null,
+  "group": "production",
+  "label": "Example hello",
+  "description": "Test-only sample made with the module kit: one page that shows a greeting read from its own table, for Collective+ Emerging and up. It exists only while the tests run; members never see it.",
+  "defaultOn": false,
+  "level": {
+    "min": "emerging",
+    "below": "locked"
+  },
+  "migrations": {
+    "block": [
+      9900,
+      9909
+    ]
+  },
+  "tables": [
+    "example_hello_greetings"
+  ],
+  "sample": true
+}

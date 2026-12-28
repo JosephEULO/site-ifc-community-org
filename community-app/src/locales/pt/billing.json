@@ -21,9 +21,25 @@
     "join": "Entre para o Collective",
     "brokenBody": "Você ainda pode entrar: é grátis.",
     "invited": "{{name}} convidou você para o Indie Film Collective",
+    "invitedWarm": "{{name}} convidou você para se juntar a ele no Indie Film Collective",
     "goHome": "Ir para o início",
     "joinFree": "Entre de graça",
     "body": "Uma comunidade de cineastas, atores e equipe técnica que fazem coisas juntos. Entrar é grátis; os níveis pagos trazem mais quando você quiser."
+  },
+  "CopyInviteLink": {
+    "eyebrow": "Convide cineastas",
+    "title": "Seu link de convite",
+    "linkLabel": "Seu link de convite",
+    "copy": "Copiar link",
+    "copied": "Copiado!",
+    "share": "Compartilhar",
+    "shareText": "Junte-se a mim no Indie Film Collective",
+    "helper": "Envie para os cineastas com quem você mais gostaria de trabalhar. Todos que entrarem por ele ficam conectados a você.",
+    "copyFailed": "Seu navegador não nos deixou copiar. Toque e segure o link acima para selecioná-lo e depois copie.",
+    "checking": "Verificando seu link de convite",
+    "invalidTitle": "Este link de convite não é válido",
+    "invalidBody": "Confira o link no seu e-mail ou encontre seu link de convite em Configurações, Assinatura.",
+    "goHome": "Ir para o início"
   },
   "AmbassadorPage": {
     "signInFirst": "Entre primeiro",
@@ -38,8 +54,11 @@
     "stats": {
       "clicks": "Cliques",
       "joined": "Entraram",
-      "paid": "Passaram a pagar"
+      "paid": "Passaram a pagar",
+      "invited": "Convidados",
+      "becameMembers": "Viraram membros"
     },
+    "inviteNote": "Convidados: pessoas que enviaram o cartão de cadastro pelo seu link. Viraram membros: pessoas que depois criaram a conta.",
     "joinedThroughYou": "Entraram por você",
     "noOne": "Ninguém ainda. Compartilhe seu link em Configurações, Assinatura.",
     "joinedLine": "@{{handle}} · entrou em {{date}}",
@@ -65,8 +84,10 @@
     "included": "Incluído no seu nível",
     "manage": "Gerenciar cobrança",
     "manageHint": "Mude de nível, atualize seu cartão, veja faturas ou cancele na página segura do Stripe.",
-    "upgrade": "Fazer upgrade",
-    "choosePlan": "Escolha um plano pago",
+    "choosePlan": "Escolha um caminho",
+    "comingSoon": "Em breve",
+    "notAvailable": "Ainda não está disponível.",
+    "youKeepIt": "Você mantém {{tier}}. Ainda não está aberto a novos membros.",
     "perMonth": "{{amount}}/mês",
     "chooseTier": "Escolher {{tier}}",
     "payForTier": "Pagar este nível",
@@ -91,8 +112,8 @@
     "check": "Verificar",
     "percentOff": "{{percent}}% de desconto",
     "amountOff": "{{amount}} de desconto",
-    "addsToSpaces_one": ", e ele adiciona você a {{count}} Espaço depois que você pagar",
-    "addsToSpaces_other": ", e ele adiciona você a {{count}} Espaços depois que você pagar",
+    "addsToSpaces_one": ", e ele adiciona você a {{count}} Sala depois que você pagar",
+    "addsToSpaces_other": ", e ele adiciona você a {{count}} Salas depois que você pagar",
     "skipsTrial": ". Um código pula o teste grátis.",
     "continue": "Continuar para o pagamento",
     "notNow": "Agora não",
@@ -123,6 +144,15 @@
     "signups_other": "{{count}} cadastros",
     "newLink": "Criar um novo link",
     "getLink": "Obter meu link de indicação",
-    "turnOff": "Desativar meu link"
+    "turnOff": "Desativar meu link",
+    "shortIntro": "Compartilhe com cineastas que você conhece. Ele conta cliques e cadastros. Nunca dá a ninguém acesso ao Lab, um nível ou uma função.",
+    "copyLink": "Copiar link",
+    "shortStats": "{{clicks}}, {{signups}}.",
+    "getShortLink": "Obter meu link curto"
+  },
+  "InviteFriends": {
+    "button": "Convidar amigos",
+    "copied": "Link copiado. Cole onde quiser.",
+    "failed": "Não foi possível criar seu link agora. Tente de novo."
   }
 }

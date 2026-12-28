@@ -1,15 +1,15 @@
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { routes } from '@/app/router';
 import { useSession } from '@/core/auth/session';
 import { resetDemoApiKeys, saveApiKey } from '@/core/apiKeys';
 import { buildViewer, setCommunityModule } from '@/core/api/mockApi';
 import { adminStore } from '@/core/api/adminStore';
 import { store } from '@/core/api/store';
-import { lastDemoConfirmToken, newsletterAdminStatus, resetDemoOutreach, setNewsletterOptIn } from '@/core/outreach';
+import { lastDemoConfirmToken, newsletterAdminStatus, resetDemoOutreach, setNewsletterOptIn, setPushOptIn } from '@/core/outreach';
 import { chooseLanguageNow as showLanguage } from '@/core/languages';
 import { NewsletterOnboardingCard } from './NewsletterOnboardingCard';
 
@@ -21,7 +21,8 @@ function renderAt(path: string, accountId = 'admin') {
   render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><RouterProvider router={router} /></QueryClientProvider>);
   return router;
 }
-const W = { timeout: 5000 };
+/** Generous waits: these pages load lazily and are slow when the whole suite runs in parallel. */
+const W = { timeout: 10000 };
 const admin = () => buildViewer('m-joseph');
 
 async function brevoOn() {
@@ -51,13 +52,13 @@ describe('newsletter and push modules', () => {
     await brevoOn();
   });
 
-  it('members see no newsletter switch while it is off', { timeout: 20000 }, async () => {
+  it('members see no newsletter switch while it is off', { timeout: 30000 }, async () => {
     renderAt('/settings', 'member');
     await screen.findByRole('heading', { name: 'Notifications' }, W);
     expect(screen.queryByRole('switch', { name: 'Community newsletter' })).not.toBeInTheDocument();
   });
 
-  it('the Super Admin writes a newsletter and sends it to every member who didn\'t turn it off', { timeout: 20000 }, async () => {
+  it('the Super Admin writes a newsletter and sends it to every member who didn\'t turn it off', { timeout: 30000 }, async () => {
     await brevoOn();
     // On by default: every real member, never AI accounts or demo people, minus Maya who turns it off.
     const real = store.all().filter((m) => !m.deletedAt && !m.isAi && !m.isDemo).length;
@@ -83,7 +84,7 @@ describe('newsletter and push modules', () => {
     expect(within(sent).getByRole('button', { name: 'Stop sending the rest' })).toBeInTheDocument();
   });
 
-  it('the Settings switch appears for members when the newsletter is on, already on, and turns it off', { timeout: 20000 }, async () => {
+  it('the Settings switch appears for members when the newsletter is on, already on, and turns it off', { timeout: 30000 }, async () => {
     await brevoOn();
     const user = userEvent.setup();
     renderAt('/settings', 'member');
@@ -94,7 +95,7 @@ describe('newsletter and push modules', () => {
     expect(await screen.findByRole('switch', { name: 'Community newsletter', checked: false }, W)).toBeInTheDocument();
   });
 
-  it('Admin, Health keeps the uptime status page link', { timeout: 20000 }, async () => {
+  it('Admin, Health keeps the uptime status page link', { timeout: 30000 }, async () => {
     const user = userEvent.setup();
     renderAt('/admin?tab=health');
     await user.click(await screen.findByRole('button', { name: 'Add the status page' }, W));
@@ -107,7 +108,7 @@ describe('newsletter and push modules', () => {
     await user.click(within(uptime).getByRole('button', { name: 'Save' }));
     expect(await screen.findByRole('link', { name: 'Open the uptime status page' }, W)).toHaveAttribute('href', 'https://stats.uptimerobot.com/AbC123');
   });
-  it('the unsubscribe page asks before it acts', { timeout: 20000 }, async () => {
+  it('the unsubscribe page asks before it acts', { timeout: 30000 }, async () => {
     const user = userEvent.setup();
     renderAt(`/newsletter/unsubscribe?token=${'a'.repeat(64)}`, 'member');
     await screen.findByRole('heading', { name: 'Unsubscribe from the newsletter?' }, W);
@@ -115,7 +116,7 @@ describe('newsletter and push modules', () => {
     expect(await screen.findByRole('heading', { name: 'You’re unsubscribed' }, W)).toBeInTheDocument();
   });
 
-  it('lets a visitor sign up on the newsletter page and confirm from the email link, and Admin counts and removes them', { timeout: 30000 }, async () => {
+  it('lets a visitor sign up on the newsletter page and confirm from the email link, and Admin counts and removes them', { timeout: 45000 }, async () => {
     // Closed while the Newsletter is off.
     const user = userEvent.setup();
     renderAt('/newsletter', 'visitor');
@@ -154,7 +155,7 @@ describe('newsletter and push modules', () => {
     expect(await screen.findByText('No one yet.', undefined, W)).toBeInTheDocument();
   });
 
-  it('shows the sign-up box at the foot of pages for visitors only, while sign-up is open', { timeout: 20000 }, async () => {
+  it('shows the sign-up box at the foot of pages for visitors only, while sign-up is open', { timeout: 30000 }, async () => {
     await brevoOn();
     renderAt('/spaces', 'visitor');
     const footer = await screen.findByRole('contentinfo', { name: 'Newsletter' }, W);
@@ -184,7 +185,7 @@ describe('newsletter and push modules', () => {
     expect(screen.queryByRole('contentinfo', { name: 'Newsletter' })).not.toBeInTheDocument();
   });
 
-  it('puts the newsletter in a new member\'s setup with the switch already on, and turning it off saves like Settings', { timeout: 20000 }, async () => {
+  it('puts the newsletter in a new member\'s setup with the switch already on, and turning it off saves like Settings', { timeout: 30000 }, async () => {
     useSession.setState({ accountId: 'member' });
     const qc = () => new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const { unmount } = render(<QueryClientProvider client={qc()}><NewsletterOnboardingCard /></QueryClientProvider>);
@@ -202,7 +203,7 @@ describe('newsletter and push modules', () => {
     expect((await newsletterAdminStatus(admin()))!.memberSubscribers).toBe(store.all().filter((m) => !m.deletedAt && !m.isAi && !m.isDemo).length - 1);
   });
 
-  it('lets the Super Admin pick posts and events as cards, and asks for a new test copy after', { timeout: 30000 }, async () => {
+  it('lets the Super Admin pick posts and events as cards, and asks for a new test copy after', { timeout: 45000 }, async () => {
     await brevoOn();
     const user = userEvent.setup();
     renderAt('/admin?tab=outreach');
@@ -229,7 +230,7 @@ describe('newsletter and push modules', () => {
     expect(within(card).getByText(/Send yourself a test copy first/)).toBeInTheDocument();
   });
 
-  it('shows the newsletter page and the Admin panel in Spanish', { timeout: 20000 }, async () => {
+  it('shows the newsletter page and the Admin panel in Spanish', { timeout: 30000 }, async () => {
     await brevoOn();
     await showLanguage('es');
     try {
@@ -243,5 +244,47 @@ describe('newsletter and push modules', () => {
     } finally {
       await showLanguage('en');
     }
+  });
+});
+
+describe('call notifications (messenger_call_push, MSG-008)', () => {
+  const on = async () => {
+    await saveApiKey(admin(), 'ONESIGNAL_APP_ID', '01234567-89ab-4cde-8f01-23456789abcd');
+    await saveApiKey(admin(), 'ONESIGNAL_API_KEY', 'os_v2_app_' + 'ab12'.repeat(12));
+    expect((await setCommunityModule(admin(), 'push_notifications', true)).ok).toBe(true);
+    adminStore.setModule('messenger_chat_heads', true);
+  };
+  afterEach(() => {
+    for (const k of ['messenger_call_push', 'messenger_chat_heads', 'push_notifications'] as const) adminStore.setModule(k, false);
+    vi.restoreAllMocks();
+  });
+
+  it('starts off; the Calls choice shows only with its switch on and notifications turned on, and is kept', { timeout: 20000 }, async () => {
+    const user = userEvent.setup();
+    await on();
+    expect(adminStore.isModuleOn('messenger_call_push')).toBe(false);
+    await setPushOptIn(buildViewer('m-maya'), true);
+    renderAt('/settings', 'member');
+    expect(await screen.findByRole('switch', { name: 'Phone and browser notifications' }, W)).toBeChecked();
+    expect(screen.queryByRole('switch', { name: 'Calls' })).not.toBeInTheDocument();
+    cleanup();
+    adminStore.setModule('messenger_call_push', true);
+    renderAt('/settings', 'member');
+    const calls = await screen.findByRole('switch', { name: 'Calls' }, W);
+    expect(calls).toBeChecked();
+    await user.click(calls);
+    await waitFor(() => expect(screen.getByRole('switch', { name: 'Calls' })).not.toBeChecked());
+    cleanup();
+    renderAt('/settings', 'member');
+    expect(await screen.findByRole('switch', { name: 'Calls' }, W)).not.toBeChecked();
+    // No Home Screen words on a computer.
+    expect(screen.queryByText(/Add to Home Screen/)).not.toBeInTheDocument();
+  });
+
+  it('an iPhone in a browser tab is told to add the app to its Home Screen first', { timeout: 20000 }, async () => {
+    await on();
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X) AppleWebKit/605.1.15 Safari/604.1');
+    renderAt('/settings', 'member');
+    expect(await screen.findByText(/tap Share, then Add to Home Screen/, undefined, W)).toBeInTheDocument();
   });
 });

@@ -5,15 +5,18 @@ import { anyone, member } from '../policies.js';
 import { guideJobStatements } from './guides.js';
 import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
-import { moduleOn } from '../modules.js';
+import { moduleOn, commentReactionsOn } from '../modules.js';
 import { memberCard } from '../profiles.js';
 import { notifyStatements } from '../notify.js';
 import { Problems, raiseProblems, chars } from '../rules/profile.js';
 import {
   cleanRichText, richTextProblems, postMediaProblems, postMediaPaths, mentionedHandles, tagsIn, clip, detectLang, POST_MAX, COMMENT_MAX, REASON_LABELS,
 } from '../rules/content.js';
-import { viewerOf, canModerateSpace, readablePosts, seePost, hydratePosts, loadPost, authorCards, commentRow, byIds } from '../posts.js';
+import { viewerOf, canModerateSpace, looksAfterSpace, readablePosts, seePost, hydratePosts, loadPost, authorCards, commentRow, byIds } from '../posts.js';
 import { pushForNotificationStatements } from '../push.js';
+import { chapterWriteRefusal } from './chapters.js';
+import { wallWriteCheck, wallChapterOf, leadPinsHere, wallAuditStatement } from './chapterWall.js';
+import { tierMeets } from './collectivePlus.js';
 
 export const FEED_PAGE = 50;
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
@@ -24,6 +27,18 @@ const refuse = (message) => { throw new Problems([message]); };
 const NOT_HERE = "You can't do that here.";
 const isId = (s) => typeof s === 'string' && /^[0-9a-f-]{36}$/i.test(s);
 const nameOf = async (env, id) => (await env.DB.prepare('select display_name from profiles where id = ?1').bind(id).first())?.display_name ?? 'a member';
+
+/**
+ * The chapter rules for writing in a Space: the area rule (Chapters, migration 0029), then, while the chapter wall is on,
+ * its membership rule (chapterWall.js). Refuses, or returns the wall's chapter (null for any other Space) for the audit line.
+ */
+async function chapterRules(env, v, spaceId) {
+  const no = await chapterWriteRefusal(env, v, spaceId);
+  if (no) refuse(no);
+  const { chapter, refusal } = await wallWriteCheck(env, v, spaceId);
+  if (refusal) refuse(refusal);
+  return chapter;
+}
 
 // Tags and @everyone ----------------------------------------------------------------------------------------
 
@@ -120,7 +135,7 @@ async function feed({ env, actor, url }) {
   const v = await viewerOf(env, actor);
   const space = url.searchParams.get('space');
   const rows = await readablePosts(env, v, space ? 'p.space_id = ?2' : '', space ? [space] : [],
-    `order by p.pinned desc, p.created_at desc, p.id desc limit ${FEED_PAGE}`);
+    `order by p.pinned desc, p.created_at desc, p.id desc limit ${FEED_PAGE}`, { ownRooms: !space });
   return json({ rows: await hydratePosts(env, v, rows) });
 }
 
@@ -132,7 +147,7 @@ async function olderPosts({ env, actor, url }) {
   const space = url.searchParams.get('space');
   const rows = await readablePosts(env, v,
     `p.pinned = 0 and (p.created_at < ?2 or (p.created_at = ?2 and p.id < ?3))${space ? ' and p.space_id = ?4' : ''}`,
-    space ? [at, id, space] : [at, id], `order by p.created_at desc, p.id desc limit ${FEED_PAGE}`);
+    space ? [at, id, space] : [at, id], `order by p.created_at desc, p.id desc limit ${FEED_PAGE}`, { ownRooms: !space });
   const last = rows.at(-1);
   return json({ rows: await hydratePosts(env, v, rows), more: rows.length >= FEED_PAGE, next: last ? { at: last.created_at, id: last.id } : null });
 }
@@ -149,6 +164,7 @@ const TIERS = ['community', 'storyteller', 'talent', 'filmmaker', 'studio'];
 /** private.effective_tier, without paid plans (none for a year): an active grant, else the profile's tier. */
 async function effectiveTier(env, v) {
   if (!v.signedIn) return 'community';
+  if (v.viewAs) return v.viewAs; // Super Admin "View as" a member level (Joey, Nov 28)
   const g = await env.DB.prepare('select tier, ends_at from tier_grants where profile_id = ?1').bind(v.id).first();
   if (g && (!g.ends_at || g.ends_at > nowIso())) return g.tier;
   return v.tier ?? 'community';
@@ -158,9 +174,9 @@ async function effectiveTier(env, v) {
 async function canParticipate(env, v, space) {
   if (!v.signedIn) return false;
   const isMember = Boolean(await env.DB.prepare('select 1 from space_members where space_id = ?1 and profile_id = ?2').bind(space.id, v.id).first());
-  if (space.visibility === 'private' || space.visibility === 'application') return isMember;
+  if (space.visibility === 'private' || space.visibility === 'application') return isMember || looksAfterSpace(v, space.id);
   if (isMember || !space.min_tier || v.superAdmin) return true;
-  return TIERS.indexOf(await effectiveTier(env, v)) >= TIERS.indexOf(space.min_tier);
+  return tierMeets(env, v.viewAs ? null : v.id, await effectiveTier(env, v), space.min_tier);
 }
 
 const activityOn = async (env, spaceId) =>
@@ -176,11 +192,14 @@ async function createPost({ env, actor, request }) {
     const media = input.media ?? null;
     raiseProblems([...richTextProblems(body, POST_MAX, 'Posts'), ...postMediaProblems(media, v.id)]);
     let spaceId = null;
+    let wall = null;
     let visibility = input.audience === 'public' ? 'public' : 'members';
     if (input.audience !== 'public' && input.audience !== 'members') {
       const space = isId(input.audience) ? await env.DB.prepare('select id, visibility, min_tier from spaces where id = ?1 and trashed_at is null').bind(input.audience).first() : null;
       if (!space) refuse("You can't post in that Space.");
       if (!(await canParticipate(env, v, space)) || !(await activityOn(env, space.id))) refuse(NOT_HERE);
+      // The chapter rules (area, and the wall's members-only rule): only while their switches are on and the Space is a chapter's.
+      wall = await chapterRules(env, v, space.id);
       spaceId = space.id;
       visibility = space.visibility === 'public' ? 'public' : space.visibility === 'members' ? 'members' : 'space';
     }
@@ -198,6 +217,7 @@ async function createPost({ env, actor, request }) {
       ...postTagStatements(env, id, body),
       // The guide's work this post starts (Supabase's guide triggers on posts), after the post's own insert.
       ...(await guideJobStatements(env, 'post', { id, author_id: v.id, space_id: spaceId, body })),
+      ...(wall ? [wallAuditStatement(env, v, wall, 'Posted', { kind: 'post', target: id, detail: body, action: 'create' })] : []),
     ]);
     return json(await loadPost(env, v, id));
   });
@@ -214,6 +234,8 @@ async function addComment({ env, actor, request, params }) {
     raiseProblems(richTextProblems(body, COMMENT_MAX, 'Comments'));
     const post = isId(params.id) ? await seePost(env, v, params.id) : null;
     if (!post) refuse(NOT_HERE);
+    // The chapter rules (area, and the wall's members-only rule): only while their switches are on and the Space is a chapter's.
+    const wall = await chapterRules(env, v, post.space_id);
     const id = crypto.randomUUID();
     const now = nowIso();
     const asker = post.kind === 'question' ? post.author_id : null;
@@ -223,6 +245,7 @@ async function addComment({ env, actor, request, params }) {
       ...(await mentionStatements(env, post, id, v.id, body)),
       ...(asker ? [...notifyStatements(env, asker, 'answer', v.id, { post: post.id, comment: id })] : []),
       ...(await guideJobStatements(env, 'comment', { id, post_id: post.id, author_id: v.id, body })),
+      ...(wall ? [wallAuditStatement(env, v, wall, 'Replied to a post', { kind: 'comment', target: id, detail: body, action: 'create' })] : []),
       // private.notify_reply: the post's author hears of the reply, unless they were tagged in it. On a question the
       // answer notice stands instead (private.skip_reply_on_questions).
       ...(asker ? [] : [env.DB.prepare(`insert into notifications (profile_id, kind, actor_id, post_id, comment_id, created_at)
@@ -247,19 +270,61 @@ async function toggleReaction({ env, actor, request, params }) {
     if (!post) refuse(NOT_HERE);
     const mine = await env.DB.prepare('select 1 from reactions where post_id = ?1 and profile_id = ?2 and kind = ?3').bind(params.id, v.id, kind).first();
     if (mine) {
+      const wall = await wallChapterOf(env, post.space_id);
       await env.DB.batch([
         env.DB.prepare('delete from reactions where post_id = ?1 and profile_id = ?2 and kind = ?3').bind(params.id, v.id, kind),
         env.DB.prepare(`delete from notifications where kind = 'reaction' and post_id = ?1 and actor_id = ?2 and reaction = ?3 and read_at is null`).bind(params.id, v.id, kind),
+        ...(wall ? [wallAuditStatement(env, v, wall, `Took back their ${kind} reaction`, { kind: 'post', target: post.id, action: 'delete' })] : []),
       ]);
     } else {
       if (!post) refuse(NOT_HERE);
       if (v.gone) refuse('This account was deleted.');
+      // The chapter rules (area, and the wall's members-only rule): only while their switches are on and the Space is a chapter's.
+      const wall = await chapterRules(env, v, post.space_id);
       await env.DB.batch([
         env.DB.prepare('insert into reactions (post_id, profile_id, kind, created_at) values (?1, ?2, ?3, ?4)').bind(post.id, v.id, kind, nowIso()),
         ...notifyStatements(env, post.author_id, 'reaction', v.id, { post: post.id, reaction: kind }),
+        ...(wall ? [wallAuditStatement(env, v, wall, `Reacted (${kind}) to a post`, { kind: 'post', target: post.id, action: 'create' })] : []),
       ]);
     }
     const out = await loadPost(env, v, params.id);
+    return out ? json(out) : fail(NOT_HERE);
+  });
+}
+
+/**
+ * toggleCommentReaction: the post reactions (Applause, Insightful, Love) on a comment, behind the comment_reactions switch
+ * (starts off; migrations/0010_comment_reactions.sql). A member reacts as themselves on a comment they can see, and a
+ * second press takes it back. Answers with the whole post, like toggleReaction. No notification yet.
+ */
+async function toggleCommentReaction({ env, actor, request, params }) {
+  return run(async () => {
+    if (!(await commentReactionsOn(env))) refuse('Reactions on comments are switched off.');
+    const { kind } = await readJson(request);
+    if (!['applause', 'insight', 'heart'].includes(kind)) refuse('Pick a reaction.');
+    const v = await viewerOf(env, actor);
+    const c = isId(params.id) ? await env.DB.prepare(`select c.id, c.post_id, c.hidden_at from comments c join profiles a on a.id = c.author_id
+      where c.id = ?1 and c.trashed_at is null and a.trashed_at is null`).bind(params.id).first() : null;
+    const post = c ? await seePost(env, v, c.post_id) : null;
+    if (!post || (c.hidden_at !== null && !canModerateSpace(v, post.space_id))) refuse(NOT_HERE);
+    const mine = await env.DB.prepare('select 1 from comment_reactions where comment_id = ?1 and profile_id = ?2 and kind = ?3').bind(c.id, v.id, kind).first();
+    if (mine) {
+      const wall = await wallChapterOf(env, post.space_id);
+      await env.DB.batch([
+        env.DB.prepare('delete from comment_reactions where comment_id = ?1 and profile_id = ?2 and kind = ?3').bind(c.id, v.id, kind),
+        ...(wall ? [wallAuditStatement(env, v, wall, `Took back their ${kind} reaction on a reply`, { kind: 'comment', target: c.id, action: 'delete' })] : []),
+      ]);
+    } else {
+      if (v.gone) refuse('This account was deleted.');
+      if (c.hidden_at !== null) refuse('Restore the comment before reacting to it.');
+      // The chapter rules (area, and the wall's members-only rule): only while their switches are on and the Space is a chapter's.
+      const wall = await chapterRules(env, v, post.space_id);
+      await env.DB.batch([
+        env.DB.prepare('insert into comment_reactions (comment_id, profile_id, kind, created_at) values (?1, ?2, ?3, ?4)').bind(c.id, v.id, kind, nowIso()),
+        ...(wall ? [wallAuditStatement(env, v, wall, `Reacted (${kind}) to a reply`, { kind: 'comment', target: c.id, action: 'create' })] : []),
+      ]);
+    }
+    const out = await loadPost(env, v, post.id);
     return out ? json(out) : fail(NOT_HERE);
   });
 }
@@ -285,7 +350,8 @@ export async function postChangeStatements(env, v, old, change) {
   const pinnedChanged = Number(next.pinned) !== Number(old.pinned);
   if (bodyChanged) raiseProblems(richTextProblems(next.body, POST_MAX, 'Posts'));
   if (hiddenChanged && !canModerateSpace(v, old.space_id)) refuse('Only moderators and the super-admin can hide or pin posts.');
-  if (pinnedChanged && !v.staff && !(!next.pinned && next.hidden_at !== null)) refuse('Only moderators and the super-admin can hide or pin posts.');
+  // Chapter leads (the chapter Room's moderators) also pin on their chapter's wall, while the chapter wall is on.
+  if (pinnedChanged && !v.staff && !(!next.pinned && next.hidden_at !== null) && !(await leadPinsHere(env, v, old.space_id))) refuse('Only moderators and the super-admin can hide or pin posts.');
   if (next.pinned && next.hidden_at !== null) refuse('Restore the post before pinning it.');
   if (bodyChanged && old.author_id !== v.id && !v.staff) refuse('Space moderators can hide and restore posts, not change their words.');
   next.pinned = next.pinned ? 1 : 0;
@@ -299,6 +365,8 @@ export async function postChangeStatements(env, v, old, change) {
   const who = await nameOf(env, old.author_id);
   const audit = (summary, detail) => { out.push(auditStatement(env, v.id, 'content', summary, { detail, ...(target ?? {}) })); target = null; };
   if (bodyChanged && old.author_id !== v.id) audit(`Edited ${who}'s post`, `Before: "${clip(old.body)}" After: "${clip(next.body)}"`);
+  // On a chapter's wall (switch chapter_wall) an author's own edit is logged too.
+  if (bodyChanged && old.author_id === v.id) { const wall = await wallChapterOf(env, old.space_id); if (wall) out.push(wallAuditStatement(env, v, wall, 'Edited their post', { kind: 'post', target: old.id, detail: next.body })); }
   if (hiddenChanged) audit(`${next.hidden_at === null ? 'Restored ' : 'Hid '}${who}'s post`, `"${clip(next.body)}"`);
   if (pinnedChanged) audit(`${next.pinned ? 'Pinned ' : 'Unpinned '}${who}'s post`, `"${clip(next.body)}"`);
   if (bodyChanged || next.lang !== old.lang) out.push(env.DB.prepare("delete from content_translations where kind = 'post' and item_id = ?1").bind(old.id));
@@ -355,6 +423,8 @@ async function editComment({ env, actor, request, params }) {
       const who = await nameOf(env, old.author_id);
       const audit = (summary, detail) => { out.push(auditStatement(env, v.id, 'content', summary, { detail, ...(target ?? {}) })); target = null; };
       if (bodyChanged && old.author_id !== v.id) audit(`Edited ${who}'s comment`, `Before: "${clip(old.body)}" After: "${clip(next.body)}"`);
+      // On a chapter's wall (switch chapter_wall) an author's own edit is logged too.
+      if (bodyChanged && old.author_id === v.id) { const wall = await wallChapterOf(env, post.space_id); if (wall) out.push(wallAuditStatement(env, v, wall, 'Edited their reply', { kind: 'comment', target: old.id, detail: next.body })); }
       if (hiddenChanged) audit(`${next.hidden_at === null ? 'Restored ' : 'Hid '}${who}'s comment`, `"${clip(next.body)}"`);
       if (bodyChanged || next.lang !== old.lang) out.push(env.DB.prepare("delete from content_translations where kind = 'comment' and item_id = ?1").bind(old.id));
       if (bodyChanged) {
@@ -530,6 +600,7 @@ export const contentRoutes = [
   { method: 'POST', path: '/posts/:id/edit', module: 'feed', allow: member, handler: editPost },
   { method: 'POST', path: '/posts/:id/untag', module: 'feed', allow: member, handler: removeMyTag },
   { method: 'POST', path: '/comments/:id/edit', module: 'feed', allow: member, handler: editComment },
+  { method: 'POST', path: '/comments/:id/react', module: 'comment_reactions', allow: member, handler: toggleCommentReaction },
   { method: 'GET', path: '/mentions/suggest', module: 'feed', allow: member, handler: mentionSuggestions },
   { method: 'POST', path: '/reports', module: 'moderation', allow: member, handler: reportContent },
   { method: 'GET', path: '/moderation/queue', module: 'moderation', allow: member, handler: moderationQueue },

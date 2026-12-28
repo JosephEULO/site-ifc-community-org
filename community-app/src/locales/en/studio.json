@@ -22,7 +22,7 @@
     "actors": "Actors",
     "above-the-line": "Above-the-Line",
     "below-the-line": "Below-the-Line",
-    "spaces": "Spaces",
+    "spaces": "Rooms",
     "projects": "Projects",
     "events": "Events",
     "rough-cuts": "Rough Cuts",
@@ -39,20 +39,29 @@
     "saved": "Saved",
     "perks": "Member perks",
     "help": "Help & Support",
+    "report-bug": "Report a Bug",
     "moderation": "Moderation",
     "support": "Support Inbox",
-    "admin": "Admin"
+    "admin": "Admin",
+    "chapters": "Chapters",
+    "crews": "indie crews",
+    "ideas": "Suggest a Feature",
+    "feedback": "Feedback",
+    "near-me": "Near Me"
   },
   "UserMenu": {
     "accountMenu": "Account menu",
     "viewMyProfile": "View My Profile",
     "myProfile": "My Profile",
     "editProfile": "Edit Profile",
-    "rolesSkills": "My Roles & Skills",
     "myProjects": "My Projects",
     "roughCuts": "Rough Cuts",
     "mySubmissions": "My Submissions",
     "savedItems": "Saved Items",
+    "memberCard": "Member card",
+    "memberCardSoon": "Soon",
+    "opensNewTab": "(opens in a new tab)",
+    "superAdminPanel": "Super Admin Panel",
     "accountSettings": "Account Settings",
     "notificationPrefs": "Notification Preferences",
     "help": "Help & Support",
@@ -98,16 +107,21 @@
     "you": "You",
     "joinCall": "Join the call",
     "report": "Report",
-    "thisMessage": " this message"
+    "thisMessage": " this message",
+    "delete": "Delete",
+    "deleteMessageConfirm": "Delete this message? It goes for you only; {{name}} keeps their copy.",
+    "deleteChat": "Delete chat",
+    "deleteChatConfirm": "Delete this chat? It goes for you only; {{name}} keeps their copy. A new message brings it back."
   },
   "Rows": {
     "you": "You: ",
-    "unread": " unread"
+    "unread": " unread",
+    "photo": "Sent a photo"
   },
   "Calls": {
     "invite": "{{name}} started a call. Join: {{url}}",
     "aMember": "A member",
-    "tier": "Calls are part of Emerging Storyteller and up.",
+    "tier": "Calls are part of Collective+ Emerging and up.",
     "couldntStart": "The call couldn’t start.",
     "inviteFailed": "The invite couldn’t be sent, so the call was closed.",
     "call": "Call {{name}}",
@@ -266,8 +280,8 @@
     "discoverMore": "Discover More",
     "featured": "Featured Members",
     "browse": "Browse",
-    "yourSpaces": "Your Spaces",
-    "noSpaces": "You haven't joined a Space yet."
+    "yourSpaces": "Your Rooms",
+    "noSpaces": "You haven't joined a Room yet."
   },
   "Projects": {
     "seeking": "Seeking {{roles}}",
@@ -291,7 +305,7 @@
       "featured-projects": "Featured projects",
       "community-glance": "Community at a Glance",
       "featured-members": "Featured members",
-      "your-spaces": "Your Spaces",
+      "your-spaces": "Your Rooms",
       "members-online": "Members online",
       "upcoming-events": "Upcoming events",
       "lab-card": "Indie Film Lab"
@@ -352,5 +366,17 @@
     "tile-lounge": "A clapperboard in warm light",
     "tile-projects": "A small crew around a camera on set",
     "tile-roughcuts": "An editing timeline on a monitor"
+  },
+  "Groups": {
+    "people": "People",
+    "rooms_events": "Meetups",
+    "work": "Gigs",
+    "showcase": "Showcase",
+    "learn": "Level-Up",
+    "you": "You",
+    "staff": "Staff",
+    "community": "Community",
+    "make": "Make & Gigs",
+    "more": "More"
   }
 }

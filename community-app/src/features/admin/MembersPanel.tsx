@@ -13,11 +13,16 @@ import { categories, departments, roles } from '@/core/taxonomy';
 import { Avatar, Button, Card, MockBadge, Pill, RoleLine, Skeleton } from '@/design-system';
 import { AdminDialog, Errors, inputClass, labelClass } from './AdminDialog';
 import { useAdminMutation } from './useAdminMutation';
+import { MemberCardGrid } from '@/features/studio/members/MemberCardGrid';
 import { MoveToTrash } from './MoveToTrash';
 import { OnboardingSection } from './OnboardingSection';
 import { cancelMemberInvite, listMemberInvites, OPERATIONS_ARE_DEMO, resendMemberInvite, type MemberInviteRow } from '@/core/operations';
 import { longDate, tierLabel } from './adminFormat';
 import { Trans, useT } from '@/core/i18n';
+import { getMemberActionsBoard, memberActionsOn } from '@/core/memberActions';
+import { MemberActionsMenu, MemberStatusPill } from './members/MemberActionsMenu';
+import { canOpenMemberActivity, memberActivityPageOn, memberActivityPath } from '@/core/memberActivity';
+import { canModerate, isSuperAdmin } from '@/core/permissions';
 
 /** An added member's email invite: where it stands, and Resend or Cancel while it's open. */
 function InviteLine({ invite, name }: { invite: MemberInviteRow; name: string }) {
@@ -140,6 +145,7 @@ function AddMemberDialog({ onClose }: { onClose: () => void }) {
 /** Members: everyone in the Collective, with their tier, and a way to add people. */
 export function MembersPanel() {
   const { t } = useT('admin');
+  const { t: tActivity } = useT('memberActivity');
   const { viewer, account } = useViewer();
   const version = useSession((s) => s.storeVersion);
   const { data } = useQuery({ queryKey: ['members-all', account.id, version], queryFn: () => listAllMembers(viewer), placeholderData: keepPreviousData });
@@ -148,6 +154,13 @@ export function MembersPanel() {
   const moderate = useAdminMutation(({ id, on }: { id: string; on: boolean }) => setModerator(viewer, id, on));
   const { data: invites } = useQuery({ queryKey: ['member-invites', account.id, version], queryFn: () => listMemberInvites(viewer) });
   const inviteOf = (id: string) => invites?.find((i) => i.memberId === id);
+  // Member actions (switch member_actions): each card's ⋯ menu, and a pill on hibernated or suspended members.
+  const actionsOn = memberActionsOn() && viewer.member?.platformRole === 'super_admin';
+  const { data: board } = useQuery({ queryKey: ['member-actions', account.id, version], queryFn: () => getMemberActionsBoard(viewer), enabled: actionsOn });
+  const statusOf = (id: string) => (actionsOn ? board?.statuses[id] : undefined);
+  // A member's activity page (switch member_activity_page): the Super Admin sees all of it, a moderator the Moderation filter.
+  const activityOn = memberActivityPageOn() && canModerate(viewer);
+  const activityFilter = isSuperAdmin(viewer) ? undefined : 'moderation';
   return (
     <section aria-labelledby="members-h" className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -160,37 +173,53 @@ export function MembersPanel() {
       {viewer.member?.platformRole === 'super_admin' && <OnboardingSection />}
       {moderate.errors.length > 0 && <p role="alert" className="text-sm text-danger">{moderate.errors[0]}</p>}
       {!data ? <Skeleton className="h-40" /> : (
-        <ul className="grid gap-3 lg:grid-cols-2">
-          {data.map((m) => (
-            <li key={m.id}>
-              <Card className="relative flex items-center gap-3 p-4">
-                <Avatar member={m} size="row" />
-                <div className="min-w-0 flex-1">
-                  <Link to={`/members/${m.handle}`} className="font-medium hover:underline">{m.displayName}</Link>
-                  <RoleLine roles={m.roles} size="sm" />
+        // Members as the Members page's cards (Joey, 2026-11-29: "Members to appear as cards everywhere"), with the
+        // staff tools (badges, invite, tier, moderator, trash) under each card. A card's data never needs a second fetch.
+        <MemberCardGrid testId="admin-member-cards" rowsClassName="grid gap-3 lg:grid-cols-2"
+          items={data.map((m) => {
+            const tools = (
+              <div className="flex w-full flex-col items-center gap-1.5 text-center">
+                <div className="flex flex-wrap justify-center gap-1.5">
+                  <MemberStatusPill status={statusOf(m.id)} />
+                  {m.platformRole === 'super_admin' && <Pill tone="tungsten">{t('MembersPanel.superAdmin')}</Pill>}
+                  {m.platformRole === 'moderator' && <Pill tone="tungsten">{t('MembersPanel.moderator')}</Pill>}
+                  <Pill>{tierLabel(tierFor(m.id).id)}</Pill>
                 </div>
-                <div className="flex max-w-[50%] shrink-0 flex-col items-end gap-1.5 text-end">
-                  <div className="flex flex-wrap justify-end gap-1.5">
-                    {m.platformRole === 'super_admin' && <Pill tone="tungsten">{t('MembersPanel.superAdmin')}</Pill>}
-                    {m.platformRole === 'moderator' && <Pill tone="tungsten">{t('MembersPanel.moderator')}</Pill>}
-                    <Pill>{tierLabel(tierFor(m.id).id)}</Pill>
-                  </div>
-                  {inviteOf(m.id) ? <InviteLine invite={inviteOf(m.id)!} name={m.displayName} /> : hasPendingInvite(viewer, m.id) && <span className="text-[11px] text-muted">{t('MembersPanel.invitePending')}</span>}
-                  <button type="button" onClick={() => setTierFor({ id: m.id, name: m.displayName })} aria-label={t('MembersPanel.setTierLabel', { name: m.displayName })}
-                    className="text-xs font-medium text-tungsten underline-offset-2 hover:underline">{t('MembersPanel.setTier')}</button>
-                  {m.platformRole !== 'super_admin' && (
-                    <button type="button" disabled={moderate.pending} onClick={() => moderate.run({ id: m.id, on: m.platformRole !== 'moderator' })}
-                      aria-label={m.platformRole === 'moderator' ? t('MembersPanel.removeModLabel', { name: m.displayName }) : t('MembersPanel.makeModLabel', { name: m.displayName })}
-                      className="text-xs font-medium text-tungsten underline-offset-2 hover:underline disabled:opacity-50">
-                      {m.platformRole === 'moderator' ? t('MembersPanel.removeMod') : t('MembersPanel.makeMod')}
-                    </button>
-                  )}
-                  {m.platformRole !== 'super_admin' && <MoveToTrash kind="member" id={m.id} label={m.displayName} />}
-                </div>
-              </Card>
-            </li>
-          ))}
-        </ul>
+                {inviteOf(m.id) ? <InviteLine invite={inviteOf(m.id)!} name={m.displayName} /> : hasPendingInvite(viewer, m.id) && <span className="text-[11px] text-muted">{t('MembersPanel.invitePending')}</span>}
+                <button type="button" onClick={() => setTierFor({ id: m.id, name: m.displayName })} aria-label={t('MembersPanel.setTierLabel', { name: m.displayName })}
+                  className="text-xs font-medium text-tungsten underline-offset-2 hover:underline">{t('MembersPanel.setTier')}</button>
+                {m.platformRole !== 'super_admin' && (
+                  <button type="button" disabled={moderate.pending} onClick={() => moderate.run({ id: m.id, on: m.platformRole !== 'moderator' })}
+                    aria-label={m.platformRole === 'moderator' ? t('MembersPanel.removeModLabel', { name: m.displayName }) : t('MembersPanel.makeModLabel', { name: m.displayName })}
+                    className="text-xs font-medium text-tungsten underline-offset-2 hover:underline disabled:opacity-50">
+                    {m.platformRole === 'moderator' ? t('MembersPanel.removeMod') : t('MembersPanel.makeMod')}
+                  </button>
+                )}
+                {m.platformRole !== 'super_admin' && !statusOf(m.id) && <MoveToTrash kind="member" id={m.id} label={m.displayName} />}
+                {activityOn && canOpenMemberActivity(viewer, m) && (
+                  <Link to={memberActivityPath(m.id, activityFilter)} data-testid="member-activity-link"
+                    aria-label={tActivity('activityLinkLabel', { name: m.displayName })}
+                    className="text-xs font-medium text-tungsten underline-offset-2 hover:underline">{tActivity('activityLink')}</Link>
+                )}
+                {actionsOn && <MemberActionsMenu member={m} status={statusOf(m.id)} />}
+              </div>
+            );
+            return {
+              id: m.id, member: m, footer: tools,
+              row: (
+                <li>
+                  <Card className="relative flex items-center gap-3 p-4">
+                    <Avatar member={m} size="row" />
+                    <div className="min-w-0 flex-1">
+                      <Link to={`/members/${m.handle}`} className="font-medium hover:underline">{m.displayName}</Link>
+                      <RoleLine roles={m.roles} size="sm" />
+                    </div>
+                    <div className="max-w-[50%] shrink-0">{tools}</div>
+                  </Card>
+                </li>
+              ),
+            };
+          })} />
       )}
       {adding && <AddMemberDialog onClose={() => setAdding(false)} />}
       {tierFor_ && <HandTierDialog memberId={tierFor_.id} name={tierFor_.name} onClose={() => setTierFor(null)} />}

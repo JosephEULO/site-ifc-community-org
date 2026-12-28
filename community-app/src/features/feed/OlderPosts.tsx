@@ -11,7 +11,7 @@ import { useT } from '@/core/i18n';
  * aren't skipped, and "more" is decided from the rows the database sent. Use it with `key` set to the feed's
  * identity, so a new first page starts over.
  */
-export function OlderPosts({ firstPage, spaceId, spaceSlug }: { firstPage: FeedItem[]; spaceId?: string; spaceSlug?: string }) {
+export function OlderPosts({ firstPage, spaceId, spaceSlug, canPin }: { firstPage: FeedItem[]; spaceId?: string; spaceSlug?: string; /** Passed to each PostCard (a chapter lead on their chapter's wall). */ canPin?: boolean }) {
   const { viewer } = useViewer();
   const { t } = useT('feed');
   const [pages, setPages] = useState<OlderPostsPage[]>([]);
@@ -41,7 +41,7 @@ export function OlderPosts({ firstPage, spaceId, spaceSlug }: { firstPage: FeedI
   if (!more && extra.length === 0) return null;
   return (
     <>
-      {extra.map((item) => <PostCard key={item.post.id} item={item} spaceSlug={spaceSlug ?? item.space?.slug} />)}
+      {extra.map((item) => <PostCard key={item.post.id} item={item} spaceSlug={spaceSlug ?? item.space?.slug} canPin={canPin} />)}
       {more && (
         <div className="flex flex-col items-center gap-2 py-2">
           <Button type="button" variant="secondary" onClick={() => void load()} disabled={busy}>{busy ? t('common:loading') : t('OlderPosts.show')}</Button>

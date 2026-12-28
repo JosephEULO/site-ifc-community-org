@@ -15,7 +15,7 @@ function renderAt(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] });
   return render(<QueryClientProvider client={new QueryClient()}><RouterProvider router={router} /></QueryClientProvider>);
 }
-const LABELS = ['Our purpose', 'How it works', 'Indie Film Lab', 'Events', 'A Space for Every One', 'A look inside', 'Join'];
+const LABELS = ['Our purpose', 'How it works', 'Indie Film Lab', 'Events', 'A Room for Every One', 'A look inside', 'Join'];
 
 describe('front site sections in Admin', () => {
   it('reads missing sections as on and drops unknown ones', () => {

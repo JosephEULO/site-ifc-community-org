@@ -20,14 +20,20 @@
     "light": { "label": "Claro", "hint": "Branco suave com dourado mais escuro" },
     "system": { "label": "Igual ao meu dispositivo", "hint": "Segue a configuração do seu dispositivo" }
   },
-  "Layouts": {
-    "studio": { "label": "Studio", "hint": "Carvão e dourado, cabeçalhos com foto, a nova barra superior" },
-    "calm": { "label": "Calmo", "hint": "Menu agrupado, menos linhas, uma página inicial mais leve" },
-    "classic": { "label": "Clássico", "hint": "Todos os itens do menu à mostra, cartões com moldura, o grande banner da página inicial" }
-  },
-  "LayoutPicker": {
-    "legend": "Layout",
+  "AccentPicker": {
+    "legend": "Cor de destaque",
+    "hint": "Muda botões, links e destaques só para você. O logotipo e as cores de função continuam iguais.",
     "default": "Padrão"
+  },
+  "Accents": {
+    "gold": "Dourado letreiro",
+    "amber": "Hora dourada",
+    "rose": "Rosa neon",
+    "violet": "Violeta",
+    "blue": "Hora azul",
+    "cyan": "Noite americana",
+    "emerald": "Esmeralda",
+    "silver": "Tela prateada"
   },
   "AppearanceSection": {
     "title": "Aparência",
@@ -40,14 +46,15 @@
     "description_other": "Seu @nome para menções e o endereço do seu perfil. Você pode mudá-lo uma vez a cada {{count}} dias.",
     "label": "Nome de usuário",
     "change": "Mudar nome de usuário",
+    "earlyFix": "Você ainda pode mudá-lo mais uma vez agora, para corrigir. Depois disso, poderá mudá-lo de novo 30 dias mais tarde.",
     "locked": "Você mudou seu nome de usuário recentemente. Poderá mudá-lo de novo em {{date}}.",
     "saved": "Seu nome de usuário agora é @{{handle}}."
   },
   "Audiences": {
     "everyone": "Qualquer membro",
-    "shared": "Pessoas dos meus Espaços",
+    "shared": "Pessoas das minhas Salas",
     "nobody": "Ninguém",
-    "sharedAndConnections": "Pessoas dos meus Espaços e minhas conexões"
+    "sharedAndConnections": "Pessoas das minhas Salas e minhas conexões"
   },
   "NotificationsSection": {
     "title": "Notificações",
@@ -59,16 +66,22 @@
     "commentsHint": "Nos seus posts e nas conversas de que você participa.",
     "events": "Eventos e oficinas",
     "eventsHint": "Lembretes dos eventos em que você confirmou presença.",
-    "spaceActivity": "Novos posts nos meus Espaços",
+    "spaceActivity": "Novos posts nas minhas Salas",
     "messages": "Novas mensagens",
-    "live": "Transmissões ao vivo nos meus Espaços",
-    "liveHint": "Quando alguém entra ao vivo em um Espaço de que você faz parte.",
+    "live": "Transmissões ao vivo nas minhas Salas",
+    "liveHint": "Quando alguém entra ao vivo em uma Sala de que você faz parte.",
     "lab": "Novidades da candidatura ao Lab",
     "labHint": "Sempre ativado, para você nunca perder uma decisão.",
     "digest": "Resumo por e-mail",
     "daily": "Diário",
     "weekly": "Semanal",
     "digestOff": "Desativado"
+  },
+  "ChatButtonSection": {
+    "title": "Botão de chat",
+    "description": "O botão redondo no canto que abre seus chats.",
+    "onlyInMessages": "Mostrar só em Mensagens",
+    "onlyInMessagesHint": "Desligado: ele fica em todas as páginas. Suas mensagens e notificações não mudam."
   },
   "PrivacySection": {
     "title": "Privacidade",
@@ -109,6 +122,54 @@
     "connected": "Conectado",
     "connect": "Conectar {{provider}}"
   },
+  "SignInMethodsPanel": {
+    "title": "Métodos de login",
+    "hint": "As formas de entrar nesta conta. Conecte Google, Facebook ou Apple aqui para que sempre abram esta conta, mesmo que usem outro e-mail.",
+    "email": "Código por e-mail",
+    "connected": "Conectado",
+    "notConnected": "Não conectado",
+    "connect": "Conectar {{provider}}",
+    "disconnect": "Desconectar {{provider}}",
+    "connectedNow": "{{provider}} está conectado. Agora você pode entrar com ele.",
+    "disconnected": "{{provider}} foi desconectado.",
+    "connectedOn": "Conectado em {{date}}",
+    "lastUsed": "Último uso: {{date}}",
+    "passkeys": "Chaves de acesso",
+    "passkeysHint": "Adicione ou remova abaixo.",
+    "passkeyCount_one": "{{count}} chave de acesso",
+    "passkeyCount_other": "{{count}} chaves de acesso",
+    "thatAccount": "essa conta",
+    "error": {
+      "linking_off": "Conectar métodos de login está desativado no momento.",
+      "linked_elsewhere": "Essa conta do {{provider}} já pertence a outra conta do Collective, então não pode ser conectada aqui. Se as duas contas forem suas, <a>fale com o suporte</a> e vamos ajudar.",
+      "already_connected": "Já há uma conta do {{provider}} conectada. Desconecte-a primeiro para conectar outra.",
+      "last_method": "Você não pode desconectar sua única forma de entrar. Adicione outra primeiro.",
+      "sign_in_again": "Para sua segurança, saia e entre de novo; depois tente nos próximos 15 minutos.",
+      "link_expired": "Esse link para conectar expirou. Tente de novo.",
+      "account_paused": "Esta conta está pausada. Fale com o suporte se achar que é um engano.",
+      "slow_down": "Tentativas demais. Espere um pouco e tente de novo.",
+      "not_set_up": "O login com {{provider}} não está disponível agora."
+    }
+  },
+  "Passkeys": {
+    "title": "Chaves de acesso",
+    "hint": "Entre com Face ID, digital ou o bloqueio do seu aparelho em vez de um código. O código por email também continua funcionando.",
+    "added": "Adicionada em {{date}}",
+    "lastUsed": "Último uso: {{date}}",
+    "rename": "Renomear",
+    "remove": "Remover",
+    "removed": "Chave de acesso removida.",
+    "renamed": "Chave de acesso renomeada.",
+    "newName": "Novo nome",
+    "save": "Salvar",
+    "nameLabel": "Nome para este aparelho",
+    "namePlaceholder": "Por exemplo: Meu celular",
+    "defaultName": "Chave de acesso",
+    "add": "Adicionar uma chave de acesso",
+    "addedNow": "Chave de acesso adicionada. Da próxima vez, escolha “Entrar com uma chave de acesso”.",
+    "waiting": "Aguardando seu aparelho…",
+    "notSupported": "Este navegador não consegue criar chaves de acesso. Tente um navegador mais recente ou seu celular."
+  },
   "SignInSection": {
     "title": "E-mail, senha e login",
     "description": "Como você entra no Collective. Os membros nunca veem seu e-mail.",
@@ -119,7 +180,7 @@
     "title": "Seus dados",
     "description": "Baixe tudo o que o Collective guarda sobre você ou exclua sua conta.",
     "download": "Baixar meus dados",
-    "downloadHint": "Seu perfil, configurações, Espaços, posts, comentários e candidatura ao Lab, em um único arquivo JSON.",
+    "downloadHint": "Seu perfil, configurações, Salas, posts, comentários e candidatura ao Lab, em um único arquivo JSON.",
     "preparing": "Preparando…",
     "delete": "Excluir minha conta",
     "deleteHint": "Exclui sua conta para sempre. Vamos pedir uma confirmação.",
@@ -135,7 +196,7 @@
       "profile": "Seu perfil: nome, foto, capa, bio, localização, funções e reels",
       "posts": "Seus posts, com todos os comentários e respostas",
       "comments": "Seus comentários e reações nos posts de outras pessoas",
-      "memberships": "Sua participação em Espaços, suas configurações e seu login",
+      "memberships": "Sua participação em Salas, suas configurações e seu login",
       "labAnswers": "Suas respostas na candidatura ao Indie Film Lab"
     },
     "stays": {
@@ -145,5 +206,56 @@
     },
     "typeLabel": "Digite seu nome de usuário (@{{handle}}) para confirmar",
     "deleting": "Excluindo…"
+  },
+  "ThemePicker": {
+    "legend": "Tema de cores",
+    "hint": "Cores combinadas para todo o site, incluindo a claquete do logotipo. Só você vê sua escolha.",
+    "dark": "Escuros",
+    "light": "Claros",
+    "default": "Padrão",
+    "description": "Hora dourada é o padrão. Sua escolha fica salva nesta conta.",
+    "didntSave": "Seu tema não foi salvo na sua conta. Tente de novo."
+  },
+  "ColorThemes": {
+    "golden_hour": {
+      "label": "Hora dourada",
+      "hint": "O visual de hoje: dourado sobre quase preto"
+    },
+    "noir": {
+      "label": "Cinema noir",
+      "hint": "Preto e branco com prata"
+    },
+    "technicolor": {
+      "label": "Tecnicolor",
+      "hint": "Ameixa com coral e açafrão"
+    },
+    "blue_hour": {
+      "label": "Hora azul",
+      "hint": "Azul-marinho profundo com ciano"
+    },
+    "darkroom": {
+      "label": "Câmara escura",
+      "hint": "Carvão quente com vermelho de luz de segurança"
+    },
+    "neon_night": {
+      "label": "Noite neon",
+      "hint": "Roxo tinta com rosa vivo e azul-céu"
+    },
+    "script_paper": {
+      "label": "Papel de roteiro",
+      "hint": "Papel creme com latão"
+    },
+    "daylight": {
+      "label": "Luz do dia",
+      "hint": "Branco limpo com azul-petróleo"
+    },
+    "matinee": {
+      "label": "Matinê",
+      "hint": "Rosado com vermelho de cortina de veludo"
+    },
+    "location_scout": {
+      "label": "Locação",
+      "hint": "Sálvia com terracota"
+    }
   }
 }

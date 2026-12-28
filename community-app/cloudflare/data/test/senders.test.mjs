@@ -387,6 +387,10 @@ test('daily-upkeep: the retention run, tiers whose grant or subscription ended, 
     w.db.prepare("insert into subscriptions (profile_id, stripe_subscription_id, tier, status) values (?1, 'sub_1', 'storyteller', 'active')").bind(paying.id),
     w.db.prepare("insert into subscriptions (profile_id, stripe_subscription_id, tier, status, grace_until) values (?1, 'sub_2', 'talent', 'past_due', ?2)").bind(lapsed.id, earlier),
   ]);
+  // A failed email this week means site health needs a look. (Backups are no longer in this email: backup-check
+  // sends its own alert, once per stale spell; see backup-watch.test.mjs.)
+  await w.db.prepare("insert into email_outbox (template, profile_id, data, status, created_at) values ('lab_received', ?1, '{}', 'failed', ?2)")
+    .bind(ana.id, new Date().toISOString()).run();
   const r = await post(w, admin, '/senders/daily/run');
   assert.equal(r.status, 200);
   assert.deepEqual(r.body.errors, []);
@@ -397,9 +401,10 @@ test('daily-upkeep: the retention run, tiers whose grant or subscription ended, 
   assert.deepEqual([await tier(ended), await tier(granted), await tier(paying), await tier(lapsed)], ['community', 'studio', 'storyteller', 'community']);
   const line = await w.db.prepare("select actor_id, summary, detail from audit_log where area = 'billing' and summary like 'Tier for Grant Ended%'").first();
   assert.deepEqual([line.actor_id, line.summary, JSON.parse(line.detail)], [null, 'Tier for Grant Ended is now community', 'Was filmmaker.']);
-  // No backup has ever been recorded here, so site health needs a look: one email to the Super Admin.
+  // One email to the Super Admin; no backup line in it.
   assert.equal(r.body.health.queued, true);
-  assert.ok(r.body.health.alerts.includes('No nightly backup has been recorded yet.'));
+  assert.ok(r.body.health.alerts.includes('1 emails failed to send this week.'));
+  assert.ok(!r.body.health.alerts.some((a) => /backup/i.test(a)), 'backups are left to backup-check');
   const alert = await w.db.prepare("select profile_id, data from email_outbox where template = 'health_alert'").all();
   assert.deepEqual(alert.results.map((x) => x.profile_id), [admin.id]);
   assert.deepEqual(JSON.parse(alert.results[0].data), { firstName: 'Joseph', alerts: r.body.health.alerts });
@@ -451,10 +456,115 @@ test('weekly digest: each Weekly member gets the posts and events they can see; 
   assert.match(mail.body.textContent, new RegExp(`- Big news about films ${SITE}/posts/${popular}`));
 });
 
+test('weekly digest: demo items follow the Demo Content switch; hidden, trashed and switched-off events never appear', async () => {
+  const setModule = (id, on) => w.db.prepare('insert into community_modules (id, enabled) values (?1, ?2) on conflict (id) do update set enabled = excluded.enabled').bind(id, on ? 1 : 0).run();
+  await setModule('demo_content', true);
+  await setModule('challenges', false);
+  const reader = await person(w, { name: 'Dana Digest' });
+  const realAuthor = await person(w, { name: 'Real Author' });
+  const demoAuthor = await person(w, { name: 'Demo Author' });
+  await w.db.prepare('update profiles set is_demo = 1 where id = ?1').bind(demoAuthor.id).run();
+  const [demoSpace, goneSpace, quietSpace] = [crypto.randomUUID(), crypto.randomUUID(), crypto.randomUUID()];
+  const soon = (d) => new Date(Date.now() + d * 86400e3).toISOString();
+  await w.db.batch([
+    w.db.prepare("insert into spaces (id, slug, name, visibility, kind, is_demo) values (?1, 'dg-demo', 'Demo Room', 'public', 'group', 1)").bind(demoSpace),
+    w.db.prepare("insert into spaces (id, slug, name, visibility, kind, trashed_at) values (?1, 'dg-gone', 'Gone Room', 'public', 'group', ?2)").bind(goneSpace, new Date().toISOString()),
+    w.db.prepare("insert into spaces (id, slug, name, visibility, kind) values (?1, 'dg-quiet', 'Quiet Room', 'public', 'group')").bind(quietSpace),
+    w.db.prepare("insert into space_modules (space_id, module_id, enabled) values (?1, 'events', 0)").bind(quietSpace),
+    w.db.prepare("insert into events (id, title, kind, starts_at, location, summary) values ('dg-real', 'Testville Table Read', 'screening', ?1, 'Testville', 'Real')").bind(soon(2)),
+    w.db.prepare("insert into events (id, title, kind, starts_at, location, summary, is_demo) values ('dg-demo', 'Indie Shorts Screening', 'screening', ?1, 'Brooklyn', 'Demo', 1)").bind(soon(3)),
+    w.db.prepare("insert into events (id, title, kind, starts_at, location, summary, space_id) values ('dg-in-demo-space', 'Demo Room Night', 'screening', ?1, 'Testville', 'x', ?2)").bind(soon(3), demoSpace),
+    w.db.prepare("insert into events (id, title, kind, starts_at, location, summary, space_id) values ('dg-in-gone-space', 'Gone Room Night', 'screening', ?1, 'Testville', 'x', ?2)").bind(soon(3), goneSpace),
+    w.db.prepare("insert into events (id, title, kind, starts_at, location, summary, space_id) values ('dg-events-off', 'Quiet Room Night', 'screening', ?1, 'Testville', 'x', ?2)").bind(soon(3), quietSpace),
+    w.db.prepare("insert into events (id, title, kind, starts_at, location, summary, status) values ('dg-cancelled', 'Called Off', 'screening', ?1, 'Testville', 'x', 'cancelled')").bind(soon(3)),
+    w.db.prepare("insert into events (id, title, kind, starts_at, location, summary, trashed_at) values ('dg-trashed', 'Trashed Night', 'screening', ?1, 'Testville', 'x', ?2)").bind(soon(3), new Date().toISOString()),
+    w.db.prepare("insert into events (id, title, kind, starts_at, location, summary) values ('dg-challenge', 'Test Shorts: Screening', 'challenge', ?1, 'Online', 'x')").bind(soon(4)),
+    w.db.prepare(`insert into challenges (id, slug, title, kind, summary, kickoff_at, production_starts_at, production_ends_at, deadline_at, screening_event_id)
+      values (?1, 'dg-test-shorts', 'Test Shorts', 'film', 'x', ?2, ?2, ?2, ?2, 'dg-challenge')`).bind(crypto.randomUUID(), soon(1)),
+    w.db.prepare("insert into posts (id, author_id, visibility, body) values ('dg-post-real', ?1, 'public', 'A real post')").bind(realAuthor.id),
+    w.db.prepare("insert into posts (id, author_id, visibility, body) values ('dg-post-demo-author', ?1, 'public', 'A demo person’s post')").bind(demoAuthor.id),
+    w.db.prepare("insert into posts (id, author_id, space_id, visibility, body) values ('dg-post-demo-space', ?1, ?2, 'public', 'In the demo room')").bind(realAuthor.id, demoSpace),
+  ]);
+  const digestFor = async () => {
+    await w.db.prepare("delete from email_outbox where template = 'weekly_digest'").run();
+    await w.db.prepare('delete from digest_runs').run();
+    await queueWeeklyDigest(directEnv());
+    const d = JSON.parse((await w.db.prepare("select data from email_outbox where template = 'weekly_digest' and profile_id = ?1").bind(reader.id).first()).data);
+    const ours = (xs) => xs.map((x) => x.id).filter((id) => id.startsWith('dg-')).sort();
+    return { d, events: ours(d.events), posts: ours(d.posts) };
+  };
+  // Demo Content on (as in prod while founding members test the site): demo items show, as they do on the site.
+  let got = await digestFor();
+  assert.deepEqual(got.events, ['dg-demo', 'dg-in-demo-space', 'dg-real'], 'trashed-Space, Events-off Space, cancelled, trashed and (Challenges off) challenge events are left out');
+  assert.deepEqual(got.posts, ['dg-post-demo-author', 'dg-post-demo-space', 'dg-post-real']);
+  // Demo Content off: every demo item drops out.
+  await setModule('demo_content', false);
+  got = await digestFor();
+  assert.deepEqual(got.events, ['dg-real'], 'no demo events or events in demo Spaces');
+  assert.deepEqual(got.posts, ['dg-post-real'], 'no posts by demo people or in demo Spaces');
+  // Challenges on: its screening comes back, titled properly.
+  await setModule('challenges', true);
+  got = await digestFor();
+  assert.deepEqual(got.events, ['dg-challenge', 'dg-real']);
+  assert.equal(got.d.events.find((e) => e.id === 'dg-challenge').title, 'Test Shorts: Screening');
+  await setModule('demo_content', false);
+  await setModule('challenges', false);
+});
+
+test('two senders: member updates (weekly summary, newsletter) from UPDATES_SENDER_EMAIL with Reply-To; account email from BREVO_SENDER_EMAIL; a refused updates sender falls back, the email isn’t dropped', async () => {
+  const u = await startWorker({ bindings: { ...KEYS, UPDATES_SENDER_EMAIL: 'hello@example.test', UPDATES_SENDER_NAME: 'Indie Film Collective' }, outbound });
+  try {
+    const boss = await person(u, { name: 'Two Senders Admin', role: 'super_admin' });
+    const reader = await person(u, { name: 'Rae Reader' });
+    await setModule(u, 'newsletter', true);
+    const digest = { firstName: 'Rae', posts: [], events: [{ id: 'e1', title: 'Test Shorts: Screening', startsAt: new Date(Date.now() + 86400e3).toISOString(), location: 'Online' }], weekOf: '2026-12-14' };
+    const issue = async () => {
+      const id = crypto.randomUUID();
+      await u.db.prepare("insert into newsletter_issues (id, subject, body, status, cards, created_by) values (?1, 'December news', 'Hello.', 'sending', '[]', ?2)").bind(id, boss.id).run();
+      return (await u.db.prepare('insert into newsletter_deliveries (issue_id, profile_id, is_test) values (?1, ?2, 0) returning id').bind(id, reader.id).first()).id;
+    };
+    const mailTo = (template) => brevoCalls().filter((c) => c.body.tags?.[0] === template);
+
+    // hello@ is a verified sender: updates come from it, account email from support.
+    replies['api.brevo.com'] = BREVO_OK;
+    const d1 = await queue(u, 'weekly_digest', reader.id, digest);
+    const l1 = await queue(u, 'lab_received', reader.id, { firstName: 'Rae' });
+    await post(u, boss, '/senders/emails/run');
+    const [dig] = mailTo('weekly_digest');
+    assert.deepEqual(dig.body.sender, { email: 'hello@example.test', name: 'Indie Film Collective' });
+    assert.deepEqual(dig.body.replyTo, { email: 'hello@example.test' });
+    const [lab] = mailTo('lab_received');
+    assert.equal(lab.body.sender.email, 'news@example.test', 'account email stays on BREVO_SENDER_EMAIL');
+    assert.equal(lab.body.replyTo, undefined);
+    assert.equal((await outboxRow(u, d1)).status, 'sent');
+    assert.equal((await outboxRow(u, l1)).status, 'sent');
+    await issue();
+    await post(u, boss, '/senders/newsletter/run');
+    const [news] = mailTo('newsletter');
+    assert.equal(news.body.sender.email, 'hello@example.test');
+    assert.deepEqual(news.body.replyTo, { email: 'hello@example.test' });
+
+    // Brevo refuses hello@ (not a verified sender yet): sent again from support, Reply-To kept; nothing dropped.
+    calls.length = 0;
+    replies['api.brevo.com'] = (b, i) => (b.sender.email === 'hello@example.test'
+      ? [400, { code: 'invalid_parameter', message: 'Sender hello@example.test is not valid. Validate your sender.' }] : BREVO_OK(b, i));
+    const d2 = await queue(u, 'weekly_digest', reader.id, digest);
+    await post(u, boss, '/senders/emails/run');
+    assert.deepEqual(mailTo('weekly_digest').map((c) => c.body.sender.email), ['hello@example.test', 'news@example.test']);
+    assert.deepEqual(mailTo('weekly_digest')[1].body.replyTo, { email: 'hello@example.test' });
+    assert.equal((await outboxRow(u, d2)).status, 'sent', 'the summary still went out');
+    const nl = await issue();
+    const run = await post(u, boss, '/senders/newsletter/run');
+    assert.equal(run.body.sent, 1);
+    assert.deepEqual(mailTo('newsletter').map((c) => c.body.sender.email), ['hello@example.test', 'news@example.test']);
+    assert.equal((await u.db.prepare('select status from newsletter_deliveries where id = ?1').bind(nl).first()).status, 'sent');
+  } finally { await u.mf.dispose(); }
+});
+
 // The scheduled entry point ---------------------------------------------------------------------------------------------
 
 test('the Cron Triggers: every minute sends emails and pushes; the daily job runs only while DAILY_UPKEEP is on (scheduler JOBS, DAILY_UPKEEP)', async () => {
-  assert.deepEqual(Object.keys(JOBS), ['* * * * *', '*/10 * * * *', '0 9 * * *']);
+  assert.deepEqual(Object.keys(JOBS), ['* * * * *', '*/10 * * * *', '0 9 * * *', '37 7 * * *']);
   replies['api.brevo.com'] = BREVO_OK;
   const id = await queue(w, 'lab_received', ana.id, { firstName: 'Ana' });
   const worker = await w.mf.getWorker();
@@ -464,11 +574,18 @@ test('the Cron Triggers: every minute sends emails and pushes; the daily job run
   await worker.scheduled({ cron: '0 9 * * *' });
   assert.equal(await w.db.prepare('select 1 from retention_runs').first(), null, 'DAILY_UPKEEP is off: nothing removed');
   const r = await post(w, admin, '/senders/run', { cron: '0 9 * * *' });
-  assert.deepEqual(r.body, { cron: '0 9 * * *', jobs: [] });
-  assert.deepEqual((await post(w, admin, '/senders/run', { cron: 'nope' })).body.errors, ['Pick one of: * * * * *, */10 * * * *, 0 9 * * *.']);
+  assert.deepEqual(r.body, { cron: '0 9 * * *', jobs: [{ job: 'listing-archive', status: 200 }, { job: 'chapter-roles', status: 200 }, { job: 'chapter-meetups', status: 200 }, { job: 'builder-participation', status: 200 }, { job: 'account-hibernation', status: 200 }, { job: 'email-retention', status: 200 }, { job: 'signup-photos', status: 200 }, { job: 'email-digest', status: 200 }] },
+    'the listing archive, the chapter leadership job, the chapter meetups, Pilot Builder participation, email retention and the sign-up photo clean-up run daily on their own switches (off here)');
+  assert.deepEqual((await post(w, admin, '/senders/run', { cron: 'nope' })).body.errors, ['Pick one of: * * * * *, */10 * * * *, 0 9 * * *, 37 7 * * *.']);
   const r2 = await post(w, admin, '/senders/run', { cron: '*/10 * * * *' });
-  assert.deepEqual(r2.body.jobs.map((j) => j.job), ['send-newsletter', 'community-guide']);
+  assert.deepEqual(r2.body.jobs.map((j) => j.job), ['send-newsletter', 'community-guide', 'front-site-signups', 'backup-check', 'media-backup', 'media-backup-check', 'green-rooms', 'member-actions']);
+  assert.equal(r2.body.jobs[7].status, 200, 'the member actions job answers (and does nothing while its switch is off)');
+  assert.equal(r2.body.jobs[6].status, 200, 'the Green Rooms job answers (and does nothing while its switch is off)');
+  assert.equal(r2.body.jobs[3].status, 503, 'no GitHub token here: the backup check does nothing');
+  assert.equal(r2.body.jobs[4].status, 503, 'no backup bucket here: the media backup does nothing');
+  assert.equal(r2.body.jobs[5].status, 503, 'no backup bucket here: the media backup check does nothing');
   assert.equal(r2.body.jobs[1].status, 503, 'no AI key here: the guide does nothing');
+  assert.equal(r2.body.jobs[2].status, 503, 'no front-site database bound here: nothing copied');
   const on = await startWorker({ bindings: { ...KEYS, DAILY_UPKEEP: 'on' }, outbound });
   try {
     const onWorker = await on.mf.getWorker();
@@ -518,29 +635,36 @@ test('onboarding-invite: the join link goes out through Brevo, then the card is 
   assert.equal(r.body.ok, true);
   assert.equal(r.body.signup.status, 'invited');
   assert.equal(r.body.signup.invite_count, 1);
-  assert.equal(r.body.signup.invited_by, admin.id);
+  // B1 (FRONT-DOOR-003): the card the screens get carries no token, expiry, inviter, referral code or profile id.
+  for (const k of ['invite_token', 'invite_expires_at', 'invited_by', 'referral_code', 'profile_id', 'updated_at']) assert.equal(k in r.body.signup, false, k);
+  const tokenOf = async () => (await w.db.prepare('select invite_token from onboarding_signups where id = ?1').bind(id).first()).invite_token;
+  assert.equal((await w.db.prepare('select invited_by from onboarding_signups where id = ?1').bind(id).first()).invited_by, admin.id);
   assert.deepEqual(r.body.signup.why_joining, ['cast_or_crew']);
   const [mail] = brevoCalls();
   assert.deepEqual(mail.body.to, [{ email: 'gia@example.test', name: 'Gia' }]);
   assert.equal(mail.body.subject, 'You’re invited to the Indie Film Collective');
   assert.equal(mail.body.headers, undefined, 'no unsubscribe headers on an invite');
-  const token = r.body.signup.invite_token;
+  const token = await tokenOf();
   assert.match(token, /^[0-9a-f]{64}$/);
   assert.match(mail.body.textContent, new RegExp(`^Hi Gia,\n\n[\\s\\S]*Join here: ${SITE}/join\\?invite=${token}\n`));
   assert.match(mail.body.textContent, /you sign in with a code we email you, or with Google/);
   assert.doesNotMatch(mail.body.textContent, /password/);
   assert.equal((await w.db.prepare('select invites from newsletter_daily').first()).invites, 1);
   // Again: the same link while it's good, a new one when asked.
+  // Ten minutes later (the card's send slot, review M2).
+  await w.db.prepare('update onboarding_signups set send_claimed_at = null where id = ?1').bind(id).run();
   const same = await post(w, admin, '/admin/onboarding/invite', { signupId: id });
-  assert.equal(same.body.signup.invite_token, token);
+  assert.equal(await tokenOf(), token);
   assert.equal(same.body.signup.invite_count, 2);
+  await w.db.prepare('update onboarding_signups set send_claimed_at = null where id = ?1').bind(id).run();
   const fresh = await post(w, admin, '/admin/onboarding/invite', { signupId: id, fresh: true });
-  assert.notEqual(fresh.body.signup.invite_token, token);
+  const freshToken = await tokenOf();
+  assert.notEqual(freshToken, token);
   // The copy-link read (onboarding_invite_link) for the Super Admin only.
   assert.deepEqual((await post(w, ana, '/admin/onboarding/link', { signup: id })).body.errors, ['permission denied for function onboarding_invite_link']);
   const link = await post(w, admin, '/admin/onboarding/link', { signup: id });
   assert.deepEqual(Object.keys(link.body).sort(), ['email', 'expiresAt', 'firstName', 'lastName', 'token']);
-  assert.equal(link.body.token, fresh.body.signup.invite_token);
+  assert.equal(link.body.token, freshToken);
   await w.db.prepare("update onboarding_signups set status = 'joined' where id = ?1").bind(id).run();
   assert.deepEqual((await post(w, admin, '/admin/onboarding/link', { signup: id })).body.errors, ['They have already joined.']);
   const boss = await person(bare, { role: 'super_admin' });

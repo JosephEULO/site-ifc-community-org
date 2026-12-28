@@ -4,7 +4,8 @@
  * Edge Functions answer instead.
  */
 import { BACKEND } from '../api/backend';
-import * as mock from './mockBilling';
+import * as mockBilling from './mockBilling';
+import { referralClick as mockReferralClick } from './mockInvitePhoto';
 import * as live from './supabaseBilling';
 import * as cf from './cloudflareBilling';
 import { chooseBackend } from '../api/chooseBackend';
@@ -14,6 +15,8 @@ export * from './format';
 export { PREVIEW_STRIPE_LABEL, previewStripeLabel, ADMIN_ONLY, type DemoPortalAction } from './mockBilling';
 export { meetsSpaceTier } from './spaceTiers';
 
+// The preview's referral click adds the invite page photo (mockInvitePhoto.ts) without touching the mock billing store.
+const mock = { ...mockBilling, referralClick: mockReferralClick };
 const api = chooseBackend(mock as unknown as typeof mock, live as unknown as typeof mock, cf as unknown as Partial<typeof mock>);
 
 /** True in the claude.ai preview, where checkout and the portal are demos and nothing is charged. */
@@ -46,8 +49,10 @@ export const getMyReferralLink = api.getMyReferralLink;
 export const createReferralLink = api.createReferralLink;
 export const revokeReferralLink = api.revokeReferralLink;
 export const referralClick = api.referralClick;
+export const checkInviteLink = api.checkInviteLink;
 export const claimReferral = api.claimReferral;
 export const getAmbassadorDashboard = api.getAmbassadorDashboard;
+export const getInviteCounts = api.getInviteCounts;
 export const getSpaceMinTier = api.getSpaceMinTier;
 export const setSpaceMinTier = api.setSpaceMinTier;
 export const refreshDemoTiers = api.refreshDemoTiers;
@@ -81,6 +86,24 @@ export function stripeWebhookUrl(): string {
 export function referralUrl(token: string): string {
   const origin = typeof window !== 'undefined' && window.location?.origin && window.location.origin !== 'null' ? window.location.origin : 'https://community.theindiefilmcollective.org';
   return `${origin}/r/${token}`;
+}
+
+/** The main domain. The front site forwards /r/<code> there to this site's /r/<code> (Joey, Nov 29: "Any way we could
+ * just use the main domain"). */
+export const MAIN_SITE_ORIGIN = 'https://theindiefilmcollective.org';
+const COMMUNITY_SITE_ORIGIN = 'https://community.theindiefilmcollective.org';
+
+/** Where a short referral link points: the main domain on the community's own address, this site anywhere else (a dev or
+ * preview address, where the front site doesn't forward). */
+export function shortReferralUrl(code: string): string {
+  const origin = typeof window !== 'undefined' && window.location?.origin && window.location.origin !== 'null' ? window.location.origin : COMMUNITY_SITE_ORIGIN;
+  return `${origin === COMMUNITY_SITE_ORIGIN ? MAIN_SITE_ORIGIN : origin}/r/${encodeURIComponent(code)}`;
+}
+
+/** The invite link the "Copy my invite link" page shows and copies (copy_invite_link): always the main domain, the address the
+ *  welcome email promises, whatever site the page is opened on. Only for a code that passed isInviteCodeShape. */
+export function inviteLinkFor(code: string): string {
+  return `${MAIN_SITE_ORIGIN}/r/${encodeURIComponent(code)}`;
 }
 
 /** Remembers a referral link someone opened, so Join can claim it after sign-up. */

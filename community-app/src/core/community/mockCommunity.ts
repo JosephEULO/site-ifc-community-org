@@ -3,12 +3,14 @@
  * (supabase/migrations/20261113120000_community_features.sql and supabase/tests/community.test.ts):
  *   - search, saved posts and tags show only what the person may see;
  *   - RSVPs respect capacity and registration, and a freed place moves the first person on the waitlist up;
- *   - Actors & Crew: Talent tier and up can be listed, Filmmaker and up search and contact, AI accounts never listed;
+ *   - Actors & Crew: Collective+ Talent and up can be listed, Collective+ Creator and up search and contact, AI accounts never listed;
  *   - one poll vote each, results after voting; the asker picks the best answer;
  *   - the resource library opens from Storyteller up; the Discovery sections are the Super Admin's.
  * The few listings, resources and RSVPs already here are sample data. Saved to this browser only; no email is sent.
  */
+import { withDirectory } from '../directory/mockDirectoryStore';
 import { t } from '@/core/i18n';
+import { builderParticipated } from '../builder/mockBuilder';
 import { store } from '../api/store';
 import { postStore } from '../api/postStore';
 import { eventStore } from '../api/eventStore';
@@ -18,7 +20,8 @@ import { adminStore, spaceStore } from '../api/adminStore';
 import { buildViewer } from '../api/mockApi';
 import { canDiscoverSpace, canModerate, canModerateInSpace, canParticipateInSpace, canReadPost, isSignedIn, isSuperAdmin } from '../permissions';
 import { tierFor, tierRank } from '../membership/tiers';
-import { accessFor } from '../membership/moduleAccess';
+import { memberAccess } from '../membership/memberAccess';
+import { withLevelNames } from '../membership/levelWords';
 import { getRole } from '../taxonomy';
 import { settingsFor, useSettingsStore } from '../settings/settingsStore';
 import type { WriteResult } from '../profile/schema';
@@ -46,7 +49,7 @@ const card = (m: Member) => ({ id: m.id, handle: m.handle, displayName: m.displa
 interface StoredRsvp { memberId: string; status: RsvpStatus; at: string }
 interface StoredPoll { options: string[]; closesAt: string | null; votes: Record<string, number> }
 interface StoredContact { id: string; fromId: string; toId: string; project: string; message: string; createdAt: string; readAt: string | null }
-interface StoredResource extends Omit<Resource, 'versions' | 'canOpen'> { versions: Resource['versions']; trashed?: boolean; spaceId?: string }
+interface StoredResource extends Omit<Resource, 'versions' | 'canOpen'> { versions: Resource['versions']; trashed?: boolean }
 interface StoredExtra { kind: PostKind; title?: string; categoryId?: string | null }
 
 interface State {
@@ -242,6 +245,7 @@ export function setRsvp(claimed: Viewer, eventId: string, wanted: 'going' | 'int
   if (wanted === null) {
     set({ rsvps: { ...state.rsvps, [eventId]: list } });
     if (before?.status === 'going') promoteWaitlist(eventId);
+    builderParticipated(me, 'event_going', eventId, false);
     return ok(null);
   }
   if (reg.registrationRequired && wanted === 'interested') return fail('This workshop needs a sign-up, not an “interested”.');
@@ -252,6 +256,7 @@ export function setRsvp(claimed: Viewer, eventId: string, wanted: 'going' | 'int
   const at = before && before.status === status ? before.at : now();
   set({ rsvps: { ...state.rsvps, [eventId]: [...list, { memberId: me, status, at }] } });
   if (before?.status === 'going' && status !== 'going') promoteWaitlist(eventId);
+  builderParticipated(me, 'event_going', eventId, status === 'going');
   return ok(status);
 }
 
@@ -278,11 +283,11 @@ const sideOf = (m: Member): TalentSide[] => {
 export function talentAccess(claimed: Viewer): TalentAccess {
   const viewer = trusted(claimed);
   const id = viewer.member?.id ?? null;
-  const full = accessFor(adminStore.moduleAccess('talent'), id, isSuperAdmin(viewer)) === 'full';
+  const full = memberAccess(adminStore.moduleAccess('talent'), id, isSuperAdmin(viewer)) === 'full';
   const tier = id ? tierFor(id).id : 'community';
   return {
     canList: Boolean(id) && full,
-    canSearch: Boolean(id) && (isSuperAdmin(viewer) || canModerate(viewer) || (accessFor(adminStore.moduleAccess('talent'), id, false) !== 'locked' && tierRank(tier) >= tierRank('filmmaker'))),
+    canSearch: Boolean(id) && (isSuperAdmin(viewer) || canModerate(viewer) || (memberAccess(adminStore.moduleAccess('talent'), id, false) !== 'locked' && tierRank(tier) >= tierRank('filmmaker'))),
     listTier: 'talent', searchTier: 'filmmaker',
   };
 }
@@ -309,7 +314,7 @@ const tidy = (items: string[], max: number) => [...new Set(items.map((s) => s.tr
 export function saveMyListing(claimed: Viewer, listing: TalentListing): Promise<WriteResult<TalentListing>> {
   const viewer = trusted(claimed);
   if (!viewer.member) return fail('Sign in first.');
-  if (!talentAccess(viewer).canList && !state.listings[viewer.member.id]) return fail('An Actors & Crew listing needs the Talent tier or above.');
+  if (!talentAccess(viewer).canList && !state.listings[viewer.member.id]) return fail(withLevelNames('An Actors & Crew listing needs Collective+ Talent or above.'));
   const errors = listingProblems(listing);
   if (errors.length) return fail(...errors);
   const clean: TalentListing = { ...listing, skills: tidy(listing.skills, 40), gear: tidy(listing.gear, 60), updatedAt: now() };
@@ -329,7 +334,7 @@ function shownListing(side: TalentSide, l: TalentListing): TalentListing {
   return side === 'actors' ? { ...l, experience: null, gear: [], dayRate: '' } : { ...l, playingAgeMin: null, playingAgeMax: null, unionStatus: null };
 }
 
-/** The Actors and Crew tabs. Filmmaker tier and up; others get null. */
+/** The Actors and Crew tabs. Collective+ Creator and up; others get null. */
 export function findTalent(claimed: Viewer, side: TalentSide, filters: TalentFilters = {}): Promise<TalentResult[] | null> {
   const viewer = trusted(claimed);
   if (!talentAccess(viewer).canSearch) return delay(null);
@@ -355,7 +360,7 @@ export function findTalent(claimed: Viewer, side: TalentSide, filters: TalentFil
 
 export function contactListing(claimed: Viewer, memberId: string, input: ContactInput): Promise<WriteResult<true>> {
   const viewer = trusted(claimed);
-  if (!talentAccess(viewer).canSearch) return fail('Contacting Actors & Crew needs the Filmmaker tier or above.');
+  if (!talentAccess(viewer).canSearch) return fail(withLevelNames('Contacting Actors & Crew needs Collective+ Creator or above.'));
   const me = viewer.member!.id;
   if (memberId === me) return fail('That’s your own listing.');
   if (!state.listings[memberId]?.listed) return fail('This listing isn’t available.');
@@ -430,7 +435,7 @@ export function voteInPoll(claimed: Viewer, postId: string, choice: number): Pro
   if (!poll || !p || !visiblePost(viewer, p)) return fail('This poll isn’t available.');
   if (p.spaceId) {
     const space = spaceStore.byId(p.spaceId);
-    if (space && !canParticipateInSpace(viewer, space)) return fail('Join the Space to vote.');
+    if (space && !canParticipateInSpace(viewer, space)) return fail('Join the Room to vote.');
   }
   if (poll.closesAt && Date.parse(poll.closesAt) < Date.now()) return fail('This poll has closed.');
   if (!Number.isInteger(choice) || choice < 0 || choice >= poll.options.length) return fail('That isn’t one of the choices.');
@@ -500,7 +505,7 @@ export function saveLiveReplay(input: { sessionId: string; title: string; descri
   if (!state.resources.some((r) => r.id === id)) set({ resources: [...state.resources, liveReplayResource(id, `Replay: ${input.title}`, input.description, input.sessionId, input.spaceId)] });
   return id;
 }
-const canSeeResourceSpace = (viewer: Viewer, spaceId?: string) => {
+const canSeeResourceSpace = (viewer: Viewer, spaceId?: string | null) => {
   if (!spaceId) return true;
   const space = spaceStore.byId(spaceId);
   return Boolean(space) && (space!.visibility === 'public' || space!.visibility === 'members' || isSuperAdmin(viewer) || viewer.spaceIds.includes(spaceId));
@@ -522,9 +527,11 @@ export function addResource(claimed: Viewer, input: NewResource): Promise<WriteR
   if (title.length < 3 || title.length > 120) return fail(t('core:Community.resourceTitle'));
   if (!RESOURCE_CATEGORIES.some((c) => c.id === input.categoryId)) return fail(t('core:Community.resourceCategory'));
   if (!/^https:\/\/\S+$/.test(input.linkUrl.trim())) return fail('Add a link that starts with https://. (File uploads arrive with the live library.)');
+  if (input.spaceId && !spaceStore.byId(input.spaceId)) return fail(t('core:Community.resourceRoom'));
   const r: StoredResource = {
     id: newId('res'), title, description: input.description.trim().slice(0, 1000), categoryId: input.categoryId, minTier: input.minTier,
     currentVersion: 1, updatedAt: now(), versions: [{ version: 1, fileName: input.fileName.trim() || title, linkUrl: input.linkUrl.trim(), filePath: null, sizeBytes: null, note: input.note.trim().slice(0, 300), createdAt: now() }],
+    spaceId: input.spaceId || null,
   };
   set({ resources: [...state.resources, r] });
   return ok({ ...r, canOpen: true });
@@ -563,7 +570,9 @@ export function updateResource(claimed: Viewer, resourceId: string, input: Resou
   if (!r) return fail('This resource isn’t available.');
   const problems = resourceEditProblems(input);
   if (problems.length) return delay({ ok: false, errors: problems });
-  set({ resources: state.resources.map((x) => (x.id === resourceId ? { ...x, title: input.title.trim(), description: input.description.trim(), categoryId: input.categoryId, minTier: input.minTier, updatedAt: now() } : x)) });
+  if (input.spaceId && !spaceStore.byId(input.spaceId)) return fail(t('core:Community.resourceRoom'));
+  const spaceId = input.spaceId === undefined ? r.spaceId ?? null : input.spaceId || null;
+  set({ resources: state.resources.map((x) => (x.id === resourceId ? { ...x, title: input.title.trim(), description: input.description.trim(), categoryId: input.categoryId, minTier: input.minTier, spaceId, updatedAt: now() } : x)) });
   adminStore.log({ actorId: viewer.member!.id, area: 'content', summary: `Edited the resource ${input.title.trim()}` });
   return ok(true);
 }
@@ -605,7 +614,7 @@ export function listDiscussionCategories(spaceId: string): Promise<DiscussionCat
 
 export function addDiscussionCategory(claimed: Viewer, spaceId: string, name: string, description = ''): Promise<WriteResult<DiscussionCategory>> {
   const viewer = trusted(claimed);
-  if (!canModerateInSpace(viewer, spaceStore.byId(spaceId))) return fail('Only this Space’s moderators can add categories.');
+  if (!canModerateInSpace(viewer, spaceStore.byId(spaceId))) return fail('Only this Room’s moderators can add categories.');
   const clean = name.trim();
   if (clean.length < 2 || clean.length > 40) return fail('Category names need 2 to 40 characters.');
   if (state.categories.some((c) => c.spaceId === spaceId && c.name.toLowerCase() === clean.toLowerCase())) return fail('There’s already a category with that name.');
@@ -633,10 +642,10 @@ export function markDiscussion(claimed: Viewer, postId: string, input: NewDiscus
   const viewer = trusted(claimed);
   const p = postStore.byId(postId);
   if (!p || p.authorId !== viewer.member?.id) return fail('Only the author can do that.');
-  if (!p.spaceId) return fail('Discussions live inside a Space.');
+  if (!p.spaceId) return fail('Discussions live inside a Room.');
   const title = input.title.trim();
   if (title.length < 3 || title.length > 140) return fail('A discussion needs a title (3 to 140 characters).');
-  if (input.categoryId && !state.categories.some((c) => c.id === input.categoryId && c.spaceId === p.spaceId)) return fail('That category belongs to another Space.');
+  if (input.categoryId && !state.categories.some((c) => c.id === input.categoryId && c.spaceId === p.spaceId)) return fail('That category belongs to another Room.');
   markPost(postId, { kind: 'discussion', title, categoryId: input.categoryId });
   return ok(true);
 }
@@ -665,17 +674,21 @@ export function saveDiscoverySettings(claimed: Viewer, sections: DiscoverySectio
   return ok(clean);
 }
 
-/** Members in the same city you chose to show (never device location). */
-export function membersNear(claimed: Viewer, roleId?: string): Promise<NearbyMember[]> {
+/** Members in the same city you chose to show (never device location); `wide` adds the rest of your state after them. */
+export function membersNear(claimed: Viewer, roleId?: string, wide = false): Promise<NearbyMember[]> {
   const viewer = trusted(claimed);
   const me = viewer.member;
   const city = me?.location.split(',')[0]?.trim().toLowerCase();
   if (!me || !city || city.length < 2) return delay([]);
   const byMember = useSettingsStore.getState().byMember;
+  const inCity = (m: { location: string }) => m.location.split(',')[0]?.trim().toLowerCase() === city;
+  const stateOf = (m: { location: string }) => (wide ? m.location.split(',')[1]?.trim().toLowerCase() ?? '' : '');
+  const state = stateOf(me);
   return delay(store.all().filter((m) => m.id !== me.id && !m.deletedAt && settingsFor(byMember, m.id).privacy.showLocation
-    && m.location.split(',')[0]?.trim().toLowerCase() === city && (!roleId || m.roles.some((r) => r.roleId === roleId)))
-    .sort((a, b) => a.displayName.localeCompare(b.displayName)).slice(0, 12)
-    .map((m) => ({ id: m.id, handle: m.handle, displayName: m.displayName, avatar: m.avatar, location: m.location, roles: m.roles })));
+    && (inCity(m) || (state !== '' && stateOf(m) === state)) && (!roleId || m.roles.some((r) => r.roleId === roleId)))
+    .sort((a, b) => Number(inCity(b)) - Number(inCity(a)) || a.displayName.localeCompare(b.displayName)).slice(0, wide ? 48 : 12)
+    .map((m) => ({ id: m.id, handle: m.handle, displayName: m.displayName, avatar: m.avatar, location: m.location, roles: m.roles,
+      ...(wide ? { availability: withDirectory(m).availability, isNew: m.joinedYear >= new Date().getFullYear() } : {}) })));
 }
 
 // Who's online (preview: a fixed sample) ----------------------------------------------------------------------

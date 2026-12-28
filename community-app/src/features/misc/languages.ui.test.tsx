@@ -15,7 +15,7 @@ describe('the site shell in Spanish (Languages module)', () => {
     const router = createMemoryRouter(routes, { initialEntries: ['/no-such-page'] });
     render(<QueryClientProvider client={new QueryClient()}><RouterProvider router={router} /></QueryClientProvider>);
     expect(await screen.findByRole('heading', { name: 'Esa escena quedó fuera del corte final' })).toBeInTheDocument();
-    expect(screen.getAllByRole('link', { name: /Espacios/ }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole('link', { name: /Salas/ }).length).toBeGreaterThan(0);
     expect(screen.getByRole('link', { name: 'Volver al inicio' })).toHaveAttribute('href', '/');
     await act(() => showLanguage('en'));
     expect(await screen.findByRole('heading', { name: 'That scene was cut' })).toBeInTheDocument();

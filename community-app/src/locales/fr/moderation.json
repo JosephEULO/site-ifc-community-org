@@ -35,11 +35,11 @@
   },
   "ModerationPage": {
     "modsOnly": "Réservé à la modération",
-    "modsOnlyHelp": "La file de modération est réservée aux modérateurs de la communauté, aux modérateurs d’Espace et aux Super Admins.",
+    "modsOnlyHelp": "La file de modération est réservée aux modérateurs de la communauté, aux modérateurs de Salon et aux Super Admins.",
     "eyebrow": "Soin de la communauté",
     "title": "File de modération",
     "intro": "Publications et commentaires signalés, les plus anciens d’abord. Les auteurs des signalements ne sont pas nommés. Chaque décision est inscrite au journal d’audit.",
-    "introSpaces": "Publications et commentaires signalés dans les Espaces que vous modérez, les plus anciens d’abord. Les auteurs des signalements ne sont pas nommés. Chaque décision est inscrite au journal d’audit.",
+    "introSpaces": "Publications et commentaires signalés dans les Salons que vous modérez, les plus anciens d’abord. Les auteurs des signalements ne sont pas nommés. Chaque décision est inscrite au journal d’audit.",
     "open": "Signalements ouverts",
     "nothing": "Rien à examiner",
     "nothingHelp": "Aucun signalement ouvert pour le moment."

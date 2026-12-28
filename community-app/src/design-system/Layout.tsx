@@ -1,6 +1,11 @@
 import clsx from 'clsx';
 import { m } from 'motion/react';
 
+/**
+ * The shared page header: small label, title, one intro line and actions. With the consistent phone and tablet layout
+ * on (mobile_layout_v2) the title is 32px on a phone, 40px on an iPad and 48px on a computer (styles.css,
+ * .ifc-page-title); every other page title uses the same class.
+ */
 export function PageHeader({ eyebrow, title, children, actions }: { eyebrow?: string; title: string; children?: React.ReactNode; actions?: React.ReactNode }) {
   return (
     <header className="ifc-page-header mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -36,10 +41,12 @@ export function Skeleton({ className }: { className?: string }) {
   return <div aria-hidden className={clsx('animate-pulse bg-surface-2', className)} />;
 }
 
-export function EmptyState({ title, children, action, page = false, level = 'h3' }: { title: string; children?: React.ReactNode; action?: React.ReactNode; page?: boolean; level?: 'h2' | 'h3' }) {
+/** art: an optional picture above the title (the invite page's inviter photo). */
+export function EmptyState({ title, children, action, art, page = false, level = 'h3' }: { title: string; children?: React.ReactNode; action?: React.ReactNode; art?: React.ReactNode; page?: boolean; level?: 'h2' | 'h3' }) {
   const Heading = page ? 'h1' : level;
   return (
     <div className="rounded-[var(--radius-card)] border border-dashed border-line px-6 py-12 text-center">
+      {art && <div className="mb-4 flex justify-center">{art}</div>}
       <Heading className="font-display text-2xl">{title}</Heading>
       {children && <div className="mx-auto mt-2 max-w-md text-sm text-muted">{children}</div>}
       {action && <div className="mt-5">{action}</div>}

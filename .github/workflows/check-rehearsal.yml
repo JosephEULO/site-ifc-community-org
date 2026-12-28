@@ -1,0 +1,75 @@
+# Check rehearsal (DEV-PROD-001 Phase 2): functional checks of the deployed rehearsal, run by hand.
+#
+# What a run does (community-app/scripts/rehearsal/check-rehearsal.mjs):
+#   - signs in admin@rehearsal.test and member@rehearsal.test by email code, reading each code from
+#     `wrangler tail ifc-data-rehearsal` (the rehearsal logs codes for @rehearsal.test only);
+#   - as admin: /auth/options (method names), /upkeep/preview (counts per rule), /admin/audit (status, row count),
+#     /admin/email-usage (status); as member: /me (status) and /admin/audit (must be refused);
+#   - an address outside @rehearsal.test gets email_not_set_up and no code in the log; /me without a token is 401;
+#   - the site (/ and /sign-in) is the app, and its JS names the rehearsal data host, not api./media. or Supabase;
+#   - media /health;
+#   - with run_upkeep=true only: POST /upkeep/run as admin, printing what it removed per rule;
+#   - signs both testers out.
+#
+# Safety:
+#   - The three hosts and the Worker name are hard-coded in the script; nothing about them is an input.
+#   - Output is PASS/FAIL lines with statuses, counts, method names and the two synthetic addresses. Never a token, a
+#     code, another address or member data; tokens and codes are also masked. No artifacts.
+#   - The only write is /upkeep/run, and only when run_upkeep is true.
+#
+# Secrets (environment "staging", as deploy-rehearsal.yml): CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID, used only
+# by `wrangler tail` to read the rehearsal data Worker's log.
+name: check-rehearsal
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_upkeep:
+        description: 'Also run the data upkeep once on the rehearsal (POST /upkeep/run). Leave off until the preview has been reviewed.'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-rehearsal
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 15
+    steps:
+      - name: Check the secrets
+        env:
+          HAS_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+          HAS_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+        run: |
+          if [ "$HAS_ACCOUNT" != true ] || [ "$HAS_TOKEN" != true ]; then
+            echo "::error::Needs CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN in the staging environment"
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install wrangler 4.165.0 (from the data Worker's lockfile)
+        working-directory: community-app/cloudflare/data
+        run: |
+          npm ci --no-audit --no-fund
+          test "$(node_modules/.bin/wrangler --version | grep -o '[0-9][0-9.]*' | head -1)" = "4.165.0"
+      - name: Self-test the check script (offline, loopback stand-ins)
+        run: node --test community-app/scripts/rehearsal/check-rehearsal.test.mjs
+      - name: Check the rehearsal
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          RUN_UPKEEP: ${{ inputs.run_upkeep && 'true' || 'false' }}
+        run: |
+          export WRANGLER="$GITHUB_WORKSPACE/community-app/cloudflare/data/node_modules/.bin/wrangler"
+          node community-app/scripts/rehearsal/check-rehearsal.mjs

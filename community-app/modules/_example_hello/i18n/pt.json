@@ -1,0 +1,12 @@
+{
+  "module": {
+    "label": "Exemplo olá",
+    "description": "Exemplo só para testes feito com o kit de módulos. Os membros nunca o veem."
+  },
+  "screen": {
+    "title": "Olá do kit de módulos",
+    "intro": "Uma página de exemplo: a saudação abaixo vem da tabela própria deste módulo.",
+    "loading": "Carregando a saudação…",
+    "failed": "Não foi possível carregar a saudação."
+  }
+}

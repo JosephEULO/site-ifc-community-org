@@ -15,6 +15,17 @@
     "withProvider": "{{verb}} avec {{provider}}",
     "comingSoon": "Bientôt"
   },
+  "PasskeySignIn": {
+    "button": "Se connecter avec une clé d’accès",
+    "waiting": "En attente de ta clé d’accès…"
+  },
+  "FacebookEmail": {
+    "title": "Encore une étape",
+    "titleNamed": "Encore une étape, {{name}}",
+    "intro": "Facebook t’a connecté mais n’a pas partagé ton adresse email. Saisis ton email et nous t’enverrons un code à 6 chiffres pour la confirmer.",
+    "why": "Ton compte a besoin d’un email confirmé pour les codes de connexion et les invitations. La prochaine fois, Facebook te connectera directement.",
+    "expired": "Cette connexion Facebook a attendu trop longtemps. Recommence avec Facebook, ou connecte-toi avec un code par email."
+  },
   "OrDivider": {
     "or": "ou"
   },
@@ -43,7 +54,7 @@
     "signOut": "Se déconnecter",
     "eyebrow": "Bon retour",
     "title": "Se connecter",
-    "intro": "Connectez-vous pour publier, commenter, rejoindre des Espaces et postuler à Indie Film Lab.",
+    "intro": "Connectez-vous pour publier, commenter, rejoindre des Salons et postuler à Indie Film Lab.",
     "newHere": "Nouveau ici ?",
     "join": "Rejoindre le Collective, gratuitement",
     "email": "E-mail",
@@ -51,7 +62,8 @@
     "signingIn": "Connexion…",
     "codeIntro": "Indiquez votre e-mail et nous vous enverrons un code pour vous connecter. Pas de mot de passe.",
     "sendCode": "M’envoyer un code",
-    "sending": "Envoi…"
+    "sending": "Envoi…",
+    "sessionExpired": "Pour votre sécurité, vous avez été déconnecté. Reconnectez-vous pour reprendre là où vous en étiez."
   },
   "JoinPage": {
     "almostThere": "Presque fini",
@@ -65,7 +77,7 @@
     "editProfile": "Modifier votre profil",
     "eyebrow": "Lumière. Caméra. Communauté.",
     "title": "Rejoindre le Collective",
-    "intro": "Adhésion gratuite pour les comédiens, les artistes et les cinéastes. Un profil, tous les Espaces.",
+    "intro": "Adhésion gratuite pour les comédiens, les artistes et les cinéastes. Un profil, tous les Salons.",
     "alreadyAsk": "Déjà membre ?",
     "firstName": "Prénom",
     "lastName": "Nom",
@@ -78,7 +90,10 @@
     "newsletterNote": "Vous recevrez notre newsletter. Vous pouvez la désactiver à tout moment dans les Paramètres.",
     "inviteFilled": "Bienvenue, {{name}}. Nous avons rempli ceci d’après votre inscription. Choisissez un mot de passe pour terminer.",
     "emailHintCode": "Nous vous enverrons un code pour le confirmer. Les membres ne voient jamais votre e-mail.",
-    "inviteFilledCode": "Bienvenue, {{name}}. Nous avons rempli ceci à partir de votre inscription. Vérifiez-le, et nous vous enverrons un code pour terminer."
+    "inviteFilledCode": "Bienvenue, {{name}}. Nous avons rempli ceci à partir de votre inscription. Vérifiez-le, et nous vous enverrons un code pour terminer.",
+    "noAccountYet": "Il n’y a pas encore de compte pour {{email}}. Ajoutez votre nom, cochez la case et inscrivez-vous : le code que vous venez d’utiliser fonctionne toujours.",
+    "noAccountOAuth": "Il n’y a pas encore de compte pour cette connexion. Cochez la case, puis continuez avec Google ou Facebook pour vous inscrire.",
+    "alreadyMemberConnect": "Déjà membre ? <a>Connectez-vous d’abord</a>, puis connectez Google, Facebook ou Apple depuis les Paramètres, pour qu’ils ouvrent votre compte au lieu d’en créer un nouveau."
   },
   "ForgotPasswordPage": {
     "intro": "Saisissez l’e-mail avec lequel vous avez rejoint et nous vous enverrons un lien pour choisir un nouveau mot de passe.",
@@ -104,7 +119,8 @@
   },
   "AccountMenu": {
     "label": "Menu du compte",
-    "profile": "Votre profil"
+    "profile": "Votre profil",
+    "superAdminPanel": "Panneau Super Admin"
   },
   "EmailCode": {
     "title": "Consultez vos e-mails",
@@ -115,6 +131,7 @@
     "resend": "Envoyer un nouveau code",
     "resent": "Un nouveau code arrive.",
     "changeEmail": "Utiliser une autre adresse",
-    "spam": "Rien après quelques minutes ? Regardez dans vos spams."
+    "spam": "Rien après quelques minutes ? Regardez dans vos spams.",
+    "noAccount": "Il n’y a pas encore de compte pour cette adresse. Inscrivez-vous d’abord."
   }
 }

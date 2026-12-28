@@ -125,16 +125,20 @@ describe('bug reports and settings', () => {
   const bugRow = { id: BUG, reporter_id: 'p1', conversation_id: null, what_happened: 'Spinner', where_seen: 'New post', device: 'iPhone', steps: '', screenshot: null,
     filed_by_helper: false, status: 'new', staff_note: '', created_at: '2026-11-20T11:00:00.000Z', updated_at: '2026-11-20T11:00:00.000Z', reporter: { display_name: 'Ana Reyes' } };
   const bug = { id: BUG, reporterId: 'p1', reporterName: 'Ana Reyes', chatId: null, whatHappened: 'Spinner', whereSeen: 'New post', device: 'iPhone', steps: '',
-    filedByHelper: false, status: 'new', staffNote: '', createdAt: '2026-11-20T11:00:00.000Z' };
+    filedByHelper: false, status: 'new', staffNote: '', createdAt: '2026-11-20T11:00:00.000Z', screenshots: [] as string[] };
 
   it('files a report with the function’s argument names, then reads it back', async () => {
     script['POST /bug-reports'] = { body: BUG };
     script[`GET /bug-reports/${BUG}`] = { body: bugRow };
     expect(await cf.fileBugReport(me, { whatHappened: 'Spinner', whereSeen: 'New post', device: 'iPhone', steps: '' })).toEqual({ ok: true, value: bug });
-    expect(calls[0]!.body).toEqual({ what_happened: 'Spinner', where_seen: 'New post', device: 'iPhone', steps: '', conversation: null, screenshot: null });
+    expect(calls[0]!.body).toEqual({ what_happened: 'Spinner', where_seen: 'New post', device: 'iPhone', steps: '', conversation: null, screenshot: null, screenshots: [] });
     script[`GET /bug-reports/${BUG}`] = { body: null };
     expect(await cf.fileBugReport(me, { whatHappened: 'Spinner', whereSeen: '', device: '', steps: '' }))
       .toEqual({ ok: false, errors: ['The report was sent, but couldn’t be shown.'] });
+    // Screenshots (switch bug_screenshots) go as post-images paths and come back with the report.
+    script[`GET /bug-reports/${BUG}`] = { body: { ...bugRow, screenshots: ['p1/shotfile01.webp'] } };
+    expect(await cf.fileBugReport(me, { whatHappened: 'Spinner', whereSeen: '', device: '', steps: '', screenshots: ['p1/shotfile01.webp'] })).toMatchObject({ ok: true, value: { screenshots: ['p1/shotfile01.webp'] } });
+    expect(calls.at(-2)!.body).toMatchObject({ screenshots: ['p1/shotfile01.webp'] });
     script['POST /bug-reports'] = refusal('Say what happened.');
     expect(await cf.fileBugReport(me, { whatHappened: '', whereSeen: '', device: '', steps: '' })).toEqual({ ok: false, errors: ['Say what happened.'] });
   });

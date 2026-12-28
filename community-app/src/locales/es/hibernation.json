@@ -1,0 +1,25 @@
+{
+  "Admin": {
+    "notYours": "Solo el Super Admin puede ver esto.",
+    "intro": "Los miembros sin actividad durante {{days}} días se ocultan del directorio, la búsqueda, los perfiles y Top Builders. Reciben un aviso {{warn}} días antes, e iniciar sesión los reactiva. Los moderadores y el Super Admin nunca pasan a reposo. Cada cambio queda en el registro de auditoría.",
+    "countsLabel": "Totales de reposo",
+    "counts": {
+      "hibernated": "En reposo",
+      "warned": "Avisados",
+      "exempt": "Exentos"
+    },
+    "headings": {
+      "hibernated": "En reposo",
+      "warned": "Avisados, aún no en reposo",
+      "exempt": "Exentos"
+    },
+    "none": "Nadie aquí.",
+    "reason": "Motivo (necesario para eximir)",
+    "exempt": "Eximir",
+    "unexempt": "Dejar de eximir",
+    "wake": "Reactivar",
+    "exemptFor": "Eximir a {{name}} del reposo",
+    "unexemptFor": "Dejar de eximir a {{name}}",
+    "wakeFor": "Reactivar a {{name}}"
+  }
+}

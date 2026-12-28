@@ -9,6 +9,7 @@ import * as live from './supabaseCollab';
 import * as cf from './cloudflareCollab';
 
 export * from './types';
+export { recipientQuery } from './mockCollab';
 export { applicationProblems, castingProblems, cleanInsightConfig, customCategoryKey, filmProblems, insightProblems, jobProblems, type PostingAccess } from './mockCollab';
 
 // With VITE_BACKEND=cloudflare, messages, blocking, the Lounge chat and chat reports come from the data service (piece 4);
@@ -17,6 +18,12 @@ const api = chooseBackend(mock as typeof mock, live as unknown as typeof mock, c
 
 /** True in the claude.ai preview, where messages, calls, jobs and films are sample data. */
 export const COLLAB_IS_DEMO = BACKEND !== 'supabase' && BACKEND !== 'cloudflare';
+/**
+ * Films have a separate logline and a 4,000-character synopsis (Joey, 2026-11-26) on the Cloudflare data service and in the
+ * preview. Supabase has no synopsis column (no new Supabase changes while the community moves to Cloudflare), so there the
+ * Rough Cut form keeps its one 300-character box until the switch.
+ */
+export const FILM_SYNOPSIS = BACKEND !== 'supabase';
 
 export const messageAccess = api.messageAccess;
 export const canMessage = api.canMessage;
@@ -24,9 +31,13 @@ export const listConversations = api.listConversations;
 export const unreadMessageCount = api.unreadMessageCount;
 export const getConversation = api.getConversation;
 export const conversationWith = api.conversationWith;
+export const findMessageRecipients = api.findMessageRecipients;
 export const sendMessage = api.sendMessage;
+export const reactToMessage = api.reactToMessage;
 export const markConversationRead = api.markConversationRead;
 export const archiveConversation = api.archiveConversation;
+export const deleteMessageForMe = api.deleteMessageForMe;
+export const deleteConversationForMe = api.deleteConversationForMe;
 export const blockedMembers = api.blockedMembers;
 export const setBlocked = api.setBlocked;
 export const listLounge = api.listLounge;
@@ -54,6 +65,8 @@ export const setApplicationStatus = api.setApplicationStatus;
 export const setListingFeatured = api.setListingFeatured;
 export const listSavedListings = api.listSavedListings;
 export const toggleSavedListing = api.toggleSavedListing;
+// Listing archive module (Joey, 2026-11-28): the owner or the Super Admin deletes a listing for good.
+export const deleteListing = api.deleteListing;
 export const listMyApplications = api.listMyApplications;
 export const listMyPostings = api.listMyPostings;
 export * from './opportunities';

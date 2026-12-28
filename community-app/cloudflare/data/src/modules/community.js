@@ -2,15 +2,19 @@
 // to Cloudflare (the resource library is in resources.js; event RSVPs and registration live with the events routes).
 // Each route stands in for the Supabase function, row rule or trigger named next to it
 // (20261113120000_community_features.sql, 20261117152000_module_switches.sql and later changes), with the same words.
-import { anyone, member } from '../policies.js';
+import { hideHibernatedSql } from './hibernation.js';
+import { anyone, member, ownsOrSuperAdmin, superAdminPasses } from '../policies.js';
 import { json, readJson, nowIso } from '../http.js';
-import { auditStatement } from '../audit.js';
+import { auditStatement, othersContentAudit } from '../audit.js';
 import { notifyStatements } from '../notify.js';
 import { moduleOn } from '../modules.js';
 import { rolesOf } from '../profiles.js';
 import { Problems, btrim, chars } from '../rules/profile.js';
 import { detectLang } from '../rules/content.js';
-import { viewerOf, canModerateSpace, readablePostSql, readablePosts, seePost, hydratePosts, byIds } from '../posts.js';
+import { viewerOf, canModerateSpace, looksAfterSpace, readablePostSql, readablePosts, seePost, hydratePosts, byIds } from '../posts.js';
+import { chapterWriteRefusal } from './chapters.js';
+import { tierMeets, ruleAllows } from './collectivePlus.js';
+import { placeText } from './overview.js';
 
 export const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 export const run = async (fn) => {
@@ -29,30 +33,31 @@ export const TIERS = ['community', 'storyteller', 'talent', 'filmmaker', 'studio
 export const tierRank = (t) => TIERS.indexOf(t);
 
 /** private.effective_tier, without paid plans (none for a year): an active grant, else the profile's tier. */
-async function effectiveTierOf(env, id, profileTier) {
+async function effectiveTierOf(env, id, profileTier, viewAs = null) {
   if (!id) return 'community';
+  if (viewAs) return viewAs; // Super Admin "View as" a member level (Joey, Nov 28)
   const g = await env.DB.prepare('select tier, ends_at from tier_grants where profile_id = ?1').bind(id).first();
   if (g && (!g.ends_at || g.ends_at > nowIso())) return g.tier;
   return profileTier ?? 'community';
 }
-export const effectiveTier = (env, v) => (v.signedIn ? effectiveTierOf(env, v.id, v.tier) : Promise.resolve('community'));
+export const effectiveTier = (env, v) => (v.signedIn ? effectiveTierOf(env, v.id, v.tier, v.viewAs) : Promise.resolve('community'));
 
 /** private.module_access_for: 'full', 'view' or 'locked' for a module, for anyone ({ id, role, tier } or null). */
 async function accessOf(env, who, module) {
   if (who?.id && who.role === 'super_admin') return 'full';
   const rule = parse((await env.DB.prepare('select rule from module_access where module_id = ?1').bind(module).first())?.rule);
   if (!rule) return 'full';
-  const tier = who?.id ? await effectiveTierOf(env, who.id, who.tier) : 'community';
-  const allowed = rule.kind === 'min' ? tierRank(tier) >= tierRank(rule.tier) : (Array.isArray(rule.tiers) ? rule.tiers : []).includes(tier);
+  const tier = who?.id ? await effectiveTierOf(env, who.id, who.tier, who.viewAs) : 'community';
+  const allowed = await ruleAllows(env, who?.viewAs ? null : who?.id ?? null, tier, rule);
   if (allowed) return 'full';
   return rule.below === 'view' ? 'view' : 'locked';
 }
-export const moduleAccessFor = (env, v, module) => accessOf(env, v.signedIn ? { id: v.id, role: v.role, tier: v.tier } : null, module);
+export const moduleAccessFor = (env, v, module) => accessOf(env, v.signedIn ? { id: v.id, role: v.role, tier: v.tier, viewAs: v.viewAs } : null, module);
 
 /** private.meets_tier */
 export async function meetsTier(env, v, needed) {
   if (!needed || v.superAdmin) return true;
-  return tierRank(await effectiveTier(env, v)) >= tierRank(needed);
+  return tierMeets(env, v.viewAs ? null : v.id, await effectiveTier(env, v), needed);
 }
 
 /** private.module_open: the switch is on, or the person is a moderator or the Super Admin. */
@@ -83,7 +88,7 @@ async function canParticipate(env, v, spaceId) {
   const space = await env.DB.prepare('select id, visibility, min_tier from spaces where id = ?1 and trashed_at is null').bind(spaceId).first();
   if (!space) return false;
   const isMember = Boolean(await env.DB.prepare('select 1 from space_members where space_id = ?1 and profile_id = ?2').bind(space.id, v.id).first());
-  if (space.visibility === 'private' || space.visibility === 'application') return isMember;
+  if (space.visibility === 'private' || space.visibility === 'application') return isMember || looksAfterSpace(v, space.id);
   return isMember || (await meetsTier(env, v, space.min_tier));
 }
 
@@ -148,7 +153,7 @@ async function search({ env, actor, url }) {
   // Posts the reader may see, hidden ones left out.
   {
     const pf = prefilter("coalesce(p.title, '') || ' ' || p.body", 'p.body', q, 2);
-    const rows = await readablePosts(env, v, `p.hidden_at is null and ${pf.sql}`, [...pf.binds, like], 'order by p.created_at desc limit 1000');
+    const rows = await readablePosts(env, v, `p.hidden_at is null and ${pf.sql}`, [...pf.binds, like], 'order by p.created_at desc limit 1000', { ownRooms: true });
     const hits = rows.map((p) => {
       const text = `${p.title ?? ''} ${p.body}`;
       const ts = q.matches(text);
@@ -158,8 +163,9 @@ async function search({ env, actor, url }) {
     result.posts = hits.slice(0, lim).map(({ p }) => ({ id: p.id, kind: p.kind, title: p.title, body: left(p.body, 200), spaceId: p.space_id, authorId: p.author_id, createdAt: p.created_at }));
   }
   if (v.signedIn) {
+    const awake = await hideHibernatedSql(env, actor, 'profiles');
     const { results } = await env.DB.prepare(`select id, handle, display_name, avatar from profiles
-      where deleted_at is null and (trashed_at is null or id = ?1) and (coalesce(is_demo, 0) = 0 or ?2 = 1)
+      where deleted_at is null and (trashed_at is null or id = ?1) and (coalesce(is_demo, 0) = 0 or ?2 = 1)${awake}
         and (display_name like ?3 escape '\\' or handle like ?3 escape '\\')
       order by (display_name like ?4) desc, display_name collate nocase limit ?5`).bind(v.id, v.demo ? 1 : 0, like, `${term}%`, lim).all();
     result.members = results.map((p) => ({ id: p.id, handle: p.handle, displayName: p.display_name, avatar: parse(p.avatar) }));
@@ -176,7 +182,7 @@ async function search({ env, actor, url }) {
     const tagLike = `${term.replace(/^#+/, '')}%`;
     const { results } = await env.DB.prepare(`select pt.tag as tag, count(*) as uses from post_tags pt join posts p on p.id = pt.post_id
       join profiles a on a.id = p.author_id left join spaces s on s.id = p.space_id
-      where ${readablePostSql(v)} and pt.tag like ?2 group by pt.tag order by 2 desc, 1 limit ?3`).bind(v.id, tagLike, lim).all();
+      where ${readablePostSql(v, { ownRooms: true })} and pt.tag like ?2 group by pt.tag order by 2 desc, 1 limit ?3`).bind(v.id, tagLike, lim).all();
     result.tags = results.map((t) => ({ tag: t.tag, uses: Number(t.uses) }));
   }
   return json(result);
@@ -247,7 +253,7 @@ async function popularTags({ env, actor, url }) {
   const since = new Date(Date.now() - 30 * 86400e3).toISOString();
   const { results } = await env.DB.prepare(`select pt.tag as tag, count(*) as uses from post_tags pt join posts p on p.id = pt.post_id
     join profiles a on a.id = p.author_id left join spaces s on s.id = p.space_id
-    where ${readablePostSql(v)} and p.created_at > ?2 group by pt.tag order by 2 desc, 1 limit ?3`).bind(v.id, since, max).all();
+    where ${readablePostSql(v, { ownRooms: true })} and p.created_at > ?2 group by pt.tag order by 2 desc, 1 limit ?3`).bind(v.id, since, max).all();
   return json(results.map((t) => ({ tag: t.tag, uses: Number(t.uses) })));
 }
 
@@ -301,7 +307,7 @@ const profileForListing = (env, id) => env.DB.prepare('select id, is_ai, trashed
 async function canSearchTalent(env, v) {
   if (!v.signedIn) return false;
   if (v.staff) return true;
-  return (await moduleAccessFor(env, v, 'talent')) !== 'locked' && tierRank(await effectiveTier(env, v)) >= tierRank('filmmaker');
+  return (await moduleAccessFor(env, v, 'talent')) !== 'locked' && (await tierMeets(env, v.viewAs ? null : v.id, await effectiveTier(env, v), 'filmmaker'));
 }
 
 /** public.my_talent_access */
@@ -340,7 +346,7 @@ async function saveListing({ env, actor, request }) {
     if (!v.signedIn) refuse('Sign in first.');
     await guardModule(env, v, 'talent');
     const old = await env.DB.prepare('select * from talent_listings where profile_id = ?1').bind(v.id).first();
-    if (!old && !(await listable(env, await profileForListing(env, v.id)))) refuse('An Actors & Crew listing needs the Talent tier or above.');
+    if (!old && !(await listable(env, await profileForListing(env, v.id)))) refuse('An Actors & Crew listing needs Collective+ Talent or above.');
     const headline = String(d.headline ?? '');
     const availability = AVAILABILITY.includes(d.availability) ? d.availability : 'open';
     const from = d.available_from || null;
@@ -393,7 +399,7 @@ async function removeListing({ env, actor }) {
   });
 }
 
-/** public.find_talent: listed members on the Actors or Crew side, for the Filmmaker tier and up and the team. */
+/** public.find_talent: listed members on the Actors or Crew side, for Collective+ Creator and up and the team. */
 async function findTalent({ env, actor, request }) {
   return run(async () => {
     const d = await readJson(request);
@@ -401,7 +407,7 @@ async function findTalent({ env, actor, request }) {
     if (!(await moduleOpen(env, v, 'talent'))) refuse('Actors & Crew is switched off right now.');
     const side = d.side;
     if (side !== 'actors' && side !== 'crew') refuse('Choose Actors or Crew.');
-    if (!(await canSearchTalent(env, v))) refuse('Searching Actors & Crew needs the Filmmaker tier or above.');
+    if (!(await canSearchTalent(env, v))) refuse('Searching Actors & Crew needs Collective+ Creator or above.');
     const role = d.role || null;
     const skill = typeof d.skill === 'string' && btrim(d.skill) ? btrim(d.skill) : null;
     const place = typeof d.place === 'string' && btrim(d.place) ? btrim(d.place) : null;
@@ -439,7 +445,7 @@ async function contactListing({ env, actor, request }) {
   return run(async () => {
     const d = await readJson(request);
     const v = await viewerOf(env, actor);
-    if (!(await canSearchTalent(env, v))) refuse('Contacting Actors & Crew needs the Filmmaker tier or above.');
+    if (!(await canSearchTalent(env, v))) refuse('Contacting Actors & Crew needs Collective+ Creator or above.');
     const to = d.member;
     if (to === v.id) refuse("That's your own listing.");
     const listed = isId(to) && (await env.DB.prepare('select 1 from talent_listings where profile_id = ?1 and listed = 1').bind(to).first());
@@ -491,7 +497,7 @@ async function createPoll({ env, actor, params, request }) {
     const d = await readJson(request);
     const v = await viewerOf(env, actor);
     const p = isId(params.id) ? await env.DB.prepare('select id, author_id from posts where id = ?1').bind(params.id).first() : null;
-    if (!p || !v.signedIn || p.author_id !== v.id) refuse("Only the post's author can add a poll.");
+    if (!p || !ownsOrSuperAdmin(v, p.author_id)) refuse("Only the post's author can add a poll.");
     if (await env.DB.prepare('select 1 from poll_options where post_id = ?1').bind(p.id).first()) refuse('This post already has a poll.');
     const options = Array.isArray(d.options) ? d.options.map((o) => String(o ?? '')) : [];
     if (options.length < 2 || options.length > 10) refuse('A poll needs 2 to 10 choices.');
@@ -509,7 +515,8 @@ async function createPoll({ env, actor, params, request }) {
     await env.DB.batch([
       ...labels.map((label, i) => env.DB.prepare('insert into poll_options (post_id, idx, label) values (?1, ?2, ?3)').bind(p.id, i, label)),
       env.DB.prepare("update posts set kind = 'poll', closes_at = ?2 where id = ?1").bind(p.id, closesAt === null ? null : new Date(Date.parse(closesAt)).toISOString()),
-    ]);
+      othersContentAudit(env, v.id, p.author_id, 'content', 'Added a poll to a member\'s post', { kind: 'post', target: p.id, after: { options: labels }, action: 'edit' }),
+    ].filter(Boolean));
     return json(null);
   });
 }
@@ -529,6 +536,8 @@ async function voteInPoll({ env, actor, params, request }) {
       refuse("That isn't one of the choices.");
     }
     await guardModule(env, v, 'polls');
+    // The chapter area rule (Chapters, migration 0029): only while its switch is on and the Space is a chapter's.
+    { const no = await chapterWriteRefusal(env, v, p.space_id); if (no) refuse(no); }
     await env.DB.prepare(`insert into poll_votes (post_id, profile_id, idx, created_at) values (?1, ?2, ?3, ?4)
       on conflict (post_id, profile_id) do update set idx = excluded.idx, created_at = excluded.created_at`).bind(p.id, v.id, choice, nowIso()).run();
     return json(null);
@@ -542,7 +551,8 @@ async function pollResults({ env, actor, params }) {
   if (!p || p.kind !== 'poll') return json(null);
   const mine = v.signedIn ? (await env.DB.prepare('select idx from poll_votes where post_id = ?1 and profile_id = ?2').bind(p.id, v.id).first())?.idx ?? null : null;
   const closed = Boolean(p.closes_at && Date.parse(p.closes_at) < Date.now());
-  const showing = mine !== null || (v.signedIn && p.author_id === v.id) || closed;
+  // The Super Admin sees the counts and results like the author, never who voted for what (secret ballot).
+  const showing = mine !== null || ownsOrSuperAdmin(v, p.author_id) || closed;
   const [options, votes] = await Promise.all([
     env.DB.prepare('select idx, label from poll_options where post_id = ?1 order by idx').bind(p.id).all(),
     env.DB.prepare('select idx, count(*) as n from poll_votes where post_id = ?1 group by idx').bind(p.id).all(),
@@ -558,10 +568,14 @@ async function pollResults({ env, actor, params }) {
 /** public.ask_question */
 async function askQuestion({ env, actor, params }) {
   return run(async () => {
+    // The author, or the Super Admin on anyone's post.
     const res = actor.signedIn && isId(params.id)
-      ? await env.DB.prepare("update posts set kind = 'question' where id = ?1 and author_id = ?2 and kind = 'post'").bind(params.id, actor.id).run()
+      ? await env.DB.prepare("update posts set kind = 'question' where id = ?1 and (author_id = ?2 or ?3 = 1) and kind = 'post'").bind(params.id, actor.id, superAdminPasses(actor) ? 1 : 0).run()
       : null;
     if (!res?.meta.changes) refuse("Only the post's author can make it a question.");
+    const author = (await env.DB.prepare('select author_id from posts where id = ?1').bind(params.id).first())?.author_id;
+    const line = othersContentAudit(env, actor.id, author, 'content', 'Made a member\'s post a question', { kind: 'post', target: params.id, after: { kind: 'question' } });
+    if (line) await line.run();
     return json(null);
   });
 }
@@ -591,6 +605,8 @@ async function voteAnswer({ env, actor, params, request }) {
     const p = c ? await seePost(env, v, c.post_id) : null;
     const seen = c && p && (await env.DB.prepare(`select 1 from comments c where c.id = ?1 and ${commentSeenSql(v, p.space_id)}`).bind(c.id).first());
     if (!seen || p.kind !== 'question' || c.author_id === v.id) refuse('You can’t vote up your own answer.');
+    // The chapter area rule (Chapters, migration 0029): only while its switch is on and the Space is a chapter's.
+    { const no = await chapterWriteRefusal(env, v, p.space_id); if (no) refuse(no); }
     await env.DB.prepare('insert into answer_votes (comment_id, profile_id, created_at) values (?1, ?2, ?3) on conflict do nothing').bind(c.id, v.id, nowIso()).run();
     return json(true);
   });
@@ -721,7 +737,9 @@ async function saveDiscovery({ env, actor, request }) {
 }
 
 /** public.members_near: members in the reader's city who show their location, optionally with a role, with their
- *  roles for the cards. Demo people only while Demo content is on. */
+ *  roles for the cards. Demo people only while Demo content is on. With wide=1 (Discover's People Near Me), members
+ *  elsewhere in the reader's US state follow those in the city, each with what they set themselves as (availability, as on
+ *  their member card) and whether they joined in the last 30 days. */
 async function membersNear({ env, actor, url }) {
   const v = await viewerOf(env, actor);
   if (!v.signedIn) return json([]);
@@ -729,14 +747,19 @@ async function membersNear({ env, actor, url }) {
   if (chars(btrim(mine)) < 2) return json([]);
   const city = mine.split(',')[0].toLowerCase();
   const role = url.searchParams.get('role') || null;
-  const { results } = await env.DB.prepare(`select p.id, p.handle, p.display_name, p.avatar, p.location from profiles p join account_settings s on s.profile_id = p.id
+  const { results } = await env.DB.prepare(`select p.id, p.handle, p.display_name, p.avatar, p.location, p.availability, p.created_at from profiles p join account_settings s on s.profile_id = p.id
     where p.id <> ?1 and p.deleted_at is null and p.trashed_at is null and coalesce(p.is_ai, 0) = 0 and s.show_location = 1
       and (coalesce(p.is_demo, 0) = 0 or ?2 = 1)
       and (?3 is null or exists (select 1 from profile_roles pr where pr.profile_id = p.id and pr.role_id = ?3))
     order by p.display_name collate nocase`).bind(v.id, v.demo ? 1 : 0, role).all();
-  const near = results.filter((p) => String(p.location ?? '').split(',')[0].toLowerCase() === city).slice(0, 12);
+  const inCity = (p) => String(p.location ?? '').split(',')[0].toLowerCase() === city;
+  const wide = url.searchParams.get('wide') === '1';
+  const state = wide ? placeText(mine)?.region : '';
+  const monthAgo = Date.now() - 30 * 86_400_000;
+  const near = [...results.filter(inCity), ...(state ? results.filter((p) => !inCity(p) && placeText(p.location)?.region === state) : [])].slice(0, state ? 48 : 12);
   const roles = await rolesOf(env, near.map((p) => p.id));
-  return json(near.map((p) => ({ id: p.id, handle: p.handle, display_name: p.display_name, avatar: parse(p.avatar), location: p.location, roles: roles.get(p.id) ?? [] })));
+  return json(near.map((p) => ({ id: p.id, handle: p.handle, display_name: p.display_name, avatar: parse(p.avatar), location: p.location, roles: roles.get(p.id) ?? [],
+    ...(wide ? { availability: p.availability ?? null, is_new: Date.parse(p.created_at) > monthAgo } : {}) })));
 }
 
 // Routes ----------------------------------------------------------------------------------------------------------

@@ -124,7 +124,8 @@ test('a trashed member is signed out and hidden from embeds; purging erases the 
   const prof = await one('select * from profiles where id = ?1', tess.id);
   assert.equal(prof.display_name, 'Deleted member');
   assert.ok(prof.deleted_at);
-  assert.equal(prof.trashed_at, null);
+  // MEM-001 review: a deleted profile stays hidden like a trashed one (defense in depth), so trashed_at stays set.
+  assert.ok(prof.trashed_at);
   assert.equal(prof.email, `${tess.id}@deleted.invalid`);
   assert.equal(await one('select 1 from posts where id = ?1', p), null);
   assert.equal(await one("select 1 from content_translations where item_id = ?1", p), null);
@@ -386,7 +387,7 @@ test('the upkeep: due trash goes for good, old data goes, the run is recorded an
 
 test('every operations route declares its module and access rule', async () => {
   const { operationsRoutes } = await import('../src/modules/operations.js');
-  assert.equal(operationsRoutes.length, 14);
+  assert.equal(operationsRoutes.length, 15); // 14, plus GET /upkeep/preview (DEV-PROD-001 rehearsal)
   for (const r of operationsRoutes) {
     assert.equal(r.module, 'operations');
     assert.equal(typeof r.allow, 'function');

@@ -44,7 +44,7 @@ type GuideRow = Omit<Guide, 'avatar'> & { avatar: Pic };
 export const listGuides: typeof Mock.listGuides = async () => {
   const { data, error } = await supabase().rpc('guides_admin');
   if (error || !Array.isArray(data)) return null;
-  return (data as GuideRow[]).map((g) => ({ ...g, avatar: still(g.name, g.avatar) }));
+  return (data as GuideRow[]).map((g) => ({ ...g, skills: Array.isArray(g.skills) ? g.skills : [], avatar: still(g.name, g.avatar) }));
 };
 
 export const saveGuide: typeof Mock.saveGuide = async (_claimed, id, patch) => {
@@ -96,3 +96,7 @@ export const chatWithGuide: typeof Mock.chatWithGuide = async (_claimed, guidePr
 };
 
 export const resetDemoGuide: typeof Mock.resetDemoGuide = () => {};
+
+// Guide memory lives only on the Cloudflare data service (migration 0032); Supabase has none.
+export const guideMemory: typeof Mock.guideMemory = async () => ({ on: false, notes: [] });
+export const forgetGuideMemory: typeof Mock.forgetGuideMemory = async () => ({ ok: true, value: 0 });

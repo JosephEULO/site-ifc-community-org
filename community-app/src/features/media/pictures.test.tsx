@@ -27,7 +27,7 @@ describe('picture permissions', () => {
     expect((await setMemberPicture(maya, 'm-maya', 'avatar', { ...pic, zoom: 9 })).ok).toBe(false);
   });
 
-  it('Spaces and events: moderators, creators and the super-admin only', async () => {
+  it('Rooms and events: moderators, creators and the super-admin only', async () => {
     expect((await setSpacePicture(buildViewer('m-nia'), 'space-collective', 'banner', pic)).ok).toBe(false);
     expect((await setSpacePicture(buildViewer('m-joseph'), 'space-collective', 'avatar', pic)).ok).toBe(true);
     expect((await setEventPicture(buildViewer('m-nia'), 'e1', 'banner', pic)).ok).toBe(false);
@@ -36,15 +36,12 @@ describe('picture permissions', () => {
 });
 
 describe('changing a profile picture', () => {
-  it('uploads, positions and saves the banner from the profile’s Admin tab', async () => {
+  it('uploads, positions and saves the banner from Edit Profile (Joey, Nov 27)', async () => {
     useSession.setState({ accountId: 'member' });
     const user = userEvent.setup();
-    const router = createMemoryRouter(routes, { initialEntries: ['/members/maya-okafor'] });
+    const router = createMemoryRouter(routes, { initialEntries: ['/me/edit'] });
     render(<QueryClientProvider client={new QueryClient()}><RouterProvider router={router} /></QueryClientProvider>);
-    await screen.findByRole('heading', { level: 1, name: 'Maya Okafor' });
-    expect(screen.queryByRole('button', { name: /^Change banner/ })).not.toBeInTheDocument();
-    await user.click(screen.getByRole('tab', { name: 'Admin' }));
-    await user.click(screen.getByRole('button', { name: /^Change banner/ }));
+    await user.click(await screen.findByRole('button', { name: /^Change banner/ }));
     const dialog = await screen.findByRole('dialog', { name: 'Change banner' });
     expect(within(dialog).getByLabelText(/^Zoom/)).toBeDisabled();
     await user.upload(within(dialog).getByLabelText('Choose a banner image'), new File([new Uint8Array(4096)], 'set.jpg', { type: 'image/jpeg' }));

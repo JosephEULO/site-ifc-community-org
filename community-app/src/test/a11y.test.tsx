@@ -64,7 +64,8 @@ async function violations(path: string, accountId: string, act?: (user: ReturnTy
   useSettingsStore.getState().update(memberKey, (st) => ({ ...st, theme }));
   const router = createMemoryRouter(routes, { initialEntries: [path] });
   const { unmount } = render(<QueryClientProvider client={new QueryClient()}><RouterProvider router={router} /></QueryClientProvider>);
-  await screen.findAllByRole('heading', { level: 1 });
+  // Routes load lazily; under a busy CI runner the first heading can take longer than Testing Library's 1 s default.
+  await screen.findAllByRole('heading', { level: 1 }, { timeout: 5000 });
   // Let queries settle so lists and panels are on screen.
   await new Promise((r) => setTimeout(r, 400));
   if (act) { await act(userEvent.setup()); await new Promise((r) => setTimeout(r, 300)); }
@@ -240,7 +241,7 @@ describe('accessibility (axe-core)', () => {
     })).toEqual([]);
   }, 15000);
 
-  it('a Space banner with slides, and its Edit slides dialog, have no violations', async () => {
+  it('a Room banner with slides, and its Edit slides dialog, have no violations', async () => {
     const sam = buildViewer('m-sam');
     const owner = { kind: 'space' as const, id: 'space-crew' };
     await addHeroSlide(sam, owner, { kind: 'picture', picture: { from: '#c9a24a', to: '#2a1f0a', alt: 'Light stands', src: 'blob:test/1' }, headline: 'Crew call Friday', buttonLabel: 'See events', buttonHref: '/events' });
@@ -271,7 +272,7 @@ describe('accessibility (axe-core)', () => {
     })).toEqual([]);
   }, 20000);
 
-  it('the Space editor dialog has no violations', async () => {
+  it('the Room editor dialog has no violations', async () => {
     expect(await violations('/admin?tab=spaces', 'admin', async (user) => {
       await user.click(await screen.findByRole('button', { name: 'Edit Crew Call' }));
       await screen.findByRole('dialog');

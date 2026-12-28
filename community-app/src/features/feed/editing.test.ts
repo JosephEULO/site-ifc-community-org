@@ -148,7 +148,7 @@ describe('banner gradients (Joey, 2026-11-12)', () => {
   const sam = () => buildViewer('m-sam');
   const pic = { src: 'data:image/webp;base64,AAAA', focusX: 50, focusY: 50, zoom: 1 };
 
-  it('Space banners start with a slight gradient that moderators and the super-admin can change', async () => {
+  it('Room banners start with a slight gradient that moderators and the super-admin can change', async () => {
     const { DEFAULT_BANNER_SHADE, getSpace, setSpaceBannerShade, setSpacePicture } = await import('@/core/api/mockApi');
     expect((await getSpace(admin(), 'crew-call'))!.space.cover.shade ?? DEFAULT_BANNER_SHADE).toBe(35);
     expect((await setSpaceBannerShade(buildViewer('m-maya'), 'space-crew', 60)).ok).toBe(false);

@@ -2,16 +2,16 @@ import { useQuery } from '@tanstack/react-query';
 import { useId, useState, type ComponentProps, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import clsx from 'clsx';
-import { bannerShade, canManageInvites, getFeed, getSpace, setHomeImage, setHomeImageShade } from '@/core/api';
+import { bannerShade, canManageInvites, getFeed, getSpace, isModuleOn, setHomeImage, setHomeImageShade } from '@/core/api';
 import { LAB_SPACE_ID } from '@/core/api/seed';
 import { useViewer } from '@/core/auth/useViewer';
-import { isSuperAdmin } from '@/core/permissions';
+import { isSpaceInsider, isSpaceStaffOnly, isSuperAdmin } from '@/core/permissions';
 import { useT } from '@/core/i18n';
 import type { MockStill } from '@/core/types';
-import { Icon, Reveal } from '@/design-system';
+import { FILM_ICON_HOVER, FilmIcon, Icon, Reveal, type FilmArt } from '@/design-system';
 import { PageAdminPanel } from '../admin/PageAdminPanel';
 import { PostCard } from '../feed/PostCard';
-import { HeroBanner } from '../hero/HeroBanner';
+import { HeroBanner, PAGE_BANNER_HEIGHT } from '../hero/HeroBanner';
 import { SharePrompt } from '../media/SharePrompt';
 import { useRefreshAfterPicture } from '../media/usePictureSaver';
 import { useSiteHeroes, useSiteImages } from '../media/useSiteImages';
@@ -33,11 +33,14 @@ type IconName = ComponentProps<typeof Icon>['name'];
 // Super Admin sets a banner picture or slides in Admin.
 const LAB_HERO = '/lab/lab-hero.webp';
 
-const inside: { id: string; icon: IconName }[] = [
-  { id: 'workshops', icon: 'clapper' },
-  { id: 'challenges', icon: 'spark' },
-  { id: 'roughCuts', icon: 'play' },
-  { id: 'resources', icon: 'resources' },
+// Film-style icons (Joey, 2026-11-26): a slate, a stopwatch (the old sparkle read as a loading spinner), a film reel
+// and a signed agreement.
+// Behind the film_icons switch; off, the cards keep their line icons.
+const inside: { id: string; icon: IconName; art: FilmArt }[] = [
+  { id: 'workshops', icon: 'clapper', art: 'clapper' },
+  { id: 'challenges', icon: 'spark', art: 'stopwatch' },
+  { id: 'roughCuts', icon: 'play', art: 'reel' },
+  { id: 'resources', icon: 'resources', art: 'contract' },
 ];
 
 const previewPictures: Record<(typeof previews)[number], string> = {
@@ -73,19 +76,26 @@ function BarToggle({ icon, label, srContext, open, controls, onClick }: { icon: 
 }
 
 export function LabPageCinematic() {
+  const filmIcons = isModuleOn('film_icons');
   const { t } = useT('lab');
   const { t: tAdmin } = useT('admin');
   const { viewer, account } = useViewer();
   const superAdmin = isSuperAdmin(viewer);
-  const isLabMember = viewer.spaceIds.includes(LAB_SPACE_ID);
-  // The mock API only returns Lab posts to approved members; non-members get an empty list.
-  const { data: labPosts } = useQuery({ queryKey: ['feed', LAB_SPACE_ID, account.id], queryFn: () => getFeed(viewer, LAB_SPACE_ID) });
   const banner = useSiteImages().labPage;
   const hero = useSiteHeroes().labPage;
   const refresh = useRefreshAfterPicture();
   // Lab invite links (plan 2b): Super Admins and the Lab's moderators make links that only open the application.
   const { data: labSpace } = useQuery({ queryKey: ['space', 'lab', account.id], queryFn: () => getSpace(viewer, 'lab'), enabled: Boolean(viewer.member) });
   const canInvite = Boolean(labSpace && canManageInvites(viewer, labSpace.space));
+  // Inside the Lab: its approved members, and the people who look after it (the Lab's moderators and Super Admins), who
+  // never see Apply to Join (Joey, Nov 29: "I am the admin for Indie film lab section").
+  const labRoom = { id: labSpace?.space.id ?? LAB_SPACE_ID, moderatorIds: labSpace?.space.moderatorIds };
+  const isLabMember = isSpaceInsider(viewer, labRoom);
+  const labStaff = isSpaceStaffOnly(viewer, labRoom);
+  // Lab posts only reach the people inside it. On the live site the Lab's id is its own (not the preview's "space-lab"),
+  // so the feed and the share box use the id the Lab page loaded.
+  const labId = labRoom.id;
+  const { data: labPosts } = useQuery({ queryKey: ['feed', labId, account.id], queryFn: () => getFeed(viewer, labId), enabled: isLabMember && Boolean(labSpace) });
   const [panel, setPanel] = useState<'admin' | 'invites' | null>(null);
   const adminId = useId();
   const invitesId = useId();
@@ -106,7 +116,7 @@ export function LabPageCinematic() {
           ? <div aria-hidden className="lab-hero-fade pointer-events-none absolute inset-0" />
           : <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/90 via-black/60 to-black/5 rtl:bg-gradient-to-l" />}
         <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-ink to-transparent" />
-        <div className="relative z-10 flex min-h-[400px] flex-col justify-center gap-4 px-6 py-10 sm:min-h-[420px] sm:px-14 sm:py-12">
+        <div className={clsx('relative z-10 flex flex-col justify-center gap-4 px-6 py-10 sm:px-14 sm:py-12', PAGE_BANNER_HEIGHT)}>
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-tungsten">
             {t('LabPage.eyebrow')}<span aria-hidden className="ms-4 inline-block h-px w-12 bg-tungsten/70 align-middle" />
           </p>
@@ -114,7 +124,7 @@ export function LabPageCinematic() {
           <h1 className="font-display title-serif text-6xl leading-[0.95] sm:text-7xl">Indie Film <em className="text-tungsten">Lab</em></h1>
           <p className="max-w-md font-display title-serif text-lg leading-snug text-text/90 sm:text-xl">{t('LabPage.intro')}</p>
           <div className="mt-3 flex flex-col">
-            <StatusPanel status={viewer.labApplication} signedIn={Boolean(viewer.member)} look="cinematic" />
+            <StatusPanel status={viewer.labApplication} signedIn={Boolean(viewer.member)} staff={labStaff} look="cinematic" />
           </div>
         </div>
       </HeroBanner>
@@ -158,8 +168,10 @@ export function LabPageCinematic() {
           {inside.map((x, i) => (
             <li key={x.id}>
               <Reveal index={i} className="h-full">
-                <div className="flex h-full items-start gap-3 rounded-xl border border-line bg-surface/80 p-4 transition hover:border-tungsten/40 motion-reduce:transition-none">
-                  <span className="grid size-11 shrink-0 place-items-center rounded-lg border border-tungsten/25 bg-tungsten-soft text-tungsten"><Icon name={x.icon} /></span>
+                <div className={`group flex h-full items-start ${filmIcons ? 'gap-4' : 'gap-3'} rounded-xl border border-line bg-surface/80 p-4 transition hover:border-tungsten/40 motion-reduce:transition-none`}>
+                  {filmIcons
+                    ? <FilmIcon name={x.art} className={`size-14 shrink-0 ${FILM_ICON_HOVER}`} />
+                    : <span className="grid size-11 shrink-0 place-items-center rounded-lg border border-tungsten/25 bg-tungsten-soft text-tungsten"><Icon name={x.icon} /></span>}
                   <div className="min-w-0">
                     <h3 className="font-display title-serif text-xl font-semibold leading-tight">{t(`LabPage.inside.${x.id}.title`)}</h3>
                     <p className="mt-1 text-sm text-text/75">{t(`LabPage.inside.${x.id}.body`)}</p>
@@ -236,15 +248,18 @@ export function LabPageCinematic() {
       {isLabMember ? (
         <section aria-labelledby="lab-feed" className="flex flex-col gap-5">
           <SectionTitle id="lab-feed">{t('LabPage.discussions')}</SectionTitle>
-          <SharePrompt defaultAudience={LAB_SPACE_ID} label={t('LabPage.share')} />
+          <SharePrompt defaultAudience={labId} room={labSpace?.space} label={t('LabPage.share')} />
           {labPosts?.map((item, i) => <Reveal key={item.post.id} index={i}><PostCard item={item} /></Reveal>)}
         </section>
       ) : (
         <section aria-labelledby="lab-feed" className="relative overflow-hidden rounded-xl border border-tungsten/40 bg-surface">
           <img src={BAND_PICTURE} alt="" decoding="async" loading="lazy" className="absolute inset-y-0 end-0 hidden h-full w-1/2 object-cover opacity-60 md:block" />
           <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-surface via-surface/90 to-surface/20 rtl:bg-gradient-to-l" />
-          <div className="relative flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:gap-6 sm:p-8">
-            <span className="grid size-12 shrink-0 place-items-center rounded-lg border border-tungsten/30 bg-tungsten-soft text-tungsten"><Icon name="lock" /></span>
+          <div className="group relative flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:gap-6 sm:p-8">
+            {/* Members only, film-style: brass stanchions and a velvet rope (Joey, 2026-11-26). */}
+            {filmIcons
+              ? <FilmIcon name="velvetRope" className={`size-16 shrink-0 ${FILM_ICON_HOVER}`} />
+              : <span className="grid size-12 shrink-0 place-items-center rounded-lg border border-tungsten/30 bg-tungsten-soft text-tungsten"><Icon name="lock" /></span>}
             <span aria-hidden className="hidden h-12 w-px bg-tungsten/40 sm:block" />
             <div className="min-w-0 max-w-md">
               <h2 id="lab-feed" className="font-display title-serif text-3xl sm:text-[2.15rem]">{t('LabPage.discussions')}</h2>

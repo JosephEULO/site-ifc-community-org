@@ -15,8 +15,8 @@ function makeMayaASpaceModerator(spaceId = 'space-crew') {
   adminStore.setSpaceSettings(spaceId, { moderatorIds: ['m-maya'] });
 }
 
-describe('Space About', () => {
-  it('a Space’s own moderator, a community moderator and a Super Admin edit it, each change logged', async () => {
+describe('Room About', () => {
+  it('a Room’s own moderator, a community moderator and a Super Admin edit it, each change logged', async () => {
     makeMayaASpaceModerator();
     for (const id of ['m-maya', 'm-sam', 'm-joseph']) {
       const text = `${ABOUT} Edited by ${id}.`;
@@ -46,28 +46,28 @@ describe('Space About', () => {
     expect((await setPageAbout(buildViewer('m-maya'), { kind: 'space', id: LOUNGE_SPACE_ID }, 'Everyone starts here: say hello and meet the Collective.')).ok).toBe(true);
   });
 
-  it('a Space’s moderator still can’t rename it or change who can join', async () => {
+  it('a Room’s moderator still can’t rename it or change who can join', async () => {
     makeMayaASpaceModerator();
     expect((await updateSpaceSettings(buildViewer('m-maya'), 'space-crew', { name: 'Renamed' })).ok).toBe(false);
     expect((await updateSpaceSettings(buildViewer('m-maya'), 'space-crew', { visibility: 'private' })).ok).toBe(false);
   });
 });
 
-describe('the Space picture over the banner', () => {
+describe('the Room picture over the banner', () => {
   it('is on by default; the same people turn it off and on, logged; a member can’t', async () => {
     expect((await getSpace(buildViewer('m-amara'), 'crew-call'))!.space.showAvatar).not.toBe(false);
     makeMayaASpaceModerator();
     expect(await setPageShowAvatar(buildViewer('m-maya'), crew, false)).toEqual({ ok: true, value: false });
-    expect(lastLog()).toMatchObject({ area: 'space', summary: 'Turned off the Space picture on the banner of Crew Call' });
+    expect(lastLog()).toMatchObject({ area: 'space', summary: 'Turned off the Room picture on the banner of Crew Call' });
     expect((await getSpace(buildViewer('m-amara'), 'crew-call'))!.space.showAvatar).toBe(false);
     expect((await setPageShowAvatar(buildViewer('m-amara'), crew, true)).ok).toBe(false);
     expect((await setPageShowAvatar(buildViewer('m-sam'), crew, true)).ok).toBe(true);
-    expect(lastLog()).toMatchObject({ summary: 'Turned on the Space picture on the banner of Crew Call' });
+    expect(lastLog()).toMatchObject({ summary: 'Turned on the Room picture on the banner of Crew Call' });
   });
 });
 
 describe('events', () => {
-  it('its creator, its Space’s moderator, community moderators and Super Admins edit About and the switch; a member can’t', async () => {
+  it('its creator, its Room’s moderator, community moderators and Super Admins edit About and the switch; a member can’t', async () => {
     eventStore.upsert({ ...eventStore.byId('e3')!, createdBy: 'm-rosa' });
     makeMayaASpaceModerator();
     const event = { kind: 'event', id: 'e3' } as const;

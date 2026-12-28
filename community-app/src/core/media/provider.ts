@@ -71,10 +71,12 @@ export function pictureSrcSetFor(cfg: MediaConfig, path: string): string | undef
  * A time-limited link to a private file from the media Worker, which asks the database whether the caller
  * may see it (public.can_read_media). token is the member's sign-in, or null for a visitor.
  */
-export async function signWithWorker(cfg: MediaConfig, token: string | null, bucket: string, path: string, ttlSeconds: number, download?: string, f: typeof fetch = fetch): Promise<SignedLink> {
+/** extraHeaders: X-View-As while a Super Admin views the site as a member level (cloudflareMedia.ts), so the link is
+ *  only given when that level may see the file. */
+export async function signWithWorker(cfg: MediaConfig, token: string | null, bucket: string, path: string, ttlSeconds: number, download?: string, f: typeof fetch = fetch, extraHeaders: Record<string, string> = {}): Promise<SignedLink> {
   const res = await f(`${cfg.mediaUrl}/sign`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}`, ...extraHeaders } : {}) },
     body: JSON.stringify({ bucket, path, ttl: ttlSeconds, ...(download ? { download } : {}) }),
   });
   if (!res.ok) throw new Error('That file can’t be shown.');

@@ -21,9 +21,25 @@
     "join": "Join the Collective",
     "brokenBody": "You can still join: it’s free.",
     "invited": "{{name}} invited you to the Indie Film Collective",
+    "invitedWarm": "{{name}} invited you to join them at the Indie Film Collective",
     "goHome": "Go to Home",
     "joinFree": "Join free",
     "body": "A community of filmmakers, actors and crew who make things together. Joining is free; paid tiers add more when you want them."
+  },
+  "CopyInviteLink": {
+    "eyebrow": "Invite filmmakers",
+    "title": "Your invite link",
+    "linkLabel": "Your invite link",
+    "copy": "Copy link",
+    "copied": "Copied!",
+    "share": "Share",
+    "shareText": "Join me on the Indie Film Collective",
+    "helper": "Send it to the filmmakers you’d most love to work with. Everyone who joins through it is connected to you.",
+    "copyFailed": "Your browser didn’t let us copy it. Tap and hold the link above to select it, then copy.",
+    "checking": "Checking your invite link",
+    "invalidTitle": "This invite link isn’t valid",
+    "invalidBody": "Check the link in your email, or find your invite link in Settings, Membership.",
+    "goHome": "Go to Home"
   },
   "AmbassadorPage": {
     "signInFirst": "Sign in first",
@@ -38,8 +54,11 @@
     "stats": {
       "clicks": "Clicks",
       "joined": "Joined",
-      "paid": "Went on to pay"
+      "paid": "Went on to pay",
+      "invited": "Invited",
+      "becameMembers": "Became members"
     },
+    "inviteNote": "Invited: people who sent the sign-up card through your link. Became members: people who then created their account.",
     "joinedThroughYou": "Joined through you",
     "noOne": "No one yet. Share your link from Settings, Membership.",
     "joinedLine": "@{{handle}} · joined {{date}}",
@@ -65,8 +84,10 @@
     "included": "Included in your tier",
     "manage": "Manage billing",
     "manageHint": "Change tier, update your card, see invoices or cancel, on Stripe’s secure page.",
-    "upgrade": "Upgrade",
-    "choosePlan": "Choose a paid plan",
+    "choosePlan": "Choose a path",
+    "comingSoon": "Coming soon",
+    "notAvailable": "Not available yet.",
+    "youKeepIt": "You keep {{tier}}. It isn’t open to new members yet.",
     "perMonth": "{{amount}}/mo",
     "chooseTier": "Choose {{tier}}",
     "payForTier": "Pay for this tier",
@@ -91,8 +112,8 @@
     "check": "Check",
     "percentOff": "{{percent}}% off",
     "amountOff": "{{amount}} off",
-    "addsToSpaces_one": ", and it adds you to {{count}} Space once you’ve paid",
-    "addsToSpaces_other": ", and it adds you to {{count}} Spaces once you’ve paid",
+    "addsToSpaces_one": ", and it adds you to {{count}} Room once you’ve paid",
+    "addsToSpaces_other": ", and it adds you to {{count}} Rooms once you’ve paid",
     "skipsTrial": ". A code skips the free trial.",
     "continue": "Continue to payment",
     "notNow": "Not now",
@@ -123,6 +144,15 @@
     "signups_other": "{{count}} sign-ups",
     "newLink": "Make a new link",
     "getLink": "Get my referral link",
-    "turnOff": "Turn off my link"
+    "turnOff": "Turn off my link",
+    "shortIntro": "Share it with filmmakers you know. It counts clicks and sign-ups. It never gives anyone Lab access, a tier or a role.",
+    "copyLink": "Copy link",
+    "shortStats": "{{clicks}}, {{signups}}.",
+    "getShortLink": "Get my short link"
+  },
+  "InviteFriends": {
+    "button": "Invite friends",
+    "copied": "Link copied. Paste it anywhere.",
+    "failed": "Your link couldn’t be made just now. Try again."
   }
 }

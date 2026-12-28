@@ -9,7 +9,7 @@ import { Button, Card, Icon, Pill, Skeleton } from '@/design-system';
 import { useAdminMutation } from './useAdminMutation';
 import { fmtNumber, t, useT } from '@/core/i18n';
 
-const inputClass = 'w-full border border-line bg-surface-2 px-3 py-2.5 text-sm text-text focus:border-tungsten focus:outline-none';
+const inputClass = 'w-full border border-line bg-[var(--color-input)] px-3 py-2.5 text-sm text-text focus:border-tungsten focus:outline-none';
 const labelClass = 'flex flex-col gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted';
 
 function AddRoleForm({ onAdded }: { onAdded: (role: ProfessionalRole) => void }) {

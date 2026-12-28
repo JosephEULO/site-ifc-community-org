@@ -57,7 +57,7 @@ const tokenOf = async (id) => {
 test('a new account gets a handle from its name, its settings and the Lounge (handle_new_user)', async () => {
   await w.call('/auth/email/start', { method: 'POST', body: { email: 'maya.okafor@example.test' } });
   const code = /(\d{6})/.exec(sent.at(-1).subject)[1];
-  const v = await w.call('/auth/email/verify', { method: 'POST', body: { email: 'maya.okafor@example.test', code } });
+  const v = await w.call('/auth/email/verify', { method: 'POST', body: { join: true, email: 'maya.okafor@example.test', code } });
   assert.equal(v.body.result, 'ok');
   const me = await w.call('/viewer', { token: v.body.token });
   assert.equal(me.body.profile.handle, 'mayaokafor');
@@ -71,12 +71,12 @@ test('a new account gets a handle from its name, its settings and the Lounge (ha
 
 test('Join: the name typed there names the new account, and only a new one (email verify with a name)', async () => {
   await w.call('/auth/email/start', { method: 'POST', body: { email: 'jo.new@example.test' } });
-  const v = await w.call('/auth/email/verify', { method: 'POST', body: { email: 'jo.new@example.test', code: /(\d{6})/.exec(sent.at(-1).subject)[1], name: 'José Núñez' } });
+  const v = await w.call('/auth/email/verify', { method: 'POST', body: { join: true, email: 'jo.new@example.test', code: /(\d{6})/.exec(sent.at(-1).subject)[1], name: 'José Núñez' } });
   const me = await w.call('/viewer', { token: v.body.token });
   assert.equal(me.body.profile.display_name, 'José Núñez');
   assert.equal(me.body.profile.handle, 'josenunez');
   await w.call('/auth/email/start', { method: 'POST', body: { email: 'jo.new@example.test' } });
-  const again = await w.call('/auth/email/verify', { method: 'POST', body: { email: 'jo.new@example.test', code: /(\d{6})/.exec(sent.at(-1).subject)[1], name: 'Someone Else' } });
+  const again = await w.call('/auth/email/verify', { method: 'POST', body: { join: true, email: 'jo.new@example.test', code: /(\d{6})/.exec(sent.at(-1).subject)[1], name: 'Someone Else' } });
   assert.equal((await w.call('/viewer', { token: again.body.token })).body.profile.display_name, 'José Núñez');
 });
 
@@ -135,6 +135,28 @@ test('staff edits: a moderator may edit a member (logged with what changed), nev
   assert.deepEqual(byMember.body.errors, ['You can only edit your own profile.']);
 });
 
+test('Moderators never edit other staff (Joey, Nov 27); the Super Admin edits everyone (SA-001)', async () => {
+  const mod2 = await person({ name: 'Second Mod', role: 'moderator' });
+  const roomMod = await person({ name: 'Rita Room' });
+  await w.db.prepare('insert into space_moderators (space_id, profile_id) values (?1, ?2)').bind('11111111-1111-4111-8111-000000000001', roomMod.id).run();
+  const member = await person({ name: 'Cal Member' });
+  const save = async (by, target) => (await w.call('/profile/save', { method: 'POST', token: by, body: { member: target, profile: base() } })).status;
+  const adminToken = await tokenOf(ADMIN);
+  const modToken = await tokenOf(MOD);
+  assert.equal(await save(adminToken, MOD), 200, 'the Super Admin edits a Moderator (SA-001)');
+  assert.equal(await save(modToken, mod2.id), 403, 'a Moderator can’t edit another Moderator');
+  assert.equal(await save(modToken, roomMod.id), 403, 'nor a Room moderator');
+  assert.equal(await save(adminToken, roomMod.id), 200, 'and a Room moderator (SA-001)');
+  assert.equal(await save(roomMod.token, member.id), 403, 'Room moderators don’t edit other members');
+  assert.equal(await save(adminToken, member.id), 200, 'the Super Admin edits a member');
+  assert.equal(await save(mod2.token, mod2.id), 200, 'everyone edits their own');
+  const skills = await w.call('/profile/skills', { method: 'POST', token: modToken, body: { member: mod2.id, skills: ['Editing'] } });
+  assert.equal(skills.status, 403, 'the small saves follow the same rule');
+  const rita = (await w.call(`/profile-page/${roomMod.handle}`, { token: modToken })).body.profile;
+  assert.equal(rita.moderates_room, true, 'the app is told, so it can hide Edit');
+  assert.equal((await w.call(`/profile-page/${member.handle}`, { token: modToken })).body.profile.moderates_room, false);
+});
+
 test('handles: the rules, the 30-day wait, and the old handle held for 90 days (change_handle)', async () => {
   const p = await person({ name: 'Hal Handle', handle: 'halhandle' });
   for (const [h, msg] of [['ab', 'Handles need at least 3 characters.'], ['Bad_Handle', 'Use lowercase letters, numbers and single hyphens.'], ['admin', 'That handle is reserved. Try another.'], ['joeyadmin', 'That handle is taken.']]) {
@@ -186,6 +208,35 @@ test('profile pages: visitors see a card unless the member is public; locations 
   assert.equal((await w.call('/profile-page/piaprivate', { token: other.token })).body.profile.location, '', 'hidden from other members');
   assert.equal((await w.call('/profile-page/piaprivate', { token: await tokenOf(MOD) })).body.profile.location, 'Brooklyn, NY', 'moderators see it');
   assert.equal((await w.call('/profile-page/nobody-here')).body, null);
+});
+
+test('member list: the same cards in a few database trips (verified, activity, hidden and public locations)', async () => {
+  const v = await person({ name: 'Vera Verified', handle: 'veraverified' });
+  const h = await person({ name: 'Hal Hidden', handle: 'halhidden' });
+  const pub = await person({ name: 'Pat Public', handle: 'patpublic' });
+  await w.db.prepare('insert into member_verifications (member_id, verified_by) values (?1, ?1)').bind(v.id).run();
+  const recent = new Date(Date.now() - 2 * 86400e3).toISOString();
+  const old = new Date(Date.now() - 40 * 86400e3).toISOString();
+  for (const at of [recent, recent, old]) {
+    await w.db.prepare("insert into posts (id, author_id, visibility, body, created_at) values (?1, ?2, 'members', 'hi', ?3)").bind(crypto.randomUUID(), v.id, at).run();
+  }
+  await w.db.prepare("update account_settings set show_location = 0 where profile_id = ?1").bind(h.id).run();
+  await w.db.prepare("update account_settings set profile_visible_to = 'everyone' where profile_id = ?1").bind(pub.id).run();
+  const other = await person();
+  const byHandle = async (token) => Object.fromEntries((await w.call('/members/find', { method: 'POST', token, body: {} })).body.map((c) => [c.handle, c]));
+  const seen = await byHandle(other.token);
+  assert.equal(seen.veraverified.verified, true);
+  assert.equal(seen.halhidden.verified, false);
+  assert.equal(seen.veraverified.active_score, 2, 'only the last 30 days count');
+  assert.equal(seen.halhidden.location, '', 'hidden from other members');
+  assert.equal(seen.veraverified.location, 'Brooklyn, NY');
+  assert.equal((await byHandle(await tokenOf(MOD))).halhidden.location, 'Brooklyn, NY', 'moderators see it');
+  assert.equal((await byHandle(h.token)).halhidden.location, 'Brooklyn, NY', 'and so does the member');
+  const visitor = await byHandle();
+  assert.equal(visitor.halhidden.location, undefined, 'visitors get the card only');
+  assert.equal(visitor.patpublic.location, '', 'a public profile is full, but visitors never get a location');
+  assert.equal(visitor.patpublic.active_score, 0);
+  assert.equal(visitor.veraverified.verified, true);
 });
 
 test('member list: filters, search and demo people only while demo content is on (find_members)', async () => {
@@ -250,6 +301,19 @@ test('settings: your own only, allowed values only, guide columns left alone', a
   assert.equal((await w.call('/settings')).status, 401);
 });
 
+test('settings: the accent colour starts as gold and takes only the listed colours (0012_member_accent)', async () => {
+  const p = await person();
+  const s = await w.call('/settings', { token: p.token });
+  assert.equal(s.body.accent, 'gold');
+  const bad = await w.call('/settings', { method: 'PUT', token: p.token, body: { accent: '#ff0000' } });
+  assert.equal(bad.status, 400);
+  const ok = await w.call('/settings', { method: 'PUT', token: p.token, body: { accent: 'violet', theme: 'light' } });
+  assert.equal(ok.body.accent, 'violet');
+  assert.equal(ok.body.theme, 'light');
+  const again = await w.call('/settings', { token: p.token });
+  assert.equal(again.body.accent, 'violet');
+});
+
 test('export: your own data only; deletion: confirms the handle, ends sign-in and frees the address (request_account_deletion)', async () => {
   const p = await person({ name: 'Del Member', handle: 'delmember', email: 'del@example.test' });
   const out = await w.call('/account/export', { token: p.token });
@@ -271,14 +335,14 @@ test('export: your own data only; deletion: confirms the handle, ends sign-in an
   const other = await person();
   assert.deepEqual((await w.call('/profile/handle', { method: 'POST', token: other.token, body: { handle: 'delmember' } })).body.errors, ['That handle is taken.']);
   await w.call('/auth/email/start', { method: 'POST', body: { email: 'del@example.test' } });
-  const v = await w.call('/auth/email/verify', { method: 'POST', body: { email: 'del@example.test', code: /(\d{6})/.exec(sent.at(-1).subject)[1] } });
+  const v = await w.call('/auth/email/verify', { method: 'POST', body: { join: true, email: 'del@example.test', code: /(\d{6})/.exec(sent.at(-1).subject)[1] } });
   assert.equal(v.body.isNew, true);
 });
 
 test('a member in the trash cannot sign in', async () => {
   await person({ name: 'Tess Trash', email: 'tess@example.test', extra: { trashed_at: '2026-11-01T00:00:00Z' } });
   await w.call('/auth/email/start', { method: 'POST', body: { email: 'tess@example.test' } });
-  const v = await w.call('/auth/email/verify', { method: 'POST', body: { email: 'tess@example.test', code: /(\d{6})/.exec(sent.at(-1).subject)[1] } });
+  const v = await w.call('/auth/email/verify', { method: 'POST', body: { join: true, email: 'tess@example.test', code: /(\d{6})/.exec(sent.at(-1).subject)[1] } });
   assert.equal(v.status, 403);
   assert.equal(v.body.error, 'account_paused');
 });

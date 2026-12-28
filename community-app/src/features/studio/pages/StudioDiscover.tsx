@@ -12,19 +12,23 @@ import { EmptyState, Icon, Skeleton } from '@/design-system';
 import { goldButton, outlineButton, PhotoHeader, photoOr } from '../kit';
 import { poolPhoto, STUDIO_PHOTOS, type StudioPhotoId } from '../photos';
 import { ActiveSpaces, CastingCalls, FeaturedFilmmaker, FeaturedProjects, LearningOpportunities, UpcomingEvents } from '../discover/DiscoverSections';
-import { DiscoverSectionsEditor, GettingStarted, TopPosts } from '../discover/DiscoverExtras';
+import { DiscoverSectionsEditor, TopPosts } from '../discover/DiscoverExtras';
+import { NearMe } from '../discover/NearMe';
 import { ActiveProjects, BrowseByCategory, EventsSoon, FeaturedNow, PeopleToConnect, type CategoryTile, type FeaturedItem } from '../discover/DiscoverV2';
 import { jobRoleIcon } from '../discover/jobRoleIcon';
 import { useDiscoverData, type DiscoverData, type LearningItem } from '../discover/useDiscoverData';
 import { kindText, stageText } from '../terms';
 import { fmtDate, t as tr, useT } from '@/core/i18n';
+import { CrewDiscoverRows } from '@/features/crews/CrewDiscoverRows';
 
-type Tab = 'all' | 'people' | 'projects' | 'spaces' | 'events' | 'opportunities' | 'resources';
+type Tab = 'all' | 'people' | 'near' | 'nearPeople' | 'projects' | 'spaces' | 'events' | 'opportunities' | 'resources';
 type IconName = Parameters<typeof Icon>[0]['name'];
 /** Tab labels are studioDiscover.json Page.tabs.<id>. */
 const TABS: { id: Tab; icon: IconName }[] = [
   { id: 'all', icon: 'spaces' },
   { id: 'people', icon: 'members' },
+  { id: 'nearPeople', icon: 'pin' },
+  { id: 'near', icon: 'globe' },
   { id: 'projects', icon: 'projects' },
   { id: 'spaces', icon: 'lounge' },
   { id: 'events', icon: 'events' },
@@ -63,6 +67,8 @@ function featuredItems(d: DiscoverData, show: { events: boolean; spaces: boolean
     })),
     (show.events ? d.events : []).map((e, order) => ({
       kind: 'event' as const, id: e.id, title: e.title, order, line: [shortDate(e.startsAt), e.location].filter(Boolean).join(' • '), to: `/events/${e.id}`,
+      // Event cards (Joey, 2026-11-28): the event's own picture and its date box, when the event_cards switch is on.
+      ...(isModuleOn('event_cards') ? { still: e.banner?.src ? e.banner : e.image, iso: e.startsAt } : {}),
     })),
     (show.spaces ? d.spaces.slice(0, 2) : []).map((s, order) => ({
       kind: 'space' as const, id: s.id, title: s.name, order, still: s.cover, line: s.tagline, to: `/spaces/${s.slug}`,
@@ -102,7 +108,6 @@ export function StudioDiscover() {
   const spacesS = setting('spaces');
   const eventsS = setting('events');
   const callsS = setting('calls');
-  const welcome = setting('welcome');
   const posts = setting('posts');
 
   const show = {
@@ -120,6 +125,7 @@ export function StudioDiscover() {
     enabled: signedIn && isModuleOn('members'), staleTime: 60_000,
   });
   const members = (n: number | undefined) => (n == null ? undefined : t('Page.panel.members', { count: n }));
+  const film = isModuleOn('film_icons');
   const groupTiles: CategoryTile[] = isModuleOn('members') ? MEMBER_GROUPS.map((g) => ({
     id: g.id, label: t(`studio:Nav.${g.id}`, { defaultValue: g.label }), tagline: t(`Page.groups.${g.id}.tagline`, { defaultValue: g.tagline }), icon: GROUP_ICONS[g.id],
     description: t(`Page.groups.${g.id}.description`, { defaultValue: g.description }), photoId: `category-${g.id}` as StudioPhotoId,
@@ -139,7 +145,7 @@ export function StudioDiscover() {
   const pay = (paid: boolean, text?: string) => ({ text: text || t(paid ? 'Page.panel.paid' : 'Page.panel.unpaid'), paid });
   const otherTiles: OtherTile[] = [
     {
-      id: 'spaces', label: t('Page.tiles.spaces.label'), tagline: t('Page.tiles.spaces.tagline'), icon: 'spaces', photoId: 'category-spaces', to: '/spaces', browseLabel: t('Page.tiles.spaces.browse'), on: true,
+      id: 'spaces', label: t('Page.tiles.spaces.label'), tagline: t('Page.tiles.spaces.tagline'), icon: film ? 'roomsDoor' : 'spaces', photoId: 'category-spaces', to: '/spaces', browseLabel: t('Page.tiles.spaces.browse'), on: true,
       description: t('Page.tiles.spaces.description'),
       heading: t('Page.panel.heading.spaces'), count: t('Page.panel.spaces', { count: d.totals.spaces }), total: d.totals.spaces,
       items: d.moreSpaces.map((sp) => ({
@@ -192,6 +198,8 @@ export function StudioDiscover() {
 
   const has: Record<Exclude<Tab, 'all'>, boolean> = {
     people: Boolean(d.featured) || show.people || groupTiles.length > 0,
+    near: isModuleOn('near_me') && Boolean(viewer.member),
+    nearPeople: isModuleOn('near_me') && isModuleOn('members') && Boolean(viewer.member),
     projects: d.moreProjects.length > 0,
     spaces: !spacesS.hidden && d.moreSpaces.length > 0,
     events: !eventsS.hidden && d.moreEvents.length > 0,
@@ -200,7 +208,7 @@ export function StudioDiscover() {
   };
   const tabs = TABS.filter((x) => x.id === 'all' || has[x.id]);
   const current: Tab = tab === 'all' || has[tab] ? tab : 'all';
-  const nothing = !d.loading && !Object.values(has).some(Boolean) && featured.length === 0;
+  const nothing = !d.loading && !Object.entries(has).some(([id, x]) => !id.startsWith('near') && x) && featured.length === 0;
 
   return (
     <div className="flex flex-col gap-5">
@@ -227,7 +235,7 @@ export function StudioDiscover() {
                 aria-pressed={on}
                 onClick={() => setTab(x.id)}
                 className={clsx('inline-flex min-w-0 items-center gap-2 text-start rounded-lg px-4 py-2.5 text-[15px] transition',
-                  on ? 'bg-gradient-to-b from-[#e8b94f] to-[#c9952f] font-semibold text-ink' : 'text-text hover:bg-surface-2')}
+                  on ? 'bg-pick font-semibold text-on-pick' : 'text-text hover:bg-surface-2')}
               >
                 <Icon name={x.icon} className="size-5 shrink-0 [stroke-width:1.45]" /><span className="min-w-0 break-words">{t(`Page.tabs.${x.id}`)}</span>
               </button>
@@ -252,7 +260,8 @@ export function StudioDiscover() {
                 </div>
               )}
               {!posts.hidden && <TopPosts title={posts.title} />}
-              {!welcome.hidden && <GettingStarted title={welcome.title} />}
+              {/* Independent Crews (Dec 2, 2026): "Crews near you" and "Crews looking for you", each hidden when empty. */}
+              <CrewDiscoverRows />
             </>
           )}
           {current === 'people' && (
@@ -264,6 +273,8 @@ export function StudioDiscover() {
               </div>
             </>
           )}
+          {current === 'nearPeople' && <NearMe only="people" />}
+          {current === 'near' && <NearMe />}
           {current === 'projects' && (
             <div className="grid gap-5 lg:grid-cols-12">
               {d.projects.length > 0 && <FeaturedProjects projects={d.projects} className="lg:col-span-7" />}

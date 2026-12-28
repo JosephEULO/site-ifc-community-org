@@ -22,7 +22,8 @@ async function call(path, { method = 'GET', as, body, headers = {} } = {}) {
 
 before(async () => {
   mf = new Miniflare({
-    modules: true, scriptPath: root + 'src/index.js', modulesRoot: root,
+    // modulesRoot is community-app/: kit modules' routes (modules/<id>/worker) sit outside cloudflare/data.
+    modules: true, scriptPath: root + 'src/index.js', modulesRoot: new URL('../../../', import.meta.url).pathname,
     modulesRules: [{ type: 'ESModule', include: ['**/*.js'] }],
     compatibilityDate: '2026-08-01', d1Databases: { DB: 'test-db' },
     bindings: { ALLOWED_ORIGINS: 'https://ifc-staging.pages.dev' },
@@ -59,6 +60,9 @@ test('every route declares a module and an access rule', async () => {
   if (router) for (const r of router.routes) { assert.equal(typeof r.allow, 'function', r.path); assert.ok(r.module, r.path); }
   const { createRouter } = await import(root + 'src/router.js');
   assert.throws(() => createRouter([{ method: 'GET', path: '/x', module: 'core', handler: () => {} }]), /no access rule/);
+  // A parameter name the router can't read (not lowercase) is refused at start, never a route that silently can't match.
+  assert.throws(() => createRouter([{ method: 'GET', path: '/x/:someId', module: 'core', allow: () => true, handler: () => {} }]), /isn't lowercase/);
+  assert.doesNotThrow(() => createRouter([{ method: 'GET', path: '/x/:some_id/y', module: 'core', allow: () => true, handler: () => {} }]));
 });
 
 test('unknown paths are refused', async () => {

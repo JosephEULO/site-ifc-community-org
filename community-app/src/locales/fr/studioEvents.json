@@ -109,11 +109,11 @@
     "decline": "Refuser"
   },
   "Host": {
-    "none": "Organiser des événements est inclus à partir de l’adhésion Filmmaker.",
+    "none": "Organiser des événements est inclus à partir de l’adhésion Collective+ Creator.",
     "memberships": "Voir les adhésions",
     "submit": "Proposer un événement",
     "create": "Créer un événement",
     "submitNote": "L’équipe examine les événements proposés avant leur publication.",
-    "spaceNote": "Les événements des Espaces que vous modérez sont publiés immédiatement."
+    "spaceNote": "Les événements des Salons que vous modérez sont publiés immédiatement."
   }
 }

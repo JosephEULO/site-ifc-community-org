@@ -109,11 +109,11 @@
     "decline": "Rechazar"
   },
   "Host": {
-    "none": "Organizar eventos está incluido desde la membresía Filmmaker en adelante.",
+    "none": "Organizar eventos está incluido desde la membresía Collective+ Creator en adelante.",
     "memberships": "Ver membresías",
     "submit": "Proponer un evento",
     "create": "Crear un evento",
     "submitNote": "El equipo revisa los eventos propuestos antes de publicarlos.",
-    "spaceNote": "Los eventos de los Espacios que moderas se publican de inmediato."
+    "spaceNote": "Los eventos de las Salas que moderas se publican de inmediato."
   }
 }

@@ -1,0 +1,71 @@
+# Prepare rehearsal (DEV-PROD-001 Phase 2): after restore-d1-rehearsal.yml has loaded the staging backup into
+# ifc-community-rehearsal, run the two rehearsal SQL files on it, neutralize-outboxes.sql first, then
+# synthetic-testers.sql. Manual only; run it once, before any rehearsal Worker is deployed against the copy.
+#
+# What a run does (community-app/scripts/backup/d1-prepare-rehearsal.sh): checks the target holds the loaded copy
+# (user tables, including profiles and every outbound queue) and refuses otherwise; runs the two files with wrangler
+# 4.165.0 `d1 execute --remote --file`; reports counts only: rows still waiting to go out (0), sign-in rows left (0),
+# synthetic testers (3).
+#
+# Safety, as in restore-d1-rehearsal.yml:
+#   - The target is hard-coded in the script (ifc-community-rehearsal); it is never an input.
+#   - The SQL comes from this commit of the repository, never from an input.
+#   - Nothing printed contains SQL, row data, credentials or links; there are no artifacts.
+#
+# Secrets (environment "staging", the same ones nightly-d1-backup.yml and restore-d1-rehearsal.yml use):
+#   CLOUDFLARE_ACCOUNT_ID        the Cloudflare account id
+#   CLOUDFLARE_D1_BACKUP_TOKEN   API token with Account > D1 > Edit on this account (execute needs D1 Edit)
+name: prepare-d1-rehearsal
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type ifc-community-rehearsal to confirm (the target is fixed; this only guards against a mis-click)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: restore-d1-rehearsal
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 20
+    steps:
+      - name: Check the input and the secrets
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+          HAS_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+          HAS_TOKEN: ${{ secrets.CLOUDFLARE_D1_BACKUP_TOKEN != '' }}
+        run: |
+          [ "$CONFIRM" = ifc-community-rehearsal ] || { echo "::error::Type ifc-community-rehearsal to confirm"; exit 1; }
+          if [ "$HAS_ACCOUNT" != true ] || [ "$HAS_TOKEN" != true ]; then
+            echo "::error::Needs CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_D1_BACKUP_TOKEN in the staging environment"
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install wrangler 4.165.0 (from the data Worker's lockfile)
+        working-directory: community-app/cloudflare/data
+        run: |
+          npm ci --no-audit --no-fund
+          test "$(node_modules/.bin/wrangler --version | grep -o '[0-9][0-9.]*' | head -1)" = "4.165.0"
+      - name: Self-test the prepare script (offline, fake Cloudflare)
+        run: bash community-app/scripts/backup/d1-prepare-rehearsal.test.sh
+      - name: Neutralize the outbound queues, then add the synthetic testers, in ifc-community-rehearsal
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_D1_BACKUP_TOKEN }}
+        run: |
+          export WRANGLER="$GITHUB_WORKSPACE/community-app/cloudflare/data/node_modules/.bin/wrangler"
+          bash community-app/scripts/backup/d1-prepare-rehearsal.sh

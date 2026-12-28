@@ -25,7 +25,7 @@ describe('Studio Lounge (Joey’s Lounge mockup)', () => {
   });
   afterEach(() => vi.useRealTimers());
 
-  it('keeps the usual Space page for every other Space', async () => {
+  it('keeps the usual Room page for every other Room', async () => {
     useSession.setState({ accountId: 'member' });
     renderAt('/spaces/crew-call');
     expect(await screen.findByRole('heading', { level: 1, name: 'Crew Call' }, W)).toBeInTheDocument();

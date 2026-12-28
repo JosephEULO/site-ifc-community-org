@@ -1,4 +1,5 @@
 import { keepAcrossVersions } from '@/core/query/keepAcrossVersions';
+import { useSpaceText } from '@/features/spaces/greenRoomText';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { useId, useRef, useState } from 'react';
@@ -18,7 +19,8 @@ import { AdminDialog, Errors, inputClass, labelClass } from '@/features/admin/Ad
 import { CreateSpaceDialog } from '@/features/admin/CreateSpaceDialog';
 import { useAdminMutation } from '@/features/admin/useAdminMutation';
 import { JoinButton } from '@/features/spaces/JoinButton';
-import { spacePath, visibilityExplainer, visibilityLabel } from '@/features/spaces/SpacesPage';
+import { spaceKindLabel, spacePath, visibilityExplainer, visibilityLabel } from '@/features/spaces/SpacesPage';
+import { GreenRoomCover, showsGreenRoomCover } from '@/features/spaces/GreenRoomCover';
 import { goldButton, SectionTitle, smallOutline, StudioCard } from '../kit';
 import { fmtDateTime, useT } from '@/core/i18n';
 
@@ -44,6 +46,15 @@ function Faces({ space }: { space: DirSpace }) {
 
 function LockBadge({ space }: { space: Space }) {
   const { t } = useT('studioSpaces');
+  // A Green Room's card says so (Joey, 2026-12-14), where other Rooms show no kind.
+  if (space.greenRoom) {
+    const kind = spaceKindLabel(space);
+    return (
+      <span className="absolute start-2 top-2 inline-flex items-center gap-1 rounded-full bg-ink/80 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-tungsten">
+        <Icon name={kind.icon} className="size-3.5" />{kind.text}
+      </span>
+    );
+  }
   if (space.visibility !== 'private') return null;
   return (
     <span className="absolute end-2 top-2 inline-flex items-center gap-1 rounded-full bg-ink/80 px-2 py-0.5 text-xs text-text">
@@ -69,11 +80,30 @@ function FeatureToggle({ space, featured, featuredIds }: { space: DirSpace; feat
     await qc.invalidateQueries();
   };
   return (
-    <div className="text-xs">
-      <button type="button" className={smallOutline} disabled={busy || (!featured && featuredIds.length >= FEATURED_LIMIT)} onClick={() => void toggle()}>
+    <div className="shrink-0 text-xs">
+      <button type="button" className={tightOutline} disabled={busy || (!featured && featuredIds.length >= FEATURED_LIMIT)} onClick={() => void toggle()}>
         {featured ? t('Parts.unfeature') : t('Parts.feature')}<span className="sr-only">: {space.name}</span>
       </button>
-      {error && <p role="alert" className="mt-1 text-danger">{error}</p>}
+      {error && <p role="alert" className="mt-1 max-w-48 text-danger">{error}</p>}
+    </div>
+  );
+}
+
+/** A small button on a Room card, a little tighter than the kit's so two fit side by side on a narrow card. */
+// Swap the kit's px-3 rather than add px-2 beside it: without tailwind-merge, px-3 would still win.
+const tightOutline = clsx(smallOutline.replace('px-3', 'px-1.5'), 'whitespace-nowrap tracking-tight');
+
+/**
+ * The Room card's small buttons (See Challenges, Feature / Unfeature) sit together on one line
+ * (Joey, 2026-11-29): next to Join Room when there's room, otherwise as one row under it. They only
+ * stack if a longer language can't fit both on the card at all, rather than spill off it.
+ */
+function SmallActions({ space, challenges, featured, featuredIds }: { space: DirSpace; challenges: string | null; featured: boolean; featuredIds: string[] }) {
+  const { t } = useT('studioSpaces');
+  return (
+    <div className="flex flex-wrap items-start gap-1 empty:hidden">
+      {challenges && <Link to={challenges} className={clsx(tightOutline, 'shrink-0')}>{t('Parts.seeChallenges')}</Link>}
+      <FeatureToggle space={space} featured={featured} featuredIds={featuredIds} />
     </div>
   );
 }
@@ -82,24 +112,23 @@ export function SpaceCard({ space, layout = 'grid', featuredIds }: { space: DirS
   const featured = space.dir?.featuredRank != null;
   const topics = space.dir?.topics ?? [];
   const challenges = challengesLink(space);
-  const { t } = useT('studioSpaces');
+  const text = useSpaceText();
   if (layout === 'list') {
     return (
       <li>
         <StudioCard as="article" className="flex gap-4 p-3">
           <Link to={spacePath(space)} className="relative block w-32 shrink-0 overflow-hidden rounded-lg sm:w-40" tabIndex={-1} aria-hidden>
-            <Still still={space.cover} className="aspect-[16/10] h-full" decorative />
+            <Still still={space.cover} className="aspect-[16/10] h-full" decorative>{showsGreenRoomCover(space) && <GreenRoomCover compact />}</Still>
             <LockBadge space={space} />
           </Link>
           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-            <h3 className="font-display text-xl leading-tight"><Link to={spacePath(space)} className="hover:text-tungsten">{space.name}</Link></h3>
-            <p className="line-clamp-2 text-sm text-text/85">{space.tagline}</p>
+            <h3 className="font-display text-xl leading-tight"><Link to={spacePath(space)} className="hover:text-tungsten">{text.title(space)}</Link></h3>
+            <p className="line-clamp-2 text-sm text-text/85">{text.tagline(space)}</p>
             {topics.length > 0 && <TopicPills topics={topics} name={space.name} />}
             <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
               <Faces space={space} />
               <div className="flex flex-wrap items-center gap-2">
-                {challenges && <Link to={challenges} className={smallOutline}>{t('Parts.seeChallenges')}</Link>}
-                <FeatureToggle space={space} featured={featured} featuredIds={featuredIds} />
+                <SmallActions space={space} challenges={challenges} featured={featured} featuredIds={featuredIds} />
                 <JoinButton space={space} compact />
               </div>
             </div>
@@ -112,19 +141,18 @@ export function SpaceCard({ space, layout = 'grid', featuredIds }: { space: DirS
     <li>
       <StudioCard as="article" className="flex h-full flex-col overflow-hidden">
         <Link to={spacePath(space)} className="relative block" tabIndex={-1} aria-hidden>
-          <Still still={space.cover} className="aspect-[16/8]" decorative />
+          <Still still={space.cover} className="aspect-[16/8]" decorative>{showsGreenRoomCover(space) && <GreenRoomCover compact />}</Still>
           <LockBadge space={space} />
         </Link>
         <div className="flex flex-1 flex-col gap-2 p-4">
-          <h3 className="font-display text-xl leading-tight"><Link to={spacePath(space)} className="hover:text-tungsten">{space.name}</Link></h3>
-          <p className="line-clamp-2 text-sm text-text/85">{space.tagline}</p>
+          <h3 className="font-display text-xl leading-tight"><Link to={spacePath(space)} className="hover:text-tungsten">{text.title(space)}</Link></h3>
+          <p className="line-clamp-2 text-sm text-text/85">{text.tagline(space)}</p>
           {topics.length > 0 && <TopicPills topics={topics.slice(0, 3)} name={space.name} />}
           <div className="mt-auto flex flex-col gap-2 pt-2">
             <Faces space={space} />
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-x-1.5 gap-y-2">
               <JoinButton space={space} compact />
-              {challenges && <Link to={challenges} className={smallOutline}>{t('Parts.seeChallenges')}</Link>}
-              <FeatureToggle space={space} featured={featured} featuredIds={featuredIds} />
+              <SmallActions space={space} challenges={challenges} featured={featured} featuredIds={featuredIds} />
             </div>
           </div>
         </div>

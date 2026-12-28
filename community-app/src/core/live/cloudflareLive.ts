@@ -11,7 +11,8 @@
  */
 import type { WriteResult } from '../profile/schema';
 import { pictureSrc } from '../api/supabaseApi';
-import { call, completeHandoff, dataUrl, sessionToken, setSessionToken, type DataError } from '../api/cloudflareClient';
+import { call, completeHandoff, dataUrl, sessionToken, setSessionToken, viewAsHeaders, type DataError } from '../api/cloudflareClient';
+import { noteSessionExpired } from '../api/sessionExpiry';
 import type { MemberCard } from '../collab/types';
 import type { FunctionsClient } from '../media/stream';
 import { passCameraAdapter, type CameraAdapter } from './camera';
@@ -40,7 +41,7 @@ const toSession = (r: SessionRow): LiveSession => {
   const link = Array.isArray(r.links) ? r.links[0] : r.links;
   return {
     id: r.id, kind: r.kind, provider: r.provider, title: r.title, description: r.description, status: r.status, startedAt: r.started_at, endedAt: r.ended_at,
-    eventId: r.event_id ?? null, resourceId: r.resource_id, space: r.space ?? { id: '', name: 'A Space', slug: '' }, host: toCard(r.host), url: link?.url ?? null, replayUrl: link?.replay_url ?? null,
+    eventId: r.event_id ?? null, resourceId: r.resource_id, space: r.space ?? { id: '', name: 'A Room', slug: '' }, host: toCard(r.host), url: link?.url ?? null, replayUrl: link?.replay_url ?? null,
   };
 };
 const sessions = async (path: string): Promise<LiveSession[]> => {
@@ -53,7 +54,7 @@ const sessions = async (path: string): Promise<LiveSession[]> => {
 export const liveAccess: typeof Mock.liveAccess = async (_claimed, spaceId) => {
   const r = await call<Partial<Awaited<ReturnType<typeof Mock.liveAccess>>>>(`/live/access${spaceId ? `?space=${id(spaceId)}` : ''}`);
   const d = r.ok && r.value ? r.value : {};
-  return { watch: Boolean(d.watch), goLive: Boolean(d.goLive), goLiveCamera: Boolean(d.goLiveCamera), cameraConnected: Boolean(d.cameraConnected), cameraProvider: asCameraProvider(d.cameraProvider), cameraMinutesLeft: Number(d.cameraMinutesLeft ?? 0) };
+  return { watch: Boolean(d.watch), goLive: Boolean(d.goLive), goLiveCamera: Boolean(d.goLiveCamera), cameraConnected: Boolean(d.cameraConnected), cameraAtCap: Boolean(d.cameraAtCap), cameraProvider: asCameraProvider(d.cameraProvider), cameraMinutesLeft: Number(d.cameraMinutesLeft ?? 0) };
 };
 
 export const liveNow: typeof Mock.liveNow = async (claimed) => (claimed.member ? sessions('/live/now') : []);
@@ -91,7 +92,7 @@ export const moderateLiveMessage: typeof Mock.moderateLiveMessage = async (_clai
   return r.ok ? { ok: true, value: true } : fail(r.error);
 };
 
-interface UsageRow { settings: Record<string, unknown>; minutesThisMonth: number; nearLimit: boolean; atLimit: boolean; realtimeGbThisMonth?: number; realtimeOn?: boolean; realtimeNearCap?: boolean; realtimeAtCap?: boolean }
+interface UsageRow { settings: Record<string, unknown>; minutesThisMonth: number; nearLimit: boolean; atLimit: boolean; realtimeGbThisMonth?: number; realtimeOn?: boolean; realtimeNearCap?: boolean; realtimeAtCap?: boolean; liveGbThisMonth?: number; otherGbThisMonth?: number; liveNearCap?: boolean; liveAtCap?: boolean }
 const toLiveSettings = (s: Record<string, unknown>): LiveSettings => ({
   cameraHosts: s.camera_hosts as LiveSettings['cameraHosts'], cameraProvider: asCameraProvider(s.camera_provider), cameraOn: Boolean(s.camera_on),
   monthlyMinuteCeiling: Number(s.monthly_minute_ceiling), warnAtPercent: Number(s.warn_at_percent),
@@ -99,10 +100,12 @@ const toLiveSettings = (s: Record<string, unknown>): LiveSettings => ({
   meetingsOn: Boolean(s.meetings_on), meetingParticipantCap: Number(s.meeting_participant_cap ?? 10),
   meetingProvider: s.meeting_provider === 'cloudflare_realtime' ? 'cloudflare_realtime' : 'zoom',
   realtimeMonthlyGbCap: Number(s.realtime_monthly_gb_cap ?? 800), realtimeWarnPercent: Number(s.realtime_warn_percent ?? 80),
+  liveMonthlyGbCap: Number(s.live_monthly_gb_cap ?? 400), liveViewerLimit: Number(s.live_viewer_limit ?? 100),
 });
 const toUsage = (r: UsageRow) => ({
   settings: toLiveSettings(r.settings), minutesThisMonth: Number(r.minutesThisMonth), nearLimit: r.nearLimit, atLimit: r.atLimit,
   realtimeGbThisMonth: Number(r.realtimeGbThisMonth ?? 0), realtimeOn: Boolean(r.realtimeOn), realtimeNearCap: Boolean(r.realtimeNearCap), realtimeAtCap: Boolean(r.realtimeAtCap),
+  liveGbThisMonth: Number(r.liveGbThisMonth ?? 0), otherGbThisMonth: Number(r.otherGbThisMonth ?? 0), liveNearCap: Boolean(r.liveNearCap), liveAtCap: Boolean(r.liveAtCap),
 });
 
 export const liveUsage: typeof Mock.liveUsage = async () => {
@@ -131,7 +134,7 @@ interface MeetingRow {
 }
 const toMeeting = (r: MeetingRow, counts: Record<string, number> = {}): Meeting => ({
   id: r.id, title: r.title, description: r.description, startsAt: r.starts_at, status: r.status, startedAt: r.started_at, endedAt: r.ended_at,
-  space: r.space ?? { id: '', name: 'A Space', slug: '' }, host: toCard(r.host), inCall: Number(counts[r.id] ?? 0),
+  space: r.space ?? { id: '', name: 'A Room', slug: '' }, host: toCard(r.host), inCall: Number(counts[r.id] ?? 0),
 });
 const counts = async (spaceId: string) => {
   const r = await call<Record<string, number>>(`/meetings/counts/${id(spaceId)}`);
@@ -214,7 +217,8 @@ export const liveHeartbeat: typeof Mock.liveHeartbeat = async (_claimed, session
 export async function functionCall(path: string, body: Record<string, unknown>): Promise<{ status: number; body: Record<string, unknown> }> {
   await completeHandoff();
   const token = sessionToken();
-  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  const viewing = viewAsHeaders(path);
+  const headers: Record<string, string> = { 'Content-Type': 'application/json', ...viewing };
   if (token) headers.Authorization = `Bearer ${token}`;
   let res: Response;
   try {
@@ -224,7 +228,8 @@ export async function functionCall(path: string, body: Record<string, unknown>):
   }
   const answer: unknown = await res.json().catch(() => null);
   // A session that has ended is dropped, as cloudflareClient's call() does.
-  if (res.status === 401 && token) setSessionToken(null);
+  if (res.status === 401 && token && viewing['X-View-As'] !== 'visitor') setSessionToken(null);
+  if (res.status === 401 && token && answer && typeof answer === 'object') noteSessionExpired(String((answer as { error?: unknown }).error ?? ''));
   return { status: res.status, body: answer && typeof answer === 'object' && !Array.isArray(answer) ? answer as Record<string, unknown> : {} };
 }
 
@@ -235,6 +240,9 @@ export function cloudflareCameraAdapter(): CameraAdapter {
 
 /** Meetings on Cloudflare Realtime through POST /meetings/realtime (the realtime-room function's twin). */
 export const cloudflareRealtimeCall: RoomCall = (body) => functionCall('/meetings/realtime', body);
+
+/** Live from the camera over Cloudflare Realtime (LIVE-004). */
+export const cloudflareLiveRealtimeCall: RoomCall = (body) => functionCall('/live/realtime', body);
 
 const MOVED: Record<string, string> = { 'live-pass': '/live/pass', 'realtime-room': '/meetings/realtime', 'stream-video': '/stream/video' };
 

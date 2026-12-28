@@ -4,13 +4,14 @@ import { basicsSchema, type ProfileBasics, type ProfileWrite } from '@/core/prof
 import { roleSelectionSchemaFor } from '@/core/taxonomy';
 import type { Member, PortfolioEntry, RoleSelection } from '@/core/types';
 
-export const emptyBasics: ProfileBasics = { displayName: '', handle: '', pronouns: '', location: '', bio: '', openToCollaborate: true };
+export const emptyBasics: ProfileBasics = { displayName: '', handle: '', pronouns: '', title: '', location: '', bio: '', openToCollaborate: true };
 
 export function basicsFrom(member: Member): ProfileBasics {
   return {
     displayName: member.displayName,
     handle: member.handle,
     pronouns: member.pronouns ?? '',
+    title: member.title ?? '',
     location: member.location,
     bio: member.bio,
     openToCollaborate: member.openToCollaborate,

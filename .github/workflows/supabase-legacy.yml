@@ -1,0 +1,74 @@
+# The retired Supabase path's database tests, kept runnable by hand only (removed from pull requests 2026-12-13).
+#
+# Why they no longer run on every PR: since the D1 cutover the app talks to the Cloudflare data Worker
+# (VITE_BACKEND=cloudflare in every deploy), and no workflow applies supabase/migrations anywhere. These jobs test
+# only community-app/supabase/migrations and supabase/tests (PostgreSQL access rules, storage rules, Lab guards),
+# which last changed on 2026-12-02. The data Worker's own rules are tested by the data Worker suite instead.
+# Run this by hand if someone changes community-app/supabase/ (for example, before a final Supabase archive).
+name: supabase-legacy
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: community-app
+
+jobs:
+  database:
+    name: Database access rules (PostgreSQL 16)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v5
+        with:
+          version: 10.28.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: community-app/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      # Migrations plus every access-rule test, and the undo steps.
+      - run: pnpm test:db
+
+  supabase-local:
+    name: Same tests on a local Supabase stack
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v6
+      - uses: supabase/setup-cli@v2
+        with:
+          version: latest
+      - uses: pnpm/action-setup@v5
+        with:
+          version: 10.28.0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: community-app/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: supabase db start
+      # The access-rule tests only (see the database job for the backup test).
+      - run: pnpm test:db supabase/tests/access.test.ts supabase/tests/content.test.ts supabase/tests/media.test.ts supabase/tests/lab.test.ts
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:54322
+          TEST_DB: postgres
+          SKIP_APPLY: '1'

@@ -5,14 +5,17 @@
 // guard_event_approval, check_rich_text, set_lang, clear_translations, check_rsvp, after_rsvp_change, after_event_change
 // (promote_waitlist and notify_event: the waitlist_spot and event_update notices), module_insert_guard, audit_content and
 // note_audit_change (the first audit line of an update carries what changed).
+import { hideHibernatedSql } from './hibernation.js';
 import { anyone, member } from '../policies.js';
 import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { Problems, raiseProblems, btrim, chars, pictureProblem } from '../rules/profile.js';
 import { cleanRichText, richTextProblems, detectLang } from '../rules/content.js';
-import { viewerOf, canModerateSpace, byIds } from '../posts.js';
+import { viewerOf, canModerateSpace, looksAfterSpace, byIds } from '../posts.js';
 import { moduleOn } from '../modules.js';
 import { pushForNotificationStatements } from '../push.js';
+import { chapterWriteRefusal } from './chapters.js';
+import { ruleAllows, heldTiers, heldMeets, ladderMeets } from './collectivePlus.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -42,6 +45,7 @@ function parseTs(s) {
 /** private.effective_tier, without paid plans (none for a year): an active grant, else the profile's tier. */
 async function effectiveTier(env, v) {
   if (!v.signedIn) return 'community';
+  if (v.viewAs) return v.viewAs; // Super Admin "View as" a member level (Joey, Nov 28)
   const g = await env.DB.prepare('select tier, ends_at from tier_grants where profile_id = ?1').bind(v.id).first();
   if (g && (!g.ends_at || g.ends_at > nowIso())) return g.tier;
   return v.tier ?? 'community';
@@ -52,7 +56,7 @@ async function eventsAccess(env, v, tier) {
   if (v.superAdmin) return 'full';
   const rule = parse((await env.DB.prepare("select rule from module_access where module_id = 'events'").first())?.rule);
   if (!rule) return 'full';
-  const allowed = rule.kind === 'min' ? TIERS.indexOf(tier) >= TIERS.indexOf(rule.tier) : (Array.isArray(rule.tiers) ? rule.tiers : []).includes(tier);
+  const allowed = await ruleAllows(env, v.signedIn && !v.viewAs ? v.id : null, tier, rule);
   if (allowed) return 'full';
   return rule.below === 'view' ? 'view' : 'locked';
 }
@@ -61,6 +65,7 @@ async function eventsAccess(env, v, tier) {
 async function contextOf(env, actor) {
   const v = await viewerOf(env, actor);
   const tier = await effectiveTier(env, v);
+  const held = await heldTiers(env, v.signedIn && !v.viewAs ? v.id : null, tier);
   const [eventsOn, challenges, access, mine, challengeEvents] = await Promise.all([
     moduleOn(env, 'events'),
     env.DB.prepare("select enabled from community_modules where id = 'challenges'").first(),
@@ -69,7 +74,7 @@ async function contextOf(env, actor) {
     env.DB.prepare('select kickoff_event_id as a, screening_event_id as b from challenges').all(),
   ]);
   return {
-    v, tier, eventsOn, access,
+    v, tier, held, eventsOn, access,
     challengesOn: (challenges?.enabled ?? 0) === 1, // private.challenges_on: off unless its row says on
     memberOf: new Set(mine.results.map((r) => r.space_id)),
     challengeEvents: new Set(challengeEvents.results.flatMap((r) => [r.a, r.b]).filter(Boolean)),
@@ -89,14 +94,15 @@ async function loadSpaces(env, ctx, events) {
   for (const r of off) ctx.spaceEventsOff.add(r.space_id);
 }
 
-const meetsTier = (ctx, needed) => !needed || ctx.v.superAdmin || TIERS.indexOf(ctx.tier) >= TIERS.indexOf(needed);
+const meetsTier = (ctx, needed) => !needed || ctx.v.superAdmin || (ctx.held ? heldMeets(ctx.held, needed) : ladderMeets(ctx.tier, needed));
 
 /** private.can_participate_in_space (a trashed Space has no visibility, so nobody takes part). */
 function canParticipate(ctx, space) {
   if (!space || space.trashed_at) return false;
   const inside = ctx.memberOf.has(space.id);
   if (space.visibility === 'public' || space.visibility === 'members') return ctx.v.signedIn && (inside || meetsTier(ctx, space.min_tier));
-  if (space.visibility === 'private' || space.visibility === 'application') return inside;
+  // The Room's own moderators and Super Admins take part like members (Joey, Nov 29).
+  if (space.visibility === 'private' || space.visibility === 'application') return inside || looksAfterSpace(ctx.v, space.id);
   return false;
 }
 
@@ -356,7 +362,7 @@ async function myHostMode({ env, actor }) {
 
 // Hosting, editing, approval and Featured picks --------------------------------------------------------------------------
 
-/** public.create_event: { id, approval }. Hosts publish straight away; Filmmaker members submit for the team's approval. */
+/** public.create_event: { id, approval }. Hosts publish straight away; Collective+ Creator members submit for the team's approval. */
 async function createEvent({ env, actor, request }) {
   return run(async () => {
     const d = await readJson(request, 32 * 1024);
@@ -366,9 +372,11 @@ async function createEvent({ env, actor, request }) {
     const rawSpace = text(d.spaceId) === '' ? null : text(d.spaceId);
     if (rawSpace && isId(rawSpace)) await loadSpaces(env, ctx, [{ space_id: rawSpace }]);
     const mode = hostMode(ctx, rawSpace);
-    if (mode === 'none') refuse('Hosting events comes with the Filmmaker membership and up.');
+    if (mode === 'none') refuse('Hosting events comes with Collective+ Creator and up.');
     const i = await checkEventInput(env, d);
     checkEventSpace(ctx, i.spaceId, mode);
+    // The chapter area rule (Chapters, migration 0029): only while its switch is on and the Space is a chapter's.
+    { const no = await chapterWriteRefusal(env, v, i.spaceId); if (no) refuse(no); }
     const approval = mode === 'direct' ? 'approved' : 'pending';
     // The insert's triggers: check_rich_text cleans the details, the events module switch, set_lang.
     guardModule(ctx);
@@ -402,6 +410,8 @@ async function saveEvent({ env, actor, request, params }) {
     if (i.spaceId) await loadSpaces(env, ctx, [{ space_id: i.spaceId }]);
     if (i.spaceId !== e.space_id && i.spaceId != null && hostMode(ctx, i.spaceId) === 'none') refuse('Choose a Space you can post events in.');
     if (i.spaceId !== e.space_id) checkEventSpace(ctx, i.spaceId, hostMode(ctx, i.spaceId));
+    // Moving an event into a chapter's Space follows the chapter's area rule, as creating one there does.
+    if (i.spaceId !== e.space_id) { const no = await chapterWriteRefusal(env, v, i.spaceId); if (no) refuse(no); }
     const publisher = v.staff || (e.space_id != null && canModerateSpace(v, e.space_id) && (i.spaceId == null || canModerateSpace(v, i.spaceId)));
     const approval = publisher ? e.approval : e.approval === 'approved' || e.approval === 'declined' ? 'pending' : e.approval;
     const { statements } = await updateStatements(env, ctx, e, {
@@ -519,11 +529,13 @@ async function attendance({ env, actor, params }) {
   const { v } = ctx;
   const e = await seeEvent(env, ctx, params.id);
   if (!e) return json(null);
+  // Hibernated members (switch account_hibernation) are left out of the faces shown; the counts still include them.
+  const awake = await hideHibernatedSql(env, actor, 'p');
   const [counts, mine, first] = await Promise.all([
     env.DB.prepare('select status, count(*) as n from event_rsvps where event_id = ?1 group by status').bind(e.id).all(),
     v.signedIn ? env.DB.prepare('select status from event_rsvps where event_id = ?1 and profile_id = ?2').bind(e.id, v.id).first() : null,
     v.signedIn ? env.DB.prepare(`select p.id, p.handle, p.display_name, p.avatar, p.is_demo, p.trashed_at from event_rsvps r join profiles p on p.id = r.profile_id
-      where r.event_id = ?1 and r.status = 'going' order by r.created_at limit 6`).bind(e.id).all() : { results: [] },
+      where r.event_id = ?1 and r.status = 'going'${awake} order by r.created_at limit 6`).bind(e.id).all() : { results: [] },
   ]);
   const n = (s) => counts.results.find((c) => c.status === s)?.n ?? 0;
   return json({
@@ -575,6 +587,8 @@ async function setRsvp({ env, actor, request, params }) {
     guardModule(ctx);
     // "RSVP for yourself to events you can see"
     if (!canSee(ctx, e)) refuse(UNAVAILABLE);
+    // The chapter area rule (Chapters, migration 0029): only while its switch is on and the Space is a chapter's.
+    { const no = await chapterWriteRefusal(env, v, e.space_id); if (no) refuse(no); }
     let status = wanted;
     if (wanted === 'going' && old?.status !== 'going' && e.capacity != null && rsvps.filter((r) => r.status === 'going').length >= e.capacity) status = 'waitlist';
     const createdAt = old && old.status === status ? old.created_at : stamp();

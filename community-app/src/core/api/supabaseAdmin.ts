@@ -8,7 +8,7 @@ import type { PostgrestError } from '@supabase/supabase-js';
 import type { WriteResult } from '../profile/schema';
 import type { Member, Space } from '../types';
 import type { ProfessionalRole } from '../taxonomy';
-import { COMMUNITY_MODULES, MODULES_OFF_BY_DEFAULT, SPACE_MODULES, type CommunityModuleId, type SpaceModuleId, type SpaceSettings } from './adminStore';
+import { COMMUNITY_MODULES, MODULES_OFF_BY_DEFAULT, SPACE_MODULES, spaceModuleDefault, type CommunityModuleId, type SpaceModuleId, type SpaceSettings } from './adminStore';
 import type * as Mock from './mockApi';
 import { supabase } from './supabaseClient';
 import { PROFILE_SELECT, toMember, toSpace, withLocations, type SpaceRow } from './supabaseApi';
@@ -69,7 +69,7 @@ export const getAdminSettings: typeof Mock.getAdminSettings = async () => {
       const switches = new Map((row.space_modules ?? []).map((m) => [m.module_id, m.enabled]));
       return {
         space,
-        modules: SPACE_MODULES.map((m) => ({ ...m, on: switches.get(m.id) ?? true })),
+        modules: SPACE_MODULES.map((m) => ({ ...m, on: switches.get(m.id) ?? spaceModuleDefault(m.id) })),
         moderators: (row.space_moderators ?? []).map((m) => people.get(m.profile_id)).filter((m): m is Member => Boolean(m)),
         memberCount: row.space_members?.[0]?.count ?? 0,
       };
@@ -106,7 +106,7 @@ export const updateSpaceSettings: typeof Mock.updateSpaceSettings = async (_clai
   }
   if (patch.moderatorIds !== undefined) {
     const ids = [...new Set(patch.moderatorIds)];
-    if (ids.length > 10) return fail('A Space can have up to 10 moderators.');
+    if (ids.length > 10) return fail('A Room can have up to 10 moderators.');
     const { data: now, error } = await db.from('space_moderators').select('profile_id').eq('space_id', spaceId);
     if (error) return fail(error);
     const current = new Set((now ?? []).map((r) => r.profile_id as string));
@@ -210,5 +210,5 @@ export const createSpace: typeof Mock.createSpace = async (claimed, input) => {
   for (const m of SPACE_MODULES) if (input.modules[m.id] === false) await setSpaceModule(claimed, made.id, m.id, false);
   const { data: row } = await supabase().from('spaces').select('*, space_moderators(profile_id), space_modules(module_id, enabled), space_members(count)')
     .eq('id', made.id).single<SpaceRow>();
-  return row ? { ok: true, value: toSpace(row) } : fail('The Space was made. Refresh the page to see it.');
+  return row ? { ok: true, value: toSpace(row) } : fail('The Room was made. Refresh the page to see it.');
 };

@@ -64,7 +64,9 @@
     "sameCity": "Mesma cidade",
     "spotlightTitle": "Membro em Spotlight",
     "spotlightMembers": "Membros em Spotlight",
-    "show": "Mostrar {{name}}"
+    "show": "Mostrar {{name}}",
+    "everyoneRole": "Todos com a função {{role}}",
+    "everyoneFrom": "Todos de {{place}}"
   },
   "Page": {
     "availability": "Sua disponibilidade",

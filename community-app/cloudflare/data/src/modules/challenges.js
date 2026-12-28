@@ -30,6 +30,8 @@ import { Problems, btrim, chars } from '../rules/profile.js';
 import { detectLang } from '../rules/content.js';
 import { viewerOf, byIds } from '../posts.js';
 import { pushForNotificationStatements } from '../push.js';
+import { crewEntryRefusal, crewNames } from './crews.js';
+import { entryChapterStatement } from './chapterChallenges.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -116,6 +118,24 @@ const dropEvents = (env, ids) => ids.filter(Boolean).flatMap((id) => [
 ]);
 
 /**
+ * Whether a challenge's kickoff or screening place is online, so its event is marked online like any other: "Online",
+ * "Online (Zoom)", "Zoom", "Google Meet", "Livestream", or a link.
+ */
+export function looksOnline(location) {
+  const s = btrim(location ?? '');
+  return /^https?:\/\//i.test(s) || /\b(online|virtual|zoom|google meet|ms teams|microsoft teams|livestream|live stream|streamyard|discord)\b/i.test(s);
+}
+
+/**
+ * The titles of a challenge's events: "<Challenge>: Kickoff", "<Challenge>: Screening", and "<Challenge>: Winner
+ * announced" for a script challenge's last date. The name is trimmed to 70 characters.
+ */
+export function challengeEventTitles(title, kind) {
+  const t = left(btrim(title ?? ''), 70);
+  return { kickoff: `${t}: Kickoff`, screening: `${t}: ${kind === SCRIPT ? 'Winner announced' : 'Screening'}` };
+}
+
+/**
  * private.sync_challenge_events for a challenge as it will stand (`c`, a challenges row with its event ids): the
  * statements that keep its kickoff and screening in Events, ending with the update of the challenge's event ids.
  */
@@ -138,8 +158,8 @@ async function syncStatements(env, actorId, c) {
   const keep = (old, next) => {
     // set_lang on update of summary; after_event_change on update of starts_at and location; clear_translations_on_edit.
     const lang = detectLang([next.summary, old.description].filter((x) => x != null).join('\n'));
-    out.push(env.DB.prepare('update events set title = ?2, starts_at = ?3, location = ?4, summary = ?5, lang = ?6, updated_at = ?7 where id = ?1')
-      .bind(old.id, next.title, next.starts_at, next.location, next.summary, lang, now));
+    out.push(env.DB.prepare('update events set title = ?2, starts_at = ?3, location = ?4, online = ?8, summary = ?5, lang = ?6, updated_at = ?7 where id = ?1')
+      .bind(old.id, next.title, next.starts_at, next.location, next.summary, lang, now, looksOnline(next.location) ? 1 : 0));
     const what = old.starts_at !== next.starts_at ? 'moved' : old.location !== next.location ? 'place' : null;
     if (what && !old.trashed_at) {
       for (const r of rsvps.filter((x) => x.event_id === old.id)) out.push(...noticeStatement(env, r.profile_id, actorId, old.id, what));
@@ -149,14 +169,15 @@ async function syncStatements(env, actorId, c) {
   };
   const add = (next) => {
     const id = crypto.randomUUID();
-    out.push(env.DB.prepare(`insert into events (id, title, kind, starts_at, location, space_id, summary, created_by, is_demo, lang, created_at, updated_at)
-      values (?1, ?2, 'challenge', ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?10)`)
+    out.push(env.DB.prepare(`insert into events (id, title, kind, starts_at, location, online, space_id, summary, created_by, is_demo, lang, created_at, updated_at)
+      values (?1, ?2, 'challenge', ?3, ?4, ?11, ?5, ?6, ?7, ?8, ?9, ?10, ?10)`)
       .bind(id, next.title, next.starts_at, next.location, space?.id ?? null, next.summary, actorId ?? c.created_by ?? null, c.is_demo === 1 ? 1 : 0,
-        detectLang(`${next.summary}\n`), now));
+        detectLang(`${next.summary}\n`), now, looksOnline(next.location) ? 1 : 0));
     return id;
   };
+  const titles = challengeEventTitles(c.title, c.kind);
   const kickoff = {
-    title: `${t}: kickoff`, starts_at: c.kickoff_at, location: btrim(c.kickoff_location),
+    title: titles.kickoff, starts_at: c.kickoff_at, location: btrim(c.kickoff_location),
     summary: left(`Kickoff for the ${t}${script ? ' script challenge.' : ' film challenge.'} The brief and the rules are on the Challenges page.`, 200),
   };
   const k = found.has(c.kickoff_event_id) ? keep(found.get(c.kickoff_event_id), kickoff) : add(kickoff);
@@ -166,7 +187,7 @@ async function syncStatements(env, actorId, c) {
     s = null;
   } else {
     const screening = {
-      title: `${t}${script ? ': winner announced' : ': screening'}`, starts_at: c.screening_at, location: btrim(c.screening_location),
+      title: titles.screening, starts_at: c.screening_at, location: btrim(c.screening_location),
       summary: left(script ? `The winning script of ${t} is announced.` : `The entries and winners of ${t} on the big screen.`, 200),
     };
     s = s && found.has(s) ? keep(found.get(s), screening) : add(screening);
@@ -182,6 +203,9 @@ const challengeRow = (c, entryCount, mine) => ({
   id: c.id, slug: c.slug, title: c.title, kind: c.kind, summary: c.summary, brief: c.brief, rules: c.rules, prize: c.prize, kickoff_at: c.kickoff_at,
   production_starts_at: c.production_starts_at, production_ends_at: c.production_ends_at, deadline_at: c.deadline_at, screening_at: c.screening_at,
   kickoff_location: c.kickoff_location, screening_location: c.screening_location, kickoff_event_id: c.kickoff_event_id, screening_event_id: c.screening_event_id,
+  space_id: c.space_id ?? null,
+  // Chapter vs chapter (migration 0041): the Super Admin's flag; the leaderboard shows while chapter_challenges_vs is on.
+  inter_chapter: c.inter_chapter === 1,
   ...Object.fromEntries(BOOLS.map((k) => [k, c[k] === 1])), entry_count: entryCount, my_entry: mine,
 });
 
@@ -220,6 +244,7 @@ async function listEntries({ env, actor, params }) {
     v.signedIn ? env.DB.prepare('select entry_id from challenge_votes where challenge_id = ?1 and voter_id = ?2').bind(c.id, v.id).first() : null,
   ]);
   const n = new Map(votes.results.map((r) => [r.entry_id, r.n]));
+  const crews = await crewNames(env, entries.results.map((e) => e.crew_id));
   const top = votes.results.length ? Math.max(...votes.results.map((r) => r.n)) : null;
   const results = c.results_published === 1;
   const sees = results || staff;
@@ -240,6 +265,8 @@ async function listEntries({ env, actor, params }) {
       entrant_id: e.p_id, entrant_handle: e.p_handle, entrant_name: e.p_name, entrant_avatar: parse(e.p_avatar),
       vote_count: sees ? k : null, my_vote: mine?.entry_id === e.id,
       members_choice: results && c.kind !== SCRIPT && e.hidden !== 1 && k > 0 && k === top,
+      // The crew it was entered for (Independent Crews), or null.
+      crew: e.crew_id ? crews.get(e.crew_id) ?? null : null,
     };
   }));
 }
@@ -292,6 +319,12 @@ async function saveChallenge(env, actor, request, id) {
     kickoff_location: place(d.kickoffLocation), screening_location: place(d.screeningLocation), published: (boolArg(d.published) ?? true) ? 1 : 0,
   };
   // The table's checks (the ones save_challenge doesn't make itself).
+  // Room features (Nov 29): a challenge can belong to one Room. Left out of the request: kept as it is.
+  if ('spaceId' in d) {
+    const room = d.spaceId == null || d.spaceId === '' ? null : String(d.spaceId);
+    if (room !== null && !(await env.DB.prepare('select 1 from spaces where id = ?1 and trashed_at is null').bind(room).first())) refuse('Choose a Room that still exists.');
+    fields.space_id = room;
+  }
   if (chars(fields.brief) > 6000) refuse(check('challenges', 'brief'));
   if (chars(fields.kickoff_location) < 2 || chars(fields.kickoff_location) > 100) refuse(check('challenges', 'kickoff_location'));
   if (chars(fields.prize) > 500) refuse(check('challenges', 'prize'));
@@ -416,6 +449,9 @@ async function submitEntry({ env, actor, request, params }) {
     if (chars(txt(d.logline) ?? '') > 300) refuse('Keep the logline to 300 characters.');
     if (chars(txt(d.credits) ?? '') > 500) refuse('Keep the credits to 500 characters.');
     if (!(boolArg(d.rightsConfirmed) ?? false)) refuse('Confirm that the work is yours to enter.');
+    // Independent Crews (migration 0030): the Producer or a Co-lead can enter for their crew. Empty: a member's own entry.
+    const crewId = txt(d.crewId) ? txt(d.crewId) : null;
+    if (crewId) { const no = await crewEntryRefusal(env, v, crewId, c.id); if (no) refuse(no); }
     let url = btrim(txt(d.filmUrl) ?? '');
     let path = btrim(txt(d.scriptPath) ?? '');
     if (c.kind === SCRIPT) {
@@ -429,13 +465,16 @@ async function submitEntry({ env, actor, request, params }) {
     if (chars(url) > 500) refuse(check('challenge_entries', 'film_url'));
     if (chars(path) > 300) refuse(check('challenge_entries', 'script_path'));
     const [res] = await env.DB.batch([
-      env.DB.prepare(`insert into challenge_entries (id, challenge_id, entrant_id, title, logline, credits, film_url, script_path, script_name, rights_confirmed, created_at, updated_at)
-        values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 1, ?10, ?10)
+      env.DB.prepare(`insert into challenge_entries (id, challenge_id, entrant_id, title, logline, credits, film_url, script_path, script_name, rights_confirmed, created_at, updated_at, crew_id)
+        values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 1, ?10, ?10, ?11)
         on conflict (challenge_id, entrant_id) do update set title = excluded.title, logline = excluded.logline, credits = excluded.credits,
-          film_url = excluded.film_url, script_path = excluded.script_path, script_name = excluded.script_name, updated_at = excluded.updated_at
+          film_url = excluded.film_url, script_path = excluded.script_path, script_name = excluded.script_name, updated_at = excluded.updated_at, crew_id = excluded.crew_id
         returning id`)
-        .bind(crypto.randomUUID(), c.id, v.id, t, btrim(txt(d.logline) ?? ''), btrim(txt(d.credits) ?? ''), url, path, left(btrim(txt(d.scriptName) ?? ''), 160), nowIso()),
+        .bind(crypto.randomUUID(), c.id, v.id, t, btrim(txt(d.logline) ?? ''), btrim(txt(d.credits) ?? ''), url, path, left(btrim(txt(d.scriptName) ?? ''), 160), nowIso(), crewId),
     ]);
+    // Chapter vs chapter: the entry's chapter, set once at first entry (never moved), and whether the entrant shows their name.
+    const chapterStatement = await entryChapterStatement(env, v, c, res.results[0].id, boolArg(d.showOnChapterBoard) ?? null);
+    if (chapterStatement) await chapterStatement.run();
     return json(res.results[0].id);
   });
 }

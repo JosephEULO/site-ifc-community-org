@@ -18,7 +18,8 @@ import { communityStore } from '../api/communityStore';
 import { buildViewer } from '../api/mockApi';
 import { LOUNGE_SPACE_ID } from '../api/seed';
 import { canModerate, canModerateInSpace, isSuperAdmin } from '../permissions';
-import { accessFor } from '../membership/moduleAccess';
+import { memberAccess } from '../membership/memberAccess';
+import { withLevelNames } from '../membership/levelWords';
 import { settingsFor, useSettingsStore } from '../settings/settingsStore';
 import { liveEmbedFromUrl } from '../richtext/embeds';
 import { useLiveStatus } from './status';
@@ -27,7 +28,7 @@ import type { WriteResult } from '../profile/schema';
 import type { Space, Viewer } from '../types';
 import type { MemberCard } from '../collab/types';
 import {
-  CALLS_OFF_NOTE, CAMERA_PROVIDERS, DEFAULT_LIVE_SETTINGS, LIVE_LIMITS, MEETING_CAP, PRIVATE_CALL_SPACE, liveSessionProblems, meetingProblems, otherLiveLink,
+  CALLS_OFF_NOTE, CAMERA_PROVIDERS, DEFAULT_LIVE_SETTINGS, LIVE_LIMITS, LIVE_VIEWERS_MAX, MEETING_CAP, PRIVATE_CALL_SPACE, liveSessionProblems, meetingProblems, otherLiveLink,
   type CallAccess, type CallKind, type LiveAccess, type LiveMessage, type LiveSession, type LiveSettings, type LiveUsage, type Meeting, type MeetingAccess,
   type NewLiveSession, type NewMeeting,
 } from './types';
@@ -108,9 +109,12 @@ function save() { try { window.localStorage.setItem(KEY, JSON.stringify(state));
 function set(next: Partial<State>) { state = { ...state, ...next }; save(); }
 export function resetDemoLive() { state = sample(); try { window.localStorage.removeItem(KEY); } catch { /* ignore */ } useLiveStatus.getState().clear(); emit({ kind: 'changed' }); }
 
+/** The most people in one call, for the preview's group calls (messenger_group_calls), as Meetings use it. */
+export const participantCap = () => state.settings.meetingParticipantCap;
+
 const liveOn = () => adminStore.isModuleOn('live');
 const canSee = (v: Viewer, s: Space | undefined) => Boolean(s) && (s!.visibility === 'public' || s!.visibility === 'members' || isSuperAdmin(v) || v.spaceIds.includes(s!.id));
-const canWatch = (v: Viewer) => Boolean(v.member) && liveOn() && accessFor(adminStore.moduleAccess('live'), v.member?.id ?? null, isSuperAdmin(v)) === 'full';
+const canWatch = (v: Viewer) => Boolean(v.member) && liveOn() && memberAccess(adminStore.moduleAccess('live'), v.member?.id ?? null, isSuperAdmin(v)) === 'full';
 function canGoLive(v: Viewer, space: Space | undefined, camera = false): boolean {
   if (!v.member || v.member.isAi || !space || !liveOn()) return false;
   if (!camera || state.settings.cameraHosts === 'same_as_embedded') return canModerateInSpace(v, space);
@@ -129,7 +133,7 @@ export function liveAccess(claimed: Viewer, spaceId?: string): Promise<LiveAcces
   const space = spaceId ? spaceStore.byId(spaceId) : undefined;
   return delay({
     watch: canWatch(v), goLive: canGoLive(v, space), goLiveCamera: canGoLive(v, space, true),
-    cameraConnected: state.settings.cameraOn, cameraProvider: state.settings.cameraProvider, cameraMinutesLeft: Math.max(state.settings.monthlyMinuteCeiling - state.cameraMinutes, 0),
+    cameraConnected: state.settings.cameraOn, cameraAtCap: false, cameraProvider: state.settings.cameraProvider, cameraMinutesLeft: Math.max(state.settings.monthlyMinuteCeiling - state.cameraMinutes, 0),
   });
 }
 
@@ -178,7 +182,7 @@ export function startSession(claimed: Viewer, input: NewLiveSession): Promise<Wr
   if (mode === 'camera' && state.settings.cameraProvider === 'other') mode = 'other';
   const camera = mode !== 'link';
   if (!v.member) return fail('Sign in to go live.');
-  if (!canGoLive(v, space, camera)) return fail('Only the Super Admin, community moderators and this Space’s moderators can go live here.');
+  if (!canGoLive(v, space, camera)) return fail('Only the Super Admin, community moderators and this Room’s moderators can go live here.');
   const problems = liveSessionProblems(input);
   if (problems.length) return fail(...problems);
   if (state.sessions.some((s) => s.hostId === v.member!.id && s.status === 'live')) return fail('You’re already live. End that session first.');
@@ -195,7 +199,7 @@ export function startSession(claimed: Viewer, input: NewLiveSession): Promise<Wr
     provider = knownOk ? known.provider : other!.provider;
     link = knownOk ? known.href : other!.url;
   } else if (camera) {
-    if (!state.settings.cameraOn) return fail('Live from the camera isn’t connected yet.');
+    if (!state.settings.cameraOn) return fail('Live from the camera isn’t connected yet. Go live with a stream or meeting link instead.');
     if (state.cameraMinutes >= state.settings.monthlyMinuteCeiling) return fail('This month’s camera Live minutes are used up. Embedded Live still works.');
   } else {
     const info = liveEmbedFromUrl(input.link);
@@ -295,6 +299,7 @@ export function liveUsage(claimed: Viewer): Promise<LiveUsage | null> {
     settings: state.settings, minutesThisMonth: state.cameraMinutes, nearLimit: state.cameraMinutes >= (c * state.settings.warnAtPercent) / 100, atLimit: state.cameraMinutes >= c,
     // The preview sends no video, so Realtime's estimate stays at 0.
     realtimeGbThisMonth: 0, realtimeOn: adminStore.isModuleOn('realtime_video'), realtimeNearCap: false, realtimeAtCap: false,
+    liveGbThisMonth: 0, otherGbThisMonth: 0, liveNearCap: false, liveAtCap: false,
   });
 }
 
@@ -302,7 +307,7 @@ export function saveLiveSettings(claimed: Viewer, patch: Partial<LiveSettings>):
   const v = trusted(claimed);
   if (!isSuperAdmin(v)) return fail('Only the Super Admin changes Live settings.');
   const next = { ...state.settings, ...patch };
-  if (!CAMERA_PROVIDERS.includes(next.cameraProvider)) return fail('Choose Cloudflare Stream Live, Agora, Zoom or Other.');
+  if (!CAMERA_PROVIDERS.includes(next.cameraProvider)) return fail('Choose Cloudflare Stream Live, Cloudflare Realtime, Agora, Zoom or Other.');
   if (!Number.isInteger(next.meetingParticipantCap) || next.meetingParticipantCap < MEETING_CAP.min || next.meetingParticipantCap > MEETING_CAP.max) return fail('A meeting holds 2 to 200 people.');
   if (!Number.isInteger(next.monthlyMinuteCeiling) || next.monthlyMinuteCeiling < 0 || next.monthlyMinuteCeiling > 10_000_000) return fail('The monthly ceiling must be a whole number of minutes.');
   if (!Number.isInteger(next.warnAtPercent) || next.warnAtPercent < 1 || next.warnAtPercent > 100) return fail('Warn at a percentage from 1 to 100.');
@@ -310,6 +315,10 @@ export function saveLiveSettings(claimed: Viewer, patch: Partial<LiveSettings>):
   if (next.meetingProvider !== 'zoom' && next.meetingProvider !== 'cloudflare_realtime') return fail('Choose Zoom or Cloudflare Realtime for meetings.');
   if (!Number.isFinite(next.realtimeMonthlyGbCap) || next.realtimeMonthlyGbCap < 0 || next.realtimeMonthlyGbCap > 1_000) return fail('The monthly video cap is 0 to 1,000 GB, the free amount.');
   if (!Number.isInteger(next.realtimeWarnPercent) || next.realtimeWarnPercent < 1 || next.realtimeWarnPercent > 100) return fail('Warn at a percentage from 1 to 100.');
+  if (!Number.isFinite(next.liveMonthlyGbCap) || next.liveMonthlyGbCap < 0) return fail('Live’s monthly limit is 0 GB or more.');
+  if (!Number.isInteger(next.liveViewerLimit) || next.liveViewerLimit < 1 || next.liveViewerLimit > LIVE_VIEWERS_MAX) return fail('A Live session holds 1 to 500 people watching.');
+  // Live's limit is a part of the shared cap, never more than it.
+  next.liveMonthlyGbCap = Math.min(next.liveMonthlyGbCap, next.realtimeMonthlyGbCap);
   set({ settings: next });
   return liveUsage(v).then((u) => ({ ok: true as const, value: u! }));
 }
@@ -360,7 +369,7 @@ export function scheduleMeeting(claimed: Viewer, input: NewMeeting): Promise<Wri
   const space = spaceStore.byId(input.spaceId);
   if (!v.member) return fail('Sign in first.');
   if (!meetingsOn()) return fail('Meetings aren’t switched on.');
-  if (!canHostMeeting(v, space)) return fail('Only the Super Admin, community moderators and this Space’s moderators can start meetings here.');
+  if (!canHostMeeting(v, space)) return fail('Only the Super Admin, community moderators and this Room’s moderators can start meetings here.');
   const problems = meetingProblems(input);
   if (problems.length) return fail(...problems);
   const now = input.startsAt === null;
@@ -432,7 +441,7 @@ export function startPrivateCall(claimed: Viewer, memberId: string, kind: CallKi
   const v = trusted(claimed);
   if (!v.member) return fail('Sign in first.');
   if (!meetingsOn()) return fail(CALLS_OFF_NOTE);
-  if (v.member.isAi || !canWatch(v)) return fail('Calls are part of Emerging Storyteller and up.');
+  if (v.member.isAi || !canWatch(v)) return fail(withLevelNames('Calls are part of Collective+ Emerging and up.'));
   const other = store.byId(memberId);
   if (!other || other.isAi || other.id === v.member.id) return fail('You can’t call this member.');
   const at = new Date().toISOString();

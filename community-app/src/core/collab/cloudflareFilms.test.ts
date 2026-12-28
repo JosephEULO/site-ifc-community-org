@@ -52,12 +52,14 @@ describe('Rough Cuts and the Screening room', () => {
       id: 'f1', kind: 'rough_cut', owner: expect.objectContaining({ id: 'p2', handle: 'anareyes', displayName: 'Ana Reyes' }), title: 'Night Bus',
       logline: filmRow.logline, videoUrl: filmRow.video_url, runtimeMinutes: 12, credits: 'Dir. Ana', feedbackWanted: 'Pacing', audience: 'members', challengeId: null,
       status: 'listed', reviewNote: null, createdAt: filmRow.created_at, listedAt: filmRow.listed_at, votes: 3, votedByMe: true, awards: [{ id: 'a1', title: 'Best Short' }],
+      synopsis: '',
     });
     expect(list[0]!.insight).toBeUndefined();
     expect(list[1]!.owner.displayName).toBe('Deleted member');
     expect(list[1]!.insight).toBe(true);
-    script['GET /films/f1'] = { body: filmRow };
+    script['GET /films/f1'] = { body: { ...filmRow, synopsis: 'Ana drives the last bus.\nA stranger gets on.' } };
     expect((await cf.getFilm(me, 'f1'))!.title).toBe('Night Bus');
+    expect((await cf.getFilm(me, 'f1'))!.synopsis).toBe('Ana drives the last bus.\nA stranger gets on.');
     script['GET /films/f9'] = { body: null };
     expect(await cf.getFilm(me, 'f9')).toBeNull();
     script['GET /challenge-films/ch1'] = { body: [filmRow] };
@@ -70,8 +72,8 @@ describe('Rough Cuts and the Screening room', () => {
     const bad = await cf.submitFilm(me, { ...newFilm, videoUrl: 'https://example.com/a.mp4' });
     expect(bad.ok).toBe(false);
     expect(calls).toHaveLength(0);
-    script['POST /films'] = refusal('Sharing Rough Cuts starts at the Filmmaker tier.');
-    expect(await cf.submitFilm(me, newFilm)).toEqual({ ok: false, errors: ['Sharing Rough Cuts starts at the Filmmaker tier.'] });
+    script['POST /films'] = refusal('Sharing Rough Cuts starts at Collective+ Creator.');
+    expect(await cf.submitFilm(me, newFilm)).toEqual({ ok: false, errors: ['Sharing Rough Cuts starts at Collective+ Creator.'] });
     expect(calls.at(-1)!.body).toEqual(newFilm);
     script['POST /films'] = { body: 'f3' };
     expect(await cf.submitFilm(me, newFilm)).toEqual({ ok: true, value: 'f3' });

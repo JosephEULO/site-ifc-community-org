@@ -13,7 +13,8 @@
     "title": "Escolha seu idioma",
     "intro": "Escolha o idioma que você quer usar. Dá para mudar quando quiser em Configurações ou no fim de qualquer página.",
     "useThis": "Usar este idioma",
-    "notNow": "Agora não"
+    "notNow": "Agora não",
+    "close": "Fechar o cartão de idioma"
   },
   "Bar": {
     "translating": "Traduzindo…",

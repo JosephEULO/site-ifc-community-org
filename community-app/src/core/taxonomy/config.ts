@@ -145,6 +145,60 @@ export const roles: ProfessionalRole[] = [
   crew('post', 'motion-graphics', 'Motion Graphics', ['demo-reel', 'gallery'], ['motion designer', 'mograph']),
 ];
 
+/**
+ * ROLES-002 (owner, Dec 20, 2026: categories "for people that will be fans of film, sponsors and such"; chosen: Film Lover,
+ * Sponsor, Supporter, Industry, Learning). Behind the switch role_categories_v2, which starts off: while it is off these
+ * categories and roles are left out of the live lists (index.ts applyRoleCategoriesV2), so every screen is as before.
+ * They have no crew department, so the picker shows each category as one list. Their accents reuse the three existing
+ * category colours (already checked for contrast in both themes). The data service has the same rows
+ * (migration 0067_role_categories_v2.sql).
+ */
+export const ROLE_CATEGORIES_V2_SWITCH = 'role_categories_v2';
+
+export const categoriesV2: ProfileCategory[] = [
+  { id: 'film-lover', label: 'Film Lover', description: 'Fans, festival-goers, critics, podcasters and film club hosts.', accentVar: '--color-cat-actor', order: 4, active: true },
+  { id: 'sponsor', label: 'Sponsor', description: 'Sponsors, brand partners and investors who back independent film.', accentVar: '--color-cat-filmmaker', order: 5, active: true },
+  { id: 'supporter', label: 'Supporter', description: 'Donors, patrons, venue and location owners and volunteers.', accentVar: '--color-cat-actor', order: 6, active: true },
+  { id: 'industry', label: 'Industry', description: 'Agents, managers, casting, distribution, festivals, publicity and sales.', accentVar: '--color-cat-filmmaker', order: 7, active: true },
+  { id: 'learning', label: 'Learning', description: 'Students, teachers, mentors and aspiring filmmakers.', accentVar: '--color-cat-artist', order: 8, active: true },
+];
+
+export const rolesV2: ProfessionalRole[] = [
+  // Film Lover
+  r('film-fan', 'Film Fan', 'film-lover', [], ['fan', 'cinephile', 'movie lover', 'film lover']),
+  r('festival-goer', 'Festival-goer', 'film-lover', [], ['festival goer', 'festivals']),
+  r('critic', 'Critic or Reviewer', 'film-lover', ['writing-samples'], ['critic', 'reviewer', 'film critic', 'film reviewer']),
+  r('podcaster', 'Podcaster', 'film-lover', ['audio-samples'], ['podcast', 'podcast host']),
+  r('film-club-host', 'Film Club Host', 'film-lover', [], ['film club', 'film society', 'screening host']),
+  // Sponsor
+  r('sponsor', 'Sponsor', 'sponsor', [], ['sponsorship']),
+  r('brand-partner', 'Brand Partner', 'sponsor', [], ['brand', 'partner', 'brand partnership']),
+  r('investor', 'Investor', 'sponsor', [], ['financier', 'film finance', 'backer']),
+  // Supporter
+  r('donor', 'Donor or Patron', 'supporter', [], ['donor', 'patron', 'philanthropist']),
+  r('venue-owner', 'Venue or Location Owner', 'supporter', ['gallery'], ['venue', 'location owner', 'property owner', 'cinema owner']),
+  r('volunteer', 'Volunteer', 'supporter', [], ['volunteering']),
+  // Industry (Casting Director is not repeated: the existing casting-director role is linked into this list, see categoryLinks)
+  r('agent-manager', 'Agent or Manager', 'industry', [], ['agent', 'manager', 'talent agent', 'talent manager', 'literary agent']),
+  r('distributor', 'Distributor', 'industry', [], ['distribution', 'film distributor']),
+  r('festival-programmer', 'Festival Programmer', 'industry', [], ['programmer', 'festival director', 'curator']),
+  r('publicist', 'Publicist', 'industry', [], ['pr', 'publicity', 'press']),
+  r('sales-agent', 'Sales Agent', 'industry', [], ['sales', 'international sales', 'sales agency']),
+  // Learning (the website's "Student / Emerging" choice links to Student)
+  r('student', 'Student', 'learning', [], ['film student', 'emerging', 'student / emerging']),
+  r('film-teacher', 'Film Teacher or Educator', 'learning', [], ['teacher', 'educator', 'film teacher', 'professor', 'instructor']),
+  r('mentor', 'Mentor', 'learning', [], ['mentoring', 'coach']),
+  r('aspiring-filmmaker', 'Aspiring Filmmaker', 'learning', [], ['aspiring', 'beginner', 'emerging filmmaker', 'new filmmaker']),
+];
+
+/**
+ * Existing roles also listed under another category, so nothing is defined twice: the role keeps its one id and its own
+ * category (Casting Director stays Filmmaker › Directing) and is offered in the linked category's list too.
+ */
+export const categoryLinks: Record<string, string[]> = {
+  industry: ['casting-director'],
+};
+
 export const MAX_ROLES = 3;
 
 /**

@@ -83,7 +83,8 @@ test('off by default, as on Supabase: no keys means not connected, no Stripe cal
   assert.deepEqual((await get(off, ana, `/billing/summary?member=${ben.id}`)).body.errors, ['Member not found.']);
   assert.deepEqual((await get(off, null, '/billing/plans')).body, [
     { tier: 'storyteller', price_cents: 999, trial_days: 0, stripe_price_id: null }, { tier: 'talent', price_cents: 1999, trial_days: 0, stripe_price_id: null },
-    { tier: 'filmmaker', price_cents: 2999, trial_days: 0, stripe_price_id: null }, { tier: 'studio', price_cents: 4999, trial_days: 0, stripe_price_id: null },
+    { tier: 'filmmaker', price_cents: 2999, trial_days: 0, stripe_price_id: null }, { tier: 'talent_creator', price_cents: 3999, trial_days: 0, stripe_price_id: null },
+    { tier: 'studio', price_cents: 4999, trial_days: 0, stripe_price_id: null },
   ], 'Supabase’s starting plans while D1 has no rows');
   const plan = await post(off, ana, '/billing/checkout-plan', { tier: 'talent' });
   assert.deepEqual(plan.body, { tier: 'talent', priceCents: 1999, trialDays: 0, stripePriceId: null, stripeCustomerId: null, profileId: ana.id, codeId: null, promotionCodeId: null, code: null, ready: false });
@@ -200,7 +201,7 @@ test('discount codes: made, listed, checked and switched (create_discount_code, 
   const plan = await post(off, ana, '/billing/checkout-plan', { tier: 'talent', code: 'FEST-26' });
   assert.deepEqual([plan.body.codeId, plan.body.promotionCodeId, plan.body.trialDays, plan.body.code.valid], [c.body.id, 'promo_Fest2026', 0, true]);
   assert.deepEqual((await post(off, ana, '/billing/checkout-plan', { tier: 'talent', code: 'nope' })).body.errors, ['That code isn\'t valid.']);
-  assert.deepEqual((await post(off, ana, '/billing/checkout-plan', { tier: 'community' })).body.errors, ['Community Member is free: there\'s nothing to pay.']);
+  assert.deepEqual((await post(off, ana, '/billing/checkout-plan', { tier: 'community' })).body.errors, ['Community is free: there\'s nothing to pay.']);
 // An AI account's session counts as signed out (AI and demo accounts never sign in).
   assert.equal((await post(off, bot, '/billing/checkout-plan', { tier: 'talent' })).status, 401);
 
@@ -241,7 +242,7 @@ test('Ambassadors and referral links: hosting a Space, the link shown once, clic
   assert.deepEqual([made.tokenHint, made.clicks, made.signups], [made.token.slice(-4), 0, 0]);
   const stored = await off.db.prepare('select lower(hex(token_hash)) as h, token_hint from referral_links where id = ?1').bind(made.id).first();
   assert.equal(stored.h, await sha256Hex(made.token), 'only the SHA-256 of the token is kept (private.invite_hash)');
-  assert.deepEqual((await get(off, ana, '/billing/referral-link')).body, { id: made.id, tokenHint: made.tokenHint, createdAt: made.createdAt, clicks: 0, signups: 0 });
+  assert.deepEqual((await get(off, ana, '/billing/referral-link')).body, { id: made.id, tokenHint: made.tokenHint, shortCode: null, createdAt: made.createdAt, clicks: 0, signups: 0 });
 
   assert.deepEqual((await post(off, null, '/billing/referral-click', { token: 'nope' })).body, { valid: false });
   assert.deepEqual((await post(off, null, '/billing/referral-click', { token: made.token })).body, { valid: true, referrer: 'Ana Reyes' });

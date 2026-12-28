@@ -3,9 +3,10 @@ import { useEffect, useRef, useState } from 'react';
 import { endMeeting, RealtimeRoom, realtimeCall, type Meeting } from '@/core/live';
 import { useViewer } from '@/core/auth/useViewer';
 import { t as tr, useT } from '@/core/i18n';
-import { Button, Card, Icon } from '@/design-system';
+import { Button } from '@/design-system';
 import { Errors } from '@/features/admin/AdminDialog';
 import { useAdminMutation } from '@/features/admin/useAdminMutation';
+import { DarkFrame } from './DarkFrame';
 
 /** One video, kept playing as its stream changes. Others' tiles play sound; your own is muted so you don't hear yourself. */
 function Tile({ stream, label, mine }: { stream: MediaStream; label: string; mine?: boolean }) {
@@ -23,7 +24,8 @@ type Phase = 'out' | 'joining' | 'in' | 'left';
 
 /**
  * A meeting on Cloudflare Realtime (Admin, Live picks the provider; the module is in Admin, Modules). You join seeing and
- * hearing everyone; your camera and microphone stay off until you turn them on.
+ * hearing everyone; your camera and microphone stay off until you turn the camera on the first time. After that each has its own
+ * button: turning the camera off doesn't mute you.
  */
 export function RealtimeMeetingRoom({ meeting, canRun }: { meeting: Meeting; canRun: boolean }) {
   const { viewer } = useViewer();
@@ -36,6 +38,8 @@ export function RealtimeMeetingRoom({ meeting, canRun }: { meeting: Meeting; can
   const [names, setNames] = useState<Map<string, string>>(new Map());
   const [camera, setCamera] = useState(false);
   const [mic, setMic] = useState(true);
+  /** Sharing has started: the microphone is heard, camera on or off, until it is muted, so Mute is always there. */
+  const [sharing, setSharing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const end = useAdminMutation(async () => { await room.current?.leave(); room.current = null; return endMeeting(viewer, meeting.id); }, () => { setPhase('left'); setNote(tr('live:Room.endedForAll')); });
 
@@ -44,9 +48,9 @@ export function RealtimeMeetingRoom({ meeting, canRun }: { meeting: Meeting; can
   async function join() {
     setError(null);
     setPhase('joining');
-    const r = new RealtimeRoom(meeting.id, { call: realtimeCall }, {
+    const r = new RealtimeRoom(meeting.id, { call: realtimeCall, mic, camera: false }, {
       onPeers: (streams, who) => { setPeers(streams); setNames(who); },
-      onStopped: (reason) => { room.current = null; setCamera(false); setPhase('left'); setNote(reason); },
+      onStopped: (reason) => { room.current = null; setCamera(false); setSharing(false); setPhase('left'); setNote(reason); },
     });
     try {
       await r.join();
@@ -62,7 +66,7 @@ export function RealtimeMeetingRoom({ meeting, canRun }: { meeting: Meeting; can
 
   async function toggleCamera() {
     setError(null);
-    try { await room.current?.setCamera(!camera); setCamera(!camera); }
+    try { await room.current?.setCamera(!camera); setCamera(!camera); if (!camera) setSharing(true); }
     catch (e) { setError(e instanceof Error && e.name === 'NotAllowedError' ? tr('live:Room.allowCamera') : e instanceof Error ? e.message : tr('live:CameraStage.cameraFailed')); }
   }
 
@@ -72,6 +76,7 @@ export function RealtimeMeetingRoom({ meeting, canRun }: { meeting: Meeting; can
     await room.current?.leave();
     room.current = null;
     setCamera(false);
+    setSharing(false);
     setPeers(new Map());
     void qc.invalidateQueries({ queryKey: ['meeting', meeting.id] });
     setPhase('left');
@@ -88,21 +93,14 @@ export function RealtimeMeetingRoom({ meeting, canRun }: { meeting: Meeting; can
           {peers.size === 0 && !camera && <p className="col-span-full self-center p-6 text-center text-sm text-white/70" role="status">{t('Room.aloneIn')}</p>}
         </div>
       ) : (
-        <Card className="grid aspect-video place-items-center bg-[linear-gradient(135deg,#2a2118,#0b0b0d)] p-6 text-center">
-          <span className="flex flex-col items-center gap-3">
-            <Icon name="film" className="size-8 text-muted" />
-            <span className="font-display text-xl">{phase === 'left' ? t('MeetingPage.meeting') : t('Room.joinOnVideo')}</span>
-            <span className="max-w-sm text-sm text-muted" role="status">
-              {phase === 'left' ? note : phase === 'joining' ? t('Room.joining') : t('Room.offUntil')}
-            </span>
-            <Button type="button" onClick={() => void join()} disabled={phase === 'joining'}>{phase === 'left' ? t('Room.joinAgain') : t('Room.join')}</Button>
-          </span>
-        </Card>
+        <DarkFrame title={phase === 'left' ? t('MeetingPage.meeting') : t('Room.joinOnVideo')} note={phase === 'left' ? note : phase === 'joining' ? t('Room.joining') : t('Room.offUntil')}>
+          <Button type="button" onClick={() => void join()} disabled={phase === 'joining'}>{phase === 'left' ? t('Room.joinAgain') : t('Room.join')}</Button>
+        </DarkFrame>
       )}
       {phase === 'in' && (
         <div className="flex flex-wrap items-center gap-3">
           <Button type="button" variant="secondary" onClick={() => void toggleCamera()}>{camera ? t('Room.cameraOff') : t('Room.cameraOn')}</Button>
-          {camera && <Button type="button" variant="secondary" onClick={toggleMic} aria-pressed={!mic}>{mic ? t('Room.mute') : t('Room.unmute')}</Button>}
+          {sharing && <Button type="button" variant="secondary" onClick={toggleMic} aria-pressed={!mic}>{mic ? t('Room.mute') : t('Room.unmute')}</Button>}
           <Button type="button" variant="secondary" onClick={() => void leave()}>{t('Room.leave')}</Button>
           {canRun && <Button type="button" variant="ghost" onClick={() => end.run(undefined)} disabled={end.pending}>{t('Room.endForAll')}</Button>}
           <span className="text-sm text-muted" role="status">{t('Room.inCall', { count: peers.size + 1 })}</span>

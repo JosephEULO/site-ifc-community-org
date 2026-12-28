@@ -6,10 +6,169 @@
     <meta name="theme-color" content="#0b0b0d" />
     <meta name="description" content="The Indie Film Collective community: actors, artists and filmmakers sharing work, crewing up and making films together." />
     <title>Indie Film Collective</title>
+    <script>
+      // Member themes (THEMES-001): put the member's colour theme on before the first paint, so it never flashes gold.
+      // The app writes this copy (src/core/themes, THEME_BOOT_KEY) only while the member_themes switch is on and a theme
+      // other than Golden Hour is chosen, and removes it otherwise; with nothing saved this does nothing.
+      try {
+        var b = JSON.parse(localStorage.getItem('ifc-theme-v1') || 'null');
+        if (b && typeof b.id === 'string' && (b.mode === 'dark' || b.mode === 'light') && b.vars && typeof b.vars === 'object') {
+          var r = document.documentElement;
+          for (var k in b.vars) if (/^--color-[a-z0-9-]+$/.test(k) && /^#[0-9a-f]{6}$/i.test(b.vars[k])) r.style.setProperty(k, b.vars[k]);
+          r.dataset.theme = b.mode;
+          r.dataset.palette = b.id;
+          var m = document.querySelector('meta[name="theme-color"]');
+          if (m && /^#[0-9a-f]{6}$/i.test(b.vars['--color-ink'] || '')) m.setAttribute('content', b.vars['--color-ink']);
+        }
+      } catch (e) { /* ignore */ }
+    </script>
+    <script>
+      // The site's files failed to load (RELEASE-001). For a few seconds around a release Cloudflare can answer a file's
+      // address with this page instead of the file, and the browser then keeps that wrong copy for hours, so the app never
+      // starts and the page stays blank. This says so, swaps the wrong copies for fresh ones and loads the page again: at
+      // most four times in ten minutes, then it leaves a button. It is written here because the app's own code can't run then.
+      (function () {
+        var KEY = 'ifc-fresh-files', WAITS = [0, 4000, 10000, 20000], WINDOW = 600000, LIMIT = 15000, HERE = location.origin + '/assets/';
+        var WORDS = {
+          en: ['Getting the newest version of the site…', 'The page did not load. Check your connection and try again.', 'Try again'],
+          es: ['Cargando la versión más reciente del sitio…', 'La página no se cargó. Revisa tu conexión e inténtalo de nuevo.', 'Intentar de nuevo'],
+          fr: ['Chargement de la dernière version du site…', 'La page ne s’est pas chargée. Vérifiez votre connexion et réessayez.', 'Réessayer'],
+          pt: ['Carregando a versão mais recente do site…', 'A página não carregou. Verifique sua conexão e tente novamente.', 'Tentar novamente']
+        };
+        var running = false;
+        // Browsers list only the first 250 files a page asked for unless told otherwise; files() reads that list.
+        if (window.performance && performance.setResourceTimingBufferSize) performance.setResourceTimingBufferSize(1000);
+
+        function words() {
+          var list = [];
+          try { list.push(localStorage.getItem('ifc-language')); } catch (e) { /* storage blocked */ }
+          list = list.concat(navigator.languages || [navigator.language]);
+          for (var i = 0; i < list.length; i++) {
+            var code = String(list[i] || '').slice(0, 2).toLowerCase();
+            if (WORDS.hasOwnProperty(code)) return { code: code, text: WORDS[code] };
+          }
+          return { code: 'en', text: WORDS.en };
+        }
+        function whenParsed(run) {
+          if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+        }
+        // The message covers the page; the button shows only once the page has stopped trying by itself.
+        function show(stopped) {
+          var w = words(), box = document.getElementById('ifc-fresh-files');
+          if (!box) {
+            box = document.createElement('div');
+            box.id = 'ifc-fresh-files';
+            box.setAttribute('role', 'status');
+            box.lang = w.code;
+            box.style.cssText = 'position:fixed;inset:0;z-index:2147483647;pointer-events:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:24px;text-align:center;font:500 17px/1.5 Inter,system-ui,sans-serif;background:var(--color-ink,#0b0b0d);color:var(--color-text,#f5f1e8)';
+            box.appendChild(document.createElement('p')).style.margin = '0';
+            document.body.appendChild(box);
+          }
+          box.firstChild.textContent = w.text[stopped ? 1 : 0]; // after the box is in the page, so screen readers say it
+          if (stopped && !box.querySelector('button')) {
+            var button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = w.text[2];
+            button.style.cssText = 'min-height:44px;padding:10px 24px;border:1px solid currentColor;border-radius:999px;background:transparent;color:inherit;font:inherit;cursor:pointer';
+            button.onclick = function () { button.disabled = true; freshen(files(), true).then(reload); };
+            box.appendChild(button);
+            button.focus();
+          }
+        }
+        function reload() { location.reload(); }
+
+        // The scripts and styles under /assets/ this page names or has asked for so far (a page file with nothing of its own
+        // to load gets no tag), and `extra`, the one that just failed.
+        function files(extra) {
+          var found = [extra], out = [], i, tags = document.querySelectorAll('script[src],link[rel="modulepreload"],link[rel="stylesheet"]');
+          for (i = 0; i < tags.length; i++) found.push(tags[i].src || tags[i].href);
+          var past = window.performance && performance.getEntriesByType ? performance.getEntriesByType('resource') : [];
+          for (i = 0; i < past.length; i++) found.push(past[i].name);
+          for (i = 0; i < found.length; i++) {
+            var url = String(found[i] || '');
+            if (url.indexOf(HERE) === 0 && /\.(js|css)$/.test(url) && out.indexOf(url) < 0) out.push(url);
+          }
+          return out;
+        }
+        // Reads each file as the browser holds it, however old, and asks the site again for any that isn't really a script or
+        // a style. With `all`, every file is asked for again. Never fails, and never holds the page longer than LIMIT.
+        function freshen(urls, all) {
+          function good(url, cache) {
+            return fetch(url, { cache: cache }).then(function (r) {
+              var type = r.headers.get('content-type') || '';
+              // Read to the end, or the browser doesn't keep the fresh copy.
+              return r.arrayBuffer().then(function () { return r.ok && /javascript|css/i.test(type); });
+            }).catch(function () { return false; });
+          }
+          var jobs = Promise.all(urls.map(function (url) {
+            return all ? good(url, 'reload') : good(url, 'force-cache').then(function (ok) { return ok || good(url, 'reload'); });
+          }));
+          return Promise.race([jobs, new Promise(function (done) { setTimeout(done, LIMIT); })]).catch(function () {});
+        }
+
+        // Says how many times this tab has already tried in the last ten minutes and counts this one; -1 with storage
+        // blocked, when a reload could go round for ever.
+        function countTry() {
+          try {
+            var past = JSON.parse(sessionStorage.getItem(KEY) || 'null');
+            var n = past && Date.now() - past.t < WINDOW ? past.n : 0;
+            sessionStorage.setItem(KEY, JSON.stringify({ n: n + 1, t: Date.now() }));
+            return n;
+          } catch (e) { return -1; }
+        }
+        function appIsUp() {
+          var root = document.getElementById('root');
+          return !!(root && root.firstChild);
+        }
+        // No more tries: the button, unless the app came up anyway (only its style is missing), which is never covered.
+        function stop() {
+          if (!appIsUp()) { show(true); return; }
+          var box = document.getElementById('ifc-fresh-files');
+          if (box) box.parentNode.removeChild(box);
+          running = false;
+        }
+        // The app never started: wait a little longer each time, because the release may still be spreading.
+        function recover() {
+          if (running) return;
+          running = true;
+          whenParsed(function () {
+            // A second later, so an app that comes up with only its style missing is seen first.
+            if (navigator.onLine === false) { setTimeout(stop, 1000); return; }
+            var n = countTry();
+            if (!(n >= 0 && n < WAITS.length)) { setTimeout(stop, 1000); return; }
+            show(false);
+            setTimeout(function () { freshen(files()).then(reload); }, WAITS[n]);
+          });
+        }
+        // The app is running and a file it opens later failed (src/core/operations/staleChunkReload.ts, which also makes sure
+        // this happens once a minute at most): no wait and no button, so a working app is never left covered.
+        window.ifcRecoverFiles = function (failed) {
+          if (running) return;
+          running = true;
+          show(false);
+          freshen(files(failed)).then(reload);
+        };
+
+        window.addEventListener('error', function (event) {
+          var el = event.target;
+          if (!el || (el.tagName !== 'SCRIPT' && !(el.tagName === 'LINK' && el.rel === 'stylesheet'))) return;
+          if (String(el.src || el.href).indexOf(HERE) !== 0) return;
+          if (appIsUp()) return; // the app is running: it deals with its own later files
+          recover();
+        }, true);
+      })();
+    </script>
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <!-- iPhone allows notifications only from the Home Screen, and only with this (MSG-008). It caches nothing. -->
+    <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600;700&family=Fraunces:ital,wght@0,400..800;1,400..800&display=swap"
       rel="stylesheet"
     />
   </head>

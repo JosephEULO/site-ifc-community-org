@@ -43,6 +43,11 @@ describe('reading an upload path', () => {
     expect(parseIncomingPath(`${ME}/post/abcdefgh12.jpg`)).toEqual({ owner: ME, purpose: 'post', fileId: 'abcdefgh12', ext: 'jpg' });
     expect(parseIncomingPath(`${ME}/picture/space/${SPACE}/banner/abcdefgh12.PNG`)).toMatchObject({ purpose: 'picture', kind: 'space', ownerId: SPACE, slot: 'banner', ext: 'png' });
     expect(parseIncomingPath(`${ME}/picture/site/home_banner/banner/abcdefgh12.webp`)).toMatchObject({ kind: 'site', ownerId: 'home_banner' });
+    // Resource pictures and Rough Cuts event covers go through the same upload (the data service decides who may).
+    expect(parseIncomingPath(`${ME}/picture/resource/${SPACE}/avatar/abcdefgh12.jpg`)).toMatchObject({ kind: 'resource', ownerId: SPACE, slot: 'avatar' });
+    expect(parseIncomingPath(`${ME}/picture/rough_cut_event/${SPACE}/banner/abcdefgh12.jpg`)).toMatchObject({ kind: 'rough_cut_event', ownerId: SPACE, slot: 'banner' });
+    // Chapter covers (Chapters on D1, Code check H1): the media Worker must accept them too.
+    expect(parseIncomingPath(`${ME}/picture/chapter/${SPACE}/banner/abcdefgh12.jpg`)).toMatchObject({ kind: 'chapter', ownerId: SPACE, slot: 'banner' });
     for (const bad of [`${ME}/post/short.jpg`, `${ME}/post/abcdefgh12.mp4`, `${ME}/reel/abcdefgh12.jpg`, `${ME}/post/../abcdefgh12.jpg`,
       `not-a-uuid/post/abcdefgh12.jpg`, `${ME}/picture/space/${SPACE}/cover/abcdefgh12.jpg`, `${ME}/picture/site/elsewhere/banner/abcdefgh12.jpg`]) {
       expect(parseIncomingPath(bad), bad).toBeNull();
@@ -130,6 +135,7 @@ describe('sizes and places', () => {
     expect(banner.main).toBe(`space/${SPACE}/banner/2400/abcdefgh12.webp`);
     expect(banner.files.map((f) => f.path)).toEqual([2400, 1200, 640].map((w) => `space/${SPACE}/banner/${w}/abcdefgh12.webp`));
     expect(banner.original.path).toBe(`pictures/space/${SPACE}/banner/abcdefgh12.png`);
+    expect(planOutputs(parseIncomingPath(`${ME}/picture/rough_cut_event/${SPACE}/banner/abcdefgh12.png`)!, ok).main).toBe(`rough_cut_event/${SPACE}/banner/2400/abcdefgh12.webp`);
   });
 });
 

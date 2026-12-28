@@ -1,0 +1,45 @@
+{
+  "manifestVersion": 1,
+  "id": "connector.core.spark-score",
+  "kind": "connector",
+  "category": "core",
+  "version": "1.0.0",
+  "owner": "Community",
+  "provider": "core.spark-score",
+  "consumers": [
+    "module.chapters"
+  ],
+  "contexts": [
+    "chapter"
+  ],
+  "permissions": [
+    "spark-score.read",
+    "spark-score.manage-rules"
+  ],
+  "provides": [
+    "score.current",
+    "score.history",
+    "score.breakdown",
+    "score.model-admin"
+  ],
+  "dependencies": {
+    "required": [
+      {
+        "capability": "core.spark-score",
+        "version": "^1.0.0"
+      },
+      {
+        "capability": "framework.context",
+        "version": "^1.0.0"
+      },
+      {
+        "capability": "core.permissions",
+        "version": "^1.0.0"
+      }
+    ],
+    "optional": [],
+    "conditional": [],
+    "external": []
+  },
+  "failure": "Report unavailable or insufficient data explicitly and retain prior historical scores"
+}

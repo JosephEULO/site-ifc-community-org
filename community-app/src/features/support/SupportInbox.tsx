@@ -12,6 +12,7 @@ import { fmtDateTime, Trans, useT } from '@/core/i18n';
 import { Button, Card, EmptyState, MockBadge, PageHeader, Pill, Skeleton } from '@/design-system';
 import { Errors, inputClass, labelClass } from '@/features/admin/AdminDialog';
 import { useAdminMutation } from '@/features/admin/useAdminMutation';
+import { useSignedUrl } from '@/features/media/useSignedUrl';
 import { SupportChatView } from './SupportChatView';
 
 /** Bug report statuses; the words are in support.json under BugRow.status. */
@@ -106,6 +107,7 @@ function BugRow({ bug }: { bug: BugReport }) {
         {bug.whereSeen && <><dt>{t('BugRow.where')}</dt><dd>{bug.whereSeen}</dd></>}
         {bug.device && <><dt>{t('BugRow.device')}</dt><dd>{bug.device}</dd></>}
         {bug.steps && <><dt>{t('BugRow.steps')}</dt><dd className="whitespace-pre-wrap">{bug.steps}</dd></>}
+        {bug.screenshots?.length ? <><dt>{t('BugRow.screenshots')}</dt><dd><ul className="flex flex-wrap gap-2">{bug.screenshots.map((p, i) => <li key={p}><BugShot path={p} n={i + 1} /></li>)}</ul></dd></> : null}
       </dl>
       <label className={labelClass}>{t('BugRow.note')}<input className={inputClass} maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)} /></label>
       <div className="flex flex-wrap gap-2" role="group" aria-label={t('BugRow.statusOf', { what: bug.whatHappened.slice(0, 40) })}>
@@ -162,5 +164,17 @@ function HelperSettingsForm({ value }: { value: SupportSettings }) {
         </form>
       </Card>
     </section>
+  );
+}
+
+/** A bug report's screenshot, through a signed link (the reporter and the support team may read it); opens full size. */
+function BugShot({ path, n }: { path: string; n: number }) {
+  const { t } = useT('support');
+  const { url } = useSignedUrl('post-images', path);
+  if (!url) return <span className="inline-block size-20 border border-line bg-surface-2" aria-hidden />;
+  return (
+    <a href={url} target="_blank" rel="noreferrer" aria-label={t('BugRow.openShot', { n })} className="block border border-line hover:border-tungsten">
+      <img src={url} alt="" className="size-20 object-cover" />
+    </a>
   );
 }

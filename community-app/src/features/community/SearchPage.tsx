@@ -10,8 +10,13 @@ import { Avatar, ButtonLink, DateTile, EmptyState, Icon, PageHeader, Reveal, Ske
 import { PostCard } from '../feed/PostCard';
 import { SavedMemberRows, useSavedMembers } from '../studio/members/SavedMembers';
 import { useMembersById } from '@/core/members/useMembersById';
+import { adminStore } from '@/core/api/adminStore';
+import { getSavedMembers, getSpotlight } from '@/core/directory';
+import { MemberCard } from '../studio/members/MembersParts';
+import { MemberCardGrid } from '../studio/members/MemberCardGrid';
 import { Trans, useT } from '@/core/i18n';
 import { postKindText, resourceCategoryText } from './labels';
+import { SavedMore } from './SavedMore';
 
 function Section({ title, count, children }: { title: string; count: number; children: React.ReactNode }) {
   if (!count) return null;
@@ -24,6 +29,52 @@ function Section({ title, count, children }: { title: string; count: number; chi
 }
 
 const rowClass = 'block border border-line bg-surface px-4 py-3 text-sm transition hover:border-tungsten/60';
+
+type FoundMember = NonNullable<SearchResults['members']>[number];
+
+/** One short line per member, the look while the search cards switch is off (and while a card's details load). */
+function MemberRow({ m, big = false }: { m: FoundMember; big?: boolean }) {
+  return <Link to={`/members/${m.handle}`} className={`${rowClass} flex items-center gap-3`}><Avatar member={m} size={big ? 'row' : 'sm'} />{m.displayName}<span className="text-xs text-muted">@{m.handle}</span></Link>;
+}
+
+/**
+ * The members a search found. While the search_member_cards switch is on they're the Members page's own cards (Joey,
+ * 2026-11-27: "Show them as cards. like in the member section"): big photo, Online sign, name, role and city, skills,
+ * Connect. Search sends only names and photos, so the cards' details come in one batch for all of them, in the order
+ * found; anyone still loading (or not returned) keeps the short line until they arrive.
+ */
+function MemberResults({ members }: { members: FoundMember[] }) {
+  const { t } = useT('community');
+  const { viewer, account } = useViewer();
+  const version = useSession((s) => s.storeVersion);
+  // The cards carry Save and Connect from the Members page, so they follow its switch too (code check Low 2).
+  const cardsOn = adminStore.isModuleOn('search_member_cards') && adminStore.isModuleOn('members');
+  const signedIn = Boolean(viewer.member);
+  const full = useMembersById(cardsOn ? members.map((m) => m.id) : []);
+  // The same lists (and cache keys) the Members page reads, so Save and the staff Spotlight menu match it.
+  const { data: saved = [] } = useQuery({ queryKey: ['saved-members', account.id, version], queryFn: () => getSavedMembers(viewer), enabled: cardsOn && signedIn });
+  const { data: spotlight = [] } = useQuery({ queryKey: ['member-spotlight', account.id, version], queryFn: () => getSpotlight(viewer), enabled: cardsOn && signedIn });
+  if (members.length === 0) return null;
+  const title = t('common:members');
+  if (!cardsOn) {
+    return <Section title={title} count={members.length}>{members.map((m) => <li key={m.id}><MemberRow m={m} /></li>)}</Section>;
+  }
+  const savedSet = new Set(saved);
+  const spotSet = new Set(spotlight.map((p) => p.memberId));
+  return (
+    <section aria-label={title} className="mt-8">
+      <h2 className="label-caps mb-3 text-muted">{title} <span className="tabular-nums">({members.length})</span></h2>
+      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4" data-testid="search-member-cards">
+        {members.map((m) => {
+          const member = full.get(m.id);
+          return member
+            ? <MemberCard key={m.id} member={member} saved={savedSet.has(m.id)} inSpotlight={spotSet.has(m.id)} layout="grid" />
+            : <li key={m.id}><MemberRow m={m} big /></li>;
+        })}
+      </ul>
+    </section>
+  );
+}
 
 function Results({ r }: { r: SearchResults }) {
   const { t } = useT('community');
@@ -48,9 +99,7 @@ function Results({ r }: { r: SearchResults }) {
           );
         })}
       </Section>
-      <Section title={t('common:members')} count={r.members?.length ?? 0}>
-        {r.members?.map((m) => <li key={m.id}><Link to={`/members/${m.handle}`} className={`${rowClass} flex items-center gap-3`}><Avatar member={m} size="sm" />{m.displayName}<span className="text-xs text-muted">@{m.handle}</span></Link></li>)}
-      </Section>
+      <MemberResults members={r.members ?? []} />
       <Section title={t('SearchPage.spaces')} count={r.spaces?.length ?? 0}>
         {r.spaces?.map((s) => <li key={s.id}><Link to={s.slug === 'lab' ? '/lab' : `/spaces/${s.slug}`} className={rowClass}><span className="font-medium">{s.name}</span> <span className="text-muted">{s.tagline}</span></Link></li>)}
       </Section>
@@ -87,7 +136,7 @@ export function SearchPage() {
         <input
           id="community-search" type="search" value={q} autoFocus onChange={(e) => setQ(e.target.value)}
           placeholder={t('SearchPage.placeholder')}
-          className="w-full border border-line bg-surface py-3.5 ps-11 pe-4 text-sm placeholder:text-muted focus:border-tungsten focus:outline-none"
+          className="w-full border border-line bg-[var(--color-input)] py-3.5 ps-11 pe-4 text-sm placeholder:text-muted focus:border-tungsten focus:outline-none"
         />
       </form>
       {!viewer.member && <p className="mt-2 text-xs text-muted"><Trans t={t} i18nKey="SearchPage.signedOut" components={{ a: <Link to="/join" className="text-tungsten hover:underline" /> }} /></p>}
@@ -117,14 +166,18 @@ export function SavedPage() {
   const items = (ids ?? []).map((id) => byId.get(id)).filter((x): x is NonNullable<typeof x> => Boolean(x));
   return (
     <div>
-      <PageHeader eyebrow={t('SavedPage.eyebrow')} title={t('SavedPage.title')}>{t('SavedPage.intro')}</PageHeader>
+      <PageHeader eyebrow={t('SavedPage.eyebrow')} title={t('SavedPage.title')}>{adminStore.isModuleOn('saved_everything') ? t('SavedPage.introAll') : t('SavedPage.intro')}</PageHeader>
       {/* Saved members sit beside saved posts (Joey, 2026-11-16: "it needs to show up in the saved panel too"). */}
       {savedMembers.members.length > 0 && (
         <section aria-labelledby="saved-members" className="mb-8 rounded-xl border border-line bg-surface p-5">
           <h2 id="saved-members" className="label-caps mb-4 text-muted">{t('SavedPage.savedMembers')} <span className="tabular-nums">({savedMembers.members.length})</span></h2>
-          <SavedMemberRows members={savedMembers.members} size="row" />
+          {/* As the Members page's cards (Joey, 2026-11-29: "Members to appear as cards everywhere"). */}
+          <MemberCardGrid testId="saved-member-cards" rowsClassName="flex flex-col gap-3"
+            items={savedMembers.members.map((m) => ({ id: m.id, member: m, row: <li><SavedMemberRows members={[m]} size="row" /></li> }))} />
         </section>
       )}
+      {/* Projects, casting calls and jobs saved elsewhere (switch saved_everything). */}
+      <SavedMore />
       <section aria-labelledby="saved-posts">
         <h2 id="saved-posts" className="label-caps mb-3 text-muted">{t('SavedPage.savedPosts')}</h2>
         {isLoading || !feed ? <Skeleton className="h-40" /> : items.length === 0

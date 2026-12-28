@@ -8,6 +8,7 @@ import type { ProjectPreview } from '@/core/types';
 import { Icon } from '@/design-system';
 import { photoOr, PhotoImg, Pill, SectionTitle, StudioCard, toneFor, useStudioPhoto } from '../kit';
 import { poolPhoto } from '../photos';
+import { projectBlurb } from '@/features/projects/ProjectDetails';
 import { useHomeModules } from './useHomeModules';
 import { stageText } from '../terms';
 import { fmtList, useT } from '@/core/i18n';
@@ -26,7 +27,7 @@ function Slide({ project, id, hidden }: { project: ProjectPreview; id: string; h
         <Link to={`/projects/${project.id}`} className="font-display text-xl leading-tight hover:text-tungsten">{project.title}</Link>
         {project.stage && <Pill tone={toneFor(project.stage)}>{stageText(project.stage)}</Pill>}
       </div>
-      <p className="mt-1 line-clamp-2 text-sm leading-snug text-text">{project.summary}</p>
+      <p className="mt-1 line-clamp-2 text-sm leading-snug text-text">{projectBlurb(project)}</p>
       {seeking && (
         <p className="mt-2 flex items-start gap-1.5 text-sm text-text">
           <Icon name="users" className="mt-0.5 size-4 shrink-0 text-tungsten" />

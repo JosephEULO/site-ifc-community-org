@@ -2,6 +2,8 @@
   "title": "Your badges",
   "private": "Only you see your badges. Pin the ones you want on your profile.",
   "count": "{{earned}} of {{total}} earned",
+  "earnedHeading": "Earned",
+  "toEarnHeading": "Still to earn",
   "earnedOn": "Earned {{date}}",
   "notYet": "Not earned yet",
   "pin": "Pin to profile",
@@ -18,7 +20,16 @@
     "first_project": "Greenlit",
     "joined_crew": "Crew Member",
     "first_challenge_entry": "In the Running",
-    "first_event": "Front Row"
+    "first_event": "Front Row",
+    "fellow_starter": "Usher",
+    "collective_fellow_1": "Collective Fellow I",
+    "collective_fellow_2": "Collective Fellow II",
+    "collective_fellow_3": "Collective Fellow III",
+    "collective_fellow_4": "Collective Fellow IV",
+    "luminary": "Luminary",
+    "beta_tester": "Pilot Tester",
+    "beta_builder": "Pilot Builder",
+    "founding_builder": "Founding Builder"
   },
   "how": {
     "profile_ready": "Add a photo, a bio, a role and where you’re based.",
@@ -28,6 +39,42 @@
     "first_project": "Start your first project.",
     "joined_crew": "Join someone else’s project team.",
     "first_challenge_entry": "Enter your first Challenge.",
-    "first_event": "Go to your first event."
+    "first_event": "Go to your first event.",
+    "fellow_starter": "Have 10 people send the sign-up card through your invite link.",
+    "collective_fellow_1": "Bring in 5 people who become members through your invite link.",
+    "collective_fellow_2": "Bring in 10 people who become members through your invite link.",
+    "collective_fellow_3": "Bring in 20 people who become members through your invite link.",
+    "collective_fellow_4": "Bring in 50 people who become members through your invite link.",
+    "luminary": "Reach a SparkScore of 100.",
+    "beta_tester": "Reach 25 Pilot Builder points with feedback the team has reviewed.",
+    "beta_builder": "Reach 100 Pilot Builder points.",
+    "founding_builder": "Reach 250 Pilot Builder points."
+  },
+  "luminary": {
+    "eyebrow": "Top badge",
+    "motto": "You light the way for others.",
+    "whyMine": "You filled in every part of your SparkScore: your profile, your posts, your comments and everything else it counts.",
+    "whyNotYet": "Fill in every part of your SparkScore, from your profile to your posts and comments, and it’s yours.",
+    "whyTheirs": "Given for filling in every part of the SparkScore: a full profile, posts, comments and everything else it counts.",
+    "howHeading": "How to earn",
+    "keepHeading": "Yours to keep",
+    "keep": "It stays even if your score dips later.",
+    "keepTheirs": "It stays even if the score dips later.",
+    "open": "About the {{badge}} badge",
+    "close": "Close"
+  },
+  "fellow": {
+    "eyebrow": "Collective Fellow",
+    "whatStarter": "For showing people the way in: ten people asked to join through your invite.",
+    "whatLevel": "For growing the Collective: people who became members because you invited them.",
+    "keep": "It stays once it’s yours, and each level is kept as you go higher.",
+    "keepTheirs": "It stays once earned."
+  },
+  "founding": {
+    "label": "Founding Member",
+    "about": "Joined the Indie Film Collective before 2027",
+    "grant": "Make Founding Member",
+    "revoke": "Remove Founding Member",
+    "failed": "That didn’t work. Try again."
   }
 }

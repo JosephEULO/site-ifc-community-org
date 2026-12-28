@@ -2,7 +2,7 @@ import clsx from 'clsx';
 import { forwardRef, useId } from 'react';
 
 /** The text input look shared by every form. Invalid fields get a red border through aria-invalid. */
-export const inputClass = 'w-full border border-line bg-surface-2 px-3 py-3 text-sm text-text placeholder:text-muted focus:border-tungsten focus:outline-none aria-[invalid=true]:border-danger';
+export const inputClass = 'w-full border border-line bg-[var(--color-input)] px-3 py-3 text-sm text-text placeholder:text-muted focus:border-tungsten focus:outline-none aria-[invalid=true]:border-danger';
 
 export const fieldLabelClass = 'mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-muted';
 

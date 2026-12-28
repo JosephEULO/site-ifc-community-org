@@ -1,6 +1,6 @@
 /** Who gets a pass: members picked in Admin, or rows from a spreadsheet (names and roles typed by the team). */
-import { getRole, roles, roleText } from '@/core/taxonomy';
-import { groupForRole, rankedRoleIds, type RoleColorGroup, type RoleColorSettings } from '@/core/roleColors';
+import { getRole, roles, roleText, roleTitleText } from '@/core/taxonomy';
+import { groupForRole, type RoleColorGroup, type RoleColorSettings } from '@/core/roleColors';
 import type { Member } from '@/core/types';
 
 export interface PassRole {
@@ -25,10 +25,11 @@ export function personFromMember(m: Member, origin: string): PassPerson {
   return {
     key: m.id,
     name: m.displayName,
-    roles: rankedRoleIds(m.roles).slice(0, 3).map((id) => {
-      const role = getRole(id);
-      return { roleId: id, text: role ? roleText(role) : id };
-    }),
+    // The title each role shows on the member's profile ("Show as", e.g. Actress), translated (Governor, report 42).
+    roles: [...(m.roles ?? [])].sort((a, b) => a.rank - b.rank).slice(0, 3).map((s) => ({
+      roleId: s.roleId,
+      text: getRole(s.roleId) ? roleTitleText(s) : s.roleId,
+    })),
     qrUrl: m.handle ? `${origin}/members/${m.handle}` : undefined,
   };
 }
@@ -82,6 +83,15 @@ const COLUMNS = {
   number: ['pass number', 'number', 'pass', 'id', 'número', 'numéro'],
 } as const;
 
+/** Links longer than this are left off passes: a QR code can't hold them and they're usually tracking links (code check, Low 4). */
+export const MAX_LINK = 1000;
+
+/** A link a pass can use: http or https, and short enough for a QR code. */
+export function safeLink(link: string | undefined): string | undefined {
+  const v = (link ?? '').trim();
+  return /^https?:\/\//i.test(v) && v.length <= MAX_LINK ? v : undefined;
+}
+
 export const SAMPLE_CSV = 'name,primary role,secondary role,third role,chapter,profile link\n'
   + 'Jordan Ellis,Cinematographer,Director,Producer,New York City,\n'
   + 'Dana Morales,Actor,Writer,,New York City,\n';
@@ -111,7 +121,7 @@ export function peopleFromCsv(text: string): PassPerson[] {
         return { roleId, text: role ? roleText(role) : text };
       }),
       chapter: at(r, idx.chapter) || undefined,
-      qrUrl: /^https?:\/\//i.test(link) ? link : undefined,
+      qrUrl: safeLink(link),
       number: at(r, idx.number) || undefined,
     }];
   });

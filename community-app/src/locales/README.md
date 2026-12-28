@@ -46,7 +46,7 @@ export function SaveBar() {
 ## Terms kept as names
 
 Kept in English in every language: Indie Film Collective, IFC, Indie Film Lab, Rough Cuts, Rough Cuts Insight,
-Emerging Storyteller (a member level), Spotlight, the Lounge (as a place name), product names (Stripe, Zoom, ...).
+Collective+ Emerging (a member level), Spotlight, the Lounge (as a place name), product names (Stripe, Zoom, ...).
 "Replies are written by AI." is always shown, translated (`common:aiReplies`).
 
 Film terms use the industry's words in each language: es "rodaje", "cortometraje", "director de fotografía";

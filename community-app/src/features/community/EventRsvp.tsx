@@ -17,12 +17,18 @@ function headline(a: Attendance): string {
   return parts.join(' · ');
 }
 
-/** RSVP, sign-up and add-to-calendar for one event (milestone 8). */
-export function EventRsvp({ event }: { event: CommunityEvent }) {
+/** The attendance query's key, so other parts of the event page read the same data. */
+export const attendanceKey = (eventId: string, memberId: string | undefined) => ['attendance', eventId, memberId] as const;
+
+/**
+ * RSVP state and actions for one event. Shared by the RSVP row below and the cinematic event page's RSVP card
+ * (cinematic_event_page), so both follow the same rules for sign-ups, places and the waitlist.
+ */
+export function useEventRsvp(event: CommunityEvent) {
   const { t } = useT('community');
   const { viewer } = useViewer();
   const qc = useQueryClient();
-  const key = ['attendance', event.id, viewer.member?.id];
+  const key = attendanceKey(event.id, viewer.member?.id);
   const { data: a } = useQuery({ queryKey: key, queryFn: () => getAttendance(viewer, event.id) });
   const [error, setError] = useState<string | null>(null);
   const [announce, setAnnounce] = useState('');
@@ -35,13 +41,25 @@ export function EventRsvp({ event }: { event: CommunityEvent }) {
       void qc.invalidateQueries({ queryKey: ['attendance', event.id] }); void qc.invalidateQueries({ queryKey: ['event-directory'] });
     },
   });
-  if (!a) return null;
   const past = Date.parse(event.startsAt) < Date.now() - 43_200_000;
   const cancelled = event.status === 'cancelled';
-  const closed = !!a.registrationClosesAt && Date.parse(a.registrationClosesAt) < Date.now();
-  const full = a.capacity != null && a.going >= a.capacity;
-  const goingLabel = a.registrationRequired ? (full ? t('EventRsvp.joinWaitlist') : t('EventRsvp.signUp')) : full ? t('EventRsvp.joinWaitlist') : t('EventRsvp.goingButton');
-  const canAct = Boolean(viewer.member) && !past && !cancelled;
+  const closed = !!a?.registrationClosesAt && Date.parse(a.registrationClosesAt) < Date.now();
+  const full = !!a && a.capacity != null && a.going >= a.capacity;
+  const goingLabel = a?.registrationRequired ? (full ? t('EventRsvp.joinWaitlist') : t('EventRsvp.signUp')) : full ? t('EventRsvp.joinWaitlist') : t('EventRsvp.goingButton');
+  const isMember = Boolean(viewer.member);
+  const canAct = isMember && !past && !cancelled;
+  return { a, rsvp, error, announce, past, cancelled, closed, full, goingLabel, canAct, isMember };
+}
+
+/** The "3 going · 2 interested" line. */
+export const attendanceHeadline = headline;
+
+/** RSVP, sign-up and add-to-calendar for one event (milestone 8). */
+export function EventRsvp({ event }: { event: CommunityEvent }) {
+  const { t } = useT('community');
+  const { viewer } = useViewer();
+  const { a, rsvp, error, announce, past, cancelled, closed, goingLabel, canAct } = useEventRsvp(event);
+  if (!a) return null;
   return (
     <div className="mt-4 border-t border-line pt-4">
       <p className="text-sm text-muted">{headline(a)}{a.registrationRequired && <span> · {a.registrationClosesAt ? t('EventRsvp.signUpNeededCloses', { date: fmtDate(a.registrationClosesAt, { month: 'short', day: 'numeric' }) }) : t('EventRsvp.signUpNeeded')}</span>}</p>

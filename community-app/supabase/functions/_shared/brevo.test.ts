@@ -8,7 +8,7 @@ describe('newsletter email', () => {
   it('escapes the text, keeps paragraphs and turns https addresses into links', () => {
     const e = renderNewsletter({ subject: 'News', body: 'Hello <b>all</b>.\nSecond line.\n\nSee https://example.test/a?x=1&y=2.', unsubscribeUrl: UNSUB });
     expect(e.html).toContain('Hello &lt;b&gt;all&lt;/b&gt;.<br>Second line.');
-    expect(e.html).toContain('<a href="https://example.test/a?x=1&amp;y=2" style="color:#8a6d1f">https://example.test/a?x=1&amp;y=2</a>.');
+    expect(e.html).toContain('<a href="https://example.test/a?x=1&amp;y=2" style="color:#836102">https://example.test/a?x=1&amp;y=2</a>.');
     expect(e.html).not.toContain('<b>');
     expect(e.html).toContain(UNSUB.replace('&', '&amp;'));
     expect(e.text).toContain(`Unsubscribe: ${UNSUB}`);
@@ -38,8 +38,8 @@ describe('newsletter email', () => {
   it('opens with the logo on the dark band, with a text fallback when pictures are blocked', () => {
     const e = renderNewsletter({ subject: 'News', body: 'Hi', unsubscribeUrl: UNSUB, siteUrl: 'https://site.test/' });
     expect(e.html).toContain('bgcolor="#14120f"');
-    expect(e.html).toContain('border-bottom:3px solid #c8a24a');
-    expect(e.html).toMatch(/<img src="https:\/\/site\.test\/email\/ifc-logo\.png" width="180" height="61" alt="Indie Film Collective" style="[^"]*color:#c8a24a/);
+    expect(e.html).toContain('border-bottom:3px solid #fcc01a');
+    expect(e.html).toMatch(/<img src="https:\/\/site\.test\/email\/ifc-logo\.png" width="180" height="61" alt="Indie Film Collective" style="[^"]*color:#fcc01a/);
     expect(e.html).toContain('<a href="https://site.test" style="text-decoration:none">');
     // Table layout, at most 600px, with a phone rule.
     expect(e.html).toContain('max-width:600px');

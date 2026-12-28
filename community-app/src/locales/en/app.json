@@ -6,7 +6,9 @@
     "home": "Indie Film Collective home"
   },
   "Nav": {
-    "soon": "Soon"
+    "soon": "Soon",
+    "ideas": "Suggest a feature",
+    "feedback": "Feedback"
   },
   "DemoBanner": {
     "title": "Demo mode",
@@ -25,7 +27,8 @@
     "more": "More",
     "moreDescription": "Other sections of the community",
     "moreSections": "More sections",
-    "footer": "Site footer"
+    "footer": "Site footer",
+    "legalStatus": "Incorporated nonprofit · Federal 501(c)(3) recognition pending"
   },
   "AccountSwitcher": {
     "viewingAs": "Viewing as",
@@ -34,6 +37,26 @@
     "profileSetup": "Profile setup",
     "signInScreens": "Sign-in screens",
     "signInScreensHint": "How the live site's sign-in looks"
+  },
+  "ViewAs": {
+    "menuLabel": "View as",
+    "visitor": "Visitor (signed out)",
+    "choose": "Choose a view",
+    "stop": "Stop viewing as {{level}}",
+    "banner": "Viewing as {{level}}",
+    "bannerHint": "Look only: changes are turned off.",
+    "exit": "Exit",
+    "exitLabel": "Exit View as",
+    "region": "View as",
+    "rolesLabel": "Roles",
+    "role_moderator": "Moderator",
+    "role_sponsor": "Sponsor",
+    "role_space_admin": "Space Admin"
+  },
+  "Maintenance": {
+    "banner": "Back soon",
+    "bannerHint": "The Collective is read-only for a short while for maintenance. You can look around; changes are paused.",
+    "region": "Maintenance"
   },
   "BuildInfo": {
     "title": "Build details. Tap to copy.",
@@ -50,7 +73,7 @@
   "Modules": {
     "feed": "Home",
     "discover": "Discover",
-    "spaces": "Spaces",
+    "spaces": "Rooms",
     "lounge": "Lounge",
     "lab": "Indie Film Lab",
     "members": "Members",
@@ -72,15 +95,18 @@
     "search": "Search",
     "saved": "Saved",
     "help": "Help",
-    "admin": "Admin"
+    "report-bug": "Report a bug",
+    "admin": "Admin",
+    "chapters": "Chapters",
+    "crews": "indie crews"
   },
   "ModulesShort": {
     "lab": "Lab"
   },
   "NavGroups": {
     "community": "Community",
-    "create": "Make and work",
-    "learn": "Learn",
+    "create": "Make and gigs",
+    "learn": "Level-Up",
     "staff": "Staff",
     "more": "More"
   }

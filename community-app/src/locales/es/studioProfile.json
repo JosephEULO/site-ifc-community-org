@@ -1,7 +1,7 @@
 {
   "Header": {
     "edit": "Editar perfil",
-    "admin": "Admin: banner y foto",
+    "admin": "Banner y foto",
     "more": "Más acciones",
     "breadcrumb": "Ruta de navegación",
     "members": "Miembros",
@@ -85,8 +85,6 @@
     "noWork": "Todavía no hay reels ni trabajos compartidos.",
     "noCredits": "Todavía no hay créditos.",
     "tmdbImport": "También puedes importar créditos de TMDB en tu <a>editor de perfil</a>.",
-    "showPicture": "Mostrar la foto de perfil sobre el banner",
-    "showPictureHint": "Activado de forma predeterminada. Desactivado: el banner se muestra sin la foto de perfil.",
     "coverNote": "Si no tiene un banner propio, el perfil muestra la foto de portada del Studio; cámbiala con “Cambiar foto” en la portada."
   },
   "Visitor": {

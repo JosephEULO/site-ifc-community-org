@@ -36,10 +36,10 @@ describe('arranging Home cards (Joey, 2026-11-15)', () => {
     const user = userEvent.setup();
     const view = renderHome();
     await user.click(await screen.findByRole('button', { name: 'Arrange cards' }, W));
-    expect(cardsIn('Center column cards')).toEqual(['Featured projects', 'Community at a Glance', 'Featured members', 'Your Spaces']);
-    await user.click(screen.getByRole('button', { name: 'Move Your Spaces up' }));
+    expect(cardsIn('Center column cards')).toEqual(['Featured projects', 'Community at a Glance', 'Featured members', 'Your Rooms']);
+    await user.click(screen.getByRole('button', { name: 'Move Your Rooms up' }));
     await user.click(screen.getByRole('button', { name: 'Move Indie Film Lab to Center column' }));
-    expect(cardsIn('Center column cards')).toEqual(['Featured projects', 'Community at a Glance', 'Your Spaces', 'Featured members', 'Indie Film Lab']);
+    expect(cardsIn('Center column cards')).toEqual(['Featured projects', 'Community at a Glance', 'Your Rooms', 'Featured members', 'Indie Film Lab']);
     // Each card's handle can be picked up from the keyboard too.
     expect(screen.getByRole('button', { name: /^Move Featured projects, 1 of 5/ })).toHaveAttribute('aria-roledescription', 'sortable');
     await user.click(screen.getByRole('button', { name: 'Done' }));
@@ -49,9 +49,9 @@ describe('arranging Home cards (Joey, 2026-11-15)', () => {
     view.unmount();
     renderHome();
     await user.click(await screen.findByRole('button', { name: 'Arrange cards' }, W));
-    expect(cardsIn('Center column cards')).toEqual(['Featured projects', 'Community at a Glance', 'Your Spaces', 'Featured members', 'Indie Film Lab']);
+    expect(cardsIn('Center column cards')).toEqual(['Featured projects', 'Community at a Glance', 'Your Rooms', 'Featured members', 'Indie Film Lab']);
     await user.click(screen.getByRole('button', { name: 'Reset layout' }));
-    expect(cardsIn('Center column cards')).toEqual(['Featured projects', 'Community at a Glance', 'Featured members', 'Your Spaces']);
+    expect(cardsIn('Center column cards')).toEqual(['Featured projects', 'Community at a Glance', 'Featured members', 'Your Rooms']);
     expect(await getCardLayout(me, 'home')).toBeNull();
   });
 

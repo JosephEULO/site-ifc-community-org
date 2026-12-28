@@ -90,7 +90,15 @@
     "applicants_one": "candidatura",
     "applicants_other": "candidaturas",
     "applicantsTitle_one": "{{count}} candidatura",
-    "applicantsTitle_other": "{{count}} candidaturas"
+    "applicantsTitle_other": "{{count}} candidaturas",
+    "archived": "Arquivada",
+    "archivedNote": "Arquivada: fechou há mais de 90 dias, então só quem publicou, a equipe e os membros que a salvaram podem vê-la.",
+    "delete": "Apagar",
+    "deleteCall": "Apagar esta chamada de elenco de vez? As candidaturas vão junto, e ela sai dos Salvos de todos.",
+    "deleteJob": "Apagar esta vaga de vez? As candidaturas vão junto, e ela sai dos Salvos de todos.",
+    "deleteForGood": "Apagar de vez",
+    "keepIt": "Manter",
+    "deleting": "Apagando…"
   },
   "Common": {
     "joinFree": "Entre grátis",
@@ -139,7 +147,7 @@
     "sample": "Chamadas de exemplo",
     "intro": "Testes e papéis em todo o Coletivo. Encontre seu próximo papel ou monte o elenco do seu projeto.",
     "membersOnly": "As chamadas de elenco são para membros",
-    "membersOnlyBody": "Entre grátis para ver os papéis abertos, e candidate-se a partir do plano Talent.",
+    "membersOnlyBody": "Entre grátis para ver os papéis abertos, e candidate-se a partir do plano Collective+ Talent.",
     "kinds": "Tipos de papel",
     "search": "Buscar chamadas de elenco",
     "searchPlaceholder": "Busque por título, papel, cidade ou palavra-chave…",
@@ -159,8 +167,8 @@
     "aside": "Seu elenco",
     "post": "Publicar uma chamada de elenco",
     "postNote": "As candidaturas chegam só para você.",
-    "upgradePost": "Publicar chamadas de elenco começa no plano Filmmaker.",
-    "upgradeApply": "Candidatar-se a chamadas de elenco começa no plano Talent.",
+    "upgradePost": "Publicar chamadas de elenco começa no plano Collective+ Creator.",
+    "upgradeApply": "Candidatar-se a chamadas de elenco começa no plano Collective+ Talent.",
     "mine": "Minhas chamadas de elenco",
     "about": "Sobre as chamadas de elenco",
     "aboutLine": "Cada candidatura vai só para a pessoa que publicou a chamada, com seu perfil e seu reel.",
@@ -222,7 +230,7 @@
     "aside": "Suas vagas",
     "post": "Publicar uma vaga",
     "postNote": "Toda vaga informa o pagamento. As candidaturas chegam só para você.",
-    "upgrade": "Publicar em Vagas começa no plano Filmmaker.",
+    "upgrade": "Publicar em Vagas começa no plano Collective+ Creator.",
     "myPosts": "Minhas vagas publicadas"
   },
   "Job": {

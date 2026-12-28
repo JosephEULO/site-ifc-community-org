@@ -61,7 +61,7 @@ after(() => w?.mf.dispose());
 test('everything here is the Super Admin’s alone, except reading the switches ("module switches are public")', async () => {
   for (const [method, path] of [['GET', '/admin/settings'], ['GET', '/admin/audit'], ['POST', '/admin/modules/events'], ['POST', '/admin/spaces'],
     ['POST', `/admin/spaces/${CREW}/settings`], ['POST', `/admin/spaces/${CREW}/modules/events`], ['POST', '/admin/roles'], ['POST', '/admin/roles/actor'],
-    ['POST', '/admin/roles/actor/retired'], ['POST', '/admin/role-groups/category/actor'], ['POST', '/admin/members'], ['POST', `/admin/members/${ana.id}/sign-in`]]) {
+    ['POST', '/admin/roles/actor/retired'], ['POST', '/admin/role-groups/category/actor'], ['POST', '/admin/members'], ['POST', `/admin/members/${ana.id}/sign-in`], ['POST', '/admin/module-access/talent']]) {
     assert.equal((await w.call(path, { method, token: mod.token, body: method === 'POST' ? {} : undefined })).status, 403, `${method} ${path} for a moderator`);
     assert.equal((await w.call(path, { method, body: method === 'POST' ? {} : undefined })).status, 401, `${method} ${path} for a visitor`);
   }
@@ -275,7 +275,7 @@ test('adding a member by email invite: checks, the profile, roles, tier, Spaces,
     // Swap the stored code for one we know, as the auth tests do.
     const { keyedHash } = await import('../src/auth/crypto.js');
     await w2.db.prepare('update email_codes set code_hash = ?2 where email = ?1').bind('dee@example.test', await keyedHash('test-secret-that-is-long-enough-0123456789', 'code', 'dee@example.test', '123456')).run();
-    const signedIn = await w2.call('/auth/email/verify', { method: 'POST', body: { email: 'dee@example.test', code: '123456' } });
+    const signedIn = await w2.call('/auth/email/verify', { method: 'POST', body: { join: true, email: 'dee@example.test', code: '123456' } });
     assert.equal(signedIn.body.result, 'ok', 'joining is closed, but the invited member can sign in');
     assert.equal(signedIn.body.isNew, false);
     const me = await w2.call('/me', { token: signedIn.body.token });
@@ -325,6 +325,37 @@ test('the audit log: newest first, with who did each, before and after, sign-in 
   assert.deepEqual(changed.actor.profile_roles, []);
   const plain = log.find((r) => r.summary === 'Turned on events');
   assert.equal(plain.detail, null);
-  assert.equal(plain.before, null);
+  // Switch changes carry what they changed (Admin > Modules, Recently changed reads it).
+  assert.deepEqual([plain.before, plain.after], [{ module: 'events', on: false }, { module: 'events', on: true }]);
   assert.equal(typeof plain.id, 'number');
+});
+
+test('who can use a module: any Super Admin saves the rule every check reads, with the audit line; everyone else is refused (super-admin sets module tiers)', async () => {
+  const second = await person({ name: 'Second Admin', handle: 'secondadmin', role: 'super_admin' });
+  const rule = { kind: 'min', tier: 'community', below: 'view' };
+  assert.deepEqual((await post(admin, '/admin/module-access/talent', { rule })).body, rule);
+  assert.deepEqual(JSON.parse((await w.db.prepare("select rule from module_access where module_id = 'talent'").first()).rule), rule);
+  assert.deepEqual((await post(second, '/admin/module-access/talent', { rule: { kind: 'pick', tiers: ['studio', 'talent'], below: 'locked' } })).body,
+    { kind: 'pick', tiers: ['talent', 'studio'], below: 'locked' }, 'a second Super Admin can change it too; tiers come back in order');
+  const audit = await lines("select summary, detail from audit_log where summary = 'Changed who can use talent' order by id");
+  assert.equal(audit.length, 2);
+  assert.match(JSON.parse(audit[0].detail), /→ Everyone \(others can look\)$/);
+  assert.match(JSON.parse(audit[1].detail), /Everyone → Collective\+ Talent, Studio$/);
+  assert.equal((await post(second, '/admin/module-access/talent', { rule: { kind: 'pick', tiers: ['talent', 'studio'], below: 'locked' } })).status, 200);
+  assert.equal((await lines("select 1 from audit_log where summary = 'Changed who can use talent'")).length, 2, 'saving the same rule writes nothing');
+
+  assert.equal((await post(mod, '/admin/module-access/talent', { rule })).status, 403, 'a moderator');
+  assert.equal((await post(ben, '/admin/module-access/talent', { rule })).status, 403, 'a member');
+  assert.equal((await post(null, '/admin/module-access/talent', { rule })).status, 401, 'a visitor');
+  assert.deepEqual((await post(admin, '/admin/module-access/lab_applications', { rule })).body.errors, ['Indie Film Lab is approval-only, so it has no tier setting.']);
+  assert.deepEqual((await post(admin, '/admin/module-access/badges', { rule })).body.errors, ['Unknown module.']);
+  for (const bad of [null, { kind: 'min', tier: 'gold', below: 'view' }, { kind: 'min', tier: 'talent', below: 'hidden' }, { kind: 'pick', tiers: 'talent', below: 'view' }]) {
+    assert.deepEqual((await post(admin, '/admin/module-access/jobs', { rule: bad })).body.errors, ['Choose which tiers can use it.'], JSON.stringify(bad));
+  }
+
+  assert.deepEqual((await post(admin, '/admin/module-access/jobs', { rule: { kind: 'pick', tiers: [], below: 'locked' } })).body.errors, ['Choose which tiers can use it.'], 'Admins only is for Live alone');
+  assert.deepEqual((await post(admin, '/admin/module-access/live', { rule: { kind: 'pick', tiers: [], below: 'locked' } })).body, { kind: 'pick', tiers: [], below: 'locked' });
+  const read = await get(null, '/module-access');
+  assert.equal(read.status, 200, 'the rules are public, as on Supabase');
+  assert.deepEqual(read.body.find((r) => r.id === 'talent'), { id: 'talent', rule: { kind: 'pick', tiers: ['talent', 'studio'], below: 'locked' } });
 });

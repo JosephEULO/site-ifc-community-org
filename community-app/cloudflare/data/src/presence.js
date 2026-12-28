@@ -6,20 +6,25 @@
 //     leaves or flips their switch, it sleeps and costs nothing. Pings are answered without waking it.
 //   - The Worker checks the session before the page reaches the Object, and tells it who the member is. A visitor or
 //     a page without a session can see the list but is never on it.
+//   - The saved setting decides (FOUNDER-001): with it off, none of the member's open pages lists them, on any device, and
+//     a change saved on one device reaches the pages open on the others (tellPresence).
 //   - Members are listed only while "Show when I'm online" is on (the page sends {"type":"show","on":true}).
 // Free plan: SQLite-backed Durable Objects only (no storage is used here), 100,000 requests a day and 13,000 GB-s a
 // day of awake time; past either, new connections fail and the app falls back by itself (presenceSocket.ts).
-import { sha256Hex } from './actor.js';
+import { isAllowedOrigin } from './origins.js';
+import { sha256Hex, sessionHardEnd } from './actor.js';
 
 export const PRESENCE_PROTOCOL = 'ifc-presence';
 /** Who the Worker says this is. Set only by the Worker, after it checked the session; a client's copy is dropped. */
 export const MEMBER_HEADER = 'X-Presence-Member';
+/** Set by the Worker when the member's saved setting is off: this page is theirs, and is not to be listed. */
+const HIDDEN_HEADER = 'X-Presence-Hidden';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const MAX_IDS = 5000;
 
 const attachmentOf = (ws) => {
   const a = ws.deserializeAttachment() ?? {};
-  return { id: typeof a.id === 'string' && UUID.test(a.id) ? a.id : null, show: a.show === true };
+  return { id: typeof a.id === 'string' && UUID.test(a.id) ? a.id : null, show: a.show === true, hidden: a.hidden === true };
 };
 
 /** Everyone who's here and has their switch on. */
@@ -28,7 +33,7 @@ export function onlineIds(sockets, except) {
   for (const ws of sockets) {
     if (ws === except) continue;
     const a = attachmentOf(ws);
-    if (a.id && a.show) ids.add(a.id);
+    if (a.id && a.show && !a.hidden) ids.add(a.id);
     if (ids.size >= MAX_IDS) break;
   }
   return [...ids].sort();
@@ -44,16 +49,28 @@ export class PresenceRoom {
   }
 
   async fetch(req) {
+    // From this Worker only: handlePresence passes nothing on but GET.
+    if (req.method === 'POST') return this.setHidden(await req.json());
     if (req.headers.get('Upgrade')?.toLowerCase() !== 'websocket') return new Response('Use a WebSocket.', { status: 426 });
     const claimed = req.headers.get(MEMBER_HEADER) ?? '';
     const pair = new WebSocketPair();
     const [client, server] = [pair[0], pair[1]];
     this.state.acceptWebSocket(server);
-    server.serializeAttachment({ id: UUID.test(claimed) ? claimed : null, show: false });
+    server.serializeAttachment({ id: UUID.test(claimed) ? claimed : null, show: false, hidden: req.headers.get(HIDDEN_HEADER) === '1' });
     server.send(JSON.stringify({ type: 'online', ids: onlineIds(this.state.getWebSockets()) }));
     // Name the subprotocol back only when the page offered it (a page that offered none must get none).
     const offered = (req.headers.get('Sec-WebSocket-Protocol') ?? '').split(',').map((s) => s.trim()).includes(PRESENCE_PROTOCOL);
     return new Response(null, { status: 101, webSocket: client, headers: offered ? { 'Sec-WebSocket-Protocol': PRESENCE_PROTOCOL } : {} });
+  }
+
+  /** The member saved "Show when I'm online": every page they have open follows, whatever that page last said. */
+  setHidden({ id, hidden }) {
+    for (const ws of this.state.getWebSockets()) {
+      const a = attachmentOf(ws);
+      if (a.id === id && a.hidden !== hidden) ws.serializeAttachment({ ...a, hidden });
+    }
+    this.broadcast();
+    return new Response(null, { status: 204 });
   }
 
   async webSocketMessage(ws, message) {
@@ -100,9 +117,27 @@ export function offeredToken(req) {
 /** The member a data service session belongs to; null for a visitor or a session that has ended. */
 export async function memberFor(env, token) {
   if (!token) return null;
-  const row = await env.DB.prepare(`select s.profile_id from sessions s join profiles p on p.id = s.profile_id
+  const row = await env.DB.prepare(`select s.profile_id, s.created_at from sessions s join profiles p on p.id = s.profile_id
     where s.token_hash = ?1 and s.expires_at > strftime('%Y-%m-%dT%H:%M:%fZ', 'now') and p.deleted_at is null and p.is_ai = 0 and p.is_demo = 0`).bind(await sha256Hex(token)).first();
-  return row?.profile_id ?? null;
+  // Audit M3: a session older than SESSION_MAX_DAYS is over here too.
+  if (!row || sessionHardEnd(env, row.created_at) <= new Date().toISOString()) return null;
+  return row.profile_id;
+}
+
+/** "Show when I'm online" as saved on the account. Off: the member can see the list and is never on it, whatever the page sends. */
+export async function showsOnline(env, memberId) {
+  const row = await env.DB.prepare('select show_online from account_settings where profile_id = ?1').bind(memberId).first();
+  return (row?.show_online ?? 1) === 1;
+}
+
+const room = (env) => env.PRESENCE.get(env.PRESENCE.idFromName('online'));
+
+/** After "Show when I'm online" is saved. The setting is already stored, so a failure here never fails the save. */
+export async function tellPresence(env, memberId, showOnline) {
+  if (!env.PRESENCE) return;
+  try {
+    await room(env).fetch(new Request('https://presence/hidden', { method: 'POST', body: JSON.stringify({ id: memberId, hidden: !showOnline }) }));
+  } catch (e) { console.error('presence: the saved setting did not reach the open pages', e?.message); }
 }
 
 /** GET /presence: only pages from the app's own addresses, session checked, then on to the one Object. */
@@ -110,12 +145,14 @@ export async function handlePresence(req, env) {
   if (!env.PRESENCE) return Response.json({ error: 'presence_not_set_up' }, { status: 503 });
   if (req.headers.get('Upgrade')?.toLowerCase() !== 'websocket') return Response.json({ error: 'use_websocket' }, { status: 426 });
   const origin = req.headers.get('Origin') ?? '';
-  const allowed = String(env.ALLOWED_ORIGINS ?? '').split(',').map((o) => o.trim()).filter(Boolean);
-  if (!allowed.includes(origin)) return Response.json({ error: 'forbidden' }, { status: 403 });
+  if (!(await isAllowedOrigin(env, origin))) return Response.json({ error: 'forbidden' }, { status: 403 });
   const member = await memberFor(env, offeredToken(req));
   const headers = new Headers(req.headers);
   headers.delete(MEMBER_HEADER);
-  if (member) headers.set(MEMBER_HEADER, member);
-  const stub = env.PRESENCE.get(env.PRESENCE.idFromName('online'));
-  return stub.fetch(new Request(req.url, { method: 'GET', headers }));
+  headers.delete(HIDDEN_HEADER);
+  if (member) {
+    headers.set(MEMBER_HEADER, member);
+    if (!(await showsOnline(env, member))) headers.set(HIDDEN_HEADER, '1');
+  }
+  return room(env).fetch(new Request(req.url, { method: 'GET', headers }));
 }

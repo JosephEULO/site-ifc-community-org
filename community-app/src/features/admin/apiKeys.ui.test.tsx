@@ -37,7 +37,8 @@ describe('Admin, API keys', () => {
     await user.type(field, CLAUDE);
     await user.click(within(form).getByRole('button', { name: 'Save' }));
     expect(await within(form).findByText(/^Saved, ending …WXYZ/, undefined, W)).toBeInTheDocument();
-    expect(field).toHaveValue('');
+    // The field is cleared in the render after the save (can lag the message under load).
+    await waitFor(() => expect(field).toHaveValue(''), W);
     expect(document.body.textContent).not.toContain(CLAUDE.slice(0, 16));
     // The preview's check only says whether every value is saved; nothing is sent.
     await user.click(within(claude).getByRole('button', { name: /Check connection/ }));

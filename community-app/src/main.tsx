@@ -6,6 +6,7 @@ import { RouterProvider } from 'react-router';
 import { router } from './app/router';
 import './styles.css';
 import { installErrorReporter } from '@/core/operations/errorReporter';
+import { installStaleChunkReload } from '@/core/operations/staleChunkReload';
 import { createAppQueryClient } from '@/core/queryClient';
 import '@/core/i18n';
 
@@ -16,6 +17,7 @@ const loadMotionFeatures = () => import('./app/motionFeatures').then((mod) => mo
 const queryClient = createAppQueryClient();
 
 installErrorReporter();
+installStaleChunkReload();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -8,6 +8,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { listAllMembers } from '@/core/api';
 import { adminStore } from '@/core/api/adminStore';
+import { COMMUNITY_ORIGIN } from '@/core/legal';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { isSuperAdmin } from '@/core/permissions';
@@ -17,10 +18,16 @@ import { Button, Card, Notice } from '@/design-system';
 import { inputClass, labelClass } from '@/features/admin/AdminDialog';
 import { PassBack, PassFront, type PassEvent, type PassOptions, type PassSize } from './BackstagePass';
 import { GlowTestCard } from './GlowTestCard';
-import { passGroup, peopleFromCsv, personFromMember, SAMPLE_CSV, type PassPerson } from './people';
+import { passGroup, peopleFromCsv, personFromMember, safeLink, SAMPLE_CSV, type PassPerson } from './people';
 import { chunk, LAYOUT, mirrorRows, PrintLayer, Sheet, type Paper } from './PrintSheets';
 
 const PREVIEW = 6;
+
+/** Members who can get a pass: real people only, never AI accounts or demo people (code check, Low 2), matched by name. */
+export function pickableMembers<M extends { displayName: string; isAi?: boolean; isDemo?: boolean }>(members: readonly M[], search: string): M[] {
+  const q = search.trim().toLowerCase();
+  return members.filter((m) => !m.isAi && !m.isDemo && m.displayName.toLowerCase().includes(q));
+}
 
 export function passNumber(prefix: string, i: number): string {
   return `${(prefix.trim() || 'IFC').toUpperCase()}-${String(i + 1).padStart(4, '0')}`;
@@ -56,10 +63,11 @@ export function EventNetworkingPanel() {
     return () => { window.clearTimeout(id); window.removeEventListener('afterprint', done); };
   }, [printing]);
 
-  const origin = typeof window !== 'undefined' ? window.location.origin : '';
+  // Printed passes outlive whatever address Admin was opened on, so QR codes always use the community's own (code check, Low 1).
+  const origin = COMMUNITY_ORIGIN;
   const people = useMemo(() => {
     const base = source === 'members'
-      ? (members ?? []).filter((m) => picked.has(m.id)).map((m) => personFromMember(m, origin))
+      ? pickableMembers(members ?? [], '').filter((m) => picked.has(m.id)).map((m) => personFromMember(m, origin))
       : sheetPeople;
     const withChapter = base.map((p) => ({ ...p, chapter: p.chapter || event.chapter.trim() || undefined }));
     const order = settings.groups.map((g) => g.id);
@@ -75,9 +83,9 @@ export function EventNetworkingPanel() {
 
   if (!superAdmin) return null;
 
-  const shownMembers = (members ?? []).filter((m) => !m.isAi && m.displayName.toLowerCase().includes(search.trim().toLowerCase()));
+  const shownMembers = pickableMembers(members ?? [], search);
   const unmatched = sheetPeople.flatMap((p) => p.roles.filter((r) => !r.roleId).map((r) => r.text));
-  const ev: PassEvent = { name: event.name.trim() || t('Printer.untitledEvent'), when: event.when.trim(), link: /^https?:\/\//i.test(event.link ?? '') ? event.link!.trim() : undefined };
+  const ev: PassEvent = { name: event.name.trim() || t('Printer.untitledEvent'), when: event.when.trim(), link: safeLink(event.link) };
   const numberOf = (p: PassPerson, i: number) => p.number || passNumber(event.prefix, i);
   const layout = LAYOUT[options.size];
   const perSheet = layout.cols * layout.rows;

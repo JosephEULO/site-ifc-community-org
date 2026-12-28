@@ -46,7 +46,7 @@ describe('module switches', () => {
     expect(await cf.loadModuleSwitches()).toBeNull();
   });
 
-  it('turns community and Space switches on and off, with the Supabase words for someone who isn’t the Super Admin', async () => {
+  it('turns community and Room switches on and off, with the Supabase words for someone who isn’t the Super Admin', async () => {
     script['POST /admin/modules/events'] = { body: true };
     expect(await cf.setCommunityModule(admin, 'events', false)).toEqual({ ok: true, value: true });
     expect(calls.at(-1)).toMatchObject({ url: '/admin/modules/events', method: 'POST', body: { on: false } });
@@ -60,8 +60,36 @@ describe('module switches', () => {
   });
 });
 
+describe('who can use each module', () => {
+  it('reads the saved tier rules for ModuleSync, keeping only tiered modules and rules the app understands', async () => {
+    script['GET /module-access'] = { body: [
+      { id: 'talent', rule: { kind: 'min', tier: 'filmmaker', below: 'view' } },
+      { id: 'live', rule: { kind: 'pick', tiers: [], below: 'locked' } },
+      { id: 'resources', rule: { kind: 'min', tier: 'talent', below: 'view' } },
+      { id: 'jobs', rule: { kind: 'min', tier: 'nobody', below: 'view' } },
+    ] };
+    expect(await cf.loadModuleAccess()).toEqual({ talent: { kind: 'min', tier: 'filmmaker', below: 'view' }, live: { kind: 'pick', tiers: [], below: 'locked' } });
+    script['GET /module-access'] = { status: 500, body: { error: 'server_error' } };
+    expect(await cf.loadModuleAccess()).toBeNull();
+  });
+
+  it('saves a Super Admin’s rule on the data service and keeps it for the panel; a refusal says so', async () => {
+    const { adminStore } = await import('./adminStore');
+    const rule = { kind: 'min', tier: 'community', below: 'view' } as const;
+    script['POST /admin/module-access/talent'] = { body: rule };
+    expect(await cf.setModuleAccess(admin, 'talent', rule)).toEqual({ ok: true, value: rule });
+    expect(calls.at(-1)).toMatchObject({ url: '/admin/module-access/talent', method: 'POST', body: { rule } });
+    expect(adminStore.moduleAccess('talent')).toEqual(rule);
+    script['POST /admin/module-access/jobs'] = forbidden;
+    expect(await cf.setModuleAccess(admin, 'jobs', rule)).toEqual({ ok: false, errors: ['Only the Super Admin can change this.'] });
+    const before = calls.length;
+    expect(await cf.setModuleAccess(admin, 'jobs', { kind: 'min', tier: 'nobody', below: 'view' } as never)).toEqual({ ok: false, errors: ['Choose which tiers can use it.'] });
+    expect(calls.length, 'a bad rule never leaves the browser').toBe(before);
+  });
+});
+
 describe('the settings page', () => {
-  it('shapes switches, Spaces, moderators and roles as the Supabase version did', async () => {
+  it('shapes switches, Rooms, moderators and roles as the Supabase version did', async () => {
     script['GET /admin/settings'] = { body: { modules: [{ id: 'messages', enabled: false }], spaces: [spaceRow], people: [profile], roles: [roleRow], holders: [{ role_id: 'gaffer', holders: 3 }] } };
     const s = (await cf.getAdminSettings(admin))!;
     expect(s.modules.find((m) => m.id === 'messages')!.on).toBe(false);
@@ -69,7 +97,9 @@ describe('the settings page', () => {
     expect(s.modules.find((m) => m.id === 'badges')!.on).toBe(false);
     expect(s.spaces).toHaveLength(1);
     expect(s.spaces[0]!.space).toMatchObject({ id: 's1', slug: 'crew', name: 'Crew Room', memberCount: 4, moderatorIds: ['p1', 'gone'], modules: { events: false } });
-    expect(s.spaces[0]!.modules.map((m) => [m.id, m.on])).toEqual([['activity', true], ['events', false], ['members_list', true], ['discussions', true]]);
+    expect(s.spaces[0]!.modules.map((m) => [m.id, m.on])).toEqual([['activity', true], ['events', false], ['members_list', true], ['discussions', true],
+      // The Room features (Nov 29) have no row here, so they read as off.
+      ['welcome', false], ['resources', false], ['rough_cuts', false], ['challenges', false], ['casting_jobs', false], ['live', false], ['room_chat', false], ['showcase', false]]);
     expect(s.spaces[0]!.moderators.map((m) => m.handle)).toEqual(['anareyes']);
     expect(s.spaces[0]!.memberCount).toBe(4);
     expect(s.roles).toEqual([{ role: { id: 'gaffer', label: 'Gaffer', categoryId: 'filmmaker', active: true, department: 'camera', aliases: ['lighting'], portfolioSections: ['reel'] }, custom: true, holders: 3 }]);
@@ -78,8 +108,8 @@ describe('the settings page', () => {
   });
 });
 
-describe('Space settings and new Spaces', () => {
-  it('sends only what changed, refuses application-only like Supabase did, and maps the saved Space', async () => {
+describe('Room settings and new Rooms', () => {
+  it('sends only what changed, refuses application-only like Supabase did, and maps the saved Room', async () => {
     expect(await cf.updateSpaceSettings(admin, 's1', { visibility: 'application' })).toEqual({ ok: false, errors: ['Only Indie Film Lab uses applications.'] });
     expect(calls).toHaveLength(0);
     script['POST /admin/spaces/s1/settings'] = { body: { ...spaceRow, name: 'Crew Lounge', space_members: undefined } };
@@ -90,26 +120,26 @@ describe('Space settings and new Spaces', () => {
     expect(await cf.updateSpaceSettings(admin, 'lab', { visibility: 'public' })).toEqual({ ok: false, errors: ['Indie Film Lab always stays application only.'] });
   });
 
-  it('creates a Space with its switches in one call', async () => {
+  it('creates a Room with its switches in one call', async () => {
     script['POST /admin/spaces'] = { body: { ...spaceRow, id: 's9', slug: 'night-shoots', name: 'Night Shoots' } };
     const input = { name: 'Night Shoots', tagline: 'After dark', description: 'For night crews.', visibility: 'members' as const, moderatorIds: ['p1'], modules: { events: false } };
     const r = await cf.createSpace(admin, input);
     expect(calls.at(-1)!.body).toEqual(input);
     expect(r.ok && r.value).toMatchObject({ id: 's9', slug: 'night-shoots', memberCount: 4 });
     script['POST /admin/spaces'] = forbidden;
-    expect(await cf.createSpace(admin, input)).toEqual({ ok: false, errors: ['Only the Super Admin can create a Space directly. Members can request one.'] });
+    expect(await cf.createSpace(admin, input)).toEqual({ ok: false, errors: ['Only the Super Admin can create a Room directly. Members can request one.'] });
   });
 });
 
 describe('the audit log and the roles editor', () => {
   it('maps audit lines with their actor, before and after', async () => {
     script['GET /admin/audit'] = { body: [
-      { id: 7, at: '2026-11-20T10:00:00.000Z', area: 'space', summary: 'Edited the Space Crew', detail: 'Who can join: members to private', before: { visibility: 'members' }, after: { visibility: 'private' },
+      { id: 7, at: '2026-11-20T10:00:00.000Z', area: 'space', summary: 'Edited the Room Crew', detail: 'Who can join: members to private', before: { visibility: 'members' }, after: { visibility: 'private' },
         actor: { id: 'p0', handle: 'joeadmin', display_name: 'Joseph', avatar: null, platform_role: 'super_admin', profile_roles: [] } },
       { id: 6, at: '2026-11-20T09:00:00.000Z', area: 'module', summary: 'Turned on events', detail: null, before: null, after: null, actor: null },
     ] };
     const log = (await cf.getAuditLog(admin))!;
-    expect(log[0]).toMatchObject({ id: '7', area: 'space', summary: 'Edited the Space Crew', detail: 'Who can join: members to private', before: { visibility: 'members' }, after: { visibility: 'private' } });
+    expect(log[0]).toMatchObject({ id: '7', area: 'space', summary: 'Edited the Room Crew', detail: 'Who can join: members to private', before: { visibility: 'members' }, after: { visibility: 'private' } });
     expect(log[0]!.actor!.handle).toBe('joeadmin');
     expect(log[1]).toEqual({ id: '6', at: '2026-11-20T09:00:00.000Z', area: 'module', summary: 'Turned on events', actor: undefined, before: null, after: null });
     script['GET /admin/audit'] = forbidden;

@@ -6,7 +6,9 @@
     "home": "Início do Indie Film Collective"
   },
   "Nav": {
-    "soon": "Em breve"
+    "soon": "Em breve",
+    "ideas": "Sugerir um recurso",
+    "feedback": "Feedback"
   },
   "DemoBanner": {
     "title": "Modo demonstração",
@@ -25,7 +27,8 @@
     "more": "Mais",
     "moreDescription": "Outras seções da comunidade",
     "moreSections": "Mais seções",
-    "footer": "Rodapé do site"
+    "footer": "Rodapé do site",
+    "legalStatus": "Organização sem fins lucrativos constituída · Reconhecimento federal 501(c)(3) pendente"
   },
   "AccountSwitcher": {
     "viewingAs": "Vendo como",
@@ -34,6 +37,26 @@
     "profileSetup": "Configurar o perfil",
     "signInScreens": "Telas de login",
     "signInScreensHint": "Como fica o login no site real"
+  },
+  "ViewAs": {
+    "menuLabel": "Ver como",
+    "visitor": "Visitante (sem sessão)",
+    "choose": "Escolha uma visualização",
+    "stop": "Parar de ver como {{level}}",
+    "banner": "Vendo como {{level}}",
+    "bannerHint": "Só para olhar: as alterações estão desativadas.",
+    "exit": "Sair",
+    "exitLabel": "Sair de Ver como",
+    "region": "Ver como",
+    "rolesLabel": "Funções",
+    "role_moderator": "Moderador",
+    "role_sponsor": "Patrocinador",
+    "role_space_admin": "Admin do Espaço"
+  },
+  "Maintenance": {
+    "banner": "Voltamos em breve",
+    "bannerHint": "O Collective está em modo somente leitura por uma breve manutenção. Você pode navegar; as alterações estão pausadas.",
+    "region": "Manutenção"
   },
   "BuildInfo": {
     "title": "Detalhes da versão. Toque para copiar.",
@@ -50,7 +73,7 @@
   "Modules": {
     "feed": "Início",
     "discover": "Descobrir",
-    "spaces": "Espaços",
+    "spaces": "Salas",
     "lounge": "Lounge",
     "lab": "Indie Film Lab",
     "members": "Membros",
@@ -72,15 +95,18 @@
     "search": "Pesquisar",
     "saved": "Salvos",
     "help": "Ajuda",
-    "admin": "Admin"
+    "report-bug": "Relatar um erro",
+    "admin": "Admin",
+    "chapters": "Capítulos",
+    "crews": "indie crews"
   },
   "ModulesShort": {
     "lab": "Lab"
   },
   "NavGroups": {
     "community": "Comunidade",
-    "create": "Criar e trabalhar",
-    "learn": "Aprender",
+    "create": "Criar e gigs",
+    "learn": "Suba de nível",
     "staff": "Equipe",
     "more": "Mais"
   }

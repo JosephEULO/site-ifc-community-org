@@ -76,7 +76,7 @@ describe('the Stripe keys in the preview', () => {
 });
 
 describe('discount codes', () => {
-  it('only the Super Admin makes them; never the Lab or the Lounge; adds Spaces once paid, once', async () => {
+  it('only the Super Admin makes them; never the Lab or the Lounge; adds Rooms once paid, once', async () => {
     const writers = anyGroup();
     expect(await billing.createDiscountCode(sam(), { code: 'SAMS', percentOff: 10 })).toMatchObject({ ok: false });
     expect(await billing.createDiscountCode(joseph(), { code: 'LABPASS', percentOff: 100, spaceIds: [LAB_SPACE_ID] })).toMatchObject({ ok: false, errors: [expect.stringMatching(/never add anyone to Indie Film Lab/)] });
@@ -115,13 +115,13 @@ describe('referrals and Ambassadors', () => {
     expect(await billing.referralClick(link.value.token)).toEqual({ valid: false });
   });
 
-  it('an Ambassador can host a group Space but never the Lab or the Lounge', async () => {
+  it('an Ambassador can host a group Room but never the Lab or the Lounge', async () => {
     expect(await billing.setAmbassador(joseph(), 'm-sam', true, LAB_SPACE_ID)).toMatchObject({ ok: false });
     expect(await billing.setAmbassador(joseph(), 'm-sam', true, LOUNGE_SPACE_ID)).toMatchObject({ ok: false });
   });
 });
 
-describe('Spaces that need a tier', () => {
+describe('Rooms that need a tier', () => {
   it('members below the tier can’t join themselves; the Super Admin sets it; never on the Lab', async () => {
     const space = openGroup();
     membershipStore.remove('m-theo', space.id);

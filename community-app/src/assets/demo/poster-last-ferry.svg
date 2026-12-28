@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="400" height="600">
+  <!-- Sample poster for the preview's "Last Ferry" (a made-up demo film). -->
+  <defs><linearGradient id="dawn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1b2a"/><stop offset=".55" stop-color="#274c6b"/><stop offset="1" stop-color="#e9b77a"/></linearGradient></defs>
+  <rect width="400" height="600" fill="url(#dawn)"/>
+  <circle cx="200" cy="400" r="70" fill="#f6d39a" opacity=".9"/>
+  <rect y="400" width="400" height="200" fill="#16324a" opacity=".92"/>
+  <path d="M110 420h180l-20 26H130z" fill="#0b1520"/><rect x="170" y="396" width="40" height="24" fill="#0b1520"/>
+  <g stroke="#f6d39a" stroke-opacity=".35" stroke-width="2"><path d="M60 470h80M220 490h120M90 520h60M250 540h70"/></g>
+  <text x="200" y="120" text-anchor="middle" font-family="Georgia, serif" font-size="56" fill="#f6efe6" letter-spacing="3">LAST FERRY</text>
+  <text x="200" y="152" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#c9d6e3" letter-spacing="4">TALK UNTIL DAWN</text>
+  <text x="200" y="578" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#c9d6e3" letter-spacing="4">DIRECTED BY DEV PATEL-RIOS</text>
+</svg>

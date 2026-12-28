@@ -77,7 +77,7 @@ describe('connections (preview data, same rules as the database)', () => {
     expect(await c.pendingConnectionCount(as('m-maya'))).toBe(0);
     expect((await c.sendConnectionRequest(as('m-maya'), 'm-sam')).ok).toBe(false);
   });
-  it('connected members can message each other without a shared Space', async () => {
+  it('connected members can message each other without a shared Room', async () => {
     // Someone Sam can't message today (no shared Space, "People in my Spaces").
     const others = store.all().filter((m) => m.id.startsWith('m-') && m.id !== 'm-sam');
     let target: string | undefined;

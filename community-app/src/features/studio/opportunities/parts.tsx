@@ -4,15 +4,17 @@
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
-import { Link } from 'react-router';
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router';
+import { isModuleOn } from '@/core/api';
 import {
-  listMyApplications, listMyPostings, listSavedListings, setListingFeatured, toggleSavedListing,
+  deleteListing, listMyApplications, listMyPostings, listSavedListings, setListingFeatured, toggleSavedListing,
   type ApplicationStatus, type ListingRef,
 } from '@/core/collab';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { canModerate } from '@/core/permissions';
-import { Icon } from '@/design-system';
+import { Icon, ChipRow } from '@/design-system';
 import { goldButton, Pill, SectionTitle, StudioCard, type PillTone } from '../kit';
 import { shortDate } from '@/features/collab/shared';
 import { applicationText, deadlineText } from './labels';
@@ -25,19 +27,19 @@ export function PillTabs<T extends string>({ tabs, current, onChange, label }: {
   tabs: readonly { id: T; label: string; icon: IconName; count?: number }[]; current: T; onChange: (id: T) => void; label: string;
 }) {
   return (
-    <div role="group" aria-label={label} className="flex flex-wrap gap-1 rounded-xl border border-line bg-surface p-1.5">
+    <ChipRow label={label} className="flex flex-wrap gap-1 rounded-xl border border-line bg-surface p-1.5">
       {tabs.map((t) => {
         const on = t.id === current;
         return (
           <button key={t.id} type="button" aria-pressed={on} onClick={() => onChange(t.id)}
             className={clsx('inline-flex min-w-0 items-center gap-2 rounded-lg px-4 py-2.5 text-start text-[15px] transition',
-              on ? 'bg-gradient-to-b from-[#e8b94f] to-[#c9952f] font-semibold text-ink' : 'text-text hover:bg-surface-2')}>
+              on ? 'bg-pick font-semibold text-on-pick' : 'text-text hover:bg-surface-2')}>
             <Icon name={t.icon} className="size-5 shrink-0 [stroke-width:1.45]" /><span className="min-w-0 break-words">{t.label}</span>
             {t.count !== undefined && t.count > 0 && <span className={clsx('rounded-full px-1.5 text-xs', on ? 'bg-ink/20' : 'bg-surface-2 text-text/85')}>{fmtNumber(t.count)}</span>}
           </button>
         );
       })}
-    </div>
+    </ChipRow>
   );
 }
 
@@ -96,6 +98,55 @@ export function SpotlightButton({ target, featured, title }: { target: ListingRe
       className="inline-flex items-center gap-1.5 rounded-md border border-line px-3 py-1.5 text-xs text-text transition hover:border-tungsten/60">
       <Icon name="spark" className="size-3.5 text-tungsten" />{featured ? t('Parts.unspotlight') : t('Parts.spotlight')}<span className="sr-only">: {title}</span>
     </button>
+  );
+}
+
+/**
+ * Listing archive module (Joey, 2026-11-28): the poster or the Super Admin deletes a casting call or job for good, after
+ * a confirm step that says what goes with it. The data service checks who may again. Hidden while the switch is off.
+ */
+export function DeleteListingButton({ target, canDelete, title }: { target: ListingRef; canDelete: boolean; title: string }) {
+  const { viewer } = useViewer();
+  const qc = useQueryClient();
+  const bump = useSession((s) => s.bumpStore);
+  const navigate = useNavigate();
+  const { t } = useT('studioOpportunities');
+  const [asking, setAsking] = useState(false);
+  const isCall = 'castingCallId' in target;
+  const remove = useMutation({
+    mutationFn: () => deleteListing(viewer, target),
+    onSuccess: async (r) => {
+      if (!r.ok) return;
+      bump();
+      navigate(isCall ? '/casting' : '/jobs', { replace: true });
+      await qc.invalidateQueries();
+    },
+  });
+  if (!canDelete || !isModuleOn('listing_archive')) return null;
+  const errors = remove.data && !remove.data.ok ? remove.data.errors : [];
+  if (!asking) {
+    return (
+      <button type="button" onClick={() => setAsking(true)}
+        className="inline-flex items-center justify-center gap-2 rounded-lg border border-danger px-5 py-2.5 text-sm font-medium text-danger transition hover:bg-danger/10">
+        {t('Parts.delete')}<span className="sr-only">: {title}</span>
+      </button>
+    );
+  }
+  return (
+    <div role="alertdialog" aria-labelledby="delete-listing-question" className="flex flex-col gap-3 rounded-lg border border-danger/60 bg-danger/5 p-3">
+      <p id="delete-listing-question" className="text-sm">{isCall ? t('Parts.deleteCall') : t('Parts.deleteJob')}</p>
+      {errors.map((e) => <p key={e} role="alert" className="text-sm text-danger">{e}</p>)}
+      <div className="flex flex-wrap gap-2">
+        <button type="button" disabled={remove.isPending} onClick={() => remove.mutate()}
+          className="inline-flex items-center justify-center rounded-lg bg-danger px-4 py-2 text-sm font-semibold text-white transition hover:brightness-110 disabled:opacity-50">
+          {remove.isPending ? t('Parts.deleting') : t('Parts.deleteForGood')}
+        </button>
+        <button type="button" disabled={remove.isPending} onClick={() => { setAsking(false); remove.reset(); }}
+          className="inline-flex items-center justify-center rounded-lg border border-line px-4 py-2 text-sm text-text transition hover:border-tungsten/60">
+          {t('Parts.keepIt')}
+        </button>
+      </div>
+    </div>
   );
 }
 

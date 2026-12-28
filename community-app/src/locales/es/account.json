@@ -15,6 +15,17 @@
     "withProvider": "{{verb}} con {{provider}}",
     "comingSoon": "Próximamente"
   },
+  "PasskeySignIn": {
+    "button": "Iniciar sesión con una llave de acceso",
+    "waiting": "Esperando tu llave de acceso…"
+  },
+  "FacebookEmail": {
+    "title": "Un paso más",
+    "titleNamed": "Un paso más, {{name}}",
+    "intro": "Facebook inició tu sesión pero no compartió tu dirección de email. Escribe tu email y te enviaremos un código de 6 dígitos para confirmarlo.",
+    "why": "Tu cuenta necesita un email confirmado para los códigos de inicio de sesión y las invitaciones. La próxima vez, Facebook te dejará entrar directamente.",
+    "expired": "Este inicio de sesión con Facebook esperó demasiado. Vuelve a empezar con Facebook o inicia sesión con un código por email."
+  },
   "OrDivider": {
     "or": "o"
   },
@@ -43,7 +54,7 @@
     "signOut": "Cerrar sesión",
     "eyebrow": "Qué bueno verte de nuevo",
     "title": "Iniciar sesión",
-    "intro": "Inicia sesión para publicar, comentar, unirte a Espacios y postularte a Indie Film Lab.",
+    "intro": "Inicia sesión para publicar, comentar, unirte a Salas y postularte a Indie Film Lab.",
     "newHere": "¿Eres nuevo?",
     "join": "Únete al Collective, gratis",
     "email": "Correo electrónico",
@@ -51,7 +62,8 @@
     "signingIn": "Iniciando sesión…",
     "codeIntro": "Escribe tu correo y te enviaremos un código para entrar. No necesitas contraseña.",
     "sendCode": "Envíame un código",
-    "sending": "Enviando…"
+    "sending": "Enviando…",
+    "sessionExpired": "Por tu seguridad, cerramos tu sesión. Vuelve a iniciar sesión para seguir donde lo dejaste."
   },
   "JoinPage": {
     "almostThere": "Ya casi",
@@ -65,7 +77,7 @@
     "editProfile": "Editar tu perfil",
     "eyebrow": "Luces. Cámara. Comunidad.",
     "title": "Únete al Collective",
-    "intro": "Membresía gratuita para actores, artistas y cineastas. Un perfil, todos los Espacios.",
+    "intro": "Membresía gratuita para actores, artistas y cineastas. Un perfil, todas las Salas.",
     "alreadyAsk": "¿Ya eres miembro?",
     "firstName": "Nombre",
     "lastName": "Apellido",
@@ -78,7 +90,10 @@
     "newsletterNote": "Recibirás nuestro boletín. Puedes desactivarlo cuando quieras en Configuración.",
     "inviteFilled": "Te damos la bienvenida, {{name}}. Rellenamos esto con tu registro. Elige una contraseña para terminar.",
     "emailHintCode": "Te enviaremos un código para confirmarlo. Los miembros nunca ven tu correo.",
-    "inviteFilledCode": "Hola, {{name}}. Rellenamos esto con tu inscripción. Revísalo y te enviaremos un código para terminar."
+    "inviteFilledCode": "Hola, {{name}}. Rellenamos esto con tu inscripción. Revísalo y te enviaremos un código para terminar.",
+    "noAccountYet": "Todavía no hay una cuenta para {{email}}. Escribe tu nombre, marca la casilla y únete: el código que acabas de usar sigue sirviendo.",
+    "noAccountOAuth": "Todavía no hay una cuenta para ese inicio de sesión. Marca la casilla y continúa con Google o Facebook para unirte.",
+    "alreadyMemberConnect": "¿Ya eres miembro? <a>Inicia sesión primero</a> y luego conecta Google, Facebook o Apple desde Ajustes, para que abran tu cuenta en lugar de crear una nueva."
   },
   "ForgotPasswordPage": {
     "intro": "Escribe el correo con el que te uniste y te enviaremos un enlace para crear una contraseña nueva.",
@@ -104,7 +119,8 @@
   },
   "AccountMenu": {
     "label": "Menú de la cuenta",
-    "profile": "Tu perfil"
+    "profile": "Tu perfil",
+    "superAdminPanel": "Panel de Super Admin"
   },
   "EmailCode": {
     "title": "Revisa tu correo",
@@ -115,6 +131,7 @@
     "resend": "Enviar otro código",
     "resent": "Un código nuevo va en camino.",
     "changeEmail": "Usar otro correo",
-    "spam": "¿No llega nada en unos minutos? Revisa la carpeta de spam."
+    "spam": "¿No llega nada en unos minutos? Revisa la carpeta de spam.",
+    "noAccount": "Todavía no hay una cuenta con esta dirección. Únete primero."
   }
 }

@@ -16,16 +16,24 @@ export function AmbassadorPage() {
   if (isLoading) return <Skeleton className="h-64" />;
   if (!data) return <EmptyState page title={t('AmbassadorPage.forAmbassadors')} action={<ButtonLink to="/settings#membership" variant="secondary">{t('AmbassadorPage.backToSettings')}</ButtonLink>}>{t('AmbassadorPage.invitedBySuperAdmin')}</EmptyState>;
   const quiet = data.referrals.filter((r) => r.quiet);
+  // invite_request_credit on: the data service sends "Invited" (sign-up cards through the link), shown beside
+  // "Became members" (accounts created). Off: no such count, and the stats are as before.
+  const tracked = typeof data.invited === 'number';
+  const paid = data.referrals.filter((r) => r.paid).length;
+  const stats: (readonly [string, number])[] = tracked
+    ? [['clicks', data.link?.clicks ?? 0], ['invited', data.invited ?? 0], ['becameMembers', data.referrals.length], ['paid', paid]]
+    : [['clicks', data.link?.clicks ?? 0], ['joined', data.referrals.length], ['paid', paid]];
   return (
     <div className="flex flex-col gap-8">
       <PageHeader eyebrow={data.ambassador ? t('AmbassadorBadge.label') : t('AmbassadorPage.referrals')} title={t('AmbassadorPage.title')} actions={<ButtonLink to="/settings#membership" variant="secondary">{t('ReferralCard.heading')}</ButtonLink>}>
         {t('AmbassadorPage.intro')}
       </PageHeader>
-      <ul className="grid gap-4 sm:grid-cols-3">
-        {([['clicks', data.link?.clicks ?? 0], ['joined', data.referrals.length], ['paid', data.referrals.filter((r) => r.paid).length]] as const).map(([id, n]) => (
-          <li key={id}><Card className="p-5"><p className="break-words text-xs uppercase tracking-wider text-muted">{t(`AmbassadorPage.stats.${id}`)}</p><p className="mt-2 font-display text-4xl tabular-nums">{fmtNumber(n)}</p></Card></li>
+      <ul className={`grid gap-4 ${tracked ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-3'}`}>
+        {stats.map(([id, n]) => (
+          <li key={id} data-testid={`ambassador-stat-${id}`}><Card className="p-5"><p className="break-words text-xs uppercase tracking-wider text-muted">{t(`AmbassadorPage.stats.${id}`)}</p><p className="mt-2 font-display text-4xl tabular-nums">{fmtNumber(n)}</p></Card></li>
         ))}
       </ul>
+      {tracked && <p className="-mt-4 text-xs text-muted">{t('AmbassadorPage.inviteNote')}</p>}
       <Card className="p-5">
         <h2 className="font-display text-2xl">{t('AmbassadorPage.joinedThroughYou')}</h2>
         {data.referrals.length === 0 ? <p className="mt-3 text-sm text-muted">{t('AmbassadorPage.noOne')}</p> : (

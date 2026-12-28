@@ -160,7 +160,7 @@
     "flipShort": "voltea por el borde corto",
     "empty": "Elige miembros o carga una hoja de cálculo para ver los pases.",
     "showing": "Se muestran {{shown}} de {{count}}. Se imprimen todos.",
-    "phaseNote": "Por ahora el código QR del anverso abre el perfil del miembro. Las páginas de eventos, el registro de entrada por tu equipo de puerta y el Espacio de networking del evento llegan en las próximas fases.",
+    "phaseNote": "Por ahora el código QR del anverso abre el perfil del miembro. Las páginas de eventos, el registro de entrada por tu equipo de puerta y la Sala de networking del evento llegan en las próximas fases.",
     "sheetNote": "{{event}} · hoja {{n}} de {{total}}"
   }
 }

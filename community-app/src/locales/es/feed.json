@@ -33,9 +33,9 @@
     "all": "Todos los eventos"
   },
   "YourSpaces": {
-    "title": "Tus Espacios",
+    "title": "Tus Salas",
     "browse": "Explorar",
-    "none": "Todavía no te has unido a ningún Espacio."
+    "none": "Todavía no te has unido a ninguna Sala."
   },
   "LabTeaser": {
     "body": "Talleres, retos y proyecciones de <em>Rough Cuts</em>.",
@@ -55,7 +55,7 @@
     "public": "Público",
     "members": "Miembros",
     "spaceOnly": "Solo {{space}}",
-    "aSpaceOnly": "Solo el Espacio"
+    "aSpaceOnly": "Solo la Sala"
   },
   "PostCard": {
     "crashed": "No se pudo mostrar esta publicación.",
@@ -78,7 +78,8 @@
     "noComments": "Todavía no hay comentarios. Empieza la conversación.",
     "writeComment": "Escribe un comentario",
     "commentPlaceholder": "Deja un comentario respetuoso y útil…",
-    "joinToComment": "<a>Únete al Collective</a> para comentar y reaccionar."
+    "joinToComment": "<a>Únete al Collective</a> para comentar y reaccionar.",
+    "readOnly": "Una vista previa. Únete al capítulo para leer las respuestas y participar."
   },
   "PostMenu": {
     "edit": "Editar publicación",
@@ -119,7 +120,7 @@
   "PostPage": {
     "unavailableTitle": "Esta publicación no está disponible",
     "backHome": "Volver al inicio",
-    "unavailableBody": "Puede que se haya ocultado o eliminado, o que esté en un Espacio del que no formas parte.",
+    "unavailableBody": "Puede que se haya ocultado o eliminado, o que esté en una Sala de la que no formas parte.",
     "heading": "Publicación de {{name}}"
   },
   "OlderPosts": {

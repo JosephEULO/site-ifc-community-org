@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useId, useState } from 'react';
-import { CAMERA_HOST_LABELS, CAMERA_PROVIDER_LABELS, CAMERA_PROVIDERS, LIVE_IS_DEMO, liveUsage, MEETING_CAP, MEETING_PROVIDER_LABELS, REALTIME_FREE_GB, saveLiveSettings, type CameraHosts, type CameraProvider, type LiveUsage, type MeetingProvider } from '@/core/live';
+import { CAMERA_HOST_LABELS, CAMERA_PROVIDER_LABELS, CAMERA_PROVIDERS, LIVE_IS_DEMO, liveUsage, MEETING_CAP, MEETING_PROVIDER_LABELS, LIVE_VIEWERS_MAX, REALTIME_FREE_GB, saveLiveSettings, type CameraHosts, type CameraProvider, type LiveUsage, type MeetingProvider } from '@/core/live';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { Button, Card, MockBadge, Notice, Skeleton } from '@/design-system';
@@ -9,7 +9,7 @@ import { useAdminMutation } from './useAdminMutation';
 import { fmtNumber, useT } from '@/core/i18n';
 
 /**
- * Admin, Live (Super Admin): camera Live's provider (Cloudflare Stream Live by default, Agora, Zoom or Other), its on
+ * Admin, Live (Super Admin): camera Live's provider (Cloudflare Stream Live by default, Cloudflare Realtime, Agora, Zoom or Other), its on
  * switch, hosts, minutes, monthly ceiling and replay retention; and Meetings (group video on Zoom) with their participant
  * cap. Embedded Live needs no settings.
  */
@@ -30,11 +30,12 @@ function LiveSettingsForm({ usage }: { usage: LiveUsage }) {
   const { t } = useT('admin');
   const { viewer } = useViewer();
   const headingId = useId();
-  const ids = { provider: useId(), on: useId(), hosts: useId(), ceiling: useId(), warn: useId(), keep: useId(), days: useId(), meetings: useId(), cap: useId(), meetingsHeading: useId(), meetingProvider: useId(), gbCap: useId(), gbWarn: useId() };
+  const ids = { provider: useId(), on: useId(), hosts: useId(), ceiling: useId(), warn: useId(), keep: useId(), days: useId(), meetings: useId(), cap: useId(), meetingsHeading: useId(), meetingProvider: useId(), gbCap: useId(), gbWarn: useId(), liveGb: useId(), viewers: useId() };
   const [s, setS] = useState(usage.settings);
   const [saved, setSaved] = useState(false);
-  const save = useAdminMutation(() => saveLiveSettings(viewer, { cameraProvider: s.cameraProvider, cameraOn: s.cameraOn, cameraHosts: s.cameraHosts, monthlyMinuteCeiling: s.monthlyMinuteCeiling, warnAtPercent: s.warnAtPercent, replayRetentionDays: s.replayRetentionDays, meetingsOn: s.meetingsOn, meetingParticipantCap: s.meetingParticipantCap, meetingProvider: s.meetingProvider, realtimeMonthlyGbCap: s.realtimeMonthlyGbCap, realtimeWarnPercent: s.realtimeWarnPercent }), () => setSaved(true));
+  const save = useAdminMutation(() => saveLiveSettings(viewer, { cameraProvider: s.cameraProvider, cameraOn: s.cameraOn, cameraHosts: s.cameraHosts, monthlyMinuteCeiling: s.monthlyMinuteCeiling, warnAtPercent: s.warnAtPercent, replayRetentionDays: s.replayRetentionDays, meetingsOn: s.meetingsOn, meetingParticipantCap: s.meetingParticipantCap, meetingProvider: s.meetingProvider, realtimeMonthlyGbCap: s.realtimeMonthlyGbCap, realtimeWarnPercent: s.realtimeWarnPercent, liveMonthlyGbCap: s.liveMonthlyGbCap, liveViewerLimit: s.liveViewerLimit }), () => setSaved(true));
   const put = <K extends keyof typeof s>(k: K, v: (typeof s)[K]) => { setSaved(false); setS((x) => ({ ...x, [k]: v })); };
+  const livePct = usage.settings.liveMonthlyGbCap ? Math.min(100, Math.round((usage.liveGbThisMonth / usage.settings.liveMonthlyGbCap) * 100)) : 100;
   const pct = usage.settings.monthlyMinuteCeiling ? Math.min(100, Math.round((usage.minutesThisMonth / usage.settings.monthlyMinuteCeiling) * 100)) : 100;
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-5">
@@ -61,12 +62,33 @@ function LiveSettingsForm({ usage }: { usage: LiveUsage }) {
             <select id={ids.provider} className={inputClass} value={s.cameraProvider} onChange={(e) => put('cameraProvider', e.target.value as CameraProvider)}>
               {CAMERA_PROVIDERS.map((k) => <option key={k} value={k}>{t(`LiveSettingsForm.providers.${k}`, { defaultValue: CAMERA_PROVIDER_LABELS[k] })}</option>)}
             </select>
-            <span className="font-normal normal-case tracking-normal">{t(`LiveSettingsForm.providerNote.${s.cameraProvider}`)} {t('LiveSettingsForm.keepProvider')}{s.cameraProvider === 'other' ? '' : ` ${t('LiveSettingsForm.replaysTo')}`}</span>
+            <span className="font-normal normal-case tracking-normal">{t(`LiveSettingsForm.providerNote.${s.cameraProvider}`)} {t('LiveSettingsForm.keepProvider')}{s.cameraProvider === 'other' ? '' : ` ${t('LiveSettingsForm.replaysTo')}`}{s.cameraProvider === 'cloudflare_realtime' ? ` ${t('LiveSettingsForm.replaysNeedStream')}` : ''}</span>
           </label>
           <label htmlFor={ids.on} className="flex items-center gap-2 self-center text-sm">
             <input id={ids.on} type="checkbox" checked={s.cameraOn} onChange={(e) => put('cameraOn', e.target.checked)} /> {t('LiveSettingsForm.cameraOn')}
           </label>
         </div>
+        {s.cameraProvider === 'cloudflare_realtime' && (
+          <div className="flex flex-col gap-3 border border-line bg-surface-2 p-4">
+            {!usage.realtimeOn && <p className="text-sm text-tungsten">{t('LiveVideo.moduleOff')}</p>}
+            <p className="text-xs uppercase tracking-wider text-muted">{t('LiveVideo.title')}</p>
+            <p className="font-display text-2xl tabular-nums">{t('RealtimeCap.gb', { n: fmtNumber(usage.liveGbThisMonth, { maximumFractionDigits: 1 }) })} <span className="text-base text-muted">{t('RealtimeCap.ofGb', { n: fmtNumber(usage.settings.liveMonthlyGbCap) })}</span></p>
+            <div className="h-2 w-full bg-surface" role="progressbar" aria-label={t('LiveVideo.used')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={livePct}><div className="h-2 bg-tungsten" style={{ width: `${livePct}%` }} /></div>
+            <p className="text-sm text-muted">{t('LiveVideo.others', { n: fmtNumber(usage.otherGbThisMonth, { maximumFractionDigits: 1 }), cap: fmtNumber(usage.settings.realtimeMonthlyGbCap) })}</p>
+            {usage.liveAtCap ? <p className="text-sm text-danger">{t('LiveVideo.atCap')}</p>
+              : usage.liveNearCap ? <p className="text-sm text-tungsten">{t('LiveVideo.nearCap')}</p> : null}
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label htmlFor={ids.liveGb} className={labelClass}>{t('LiveVideo.cap')}
+                <input id={ids.liveGb} type="number" min={0} max={s.realtimeMonthlyGbCap} step={10} className={inputClass} value={s.liveMonthlyGbCap} onChange={(e) => put('liveMonthlyGbCap', Math.min(s.realtimeMonthlyGbCap, Math.max(0, Number(e.target.value))))} />
+                <span className="font-normal normal-case tracking-normal">{t('LiveVideo.capHint', { n: fmtNumber(s.realtimeMonthlyGbCap) })}</span>
+              </label>
+              <label htmlFor={ids.viewers} className={labelClass}>{t('LiveVideo.viewers')}
+                <input id={ids.viewers} type="number" min={1} max={LIVE_VIEWERS_MAX} className={inputClass} value={s.liveViewerLimit} onChange={(e) => put('liveViewerLimit', Number(e.target.value))} />
+                <span className="font-normal normal-case tracking-normal">{t('LiveVideo.viewersHint', { gb: fmtNumber(Math.round(s.liveViewerLimit * 0.6)) })}</span>
+              </label>
+            </div>
+          </div>
+        )}
         <label htmlFor={ids.hosts} className={labelClass}>{t('LiveSettingsForm.hosts')}
           <select id={ids.hosts} className={inputClass} value={s.cameraHosts} onChange={(e) => put('cameraHosts', e.target.value as CameraHosts)}>
             {(Object.keys(CAMERA_HOST_LABELS) as CameraHosts[]).map((k) => <option key={k} value={k}>{t(`LiveSettingsForm.hostOptions.${k}`, { defaultValue: CAMERA_HOST_LABELS[k] })}</option>)}

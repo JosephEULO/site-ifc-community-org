@@ -20,7 +20,7 @@ move (and move back) on its own. Plan: `/mnt/project-files/ifc-phase2/cloudflare
   Edge Function (`supabase/functions/_shared/media.ts`).
 - Files uploaded before the switch are copied from Supabase the first time they're asked for, with the asker's
   own sign-in, so nothing has to be moved by hand.
-- Buckets: `ifc-media-staging`, `ifc-media-dev` (one per database). Deploys: `.github/workflows/cloudflare-media.yml`.
+- Buckets: `ifc-media-staging`, `ifc-media-dev` (one per database). Deploys: `scripts/release/cf-build.sh` on Workers Builds (`app-deploy-staging`, `app-deploy`); see `scripts/release/RELEASE.md`.
 - Tests: `pnpm exec vitest run --project cloudflare`; the database check is `supabase/tests/r2Media.test.ts`.
 
 To switch staging to R2: deploy the Worker, run the `can_read_media` migration on ifc-staging, then set

@@ -3,6 +3,7 @@
  * panel, and the bottom row (People to Connect With, Active Projects, Upcoming Events). Everything shown is real data
  * handed in by the page; a member's picture is always their own, never a face from the mockup.
  */
+import { ShortRole } from '../home/FeaturedMembers';
 import { ConnectButton } from '@/features/connections/ConnectButton';
 import clsx from 'clsx';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type RefObject } from 'react';
@@ -14,6 +15,8 @@ import { DateTile, Icon } from '@/design-system';
 import { DateChip, PhotoImg, photoOr, Pill, SectionTitle, smallOutline, StudioCard, StudioPhotoEdit, toneFor, useStudioPhoto, whenLabel, type StudioPhoto } from '../kit';
 import { poolPhoto, type StudioPhotoId } from '../photos';
 import { MemberPhoto, MiniIcon } from './bits';
+import { EventPhotoWithTile } from '../events/EventRow';
+import { isModuleOn } from '@/core/api';
 import { stageText } from '../terms';
 import { fmtList, useT } from '@/core/i18n';
 
@@ -34,6 +37,8 @@ export interface FeaturedItem {
   still?: MockStill;
   /** Where it sits among the items of its kind: the first of each kind gets that kind's photo from the mockup. */
   order: number;
+  /** An event's start, for its date box (event_cards switch on). */
+  iso?: string;
 }
 
 function FeaturedCard({ item }: { item: FeaturedItem }) {
@@ -41,10 +46,12 @@ function FeaturedCard({ item }: { item: FeaturedItem }) {
   const photo = photoOr(item.still, useStudioPhoto(photoId));
   const { t } = useT('studioDiscover');
   return (
-    <li className="relative isolate flex min-h-40 w-[16.5rem] shrink-0 snap-start flex-col justify-end overflow-hidden rounded-lg border border-line sm:w-[18.5rem]">
+    <li className="relative isolate flex min-h-40 w-[16.5rem] shrink-0 snap-start flex-col overflow-hidden rounded-lg border border-line sm:w-[18.5rem]">
       <div className="absolute inset-0 -z-10"><PhotoImg photo={photo} /></div>
       <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/70 to-transparent" />
-      <div className="flex items-end gap-3 p-4">
+      {item.kind === 'event' && item.iso && <div className="px-4 pt-4"><DateTile iso={item.iso} size="md" eventId={item.id} /></div>}
+      {/* The date sits above the words, not over them, so a long title makes the card taller instead of running under it (LOOK-001). */}
+      <div className="mt-auto flex items-end gap-3 p-4">
         <div className="min-w-0 flex-1">
           <p className="studio-eyebrow text-[11px]">{t(`V2.kinds.${item.kind}`)}</p>
           <h3 className="break-words text-lg font-medium leading-snug">
@@ -258,6 +265,26 @@ function CategoryPanel({ tile, id, onClose }: { tile: CategoryTile; id: string; 
   );
 }
 
+/**
+ * One category (LOOK-001; owner, Dec 23, 2026: "more visually appealing and lest cartoony"): its own film photo, the one
+ * the open panel shows and the team can change, with a gold line icon and the name in the headline face. Dark in every
+ * theme, like the page headers.
+ */
+function CategoryTileButton({ tile, on, panelId, onToggle, buttonRef }: { tile: CategoryTile; on: boolean; panelId: string; onToggle: () => void; buttonRef: (el: HTMLButtonElement | null) => void }) {
+  const photo = useStudioPhoto(tile.photoId);
+  return (
+    <button ref={buttonRef} type="button" data-theme="dark" aria-expanded={on} aria-controls={on ? panelId : undefined} onClick={onToggle}
+      className={clsx('group relative isolate flex h-full min-h-36 w-full flex-col justify-end overflow-hidden rounded-xl bg-black p-3.5 text-start text-text ring-inset transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tungsten',
+        on ? 'ring-2 ring-tungsten' : 'ring-1 ring-white/10 hover:ring-tungsten/70')}>
+      <span aria-hidden className="absolute inset-0 -z-20 brightness-150 transition duration-500 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"><PhotoImg photo={photo} /></span>
+      <span aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-black/90 from-5% via-black/45 via-45% to-transparent to-80%" />
+      <span className="mb-auto grid size-9 place-items-center rounded-full bg-black/55"><Icon name={tile.icon} className="size-5 text-tungsten [stroke-width:1.5]" /></span>
+      <span className="title-serif mt-6 break-words font-display text-[1.45rem] leading-[1.1] 2xl:text-[1.3rem]">{tile.label}</span>
+      <span className="mt-1 break-words text-xs text-text/85">{tile.tagline}</span>
+    </button>
+  );
+}
+
 export function BrowseByCategory({ tiles, className }: { tiles: CategoryTile[]; className?: string }) {
   const [open, setOpen] = useState<string | null>(null);
   const base = useId();
@@ -272,25 +299,14 @@ export function BrowseByCategory({ tiles, className }: { tiles: CategoryTile[]; 
   };
   return (
     <section aria-labelledby={`${base}-title`} className={clsx('flex flex-col gap-3', className)}>
-      <h2 id={`${base}-title`} className="font-display text-[1.6rem] leading-tight">{t('V2.browseByCategory')}</h2>
+      {/* Not shown (Joseph, Dec 22, 2026); kept for screen readers, which use it to name this section. */}
+      <h2 id={`${base}-title`} className="sr-only">{t('V2.browseByCategory')}</h2>
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 2xl:grid-cols-8">
         {tiles.map((x) => {
           const on = x.id === open;
           return (
             <li key={x.id}>
-              <button
-                ref={(el) => { tileRefs.current[x.id] = el; }}
-                type="button"
-                aria-expanded={on}
-                aria-controls={on ? panelId : undefined}
-                onClick={() => setOpen(on ? null : x.id)}
-                className={clsx('flex h-full w-full flex-col items-center gap-1 rounded-xl border bg-surface px-2 py-4 text-center transition',
-                  on ? 'border-2 border-tungsten' : 'border-line hover:border-tungsten/60')}
-              >
-                <Icon name={x.icon} className="size-8 text-tungsten [stroke-width:1.45]" />
-                <span className="mt-1 break-words font-medium">{x.label}</span>
-                <span className="break-words text-xs text-text/85">{x.tagline}</span>
-              </button>
+              <CategoryTileButton tile={x} on={on} panelId={panelId} onToggle={() => setOpen(on ? null : x.id)} buttonRef={(el) => { tileRefs.current[x.id] = el; }} />
             </li>
           );
         })}
@@ -302,11 +318,11 @@ export function BrowseByCategory({ tiles, className }: { tiles: CategoryTile[]; 
 
 // The bottom row -----------------------------------------------------------------------------------------------
 
-export function PeopleToConnect({ members, title, className }: { members: (Member | NearbyMember)[]; title: string; className?: string }) {
+export function PeopleToConnect({ members, title, className, showPlace, id = 'discover-connect' }: { id?: string } & { members: (Member | NearbyMember)[]; title: string; className?: string; /** Each member's city under their role (People Near Me). */ showPlace?: boolean }) {
   const { t } = useT('studioDiscover');
   return (
-    <StudioCard aria-labelledby="discover-connect" className={clsx('flex flex-col gap-4 p-5', className)}>
-      <SectionTitle id="discover-connect" to="/members">{title}</SectionTitle>
+    <StudioCard aria-labelledby={id} className={clsx('flex flex-col gap-4 p-5', className)}>
+      <SectionTitle id={id} to="/members">{title}</SectionTitle>
       {/* As many columns as fit, at least 6.5rem each, so names and roles wrap whole (Governor 22: at 1280 the card is
           narrow and four columns cut names and broke roles mid-word). Phones keep two across. */}
       <ul className="grid grid-cols-2 gap-4 sm:grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))]">
@@ -316,7 +332,8 @@ export function PeopleToConnect({ members, title, className }: { members: (Membe
             <li key={m.id} className="flex flex-col items-center gap-1 text-center">
               <MemberPhoto member={m} to={`/members/${m.handle}`} className="aspect-square w-full max-w-[6rem] rounded-[22%]" initialsClass="text-2xl" />
               <h3 className="mt-1 w-full break-words text-sm font-medium">{m.displayName}</h3>
-              {primary && <p className="w-full break-words text-xs text-text/85">{primary}</p>}
+              {primary && <p className="w-full break-words text-xs text-text/85"><ShortRole>{primary}</ShortRole></p>}
+              {showPlace && <p className="w-full break-words text-xs text-text/75">{m.location.split(',')[0]}</p>}
               {/* Connect while Connections is on (Builder 2, 2026-11-16); otherwise their profile. */}
               <div className="mt-1 flex flex-col items-center gap-1">
                 <ConnectButton member={m} className={clsx(smallOutline, 'max-w-full text-center')} fallback={<Link to={`/members/${m.handle}`} className={clsx(smallOutline, 'max-w-full text-center')}>{t('V2.viewProfile')}<span className="sr-only">: {m.displayName}</span></Link>} />
@@ -349,11 +366,11 @@ function ProjectRow({ project }: { project: ProjectPreview }) {
   );
 }
 
-export function ActiveProjects({ projects, className }: { projects: ProjectPreview[]; className?: string }) {
+export function ActiveProjects({ projects, title, className }: { projects: ProjectPreview[]; title?: string; className?: string }) {
   const { t } = useT('studioDiscover');
   return (
     <StudioCard aria-labelledby="discover-active-projects" className={clsx('flex flex-col gap-4 p-5', className)}>
-      <SectionTitle id="discover-active-projects" to="/projects">{t('V2.activeProjects')}</SectionTitle>
+      <SectionTitle id="discover-active-projects" to="/projects">{title ?? t('V2.activeProjects')}</SectionTitle>
       <ul className="flex flex-col gap-3">{projects.map((p) => <ProjectRow key={p.id} project={p} />)}</ul>
     </StudioCard>
   );
@@ -372,11 +389,29 @@ function EventLine({ event }: { event: CommunityEvent }) {
   );
 }
 
+/** An event as a picture card (Joey, 2026-11-28: "All Events in Discover show up as cards with images"): its banner or
+ *  picture, or a stand-in photo when it has none, with the red date box on the corner and the whole title. */
+function EventPictureCard({ event }: { event: CommunityEvent }) {
+  const to = `/events/${event.id}`;
+  return (
+    <li className="relative flex min-w-0 flex-col overflow-hidden rounded-lg border border-line bg-surface-2">
+      <EventPhotoWithTile event={event} to={to} place="corner" bare className="h-32" />
+      <div className="min-w-0 px-3 pb-3 pt-9">
+        <h3 className="break-words text-sm font-medium leading-snug"><Link to={to} className="after:absolute after:inset-0 hover:text-tungsten">{event.title}</Link></h3>
+        <p className="break-words text-xs text-text/85">{[event.location, whenLabel(event.startsAt)].filter(Boolean).join(' • ')}</p>
+      </div>
+    </li>
+  );
+}
+
 export function EventsSoon({ events, title, className }: { events: CommunityEvent[]; title: string; className?: string }) {
+  const cards = isModuleOn('event_cards');
   return (
     <StudioCard aria-labelledby="discover-events-soon" className={clsx('flex flex-col gap-4 p-5', className)}>
       <SectionTitle id="discover-events-soon" to="/events">{title}</SectionTitle>
-      <ul className="flex flex-col gap-3">{events.map((e) => <EventLine key={e.id} event={e} />)}</ul>
+      {cards
+        ? <ul data-testid="discover-event-cards" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">{events.map((e) => <EventPictureCard key={e.id} event={e} />)}</ul>
+        : <ul className="flex flex-col gap-3">{events.map((e) => <EventLine key={e.id} event={e} />)}</ul>}
     </StudioCard>
   );
 }

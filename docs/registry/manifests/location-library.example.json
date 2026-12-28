@@ -1,0 +1,51 @@
+{
+  "manifestVersion": 1,
+  "id": "addon.location-library",
+  "kind": "addon",
+  "version": "1.0.0",
+  "owner": "Community",
+  "contexts": [
+    "chapter",
+    "crew",
+    "project"
+  ],
+  "permissions": [
+    "locations.read",
+    "locations.manage"
+  ],
+  "provides": [
+    "locations.search",
+    "locations.save"
+  ],
+  "extensionPoints": [
+    "resource-directory.navigation",
+    "production.location-picker"
+  ],
+  "dependencies": {
+    "required": [
+      {
+        "capability": "framework.addons",
+        "version": "^1.0.0"
+      },
+      {
+        "capability": "framework.context",
+        "version": "^1.0.0"
+      },
+      {
+        "capability": "core.permissions",
+        "version": "^1.0.0",
+        "connector": "connector.core.permissions"
+      }
+    ],
+    "optional": [],
+    "conditional": [
+      {
+        "capability": "core.media",
+        "version": "^1.0.0",
+        "connector": "connector.core.media",
+        "when": "location-photos"
+      }
+    ],
+    "external": []
+  }
+}

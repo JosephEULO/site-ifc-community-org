@@ -119,7 +119,7 @@ describe('Discover', () => {
     expect((await within(calls).findAllByRole('img')).length).toBeGreaterThanOrEqual(3);
     const posts = await screen.findByRole('region', { name: /Top posts/ });
     expect((await within(posts).findAllByRole('img')).length).toBeGreaterThan(0);
-    const spaces = await screen.findByRole('region', { name: /New Spaces/ });
+    const spaces = await screen.findByRole('region', { name: /New Rooms/ });
     expect((await within(spaces).findAllByRole('img')).length).toBeGreaterThan(0);
   });
 });

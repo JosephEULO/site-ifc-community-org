@@ -32,7 +32,7 @@ export interface UploadedMedia {
 export type MediaBucket = 'post-images' | 'portfolio' | 'pictures';
 
 /** Whose banner or picture an upload is for (the database checks who may change it, plan 2f). */
-export type PictureKind = 'profile' | 'space' | 'event' | 'project' | 'hero' | 'site' | 'resource';
+export type PictureKind = 'profile' | 'space' | 'event' | 'project' | 'hero' | 'site' | 'resource' | 'rough_cut_event' | 'chapter';
 export type PictureSlot = 'banner' | 'avatar';
 
 /** What an upload is for. It decides the size cap, where the file goes and who may read it. */

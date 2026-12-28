@@ -1,10 +1,26 @@
 {
   "Kinds": {
     "fallback": "Reto",
-    "weekly": { "label": "Semanal", "plural": "Semanales", "blurb": "Una consigna rápida, una película en una semana." },
-    "monthly": { "label": "Mensual", "plural": "Mensuales", "blurb": "Un mes para hacer un cortometraje." },
-    "festival": { "label": "Festival", "plural": "Festivales", "blurb": "Un reto más grande que termina en una proyección de festival." },
-    "script_to_screen": { "label": "Script to Screen", "plural": "Script to Screen", "blurb": "Anual y solo de guiones. El guion ganador se produce." }
+    "weekly": {
+      "label": "Semanal",
+      "plural": "Semanales",
+      "blurb": "Una consigna rápida, una película en una semana."
+    },
+    "monthly": {
+      "label": "Mensual",
+      "plural": "Mensuales",
+      "blurb": "Un mes para hacer un cortometraje."
+    },
+    "festival": {
+      "label": "Festival",
+      "plural": "Festivales",
+      "blurb": "Un reto más grande que termina en una proyección de festival."
+    },
+    "script_to_screen": {
+      "label": "Script to Screen",
+      "plural": "Script to Screen",
+      "blurb": "Anual y solo de guiones. El guion ganador se produce."
+    }
   },
   "Phase": {
     "upcoming": "Próximamente",
@@ -70,7 +86,9 @@
     "screeningPlace": "Lugar de la proyección",
     "published": "Publicado: los miembros y visitantes lo ven, y sus eventos aparecen en Eventos",
     "save": "Guardar reto",
-    "createButton": "Crear reto"
+    "createButton": "Crear reto",
+    "room": "Sala",
+    "wholeCommunity": "Toda la comunidad"
   },
   "ChallengePage": {
     "all": "Todos los retos",

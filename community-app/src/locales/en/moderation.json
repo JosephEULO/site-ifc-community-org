@@ -35,11 +35,11 @@
   },
   "ModerationPage": {
     "modsOnly": "Moderators only",
-    "modsOnlyHelp": "The moderation queue is for community moderators, Space moderators and Super Admins.",
+    "modsOnlyHelp": "The moderation queue is for community moderators, Room moderators and Super Admins.",
     "eyebrow": "Community care",
     "title": "Moderation queue",
     "intro": "Reported posts and comments, oldest first. Reporters aren’t named. Every decision goes in the audit log.",
-    "introSpaces": "Reported posts and comments in the Spaces you moderate, oldest first. Reporters aren’t named. Every decision goes in the audit log.",
+    "introSpaces": "Reported posts and comments in the Rooms you moderate, oldest first. Reporters aren’t named. Every decision goes in the audit log.",
     "open": "Open reports",
     "nothing": "Nothing to review",
     "nothingHelp": "No open reports right now."

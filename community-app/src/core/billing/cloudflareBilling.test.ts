@@ -99,7 +99,10 @@ describe('the Stripe connection, off by default', () => {
     expect(calls.at(-1)!.body).toEqual({ tier: 'talent', code: 'FEST' });
     script['POST /billing/checkout'] = { body: { url: 'https://checkout.stripe.test/c/1' } };
     expect(await cf.startCheckout(me, 'talent', '')).toEqual({ ok: true, value: { kind: 'redirect', url: 'https://checkout.stripe.test/c/1' } });
-    expect(calls.at(-1)!.body).toEqual({ tier: 'talent', code: null });
+    // The price shown goes with it, so the data service can refuse if it changed meanwhile (MOD-001).
+    expect(calls.at(-1)!.body).toEqual({ tier: 'talent', code: null, price_cents: 1999 });
+    await cf.startCheckout(me, 'talent', '', 1899);
+    expect(calls.at(-1)!.body).toMatchObject({ price_cents: 1899 });
     script['POST /billing/checkout-plan'] = refusal('You already have a membership. Change it from Manage billing.');
     expect(await cf.startCheckout(me, 'talent')).toEqual({ ok: false, errors: ['You already have a membership. Change it from Manage billing.'] });
     script['POST /billing/portal'] = { body: { url: 'https://billing.stripe.test/p/1' } };
@@ -109,7 +112,7 @@ describe('the Stripe connection, off by default', () => {
   });
 });
 
-describe('codes, tiers, Ambassadors, referrals and a Space’s tier', () => {
+describe('codes, tiers, Ambassadors, referrals and a Room’s tier', () => {
   it('maps discount codes and checks', async () => {
     const row = { id: 'c1', code: 'FEST', percent_off: 10, amount_off_cents: null, ends_at: null, max_uses: null, use_count: 0, space_ids: ['s1'], stripe_promotion_code_id: null, active: true, created_at: '2026-11-20T00:00:00.000Z' };
     const code = { id: 'c1', code: 'FEST', percentOff: 10, amountOffCents: null, endsAt: null, maxUses: null, useCount: 0, spaceIds: ['s1'], stripePromotionCodeId: null, active: true, createdAt: '2026-11-20T00:00:00.000Z' };
@@ -175,7 +178,7 @@ describe('codes, tiers, Ambassadors, referrals and a Space’s tier', () => {
     expect(await cf.getAmbassadorDashboard(me)).toBeNull();
   });
 
-  it('a Space’s tier: read into the cache, set by the Super Admin', async () => {
+  it('a Room’s tier: read into the cache, set by the Super Admin', async () => {
     expect(cf.getSpaceMinTier('s1')).toBeNull();
     script['GET /billing/spaces/s1/min-tier'] = { body: 'talent' };
     expect(await cf.loadSpaceMinTier('s1')).toBe('talent');
@@ -184,8 +187,8 @@ describe('codes, tiers, Ambassadors, referrals and a Space’s tier', () => {
     script['GET /billing/spaces/s1/min-tier'] = { body: null };
     expect(await cf.setSpaceMinTier(admin, 's1', 'community')).toEqual({ ok: true, value: null });
     expect(calls.find((c) => c.method === 'POST')!.body).toEqual({ tier: null });
-    script['POST /billing/spaces/s1/min-tier'] = refusal('Only the Super Admin sets the tier a Space needs.');
-    expect(await cf.setSpaceMinTier(me, 's1', 'talent')).toEqual({ ok: false, errors: ['Only the Super Admin sets the tier a Space needs.'] });
+    script['POST /billing/spaces/s1/min-tier'] = refusal('Only the Super Admin sets the tier a Room needs.');
+    expect(await cf.setSpaceMinTier(me, 's1', 'talent')).toEqual({ ok: false, errors: ['Only the Super Admin sets the tier a Room needs.'] });
     expect(() => { cf.refreshDemoTiers(); cf.resetDemoBilling(); }).not.toThrow();
   });
 });
@@ -197,5 +200,41 @@ describe('the webhook address in Admin, Billing', () => {
     });
     expect(cf.dataServiceWebhookUrls({ VITE_BACKEND: 'supabase', VITE_DATA_URL: 'https://data.test' })).toBeNull();
     expect(cf.dataServiceWebhookUrls({ VITE_BACKEND: 'cloudflare', VITE_DATA_URL: 'http://localhost:8787' })).toBeNull();
+  });
+});
+
+describe('the invite page photo (invite_page_welcome)', () => {
+  it('passes an https photo (and the primary role id) through, turns a picture path into the media address, and adds nothing when none is sent', async () => {
+    vi.stubEnv('VITE_MEDIA_BACKEND', 'r2');
+    vi.stubEnv('VITE_MEDIA_URL', 'https://media.test');
+    script['POST /billing/referral-click'] = { body: { valid: true, referrer: 'Ana Reyes', referrerPhoto: 'https://img.test/member/p1/avatar/400/a.webp', referrerRole: 'actor' } };
+    expect(await cf.referralClick('ana')).toEqual({ valid: true, referrer: 'Ana Reyes', referrerPhoto: 'https://img.test/member/p1/avatar/400/a.webp', referrerRole: 'actor' });
+    script['POST /billing/referral-click'] = { body: { valid: true, referrer: 'Ana Reyes', referrerPhoto: 'member/p1/avatar/400/a.webp' } };
+    expect(await cf.referralClick('ana')).toEqual({ valid: true, referrer: 'Ana Reyes', referrerPhoto: 'https://media.test/pictures/member/p1/avatar/400/a.webp' });
+    script['POST /billing/referral-click'] = { body: { valid: true, referrer: 'Ana Reyes' } };
+    expect(await cf.referralClick('ana')).toEqual({ valid: true, referrer: 'Ana Reyes' });
+    // A role with no usable photo is dropped: the outline only goes with a photo.
+    script['POST /billing/referral-click'] = { body: { valid: true, referrer: 'Ana Reyes', referrerPhoto: '../x', referrerRole: 'actor' } };
+    expect(await cf.referralClick('ana')).toEqual({ valid: true, referrer: 'Ana Reyes' });
+  });
+});
+
+describe('the Copy my invite link check (copy_invite_link)', () => {
+  it('asks the data service with the code, and passes on only on and valid', async () => {
+    script['POST /billing/invite-link-check'] = { body: { on: true, valid: true, referrer: 'Ana Reyes' } };
+    expect(await cf.checkInviteLink('anareyes')).toEqual({ on: true, valid: true });
+    expect(calls.at(-1)).toEqual({ url: '/billing/invite-link-check', method: 'POST', body: { code: 'anareyes' } });
+    script['POST /billing/invite-link-check'] = { body: { on: true, valid: false } };
+    expect(await cf.checkInviteLink('T'.repeat(43))).toEqual({ on: true, valid: false });
+    script['POST /billing/invite-link-check'] = { body: { on: false } };
+    expect(await cf.checkInviteLink('anareyes')).toEqual({ on: false, valid: false });
+  });
+
+  it('never sends a malformed code, and an unreadable answer counts as not valid', async () => {
+    expect(await cf.checkInviteLink('../etc')).toEqual({ on: true, valid: false });
+    expect(await cf.checkInviteLink('a'.repeat(44))).toEqual({ on: true, valid: false });
+    expect(calls).toEqual([]);
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('offline'); }));
+    expect(await cf.checkInviteLink('anareyes')).toEqual({ on: true, valid: false });
   });
 });

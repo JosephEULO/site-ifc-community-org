@@ -1,11 +1,11 @@
 # Indie Film Collective — Privacy Policy
 
-Version: 0.1
+Version: 0.2
 Effective date: November 20, 2026
-Last updated: November 20, 2026
+Last updated: December 18, 2026
 Operator: Indie Film Collective, a New Jersey nonprofit corporation
 Community website: theindiefilmcollective.org and its subdomains, including community.theindiefilmcollective.org
-Privacy contact: privacy@theindiefilmcollective.org, 333 Park Ave S., New York, NY 10010
+Privacy contact: privacy@theindiefilmcollective.org, 668 N. Broad St, Studio A-7, Elizabeth, NJ 07208
 
 <!-- Team note, hidden from the public page: > **Accuracy requirement:** The statements below describe **proposed practices**, not verified implementation. Confirm the actual site stack, vendors, cookies, data collection, retention, access controls, and international audience before publication. Replace brackets and conditional statements with verified facts. -->
 
@@ -23,6 +23,7 @@ Depending on features actually used, information may include:
 • Program and event data: applications, attendance, workshop participation, and feedback.
 • Financial information: membership purchase, donation, invoice and transaction records; payment-card details should be handled by the disclosed payment provider rather than stored directly by the Collective unless verified otherwise.
 • Technical data: IP address, approximate location inferred from network traffic, browser/device information, security logs, cookie identifiers, and usage analytics where enabled.
+• Sign-up source: if you reach our sign-up through a link that names where it was shared (for example an Instagram post, a festival QR code or a newsletter), we save that channel and campaign name with your sign-up so we know how people find the Collective. It is held in your browser only for that visit, and no cookie is used for it.
 • Support and safety information: support requests, reports of misconduct, moderation decisions, and records necessary to investigate safety concerns.
 
 Information about minors will not be collected through a youth Incubator until a separate program, age-appropriate processes, safeguarding protocols, and youth privacy notice are approved.
@@ -71,7 +72,7 @@ Because members may be located in different countries, applicable privacy obliga
 
 ## 12. Changes and contact
 
-Material changes will be communicated as required, and the website will identify the current effective date. Privacy questions and requests: privacy@theindiefilmcollective.org, 333 Park Ave S., New York, NY 10010.
+Material changes will be communicated as required, and the website will identify the current effective date. Privacy questions and requests: privacy@theindiefilmcollective.org, 668 N. Broad St, Studio A-7, Elizabeth, NJ 07208.
 
 ────────
 

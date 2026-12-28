@@ -109,11 +109,11 @@
     "decline": "Recusar"
   },
   "Host": {
-    "none": "Organizar eventos faz parte do plano Filmmaker em diante.",
+    "none": "Organizar eventos faz parte do plano Collective+ Creator em diante.",
     "memberships": "Ver planos",
     "submit": "Enviar um evento",
     "create": "Criar um evento",
     "submitNote": "A equipe revisa os eventos enviados antes de publicá-los.",
-    "spaceNote": "Os eventos dos Espaços que você modera são publicados na hora."
+    "spaceNote": "Os eventos das Salas que você modera são publicados na hora."
   }
 }

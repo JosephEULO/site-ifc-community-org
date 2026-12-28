@@ -51,7 +51,7 @@ let cid;
 
 test('posting casting calls, with the tier words and the checks (save_casting_call, posting_problems, casting_extra_problems)', async () => {
   assert.deepEqual((await post(null, '/casting-calls/save', { call: null, d: call() })).body.errors, ['Sign in first.']);
-  assert.deepEqual((await post(ana, '/casting-calls/save', { call: null, d: call() })).body.errors, ['Posting casting calls starts at the Filmmaker tier.']);
+  assert.deepEqual((await post(ana, '/casting-calls/save', { call: null, d: call() })).body.errors, ['Posting casting calls starts at Collective+ Creator.']);
   assert.deepEqual((await post(fil, '/casting-calls/save', { call: null, d: call({ title: 'ab', description: 'short', paid: true, pay: '', applyBy: 'soon' }) })).body.errors,
     ['Give it a title of 3 to 100 characters.', 'Describe it in 10 characters or more.', 'Pick a closing date.', 'Say what a paid role pays.']);
   assert.deepEqual((await post(fil, '/casting-calls/save', { call: null, d: call({ roles: [{ id: 'r1', name: 'X', kind: 'hero' }, { id: 'r1', name: 'Mara' }, 'oops'], unionStatus: 'guild' }) })).body.errors,
@@ -89,7 +89,8 @@ test('reading casting calls follows the row rules (members see casting calls, tr
   assert.equal((await get(tal, '/casting-calls')).body.length, 1);
   await clearRule('projects');
   await setModule('casting', false);
-  assert.deepEqual((await get(ana, '/casting-calls')).body, []);
+  const off = await get(ana, '/casting-calls');
+  assert.deepEqual([off.status, off.body.error], [404, 'module_off'], 'R-001: refused on the data service while off');
   assert.equal((await get(mod, '/casting-calls')).body.length, 1, 'moderators keep seeing them');
   await setModule('casting', true);
   await w.db.prepare('update casting_calls set is_demo = 1 where id = ?1').bind(cid).run();
@@ -106,7 +107,7 @@ test('reading casting calls follows the row rules (members see casting calls, tr
 test('applying, the role pick and the poster’s answers (apply, set_application_status, the applications row rule)', async () => {
   assert.deepEqual((await post(null, '/applications', { call: cid, message: 'I would love to read for Mara.' })).body.errors, ['Sign in to apply.']);
   assert.deepEqual((await post(tal, '/applications', { call: cid, job: cid, message: 'x' })).body.errors, ['Apply to one casting call or job at a time.']);
-  assert.deepEqual((await post(ana, '/applications', { call: cid, message: 'I would love to read for Mara.' })).body.errors, ['Applying to casting calls starts at the Talent tier.']);
+  assert.deepEqual((await post(ana, '/applications', { call: cid, message: 'I would love to read for Mara.' })).body.errors, ['Applying to casting calls starts at Collective+ Talent.']);
   assert.deepEqual((await post(tal, '/applications', { call: cid, message: 'I would love to read for Mara.', link: 'https://example.com/me' })).body.errors,
     ['Add a YouTube or Vimeo link to your reel, or leave it empty.']);
   assert.deepEqual((await post(tal, '/applications', { call: crypto.randomUUID(), message: 'I would love to read for Mara.' })).body.errors, ["That listing isn't here."]);
@@ -160,7 +161,7 @@ test('applying, the role pick and the poster’s answers (apply, set_application
 let jid;
 
 test('the Job board: posting, reading and applying (save_job, job_extra_problems, members see the job board, apply)', async () => {
-  assert.deepEqual((await post(ana, '/jobs/save', { job: null, d: job() })).body.errors, ['Posting on the Job board starts at the Filmmaker tier.']);
+  assert.deepEqual((await post(ana, '/jobs/save', { job: null, d: job() })).body.errors, ['Posting on the Job board starts at Collective+ Creator.']);
   assert.deepEqual((await post(fil, '/jobs/save', { job: null, d: job({ kind: 'favor', rate: 'Deferred', positions: 0, payType: 'beer' }) })).body.errors,
     ['Choose paid gig or crew call.', 'The Job board is for paid work. Post unpaid roles as a project instead.', 'Hire for 1 to 50 people in one post.', 'Choose how it pays.']);
   await setModule('jobs', false);
@@ -227,4 +228,18 @@ test('the Spotlight, saved listings and your own lists (set_listing_featured, to
   assert.deepEqual(postings.jobs.map((j) => j.id), [jid]);
   assert.deepEqual(postings.applicants, { [jid]: 1 }, 'withdrawn applications don’t count');
   assert.deepEqual((await get(null, '/my-postings')).body, { calls: [], jobs: [], applicants: {} });
+});
+
+// Joey, Nov 28: "when the original casting call, job, project is deleted it's removed from saved". There is no delete
+// button for these today; they go when a Room, a demo set or an account is removed. The saves go with them.
+test('a deleted casting call or job leaves Saved with it (saved_listings on delete cascade)', async () => {
+  const c2 = (await post(fil, '/casting-calls/save', { call: null, d: call({ title: 'Gone soon', applyBy: '2099-01-31' }) })).body;
+  const j2 = (await post(fil, '/jobs/save', { job: null, d: job({ title: 'Also gone soon' }) })).body;
+  assert.equal((await post(ana, '/saved-listings/toggle', { call: c2 })).body, true);
+  assert.equal((await post(ana, '/saved-listings/toggle', { job: j2 })).body, true);
+  await w.db.prepare('delete from casting_calls where id = ?1').bind(c2).run();
+  await w.db.prepare('delete from jobs where id = ?1').bind(j2).run();
+  const left = (await get(ana, '/saved-listings')).body;
+  assert.ok(!left.some((r) => r.casting_call_id === c2 || r.job_id === j2), 'no save points at a deleted listing');
+  assert.equal((await w.db.prepare('select count(*) as n from saved_listings where casting_call_id = ?1 or job_id = ?2').bind(c2, j2).first()).n, 0);
 });

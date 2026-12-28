@@ -2,11 +2,17 @@
 // Admin's Remove, the join page's look at an invite link, and the claim that fills a new member's profile from their card.
 // onboarding.js takes the cards and lists them; senders.js makes the join link and sends the invite. Each route names the
 // Supabase function it stands in for and keeps its refusal words and its answer.
+import { forgetCardCopiesStatement, sentCopiesExist } from './emailInsights.js';
+import { emailEventsExist } from './emailTracking.js';
 import { anyone } from '../policies.js';
 import { json, readJson, nowIso } from '../http.js';
 import { moduleOn } from '../modules.js';
 import { countryName, leftChars } from '../rules/places.js';
 import { btrim } from '../rules/profile.js';
+import { creditCardReferral } from './inviteFrontSignup.js';
+import { carryCardIntoProfile, deleteCardPhoto } from './frontDoorV2.js';
+import { onboardingAudit } from './onboardingShared.js';
+import { isV2Category, roleCategoriesV2On } from '../roleCategoriesV2.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -32,8 +38,21 @@ async function removeCard({ env, actor, request }) {
   const { signup = null } = await readJson(request);
   if (!isSuperAdmin(actor)) return fail('permission denied for function remove_onboarding_signup');
   if (typeof signup !== 'string' || !UUID.test(signup)) return fail(`invalid input syntax for type uuid: "${signup ?? ''}"`);
-  const r = await env.DB.prepare('delete from onboarding_signups where id = ?1').bind(signup).run();
-  return json(r.meta.changes > 0);
+  // email_tracking: the card's email events go with it, in the same all-or-nothing batch (whatever the switch; only once
+  // migration 0063 made the table; card emails are stored lowercase). Read before the card goes. returning *: photo_key
+  // exists only once migration 0062 has run.
+  const out = await env.DB.batch([
+    ...((await emailEventsExist(env)) ? [env.DB.prepare('delete from email_events where email = (select email from onboarding_signups where id = ?1)').bind(signup)] : []),
+    // email_insights: the card's sent copies too (once migration 0074 made the table).
+    ...((await sentCopiesExist(env)) ? [forgetCardCopiesStatement(env, signup)] : []),
+    env.DB.prepare('delete from onboarding_signups where id = ?1 returning *').bind(signup),
+  ]);
+  const r = out[out.length - 1];
+  // front_door_v2: the card's sign-up photo (signup/<uuid>.jpg in MEDIA) goes with it, whatever the switch.
+  for (const row of r.results) if (row.photo_key) await deleteCardPhoto(env, row.photo_key);
+  // B4: one audit line when a card was removed (its id only, never the address).
+  if (r.results.length) await onboardingAudit(env, actor.id, 'remove', signup).run();
+  return json(r.results.length > 0);
 }
 
 /** public.onboarding_invite_preview: what the join page fills in from a live invite link, or null. */
@@ -87,7 +106,10 @@ async function claimCard({ env, actor, request }) {
   // First role: only when they have none, and the card's role is one on offer (by its name or another name for it).
   if (c.role !== 'other') {
     const want = c.role.toLowerCase();
-    const rid = (await env.DB.prepare('select id, label, aliases from roles where active = 1 and custom = 0').all()).results
+    // ROLES-002: a role in the role_categories_v2 categories only while that switch is on (roleCategoriesV2.js).
+    const v2 = await roleCategoriesV2On(env);
+    const rid = (await env.DB.prepare('select id, label, aliases, category_id from roles where active = 1 and custom = 0').all()).results
+      .filter((r) => v2 || !isV2Category(r.category_id))
       .filter((r) => r.label.toLowerCase() === want || parse(r.aliases).some((x) => String(x).toLowerCase() === want))
       .sort((a, b) => (a.label < b.label ? -1 : a.label > b.label ? 1 : 0))[0]?.id;
     if (rid) {
@@ -96,6 +118,14 @@ async function claimCard({ env, actor, request }) {
     }
   }
   const [marked] = await env.DB.batch(out);
+  // A card that came through an invite link on the main site (switch invite_to_front_signup): the member who shared it gets
+  // the referral, by Join's rules. Never stops the claim.
+  if (marked.meta.changes === 1 && c.referral_code) await creditCardReferral(env, c.referral_code, me);
+  // front_door_v2: the card's photo, bio and pronouns fill what the profile doesn't have yet, and the setup steps now
+  // answered are marked done. Only for the call that claimed the card; never stops the claim.
+  if (marked.meta.changes === 1) {
+    try { await carryCardIntoProfile(env, me, c); } catch (e) { console.error('front door v2 carry failed', e); }
+  }
   return json(marked.meta.changes === 1);
 }
 

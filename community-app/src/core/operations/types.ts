@@ -117,9 +117,11 @@ export interface BugReport {
   status: BugStatus;
   staffNote: string;
   createdAt: string;
+  /** Screenshots (switch bug_screenshots): post-images paths, read through signed links by the reporter and the team. */
+  screenshots?: string[];
 }
 
-export interface BugInput { whatHappened: string; whereSeen: string; device: string; steps: string; chatId?: string | null }
+export interface BugInput { whatHappened: string; whereSeen: string; device: string; steps: string; chatId?: string | null; screenshots?: string[] }
 
 export interface SupportSettings {
   helpText: string;

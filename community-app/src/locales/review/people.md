@@ -21,7 +21,7 @@ Strings I was unsure of. One line each: namespace.key, the English, my translati
 - community.labels.union.equity — "Equity" — kept as the union's name in all three.
 - community.labels.experience.head_of_department — "Head of department" — Jefe de departamento / Chef de poste / Chefe de departamento — fr "chef de poste" is the set term.
 - community.ResourcesPage.intro / ResourceDialog.fileNamePlaceholder — "Sweat Equity Agreement", "Actor’s Bill of Rights" — document names kept in English in the intro; the file-name example is half translated ("Acuerdo de Sweat Equity.pdf"). Joseph may want the documents' own translated titles.
-- community.ActorsCrewPage.gate* / ListingEditor.description — tier names "Filmmaker", "Talent", "Emerging Storyteller" — kept in English as plan names; only Emerging Storyteller is on the README's keep-in-English list, so please confirm Filmmaker and Talent.
+- community.ActorsCrewPage.gate* / ListingEditor.description — tier names "Filmmaker", "Talent", "Collective+ Emerging" — kept in English as plan names; only Collective+ Emerging is on the README's keep-in-English list, so please confirm Filmmaker and Talent.
 - community.ActorsCrewPage.title — "Actors & Crew" — Actores y equipo / Comédiens et techniciens / Atores e equipe — fr "techniciens" is how French crews are called.
 - community.ListingEditor.titleEdit etc. — "listing" — ficha / fiche / anúncio — pt "anúncio" sounds a little commercial; "perfil" would clash with the profile.
 - community.DiscussionsPanel.active — "active {{time}}" — actividad {{time}} / active {{time}} / atividade {{time}} — reads "actividad hace 5 min"; short but a little terse.

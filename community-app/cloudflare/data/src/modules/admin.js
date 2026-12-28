@@ -4,15 +4,24 @@
 // migrations it relies on), with the same refusal words. Everything here but reading the switches is Super Admin only.
 // There are no passwords on Cloudflare: members sign in with an emailed code, Google or Facebook, so an invited member
 // simply signs in with the address the Super Admin gave, and "send a reset link" is refused plainly.
+import { teenSwitchRefusal } from './teen.js';
+import { SEEDED_OFF } from '../moduleGate.js';
+import { MODULE_CATALOG } from '../moduleCatalog.js';
 import { anyone, superAdmin } from '../policies.js';
 import { serviceModuleReady } from './services.js';
+import { appleSetUp } from './signinMore.js';
 import { json, readJson, nowIso } from '../http.js';
+import { runGreenRoomsBackfill } from './greenRooms.js';
 import { auditStatement } from '../audit.js';
 import { demoOn, loadProfileRow } from '../profiles.js';
 import { newAccountStatements } from '../auth/accounts.js';
 import { Problems, btrim, chars, handleTaken, isReservedHandle } from '../rules/profile.js';
 import { cleanRichText, richTextProblems } from '../rules/content.js';
 import { spaceRows, byIds } from '../posts.js';
+import { ROOM_FEATURE_IDS } from './roomFeatures.js';
+import { VIEW_AS_LEVELS, VIEW_AS_PLUS } from '../actor.js';
+import { KIT_MODULES } from '../kitModules.generated.js';
+import { isV2Category, roleCategoriesV2On, roleRowsStatements, ROLE_CATEGORIES_V2_SWITCH, v2RoleProblems } from '../roleCategoriesV2.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -23,7 +32,8 @@ const isId = (s) => typeof s === 'string' && /^[0-9a-f-]{36}$/i.test(s);
 const parse = (s) => { if (s == null) return null; try { return JSON.parse(s); } catch { return null; } };
 const nameOf = async (env, id) => (await env.DB.prepare('select display_name from profiles where id = ?1').bind(id).first())?.display_name ?? 'a member';
 const TIERS = ['community', 'storyteller', 'talent', 'filmmaker', 'studio'];
-const SPACE_MODULE_IDS = ['activity', 'events', 'members_list', 'discussions']; // space_modules_module_id_check
+// The Room features (roomFeatures.js, Nov 29) join the four first switches; for those 8 a missing row means off.
+const SPACE_MODULE_IDS = ['activity', 'events', 'members_list', 'discussions', ...ROOM_FEATURE_IDS]; // space_modules_module_id_check
 const DENIED = 'Only the Super Admin can change this.';
 
 /** A role row as supabaseAdmin.ts's RoleRow reads it. */
@@ -51,6 +61,58 @@ async function moduleSwitches({ env }) {
   return json(results.map((r) => ({ id: r.id, enabled: r.enabled === 1 })));
 }
 
+/**
+ * The module catalog for the Super Admin site (superadmin.theindiefilmcollective.org): every switch with its label,
+ * description, group and default, and whether it is on now (its row, or the default when there is none). Generated
+ * from the app's definitions (src/moduleCatalog.js, `pnpm gen:modules`), so both Super Admin screens list the same.
+ */
+async function moduleCatalog({ env }) {
+  const { results } = await env.DB.prepare('select id, enabled from community_modules').all();
+  const rows = new Map(results.map((r) => [r.id, r.enabled === 1]));
+  const on = (id) => (rows.has(id) ? rows.get(id) : MODULE_CATALOG.modules.find((m) => m.id === id)?.defaultOn ?? true);
+  // A feature counts only while the switch it folds under (its gate) is on; the data service enforces the same rule
+  // (gateOpen in modules.js). Core areas and the menu groups are never gates. Its own row (`on`, `set`) is untouched.
+  const effective = (m) => on(m.id) && (!m.gate || on(m.gate));
+  return json({
+    levels: MODULE_CATALOG.levels, groups: MODULE_CATALOG.groups, core: MODULE_CATALOG.core,
+    modules: MODULE_CATALOG.modules.map((m) => ({ ...m, on: on(m.id), set: rows.has(m.id), effective: effective(m), needsSetup: needsSetup(env, m.id) })),
+  });
+}
+
+/**
+ * Admin > Modules, "Recently changed": the last 50 community switch changes (audit area 'module'), newest first, with
+ * who made each. Older rows have no structured after, so their "Turned on/off <id>" summary is read instead; rows that
+ * aren't a switch change (who can use a module) are skipped.
+ */
+async function moduleChanges({ env }) {
+  const { results } = await env.DB.prepare(`select id, coalesce(at, created_at) as at, summary, after, actor_id from audit_log
+    where area = 'module' order by coalesce(at, created_at) desc, id desc limit 80`).all();
+  const known = new Set(MODULE_CATALOG.modules.map((m) => m.id));
+  const rows = [];
+  for (const r of results) {
+    const after = parse(r.after);
+    let id = after && typeof after === 'object' ? after.module : null, on = after && typeof after === 'object' ? after.on : null;
+    if (typeof id !== 'string' || typeof on !== 'boolean') {
+      const m = /^Turned (on|off) ([a-z][a-z0-9_]*)$/.exec(String(r.summary || ''));
+      if (!m) continue;
+      on = m[1] === 'on'; id = m[2];
+    }
+    if (!known.has(id)) continue;
+    rows.push({ id: r.id, at: r.at, module: id, on, actorId: r.actor_id });
+    if (rows.length === 50) break;
+  }
+  const people = await byIds(env, 'select id, display_name from profiles where id in ({ids})', rows.map((r) => r.actorId).filter(Boolean));
+  const names = new Map(people.map((p) => [p.id, p.display_name]));
+  return json(rows.map(({ actorId, ...r }) => ({ ...r, actor: actorId ? { id: actorId, name: names.get(actorId) ?? null } : null })));
+}
+
+/** A connector whose keys or settings aren't saved in Cloudflare yet (it can't be switched on until they are). */
+function needsSetup(env, id) {
+  if (SERVICE_MODULE_KEYS[id]) return !serviceModuleReady(env, id);
+  if (id === 'signin_apple') return !appleSetUp(env);
+  return false;
+}
+
 /** private.service_module_keys and the words of private.guard_service_module. */
 const SERVICE_MODULE_KEYS = {
   turnstile: ['TURNSTILE_SITE_KEY', 'TURNSTILE_SECRET_KEY'],
@@ -69,6 +131,10 @@ const SERVICE_MODULE_NEEDS = {
   realtime_video: 'Save the Cloudflare Realtime app ID and app secret in Admin, API keys first.',
 };
 
+// Switches that read columns their own migration adds (0091, FOUNDER-001). Turned on before it, settings saves and handle
+// changes would fail, so they wait for their row, which the same migration makes. Off is refused too: it would make the row.
+const NEEDS_MIGRATION_FIRST = new Set(['quiet_online_dot', 'chat_icon_setting', 'handle_choice']);
+
 /** setCommunityModule: "super-admin switches modules", with the triggers on community_modules: guard_service_module
  *  (a free service needs its keys saved first), audit_settings ("Turned on/off <id>") and demo_guides_follow_module. */
 async function setCommunityModule({ env, actor, params, request }) {
@@ -77,24 +143,47 @@ async function setCommunityModule({ env, actor, params, request }) {
     const id = params.id;
     if (!/^[a-z][a-z0-9_]{1,59}$/.test(id)) refuse('Unknown module.');
     const row = await env.DB.prepare('select enabled from community_modules where id = ?1').bind(id).first();
-    // A missing row reads as on (private.module_on), except Demo content, which reads as off (private.demo_on).
-    const was = row ? row.enabled === 1 : id !== 'demo_content';
+    // A missing row reads as on (private.module_on), except Demo content, which reads as off (private.demo_on), and a
+    // switch seeded off by a migration (moduleGate.js SEEDED_OFF), whose routes stay closed until its row exists. So
+    // turning one of those on with no row is a real change: it is audited, and the teen interlock below sees it.
+    const was = row ? row.enabled === 1 : !(id === 'demo_content' || SEEDED_OFF.has(id));
     const next = Boolean(on);
+    if (!row && NEEDS_MIGRATION_FIRST.has(id)) refuse('This switch needs its database update first.');
     // guard_service_module: a free service is switched on only with its keys saved (a missing row counts as off here).
     // On Cloudflare the keys are the data service's own secrets, set in the Cloudflare dashboard (services.js).
     if (next && row?.enabled !== 1 && SERVICE_MODULE_KEYS[id] && !serviceModuleReady(env, id)) refuse(SERVICE_MODULE_NEEDS[id]);
+    // Teen membership interlock (modules/teen.js): teen_membership stays off until its safety modules and checks exist,
+    // and none of them may be turned off while teen accounts exist. Every request to turn teen_membership on is checked,
+    // even when it reads as no change (a row already on, or no row), so a save can never skip the check.
+    if (next !== was || (next && id === 'teen_membership')) {
+      const teenNo = await teenSwitchRefusal(env, id, next);
+      if (teenNo) refuse(teenNo);
+    }
+    // updated_at changes only when the switch actually flips: Account hibernation reads it as the latest turn-on time,
+    // so an on→on save (a stale page, an Undo) must not restart its grace and make earlier warnings stop counting.
     const out = [
       env.DB.prepare(`insert into community_modules (id, enabled, updated_at) values (?1, ?2, ?3)
-        on conflict (id) do update set enabled = excluded.enabled, updated_at = excluded.updated_at`).bind(id, next ? 1 : 0, nowIso()),
+        on conflict (id) do update set enabled = excluded.enabled,
+          updated_at = case when community_modules.enabled = excluded.enabled then community_modules.updated_at else excluded.updated_at end`)
+        .bind(id, next ? 1 : 0, nowIso()),
     ];
+    // ROLES-002: turning role_categories_v2 on adds its categories and roles (insert or ignore; turning it off keeps them).
+    if (id === ROLE_CATEGORIES_V2_SWITCH && next) out.push(...roleRowsStatements(env));
     if (next !== was) {
-      out.push(auditStatement(env, actor.id, 'module', `${next ? 'Turned on ' : 'Turned off '}${id}`));
+      out.push(auditStatement(env, actor.id, 'module', `${next ? 'Turned on ' : 'Turned off '}${id}`, { before: { module: id, on: was }, after: { module: id, on: next } }));
       if (id === 'demo_content') {
         out.push(env.DB.prepare('update guides set guide_on = ?1, updated_at = ?2 where exists (select 1 from profiles p where p.id = guides.profile_id and p.is_demo = 1)')
           .bind(next ? 1 : 0, nowIso()));
       }
     }
     await env.DB.batch(out);
+    // Green Rooms: turning the switch on gives the members invited before theirs at once (the same rules as a new
+    // member); the scheduled job 'green-rooms' finishes any left over. Counts only, in the audit line.
+    if (id === 'green_rooms' && next && row?.enabled !== 1) {
+      const done = await runGreenRoomsBackfill(env);
+      await auditStatement(env, actor.id, 'module', `Green Rooms backfill: ${done.rooms} rooms made, ${done.added} members added`,
+        { action: 'backfill', after: { rooms: done.rooms, added: done.added, checked: done.checked } }).run();
+    }
     return json(true);
   });
 }
@@ -109,6 +198,65 @@ async function setSpaceModule({ env, params, request }) {
     await env.DB.prepare(`insert into space_modules (space_id, module_id, enabled) values (?1, ?2, ?3)
       on conflict (space_id, module_id) do update set enabled = excluded.enabled`).bind(params.id, params.module, on ? 1 : 0).run();
     return json(true);
+  });
+}
+
+// Who can use each module ----------------------------------------------------------------------------------------------
+
+/** The modules with a tier rule (moduleAccess.ts TIERED_MODULES, plus the Resource library's row). */
+const TIERED_MODULE_IDS = ['members', 'events', 'projects', 'talent', 'messages', 'jobs', 'rough_cuts', 'screening', 'live', 'resources'];
+/** Kit modules (KIT-001) take a level too (PLUS-001); a test-only sample only while KIT_SAMPLES is on. */
+const kitAccessModule = (env, id) => KIT_MODULES.some((m) => m.id === id && (!m.sample || env?.KIT_SAMPLES === 'on'));
+const TIER_WORDS = { community: 'Everyone', storyteller: 'Collective+ Emerging', talent: 'Collective+ Talent', filmmaker: 'Collective+ Creator', studio: 'Studio' };
+
+/** moduleAccess.ts validRule: a "min" rule names one tier, a "pick" rule lists tiers (none means admins only). */
+function cleanRule(rule) {
+  if (!rule || typeof rule !== 'object' || (rule.below !== 'locked' && rule.below !== 'view')) return null;
+  if (rule.kind === 'min') return TIERS.includes(rule.tier) ? { kind: 'min', tier: rule.tier, below: rule.below } : null;
+  if (rule.kind === 'pick' && Array.isArray(rule.tiers) && rule.tiers.every((t) => TIERS.includes(t))) {
+    return { kind: 'pick', tiers: TIERS.filter((t) => rule.tiers.includes(t)), below: rule.below };
+  }
+  return null;
+}
+
+/** moduleAccess.ts describeRule, for the audit line. */
+function describeRule(rule) {
+  if (!rule) return 'the default';
+  if (rule.kind === 'min') return rule.tier === 'community' ? 'Everyone' : `${TIER_WORDS[rule.tier]} and up`;
+  return rule.tiers.length ? rule.tiers.map((t) => TIER_WORDS[t]).join(', ') : 'Admins only';
+}
+
+/** "module tiers are public": every rule in module_access, so the site's menus and Admin, Modules show what is saved. */
+async function moduleAccessRules({ env }) {
+  const { results } = await env.DB.prepare('select module_id, rule from module_access order by module_id').all();
+  return json(results.map((r) => ({ id: r.module_id, rule: parse(r.rule) })).filter((r) => r.rule));
+}
+
+/** setModuleAccess: "super-admin sets module tiers" (an upsert on module_access), with audit_settings' line. Any Super
+ *  Admin may change it; the rule every module check reads (private.module_access_for) is the saved row. */
+async function setModuleAccess({ env, actor, params, request }) {
+  return run(async () => {
+    const id = params.id;
+    if (id === 'lab_applications') refuse('Indie Film Lab is approval-only, so it has no tier setting.');
+    const kit = kitAccessModule(env, id);
+    if (!TIERED_MODULE_IDS.includes(id) && !kit) refuse('Unknown module.');
+    const rule = cleanRule((await readJson(request))?.rule);
+    // "Admins only" (a pick of no tiers) is offered for Live alone (moduleAccess.ts ADMINS_ONLY_MODULES).
+    if (!rule || (rule.kind === 'pick' && !rule.tiers.length && id !== 'live')) refuse('Choose which tiers can use it.');
+    const old = parse((await env.DB.prepare('select rule from module_access where module_id = ?1').bind(id).first())?.rule);
+    if (old && JSON.stringify(cleanRule(old)) === JSON.stringify(rule)) return json(rule);
+    // module_access.module_id needs its community_modules row. A missing older switch reads as on, so it is made switched
+    // on; a missing kit switch reads as off (R-001), so it is made switched off: setting a level never turns a module on.
+    await env.DB.batch([
+      env.DB.prepare(`insert into community_modules (id, enabled, updated_at) values (?1, ?3, ?2) on conflict (id) do nothing`).bind(id, nowIso(), kit ? 0 : 1),
+      env.DB.prepare(`insert into module_access (module_id, rule) values (?1, ?2)
+        on conflict (module_id) do update set rule = excluded.rule`).bind(id, JSON.stringify(rule)),
+      auditStatement(env, actor.id, 'module', `Changed who can use ${id}`, {
+        before: old, after: rule,
+        detail: `${describeRule(old)} → ${describeRule(rule)}${rule.below === 'view' ? ' (others can look)' : ''}`,
+      }),
+    ]);
+    return json(rule);
   });
 }
 
@@ -302,6 +450,7 @@ async function addRole({ env, actor, request }) {
     const id = roleId(label);
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id)) refuse('Use letters or numbers in the role name.');
     if (!(await categoryExists(env, d.categoryId))) refuse('Choose a category from the list.');
+    if (isV2Category(d.categoryId) && !(await roleCategoriesV2On(env))) refuse('Choose a category from the list.');
     const department = d.department ? String(d.department) : null;
     if (department && !(await departmentExists(env, department))) refuse('Choose a department from the list, or none.');
     if (await env.DB.prepare('select 1 from roles where id = ?1').bind(id).first()) refuse('There’s already a role with that name.');
@@ -347,6 +496,8 @@ async function editRole({ env, actor, params, request }) {
     const label = String(d.label ?? '').trim();
     if (label.length < 2 || label.length > 60) refuse('Role names need 2 to 60 characters.');
     if (!(await categoryExists(env, d.categoryId))) refuse('Choose a category from the list.');
+    // ROLES-002: while role_categories_v2 is off no role moves into one of its categories (staying in one is fine).
+    if (d.categoryId !== r.category_id && isV2Category(d.categoryId) && !(await roleCategoriesV2On(env))) refuse('Choose a category from the list.');
     const department = d.department ? String(d.department) : null;
     if (department && !(await departmentExists(env, department))) refuse('Choose a department from the list, or none.');
     if (r.active === 1 && d.categoryId !== r.category_id && (await lastInCategory(env, r))) refuse('Each category needs at least one role on offer.');
@@ -408,6 +559,8 @@ async function newMemberProblems(env, { displayName, handle, roleIds, tier, spac
   }
   if (roleIds.length < 1 || roleIds.length > 3) problems.push('Choose a primary role, and up to two more.');
   else if ((await byIds(env, 'select id from roles where active = 1 and id in ({ids})', roleIds)).length !== new Set(roleIds).size) problems.push('One of those roles isn\'t on offer.');
+  // ROLES-002: roles in the role_categories_v2 categories aren't on offer while that switch is off.
+  else if ((await v2RoleProblems(env, await byIds(env, 'select id, label, category_id from roles where id in ({ids})', roleIds))).length) problems.push('One of those roles isn\'t on offer.');
   else if (new Set(roleIds).size !== roleIds.length) problems.push('Each role can be chosen once.');
   const spaces = await byIds(env, 'select id, kind, trashed_at from spaces where id in ({ids})', spaceIds);
   if (spaces.some((s) => s.kind === 'lab')) problems.push('Indie Film Lab can\'t be chosen here. Lab access only comes from an approved application.');
@@ -483,7 +636,8 @@ const NO_RESET_LINK = 'Members sign in with a code we email them, so there’s n
  *  it and the old address stops working. Stricter than Supabase, so the change can lock out whoever took over the
  *  account: every session of the member ends and their Google and Facebook sign-ins are unlinked (they link again by
  *  signing in with Google or Facebook on the new address). Demo people (like AI guides) are refused, and so is another
- *  Super Admin's sign-in. No email goes to the old address. */
+ *  Super Admin's sign-in. No email goes to the old address.
+ *  Audit M4: logged in the "access" area as action sign_in_takeover, with the member as the target. */
 async function changeMemberSignIn({ env, actor, params, request }) {
   return run(async () => {
     const body = await readJson(request);
@@ -505,11 +659,60 @@ async function changeMemberSignIn({ env, actor, params, request }) {
       env.DB.prepare('delete from auth_identities where profile_id = ?1').bind(member),
       env.DB.prepare('delete from sessions where profile_id = ?1').bind(member),
       env.DB.prepare('delete from auth_handoffs where profile_id = ?1').bind(member),
-      auditStatement(env, actor.id, 'member', `Changed ${p.display_name}'s sign-in email`, {
-        kind: 'member', target: member, before: { email: old }, after: { email },
+      auditStatement(env, actor.id, 'access', `Changed ${p.display_name}'s sign-in email`, {
+        kind: 'member', target: member, before: { email: old }, after: { email }, action: 'sign_in_takeover',
         detail: 'Signed them out everywhere and unlinked Google and Facebook. No email was sent to the old address.',
       }),
     ]);
+    return json({ ok: true });
+  });
+}
+
+// View as, in the audit log (audit M4) ------------------------------------------------------------------------------------
+// "View as" lets a Super Admin see the site as a level (Visitor or a member tier), not as one person. The site reports
+// each start and end here, so the audit log shows who viewed as which level, when, and when it ended. The log is
+// append-only: the end is its own line that points at the start line.
+
+// The level names the site shows (core.json Tiers).
+const VIEW_AS_LABELS = { visitor: 'Visitor', community: 'Community', storyteller: 'Collective+ Emerging', talent: 'Collective+ Talent',
+  filmmaker: 'Collective+ Creator', studio: 'Studio', talent_creator: 'Collective+ Talent & Creator',
+  moderator: 'Moderator', sponsor: 'Sponsor', space_admin: 'Space Admin' };
+// Talent & Creator can be viewed as only while collective_plus is on (actor.js applyViewAs).
+const viewAsLevelOk = async (env, level) => VIEW_AS_LEVELS.includes(level)
+  || (level === VIEW_AS_PLUS && (await env.DB.prepare("select enabled from community_modules where id = 'collective_plus'").first())?.enabled === 1);
+
+/** POST /admin/view-as/start { level }: answers { id } (the audit line), to be sent back on the end. */
+async function viewAsStart({ env, actor, request }) {
+  return run(async () => {
+    const body = await readJson(request);
+    const level = String(body.level ?? '');
+    if (!(await viewAsLevelOk(env, level))) refuse('Choose a level to view the site as.');
+    const at = nowIso();
+    const row = await auditStatement(env, actor.id, 'access', `Started View as: ${VIEW_AS_LABELS[level]}`, {
+      kind: 'view_as', target: level, after: { level, started_at: at }, action: 'view_as_start',
+    }).run();
+    return json({ id: row.meta?.last_row_id ?? null, startedAt: at });
+  });
+}
+
+/** POST /admin/view-as/end { id }: the end of the view the start line id opened (once; only the Super Admin who began it). */
+async function viewAsEnd({ env, actor, request }) {
+  return run(async () => {
+    const body = await readJson(request);
+    const id = Number(body.id);
+    if (!Number.isInteger(id) || id <= 0) refuse('That View as session was not found.');
+    const start = await env.DB.prepare("select id, actor_id, target_id, after from audit_log where id = ?1 and action = 'view_as_start'").bind(id).first();
+    if (!start || start.actor_id !== actor.id) refuse('That View as session was not found.');
+    if (await env.DB.prepare("select 1 from audit_log where action = 'view_as_end' and target_kind = 'view_as_start' and target_id = ?1").bind(String(id)).first()) {
+      return json({ ok: true, already: true });
+    }
+    let startedAt = null; try { startedAt = JSON.parse(start.after ?? '{}').started_at ?? null; } catch { /* keep null */ }
+    const level = VIEW_AS_LEVELS.includes(start.target_id) || start.target_id === VIEW_AS_PLUS ? start.target_id : 'visitor';
+    const endedAt = nowIso();
+    const minutes = startedAt ? Math.max(0, Math.round((Date.parse(endedAt) - Date.parse(startedAt)) / 60000)) : null;
+    await auditStatement(env, actor.id, 'access', `Ended View as: ${VIEW_AS_LABELS[level]}${minutes === null ? '' : ` (after ${minutes} min)`}`, {
+      kind: 'view_as_start', target: String(id), before: { level, started_at: startedAt }, after: { ended_at: endedAt }, action: 'view_as_end',
+    }).run();
     return json({ ok: true });
   });
 }
@@ -518,12 +721,18 @@ async function changeMemberSignIn({ env, actor, params, request }) {
 
 export const adminRoutes = [
   { method: 'GET', path: '/modules', module: 'admin', allow: anyone, handler: moduleSwitches },
+  { method: 'GET', path: '/admin/modules/catalog', module: 'admin', allow: superAdmin, handler: moduleCatalog },
+  { method: 'GET', path: '/admin/modules/changes', module: 'admin', allow: superAdmin, handler: moduleChanges },
   { method: 'GET', path: '/admin/settings', module: 'admin', allow: superAdmin, handler: adminSettings },
   { method: 'POST', path: '/admin/modules/:id', module: 'admin', allow: superAdmin, handler: setCommunityModule },
+  { method: 'GET', path: '/module-access', module: 'admin', allow: anyone, handler: moduleAccessRules },
+  { method: 'POST', path: '/admin/module-access/:id', module: 'admin', allow: superAdmin, handler: setModuleAccess },
   { method: 'POST', path: '/admin/spaces', module: 'admin', allow: superAdmin, handler: createSpace },
   { method: 'POST', path: '/admin/spaces/:id/settings', module: 'admin', allow: superAdmin, handler: updateSpaceSettings },
   { method: 'POST', path: '/admin/spaces/:id/modules/:module', module: 'admin', allow: superAdmin, handler: setSpaceModule },
   { method: 'GET', path: '/admin/audit', module: 'admin', allow: superAdmin, handler: auditLog },
+  { method: 'POST', path: '/admin/view-as/start', module: 'admin', allow: superAdmin, handler: viewAsStart },
+  { method: 'POST', path: '/admin/view-as/end', module: 'admin', allow: superAdmin, handler: viewAsEnd },
   { method: 'POST', path: '/admin/roles', module: 'admin', allow: superAdmin, handler: addRole },
   { method: 'POST', path: '/admin/roles/:id', module: 'admin', allow: superAdmin, handler: editRole },
   { method: 'POST', path: '/admin/roles/:id/retired', module: 'admin', allow: superAdmin, handler: setRoleRetired },

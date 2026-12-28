@@ -25,20 +25,55 @@
  *                           X-Upload-Path: {challenge}/{member}/{file}.pdf, checked with the data service
  *                           (private.can_upload_challenge_script); signed links to it through /sign as for the
  *                           other private buckets (private.can_read_challenge_script).
+ *                           Or a project's lookbook or pitch deck (PDF, 10 MB; Joey, Nov 28: project details),
+ *                           X-Upload-Bucket: project-files and X-Upload-Path: {member}/{file}.pdf, checked with the
+ *                           data service; whoever may see the project gets a signed link.
  */
 import { MediaError, type MediaBucket } from '../../../supabase/functions/_shared/media';
 import type { Env } from './env';
-import { bearer, corsHeaders, json } from './http';
+import { allowedOrigin, bearer, corsHeaders, json, viewAs } from './http';
 import { optimiseOnCloudflare, type MakeWebp } from './optimise';
 import { signFile, verifyFile } from './signing';
-import { checkerFor, ChecksUnavailable, type Checker } from './checks';
+import { checkerFor, ChecksUnavailable, originAllowedByData, ViewingAs, type Checker, type FileBucket } from './checks';
 
 const MAX_BODY = 10 * 1024 * 1024;
 const PRIVATE_BUCKETS = ['post-images', 'portfolio', 'originals', 'resources'] as const;
 /** Only in data mode: scripts were kept by Supabase Storage itself before, never by this Worker. */
-const DATA_ONLY_BUCKETS = ['challenge-scripts'] as const;
+const DATA_ONLY_BUCKETS = ['challenge-scripts', 'project-files', 'feedback-files'] as const;
 const privateBuckets = (checks: Checker): readonly string[] => (checks.mode === 'data' ? [...PRIVATE_BUCKETS, ...DATA_ONLY_BUCKETS] : PRIVATE_BUCKETS);
 const SCRIPT_PATH = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[A-Za-z0-9_-]{8,64}\.pdf$/;
+/** A project's lookbook: {member}/{file}.pdf. */
+const LOOKBOOK_PATH = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[A-Za-z0-9_-]{8,64}\.pdf$/;
+/** A file on a bug report or an idea (bug_report_v2, feature_suggestions): {member}/{file}.{pdf,txt,log,mp4,webm,mov}. */
+const FEEDBACK_PATH = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[A-Za-z0-9_-]{8,64}\.(pdf|txt|log|mp4|webm|mov)$/;
+
+const ascii = (bytes: Uint8Array, from: number, to: number) => new TextDecoder().decode(bytes.slice(from, to));
+const isPdf = (bytes: Uint8Array) => ascii(bytes, 0, 5) === '%PDF-';
+/**
+ * What a feedback file really is, from its first bytes (never the name alone), or null when it isn't the kind its name
+ * says: PDF; plain text or a log (readable UTF-8 with no NUL bytes in the first 8 KB); MP4 or MOV (an "ftyp" box);
+ * WebM (the EBML header). Answers the content type to store it with.
+ */
+export function feedbackFileType(path: string, bytes: Uint8Array): string | null {
+  const ext = path.slice(path.lastIndexOf('.') + 1);
+  if (ext === 'pdf') return isPdf(bytes) ? 'application/pdf' : null;
+  if (ext === 'mp4' || ext === 'mov') return ascii(bytes, 4, 8) === 'ftyp' ? (ext === 'mov' ? 'video/quicktime' : 'video/mp4') : null;
+  if (ext === 'webm') return bytes[0] === 0x1a && bytes[1] === 0x45 && bytes[2] === 0xdf && bytes[3] === 0xa3 ? 'video/webm' : null;
+  if (ext === 'txt' || ext === 'log') {
+    const head = bytes.slice(0, 8192);
+    if (head.includes(0)) return null;
+    try { new TextDecoder('utf-8', { fatal: true }).decode(head.length === bytes.length ? head : head.slice(0, head.length - 4)); } catch { return null; }
+    return 'text/plain; charset=utf-8';
+  }
+  return null;
+}
+
+/** Each file bucket: its path shape, which part is the uploader, its words, and what its bytes must be. */
+const FILE_BUCKETS: Record<FileBucket, { path: RegExp; owner: number; tooBig: string; notPdf: string; type: (path: string, bytes: Uint8Array) => string | null }> = {
+  'challenge-scripts': { path: SCRIPT_PATH, owner: 1, tooBig: 'Scripts can be up to 10 MB.', notPdf: 'Upload your script as a PDF.', type: (_p, b) => (isPdf(b) ? 'application/pdf' : null) },
+  'project-files': { path: LOOKBOOK_PATH, owner: 0, tooBig: 'Lookbooks can be up to 10 MB.', notPdf: 'Upload your lookbook as a PDF.', type: (_p, b) => (isPdf(b) ? 'application/pdf' : null) },
+  'feedback-files': { path: FEEDBACK_PATH, owner: 0, tooBig: 'Files can be up to 10 MB.', notPdf: 'That file isn’t the kind its name says. Use a PDF, a text or log file, or an MP4, MOV or WebM video.', type: feedbackFileType },
+};
 const UNAVAILABLE = 'Files can’t be checked right now. Try again in a minute.';
 const SAFE_PATH = /^[A-Za-z0-9][A-Za-z0-9/_.-]{0,299}$/;
 
@@ -58,7 +93,7 @@ function makeWebpWith(env: Env): MakeWebp {
 async function upload(req: Request, env: Env, checks: Checker, cors: Record<string, string>): Promise<Response> {
   const token = bearer(req);
   const path = req.headers.get('X-Upload-Path') ?? '';
-  const { userId, allowed } = await checks.upload(token, path);
+  const { userId, allowed } = await checks.upload(token, path, undefined, viewAs(req));
   if (!userId) return json({ error: 'Sign in to upload.' }, 401, cors);
   if (Number(req.headers.get('Content-Length') ?? 0) > MAX_BODY) return json({ error: 'Images can be up to 10 MB. Try exporting a smaller one.' }, 413, cors);
   if (!allowed) return json({ error: 'You can’t upload that here.' }, 403, cors);
@@ -74,22 +109,25 @@ async function upload(req: Request, env: Env, checks: Checker, cors: Record<stri
   }
 }
 
-/** A Script to Screen script (data mode): their own PDF, at most 10 MB, never over another file. */
+/** A Script to Screen script, a project's lookbook, or a bug report's or idea's file (data mode): their own file of the
+ *  bucket's kind (checked from its bytes), at most 10 MB, never over another file. */
 async function uploadFile(req: Request, env: Env, checks: Checker, cors: Record<string, string>): Promise<Response> {
   const token = bearer(req);
   const bucket = req.headers.get('X-Upload-Bucket') ?? '';
   const path = req.headers.get('X-Upload-Path') ?? '';
-  if (bucket !== 'challenge-scripts') return json({ error: 'You can’t upload that here.' }, 403, cors);
-  const { userId, allowed } = await checks.upload(token, path, 'challenge-scripts');
+  if (!Object.hasOwn(FILE_BUCKETS, bucket)) return json({ error: 'You can’t upload that here.' }, 403, cors);
+  const rule = FILE_BUCKETS[bucket as FileBucket];
+  const { userId, allowed } = await checks.upload(token, path, bucket as FileBucket, viewAs(req));
   if (!userId) return json({ error: 'Sign in to upload.' }, 401, cors);
-  if (Number(req.headers.get('Content-Length') ?? 0) > MAX_BODY) return json({ error: 'Scripts can be up to 10 MB.' }, 413, cors);
-  if (!SCRIPT_PATH.test(path) || path.split('/')[1] !== userId) return json({ error: 'That upload can’t be used.' }, 400, cors);
+  if (Number(req.headers.get('Content-Length') ?? 0) > MAX_BODY) return json({ error: rule.tooBig }, 413, cors);
+  if (!rule.path.test(path) || path.split('/')[rule.owner] !== userId) return json({ error: 'That upload can’t be used.' }, 400, cors);
   if (!allowed) return json({ error: 'You can’t upload that here.' }, 403, cors);
   const bytes = new Uint8Array(await req.arrayBuffer());
-  if (bytes.length > MAX_BODY) return json({ error: 'Scripts can be up to 10 MB.' }, 413, cors);
-  if (new TextDecoder().decode(bytes.slice(0, 5)) !== '%PDF-') return json({ error: 'Upload your script as a PDF.' }, 415, cors);
+  if (bytes.length > MAX_BODY) return json({ error: rule.tooBig }, 413, cors);
+  const contentType = rule.type(path, bytes);
+  if (!contentType) return json({ error: rule.notPdf }, 415, cors);
   if (await env.MEDIA.head(`${bucket}/${path}`)) return json({ error: 'That file is already there.' }, 409, cors);
-  await env.MEDIA.put(`${bucket}/${path}`, bytes, { httpMetadata: { contentType: 'application/pdf' } });
+  await env.MEDIA.put(`${bucket}/${path}`, bytes, { httpMetadata: { contentType } });
   return json({ bucket, path, size: bytes.length }, 200, cors);
 }
 
@@ -100,7 +138,7 @@ async function sign(req: Request, env: Env, deps: Deps, checks: Checker, cors: R
   const path = String(body.path ?? '');
   if (!privateBuckets(checks).includes(bucket) || !isSafePath(path)) return json({ error: 'That file can’t be shown.' }, 400, cors);
   const token = bearer(req);
-  if (!(await checks.read(token, bucket, path))) return json({ error: 'That file can’t be shown.' }, 403, cors);
+  if (!(await checks.read(token, bucket, path, viewAs(req)))) return json({ error: 'That file can’t be shown.' }, 403, cors);
   if (!(await ensureInR2(env, checks, bucket, path, token))) return json({ error: 'That file can’t be found.' }, 404, cors);
   const ttl = Math.min(Math.max(Math.round(Number(body.ttl) || 3600), 60), 3600);
   const exp = Math.floor(deps.now() / 1000) + ttl;
@@ -148,16 +186,20 @@ async function privateFile(env: Env, deps: Deps, checks: Checker, bucket: string
 
 export async function handle(req: Request, env: Env, deps: Deps): Promise<Response> {
   const url = new URL(req.url);
-  const cors = corsHeaders(req.headers.get('Origin'), env.APP_ORIGINS);
+  const origin = req.headers.get('Origin');
+  const checks = checkerFor(env, deps.fetch);
+  // A live chapter's own site (https://<slug>.<base>) is one of the app's sites too; the data service knows which.
+  const chapterSite = Boolean(origin) && !allowedOrigin(origin, env.APP_ORIGINS) && checks.mode === 'data' && (await originAllowedByData(env, deps.fetch, origin!));
+  const cors = corsHeaders(origin, env.APP_ORIGINS, chapterSite);
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
   const decoded = (p: string) => { try { return p.split('/').map(decodeURIComponent).join('/'); } catch { return ''; } };
-  const checks = checkerFor(env, deps.fetch);
   try {
     if (req.method === 'POST' && url.pathname === '/upload') return await upload(req, env, checks, cors);
     if (req.method === 'POST' && url.pathname === '/file' && checks.mode === 'data') return await uploadFile(req, env, checks, cors);
     if (req.method === 'POST' && url.pathname === '/sign') return await sign(req, env, deps, checks, cors);
   } catch (e) {
     if (e instanceof ChecksUnavailable) return json({ error: UNAVAILABLE }, 503, cors);
+    if (e instanceof ViewingAs) return json({ error: e.message, code: 'viewing_as' }, 403, cors);
     throw e;
   }
   if (req.method === 'GET' && url.pathname.startsWith('/pictures/')) return picture(req, env, deps, checks, decoded(url.pathname.slice('/pictures/'.length)));

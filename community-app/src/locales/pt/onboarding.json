@@ -58,7 +58,8 @@
     "notSaved": "Não foi salvo. Tente de novo.",
     "stepOf": "Etapa {{n}} de {{total}}",
     "errorsTitle": "Essa etapa não foi salva:",
-    "saveContinue": "Salvar e continuar"
+    "saveContinue": "Salvar e continuar",
+    "required": "Esta etapa é obrigatória para entrar na comunidade."
   },
   "PictureStep": {
     "change": {
@@ -82,7 +83,9 @@
     "locationHint": "Uma cidade ou região. Você pode ocultá-la nas Configurações.",
     "pronouns": "Pronomes (opcional)",
     "pronounsPlaceholder": "ela/dela, ele/dele, elu/delu…",
-    "locationNotSaved": "Não foi possível salvar sua localização."
+    "locationNotSaved": "Não foi possível salvar sua localização.",
+    "handle": "Nome de usuário",
+    "handleHint": "O endereço do seu perfil: /members/{{handle}}. Letras minúsculas, números e hifens. Você pode corrigi-lo mais uma vez nas Configurações."
   },
   "RolesStep": {
     "onProfile": "No seu perfil:"

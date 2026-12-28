@@ -12,6 +12,7 @@ import { AdminDialog, Errors, inputClass, labelClass } from '@/features/admin/Ad
 import { useAdminMutation } from '@/features/admin/useAdminMutation';
 import { useT } from '@/core/i18n';
 import { useEventLabels } from './labels';
+import { VenuePicker } from '@/features/chapters/ChapterLocal';
 
 /** Local date and time input value for a Date. */
 function localInput(d: Date): string {
@@ -73,6 +74,8 @@ export function EventFormDialog({ event, onClose, submit = false }: { event?: Co
         </div>
         <label className={labelClass}>{t('EventFormDialog.ends')}<input type="datetime-local" value={input.endLocal} min={input.local} onChange={(e) => set('endLocal', e.target.value)} className={inputClass} /></label>
         <label className={labelClass}>{t('EventFormDialog.where')}<input value={input.location} onChange={(e) => set('location', e.target.value)} className={inputClass} placeholder={t('EventFormDialog.wherePlaceholder')} required /></label>
+        {/* Partner venues (chapter_venues): the chapter's venues, when the Room is a chapter's and the viewer keeps them. */}
+        <VenuePicker spaceId={input.spaceId ?? ''} onPick={(location) => set('location', location)} />
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={Boolean(input.online)} onChange={(e) => set('online', e.target.checked)} className="size-4 accent-[var(--color-tungsten)]" />{t('EventFormDialog.online')}</label>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className={labelClass}>{t('EventFormDialog.space')}

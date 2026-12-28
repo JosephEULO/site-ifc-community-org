@@ -12,10 +12,11 @@ import { canModerate, isSuperAdmin } from '@/core/permissions';
 import { EmptyState, Icon, Skeleton } from '@/design-system';
 import { ApplicationsPanel, ApplyDialog } from '@/features/collab/Applications';
 import { CastingCallForm } from '@/features/collab/CastingCallForm';
+import { AuditionPanel, notOpenYet, useAudition } from '@/features/auditions/Auditions';
 import { MemberChip, shortDate } from '@/features/collab/shared';
 import { goldButton, outlineButton, PhotoImg, photoOr, Pill, SectionTitle, smallOutline, StudioCard, useStudioPhoto } from '../kit';
 import { poolPhoto } from '../photos';
-import { DeadlinePill, SaveListingButton, SpotlightButton, useSavedListings } from './parts';
+import { DeadlinePill, DeleteListingButton, SaveListingButton, SpotlightButton, useSavedListings } from './parts';
 import { auditionText, productionText, roleKindText, unionText } from './labels';
 import { Trans, useT } from '@/core/i18n';
 
@@ -51,6 +52,7 @@ export function StudioCastingCall() {
   const saved = useSavedListings();
   const [applying, setApplying] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
+  const { data: audition } = useAudition(id);
   const fallback = useStudioPhoto(poolPhoto('casting', id));
   const { t } = useT('studioOpportunities');
   if (isLoading) return <Skeleton className="h-96" />;
@@ -62,7 +64,7 @@ export function StudioCastingCall() {
   const canEdit = isPoster || canModerate(viewer);
   const access = postingAccess(viewer);
   const closed = isClosed(call);
-  const canApply = !isPoster && !closed && access.canApplyCasting && Boolean(viewer.member);
+  const canApply = !isPoster && !closed && !notOpenYet(audition) && access.canApplyCasting && Boolean(viewer.member);
   const facts: [string, string][] = [
     [t('Call.production'), call.productionType ? productionText(call.productionType) : ''],
     [t('Common.union'), call.unionStatus ? unionText(call.unionStatus) : ''],
@@ -86,6 +88,7 @@ export function StudioCastingCall() {
                 {call.productionType && <Pill tone="violet">{productionText(call.productionType)}</Pill>}
                 {call.remote && <Pill tone="blue">{t('Common.remote')}</Pill>}
                 {closed ? <Pill tone="neutral">{t('Parts.closed')}</Pill> : <DeadlinePill applyBy={call.applyBy} />}
+                {call.archived && <Pill tone="neutral">{t('Parts.archived')}</Pill>}
               </div>
               <p className="studio-eyebrow">{t('Casting.eyebrow')}</p>
               <h1 className="font-display text-4xl leading-tight sm:text-5xl">{call.title}</h1>
@@ -116,6 +119,8 @@ export function StudioCastingCall() {
             </StudioCard>
           )}
 
+          <AuditionPanel callId={call.id} roles={roles} canEdit={canEdit} />
+
           <ApplicationsPanel target={{ castingCallId: call.id }} isPoster={isPoster} roles={roles} />
         </article>
 
@@ -123,11 +128,13 @@ export function StudioCastingCall() {
           <StudioCard as="div" className="flex flex-col gap-3 p-5">
             {canApply && <button type="button" className={clsx(goldButton, 'w-full py-3 text-base')} onClick={() => setApplying(roles.length === 1 ? roles[0]!.id : '')}>{t('Common.applyNow')}</button>}
             {closed && <p className="text-sm text-text/85">{t('Call.closed')}</p>}
+            {call.archived && <p className="text-sm text-text/85">{t('Parts.archivedNote')}</p>}
             <div className="flex flex-wrap items-center gap-2">
               <span className="flex items-center gap-2 text-sm"><SaveListingButton target={{ castingCallId: call.id }} saved={saved.has(`casting:${call.id}`)} title={call.title} />{saved.has(`casting:${call.id}`) ? t('Common.saved') : t('Common.saveForLater')}</span>
             </div>
             {canEdit && <button type="button" className={outlineButton} onClick={() => setEditing(true)}>{t('Call.edit')}</button>}
             <SpotlightButton target={{ castingCallId: call.id }} featured={Boolean(call.featured)} title={call.title} />
+            <DeleteListingButton target={{ castingCallId: call.id }} canDelete={isPoster} title={call.title} />
           </StudioCard>
         </aside>
       </div>

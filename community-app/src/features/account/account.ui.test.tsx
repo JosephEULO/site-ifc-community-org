@@ -8,6 +8,7 @@ import { DEMO_AUTH_MESSAGE } from '@/core/api/mockApi';
 import { adminStore } from '@/core/api/adminStore';
 import { enabledOAuthProviders, oauthComingSoon } from '@/core/auth/account';
 import { useSession } from '@/core/auth/session';
+import { clearSessionExpired, noteSessionExpired } from '@/core/api/sessionExpiry';
 import { passwordRules } from './AuthParts';
 
 function renderAt(path: string) {
@@ -17,6 +18,22 @@ function renderAt(path: string) {
 }
 
 describe('sign in', () => {
+  it('says why, when the member was sent here because their session ended (audit M3)', async () => {
+    useSession.setState({ accountId: 'visitor' });
+    noteSessionExpired('session_expired');
+    renderAt('/sign-in');
+    expect(await screen.findByText(/For your security, you were signed out/)).toBeInTheDocument();
+    clearSessionExpired();
+  });
+
+  it('shows no such note on a plain visit', async () => {
+    useSession.setState({ accountId: 'visitor' });
+    clearSessionExpired();
+    renderAt('/sign-in');
+    await screen.findByRole('button', { name: 'Sign in' });
+    expect(screen.queryByText(/For your security, you were signed out/)).not.toBeInTheDocument();
+  });
+
   it('checks the email and password before asking, then explains the preview’s demo accounts', async () => {
     useSession.setState({ accountId: 'visitor' });
     const user = userEvent.setup();

@@ -12,10 +12,12 @@
 import type { WriteResult } from '../profile/schema';
 import type * as Mock from './mockBilling';
 import { call, type DataError } from '../api/cloudflareClient';
+import { pictureSrc } from '../api/supabaseApi';
 import type {
-  AmbassadorDashboard, AmbassadorRow, BillingSettings, BillingSummary, CheckoutPlan, CodeCheck, DiscountCode, PaidTierId, ReferralLink,
+  AmbassadorDashboard, AmbassadorRow, InviteCountRow, BillingSettings, BillingSummary, CheckoutPlan, CodeCheck, DiscountCode, PlanId, ReferralClick, ReferralLink,
   StripeStatus, TierId, TierPlan, TrialDays,
 } from './types';
+import { isInviteCodeShape, type InviteLinkCheck } from './types';
 
 export { PREVIEW_STRIPE_LABEL, previewStripeLabel, ADMIN_ONLY } from './mockBilling';
 
@@ -27,7 +29,7 @@ const member = (viewer: { member: { id: string } | null } | null | undefined) =>
 
 // The same row mappings supabaseBilling.ts uses -------------------------------------------------------------------------
 
-interface PlanRow { tier: PaidTierId; price_cents: number; trial_days: TrialDays; stripe_price_id: string | null }
+interface PlanRow { tier: PlanId; price_cents: number; trial_days: TrialDays; stripe_price_id: string | null }
 const toPlan = (p: PlanRow): TierPlan => ({ tier: p.tier, priceCents: p.price_cents, trialDays: p.trial_days, stripePriceId: p.stripe_price_id });
 
 interface SettingsRow { grace_days: number; referral_links_for: BillingSettings['referralLinksFor']; referral_reward_kind: BillingSettings['referralRewardKind']; referral_reward_cents: number; referral_window_days: number }
@@ -120,10 +122,11 @@ export const getCheckoutPlan: typeof Mock.getCheckoutPlan = async (_viewer, tier
   return r.ok ? { ok: true, value: { tier: r.value.tier, priceCents: r.value.priceCents, trialDays: r.value.trialDays, code: r.value.code, ready: r.value.ready } } : refused(r);
 };
 
-export const startCheckout: typeof Mock.startCheckout = async (viewer, tier, code) => {
+export const startCheckout: typeof Mock.startCheckout = async (viewer, tier, code, shownCents) => {
   const plan = await getCheckoutPlan(viewer, tier, code);
   if (!plan.ok) return plan;
-  const r = await call<{ url: string }>('/billing/checkout', { body: { tier, code: code?.trim() || null } });
+  // The data service opens checkout only if the price the member was shown is the price now.
+  const r = await call<{ url: string }>('/billing/checkout', { body: { tier, code: code?.trim() || null, price_cents: shownCents ?? plan.value.priceCents } });
   return r.ok ? { ok: true, value: { kind: 'redirect', url: r.value.url } } : refused(r);
 };
 
@@ -189,10 +192,29 @@ export const revokeReferralLink: typeof Mock.revokeReferralLink = async () => {
   return r.ok ? { ok: true, value: true } : refused(r);
 };
 
+/** The "Copy my invite link" page's check (copy_invite_link). Never rejects: an unreadable answer counts as a link that isn't
+ *  working. A malformed code isn't sent at all. */
+export const checkInviteLink = async (code: string): Promise<InviteLinkCheck> => {
+  if (!isInviteCodeShape(code)) return { on: true, valid: false };
+  const r = await call<{ on?: unknown; valid?: unknown }>('/billing/invite-link-check', { body: { code } });
+  if (!r.ok || !r.value) return { on: true, valid: false };
+  return { on: r.value.on === true, valid: r.value.on === true && r.value.valid === true };
+};
+
 /** Never rejects: an unreadable answer counts as a link that isn't working. */
-export const referralClick: typeof Mock.referralClick = async (token) => {
-  const r = await call<{ valid: boolean; referrer?: string }>('/billing/referral-click', { body: { token } });
-  return r.ok && r.value ? r.value : { valid: false };
+export const referralClick = async (token: string): Promise<ReferralClick> => {
+  const r = await call<ReferralClick>('/billing/referral-click', { body: { token } });
+  if (!r.ok || !r.value) return { valid: false };
+  // invite_page_welcome: the inviter's photo comes as an https address, or as a picture path this site's media settings
+  // turn into one (the data service doesn't know the media address).
+  // The primary role id (for the avatar's role-colour outline) only goes with a photo.
+  const { referrerPhoto, referrerRole, ...rest } = r.value;
+  const safePath = (p: string) => /^[A-Za-z0-9][A-Za-z0-9/_.-]*$/.test(p) && !p.includes('..');
+  const photo = typeof referrerPhoto !== 'string' ? undefined
+    : /^https:\/\//.test(referrerPhoto) ? referrerPhoto
+    : safePath(referrerPhoto) ? pictureSrc({ path: referrerPhoto }) : undefined;
+  if (!photo) return rest;
+  return { ...rest, referrerPhoto: photo, ...(typeof referrerRole === 'string' ? { referrerRole } : {}) };
 };
 
 export const claimReferral: typeof Mock.claimReferral = async (_viewer, token) => result(await call<{ referrer: string }>('/billing/referral-claim', { body: { token } }));
@@ -201,6 +223,13 @@ export const getAmbassadorDashboard: typeof Mock.getAmbassadorDashboard = async 
   if (!member(viewer)) return null;
   const r = await call<AmbassadorDashboard>(`/billing/ambassador-dashboard${memberId ? `?member=${id(memberId)}` : ''}`);
   return r.ok ? r.value : null;
+};
+
+/** null while invite_request_credit is off, or for anyone but the Super Admin. */
+export const getInviteCounts: typeof Mock.getInviteCounts = async (viewer) => {
+  if (!member(viewer)) return null;
+  const r = await call<{ on: boolean; members?: InviteCountRow[] }>('/billing/invite-counts');
+  return r.ok && r.value?.on && Array.isArray(r.value.members) ? r.value.members : null;
 };
 
 // A Space's tier --------------------------------------------------------------------------------------------------------

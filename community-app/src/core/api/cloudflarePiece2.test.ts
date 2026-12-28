@@ -38,7 +38,7 @@ const postRow = (over: Record<string, unknown> = {}) => ({
 });
 
 describe('the feed and posts', () => {
-  it('maps the feed, drops a post with no author but still counts it, and asks for one Space when given', async () => {
+  it('maps the feed, drops a post with no author but still counts it, and asks for one Room when given', async () => {
     script['/feed'] = { body: { rows: [postRow(), postRow({ id: 'post2', author: null })] } };
     const items = await cf.getFeed(viewer, 's1');
     expect(calls[0]!.url).toBe('/feed?space=s1');

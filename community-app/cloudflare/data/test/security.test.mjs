@@ -132,7 +132,7 @@ test('/translate: a visitor gets no saved copy of a members-only bio, but does o
 // 2. Login CSRF -------------------------------------------------------------------------------------------------------
 
 test('Google: /start sets a short-lived HttpOnly, Secure, SameSite=Lax cookie; /callback needs it and then clears it', async () => {
-  const start = await get(null, '/auth/google/start?redirect_to=' + encodeURIComponent(APP + '/'), ip());
+  const start = await get(null, '/auth/google/start?redirect_to=' + encodeURIComponent(APP + '/?join=1'), ip());
   assert.equal(start.status, 302);
   const set = start.headers.get('set-cookie');
   assert.match(set, /^__Host-ifc_oauth_google=[A-Za-z0-9_-]{40,64};/);
@@ -157,7 +157,7 @@ test('Google: /start sets a short-lived HttpOnly, Secure, SameSite=Lax cookie; /
 });
 
 test('Facebook: the callback needs the cookie from the same browser too', async () => {
-  const start = await get(null, '/auth/facebook/start?redirect_to=' + encodeURIComponent(APP + '/'), ip());
+  const start = await get(null, '/auth/facebook/start?redirect_to=' + encodeURIComponent(APP + '/?join=1'), ip());
   assert.match(start.headers.get('set-cookie'), /^__Host-ifc_oauth_facebook=.+HttpOnly; Secure; SameSite=Lax$/);
   const state = new URL(start.headers.get('location')).searchParams.get('state');
   fbMe = { id: 'fb-sec-1', name: 'Fay Book', email: 'fay@example.test' };
@@ -204,11 +204,11 @@ test('each address: 20 wrong tries a day across all its codes, from any connecti
   for (let i = 0; i < 4; i++) await w.db.prepare('insert into email_codes (email, code_hash, attempts, expires_at, created_at) values (?1, ?2, 5, ?3, ?3)').bind(member.email, 'x', now).run();
   await startCode(member.email);
   const code = codeFor(member.email);
-  const v = await post(null, '/auth/email/verify', { email: member.email, code }, ip());
+  const v = await post(null, '/auth/email/verify', { join: true, email: member.email, code }, ip());
   assert.deepEqual([v.status, v.body.result], [429, 'slow_down'], 'even the right code waits a day');
   // With 19, the next try still counts.
   await w.db.prepare('update email_codes set attempts = 4 where id = (select min(id) from email_codes where email = ?1)').bind(member.email).run();
-  const ok = await post(null, '/auth/email/verify', { email: member.email, code }, ip());
+  const ok = await post(null, '/auth/email/verify', { join: true, email: member.email, code }, ip());
   assert.equal(ok.body.result, 'ok');
   await w.db.prepare('delete from email_codes').run();
 });
@@ -279,15 +279,15 @@ test('demo and AI accounts: an emailed code, Google and Facebook all refuse them
   const demo = await person({ handle: 'secdemo', email: 'demo-real@example.test', extra: { is_demo: 1 } });
   const ai = await person({ handle: 'secai', email: 'ai-real@example.test', extra: { is_ai: 1 } });
   await startCode(demo.email);
-  const v = await post(null, '/auth/email/verify', { email: demo.email, code: codeFor(demo.email) }, ip());
+  const v = await post(null, '/auth/email/verify', { join: true, email: demo.email, code: codeFor(demo.email) }, ip());
   assert.deepEqual([v.status, v.body], [403, { error: 'account_paused' }]);
-  const start = await get(null, '/auth/google/start?redirect_to=' + encodeURIComponent(APP + '/'), ip());
+  const start = await get(null, '/auth/google/start?redirect_to=' + encodeURIComponent(APP + '/?join=1'), ip());
   const g = new URL(start.headers.get('location'));
   google.claims = { iss: 'https://accounts.google.com', aud: 'gcid', exp: Math.floor(Date.now() / 1000) + 600, nonce: g.searchParams.get('nonce'),
     sub: 'g-ai', email: ai.email, email_verified: true, name: 'AI' };
   const cb = await get(null, `/auth/google/callback?state=${g.searchParams.get('state')}&code=c`, cookieOf(start));
   assert.match(cb.headers.get('location'), /#ifc_error=account_paused$/);
-  const fs = await get(null, '/auth/facebook/start?redirect_to=' + encodeURIComponent(APP + '/'), ip());
+  const fs = await get(null, '/auth/facebook/start?redirect_to=' + encodeURIComponent(APP + '/?join=1'), ip());
   fbMe = { id: 'fb-demo', name: 'Demo', email: demo.email };
   const fcb = await get(null, `/auth/facebook/callback?state=${new URL(fs.headers.get('location')).searchParams.get('state')}&code=x`, cookieOf(fs));
   assert.match(fcb.headers.get('location'), /#ifc_error=account_paused$/);
@@ -334,7 +334,7 @@ test('changing a member’s sign-in email ends their sessions and unlinks Google
   assert.equal((await w.db.prepare('select count(*) as n from auth_identities where profile_id = ?1').bind(ana.id).first()).n, 0);
   assert.equal((await w.db.prepare('select count(*) as n from auth_handoffs where profile_id = ?1').bind(ana.id).first()).n, 0);
   // A Google sign-in with the new address links again.
-  const start = await get(null, '/auth/google/start?redirect_to=' + encodeURIComponent(APP + '/'), ip());
+  const start = await get(null, '/auth/google/start?redirect_to=' + encodeURIComponent(APP + '/?join=1'), ip());
   const g = new URL(start.headers.get('location'));
   google.claims = { iss: 'https://accounts.google.com', aud: 'gcid', exp: Math.floor(Date.now() / 1000) + 600, nonce: g.searchParams.get('nonce'),
     sub: 'g-change', email: 'secchange-new@example.test', email_verified: true, name: 'Ana' };

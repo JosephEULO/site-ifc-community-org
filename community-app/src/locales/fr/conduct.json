@@ -1,0 +1,141 @@
+{
+  "names": {
+    "conduct": "The Collective Kindness Code",
+    "cardTitleTop": "The Collective",
+    "cardTitleBottom": "Kindness Code"
+  },
+  "Gate": {
+    "checking": "Vérification de vos étapes d’accueil"
+  },
+  "Agree": {
+    "heading": "Bienvenue dans la communauté. Avant de commencer.",
+    "intro": "Voici comment nous prenons soin les uns des autres, sur le plateau et en ligne. Lisez-le, puis cochez la case et acceptez.",
+    "updatedHeading": "Nous avons mis à jour le Kindness Code.",
+    "updatedIntro": "Voici la version {{version}}. Elle explique désormais le Modérateur IA, les cinq niveaux, les recours, la mise en veille et ce que signifie la suppression d’un compte. Lisez-la, puis cochez la case et acceptez pour continuer à utiliser la communauté.",
+    "note": "Accepter le Kindness Code est obligatoire pour devenir membre. Si ce n’est pas pour vous, ce n’est pas grave, et nous vous souhaitons beaucoup de réussite dans votre travail.",
+    "checkbox": "J’ai lu The Collective Kindness Code et j’accepte de le respecter.",
+    "tickFirst": "Cochez la case pour accepter le Kindness Code.",
+    "agree": "J’accepte",
+    "saving": "Enregistrement…",
+    "versionNote": "Kindness Code, version {{version}}. S’il change, on vous demandera d’accepter la nouvelle version."
+  },
+  "Card": {
+    "eyebrow": "Comment nous prenons soin les uns des autres",
+    "subtitle": "Le Code de conduite de l’Indie Film Collective",
+    "where": "Partout où nous nous retrouvons en communauté : en ligne, dans les messages, aux événements et sur les tournages.",
+    "valuesTitle": "Nos valeurs",
+    "values": {
+      "kindness": {
+        "name": "Bienveillance",
+        "text": "Ici, chacun est une personne avant d’être un crédit."
+      },
+      "collaboration": {
+        "name": "Collaboration",
+        "text": "Nous soutenons le travail des autres, car votre réussite est la nôtre."
+      },
+      "fairness": {
+        "name": "Équité",
+        "text": "Des accords clairs, des crédits honnêtes, et chacun est payé ce qui lui a été promis."
+      },
+      "honesty": {
+        "name": "Honnêteté émotionnelle",
+        "text": "Le travail créatif est personnel : nous donnons nos retours avec soin et les recevons avec élégance."
+      }
+    },
+    "doTitle": "Ce que nous faisons",
+    "dontTitle": "Ce que nous ne faisons pas",
+    "do": {
+      "kindness": "Commencer et terminer chaque échange avec bienveillance.",
+      "respect": "Respecter chaque membre, quels que soient son expérience ou son parcours.",
+      "feedback": "Donner des retours honnêtes et bienveillants sur le travail, pas sur la personne.",
+      "credit": "Créditer les gens, à chaque fois.",
+      "writing": "Mettre par écrit la rémunération, les crédits et l’usage des images avant le tournage.",
+      "safety": "Garder les plateaux sûrs, et être là quand nous l’avons promis."
+    },
+    "dont": {
+      "rudeness": "Traiter quiconque avec grossièreté ou mépris.",
+      "harass": "Harceler, intimider, menacer ou discriminer.",
+      "share": "Partager le travail ou les informations privées de quelqu’un sans sa permission.",
+      "promise": "Promettre une rémunération ou des crédits que nous ne donnerons pas.",
+      "scams": "Publier des arnaques, de faux comptes ou des annonces qui demandent aux membres de payer.",
+      "pressure": "Pousser quiconque vers un travail intime ou dangereux."
+    },
+    "calloutLead": "Chaque membre accepte ce Code",
+    "calloutAnd": "et",
+    "calloutLookOut": "nous veillons les uns sur les autres.",
+    "calloutBody": "Si vous voyez quelqu’un se faire maltraiter, dites-le ou signalez-le, en privé si vous le souhaitez. Une vraie personne lit chaque signalement, et personne n’est jamais sanctionné pour un signalement fait de bonne foi.",
+    "fullCode": "Lire le Code complet"
+  },
+  "Steps": {
+    "progress": "Étape {{step}} sur {{total}}",
+    "back": "Retour",
+    "continue": "Continuer",
+    "eyebrow": "Indie Film Collective",
+    "body1": "Notre code de conduite guide la façon dont nous nous traitons partout : sur le tournage, lors des événements, en ligne et dans les messages privés.",
+    "body2": "Le cinéma indépendant repose sur la confiance, la sécurité créative et la générosité. Chacun donne son temps, son talent et souvent son propre argent pour créer quelque chose ensemble. La bienveillance, ce n’est pas seulement de la politesse ; c’est ce qui rend possibles les idées audacieuses, transforme des collaborateurs en équipes pour la vie et garde les grands cinéastes dans le métier.",
+    "count": "{{step}} sur {{total}}",
+    "readTime": "1 min de lecture",
+    "valuesTitleTop": "Nos",
+    "valuesTitleBottom": "valeurs",
+    "dosTitleTop": "À faire et",
+    "dosTitleBottom": "à ne pas faire",
+    "doTitle": "À faire",
+    "dontTitle": "À ne pas faire",
+    "do": {
+      "respect": "Respecter chacun, quel que soit son rôle.",
+      "feedback": "Faire des retours bienveillants et précis sur le travail.",
+      "credit": "Créditer toutes les personnes qui ont contribué.",
+      "writing": "Mettre par écrit la rémunération, les crédits et les droits sur les images, et dire dès le départ si le travail est payé, différé ou bénévole.",
+      "safety": "Garder les tournages sûrs, et venir ou prévenir à l’avance."
+    },
+    "dont": {
+      "harass": "Harceler, menacer, rabaisser ou discriminer.",
+      "pressure": "Pousser quelqu’un à un travail dangereux ou intime.",
+      "share": "Partager un travail ou des informations personnelles sans consentement.",
+      "promise": "Faire de fausses promesses de rémunération ou de crédit.",
+      "scams": "Publier du spam, des arnaques, de faux comptes ou des castings payants."
+    },
+    "fullCode": "Lire le code complet",
+    "lookTitleTop": "Nous veillons",
+    "lookTitleBottom": "les uns sur les autres.",
+    "lookBody": "Si vous voyez quelqu’un être maltraité, prenez la parole ou signalez-le en privé. Une vraie personne lit chaque signalement, et personne n’est jamais sanctionné pour un signalement fait de bonne foi.",
+    "agreeNote": "Chaque membre doit accepter le Kindness Code. Si ce n’est pas pour vous, ce n’est pas grave. Nous vous souhaitons beaucoup de succès dans votre travail.",
+    "versionNote": "Version {{version}} · Si le Code change, nous vous demanderons d’accepter la nouvelle version.",
+    "agreeJoin": "Accepter et rejoindre"
+  },
+  "Listen": {
+    "listen": "Écouter",
+    "pause": "Pause"
+  },
+  "Page": {
+    "eyebrow": "Communauté",
+    "subtitle": "Le Code de conduite de l’Indie Film Collective",
+    "notYetTitle": "The Collective Kindness Code n’est pas encore publié",
+    "notYetBody": "Il sera bientôt ici.",
+    "backHome": "Retour à l’accueil",
+    "offNote": "Pas encore publié : vous seul voyez cette page tant que l’interrupteur du Kindness Code est désactivé.",
+    "questions": "Des questions sur le Kindness Code ?",
+    "help": "Obtenir de l’aide",
+    "version": "version {{version}}"
+  },
+  "Funnel": {
+    "title": "Parcours d’accueil",
+    "intro": "Où en sont les membres dans les étapes d’accueil. Des chiffres seulement, jamais de noms. Les comptes IA et supprimés ne sont pas comptés.",
+    "stepsLabel": "Étapes d’accueil",
+    "steps": {
+      "signedUp": "Inscrits",
+      "agreedCurrent": "Ont accepté le Kindness Code",
+      "completedProfile": "Ont complété leur profil",
+      "finishedTour": "Ont terminé la visite"
+    },
+    "everyone": "Toutes les personnes qui ont un compte",
+    "percent": "{{percent}} % des inscrits",
+    "notCounted": "Pas encore compté",
+    "byVersionTitle": "Acceptations par version (actuelle : {{version}})",
+    "version": "Version",
+    "members": "Membres",
+    "current": "(actuelle)",
+    "noneYet": "Personne ne l’a encore accepté.",
+    "unavailable": "Les chiffres d’accueil ne sont pas disponibles pour le moment."
+  }
+}

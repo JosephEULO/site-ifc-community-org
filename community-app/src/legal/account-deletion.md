@@ -4,7 +4,7 @@ Version: 0.1
 Effective date: November 20, 2026
 Last updated: November 20, 2026
 Operator: Indie Film Collective
-Contact: privacy@theindiefilmcollective.org, 333 Park Ave S., New York, NY 10010
+Contact: privacy@theindiefilmcollective.org, 668 N. Broad St, Studio A-7, Elizabeth, NJ 07208
 
 ## 1. Our principle
 
@@ -53,4 +53,4 @@ See the Privacy Policy for categories of collected information, user privacy rig
 
 ## 10. Contact and updates
 
-For requests or questions, contact privacy@theindiefilmcollective.org, 333 Park Ave S., New York, NY 10010. The posted policy will display a current effective date and note material changes where required.
+For requests or questions, contact privacy@theindiefilmcollective.org, 668 N. Broad St, Studio A-7, Elizabeth, NJ 07208. The posted policy will display a current effective date and note material changes where required.

@@ -66,7 +66,7 @@ describe('super-admin tools (data layer)', () => {
     expect(buildViewer('m-theo').spaceIds).toContain(LAB_SPACE_ID);
   });
 
-  it('per-Space switches hide that Space’s activity, events and member list', async () => {
+  it('per-Space switches hide that Room’s activity, events and member list', async () => {
     const maya = buildViewer('m-maya'); // member of Crew Call
     const crewPostsBefore = (await getFeed(maya, 'space-crew')).length;
     expect(crewPostsBefore).toBeGreaterThan(0);
@@ -83,7 +83,7 @@ describe('super-admin tools (data layer)', () => {
     expect(await getSpaceMembers(admin(), 'space-crew')).not.toBeNull();
   });
 
-  it('edits Space settings with validation, and keeps the Lab application only', async () => {
+  it('edits Room settings with validation, and keeps the Lab application only', async () => {
     const ok = await updateSpaceSettings(admin(), 'space-writers', { name: 'Writers’ Table', moderatorIds: ['m-maya'] });
     expect(ok.ok).toBe(true);
     expect((await getSpace(buildViewer('m-maya'), 'writers-room'))?.space.name).toBe('Writers’ Table');

@@ -94,7 +94,7 @@ test('a moved member signs in to the same account, keeps their role, and demo ac
 
     await w.call('/auth/email/start', { method: 'POST', body: { email: 'Joey@example.test' } });
     const code = /(\d{6})/.exec(sent.at(-1).subject)[1];
-    const v = await w.call('/auth/email/verify', { method: 'POST', body: { email: 'joey@example.test', code } });
+    const v = await w.call('/auth/email/verify', { method: 'POST', body: { join: true, email: 'joey@example.test', code } });
     assert.equal(v.body.result, 'ok');
     assert.equal(v.body.isNew, false);
     const me = await w.call('/me', { token: v.body.token });

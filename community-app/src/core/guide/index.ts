@@ -26,3 +26,6 @@ export const unsubscribeGuideEmails = api.unsubscribeGuideEmails;
 export const guideProfile = api.guideProfile;
 export const chatWithGuide = api.chatWithGuide;
 export const resetDemoGuide = api.resetDemoGuide;
+export const guideMemory = api.guideMemory;
+export const forgetGuideMemory = api.forgetGuideMemory;
+export { rememberDemoGuideNote } from './mockGuide';

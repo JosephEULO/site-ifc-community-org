@@ -1,10 +1,26 @@
 {
   "Kinds": {
     "fallback": "Desafio",
-    "weekly": { "label": "Semanal", "plural": "Semanais", "blurb": "Um tema rápido, um filme em uma semana." },
-    "monthly": { "label": "Mensal", "plural": "Mensais", "blurb": "Um mês para fazer um curta-metragem." },
-    "festival": { "label": "Festival", "plural": "Festivais", "blurb": "Um desafio maior que termina em uma exibição de festival." },
-    "script_to_screen": { "label": "Script to Screen", "plural": "Script to Screen", "blurb": "Anual e só de roteiros. O roteiro vencedor é produzido." }
+    "weekly": {
+      "label": "Semanal",
+      "plural": "Semanais",
+      "blurb": "Um tema rápido, um filme em uma semana."
+    },
+    "monthly": {
+      "label": "Mensal",
+      "plural": "Mensais",
+      "blurb": "Um mês para fazer um curta-metragem."
+    },
+    "festival": {
+      "label": "Festival",
+      "plural": "Festivais",
+      "blurb": "Um desafio maior que termina em uma exibição de festival."
+    },
+    "script_to_screen": {
+      "label": "Script to Screen",
+      "plural": "Script to Screen",
+      "blurb": "Anual e só de roteiros. O roteiro vencedor é produzido."
+    }
   },
   "Phase": {
     "upcoming": "Em breve",
@@ -70,7 +86,9 @@
     "screeningPlace": "Local da exibição",
     "published": "Publicado: membros e visitantes veem, e os eventos aparecem em Eventos",
     "save": "Salvar desafio",
-    "createButton": "Criar desafio"
+    "createButton": "Criar desafio",
+    "room": "Sala",
+    "wholeCommunity": "Toda a comunidade"
   },
   "ChallengePage": {
     "all": "Todos os desafios",

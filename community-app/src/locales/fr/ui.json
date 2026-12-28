@@ -1,7 +1,7 @@
 {
   "RoleLine": {
     "roles": "Rôles :",
-    "everyoneInSpace": "Toutes les personnes de cet Espace avec le rôle {{role}}",
+    "everyoneInSpace": "Toutes les personnes de ce Salon avec le rôle {{role}}",
     "everyoneInCollective": "Toutes les personnes du Collectif avec le rôle {{role}}"
   },
   "AiBadge": {

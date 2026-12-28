@@ -74,6 +74,17 @@ test('community_stats for everyone: people (no deleted, trashed or AI accounts),
   await w.db.prepare("update community_modules set enabled = 0 where id = 'demo_content'").run();
 });
 
+test('community_stats counts people who signed up on the website once each, never those with an account or archived', async () => {
+  const was = (await w.call('/community/stats')).body;
+  const add = (email, country, state, extra = {}) => w.db.prepare(`insert into onboarding_signups (id, email, first_name, last_name, role, country, state, city, status, archived_at)
+    values (?1, ?2, 'A', 'B', 'actor', ?3, ?4, 'C', ?5, ?6)`).bind(crypto.randomUUID(), email, country, state, extra.status ?? 'new', extra.archived ?? null);
+  await w.db.batch([add('s1@example.test', 'US', 'New Jersey'), add('s2@example.test', 'US', 'Oregon'), add('s3@example.test', 'CA', null), add('s4@example.test', 'GB', null),
+    add('st1@example.test', 'FR', null), add('s5@example.test', 'JP', null, { archived: '2026-12-01' }), add('s6@example.test', 'IT', null, { status: 'joined' })]);
+  const now = (await w.call('/community/stats')).body;
+  assert.deepEqual(now, { ...was, members: was.members + 4, states: was.states + 1, countries: was.countries + 1 }, 'Oregon and the United Kingdom are new; New Jersey and Canada already counted');
+  await w.db.prepare('delete from onboarding_signups').run();
+});
+
 test('the Super Admin’s member list: everyone but trashed and hidden demo people, deleted accounts kept, A to Z, every location, roles', async () => {
   for (const who of [mod, ana]) assert.equal((await w.call('/admin/members', { token: who.token })).status, 403);
   assert.equal((await w.call('/admin/members')).status, 401);
@@ -90,4 +101,22 @@ test('the Super Admin’s member list: everyone but trashed and hidden demo peop
   await w.db.prepare("insert or replace into community_modules (id, enabled) values ('demo_content', 1)").run();
   assert.ok((await w.call('/admin/members', { token: admin.token })).body.some((p) => p.display_name === 'Demo Dana'));
   await w.db.prepare("update community_modules set enabled = 0 where id = 'demo_content'").run();
+});
+
+test('Admin > Overview counts: members as Community at a Glance counts them, Spaces, pending Lab applications, Lab members', async () => {
+  assert.equal((await w.call('/admin/summary')).status, 401);
+  for (const who of [mod, ana]) assert.equal((await w.call('/admin/summary', { token: who.token })).status, 403);
+  await w.db.batch([
+    w.db.prepare("insert into spaces (id, slug, name, visibility, kind) values ('sp-lab', 'lab-sum', 'Lab', 'application', 'lab')"),
+    w.db.prepare("insert into spaces (id, slug, name, visibility, kind) values ('sp-grp', 'grp-sum', 'Group', 'public', 'group')"),
+    w.db.prepare("insert into spaces (id, slug, name, visibility, kind, trashed_at) values ('sp-old', 'old-sum', 'Old', 'public', 'group', '2026-10-01')"),
+    w.db.prepare("insert into space_members (space_id, profile_id) values ('sp-lab', ?1), ('sp-lab', ?2), ('sp-grp', ?3)").bind(admin.id, ana.id, mod.id),
+    w.db.prepare("insert into space_members (space_id, profile_id) values ('sp-lab', ?1)").bind(trashed.id),
+    w.db.prepare("insert into lab_applications (profile_id, status, answers) values (?1, 'pending', '{}'), (?2, 'approved', '{}')").bind(mod.id, ana.id),
+  ]);
+  const glance = (await w.call('/community/stats')).body;
+  const before = (await w.db.prepare('select count(*) as n from spaces where trashed_at is null').first()).n;
+  const r = await w.call('/admin/summary', { token: admin.token });
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.body, { members: glance.members, spaces: before, pendingApplications: 1, labMembers: 2 });
 });

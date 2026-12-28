@@ -57,7 +57,27 @@
     "assistant-editor": "Assistant Editor",
     "colorist": "Colorist",
     "vfx-artist": "VFX Artist",
-    "motion-graphics": "Motion Graphics"
+    "motion-graphics": "Motion Graphics",
+    "film-fan": "Film Fan",
+    "festival-goer": "Festival-goer",
+    "critic": "Critic or Reviewer",
+    "podcaster": "Podcaster",
+    "film-club-host": "Film Club Host",
+    "sponsor": "Sponsor",
+    "brand-partner": "Brand Partner",
+    "investor": "Investor",
+    "donor": "Donor or Patron",
+    "venue-owner": "Venue or Location Owner",
+    "volunteer": "Volunteer",
+    "agent-manager": "Agent or Manager",
+    "distributor": "Distributor",
+    "festival-programmer": "Festival Programmer",
+    "publicist": "Publicist",
+    "sales-agent": "Sales Agent",
+    "student": "Student",
+    "film-teacher": "Film Teacher or Educator",
+    "mentor": "Mentor",
+    "aspiring-filmmaker": "Aspiring Filmmaker"
   },
   "showAs": {
     "actor": {
@@ -76,6 +96,26 @@
     "filmmaker": {
       "label": "Filmmaker",
       "description": "Directors, producers and production crew."
+    },
+    "film-lover": {
+      "label": "Film Lover",
+      "description": "Fans, festival-goers, critics, podcasters and film club hosts."
+    },
+    "sponsor": {
+      "label": "Sponsor",
+      "description": "Sponsors, brand partners and investors who back independent film."
+    },
+    "supporter": {
+      "label": "Supporter",
+      "description": "Donors, patrons, venue and location owners and volunteers."
+    },
+    "industry": {
+      "label": "Industry",
+      "description": "Agents, managers, casting, distribution, festivals, publicity and sales."
+    },
+    "learning": {
+      "label": "Learning",
+      "description": "Students, teachers, mentors and aspiring filmmakers."
     }
   },
   "departments": {
@@ -307,6 +347,7 @@
     "once": "Each role can only be chosen once.",
     "cantShowAs": "{{role}} can't be shown as \"{{label}}\".",
     "unknown": "Unknown role: {{id}}",
-    "retired": "{{role}} is no longer offered as a new choice."
+    "retired": "{{role}} is no longer offered as a new choice.",
+    "notOffered": "{{role}} isn’t offered as a new choice right now."
   }
 }
