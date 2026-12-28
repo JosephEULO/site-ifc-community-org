@@ -1,7 +1,7 @@
 /** Applying to a casting call or a job, and the poster's list of applications. Shared by both pages. */
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { apply, listApplications, setApplicationStatus, type Application, type ApplicationStatus, type AuditionType, type CastingRole } from '@/core/collab';
+import { apply, listApplications, setApplicationStatus, type Application, type ApplicationStatus, type CastingRole } from '@/core/collab';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { Button, Pill } from '@/design-system';
@@ -10,8 +10,7 @@ import { useAdminMutation } from '../admin/useAdminMutation';
 import { MemberChip, shortDate } from './shared';
 import { useCollabLabels } from './labels';
 import { auditionSwitches } from '@/core/auditions';
-import { t as tr, useT } from '@/core/i18n';
-import { ReelLink } from '@/features/richtext';
+import { useT } from '@/core/i18n';
 import { MyCallbackNote, ReviewControls, TapeConfirmations, useAudition, useReviews } from '../auditions/Auditions';
 
 type Target = { castingCallId: string } | { jobId: string };
@@ -58,7 +57,7 @@ export function ApplyDialog({ target, title, roles = [], roleId: initialRole, on
 const tone = (s: ApplicationStatus) => (s === 'shortlisted' || s === 'hired' ? 'tungsten' : 'neutral') as 'tungsten' | 'neutral';
 
 /** What the viewer sees under a listing: every application if they posted it, or their own. */
-export function ApplicationsPanel({ target, isPoster, roles = [], audition: auditionType = 'self_tape' }: { target: Target; isPoster: boolean; roles?: CastingRole[]; audition?: AuditionType | null }) {
+export function ApplicationsPanel({ target, isPoster, roles = [] }: { target: Target; isPoster: boolean; roles?: CastingRole[] }) {
   const roleName = (a: Application) => (roles.length > 1 ? roles.find((r) => r.id === a.roleId)?.name : undefined);
   const { viewer } = useViewer();
   const L = useCollabLabels();
@@ -74,9 +73,6 @@ export function ApplicationsPanel({ target, isPoster, roles = [], audition: audi
   const { data: audition } = useAudition(callId);
   const { t: tA } = useT('auditions');
   const linkLabel = casting ? (audition?.takesTapes ? tA('Review.watchTape') : t('ApplicationsPanel.watchReel')) : t('ApplicationsPanel.seeWork');
-  // Demo reels may open in the pop-up card (reel_popup switch), but a self-tape is private and never plays on the page
-  // (owner, Dec 18, 2026). So on a call that asks for tapes, whatever the Self-tapes switch says now, the link stays plain.
-  const playsHere = casting && auditionType !== 'self_tape' && auditionType !== 'either';
   if (!viewer.member || !data) return null;
   if (!isPoster) {
     const mine = data[0];
@@ -100,9 +96,7 @@ export function ApplicationsPanel({ target, isPoster, roles = [], audition: audi
             <li key={a.id} className="border border-line p-4">
               <div className="flex flex-wrap items-center justify-between gap-2"><MemberChip member={a.applicant} note={roleName(a) ? t('ApplicationsPanel.appliedFor', { role: roleName(a), date: shortDate(a.createdAt) }) : t('ApplicationsPanel.applied', { date: shortDate(a.createdAt) })} /><Pill tone={tone(a.status)}>{L.application(a.status)}</Pill></div>
               <p className="mt-2 whitespace-pre-line text-sm">{a.message}</p>
-              {a.link && (playsHere
-                ? <ReelLink url={a.link} title={tr('richtext:ReelPopup.reelOf', { name: a.applicant.displayName })} className="mt-1 inline-block text-sm text-tungsten hover:underline">{linkLabel}{' '}<span className="sr-only">({a.applicant.displayName})</span></ReelLink>
-                : <a href={a.link} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-sm text-tungsten hover:underline">{linkLabel}{' '}<span className="sr-only">({a.applicant.displayName})</span></a>)}
+              {a.link && <a href={a.link} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-sm text-tungsten hover:underline">{linkLabel}{' '}<span className="sr-only">({a.applicant.displayName})</span></a>}
               {casting && a.status !== 'withdrawn' && reviewOn && <ReviewControls applicationId={a.id} name={a.applicant.displayName} review={reviews.find((r) => r.applicationId === a.id)} />}
               {a.status !== 'withdrawn' && (
                 <div className="mt-3 flex flex-wrap gap-2">

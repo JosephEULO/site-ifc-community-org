@@ -19,8 +19,8 @@ const as = (id: string) => buildViewer(id);
 const ALL = [...AUDITION_SWITCH_IDS, 'audition_tracker'] as const;
 const setAll = (on: boolean) => ALL.forEach((id) => adminStore.setModule(id, on));
 const msg = 'I would love to read for June.';
-async function newCall(title = 'Salt and static', audition: 'self_tape' | 'in_person' = 'self_tape') {
-  const r = await c.saveCastingCall(as('m-rosa'), null, {
+async function newCall(title = 'Salt and static', audition: 'self_tape' | 'in_person' = 'self_tape', id: string | null = null) {
+  const r = await c.saveCastingCall(as('m-rosa'), id, {
     title, roleName: 'June', description: 'A radio host on the night shift.', paid: true, pay: '$250 a day', shootDates: 'March',
     location: 'Testcity', remote: false, applyBy: null, audition, roles: [{ id: 'r1', name: 'June', kind: 'lead', ageRange: '30-45', gender: 'Any', description: '' }],
   });
@@ -134,31 +134,27 @@ describe('AUD-001 auditions update', () => {
     expect(await screen.findByRole('link', { name: /Watch their reel/ })).toBeInTheDocument();
   });
 
-  it('reel_popup: a reel sent to an in-person call opens in the pop-up card; a self-tape never does, even once Self-tapes is off', async () => {
-    useSession.setState({ accountId: 'lab' });
+  it('reel_popup: nothing sent with a casting application plays on the page, on any kind of call, even one edited after the tapes came in', async () => {
+    useSession.setState({ accountId: 'lab' }); // Rosa posts the calls
     adminStore.setModule('reel_popup', true);
-    const show = (id: string, audition?: 'self_tape' | 'in_person') => render(<QueryClientProvider client={new QueryClient()}>
-      <RouterProvider router={createMemoryRouter([{ path: '/', element: <ApplicationsPanel target={{ castingCallId: id }} isPoster audition={audition} /> }])} /></QueryClientProvider>);
+    const plainLink = async (id: string) => {
+      const { unmount } = render(<QueryClientProvider client={new QueryClient()}>
+        <RouterProvider router={createMemoryRouter([{ path: '/', element: <ApplicationsPanel target={{ castingCallId: id }} isPoster /> }])} /></QueryClientProvider>);
+      expect(await screen.findByRole('link', { name: /Watch (self-tape|their reel)/ })).toHaveAttribute('target', '_blank');
+      expect(screen.queryByRole('button', { name: /Watch|Play/ })).toBeNull();
+      unmount();
+    };
     try {
       setAll(true);
       const tapes = await newCall('Low tide', 'self_tape');
       await c.apply(as('m-maya'), { castingCallId: tapes, message: msg, link: 'https://vimeo.com/123456789', slated: true, adult: true });
-      const first = show(tapes, 'self_tape');
-      expect(await screen.findByRole('link', { name: /Watch self-tape/ })).toHaveAttribute('target', '_blank');
-      first.unmount();
-      setAll(false);
-      const second = show(tapes, 'self_tape');
-      expect(await screen.findByRole('link', { name: /Watch their reel/ })).toHaveAttribute('target', '_blank');
-      expect(screen.queryByRole('button', { name: /Watch/ })).toBeNull();
-      second.unmount();
-      const unsaid = show(tapes); // a caller that doesn't say how the call auditions gets the plain link too
-      expect(await screen.findByRole('link', { name: /Watch their reel/ })).toBeInTheDocument();
-      unsaid.unmount();
+      await plainLink(tapes);
+      await newCall('Low tide', 'in_person', tapes); // edited after the tape came in: the case the review found
+      expect((await c.getCastingCall(as('m-rosa'), tapes))!.audition).toBe('in_person');
+      await plainLink(tapes);
       const inPerson = await newCall('High tide', 'in_person');
       await c.apply(as('m-maya'), { castingCallId: inPerson, message: msg, link: 'https://vimeo.com/123456789' });
-      show(inPerson, 'in_person');
-      expect(await screen.findByRole('button', { name: /Watch their reel/ })).toBeInTheDocument();
-      expect(screen.queryByRole('link', { name: /Watch their reel/ })).toBeNull();
+      await plainLink(inPerson);
     } finally { adminStore.setModule('reel_popup', false); }
   });
 });

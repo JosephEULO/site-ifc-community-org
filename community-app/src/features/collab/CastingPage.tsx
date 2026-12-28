@@ -102,7 +102,7 @@ export function CastingCallPage() {
             <ul className="mt-4 flex flex-col gap-1 text-sm">{callRoles(call).map((r) => <li key={r.id}><span className="font-medium">{r.name}</span>{[r.ageRange, r.gender].filter(Boolean).length ? <span className="text-muted"> · {[r.ageRange, r.gender].filter(Boolean).join(' · ')}</span> : null}</li>)}</ul>
           )}
           <AuditionPanel callId={call.id} roles={callRoles(call)} canEdit={canEdit} />
-          <ApplicationsPanel target={{ castingCallId: call.id }} isPoster={isPoster} roles={callRoles(call)} audition={call.audition ?? null} />
+          <ApplicationsPanel target={{ castingCallId: call.id }} isPoster={isPoster} roles={callRoles(call)} />
         </div>
       </Card>
       {applying && <ApplyDialog target={{ castingCallId: call.id }} title={callRoles(call).length > 1 ? call.title : call.roleName} roles={callRoles(call)} onClose={() => setApplying(false)} />}
