@@ -29,6 +29,18 @@ Architecture impact: one new switch, one new Worker module, one new cron job on 
 - Built: migration, Worker module, words in en, es, fr and pt, Settings choice, stop page, tests.
 - The switch catalog copy (moduleCatalog.js) was edited by hand to match, because the app's packages were not installed. catalog.sync.test.ts checks it.
 
+## ERROR-LOG supplement
+
+A fresh reviewing agent, started by the building session, read 328e27f2 and asked for changes. Fixed, each with a test:
+
+- A member who never opened an old message got no email when the same person wrote again, because the site makes one notification for each unread stretch. Messages are now read from the conversations. The same person writing again, still unread, makes an email at most once a day.
+- A display name such as "ht*tps://..." could become a live link. Names are now cleaned before and after addresses are taken out, and bare addresses are broken up.
+- A deleted newest notification gives its number to the next one, which then counted as told. Both the number and the time must now match.
+- Saving any setting from an old tab could undo an unsubscribe. The choice is sent only when the member just picked it.
+- Also: at most 20 emails queued in a run (was 50); the day's room counts every email Brevo took and those waiting; the four hours count from the sending; an email that can't be made no longer stops the others; film feedback taken down since is left out; an index for the job's query.
+
+Known and left: two overlapping send-emails runs can send the same row twice. That is older than this branch and affects every email; it needs its own task. Each retry of an email adds one unsubscribe token, so that a link in any copy that did arrive works; they go after 400 days.
+
 ## VERIFICATION-LOG supplement
 
 - Worker tests, run against a stand-in for D1 (node:sqlite): 17 of 18 in member-notice-emails.test.mjs pass. The other needs the real Durable Object runtime, which the stand-in lacks.
@@ -36,7 +48,8 @@ Architecture impact: one new switch, one new Worker module, one new cron job on 
 - Not run here: Miniflare, vitest, types, build, browser. GitHub's full run does those.
 - GitHub full run 52340256770 on 5ea845ac. First attempt: 2,882 app tests passed and 1 failed (legal.ui.test.tsx, Join and the Terms box; the intermittent failure in ERR-STACK002-16), so the later steps did not run. Second attempt: types, all 2,883 app tests, the build and the Worker bundle passed; Worker tests 1,320 passed and 1 failed.
 - That failure was right: email-signature-area.test.mjs lists every member email so each is checked for the shared signature area, and member_notices was missing from it. Added, both looks and all languages, with its unsubscribe link. All of that file passes.
-- The commit with this entry gets its own full run; its result is in the pull request's checks.
+- GitHub full run 52346081343 on 328e27f2: types, 2,883 app tests, the build and 1,321 Worker tests passed.
+- After the review's fixes, on the stand-in: 21 of 22 in member-notice-emails.test.mjs pass (the other needs the real runtime), neighbours as before. Each commit after 328e27f2 needs its own full run and review; the results are in the pull request's checks.
 - es, fr and pt words: not yet read by a native speaker.
 
 ## HANDOFF supplement

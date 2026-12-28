@@ -258,12 +258,13 @@ function useAccountSettings(member: Member, loaded: MemberSettings) {
 
   const save = (patch: (s: MemberSettings) => MemberSettings) => {
     const next = patch(settings);
+    const changed = { reachedOut: next.notifications.reachedOut !== settings.notifications.reachedOut };
     setSettings(next);
     setErrors([]);
     setStatus('saving');
     keepInBrowser(member.id, (s) => ({ ...s, theme: next.theme, accent: next.accent }));
     queue.current = queue.current.then(async () => {
-      const result = await saveMySettings(viewer, next);
+      const result = await saveMySettings(viewer, next, changed);
       if (result.ok) {
         lastSaved.current = result.value;
         // The online dot and the chat button read this browser's copy on every page: keep it in step with the account.

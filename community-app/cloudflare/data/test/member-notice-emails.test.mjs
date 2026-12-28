@@ -246,6 +246,67 @@ test('nothing from before the switch was turned on, or older than three days', a
   assert.equal((await queue(at(4 * DAY))).queued, 0);
 });
 
+test('somebody writing again: told though an old message was never opened, and at most once a day', async () => {
+  // Never opened, from long before: chat.js makes no notification for the next one.
+  await say(sam, maya);
+  await w.db.batch([w.db.prepare('update direct_messages set created_at = ?1').bind(at(-10 * DAY).toISOString()), w.db.prepare('delete from notifications')]);
+  await say(sam, maya, 'SECRET-WORDS are you around?');
+  assert.equal((await w.db.prepare("select count(*) as n from notifications where kind = 'message'").first()).n, 0, 'the site itself made none');
+  assert.equal((await queue()).queued, 1);
+  assert.equal((await send())[0].subject, 'Sam Ortiz sent you a message');
+  // Told and still unread: the next words ride along or wait a day.
+  await later(GAP_MS + MIN);
+  await say(sam, maya, 'SECRET-WORDS hello?');
+  assert.equal((await queue(at(3 * HOUR))).queued, 0, 'the same person again, the same day');
+  await say(lee, maya);
+  assert.equal((await queue()).queued, 1);
+  assert.equal((await send())[0].subject, 'Sam Ortiz and Lee Park reached out to you', 'rides along');
+  await say(sam, maya, 'SECRET-WORDS last try');
+  await later(DAY);
+  assert.equal((await queue(at(3 * HOUR))).queued, 1, 'a day later it is news again');
+});
+
+test('a like taken back gives its number to the next notification, which is still told', async () => {
+  const id = await write(maya); await comment(sam, id);
+  await queue(); await send();
+  const top = (await w.db.prepare('select max(id) as id from notifications').first()).id;
+  await w.db.prepare('delete from notifications where id = ?1').bind(top).run();
+  await later(GAP_MS + MIN);
+  await comment(lee, id);
+  assert.equal((await w.db.prepare('select max(id) as id from notifications').first()).id, top, 'the same number again');
+  assert.equal((await queue()).queued, 1);
+  assert.equal((await send())[0].subject, 'Lee Park commented on your post');
+});
+
+test('the hours to the next one count from the sending, and one that can’t be made holds nothing up', async () => {
+  await say(sam, maya); await queue();
+  await w.db.prepare('update member_notice_emails set created_at = ?1').bind(at(-5 * HOUR).toISOString()).run(); // it waited five hours
+  await send();
+  await comment(lee, await write(maya));
+  assert.equal((await queue()).queued, 0);
+  await w.db.batch(['email_outbox', 'member_notice_emails'].map((t) => w.db.prepare(`delete from ${t}`)));
+  await queue();
+  await w.db.prepare("insert into email_outbox (template, profile_id, data, created_at) values ('lab_received', ?1, '{}', ?2)").bind(lee.id, new Date().toISOString()).run();
+  await w.db.prepare('alter table member_notice_unsubscribes rename to gone').run();
+  try { assert.equal((await send()).filter((m) => m.to[0].email === lee.email).length, 1, 'the next email still goes'); }
+  finally { await w.db.prepare('alter table gone rename to member_notice_unsubscribes').run(); }
+  assert.equal((await waiting(maya)).at(-1).status, 'failed');
+  assert.equal(await w.db.prepare('select 1 from member_notice_emails').first(), null, 'its news is still news');
+});
+
+test('film feedback taken down since says nothing', async () => {
+  const film = crypto.randomUUID();
+  const cols = (await w.db.prepare('pragma table_info(films)').all()).results.filter((c) => c.notnull && c.dflt_value === null && !['id', 'owner_id'].includes(c.name));
+  await w.db.prepare(`insert into films (id, owner_id${cols.map((c) => `, ${c.name}`).join('')}) values (?1, ?2${cols.map((c) => (/int/i.test(c.type) ? ', 1' : c.name === 'kind' ? ", 'film'" : ", 'x'")).join('')})`).bind(film, maya.id).run();
+  await w.db.batch([
+    w.db.prepare("insert into film_feedback (id, film_id, author_id, body, created_at) values ('f1', ?1, ?2, 'SECRET-COMMENT', ?3)").bind(film, sam.id, new Date().toISOString()),
+    w.db.prepare("insert into notifications (profile_id, kind, actor_id, link, created_at) values (?1, 'film_feedback', ?2, ?3, ?4)").bind(maya.id, sam.id, `/screening/${film}`, new Date().toISOString())]);
+  await w.db.prepare("update film_feedback set hidden_at = 'x'").run();
+  assert.equal((await queue()).queued, 0);
+  await w.db.prepare('update film_feedback set hidden_at = null').run();
+  assert.equal((await queue()).queued, 1);
+});
+
 test('room is kept for sign-in codes', async () => {
   await say(sam, maya);
   assert.match((await queue(at(20 * MIN), {}, { room: ROOM_KEPT })).waiting, /sign-in codes/);
@@ -280,7 +341,8 @@ test('Settings: the choice is saved only while the switch is on, and only a real
 
 test('the ten-minute job runs it', async () => {
   await say(sam, maya);
-  await w.db.prepare('update notifications set created_at = ?1').bind(at(-HOUR).toISOString()).run();
+  await w.db.prepare('update direct_messages set created_at = ?1').bind(at(-HOUR).toISOString()).run();
+  await w.db.prepare('update conversations set last_message_at = ?1').bind(at(-HOUR).toISOString()).run();
   assert.equal((await runScheduled(env(), '*/10 * * * *')).find((j) => j.job === 'notice-emails').status, 200);
   assert.equal((await waiting(maya)).length, 1);
 });
@@ -320,4 +382,14 @@ test('a member’s name is only ever text', async () => {
   const [mail] = await send();
   assert.ok(!/bad\.example|[\r\n<*]/.test(mail.subject), mail.subject);
   assert.ok(!mail.htmlContent.includes('<b>x</b>') && !mail.htmlContent.includes('bad.example'));
+  // Marks inside an address, a hidden character, a bare address and one with full-width letters: none may become a link.
+  for (const name of ['ht*tps://evil.example/login', 'ht\u200btps://evil.example/login', 'htt\u00adps://evil.example', 'evil.example/login', 'Win at evil.example', 'www.e*vil.example', 'a@evil.example', 'ｈｔｔｐｓ://evil.example/a', 'evil。example']) {
+    await w.db.batch(['email_outbox', 'member_notice_emails'].map((t) => w.db.prepare(`delete from ${t}`)));
+    await mark(sam, 'display_name', name); await queue();
+    const [m] = await send();
+    for (const part of [m.subject, m.htmlContent, m.textContent]) assert.ok(!/evil[.。]example|\/\/evil/.test(part), `${name}: ${m.subject}`);
+  }
+  await w.db.batch(['email_outbox', 'member_notice_emails'].map((t) => w.db.prepare(`delete from ${t}`)));
+  await mark(sam, 'display_name', 'J.R. Ortiz-O’Neil Jr.'); await queue();
+  assert.equal((await send())[0].subject, 'J.R. Ortiz-O’Neil Jr. sent you a message', 'a real name stays as it is');
 });

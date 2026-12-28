@@ -73,7 +73,7 @@ import { runSignupPhotoCleanup } from './frontDoorV2.js';
 import { runListingArchive } from './listings.js';
 import { runChapterRoles } from './chapterRoles.js';
 import { runChapterMeetups } from './chapterMeetups.js';
-import { NOTICE_TEMPLATE, noticeEmailRoutes, prepareNoticeEmail, renderNoticeEmail, runNoticeEmails } from './noticeEmails.js';
+import { NOTICE_TEMPLATE, dropNoticeEmail, noticeEmailRoutes, prepareNoticeEmail, renderNoticeEmail, runNoticeEmails } from './noticeEmails.js';
 import { moduleAccessFor } from './projects.js';
 import { editedLevelName } from '../levelEdits.js';
 import { brandedEmail, emailTemplateV2On, emailSignature, layoutWords, emailButton, DEFAULT_SIGNATURE } from '../emailLayout.js';
@@ -129,6 +129,16 @@ export async function brevoRoom(env) {
     and (provider_message_id is null or (provider_message_id not like ?2 and provider_message_id not like ?3))`)
     .bind(nyDayStart(), `${RESEND_ID_PREFIX}%`, `${CLOUDFLARE_ID_PREFIX}%`).first();
   return 300 - ((d?.sent ?? 0) + (d?.confirms ?? 0) + (d?.invites ?? 0)) - (outbox?.n ?? 0);
+}
+
+/**
+ * What the emails about who reached out may use (noticeEmails.js): the lower of the count above and Brevo's allowance less
+ * every email it took today (email_send_counts, sign-in codes too), less the emails already waiting.
+ */
+async function noticeRoom(env) {
+  const all = await env.DB.prepare("select n from email_send_counts where day = ?1 and provider = 'brevo' and outcome = 'sent'").bind(nyToday()).first();
+  const waiting = await env.DB.prepare("select count(*) as n from email_outbox where status = 'queued'").first();
+  return Math.min(await brevoRoom(env), 300 - (all?.n ?? 0)) - (waiting?.n ?? 0);
 }
 
 // Brevo and OneSignal ----------------------------------------------------------------------------------------------
@@ -1373,7 +1383,17 @@ export async function runEmailOutbox(env) {
       continue;
     }
     const stored = parse(row.data);
-    const data = await prepareEmail(env, row, await withMemberLanguage(env, row.profile_id, stored && typeof stored === 'object' ? stored : {}), site);
+    let data;
+    try { data = await prepareEmail(env, row, await withMemberLanguage(env, row.profile_id, stored && typeof stored === 'object' ? stored : {}), site); }
+    catch (e) {
+      // An email about who reached out never holds up the others: it is dropped, and its news waits for the next one.
+      if (row.template !== NOTICE_TEMPLATE) throw e;
+      console.error('member notice email not made', e?.message);
+      await dropNoticeEmail(env, stored);
+      await mark("update email_outbox set status = 'failed', last_error = ?2, attempts = attempts + 1 where id = ?1 and status = 'queued'", row.id, 'This email could not be made.');
+      results.push({ id: row.id, outcome: 'failed', error: 'This email could not be made.' });
+      continue;
+    }
     if (!data) {
       const why = 'Nothing to send any more (the invite was used or cancelled).';
       await mark("update email_outbox set status = 'cancelled', last_error = ?2 where id = ?1 and status = 'queued'", row.id, why);
@@ -2326,7 +2346,7 @@ const RUNNERS = {
   'settle-call-pushes': async (env) => json({ missed: await settleCallPushes(env) }),
   'send-newsletter': (env) => runNewsletter(env),
   // Does nothing while the switch is off; answers counts only.
-  'notice-emails': async (env, at) => runNoticeEmails(env, at, { room: await brevoRoom(env) }),
+  'notice-emails': async (env, at) => runNoticeEmails(env, at, { room: await noticeRoom(env) }),
   'community-guide': (env) => runGuideJobs(env),
   'daily-upkeep': (env, at) => runDaily(env, at),
   // email_insights' sent copies also go after 12 months, whatever the switches (counts only in the log).
