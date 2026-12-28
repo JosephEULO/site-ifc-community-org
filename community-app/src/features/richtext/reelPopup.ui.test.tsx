@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import { adminStore } from '@/core/api/adminStore';
+import { buildModuleCatalog } from '@/core/modules/catalog';
 import { portfolioSections } from '@/core/taxonomy';
 import type { PortfolioEntry } from '@/core/types';
 import { sectionRenderers } from '@/features/profiles/portfolio/renderers';
@@ -78,10 +79,36 @@ describe('demo reels in a pop-up card (Joey, 2026-11-26)', () => {
   it('plays only YouTube, Vimeo, video files and a Super Admin’s upload', () => {
     expect(reelPlayable(YT)?.provider).toBe('youtube');
     expect(reelPlayable('https://cdn.example.com/reel.mp4')?.player).toBe('video');
-    expect(reelPlayable('blob:https://app/123')?.player).toBe('video');
     expect(reelPlayable('https://soundcloud.com/a/b')).toBeNull();
     expect(reelPlayable('https://example.com/my-reel')).toBeNull();
     expect(reelPlayable('javascript:alert(1)')).toBeNull();
     expect(reelPlayable('')).toBeNull();
+  });
+
+  it('a blob: link plays only when it is a file this page holds, and its address is rebuilt', () => {
+    const id = '0f8fad5b-d9cb-469f-a165-70867728950e';
+    const own = `blob:${window.location.origin}/${id}`;
+    expect(reelPlayable(own)).toMatchObject({ provider: 'file', player: 'video', src: own, href: own });
+    expect(reelPlayable(`  ${own}  `)?.src).toBe(own);
+    for (const bad of [
+      `blob:https://elsewhere.example/${id}`,              // another site's file
+      `blob:${window.location.origin}.elsewhere.example/${id}`,
+      `blob:${window.location.origin}/x/${id}`,
+      `blob:${window.location.origin}/not-a-file-id`,
+      `blob:${window.location.origin}/${id}#<img src=x onerror=alert(1)>`,
+      `blob:${window.location.origin}/${id}" onerror="alert(1)`,
+      `blob:null/${id}`, 'blob:', 'blob:javascript:alert(1)', 'blob:https://app/123', `BLOB:${window.location.origin}/${id}`,
+    ]) expect(reelPlayable(bad), bad).toBeNull();
+  });
+
+  it('with the switch on, a blob: link that isn’t this page’s file gets no pop-up button', () => {
+    adminStore.setModule('reel_popup', true);
+    render(<ReelLink url="blob:https://elsewhere.example/0f8fad5b-d9cb-469f-a165-70867728950e" title="Theo’s reel">Reel</ReelLink>);
+    expect(screen.queryByRole('button', { name: 'Reel' })).not.toBeInTheDocument();
+  });
+
+  it('is listed in both Super Admin areas: off to start, a feature of profiles, in the You group', () => {
+    const entry = buildModuleCatalog().modules.find((m) => m.id === 'reel_popup');
+    expect(entry).toMatchObject({ defaultOn: false, optIn: true, level: 'feature', parent: 'core_profiles', group: 'you', code: 'F-REEL-POPUP' });
   });
 });

@@ -828,6 +828,16 @@ Six switches, all features of **Casting calls**, in the **Work** group, each nee
 - **When they're off:** nothing shows, apply works as before, and `/auditions/me` answers an empty list.
 - **Tests:** `cloudflare/data/test/casting-auditions.test.mjs`, `src/features/auditions/auditions.ui.test.tsx`, `src/features/auditions/myAuditions.ui.test.tsx`.
 
+## Demo reels in a pop-up card (`reel_popup`)
+
+A feature under **Profiles and accounts**, in the **You** group (REEL-001; Joey, Nov 26, 2026: "Allow demo reel videos to open in a pop up card to play"). It starts **off**: it is in `MODULES_OFF_BY_DEFAULT` and the catalog has `defaultOn: false`, so both Super Admin areas list it. It has no migration, tables or routes; a missing row reads as off, and the first turn-on is audited (`OFF_WITHOUT_ROW` in the data service's `admin.js`).
+
+- **On:** demo and acting reels on profiles and Featured Work show as a picture with a play button, and reel links on Actors & Crew cards and in-person or online casting applications become a button. A press opens a card over the page and the reel starts. X, Escape or a press outside closes it, which stops the reel, and focus goes back to where it was opened.
+- **What plays:** YouTube, Vimeo and direct https video files, only through `embedFromUrl`. A `blob:` address plays only when it is a file this same page holds (a Super Admin's upload in this session); it is rebuilt from the file's id. Any other link opens on its own site in a new tab, as before.
+- **Never:** a self-tape. A call that asks for self-tapes keeps the plain new-tab link, whatever the Self-tapes switch says at the time.
+- **Off:** reels play in place on the page, exactly as before.
+- **Tests:** `src/features/richtext/reelPopup.ui.test.tsx`, `src/features/auditions/myAuditions.ui.test.tsx`, `cloudflare/data/test/admin.test.mjs`.
+
 ## Member colour themes (`member_themes`)
 
 A feature under Profiles, in the **You** group (THEMES-001, owner Dec 2026: "I want to create a set of appearance choices with colors that complement each other for users to choose from", "Give me two more light options", "Can we make the clapperboard in the logo change color too depending on what the user chooses?", "We will use the slate logo for both light and dark options"). It starts **off**: in `MODULES_OFF_BY_DEFAULT`, catalog `defaultOn: false`, seeded off by migration `0085_member_themes.sql` and in `moduleGate.js` `SEEDED_OFF`, so a missing switch row reads off and the routes answer 404 before the migration.

@@ -121,7 +121,7 @@ export function StudioCastingCall() {
 
           <AuditionPanel callId={call.id} roles={roles} canEdit={canEdit} />
 
-          <ApplicationsPanel target={{ castingCallId: call.id }} isPoster={isPoster} roles={roles} />
+          <ApplicationsPanel target={{ castingCallId: call.id }} isPoster={isPoster} roles={roles} audition={call.audition ?? null} />
         </article>
 
         <aside aria-label={t('Call.aside')} className="flex flex-col gap-4">

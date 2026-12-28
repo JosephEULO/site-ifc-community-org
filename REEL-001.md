@@ -1,0 +1,22 @@
+# REEL-001: demo reels in a pop-up card (records)
+
+Kept apart from the shared logs because other open pull requests edit those (the way ROLL-210.md does). Append only.
+
+## Plan and impact assessment
+- [2026-12-28T16:30:25+00:00 | Claude Code (cloud) | claude-duet | model not recorded | site-ifc-community-org | agent/claude-duet/reel-001-reel-popup | REEL-001 | In progress] Owner, Nov 26, 2026: "Allow demo reel videos to open in a pop up card to play"; Dec 28, 2026, asked whether to finish it or drop it: "Yeah. Finish it." Merging, releasing and switching it on each need their own yes.
+- Recovery point: branch at 9ba04bf5 (local and GitHub the same), clean worktree, no stashes; main at 58554aa8.
+- Scope: a switch `reel_popup` (off), the pop-up card in `features/richtext`, and the four places a reel plays: profile reels, Featured Work, Actors & Crew cards, casting applications. No migration, table, route, Worker setting or new package.
+- Boundaries: `features/richtext` owns the card; the other features use its exports. Players still come only from `core/richtext` `embedFromUrl`.
+- Owner rules: R-001 (switch in Admin and in the catalog the Super Admin site reads, off to start, tested); R-002 (added lines checked before the push); R-005 (React Native first) doesn't say what happens to apps that already exist on the web, and this is one, so the phone app is not changed here; R-006 (sizes below).
+- Undo: switch it off, or revert the merge.
+
+## Build log
+- [2026-12-28T16:30:25+00:00 | REEL-001 | Built] Main merged into the branch (six files in conflict: `adminStore.ts`, `Applications.tsx`, `admin.json` in en, es, fr and pt; both sides kept). Added what main has asked of a switch since November: its group, its level and the catalog copy.
+- Correction to the pull request's first description: it said to add the switch to the data service's `SEEDED_OFF`. That list is only for switches a migration seeds, and `pre-migration-switches.test.mjs` refuses any other. The gap it meant is real (with no row, the first turn-on left no audit line), so `admin.js` has a small list of its own, `OFF_WITHOUT_ROW`.
+
+## Error log
+- [2026-12-28T16:30:25+00:00 | REEL-001 | ERR-REEL001-001] Severity low, never live. A `blob:` address went to the player and to a download link exactly as it was written. Now it plays only when it is a file this same page holds, and the address is rebuilt from the file's id. This is the only path in this change that used an address without rebuilding it, and CodeQL's four alerts (86, 87, 88, 89) all sit where it ended up. They stay open for the owner.
+- [2026-12-28T16:30:25+00:00 | REEL-001 | ERR-REEL001-002] Severity medium, never live. The November build predates self-tapes. Merged as it was, a self-tape sent to a casting call would have played on the page, against the owner's decision of Dec 18, 2026 that tapes are only ever a plain link. A call that asks for self-tapes now always keeps the plain link.
+
+## Verification log
+- Waiting: GitHub's full run on the pushed commit, a real browser at phone, foldable and computer sizes, and a separate agent's review.

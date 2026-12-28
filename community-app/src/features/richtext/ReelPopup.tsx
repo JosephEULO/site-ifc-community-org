@@ -22,11 +22,26 @@ export function useReelPopupOn(): boolean {
   return adminStore.isModuleOn('reel_popup');
 }
 
+/** The id a browser gives a file it holds (createObjectURL): blob:<this site's address>/<uuid>. */
+const OWN_FILE = /^blob:(.+)\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
+
+/**
+ * The address of a file a Super Admin just added on this page, or null. The same rule as embedFromUrl: the address is
+ * rebuilt from the part we recognise (the file's id) on a fixed place (this site), and the text itself is never used.
+ */
+function ownFileUrl(link: string): string | null {
+  const [, site, id] = OWN_FILE.exec(link) ?? [];
+  return id && site === window.location.origin ? `blob:${window.location.origin}/${encodeURIComponent(id)}` : null;
+}
+
 /** What the card can play for this link: a YouTube, Vimeo or video-file player, or a Super Admin's uploaded file. Null: open it on its site. */
 export function reelPlayable(url: string | null | undefined): EmbedInfo | null {
   const link = url?.trim();
   if (!link) return null;
-  if (link.startsWith('blob:')) return { provider: 'file', media: 'video', player: 'video', src: link, href: link, site: 'Media file' }; // i18n-ignore: never shown, the card shows the title
+  if (link.startsWith('blob:')) {
+    const own = ownFileUrl(link);
+    return own ? { provider: 'file', media: 'video', player: 'video', src: own, href: own, site: 'Media file' } : null; // i18n-ignore: never shown, the card shows the title
+  }
   const info = embedFromUrl(link);
   return info && info.media === 'video' && (info.player === 'iframe' || info.player === 'video') ? info : null;
 }
@@ -48,7 +63,7 @@ export function ReelDialog({ info, title, children }: { info: EmbedInfo; title: 
         >
           <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-2.5">
             <Dialog.Title className="min-w-0 truncate font-display text-xl leading-tight">{title}</Dialog.Title>
-            <Dialog.Close className="grid size-10 shrink-0 place-items-center rounded-full text-muted hover:bg-surface-2 hover:text-tungsten focus-visible:outline focus-visible:outline-2 focus-visible:outline-tungsten" aria-label={t('ReelPopup.close')}>
+            <Dialog.Close className="grid size-11 shrink-0 place-items-center rounded-full text-muted hover:bg-surface-2 hover:text-tungsten focus-visible:outline focus-visible:outline-2 focus-visible:outline-tungsten" aria-label={t('ReelPopup.close')}>
               <Icon name="plus" className="size-5 rotate-45" />
             </Dialog.Close>
           </div>

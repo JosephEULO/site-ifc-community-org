@@ -135,6 +135,11 @@ const SERVICE_MODULE_NEEDS = {
 // changes would fail, so they wait for their row, which the same migration makes. Off is refused too: it would make the row.
 const NEEDS_MIGRATION_FIRST = new Set(['quiet_online_dot', 'chat_icon_setting', 'handle_choice']);
 
+// Switches that only change how the app looks and start off (the app's MODULES_OFF_BY_DEFAULT), with no migration and no
+// routes, so no row until a Super Admin saves one. A missing row reads as off here too, or the first turn-on would look like
+// no change and leave no audit line. Not SEEDED_OFF: that list is only for switches a migration seeds.
+const OFF_WITHOUT_ROW = new Set(['reel_popup']);
+
 /** setCommunityModule: "super-admin switches modules", with the triggers on community_modules: guard_service_module
  *  (a free service needs its keys saved first), audit_settings ("Turned on/off <id>") and demo_guides_follow_module. */
 async function setCommunityModule({ env, actor, params, request }) {
@@ -146,7 +151,7 @@ async function setCommunityModule({ env, actor, params, request }) {
     // A missing row reads as on (private.module_on), except Demo content, which reads as off (private.demo_on), and a
     // switch seeded off by a migration (moduleGate.js SEEDED_OFF), whose routes stay closed until its row exists. So
     // turning one of those on with no row is a real change: it is audited, and the teen interlock below sees it.
-    const was = row ? row.enabled === 1 : !(id === 'demo_content' || SEEDED_OFF.has(id));
+    const was = row ? row.enabled === 1 : !(id === 'demo_content' || SEEDED_OFF.has(id) || OFF_WITHOUT_ROW.has(id));
     const next = Boolean(on);
     if (!row && NEEDS_MIGRATION_FIRST.has(id)) refuse('This switch needs its database update first.');
     // guard_service_module: a free service is switched on only with its keys saved (a missing row counts as off here).

@@ -133,4 +133,32 @@ describe('AUD-001 auditions update', () => {
     show();
     expect(await screen.findByRole('link', { name: /Watch their reel/ })).toBeInTheDocument();
   });
+
+  it('reel_popup: a reel sent to an in-person call opens in the pop-up card; a self-tape never does, even once Self-tapes is off', async () => {
+    useSession.setState({ accountId: 'lab' });
+    adminStore.setModule('reel_popup', true);
+    const show = (id: string, audition?: 'self_tape' | 'in_person') => render(<QueryClientProvider client={new QueryClient()}>
+      <RouterProvider router={createMemoryRouter([{ path: '/', element: <ApplicationsPanel target={{ castingCallId: id }} isPoster audition={audition} /> }])} /></QueryClientProvider>);
+    try {
+      setAll(true);
+      const tapes = await newCall('Low tide', 'self_tape');
+      await c.apply(as('m-maya'), { castingCallId: tapes, message: msg, link: 'https://vimeo.com/123456789', slated: true, adult: true });
+      const first = show(tapes, 'self_tape');
+      expect(await screen.findByRole('link', { name: /Watch self-tape/ })).toHaveAttribute('target', '_blank');
+      first.unmount();
+      setAll(false);
+      const second = show(tapes, 'self_tape');
+      expect(await screen.findByRole('link', { name: /Watch their reel/ })).toHaveAttribute('target', '_blank');
+      expect(screen.queryByRole('button', { name: /Watch/ })).toBeNull();
+      second.unmount();
+      const unsaid = show(tapes); // a caller that doesn't say how the call auditions gets the plain link too
+      expect(await screen.findByRole('link', { name: /Watch their reel/ })).toBeInTheDocument();
+      unsaid.unmount();
+      const inPerson = await newCall('High tide', 'in_person');
+      await c.apply(as('m-maya'), { castingCallId: inPerson, message: msg, link: 'https://vimeo.com/123456789' });
+      show(inPerson, 'in_person');
+      expect(await screen.findByRole('button', { name: /Watch their reel/ })).toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: /Watch their reel/ })).toBeNull();
+    } finally { adminStore.setModule('reel_popup', false); }
+  });
 });
