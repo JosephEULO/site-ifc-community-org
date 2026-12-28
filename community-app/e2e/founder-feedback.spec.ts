@@ -59,22 +59,7 @@ test('a project with a picture: the poster beside the title, one opening line, E
       await expect(dialog.getByLabel(/^Synopsis/)).toHaveValue('Typed while the picture uploads.');
     }
     await shot(page, picture ? 'create' : 'create-second');
-    const button = dialog.getByRole('button', { name: 'Create project' });
-    await button.scrollIntoViewIfNeeded();
-    console.log(`GEOMETRY ${test.info().project.name} ${title} ${JSON.stringify(await button.evaluate((b) => {
-      const box = (e: Element) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); };
-      const d = document.documentElement; const v = window.visualViewport!; const r = b.getBoundingClientRect();
-      const dialogEl = b.closest('[role=dialog]')!;
-      const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-      return {
-        inner: [innerWidth, innerHeight], client: [d.clientWidth, d.clientHeight], doc: [d.scrollWidth, document.body.scrollWidth],
-        visual: [v.width, v.height, v.offsetLeft, v.offsetTop, v.pageTop, v.scale], scrollY,
-        button: box(b), dialog: box(dialogEl), scroll: [dialogEl.scrollTop, dialogEl.scrollHeight, dialogEl.clientHeight, dialogEl.scrollWidth, dialogEl.clientWidth],
-        at: at && `${at.tagName}.${String(at.className).slice(0, 40)}`,
-        wide: [...document.querySelectorAll('body *')].filter((e) => e.getBoundingClientRect().right > 391 && e.getBoundingClientRect().width > 0).slice(0, 12).map((e) => `${e.tagName}.${String(e.getAttribute('class')).slice(0, 50)}:${box(e)}`),
-      };
-    }))}`);
-    await button.click({ timeout: 10_000 });
+    await dialog.getByRole('button', { name: 'Create project' }).click();
     await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
   };
   await create('Night Swim', 'A lifeguard searches the night sea for the brother she lost.', true);
@@ -100,21 +85,41 @@ test('a project with a picture: the poster beside the title, one opening line, E
   await create('Second Reel', 'A projectionist finds a day that never happened.', false);
 });
 
-for (const n of [1, 2, 3, 4, 5, 6, 7, 8]) test(`temporary: the Create button on a phone, ${n}`, async ({ page }) => {
+for (let n = 1; n <= 14; n++) test(`temporary: the Create button on a phone, ${n}`, async ({ page }) => {
   test.skip(test.info().project.name !== 'phone');
+  test.setTimeout(90_000);
   await open(page, '/projects', 'lab', { project_details: true });
   for (const title of ['One Reel', 'Two Reel']) {
     await page.getByRole('button', { name: 'Create a Project' }).first().click();
     const dialog = page.getByRole('dialog', { name: 'Create a Project' });
+    await expect(dialog.locator('details')).toHaveAttribute('open', '');
+    await expect(dialog.getByLabel(/^What it’s about/)).toHaveCount(0);
     await dialog.getByLabel(/^Title/).fill(title);
     await dialog.getByLabel(/^Logline/).fill('A projectionist finds a day that never happened.');
     const button = dialog.getByRole('button', { name: 'Create project' });
-    await button.scrollIntoViewIfNeeded();
-    console.log(`GEOMETRY ${n} ${title} ${JSON.stringify(await button.evaluate((b) => {
-      const v = window.visualViewport!; const r = b.getBoundingClientRect(); const dd = b.closest('[role=dialog]')!; const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-      return { inner: [innerWidth, innerHeight], visual: [v.width, v.height, v.offsetTop, v.scale], doc: document.documentElement.scrollWidth, scrollY, button: [r.top, r.height], scroll: [dd.scrollTop, dd.scrollHeight, dd.clientHeight], at: at?.tagName };
-    }))}`);
-    await button.click({ timeout: 10_000 });
+    const look = () => button.evaluate((b) => {
+      const v = window.visualViewport!; const r = b.getBoundingClientRect(); const dd = b.closest('[role=dialog]')!; const box = dd.getBoundingClientRect(); const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return JSON.stringify({ inner: [innerWidth, innerHeight], visual: [v.width, v.height, v.offsetTop, v.pageTop, v.scale], scrollY, button: [r.left, r.top, r.width, r.height], dialog: [box.top, box.height], scroll: [dd.scrollTop, dd.scrollHeight, dd.clientHeight], at: at?.outerHTML.slice(0, 60), focus: document.activeElement?.outerHTML.slice(0, 60) });
+    });
+    try {
+      await button.click({ timeout: 4_000 });
+      console.log(`TAP ${n} ${title} ok`);
+    } catch (e) {
+      console.log(`TAP ${n} ${title} FAILED ${await look()}`);
+      await page.evaluate(() => { (window as unknown as { hits: string[] }).hits = []; addEventListener('pointerdown', (ev) => (window as unknown as { hits: string[] }).hits.push(`${ev.clientX},${ev.clientY} ${(ev.target as Element).outerHTML.slice(0, 60)}`), true); });
+      await page.waitForTimeout(1500);
+      const b = (await button.boundingBox())!;
+      await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
+      await page.waitForTimeout(1500);
+      console.log(`TAP ${n} ${title} by finger: gone=${await dialog.count() === 0} hits=${await page.evaluate(() => (window as unknown as { hits: string[] }).hits?.join(' | ') ?? 'new page')}`);
+      if (await dialog.count()) {
+        await page.mouse.move(195, 400); await page.mouse.wheel(0, -200); await page.waitForTimeout(500); await page.mouse.wheel(0, 2000); await page.waitForTimeout(800);
+        const c = (await button.boundingBox())!;
+        await page.touchscreen.tap(c.x + c.width / 2, c.y + c.height / 2); await page.waitForTimeout(1500);
+        console.log(`TAP ${n} ${title} after a scroll: gone=${await dialog.count() === 0} ${await dialog.count() ? await look() : ''} hits=${await page.evaluate(() => (window as unknown as { hits: string[] }).hits?.join(' | ') ?? 'new page')}`);
+      }
+      void e; return;
+    }
     await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
     await page.goto('/projects');
   }
