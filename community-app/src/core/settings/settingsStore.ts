@@ -25,6 +25,8 @@ export interface MemberSettings {
     live: boolean;
     /** Email summary of what you missed. */
     digest: 'daily' | 'weekly' | 'off';
+    /** Email me when someone reaches out while I'm away (member_notice_emails, NOTICE-001). Used only while that switch is on. */
+    reachedOut: 'all' | 'no_likes' | 'off';
   };
   privacy: {
     profileVisibleTo: 'everyone' | 'members';
@@ -51,7 +53,7 @@ export interface MemberSettings {
 export const DEFAULT_SETTINGS: MemberSettings = {
   theme: 'dark',
   accent: DEFAULT_ACCENT,
-  notifications: { mentions: true, comments: true, events: true, spaceActivity: false, messages: true, live: true, digest: 'weekly' },
+  notifications: { mentions: true, comments: true, events: true, spaceActivity: false, messages: true, live: true, digest: 'weekly', reachedOut: 'all' },
   privacy: { profileVisibleTo: 'members', whoCanTag: 'everyone', whoCanMessage: 'shared', showLocation: true, showOnline: true },
   chat: { iconOnlyInMessages: false },
   guide: { mention: true, introduce: true, message: true, email: true },
@@ -108,7 +110,7 @@ export const followAccount = (account: MemberSettings) => (s: MemberSettings): M
 export const settingsKey = (memberId: string | null | undefined) => memberId ?? VISITOR_KEY;
 
 const SETTING_CHOICES = {
-  theme: ['dark', 'light', 'system'], digest: ['daily', 'weekly', 'off'], profileVisibleTo: ['everyone', 'members'], audience: ['everyone', 'shared', 'nobody'],
+  theme: ['dark', 'light', 'system'], digest: ['daily', 'weekly', 'off'], reachedOut: ['all', 'no_likes', 'off'], profileVisibleTo: ['everyone', 'members'], audience: ['everyone', 'shared', 'nobody'],
 } as const;
 
 /** Problems with a settings value, matching the database's checks on account_settings (supabase/migrations/20261112100700_accounts.sql). */
@@ -119,7 +121,7 @@ export function settingsProblems(s: MemberSettings): string[] {
   const g = s.guide ?? DEFAULT_SETTINGS.guide;
   const bools = [n.mentions, n.comments, n.events, n.spaceActivity, n.messages, n.live ?? true, p.showLocation, p.showOnline, s.chat?.iconOnlyInMessages ?? false, g.mention, g.introduce, g.message, g.email]
     .every((b) => typeof b === 'boolean');
-  return ok(SETTING_CHOICES.theme, s.theme) && isAccent(s.accent ?? DEFAULT_ACCENT) && ok(SETTING_CHOICES.digest, n.digest) && ok(SETTING_CHOICES.profileVisibleTo, p.profileVisibleTo)
+  return ok(SETTING_CHOICES.theme, s.theme) && isAccent(s.accent ?? DEFAULT_ACCENT) && ok(SETTING_CHOICES.digest, n.digest) && ok(SETTING_CHOICES.reachedOut, n.reachedOut ?? 'all') && ok(SETTING_CHOICES.profileVisibleTo, p.profileVisibleTo)
     && ok(SETTING_CHOICES.audience, p.whoCanTag) && ok(SETTING_CHOICES.audience, p.whoCanMessage) && bools
     ? [] : [t('core:Settings.cantSave')];
 }

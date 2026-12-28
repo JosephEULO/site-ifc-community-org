@@ -120,6 +120,8 @@ export function setNewsletterOptIn(claimed: Viewer, optIn: boolean): Promise<Wri
 }
 
 export function unsubscribeNewsletter(token: string): Promise<boolean> { return delay(token.length >= 32); }
+/** The link in the emails about who reached out. The preview sends none, so any whole-looking link "works". */
+export function unsubscribeNoticeEmails(token: string): Promise<boolean> { return delay(token.length >= 32); }
 
 // Visitors' sign-up (file 56). The preview sends no email: the confirm link it would send is kept for the demo.
 export function newsletterSignupConfig(): Promise<NewsletterSignupConfig> {

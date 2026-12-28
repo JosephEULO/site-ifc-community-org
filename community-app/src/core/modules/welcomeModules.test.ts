@@ -41,6 +41,7 @@ const SWITCHES = [
   { id: 'link_hints', group: 'you', gate: null, migration: '0057_guided_tour.sql' },
   { id: 'quiet_online_dot', group: 'people', gate: null, migration: '0091_founder_feedback.sql' },
   { id: 'chat_icon_setting', group: 'everyday', gate: 'messages', migration: '0091_founder_feedback.sql' },
+  { id: 'member_notice_emails', group: 'everyday', gate: null, migration: '0079_member_notice_emails.sql' },
   { id: 'handle_choice', group: 'you', gate: null, migration: '0091_founder_feedback.sql' },
   { id: 'account_hibernation', group: 'staff', gate: null, migration: '0058_account_hibernation.sql' },
   { id: 'member_levels_editor', group: 'staff', gate: null, migration: '0087_member_levels_editor.sql' },

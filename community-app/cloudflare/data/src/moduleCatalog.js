@@ -1425,6 +1425,18 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": "messages"
     },
     {
+      "id": "member_notice_emails",
+      "label": "Emails when someone reaches out",
+      "description": "Emails a member who is away when someone messages them, asks to connect, comments on or answers a post, mentions them, leaves feedback on a film, or likes something of theirs. One email gathers everything, at most every four hours and three a day; likes alone go once a day. It never goes while they have the site open, never crosses a block, and is never about an AI guide. It says who and what, and never the words of a message. Members choose all, everything but likes, or none in Settings, and every email has an unsubscribe link. Starts off.",
+      "group": "everyday",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-MEMBER-NOTICE-EMAILS",
+      "parent": "core_profiles",
+      "gate": null
+    },
+    {
       "id": "chat_photos",
       "label": "Send photos in messages",
       "description": "A photo button in docked desktop chat windows. Members send pictures (images only, up to 10 MB), stored privately so only the two people in the conversation can see them. Needs Docked chat on desktop and the chat photos database update. Starts off.",

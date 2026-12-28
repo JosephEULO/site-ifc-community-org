@@ -254,7 +254,9 @@ export const saveMySettings: typeof Mock.saveMySettings = async (_claimed, setti
   // as Supabase has it, so a rollback to Supabase doesn't send a column it lacks.
   const r = await call<SettingsRow>('/settings', { method: 'PUT', body: { ...toSettingsRow(settings), accent: settings.accent,
     // The chat button setting: only while its switch is on (migration 0091); the data service checks the switch too.
-    ...(adminStore.isModuleOn('chat_icon_setting') ? { chat_icon_messages_only: settings.chat.iconOnlyInMessages } : {}) } });
+    ...(adminStore.isModuleOn('chat_icon_setting') ? { chat_icon_messages_only: settings.chat.iconOnlyInMessages } : {}),
+    // Emails about who reached out: the same, with migration 0079.
+    ...(adminStore.isModuleOn('member_notice_emails') ? { email_notices: settings.notifications.reachedOut } : {}) } });
   return r.ok ? { ok: true, value: toSettings(r.value) } : fail(r.error);
 };
 

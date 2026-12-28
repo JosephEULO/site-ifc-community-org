@@ -131,9 +131,9 @@ const SERVICE_MODULE_NEEDS = {
   realtime_video: 'Save the Cloudflare Realtime app ID and app secret in Admin, API keys first.',
 };
 
-// Switches that read columns their own migration adds (0091, FOUNDER-001). Turned on before it, settings saves and handle
+// Switches that read columns their own migration adds (0091, FOUNDER-001; 0079, NOTICE-001). Turned on before it, settings saves and handle
 // changes would fail, so they wait for their row, which the same migration makes. Off is refused too: it would make the row.
-const NEEDS_MIGRATION_FIRST = new Set(['quiet_online_dot', 'chat_icon_setting', 'handle_choice']);
+const NEEDS_MIGRATION_FIRST = new Set(['quiet_online_dot', 'chat_icon_setting', 'handle_choice', 'member_notice_emails']);
 
 /** setCommunityModule: "super-admin switches modules", with the triggers on community_modules: guard_service_module
  *  (a free service needs its keys saved first), audit_settings ("Turned on/off <id>") and demo_guides_follow_module. */

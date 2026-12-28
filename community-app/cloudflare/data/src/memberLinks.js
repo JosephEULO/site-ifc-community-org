@@ -168,6 +168,9 @@ export const MEMBER_LINKS = {
   'member_bookmarks.owner_id': 'delete',
   'member_invites.invited_by': 'null',
   'member_invites.profile_id': 'delete',
+  // Emails about who reached out (0079, NOTICE-001): when they went and the unsubscribe links are about that member.
+  'member_notice_emails.profile_id': 'delete',
+  'member_notice_unsubscribes.profile_id': 'delete',
   'member_perks.created_by': 'null',
   'member_places.profile_id': 'delete',
   'member_places.updated_by': 'null',

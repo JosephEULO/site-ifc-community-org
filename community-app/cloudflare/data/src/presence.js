@@ -50,6 +50,7 @@ export class PresenceRoom {
 
   async fetch(req) {
     // From this Worker only: handlePresence passes nothing on but GET.
+    if (req.method === 'POST' && new URL(req.url).pathname === '/here') return Response.json(this.here());
     if (req.method === 'POST') return this.setHidden(await req.json());
     if (req.headers.get('Upgrade')?.toLowerCase() !== 'websocket') return new Response('Use a WebSocket.', { status: 426 });
     const claimed = req.headers.get(MEMBER_HEADER) ?? '';
@@ -61,6 +62,11 @@ export class PresenceRoom {
     // Name the subprotocol back only when the page offered it (a page that offered none must get none).
     const offered = (req.headers.get('Sec-WebSocket-Protocol') ?? '').split(',').map((s) => s.trim()).includes(PRESENCE_PROTOCOL);
     return new Response(null, { status: 101, webSocket: client, headers: offered ? { 'Sec-WebSocket-Protocol': PRESENCE_PROTOCOL } : {} });
+  }
+
+  /** Everyone with a page open, whether or not they show it. For the Worker's own use (openPages): never sent to a page. */
+  here() {
+    return [...new Set(this.state.getWebSockets().map((ws) => attachmentOf(ws).id).filter(Boolean))];
   }
 
   /** The member saved "Show when I'm online": every page they have open follows, whatever that page last said. */
@@ -138,6 +144,18 @@ export async function tellPresence(env, memberId, showOnline) {
   try {
     await room(env).fetch(new Request('https://presence/hidden', { method: 'POST', body: JSON.stringify({ id: memberId, hidden: !showOnline }) }));
   } catch (e) { console.error('presence: the saved setting did not reach the open pages', e?.message); }
+}
+
+/**
+ * The members with the site open right now, for deciding whether to email them (noticeEmails.js). Never leaves this Worker:
+ * it includes those who chose not to show it. Empty when presence isn't set up or doesn't answer.
+ */
+export async function openPages(env) {
+  if (!env.PRESENCE) return new Set();
+  try {
+    const res = await room(env).fetch(new Request('https://presence/here', { method: 'POST' }));
+    return new Set(res.ok ? await res.json() : []);
+  } catch (e) { console.error('presence: could not ask who is here', e?.message); return new Set(); }
 }
 
 /** GET /presence: only pages from the app's own addresses, session checked, then on to the one Object. */

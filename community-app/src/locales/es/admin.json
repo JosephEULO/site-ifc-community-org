@@ -1014,6 +1014,10 @@
     "handle_choice": {
       "label": "Elegir el nombre de usuario al registrarse",
       "description": "Los miembros nuevos ven el nombre de usuario creado a partir de su nombre mientras completan su perfil, y pueden elegir otro ahí. Elegir uno cuenta como su cambio, así que empiezan los 30 días. Cada miembro tiene además un cambio anticipado dentro de los 30 días, una sola vez, para corregirlo si no está bien. Después, una vez cada 30 días, como antes. Los enlaces antiguos al perfil funcionan 90 días. Empieza apagado."
+    },
+    "member_notice_emails": {
+      "label": "Correos cuando alguien te busca",
+      "description": "Envía un correo a un miembro que no está cuando alguien le escribe, quiere conectar, comenta o responde una publicación, lo menciona, deja comentarios sobre una película o le gusta algo suyo. Un solo correo lo reúne todo, como máximo cada cuatro horas y tres al día; los me gusta solos van una vez al día. Nunca sale mientras tiene el sitio abierto, nunca cruza un bloqueo y nunca es sobre un guía de IA. Dice quién y qué, y nunca las palabras de un mensaje. Cada miembro elige todo, todo menos los me gusta o nada en Configuración, y cada correo tiene un enlace para darse de baja. Empieza apagado."
     }
   },
   "spaceModules": {

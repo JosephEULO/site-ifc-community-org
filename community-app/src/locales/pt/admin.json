@@ -1014,6 +1014,10 @@
     "handle_choice": {
       "label": "Escolher o nome de usuário no cadastro",
       "description": "Novos membros veem o nome de usuário criado a partir do nome enquanto completam o perfil, e podem escolher outro ali. Essa escolha conta como a mudança deles, então os 30 dias começam. Cada membro também tem uma mudança antecipada dentro dos 30 dias, uma única vez, para corrigir um nome que não ficou bom. Depois, uma vez a cada 30 dias, como antes. Links antigos do perfil funcionam por 90 dias. Começa desligado."
+    },
+    "member_notice_emails": {
+      "label": "E-mails quando alguém procura você",
+      "description": "Envia um e-mail a um membro que está fora quando alguém manda uma mensagem, pede para se conectar, comenta ou responde a uma publicação, menciona o membro, deixa um comentário sobre um filme ou curte algo dele. Um só e-mail reúne tudo, no máximo a cada quatro horas e três por dia; curtidas sozinhas vão uma vez por dia. Nunca sai enquanto o site está aberto, nunca atravessa um bloqueio e nunca é sobre um guia de IA. Diz quem e o quê, e nunca as palavras de uma mensagem. Cada membro escolhe tudo, tudo menos curtidas ou nada nas Configurações, e todo e-mail tem um link para cancelar. Começa desligado."
     }
   },
   "spaceModules": {

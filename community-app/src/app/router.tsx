@@ -87,6 +87,7 @@ const MeetingPage = lazy(() => import('@/features/live/MeetingPage').then((m) =>
 const NewsletterUnsubscribePage = lazy(() => import('@/features/outreach/NewsletterUnsubscribePage').then((m) => ({ default: m.NewsletterUnsubscribePage })));
 const NewsletterPage = lazy(() => import('@/features/outreach/NewsletterPage').then((m) => ({ default: m.NewsletterPage })));
 const NewsletterConfirmPage = lazy(() => import('@/features/outreach/NewsletterConfirmPage').then((m) => ({ default: m.NewsletterConfirmPage })));
+const NoticeUnsubscribePage = lazy(() => import('@/features/outreach/NoticeUnsubscribePage').then((m) => ({ default: m.NoticeUnsubscribePage })));
 const UnsubscribePage = lazy(() => import('@/features/live/UnsubscribePage').then((m) => ({ default: m.UnsubscribePage })));
 const FiscalPage = lazy(() => import('@/features/fiscal/FiscalPage').then((m) => ({ default: m.FiscalPage })));
 const FiscalApplyPage = lazy(() => import('@/features/fiscal/FiscalApplyPage').then((m) => ({ default: m.FiscalApplyPage })));
@@ -225,6 +226,7 @@ export const routes: RouteObject[] = [
       { path: 'live/:id', element: <ModuleGate id="live"><LivePage /></ModuleGate> },
       { path: 'meetings/:id', element: <ModuleGate id="live"><MeetingPage /></ModuleGate> },
       { path: 'unsubscribe', element: <UnsubscribePage /> },
+      { path: 'unsubscribe/notices', element: <NoticeUnsubscribePage /> },
       { path: 'newsletter/unsubscribe', element: <NewsletterUnsubscribePage /> },
       { path: 'newsletter/confirm', element: <NewsletterConfirmPage /> },
       { path: 'newsletter', element: <NewsletterPage /> },

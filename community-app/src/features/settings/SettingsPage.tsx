@@ -156,8 +156,9 @@ const AUDIENCES: Audience[] = ['everyone', 'shared', 'nobody'];
 function NotificationsSection({ settings, save }: { settings: MemberSettings; save: (patch: (s: MemberSettings) => MemberSettings) => void }) {
   const { t } = useT('settings');
   const n = settings.notifications;
-  const set = (key: keyof Omit<MemberSettings['notifications'], 'digest'>) => (v: boolean) => save((s) => ({ ...s, notifications: { ...s.notifications, [key]: v } }));
+  const set = (key: keyof Omit<MemberSettings['notifications'], 'digest' | 'reachedOut'>) => (v: boolean) => save((s) => ({ ...s, notifications: { ...s.notifications, [key]: v } }));
   const digestId = useId();
+  const reachedOutId = useId();
   const L = (k: string) => t(`NotificationsSection.${k}`);
   return (
     <Section anchor="notifications" title={L('title')} description={L('description')} badge={<MockBadge>{L('badge')}</MockBadge>}>
@@ -176,6 +177,17 @@ function NotificationsSection({ settings, save }: { settings: MemberSettings; sa
           <option value="off">{L('digestOff')}</option>
         </select>
       </Row>
+      {/* member_notice_emails (NOTICE-001): hidden while the switch is off, and the choice is kept. */}
+      {isModuleOn('member_notice_emails') && (
+        <Row label={L('reachedOut')} hint={L('reachedOutHint')}>
+          <label htmlFor={reachedOutId} className="sr-only">{L('reachedOut')}</label>
+          <select id={reachedOutId} value={n.reachedOut} onChange={(e) => save((s) => ({ ...s, notifications: { ...s.notifications, reachedOut: e.target.value as MemberSettings['notifications']['reachedOut'] } }))} className={selectClass}>
+            <option value="all">{L('reachedOutAll')}</option>
+            <option value="no_likes">{L('reachedOutNoLikes')}</option>
+            <option value="off">{L('digestOff')}</option>
+          </select>
+        </Row>
+      )}
     </Section>
   );
 }
