@@ -20,7 +20,7 @@ import { adminCardV2On, switchedOff, missingColumn, inviteSendsFor } from './onb
 import { SERIES, emailEventsExist } from './emailTracking.js';
 import { RESENDABLE } from './invitationCard.js';
 import { inviteCard, inviteSettings, renderInviteEmail, siteUrl } from './senders.js';
-import { emailWordingRoutes, wordingVersion } from './emailWording.js';
+import { emailWordingRoutes, LINK_NOT_SET, missingLinks, wordingLinks, wordingVersion } from './emailWording.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const isSuperAdmin = (actor) => actor.signedIn && actor.role === 'super_admin';
@@ -84,6 +84,18 @@ async function sentTo(env, series, emails) {
   return out;
 }
 
+/** Lower-cased addresses that already have an account, though their card may still say invited (they signed in another way). */
+async function withAccount(env, emails) {
+  const want = [...new Set(emails.map((e) => String(e ?? '').trim().toLowerCase()).filter(Boolean))];
+  const out = new Set();
+  for (let i = 0; i < want.length; i += CHUNK) {
+    const part = want.slice(i, i + CHUNK);
+    const { results } = await env.DB.prepare(`select lower(email) as email from profiles where lower(email) in (${part.map((_, j) => '?' + (j + 1)).join(', ')})`).bind(...part).all();
+    for (const r of results) out.add(r.email);
+  }
+  return out;
+}
+
 /** The cards asked for (only the columns this needs). */
 async function cardsById(env, ids) {
   const out = new Map();
@@ -139,14 +151,14 @@ async function sendOne({ env, actor, request }) {
 async function planBatch(env, series, ids, includeSent, done) {
   const rows = await cardsById(env, ids);
   const emails = [...rows.values()].map((r) => r.email);
-  const [out, sent, recorded] = await Promise.all([optedOut(env, emails), sentTo(env, series, emails), inviteSendsFor(env, ids)]);
+  const [out, sent, recorded, members] = await Promise.all([optedOut(env, emails), sentTo(env, series, emails), inviteSendsFor(env, ids), withAccount(env, emails)]);
   const skipped = { unsubscribed: 0, alreadySent: 0, noEmail: 0, notEligible: 0 };
   const eligible = [];
   for (const id of ids) {
     const row = rows.get(id);
     // Already handled by this batch: neither skipped nor to send again.
     if (done.has(id)) continue;
-    if (!row || row.status === 'joined' || row.archived_at) { skipped.notEligible += 1; continue; }
+    if (!row || row.status === 'joined' || row.archived_at || members.has(addr(row))) { skipped.notEligible += 1; continue; }
     if (!addr(row)) { skipped.noEmail += 1; continue; }
     if (out.has(addr(row))) { skipped.unsubscribed += 1; continue; }
     if (!includeSent && wentOut(row, series, sent, recorded)) { skipped.alreadySent += 1; continue; }
@@ -187,11 +199,13 @@ async function sendBatch({ env, actor, request }) {
     if (missingColumn(e)) return json({ error: 'Batch send isn’t ready yet (its database update hasn’t run).' }, 409);
     throw e;
   }
+  // Words that use a link whose address isn't set stop the whole batch here, dry run too, before anyone is claimed.
+  const settings = plan.eligible.length ? await inviteSettings(env) : null;
+  if (settings && missingLinks(settings.wording, settings.links).length) return json(LINK_NOT_SET, 409);
   const count = () => ({ sent: [...items.values()].filter((o) => o === 'sent').length, failed: [...items.values()].filter((o) => o === 'failed').length });
   if (b.dryRun === true) return json({ ok: true, toSend: plan.eligible.length, skipped: plan.skipped, ...count() });
 
   let stopped = null; let sentNow = 0; let failedNow = 0;
-  const settings = plan.eligible.length ? await inviteSettings(env) : null;
   for (const row of plan.eligible.slice(0, BATCH_CHUNK)) {
     // The claim: only the first call to reach this person for this batch sends.
     const claim = await env.DB.prepare(`insert into email_send_batch_items (batch_id, signup_id, series, outcome, created_by, created_at)
@@ -251,8 +265,8 @@ async function preview({ env, actor, request }) {
     if (wording === undefined) return json({ error: 'That version can’t be found.' }, 404);
   }
   // The same renderer, layout and signature as the real send; the join link is a placeholder, never a live token.
-  const e = renderInviteEmail(String(row.first_name ?? ''), 'https://preview.invalid/join', { v2: s.v2, siteUrl: siteUrl(env), signature: s.signature, wording: wording?.id ? wording : null });
-  const text = String(e.text).replace(/https?:\/\/\S+/g, '[link turned off in the preview]');
+  const e = renderInviteEmail(String(row.first_name ?? ''), 'https://preview.invalid/join', { v2: s.v2, siteUrl: siteUrl(env), signature: s.signature, wording: wording?.id ? wording : null, links: wordingLinks(env) });
+  const text = String(e.text).replace(/https?:\/\/[^\s)]+/g, '[link turned off in the preview]');
   return json({ ok: true, email: series, subject: e.subject, html: inertLinks(e.html), text, wording: { id: wording?.id ?? null, version: wording?.version ?? 0 } });
 }
 
