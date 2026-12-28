@@ -153,6 +153,33 @@ describe('recovering from a file that failed to load', () => {
     }
   });
 
+  it('leaves the app uncovered when it came up with only its style missing, and can still repair a later file', async () => {
+    store.set('ifc-fresh-files', JSON.stringify({ n: 4, t: Date.now() }));
+    const t = load();
+    t.fail(t.style);
+    document.getElementById('root')!.append('app');
+    await settle(60_000);
+    expect(box()).toBeNull();
+    expect(t.reload).not.toHaveBeenCalled();
+    t.win.ifcRecoverFiles!(LAZY);
+    await settle();
+    expect(t.reload).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(['{"n":"x","t":9e15}', '{}', '[]', '7', 'not json'])('never goes round for ever on a spoilt count: %s', async (spoilt) => {
+    store.set('ifc-fresh-files', spoilt);
+    let reloads = 0;
+    for (let i = 0; i < 12; i++) {
+      listeners = [];
+      const t = load({ site: { [LABELS]: html } });
+      t.fail(t.main);
+      await settle(21_000);
+      reloads += t.reload.mock.calls.length;
+    }
+    expect(reloads).toBeLessThanOrEqual(4);
+    expect(box()?.querySelector('button')).not.toBeNull();
+  });
+
   it('does not hang when the site never answers', async () => {
     const slow = load();
     vi.spyOn(Promise, 'all').mockReturnValue(new Promise(() => {}) as never);

@@ -36,6 +36,8 @@
           pt: ['Carregando a versão mais recente do site…', 'A página não carregou. Verifique sua conexão e tente novamente.', 'Tentar novamente']
         };
         var running = false;
+        // Browsers list only the first 250 files a page asked for unless told otherwise; files() reads that list.
+        if (window.performance && performance.setResourceTimingBufferSize) performance.setResourceTimingBufferSize(1000);
 
         function words() {
           var list = [];
@@ -114,14 +116,26 @@
             return n;
           } catch (e) { return -1; }
         }
+        function appIsUp() {
+          var root = document.getElementById('root');
+          return !!(root && root.firstChild);
+        }
+        // No more tries: the button, unless the app came up anyway (only its style is missing), which is never covered.
+        function stop() {
+          if (!appIsUp()) { show(true); return; }
+          var box = document.getElementById('ifc-fresh-files');
+          if (box) box.parentNode.removeChild(box);
+          running = false;
+        }
         // The app never started: wait a little longer each time, because the release may still be spreading.
         function recover() {
           if (running) return;
           running = true;
           whenParsed(function () {
-            if (navigator.onLine === false) { show(true); return; }
+            // A second later, so an app that comes up with only its style missing is seen first.
+            if (navigator.onLine === false) { setTimeout(stop, 1000); return; }
             var n = countTry();
-            if (n < 0 || n >= WAITS.length) { show(true); return; }
+            if (!(n >= 0 && n < WAITS.length)) { setTimeout(stop, 1000); return; }
             show(false);
             setTimeout(function () { freshen(files()).then(reload); }, WAITS[n]);
           });
@@ -139,8 +153,7 @@
           var el = event.target;
           if (!el || (el.tagName !== 'SCRIPT' && !(el.tagName === 'LINK' && el.rel === 'stylesheet'))) return;
           if (String(el.src || el.href).indexOf(HERE) !== 0) return;
-          var root = document.getElementById('root');
-          if (root && root.firstChild) return; // the app is running: it deals with its own later files
+          if (appIsUp()) return; // the app is running: it deals with its own later files
           recover();
         }, true);
       })();

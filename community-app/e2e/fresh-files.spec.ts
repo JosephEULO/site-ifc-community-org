@@ -14,24 +14,24 @@ const at = page_.lastIndexOf('<script>', page_.indexOf('ifcRecoverFiles'));
 const recovery = page_.slice(at, page_.indexOf('</script>', at) + '</script>'.length);
 const HOURS = 'public, max-age=14400, must-revalidate';
 
-/** `bad(n)` says whether the nth request for the second file gets the page instead of the file. */
-async function site(withRecovery: boolean, bad: (n: number) => boolean) {
+/** `bad(n)` says whether the nth request for `wrong` (the second file, or the style) gets the page instead of the file. */
+async function site(withRecovery: boolean, bad: (n: number) => boolean, wrong = '/assets/labels-1.js') {
   let recovers = withRecovery;
   const html = () => `<!doctype html><html lang="en"><head><meta charset="utf-8">${recovers ? recovery : ''}
     <script type="module" crossorigin src="/assets/index-1.js"></script>
-    <link rel="modulepreload" crossorigin href="/assets/labels-1.js"></head><body><div id="root"></div></body></html>`;
-  let labels = 0;
+    <link rel="modulepreload" crossorigin href="/assets/labels-1.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-1.css"></head><body><div id="root"></div></body></html>`;
+  let asked = 0;
   const server: Server = createServer((req, res) => {
     const send = (type: string, body: string, cache: string) => { res.writeHead(200, { 'content-type': type, 'cache-control': cache, 'x-content-type-options': 'nosniff' }); res.end(body); };
+    if (req.url === wrong && bad(++asked)) return send('text/html; charset=utf-8', html(), HOURS);
     if (req.url === '/assets/index-1.js') return send('application/javascript', "import { word } from './labels-1.js'; document.getElementById('root').textContent = word;", HOURS);
-    if (req.url === '/assets/labels-1.js') {
-      labels += 1;
-      return bad(labels) ? send('text/html; charset=utf-8', html(), HOURS) : send('application/javascript', "export const word = 'The app started';", HOURS);
-    }
+    if (req.url === '/assets/labels-1.js') return send('application/javascript', "export const word = 'The app started';", HOURS);
+    if (req.url === '/assets/index-1.css') return send('text/css', '#root { color: rgb(1, 2, 3) }', HOURS);
     return send('text/html; charset=utf-8', html(), 'public, max-age=0, must-revalidate');
   });
   await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
-  return { url: `http://127.0.0.1:${(server.address() as AddressInfo).port}/`, asked: () => labels, release: () => { recovers = true; }, close: () => { server.closeAllConnections(); return new Promise((done) => server.close(done)); } };
+  return { url: `http://127.0.0.1:${(server.address() as AddressInfo).port}/`, asked: () => asked, release: () => { recovers = true; }, close: () => { server.closeAllConnections(); return new Promise((done) => server.close(done)); } };
 }
 
 test('without the recovery the page stays blank, reload after reload (the fault itself)', async ({ page }) => {
@@ -61,6 +61,15 @@ test('someone already stuck on a blank page is freed by the next load once this 
   await page.goto(s.url);
   await expect(page.locator('#root')).toHaveText('The app started');
   expect(s.asked()).toBe(2);
+  await s.close();
+});
+
+test('a wrong copy of the style file is replaced too', async ({ page }) => {
+  const s = await site(true, (n) => n === 1, '/assets/index-1.css');
+  await page.goto(s.url);
+  await expect(page.locator('#root')).toHaveCSS('color', 'rgb(1, 2, 3)');
+  await expect(page.locator('#root')).toHaveText('The app started');
+  await expect(page.locator('#ifc-fresh-files')).toHaveCount(0);
   await s.close();
 });
 
