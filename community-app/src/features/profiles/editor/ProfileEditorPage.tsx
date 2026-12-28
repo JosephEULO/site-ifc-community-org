@@ -1,9 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import { Link, useLocation, useNavigate, useParams } from 'react-router';
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import { getProfilePage, isModuleOn, saveProfileSkills, updateProfile } from '@/core/api';
 import { sameSkills } from '@/core/profile/skills';
 import { canEditMemberProfile, canManageSignIn, isSuperAdmin } from '@/core/permissions';
+import { useCurrentAddress } from '../currentAddress';
 import { useViewer } from '@/core/auth/useViewer';
 import { portfolioSections, portfolioSectionsFor, sectionText } from '@/core/taxonomy';
 import { useT } from '@/core/i18n';
@@ -41,8 +42,10 @@ function StaffEditor({ handle }: { handle: string }) {
   const { t } = useT('profiles');
   const { viewer, account } = useViewer();
   const { data: page, isLoading } = useQuery({ queryKey: ['member', handle, account.id], queryFn: () => getProfilePage(viewer, handle) });
+  const movedTo = useCurrentAddress(page?.member);
   if (isLoading) return <Skeleton className="h-96" />;
   const member = page?.member;
+  if (movedTo) return <Navigate to={movedTo} replace state={{ moved: true }} />;
   if (!member || !page.full) return <EmptyState page title={t('memberNotFound')} action={<ButtonLink to="/members" variant="secondary">{t('browseMembers')}</ButtonLink>} />;
   if (!canEditMemberProfile(viewer, member)) {
     return <EmptyState page title={t('ProfileEditorPage.cantEdit')} action={<ButtonLink to={`/members/${member.handle}`} variant="secondary">{t('ProfileEditorPage.backToProfile')}</ButtonLink>}>{t('ProfileEditorPage.cantEditBody')}</EmptyState>;

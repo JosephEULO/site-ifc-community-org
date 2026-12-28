@@ -265,6 +265,7 @@
     "allProjects": "Todos los proyectos",
     "missingChallenge": "Este reto no está aquí",
     "missingProject": "Este proyecto no está aquí",
+    "edit": "Editar proyecto",
     "lookingFor": "Se busca",
     "entriesClose": "Las participaciones cierran el {{date}}",
     "deadline": "Fecha límite: {{date}}",

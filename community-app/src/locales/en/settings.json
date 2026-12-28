@@ -46,6 +46,7 @@
     "description_other": "Your @name for mentions and your profile address. You can change it once every {{count}} days.",
     "label": "Handle",
     "change": "Change handle",
+    "earlyFix": "You can still change it one more time now, to fix it. After that, you can change it again 30 days later.",
     "locked": "You changed your handle recently. You can change it again on {{date}}.",
     "saved": "Your handle is now @{{handle}}."
   },
@@ -75,6 +76,12 @@
     "daily": "Daily",
     "weekly": "Weekly",
     "digestOff": "Off"
+  },
+  "ChatButtonSection": {
+    "title": "Chat button",
+    "description": "The round button in the corner that opens your chats.",
+    "onlyInMessages": "Show it only in Messages",
+    "onlyInMessagesHint": "Off: it’s on every page. Your messages and notifications don’t change."
   },
   "PrivacySection": {
     "title": "Privacy",

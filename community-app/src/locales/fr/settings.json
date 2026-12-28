@@ -46,6 +46,7 @@
     "description_other": "Votre @nom pour les mentions et l’adresse de votre profil. Vous pouvez le changer une fois tous les {{count}} jours.",
     "label": "Identifiant",
     "change": "Changer d’identifiant",
+    "earlyFix": "Vous pouvez encore le changer une fois maintenant, pour le corriger. Ensuite, vous pourrez le changer à nouveau 30 jours plus tard.",
     "locked": "Vous avez changé d’identifiant récemment. Vous pourrez le changer à nouveau le {{date}}.",
     "saved": "Votre identifiant est maintenant @{{handle}}."
   },
@@ -75,6 +76,12 @@
     "daily": "Quotidien",
     "weekly": "Hebdomadaire",
     "digestOff": "Désactivé"
+  },
+  "ChatButtonSection": {
+    "title": "Bouton de discussion",
+    "description": "Le bouton rond dans le coin qui ouvre vos discussions.",
+    "onlyInMessages": "L’afficher seulement dans Messages",
+    "onlyInMessagesHint": "Désactivé : il est sur toutes les pages. Vos messages et notifications ne changent pas."
   },
   "PrivacySection": {
     "title": "Confidentialité",
