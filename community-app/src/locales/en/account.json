@@ -133,5 +133,13 @@
     "changeEmail": "Use a different email",
     "spam": "Nothing after a few minutes? Check your spam folder.",
     "noAccount": "There’s no account for this address yet. Join first."
+  },
+  "FrontSiteStep": {
+    "title": "No membership found",
+    "opening": "Opening our main site",
+    "offer": "That sign-in doesn’t match a membership. New here? Request an invite on our main site.",
+    "request": "Request an Invite",
+    "already": "Already a member, or have an invite? Sign in with the email address we know you by.",
+    "another": "Sign in another way"
   }
 }

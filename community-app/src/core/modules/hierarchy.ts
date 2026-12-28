@@ -58,6 +58,8 @@ export const HIERARCHY: Record<CommunityModuleId, Entry> = {
   beta_builder_scorecard: m(),
   beta_points: f('beta_builder_scorecard'),
   invite_only_join: f('onboarding'),
+  signin_to_front_site: f('onboarding'),
+  finish_signup_first: f('onboarding'),
   front_door_v2: f('onboarding'),
   email_tracking: f('onboarding'),
   admin_card_v2: f('onboarding'),

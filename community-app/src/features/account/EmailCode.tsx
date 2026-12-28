@@ -4,18 +4,21 @@ import { Button, ErrorList, TextField } from '@/design-system';
 import { Trans, useT } from '@/core/i18n';
 import type { WriteResult } from '@/core/profile/schema';
 import { HumanCheck } from '@/features/services/HumanCheck';
+import type { FrontSiteSignup } from '@/core/chapters';
 import { AuthLayout } from './AuthParts';
+import { FrontSiteStep, goToFrontSite, LeavingForFrontSite } from './FrontSiteStep';
 
 /**
  * The second step of signing in or joining on the Cloudflare backend: the 6-digit code we emailed. No passwords (Joey,
  * 2026-11-18). Only Join (join) makes an account, with the name typed there. From Sign in, an address with no account
- * calls onNoAccount with the code, which still works on Join (Joey, Nov 27: Sign in must not make accounts).
+ * calls onNoAccount with the code, which still works on Join (Joey, Nov 27: Sign in must not make accounts). Someone who
+ * starts, or finishes, at the main site goes there at once (goToFrontSite, Dec 25), or gets the choice (FrontSiteStep).
  */
 export function EmailCodeStep({ email, name, join, onSignedIn, onNoAccount, onChangeEmail, checkCode }: {
   email: string; name?: string; join?: boolean; onSignedIn: (isNew: boolean) => void | Promise<void>;
   onNoAccount?: (code: string) => void; onChangeEmail: () => void;
   /** Another check for the code (the Facebook email fallback); the emailed-code sign-in by default. */
-  checkCode?: (email: string, code: string) => Promise<WriteResult<{ isNew: boolean; noAccount?: true }>>;
+  checkCode?: (email: string, code: string) => Promise<WriteResult<{ isNew: boolean; noAccount?: true; frontSite?: FrontSiteSignup }>>;
 }) {
   const { t } = useT('account');
   const [code, setCode] = useState('');
@@ -25,6 +28,7 @@ export function EmailCodeStep({ email, name, join, onSignedIn, onNoAccount, onCh
   const [resending, setResending] = useState(false);
   // "Send a new code" needs its own "I'm human" check while that is on: the first one was used for the first code.
   const checkAction = join ? 'signup' : 'signin';
+  const [frontSite, setFrontSite] = useState<'leaving' | 'offer' | null>(null);
 
   async function verify(e: React.FormEvent) {
     e.preventDefault();
@@ -34,6 +38,7 @@ export function EmailCodeStep({ email, name, join, onSignedIn, onNoAccount, onCh
     const result = checkCode ? await checkCode(email, code) : await verifyEmailCode(email, code, name, join);
     if (!result.ok) { setPending(false); return setErrors(result.errors); }
     if (result.value.noAccount) {
+      if (result.value.frontSite) return setFrontSite(goToFrontSite(result.value.frontSite) ? 'leaving' : 'offer');
       setPending(false);
       if (onNoAccount) return onNoAccount(code.replace(/\s+/g, ''));
       return setErrors([t('EmailCode.noAccount')]);
@@ -52,6 +57,8 @@ export function EmailCodeStep({ email, name, join, onSignedIn, onNoAccount, onCh
     setNote(t('EmailCode.resent'));
   }
 
+  if (frontSite === 'leaving') return <LeavingForFrontSite />;
+  if (frontSite === 'offer') return <FrontSiteStep onSignIn={onChangeEmail} />;
   return (
     <AuthLayout eyebrow={t('JoinPage.almostThere')} title={t('EmailCode.title')}
       intro={<Trans t={t} i18nKey="EmailCode.sentTo" values={{ email }} components={{ b: <strong className="break-all text-text" /> }} />}>

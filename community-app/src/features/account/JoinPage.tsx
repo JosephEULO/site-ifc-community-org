@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
-import { isInviteToken, onboardingInvitePreview, rememberInvite } from '@/core/onboardingSignups';
+import { isInviteToken, onboardingInvitePreview, rememberedInvite, rememberInvite } from '@/core/onboardingSignups';
 import { BACKEND, buildViewer, createDemoAccount, isModuleOn, signUp, verifyEmailCode } from '@/core/api';
 import { claimReferral, forgetReferral, pendingReferral } from '@/core/billing';
 import type { Viewer } from '@/core/types';
@@ -16,7 +16,9 @@ import { HumanCheck } from '@/features/services/HumanCheck';
 import { useAfterWrite } from '@/core/useAfterWrite';
 import { acceptancesFor, recordPolicyAcceptances, rememberPendingAcceptance } from '@/core/legal';
 import { TermsConsent, termsRequired } from '@/features/legal/LegalLinks';
+import { leaveForFrontSite } from '@/core/chapters';
 import { EmailCodeStep } from './EmailCode';
+import { goToFrontSite, LeavingForFrontSite } from './FrontSiteStep';
 
 type FieldKey = keyof SignUpInput;
 const ORDER: FieldKey[] = ['firstName', 'lastName', 'email', 'password'];
@@ -56,7 +58,9 @@ export function JoinPage() {
   const formRef = useRef<HTMLFormElement>(null);
   // An invite link from Admin, Members, Onboarding (file 67): fill in the form from the person's sign-up card, once.
   const [params] = useSearchParams();
-  const inviteToken = params.get('invite');
+  // Back from finishing on the main site (finish_signup_first), Sign in sends them here without the link: the invite they
+  // opened in this browser still fills in their name.
+  const inviteToken = params.get('invite') ?? (params.get('email') && isModuleOn('finish_signup_first') ? rememberedInvite() : null);
   const { data: invite } = useQuery({
     queryKey: ['onboarding-invite', inviteToken], queryFn: () => onboardingInvitePreview(inviteToken!),
     enabled: isInviteToken(inviteToken) && isModuleOn('onboarding'), staleTime: Infinity,
@@ -72,10 +76,15 @@ export function JoinPage() {
     if (fromSignIn) setInput((v) => ({ ...v, email: v.email || fromSignIn }));
   }, [fromSignIn]);
   useEffect(() => {
-    if (!invite) return;
+    // An invite this browser remembers for another address than the one just proved fills in nothing.
+    if (!invite || (fromSignIn && !params.get('invite') && invite.email !== fromSignIn)) return;
     rememberInvite(inviteToken!);
+    // finish_signup_first: their sign-up on the main site isn't complete, so it comes first; the link still works after.
+    if (invite.finishSignup && !viewer.member) return leaveForFrontSite('finish');
     setInput((v) => ({ ...v, firstName: v.firstName || invite.firstName, lastName: v.lastName || invite.lastName, email: v.email || invite.email }));
-  }, [invite, inviteToken]);
+  }, [invite, inviteToken, fromSignIn, params, viewer.member]);
+
+  if (invite?.finishSignup && !viewer.member && (!fromSignIn || params.get('invite') || invite.email === fromSignIn)) return <LeavingForFrontSite />;
 
   if (sentTo && BY_CODE) {
     return (
@@ -135,6 +144,7 @@ export function JoinPage() {
       if (needsTerms) rememberPendingAcceptance('join');
       const joined = await verifyEmailCode(fromSignIn, provenCode, `${input.firstName} ${input.lastName}`.trim(), true);
       setProvenCode(null);
+      if (joined.ok && joined.value.frontSite && goToFrontSite(joined.value.frontSite)) return;
       if (joined.ok && !joined.value.noAccount) {
         setPending(false);
         await refreshSession();

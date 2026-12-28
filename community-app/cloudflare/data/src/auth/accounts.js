@@ -13,6 +13,8 @@ import { signatureAreaBlock, signatureAreaOptions } from '../emailSignatureArea.
 import { rehearsalCodeDomain } from '../outbound.js';
 import { auditStatement } from '../audit.js';
 import { inviteOnlyJoinOn, hasLiveInvite } from '../modules/inviteOnlyJoin.js';
+import { addedNeverSignedIn, FINISH_SIGNUP, finishSignupFirstOn, signupUnfinished, withFrontSiteReason } from '../modules/signinFrontSite.js';
+import { claimOnJoin } from '../modules/onboardingCards.js';
 
 export const SESSION_DAYS = 30;
 const iso = (msFromNow = 0) => new Date(Date.now() + msFromNow).toISOString();
@@ -87,20 +89,28 @@ export async function signInProven(env, { provider, subject, email, name, matchB
   const ident = await env.DB.prepare('select profile_id from auth_identities where provider = ?1 and subject = ?2').bind(provider, subject).first();
   let profileId = ident?.profile_id;
   let isNew = false;
+  let firstTime = false; // finish_signup_first: joining now, or the first sign-in to an account made in Admin
   if (!profileId) {
     const existing = await env.DB.prepare('select id from profiles where email = ?1').bind(email).first();
     // Not matched by email, and the address is already an account's: refused, never joined (emails are unique).
     if (existing && !matchByEmail) throw new HttpError(409, 'email_in_use');
     profileId = existing?.id;
     if (!profileId) {
-      if (!mayCreate) throw new HttpError(404, 'no_account');
+      // signin_to_front_site and finish_signup_first add a reason (start, or finish, at the main site); every caller has proven the address.
+      if (!mayCreate) throw await withFrontSiteReason(env, new HttpError(404, 'no_account'), email);
       // Invite-only joining (inviteOnlyJoin.js): only a person the Super Admin invited makes an account; otherwise Open join decides.
+      const refused = await withFrontSiteReason(env, new HttpError(403, 'invite_only'), email);
+      if (refused.reason === FINISH_SIGNUP) throw refused;
       if (await inviteOnlyJoinOn(env)) {
-        if (!(await hasLiveInvite(env, email))) throw new HttpError(403, 'invite_only');
+        if (!(await hasLiveInvite(env, email))) throw refused;
       } else if (!(await moduleOn(env, 'open_join'))) throw new HttpError(403, 'join_closed');
       profileId = crypto.randomUUID();
       isNew = true;
+      firstTime = true;
       await env.DB.batch(await newAccountStatements(env, profileId, email, name));
+    } else if ((await finishSignupFirstOn(env)) && (await addedNeverSignedIn(env, profileId))) {
+      if (await signupUnfinished(env, email)) throw Object.assign(new HttpError(403, 'invite_only'), { reason: FINISH_SIGNUP });
+      firstTime = true;
     }
     // Demo people and AI guides never sign in, whatever address they were given (checked before any link is made).
     await refuseDemoOrAi(env, profileId);
@@ -117,6 +127,7 @@ export async function signInProven(env, { provider, subject, email, name, matchB
     env.DB.prepare(`insert into audit_log (actor_id, area, action, detail) values (?1, 'auth', ?2, ?3)`)
       .bind(profileId, isNew ? 'join' : 'sign_in', JSON.stringify({ provider })),
   ]);
+  if (firstTime) await claimOnJoin(env, profileId, email);
   return { profileId, isNew };
 }
 

@@ -4,6 +4,7 @@
  * person may read and change. Google and Facebook come back with a one-time code in the address
  * (#ifc_handoff=...), swapped here for a session and then wiped from the address bar.
  */
+import type { FrontSiteSignup } from '../chapters/site';
 import { viewAsLevelForCall } from '../viewAs';
 import { withLevelNames } from '../membership/levelWords';
 import { noteMaintenanceRefusal } from './maintenance';
@@ -46,6 +47,16 @@ export function onSessionChange(listener: Listener): () => void {
 export function handoffError(): string | null {
   if (typeof window === 'undefined') return null;
   return new URLSearchParams(window.location.hash.slice(1)).get('ifc_error');
+}
+
+/** The data service's reasons for "this person starts, or finishes, at the main site" (cloudflare/data/src/modules/signinFrontSite.js). */
+export function frontSiteReason(reason: string | null | undefined): FrontSiteSignup | null {
+  return reason === 'front_site' ? 'open' : reason === 'finish_signup' ? 'finish' : null;
+}
+/** Where a refused Google, Facebook or Apple sign-in belongs on the main site, if it does. */
+export function handoffToFrontSite(): FrontSiteSignup | null {
+  if (typeof window === 'undefined') return null;
+  return frontSiteReason(new URLSearchParams(window.location.hash.slice(1)).get('ifc_reason'));
 }
 
 /** Swaps a Google or Facebook hand-off code in the address for a session, once. */

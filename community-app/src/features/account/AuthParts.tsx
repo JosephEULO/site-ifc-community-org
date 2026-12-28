@@ -147,7 +147,7 @@ export function OAuthButtons({ verb, join, beforeStart, onStarted }: { verb?: st
 export const useSignInOptions = () => useQuery({ queryKey: ['sign-in-options'], queryFn: getSignInOptions, staleTime: 60_000 });
 
 /** "Sign in with a passkey": only while the passkeys switch is on and this browser can use one. */
-export function PasskeySignInButton({ onSignedIn }: { onSignedIn: () => void | Promise<void> }) {
+export function PasskeySignInButton({ onSignedIn, onFrontSite }: { onSignedIn: () => void | Promise<void>; onFrontSite?: () => void }) {
   const { t } = useT('account');
   const { data: more } = useSignInOptions();
   const [busy, setBusy] = useState(false);
@@ -158,6 +158,7 @@ export function PasskeySignInButton({ onSignedIn }: { onSignedIn: () => void | P
     setBusy(true);
     const r = await signInWithPasskey();
     setBusy(false);
+    if (!r.ok && r.frontSite && onFrontSite) return onFrontSite();
     if (!r.ok) return setMessage(r.errors[0] ?? null);
     await onSignedIn();
   }

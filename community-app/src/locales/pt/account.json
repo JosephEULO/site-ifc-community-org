@@ -133,5 +133,13 @@
     "changeEmail": "Usar outro e-mail",
     "spam": "Nada depois de alguns minutos? Veja a pasta de spam.",
     "noAccount": "Ainda não há uma conta para este endereço. Junte-se primeiro."
+  },
+  "FrontSiteStep": {
+    "title": "Nenhuma associação encontrada",
+    "opening": "Abrindo nosso site principal",
+    "offer": "Esse acesso não corresponde a uma associação. Primeira vez aqui? Peça um convite no nosso site principal.",
+    "request": "Pedir um convite",
+    "already": "Já é membro ou tem um convite? Entre com o e-mail que conhecemos.",
+    "another": "Entrar de outra forma"
   }
 }

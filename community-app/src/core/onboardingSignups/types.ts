@@ -175,7 +175,7 @@ export interface WebsiteCard {
 }
 
 /** What the join page fills in from an invite link. */
-export interface InvitePreview { email: string; firstName: string; lastName: string }
+export interface InvitePreview { email: string; firstName: string; lastName: string; /** They finish the main site's sign-up first (switch finish_signup_first). */ finishSignup?: true }
 
 /** Where the join page keeps an invite link's token until it has been used. */
 export const INVITE_TOKEN_KEY = 'ifc-onboarding-invite';

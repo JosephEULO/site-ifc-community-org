@@ -951,6 +951,14 @@
       "label": "Email tracking (sign-up cards)",
       "description": "Needs Onboarding on. On, each request card in Admin › Members › Onboarding shows a row of small envelopes, one per email of the sign-up series (0 to 7, then A, B and C), coloured by what happened to it: sent, delivered, opened, clicked or bounced. Click or tap an envelope to see when it was sent, delivered and opened, and which links were clicked. Brevo reports this to the data service through a webhook; its secret token goes in the Authorization header, never in the address. Nothing is shown to members. Opens can be counted automatically by Apple Mail, so clicks are the reliable signal. Off, the row is hidden and the webhook answers 404. Starts off."
     },
+    "signin_to_front_site": {
+      "label": "Sign in sends non-members to the main site",
+      "description": "Needs Onboarding on. On, someone who signs in with Google, Facebook, Apple or an emailed code and has no membership and no invite gets no account and goes straight into the main site’s sign-up. The “New here?” link on Sign in goes there too. A person you invited still goes on to Join, and members sign in as before. A passkey no account has shows a button to the main site. Off, they go to the Join page, as before. Starts off."
+    },
+    "finish_signup_first": {
+      "label": "Invited people finish the main site’s sign-up first",
+      "description": "Needs Onboarding on. On, a person you invited gets their account only once their sign-up on the main site is complete: name, role and place, a photo, and the Kindness Code. If something is missing they go there to finish, then come back and join. Whoever has done it all never repeats it, and their photo and answers fill their profile as they join. People you add yourself in Admin › Members do the same before their first sign-in. Members who have already signed in are not affected. Off, an invite is enough, as before. Starts off."
+    },
     "invite_only_join": {
       "label": "Invite-only joining",
       "description": "Needs Onboarding on. On, the website’s sign-up card is the only way in: you approve a request by pressing Invite in Admin › Members › Onboarding, and only a person with a live invite for their email can make an account on the Join page (email code, Google, Facebook or Apple). Anyone else is told to request an invite at theindiefilmcollective.org. Existing members sign in as before, and accounts you make in Admin are not affected. Each new request also puts a line in every Super Admin’s notifications. Off, Open join decides, as before. Starts off."

@@ -870,3 +870,26 @@ Not a module of its own: a camera provider, `cloudflare_realtime`, next to Cloud
 - **Load.** Measured in the test: a viewer's check reads about 18 rows and writes 1. A hundred viewers are about 12,000 requests, 216,000 rows read and 12,000 written an hour.
 - **Replays.** As with the other providers, the host's browser records and uploads to Cloudflare Stream. Without Stream's keys nothing is recorded and the page says so.
 - **Tests.** `cloudflare/data/test/live-realtime.test.mjs`, `src/core/live/liveStream.test.ts`, `src/features/live/realtimeStage.ui.test.tsx`, `e2e/live-realtime.spec.ts` (real WebRTC in the test browser, through a relay in the page).
+
+## Sign in sends non-members to the main site (`signin_to_front_site`)
+
+A feature of **Onboarding**, in the **Outreach** group (SIGNIN-003, owner Dec 25, 2026). It needs Onboarding on and starts **off**: in `MODULES_OFF_BY_DEFAULT` and the data service's `SEEDED_OFF`, catalog `defaultOn: false`, seeded off by migration `0083_signin_to_front_site.sql`.
+
+- **On, no membership and no live invite:** an emailed code, Google, Facebook (with or without its email step) or Apple makes no account and goes straight into the main site's sign-up (`/?signup=open#join`). Nothing to read or press on the way; Back returns to Sign in.
+- **On, a live invite:** on to Join, as before (see `finish_signup_first` below). The Kindness Code and the required profile steps still come first.
+- **The two times it only offers the main site and never leaves by itself:** a passkey no account has (only members ever make one, and it proves no address, so it is most likely a member with an old passkey), and someone who opened an invite in this browser and then signed in with another address.
+- **"New here?" on Sign in** leads to the main site instead of Join.
+- **Privacy:** the `front_site` reason is given only once the address is proven, so nobody can find out whether someone else was invited.
+- **Off, or before the migration runs:** everything answers exactly as before.
+- **Tests:** `cloudflare/data/test/signin-front-site.test.mjs`, `src/features/account/frontSiteStep.ui.test.tsx`.
+
+## Invited people finish the main site's sign-up first (`finish_signup_first`)
+
+A feature of **Onboarding**, in the **Outreach** group (SIGNIN-003, owner Dec 25, 2026). It needs Onboarding on and starts **off**, seeded by the same `0083_signin_to_front_site.sql`. It works on its own or together with `signin_to_front_site`.
+
+- **On, invited, something missing** (name, role and place, a photo, or the Kindness Code): no account yet. They go straight to the main site to finish (`/?signup=finish#join`), whichever way they sign in, or as soon as they open the invite link. Then they come back, sign in and join.
+- **On, invited, all done:** they join straight away. Their card is used as they join, invite link or not, so the photo, the line about them, pronouns, place and role fill their profile (photo, line and pronouns need `front_door_v2` on).
+- **Added in Admin, Members:** that makes the account directly, for someone who may never have seen the main site. The same check comes before their first sign-in and before the emailed link that signs them in; the link still works once they have finished. Staff are left alone.
+- **Where it looks:** the main site's database (`FRONT_DB`), live and by email, because the 10-minute copy takes each card only once. If it can't be read, nobody is stopped: the community's own steps still come first.
+- **Off, or before the migration runs:** an invite is enough, as before.
+- **Tests:** the same two files.

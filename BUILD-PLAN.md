@@ -207,3 +207,19 @@ Impact: StudioTopBar.tsx (one link per width) and navGroups.ts (near-me listed).
 - Kept: the 30 days between handle changes, the 90-day hold on old handles, reserved words, who may edit a project.
 - Acceptance: no About text is lost or left blank; members already here keep their dot; before the migration everything works as today.
 - Undo: switches off, or revert the commit; the columns can stay.
+## SIGNIN-003 (Dec 25, 2026): Sign in sends people who aren't members to the main site
+
+[2026-12-25T16:45:28+00:00 | Claude Code (cloud) | claude-code | model not recorded | SIGNIN-003 | Impact assessment] Owner, Dec 25: "I don't want them to create an account there. They still got to go through the onboarding process"; "if they try to sign in with like Google ... and they're not in the membership, they should get redirected to the front site where they start that process"; and people he invites "still need ... a version of that onboarding". Branch agent/claude-code/signin-003-front-site from main 8f2d7c2.
+
+- Impact: new switch signin_to_front_site (off; feature of onboarding, group outreach), seeded off by 0083_signin_to_front_site.sql. No table, permission or saved data changes. Site number 0083 (0091 is left for KC-004). Off: every answer is as before.
+- Security: the front_site reason is added only after the address is proven (code, Google, Facebook, Apple), so nobody can learn who was invited.
+- Acceptance: with it on, a member signs in as before; an invited person goes to Join, then the Kindness Code and required profile steps; anyone else gets no account and is taken to the main site.
+- Undo: turn the switch off, or revert the commit. The switch row can stay.
+
+[2026-12-25T19:05:21+00:00 | Claude Code (cloud) | claude-code | model not recorded | SIGNIN-003 | Impact assessment, second version] Owner, Dec 25: "Everyone else: no account. they should immediately start the onboarding workflow on the front site"; "People you invited: ... have them complete the onboarding workflow thats on the front site".
+
+- Impact: signin_to_front_site leaves at once. New switch finish_signup_first (off; feature of onboarding, group outreach), seeded off by the same 0083. No table changes. The main site opens its sign-up from the address; that part belongs to the member invite links task.
+- Security: a reason is still given only for a proven address, or to whoever holds the invite link. The main site's sign-up isn't signed in, so anyone who knows an address can save its card while it is new. So its answers are only used for someone who proved that address, only fill what the community has empty, can be seen and changed in the profile, and the community's own Kindness Code is still agreed to by the signed-in member.
+- If the main site's database can't be read, invited people are let through to the community's own Kindness Code and profile steps.
+- Acceptance: invited with parts missing: no account, finishes there, comes back, joins, nothing asked twice; all done: joins straight away; added in Admin and never signed in: the same before the first sign-in; members: no change.
+- Undo: turn either switch off, or revert the commits.

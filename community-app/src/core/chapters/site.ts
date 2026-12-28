@@ -52,6 +52,20 @@ export const chapterSiteUrl = (slug: string) => `https://${slug}.${BASE_DOMAIN}`
  */
 export const onboardingUrl = (slug?: string | null) => `${FRONT_SITE_URL}/${slug ? `?chapter=${encodeURIComponent(slug)}` : ''}#join`;
 
+/** What the public site opens by itself: its sign-up from the first step, or the same for someone invited to finish it. */
+export type FrontSiteSignup = 'open' | 'finish';
+/** The public site with its sign-up already open. #join is where the same address lands before the site can open it. */
+export const signupUrl = (what: FrontSiteSignup, slug?: string | null) =>
+  `${FRONT_SITE_URL}/?${slug ? `chapter=${encodeURIComponent(slug)}&` : ''}signup=${what}#join`;
+
+/**
+ * Leaves for the public site's sign-up (switches signin_to_front_site and finish_signup_first). It replaces this page in the
+ * browser's history, so Back returns to Sign in instead of sending the person off again.
+ */
+export function leaveForFrontSite(what: FrontSiteSignup) {
+  window.location.replace(signupUrl(what, currentChapterSlug()));
+}
+
 /**
  * Where a chapter's card goes: its own address once the community runs on the domain, and the ?site= preview where
  * there are no chapter subdomains yet (staging on pages.dev, a laptop, the preview).

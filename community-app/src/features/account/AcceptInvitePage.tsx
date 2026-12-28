@@ -7,8 +7,9 @@ import { passwordProblems } from '@/core/auth/account';
 import { Button, ButtonLink, ErrorList, Notice, Skeleton } from '@/design-system';
 import { Trans, useT } from '@/core/i18n';
 import { AuthLayout, PasswordField } from './AuthParts';
+import { goToFrontSite, LeavingForFrontSite } from './FrontSiteStep';
 
-type Stage = 'opening' | 'choose-password' | 'done' | 'failed' | 'demo';
+type Stage = 'opening' | 'choose-password' | 'done' | 'failed' | 'demo' | 'leaving';
 
 /** Where an emailed member invite lands: sign the new member in, then have them choose a password. */
 export function AcceptInvitePage() {
@@ -26,11 +27,13 @@ export function AcceptInvitePage() {
     acceptMemberInvite(code).then((r) => {
       if (r.ok) { void queryClient.invalidateQueries(); setStage('choose-password'); return; }
       if (r.errors[0] === acceptInviteDemo()) { setStage('demo'); return; }
+      if (r.frontSite && goToFrontSite(r.frontSite)) return setStage('leaving');
       setErrors(r.errors);
       setStage('failed');
     });
   }, [code, queryClient]);
 
+  if (stage === 'leaving') return <LeavingForFrontSite />;
   return (
     <AuthLayout eyebrow={t('AcceptInvitePage.eyebrow')} title={t('AcceptInvitePage.title')}>
       {stage === 'opening' && <Skeleton className="h-24" />}

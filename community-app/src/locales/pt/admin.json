@@ -951,6 +951,14 @@
       "label": "Acompanhamento de e-mails (cartões de inscrição)",
       "description": "Precisa do Onboarding ligado. Ligado, cada cartão de pedido em Admin › Membros › Onboarding mostra uma fila de pequenos envelopes, um para cada e-mail da série de inscrição (0 a 7, depois A, B e C), colorido conforme o que aconteceu: enviado, entregue, aberto, clicado ou devolvido. Clique ou toque em um envelope para ver quando foi enviado, entregue e aberto, e quais links foram clicados. A Brevo informa isso ao serviço de dados por um webhook; o token secreto vai no cabeçalho Authorization, nunca no endereço. Os membros não veem nada. O Apple Mail pode contar aberturas automaticamente, então os cliques são o sinal confiável. Desligado, a fila fica oculta e o webhook responde 404. Começa desligado."
     },
+    "signin_to_front_site": {
+      "label": "Entrar leva quem não é membro ao site principal",
+      "description": "Precisa do Onboarding ligado. Ligado, quem entra com Google, Facebook, Apple ou um código por e-mail e não tem associação nem convite não ganha uma conta e vai direto para o cadastro do site principal. O link “É novo por aqui?” também leva até lá. Uma pessoa que você convidou continua para a adesão, e os membros entram como antes. Uma passkey sem conta mostra um botão para o site principal. Desligado, vão para a página de adesão, como antes. Começa desligado."
+    },
+    "finish_signup_first": {
+      "label": "Pessoas convidadas terminam primeiro o cadastro do site principal",
+      "description": "Precisa do Onboarding ligado. Ligado, uma pessoa que você convidou só ganha a conta quando o cadastro dela no site principal está completo: nome, função e lugar, uma foto e o Código de Gentileza. Se faltar algo, ela vai até lá terminar e depois volta para entrar. Quem já fez tudo não repete, e a foto e as respostas preenchem o perfil ao entrar. Pessoas que você adiciona em Admin › Membros fazem o mesmo antes do primeiro acesso. Membros que já entraram não são afetados. Desligado, o convite basta, como antes. Começa desligado."
+    },
     "invite_only_join": {
       "label": "Entrada só com convite",
       "description": "Precisa do Onboarding ligado. Ligado, o cartão de inscrição do site é a única entrada: você aprova um pedido tocando em Convidar em Admin › Membros › Onboarding, e só uma pessoa com um convite válido para o seu e-mail pode criar uma conta na página Entrar (código por e-mail, Google, Facebook ou Apple). Os demais são orientados a pedir um convite em theindiefilmcollective.org. Os membros atuais entram como antes, e as contas que você cria no Admin não são afetadas. Cada novo pedido também aparece nas notificações de cada Super Admin. Desligado, Entrada aberta decide, como antes. Começa desligado."
