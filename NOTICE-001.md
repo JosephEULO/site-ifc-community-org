@@ -33,7 +33,10 @@ Architecture impact: one new switch, one new Worker module, one new cron job on 
 
 - Worker tests, run against a stand-in for D1 (node:sqlite): 17 of 18 in member-notice-emails.test.mjs pass. The other needs the real Durable Object runtime, which the stand-in lacks.
 - Neighbouring Worker tests on the same stand-in (senders, members, founder-feedback, member-erase, pre-migration-switches, module-catalog, people, chat, content, admin): the same passes and failures as main. The failures are the stand-in's limits, on both.
-- Not run here: Miniflare, vitest, types, build, browser. GitHub's checks are recorded in the pull request.
+- Not run here: Miniflare, vitest, types, build, browser. GitHub's full run does those.
+- GitHub full run 52340256770 on 5ea845ac. First attempt: 2,882 app tests passed and 1 failed (legal.ui.test.tsx, Join and the Terms box; the intermittent failure in ERR-STACK002-16), so the later steps did not run. Second attempt: types, all 2,883 app tests, the build and the Worker bundle passed; Worker tests 1,320 passed and 1 failed.
+- That failure was right: email-signature-area.test.mjs lists every member email so each is checked for the shared signature area, and member_notices was missing from it. Added, both looks and all languages, with its unsubscribe link. All of that file passes.
+- The commit with this entry gets its own full run; its result is in the pull request's checks.
 - es, fr and pt words: not yet read by a native speaker.
 
 ## HANDOFF supplement
