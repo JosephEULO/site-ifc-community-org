@@ -140,9 +140,11 @@ test('before the migration (no switch rows, no columns) sign-up, settings and ha
   const admin = await join('Jo Kerr');
   await w.db.prepare("update profiles set platform_role = 'super_admin' where id = ?1").bind(admin.id).run();
   for (const id of ['quiet_online_dot', 'chat_icon_setting', 'handle_choice']) {
-    const r = await w.call(`/admin/modules/${id}`, { method: 'POST', token: admin.token, body: { on: true } });
-    assert.equal(r.status, 400, id);
-    assert.match(r.body.errors[0], /needs its database update first/);
+    for (const on of [false, true]) {
+      const r = await w.call(`/admin/modules/${id}`, { method: 'POST', token: admin.token, body: { on } });
+      assert.equal(r.status, 400, id);
+      assert.match(r.body.errors[0], /needs its database update first/);
+    }
   }
   const { readFileSync } = await import('node:fs');
   const { root } = await import('./helpers.mjs');
