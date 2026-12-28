@@ -8,7 +8,7 @@ import type { Viewer } from '../types';
 import { getRole } from '../taxonomy';
 import { englishCountryName, isCountryCode } from '../location/countries';
 import { SOCIAL_PLATFORMS, SOCIAL_URL_MAX, WHY_JOINING, WHY_OTHER_MAX, type SocialPlatform, type BulkInviteResult, type CardEditResult, type EmailBatchStep, type EmailPreview, type InvitePreview, type OnboardingSignup, type SentCopyView, type SeriesEmailEvents, type SignupCardEdit } from './types';
-import { builtInWording, wordingFields, editableEmail, fillWording, validateWording, type Wording, type WordingVersion, type WordingView } from './wording';
+import { builtInWording, drawLinks, wordingFields, editableEmail, fillWording, validateWording, type Wording, type WordingVersion, type WordingView } from './wording';
 
 const ago = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
 const AGREED = '2026-12-18T15:04:05.000Z';
@@ -286,11 +286,11 @@ export async function onboardingEmailPreview(viewer: Viewer, id: string, email: 
   const b = w.blocks;
   const html = `<!doctype html><html lang="en"><body style="margin:0;padding:24px;background:#0b0b0d;color:#f2f1ee;font-family:Helvetica,Arial,sans-serif">
 <div style="max-width:600px;margin:0 auto"><h1 style="font-family:Georgia,serif">${heading}</h1>
-<p>${lines(b.greeting ?? '')}</p><p>${lines(b.body ?? '')}</p><p><a href="#" aria-disabled="true" data-preview-inert="true" style="display:inline-block;background:#fcc01a;color:#0b0b0d;padding:12px 20px;text-decoration:none">${esc(b.button ?? '')}</a></p>
+<p>${lines(b.greeting ?? '')}</p><p>${drawLinks(lines(b.body ?? ''), (words) => `<a href="#" aria-disabled="true" data-preview-inert="true" style="color:#fcc01a">${words}</a>`)}</p><p><a href="#" aria-disabled="true" data-preview-inert="true" style="display:inline-block;background:#fcc01a;color:#0b0b0d;padding:12px 20px;text-decoration:none">${esc(b.button ?? '')}</a></p>
 <p style="font-size:12px;color:#8a8a8f">${lines(b.small ?? '')}</p>
 <p style="font-size:12px;color:#8a8a8f">Indie Film Collective<br>Incorporated nonprofit · Federal 501(c)(3) recognition pending</p>
 <p style="font-size:12px"><a href="#" aria-disabled="true" data-preview-inert="true" style="color:#fcc01a">Unsubscribe</a></p></div></body></html>`;
-  return { subject: w.subject, html, text: `${b.greeting}\n\n${b.body}\n\nJoin here: [link turned off in the preview]\n\n${b.small}`,
+  return { subject: w.subject, html, text: `${b.greeting}\n\n${drawLinks(b.body ?? '')}\n\nJoin here: [link turned off in the preview]\n\n${b.small}`,
     wording: { id: chosen?.id ?? null, version: chosen?.version ?? 0 } };
 }
 

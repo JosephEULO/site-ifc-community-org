@@ -6,7 +6,7 @@ import { test, before, after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { startWorker } from './helpers.mjs';
 import { sha256Hex } from '../src/actor.js';
-import { validateWording, fillWording, liveWording, BUILT_IN, WORDING_FIELDS } from '../src/modules/emailWording.js';
+import { validateWording, fillWording, liveWording, missingLinks, wordingLinks, BUILT_IN, WORDING_FIELDS, KINDNESS_CODE_URL } from '../src/modules/emailWording.js';
 import { renderInviteEmail } from '../src/modules/senders.js';
 
 const SITE = 'https://ifc-staging.pages.dev';
@@ -272,4 +272,83 @@ test('before migration 0073: the routes say not ready (409), and sends keep the 
     assert.equal((await pre.call('/admin/onboarding/email/wording', { method: 'POST', token, body: words() })).status, 409);
     assert.equal(await liveWording({ DB: pre.db }, '1'), null);
   } finally { await pre.mf.dispose(); }
+});
+
+// INVITE-010 (owner, Dec 26, 2026): the WhatsApp group and the Kindness Code as links in the invitation's words.
+const WA = 'https://example.test/wa?mode=1';
+const LINKED = 'Say hello in our {{whatsapp_link}}.\n\nRead our {{ kindness_code_link }}.\n\n1. Open it. The {{whatsapp_link}} is just for you.';
+
+test('link placeholders: only in the body; drawn as links in both layouts and the plain text, never in the hidden preview line', () => {
+  assert.deepEqual(validateWording('1', B.subject, { ...B.blocks, body: LINKED }), []);
+  for (const k of ['heading', 'greeting', 'button', 'small']) {
+    assert.ok(validateWording('1', B.subject, { ...B.blocks, [k]: B.blocks[k] + ' {{whatsapp_link}}' }).some((p) => p.field === k && p.code === 'unknown_placeholder'), k);
+  }
+  const wording = { id: 'v', subject: B.subject, blocks: { ...B.blocks, body: LINKED } };
+  const links = wordingLinks({ INVITE_WHATSAPP_URL: WA });
+  for (const v2 of [true, false]) {
+    const e = renderInviteEmail('Nia', 'https://x.test/join', { v2, siteUrl: SITE, wording, links });
+    assert.equal(e.html.split(`href="${WA}"`).length - 1, 2, `v2 ${v2}`);
+    assert.ok(e.html.includes(`<a href="${KINDNESS_CODE_URL}"`) && e.html.includes('>Kindness Code</a>'));
+    assert.ok(e.text.includes(`Say hello in our WhatsApp group (${WA}).`) && e.text.includes(`Read our Kindness Code (${KINDNESS_CODE_URL}).`));
+    assert.doesNotMatch(e.html + e.text, /\{\{\s*\w+\s*\}\}/);
+  }
+  const hidden = /<div style="display:none[^>]*>([^<]*)<\/div>/.exec(renderInviteEmail('Nia', 'https://x.test/join', { v2: true, siteUrl: SITE, wording, links }).html)[1];
+  assert.match(hidden, /^Say hello in our WhatsApp group\./);
+});
+
+test('a placeholder split over lines is refused, and a name typed as a placeholder never becomes a link', () => {
+  for (const body of ['Our {{\nwhatsapp_link\n}}.', 'Our {{whatsapp_link\n}}.']) {
+    assert.ok(validateWording('1', B.subject, { ...B.blocks, body }).some((p) => p.field === 'body' && p.code === 'unknown_placeholder'), JSON.stringify(body));
+  }
+  const links = wordingLinks({ INVITE_WHATSAPP_URL: WA });
+  for (const wording of [null, { id: 'v', subject: 'Welcome {{first_name}}', blocks: B.blocks }]) for (const v2 of [true, false]) {
+    const e = renderInviteEmail('{{whatsapp_link}}', 'https://x.test/join', { v2, siteUrl: SITE, wording, links });
+    assert.ok(!(e.html + e.text).includes(WA) && !/[{}]{2}\s*whatsapp/.test(e.subject + e.html + e.text), `v2 ${v2}`);
+  }
+});
+
+test('the WhatsApp address: this email\'s own setting first, https only, and never written in the code', async () => {
+  assert.equal(wordingLinks({ INVITE_WHATSAPP_URL: WA, WHATSAPP_FOUNDING_URL: 'https://example.test/other' }).whatsapp_link, WA);
+  assert.equal(wordingLinks({ WHATSAPP_FOUNDING_URL: WA }).whatsapp_link, WA);
+  for (const bad of [undefined, '', 'javascript:alert(1)', 'http://example.test/wa']) assert.equal(wordingLinks({ INVITE_WHATSAPP_URL: bad }).whatsapp_link, '');
+  assert.deepEqual(missingLinks({ blocks: { body: LINKED } }, wordingLinks({})), ['whatsapp_link']);
+  assert.deepEqual(missingLinks({ blocks: { body: 'Read our {{kindness_code_link}}.' } }, wordingLinks({})), []);
+  const { readFileSync } = await import('node:fs');
+  for (const f of ['emailWording.js', 'senders.js']) assert.doesNotMatch(readFileSync(new URL(`../src/modules/${f}`, import.meta.url), 'utf8'), /chat\.whatsapp\.com\/[A-Za-z0-9]/);
+});
+
+test('WhatsApp not set: words that use it can be saved but not approved, and nothing is sent with them; set: they go out, and the preview\'s links go nowhere', async () => {
+  const id = await card({ first: 'Nia' });
+  const saved = await post(admin, '/admin/onboarding/email/wording', words({ blocks: { body: LINKED } }));
+  assert.equal(saved.status, 200, JSON.stringify(saved.body));
+  const no = await post(admin, '/admin/onboarding/email/wording/approve', { email: '1', versionId: saved.body.version.id });
+  assert.deepEqual([no.status, no.body.code], [409, 'link_not_set']);
+  // Approved while it was set, then the setting went away: a send and a batch (its dry run too) refuse, and claim nobody.
+  await w.db.prepare("update email_wording_versions set status = 'approved', approved_at = ?1").bind(new Date().toISOString()).run();
+  const batch = { batchId: crypto.randomUUID(), email: '1', signupIds: [id], includeSent: true };
+  for (const [path, body] of [['send', { signupId: id, email: '1' }], ['batch', { ...batch, dryRun: true }], ['batch', batch]]) {
+    const r = await post(admin, `/admin/onboarding/email/${path}`, body);
+    assert.deepEqual([r.status, r.body.code], [409, 'link_not_set'], path);
+  }
+  assert.equal(brevoCalls().length, 0);
+  assert.equal((await w.db.prepare('select count(*) as n from email_send_batch_items where batch_id = ?1').bind(batch.batchId).first()).n, 0);
+  assert.equal((await w.db.prepare('select send_claimed_at from onboarding_signups where id = ?1').bind(id).first()).send_claimed_at, null);
+
+  const set = await startWorker({ bindings: { ...KEYS, INVITE_WHATSAPP_URL: WA }, outbound });
+  const old = w;
+  try {
+    w = set;
+    const boss = await person({ name: 'Sam Admin', role: 'super_admin' });
+    for (const m of ['onboarding', 'admin_card_v2', 'email_send_controls', 'email_template_v2']) await setModule(m, true);
+    const nia = await card({ first: 'Nia' });
+    const v = await post(boss, '/admin/onboarding/email/wording', words({ blocks: { body: LINKED } }));
+    assert.equal((await post(boss, '/admin/onboarding/email/wording/approve', { email: '1', versionId: v.body.version.id })).status, 200);
+    const p = await w.call(`/admin/onboarding/email/preview?signupId=${nia}&email=1`, { token: boss.token });
+    assert.ok(!(p.body.html + p.body.text).includes(WA) && p.body.html.includes('>WhatsApp group</a>'));
+    assert.ok(p.body.text.includes('WhatsApp group ([link turned off in the preview]).'));
+    assert.equal((await post(boss, '/admin/onboarding/email/send', { signupId: nia, email: '1' })).status, 200);
+    const sent = brevoCalls().at(-1).body;
+    assert.ok(sent.htmlContent.includes(`href="${WA}"`) && sent.htmlContent.includes(`href="${KINDNESS_CODE_URL}"`));
+    assert.match(sent.htmlContent, /\/join\?invite=[0-9a-f]{64}/);
+  } finally { w = old; await set.mf.dispose(); }
 });
