@@ -48,7 +48,7 @@ const settle = (page) => page.waitForTimeout(320);
 /** Everything a person would see now: what crosses the edge, what lies on the fold, what is too small to touch. */
 const look = (page, seam, bend = null) => page.evaluate(([fold, bend]) => {
   const root = bend ? document.querySelector('[data-testid=window]') : document.body, frame = bend ? root.getBoundingClientRect() : { left: 0, top: 0, right: innerWidth, bottom: innerHeight };
-  const L = frame.left, W = frame.right, H = frame.bottom, out = { side: document.documentElement.scrollWidth > W, past: [], onFold: [], small: [] };
+  const L = frame.left, W = frame.right, H = frame.bottom, out = { side: document.documentElement.scrollWidth > W, past: [], onFold: [], small: [], split: [] };
   const words = (e) => (e.getAttribute('aria-label') || e.textContent || '').slice(0, 40);
   /** What is left of it after every scrolling or clipping box around it. */
   const seen = (e, r) => { let { left, top, right, bottom } = r; for (let p = e.parentElement; p; p = p.parentElement) if (getComputedStyle(p).overflow !== 'visible') { const b = p.getBoundingClientRect(); left = Math.max(left, b.left); top = Math.max(top, b.top); right = Math.min(right, b.right); bottom = Math.min(bottom, b.bottom); } return { left, top, right, bottom }; };
@@ -71,6 +71,7 @@ const look = (page, seam, bend = null) => page.evaluate(([fold, bend]) => {
   for (let n = walk.nextNode(); n; n = walk.nextNode()) {
     if (!n.data.trim()) continue;
     const range = document.createRange(); range.selectNodeContents(n);
+    if (n.parentElement.checkVisibility()) for (const m of n.data.matchAll(/\p{L}{4,}/gu)) { const word = document.createRange(); word.setStart(n, m.index); word.setEnd(n, m.index + m[0].length); if (new Set([...word.getClientRects()].map((r) => Math.round(r.top))).size > 1) out.split.push(m[0]); }
     for (const r of range.getClientRects()) {
       if (!showing(n.parentElement, r)) continue;
       if (getComputedStyle(n.parentElement).textOverflow !== 'ellipsis' && (r.right > W + 1 || r.left < L - 1)) out.past.push(n.data.slice(0, 40));
@@ -88,7 +89,7 @@ async function checkSize(size) {
     await settle(page);
     const seam = size.layout === 'two-pane' && size.width < 1100 ? size.width / 2 : 0;
     const l = await look(page, seam); const at = `${size.name} ${size.width}x${size.height}, ${where}`;
-    say(!l.side, `${at}: scrolls sideways`); say(!l.past.length, `${at}: past the edge: ${l.past.slice(0, 3).join(' | ')}`);
+    say(!l.side, `${at}: scrolls sideways`); say(!l.split.length, `${at}: a word broken in two: ${l.split.slice(0, 3).join(' | ')}`); say(!l.past.length, `${at}: past the edge: ${l.past.slice(0, 3).join(' | ')}`);
     say(!l.onFold.length, `${at}: on the fold: ${l.onFold.slice(0, 3).join(' | ')}`); say(!l.small.length, `${at}: too small to touch: ${l.small.slice(0, 3).join(' | ')}`);
     if (shots) await page.screenshot({ path: join(shots, `${size.name.replace(/ /g, '-')}--${where.replace(/ /g, '-')}.png`) });
   };
@@ -185,7 +186,7 @@ async function halfFolded(size) {
   const app = page.getByTestId('window');
   const check = async (where) => {
     await settle(page);
-    const l = await look(page, 0, size.bend), at = `${size.name}, ${where}`;
+    const l = await look(page, 0, size.bend), at = `${size.name}, ${where}`; say(!l.split.length, `${at}: a word broken in two: ${l.split.slice(0, 3).join(' | ')}`);
     say(!l.past.length, `${at}: past the edge: ${l.past.slice(0, 3).join(' | ')}`); say(!l.onFold.length, `${at}: on the bend: ${l.onFold.slice(0, 3).join(' | ')}`); say(!l.small.length, `${at}: too small to touch: ${l.small.slice(0, 3).join(' | ')}`);
     if (shots) await app.screenshot({ path: join(shots, `half-${size.name.replace(/ /g, '-')}--${where.replace(/ /g, '-')}.png`) });
   };

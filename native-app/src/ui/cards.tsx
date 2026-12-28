@@ -36,7 +36,7 @@ export function JoinButton({ room, onPhoto = false }: { room: Room; onPhoto?: bo
 }
 
 /** A Room is its banner. The name and the join button share one line at the bottom. */
-export function RoomCard({ room, marked = false }: { room: Room; marked?: boolean }) {
+export function RoomCard({ room, width, marked = false }: { room: Room; /** Of the card: a narrow one gets a smaller name, so a long word isn't cut in two beside the button. */ width: number; marked?: boolean }) {
   const p = usePane(); const { c } = useTheme(); const { largeText } = useAppWindow();
   return (
     <View style={{ borderRadius: 10, overflow: 'hidden', backgroundColor: c.surface2, minHeight: 124, borderWidth: 2, borderColor: marked ? c.gold : 'transparent' }}>
@@ -45,7 +45,7 @@ export function RoomCard({ room, marked = false }: { room: Room; marked?: boolea
       <Pressable role="button" aria-label={`Open ${room.name}`} onPress={() => p.open({ kind: 'room', id: room.id })} style={StyleSheet.absoluteFill} />
       <View pointerEvents="box-none" style={{ flex: 1, flexDirection: largeText ? 'column' : 'row', justifyContent: 'flex-end', alignItems: largeText ? 'flex-start' : 'flex-end', gap: largeText ? 0 : 10, padding: 12, paddingBottom: 6 }}>
         <View pointerEvents="none" style={{ flex: largeText ? undefined : 1, minWidth: 0, paddingBottom: largeText ? 2 : 8 }}>
-          <Title size={25} color={ON_PHOTO.text}>{room.name}</Title>
+          <Title size={width < 330 && !largeText ? 21 : 25} color={ON_PHOTO.text}>{room.name}</Title>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
             {room.hasNew ? <View style={{ width: 8, height: 8, borderRadius: 2, backgroundColor: ON_PHOTO.gold }} /> : null}
             <Text look="small" color={ON_PHOTO.muted} numberOfLines={1}>{plural(room.memberCount, 'member')}{room.hasNew ? ' · new posts' : ''}</Text>
