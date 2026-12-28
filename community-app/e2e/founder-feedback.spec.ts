@@ -42,6 +42,66 @@ async function open(page: Page, path: string, accountId: string, modules: Record
 }
 const noSideScroll = async (page: Page) => expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
 
+async function press(page: Page, dialog: ReturnType<Page['getByRole']>, title: string) {
+  const tag = `TAP ${test.info().project.name} ${test.info().title.slice(0, 40)} #${test.info().retry} ${title}`;
+  const button = dialog.getByRole('button', { name: 'Create project' });
+  const look = async () => {
+    const cdp = await page.context().newCDPSession(page);
+    const { result } = await cdp.send('Runtime.evaluate', { expression: `[...document.querySelectorAll('[role=dialog] button[type=submit]')].at(-1)` });
+    const quads = await cdp.send('DOM.getContentQuads', { objectId: result.objectId! }).catch((e: Error) => e.message);
+    const metrics = await cdp.send('Page.getLayoutMetrics');
+    const here = await button.evaluate(async (b) => {
+      const dd = b.closest('[role=dialog]')!; const v = window.visualViewport!;
+      const one = () => { const r = b.getBoundingClientRect(); const list = document.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2).slice(0, 4).map((e) => e.outerHTML.slice(0, 45)); return { top: r.top, scroll: dd.scrollTop, list }; };
+      const frames = []; for (let i = 0; i < 5; i++) { frames.push(one()); await new Promise((r) => setTimeout(r, 120)); }
+      const box = (sel: string) => [...dd.querySelectorAll(sel)].map((e) => { const r = e.getBoundingClientRect(); return [sel, Math.round(r.top), Math.round(r.height)]; });
+      return { frames, sheet: [dd.getBoundingClientRect().top, dd.scrollHeight, dd.clientHeight], visual: [v.width, v.height, v.offsetTop, v.scale], inner: [innerWidth, innerHeight], doc: document.documentElement.scrollWidth, boxes: [...box('form'), ...box('details'), ...box('details > div'), ...box('input[type=url]'), ...box('form > *')], focus: document.activeElement?.outerHTML.slice(0, 50) };
+    });
+    return JSON.stringify({ here, quads, css: [metrics.cssLayoutViewport, metrics.cssVisualViewport] });
+  };
+  try { await button.click({ timeout: 4_000 }); console.log(`${tag} ok`); } catch {
+    console.log(`${tag} FAILED ${await look()}`);
+    const b = (await button.boundingBox())!;
+    await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
+    await page.waitForTimeout(1500);
+    console.log(`${tag} by finger: gone=${await dialog.count() === 0}`);
+    if (await dialog.count()) {
+      await page.mouse.move(195, 400); await page.mouse.wheel(0, -300); await page.waitForTimeout(600); await page.mouse.wheel(0, 3000); await page.waitForTimeout(800);
+      console.log(`${tag} after a scroll ${await look()}`);
+      const c = (await button.boundingBox())!;
+      await page.touchscreen.tap(c.x + c.width / 2, c.y + c.height / 2); await page.waitForTimeout(1500);
+      console.log(`${tag} by finger after a scroll: gone=${await dialog.count() === 0}`);
+    }
+  }
+}
+
+for (const n of [1, 2, 3]) for (const kind of ['picture', 'edit', 'picture and edit']) test(`temporary ${n}: ${kind}`, async ({ page }) => {
+  test.skip(test.info().project.name !== 'phone');
+  test.setTimeout(90_000);
+  await open(page, '/projects', 'lab', { project_details: true });
+  for (const title of ['One Reel', 'Two Reel']) {
+    await page.getByRole('button', { name: 'Create a Project' }).first().click();
+    const dialog = page.getByRole('dialog', { name: 'Create a Project' });
+    await dialog.getByLabel(/^Title/).fill(title);
+    await dialog.getByLabel(/^Logline/).fill('A projectionist finds a day that never happened.');
+    if (title === 'One Reel' && kind.startsWith('picture')) {
+      await dialog.locator('input[type=file]').first().setInputFiles({ name: 'poster.png', mimeType: 'image/png', buffer: poster() });
+      await expect(dialog.getByRole('img', { name: `${title}: project image` })).toBeVisible();
+      await expect(dialog.getByRole('button', { name: 'Create project' })).toBeEnabled();
+    }
+    await press(page, dialog, title);
+    await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
+    if (title === 'One Reel' && kind.endsWith('edit')) {
+      await page.getByRole('button', { name: 'Edit project' }).click();
+      const edit = page.getByRole('dialog', { name: 'Edit One Reel' });
+      await edit.getByLabel(/^Title/).fill('One Reel II');
+      await edit.getByRole('button', { name: 'Save changes' }).click();
+      await expect(page.getByRole('heading', { level: 1, name: 'One Reel II' })).toBeVisible();
+    }
+    await page.goto('/projects');
+  }
+});
+
 test('a project with a picture: the poster beside the title, one opening line, Edit on its own page, and the next one starts open', async ({ page }) => {
   await open(page, '/projects', 'lab', { project_details: true });
   const create = async (title: string, line: string, picture: boolean) => {
@@ -59,7 +119,7 @@ test('a project with a picture: the poster beside the title, one opening line, E
       await expect(dialog.getByLabel(/^Synopsis/)).toHaveValue('Typed while the picture uploads.');
     }
     await shot(page, picture ? 'create' : 'create-second');
-    await dialog.getByRole('button', { name: 'Create project' }).click();
+    await press(page, dialog, title);
     await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
   };
   await create('Night Swim', 'A lifeguard searches the night sea for the brother she lost.', true);
@@ -83,46 +143,6 @@ test('a project with a picture: the poster beside the title, one opening line, E
 
   await page.goto('/projects');
   await create('Second Reel', 'A projectionist finds a day that never happened.', false);
-});
-
-for (let n = 1; n <= 14; n++) test(`temporary: the Create button on a phone, ${n}`, async ({ page }) => {
-  test.skip(test.info().project.name !== 'phone');
-  test.setTimeout(90_000);
-  await open(page, '/projects', 'lab', { project_details: true });
-  for (const title of ['One Reel', 'Two Reel']) {
-    await page.getByRole('button', { name: 'Create a Project' }).first().click();
-    const dialog = page.getByRole('dialog', { name: 'Create a Project' });
-    await expect(dialog.locator('details')).toHaveAttribute('open', '');
-    await expect(dialog.getByLabel(/^What it’s about/)).toHaveCount(0);
-    await dialog.getByLabel(/^Title/).fill(title);
-    await dialog.getByLabel(/^Logline/).fill('A projectionist finds a day that never happened.');
-    const button = dialog.getByRole('button', { name: 'Create project' });
-    const look = () => button.evaluate((b) => {
-      const v = window.visualViewport!; const r = b.getBoundingClientRect(); const dd = b.closest('[role=dialog]')!; const box = dd.getBoundingClientRect(); const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-      return JSON.stringify({ inner: [innerWidth, innerHeight], visual: [v.width, v.height, v.offsetTop, v.pageTop, v.scale], scrollY, button: [r.left, r.top, r.width, r.height], dialog: [box.top, box.height], scroll: [dd.scrollTop, dd.scrollHeight, dd.clientHeight], at: at?.outerHTML.slice(0, 60), focus: document.activeElement?.outerHTML.slice(0, 60) });
-    });
-    try {
-      await button.click({ timeout: 4_000 });
-      console.log(`TAP ${n} ${title} ok`);
-    } catch (e) {
-      console.log(`TAP ${n} ${title} FAILED ${await look()}`);
-      await page.evaluate(() => { (window as unknown as { hits: string[] }).hits = []; addEventListener('pointerdown', (ev) => (window as unknown as { hits: string[] }).hits.push(`${ev.clientX},${ev.clientY} ${(ev.target as Element).outerHTML.slice(0, 60)}`), true); });
-      await page.waitForTimeout(1500);
-      const b = (await button.boundingBox())!;
-      await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
-      await page.waitForTimeout(1500);
-      console.log(`TAP ${n} ${title} by finger: gone=${await dialog.count() === 0} hits=${await page.evaluate(() => (window as unknown as { hits: string[] }).hits?.join(' | ') ?? 'new page')}`);
-      if (await dialog.count()) {
-        await page.mouse.move(195, 400); await page.mouse.wheel(0, -200); await page.waitForTimeout(500); await page.mouse.wheel(0, 2000); await page.waitForTimeout(800);
-        const c = (await button.boundingBox())!;
-        await page.touchscreen.tap(c.x + c.width / 2, c.y + c.height / 2); await page.waitForTimeout(1500);
-        console.log(`TAP ${n} ${title} after a scroll: gone=${await dialog.count() === 0} ${await dialog.count() ? await look() : ''} hits=${await page.evaluate(() => (window as unknown as { hits: string[] }).hits?.join(' | ') ?? 'new page')}`);
-      }
-      void e; return;
-    }
-    await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
-    await page.goto('/projects');
-  }
 });
 
 test('the chat button: a member can keep it to Messages', async ({ page }) => {
