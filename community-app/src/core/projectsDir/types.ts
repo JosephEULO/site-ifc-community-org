@@ -69,6 +69,9 @@ export const PROJECT_DETAIL_LIMITS = {
   imageTypes: ['image/png', 'image/jpeg', 'image/webp'], maxImageBytes: 5 * 1024 * 1024, maxPdfBytes: 10 * 1024 * 1024,
 } as const;
 
+/** The shortest logline: it is saved as the project's summary too, which needs 10 characters. */
+export const LOGLINE_MIN = 10;
+
 export const emptyProjectDetails = (): ProjectDetails => ({
   image: null, banner: null, videoUrl: '', logline: '', synopsis: '', shootMonth: '', timeline: '', payType: '', budgetRange: '',
   lookbook: null, productionCompany: '', websiteUrl: '', festivals: [],

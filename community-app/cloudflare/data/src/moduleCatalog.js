@@ -777,6 +777,18 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": null
     },
     {
+      "id": "handle_choice",
+      "label": "Choose a handle at sign-up",
+      "description": "New members see the handle made from their name while they set up their profile, and can choose another one there. Choosing one counts as their handle change, so the 30 days start. Every member also gets one early change inside the 30 days, once, to fix a handle that isn’t right. After that, once every 30 days, as before. Old profile links keep working for 90 days. Starts off.",
+      "group": "you",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-HANDLE-CHOICE",
+      "parent": "core_profiles",
+      "gate": null
+    },
+    {
       "id": "bug_report_v2",
       "label": "Report a Bug: categories and attachments",
       "description": "The Report a Bug form asks what kind of problem it is (Something’s broken, Looks wrong, Too slow, Can’t sign in / account, Messages & notifications, Other) and how much it gets in the way (Minor, Annoying, Blocks me), and takes up to five screenshots and files (images, PDFs, text and log files, short video clips; 10 MB each), kept private to the reporter and the team. The team triages each report on the Feedback page: Confirmed, Duplicate (linked to the original), Not a bug or Spam, each in the Audit log. When a report is marked Fixed, its reporter gets a notification. Needs Report a Bug on. Off: the simpler form, as before. Starts off.",
@@ -1173,6 +1185,18 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": "members"
     },
     {
+      "id": "quiet_online_dot",
+      "label": "Online dot off for new members",
+      "description": "New members start with “Show when I’m online” off, so nobody sees a green dot on their photo until they turn it on in Settings. Members who are already here keep what they have now. Starts off.",
+      "group": "people",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-QUIET-ONLINE-DOT",
+      "parent": "core_profiles",
+      "gate": null
+    },
+    {
       "id": "member_card_links",
       "label": "Role and city links on member cards",
       "description": "On the Members page and member cards in search, a member’s primary role and their city become links: the role shows everyone with that role, the city everyone from there. A short title like DoP still links to the full role. Off: plain text. Starts off.",
@@ -1385,6 +1409,18 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "feature",
       "code": "F-MESSENGER-CALL-PUSH",
+      "parent": "messages",
+      "gate": "messages"
+    },
+    {
+      "id": "chat_icon_setting",
+      "label": "Chat button setting",
+      "description": "A setting for members: show the round chat button only in Messages instead of on every page. It starts as it is now, on every page, and each member decides. A chat window that is already open stays until it’s closed. Needs Messages. Starts off.",
+      "group": "everyday",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-CHAT-ICON-SETTING",
       "parent": "messages",
       "gate": "messages"
     },

@@ -1002,6 +1002,18 @@
     "near_me": {
       "label": "Près de moi",
       "description": "Une option Près de moi dans le menu et dans Découvrir. Elle ouvre une page avec les personnes, projets, événements, missions (offres d’emploi) et opportunités (castings) près du membre : sa ville d’abord, puis le reste de son État américain. Les lieux viennent de ce que chaque membre a mis sur son profil et choisi d’afficher, et de ce qui est écrit sur chaque annonce ; un projet compte comme proche quand la personne qui le mène l’est. Elle montre aussi son chapitre local, les équipes indé, les projections, les nouveaux membres et les personnes disponibles, et ce que le Collective fait en ligne. N’utilise jamais la position de l’appareil. Chaque partie suit son propre interrupteur. Désactivé au départ."
+    },
+    "quiet_online_dot": {
+      "label": "Point en ligne désactivé pour les nouveaux membres",
+      "description": "Les nouveaux membres commencent avec « Montrer quand je suis en ligne » désactivé : personne ne voit de point vert sur leur photo tant qu’ils ne l’activent pas dans les Paramètres. Les membres déjà présents gardent leur choix actuel. Désactivé au départ."
+    },
+    "chat_icon_setting": {
+      "label": "Réglage du bouton de discussion",
+      "description": "Un réglage pour les membres : n’afficher le bouton rond de discussion que dans Messages, et non sur toutes les pages. Il commence comme aujourd’hui, sur toutes les pages, et chaque membre décide. Une fenêtre de discussion déjà ouverte reste jusqu’à sa fermeture. Nécessite Messages. Désactivé au départ."
+    },
+    "handle_choice": {
+      "label": "Choisir son identifiant à l’inscription",
+      "description": "Les nouveaux membres voient l’identifiant créé à partir de leur nom pendant qu’ils complètent leur profil, et peuvent en choisir un autre. Ce choix compte comme un changement : les 30 jours commencent. Chaque membre a aussi un changement anticipé pendant les 30 jours, une seule fois, pour corriger un identifiant qui ne convient pas. Ensuite, une fois tous les 30 jours, comme avant. Les anciens liens de profil fonctionnent pendant 90 jours. Désactivé au départ."
     }
   },
   "spaceModules": {

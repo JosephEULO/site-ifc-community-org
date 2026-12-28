@@ -108,6 +108,12 @@ export async function memberFor(env, token) {
   return row.profile_id;
 }
 
+/** "Show when I'm online" as saved on the account. Off: the member can see the list and is never on it, whatever the page sends. */
+export async function showsOnline(env, memberId) {
+  const row = await env.DB.prepare('select show_online from account_settings where profile_id = ?1').bind(memberId).first();
+  return (row?.show_online ?? 1) === 1;
+}
+
 /** GET /presence: only pages from the app's own addresses, session checked, then on to the one Object. */
 export async function handlePresence(req, env) {
   if (!env.PRESENCE) return Response.json({ error: 'presence_not_set_up' }, { status: 503 });
@@ -117,7 +123,7 @@ export async function handlePresence(req, env) {
   const member = await memberFor(env, offeredToken(req));
   const headers = new Headers(req.headers);
   headers.delete(MEMBER_HEADER);
-  if (member) headers.set(MEMBER_HEADER, member);
+  if (member && (await showsOnline(env, member))) headers.set(MEMBER_HEADER, member);
   const stub = env.PRESENCE.get(env.PRESENCE.idFromName('online'));
   return stub.fetch(new Request(req.url, { method: 'GET', headers }));
 }

@@ -60,6 +60,20 @@ export function ProjectBannerImage({ project, className }: { project: Pick<Proje
   return <ProjectPicture path={banner} alt={t('Details.bannerAlt', { title: project.title })} className={clsx('w-full', className)} />;
 }
 
+/** The project's image at its own shape (a poster keeps its full height), beside the title on the project's page. */
+export function ProjectPoster({ project, className }: { project: Pick<ProjectPreview, 'details' | 'title'>; className?: string }) {
+  const { t } = useT('studioProjects');
+  const image = detailsOf(project)?.image;
+  if (!image) return null;
+  return <ProjectPicture path={image} alt={t('Details.imageAlt', { title: project.title })} className={clsx('h-auto min-h-20 w-full rounded-lg', className)} />;
+}
+
+/**
+ * The line that introduces a project on cards and lists: its logline, or for a project from before the logline took the
+ * place of "What it's about" (FOUNDER-001), the words it already had. Never blank.
+ */
+export const projectBlurb = (p: Pick<ProjectPreview, 'details' | 'summary'>) => detailsOf(p)?.logline.trim() || p.summary;
+
 export const payTypeText = (t: (k: string) => string, p: ProjectPayType) => (p ? t(`Details.pay.${p}`) : '');
 export const budgetText = (t: (k: string) => string, b: ProjectBudget) => (b ? t(`Details.budget.${b}`) : '');
 /** "March 2027" in the viewer's language. */
@@ -102,8 +116,10 @@ function LookbookLink({ lookbook }: { lookbook: { path: string; name: string } }
   );
 }
 
+export const loglineClass = 'font-display text-xl italic leading-snug';
+
 /** Everything else on the project's page: the video, logline, synopsis and a short list of facts. */
-export function ProjectDetailsSection({ project, className }: { project: Pick<ProjectPreview, 'details' | 'title'>; className?: string }) {
+export function ProjectDetailsSection({ project, className, hideLogline = false }: { project: Pick<ProjectPreview, 'details' | 'title'>; className?: string; /** The page already shows it as the project's opening line. */ hideLogline?: boolean }) {
   const { t, i18n } = useT('studioProjects');
   const d = detailsOf(project);
   const { data: settings } = useQuery({ queryKey: ['project-settings'], queryFn: getProjectSettings, enabled: Boolean(d?.payType === 'sweat_equity') });
@@ -122,11 +138,12 @@ export function ProjectDetailsSection({ project, className }: { project: Pick<Pr
   if (d.festivals.length) facts.push({ label: t('Details.festivals'), value: d.festivals.join(' · ') });
   if (d.websiteUrl) facts.push({ label: t('Details.website'), value: <a href={d.websiteUrl} target="_blank" rel="noreferrer nofollow ugc" className="break-all text-tungsten hover:underline">{d.websiteUrl.replace(/^https:\/\//, '')}</a> });
   if (d.lookbook) facts.push({ label: t('Details.lookbook'), value: <LookbookLink lookbook={d.lookbook} /> });
-  if (!d.videoUrl && !d.logline && !d.synopsis && !facts.length) return null;
+  const logline = hideLogline ? '' : d.logline;
+  if (!d.videoUrl && !logline && !d.synopsis && !facts.length) return null;
   return (
     <section aria-labelledby={headingId} className={clsx('flex flex-col gap-4', className)}>
       <h2 id={headingId} className="sr-only">{t('Details.heading')}</h2>
-      {d.logline && <p className="font-display text-xl italic leading-snug">{d.logline}</p>}
+      {logline && <p className={loglineClass}>{logline}</p>}
       <ProjectVideo url={d.videoUrl} title={project.title} />
       {d.synopsis && (
         <div>
@@ -239,12 +256,15 @@ function LookbookField({ value, onChange, onBusy }: { value: ProjectDetails['loo
 }
 
 /**
- * The details part of Create a Project and Edit project, in its own collapsible section so the form stays short.
+ * The details part of Create a Project and Edit project, in its own section. It starts open every time (FOUNDER-001: a
+ * founding member took the folded section on a second project for a missing one) and can still be folded away. The
+ * logline is asked for at the top of the form, not here.
  * Calls onBusy while an upload is going, so the form can hold Save until it's done.
  */
 export function ProjectDetailsFields({ value, title, onChange, onBusy }: { value: ProjectDetails; title: string; onChange: (d: ProjectDetails) => void; onBusy: (busy: boolean) => void }) {
   const { t } = useT('studioProjects');
   const [busy, setBusy] = useState<Record<string, boolean>>({});
+  const [open, setOpen] = useState(true);
   useEffect(() => { onBusy(Object.values(busy).some(Boolean)); }, [busy, onBusy]);
   const busyFor = (k: string) => (b: boolean) => setBusy((s) => ({ ...s, [k]: b }));
   const set = <K extends keyof ProjectDetails>(k: K, v: ProjectDetails[K]) => onChange({ ...value, [k]: v });
@@ -252,7 +272,7 @@ export function ProjectDetailsFields({ value, title, onChange, onBusy }: { value
   const videoOk = !value.videoUrl.trim() || Boolean(videoEmbedUrl(value.videoUrl));
   const videoHint = useId();
   return (
-    <details className="group rounded-lg border border-line p-4 open:pb-5" open={hasAnyDetail(value)}>
+    <details className="group rounded-lg border border-line p-4 open:pb-5" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
       <summary className="cursor-pointer list-none text-sm font-semibold marker:hidden">
         <span className="inline-flex items-center gap-2"><Icon name="chevron" className="size-4 transition group-open:rotate-180" />{t('Details.formHeading')}</span>
         <span className="ms-6 block text-xs font-normal text-muted">{t('Details.formNote')}</span>
@@ -266,9 +286,6 @@ export function ProjectDetailsFields({ value, title, onChange, onBusy }: { value
           <input type="url" inputMode="url" value={value.videoUrl} maxLength={L.videoUrl} onChange={(e) => set('videoUrl', e.target.value)} className={inputClass}
             placeholder={t('Details.videoPlaceholder')} aria-describedby={videoHint} aria-invalid={!videoOk} />
           <span id={videoHint} className={clsx('text-xs font-normal normal-case tracking-normal', videoOk ? 'text-muted' : 'text-danger')}>{videoOk ? t('Details.videoHint') : t('Details.errors.video')}</span>
-        </label>
-        <label className={labelClass}>{t('Details.logline')}
-          <input value={value.logline} maxLength={L.logline} onChange={(e) => set('logline', e.target.value)} className={inputClass} placeholder={t('Details.loglinePlaceholder')} />
         </label>
         <label className={labelClass}>{t('Details.synopsis')}
           <textarea value={value.synopsis} rows={4} maxLength={L.synopsis} onChange={(e) => set('synopsis', e.target.value)} className={inputClass} />
@@ -312,8 +329,25 @@ export function ProjectDetailsFields({ value, title, onChange, onBusy }: { value
   );
 }
 
-export const hasAnyDetail = (d: ProjectDetails) => Object.values(d).some((v) => (Array.isArray(v) ? v.length > 0 : v !== null && v !== ''));
+/**
+ * The form's starting details: the project's own, or empty. The logline takes the place of "What it's about"
+ * (FOUNDER-001), so an older project's About text comes along and is never dropped: it fills an empty logline when it
+ * fits, otherwise it goes on top of the synopsis. The owner sees both before saving; nothing changes until they save.
+ */
+export function startingDetails(p?: Pick<ProjectPreview, 'details' | 'summary'>): ProjectDetails {
+  const d = { ...emptyProjectDetails(), ...(p?.details ?? {}) };
+  const about = p?.summary.trim() ?? '';
+  if (!about || about === d.logline.trim()) return d;
+  if (!d.logline.trim() && [...about].length <= L.logline) return { ...d, logline: about };
+  if (d.synopsis.includes(about)) return d;
+  const synopsis = [about, d.synopsis.trim()].filter(Boolean).join('\n\n');
+  // Too long to join: the About text is handed back by aboutLeftOver, and the form keeps its box for it.
+  return [...synopsis].length <= L.synopsis ? { ...d, synopsis } : d;
+}
 
-/** The form's starting details: the project's own, or empty. */
-export const startingDetails = (p?: Pick<ProjectPreview, 'details'>): ProjectDetails => ({ ...emptyProjectDetails(), ...(p?.details ?? {}) });
+/** True when an older About text fits neither the logline nor the synopsis, so the form still has to show its own box. */
+export function aboutLeftOver(p: Pick<ProjectPreview, 'details' | 'summary'> | undefined, d: ProjectDetails): boolean {
+  const about = p?.summary.trim() ?? '';
+  return Boolean(about) && about !== d.logline.trim() && !d.synopsis.includes(about);
+}
 

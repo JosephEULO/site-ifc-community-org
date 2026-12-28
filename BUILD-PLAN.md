@@ -198,3 +198,12 @@ Impact: StudioTopBar.tsx (one link per width) and navGroups.ts (near-me listed).
 
 
 [2026-12-26T17:29:59+00:00 | Claude Code (cloud) | claude-code | model not recorded | TERMS-001 | Impact assessment] Owner, Dec 26, 2026: "fix the terms to match"; membership is always free, paths are optional extras, Studio not named. Branch agent/claude-code/terms-001-always-free from main ee9c0199. Module legal_policies (existing). Files: community-app/src/legal/terms-of-service.md and docs/legal/IFC_Terms_of_Service.md (section 3, version and dates only), and the version in legal.ui.test.tsx. No code, switch, table or migration change. The same text goes to the website's legal/terms-of-service.md in its own PR. Acceptance: both live copies identical; public text matches docs/legal; the old protections (price, renewal, cancellation, refunds, agreement before recurring charges) kept. Undo: revert the commit.
+
+## FOUNDER-001 (Dec 27, 2026): a founding member's feedback
+
+[2026-12-28T04:10:28+00:00 | Claude Code (cloud) | claude-code | model not recorded | FOUNDER-001 | Impact assessment] Owner, Dec 27, 2026: "Build the fixes". Branch agent/claude-code/founder-001-member-feedback from main 01c46063. Existing modules: projects, project_details, messages, core_profiles. Three new switches, all off to start and seeded off by 0091_founder_feedback.sql: quiet_online_dot, chat_icon_setting (under messages), handle_choice.
+- Direct fixes, no switch: Edit and the poster on the project's own page; the logline takes the place of "What it's about" (saved as the summary too, so lists, search, saved projects and reports are unchanged and older clients keep working); the details section always starts open; an old handle's address moves on to the current one; "Show when I'm online" is followed on every device and checked by the data service.
+- Data: two additive columns, account_settings.chat_icon_messages_only and profiles.handle_early_fix_at, read and written only while their switch is on. No row already there changes.
+- Kept: the 30 days between handle changes, the 90-day hold on old handles, reserved words, who may edit a project.
+- Acceptance: no About text is lost or left blank; members already here keep their dot; before the migration everything works as today.
+- Undo: switches off, or revert the commit; the columns can stay.

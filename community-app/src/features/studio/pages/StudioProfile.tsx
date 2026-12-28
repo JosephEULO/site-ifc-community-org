@@ -5,6 +5,7 @@ import { ProfileChapters } from '../../chapters/ProfileChapters';
 import { EngagementCard } from '@/features/engagement/EngagementCard';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router';
 import { getFeed, getProfilePage } from '@/core/api';
+import { useCurrentAddress } from '@/features/profiles/currentAddress';
 import { useViewer } from '@/core/auth/useViewer';
 import { canEditMemberImages, canEditMemberProfile, isSuperAdmin } from '@/core/permissions';
 import type { Member } from '@/core/types';
@@ -52,6 +53,7 @@ export function StudioProfile() {
   // Shaped for whoever is asking: a signed-out visitor gets only the card of a members-only profile.
   const { data: page, isLoading } = useQuery({ queryKey: ['member', handle, account.id], queryFn: () => getProfilePage(viewer, handle) });
   const member = page?.member;
+  const movedTo = useCurrentAddress(member);
   const full = Boolean(page?.full);
   const { data: feed } = useQuery({ queryKey: ['feed', account.id], queryFn: () => getFeed(viewer), enabled: full });
   const { data: projects = [] } = useMemberProjects(full && member && (!member.isAi || member.isDemo) ? member : undefined);
@@ -59,6 +61,8 @@ export function StudioProfile() {
 
   if (isLoading) return <Skeleton className="h-96" />;
   if (!member) return <EmptyState page title={t('Page.notFound')} action={<ButtonLink to="/members" variant="secondary">{t('Page.browse')}</ButtonLink>} />;
+  // An old handle's link moves on to the member's current one (FOUNDER-001).
+  if (movedTo) return <Navigate to={movedTo} replace />;
   // An AI guide has its own page, for members only (custom guides, 2026-11-13).
   if (member.isAi && !member.isDemo) return <Navigate to={`/guides/${member.handle}`} replace />;
   if (!full) return <VisitorCard member={member} />;
