@@ -21,6 +21,9 @@ If a run dies in the moment between Brevo taking an email and the row being mark
 - `test/member-notice-emails.test.mjs`: one more test, for the site being opened while the email waits. Fails on ade599b5.
 - Run locally on a stand-in for the runtime. The full suites run on GitHub, on the exact commit; results are in the pull request.
 
+## ERROR-LOG supplement
+- First full run (52359746404, c37f706d): 2,884 app tests, types and build passed; 1,327 of 1,328 Worker tests. The one failure was the guard "every test/*.test.mjs file is listed in scripts.test": the new test file was not in `cloudflare/data/package.json`. Added, so its five tests now run on GitHub too.
+
 ## HANDOFF supplement
 Waits for: an independent review of the exact commit, then the owner's yes to merge. Release is a separate yes. Goes before the owner turns `member_notice_emails` on. Left for later from the review: findings 2, 4, 5, 6 and 7 (all low).
 
