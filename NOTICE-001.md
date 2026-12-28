@@ -25,6 +25,7 @@ Architecture impact: one new switch, one new Worker module, one new cron job on 
 
 ## BUILD-LOG supplement
 
+- main 0aad28dc (pull request 169) merged in without conflicts; recovery point ea9b3f16.
 - Built: migration, Worker module, words in en, es, fr and pt, Settings choice, stop page, tests.
 - The switch catalog copy (moduleCatalog.js) was edited by hand to match, because the app's packages were not installed. catalog.sync.test.ts checks it.
 
