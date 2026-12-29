@@ -3,6 +3,7 @@ Created/updated: 2026-12-05 | ChatGPT | GPT-6.2 | initial draft
 
 ## Unreleased
 - [timestamp | platform | agent | task ID | change]
+- [2026-12-29T11:43:24-05:00 | Claude Duet | Anthropic cloud session | LINKS-001 | Proposed] Profile links are easier to find: a member with no links sees an "Add links" prompt on their own profile, and Links now comes right after The basics in Edit Profile.
 - [2026-12-22T04:22:57+00:00 | Claude Code (cloud) | claude-code | KC-009 app | Proposed] The Kindness Code cards' Listen button plays the owner's new English recordings (his picks 1A 2A 3A 4A).
 - [2026-12-18T20:12:41-05:00 | Claude Code (cloud) | Claude | PLUS-001 | Proposed] Member levels card shows Collective+ Talent & Creator at $39.99/mo (owner's list prices, shown only; nothing charged).
 - [2026-12-18T19:40:10-05:00 | Claude Code (cloud) | Claude | PLUS-001 | Proposed] Membership levels carry their final names everywhere (Community, Collective+ Emerging, Collective+ Talent, Collective+ Creator, Collective+ Talent & Creator, Studio); Admin › Modules shows every level and what it opens, and lets the owner set the level of each new module. No prices or checkout.
