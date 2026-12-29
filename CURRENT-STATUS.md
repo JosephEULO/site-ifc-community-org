@@ -12,11 +12,12 @@ Last checked: 2026-12-29 at about 4:40 PM ET (21:40 UTC) | Claude Duet | STATUS-
 
 | Part | Name | Address | Live commit | Deployed (UTC) |
 |---|---|---|---|---|
-| Community app | Pages `ifc-community-prod` | community.theindiefilmcollective.org and the chapter addresses | `783a419b` | 2026-12-29 21:35:29 |
+| Community app | Pages `ifc-community-prod` (deployment 8e76f04e) | community.theindiefilmcollective.org and the chapter addresses | `783a419b` | 2026-12-29 21:35:29 |
 | Data service | Worker `ifc-data-prod` | api.theindiefilmcollective.org | `783a419b`, same run | 2026-12-29 21:35:09 |
 | Media service | Worker `ifc-media-prod` | media.theindiefilmcollective.org | `783a419b`, same run | 2026-12-29 21:35:17 |
 | Super Admin site | Pages `ifc-superadmin` | superadmin.theindiefilmcollective.org | `8c36f380` | 2026-12-13 04:17:51 |
 
+- Previous live commit, for a rollback: `7168ba26` (Pages deployment 39a3333d), observed.
 - Smoke test (16 read-only checks): passed on `dbe93197`, `d43aaeec`, `dd518802` and `7168ba26` today. **Not run** on `fa800acf` (#183) or on the live commit `783a419b` (#187).
 - Database `ifc-community-prod`: 89 migrations applied. Newest: `0079_member_notice_emails.sql` (2026-12-29 16:22 UTC) and `0091_founder_feedback.sql` (16:26 UTC), both observed.
 - Nightly database backup ran and succeeded 2026-12-29 15:55 UTC (observed, GitHub run 52557649366).
@@ -34,9 +35,10 @@ Observed in the production switch table `community_modules`: 148 rows, 143 on, 5
 | `turnstile` (the "I'm human" check) | **off** | 2026-12-26 |
 | `posthog`, `web_analytics` | **off** | 2026-11-16 |
 | `teen_membership`, `teen_jurisdiction_rules` | **off** | never changed |
+| `cinematic_event_page` | off, no row (catalog default `defaultOn: false`) | |
 | Every other switch with a row | on | |
 
-- Google and Facebook sign-in are turned on in the app's production build (`VITE_OAUTH_PROVIDERS`), reported by the SIGNIN-BRAND-001 build log entry; not re-read in this check.
+- Google and Facebook sign-in are turned on in the production build: `VITE_OAUTH_PROVIDERS: google,facebook` in `.github/workflows/deploy-production.yml` (read in the repository). Apple and passkeys are on by the switches above.
 - Live since today, from merged code (no switch): new app icons (#183), Add links prompt and Links moved up in Edit Profile (#184), phone tab bar Home, Rooms, Events, Projects, Me with the full menu under Me (#185), "Request an invite" on every guest join link and /join going to the invite request card while invite-only joining is on (#186), official Google, Facebook, Apple and passkey sign-in buttons (#187).
 
 ## Connected services
@@ -49,6 +51,7 @@ Observed in the production switch table `community_modules`: 148 rows, 143 on, 5
 - The community's AI guides cannot answer: their switches are on but no AI key is set (observed: no such secret name).
 - The 07:37 UTC backup request cannot run without its dispatch secret (observed: no such secret name). Backups still run on GitHub's own schedule (observed today).
 - A visitor's newsletter sign-up box stays closed while `turnstile` is off (reported, HANDOFF.md, SIGNIN-002). The owner plans to set up the human check later (reported by the owner, Dec 29).
+- Edge on one member's computer showed a certificate warning for the community address while Chrome was fine; the certificate is Cloudflare's, renewed 2026-12-26 (reported by the owner, from a founding member; likely that computer's Edge or antivirus).
 - Spanish, French and Portuguese still say "Join" where English now says "Request an invite" (reported, PR #186).
 - The phone tab bar and the new sign-in buttons have not been checked on a real iPhone (reported, PRs #185 and #187).
 
