@@ -1352,6 +1352,9 @@ export const OUTBOX_HELD_MS = 15 * 60e3;
 /** Whether this run may send this email: true for one run only. */
 const takeEmail = async (env, id) => (await env.DB.prepare("update email_outbox set sent_at = ?2 where id = ?1 and status = 'queued' and (sent_at is null or sent_at < ?3)")
   .bind(id, nowIso(), ago(OUTBOX_HELD_MS)).run()).meta.changes === 1;
+/** What an email that could not be made says in last_error, and how old one must be before it is given up as failed. */
+const NOT_MADE = 'This email could not be made.';
+export const OUTBOX_NOT_MADE_MS = 12 * 3600e3;
 
 /**
  * The send-emails function: up to 50 waiting emails, oldest first. Each is rendered in the member's language and sent
@@ -1363,6 +1366,11 @@ const takeEmail = async (env, id) => (await env.DB.prepare("update email_outbox 
  * Two runs can overlap (a slow minute, or the Super Admin's "send now"), so each email is taken before anything is made for
  * it: takeEmail writes the time in sent_at, which a waiting email doesn't use, and only one run can. The other passes it by.
  * An email put back to wait is let go at once; one whose run died is free again after OUTBOX_HELD_MS, as in the newsletter.
+ *
+ * One email that can't be made (its data is broken, or the database didn't answer while it was prepared) never stops the
+ * ones behind it. It stays taken, so it is tried again after OUTBOX_HELD_MS and is not in the way until then. When it is
+ * older than OUTBOX_NOT_MADE_MS and could not be made the last time either, it is marked failed, which site health counts.
+ * So a mistake of ours that breaks many emails for an hour loses none of them.
  */
 export async function runEmailOutbox(env) {
   const cfg = brevoConfig(env);
@@ -1371,7 +1379,7 @@ export async function runEmailOutbox(env) {
     return { status: 503, body: { error: BREVO_NOT_CONNECTED, connected: false, waiting } };
   }
   const site = siteUrl(env);
-  const rows = (await env.DB.prepare("select id, template, profile_id, data, status from email_outbox where status = 'queued' and (sent_at is null or sent_at < ?1) order by id limit 50").bind(ago(OUTBOX_HELD_MS)).all()).results;
+  const rows = (await env.DB.prepare("select id, template, profile_id, data, status, created_at, last_error from email_outbox where status = 'queued' and (sent_at is null or sent_at < ?1) order by id limit 50").bind(ago(OUTBOX_HELD_MS)).all()).results;
   const results = [];
   const v2 = await emailTemplateV2On(env); // the branded layout (email_template_v2), read once per run
   const signature = v2 ? await emailSignature(env) : null;
@@ -1402,15 +1410,18 @@ export async function runEmailOutbox(env) {
       if (data) email = renderEmail(row.template, data, { siteUrl: site, v2, signature, area: signatureAreaOptions(env) });
     }
     catch (e) {
-      // An email about who reached out never holds up the others: it is dropped, and its news waits four hours.
-      if (row.template !== NOTICE_TEMPLATE) {
-        await mark("update email_outbox set sent_at = null where id = ?1 and status = 'queued'", row.id); // nothing was sent: the next run may try
-        throw e;
+      // It never holds up the others. One about who reached out is dropped at once, and its news waits four hours.
+      const notice = row.template === NOTICE_TEMPLATE;
+      console.error('email not made', row.id, row.template, e?.message);
+      if (!notice && !(row.last_error === NOT_MADE && row.created_at < ago(OUTBOX_NOT_MADE_MS))) {
+        // sent_at stays: this run still holds it, so it is out of the way until OUTBOX_HELD_MS has passed.
+        await mark("update email_outbox set last_error = ?2, attempts = attempts + 1 where id = ?1 and status = 'queued'", row.id, NOT_MADE);
+        results.push({ id: row.id, outcome: 'waiting', error: NOT_MADE });
+        continue;
       }
-      console.error('member notice email not made', e?.message);
-      await dropNoticeEmail(env, stored);
-      await mark("update email_outbox set status = 'failed', sent_at = null, last_error = ?2, attempts = attempts + 1 where id = ?1 and status = 'queued'", row.id, 'This email could not be made.');
-      results.push({ id: row.id, outcome: 'failed', error: 'This email could not be made.' });
+      if (notice) await dropNoticeEmail(env, stored);
+      await mark("update email_outbox set status = 'failed', sent_at = null, last_error = ?2, attempts = attempts + 1 where id = ?1 and status = 'queued'", row.id, NOT_MADE);
+      results.push({ id: row.id, outcome: 'failed', error: NOT_MADE });
       continue;
     }
     if (!data) {
