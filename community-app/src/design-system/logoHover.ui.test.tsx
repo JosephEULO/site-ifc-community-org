@@ -120,6 +120,23 @@ describe('Logo hover animation switch', () => {
   });
 });
 
+describe('The phone menu button logo (SIDEMENU-001)', () => {
+  it('claps when it appears and again each time clapKey changes, with the switch off', () => {
+    const { rerender } = render(<IfcLogo clapKey={0} />);
+    const stack = screen.getByTestId('ifc-logo-clap');
+    expect(stack).toHaveClass('is-tap-clap', 'is-clapping');
+    animationEnd(stack.querySelector('.ifc-logo-arm')!, 'ifc-arm-clap');
+    expect(stack).not.toHaveClass('is-clapping');
+    rerender(<IfcLogo clapKey={1} />);
+    expect(screen.getByTestId('ifc-logo-clap')).toHaveClass('is-clapping');
+  });
+
+  it('the light-background logo stays a single picture', () => {
+    render(<IfcLogo clapKey={0} onLight />);
+    expect(screen.queryByTestId('ifc-logo-clap')).not.toBeInTheDocument();
+  });
+});
+
 describe('Logo hover animation in the menu logo', () => {
   function renderHome() {
     useSession.setState({ accountId: 'admin' });
@@ -136,7 +153,10 @@ describe('Logo hover animation in the menu logo', () => {
       renderHome();
       const home = await screen.findAllByRole('link', { name: /home/i }, W);
       await waitFor(() => expect(home.some((a) => a.querySelector('img'))).toBe(true), W);
-      expect(document.querySelector('.ifc-logo-clap')).toBeNull();
+      expect(document.querySelector('a .ifc-logo-clap')).toBeNull();
+      // The phone's logo is a menu button and claps on a tap with or without the switch (SIDEMENU-001).
+      const phoneLogo = screen.getAllByRole('button', { name: 'Open the menu' })[0]!;
+      expect(phoneLogo.querySelector('.ifc-logo-clap.is-tap-clap')).not.toBeNull();
     });
 
     it(`${layout} layout: switch on, the logo linking home claps`, { timeout: 20000 }, async () => {

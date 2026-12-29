@@ -345,6 +345,12 @@ body {
   from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: translateY(0); }
 }
+/* The phone side menu (SIDEMENU-001): slides in from the right; no motion when reduced motion is asked for. */
+@keyframes side-menu-in { from { transform: translateX(100%); } to { transform: translateX(0); } }
+@media (prefers-reduced-motion: no-preference) {
+  .ifc-side-menu[data-state='open'] { animation: side-menu-in 220ms ease-out both; }
+  .ifc-side-menu-backdrop[data-state='open'] { animation: fade-in 200ms ease-out both; }
+}
 /* Hero slider: the slow zoom ("Ken Burns") on the slide that's showing. Never under reduced motion. */
 @keyframes hero-kenburns {
   from { transform: scale(1); }
@@ -521,6 +527,11 @@ body {
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .ifc-logo-clap.is-clapping > .ifc-logo-arm { animation: ifc-arm-clap .7s cubic-bezier(.5, 0, .2, 1) both; }
   .ifc-logo-clap.is-clapping::before { animation: ifc-glow-flash .7s ease-out both; }
+}
+/* The phone menu button's logo (SIDEMENU-001) claps on arrival and on a tap, so no mouse is needed; still never under reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .ifc-logo-clap.is-tap-clap.is-clapping > .ifc-logo-arm { animation: ifc-arm-clap .7s cubic-bezier(.5, 0, .2, 1) both; }
+  .ifc-logo-clap.is-tap-clap.is-clapping::before { animation: ifc-glow-flash .7s ease-out both; }
 }
 @keyframes ifc-arm-clap {
   0% { transform: rotate(0); }
