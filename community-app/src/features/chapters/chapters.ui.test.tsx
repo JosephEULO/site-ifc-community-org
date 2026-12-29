@@ -203,7 +203,7 @@ describe('a chapter’s own site', () => {
     useSession.setState({ accountId: 'visitor' });
     renderAt('/');
     expect(await screen.findByRole('heading', { name: 'This chapter isn’t open yet' }, W)).toBeInTheDocument();
-    expect(screen.getAllByRole('link', { name: 'Join the Collective' })[0]).toHaveAttribute('href', JOIN);
+    expect(screen.getAllByRole('link', { name: 'Request an invite' })[0]).toHaveAttribute('href', JOIN);
   });
 
   it('shows a guest the chapter and the way in while guest preview is off for it', { timeout: 20000 }, async () => {
@@ -213,8 +213,8 @@ describe('a chapter’s own site', () => {
     useSession.setState({ accountId: 'visitor' });
     renderAt('/events');
     expect(await screen.findByRole('heading', { name: TESTVILLE_NAME }, W)).toBeInTheDocument();
-    expect(screen.getByText('Members see the chapter’s events, Space and people. Join the Collective to take part.')).toBeInTheDocument();
-    expect(screen.getAllByRole('link', { name: 'Join the Collective' })[0]).toHaveAttribute('href', JOIN);
+    expect(screen.getByText('Members see the chapter’s events, Space and people. Request an invite to take part.')).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: 'Request an invite' })[0]).toHaveAttribute('href', JOIN);
     expect(screen.queryByText('Table Read: Member Shorts')).not.toBeInTheDocument();
   });
 
@@ -228,7 +228,7 @@ describe('a chapter’s own site', () => {
     renderAt('/events');
     expect(await screen.findByText(/You’re looking around as a guest\./, undefined, W)).toBeInTheDocument();
     expect((await screen.findAllByText('Table Read: Member Shorts', undefined, W)).length).toBeGreaterThan(0);
-    for (const link of screen.getAllByRole('link', { name: /Join/ })) expect(link).toHaveAttribute('href', JOIN);
+    for (const link of screen.getAllByRole('link', { name: /Request an invite/ })) expect(link).toHaveAttribute('href', JOIN);
   });
 
   it('keeps guests out when the Guest preview module is off, even if the chapter allows it', { timeout: 20000 }, async () => {
@@ -239,7 +239,7 @@ describe('a chapter’s own site', () => {
     onSite(TESTVILLE_SLUG);
     useSession.setState({ accountId: 'visitor' });
     renderAt('/events');
-    expect(await screen.findByText('Members see the chapter’s events, Space and people. Join the Collective to take part.', undefined, W)).toBeInTheDocument();
+    expect(await screen.findByText('Members see the chapter’s events, Space and people. Request an invite to take part.', undefined, W)).toBeInTheDocument();
     expect(screen.queryByText(/You’re looking around as a guest\./)).not.toBeInTheDocument();
   });
 
@@ -249,8 +249,29 @@ describe('a chapter’s own site', () => {
     onSite(TESTVILLE_SLUG);
     useSession.setState({ accountId: 'visitor' });
     renderAt('/join');
-    expect(await screen.findByText(/Taking you to the sign-up/, undefined, W)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Join the Collective' })).toHaveAttribute('href', JOIN);
+    expect(await screen.findByText(/Taking you to the invite request/, undefined, W)).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: 'Request an invite' }).map((a) => a.getAttribute('href'))).toContain(JOIN);
+  });
+
+  it('sends a plain Request an invite visit to /join on the community’s site to the invite request while Invite-only joining is on', { timeout: 20000 }, async () => {
+    on({ onboarding: true, invite_only_join: true });
+    useSession.setState({ accountId: 'visitor' });
+    renderAt('/join');
+    expect(await screen.findByText(/Taking you to the invite request/, undefined, W)).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: 'Request an invite' }).map((a) => a.getAttribute('href'))).toContain('https://www.theindiefilmcollective.org/#join');
+  });
+
+  it('keeps the Join page on the community’s site for an invite link, and while Invite-only joining is off', { timeout: 20000 }, async () => {
+    on({ onboarding: true, invite_only_join: true });
+    useSession.setState({ accountId: 'visitor' });
+    renderAt('/join?invite=not-a-real-token-but-present');
+    expect(await screen.findByRole('heading', { name: 'Join the Collective' }, W)).toBeInTheDocument();
+    expect(screen.queryByText(/Taking you to the invite request/)).not.toBeInTheDocument();
+    cleanup();
+    on({ onboarding: true });
+    renderAt('/join');
+    expect(await screen.findByRole('heading', { name: 'Join the Collective' }, W)).toBeInTheDocument();
+    expect(screen.queryByText(/Taking you to the invite request/)).not.toBeInTheDocument();
   });
 
   it('opens on the chapter’s home for a member, with only its switched-on pages in the menu', { timeout: 20000 }, async () => {
