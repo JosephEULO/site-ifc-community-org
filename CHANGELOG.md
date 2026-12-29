@@ -3,6 +3,7 @@ Created/updated: 2026-12-05 | ChatGPT | GPT-6.2 | initial draft
 
 ## Unreleased
 - [timestamp | platform | agent | task ID | change]
+- [2026-12-29T11:43:24-05:00 | Claude Duet | Anthropic cloud session | LINKS-001 | Proposed] Profile links are easier to find: a member with no links sees an "Add links" prompt on their own profile, and Links now comes right after The basics in Edit Profile.
 - [2026-12-29T11:41:02-05:00 | Claude Duet | Anthropic cloud session | ICON-001 | Proposed] The app's home screen icon shows the full slate logo (owner's pick B5) instead of "ifc": a new iPhone icon, and the Google Play design for Android in the web app manifest (192 and 512, plus maskable versions sized so Android's circle and rounded shapes don't cut the logo).
 - [2026-12-22T04:22:57+00:00 | Claude Code (cloud) | claude-code | KC-009 app | Proposed] The Kindness Code cards' Listen button plays the owner's new English recordings (his picks 1A 2A 3A 4A).
 - [2026-12-18T20:12:41-05:00 | Claude Code (cloud) | Claude | PLUS-001 | Proposed] Member levels card shows Collective+ Talent & Creator at $39.99/mo (owner's list prices, shown only; nothing charged).

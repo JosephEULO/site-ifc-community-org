@@ -82,6 +82,8 @@
     },
     "skills": "Skills",
     "noLinks": "No links yet. This section shows once there are some.",
+    "addLinksPrompt": "Add your website, link-in-bio and social media so members can find your work. Only you see this until you add some.",
+    "addLinks": "Add links",
     "nothingShared": "Nothing shared here yet",
     "aboutMember": "About this member",
     "moveLabel": "Move {{name}}",

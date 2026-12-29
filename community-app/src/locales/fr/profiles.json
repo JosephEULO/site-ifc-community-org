@@ -82,6 +82,8 @@
     },
     "skills": "Compétences",
     "noLinks": "Pas encore de liens. Cette section s’affichera dès qu’il y en aura.",
+    "addLinksPrompt": "Ajoutez votre site web, votre lien en bio et vos réseaux sociaux pour que les membres trouvent votre travail. Vous seul voyez ceci tant que vous n’en avez pas ajouté.",
+    "addLinks": "Ajouter des liens",
     "nothingShared": "Rien de partagé ici pour l’instant",
     "aboutMember": "À propos de ce membre",
     "moveLabel": "Déplacer {{name}}",
