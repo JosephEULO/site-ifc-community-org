@@ -27,6 +27,11 @@
     "more": "Más",
     "moreDescription": "Otras secciones de la comunidad",
     "moreSections": "Más secciones",
+    "me": "Yo",
+    "meDescription": "Tu perfil, tu configuración y las demás secciones",
+    "meLinks": "Tus páginas",
+    "editProfile": "Editar perfil y enlaces",
+    "settings": "Configuración",
     "footer": "Pie de página del sitio",
     "legalStatus": "Organización sin fines de lucro constituida · Reconocimiento federal 501(c)(3) pendiente"
   },

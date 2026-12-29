@@ -61,12 +61,12 @@ describe('Super Admin panel in the profile menu', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/admin'), W);
   });
 
-  it('switch on: the phone More sheet leaves Admin out too', { timeout: 20000 }, async () => {
+  it('switch on: the phone Me sheet leaves Admin out too', { timeout: 20000 }, async () => {
     adminStore.setModule('admin_in_profile_menu', true);
     renderAt('/', 'admin');
     const user = userEvent.setup();
     const tabs = await screen.findByRole('navigation', { name: 'Main tabs' }, W);
-    await user.click(within(tabs).getByRole('button', { name: 'More' }));
+    await user.click(within(tabs).getByRole('button', { name: 'Me' }));
     const sheet = await screen.findByRole('dialog', undefined, W);
     expect(within(sheet).queryAllByRole('link').filter((a) => a.getAttribute('href') === '/admin')).toHaveLength(0);
   });

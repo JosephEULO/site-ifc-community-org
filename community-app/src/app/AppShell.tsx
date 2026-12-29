@@ -4,7 +4,7 @@ import { m } from 'motion/react';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router';
 import { useViewer } from '@/core/auth/useViewer';
-import { activeModuleId, menuModules, type FeatureModule } from '@/core/modules/registry';
+import { activeModuleId, menuModules, mobileTabs, type FeatureModule } from '@/core/modules/registry';
 import { ButtonAnchor, ButtonLink, Icon, IfcLogo, QuietBoundary, Skeleton } from '@/design-system';
 import { navIcon } from './navIcon';
 import { BACKEND } from '@/core/api/backend';
@@ -126,8 +126,9 @@ function Wordmark({ size = 'sidebar', small = false, alwaysDark = false }: { siz
   );
 }
 
-/** One mobile tab: icon over a short label (it wraps onto a second line in a longer language). Shared by the module tabs and More so they line up. */
-const TAB_CLASS = 'flex h-full min-w-0 flex-col items-center justify-start gap-1 px-1 py-2 text-center text-[10px] font-medium uppercase leading-tight tracking-[0.08em] break-words transition duration-200';
+/** One mobile tab: icon over a short label (it wraps onto a second line in a longer language). Shared by the module tabs and More so they line up.
+ *  At least 56px tall and a fifth of the screen wide, above Apple's 44pt and Android's 48dp (MOBILE-TABBAR-001). */
+const TAB_CLASS = 'flex h-full min-h-14 min-w-0 flex-col items-center justify-center gap-1 px-1 py-2.5 text-center text-[11px] font-medium uppercase leading-tight tracking-[0.08em] break-words transition duration-200';
 
 function NavItem({ module, active, compact = false, dense = false, onNavigate }: { module: FeatureModule; active: boolean; compact?: boolean; dense?: boolean; onNavigate?: () => void }) {
   const hint = useNavHint(module.id);
@@ -157,6 +158,16 @@ function NavItem({ module, active, compact = false, dense = false, onNavigate }:
   );
 }
 
+/** A link at the top of the phone's Me sheet, set like the sheet's other entries. */
+function MeLink({ to, icon, label, onNavigate }: { to: string; icon: 'user' | 'link' | 'gear' | 'plus'; label: string; onNavigate: () => void }) {
+  return (
+    <Link to={to} onClick={onNavigate} className="flex min-h-11 items-center gap-3 px-3 py-2 text-start text-[12px] font-medium uppercase tracking-[0.14em] text-muted transition duration-200 hover:text-tungsten">
+      <Icon name={icon} className="size-5 shrink-0" />
+      <span className="min-w-0 break-words">{label}</span>
+    </Link>
+  );
+}
+
 function DemoBanner() {
   const { t } = useT('app');
   return (
@@ -179,13 +190,14 @@ export function AppShell() {
   // preview's account switcher outside Studio doesn't, so Admin stays in the main menu there. On a chapter's site the
   // chapter's own page switches count too.
   const modules = menuModules(viewer, studio || BACKEND !== 'mock', site.slug ? site.chapter : null);
-  // Four tabs plus More; if a tab module is switched off, the next module moves up.
-  const ordered = [...modules.filter((m) => m.mobileTab), ...modules.filter((m) => !m.mobileTab)];
-  const tabs = ordered.slice(0, 4);
-  const overflow = ordered.slice(4);
+  // Four tabs plus Me (Home, Rooms, Events, Projects); if a tab module is switched off, the next module moves up.
+  const { tabs, overflow } = mobileTabs(modules);
   const location = useLocation();
   const activeId = activeModuleId(location.pathname, modules);
+  // Me lights up on your own pages: your profile, its editor, Settings.
+  const meActive = Boolean(viewer.member) && (location.pathname === `/members/${viewer.member?.handle}` || location.pathname.startsWith('/me/') || location.pathname === '/settings');
   const [moreOpen, setMoreOpen] = useState(false);
+  const closeMe = () => setMoreOpen(false);
 
   const firstPage = useRef(true);
   useEffect(() => {
@@ -267,7 +279,7 @@ export function AppShell() {
           </header>
           )}
 
-          <main id="main" tabIndex={-1} className={clsx('px-4 pb-28 outline-none sm:px-6 lg:pb-16', studio ? 'pt-4 lg:px-5' : calm ? 'mx-auto max-w-[1080px] pt-10 lg:px-12' : 'pt-8 lg:px-10')}>
+          <main id="main" tabIndex={-1} className={clsx('px-4 pb-[calc(var(--ifc-tabbar-h)+env(safe-area-inset-bottom)+3.5rem)] outline-none sm:px-6 lg:pb-16', studio ? 'pt-4 lg:px-5' : calm ? 'mx-auto max-w-[1080px] pt-10 lg:px-12' : 'pt-8 lg:px-10')}>
             <m.div
               key={location.pathname}
               initial={{ opacity: 0 }}
@@ -300,23 +312,38 @@ export function AppShell() {
       <QuietBoundary name="OnlinePresence"><OnlinePresence /></QuietBoundary>
 
       {/* Mobile tab bar */}
-      <nav aria-label={t('AppShell.mainTabs')} className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-ink/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden">
+      <nav aria-label={t('AppShell.mainTabs')} className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-ink/95 pb-[max(0.25rem,env(safe-area-inset-bottom))] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] backdrop-blur-md lg:hidden">
         <div className="grid grid-cols-5">
           {tabs.map((m) => <NavItem key={m.id} module={m} active={m.id === activeId} compact />)}
           <Dialog.Root open={moreOpen} onOpenChange={setMoreOpen}>
-            <Dialog.Trigger className={clsx(TAB_CLASS, 'text-muted hover:text-tungsten')}>
-              <Icon name="more" className="size-5" />
-              <span>{t('AppShell.more')}</span>
+            <Dialog.Trigger className={clsx(TAB_CLASS, meActive ? 'bg-surface text-text' : 'text-muted hover:text-tungsten')}>
+              <Icon name="user" className={clsx('size-5', meActive && 'text-tungsten')} />
+              <span>{t('AppShell.me')}</span>
             </Dialog.Trigger>
             <Dialog.Portal>
               <Dialog.Overlay className="fixed inset-0 z-50 bg-black/60" />
               <Dialog.Content className="fixed inset-x-0 bottom-0 z-50 flex max-h-[85dvh] flex-col border-t border-line bg-surface px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
                 <div aria-hidden className="mx-auto mb-2 h-1 w-10 shrink-0 rounded-full bg-line" />
-                <Dialog.Title className="mb-1 shrink-0 px-3 font-display text-xl">{t('AppShell.more')}</Dialog.Title>
-                <Dialog.Description className="sr-only">{t('AppShell.moreDescription')}</Dialog.Description>
+                <Dialog.Title className="mb-1 shrink-0 px-3 font-display text-xl">{t('AppShell.me')}</Dialog.Title>
+                <Dialog.Description className="sr-only">{t('AppShell.meDescription')}</Dialog.Description>
+                {/* Your own pages first, then every other section of the computer's menu (MOBILE-TABBAR-001). */}
+                <nav aria-label={t('AppShell.meLinks')} className="-mx-1 mb-2 flex shrink-0 flex-col border-b border-line px-1 pb-2">
+                  {viewer.member ? (
+                    <>
+                      <MeLink to={`/members/${viewer.member.handle}`} icon="user" label={t('AppShell.myProfile')} onNavigate={closeMe} />
+                      <MeLink to="/me/edit" icon="link" label={t('AppShell.editProfile')} onNavigate={closeMe} />
+                      <MeLink to="/settings" icon="gear" label={t('AppShell.settings')} onNavigate={closeMe} />
+                    </>
+                  ) : (
+                    <>
+                      <MeLink to="/sign-in" icon="user" label={t('AppShell.signIn')} onNavigate={closeMe} />
+                      {!site.slug && <MeLink to="/join" icon="plus" label={t('AppShell.joinFree')} onNavigate={closeMe} />}
+                    </>
+                  )}
+                </nav>
                 {studio ? (
                   <div className="-mx-1 min-h-0 overflow-y-auto overscroll-contain px-1 pb-2">
-                    <StudioNav modules={overflow} activeId={activeId} label={t('AppShell.moreSections')} onNavigate={() => setMoreOpen(false)} variant="phone" />
+                    <StudioNav modules={modules} tabIds={tabs.map((m) => m.id)} activeId={activeId} label={t('AppShell.moreSections')} onNavigate={() => setMoreOpen(false)} variant="phone" />
                   </div>
                 ) : calm ? (
                   <div className="-mx-1 min-h-0 overflow-y-auto overscroll-contain px-1 pb-2">
