@@ -41,7 +41,7 @@ describe('Studio Home (Joey’s mockup, 2026-11-15)', () => {
     useSession.setState({ accountId: 'visitor' });
     renderHome();
     expect(await screen.findByRole('heading', { level: 1, name: 'A home for independent storytellers.' }, W)).toBeInTheDocument();
-    expect(hrefOf(screen.getByRole('link', { name: 'Join the Collective, free' }))).toBe('/join');
+    for (const link of screen.getAllByRole('link', { name: 'Request an invite' })) expect(hrefOf(link)).toBe('/join');
     expect(hrefOf(screen.getByRole('link', { name: 'Meet the community' }))).toBe('/members');
     expect(screen.queryByRole('button', { name: 'Share an Update' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /share a thought/i })).not.toBeInTheDocument();

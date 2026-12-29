@@ -29,13 +29,13 @@ describe('phone tab bar and Me', () => {
     expect(within(sheet).getByRole('link', { name: /Edit profile and links/ })).toHaveAttribute('href', '/me/edit');
   });
 
-  it('signed out: Me offers Sign in and Join free', { timeout: 20000 }, async () => {
+  it('signed out: Me offers Sign in and Request an invite', { timeout: 20000 }, async () => {
     renderAt('/', 'visitor');
     const user = userEvent.setup();
     const tabs = await screen.findByRole('navigation', { name: 'Main tabs' }, W);
     await user.click(within(tabs).getByRole('button', { name: 'Me' }));
     const sheet = await screen.findByRole('dialog', undefined, W);
     expect(within(sheet).getByRole('link', { name: /Sign in/ })).toHaveAttribute('href', '/sign-in');
-    expect(within(sheet).getByRole('link', { name: /Join free/ })).toHaveAttribute('href', '/join');
+    expect(within(sheet).getByRole('link', { name: /Request an invite/ })).toHaveAttribute('href', '/join');
   });
 });

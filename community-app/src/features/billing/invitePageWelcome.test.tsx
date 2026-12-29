@@ -70,7 +70,7 @@ describe('the invite page', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Theo Marsh invited you to the Indie Film Collective' })).toBeInTheDocument();
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
     expect(screen.getByText(/A community of filmmakers, actors and crew/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Join free' })).toHaveAttribute('href', '/join');
+    expect(screen.getByRole('link', { name: 'Request an invite' })).toHaveAttribute('href', '/join');
   });
 
   it('switch on with a photo: his community avatar (xl, rounded square, primary-role outline) above the warm headline; body and button kept', async () => {
@@ -90,7 +90,7 @@ describe('the invite page', () => {
     expect(frame.style.boxShadow).toContain('3px');
     expect(photo.querySelector('img')).toHaveAttribute('src', PHOTO_400);
     expect(screen.getByText(/A community of filmmakers, actors and crew/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Join free' })).toHaveAttribute('href', '/join');
+    expect(screen.getByRole('link', { name: 'Request an invite' })).toHaveAttribute('href', '/join');
   });
 
   it('switch on without a photo: the warm headline only, and no avatar of any kind', async () => {

@@ -49,7 +49,7 @@
   },
   "OnboardingPage": {
     "joinTitle": "Join to set up your profile",
-    "join": "Join the Collective",
+    "join": "Request an invite",
     "signIn": "Sign in",
     "joinBody": "The guided setup starts once you have an account.",
     "loading": "Loading your setup"

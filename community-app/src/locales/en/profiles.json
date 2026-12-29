@@ -65,7 +65,7 @@
   "ProfileCardView": {
     "signInTitle": "Sign in to see the full profile",
     "shares": "{{name}} shares their profile with Collective members: their bio, portfolio and posts. Membership is free.",
-    "joinFree": "Join the Collective, free"
+    "joinFree": "Request an invite"
   },
   "ProfileSections": {
     "names": {
@@ -183,7 +183,7 @@
   },
   "ProfileEditorPage": {
     "joinTitle": "Join to create your profile",
-    "joinCollective": "Join the Collective",
+    "joinCollective": "Request an invite",
     "joinBody": "Profiles are for Collective members. Membership is free.",
     "cantEdit": "You can't edit this profile",
     "backToProfile": "Back to the profile",
