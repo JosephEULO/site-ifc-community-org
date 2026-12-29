@@ -27,6 +27,11 @@
     "more": "Plus",
     "moreDescription": "Autres sections de la communauté",
     "moreSections": "Autres sections",
+    "me": "Moi",
+    "meDescription": "Votre profil, vos paramètres et les autres sections",
+    "meLinks": "Vos pages",
+    "editProfile": "Modifier le profil et les liens",
+    "settings": "Paramètres",
     "footer": "Pied de page du site",
     "legalStatus": "Association à but non lucratif constituée · Reconnaissance fédérale 501(c)(3) en attente"
   },

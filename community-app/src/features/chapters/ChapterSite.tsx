@@ -10,11 +10,12 @@
  */
 import { useQuery } from '@tanstack/react-query';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { useLocation } from 'react-router';
+import { useLocation, useSearchParams } from 'react-router';
 import { isModuleOn } from '@/core/api';
 import { useViewer } from '@/core/auth/useViewer';
 import { currentChapterSlug, getChapter, guestsMayPreview, onboardingUrl, type ChapterDetail } from '@/core/chapters';
 import { useT } from '@/core/i18n';
+import { rememberedInvite } from '@/core/onboardingSignups';
 import { Button, ButtonAnchor, ButtonLink, Card, Skeleton, Still } from '@/design-system';
 import { useChaptersKey } from './useChaptersKey';
 
@@ -136,11 +137,21 @@ export function ChapterSiteGate({ children }: { children: ReactNode }) {
   return <ChapterGuestLanding chapter={site.chapter} />;
 }
 
-/** On a chapter's site, /join goes to the public site's sign-up instead of the app's. */
+/**
+ * On a chapter's site, /join goes to the public site's sign-up instead of the app's. On the community's own site it does
+ * too while Invite-only joining is on (Tony, Dec 29: "All the links should say request an invite"), for a visitor who
+ * came by a plain Request an invite link: no invite of their own, and not sent here from Sign in. The Join page stays
+ * for everyone with an invite.
+ */
 export function ChapterJoinRedirect({ children }: { children: ReactNode }) {
   const { t } = useT('chapters');
   const site = useChapterSite();
-  const target = site.slug ? onboardingUrl(site.slug) : null;
+  const { viewer } = useViewer();
+  const [params] = useSearchParams();
+  const { state } = useLocation();
+  const fromSignIn = Boolean(params.get('email') || (state as { oauthNoAccount?: unknown } | null)?.oauthNoAccount);
+  const plainVisit = !viewer.member && !params.get('invite') && !fromSignIn && !rememberedInvite();
+  const target = site.slug ? onboardingUrl(site.slug) : plainVisit && isModuleOn('invite_only_join') ? onboardingUrl(null) : null;
   useEffect(() => { if (target) window.location.assign(target); }, [target]);
   if (!target) return <>{children}</>;
   return <p className="text-sm text-muted">{t('takingYou')} <a href={target} className="text-tungsten hover:underline">{t('guestJoin')}</a></p>;

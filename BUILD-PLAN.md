@@ -25,7 +25,7 @@ Last revision: 2026-12-06 | ChatGPT | GPT-6.2 | MAES-001 | v2.0.0 template
 - MAES acceptance criteria and exceptions: [specific and testable]
 
 ## Operating instructions
-Read before selecting work. Add or revise tasks only within approved scope; update at every checkpoint, verification failure and merge. Preserve revision history.
+Read before selecting work, together with BUILD-LOG.md: within your assigned task, the next step is the first planned step with no completion entry in BUILD-LOG.md (owner rule R-007). Add or revise tasks only within approved scope; update at every checkpoint, verification failure and merge. Preserve revision history.
 Each task needs unique ID, objective, dependencies, owner, branch, acceptance criteria, test plan, status, evidence links and next action. Pending means unstarted; In Progress means assigned work underway; Completed means builder criteria satisfied; Verified means independent evidence passes; Blocked means a prerequisite is unavailable; Reopened means prior completion failed. Record merge separately; verification does not authorize merge.
 Example (illustrative): P2-004 | searchable directory | depends P1-001 | acceptance: filter returns matching records | Pending | owner unassigned.
 
@@ -215,3 +215,7 @@ Impact: StudioTopBar.tsx (one link per width) and navGroups.ts (near-me listed).
 - Scope: index.html (a small recovery script that runs without the app) and core/operations/staleChunkReload.ts. No switch: it must work before the app, and so before any switch, can load. No database, Worker, Cloudflare setting or new package.
 - Considered and not done: assets/404.html (Pages sends that 404 with no Cache-Control, so Cloudflare could keep it at the edge for minutes and browsers for hours); a Pages Function on every file (counts against the free daily requests); "respect existing headers" for the browser cache setting (a live setting for the whole domain, the owner's decision).
 - Undo: revert the commit and release.
+
+## ROLL-320 (Dec 29, 2026): DEV protocol 3.2.0
+
+- ROLL-320 | Upgrade the DEV protocol from 3.0.0 to 3.2.0, through 3.1.0 | depends: ROLL-300 (PR #179, merged) | owner: Claude Duet | branch agent/claude-duet/roll-320-protocol-3-2-0 from main ed0f7b68 | impact: documents only; no module, interface, data, switch, workflow or app file changes; undo: revert the pull request | acceptance: the new AGENTS.md, BUILD-PLAN.md and BUILD-LOG.md instructions are merged with local rules kept; every earlier record is kept byte for byte; the install date is in BUILD-LOG.md; mismatches are listed in HANDOFF.md; PROTOCOL-VERSION is set last | owner request: Dec 29, 2026, one pull request, no merge, tag or deployment | status: Completed (awaiting independent verification) | evidence: BUILD-LOG.md, ROLL-320 completion entry

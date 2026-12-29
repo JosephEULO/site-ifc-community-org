@@ -96,6 +96,31 @@ describe('profile page', () => {
   });
 });
 
+describe('finding profile links', () => {
+  it('shows a member with no links where to add them, on their own profile only', async () => {
+    useSession.setState({ accountId: 'applicant' }); // Theo, who has no links yet
+    renderAt('/members/theo-marsh');
+    const add = await screen.findByRole('link', { name: 'Add links' });
+    expect(add).toHaveAttribute('href', '/me/edit#links-h');
+    expect(screen.getByText(/Add your website, link-in-bio and social media/)).toBeInTheDocument();
+  });
+
+  it("doesn't show the prompt on someone else's profile", async () => {
+    useSession.setState({ accountId: 'member' });
+    renderAt('/members/theo-marsh');
+    await screen.findByRole('heading', { name: 'Theo Marsh', level: 1 });
+    expect(screen.queryByRole('link', { name: 'Add links' })).not.toBeInTheDocument();
+  });
+
+  it('puts Links right after the basics in Edit Profile', async () => {
+    useSession.setState({ accountId: 'applicant' });
+    renderAt('/me/edit');
+    const links = await screen.findByRole('heading', { name: 'Links', level: 2 });
+    const roles = screen.getByRole('heading', { name: 'Professional roles', level: 2 });
+    expect(links.compareDocumentPosition(roles) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+});
+
 describe('Actor or Actress title', () => {
   it('lets an actor choose to show Actress, and the profile shows it', async () => {
     const { useSession } = await import('@/core/auth/session');
