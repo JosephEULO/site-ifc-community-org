@@ -88,6 +88,20 @@ describe('Google and Facebook', () => {
   });
 });
 
+describe('official sign-in buttons (SIGNIN-BRAND-001)', () => {
+  it('show Google then Facebook, each with its own mark and style, stacked full width', async () => {
+    useSession.setState({ accountId: 'visitor' });
+    renderAt('/sign-in');
+    const google = await screen.findByRole('button', { name: /Continue with Google/ });
+    const facebook = screen.getByRole('button', { name: /Continue with Facebook/ });
+    expect(google).toHaveClass('signin-brand', 'signin-brand-google');
+    expect(facebook).toHaveClass('signin-brand', 'signin-brand-facebook');
+    expect(google.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    expect(google.compareDocumentPosition(facebook) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(google.parentElement).toHaveClass('flex-col');
+  });
+});
+
 describe('password reset', () => {
   it('asks for a valid email, then answers the same way whether or not it has an account', async () => {
     useSession.setState({ accountId: 'visitor' });
