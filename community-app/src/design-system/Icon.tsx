@@ -1,6 +1,6 @@
 import type { IconName } from '@/core/modules/registry';
 
-type Name = IconName | 'play' | 'chevron' | 'search' | 'plus' | 'lock' | 'globe' | 'users' | 'spark' | 'card' | 'comment' | 'applause' | 'heart' | 'insight' | 'cc' | 'arrow' | 'gear' | 'sun' | 'moon' | 'monitor' | 'film' | 'mic' | 'speaker' | 'link' | 'list' | 'listOrdered' | 'quote' | 'image' | 'bell' | 'more' | 'pin' | 'clapper' | 'calendar' | 'camera' | 'bulb' | 'scissors' | 'palette' | 'stunt' | 'dance' | 'walkie' | 'brush' | 'hanger' | 'clipboard' | 'pen' | 'creator' | 'dollar' | 'script' | 'podium' | 'cube' | 'roomsDoor' | 'trash' | 'envelope' | 'envelopeCheck' | 'envelopeOpen' | 'clock' | 'send' | 'cursorClick' | 'warning' | 'check' | 'archive';
+type Name = IconName | 'play' | 'chevron' | 'search' | 'plus' | 'lock' | 'globe' | 'users' | 'spark' | 'card' | 'comment' | 'applause' | 'heart' | 'insight' | 'cc' | 'arrow' | 'gear' | 'sun' | 'moon' | 'monitor' | 'film' | 'mic' | 'speaker' | 'link' | 'list' | 'listOrdered' | 'quote' | 'image' | 'bell' | 'more' | 'pin' | 'clapper' | 'calendar' | 'camera' | 'bulb' | 'scissors' | 'palette' | 'stunt' | 'dance' | 'walkie' | 'brush' | 'hanger' | 'clipboard' | 'pen' | 'creator' | 'dollar' | 'script' | 'podium' | 'cube' | 'roomsDoor' | 'trash' | 'envelope' | 'envelopeCheck' | 'envelopeOpen' | 'clock' | 'send' | 'cursorClick' | 'warning' | 'check' | 'archive' | 'user';
 
 const paths: Record<Name, string> = {
   // Email status indicators (admin_card_v2; the owner's status table, Dec 18, 2026).
@@ -34,6 +34,8 @@ const paths: Record<Name, string> = {
   discover: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM15.5 8.5l-2 5-5 2 2-5z',
   resources: 'M3 6h6l2 2h10v11H3zM3 10h18',
   bell: 'M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0',
+  // The phone tab bar's Me tab: one person (MOBILE-TABBAR-001), drawn like Members.
+  user: 'M12 11.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4.5 20.5c.8-4 3.8-6.5 7.5-6.5s6.7 2.5 7.5 6.5',
   more: 'M4.5 12a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0M10.5 12a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0M16.5 12a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0',
   play: 'M8 5v14l11-7z',
   chevron: 'M6 9l6 6 6-6',

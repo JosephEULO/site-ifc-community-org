@@ -181,7 +181,7 @@ function Editor({ member }: { member: Member }) {
           </div>
         )}
 
-        <div className="sticky bottom-20 z-30 flex flex-wrap items-center justify-end gap-3 border border-line bg-ink/95 p-3 backdrop-blur lg:bottom-4">
+        <div className="sticky bottom-[calc(var(--ifc-tabbar-h)+env(safe-area-inset-bottom)+0.75rem)] z-30 flex flex-wrap items-center justify-end gap-3 border border-line bg-ink/95 p-3 backdrop-blur lg:bottom-4">
           <Link to={`/members/${member.handle}`} className="label-caps px-4 py-3 text-muted hover:text-text">{t('common:cancel')}</Link>
           <Button type="submit" disabled={saving}>{saving ? t('common:saving') : t('ProfileEditorPage.save')}</Button>
         </div>

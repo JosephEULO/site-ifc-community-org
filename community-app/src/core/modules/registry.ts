@@ -37,16 +37,16 @@ export const featureModules: FeatureModule[] = [
   { id: 'spaces', label: 'Rooms', path: '/spaces', icon: 'spaces', enabled: true, mobileTab: true, status: 'live-demo' },
   // The community's open Space, pinned to the menu above Indie Film Lab (Joey, 2026-11-11).
   { id: 'lounge', label: 'Lounge', path: '/spaces/lounge', icon: 'lounge', enabled: true, status: 'live-demo' },
-  { id: 'lab', label: 'Indie Film Lab', shortLabel: 'Lab', path: '/lab', icon: 'lab', enabled: true, mobileTab: true, status: 'live-demo' },
-  { id: 'members', switchId: 'members', label: 'Members', path: '/members', icon: 'members', enabled: true, mobileTab: true, status: 'live-demo' },
-  { id: 'projects', switchId: 'projects', label: 'Projects', path: '/projects', icon: 'projects', enabled: true, status: 'live-demo' },
+  { id: 'lab', label: 'Indie Film Lab', shortLabel: 'Lab', path: '/lab', icon: 'lab', enabled: true, status: 'live-demo' },
+  { id: 'members', switchId: 'members', label: 'Members', path: '/members', icon: 'members', enabled: true, status: 'live-demo' },
+  { id: 'projects', switchId: 'projects', label: 'Projects', path: '/projects', icon: 'projects', enabled: true, mobileTab: true, status: 'live-demo' },
   // Its own module since Builder 3's Challenges (2026-11-16); the Super Admin also sees it while it's off, to set it up.
   { id: 'challenges', switchId: 'challenges', label: 'Challenges', path: '/challenges', icon: 'challenges', enabled: true, status: 'live-demo', previewWhenOff: isSuperAdmin },
   { id: 'casting', switchId: 'casting', label: 'Casting calls', path: '/casting', icon: 'casting', enabled: true, status: 'live-demo', visibleTo: (v) => Boolean(v.member) },
   { id: 'jobs', switchId: 'jobs', label: 'Job board', path: '/jobs', icon: 'jobs', enabled: true, status: 'live-demo', visibleTo: (v) => Boolean(v.member) },
   { id: 'screening', switchId: 'screening', label: 'Screening room', path: '/screening', icon: 'screening', enabled: true, status: 'live-demo' },
   { id: 'rough-cuts', switchId: 'rough_cuts', label: 'Rough Cuts', path: '/rough-cuts', icon: 'roughcuts', enabled: true, status: 'live-demo', visibleTo: (v) => Boolean(v.member) },
-  { id: 'events', switchId: 'events', label: 'Events', path: '/events', icon: 'events', enabled: true, status: 'live-demo' },
+  { id: 'events', switchId: 'events', label: 'Events', path: '/events', icon: 'events', enabled: true, mobileTab: true, status: 'live-demo' },
   // Chapters (Joey, Nov 18): local chapters of the one Collective. Starts off; the Super Admin sees it to set it up.
   { id: 'chapters', switchId: 'chapters', label: 'Chapters', path: '/chapters', icon: 'spaces', enabled: true, status: 'live-demo', previewWhenOff: isSuperAdmin },
   // Independent Crews (Joey, Dec 2, 2026): members only; starts off, and the Super Admin sees it while it's off, to set it up.
@@ -111,3 +111,17 @@ export function menuModules(viewer: Viewer, profileMenuShowsAdmin = true, chapte
   return profileMenuShowsAdmin && adminInProfileMenu(viewer) ? modules.filter((m) => m.id !== 'admin') : modules;
 }
 const FESTIVAL_MODULES = new Set(['rough-cuts', 'challenges']);
+
+/**
+ * The phone tab bar, in this order, then Me (MOBILE-TABBAR-001, Tony Dec 29, 2026): Home, Rooms, Events, Projects, Me.
+ * Lab and Members moved into Me with everything else. A tab whose page is switched off or not for this person drops out
+ * and the next page in the menu takes its place, as before.
+ */
+export const MOBILE_TAB_ORDER: readonly string[] = ['feed', 'spaces', 'events', 'projects'];
+
+/** The tab bar's four pages for this menu: the tab modules in MOBILE_TAB_ORDER, topped up from the rest of the menu. */
+export function mobileTabs(modules: FeatureModule[]): { tabs: FeatureModule[]; overflow: FeatureModule[] } {
+  const rank = (m: FeatureModule) => { const i = MOBILE_TAB_ORDER.indexOf(m.id); return i < 0 ? MOBILE_TAB_ORDER.length : i; };
+  const ordered = [...modules.filter((m) => m.mobileTab).sort((a, b) => rank(a) - rank(b)), ...modules.filter((m) => !m.mobileTab)];
+  return { tabs: ordered.slice(0, 4), overflow: ordered.slice(4) };
+}
