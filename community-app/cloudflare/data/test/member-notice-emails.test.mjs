@@ -58,7 +58,7 @@ const waiting = async (m) => (await w.db.prepare("select * from email_outbox whe
 const settle = () => w.db.batch([['direct_messages', 'created_at'], ['conversations', 'last_message_at'], ['conversation_members', 'last_read_at'], ['notifications', 'created_at'], ['notifications', 'read_at'],
   ['comment_reactions', 'created_at'], ['member_notice_emails', 'created_at'], ['member_notice_emails', 'through_at']]
   .map(([t, c]) => w.db.prepare(`update ${t} set ${c} = strftime('%Y-%m-%dT%H:%M:%fZ', ${c}, '-10 seconds') where ${c} is not null`)));
-const send = async () => { mails = []; await settle(); await runEmailOutbox(env()); return mails; };
+const send = async (more = {}) => { mails = []; await settle(); await runEmailOutbox(env(more)); return mails; };
 /** Moves what was already sent into the past, so the next email is free to go. */
 const later = (ms) => w.db.prepare("update member_notice_emails set created_at = strftime('%Y-%m-%dT%H:%M:%fZ', created_at, ?1)").bind(`-${ms / 1000} seconds`).run();
 
@@ -148,6 +148,21 @@ test('never while they have the site open, unless it has sat unseen for three ho
   await w.db.prepare('delete from email_outbox').run(); await w.db.prepare('delete from member_notice_emails').run();
   const down = { PRESENCE: { idFromName: () => 'x', get: () => ({ fetch: async () => { throw new Error('down'); } }) } };
   assert.equal((await queue(at(20 * MIN), down)).queued, 1, 'presence down: unseen for 15 minutes is away');
+});
+
+test('somebody who opens the site while the email waits gets none, and gets the news once they have left', async () => {
+  await say(sam, maya);
+  assert.equal((await queue()).queued, 1);
+  assert.equal((await send(here(maya.id))).length, 0, 'they are here now');
+  assert.equal((await waiting(maya))[0].status, 'cancelled');
+  assert.equal((await queue(at(30 * MIN), here(maya.id))).queued, 0, 'still here');
+  assert.equal((await queue(at(40 * MIN))).queued, 1, 'left without reading it: no four hours’ wait for an email never sent');
+  assert.equal((await send(here(sam.id))).length, 1, 'somebody else being here changes nothing');
+  // A tab left open all day: unseen for three hours is told, as when it is queued.
+  await say(maya, lee);
+  await w.db.prepare('update direct_messages set created_at = ?2 where sender_id = ?1').bind(maya.id, at(-HELD_MS - MIN).toISOString()).run();
+  assert.equal((await queue(at(0), here(lee.id))).queued, 1);
+  assert.equal((await send(here(lee.id))).length, 1);
 });
 
 test('the presence object says who is here to this Worker only', async () => {

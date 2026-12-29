@@ -5,7 +5,8 @@
 // Kind to inboxes. The job notice-emails (every 10 minutes) looks at what each member has not seen yet and queues one email
 // for all of it, never one each:
 //   * WAIT_MS: something must sit unseen for 15 minutes first, so nobody is emailed about a page they are looking at;
-//   * never while they have the site open (presence.js), unless it has sat there for HELD_MS: a tab left open all day;
+//   * never while they have the site open (presence.js), asked when it is queued and again when it is sent, unless it has
+//     sat there for HELD_MS: a tab left open all day;
 //   * GAP_MS between two emails to the same member, and at most DAY_MAX in 24 hours;
 //   * likes alone make an email at most once a day, and so does somebody writing again when their last message, still
 //     unread, was already told; otherwise both ride along with the next one;
@@ -260,6 +261,12 @@ export async function prepareNoticeEmail(env, row, data, { site, api = null, at 
   const upTo = await newestNotice(env);
   const rows = await unseen(env, { since: await sinceOf(env, at), upTo, at, member: row.profile_id, except: id });
   if (!rows.length) return drop();
+  // They opened the site while it waited: the same rule as when it was queued. The news stays news, for when they leave.
+  if ((await openPages(env)).has(row.profile_id)) {
+    const sentAt = (await env.DB.prepare('select created_at from member_notice_emails where profile_id = ?1 and id <> ?2 and created_at > ?3 order by created_at desc')
+      .bind(row.profile_id, id, before(at, 24 * HOUR)).all()).results.map((r) => r.created_at);
+    if (!isDue(rows, { at, sentAt, here: true })) return drop();
+  }
   const token = crypto.randomUUID().replace(/-/g, '') + crypto.randomUUID().replace(/-/g, '');
   await env.DB.batch([
     // What came in while it waited rides along, so it counts as told; and the hours to the next one start now.

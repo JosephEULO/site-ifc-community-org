@@ -1347,12 +1347,22 @@ async function prepareEmail(env, row, data, site) {
   return code ? { ...data, inviteUrl: `${site}/accept-invite?code=${encodeURIComponent(String(code))}` } : null;
 }
 
+/** How long a run that never finished keeps an email from the next run (the newsletter's 15 minutes). */
+export const OUTBOX_HELD_MS = 15 * 60e3;
+/** Whether this run may send this email: true for one run only. */
+const takeEmail = async (env, id) => (await env.DB.prepare("update email_outbox set sent_at = ?2 where id = ?1 and status = 'queued' and (sent_at is null or sent_at < ?3)")
+  .bind(id, nowIso(), ago(OUTBOX_HELD_MS)).run()).meta.changes === 1;
+
 /**
  * The send-emails function: up to 50 waiting emails, oldest first. Each is rendered in the member's language and sent
  * through Brevo; sent ones are marked sent, an email to someone with no address (a deleted or AI account) or with nothing
  * left to send (an invite already used or cancelled) is cancelled, and an email Brevo refuses is marked failed. When
  * Brevo can't take emails right now (a wrong key, a full day, Brevo down) the run stops and the rest stay waiting, as
  * they do after five refusals in a row. Answers { status, body }; the body is send-emails' { sent, results }.
+ *
+ * Two runs can overlap (a slow minute, or the Super Admin's "send now"), so each email is taken before anything is made for
+ * it: takeEmail writes the time in sent_at, which a waiting email doesn't use, and only one run can. The other passes it by.
+ * An email put back to wait is let go at once; one whose run died is free again after OUTBOX_HELD_MS, as in the newsletter.
  */
 export async function runEmailOutbox(env) {
   const cfg = brevoConfig(env);
@@ -1361,7 +1371,7 @@ export async function runEmailOutbox(env) {
     return { status: 503, body: { error: BREVO_NOT_CONNECTED, connected: false, waiting } };
   }
   const site = siteUrl(env);
-  const rows = (await env.DB.prepare("select id, template, profile_id, data, status from email_outbox where status = 'queued' order by id limit 50").all()).results;
+  const rows = (await env.DB.prepare("select id, template, profile_id, data, status from email_outbox where status = 'queued' and (sent_at is null or sent_at < ?1) order by id limit 50").bind(ago(OUTBOX_HELD_MS)).all()).results;
   const results = [];
   const v2 = await emailTemplateV2On(env); // the branded layout (email_template_v2), read once per run
   const signature = v2 ? await emailSignature(env) : null;
@@ -1373,14 +1383,15 @@ export async function runEmailOutbox(env) {
     if (stopped) break;
     // Brevo's day is full: with a fallback ready, the rest go through it; otherwise they wait for tomorrow.
     if (room <= 0 && !fallbackReady(env)) { stopped = 'Today’s 300 emails through Brevo are used up, so the rest wait for tomorrow.'; break; }
+    if (!(await takeEmail(env, row.id))) continue;
     if (!ALL_TEMPLATES.includes(row.template)) {
-      await mark("update email_outbox set status = 'failed', last_error = ?2 where id = ?1 and status = 'queued'", row.id, 'Unknown email template.');
+      await mark("update email_outbox set status = 'failed', sent_at = null, last_error = ?2 where id = ?1 and status = 'queued'", row.id, 'Unknown email template.');
       results.push({ id: row.id, outcome: 'failed', error: 'Unknown email template.' });
       continue;
     }
     const to = await addressFor(env, row.profile_id);
     if (!to) {
-      await mark("update email_outbox set status = 'cancelled', last_error = ?2 where id = ?1 and status = 'queued'", row.id, 'No address for this member.');
+      await mark("update email_outbox set status = 'cancelled', sent_at = null, last_error = ?2 where id = ?1 and status = 'queued'", row.id, 'No address for this member.');
       results.push({ id: row.id, outcome: 'cancelled', error: 'No address for this member.' });
       continue;
     }
@@ -1392,16 +1403,19 @@ export async function runEmailOutbox(env) {
     }
     catch (e) {
       // An email about who reached out never holds up the others: it is dropped, and its news waits four hours.
-      if (row.template !== NOTICE_TEMPLATE) throw e;
+      if (row.template !== NOTICE_TEMPLATE) {
+        await mark("update email_outbox set sent_at = null where id = ?1 and status = 'queued'", row.id); // nothing was sent: the next run may try
+        throw e;
+      }
       console.error('member notice email not made', e?.message);
       await dropNoticeEmail(env, stored);
-      await mark("update email_outbox set status = 'failed', last_error = ?2, attempts = attempts + 1 where id = ?1 and status = 'queued'", row.id, 'This email could not be made.');
+      await mark("update email_outbox set status = 'failed', sent_at = null, last_error = ?2, attempts = attempts + 1 where id = ?1 and status = 'queued'", row.id, 'This email could not be made.');
       results.push({ id: row.id, outcome: 'failed', error: 'This email could not be made.' });
       continue;
     }
     if (!data) {
       const why = 'Nothing to send any more (the invite was used or cancelled).';
-      await mark("update email_outbox set status = 'cancelled', last_error = ?2 where id = ?1 and status = 'queued'", row.id, why);
+      await mark("update email_outbox set status = 'cancelled', sent_at = null, last_error = ?2 where id = ?1 and status = 'queued'", row.id, why);
       results.push({ id: row.id, outcome: 'cancelled', error: why });
       continue;
     }
@@ -1417,13 +1431,13 @@ export async function runEmailOutbox(env) {
       if (r.provider === 'brevo') room -= 1;
       inARow = 0;
     } else if (r.outcome === 'failed') {
-      await mark("update email_outbox set status = 'failed', last_error = ?2, attempts = attempts + 1 where id = ?1 and status = 'queued'", row.id, r.error.slice(0, 500));
+      await mark("update email_outbox set status = 'failed', sent_at = null, last_error = ?2, attempts = attempts + 1 where id = ?1 and status = 'queued'", row.id, r.error.slice(0, 500));
       results.push({ id: row.id, outcome: 'failed', error: r.error.slice(0, 500) });
       inARow += 1;
       if (inARow >= MAX_FAILURES_IN_A_ROW) stopped = `${inARow} emails in a row were refused, so the rest wait. Last answer: ${r.error}`.slice(0, 300);
     } else {
       // Brevo can't take emails right now: this one waits for the next run, and so do the rest.
-      await mark("update email_outbox set last_error = ?2, attempts = attempts + 1 where id = ?1 and status = 'queued'", row.id, r.error.slice(0, 500));
+      await mark("update email_outbox set sent_at = null, last_error = ?2, attempts = attempts + 1 where id = ?1 and status = 'queued'", row.id, r.error.slice(0, 500));
       results.push({ id: row.id, outcome: 'waiting', error: r.error });
       stopped = r.error;
     }
