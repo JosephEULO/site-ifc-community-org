@@ -8,12 +8,13 @@ const ids = (groups: { items: { id: string }[] }[]) => groups.flatMap((g) => g.i
 const tabIds = mobileTabs(featureModules).tabs.map((m) => m.id);
 
 describe('phone menu', () => {
-  it('the tabs are Home, Rooms, Events, Projects (then Me)', () => {
-    expect(tabIds).toEqual(['feed', 'spaces', 'events', 'projects']);
+  it('the tabs are Home, Lounge, Discover (then Me)', () => {
+    expect(tabIds).toEqual(['feed', 'lounge', 'discover']);
   });
   it('a tab switched off makes room for the next page in the menu', () => {
-    const { tabs } = mobileTabs(featureModules.filter((m) => m.id !== 'events'));
-    expect(tabs.map((m) => m.id)).toEqual(['feed', 'spaces', 'projects', 'discover']);
+    const rest = featureModules.filter((m) => m.id !== 'discover');
+    const next = rest.find((m) => !m.mobileTab)!.id;
+    expect(mobileTabs(rest).tabs.map((m) => m.id)).toEqual(['feed', 'lounge', next]);
   });
   for (const signedIn of [true, false]) {
     it(`plain menu, ${signedIn ? 'signed in' : 'signed out'}: tabs plus More hold the computer's menu, once each`, () => {
