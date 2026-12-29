@@ -215,3 +215,7 @@ Impact: StudioTopBar.tsx (one link per width) and navGroups.ts (near-me listed).
 - Scope: index.html (a small recovery script that runs without the app) and core/operations/staleChunkReload.ts. No switch: it must work before the app, and so before any switch, can load. No database, Worker, Cloudflare setting or new package.
 - Considered and not done: assets/404.html (Pages sends that 404 with no Cache-Control, so Cloudflare could keep it at the edge for minutes and browsers for hours); a Pages Function on every file (counts against the free daily requests); "respect existing headers" for the browser cache setting (a live setting for the whole domain, the owner's decision).
 - Undo: revert the commit and release.
+
+## ROLL-320 (Dec 29, 2026): DEV protocol 3.2.0
+
+- ROLL-320 | Upgrade the DEV protocol from 3.0.0 to 3.2.0, through 3.1.0 | depends: ROLL-300 (PR #179, merged) | owner: Claude Duet | branch agent/claude-duet/roll-320-protocol-3-2-0 from main ed0f7b68 | impact: documents only; no module, interface, data, switch, workflow or app file changes; undo: revert the pull request | acceptance: the new AGENTS.md, BUILD-PLAN.md and BUILD-LOG.md instructions are merged with local rules kept; every earlier record is kept byte for byte; the install date is in BUILD-LOG.md; mismatches are listed in HANDOFF.md; PROTOCOL-VERSION is set last | owner request: Dec 29, 2026, one pull request, no merge, tag or deployment | status: In Progress
