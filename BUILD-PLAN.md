@@ -25,7 +25,7 @@ Last revision: 2026-12-06 | ChatGPT | GPT-6.2 | MAES-001 | v2.0.0 template
 - MAES acceptance criteria and exceptions: [specific and testable]
 
 ## Operating instructions
-Read before selecting work. Add or revise tasks only within approved scope; update at every checkpoint, verification failure and merge. Preserve revision history.
+Read before selecting work, together with BUILD-LOG.md: within your assigned task, the next step is the first planned step with no completion entry in BUILD-LOG.md (owner rule R-007). Add or revise tasks only within approved scope; update at every checkpoint, verification failure and merge. Preserve revision history.
 Each task needs unique ID, objective, dependencies, owner, branch, acceptance criteria, test plan, status, evidence links and next action. Pending means unstarted; In Progress means assigned work underway; Completed means builder criteria satisfied; Verified means independent evidence passes; Blocked means a prerequisite is unavailable; Reopened means prior completion failed. Record merge separately; verification does not authorize merge.
 Example (illustrative): P2-004 | searchable directory | depends P1-001 | acceptance: filter returns matching records | Pending | owner unassigned.
 
