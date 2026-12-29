@@ -82,6 +82,8 @@
     },
     "skills": "Habilidades",
     "noLinks": "Nenhum link ainda. Esta seção aparece quando houver algum.",
+    "addLinksPrompt": "Adicione seu site, seu link na bio e suas redes sociais para que os membros encontrem seu trabalho. Só você vê isto até adicionar algum.",
+    "addLinks": "Adicionar links",
     "nothingShared": "Nada compartilhado aqui ainda",
     "aboutMember": "Sobre este membro",
     "moveLabel": "Mover {{name}}",
