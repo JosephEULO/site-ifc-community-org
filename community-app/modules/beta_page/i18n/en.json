@@ -1,0 +1,10 @@
+{
+  "module": {
+    "label": "Pilot program page",
+    "description": "What this module does, for the Super Admin."
+  },
+  "screen": {
+    "title": "Pilot program page",
+    "intro": "Replace this page with the module’s own."
+  }
+}

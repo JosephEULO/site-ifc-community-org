@@ -1,0 +1,10 @@
+{
+  "module": {
+    "label": "Módulo de plantilla",
+    "description": "Qué hace este módulo, para el Super Admin."
+  },
+  "screen": {
+    "title": "Módulo de plantilla",
+    "intro": "Reemplaza esta página por la del módulo."
+  }
+}

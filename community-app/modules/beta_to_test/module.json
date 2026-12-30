@@ -1,0 +1,24 @@
+{
+  "$schema": "../../src/core/modules/manifest.schema.json",
+  "id": "beta_to_test",
+  "kind": "feature",
+  "parent": "beta_hq",
+  "group": "you",
+  "label": "Pilot HQ: To test",
+  "description": "Pilot HQ \u203a To test: the things to try in each testing phase, with It works, Found a problem and Skip, on each kind of device a member uses. With Pilot points (2027 rules) on, a finished item earns 2 points, 2 more when nobody had tested it on that device, and 10 for finishing a whole phase on one device, raised by the multiplier in effect and up to 20 a day. Comes with a starting list for phase 1 (Desktop); you add, change and retire items on the page. Starts off.",
+  "defaultOn": false,
+  "level": {
+    "min": "community",
+    "below": "locked"
+  },
+  "migrations": {
+    "block": [
+      380,
+      389
+    ]
+  },
+  "tables": [
+    "beta_to_test_items",
+    "beta_to_test_results"
+  ]
+}
