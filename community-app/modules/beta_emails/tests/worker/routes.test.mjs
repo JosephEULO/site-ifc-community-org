@@ -134,10 +134,10 @@ test('the preview: the real layout, made-up numbers, every link off, words escap
 
 test('renderBetaEmail: links drawn from settings only, a name can’t become a link, the join link only for B1', () => {
   const e = renderBetaEmail('2', email('2').words, { values: { first_name: '{{whatsapp_link}}' }, links: { whatsapp_link: 'https://chat.whatsapp.com/x', kindness_code_link: 'https://k.example/' } });
-  assert.ok(e.html.includes('href="https://chat.whatsapp.com/x"'));
+  assert.match(e.html, /<a href="https:\/\/chat\.whatsapp\.com\/x"/);
   assert.ok(e.text.startsWith('Two steps to your front door\n\nHi whatsapp_link,'));
   const b1 = renderBetaEmail('B1', email('B1').words, { values: { first_name: 'Alex', link_days: '30' }, buttonHref: 'https://example.test/join/abc' });
-  assert.ok(b1.html.includes('https://example.test/join/abc'));
+  assert.match(b1.html, /href="https:\/\/example\.test\/join\/abc"/, 'the button goes to the join link made at send time');
   assert.ok(b1.text.includes('The link works for 30 days'));
 });
 
