@@ -1,0 +1,70 @@
+{
+  "module": {
+    "label": "Creative Coffee",
+    "description": "Los miembros se apuntan para que los emparejen al azar con otro miembro para un café corto, por video o en persona, y conocer gente de otros oficios. El Super Admin abre y cierra las rondas; el emparejamiento evita bloqueos y repeticiones recientes. Los miembros marcan si se vieron. Empieza apagado."
+  },
+  "eyebrow": "Personas",
+  "title": "Creative Coffee",
+  "intro": "Conoce a alguien nuevo del Collective. Cada ronda te empareja al azar con otro miembro para charlar un rato con un café, por video o en persona.",
+  "signIn": { "title": "Inicia sesión para unirte a Creative Coffee", "body": "Creative Coffee es para los miembros del Collective.", "action": "Iniciar sesión" },
+  "loadFailed": "No se pudo cargar Creative Coffee.",
+  "retry": "Intentar de nuevo",
+  "failed": "No funcionó. Inténtalo de nuevo.",
+  "join": {
+    "title": "Únete a Creative Coffee",
+    "body": "Di cómo te gustaría encontrarte y de qué te encantaría hablar. Te emparejarán con alguien nuevo cuando empiece la próxima ronda.",
+    "action": "Unirme"
+  },
+  "how": { "video": "Por video", "in_person": "En persona", "either": "Por video o en persona" },
+  "form": {
+    "how": "Cómo te gustaría encontrarte",
+    "area": "Tu zona (opcional)",
+    "areaHint": "Ciudad o barrio. Ayuda a emparejarte con alguien cerca para charlas en persona.",
+    "about": "De qué te encantaría hablar (opcional)",
+    "aboutHint": "Por ejemplo “Buscar director de fotografía para mi primer corto” o “Empezar en diseño de sonido”",
+    "shared": "Tu pareja ve tu nombre, cómo te gustaría encontrarte, tu zona y de qué te encantaría hablar."
+  },
+  "settings": {
+    "title": "Estás dentro",
+    "inNow": "Te emparejarán en la próxima ronda.",
+    "pausedNow": "Estás en pausa, así que no te emparejarán hasta que vuelvas.",
+    "edit": "Cambiar",
+    "pause": "Pausar",
+    "resume": "Volver",
+    "leave": "Salir",
+    "leaveSure": "¿Salir de Creative Coffee? Tus charlas pasadas quedan en el historial de tus parejas.",
+    "leaveYes": "Sí, salir",
+    "save": "Guardar",
+    "cancel": "Cancelar"
+  },
+  "round": {
+    "title": "Esta ronda",
+    "dates": "Del {{from}} al {{to}}",
+    "none": "No hay ninguna ronda en curso. Te emparejarán cuando empiece la próxima.",
+    "pair": "Te tocó con:",
+    "trio": "Estás en un grupo de tres con:",
+    "paused": "Estabas en pausa cuando empezó esta ronda, así que no te emparejaron.",
+    "notPaired": "No te emparejaron esta ronda porque no había suficientes personas. Serás de los primeros la próxima vez.",
+    "tip": "Envía un mensaje para acordar una hora. Para charlar en persona, reúnanse en un lugar público."
+  },
+  "partner": {
+    "about": "Le encantaría hablar de: {{about}}",
+    "message": "Escribe a {{name}} desde su perfil",
+    "gone": "Este miembro ya no está disponible.",
+    "goneShort": "Un miembro que se fue"
+  },
+  "mark": { "label": "¿Se encontraron?", "met": "Nos vimos", "missed": "No nos vimos" },
+  "past": { "title": "Charlas pasadas" },
+  "team": {
+    "title": "Equipo: rondas",
+    "counts": "{{members}} miembros dentro, {{paused}} en pausa.",
+    "start": "Empezar una ronda",
+    "close": "Cerrar esta ronda",
+    "from": "Empieza",
+    "to": "Termina",
+    "datesHint": "Deja ambas vacías para una ronda de dos semanas desde hoy.",
+    "started": "Ronda iniciada: {{groups}} parejas o grupos, {{unpaired}} sin pareja.",
+    "roundLine": "{{from}}: {{groups}} grupos, {{met}} dijeron que se vieron, {{unpaired}} sin pareja",
+    "open": "abierta"
+  }
+}

@@ -80,6 +80,12 @@ export const MEMBER_LINKS = {
   'connections.addressee_id': 'delete',
   'connections.requester_id': 'delete',
   'conversation_members.profile_id': 'delete',
+  // Creative Coffee (0170_creative_coffee.sql, ECO-001): a member's settings and the pairs they were in go with them (a pair is about its members); who started a round is only a link.
+  'creative_coffee_members.profile_id': 'delete',
+  'creative_coffee_pairs.a_id': 'delete',
+  'creative_coffee_pairs.b_id': 'delete',
+  'creative_coffee_pairs.c_id': 'delete',
+  'creative_coffee_rounds.created_by': 'null',
   'crew_area_items.added_by': 'null',
   'crew_availability.profile_id': 'delete',
   'crew_gear.out_to': 'null',

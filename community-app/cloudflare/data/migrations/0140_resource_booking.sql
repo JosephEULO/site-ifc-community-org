@@ -29,7 +29,7 @@ create table if not exists resource_booking_requests (
   resource_id text not null references resource_booking_resources (id) on delete cascade,
   requester_id text not null references profiles (id) on delete cascade,
   starts_at text not null,
-  ends_at text not null check (ends_at > starts_at),
+  ends_at text not null, -- after starts_at (checked by the service)
   purpose text not null check (length(purpose) between 1 and 500),
   status text not null default 'pending' check (status in ('pending', 'accepted', 'declined', 'cancelled')),
   decided_note text not null default '' check (length(decided_note) <= 300),

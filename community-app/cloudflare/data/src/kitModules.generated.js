@@ -44,6 +44,16 @@ export const KIT_MODULES = Object.freeze([
     "sample": false
   },
   {
+    "id": "creative_coffee",
+    "parent": null,
+    "rule": {
+      "kind": "min",
+      "tier": "community",
+      "below": "locked"
+    },
+    "sample": false
+  },
+  {
     "id": "gear_exchange",
     "parent": null,
     "rule": {

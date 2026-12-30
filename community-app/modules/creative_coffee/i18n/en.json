@@ -1,0 +1,70 @@
+{
+  "module": {
+    "label": "Creative Coffee",
+    "description": "Members opt in to be paired at random with another member for a short coffee chat, on video or in person, to meet people across crafts. The Super Admin starts and closes rounds; pairing avoids blocks and recent repeats. Members mark whether they met. Starts off."
+  },
+  "eyebrow": "People",
+  "title": "Creative Coffee",
+  "intro": "Meet someone new in the Collective. Each round pairs you at random with another member for a short chat over coffee, on video or in person.",
+  "signIn": { "title": "Sign in to join Creative Coffee", "body": "Creative Coffee is for members of the Collective.", "action": "Sign in" },
+  "loadFailed": "Creative Coffee couldn’t be loaded.",
+  "retry": "Try again",
+  "failed": "That didn’t work. Try again.",
+  "join": {
+    "title": "Join Creative Coffee",
+    "body": "Say how you’d like to meet and what you’d love to talk about. You’ll be paired with someone new when the next round starts.",
+    "action": "Join"
+  },
+  "how": { "video": "On video", "in_person": "In person", "either": "Video or in person" },
+  "form": {
+    "how": "How you’d like to meet",
+    "area": "Your area (optional)",
+    "areaHint": "City or neighbourhood. It helps pair you with someone nearby for in-person chats.",
+    "about": "What you’d love to talk about (optional)",
+    "aboutHint": "Like “Finding a DP for my first short” or “Getting into sound design”",
+    "shared": "Your partner sees your name, how you’d like to meet, your area and what you’d love to talk about."
+  },
+  "settings": {
+    "title": "You’re in",
+    "inNow": "You’ll be paired in the next round.",
+    "pausedNow": "You’re paused, so you won’t be paired until you come back.",
+    "edit": "Change",
+    "pause": "Pause",
+    "resume": "Come back",
+    "leave": "Leave",
+    "leaveSure": "Leave Creative Coffee? Your past chats stay in your partners’ history.",
+    "leaveYes": "Yes, leave",
+    "save": "Save",
+    "cancel": "Cancel"
+  },
+  "round": {
+    "title": "This round",
+    "dates": "{{from}} to {{to}}",
+    "none": "No round is running right now. You’ll be paired when the next one starts.",
+    "pair": "You’re paired with:",
+    "trio": "You’re in a group of three with:",
+    "paused": "You were paused when this round started, so you weren’t paired.",
+    "notPaired": "You weren’t paired this round, because there weren’t enough people. You’ll be first in line next time.",
+    "tip": "Send a message to agree a time. Meet somewhere public for an in-person chat."
+  },
+  "partner": {
+    "about": "Would love to talk about: {{about}}",
+    "message": "Message {{name}} from their profile",
+    "gone": "This member is no longer available.",
+    "goneShort": "A member who left"
+  },
+  "mark": { "label": "Did you meet?", "met": "We met", "missed": "We didn’t meet" },
+  "past": { "title": "Past chats" },
+  "team": {
+    "title": "Team: rounds",
+    "counts": "{{members}} members in, {{paused}} paused.",
+    "start": "Start a round",
+    "close": "Close this round",
+    "from": "Starts",
+    "to": "Ends",
+    "datesHint": "Leave both empty for a two-week round starting today.",
+    "started": "Round started: {{groups}} pairs or groups, {{unpaired}} left unpaired.",
+    "roundLine": "{{from}}: {{groups}} groups, {{met}} said they met, {{unpaired}} unpaired",
+    "open": "open"
+  }
+}

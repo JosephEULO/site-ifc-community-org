@@ -2109,6 +2109,18 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": "beta_hq"
     },
     {
+      "id": "creative_coffee",
+      "label": "Creative Coffee",
+      "description": "Members opt in to be paired at random with another member for a short coffee chat, on video or in person, to meet people across crafts. The Super Admin starts a round (one open at a time) and closes it; pairing never puts two people in a block together, avoids pairs from the last 3 rounds when it can, and makes a trio for an odd one out. Members mark whether they met. Partners see only name, how they'd like to meet, area and what they'd love to talk about. No emails yet. Starts off.",
+      "group": "people",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "module",
+      "code": "M-CREATIVE-COFFEE",
+      "parent": null,
+      "gate": null
+    },
+    {
       "id": "gear_exchange",
       "label": "Gear exchange",
       "description": "Film gear members lend, give away or swap with each other (up to 40 live items each). Another member sends a request, with the days they need it for a loan; the owner accepts or declines and marks a loan returned. No money changes hands through IFC: no prices, fees or deposits are stored. A moderator or the Super Admin can hide an item with a reason. Starts off.",
