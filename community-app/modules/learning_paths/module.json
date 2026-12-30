@@ -1,0 +1,13 @@
+{
+  "$schema": "../../src/core/modules/manifest.schema.json",
+  "id": "learning_paths",
+  "kind": "feature",
+  "parent": "lab_applications",
+  "group": "learn",
+  "label": "Learning paths",
+  "description": "Step-by-step paths, like \"Your first short film\", made of resources, events, challenges, video links and short written lessons. Members start a path, tick steps off and see their progress; staff write and order paths in Learning paths › Manage. For Collective+ Emerging and up. Starts off.",
+  "defaultOn": false,
+  "level": { "min": "emerging", "below": "locked" },
+  "migrations": { "block": [200, 209] },
+  "tables": ["learning_paths", "learning_path_steps", "learning_path_progress", "learning_path_step_done"]
+}
