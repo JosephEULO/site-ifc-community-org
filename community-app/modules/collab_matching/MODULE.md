@@ -9,10 +9,12 @@ Beginner-friendly collaboration matching, built as a feature of **Projects** (no
   short note (280 characters).
 - **Collective+ Emerging** members (and up, by the level in force) see every Beginners welcome project, filtered by role
   and place, and a **Projects that welcome you** list ranked by the roles and place on their own profile.
-- **I'd like to help** sends the owner an ordinary join request (`project_requests`) and the usual `join_request`
-  notification. The owner accepts or declines it on this module's owner page or wherever join requests are answered
-  (`POST /join-requests/:id/answer`): accepting puts the member on the team exactly as any request does. The member can
-  withdraw it the usual way too.
+- **I'd like to help** is checked by this module, then sent through the site's own join path
+  (`POST /projects/:id/join-requests`), so the Projects rules (its level, open projects, one pending request, 20 a day),
+  the join request and the owner's `join_request` notification with its push are exactly the usual ones. The module then
+  records that the request came from here (`POST …/projects/:id/help/sent`). The owner accepts or declines it on this
+  module's owner page or wherever join requests are answered (`POST /join-requests/:id/answer`): accepting puts the
+  member on the team exactly as any request does. The member can withdraw it the usual way too.
 - Below the level, members see the list as a preview (the look-only note) and can't offer.
 
 ## Privacy: matching uses only what people chose to share
@@ -42,7 +44,7 @@ Beginner-friendly collaboration matching, built as a feature of **Projects** (no
 |---|---|
 | Pages | `ui/Screen.tsx` (`/beginners-welcome`), `ui/OwnerScreen.tsx` (`/beginners-welcome/project/:id`) |
 | Calls | `client/api.ts` → `worker/routes.js` |
-| Routes | `GET /m/collab-matching/projects` (`?role=`, `?near=`), `GET …/for-me`, `GET …/mine`, `GET …/roles`, `GET`/`POST …/projects/:id/welcome`, `POST …/projects/:id/help`, `GET …/projects/:id/helpers` |
+| Routes | `GET /m/collab-matching/projects` (`?role=`, `?near=`), `GET …/for-me`, `GET …/mine`, `GET …/roles`, `GET`/`POST …/projects/:id/welcome`, `POST …/projects/:id/help` (the checks), `POST …/projects/:id/help/sent` (the record), `GET …/projects/:id/helpers` |
 | Matching | `worker/match.js` (place words, role ids, scores) |
 | Tables | `collab_matching_projects`, `collab_matching_interest` (`migrations/0150_collab_matching.sql`, block 0150–0159; additive, no existing table changed, no switch row seeded) |
 | Words | `i18n/{en,es,fr,pt}.json` (namespace `mod_collab_matching`) |
@@ -54,8 +56,6 @@ Beginner-friendly collaboration matching, built as a feature of **Projects** (no
   `/beginners-welcome` and `/beginners-welcome/project/:id`.
 - A **Projects that welcome you** card on Discover for Emerging members.
 - A menu entry (Work group) for `/beginners-welcome`.
-- `notifyStatements` in the data service's public door, so an offer also sends the owner's phone or browser push (today
-  the in-app notification is written, as `notify.js` writes it, but no push).
 - A weekly **Projects that welcome you** notice or email needs the scheduler; today the list is worked out when opened.
 
 ## Not in scope

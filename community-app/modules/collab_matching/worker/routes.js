@@ -7,9 +7,10 @@
 //   - an owner marks a project "Beginners welcome", with the roles they would teach and a short note;
 //   - Collective+ Emerging members (the level in force for this module) see those projects, filtered by role and place,
 //     and a "Projects that welcome you" list ranked by the roles and place on their own profile;
-//   - "I'd like to help" sends the owner an ordinary join request (project_requests) plus the usual join_request
-//     notification, so the owner sees it and accepts it where every request is answered (POST /join-requests/:id/answer),
-//     and the member can withdraw it there too. This module only remembers that the request came from here.
+//   - "I'd like to help" is checked here, then sent through the site's own join path (POST /projects/:id/join-requests:
+//     its Projects rules, its join request and the owner's notification and push), so the owner accepts it where every
+//     request is answered (POST /join-requests/:id/answer) and the member can withdraw it there too. This module only
+//     remembers that the request came from here (POST …/help/sent).
 // Members below the level see the list as a preview (access 'view') and can't send. Hidden, trashed, deleted, demo and
 // hibernated people never appear, nor projects that are hidden, trashed, reported, closed, in a private Room or a
 // challenge; blocks either way hide both sides; an owner whose "Who can message me" is Nobody can't be sent offers.
@@ -190,30 +191,33 @@ async function setWelcome({ env, actor, params, request }) {
   return json({ welcome: on });
 }
 
-/** POST /projects/:id/help { roleId?, role, message }: "I'd like to help", sent to the owner as a join request. */
-async function offerHelp({ env, actor, params, request }) {
+/**
+ * POST /projects/:id/help { roleId?, role }: the checks before "I'd like to help". It writes nothing: the app then sends the
+ * offer through the site's own join path (POST /projects/:id/join-requests, which applies the Projects rules, writes the
+ * request and notifies the owner with their push), and records it here with POST /projects/:id/help/sent. Answers
+ * { role }: the role's name to send with the request.
+ */
+async function checkHelp({ env, actor, params, request }) {
   const no = await requireLevel(env, actor, ID);
   if (no) return no;
   if (actor.viewAs) return refused('Viewing the site as a level is look-only.', 403);
   if (!isId(params.id)) return refused("That project isn't there.", 404);
+  const projectsRule = await ruleOf(env, 'projects');
+  if (projectsRule && (await levelAccess(env, actor, projectsRule)) !== 'full') return refused('Joining projects starts at Collective+ Emerging.', 403);
   const project = (await welcomeProjects(env, actor)).find((x) => x.id === params.id);
   if (!project) return refused("That project isn't taking beginners right now.", 404);
   if (project.mine) return refused('This is your own project.');
   if (project.onTeam) return refused("You're already on this team.");
   if (project.asked) return refused('You already asked to join. The owner will answer.');
   const since = new Date(Date.now() - DAY).toISOString();
-  const [mineToday, all, who] = await Promise.all([
+  const [mineToday, who] = await Promise.all([
     env.DB.prepare('select count(*) as n from collab_matching_interest where requester_id = ?1 and created_at > ?2').bind(actor.id, since).first(),
-    env.DB.prepare('select count(*) as n from project_requests where requester_id = ?1 and created_at > ?2').bind(actor.id, since).first(),
     env.DB.prepare('select who_can_message from account_settings where profile_id = ?1').bind(project.owner.id).first(),
   ]);
   if (mineToday.n >= DAILY_HELP_LIMIT) return refused(`You've offered to help on ${DAILY_HELP_LIMIT} projects today. Try again tomorrow.`, 429);
-  if (all.n >= 20) return refused("You've asked to join 20 projects today. Try again tomorrow.", 429);
   if (who?.who_can_message === 'nobody') return refused("This project's owner isn't taking messages right now.", 403);
 
   const body = await readJson(request);
-  const message = trim(body.message);
-  if (chars(message) < 10) return refused('Write a few words about yourself (10 characters or more).');
   const roleId = trim(body.roleId) || null;
   let role = trim(body.role);
   if (roleId) {
@@ -223,19 +227,27 @@ async function offerHelp({ env, actor, params, request }) {
     role = r.label;
   }
   if (chars(role) < 2) return refused("Say which role you'd like to take on.");
+  return json({ role: left(role, 80) });
+}
 
-  const now = nowIso();
-  const requestId = crypto.randomUUID();
-  await env.DB.batch([
-    env.DB.prepare('insert into project_requests (id, project_id, requester_id, role, message, created_at) values (?1, ?2, ?3, ?4, ?5, ?6)')
-      .bind(requestId, project.id, actor.id, left(role, 80), left(message, 1000), now),
-    env.DB.prepare('insert into collab_matching_interest (id, project_id, requester_id, role_id, request_id, created_at) values (?1, ?2, ?3, ?4, ?5, ?6)')
-      .bind(crypto.randomUUID(), project.id, actor.id, roleId, requestId, now),
-    // The owner's notice, as notify.js writes a join_request (never to yourself, never to a deleted account).
-    env.DB.prepare(`insert into notifications (profile_id, kind, actor_id, created_at, link)
-        select ?1, 'join_request', ?2, ?3, ?4 where ?1 is not ?2 and exists (select 1 from profiles p where p.id = ?1 and p.deleted_at is null)`)
-      .bind(project.owner.id, actor.id, now, `/projects/${project.id}`),
-  ]);
+/**
+ * POST /projects/:id/help/sent { requestId, roleId? }: remembers that a join request the member just sent through the site's
+ * own join path came from Beginners welcome, so the owner's page and the daily limit can count it.
+ */
+async function recordHelp({ env, actor, params, request }) {
+  const no = await requireLevel(env, actor, ID);
+  if (no) return no;
+  const body = await readJson(request);
+  const requestId = trim(body.requestId);
+  if (!isId(params.id) || !isId(requestId)) return refused("That request isn't there.", 404);
+  const since = new Date(Date.now() - 10 * 60e3).toISOString();
+  const q = await env.DB.prepare(`select q.id from project_requests q join collab_matching_projects c on c.project_id = q.project_id
+    where q.id = ?1 and q.project_id = ?2 and q.requester_id = ?3 and q.status = 'pending' and q.created_at > ?4
+      and not exists (select 1 from collab_matching_interest i where i.request_id = q.id)`).bind(requestId, params.id, actor.id, since).first();
+  if (!q) return refused("That request isn't there.", 404);
+  const roleId = trim(body.roleId) || null;
+  await env.DB.prepare('insert into collab_matching_interest (id, project_id, requester_id, role_id, request_id, created_at) values (?1, ?2, ?3, ?4, ?5, ?6)')
+    .bind(crypto.randomUUID(), params.id, actor.id, roleId && roleId.length <= 80 ? roleId : null, requestId, nowIso()).run();
   return json({ requestId });
 }
 
@@ -285,6 +297,7 @@ export const routes = [
   { method: 'GET', path: `${BASE}/mine`, module: ID, allow: member, handler: mine },
   { method: 'GET', path: `${BASE}/projects/:id/welcome`, module: ID, allow: member, handler: getWelcome },
   { method: 'POST', path: `${BASE}/projects/:id/welcome`, module: ID, allow: member, handler: setWelcome },
-  { method: 'POST', path: `${BASE}/projects/:id/help`, module: ID, allow: member, handler: offerHelp },
+  { method: 'POST', path: `${BASE}/projects/:id/help`, module: ID, allow: member, handler: checkHelp },
+  { method: 'POST', path: `${BASE}/projects/:id/help/sent`, module: ID, allow: member, handler: recordHelp },
   { method: 'GET', path: `${BASE}/projects/:id/helpers`, module: ID, allow: member, handler: helpers },
 ];

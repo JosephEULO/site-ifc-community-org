@@ -26,7 +26,16 @@ const project = async (owner, { title = 'Night Falls', location = 'Testcity', ki
 };
 const setSwitch = (id, on) => w.db.prepare('insert into community_modules (id, enabled) values (?1, ?2) on conflict (id) do update set enabled = excluded.enabled').bind(id, on ? 1 : 0).run();
 const mark = (who, pid, body = { on: true, learnRoles: ['camera'], note: 'We shoot weekends.' }) => w.call(`${B}/projects/${pid}/welcome`, { method: 'POST', token: who.token, body });
-const help = (who, pid, body = { roleId: 'camera', role: 'Camera', message: 'Hi, I am new and keen to learn.' }) => w.call(`${B}/projects/${pid}/help`, { method: 'POST', token: who.token, body });
+/** "I'd like to help" as the app sends it (client/api.ts offerHelp): this module's check, the site's own join path, then the record. */
+const help = async (who, pid, { roleId = 'camera', role = 'Camera', message = 'Hi, I am new and keen to learn.' } = {}) => {
+  const check = await w.call(`${B}/projects/${pid}/help`, { method: 'POST', token: who.token, body: { roleId, role } });
+  if (check.status !== 200) return check;
+  const sent = await w.call(`/projects/${pid}/join-requests`, { method: 'POST', token: who.token, body: { role: check.body.role, message } });
+  if (sent.status !== 200) return sent;
+  const rec = await w.call(`${B}/projects/${pid}/help/sent`, { method: 'POST', token: who.token, body: { requestId: sent.body, roleId } });
+  assert.equal(rec.status, 200, JSON.stringify(rec.body));
+  return rec;
+};
 
 before(async () => {
   w = await startWorker({ bindings: { AUTH_SECRET: 'test-secret-that-is-long-enough-0123456789' } });
@@ -163,7 +172,6 @@ test('offers are refused on your own project, to an owner who takes no messages,
   const blocker = await person(); const bid = await project(blocker); await mark(blocker, bid);
   await w.db.prepare('insert into member_blocks (blocker_id, blocked_id) values (?1, ?2)').bind(m.id, blocker.id).run();
   assert.equal((await help(m, bid)).status, 404);
-  assert.equal((await help(m, qid, { role: 'Anything', message: 'short' })).status, 403); // who-can-message checked first
   for (let i = 0; i < 5; i++) {
     const o = await person(); const id = await project(o, { title: 'Daily ' + i }); await mark(o, id);
     assert.equal((await help(m, id)).status, 200);
@@ -204,4 +212,29 @@ test('turning it off hides it and keeps the data; turning it back on brings it b
   assert.ok(await w.db.prepare('select 1 from collab_matching_projects where project_id = ?1').bind(pid).first());
   await setSwitch('collab_matching', true);
   assert.ok((await w.call(`${B}/projects`, { token: m.token })).body.projects.some((p) => p.id === pid));
+});
+
+test('the record step only takes the member\'s own fresh pending request on a Beginners welcome project', async () => {
+  await setSwitch('collab_matching', true);
+  const owner = await person(); const pid = await project(owner, { title: 'Record check' }); await mark(owner, pid);
+  const m = await person({ tier: 'storyteller' });
+  const other = await person({ tier: 'storyteller' });
+  const sent = await w.call(`/projects/${pid}/join-requests`, { method: 'POST', token: m.token, body: { role: 'Camera', message: 'I would like to join please.' } });
+  assert.equal(sent.status, 200, JSON.stringify(sent.body));
+  assert.equal((await w.call(`${B}/projects/${pid}/help/sent`, { method: 'POST', token: other.token, body: { requestId: sent.body } })).status, 404);
+  assert.equal((await w.call(`${B}/projects/${pid}/help/sent`, { method: 'POST', token: m.token, body: { requestId: crypto.randomUUID() } })).status, 404);
+  assert.equal((await w.call(`${B}/projects/${pid}/help/sent`, { method: 'POST', token: m.token, body: { requestId: sent.body } })).status, 200);
+  assert.equal((await w.call(`${B}/projects/${pid}/help/sent`, { method: 'POST', token: m.token, body: { requestId: sent.body } })).status, 404);
+});
+
+test('Projects\' own level still applies: with Projects set to Creator, an Emerging member can look but not offer', async () => {
+  await setSwitch('collab_matching', true);
+  const owner = await person(); const pid = await project(owner, { title: 'Creator only' }); await mark(owner, pid);
+  const m = await person({ tier: 'storyteller' });
+  await w.db.prepare("insert into module_access (module_id, rule) values ('projects', ?1) on conflict (module_id) do update set rule = excluded.rule")
+    .bind(JSON.stringify({ kind: 'min', tier: 'filmmaker', below: 'view' })).run();
+  assert.ok((await w.call(`${B}/projects`, { token: m.token })).body.projects.some((p) => p.id === pid));
+  const r = await help(m, pid);
+  assert.equal(r.status, 403);
+  await w.db.prepare("delete from module_access where module_id = 'projects'").run();
 });

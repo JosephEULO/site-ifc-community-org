@@ -49,8 +49,20 @@ export const myProjects = () => call<MyProject[]>(`${BASE}/mine`);
 export const getWelcome = (id: string) => call<Welcome>(`${BASE}/projects/${encodeURIComponent(id)}/welcome`);
 export const setWelcome = (id: string, body: { on: boolean; learnRoles: string[]; note: string }) =>
   call<{ welcome: boolean }>(`${BASE}/projects/${encodeURIComponent(id)}/welcome`, { body });
-export const offerHelp = (id: string, body: { roleId?: string; role: string; message: string }) =>
-  call<{ requestId: string }>(`${BASE}/projects/${encodeURIComponent(id)}/help`, { body });
+/**
+ * "I'd like to help": this module checks the offer, the site's own join path sends it (its Projects rules, the request
+ * and the owner's notice and push), and this module records that it came from Beginners welcome.
+ */
+export async function offerHelp(id: string, body: { roleId?: string; role: string; message: string }): Promise<Result<{ requestId: string }>> {
+  const p = encodeURIComponent(id);
+  const check = await call<{ role: string }>(`${BASE}/projects/${p}/help`, { body: { roleId: body.roleId, role: body.role } });
+  if (!check.ok) return check;
+  const sent = await call<string>(`/projects/${p}/join-requests`, { body: { role: check.value.role, message: body.message } });
+  if (!sent.ok) return sent;
+  // The request is already with the owner; if recording it here fails, it is still an ordinary join request.
+  await call(`${BASE}/projects/${p}/help/sent`, { body: { requestId: sent.value, roleId: body.roleId } });
+  return { ok: true, value: { requestId: sent.value } };
+}
 export const helpers = (id: string) => call<Helper[]>(`${BASE}/projects/${encodeURIComponent(id)}/helpers`);
 /** The site's own join-request answer (Projects), so an offer is accepted where every request is. */
 export const answerRequest = (requestId: string, accept: boolean) =>

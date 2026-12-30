@@ -51,8 +51,14 @@ test('an owner welcomes beginners, a newer member finds the project, offers to h
   assert.deepEqual([welcome.body.welcome, welcome.body.canEdit], [true, false]);
 
   // "I'd like to help", then the owner sees one offer waiting and accepts it; the member is on the team.
-  const sent = await w.call(`${B}/projects/${pid}/help`, { method: 'POST', token: newbie.token, body: { roleId: 'sound', role: 'Sound', message: 'I would love to learn sound.' } });
+  const check = await w.call(`${B}/projects/${pid}/help`, { method: 'POST', token: newbie.token, body: { roleId: 'sound', role: 'Sound' } });
+  assert.deepEqual([check.status, check.body.role], [200, 'Sound Mixer']);
+  const req = await w.call(`/projects/${pid}/join-requests`, { method: 'POST', token: newbie.token, body: { role: check.body.role, message: 'I would love to learn sound.' } });
+  assert.equal(req.status, 200, JSON.stringify(req.body));
+  const sent = await w.call(`${B}/projects/${pid}/help/sent`, { method: 'POST', token: newbie.token, body: { requestId: req.body, roleId: 'sound' } });
   assert.equal(sent.status, 200);
+  const n = await w.db.prepare("select kind from notifications where profile_id = ?1").bind(owner.id).first();
+  assert.equal(n.kind, 'join_request');
   assert.equal((await w.call(`${B}/mine`, { token: owner.token })).body[0].waiting, 1);
   assert.equal((await w.call(`/join-requests/${sent.body.requestId}/answer`, { method: 'POST', token: owner.token, body: { accept: true } })).status, 200);
   const after = await w.call(`${B}/projects`, { token: newbie.token });
