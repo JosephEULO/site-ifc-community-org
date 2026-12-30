@@ -5,7 +5,7 @@
  */
 import { useCallback, useEffect, useId, useState } from 'react';
 import { Link } from 'react-router';
-import { Button, ButtonLink, Card, EmptyState, Icon, PageHeader, Skeleton, fmtDate, isSignedIn, isSuperAdmin, moduleNamespace, useT, useViewer } from '@/core/public';
+import { Button, ButtonLink, Card, EmptyState, Icon, PageHeader, Skeleton, fmtDate, isSignedIn, isSuperAdmin, isSwitchOn, moduleNamespace, useT, useViewer } from '@/core/public';
 import { toTestApi, type Answer, type Device, type Item, type ItemDraft, type PhaseId, type ToTestApi, type ToTestList } from '../client/api';
 
 const NS = moduleNamespace('beta_to_test');
@@ -66,26 +66,30 @@ export default function Screen({ api = toTestApi }: { api?: ToTestApi }) {
       {data === null && (
         <EmptyState title={t('loadFailed')} action={<Button variant="secondary" className={tap} onClick={() => { setData(undefined); void load(); }}>{t('retry')}</Button>}>{null}</EmptyState>
       )}
-      {data && (
+      {data && (() => {
+        // A phase that hasn't started shows its list, but takes answers only from its first day (the data service refuses earlier).
+        const opensOn = data.phase.starts_on > new Date().toISOString().slice(0, 10) ? data.phase.starts_on : null;
+        return (
         <div className="space-y-6">
           <PhasePicker data={data} onPick={(p) => { setData(undefined); setPhase(p); }} />
           <DevicePicker device={device} onPick={setDevice} />
           <p className="text-sm" aria-live="polite">
             <span className="text-text">{t('summary', { done: data.done[device], total: data.total, device: t(`device.${device}A`) })}</span>
             {' · '}
-            <span className="text-muted">{data.points_on ? t('today', { used: data.used_today, cap: data.daily_cap }) : t('notYet')}</span>
+            <span className="text-muted">{opensOn ? t('opens', { date: day(opensOn) }) : data.points_on ? t('today', { used: data.used_today, cap: data.daily_cap }) : t('notYet')}</span>
           </p>
           {data.items.length === 0 && <EmptyState title={t('empty.title')}>{t('empty.body')}</EmptyState>}
           <ol className="space-y-4">
             {data.items.map((item) => (
               <li key={item.id}>
-                <ItemCard item={item} device={device} pointsOn={data.points_on} api={api} canEdit={data.can_edit && isSuperAdmin(viewer)} onChanged={load} />
+                <ItemCard item={item} device={device} pointsOn={data.points_on} opensOn={opensOn} api={api} canEdit={data.can_edit && isSuperAdmin(viewer)} onChanged={load} />
               </li>
             ))}
           </ol>
           {data.can_edit && isSuperAdmin(viewer) && <AddItem phase={data.phase.id} api={api} onAdded={load} />}
         </div>
-      )}
+        );
+      })()}
     </>
   );
 }
@@ -128,7 +132,7 @@ function DevicePicker({ device, onPick }: { device: Device; onPick: (d: Device) 
   );
 }
 
-function ItemCard({ item, device, pointsOn, api, canEdit, onChanged }: { item: Item; device: Device; pointsOn: boolean; api: ToTestApi; canEdit: boolean; onChanged: () => void }) {
+function ItemCard({ item, device, pointsOn, opensOn = null, api, canEdit, onChanged }: { item: Item; device: Device; pointsOn: boolean; opensOn?: string | null; api: ToTestApi; canEdit: boolean; onChanged: () => void }) {
   const { t } = useT(NS);
   const mine = item.mine[device];
   const [answer, setAnswer] = useState<Answer | null>(mine?.answer ?? null);
@@ -165,7 +169,8 @@ function ItemCard({ item, device, pointsOn, api, canEdit, onChanged }: { item: I
         {pointsOn && item.untested_on.includes(device) && <span className="text-tungsten">{t('untested', { device: t(`device.${device}A`) })}</span>}
         {item.testers > 0 && <span>{t('testers', { count: item.testers })}</span>}
       </p>
-      {!item.retired && (
+      {!item.retired && opensOn && <p className="mt-3 text-sm text-muted">{t('answer.opens', { date: day(opensOn) })}</p>}
+      {!item.retired && !opensOn && (
         <div role="group" aria-label={t('answer.group', { title: item.title })} className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
           {(['works', 'problem', 'skip'] as const).map((a) => (
             <button key={a} type="button" aria-pressed={answer === a} disabled={busy}
@@ -176,7 +181,7 @@ function ItemCard({ item, device, pointsOn, api, canEdit, onChanged }: { item: I
           ))}
         </div>
       )}
-      {answer === 'problem' && !item.retired && (
+      {answer === 'problem' && !item.retired && !opensOn && (
         <div className="mt-3 space-y-2">
           <label htmlFor={noteId} className="block text-sm">{t('note.label')}</label>
           <textarea id={noteId} value={note} maxLength={1000} rows={3} onChange={(e) => setNote(e.target.value)} aria-describedby={`${noteId}-hint`}
@@ -190,6 +195,11 @@ function ItemCard({ item, device, pointsOn, api, canEdit, onChanged }: { item: I
       )}
       {said && <p role="status" className="mt-2 text-sm text-tungsten">{said}</p>}
       {failed && <p role="alert" className="mt-2 text-sm text-danger">{t('failed')}</p>}
+      {isSwitchOn('beta_to_test_comments') && !item.retired && (
+        <Link to={`/beta-hq/to-test/${encodeURIComponent(item.id)}`} className={`${tap} mt-2 inline-flex items-center gap-1 text-sm text-tungsten hover:underline`}>
+          <Icon name="comment" className="size-4" />{t('comments')}
+        </Link>
+      )}
       {canEdit && (
         <div className="mt-3 flex flex-wrap gap-2 border-t border-line pt-3">
           <Button variant="ghost" size="sm" className={tap} onClick={() => setEditing(true)}>{t('admin.edit')}</Button>

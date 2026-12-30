@@ -5,16 +5,17 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import type { ToTestApi, ToTestList } from '../../client/api';
 
-const who = vi.hoisted(() => ({ signedIn: true, superAdmin: false }));
+const who = vi.hoisted(() => ({ signedIn: true, superAdmin: false, comments: false }));
 vi.mock('@/core/public', async (orig) => ({
   ...(await orig<typeof import('@/core/public')>()),
   isSignedIn: () => who.signedIn,
   isSuperAdmin: () => who.superAdmin,
+  isSwitchOn: (id: string) => (id === 'beta_to_test_comments' ? who.comments : false),
 }));
 import Screen, { startingDevice } from '../../ui/Screen';
 
 const list = (over: Partial<ToTestList> = {}): ToTestList => ({
-  phase: { id: 'desktop', device: 'desktop', starts_on: '2027-01-01', ends_on: '2027-01-31', now: true },
+  phase: { id: 'desktop', device: 'desktop', starts_on: '2020-01-01', ends_on: '2099-01-31', now: true },
   phases: [
     { id: 'desktop', device: 'desktop', starts_on: '2027-01-01', ends_on: '2027-01-31' },
     { id: 'mobile', device: 'mobile', starts_on: '2027-02-01', ends_on: '2027-03-14' },
@@ -35,7 +36,7 @@ function fakeApi(data: ToTestList | null = list()): ToTestApi & { answer: Return
 }
 const show = (api: ToTestApi) => render(<MemoryRouter><Screen api={api} /></MemoryRouter>);
 
-beforeEach(() => { who.signedIn = true; who.superAdmin = false; window.localStorage.setItem('ifc.pilot.device', 'desktop'); });
+beforeEach(() => { who.signedIn = true; who.superAdmin = false; who.comments = false; window.localStorage.setItem('ifc.pilot.device', 'desktop'); });
 
 describe('To test', () => {
   it('lists the phase’s items with the member’s answers and today’s points', async () => {
@@ -119,6 +120,27 @@ describe('To test', () => {
     show(fakeApi());
     const rooms = await screen.findByRole('group', { name: 'Your answer for “Join a Room”' });
     for (const b of within(rooms).getAllByRole('button')) expect(b.className).toMatch(/min-h-11/);
+  });
+
+  it('a phase that hasn’t started shows its list but no answer buttons, and says when it opens', async () => {
+    const api = fakeApi(list({ phase: { id: 'mobile', device: 'mobile', starts_on: '2099-02-01', ends_on: '2099-03-14', now: false } }));
+    show(api);
+    expect(await screen.findByText('Post on Home')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'It works' })).not.toBeInTheDocument();
+    expect(screen.getAllByText(/^Answers open on /).length).toBe(2);
+    expect(screen.getByText(/This phase opens on /)).toBeInTheDocument();
+  });
+
+  it('each item links to its comments only while the comments switch is on', async () => {
+    show(fakeApi());
+    expect(await screen.findByText('Post on Home')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Comments' })).not.toBeInTheDocument();
+    who.comments = true;
+    document.body.innerHTML = '';
+    show(fakeApi());
+    expect(await screen.findByText('Post on Home')).toBeInTheDocument();
+    const links = screen.getAllByRole('link', { name: 'Comments' });
+    expect(links.map((l) => l.getAttribute('href'))).toEqual(['/beta-hq/to-test/desktop-post', '/beta-hq/to-test/desktop-rooms']);
   });
 
   it('guesses the device from the screen when none was chosen', () => {

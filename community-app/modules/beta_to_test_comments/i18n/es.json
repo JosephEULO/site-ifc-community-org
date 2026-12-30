@@ -1,0 +1,34 @@
+{
+  "module": {
+    "label": "Pilot HQ: comentarios de Para probar",
+    "description": "Un hilo de comentarios en cada elemento de Pilot HQ › Para probar, donde quienes prueban cuentan lo que encontraron y el equipo responde. Los miembros publican y borran sus propios comentarios; Moderadores y el Super Admin pueden retirar cualquiera. Los comentarios no dan puntos. Empieza apagado."
+  },
+  "back": "Volver a Para probar",
+  "eyebrow": "Pilot HQ › Para probar",
+  "open": "Abrir",
+  "heading_one": "{{count}} comentario",
+  "heading_other": "{{count}} comentarios",
+  "empty": "Aún no hay comentarios. Cuenta lo que encontraste o pregunta cómo debería funcionar algo.",
+  "team": "Equipo",
+  "delete": "Borrar",
+  "takeDown": "Retirar",
+  "label": "Añadir un comentario",
+  "hint": "Texto simple, hasta 1.000 caracteres (quedan {{left}}). Los comentarios no dan puntos; para un error, usa también Reportar un error.",
+  "post": "Publicar comentario",
+  "posted": "Comentario publicado.",
+  "removed": "Comentario retirado.",
+  "removeFailed": "No se retiró el comentario. Inténtalo de nuevo.",
+  "failed": "Tu comentario no se publicó. Inténtalo de nuevo.",
+  "closed": "Este elemento se quitó de la lista, así que su hilo está cerrado.",
+  "missing": {
+    "title": "Ese elemento no está aquí",
+    "body": "Puede que se haya quitado. Vuelve a Para probar para ver la lista actual."
+  },
+  "loadFailed": "No se pudieron cargar los comentarios. Inténtalo en un momento.",
+  "retry": "Reintentar",
+  "signIn": {
+    "title": "Inicia sesión para ver los comentarios",
+    "body": "Para probar es para miembros del Collective.",
+    "action": "Iniciar sesión"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "module": {
+    "label": "Pilot HQ : commentaires de À tester",
+    "description": "Un fil de commentaires sur chaque élément de Pilot HQ › À tester, où les testeurs disent ce qu’ils ont trouvé et l’équipe répond. Les membres publient et suppriment leurs propres commentaires ; les Modérateurs et le Super Admin peuvent retirer n’importe lequel. Les commentaires ne rapportent pas de points. Désactivé au départ."
+  },
+  "back": "Retour à À tester",
+  "eyebrow": "Pilot HQ › À tester",
+  "open": "Ouvrir",
+  "heading_one": "{{count}} commentaire",
+  "heading_other": "{{count}} commentaires",
+  "empty": "Pas encore de commentaires. Dites ce que vous avez trouvé, ou demandez comment quelque chose devrait fonctionner.",
+  "team": "Équipe",
+  "delete": "Supprimer",
+  "takeDown": "Retirer",
+  "label": "Ajouter un commentaire",
+  "hint": "Texte simple, jusqu’à 1 000 caractères (il en reste {{left}}). Les commentaires ne rapportent pas de points ; pour un bug, utilisez aussi Signaler un bug.",
+  "post": "Publier",
+  "posted": "Commentaire publié.",
+  "removed": "Commentaire retiré.",
+  "removeFailed": "Le commentaire n’a pas été retiré. Réessayez.",
+  "failed": "Votre commentaire n’a pas été publié. Réessayez.",
+  "closed": "Cet élément a été retiré de la liste, son fil est donc fermé.",
+  "missing": {
+    "title": "Cet élément n’est pas ici",
+    "body": "Il a peut-être été retiré. Revenez à À tester pour voir la liste actuelle."
+  },
+  "loadFailed": "Les commentaires n’ont pas pu être chargés. Réessayez dans un instant.",
+  "retry": "Réessayer",
+  "signIn": {
+    "title": "Connectez-vous pour voir les commentaires",
+    "body": "À tester est réservé aux membres du Collective.",
+    "action": "Se connecter"
+  }
+}

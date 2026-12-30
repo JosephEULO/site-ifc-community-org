@@ -35,7 +35,7 @@ before(async () => {
   boss = await person('super_admin');
   ann = await person();
   ben = await person();
-  // No phase today unless a test sets one, so no multiplier.
+  // No phase today unless a test sets one, so no multiplier. All four start in 2099 for the first tests (before the pilot).
   await setPhases([['release_candidate', '2099-04-05', '2099-04-18'], ['tablet', '2099-03-15', '2099-04-04'], ['mobile', '2099-02-01', '2099-03-14'], ['desktop', '2099-01-01', '2099-01-31']]);
 });
 after(() => w?.mf.dispose());
@@ -78,6 +78,8 @@ test('the starting list for phase 1 (Desktop) is there, and the page opens on th
 });
 
 test('answers: per device, a note only with Found a problem, and bad answers refused', async () => {
+  // From here on Desktop has ended (it still takes answers, with no multiplier); the other phases haven't started.
+  await setPhases([['desktop', '2020-01-01', '2020-01-31']]);
   assert.equal((await answer(ann, 'desktop-post', 'watch', 'works')).status, 400);
   assert.equal((await answer(ann, 'desktop-post', 'desktop', 'maybe')).status, 400);
   assert.equal((await answer(ann, 'nope-nope', 'desktop', 'works')).status, 404);
@@ -86,13 +88,26 @@ test('answers: per device, a note only with Found a problem, and bad answers ref
   assert.equal(p.status, 200);
   assert.equal(p.body.note, 'The photo didn’t upload.');
   assert.equal(p.body.points, 0, 'no points while Pilot points are off');
-  const item = (await get(ann, '/m/beta-to-test/items')).body.items.find((i) => i.id === 'desktop-post');
+  const item = (await get(ann, '/m/beta-to-test/items?phase=desktop')).body.items.find((i) => i.id === 'desktop-post');
   assert.equal(item.mine.desktop.answer, 'works');
   assert.equal(item.mine.mobile.answer, 'problem');
   assert.equal(item.testers, 2);
   assert.deepEqual(item.untested_on, ['tablet']);
   // Another member doesn't see Ann's answers or notes.
-  assert.deepEqual((await get(ben, '/m/beta-to-test/items')).body.items.find((i) => i.id === 'desktop-post').mine, {});
+  assert.deepEqual((await get(ben, '/m/beta-to-test/items?phase=desktop')).body.items.find((i) => i.id === 'desktop-post').mine, {});
+});
+
+test('a phase that hasn’t started takes no answers yet (and earns nothing early); it opens on its first day', async () => {
+  await setPhases([['desktop', day(1), day(30)]]);
+  const early = await answer(ben, 'desktop-members', 'desktop', 'works');
+  assert.equal(early.status, 409);
+  assert.equal(early.body.error, 'phase_not_started');
+  assert.equal(early.body.starts_on, day(1));
+  assert.equal((await w.db.prepare("select count(*) as n from beta_to_test_results where item_id = 'desktop-members'").first()).n, 0, 'nothing saved');
+  await setPhases([['desktop', day(0), day(30)]]);
+  assert.equal((await answer(ben, 'desktop-members', 'desktop', 'skip')).status, 200, 'open on its first day');
+  await setPhases([['desktop', '2020-01-01', '2020-01-31']]);
+  assert.equal((await answer(ben, 'desktop-members', 'desktop', 'skip')).status, 200, 'a phase that has ended still takes answers');
 });
 
 test('with Pilot points on: 2 for an item, 2 more when nobody had tested it on that device; Skip takes them back', async () => {
@@ -124,16 +139,16 @@ test('the multiplier for this phase’s device applies; another device doesn’t
 
 test('To test points stop at 20 a day', async () => {
   const dan = await person();
-  const ids = (await get(dan, '/m/beta-to-test/items')).body.items.map((i) => i.id);
+  const ids = (await get(dan, '/m/beta-to-test/items?phase=desktop')).body.items.map((i) => i.id);
   for (const id of ids.slice(0, 8)) await answer(dan, id, 'desktop', 'works');
   assert.equal(await sum(dan), 20);
-  const used = (await get(dan, '/m/beta-to-test/items')).body.used_today;
+  const used = (await get(dan, '/m/beta-to-test/items?phase=desktop')).body.used_today;
   assert.equal(used, 20);
 });
 
 test('finishing every item of a phase on one device earns +10 once', async () => {
   const eve = await person();
-  const ids = (await get(eve, '/m/beta-to-test/items')).body.items.map((i) => i.id);
+  const ids = (await get(eve, '/m/beta-to-test/items?phase=desktop')).body.items.map((i) => i.id);
   let last;
   for (const id of ids) last = await answer(eve, id, 'mobile', 'works');
   assert.equal(last.body.phase_done, true);

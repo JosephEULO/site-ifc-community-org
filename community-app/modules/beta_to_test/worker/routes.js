@@ -116,6 +116,11 @@ async function answer({ env, actor, request, params }) {
   const item = isItemId(params.id) ? await env.DB.prepare('select id, phase_id, retired_at from beta_to_test_items where id = ?1').bind(params.id).first() : null;
   if (!item) return refused('That item isn’t here.', 404);
   if (item.retired_at) return refused('That item was taken off the list.', 409);
+  // A phase that hasn't started takes no answers yet, so nobody earns points early on its items (reviewer, PR #191).
+  const phase = (await pilotPhases(env)).find((p) => p.id === item.phase_id);
+  if (phase && phase.starts_on > nowIso().slice(0, 10)) {
+    return json({ error: 'phase_not_started', errors: [`This phase opens on ${phase.starts_on}.`], starts_on: phase.starts_on }, 409);
+  }
   const note = b.answer === 'problem' ? clean(b.note, 1000) : '';
   const at = nowIso();
   const was = await env.DB.prepare('select answer, first_done_at from beta_to_test_results where item_id = ?1 and profile_id = ?2 and device = ?3')

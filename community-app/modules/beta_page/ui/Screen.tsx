@@ -23,7 +23,7 @@ export default function Screen({ load = getInfo }: { load?: () => Promise<PilotI
   const actions = member
     ? (isSwitchOn('beta_hq') ? <ButtonLink to="/beta-hq" className={tap}>{t('cta.hq')}</ButtonLink> : <ButtonLink to="/report-bug" variant="secondary" className={tap}>{t('cta.report')}</ButtonLink>)
     : (
-      <div className="flex flex-col items-start gap-2">
+      <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3">
         <ButtonLink to="/join" className={tap}>{t('cta.request')}</ButtonLink>
         <ButtonLink to="/sign-in" variant="ghost" className={tap}>{t('cta.signIn')}</ButtonLink>
       </div>
@@ -32,7 +32,8 @@ export default function Screen({ load = getInfo }: { load?: () => Promise<PilotI
   return (
     <article className="space-y-8">
       <PageHeader eyebrow={t('hero.eyebrow')} title={t('hero.title')}>{t('hero.intro')}</PageHeader>
-      <div className="flex flex-wrap items-center gap-4">
+      {/* The invitation line sits under the buttons, never beside them (QA on the live page, Dec 30). */}
+      <div className="space-y-3">
         {actions}
         {!member && <p className="text-sm text-muted">{t('cta.inviteOnly')}</p>}
       </div>

@@ -37,7 +37,10 @@
   "testers_one": "{{count}} testeur jusqu’ici",
   "testers_other": "{{count}} testeurs jusqu’ici",
   "open": "Ouvrir",
+  "opens": "Cette phase commence le {{date}}. Vous pouvez déjà lire quoi tester ; les réponses ouvrent ce jour-là.",
+  "comments": "Commentaires",
   "answer": {
+    "opens": "Les réponses ouvrent le {{date}}.",
     "group": "Votre réponse pour « {{title}} »",
     "works": "Ça marche",
     "problem": "Problème trouvé",
