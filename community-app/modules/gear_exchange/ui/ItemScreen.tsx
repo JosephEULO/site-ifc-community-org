@@ -145,11 +145,11 @@ function RequestList({ requests, owner, item, onAct }: { requests: GearRequest[]
             {r.wanted_from && r.wanted_to && <p className="text-sm text-muted">{t('request.days', { from: day(r.wanted_from), to: day(r.wanted_to) })}</p>}
             <p className="whitespace-pre-line text-sm">{r.message}</p>
             <div className="flex flex-wrap gap-2">
-              {owner && r.status === 'pending' && item?.status === 'available' && <Button size="sm" className={tap} onClick={() => onAct(r, 'accept')}>{t('request.accept')}</Button>}
-              {owner && r.status === 'pending' && <Button size="sm" variant="secondary" className={tap} onClick={() => onAct(r, 'decline')}>{t('request.decline')}</Button>}
-              {owner && r.status === 'accepted' && item?.status === 'lent' && <Button size="sm" variant="secondary" className={tap} onClick={() => onAct(r, 'returned')}>{t('request.returned')}</Button>}
-              {owner && r.requester.handle && <ButtonLink to={`/members/${r.requester.handle}`} variant="ghost" size="sm" className={tap}>{t('request.profile')}</ButtonLink>}
-              {!owner && r.status === 'pending' && <Button size="sm" variant="ghost" className={tap} onClick={() => onAct(r, 'cancel')}>{t('request.cancel')}</Button>}
+              {owner && r.status === 'pending' && item?.status === 'available' && <Button className={tap} onClick={() => onAct(r, 'accept')}>{t('request.accept')}</Button>}
+              {owner && r.status === 'pending' && <Button variant="secondary" className={tap} onClick={() => onAct(r, 'decline')}>{t('request.decline')}</Button>}
+              {owner && r.status === 'accepted' && item?.status === 'lent' && <Button variant="secondary" className={tap} onClick={() => onAct(r, 'returned')}>{t('request.returned')}</Button>}
+              {owner && r.requester.handle && <ButtonLink to={`/members/${r.requester.handle}`} variant="ghost" className={tap}>{t('request.profile')}</ButtonLink>}
+              {!owner && r.status === 'pending' && <Button variant="ghost" className={tap} onClick={() => onAct(r, 'cancel')}>{t('request.cancel')}</Button>}
             </div>
           </Card>
         </li>

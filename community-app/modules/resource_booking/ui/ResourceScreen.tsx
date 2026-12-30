@@ -173,17 +173,17 @@ function RequestRow({ r, owner, onAct }: { r: Booking; owner: boolean; onAct: Ac
           <label htmlFor={noteId} className="block text-sm">{t('cancelWhy')}</label>
           <input id={noteId} required minLength={3} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} className={`${field} ${tap}`} />
           <div className="flex flex-wrap gap-2">
-            <Button type="submit" size="sm" className={tap}>{t('cancelBooking')}</Button>
-            <Button type="button" size="sm" variant="secondary" className={tap} onClick={() => setCancelling(false)}>{t('form.cancel')}</Button>
+            <Button type="submit" className={tap}>{t('cancelBooking')}</Button>
+            <Button type="button" variant="secondary" className={tap} onClick={() => setCancelling(false)}>{t('form.cancel')}</Button>
           </div>
         </form>
       ) : (
         <div className="flex flex-wrap gap-2">
-          {owner && r.status === 'pending' && <Button size="sm" className={tap} onClick={() => onAct(r, 'accept')}>{t('accept')}</Button>}
-          {owner && r.status === 'pending' && <Button size="sm" variant="secondary" className={tap} onClick={() => onAct(r, 'decline')}>{t('decline')}</Button>}
-          {owner && r.status === 'accepted' && <Button size="sm" variant="ghost" className={tap} onClick={() => setCancelling(true)}>{t('cancelBooking')}</Button>}
-          {owner && r.requester.handle && <ButtonLink to={`/members/${r.requester.handle}`} variant="ghost" size="sm" className={tap}>{t('profile')}</ButtonLink>}
-          {!owner && ['pending', 'accepted'].includes(r.status) && <Button size="sm" variant="ghost" className={tap} onClick={() => onAct(r, 'cancel')}>{t('cancelBooking')}</Button>}
+          {owner && r.status === 'pending' && <Button className={tap} onClick={() => onAct(r, 'accept')}>{t('accept')}</Button>}
+          {owner && r.status === 'pending' && <Button variant="secondary" className={tap} onClick={() => onAct(r, 'decline')}>{t('decline')}</Button>}
+          {owner && r.status === 'accepted' && <Button variant="ghost" className={tap} onClick={() => setCancelling(true)}>{t('cancelBooking')}</Button>}
+          {owner && r.requester.handle && <ButtonLink to={`/members/${r.requester.handle}`} variant="ghost" className={tap}>{t('profile')}</ButtonLink>}
+          {!owner && ['pending', 'accepted'].includes(r.status) && <Button variant="ghost" className={tap} onClick={() => onAct(r, 'cancel')}>{t('cancelBooking')}</Button>}
         </div>
       )}
     </Card>

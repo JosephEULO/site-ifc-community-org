@@ -4,8 +4,9 @@
 //
 // A member's timeline lists what they have already done in the open on the site, newest first: when they joined, their
 // posts outside Rooms (shown to everyone or to members), the projects they started or joined and the events they host,
-// all outside Rooms. Nothing private is ever on it: no Room posts, messages, votes, saves, blocks or anything hidden,
-// in the bin or demo. Each member chooses who sees theirs: only them (the start, and what no choice means) or members.
+// all outside Rooms and only from areas switched on. Nothing private is ever on it: no Room posts, messages, votes, saves,
+// blocks or anything hidden, in the bin, demo or waiting on a moderator's look at a report. Each member chooses who sees
+// theirs: only them (the start, and what no choice means) or members.
 // A block either way, a deleted or hibernated member, or a member who keeps theirs to themselves all read as not here.
 // This is not the Admin member activity page (ACT-001), which is for the team.
 import { json, member, readJson, nowIso, requireLevel } from '../../../cloudflare/data/src/public.js';
@@ -32,9 +33,16 @@ export function readCursor(raw) {
   return { at, k };
 }
 
+/** A site area's switch (Projects, Challenges, Events): a missing row means on, as moduleOn reads it (none has a gate). */
+const areaOn = (id) => `coalesce((select enabled from community_modules where id = '${id}'), 1) = 1`;
+/** A project the Projects pages would show anyone: not binned, hidden, demo or waiting on a moderator's look at a report. */
+const openProject = (p) => `${p}.space_id is null and ${p}.trashed_at is null and ${p}.hidden_at is null and ${p}.is_demo = 0
+      and not exists (select 1 from project_reports r where r.project_id = ${p}.id and r.status = 'open')
+      and case when ${p}.kind = 'challenge' then ${areaOn('challenges')} else ${areaOn('projects')} end`;
+
 /**
  * Everything public a member did, as one list: kind, id, title, at, and k (kind:id, the tie-break). ?1 is the member.
- * Only what any signed-in member could already find on the site, and only outside Rooms.
+ * Only what any signed-in member could already find on the site, only outside Rooms, and only from areas switched on.
  */
 const ITEMS = `
   select 'joined' as kind, p.id as id, '' as title, p.created_at as at, 'joined:' || p.id as k from profiles p where p.id = ?1
@@ -45,17 +53,16 @@ const ITEMS = `
   union all
   select case when pr.kind = 'challenge' then 'challenge' else 'project' end, pr.id, pr.title, pr.created_at,
       'project:' || pr.id
-    from projects pr where pr.owner_id = ?1 and pr.space_id is null and pr.trashed_at is null and pr.hidden_at is null and pr.is_demo = 0
+    from projects pr where pr.owner_id = ?1 and ${openProject('pr')}
   union all
   select case when pr.kind = 'challenge' then 'challenge_joined' else 'project_joined' end, pr.id, pr.title, pm.joined_at,
       'project_joined:' || pr.id
     from project_members pm join projects pr on pr.id = pm.project_id
-    where pm.profile_id = ?1 and (pr.owner_id is null or pr.owner_id <> ?1) and pr.space_id is null and pr.trashed_at is null
-      and pr.hidden_at is null and pr.is_demo = 0
+    where pm.profile_id = ?1 and (pr.owner_id is null or pr.owner_id <> ?1) and ${openProject('pr')}
   union all
   select 'event', e.id, e.title, e.created_at, 'event:' || e.id
     from events e where e.created_by = ?1 and e.space_id is null and e.trashed_at is null and e.is_demo = 0
-      and e.approval = 'approved' and e.status <> 'cancelled'`;
+      and e.approval = 'approved' and e.status <> 'cancelled' and ${areaOn('events')}`;
 
 /** One page of a member's timeline, newest first. */
 async function page(env, profileId, rawCursor) {

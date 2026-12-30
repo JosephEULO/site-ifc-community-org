@@ -135,6 +135,26 @@ test('only members I show it to see it; blocks, deleted and hibernated members r
   assert.equal((await get(ben, of(ann))).status, 404, 'back to only me');
 });
 
+test('a project under an open report, and items from an area that is switched off, stay off the timeline', async () => {
+  await switchTo(true);
+  const fay = await person('member', 'Fay Ito');
+  const reported = await project(fay, { title: 'Reported one' });
+  const cleared = await project(fay, { title: 'Report closed' });
+  const kept = await project(fay, { title: 'Fine one' });
+  const challenge = await project(fay, { title: 'A challenge', kind: 'challenge' });
+  const ev = await event(fay, { title: 'Open mic' });
+  await w.db.prepare("insert into project_reports (project_id, reporter_id, reason, status) values (?1, ?2, 'spam', 'open'), (?3, ?2, 'spam', 'dismissed')")
+    .bind(reported, ann.id, cleared).run();
+  const ids = async () => (await get(fay, ME)).body.items.map((i) => i.id).filter(Boolean);
+  assert.deepEqual((await ids()).sort(), [cleared, kept, challenge, ev].sort());
+  const area = (id, on) => w.db.prepare('insert into community_modules (id, enabled) values (?1, ?2) on conflict (id) do update set enabled = excluded.enabled').bind(id, on ? 1 : 0).run();
+  await area('projects', false); await area('challenges', false); await area('events', false);
+  assert.deepEqual(await ids(), []);
+  await area('projects', true);
+  assert.deepEqual((await ids()).sort(), [cleared, kept].sort());
+  await area('challenges', true); await area('events', true);
+});
+
 test('pages of 25, newest first, with no item twice even when times tie', async () => {
   await switchTo(true);
   const cal = await person('member', 'Cal Diaz');

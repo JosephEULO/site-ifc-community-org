@@ -109,7 +109,7 @@ export function PlaceCard({ place, onSave }: { place: Place; onSave: (saved: boo
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <span className="text-xs text-muted">{t('place.by', { name: place.owner.display_name })}</span>
         {!place.mine && place.status === 'live' && (
-          <Button variant="ghost" size="sm" className={tap} aria-pressed={place.saved} onClick={() => void onSave(!place.saved)}>
+          <Button variant="ghost" className={tap} aria-pressed={place.saved} onClick={() => void onSave(!place.saved)}>
             <Icon name="saved" className="size-4" />{place.saved ? t('place.saved') : t('place.save')}
           </Button>
         )}

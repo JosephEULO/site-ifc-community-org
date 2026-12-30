@@ -9,7 +9,8 @@ posts outside Rooms (shown to everyone or to members), the projects and challeng
 they host (approved, not cancelled), each with a link to it. It pages 25 at a time with Show older.
 
 It only ever lists what any signed-in member could already find on the site. Never on it: anything in a Room, private
-messages, votes, saves, bookmarks, blocks, hidden or binned items, demo items, pending or cancelled events.
+messages, votes, saves, bookmarks, blocks, hidden or binned items, demo items, projects waiting on a moderator's look
+at a report, pending or cancelled events, and anything from Projects, Challenges or Events while that area is switched off.
 
 Each member chooses who sees theirs: **Only you** (where everyone starts, and what no choice means) or **Members of the
 Collective**. Someone you have blocked, or who has blocked you, sees "This timeline isn't shown", the same as for a member who

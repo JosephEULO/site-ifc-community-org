@@ -80,7 +80,7 @@ function ThisRound({ data, onMark }: { data: CoffeeState; onMark: (id: string, m
                     <p className="font-medium">{p.display_name}</p>
                     <p className="text-sm text-muted">{t(`how.${p.how ?? 'either'}`)}{p.area ? ` · ${p.area}` : ''}</p>
                     {p.about && <p className="mt-1 text-sm">{t('partner.about', { about: p.about })}</p>}
-                    {p.handle && <ButtonLink to={`/members/${p.handle}`} variant="secondary" size="sm" className={`${tap} mt-2`}><Icon name="messages" className="size-4" />{t('partner.message', { name: p.display_name })}</ButtonLink>}
+                    {p.handle && <ButtonLink to={`/members/${p.handle}`} variant="secondary" className={`${tap} mt-2`}><Icon name="messages" className="size-4" />{t('partner.message', { name: p.display_name })}</ButtonLink>}
                   </>
                 )}
               </li>
@@ -128,16 +128,16 @@ function MySettings({ me, onEdit, onPause, onLeave }: { me: Settings; onEdit: ()
       <p className="text-sm text-muted">{t(`how.${me.how}`)}{me.area ? ` · ${me.area}` : ''}</p>
       {me.about && <p className="text-sm">{t('partner.about', { about: me.about })}</p>}
       <div className="flex flex-wrap gap-2 pt-2">
-        <Button variant="secondary" size="sm" className={tap} onClick={onEdit}>{t('settings.edit')}</Button>
-        <Button variant="ghost" size="sm" className={tap} onClick={() => onPause(!me.paused)}>{me.paused ? t('settings.resume') : t('settings.pause')}</Button>
-        {!leaving && <Button variant="ghost" size="sm" className={tap} onClick={() => setLeaving(true)}>{t('settings.leave')}</Button>}
+        <Button variant="secondary" className={tap} onClick={onEdit}>{t('settings.edit')}</Button>
+        <Button variant="ghost" className={tap} onClick={() => onPause(!me.paused)}>{me.paused ? t('settings.resume') : t('settings.pause')}</Button>
+        {!leaving && <Button variant="ghost" className={tap} onClick={() => setLeaving(true)}>{t('settings.leave')}</Button>}
       </div>
       {leaving && (
         <div className="space-y-2 border-t border-line pt-2">
           <p className="text-sm">{t('settings.leaveSure')}</p>
           <div className="flex flex-wrap gap-2">
-            <Button size="sm" className={tap} onClick={onLeave}>{t('settings.leaveYes')}</Button>
-            <Button size="sm" variant="secondary" className={tap} onClick={() => setLeaving(false)}>{t('settings.cancel')}</Button>
+            <Button className={tap} onClick={onLeave}>{t('settings.leaveYes')}</Button>
+            <Button variant="secondary" className={tap} onClick={() => setLeaving(false)}>{t('settings.cancel')}</Button>
           </div>
         </div>
       )}

@@ -109,7 +109,7 @@ function MyBookings({ api }: { api: BookingApi }) {
         <div className="flex items-center gap-2">
           <span className="label-caps text-xs">{t(`requestStatus.${b.status}`)}</span>
           {open && ['pending', 'accepted'].includes(b.status) && (
-            <Button variant="ghost" size="sm" className={tap} onClick={async () => { if ((await api.decide(b.id, 'cancel')).ok) void load(); }}>{t('cancelBooking')}</Button>
+            <Button variant="ghost" className={tap} onClick={async () => { if ((await api.decide(b.id, 'cancel')).ok) void load(); }}>{t('cancelBooking')}</Button>
           )}
         </div>
       </Card>

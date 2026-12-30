@@ -115,7 +115,7 @@ function SentRequests({ api }: { api: GearApi }) {
             </div>
             <div className="flex items-center gap-2">
               <span className="label-caps text-xs">{t(`requestStatus.${r.status}`)}</span>
-              {r.status === 'pending' && <Button variant="ghost" size="sm" className={tap} onClick={async () => { if (await api.decide(r.id, 'cancel')) void load(); }}>{t('request.cancel')}</Button>}
+              {r.status === 'pending' && <Button variant="ghost" className={tap} onClick={async () => { if (await api.decide(r.id, 'cancel')) void load(); }}>{t('request.cancel')}</Button>}
             </div>
           </Card>
         </li>
