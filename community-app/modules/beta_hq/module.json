@@ -1,0 +1,14 @@
+{
+  "$schema": "../../src/core/modules/manifest.schema.json",
+  "id": "beta_hq",
+  "kind": "module",
+  "parent": "beta_builder_scorecard",
+  "group": "you",
+  "label": "Pilot HQ",
+  "description": "Pilot HQ, the members' hub for the pilot program: My scorecard shows a member's Pilot points, their step toward free months of Collective+, the multiplier in effect now and their To test progress; the To test tab is its own switch. Needs Pilot Builder points on. Starts off.",
+  "defaultOn": false,
+  "level": {
+    "min": "community",
+    "below": "locked"
+  }
+}

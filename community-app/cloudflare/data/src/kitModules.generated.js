@@ -12,5 +12,35 @@ export const KIT_MODULES = Object.freeze([
       "below": "locked"
     },
     "sample": true
+  },
+  {
+    "id": "beta_hq",
+    "parent": "beta_builder_scorecard",
+    "rule": {
+      "kind": "min",
+      "tier": "community",
+      "below": "locked"
+    },
+    "sample": false
+  },
+  {
+    "id": "beta_page",
+    "parent": null,
+    "rule": {
+      "kind": "min",
+      "tier": "community",
+      "below": "locked"
+    },
+    "sample": false
+  },
+  {
+    "id": "beta_to_test",
+    "parent": "beta_hq",
+    "rule": {
+      "kind": "min",
+      "tier": "community",
+      "below": "locked"
+    },
+    "sample": false
   }
 ]);

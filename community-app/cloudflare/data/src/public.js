@@ -9,3 +9,12 @@ export { json, readJson, nowIso, HttpError } from './http.js';
 export { anyone, member, moderator, superAdmin } from './policies.js';
 export { requireLevel, levelAccess, kitModuleOn } from './entitlements.js';
 export { auditStatement } from './audit.js';
+
+// Pilot program (docs/beta/BETA-PROGRAM.md; modules beta_hq, beta_to_test and beta_page): what the pages read and the
+// one way they record To test points, so the ledger's rules (multipliers, the 20-a-day cap, once per item) stay in one place.
+export { betaPointsOn, boostNow, toTestUsed, phases as pilotPhases } from './modules/betaPoints.js';
+export {
+  BETA_POINTS, BOOSTS, TO_TEST_DAILY_CAP, DEVICES, phaseOn, STEP_POINTS, BASE_STEPS, MONTH_CAPS, BONUS_EVERY, MAX_BONUS_STEPS, standing,
+} from './modules/betaRules.js';
+export { scorecardOn, totalOf as pilotPointsOf, recordToTestPoints, takeBackToTestPoints, recordPhaseCompletePoints } from './modules/builder.js';
+export { pilotStageOf, FOUNDING_CUTOFF } from './modules/foundingMember.js';
