@@ -73,11 +73,12 @@ import { runSignupPhotoCleanup } from './frontDoorV2.js';
 import { runListingArchive } from './listings.js';
 import { runChapterRoles } from './chapterRoles.js';
 import { runChapterMeetups } from './chapterMeetups.js';
-import { NOTICE_TEMPLATE, dropNoticeEmail, noticeEmailRoutes, prepareNoticeEmail, renderNoticeEmail, runNoticeEmails } from './noticeEmails.js';
+import { NOTICE_TEMPLATE, ROOM_KEPT, dropNoticeEmail, noticeEmailRoutes, prepareNoticeEmail, renderNoticeEmail, runNoticeEmails } from './noticeEmails.js';
 import { moduleAccessFor } from './projects.js';
 import { editedLevelName } from '../levelEdits.js';
 import { brandedEmail, emailTemplateV2On, emailSignature, layoutWords, emailButton, DEFAULT_SIGNATURE } from '../emailLayout.js';
 import { signatureAreaBlock, signatureAreaOptions } from '../emailSignatureArea.js';
+import { MODULE_EMAIL_TEMPLATE, prepareModuleEmail, renderModuleEmail } from '../moduleEmail.js';
 import { sendTransactionalEmail, fallbackReady, senderOrder, primaryOf, providerReady, brevoKey, senderOf, updatesSenderOf, ACCOUNT_SENDER_NAME, storedMessageId, RESEND_ID_PREFIX, CLOUDFLARE_ID_PREFIX } from '../email.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
@@ -136,6 +137,16 @@ export async function brevoRoom(env) {
  * every email it took today (email_send_counts, sign-in codes too, and the newsletter's, which that table leaves out), less
  * the emails already waiting.
  */
+/**
+ * Brevo's emails left today counting every email it took (sign-in codes too), without the waiting ones: what a kit
+ * module's own emails may use above ROOM_KEPT (src/moduleEmail.js), so a large one never takes the sign-in codes' room.
+ */
+export async function roomBeforeReserve(env) {
+  const all = await env.DB.prepare("select n from email_send_counts where day = ?1 and provider = 'brevo' and outcome = 'sent'").bind(nyToday()).first();
+  const letters = await env.DB.prepare('select sent + confirms as n from newsletter_daily where day = ?1').bind(nyToday()).first();
+  return Math.min(await brevoRoom(env), 300 - (all?.n ?? 0) - (letters?.n ?? 0));
+}
+
 export async function noticeRoom(env) {
   const all = await env.DB.prepare("select n from email_send_counts where day = ?1 and provider = 'brevo' and outcome = 'sent'").bind(nyToday()).first();
   const letters = await env.DB.prepare('select sent + confirms as n from newsletter_daily where day = ?1').bind(nyToday()).first();
@@ -1001,6 +1012,8 @@ function renderEmailV2(template, data, opts) {
 }
 /** One email, as plain text and simple HTML, in the recipient's language (data.lang; English when unknown). */
 function renderEmail(template, data, opts) {
+  // A kit module's own email was drawn when it was queued (src/moduleEmail.js).
+  if (template === MODULE_EMAIL_TEMPLATE) return renderModuleEmail(data);
   // member_notice_emails has its own words and both looks (noticeEmails.js).
   if (template === NOTICE_TEMPLATE) return renderNoticeEmail(data, opts);
   if (opts.v2) return renderEmailV2(template, data, opts);
@@ -1297,14 +1310,16 @@ function newsletterWords(lang) {
 
 // send-emails: the email outbox ---------------------------------------------------------------------------------------
 
-const ALL_TEMPLATES = [...EMAIL_TEMPLATES, ...MEMBERSHIP_EMAIL_TEMPLATES, ...OPERATIONS_EMAIL_TEMPLATES, ...COMMUNITY_EMAIL_TEMPLATES, ...GUIDE_EMAIL_TEMPLATES];
+// MODULE_EMAIL_TEMPLATE: an email a kit module drew itself (src/moduleEmail.js), sent as it is while its switches are on.
+const ALL_TEMPLATES = [...EMAIL_TEMPLATES, ...MEMBERSHIP_EMAIL_TEMPLATES, ...OPERATIONS_EMAIL_TEMPLATES, ...COMMUNITY_EMAIL_TEMPLATES, ...GUIDE_EMAIL_TEMPLATES, MODULE_EMAIL_TEMPLATE];
 /**
  * Which sender each email comes from (src/email.js). Member updates come from UPDATES_SENDER_EMAIL (hello@), with
- * Reply-To to it: the weekly summary, the emails about who reached out, the Community Guide's emails, and the newsletter (runNewsletter). Everything else
+ * Reply-To to it: the weekly summary, the emails about who reached out, the Community Guide's emails, a kit module's own
+ * emails (src/moduleEmail.js) and the newsletter (runNewsletter). Everything else
  * is account email from BREVO_SENDER_EMAIL (support@): the Lab's application notices, trial and payment notices,
  * invites, support and bug-report mail to the team, the health alert, onboarding invites and sign-in codes.
  */
-export const UPDATE_TEMPLATES = [...COMMUNITY_EMAIL_TEMPLATES, ...GUIDE_EMAIL_TEMPLATES];
+export const UPDATE_TEMPLATES = [...COMMUNITY_EMAIL_TEMPLATES, ...GUIDE_EMAIL_TEMPLATES, MODULE_EMAIL_TEMPLATE];
 export const streamOf = (template) => (UPDATE_TEMPLATES.includes(template) ? 'updates' : 'account');
 
 /** send-emails addressFor: the member's sign-in email, unless the account is deleted or an AI account. */
@@ -1322,7 +1337,9 @@ async function withMemberLanguage(env, profileId, data) {
 }
 
 /** send-emails prepare: what's made at send time. Null cancels the email. */
-async function prepareEmail(env, row, data, site) {
+async function prepareEmail(env, row, data, site, to = null) {
+  // A kit module's own email: only while every switch it names is on and the person still wants it (src/moduleEmail.js).
+  if (row.template === MODULE_EMAIL_TEMPLATE) return prepareModuleEmail(env, data, row.profile_id, to);
   if (row.template === NOTICE_TEMPLATE) return prepareNoticeEmail(env, row, data, { site, api: publicUrl(env) });
   // A guide email's one-click unsubscribe link is made now; opening it only turns guide emails off.
   if (row.template.startsWith('guide_')) {
@@ -1379,7 +1396,14 @@ export async function runEmailOutbox(env) {
     return { status: 503, body: { error: BREVO_NOT_CONNECTED, connected: false, waiting } };
   }
   const site = siteUrl(env);
-  const rows = (await env.DB.prepare("select id, template, profile_id, data, status, created_at, last_error from email_outbox where status = 'queued' and (sent_at is null or sent_at < ?1) order by id limit 50").bind(ago(OUTBOX_HELD_MS)).all()).results;
+  // A kit module's own emails (src/moduleEmail.js) go after the others and keep ROOM_KEPT of Brevo's day for sign-in
+  // codes: above it through Brevo, at or below it through a fallback when one is ready, otherwise not today (left out of
+  // this run, so they never hold up the emails behind them).
+  let kept = await roomBeforeReserve(env);
+  const modulesNow = kept > ROOM_KEPT || fallbackReady(env);
+  const rows = (await env.DB.prepare(`select id, template, profile_id, data, status, created_at, last_error from email_outbox where status = 'queued'
+    and (sent_at is null or sent_at < ?1) and (?2 = 1 or template <> ?3) order by (template = ?3), id limit 50`)
+    .bind(ago(OUTBOX_HELD_MS), modulesNow ? 1 : 0, MODULE_EMAIL_TEMPLATE).all()).results;
   const results = [];
   const v2 = await emailTemplateV2On(env); // the branded layout (email_template_v2), read once per run
   const signature = v2 ? await emailSignature(env) : null;
@@ -1402,7 +1426,7 @@ export async function runEmailOutbox(env) {
     try {
       // The address is a database read too: if it fails, this email waits like one that can't be made (NOTICE-003).
       to = await addressFor(env, row.profile_id);
-      if (to) data = await prepareEmail(env, row, await withMemberLanguage(env, row.profile_id, stored && typeof stored === 'object' ? stored : {}), site);
+      if (to) data = await prepareEmail(env, row, await withMemberLanguage(env, row.profile_id, stored && typeof stored === 'object' ? stored : {}), site, to);
       if (data) email = renderEmail(row.template, data, { siteUrl: site, v2, signature, area: signatureAreaOptions(env) });
     }
     catch (e) {
@@ -1426,21 +1450,29 @@ export async function runEmailOutbox(env) {
       continue;
     }
     if (!data) {
-      const why = 'Nothing to send any more (the invite was used or cancelled).';
+      const why = row.template === MODULE_EMAIL_TEMPLATE ? 'Its switch was turned off, or the person no longer gets these emails, so it wasn’t sent.' : 'Nothing to send any more (the invite was used or cancelled).';
       await mark("update email_outbox set status = 'cancelled', sent_at = null, last_error = ?2 where id = ?1 and status = 'queued'", row.id, why);
       results.push({ id: row.id, outcome: 'cancelled', error: why });
+      continue;
+    }
+    // A kit module's own email keeps ROOM_KEPT of Brevo's day for sign-in codes: a fallback, or it waits for tomorrow.
+    const keepForCodes = row.template === MODULE_EMAIL_TEMPLATE && kept <= ROOM_KEPT;
+    if (keepForCodes && !fallbackReady(env)) {
+      await mark("update email_outbox set sent_at = null where id = ?1 and status = 'queued'", row.id);
+      results.push({ id: row.id, outcome: 'waiting', error: 'Today’s remaining emails are kept for sign-in codes.' });
       continue;
     }
     // Brevo first, then the fallbacks in EMAIL_FALLBACK (src/email.js). The provider is kept in
     // provider_message_id: Resend's ids start with "resend:", Cloudflare's with "cloudflare:".
     const r = await sendTransactionalEmail(env, { kind: row.template, stream: streamOf(row.template), to: { email: to }, subject: email.subject, html: email.html, text: email.text,
-      headers: email.headers ?? (email.listUnsubscribe ? { 'List-Unsubscribe': `<${email.listUnsubscribe}>` } : null), tags: [row.template] }, { skipBrevo: !cfg || room <= 0 });
+      headers: email.headers ?? (email.listUnsubscribe ? { 'List-Unsubscribe': `<${email.listUnsubscribe}>` } : null),
+      tags: [row.template, ...(row.template === MODULE_EMAIL_TEMPLATE && typeof data.tag === 'string' ? [data.tag] : [])] }, { skipBrevo: !cfg || room <= 0 || keepForCodes });
     if (r.outcome === 'not_configured') r.outcome = 'retry';
     if (r.outcome === 'sent') {
       await mark("update email_outbox set status = 'sent', sent_at = ?2, provider_message_id = ?3, attempts = attempts + 1, last_error = null where id = ?1 and status = 'queued'",
         row.id, nowIso(), storedMessageId(r));
       results.push({ id: row.id, outcome: 'sent', provider: r.provider, providerId: r.messageId });
-      if (r.provider === 'brevo') room -= 1;
+      if (r.provider === 'brevo') { room -= 1; kept -= 1; }
       inARow = 0;
     } else if (r.outcome === 'failed') {
       await mark("update email_outbox set status = 'failed', sent_at = null, last_error = ?2, attempts = attempts + 1 where id = ?1 and status = 'queued'", row.id, r.error.slice(0, 500));

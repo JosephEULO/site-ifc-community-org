@@ -146,6 +146,37 @@ export async function emailEventsExist(env) {
   return Boolean(await env.DB.prepare("select 1 from sqlite_master where type = 'table' and name = 'email_events'").first());
 }
 
+const CHUNK_OPTED = 90;
+/**
+ * Lower-cased addresses that unsubscribed or marked any email of ours as spam (email_events), from these. An empty set
+ * before migration 0063. Used by the invite batch send (emailSendControls.js) and kit modules' own emails (moduleEmail.js).
+ */
+export async function optedOutAddresses(env, emails) {
+  const want = [...new Set(emails.map((e) => String(e ?? '').trim().toLowerCase()).filter(Boolean))];
+  const out = new Set();
+  if (!want.length || !(await emailEventsExist(env))) return out;
+  for (let i = 0; i < want.length; i += CHUNK_OPTED) {
+    const part = want.slice(i, i + CHUNK_OPTED);
+    const { results } = await env.DB.prepare(`select distinct email from email_events where event in ('unsubscribed', 'complained')
+      and email in (${part.map((_, j) => '?' + (j + 1)).join(', ')})`).bind(...part).all();
+    for (const r of results) out.add(r.email);
+  }
+  return out;
+}
+
+/**
+ * Records that this address unsubscribed from a series email (our own unsubscribe link, not Brevo's webhook), so every
+ * later send skips it (optedOutAddresses). Answers false before migration 0063 or for an address or series it can't take.
+ */
+export async function recordUnsubscribe(env, email, series, kind) {
+  const e = String(email ?? '').trim().toLowerCase();
+  if (!EMAIL.test(e) || !SERIES.includes(series) || !(await emailEventsExist(env))) return false;
+  const now = nowIso();
+  await env.DB.prepare(`insert into email_events (id, email, series, event, kind, link, message_id, happened_at, created_at)
+    values (?1, ?2, ?3, 'unsubscribed', ?4, null, null, ?5, ?5)`).bind(crypto.randomUUID(), e, series, String(kind ?? 'unsubscribe').slice(0, 40), now).run();
+  return true;
+}
+
 /**
  * The switch: on only when its row says so (it starts off, so a missing row reads as off), its gate is open, and
  * migration 0063 has made the table. A Worker deployed before the migration never reads or writes email_events: the
