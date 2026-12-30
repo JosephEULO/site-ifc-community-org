@@ -1,10 +1,61 @@
 {
   "module": {
-    "label": "Módulo modelo",
-    "description": "O que este módulo faz, para o Super Admin."
+    "label": "Página do programa piloto",
+    "description": "A página pública /beta (também /pilot): o que é o programa piloto, as fases e suas datas, como testar rende meses grátis de Collective+ (a associação é sempre gratuita) e um botão Pedir um convite para visitantes. Ela nunca abre o cadastro: entrar continua sendo só por convite. Membros veem um link para o Pilot HQ. Começa desligada."
   },
-  "screen": {
-    "title": "Módulo modelo",
-    "intro": "Substitua esta página pela do módulo."
-  }
+  "hero": {
+    "eyebrow": "Programa piloto",
+    "title": "Ajude a construir o Coletivo",
+    "intro": "A partir de 1º de janeiro, os membros testam a comunidade fase por fase e contam o que quebra. Testar é opcional e rende meses grátis de Collective+. A associação é sempre gratuita."
+  },
+  "cta": {
+    "request": "Pedir um convite",
+    "signIn": "Já é membro? Entre",
+    "hq": "Abrir o Pilot HQ",
+    "report": "Relatar um bug",
+    "inviteOnly": "Durante o piloto, a entrada é só por convite."
+  },
+  "how": {
+    "heading": "Como funciona",
+    "one": "Entre para o Coletivo. Quem entra antes de 1º de janeiro é Membro fundador; quem entra a partir de 1º de janeiro é Membro piloto.",
+    "two": "Abra o Pilot HQ, escolha o aparelho que está usando e percorra Para testar: Funciona, Encontrei um problema ou Pular.",
+    "three": "Relate bugs e ideias. A equipe confirma, e seus pontos Pilot somam meses grátis de Collective+."
+  },
+  "phases": {
+    "heading": "As fases",
+    "note": "Uma fase só avança quando nenhum bug grave fica aberto por duas semanas, então as datas podem mudar.",
+    "desktop": "Computador",
+    "mobile": "Celular",
+    "tablet": "Tablet",
+    "release_candidate": "Versão candidata",
+    "desktopBody": "Toda a comunidade em um computador.",
+    "mobileBody": "Celulares.",
+    "tabletBody": "Tablets.",
+    "release_candidateBody": "Uma revisão final de tudo antes do lançamento público.",
+    "dates": "{{from}} a {{to}}",
+    "now": "Agora"
+  },
+  "earn": {
+    "heading": "O que testar rende",
+    "intro": "Os pontos contam quando a equipe confirma. A atividade na comunidade rende reconhecimento e selos, nunca meses.",
+    "bugs": "Um bug confirmado: {{minor}}, {{major}} ou {{critical}} pontos (menor, maior, crítico ou de segurança)",
+    "helpful": "Passos claros, uma captura de tela ou um vídeo que nos deixem reproduzir: +{{n}}",
+    "duplicate": "Um bug que alguém já relatou: {{n}}",
+    "fix": "“Funciona para mim” em um bug corrigido: {{n}}",
+    "ideas": "Uma ideia aceita: {{a}}, e +{{b}} quando é lançada",
+    "toTest": "Um item de Para testar concluído em um aparelho: {{n}}, e +{{m}} se ninguém o tinha testado (até {{cap}} por dia)",
+    "phase": "Todos os itens de Para testar de uma fase em um aparelho: +{{n}}",
+    "boosts": "Multiplicadores aumentam pontos, nunca meses, e só o maior conta: ×2 no aparelho da fase, ×2 nos fins de semana de caça a bugs, ×2 na versão candidata, ×1,5 por testar todas as semanas de uma fase."
+  },
+  "steps": {
+    "heading": "Degraus rumo a meses grátis",
+    "intro": "Cada degrau é um mês grátis de Collective+ Emerging, Talent, Creator ou Talent & Creator, à sua escolha. A equipe aprova cada mês.",
+    "founding": "Membros fundadores: {{base}} degraus, até {{cap}} meses",
+    "pilot": "Membros piloto: {{base}} degraus, até {{cap}} meses",
+    "list": "Degraus em {{points}} pontos.",
+    "bonus": "Depois do último degrau, um degrau bônus a cada {{every}} pontos (até {{max}}), mais um mês por testar em todas as fases e outro por Tester da Fase."
+  },
+  "free": "A associação é sempre gratuita. Collective+ é opcional, e os meses que você ganha são grátis.",
+  "loadFailed": "Não foi possível carregar esta página. Tente de novo em um instante.",
+  "retry": "Tentar de novo"
 }

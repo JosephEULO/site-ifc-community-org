@@ -1,10 +1,71 @@
 {
   "module": {
-    "label": "Module modèle",
-    "description": "Ce que fait ce module, pour le Super Admin."
+    "label": "Pilot HQ",
+    "description": "Pilot HQ, l’espace des membres pour le programme pilote : Mon tableau montre les points Pilot d’un membre, son palier vers des mois gratuits de Collective+, le multiplicateur en vigueur et sa progression dans À tester ; l’onglet À tester a son propre interrupteur. Nécessite les points Pilot Builder activés. Désactivé au départ."
   },
-  "screen": {
-    "title": "Module modèle",
-    "intro": "Remplacez cette page par celle du module."
+  "hq": {
+    "eyebrow": "Programme pilote",
+    "title": "Pilot HQ",
+    "intro": "Essayez la communauté, dites-nous ce qui ne marche pas et gagnez des mois gratuits de Collective+. L’adhésion est toujours gratuite.",
+    "tabs": "Sections de Pilot HQ",
+    "toTest": "À tester",
+    "scorecard": "Mon tableau"
+  },
+  "stage": {
+    "founding": "Membre fondateur : jusqu’à {{cap}} mois gratuits",
+    "pilot": "Membre pilote : jusqu’à {{cap}} mois gratuits"
+  },
+  "points": {
+    "label": "Vos points Pilot",
+    "notYet": "Les points Pilot commencent à compter au lancement du pilote, le {{date}}.",
+    "notYetSoon": "Les points Pilot commencent à compter au lancement du pilote."
+  },
+  "steps": {
+    "heading": "Vos paliers",
+    "onStep": "Palier {{step}} sur {{total}}",
+    "none": "Pas encore de palier",
+    "toNext": "Encore {{count}} points avant le palier {{step}}",
+    "toNextBonus": "Encore {{count}} points avant le palier bonus {{step}}",
+    "all": "Vous avez atteint tous les paliers. Merci !",
+    "step": "Palier {{step}} : {{points}} points",
+    "bonus": "Palier bonus {{step}} : {{points}} points",
+    "reached": "atteint",
+    "months_one": "Vos paliers valent {{count}} mois gratuit de Collective+.",
+    "months_other": "Vos paliers valent {{count}} mois gratuits de Collective+.",
+    "monthsNone": "Chaque palier vaut un mois gratuit de Collective+.",
+    "approve": "L’équipe approuve chaque mois avant qu’il commence. Tester à chaque phase et être Testeur de la phase peuvent chacun ajouter un mois."
+  },
+  "boost": {
+    "heading": "Multiplicateur en ce moment",
+    "phase_desktop": "×2 pour les tests sur ordinateur pendant la phase Ordinateur",
+    "phase_mobile": "×2 pour les tests sur téléphone pendant la phase Mobile",
+    "phase_tablet": "×2 pour les tests sur tablette pendant la phase Tablette",
+    "release_candidate": "×2 pendant la version candidate",
+    "bug_bash": "×2 pendant ce week-end de chasse aux bugs",
+    "streak": "×1,5 pour avoir testé chaque semaine de cette phase",
+    "none": "Pas de multiplicateur en ce moment.",
+    "highest": "Seul le plus grand compte. Les multiplicateurs augmentent les points, jamais les mois."
+  },
+  "phase": {
+    "heading": "Cette phase",
+    "desktop": "Ordinateur",
+    "mobile": "Mobile",
+    "tablet": "Tablette",
+    "release_candidate": "Version candidate",
+    "dates": "{{name}} : du {{from}} au {{to}}",
+    "next": "Ensuite : {{name}}, à partir du {{date}}",
+    "done": "{{done}} sur {{total}} éléments À tester faits sur {{device}}",
+    "desktopA": "un ordinateur",
+    "tabletA": "une tablette",
+    "mobileA": "un téléphone",
+    "open": "Ouvrir À tester"
+  },
+  "how": "Comment fonctionnent les points Pilot",
+  "loadFailed": "Votre tableau n’a pas pu être chargé. Réessayez dans un instant.",
+  "retry": "Réessayer",
+  "signIn": {
+    "title": "Connectez-vous pour voir votre tableau",
+    "body": "Pilot HQ est réservé aux membres du Collectif.",
+    "action": "Se connecter"
   }
 }

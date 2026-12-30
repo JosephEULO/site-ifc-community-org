@@ -1,10 +1,85 @@
 {
   "module": {
-    "label": "Módulo de plantilla",
-    "description": "Qué hace este módulo, para el Super Admin."
+    "label": "Pilot HQ: Para probar",
+    "description": "Pilot HQ › Para probar: lo que hay que probar en cada fase, con Funciona, Encontré un problema y Omitir, en cada tipo de dispositivo que use un miembro. Con los puntos Pilot (reglas de 2027) activados, un elemento terminado da 2 puntos, 2 más si nadie lo había probado en ese dispositivo, y 10 por terminar una fase entera en un dispositivo, con el multiplicador vigente y hasta 20 al día. Incluye una lista inicial para la fase 1 (Escritorio); puedes añadir, cambiar y retirar elementos en la página. Empieza desactivado."
   },
-  "screen": {
-    "title": "Módulo de plantilla",
-    "intro": "Reemplaza esta página por la del módulo."
+  "hq": {
+    "eyebrow": "Programa piloto",
+    "title": "Pilot HQ",
+    "intro": "Prueba la comunidad, cuéntanos qué falla y gana meses gratis de Collective+. La membresía siempre es gratis.",
+    "tabs": "Secciones de Pilot HQ",
+    "toTest": "Para probar",
+    "scorecard": "Mi marcador"
+  },
+  "phase": {
+    "desktop": "Escritorio",
+    "mobile": "Móvil",
+    "tablet": "Tableta",
+    "release_candidate": "Versión candidata",
+    "pick": "Fase de pruebas",
+    "dates": "{{from}} a {{to}}",
+    "now": "Ahora",
+    "soon": "Empieza el {{date}}"
+  },
+  "device": {
+    "pick": "Estoy probando en",
+    "desktop": "Computadora",
+    "tablet": "Tableta",
+    "mobile": "Teléfono",
+    "desktopA": "una computadora",
+    "tabletA": "una tableta",
+    "mobileA": "un teléfono"
+  },
+  "summary": "{{done}} de {{total}} hechos en {{device}}",
+  "today": "{{used}} de {{cap}} puntos de Para probar hoy",
+  "notYet": "Los puntos empiezan a contar cuando arranque el piloto. Tus respuestas ya se guardan.",
+  "untested": "Nadie lo ha probado aún en {{device}}: +2",
+  "testers_one": "{{count}} persona lo ha probado",
+  "testers_other": "{{count}} personas lo han probado",
+  "open": "Abrir",
+  "answer": {
+    "group": "Tu respuesta para «{{title}}»",
+    "works": "Funciona",
+    "problem": "Encontré un problema",
+    "skip": "Omitir"
+  },
+  "note": {
+    "label": "¿Qué salió mal? (opcional)",
+    "hint": "Dónde estabas, qué tocaste y qué pasó. Si es un problema mayor, usa también Reportar un error.",
+    "save": "Guardar nota",
+    "report": "Reportar un error"
+  },
+  "saved": {
+    "works": "Guardado: funciona.",
+    "problem": "Guardado: problema anotado. ¡Gracias!",
+    "skip": "Omitido.",
+    "points": "+{{count}} puntos Pilot",
+    "phaseDone": "Terminaste todos los elementos de esta fase en {{device}}: +10"
+  },
+  "empty": {
+    "title": "Todavía no hay nada que probar en esta fase",
+    "body": "El equipo añade lo que hay que probar antes de que empiece cada fase."
+  },
+  "failed": "Tu respuesta no se guardó. Inténtalo de nuevo.",
+  "loadFailed": "No se pudo cargar Para probar. Inténtalo de nuevo en un momento.",
+  "retry": "Reintentar",
+  "signIn": {
+    "title": "Inicia sesión para empezar a probar",
+    "body": "Para probar es para los miembros del Colectivo.",
+    "action": "Iniciar sesión"
+  },
+  "admin": {
+    "heading": "Gestionar esta fase",
+    "add": "Añadir un elemento",
+    "edit": "Editar",
+    "retire": "Retirar",
+    "restore": "Recuperar",
+    "retired": "Retirado",
+    "title": "Título",
+    "steps": "Qué hacer",
+    "link": "Página de inicio (opcional, como /settings)",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "failed": "No se guardó."
   }
 }

@@ -1,10 +1,71 @@
 {
   "module": {
-    "label": "Módulo de plantilla",
-    "description": "Qué hace este módulo, para el Super Admin."
+    "label": "Pilot HQ",
+    "description": "Pilot HQ, el centro de los miembros para el programa piloto: Mi marcador muestra los puntos Pilot de un miembro, su escalón hacia meses gratis de Collective+, el multiplicador vigente y su avance en Para probar; la pestaña Para probar tiene su propio interruptor. Necesita los puntos Pilot Builder activados. Empieza desactivado."
   },
-  "screen": {
-    "title": "Módulo de plantilla",
-    "intro": "Reemplaza esta página por la del módulo."
+  "hq": {
+    "eyebrow": "Programa piloto",
+    "title": "Pilot HQ",
+    "intro": "Prueba la comunidad, cuéntanos qué falla y gana meses gratis de Collective+. La membresía siempre es gratis.",
+    "tabs": "Secciones de Pilot HQ",
+    "toTest": "Para probar",
+    "scorecard": "Mi marcador"
+  },
+  "stage": {
+    "founding": "Miembro fundador: hasta {{cap}} meses gratis",
+    "pilot": "Miembro piloto: hasta {{cap}} meses gratis"
+  },
+  "points": {
+    "label": "Tus puntos Pilot",
+    "notYet": "Los puntos Pilot empiezan a contar cuando arranque el piloto, el {{date}}.",
+    "notYetSoon": "Los puntos Pilot empiezan a contar cuando arranque el piloto."
+  },
+  "steps": {
+    "heading": "Tus escalones",
+    "onStep": "Escalón {{step}} de {{total}}",
+    "none": "Aún no estás en un escalón",
+    "toNext": "{{count}} puntos más para el escalón {{step}}",
+    "toNextBonus": "{{count}} puntos más para el escalón extra {{step}}",
+    "all": "Alcanzaste todos los escalones. ¡Gracias!",
+    "step": "Escalón {{step}}: {{points}} puntos",
+    "bonus": "Escalón extra {{step}}: {{points}} puntos",
+    "reached": "alcanzado",
+    "months_one": "Tus escalones valen {{count}} mes gratis de Collective+.",
+    "months_other": "Tus escalones valen {{count}} meses gratis de Collective+.",
+    "monthsNone": "Cada escalón vale un mes gratis de Collective+.",
+    "approve": "El equipo aprueba cada mes antes de que empiece. Probar en todas las fases y ser Tester de la Fase pueden sumar un mes más cada uno."
+  },
+  "boost": {
+    "heading": "Multiplicador ahora",
+    "phase_desktop": "×2 por probar en una computadora en la fase de Escritorio",
+    "phase_mobile": "×2 por probar en un teléfono en la fase Móvil",
+    "phase_tablet": "×2 por probar en una tableta en la fase de Tableta",
+    "release_candidate": "×2 en la versión candidata",
+    "bug_bash": "×2 durante este fin de semana de caza de errores",
+    "streak": "×1,5 por probar cada semana de esta fase",
+    "none": "Ahora no hay multiplicador.",
+    "highest": "Solo cuenta el mayor. Los multiplicadores suben puntos, nunca meses."
+  },
+  "phase": {
+    "heading": "Esta fase",
+    "desktop": "Escritorio",
+    "mobile": "Móvil",
+    "tablet": "Tableta",
+    "release_candidate": "Versión candidata",
+    "dates": "{{name}}: {{from}} a {{to}}",
+    "next": "Siguiente: {{name}}, desde el {{date}}",
+    "done": "{{done}} de {{total}} elementos de Para probar hechos en {{device}}",
+    "desktopA": "una computadora",
+    "tabletA": "una tableta",
+    "mobileA": "un teléfono",
+    "open": "Abrir Para probar"
+  },
+  "how": "Cómo funcionan los puntos Pilot",
+  "loadFailed": "No se pudo cargar tu marcador. Inténtalo de nuevo en un momento.",
+  "retry": "Reintentar",
+  "signIn": {
+    "title": "Inicia sesión para ver tu marcador",
+    "body": "Pilot HQ es para los miembros del Colectivo.",
+    "action": "Iniciar sesión"
   }
 }

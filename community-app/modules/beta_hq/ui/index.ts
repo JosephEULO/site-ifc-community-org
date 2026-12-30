@@ -1,9 +1,9 @@
-/**
- * beta_hq's pages. The app mounts each one behind the module's switch and its member level
- * (src/app/router.tsx, KitScreen), so a screen never checks either itself.
- */
+/** Pilot HQ's pages, mounted by the app behind its switch (and Pilot Builder points') and its member level. */
 import type { ModuleUi } from '@/core/public';
 
 export const ui: ModuleUi = {
-  routes: [{ path: 'beta-hq', screen: () => import('./Screen') }],
+  routes: [
+    { path: 'beta-hq', screen: () => import('./Hub') },
+    { path: 'beta-hq/scorecard', screen: () => import('./Screen') },
+  ],
 };

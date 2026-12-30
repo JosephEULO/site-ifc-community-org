@@ -5,7 +5,7 @@
  */
 import { useCallback, useEffect, useId, useState } from 'react';
 import { Link } from 'react-router';
-import { Button, ButtonLink, Card, EmptyState, Icon, PageHeader, Skeleton, fmtDate, isSignedIn, isSuperAdmin, isSwitchOn, moduleNamespace, useT, useViewer } from '@/core/public';
+import { Button, ButtonLink, Card, EmptyState, Icon, PageHeader, Skeleton, fmtDate, isSignedIn, isSuperAdmin, moduleNamespace, useT, useViewer } from '@/core/public';
 import { toTestApi, type Answer, type Device, type Item, type ItemDraft, type PhaseId, type ToTestApi, type ToTestList } from '../client/api';
 
 const NS = moduleNamespace('beta_to_test');
@@ -231,5 +231,3 @@ function AddItem({ phase, api, onAdded }: { phase: PhaseId; api: ToTestApi; onAd
   );
 }
 
-/** Whether To test is on in the app (Pilot HQ's tab row uses it). */
-export const toTestOn = () => isSwitchOn('beta_to_test');

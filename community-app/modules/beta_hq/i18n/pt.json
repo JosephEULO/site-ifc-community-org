@@ -1,10 +1,71 @@
 {
   "module": {
-    "label": "Módulo modelo",
-    "description": "O que este módulo faz, para o Super Admin."
+    "label": "Pilot HQ",
+    "description": "Pilot HQ, o espaço dos membros para o programa piloto: Meu placar mostra os pontos Pilot de um membro, o degrau rumo a meses grátis de Collective+, o multiplicador em vigor e o andamento em Para testar; a aba Para testar tem o próprio interruptor. Precisa dos pontos Pilot Builder ligados. Começa desligado."
   },
-  "screen": {
-    "title": "Módulo modelo",
-    "intro": "Substitua esta página pela do módulo."
+  "hq": {
+    "eyebrow": "Programa piloto",
+    "title": "Pilot HQ",
+    "intro": "Teste a comunidade, conte o que quebra e ganhe meses grátis de Collective+. A associação é sempre gratuita.",
+    "tabs": "Seções do Pilot HQ",
+    "toTest": "Para testar",
+    "scorecard": "Meu placar"
+  },
+  "stage": {
+    "founding": "Membro fundador: até {{cap}} meses grátis",
+    "pilot": "Membro piloto: até {{cap}} meses grátis"
+  },
+  "points": {
+    "label": "Seus pontos Pilot",
+    "notYet": "Os pontos Pilot começam a contar quando o piloto começar, em {{date}}.",
+    "notYetSoon": "Os pontos Pilot começam a contar quando o piloto começar."
+  },
+  "steps": {
+    "heading": "Seus degraus",
+    "onStep": "Degrau {{step}} de {{total}}",
+    "none": "Ainda sem degrau",
+    "toNext": "Mais {{count}} pontos para o degrau {{step}}",
+    "toNextBonus": "Mais {{count}} pontos para o degrau bônus {{step}}",
+    "all": "Você alcançou todos os degraus. Obrigado!",
+    "step": "Degrau {{step}}: {{points}} pontos",
+    "bonus": "Degrau bônus {{step}}: {{points}} pontos",
+    "reached": "alcançado",
+    "months_one": "Seus degraus valem {{count}} mês grátis de Collective+.",
+    "months_other": "Seus degraus valem {{count}} meses grátis de Collective+.",
+    "monthsNone": "Cada degrau vale um mês grátis de Collective+.",
+    "approve": "A equipe aprova cada mês antes de ele começar. Testar em todas as fases e ser Tester da Fase podem somar mais um mês cada."
+  },
+  "boost": {
+    "heading": "Multiplicador agora",
+    "phase_desktop": "×2 por testar em um computador na fase Computador",
+    "phase_mobile": "×2 por testar em um celular na fase Celular",
+    "phase_tablet": "×2 por testar em um tablet na fase Tablet",
+    "release_candidate": "×2 na versão candidata",
+    "bug_bash": "×2 neste fim de semana de caça a bugs",
+    "streak": "×1,5 por testar todas as semanas desta fase",
+    "none": "Nenhum multiplicador agora.",
+    "highest": "Só o maior conta. Multiplicadores aumentam pontos, nunca meses."
+  },
+  "phase": {
+    "heading": "Esta fase",
+    "desktop": "Computador",
+    "mobile": "Celular",
+    "tablet": "Tablet",
+    "release_candidate": "Versão candidata",
+    "dates": "{{name}}: {{from}} a {{to}}",
+    "next": "Próxima: {{name}}, a partir de {{date}}",
+    "done": "{{done}} de {{total}} itens de Para testar feitos em {{device}}",
+    "desktopA": "um computador",
+    "tabletA": "um tablet",
+    "mobileA": "um celular",
+    "open": "Abrir Para testar"
+  },
+  "how": "Como funcionam os pontos Pilot",
+  "loadFailed": "Não foi possível carregar seu placar. Tente de novo em um instante.",
+  "retry": "Tentar de novo",
+  "signIn": {
+    "title": "Entre para ver seu placar",
+    "body": "O Pilot HQ é para membros do Coletivo.",
+    "action": "Entrar"
   }
 }

@@ -1,10 +1,85 @@
 {
   "module": {
-    "label": "Module modèle",
-    "description": "Ce que fait ce module, pour le Super Admin."
+    "label": "Pilot HQ : À tester",
+    "description": "Pilot HQ › À tester : ce qu’il faut essayer à chaque phase, avec Ça marche, Problème trouvé et Passer, sur chaque type d’appareil utilisé par un membre. Avec les points Pilot (règles 2027) activés, un élément terminé rapporte 2 points, 2 de plus si personne ne l’avait testé sur cet appareil, et 10 pour une phase entière terminée sur un appareil, avec le multiplicateur en vigueur et 20 par jour au plus. Livré avec une première liste pour la phase 1 (Ordinateur) ; vous ajoutez, modifiez et retirez des éléments sur la page. Désactivé au départ."
   },
-  "screen": {
-    "title": "Module modèle",
-    "intro": "Remplacez cette page par celle du module."
+  "hq": {
+    "eyebrow": "Programme pilote",
+    "title": "Pilot HQ",
+    "intro": "Essayez la communauté, dites-nous ce qui ne marche pas et gagnez des mois gratuits de Collective+. L’adhésion est toujours gratuite.",
+    "tabs": "Sections de Pilot HQ",
+    "toTest": "À tester",
+    "scorecard": "Mon tableau"
+  },
+  "phase": {
+    "desktop": "Ordinateur",
+    "mobile": "Mobile",
+    "tablet": "Tablette",
+    "release_candidate": "Version candidate",
+    "pick": "Phase de test",
+    "dates": "du {{from}} au {{to}}",
+    "now": "En cours",
+    "soon": "Commence le {{date}}"
+  },
+  "device": {
+    "pick": "Je teste sur",
+    "desktop": "Ordinateur",
+    "tablet": "Tablette",
+    "mobile": "Téléphone",
+    "desktopA": "un ordinateur",
+    "tabletA": "une tablette",
+    "mobileA": "un téléphone"
+  },
+  "summary": "{{done}} sur {{total}} faits sur {{device}}",
+  "today": "{{used}} sur {{cap}} points À tester aujourd’hui",
+  "notYet": "Les points commencent à compter au lancement du pilote. Vos réponses sont déjà enregistrées.",
+  "untested": "Personne ne l’a encore testé sur {{device}} : +2",
+  "testers_one": "{{count}} testeur jusqu’ici",
+  "testers_other": "{{count}} testeurs jusqu’ici",
+  "open": "Ouvrir",
+  "answer": {
+    "group": "Votre réponse pour « {{title}} »",
+    "works": "Ça marche",
+    "problem": "Problème trouvé",
+    "skip": "Passer"
+  },
+  "note": {
+    "label": "Qu’est-ce qui n’a pas marché ? (facultatif)",
+    "hint": "Où vous étiez, ce que vous avez touché et ce qui s’est passé. Pour un problème plus important, utilisez aussi Signaler un bug.",
+    "save": "Enregistrer la note",
+    "report": "Signaler un bug"
+  },
+  "saved": {
+    "works": "Enregistré : ça marche.",
+    "problem": "Enregistré : problème noté. Merci !",
+    "skip": "Passé.",
+    "points": "+{{count}} points Pilot",
+    "phaseDone": "Vous avez terminé tous les éléments de cette phase sur {{device}} : +10"
+  },
+  "empty": {
+    "title": "Rien à tester dans cette phase pour l’instant",
+    "body": "L’équipe ajoute les éléments à tester avant le début de chaque phase."
+  },
+  "failed": "Votre réponse n’a pas été enregistrée. Réessayez.",
+  "loadFailed": "À tester n’a pas pu être chargé. Réessayez dans un instant.",
+  "retry": "Réessayer",
+  "signIn": {
+    "title": "Connectez-vous pour commencer à tester",
+    "body": "À tester est réservé aux membres du Collectif.",
+    "action": "Se connecter"
+  },
+  "admin": {
+    "heading": "Gérer cette phase",
+    "add": "Ajouter un élément",
+    "edit": "Modifier",
+    "retire": "Retirer",
+    "restore": "Remettre",
+    "retired": "Retiré",
+    "title": "Titre",
+    "steps": "Que faire",
+    "link": "Page de départ (facultatif, comme /settings)",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "failed": "Ce n’a pas été enregistré."
   }
 }
