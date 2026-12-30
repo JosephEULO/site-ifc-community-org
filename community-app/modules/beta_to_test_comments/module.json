@@ -1,0 +1,23 @@
+{
+  "$schema": "../../src/core/modules/manifest.schema.json",
+  "id": "beta_to_test_comments",
+  "kind": "feature",
+  "parent": "beta_hq",
+  "group": "you",
+  "label": "Pilot HQ: To test comments",
+  "description": "A comment thread on each Pilot HQ › To test item, where testers say what they found and the team answers. Members post and delete their own comments; Moderators and the Super Admin can remove any. Comments earn no points. Starts off.",
+  "defaultOn": false,
+  "level": {
+    "min": "community",
+    "below": "locked"
+  },
+  "migrations": {
+    "block": [
+      460,
+      469
+    ]
+  },
+  "tables": [
+    "beta_to_test_comments"
+  ]
+}

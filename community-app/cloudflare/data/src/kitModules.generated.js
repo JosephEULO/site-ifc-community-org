@@ -52,5 +52,15 @@ export const KIT_MODULES = Object.freeze([
       "below": "locked"
     },
     "sample": false
+  },
+  {
+    "id": "beta_to_test_comments",
+    "parent": "beta_hq",
+    "rule": {
+      "kind": "min",
+      "tier": "community",
+      "below": "locked"
+    },
+    "sample": false
   }
 ]);

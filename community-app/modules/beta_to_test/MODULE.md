@@ -24,6 +24,12 @@ The member's own answer is the action, so these are recorded when they answer, n
 reverse any entry from Admin › Pilot Builders like every other one. Before Pilot points are on, answers are kept and earn
 nothing (no back-fill).
 
+## Phases that haven't started
+
+Answers open on a phase's first day (PILOT-HQ-002, after review of PR #191). Before that, the page shows the phase's
+list and "Answers open on …" in place of the buttons, and the data service refuses an answer with 409
+`phase_not_started`, so nobody earns points early. A phase that has ended still takes answers.
+
 ## Switch and level
 
 - Switch: `beta_to_test`, a feature of `beta_hq`. Starts **off**; a missing row reads off. Its routes also need Pilot

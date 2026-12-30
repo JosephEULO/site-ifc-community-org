@@ -1,0 +1,38 @@
+{
+  "module": {
+    "label": "Pilot HQ: To test comments",
+    "description": "A comment thread on each Pilot HQ › To test item, where testers say what they found and the team answers. Members post and delete their own comments; Moderators and the Super Admin can take down any. Comments earn no points. Starts off."
+  },
+  "back": "Back to To test",
+  "eyebrow": "Pilot HQ › To test",
+  "open": "Open it",
+  "heading_one": "{{count}} comment",
+  "heading_other": "{{count}} comments",
+  "empty": "No comments yet. Say what you found, or ask how something should work.",
+  "team": "Team",
+  "delete": "Delete",
+  "takeDown": "Take down",
+  "label": "Add a comment",
+  "hint": "Plain text, up to 1,000 characters ({{left}} left). Comments earn no points; for a bug, use Report a bug too.",
+  "post": "Post comment",
+  "posted": "Comment posted.",
+  "removed": "Comment taken down.",
+  "removeFailed": "That comment wasn’t taken down. Try again.",
+  "failed": "Your comment wasn’t posted. Try again.",
+  "closed": "This item was taken off the list, so its thread is closed.",
+  "missing": {
+    "title": "That item isn’t here",
+    "body": "It may have been removed. Go back to To test to see the current list."
+  },
+  "loadFailed": "The comments couldn’t be loaded. Try again in a moment.",
+  "retry": "Try again",
+  "signIn": {
+    "title": "Sign in to see the comments",
+    "body": "To test is for members of the Collective.",
+    "action": "Sign in"
+  },
+  "off": {
+    "title": "Comments are switched off right now",
+    "body": "To test is switched off at the moment, so its comments are too."
+  }
+}

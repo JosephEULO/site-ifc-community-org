@@ -1,0 +1,38 @@
+{
+  "module": {
+    "label": "Pilot HQ: comentários de Para testar",
+    "description": "Um fio de comentários em cada item de Pilot HQ › Para testar, onde quem testa conta o que encontrou e a equipe responde. Membros publicam e apagam os próprios comentários; Moderadores e o Super Admin podem retirar qualquer um. Comentários não dão pontos. Começa desligado."
+  },
+  "back": "Voltar para Para testar",
+  "eyebrow": "Pilot HQ › Para testar",
+  "open": "Abrir",
+  "heading_one": "{{count}} comentário",
+  "heading_other": "{{count}} comentários",
+  "empty": "Ainda não há comentários. Conte o que encontrou ou pergunte como algo deveria funcionar.",
+  "team": "Equipe",
+  "delete": "Apagar",
+  "takeDown": "Retirar",
+  "label": "Adicionar um comentário",
+  "hint": "Texto simples, até 1.000 caracteres (restam {{left}}). Comentários não dão pontos; para um erro, use também Relatar um bug.",
+  "post": "Publicar comentário",
+  "posted": "Comentário publicado.",
+  "removed": "Comentário retirado.",
+  "removeFailed": "O comentário não foi retirado. Tente de novo.",
+  "failed": "Seu comentário não foi publicado. Tente de novo.",
+  "closed": "Este item saiu da lista, então o fio está fechado.",
+  "missing": {
+    "title": "Esse item não está aqui",
+    "body": "Talvez tenha sido retirado. Volte para Para testar para ver a lista atual."
+  },
+  "loadFailed": "Não foi possível carregar os comentários. Tente daqui a pouco.",
+  "retry": "Tentar de novo",
+  "signIn": {
+    "title": "Entre para ver os comentários",
+    "body": "Para testar é para membros do Collective.",
+    "action": "Entrar"
+  },
+  "off": {
+    "title": "Os comentários estão desligados agora",
+    "body": "Para testar está desligado no momento, então os comentários também."
+  }
+}

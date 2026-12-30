@@ -2119,6 +2119,18 @@ export const MODULE_CATALOG = Object.freeze({
       "code": "F-BETA-TO-TEST",
       "parent": "beta_hq",
       "gate": "beta_hq"
+    },
+    {
+      "id": "beta_to_test_comments",
+      "label": "Pilot HQ: To test comments",
+      "description": "A comment thread on each Pilot HQ › To test item, where testers say what they found and the team answers. Members post and delete their own comments; Moderators and the Super Admin can remove any. Comments earn no points. Starts off.",
+      "group": "you",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-BETA-TO-TEST-COMMENTS",
+      "parent": "beta_hq",
+      "gate": "beta_hq"
     }
   ]
 });

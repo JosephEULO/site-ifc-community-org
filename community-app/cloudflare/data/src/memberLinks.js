@@ -28,6 +28,10 @@ export const MEMBER_LINKS = {
   'beta_to_test_items.created_by': 'null',
   'beta_to_test_items.retired_by': 'null',
   'beta_to_test_items.updated_by': 'null',
+  // Pilot HQ › To test comments (0460_beta_to_test_comments.sql, PILOT-HQ-002): a member's own comments go with them;
+  // who took one down is only a link.
+  'beta_to_test_comments.profile_id': 'delete',
+  'beta_to_test_comments.removed_by': 'null',
   'beta_to_test_results.profile_id': 'delete',
   'billing_customers.profile_id': 'delete',
   'bug_reports.reporter_id': 'delete',

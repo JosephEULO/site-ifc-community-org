@@ -76,5 +76,20 @@ export const MANIFEST_MODULES = [
       "below": "locked"
     },
     "sample": false
+  },
+  {
+    "id": "beta_to_test_comments",
+    "label": "Pilot HQ: To test comments",
+    "description": "A comment thread on each Pilot HQ › To test item, where testers say what they found and the team answers. Members post and delete their own comments; Moderators and the Super Admin can remove any. Comments earn no points. Starts off.",
+    "kind": "feature",
+    "parent": "beta_hq",
+    "group": "you",
+    "defaultOn": false,
+    "rule": {
+      "kind": "min",
+      "tier": "community",
+      "below": "locked"
+    },
+    "sample": false
   }
 ] as const;

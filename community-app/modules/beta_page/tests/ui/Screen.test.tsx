@@ -48,6 +48,16 @@ describe('pilot program page', () => {
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
   });
 
+  it('the invitation line sits under the two buttons, not beside them (desktop layout, Dec 30)', async () => {
+    show();
+    const request = (await screen.findAllByRole('link', { name: 'Request an invite' }))[0]!;
+    const buttons = request.parentElement!;
+    const line = screen.getByText('Joining is by invitation while the pilot runs.');
+    expect(line.parentElement).toBe(buttons.parentElement);
+    expect(buttons.nextElementSibling).toBe(line);
+    expect(buttons.parentElement!.className).not.toMatch(/flex-wrap/);
+  });
+
   it('a member gets Pilot HQ when it is on, else Report a bug', async () => {
     env.signedIn = true;
     env.switches = { beta_hq: true };
