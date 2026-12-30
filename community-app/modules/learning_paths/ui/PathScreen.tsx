@@ -4,9 +4,12 @@ import { Button, ButtonLink, Card, EmptyState, PageHeader, Skeleton, moduleNames
 import { getPath, startPath, stepHref, tickStep, type PathSummary, type Step } from '../client/api';
 
 type Loaded = { path: PathSummary; steps: Step[] };
+export interface PathApi { getPath: typeof getPath; startPath: typeof startPath; tickStep: typeof tickStep }
+// One object for every render: an inline default would be new each time and reload the path in a loop.
+const API: PathApi = { getPath, startPath, tickStep };
 
 /** One path: its steps in order, each with Mark done, and the member's progress. */
-export default function PathScreen({ slug: given, api = { getPath, startPath, tickStep } }: { slug?: string; api?: { getPath: typeof getPath; startPath: typeof startPath; tickStep: typeof tickStep } }) {
+export default function PathScreen({ slug: given, api = API }: { slug?: string; api?: PathApi }) {
   const { t } = useT(moduleNamespace('learning_paths'));
   const params = useParams();
   const slug = given ?? params.slug ?? '';
@@ -51,10 +54,10 @@ export default function PathScreen({ slug: given, api = { getPath, startPath, ti
                 <h2 className="text-lg font-medium">{s.title}</h2>
                 {s.kind === 'lesson' && s.body && <p className="mt-2 whitespace-pre-line text-sm">{s.body}</p>}
                 {href && (s.kind === 'video'
-                  ? <a href={href} target="_blank" rel="noopener noreferrer" className="text-sm underline">{t('path.open')}</a>
-                  : <Link to={href} className="text-sm underline">{t('path.open')}</Link>)}
+                  ? <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-sm underline">{t('path.open')}</a>
+                  : <Link to={href} className="inline-flex min-h-11 items-center text-sm underline">{t('path.open')}</Link>)}
               </div>
-              <Button variant={s.done ? 'secondary' : 'primary'} size="sm" aria-pressed={Boolean(s.done)} onClick={() => tick(s)}>
+              <Button variant={s.done ? 'secondary' : 'primary'} aria-pressed={Boolean(s.done)} onClick={() => tick(s)}>
                 {s.done ? t('path.markNotDone') : t('path.markDone')}
               </Button>
             </Card>

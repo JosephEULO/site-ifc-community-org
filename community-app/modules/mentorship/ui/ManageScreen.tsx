@@ -4,9 +4,11 @@ import { Button, Card, EmptyState, PageHeader, Skeleton, canModerate, fmtDate, m
 import { closeReport, endPair, getManaged, setMentorStatus, type Managed } from '../client/api';
 
 export interface ManageApi { getManaged: typeof getManaged; setMentorStatus: typeof setMentorStatus; closeReport: typeof closeReport; endPair: typeof endPair }
+// One object for every render: an inline default would be new each time and reload in a loop.
+const API: ManageApi = { getManaged, setMentorStatus, closeReport, endPair };
 
 /** Mentorship › Manage (moderators and the Super Admin): approve mentors, see and end pairings, handle reports. */
-export default function ManageScreen({ api = { getManaged, setMentorStatus, closeReport, endPair } }: { api?: ManageApi }) {
+export default function ManageScreen({ api = API }: { api?: ManageApi }) {
   const { t } = useT(moduleNamespace('mentorship'));
   const { viewer } = useViewer();
   const team = canModerate(viewer);
@@ -31,8 +33,8 @@ export default function ManageScreen({ api = { getManaged, setMentorStatus, clos
                 <p className="text-xs text-muted">{r.reporter ?? t('me.away')} · {fmtDate(r.at)}</p>
                 <p className="whitespace-pre-line text-sm">{r.reason}</p>
                 <div className="flex gap-2">
-                  <Link to={`/learn/mentors/pairs/${r.pairId}`} className="text-sm underline">{t('manage.openPair')}</Link>
-                  <Button size="sm" variant="secondary" onClick={() => act(() => api.closeReport(r.id))}>{t('manage.closeReport')}</Button>
+                  <Link to={`/learn/mentors/pairs/${r.pairId}`} className="inline-flex min-h-11 items-center text-sm underline">{t('manage.openPair')}</Link>
+                  <Button variant="secondary" onClick={() => act(() => api.closeReport(r.id))}>{t('manage.closeReport')}</Button>
                 </div>
               </Card>
             ))}
@@ -50,9 +52,9 @@ export default function ManageScreen({ api = { getManaged, setMentorStatus, clos
                   <p className="text-xs text-muted">{m.topics.join(', ')} · {t('manage.capacity', { count: m.capacity })}</p>
                 </div>
                 <div className="flex gap-2">
-                  {m.status !== 'approved' && <Button size="sm" onClick={() => act(() => api.setMentorStatus(m.id, 'approved'))}>{t('manage.approve')}</Button>}
-                  {m.status === 'approved' && <Button size="sm" variant="secondary" onClick={() => act(() => api.setMentorStatus(m.id, 'paused'))}>{t('manage.pause')}</Button>}
-                  <Button size="sm" variant="danger" onClick={() => act(() => api.setMentorStatus(m.id, 'removed'))}>{t('manage.remove')}</Button>
+                  {m.status !== 'approved' && <Button onClick={() => act(() => api.setMentorStatus(m.id, 'approved'))}>{t('manage.approve')}</Button>}
+                  {m.status === 'approved' && <Button variant="secondary" onClick={() => act(() => api.setMentorStatus(m.id, 'paused'))}>{t('manage.pause')}</Button>}
+                  <Button variant="danger" onClick={() => act(() => api.setMentorStatus(m.id, 'removed'))}>{t('manage.remove')}</Button>
                 </div>
               </Card>
             ))}
@@ -66,7 +68,7 @@ export default function ManageScreen({ api = { getManaged, setMentorStatus, clos
             {data.pairs.map((p) => (
               <Card as="li" key={p.id} className="flex items-center justify-between gap-2 p-4">
                 <p className="text-sm">{p.mentor?.name ?? t('me.away')} → {p.mentee?.name ?? t('me.away')} · {p.status === 'active' ? t('me.since', { date: fmtDate(p.startedAt) }) : t('me.ended')}</p>
-                {p.status === 'active' && <Button size="sm" variant="ghost" onClick={() => act(() => api.endPair(p.id, ''))}>{t('pair.end')}</Button>}
+                {p.status === 'active' && <Button variant="ghost" onClick={() => act(() => api.endPair(p.id, ''))}>{t('pair.end')}</Button>}
               </Card>
             ))}
           </ul>

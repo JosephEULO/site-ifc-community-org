@@ -34,7 +34,7 @@ export default function PathsScreen({ load = listPaths }: { load?: typeof listPa
                   <p className="mt-1 text-xs text-muted">{p.completedAt ? t('list.finished') : t('list.progress', { done: p.done, steps: p.steps })}</p>
                 </div>
               )}
-              <div className="mt-auto"><ButtonLink to={`/learn/paths/${p.slug}`} variant="secondary" size="sm">{t('list.open')}</ButtonLink></div>
+              <div className="mt-auto"><ButtonLink to={`/learn/paths/${p.slug}`} variant="secondary">{t('list.open')}</ButtonLink></div>
             </Card>
           ))}
         </ul>

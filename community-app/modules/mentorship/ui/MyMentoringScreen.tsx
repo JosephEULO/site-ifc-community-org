@@ -5,9 +5,11 @@ import { answerRequest, getMine, saveMentorProfile, splitList, type Mine, type P
 
 const field = 'w-full border border-line bg-surface-2 px-3 py-2 text-sm';
 export interface MineApi { getMine: typeof getMine; saveMentorProfile: typeof saveMentorProfile; answerRequest: typeof answerRequest }
+// One object for every render: an inline default would be new each time and reload in a loop.
+const API: MineApi = { getMine, saveMentorProfile, answerRequest };
 
 /** My mentoring: Be a mentor, requests to and from me, and my pairings. */
-export default function MyMentoringScreen({ api = { getMine, saveMentorProfile, answerRequest } }: { api?: MineApi }) {
+export default function MyMentoringScreen({ api = API }: { api?: MineApi }) {
   const { t } = useT(moduleNamespace('mentorship'));
   const [mine, setMine] = useState<Mine | null | undefined>(undefined);
   const [say, setSay] = useState<string | null>(null);
@@ -42,7 +44,7 @@ export default function MyMentoringScreen({ api = { getMine, saveMentorProfile, 
                   <p className="font-medium">{other(p)}</p>
                   <p className="text-xs text-muted">{p.status === 'active' ? t('me.since', { date: fmtDate(p.startedAt) }) : t('me.ended')}</p>
                 </div>
-                <Link to={`/learn/mentors/pairs/${p.id}`} className="text-sm underline">{t('me.open')}</Link>
+                <Link to={`/learn/mentors/pairs/${p.id}`} className="inline-flex min-h-11 items-center text-sm underline">{t('me.open')}</Link>
               </Card>
             ))}
           </ul>
@@ -58,8 +60,8 @@ export default function MyMentoringScreen({ api = { getMine, saveMentorProfile, 
                 <p className="font-medium">{r.other?.name ?? t('me.away')}</p>
                 <p className="whitespace-pre-line text-sm">{r.note}</p>
                 <div className="flex gap-2">
-                  <Button size="sm" onClick={() => answer(r.id, 'accept')}>{t('me.accept')}</Button>
-                  <Button size="sm" variant="secondary" onClick={() => answer(r.id, 'decline')}>{t('me.decline')}</Button>
+                  <Button onClick={() => answer(r.id, 'accept')}>{t('me.accept')}</Button>
+                  <Button variant="secondary" onClick={() => answer(r.id, 'decline')}>{t('me.decline')}</Button>
                 </div>
               </Card>
             ))}
@@ -74,7 +76,7 @@ export default function MyMentoringScreen({ api = { getMine, saveMentorProfile, 
             {mine.sent.map((r) => (
               <Card as="li" key={r.id} className="flex items-center justify-between gap-2 p-4">
                 <p className="text-sm"><span className="font-medium">{r.other?.name ?? t('me.away')}</span> · {t(`me.status.${r.status}`)}</p>
-                {r.status === 'pending' && <Button size="sm" variant="ghost" onClick={() => answer(r.id, 'withdraw')}>{t('me.withdraw')}</Button>}
+                {r.status === 'pending' && <Button variant="ghost" onClick={() => answer(r.id, 'withdraw')}>{t('me.withdraw')}</Button>}
               </Card>
             ))}
           </ul>

@@ -46,11 +46,11 @@ export default function ManageScreen({ api = API, confirm = (m: string) => windo
               <p className="text-xs text-muted">{t('manage.stats', { steps: p.steps, started: p.started ?? 0, finished: p.finished ?? 0 })}</p>
             </div>
             <div className="flex flex-wrap gap-2">
-              <Button size="sm" variant="secondary" onClick={() => setEditing(p)}>{t('manage.edit')}</Button>
-              <Button size="sm" variant="secondary" onClick={async () => { say(await api.updatePath(p.id, { status: p.status === 'published' ? 'draft' : 'published' })); await reload(); }}>
+              <Button variant="secondary" onClick={() => setEditing(p)}>{t('manage.edit')}</Button>
+              <Button variant="secondary" onClick={async () => { say(await api.updatePath(p.id, { status: p.status === 'published' ? 'draft' : 'published' })); await reload(); }}>
                 {p.status === 'published' ? t('manage.unpublish') : t('manage.publish')}
               </Button>
-              <Button size="sm" variant="danger" onClick={async () => { if (!confirm(t('manage.removeConfirm', { title: p.title }))) return; say(await api.removePath(p.id)); await reload(); }}>{t('manage.remove')}</Button>
+              <Button variant="danger" onClick={async () => { if (!confirm(t('manage.removeConfirm', { title: p.title }))) return; say(await api.removePath(p.id)); await reload(); }}>{t('manage.remove')}</Button>
             </div>
           </Card>
         ))}
@@ -118,14 +118,14 @@ function PathEditor({ path, api, onDone }: { path: PathSummary | null; api: Mana
             {s.kind === 'video' && <label className="text-sm">{t('manage.stepUrl')}<input className={field} value={s.url ?? ''} onChange={(e) => setStep(i, { url: e.target.value })} inputMode="url" /></label>}
             {s.kind === 'lesson' && <label className="text-sm">{t('manage.stepBody')}<textarea className={field} value={s.body ?? ''} onChange={(e) => setStep(i, { body: e.target.value })} rows={3} maxLength={4000} /></label>}
             <div className="flex gap-2">
-              <Button size="sm" variant="ghost" disabled={i === 0} onClick={() => move(i, -1)}>{t('manage.up')}</Button>
-              <Button size="sm" variant="ghost" disabled={i === (steps.length - 1)} onClick={() => move(i, 1)}>{t('manage.down')}</Button>
-              <Button size="sm" variant="ghost" onClick={() => setSteps((all) => all?.filter((_, j) => j !== i))}>{t('manage.removeStep')}</Button>
+              <Button variant="ghost" disabled={i === 0} onClick={() => move(i, -1)}>{t('manage.up')}</Button>
+              <Button variant="ghost" disabled={i === (steps.length - 1)} onClick={() => move(i, 1)}>{t('manage.down')}</Button>
+              <Button variant="ghost" onClick={() => setSteps((all) => all?.filter((_, j) => j !== i))}>{t('manage.removeStep')}</Button>
             </div>
           </li>
         ))}
       </ol>
-      <div><Button size="sm" variant="secondary" disabled={steps === undefined} onClick={() => setSteps((all) => [...(all ?? []), { kind: 'lesson', title: '', body: '' }])}>{t('manage.addStep')}</Button></div>
+      <div><Button variant="secondary" disabled={steps === undefined} onClick={() => setSteps((all) => [...(all ?? []), { kind: 'lesson', title: '', body: '' }])}>{t('manage.addStep')}</Button></div>
       <div className="flex gap-2">
         <Button onClick={save} disabled={!title.trim() || steps === undefined}>{t('manage.save')}</Button>
         <Button variant="secondary" onClick={() => onDone(null)}>{t('manage.cancel')}</Button>

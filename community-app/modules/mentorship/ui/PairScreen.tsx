@@ -50,9 +50,9 @@ export default function PairScreen({ id: given, api = API }: { id?: string; api?
       <ol className="mb-6 flex flex-col gap-2" aria-label={t('pair.thread')}>
         {data.messages.map((m) => (
           <li key={m.id} className={m.mine ? 'self-end' : 'self-start'}>
-            <Card className="max-w-prose p-3">
+            <Card className="max-w-prose min-w-0 p-3">
               <p className="text-xs text-muted">{t(`pair.by.${m.mine ? 'you' : m.by}`)} · {fmtDateTime(m.at)}</p>
-              <p className="whitespace-pre-line text-sm">{m.body}</p>
+              <p className="whitespace-pre-line text-sm break-words [overflow-wrap:anywhere]">{m.body}</p>
             </Card>
           </li>
         ))}
@@ -78,8 +78,8 @@ export default function PairScreen({ id: given, api = API }: { id?: string; api?
             </>
           ) : (
             <div className="flex gap-2">
-              <Button size="sm" variant="ghost" onClick={() => setPanel('end')}>{t('pair.end')}</Button>
-              {data.you !== 'team' && <Button size="sm" variant="ghost" onClick={() => setPanel('report')}>{t('pair.report')}</Button>}
+              <Button variant="ghost" onClick={() => setPanel('end')}>{t('pair.end')}</Button>
+              {data.you !== 'team' && <Button variant="ghost" onClick={() => setPanel('report')}>{t('pair.report')}</Button>}
             </div>
           )}
         </div>

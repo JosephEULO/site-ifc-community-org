@@ -35,8 +35,8 @@ export default function ManageScreen({ api = API }: { api?: ManageApi }) {
                 <p className="text-xs text-muted">{fmtDateTime(e.startsAt)}</p>
               </div>
               <div className="flex gap-2">
-                <Button size="sm" variant="secondary" onClick={() => setOpen(open === e.eventId ? null : e.eventId)}>{e.isMasterclass ? t('manage.edit') : t('manage.make')}</Button>
-                {e.isMasterclass && <Button size="sm" variant="danger" onClick={async () => { const r = await api.unmarkMasterclass(e.eventId); setNote(r.ok ? t('manage.saved') : t('manage.failed', { reason: r.error.errors.join(' ') })); await reload(); }}>{t('manage.unmark')}</Button>}
+                <Button variant="secondary" onClick={() => setOpen(open === e.eventId ? null : e.eventId)}>{e.isMasterclass ? t('manage.edit') : t('manage.make')}</Button>
+                {e.isMasterclass && <Button variant="danger" onClick={async () => { const r = await api.unmarkMasterclass(e.eventId); setNote(r.ok ? t('manage.saved') : t('manage.failed', { reason: r.error.errors.join(' ') })); await reload(); }}>{t('manage.unmark')}</Button>}
               </div>
             </div>
             {open === e.eventId && <Editor event={e} api={api} onDone={async (msg) => { setNote(msg); setOpen(null); await reload(); }} />}

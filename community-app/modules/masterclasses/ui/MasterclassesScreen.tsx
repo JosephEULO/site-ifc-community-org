@@ -32,8 +32,8 @@ export default function MasterclassesScreen({ load = listMasterclasses }: { load
       )}
       {m.summary && <p className="text-sm text-muted">{m.summary}</p>}
       <div className="mt-2 flex flex-wrap gap-2">
-        {!m.ended && <ButtonLink to={`/events/${m.eventId}`} size="sm">{t('list.signUp')}</ButtonLink>}
-        {m.recording && <a href={m.recording} target="_blank" rel="noopener noreferrer" className="text-sm underline" data-testid="recording">{t('list.watch')}</a>}
+        {!m.ended && <ButtonLink to={`/events/${m.eventId}`}>{t('list.signUp')}</ButtonLink>}
+        {m.recording && <a href={m.recording} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-sm underline" data-testid="recording">{t('list.watch')}</a>}
         {m.recordingLocked && <p className="text-sm text-tungsten" data-testid="locked">{t('list.locked')}</p>}
         {m.ended && !m.recording && !m.recordingLocked && <p className="text-sm text-muted">{t('list.noRecording')}</p>}
       </div>

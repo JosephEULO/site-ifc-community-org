@@ -5,9 +5,11 @@ import { listMentors, sendRequest, type Mentor } from '../client/api';
 
 const field = 'w-full border border-line bg-surface-2 px-3 py-2 text-sm';
 export interface MentorsApi { listMentors: typeof listMentors; sendRequest: typeof sendRequest }
+// One object for every render: an inline default would be new each time and reload in a loop.
+const API: MentorsApi = { listMentors, sendRequest };
 
 /** Level-Up › Mentors: approved mentors with room for a mentee, and a short request to one. */
-export default function MentorsScreen({ api = { listMentors, sendRequest } }: { api?: MentorsApi }) {
+export default function MentorsScreen({ api = API }: { api?: MentorsApi }) {
   const { t } = useT(moduleNamespace('mentorship'));
   const { viewer } = useViewer();
   const [topic, setTopic] = useState('');
@@ -43,7 +45,7 @@ export default function MentorsScreen({ api = { listMentors, sendRequest } }: { 
       <ul className="grid gap-4 sm:grid-cols-2">
         {mentors?.map((m) => (
           <Card as="li" key={m.id} className="flex flex-col gap-2 p-5">
-            <h2 className="font-display text-2xl"><Link to={`/members/${m.handle}`} className="hover:underline">{m.name}</Link></h2>
+            <h2 className="font-display text-2xl break-words">{m.handle ? <Link to={`/members/${m.handle}`} className="hover:underline">{m.name}</Link> : m.name}</h2>
             {m.roles.length > 0 && <p className="text-sm text-muted">{m.roles.join(' · ')}</p>}
             <ul className="flex flex-wrap gap-1" aria-label={t('mentors.topics')}>{m.topics.map((x) => <li key={x} className="border border-line px-2 py-0.5 text-xs">{x}</li>)}</ul>
             {m.bio && <p className="text-sm">{m.bio}</p>}
@@ -52,11 +54,11 @@ export default function MentorsScreen({ api = { listMentors, sendRequest } }: { 
               <div className="flex flex-col gap-2">
                 <label className="text-sm">{t('mentors.note')}<textarea className={field} value={note} onChange={(e) => setNote(e.target.value)} maxLength={600} rows={3} /></label>
                 <div className="flex gap-2">
-                  <Button size="sm" disabled={!note.trim()} onClick={() => send(m)}>{t('mentors.send')}</Button>
-                  <Button size="sm" variant="secondary" onClick={() => setAsking(null)}>{t('mentors.cancel')}</Button>
+                  <Button disabled={!note.trim()} onClick={() => send(m)}>{t('mentors.send')}</Button>
+                  <Button variant="secondary" onClick={() => setAsking(null)}>{t('mentors.cancel')}</Button>
                 </div>
               </div>
-            ) : <div><Button size="sm" onClick={() => { setAsking(m.id); setSaid(null); }}>{t('mentors.ask')}</Button></div>}
+            ) : <div><Button onClick={() => { setAsking(m.id); setSaid(null); }}>{t('mentors.ask')}</Button></div>}
           </Card>
         ))}
       </ul>
