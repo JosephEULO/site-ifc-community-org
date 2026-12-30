@@ -6,6 +6,7 @@ Updated: 2026-12-30T10:11:00-05:00 | Claude Duet | Anthropic cloud session | LOG
 Updated: 2026-12-30T10:30:00-05:00 | Claude Duet | Anthropic cloud session | LOGKEEP-001 | board: #193 opened, early review notes, main test run
 Updated: 2026-12-30T10:50:00-05:00 | Claude Duet | Anthropic cloud session | LOGKEEP-001 | board: #195 and #196 opened, reviews and test-drive reports
 Updated: 2026-12-30T11:14:00-05:00 | Claude Duet | Anthropic cloud session | LOGKEEP-001 | board: #193 ready to merge, #198 to #202 opened
+Updated: 2026-12-30T11:35:00-05:00 | Claude Duet | Anthropic cloud session | LOGKEEP-001 | board: #204 ready to merge, #202 reviewed, talent approved on its branch
 
 This file says what is actually running in the live app right now. Unlike the logs, it is **replaced in place**: keep only the current state, under about 100 lines. The history of how it got there stays in BUILD-LOG.md and CHANGELOG.md.
 
@@ -67,8 +68,9 @@ Kept by the build log thread (LOGKEEP-001), the only agent editing this file and
 | IndieMDb connector, enhanced profile and project pages (INDIEMDB-001) | #199 | **In review** | all off | Approve on code, pending the data worker suite result. Test drive: works; the IndieMDb site switch does not hide these pages |
 | Beginners welcome, collaboration matching (COLLAB-001) | #200 | **In review** | `collab_matching`, off | Approve on code, pending the data worker suite result. Test drive: works, small issues only |
 | Ecosystem modules: location library, gear exchange, resource booking, Creative Coffee, activity timeline (ECO-001) | #201 | **In review** | all off | Approve on code, pending the data worker suite result. Test drive: works, one small tap-size issue |
-| Casting alerts + self-tape uploads (CAST-001) | #202 | **In review**: PR just opened | switches off | Early look at a checkpoint found one high privacy finding; full review not done yet |
-| Talent and crew tools (TALENT-001) | none yet | **Building** (branch claude/project-thread-bx2ypv) | switches off | Approve on code, pending the data worker suite result. Test drive: works (UI side) |
+| Casting alerts + self-tape uploads (CAST-001) | #202 | **In review** | switches off | Approve on code, pending the data worker suite result. Test drive: works; guests get an error instead of a sign-in page (small fix) |
+| Talent and crew tools (TALENT-001) | none yet | **Approved on its branch**, no PR opened yet (branch claude/project-thread-bx2ypv) | switches off | Approve; whole data worker suite 1,376 passed at `fce33bc3`. Test drive: works (UI side) |
+| Parent switches turn kit modules off at every level (SWITCH-CHAIN-001, integration lead) | #204 | **Ready to merge**, waiting for the owner's OK | no switch change; no live effect today | Approve at `a212311e`; no migration. Fixes #191's review finding 5 |
 
 - Other open PRs, none live: #175, #174 (draft), #173 (draft), #166, #163, #161, #151, #150, #149, #130, #100, #86 (draft), #176, #180 (draft, replaced by merged #189).
 - The invite form opening by itself on the main site lives in site-ifc-landing-org (PR #53), reported live by the coordinating session; not checked here.
