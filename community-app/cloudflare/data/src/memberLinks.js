@@ -68,6 +68,10 @@ export const MEMBER_LINKS = {
   'chapter_venues.created_by': 'null',
   'chapters.updated_by': 'null',
   'client_errors.profile_id': 'delete',
+  // Beginners welcome (0150_collab_matching.sql, COLLAB-001). A member's own offers to help go with them; who marked a
+  // project is only a link (the mark is the project's, and goes with the project).
+  'collab_matching_interest.requester_id': 'delete',
+  'collab_matching_projects.marked_by': 'null',
   'collective_plus_extras.granted_by': 'null',
   'collective_plus_extras.profile_id': 'delete',
   'collective_plus_extras.revoked_by': 'null',

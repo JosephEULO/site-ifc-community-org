@@ -1,0 +1,24 @@
+{
+  "$schema": "../../src/core/modules/manifest.schema.json",
+  "id": "collab_matching",
+  "kind": "feature",
+  "parent": "projects",
+  "group": "work",
+  "label": "Beginners welcome",
+  "description": "Beginners welcome: project owners can mark a project as welcoming newer members, with the roles they'd teach. Collective+ Emerging members see those projects by role and place, get a list of projects that suit the roles and place on their profile, and can tap \"I'd like to help\" to send the owner a join request. Starts off; turning it off hides it and keeps the data.",
+  "defaultOn": false,
+  "level": {
+    "min": "emerging",
+    "below": "view"
+  },
+  "migrations": {
+    "block": [
+      150,
+      159
+    ]
+  },
+  "tables": [
+    "collab_matching_projects",
+    "collab_matching_interest"
+  ]
+}

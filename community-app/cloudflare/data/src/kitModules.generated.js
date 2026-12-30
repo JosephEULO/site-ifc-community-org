@@ -52,5 +52,15 @@ export const KIT_MODULES = Object.freeze([
       "below": "locked"
     },
     "sample": false
+  },
+  {
+    "id": "collab_matching",
+    "parent": "projects",
+    "rule": {
+      "kind": "min",
+      "tier": "storyteller",
+      "below": "view"
+    },
+    "sample": false
   }
 ]);
