@@ -24,6 +24,16 @@ export const KIT_MODULES = Object.freeze([
     "sample": false
   },
   {
+    "id": "beta_emails",
+    "parent": "onboarding",
+    "rule": {
+      "kind": "min",
+      "tier": "community",
+      "below": "locked"
+    },
+    "sample": false
+  },
+  {
     "id": "beta_hq",
     "parent": "beta_builder_scorecard",
     "rule": {

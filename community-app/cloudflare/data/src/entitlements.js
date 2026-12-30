@@ -43,16 +43,25 @@ async function switchRow(env, id) {
   return KIT.has(id) ? false : DEFAULT_ON.get(id) !== false;
 }
 
+/** A switch's parent: a kit module's from its module.json, an existing switch's from the catalog (hierarchy.ts). */
+const CATALOG_PARENT = new Map(MODULE_CATALOG.modules.map((m) => [m.id, m.parent ?? null]));
+const parentOf = (id) => (KIT.has(id) ? KIT.get(id).parent ?? null : CATALOG_PARENT.get(id) ?? null);
+/** Parents that never turn a child off: core areas (always on) and Grouped menu (groups decide on their own, as in the app). */
+const stopsChain = (id) => !id || id.startsWith('core_') || id === 'grouped_menu';
+
 /**
- * Whether a kit module is on: its own switch, and its parent's (a kit module or an existing switch; a core area is always
- * on). Two reads at most.
+ * Whether a kit module is on: its own switch, and every switch above it, up the whole parent chain (SWITCH-CHAIN-001,
+ * Dec 30: before, only one level up was read, so a grandparent switched off didn't hide the pages). Parents may be kit
+ * modules or existing switches; a core area is always on. One read per level; a loop in the chain stops at the repeat.
  */
 export async function kitModuleOn(env, id) {
-  const m = KIT.get(id);
-  if (!m) return false;
-  if (!(await switchRow(env, id))) return false;
-  if (!m.parent || m.parent.startsWith('core_')) return true;
-  return switchRow(env, m.parent);
+  if (!KIT.has(id)) return false;
+  const seen = new Set();
+  for (let cur = id; !stopsChain(cur) && !seen.has(cur); cur = parentOf(cur)) {
+    seen.add(cur);
+    if (!(await switchRow(env, cur))) return false;
+  }
+  return true;
 }
 
 /** The rule in force for a kit module: the owner's setting (module_access), else its module.json level. */

@@ -195,6 +195,20 @@ describe('Collective+ rewards for testing (beta_rewards)', () => {
     expect((await reverseReward(joseph(), 'x', 'why')).ok).toBe(false);
   });
 
+  it('rewards on but Pilot points off: treated as off everywhere (steps, Admin approvals, Reverse)', { timeout: 20000 }, async () => {
+    adminStore.replaceModules({ ...ALL, beta_points: false, beta_rewards: true });
+    await setRewardPath(maya(), 'talent');
+    await adjustPoints(joseph(), MAYA, 300, 'Testing');
+    expect((await getMyScorecard(maya()))!.steps).toBe(null);
+    const board = (await getBuilderBoard(joseph()))!;
+    expect(board.rewardsOn).toBe(false);
+    expect(board.approved).toEqual([]);
+    expect((await reverseReward(joseph(), 'x', 'why')).ok).toBe(false);
+    renderAt('/settings', 'member');
+    expect(await screen.findByRole('heading', { level: 1 }, W)).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Collective+ months for testing' })).not.toBeInTheDocument();
+  });
+
   it('on: the member sees their track, step, next step and months', { timeout: 25000 }, async () => {
     adminStore.replaceModules(REWARDS);
     await setRewardPath(maya(), 'talent');

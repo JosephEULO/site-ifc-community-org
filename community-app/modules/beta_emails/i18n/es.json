@@ -1,0 +1,75 @@
+{
+  "module": {
+    "label": "Correos del piloto",
+    "description": "Admin › Correos del piloto, solo para el Super Admin: los correos del programa piloto como borradores para leer, editar y aprobar. La serie de Miembros Fundadores (2 a 7), los correos de puntos, escalones, cuentas inactivas y niveles de comunidad (A a D), la serie de Miembros Pilot (B0 a B7) y los inicios de fase (P2 a P4), cada uno con palabras propuestas, una vista previa en el diseño real con números inventados y todos los enlaces desactivados, un historial de borradores y restaurar. Aquí no se envía ningún correo, y aprobar palabras no envía nada: el envío es un paso posterior. Los miembros no ven nada. Necesita Onboarding activado. Empieza desactivado."
+  },
+  "screen": {
+    "title": "Correos del piloto",
+    "intro": "Cada correo del programa piloto, como borrador para que lo leas, cambies y apruebes. La vista previa usa números inventados (Alex, 85 puntos) y todos sus enlaces están desactivados.",
+    "nothingSends": "Nada en esta página envía un correo. Aprobar palabras solo registra que están listas."
+  },
+  "notFound": "No encontrado",
+  "loading": "Cargando…",
+  "loadFailed": "No se pudo cargar. Inténtalo de nuevo en un momento.",
+  "group": {
+    "founding": "Miembros Fundadores",
+    "triggered": "Cuando pasa algo (ambos grupos)",
+    "pilot": "Miembros Pilot (se registran desde el 1 de enero)",
+    "phase": "Inicios de fase (todos en el piloto)"
+  },
+  "sentByWebsite": "lo envía el sitio principal",
+  "status": {
+    "proposed": "Palabras propuestas, aún sin aprobar",
+    "draft": "Borrador {{draft}} en espera, aún sin aprobar",
+    "approved": "Aprobado (versión {{approved}})",
+    "approved_draft_waiting": "Aprobado (versión {{approved}}), borrador {{draft}} en espera"
+  },
+  "open": "Abrir",
+  "close": "Cerrar",
+  "missingLinks": "Estas palabras usan un enlace de WhatsApp cuya dirección aún no está configurada en el servicio de datos. Solo importa cuando este correo se pueda enviar.",
+  "preview": {
+    "title": "Vista previa",
+    "note": "Se muestra: el borrador en espera, si no las palabras aprobadas, si no las propuestas. Elige otra en el historial de abajo.",
+    "failed": "No se pudo dibujar la vista previa.",
+    "frame": "Vista previa de {{email}}",
+    "plainText": "Versión en texto plano"
+  },
+  "subject": "Asunto",
+  "approveProposed": "Aprobar estas palabras",
+  "approveDraft": "Aprobar el borrador {{version}}",
+  "approveNote": "Aprobar no envía nada.",
+  "approved": "Aprobado. No se envió nada.",
+  "edit": {
+    "title": "Cambiar las palabras",
+    "locked": "Solo cambian las palabras. El diseño, la página del botón, la firma, el pie y la línea para darse de baja quedan como están.",
+    "save": "Guardar como borrador",
+    "noChanges": "Aún no hay cambios.",
+    "saveNote": "Guardar crea un borrador nuevo. No se aprueba ni se envía nada.",
+    "canUse": "Puedes usar",
+    "count": "{{used}} de {{max}}"
+  },
+  "saved": "Borrador guardado. No se envió nada.",
+  "restored": "Restaurado como borrador nuevo.",
+  "field": {
+    "subject": "Asunto",
+    "heading": "Título (una *palabra* entre estrellas va en dorado)",
+    "greeting": "Saludo",
+    "body": "Cuerpo (1. un paso, - una viñeta, *una línea* un subtítulo)",
+    "button": "Palabras del botón",
+    "small": "Letra pequeña"
+  },
+  "history": {
+    "title": "Historial",
+    "version": "Versión {{version}}",
+    "approved": "aprobada",
+    "draft": "borrador",
+    "earlier": "anterior",
+    "savedBy": "Guardado por {{name}}, {{at}}",
+    "approvedBy": "Aprobado por {{name}}, {{at}}",
+    "someone": "alguien",
+    "show": "Mostrar",
+    "restore": "Restaurar",
+    "proposed": "Palabras propuestas",
+    "proposedNote": "Las palabras con las que empezó este correo."
+  }
+}

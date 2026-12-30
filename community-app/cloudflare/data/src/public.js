@@ -19,6 +19,10 @@ export {
 export { scorecardOn, totalOf as pilotPointsOf, recordToTestPoints, takeBackToTestPoints, recordPhaseCompletePoints } from './modules/builder.js';
 export { pilotStageOf, FOUNDING_CUTOFF } from './modules/foundingMember.js';
 
+// Pilot emails as drafts (module beta_emails, docs/beta/BETA-PROGRAM.md build step 9): its drafts are drawn in the same
+// branded layout, signature and footer as every other email. Drawing only: nothing here sends.
+export { brandedEmail, emailSignature, trimSlash, DEFAULT_SIGNATURE } from './emailLayout.js';
+export { httpsUrl, signatureAreaOptions } from './emailSignatureArea.js';
 // Rewards engine (beta_rewards, REWARDS-001) for the Pilot desk (modules/beta_admin): the Tester of the Phase month and
 // the months waiting for approval. Approve, decline and reverse stay at /admin/builder/rewards/:id (builder.js, betaRewards.js).
 export { betaRewardsOn, giveTesterOfPhase, withdrawTesterOfPhase, pendingRewards, phaseTesters } from './modules/betaRewards.js';

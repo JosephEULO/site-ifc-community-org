@@ -1,0 +1,75 @@
+{
+  "module": {
+    "label": "E-mails do piloto",
+    "description": "Admin › E-mails do piloto, só para o Super Admin: os e-mails do programa piloto como rascunhos para ler, editar e aprovar. A série dos Membros Fundadores (2 a 7), os e-mails de pontos, degraus, contas inativas e níveis da comunidade (A a D), a série dos Membros Pilot (B0 a B7) e os inícios de fase (P2 a P4), cada um com palavras propostas, uma prévia no layout real com números inventados e todos os links desativados, um histórico de rascunhos e restauração. Nada aqui envia e-mail, e aprovar palavras não envia nada: o envio é uma etapa posterior. Os membros não veem nada. Precisa do Onboarding ligado. Começa desligado."
+  },
+  "screen": {
+    "title": "E-mails do piloto",
+    "intro": "Cada e-mail do programa piloto, como rascunho para você ler, mudar e aprovar. A prévia usa números inventados (Alex, 85 pontos) e todos os links nela estão desativados.",
+    "nothingSends": "Nada nesta página envia um e-mail. Aprovar palavras só registra que estão prontas."
+  },
+  "notFound": "Não encontrado",
+  "loading": "Carregando…",
+  "loadFailed": "Não foi possível carregar. Tente de novo em instantes.",
+  "group": {
+    "founding": "Membros Fundadores",
+    "triggered": "Quando algo acontece (os dois grupos)",
+    "pilot": "Membros Pilot (cadastro a partir de 1º de janeiro)",
+    "phase": "Inícios de fase (todos no piloto)"
+  },
+  "sentByWebsite": "enviado pelo site principal",
+  "status": {
+    "proposed": "Palavras propostas, ainda não aprovadas",
+    "draft": "Rascunho {{draft}} aguardando, ainda não aprovado",
+    "approved": "Aprovado (versão {{approved}})",
+    "approved_draft_waiting": "Aprovado (versão {{approved}}), rascunho {{draft}} aguardando"
+  },
+  "open": "Abrir",
+  "close": "Fechar",
+  "missingLinks": "Estas palavras usam um link do WhatsApp cujo endereço ainda não está configurado no serviço de dados. Isso só importa quando este e-mail puder ser enviado.",
+  "preview": {
+    "title": "Prévia",
+    "note": "Mostrado: o rascunho aguardando, senão as palavras aprovadas, senão as propostas. Escolha outra no histórico abaixo.",
+    "failed": "Não foi possível desenhar a prévia.",
+    "frame": "Prévia de {{email}}",
+    "plainText": "Versão em texto simples"
+  },
+  "subject": "Assunto",
+  "approveProposed": "Aprovar estas palavras",
+  "approveDraft": "Aprovar o rascunho {{version}}",
+  "approveNote": "Aprovar não envia nada.",
+  "approved": "Aprovado. Nada foi enviado.",
+  "edit": {
+    "title": "Mudar as palavras",
+    "locked": "Só as palavras mudam. O layout, a página do botão, a assinatura, o rodapé e a linha de descadastro ficam como estão.",
+    "save": "Salvar como rascunho",
+    "noChanges": "Nenhuma mudança ainda.",
+    "saveNote": "Salvar cria um novo rascunho. Nada é aprovado nem enviado.",
+    "canUse": "Pode usar",
+    "count": "{{used}} de {{max}}"
+  },
+  "saved": "Rascunho salvo. Nada foi enviado.",
+  "restored": "Restaurado como novo rascunho.",
+  "field": {
+    "subject": "Assunto",
+    "heading": "Título (uma *palavra* entre estrelas fica dourada)",
+    "greeting": "Saudação",
+    "body": "Corpo (1. um passo, - um marcador, *uma linha* um subtítulo)",
+    "button": "Palavras do botão",
+    "small": "Letras miúdas"
+  },
+  "history": {
+    "title": "Histórico",
+    "version": "Versão {{version}}",
+    "approved": "aprovada",
+    "draft": "rascunho",
+    "earlier": "anterior",
+    "savedBy": "Salvo por {{name}}, {{at}}",
+    "approvedBy": "Aprovado por {{name}}, {{at}}",
+    "someone": "alguém",
+    "show": "Mostrar",
+    "restore": "Restaurar",
+    "proposed": "Palavras propostas",
+    "proposedNote": "As palavras com que este e-mail começou."
+  }
+}

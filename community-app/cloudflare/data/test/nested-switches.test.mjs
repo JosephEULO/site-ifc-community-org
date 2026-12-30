@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { startWorker } from './helpers.mjs';
 import { sha256Hex } from '../src/actor.js';
 import { MODULE_CATALOG } from '../src/moduleCatalog.js';
+import { isKitModule } from '../src/entitlements.js';
 import { gateOf, gateOpen, moduleOn } from '../src/modules.js';
 import { chatPhotosOn, deleteForMeOn } from '../src/modules/chat.js';
 import { engagementOn } from '../src/modules/engagement.js';
@@ -25,13 +26,15 @@ const fakeEnv = (rows, extra = {}) => {
   };
 };
 
-test('gates come from the catalog: one level deep, never a core area or a menu group', () => {
+test('gates come from the catalog: one level deep for existing switches, never a core area or a menu group', () => {
   const ids = new Set(MODULE_CATALOG.modules.map((m) => m.id));
   for (const m of MODULE_CATALOG.modules) {
     if (!m.gate) continue;
     assert.ok(ids.has(m.gate), `${m.id}: gate ${m.gate} is a switch`);
     assert.equal(m.gate, m.parent, `${m.id}: the gate is the parent`);
-    assert.equal(gateOf(m.gate), null, `${m.gate}: gates are one level deep`);
+    // Existing switches' gates are one level deep (gateOpen reads one level). A kit module that names a parent keeps it
+    // (SWITCH-CHAIN-001), so a gate may itself be gated when a kit module is involved; kitModuleOn walks that chain.
+    if (!isKitModule(m.id) && !isKitModule(m.gate)) assert.equal(gateOf(m.gate), null, `${m.gate}: gates are one level deep`);
     assert.ok(!m.gate.startsWith('core_') && !m.gate.startsWith('group_'), m.id);
   }
   assert.equal(gateOf('chat_photos'), 'messages');

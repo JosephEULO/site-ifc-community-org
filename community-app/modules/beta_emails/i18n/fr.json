@@ -1,0 +1,75 @@
+{
+  "module": {
+    "label": "E-mails du pilote",
+    "description": "Admin › E-mails du pilote, pour le Super Admin seulement : les e-mails du programme pilote en brouillons à lire, modifier et approuver. La série des Membres fondateurs (2 à 7), les e-mails de points, de paliers, de comptes inactifs et de niveaux de communauté (A à D), la série des Membres Pilot (B0 à B7) et les débuts de phase (P2 à P4), chacun avec des mots proposés, un aperçu dans la vraie mise en page avec des chiffres inventés et tous les liens désactivés, un historique des brouillons et la restauration. Rien ici n’envoie d’e-mail, et approuver des mots n’envoie rien : l’envoi est une étape ultérieure. Les membres ne voient rien. Nécessite Onboarding activé. Désactivé au départ."
+  },
+  "screen": {
+    "title": "E-mails du pilote",
+    "intro": "Chaque e-mail du programme pilote, en brouillon à lire, modifier et approuver. L’aperçu utilise des chiffres inventés (Alex, 85 points) et tous ses liens sont désactivés.",
+    "nothingSends": "Rien sur cette page n’envoie d’e-mail. Approuver des mots indique seulement qu’ils sont prêts."
+  },
+  "notFound": "Introuvable",
+  "loading": "Chargement…",
+  "loadFailed": "Impossible de charger. Réessayez dans un instant.",
+  "group": {
+    "founding": "Membres fondateurs",
+    "triggered": "Quand quelque chose se passe (les deux groupes)",
+    "pilot": "Membres Pilot (inscrits à partir du 1er janvier)",
+    "phase": "Débuts de phase (tout le pilote)"
+  },
+  "sentByWebsite": "envoyé par le site principal",
+  "status": {
+    "proposed": "Mots proposés, pas encore approuvés",
+    "draft": "Brouillon {{draft}} en attente, pas encore approuvé",
+    "approved": "Approuvé (version {{approved}})",
+    "approved_draft_waiting": "Approuvé (version {{approved}}), brouillon {{draft}} en attente"
+  },
+  "open": "Ouvrir",
+  "close": "Fermer",
+  "missingLinks": "Ces mots utilisent un lien WhatsApp dont l’adresse n’est pas encore configurée dans le service de données. Cela ne compte qu’une fois cet e-mail envoyable.",
+  "preview": {
+    "title": "Aperçu",
+    "note": "Affiché : le brouillon en attente, sinon les mots approuvés, sinon les mots proposés. Choisissez-en un autre dans l’historique ci-dessous.",
+    "failed": "L’aperçu n’a pas pu être dessiné.",
+    "frame": "Aperçu de {{email}}",
+    "plainText": "Version texte brut"
+  },
+  "subject": "Objet",
+  "approveProposed": "Approuver ces mots",
+  "approveDraft": "Approuver le brouillon {{version}}",
+  "approveNote": "Approuver n’envoie rien.",
+  "approved": "Approuvé. Rien n’a été envoyé.",
+  "edit": {
+    "title": "Modifier les mots",
+    "locked": "Seuls les mots changent. La mise en page, la page du bouton, la signature, le pied de page et la ligne de désinscription restent tels quels.",
+    "save": "Enregistrer en brouillon",
+    "noChanges": "Pas encore de changement.",
+    "saveNote": "Enregistrer crée un nouveau brouillon. Rien n’est approuvé ni envoyé.",
+    "canUse": "Vous pouvez utiliser",
+    "count": "{{used}} sur {{max}}"
+  },
+  "saved": "Brouillon enregistré. Rien n’a été envoyé.",
+  "restored": "Restauré en nouveau brouillon.",
+  "field": {
+    "subject": "Objet",
+    "heading": "Titre (un *mot* entre étoiles est en doré)",
+    "greeting": "Salutation",
+    "body": "Corps (1. une étape, - une puce, *une ligne* un sous-titre)",
+    "button": "Mots du bouton",
+    "small": "Petits caractères"
+  },
+  "history": {
+    "title": "Historique",
+    "version": "Version {{version}}",
+    "approved": "approuvée",
+    "draft": "brouillon",
+    "earlier": "antérieure",
+    "savedBy": "Enregistré par {{name}}, {{at}}",
+    "approvedBy": "Approuvé par {{name}}, {{at}}",
+    "someone": "quelqu’un",
+    "show": "Afficher",
+    "restore": "Restaurer",
+    "proposed": "Mots proposés",
+    "proposedNote": "Les mots de départ de cet e-mail."
+  }
+}

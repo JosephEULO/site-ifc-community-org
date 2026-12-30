@@ -28,9 +28,10 @@ after(() => w?.mf.dispose());
 
 test('the public door has what modules need, and nothing private', () => {
   assert.deepEqual(Object.keys(door).sort(), [
-    // The kit's own helpers, then the Pilot rules and points helpers that Pilot HQ modules use (PILOT-HQ-001), and the
+    // The kit's own helpers, then the Pilot rules and points helpers that Pilot HQ modules use (PILOT-HQ-001), the
+    // email layout's drawing pieces that Pilot emails use (BETA-EMAILS-001; drawing only, nothing that sends), and the
     // rewards engine's Tester of the Phase and waiting months for the Pilot desk (BETA-ADMIN-001).
-    'BASE_STEPS', 'BETA_POINTS', 'BONUS_EVERY', 'BOOSTS', 'DEVICES', 'FOUNDING_CUTOFF', 'HttpError', 'MAX_BONUS_STEPS', 'MONTH_CAPS', 'STEP_POINTS', 'TO_TEST_DAILY_CAP', 'anyone', 'auditStatement', 'betaPointsOn', 'betaRewardsOn', 'boostNow', 'giveTesterOfPhase', 'json', 'kitModuleOn', 'levelAccess', 'member', 'moderator', 'nowIso', 'pendingRewards', 'phaseOn', 'phaseTesters', 'pilotPhases', 'pilotPointsOf', 'pilotStageOf', 'readJson', 'recordPhaseCompletePoints', 'recordToTestPoints', 'requireLevel', 'scorecardOn', 'standing', 'superAdmin', 'takeBackToTestPoints', 'toTestUsed', 'withdrawTesterOfPhase',
+    'BASE_STEPS', 'BETA_POINTS', 'BONUS_EVERY', 'BOOSTS', 'DEFAULT_SIGNATURE', 'DEVICES', 'FOUNDING_CUTOFF', 'HttpError', 'MAX_BONUS_STEPS', 'MONTH_CAPS', 'STEP_POINTS', 'TO_TEST_DAILY_CAP', 'anyone', 'auditStatement', 'betaPointsOn', 'betaRewardsOn', 'boostNow', 'brandedEmail', 'emailSignature', 'giveTesterOfPhase', 'httpsUrl', 'json', 'kitModuleOn', 'levelAccess', 'member', 'moderator', 'nowIso', 'pendingRewards', 'phaseOn', 'phaseTesters', 'pilotPhases', 'pilotPointsOf', 'pilotStageOf', 'readJson', 'recordPhaseCompletePoints', 'recordToTestPoints', 'requireLevel', 'scorecardOn', 'signatureAreaOptions', 'standing', 'superAdmin', 'takeBackToTestPoints', 'toTestUsed', 'trimSlash', 'withdrawTesterOfPhase',
   ]);
 });
 
@@ -117,6 +118,26 @@ test('a kit switch with no row reads OFF (an existing switch with no row reads o
   assert.equal(await requireLevel(env, people.storyteller, 'example_hello'), null);
   assert.equal((await requireLevel(env, people.community, 'example_hello')).status, 403);
   await setSwitch('example_hello', false);
+});
+
+test('SWITCH-CHAIN-001: a kit module is on only while every switch above it is on, grandparents included', async () => {
+  // beta_to_test (feature) -> beta_hq (kit module that names a parent) -> beta_builder_scorecard (existing switch).
+  const chain = ['beta_to_test', 'beta_hq', 'beta_builder_scorecard'];
+  const before = {};
+  for (const id of chain) before[id] = await w.db.prepare('select enabled from community_modules where id = ?1').bind(id).first();
+  for (const id of chain) await setSwitch(id, true);
+  assert.equal(await kitModuleOn(env, 'beta_to_test'), true);
+  assert.equal(await kitModuleOn(env, 'beta_hq'), true);
+  await setSwitch('beta_builder_scorecard', false);
+  assert.equal(await kitModuleOn(env, 'beta_hq'), false, 'its parent off turns a kit module off');
+  assert.equal(await kitModuleOn(env, 'beta_to_test'), false, 'a grandparent off turns a feature off (before: only one level up was read)');
+  await setSwitch('beta_builder_scorecard', true);
+  await setSwitch('beta_hq', false);
+  assert.equal(await kitModuleOn(env, 'beta_to_test'), false);
+  for (const id of chain) {
+    if (before[id]) await setSwitch(id, before[id].enabled === 1);
+    else await w.db.prepare('delete from community_modules where id = ?1').bind(id).run();
+  }
 });
 
 test('the gate makes no new query for the existing routes; kit routes are gated, the team passes', async () => {
