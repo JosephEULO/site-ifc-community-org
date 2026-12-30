@@ -4,6 +4,7 @@ Updated: 2026-12-29T17:00:00-05:00 | Claude Duet | Anthropic cloud session | STA
 Updated: 2026-12-30T10:05:00-05:00 | Claude Duet | Anthropic cloud session | LOGKEEP-001 | Dec 30 release of #181, #191 merged, build board added
 Updated: 2026-12-30T10:11:00-05:00 | Claude Duet | Anthropic cloud session | LOGKEEP-001 | #191 released
 Updated: 2026-12-30T10:30:00-05:00 | Claude Duet | Anthropic cloud session | LOGKEEP-001 | board: #193 opened, early review notes, main test run
+Updated: 2026-12-30T10:50:00-05:00 | Claude Duet | Anthropic cloud session | LOGKEEP-001 | board: #195 and #196 opened, reviews and test-drive reports
 
 This file says what is actually running in the live app right now. Unlike the logs, it is **replaced in place**: keep only the current state, under about 100 lines. The history of how it got there stays in BUILD-LOG.md and CHANGELOG.md.
 
@@ -52,18 +53,21 @@ From the Dec 29 STATUS-002 read of `community_modules` (148 rows, 143 on, 5 off)
 - Phone tabs, side menu and sign-in buttons not checked on a real iPhone (#185, #187, #188).
 
 ## Build board (Dec 30 builds)
-Kept by the build log thread (LOGKEEP-001), the only agent editing this file and BUILD-LOG.md during the Dec 30 builds. States: **Live** (released and seen in a deploy run), **Merged, not released**, **Ready to merge** (reviewer approved, checks pass, waiting for the owner's OK), **Changes needed**, **Building**, **Waiting for owner**. Reviewer verdicts are summarised from the review threads' notes.
+Kept by the build log thread (LOGKEEP-001), the only agent editing this file and BUILD-LOG.md during the Dec 30 builds. States: **Live** (released and seen in a deploy run), **Merged, not released**, **Ready to merge** (reviewer approved, checks pass, waiting for the owner's OK), **Changes needed**, **Building**, **Waiting for owner**. Reviewer verdicts and the testing agent's test drives are summarised from their notes. None of the open PRs below is merged or live.
 
 | Workstream | PR | State | Switches | Reviewer verdict |
 |---|---|---|---|---|
 | Email queue fix (NOTICE-003) | #181 | **Live** in `d0cb00c8`, 13:50 UTC | none | merged on the owner's OK; smoke 16/16 |
-| Tester pages: Pilot HQ To test, My scorecard, /beta (PILOT-HQ-001) | #191 | **Live** in `a7832175`, 15:05 UTC; migration 0380 applied | `beta_hq`, `beta_to_test`, `beta_page` on (reported) | Approve with follow-ups (none blocking for Jan 1) |
-| Rewards engine (REWARDS-001) + beta admin tools | #105 | **Changes needed**: conflicts with main in 11 files; admin tools not opened yet | `beta_rewards`, off | Changes needed: merge main, rerun tests. Second reviewer: migration 0090 safe to run with a database backup first |
-| Leaderboard + public /changelog (PILOT-LB-001, PILOT-CL-001) | none yet | **Building** (branch claude/project-thread-0wt9fi) | | not reviewed yet |
-| Pilot emails as drafts in Admin (BETA-EMAILS-001) | #193 | **In review**: PR open, checks still running | `beta_emails`, off; nothing sends | not reviewed yet |
+| Tester pages: Pilot HQ To test, My scorecard, /beta (PILOT-HQ-001) | #191 | **Live** in `a7832175`, 15:05 UTC; migration 0380 applied | `beta_hq`, `beta_to_test`, `beta_page` on (reported) | Approve with follow-ups (none blocking for Jan 1). Live test drive signed out, phone and desktop: works, two small cosmetic issues |
+| Rewards engine + Pilot desk (REWARDS-001, BETA-ADMIN-001) | #196 (replaces #105, which is still open) | **In review**: mergeable with main, no full review yet | `beta_rewards` and the desk's switches, off | Second reviewer: its migrations are safe, with a database backup before 0090 |
+| Pilot HQ Leaderboard with cheers + public /changelog (PILOT-LB-001, PILOT-CL-001) | #195 | **Changes needed** (small) | switches off | Changes needed: two privacy fixes before the switches go on; migrations safe (second reviewer). Test drive: works, one switch-order problem to fix before release |
+| Pilot emails as drafts in Admin (BETA-EMAILS-001) | #193 | **Changes needed** (one small fix), then ready to merge | `beta_emails`, off; nothing sends | Approve after one small fix; nothing in it can send an email. Test drive: works, small issues only |
 | Casting alerts + self-tape uploads | none yet | **Building** (branch claude/project-thread-ococtr) | | Early look at a checkpoint: changes needed, one high privacy finding |
 | Learning set (learning paths, masterclasses, mentorship) | none yet | **Building** (branch claude/project-thread-liolsp) | | Early look: code in good shape; module wiring not done yet, so not ready for a PR |
-| Talent and crew tools; collaboration matching; IndieMDb connector; ecosystem modules | none yet | **Building** (an engineer thread each, started Dec 30 ~15:02 UTC) | | not reviewed yet |
+| Talent and crew tools (TALENT-001) | none yet | **Building** (branch claude/project-thread-bx2ypv) | switches off | Early look: changes needed, one failing test and one privacy gap |
+| Collaboration matching (COLLAB-001) | none yet | **Building** (branch claude/project-thread-s1mrhn) | | Early look: changes needed, one failing test and one boundary issue |
+| IndieMDb connector and profiles (INDIEMDB-001) | none yet | **Building** (branch claude/project-thread-kwmgt5) | switches off | Early look: changes needed, two high findings on the public connector and one failing test |
+| Ecosystem modules (ECO-001: location library, gear exchange, more to come) | none yet | **Building** (branch claude/project-thread-s8g1xc) | | Early look: changes needed, one failing test and two logic bugs |
 
 - Other open PRs, none live: #175, #174 (draft), #173 (draft), #166, #163, #161, #151, #150, #149, #130, #100, #86 (draft), #176, #180 (draft, replaced by merged #189).
 - The invite form opening by itself on the main site lives in site-ifc-landing-org (PR #53), reported live by the coordinating session; not checked here.
