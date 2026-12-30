@@ -1,10 +1,109 @@
 {
   "module": {
     "label": "Pilot desk",
-    "description": "What this module does, for the Super Admin."
+    "description": "The Pilot desk, for the Super Admin: one page to confirm bug reports and set how serious they are, name a Tester of the Phase for each testing phase (worth one free month of Collective+, approved like every other month), announce bug bash weekends, and approve or decline the months members have earned. Members see nothing from it. Needs Pilot points (2027 rules) on. Starts off."
   },
-  "screen": {
-    "title": "Pilot desk",
-    "intro": "Replace this page with the module’s own."
+  "eyebrow": "Pilot program",
+  "title": "Pilot desk",
+  "intro": "Confirm bug reports, name each phase's Tester of the Phase, announce bug bashes and approve the months members have earned. Months are free Collective+ time: nobody is charged.",
+  "onlyAdmin": {
+    "title": "For the Super Admin",
+    "body": "The Pilot desk is where the team runs the pilot program."
+  },
+  "failed": "That wasn’t saved. Try again.",
+  "loadFailed": "This part couldn’t be loaded. Try again in a moment.",
+  "phase": {
+    "desktop": "Desktop",
+    "mobile": "Mobile",
+    "tablet": "Tablet",
+    "release_candidate": "Release candidate"
+  },
+  "level": {
+    "minor": "Minor (5 points)",
+    "major": "Major (10 points)",
+    "critical": "Critical or security (20 points)"
+  },
+  "reports": {
+    "title": "Bug reports to confirm",
+    "intro": "Points count only after you confirm a report. Set how serious it is, and tick the box when the steps, a screenshot or a video let you reproduce it (+3).",
+    "none": "No reports are waiting.",
+    "meta": "From {{who}} · {{when}} · {{device}}",
+    "someone": "a visitor",
+    "noDevice": "no device given",
+    "level": "How serious",
+    "helpful": "Clear steps, screenshot or video (+3)",
+    "confirm": "Confirm",
+    "notABug": "Not a bug",
+    "spam": "Spam",
+    "done": {
+      "confirmed": "Confirmed.",
+      "not_a_bug": "Marked not a bug.",
+      "spam": "Marked spam.",
+      "duplicate": "Marked duplicate."
+    }
+  },
+  "testers": {
+    "title": "Tester of the Phase",
+    "intro": "One name per phase. Naming someone gives them one free month of Collective+ (once, however many phases name them), which waits for approval below like every other month.",
+    "rewardsOff": "Collective+ rewards are off, so a name is saved without a month for now. Give the month once rewards are on.",
+    "phase": "{{name}}: {{from}} to {{to}}",
+    "named": "{{who}}",
+    "pick": "Choose from the top testers in this phase",
+    "candidate": "{{who}} ({{points}} points)",
+    "note": "Why (optional)",
+    "name": "Name Tester of the Phase",
+    "namedDone": "Tester of the Phase named for {{name}}.",
+    "noCandidates": "Nobody has Pilot points in this phase yet.",
+    "clear": "Take the name back",
+    "cleared": "Name taken back for {{name}}.",
+    "giveMonth": "Give the month",
+    "monthGiven": "Month given to {{who}}. It waits for approval below."
+  },
+  "month": {
+    "none": "No month given yet.",
+    "pending": "Their month waits for approval below.",
+    "approved": "Their month was approved.",
+    "declined": "Their month was declined.",
+    "reversed": "Their month was reversed.",
+    "granted": "Their month was given."
+  },
+  "bashes": {
+    "title": "Bug bash weekends",
+    "intro": "During a bug bash, testing points count double (the highest multiplier applies, never more than one). Up to four days long.",
+    "none": "No bug bash is announced.",
+    "row": "{{label}}: {{from}} to {{to}}",
+    "untitled": "Bug bash",
+    "cancel": "Call it off",
+    "cancelled": "Bug bash called off.",
+    "starts": "Starts",
+    "ends": "Ends",
+    "label": "Name (optional)",
+    "add": "Announce bug bash",
+    "added": "Bug bash announced."
+  },
+  "months": {
+    "title": "Months waiting for approval",
+    "intro": "Each month starts as soon as you approve it. Decline frees the month under the member's cap.",
+    "off": "Collective+ rewards are off, so no months are given yet.",
+    "none": "No months are waiting.",
+    "row": "{{who}}: {{what}}, {{months}} month",
+    "noPath": "no Collective+ option chosen yet",
+    "approve": "Approve",
+    "decline": "Decline",
+    "approved": "Approved for {{who}}.",
+    "declined": "Declined for {{who}}."
+  },
+  "path": {
+    "emerging": "Collective+ Emerging",
+    "talent": "Collective+ Talent",
+    "creator": "Collective+ Creator",
+    "talent_creator": "Collective+ Talent & Creator"
+  },
+  "reward": {
+    "step": "Step {{n}}",
+    "bonus": "Bonus step {{n}}",
+    "every_phase": "Every phase",
+    "tester_of_phase": "Tester of the Phase",
+    "other": "Earlier reward"
   }
 }

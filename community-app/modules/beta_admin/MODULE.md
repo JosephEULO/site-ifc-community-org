@@ -1,35 +1,23 @@
-# Pilot desk (`beta_admin`)
+# beta_admin: the Pilot desk
 
-Made with `pnpm new:module`. Fill in each section before the first review; keep it current as the module changes.
+Build step 8 of the pilot program (docs/beta/BETA-PROGRAM.md): one Super Admin page at `/admin/pilot-desk` to run the
+pilot. Switch `beta_admin` (a feature of `beta_builder_scorecard`), **off** to start; it also needs `beta_points` on.
 
-## What it is
+| Part | What it does | Route |
+|---|---|---|
+| Bug reports to confirm | Confirm, not a bug or spam; the team's level (minor 5, major 10, critical 20) and the "helpful" tick (+3) | existing `POST /feedback/bugs/:id/triage` |
+| Tester of the Phase | One name per phase; one free month of Collective+ per member, pending until approved | this module |
+| Bug bash weekends | Announce (up to four days, ×2 points) and call off | existing `/admin/beta/bug-bashes` |
+| Months waiting | Approve (the month starts at once) or decline | existing `POST /admin/builder/rewards/:id` |
 
-One paragraph, in plain words: what members can do with it, and who it is for.
+Own routes (Super Admin only): `GET /m/beta-admin/desk`, `POST /m/beta-admin/testers`,
+`POST /m/beta-admin/testers/:phase/clear`, `POST /m/beta-admin/testers/:phase/month`.
 
-## Switch and level
+Own table: `beta_testers_of_phase` (migration 0390, block 0390–0399). The month itself is a `builder_rewards` row with
+level `tester_of_phase`, written by the rewards engine (`giveTesterOfPhase`, `cloudflare/data/src/modules/betaRewards.js`):
+once per member, inside the 18 / 12 month cap, never a charge. While `beta_rewards` is off a name is saved without a month;
+the desk offers "Give the month" once rewards are on. Taking a name back declines a month that is still pending (unless
+another phase names the same member); an approved month stays and is reversed in Admin, Pilot Builders.
 
-- Switch: `beta_admin`, in Admin › Modules and the Super Admin site. Starts **off**; a missing row reads off.
-- Parent: see `module.json` (`parent`). While the parent is off, this is off too.
-- Member level: `module.json` `level` (the owner can change it in Admin › Modules).
-
-## How it is built
-
-| Part | Where |
-|---|---|
-| Pages | `ui/` (listed in `ui/index.ts`, mounted by the app behind the switch and level) |
-| Calls | `client/` → the data service routes in `worker/routes.js` (all under `/m/beta-admin/`) |
-| Tables | `migrations/` (block in `modules/MIGRATION-BLOCKS.md`), listed in `module.json` `tables` |
-| Words | `i18n/en.json`, `es.json`, `fr.json`, `pt.json` (namespace `mod_beta_admin`) |
-| Tests | `tests/unit`, `tests/ui` (Vitest), `tests/worker`, `tests/e2e` (the real Worker) |
-
-A module uses the app only through `@/core/public` and the data service only through `cloudflare/data/src/public.js`;
-`pnpm check:modules` fails the build on any other import.
-
-## With everything off
-
-What happens before the migrations run and while the switch is off (it must be: nothing new is queried, nothing changes).
-
-## Protocol
-
-DEV Master Protocol v2.0.0: impact assessment in BUILD-PLAN.md before the first edit; BUILD-LOG, CHANGELOG, HANDOFF and
-VERIFICATION-LOG appended with real outputs; an entry in MODULE-REGISTRY.md; independent review before merge.
+Tests: `tests/worker` (the routes in the real Worker), `tests/e2e` (name, approve, a free month starts, nothing charged),
+`tests/ui` (the page), `tests/unit` (the manifest).

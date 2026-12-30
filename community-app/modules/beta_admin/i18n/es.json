@@ -1,10 +1,109 @@
 {
   "module": {
-    "label": "Módulo de plantilla",
-    "description": "Qué hace este módulo, para el Super Admin."
+    "label": "Mesa Piloto",
+    "description": "La Mesa Piloto, para el Super Admin: una página para confirmar reportes de errores y decir qué tan graves son, nombrar a un Tester de la fase en cada fase de pruebas (vale un mes gratis de Collective+, aprobado como cualquier otro mes), anunciar fines de semana de bug bash, y aprobar o rechazar los meses que los miembros han ganado. Los miembros no ven nada de esto. Necesita los puntos Piloto (reglas 2027) activados. Empieza desactivada."
   },
-  "screen": {
-    "title": "Módulo de plantilla",
-    "intro": "Reemplaza esta página por la del módulo."
+  "eyebrow": "Programa piloto",
+  "title": "Mesa Piloto",
+  "intro": "Confirma reportes de errores, nombra al Tester de cada fase, anuncia bug bashes y aprueba los meses que los miembros han ganado. Los meses son tiempo gratis de Collective+: no se cobra nada a nadie.",
+  "onlyAdmin": {
+    "title": "Para el Super Admin",
+    "body": "La Mesa Piloto es donde el equipo lleva el programa piloto."
+  },
+  "failed": "No se guardó. Inténtalo de nuevo.",
+  "loadFailed": "Esta parte no se pudo cargar. Inténtalo de nuevo en un momento.",
+  "phase": {
+    "desktop": "Computadora",
+    "mobile": "Móvil",
+    "tablet": "Tableta",
+    "release_candidate": "Versión candidata"
+  },
+  "level": {
+    "minor": "Menor (5 puntos)",
+    "major": "Mayor (10 puntos)",
+    "critical": "Crítico o de seguridad (20 puntos)"
+  },
+  "reports": {
+    "title": "Reportes de errores por confirmar",
+    "intro": "Los puntos cuentan solo después de que confirmas un reporte. Indica qué tan grave es y marca la casilla cuando los pasos, una captura o un video te permitieron reproducirlo (+3).",
+    "none": "No hay reportes esperando.",
+    "meta": "De {{who}} · {{when}} · {{device}}",
+    "someone": "un visitante",
+    "noDevice": "sin dispositivo",
+    "level": "Qué tan grave",
+    "helpful": "Pasos claros, captura o video (+3)",
+    "confirm": "Confirmar",
+    "notABug": "No es un error",
+    "spam": "Spam",
+    "done": {
+      "confirmed": "Confirmado.",
+      "not_a_bug": "Marcado como no es un error.",
+      "spam": "Marcado como spam.",
+      "duplicate": "Marcado como duplicado."
+    }
+  },
+  "testers": {
+    "title": "Tester de la fase",
+    "intro": "Un nombre por fase. Nombrar a alguien le da un mes gratis de Collective+ (una vez, aunque lo nombren en varias fases), que espera aprobación abajo como cualquier otro mes.",
+    "rewardsOff": "Las recompensas de Collective+ están desactivadas, así que por ahora el nombre se guarda sin mes. Da el mes cuando las recompensas estén activadas.",
+    "phase": "{{name}}: del {{from}} al {{to}}",
+    "named": "{{who}}",
+    "pick": "Elige entre los mejores testers de esta fase",
+    "candidate": "{{who}} ({{points}} puntos)",
+    "note": "Por qué (opcional)",
+    "name": "Nombrar Tester de la fase",
+    "namedDone": "Tester de la fase nombrado para {{name}}.",
+    "noCandidates": "Nadie tiene puntos Piloto en esta fase todavía.",
+    "clear": "Retirar el nombre",
+    "cleared": "Nombre retirado para {{name}}.",
+    "giveMonth": "Dar el mes",
+    "monthGiven": "Mes dado a {{who}}. Espera aprobación abajo."
+  },
+  "month": {
+    "none": "Todavía no se ha dado el mes.",
+    "pending": "Su mes espera aprobación abajo.",
+    "approved": "Su mes fue aprobado.",
+    "declined": "Su mes fue rechazado.",
+    "reversed": "Su mes fue revertido.",
+    "granted": "Su mes fue dado."
+  },
+  "bashes": {
+    "title": "Fines de semana de bug bash",
+    "intro": "Durante un bug bash, los puntos de pruebas cuentan doble (se aplica el multiplicador más alto, nunca más de uno). Hasta cuatro días.",
+    "none": "No hay ningún bug bash anunciado.",
+    "row": "{{label}}: del {{from}} al {{to}}",
+    "untitled": "Bug bash",
+    "cancel": "Cancelarlo",
+    "cancelled": "Bug bash cancelado.",
+    "starts": "Empieza",
+    "ends": "Termina",
+    "label": "Nombre (opcional)",
+    "add": "Anunciar bug bash",
+    "added": "Bug bash anunciado."
+  },
+  "months": {
+    "title": "Meses esperando aprobación",
+    "intro": "Cada mes empieza en cuanto lo apruebas. Rechazar libera el mes dentro del tope del miembro.",
+    "off": "Las recompensas de Collective+ están desactivadas, así que todavía no se dan meses.",
+    "none": "No hay meses esperando.",
+    "row": "{{who}}: {{what}}, {{months}} mes",
+    "noPath": "todavía no eligió una opción de Collective+",
+    "approve": "Aprobar",
+    "decline": "Rechazar",
+    "approved": "Aprobado para {{who}}.",
+    "declined": "Rechazado para {{who}}."
+  },
+  "path": {
+    "emerging": "Collective+ Emerging",
+    "talent": "Collective+ Talent",
+    "creator": "Collective+ Creator",
+    "talent_creator": "Collective+ Talent & Creator"
+  },
+  "reward": {
+    "step": "Paso {{n}}",
+    "bonus": "Paso extra {{n}}",
+    "every_phase": "Todas las fases",
+    "tester_of_phase": "Tester de la fase",
+    "other": "Recompensa anterior"
   }
 }
