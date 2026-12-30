@@ -1,0 +1,40 @@
+{
+  "module": {
+    "label": "Enhanced IndieMDb profile",
+    "description": "Members choose to publish their credits on IndieMDb, with their headshots and reels if they like. Nothing goes on IndieMDb until a member opts in. For Collective+ Talent and Creator. Starts off."
+  },
+  "screen": {
+    "eyebrow": "Settings",
+    "title": "IndieMDb",
+    "intro": "Show your credits on IndieMDb, the Collective’s film database. Nothing goes there until you turn it on.",
+    "failed": "Your IndieMDb settings couldn’t be loaded.",
+    "saveFailed": "That didn’t save. Please try again."
+  },
+  "choice": {
+    "publish": "Publish my credits on IndieMDb",
+    "publishedHelp": "Your credits are on IndieMDb. Turn this off to take them down straight away.",
+    "unpublishedHelp": "Your credits aren’t on IndieMDb.",
+    "headshots": "Include my headshots",
+    "reels": "Include my reels",
+    "reelsHelp": "YouTube and Vimeo reels only. Uploaded videos stay on the Collective.",
+    "profilePrivate": "IndieMDb shows only members whose profile is open to everyone. Change who can see your profile in Settings › Privacy to appear there.",
+    "view": "View my IndieMDb page"
+  },
+  "preview": {
+    "title": "What IndieMDb will show",
+    "intro": "Your name, picture and these credits from your profile. Never your email or location.",
+    "credits": "Credits",
+    "headshots_one": "{{count}} headshot",
+    "headshots_other": "{{count}} headshots",
+    "reels_one": "{{count}} reel",
+    "reels_other": "{{count}} reels",
+    "emptyTitle": "No credits yet",
+    "emptyBody": "Add acting credits, a filmography or production credits to your profile, and they’ll show here.",
+    "editProfile": "Edit my profile"
+  },
+  "signIn": {
+    "title": "Sign in first",
+    "body": "Sign in to choose what IndieMDb shows.",
+    "action": "Sign in"
+  }
+}

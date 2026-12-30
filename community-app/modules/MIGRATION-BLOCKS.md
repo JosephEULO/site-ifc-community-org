@@ -50,3 +50,4 @@ Blocks reserved on Dec 18, 2026 for every Wave 1–3 module, in the order of the
 | `indiemdb_projects` | 0350–0359 | #29 | KIT-001 | 2026-12-18 |
 | `example_hello` | 9900–9909 | test-only sample | KIT-001 | 2026-12-18 |
 | `beta_to_test` | 0380–0389 | owner request, Dec 29, 2026 (Pilot HQ To test) | PILOT-HQ-001 | 2026-12-29 |
+| `indiemdb_connector` | 0440–0449 | Collective+ module 03 | INDIEMDB-001 (block assigned by the integration lead, coordination registry) | 2026-12-30 |

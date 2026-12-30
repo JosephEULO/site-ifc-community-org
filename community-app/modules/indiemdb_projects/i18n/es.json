@@ -1,0 +1,41 @@
+{
+  "module": {
+    "label": "Páginas de proyectos en IndieMDb",
+    "description": "Los dueños de proyectos publican un proyecto como página en IndieMDb. El reparto y el equipo solo aparecen después de que cada persona diga que sí. Para Collective+ Creator. Empieza desactivado."
+  },
+  "screen": {
+    "eyebrow": "Proyectos",
+    "title": "Publicar en IndieMDb",
+    "intro": "Pon tus proyectos en IndieMDb, la base de datos de cine del Collective. El reparto y el equipo solo aparecen cuando dicen que sí.",
+    "failed": "No se pudieron cargar tus proyectos.",
+    "saveFailed": "No se guardó. Inténtalo de nuevo."
+  },
+  "owned": {
+    "title": "Tus proyectos",
+    "empty": "Aún no eres dueño de ningún proyecto.",
+    "publish": "Publicar en IndieMDb",
+    "unpublish": "Retirar de IndieMDb",
+    "isPublished": "En IndieMDb.",
+    "notPublished": "No está en IndieMDb.",
+    "named_one": "{{named}} de {{count}} miembro del equipo aceptó aparecer.",
+    "named_other": "{{named}} de {{count}} miembros del equipo aceptaron aparecer."
+  },
+  "credited": {
+    "title": "Proyectos en los que estás",
+    "intro": "Indica si IndieMDb puede nombrarte en cada proyecto. Puedes cambiar tu respuesta cuando quieras.",
+    "empty": "Aún no estás en el equipo de ningún otro proyecto.",
+    "by": "de {{name}}",
+    "sayYes": "Nombrarme",
+    "sayNo": "No nombrarme"
+  },
+  "answer": {
+    "yes": "Aceptó aparecer",
+    "no": "No quiere aparecer",
+    "none": "No ha respondido (no aparece)"
+  },
+  "signIn": {
+    "title": "Inicia sesión primero",
+    "body": "Inicia sesión para publicar tus proyectos en IndieMDb.",
+    "action": "Iniciar sesión"
+  }
+}

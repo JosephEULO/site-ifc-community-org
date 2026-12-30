@@ -1,0 +1,40 @@
+{
+  "module": {
+    "label": "Profil IndieMDb enrichi",
+    "description": "Les membres choisissent de publier leurs crédits sur IndieMDb, avec leurs photos et leurs bandes démo s’ils le souhaitent. Rien n’apparaît sur IndieMDb tant que le membre ne l’active pas. Pour Collective+ Talent et Creator. Désactivé au départ."
+  },
+  "screen": {
+    "eyebrow": "Paramètres",
+    "title": "IndieMDb",
+    "intro": "Affichez vos crédits sur IndieMDb, la base de données de films du Collective. Rien n’y apparaît tant que vous ne l’activez pas.",
+    "failed": "Vos paramètres IndieMDb n’ont pas pu être chargés.",
+    "saveFailed": "L’enregistrement a échoué. Réessayez."
+  },
+  "choice": {
+    "publish": "Publier mes crédits sur IndieMDb",
+    "publishedHelp": "Vos crédits sont sur IndieMDb. Désactivez ceci pour les retirer immédiatement.",
+    "unpublishedHelp": "Vos crédits ne sont pas sur IndieMDb.",
+    "headshots": "Inclure mes photos",
+    "reels": "Inclure mes bandes démo",
+    "reelsHelp": "Bandes démo YouTube et Vimeo uniquement. Les vidéos téléversées restent sur le Collective.",
+    "profilePrivate": "IndieMDb n’affiche que les membres dont le profil est ouvert à tous. Changez qui peut voir votre profil dans Paramètres › Confidentialité pour y apparaître.",
+    "view": "Voir ma page IndieMDb"
+  },
+  "preview": {
+    "title": "Ce qu’IndieMDb affichera",
+    "intro": "Votre nom, votre photo et ces crédits de votre profil. Jamais votre e-mail ni votre lieu.",
+    "credits": "Crédits",
+    "headshots_one": "{{count}} photo",
+    "headshots_other": "{{count}} photos",
+    "reels_one": "{{count}} bande démo",
+    "reels_other": "{{count}} bandes démo",
+    "emptyTitle": "Pas encore de crédits",
+    "emptyBody": "Ajoutez des crédits d’interprétation, une filmographie ou des crédits de production à votre profil, et ils apparaîtront ici.",
+    "editProfile": "Modifier mon profil"
+  },
+  "signIn": {
+    "title": "Connectez-vous d’abord",
+    "body": "Connectez-vous pour choisir ce qu’affiche IndieMDb.",
+    "action": "Se connecter"
+  }
+}

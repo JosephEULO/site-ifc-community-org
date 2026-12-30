@@ -1,0 +1,27 @@
+{
+  "$schema": "../../src/core/modules/manifest.schema.json",
+  "id": "indiemdb_projects",
+  "kind": "feature",
+  "parent": "indiemdb_connector",
+  "group": "work",
+  "label": "IndieMDb project pages",
+  "description": "Project owners publish a project as a page on IndieMDb. Cast and crew are named only after each says yes; anyone who says no, or doesn't answer, isn't named. For Collective+ Creator (and Studio). Needs the IndieMDb connector on. Starts off.",
+  "defaultOn": false,
+  "level": {
+    "pick": [
+      "creator",
+      "studio"
+    ],
+    "below": "view"
+  },
+  "migrations": {
+    "block": [
+      350,
+      359
+    ]
+  },
+  "tables": [
+    "indiemdb_projects_published",
+    "indiemdb_projects_credits"
+  ]
+}

@@ -61,5 +61,57 @@ export const MANIFEST_MODULES = [
       "below": "locked"
     },
     "sample": false
+  },
+  {
+    "id": "indiemdb_connector",
+    "label": "IndieMDb connector",
+    "description": "Lets the IndieMDb film database read the community: a member's public card (only members whose profile is open to everyone), a project's public page, and the \"View on IndieMDb\" address. It also signs members in to IndieMDb through the community with a one-time code, without giving IndieMDb a session. Needs the IndieMDb site's address (INDIEMDB_ORIGIN) for sign-in and links. Starts off; while off, IndieMDb gets nothing.",
+    "kind": "module",
+    "parent": "app_indiemdb",
+    "group": "staff",
+    "defaultOn": false,
+    "rule": {
+      "kind": "min",
+      "tier": "community",
+      "below": "locked"
+    },
+    "sample": false
+  },
+  {
+    "id": "indiemdb_profile",
+    "label": "Enhanced IndieMDb profile",
+    "description": "Members choose to publish their credits on IndieMDb, with their headshots and reels if they like (Settings › IndieMDb). Nothing goes on IndieMDb until a member opts in, and unpublishing takes it off at once. Only members whose profile is open to everyone appear. For Collective+ Talent and Creator (and Studio). Needs the IndieMDb connector on. Starts off.",
+    "kind": "feature",
+    "parent": "indiemdb_connector",
+    "group": "people",
+    "defaultOn": false,
+    "rule": {
+      "kind": "pick",
+      "tiers": [
+        "talent",
+        "filmmaker",
+        "studio"
+      ],
+      "below": "view"
+    },
+    "sample": false
+  },
+  {
+    "id": "indiemdb_projects",
+    "label": "IndieMDb project pages",
+    "description": "Project owners publish a project as a page on IndieMDb. Cast and crew are named only after each says yes; anyone who says no, or doesn't answer, isn't named. For Collective+ Creator (and Studio). Needs the IndieMDb connector on. Starts off.",
+    "kind": "feature",
+    "parent": "indiemdb_connector",
+    "group": "work",
+    "defaultOn": false,
+    "rule": {
+      "kind": "pick",
+      "tiers": [
+        "filmmaker",
+        "studio"
+      ],
+      "below": "view"
+    },
+    "sample": false
   }
 ] as const;

@@ -1,0 +1,21 @@
+{
+  "module": {
+    "label": "Conector de IndieMDb",
+    "description": "Permite que la base de datos de cine IndieMDb lea las tarjetas públicas de los miembros y los proyectos públicos, y que los miembros inicien sesión con su cuenta de la comunidad. Empieza desactivado."
+  },
+  "screen": {
+    "eyebrow": "IndieMDb",
+    "title": "Iniciar sesión en IndieMDb",
+    "intro": "Usa tu cuenta de Indie Film Collective en IndieMDb, la base de datos de cine del Collective.",
+    "shares": "IndieMDb conocerá tu nombre, tu usuario y tu foto de perfil. Nunca recibe tu contraseña ni tu sesión.",
+    "continue": "Continuar a IndieMDb",
+    "going": "Llevándote a IndieMDb…",
+    "notSetUp": "El inicio de sesión en IndieMDb aún no está configurado. Vuelve a intentarlo más tarde.",
+    "failed": "No funcionó. Vuelve a IndieMDb e inténtalo de nuevo."
+  },
+  "signIn": {
+    "title": "Inicia sesión primero",
+    "body": "Inicia sesión en el Collective y vuelve aquí para continuar a IndieMDb.",
+    "action": "Iniciar sesión"
+  }
+}

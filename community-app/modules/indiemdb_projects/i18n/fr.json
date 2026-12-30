@@ -1,0 +1,41 @@
+{
+  "module": {
+    "label": "Pages de projets IndieMDb",
+    "description": "Les responsables de projets publient un projet comme page sur IndieMDb. L’équipe n’est nommée qu’après l’accord de chacun. Pour Collective+ Creator. Désactivé au départ."
+  },
+  "screen": {
+    "eyebrow": "Projets",
+    "title": "Publier sur IndieMDb",
+    "intro": "Mettez vos projets sur IndieMDb, la base de données de films du Collective. L’équipe n’est nommée qu’après avoir dit oui.",
+    "failed": "Vos projets n’ont pas pu être chargés.",
+    "saveFailed": "L’enregistrement a échoué. Réessayez."
+  },
+  "owned": {
+    "title": "Vos projets",
+    "empty": "Vous n’êtes responsable d’aucun projet pour l’instant.",
+    "publish": "Publier sur IndieMDb",
+    "unpublish": "Retirer d’IndieMDb",
+    "isPublished": "Sur IndieMDb.",
+    "notPublished": "Pas sur IndieMDb.",
+    "named_one": "{{named}} membre de l’équipe sur {{count}} a accepté d’être nommé.",
+    "named_other": "{{named}} membres de l’équipe sur {{count}} ont accepté d’être nommés."
+  },
+  "credited": {
+    "title": "Projets auxquels vous participez",
+    "intro": "Dites si IndieMDb peut vous nommer sur chaque projet. Vous pouvez changer d’avis à tout moment.",
+    "empty": "Vous ne faites encore partie d’aucune autre équipe de projet.",
+    "by": "par {{name}}",
+    "sayYes": "Me nommer",
+    "sayNo": "Ne pas me nommer"
+  },
+  "answer": {
+    "yes": "A accepté d’être nommé",
+    "no": "Ne souhaite pas être nommé",
+    "none": "N’a pas répondu (pas nommé)"
+  },
+  "signIn": {
+    "title": "Connectez-vous d’abord",
+    "body": "Connectez-vous pour publier vos projets sur IndieMDb.",
+    "action": "Se connecter"
+  }
+}

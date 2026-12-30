@@ -1,0 +1,23 @@
+{
+  "$schema": "../../src/core/modules/manifest.schema.json",
+  "id": "indiemdb_connector",
+  "kind": "module",
+  "parent": "app_indiemdb",
+  "group": "staff",
+  "label": "IndieMDb connector",
+  "description": "Lets the IndieMDb film database read the community: a member's public card (only members whose profile is open to everyone), a project's public page, and the \"View on IndieMDb\" address. It also signs members in to IndieMDb through the community with a one-time code, without giving IndieMDb a session. Needs the IndieMDb site's address (INDIEMDB_ORIGIN) for sign-in and links. Starts off; while off, IndieMDb gets nothing.",
+  "defaultOn": false,
+  "level": {
+    "min": "community",
+    "below": "locked"
+  },
+  "migrations": {
+    "block": [
+      440,
+      449
+    ]
+  },
+  "tables": [
+    "indiemdb_connector_signin_codes"
+  ]
+}
