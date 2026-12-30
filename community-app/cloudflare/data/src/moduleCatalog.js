@@ -2073,6 +2073,42 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": "live"
     },
     {
+      "id": "beta_hq",
+      "label": "Pilot HQ",
+      "description": "Pilot HQ, the members' hub for the pilot program: My scorecard shows a member's Pilot points, their step toward free months of Collective+, the multiplier in effect now and their To test progress; the To test tab is its own switch. Needs Pilot Builder points on. Starts off.",
+      "group": "you",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "module",
+      "code": "M-BETA-HQ",
+      "parent": null,
+      "gate": null
+    },
+    {
+      "id": "beta_page",
+      "label": "Pilot program page",
+      "description": "The public /beta page (also /pilot): what the pilot program is, the phases and their dates, how testing earns free months of Collective+ (membership is always free), and a Request an invite button for guests. It never opens sign-up: joining stays invite-only. Members get a link to Pilot HQ. Starts off.",
+      "group": "outreach",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "module",
+      "code": "M-BETA-PAGE",
+      "parent": null,
+      "gate": null
+    },
+    {
+      "id": "beta_to_test",
+      "label": "Pilot HQ: To test",
+      "description": "Pilot HQ › To test: the things to try in each testing phase, with It works, Found a problem and Skip, on each kind of device a member uses. With Pilot points (2027 rules) on, a finished item earns 2 points, 2 more when nobody had tested it on that device, and 10 for finishing a whole phase on one device, raised by the multiplier in effect and up to 20 a day. Comes with a starting list for phase 1 (Desktop); you add, change and retire items on the page. Starts off.",
+      "group": "you",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-BETA-TO-TEST",
+      "parent": "beta_hq",
+      "gate": "beta_hq"
+    },
+    {
       "id": "learning_paths",
       "label": "Learning paths",
       "description": "Step-by-step paths, like \"Your first short film\", made of resources, events, challenges, video links and short written lessons. Members start a path, tick steps off and see their progress; staff write and order paths in Learning paths › Manage. For Collective+ Emerging and up. Starts off.",

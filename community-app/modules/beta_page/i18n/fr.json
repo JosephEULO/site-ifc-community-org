@@ -1,0 +1,61 @@
+{
+  "module": {
+    "label": "Page du programme pilote",
+    "description": "La page publique /beta (aussi /pilot) : ce qu’est le programme pilote, les phases et leurs dates, comment tester fait gagner des mois gratuits de Collective+ (l’adhésion est toujours gratuite), et un bouton Demander une invitation pour les visiteurs. Elle n’ouvre jamais les inscriptions : on rejoint toujours sur invitation. Les membres ont un lien vers Pilot HQ. Désactivée au départ."
+  },
+  "hero": {
+    "eyebrow": "Programme pilote",
+    "title": "Aidez-nous à bâtir le Collectif",
+    "intro": "Dès le 1er janvier, les membres testent la communauté phase par phase et nous disent ce qui ne marche pas. Tester est facultatif et fait gagner des mois gratuits de Collective+. L’adhésion est toujours gratuite."
+  },
+  "cta": {
+    "request": "Demander une invitation",
+    "signIn": "Déjà membre ? Connectez-vous",
+    "hq": "Ouvrir Pilot HQ",
+    "report": "Signaler un bug",
+    "inviteOnly": "Pendant le pilote, on rejoint sur invitation."
+  },
+  "how": {
+    "heading": "Comment ça marche",
+    "one": "Rejoignez le Collectif. Les personnes qui rejoignent avant le 1er janvier sont Membres fondateurs ; à partir du 1er janvier, ce sont des Membres pilotes.",
+    "two": "Ouvrez Pilot HQ, choisissez votre appareil et parcourez À tester : Ça marche, Problème trouvé ou Passer.",
+    "three": "Signalez des bugs et des idées. L’équipe les confirme, et vos points Pilot s’additionnent en mois gratuits de Collective+."
+  },
+  "phases": {
+    "heading": "Les phases",
+    "note": "Une phase ne passe à la suivante que lorsqu’aucun bug grave n’est resté ouvert depuis deux semaines : les dates peuvent glisser.",
+    "desktop": "Ordinateur",
+    "mobile": "Mobile",
+    "tablet": "Tablette",
+    "release_candidate": "Version candidate",
+    "desktopBody": "Toute la communauté sur ordinateur.",
+    "mobileBody": "Téléphones.",
+    "tabletBody": "Tablettes.",
+    "release_candidateBody": "Une dernière vérification de tout avant le lancement public.",
+    "dates": "du {{from}} au {{to}}",
+    "now": "En cours"
+  },
+  "earn": {
+    "heading": "Ce que rapporte le test",
+    "intro": "Les points comptent une fois confirmés par l’équipe. L’activité dans la communauté rapporte de la reconnaissance et des badges, jamais des mois.",
+    "bugs": "Un bug confirmé : {{minor}}, {{major}} ou {{critical}} points (mineur, majeur, critique ou sécurité)",
+    "helpful": "Des étapes claires, une capture ou une vidéo qui nous permettent de le reproduire : +{{n}}",
+    "duplicate": "Un bug déjà signalé par quelqu’un : {{n}}",
+    "fix": "« Ça marche pour moi » sur un bug corrigé : {{n}}",
+    "ideas": "Une idée acceptée : {{a}}, et +{{b}} quand elle sort",
+    "toTest": "Un élément À tester terminé sur un appareil : {{n}}, et +{{m}} si personne ne l’avait encore testé (jusqu’à {{cap}} par jour)",
+    "phase": "Tous les éléments À tester d’une phase sur un appareil : +{{n}}",
+    "boosts": "Les multiplicateurs augmentent les points, jamais les mois, et seul le plus grand compte : ×2 sur l’appareil de la phase, ×2 les week-ends de chasse aux bugs, ×2 pendant la version candidate, ×1,5 pour avoir testé chaque semaine d’une phase."
+  },
+  "steps": {
+    "heading": "Les paliers vers des mois gratuits",
+    "intro": "Chaque palier est un mois gratuit de Collective+ Emerging, Talent, Creator ou Talent & Creator, au choix. L’équipe approuve chaque mois.",
+    "founding": "Membres fondateurs : {{base}} paliers, jusqu’à {{cap}} mois",
+    "pilot": "Membres pilotes : {{base}} paliers, jusqu’à {{cap}} mois",
+    "list": "Paliers à {{points}} points.",
+    "bonus": "Après le dernier palier, un palier bonus tous les {{every}} points (jusqu’à {{max}}), un mois de plus pour avoir testé à chaque phase et un pour Testeur de la phase."
+  },
+  "free": "L’adhésion est toujours gratuite. Collective+ est facultatif, et les mois que vous gagnez sont gratuits.",
+  "loadFailed": "Cette page n’a pas pu être chargée. Réessayez dans un instant.",
+  "retry": "Réessayer"
+}
