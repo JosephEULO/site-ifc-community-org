@@ -1,0 +1,50 @@
+{
+  "module": {
+    "label": "Calendário de disponibilidade",
+    "description": "Os membros marcam as datas em que estão livres ou ocupados, e os membros Creator e Studio encontram Atores e Equipe livres nas datas que precisam. Começa desligado."
+  },
+  "screen": {
+    "eyebrow": "Perfil",
+    "title": "Disponibilidade",
+    "intro": "Marque as datas em que você está livre para trabalhar e as datas em que está ocupado, para ser encontrado para as filmagens certas."
+  },
+  "signIn": {
+    "title": "Entre para ver sua disponibilidade",
+    "body": "Seu calendário faz parte do seu perfil.",
+    "action": "Entrar"
+  },
+  "loadFailed": "Não foi possível carregar seu calendário.",
+  "retry": "Tentar de novo",
+  "state": {
+    "available": "Disponível",
+    "booked": "Ocupado"
+  },
+  "mine": {
+    "title": "Suas datas",
+    "list": "Seus intervalos de datas",
+    "empty": "Nenhuma data marcada ainda. Adicione abaixo as datas em que você está livre ou ocupado.",
+    "range": "{{from}} a {{to}}",
+    "remove": "Remover",
+    "removeOne": "Remover {{dates}}",
+    "saved": "Salvo.",
+    "rules": "Datas que se sobrepõem viram um só intervalo. Onde Disponível e Ocupado se sobrepõem, Ocupado vence. Datas que já passaram somem."
+  },
+  "add": {
+    "from": "De",
+    "to": "Até (deixe vazio para um só dia)",
+    "state": "Estou",
+    "note": "Nota (opcional, ex. o projeto)",
+    "save": "Adicionar estas datas"
+  },
+  "find": {
+    "title": "Encontre pessoas livres nas suas datas",
+    "intro": "Membros de Atores e Equipe que marcaram cada um destes dias como Disponível e nenhum como Ocupado.",
+    "side": "Quem",
+    "both": "Atores e equipe",
+    "actors": "Atores",
+    "crew": "Equipe",
+    "search": "Buscar",
+    "none": "Ninguém está livre em todas essas datas ainda.",
+    "results": "Pessoas livres nestas datas"
+  }
+}

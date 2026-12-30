@@ -1,0 +1,76 @@
+{
+  "module": {
+    "label": "Résumé builder",
+    "description": "Builds a one-page acting or crew résumé from the profile, to print, save as PDF or share by link. Starts off."
+  },
+  "screen": {
+    "eyebrow": "Profile",
+    "title": "Résumé",
+    "intro": "A clean one-page résumé made from what’s already on your profile. Choose what to show, then print it, save it as a PDF or share a link."
+  },
+  "signIn": {
+    "title": "Sign in to build your résumé",
+    "body": "Your résumé is made from your profile.",
+    "action": "Sign in"
+  },
+  "preview": {
+    "title": "Your résumé",
+    "print": "Print or save as PDF",
+    "frame": "Your résumé, as it prints",
+    "pdf": "In the print window, choose Save as PDF to download it."
+  },
+  "loadFailed": "Your résumé couldn’t be loaded.",
+  "retry": "Try again",
+  "saved": "Saved.",
+  "save": "Save and update",
+  "fromProfile": "Credits, skills, equipment and the headshot come from your profile.",
+  "editProfile": "Edit your profile",
+  "layout": {
+    "title": "Layout",
+    "actor": "Actor",
+    "crew": "Crew"
+  },
+  "show": {
+    "title": "Show",
+    "headshot": "My profile picture as the headshot",
+    "location": "My location"
+  },
+  "section": {
+    "acting-credits": "Acting credits",
+    "filmography": "Filmography",
+    "production-credits": "Production credits",
+    "training": "Training",
+    "special-skills": "Special skills",
+    "skills": "Skills",
+    "equipment": "Equipment"
+  },
+  "contact": {
+    "title": "Contact details",
+    "note": "None show unless you type them here. Use details you’re happy for anyone with the résumé to see.",
+    "email": "Email",
+    "phone": "Phone",
+    "website": "Website or link in bio"
+  },
+  "training": {
+    "title": "Training",
+    "what": "Class, degree or workshop",
+    "where": "Where or with whom",
+    "year": "Year",
+    "remove": "Remove",
+    "add": "Add training"
+  },
+  "paper": {
+    "title": "Paper",
+    "letter": "US Letter",
+    "a4": "A4"
+  },
+  "share": {
+    "title": "Share link",
+    "off": "Turn on a link to send your résumé to anyone, even people who aren’t members.",
+    "on": "Anyone with this link can see your résumé. Stop sharing to turn the link off.",
+    "start": "Share a link",
+    "stop": "Stop sharing",
+    "failed": "That didn’t work. Try again."
+  },
+  "lookOnly": "Your résumé is made from your profile once your membership includes it."
+}

@@ -1,0 +1,29 @@
+{
+  "$schema": "../../src/core/modules/manifest.schema.json",
+  "id": "table_reads",
+  "kind": "feature",
+  "parent": "events",
+  "group": "rooms_events",
+  "label": "Table reads",
+  "description": "Events › Table reads: the host of an event (outside a Room) marks it as a table read, lists the characters and shares the script sides. Members ask to read a character; the host confirms or declines, one reader per character unless the host allows more. Sides show only to the host and confirmed readers. For Collective+ Talent, Creator and Studio. Folds under Events. Off hides it and keeps the data. Starts off.",
+  "defaultOn": false,
+  "level": {
+    "pick": [
+      "talent",
+      "creator",
+      "studio"
+    ],
+    "below": "view"
+  },
+  "migrations": {
+    "block": [
+      260,
+      269
+    ]
+  },
+  "tables": [
+    "table_reads",
+    "table_read_roles",
+    "table_read_signups"
+  ]
+}

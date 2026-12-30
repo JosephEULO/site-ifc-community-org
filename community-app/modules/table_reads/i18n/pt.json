@@ -1,0 +1,83 @@
+{
+  "module": {
+    "label": "Leituras de roteiro",
+    "description": "Os anfitriões transformam um evento numa leitura de roteiro com personagens e trechos privados do roteiro; os membros pedem um personagem e o anfitrião confirma. Começa desligado."
+  },
+  "screen": {
+    "eyebrow": "Eventos",
+    "title": "Leituras de roteiro",
+    "intro": "Roteiristas ouvem seu roteiro; intérpretes leem. Peça um personagem e o anfitrião confirma o elenco."
+  },
+  "signIn": {
+    "title": "Entre para ver as leituras de roteiro",
+    "body": "As leituras de roteiro são para membros do Collective.",
+    "action": "Entrar"
+  },
+  "loadFailed": "Não foi possível carregar as leituras de roteiro.",
+  "retry": "Tentar de novo",
+  "list": {
+    "label": "Próximas leituras de roteiro",
+    "emptyTitle": "Nenhuma leitura de roteiro em breve",
+    "empty": "Quando um anfitrião transformar um evento numa leitura de roteiro, ela aparece aqui.",
+    "online": "On-line",
+    "event": "{{title}}, organizado por {{host}}",
+    "open_one": "Falta {{count}} leitor",
+    "open_other": "Faltam {{count}} leitores",
+    "full": "Elenco completo",
+    "open_many": "Faltam {{count}} leitores"
+  },
+  "host": {
+    "title": "Organize uma leitura de roteiro",
+    "intro": "Seus próximos eventos fora de uma Sala. Transforme um em leitura para listar os personagens e compartilhar os trechos.",
+    "make": "Transformar em leitura"
+  },
+  "read": {
+    "back": "‹ Todas as leituras",
+    "missing": "Esta leitura de roteiro não está disponível",
+    "missingBody": "Pode ter sido removida, ou o evento não é um que você possa ver.",
+    "edit": "Editar",
+    "cancelled": "Este evento foi cancelado.",
+    "roles": "Personagens"
+  },
+  "sides": {
+    "title": "Trechos",
+    "noneYet": "Você ainda não compartilhou trechos. Edite para adicioná-los.",
+    "private": "Os trechos vão para os leitores confirmados.",
+    "hostNote": "Só você e seus leitores confirmados veem estes trechos.",
+    "readerNote": "Você está confirmado, por isso pode ver os trechos. Por favor, não os compartilhe.",
+    "open": "Abrir os trechos"
+  },
+  "role": {
+    "seats": "{{filled}} de {{seats}} escalados",
+    "readBy": "Lido por",
+    "youRead": "Você lê este personagem.",
+    "declined": "O anfitrião escolheu outra pessoa para este personagem.",
+    "asked": "Você pediu para ler este personagem. O anfitrião vai confirmar.",
+    "withdraw": "Desistir",
+    "note": "Uma nota para o anfitrião (opcional)",
+    "ask": "Pedir para ler",
+    "full": "Este personagem já está escalado.",
+    "asks": "Membros pedindo para ler {{name}}",
+    "confirm": "Confirmar",
+    "decline": "Recusar",
+    "undo": "Desfazer {{name}}"
+  },
+  "edit": {
+    "title": "Editar a leitura de roteiro",
+    "make": "Transformar “{{title}}” em leitura de roteiro",
+    "intro": "Dê o título do roteiro, liste os personagens e adicione os trechos. A data, o local e as respostas do evento continuam iguais.",
+    "script": "Título do roteiro",
+    "about": "Sobre o roteiro (opcional)",
+    "roles": "Personagens",
+    "roleName": "Personagem",
+    "roleAbout": "Sobre o personagem (opcional)",
+    "seats": "Leitores",
+    "removeRole": "Remover",
+    "addRole": "Adicionar personagem",
+    "sides": "Trechos (as páginas a ler)",
+    "sidesLink": "Ou um link para os trechos (opcional)",
+    "privacy": "Só você e os leitores que confirmar podem ver os trechos.",
+    "save": "Salvar",
+    "cancel": "Cancelar"
+  }
+}

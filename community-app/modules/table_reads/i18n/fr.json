@@ -1,0 +1,83 @@
+{
+  "module": {
+    "label": "Lectures de scénario",
+    "description": "Les hôtes transforment un événement en lecture de scénario avec des personnages et des extraits privés ; les membres demandent un personnage et l’hôte confirme. Désactivé au départ."
+  },
+  "screen": {
+    "eyebrow": "Événements",
+    "title": "Lectures de scénario",
+    "intro": "Les scénaristes entendent leur scénario ; les interprètes le lisent. Demandez un personnage, l’hôte confirme la distribution."
+  },
+  "signIn": {
+    "title": "Connectez-vous pour voir les lectures",
+    "body": "Les lectures de scénario sont pour les membres du Collective.",
+    "action": "Se connecter"
+  },
+  "loadFailed": "Les lectures n’ont pas pu être chargées.",
+  "retry": "Réessayer",
+  "list": {
+    "label": "Prochaines lectures de scénario",
+    "emptyTitle": "Aucune lecture prévue",
+    "empty": "Quand un hôte transforme un événement en lecture de scénario, elle apparaît ici.",
+    "online": "En ligne",
+    "event": "{{title}}, organisé par {{host}}",
+    "open_one": "Il manque {{count}} lecteur",
+    "open_other": "Il manque {{count}} lecteurs",
+    "full": "Distribution complète",
+    "open_many": "Il manque {{count}} lecteurs"
+  },
+  "host": {
+    "title": "Organiser une lecture",
+    "intro": "Vos prochains événements hors d’une Salle. Transformez-en un en lecture pour lister les personnages et partager les extraits.",
+    "make": "En faire une lecture"
+  },
+  "read": {
+    "back": "‹ Toutes les lectures",
+    "missing": "Cette lecture n’est pas disponible",
+    "missingBody": "Elle a peut-être été retirée, ou l’événement n’est pas visible pour vous.",
+    "edit": "Modifier",
+    "cancelled": "Cet événement est annulé.",
+    "roles": "Personnages"
+  },
+  "sides": {
+    "title": "Extraits",
+    "noneYet": "Vous n’avez pas encore partagé d’extraits. Modifiez pour les ajouter.",
+    "private": "Les extraits vont aux lecteurs confirmés.",
+    "hostNote": "Seuls vous et vos lecteurs confirmés les voient.",
+    "readerNote": "Vous êtes confirmé, vous pouvez donc voir les extraits. Merci de ne pas les partager.",
+    "open": "Ouvrir les extraits"
+  },
+  "role": {
+    "seats": "{{filled}} sur {{seats}} distribués",
+    "readBy": "Lu par",
+    "youRead": "Vous lisez ce personnage.",
+    "declined": "L’hôte a choisi quelqu’un d’autre pour ce personnage.",
+    "asked": "Vous avez demandé à lire ce personnage. L’hôte confirmera.",
+    "withdraw": "Me retirer",
+    "note": "Un mot pour l’hôte (facultatif)",
+    "ask": "Demander à lire",
+    "full": "Ce personnage est distribué.",
+    "asks": "Membres qui demandent à lire {{name}}",
+    "confirm": "Confirmer",
+    "decline": "Refuser",
+    "undo": "Annuler {{name}}"
+  },
+  "edit": {
+    "title": "Modifier la lecture",
+    "make": "Faire de « {{title}} » une lecture de scénario",
+    "intro": "Nommez le scénario, listez les personnages et ajoutez les extraits. La date, le lieu et les réponses de l’événement ne changent pas.",
+    "script": "Titre du scénario",
+    "about": "À propos du scénario (facultatif)",
+    "roles": "Personnages",
+    "roleName": "Personnage",
+    "roleAbout": "À propos du personnage (facultatif)",
+    "seats": "Lecteurs",
+    "removeRole": "Retirer",
+    "addRole": "Ajouter un personnage",
+    "sides": "Extraits (les pages à lire)",
+    "sidesLink": "Ou un lien vers les extraits (facultatif)",
+    "privacy": "Seuls vous et les lecteurs que vous confirmez voient les extraits.",
+    "save": "Enregistrer",
+    "cancel": "Annuler"
+  }
+}

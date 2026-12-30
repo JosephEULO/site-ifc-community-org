@@ -1,0 +1,82 @@
+{
+  "module": {
+    "label": "Table reads",
+    "description": "Hosts turn an event into a table read with characters to read and private script sides; members ask for a character and the host confirms. Starts off."
+  },
+  "screen": {
+    "eyebrow": "Events",
+    "title": "Table reads",
+    "intro": "Writers get their script read; performers get to read. Ask for a character, and the host confirms the cast."
+  },
+  "signIn": {
+    "title": "Sign in to see table reads",
+    "body": "Table reads are for members of the Collective.",
+    "action": "Sign in"
+  },
+  "loadFailed": "Table reads couldn’t be loaded.",
+  "retry": "Try again",
+  "list": {
+    "label": "Upcoming table reads",
+    "emptyTitle": "No table reads coming up",
+    "empty": "When a host turns an event into a table read, it shows here.",
+    "online": "Online",
+    "event": "{{title}}, hosted by {{host}}",
+    "open_one": "{{count}} reader still needed",
+    "open_other": "{{count}} readers still needed",
+    "full": "Fully cast"
+  },
+  "host": {
+    "title": "Host a table read",
+    "intro": "Your upcoming events outside a Room. Turn one into a table read to list the characters and share the sides.",
+    "make": "Make it a table read"
+  },
+  "read": {
+    "back": "‹ All table reads",
+    "missing": "This table read isn’t available",
+    "missingBody": "It may have been removed, or the event isn’t one you can see.",
+    "edit": "Edit",
+    "cancelled": "This event is cancelled.",
+    "roles": "Characters"
+  },
+  "sides": {
+    "title": "Sides",
+    "noneYet": "You haven’t shared sides yet. Edit to add them.",
+    "private": "The sides go to confirmed readers.",
+    "hostNote": "Only you and your confirmed readers see these.",
+    "readerNote": "You’re confirmed, so you can see the sides. Please don’t share them.",
+    "open": "Open the sides"
+  },
+  "role": {
+    "seats": "{{filled}} of {{seats}} cast",
+    "readBy": "Read by",
+    "youRead": "You’re reading this character.",
+    "declined": "The host picked someone else for this character.",
+    "asked": "You asked to read this. The host will confirm.",
+    "withdraw": "Withdraw",
+    "note": "A note for the host (optional)",
+    "ask": "Ask to read",
+    "full": "This character is cast.",
+    "asks": "Members asking to read {{name}}",
+    "confirm": "Confirm",
+    "decline": "Decline",
+    "undo": "Undo {{name}}"
+  },
+  "edit": {
+    "title": "Edit the table read",
+    "make": "Make “{{title}}” a table read",
+    "intro": "Name the script, list the characters and add the sides. The event’s date, place and RSVPs stay as they are.",
+    "script": "Script title",
+    "about": "About the script (optional)",
+    "roles": "Characters",
+    "roleName": "Character",
+    "roleAbout": "About them (optional)",
+    "seats": "Readers",
+    "removeRole": "Remove",
+    "addRole": "Add a character",
+    "sides": "Sides (the pages to read)",
+    "sidesLink": "Or a link to the sides (optional)",
+    "privacy": "Only you and the readers you confirm can see the sides.",
+    "save": "Save",
+    "cancel": "Cancel"
+  }
+}

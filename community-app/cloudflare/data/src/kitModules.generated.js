@@ -14,6 +14,20 @@ export const KIT_MODULES = Object.freeze([
     "sample": true
   },
   {
+    "id": "availability_calendar",
+    "parent": "talent",
+    "rule": {
+      "kind": "pick",
+      "tiers": [
+        "talent",
+        "filmmaker",
+        "studio"
+      ],
+      "below": "view"
+    },
+    "sample": false
+  },
+  {
     "id": "beta_emails",
     "parent": "onboarding",
     "rule": {
@@ -50,6 +64,34 @@ export const KIT_MODULES = Object.freeze([
       "kind": "min",
       "tier": "community",
       "below": "locked"
+    },
+    "sample": false
+  },
+  {
+    "id": "resume_builder",
+    "parent": "members",
+    "rule": {
+      "kind": "pick",
+      "tiers": [
+        "talent",
+        "filmmaker",
+        "studio"
+      ],
+      "below": "view"
+    },
+    "sample": false
+  },
+  {
+    "id": "table_reads",
+    "parent": "events",
+    "rule": {
+      "kind": "pick",
+      "tiers": [
+        "talent",
+        "filmmaker",
+        "studio"
+      ],
+      "below": "view"
     },
     "sample": false
   }

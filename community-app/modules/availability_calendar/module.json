@@ -1,0 +1,27 @@
+{
+  "$schema": "../../src/core/modules/manifest.schema.json",
+  "id": "availability_calendar",
+  "kind": "feature",
+  "parent": "talent",
+  "group": "people",
+  "label": "Availability calendar",
+  "description": "Profile › Availability: Collective+ Talent, Creator and Studio members mark date ranges as Available or Booked. Every signed-in member sees a member's next 90 days; Creator and Studio can search Actors & Crew for people free on given dates. Extends the Actors & Crew availability (open, from, booked), so it folds under Actors & Crew. Overlapping ranges merge and ended ones drop off. Off hides it and keeps the dates. Starts off.",
+  "defaultOn": false,
+  "level": {
+    "pick": [
+      "talent",
+      "creator",
+      "studio"
+    ],
+    "below": "view"
+  },
+  "migrations": {
+    "block": [
+      130,
+      139
+    ]
+  },
+  "tables": [
+    "availability_ranges"
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "module": {
+    "label": "Creador de currículum",
+    "description": "Crea un currículum de una página, de actuación o de equipo, desde el perfil, para imprimir, guardar como PDF o compartir con un enlace. Empieza apagado."
+  },
+  "screen": {
+    "eyebrow": "Perfil",
+    "title": "Currículum",
+    "intro": "Un currículum limpio de una página hecho con lo que ya está en tu perfil. Elige qué mostrar y luego imprímelo, guárdalo como PDF o comparte un enlace."
+  },
+  "signIn": {
+    "title": "Inicia sesión para crear tu currículum",
+    "body": "Tu currículum se crea a partir de tu perfil.",
+    "action": "Iniciar sesión"
+  },
+  "preview": {
+    "title": "Tu currículum",
+    "print": "Imprimir o guardar como PDF",
+    "frame": "Tu currículum, tal como se imprime",
+    "pdf": "En la ventana de impresión, elige Guardar como PDF para descargarlo."
+  },
+  "loadFailed": "No se pudo cargar tu currículum.",
+  "retry": "Intentar de nuevo",
+  "saved": "Guardado.",
+  "save": "Guardar y actualizar",
+  "fromProfile": "Los créditos, habilidades, equipo y la foto vienen de tu perfil.",
+  "editProfile": "Editar tu perfil",
+  "layout": {
+    "title": "Diseño",
+    "actor": "Actuación",
+    "crew": "Equipo técnico"
+  },
+  "show": {
+    "title": "Mostrar",
+    "headshot": "Mi foto de perfil como foto de cabeza",
+    "location": "Mi ubicación"
+  },
+  "section": {
+    "acting-credits": "Créditos de actuación",
+    "filmography": "Filmografía",
+    "production-credits": "Créditos de producción",
+    "training": "Formación",
+    "special-skills": "Habilidades especiales",
+    "skills": "Habilidades",
+    "equipment": "Equipo"
+  },
+  "contact": {
+    "title": "Datos de contacto",
+    "note": "No se muestra ninguno a menos que lo escribas aquí. Usa datos que no te importe que vea cualquiera con el currículum.",
+    "email": "Correo",
+    "phone": "Teléfono",
+    "website": "Sitio web o enlace en la bio"
+  },
+  "training": {
+    "title": "Formación",
+    "what": "Clase, título o taller",
+    "where": "Dónde o con quién",
+    "year": "Año",
+    "remove": "Quitar",
+    "add": "Añadir formación"
+  },
+  "paper": {
+    "title": "Papel",
+    "letter": "Carta (EE. UU.)",
+    "a4": "A4"
+  },
+  "share": {
+    "title": "Enlace para compartir",
+    "off": "Activa un enlace para enviar tu currículum a cualquiera, aunque no sea miembro.",
+    "on": "Cualquiera con este enlace puede ver tu currículum. Deja de compartir para desactivarlo.",
+    "start": "Compartir un enlace",
+    "stop": "Dejar de compartir",
+    "failed": "No funcionó. Inténtalo de nuevo."
+  },
+  "lookOnly": "Tu currículum se crea a partir de tu perfil cuando tu membresía lo incluya."
+}
