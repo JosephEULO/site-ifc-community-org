@@ -1,12 +1,12 @@
 # Current status (live app)
 Created/updated: 2026-12-29 | Claude Duet | Anthropic cloud session | ROLL-300 | seeded from the v3.0.0 template
 Updated: 2026-12-29T17:00:00-05:00 | Claude Duet | Anthropic cloud session | STATUS-002 | first real contents, after the Dec 29 releases
-Updated: 2026-12-30T10:25:00-05:00 | Claude Duet | Anthropic cloud session | LOGKEEP-001 | Dec 30 release of #181, #191 merged, build board added
-Updated: 2026-12-30T10:15:00-05:00 | Claude Duet | Anthropic cloud session | LOGKEEP-001 | #191 released
+Updated: 2026-12-30T10:05:00-05:00 | Claude Duet | Anthropic cloud session | LOGKEEP-001 | Dec 30 release of #181, #191 merged, build board added
+Updated: 2026-12-30T10:11:00-05:00 | Claude Duet | Anthropic cloud session | LOGKEEP-001 | #191 released
 
 This file says what is actually running in the live app right now. Unlike the logs, it is **replaced in place**: keep only the current state, under about 100 lines. The history of how it got there stays in BUILD-LOG.md and CHANGELOG.md.
 
-Last checked: 2026-12-30 at about 10:15 AM ET (15:15 UTC) | Claude Duet | LOGKEEP-001. How: GitHub's pull request, merge and workflow run records only. Cloudflare and the production database were **not** read in this check, and the pages were not opened. So the switch table and migration count below are from the Dec 29 STATUS-002 check and are marked unverified. "Observed" means seen in GitHub's records; "reported" names who said it.
+Last checked: 2026-12-30 at about 10:11 AM ET (15:11 UTC) | Claude Duet | LOGKEEP-001. How: GitHub's pull request, merge and workflow run records only. Cloudflare and the production database were **not** read in this check, and the pages were not opened. So the switch table and migration count below are from the Dec 29 STATUS-002 check and are marked unverified. "Observed" means seen in GitHub's records; "reported" names who said it.
 
 ## Live app
 - Status: Live (observed: deploy-production run 52776541135 succeeded, 2026-12-30 15:05 UTC).
