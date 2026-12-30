@@ -27,8 +27,11 @@ export const KIT_MODULES = Object.freeze([
     "id": "self_tape_upload",
     "parent": "casting",
     "rule": {
-      "kind": "min",
-      "tier": "talent",
+      "kind": "pick",
+      "tiers": [
+        "talent",
+        "filmmaker"
+      ],
       "below": "view"
     },
     "sample": false

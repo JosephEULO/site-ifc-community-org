@@ -123,6 +123,7 @@
     "sanctionNeedsConfirm": "La suspensión de una Super Admin espera que otra Super Admin la confirme.",
     "sanctionAppeal": "Un miembro apeló una sanción. Decide alguien distinto de quien la aplicó.",
     "moderationReminder": "Un recordatorio del equipo: respeta el Código de Amabilidad.",
-    "moderationWarning": "Recibiste una advertencia formal del equipo. Puedes apelarla en un plazo de 14 días."
+    "moderationWarning": "Recibiste una advertencia formal del equipo. Puedes apelarla en un plazo de 14 días.",
+    "castingAlert": "Un casting nuevo coincide con tu alerta: {{title}}"
   }
 }

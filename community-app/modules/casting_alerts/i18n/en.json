@@ -1,10 +1,61 @@
 {
   "module": {
     "label": "Casting alerts",
-    "description": "What this module does, for the Super Admin."
+    "description": "Members save what they're looking for (kinds of role and production, where, union, paid only) and get a notification, with its push, when a new casting call matches: at most 10 a day, and an edited call never alerts twice. No emails yet. Needs Casting calls. Starts off."
   },
-  "screen": {
-    "title": "Casting alerts",
-    "intro": "Replace this page with the module’s own."
+  "eyebrow": "Casting",
+  "title": "Casting alerts",
+  "intro": "Tell us what you're looking for and we'll let you know when a new casting call matches, at most {{cap}} a day.",
+  "loadFailed": "Your alert couldn't be loaded.",
+  "retry": "Try again",
+  "stateNone": "You have no alert yet.",
+  "stateOn": "Your alert is on.",
+  "statePaused": "Your alert is paused.",
+  "roleKinds": "Kinds of role",
+  "productions": "Kinds of production",
+  "noneMeansAny": "Pick none to hear about all of them.",
+  "place": "Where",
+  "placeHint": "A town, city or region, or leave it empty for anywhere",
+  "remote": "Also remote calls",
+  "union": "Union",
+  "unionChoice": {
+    "any": "Either",
+    "non_union": "Non-union",
+    "union": "Union (SAG-AFTRA and others)"
+  },
+  "paidOnly": "Paid calls only",
+  "push": "Also send a push to my phone or browser",
+  "pause": "Pause my alert",
+  "start": "Start my alert",
+  "saveChanges": "Save changes",
+  "stop": "Stop alerts",
+  "saved": "Saved. New calls that match will show in Notifications.",
+  "stopped": "Alerts stopped.",
+  "emailLater": "Alerts come to Notifications for now. Alert emails are coming later.",
+  "recent": "Recent alerts",
+  "recentNone": "No alerts yet. Only calls posted after you start your alert count.",
+  "remoteShort": "Remote",
+  "paid": "Paid",
+  "kind": {
+    "lead": "Lead",
+    "supporting": "Supporting",
+    "featured": "Featured",
+    "background": "Background",
+    "voice": "Voice",
+    "stunt": "Stunt",
+    "dance": "Dance",
+    "host": "Host"
+  },
+  "production": {
+    "short": "Short",
+    "feature": "Feature",
+    "series": "Series",
+    "commercial": "Commercial",
+    "music_video": "Music video",
+    "web": "Web",
+    "documentary": "Documentary",
+    "student": "Student",
+    "theater": "Theater",
+    "other": "Other"
   }
 }

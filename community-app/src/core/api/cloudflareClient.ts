@@ -148,3 +148,29 @@ const PLAIN: Record<string, string> = {
   read_only_maintenance: 'The Collective is read-only for a short while for maintenance. You can still look around; changes are paused. We’ll be back soon.',
 };
 export const plainError = (code: string) => PLAIN[code] ?? 'Something went wrong. Try again.';
+
+/**
+ * A file sent as the whole body of a PUT to the data service (CAST-001: a self-tape), with the member's session and upload
+ * progress (0 to 1). Answers like call(): the JSON answer, or the data service's refusal.
+ */
+export function sendFile<T>(path: string, file: Blob, onProgress?: (share: number) => void): Promise<{ ok: true; value: T } | { ok: false; error: DataError }> {
+  return new Promise((resolve) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('PUT', `${dataUrl()}${path}`);
+    const token = sessionToken();
+    if (token) xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+    if (file.type) xhr.setRequestHeader('Content-Type', file.type);
+    xhr.upload.onprogress = (e) => { if (e.lengthComputable) onProgress?.(e.loaded / e.total); };
+    const fail = (status: number, body: { error?: string; errors?: string[] } | null) => resolve({
+      ok: false, error: { status, error: body?.error ?? 'network', errors: body?.errors?.length ? body.errors : [plainError(body?.error ?? 'network')] },
+    });
+    xhr.onerror = () => fail(0, null);
+    xhr.onload = () => {
+      let body: unknown = null;
+      try { body = JSON.parse(xhr.responseText); } catch { body = null; }
+      if (xhr.status >= 200 && xhr.status < 300) resolve({ ok: true, value: body as T });
+      else fail(xhr.status, body as { error?: string; errors?: string[] } | null);
+    };
+    xhr.send(file);
+  });
+}

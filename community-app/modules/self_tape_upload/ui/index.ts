@@ -1,9 +1,9 @@
-/**
- * self_tape_upload's pages. The app mounts each one behind the module's switch and its member level
- * (src/app/router.tsx, KitScreen), so a screen never checks either itself.
- */
+/** Self-tape uploads' pages, mounted by the app behind its switch (and Casting calls') and its member level. */
 import type { ModuleUi } from '@/core/public';
 
 export const ui: ModuleUi = {
-  routes: [{ path: 'self-tape-upload', screen: () => import('./Screen') }],
+  routes: [
+    { path: 'self-tapes', screen: () => import('./Screen') },
+    { path: 'self-tapes/call/:id', screen: () => import('./CallTapes') },
+  ],
 };

@@ -1,10 +1,47 @@
 {
   "module": {
-    "label": "Módulo de plantilla",
-    "description": "Qué hace este módulo, para el Super Admin."
+    "label": "Subir self-tapes",
+    "description": "En un casting que pide un self-tape, quien se postula puede subir un video (MP4, MOV o WebM, hasta 100 MB) en vez de enviar un enlace. Solo quien se postula, quien publicó el casting y el Super Admin pueden verlo. Se borra 90 días después de que cierra el casting, o en cuanto se retira la postulación. Necesita Castings. Empieza apagado."
   },
-  "screen": {
-    "title": "Módulo de plantilla",
-    "intro": "Reemplaza esta página por la del módulo."
-  }
+  "eyebrow": "Casting",
+  "title": "Tus self-tapes",
+  "intro": "Sube tu self-tape para cada casting que lo pida: un video, MP4, MOV o WebM, de hasta {{mb}} MB. Puedes cambiarlo o quitarlo hasta que cierre el casting.",
+  "notReady": "Las subidas aún no están listas en este sitio. Envía un enlace a tu video cuando te postules.",
+  "empty": {
+    "title": "Aún no hay castings con self-tape",
+    "body": "Cuando te postules a un casting que pida un self-tape, aparecerá aquí para que subas tu video.",
+    "action": "Ver castings"
+  },
+  "loadFailed": "No se pudieron cargar tus self-tapes.",
+  "retry": "Intentar de nuevo",
+  "tapeFor": "{{title}}, {{role}}",
+  "closes": "Cierra el {{date}}",
+  "openNow": "Abierto",
+  "closed": "Cerrado",
+  "role": "Papel: {{role}}",
+  "uploaded": "Subido el {{date}} · {{mb}} MB",
+  "noTapeYet": "Aún no has subido un video.",
+  "noTapeClosed": "No se subió ningún video y el casting está cerrado.",
+  "upload": "Subir tu video",
+  "replace": "Cambiarlo",
+  "remove": "Quitarlo",
+  "uploading": "Subiendo tu video",
+  "uploadingShare": "Subiendo… {{share}} %",
+  "problem": {
+    "kind": "Sube un video MP4, MOV o WebM.",
+    "size": "Los videos pueden pesar hasta {{mb}} MB. Prueba a exportar uno más pequeño.",
+    "failed": "No funcionó. Inténtalo de nuevo."
+  },
+  "watch": "Ver",
+  "watchFailed": "No se pudo abrir el video. Inténtalo en un minuto.",
+  "privacy": "Solo tú, quien publicó el casting y el Super Admin del sitio pueden ver tu video. Se borra {{days}} días después de que cierra el casting, o en cuanto retiras tu postulación.",
+  "call": {
+    "title": "Self-tapes subidos",
+    "intro": "Los videos que subieron las personas que se postularon. Sus notas y tus respuestas están en la página del casting.",
+    "back": "Volver al casting",
+    "none": "Aún no hay videos subidos",
+    "noneBody": "Los videos enviados como enlace están en la página del casting.",
+    "tapeBy": "Self-tape de {{name}}"
+  },
+  "watchLabel": "Ver: {{label}}"
 }

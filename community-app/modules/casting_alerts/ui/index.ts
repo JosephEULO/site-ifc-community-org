@@ -1,7 +1,4 @@
-/**
- * casting_alerts's pages. The app mounts each one behind the module's switch and its member level
- * (src/app/router.tsx, KitScreen), so a screen never checks either itself.
- */
+/** Casting alerts' page, mounted by the app behind its switch (and Casting calls') and its member level. */
 import type { ModuleUi } from '@/core/public';
 
 export const ui: ModuleUi = {

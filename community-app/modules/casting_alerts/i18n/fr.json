@@ -1,10 +1,61 @@
 {
   "module": {
-    "label": "Module modèle",
-    "description": "Ce que fait ce module, pour le Super Admin."
+    "label": "Alertes casting",
+    "description": "Les membres enregistrent ce qu'ils cherchent (types de rôle et de production, lieu, syndicat, rémunérés seulement) et reçoivent une notification, avec son push, quand un nouveau casting correspond : 10 par jour au plus, et un casting modifié n'alerte jamais deux fois. Pas encore d'e-mails. Nécessite les Castings. Désactivé au départ."
   },
-  "screen": {
-    "title": "Module modèle",
-    "intro": "Remplacez cette page par celle du module."
+  "eyebrow": "Casting",
+  "title": "Alertes casting",
+  "intro": "Dites-nous ce que vous cherchez et nous vous préviendrons quand un nouveau casting correspond, {{cap}} par jour au plus.",
+  "loadFailed": "Impossible de charger votre alerte.",
+  "retry": "Réessayer",
+  "stateNone": "Vous n'avez pas encore d'alerte.",
+  "stateOn": "Votre alerte est active.",
+  "statePaused": "Votre alerte est en pause.",
+  "roleKinds": "Types de rôle",
+  "productions": "Types de production",
+  "noneMeansAny": "N'en choisissez aucun pour tout recevoir.",
+  "place": "Où",
+  "placeHint": "Une ville ou une région, ou laissez vide pour partout",
+  "remote": "Aussi les castings à distance",
+  "union": "Syndicat",
+  "unionChoice": {
+    "any": "Peu importe",
+    "non_union": "Non syndiqué",
+    "union": "Syndiqué (SAG-AFTRA et autres)"
+  },
+  "paidOnly": "Castings rémunérés seulement",
+  "push": "M'envoyer aussi un push sur mon téléphone ou mon navigateur",
+  "pause": "Mettre mon alerte en pause",
+  "start": "Activer mon alerte",
+  "saveChanges": "Enregistrer",
+  "stop": "Arrêter les alertes",
+  "saved": "Enregistré. Les nouveaux castings qui correspondent apparaîtront dans Notifications.",
+  "stopped": "Alertes arrêtées.",
+  "emailLater": "Pour l'instant, les alertes arrivent dans Notifications. Les e-mails d'alerte viendront plus tard.",
+  "recent": "Alertes récentes",
+  "recentNone": "Pas encore d'alerte. Seuls les castings publiés après l'activation de votre alerte comptent.",
+  "remoteShort": "À distance",
+  "paid": "Rémunéré",
+  "kind": {
+    "lead": "Premier rôle",
+    "supporting": "Second rôle",
+    "featured": "Rôle secondaire",
+    "background": "Figuration",
+    "voice": "Voix",
+    "stunt": "Cascade",
+    "dance": "Danse",
+    "host": "Animation"
+  },
+  "production": {
+    "short": "Court métrage",
+    "feature": "Long métrage",
+    "series": "Série",
+    "commercial": "Publicité",
+    "music_video": "Clip",
+    "web": "Web",
+    "documentary": "Documentaire",
+    "student": "Étudiant",
+    "theater": "Théâtre",
+    "other": "Autre"
   }
 }

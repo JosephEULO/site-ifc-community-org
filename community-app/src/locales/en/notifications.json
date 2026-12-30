@@ -122,6 +122,7 @@
     "sanctionNeedsConfirm": "A suspension of a Super Admin is waiting for a second Super Admin to confirm it.",
     "sanctionAppeal": "A member appealed a sanction. Someone other than whoever applied it decides.",
     "moderationReminder": "A reminder from the team: please keep to the Kindness Code.",
-    "moderationWarning": "You received a formal warning from the team. You can appeal it within 14 days."
+    "moderationWarning": "You received a formal warning from the team. You can appeal it within 14 days.",
+    "castingAlert": "A new casting call matches your alert: {{title}}"
   }
 }

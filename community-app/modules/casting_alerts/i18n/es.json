@@ -1,10 +1,61 @@
 {
   "module": {
-    "label": "Módulo de plantilla",
-    "description": "Qué hace este módulo, para el Super Admin."
+    "label": "Alertas de casting",
+    "description": "Los miembros guardan lo que buscan (tipos de papel y de producción, dónde, sindicato, solo pagados) y reciben una notificación, con su push, cuando un casting nuevo coincide: como máximo 10 al día, y un casting editado nunca avisa dos veces. Aún sin correos. Necesita Castings. Empieza apagado."
   },
-  "screen": {
-    "title": "Módulo de plantilla",
-    "intro": "Reemplaza esta página por la del módulo."
+  "eyebrow": "Casting",
+  "title": "Alertas de casting",
+  "intro": "Cuéntanos qué buscas y te avisamos cuando un casting nuevo coincida, como máximo {{cap}} al día.",
+  "loadFailed": "No se pudo cargar tu alerta.",
+  "retry": "Intentar de nuevo",
+  "stateNone": "Aún no tienes una alerta.",
+  "stateOn": "Tu alerta está activa.",
+  "statePaused": "Tu alerta está en pausa.",
+  "roleKinds": "Tipos de papel",
+  "productions": "Tipos de producción",
+  "noneMeansAny": "No elijas ninguno para saber de todos.",
+  "place": "Dónde",
+  "placeHint": "Un pueblo, ciudad o región, o déjalo vacío para cualquier lugar",
+  "remote": "También castings a distancia",
+  "union": "Sindicato",
+  "unionChoice": {
+    "any": "Cualquiera",
+    "non_union": "Sin sindicato",
+    "union": "Sindicato (SAG-AFTRA y otros)"
+  },
+  "paidOnly": "Solo castings pagados",
+  "push": "Enviar también un push a mi teléfono o navegador",
+  "pause": "Pausar mi alerta",
+  "start": "Activar mi alerta",
+  "saveChanges": "Guardar cambios",
+  "stop": "Detener alertas",
+  "saved": "Guardado. Los castings nuevos que coincidan aparecerán en Notificaciones.",
+  "stopped": "Alertas detenidas.",
+  "emailLater": "Por ahora las alertas llegan a Notificaciones. Los correos de alerta llegarán más adelante.",
+  "recent": "Alertas recientes",
+  "recentNone": "Aún no hay alertas. Solo cuentan los castings publicados después de activar tu alerta.",
+  "remoteShort": "A distancia",
+  "paid": "Pagado",
+  "kind": {
+    "lead": "Protagonista",
+    "supporting": "Secundario",
+    "featured": "Destacado",
+    "background": "Figuración",
+    "voice": "Voz",
+    "stunt": "Doble de acción",
+    "dance": "Baile",
+    "host": "Presentador"
+  },
+  "production": {
+    "short": "Cortometraje",
+    "feature": "Largometraje",
+    "series": "Serie",
+    "commercial": "Comercial",
+    "music_video": "Videoclip",
+    "web": "Web",
+    "documentary": "Documental",
+    "student": "Estudiantil",
+    "theater": "Teatro",
+    "other": "Otro"
   }
 }

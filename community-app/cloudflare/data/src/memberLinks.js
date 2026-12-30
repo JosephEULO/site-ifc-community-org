@@ -36,6 +36,9 @@ export const MEMBER_LINKS = {
   'card_shares.recipient_id': 'null',
   'card_shares.sharer_id': 'delete',
   'casting_calls.created_by': 'delete',
+  // Casting alerts (kit module casting_alerts, 0250): the member's alert and the record of which calls it told them about.
+  'casting_alert_rules.profile_id': 'delete',
+  'casting_alerts_sent.profile_id': 'delete',
   'casting_calls.featured_by': 'null',
   'challenge_entries.entrant_id': 'delete',
   'challenge_votes.voter_id': 'delete',
@@ -289,6 +292,10 @@ export const MEMBER_LINKS = {
   'translation_member_usage.profile_id': 'delete',
   'trash_items.restored_by': 'null',
   'trash_items.trashed_by': 'null',
+  // Self-tape uploads (kit module self_tape_upload, 0230; no foreign keys): the erase deletes the videos from storage
+  // first (operations.js forgetSelfTapesStatements), so these rows hold no file when they go.
+  'self_tapes.profile_id': 'delete',
+  'self_tape_plays.viewer_id': 'delete',
   'webauthn_challenges.profile_id': 'delete',
 };
 

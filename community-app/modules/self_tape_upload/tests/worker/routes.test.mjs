@@ -216,6 +216,35 @@ test('taking a tape down: the applicant, or the Super Admin (audited); the file 
   assert.ok(await w.db.prepare("select 1 from audit_log where actor_id = ?1 and summary like 'Took down a self-tape%'").bind(boss.id).first());
 });
 
+test('deleting an account deletes the videos too: the applicant’s own tapes, and the tapes sent to the poster’s calls', async () => {
+  const bucket = await w.mf.getR2Bucket('MEDIA');
+  await switchTo('casting', true);
+  await switchTo('casting_self_tapes', true);
+  await switchTo('self_tape_upload', true);
+  await switchTo('member_actions', true); // the Super Admin's Delete
+  const keyOf = async (app) => (await w.db.prepare('select object_key from self_tapes where application_id = ?1').bind(app).first())?.object_key;
+  // An applicant who deletes… (here the Super Admin's Delete, the same erase as a member's own).
+  const cara = await person();
+  const app = await applicationOf(cara, await callBy(poster));
+  { const up = await upload(cara, app, mp4()); assert.equal(up.status, 200, JSON.stringify(up.body)); }
+  const key = await keyOf(app);
+  assert.ok(await bucket.head(key));
+  const gone = await w.call(`/admin/members/${cara.id}/delete`, { method: 'POST', token: boss.token, body: { confirm_text: 'DELETE' } });
+  assert.equal(gone.status, 200, JSON.stringify(gone.body));
+  assert.equal(await bucket.head(key), null, 'her video is out of storage');
+  assert.equal((await w.db.prepare('select count(*) as n from self_tapes where profile_id = ?1').bind(cara.id).first()).n, 0);
+  // …and a poster who is deleted: the tapes on their calls go with the calls.
+  const dan = await person('member', 'filmmaker');
+  const eve = await person();
+  const app2 = await applicationOf(eve, await callBy(dan));
+  assert.equal((await upload(eve, app2, mp4())).status, 200);
+  const key2 = await keyOf(app2);
+  assert.equal((await w.call(`/admin/members/${dan.id}/delete`, { method: 'POST', token: boss.token, body: { confirm_text: 'DELETE' } })).status, 200);
+  assert.equal(await bucket.head(key2), null, 'the tape on his call is out of storage');
+  const row = await w.db.prepare('select removed_why, object_key from self_tapes where application_id = ?1').bind(app2).first();
+  assert.ok(!row || (row.object_key === null), 'no file is left on the row');
+});
+
 test('the daily clean-up: 90 days after close, withdrawn at once, gone; it runs while the switch is off', async () => {
   const old = await callBy(poster);
   const fresh = await callBy(poster);

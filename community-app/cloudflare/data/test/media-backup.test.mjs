@@ -177,6 +177,16 @@ test('the website sign-up photos (signup/) are never copied into the backup, whi
   assert.equal(await text(MEDIA_BACKUP, 'current/signupish/x.jpg'), 'Q', 'only the exact signup/ folder is left out');
 });
 
+test('self-tapes (self-tapes/, self_tape_upload) are never copied into the backup either: they are removed on time', async () => {
+  const MEDIA = memBucket(); const MEDIA_BACKUP = memBucket();
+  await MEDIA.put('pictures/profile/x/avatar/800/a.jpg', 'P');
+  await MEDIA.put('self-tapes/call-1/app-1/0123abcd-0123-4567-89ab-0123456789ab', 'V');
+  const r = await runMediaBackup({ MEDIA, MEDIA_BACKUP }, at('2026-12-14T07:40:00Z'));
+  assert.deepEqual([r.body.status, r.body.copied], ['done', 1]);
+  assert.ok(![...MEDIA_BACKUP.objs.keys()].some((k) => k.includes('self-tapes/')), 'no self-tape in the backup');
+  assert.ok(!JSON.stringify(await json(MEDIA_BACKUP, 'state/index.json')).includes('self-tapes/'));
+});
+
 test('without both buckets the job does nothing (503)', async () => {
   assert.equal((await runMediaBackup({}, new Date())).status, 503);
   assert.equal((await runMediaBackup({ MEDIA: memBucket() }, new Date())).status, 503);

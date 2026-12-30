@@ -167,6 +167,25 @@ const translationsOf = (env, kind, idsSql, ...binds) =>
   env.DB.prepare(`delete from content_translations where kind = '${kind}' and item_id in (${idsSql})`).bind(...binds);
 
 /**
+ * Self-tape uploads (kit module self_tape_upload, migration 0230; CAST-001): the member's own tapes, and the tapes sent
+ * to their casting calls (which go with the calls), are videos in the MEDIA bucket that a row delete would leave behind
+ * for ever. So their files are deleted from storage here, as the erase is built; then the member's own rows go with the
+ * sweep (memberLinks.js) and the rows on their calls are marked removed ('gone') with no file. Nothing before 0230 ran.
+ */
+async function forgetSelfTapesStatements(env, target, tables) {
+  if (!tables.has('self_tapes')) return [];
+  const where = 'profile_id = ?1 or call_id in (select id from casting_calls where created_by = ?1)';
+  const keys = (await env.DB.prepare(`select object_key from self_tapes where object_key is not null and (${where})`).bind(target).all()).results
+    .map((r) => r.object_key).filter((k) => typeof k === 'string' && k.startsWith('self-tapes/'));
+  if (keys.length && env.MEDIA) for (let i = 0; i < keys.length; i += 100) await env.MEDIA.delete(keys.slice(i, i + 100));
+  return [
+    env.DB.prepare(`update self_tapes set removed_at = coalesce(removed_at, ?2), removed_why = coalesce(removed_why, 'gone'), object_key = null
+      where call_id in (select id from casting_calls where created_by = ?1) and profile_id <> ?1`).bind(target, nowIso()),
+    env.DB.prepare('delete from self_tape_plays where application_id in (select application_id from self_tapes where profile_id = ?1 or call_id in (select id from casting_calls where created_by = ?1))').bind(target),
+  ];
+}
+
+/**
  * private.erase_account, as members.js's deleteAccount writes it on D1 (without its audit line): the member's posts,
  * comments and memberships go, the profile becomes "Deleted member", the handle is held for 90 days, and sign-in ends.
  */
@@ -215,6 +234,7 @@ export async function eraseStatements(env, target) {
     ...forgetEngagementStatements(env, target),
     ...forgetChapterStatements(env, target),
     ...forgetCrewStatements(env, target),
+    ...(await forgetSelfTapesStatements(env, target, tables)),
     env.DB.prepare(`update lab_applications set answers = '{"removed": "Deleted with the account"}', reviewer_message = null where profile_id = ?1`).bind(target),
     env.DB.prepare('update lab_application_events set note = null where application_id in (select id from lab_applications where profile_id = ?1)').bind(target),
     del('private_handle_holds'),

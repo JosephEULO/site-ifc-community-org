@@ -2,11 +2,12 @@
 // (or Casting calls) is off. For each casting call posted in the last WINDOW_DAYS that is open and can be seen by members,
 // each member whose alert matches gets one notification (with its push unless they turned push off):
 //   * only calls posted after the member saved their alert; a call alerts a member once, however often it is edited;
+//   * only calls the member may open by the listing's own rules (canSeeCallAs: reported projects wait, and so on);
 //   * never the poster, never across a block either way, never a deleted, trashed, hibernated, AI or demo account;
 //   * only members whose level includes Casting alerts (the level in force, as on every route);
 //   * at most DAILY_CAP alerts a member in 24 hours; the rest wait for the next run while their call is still fresh.
 // No email: alert emails are a later step, after the owner approves their words. Counts only in the answer.
-import { kitModuleOn, kitRule, levelAccess, notifyStatement, notifyStatements, nowIso } from '../../../cloudflare/data/src/public.js';
+import { canSeeCallAs, kitModuleOn, kitRule, levelAccess, notifyStatement, notifyStatements, nowIso } from '../../../cloudflare/data/src/public.js';
 import { matches } from './match.js';
 
 const ID = 'casting_alerts';
@@ -55,16 +56,18 @@ export async function runAlerts(env, at = new Date()) {
         levelOk.set(m.profile_id, (await levelAccess(env, { signedIn: true, id: m.profile_id, role: m.platform_role }, rule)) === 'full');
       }
       if (!levelOk.get(m.profile_id)) continue;
+      // The listing's own read rules for this member (a project waiting on a report, the Projects switch, private Spaces…).
+      if (!(await canSeeCallAs(env, { signedIn: true, id: m.profile_id, role: m.platform_role }, call.id))) continue;
       if (!sentToday.has(m.profile_id)) {
         sentToday.set(m.profile_id, (await env.DB.prepare('select count(*) as n from casting_alerts_sent where profile_id = ?1 and notified_at > ?2').bind(m.profile_id, dayAgo).first()).n);
       }
       if (sentToday.get(m.profile_id) >= DAILY_CAP) { capped += 1; continue; }
       const now = nowIso();
       const notice = { link: `/casting/${call.id}`, detail: titleOf(call.title) };
-      await env.DB.batch([
-        env.DB.prepare('insert or ignore into casting_alerts_sent (profile_id, call_id, notified_at) values (?1, ?2, ?3)').bind(m.profile_id, call.id, now),
-        ...(m.push === 1 ? notifyStatements(env, m.profile_id, 'casting_alert', call.created_by, notice) : [notifyStatement(env, m.profile_id, 'casting_alert', call.created_by, notice)]),
-      ]);
+      // The sent row first: only the run that writes it sends the notice, so two runs at once never alert twice.
+      const claimed = await env.DB.prepare('insert or ignore into casting_alerts_sent (profile_id, call_id, notified_at) values (?1, ?2, ?3)').bind(m.profile_id, call.id, now).run();
+      if (!claimed.meta?.changes) continue;
+      await env.DB.batch(m.push === 1 ? notifyStatements(env, m.profile_id, 'casting_alert', call.created_by, notice) : [notifyStatement(env, m.profile_id, 'casting_alert', call.created_by, notice)]);
       sentToday.set(m.profile_id, sentToday.get(m.profile_id) + 1);
       sent += 1;
     }

@@ -6,6 +6,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
 import { auditionTrackerOn, myAuditions, type AuditionStage, type MyAudition } from '@/core/auditions';
+import { isModuleOn } from '@/core/api';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { fmtDateTime, useT } from '@/core/i18n';
@@ -23,6 +24,15 @@ export function MyAuditionsLink({ className }: { className?: string }) {
   const { viewer } = useViewer();
   if (!viewer.member || !auditionTrackerOn()) return null;
   return <ButtonLink to="/casting/auditions" variant="secondary" className={className}>{t('Tracker.link')}</ButtonLink>;
+}
+
+/** casting_alerts (CAST-001, kit module): the "Casting alerts" link for the casting pages (signed-in members, switch on). */
+export const castingAlertsOn = () => isModuleOn('casting_alerts' as Parameters<typeof isModuleOn>[0]);
+export function CastingAlertsLink({ className }: { className?: string }) {
+  const { t } = useT('auditions');
+  const { viewer } = useViewer();
+  if (!viewer.member || !castingAlertsOn()) return null;
+  return <ButtonLink to="/casting-alerts" variant="secondary" className={className}>{t('Alerts.link')}</ButtonLink>;
 }
 
 export function useMyAuditions() {

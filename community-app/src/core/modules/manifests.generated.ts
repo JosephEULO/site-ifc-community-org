@@ -41,8 +41,11 @@ export const MANIFEST_MODULES = [
     "group": "work",
     "defaultOn": false,
     "rule": {
-      "kind": "min",
-      "tier": "talent",
+      "kind": "pick",
+      "tiers": [
+        "talent",
+        "filmmaker"
+      ],
       "below": "view"
     },
     "sample": false

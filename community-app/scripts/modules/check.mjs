@@ -37,6 +37,13 @@ function siteTables(kitFiles) {
   return out;
 }
 
+/** Migration files that the repo's own (non-sample) kit modules copy into cloudflare/data/migrations. */
+function repoCopies() {
+  const out = new Set();
+  for (const m of readManifests(MODULES_DIR).manifests) if (!m.sample) for (const f of filesIn(m.folder, 'migrations', MODULES_DIR)) out.add(f);
+  return out;
+}
+
 export async function checkModules({ dir = MODULES_DIR, catalog, imports = true } = {}) {
   const { manifests, problems } = readManifests(dir);
   const all = catalog ?? (await catalogIds());
@@ -95,6 +102,8 @@ export async function checkModules({ dir = MODULES_DIR, catalog, imports = true 
     const n = Number(f.slice(0, 4));
     const copyOf = manifests.find((m) => !m.sample && filesIn(m.folder, 'migrations', dir).includes(f));
     if (copyOf) { kitCopies.add(f); continue; }
+    // Checking a made-up modules folder (the kit's own tests): the repo's real modules' copies are theirs, not the site's.
+    if (dir !== MODULES_DIR && repoCopies().has(f)) { kitCopies.add(f); continue; }
     if (n >= 100) problems.push(`cloudflare/data/migrations/${f}: numbers from 0100 belong to modules; this file has no module (add it to its module's migrations/ folder)`);
     if (numbers.has(n)) problems.push(`migration number ${f.slice(0, 4)} is used twice (${numbers.get(n)} and ${f})`);
     numbers.set(n, f);

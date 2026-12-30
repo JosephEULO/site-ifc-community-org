@@ -138,6 +138,22 @@ test('blocks, hibernation, closed calls, paused alerts and push off', async () =
   assert.equal(await w.db.prepare('select 1 from push_outbox where profile_id = ?1').bind(eli.id).first(), null, 'push off: no push');
 });
 
+test('a call on a project waiting on a report alerts no one until a moderator clears it', async () => {
+  const fay = await person();
+  await put(fay, '/m/casting-alerts/alert', {});
+  const project = crypto.randomUUID();
+  await w.db.prepare("insert into projects (id, title, kind, stage, summary, owner_id) values (?1, 'Reported short', 'challenge', 'Post', 'A short.', ?2)").bind(project, poster.id).run();
+  const call = await callBy(poster, { title: 'Call on a reported project' });
+  await w.db.prepare('update casting_calls set project_id = ?2 where id = ?1').bind(call, project).run();
+  const report = crypto.randomUUID();
+  await w.db.prepare("insert into project_reports (id, project_id, reporter_id, reason) values (?1, ?2, ?3, 'spam')").bind(report, project, ben.id).run();
+  await run(boss);
+  assert.deepEqual((await alertsOf(fay)).filter((a) => a.link === `/casting/${call}`), [], 'members can’t open it, so no alert');
+  await w.db.prepare("update project_reports set status = 'resolved' where id = ?1").bind(report).run();
+  await run(boss);
+  assert.deepEqual((await alertsOf(fay)).filter((a) => a.link === `/casting/${call}`).length, 1, 'once cleared, the alert goes out');
+});
+
 test('the daily cap, and a member who drops below Talent', async () => {
   const fay = await person();
   await put(fay, '/m/casting-alerts/alert', {});

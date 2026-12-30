@@ -141,6 +141,20 @@ export async function storeVideo(bucket, key, body, length) {
 }
 
 /** PUT /m/self-tape-upload/applications/:id/tape: the applicant's video for their application. */
+/** Deletes every object under the application's folder but the one its row names now (and an earlier key outside it). */
+async function keepOnly(env, folder, application, earlier) {
+  const now = (await env.DB.prepare('select object_key from self_tapes where application_id = ?1').bind(application).first())?.object_key ?? null;
+  const extra = [];
+  let cursor;
+  do {
+    const page = await env.MEDIA.list({ prefix: folder, cursor });
+    for (const o of page.objects) if (o.key !== now) extra.push(o.key);
+    cursor = page.truncated ? page.cursor : undefined;
+  } while (cursor);
+  if (earlier && earlier !== now && !earlier.startsWith(folder)) extra.push(earlier);
+  if (extra.length) await env.MEDIA.delete(extra).catch(() => {});
+}
+
 async function upload({ env, actor, params, request }) {
   if (actor.viewAs) return refused('Exit View as first.', 403);
   const no = await requireLevel(env, actor, ID);
@@ -166,7 +180,8 @@ async function upload({ env, actor, params, request }) {
       values (?1, ?2, ?3, ?4, ?5, ?6, ?7, null, null)
       on conflict (application_id) do update set object_key = ?4, content_type = ?5, size_bytes = ?6, uploaded_at = ?7, removed_at = null, removed_why = null`)
     .bind(a.id, a.call_id, actor.id, key, stored.type, length, at).run();
-  if (before?.object_key && before.object_key !== key) await env.MEDIA.delete(before.object_key).catch(() => {});
+  // Only the file the row now names stays: an earlier tape, or one from a second upload sent at the same time, goes.
+  await keepOnly(env, `${PREFIX}${a.call_id}/${a.id}/`, a.id, before?.object_key);
   return json({ application_id: a.id, content_type: stored.type, size_bytes: length, uploaded_at: at });
 }
 
