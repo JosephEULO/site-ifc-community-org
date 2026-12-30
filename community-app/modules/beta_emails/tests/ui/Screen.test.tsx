@@ -12,9 +12,9 @@ vi.mock('@/core/public', async (orig) => ({ ...(await orig<typeof import('@/core
 
 const words = { subject: 'Two quick steps', blocks: { heading: 'Your *door*', greeting: 'Hi {{first_name}},', body: 'Welcome in.', button: 'Finish', small: 'Thanks.' } };
 const fields = (['subject', 'heading', 'greeting', 'body', 'button', 'small'] as const).map((key) => ({ key, max: 600, multiline: key === 'body' || key === 'small', allowed: ['first_name'], required: [] }));
-function fakeApi() {
+function fakeApi(extra: Partial<EmailView> = {}) {
   const view: EmailView = { id: '2', group: 'founding', name: 'Your front door', when: 'Day 2', who: 'Founding Members', sentBy: 'community', button: '/welcome',
-    status: 'proposed', sendable: false, fields, placeholders: {}, proposed: words, approved: null, draft: null, missingLinks: [], versions: [] };
+    status: 'proposed', sendable: false, fields, placeholders: {}, proposed: words, approved: null, draft: null, missingLinks: [], versions: [], ...extra };
   const api: PilotEmailsApi = {
     list: vi.fn(async () => ({ groups: [{ id: 'founding' as const, label: 'Founding Members' }], emails: [{ ...view, approvedVersion: null, draftVersion: null }] })),
     email: vi.fn(async () => view),
@@ -56,5 +56,25 @@ describe('Pilot emails screen', () => {
     await user.type(subject, 'Two steps, five minutes');
     await user.click(within(panel).getByRole('button', { name: 'Save as draft' }));
     await waitFor(() => expect(api.save).toHaveBeenCalledWith('2', expect.objectContaining({ subject: 'Two steps, five minutes' })));
+  });
+
+  it('shows readable dates in the history and no Restore on the draft that is already current', async () => {
+    const at = '2026-12-30T15:04:00.000Z';
+    const row = (id: string, version: number, status: 'draft' | 'approved') => ({ id, version, status, approved: status === 'approved', restoredFrom: null,
+      createdBy: 'Tony', createdAt: at, approvedBy: status === 'approved' ? 'Tony' : null, approvedAt: status === 'approved' ? at : null });
+    const api = fakeApi({ status: 'draft', draft: { id: 'v3', version: 3, ...words }, approved: { id: 'v2', version: 2, ...words },
+      versions: [row('v3', 3, 'draft'), row('v2', 2, 'approved'), row('v1', 1, 'draft')] });
+    const user = userEvent.setup();
+    renderIt(api);
+    await user.click(await screen.findByRole('button', { name: 'Open' }));
+    const panel = await screen.findByTestId('panel-2');
+    const items = await within(panel).findAllByText(/^Version \d/);
+    expect(items).toHaveLength(3);
+    // No raw ISO time anywhere in the history.
+    expect(panel.textContent).not.toContain(at);
+    const rowOf = (n: number) => within(panel).getByText(new RegExp(`^Version ${n}`)).closest('li') as HTMLElement;
+    expect(within(rowOf(3)).queryByRole('button', { name: 'Restore' })).toBeNull();
+    expect(within(rowOf(2)).queryByRole('button', { name: 'Restore' })).toBeNull();
+    expect(within(rowOf(1)).getByRole('button', { name: 'Restore' })).toBeInTheDocument();
   });
 });

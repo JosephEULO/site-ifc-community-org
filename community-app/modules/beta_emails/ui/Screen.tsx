@@ -1,10 +1,12 @@
 import { useEffect, useId, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Button, PageHeader, isSuperAdmin, moduleNamespace, useT, useViewer } from '@/core/public';
+import { Button, PageHeader, fmtDateTime, isSuperAdmin, moduleNamespace, useT, useViewer } from '@/core/public';
 import { pilotEmailsApi, type EmailView, type Field, type FieldKey, type PilotEmailsApi, type Words } from '../client/api';
 
 const NS = moduleNamespace('beta_emails');
 const inputClass = 'w-full rounded-lg border border-line bg-surface-2 px-3 py-2 text-sm';
+/** Every button here keeps the 44 px tap size the other pages use. */
+const TAP = 'min-h-11 min-w-11';
 
 /**
  * Admin › Pilot emails (/admin/beta-emails): every pilot email as a draft the Super Admin reads, edits and approves.
@@ -32,7 +34,7 @@ export default function Screen({ api = pilotEmailsApi }: { api?: PilotEmailsApi 
             <h2 id={`group-${g.id}`} className="label-caps text-tungsten">{t(`group.${g.id}`)}</h2>
             <ul className="flex flex-col divide-y divide-line border border-line">
               {list.data!.emails.filter((m) => m.group === g.id).map((m) => (
-                <li key={m.id} className="flex flex-col gap-2 p-3">
+                <li key={m.id} className="flex min-w-0 flex-col gap-2 p-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="flex flex-col">
                       <span className="font-medium">{m.id} · {m.name}</span>
@@ -42,7 +44,7 @@ export default function Screen({ api = pilotEmailsApi }: { api?: PilotEmailsApi 
                       <span className={m.status === 'approved' ? 'text-sm text-tungsten' : 'text-sm text-muted'} data-testid={`status-${m.id}`}>
                         {t(`status.${m.status}`, { approved: m.approvedVersion ?? 0, draft: m.draftVersion ?? 0 })}
                       </span>
-                      <Button type="button" size="sm" variant="secondary" aria-expanded={open === m.id} onClick={() => setOpen(open === m.id ? null : m.id)}>
+                      <Button type="button" size="sm" variant="secondary" className={TAP} aria-expanded={open === m.id} onClick={() => setOpen(open === m.id ? null : m.id)}>
                         {open === m.id ? t('close') : t('open')}
                       </Button>
                     </span>
@@ -100,7 +102,7 @@ function EmailPanel({ api, id }: { api: PilotEmailsApi; id: string }) {
   const approveId = v.draft?.id ?? (v.approved ? null : 'proposed');
 
   return (
-    <div className="flex flex-col gap-4 border-t border-line pt-3" data-testid={`panel-${id}`}>
+    <div className="flex min-w-0 flex-col gap-4 border-t border-line pt-3" data-testid={`panel-${id}`}>
       <p className="text-sm text-muted">{t(`status.${v.status}`, { approved: v.approved?.version ?? 0, draft: v.draft?.version ?? 0 })}</p>
       {v.missingLinks.length > 0 && <p className="text-sm text-danger">{t('missingLinks')}</p>}
       {done && <p role="status" className="text-sm text-tungsten">{done}</p>}
@@ -113,7 +115,7 @@ function EmailPanel({ api, id }: { api: PilotEmailsApi; id: string }) {
             <>
               <p className="break-words text-sm"><span className="text-muted">{t('subject')}: </span><span className="font-medium">{preview.data.subject}</span></p>
               <iframe title={t('preview.frame', { email: v.name })} sandbox="" referrerPolicy="no-referrer" srcDoc={preview.data.html}
-                className="h-[70vh] w-full rounded-xl border border-line bg-ink" />
+                className="h-[70vh] w-full max-w-full rounded-xl border border-line bg-ink" />
               <details className="text-sm">
                 <summary className="cursor-pointer text-tungsten">{t('preview.plainText')}</summary>
                 <pre className="mt-2 whitespace-pre-wrap break-words rounded-lg border border-line bg-surface-2 p-3 text-xs">{preview.data.text}</pre>
@@ -173,12 +175,12 @@ function History({ view, busy, onShow, onRestore }: { view: EmailView; busy: boo
           <li key={x.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
             <span className="flex flex-col">
               <span className="font-medium">{t('history.version', { version: x.version })} · {t(`history.${x.approved ? 'approved' : x.status === 'draft' ? 'draft' : 'earlier'}`)}</span>
-              <span className="text-xs text-muted">{t('history.savedBy', { name: x.createdBy ?? t('history.someone'), at: x.createdAt })}</span>
-              {x.approvedAt && <span className="text-xs text-muted">{t('history.approvedBy', { name: x.approvedBy ?? t('history.someone'), at: x.approvedAt })}</span>}
+              <span className="text-xs text-muted">{t('history.savedBy', { name: x.createdBy ?? t('history.someone'), at: fmtDateTime(x.createdAt) })}</span>
+              {x.approvedAt && <span className="text-xs text-muted">{t('history.approvedBy', { name: x.approvedBy ?? t('history.someone'), at: fmtDateTime(x.approvedAt) })}</span>}
             </span>
             <span className="flex gap-2">
-              <Button type="button" size="sm" variant="ghost" onClick={() => onShow(x.id)}>{t('history.show')}</Button>
-              {!x.approved && <Button type="button" size="sm" variant="secondary" disabled={busy} onClick={() => onRestore(x.id)}>{t('history.restore')}</Button>}
+              <Button type="button" size="sm" variant="ghost" className={TAP} onClick={() => onShow(x.id)}>{t('history.show')}</Button>
+              {!x.approved && x.id !== view.draft?.id && <Button type="button" size="sm" variant="secondary" className={TAP} disabled={busy} onClick={() => onRestore(x.id)}>{t('history.restore')}</Button>}
             </span>
           </li>
         ))}
@@ -188,8 +190,8 @@ function History({ view, busy, onShow, onRestore }: { view: EmailView; busy: boo
             <span className="text-xs text-muted">{t('history.proposedNote')}</span>
           </span>
           <span className="flex gap-2">
-            <Button type="button" size="sm" variant="ghost" onClick={() => onShow('proposed')}>{t('history.show')}</Button>
-            {view.versions.length > 0 && <Button type="button" size="sm" variant="secondary" disabled={busy} onClick={() => onRestore('proposed')}>{t('history.restore')}</Button>}
+            <Button type="button" size="sm" variant="ghost" className={TAP} onClick={() => onShow('proposed')}>{t('history.show')}</Button>
+            {view.versions.length > 0 && <Button type="button" size="sm" variant="secondary" className={TAP} disabled={busy} onClick={() => onRestore('proposed')}>{t('history.restore')}</Button>}
           </span>
         </li>
       </ol>
