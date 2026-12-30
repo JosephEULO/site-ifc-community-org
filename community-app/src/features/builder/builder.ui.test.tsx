@@ -220,7 +220,7 @@ describe('Collective+ rewards for testing (beta_rewards)', () => {
     await adjustPoints(joseph(), MAYA, 30, 'Testing');
     const user = userEvent.setup();
     renderAt('/admin', 'admin');
-    await user.click(await screen.findByRole('button', { name: 'Beta Builders' }, W));
+    await user.click(await screen.findByRole('button', { name: 'Pilot Builders' }, W));
     expect(await screen.findByText(/Approving starts the month right away/, undefined, W)).toBeInTheDocument();
     expect(screen.getByText('No approved months yet.')).toBeInTheDocument();
     await user.click(await screen.findByRole('button', { name: 'Approve 1 month of Talent for Maya Okafor' }, W));
