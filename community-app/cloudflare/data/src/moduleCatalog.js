@@ -2071,6 +2071,30 @@ export const MODULE_CATALOG = Object.freeze({
       "code": "C-REALTIME-VIDEO",
       "parent": "live",
       "gate": "live"
+    },
+    {
+      "id": "casting_alerts",
+      "label": "Casting alerts",
+      "description": "Casting calls › Alerts: a member saves what they're looking for (kinds of role, where, union status, paid only, kinds of production) and gets a notification, with its push, when a new casting call matches, at most 10 a day. Edited calls never alert again. Emails are not part of this yet. Needs Casting calls on. Starts off.",
+      "group": "work",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-CASTING-ALERTS",
+      "parent": "casting",
+      "gate": "casting"
+    },
+    {
+      "id": "self_tape_upload",
+      "label": "Self-tape uploads",
+      "description": "Casting calls › Self-tapes: on a call that asks for a self-tape, the applicant can upload one video (MP4, MOV or WebM, up to 100 MB) instead of sending a link. Only the applicant, the call's poster and the Super Admin can watch it; it is removed 90 days after the call closes, or as soon as the application is withdrawn. Needs Casting calls on. Starts off; while it is off, calls take links only, as before.",
+      "group": "work",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-SELF-TAPE-UPLOAD",
+      "parent": "casting",
+      "gate": "casting"
     }
   ]
 });

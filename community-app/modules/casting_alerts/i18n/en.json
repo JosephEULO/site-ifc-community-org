@@ -1,0 +1,10 @@
+{
+  "module": {
+    "label": "Casting alerts",
+    "description": "What this module does, for the Super Admin."
+  },
+  "screen": {
+    "title": "Casting alerts",
+    "intro": "Replace this page with the module’s own."
+  }
+}

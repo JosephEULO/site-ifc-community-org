@@ -1,0 +1,11 @@
+{
+  "name": "@ifc-module/self_tape_upload",
+  "private": true,
+  "type": "module",
+  "description": "Kit module self_tape_upload. Its tests run with the app's (`pnpm test` and the data Worker's `npm test`); these scripts run only this module's.",
+  "scripts": {
+    "test": "pnpm --dir ../.. exec vitest run --project self_tape_upload",
+    "test:worker": "cd ../../cloudflare/data && node --test ../../modules/self_tape_upload/tests/worker/routes.test.mjs ../../modules/self_tape_upload/tests/e2e/journey.test.mjs",
+    "check": "node ../../scripts/modules/check.mjs"
+  }
+}

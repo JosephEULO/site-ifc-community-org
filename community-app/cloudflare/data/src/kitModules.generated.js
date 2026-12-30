@@ -12,5 +12,25 @@ export const KIT_MODULES = Object.freeze([
       "below": "locked"
     },
     "sample": true
+  },
+  {
+    "id": "casting_alerts",
+    "parent": "casting",
+    "rule": {
+      "kind": "min",
+      "tier": "talent",
+      "below": "view"
+    },
+    "sample": false
+  },
+  {
+    "id": "self_tape_upload",
+    "parent": "casting",
+    "rule": {
+      "kind": "min",
+      "tier": "talent",
+      "below": "view"
+    },
+    "sample": false
   }
 ]);

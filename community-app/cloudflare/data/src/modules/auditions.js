@@ -17,6 +17,7 @@ import { btrim, chars, raiseProblems } from '../rules/profile.js';
 import { viewerOf } from '../posts.js';
 import { run, refuse, isId, parse } from './projects.js';
 import { gateOpen } from '../modules.js';
+import { kitModuleOn } from '../entitlements.js';
 import { canSeeCall, visibleCallsByIds, staffEditStatement } from './listings.js';
 
 const wrap = (fn) => (ctx) => run(() => fn(ctx));
@@ -198,7 +199,11 @@ export async function auditionApplyCheck(env, callId, listing, body) {
   const tapes = sw.selfTapes && (listing.audition === 'self_tape' || listing.audition === 'either');
   const rules = sw.rulesSides && btrim(row?.call_rules ?? '') !== '';
   if (tapes) {
-    if (!isTapeLink(txt(body.link) ?? '')) refuse(TAPE_LINK_PROBLEM);
+    // self_tape_upload (CAST-001, kit module): while it is on, the applicant may say they'll upload the tape after applying,
+    // instead of sending a link; the module takes the video for this application. Off: a link, as before.
+    const link = txt(body.link) ?? '';
+    const uploadLater = !link && yes(body.tapeUpload) && (await kitModuleOn(env, 'self_tape_upload'));
+    if (!uploadLater && !isTapeLink(link)) refuse(TAPE_LINK_PROBLEM);
     if (!yes(body.slated)) refuse('Slate your name and the role at the start of your tape.');
     if (!yes(body.adult)) refuse('Auditions are for members 18 and over.');
   }

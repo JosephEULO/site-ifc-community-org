@@ -5,6 +5,7 @@
  *   src/core/modules/moduleUi.generated.ts      each module's screens (ui/index.ts), loaded only when opened
  *   cloudflare/data/src/kitModules.generated.js    each module's id, parent and default level, for the data service
  *   cloudflare/data/src/moduleRoutes.generated.js  each module's data-service routes (worker/routes.js)
+ *   cloudflare/data/src/moduleJobs.generated.js    each module's scheduled jobs (worker/jobs.js), run by senders.js
  *   cloudflare/data/migrations/<file>.sql      a copy of each module's migrations (samples' migrations are never copied)
  * The second step (catalog.sync.test.ts) then regenerates cloudflare/data/src/moduleCatalog.js from the merged list.
  * Never edit the generated files by hand: src/core/modules/kit.sync.test.ts fails when they differ from this output.
@@ -66,6 +67,20 @@ export function generatedFiles(dir = MODULES_DIR) {
     '',
     'export const KIT_ROUTES = Object.freeze([',
     ...withRoutes.map((m, i) => `  { module: ${JSON.stringify(m.id)}, sample: ${m.sample}, routes: routes${i} },`),
+    ']);',
+    '',
+  ].join('\n'));
+
+  // Scheduled jobs (CAST-001): a module's worker/jobs.js exports `jobs`, { every10Minutes?, daily? }, each (env, at) => a
+  // plain summary object. senders.js runs them from the data service's own crons; each job checks its own switch.
+  const withJobs = manifests.filter((m) => !m.sample && existsSync(join(dir, m.folder, 'worker', 'jobs.js')));
+  files.set('cloudflare/data/src/moduleJobs.generated.js', [
+    ...HEAD('src/core/modules/kit.sync.test.ts fails when this file and the manifests differ. Samples are never listed.'),
+    "// Each module's scheduled jobs (worker/jobs.js), run by senders.js: kit-jobs-10m every 10 minutes, kit-jobs-daily once a day.",
+    ...withJobs.map((m, i) => `import { jobs as jobs${i} } from '../../../modules/${m.folder}/worker/jobs.js';`),
+    '',
+    'export const KIT_JOBS = Object.freeze([',
+    ...withJobs.map((m, i) => `  { module: ${JSON.stringify(m.id)}, jobs: jobs${i} },`),
     ']);',
     '',
   ].join('\n'));

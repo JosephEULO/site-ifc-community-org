@@ -9,3 +9,9 @@ export { json, readJson, nowIso, HttpError } from './http.js';
 export { anyone, member, moderator, superAdmin } from './policies.js';
 export { requireLevel, levelAccess, kitModuleOn } from './entitlements.js';
 export { auditStatement } from './audit.js';
+
+// The casting set (CAST-001; modules casting_alerts and self_tape_upload): the shared notifications service (a notice, and
+// with notifyStatements its phone or browser push right after it, as one batch-ready list) and the member level in force
+// for a kit module, so a job can check a member it is not answering.
+export { notifyStatement, notifyStatements } from './notify.js';
+export { kitRule } from './entitlements.js';
