@@ -2107,6 +2107,18 @@ export const MODULE_CATALOG = Object.freeze({
       "code": "F-BETA-TO-TEST",
       "parent": "beta_hq",
       "gate": "beta_hq"
+    },
+    {
+      "id": "location_library",
+      "label": "Location library",
+      "description": "Places members could film at, shared with the community: the kind of place, the area only (a city or neighbourhood, never a street address), what is there, how access works and what permits are needed. Members search the library, save places and share up to 50 of their own; a moderator or the Super Admin can hide a place with a reason. Starts off.",
+      "group": "production",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "module",
+      "code": "M-LOCATION-LIBRARY",
+      "parent": null,
+      "gate": null
     }
   ]
 });

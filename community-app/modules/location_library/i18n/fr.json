@@ -1,0 +1,71 @@
+{
+  "module": {
+    "label": "Bibliothèque de lieux",
+    "description": "Des lieux où les membres pourraient tourner, partagés avec la communauté : le type de lieu, le secteur (jamais une adresse), ce qu’on y trouve, l’accès et les autorisations nécessaires. Les membres cherchent dans la bibliothèque, enregistrent des lieux et partagent les leurs. Les modérateurs peuvent masquer un lieu en donnant une raison. Désactivé au départ."
+  },
+  "eyebrow": "Production",
+  "title": "Bibliothèque de lieux",
+  "intro": "Des lieux où les membres pourraient tourner. Chacun n’indique que le secteur : demandez l’adresse par message à la personne qui l’a partagé.",
+  "signIn": { "title": "Connectez-vous pour voir la bibliothèque", "body": "La Bibliothèque de lieux est réservée aux membres du Collective.", "action": "Se connecter" },
+  "views": { "label": "Quels lieux", "all": "Tous les lieux", "saved": "Lieux enregistrés", "mine": "Partagés par moi" },
+  "add": "Partager un lieu",
+  "search": { "label": "Chercher des lieux", "placeholder": "Cherchez par nom, secteur ou type", "kind": "Type de lieu", "anyKind": "Tous les types", "feature": "Ce qu’il offre", "anyFeature": "Peu importe", "go": "Chercher" },
+  "loadFailed": "Les lieux n’ont pas pu être chargés.",
+  "retry": "Réessayer",
+  "failed": "Ça n’a pas marché. Réessayez.",
+  "more": "Voir plus",
+  "back": "Retour à la bibliothèque",
+  "empty": {
+    "all": { "title": "Pas encore de lieux", "body": "Rien ne correspond pour l’instant. Essayez une autre recherche ou partagez un lieu que vous connaissez." },
+    "saved": { "title": "Rien d’enregistré", "body": "Touchez Enregistrer sur un lieu pour le garder ici." },
+    "mine": { "title": "Vous n’avez pas encore partagé de lieu", "body": "Vous connaissez un endroit qui rendrait bien à l’écran ? Partagez-le avec la communauté." }
+  },
+  "notFound": { "title": "Ce lieu n’est pas ici", "body": "Il a peut-être été archivé ou retiré." },
+  "status": {
+    "live": "Partagé",
+    "archived": "Archivé",
+    "hidden": "Masqué",
+    "liveLong": "Ce lieu est dans la bibliothèque.",
+    "archivedLong": "Vous avez archivé ce lieu : vous seul pouvez le voir.",
+    "hiddenLong": "Un modérateur a masqué ce lieu : les autres membres ne le voient pas.",
+    "reason": "Raison : {{reason}}"
+  },
+  "place": {
+    "features": "Ce qu’il offre",
+    "by": "Partagé par {{name}}",
+    "sharedBy": "Partagé par {{name}} le {{date}}",
+    "contact": "Écrire à {{name}} depuis son profil",
+    "safety": "Mettez-vous d’accord sur les détails et l’adresse par message. Ne payez jamais personne via un lien, et en cas de doute, rencontrez-vous d’abord dans un lieu public.",
+    "save": "Enregistrer",
+    "saved": "Enregistré"
+  },
+  "owner": { "edit": "Modifier", "archive": "Archiver", "restore": "Remettre dans la bibliothèque" },
+  "team": { "hide": "Masquer ce lieu", "show": "L’afficher à nouveau", "reason": "Pourquoi il est masqué (la personne qui l’a partagé le verra)", "confirm": "Le masquer" },
+  "form": {
+    "addTitle": "Partager un lieu",
+    "addIntro": "Ajoutez un endroit où les membres pourraient tourner. Indiquez seulement le secteur, jamais l’adresse.",
+    "editTitle": "Modifier ce lieu",
+    "name": "Nom",
+    "kind": "Type de lieu",
+    "pickKind": "Choisissez",
+    "area": "Secteur",
+    "areaHint": "Ville ou quartier, comme « Elizabeth, NJ ». Pas une adresse.",
+    "description": "À quoi il ressemble",
+    "features": "Ce qu’il offre",
+    "access": "Accès",
+    "accessHint": "Par exemple : « Le propriétaire accepte les tournages le week-end, prévenir une semaine avant. »",
+    "permits": "Autorisations",
+    "share": "Partager ce lieu",
+    "saveChanges": "Enregistrer les modifications",
+    "cancel": "Annuler"
+  },
+  "kind": {
+    "house": "Maison", "apartment": "Appartement", "office": "Bureau", "restaurant_bar": "Restaurant ou bar", "shop": "Boutique",
+    "warehouse": "Entrepôt", "outdoor": "Extérieur ou parc", "street": "Rue", "studio": "Studio", "school": "École",
+    "church": "Lieu de culte", "vehicle": "Véhicule", "other": "Autre chose"
+  },
+  "feature": {
+    "parking": "Parking", "power": "Prises électriques", "restroom": "Toilettes", "step_free": "Accès sans marches", "quiet": "Calme pour le son",
+    "natural_light": "Lumière naturelle", "wifi": "Wi-Fi", "green_room": "Espace pour se préparer", "night_ok": "Tournage de nuit possible", "large_crew_ok": "Place pour une grande équipe"
+  }
+}

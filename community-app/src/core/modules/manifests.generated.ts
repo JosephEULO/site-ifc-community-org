@@ -61,5 +61,20 @@ export const MANIFEST_MODULES = [
       "below": "locked"
     },
     "sample": false
+  },
+  {
+    "id": "location_library",
+    "label": "Location library",
+    "description": "Places members could film at, shared with the community: the kind of place, the area only (a city or neighbourhood, never a street address), what is there, how access works and what permits are needed. Members search the library, save places and share up to 50 of their own; a moderator or the Super Admin can hide a place with a reason. Starts off.",
+    "kind": "module",
+    "parent": null,
+    "group": "production",
+    "defaultOn": false,
+    "rule": {
+      "kind": "min",
+      "tier": "community",
+      "below": "locked"
+    },
+    "sample": false
   }
 ] as const;

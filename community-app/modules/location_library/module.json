@@ -1,0 +1,24 @@
+{
+  "$schema": "../../src/core/modules/manifest.schema.json",
+  "id": "location_library",
+  "kind": "module",
+  "parent": null,
+  "group": "production",
+  "label": "Location library",
+  "description": "Places members could film at, shared with the community: the kind of place, the area only (a city or neighbourhood, never a street address), what is there, how access works and what permits are needed. Members search the library, save places and share up to 50 of their own; a moderator or the Super Admin can hide a place with a reason. Starts off.",
+  "defaultOn": false,
+  "level": {
+    "min": "community",
+    "below": "locked"
+  },
+  "migrations": {
+    "block": [
+      110,
+      119
+    ]
+  },
+  "tables": [
+    "location_library_places",
+    "location_library_saves"
+  ]
+}

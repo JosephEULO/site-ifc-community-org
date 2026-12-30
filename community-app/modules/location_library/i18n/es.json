@@ -1,0 +1,71 @@
+{
+  "module": {
+    "label": "Biblioteca de locaciones",
+    "description": "Lugares donde los miembros podrían filmar, compartidos con la comunidad: qué tipo de lugar, la zona (nunca una dirección), qué hay, cómo es el acceso y qué permisos hacen falta. Los miembros buscan en la biblioteca, guardan lugares y comparten los suyos. Los moderadores pueden ocultar un lugar con un motivo. Empieza apagado."
+  },
+  "eyebrow": "Producción",
+  "title": "Biblioteca de locaciones",
+  "intro": "Lugares donde los miembros podrían filmar. Cada uno muestra solo la zona, así que pide la dirección por mensaje a quien lo compartió.",
+  "signIn": { "title": "Inicia sesión para ver la biblioteca", "body": "La Biblioteca de locaciones es para los miembros del Collective.", "action": "Iniciar sesión" },
+  "views": { "label": "Qué lugares", "all": "Todos", "saved": "Lugares guardados", "mine": "Compartidos por mí" },
+  "add": "Compartir un lugar",
+  "search": { "label": "Buscar lugares", "placeholder": "Busca por nombre, zona o tipo", "kind": "Tipo de lugar", "anyKind": "Cualquier tipo", "feature": "Qué tiene", "anyFeature": "Cualquier cosa", "go": "Buscar" },
+  "loadFailed": "No se pudieron cargar los lugares.",
+  "retry": "Intentar de nuevo",
+  "failed": "No funcionó. Inténtalo de nuevo.",
+  "more": "Ver más",
+  "back": "Volver a la biblioteca",
+  "empty": {
+    "all": { "title": "Aún no hay lugares", "body": "No hay nada que coincida. Prueba otra búsqueda o comparte un lugar que conozcas." },
+    "saved": { "title": "Aún no guardaste nada", "body": "Toca Guardar en un lugar para tenerlo aquí." },
+    "mine": { "title": "Aún no compartiste un lugar", "body": "¿Conoces un sitio que se vería genial en pantalla? Compártelo con la comunidad." }
+  },
+  "notFound": { "title": "Ese lugar no está aquí", "body": "Puede que lo hayan archivado o retirado." },
+  "status": {
+    "live": "Compartido",
+    "archived": "Archivado",
+    "hidden": "Oculto",
+    "liveLong": "Este lugar está en la biblioteca.",
+    "archivedLong": "Archivaste este lugar, así que solo tú puedes verlo.",
+    "hiddenLong": "Un moderador ocultó este lugar, así que otros miembros no pueden verlo.",
+    "reason": "Motivo: {{reason}}"
+  },
+  "place": {
+    "features": "Qué tiene",
+    "by": "Compartido por {{name}}",
+    "sharedBy": "Compartido por {{name}} el {{date}}",
+    "contact": "Escribe a {{name}} desde su perfil",
+    "safety": "Acuerden los detalles y la dirección por mensaje. Nunca pagues a nadie por un enlace y, si tienes dudas, reúnanse primero en un lugar público.",
+    "save": "Guardar",
+    "saved": "Guardado"
+  },
+  "owner": { "edit": "Cambiar", "archive": "Archivar", "restore": "Volver a la biblioteca" },
+  "team": { "hide": "Ocultar este lugar", "show": "Mostrarlo otra vez", "reason": "Por qué se oculta (quien lo compartió lo verá)", "confirm": "Ocultarlo" },
+  "form": {
+    "addTitle": "Compartir un lugar",
+    "addIntro": "Agrega un sitio donde los miembros podrían filmar. Indica solo la zona, nunca la dirección.",
+    "editTitle": "Cambiar este lugar",
+    "name": "Nombre",
+    "kind": "Tipo de lugar",
+    "pickKind": "Elige uno",
+    "area": "Zona",
+    "areaHint": "Ciudad o barrio, como “Elizabeth, NJ”. No una dirección.",
+    "description": "Cómo es",
+    "features": "Qué tiene",
+    "access": "Acceso",
+    "accessHint": "Por ejemplo: “Al dueño le parece bien filmar los fines de semana, avisa con una semana”.",
+    "permits": "Permisos",
+    "share": "Compartir este lugar",
+    "saveChanges": "Guardar cambios",
+    "cancel": "Cancelar"
+  },
+  "kind": {
+    "house": "Casa", "apartment": "Apartamento", "office": "Oficina", "restaurant_bar": "Restaurante o bar", "shop": "Tienda",
+    "warehouse": "Bodega", "outdoor": "Exterior o parque", "street": "Calle", "studio": "Estudio", "school": "Escuela",
+    "church": "Lugar de culto", "vehicle": "Vehículo", "other": "Otra cosa"
+  },
+  "feature": {
+    "parking": "Estacionamiento", "power": "Enchufes", "restroom": "Baño", "step_free": "Acceso sin escalones", "quiet": "Silencioso para sonido",
+    "natural_light": "Luz natural", "wifi": "Wi-Fi", "green_room": "Lugar para prepararse", "night_ok": "Se puede filmar de noche", "large_crew_ok": "Espacio para un equipo grande"
+  }
+}
