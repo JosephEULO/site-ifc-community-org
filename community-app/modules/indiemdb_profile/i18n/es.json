@@ -1,0 +1,40 @@
+{
+  "module": {
+    "label": "Perfil ampliado en IndieMDb",
+    "description": "Los miembros eligen publicar sus créditos en IndieMDb, con sus fotos de perfil y reels si quieren. Nada llega a IndieMDb hasta que el miembro lo activa. Para Collective+ Talent y Creator. Empieza desactivado."
+  },
+  "screen": {
+    "eyebrow": "Ajustes",
+    "title": "IndieMDb",
+    "intro": "Muestra tus créditos en IndieMDb, la base de datos de cine del Collective. Nada aparece allí hasta que lo actives.",
+    "failed": "No se pudieron cargar tus ajustes de IndieMDb.",
+    "saveFailed": "No se guardó. Inténtalo de nuevo."
+  },
+  "choice": {
+    "publish": "Publicar mis créditos en IndieMDb",
+    "publishedHelp": "Tus créditos están en IndieMDb. Desactívalo para retirarlos al instante.",
+    "unpublishedHelp": "Tus créditos no están en IndieMDb.",
+    "headshots": "Incluir mis fotos de perfil",
+    "reels": "Incluir mis reels",
+    "reelsHelp": "Solo reels de YouTube y Vimeo. Los videos subidos se quedan en el Collective.",
+    "profilePrivate": "IndieMDb solo muestra a los miembros cuyo perfil está abierto a todos. Cambia quién puede ver tu perfil en Ajustes › Privacidad para aparecer allí.",
+    "view": "Ver mi página en IndieMDb"
+  },
+  "preview": {
+    "title": "Lo que mostrará IndieMDb",
+    "intro": "Tu nombre, tu foto y estos créditos de tu perfil. Nunca tu correo ni tu ubicación.",
+    "credits": "Créditos",
+    "headshots_one": "{{count}} foto de perfil",
+    "headshots_other": "{{count}} fotos de perfil",
+    "reels_one": "{{count}} reel",
+    "reels_other": "{{count}} reels",
+    "emptyTitle": "Aún no hay créditos",
+    "emptyBody": "Añade créditos de actuación, una filmografía o créditos de producción a tu perfil y aparecerán aquí.",
+    "editProfile": "Editar mi perfil"
+  },
+  "signIn": {
+    "title": "Inicia sesión primero",
+    "body": "Inicia sesión para elegir lo que muestra IndieMDb.",
+    "action": "Iniciar sesión"
+  }
+}

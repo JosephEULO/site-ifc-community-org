@@ -1,0 +1,42 @@
+{
+  "module": {
+    "label": "IndieMDb project pages",
+    "description": "Project owners publish a project as a page on IndieMDb. Cast and crew are named only after each says yes. For Collective+ Creator. Starts off."
+  },
+  "screen": {
+    "eyebrow": "Projects",
+    "title": "Publish to IndieMDb",
+    "intro": "Put your projects on IndieMDb, the Collective’s film database. Cast and crew are named only once they say yes.",
+    "failed": "Your projects couldn’t be loaded.",
+    "saveFailed": "That didn’t save. Please try again."
+  },
+  "owned": {
+    "title": "Your projects",
+    "empty": "You don’t own any projects yet.",
+    "publish": "Publish to IndieMDb",
+    "unpublish": "Take off IndieMDb",
+    "isPublished": "On IndieMDb.",
+    "notPublished": "Not on IndieMDb.",
+    "named_one": "{{named}} of {{count}} team member agreed to be named.",
+    "named_other": "{{named}} of {{count}} team members agreed to be named.",
+    "notAllowed": "This project can’t go on IndieMDb while it’s hidden, under review or in a private Room."
+  },
+  "credited": {
+    "title": "Projects you’re on",
+    "intro": "Say whether IndieMDb may name you on each project. You can change your answer at any time.",
+    "empty": "You aren’t on anyone else’s project team yet.",
+    "by": "by {{name}}",
+    "sayYes": "Name me",
+    "sayNo": "Don’t name me"
+  },
+  "answer": {
+    "yes": "Agreed to be named",
+    "no": "Doesn’t want to be named",
+    "none": "Hasn’t answered (not named)"
+  },
+  "signIn": {
+    "title": "Sign in first",
+    "body": "Sign in to publish your projects on IndieMDb.",
+    "action": "Sign in"
+  }
+}

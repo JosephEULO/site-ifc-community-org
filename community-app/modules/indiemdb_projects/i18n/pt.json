@@ -1,0 +1,42 @@
+{
+  "module": {
+    "label": "Páginas de projetos no IndieMDb",
+    "description": "Os donos de projetos publicam um projeto como página no IndieMDb. Elenco e equipe só são nomeados depois que cada pessoa disser sim. Para Collective+ Creator. Começa desligado."
+  },
+  "screen": {
+    "eyebrow": "Projetos",
+    "title": "Publicar no IndieMDb",
+    "intro": "Coloque os seus projetos no IndieMDb, a base de dados de filmes do Collective. Elenco e equipe só são nomeados depois de dizerem sim.",
+    "failed": "Não foi possível carregar os seus projetos.",
+    "saveFailed": "Não foi salvo. Tente de novo."
+  },
+  "owned": {
+    "title": "Os seus projetos",
+    "empty": "Você ainda não é dono de nenhum projeto.",
+    "publish": "Publicar no IndieMDb",
+    "unpublish": "Retirar do IndieMDb",
+    "isPublished": "No IndieMDb.",
+    "notPublished": "Fora do IndieMDb.",
+    "named_one": "{{named}} de {{count}} membro da equipe aceitou ser nomeado.",
+    "named_other": "{{named}} de {{count}} membros da equipe aceitaram ser nomeados.",
+    "notAllowed": "Este projeto não pode ir para o IndieMDb enquanto estiver oculto, em análise ou numa Sala privada."
+  },
+  "credited": {
+    "title": "Projetos em que você está",
+    "intro": "Diga se o IndieMDb pode nomear você em cada projeto. Você pode mudar a resposta a qualquer momento.",
+    "empty": "Você ainda não está na equipe de nenhum outro projeto.",
+    "by": "de {{name}}",
+    "sayYes": "Pode me nomear",
+    "sayNo": "Não me nomeie"
+  },
+  "answer": {
+    "yes": "Aceitou ser nomeado",
+    "no": "Não quer ser nomeado",
+    "none": "Não respondeu (não é nomeado)"
+  },
+  "signIn": {
+    "title": "Entre primeiro",
+    "body": "Entre para publicar os seus projetos no IndieMDb.",
+    "action": "Entrar"
+  }
+}

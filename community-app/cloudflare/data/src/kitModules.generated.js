@@ -52,5 +52,42 @@ export const KIT_MODULES = Object.freeze([
       "below": "locked"
     },
     "sample": false
+  },
+  {
+    "id": "indiemdb_connector",
+    "parent": "app_indiemdb",
+    "rule": {
+      "kind": "min",
+      "tier": "community",
+      "below": "locked"
+    },
+    "sample": false
+  },
+  {
+    "id": "indiemdb_profile",
+    "parent": "indiemdb_connector",
+    "rule": {
+      "kind": "pick",
+      "tiers": [
+        "talent",
+        "filmmaker",
+        "studio"
+      ],
+      "below": "view"
+    },
+    "sample": false
+  },
+  {
+    "id": "indiemdb_projects",
+    "parent": "indiemdb_connector",
+    "rule": {
+      "kind": "pick",
+      "tiers": [
+        "filmmaker",
+        "studio"
+      ],
+      "below": "view"
+    },
+    "sample": false
   }
 ]);

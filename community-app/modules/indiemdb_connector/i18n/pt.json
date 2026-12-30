@@ -1,0 +1,22 @@
+{
+  "module": {
+    "label": "Conector do IndieMDb",
+    "description": "Permite que a base de dados de filmes IndieMDb leia os cartões públicos dos membros e os projetos públicos, e que os membros entrem com a conta da comunidade. Começa desligado."
+  },
+  "screen": {
+    "eyebrow": "IndieMDb",
+    "title": "Entrar no IndieMDb",
+    "intro": "Use a sua conta do Indie Film Collective no IndieMDb, a base de dados de filmes do Collective.",
+    "shares": "O IndieMDb vai saber o seu nome, o seu usuário e a sua foto de perfil. Ele nunca recebe a sua senha nem a sua sessão.",
+    "continue": "Continuar para o IndieMDb",
+    "going": "Levando você ao IndieMDb…",
+    "notSetUp": "A entrada no IndieMDb ainda não está configurada. Tente novamente mais tarde.",
+    "failed": "Não deu certo. Volte ao IndieMDb e tente de novo.",
+    "incomplete": "Esse link de entrada não está completo. Volte ao IndieMDb e comece de novo."
+  },
+  "signIn": {
+    "title": "Entre primeiro",
+    "body": "Entre no Collective e volte aqui para continuar para o IndieMDb.",
+    "action": "Entrar"
+  }
+}

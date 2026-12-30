@@ -1,0 +1,22 @@
+{
+  "module": {
+    "label": "IndieMDb connector",
+    "description": "Lets the IndieMDb film database read members’ public cards and public projects, and sign members in with their community account. Starts off."
+  },
+  "screen": {
+    "eyebrow": "IndieMDb",
+    "title": "Sign in to IndieMDb",
+    "intro": "Use your Indie Film Collective account on IndieMDb, the Collective’s film database.",
+    "shares": "IndieMDb will learn your name, handle and profile picture. It never gets your password or your sign-in.",
+    "continue": "Continue to IndieMDb",
+    "going": "Taking you to IndieMDb…",
+    "notSetUp": "Signing in to IndieMDb isn’t set up yet. Please try again later.",
+    "failed": "That didn’t work. Please go back to IndieMDb and try again.",
+    "incomplete": "That sign-in link isn’t complete. Please go back to IndieMDb and start again."
+  },
+  "signIn": {
+    "title": "Sign in first",
+    "body": "Sign in to the Collective, then come back here to continue to IndieMDb.",
+    "action": "Sign in"
+  }
+}

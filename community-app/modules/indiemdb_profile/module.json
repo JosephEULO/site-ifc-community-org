@@ -1,0 +1,27 @@
+{
+  "$schema": "../../src/core/modules/manifest.schema.json",
+  "id": "indiemdb_profile",
+  "kind": "feature",
+  "parent": "indiemdb_connector",
+  "group": "people",
+  "label": "Enhanced IndieMDb profile",
+  "description": "Members choose to publish their credits on IndieMDb, with their headshots and reels if they like (Settings \u203a IndieMDb). Nothing goes on IndieMDb until a member opts in, and unpublishing takes it off at once. Only members whose profile is open to everyone appear. For Collective+ Talent and Creator (and Studio). Needs the IndieMDb connector on. Starts off.",
+  "defaultOn": false,
+  "level": {
+    "pick": [
+      "talent",
+      "creator",
+      "studio"
+    ],
+    "below": "view"
+  },
+  "migrations": {
+    "block": [
+      340,
+      349
+    ]
+  },
+  "tables": [
+    "indiemdb_profile_publish"
+  ]
+}
