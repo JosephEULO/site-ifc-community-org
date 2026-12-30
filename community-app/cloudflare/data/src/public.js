@@ -28,3 +28,8 @@ export { kitRule } from './entitlements.js';
 export async function canSeeCallAs(env, actor, id) {
   return (await import('./modules/listings.js')).canSeeCallAs(env, actor, id);
 }
+
+// Pilot emails as drafts (module beta_emails, docs/beta/BETA-PROGRAM.md build step 9): its drafts are drawn in the same
+// branded layout, signature and footer as every other email. Drawing only: nothing here sends.
+export { brandedEmail, emailSignature, trimSlash, DEFAULT_SIGNATURE } from './emailLayout.js';
+export { httpsUrl, signatureAreaOptions } from './emailSignatureArea.js';

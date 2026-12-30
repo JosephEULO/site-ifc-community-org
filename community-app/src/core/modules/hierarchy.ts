@@ -33,6 +33,8 @@ export type CoreAreaId = (typeof CORE_AREAS)[number]['id'];
 
 type Entry = { level: Exclude<ModuleLevel, 'core'>; parent?: CommunityModuleId | CoreAreaId };
 const m = (): Entry => ({ level: 'module' });
+/** A kit module, with its module.json parent when it names one (a module of its own that still turns off with it). */
+const km = (parent: CommunityModuleId | CoreAreaId | null): Entry => ({ level: 'module', ...(parent ? { parent } : {}) });
 const f = (parent: CommunityModuleId | CoreAreaId): Entry => ({ level: 'feature', parent });
 const c = (parent?: CommunityModuleId | CoreAreaId): Entry => ({ level: 'connector', ...(parent ? { parent } : {}) });
 const a = (): Entry => ({ level: 'app' });
@@ -97,8 +99,10 @@ export const HIERARCHY: Record<CommunityModuleId, Entry> = {
   grouped_menu: l(), lab_page_look: l(), admin_overview_look: l(), mobile_layout_v2: l(), email_template_v2: l(), film_icons: l(), logo_hover: l(),
   cinematic_event_page: l('events'), event_cards: l('events'), events_one_line_filters: l('events'), guest_preview: l(),
   group_production: f('grouped_menu'), group_learning: f('grouped_menu'),
-  // Kit modules (modules/<id>/module.json): a module, or a feature under its parent.
-  ...(Object.fromEntries(KIT_MANIFESTS.map((k) => [k.id, k.kind === 'feature' ? f(k.parent as CommunityModuleId | CoreAreaId) : m()])) as Record<KitModuleId, Entry>),
+  // Kit modules (modules/<id>/module.json): a module, or a feature under its parent. A kit module that names a parent keeps
+  // it (SWITCH-CHAIN-001, Dec 30), so gateOf hides it while that parent is off, like a feature; adminStore.isModuleOn
+  // follows gateOf up the whole chain, and the data service's kitModuleOn walks the same chain.
+  ...(Object.fromEntries(KIT_MANIFESTS.map((k) => [k.id, k.kind === 'feature' ? f(k.parent as CommunityModuleId | CoreAreaId) : km(k.parent as CommunityModuleId | CoreAreaId | null)])) as Record<KitModuleId, Entry>),
 };
 
 /**
