@@ -2081,8 +2081,8 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "module",
       "code": "M-BETA-HQ",
-      "parent": null,
-      "gate": null
+      "parent": "beta_builder_scorecard",
+      "gate": "beta_builder_scorecard"
     },
     {
       "id": "beta_page",
