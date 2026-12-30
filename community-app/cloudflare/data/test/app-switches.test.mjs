@@ -1,9 +1,10 @@
-// Satellite app switches (Dec 13): app_festivals, app_member_cards, app_studio, app_indiemdb. On unless switched off; while
-// off, every call from that site's address is refused with 403 app_off (with CORS), except /health and preflights.
+// Satellite app switches (Dec 13): app_festivals, app_member_cards, app_studio, app_indiemdb are on unless switched off;
+// app_actors_studio starts off (Dec 30). While off, every call from that site's address is refused with 403 app_off (with CORS), except /health and preflights.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { startWorker } from './helpers.mjs';
-import { SATELLITE_APPS, appForOrigin, appForRequest } from '../src/apps.js';
+import { sha256Hex } from '../src/actor.js';
+import { SATELLITE_APPS, appForOrigin, appForRequest, appStartsOff } from '../src/apps.js';
 import { MODULE_CATALOG } from '../src/moduleCatalog.js';
 
 const FEST = 'https://festivals.theindiefilmcollective.org';
@@ -15,11 +16,15 @@ before(async () => {
 });
 after(() => w?.mf.dispose());
 
-test('every satellite app is an "app" switch in the catalog, on by default, and only real sites are listed', () => {
+/** Apps added since every new switch starts off (R-001). The four older ones keep starting on. */
+const STARTS_OFF = ['app_actors_studio'];
+
+test('every satellite app is an "app" switch in the catalog with the right default, and only real sites are listed', () => {
   const byId = new Map(MODULE_CATALOG.modules.map((m) => [m.id, m]));
   for (const a of SATELLITE_APPS) {
     assert.equal(byId.get(a.id)?.level, 'app', a.id);
-    assert.equal(byId.get(a.id)?.defaultOn, true, a.id);
+    assert.equal(byId.get(a.id)?.defaultOn, !STARTS_OFF.includes(a.id), a.id);
+    assert.equal(appStartsOff(a.id), STARTS_OFF.includes(a.id), a.id);
     for (const o of a.origins) assert.match(o, /^https:\/\/[a-z]+\.theindiefilmcollective\.org$/);
   }
   assert.equal(appForOrigin(COMMUNITY), null, 'the community itself is never an app');
@@ -70,4 +75,53 @@ test('server-to-server callers name themselves with X-IFC-App: Studio and the ca
     await w.db.prepare('update community_modules set enabled = 1 where id = ?1').bind(id).run();
     assert.equal((await w.call('/auth/options', { headers: { 'X-IFC-App': key } })).status, 200, `${key}: back on`);
   }
+});
+
+test('the Actors Studio starts off: refused with no saved setting, works once switched on, and that first change is recorded', async () => {
+  const H = { 'X-IFC-App': 'actors_studio' };
+  assert.equal(appForRequest(new Request('https://data.local/x', { headers: H }))?.id, 'app_actors_studio');
+  assert.notEqual(appForRequest(new Request('https://data.local/x', { headers: { 'X-IFC-App': 'studio' } }))?.id, 'app_actors_studio', 'not the Studio site');
+  const row = () => w.db.prepare("select enabled from community_modules where id = 'app_actors_studio'").first();
+  assert.equal(await row(), null, 'no migration seeds it');
+
+  // Two made-up people: a Super Admin who flips the switch, and a member who signs in to the app.
+  const person = async (role, email) => {
+    const id = crypto.randomUUID(), token = `apps${role.replace(/_/g, '')}${crypto.randomUUID().replace(/-/g, '')}xxxxxxxx`;
+    await w.db.batch([
+      w.db.prepare('insert into profiles (id, email, display_name, handle, platform_role) values (?1, ?2, ?3, ?4, ?5)').bind(id, email, 'Test Person', 'h' + id.slice(0, 8), role),
+      w.db.prepare('insert into sessions (token_hash, profile_id, expires_at) values (?1, ?2, ?3)').bind(await sha256Hex(token), id, new Date(Date.now() + 864e5).toISOString()),
+    ]);
+    return { id, token };
+  };
+  const boss = await person('super_admin', 'boss.apps@example.test'), reader = await person('member', 'reader.apps@example.test');
+
+  // Off: the app's server can't ask who someone is, and its phone app can't start or finish a sign-in.
+  for (const [path, opt] of [['/me', { token: reader.token }], ['/me', { token: boss.token }], ['/auth/email/start', { method: 'POST', body: { email: 'reader.apps@example.test' } }],
+    ['/auth/email/verify', { method: 'POST', body: { email: 'reader.apps@example.test', code: '123456' } }], ['/auth/sign-out', { method: 'POST', token: reader.token, body: {} }]]) {
+    const r = await w.call(path, { ...opt, headers: H });
+    assert.deepEqual([r.status, r.body.error], [403, 'app_off'], path);
+    assert.match(r.body.errors[0], /^The Actors Studio is switched off/);
+  }
+  assert.equal(await row(), null, 'being refused saves nothing');
+  assert.equal((await w.call('/me', { token: reader.token })).body.me.id, reader.id, 'the community itself is unaffected');
+  const listed = async () => (await w.call('/admin/modules/catalog', { token: boss.token })).body.modules.find((m) => m.id === 'app_actors_studio');
+  assert.deepEqual([(await listed()).on, (await listed()).set], [false, false]);
+
+  const flip = (on) => w.call('/admin/modules/app_actors_studio', { method: 'POST', token: boss.token, body: { on } });
+  const lines = async () => (await w.db.prepare("select summary from audit_log where area = 'module' and summary like '%app_actors_studio' order by id").all()).results.map((r) => r.summary);
+  assert.equal((await w.call('/admin/modules/app_actors_studio', { method: 'POST', token: reader.token, body: { on: true } })).status, 403, 'members cannot switch it');
+  assert.equal((await flip(true)).status, 200);
+  assert.deepEqual(await lines(), ['Turned on app_actors_studio']);
+  const me = await w.call('/me', { token: reader.token, headers: H });
+  assert.deepEqual([me.status, me.body.me.id], [200, reader.id]);
+
+  assert.equal((await flip(false)).status, 200);
+  assert.deepEqual(await lines(), ['Turned on app_actors_studio', 'Turned off app_actors_studio']);
+  assert.equal((await w.call('/me', { token: reader.token, headers: H })).status, 403);
+});
+
+test('the Actors Studio has no web address yet: a test copy’s address gets no CORS from this data service', async () => {
+  assert.deepEqual(SATELLITE_APPS.find((a) => a.id === 'app_actors_studio').origins, []);
+  const r = await w.call('/auth/options', { headers: { Origin: 'https://actors-studio-test.example.workers.dev' } });
+  assert.equal(r.headers.get('access-control-allow-origin'), null);
 });

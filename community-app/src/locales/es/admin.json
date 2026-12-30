@@ -547,6 +547,10 @@
       "label": "Sitio de IndieMDb",
       "description": "La base de datos de películas IndieMDb. Activado por defecto. Todavía no llama al servicio de datos, así que este interruptor no tiene efecto hasta que lo haga; entonces, desactivado rechaza todas las llamadas de ese sitio."
     },
+    "app_actors_studio": {
+      "label": "App Actors Studio",
+      "description": "The Actors Studio, una app para actores; Line Learner es su primera herramienta. Es distinta del sitio de Studio y de la Sala Actors’ Studio. Activado, los miembros pueden iniciar sesión en ella con su cuenta de la comunidad; su versión web también necesita que se añada su dirección al servicio de datos. Desactivado: el servicio de datos rechaza todas sus llamadas; no se borra nada. Empieza desactivado."
+    },
     "front_site": {
       "label": "Panel del sitio público",
       "description": "Administración, Sitio público: un interruptor para cada sección del sitio público (www.theindiefilmcollective.org), desde Nuestro propósito hasta Únete. Apagarlo solo oculta el panel; el sitio público conserva las últimas opciones guardadas. Empieza encendido."

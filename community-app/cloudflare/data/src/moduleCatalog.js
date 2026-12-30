@@ -597,6 +597,18 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": null
     },
     {
+      "id": "app_actors_studio",
+      "label": "Actors Studio app",
+      "description": "The Actors Studio, an app for actors; Line Learner is its first tool. It’s separate from the Studio site and from the Actors’ Studio Room. On, members can sign in to it with their community account; its web version also needs its address added to the data service. Off: the data service refuses every call from it; nothing is deleted. Starts off.",
+      "group": "staff",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "app",
+      "code": "A-APP-ACTORS-STUDIO",
+      "parent": null,
+      "gate": null
+    },
+    {
       "id": "front_site",
       "label": "Front site panel",
       "description": "Admin, Front site: a switch for each section of the public front site (www.theindiefilmcollective.org), from Our purpose to Join. Turning this off only hides the panel; the front site keeps the last saved choices. Starts on.",
