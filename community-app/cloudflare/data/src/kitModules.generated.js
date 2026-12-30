@@ -24,6 +24,26 @@ export const KIT_MODULES = Object.freeze([
     "sample": false
   },
   {
+    "id": "beta_leaderboard",
+    "parent": "beta_hq",
+    "rule": {
+      "kind": "min",
+      "tier": "community",
+      "below": "locked"
+    },
+    "sample": false
+  },
+  {
+    "id": "beta_leaderboard_cheers",
+    "parent": "beta_leaderboard",
+    "rule": {
+      "kind": "min",
+      "tier": "community",
+      "below": "locked"
+    },
+    "sample": false
+  },
+  {
     "id": "beta_page",
     "parent": null,
     "rule": {
@@ -36,6 +56,26 @@ export const KIT_MODULES = Object.freeze([
   {
     "id": "beta_to_test",
     "parent": "beta_hq",
+    "rule": {
+      "kind": "min",
+      "tier": "community",
+      "below": "locked"
+    },
+    "sample": false
+  },
+  {
+    "id": "changelog",
+    "parent": null,
+    "rule": {
+      "kind": "min",
+      "tier": "community",
+      "below": "locked"
+    },
+    "sample": false
+  },
+  {
+    "id": "changelog_comments",
+    "parent": "changelog",
     "rule": {
       "kind": "min",
       "tier": "community",

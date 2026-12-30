@@ -1,0 +1,6 @@
+{
+  "module": {
+    "label": "Comentários do registro de mudanças",
+    "description": "Comentários no /changelog: membros comentam um item, adicionam 👏, tocam em ✓ Funciona para mim numa correção (2 pontos Pilot enquanto os pontos Pilot estiverem ativados) e podem transformar o próprio comentário num relato de bug. As respostas da equipe ficam em destaque. Visitantes veem só os totais. Começa desativado."
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "module": {
+    "label": "Journal des changements",
+    "description": "Le /changelog public : les corrections et fonctionnalités que l'équipe publie, chacune nommant les membres dont les rapports de bug ou les idées en sont à l'origine (sauf s'ils désactivent le crédit). Vous rédigez et publiez les entrées sur la page. Tout le monde peut le lire, connecté ou non. Désactivé au départ."
+  },
+  "eyebrow": "Nouveautés",
+  "title": "Journal des changements",
+  "intro": "Les corrections et fonctionnalités que nous avons publiées, et les membres dont les rapports et les idées en sont à l'origine. Merci !",
+  "credit": {
+    "heading": "Votre nom ici",
+    "on": "Quand une correction ou une fonctionnalité vient de votre rapport de bug ou de votre idée, nous vous remercions par votre nom sur cette page.",
+    "off": "Vous l'avez désactivé : votre nom n'apparaîtra pas sur cette page, même si une correction vient de votre rapport.",
+    "turnOff": "Ne pas afficher mon nom",
+    "turnOn": "Afficher mon nom",
+    "offDone": "Votre nom n'apparaîtra pas dans le journal des changements.",
+    "onDone": "Votre nom apparaîtra quand nous vous créditerons."
+  },
+  "kind": {
+    "fix": "Correction",
+    "feature": "Nouvelle fonctionnalité",
+    "improvement": "Amélioration"
+  },
+  "thanks": "Merci à {{names}}",
+  "clap_one": "{{n}} applaudissement",
+  "clap_other": "{{n}} applaudissements",
+  "works_one": "{{n}} confirme que ça marche",
+  "works_other": "{{n}} confirment que ça marche",
+  "worksThanks": "Merci d'avoir vérifié !",
+  "signInToJoin": "Connectez-vous pour participer",
+  "comments": {
+    "count_one": "{{n}} commentaire",
+    "count_other": "{{n}} commentaires",
+    "heading": "Commentaires",
+    "failed": "Les commentaires n'ont pas pu être chargés.",
+    "none": "Pas encore de commentaire.",
+    "team": "Équipe",
+    "reported": "Signalé comme bug",
+    "report": "Signaler comme bug",
+    "reportedDone": "Merci ! C'est maintenant dans les rapports de bug de l'équipe.",
+    "delete": "Supprimer",
+    "add": "Ajouter un commentaire",
+    "post": "Publier"
+  },
+  "empty": {
+    "title": "Rien pour l'instant",
+    "body": "Les premières corrections et fonctionnalités apparaîtront bientôt ici."
+  },
+  "loadFailed": "Le journal des changements n'a pas pu être chargé. Réessayez dans un instant.",
+  "retry": "Réessayer",
+  "failed": "Ça n'a pas marché. Réessayez dans un instant.",
+  "edit": {
+    "newHeading": "Nouvelle entrée",
+    "editHeading": "Modifier cette entrée",
+    "kind": "Type",
+    "shipped": "Publiée le",
+    "title": "Titre",
+    "body": "Ce qui a changé (facultatif)",
+    "links": "Rapports de bug et idées à l'origine",
+    "linksHint": "Un par ligne : bug ou idea, puis son id. Seuls les bugs confirmés et les idées acceptées donnent du crédit.",
+    "badLinks": "Chaque ligne doit contenir bug ou idea, puis l'id.",
+    "add": "Ajouter en brouillon",
+    "save": "Enregistrer",
+    "added": "Ajoutée en brouillon. Publiez-la quand elle est prête.",
+    "saved": "Enregistré.",
+    "draft": "Brouillon",
+    "retiredTag": "Retirée",
+    "edit": "Modifier",
+    "publish": "Publier",
+    "unpublish": "Dépublier",
+    "published": "Publiée.",
+    "unpublished": "Retirée de la page.",
+    "retire": "Retirer",
+    "restore": "Remettre",
+    "retired": "Retirée.",
+    "restored": "Remise en brouillon.",
+    "hiddenCredits_one": "{{count}} autre personne a demandé à ne pas être nommée.",
+    "hiddenCredits_other": "{{count}} autres personnes ont demandé à ne pas être nommées."
+  }
+}

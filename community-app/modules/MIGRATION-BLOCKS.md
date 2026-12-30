@@ -50,3 +50,6 @@ Blocks reserved on Dec 18, 2026 for every Wave 1–3 module, in the order of the
 | `indiemdb_projects` | 0350–0359 | #29 | KIT-001 | 2026-12-18 |
 | `example_hello` | 9900–9909 | test-only sample | KIT-001 | 2026-12-18 |
 | `beta_to_test` | 0380–0389 | owner request, Dec 29, 2026 (Pilot HQ To test) | PILOT-HQ-001 | 2026-12-29 |
+| `beta_leaderboard_cheers` | 0400–0409 | owner request, Dec 30, 2026 (Pilot HQ Leaderboard cheers; 0390–0399 left for work running at the same time) | PILOT-LB-001 | 2026-12-30 |
+| `changelog` | 0410–0419 | owner request, Dec 30, 2026 (public /changelog) | PILOT-CL-001 | 2026-12-30 |
+| `changelog_comments` | 0420–0429 | owner request, Dec 30, 2026 (/changelog comments, 👏, Works for me) | PILOT-CL-001 | 2026-12-30 |

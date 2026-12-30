@@ -1,0 +1,79 @@
+{
+  "module": {
+    "label": "Changelog",
+    "description": "The public /changelog: the fixes and features the team ships, each crediting the members whose bug reports or ideas led to it (by name, unless they turn credit off). You write and publish items on the page. Anyone can read it, signed in or not. Starts off."
+  },
+  "eyebrow": "What's new",
+  "title": "Changelog",
+  "intro": "Fixes and features we've shipped, and the members whose reports and ideas led to them. Thank you!",
+  "credit": {
+    "heading": "Your name here",
+    "on": "When a fix or feature comes from your bug report or idea, we thank you by name on this page.",
+    "off": "You turned this off: your name won't show on this page, even when a fix comes from your report.",
+    "turnOff": "Don't show my name",
+    "turnOn": "Show my name",
+    "offDone": "Your name won't show on the changelog.",
+    "onDone": "Your name will show when we credit you."
+  },
+  "kind": {
+    "fix": "Fix",
+    "feature": "New feature",
+    "improvement": "Improvement"
+  },
+  "thanks": "Thanks to {{names}}",
+  "clap_one": "{{n}} clap",
+  "clap_other": "{{n}} claps",
+  "works_one": "{{n}} says it works",
+  "works_other": "{{n}} say it works",
+  "worksThanks": "Thanks for checking!",
+  "signInToJoin": "Sign in to join in",
+  "comments": {
+    "count_one": "{{n}} comment",
+    "count_other": "{{n}} comments",
+    "heading": "Comments",
+    "failed": "The comments couldn't be loaded.",
+    "none": "No comments yet.",
+    "team": "Team",
+    "reported": "Reported as a bug",
+    "report": "Report as bug",
+    "reportedDone": "Thanks! It's in the team's bug reports now.",
+    "delete": "Delete",
+    "add": "Add a comment",
+    "post": "Post"
+  },
+  "empty": {
+    "title": "Nothing here yet",
+    "body": "The first fixes and features show up here soon."
+  },
+  "loadFailed": "The changelog couldn't be loaded. Try again in a moment.",
+  "retry": "Try again",
+  "failed": "That didn't work. Try again in a moment.",
+  "edit": {
+    "newHeading": "New changelog item",
+    "editHeading": "Change this item",
+    "kind": "Kind",
+    "shipped": "Shipped on",
+    "title": "Title",
+    "body": "What changed (optional)",
+    "links": "Bug reports and ideas it came from",
+    "linksHint": "One per line: bug or idea, then its id. Only confirmed bugs and accepted ideas credit anyone.",
+    "badLinks": "Each line needs bug or idea, then the id.",
+    "add": "Add as a draft",
+    "save": "Save",
+    "added": "Added as a draft. Publish it when it's ready.",
+    "saved": "Saved.",
+    "draft": "Draft",
+    "retiredTag": "Retired",
+    "edit": "Edit",
+    "publish": "Publish",
+    "unpublish": "Unpublish",
+    "published": "Published.",
+    "unpublished": "Taken off the page.",
+    "retire": "Retire",
+    "restore": "Put back",
+    "retired": "Retired.",
+    "restored": "Put back as a draft.",
+    "hiddenCredits_one": "{{count}} more person asked not to be named.",
+    "hiddenCredits_other": "{{count}} more people asked not to be named."
+  }
+}

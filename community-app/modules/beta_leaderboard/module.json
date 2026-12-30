@@ -1,0 +1,15 @@
+{
+  "$schema": "../../src/core/modules/manifest.schema.json",
+  "id": "beta_leaderboard",
+  "kind": "module",
+  "parent": "beta_hq",
+  "group": "you",
+  "label": "Pilot HQ: Leaderboard",
+  "description": "Pilot HQ › Leaderboard: who is testing most, in six tabs (This phase, Most helpful, Top collaborators, Community builders, Bug hunters, All time). Names, Pilot or community points and cheers only. Members who left Top Builders don't show. Points show once Pilot points (2027 rules) are on. Cheers are their own switch. Starts off.",
+  "defaultOn": false,
+  "level": {
+    "min": "community",
+    "below": "locked"
+  },
+  "tables": []
+}

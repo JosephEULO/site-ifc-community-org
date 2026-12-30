@@ -33,6 +33,36 @@ export const MANIFEST_MODULES = [
     "sample": false
   },
   {
+    "id": "beta_leaderboard",
+    "label": "Pilot HQ: Leaderboard",
+    "description": "Pilot HQ › Leaderboard: who is testing most, in six tabs (This phase, Most helpful, Top collaborators, Community builders, Bug hunters, All time). Names, Pilot or community points and cheers only. Members who left Top Builders don't show. Points show once Pilot points (2027 rules) are on. Cheers are their own switch. Starts off.",
+    "kind": "module",
+    "parent": "beta_hq",
+    "group": "you",
+    "defaultOn": false,
+    "rule": {
+      "kind": "min",
+      "tier": "community",
+      "below": "locked"
+    },
+    "sample": false
+  },
+  {
+    "id": "beta_leaderboard_cheers",
+    "label": "Pilot HQ: Leaderboard cheers",
+    "description": "Leaderboard cheers: each member can cheer one person a day on the Pilot HQ leaderboard. Cheers earn no points and send no notification; the leaderboard shows how many each person has. Starts off.",
+    "kind": "feature",
+    "parent": "beta_leaderboard",
+    "group": "you",
+    "defaultOn": false,
+    "rule": {
+      "kind": "min",
+      "tier": "community",
+      "below": "locked"
+    },
+    "sample": false
+  },
+  {
     "id": "beta_page",
     "label": "Pilot program page",
     "description": "The public /beta page (also /pilot): what the pilot program is, the phases and their dates, how testing earns free months of Collective+ (membership is always free), and a Request an invite button for guests. It never opens sign-up: joining stays invite-only. Members get a link to Pilot HQ. Starts off.",
@@ -54,6 +84,36 @@ export const MANIFEST_MODULES = [
     "kind": "feature",
     "parent": "beta_hq",
     "group": "you",
+    "defaultOn": false,
+    "rule": {
+      "kind": "min",
+      "tier": "community",
+      "below": "locked"
+    },
+    "sample": false
+  },
+  {
+    "id": "changelog",
+    "label": "Changelog",
+    "description": "The public /changelog: the fixes and features the team ships, each crediting the members whose bug reports or ideas led to it (by name, unless they turn credit off). You write and publish items on the page. Anyone can read it, signed in or not. Starts off.",
+    "kind": "module",
+    "parent": null,
+    "group": "outreach",
+    "defaultOn": false,
+    "rule": {
+      "kind": "min",
+      "tier": "community",
+      "below": "locked"
+    },
+    "sample": false
+  },
+  {
+    "id": "changelog_comments",
+    "label": "Changelog comments",
+    "description": "Comments on the /changelog: members comment on an item, add 👏, tap ✓ Works for me on a fix (2 Pilot points while Pilot points are on) and can turn their own comment into a bug report. Team replies are marked. Guests see the counts only. Starts off.",
+    "kind": "feature",
+    "parent": "changelog",
+    "group": "outreach",
     "defaultOn": false,
     "rule": {
       "kind": "min",

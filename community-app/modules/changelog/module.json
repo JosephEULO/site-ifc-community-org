@@ -1,0 +1,25 @@
+{
+  "$schema": "../../src/core/modules/manifest.schema.json",
+  "id": "changelog",
+  "kind": "module",
+  "parent": null,
+  "group": "outreach",
+  "label": "Changelog",
+  "description": "The public /changelog: the fixes and features the team ships, each crediting the members whose bug reports or ideas led to it (by name, unless they turn credit off). You write and publish items on the page. Anyone can read it, signed in or not. Starts off.",
+  "defaultOn": false,
+  "level": {
+    "min": "community",
+    "below": "locked"
+  },
+  "migrations": {
+    "block": [
+      410,
+      419
+    ]
+  },
+  "tables": [
+    "changelog_items",
+    "changelog_links",
+    "changelog_prefs"
+  ]
+}

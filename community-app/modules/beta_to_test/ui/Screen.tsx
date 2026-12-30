@@ -5,7 +5,7 @@
  */
 import { useCallback, useEffect, useId, useState } from 'react';
 import { Link } from 'react-router';
-import { Button, ButtonLink, Card, EmptyState, Icon, PageHeader, Skeleton, fmtDate, isSignedIn, isSuperAdmin, moduleNamespace, useT, useViewer } from '@/core/public';
+import { Button, ButtonLink, Card, EmptyState, Icon, PageHeader, Skeleton, fmtDate, isSignedIn, isSuperAdmin, isSwitchOn, moduleNamespace, useT, useViewer } from '@/core/public';
 import { toTestApi, type Answer, type Device, type Item, type ItemDraft, type PhaseId, type ToTestApi, type ToTestList } from '../client/api';
 
 const NS = moduleNamespace('beta_to_test');
@@ -27,7 +27,10 @@ const day = (d: string) => fmtDate(`${d}T12:00:00Z`, { month: 'short', day: 'num
 /** The tabs at the top of Pilot HQ (the same row as on My scorecard). */
 function HqTabs({ current }: { current: 'to-test' | 'scorecard' }) {
   const { t } = useT(NS);
-  const tabs = [{ id: 'to-test', to: '/beta-hq/to-test', label: t('hq.toTest') }, { id: 'scorecard', to: '/beta-hq/scorecard', label: t('hq.scorecard') }] as const;
+  const tabs = [
+    { id: 'to-test', to: '/beta-hq/to-test', label: t('hq.toTest') }, { id: 'scorecard', to: '/beta-hq/scorecard', label: t('hq.scorecard') },
+    ...(isSwitchOn('beta_leaderboard') ? [{ id: 'leaderboard', to: '/beta-hq/leaderboard', label: t('hq.leaderboard') }] : []),
+  ];
   return (
     <nav aria-label={t('hq.tabs')} className="mb-6 flex gap-2 border-b border-line">
       {tabs.map((tab) => (

@@ -1,0 +1,6 @@
+{
+  "module": {
+    "label": "Pilot HQ : Encouragements du classement",
+    "description": "Encouragements du classement : chaque membre peut encourager une personne par jour dans le classement de Pilot HQ. Les encouragements ne rapportent aucun point et n'envoient aucune notification ; le classement montre combien chacun en a reçu. Désactivé au départ."
+  }
+}
