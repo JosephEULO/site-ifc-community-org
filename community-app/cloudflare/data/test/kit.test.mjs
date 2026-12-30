@@ -28,8 +28,9 @@ after(() => w?.mf.dispose());
 
 test('the public door has what modules need, and nothing private', () => {
   assert.deepEqual(Object.keys(door).sort(), [
-    // The kit's own helpers, then the Pilot rules and points helpers that Pilot HQ modules use (PILOT-HQ-001).
-    'BASE_STEPS', 'BETA_POINTS', 'BONUS_EVERY', 'BOOSTS', 'DEVICES', 'FOUNDING_CUTOFF', 'HttpError', 'MAX_BONUS_STEPS', 'MONTH_CAPS', 'STEP_POINTS', 'TO_TEST_DAILY_CAP', 'anyone', 'auditStatement', 'betaPointsOn', 'boostNow', 'json', 'kitModuleOn', 'levelAccess', 'member', 'moderator', 'nowIso', 'phaseOn', 'pilotPhases', 'pilotPointsOf', 'pilotStageOf', 'readJson', 'recordPhaseCompletePoints', 'recordToTestPoints', 'requireLevel', 'scorecardOn', 'standing', 'superAdmin', 'takeBackToTestPoints', 'toTestUsed',
+    // The kit's own helpers, then the Pilot rules and points helpers that Pilot HQ modules use (PILOT-HQ-001), then the
+    // email layout's drawing pieces that Pilot emails use (BETA-EMAILS-001; drawing only, nothing that sends).
+    'BASE_STEPS', 'BETA_POINTS', 'BONUS_EVERY', 'BOOSTS', 'DEFAULT_SIGNATURE', 'DEVICES', 'FOUNDING_CUTOFF', 'HttpError', 'MAX_BONUS_STEPS', 'MONTH_CAPS', 'STEP_POINTS', 'TO_TEST_DAILY_CAP', 'anyone', 'auditStatement', 'betaPointsOn', 'boostNow', 'brandedEmail', 'emailSignature', 'httpsUrl', 'json', 'kitModuleOn', 'levelAccess', 'member', 'moderator', 'nowIso', 'phaseOn', 'pilotPhases', 'pilotPointsOf', 'pilotStageOf', 'readJson', 'recordPhaseCompletePoints', 'recordToTestPoints', 'requireLevel', 'scorecardOn', 'signatureAreaOptions', 'standing', 'superAdmin', 'takeBackToTestPoints', 'toTestUsed', 'trimSlash',
   ]);
 });
 
