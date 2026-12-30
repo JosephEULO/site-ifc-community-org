@@ -2,6 +2,8 @@
 // src/core/modules/kit.sync.test.ts fails when this file and the manifests differ. Samples are never listed.
 // Each module's ui/index.ts lists its pages; the screens themselves load only when a page is opened.
 import type { ModuleUi } from './kitTypes';
+import { ui as ui0 } from '../../../modules/collab_matching/ui';
 
 export const MODULE_UI: readonly { id: string; ui: ModuleUi }[] = [
+  { id: "collab_matching", ui: ui0 },
 ];

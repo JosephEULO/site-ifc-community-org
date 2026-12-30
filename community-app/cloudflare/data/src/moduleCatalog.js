@@ -2071,6 +2071,18 @@ export const MODULE_CATALOG = Object.freeze({
       "code": "C-REALTIME-VIDEO",
       "parent": "live",
       "gate": "live"
+    },
+    {
+      "id": "collab_matching",
+      "label": "Beginners welcome",
+      "description": "Beginners welcome: project owners can mark a project as welcoming newer members, with the roles they'd teach. Collective+ Emerging members see those projects by role and place, get a list of projects that suit the roles and place on their profile, and can tap \"I'd like to help\" to send the owner a join request. Starts off; turning it off hides it and keeps the data.",
+      "group": "work",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-COLLAB-MATCHING",
+      "parent": "projects",
+      "gate": "projects"
     }
   ]
 });
