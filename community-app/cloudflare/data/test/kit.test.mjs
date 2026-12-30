@@ -28,8 +28,9 @@ after(() => w?.mf.dispose());
 
 test('the public door has what modules need, and nothing private', () => {
   assert.deepEqual(Object.keys(door).sort(), [
-    // The kit's own helpers, then the Pilot rules and points helpers that Pilot HQ modules use (PILOT-HQ-001).
-    'BASE_STEPS', 'BETA_POINTS', 'BONUS_EVERY', 'BOOSTS', 'DEVICES', 'FOUNDING_CUTOFF', 'HttpError', 'MAX_BONUS_STEPS', 'MONTH_CAPS', 'STEP_POINTS', 'TO_TEST_DAILY_CAP', 'anyone', 'auditStatement', 'betaPointsOn', 'boostNow', 'json', 'kitModuleOn', 'levelAccess', 'member', 'moderator', 'nowIso', 'phaseOn', 'pilotPhases', 'pilotPointsOf', 'pilotStageOf', 'readJson', 'recordPhaseCompletePoints', 'recordToTestPoints', 'requireLevel', 'scorecardOn', 'standing', 'superAdmin', 'takeBackToTestPoints', 'toTestUsed',
+    // The kit's own helpers, then the Pilot rules and points helpers that Pilot HQ modules use (PILOT-HQ-001), and the
+    // leaderboard's and /changelog's (PILOT-LB-001, PILOT-CL-001).
+    'BASE_STEPS', 'BETA_POINTS', 'BONUS_EVERY', 'BOOSTS', 'COMMUNITY_REASONS', 'DEVICES', 'FOUNDING_CUTOFF', 'HttpError', 'MAX_BONUS_STEPS', 'MONTH_CAPS', 'STEP_POINTS', 'TO_TEST_DAILY_CAP', 'anyone', 'auditStatement', 'betaOnlySql', 'betaPointsOn', 'boostNow', 'fileBugFromText', 'hideHibernatedSql', 'json', 'kitModuleOn', 'levelAccess', 'member', 'moderator', 'nowIso', 'phaseOn', 'pilotPhases', 'pilotPointsOf', 'pilotStageOf', 'readJson', 'recordFixCheckedPoints', 'recordPhaseCompletePoints', 'recordToTestPoints', 'requireLevel', 'scorecardOn', 'standing', 'superAdmin', 'takeBackFixCheckedPoints', 'takeBackToTestPoints', 'toTestUsed',
   ]);
 });
 

@@ -74,6 +74,7 @@
     "retired": "Retirée.",
     "restored": "Remise en brouillon.",
     "hiddenCredits_one": "{{count}} autre personne a demandé à ne pas être nommée.",
-    "hiddenCredits_other": "{{count}} autres personnes ont demandé à ne pas être nommées."
+    "hiddenCredits_other": "{{count}} autres personnes ont demandé à ne pas être nommées.",
+    "linksPlaceholder": "bug 00000000-0000-4000-8000-000000000000"
   }
 }

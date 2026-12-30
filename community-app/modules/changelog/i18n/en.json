@@ -74,6 +74,7 @@
     "retired": "Retired.",
     "restored": "Put back as a draft.",
     "hiddenCredits_one": "{{count}} more person asked not to be named.",
-    "hiddenCredits_other": "{{count}} more people asked not to be named."
+    "hiddenCredits_other": "{{count}} more people asked not to be named.",
+    "linksPlaceholder": "bug 00000000-0000-4000-8000-000000000000"
   }
 }

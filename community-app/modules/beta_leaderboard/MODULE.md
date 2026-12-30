@@ -1,35 +1,49 @@
 # Pilot HQ: Leaderboard (`beta_leaderboard`)
 
-Made with `pnpm new:module`. Fill in each section before the first review; keep it current as the module changes.
+Made with `pnpm new:module` for PILOT-LB-001 (docs/beta/BETA-PROGRAM.md build step 5, "Beta HQ › Leaderboard"). The site
+says "Pilot" wherever people read it (PILOT-001); ids keep "beta".
 
 ## What it is
 
-One paragraph, in plain words: what members can do with it, and who it is for.
+Who is testing most, at `/beta-hq/leaderboard`, in the plan's six tabs. What each tab counts (the plan names the tabs
+only; BUILD-PLAN.md PILOT-LB-001 records these choices):
+
+| Tab | Counts |
+|---|---|
+| This phase | Pilot points earned in the testing phase running today |
+| Most helpful | community points for helping others and best answers |
+| Top collaborators | Pilot points for ✓ Works for me on fixes, and ideas accepted or shipped |
+| Community builders | every community point (recognition only) |
+| Bug hunters | Pilot points from bug reports |
+| All time | every Pilot point |
+
+Each tab lists 25 people: rank, display name (linking to their profile), points and, with cheers on, their cheers. A
+member sees their own place and can leave the leaderboard: that is the scorecard's Top Builders setting
+(`builder_prefs.hide_from_top`), so leaving one leaves both, and nobody can cheer them. AI, demo, deleted and trashed
+accounts never show; hibernating members are hidden as everywhere else. Reads only: nothing here changes points.
 
 ## Switch and level
 
 - Switch: `beta_leaderboard`, in Admin › Modules and the Super Admin site. Starts **off**; a missing row reads off.
-- Parent: see `module.json` (`parent`). While the parent is off, this is off too.
-- Member level: `module.json` `level` (the owner can change it in Admin › Modules).
+- Parent: `beta_hq` (Pilot HQ), which needs `beta_builder_scorecard` (read by the route).
+- The Pilot tabs show points only while `beta_points` (Pilot points, 2027 rules) is on; the community tabs count anyway.
+- Member level: `{ "min": "community" }`.
+- Cheers are their own switch, `beta_leaderboard_cheers`, a feature of this one.
 
 ## How it is built
 
 | Part | Where |
 |---|---|
-| Pages | `ui/` (listed in `ui/index.ts`, mounted by the app behind the switch and level) |
-| Calls | `client/` → the data service routes in `worker/routes.js` (all under `/m/beta-leaderboard/`) |
-| Tables | `migrations/` (block in `modules/MIGRATION-BLOCKS.md`), listed in `module.json` `tables` |
-| Words | `i18n/en.json`, `es.json`, `fr.json`, `pt.json` (namespace `mod_beta_leaderboard`) |
+| Page | `ui/Screen.tsx` (`beta-hq/leaderboard`); the Pilot HQ tab row in beta_hq and beta_to_test shows a Leaderboard tab while this is on |
+| Calls | `client/api.ts` → `GET /m/beta-leaderboard/board?tab=` (`worker/routes.js`), cheers' routes, and `PUT /builder/me/prefs` to leave or come back |
+| Words | `i18n/{en,es,fr,pt}.json` (namespace `mod_beta_leaderboard`) |
 | Tests | `tests/unit`, `tests/ui` (Vitest), `tests/worker`, `tests/e2e` (the real Worker) |
-
-A module uses the app only through `@/core/public` and the data service only through `cloudflare/data/src/public.js`;
-`pnpm check:modules` fails the build on any other import.
 
 ## With everything off
 
-What happens before the migrations run and while the switch is off (it must be: nothing new is queried, nothing changes).
+No route answers (404 module_off), the page and its tab are hidden, and no table is read. No tables of its own.
 
 ## Protocol
 
-DEV Master Protocol v2.0.0: impact assessment in BUILD-PLAN.md before the first edit; BUILD-LOG, CHANGELOG, HANDOFF and
-VERIFICATION-LOG appended with real outputs; an entry in MODULE-REGISTRY.md; independent review before merge.
+DEV protocol 3.2.0, PILOT-LB-001: BUILD-PLAN.md impact assessment, CHANGELOG.md, HANDOFF.md and MODULE-REGISTRY.md
+entries; independent review before merge.

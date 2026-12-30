@@ -74,6 +74,7 @@
     "retired": "Retirado.",
     "restored": "Recuperado como rascunho.",
     "hiddenCredits_one": "Mais {{count}} pessoa pediu para não ser nomeada.",
-    "hiddenCredits_other": "Mais {{count}} pessoas pediram para não ser nomeadas."
+    "hiddenCredits_other": "Mais {{count}} pessoas pediram para não ser nomeadas.",
+    "linksPlaceholder": "bug 00000000-0000-4000-8000-000000000000"
   }
 }

@@ -74,6 +74,7 @@
     "retired": "Retirada.",
     "restored": "Recuperada como borrador.",
     "hiddenCredits_one": "{{count}} persona más pidió no aparecer.",
-    "hiddenCredits_other": "{{count}} personas más pidieron no aparecer."
+    "hiddenCredits_other": "{{count}} personas más pidieron no aparecer.",
+    "linksPlaceholder": "bug 00000000-0000-4000-8000-000000000000"
   }
 }

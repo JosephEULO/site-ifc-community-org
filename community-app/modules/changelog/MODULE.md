@@ -1,35 +1,38 @@
 # Changelog (`changelog`)
 
-Made with `pnpm new:module`. Fill in each section before the first review; keep it current as the module changes.
+Made with `pnpm new:module` for PILOT-CL-001 (docs/beta/BETA-PROGRAM.md build step 6, "`/changelog` with credit
+(opt-out)").
 
 ## What it is
 
-One paragraph, in plain words: what members can do with it, and who it is for.
+The public `/changelog`: the fixes, features and improvements the team ships, newest first, each thanking the members
+whose bug reports or ideas led to it. Anyone can read it, signed in or not.
+
+- **Credit** comes only from a bug report the team confirmed (triage) or an idea the team accepted (Planned, Building or
+  Done, not a duplicate or spam), linked to the item. Names only: the display name, never a handle, photo, email, link
+  or id, and never AI, demo, deleted or trashed accounts.
+- **Credit is opt-out** (the plan): a signed-in member turns it off or back on with one button on the page
+  (`changelog_prefs`). The Super Admin sees how many people asked not to be named, never who.
+- **The Super Admin** writes items on the page as drafts (kind, title, what changed, the day it shipped, the bug reports
+  and ideas it came from, by id), publishes, unpublishes, retires and puts back. Every change is one Audit log line.
 
 ## Switch and level
 
 - Switch: `changelog`, in Admin › Modules and the Super Admin site. Starts **off**; a missing row reads off.
-- Parent: see `module.json` (`parent`). While the parent is off, this is off too.
-- Member level: `module.json` `level` (the owner can change it in Admin › Modules).
+- No parent. Member level `{ "min": "community" }`; guests can read.
+- Comments, 👏 and ✓ Works for me are their own switch, `changelog_comments`.
 
 ## How it is built
 
 | Part | Where |
 |---|---|
-| Pages | `ui/` (listed in `ui/index.ts`, mounted by the app behind the switch and level) |
-| Calls | `client/` → the data service routes in `worker/routes.js` (all under `/m/changelog/`) |
-| Tables | `migrations/` (block in `modules/MIGRATION-BLOCKS.md`), listed in `module.json` `tables` |
-| Words | `i18n/en.json`, `es.json`, `fr.json`, `pt.json` (namespace `mod_changelog`) |
-| Tests | `tests/unit`, `tests/ui` (Vitest), `tests/worker`, `tests/e2e` (the real Worker) |
-
-A module uses the app only through `@/core/public` and the data service only through `cloudflare/data/src/public.js`;
-`pnpm check:modules` fails the build on any other import.
+| Page | `ui/Screen.tsx` (`changelog`) |
+| Calls | `client/api.ts` → `/m/changelog/...` (`worker/routes.js`) and the comments' `/m/changelog-comments/...` |
+| Tables | `changelog_items`, `changelog_links`, `changelog_prefs` (`migrations/0410_changelog.sql`, block 0410–0419) |
+| Words | `i18n/{en,es,fr,pt}.json` (namespace `mod_changelog`; the comments' words live here too) |
+| Tests | `tests/unit`, `tests/ui` (Vitest), `tests/worker`, `tests/e2e` |
 
 ## With everything off
 
-What happens before the migrations run and while the switch is off (it must be: nothing new is queried, nothing changes).
-
-## Protocol
-
-DEV Master Protocol v2.0.0: impact assessment in BUILD-PLAN.md before the first edit; BUILD-LOG, CHANGELOG, HANDOFF and
-VERIFICATION-LOG appended with real outputs; an entry in MODULE-REGISTRY.md; independent review before merge.
+No route answers (404 module_off), the page is hidden, and no table is read. There is no menu link yet: the integration
+lead adds one (coordination registry, section 5).

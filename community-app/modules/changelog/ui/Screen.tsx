@@ -213,7 +213,7 @@ function Editor({ item, onSave, busy }: { item?: Item; onSave: (d: Draft) => Pro
         </div>
         <div className="sm:col-span-2">
           <label htmlFor={`${id}-l`} className={label}>{t('edit.links')}</label>
-          <textarea id={`${id}-l`} className={`${input} font-mono`} rows={2} value={links} onChange={(e) => setLinks(e.target.value)} placeholder="bug 00000000-0000-4000-8000-000000000000" aria-describedby={`${id}-lh`} />
+          <textarea id={`${id}-l`} className={`${input} font-mono`} rows={2} value={links} onChange={(e) => setLinks(e.target.value)} placeholder={t('edit.linksPlaceholder')} aria-describedby={`${id}-lh`} />
           <p id={`${id}-lh`} className="mt-1 text-xs text-muted">{t('edit.linksHint')}</p>
         </div>
         {error && <p role="alert" className="text-sm text-danger sm:col-span-2">{error}</p>}

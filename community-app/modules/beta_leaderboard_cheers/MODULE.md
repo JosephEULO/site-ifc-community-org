@@ -1,35 +1,32 @@
 # Pilot HQ: Leaderboard cheers (`beta_leaderboard_cheers`)
 
-Made with `pnpm new:module`. Fill in each section before the first review; keep it current as the module changes.
+Made with `pnpm new:module` for PILOT-LB-001 (docs/beta/BETA-PROGRAM.md build step 5: "Members can cheer each other:
+one cheer per person per day, cheers earn no points").
 
 ## What it is
 
-One paragraph, in plain words: what members can do with it, and who it is for.
+On the leaderboard, each member can cheer one person a day in all (UTC day), never themselves, and only someone who
+could be on the leaderboard (a real person who hasn't left Top Builders and isn't hidden while hibernating). Cheers earn
+no points and send no notification; the board shows how many each person has had. A member can take back today's cheer
+and cheer someone else. "One a day in all" is this build's reading of the plan's "1 a day" (BUILD-PLAN.md).
 
 ## Switch and level
 
-- Switch: `beta_leaderboard_cheers`, in Admin › Modules and the Super Admin site. Starts **off**; a missing row reads off.
-- Parent: see `module.json` (`parent`). While the parent is off, this is off too.
-- Member level: `module.json` `level` (the owner can change it in Admin › Modules).
+- Switch: `beta_leaderboard_cheers`. Starts **off**; a missing row reads off.
+- Parent: `beta_leaderboard`; the routes also check Pilot HQ and Pilot Builder points above it.
+- Member level: `{ "min": "community" }`.
 
 ## How it is built
 
 | Part | Where |
 |---|---|
-| Pages | `ui/` (listed in `ui/index.ts`, mounted by the app behind the switch and level) |
-| Calls | `client/` → the data service routes in `worker/routes.js` (all under `/m/beta-leaderboard-cheers/`) |
-| Tables | `migrations/` (block in `modules/MIGRATION-BLOCKS.md`), listed in `module.json` `tables` |
-| Words | `i18n/en.json`, `es.json`, `fr.json`, `pt.json` (namespace `mod_beta_leaderboard_cheers`) |
-| Tests | `tests/unit`, `tests/ui` (Vitest), `tests/worker`, `tests/e2e` (the real Worker) |
-
-A module uses the app only through `@/core/public` and the data service only through `cloudflare/data/src/public.js`;
-`pnpm check:modules` fails the build on any other import.
+| Page | none of its own: the leaderboard's page shows the counts and buttons while this is on |
+| Calls | `POST /m/beta-leaderboard-cheers/cheers { to }`, `DELETE /m/beta-leaderboard-cheers/cheers/today` (`worker/routes.js`) |
+| Tables | `beta_cheers` (`migrations/0400_beta_cheers.sql`, block 0400–0409): unique per member and day, never to themselves |
+| Words | `i18n/*.json` holds the switch's name and description; the page's words are the leaderboard's |
+| Tests | `tests/unit`, `tests/worker`, `tests/e2e` |
 
 ## With everything off
 
-What happens before the migrations run and while the switch is off (it must be: nothing new is queried, nothing changes).
-
-## Protocol
-
-DEV Master Protocol v2.0.0: impact assessment in BUILD-PLAN.md before the first edit; BUILD-LOG, CHANGELOG, HANDOFF and
-VERIFICATION-LOG appended with real outputs; an entry in MODULE-REGISTRY.md; independent review before merge.
+No route answers (404 module_off), the board shows no cheers and the table is not read. A member's cheers, given or had,
+go with them when their account is deleted (memberLinks.js).
