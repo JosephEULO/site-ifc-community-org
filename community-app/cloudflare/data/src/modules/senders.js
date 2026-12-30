@@ -78,6 +78,7 @@ import { moduleAccessFor } from './projects.js';
 import { editedLevelName } from '../levelEdits.js';
 import { brandedEmail, emailTemplateV2On, emailSignature, layoutWords, emailButton, DEFAULT_SIGNATURE } from '../emailLayout.js';
 import { signatureAreaBlock, signatureAreaOptions } from '../emailSignatureArea.js';
+import { MODULE_EMAIL_TEMPLATE, prepareModuleEmail, renderModuleEmail } from '../moduleEmail.js';
 import { sendTransactionalEmail, fallbackReady, senderOrder, primaryOf, providerReady, brevoKey, senderOf, updatesSenderOf, ACCOUNT_SENDER_NAME, storedMessageId, RESEND_ID_PREFIX, CLOUDFLARE_ID_PREFIX } from '../email.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
@@ -1001,6 +1002,8 @@ function renderEmailV2(template, data, opts) {
 }
 /** One email, as plain text and simple HTML, in the recipient's language (data.lang; English when unknown). */
 function renderEmail(template, data, opts) {
+  // A kit module's own email was drawn when it was queued (src/moduleEmail.js).
+  if (template === MODULE_EMAIL_TEMPLATE) return renderModuleEmail(data);
   // member_notice_emails has its own words and both looks (noticeEmails.js).
   if (template === NOTICE_TEMPLATE) return renderNoticeEmail(data, opts);
   if (opts.v2) return renderEmailV2(template, data, opts);
@@ -1297,14 +1300,16 @@ function newsletterWords(lang) {
 
 // send-emails: the email outbox ---------------------------------------------------------------------------------------
 
-const ALL_TEMPLATES = [...EMAIL_TEMPLATES, ...MEMBERSHIP_EMAIL_TEMPLATES, ...OPERATIONS_EMAIL_TEMPLATES, ...COMMUNITY_EMAIL_TEMPLATES, ...GUIDE_EMAIL_TEMPLATES];
+// MODULE_EMAIL_TEMPLATE: an email a kit module drew itself (src/moduleEmail.js), sent as it is while its switches are on.
+const ALL_TEMPLATES = [...EMAIL_TEMPLATES, ...MEMBERSHIP_EMAIL_TEMPLATES, ...OPERATIONS_EMAIL_TEMPLATES, ...COMMUNITY_EMAIL_TEMPLATES, ...GUIDE_EMAIL_TEMPLATES, MODULE_EMAIL_TEMPLATE];
 /**
  * Which sender each email comes from (src/email.js). Member updates come from UPDATES_SENDER_EMAIL (hello@), with
- * Reply-To to it: the weekly summary, the emails about who reached out, the Community Guide's emails, and the newsletter (runNewsletter). Everything else
+ * Reply-To to it: the weekly summary, the emails about who reached out, the Community Guide's emails, a kit module's own
+ * emails (src/moduleEmail.js) and the newsletter (runNewsletter). Everything else
  * is account email from BREVO_SENDER_EMAIL (support@): the Lab's application notices, trial and payment notices,
  * invites, support and bug-report mail to the team, the health alert, onboarding invites and sign-in codes.
  */
-export const UPDATE_TEMPLATES = [...COMMUNITY_EMAIL_TEMPLATES, ...GUIDE_EMAIL_TEMPLATES];
+export const UPDATE_TEMPLATES = [...COMMUNITY_EMAIL_TEMPLATES, ...GUIDE_EMAIL_TEMPLATES, MODULE_EMAIL_TEMPLATE];
 export const streamOf = (template) => (UPDATE_TEMPLATES.includes(template) ? 'updates' : 'account');
 
 /** send-emails addressFor: the member's sign-in email, unless the account is deleted or an AI account. */
@@ -1323,6 +1328,8 @@ async function withMemberLanguage(env, profileId, data) {
 
 /** send-emails prepare: what's made at send time. Null cancels the email. */
 async function prepareEmail(env, row, data, site) {
+  // A kit module's own email: only while every switch it names is on (src/moduleEmail.js).
+  if (row.template === MODULE_EMAIL_TEMPLATE) return prepareModuleEmail(env, data);
   if (row.template === NOTICE_TEMPLATE) return prepareNoticeEmail(env, row, data, { site, api: publicUrl(env) });
   // A guide email's one-click unsubscribe link is made now; opening it only turns guide emails off.
   if (row.template.startsWith('guide_')) {
@@ -1426,7 +1433,7 @@ export async function runEmailOutbox(env) {
       continue;
     }
     if (!data) {
-      const why = 'Nothing to send any more (the invite was used or cancelled).';
+      const why = row.template === MODULE_EMAIL_TEMPLATE ? 'Its switch was turned off, so it wasn’t sent.' : 'Nothing to send any more (the invite was used or cancelled).';
       await mark("update email_outbox set status = 'cancelled', sent_at = null, last_error = ?2 where id = ?1 and status = 'queued'", row.id, why);
       results.push({ id: row.id, outcome: 'cancelled', error: why });
       continue;
@@ -1434,7 +1441,8 @@ export async function runEmailOutbox(env) {
     // Brevo first, then the fallbacks in EMAIL_FALLBACK (src/email.js). The provider is kept in
     // provider_message_id: Resend's ids start with "resend:", Cloudflare's with "cloudflare:".
     const r = await sendTransactionalEmail(env, { kind: row.template, stream: streamOf(row.template), to: { email: to }, subject: email.subject, html: email.html, text: email.text,
-      headers: email.headers ?? (email.listUnsubscribe ? { 'List-Unsubscribe': `<${email.listUnsubscribe}>` } : null), tags: [row.template] }, { skipBrevo: !cfg || room <= 0 });
+      headers: email.headers ?? (email.listUnsubscribe ? { 'List-Unsubscribe': `<${email.listUnsubscribe}>` } : null),
+      tags: [row.template, ...(row.template === MODULE_EMAIL_TEMPLATE && typeof data.tag === 'string' ? [data.tag] : [])] }, { skipBrevo: !cfg || room <= 0 });
     if (r.outcome === 'not_configured') r.outcome = 'retry';
     if (r.outcome === 'sent') {
       await mark("update email_outbox set status = 'sent', sent_at = ?2, provider_message_id = ?3, attempts = attempts + 1, last_error = null where id = ?1 and status = 'queued'",

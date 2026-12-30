@@ -1,12 +1,12 @@
 {
   "module": {
     "label": "Correos del piloto",
-    "description": "Admin › Correos del piloto, solo para el Super Admin: los correos del programa piloto como borradores para leer, editar y aprobar. La serie de Miembros Fundadores (2 a 7), los correos de puntos, escalones, cuentas inactivas y niveles de comunidad (A a D), la serie de Miembros Pilot (B0 a B7) y los inicios de fase (P2 a P4), cada uno con palabras propuestas, una vista previa en el diseño real con números inventados y todos los enlaces desactivados, un historial de borradores y restaurar. Aquí no se envía ningún correo, y aprobar palabras no envía nada: el envío es un paso posterior. Los miembros no ven nada. Necesita Onboarding activado. Empieza desactivado."
+    "description": "Admin › Correos del piloto, solo para la Super Admin: los correos del programa piloto como borradores para leer, editar y aprobar. La serie de Fundadores (2 a 7), los correos de puntos, pasos, cuentas inactivas y niveles de comunidad (A a D), la serie de Miembros del piloto (B0 a B7) y los inicios de fase (P2 a P4), cada uno con palabras propuestas, una vista previa en el diseño real con números inventados y todos los enlaces desactivados, un historial de borradores y restaurar. Aprobar palabras no envía nada. Solo el correo 7 se puede enviar, desde su propio panel Enviar, y solo mientras Enviar correos del piloto también está encendido. Los miembros no ven nada. Necesita Onboarding encendido. Empieza apagado."
   },
   "screen": {
     "title": "Correos del piloto",
     "intro": "Cada correo del programa piloto, como borrador para que lo leas, cambies y apruebes. La vista previa usa números inventados (Alex, 85 puntos) y todos sus enlaces están desactivados.",
-    "nothingSends": "Nada en esta página envía un correo. Aprobar palabras solo registra que están listas."
+    "nothingSends": "Guardar y aprobar palabras no envía nada. Solo el correo 7 se puede enviar, desde su panel Enviar, y solo mientras el envío está encendido."
   },
   "notFound": "No encontrado",
   "loading": "Cargando…",
@@ -71,5 +71,19 @@
     "restore": "Restaurar",
     "proposed": "Palabras propuestas",
     "proposedNote": "Las palabras con las que empezó este correo."
+  },
+  "send": {
+    "title": "Enviar",
+    "who": "Miembros Fundadores ahora: {{count}}.",
+    "counts": "Por salir: {{waiting}} · Enviados: {{sent}} · No salieron: {{notSent}}",
+    "approveFirst": "Aprueba las palabras primero. Solo se pueden enviar las palabras aprobadas.",
+    "nobodyLeft": "Todos los Miembros Fundadores ya tienen este correo por salir o enviado.",
+    "button": "Enviar a {{count}} Miembros Fundadores",
+    "note": "Se te preguntará una vez más antes de que salga nada.",
+    "confirmLabel": "Confirmar el envío",
+    "confirm": "¿Enviar la versión {{version}} a {{count}} Miembros Fundadores ahora? No se puede deshacer una vez que sale.",
+    "yes": "Sí, enviar ahora",
+    "cancel": "Cancelar",
+    "done": "{{count}} correos están en camino. El sitio envía unos pocos por minuto, y los que pasen del límite de 300 de hoy salen mañana."
   }
 }

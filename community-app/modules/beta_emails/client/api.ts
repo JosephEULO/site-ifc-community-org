@@ -27,6 +27,14 @@ export type Result<T> = { ok: true; value: T } | { ok: false; errors: string[]; 
 const fail = (r: { error: { message?: string; errors?: string[] } }, fallback: string): string[] =>
   r.error.errors?.length ? r.error.errors : r.error.message ? [r.error.message] : [fallback];
 
+/** Where sending email 7 stands (only while beta_email_send is on; null otherwise). The people are never listed. */
+export interface SendCounts { queued: number; sent: number; failed: number; cancelled: number; people: number }
+export interface SendStatus {
+  id: string; approved: { id: string; version: number; approvedAt: string | null } | null; foundingMembers: number; people: number;
+  counts: SendCounts; problems: unknown[]; missingLinks: string[]; ready: boolean;
+}
+export type SendResult = { ok: true; queued: number; passedBy: number } | { ok: false; errors: string[] };
+
 export const pilotEmailsApi = {
   async list(): Promise<{ groups: { id: GroupId; label: string }[]; emails: EmailSummary[] } | null> {
     const r = await call<{ groups: { id: GroupId; label: string }[]; emails: EmailSummary[] }>('/m/beta-emails');
@@ -53,6 +61,17 @@ export const pilotEmailsApi = {
   async restore(id: string, versionId: string): Promise<Result<Version>> {
     const r = await call<{ version: Version }>('/m/beta-emails/restore', { body: { id, versionId } });
     return r.ok && r.value?.version ? { ok: true, value: r.value.version } : { ok: false, errors: r.ok ? ['That version couldn’t be restored. Try again.'] : fail(r, 'That version couldn’t be restored. Try again.') };
+  },
+  /** Null while sending is switched off (or for any email but 7). */
+  async sendStatus(id: string): Promise<SendStatus | null> {
+    const r = await call<SendStatus>(`/m/beta-emails/send?id=${encodeURIComponent(id)}`);
+    return r.ok && r.value && typeof r.value.people === 'number' ? r.value : null;
+  },
+  /** Queues the approved words for the people the panel showed; refused (with the new numbers) if either changed. */
+  async send(id: string, versionId: string, people: number): Promise<SendResult> {
+    const r = await call<{ queued: number; passedBy: number }>('/m/beta-emails/send', { body: { id, versionId, people } });
+    if (r.ok && typeof r.value?.queued === 'number') return { ok: true, queued: r.value.queued, passedBy: r.value.passedBy ?? 0 };
+    return { ok: false, errors: r.ok ? ['It couldn’t be sent. Try again.'] : fail(r, 'It couldn’t be sent. Try again.') };
   },
 };
 export type PilotEmailsApi = typeof pilotEmailsApi;

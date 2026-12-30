@@ -8,7 +8,8 @@ const inputClass = 'w-full rounded-lg border border-line bg-surface-2 px-3 py-2 
 
 /**
  * Admin › Pilot emails (/admin/beta-emails): every pilot email as a draft the Super Admin reads, edits and approves.
- * Nothing on this page sends an email: there is no send button, and approving words only records that they're approved.
+ * Saving and approving words send nothing. The one send button is email 7's, in its Send panel (only while beta_email_send
+ * is on), and it asks once more before anything is queued.
  * Each email's preview is drawn by the data service in the real layout, with made-up numbers and every link turned off,
  * inside a sandboxed frame (no scripts, no same-origin, no forms). Not found for anyone but the Super Admin.
  */
@@ -129,6 +130,7 @@ function EmailPanel({ api, id }: { api: PilotEmailsApi; id: string }) {
           <span className="text-sm text-muted">{t('approveNote')}</span>
         </div>
       )}
+      <SendPanel api={api} id={id} />
       <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); if (!unchanged) void act(() => api.save(id, words), t('saved')); }}>
         <h3 className="label-caps text-tungsten">{t('edit.title')}</h3>
         <p className="text-xs text-muted">{t('edit.locked')}</p>
@@ -142,6 +144,58 @@ function EmailPanel({ api, id }: { api: PilotEmailsApi; id: string }) {
       <History view={v} busy={busy} onShow={setShown}
         onRestore={(versionId) => void act(() => api.restore(id, versionId), t('restored'), () => setWords(null))} />
     </div>
+  );
+}
+
+/**
+ * Sending (email 7 only, while beta_email_send is on): how many Founding Members it goes to, how the emails already
+ * queued stand, and a Send button that asks once more before anything is queued. Hidden while sending is off.
+ */
+function SendPanel({ api, id }: { api: PilotEmailsApi; id: string }) {
+  const { t } = useT(NS);
+  const qc = useQueryClient();
+  const status = useQuery({ queryKey: ['beta-email-send', id], queryFn: () => api.sendStatus(id), enabled: id === '7' });
+  const [asking, setAsking] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [errors, setErrors] = useState<string[]>([]);
+  const [done, setDone] = useState<string | null>(null);
+  const s = status.data;
+  if (id !== '7' || !s) return null;
+  const press = async () => {
+    if (!s.approved) return;
+    setBusy(true); setErrors([]); setDone(null);
+    const r = await api.send(id, s.approved.id, s.people);
+    setBusy(false); setAsking(false);
+    if (r.ok) setDone(t('send.done', { count: r.queued }));
+    else setErrors(r.errors);
+    await qc.invalidateQueries({ queryKey: ['beta-email-send', id] });
+  };
+  return (
+    <section className="flex min-w-0 flex-col gap-2 rounded-xl border border-line p-3" data-testid="send-panel" aria-label={t('send.title')}>
+      <h3 className="label-caps text-tungsten">{t('send.title')}</h3>
+      <p className="text-sm">{t('send.who', { count: s.foundingMembers })}</p>
+      <p className="text-sm text-muted" data-testid="send-counts">{t('send.counts', { waiting: s.counts.queued, sent: s.counts.sent, notSent: s.counts.failed + s.counts.cancelled })}</p>
+      {!s.approved && <p className="text-sm text-danger">{t('send.approveFirst')}</p>}
+      {s.missingLinks.length > 0 && <p className="text-sm text-danger">{t('missingLinks')}</p>}
+      {s.approved && s.people === 0 && <p className="text-sm text-muted">{t('send.nobodyLeft')}</p>}
+      {done && <p role="status" className="text-sm text-tungsten">{done}</p>}
+      {errors.length > 0 && <ul role="alert" className="text-sm text-danger">{errors.map((x, i) => <li key={i}>{x}</li>)}</ul>}
+      {s.ready && s.approved && !asking && (
+        <div className="flex flex-wrap items-center gap-3">
+          <Button type="button" disabled={busy} onClick={() => setAsking(true)}>{t('send.button', { count: s.people })}</Button>
+          <span className="text-sm text-muted">{t('send.note')}</span>
+        </div>
+      )}
+      {s.ready && s.approved && asking && (
+        <div className="flex flex-col gap-2" role="group" aria-label={t('send.confirmLabel')}>
+          <p className="text-sm font-medium">{t('send.confirm', { count: s.people, version: s.approved.version })}</p>
+          <div className="flex flex-wrap gap-3">
+            <Button type="button" variant="danger" disabled={busy} onClick={() => void press()}>{t('send.yes')}</Button>
+            <Button type="button" variant="secondary" disabled={busy} onClick={() => setAsking(false)}>{t('send.cancel')}</Button>
+          </div>
+        </div>
+      )}
+    </section>
   );
 }
 

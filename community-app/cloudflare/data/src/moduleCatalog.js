@@ -2073,9 +2073,21 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": "live"
     },
     {
+      "id": "beta_email_send",
+      "label": "Send pilot emails",
+      "description": "Lets the Super Admin send Founding email 7, The pilot begins, from Admin › Pilot emails: only its approved words, only to Founding Members, once each, and only when the Super Admin presses Send. Switching it off stops any of them still waiting. Members see nothing but the email. Needs Pilot emails on. Starts off.",
+      "group": "outreach",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-BETA-EMAIL-SEND",
+      "parent": "onboarding",
+      "gate": "onboarding"
+    },
+    {
       "id": "beta_emails",
       "label": "Pilot emails",
-      "description": "Admin › Pilot emails, for the Super Admin only: the pilot program's emails as drafts to read, edit and approve. The Founding series (2 to 7), the emails for points, steps, quiet accounts and community levels (A to D), the Pilot Member series (B0 to B7) and the phase starts (P2 to P4), each with proposed words, a preview in the real layout with made-up numbers and every link turned off, a draft history and restore. Nothing here sends an email, and approving words sends nothing: sending is a later step. Members see nothing. Needs Onboarding on. Starts off.",
+      "description": "Admin › Pilot emails, for the Super Admin only: the pilot program's emails as drafts to read, edit and approve. The Founding series (2 to 7), the emails for points, steps, quiet accounts and community levels (A to D), the Pilot Member series (B0 to B7) and the phase starts (P2 to P4), each with proposed words, a preview in the real layout with made-up numbers and every link turned off, a draft history and restore. Approving words sends nothing. Only email 7 can be sent, from its own Send panel, and only while Send pilot emails is on too. Members see nothing. Needs Onboarding on. Starts off.",
       "group": "outreach",
       "defaultOn": false,
       "optIn": true,

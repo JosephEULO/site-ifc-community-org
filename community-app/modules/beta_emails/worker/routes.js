@@ -4,8 +4,9 @@
 // Admin › Pilot emails. Switch beta_emails, off to start (a missing row reads off, no migration: the versions live in
 // email_wording_versions from migration 0073, under the template name "beta:<id>", so they never mix with the invite's).
 //
-// NOTHING HERE SENDS AN EMAIL. There is no send route, approving words sends nothing, and no job reads these. Sending one
-// of these emails is a later step, and it must use approvedBetaWording(): an email with no approved version must never go.
+// Approving words sends nothing. The one way any of these emails goes out is send.js: only email 7, only its approved
+// words, only to Founding Members, once each, only when the Super Admin presses Send, and only while its own switch,
+// beta_email_send, is on too (owner Dec 30, 2026: "Build sending for it"). Every other email here stays a draft.
 //
 // Only the Super Admin; every route answers 404 module_off while the switch is off (read strictly here, as moduleGate lets
 // the team through switched-off modules), and 409 not_ready before migration 0073.
@@ -24,6 +25,7 @@ import {
   superAdmin, json, readJson, nowIso, auditStatement, kitModuleOn, brandedEmail, emailSignature, trimSlash, DEFAULT_SIGNATURE, httpsUrl, signatureAreaOptions,
 } from '../../../cloudflare/data/src/public.js';
 import { BETA_EMAILS, BETA_GROUPS, BETA_LINK_WORDS, BETA_PLACEHOLDERS, BETA_REASONS, SAMPLE_VALUES } from './words.js';
+import { sendRoutes } from './send.js';
 
 const ID = 'beta_emails';
 /** The Kindness Code page (public), as the invite's wording editor links it. */
@@ -177,7 +179,7 @@ async function approvedRow(env, id) {
 
 /**
  * The words a future send of this email must use: its latest APPROVED version, or null (never the proposed words). Null
- * too while the switch is off and before migration 0073. Nothing calls this to send yet.
+ * too while the switch is off and before migration 0073.
  */
 export async function approvedBetaWording(env, id) {
   if (!betaEmail(id)) return null;
@@ -349,6 +351,8 @@ async function restoreEmail({ env, actor, request }) {
 const inert = (html) => String(html).replace(/<a\b([^>]*?)\shref\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '<a$1 href="#" aria-disabled="true" data-preview-inert="true"');
 
 /** GET /m/beta-emails/preview?id=&version= */
+const siteOf = (env) => String(env.APP_ORIGIN || 'https://community.theindiefilmcollective.org').split(',')[0].trim().replace(/\/+$/, '');
+
 async function previewEmail({ env, actor, request }) {
   const g = await guard(env, actor, request, { body: false });
   if (g.res) return g.res;
@@ -368,7 +372,7 @@ async function previewEmail({ env, actor, request }) {
       wording = a ? rowWording(a) : m.words; which = a ? { id: a.id, version: a.version, status: 'approved' } : { id: null, version: 0, status: 'proposed' };
     }
   } catch (e) { if (noTable(e)) return notReady(); throw e; }
-  const site = String(env.APP_ORIGIN || 'https://community.theindiefilmcollective.org').split(',')[0].trim().replace(/\/+$/, '');
+  const site = siteOf(env);
   const e = renderBetaEmail(m.id, wording, { values: SAMPLE_VALUES, siteUrl: site, signature: await emailSignature(env), area: signatureAreaOptions(env),
     links: betaLinks(env), buttonHref: 'https://preview.invalid/join' });
   const text = String(e.text).replace(/https?:\/\/[^\s)]+/g, '[link turned off in the preview]');
@@ -383,4 +387,6 @@ export const routes = [
   { method: 'POST', path: '/m/beta-emails/approve', module: ID, allow: superAdmin, handler: approveEmail },
   { method: 'POST', path: '/m/beta-emails/restore', module: ID, allow: superAdmin, handler: restoreEmail },
   { method: 'GET', path: '/m/beta-emails/preview', module: ID, allow: superAdmin, handler: previewEmail },
+  // Sending email 7 (send.js): also behind its own switch, beta_email_send, read strictly in the handlers.
+  ...sendRoutes(superAdmin, { guard, betaEmail, approvedRow, rowWording, validateBetaWording, betaLinks, betaMissingLinks, renderBetaEmail, siteOf }),
 ];

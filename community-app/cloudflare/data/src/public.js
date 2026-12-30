@@ -23,3 +23,8 @@ export { pilotStageOf, FOUNDING_CUTOFF } from './modules/foundingMember.js';
 // branded layout, signature and footer as every other email. Drawing only: nothing here sends.
 export { brandedEmail, emailSignature, trimSlash, DEFAULT_SIGNATURE } from './emailLayout.js';
 export { httpsUrl, signatureAreaOptions } from './emailSignatureArea.js';
+
+// Emails a kit module draws itself (src/moduleEmail.js): queued in the site's email outbox, sent like any other, and only
+// while the switches they name are on; `once` keeps a person from getting the same one twice. First used by beta_email_send.
+export { queueModuleEmails, moduleEmailCounts, moduleEmailRecipients } from './moduleEmail.js';
+export { isFoundingMember } from './modules/foundingMember.js';

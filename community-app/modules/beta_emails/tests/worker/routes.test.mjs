@@ -153,6 +153,6 @@ test('renderBetaEmail: links drawn from settings only, a name can’t become a l
   assert.ok(b1.text.includes('The link works for 30 days'));
 });
 
-test('no route sends: the module has no send path', () => {
-  assert.ok(routes.every((r) => !/send|batch/i.test(r.path)));
+test('the only way to send is the email 7 send (send.js, its own switch, tested in send.test.mjs)', () => {
+  assert.deepEqual(routes.filter((r) => /send|batch/i.test(r.path)).map((r) => `${r.method} ${r.path}`), ['GET /m/beta-emails/send', 'POST /m/beta-emails/send']);
 });

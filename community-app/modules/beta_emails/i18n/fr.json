@@ -1,12 +1,12 @@
 {
   "module": {
     "label": "E-mails du pilote",
-    "description": "Admin › E-mails du pilote, pour le Super Admin seulement : les e-mails du programme pilote en brouillons à lire, modifier et approuver. La série des Membres fondateurs (2 à 7), les e-mails de points, de paliers, de comptes inactifs et de niveaux de communauté (A à D), la série des Membres Pilot (B0 à B7) et les débuts de phase (P2 à P4), chacun avec des mots proposés, un aperçu dans la vraie mise en page avec des chiffres inventés et tous les liens désactivés, un historique des brouillons et la restauration. Rien ici n’envoie d’e-mail, et approuver des mots n’envoie rien : l’envoi est une étape ultérieure. Les membres ne voient rien. Nécessite Onboarding activé. Désactivé au départ."
+    "description": "Admin › E-mails du pilote, pour le Super Admin seulement : les e-mails du programme pilote en brouillons à lire, modifier et approuver. La série des Fondateurs (2 à 7), les e-mails pour les points, les paliers, les comptes inactifs et les niveaux de communauté (A à D), la série des Membres du pilote (B0 à B7) et les débuts de phase (P2 à P4), chacun avec des mots proposés, un aperçu dans la vraie mise en page avec des chiffres inventés et tous les liens désactivés, un historique des brouillons et la restauration. Approuver des mots n’envoie rien. Seul l’e-mail 7 peut être envoyé, depuis son propre panneau Envoyer, et seulement quand Envoyer les e-mails du pilote est aussi activé. Les membres ne voient rien. Nécessite Onboarding activé. Démarre éteint."
   },
   "screen": {
     "title": "E-mails du pilote",
     "intro": "Chaque e-mail du programme pilote, en brouillon à lire, modifier et approuver. L’aperçu utilise des chiffres inventés (Alex, 85 points) et tous ses liens sont désactivés.",
-    "nothingSends": "Rien sur cette page n’envoie d’e-mail. Approuver des mots indique seulement qu’ils sont prêts."
+    "nothingSends": "Enregistrer et approuver des mots n’envoie rien. Seul l’e-mail 7 peut être envoyé, depuis son panneau Envoyer, et seulement quand l’envoi est activé."
   },
   "notFound": "Introuvable",
   "loading": "Chargement…",
@@ -71,5 +71,19 @@
     "restore": "Restaurer",
     "proposed": "Mots proposés",
     "proposedNote": "Les mots de départ de cet e-mail."
+  },
+  "send": {
+    "title": "Envoyer",
+    "who": "Membres fondateurs en ce moment : {{count}}.",
+    "counts": "En attente : {{waiting}} · Envoyés : {{sent}} · Pas partis : {{notSent}}",
+    "approveFirst": "Approuvez d’abord les mots. Seuls les mots approuvés peuvent être envoyés.",
+    "nobodyLeft": "Chaque Membre fondateur a déjà cet e-mail en attente ou envoyé.",
+    "button": "Envoyer à {{count}} Membres fondateurs",
+    "note": "On vous demandera encore une fois avant que quoi que ce soit parte.",
+    "confirmLabel": "Confirmer l’envoi",
+    "confirm": "Envoyer la version {{version}} à {{count}} Membres fondateurs maintenant ? Une fois parti, on ne peut pas le reprendre.",
+    "yes": "Oui, envoyer maintenant",
+    "cancel": "Annuler",
+    "done": "{{count}} e-mails sont en route. Le site en envoie quelques-uns par minute, et ceux au-delà de la limite de 300 d’aujourd’hui partent demain."
   }
 }

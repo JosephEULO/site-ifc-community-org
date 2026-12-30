@@ -5,14 +5,14 @@ import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router';
 import Screen from '../../ui/Screen';
-import type { EmailView, PilotEmailsApi } from '../../client/api';
+import type { EmailView, PilotEmailsApi, SendStatus } from '../../client/api';
 
 vi.mock('@/core/public', async (orig) => ({ ...(await orig<typeof import('@/core/public')>()),
   useViewer: () => ({ viewer: { member: { platformRole: 'super_admin' } } }), isSuperAdmin: () => true }));
 
 const words = { subject: 'Two quick steps', blocks: { heading: 'Your *door*', greeting: 'Hi {{first_name}},', body: 'Welcome in.', button: 'Finish', small: 'Thanks.' } };
 const fields = (['subject', 'heading', 'greeting', 'body', 'button', 'small'] as const).map((key) => ({ key, max: 600, multiline: key === 'body' || key === 'small', allowed: ['first_name'], required: [] }));
-function fakeApi(extra: Partial<EmailView> = {}) {
+function fakeApi(extra: Partial<EmailView> = {}, sendStatus: SendStatus | null = null) {
   const view: EmailView = { id: '2', group: 'founding', name: 'Your front door', when: 'Day 2', who: 'Founding Members', sentBy: 'community', button: '/welcome',
     status: 'proposed', sendable: false, fields, placeholders: {}, proposed: words, approved: null, draft: null, missingLinks: [], versions: [], ...extra };
   const api: PilotEmailsApi = {
@@ -22,17 +22,19 @@ function fakeApi(extra: Partial<EmailView> = {}) {
     save: vi.fn(async () => ({ ok: true as const, value: { id: 'v1', version: 1, ...words } })),
     approve: vi.fn(async () => ({ ok: true as const, value: null })),
     restore: vi.fn(async () => ({ ok: true as const, value: { id: 'v2', version: 2, ...words } })),
+    sendStatus: vi.fn(async () => sendStatus),
+    send: vi.fn(async () => ({ ok: true as const, queued: sendStatus?.people ?? 0, passedBy: 0 })),
   };
   return api;
 }
 const renderIt = (api: PilotEmailsApi) => render(<MemoryRouter><QueryClientProvider client={new QueryClient()}><Screen api={api} /></QueryClientProvider></MemoryRouter>);
 
 describe('Pilot emails screen', () => {
-  it('lists the emails by group, says nothing sends, and opens one with its preview', async () => {
+  it('lists the emails by group, says saving and approving send nothing, and opens one with its preview', async () => {
     const api = fakeApi();
     const user = userEvent.setup();
     renderIt(api);
-    expect(screen.getByTestId('nothing-sends')).toHaveTextContent('Nothing on this page sends an email');
+    expect(screen.getByTestId('nothing-sends')).toHaveTextContent('Saving and approving words send nothing. Only email 7 can be sent');
     expect(await screen.findByText('2 · Your front door')).toBeInTheDocument();
     expect(screen.getByTestId('status-2')).toHaveTextContent('Proposed words, not approved yet');
     await user.click(screen.getByRole('button', { name: 'Open' }));
@@ -76,5 +78,36 @@ describe('Pilot emails screen', () => {
     expect(within(rowOf(3)).queryByRole('button', { name: 'Restore' })).toBeNull();
     expect(within(rowOf(2)).queryByRole('button', { name: 'Restore' })).toBeNull();
     expect(within(rowOf(1)).getByRole('button', { name: 'Restore' })).toBeInTheDocument();
+  });
+
+  it('email 7: no Send panel while sending is switched off', async () => {
+    const api = fakeApi({ id: '7', name: 'The pilot begins' });
+    const user = userEvent.setup();
+    renderIt(api);
+    await user.click(await screen.findByRole('button', { name: 'Open' }));
+    await screen.findByTestId('panel-7');
+    await waitFor(() => expect(api.sendStatus).toHaveBeenCalledWith('7'));
+    expect(screen.queryByTestId('send-panel')).toBeNull();
+    expect(screen.queryByRole('button', { name: /send/i })).toBeNull();
+  });
+
+  it('email 7: Send asks once more, then queues the approved version for the number shown', async () => {
+    const ready: SendStatus = { id: '7', approved: { id: 'v9', version: 9, approvedAt: '2026-12-31T15:00:00.000Z' }, foundingMembers: 4, people: 4,
+      counts: { queued: 0, sent: 0, failed: 0, cancelled: 0, people: 0 }, problems: [], missingLinks: [], ready: true };
+    const api = fakeApi({ id: '7', name: 'The pilot begins', status: 'approved', approved: { id: 'v9', version: 9, ...words } }, ready);
+    const user = userEvent.setup();
+    renderIt(api);
+    await user.click(await screen.findByRole('button', { name: 'Open' }));
+    const panel = await screen.findByTestId('send-panel');
+    expect(panel).toHaveTextContent('Founding Members right now: 4.');
+    await user.click(within(panel).getByRole('button', { name: 'Send to 4 Founding Members' }));
+    expect(api.send).not.toHaveBeenCalled();
+    expect(panel).toHaveTextContent('Send version 9 to 4 Founding Members now?');
+    await user.click(within(panel).getByRole('button', { name: 'Cancel' }));
+    expect(api.send).not.toHaveBeenCalled();
+    await user.click(within(panel).getByRole('button', { name: 'Send to 4 Founding Members' }));
+    await user.click(within(panel).getByRole('button', { name: 'Yes, send now' }));
+    await waitFor(() => expect(api.send).toHaveBeenCalledWith('7', 'v9', 4));
+    expect(await within(panel).findByRole('status')).toHaveTextContent('4 emails are on their way');
   });
 });

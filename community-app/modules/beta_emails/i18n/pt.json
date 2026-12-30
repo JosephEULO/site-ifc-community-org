@@ -1,12 +1,12 @@
 {
   "module": {
     "label": "E-mails do piloto",
-    "description": "Admin › E-mails do piloto, só para o Super Admin: os e-mails do programa piloto como rascunhos para ler, editar e aprovar. A série dos Membros Fundadores (2 a 7), os e-mails de pontos, degraus, contas inativas e níveis da comunidade (A a D), a série dos Membros Pilot (B0 a B7) e os inícios de fase (P2 a P4), cada um com palavras propostas, uma prévia no layout real com números inventados e todos os links desativados, um histórico de rascunhos e restauração. Nada aqui envia e-mail, e aprovar palavras não envia nada: o envio é uma etapa posterior. Os membros não veem nada. Precisa do Onboarding ligado. Começa desligado."
+    "description": "Admin › E-mails do piloto, só para o Super Admin: os e-mails do programa piloto como rascunhos para ler, editar e aprovar. A série dos Fundadores (2 a 7), os e-mails de pontos, etapas, contas inativas e níveis da comunidade (A a D), a série dos Membros do piloto (B0 a B7) e os inícios de fase (P2 a P4), cada um com palavras propostas, uma prévia no layout real com números inventados e todos os links desligados, um histórico de rascunhos e restaurar. Aprovar palavras não envia nada. Só o e-mail 7 pode ser enviado, pelo seu próprio painel Enviar, e só enquanto Enviar e-mails do piloto também estiver ligado. Os membros não veem nada. Precisa de Onboarding ligado. Começa desligado."
   },
   "screen": {
     "title": "E-mails do piloto",
     "intro": "Cada e-mail do programa piloto, como rascunho para você ler, mudar e aprovar. A prévia usa números inventados (Alex, 85 pontos) e todos os links nela estão desativados.",
-    "nothingSends": "Nada nesta página envia um e-mail. Aprovar palavras só registra que estão prontas."
+    "nothingSends": "Salvar e aprovar palavras não envia nada. Só o e-mail 7 pode ser enviado, pelo painel Enviar, e só enquanto o envio estiver ligado."
   },
   "notFound": "Não encontrado",
   "loading": "Carregando…",
@@ -71,5 +71,19 @@
     "restore": "Restaurar",
     "proposed": "Palavras propostas",
     "proposedNote": "As palavras com que este e-mail começou."
+  },
+  "send": {
+    "title": "Enviar",
+    "who": "Membros Fundadores agora: {{count}}.",
+    "counts": "Esperando para sair: {{waiting}} · Enviados: {{sent}} · Não saíram: {{notSent}}",
+    "approveFirst": "Aprove as palavras primeiro. Só as palavras aprovadas podem ser enviadas.",
+    "nobodyLeft": "Todo Membro Fundador já tem este e-mail esperando ou enviado.",
+    "button": "Enviar para {{count}} Membros Fundadores",
+    "note": "Você vai confirmar mais uma vez antes de qualquer coisa sair.",
+    "confirmLabel": "Confirmar o envio",
+    "confirm": "Enviar a versão {{version}} para {{count}} Membros Fundadores agora? Depois que sai, não dá para desfazer.",
+    "yes": "Sim, enviar agora",
+    "cancel": "Cancelar",
+    "done": "{{count}} e-mails estão a caminho. O site envia alguns por minuto, e os que passarem do limite de 300 de hoje saem amanhã."
   }
 }
