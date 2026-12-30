@@ -161,3 +161,20 @@ test('the database not answering while one email is prepared: that one waits, th
   assert.equal((await runEmailOutbox(env())).body.sent, 1);
   assert.deepEqual(mails, [people[1].email, people[0].email]);
 });
+
+test('the database not answering while one address is looked up: that one waits, the rest go', async () => {
+  const [first, second] = [await queue(people[0].id), await queue(people[1].id)];
+  let once = true;
+  const DB = new Proxy(w.db, { get: (t, k) => (k === 'prepare' ? (sql) => {
+    if (once && /select email, deleted_at, is_ai from profiles/.test(sql)) { once = false; throw new Error('D1_ERROR: network connection lost'); }
+    return t.prepare(sql);
+  } : typeof t[k] === 'function' ? t[k].bind(t) : t[k]) });
+  const r = await runEmailOutbox({ ...env(), DB });
+  assert.equal(r.status, 200);
+  assert.equal(r.body.sent, 1);
+  assert.deepEqual(r.body.results.find((x) => x.id === first), { id: first, outcome: 'waiting', error: 'This email could not be made.' });
+  assert.equal((await full(first)).status, 'queued'); assert.equal((await full(second)).status, 'sent');
+  await holdPasses();
+  assert.equal((await runEmailOutbox(env())).body.sent, 1);
+  assert.deepEqual(mails, [people[1].email, people[0].email]);
+});

@@ -1397,16 +1397,12 @@ export async function runEmailOutbox(env) {
       results.push({ id: row.id, outcome: 'failed', error: 'Unknown email template.' });
       continue;
     }
-    const to = await addressFor(env, row.profile_id);
-    if (!to) {
-      await mark("update email_outbox set status = 'cancelled', sent_at = null, last_error = ?2 where id = ?1 and status = 'queued'", row.id, 'No address for this member.');
-      results.push({ id: row.id, outcome: 'cancelled', error: 'No address for this member.' });
-      continue;
-    }
     const stored = parse(row.data);
-    let data; let email;
+    let to; let data; let email;
     try {
-      data = await prepareEmail(env, row, await withMemberLanguage(env, row.profile_id, stored && typeof stored === 'object' ? stored : {}), site);
+      // The address is a database read too: if it fails, this email waits like one that can't be made (NOTICE-003).
+      to = await addressFor(env, row.profile_id);
+      if (to) data = await prepareEmail(env, row, await withMemberLanguage(env, row.profile_id, stored && typeof stored === 'object' ? stored : {}), site);
       if (data) email = renderEmail(row.template, data, { siteUrl: site, v2, signature, area: signatureAreaOptions(env) });
     }
     catch (e) {
@@ -1422,6 +1418,11 @@ export async function runEmailOutbox(env) {
       if (notice) await dropNoticeEmail(env, stored);
       await mark("update email_outbox set status = 'failed', sent_at = null, last_error = ?2, attempts = attempts + 1 where id = ?1 and status = 'queued'", row.id, NOT_MADE);
       results.push({ id: row.id, outcome: 'failed', error: NOT_MADE });
+      continue;
+    }
+    if (!to) {
+      await mark("update email_outbox set status = 'cancelled', sent_at = null, last_error = ?2 where id = ?1 and status = 'queued'", row.id, 'No address for this member.');
+      results.push({ id: row.id, outcome: 'cancelled', error: 'No address for this member.' });
       continue;
     }
     if (!data) {

@@ -29,3 +29,10 @@ Waits for: an independent review of the exact commit, then the owner's yes to me
 
 ## CHANGELOG supplement
 - Fixed: one email that could not be made stopped every email behind it.
+
+## Update, Dec 29, 2026
+2026-12-29T22:00:00Z | Claude Duet | claude-duet | branch `agent/claude-duet/notice-003-queue-keeps-moving` | NOTICE-003. The owner said yes to finishing this fix before January 1 (member_notice_emails went on today).
+- Brought up to date with main (783a419, DEV protocol 3.2.0) by a merge; no conflicts, `senders.js` had not changed on main.
+- Finished: the address lookup is a database read too, and it ran outside the guarded step, so a moment's database trouble there still ended the run. It now sits inside it: that one email waits 15 minutes like one that can't be made, and the rest go.
+- One more test in `test/email-outbox-once.test.mjs`: the database not answering while one address is looked up. It fails without this change and passes with it. All 11 tests in that file pass locally (Miniflare), and the full data Worker suite was run locally; results are in the pull request.
+- Not done here: no BUILD-LOG, plan or handoff edits beyond this supplement (other branches edit them), no memory sync (no vault reachable from this session). Still waits for an independent review of the exact commit and the owner's yes to merge. Nothing is released and CURRENT-STATUS.md is not touched.
