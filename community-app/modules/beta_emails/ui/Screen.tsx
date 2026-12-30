@@ -5,8 +5,6 @@ import { pilotEmailsApi, type EmailView, type Field, type FieldKey, type PilotEm
 
 const NS = moduleNamespace('beta_emails');
 const inputClass = 'w-full rounded-lg border border-line bg-surface-2 px-3 py-2 text-sm';
-/** Every button here keeps the 44 px tap size the other pages use. */
-const TAP = 'min-h-11 min-w-11';
 
 /**
  * Admin › Pilot emails (/admin/beta-emails): every pilot email as a draft the Super Admin reads, edits and approves.
@@ -44,7 +42,7 @@ export default function Screen({ api = pilotEmailsApi }: { api?: PilotEmailsApi 
                       <span className={m.status === 'approved' ? 'text-sm text-tungsten' : 'text-sm text-muted'} data-testid={`status-${m.id}`}>
                         {t(`status.${m.status}`, { approved: m.approvedVersion ?? 0, draft: m.draftVersion ?? 0 })}
                       </span>
-                      <Button type="button" size="sm" variant="secondary" className={TAP} aria-expanded={open === m.id} onClick={() => setOpen(open === m.id ? null : m.id)}>
+                      <Button type="button" variant="secondary" aria-expanded={open === m.id} onClick={() => setOpen(open === m.id ? null : m.id)}>
                         {open === m.id ? t('close') : t('open')}
                       </Button>
                     </span>
@@ -179,8 +177,8 @@ function History({ view, busy, onShow, onRestore }: { view: EmailView; busy: boo
               {x.approvedAt && <span className="text-xs text-muted">{t('history.approvedBy', { name: x.approvedBy ?? t('history.someone'), at: fmtDateTime(x.approvedAt) })}</span>}
             </span>
             <span className="flex gap-2">
-              <Button type="button" size="sm" variant="ghost" className={TAP} onClick={() => onShow(x.id)}>{t('history.show')}</Button>
-              {!x.approved && x.id !== view.draft?.id && <Button type="button" size="sm" variant="secondary" className={TAP} disabled={busy} onClick={() => onRestore(x.id)}>{t('history.restore')}</Button>}
+              <Button type="button" variant="ghost" onClick={() => onShow(x.id)}>{t('history.show')}</Button>
+              {!x.approved && x.id !== view.draft?.id && <Button type="button" variant="secondary" disabled={busy} onClick={() => onRestore(x.id)}>{t('history.restore')}</Button>}
             </span>
           </li>
         ))}
@@ -190,8 +188,8 @@ function History({ view, busy, onShow, onRestore }: { view: EmailView; busy: boo
             <span className="text-xs text-muted">{t('history.proposedNote')}</span>
           </span>
           <span className="flex gap-2">
-            <Button type="button" size="sm" variant="ghost" className={TAP} onClick={() => onShow('proposed')}>{t('history.show')}</Button>
-            {view.versions.length > 0 && <Button type="button" size="sm" variant="secondary" className={TAP} disabled={busy} onClick={() => onRestore('proposed')}>{t('history.restore')}</Button>}
+            <Button type="button" variant="ghost" onClick={() => onShow('proposed')}>{t('history.show')}</Button>
+            {view.versions.length > 0 && <Button type="button" variant="secondary" disabled={busy} onClick={() => onRestore('proposed')}>{t('history.restore')}</Button>}
           </span>
         </li>
       </ol>
