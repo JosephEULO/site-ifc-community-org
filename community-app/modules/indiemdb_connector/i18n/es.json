@@ -11,7 +11,8 @@
     "continue": "Continuar a IndieMDb",
     "going": "Llevándote a IndieMDb…",
     "notSetUp": "El inicio de sesión en IndieMDb aún no está configurado. Vuelve a intentarlo más tarde.",
-    "failed": "No funcionó. Vuelve a IndieMDb e inténtalo de nuevo."
+    "failed": "No funcionó. Vuelve a IndieMDb e inténtalo de nuevo.",
+    "incomplete": "Ese enlace de inicio de sesión no está completo. Vuelve a IndieMDb y empieza de nuevo."
   },
   "signIn": {
     "title": "Inicia sesión primero",

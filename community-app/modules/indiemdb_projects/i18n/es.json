@@ -18,7 +18,8 @@
     "isPublished": "En IndieMDb.",
     "notPublished": "No está en IndieMDb.",
     "named_one": "{{named}} de {{count}} miembro del equipo aceptó aparecer.",
-    "named_other": "{{named}} de {{count}} miembros del equipo aceptaron aparecer."
+    "named_other": "{{named}} de {{count}} miembros del equipo aceptaron aparecer.",
+    "notAllowed": "Este proyecto no puede ir a IndieMDb mientras esté oculto, en revisión o en una Sala privada."
   },
   "credited": {
     "title": "Proyectos en los que estás",

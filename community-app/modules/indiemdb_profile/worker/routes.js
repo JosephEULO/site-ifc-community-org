@@ -3,6 +3,7 @@
 //
 //   GET  /m/indiemdb-profile/me              the member's own choice and a preview of what IndieMDb would show
 //   POST /m/indiemdb-profile/me              publish or unpublish, and whether headshots and reels go with the credits
+//   GET  /m/indiemdb-profile/link/:handle    the "View on IndieMDb" address for a published member, or null
 //   GET  /m/indiemdb-profile/people/:handle  what IndieMDb shows: only a member who chose to publish, whose profile is
 //                                            open to everyone, and whose level still includes this
 //
@@ -166,6 +167,15 @@ export async function publicProfile(env, actor, handle) {
 }
 
 export const routes = [
+  {
+    method: 'GET', path: '/m/indiemdb-profile/link/:handle', module: ID, allow: anyone,
+    handler: async ({ env, actor, params }) => {
+      if (!(await allOn(env))) return OFF();
+      const origin = indiemdbOrigin(env);
+      const profile = origin ? await publicProfile(env, actor, params.handle) : null;
+      return json({ url: profile ? `${origin}/people/${encodeURIComponent(profile.handle)}` : null });
+    },
+  },
   { method: 'GET', path: '/m/indiemdb-profile/me', module: ID, allow: member, handler: getMine },
   { method: 'POST', path: '/m/indiemdb-profile/me', module: ID, allow: member, handler: saveMine },
   { method: 'POST', path: '/m/indiemdb-profile/people/:handle/unpublish', module: ID, allow: member, handler: staffUnpublish },

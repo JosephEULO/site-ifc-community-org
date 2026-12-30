@@ -18,7 +18,8 @@
     "isPublished": "On IndieMDb.",
     "notPublished": "Not on IndieMDb.",
     "named_one": "{{named}} of {{count}} team member agreed to be named.",
-    "named_other": "{{named}} of {{count}} team members agreed to be named."
+    "named_other": "{{named}} of {{count}} team members agreed to be named.",
+    "notAllowed": "This project can’t go on IndieMDb while it’s hidden, under review or in a private Room."
   },
   "credited": {
     "title": "Projects you’re on",

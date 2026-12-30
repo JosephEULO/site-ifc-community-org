@@ -11,7 +11,8 @@
     "continue": "Continuer vers IndieMDb",
     "going": "Redirection vers IndieMDb…",
     "notSetUp": "La connexion à IndieMDb n’est pas encore configurée. Réessayez plus tard.",
-    "failed": "Cela n’a pas fonctionné. Retournez sur IndieMDb et réessayez."
+    "failed": "Cela n’a pas fonctionné. Retournez sur IndieMDb et réessayez.",
+    "incomplete": "Ce lien de connexion est incomplet. Retournez sur IndieMDb et recommencez."
   },
   "signIn": {
     "title": "Connectez-vous d’abord",

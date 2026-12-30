@@ -12,7 +12,7 @@ vi.mock('@/core/public', async (orig) => {
 
 const sample = (access: 'full' | 'view' = 'full'): Mine => ({
   access,
-  owned: [{ id: 'p1', title: 'Night Bus', published: false, team: [{ handle: 'ana', name: 'Ana Test', role: 'Gaffer', answer: 'yes' }, { handle: 'bo', name: 'Bo Test', role: 'Editor', answer: null }] }],
+  owned: [{ id: 'p1', title: 'Night Bus', published: false, allowed: true, team: [{ handle: 'ana', name: 'Ana Test', role: 'Gaffer', answer: 'yes' }, { handle: 'bo', name: 'Bo Test', role: 'Editor', answer: null }] }],
   credited: [{ id: 'p2', title: 'Paper Moons', role: 'Lead', owner_name: 'Cam Test', published: true, answer: null }],
 });
 const fake = (start: Mine) => {
@@ -42,6 +42,14 @@ describe('indiemdb_projects screen', () => {
     show(api);
     fireEvent.click(await screen.findByRole('button', { name: 'Name me' }));
     await waitFor(() => expect(calls).toEqual(['answer p2 yes']));
+  });
+
+  it('a project in a private Room can’t be published, and says why', async () => {
+    const m = sample();
+    m.owned[0]!.allowed = false;
+    show(fake(m).api);
+    expect(await screen.findByRole('button', { name: 'Publish to IndieMDb' })).toBeDisabled();
+    expect(screen.getByText(/private Room/)).toBeInTheDocument();
   });
 
   it('below Creator, publishing is off but answering still works', async () => {

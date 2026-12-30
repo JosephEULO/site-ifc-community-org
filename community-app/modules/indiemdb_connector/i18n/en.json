@@ -11,7 +11,8 @@
     "continue": "Continue to IndieMDb",
     "going": "Taking you to IndieMDb…",
     "notSetUp": "Signing in to IndieMDb isn’t set up yet. Please try again later.",
-    "failed": "That didn’t work. Please go back to IndieMDb and try again."
+    "failed": "That didn’t work. Please go back to IndieMDb and try again.",
+    "incomplete": "That sign-in link isn’t complete. Please go back to IndieMDb and start again."
   },
   "signIn": {
     "title": "Sign in first",

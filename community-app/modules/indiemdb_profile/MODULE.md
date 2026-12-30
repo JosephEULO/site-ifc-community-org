@@ -11,6 +11,7 @@ with them if they like. Spec: `docs/collective-plus/modules/15-indiemdb-talent-p
   Filmography, Production credits: title, role, year, note), headshots (up to 6) and YouTube/Vimeo reels (up to 6;
   uploaded videos stay on the community). Each credit links to the IndieMDb project page when the member is a credited,
   agreeing team member of a published project with the same title (module 21, only while it is on).
+- `GET /m/indiemdb-profile/link/:handle`: the "View on IndieMDb" address for a published member, or null.
 - Shown only while the member has published, their profile is open to everyone, they aren't deleted, trashed, AI, demo or
   hibernated, and **their level still includes this**. A signed-in caller never sees someone they blocked or who blocked them.
 - Unpublishing takes the page down at once and always works, even after the member's level changes.

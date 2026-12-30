@@ -6,21 +6,24 @@ is the community's side of the connection. No outside service, key or paid plan 
 
 ## What it is
 
-- **Read-only API for IndieMDb**, public fields only:
-  - `GET /m/indiemdb-connector/people/:handle`: a member's card (id, handle, name, title, picture, up to 5 roles, the
-    community profile address). Only members whose profile is open to everyone (Settings › Privacy). Never email,
-    location or anything else.
-  - `GET /m/indiemdb-connector/projects/:id`: a project's public page data (title, summary, stage, genre, format, still,
-    owner when the owner's profile is open to everyone). Only projects a visitor can see on the community.
-  - `GET /m/indiemdb-connector/link?kind=person|project&id=`: the "View on IndieMDb" address, or null.
-- **Sign-in through the community**, like the other sites, without giving IndieMDb a session. IndieMDb sends the
-  member to `/indiemdb/sign-in?state=<its state>`; one tap makes a one-time code (32 random bytes, only its SHA-256 is
-  stored, five minutes, one use) and goes to `INDIEMDB_ORIGIN/auth/community/callback?code=…&state=…`. IndieMDb's
-  server trades it with `POST /m/indiemdb-connector/sign-in/redeem {code}` for `{ member: { id, handle, display_name,
-  avatar } }`. Deleted, trashed, demo and AI accounts can't sign in.
+**Sign-in through the community**, like the other sites, without giving IndieMDb a session: an OAuth-style code flow
+with PKCE (S256) and a key shared between IndieMDb's server and the data service.
 
-Never returned: deleted, trashed, AI, demo (while demo content is off) or hibernated (while hibernation is on) members;
-anyone a signed-in caller has blocked or is blocked by; hidden, trashed or under-review projects.
+1. IndieMDb makes a random `state` (16 to 128 characters) and a PKCE verifier, and sends the member to
+   `/indiemdb/sign-in?state=<state>&code_challenge=<base64url SHA-256 of the verifier>`. Without both, the page asks the
+   member to start again from IndieMDb.
+2. One tap makes a one-time code (32 random bytes; only its SHA-256 is stored, with the challenge and state; five
+   minutes; one use) and goes to `INDIEMDB_ORIGIN/auth/community/callback?code=…&state=…`.
+3. IndieMDb's server checks `state` against what it sent, then calls `POST /m/indiemdb-connector/sign-in/redeem` with the
+   header `X-IndieMDb-Key: <INDIEMDB_CONNECT_KEY>` and `{ code, code_verifier }`. It gets back
+   `{ state, member: { id, handle, display_name, avatar } }`. The key is compared in constant time. A wrong verifier,
+   an ended code or a second try fails, and any try uses the code up. Deleted, trashed, demo and AI accounts can't sign in.
+
+**What IndieMDb may show** comes only from what members and owners chose to publish, through the two features under
+this switch: the Enhanced IndieMDb profile (`indiemdb_profile`: `GET /m/indiemdb-profile/people/:handle`,
+`/link/:handle`) and IndieMDb project pages (`indiemdb_projects`: `GET /m/indiemdb-projects/projects/:id`,
+`/people/:handle`, `/link/:id`). The connector itself has no public read: a first draft did (any open profile and any
+visible project), and the early review rightly found that published things nobody had chosen to publish.
 
 ## Switch and level
 
@@ -31,9 +34,9 @@ anyone a signed-in caller has blocked or is blocked by; hidden, trashed or under
 ## Setting it up (the owner's steps, not done)
 
 1. Set `INDIEMDB_ORIGIN` (the IndieMDb site's https address, e.g. `https://indiemdb.theindiefilmcollective.org`) in the
-   data Worker's vars. Until it is set, sign-in answers "not set up" (409) and links are null.
-2. IndieMDb's site: link "Sign in with the Collective" to `https://community…/indiemdb/sign-in?state=<random>`, handle
-   `/auth/community/callback`, check `state`, and redeem the code server-to-server with the header `X-IFC-App: indiemdb`.
+   data Worker's vars, and a long random `INDIEMDB_CONNECT_KEY` as a Worker secret (`wrangler secret put`), the same value
+   on IndieMDb's server. Until both are set, sign-in answers "not set up" (409) and links are null. Never commit the key.
+2. IndieMDb's site: the steps under "What it is", redeeming server-to-server with `X-IFC-App: indiemdb` and the key.
 3. If IndieMDb calls from the browser instead, add its address to `ALLOWED_ORIGINS` and to `app_indiemdb` in `apps.js`.
 4. Turn on `indiemdb_connector` (and the two features) in Admin › Modules.
 
@@ -43,14 +46,14 @@ anyone a signed-in caller has blocked or is blocked by; hidden, trashed or under
 |---|---|
 | Page | `ui/Screen.tsx` (path `indiemdb/sign-in`) |
 | Calls | `client/api.ts` → `worker/routes.js` |
-| Table | `indiemdb_connector_signin_codes`, `migrations/0440_indiemdb_connector.sql` (block 0440–0449) |
+| Table | `indiemdb_connector_signin_codes` (code hash, member, PKCE challenge, state, expiry), `migrations/0440_indiemdb_connector.sql` (block 0440–0449) |
 | Words | `i18n/{en,es,fr,pt}.json` (namespace `mod_indiemdb_connector`) |
 | Tests | `tests/unit`, `tests/ui` (Vitest project `indiemdb_connector`), `tests/worker`, `tests/e2e` (the real Worker) |
 
 ## Not built here (needs the integration lead)
 
 "View on IndieMDb" buttons on the profile and project pages live in shared site files; the lead adds them using
-`GET /m/indiemdb-connector/link` (requested in the coordination registry).
+`GET /m/indiemdb-profile/link/:handle` and `GET /m/indiemdb-projects/link/:id` (requested in the coordination registry).
 
 ## Protocol
 

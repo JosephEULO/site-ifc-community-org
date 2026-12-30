@@ -89,7 +89,12 @@ test('team members who said no, or haven’t answered, are not named; a yes name
   assert.equal((await answer(outsider.token, pid, 'yes')).status, 403);
   const credits = (await w.call(PAGE(pid))).body.project.credits;
   assert.deepEqual(credits.map((c) => [c.name, c.role]), [['Yes Person', 'Gaffer'], ['Shy Person', 'Colorist']]);
-  assert.equal(credits.find((c) => c.name === 'Yes Person').url, `${ORIGIN}/people/${yes.handle}`);
+  assert.equal(credits.find((c) => c.name === 'Yes Person').handle, yes.handle);
+  assert.equal(credits.find((c) => c.name === 'Yes Person').url, null, 'no link until they publish their own IndieMDb page');
+  await setSwitch('indiemdb_profile', true);
+  await w.db.prepare("insert into indiemdb_profile_publish (profile_id, published) values (?1, 1)").bind(yes.id).run();
+  assert.equal((await w.call(PAGE(pid))).body.project.credits.find((c) => c.name === 'Yes Person').url, `${ORIGIN}/people/${yes.handle}`);
+  await setSwitch('indiemdb_profile', false);
   assert.equal(credits.find((c) => c.name === 'Shy Person').handle, null, 'a private profile is named but not linked');
   await answer(yes.token, pid, 'no');
   assert.deepEqual((await w.call(PAGE(pid))).body.project.credits.map((c) => c.name), ['Shy Person']);
@@ -137,4 +142,26 @@ test('a member’s published projects; the team can take a project down, audited
   assert.equal((await pub(mod.token, pid, false)).status, 200);
   assert.equal((await w.call(PAGE(pid))).status, 404);
   assert.ok(await w.db.prepare("select 1 from audit_log where area = 'indiemdb' and target_id = ?1").bind(pid).first());
+});
+
+test('a project in a private or by-application Room can’t be published or shown; the Projects switch off hides them all', async () => {
+  await allOn();
+  const owner = await person({ tier: 'filmmaker' });
+  const pid = await project(owner.id);
+  await pub(owner.token, pid, true);
+  assert.equal((await w.call(PAGE(pid))).status, 200);
+  assert.equal((await w.call(`/m/indiemdb-projects/link/${pid}`)).body.url, `${ORIGIN}/projects/${pid}`);
+  const room = crypto.randomUUID();
+  await w.db.prepare("insert into spaces (id, slug, name, visibility) values (?1, ?2, 'Test Room', 'private')").bind(room, 'r' + room.slice(0, 8)).run();
+  await w.db.prepare('update projects set space_id = ?2 where id = ?1').bind(pid, room).run();
+  assert.equal((await w.call(PAGE(pid))).status, 404);
+  assert.equal((await w.call(`/m/indiemdb-projects/link/${pid}`)).body.url, null);
+  await pub(owner.token, pid, false);
+  assert.equal((await pub(owner.token, pid, true)).status, 409);
+  assert.equal((await w.call('/m/indiemdb-projects/mine', { token: owner.token })).body.owned.find((p) => p.id === pid).allowed, false);
+  await w.db.prepare("update spaces set visibility = 'public' where id = ?1").bind(room).run();
+  assert.equal((await pub(owner.token, pid, true)).status, 200);
+  await setSwitch('projects', false);
+  assert.equal((await w.call(PAGE(pid))).status, 404);
+  await setSwitch('projects', true);
 });

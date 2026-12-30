@@ -6,10 +6,12 @@
 //   POST /m/indiemdb-projects/projects/:id/credit    a team member says yes or no to being named on IndieMDb
 //   GET  /m/indiemdb-projects/projects/:id           what IndieMDb shows: published, visible projects only
 //   GET  /m/indiemdb-projects/people/:handle         the published projects that name a member
+//   GET  /m/indiemdb-projects/link/:id               the "View on IndieMDb" address for a published project, or null
 //
 // Only published projects appear, and only while the owner's level still includes this. Only team members who said yes
 // are named; nobody is named by default. Deleted, trashed, demo, AI and hibernated members are never named, and a member's
-// handle (the link to their own page) comes only when their profile is open to everyone. The team's take-downs are audited.
+// handle comes only when their profile is open to everyone, and a link to their own page only when they also published
+// one (module 15). Projects in a private or by-application Room can't be published or shown. The team's take-downs are audited.
 import { anyone, auditStatement, json, kitModuleOn, member, nowIso, readJson, requireLevel } from '../../../cloudflare/data/src/public.js';
 
 const ID = 'indiemdb_projects';
@@ -34,7 +36,21 @@ const ACTIVE = (a) => `${a}.deleted_at is null and ${a}.trashed_at is null and $
   and (coalesce((select enabled from community_modules where id = 'account_hibernation'), 0) = 0
        or not exists (select 1 from member_activity h where h.profile_id = ${a}.id and h.hibernated_at is not null))`;
 const OPEN = (a) => `exists (select 1 from account_settings s where s.profile_id = ${a}.id and s.profile_visible_to = 'everyone')`;
+
+/** Which of these members have their own IndieMDb page (module 15's table, read only while it is on), to link them. */
+async function withPages(env, ids) {
+  if (!ids.length || !(await kitModuleOn(env, 'indiemdb_profile'))) return new Set();
+  try {
+    const { results } = await env.DB.prepare(`select profile_id from indiemdb_profile_publish where published = 1 and profile_id in (${ids.map((_, i) => '?' + (i + 1)).join(',')})`).bind(...ids).all();
+    return new Set(results.map((r) => r.profile_id));
+  } catch { return new Set(); } // its table isn't there yet
+}
+// A project IndieMDb may show: a live project (not trashed, hidden or under review), the Projects switch on, and not inside
+// a private or by-application Room or a trashed one (those Rooms' members never agreed to the open web).
 const VISIBLE_PROJECT = (p) => `${p}.kind = 'project' and ${p}.trashed_at is null and ${p}.hidden_at is null
+  and coalesce((select enabled from community_modules where id = 'projects'), 1) = 1
+  and (${p}.space_id is null or not exists (select 1 from spaces sp where sp.id = ${p}.space_id
+       and (sp.trashed_at is not null or sp.visibility in ('private', 'application'))))
   and (${p}.is_demo = 0 or coalesce((select enabled from community_modules where id = 'demo_content'), 0) = 1)
   and not exists (select 1 from project_reports r where r.project_id = ${p}.id and r.status = 'open')`;
 
@@ -53,9 +69,9 @@ async function gate(env, actor) {
 async function mine({ env, actor }) {
   const [off, access] = await gate(env, actor);
   if (off) return off;
-  const owned = (await env.DB.prepare(`select p.id, p.title, coalesce(x.published, 0) as published from projects p
+  const owned = (await env.DB.prepare(`select p.id, p.title, coalesce(x.published, 0) as published, (${VISIBLE_PROJECT('p')}) as allowed from projects p
     left join indiemdb_projects_published x on x.project_id = p.id
-    where p.owner_id = ?1 and ${VISIBLE_PROJECT('p')} order by p.updated_at desc limit 50`).bind(actor.id).all()).results;
+    where p.owner_id = ?1 and p.kind = 'project' and p.trashed_at is null order by p.updated_at desc limit 50`).bind(actor.id).all()).results;
   const team = owned.length ? (await env.DB.prepare(`select m.project_id, a.handle, a.display_name, m.role, c.answer from project_members m
     join profiles a on a.id = m.profile_id left join indiemdb_projects_credits c on c.project_id = m.project_id and c.profile_id = m.profile_id
     where m.project_id in (${owned.map((_, i) => '?' + (i + 1)).join(',')}) and m.profile_id <> ?${owned.length + 1} and ${ACTIVE('a')}
@@ -67,7 +83,7 @@ async function mine({ env, actor }) {
     where m.profile_id = ?1 and (p.owner_id is null or p.owner_id <> ?1) and ${VISIBLE_PROJECT('p')} order by p.updated_at desc limit 50`).bind(actor.id).all()).results;
   return json({
     access,
-    owned: owned.map((p) => ({ id: p.id, title: p.title, published: p.published === 1,
+    owned: owned.map((p) => ({ id: p.id, title: p.title, published: p.published === 1, allowed: p.allowed === 1,
       team: team.filter((t) => t.project_id === p.id).map((t) => ({ handle: t.handle, name: t.display_name, role: t.role, answer: t.answer ?? null })) })),
     credited: credited.map((c) => ({ id: c.id, title: c.title, role: c.role, owner_name: c.owner_name ?? null, published: c.published === 1, answer: c.answer ?? null })),
   });
@@ -88,7 +104,7 @@ async function publish({ env, actor, params, request }) {
     if (!owner) return refused('Only the project’s owner can publish it on IndieMDb.', 403);
     if (access !== 'full') return json({ error: 'level_needed', errors: ['Your membership level doesn’t include this yet.'] }, 403);
     const visible = await env.DB.prepare(`select 1 from projects p where p.id = ?1 and ${VISIBLE_PROJECT('p')}`).bind(p.id).first();
-    if (!visible) return refused('This project can’t go on IndieMDb while it’s hidden or under review.', 409);
+    if (!visible) return refused('This project can’t go on IndieMDb while it’s hidden, under review or in a private Room.', 409);
     await env.DB.prepare(`insert into indiemdb_projects_published (project_id, published, published_by, published_at, updated_at) values (?1, 1, ?2, ?3, ?3)
       on conflict (project_id) do update set published = 1, published_by = excluded.published_by,
       published_at = coalesce(case when indiemdb_projects_published.published = 1 then indiemdb_projects_published.published_at end, excluded.published_at),
@@ -136,7 +152,12 @@ export async function publicProjectPage(env, actor, id) {
   const blocked = new Set();
   if (actor?.signedIn) for (const r of results) if (await blockedBetween(env, actor.id, r.id)) blocked.add(r.id);
   const origin = indiemdbOrigin(env);
-  const person = (r) => ({ name: r.display_name, handle: r.open === 1 ? r.handle : null, url: r.open === 1 && origin ? `${origin}/people/${encodeURIComponent(r.handle)}` : null });
+  const pages = await withPages(env, [owner.id, ...results.map((r) => r.id)]);
+  // Named by their choice; linked to their own IndieMDb page only when their profile is open and they published one.
+  const person = (r) => {
+    const linked = r.open === 1 && pages.has(r.id);
+    return { name: r.display_name, handle: r.open === 1 ? r.handle : null, url: linked && origin ? `${origin}/people/${encodeURIComponent(r.handle)}` : null };
+  };
   return {
     id: p.id, title: p.title, summary: p.summary, description: p.description, stage: p.stage_key, genre: p.genre, format: p.format, location: p.location,
     published_at: p.published_at,
@@ -162,6 +183,15 @@ async function projectsOf(env, actor, handle) {
 }
 
 export const routes = [
+  {
+    method: 'GET', path: '/m/indiemdb-projects/link/:id', module: ID, allow: anyone,
+    handler: async ({ env, actor, params }) => {
+      if (!(await allOn(env))) return OFF();
+      const origin = indiemdbOrigin(env);
+      const page = origin ? await publicProjectPage(env, actor, params.id) : null;
+      return json({ url: page ? `${origin}/projects/${page.id}` : null });
+    },
+  },
   { method: 'GET', path: '/m/indiemdb-projects/mine', module: ID, allow: member, handler: mine },
   { method: 'POST', path: '/m/indiemdb-projects/projects/:id/publish', module: ID, allow: member, handler: publish },
   { method: 'POST', path: '/m/indiemdb-projects/projects/:id/credit', module: ID, allow: member, handler: answerCredit },

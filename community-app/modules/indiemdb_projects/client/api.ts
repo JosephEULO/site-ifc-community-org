@@ -3,7 +3,8 @@ import { call } from '@/core/public';
 
 export type Answer = 'yes' | 'no';
 export interface TeamMember { handle: string; name: string; role: string; answer: Answer | null }
-export interface OwnedProject { id: string; title: string; published: boolean; team: TeamMember[] }
+/** allowed: false while the project can't go on IndieMDb (hidden, under review or in a private Room). */
+export interface OwnedProject { id: string; title: string; published: boolean; allowed: boolean; team: TeamMember[] }
 export interface CreditedProject { id: string; title: string; role: string; owner_name: string | null; published: boolean; answer: Answer | null }
 export interface Mine { access: 'full' | 'view'; owned: OwnedProject[]; credited: CreditedProject[] }
 

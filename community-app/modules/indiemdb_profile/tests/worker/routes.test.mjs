@@ -68,8 +68,10 @@ test('nothing is published until the member opts in; unpublishing takes it off a
   await save(m.token, { show_headshots: false, show_reels: false });
   const lean = await w.call(P(m.handle));
   assert.deepEqual([lean.body.profile.headshots, lean.body.profile.reels], [[], []]);
+  assert.equal((await w.call(`/m/indiemdb-profile/link/${m.handle}`)).body.url, `${ORIGIN}/people/${m.handle}`);
   await save(m.token, { published: false });
   assert.equal((await w.call(P(m.handle))).status, 404);
+  assert.equal((await w.call(`/m/indiemdb-profile/link/${m.handle}`)).body.url, null);
 });
 
 test('level: Community and Emerging get a preview only and can’t publish; Creator and Studio can; unpublishing always works', async () => {

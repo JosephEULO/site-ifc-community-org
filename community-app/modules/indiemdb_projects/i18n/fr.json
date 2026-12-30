@@ -18,7 +18,8 @@
     "isPublished": "Sur IndieMDb.",
     "notPublished": "Pas sur IndieMDb.",
     "named_one": "{{named}} membre de l’équipe sur {{count}} a accepté d’être nommé.",
-    "named_other": "{{named}} membres de l’équipe sur {{count}} ont accepté d’être nommés."
+    "named_other": "{{named}} membres de l’équipe sur {{count}} ont accepté d’être nommés.",
+    "notAllowed": "Ce projet ne peut pas aller sur IndieMDb tant qu’il est masqué, en cours d’examen ou dans un Salon privé."
   },
   "credited": {
     "title": "Projets auxquels vous participez",

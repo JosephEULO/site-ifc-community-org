@@ -144,6 +144,13 @@ export const MEMBER_LINKS = {
   'guides.updated_by': 'null',
   'hero_sliders.profile_id': 'delete',
   'hero_sliders.updated_by': 'null',
+  // IndieMDb (INDIEMDB-001, kit modules indiemdb_connector, indiemdb_profile, indiemdb_projects). A member's own sign-in
+  // codes, publish choice and answers to being named go with them; who published a project is only a link (the project
+  // and its page are the owner's).
+  'indiemdb_connector_signin_codes.profile_id': 'delete',
+  'indiemdb_profile_publish.profile_id': 'delete',
+  'indiemdb_projects_credits.profile_id': 'delete',
+  'indiemdb_projects_published.published_by': 'null',
   'insight_notes.viewer_id': 'delete',
   'insight_views.viewer_id': 'delete',
   'invite_requests.referrer_id': 'delete',

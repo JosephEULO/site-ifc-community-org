@@ -11,7 +11,8 @@
     "continue": "Continuar para o IndieMDb",
     "going": "Levando você ao IndieMDb…",
     "notSetUp": "A entrada no IndieMDb ainda não está configurada. Tente novamente mais tarde.",
-    "failed": "Não deu certo. Volte ao IndieMDb e tente de novo."
+    "failed": "Não deu certo. Volte ao IndieMDb e tente de novo.",
+    "incomplete": "Esse link de entrada não está completo. Volte ao IndieMDb e comece de novo."
   },
   "signIn": {
     "title": "Entre primeiro",

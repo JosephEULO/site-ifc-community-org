@@ -8,9 +8,12 @@ are named and linked. Spec: `docs/collective-plus/modules/21-indiemdb-project-pa
 - **Publish to IndieMDb** (`/indiemdb/projects`): the owner's projects with a Publish / Take off button and each team
   member's answer; below it, the projects the member is on, with "Name me" and "Don't name me".
 - `GET /m/indiemdb-projects/projects/:id` (what IndieMDb reads): title, summary, description, stage, genre, format,
-  location, the owner, and the team members who said yes with their roles. A member is linked to their own IndieMDb page
-  only when their profile is open to everyone; otherwise named only.
+  location, the owner, and the team members who said yes with their roles. A member's handle comes only when their profile
+  is open to everyone, and a link to their own IndieMDb page only when they also published one (module 15).
+- `GET /m/indiemdb-projects/link/:id`: the "View on IndieMDb" address for a published project, or null.
 - `GET /m/indiemdb-projects/people/:handle`: the published projects that name a member (for their filmography).
+- A project in a private or by-application Room (or a trashed Room) can't be published and never appears; nor does any
+  project while the Projects switch is off.
 - Only published projects appear, only while the project is visible (not hidden, trashed or under review) and the
   owner's level still includes this. Nobody is named without a yes; a "no" or no answer is never named. Deleted, trashed,
   AI, demo and hibernated members are never named; a signed-in caller never sees people they blocked or who blocked them.

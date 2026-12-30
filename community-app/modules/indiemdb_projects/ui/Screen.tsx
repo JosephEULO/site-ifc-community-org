@@ -47,12 +47,13 @@ export default function Screen({ api = projectsApi }: { api?: ProjectsApi }) {
                   <Card className="p-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <span className="min-w-0 break-words font-medium">{p.title}</span>
-                      <Button className={tap} variant={p.published ? 'secondary' : undefined} disabled={busy !== null || (!p.published && data.access !== 'full')}
+                      <Button className={tap} variant={p.published ? 'secondary' : undefined} disabled={busy !== null || (!p.published && (data.access !== 'full' || !p.allowed))}
                         onClick={() => act(p.id, () => api.publish(p.id, !p.published))}>
                         {p.published ? t('owned.unpublish') : t('owned.publish')}
                       </Button>
                     </div>
                     <p className="mt-1 text-sm text-muted">{p.published ? t('owned.isPublished') : t('owned.notPublished')} {t('owned.named', { named, count: p.team.length })}</p>
+                    {!p.allowed && <p className="mt-1 text-sm">{t('owned.notAllowed')}</p>}
                     {p.team.length > 0 && (
                       <ul className="mt-2 grid gap-1 text-sm">
                         {p.team.map((m) => <li key={m.handle} className="break-words">{m.name}{m.role ? ` (${m.role})` : ''}: {answerLabel(m.answer)}</li>)}

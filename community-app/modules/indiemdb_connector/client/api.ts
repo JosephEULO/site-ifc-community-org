@@ -5,12 +5,12 @@ export type SignInResult = { ok: true; redirect: string } | { ok: false; reason:
 
 export interface ConnectorApi {
   /** A one-time code for IndieMDb, and the IndieMDb address to go back to with it. */
-  startSignIn(state: string | null): Promise<SignInResult>;
+  startSignIn(link: { state: string; code_challenge: string }): Promise<SignInResult>;
 }
 
 export const connectorApi: ConnectorApi = {
-  async startSignIn(state) {
-    const r = await call<{ redirect: string }>('/m/indiemdb-connector/sign-in/code', { method: 'POST', body: { state } });
+  async startSignIn(link) {
+    const r = await call<{ redirect: string }>('/m/indiemdb-connector/sign-in/code', { method: 'POST', body: link });
     if (r.ok) return { ok: true, redirect: r.value.redirect };
     return { ok: false, reason: r.error.status === 409 ? 'not_set_up' : 'refused' };
   },

@@ -43,7 +43,6 @@ test('a Talent member publishes their credits, IndieMDb shows them, then they ta
   assert.equal((await w.call('/m/indiemdb-profile/me', { method: 'POST', token: m.token, body: { published: true } })).status, 200);
   const shown = await w.call(`/m/indiemdb-profile/people/${m.handle}`);
   assert.equal(shown.body.profile.display_name, 'Journey Talent');
-  assert.equal((await w.call(`/m/indiemdb-connector/people/${m.handle}`)).status, 200, 'the connector’s card too');
   await w.call('/m/indiemdb-profile/me', { method: 'POST', token: m.token, body: { published: false } });
   assert.equal((await w.call(`/m/indiemdb-profile/people/${m.handle}`)).status, 404);
   await setSwitch('indiemdb_profile', false);
