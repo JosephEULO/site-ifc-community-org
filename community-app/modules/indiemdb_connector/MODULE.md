@@ -29,9 +29,8 @@ visible project), and the early review rightly found that published things nobod
 
 - `indiemdb_connector`, a module under `app_indiemdb` (the IndieMDb site switch), group Staff. Off: a missing row reads off,
   and every route answers `404 module_off`. Turning it off hides everything and keeps the data.
-- The kit allows gates one level deep, so the connector is a module, and the app doesn't fold a module under its parent.
-  Each of the three pages therefore checks `app_indiemdb` itself and says IndieMDb is off; on the data service every route
-  (the connector's and both features') checks the whole chain, `app_indiemdb` included.
+- Since SWITCH-CHAIN-001 (#204) the kit walks the whole parent chain in the app and the data service, so the IndieMDb site
+  switch (`app_indiemdb`) off turns off the connector, both features, their pages and every route.
 - Level `{ "min": "community" }`: the connector is a foundation, not a member-facing Collective+ option.
 
 ## Setting it up (the owner's steps, not done)

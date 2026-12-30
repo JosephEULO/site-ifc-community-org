@@ -38,9 +38,5 @@
     "title": "Entre primeiro",
     "body": "Entre para publicar os seus projetos no IndieMDb.",
     "action": "Entrar"
-  },
-  "off": {
-    "title": "O IndieMDb está desligado",
-    "body": "O IndieMDb está desligado por enquanto. Tente novamente mais tarde."
   }
 }

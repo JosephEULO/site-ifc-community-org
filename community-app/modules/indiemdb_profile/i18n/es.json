@@ -36,9 +36,5 @@
     "title": "Inicia sesión primero",
     "body": "Inicia sesión para elegir lo que muestra IndieMDb.",
     "action": "Iniciar sesión"
-  },
-  "off": {
-    "title": "IndieMDb está desactivado",
-    "body": "IndieMDb está desactivado por ahora. Vuelve a intentarlo más tarde."
   }
 }

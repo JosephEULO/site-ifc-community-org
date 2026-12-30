@@ -14,7 +14,6 @@
 import { auditStatement, json, kitModuleOn, member, nowIso, readJson, requireLevel, anyone } from '../../../cloudflare/data/src/public.js';
 
 const ID = 'indiemdb_profile';
-const CONNECTOR = 'indiemdb_connector';
 const PROJECTS = 'indiemdb_projects';
 const HANDLE_RE = /^[A-Za-z0-9_.-]{1,40}$/;
 export const CREDIT_SECTIONS = ['acting-credits', 'filmography', 'production-credits'];
@@ -41,19 +40,8 @@ const SHOWABLE = (a) => `${a}.deleted_at is null and ${a}.trashed_at is null and
 const blockedBetween = async (env, a, b) => Boolean(a && b && a !== b && (await env.DB.prepare(
   'select 1 from member_blocks where (blocker_id = ?1 and blocked_id = ?2) or (blocker_id = ?2 and blocked_id = ?1)').bind(a, b).first()));
 
-/** This feature and every switch above it (the connector, then the IndieMDb site): on for everyone. */
-const allOn = async (env) => (await kitModuleOn(env, ID)) && (await kitModuleOn(env, CONNECTOR));
-const isTeam = (actor) => Boolean(actor?.signedIn && !actor.viewAs && (actor.role === 'moderator' || actor.role === 'super_admin'));
-/**
- * For a member's own routes: the switch and level (requireLevel, which checks this feature and the connector), then the
- * IndieMDb site switch above the connector, which requireLevel doesn't reach. The team gets through once the rows exist.
- */
-async function memberGate(env, actor) {
-  const off = await requireLevel(env, actor, ID);
-  if (off && off.status !== 403) return off;
-  if (!isTeam(actor) && !(await allOn(env))) return OFF();
-  return off;
-}
+/** This feature and every switch above it (the connector, then the IndieMDb site): kitModuleOn walks the whole chain. */
+const allOn = (env) => kitModuleOn(env, ID);
 
 const safeText = (v, max) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '');
 /** A picture as the profile stores it: an https address or a safe storage path. */
@@ -105,7 +93,7 @@ async function ownChoice(env, profileId) {
 }
 
 async function getMine({ env, actor }) {
-  const off = await memberGate(env, actor);
+  const off = await requireLevel(env, actor, ID);
   if (off && off.status !== 403) return off;
   const choice = await ownChoice(env, actor.id);
   const me = await env.DB.prepare(`select a.handle, a.portfolio, (${SHOWABLE('a')}) as showable from profiles a where a.id = ?1`).bind(actor.id).first();
@@ -120,7 +108,7 @@ async function getMine({ env, actor }) {
 }
 
 async function saveMine({ env, actor, request }) {
-  const off = await memberGate(env, actor);
+  const off = await requireLevel(env, actor, ID);
   if (off && off.status !== 403) return off;
   const body = await readJson(request, 4096);
   const want = (k, d) => (typeof body?.[k] === 'boolean' ? body[k] : d);
@@ -139,7 +127,7 @@ async function saveMine({ env, actor, request }) {
 }
 
 async function staffUnpublish({ env, actor, params }) {
-  const off = await memberGate(env, actor);
+  const off = await requireLevel(env, actor, ID);
   if (off && off.status !== 403) return off;
   if (!(actor.role === 'moderator' || actor.role === 'super_admin') || actor.viewAs) return refused('Only the team can do that.', 403);
   const p = HANDLE_RE.test(params.handle ?? '') ? await env.DB.prepare('select id, handle from profiles where handle = ?1 collate nocase').bind(params.handle).first() : null;

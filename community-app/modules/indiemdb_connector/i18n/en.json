@@ -18,9 +18,5 @@
     "title": "Sign in first",
     "body": "Sign in to the Collective, then come back here to continue to IndieMDb.",
     "action": "Sign in"
-  },
-  "off": {
-    "title": "IndieMDb is switched off",
-    "body": "IndieMDb is switched off for now. Please try again later."
   }
 }

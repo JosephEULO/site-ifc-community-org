@@ -15,7 +15,6 @@
 import { anyone, auditStatement, json, kitModuleOn, member, nowIso, readJson, requireLevel } from '../../../cloudflare/data/src/public.js';
 
 const ID = 'indiemdb_projects';
-const CONNECTOR = 'indiemdb_connector';
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const HANDLE_RE = /^[A-Za-z0-9_.-]{1,40}$/;
 
@@ -56,15 +55,14 @@ const VISIBLE_PROJECT = (p) => `${p}.kind = 'project' and ${p}.trashed_at is nul
 
 const blockedBetween = async (env, a, b) => Boolean(a && b && a !== b && (await env.DB.prepare(
   'select 1 from member_blocks where (blocker_id = ?1 and blocked_id = ?2) or (blocker_id = ?2 and blocked_id = ?1)').bind(a, b).first()));
-const allOn = async (env) => (await kitModuleOn(env, ID)) && (await kitModuleOn(env, CONNECTOR));
+/** This feature and every switch above it (the connector, then the IndieMDb site): kitModuleOn walks the whole chain. */
+const allOn = (env) => kitModuleOn(env, ID);
 const asMember = (p) => ({ signedIn: true, id: p.id, role: p.platform_role });
 
 /** The switch for a signed-in member, keeping a level refusal to report as "view": [refusal or null, access]. */
 async function gate(env, actor) {
   const off = await requireLevel(env, actor, ID);
   if (off && off.status !== 403) return [off, null];
-  // requireLevel checks this feature and the connector; the IndieMDb site switch above the connector is checked here.
-  if (!isTeam(actor) && !(await allOn(env))) return [OFF(), null];
   return [null, off ? 'view' : 'full'];
 }
 

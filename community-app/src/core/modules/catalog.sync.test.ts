@@ -43,7 +43,7 @@ describe('module catalog', () => {
       if (m.level === 'feature') expect(m.parent, `${m.id} is a feature without a parent`).not.toBeNull();
       if (m.parent) {
         expect(ids.has(m.parent), `${m.id}: unknown parent ${m.parent}`).toBe(true);
-        expect(modules.find((p) => p.id === m.parent)?.level ?? 'core', `${m.id}: a parent must be a module, a core area or Grouped menu`).toMatch(/^(module|core|lab|connector)$/);
+        expect(modules.find((p) => p.id === m.parent)?.level ?? 'core', `${m.id}: a parent must be a module, a core area, Grouped menu or (for a kit module, SWITCH-CHAIN-001) a satellite app`).toMatch(/^(module|core|lab|connector|app)$/);
       }
       if (m.level === 'lab') expect(m.defaultOn, `${m.id}: lab entries start off`).toBe(false);
     }

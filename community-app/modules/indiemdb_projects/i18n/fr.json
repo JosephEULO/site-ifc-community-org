@@ -38,9 +38,5 @@
     "title": "Connectez-vous d’abord",
     "body": "Connectez-vous pour publier vos projets sur IndieMDb.",
     "action": "Se connecter"
-  },
-  "off": {
-    "title": "IndieMDb est désactivé",
-    "body": "IndieMDb est désactivé pour le moment. Réessayez plus tard."
   }
 }
