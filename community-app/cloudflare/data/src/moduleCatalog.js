@@ -2087,26 +2087,26 @@ export const MODULE_CATALOG = Object.freeze({
     {
       "id": "beta_leaderboard",
       "label": "Pilot HQ: Leaderboard",
-      "description": "Pilot HQ › Leaderboard: who is testing most, in six tabs (This phase, Most helpful, Top collaborators, Community builders, Bug hunters, All time). Names, Pilot or community points and cheers only. Members who left Top Builders don't show. Points show once Pilot points (2027 rules) are on. Cheers are their own switch. Starts off.",
+      "description": "Pilot HQ › Leaderboard: who is testing most, in six tabs (This phase, Most helpful, Top collaborators, Community builders, Bug hunters, All time). Names, Pilot or community points and cheers only. Members who left Top Builders don't show. Points show once Pilot points (2027 rules) are on. Cheers are their own switch. Only works while Pilot HQ is on. Starts off.",
       "group": "you",
       "defaultOn": false,
       "optIn": true,
-      "level": "module",
-      "code": "M-BETA-LEADERBOARD",
-      "parent": null,
-      "gate": null
+      "level": "feature",
+      "code": "F-BETA-LEADERBOARD",
+      "parent": "beta_hq",
+      "gate": "beta_hq"
     },
     {
       "id": "beta_leaderboard_cheers",
       "label": "Pilot HQ: Leaderboard cheers",
-      "description": "Leaderboard cheers: each member can cheer one person a day on the Pilot HQ leaderboard. Cheers earn no points and send no notification; the leaderboard shows how many each person has. Starts off.",
+      "description": "Leaderboard cheers: each member can cheer one person a day on the Pilot HQ leaderboard. Cheers earn no points and send no notification; the leaderboard shows how many each person has. Also needs Pilot HQ: Leaderboard on. Starts off.",
       "group": "you",
       "defaultOn": false,
       "optIn": true,
       "level": "feature",
       "code": "F-BETA-LEADERBOARD-CHEERS",
-      "parent": "beta_leaderboard",
-      "gate": "beta_leaderboard"
+      "parent": "beta_hq",
+      "gate": "beta_hq"
     },
     {
       "id": "beta_page",

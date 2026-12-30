@@ -25,10 +25,10 @@ accounts never show; hibernating members are hidden as everywhere else. Reads on
 ## Switch and level
 
 - Switch: `beta_leaderboard`, in Admin › Modules and the Super Admin site. Starts **off**; a missing row reads off.
-- Parent: `beta_hq` (Pilot HQ), which needs `beta_builder_scorecard` (read by the route).
+- A feature of `beta_hq` (Pilot HQ), which needs `beta_builder_scorecard` (read by the route). With Pilot HQ off the page shows the switched-off page.
 - The Pilot tabs show points only while `beta_points` (Pilot points, 2027 rules) is on; the community tabs count anyway.
 - Member level: `{ "min": "community" }`.
-- Cheers are their own switch, `beta_leaderboard_cheers`, a feature of this one.
+- Cheers are their own switch, `beta_leaderboard_cheers`, also under Pilot HQ; its routes check this switch too.
 
 ## How it is built
 

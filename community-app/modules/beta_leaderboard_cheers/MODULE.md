@@ -13,7 +13,7 @@ and cheer someone else. "One a day in all" is this build's reading of the plan's
 ## Switch and level
 
 - Switch: `beta_leaderboard_cheers`. Starts **off**; a missing row reads off.
-- Parent: `beta_leaderboard`; the routes also check Pilot HQ and Pilot Builder points above it.
+- Parent: `beta_hq` (kit features hang under a kit module); the routes also check the leaderboard (`beta_leaderboard`) and Pilot Builder points.
 - Member level: `{ "min": "community" }`.
 
 ## How it is built

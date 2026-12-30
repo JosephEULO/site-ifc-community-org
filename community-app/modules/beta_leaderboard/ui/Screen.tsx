@@ -117,12 +117,15 @@ function BoardRow({ row, data, busy, onCheer }: { row: Row; data: Board; busy: b
   const canCheer = data.cheers_on && !row.me && !data.cheered_today && !data.hidden;
   const cheeredThem = data.cheered_today?.profile_id === row.profile_id;
   return (
-    <li className={`flex min-h-11 items-center gap-3 py-2 ${row.me ? 'text-tungsten' : ''}`}>
-      <span className="w-8 shrink-0 text-right font-display text-lg" aria-label={t('rank', { rank: row.rank })}>{row.rank}</span>
-      <span className="min-w-0 flex-1">
-        {row.handle ? <Link to={`/members/${row.handle}`} className="hover:underline">{row.name}</Link> : row.name}
+    <li className={`flex min-h-11 items-start gap-3 py-2 sm:items-center ${row.me ? 'text-tungsten' : ''}`}>
+      <span className="w-8 shrink-0 pt-2 text-right font-display text-lg sm:pt-0" aria-label={t('rank', { rank: row.rank })}>{row.rank}</span>
+      {/* On a phone the name gets the whole line and the points and Cheer sit under it; side by side from sm up. */}
+      <span className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
+      <span className="min-w-0 break-words sm:flex-1">
+        {row.handle ? <Link to={`/members/${row.handle}`} className="inline-flex min-h-11 items-center hover:underline">{row.name}</Link> : <span className="inline-flex min-h-11 items-center">{row.name}</span>}
         {row.me && <span className="ml-2 text-xs">{t('youTag')}</span>}
       </span>
+      <span className="flex flex-wrap items-center gap-3">
       <span className="shrink-0 text-sm" data-testid="row-points">{t('points', { count: row.points, n: fmtNumber(row.points) })}</span>
       {data.cheers_on && (
         <span className="flex shrink-0 items-center gap-1">
@@ -133,6 +136,8 @@ function BoardRow({ row, data, busy, onCheer }: { row: Row; data: Board; busy: b
           {cheeredThem && <span className="text-xs text-tungsten">{t('cheers.yours')}</span>}
         </span>
       )}
+      </span>
+      </span>
     </li>
   );
 }

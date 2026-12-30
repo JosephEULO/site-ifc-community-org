@@ -146,3 +146,24 @@ test('deleted accounts are never credited', async () => {
   const item = (await list(null)).body.items.find((i) => i.id === r.body.id);
   assert.deepEqual(item.credits, []);
 });
+
+test('hibernating and suspended members are never named to guests or members; the Super Admin still sees them (review #195)', async () => {
+  const sleepy = await person('Sleepy');
+  const held = await person('Held');
+  const b1 = await bug(sleepy, 'confirmed');
+  const b2 = await bug(held, 'confirmed');
+  const r = await post(boss, '/m/changelog/items', { kind: 'fix', title: 'Quiet fix', shipped_on: '2027-01-13', links: [{ kind: 'bug', id: b1 }, { kind: 'bug', id: b2 }] });
+  await post(boss, `/m/changelog/items/${r.body.id}/publish`, { published: true });
+  const names = async (who) => (await list(who)).body.items.find((i) => i.id === r.body.id).credits.map((c) => c.name);
+  assert.deepEqual(await names(null), ['Sleepy', 'Held']);
+  await switchTo('account_hibernation', true);
+  const at = new Date().toISOString();
+  await w.db.prepare('insert into member_activity (profile_id, last_active_at, hibernated_at, updated_at) values (?1, ?2, ?2, ?2)').bind(sleepy.id, at).run();
+  await w.db.prepare("insert into member_status (profile_id, state, acted_at) values (?1, 'suspended', ?2)").bind(held.id, at).run();
+  assert.deepEqual(await names(null), [], 'guests');
+  assert.deepEqual(await names(ann), [], 'members');
+  assert.deepEqual(await names(boss), ['Sleepy', 'Held'], 'the editor');
+  await w.db.prepare('delete from member_status where profile_id = ?1').bind(held.id).run();
+  assert.deepEqual(await names(null), ['Held']);
+  await switchTo('account_hibernation', false);
+});

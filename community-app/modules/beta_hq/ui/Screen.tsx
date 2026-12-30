@@ -22,7 +22,7 @@ function HqTabs({ current }: { current: 'to-test' | 'scorecard' | 'leaderboard' 
     ...(isSwitchOn('beta_leaderboard') ? [{ id: 'leaderboard', to: '/beta-hq/leaderboard', label: t('hq.leaderboard') }] : []),
   ];
   return (
-    <nav aria-label={t('hq.tabs')} className="mb-6 flex gap-2 border-b border-line">
+    <nav aria-label={t('hq.tabs')} className="mb-6 flex flex-wrap gap-2 border-b border-line">
       {tabs.map((tab) => (
         <Link key={tab.id} to={tab.to} aria-current={tab.id === current ? 'page' : undefined}
           className={`${tap} -mb-px inline-flex items-center border-b-2 px-4 text-sm ${tab.id === current ? 'border-tungsten text-tungsten' : 'border-transparent text-muted hover:text-text'}`}>

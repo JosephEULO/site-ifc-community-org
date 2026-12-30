@@ -103,9 +103,9 @@ function ItemCard({ item, data, api, run, busy, signedIn }: { item: Item; data: 
                 <span aria-hidden>👏</span> {t('clap', { count: c.claps, n: fmtNumber(c.claps) })}
                 {item.kind === 'fix' && <> · {t('works', { count: c.works, n: fmtNumber(c.works) })}</>}
                 {' · '}{t('comments.count', { count: c.comments, n: fmtNumber(c.comments) })}
-                {!signedIn && <> · <ButtonLink to="/sign-in" variant="secondary" className={`${tap} ml-2`}>{t('signInToJoin')}</ButtonLink></>}
               </p>
             )}
+            {!signedIn && <ButtonLink to="/sign-in" variant="secondary" className={tap}>{t('signInToJoin')}</ButtonLink>}
           </div>
         )}
         {open && signedIn && item.published && !item.retired && <Comments item={item} api={api} onChange={() => run(async () => ({ ok: true }))} />}

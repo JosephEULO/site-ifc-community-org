@@ -74,6 +74,36 @@ test('comments: added, team replies marked, empty ones refused, and who may dele
   assert.equal((await call(ben, `/m/changelog-comments/items/${fix}/comments`)).body.length, 2);
 });
 
+test('blocks, suspension and hibernation hide a member’s comments from others, and from the counts; the team sees all (review #195)', async () => {
+  const cara = await person('Cara');
+  const dee = await person('Dee');
+  const said = await call(cara, `/m/changelog-comments/items/${feature}/comments`, 'POST', { body: 'Love it.' });
+  assert.equal(said.status, 200);
+  await call(dee, `/m/changelog-comments/items/${feature}/comments`, 'POST', { body: 'Me too.' });
+  const names = async (who) => (await call(who, `/m/changelog-comments/items/${feature}/comments`)).body.map((c) => c.name);
+  const count = async () => (await call(null, '/m/changelog/items')).body.items.find((i) => i.id === feature).counts.comments;
+  assert.deepEqual(await names(ben), ['Cara', 'Dee']);
+  await w.db.prepare('insert into member_blocks (blocker_id, blocked_id) values (?1, ?2)').bind(ben.id, cara.id).run();
+  assert.deepEqual(await names(ben), ['Dee'], 'Ben blocked Cara');
+  assert.deepEqual(await names(cara), ['Cara', 'Dee']);
+  await w.db.prepare('delete from member_blocks where blocker_id = ?1').bind(ben.id).run();
+  await w.db.prepare('insert into member_blocks (blocker_id, blocked_id) values (?1, ?2)').bind(cara.id, ben.id).run();
+  assert.deepEqual(await names(ben), ['Dee'], 'Cara blocked Ben');
+  await w.db.prepare('delete from member_blocks where blocker_id = ?1').bind(cara.id).run();
+  const at = new Date().toISOString();
+  await w.db.prepare("insert into member_status (profile_id, state, acted_at) values (?1, 'suspended', ?2)").bind(dee.id, at).run();
+  await switchTo('account_hibernation', true);
+  await w.db.prepare('insert into member_activity (profile_id, last_active_at, hibernated_at, updated_at) values (?1, ?2, ?2, ?2)').bind(cara.id, at).run();
+  assert.deepEqual(await names(ben), [], 'Cara hibernating, Dee suspended');
+  assert.equal(await count(), 0);
+  assert.deepEqual(await names(mod), ['Cara', 'Dee'], 'the team still sees them');
+  await w.db.prepare('delete from member_status where profile_id = ?1').bind(dee.id).run();
+  await w.db.prepare('delete from member_activity where profile_id = ?1').bind(cara.id).run();
+  await switchTo('account_hibernation', false);
+  assert.equal(await count(), 2);
+  for (const c of await call(boss, `/m/changelog-comments/items/${feature}/comments`).then((r) => r.body)) await call(boss, `/m/changelog-comments/comments/${c.id}`, 'DELETE');
+});
+
 test('⚠ Report as bug: the author files it once, as the same bug report the form files', async () => {
   assert.equal((await call(ben, `/m/changelog-comments/comments/${annComment}/report-bug`, 'POST', {})).status, 403);
   const emails = async () => (await w.db.prepare("select count(*) as n from email_outbox where template = 'bug_report'").first()).n;

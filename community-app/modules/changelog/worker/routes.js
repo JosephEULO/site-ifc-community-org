@@ -11,7 +11,7 @@
 //
 // The Super Admin writes items as drafts, links them to bug reports and ideas, publishes, unpublishes and retires them.
 // Every change is one Audit log line.
-import { auditStatement, json, kitModuleOn, member, nowIso, readJson, requireLevel, superAdmin, anyone } from '../../../cloudflare/data/src/public.js';
+import { auditStatement, hideHibernatedSql, json, kitModuleOn, member, nowIso, readJson, requireLevel, superAdmin, anyone } from '../../../cloudflare/data/src/public.js';
 
 const ID = 'changelog';
 export const KINDS = Object.freeze(['fix', 'feature', 'improvement']);
@@ -29,6 +29,13 @@ export const isDay = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(
   && new Date(`${s}T00:00:00Z`).toISOString().startsWith(s);
 const team = (actor) => actor?.signedIn && !actor.viewAs && actor.role === 'super_admin';
 const marks = (list, from = 1) => list.map((_, i) => `?${i + from}`).join(', ');
+/** Members suspended or hibernated by Member actions never show on the page, nor hibernated ones (as elsewhere). The Super
+ * Admin sees everyone, so the editor can tell who a fix would thank. */
+const suspendedSql = (a) => ` and not exists (select 1 from member_status ms where ms.profile_id = ${a}.id and ms.state in ('hibernated', 'suspended'))`;
+export async function hiddenPeopleSql(env, actor, a) {
+  if (team(actor)) return '';
+  return `${await hideHibernatedSql(env, actor, a)}${suspendedSql(a)}`;
+}
 
 /** The links as given, checked: at most twenty, each a bug report or an idea by its id, no repeats. Undefined when bad. */
 export function cleanLinks(raw) {
@@ -46,9 +53,10 @@ export function cleanLinks(raw) {
  * Who each item credits: { itemId: [{ profile_id, name }] }, in the order they reported, and how many more turned credit
  * off. Confirmed bug reports and accepted ideas only; real people only.
  */
-export async function creditsOf(env, itemIds) {
+export async function creditsOf(env, itemIds, actor = null) {
   const out = new Map(itemIds.map((id) => [id, { names: [], hidden: 0 }]));
   if (!itemIds.length) return out;
+  const hidden = await hiddenPeopleSql(env, actor, 'p');
   const { results } = await env.DB.prepare(`select l.item_id, p.id as profile_id, p.display_name as name, coalesce(cp.hide_credit, 0) as hide, min(x.at) as first_at from changelog_links l
       join (
         select 'bug' as kind, id, reporter_id as who, created_at as at from bug_reports where triage = 'confirmed'
@@ -57,7 +65,7 @@ export async function creditsOf(env, itemIds) {
       ) x on x.kind = l.source_kind and x.id = l.source_id
       join profiles p on p.id = x.who
       left join changelog_prefs cp on cp.profile_id = p.id
-    where l.item_id in (${marks(itemIds)}) and p.is_ai = 0 and p.is_demo = 0 and p.deleted_at is null and p.trashed_at is null
+    where l.item_id in (${marks(itemIds)}) and p.is_ai = 0 and p.is_demo = 0 and p.deleted_at is null and p.trashed_at is null${hidden}
     group by l.item_id, p.id order by first_at`).bind(...itemIds).all();
   for (const r of results) {
     const c = out.get(r.item_id);
@@ -73,7 +81,9 @@ async function reactionsOf(env, actor, ids) {
   const mine = new Map(ids.map((id) => [id, { clapped: false, works: false }]));
   if (!ids.length) return { counts, mine };
   const q = async (sql, ...extra) => (await env.DB.prepare(sql).bind(...ids, ...extra).all()).results;
-  for (const r of await q(`select item_id, count(*) as n from changelog_comments where deleted_at is null and item_id in (${marks(ids)}) group by item_id`)) counts.get(r.item_id).comments = r.n;
+  const hidden = await hiddenPeopleSql(env, actor, 'p');
+  for (const r of await q(`select c.item_id, count(*) as n from changelog_comments c join profiles p on p.id = c.author_id
+    where c.deleted_at is null and p.deleted_at is null and p.trashed_at is null${hidden} and c.item_id in (${marks(ids)}) group by c.item_id`)) counts.get(r.item_id).comments = r.n;
   for (const r of await q(`select item_id, count(*) as n from changelog_claps where item_id in (${marks(ids)}) group by item_id`)) counts.get(r.item_id).claps = r.n;
   for (const r of await q(`select item_id, count(*) as n from changelog_works where item_id in (${marks(ids)}) group by item_id`)) counts.get(r.item_id).works = r.n;
   if (actor?.signedIn) {
@@ -95,7 +105,7 @@ async function list({ env, actor }) {
   const { results: items } = await env.DB.prepare(`select id, kind, title, body, shipped_on, published_at, retired_at from changelog_items
     ${editor ? '' : 'where published_at is not null and retired_at is null'} order by shipped_on desc, created_at desc limit ${MAX_ITEMS}`).all();
   const ids = items.map((i) => i.id);
-  const credits = await creditsOf(env, ids);
+  const credits = await creditsOf(env, ids, actor);
   const comments = await kitModuleOn(env, 'changelog_comments');
   const { counts, mine } = comments ? await reactionsOf(env, actor, ids) : { counts: null, mine: null };
   const links = editor && ids.length ? (await env.DB.prepare(`select item_id, source_kind, source_id from changelog_links where item_id in (${marks(ids)})`).bind(...ids).all()).results : [];

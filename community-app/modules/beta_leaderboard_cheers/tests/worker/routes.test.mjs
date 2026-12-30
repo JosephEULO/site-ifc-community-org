@@ -47,6 +47,9 @@ test('off until cheers, the leaderboard, Pilot HQ and Pilot Builder points are a
   await switchTo('beta_builder_scorecard', true);
   await switchTo('beta_points', true);
   assert.equal((await cheer(null, ben)).status, 401, 'guests can’t cheer');
+  await switchTo('beta_leaderboard', false);
+  assert.equal((await cheer(ann, ben)).status, 404, 'the leaderboard off again, Pilot HQ on: still no cheers');
+  await switchTo('beta_leaderboard', true);
 });
 
 test('one cheer a day, never to yourself or someone who left Top Builders, and it earns nothing', async () => {

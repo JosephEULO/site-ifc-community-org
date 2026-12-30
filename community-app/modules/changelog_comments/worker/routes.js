@@ -9,7 +9,7 @@
 // Comments by the team (moderators and Super Admins) are marked so the page can highlight them. A member deletes their
 // own comment; the team deletes any.
 import {
-  fileBugFromText, json, member, nowIso, readJson, recordFixCheckedPoints, requireLevel, takeBackFixCheckedPoints,
+  fileBugFromText, hideHibernatedSql, json, member, nowIso, readJson, recordFixCheckedPoints, requireLevel, takeBackFixCheckedPoints,
 } from '../../../cloudflare/data/src/public.js';
 
 const ID = 'changelog_comments';
@@ -23,6 +23,17 @@ const isUuid = (s) => typeof s === 'string' && /^[0-9a-f-]{36}$/i.test(s);
 const cleanBody = (s) => (typeof s === 'string' ? s.replace(/\r\n?/g, '\n').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, 1000) : '');
 const isTeam = (actor) => !actor.viewAs && (actor.role === 'moderator' || actor.role === 'super_admin');
 
+/**
+ * Whose comments this viewer doesn't see: anyone they blocked or who blocked them, suspended members, and hibernated
+ * members as elsewhere on the site. The team sees every comment, so it can moderate them.
+ */
+async function hiddenAuthorsSql(env, actor, a) {
+  if (isTeam(actor)) return '';
+  return `${await hideHibernatedSql(env, actor, a)}
+    and not exists (select 1 from member_status ms where ms.profile_id = ${a}.id and ms.state in ('hibernated', 'suspended'))
+    and not exists (select 1 from member_blocks bx where (bx.blocker_id = ?2 and bx.blocked_id = ${a}.id) or (bx.blocker_id = ${a}.id and bx.blocked_id = ?2))`;
+}
+
 /** A published, live item (the only ones members can talk about), or null. */
 const liveItem = (env, id) => (isItemId(id)
   ? env.DB.prepare('select id, kind, title from changelog_items where id = ?1 and published_at is not null and retired_at is null').bind(id).first() : null);
@@ -33,9 +44,11 @@ async function comments({ env, actor, params }) {
   if (no) return no;
   const item = await liveItem(env, params.id);
   if (!item) return refused('That item isn’t here.', 404);
+  const hidden = await hiddenAuthorsSql(env, actor, 'p');
   const { results } = await env.DB.prepare(`select c.id, c.author_id, c.body, c.bug_report_id, c.created_at, p.display_name, p.handle, p.platform_role
     from changelog_comments c join profiles p on p.id = c.author_id
-    where c.item_id = ?1 and c.deleted_at is null and p.deleted_at is null and p.trashed_at is null order by c.created_at limit ${PAGE}`).bind(item.id).all();
+    where c.item_id = ?1 and c.deleted_at is null and p.deleted_at is null and p.trashed_at is null${hidden}
+    order by c.created_at limit ${PAGE}`).bind(...(hidden ? [item.id, actor.id] : [item.id])).all();
   const staff = isTeam(actor);
   return json(results.map((r) => ({
     id: r.id, body: r.body, created_at: r.created_at, name: r.display_name, handle: r.handle,

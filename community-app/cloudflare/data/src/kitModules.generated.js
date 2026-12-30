@@ -35,7 +35,7 @@ export const KIT_MODULES = Object.freeze([
   },
   {
     "id": "beta_leaderboard_cheers",
-    "parent": "beta_leaderboard",
+    "parent": "beta_hq",
     "rule": {
       "kind": "min",
       "tier": "community",
