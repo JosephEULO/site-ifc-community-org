@@ -2,22 +2,24 @@
 // src/core/modules/kit.sync.test.ts fails when this file and the manifests differ. Samples are never listed.
 // Each module's ui/index.ts lists its pages; the screens themselves load only when a page is opened.
 import type { ModuleUi } from './kitTypes';
-import { ui as ui0 } from '../../../modules/beta_hq/ui';
-import { ui as ui1 } from '../../../modules/beta_page/ui';
-import { ui as ui2 } from '../../../modules/beta_to_test/ui';
-import { ui as ui3 } from '../../../modules/creative_coffee/ui';
-import { ui as ui4 } from '../../../modules/gear_exchange/ui';
-import { ui as ui5 } from '../../../modules/location_library/ui';
-import { ui as ui6 } from '../../../modules/member_activity_timeline/ui';
-import { ui as ui7 } from '../../../modules/resource_booking/ui';
+import { ui as ui0 } from '../../../modules/beta_emails/ui';
+import { ui as ui1 } from '../../../modules/beta_hq/ui';
+import { ui as ui2 } from '../../../modules/beta_page/ui';
+import { ui as ui3 } from '../../../modules/beta_to_test/ui';
+import { ui as ui4 } from '../../../modules/creative_coffee/ui';
+import { ui as ui5 } from '../../../modules/gear_exchange/ui';
+import { ui as ui6 } from '../../../modules/location_library/ui';
+import { ui as ui7 } from '../../../modules/member_activity_timeline/ui';
+import { ui as ui8 } from '../../../modules/resource_booking/ui';
 
 export const MODULE_UI: readonly { id: string; ui: ModuleUi }[] = [
-  { id: "beta_hq", ui: ui0 },
-  { id: "beta_page", ui: ui1 },
-  { id: "beta_to_test", ui: ui2 },
-  { id: "creative_coffee", ui: ui3 },
-  { id: "gear_exchange", ui: ui4 },
-  { id: "location_library", ui: ui5 },
-  { id: "member_activity_timeline", ui: ui6 },
-  { id: "resource_booking", ui: ui7 },
+  { id: "beta_emails", ui: ui0 },
+  { id: "beta_hq", ui: ui1 },
+  { id: "beta_page", ui: ui2 },
+  { id: "beta_to_test", ui: ui3 },
+  { id: "creative_coffee", ui: ui4 },
+  { id: "gear_exchange", ui: ui5 },
+  { id: "location_library", ui: ui6 },
+  { id: "member_activity_timeline", ui: ui7 },
+  { id: "resource_booking", ui: ui8 },
 ];
