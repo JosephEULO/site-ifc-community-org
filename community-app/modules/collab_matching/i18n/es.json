@@ -30,7 +30,9 @@
     "onTeam": "En el equipo",
     "yours": "Tu proyecto",
     "view": "Ver proyecto",
-    "previewOnly": "Los miembros de Collective+ Emerging pueden ofrecer su ayuda."
+    "previewOnly": "Los miembros de Collective+ Emerging pueden ofrecer su ayuda.",
+    "signIn": "Inicia sesión para ver los proyectos que dan la bienvenida a principiantes.",
+    "signInButton": "Iniciar sesión"
   },
   "offer": {
     "title": "Ofrecer ayuda en {{title}}",
@@ -76,6 +78,7 @@
     "status_accepted": "Aceptado, en el equipo",
     "status_declined": "Rechazado",
     "status_withdrawn": "Retirado",
-    "openProject": "Abrir el proyecto"
+    "openProject": "Abrir el proyecto",
+    "failed": "No se pudo cargar este proyecto. Inténtalo de nuevo en un momento."
   }
 }

@@ -32,7 +32,7 @@ const inRouter = (ui: React.ReactNode) => render(<MemoryRouter>{ui}</MemoryRoute
 
 describe('Beginners welcome page', () => {
   it('shows the picks with why each was chosen, and every project with what the owner would teach', async () => {
-    inRouter(<Screen api={fakeApi()} />);
+    inRouter(<Screen signedIn api={fakeApi()} />);
     expect(screen.getByRole('heading', { name: 'Beginners welcome', level: 1 })).toBeInTheDocument();
     const picks = await screen.findByRole('region', { name: 'Projects that welcome you' });
     expect(within(picks).getByText('Matches your roles')).toBeInTheDocument();
@@ -45,7 +45,7 @@ describe('Beginners welcome page', () => {
 
   it('sends an offer to help with the chosen role and a message, then says it was sent', async () => {
     const api = fakeApi({ forMe: vi.fn(() => ok({ usedRoles: false, usedPlace: false, projects: [] })) } as Partial<typeof Api>);
-    inRouter(<Screen api={api} />);
+    inRouter(<Screen signedIn api={api} />);
     const all = await screen.findByRole('region', { name: 'Every project that welcomes beginners' });
     const card = (await within(all).findByText('Testcity Nights')).closest('li')!;
     await userEvent.click(within(card as HTMLElement).getByRole('button', { name: "I'd like to help" }));
@@ -57,7 +57,7 @@ describe('Beginners welcome page', () => {
 
   it('refuses a message that is too short without calling the data service', async () => {
     const api = fakeApi();
-    inRouter(<Screen api={api} />);
+    inRouter(<Screen signedIn api={api} />);
     const all = await screen.findByRole('region', { name: 'Every project that welcomes beginners' });
     const card = (await within(all).findByText('Otherville Days')).closest('li') as HTMLElement;
     await userEvent.click(within(card).getByRole('button', { name: "I'd like to help" }));
@@ -71,15 +71,24 @@ describe('Beginners welcome page', () => {
 
   it('below the level it is a preview: no offer buttons', async () => {
     const api = fakeApi({ listProjects: vi.fn(() => ok({ access: 'view', projects: [project()] })), forMe: vi.fn(() => Promise.resolve({ ok: false, error: { status: 403, error: 'level_needed', errors: ['x'] } })) } as Partial<typeof Api>);
-    inRouter(<Screen api={api} />);
+    inRouter(<Screen signedIn api={api} />);
     expect(await screen.findByText('Collective+ Emerging members can offer to help.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: "I'd like to help" })).not.toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Projects that welcome you' })).not.toBeInTheDocument();
+    expect(api.forMe).not.toHaveBeenCalled();
+  });
+
+  it('asks a visitor to sign in and calls nothing', () => {
+    const api = fakeApi();
+    inRouter(<Screen signedIn={false} api={api} />);
+    expect(screen.getByRole('heading', { name: 'Sign in to see projects that welcome beginners.' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/sign-in');
+    for (const f of ['listProjects', 'forMe', 'myProjects', 'roles'] as const) expect(api[f]).not.toHaveBeenCalled();
   });
 
   it('lists the member’s own projects with a link to manage each', async () => {
     const api = fakeApi({ myProjects: vi.fn(() => ok([{ id: 'p9', title: 'My Short', location: '', welcome: false, waiting: 2 }])) } as Partial<typeof Api>);
-    inRouter(<Screen api={api} />);
+    inRouter(<Screen signedIn api={api} />);
     const mine = await screen.findByRole('region', { name: 'Your projects' });
     expect(within(mine).getByText(/2 offers waiting/)).toBeInTheDocument();
     expect(within(mine).getByRole('link', { name: 'Manage' })).toHaveAttribute('href', '/beginners-welcome/project/p9');
@@ -109,6 +118,11 @@ describe('owner page', () => {
     expect(await screen.findByText('Bo Newer')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Accept' }));
     expect(api.answerRequest).toHaveBeenCalledWith('r1', true);
+  });
+
+  it('says this one project could not be loaded', async () => {
+    at(fakeApi({ getWelcome: vi.fn(() => Promise.resolve({ ok: false, error: { status: 404, error: 'refused', errors: ['x'] } })) } as Partial<typeof Api>));
+    expect(await screen.findByRole('heading', { name: 'This project couldn’t be loaded. Try again in a moment.' })).toBeInTheDocument();
   });
 
   it('tells someone who isn’t the owner that it isn’t theirs', async () => {

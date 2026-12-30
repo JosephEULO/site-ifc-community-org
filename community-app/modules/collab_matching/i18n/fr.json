@@ -30,7 +30,9 @@
     "onTeam": "Dans l’équipe",
     "yours": "Votre projet",
     "view": "Voir le projet",
-    "previewOnly": "Les membres Collective+ Emerging peuvent proposer leur aide."
+    "previewOnly": "Les membres Collective+ Emerging peuvent proposer leur aide.",
+    "signIn": "Connectez-vous pour voir les projets qui accueillent les débutants.",
+    "signInButton": "Se connecter"
   },
   "offer": {
     "title": "Proposer votre aide sur {{title}}",
@@ -76,6 +78,7 @@
     "status_accepted": "Acceptée, dans l’équipe",
     "status_declined": "Refusée",
     "status_withdrawn": "Retirée",
-    "openProject": "Ouvrir le projet"
+    "openProject": "Ouvrir le projet",
+    "failed": "Ce projet n’a pas pu être chargé. Réessayez dans un instant."
   }
 }

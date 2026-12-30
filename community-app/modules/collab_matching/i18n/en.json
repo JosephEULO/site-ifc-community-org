@@ -30,7 +30,9 @@
     "onTeam": "On the team",
     "yours": "Your project",
     "view": "View project",
-    "previewOnly": "Collective+ Emerging members can offer to help."
+    "previewOnly": "Collective+ Emerging members can offer to help.",
+    "signIn": "Sign in to see projects that welcome beginners.",
+    "signInButton": "Sign in"
   },
   "offer": {
     "title": "Offer to help on {{title}}",
@@ -75,6 +77,7 @@
     "status_accepted": "Accepted, on the team",
     "status_declined": "Declined",
     "status_withdrawn": "Withdrawn",
-    "openProject": "Open the project"
+    "openProject": "Open the project",
+    "failed": "This project couldn’t be loaded. Try again in a moment."
   }
 }

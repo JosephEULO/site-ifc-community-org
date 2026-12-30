@@ -65,7 +65,17 @@ test('Projects off holds it off too (it is a feature of Projects); visitors are 
   assert.equal((await w.call(`${B}/projects`, { token: m.token })).status, 404);
   await setSwitch('projects', true);
   assert.equal((await w.call(`${B}/projects`, { token: m.token })).status, 200);
-  assert.equal((await w.call(`${B}/projects`)).status, 401);
+  // Every route answers a visitor with a plain 401 (no table is read).
+  for (const path of ['/projects', '/for-me', '/mine', '/roles']) {
+    const r = await w.call(`${B}${path}`);
+    assert.equal(r.status, 401, path);
+    assert.equal(typeof r.body, 'object', path);
+  }
+  // A Community member: the list as a preview, picks refused cleanly, own projects fine.
+  const community = await person();
+  const pick = await w.call(`${B}/for-me`, { token: community.token });
+  assert.deepEqual([pick.status, pick.body.error], [403, 'level_needed']);
+  assert.equal((await w.call(`${B}/mine`, { token: community.token })).status, 200);
 });
 
 test('owner marks a project; Emerging members see it with its roles and note; Community sees a preview and cannot offer', async () => {

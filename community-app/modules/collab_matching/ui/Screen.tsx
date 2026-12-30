@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { Button, ButtonLink, Card, EmptyState, PageHeader, Skeleton, moduleNamespace, useT } from '@/core/public';
+import { Button, ButtonLink, Card, EmptyState, PageHeader, Skeleton, isSignedIn, moduleNamespace, useT, useViewer } from '@/core/public';
 import * as realApi from '../client/api';
 import { INPUT } from './styles';
 import type { ForMe, MyProject, ProjectList, RoleOption, WelcomeProject } from '../client/api';
@@ -57,9 +57,9 @@ export function ProjectCard({ project, canOffer, api }: { project: WelcomeProjec
         {project.mine ? <span className="text-sm text-muted">{t('screen.yours')}</span>
           : project.onTeam ? <span className="text-sm text-muted">{t('screen.onTeam')}</span>
           : asked ? <span className="text-sm text-tungsten" role="status">{sent ? t('offer.sent') : t('screen.asked')}</span>
-          : canOffer && !open ? <Button size="sm" onClick={() => setOpen(true)}>{t('screen.help')}</Button>
+          : canOffer && !open ? <Button onClick={() => setOpen(true)}>{t('screen.help')}</Button>
           : null}
-        <ButtonLink to={`/projects/${project.id}`} size="sm" variant="ghost">{t('screen.view')}</ButtonLink>
+        <ButtonLink to={`/projects/${project.id}`} variant="ghost">{t('screen.view')}</ButtonLink>
       </div>
 
       {open && !asked && (
@@ -78,8 +78,8 @@ export function ProjectCard({ project, canOffer, api }: { project: WelcomeProjec
           </label>
           {error && <p role="alert" className="text-sm text-danger">{error}</p>}
           <div className="flex flex-wrap gap-2">
-            <Button type="submit" size="sm" disabled={busy}>{busy ? t('offer.sending') : t('offer.send')}</Button>
-            <Button type="button" size="sm" variant="secondary" onClick={() => setOpen(false)}>{t('offer.cancel')}</Button>
+            <Button type="submit" disabled={busy}>{busy ? t('offer.sending') : t('offer.send')}</Button>
+            <Button type="button" variant="secondary" onClick={() => setOpen(false)}>{t('offer.cancel')}</Button>
           </div>
         </form>
       )}
@@ -103,7 +103,7 @@ function MyProjects({ projects }: { projects: MyProject[] }) {
               <span className={p.welcome ? 'text-sm text-tungsten' : 'text-sm text-muted'}>· {p.welcome ? t('mine.on') : t('mine.off')}</span>
               {p.waiting > 0 && <span className="text-sm text-tungsten"> · {t('mine.waiting', { count: p.waiting })}</span>}
             </span>
-            <ButtonLink to={`/beginners-welcome/project/${p.id}`} size="sm" variant="secondary">{t('mine.manage')}</ButtonLink>
+            <ButtonLink to={`/beginners-welcome/project/${p.id}`} variant="secondary">{t('mine.manage')}</ButtonLink>
           </li>
         ))}
       </ul>
@@ -116,8 +116,10 @@ function MyProjects({ projects }: { projects: MyProject[] }) {
  * profile), every Beginners welcome project with a role and place filter, and the member's own projects to mark. Below
  * the level (KitScreen shows the look-only note) the list is a preview and nobody can offer.
  */
-export default function Screen({ api = realApi }: { api?: Api }) {
+export default function Screen({ api = realApi, signedIn }: { api?: Api; signedIn?: boolean }) {
   const { t } = useT(NS);
+  const { viewer } = useViewer();
+  const member = signedIn ?? isSignedIn(viewer);
   const [list, setList] = useState<ProjectList | null | undefined>(undefined);
   const [mine, setMine] = useState<ForMe | null>(null);
   const [own, setOwn] = useState<MyProject[]>([]);
@@ -131,15 +133,30 @@ export default function Screen({ api = realApi }: { api?: Api }) {
   }, [api]);
 
   useEffect(() => {
+    // A visitor gets the sign-in note and no calls (every route is for members). A member below the level gets the
+    // list as a preview, and no picks: "Projects that welcome you" is asked for only when the list says they may offer.
+    if (!member) return;
     let live = true;
-    void load({});
-    void api.forMe().then((r) => { if (live) setMine(r.ok ? r.value : null); });
+    void api.listProjects({}).then((r) => {
+      if (!live) return;
+      setList(r.ok ? r.value : null);
+      if (r.ok && r.value.access === 'full') void api.forMe().then((f) => { if (live) setMine(f.ok ? f.value : null); });
+    });
     void api.myProjects().then((r) => { if (live && r.ok) setOwn(r.value); });
     void api.roles().then((r) => { if (live && r.ok) setRoleOptions(r.value); });
     return () => { live = false; };
-  }, [api, load]);
+  }, [api, member]);
 
   const canOffer = list?.access === 'full';
+
+  if (!member) {
+    return (
+      <div className="flex flex-col gap-10">
+        <PageHeader eyebrow={t('screen.eyebrow')} title={t('screen.title')}><p>{t('screen.intro')}</p></PageHeader>
+        <EmptyState title={t('screen.signIn')} action={<ButtonLink to="/sign-in">{t('screen.signInButton')}</ButtonLink>} />
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-10">

@@ -70,9 +70,9 @@ export default function OwnerScreen({ api = realApi, projectId }: { api?: Api; p
     if (r.ok) await loadOffers(); else setMessage({ ok: false, text: r.error.errors[0] ?? t('screen.failed') });
   };
 
-  const back = <ButtonLink to="/beginners-welcome" size="sm" variant="ghost">{t('owner.back')}</ButtonLink>;
+  const back = <ButtonLink to="/beginners-welcome" variant="ghost">{t('owner.back')}</ButtonLink>;
   if (state === undefined) return <Skeleton className="h-80" />;
-  if (state === null) return <EmptyState page title={t('screen.failed')} action={back} />;
+  if (state === null) return <EmptyState page title={t('owner.failed')} action={back} />;
   if (!state.canEdit) return <EmptyState page title={t('owner.notYours')} action={back} />;
 
   return (
@@ -121,15 +121,15 @@ export default function OwnerScreen({ api = realApi, projectId }: { api?: Api; p
                 <p className="text-sm text-muted">{t(`owner.status_${['pending', 'accepted', 'declined', 'withdrawn'].includes(o.status) ? o.status : 'pending'}`)}</p>
                 {o.status === 'pending' && (
                   <div className="flex flex-wrap gap-2">
-                    <Button size="sm" onClick={() => void answer(o.requestId, true)}>{t('owner.accept')}</Button>
-                    <Button size="sm" variant="secondary" onClick={() => void answer(o.requestId, false)}>{t('owner.decline')}</Button>
+                    <Button onClick={() => void answer(o.requestId, true)}>{t('owner.accept')}</Button>
+                    <Button variant="secondary" onClick={() => void answer(o.requestId, false)}>{t('owner.decline')}</Button>
                   </div>
                 )}
               </Card>
             ))}
           </ul>
         )}
-        <div><ButtonLink to={`/projects/${id}`} size="sm" variant="ghost">{t('owner.openProject')}</ButtonLink></div>
+        <div><ButtonLink to={`/projects/${id}`} variant="ghost">{t('owner.openProject')}</ButtonLink></div>
       </section>
     </div>
   );
