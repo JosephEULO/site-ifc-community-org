@@ -91,5 +91,20 @@ export const MANIFEST_MODULES = [
       "below": "locked"
     },
     "sample": false
+  },
+  {
+    "id": "resource_booking",
+    "label": "Resource booking",
+    "description": "Spaces and kits members share for others to book for a shoot or a session: a studio, an edit suite, a rehearsal room, a sound booth, a screening room or a gear kit (up to 10 each). A member asks for a time with a purpose and the owner accepts or declines; a time can't overlap an accepted booking, and other members see only which times are taken. IFC takes no payments: no prices, fees or deposits are stored. A moderator or the Super Admin can hide one with a reason. Starts off.",
+    "kind": "module",
+    "parent": null,
+    "group": "production",
+    "defaultOn": false,
+    "rule": {
+      "kind": "min",
+      "tier": "community",
+      "below": "locked"
+    },
+    "sample": false
   }
 ] as const;

@@ -7,6 +7,7 @@ import { ui as ui1 } from '../../../modules/beta_page/ui';
 import { ui as ui2 } from '../../../modules/beta_to_test/ui';
 import { ui as ui3 } from '../../../modules/gear_exchange/ui';
 import { ui as ui4 } from '../../../modules/location_library/ui';
+import { ui as ui5 } from '../../../modules/resource_booking/ui';
 
 export const MODULE_UI: readonly { id: string; ui: ModuleUi }[] = [
   { id: "beta_hq", ui: ui0 },
@@ -14,4 +15,5 @@ export const MODULE_UI: readonly { id: string; ui: ModuleUi }[] = [
   { id: "beta_to_test", ui: ui2 },
   { id: "gear_exchange", ui: ui3 },
   { id: "location_library", ui: ui4 },
+  { id: "resource_booking", ui: ui5 },
 ];

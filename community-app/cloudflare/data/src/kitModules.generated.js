@@ -62,5 +62,15 @@ export const KIT_MODULES = Object.freeze([
       "below": "locked"
     },
     "sample": false
+  },
+  {
+    "id": "resource_booking",
+    "parent": null,
+    "rule": {
+      "kind": "min",
+      "tier": "community",
+      "below": "locked"
+    },
+    "sample": false
   }
 ]);

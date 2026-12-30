@@ -7,6 +7,7 @@ import { routes as routes2 } from '../../../modules/beta_page/worker/routes.js';
 import { routes as routes3 } from '../../../modules/beta_to_test/worker/routes.js';
 import { routes as routes4 } from '../../../modules/gear_exchange/worker/routes.js';
 import { routes as routes5 } from '../../../modules/location_library/worker/routes.js';
+import { routes as routes6 } from '../../../modules/resource_booking/worker/routes.js';
 
 export const KIT_ROUTES = Object.freeze([
   { module: "example_hello", sample: true, routes: routes0 },
@@ -15,4 +16,5 @@ export const KIT_ROUTES = Object.freeze([
   { module: "beta_to_test", sample: false, routes: routes3 },
   { module: "gear_exchange", sample: false, routes: routes4 },
   { module: "location_library", sample: false, routes: routes5 },
+  { module: "resource_booking", sample: false, routes: routes6 },
 ]);
