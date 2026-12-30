@@ -1,0 +1,50 @@
+{
+  "module": {
+    "label": "Availability calendar",
+    "description": "Members mark the dates they’re free or booked, and Creator and Studio members find Actors & Crew free on given dates. Starts off."
+  },
+  "screen": {
+    "eyebrow": "Profile",
+    "title": "Availability",
+    "intro": "Mark the dates you’re free for work and the dates you’re booked, so you’re found for the right shoots."
+  },
+  "signIn": {
+    "title": "Sign in to see your availability",
+    "body": "Your calendar is part of your profile.",
+    "action": "Sign in"
+  },
+  "loadFailed": "Your calendar couldn’t be loaded.",
+  "retry": "Try again",
+  "state": {
+    "available": "Available",
+    "booked": "Booked"
+  },
+  "mine": {
+    "title": "Your dates",
+    "list": "Your date ranges",
+    "empty": "No dates marked yet. Add the dates you’re free or booked below.",
+    "range": "{{from}} to {{to}}",
+    "remove": "Remove",
+    "removeOne": "Remove {{dates}}",
+    "saved": "Saved.",
+    "rules": "Dates that overlap are joined into one range. Where Available and Booked overlap, Booked wins. Dates that have passed drop off."
+  },
+  "add": {
+    "from": "From",
+    "to": "To (leave empty for one day)",
+    "state": "I’m",
+    "note": "Note (optional, e.g. the project)",
+    "save": "Add these dates"
+  },
+  "find": {
+    "title": "Find people free on your dates",
+    "intro": "Members listed in Actors & Crew who marked every one of these days as Available and none as Booked.",
+    "side": "Who",
+    "both": "Actors and crew",
+    "actors": "Actors",
+    "crew": "Crew",
+    "search": "Search",
+    "none": "Nobody listed is free on all of those dates yet.",
+    "results": "People free on these dates"
+  }
+}

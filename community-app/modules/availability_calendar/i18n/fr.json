@@ -1,0 +1,50 @@
+{
+  "module": {
+    "label": "Calendrier de disponibilité",
+    "description": "Les membres indiquent les dates où ils sont libres ou pris, et les membres Creator et Studio trouvent des Acteurs et Équipe libres aux dates voulues. Désactivé au départ."
+  },
+  "screen": {
+    "eyebrow": "Profil",
+    "title": "Disponibilité",
+    "intro": "Indiquez les dates où vous êtes libre pour travailler et celles où vous êtes pris, pour qu’on vous trouve pour les bons tournages."
+  },
+  "signIn": {
+    "title": "Connectez-vous pour voir votre disponibilité",
+    "body": "Votre calendrier fait partie de votre profil.",
+    "action": "Se connecter"
+  },
+  "loadFailed": "Votre calendrier n’a pas pu être chargé.",
+  "retry": "Réessayer",
+  "state": {
+    "available": "Disponible",
+    "booked": "Pris"
+  },
+  "mine": {
+    "title": "Vos dates",
+    "list": "Vos plages de dates",
+    "empty": "Aucune date indiquée pour l’instant. Ajoutez ci-dessous les dates où vous êtes libre ou pris.",
+    "range": "du {{from}} au {{to}}",
+    "remove": "Retirer",
+    "removeOne": "Retirer {{dates}}",
+    "saved": "Enregistré.",
+    "rules": "Les dates qui se chevauchent sont réunies en une seule plage. Là où Disponible et Pris se chevauchent, Pris l’emporte. Les dates passées disparaissent."
+  },
+  "add": {
+    "from": "Du",
+    "to": "Au (laissez vide pour un seul jour)",
+    "state": "Je suis",
+    "note": "Note (facultatif, p. ex. le projet)",
+    "save": "Ajouter ces dates"
+  },
+  "find": {
+    "title": "Trouver des personnes libres à vos dates",
+    "intro": "Les membres d’Acteurs et Équipe qui ont indiqué chacun de ces jours comme Disponible et aucun comme Pris.",
+    "side": "Qui",
+    "both": "Acteurs et équipe",
+    "actors": "Acteurs",
+    "crew": "Équipe",
+    "search": "Rechercher",
+    "none": "Personne n’est encore libre à toutes ces dates.",
+    "results": "Personnes libres à ces dates"
+  }
+}

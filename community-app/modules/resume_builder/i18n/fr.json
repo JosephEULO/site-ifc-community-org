@@ -1,0 +1,76 @@
+{
+  "module": {
+    "label": "Créateur de CV",
+    "description": "Crée un CV d’une page, d’acteur ou de technicien, à partir du profil, à imprimer, enregistrer en PDF ou partager par lien. Désactivé au départ."
+  },
+  "screen": {
+    "eyebrow": "Profil",
+    "title": "CV",
+    "intro": "Un CV clair d’une page, fait à partir de ce qui est déjà sur votre profil. Choisissez ce qu’il montre, puis imprimez-le, enregistrez-le en PDF ou partagez un lien."
+  },
+  "signIn": {
+    "title": "Connectez-vous pour créer votre CV",
+    "body": "Votre CV est fait à partir de votre profil.",
+    "action": "Se connecter"
+  },
+  "preview": {
+    "title": "Votre CV",
+    "print": "Imprimer ou enregistrer en PDF",
+    "frame": "Votre CV, tel qu’il s’imprime",
+    "pdf": "Dans la fenêtre d’impression, choisissez Enregistrer au format PDF pour le télécharger."
+  },
+  "loadFailed": "Votre CV n’a pas pu être chargé.",
+  "retry": "Réessayer",
+  "saved": "Enregistré.",
+  "save": "Enregistrer et mettre à jour",
+  "fromProfile": "Les crédits, compétences, le matériel et le portrait viennent de votre profil.",
+  "editProfile": "Modifier votre profil",
+  "layout": {
+    "title": "Mise en page",
+    "actor": "Acteur",
+    "crew": "Technicien"
+  },
+  "show": {
+    "title": "Afficher",
+    "headshot": "Ma photo de profil comme portrait",
+    "location": "Ma ville"
+  },
+  "section": {
+    "acting-credits": "Rôles",
+    "filmography": "Filmographie",
+    "production-credits": "Crédits de production",
+    "training": "Formation",
+    "special-skills": "Compétences particulières",
+    "skills": "Compétences",
+    "equipment": "Matériel"
+  },
+  "contact": {
+    "title": "Coordonnées",
+    "note": "Aucune n’apparaît si vous ne la tapez pas ici. Utilisez des coordonnées que toute personne ayant le CV peut voir.",
+    "email": "E-mail",
+    "phone": "Téléphone",
+    "website": "Site web ou lien en bio"
+  },
+  "training": {
+    "title": "Formation",
+    "what": "Cours, diplôme ou atelier",
+    "where": "Où ou avec qui",
+    "year": "Année",
+    "remove": "Retirer",
+    "add": "Ajouter une formation"
+  },
+  "paper": {
+    "title": "Format",
+    "letter": "Lettre US",
+    "a4": "A4"
+  },
+  "share": {
+    "title": "Lien de partage",
+    "off": "Activez un lien pour envoyer votre CV à n’importe qui, même à des non-membres.",
+    "on": "Toute personne ayant ce lien peut voir votre CV. Arrêtez le partage pour désactiver le lien.",
+    "start": "Partager un lien",
+    "stop": "Arrêter le partage",
+    "failed": "Cela n’a pas marché. Réessayez."
+  },
+  "lookOnly": "Votre CV est fait à partir de votre profil dès que votre adhésion l’inclut."
+}

@@ -1,0 +1,27 @@
+{
+  "$schema": "../../src/core/modules/manifest.schema.json",
+  "id": "resume_builder",
+  "kind": "feature",
+  "parent": "members",
+  "group": "people",
+  "label": "Résumé builder",
+  "description": "Profile › Résumé: one click builds a one-page acting or crew résumé from what is already on the profile (credits, skills, equipment, the profile picture as headshot), plus training. US Letter or A4, saved as PDF from the print dialog, and a share link the member can turn on and off. No contact details show unless the member types them for the résumé. For Collective+ Talent, Creator (crew layout) and Studio. Folds under Members. Off hides it, stops shared links and keeps the choices. Starts off.",
+  "defaultOn": false,
+  "level": {
+    "pick": [
+      "talent",
+      "creator",
+      "studio"
+    ],
+    "below": "view"
+  },
+  "migrations": {
+    "block": [
+      270,
+      279
+    ]
+  },
+  "tables": [
+    "resume_settings"
+  ]
+}

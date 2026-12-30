@@ -1,0 +1,83 @@
+{
+  "module": {
+    "label": "Lecturas de guion",
+    "description": "Los anfitriones convierten un evento en una lectura de guion con personajes y fragmentos privados del guion; los miembros piden un personaje y el anfitrión confirma. Empieza apagado."
+  },
+  "screen": {
+    "eyebrow": "Eventos",
+    "title": "Lecturas de guion",
+    "intro": "Los guionistas escuchan su guion; los intérpretes leen. Pide un personaje y el anfitrión confirma el reparto."
+  },
+  "signIn": {
+    "title": "Inicia sesión para ver las lecturas de guion",
+    "body": "Las lecturas de guion son para miembros del Collective.",
+    "action": "Iniciar sesión"
+  },
+  "loadFailed": "No se pudieron cargar las lecturas de guion.",
+  "retry": "Intentar de nuevo",
+  "list": {
+    "label": "Próximas lecturas de guion",
+    "emptyTitle": "No hay lecturas de guion próximas",
+    "empty": "Cuando un anfitrión convierta un evento en lectura de guion, aparecerá aquí.",
+    "online": "En línea",
+    "event": "{{title}}, organizado por {{host}}",
+    "open_one": "Falta {{count}} lector",
+    "open_other": "Faltan {{count}} lectores",
+    "full": "Reparto completo",
+    "open_many": "Faltan {{count}} lectores"
+  },
+  "host": {
+    "title": "Organiza una lectura de guion",
+    "intro": "Tus próximos eventos fuera de una Sala. Convierte uno en lectura de guion para listar los personajes y compartir los fragmentos.",
+    "make": "Convertir en lectura de guion"
+  },
+  "read": {
+    "back": "‹ Todas las lecturas",
+    "missing": "Esta lectura de guion no está disponible",
+    "missingBody": "Puede que la hayan quitado, o que el evento no sea uno que puedas ver.",
+    "edit": "Editar",
+    "cancelled": "Este evento está cancelado.",
+    "roles": "Personajes"
+  },
+  "sides": {
+    "title": "Fragmentos",
+    "noneYet": "Aún no has compartido fragmentos. Edita para añadirlos.",
+    "private": "Los fragmentos son para los lectores confirmados.",
+    "hostNote": "Solo tú y tus lectores confirmados los ven.",
+    "readerNote": "Estás confirmado, así que puedes ver los fragmentos. Por favor, no los compartas.",
+    "open": "Abrir los fragmentos"
+  },
+  "role": {
+    "seats": "{{filled}} de {{seats}} asignados",
+    "readBy": "Lo lee",
+    "youRead": "Tú lees este personaje.",
+    "declined": "El anfitrión eligió a otra persona para este personaje.",
+    "asked": "Pediste leer este personaje. El anfitrión confirmará.",
+    "withdraw": "Retirarme",
+    "note": "Una nota para el anfitrión (opcional)",
+    "ask": "Pedir leerlo",
+    "full": "Este personaje ya está asignado.",
+    "asks": "Miembros que piden leer a {{name}}",
+    "confirm": "Confirmar",
+    "decline": "Rechazar",
+    "undo": "Deshacer {{name}}"
+  },
+  "edit": {
+    "title": "Editar la lectura de guion",
+    "make": "Convertir «{{title}}» en lectura de guion",
+    "intro": "Nombra el guion, lista los personajes y añade los fragmentos. La fecha, el lugar y las respuestas del evento no cambian.",
+    "script": "Título del guion",
+    "about": "Sobre el guion (opcional)",
+    "roles": "Personajes",
+    "roleName": "Personaje",
+    "roleAbout": "Sobre el personaje (opcional)",
+    "seats": "Lectores",
+    "removeRole": "Quitar",
+    "addRole": "Añadir un personaje",
+    "sides": "Fragmentos (las páginas a leer)",
+    "sidesLink": "O un enlace a los fragmentos (opcional)",
+    "privacy": "Solo tú y los lectores que confirmes pueden ver los fragmentos.",
+    "save": "Guardar",
+    "cancel": "Cancelar"
+  }
+}

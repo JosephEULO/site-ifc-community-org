@@ -2073,6 +2073,18 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": "live"
     },
     {
+      "id": "availability_calendar",
+      "label": "Availability calendar",
+      "description": "Profile › Availability: Collective+ Talent, Creator and Studio members mark date ranges as Available or Booked. Every signed-in member sees a member's next 90 days; Creator and Studio can search Actors & Crew for people free on given dates. Extends the Actors & Crew availability (open, from, booked), so it folds under Actors & Crew. Overlapping ranges merge and ended ones drop off. Off hides it and keeps the dates. Starts off.",
+      "group": "people",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-AVAILABILITY-CALENDAR",
+      "parent": "talent",
+      "gate": "talent"
+    },
+    {
       "id": "beta_hq",
       "label": "Pilot HQ",
       "description": "Pilot HQ, the members' hub for the pilot program: My scorecard shows a member's Pilot points, their step toward free months of Collective+, the multiplier in effect now and their To test progress; the To test tab is its own switch. Needs Pilot Builder points on. Starts off.",
@@ -2107,6 +2119,30 @@ export const MODULE_CATALOG = Object.freeze({
       "code": "F-BETA-TO-TEST",
       "parent": "beta_hq",
       "gate": "beta_hq"
+    },
+    {
+      "id": "resume_builder",
+      "label": "Résumé builder",
+      "description": "Profile › Résumé: one click builds a one-page acting or crew résumé from what is already on the profile (credits, skills, equipment, the profile picture as headshot), plus training. US Letter or A4, saved as PDF from the print dialog, and a share link the member can turn on and off. No contact details show unless the member types them for the résumé. For Collective+ Talent, Creator (crew layout) and Studio. Folds under Members. Off hides it, stops shared links and keeps the choices. Starts off.",
+      "group": "people",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-RESUME-BUILDER",
+      "parent": "members",
+      "gate": "members"
+    },
+    {
+      "id": "table_reads",
+      "label": "Table reads",
+      "description": "Events › Table reads: the host of an event (outside a Room) marks it as a table read, lists the characters and shares the script sides. Members ask to read a character; the host confirms or declines, one reader per character unless the host allows more. Sides show only to the host and confirmed readers. For Collective+ Talent, Creator and Studio. Folds under Events. Off hides it and keeps the data. Starts off.",
+      "group": "rooms_events",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-TABLE-READS",
+      "parent": "events",
+      "gate": "events"
     }
   ]
 });

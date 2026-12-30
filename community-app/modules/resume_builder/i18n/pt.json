@@ -1,0 +1,76 @@
+{
+  "module": {
+    "label": "Criador de currículo",
+    "description": "Cria um currículo de uma página, de atuação ou de equipe técnica, a partir do perfil, para imprimir, salvar em PDF ou compartilhar por link. Começa desligado."
+  },
+  "screen": {
+    "eyebrow": "Perfil",
+    "title": "Currículo",
+    "intro": "Um currículo limpo de uma página feito com o que já está no seu perfil. Escolha o que mostrar e depois imprima, salve em PDF ou compartilhe um link."
+  },
+  "signIn": {
+    "title": "Entre para criar seu currículo",
+    "body": "Seu currículo é feito a partir do seu perfil.",
+    "action": "Entrar"
+  },
+  "preview": {
+    "title": "Seu currículo",
+    "print": "Imprimir ou salvar em PDF",
+    "frame": "Seu currículo, como sai impresso",
+    "pdf": "Na janela de impressão, escolha Salvar como PDF para baixá-lo."
+  },
+  "loadFailed": "Não foi possível carregar seu currículo.",
+  "retry": "Tentar de novo",
+  "saved": "Salvo.",
+  "save": "Salvar e atualizar",
+  "fromProfile": "Créditos, habilidades, equipamento e a foto vêm do seu perfil.",
+  "editProfile": "Editar seu perfil",
+  "layout": {
+    "title": "Modelo",
+    "actor": "Atuação",
+    "crew": "Equipe técnica"
+  },
+  "show": {
+    "title": "Mostrar",
+    "headshot": "Minha foto de perfil como foto de rosto",
+    "location": "Minha localização"
+  },
+  "section": {
+    "acting-credits": "Créditos de atuação",
+    "filmography": "Filmografia",
+    "production-credits": "Créditos de produção",
+    "training": "Formação",
+    "special-skills": "Habilidades especiais",
+    "skills": "Habilidades",
+    "equipment": "Equipamento"
+  },
+  "contact": {
+    "title": "Dados de contato",
+    "note": "Nenhum aparece a menos que você digite aqui. Use dados que qualquer pessoa com o currículo possa ver.",
+    "email": "E-mail",
+    "phone": "Telefone",
+    "website": "Site ou link na bio"
+  },
+  "training": {
+    "title": "Formação",
+    "what": "Curso, diploma ou oficina",
+    "where": "Onde ou com quem",
+    "year": "Ano",
+    "remove": "Remover",
+    "add": "Adicionar formação"
+  },
+  "paper": {
+    "title": "Papel",
+    "letter": "Carta (EUA)",
+    "a4": "A4"
+  },
+  "share": {
+    "title": "Link para compartilhar",
+    "off": "Ative um link para enviar seu currículo a qualquer pessoa, mesmo quem não é membro.",
+    "on": "Qualquer pessoa com este link pode ver seu currículo. Pare de compartilhar para desativar o link.",
+    "start": "Compartilhar um link",
+    "stop": "Parar de compartilhar",
+    "failed": "Não funcionou. Tente de novo."
+  },
+  "lookOnly": "Seu currículo é feito a partir do seu perfil quando sua assinatura incluí-lo."
+}

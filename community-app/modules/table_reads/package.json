@@ -1,0 +1,11 @@
+{
+  "name": "@ifc-module/table_reads",
+  "private": true,
+  "type": "module",
+  "description": "Kit module table_reads. Its tests run with the app's (`pnpm test` and the data Worker's `npm test`); these scripts run only this module's.",
+  "scripts": {
+    "test": "pnpm --dir ../.. exec vitest run --project table_reads",
+    "test:worker": "cd ../../cloudflare/data && node --test ../../modules/table_reads/tests/worker/routes.test.mjs ../../modules/table_reads/tests/e2e/journey.test.mjs",
+    "check": "node ../../scripts/modules/check.mjs"
+  }
+}
