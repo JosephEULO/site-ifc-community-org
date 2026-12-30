@@ -1,0 +1,45 @@
+{
+  "module": {
+    "label": "Masterclasses",
+    "description": "Des sessions animées par des experts, bâties sur les Événements, avec un enregistrement à voir plus tard. Chacune peut être ouverte à tous ou demander Collective+ Emerging."
+  },
+  "list": {
+    "eyebrow": "Level-Up",
+    "title": "Masterclasses",
+    "intro": "Des sessions animées par des cinéastes en activité. Inscrivez-vous sur l’événement et regardez l’enregistrement ensuite.",
+    "badge": "Masterclass",
+    "plus": "Collective+ Emerging",
+    "online": "En ligne",
+    "with": "Avec",
+    "signUp": "S’inscrire",
+    "watch": "Voir l’enregistrement",
+    "locked": "L’enregistrement fait partie de Collective+ Emerging.",
+    "noRecording": "Pas encore d’enregistrement",
+    "upcoming": "À venir",
+    "past": "Masterclasses passées",
+    "noneUpcoming": "Pas encore de masterclass à venir",
+    "nonePast": "Pas encore de masterclass passée",
+    "failed": "Les masterclasses n’ont pas pu être chargées. Réessayez dans un instant.",
+    "manage": "Gérer les masterclasses"
+  },
+  "manage": {
+    "title": "Gérer les masterclasses",
+    "intro": "Choisissez un événement pour en faire une masterclass. Indiquez qui l’anime, ajoutez le lien de l’enregistrement une fois terminée et choisissez si elle demande Collective+ Emerging.",
+    "teamOnly": "Seuls les modérateurs et le Super Admin peuvent gérer les masterclasses.",
+    "noEvents": "Aucun événement récent ou à venir",
+    "plainEvent": "Événement",
+    "inRoom": "Privé à une Salle : les membres ne le verront pas dans Masterclasses",
+    "make": "En faire une masterclass",
+    "edit": "Modifier",
+    "unmark": "Ne plus être une masterclass",
+    "currentMember": "Intervenant actuel : {{name}}",
+    "handle": "Identifiant de l’intervenant, s’il est membre (laissez vide pour garder l’actuel)",
+    "guestName": "Nom de l’intervenant, s’il est invité",
+    "bio": "À propos de l’intervenant",
+    "recording": "Lien de l’enregistrement (https://…)",
+    "plusOnly": "L’enregistrement demande Collective+ Emerging",
+    "save": "Enregistrer",
+    "saved": "Enregistré",
+    "failed": "Ça n’a pas été enregistré : {{reason}}"
+  }
+}

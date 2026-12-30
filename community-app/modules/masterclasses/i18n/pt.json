@@ -1,0 +1,45 @@
+{
+  "module": {
+    "label": "Masterclasses",
+    "description": "Sessões conduzidas por especialistas, criadas a partir de Eventos, com uma gravação para ver depois. Cada uma pode ser aberta a todos ou exigir Collective+ Emerging."
+  },
+  "list": {
+    "eyebrow": "Level-Up",
+    "title": "Masterclasses",
+    "intro": "Sessões conduzidas por cineastas em atividade. Inscreva-se no evento e assista à gravação depois.",
+    "badge": "Masterclass",
+    "plus": "Collective+ Emerging",
+    "online": "On-line",
+    "with": "Com",
+    "signUp": "Inscrever-me",
+    "watch": "Assistir à gravação",
+    "locked": "A gravação faz parte do Collective+ Emerging.",
+    "noRecording": "Ainda sem gravação",
+    "upcoming": "Em breve",
+    "past": "Masterclasses anteriores",
+    "noneUpcoming": "Ainda não há masterclasses em breve",
+    "nonePast": "Ainda não há masterclasses anteriores",
+    "failed": "Não foi possível carregar as masterclasses. Tente de novo em instantes.",
+    "manage": "Gerenciar masterclasses"
+  },
+  "manage": {
+    "title": "Gerenciar masterclasses",
+    "intro": "Escolha um evento para torná-lo uma masterclass. Diga quem conduz, adicione o link da gravação quando terminar e escolha se exige Collective+ Emerging.",
+    "teamOnly": "Só moderadores e o Super Admin podem gerenciar masterclasses.",
+    "noEvents": "Nenhum evento recente ou próximo",
+    "plainEvent": "Evento",
+    "inRoom": "Privado de uma Sala: os membros não o verão em Masterclasses",
+    "make": "Tornar masterclass",
+    "edit": "Editar",
+    "unmark": "Deixar de ser masterclass",
+    "currentMember": "Instrutor agora: {{name}}",
+    "handle": "Usuário do instrutor, se for membro (deixe vazio para manter o atual)",
+    "guestName": "Nome do instrutor, se for convidado",
+    "bio": "Sobre o instrutor",
+    "recording": "Link da gravação (https://…)",
+    "plusOnly": "A gravação exige Collective+ Emerging",
+    "save": "Salvar",
+    "saved": "Salvo",
+    "failed": "Não foi salvo: {{reason}}"
+  }
+}

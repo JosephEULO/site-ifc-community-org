@@ -1,0 +1,45 @@
+{
+  "module": {
+    "label": "Masterclasses",
+    "description": "Expert-led sessions built on Events, with a recording to watch later. Each one can be open to all or need Collective+ Emerging."
+  },
+  "list": {
+    "eyebrow": "Level-Up",
+    "title": "Masterclasses",
+    "intro": "Sessions led by working filmmakers. Sign up on the event, and watch the recording afterwards.",
+    "badge": "Masterclass",
+    "plus": "Collective+ Emerging",
+    "online": "Online",
+    "with": "With",
+    "signUp": "Sign up",
+    "watch": "Watch the recording",
+    "locked": "The recording is part of Collective+ Emerging.",
+    "noRecording": "No recording yet",
+    "upcoming": "Coming up",
+    "past": "Past masterclasses",
+    "noneUpcoming": "No masterclasses coming up yet",
+    "nonePast": "No past masterclasses yet",
+    "failed": "The masterclasses couldn’t be loaded. Try again in a moment.",
+    "manage": "Manage masterclasses"
+  },
+  "manage": {
+    "title": "Manage masterclasses",
+    "intro": "Pick an event to make it a masterclass. Name the instructor, add the recording link after it ends, and choose whether it needs Collective+ Emerging.",
+    "teamOnly": "Only moderators and the Super Admin can manage masterclasses.",
+    "noEvents": "No recent or upcoming events",
+    "plainEvent": "Event",
+    "inRoom": "Private to a Room: members won’t see it in Masterclasses",
+    "make": "Make a masterclass",
+    "edit": "Edit",
+    "unmark": "Stop being a masterclass",
+    "currentMember": "Instructor now: {{name}}",
+    "handle": "Instructor’s handle, if they’re a member (leave empty to keep the current one)",
+    "guestName": "Instructor’s name, if they’re a guest",
+    "bio": "About the instructor",
+    "recording": "Recording link (https://…)",
+    "plusOnly": "Recording needs Collective+ Emerging",
+    "save": "Save",
+    "saved": "Saved",
+    "failed": "That didn’t save: {{reason}}"
+  }
+}
