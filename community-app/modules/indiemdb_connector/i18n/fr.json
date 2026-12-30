@@ -18,5 +18,9 @@
     "title": "Connectez-vous d’abord",
     "body": "Connectez-vous au Collective, puis revenez ici pour continuer vers IndieMDb.",
     "action": "Se connecter"
+  },
+  "off": {
+    "title": "IndieMDb est désactivé",
+    "body": "IndieMDb est désactivé pour le moment. Réessayez plus tard."
   }
 }

@@ -165,3 +165,19 @@ test('a project in a private or by-application Room can’t be published or show
   assert.equal((await w.call(PAGE(pid))).status, 404);
   await setSwitch('projects', true);
 });
+
+test('the IndieMDb site switch off stops everything below it: the page, publishing, answering and IndieMDb’s reads', async () => {
+  await allOn();
+  const owner = await person({ tier: 'filmmaker' });
+  const crew = await person();
+  const pid = await project(owner.id);
+  await join(pid, crew.id, 'Gaffer');
+  await pub(owner.token, pid, true);
+  await setSwitch('app_indiemdb', false);
+  for (const r of [await w.call('/m/indiemdb-projects/mine', { token: owner.token }), await pub(owner.token, pid, false), await answer(crew.token, pid, 'yes'),
+    await w.call(PAGE(pid)), await w.call(`/m/indiemdb-projects/link/${pid}`), await w.call(`/m/indiemdb-projects/people/${owner.handle}`)]) {
+    assert.equal(r.body.error, 'module_off');
+  }
+  await setSwitch('app_indiemdb', true);
+  assert.equal((await w.call(PAGE(pid))).status, 200);
+});

@@ -135,3 +135,16 @@ test('the team can take a member’s credits off IndieMDb, and it’s in the Aud
   const line = await w.db.prepare("select summary from audit_log where area = 'indiemdb' and target_id = ?1").bind(m.id).first();
   assert.match(line.summary, /off IndieMDb/);
 });
+
+test('the IndieMDb site switch off stops everything below it: own page, publishing and IndieMDb’s reads', async () => {
+  await setSwitch('indiemdb_connector', true); await setSwitch('indiemdb_profile', true);
+  const m = await person({ tier: 'talent', portfolio: PORTFOLIO });
+  await save(m.token, { published: true });
+  await setSwitch('app_indiemdb', false);
+  assert.equal((await w.call('/m/indiemdb-profile/me', { token: m.token })).body.error, 'module_off');
+  assert.equal((await save(m.token, { published: false })).body.error, 'module_off');
+  assert.equal((await w.call(P(m.handle))).body.error, 'module_off');
+  assert.equal((await w.call(`/m/indiemdb-profile/link/${m.handle}`)).body.error, 'module_off');
+  await setSwitch('app_indiemdb', true);
+  assert.equal((await w.call(P(m.handle))).status, 200);
+});

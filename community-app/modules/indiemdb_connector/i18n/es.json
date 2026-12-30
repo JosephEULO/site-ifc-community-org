@@ -18,5 +18,9 @@
     "title": "Inicia sesión primero",
     "body": "Inicia sesión en el Collective y vuelve aquí para continuar a IndieMDb.",
     "action": "Iniciar sesión"
+  },
+  "off": {
+    "title": "IndieMDb está desactivado",
+    "body": "IndieMDb está desactivado por ahora. Vuelve a intentarlo más tarde."
   }
 }

@@ -36,5 +36,9 @@
     "title": "Sign in first",
     "body": "Sign in to choose what IndieMDb shows.",
     "action": "Sign in"
+  },
+  "off": {
+    "title": "IndieMDb is switched off",
+    "body": "IndieMDb is switched off for now. Please try again later."
   }
 }

@@ -5,13 +5,14 @@
  * Every tap target is at least 44px tall.
  */
 import { useCallback, useEffect, useState } from 'react';
-import { Button, ButtonLink, Card, EmptyState, PageHeader, Skeleton, isSignedIn, moduleNamespace, useT, useViewer } from '@/core/public';
+import { Button, ButtonLink, Card, EmptyState, PageHeader, Skeleton, isSignedIn, isSwitchOn, moduleNamespace, useT, useViewer } from '@/core/public';
 import { projectsApi, type Answer, type Mine, type ProjectsApi } from '../client/api';
 
 const NS = moduleNamespace('indiemdb_projects');
 const tap = 'min-h-11';
 
 export default function Screen({ api = projectsApi }: { api?: ProjectsApi }) {
+  const siteOn = isSwitchOn('app_indiemdb');
   const { t } = useT(NS);
   const { viewer } = useViewer();
   const signedIn = isSignedIn(viewer);
@@ -19,9 +20,11 @@ export default function Screen({ api = projectsApi }: { api?: ProjectsApi }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   const load = useCallback(async () => setData(await api.mine()), [api]);
-  useEffect(() => { if (signedIn) void load(); }, [load, signedIn]);
+  useEffect(() => { if (signedIn && siteOn) void load(); }, [load, signedIn, siteOn]);
 
   const header = <PageHeader eyebrow={t('screen.eyebrow')} title={t('screen.title')}>{t('screen.intro')}</PageHeader>;
+  // The kit gates one level deep: this page is under the connector, which is under the IndieMDb site switch.
+  if (!siteOn) return <EmptyState page title={t('off.title')}>{t('off.body')}</EmptyState>;
   if (!signedIn) return <>{header}<EmptyState title={t('signIn.title')} action={<ButtonLink to="/sign-in" className={tap}>{t('signIn.action')}</ButtonLink>}>{t('signIn.body')}</EmptyState></>;
   if (data === undefined) return <>{header}<Skeleton className="h-48" /></>;
   if (data === null) return <>{header}<p role="alert">{t('screen.failed')}</p></>;

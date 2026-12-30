@@ -63,6 +63,8 @@ const asMember = (p) => ({ signedIn: true, id: p.id, role: p.platform_role });
 async function gate(env, actor) {
   const off = await requireLevel(env, actor, ID);
   if (off && off.status !== 403) return [off, null];
+  // requireLevel checks this feature and the connector; the IndieMDb site switch above the connector is checked here.
+  if (!isTeam(actor) && !(await allOn(env))) return [OFF(), null];
   return [null, off ? 'view' : 'full'];
 }
 

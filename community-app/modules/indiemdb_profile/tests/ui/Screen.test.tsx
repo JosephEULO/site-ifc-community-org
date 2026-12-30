@@ -5,9 +5,10 @@ import { MemoryRouter } from 'react-router';
 import Screen from '../../ui/Screen';
 import type { MyChoice, ProfileApi } from '../../client/api';
 
+const site = vi.hoisted(() => ({ on: true }));
 vi.mock('@/core/public', async (orig) => {
   const real = await orig<typeof import('@/core/public')>();
-  return { ...real, useViewer: () => ({ viewer: { member: { id: 'm1' } } }), isSignedIn: () => true };
+  return { ...real, useViewer: () => ({ viewer: { member: { id: 'm1' } } }), isSignedIn: () => true, isSwitchOn: (id: string) => (id === 'app_indiemdb' ? site.on : real.isSwitchOn(id)) };
 });
 
 const base: MyChoice = {
@@ -51,5 +52,14 @@ describe('indiemdb_profile screen', () => {
   it('says when the profile isn’t open to everyone', async () => {
     show(fake({ ...base, profile_public: false, published: true }));
     expect(await screen.findByRole('note')).toHaveTextContent('only members whose profile is open to everyone');
+  });
+
+  it('with the IndieMDb site switch off, says so and never calls the data service', async () => {
+    site.on = false;
+    const mine = vi.fn(async () => base);
+    show({ mine, save: vi.fn() });
+    expect(screen.getByText('IndieMDb is switched off')).toBeInTheDocument();
+    expect(mine).not.toHaveBeenCalled();
+    site.on = true;
   });
 });

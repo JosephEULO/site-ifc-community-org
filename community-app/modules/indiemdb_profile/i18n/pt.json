@@ -36,5 +36,9 @@
     "title": "Entre primeiro",
     "body": "Entre para escolher o que o IndieMDb mostra.",
     "action": "Entrar"
+  },
+  "off": {
+    "title": "O IndieMDb está desligado",
+    "body": "O IndieMDb está desligado por enquanto. Tente novamente mais tarde."
   }
 }

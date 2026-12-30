@@ -5,9 +5,10 @@ import { MemoryRouter } from 'react-router';
 import Screen from '../../ui/Screen';
 import type { Mine, ProjectsApi } from '../../client/api';
 
+const site = vi.hoisted(() => ({ on: true }));
 vi.mock('@/core/public', async (orig) => {
   const real = await orig<typeof import('@/core/public')>();
-  return { ...real, useViewer: () => ({ viewer: { member: { id: 'm1' } } }), isSignedIn: () => true };
+  return { ...real, useViewer: () => ({ viewer: { member: { id: 'm1' } } }), isSignedIn: () => true, isSwitchOn: (id: string) => (id === 'app_indiemdb' ? site.on : real.isSwitchOn(id)) };
 });
 
 const sample = (access: 'full' | 'view' = 'full'): Mine => ({
@@ -57,5 +58,14 @@ describe('indiemdb_projects screen', () => {
     show(api);
     expect(await screen.findByRole('button', { name: 'Publish to IndieMDb' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Name me' })).not.toBeDisabled();
+  });
+
+  it('with the IndieMDb site switch off, says so and never calls the data service', () => {
+    site.on = false;
+    const mine = vi.fn(async () => sample());
+    show({ mine, publish: vi.fn(), answer: vi.fn() });
+    expect(screen.getByText('IndieMDb is switched off')).toBeInTheDocument();
+    expect(mine).not.toHaveBeenCalled();
+    site.on = true;
   });
 });
