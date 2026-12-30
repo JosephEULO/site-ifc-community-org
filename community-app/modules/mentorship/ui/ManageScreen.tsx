@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { Button, Card, EmptyState, PageHeader, Skeleton, canModerate, fmtDate, moduleNamespace, useT, useViewer } from '@/core/public';
-import { closeReport, getManaged, setMentorStatus, type Managed } from '../client/api';
+import { closeReport, endPair, getManaged, setMentorStatus, type Managed } from '../client/api';
 
-export interface ManageApi { getManaged: typeof getManaged; setMentorStatus: typeof setMentorStatus; closeReport: typeof closeReport }
+export interface ManageApi { getManaged: typeof getManaged; setMentorStatus: typeof setMentorStatus; closeReport: typeof closeReport; endPair: typeof endPair }
 
 /** Mentorship › Manage (moderators and the Super Admin): approve mentors, see and end pairings, handle reports. */
-export default function ManageScreen({ api = { getManaged, setMentorStatus, closeReport } }: { api?: ManageApi }) {
+export default function ManageScreen({ api = { getManaged, setMentorStatus, closeReport, endPair } }: { api?: ManageApi }) {
   const { t } = useT(moduleNamespace('mentorship'));
   const { viewer } = useViewer();
   const team = canModerate(viewer);
@@ -21,6 +21,7 @@ export default function ManageScreen({ api = { getManaged, setMentorStatus, clos
   return (
     <>
       <PageHeader title={t('manage.title')}>{t('manage.intro')}</PageHeader>
+      <p className="mb-6 text-sm text-muted">{t('manage.privacy')}</p>
       <section aria-labelledby="reports" className="mb-10">
         <h2 id="reports" className="mb-3 font-display text-3xl">{t('manage.reports')}</h2>
         {data.reports.length === 0 ? <p className="text-sm text-muted">{t('manage.noReports')}</p> : (
@@ -65,7 +66,7 @@ export default function ManageScreen({ api = { getManaged, setMentorStatus, clos
             {data.pairs.map((p) => (
               <Card as="li" key={p.id} className="flex items-center justify-between gap-2 p-4">
                 <p className="text-sm">{p.mentor?.name ?? t('me.away')} → {p.mentee?.name ?? t('me.away')} · {p.status === 'active' ? t('me.since', { date: fmtDate(p.startedAt) }) : t('me.ended')}</p>
-                <Link to={`/learn/mentors/pairs/${p.id}`} className="text-sm underline">{t('me.open')}</Link>
+                {p.status === 'active' && <Button size="sm" variant="ghost" onClick={() => act(() => api.endPair(p.id, ''))}>{t('pair.end')}</Button>}
               </Card>
             ))}
           </ul>

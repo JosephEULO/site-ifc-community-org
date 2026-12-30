@@ -112,6 +112,7 @@
     "approve": "Approuver",
     "pause": "Mettre en pause",
     "remove": "Retirer",
-    "pairs": "Binômes"
+    "pairs": "Binômes",
+    "privacy": "Les messages d’un binôme sont privés. Vous ne pouvez les ouvrir que depuis un signalement ouvert, et chaque ouverture est inscrite dans le journal d’audit."
   }
 }

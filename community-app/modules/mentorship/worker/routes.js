@@ -183,12 +183,20 @@ export const routes = [
     handler: async ({ env, actor, params }) => {
       const refused = await gate(env, actor, { staff: true });
       if (refused) return refused;
-      if (!(await pairFor(env, actor, params.id))) return json({ error: 'not_found' }, 404);
+      const found = await pairFor(env, actor, params.id);
+      if (!found) return json({ error: 'not_found' }, 404);
+      const inPair = found.mentor_id === actor.id || found.mentee_id === actor.id;
+      // The team reads a pair's private thread only while someone in it has an open report, and every read is logged.
+      if (!inPair) {
+        const report = await env.DB.prepare("select id from mentorship_reports where mentorship_id = ?1 and status = 'open' limit 1").bind(found.id).first();
+        if (!report) return json({ error: 'report_needed', errors: ['A pairing’s messages are private. The team can read them only while a report about it is open.'] }, 403);
+        await auditStatement(env, actor.id, 'mentorship', 'Read a reported mentorship thread', { kind: 'mentorship', target: found.id, detail: { report: report.id }, action: 'view' }).run();
+      }
       const pair = await env.DB.prepare(`${PAIR_SELECT} where m.id = ?1`).bind(params.id).first();
       const { results } = await env.DB.prepare(`select id, author_id, body, created_at from mentorship_messages
         where mentorship_id = ?1 and hidden_at is null order by created_at limit 500`).bind(params.id).all();
       const other = pair.mentor_id === actor.id ? pair.mentee_id : pair.mentor_id;
-      const blocked = (pair.mentor_id === actor.id || pair.mentee_id === actor.id) && await blockedBetween(env, actor.id, other);
+      const blocked = inPair && await blockedBetween(env, actor.id, other);
       return json({
         pair: pairOut(pair), you: pair.mentor_id === actor.id ? 'mentor' : pair.mentee_id === actor.id ? 'mentee' : 'team',
         canWrite: pair.status === 'active' && !blocked && (pair.mentor_id === actor.id || pair.mentee_id === actor.id),

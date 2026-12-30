@@ -112,6 +112,7 @@
     "approve": "Aprovar",
     "pause": "Pausar",
     "remove": "Remover",
-    "pairs": "Duplas"
+    "pairs": "Duplas",
+    "privacy": "As mensagens de uma dupla são privadas. Você só pode abri-las a partir de uma denúncia aberta, e cada vez fica registrada no log de auditoria."
   }
 }

@@ -112,6 +112,7 @@
     "approve": "Aprobar",
     "pause": "Pausar",
     "remove": "Quitar",
-    "pairs": "Parejas"
+    "pairs": "Parejas",
+    "privacy": "Los mensajes de una pareja son privados. Solo puedes abrirlos desde un reporte abierto, y cada vez que lo haces queda en el registro de auditoría."
   }
 }

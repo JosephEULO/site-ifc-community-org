@@ -117,7 +117,7 @@ test('hidden members never appear; "nobody can message me" stops requests; at mo
   assert.equal((await post('/requests', asker.token, { mentorId: many[3].id, note: 'Hi' })).body.error, 'too_many_requests');
 });
 
-test('reports reach the team, who can read the thread, end the pairing and close the report; all audited', async () => {
+test('reports reach the team, who can read the thread only while it is reported, end the pairing and close the report; all audited', async () => {
   await setSwitch(true);
   const admin = await session('super_admin');
   const mod = await session('moderator', 'community');
@@ -125,6 +125,8 @@ test('reports reach the team, who can read the thread, end the pairing and close
   const mentee = await session('member', 'storyteller');
   const r = await post('/requests', mentee.token, { mentorId: m.id, note: 'Hi' });
   const { body: { pairId } } = await post(`/requests/${r.body.id}/accept`, m.token);
+  const early = await w.call(`${B}/pairs/${pairId}`, { token: mod.token });
+  assert.deepEqual([early.status, early.body.error], [403, 'report_needed'], 'the team can’t read a thread nobody reported');
   assert.equal((await post(`/pairs/${pairId}/report`, mentee.token, { reason: 'Rude messages' })).status, 201);
   const managed = await w.call(`${B}/manage`, { token: mod.token });
   const report = managed.body.reports.find((x) => x.pairId === pairId);
@@ -134,5 +136,20 @@ test('reports reach the team, who can read the thread, end the pairing and close
   assert.equal((await post(`/pairs/${pairId}/end`, mod.token, { reason: 'Report upheld' })).body.status, 'ended');
   assert.equal((await post(`/manage/reports/${report.id}/close`, mod.token)).status, 200);
   const audit = await w.db.prepare("select summary from audit_log where area = 'mentorship' and actor_id = ?1 order by id").bind(mod.id).all();
-  assert.deepEqual(audit.results.map((x) => x.summary), ['Ended a mentorship pairing', 'Closed a mentorship report']);
+  assert.deepEqual(audit.results.map((x) => x.summary), ['Read a reported mentorship thread', 'Ended a mentorship pairing', 'Closed a mentorship report']);
+});
+
+test('once the report is closed, the team can no longer read the thread', async () => {
+  await setSwitch(true);
+  const admin = await session('super_admin');
+  const m = await mentor(admin, 2, 'Closed Report Mentor');
+  const mentee = await session('member', 'storyteller');
+  const r = await post('/requests', mentee.token, { mentorId: m.id, note: 'Hi' });
+  const { body: { pairId } } = await post(`/requests/${r.body.id}/accept`, m.token);
+  await post(`/pairs/${pairId}/report`, m.token, { reason: 'Check please' });
+  assert.equal((await w.call(`${B}/pairs/${pairId}`, { token: admin.token })).status, 200);
+  const report = (await w.call(`${B}/manage`, { token: admin.token })).body.reports.find((x) => x.pairId === pairId);
+  await post(`/manage/reports/${report.id}/close`, admin.token);
+  assert.equal((await w.call(`${B}/pairs/${pairId}`, { token: admin.token })).status, 403);
+  assert.equal((await post(`/pairs/${pairId}/end`, admin.token, { reason: 'Team ended it' })).body.status, 'ended', 'the team can still end a pairing');
 });

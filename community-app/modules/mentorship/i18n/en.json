@@ -112,6 +112,7 @@
     "approve": "Approve",
     "pause": "Pause",
     "remove": "Remove",
-    "pairs": "Pairings"
+    "pairs": "Pairings",
+    "privacy": "A pairing’s messages are private. You can open one only from an open report, and each time you do it goes in the Audit log."
   }
 }

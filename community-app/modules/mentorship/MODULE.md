@@ -9,8 +9,9 @@ Experienced members offer mentoring with their topics, roles and how many mentee
 mentor** before they are listed (the plan's open question; this is the safer default and can be relaxed). A mentee
 browses mentors with room, sends a short request, and the mentor accepts or declines. Accepted pairs get a shared
 thread (the request note is its first message) and a check-in date that moves on each time they mark "We checked in".
-Either side can end the pairing or report it; moderators see every pairing and report, can read a thread, end a
-pairing and close a report.
+Either side can end the pairing or report it. Moderators see every pairing (names and dates, not messages) and every
+report; they can end a pairing and close a report. They can read a pairing's messages only while a report about it is
+open, and every such read is in the Audit log ("Read a reported mentorship thread").
 
 ## Switch and level
 
