@@ -170,7 +170,7 @@
     "heading": "Mois de Collective+ pour les tests",
     "track": {
       "founding": "Membre fondateur : {{steps}} étapes, jusqu’à {{cap}} mois",
-      "beta": "Pilot Tester : {{steps}} étapes, jusqu’à {{cap}} mois"
+      "pilot": "Pilot Member : {{steps}} étapes, jusqu’à {{cap}} mois"
     },
     "none": "Pas encore d’étape",
     "atStep": "Étape {{n}} sur {{total}}",

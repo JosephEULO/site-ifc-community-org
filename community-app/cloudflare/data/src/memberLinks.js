@@ -26,6 +26,12 @@ export const MEMBER_LINKS = {
   'beta_reward_grants.granted_by': 'null',
   'beta_reward_grants.profile_id': 'delete',
   'beta_reward_grants.reversed_by': 'null',
+  // Pilot HQ › To test (0380_beta_to_test.sql, PILOT-HQ-001). A member's own answers go with them; who added, changed or
+  // retired an item is only a link (the item is the community's list).
+  'beta_to_test_items.created_by': 'null',
+  'beta_to_test_items.retired_by': 'null',
+  'beta_to_test_items.updated_by': 'null',
+  'beta_to_test_results.profile_id': 'delete',
   'billing_customers.profile_id': 'delete',
   'bug_reports.reporter_id': 'delete',
   'bug_reports.triaged_by': 'null',

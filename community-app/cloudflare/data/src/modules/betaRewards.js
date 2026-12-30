@@ -3,10 +3,11 @@
 // beta_points needs beta_builder_scorecard), off to start. A missing row reads as off, and while it is off nothing here
 // reads the new tables.
 //
-// Beta points reach steps (beta_reward_steps): 12 for Founding Members, 6 for Beta Testers, then up to 4 bonus steps every
-// 100 points past the last one, and one more for testing in every phase. Each step is one free month of the Collective+
+// Pilot points reach steps (STEP_POINTS in betaRules.js, the same steps Pilot HQ › My scorecard shows): 12 for Founding
+// Members, 6 for Pilot Members, then up to 4 bonus steps every 100 points past the last one, and one more for testing in
+// every phase. Each step is one free month of the Collective+
 // option the member chose (builder_prefs.reward_path), recorded as a pending builder_rewards row. The caps always hold:
-// 18 months in all for Founding Members, 12 for Beta Testers.
+// 18 months in all for Founding Members, 12 for Pilot Members.
 //
 // The Super Admin approves or declines each one (POST /admin/builder/rewards/:id, builder.js). Approved months start right
 // away (owner: "Start on approval"): Talent or Creator is a collective_plus_extras row (source 'reward', with an end);
@@ -21,12 +22,13 @@ import { notifyStatements } from '../notify.js';
 import { gateOpen } from '../modules.js';
 import { btrim } from '../rules/profile.js';
 import { betaPointsOn } from './betaPoints.js';
-import { isFoundingMember } from './foundingMember.js';
+import { pilotStageOf } from './foundingMember.js';
+import { BASE_STEPS as RULE_STEPS, MONTH_CAPS, standing } from './betaRules.js';
 
-/** The most free months in all, effort bonus included (owner, Dec 2026). */
-export const REWARD_CAPS = Object.freeze({ founding: 18, beta: 12 });
+/** The most free months in all, effort bonus included (owner, Dec 2026): betaRules.js, one source with Pilot HQ. */
+export const REWARD_CAPS = MONTH_CAPS;
 /** The base steps before the bonus steps. */
-export const BASE_STEPS = Object.freeze({ founding: 12, beta: 6 });
+export const BASE_STEPS = RULE_STEPS;
 /** The four testing phases: testing in all of them is worth one more month. */
 const PHASES = ['desktop', 'mobile', 'tablet', 'release_candidate'];
 /** The level ids the Collective+ options become. talent_creator is both extras. */
@@ -65,17 +67,16 @@ export function stepsFor(steps, points) {
 export const levelOfStep = (track, s) => (s.kind === 'bonus' ? `bonus_${s.step - BASE_STEPS[track]}` : `step_${s.step}`);
 
 /**
- * Founding Members (joined before 2027, or granted by hand) are on the founding track; everyone else on beta. The rule is
- * read whether or not the Founding Member badge is switched on: the badge switch only decides whether it is shown.
+ * Founding Members (joined before 2027, or granted by hand) are on the founding track; everyone else on pilot
+ * (pilotStageOf, the same rule Pilot HQ uses). Read whether or not the Founding Member badge is switched on.
  */
 export async function trackOf(env, profileId) {
-  const p = await env.DB.prepare(`select p.created_at, p.is_ai, o.status from profiles p left join founding_member_overrides o on o.profile_id = p.id
-    where p.id = ?1`).bind(profileId).first();
-  return p && p.is_ai !== 1 && isFoundingMember(p.created_at, p.status ?? null) ? 'founding' : 'beta';
+  return (await pilotStageOf(env, profileId)) === 'founding' ? 'founding' : 'pilot';
 }
 
-async function stepsOf(env, track) {
-  return (await env.DB.prepare('select step, kind, points, months from beta_reward_steps where track = ?1 order by step').bind(track).all()).results;
+/** A track's steps (base, then bonus), from betaRules.js: one source for the engine, My scorecard and /beta. */
+export function stepsOf(track) {
+  return standing(track, 0).steps.map(({ step, kind, points, months }) => ({ step, kind, points, months }));
 }
 
 /** Months a member has earned so far: pending or approved (declined and reversed ones don't count). */
@@ -99,7 +100,7 @@ async function testedEveryPhase(env, profileId) {
  */
 export async function giveSteps(env, profileId, total) {
   const track = await trackOf(env, profileId);
-  const { reached } = stepsFor(await stepsOf(env, track), total);
+  const { reached } = stepsFor(stepsOf(track), total);
   const { results: had } = await env.DB.prepare("select level from builder_rewards where profile_id = ?1 and kind = 'free_time'").bind(profileId).all();
   const has = new Set(had.map((r) => r.level));
   const due = reached.map((s) => ({ level: levelOfStep(track, s), months: s.months })).filter((s) => !has.has(s.level));
@@ -128,7 +129,7 @@ export async function giveSteps(env, profileId, total) {
 /** What GET /builder/me adds while beta_rewards is on: the member's track, step, next step and months. */
 export async function stepView(env, profileId, total) {
   const track = await trackOf(env, profileId);
-  const steps = await stepsOf(env, track);
+  const steps = stepsOf(track);
   const { reached, next } = stepsFor(steps, total);
   const current = reached.length ? reached[reached.length - 1] : null;
   return {

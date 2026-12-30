@@ -6,13 +6,13 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { startWorker } from './helpers.mjs';
 import { sha256Hex } from '../src/actor.js';
-import { BASE_STEPS, PATH_TIERS, REWARD_CAPS, addMonths, levelOfStep, stepsFor } from '../src/modules/betaRewards.js';
+import { BASE_STEPS, PATH_TIERS, REWARD_CAPS, addMonths, levelOfStep, stepsFor, stepsOf } from '../src/modules/betaRewards.js';
 
 // The rules, on their own ------------------------------------------------------------------------------------------
 
 test('the caps, base steps and Collective+ options are the owner’s', () => {
-  assert.deepEqual({ ...REWARD_CAPS }, { founding: 18, beta: 12 });
-  assert.deepEqual({ ...BASE_STEPS }, { founding: 12, beta: 6 });
+  assert.deepEqual({ ...REWARD_CAPS }, { founding: 18, pilot: 12 });
+  assert.deepEqual({ ...BASE_STEPS }, { founding: 12, pilot: 6 });
   assert.deepEqual(PATH_TIERS.emerging, ['storyteller']);
   assert.deepEqual(PATH_TIERS.creator, ['filmmaker']);
   assert.deepEqual(PATH_TIERS.talent_creator, ['talent', 'filmmaker']);
@@ -30,7 +30,7 @@ test('steps reached and the next one; bonus steps are recorded as bonus_1..4', (
   assert.equal(stepsFor(steps, 60).reached.length, 2);
   assert.equal(stepsFor(steps, 60).next.points, 360);
   assert.equal(stepsFor(steps, 999).next, null);
-  assert.equal(levelOfStep('beta', steps[2]), 'bonus_1');
+  assert.equal(levelOfStep('pilot', steps[2]), 'bonus_1');
   assert.equal(levelOfStep('founding', { step: 13, kind: 'bonus' }), 'bonus_1');
   assert.equal(levelOfStep('founding', { step: 4, kind: 'step' }), 'step_4');
 });
@@ -74,16 +74,16 @@ before(async () => {
 });
 after(async () => { await w?.mf.dispose(); });
 
-test('the migration seeds the switch off and both tracks’ steps', async () => {
+test('the migration seeds the switch off; both tracks’ steps come from betaRules.js (one source with Pilot HQ)', async () => {
   assert.equal((await w.db.prepare("select enabled from community_modules where id = 'beta_rewards'").first()).enabled, 0);
-  const rows = (await w.db.prepare('select track, step, kind, points, months from beta_reward_steps order by track, step').all()).results;
-  const founding = rows.filter((r) => r.track === 'founding');
-  const beta = rows.filter((r) => r.track === 'beta');
+  assert.equal(await w.db.prepare("select name from sqlite_master where name = 'beta_reward_steps'").first(), null);
+  const founding = stepsOf('founding');
+  const pilot = stepsOf('pilot');
   assert.deepEqual(founding.filter((r) => r.kind === 'step').map((r) => r.points), [25, 60, 100, 150, 200, 260, 320, 390, 460, 540, 620, 700]);
   assert.deepEqual(founding.filter((r) => r.kind === 'bonus').map((r) => r.points), [800, 900, 1000, 1100]);
-  assert.deepEqual(beta.filter((r) => r.kind === 'step').map((r) => r.points), [25, 60, 100, 150, 200, 260]);
-  assert.deepEqual(beta.filter((r) => r.kind === 'bonus').map((r) => r.points), [360, 460, 560, 660]);
-  assert.ok(rows.every((r) => r.months === 1));
+  assert.deepEqual(pilot.filter((r) => r.kind === 'step').map((r) => r.points), [25, 60, 100, 150, 200, 260]);
+  assert.deepEqual(pilot.filter((r) => r.kind === 'bonus').map((r) => r.points), [360, 460, 560, 660]);
+  assert.ok([...founding, ...pilot].every((r) => r.months === 1));
 });
 
 test('off: no steps are given, /builder/me has no steps, the admin view has no approved list, and Reverse is refused', async () => {
@@ -141,9 +141,9 @@ test('Beta Testers (joined in 2027) have 6 steps, then bonus steps every 100 poi
   await give(dev, 300); // 760
   const levels = (await rewards(dev)).map((r) => r.level).sort();
   assert.deepEqual(levels, ['bonus_1', 'bonus_2', 'bonus_3', 'bonus_4', 'step_1', 'step_2', 'step_3', 'step_4', 'step_5', 'step_6']);
-  assert.ok((await rewards(dev)).every((r) => r.track === 'beta'));
+  assert.ok((await rewards(dev)).every((r) => r.track === 'pilot'));
   const me = (await get(dev, '/builder/me')).body.steps;
-  assert.deepEqual([me.track, me.cap, me.base_steps, me.step, me.step_kind, me.next_step], ['beta', 12, 6, 10, 'bonus', null]);
+  assert.deepEqual([me.track, me.cap, me.base_steps, me.step, me.step_kind, me.next_step], ['pilot', 12, 6, 10, 'bonus', null]);
 });
 
 test('the cap holds: earlier free months count, and a step is cut short or not given past it', async () => {
@@ -367,7 +367,6 @@ test('reversing Emerging: a grant we made goes back; an extension comes off the 
 test('before the migration (no tables, no switch row): nothing breaks and nothing new is read', async () => {
   await w.db.batch([
     w.db.prepare('drop table if exists beta_reward_grants'),
-    w.db.prepare('drop table if exists beta_reward_steps'),
     w.db.prepare("delete from community_modules where id = 'beta_rewards'"),
   ]);
   const sam = await person();

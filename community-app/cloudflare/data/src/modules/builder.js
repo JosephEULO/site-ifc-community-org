@@ -29,8 +29,8 @@
 // free month of the member's chosen Collective+ option, pending until the Super Admin approves it. Approved months start
 // right away (owner, Dec 2026: "Start on approval"), extending any grant the member already has, never shortening it.
 import { hideHibernatedSql } from './hibernation.js';
-import { BETA_POINTS, BUG_LEVELS, COMMUNITY_REASONS, boosted, defaultLevel, deviceClass } from './betaRules.js';
-import { betaOnlySql, betaPointsOn, boostFor, boostNow } from './betaPoints.js';
+import { BETA_POINTS, BUG_LEVELS, COMMUNITY_REASONS, TO_TEST_REASONS, boosted, defaultLevel, deviceClass, toTestRoom } from './betaRules.js';
+import { betaOnlySql, betaPointsOn, boostFor, boostNow, toTestUsed } from './betaPoints.js';
 import { approvedRewards, betaRewardsOn, giveSteps, grantStatements, REWARD_CAPS, stepView } from './betaRewards.js';
 import { member, superAdmin } from '../policies.js';
 import { json, readJson, nowIso } from '../http.js';
@@ -115,18 +115,51 @@ async function communityOf(env, profileId) {
  * multiplier for when it happened (`at`, ISO) and on which device. No daily cap: every one is confirmed by the team
  * (To test points have their own cap, with To test). Returns the points recorded (0 when nothing was).
  */
-async function awardBeta(env, { profileId, kind, sourceId, reason, by, device = null, at }) {
+async function awardBeta(env, { profileId, kind, sourceId, reason, by, device = null, at, room = Infinity, told = true }) {
   if (!(await countsAsPerson(env, profileId))) return 0;
   const had = await env.DB.prepare('select 1 from builder_points where source_kind = ?1 and source_id = ?2 and reason = ?3 and reversed_at is null').bind(kind, sourceId, reason).first();
   if (had) return 0;
   const base = BETA_POINTS[reason];
   const { boost, factor, phase_id: phase } = await boostFor(env, { profileId, reason, device, at });
-  const points = boosted(base, factor);
+  // room: what a daily cap still allows (To test); the entry keeps its base points and multiplier either way.
+  const points = Math.min(boosted(base, factor), Math.max(0, room));
+  if (points <= 0) return 0;
   await env.DB.prepare(`insert or ignore into builder_points (id, profile_id, source_kind, source_id, reason, points, base_points, boost, boost_factor, device, phase_id, created_by, created_at, earned_on)
     values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)`)
     .bind(crypto.randomUUID(), profileId, kind, sourceId, reason, points, base, boost, boost ? factor : null, device, phase, by ?? null, nowIso(), at.slice(0, 10)).run();
-  await afterPoints(env, profileId, by, reason);
+  await afterPoints(env, profileId, by, reason, told);
   return points;
+}
+
+// To test (Pilot HQ, modules/beta_to_test; docs/beta/BETA-PROGRAM.md build step 4) -----------------------------------
+// The member's own answer is the action, so these are recorded when they answer (no team review), within the 20-a-day
+// To test cap; the team can reverse any entry from Admin like every other one. The member sees the points on the page,
+// so no notification is sent for each answer. Only while Beta points (beta_points) are on; otherwise nothing is recorded.
+
+/**
+ * Points for one To test item finished on one kind of device (sourceId names the member, the item and the device: the ledger keeps one entry per source and reason): 2, and 2 more when
+ * nobody had finished it on that kind of device before (untested), each raised by the best multiplier and kept within
+ * today's To test room. Once per item and device. Returns the points recorded.
+ */
+export async function recordToTestPoints(env, { profileId, sourceId, device, untested = false, at = nowIso() }) {
+  if (!(await scorecardOn(env)) || !(await betaPointsOn(env))) return 0;
+  let given = 0;
+  for (const reason of untested ? TO_TEST_REASONS : ['to_test_done']) {
+    const room = toTestRoom(await toTestUsed(env, profileId, at.slice(0, 10)));
+    given += await awardBeta(env, { profileId, kind: 'to_test', sourceId, reason, by: profileId, device, at, room, told: false });
+  }
+  return given;
+}
+
+/** Takes back a To test item's points on one device (the member changed their answer to Skip). */
+export async function takeBackToTestPoints(env, { sourceId, by }) {
+  await reverse(env, 'to_test', sourceId, by, 'Answer changed', [...TO_TEST_REASONS]);
+}
+
+/** +10 once a member has finished every To test item of a phase on one kind of device (sourceId names the member, the phase and the device). */
+export async function recordPhaseCompletePoints(env, { profileId, sourceId, device, at = nowIso() }) {
+  if (!(await scorecardOn(env)) || !(await betaPointsOn(env))) return 0;
+  return awardBeta(env, { profileId, kind: 'phase', sourceId, reason: 'phase_complete', by: profileId, device, at, told: false });
 }
 
 /** Today's points from feedback (bug reports and ideas only), for the daily cap. */
@@ -158,10 +191,9 @@ async function award(env, { profileId, kind, sourceId, reason, by }) {
 
 /** Reverses an item's live entries (all reasons, or the ones named). */
 async function reverse(env, kind, sourceId, by, note, reasons = null) {
-  const only = reasons ? ` and reason in (${reasons.map((_, i) => `?${i + 5}`).join(',')})` : '';
-  await env.DB.prepare(`update builder_points set reversed_at = ?3, reversed_by = ?4, reverse_note = 'Review changed' where source_kind = ?1 and source_id = ?2 and reversed_at is null${only}`)
-    .bind(kind, sourceId, nowIso(), by ?? null, ...(reasons ?? [])).run();
-  void note;
+  const only = reasons ? ` and reason in (${reasons.map((_, i) => `?${i + 6}`).join(',')})` : '';
+  await env.DB.prepare(`update builder_points set reversed_at = ?3, reversed_by = ?4, reverse_note = ?5 where source_kind = ?1 and source_id = ?2 and reversed_at is null${only}`)
+    .bind(kind, sourceId, nowIso(), by ?? null, note ?? 'Review changed', ...(reasons ?? [])).run();
 }
 
 /** Months of free membership already earned (pending or approved; declined ones don't count toward the cap). */

@@ -27,6 +27,18 @@ export function isFoundingMember(createdAt, override = null) {
   return Number.isFinite(t) && t < CUTOFF_MS;
 }
 
+/**
+ * The pilot stage a member is in (docs/beta/BETA-PROGRAM.md, Stages): 'founding' for Founding Members (joined before the
+ * cutoff, or granted by hand), 'pilot' for everyone who joins from Jan 1, 2027. Read whether or not the badge is
+ * switched on: the badge switch only decides whether it is shown. Null for someone who isn't here.
+ */
+export async function pilotStageOf(env, profileId) {
+  const p = await env.DB.prepare(`select p.created_at, p.is_ai, o.status from profiles p left join founding_member_overrides o on o.profile_id = p.id
+    where p.id = ?1`).bind(profileId).first();
+  if (!p) return null;
+  return p.is_ai !== 1 && isFoundingMember(p.created_at, p.status ?? null) ? 'founding' : 'pilot';
+}
+
 /** The switch: on only when its row says so (it starts off; a missing row reads as off). */
 export async function foundingMemberBadgeOn(env) {
   const row = await env.DB.prepare("select enabled from community_modules where id = 'founding_member_badge'").first();

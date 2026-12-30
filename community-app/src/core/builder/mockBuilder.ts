@@ -55,7 +55,7 @@ const rewardsOn = () => on() && adminStore.isModuleOn('beta_points') && adminSto
 const PATH_TIERS: Record<RewardPath, RewardGrant['tier'][]> = { emerging: ['storyteller'], talent: ['talent'], creator: ['filmmaker'], talent_creator: ['talent', 'filmmaker'] };
 const stepTable = (track: RewardTrack): Omit<RewardStep, 'reached'>[] => REWARD_STEP_POINTS[track]
   .map((points, i) => ({ step: i + 1, kind: i < REWARD_BASE_STEPS[track] ? 'step' as const : 'bonus' as const, points, months: 1 }));
-const trackOf = (profileId: string): RewardTrack => { const m = getMemberById(profileId); return m && foundingByRule(m) ? 'founding' : 'beta'; };
+const trackOf = (profileId: string): RewardTrack => { const m = getMemberById(profileId); return m && foundingByRule(m) ? 'founding' : 'pilot'; };
 const levelOfStep = (track: RewardTrack, s: { step: number; kind: 'step' | 'bonus' }): RewardLevel =>
   (s.kind === 'bonus' ? `bonus_${s.step - REWARD_BASE_STEPS[track]}` : `step_${s.step}`);
 function addMonths(iso: string, n: number): string {

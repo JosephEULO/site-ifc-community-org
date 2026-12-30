@@ -35,11 +35,11 @@ export const levelFor = (points: number): BuilderLevel | null => [...LEVELS].rev
  * Collective+ option. Founding Members have 12 steps, Beta Testers 6, then up to 4 bonus steps every 100 points and one
  * more month for testing in every phase. Never more than these months in all (earlier free months count too).
  */
-export const REWARD_CAPS = { founding: 18, beta: 12 } as const;
-export const REWARD_BASE_STEPS = { founding: 12, beta: 6 } as const;
+export const REWARD_CAPS = { founding: 18, pilot: 12 } as const;
+export const REWARD_BASE_STEPS = { founding: 12, pilot: 6 } as const;
 export const REWARD_STEP_POINTS = {
   founding: [25, 60, 100, 150, 200, 260, 320, 390, 460, 540, 620, 700, 800, 900, 1000, 1100],
-  beta: [25, 60, 100, 150, 200, 260, 360, 460, 560, 660],
+  pilot: [25, 60, 100, 150, 200, 260, 360, 460, 560, 660],
 } as const;
 export type RewardTrack = keyof typeof REWARD_CAPS;
 /** A reward's level: one of the earlier levels, a step (step_N), a bonus step (bonus_K, from 1) or the every-phase month. */

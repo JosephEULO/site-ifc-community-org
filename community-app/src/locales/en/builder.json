@@ -149,7 +149,7 @@
     "heading": "Collective+ months for testing",
     "track": {
       "founding": "Founding Member: {{steps}} steps, up to {{cap}} months",
-      "beta": "Pilot Tester: {{steps}} steps, up to {{cap}} months"
+      "pilot": "Pilot Member: {{steps}} steps, up to {{cap}} months"
     },
     "none": "No step yet",
     "atStep": "Step {{n}} of {{total}}",
