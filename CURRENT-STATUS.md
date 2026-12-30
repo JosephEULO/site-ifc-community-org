@@ -60,7 +60,7 @@ Kept by the build log thread (LOGKEEP-001), the only agent editing this file and
 | Leaderboard + public /changelog (PILOT-LB-001, PILOT-CL-001) | none yet | **Building** (branch claude/project-thread-0wt9fi) | | not reviewed yet |
 | Beta emails as drafts | none yet | **Building** | | not reviewed yet |
 | Casting alerts + self-tape uploads | none yet | **Building** | | not reviewed yet |
-| Learning set; talent and crew tools; matching; IndieMDb connector; ecosystem modules | none | **Waiting for owner** to start | | |
+| Learning set; talent and crew tools; collaboration matching; IndieMDb connector; ecosystem modules | none yet | **Building** (an engineer thread each, started Dec 30 ~15:02 UTC) | | not reviewed yet |
 
 - Other open PRs, none live: #175, #174 (draft), #173 (draft), #166, #163, #161, #151, #150, #149, #130, #100, #86 (draft), #176, #180 (draft, replaced by merged #189).
 - The invite form opening by itself on the main site lives in site-ifc-landing-org (PR #53), reported live by the coordinating session; not checked here.
