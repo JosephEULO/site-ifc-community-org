@@ -5,12 +5,14 @@ import { routes as routes0 } from '../../../modules/_example_hello/worker/routes
 import { routes as routes1 } from '../../../modules/beta_hq/worker/routes.js';
 import { routes as routes2 } from '../../../modules/beta_page/worker/routes.js';
 import { routes as routes3 } from '../../../modules/beta_to_test/worker/routes.js';
-import { routes as routes4 } from '../../../modules/location_library/worker/routes.js';
+import { routes as routes4 } from '../../../modules/gear_exchange/worker/routes.js';
+import { routes as routes5 } from '../../../modules/location_library/worker/routes.js';
 
 export const KIT_ROUTES = Object.freeze([
   { module: "example_hello", sample: true, routes: routes0 },
   { module: "beta_hq", sample: false, routes: routes1 },
   { module: "beta_page", sample: false, routes: routes2 },
   { module: "beta_to_test", sample: false, routes: routes3 },
-  { module: "location_library", sample: false, routes: routes4 },
+  { module: "gear_exchange", sample: false, routes: routes4 },
+  { module: "location_library", sample: false, routes: routes5 },
 ]);

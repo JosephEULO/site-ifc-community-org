@@ -2109,6 +2109,18 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": "beta_hq"
     },
     {
+      "id": "gear_exchange",
+      "label": "Gear exchange",
+      "description": "Film gear members lend, give away or swap with each other (up to 40 live items each). Another member sends a request, with the days they need it for a loan; the owner accepts or declines and marks a loan returned. No money changes hands through IFC: no prices, fees or deposits are stored. A moderator or the Super Admin can hide an item with a reason. Starts off.",
+      "group": "production",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "module",
+      "code": "M-GEAR-EXCHANGE",
+      "parent": null,
+      "gate": null
+    },
+    {
       "id": "location_library",
       "label": "Location library",
       "description": "Places members could film at, shared with the community: the kind of place, the area only (a city or neighbourhood, never a street address), what is there, how access works and what permits are needed. Members search the library, save places and share up to 50 of their own; a moderator or the Super Admin can hide a place with a reason. Starts off.",

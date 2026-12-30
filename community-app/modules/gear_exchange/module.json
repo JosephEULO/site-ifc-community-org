@@ -1,0 +1,24 @@
+{
+  "$schema": "../../src/core/modules/manifest.schema.json",
+  "id": "gear_exchange",
+  "kind": "module",
+  "parent": null,
+  "group": "production",
+  "label": "Gear exchange",
+  "description": "Film gear members lend, give away or swap with each other (up to 40 live items each). Another member sends a request, with the days they need it for a loan; the owner accepts or declines and marks a loan returned. No money changes hands through IFC: no prices, fees or deposits are stored. A moderator or the Super Admin can hide an item with a reason. Starts off.",
+  "defaultOn": false,
+  "level": {
+    "min": "community",
+    "below": "locked"
+  },
+  "migrations": {
+    "block": [
+      120,
+      129
+    ]
+  },
+  "tables": [
+    "gear_exchange_items",
+    "gear_exchange_requests"
+  ]
+}
