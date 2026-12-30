@@ -1,0 +1,78 @@
+{
+  "module": {
+    "label": "Parcours d’apprentissage",
+    "description": "Des parcours pas à pas faits de ressources, d’événements, de défis, de vidéos et de courtes leçons. Les membres commencent un parcours, cochent les étapes et voient leur progression. Pour Collective+ Emerging et plus."
+  },
+  "level": {
+    "beginner": "Débutant",
+    "intermediate": "Intermédiaire",
+    "advanced": "Avancé"
+  },
+  "kind": {
+    "resource": "Ressource",
+    "event": "Événement",
+    "challenge": "Défi",
+    "video": "Vidéo",
+    "lesson": "Leçon"
+  },
+  "list": {
+    "eyebrow": "Level-Up",
+    "title": "Parcours d’apprentissage",
+    "intro": "Des parcours pas à pas à travers ce que le Collective propose déjà. Choisissez-en un et avancez à votre rythme.",
+    "empty": "Pas encore de parcours",
+    "emptyBody": "L’équipe écrit les premiers parcours. Revenez bientôt.",
+    "steps": "Étapes : {{count}}",
+    "progress": "{{done}} sur {{steps}} faites",
+    "finished": "Terminé",
+    "open": "Ouvrir le parcours",
+    "failed": "Les parcours n’ont pas pu être chargés. Réessayez dans un instant.",
+    "manage": "Gérer les parcours"
+  },
+  "path": {
+    "back": "Tous les parcours",
+    "start": "Commencer ce parcours",
+    "started": "Vous avez commencé ce parcours",
+    "finished": "Vous avez terminé ce parcours. Bravo !",
+    "progress": "{{done}} étapes sur {{steps}} faites",
+    "markDone": "Marquer comme fait",
+    "markNotDone": "Marquer comme non fait",
+    "open": "Ouvrir",
+    "notFound": "Ce parcours n’est pas ici",
+    "notFoundBody": "Il a peut-être été retiré ou renommé.",
+    "draft": "Brouillon : seule l’équipe voit ce parcours",
+    "failed": "Ça n’a pas été enregistré. Réessayez."
+  },
+  "manage": {
+    "title": "Gérer les parcours d’apprentissage",
+    "intro": "Écrivez des parcours, ordonnez leurs étapes et publiez-les. Les membres ne voient que les parcours publiés.",
+    "teamOnly": "Seuls les modérateurs et le Super Admin peuvent gérer les parcours.",
+    "new": "Nouveau parcours",
+    "edit": "Modifier",
+    "remove": "Retirer",
+    "removeConfirm": "Retirer « {{title}} » ? La progression des membres est conservée.",
+    "publish": "Publier",
+    "unpublish": "Remettre en brouillon",
+    "draft": "Brouillon",
+    "published": "Publié",
+    "stats": "{{steps}} étapes · {{started}} commencés · {{finished}} terminés",
+    "fieldTitle": "Titre",
+    "fieldSlug": "Nom dans l’adresse web",
+    "fieldSummary": "Résumé",
+    "fieldLevel": "Niveau",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "steps": "Étapes",
+    "addStep": "Ajouter une étape",
+    "stepKind": "Type",
+    "stepTitle": "Titre de l’étape",
+    "stepRef": "Id de la ressource, de l’événement ou du défi",
+    "stepUrl": "Lien de la vidéo (https://…)",
+    "stepBody": "Texte de la leçon",
+    "up": "Monter",
+    "down": "Descendre",
+    "removeStep": "Retirer l’étape",
+    "saveSteps": "Enregistrer les étapes",
+    "saved": "Enregistré",
+    "failed": "Ça n’a pas été enregistré : {{reason}}"
+  }
+}

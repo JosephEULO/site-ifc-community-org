@@ -76,5 +76,50 @@ export const MANIFEST_MODULES = [
       "below": "locked"
     },
     "sample": false
+  },
+  {
+    "id": "learning_paths",
+    "label": "Learning paths",
+    "description": "Step-by-step paths, like \"Your first short film\", made of resources, events, challenges, video links and short written lessons. Members start a path, tick steps off and see their progress; staff write and order paths in Learning paths › Manage. For Collective+ Emerging and up. Starts off.",
+    "kind": "feature",
+    "parent": "lab_applications",
+    "group": "learn",
+    "defaultOn": false,
+    "rule": {
+      "kind": "min",
+      "tier": "storyteller",
+      "below": "locked"
+    },
+    "sample": false
+  },
+  {
+    "id": "masterclasses",
+    "label": "Masterclasses",
+    "description": "Expert-led sessions built on Events: staff mark an event as a masterclass, name its instructor (a member or a guest) and add the recording link after it ends. Members see upcoming masterclasses and past recordings; each one can be open to all or need Collective+ Emerging. Starts off.",
+    "kind": "feature",
+    "parent": "events",
+    "group": "learn",
+    "defaultOn": false,
+    "rule": {
+      "kind": "min",
+      "tier": "community",
+      "below": "locked"
+    },
+    "sample": false
+  },
+  {
+    "id": "mentorship",
+    "label": "Mentorship",
+    "description": "Experienced members offer mentoring and newer members ask for it. Mentors list their topics and how many mentees they take; the team approves each mentor; a mentee sends a short request; accepted pairs get a shared thread and check-ins. Moderators can see and end a pairing. For Collective+ Emerging and up (Talent included). Starts off.",
+    "kind": "module",
+    "parent": null,
+    "group": "learn",
+    "defaultOn": false,
+    "rule": {
+      "kind": "min",
+      "tier": "storyteller",
+      "below": "locked"
+    },
+    "sample": false
   }
 ] as const;

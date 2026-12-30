@@ -1,0 +1,118 @@
+{
+  "module": {
+    "label": "Mentoría",
+    "description": "Los miembros con experiencia ofrecen mentoría y los más nuevos la piden. El equipo aprueba a los mentores; las parejas aceptadas tienen un hilo compartido y seguimientos. Para Collective+ Emerging y superior."
+  },
+  "mentors": {
+    "eyebrow": "Level-Up",
+    "title": "Mentores",
+    "intro": "Miembros con experiencia ofrecen su tiempo. Encuentra a alguien que conozca lo que estás haciendo y pídeselo.",
+    "mine": "Mi mentoría",
+    "manage": "Gestionar mentoría",
+    "topic": "Tema",
+    "search": "Buscar",
+    "sent": "Tu solicitud se envió a {{name}}.",
+    "failed": "No se pudo cargar. Inténtalo de nuevo en un momento.",
+    "empty": "Ahora no hay mentores con espacio",
+    "emptyBody": "Vuelve pronto, u ofrécete como mentor.",
+    "become": "Ser mentor",
+    "topics": "Temas",
+    "open": "Espacio para: {{count}}",
+    "note": "Una nota breve: en qué trabajas y con qué te gustaría ayuda",
+    "send": "Enviar solicitud",
+    "cancel": "Cancelar",
+    "ask": "Pedir mentoría"
+  },
+  "me": {
+    "answered": {
+      "accepted": "Aceptada. Tu hilo compartido está abierto.",
+      "declined": "Rechazada.",
+      "withdrawn": "Solicitud retirada."
+    },
+    "away": "Un miembro ausente",
+    "mentoring": "Mentoreando a {{name}}",
+    "mentoredBy": "Con la mentoría de {{name}}",
+    "back": "Mentores",
+    "title": "Mi mentoría",
+    "intro": "Tus parejas, tus solicitudes y tu perfil de mentor.",
+    "pairs": "Parejas",
+    "noPairs": "Aún no hay parejas",
+    "since": "Desde {{date}}",
+    "ended": "Terminada",
+    "open": "Abrir",
+    "received": "Solicitudes para ti",
+    "accept": "Aceptar",
+    "decline": "Rechazar",
+    "sent": "Solicitudes que enviaste",
+    "noSent": "Aún no se lo has pedido a nadie.",
+    "status": {
+      "pending": "En espera",
+      "accepted": "Aceptada",
+      "declined": "Rechazada",
+      "withdrawn": "Retirada"
+    },
+    "withdraw": "Retirar",
+    "saved": {
+      "pending": "Gracias. El equipo revisará pronto tu perfil de mentor.",
+      "approved": "Guardado. Apareces como mentor.",
+      "paused": "En pausa. No recibirás solicitudes nuevas hasta que vuelvas."
+    },
+    "be": "Ser mentor",
+    "removed": "El equipo te quitó de la lista de mentores. Escríbeles si quieres hablarlo.",
+    "beIntro": "Comparte lo que sabes. El equipo aprueba a cada mentor nuevo antes de mostrarlo.",
+    "mentorStatus": {
+      "pending": "Esperando al equipo",
+      "approved": "Visible",
+      "paused": "En pausa",
+      "removed": "Quitado"
+    },
+    "topics": "Temas, separados por comas (por ejemplo: dirección, producción)",
+    "roles": "Tus roles, separados por comas",
+    "bio": "Sobre ti como mentor",
+    "capacity": "Cuántos aprendices aceptas a la vez",
+    "update": "Guardar",
+    "offer": "Ofrecerme como mentor",
+    "pause": "Pausar solicitudes nuevas",
+    "resume": "Volver a recibir solicitudes"
+  },
+  "pair": {
+    "notFound": "Esta pareja no está aquí",
+    "back": "Volver",
+    "next": "Próximo seguimiento: {{date}}",
+    "endedOn": "Terminó el {{date}}",
+    "thread": "Mensajes",
+    "by": {
+      "you": "Tú",
+      "mentor": "Mentor",
+      "mentee": "Aprendiz",
+      "team": "Equipo"
+    },
+    "write": "Escribe un mensaje",
+    "send": "Enviar",
+    "checkIn": "Hicimos el seguimiento",
+    "checkedIn": "Anotado. La fecha del próximo seguimiento avanzó.",
+    "endWhy": "¿Por qué la terminas? (opcional)",
+    "reportWhy": "¿Qué pasó? Los moderadores lo verán.",
+    "end": "Terminar pareja",
+    "report": "Reportar",
+    "endedNote": "La pareja terminó.",
+    "reported": "Gracias. Los moderadores lo revisarán."
+  },
+  "manage": {
+    "title": "Gestionar mentoría",
+    "teamOnly": "Solo los moderadores y el Super Admin pueden gestionar la mentoría.",
+    "intro": "Aprueba mentores nuevos, revisa y termina parejas y atiende reportes.",
+    "reports": "Reportes abiertos",
+    "noReports": "No hay reportes abiertos.",
+    "openPair": "Abrir la pareja",
+    "closeReport": "Cerrar reporte",
+    "mentors": "Mentores",
+    "noMentors": "Aún nadie se ha ofrecido como mentor.",
+    "capacity": "Acepta {{count}}",
+    "approve": "Aprobar",
+    "pause": "Pausar",
+    "remove": "Quitar",
+    "pairs": "Parejas",
+    "privacy": "Los mensajes de una pareja son privados. Solo puedes abrirlos desde un reporte abierto, y cada vez que lo haces queda en el registro de auditoría."
+  }
+}

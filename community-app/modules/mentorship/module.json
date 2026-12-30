@@ -1,0 +1,13 @@
+{
+  "$schema": "../../src/core/modules/manifest.schema.json",
+  "id": "mentorship",
+  "kind": "module",
+  "parent": null,
+  "group": "learn",
+  "label": "Mentorship",
+  "description": "Experienced members offer mentoring and newer members ask for it. Mentors list their topics and how many mentees they take; the team approves each mentor; a mentee sends a short request; accepted pairs get a shared thread and check-ins. Moderators can see and end a pairing. For Collective+ Emerging and up (Talent included). Starts off.",
+  "defaultOn": false,
+  "level": { "min": "emerging", "below": "locked" },
+  "migrations": { "block": [210, 219] },
+  "tables": ["mentor_profiles", "mentorship_requests", "mentorships", "mentorship_messages", "mentorship_reports"]
+}

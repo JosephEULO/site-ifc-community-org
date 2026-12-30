@@ -52,5 +52,35 @@ export const KIT_MODULES = Object.freeze([
       "below": "locked"
     },
     "sample": false
+  },
+  {
+    "id": "learning_paths",
+    "parent": "lab_applications",
+    "rule": {
+      "kind": "min",
+      "tier": "storyteller",
+      "below": "locked"
+    },
+    "sample": false
+  },
+  {
+    "id": "masterclasses",
+    "parent": "events",
+    "rule": {
+      "kind": "min",
+      "tier": "community",
+      "below": "locked"
+    },
+    "sample": false
+  },
+  {
+    "id": "mentorship",
+    "parent": null,
+    "rule": {
+      "kind": "min",
+      "tier": "storyteller",
+      "below": "locked"
+    },
+    "sample": false
   }
 ]);

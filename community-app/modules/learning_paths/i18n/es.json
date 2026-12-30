@@ -1,0 +1,78 @@
+{
+  "module": {
+    "label": "Rutas de aprendizaje",
+    "description": "Rutas paso a paso hechas de recursos, eventos, retos, videos y lecciones cortas. Los miembros empiezan una ruta, marcan los pasos y ven su progreso. Para Collective+ Emerging y superior."
+  },
+  "level": {
+    "beginner": "Principiante",
+    "intermediate": "Intermedio",
+    "advanced": "Avanzado"
+  },
+  "kind": {
+    "resource": "Recurso",
+    "event": "Evento",
+    "challenge": "Reto",
+    "video": "Video",
+    "lesson": "Lección"
+  },
+  "list": {
+    "eyebrow": "Level-Up",
+    "title": "Rutas de aprendizaje",
+    "intro": "Rutas paso a paso por lo que el Collective ya tiene. Elige una y avanza a tu ritmo.",
+    "empty": "Aún no hay rutas",
+    "emptyBody": "El equipo está escribiendo las primeras rutas. Vuelve pronto.",
+    "steps": "Pasos: {{count}}",
+    "progress": "{{done}} de {{steps}} hechos",
+    "finished": "Terminada",
+    "open": "Abrir ruta",
+    "failed": "No se pudieron cargar las rutas. Inténtalo de nuevo en un momento.",
+    "manage": "Gestionar rutas"
+  },
+  "path": {
+    "back": "Todas las rutas",
+    "start": "Empezar esta ruta",
+    "started": "Empezaste esta ruta",
+    "finished": "Terminaste esta ruta. ¡Bien hecho!",
+    "progress": "{{done}} de {{steps}} pasos hechos",
+    "markDone": "Marcar como hecho",
+    "markNotDone": "Marcar como no hecho",
+    "open": "Abrir",
+    "notFound": "Esta ruta no está aquí",
+    "notFoundBody": "Puede que la hayan retirado o renombrado.",
+    "draft": "Borrador: solo el equipo puede ver esta ruta",
+    "failed": "No se guardó. Inténtalo de nuevo."
+  },
+  "manage": {
+    "title": "Gestionar rutas de aprendizaje",
+    "intro": "Escribe rutas, ordena sus pasos y publícalas. Los miembros solo ven las rutas publicadas.",
+    "teamOnly": "Solo los moderadores y el Super Admin pueden gestionar rutas.",
+    "new": "Nueva ruta",
+    "edit": "Editar",
+    "remove": "Quitar",
+    "removeConfirm": "¿Quitar “{{title}}”? Se conserva el progreso de los miembros.",
+    "publish": "Publicar",
+    "unpublish": "Pasar a borradores",
+    "draft": "Borrador",
+    "published": "Publicada",
+    "stats": "{{steps}} pasos · {{started}} empezadas · {{finished}} terminadas",
+    "fieldTitle": "Título",
+    "fieldSlug": "Nombre en la dirección web",
+    "fieldSummary": "Resumen",
+    "fieldLevel": "Nivel",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "steps": "Pasos",
+    "addStep": "Añadir un paso",
+    "stepKind": "Tipo",
+    "stepTitle": "Título del paso",
+    "stepRef": "Id del recurso, evento o reto",
+    "stepUrl": "Enlace del video (https://…)",
+    "stepBody": "Texto de la lección",
+    "up": "Subir",
+    "down": "Bajar",
+    "removeStep": "Quitar paso",
+    "saveSteps": "Guardar pasos",
+    "saved": "Guardado",
+    "failed": "No se guardó: {{reason}}"
+  }
+}

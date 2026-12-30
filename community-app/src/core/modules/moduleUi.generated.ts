@@ -6,10 +6,16 @@ import { ui as ui0 } from '../../../modules/beta_emails/ui';
 import { ui as ui1 } from '../../../modules/beta_hq/ui';
 import { ui as ui2 } from '../../../modules/beta_page/ui';
 import { ui as ui3 } from '../../../modules/beta_to_test/ui';
+import { ui as ui4 } from '../../../modules/learning_paths/ui';
+import { ui as ui5 } from '../../../modules/masterclasses/ui';
+import { ui as ui6 } from '../../../modules/mentorship/ui';
 
 export const MODULE_UI: readonly { id: string; ui: ModuleUi }[] = [
   { id: "beta_emails", ui: ui0 },
   { id: "beta_hq", ui: ui1 },
   { id: "beta_page", ui: ui2 },
   { id: "beta_to_test", ui: ui3 },
+  { id: "learning_paths", ui: ui4 },
+  { id: "masterclasses", ui: ui5 },
+  { id: "mentorship", ui: ui6 },
 ];

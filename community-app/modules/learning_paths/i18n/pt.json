@@ -1,0 +1,78 @@
+{
+  "module": {
+    "label": "Trilhas de aprendizagem",
+    "description": "Trilhas passo a passo feitas de recursos, eventos, desafios, vídeos e lições curtas. Os membros começam uma trilha, marcam os passos e veem o progresso. Para Collective+ Emerging e acima."
+  },
+  "level": {
+    "beginner": "Iniciante",
+    "intermediate": "Intermediário",
+    "advanced": "Avançado"
+  },
+  "kind": {
+    "resource": "Recurso",
+    "event": "Evento",
+    "challenge": "Desafio",
+    "video": "Vídeo",
+    "lesson": "Lição"
+  },
+  "list": {
+    "eyebrow": "Level-Up",
+    "title": "Trilhas de aprendizagem",
+    "intro": "Trilhas passo a passo pelo que o Collective já tem. Escolha uma e siga no seu ritmo.",
+    "empty": "Ainda não há trilhas",
+    "emptyBody": "A equipe está escrevendo as primeiras trilhas. Volte em breve.",
+    "steps": "Passos: {{count}}",
+    "progress": "{{done}} de {{steps}} feitos",
+    "finished": "Concluída",
+    "open": "Abrir trilha",
+    "failed": "Não foi possível carregar as trilhas. Tente de novo em instantes.",
+    "manage": "Gerenciar trilhas"
+  },
+  "path": {
+    "back": "Todas as trilhas",
+    "start": "Começar esta trilha",
+    "started": "Você começou esta trilha",
+    "finished": "Você concluiu esta trilha. Muito bem!",
+    "progress": "{{done}} de {{steps}} passos feitos",
+    "markDone": "Marcar como feito",
+    "markNotDone": "Marcar como não feito",
+    "open": "Abrir",
+    "notFound": "Esta trilha não está aqui",
+    "notFoundBody": "Ela pode ter sido retirada ou renomeada.",
+    "draft": "Rascunho: só a equipe vê esta trilha",
+    "failed": "Não foi salvo. Tente de novo."
+  },
+  "manage": {
+    "title": "Gerenciar trilhas de aprendizagem",
+    "intro": "Escreva trilhas, ordene os passos e publique. Os membros só veem trilhas publicadas.",
+    "teamOnly": "Só moderadores e o Super Admin podem gerenciar trilhas.",
+    "new": "Nova trilha",
+    "edit": "Editar",
+    "remove": "Remover",
+    "removeConfirm": "Remover “{{title}}”? O progresso dos membros é mantido.",
+    "publish": "Publicar",
+    "unpublish": "Voltar para rascunhos",
+    "draft": "Rascunho",
+    "published": "Publicada",
+    "stats": "{{steps}} passos · {{started}} começadas · {{finished}} concluídas",
+    "fieldTitle": "Título",
+    "fieldSlug": "Nome no endereço web",
+    "fieldSummary": "Resumo",
+    "fieldLevel": "Nível",
+    "save": "Salvar",
+    "cancel": "Cancelar",
+    "steps": "Passos",
+    "addStep": "Adicionar um passo",
+    "stepKind": "Tipo",
+    "stepTitle": "Título do passo",
+    "stepRef": "Id do recurso, evento ou desafio",
+    "stepUrl": "Link do vídeo (https://…)",
+    "stepBody": "Texto da lição",
+    "up": "Subir",
+    "down": "Descer",
+    "removeStep": "Remover passo",
+    "saveSteps": "Salvar passos",
+    "saved": "Salvo",
+    "failed": "Não foi salvo: {{reason}}"
+  }
+}

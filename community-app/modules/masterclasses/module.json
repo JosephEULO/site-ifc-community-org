@@ -1,0 +1,13 @@
+{
+  "$schema": "../../src/core/modules/manifest.schema.json",
+  "id": "masterclasses",
+  "kind": "feature",
+  "parent": "events",
+  "group": "learn",
+  "label": "Masterclasses",
+  "description": "Expert-led sessions built on Events: staff mark an event as a masterclass, name its instructor (a member or a guest) and add the recording link after it ends. Members see upcoming masterclasses and past recordings; each one can be open to all or need Collective+ Emerging. Starts off.",
+  "defaultOn": false,
+  "level": { "min": "community", "below": "locked" },
+  "migrations": { "block": [190, 199] },
+  "tables": ["masterclasses"]
+}

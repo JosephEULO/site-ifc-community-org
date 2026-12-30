@@ -1,0 +1,51 @@
+{
+  "module": {
+    "label": "Masterclasses",
+    "description": "Sesiones dirigidas por expertos, creadas sobre Eventos, con una grabación para ver después. Cada una puede estar abierta a todos o requerir Collective+ Emerging."
+  },
+  "list": {
+    "eyebrow": "Level-Up",
+    "title": "Masterclasses",
+    "intro": "Sesiones dirigidas por cineastas en activo. Inscríbete en el evento y mira la grabación después.",
+    "badge": "Masterclass",
+    "plus": "Collective+ Emerging",
+    "online": "En línea",
+    "with": "Con",
+    "signUp": "Inscribirme",
+    "watch": "Ver la grabación",
+    "locked": "La grabación es parte de Collective+ Emerging.",
+    "noRecording": "Aún no hay grabación",
+    "upcoming": "Próximas",
+    "past": "Masterclasses pasadas",
+    "noneUpcoming": "Aún no hay masterclasses próximas",
+    "nonePast": "Aún no hay masterclasses pasadas",
+    "failed": "No se pudieron cargar las masterclasses. Inténtalo de nuevo en un momento.",
+    "manage": "Gestionar masterclasses"
+  },
+  "manage": {
+    "title": "Gestionar masterclasses",
+    "intro": "Elige un evento para convertirlo en masterclass. Indica quién la imparte, añade el enlace de la grabación cuando termine y decide si requiere Collective+ Emerging.",
+    "teamOnly": "Solo los moderadores y el Super Admin pueden gestionar masterclasses.",
+    "noEvents": "No hay eventos recientes ni próximos",
+    "plainEvent": "Evento",
+    "inRoom": "Privado de una Sala: los miembros no lo verán en Masterclasses",
+    "make": "Convertir en masterclass",
+    "edit": "Editar",
+    "unmark": "Dejar de ser masterclass",
+    "currentMember": "Instructor ahora: {{name}}",
+    "handle": "Usuario del instructor, si es miembro (déjalo vacío para mantener el actual)",
+    "guestName": "Nombre del instructor, si es invitado",
+    "bio": "Sobre el instructor",
+    "recording": "Enlace de la grabación (https://…)",
+    "plusOnly": "La grabación requiere Collective+ Emerging",
+    "save": "Guardar",
+    "saved": "Guardado",
+    "failed": "No se guardó: {{reason}}"
+  },
+  "guest": {
+    "title": "Las masterclasses son para miembros",
+    "body": "Inicia sesión para ver las próximas sesiones y las grabaciones anteriores. Por ahora, se entra por invitación.",
+    "request": "Solicitar una invitación",
+    "signIn": "Iniciar sesión"
+  }
+}

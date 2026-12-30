@@ -2119,6 +2119,42 @@ export const MODULE_CATALOG = Object.freeze({
       "code": "F-BETA-TO-TEST",
       "parent": "beta_hq",
       "gate": "beta_hq"
+    },
+    {
+      "id": "learning_paths",
+      "label": "Learning paths",
+      "description": "Step-by-step paths, like \"Your first short film\", made of resources, events, challenges, video links and short written lessons. Members start a path, tick steps off and see their progress; staff write and order paths in Learning paths › Manage. For Collective+ Emerging and up. Starts off.",
+      "group": "learn",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-LEARNING-PATHS",
+      "parent": "lab_applications",
+      "gate": "lab_applications"
+    },
+    {
+      "id": "masterclasses",
+      "label": "Masterclasses",
+      "description": "Expert-led sessions built on Events: staff mark an event as a masterclass, name its instructor (a member or a guest) and add the recording link after it ends. Members see upcoming masterclasses and past recordings; each one can be open to all or need Collective+ Emerging. Starts off.",
+      "group": "learn",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-MASTERCLASSES",
+      "parent": "events",
+      "gate": "events"
+    },
+    {
+      "id": "mentorship",
+      "label": "Mentorship",
+      "description": "Experienced members offer mentoring and newer members ask for it. Mentors list their topics and how many mentees they take; the team approves each mentor; a mentee sends a short request; accepted pairs get a shared thread and check-ins. Moderators can see and end a pairing. For Collective+ Emerging and up (Talent included). Starts off.",
+      "group": "learn",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "module",
+      "code": "M-MENTORSHIP",
+      "parent": null,
+      "gate": null
     }
   ]
 });
