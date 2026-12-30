@@ -143,6 +143,42 @@ test('a moderator hides gear with a reason, audited; members can’t hide', asyn
   assert.equal((await post(boss, `${I}/${item.id}/hide`, { hidden: false })).body.status, 'available');
 });
 
+test('shown again after a hide, gear goes back to how it was: lent gear can still be marked returned, given gear stays given', async () => {
+  await switchTo(true);
+  const loan = await list(ann, { ...light, title: 'Lent then hidden', category: 'grip' });
+  const r = await post(ben, `${I}/${loan.id}/requests`, { message: 'Shoot', wanted_from: day(2), wanted_to: day(4) });
+  await put(ann, `/m/gear-exchange/requests/${r.body.id}`, { action: 'accept' });
+  await post(mod, `${I}/${loan.id}/hide`, { hidden: true, reason: 'Checking a report' });
+  assert.equal((await post(mod, `${I}/${loan.id}/hide`, { hidden: false })).body.status, 'lent');
+  assert.equal((await get(ann, `${I}/${loan.id}`)).body.item.lent_until, day(4));
+  assert.equal((await put(ann, `/m/gear-exchange/requests/${r.body.id}`, { action: 'returned' })).body.item_status, 'available');
+
+  const gift = await list(ann, { ...light, title: 'Given then hidden', offer: 'give' });
+  const g = await post(ben, `${I}/${gift.id}/requests`, { message: 'Please' });
+  await put(ann, `/m/gear-exchange/requests/${g.body.id}`, { action: 'accept' });
+  await post(mod, `${I}/${gift.id}/hide`, { hidden: true, reason: 'Checking' });
+  assert.equal((await post(mod, `${I}/${gift.id}/hide`, { hidden: false })).body.status, 'given');
+});
+
+test('two accepts at once on the same gear: only one wins', async () => {
+  await switchTo(true);
+  const item = await list(ann, { ...light, title: 'Race lens', category: 'lens', offer: 'give' });
+  const r1 = await post(ben, `${I}/${item.id}/requests`, { message: 'Me' });
+  const r2 = await post(cal, `${I}/${item.id}/requests`, { message: 'Me too' });
+  const both = await Promise.all([r1, r2].map((r) => put(ann, `/m/gear-exchange/requests/${r.body.id}`, { action: 'accept' })));
+  assert.deepEqual(both.map((x) => x.status).sort(), [200, 409]);
+  const reqs = (await get(ann, `${I}/${item.id}`)).body.requests;
+  assert.equal(reqs.filter((x) => x.status === 'accepted').length, 1);
+});
+
+test('gear of a hibernated member doesn’t show', async () => {
+  await switchTo(true);
+  const hal = await person();
+  const item = await list(hal, { ...light, title: 'Sleepy gear' });
+  await w.db.prepare("insert into member_activity (profile_id, last_active_at, hibernated_at, updated_at) values (?1, '2026-01-01T00:00:00Z', '2026-06-01T00:00:00Z', '2026-06-01T00:00:00Z')").bind(hal.id).run();
+  assert.equal((await get(ben, `${I}/${item.id}`)).status, 404);
+});
+
 test('a member can list up to 40 live items', async () => {
   await switchTo(true);
   const fay = await person();

@@ -26,9 +26,10 @@ export const cleanLines = (s, max) => (typeof s === 'string' ? s.replace(/\r\n?/
 export const looksLikeAddress = (s) => /\b\d{1,5}[a-z]?\s+[\p{L}'. -]{2,40}\b(street|st|avenue|ave|road|rd|boulevard|blvd|lane|ln|drive|dr|way|court|ct|place|pl)\b/iu.test(s)
   || /\b\d{1,5}[a-z]?,?\s+(rue|calle|rua|avenida|av|avenue|via|boulevard|bd)\b/iu.test(s);
 
-/** The SQL that keeps people the viewer may see: not deleted, not a demo or AI guide, no block either way. ?1 is the viewer. */
+/** The SQL that keeps people the viewer may see: not deleted, not a demo or AI guide, not hibernated, no block either way. ?1 is the viewer. */
 const VISIBLE_OWNER = `p.deleted_at is null and p.trashed_at is null and p.is_demo = 0 and p.is_ai = 0
-  and not exists (select 1 from member_blocks b where (b.blocker_id = ?1 and b.blocked_id = x.owner_id) or (b.blocker_id = x.owner_id and b.blocked_id = ?1))`;
+  and not exists (select 1 from member_blocks b where (b.blocker_id = ?1 and b.blocked_id = x.owner_id) or (b.blocker_id = x.owner_id and b.blocked_id = ?1))
+  and not exists (select 1 from member_activity hib where hib.profile_id = x.owner_id and hib.hibernated_at is not null)`;
 
 /** The fields a member sends, checked. partial: only the fields present. Returns { out } or { error }. */
 export function placeFields(b, { partial }) {
@@ -189,7 +190,7 @@ async function hide({ env, actor, request, params }) {
   if (actor.viewAs) return VIEW_AS();
   const no = await requireLevel(env, actor, ID);
   if (no) return no;
-  const was = isPlaceId(params.id) ? await env.DB.prepare('select id, name, owner_id, status, hidden_reason from location_library_places where id = ?1').bind(params.id).first() : null;
+  const was = isPlaceId(params.id) ? await env.DB.prepare('select id, name, owner_id, status, hidden_reason, hidden_from from location_library_places where id = ?1').bind(params.id).first() : null;
   if (!was) return refused('That place isn’t here.', 404);
   const b = await readJson(request);
   if (typeof b.hidden !== 'boolean') return refused('Say whether to hide it or show it again.');
@@ -197,10 +198,11 @@ async function hide({ env, actor, request, params }) {
   if (b.hidden && reason.length < 3) return refused('Say why it is being hidden. The member who shared it sees the reason.');
   if (b.hidden === (was.status === 'hidden')) return json({ id: was.id, status: was.status });
   const at = nowIso();
-  const status = b.hidden ? 'hidden' : 'live';
+  // Shown again, it goes back to the status it had before it was hidden (live or archived).
+  const status = b.hidden ? 'hidden' : (['live', 'archived'].includes(was.hidden_from) ? was.hidden_from : 'live');
   await env.DB.batch([
-    env.DB.prepare('update location_library_places set status = ?2, hidden_reason = ?3, hidden_by = ?4, hidden_at = ?5, updated_at = ?5 where id = ?1')
-      .bind(was.id, status, b.hidden ? reason : null, b.hidden ? actor.id : null, at),
+    env.DB.prepare('update location_library_places set status = ?2, hidden_reason = ?3, hidden_by = ?4, hidden_at = ?5, hidden_from = ?6, updated_at = ?5 where id = ?1')
+      .bind(was.id, status, b.hidden ? reason : null, b.hidden ? actor.id : null, at, b.hidden ? was.status : null),
     auditStatement(env, actor.id, 'content', b.hidden ? 'Location library place hidden' : 'Location library place shown again', {
       kind: 'location_library_place', target: was.id, action: b.hidden ? 'location_library_hide' : 'location_library_unhide',
       before: { status: was.status, hidden_reason: was.hidden_reason ?? null }, after: { status, hidden_reason: b.hidden ? reason : null, owner_id: was.owner_id, name: was.name },

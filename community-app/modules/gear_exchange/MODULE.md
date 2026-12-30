@@ -17,8 +17,8 @@ open requests.
 **No money changes hands through IFC.** Nothing stores a price, a fee or a deposit; the pages say so. Contact goes through
 the member's profile (Message).
 
-A moderator or the Super Admin can hide an item with a reason the owner sees, and show it again; each writes one Audit log
-line.
+A moderator or the Super Admin can hide an item with a reason the owner sees, and show it again (it goes back to how it was: available,
+lent, given or archived, so a loan out can still be marked returned); each writes one Audit log line.
 
 ## Switch and level
 
@@ -38,7 +38,7 @@ line.
 
 ## Privacy
 
-Items and requests of members in a block with the viewer (either way), and of deleted or trashed members, demo people and
+Items and requests of members in a block with the viewer (either way), and of deleted, trashed or hibernated members, demo people and
 AI guides, never show. A member in a block can't send a request, and a request from before a block can't be accepted.
 Requests are seen only by their sender and the item's owner. The hide reason is shown only to the owner and the team.
 

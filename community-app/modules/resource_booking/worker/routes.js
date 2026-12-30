@@ -35,9 +35,10 @@ export function utcMinute(s) {
   return new Date(Math.floor(t / 60e3) * 60e3).toISOString();
 }
 
-/** Not deleted, not a demo person or AI guide, and no block with the viewer (?1) either way. */
+/** Not deleted, not a demo person or AI guide, not hibernated, and no block with the viewer (?1) either way. */
 const visible = (alias, col) => `${alias}.deleted_at is null and ${alias}.trashed_at is null and ${alias}.is_demo = 0 and ${alias}.is_ai = 0
-  and not exists (select 1 from member_blocks b where (b.blocker_id = ?1 and b.blocked_id = ${col}) or (b.blocker_id = ${col} and b.blocked_id = ?1))`;
+  and not exists (select 1 from member_blocks b where (b.blocker_id = ?1 and b.blocked_id = ${col}) or (b.blocker_id = ${col} and b.blocked_id = ?1))
+  and not exists (select 1 from member_activity hib where hib.profile_id = ${col} and hib.hibernated_at is not null)`;
 
 const int = (v, lo, hi) => (Number.isInteger(v) && v >= lo && v <= hi ? v : undefined);
 
@@ -224,7 +225,7 @@ async function hide({ env, actor, request, params }) {
   if (actor.viewAs) return VIEW_AS();
   const no = await requireLevel(env, actor, ID);
   if (no) return no;
-  const was = isResourceId(params.id) ? await env.DB.prepare('select id, name, owner_id, status, hidden_reason from resource_booking_resources where id = ?1').bind(params.id).first() : null;
+  const was = isResourceId(params.id) ? await env.DB.prepare('select id, name, owner_id, status, hidden_reason, hidden_from from resource_booking_resources where id = ?1').bind(params.id).first() : null;
   if (!was) return refused('That space isn’t here.', 404);
   const b = await readJson(request);
   if (typeof b.hidden !== 'boolean') return refused('Say whether to hide it or show it again.');
@@ -232,11 +233,11 @@ async function hide({ env, actor, request, params }) {
   if (b.hidden && reason.length < 3) return refused('Say why it is being hidden. The member who shared it sees the reason.');
   if (b.hidden === (was.status === 'hidden')) return json({ id: was.id, status: was.status });
   const at = nowIso();
-  // Shown again it comes back paused, so the owner chooses when it opens for booking.
-  const status = b.hidden ? 'hidden' : 'paused';
+  // Shown again, it goes back to the status it had before it was hidden (open, paused or archived).
+  const status = b.hidden ? 'hidden' : (['active', 'paused', 'archived'].includes(was.hidden_from) ? was.hidden_from : 'paused');
   const statements = [
-    env.DB.prepare('update resource_booking_resources set status = ?2, hidden_reason = ?3, hidden_by = ?4, hidden_at = ?5, updated_at = ?5 where id = ?1')
-      .bind(was.id, status, b.hidden ? reason : null, b.hidden ? actor.id : null, at),
+    env.DB.prepare('update resource_booking_resources set status = ?2, hidden_reason = ?3, hidden_by = ?4, hidden_at = ?5, hidden_from = ?6, updated_at = ?5 where id = ?1')
+      .bind(was.id, status, b.hidden ? reason : null, b.hidden ? actor.id : null, at, b.hidden ? was.status : null),
     auditStatement(env, actor.id, 'content', b.hidden ? 'Resource booking space hidden' : 'Resource booking space shown again', {
       kind: 'resource_booking_resource', target: was.id, action: b.hidden ? 'resource_booking_hide' : 'resource_booking_unhide',
       before: { status: was.status, hidden_reason: was.hidden_reason ?? null }, after: { status, hidden_reason: b.hidden ? reason : null, owner_id: was.owner_id, name: was.name },
@@ -309,12 +310,14 @@ async function decide({ env, actor, request, params }) {
     if (await env.DB.prepare('select 1 from member_blocks where (blocker_id = ?1 and blocked_id = ?2) or (blocker_id = ?2 and blocked_id = ?1)').bind(r.owner_id, r.requester_id).first()) {
       return refused('This request can’t be accepted.', 409);
     }
-    if (await overlapsAccepted(env, r.resource_id, r.starts_at, r.ends_at, r.id)) return refused('That time is already booked.', 409);
-    await env.DB.batch([
-      env.DB.prepare("update resource_booking_requests set status = 'accepted', decided_at = ?2, decided_note = ?3 where id = ?1").bind(r.id, at, note),
-      env.DB.prepare(`update resource_booking_requests set status = 'declined', decided_at = ?5, decided_note = 'That time was booked by someone else.'
-        where resource_id = ?1 and id <> ?2 and status = 'pending' and starts_at < ?4 and ends_at > ?3`).bind(r.resource_id, r.id, r.starts_at, r.ends_at, at),
-    ]);
+    // One statement checks and accepts: still waiting, and no accepted booking overlaps it, so two accepts of overlapping
+    // times at the same moment can't both win.
+    const won = await env.DB.prepare(`update resource_booking_requests set status = 'accepted', decided_at = ?2, decided_note = ?3
+      where id = ?1 and status = 'pending' and not exists (select 1 from resource_booking_requests o where o.resource_id = ?4 and o.status = 'accepted'
+        and o.id <> ?1 and o.starts_at < ?6 and o.ends_at > ?5)`).bind(r.id, at, note, r.resource_id, r.starts_at, r.ends_at).run();
+    if (!won.meta?.changes) return refused('That time is already booked.', 409);
+    await env.DB.prepare(`update resource_booking_requests set status = 'declined', decided_at = ?5, decided_note = 'That time was booked by someone else.'
+      where resource_id = ?1 and id <> ?2 and status = 'pending' and starts_at < ?4 and ends_at > ?3`).bind(r.resource_id, r.id, r.starts_at, r.ends_at, at).run();
     return json({ id: r.id, status: 'accepted' });
   }
   return refused('Say what to do: accept, decline or cancel.');

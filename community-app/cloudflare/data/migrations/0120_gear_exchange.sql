@@ -13,6 +13,8 @@ create table if not exists gear_exchange_items (
   status text not null default 'available' check (status in ('available', 'lent', 'given', 'archived', 'hidden')),
   lent_until text,
   hidden_reason text,
+  -- The status it had before a moderator hid it, put back when it is shown again.
+  hidden_from text,
   hidden_by text,
   hidden_at text,
   created_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),

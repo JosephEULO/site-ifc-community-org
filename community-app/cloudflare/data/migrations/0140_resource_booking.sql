@@ -15,6 +15,8 @@ create table if not exists resource_booking_resources (
   max_hours integer not null default 8 check (max_hours between 1 and 72),
   status text not null default 'active' check (status in ('active', 'paused', 'archived', 'hidden')),
   hidden_reason text,
+  -- The status it had before a moderator hid it, put back when it is shown again.
+  hidden_from text,
   hidden_by text,
   hidden_at text,
   created_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),

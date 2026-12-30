@@ -12,6 +12,8 @@ create table if not exists location_library_places (
   permit_notes text not null default '' check (length(permit_notes) <= 500),
   status text not null default 'live' check (status in ('live', 'archived', 'hidden')),
   hidden_reason text,
+  -- The status it had before a moderator hid it, put back when it is shown again.
+  hidden_from text,
   hidden_by text,
   hidden_at text,
   created_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),

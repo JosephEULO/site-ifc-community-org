@@ -30,9 +30,10 @@ const isDay = (s) => typeof s === 'string' && /^\d{4}-\d\d-\d\d$/.test(s) && !Nu
 const today = () => nowIso().slice(0, 10);
 const addDays = (day, n) => new Date(Date.parse(`${day}T00:00:00Z`) + n * 86400e3).toISOString().slice(0, 10);
 
-/** Not deleted, not a demo person or AI guide, and no block with the viewer (?1) either way. `col` is the person's id. */
+/** Not deleted, not a demo person or AI guide, not hibernated, and no block with the viewer (?1) either way. `col` is the person's id. */
 const visible = (alias, col) => `${alias}.deleted_at is null and ${alias}.trashed_at is null and ${alias}.is_demo = 0 and ${alias}.is_ai = 0
-  and not exists (select 1 from member_blocks b where (b.blocker_id = ?1 and b.blocked_id = ${col}) or (b.blocker_id = ${col} and b.blocked_id = ?1))`;
+  and not exists (select 1 from member_blocks b where (b.blocker_id = ?1 and b.blocked_id = ${col}) or (b.blocker_id = ${col} and b.blocked_id = ?1))
+  and not exists (select 1 from member_activity hib where hib.profile_id = ${col} and hib.hibernated_at is not null)`;
 
 /** The item fields a member sends, checked. partial: only the fields present. Returns { out } or { error }. */
 export function itemFields(b, { partial }) {
@@ -195,7 +196,7 @@ async function hide({ env, actor, request, params }) {
   if (actor.viewAs) return VIEW_AS();
   const no = await requireLevel(env, actor, ID);
   if (no) return no;
-  const was = isItemId(params.id) ? await env.DB.prepare('select id, title, owner_id, status, hidden_reason from gear_exchange_items where id = ?1').bind(params.id).first() : null;
+  const was = isItemId(params.id) ? await env.DB.prepare('select id, title, owner_id, status, hidden_reason, hidden_from from gear_exchange_items where id = ?1').bind(params.id).first() : null;
   if (!was) return refused('That gear isn’t here.', 404);
   const b = await readJson(request);
   if (typeof b.hidden !== 'boolean') return refused('Say whether to hide it or show it again.');
@@ -203,10 +204,12 @@ async function hide({ env, actor, request, params }) {
   if (b.hidden && reason.length < 3) return refused('Say why it is being hidden. The member who listed it sees the reason.');
   if (b.hidden === (was.status === 'hidden')) return json({ id: was.id, status: was.status });
   const at = nowIso();
-  const status = b.hidden ? 'hidden' : 'available';
+  // Shown again, it goes back to the status it had before it was hidden: lent gear stays lent (its accepted request and
+  // last day are untouched by the hide, so the owner can still mark it returned), given and archived gear stay so.
+  const status = b.hidden ? 'hidden' : (['available', 'lent', 'given', 'archived'].includes(was.hidden_from) ? was.hidden_from : 'available');
   const statements = [
-    env.DB.prepare('update gear_exchange_items set status = ?2, hidden_reason = ?3, hidden_by = ?4, hidden_at = ?5, lent_until = null, updated_at = ?5 where id = ?1')
-      .bind(was.id, status, b.hidden ? reason : null, b.hidden ? actor.id : null, at),
+    env.DB.prepare('update gear_exchange_items set status = ?2, hidden_reason = ?3, hidden_by = ?4, hidden_at = ?5, hidden_from = ?6, updated_at = ?5 where id = ?1')
+      .bind(was.id, status, b.hidden ? reason : null, b.hidden ? actor.id : null, at, b.hidden ? was.status : null),
     auditStatement(env, actor.id, 'content', b.hidden ? 'Gear exchange item hidden' : 'Gear exchange item shown again', {
       kind: 'gear_exchange_item', target: was.id, action: b.hidden ? 'gear_exchange_hide' : 'gear_exchange_unhide',
       before: { status: was.status, hidden_reason: was.hidden_reason ?? null }, after: { status, hidden_reason: b.hidden ? reason : null, owner_id: was.owner_id, title: was.title },
@@ -278,19 +281,21 @@ async function decide({ env, actor, request, params }) {
     if (r.item_status !== 'available') return refused('This gear isn’t available any more.', 409);
     if (blocked) return refused('This request can’t be accepted.', 409);
     const itemStatus = r.offer === 'lend' ? 'lent' : 'given';
+    // Claim the item first, only while it is still available: two accepts at the same moment can't both win.
+    const claimed = await env.DB.prepare("update gear_exchange_items set status = ?2, lent_until = ?3, updated_at = ?4 where id = ?1 and status = 'available'")
+      .bind(r.item_id, itemStatus, r.offer === 'lend' ? r.wanted_to : null, at).run();
+    if (!claimed.meta?.changes) return refused('This gear isn’t available any more.', 409);
     await env.DB.batch([
       env.DB.prepare("update gear_exchange_requests set status = 'accepted', decided_at = ?2 where id = ?1").bind(r.id, at),
       env.DB.prepare("update gear_exchange_requests set status = 'declined', decided_at = ?3 where item_id = ?1 and id <> ?2 and status = 'pending'").bind(r.item_id, r.id, at),
-      env.DB.prepare('update gear_exchange_items set status = ?2, lent_until = ?3, updated_at = ?4 where id = ?1').bind(r.item_id, itemStatus, r.offer === 'lend' ? r.wanted_to : null, at),
     ]);
     return json({ id: r.id, status: 'accepted', item_status: itemStatus });
   }
   if (action === 'returned') {
     if (r.status !== 'accepted' || r.offer !== 'lend' || r.item_status !== 'lent') return refused('Only gear that is lent out can be marked returned.', 409);
-    await env.DB.batch([
-      env.DB.prepare("update gear_exchange_requests set status = 'returned', decided_at = ?2 where id = ?1").bind(r.id, at),
-      env.DB.prepare("update gear_exchange_items set status = 'available', lent_until = null, updated_at = ?2 where id = ?1").bind(r.item_id, at),
-    ]);
+    const back = await env.DB.prepare("update gear_exchange_items set status = 'available', lent_until = null, updated_at = ?2 where id = ?1 and status = 'lent'").bind(r.item_id, at).run();
+    if (!back.meta?.changes) return refused('Only gear that is lent out can be marked returned.', 409);
+    await env.DB.prepare("update gear_exchange_requests set status = 'returned', decided_at = ?2 where id = ?1").bind(r.id, at).run();
     return json({ id: r.id, status: 'returned', item_status: 'available' });
   }
   return refused('Say what to do: accept, decline, returned or cancel.');

@@ -129,6 +129,18 @@ test('places of deleted members never show', async () => {
   assert.equal((await get(ben, `${P}/${place.id}`)).status, 404);
 });
 
+test('places of a hibernated member don’t show; an archived place hidden and shown again stays archived', async () => {
+  await switchTo(true);
+  const hal = await person();
+  const { place } = (await post(hal, P, { ...diner, name: 'Hal’s porch', kind: 'house' })).body;
+  await w.db.prepare("insert into member_activity (profile_id, last_active_at, hibernated_at, updated_at) values (?1, '2026-01-01T00:00:00Z', '2026-06-01T00:00:00Z', '2026-06-01T00:00:00Z')").bind(hal.id).run();
+  assert.equal((await get(ben, `${P}/${place.id}`)).status, 404);
+  const { place: old } = (await post(ann, P, { ...diner, name: 'Archived barn', kind: 'other' })).body;
+  await post(ann, `${P}/${old.id}/archive`, { archived: true });
+  await post(mod, `${P}/${old.id}/hide`, { hidden: true, reason: 'Checking a report' });
+  assert.equal((await post(mod, `${P}/${old.id}/hide`, { hidden: false })).body.status, 'archived');
+});
+
 test('a moderator hides a place with a reason, audited; the owner sees why, others don’t see it; members can’t hide', async () => {
   await switchTo(true);
   const { place } = (await post(ann, P, { ...diner, name: 'Someone’s house', kind: 'house' })).body;

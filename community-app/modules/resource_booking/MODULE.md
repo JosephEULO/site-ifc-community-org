@@ -18,7 +18,7 @@ taken, never who booked. The owner can pause booking, change it, archive it (whi
 **IFC takes no payments.** Nothing stores a price, a fee or a deposit; the pages say so. Contact goes through the member's
 profile (Message).
 
-A moderator or the Super Admin can hide one with a reason the owner sees, and show it again (it comes back paused); each
+A moderator or the Super Admin can hide one with a reason the owner sees, and show it again (it goes back to how it was: open, paused or archived); each
 writes one Audit log line.
 
 ## Switch and level
@@ -39,7 +39,7 @@ writes one Audit log line.
 
 ## Privacy
 
-Resources and requests of members in a block with the viewer (either way), and of deleted or trashed members, demo people
+Resources and requests of members in a block with the viewer (either way), and of deleted, trashed or hibernated members, demo people
 and AI guides, never show. A member in a block can't book, and a request from before a block can't be accepted. Requests
 are seen only by the member who asked and the owner; everyone else sees only the taken times.
 

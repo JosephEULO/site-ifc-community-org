@@ -138,7 +138,7 @@ test('a block hides each member’s spaces from the other and stops bookings', a
   assert.equal((await put(dee, `${Q}/${r.body.id}`, { action: 'accept' })).status, 409);
 });
 
-test('a moderator hides a space with a reason, audited; it comes back paused', async () => {
+test('a moderator hides a space with a reason, audited; shown again it goes back to how it was', async () => {
   await switchTo(true);
   const res = await share(ann, { ...studio, name: 'Odd listing' });
   assert.equal((await post(ben, `${R}/${res.id}/hide`, { hidden: true, reason: 'no' })).status, 403);
@@ -148,7 +148,10 @@ test('a moderator hides a space with a reason, audited; it comes back paused', a
   assert.equal((await get(ben, `${R}/${res.id}`)).status, 404);
   assert.equal((await get(ann, `${R}/${res.id}`)).body.resource.hidden_reason, 'Asks for a deposit by wire');
   assert.equal((await put(ann, `${R}/${res.id}`, { name: 'Renamed' })).status, 409);
-  assert.equal((await post(boss, `${R}/${res.id}/hide`, { hidden: false })).body.status, 'paused');
+  assert.equal((await post(boss, `${R}/${res.id}/hide`, { hidden: false })).body.status, 'active');
+  await put(ann, `${R}/${res.id}`, { status: 'paused' });
+  await post(mod, `${R}/${res.id}/hide`, { hidden: true, reason: 'Second look' });
+  assert.equal((await post(mod, `${R}/${res.id}/hide`, { hidden: false })).body.status, 'paused', 'a paused one comes back paused');
 });
 
 test('a member can share up to 10 live spaces; View as is look-only', async () => {

@@ -10,7 +10,7 @@ it is like, what it has (parking, power, a restroom, step-free access, quiet for
 permits are needed. Members search and filter the library, save places to their own list and share their own (up to 50 live
 at a time). The person who shared a place changes it, archives it or puts it back. Contact goes through the member's profile
 (Message), and the address is agreed there. A moderator or the Super Admin can hide a place with a reason the owner sees,
-and show it again; each of those writes one Audit log line. No money, no uploads and no emails.
+and show it again (it goes back to live or archived, as it was); each of those writes one Audit log line. No money, no uploads and no emails.
 
 ## Switch and level
 
@@ -30,9 +30,11 @@ and show it again; each of those writes one Audit log line. No money, no uploads
 
 ## Privacy
 
-- Only the area is stored, never a street address. Members agree the address in a message.
-- Places shared by someone in a block with the viewer (either way), by deleted or trashed members, or by demo people and AI
-  guides, never show, in lists or by id.
+- The area field takes a city or neighbourhood only: the service refuses anything that reads like a street address there
+  (a heuristic: a house number next to a street word). It can't stop someone typing an address into the description or
+  the access notes, so the form and the place page ask members to agree the address in a message.
+- Places shared by someone in a block with the viewer (either way), by deleted, trashed or hibernated members, or by demo people
+  and AI guides, never show, in lists or by id.
 - Archived and hidden places are seen only by their owner (and the team for hidden ones). The hide reason is shown only to
   the owner and the team. Who saved a place is never shown; only the count.
 
