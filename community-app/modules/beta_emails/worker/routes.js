@@ -21,7 +21,7 @@
 //                                                   approved words, else the proposed ones
 // Every save, approval and restore is audited (ids, version numbers and field names only, never the words).
 import {
-  anyone, json, readJson, nowIso, auditStatement, kitModuleOn, brandedEmail, emailSignature, trimSlash, DEFAULT_SIGNATURE, httpsUrl, signatureAreaOptions,
+  superAdmin, json, readJson, nowIso, auditStatement, kitModuleOn, brandedEmail, emailSignature, trimSlash, DEFAULT_SIGNATURE, httpsUrl, signatureAreaOptions,
 } from '../../../cloudflare/data/src/public.js';
 import { BETA_EMAILS, BETA_GROUPS, BETA_LINK_WORDS, BETA_PLACEHOLDERS, BETA_REASONS, SAMPLE_VALUES } from './words.js';
 
@@ -222,6 +222,8 @@ const about = (m) => ({ id: m.id, group: m.group, name: m.name, when: m.when, wh
 
 async function guard(env, actor, request, { body = true } = {}) {
   if (!actor.signedIn) return { res: json({ error: 'Sign in first.' }, 401) };
+  // View as shows the site as a plain member, so nothing here opens for it (the route policy refuses it too).
+  if (actor.viewAs) return { res: json({ error: 'Exit View as first.' }, 403) };
   if (!isSuperAdmin(actor)) return { res: json({ error: 'Only the Super Admin can do this.' }, 403) };
   if (!(await betaEmailsOn(env))) return { res: json({ error: 'module_off', errors: ['This feature is switched off right now.'] }, 404) };
   if (!body) return { body: {} };
@@ -375,10 +377,10 @@ async function previewEmail({ env, actor, request }) {
 
 export const routes = [
   // module beta_emails: a missing row reads off (moduleGate.js SEEDED_OFF); the handlers read the switch strictly too.
-  { method: 'GET', path: '/m/beta-emails', module: ID, allow: anyone, handler: listEmails },
-  { method: 'GET', path: '/m/beta-emails/email', module: ID, allow: anyone, handler: getEmail },
-  { method: 'POST', path: '/m/beta-emails/save', module: ID, allow: anyone, handler: saveEmail },
-  { method: 'POST', path: '/m/beta-emails/approve', module: ID, allow: anyone, handler: approveEmail },
-  { method: 'POST', path: '/m/beta-emails/restore', module: ID, allow: anyone, handler: restoreEmail },
-  { method: 'GET', path: '/m/beta-emails/preview', module: ID, allow: anyone, handler: previewEmail },
+  { method: 'GET', path: '/m/beta-emails', module: ID, allow: superAdmin, handler: listEmails },
+  { method: 'GET', path: '/m/beta-emails/email', module: ID, allow: superAdmin, handler: getEmail },
+  { method: 'POST', path: '/m/beta-emails/save', module: ID, allow: superAdmin, handler: saveEmail },
+  { method: 'POST', path: '/m/beta-emails/approve', module: ID, allow: superAdmin, handler: approveEmail },
+  { method: 'POST', path: '/m/beta-emails/restore', module: ID, allow: superAdmin, handler: restoreEmail },
+  { method: 'GET', path: '/m/beta-emails/preview', module: ID, allow: superAdmin, handler: previewEmail },
 ];

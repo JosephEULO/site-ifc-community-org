@@ -51,6 +51,18 @@ test('off (no row, or off, or Onboarding off) every route answers 404, the Super
   assert.equal((await get(admin, '/m/beta-emails')).status, 404, 'its parent is off');
 });
 
+test('View as: the Super Admin viewing as a member is refused on every route and nothing is written', async () => {
+  await switchTo('view_as', true);
+  const as = { 'X-View-As': 'community' };
+  for (const r of routes) {
+    const path = r.path + (r.method === 'GET' ? '?id=2' : '');
+    const res = await w.call(path, { method: r.method, token: admin.token, headers: as, body: r.method === 'GET' ? undefined : { id: '2', versionId: 'proposed' } });
+    assert.equal(res.status, 403, `${r.method} ${r.path}`);
+  }
+  assert.equal((await w.db.prepare("select count(*) n from email_wording_versions").first()).n, 0);
+  await switchTo('view_as', false);
+});
+
 test('only the Super Admin: guests 401, members and moderators 403', async () => {
   assert.equal((await get(null, '/m/beta-emails')).status, 401);
   assert.equal((await get(member, '/m/beta-emails')).status, 403);
