@@ -2119,6 +2119,66 @@ export const MODULE_CATALOG = Object.freeze({
       "code": "F-BETA-TO-TEST",
       "parent": "beta_hq",
       "gate": "beta_hq"
+    },
+    {
+      "id": "creative_coffee",
+      "label": "Creative Coffee",
+      "description": "Members opt in to be paired at random with another member for a short coffee chat, on video or in person, to meet people across crafts. The Super Admin starts a round (one open at a time) and closes it; pairing never puts two people in a block together, avoids pairs from the last 3 rounds when it can, and makes a trio for an odd one out. Members mark whether they met. Partners see only name, how they'd like to meet, area and what they'd love to talk about. No emails yet. Starts off.",
+      "group": "people",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "module",
+      "code": "M-CREATIVE-COFFEE",
+      "parent": null,
+      "gate": null
+    },
+    {
+      "id": "gear_exchange",
+      "label": "Gear exchange",
+      "description": "Film gear members lend, give away or swap with each other (up to 40 live items each). Another member sends a request, with the days they need it for a loan; the owner accepts or declines and marks a loan returned. No money changes hands through IFC: no prices, fees or deposits are stored. A moderator or the Super Admin can hide an item with a reason. Starts off.",
+      "group": "production",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "module",
+      "code": "M-GEAR-EXCHANGE",
+      "parent": null,
+      "gate": null
+    },
+    {
+      "id": "location_library",
+      "label": "Location library",
+      "description": "Places members could film at, shared with the community: the kind of place, the area only (a city or neighbourhood, never a street address), what is there, how access works and what permits are needed. Members search the library, save places and share up to 50 of their own; a moderator or the Super Admin can hide a place with a reason. Starts off.",
+      "group": "production",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "module",
+      "code": "M-LOCATION-LIBRARY",
+      "parent": null,
+      "gate": null
+    },
+    {
+      "id": "member_activity_timeline",
+      "label": "Member activity timeline",
+      "description": "Each member gets a timeline of what they've already done in the open on the site: when they joined, their posts outside Rooms, projects they started or joined and events they host. It starts private; each member chooses whether members can see it. Starts off.",
+      "group": "people",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "module",
+      "code": "M-MEMBER-ACTIVITY-TIMELINE",
+      "parent": null,
+      "gate": null
+    },
+    {
+      "id": "resource_booking",
+      "label": "Resource booking",
+      "description": "Spaces and kits members share for others to book for a shoot or a session: a studio, an edit suite, a rehearsal room, a sound booth, a screening room or a gear kit (up to 10 each). A member asks for a time with a purpose and the owner accepts or declines; a time can't overlap an accepted booking, and other members see only which times are taken. IFC takes no payments: no prices, fees or deposits are stored. A moderator or the Super Admin can hide one with a reason. Starts off.",
+      "group": "production",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "module",
+      "code": "M-RESOURCE-BOOKING",
+      "parent": null,
+      "gate": null
     }
   ]
 });

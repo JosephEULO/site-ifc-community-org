@@ -1,0 +1,71 @@
+{
+  "module": {
+    "label": "Location library",
+    "description": "Places members could film at, shared with the community: what kind of place, the area (never a street address), what is there, how access works and what permits are needed. Members search the library, save places and share their own. Moderators can hide a place with a reason. Starts off."
+  },
+  "eyebrow": "Production",
+  "title": "Location library",
+  "intro": "Places members could film at. Each one shows the area only, so ask the person who shared it for the address in a message.",
+  "signIn": { "title": "Sign in to see the library", "body": "The Location library is for members of the Collective.", "action": "Sign in" },
+  "views": { "label": "Which places", "all": "All places", "saved": "Saved places", "mine": "Shared by me" },
+  "add": "Share a place",
+  "search": { "label": "Search places", "placeholder": "Search by name, area or what it is", "kind": "Kind of place", "anyKind": "Any kind", "feature": "What it has", "anyFeature": "Anything", "go": "Search" },
+  "loadFailed": "The places couldn’t be loaded.",
+  "retry": "Try again",
+  "failed": "That didn’t work. Try again.",
+  "more": "Show more",
+  "back": "Back to the library",
+  "empty": {
+    "all": { "title": "No places yet", "body": "Nothing matches right now. Try another search, or share a place you know." },
+    "saved": { "title": "Nothing saved yet", "body": "Tap Save on a place to keep it here." },
+    "mine": { "title": "You haven’t shared a place", "body": "Know somewhere that would look great on screen? Share it with the community." }
+  },
+  "notFound": { "title": "That place isn’t here", "body": "It may have been archived or taken down." },
+  "status": {
+    "live": "Shared",
+    "archived": "Archived",
+    "hidden": "Hidden",
+    "liveLong": "This place is in the library.",
+    "archivedLong": "You archived this place, so only you can see it.",
+    "hiddenLong": "A moderator hid this place, so other members can’t see it.",
+    "reason": "Reason: {{reason}}"
+  },
+  "place": {
+    "features": "What it has",
+    "by": "Shared by {{name}}",
+    "sharedBy": "Shared by {{name}} on {{date}}",
+    "contact": "Message {{name}} from their profile",
+    "safety": "Agree the details and the address in a message. Never pay anyone through a link, and meet in a public place first if you’re unsure.",
+    "save": "Save",
+    "saved": "Saved"
+  },
+  "owner": { "edit": "Change", "archive": "Archive", "restore": "Put back in the library" },
+  "team": { "hide": "Hide this place", "show": "Show it again", "reason": "Why it is being hidden (the member who shared it sees this)", "confirm": "Hide it" },
+  "form": {
+    "addTitle": "Share a place",
+    "addIntro": "Add somewhere members could film. Give the area only, never the street address.",
+    "editTitle": "Change this place",
+    "name": "Name",
+    "kind": "Kind of place",
+    "pickKind": "Pick one",
+    "area": "Area",
+    "areaHint": "City or neighbourhood, like “Elizabeth, NJ”. Not a street address.",
+    "description": "What it’s like",
+    "features": "What it has",
+    "access": "Access",
+    "accessHint": "For example: “The owner is happy with weekend shoots, ask a week ahead.”",
+    "permits": "Permits",
+    "share": "Share this place",
+    "saveChanges": "Save changes",
+    "cancel": "Cancel"
+  },
+  "kind": {
+    "house": "House", "apartment": "Apartment", "office": "Office", "restaurant_bar": "Restaurant or bar", "shop": "Shop",
+    "warehouse": "Warehouse", "outdoor": "Outdoors or park", "street": "Street", "studio": "Studio", "school": "School",
+    "church": "Place of worship", "vehicle": "Vehicle", "other": "Something else"
+  },
+  "feature": {
+    "parking": "Parking", "power": "Power outlets", "restroom": "Restroom", "step_free": "Step-free access", "quiet": "Quiet for sound",
+    "natural_light": "Natural light", "wifi": "Wi-Fi", "green_room": "Room to get ready", "night_ok": "Night shoots OK", "large_crew_ok": "Room for a big crew"
+  }
+}

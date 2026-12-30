@@ -1,0 +1,70 @@
+{
+  "module": {
+    "label": "Creative Coffee",
+    "description": "Os membros se inscrevem para serem sorteados em dupla com outro membro para um café rápido, por vídeo ou pessoalmente, e conhecer gente de outras áreas. O Super Admin abre e fecha as rodadas; o sorteio evita bloqueios e repetições recentes. Os membros marcam se se encontraram. Começa desligado."
+  },
+  "eyebrow": "Pessoas",
+  "title": "Creative Coffee",
+  "intro": "Conheça alguém novo no Collective. Cada rodada sorteia você com outro membro para um papo rápido com café, por vídeo ou pessoalmente.",
+  "signIn": { "title": "Entre para participar do Creative Coffee", "body": "O Creative Coffee é para os membros do Collective.", "action": "Entrar" },
+  "loadFailed": "Não foi possível carregar o Creative Coffee.",
+  "retry": "Tentar de novo",
+  "failed": "Não deu certo. Tente de novo.",
+  "join": {
+    "title": "Participar do Creative Coffee",
+    "body": "Diga como você gostaria de se encontrar e sobre o que adoraria conversar. Você será sorteado com alguém novo quando a próxima rodada começar.",
+    "action": "Participar"
+  },
+  "how": { "video": "Por vídeo", "in_person": "Pessoalmente", "either": "Por vídeo ou pessoalmente" },
+  "form": {
+    "how": "Como você gostaria de se encontrar",
+    "area": "Sua região (opcional)",
+    "areaHint": "Cidade ou bairro. Ajuda a formar dupla com alguém perto para encontros pessoais.",
+    "about": "Sobre o que você adoraria conversar (opcional)",
+    "aboutHint": "Por exemplo “Achar um diretor de fotografia para meu primeiro curta” ou “Começar em design de som”",
+    "shared": "Sua dupla vê seu nome, como você gostaria de se encontrar, sua região e sobre o que adoraria conversar."
+  },
+  "settings": {
+    "title": "Você está dentro",
+    "inNow": "Você entra no sorteio da próxima rodada.",
+    "pausedNow": "Você está pausado, então não entra no sorteio até voltar.",
+    "edit": "Alterar",
+    "pause": "Pausar",
+    "resume": "Voltar",
+    "leave": "Sair",
+    "leaveSure": "Sair do Creative Coffee? Seus papos passados ficam no histórico das suas duplas.",
+    "leaveYes": "Sim, sair",
+    "save": "Salvar",
+    "cancel": "Cancelar"
+  },
+  "round": {
+    "title": "Esta rodada",
+    "dates": "De {{from}} a {{to}}",
+    "none": "Nenhuma rodada acontecendo agora. Você entra no sorteio quando a próxima começar.",
+    "pair": "Sua dupla:",
+    "trio": "Você está em um trio com:",
+    "paused": "Você estava pausado quando esta rodada começou, então não entrou no sorteio.",
+    "notPaired": "Você ficou sem dupla nesta rodada porque não havia gente suficiente. Vai ter prioridade na próxima.",
+    "tip": "Mande uma mensagem para combinar um horário. Para se encontrarem pessoalmente, escolham um lugar público."
+  },
+  "partner": {
+    "about": "Adoraria conversar sobre: {{about}}",
+    "message": "Mande mensagem para {{name}} pelo perfil",
+    "gone": "Este membro não está mais disponível.",
+    "goneShort": "Um membro que saiu"
+  },
+  "mark": { "label": "Vocês se encontraram?", "met": "Nos encontramos", "missed": "Não nos encontramos" },
+  "past": { "title": "Papos passados" },
+  "team": {
+    "title": "Equipe: rodadas",
+    "counts": "{{members}} membros dentro, {{paused}} pausados.",
+    "start": "Começar uma rodada",
+    "close": "Fechar esta rodada",
+    "from": "Começa",
+    "to": "Termina",
+    "datesHint": "Deixe as duas em branco para uma rodada de duas semanas a partir de hoje.",
+    "started": "Rodada iniciada: {{groups}} duplas ou grupos, {{unpaired}} sem dupla.",
+    "roundLine": "{{from}}: {{groups}} grupos, {{met}} disseram que se encontraram, {{unpaired}} sem dupla",
+    "open": "aberta"
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "module": {
+    "label": "Gear exchange",
+    "description": "Film gear members lend, give away or swap with each other. Others send a request, with the days they need it for a loan, and the owner accepts or declines. No money changes hands through IFC: no prices, fees or deposits. Moderators can hide an item with a reason. Starts off."
+  },
+  "eyebrow": "Production",
+  "title": "Gear exchange",
+  "intro": "Lend, give away or swap film gear with other members.",
+  "noMoney": "No money changes hands through IFC. Agree the details with each other, and never pay anyone through a link.",
+  "signIn": { "title": "Sign in to see the gear", "body": "The Gear exchange is for members of the Collective.", "action": "Sign in" },
+  "tabs": { "label": "Gear exchange sections", "all": "Available gear", "mine": "My gear", "requests": "My requests" },
+  "add": "List gear",
+  "search": { "label": "Search gear", "placeholder": "Search by name or description", "category": "Kind of gear", "anyCategory": "Any kind", "offer": "Lend, give or swap", "anyOffer": "Lend, give or swap", "go": "Search" },
+  "loadFailed": "The gear couldn’t be loaded.",
+  "retry": "Try again",
+  "failed": "That didn’t work. Try again.",
+  "more": "Show more",
+  "back": "Back to the Gear exchange",
+  "empty": {
+    "all": { "title": "No gear yet", "body": "Nothing matches right now. Try another search, or list something you could lend." },
+    "mine": { "title": "You haven’t listed any gear", "body": "Got a light, a mic or a lens sitting in a drawer? Lend it to someone who’ll use it." },
+    "requests": { "title": "No requests yet", "body": "When you ask for gear, your requests show here." }
+  },
+  "notFound": { "title": "That gear isn’t here", "body": "It may have been given away, archived or taken down." },
+  "status": {
+    "available": "Available",
+    "lent": "Lent out",
+    "lentUntil": "Lent out until {{date}}",
+    "given": "Given away",
+    "archived": "Archived. Only you can see it.",
+    "hidden": "A moderator hid this gear, so other members can’t see it.",
+    "reason": "Reason: {{reason}}"
+  },
+  "item": {
+    "by": "Listed by {{name}}",
+    "listedBy": "Listed by {{name}} on {{date}}",
+    "contact": "Message {{name}} from their profile",
+    "safety": "Check the gear together when you hand it over, and agree how it comes back. Meet in a public place if you’re unsure."
+  },
+  "owner": { "edit": "Change", "archive": "Archive", "restore": "Put it back on the list" },
+  "team": { "hide": "Hide this gear", "show": "Show it again", "reason": "Why it is being hidden (the member who listed it sees this)", "confirm": "Hide it" },
+  "request": {
+    "ask": { "lend": "Ask to borrow it", "give": "Ask for it", "swap": "Offer a swap" },
+    "from": "First day",
+    "to": "Last day",
+    "message": "Message (what it’s for)",
+    "send": "Send request",
+    "yours": "Your request",
+    "you": "You",
+    "inbox": "Requests",
+    "none": "No requests yet.",
+    "withOwner": "From {{name}}",
+    "days": "{{from}} to {{to}}",
+    "accept": "Accept",
+    "decline": "Decline",
+    "returned": "Mark returned",
+    "profile": "See profile",
+    "cancel": "Cancel request"
+  },
+  "requestStatus": { "pending": "Waiting", "accepted": "Accepted", "declined": "Declined", "cancelled": "Cancelled", "returned": "Returned" },
+  "form": {
+    "addTitle": "List gear",
+    "editTitle": "Change this gear",
+    "list": "List it",
+    "saveChanges": "Save changes",
+    "cancel": "Cancel",
+    "pick": "Pick one",
+    "title": "What it is",
+    "titleHint": "Like “Aputure 300d light with stand”",
+    "category": "Kind of gear",
+    "offer": "Lend, give or swap",
+    "condition": "Condition",
+    "area": "Pick-up area",
+    "areaHint": "City or neighbourhood. Agree the exact place in a message.",
+    "description": "Details",
+    "swapWanted": "What you’d swap it for"
+  },
+  "category": {
+    "camera": "Camera", "lens": "Lens", "lighting": "Lighting", "grip": "Grip and rigging", "audio": "Sound", "monitor": "Monitor",
+    "power": "Batteries and power", "storage": "Cards and drives", "costume_props": "Costumes and props", "other": "Something else"
+  },
+  "offer": { "lend": "Lend", "give": "Give away", "swap": "Swap" },
+  "offerBadge": { "lend": "To borrow", "give": "Free to a good home", "swap": "To swap" },
+  "condition": { "like_new": "Like new", "good": "Good", "worn": "Well used" }
+}

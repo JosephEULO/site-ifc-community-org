@@ -1,0 +1,11 @@
+{
+  "name": "@ifc-module/member_activity_timeline",
+  "private": true,
+  "type": "module",
+  "description": "Kit module member_activity_timeline. Its tests run with the app's (`pnpm test` and the data Worker's `npm test`); these scripts run only this module's.",
+  "scripts": {
+    "test": "pnpm --dir ../.. exec vitest run --project member_activity_timeline",
+    "test:worker": "cd ../../cloudflare/data && node --test ../../modules/member_activity_timeline/tests/worker/routes.test.mjs ../../modules/member_activity_timeline/tests/e2e/journey.test.mjs",
+    "check": "node ../../scripts/modules/check.mjs"
+  }
+}

@@ -6,6 +6,11 @@ import { routes as routes1 } from '../../../modules/beta_emails/worker/routes.js
 import { routes as routes2 } from '../../../modules/beta_hq/worker/routes.js';
 import { routes as routes3 } from '../../../modules/beta_page/worker/routes.js';
 import { routes as routes4 } from '../../../modules/beta_to_test/worker/routes.js';
+import { routes as routes5 } from '../../../modules/creative_coffee/worker/routes.js';
+import { routes as routes6 } from '../../../modules/gear_exchange/worker/routes.js';
+import { routes as routes7 } from '../../../modules/location_library/worker/routes.js';
+import { routes as routes8 } from '../../../modules/member_activity_timeline/worker/routes.js';
+import { routes as routes9 } from '../../../modules/resource_booking/worker/routes.js';
 
 export const KIT_ROUTES = Object.freeze([
   { module: "example_hello", sample: true, routes: routes0 },
@@ -13,4 +18,9 @@ export const KIT_ROUTES = Object.freeze([
   { module: "beta_hq", sample: false, routes: routes2 },
   { module: "beta_page", sample: false, routes: routes3 },
   { module: "beta_to_test", sample: false, routes: routes4 },
+  { module: "creative_coffee", sample: false, routes: routes5 },
+  { module: "gear_exchange", sample: false, routes: routes6 },
+  { module: "location_library", sample: false, routes: routes7 },
+  { module: "member_activity_timeline", sample: false, routes: routes8 },
+  { module: "resource_booking", sample: false, routes: routes9 },
 ]);

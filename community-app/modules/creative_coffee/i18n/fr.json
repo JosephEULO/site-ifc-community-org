@@ -1,0 +1,70 @@
+{
+  "module": {
+    "label": "Creative Coffee",
+    "description": "Les membres s’inscrivent pour être jumelés au hasard avec un autre membre autour d’un café, en vidéo ou en personne, pour rencontrer des gens d’autres métiers. Le Super Admin ouvre et ferme les tours ; le jumelage évite les blocages et les répétitions récentes. Les membres indiquent s’ils se sont vus. Désactivé au départ."
+  },
+  "eyebrow": "Membres",
+  "title": "Creative Coffee",
+  "intro": "Rencontrez quelqu’un de nouveau dans le Collective. Chaque tour vous jumelle au hasard avec un autre membre pour discuter autour d’un café, en vidéo ou en personne.",
+  "signIn": { "title": "Connectez-vous pour rejoindre Creative Coffee", "body": "Creative Coffee est réservé aux membres du Collective.", "action": "Se connecter" },
+  "loadFailed": "Creative Coffee n’a pas pu être chargé.",
+  "retry": "Réessayer",
+  "failed": "Ça n’a pas marché. Réessayez.",
+  "join": {
+    "title": "Rejoindre Creative Coffee",
+    "body": "Dites comment vous aimeriez vous rencontrer et de quoi vous aimeriez parler. Vous serez jumelé avec quelqu’un de nouveau au prochain tour.",
+    "action": "Rejoindre"
+  },
+  "how": { "video": "En vidéo", "in_person": "En personne", "either": "En vidéo ou en personne" },
+  "form": {
+    "how": "Comment vous aimeriez vous rencontrer",
+    "area": "Votre secteur (facultatif)",
+    "areaHint": "Ville ou quartier. Cela aide à vous jumeler avec quelqu’un de proche pour se voir en personne.",
+    "about": "De quoi vous aimeriez parler (facultatif)",
+    "aboutHint": "Par exemple « Trouver un chef op pour mon premier court » ou « Débuter en conception sonore »",
+    "shared": "Votre partenaire voit votre nom, comment vous aimeriez vous rencontrer, votre secteur et de quoi vous aimeriez parler."
+  },
+  "settings": {
+    "title": "Vous êtes inscrit",
+    "inNow": "Vous serez jumelé au prochain tour.",
+    "pausedNow": "Vous êtes en pause : vous ne serez pas jumelé avant votre retour.",
+    "edit": "Modifier",
+    "pause": "Mettre en pause",
+    "resume": "Revenir",
+    "leave": "Quitter",
+    "leaveSure": "Quitter Creative Coffee ? Vos discussions passées restent dans l’historique de vos partenaires.",
+    "leaveYes": "Oui, quitter",
+    "save": "Enregistrer",
+    "cancel": "Annuler"
+  },
+  "round": {
+    "title": "Ce tour",
+    "dates": "Du {{from}} au {{to}}",
+    "none": "Aucun tour en cours. Vous serez jumelé au prochain.",
+    "pair": "Vous êtes jumelé avec :",
+    "trio": "Vous êtes dans un groupe de trois avec :",
+    "paused": "Vous étiez en pause au début de ce tour, vous n’avez donc pas été jumelé.",
+    "notPaired": "Vous n’avez pas été jumelé ce tour-ci, faute de participants. Vous serez prioritaire la prochaine fois.",
+    "tip": "Envoyez un message pour convenir d’un moment. Pour vous voir en personne, retrouvez-vous dans un lieu public."
+  },
+  "partner": {
+    "about": "Aimerait parler de : {{about}}",
+    "message": "Écrire à {{name}} depuis son profil",
+    "gone": "Ce membre n’est plus disponible.",
+    "goneShort": "Un membre parti"
+  },
+  "mark": { "label": "Vous êtes-vous vus ?", "met": "On s’est vus", "missed": "On ne s’est pas vus" },
+  "past": { "title": "Discussions passées" },
+  "team": {
+    "title": "Équipe : tours",
+    "counts": "{{members}} membres inscrits, {{paused}} en pause.",
+    "start": "Lancer un tour",
+    "close": "Fermer ce tour",
+    "from": "Début",
+    "to": "Fin",
+    "datesHint": "Laissez les deux vides pour un tour de deux semaines à partir d’aujourd’hui.",
+    "started": "Tour lancé : {{groups}} paires ou groupes, {{unpaired}} sans partenaire.",
+    "roundLine": "{{from}} : {{groups}} groupes, {{met}} disent s’être vus, {{unpaired}} sans partenaire",
+    "open": "ouvert"
+  }
+}

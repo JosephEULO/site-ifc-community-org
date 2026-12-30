@@ -1,0 +1,85 @@
+{
+  "module": {
+    "label": "Échange de matériel",
+    "description": "Du matériel de tournage que les membres se prêtent, se donnent ou s’échangent. Les autres envoient une demande, avec les jours voulus pour un prêt, et le propriétaire l’accepte ou la refuse. Aucun argent ne passe par IFC : ni prix, ni frais, ni caution. Les modérateurs peuvent masquer un article en donnant une raison. Désactivé au départ."
+  },
+  "eyebrow": "Production",
+  "title": "Échange de matériel",
+  "intro": "Prêtez, donnez ou échangez du matériel de tournage avec d’autres membres.",
+  "noMoney": "Aucun argent ne passe par IFC. Mettez-vous d’accord entre vous, et ne payez jamais personne via un lien.",
+  "signIn": { "title": "Connectez-vous pour voir le matériel", "body": "L’Échange de matériel est réservé aux membres du Collective.", "action": "Se connecter" },
+  "tabs": { "label": "Sections de l’Échange de matériel", "all": "Matériel disponible", "mine": "Mon matériel", "requests": "Mes demandes" },
+  "add": "Proposer du matériel",
+  "search": { "label": "Chercher du matériel", "placeholder": "Cherchez par nom ou description", "category": "Type de matériel", "anyCategory": "Tous les types", "offer": "Prêter, donner ou échanger", "anyOffer": "Prêter, donner ou échanger", "go": "Chercher" },
+  "loadFailed": "Le matériel n’a pas pu être chargé.",
+  "retry": "Réessayer",
+  "failed": "Ça n’a pas marché. Réessayez.",
+  "more": "Voir plus",
+  "back": "Retour à l’Échange de matériel",
+  "empty": {
+    "all": { "title": "Pas encore de matériel", "body": "Rien ne correspond pour l’instant. Essayez une autre recherche ou proposez quelque chose à prêter." },
+    "mine": { "title": "Vous n’avez rien proposé", "body": "Une lumière, un micro ou un objectif qui dort dans un tiroir ? Prêtez-le à quelqu’un qui s’en servira." },
+    "requests": { "title": "Pas encore de demandes", "body": "Quand vous demandez du matériel, vos demandes s’affichent ici." }
+  },
+  "notFound": { "title": "Ce matériel n’est pas ici", "body": "Il a peut-être été donné, archivé ou retiré." },
+  "status": {
+    "available": "Disponible",
+    "lent": "Prêté",
+    "lentUntil": "Prêté jusqu’au {{date}}",
+    "given": "Donné",
+    "archived": "Archivé. Vous seul pouvez le voir.",
+    "hidden": "Un modérateur a masqué ce matériel : les autres membres ne le voient pas.",
+    "reason": "Raison : {{reason}}"
+  },
+  "item": {
+    "by": "Proposé par {{name}}",
+    "listedBy": "Proposé par {{name}} le {{date}}",
+    "contact": "Écrire à {{name}} depuis son profil",
+    "safety": "Vérifiez le matériel ensemble à la remise et convenez de son retour. En cas de doute, rencontrez-vous dans un lieu public."
+  },
+  "owner": { "edit": "Modifier", "archive": "Archiver", "restore": "Le remettre dans la liste" },
+  "team": { "hide": "Masquer ce matériel", "show": "L’afficher à nouveau", "reason": "Pourquoi il est masqué (la personne qui l’a proposé le verra)", "confirm": "Le masquer" },
+  "request": {
+    "ask": { "lend": "Demander à l’emprunter", "give": "Le demander", "swap": "Proposer un échange" },
+    "from": "Premier jour",
+    "to": "Dernier jour",
+    "message": "Message (à quoi il servira)",
+    "send": "Envoyer la demande",
+    "yours": "Votre demande",
+    "you": "Vous",
+    "inbox": "Demandes",
+    "none": "Pas encore de demandes.",
+    "withOwner": "De {{name}}",
+    "days": "Du {{from}} au {{to}}",
+    "accept": "Accepter",
+    "decline": "Refuser",
+    "returned": "Marquer comme rendu",
+    "profile": "Voir le profil",
+    "cancel": "Annuler la demande"
+  },
+  "requestStatus": { "pending": "En attente", "accepted": "Acceptée", "declined": "Refusée", "cancelled": "Annulée", "returned": "Rendu" },
+  "form": {
+    "addTitle": "Proposer du matériel",
+    "editTitle": "Modifier ce matériel",
+    "list": "Le proposer",
+    "saveChanges": "Enregistrer les modifications",
+    "cancel": "Annuler",
+    "pick": "Choisissez",
+    "title": "Ce que c’est",
+    "titleHint": "Par exemple « Projecteur Aputure 300d avec pied »",
+    "category": "Type de matériel",
+    "offer": "Prêter, donner ou échanger",
+    "condition": "État",
+    "area": "Secteur de remise",
+    "areaHint": "Ville ou quartier. Convenez du lieu exact par message.",
+    "description": "Détails",
+    "swapWanted": "Contre quoi vous l’échangeriez"
+  },
+  "category": {
+    "camera": "Caméra", "lens": "Objectif", "lighting": "Éclairage", "grip": "Machinerie", "audio": "Son", "monitor": "Moniteur",
+    "power": "Batteries et alimentation", "storage": "Cartes et disques", "costume_props": "Costumes et accessoires", "other": "Autre chose"
+  },
+  "offer": { "lend": "Prêter", "give": "Donner", "swap": "Échanger" },
+  "offerBadge": { "lend": "À emprunter", "give": "À donner", "swap": "À échanger" },
+  "condition": { "like_new": "Comme neuf", "good": "Bon", "worn": "Bien usé" }
+}

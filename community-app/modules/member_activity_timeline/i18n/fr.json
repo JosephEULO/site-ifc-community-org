@@ -1,0 +1,44 @@
+{
+  "module": {
+    "label": "Fil d’activité",
+    "description": "Chaque membre a un fil de ce qu’il a déjà fait en public sur le site : quand il a rejoint, ses publications hors des Salles, les projets lancés ou rejoints et les événements qu’il organise. Il est privé au départ ; chaque membre choisit si les membres peuvent le voir. Désactivé au départ."
+  },
+  "eyebrow": "Personnes",
+  "title": "Fil d’activité",
+  "intro": "Ce qu’un membre a fait en public dans le Collectif, du plus récent au plus ancien. Rien des Salles ni des messages n’y apparaît jamais.",
+  "mine": "Votre fil d’activité",
+  "theirs": "Fil d’activité de {{name}}",
+  "signIn": {
+    "title": "Connectez-vous pour voir les fils d’activité",
+    "body": "Les fils d’activité sont réservés aux membres du Collectif.",
+    "action": "Se connecter"
+  },
+  "loadFailed": "Ce fil n’a pas pu être chargé.",
+  "retry": "Réessayer",
+  "failed": "Cela n’a pas marché. Réessayez.",
+  "hidden": {
+    "title": "Ce fil n’est pas affiché",
+    "body": "Ce membre garde son fil d’activité pour lui, ou il n’est pas ici."
+  },
+  "listLabel": "Activité",
+  "empty": "Rien pour l’instant.",
+  "more": "Voir plus ancien",
+  "loading": "Chargement…",
+  "untitled": "Sans titre",
+  "profile": "Voir le profil",
+  "kind": {
+    "joined": "{{name}} a rejoint le Collectif",
+    "post": "A publié",
+    "project": "A lancé un projet",
+    "challenge": "A lancé un défi",
+    "project_joined": "A rejoint un projet",
+    "challenge_joined": "A rejoint un défi",
+    "event": "Organise un événement"
+  },
+  "who": {
+    "title": "Qui voit votre fil",
+    "body": "Il ne montre que ce que toute personne connectée peut déjà trouver sur le site.",
+    "only_me": "Vous seul",
+    "members": "Les membres du Collectif"
+  }
+}

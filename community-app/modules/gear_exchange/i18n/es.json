@@ -1,0 +1,85 @@
+{
+  "module": {
+    "label": "Intercambio de equipo",
+    "description": "Equipo de filmación que los miembros prestan, regalan o intercambian entre sí. Otros envían una solicitud, con los días que lo necesitan si es un préstamo, y el dueño la acepta o la rechaza. No se mueve dinero a través de IFC: ni precios, ni tarifas, ni depósitos. Los moderadores pueden ocultar un artículo con un motivo. Empieza apagado."
+  },
+  "eyebrow": "Producción",
+  "title": "Intercambio de equipo",
+  "intro": "Presta, regala o intercambia equipo de filmación con otros miembros.",
+  "noMoney": "No se mueve dinero a través de IFC. Acuerden los detalles entre ustedes y nunca pagues a nadie por un enlace.",
+  "signIn": { "title": "Inicia sesión para ver el equipo", "body": "El Intercambio de equipo es para los miembros del Collective.", "action": "Iniciar sesión" },
+  "tabs": { "label": "Secciones del Intercambio de equipo", "all": "Equipo disponible", "mine": "Mi equipo", "requests": "Mis solicitudes" },
+  "add": "Publicar equipo",
+  "search": { "label": "Buscar equipo", "placeholder": "Busca por nombre o descripción", "category": "Tipo de equipo", "anyCategory": "Cualquier tipo", "offer": "Prestar, regalar o intercambiar", "anyOffer": "Prestar, regalar o intercambiar", "go": "Buscar" },
+  "loadFailed": "No se pudo cargar el equipo.",
+  "retry": "Intentar de nuevo",
+  "failed": "No funcionó. Inténtalo de nuevo.",
+  "more": "Ver más",
+  "back": "Volver al Intercambio de equipo",
+  "empty": {
+    "all": { "title": "Aún no hay equipo", "body": "No hay nada que coincida. Prueba otra búsqueda o publica algo que puedas prestar." },
+    "mine": { "title": "Aún no publicaste equipo", "body": "¿Tienes una luz, un micrófono o un lente guardado? Préstalo a alguien que lo use." },
+    "requests": { "title": "Aún no hay solicitudes", "body": "Cuando pidas equipo, tus solicitudes aparecerán aquí." }
+  },
+  "notFound": { "title": "Ese equipo no está aquí", "body": "Puede que lo hayan regalado, archivado o retirado." },
+  "status": {
+    "available": "Disponible",
+    "lent": "Prestado",
+    "lentUntil": "Prestado hasta el {{date}}",
+    "given": "Regalado",
+    "archived": "Archivado. Solo tú puedes verlo.",
+    "hidden": "Un moderador ocultó este equipo, así que otros miembros no pueden verlo.",
+    "reason": "Motivo: {{reason}}"
+  },
+  "item": {
+    "by": "Publicado por {{name}}",
+    "listedBy": "Publicado por {{name}} el {{date}}",
+    "contact": "Escribe a {{name}} desde su perfil",
+    "safety": "Revisen el equipo juntos al entregarlo y acuerden cómo se devuelve. Si tienes dudas, reúnanse en un lugar público."
+  },
+  "owner": { "edit": "Cambiar", "archive": "Archivar", "restore": "Volver a publicarlo" },
+  "team": { "hide": "Ocultar este equipo", "show": "Mostrarlo otra vez", "reason": "Por qué se oculta (quien lo publicó lo verá)", "confirm": "Ocultarlo" },
+  "request": {
+    "ask": { "lend": "Pedirlo prestado", "give": "Pedirlo", "swap": "Ofrecer un intercambio" },
+    "from": "Primer día",
+    "to": "Último día",
+    "message": "Mensaje (para qué es)",
+    "send": "Enviar solicitud",
+    "yours": "Tu solicitud",
+    "you": "Tú",
+    "inbox": "Solicitudes",
+    "none": "Aún no hay solicitudes.",
+    "withOwner": "De {{name}}",
+    "days": "Del {{from}} al {{to}}",
+    "accept": "Aceptar",
+    "decline": "Rechazar",
+    "returned": "Marcar como devuelto",
+    "profile": "Ver perfil",
+    "cancel": "Cancelar solicitud"
+  },
+  "requestStatus": { "pending": "En espera", "accepted": "Aceptada", "declined": "Rechazada", "cancelled": "Cancelada", "returned": "Devuelto" },
+  "form": {
+    "addTitle": "Publicar equipo",
+    "editTitle": "Cambiar este equipo",
+    "list": "Publicarlo",
+    "saveChanges": "Guardar cambios",
+    "cancel": "Cancelar",
+    "pick": "Elige uno",
+    "title": "Qué es",
+    "titleHint": "Por ejemplo “Luz Aputure 300d con pie”",
+    "category": "Tipo de equipo",
+    "offer": "Prestar, regalar o intercambiar",
+    "condition": "Estado",
+    "area": "Zona de entrega",
+    "areaHint": "Ciudad o barrio. Acuerden el lugar exacto por mensaje.",
+    "description": "Detalles",
+    "swapWanted": "Por qué lo cambiarías"
+  },
+  "category": {
+    "camera": "Cámara", "lens": "Lente", "lighting": "Iluminación", "grip": "Grip y rigging", "audio": "Sonido", "monitor": "Monitor",
+    "power": "Baterías y energía", "storage": "Tarjetas y discos", "costume_props": "Vestuario y utilería", "other": "Otra cosa"
+  },
+  "offer": { "lend": "Prestar", "give": "Regalar", "swap": "Intercambiar" },
+  "offerBadge": { "lend": "Para pedir prestado", "give": "Gratis para quien lo cuide", "swap": "Para intercambiar" },
+  "condition": { "like_new": "Como nuevo", "good": "Bueno", "worn": "Muy usado" }
+}

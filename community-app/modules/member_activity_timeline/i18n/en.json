@@ -1,0 +1,44 @@
+{
+  "module": {
+    "label": "Member activity timeline",
+    "description": "Each member gets a timeline of what they've already done in the open on the site: when they joined, their posts outside Rooms, projects they started or joined and events they host. It starts private; each member chooses whether members can see it. Starts off."
+  },
+  "eyebrow": "People",
+  "title": "Activity timeline",
+  "intro": "What a member has done in the open on the Collective, newest first. Nothing from Rooms or messages is ever shown.",
+  "mine": "Your activity timeline",
+  "theirs": "{{name}}’s activity timeline",
+  "signIn": {
+    "title": "Sign in to see activity timelines",
+    "body": "Activity timelines are for members of the Collective.",
+    "action": "Sign in"
+  },
+  "loadFailed": "This timeline couldn’t be loaded.",
+  "retry": "Try again",
+  "failed": "That didn’t work. Try again.",
+  "hidden": {
+    "title": "This timeline isn’t shown",
+    "body": "This member keeps their activity timeline to themselves, or it isn’t here."
+  },
+  "listLabel": "Activity",
+  "empty": "Nothing here yet.",
+  "more": "Show older",
+  "loading": "Loading…",
+  "untitled": "Untitled",
+  "profile": "Go to profile",
+  "kind": {
+    "joined": "{{name}} joined the Collective",
+    "post": "Posted",
+    "project": "Started a project",
+    "challenge": "Started a challenge",
+    "project_joined": "Joined a project",
+    "challenge_joined": "Joined a challenge",
+    "event": "Hosting an event"
+  },
+  "who": {
+    "title": "Who sees your timeline",
+    "body": "It only ever lists what anyone signed in can already find on the site.",
+    "only_me": "Only you",
+    "members": "Members of the Collective"
+  }
+}

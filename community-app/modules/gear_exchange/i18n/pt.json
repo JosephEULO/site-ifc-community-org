@@ -1,0 +1,85 @@
+{
+  "module": {
+    "label": "Troca de equipamento",
+    "description": "Equipamento de filmagem que os membros emprestam, doam ou trocam entre si. Outros enviam um pedido, com os dias que precisam no caso de empréstimo, e o dono aceita ou recusa. Nenhum dinheiro passa pela IFC: nada de preços, taxas ou cauções. Moderadores podem ocultar um item com um motivo. Começa desligado."
+  },
+  "eyebrow": "Produção",
+  "title": "Troca de equipamento",
+  "intro": "Empreste, doe ou troque equipamento de filmagem com outros membros.",
+  "noMoney": "Nenhum dinheiro passa pela IFC. Combinem os detalhes entre vocês e nunca pague ninguém por um link.",
+  "signIn": { "title": "Entre para ver o equipamento", "body": "A Troca de equipamento é para os membros do Collective.", "action": "Entrar" },
+  "tabs": { "label": "Seções da Troca de equipamento", "all": "Equipamento disponível", "mine": "Meu equipamento", "requests": "Meus pedidos" },
+  "add": "Anunciar equipamento",
+  "search": { "label": "Buscar equipamento", "placeholder": "Busque por nome ou descrição", "category": "Tipo de equipamento", "anyCategory": "Qualquer tipo", "offer": "Emprestar, doar ou trocar", "anyOffer": "Emprestar, doar ou trocar", "go": "Buscar" },
+  "loadFailed": "Não foi possível carregar o equipamento.",
+  "retry": "Tentar de novo",
+  "failed": "Não deu certo. Tente de novo.",
+  "more": "Ver mais",
+  "back": "Voltar à Troca de equipamento",
+  "empty": {
+    "all": { "title": "Ainda não há equipamento", "body": "Nada corresponde agora. Tente outra busca ou anuncie algo que você possa emprestar." },
+    "mine": { "title": "Você ainda não anunciou equipamento", "body": "Tem uma luz, um microfone ou uma lente parados na gaveta? Empreste a alguém que vai usar." },
+    "requests": { "title": "Ainda não há pedidos", "body": "Quando você pedir equipamento, seus pedidos aparecem aqui." }
+  },
+  "notFound": { "title": "Esse equipamento não está aqui", "body": "Talvez tenha sido doado, arquivado ou retirado." },
+  "status": {
+    "available": "Disponível",
+    "lent": "Emprestado",
+    "lentUntil": "Emprestado até {{date}}",
+    "given": "Doado",
+    "archived": "Arquivado. Só você pode ver.",
+    "hidden": "Um moderador ocultou este equipamento, então outros membros não podem vê-lo.",
+    "reason": "Motivo: {{reason}}"
+  },
+  "item": {
+    "by": "Anunciado por {{name}}",
+    "listedBy": "Anunciado por {{name}} em {{date}}",
+    "contact": "Mande mensagem para {{name}} pelo perfil",
+    "safety": "Confiram o equipamento juntos na entrega e combinem como ele volta. Se tiver dúvida, encontrem-se em um lugar público."
+  },
+  "owner": { "edit": "Alterar", "archive": "Arquivar", "restore": "Anunciar de novo" },
+  "team": { "hide": "Ocultar este equipamento", "show": "Mostrar de novo", "reason": "Por que está sendo ocultado (quem anunciou verá)", "confirm": "Ocultar" },
+  "request": {
+    "ask": { "lend": "Pedir emprestado", "give": "Pedir", "swap": "Propor uma troca" },
+    "from": "Primeiro dia",
+    "to": "Último dia",
+    "message": "Mensagem (para que é)",
+    "send": "Enviar pedido",
+    "yours": "Seu pedido",
+    "you": "Você",
+    "inbox": "Pedidos",
+    "none": "Ainda não há pedidos.",
+    "withOwner": "De {{name}}",
+    "days": "De {{from}} a {{to}}",
+    "accept": "Aceitar",
+    "decline": "Recusar",
+    "returned": "Marcar como devolvido",
+    "profile": "Ver perfil",
+    "cancel": "Cancelar pedido"
+  },
+  "requestStatus": { "pending": "Aguardando", "accepted": "Aceito", "declined": "Recusado", "cancelled": "Cancelado", "returned": "Devolvido" },
+  "form": {
+    "addTitle": "Anunciar equipamento",
+    "editTitle": "Alterar este equipamento",
+    "list": "Anunciar",
+    "saveChanges": "Salvar alterações",
+    "cancel": "Cancelar",
+    "pick": "Escolha um",
+    "title": "O que é",
+    "titleHint": "Por exemplo “Luz Aputure 300d com tripé”",
+    "category": "Tipo de equipamento",
+    "offer": "Emprestar, doar ou trocar",
+    "condition": "Estado",
+    "area": "Região de retirada",
+    "areaHint": "Cidade ou bairro. Combinem o lugar exato por mensagem.",
+    "description": "Detalhes",
+    "swapWanted": "Pelo que você trocaria"
+  },
+  "category": {
+    "camera": "Câmera", "lens": "Lente", "lighting": "Iluminação", "grip": "Maquinária", "audio": "Som", "monitor": "Monitor",
+    "power": "Baterias e energia", "storage": "Cartões e HDs", "costume_props": "Figurino e objetos de cena", "other": "Outra coisa"
+  },
+  "offer": { "lend": "Emprestar", "give": "Doar", "swap": "Trocar" },
+  "offerBadge": { "lend": "Para pegar emprestado", "give": "Grátis para quem cuidar", "swap": "Para trocar" },
+  "condition": { "like_new": "Como novo", "good": "Bom", "worn": "Bem usado" }
+}

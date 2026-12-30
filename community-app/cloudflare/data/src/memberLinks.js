@@ -80,6 +80,12 @@ export const MEMBER_LINKS = {
   'connections.addressee_id': 'delete',
   'connections.requester_id': 'delete',
   'conversation_members.profile_id': 'delete',
+  // Creative Coffee (0170_creative_coffee.sql, ECO-001): a member's settings and the pairs they were in go with them (a pair is about its members); who started a round is only a link.
+  'creative_coffee_members.profile_id': 'delete',
+  'creative_coffee_pairs.a_id': 'delete',
+  'creative_coffee_pairs.b_id': 'delete',
+  'creative_coffee_pairs.c_id': 'delete',
+  'creative_coffee_rounds.created_by': 'null',
   'crew_area_items.added_by': 'null',
   'crew_availability.profile_id': 'delete',
   'crew_gear.out_to': 'null',
@@ -129,6 +135,10 @@ export const MEMBER_LINKS = {
   'founding_member_overrides.profile_id': 'delete',
   'founding_member_overrides.set_by': 'null',
   'front_site_settings.updated_by': 'null',
+  // Gear exchange (0120_gear_exchange.sql, ECO-001): a member's own listings and requests go with them; who hid a listing is only a link.
+  'gear_exchange_items.hidden_by': 'null',
+  'gear_exchange_items.owner_id': 'delete',
+  'gear_exchange_requests.requester_id': 'delete',
   'green_room_auto_adds.profile_id': 'delete',
   'green_room_requests.decided_by': 'null',
   'green_room_requests.profile_id': 'delete',
@@ -157,6 +167,10 @@ export const MEMBER_LINKS = {
   'live_sessions.host_id': 'delete',
   'live_rtc_viewers.profile_id': 'delete',
   'live_settings.updated_by': 'null',
+  // Location library (0110_location_library.sql, ECO-001): a member's own places and saves go with them; who hid a place is only a link.
+  'location_library_places.hidden_by': 'null',
+  'location_library_places.owner_id': 'delete',
+  'location_library_saves.profile_id': 'delete',
   'lounge_messages.author_id': 'delete',
   'lounge_messages.hidden_by': 'null',
   'meeting_participants.profile_id': 'delete',
@@ -167,6 +181,8 @@ export const MEMBER_LINKS = {
   // Teen membership (0070): a teen's age record, birth date included, goes with the member (also ON DELETE CASCADE).
   'member_age.profile_id': 'delete',
   'member_activity.profile_id': 'delete',
+  // Member activity timeline (0100_member_activity_timeline.sql, ECO-001): who a member shows their timeline to goes with them.
+  'member_activity_timeline_prefs.profile_id': 'delete',
   'member_badges.profile_id': 'delete',
   'member_blocks.blocked_id': 'delete',
   'member_blocks.blocker_id': 'delete',
@@ -250,6 +266,10 @@ export const MEMBER_LINKS = {
   'report_card_reviews.hidden_by': 'null',
   'reports.reporter_id': 'null',
   'reports.resolved_by': 'null',
+  // Resource booking (0140_resource_booking.sql, ECO-001): a member's own spaces and booking requests go with them; who hid a space is only a link.
+  'resource_booking_requests.requester_id': 'delete',
+  'resource_booking_resources.hidden_by': 'null',
+  'resource_booking_resources.owner_id': 'delete',
   'resource_versions.created_by': 'null',
   'resources.created_by': 'null',
   'retention_settings.updated_by': 'null',
@@ -309,7 +329,7 @@ export const KEPT = {
 
 /** Columns that look member-linked by name but don't hold a profile id (checked by the test, so a new one gets a decision). */
 export const NOT_MEMBER_LINKS = ['account_settings.profile_visible_to', 'audit_log.target_id', 'auth_identities.subject', 'casting_calls.apply_by',
-  'chapter_coordinators.made_space_member', 'email_wording_versions.subject', 'facebook_pending.subject', 'jobs.apply_by', 'member_status.hid_profile', 'newsletter_issues.subject',
+  'chapter_coordinators.made_space_member', 'email_wording_versions.subject', 'facebook_pending.subject', 'gear_exchange_requests.wanted_to', 'jobs.apply_by', 'member_status.hid_profile', 'newsletter_issues.subject',
   'oauth_states.redirect_to', 'support_conversations.subject', 'support_conversations.wants_person', 'talent_listings.available_from',
   // teen_place_rules: reviewed_by is the reviewing lawyer's name as typed (free text, 120 characters), review_by is a
   // re-review due date; neither holds a profile id.

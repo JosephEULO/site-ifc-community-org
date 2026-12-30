@@ -1,0 +1,25 @@
+{
+  "$schema": "../../src/core/modules/manifest.schema.json",
+  "id": "creative_coffee",
+  "kind": "module",
+  "parent": null,
+  "group": "people",
+  "label": "Creative Coffee",
+  "description": "Members opt in to be paired at random with another member for a short coffee chat, on video or in person, to meet people across crafts. The Super Admin starts a round (one open at a time) and closes it; pairing never puts two people in a block together, avoids pairs from the last 3 rounds when it can, and makes a trio for an odd one out. Members mark whether they met. Partners see only name, how they'd like to meet, area and what they'd love to talk about. No emails yet. Starts off.",
+  "defaultOn": false,
+  "level": {
+    "min": "community",
+    "below": "locked"
+  },
+  "migrations": {
+    "block": [
+      170,
+      179
+    ]
+  },
+  "tables": [
+    "creative_coffee_members",
+    "creative_coffee_rounds",
+    "creative_coffee_pairs"
+  ]
+}
