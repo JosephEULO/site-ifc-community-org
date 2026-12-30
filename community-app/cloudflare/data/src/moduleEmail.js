@@ -10,7 +10,7 @@
 //   sent. The check and the insert are one statement, so two presses at once can't queue it twice. One that was
 //   refused (failed) or stopped (cancelled) can be queued again.
 // - Only to someone who still wants it, checked again when its turn comes: not a demo or trashed account, not suspended
-//   or hibernated, and not an address that unsubscribed or marked one of our emails as spam (email_events). The
+//   or hibernated (by the Super Admin, or for inactivity), and not an address that unsubscribed or marked one of our emails as spam (email_events). The
 //   outbox's own checks apply too: no deleted or AI account, no empty address.
 // - It keeps room for sign-in codes: the outbox sends these only while more than ROOM_KEPT of Brevo's emails for today
 //   are left, as the member notice emails do (modules/senders.js); otherwise through a fallback sender when one is
@@ -25,7 +25,6 @@ const MAX_SUBJECT = 200;
 const MAX_HTML = 64 * 1024;
 const MAX_TEXT = 16 * 1024;
 const isKey = (s) => typeof s === 'string' && /^[a-z0-9_:.-]{1,80}$/i.test(s);
-const noTable = (e) => /no such table/i.test(String(e?.message ?? e));
 /** The only headers a module email may carry: a one-click unsubscribe (RFC 8058), https addresses only. */
 function cleanHeaders(h) {
   if (!h || typeof h !== 'object') return null;
@@ -45,14 +44,14 @@ export async function stillWanted(env, people) {
   for (let i = 0; i < ids.length; i += 90) {
     const part = ids.slice(i, i + 90);
     const marks = part.map((_, j) => '?' + (j + 1)).join(', ');
-    const plain = `select p.id from profiles p where p.id in (${marks}) and coalesce(p.is_demo, 0) = 0 and p.trashed_at is null`;
-    let rows;
-    try {
-      rows = (await env.DB.prepare(`${plain} and not exists (select 1 from member_status s where s.profile_id = p.id and s.state in ('suspended', 'hibernated'))`).bind(...part).all()).results;
-    } catch (e) {
-      if (!noTable(e)) throw e;
-      rows = (await env.DB.prepare(plain).bind(...part).all()).results;
-    }
+    // Suspended or hibernated by the Super Admin (member_status, 0069), or hibernated for inactivity (member_activity, 0058,
+    // as hibernation.js and the rest of the site read it). A table missing before its migration leaves nobody out.
+    const has = async (t) => Boolean(await env.DB.prepare("select 1 from sqlite_master where type = 'table' and name = ?1").bind(t).first());
+    const sql = [`select p.id from profiles p where p.id in (${marks}) and coalesce(p.is_demo, 0) = 0 and p.trashed_at is null`,
+      ...((await has('member_status')) ? ["not exists (select 1 from member_status s where s.profile_id = p.id and s.state in ('suspended', 'hibernated'))"] : []),
+      ...((await has('member_activity')) ? ['not exists (select 1 from member_activity a where a.profile_id = p.id and a.hibernated_at is not null)'] : []),
+    ].join(' and ');
+    const rows = (await env.DB.prepare(sql).bind(...part).all()).results;
     for (const r of rows) ok.add(r.id);
   }
   const out = await optedOutAddresses(env, people.map((p) => p.email));

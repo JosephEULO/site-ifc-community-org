@@ -86,6 +86,6 @@
     "cancel": "Cancel",
     "done": "{{count}} emails are on their way. The site sends them a few a minute and keeps 100 of today’s Brevo emails for sign-in codes. Past that, the rest go through the backup sender if one is set up, otherwise tomorrow.",
     "leftOut": "Left out: {{optedOut}} who unsubscribed or reported one of our emails as spam, and {{other}} suspended, hibernated, demo or removed accounts.",
-    "noUnsubscribe": "The unsubscribe link can’t be made yet (this service’s address, PUBLIC_URL, isn’t set), so it can’t be sent."
+    "noUnsubscribe": "The unsubscribe link can’t be made yet (this service’s address, PUBLIC_URL, or its signing secret, AUTH_SECRET, isn’t set), so it can’t be sent."
   }
 }

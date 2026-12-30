@@ -9,7 +9,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { startWorker } from '../../../../cloudflare/data/test/helpers.mjs';
 import { routes } from '../../worker/routes.js';
-import { foundingAudience, firstNameOf, unsubscribeToken } from '../../worker/send.js';
+import { foundingAudience, firstNameOf, unsubscribeToken, unsubscribeReady } from '../../worker/send.js';
 
 const sent = [];
 const outbound = async (req) => {
@@ -59,6 +59,7 @@ before(async () => {
   ids.noEmail = await person({ name: 'No Address', email: '' });
   ids.suspended = await person({ name: 'Sus Pended' });
   ids.hibernated = await person({ name: 'Hib Ernated' });
+  ids.asleep = await person({ name: 'Sleepy Inactive' });
   ids.demo = await person({ name: 'Dee Mo', demo: 1 });
   ids.trashed = await person({ name: 'Tra Shed', trashed: true });
   ids.spam = await person({ name: 'Spam Reporter', email: 'spam.reporter@example.test' });
@@ -68,6 +69,8 @@ before(async () => {
     w.db.prepare("insert into founding_member_overrides (profile_id, status) values (?1, 'revoked')").bind(ids.revoked),
     w.db.prepare("insert into member_status (profile_id, state, acted_at) values (?1, 'suspended', ?2)").bind(ids.suspended, BEFORE),
     w.db.prepare("insert into member_status (profile_id, state, acted_at) values (?1, 'hibernated', ?2)").bind(ids.hibernated, BEFORE),
+    // Hibernated for inactivity (account_hibernation), the record the rest of the site reads.
+    w.db.prepare('insert into member_activity (profile_id, last_active_at, hibernated_at, updated_at) values (?1, ?2, ?2, ?2)').bind(ids.asleep, BEFORE),
     w.db.prepare(`insert into email_events (id, email, series, event, kind, happened_at, created_at) values (?1, 'spam.reporter@example.test', '1', 'complained', 'brevo', ?2, ?2)`)
       .bind(crypto.randomUUID(), BEFORE),
   ]);
@@ -98,20 +101,24 @@ test('only the Super Admin, never in View as, and only email 7', async () => {
   assert.deepEqual(routes.filter((r) => /send/.test(r.path)).map((r) => `${r.method} ${r.path}`), ['GET /m/beta-emails/send', 'POST /m/beta-emails/send'], 'the only send routes');
 });
 
-const NOT = ['pilot', 'revoked', 'ai', 'deleted', 'noEmail', 'suspended', 'hibernated', 'demo', 'trashed', 'spam'];
+const NOT = ['pilot', 'revoked', 'ai', 'deleted', 'noEmail', 'suspended', 'hibernated', 'asleep', 'demo', 'trashed', 'spam'];
 test('who it goes to: Founding Members who still want our emails, and nobody else; the panel counts who is left out', async () => {
   const { audience, optedOut, leftOut } = await foundingAudience(env());
   const got = new Set(audience.map((p) => p.id));
   for (const k of ['rosa', 'granted', 'later']) assert.ok(got.has(ids[k]), `${k} gets it`);
   for (const k of NOT) assert.ok(!got.has(ids[k]), `${k} doesn't`);
   assert.equal(optedOut, 1, 'the spam report');
-  assert.equal(leftOut, 5, 'spam, suspended, hibernated, demo, trashed (Pilot Members, revoked, deleted, AI and no address are not Founding Members here)');
+  assert.equal(leftOut, 6, 'spam, suspended, hibernated twice over, demo, trashed (Pilot Members, revoked, deleted, AI and no address are not Founding Members here)');
   assert.equal(audience.find((p) => p.id === ids.rosa).firstName, 'Rosa');
   assert.equal(firstNameOf(''), 'there');
   const s = (await status()).body;
   assert.equal(s.optedOut, 1);
-  assert.equal(s.otherLeftOut, 4);
+  assert.equal(s.otherLeftOut, 5);
   assert.equal(s.unsubscribeReady, true);
+  // No unsubscribe link without the service's address and a signing secret, so Send stays off.
+  assert.equal(unsubscribeReady({ ...KEYS, AUTH_SECRET: 'short' }), false);
+  assert.equal(unsubscribeReady({ ...KEYS, PUBLIC_URL: '', AUTH_CALLBACK_URL: '' }), false);
+  assert.equal(await unsubscribeToken({ AUTH_SECRET: 'short' }, ids.rosa), null);
 });
 
 test('nothing goes without approved words; a press must name the approved version and the number of people shown', async () => {

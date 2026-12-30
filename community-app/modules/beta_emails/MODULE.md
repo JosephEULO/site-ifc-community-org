@@ -25,7 +25,7 @@ pilot begins" (worker/send.js, owner Dec 30, 2026: "Build sending for it"), behi
 
 - Only email 7, and only its latest **approved** version, which the press names. Never the proposed words or a draft.
 - Only **Founding Members** (joined before midnight in New York on Jan 1, 2027, or granted by hand, not revoked), not
-  deleted, AI, demo or trashed accounts, not suspended or hibernated, with an address, and not anyone who unsubscribed or
+  deleted, AI, demo or trashed accounts, not suspended or hibernated (by the Super Admin or for inactivity), with an address, and not anyone who unsubscribed or
   reported one of our emails as spam (email_events). The panel counts who is left out. Checked again by the outbox when
   each email's turn comes.
 - **Unsubscribe:** each email has an unsubscribe line in its footer and a one-click List-Unsubscribe header to

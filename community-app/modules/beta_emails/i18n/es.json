@@ -86,6 +86,6 @@
     "cancel": "Cancelar",
     "done": "{{count}} correos están en camino. El sitio envía unos pocos por minuto y guarda 100 de los correos de Brevo de hoy para los códigos de inicio de sesión. Pasado eso, el resto sale por el remitente de respaldo si hay uno, o mañana.",
     "leftOut": "Quedan fuera: {{optedOut}} que se dieron de baja o marcaron uno de nuestros correos como spam, y {{other}} cuentas suspendidas, en pausa, de demostración o eliminadas.",
-    "noUnsubscribe": "Aún no se puede crear el enlace para darse de baja (no está configurada la dirección de este servicio, PUBLIC_URL), así que no se puede enviar."
+    "noUnsubscribe": "Aún no se puede crear el enlace para darse de baja (no está configurada la dirección de este servicio, PUBLIC_URL, o su clave de firma, AUTH_SECRET), así que no se puede enviar."
   }
 }

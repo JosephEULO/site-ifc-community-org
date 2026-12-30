@@ -9,7 +9,7 @@ What it allows, while on:
 - **Which words:** the version the Super Admin approved in Admin › Pilot emails, as the preview showed it. The press
   names that version; a newer approval or a draft after it means pressing again.
 - **Who gets it:** every Founding Member (joined before midnight in New York on Jan 1, 2027, or granted by hand, and not
-  revoked), not deleted, AI, demo or trashed, not suspended or hibernated, with an email address, who hasn't unsubscribed
+  revoked), not deleted, AI, demo or trashed, not suspended or hibernated (by the Super Admin or for inactivity), with an email address, who hasn't unsubscribed
   or reported one of our emails as spam. Checked at the press and again at each email's turn. Pilot Members, who join
   from Jan 1, don't get it. Each email has an unsubscribe line and a one-click unsubscribe header.
 - **How it goes:** the press puts one email per person in the site's email outbox, which sends them a few a minute after

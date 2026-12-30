@@ -8,7 +8,8 @@
 // - Only its APPROVED words: the latest approved version, which the press must name. Never the proposed words, never a
 //   draft. The words are checked again and drawn exactly as the preview draws them, with each person's first name.
 // - Only Founding Members (isFoundingMember: joined before midnight in New York on Jan 1, 2027, or granted by hand, not
-//   revoked), not deleted, AI, demo or trashed accounts, not suspended or hibernated, with an email address, and not an
+//   revoked), not deleted, AI, demo or trashed accounts, not suspended or hibernated (by the Super Admin, or for
+//   inactivity), with an email address, and not an
 //   address that unsubscribed or marked one of our emails as spam. Checked at the press, and again by the outbox when
 //   each email's turn comes (public.js stillWanted).
 // - Once: the emails go into the site's email outbox with the key "beta:7"; anyone with one waiting or sent is passed
@@ -96,6 +97,8 @@ async function profileOfToken(env, token) {
   for (let i = 0; i < want.length; i++) diff |= want.charCodeAt(i) ^ m[2].charCodeAt(i);
   return diff === 0 ? m[1] : null;
 }
+/** Whether an unsubscribe link can be made: this service's address is known and AUTH_SECRET can sign it. */
+export const unsubscribeReady = (env) => Boolean(apiOf(env)) && String(env.AUTH_SECRET ?? '').length >= 16;
 /** This data service's own address, for the unsubscribe link (PUBLIC_URL, else AUTH_CALLBACK_URL's origin), or null. */
 export function apiOf(env) {
   for (const v of [env.PUBLIC_URL, env.AUTH_CALLBACK_URL]) {
@@ -116,9 +119,9 @@ async function standing(env, deps, m) {
   return {
     approved: approved ? { id: approved.id, version: approved.version, approvedAt: approved.approved_at ?? null, approvedBy: approved.approved_by ?? null } : null,
     wording, foundingMembers: members, optedOut, otherLeftOut: leftOut - optedOut, people: waitingFor.length, waitingFor,
-    unsubscribeReady: Boolean(apiOf(env)),
+    unsubscribeReady: unsubscribeReady(env),
     counts: await moduleEmailCounts(env, onceKey(m.id)), problems, missingLinks,
-    ready: Boolean(approved) && !problems.length && !missingLinks.length && waitingFor.length > 0 && Boolean(apiOf(env)),
+    ready: Boolean(approved) && !problems.length && !missingLinks.length && waitingFor.length > 0 && unsubscribeReady(env),
   };
 }
 
@@ -172,7 +175,7 @@ export function sendRoutes(superAdmin, deps) {
     }
     if (s.problems.length) return changed('words_not_ready', 'The approved words don’t pass the checks any more. Save and approve them again.');
     if (s.missingLinks.length) return changed('link_not_set', 'A link these words use isn’t set yet.');
-    if (!s.unsubscribeReady) return changed('unsubscribe_not_set', 'The unsubscribe link can’t be made: this service’s address (PUBLIC_URL) isn’t set.');
+    if (!s.unsubscribeReady) return changed('unsubscribe_not_set', 'The unsubscribe link can’t be made: this service’s address (PUBLIC_URL) or its signing secret (AUTH_SECRET) isn’t set.');
     if (!s.people) return changed('nobody_left', 'Every Founding Member already has this email waiting or sent.');
     if (!Number.isInteger(g.body.people) || g.body.people !== s.people) {
       return changed('people_changed', `It would go to ${s.people} people now, not ${g.body.people}. Check and press Send again.`);
@@ -185,10 +188,11 @@ export function sendRoutes(superAdmin, deps) {
     const emails = [];
     for (const p of s.waitingFor) {
       const token = api ? await unsubscribeToken(env, p.id) : null;
-      const unsubscribeUrl = token ? `${api}/m/beta-emails/unsubscribe?t=${encodeURIComponent(token)}` : null;
+      if (!token) return changed('unsubscribe_not_set', 'The unsubscribe link can’t be made, so nothing was sent.');
+      const unsubscribeUrl = `${api}/m/beta-emails/unsubscribe?t=${encodeURIComponent(token)}`;
       const e = deps.renderBetaEmail(m.id, s.wording, { values: { first_name: p.firstName }, siteUrl: site, signature, area, links, unsubscribeUrl });
       emails.push({ profileId: p.id, subject: e.subject, html: e.html, text: e.text,
-        headers: unsubscribeUrl ? { 'List-Unsubscribe': `<${unsubscribeUrl}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } : null });
+        headers: { 'List-Unsubscribe': `<${unsubscribeUrl}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } });
     }
     const r = await queueModuleEmails(env, { modules: [SEND_ID, 'beta_emails'], once: onceKey(m.id), tag: `series-${m.id.toLowerCase()}`, emails });
     if (r.off) return json({ error: 'module_off', errors: ['Sending pilot emails is switched off right now.'] }, 404);

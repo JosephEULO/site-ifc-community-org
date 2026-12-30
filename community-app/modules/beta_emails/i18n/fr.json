@@ -86,6 +86,6 @@
     "cancel": "Annuler",
     "done": "{{count}} e-mails sont en route. Le site en envoie quelques-uns par minute et garde 100 des e-mails Brevo du jour pour les codes de connexion. Au-delà, les autres partent par l’expéditeur de secours s’il y en a un, sinon demain.",
     "leftOut": "Laissés de côté : {{optedOut}} qui se sont désabonnés ou ont signalé un de nos e-mails comme spam, et {{other}} comptes suspendus, en veille, de démonstration ou supprimés.",
-    "noUnsubscribe": "Le lien de désabonnement ne peut pas encore être créé (l’adresse de ce service, PUBLIC_URL, n’est pas définie), donc il ne peut pas être envoyé."
+    "noUnsubscribe": "Le lien de désabonnement ne peut pas encore être créé (l’adresse de ce service, PUBLIC_URL, ou sa clé de signature, AUTH_SECRET, n’est pas définie), donc il ne peut pas être envoyé."
   }
 }
