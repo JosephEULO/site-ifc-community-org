@@ -1,7 +1,7 @@
 {
   "module": {
     "label": "Envio de self-tapes",
-    "description": "Em um casting que pede self-tape, quem se candidata pode enviar um vídeo (MP4, MOV ou WebM, até 100 MB) em vez de um link. Só quem se candidatou, quem publicou o casting e o Super Admin podem assistir. Ele é apagado 90 dias depois que o casting fecha, ou assim que a candidatura é retirada. Precisa de Castings. Começa desligado."
+    "description": "Em um casting que pede self-tape, quem se candidata pode enviar um vídeo (MP4, MOV ou WebM, até 95 MB) em vez de um link. Só quem se candidatou, quem publicou o casting e o Super Admin podem assistir. Ele é apagado 90 dias depois que o casting fecha, ou assim que a candidatura é retirada. Precisa de Castings. Começa desligado."
   },
   "eyebrow": "Casting",
   "title": "Seus self-tapes",
@@ -41,7 +41,14 @@
     "back": "Voltar ao casting",
     "none": "Nenhum vídeo enviado ainda",
     "noneBody": "Os vídeos enviados como link estão na página do casting.",
-    "tapeBy": "Self-tape de {{name}}"
+    "tapeBy": "Self-tape de {{name}}",
+    "loadFailed": "Não foi possível carregar os self-tapes enviados para este casting."
   },
-  "watchLabel": "Assistir: {{label}}"
+  "watchLabel": "Assistir: {{label}}",
+  "guest": {
+    "title": "Self-tapes são para membros",
+    "body": "Membros do Collective podem enviar um self-tape ao se candidatar a um casting. A entrada é por convite.",
+    "invite": "Pedir um convite",
+    "signIn": "Entrar"
+  }
 }

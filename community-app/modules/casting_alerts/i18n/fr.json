@@ -57,5 +57,11 @@
     "student": "Étudiant",
     "theater": "Théâtre",
     "other": "Autre"
+  },
+  "guest": {
+    "title": "Les alertes casting sont réservées aux membres",
+    "body": "Les membres du Collective sont prévenus quand un nouveau casting correspond à ce qu'ils cherchent. On y entre sur invitation.",
+    "invite": "Demander une invitation",
+    "signIn": "Se connecter"
   }
 }

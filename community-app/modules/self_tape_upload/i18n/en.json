@@ -1,7 +1,7 @@
 {
   "module": {
     "label": "Self-tape uploads",
-    "description": "On a casting call that asks for a self-tape, the applicant can upload one video (MP4, MOV or WebM, up to 100 MB) instead of sending a link. Only the applicant, the call's poster and the Super Admin can watch it. It is removed 90 days after the call closes, or as soon as the application is withdrawn. Needs Casting calls. Starts off."
+    "description": "On a casting call that asks for a self-tape, the applicant can upload one video (MP4, MOV or WebM, up to 95 MB) instead of sending a link. Only the applicant, the call's poster and the Super Admin can watch it. It is removed 90 days after the call closes, or as soon as the application is withdrawn. Needs Casting calls. Starts off."
   },
   "eyebrow": "Casting",
   "title": "Your self-tapes",
@@ -41,7 +41,14 @@
     "back": "Back to the call",
     "none": "No uploaded tapes yet",
     "noneBody": "Tapes sent as links are on the call's page.",
-    "tapeBy": "Self-tape by {{name}}"
+    "tapeBy": "Self-tape by {{name}}",
+    "loadFailed": "The uploaded self-tapes on this call couldn't be loaded."
   },
-  "watchLabel": "Watch: {{label}}"
+  "watchLabel": "Watch: {{label}}",
+  "guest": {
+    "title": "Self-tapes are for members",
+    "body": "Members of the Collective can upload a self-tape when they apply to a casting call. Joining is by invitation.",
+    "invite": "Request an invite",
+    "signIn": "Sign in"
+  }
 }

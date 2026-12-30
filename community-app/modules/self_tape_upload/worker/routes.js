@@ -19,7 +19,7 @@ import { auditStatement, json, kitModuleOn, anyone, member, nowIso, requireLevel
 import { sweepTapes } from './jobs.js';
 
 const ID = 'self_tape_upload';
-export const MAX_BYTES = 100 * 1024 * 1024;
+export const MAX_BYTES = 95 * 1024 * 1024;
 /** The size limit in force: MAX_BYTES, or a smaller one set with the Worker setting SELF_TAPE_MAX_BYTES. */
 export const maxBytes = (env) => {
   const n = Number(env?.SELF_TAPE_MAX_BYTES);

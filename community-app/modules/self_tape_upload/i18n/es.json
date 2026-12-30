@@ -1,7 +1,7 @@
 {
   "module": {
     "label": "Subir self-tapes",
-    "description": "En un casting que pide un self-tape, quien se postula puede subir un video (MP4, MOV o WebM, hasta 100 MB) en vez de enviar un enlace. Solo quien se postula, quien publicó el casting y el Super Admin pueden verlo. Se borra 90 días después de que cierra el casting, o en cuanto se retira la postulación. Necesita Castings. Empieza apagado."
+    "description": "En un casting que pide un self-tape, quien se postula puede subir un video (MP4, MOV o WebM, hasta 95 MB) en vez de enviar un enlace. Solo quien se postula, quien publicó el casting y el Super Admin pueden verlo. Se borra 90 días después de que cierra el casting, o en cuanto se retira la postulación. Necesita Castings. Empieza apagado."
   },
   "eyebrow": "Casting",
   "title": "Tus self-tapes",
@@ -41,7 +41,14 @@
     "back": "Volver al casting",
     "none": "Aún no hay videos subidos",
     "noneBody": "Los videos enviados como enlace están en la página del casting.",
-    "tapeBy": "Self-tape de {{name}}"
+    "tapeBy": "Self-tape de {{name}}",
+    "loadFailed": "No se pudieron cargar los self-tapes subidos a este casting."
   },
-  "watchLabel": "Ver: {{label}}"
+  "watchLabel": "Ver: {{label}}",
+  "guest": {
+    "title": "Los self-tapes son para miembros",
+    "body": "Los miembros del Collective pueden subir un self-tape cuando se postulan a un casting. Se entra por invitación.",
+    "invite": "Solicitar una invitación",
+    "signIn": "Iniciar sesión"
+  }
 }

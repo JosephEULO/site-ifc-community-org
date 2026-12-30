@@ -6,7 +6,7 @@ CAST-001, Dec 30, 2026 (Tony: "Start casting now"). Spec: `docs/collective-plus/
 ## What it is
 
 On a casting call that asks for a self-tape (audition kind `self_tape` or `either`), an applicant can upload one video
-instead of sending a link: MP4, MOV or WebM, up to 100 MB. They apply as usual, tick "I'll upload my tape after I send this",
+instead of sending a link: MP4, MOV or WebM, up to 95 MB. They apply as usual, tick "I'll upload my tape after I send this",
 and land on **Self-tapes** (`/self-tapes`) to upload it. They can replace it or take it down until the call closes. Only the
 applicant, the call's poster and the Super Admin can watch it; the poster sees every uploaded tape on
 `/self-tapes/call/:id` (linked from the call's applicant list).
@@ -34,7 +34,7 @@ applicant, the call's poster and the Super Admin can watch it; the poster sees e
 - **Upload**: `PUT .../applications/:id/tape` with the video as the body. Streamed to R2 (never held in memory) through a
   `FixedLengthStream` of the declared `Content-Length`; the first bytes decide the type (ftyp box = MP4/MOV, EBML = WebM),
   never the file name. Over the limit is refused before anything is read (413). A smaller limit can be set with the Worker
-  setting `SELF_TAPE_MAX_BYTES`; 100 MB is the most (Cloudflare's request body limit on the Free and Pro plans).
+  setting `SELF_TAPE_MAX_BYTES`; 95 MB is the most, just under Cloudflare's 100 MB request body limit on the Free and Pro plans.
 - **Watching**: `POST .../applications/:id/play` gives a link that works for 10 minutes for that viewer (only its hash is
   stored); `GET /m/self-tape-upload/play/:token` serves the video with Range support, `Cache-Control: private, no-store`.
   The poster loses access when the applicant blocks them (either way), hibernates, is trashed or deleted, or withdraws.
@@ -52,6 +52,11 @@ Before migration 0230 nothing reads the tables (a missing table answers "nothing
 is off, every route answers 404 and a self-tape call needs a link, exactly as before. Turning it off keeps the tapes (and
 the daily clean-up keeps removing them on time).
 
+## Release note
+
+Deploy this branch (with the media backup's `self-tapes/` exclusion) before anyone switches `self_tape_upload` on: an older
+backup would copy tapes it can never delete.
+
 ## Known limits
 
 - The nightly media backup never deletes, so it leaves `self-tapes/` out (`mediaBackup.js` `SKIP_PREFIXES`, like the
@@ -60,7 +65,7 @@ the daily clean-up keeps removing them on time).
   own tapes, and the tapes other people sent to their casting calls; the rows go with the erase (memberLinks.js).
 - A play link works for 10 minutes for whoever has it: a viewer who passes it on lets someone else watch in that window.
 - No transcoding or thumbnails: the browser plays the file as uploaded (MOV from older iPhones may not play in every browser).
-- A Super Admin's own question for the owner: the size limit and storage budget (spec question). Default 100 MB.
+- The size limit is 95 MB (under Cloudflare's 100 MB request limit); the storage budget is still the spec's open question.
 
 ## Protocol
 

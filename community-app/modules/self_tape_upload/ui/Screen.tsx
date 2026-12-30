@@ -6,7 +6,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { Button, ButtonLink, Card, EmptyState, PageHeader, Skeleton, fmtDate, moduleNamespace, useT } from '@/core/public';
+import { Button, ButtonLink, Card, EmptyState, PageHeader, Skeleton, fmtDate, isSignedIn, moduleNamespace, useT, useViewer } from '@/core/public';
 import { fileProblem, tapeApi, type Limits, type MyTapeCall, type TapeApi } from '../client/api';
 
 const NS = moduleNamespace('self_tape_upload');
@@ -83,8 +83,23 @@ function TapeCard({ row, limits, api, focus, onChange }: { row: MyTapeCall; limi
   );
 }
 
+/** A signed-out visitor: what this is, and the usual ways in (joining is by invitation). No member data is asked for. */
+export function Guest({ ns }: { ns: string }) {
+  const { t } = useT(ns);
+  return (
+    <EmptyState title={t('guest.title')} action={(
+      <div className="flex flex-wrap gap-3">
+        <ButtonLink to="/join" className="min-h-11">{t('guest.invite')}</ButtonLink>
+        <ButtonLink to="/sign-in" variant="secondary" className="min-h-11">{t('guest.signIn')}</ButtonLink>
+      </div>
+    )}>{t('guest.body')}</EmptyState>
+  );
+}
+
 export default function Screen({ api = tapeApi }: { api?: TapeApi }) {
   const { t } = useT(NS);
+  const { viewer } = useViewer();
+  const signedIn = isSignedIn(viewer);
   const [params] = useSearchParams();
   const focus = params.get('application');
   const [rows, setRows] = useState<MyTapeCall[] | null | undefined>(undefined);
@@ -94,12 +109,13 @@ export default function Screen({ api = tapeApi }: { api?: TapeApi }) {
     setLimits(lim);
     setRows(mine);
   }, [api]);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { if (signedIn) void load(); }, [load, signedIn]);
   const header = (
     <PageHeader eyebrow={t('eyebrow')} title={t('title')}>
-      {t('intro', { mb: megabytes(limits?.max_bytes ?? 100 * 1024 * 1024), days: limits?.keep_days ?? 90 })}
+      {t('intro', { mb: megabytes(limits?.max_bytes ?? 95 * 1024 * 1024), days: limits?.keep_days ?? 90 })}
     </PageHeader>
   );
+  if (!signedIn) return <>{header}<Guest ns={NS} /></>;
   if (rows === undefined) return <>{header}<Skeleton className="h-48" /></>;
   if (rows === null || !limits) return <>{header}<EmptyState title={t('loadFailed')} action={<Button variant="secondary" className={tap} onClick={() => { setRows(undefined); void load(); }}>{t('retry')}</Button>}>{null}</EmptyState></>;
   const sorted = focus ? [...rows].sort((a, b) => Number(b.application_id === focus) - Number(a.application_id === focus)) : rows;

@@ -4,25 +4,28 @@
  */
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { Button, Card, EmptyState, PageHeader, Skeleton, fmtDate, moduleNamespace, useT } from '@/core/public';
+import { Button, Card, EmptyState, PageHeader, Skeleton, fmtDate, isSignedIn, moduleNamespace, useT, useViewer } from '@/core/public';
 import { tapeApi, type CallTape, type TapeApi } from '../client/api';
-import { TapePlayer, megabytes } from './Screen';
+import { Guest, TapePlayer, megabytes } from './Screen';
 
 const NS = moduleNamespace('self_tape_upload');
 
 export default function CallTapes({ api = tapeApi }: { api?: TapeApi }) {
   const { t } = useT(NS);
   const { id = '' } = useParams();
+  const { viewer } = useViewer();
+  const signedIn = isSignedIn(viewer);
   const [rows, setRows] = useState<CallTape[] | null | undefined>(undefined);
   const load = useCallback(async () => setRows(await api.forCall(id)), [api, id]);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { if (signedIn) void load(); }, [load, signedIn]);
   const header = (
     <PageHeader eyebrow={t('eyebrow')} title={t('call.title')}>
       {t('call.intro')} <Link to={`/casting/${id}`} className="text-tungsten hover:underline">{t('call.back')}</Link>
     </PageHeader>
   );
+  if (!signedIn) return <>{header}<Guest ns={NS} /></>;
   if (rows === undefined) return <>{header}<Skeleton className="h-48" /></>;
-  if (rows === null) return <>{header}<EmptyState title={t('loadFailed')} action={<Button variant="secondary" className="min-h-11" onClick={() => { setRows(undefined); void load(); }}>{t('retry')}</Button>}>{null}</EmptyState></>;
+  if (rows === null) return <>{header}<EmptyState title={t('call.loadFailed')} action={<Button variant="secondary" className="min-h-11" onClick={() => { setRows(undefined); void load(); }}>{t('retry')}</Button>}>{null}</EmptyState></>;
   if (!rows.length) return <>{header}<EmptyState title={t('call.none')}>{t('call.noneBody')}</EmptyState></>;
   return (
     <>

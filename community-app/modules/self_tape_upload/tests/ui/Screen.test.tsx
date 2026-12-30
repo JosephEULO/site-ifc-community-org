@@ -3,11 +3,16 @@ import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
+const who = vi.hoisted(() => ({ signedIn: true }));
+vi.mock('@/core/public', async (orig) => ({
+  ...(await orig<typeof import('@/core/public')>()),
+  isSignedIn: () => who.signedIn,
+}));
 import Screen from '../../ui/Screen';
 import CallTapes from '../../ui/CallTapes';
 import { fileProblem, type Limits, type MyTapeCall, type TapeApi } from '../../client/api';
 
-const limits: Limits = { max_bytes: 100 * 1024 * 1024, kinds: ['mp4', 'mov', 'webm'], keep_days: 90, ready: true };
+const limits: Limits = { max_bytes: 95 * 1024 * 1024, kinds: ['mp4', 'mov', 'webm'], keep_days: 90, ready: true };
 const rows: MyTapeCall[] = [
   { application_id: 'a1', call_id: 'c1', title: 'Night Shift', role_name: 'Mara', status: 'submitted', applied_at: '2026-12-28T10:00:00Z', closes_on: '2027-01-15', open: true, tape: null },
   { application_id: 'a2', call_id: 'c2', title: 'Harbor Lights', role_name: null, status: 'submitted', applied_at: '2026-12-20T10:00:00Z', closes_on: '2026-12-25', open: false,
@@ -77,5 +82,27 @@ describe('self-tapes', () => {
     expect(await screen.findByRole('heading', { name: 'Ana Ruiz' })).toBeInTheDocument();
     expect(api.forCall).toHaveBeenCalledWith('c1');
     expect(screen.getByRole('button', { name: 'Watch: Self-tape by Ana Ruiz' })).toBeInTheDocument();
+  });
+
+  it('the poster’s page says what failed in the poster’s words', async () => {
+    const api = fakeApi({ forCall: vi.fn(async () => null) });
+    render(<MemoryRouter initialEntries={['/self-tapes/call/c1']}><Routes><Route path="/self-tapes/call/:id" element={<CallTapes api={api} />} /></Routes></MemoryRouter>);
+    expect(await screen.findByText("The uploaded self-tapes on this call couldn't be loaded.")).toBeInTheDocument();
+  });
+
+  it('a signed-out visitor gets the guest page on both pages, and no member data is asked for', async () => {
+    who.signedIn = false;
+    try {
+      const api = fakeApi();
+      const first = render(<MemoryRouter><Screen api={api} /></MemoryRouter>);
+      expect(screen.getByRole('link', { name: 'Request an invite' })).toHaveAttribute('href', '/join');
+      expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/sign-in');
+      first.unmount();
+      render(<MemoryRouter initialEntries={['/self-tapes/call/c1']}><Routes><Route path="/self-tapes/call/:id" element={<CallTapes api={api} />} /></Routes></MemoryRouter>);
+      expect(screen.getByRole('link', { name: 'Request an invite' })).toBeInTheDocument();
+      expect(api.mine).not.toHaveBeenCalled();
+      expect(api.limits).not.toHaveBeenCalled();
+      expect(api.forCall).not.toHaveBeenCalled();
+    } finally { who.signedIn = true; }
   });
 });

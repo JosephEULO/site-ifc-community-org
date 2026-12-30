@@ -3,6 +3,11 @@ import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
+const who = vi.hoisted(() => ({ signedIn: true }));
+vi.mock('@/core/public', async (orig) => ({
+  ...(await orig<typeof import('@/core/public')>()),
+  isSignedIn: () => who.signedIn,
+}));
 import Screen from '../../ui/Screen';
 import type { Alert, AlertPage, AlertsApi } from '../../client/api';
 
@@ -57,5 +62,17 @@ describe('casting alerts', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Stop alerts' }));
     expect(api.stop).toHaveBeenCalled();
     expect(await screen.findByRole('status')).toHaveTextContent('Alerts stopped.');
+  });
+
+  it('a signed-out visitor gets the guest page, and no member data is asked for', () => {
+    who.signedIn = false;
+    try {
+      const api = fakeApi();
+      show(api);
+      expect(screen.getByRole('link', { name: 'Request an invite' })).toHaveAttribute('href', '/join');
+      expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/sign-in');
+      expect(api.load).not.toHaveBeenCalled();
+      expect(api.recent).not.toHaveBeenCalled();
+    } finally { who.signedIn = true; }
   });
 });

@@ -25,7 +25,7 @@ import { json, readJson, nowIso, HttpError } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { notifyStatements } from '../notify.js';
 import { btrim } from '../rules/profile.js';
-import { eraseStatements } from './operations.js';
+import { eraseFiles, eraseStatements } from './operations.js';
 import { deleteCardPhoto } from './frontDoorV2.js';
 import { sendMemberActionEmailNow, siteUrl } from './senders.js';
 import { sha256Hex } from '../actor.js';
@@ -624,7 +624,7 @@ async function removeMember(env, actor, p, confirmText) {
     ...erase,
     activity(env, actor.id, ACTIVITY.removed, id, { level: 5, by: 'staff', ...counts, media_folders: prefixes.length, card_photos: cards.filter((c) => c.photo_key).length }),
   ]);
-  let files = 0;
+  let files = await eraseFiles(env, erase);
   if (env.MEDIA) for (const prefix of prefixes) files += await deletePrefix(env.MEDIA, prefix).catch((e) => { console.error('member_removed media:', e?.message ?? e); return 0; });
   let photos = 0;
   for (const c of cards) if (c.photo_key && (await deleteCardPhoto(env, c.photo_key))) photos += 1;

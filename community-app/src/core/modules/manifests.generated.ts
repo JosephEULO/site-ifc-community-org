@@ -80,7 +80,7 @@ export const MANIFEST_MODULES = [
   {
     "id": "self_tape_upload",
     "label": "Self-tape uploads",
-    "description": "Casting calls › Self-tapes: on a call that asks for a self-tape, the applicant can upload one video (MP4, MOV or WebM, up to 100 MB) instead of sending a link. Only the applicant, the call's poster and the Super Admin can watch it; it is removed 90 days after the call closes, or as soon as the application is withdrawn. Needs Casting calls on. Starts off; while it is off, calls take links only, as before.",
+    "description": "Casting calls › Self-tapes: on a call that asks for a self-tape, the applicant can upload one video (MP4, MOV or WebM, up to 95 MB) instead of sending a link. Only the applicant, the call's poster and the Super Admin can watch it; it is removed 90 days after the call closes, or as soon as the application is withdrawn. Needs Casting calls on. Starts off; while it is off, calls take links only, as before.",
     "kind": "feature",
     "parent": "casting",
     "group": "work",

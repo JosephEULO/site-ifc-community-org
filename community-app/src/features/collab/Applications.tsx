@@ -56,8 +56,8 @@ export function ApplyDialog({ target, title, roles = [], roleId: initialRole, on
         )}
         <label className={labelClass}>{t('ApplyDialog.why')}<textarea value={message} rows={5} maxLength={1500} onChange={(e) => setMessage(e.target.value)} className={inputClass} /></label>
         {uploads && (
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={uploadLater} onChange={(e) => setUploadLater(e.target.checked)} />
+          <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
+            <input type="checkbox" className="h-6 w-6 shrink-0" checked={uploadLater} onChange={(e) => setUploadLater(e.target.checked)} />
             {tA('Apply.uploadLater')}
           </label>
         )}

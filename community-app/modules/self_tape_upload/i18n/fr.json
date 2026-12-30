@@ -41,7 +41,14 @@
     "back": "Retour au casting",
     "none": "Aucune vidéo envoyée pour l'instant",
     "noneBody": "Les vidéos envoyées par lien sont sur la page du casting.",
-    "tapeBy": "Self-tape de {{name}}"
+    "tapeBy": "Self-tape de {{name}}",
+    "loadFailed": "Les self-tapes envoyés pour ce casting n'ont pas pu être chargés."
   },
-  "watchLabel": "Regarder : {{label}}"
+  "watchLabel": "Regarder : {{label}}",
+  "guest": {
+    "title": "Les self-tapes sont réservés aux membres",
+    "body": "Les membres du Collective peuvent envoyer un self-tape quand ils postulent à un casting. On y entre sur invitation.",
+    "invite": "Demander une invitation",
+    "signIn": "Se connecter"
+  }
 }

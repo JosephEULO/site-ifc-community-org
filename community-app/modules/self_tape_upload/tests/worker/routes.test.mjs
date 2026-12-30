@@ -66,7 +66,7 @@ test('the rules on their own: what a video is, and which calls take tapes', () =
   assert.equal(videoType(new TextEncoder().encode('%PDF-1.7 not a video at all')), null);
   assert.equal(videoType(new Uint8Array(4)), null, 'too short to say');
   assert.ok(takesTapes('self_tape') && takesTapes('either') && !takesTapes('in_person') && !takesTapes(null));
-  assert.equal(MAX_BYTES, 100 * 1024 * 1024);
+  assert.equal(MAX_BYTES, 95 * 1024 * 1024);
   assert.equal(cutoff(new Date('2027-04-10T00:00:00Z')).day, '2027-01-10');
 });
 

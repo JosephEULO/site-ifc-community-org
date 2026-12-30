@@ -57,5 +57,11 @@
     "student": "Student",
     "theater": "Theater",
     "other": "Other"
+  },
+  "guest": {
+    "title": "Casting alerts are for members",
+    "body": "Members of the Collective get a notice when a new casting call fits what they're looking for. Joining is by invitation.",
+    "invite": "Request an invite",
+    "signIn": "Sign in"
   }
 }

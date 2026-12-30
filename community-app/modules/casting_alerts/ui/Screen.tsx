@@ -5,7 +5,7 @@
  */
 import { useCallback, useEffect, useId, useState } from 'react';
 import { Link } from 'react-router';
-import { Button, Card, EmptyState, PageHeader, Skeleton, fmtDate, moduleNamespace, useT } from '@/core/public';
+import { Button, ButtonLink, Card, EmptyState, PageHeader, Skeleton, fmtDate, isSignedIn, moduleNamespace, useT, useViewer } from '@/core/public';
 import { alertsApi, type Alert, type AlertPage, type AlertsApi, type Recent, type UnionChoice } from '../client/api';
 
 const NS = moduleNamespace('casting_alerts');
@@ -37,8 +37,23 @@ function Toggle({ checked, onChange, children }: { checked: boolean; onChange: (
   );
 }
 
+/** A signed-out visitor: what this is, and the usual ways in (joining is by invitation). No member data is asked for. */
+export function Guest({ ns }: { ns: string }) {
+  const { t } = useT(ns);
+  return (
+    <EmptyState title={t('guest.title')} action={(
+      <div className="flex flex-wrap gap-3">
+        <ButtonLink to="/join" className="min-h-11">{t('guest.invite')}</ButtonLink>
+        <ButtonLink to="/sign-in" variant="secondary" className="min-h-11">{t('guest.signIn')}</ButtonLink>
+      </div>
+    )}>{t('guest.body')}</EmptyState>
+  );
+}
+
 export default function Screen({ api = alertsApi }: { api?: AlertsApi }) {
   const { t } = useT(NS);
+  const { viewer } = useViewer();
+  const signedIn = isSignedIn(viewer);
   const placeId = useId();
   const [page, setPage] = useState<AlertPage | null | undefined>(undefined);
   const [draft, setDraft] = useState<Alert | null>(null);
@@ -52,9 +67,10 @@ export default function Screen({ api = alertsApi }: { api?: AlertsApi }) {
     setDraft(p ? (p.alert ?? p.empty) : null);
     setRecent(r);
   }, [api]);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { if (signedIn) void load(); }, [load, signedIn]);
 
   const header = <PageHeader eyebrow={t('eyebrow')} title={t('title')}>{t('intro', { cap: page?.choices.daily_cap ?? 10 })}</PageHeader>;
+  if (!signedIn) return <>{header}<Guest ns={NS} /></>;
   if (page === undefined) return <>{header}<Skeleton className="h-72" /></>;
   if (page === null || !draft) return <>{header}<EmptyState title={t('loadFailed')} action={<Button variant="secondary" className={tap} onClick={() => { setPage(undefined); void load(); }}>{t('retry')}</Button>}>{null}</EmptyState></>;
   const set = (patch: Partial<Alert>) => { setSaved(null); setDraft({ ...draft, ...patch }); };

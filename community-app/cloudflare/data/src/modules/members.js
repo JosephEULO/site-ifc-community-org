@@ -6,7 +6,7 @@ import { isFoundingMemberRow } from './foundingMember.js';
 import { REQUIRED_STEPS, profileRequiredOn } from './profileRequired.js';
 import { autoPlace } from './chapters.js';
 import { exportEngagement } from './engagement.js';
-import { eraseStatements } from './operations.js';
+import { eraseFiles, eraseStatements } from './operations.js';
 import { json, readJson, HttpError, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { staffMayEditProfile } from '../policies.js';
@@ -481,10 +481,12 @@ async function deleteAccount({ env, request, actor }) {
   if (btrim(b.confirmHandle ?? '').replace(/^@/, '').toLowerCase() !== String(p.handle).toLowerCase()) return fail('Type your handle to confirm.');
   // The same erase as the Super Admin's Delete and the trash purge (operations.js eraseStatements): every member-linked
   // table from the schema, credits on other people's projects kept as the name only (MEM-001 review).
+  const erase = await eraseStatements(env, me);
   await env.DB.batch([
-    ...(await eraseStatements(env, me)),
+    ...erase,
     auditStatement(env, me, 'member', 'A member deleted their account', { action: 'account_delete' }),
   ]);
+  await eraseFiles(env, erase); // stored files (self-tapes) only after the database step
   return json({ ok: true });
 }
 
