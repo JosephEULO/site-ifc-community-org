@@ -4,7 +4,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { startWorker } from '../../../../cloudflare/data/test/helpers.mjs';
-import { makePairs } from '../../worker/routes.js';
+import { makePairs, secureInt } from '../../worker/routes.js';
 
 /** A fixed sequence of "random" numbers, so a pairing is the same every run. */
 const seq = (...xs) => { let i = 0; return () => xs[i++ % xs.length]; };
@@ -42,6 +42,16 @@ test('pairing avoids recent partners, video with in person, and in person across
   for (let s = 0; s < 10; s += 1) assert.deepEqual(flat(makePairs(ways, { random: seq(s / 10, 0.9) }).groups), ['p1+p2', 'v1+v2']);
   const areas = [{ id: 'n1', how: 'in_person', area: 'Newark' }, { id: 'k1', how: 'in_person', area: 'Kampala' }, { id: 'n2', how: 'in_person', area: 'Newark' }, { id: 'k2', how: 'in_person', area: 'Kampala' }];
   for (let s = 0; s < 10; s += 1) assert.deepEqual(flat(makePairs(areas, { random: seq(s / 10, 0.3) }).groups), ['k1+k2', 'n1+n2']);
+});
+
+test('secureInt stays in range and reaches every value; an unseeded pairing still places everyone', () => {
+  for (const n of [1, 2, 3, 7]) {
+    const seen = new Set();
+    for (let i = 0; i < 400; i += 1) { const x = secureInt(n); assert.ok(Number.isInteger(x) && x >= 0 && x < n); seen.add(x); }
+    assert.equal(seen.size, n);
+  }
+  const people = ['a', 'b', 'c', 'd', 'e'].map((id) => ({ id, how: 'either', area: '' }));
+  assert.deepEqual(makePairs(people).groups.flat().sort(), ['a', 'b', 'c', 'd', 'e']);
 });
 
 let w;

@@ -24,19 +24,27 @@ const addDays = (day, n) => new Date(Date.parse(`${day}T00:00:00Z`) + n * 86400e
 const chunks = (list, n) => Array.from({ length: Math.ceil(list.length / n) }, (_, i) => list.slice(i * n, i * n + n));
 const key = (a, b) => (a < b ? `${a}|${b}` : `${b}|${a}`);
 
-/** A random number in [0, 1) from the platform's secure generator. */
-export const secureRandom = () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32;
+/** A whole number from 0 to n - 1, evenly spread, from the platform's secure generator (rejection sampling, no bias). */
+export function secureInt(n) {
+  const span = 2 ** 32;
+  const limit = span - (span % n);
+  const buf = new Uint32Array(1);
+  do crypto.getRandomValues(buf); while (buf[0] >= limit);
+  return buf[0] % n;
+}
 
 /**
  * Pairs members for a round. people: [{ id, how, area }]; blocked and recent: Sets of "a|b" keys (key()). Returns
  * { groups: [[a, b] or [a, b, c]], unpaired: [id] }. Never puts two people in a block together. Lower cost is better:
  * paired in the last rounds +8, can't meet the same way (video with in person) +4, both in person in different areas +1.
- * random is injectable for tests.
+ * random is injectable for tests; without it the shuffle is unbiased (secureInt).
  */
-export function makePairs(people, { blocked = new Set(), recent = new Set(), random = secureRandom } = {}) {
+export function makePairs(people, { blocked = new Set(), recent = new Set(), random } = {}) {
+  // Tests pass `random` (a number in [0, 1)) so a pairing is the same every run; otherwise the shuffle uses secureInt.
+  const pick = random ? (n) => Math.floor(random() * n) : secureInt;
   const list = people.slice();
   for (let i = list.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(random() * (i + 1));
+    const j = pick(i + 1);
     [list[i], list[j]] = [list[j], list[i]];
   }
   const cost = (a, b) => {
