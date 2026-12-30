@@ -2,19 +2,19 @@
 Created/updated: 2026-12-29 | Claude Duet | Anthropic cloud session | ROLL-300 | seeded from the v3.0.0 template
 Updated: 2026-12-29T17:00:00-05:00 | Claude Duet | Anthropic cloud session | STATUS-002 | first real contents, after the Dec 29 releases
 Updated: 2026-12-30T10:25:00-05:00 | Claude Duet | Anthropic cloud session | LOGKEEP-001 | Dec 30 release of #181, #191 merged, build board added
+Updated: 2026-12-30T10:15:00-05:00 | Claude Duet | Anthropic cloud session | LOGKEEP-001 | #191 released
 
 This file says what is actually running in the live app right now. Unlike the logs, it is **replaced in place**: keep only the current state, under about 100 lines. The history of how it got there stays in BUILD-LOG.md and CHANGELOG.md.
 
-Last checked: 2026-12-30 at about 10:20 AM ET (15:20 UTC) | Claude Duet | LOGKEEP-001. How: GitHub's pull request, merge and workflow run records only. Cloudflare and the production database were **not** read in this check, and the pages were not opened. So the switch table and migration count below are from the Dec 29 STATUS-002 check and are marked unverified. "Observed" means seen in GitHub's records; "reported" names who said it.
+Last checked: 2026-12-30 at about 10:15 AM ET (15:15 UTC) | Claude Duet | LOGKEEP-001. How: GitHub's pull request, merge and workflow run records only. Cloudflare and the production database were **not** read in this check, and the pages were not opened. So the switch table and migration count below are from the Dec 29 STATUS-002 check and are marked unverified. "Observed" means seen in GitHub's records; "reported" names who said it.
 
 ## Live app
-- Status: Live (observed: deploy-production run 52763602330 succeeded, 2026-12-30 13:50 UTC).
-- Deployed version: there are no release tags; the commit is the version. Live commit `d0cb00c8` (main after PR #181 NOTICE-003), deployed to Pages `ifc-community-prod` and Workers `ifc-data-prod` and `ifc-media-prod` in that one run (one job, "Deploy production (data, media, Pages)", success).
+- Status: Live (observed: deploy-production run 52776541135 succeeded, 2026-12-30 15:05 UTC).
+- Deployed version: there are no release tags; the commit is the version. Live commit `a7832175` (main after PR #191 PILOT-HQ-001), deployed to Pages `ifc-community-prod` and Workers `ifc-data-prod` and `ifc-media-prod` in that one run (one job, "Deploy production (data, media, Pages)", success).
 - Super Admin site: Pages `ifc-superadmin` still on `8c36f380` from 2026-12-13 (STATUS-002, unverified today).
-- Previous live commit, for a rollback: `678a5f85` (main after #188), observed in STATUS-002.
-- Smoke test (16 read-only checks): passed on `d0cb00c8` (run 52763853295, 13:52 UTC, observed).
-- Merged to main but **not yet released**: `a7832175`, PR #191 PILOT-HQ-001, merged 15:03 UTC. Its release, migration 0380 and three switches are being done by the tester pages thread on the owner's OK of Dec 30 9:49 AM ET (reported by the channel coordinator). This file is updated when that release is seen.
-- Database `ifc-community-prod`: 89 migrations as of the Dec 29 check, newest 0079 and 0091 (unverified today; the release workflow runs no migrations, so nothing on Dec 30 changed it unless someone applied one by hand).
+- Previous live commit, for a rollback: `d0cb00c8` (main after #181, deploy run 52763602330, 13:50 UTC), observed. Before that `678a5f85`.
+- Smoke test (16 read-only checks): passed on `a7832175` (run 52776887513, 15:06 UTC, observed) and on `d0cb00c8` (run 52763853295). Signed-in pages were not checked (reported by the channel coordinator).
+- Database `ifc-community-prod`: migration `0380_beta_to_test.sql` applied Dec 30 for #191 (reported by the channel coordinator, not read here). Before it, 89 migrations as of the Dec 29 check, newest 0079 and 0091 (unverified today).
 
 ## Turned on right now
 From the Dec 29 STATUS-002 read of `community_modules` (148 rows, 143 on, 5 off), **not re-read Dec 30**. Change switches in Admin > Modules or on the Super Admin site.
@@ -30,11 +30,11 @@ From the Dec 29 STATUS-002 read of `community_modules` (148 rows, 143 on, 5 off)
 | `posthog`, `web_analytics` | **off** | 2026-11-16 |
 | `teen_membership`, `teen_jurisdiction_rules` | **off** | never changed |
 | `cinematic_event_page` | off, no row (catalog default `defaultOn: false`) | |
-| `beta_hq`, `beta_to_test`, `beta_page` (PR #191) | not live yet: code merged, not released; catalog default off | |
+| `beta_hq` (My scorecard), `beta_to_test` (To test), `beta_page` (/beta), PR #191 | **on** (reported by the channel coordinator, not read here) | 2026-12-30 ~15:06 UTC |
 | Every other switch with a row | on | |
 
 - Google and Facebook sign-in are on in the production build (`VITE_OAUTH_PROVIDERS: google,facebook` in deploy-production.yml). Apple and passkeys are on by the switches above.
-- Live from merged code (no switch): Dec 29 #183 app icons, #184 Add links, #185 and #188 phone tab bar and side menu, #186 "Request an invite", #187 official sign-in buttons. Dec 30 #181 NOTICE-003: one member notice email that can't be made no longer holds up the ones behind it in the queue.
+- Live from merged code (no switch): Dec 29 #183 app icons, #184 Add links, #185 and #188 phone tab bar and side menu, #186 "Request an invite", #187 official sign-in buttons. Dec 30 #181 NOTICE-003: one member notice email that can't be made no longer holds up the ones behind it in the queue. Dec 30 #191 PILOT-HQ-001: Pilot HQ (My scorecard, To test) and the public /beta page, behind the three switches above.
 
 ## Connected services
 - Cloudflare Pages, Workers, D1 and R2; GitHub releases, smoke tests and nightly backups (observed Dec 30: backup-freshness run 52661072412 succeeded 02:14 UTC).
@@ -55,7 +55,7 @@ Kept by the build log thread (LOGKEEP-001), the only agent editing this file and
 | Workstream | PR | State | Switches | Reviewer verdict |
 |---|---|---|---|---|
 | Email queue fix (NOTICE-003) | #181 | **Live** in `d0cb00c8`, 13:50 UTC | none | merged on the owner's OK; smoke 16/16 |
-| Tester pages: Pilot HQ To test, My scorecard, /beta (PILOT-HQ-001) | #191 | **Merged, not released** (`a7832175`, 15:03 UTC); release + migration 0380 + switches in progress | `beta_hq`, `beta_to_test`, `beta_page`, all off until switched | Approve with follow-ups (none blocking for Jan 1) |
+| Tester pages: Pilot HQ To test, My scorecard, /beta (PILOT-HQ-001) | #191 | **Live** in `a7832175`, 15:05 UTC; migration 0380 applied | `beta_hq`, `beta_to_test`, `beta_page` on (reported) | Approve with follow-ups (none blocking for Jan 1) |
 | Rewards engine (REWARDS-001) + beta admin tools | #105 | **Changes needed**: conflicts with main in 11 files; admin tools not opened yet | `beta_rewards`, off | Changes needed: merge main, rerun tests, back up before migration 0090 |
 | Leaderboard + public /changelog (PILOT-LB-001, PILOT-CL-001) | none yet | **Building** (branch claude/project-thread-0wt9fi) | | not reviewed yet |
 | Beta emails as drafts | none yet | **Building** | | not reviewed yet |
