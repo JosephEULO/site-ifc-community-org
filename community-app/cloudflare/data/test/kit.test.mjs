@@ -119,6 +119,26 @@ test('a kit switch with no row reads OFF (an existing switch with no row reads o
   await setSwitch('example_hello', false);
 });
 
+test('SWITCH-CHAIN-001: a kit module is on only while every switch above it is on, grandparents included', async () => {
+  // beta_to_test (feature) -> beta_hq (kit module that names a parent) -> beta_builder_scorecard (existing switch).
+  const chain = ['beta_to_test', 'beta_hq', 'beta_builder_scorecard'];
+  const before = {};
+  for (const id of chain) before[id] = await w.db.prepare('select enabled from community_modules where id = ?1').bind(id).first();
+  for (const id of chain) await setSwitch(id, true);
+  assert.equal(await kitModuleOn(env, 'beta_to_test'), true);
+  assert.equal(await kitModuleOn(env, 'beta_hq'), true);
+  await setSwitch('beta_builder_scorecard', false);
+  assert.equal(await kitModuleOn(env, 'beta_hq'), false, 'its parent off turns a kit module off');
+  assert.equal(await kitModuleOn(env, 'beta_to_test'), false, 'a grandparent off turns a feature off (before: only one level up was read)');
+  await setSwitch('beta_builder_scorecard', true);
+  await setSwitch('beta_hq', false);
+  assert.equal(await kitModuleOn(env, 'beta_to_test'), false);
+  for (const id of chain) {
+    if (before[id]) await setSwitch(id, before[id].enabled === 1);
+    else await w.db.prepare('delete from community_modules where id = ?1').bind(id).run();
+  }
+});
+
 test('the gate makes no new query for the existing routes; kit routes are gated, the team passes', async () => {
   let queries = 0;
   const counting = { DB: { prepare: (...a) => { queries++; return w.db.prepare(...a); } } };
