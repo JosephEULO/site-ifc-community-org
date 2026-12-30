@@ -1,0 +1,44 @@
+{
+  "module": {
+    "label": "Linha do tempo de atividade",
+    "description": "Cada membro tem uma linha do tempo do que já fez em aberto no site: quando entrou, suas publicações fora das Salas, projetos que iniciou ou dos quais participa e eventos que organiza. Começa privada; cada membro escolhe se os membros podem vê-la. Começa desligado."
+  },
+  "eyebrow": "Pessoas",
+  "title": "Linha do tempo de atividade",
+  "intro": "O que um membro fez em aberto no Coletivo, do mais recente ao mais antigo. Nada das Salas nem das mensagens aparece aqui.",
+  "mine": "Sua linha do tempo de atividade",
+  "theirs": "Linha do tempo de atividade de {{name}}",
+  "signIn": {
+    "title": "Entre para ver as linhas do tempo",
+    "body": "As linhas do tempo de atividade são para membros do Coletivo.",
+    "action": "Entrar"
+  },
+  "loadFailed": "Não foi possível carregar esta linha do tempo.",
+  "retry": "Tentar de novo",
+  "failed": "Não deu certo. Tente de novo.",
+  "hidden": {
+    "title": "Esta linha do tempo não é exibida",
+    "body": "Este membro mantém sua linha do tempo só para si, ou ela não está aqui."
+  },
+  "listLabel": "Atividade",
+  "empty": "Nada por aqui ainda.",
+  "more": "Ver mais antigos",
+  "loading": "Carregando…",
+  "untitled": "Sem título",
+  "profile": "Ir para o perfil",
+  "kind": {
+    "joined": "{{name}} entrou no Coletivo",
+    "post": "Publicou",
+    "project": "Iniciou um projeto",
+    "challenge": "Iniciou um desafio",
+    "project_joined": "Entrou em um projeto",
+    "challenge_joined": "Entrou em um desafio",
+    "event": "Organiza um evento"
+  },
+  "who": {
+    "title": "Quem vê sua linha do tempo",
+    "body": "Ela só mostra o que qualquer pessoa conectada já pode encontrar no site.",
+    "only_me": "Só você",
+    "members": "Membros do Coletivo"
+  }
+}

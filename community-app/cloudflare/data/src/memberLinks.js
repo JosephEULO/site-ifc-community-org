@@ -181,6 +181,8 @@ export const MEMBER_LINKS = {
   // Teen membership (0070): a teen's age record, birth date included, goes with the member (also ON DELETE CASCADE).
   'member_age.profile_id': 'delete',
   'member_activity.profile_id': 'delete',
+  // Member activity timeline (0100_member_activity_timeline.sql, ECO-001): who a member shows their timeline to goes with them.
+  'member_activity_timeline_prefs.profile_id': 'delete',
   'member_badges.profile_id': 'delete',
   'member_blocks.blocked_id': 'delete',
   'member_blocks.blocker_id': 'delete',

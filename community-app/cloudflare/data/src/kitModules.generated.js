@@ -74,6 +74,16 @@ export const KIT_MODULES = Object.freeze([
     "sample": false
   },
   {
+    "id": "member_activity_timeline",
+    "parent": null,
+    "rule": {
+      "kind": "min",
+      "tier": "community",
+      "below": "locked"
+    },
+    "sample": false
+  },
+  {
     "id": "resource_booking",
     "parent": null,
     "rule": {

@@ -1,0 +1,23 @@
+{
+  "$schema": "../../src/core/modules/manifest.schema.json",
+  "id": "member_activity_timeline",
+  "kind": "module",
+  "parent": null,
+  "group": "people",
+  "label": "Member activity timeline",
+  "description": "Each member gets a timeline of what they've already done in the open on the site: when they joined, their posts outside Rooms, projects they started or joined and events they host. It starts private; each member chooses whether members can see it. Starts off.",
+  "defaultOn": false,
+  "level": {
+    "min": "community",
+    "below": "locked"
+  },
+  "migrations": {
+    "block": [
+      100,
+      109
+    ]
+  },
+  "tables": [
+    "member_activity_timeline_prefs"
+  ]
+}

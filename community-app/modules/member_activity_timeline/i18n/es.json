@@ -1,0 +1,44 @@
+{
+  "module": {
+    "label": "Cronología de actividad",
+    "description": "Cada miembro tiene una cronología de lo que ya ha hecho en abierto en el sitio: cuándo se unió, sus publicaciones fuera de las Salas, los proyectos que inició o a los que se unió y los eventos que organiza. Empieza privada; cada miembro decide si los miembros pueden verla. Empieza apagado."
+  },
+  "eyebrow": "Personas",
+  "title": "Cronología de actividad",
+  "intro": "Lo que un miembro ha hecho en abierto en el Colectivo, lo más reciente primero. Nunca se muestra nada de las Salas ni de los mensajes.",
+  "mine": "Tu cronología de actividad",
+  "theirs": "Cronología de actividad de {{name}}",
+  "signIn": {
+    "title": "Inicia sesión para ver las cronologías",
+    "body": "Las cronologías de actividad son para los miembros del Colectivo.",
+    "action": "Iniciar sesión"
+  },
+  "loadFailed": "No se pudo cargar esta cronología.",
+  "retry": "Intentar de nuevo",
+  "failed": "No funcionó. Inténtalo de nuevo.",
+  "hidden": {
+    "title": "Esta cronología no se muestra",
+    "body": "Este miembro guarda su cronología para sí, o no está aquí."
+  },
+  "listLabel": "Actividad",
+  "empty": "Todavía no hay nada.",
+  "more": "Ver anteriores",
+  "loading": "Cargando…",
+  "untitled": "Sin título",
+  "profile": "Ir al perfil",
+  "kind": {
+    "joined": "{{name}} se unió al Colectivo",
+    "post": "Publicó",
+    "project": "Inició un proyecto",
+    "challenge": "Inició un desafío",
+    "project_joined": "Se unió a un proyecto",
+    "challenge_joined": "Se unió a un desafío",
+    "event": "Organiza un evento"
+  },
+  "who": {
+    "title": "Quién ve tu cronología",
+    "body": "Solo muestra lo que cualquier persona con sesión iniciada ya puede encontrar en el sitio.",
+    "only_me": "Solo tú",
+    "members": "Miembros del Colectivo"
+  }
+}
