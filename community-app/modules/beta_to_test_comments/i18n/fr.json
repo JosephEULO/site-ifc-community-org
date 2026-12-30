@@ -30,5 +30,9 @@
     "title": "Connectez-vous pour voir les commentaires",
     "body": "À tester est réservé aux membres du Collective.",
     "action": "Se connecter"
+  },
+  "off": {
+    "title": "Les commentaires sont désactivés pour l’instant",
+    "body": "À tester est désactivé pour le moment, ses commentaires aussi."
   }
 }

@@ -17,7 +17,7 @@ export default function Screen({ api = commentsApi }: { api?: CommentsApi }) {
   const { itemId = '' } = useParams();
   const { viewer } = useViewer();
   const signedIn = isSignedIn(viewer);
-  const [data, setData] = useState<Thread | 'missing' | null | undefined>(undefined);
+  const [data, setData] = useState<Thread | 'missing' | 'off' | null | undefined>(undefined);
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -35,6 +35,8 @@ export default function Screen({ api = commentsApi }: { api?: CommentsApi }) {
     return <>{back}<EmptyState title={t('signIn.title')} action={<ButtonLink to="/sign-in" className={tap}>{t('signIn.action')}</ButtonLink>}>{t('signIn.body')}</EmptyState></>;
   }
   if (data === undefined) return <>{back}<Skeleton className="h-64" /></>;
+  // To test (or Pilot HQ) switched off while this page's own switch is on: say so, not that the item is gone.
+  if (data === 'off') return <>{back}<EmptyState title={t('off.title')}>{t('off.body')}</EmptyState></>;
   if (data === 'missing') return <>{back}<EmptyState title={t('missing.title')}>{t('missing.body')}</EmptyState></>;
   if (data === null) {
     return <>{back}<EmptyState title={t('loadFailed')} action={<Button variant="secondary" className={tap} onClick={() => { setData(undefined); void load(); }}>{t('retry')}</Button>}>{null}</EmptyState></>;
@@ -67,13 +69,13 @@ export default function Screen({ api = commentsApi }: { api?: CommentsApi }) {
             <li key={c.id}>
               <Card as="article" className={`p-4 ${c.author.team ? 'border-tungsten' : ''}`}>
                 <p className="flex flex-wrap items-center gap-x-2 text-sm">
-                  {c.author.handle ? <Link to={`/members/${c.author.handle}`} className="font-medium hover:text-tungsten">{c.author.name}</Link> : <span className="font-medium">{c.author.name}</span>}
+                  {c.author.handle ? <Link to={`/members/${c.author.handle}`} className={`${tap} inline-flex items-center font-medium hover:text-tungsten`}>{c.author.name}</Link> : <span className="font-medium">{c.author.name}</span>}
                   {c.author.team && <span className="label-caps text-xs text-tungsten">{t('team')}</span>}
                   <span className="text-xs text-muted">{fmtDateTime(c.created_at)}</span>
                 </p>
                 <p className="mt-1 whitespace-pre-line text-sm">{c.body}</p>
                 {c.can_remove && (
-                  <Button variant="ghost" size="sm" className={`${tap} mt-1`} onClick={() => void remove(c.id)}>{c.mine ? t('delete') : t('takeDown')}</Button>
+                  <Button variant="ghost" className={`${tap} mt-1`} onClick={() => void remove(c.id)}>{c.mine ? t('delete') : t('takeDown')}</Button>
                 )}
               </Card>
             </li>

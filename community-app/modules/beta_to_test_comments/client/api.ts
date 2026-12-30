@@ -11,10 +11,11 @@ export interface Thread { item: ThreadItem; can_moderate: boolean; comments: Com
 export type PostResult = { ok: true } | { ok: false; message: string | null };
 
 export const commentsApi = {
-  async thread(itemId: string): Promise<Thread | 'missing' | null> {
+  async thread(itemId: string): Promise<Thread | 'missing' | 'off' | null> {
     const r = await call<Thread>(`/m/beta-to-test-comments/items/${encodeURIComponent(itemId)}`);
     if (r.ok) return r.value;
-    return r.error.status === 404 ? 'missing' : null;
+    if (r.error.status === 404) return r.error.error === 'module_off' ? 'off' : 'missing';
+    return null;
   },
   async post(itemId: string, body: string): Promise<PostResult> {
     const r = await call(`/m/beta-to-test-comments/items/${encodeURIComponent(itemId)}`, { method: 'POST', body: { body } });

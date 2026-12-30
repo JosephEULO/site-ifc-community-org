@@ -19,6 +19,10 @@ export {
 export { scorecardOn, totalOf as pilotPointsOf, recordToTestPoints, takeBackToTestPoints, recordPhaseCompletePoints } from './modules/builder.js';
 export { pilotStageOf, FOUNDING_CUTOFF } from './modules/foundingMember.js';
 
+// Pilot HQ › To test comments (PILOT-HQ-002, module beta_to_test_comments): who is hidden from whom while hibernating,
+// as on every other page members see.
+export { hideHibernatedSql } from './modules/hibernation.js';
+
 // Pilot emails as drafts (module beta_emails, docs/beta/BETA-PROGRAM.md build step 9): its drafts are drawn in the same
 // branded layout, signature and footer as every other email. Drawing only: nothing here sends.
 export { brandedEmail, emailSignature, trimSlash, DEFAULT_SIGNATURE } from './emailLayout.js';

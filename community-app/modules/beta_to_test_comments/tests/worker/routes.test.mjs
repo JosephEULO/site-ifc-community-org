@@ -104,3 +104,19 @@ test('a member removed from the community has their comments hidden', async () =
   await w.db.prepare("update profiles set trashed_at = '2026-12-30T00:00:00Z' where id = ?1").bind(gus.id).run();
   assert.equal((await thread(ann, 'desktop-events')).body.comments.length, 0);
 });
+
+test('blocks count both ways, and suspended or hibernated members’ comments are hidden; the team still sees them', async () => {
+  const kim = await person(); const lee = await person(); const sus = await person(); const nap = await person();
+  for (const [who, body] of [[kim, 'From Kim'], [lee, 'From Lee'], [sus, 'From Sus'], [nap, 'From Nap']]) assert.equal((await say(who, body, 'desktop-settings')).status, 200);
+  const bodies = async (who) => (await thread(who, 'desktop-settings')).body.comments.map((c) => c.body);
+  await w.db.prepare('insert into member_blocks (blocker_id, blocked_id) values (?1, ?2)').bind(kim.id, lee.id).run();
+  assert.ok(!(await bodies(kim)).includes('From Lee'), 'Kim blocked Lee: Kim doesn’t see Lee');
+  assert.ok(!(await bodies(lee)).includes('From Kim'), 'and Lee doesn’t see Kim');
+  assert.ok((await bodies(ann)).includes('From Lee') && (await bodies(ann)).includes('From Kim'), 'others see both');
+  await w.db.prepare("insert into member_status (profile_id, state, acted_at) values (?1, 'suspended', ?3), (?2, 'hibernated', ?3)").bind(sus.id, nap.id, new Date().toISOString()).run();
+  const annSees = await bodies(ann);
+  assert.ok(!annSees.includes('From Sus'), 'suspended: hidden');
+  assert.ok(!annSees.includes('From Nap'), 'hibernated: hidden');
+  const modSees = (await thread(mod, 'desktop-settings')).body.comments.map((c) => c.body);
+  for (const b of ['From Kim', 'From Lee', 'From Sus', 'From Nap']) assert.ok(modSees.includes(b), `the team sees ${b}`);
+});

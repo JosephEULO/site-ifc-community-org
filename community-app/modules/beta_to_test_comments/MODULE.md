@@ -8,8 +8,10 @@ A comment thread on each Pilot HQ › To test item, at `/beta-hq/to-test/<item i
 how something should work, and the team answers there. Members post plain-text comments (up to 1,000 characters,
 30 a day) and delete their own. A Moderator or the Super Admin can take down anyone's comment; each take-down of someone
 else's is one Audit log line (ids only, never the words). Comments from Moderators and the Super Admin are marked Team.
-Comments earn no points. A retired item's thread can still be read but takes no new comments. Comments by a member
-removed from the community (trashed or deleted) are hidden; deleting a member deletes their comments.
+Comments earn no points. A retired item's thread can still be read but takes no new comments. Blocks count both ways
+(a member never sees comments from someone they blocked or who blocked them), and comments by members who are
+suspended, hibernated, trashed or deleted are hidden; the team (not in View as) still sees them to moderate. Deleting a
+member deletes their comments. If To test or Pilot HQ is switched off, the page says comments are switched off.
 
 The To test page shows a **Comments** link on each item while this switch is on.
 

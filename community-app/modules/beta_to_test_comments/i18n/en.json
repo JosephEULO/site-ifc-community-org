@@ -30,5 +30,9 @@
     "title": "Sign in to see the comments",
     "body": "To test is for members of the Collective.",
     "action": "Sign in"
+  },
+  "off": {
+    "title": "Comments are switched off right now",
+    "body": "To test is switched off at the moment, so its comments are too."
   }
 }

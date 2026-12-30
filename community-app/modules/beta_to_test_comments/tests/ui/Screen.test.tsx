@@ -21,7 +21,7 @@ const thread = (over: Partial<Thread> = {}): Thread => ({
   ],
   ...over,
 });
-function fakeApi(data: Thread | 'missing' | null = thread()) {
+function fakeApi(data: Thread | 'missing' | 'off' | null = thread()) {
   return {
     thread: vi.fn(async () => data),
     post: vi.fn(async () => ({ ok: true as const })),
@@ -87,6 +87,12 @@ describe('To test comments', () => {
     expect(screen.queryByLabelText('Add a comment')).not.toBeInTheDocument();
   });
 
+  it('says so when To test is switched off, instead of saying the item is gone', async () => {
+    show(fakeApi('off'));
+    expect(await screen.findByText('Comments are switched off right now')).toBeInTheDocument();
+    expect(screen.queryByText('That item isn’t here')).not.toBeInTheDocument();
+  });
+
   it('a missing item and a guest', async () => {
     show(fakeApi('missing'));
     expect(await screen.findByText('That item isn’t here')).toBeInTheDocument();
@@ -99,6 +105,7 @@ describe('To test comments', () => {
   it('every button and link is at least 44px tall', async () => {
     show(fakeApi());
     await screen.findByRole('heading', { name: 'Post on Home' });
-    for (const el of [...screen.getAllByRole('button'), screen.getByRole('link', { name: /Back to To test/ })]) expect(el.className).toMatch(/min-h-11/);
+    for (const el of [...screen.getAllByRole('button'), screen.getByRole('link', { name: /Back to To test/ }), screen.getByRole('link', { name: 'Ann' })]) expect(el.className).toMatch(/min-h-11/);
+    expect(screen.getByRole('button', { name: 'Delete' }).className).not.toMatch(/ifc-btn-sm/);
   });
 });

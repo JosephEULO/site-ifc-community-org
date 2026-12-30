@@ -30,5 +30,9 @@
     "title": "Entre para ver os comentários",
     "body": "Para testar é para membros do Collective.",
     "action": "Entrar"
+  },
+  "off": {
+    "title": "Os comentários estão desligados agora",
+    "body": "Para testar está desligado no momento, então os comentários também."
   }
 }

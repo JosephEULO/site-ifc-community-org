@@ -30,5 +30,9 @@
     "title": "Inicia sesión para ver los comentarios",
     "body": "Para probar es para miembros del Collective.",
     "action": "Iniciar sesión"
+  },
+  "off": {
+    "title": "Los comentarios están apagados ahora",
+    "body": "Para probar está apagado por ahora, así que sus comentarios también."
   }
 }

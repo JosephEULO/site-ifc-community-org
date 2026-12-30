@@ -4,11 +4,11 @@
 // (beta_to_test, also under Pilot HQ) is read here. Uses the data service only through its public door.
 //
 // One thread per To test item. A member reads the thread and posts plain-text comments (up to 1,000 characters, 30 a day);
-// they can take down their own. A Moderator or the Super Admin can take down anyone's (one Audit log line each). The
+// they can take down their own. Blocks count both ways, and suspended or hibernated members' comments are hidden. A Moderator or the Super Admin can take down anyone's (one Audit log line each). The
 // Super Admin's and Moderators' comments are marked as the team's. Comments earn no points. The item itself is read from
 // beta_to_test's table (this module's parent), never changed.
 import {
-  auditStatement, json, kitModuleOn, member, nowIso, readJson, requireLevel, scorecardOn,
+  auditStatement, hideHibernatedSql, json, kitModuleOn, member, nowIso, readJson, requireLevel, scorecardOn,
 } from '../../../cloudflare/data/src/public.js';
 
 const ID = 'beta_to_test_comments';
@@ -38,6 +38,17 @@ export function cleanBody(s) {
     .replace(/[ \t]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{3,}/g, '\n\n').trim();
 }
 
+/**
+ * Whose comments this viewer doesn't see: anyone they blocked or who blocked them, suspended or hibernated members (as
+ * elsewhere on the site). The team (not in View as) sees every comment, so it can moderate them. Uses ?2 for the viewer.
+ */
+async function hiddenAuthorsSql(env, actor, a) {
+  if (team(actor.role) && !actor.viewAs) return '';
+  return `${await hideHibernatedSql(env, actor, a)}
+    and not exists (select 1 from member_status ms where ms.profile_id = ${a}.id and ms.state in ('hibernated', 'suspended'))
+    and not exists (select 1 from member_blocks bx where (bx.blocker_id = ?2 and bx.blocked_id = ${a}.id) or (bx.blocker_id = ${a}.id and bx.blocked_id = ?2))`;
+}
+
 async function itemOf(env, id) {
   return isItemId(id) ? env.DB.prepare('select id, phase_id, title, steps, link, retired_at from beta_to_test_items where id = ?1').bind(id).first() : null;
 }
@@ -48,9 +59,10 @@ async function thread({ env, actor, params }) {
   if (no) return no;
   const item = await itemOf(env, params.id);
   if (!item) return refused('That item isn’t here.', 404);
+  const hidden = await hiddenAuthorsSql(env, actor, 'p');
   const { results } = await env.DB.prepare(`select c.id, c.body, c.created_at, c.profile_id, p.display_name, p.handle, p.platform_role
     from beta_to_test_comments c join profiles p on p.id = c.profile_id and p.deleted_at is null and p.trashed_at is null
-    where c.item_id = ?1 and c.removed_at is null order by c.created_at, c.id`).bind(item.id).all();
+    where c.item_id = ?1 and c.removed_at is null ${hidden} order by c.created_at, c.id`).bind(...(hidden ? [item.id, actor.id] : [item.id])).all();
   const mod = team(actor.role) && !actor.viewAs;
   return json({
     item: { id: item.id, phase_id: item.phase_id, title: item.title, steps: item.steps, link: item.link, retired: Boolean(item.retired_at) },
@@ -78,7 +90,7 @@ async function add({ env, actor, request, params }) {
   if (body.length > MAX_BODY) return refused(`A comment can be up to ${MAX_BODY} characters.`);
   const since = new Date(Date.now() - 864e5).toISOString();
   const today = (await env.DB.prepare('select count(*) as n from beta_to_test_comments where profile_id = ?1 and created_at > ?2').bind(actor.id, since).first()).n;
-  if (today >= DAILY_LIMIT) return refused(`That’s ${DAILY_LIMIT} comments in a day. Try again tomorrow.`, 429);
+  if (today >= DAILY_LIMIT) return refused(`That’s ${DAILY_LIMIT} comments in a day. Try again in a few hours.`, 429);
   const id = crypto.randomUUID();
   const at = nowIso();
   await env.DB.prepare('insert into beta_to_test_comments (id, item_id, profile_id, body, created_at) values (?1, ?2, ?3, ?4, ?5)')
