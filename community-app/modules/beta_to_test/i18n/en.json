@@ -1,0 +1,31 @@
+{
+  "module": {
+    "label": "Pilot HQ: To test",
+    "description": "Pilot HQ › To test: the things to try in each testing phase, with It works, Found a problem and Skip, on each kind of device a member uses. With Pilot points (2027 rules) on, a finished item earns 2 points, 2 more when nobody had tested it on that device, and 10 for finishing a whole phase on one device, raised by the multiplier in effect and up to 20 a day. Comes with a starting list for phase 1 (Desktop); you add, change and retire items on the page. Starts off."
+  },
+  "hq": { "eyebrow": "Pilot program", "title": "Pilot HQ", "intro": "Try the community, tell us what breaks, and earn free months of Collective+. Membership is always free.", "tabs": "Pilot HQ sections", "toTest": "To test", "scorecard": "My scorecard" },
+  "phase": {
+    "desktop": "Desktop", "mobile": "Mobile", "tablet": "Tablet", "release_candidate": "Release candidate",
+    "pick": "Testing phase", "dates": "{{from}} to {{to}}", "now": "Now", "soon": "Starts {{date}}"
+  },
+  "device": { "pick": "I’m testing on", "desktop": "Computer", "tablet": "Tablet", "mobile": "Phone", "desktopA": "a computer", "tabletA": "a tablet", "mobileA": "a phone" },
+  "summary": "{{done}} of {{total}} done on {{device}}",
+  "today": "{{used}} of {{cap}} To test points today",
+  "notYet": "Points start counting when the pilot begins. Your answers are saved now.",
+  "untested": "Nobody has tested this on {{device}} yet: +2",
+  "testers_one": "{{count}} tester so far",
+  "testers_other": "{{count}} testers so far",
+  "open": "Open it",
+  "answer": { "group": "Your answer for “{{title}}”", "works": "It works", "problem": "Found a problem", "skip": "Skip" },
+  "note": { "label": "What went wrong? (optional)", "hint": "Where you were, what you tapped and what happened. For a bigger problem, use Report a bug too.", "save": "Save note", "report": "Report a bug" },
+  "saved": { "works": "Saved: it works.", "problem": "Saved: problem noted. Thank you!", "skip": "Skipped.", "points": "+{{count}} Pilot points", "phaseDone": "You finished every item in this phase on {{device}}: +10" },
+  "empty": { "title": "Nothing to test in this phase yet", "body": "The team adds what to test before each phase starts." },
+  "failed": "Your answer wasn’t saved. Try again.",
+  "loadFailed": "To test couldn’t be loaded. Try again in a moment.",
+  "retry": "Try again",
+  "signIn": { "title": "Sign in to start testing", "body": "To test is for members of the Collective.", "action": "Sign in" },
+  "admin": {
+    "heading": "Manage this phase", "add": "Add an item", "edit": "Edit", "retire": "Retire", "restore": "Put back", "retired": "Retired",
+    "title": "Title", "steps": "What to do", "link": "Start page (optional, like /settings)", "save": "Save", "cancel": "Cancel", "failed": "That wasn’t saved."
+  }
+}

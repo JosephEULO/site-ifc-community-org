@@ -99,3 +99,39 @@ export const boosted = (base, factor) => Math.round(base * factor);
 
 /** How many To test points still fit today, given the ones already counted. */
 export const toTestRoom = (usedToday) => Math.max(0, TO_TEST_DAILY_CAP - usedToday);
+
+// The steps to free months of Collective+ (owner-approved, docs/beta/BETA-PROGRAM.md "Collective+ steps" and "Effort
+// bonus"). What Pilot HQ › My scorecard and the /beta page show; the months themselves are given by the rewards engine
+// (beta_rewards, REWARDS-001), and only once the team approves them.
+
+/** Beta points for each step. Founding Members have all 12; Pilot Members stop at step 6. */
+export const STEP_POINTS = Object.freeze([25, 60, 100, 150, 200, 260, 320, 390, 460, 540, 620, 700]);
+export const BASE_STEPS = Object.freeze({ founding: 12, pilot: 6 });
+/** The most months in all, effort bonus included: 18 for Founding Members, 12 for Pilot Members. */
+export const MONTH_CAPS = Object.freeze({ founding: 18, pilot: 12 });
+/** Bonus steps: one every 100 points past the last base step, up to 4. */
+export const BONUS_EVERY = 100;
+export const MAX_BONUS_STEPS = 4;
+
+/**
+ * Where a member stands at a points total: the steps on their stage's track (base steps, then the bonus steps), how many
+ * they have reached, the next one and the points to it, and the months those steps are worth (never past the cap). The
+ * "every phase" and "Tester of the Phase" months are decided later and aren't counted here.
+ */
+export function standing(stage, points) {
+  const base = BASE_STEPS[stage] ?? BASE_STEPS.pilot;
+  const last = STEP_POINTS[base - 1];
+  const steps = [
+    ...STEP_POINTS.slice(0, base).map((p, i) => ({ step: i + 1, kind: 'step', points: p })),
+    ...Array.from({ length: MAX_BONUS_STEPS }, (_, i) => ({ step: base + i + 1, kind: 'bonus', points: last + BONUS_EVERY * (i + 1) })),
+  ].map((s) => ({ ...s, months: 1, reached: points >= s.points }));
+  const reached = steps.filter((s) => s.reached).length;
+  const next = steps.find((s) => !s.reached) ?? null;
+  const cap = MONTH_CAPS[stage] ?? MONTH_CAPS.pilot;
+  return {
+    stage: stage === 'founding' ? 'founding' : 'pilot', base_steps: base, cap, steps,
+    step: reached, next_step: next?.step ?? null, next_kind: next?.kind ?? null, next_points: next?.points ?? null,
+    to_next: next ? next.points - points : 0,
+    months: Math.min(cap, reached),
+  };
+}

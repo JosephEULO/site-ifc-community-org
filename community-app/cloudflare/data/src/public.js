@@ -10,6 +10,14 @@ export { anyone, member, moderator, superAdmin } from './policies.js';
 export { requireLevel, levelAccess, kitModuleOn } from './entitlements.js';
 export { auditStatement } from './audit.js';
 
+// Pilot program (docs/beta/BETA-PROGRAM.md; modules beta_hq, beta_to_test and beta_page): what the pages read and the
+// one way they record To test points, so the ledger's rules (multipliers, the 20-a-day cap, once per item) stay in one place.
+export { betaPointsOn, boostNow, toTestUsed, phases as pilotPhases } from './modules/betaPoints.js';
+export {
+  BETA_POINTS, BOOSTS, TO_TEST_DAILY_CAP, DEVICES, phaseOn, STEP_POINTS, BASE_STEPS, MONTH_CAPS, BONUS_EVERY, MAX_BONUS_STEPS, standing,
+} from './modules/betaRules.js';
+export { scorecardOn, totalOf as pilotPointsOf, recordToTestPoints, takeBackToTestPoints, recordPhaseCompletePoints } from './modules/builder.js';
+export { pilotStageOf, FOUNDING_CUTOFF } from './modules/foundingMember.js';
 // The casting set (CAST-001; modules casting_alerts and self_tape_upload): the shared notifications service (a notice, and
 // with notifyStatements its phone or browser push right after it, as one batch-ready list) and the member level in force
 // for a kit module, so a job can check a member it is not answering.

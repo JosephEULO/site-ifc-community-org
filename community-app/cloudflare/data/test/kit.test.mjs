@@ -27,7 +27,10 @@ before(async () => {
 after(() => w?.mf.dispose());
 
 test('the public door has what modules need, and nothing private', () => {
-  assert.deepEqual(Object.keys(door).sort(), ['HttpError', 'anyone', 'auditStatement', 'canSeeCallAs', 'json', 'kitModuleOn', 'kitRule', 'levelAccess', 'member', 'moderator', 'notifyStatement', 'notifyStatements', 'nowIso', 'readJson', 'requireLevel', 'superAdmin']);
+  assert.deepEqual(Object.keys(door).sort(), [
+    // The kit's own helpers, then the Pilot rules and points helpers that Pilot HQ modules use (PILOT-HQ-001), and the casting set's notices, level and call check (CAST-001).
+    'BASE_STEPS', 'BETA_POINTS', 'BONUS_EVERY', 'BOOSTS', 'DEVICES', 'FOUNDING_CUTOFF', 'HttpError', 'MAX_BONUS_STEPS', 'MONTH_CAPS', 'STEP_POINTS', 'TO_TEST_DAILY_CAP', 'anyone', 'auditStatement', 'betaPointsOn', 'boostNow', 'canSeeCallAs', 'json', 'kitModuleOn', 'kitRule', 'levelAccess', 'member', 'moderator', 'notifyStatement', 'notifyStatements', 'nowIso', 'phaseOn', 'pilotPhases', 'pilotPointsOf', 'pilotStageOf', 'readJson', 'recordPhaseCompletePoints', 'recordToTestPoints', 'requireLevel', 'scorecardOn', 'standing', 'superAdmin', 'takeBackToTestPoints', 'toTestUsed',
+  ]);
 });
 
 test('collective_plus off: requireLevel gives the same answer as the existing modules’ rule for every level and rule', async () => {

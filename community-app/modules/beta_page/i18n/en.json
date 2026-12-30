@@ -1,0 +1,52 @@
+{
+  "module": {
+    "label": "Pilot program page",
+    "description": "The public /beta page (also /pilot): what the pilot program is, the phases and their dates, how testing earns free months of Collective+ (membership is always free), and a Request an invite button for guests. It never opens sign-up: joining stays invite-only. Members get a link to Pilot HQ. Starts off."
+  },
+  "hero": {
+    "eyebrow": "Pilot program",
+    "title": "Help us build the Collective",
+    "intro": "From January 1, members test the community phase by phase and tell us what breaks. Testing is optional, and it earns free months of Collective+. Membership is always free."
+  },
+  "cta": { "request": "Request an invite", "signIn": "Already a member? Sign in", "hq": "Open Pilot HQ", "report": "Report a bug", "inviteOnly": "Joining is by invitation while the pilot runs." },
+  "how": {
+    "heading": "How it works",
+    "one": "Join the Collective. Members who join before January 1 are Founding Members; members who join from January 1 are Pilot Members.",
+    "two": "Open Pilot HQ, pick the device you’re on and work through To test: It works, Found a problem or Skip.",
+    "three": "Report bugs and ideas. The team confirms them, and your Pilot points add up to free months of Collective+."
+  },
+  "phases": {
+    "heading": "The phases",
+    "note": "A phase moves on only when no serious bug has been open for two weeks, so dates can slip.",
+    "desktop": "Desktop", "mobile": "Mobile", "tablet": "Tablet", "release_candidate": "Release candidate",
+    "desktopBody": "Every part of the community on a computer.",
+    "mobileBody": "Phones.",
+    "tabletBody": "Tablets.",
+    "release_candidateBody": "A final pass on everything before the public launch.",
+    "dates": "{{from}} to {{to}}",
+    "now": "Now"
+  },
+  "earn": {
+    "heading": "What testing earns",
+    "intro": "Points count once the team confirms them. Community activity earns recognition and badges, never months.",
+    "bugs": "A confirmed bug: {{minor}}, {{major}} or {{critical}} points (minor, major, critical or security)",
+    "helpful": "Clear steps, a screenshot or a video that let us reproduce it: +{{n}}",
+    "duplicate": "A bug someone already reported: {{n}}",
+    "fix": "“Works for me” on a fixed bug: {{n}}",
+    "ideas": "An idea we accept: {{a}}, and +{{b}} when it ships",
+    "toTest": "A To test item finished on one device: {{n}}, and +{{m}} if nobody had tested it yet (up to {{cap}} a day)",
+    "phase": "Every To test item in a phase on one device: +{{n}}",
+    "boosts": "Multipliers raise points, never months, and only the biggest counts: ×2 on the phase’s device, ×2 on bug bash weekends, ×2 in the release candidate, ×1.5 for testing every week of a phase."
+  },
+  "steps": {
+    "heading": "Steps to free months",
+    "intro": "Each step is one free month of Collective+ Emerging, Talent, Creator or Talent & Creator, your choice. The team approves each month.",
+    "founding": "Founding Members: {{base}} steps, up to {{cap}} months",
+    "pilot": "Pilot Members: {{base}} steps, up to {{cap}} months",
+    "list": "Steps at {{points}} points.",
+    "bonus": "After the last step, a bonus step every {{every}} points (up to {{max}}), one more month for testing in every phase, and one for Tester of the Phase."
+  },
+  "free": "Membership is always free. Collective+ is optional, and the months you earn are free.",
+  "loadFailed": "This page couldn’t be loaded. Try again in a moment.",
+  "retry": "Try again"
+}
