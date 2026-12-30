@@ -151,7 +151,9 @@ export const apply: typeof Mock.apply = async (_claimed, input) => {
   return value(await call<string>('/applications', { body: { call: input.castingCallId ?? null, job: input.jobId ?? null, message: input.message, link: input.link || null, role: input.roleId ?? null,
     // ifc auditions: the self-tape confirmations, only when the apply dialog asked for them.
     ...(input.slated !== undefined ? { slated: input.slated } : {}), ...(input.adult !== undefined ? { adult: input.adult } : {}),
-    ...(input.agreedRules !== undefined ? { agreedRules: input.agreedRules } : {}) } }));
+    ...(input.agreedRules !== undefined ? { agreedRules: input.agreedRules } : {}),
+    // self_tape_upload (CAST-001): no link, the video comes after, through the module.
+    ...(input.tapeUpload ? { tapeUpload: true } : {}) } }));
 };
 
 interface ApplicationRow { id: string; casting_call_id: string | null; job_id: string | null; message: string; link: string | null; status: Application['status']; created_at: string; role_key: string | null; applicant: CardRow }

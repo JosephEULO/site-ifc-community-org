@@ -23,6 +23,8 @@ export type { LevelId, LevelRule, ModuleRoute, ModuleUi } from './modules/kitTyp
 
 // The data service (the same session, View as and error handling as the rest of the app).
 export { call, read, type DataError } from './api/cloudflareClient';
+/** A file as the body of a PUT, with upload progress (self-tapes), and the data service's address (for a play link). */
+export { sendFile, dataUrl } from './api/cloudflareClient';
 
 // The design system's building blocks.
 export { Button, ButtonLink, Card, EmptyState, Icon, PageHeader, Skeleton } from '@/design-system';

@@ -12,7 +12,7 @@ import { useViewer } from '@/core/auth/useViewer';
 import type { ProjectPreview } from '@/core/types';
 import { EmptyState, Icon, MockBadge, Skeleton } from '@/design-system';
 import { CastingCallForm } from '@/features/collab/CastingCallForm';
-import { MyAuditionsLink } from '@/features/auditions/MyAuditions';
+import { CastingAlertsLink, MyAuditionsLink, castingAlertsOn } from '@/features/auditions/MyAuditions';
 import { auditionTrackerOn } from '@/core/auditions';
 import { goldButton, outlineButton, PhotoHeader, PhotoImg, photoOr, Pill, SectionTitle, smallOutline, StudioCard, useStudioPhoto } from '../kit';
 import { poolPhoto } from '../photos';
@@ -154,7 +154,7 @@ export function StudioCasting() {
   return (
     <div className="flex flex-col gap-5">
       <PhotoHeader photoId="casting-header" photoLabel={t('Casting.photoLabel')} eyebrow={t('Casting.title')} title={t('Casting.title')}
-        actions={!signedIn ? <Link to="/join" className={goldButton}>{t('Common.joinFree')}</Link> : COLLAB_IS_DEMO || auditionTrackerOn() ? <>{COLLAB_IS_DEMO && <MockBadge>{t('Casting.sample')}</MockBadge>}<MyAuditionsLink /></> : undefined}>
+        actions={!signedIn ? <Link to="/join" className={goldButton}>{t('Common.joinFree')}</Link> : COLLAB_IS_DEMO || auditionTrackerOn() || castingAlertsOn() ? <>{COLLAB_IS_DEMO && <MockBadge>{t('Casting.sample')}</MockBadge>}<MyAuditionsLink /><CastingAlertsLink /></> : undefined}>
         {t('Casting.intro')}
       </PhotoHeader>
 

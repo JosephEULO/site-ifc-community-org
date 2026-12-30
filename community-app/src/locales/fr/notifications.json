@@ -123,6 +123,7 @@
     "sanctionNeedsConfirm": "La suspension d’une Super Admin attend la confirmation d’une seconde Super Admin.",
     "sanctionAppeal": "Un membre a fait appel d’une sanction. Une personne autre que celle qui l’a appliquée décide.",
     "moderationReminder": "Un rappel de l’équipe : merci de respecter le Code de bienveillance.",
-    "moderationWarning": "Vous avez reçu un avertissement formel de l’équipe. Vous pouvez faire appel dans les 14 jours."
+    "moderationWarning": "Vous avez reçu un avertissement formel de l’équipe. Vous pouvez faire appel dans les 14 jours.",
+    "castingAlert": "Un nouveau casting correspond à votre alerte : {{title}}"
   }
 }

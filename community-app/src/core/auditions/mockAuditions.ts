@@ -2,7 +2,7 @@
  * ifc auditions in the preview: the same rules as the data service (cloudflare/data/src/modules/auditions.js), kept in
  * this browser. Calls and applications themselves live in ../collab/mockCollab.ts.
  */
-import { adminStore } from '../api/adminStore';
+import { adminStore, type CommunityModuleId } from '../api/adminStore';
 import { buildViewer } from '../api/mockApi';
 import { isSuperAdmin } from '../permissions';
 import { demoApplicationInfo, demoCallInfo, demoMyApplicationIds, demoMyCastingApplications } from '../collab/mockCollab';
@@ -112,7 +112,9 @@ export function auditionApplyCheck(callId: string, audition: string | null | und
   const tapes = sw.selfTapes && takes(audition);
   const rules = sw.rulesSides && Boolean(x?.rules.trim());
   if (tapes) {
-    if (!isTapeLink(input.link)) return { ...none, problem: TAPE_LINK_PROBLEM };
+    // self_tape_upload (CAST-001): while it is on, the tape may come after, as an upload.
+    const uploadLater = !input.link && Boolean(input.tapeUpload) && adminStore.isModuleOn('self_tape_upload' as CommunityModuleId);
+    if (!uploadLater && !isTapeLink(input.link)) return { ...none, problem: TAPE_LINK_PROBLEM };
     if (!input.slated) return { ...none, problem: 'Slate your name and the role at the start of your tape.' };
     if (!input.adult) return { ...none, problem: 'Auditions are for members 18 and over.' };
   }

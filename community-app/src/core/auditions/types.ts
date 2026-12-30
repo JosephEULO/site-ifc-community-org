@@ -29,7 +29,8 @@ export interface AuditionDetails {
 export interface AuditionInput { opensOn?: string | null; rules?: string; fairPlay?: FairPlay | null; roles?: Record<string, RoleExtras> }
 
 /** What an actor confirms when they send a self-tape. */
-export interface TapeConfirmations { slated?: boolean; adult?: boolean; agreedRules?: boolean }
+/** tapeUpload (self_tape_upload, CAST-001): no link, the applicant uploads the video after applying. */
+export interface TapeConfirmations { slated?: boolean; adult?: boolean; agreedRules?: boolean; tapeUpload?: boolean }
 
 /** The poster's private review of one tape. */
 export interface AuditionReview { applicationId: string; stars: number; note: string; callbackAt: string | null; slated: boolean; adult: boolean; agreedRules: boolean }

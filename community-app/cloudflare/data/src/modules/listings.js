@@ -188,6 +188,11 @@ export async function canSeeCall(env, v, id) {
   return isId(id) && (await readCalls(env, v, 'c.id = ?2', [id], '')).length > 0;
 }
 
+/** True when this member (an actor: { signedIn, id, role }) may open this casting call, by the listing's own rules (CAST-001: casting alerts). */
+export async function canSeeCallAs(env, actor, id) {
+  return canSeeCall(env, await viewerOf(env, actor), id);
+}
+
 /** ifc auditions (audition_tracker): the casting calls this reader may see, by id, for their own audition list. */
 export async function visibleCallsByIds(env, v, ids) {
   const ctx = await castingCtx(env, v);

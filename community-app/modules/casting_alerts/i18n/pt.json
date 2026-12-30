@@ -1,0 +1,67 @@
+{
+  "module": {
+    "label": "Alertas de casting",
+    "description": "Os membros salvam o que procuram (tipos de papel e de produção, onde, sindicato, só pagos) e recebem uma notificação, com o push, quando um casting novo combina: no máximo 10 por dia, e um casting editado nunca avisa duas vezes. Ainda sem e-mails. Precisa de Castings. Começa desligado."
+  },
+  "eyebrow": "Casting",
+  "title": "Alertas de casting",
+  "intro": "Diga o que você procura e avisamos quando um casting novo combinar, no máximo {{cap}} por dia.",
+  "loadFailed": "Não foi possível carregar seu alerta.",
+  "retry": "Tentar de novo",
+  "stateNone": "Você ainda não tem alerta.",
+  "stateOn": "Seu alerta está ligado.",
+  "statePaused": "Seu alerta está pausado.",
+  "roleKinds": "Tipos de papel",
+  "productions": "Tipos de produção",
+  "noneMeansAny": "Não escolha nenhum para saber de todos.",
+  "place": "Onde",
+  "placeHint": "Uma cidade ou região, ou deixe vazio para qualquer lugar",
+  "remote": "Também castings remotos",
+  "union": "Sindicato",
+  "unionChoice": {
+    "any": "Tanto faz",
+    "non_union": "Sem sindicato",
+    "union": "Sindicalizado (SAG-AFTRA e outros)"
+  },
+  "paidOnly": "Só castings pagos",
+  "push": "Também enviar push para meu celular ou navegador",
+  "pause": "Pausar meu alerta",
+  "start": "Ligar meu alerta",
+  "saveChanges": "Salvar alterações",
+  "stop": "Parar alertas",
+  "saved": "Salvo. Castings novos que combinarem vão aparecer em Notificações.",
+  "stopped": "Alertas parados.",
+  "emailLater": "Por enquanto os alertas chegam em Notificações. Os e-mails de alerta vêm depois.",
+  "recent": "Alertas recentes",
+  "recentNone": "Ainda não há alertas. Só contam castings publicados depois de você ligar seu alerta.",
+  "remoteShort": "Remoto",
+  "paid": "Pago",
+  "kind": {
+    "lead": "Protagonista",
+    "supporting": "Coadjuvante",
+    "featured": "Destaque",
+    "background": "Figuração",
+    "voice": "Voz",
+    "stunt": "Dublê",
+    "dance": "Dança",
+    "host": "Apresentação"
+  },
+  "production": {
+    "short": "Curta",
+    "feature": "Longa",
+    "series": "Série",
+    "commercial": "Comercial",
+    "music_video": "Videoclipe",
+    "web": "Web",
+    "documentary": "Documentário",
+    "student": "Estudantil",
+    "theater": "Teatro",
+    "other": "Outro"
+  },
+  "guest": {
+    "title": "Alertas de casting são para membros",
+    "body": "Membros do Collective recebem um aviso quando um novo casting combina com o que procuram. A entrada é por convite.",
+    "invite": "Pedir um convite",
+    "signIn": "Entrar"
+  }
+}

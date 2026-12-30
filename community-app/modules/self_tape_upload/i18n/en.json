@@ -1,0 +1,54 @@
+{
+  "module": {
+    "label": "Self-tape uploads",
+    "description": "On a casting call that asks for a self-tape, the applicant can upload one video (MP4, MOV or WebM, up to 95 MB) instead of sending a link. Only the applicant, the call's poster and the Super Admin can watch it. It is removed 90 days after the call closes, or as soon as the application is withdrawn. Needs Casting calls. Starts off."
+  },
+  "eyebrow": "Casting",
+  "title": "Your self-tapes",
+  "intro": "Upload your self-tape for each casting call that asks for one: one video, MP4, MOV or WebM, up to {{mb}} MB. You can replace it or take it down until the call closes.",
+  "notReady": "Uploads aren't set up on this site yet. Send a link to your tape when you apply instead.",
+  "empty": {
+    "title": "No self-tape calls yet",
+    "body": "When you apply to a casting call that asks for a self-tape, it shows here so you can upload your tape.",
+    "action": "Browse casting calls"
+  },
+  "loadFailed": "Your self-tapes couldn't be loaded.",
+  "retry": "Try again",
+  "tapeFor": "{{title}}, {{role}}",
+  "closes": "Closes {{date}}",
+  "openNow": "Open",
+  "closed": "Closed",
+  "role": "Role: {{role}}",
+  "uploaded": "Uploaded {{date}} · {{mb}} MB",
+  "noTapeYet": "No tape uploaded yet.",
+  "noTapeClosed": "No tape was uploaded, and the call is closed.",
+  "upload": "Upload your tape",
+  "replace": "Replace it",
+  "remove": "Take it down",
+  "uploading": "Uploading your tape",
+  "uploadingShare": "Uploading… {{share}}%",
+  "problem": {
+    "kind": "Upload an MP4, MOV or WebM video.",
+    "size": "Videos can be up to {{mb}} MB. Try exporting a smaller one.",
+    "failed": "That didn't work. Try again."
+  },
+  "watch": "Watch",
+  "watchFailed": "The tape couldn't be opened. Try again in a minute.",
+  "privacy": "Only you, the person who posted the call and the site's Super Admin can watch your tape. It is removed {{days}} days after the call closes, or as soon as you withdraw your application.",
+  "call": {
+    "title": "Uploaded self-tapes",
+    "intro": "The tapes applicants uploaded for this call. Their notes and your answers are on the call's page.",
+    "back": "Back to the call",
+    "none": "No uploaded tapes yet",
+    "noneBody": "Tapes sent as links are on the call's page.",
+    "tapeBy": "Self-tape by {{name}}",
+    "loadFailed": "The uploaded self-tapes on this call couldn't be loaded."
+  },
+  "watchLabel": "Watch: {{label}}",
+  "guest": {
+    "title": "Self-tapes are for members",
+    "body": "Members of the Collective can upload a self-tape when they apply to a casting call. Joining is by invitation.",
+    "invite": "Request an invite",
+    "signIn": "Sign in"
+  }
+}

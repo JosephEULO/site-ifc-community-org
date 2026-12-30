@@ -18,6 +18,16 @@ export {
 } from './modules/betaRules.js';
 export { scorecardOn, totalOf as pilotPointsOf, recordToTestPoints, takeBackToTestPoints, recordPhaseCompletePoints } from './modules/builder.js';
 export { pilotStageOf, FOUNDING_CUTOFF } from './modules/foundingMember.js';
+// The casting set (CAST-001; modules casting_alerts and self_tape_upload): the shared notifications service (a notice, and
+// with notifyStatements its phone or browser push right after it, as one batch-ready list) and the member level in force
+// for a kit module, so a job can check a member it is not answering.
+export { notifyStatement, notifyStatements } from './notify.js';
+export { kitRule } from './entitlements.js';
+// Whether a member may open a casting call, by the listing's own rules (an alert never points at a call they can't open).
+// Loaded when first used, not at start: listings.js reaches the cron senders, which load the kit modules' jobs, which load this file.
+export async function canSeeCallAs(env, actor, id) {
+  return (await import('./modules/listings.js')).canSeeCallAs(env, actor, id);
+}
 
 // Pilot emails as drafts (module beta_emails, docs/beta/BETA-PROGRAM.md build step 9): its drafts are drawn in the same
 // branded layout, signature and footer as every other email. Drawing only: nothing here sends.

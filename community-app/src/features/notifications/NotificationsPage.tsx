@@ -31,6 +31,8 @@ export function notificationText(n: AppNotification): string {
     case 'invite_accepted': return n.space ? t('inviteJoined', { who, space: n.space.name }) : n.detail ? t('inviteAccepted', { who, space: n.detail }) : t('inviteAcceptedYourSpace', { who });
     case 'message': return t('message', { who });
     case 'application': return n.link?.startsWith('/jobs/') ? t('applicationJob', { who }) : t('applicationCasting', { who });
+    // casting_alerts (CAST-001, kit module): a new casting call matches the member's alert; the detail is the call's title.
+    case 'casting_alert': return t('castingAlert', { title: n.detail ?? '' });
     case 'application_update': return n.detail === 'shortlisted' ? t('applicationShortlisted') : n.detail === 'hired' ? t('applicationHired') : t('applicationNotTaken');
     case 'join_request': return t('joinRequest', { who });
     case 'join_answer': return n.detail === 'accepted' ? t('joinAccepted', { who }) : t('joinDeclined', { who });

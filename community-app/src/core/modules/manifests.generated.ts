@@ -76,5 +76,38 @@ export const MANIFEST_MODULES = [
       "below": "locked"
     },
     "sample": false
+  },
+  {
+    "id": "casting_alerts",
+    "label": "Casting alerts",
+    "description": "Casting calls › Alerts: a member saves what they're looking for (kinds of role, where, union status, paid only, kinds of production) and gets a notification, with its push, when a new casting call matches, at most 10 a day. Edited calls never alert again. Emails are not part of this yet. Needs Casting calls on. Starts off.",
+    "kind": "feature",
+    "parent": "casting",
+    "group": "work",
+    "defaultOn": false,
+    "rule": {
+      "kind": "min",
+      "tier": "talent",
+      "below": "view"
+    },
+    "sample": false
+  },
+  {
+    "id": "self_tape_upload",
+    "label": "Self-tape uploads",
+    "description": "Casting calls › Self-tapes: on a call that asks for a self-tape, the applicant can upload one video (MP4, MOV or WebM, up to 95 MB) instead of sending a link. Only the applicant, the call's poster and the Super Admin can watch it; it is removed 90 days after the call closes, or as soon as the application is withdrawn. Needs Casting calls on. Starts off; while it is off, calls take links only, as before.",
+    "kind": "feature",
+    "parent": "casting",
+    "group": "work",
+    "defaultOn": false,
+    "rule": {
+      "kind": "pick",
+      "tiers": [
+        "talent",
+        "filmmaker"
+      ],
+      "below": "view"
+    },
+    "sample": false
   }
 ] as const;

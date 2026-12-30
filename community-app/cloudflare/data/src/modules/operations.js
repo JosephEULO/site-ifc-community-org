@@ -167,6 +167,41 @@ const translationsOf = (env, kind, idsSql, ...binds) =>
   env.DB.prepare(`delete from content_translations where kind = '${kind}' and item_id in (${idsSql})`).bind(...binds);
 
 /**
+ * Self-tape uploads (kit module self_tape_upload, migration 0230; CAST-001): the member's own tapes, and the tapes sent
+ * to their casting calls (which go with the calls), are videos in the MEDIA bucket that a row delete would leave behind
+ * for ever. The erase reads their file keys and hands them on as `files` on its list of statements; the caller runs the
+ * database step first and then deletes the files with eraseFiles. In the database the member's own rows go with the sweep
+ * (memberLinks.js), the rows on their calls are marked removed ('gone') with no file, and their play links go. Nothing
+ * before 0230 ran.
+ */
+async function forgetSelfTapes(env, target, tables) {
+  if (!tables.has('self_tapes')) return { statements: [], files: [] };
+  const theirs = 'profile_id = ?1 or call_id in (select id from casting_calls where created_by = ?1)';
+  const files = (await env.DB.prepare(`select object_key from self_tapes where object_key is not null and (${theirs})`).bind(target).all()).results
+    .map((r) => r.object_key).filter((k) => typeof k === 'string' && k.startsWith('self-tapes/'));
+  return {
+    files,
+    statements: [
+      env.DB.prepare(`delete from self_tape_plays where application_id in (select application_id from self_tapes where ${theirs})`).bind(target),
+      env.DB.prepare(`update self_tapes set removed_at = coalesce(removed_at, ?2), removed_why = coalesce(removed_why, 'gone'), object_key = null
+        where call_id in (select id from casting_calls where created_by = ?1) and profile_id <> ?1`).bind(target, nowIso()),
+    ],
+  };
+}
+
+/** After an erase's database step has run: delete the stored files it named (self-tapes), best effort. Answers the count. */
+export async function eraseFiles(env, erase) {
+  const keys = Array.isArray(erase?.files) ? erase.files : [];
+  if (!keys.length || !env.MEDIA) return 0;
+  let n = 0;
+  for (let i = 0; i < keys.length; i += 100) {
+    const chunk = keys.slice(i, i + 100);
+    try { await env.MEDIA.delete(chunk); n += chunk.length; } catch (e) { console.error('erase files:', e?.message ?? e); }
+  }
+  return n;
+}
+
+/**
  * private.erase_account, as members.js's deleteAccount writes it on D1 (without its audit line): the member's posts,
  * comments and memberships go, the profile becomes "Deleted member", the handle is held for 90 days, and sign-in ends.
  */
@@ -186,7 +221,8 @@ export async function eraseStatements(env, target) {
   ] : [];
   // email_insights: the copies of emails sent to the account's and its cards' addresses (once migration 0074 ran).
   if (await sentCopiesExist(env)) mail.push(...forgetAccountCopiesStatements(env, target, p.email));
-  return [
+  const tapes = await forgetSelfTapes(env, target, tables);
+  const out = [
     // Credits on other people's projects keep the member's name as plain text (owner, 2026-12-19), with nothing that
     // points at the account; the rows that did point at it go with the sweep below.
     ...ifTable('project_former_credits', env.DB.prepare(`insert into project_former_credits (project_id, name, role, joined_at)
@@ -215,6 +251,7 @@ export async function eraseStatements(env, target) {
     ...forgetEngagementStatements(env, target),
     ...forgetChapterStatements(env, target),
     ...forgetCrewStatements(env, target),
+    ...tapes.statements,
     env.DB.prepare(`update lab_applications set answers = '{"removed": "Deleted with the account"}', reviewer_message = null where profile_id = ?1`).bind(target),
     env.DB.prepare('update lab_application_events set note = null where application_id in (select id from lab_applications where profile_id = ?1)').bind(target),
     del('private_handle_holds'),
@@ -230,6 +267,9 @@ export async function eraseStatements(env, target) {
     // Every other member-linked table, from the schema (memberLinks.js): nothing of theirs is left to show again.
     ...(await memberSweepStatements(env, target)),
   ];
+  // Stored files to delete once these statements have run (eraseFiles): never before, so a failed batch loses nothing.
+  out.files = tapes.files;
+  return out;
 }
 
 /**
@@ -342,7 +382,9 @@ async function purgeStatements(env, t, at) {
   } else if (t.kind === 'comment') {
     out.push(translationsOf(env, 'comment', '?1', id), env.DB.prepare('delete from comments where id = ?1').bind(id));
   } else if (t.kind === 'member') {
-    out.push(...(await eraseStatements(env, id)));
+    const erase = await eraseStatements(env, id);
+    out.push(...erase);
+    out.files = erase.files;
   }
   out.push(env.DB.prepare(`update trash_items set purged_at = ?2, snapshot = '{"removed":true}' where id = ?1`).bind(t.id, at));
   return out;
@@ -404,10 +446,12 @@ async function purgeItem({ env, actor, params }) {
     if (!isSuperAdmin(actor)) refuse('Only the Super Admin can delete things for good.');
     const t = await openEntry(env, params.id);
     if (!isOpen(t)) refuse('That isn\'t in the trash any more.');
+    const purge = await purgeStatements(env, t, nowIso());
     await env.DB.batch([
-      ...(await purgeStatements(env, t, nowIso())),
+      ...purge,
       auditStatement(env, actor.id, 'trash', 'Deleted for good: ' + t.label, { kind: t.kind, target: t.item_id, action: 'purge' }),
     ]);
+    await eraseFiles(env, purge);
     return json(null);
   });
 }
@@ -727,7 +771,8 @@ export async function runUpkeep(env, { byHand = false, actorId = null } = {}) {
   const at = nowIso();
   const due = (await env.DB.prepare('select * from trash_items where restored_at is null and purged_at is null and purge_after <= ?1').bind(at).all()).results;
   const out = [];
-  for (const t of due) out.push(...(await purgeStatements(env, t, at)));
+  const files = [];
+  for (const t of due) { const purge = await purgeStatements(env, t, at); out.push(...purge); files.push(...(purge.files ?? [])); }
   out.push(env.DB.prepare('insert into retention_runs (at, by_hand, removed) values (?1, ?2, ?3)').bind(at, byHand ? 1 : 0, JSON.stringify({ trash: due.length })));
   const counted = [];
   const sweep = (key, sql, ...binds) => {
@@ -744,6 +789,7 @@ export async function runUpkeep(env, { byHand = false, actorId = null } = {}) {
       select ?1, 'operations', 'upkeep', '{}', ?2, ?2, 'Ran the data upkeep by hand', removed from retention_runs where id = (select max(id) from retention_runs)`).bind(actorId, nowIso()));
   }
   const res = await env.DB.batch(out);
+  await eraseFiles(env, { files });
   const removed = { trash: due.length };
   for (const [key, i] of counted) removed[key] = res[i].meta.changes ?? 0;
   return removed;

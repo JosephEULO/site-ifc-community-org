@@ -574,11 +574,12 @@ test('the Cron Triggers: every minute sends emails and pushes; the daily job run
   await worker.scheduled({ cron: '0 9 * * *' });
   assert.equal(await w.db.prepare('select 1 from retention_runs').first(), null, 'DAILY_UPKEEP is off: nothing removed');
   const r = await post(w, admin, '/senders/run', { cron: '0 9 * * *' });
-  assert.deepEqual(r.body, { cron: '0 9 * * *', jobs: [{ job: 'listing-archive', status: 200 }, { job: 'chapter-roles', status: 200 }, { job: 'chapter-meetups', status: 200 }, { job: 'builder-participation', status: 200 }, { job: 'account-hibernation', status: 200 }, { job: 'email-retention', status: 200 }, { job: 'signup-photos', status: 200 }, { job: 'email-digest', status: 200 }] },
-    'the listing archive, the chapter leadership job, the chapter meetups, Pilot Builder participation, email retention and the sign-up photo clean-up run daily on their own switches (off here)');
+  assert.deepEqual(r.body, { cron: '0 9 * * *', jobs: [{ job: 'listing-archive', status: 200 }, { job: 'chapter-roles', status: 200 }, { job: 'chapter-meetups', status: 200 }, { job: 'builder-participation', status: 200 }, { job: 'account-hibernation', status: 200 }, { job: 'email-retention', status: 200 }, { job: 'signup-photos', status: 200 }, { job: 'email-digest', status: 200 }, { job: 'kit-jobs-daily', status: 200 }] },
+    'the kit modules\' daily jobs too; the listing archive, the chapter leadership job, the chapter meetups, Pilot Builder participation, email retention and the sign-up photo clean-up run daily on their own switches (off here)');
   assert.deepEqual((await post(w, admin, '/senders/run', { cron: 'nope' })).body.errors, ['Pick one of: * * * * *, */10 * * * *, 0 9 * * *, 37 7 * * *.']);
   const r2 = await post(w, admin, '/senders/run', { cron: '*/10 * * * *' });
-  assert.deepEqual(r2.body.jobs.map((j) => j.job), ['notice-emails', 'send-newsletter', 'community-guide', 'front-site-signups', 'backup-check', 'media-backup', 'media-backup-check', 'green-rooms', 'member-actions']);
+  assert.deepEqual(r2.body.jobs.map((j) => j.job), ['notice-emails', 'send-newsletter', 'community-guide', 'front-site-signups', 'backup-check', 'media-backup', 'media-backup-check', 'green-rooms', 'member-actions', 'kit-jobs-10m']);
+  assert.equal(r2.body.jobs[9].status, 200, 'the kit modules\' 10-minute jobs answer (each checks its own switch)');
   assert.equal(r2.body.jobs[0].status, 200, 'the emails about who reached out do nothing while their switch is off');
   assert.equal(r2.body.jobs[8].status, 200, 'the member actions job answers (and does nothing while its switch is off)');
   assert.equal(r2.body.jobs[7].status, 200, 'the Green Rooms job answers (and does nothing while its switch is off)');

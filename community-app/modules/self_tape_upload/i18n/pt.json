@@ -1,0 +1,54 @@
+{
+  "module": {
+    "label": "Envio de self-tapes",
+    "description": "Em um casting que pede self-tape, quem se candidata pode enviar um vídeo (MP4, MOV ou WebM, até 95 MB) em vez de um link. Só quem se candidatou, quem publicou o casting e o Super Admin podem assistir. Ele é apagado 90 dias depois que o casting fecha, ou assim que a candidatura é retirada. Precisa de Castings. Começa desligado."
+  },
+  "eyebrow": "Casting",
+  "title": "Seus self-tapes",
+  "intro": "Envie seu self-tape para cada casting que pedir: um vídeo, MP4, MOV ou WebM, de até {{mb}} MB. Você pode trocar ou retirar até o casting fechar.",
+  "notReady": "O envio de vídeos ainda não está pronto neste site. Envie um link para o seu vídeo quando se candidatar.",
+  "empty": {
+    "title": "Ainda não há castings com self-tape",
+    "body": "Quando você se candidatar a um casting que pede self-tape, ele aparece aqui para você enviar seu vídeo.",
+    "action": "Ver castings"
+  },
+  "loadFailed": "Não foi possível carregar seus self-tapes.",
+  "retry": "Tentar de novo",
+  "tapeFor": "{{title}}, {{role}}",
+  "closes": "Fecha em {{date}}",
+  "openNow": "Aberto",
+  "closed": "Fechado",
+  "role": "Papel: {{role}}",
+  "uploaded": "Enviado em {{date}} · {{mb}} MB",
+  "noTapeYet": "Nenhum vídeo enviado ainda.",
+  "noTapeClosed": "Nenhum vídeo foi enviado, e o casting está fechado.",
+  "upload": "Enviar seu vídeo",
+  "replace": "Trocar",
+  "remove": "Retirar",
+  "uploading": "Enviando seu vídeo",
+  "uploadingShare": "Enviando… {{share}}%",
+  "problem": {
+    "kind": "Envie um vídeo MP4, MOV ou WebM.",
+    "size": "Os vídeos podem ter até {{mb}} MB. Tente exportar um menor.",
+    "failed": "Não deu certo. Tente de novo."
+  },
+  "watch": "Assistir",
+  "watchFailed": "Não foi possível abrir o vídeo. Tente de novo em um minuto.",
+  "privacy": "Só você, quem publicou o casting e o Super Admin do site podem assistir ao seu vídeo. Ele é apagado {{days}} dias depois que o casting fecha, ou assim que você retira sua candidatura.",
+  "call": {
+    "title": "Self-tapes enviados",
+    "intro": "Os vídeos que os candidatos enviaram para este casting. As mensagens deles e suas respostas estão na página do casting.",
+    "back": "Voltar ao casting",
+    "none": "Nenhum vídeo enviado ainda",
+    "noneBody": "Os vídeos enviados como link estão na página do casting.",
+    "tapeBy": "Self-tape de {{name}}",
+    "loadFailed": "Não foi possível carregar os self-tapes enviados para este casting."
+  },
+  "watchLabel": "Assistir: {{label}}",
+  "guest": {
+    "title": "Self-tapes são para membros",
+    "body": "Membros do Collective podem enviar um self-tape ao se candidatar a um casting. A entrada é por convite.",
+    "invite": "Pedir um convite",
+    "signIn": "Entrar"
+  }
+}

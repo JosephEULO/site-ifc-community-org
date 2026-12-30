@@ -44,7 +44,9 @@
     "tapeLength": "Keep your tape to {{seconds}} seconds or less.",
     "slated": "I slated my name and the role at the start of my tape",
     "adult": "I’m 18 or older",
-    "agree": "I agree to this call’s rules"
+    "agree": "I agree to this call’s rules",
+    "uploadLater": "I'll upload my tape after I send this, instead of a link",
+    "yourUpload": "Upload or change your self-tape"
   },
   "Review": {
     "watchTape": "Watch self-tape",
@@ -57,7 +59,8 @@
     "clearCallback": "Clear callback",
     "callbackSet": "Callback {{when}}",
     "confirmed": "Slated and confirmed 18+",
-    "agreed": "Agreed to the call rules"
+    "agreed": "Agreed to the call rules",
+    "uploadedTapes": "Watch the uploaded self-tapes"
   },
   "Mine": {
     "callback": "You have a callback {{when}}."
@@ -84,5 +87,8 @@
       "passed": "Not this time",
       "withdrawn": "Withdrawn"
     }
+  },
+  "Alerts": {
+    "link": "Casting alerts"
   }
 }

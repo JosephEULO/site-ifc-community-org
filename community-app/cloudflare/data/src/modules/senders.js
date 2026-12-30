@@ -79,6 +79,7 @@ import { editedLevelName } from '../levelEdits.js';
 import { brandedEmail, emailTemplateV2On, emailSignature, layoutWords, emailButton, DEFAULT_SIGNATURE } from '../emailLayout.js';
 import { signatureAreaBlock, signatureAreaOptions } from '../emailSignatureArea.js';
 import { sendTransactionalEmail, fallbackReady, senderOrder, primaryOf, providerReady, brevoKey, senderOf, updatesSenderOf, ACCOUNT_SENDER_NAME, storedMessageId, RESEND_ID_PREFIX, CLOUDFLARE_ID_PREFIX } from '../email.js';
+import { KIT_JOBS } from '../moduleJobs.generated.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const parse = (s) => { if (s == null) return null; if (typeof s !== 'string') return s; try { return JSON.parse(s); } catch { return null; } };
@@ -2357,13 +2358,15 @@ export const JOBS = {
   // green-rooms: greenRooms.js runGreenRoomsBackfill, the referrals not yet in their inviter's Green Room (switch green_rooms).
   // member-actions: memberActions.js runMemberActions, timed suspensions lift when their time is up (switch member_actions).
   // notice-emails: noticeEmails.js runNoticeEmails, members who are away when someone reaches out (switch member_notice_emails).
-  '*/10 * * * *': ['notice-emails', 'send-newsletter', 'community-guide', 'front-site-signups', 'backup-check', 'media-backup', 'media-backup-check', 'green-rooms', 'member-actions'],
+  // kit-jobs-10m: each kit module's every-10-minutes job (moduleJobs.generated.js); each checks its own switch.
+  '*/10 * * * *': ['notice-emails', 'send-newsletter', 'community-guide', 'front-site-signups', 'backup-check', 'media-backup', 'media-backup-check', 'green-rooms', 'member-actions', 'kit-jobs-10m'],
   // builder-participation: builder.js runParticipationSync, Beta Builder participation points (switch beta_builder_scorecard).
   // account-hibernation: hibernation.js runHibernation, warn then hibernate inactive accounts (switch account_hibernation).
   // email-retention: emailTracking.js runEmailRetention, email events older than 12 months go (switch email_tracking).
   // signup-photos: frontDoorV2.js runSignupPhotoCleanup, the website sign-up photos left in MEDIA's signup/ folder (no card,
   // or claimed over 30 days ago) go (switch front_door_v2; does nothing while it is off).
-  '0 9 * * *': ['daily-upkeep', 'listing-archive', 'chapter-roles', 'chapter-meetups', 'builder-participation', 'account-hibernation', 'email-retention', 'signup-photos', 'email-digest'],
+  // kit-jobs-daily: each kit module's daily job (moduleJobs.generated.js), not gated by DAILY_UPKEEP; each checks its own switch.
+  '0 9 * * *': ['daily-upkeep', 'listing-archive', 'chapter-roles', 'chapter-meetups', 'builder-participation', 'account-hibernation', 'email-retention', 'signup-photos', 'email-digest', 'kit-jobs-daily'],
   '37 7 * * *': ['backup-dispatch'],
 };
 /** DAILY_UPKEEP: 'on' (or 'cloudflare', the scheduler's word) runs the daily job from its cron; anything else is off. */
@@ -2407,7 +2410,25 @@ const RUNNERS = {
   'member-actions': async (env, at) => { const r = await runMemberActions(env, at); return json(r.body, r.status); },
   // Does nothing while the switch is off; answers counts only.
   'signup-photos': (env, at) => runSignupPhotoCleanup(env, at),
+  'kit-jobs-10m': (env, at) => runKitJobs(env, 'every10Minutes', at),
+  'kit-jobs-daily': (env, at) => runKitJobs(env, 'daily', at),
 };
+
+/**
+ * The kit modules' scheduled jobs of one kind (CAST-001; moduleJobs.generated.js), one after another: one that throws is
+ * logged and the others still run. Each job checks its own switch and answers a small summary (counts only).
+ */
+export async function runKitJobs(env, kind, at = new Date(), list = KIT_JOBS) {
+  const ran = [];
+  for (const { module, jobs } of list) {
+    const job = jobs?.[kind];
+    if (typeof job !== 'function') continue;
+    try { ran.push({ module, ok: true, result: (await job(env, at)) ?? null }); }
+    catch (e) { console.error(`kit job ${module} ${kind} failed: ${e?.stack ?? e}`); ran.push({ module, ok: false }); }
+  }
+  if (ran.length) console.log(`kit-jobs ${kind} ${JSON.stringify(ran).slice(0, 500)}`);
+  return json({ ran });
+}
 
 /**
  * scheduled(event, env, ctx) for src/index.js: runs the jobs for this cron, one after another; one that fails is logged

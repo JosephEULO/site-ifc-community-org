@@ -44,7 +44,9 @@
     "tapeLength": "Mantenha seu vídeo com {{seconds}} segundos ou menos.",
     "slated": "Falei meu nome e o papel no início do vídeo",
     "adult": "Tenho 18 anos ou mais",
-    "agree": "Aceito as regras deste casting"
+    "agree": "Aceito as regras deste casting",
+    "uploadLater": "Vou enviar meu vídeo depois de mandar isto, em vez de um link",
+    "yourUpload": "Enviar ou trocar seu self-tape"
   },
   "Review": {
     "watchTape": "Ver self-tape",
@@ -57,7 +59,8 @@
     "clearCallback": "Tirar callback",
     "callbackSet": "Callback {{when}}",
     "confirmed": "Se apresentou e confirmou ter 18+",
-    "agreed": "Aceitou as regras do casting"
+    "agreed": "Aceitou as regras do casting",
+    "uploadedTapes": "Assistir aos self-tapes enviados"
   },
   "Mine": {
     "callback": "Você tem um callback {{when}}."
@@ -84,5 +87,8 @@
       "passed": "Não desta vez",
       "withdrawn": "Retirada"
     }
+  },
+  "Alerts": {
+    "link": "Alertas de casting"
   }
 }

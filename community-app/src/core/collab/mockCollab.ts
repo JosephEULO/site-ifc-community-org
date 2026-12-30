@@ -1010,7 +1010,7 @@ export function demoMyCastingApplications(memberId: string): { id: string; callI
 }
 export const demoMyApplicationIds = (memberId: string) => state.applications.filter((a) => a.applicantId === memberId && a.status !== 'withdrawn').map((a) => a.id);
 
-export function apply(claimed: Viewer, input: { castingCallId?: string; jobId?: string; message: string; link: string; roleId?: string | null; slated?: boolean; adult?: boolean; agreedRules?: boolean }): Promise<WriteResult<string>> {
+export function apply(claimed: Viewer, input: { castingCallId?: string; jobId?: string; message: string; link: string; roleId?: string | null; slated?: boolean; adult?: boolean; agreedRules?: boolean; tapeUpload?: boolean }): Promise<WriteResult<string>> {
   const v = trusted(claimed);
   const me = v.member?.id;
   if (!me) return fail('Sign in to apply.');

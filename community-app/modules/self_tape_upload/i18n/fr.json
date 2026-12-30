@@ -1,0 +1,54 @@
+{
+  "module": {
+    "label": "Envoi de self-tapes",
+    "description": "Pour un casting qui demande un self-tape, la personne qui postule peut envoyer une vidéo (MP4, MOV ou WebM, jusqu'à 100 Mo) au lieu d'un lien. Seuls la personne qui postule, l'auteur du casting et le Super Admin peuvent la voir. Elle est supprimée 90 jours après la clôture du casting, ou dès que la candidature est retirée. Nécessite les Castings. Désactivé au départ."
+  },
+  "eyebrow": "Casting",
+  "title": "Vos self-tapes",
+  "intro": "Envoyez votre self-tape pour chaque casting qui en demande un : une vidéo, MP4, MOV ou WebM, jusqu'à {{mb}} Mo. Vous pouvez la remplacer ou la retirer jusqu'à la clôture du casting.",
+  "notReady": "L'envoi de vidéos n'est pas encore prêt sur ce site. Envoyez plutôt un lien vers votre vidéo quand vous postulez.",
+  "empty": {
+    "title": "Pas encore de casting avec self-tape",
+    "body": "Quand vous postulez à un casting qui demande un self-tape, il apparaît ici pour que vous envoyiez votre vidéo.",
+    "action": "Voir les castings"
+  },
+  "loadFailed": "Impossible de charger vos self-tapes.",
+  "retry": "Réessayer",
+  "tapeFor": "{{title}}, {{role}}",
+  "closes": "Clôture le {{date}}",
+  "openNow": "Ouvert",
+  "closed": "Clôturé",
+  "role": "Rôle : {{role}}",
+  "uploaded": "Envoyée le {{date}} · {{mb}} Mo",
+  "noTapeYet": "Aucune vidéo envoyée pour l'instant.",
+  "noTapeClosed": "Aucune vidéo n'a été envoyée et le casting est clôturé.",
+  "upload": "Envoyer votre vidéo",
+  "replace": "La remplacer",
+  "remove": "La retirer",
+  "uploading": "Envoi de votre vidéo",
+  "uploadingShare": "Envoi… {{share}} %",
+  "problem": {
+    "kind": "Envoyez une vidéo MP4, MOV ou WebM.",
+    "size": "Les vidéos peuvent faire jusqu'à {{mb}} Mo. Essayez d'en exporter une plus légère.",
+    "failed": "Ça n'a pas marché. Réessayez."
+  },
+  "watch": "Regarder",
+  "watchFailed": "Impossible d'ouvrir la vidéo. Réessayez dans une minute.",
+  "privacy": "Seuls vous, l'auteur du casting et le Super Admin du site pouvez voir votre vidéo. Elle est supprimée {{days}} jours après la clôture du casting, ou dès que vous retirez votre candidature.",
+  "call": {
+    "title": "Self-tapes envoyés",
+    "intro": "Les vidéos envoyées par les candidats pour ce casting. Leurs messages et vos réponses sont sur la page du casting.",
+    "back": "Retour au casting",
+    "none": "Aucune vidéo envoyée pour l'instant",
+    "noneBody": "Les vidéos envoyées par lien sont sur la page du casting.",
+    "tapeBy": "Self-tape de {{name}}",
+    "loadFailed": "Les self-tapes envoyés pour ce casting n'ont pas pu être chargés."
+  },
+  "watchLabel": "Regarder : {{label}}",
+  "guest": {
+    "title": "Les self-tapes sont réservés aux membres",
+    "body": "Les membres du Collective peuvent envoyer un self-tape quand ils postulent à un casting. On y entre sur invitation.",
+    "invite": "Demander une invitation",
+    "signIn": "Se connecter"
+  }
+}
