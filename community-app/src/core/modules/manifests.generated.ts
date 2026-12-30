@@ -18,6 +18,51 @@ export const MANIFEST_MODULES = [
     "sample": true
   },
   {
+    "id": "beta_hq",
+    "label": "Pilot HQ",
+    "description": "Pilot HQ, the members' hub for the pilot program: My scorecard shows a member's Pilot points, their step toward free months of Collective+, the multiplier in effect now and their To test progress; the To test tab is its own switch. Needs Pilot Builder points on. Starts off.",
+    "kind": "module",
+    "parent": "beta_builder_scorecard",
+    "group": "you",
+    "defaultOn": false,
+    "rule": {
+      "kind": "min",
+      "tier": "community",
+      "below": "locked"
+    },
+    "sample": false
+  },
+  {
+    "id": "beta_page",
+    "label": "Pilot program page",
+    "description": "The public /beta page (also /pilot): what the pilot program is, the phases and their dates, how testing earns free months of Collective+ (membership is always free), and a Request an invite button for guests. It never opens sign-up: joining stays invite-only. Members get a link to Pilot HQ. Starts off.",
+    "kind": "module",
+    "parent": null,
+    "group": "outreach",
+    "defaultOn": false,
+    "rule": {
+      "kind": "min",
+      "tier": "community",
+      "below": "locked"
+    },
+    "sample": false
+  },
+  {
+    "id": "beta_to_test",
+    "label": "Pilot HQ: To test",
+    "description": "Pilot HQ › To test: the things to try in each testing phase, with It works, Found a problem and Skip, on each kind of device a member uses. With Pilot points (2027 rules) on, a finished item earns 2 points, 2 more when nobody had tested it on that device, and 10 for finishing a whole phase on one device, raised by the multiplier in effect and up to 20 a day. Comes with a starting list for phase 1 (Desktop); you add, change and retire items on the page. Starts off.",
+    "kind": "feature",
+    "parent": "beta_hq",
+    "group": "you",
+    "defaultOn": false,
+    "rule": {
+      "kind": "min",
+      "tier": "community",
+      "below": "locked"
+    },
+    "sample": false
+  },
+  {
     "id": "collab_matching",
     "label": "Beginners welcome",
     "description": "Beginners welcome: project owners can mark a project as welcoming newer members, with the roles they'd teach. Collective+ Emerging members see those projects by role and place, get a list of projects that suit the roles and place on their profile, and can tap \"I'd like to help\" to send the owner a join request. Starts off; turning it off hides it and keeps the data.",

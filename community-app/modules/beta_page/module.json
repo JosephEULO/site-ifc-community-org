@@ -1,0 +1,14 @@
+{
+  "$schema": "../../src/core/modules/manifest.schema.json",
+  "id": "beta_page",
+  "kind": "module",
+  "parent": null,
+  "group": "outreach",
+  "label": "Pilot program page",
+  "description": "The public /beta page (also /pilot): what the pilot program is, the phases and their dates, how testing earns free months of Collective+ (membership is always free), and a Request an invite button for guests. It never opens sign-up: joining stays invite-only. Members get a link to Pilot HQ. Starts off.",
+  "defaultOn": false,
+  "level": {
+    "min": "community",
+    "below": "locked"
+  }
+}

@@ -18,7 +18,7 @@ never pick the same number. The module kit's checker (`pnpm check:modules`, also
    outside the tests.
 
 Blocks reserved on Dec 18, 2026 for every Wave 1–3 module, in the order of the approved plan
-(`ecosystem-module-plan.md`, final switch list #4–#29). The next block is the ten numbers after the highest block below 9900 (today: 0360–0369). Add new rows at the end. Not a kit block: the `member_actions` switch is an existing-site change and uses site number 0069 (`0069_member_actions.sql`, rule 2).
+(`ecosystem-module-plan.md`, final switch list #4–#29). The next block is the ten numbers after the highest block below 9900 (today: 0390–0399; 0360–0369 and 0370–0379 are reserved on open branches FRES-001 and GUIDE-001). Add new rows at the end. Not a kit block: the `member_actions` switch is an existing-site change and uses site number 0069 (`0069_member_actions.sql`, rule 2).
 
 | Module | Block | Plan # | Reserved by | Date |
 |---|---|---|---|---|
@@ -49,3 +49,4 @@ Blocks reserved on Dec 18, 2026 for every Wave 1–3 module, in the order of the
 | `indiemdb_profile` | 0340–0349 | #28 | KIT-001 | 2026-12-18 |
 | `indiemdb_projects` | 0350–0359 | #29 | KIT-001 | 2026-12-18 |
 | `example_hello` | 9900–9909 | test-only sample | KIT-001 | 2026-12-18 |
+| `beta_to_test` | 0380–0389 | owner request, Dec 29, 2026 (Pilot HQ To test) | PILOT-HQ-001 | 2026-12-29 |
