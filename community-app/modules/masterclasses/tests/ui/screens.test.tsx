@@ -1,7 +1,13 @@
-/** masterclasses' pages: upcoming with Sign up, past with the recording or its lock, and Manage for the team only. */
-import { describe, expect, it, vi } from 'vitest';
+/** masterclasses' pages: upcoming with Sign up, past with the recording or its lock, the guest page for visitors, and Manage for the team only. */
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
+
+const env = vi.hoisted(() => ({ signedIn: true }));
+vi.mock('@/core/public', async (orig) => ({
+  ...(await orig<typeof import('@/core/public')>()),
+  isSignedIn: () => env.signedIn,
+}));
 import MasterclassesScreen from '../../ui/MasterclassesScreen';
 import ManageScreen, { type ManageApi } from '../../ui/ManageScreen';
 import type { Masterclass } from '../../client/api';
@@ -13,7 +19,20 @@ const base: Masterclass = {
 const ok = <T,>(value: T) => Promise.resolve({ ok: true as const, value });
 const wrap = (ui: React.ReactNode) => render(<MemoryRouter>{ui}</MemoryRouter>);
 
+beforeEach(() => { env.signedIn = true; });
+
 describe('masterclasses screens', () => {
+  it('gives a signed-out visitor Request an invite and Sign in, and never asks for the list', () => {
+    env.signedIn = false;
+    const load = vi.fn();
+    wrap(<MasterclassesScreen load={load} />);
+    expect(screen.getByText('Masterclasses are for members')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Request an invite' })).toHaveAttribute('href', '/join');
+    expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/sign-in');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(load).not.toHaveBeenCalled();
+  });
+
   it('shows upcoming masterclasses with their instructor and Sign up, and past ones with the recording', async () => {
     const past = { ...base, eventId: 'e0', title: 'Sound on a budget', ended: true, recording: 'https://vimeo.com/1', instructor: { name: 'Guest Expert', handle: null, bio: '' } };
     wrap(<MasterclassesScreen load={() => ok({ upcoming: [base], past: [past] })} />);

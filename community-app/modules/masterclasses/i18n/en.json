@@ -41,5 +41,11 @@
     "save": "Save",
     "saved": "Saved",
     "failed": "That didn’t save: {{reason}}"
+  },
+  "guest": {
+    "title": "Masterclasses are for members",
+    "body": "Sign in to see upcoming sessions and past recordings. Joining is by invitation for now.",
+    "request": "Request an invite",
+    "signIn": "Sign in"
   }
 }

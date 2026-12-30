@@ -41,5 +41,11 @@
     "save": "Guardar",
     "saved": "Guardado",
     "failed": "No se guardó: {{reason}}"
+  },
+  "guest": {
+    "title": "Las masterclasses son para miembros",
+    "body": "Inicia sesión para ver las próximas sesiones y las grabaciones anteriores. Por ahora, se entra por invitación.",
+    "request": "Solicitar una invitación",
+    "signIn": "Iniciar sesión"
   }
 }

@@ -41,5 +41,11 @@
     "save": "Enregistrer",
     "saved": "Enregistré",
     "failed": "Ça n’a pas été enregistré : {{reason}}"
+  },
+  "guest": {
+    "title": "Les masterclasses sont réservées aux membres",
+    "body": "Connectez-vous pour voir les prochaines sessions et les enregistrements passés. Pour l’instant, l’adhésion se fait sur invitation.",
+    "request": "Demander une invitation",
+    "signIn": "Se connecter"
   }
 }

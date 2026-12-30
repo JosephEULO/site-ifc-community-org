@@ -41,5 +41,11 @@
     "save": "Salvar",
     "saved": "Salvo",
     "failed": "Não foi salvo: {{reason}}"
+  },
+  "guest": {
+    "title": "As masterclasses são para membros",
+    "body": "Entre para ver as próximas sessões e as gravações anteriores. Por enquanto, a entrada é por convite.",
+    "request": "Pedir um convite",
+    "signIn": "Entrar"
   }
 }

@@ -1,20 +1,41 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { ButtonLink, Card, EmptyState, PageHeader, Skeleton, canModerate, fmtDateTime, moduleNamespace, useT, useViewer } from '@/core/public';
+import { ButtonLink, Card, EmptyState, PageHeader, Skeleton, canModerate, fmtDateTime, isSignedIn, moduleNamespace, useT, useViewer } from '@/core/public';
 import { listMasterclasses, type Masterclass } from '../client/api';
 
 type Lists = { upcoming: Masterclass[]; past: Masterclass[] };
 
-/** Level-Up › Masterclasses: upcoming sessions (sign up on the event) and past recordings. */
+/**
+ * Level-Up › Masterclasses: upcoming sessions (sign up on the event) and past recordings. The list is for members, so a
+ * signed-out visitor gets the site's usual guest page (Request an invite, Sign in) and the list is never asked for.
+ */
 export default function MasterclassesScreen({ load = listMasterclasses }: { load?: typeof listMasterclasses }) {
   const { t } = useT(moduleNamespace('masterclasses'));
   const { viewer } = useViewer();
+  const member = isSignedIn(viewer);
   const [data, setData] = useState<Lists | null | undefined>(undefined);
   useEffect(() => {
+    if (!member) return;
     let live = true;
     load().then((r) => { if (live) setData(r.ok ? r.value : null); }, () => { if (live) setData(null); });
     return () => { live = false; };
-  }, [load]);
+  }, [load, member]);
+  if (!member) {
+    return (
+      <EmptyState
+        page
+        title={t('guest.title')}
+        action={
+          <div className="flex flex-wrap gap-3">
+            <ButtonLink to="/join">{t('guest.request')}</ButtonLink>
+            <ButtonLink to="/sign-in" variant="secondary">{t('guest.signIn')}</ButtonLink>
+          </div>
+        }
+      >
+        {t('guest.body')}
+      </EmptyState>
+    );
+  }
   const actions = canModerate(viewer) ? <ButtonLink to="/learn/masterclasses/manage" variant="secondary">{t('list.manage')}</ButtonLink> : undefined;
 
   const card = (m: Masterclass) => (
