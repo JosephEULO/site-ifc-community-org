@@ -70,14 +70,22 @@ test('on: Talent saves ranges; overlaps merge, Booked wins, ended ranges drop of
   assert.equal((await w.call('/m/availability-calendar/me', { token: talent.token })).body.ranges.length, 3, 'a refused save changes nothing');
 });
 
-test('every signed-in member sees a summary; a blocked, removed or hibernated member is out of sight; visitors sign in', async () => {
+test('a summary: listed members only; others see free dates only, never notes or Booked; out-of-sight members 404', async () => {
   await setSwitch('availability_calendar', true);
   const talent = await session('member', 'talent');
   const viewer = await session('member', 'community');
-  await put(talent.token, [{ starts_on: day(3), ends_on: day(4), state: 'available' }]);
+  await put(talent.token, [{ starts_on: day(3), ends_on: day(4), state: 'available', note: 'Free after my surgery' }, { starts_on: day(6), ends_on: day(9), state: 'booked', note: 'Away in Ohio' }]);
+  assert.equal((await w.call(`/m/availability-calendar/member/${talent.id}`, { token: viewer.token })).status, 404, 'not listed in Actors & Crew');
+  await list(talent);
   const s = await w.call(`/m/availability-calendar/member/${talent.id}`, { token: viewer.token });
-  assert.deepEqual([s.status, s.body.next_available], [200, day(3)]);
+  assert.equal(s.status, 200);
+  assert.deepEqual(s.body, { next_available: day(3), ranges: [{ starts_on: day(3), ends_on: day(4), state: 'available' }] });
+  const own = await w.call(`/m/availability-calendar/member/${talent.id}`, { token: talent.token });
+  assert.equal(own.body.ranges.length, 2, 'the member sees their own dates in full');
   assert.equal((await w.call(`/m/availability-calendar/member/${talent.id}`)).status, 401);
+  await w.db.prepare("update profiles set tier = 'community' where id = ?1").bind(talent.id).run();
+  assert.equal((await w.call(`/m/availability-calendar/member/${talent.id}`, { token: viewer.token })).status, 404, 'their own level no longer includes it');
+  await w.db.prepare("update profiles set tier = 'talent' where id = ?1").bind(talent.id).run();
   await w.db.prepare('insert into member_blocks (blocker_id, blocked_id) values (?1, ?2)').bind(talent.id, viewer.id).run();
   assert.equal((await w.call(`/m/availability-calendar/member/${talent.id}`, { token: viewer.token })).status, 404);
   const other = await session('member', 'community');

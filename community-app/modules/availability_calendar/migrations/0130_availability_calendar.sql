@@ -10,7 +10,7 @@ create table if not exists availability_ranges (
   id text primary key,
   profile_id text not null references profiles (id) on delete cascade,
   starts_on text not null check (starts_on glob '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
-  ends_on text not null check (ends_on glob '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]' and ends_on >= starts_on),
+  ends_on text not null check (ends_on glob '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'), -- on or after starts_on: the data service checks it
   state text not null check (state in ('available', 'booked')),
   note text not null default '' check (length(note) <= 80),
   updated_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))

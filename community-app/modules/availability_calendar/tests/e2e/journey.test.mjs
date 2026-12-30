@@ -34,4 +34,5 @@ test('a visitor is asked to sign in once it is on; a Talent member marks dates a
   assert.deepEqual([found.status, found.body.people.map((p) => p.handle)], [200, ['rosavega']]);
   const summary = await w.call(`/m/availability-calendar/member/${rosa.id}`, { token: dev.token });
   assert.equal(summary.body.next_available, day(5));
+  assert.equal(summary.body.ranges[0].note, undefined, 'others never see the notes');
 });

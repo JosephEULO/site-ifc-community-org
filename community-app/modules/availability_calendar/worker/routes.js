@@ -73,14 +73,23 @@ async function save({ env, actor, request }) {
   return json({ ranges: await rangesOf(env, actor.id, cutoff()) });
 }
 
-/** GET /member/:id: the next 90 days of a member's calendar, for any signed-in member, unless they're out of sight. */
+/**
+ * GET /member/:id: when a member is free for work over the next 90 days, for any signed-in member. Only for members listed
+ * in Actors & Crew whose own level still includes the calendar, and never someone out of sight (hidden, removed,
+ * hibernated, blocked either way). Others see the Available ranges only: no notes and no Booked dates, because those can
+ * say when someone is away. The member sees everything on their own page (GET /me).
+ */
 async function summary({ env, actor, params }) {
   if (!isId(params.id)) return refused('This member isn’t available.', 404);
   const filter = await hiddenFilter(env, actor, 2);
-  const p = await env.DB.prepare(`select p.id from profiles p where p.id = ?1${filter}`).bind(params.id, actor.id).first();
+  const p = await env.DB.prepare(`select p.id, p.platform_role from profiles p join talent_listings l on l.profile_id = p.id
+    where p.id = ?1 and l.listed = 1${filter}`).bind(params.id, actor.id).first();
   if (!p) return refused('This member isn’t available.', 404);
+  if (await requireLevel(env, { signedIn: true, id: p.id, role: p.platform_role }, ID)) return refused('This member isn’t available.', 404);
   const today = nowIso().slice(0, 10);
-  return json(summaryOf(await rangesOf(env, p.id, today), today));
+  const own = actor.id === p.id && !actor.viewAs;
+  const ranges = (await rangesOf(env, p.id, today)).filter((r) => own || r.state === 'available').map((r) => (own ? r : { starts_on: r.starts_on, ends_on: r.ends_on, state: r.state }));
+  return json(summaryOf(ranges, today));
 }
 
 /**

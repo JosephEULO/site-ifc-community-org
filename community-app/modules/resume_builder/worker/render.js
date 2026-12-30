@@ -50,16 +50,16 @@ export function resumeOf(profile, s, words) {
 
 /** The whole page. `paper` is 'letter' or 'a4'; the page is sized for it when printed. */
 export function renderResume(r, { paper = 'letter', lang = 'en', words }) {
-  const size = PAPERS[paper] ?? PAPERS.letter;
+  const size = typeof paper === 'string' && Object.hasOwn(PAPERS, paper) ? PAPERS[paper] : PAPERS.letter;
   const head = `<header><div><h1>${esc(r.name)}</h1>${r.pronouns ? `<p class="pron">${esc(r.pronouns)}</p>` : ''}${r.title ? `<p class="title">${esc(r.title)}</p>` : ''}`
     + `${r.contact.length ? `<p class="contact">${r.contact.map(esc).join(' &middot; ')}</p>` : ''}</div>`
-    + `${r.headshot ? `<img class="shot" src="${esc(r.headshot)}" alt="${esc(words.headshot)}">` : ''}</header>`;
+    + `${r.headshot ? `<img class="shot" src="${esc(r.headshot)}" alt="${esc(words.headshot)}" referrerpolicy="no-referrer">` : ''}</header>`;
   const body = r.sections.map((sec) => (sec.kind === 'credits'
     ? `<section><h2>${esc(sec.title)}</h2><table>${sec.rows.map((x) => `<tr><td class="t">${esc(x.title)}</td><td>${esc(x.role)}</td><td>${esc(x.note)}</td><td class="y">${esc(x.year)}</td></tr>`).join('')}</table></section>`
     : `<section><h2>${esc(sec.title)}</h2><p>${sec.items.map(esc).join(' &middot; ')}</p></section>`)).join('');
   const empty = r.sections.length ? '' : `<p class="empty">${esc(words.empty)}</p>`;
   return `<!doctype html><html lang="${esc(lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">`
-    + `<meta name="robots" content="noindex"><title>${esc(words.docTitle.replace('{{name}}', r.name))}</title><style>`
+    + `<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>${esc(words.docTitle.replace('{{name}}', r.name))}</title><style>`
     + `@page{size:${size};margin:0.5in}*{box-sizing:border-box}body{font:11pt/1.35 Georgia,'Times New Roman',serif;color:#111;margin:0 auto;max-width:7.5in;padding:24px}`
     + `header{display:flex;justify-content:space-between;gap:16px;border-bottom:2px solid #111;padding-bottom:10px;margin-bottom:12px}h1{font-size:24pt;margin:0;letter-spacing:.02em}`
     + `.pron,.title{margin:2px 0;color:#444}.contact{margin:6px 0 0;font-size:10pt;overflow-wrap:anywhere}.shot{width:1.6in;height:2in;object-fit:cover;border:1px solid #999}`

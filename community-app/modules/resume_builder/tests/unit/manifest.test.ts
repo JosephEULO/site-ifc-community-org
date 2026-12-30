@@ -71,3 +71,12 @@ describe('the résumé', () => {
     expect(renderResume(resumeOf(profile, settings(), es), { paper: 'a4', lang: 'es', words: es })).toContain('Créditos de actuación');
   });
 });
+
+describe('paper sizes', () => {
+  it('ignores a paper name that isn’t one of the two', () => {
+    const r = resumeOf(profile, settings(), words);
+    expect(renderResume(r, { paper: 'constructor', words })).toContain('@page{size:letter;');
+    const withShot = resumeOf({ ...profile, avatar: { url: 'https://img.example.test/r.webp' } }, settings(), words);
+    expect(renderResume(withShot, { paper: 'letter', words })).toContain('referrerpolicy="no-referrer"');
+  });
+});

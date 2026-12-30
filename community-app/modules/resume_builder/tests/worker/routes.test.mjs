@@ -68,6 +68,7 @@ test('a share link works for anyone, stops when sharing stops, when the member i
   assert.deepEqual([page.status, page.type], [200, 'text/html; charset=utf-8']);
   assert.ok(page.text.includes('Ferry at Dawn'));
   assert.equal((await raw(`${path}?lang=fr&paper=a4`)).status, 200);
+  assert.ok((await raw(`${path}?paper=constructor`)).text.includes('@page{size:letter;'), 'only the two paper sizes');
   await setSwitch('resume_builder', false);
   assert.equal((await raw(path)).status, 404);
   await setSwitch('resume_builder', true);

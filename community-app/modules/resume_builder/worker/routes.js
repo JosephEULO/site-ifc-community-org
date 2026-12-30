@@ -26,7 +26,7 @@ const parse = (s, fallback) => { try { return typeof s === 'string' ? JSON.parse
 const clean = (s, max) => (typeof s === 'string' ? s.replace(/\s+/g, ' ').trim().slice(0, max) : '');
 const switchOn = async (env, id) => (await env.DB.prepare('select enabled from community_modules where id = ?1').bind(id).first())?.enabled === 1;
 const langOf = (q) => (['en', 'es', 'fr', 'pt'].includes(q) ? q : 'en');
-const paperOf = (q, saved) => (q in PAPERS ? q : saved);
+const paperOf = (q, saved) => (typeof q === 'string' && Object.hasOwn(PAPERS, q) ? q : saved);
 
 /** The member's settings, or the defaults for their first résumé (nothing private). */
 async function settingsOf(env, profileId) {
@@ -57,6 +57,7 @@ const page = (html, status = 200) => new Response(html, {
     'content-type': 'text/html; charset=utf-8',
     'cache-control': 'private, no-store',
     'x-robots-tag': 'noindex',
+    'referrer-policy': 'no-referrer',
     'content-security-policy': "default-src 'none'; img-src https:; style-src 'unsafe-inline'; frame-ancestors *",
   },
 });
@@ -100,7 +101,7 @@ function cleanSettings(b) {
   if (phone && !/^[+()0-9 .-]{5,40}$/.test(phone)) problems.push('Use digits, spaces and + ( ) - in the phone number.');
   const website = clean(b?.website, 300);
   if (website && !/^https:\/\/[^\s<>"']+$/.test(website)) problems.push('Websites start with https://.');
-  const paper = b?.paper in PAPERS ? b.paper : 'letter';
+  const paper = typeof b?.paper === 'string' && Object.hasOwn(PAPERS, b.paper) ? b.paper : 'letter';
   if (problems.length) return { problems };
   return { s: { layout, sections, training: tidyTraining, contact_email: email, contact_phone: phone, website, show_location: Boolean(b?.show_location), show_headshot: b?.show_headshot !== false, paper } };
 }

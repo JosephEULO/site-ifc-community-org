@@ -5,8 +5,9 @@ TALENT-001, spec `docs/collective-plus/modules/14-availability-calendar` (branch
 ## What it is
 
 Profile › Availability (`/availability`). Collective+ Talent, Creator and Studio members mark date ranges as **Available**
-or **Booked**, so they're found for the right shoots. Every signed-in member can read a member's next 90 days (a summary
-route for the profile). Collective+ Creator and Studio members, and the team, can search Actors & Crew for people who
+or **Booked**, so they're found for the right shoots. Every signed-in member can see when a listed member is free over
+the next 90 days (a summary route for the profile): the Available ranges only. Notes and Booked dates are the member's
+own, because they can say when someone is away. Collective+ Creator and Studio members, and the team, can search Actors & Crew for people who
 marked every day of a date range as Available and none of it as Booked.
 
 It extends the availability Actors & Crew already has (`talent_listings.availability`: open, from, booked); it is not a
@@ -35,7 +36,7 @@ new system, so it folds under Actors & Crew (`talent`).
 |---|---|---|
 | `GET /m/availability-calendar/me` | Talent, Creator, Studio | Your ranges that haven't ended |
 | `PUT /m/availability-calendar/me` | Talent, Creator, Studio | Replace them: `{ ranges: [{ starts_on, ends_on, state, note }] }` |
-| `GET /m/availability-calendar/member/:id` | any signed-in member | `{ next_available, ranges }` for the next 90 days |
+| `GET /m/availability-calendar/member/:id` | any signed-in member | `{ next_available, ranges }` for the next 90 days: Available ranges only, no notes (the member sees their own in full); only for members listed in Actors & Crew whose own level includes the calendar |
 | `GET /m/availability-calendar/search?from=&to=&side=` | Creator, Studio, the team | Listed members free on every day asked (60 at most; up to 120 days) |
 
 Rules the data service applies on save: dates are real `YYYY-MM-DD` days, start before end, up to two years ahead, at

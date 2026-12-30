@@ -20,6 +20,8 @@ export const MEMBER_LINKS = {
   'audit_log.actor_id': 'keep',
   'auth_handoffs.profile_id': 'delete',
   'auth_identities.profile_id': 'delete',
+  // Availability calendar (0130_availability_calendar.sql, TALENT-001): a member's own dates.
+  'availability_ranges.profile_id': 'delete',
   'beta_bug_bashes.cancelled_by': 'null',
   'beta_bug_bashes.created_by': 'null',
   'beta_phases.updated_by': 'null',
@@ -252,6 +254,8 @@ export const MEMBER_LINKS = {
   'reports.resolved_by': 'null',
   'resource_versions.created_by': 'null',
   'resources.created_by': 'null',
+  // Résumé builder (0270_resume_builder.sql, TALENT-001): a member's own résumé choices and share link.
+  'resume_settings.profile_id': 'delete',
   'retention_settings.updated_by': 'null',
   'room_chat_messages.author_id': 'delete',
   'room_chat_messages.hidden_by': 'null',
@@ -285,6 +289,10 @@ export const MEMBER_LINKS = {
   'support_conversations.member_id': 'delete',
   'support_messages.author_id': 'delete',
   'support_settings.updated_by': 'null',
+  // Table reads (0260_table_reads.sql, TALENT-001): a member's own asks to read go with them. The table read stays with
+  // its event (events.created_by is only a link), so only the link to its host is cleared.
+  'table_read_signups.profile_id': 'delete',
+  'table_reads.host_id': 'null',
   'talent_contacts.from_id': 'delete',
   'talent_contacts.to_id': 'delete',
   'talent_listings.profile_id': 'delete',
