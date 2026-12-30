@@ -28,6 +28,10 @@ export const MEMBER_LINKS = {
   'beta_reward_grants.reversed_by': 'null',
   // Pilot HQ › To test (0380_beta_to_test.sql, PILOT-HQ-001). A member's own answers go with them; who added, changed or
   // retired an item is only a link (the item is the community's list).
+  // The Pilot desk (0390_beta_admin.sql, REWARDS-001): a Tester of the Phase name is about the member, so it goes; who
+  // named them is only a link.
+  'beta_testers_of_phase.named_by': 'null',
+  'beta_testers_of_phase.profile_id': 'delete',
   'beta_to_test_items.created_by': 'null',
   'beta_to_test_items.retired_by': 'null',
   'beta_to_test_items.updated_by': 'null',

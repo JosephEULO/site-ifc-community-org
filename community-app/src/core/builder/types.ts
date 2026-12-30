@@ -43,7 +43,7 @@ export const REWARD_STEP_POINTS = {
 } as const;
 export type RewardTrack = keyof typeof REWARD_CAPS;
 /** A reward's level: one of the earlier levels, a step (step_N), a bonus step (bonus_K, from 1) or the every-phase month. */
-export type RewardLevel = BuilderLevel | `step_${number}` | `bonus_${number}` | 'every_phase';
+export type RewardLevel = BuilderLevel | `step_${number}` | `bonus_${number}` | 'every_phase' | 'tester_of_phase';
 export type RewardStatus = 'granted' | 'pending' | 'approved' | 'declined' | 'reversed';
 export interface RewardStep { step: number; kind: 'step' | 'bonus'; points: number; months: number; reached: boolean }
 /** The member's place on their track (null while beta_rewards is off). */

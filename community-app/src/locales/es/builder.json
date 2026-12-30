@@ -195,6 +195,7 @@
     "stepName": "Paso {{n}}",
     "bonusName": "Paso extra {{n}}",
     "everyPhaseName": "Todas las fases",
+    "testerOfPhaseName": "Tester de la fase",
     "tiers": {
       "storyteller": "Emerging",
       "talent": "Talent",

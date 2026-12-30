@@ -18,6 +18,21 @@ export const MANIFEST_MODULES = [
     "sample": true
   },
   {
+    "id": "beta_admin",
+    "label": "Pilot desk",
+    "description": "The Pilot desk, for the Super Admin: one page to confirm bug reports and set how serious they are, name a Tester of the Phase for each testing phase (worth one free month of Collective+, approved like every other month), announce bug bash weekends, and approve or decline the months members have earned. Members see nothing from it. Needs Pilot points (2027 rules) on. Starts off.",
+    "kind": "feature",
+    "parent": "beta_builder_scorecard",
+    "group": "you",
+    "defaultOn": false,
+    "rule": {
+      "kind": "min",
+      "tier": "community",
+      "below": "locked"
+    },
+    "sample": false
+  },
+  {
     "id": "beta_hq",
     "label": "Pilot HQ",
     "description": "Pilot HQ, the members' hub for the pilot program: My scorecard shows a member's Pilot points, their step toward free months of Collective+, the multiplier in effect now and their To test progress; the To test tab is its own switch. Needs Pilot Builder points on. Starts off.",

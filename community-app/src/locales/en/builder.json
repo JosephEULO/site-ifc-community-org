@@ -172,6 +172,7 @@
     "stepName": "Step {{n}}",
     "bonusName": "Bonus step {{n}}",
     "everyPhaseName": "Every phase",
+    "testerOfPhaseName": "Tester of the Phase",
     "tiers": {
       "storyteller": "Emerging",
       "talent": "Talent",

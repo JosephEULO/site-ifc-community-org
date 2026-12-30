@@ -983,7 +983,7 @@ export const MODULE_CATALOG = Object.freeze({
     {
       "id": "beta_rewards",
       "label": "Collective+ rewards for testing",
-      "description": "Needs Beta points (2027 rules) on. The rewards engine: Beta points reach steps (25, 60, 100, 150, 200, 260, 320, 390, 460, 540, 620 and 700 points), each one free month of the Collective+ option the member chose (Emerging, Talent, Creator, or Talent & Creator). Founding Members have 12 steps, Beta Testers 6, then up to 4 bonus steps every 100 points and one more month for testing in every phase; never more than 18 months in all for Founding Members or 12 for Beta Testers. You approve or decline each month in Admin, Beta Builders. Once you approve one it starts right away: Talent or Creator as a Collective+ extra, Emerging on the member’s level grant. It never shortens a longer grant the member already has (a Founding grant or any other); it adds on after it. You can reverse an approved month with a reason. Every decision is in the Audit log. Starts off.",
+      "description": "Needs Pilot points (2027 rules) on. The rewards engine: Beta points reach steps (25, 60, 100, 150, 200, 260, 320, 390, 460, 540, 620 and 700 points), each one free month of the Collective+ option the member chose (Emerging, Talent, Creator, or Talent & Creator). Founding Members have 12 steps, Pilot Testers 6, then up to 4 bonus steps every 100 points and one more month for testing in every phase; never more than 18 months in all for Founding Members or 12 for Pilot Testers. You approve or decline each month in Admin, Pilot Builders. Once you approve one it starts right away: Talent or Creator as a Collective+ extra, Emerging on the member’s level grant. It never shortens a longer grant the member already has (a Founding grant or any other); it adds on after it. You can reverse an approved month with a reason. Every decision is in the Audit log. Starts off.",
       "group": "you",
       "defaultOn": false,
       "optIn": true,
@@ -2083,6 +2083,18 @@ export const MODULE_CATALOG = Object.freeze({
       "code": "C-REALTIME-VIDEO",
       "parent": "live",
       "gate": "live"
+    },
+    {
+      "id": "beta_admin",
+      "label": "Pilot desk",
+      "description": "The Pilot desk, for the Super Admin: one page to confirm bug reports and set how serious they are, name a Tester of the Phase for each testing phase (worth one free month of Collective+, approved like every other month), announce bug bash weekends, and approve or decline the months members have earned. Members see nothing from it. Needs Pilot points (2027 rules) on. Starts off.",
+      "group": "you",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-BETA-ADMIN",
+      "parent": "beta_builder_scorecard",
+      "gate": "beta_builder_scorecard"
     },
     {
       "id": "beta_hq",

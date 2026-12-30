@@ -13,6 +13,7 @@ export function levelLabel(t: T, level: RewardLevel | string): string {
   const bonus = /^bonus_(\d+)$/.exec(level);
   if (bonus) return t('Steps.bonusName', { n: Number(bonus[1]) });
   if (level === 'every_phase') return t('Steps.everyPhaseName');
+  if (level === 'tester_of_phase') return t('Steps.testerOfPhaseName');
   return t(`levels.${level}`);
 }
 

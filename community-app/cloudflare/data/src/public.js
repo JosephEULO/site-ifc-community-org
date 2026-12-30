@@ -18,3 +18,7 @@ export {
 } from './modules/betaRules.js';
 export { scorecardOn, totalOf as pilotPointsOf, recordToTestPoints, takeBackToTestPoints, recordPhaseCompletePoints } from './modules/builder.js';
 export { pilotStageOf, FOUNDING_CUTOFF } from './modules/foundingMember.js';
+
+// Rewards engine (beta_rewards, REWARDS-001) for the Pilot desk (modules/beta_admin): the Tester of the Phase month and
+// the months waiting for approval. Approve, decline and reverse stay at /admin/builder/rewards/:id (builder.js, betaRewards.js).
+export { betaRewardsOn, giveTesterOfPhase, withdrawTesterOfPhase, pendingRewards, phaseTesters } from './modules/betaRewards.js';

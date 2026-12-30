@@ -1,0 +1,23 @@
+{
+  "$schema": "../../src/core/modules/manifest.schema.json",
+  "id": "beta_admin",
+  "kind": "feature",
+  "parent": "beta_builder_scorecard",
+  "group": "you",
+  "label": "Pilot desk",
+  "description": "The Pilot desk, for the Super Admin: one page to confirm bug reports and set how serious they are, name a Tester of the Phase for each testing phase (worth one free month of Collective+, approved like every other month), announce bug bash weekends, and approve or decline the months members have earned. Members see nothing from it. Needs Pilot points (2027 rules) on. Starts off.",
+  "defaultOn": false,
+  "level": {
+    "min": "community",
+    "below": "locked"
+  },
+  "migrations": {
+    "block": [
+      390,
+      399
+    ]
+  },
+  "tables": [
+    "beta_testers_of_phase"
+  ]
+}

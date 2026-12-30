@@ -13,7 +13,7 @@ drop table if exists builder_rewards_next;
 create table builder_rewards_next (
   id text primary key,
   profile_id text not null references profiles (id) on delete cascade,
-  level text not null check (level in ('beta_tester', 'beta_builder', 'founding_builder', 'every_phase')
+  level text not null check (level in ('beta_tester', 'beta_builder', 'founding_builder', 'every_phase', 'tester_of_phase')
     or level glob 'step_[0-9]*' or level glob 'bonus_[0-9]*'),
   kind text not null check (kind in ('badge', 'perks', 'free_time')),
   detail text not null default '',

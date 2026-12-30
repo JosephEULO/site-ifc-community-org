@@ -141,6 +141,63 @@ export async function stepView(env, profileId, total) {
   };
 }
 
+// Tester of the Phase (docs/beta/BETA-PROGRAM.md "Effort bonus": +1 month, named by the team in any phase) -------------
+
+/**
+ * The Tester of the Phase month for a member the team named (the Pilot desk, modules/beta_admin): one pending month,
+ * given once however many phases name them, inside the cap, and waiting for the Super Admin's approval like every
+ * other month. Nothing is written while beta_rewards is off: { given: 0, waiting: 'rewards_off' }, and the Pilot desk
+ * offers it again once rewards are on. { given: 0, had: true } when the member already has it (any status).
+ */
+export async function giveTesterOfPhase(env, profileId, actorId, at = nowIso()) {
+  if (!(await betaRewardsOn(env))) return { given: 0, waiting: 'rewards_off' };
+  const had = await env.DB.prepare("select status from builder_rewards where profile_id = ?1 and kind = 'free_time' and level = 'tester_of_phase'").bind(profileId).first();
+  if (had) return { given: 0, had: true, status: had.status };
+  const track = await trackOf(env, profileId);
+  const months = Math.min(1, Math.max(0, REWARD_CAPS[track] - (await monthsHeld(env, profileId))));
+  if (months <= 0) return { given: 0, waiting: 'cap' };
+  const path = (await env.DB.prepare('select reward_path from builder_prefs where profile_id = ?1').bind(profileId).first())?.reward_path ?? null;
+  const id = crypto.randomUUID();
+  await env.DB.batch([
+    env.DB.prepare(`insert or ignore into builder_rewards (id, profile_id, level, kind, detail, path, months, status, created_at, track)
+      values (?1, ?2, 'tester_of_phase', 'free_time', '', ?3, ?4, 'pending', ?5, ?6)`).bind(id, profileId, path, months, at, track),
+    ...notifyStatements(env, profileId, 'builder_reward', actorId, { detail: 'step', link: '/settings#builder' }),
+  ]);
+  return { given: months, id };
+}
+
+/**
+ * When the team takes a Tester of the Phase name back and the member isn't named for another phase: their month is
+ * declined if it is still pending (it frees the month under the cap). An approved month is left alone (the Super Admin
+ * reverses it in Admin, Pilot Builders). Returns the month's status after, or null when there is none.
+ */
+export async function withdrawTesterOfPhase(env, profileId, actorId, at = nowIso()) {
+  const r = await env.DB.prepare("select id, status from builder_rewards where profile_id = ?1 and kind = 'free_time' and level = 'tester_of_phase'").bind(profileId).first();
+  if (!r) return null;
+  if (r.status !== 'pending') return r.status;
+  await env.DB.prepare("update builder_rewards set status = 'declined', decided_by = ?2, decided_at = ?3, decision_note = ?4 where id = ?1 and status = 'pending'")
+    .bind(r.id, actorId, at, 'Tester of the Phase name taken back').run();
+  return 'declined';
+}
+
+/**
+ * The members with the most confirmed Pilot points in one phase (live testing entries only: bugs, To test and checked
+ * fixes), for the Pilot desk to pick a Tester of the Phase from. AI members are left out.
+ */
+export async function phaseTesters(env, phaseId, limit = 20) {
+  const { results } = await env.DB.prepare(`select b.profile_id, p.display_name, p.handle, sum(b.points) as points from builder_points b
+    join profiles p on p.id = b.profile_id where b.phase_id = ?1 and b.reversed_at is null and b.source_kind in ('bug', 'to_test', 'fix')
+    and coalesce(p.is_ai, 0) = 0 group by b.profile_id order by points desc, p.display_name limit ?2`).bind(phaseId, limit).all();
+  return results.map((r) => ({ profile_id: r.profile_id, name: r.display_name, handle: r.handle, points: r.points }));
+}
+
+/** The months waiting for the Super Admin (oldest first), for the Pilot desk's list with Approve and Decline. */
+export async function pendingRewards(env, limit = 100) {
+  const { results } = await env.DB.prepare(`select r.id, r.profile_id, p.display_name, r.level, r.path, r.months, r.track, r.created_at from builder_rewards r
+    join profiles p on p.id = r.profile_id where r.kind = 'free_time' and r.status = 'pending' order by r.created_at limit ?1`).bind(limit).all();
+  return results.map((r) => ({ id: r.id, profile_id: r.profile_id, name: r.display_name, level: r.level, path: r.path, months: r.months, track: r.track, created_at: r.created_at }));
+}
+
 // Granting --------------------------------------------------------------------------------------------------------------
 
 /**

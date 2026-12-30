@@ -195,6 +195,7 @@
     "stepName": "Étape {{n}}",
     "bonusName": "Étape bonus {{n}}",
     "everyPhaseName": "Toutes les phases",
+    "testerOfPhaseName": "Testeur de la phase",
     "tiers": {
       "storyteller": "Emerging",
       "talent": "Talent",
