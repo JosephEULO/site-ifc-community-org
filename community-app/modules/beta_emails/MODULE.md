@@ -25,13 +25,21 @@ pilot begins" (worker/send.js, owner Dec 30, 2026: "Build sending for it"), behi
 
 - Only email 7, and only its latest **approved** version, which the press names. Never the proposed words or a draft.
 - Only **Founding Members** (joined before midnight in New York on Jan 1, 2027, or granted by hand, not revoked), not
-  deleted, not AI accounts, not suspended, with an address.
+  deleted, AI, demo or trashed accounts, not suspended or hibernated, with an address, and not anyone who unsubscribed or
+  reported one of our emails as spam (email_events). The panel counts who is left out. Checked again by the outbox when
+  each email's turn comes.
+- **Unsubscribe:** each email has an unsubscribe line in its footer and a one-click List-Unsubscribe header to
+  `/m/beta-emails/unsubscribe?t=<signed token>` on this data service (PUBLIC_URL; without it nothing can be sent). The
+  page asks first; its button or a mail app's one-click records an "unsubscribed" event (series 7), which every later
+  send of ours skips. The email is tagged series-7, so Brevo reports spam for it to email tracking. The link answers 404
+  while Pilot emails is off, so keep it on while these emails are out.
 - **Once each:** the emails go into the site's email outbox (`email_outbox`, template `module_email`, key `beta:7`,
   src/moduleEmail.js); anyone with one waiting or sent is passed by, also when Send is pressed twice at once.
 - **Only when the Super Admin presses Send** (not in View as) and then "Yes, send now". The press names the approved
   version and the number of people the panel showed; if either changed, nothing is queued.
-- The outbox sends them a few a minute, inside Brevo's 300 a day shared with the site's other emails (any over wait for
-  the next day), from the community address. Switching `beta_email_send`, `beta_emails` or Onboarding off cancels every
+- The outbox sends them a few a minute, after the site's other emails, from the community address. It keeps 100 of the
+  day's Brevo emails (sign-in codes included in the count) for sign-in codes, as the member notice emails do: past that,
+  the rest go through a backup sender (Resend or Cloudflare) if one is set up, otherwise they wait for the next day. Switching `beta_email_send`, `beta_emails` or Onboarding off cancels every
   one still waiting when its turn comes. Audited with counts only.
 
 ## Switch and level

@@ -9,8 +9,14 @@
 // - Once: an email with a `once` key is queued only if that person has no email with the same key already waiting or
 //   sent. The check and the insert are one statement, so two presses at once can't queue it twice. One that was
 //   refused (failed) or stopped (cancelled) can be queued again.
-// - The outbox's own checks still apply when it is sent: no deleted or AI account, no empty address.
+// - Only to someone who still wants it, checked again when its turn comes: not a demo or trashed account, not suspended
+//   or hibernated, and not an address that unsubscribed or marked one of our emails as spam (email_events). The
+//   outbox's own checks apply too: no deleted or AI account, no empty address.
+// - It keeps room for sign-in codes: the outbox sends these only while more than ROOM_KEPT of Brevo's emails for today
+//   are left, as the member notice emails do (modules/senders.js); otherwise through a fallback sender when one is
+//   ready, else they wait for the next day.
 import { kitModuleOn } from './entitlements.js';
+import { optedOutAddresses } from './modules/emailTracking.js';
 
 /** The outbox template these emails are queued under. */
 export const MODULE_EMAIL_TEMPLATE = 'module_email';
@@ -19,6 +25,40 @@ const MAX_SUBJECT = 200;
 const MAX_HTML = 64 * 1024;
 const MAX_TEXT = 16 * 1024;
 const isKey = (s) => typeof s === 'string' && /^[a-z0-9_:.-]{1,80}$/i.test(s);
+const noTable = (e) => /no such table/i.test(String(e?.message ?? e));
+/** The only headers a module email may carry: a one-click unsubscribe (RFC 8058), https addresses only. */
+function cleanHeaders(h) {
+  if (!h || typeof h !== 'object') return null;
+  const list = typeof h['List-Unsubscribe'] === 'string' ? h['List-Unsubscribe'] : '';
+  if (!/^<https:\/\/[^\s<>]+>(, <https:\/\/[^\s<>]+>)?$/.test(list) || list.length > 1000) return null;
+  return { 'List-Unsubscribe': list, ...(h['List-Unsubscribe-Post'] === 'List-Unsubscribe=One-Click' ? { 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } : {}) };
+}
+
+/**
+ * Whether these people may get a module email now: not demo or trashed accounts, not suspended or hibernated, and not
+ * addresses that unsubscribed or marked one of our emails as spam. people: [{ id, email }]. Answers the ids that may.
+ */
+export async function stillWanted(env, people) {
+  if (!people.length) return new Set();
+  const ids = people.map((p) => p.id);
+  const ok = new Set();
+  for (let i = 0; i < ids.length; i += 90) {
+    const part = ids.slice(i, i + 90);
+    const marks = part.map((_, j) => '?' + (j + 1)).join(', ');
+    const plain = `select p.id from profiles p where p.id in (${marks}) and coalesce(p.is_demo, 0) = 0 and p.trashed_at is null`;
+    let rows;
+    try {
+      rows = (await env.DB.prepare(`${plain} and not exists (select 1 from member_status s where s.profile_id = p.id and s.state in ('suspended', 'hibernated'))`).bind(...part).all()).results;
+    } catch (e) {
+      if (!noTable(e)) throw e;
+      rows = (await env.DB.prepare(plain).bind(...part).all()).results;
+    }
+    for (const r of rows) ok.add(r.id);
+  }
+  const out = await optedOutAddresses(env, people.map((p) => p.email));
+  for (const p of people) if (out.has(String(p.email ?? '').trim().toLowerCase())) ok.delete(p.id);
+  return ok;
+}
 
 /** The switches an outbox row's email names, or null when its data is not a module email's. */
 function switchesOf(data) {
@@ -44,7 +84,8 @@ export async function queueModuleEmails(env, { modules, once, tag = null, emails
       const html = String(e.html ?? '');
       const text = String(e.text ?? '');
       if (!e.profileId || !subject || !html || html.length > MAX_HTML || text.length > MAX_TEXT) throw new Error('queueModuleEmails: an email is missing its parts or is too long');
-      const data = JSON.stringify({ modules, once, ...(isKey(tag) ? { tag } : {}), subject, html, text });
+      const headers = cleanHeaders(e.headers);
+      const data = JSON.stringify({ modules, once, ...(isKey(tag) ? { tag } : {}), subject, html, text, ...(headers ? { headers } : {}) });
       return env.DB.prepare(`insert into email_outbox (template, profile_id, data) select ?1, ?2, ?3
         where not exists (select 1 from email_outbox where template = ?1 and profile_id = ?2 and status in ('queued', 'sent')
           and json_extract(data, '$.once') = ?4)`).bind(MODULE_EMAIL_TEMPLATE, e.profileId, data, once);
@@ -75,15 +116,20 @@ export async function moduleEmailRecipients(env, once) {
   return new Set(results.map((r) => r.profile_id));
 }
 
-/** send-emails' prepare for a module email: its data, or null (cancel) when a switch it names is off or a part is missing. */
-export async function prepareModuleEmail(env, data) {
+/**
+ * send-emails' prepare for a module email: its data, or null (cancel) when a switch it names is off, a part is missing,
+ * or the person no longer wants it (stillWanted). `to` is the address it would go to.
+ */
+export async function prepareModuleEmail(env, data, profileId, to) {
   const ids = switchesOf(data);
   if (!ids || typeof data.subject !== 'string' || !data.subject || typeof data.html !== 'string' || !data.html) return null;
   for (const id of ids) if (!(await kitModuleOn(env, id))) return null;
+  if (!(await stillWanted(env, [{ id: profileId, email: to }])).has(profileId)) return null;
   return data;
 }
 
 /** send-emails' render for a module email: drawn when it was queued, so it goes as it is. */
 export function renderModuleEmail(data) {
-  return { subject: data.subject, html: data.html, text: typeof data.text === 'string' ? data.text : '' };
+  const headers = cleanHeaders(data.headers);
+  return { subject: data.subject, html: data.html, text: typeof data.text === 'string' ? data.text : '', ...(headers ? { headers } : {}) };
 }

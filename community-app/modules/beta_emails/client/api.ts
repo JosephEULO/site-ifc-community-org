@@ -31,6 +31,7 @@ const fail = (r: { error: { message?: string; errors?: string[] } }, fallback: s
 export interface SendCounts { queued: number; sent: number; failed: number; cancelled: number; people: number }
 export interface SendStatus {
   id: string; approved: { id: string; version: number; approvedAt: string | null } | null; foundingMembers: number; people: number;
+  optedOut: number; otherLeftOut: number; unsubscribeReady: boolean;
   counts: SendCounts; problems: unknown[]; missingLinks: string[]; ready: boolean;
 }
 export type SendResult = { ok: true; queued: number; passedBy: number } | { ok: false; errors: string[] };

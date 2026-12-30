@@ -157,7 +157,8 @@ export function renderBetaEmail(id, wording, opts = {}) {
   const href = m.button === 'join_link' ? (opts.buttonHref ?? `${site}/join`) : `${site}${m.button}`;
   const e = brandedEmail({ lang: 'en', siteUrl: site, subject: w.subject, heading: w.blocks.heading, preheader: plain(w.blocks.body).replace(LINK_TOKEN, (_, k) => BETA_LINK_WORDS[k]).split('\n')[0],
     blocks: [{ p: w.blocks.greeting }, ...bodyBlocks(w.blocks.body), { button: { href, label: w.blocks.button } }, { small: w.blocks.small }],
-    signature: opts.signature ?? DEFAULT_SIGNATURE, area: opts.area, footer: { note: BETA_REASONS[m.reason] ?? BETA_REASONS.pilot, settingsUrl: `${site}/settings` } });
+    signature: opts.signature ?? DEFAULT_SIGNATURE, area: opts.area,
+    footer: { note: BETA_REASONS[m.reason] ?? BETA_REASONS.pilot, settingsUrl: `${site}/settings`, ...(opts.unsubscribeUrl ? { unsubscribeUrl: opts.unsubscribeUrl } : {}) } });
   const links = opts.links ?? {};
   const html = e.html.replace(LINK_TOKEN, (_, k) => (links[k]
     ? `<a href="${escAll(links[k])}" target="_blank" rel="noopener" style="color:#fcc01a;text-decoration:underline">${escAll(BETA_LINK_WORDS[k])}</a>` : escAll(BETA_LINK_WORDS[k])));

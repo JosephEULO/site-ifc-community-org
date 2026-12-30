@@ -28,3 +28,7 @@ export { httpsUrl, signatureAreaOptions } from './emailSignatureArea.js';
 // while the switches they name are on; `once` keeps a person from getting the same one twice. First used by beta_email_send.
 export { queueModuleEmails, moduleEmailCounts, moduleEmailRecipients } from './moduleEmail.js';
 export { isFoundingMember } from './modules/foundingMember.js';
+// Who no longer wants our emails (unsubscribed or marked one as spam), and recording an unsubscribe from a module's own
+// one-click link, so every later send skips that address (src/modules/emailTracking.js).
+export { optedOutAddresses, recordUnsubscribe } from './modules/emailTracking.js';
+export { stillWanted } from './moduleEmail.js';

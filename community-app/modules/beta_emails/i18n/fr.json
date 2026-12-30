@@ -84,6 +84,8 @@
     "confirm": "Envoyer la version {{version}} à {{count}} Membres fondateurs maintenant ? Une fois parti, on ne peut pas le reprendre.",
     "yes": "Oui, envoyer maintenant",
     "cancel": "Annuler",
-    "done": "{{count}} e-mails sont en route. Le site en envoie quelques-uns par minute, et ceux au-delà de la limite de 300 d’aujourd’hui partent demain."
+    "done": "{{count}} e-mails sont en route. Le site en envoie quelques-uns par minute et garde 100 des e-mails Brevo du jour pour les codes de connexion. Au-delà, les autres partent par l’expéditeur de secours s’il y en a un, sinon demain.",
+    "leftOut": "Laissés de côté : {{optedOut}} qui se sont désabonnés ou ont signalé un de nos e-mails comme spam, et {{other}} comptes suspendus, en veille, de démonstration ou supprimés.",
+    "noUnsubscribe": "Le lien de désabonnement ne peut pas encore être créé (l’adresse de ce service, PUBLIC_URL, n’est pas définie), donc il ne peut pas être envoyé."
   }
 }

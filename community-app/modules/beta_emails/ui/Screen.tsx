@@ -175,7 +175,9 @@ function SendPanel({ api, id }: { api: PilotEmailsApi; id: string }) {
       <h3 className="label-caps text-tungsten">{t('send.title')}</h3>
       <p className="text-sm">{t('send.who', { count: s.foundingMembers })}</p>
       <p className="text-sm text-muted" data-testid="send-counts">{t('send.counts', { waiting: s.counts.queued, sent: s.counts.sent, notSent: s.counts.failed + s.counts.cancelled })}</p>
+      {(s.optedOut > 0 || s.otherLeftOut > 0) && <p className="text-sm text-muted" data-testid="send-left-out">{t('send.leftOut', { optedOut: s.optedOut, other: s.otherLeftOut })}</p>}
       {!s.approved && <p className="text-sm text-danger">{t('send.approveFirst')}</p>}
+      {!s.unsubscribeReady && <p className="text-sm text-danger">{t('send.noUnsubscribe')}</p>}
       {s.missingLinks.length > 0 && <p className="text-sm text-danger">{t('missingLinks')}</p>}
       {s.approved && s.people === 0 && <p className="text-sm text-muted">{t('send.nobodyLeft')}</p>}
       {done && <p role="status" className="text-sm text-tungsten">{done}</p>}

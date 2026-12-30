@@ -92,14 +92,15 @@ describe('Pilot emails screen', () => {
   });
 
   it('email 7: Send asks once more, then queues the approved version for the number shown', async () => {
-    const ready: SendStatus = { id: '7', approved: { id: 'v9', version: 9, approvedAt: '2026-12-31T15:00:00.000Z' }, foundingMembers: 4, people: 4,
+    const ready: SendStatus = { id: '7', approved: { id: 'v9', version: 9, approvedAt: '2026-12-31T15:00:00.000Z' }, foundingMembers: 6, people: 4, optedOut: 1, otherLeftOut: 1, unsubscribeReady: true,
       counts: { queued: 0, sent: 0, failed: 0, cancelled: 0, people: 0 }, problems: [], missingLinks: [], ready: true };
     const api = fakeApi({ id: '7', name: 'The pilot begins', status: 'approved', approved: { id: 'v9', version: 9, ...words } }, ready);
     const user = userEvent.setup();
     renderIt(api);
     await user.click(await screen.findByRole('button', { name: 'Open' }));
     const panel = await screen.findByTestId('send-panel');
-    expect(panel).toHaveTextContent('Founding Members right now: 4.');
+    expect(panel).toHaveTextContent('Founding Members right now: 6.');
+    expect(within(panel).getByTestId('send-left-out')).toHaveTextContent('Left out: 1 who unsubscribed');
     await user.click(within(panel).getByRole('button', { name: 'Send to 4 Founding Members' }));
     expect(api.send).not.toHaveBeenCalled();
     expect(panel).toHaveTextContent('Send version 9 to 4 Founding Members now?');

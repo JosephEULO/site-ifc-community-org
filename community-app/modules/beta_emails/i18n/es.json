@@ -84,6 +84,8 @@
     "confirm": "¿Enviar la versión {{version}} a {{count}} Miembros Fundadores ahora? No se puede deshacer una vez que sale.",
     "yes": "Sí, enviar ahora",
     "cancel": "Cancelar",
-    "done": "{{count}} correos están en camino. El sitio envía unos pocos por minuto, y los que pasen del límite de 300 de hoy salen mañana."
+    "done": "{{count}} correos están en camino. El sitio envía unos pocos por minuto y guarda 100 de los correos de Brevo de hoy para los códigos de inicio de sesión. Pasado eso, el resto sale por el remitente de respaldo si hay uno, o mañana.",
+    "leftOut": "Quedan fuera: {{optedOut}} que se dieron de baja o marcaron uno de nuestros correos como spam, y {{other}} cuentas suspendidas, en pausa, de demostración o eliminadas.",
+    "noUnsubscribe": "Aún no se puede crear el enlace para darse de baja (no está configurada la dirección de este servicio, PUBLIC_URL), así que no se puede enviar."
   }
 }

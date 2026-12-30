@@ -84,6 +84,8 @@
     "confirm": "Enviar a versão {{version}} para {{count}} Membros Fundadores agora? Depois que sai, não dá para desfazer.",
     "yes": "Sim, enviar agora",
     "cancel": "Cancelar",
-    "done": "{{count}} e-mails estão a caminho. O site envia alguns por minuto, e os que passarem do limite de 300 de hoje saem amanhã."
+    "done": "{{count}} e-mails estão a caminho. O site envia alguns por minuto e guarda 100 dos e-mails do Brevo de hoje para os códigos de entrada. Depois disso, o resto sai pelo remetente reserva se houver um, senão amanhã.",
+    "leftOut": "Ficaram de fora: {{optedOut}} que cancelaram a inscrição ou marcaram um dos nossos e-mails como spam, e {{other}} contas suspensas, em pausa, de demonstração ou removidas.",
+    "noUnsubscribe": "O link para cancelar a inscrição ainda não pode ser criado (o endereço deste serviço, PUBLIC_URL, não está definido), então não pode ser enviado."
   }
 }
