@@ -1,0 +1,117 @@
+{
+  "module": {
+    "label": "Mentorship",
+    "description": "Experienced members offer mentoring and newer members ask for it. The team approves mentors; accepted pairs get a shared thread and check-ins. For Collective+ Emerging and up."
+  },
+  "mentors": {
+    "eyebrow": "Level-Up",
+    "title": "Mentors",
+    "intro": "Members who’ve been there offer their time. Find someone who knows what you’re working on and ask.",
+    "mine": "My mentoring",
+    "manage": "Manage mentorship",
+    "topic": "Topic",
+    "search": "Search",
+    "sent": "Your request went to {{name}}.",
+    "failed": "This couldn’t be loaded. Try again in a moment.",
+    "empty": "No mentors with room right now",
+    "emptyBody": "Check back soon, or offer to mentor yourself.",
+    "become": "Be a mentor",
+    "topics": "Topics",
+    "open": "Room for: {{count}}",
+    "note": "A short note: what you’re working on and what you’d like help with",
+    "send": "Send request",
+    "cancel": "Cancel",
+    "ask": "Ask to be mentored"
+  },
+  "me": {
+    "answered": {
+      "accepted": "Accepted. Your shared thread is open.",
+      "declined": "Declined.",
+      "withdrawn": "Request withdrawn."
+    },
+    "away": "A member who’s away",
+    "mentoring": "Mentoring {{name}}",
+    "mentoredBy": "Mentored by {{name}}",
+    "back": "Mentors",
+    "title": "My mentoring",
+    "intro": "Your pairings, your requests, and your mentor profile.",
+    "pairs": "Pairings",
+    "noPairs": "No pairings yet",
+    "since": "Since {{date}}",
+    "ended": "Ended",
+    "open": "Open",
+    "received": "Requests to you",
+    "accept": "Accept",
+    "decline": "Decline",
+    "sent": "Requests you sent",
+    "noSent": "You haven’t asked anyone yet.",
+    "status": {
+      "pending": "Waiting",
+      "accepted": "Accepted",
+      "declined": "Declined",
+      "withdrawn": "Withdrawn"
+    },
+    "withdraw": "Withdraw",
+    "saved": {
+      "pending": "Thanks. The team will look at your mentor profile soon.",
+      "approved": "Saved. You’re listed as a mentor.",
+      "paused": "Paused. You won’t get new requests until you come back."
+    },
+    "be": "Be a mentor",
+    "removed": "The team took you off the mentor list. Write to them if you’d like to talk about it.",
+    "beIntro": "Share what you know. The team approves each new mentor before they’re listed.",
+    "mentorStatus": {
+      "pending": "Waiting for the team",
+      "approved": "Listed",
+      "paused": "Paused",
+      "removed": "Removed"
+    },
+    "topics": "Topics, separated by commas (for example: directing, producing)",
+    "roles": "Your roles, separated by commas",
+    "bio": "About you as a mentor",
+    "capacity": "How many mentees you’ll take at once",
+    "update": "Save",
+    "offer": "Offer to mentor",
+    "pause": "Pause new requests",
+    "resume": "Take requests again"
+  },
+  "pair": {
+    "notFound": "This pairing isn’t here",
+    "back": "Back",
+    "next": "Next check-in: {{date}}",
+    "endedOn": "Ended on {{date}}",
+    "thread": "Messages",
+    "by": {
+      "you": "You",
+      "mentor": "Mentor",
+      "mentee": "Mentee",
+      "team": "Team"
+    },
+    "write": "Write a message",
+    "send": "Send",
+    "checkIn": "We checked in",
+    "checkedIn": "Noted. The next check-in date moved on.",
+    "endWhy": "Why are you ending it? (optional)",
+    "reportWhy": "What happened? The moderators will see this.",
+    "end": "End pairing",
+    "report": "Report",
+    "endedNote": "The pairing has ended.",
+    "reported": "Thanks. The moderators will look at it."
+  },
+  "manage": {
+    "title": "Manage mentorship",
+    "teamOnly": "Only moderators and the Super Admin can manage mentorship.",
+    "intro": "Approve new mentors, read and end pairings, and handle reports.",
+    "reports": "Open reports",
+    "noReports": "No open reports.",
+    "openPair": "Open the pairing",
+    "closeReport": "Close report",
+    "mentors": "Mentors",
+    "noMentors": "Nobody has offered to mentor yet.",
+    "capacity": "Takes {{count}}",
+    "approve": "Approve",
+    "pause": "Pause",
+    "remove": "Remove",
+    "pairs": "Pairings"
+  }
+}

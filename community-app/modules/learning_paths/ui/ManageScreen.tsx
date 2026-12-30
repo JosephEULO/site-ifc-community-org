@@ -77,6 +77,7 @@ function PathEditor({ path, api, onDone }: { path: PathSummary | null; api: Mana
     if (!all) return all;
     const next = [...all];
     const [s] = next.splice(i, 1);
+    if (!s) return all;
     next.splice(Math.max(0, Math.min(next.length, i + by)), 0, s);
     return next;
   });

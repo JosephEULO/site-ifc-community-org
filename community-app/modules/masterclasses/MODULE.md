@@ -30,9 +30,14 @@ Routes: `GET /list` (upcoming and past), `GET /item/:eventId`, and for staff `GE
 Collective+ or not), `DELETE /manage/:eventId` (the event stays). Every staff change is in the Audit log
 (area `masterclasses`).
 
-Members are shown public events only (not a Room's private events), approved, not removed and not demo. An instructor is
+Members are shown public events only (not a Room's private events), approved, not removed and not demo; a Challenge's
+kickoff or screening event only while Challenges is on; and nothing while the owner's member level for Events keeps the
+member out of events. An instructor is
 shown as a member only while their profile is live (not deleted, removed, an AI account or hibernated) and neither side
 has blocked the other; otherwise the guest name, if any, is shown.
+
+A recording is a plain link: the Collective+ lock hides the link in the app, but it doesn't stop someone who has the link
+from passing it on. Treat it as a members' convenience, not as protected video.
 
 ## With everything off
 

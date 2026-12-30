@@ -1,0 +1,117 @@
+{
+  "module": {
+    "label": "Mentorat",
+    "description": "Les membres expérimentés proposent du mentorat et les plus récents en demandent. L’équipe approuve les mentors ; les binômes acceptés ont un fil partagé et des points réguliers. Pour Collective+ Emerging et plus."
+  },
+  "mentors": {
+    "eyebrow": "Level-Up",
+    "title": "Mentors",
+    "intro": "Des membres qui sont passés par là offrent leur temps. Trouvez quelqu’un qui connaît votre sujet et demandez-lui.",
+    "mine": "Mon mentorat",
+    "manage": "Gérer le mentorat",
+    "topic": "Sujet",
+    "search": "Chercher",
+    "sent": "Votre demande a été envoyée à {{name}}.",
+    "failed": "Ça n’a pas pu être chargé. Réessayez dans un instant.",
+    "empty": "Aucun mentor disponible pour l’instant",
+    "emptyBody": "Revenez bientôt, ou proposez vous-même d’être mentor.",
+    "become": "Devenir mentor",
+    "topics": "Sujets",
+    "open": "Places : {{count}}",
+    "note": "Un petit mot : sur quoi vous travaillez et pour quoi vous aimeriez de l’aide",
+    "send": "Envoyer la demande",
+    "cancel": "Annuler",
+    "ask": "Demander un mentorat"
+  },
+  "me": {
+    "answered": {
+      "accepted": "Acceptée. Votre fil partagé est ouvert.",
+      "declined": "Refusée.",
+      "withdrawn": "Demande retirée."
+    },
+    "away": "Un membre absent",
+    "mentoring": "Mentor de {{name}}",
+    "mentoredBy": "Accompagné par {{name}}",
+    "back": "Mentors",
+    "title": "Mon mentorat",
+    "intro": "Vos binômes, vos demandes et votre profil de mentor.",
+    "pairs": "Binômes",
+    "noPairs": "Pas encore de binôme",
+    "since": "Depuis le {{date}}",
+    "ended": "Terminé",
+    "open": "Ouvrir",
+    "received": "Demandes reçues",
+    "accept": "Accepter",
+    "decline": "Refuser",
+    "sent": "Demandes envoyées",
+    "noSent": "Vous n’avez encore rien demandé.",
+    "status": {
+      "pending": "En attente",
+      "accepted": "Acceptée",
+      "declined": "Refusée",
+      "withdrawn": "Retirée"
+    },
+    "withdraw": "Retirer",
+    "saved": {
+      "pending": "Merci. L’équipe regardera bientôt votre profil de mentor.",
+      "approved": "Enregistré. Vous êtes listé comme mentor.",
+      "paused": "En pause. Vous ne recevrez pas de nouvelles demandes avant votre retour."
+    },
+    "be": "Devenir mentor",
+    "removed": "L’équipe vous a retiré de la liste des mentors. Écrivez-lui si vous voulez en parler.",
+    "beIntro": "Partagez ce que vous savez. L’équipe approuve chaque nouveau mentor avant de l’afficher.",
+    "mentorStatus": {
+      "pending": "En attente de l’équipe",
+      "approved": "Affiché",
+      "paused": "En pause",
+      "removed": "Retiré"
+    },
+    "topics": "Sujets, séparés par des virgules (par exemple : réalisation, production)",
+    "roles": "Vos rôles, séparés par des virgules",
+    "bio": "Vous, en tant que mentor",
+    "capacity": "Combien de personnes vous accompagnez à la fois",
+    "update": "Enregistrer",
+    "offer": "Proposer mon mentorat",
+    "pause": "Mettre en pause les nouvelles demandes",
+    "resume": "Reprendre les demandes"
+  },
+  "pair": {
+    "notFound": "Ce binôme n’est pas ici",
+    "back": "Retour",
+    "next": "Prochain point : {{date}}",
+    "endedOn": "Terminé le {{date}}",
+    "thread": "Messages",
+    "by": {
+      "you": "Vous",
+      "mentor": "Mentor",
+      "mentee": "Accompagné",
+      "team": "Équipe"
+    },
+    "write": "Écrire un message",
+    "send": "Envoyer",
+    "checkIn": "On a fait le point",
+    "checkedIn": "Noté. La date du prochain point a avancé.",
+    "endWhy": "Pourquoi y mettre fin ? (facultatif)",
+    "reportWhy": "Que s’est-il passé ? Les modérateurs le verront.",
+    "end": "Mettre fin au binôme",
+    "report": "Signaler",
+    "endedNote": "Le binôme a pris fin.",
+    "reported": "Merci. Les modérateurs vont regarder."
+  },
+  "manage": {
+    "title": "Gérer le mentorat",
+    "teamOnly": "Seuls les modérateurs et le Super Admin peuvent gérer le mentorat.",
+    "intro": "Approuvez les nouveaux mentors, consultez et terminez les binômes, traitez les signalements.",
+    "reports": "Signalements ouverts",
+    "noReports": "Aucun signalement ouvert.",
+    "openPair": "Ouvrir le binôme",
+    "closeReport": "Clore le signalement",
+    "mentors": "Mentors",
+    "noMentors": "Personne ne s’est encore proposé comme mentor.",
+    "capacity": "Accompagne {{count}}",
+    "approve": "Approuver",
+    "pause": "Mettre en pause",
+    "remove": "Retirer",
+    "pairs": "Binômes"
+  }
+}

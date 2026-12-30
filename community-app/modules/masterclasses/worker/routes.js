@@ -24,7 +24,18 @@ const VISIBLE = (p) => `${p}.deleted_at is null and ${p}.trashed_at is null and 
 const NOT_BLOCKED = (p) => `not exists (select 1 from member_blocks b where (b.blocker_id = ?1 and b.blocked_id = ${p}.id) or (b.blocker_id = ${p}.id and b.blocked_id = ?1))`;
 
 // Members see public events only (no Room's private events), approved, not removed, not demo.
-const LISTED = `e.trashed_at is null and e.approval = 'approved' and coalesce(e.is_demo, 0) = 0 and e.space_id is null`;
+// Challenge kickoff and screening events follow the Challenges switch, as on the Events pages (events.js canSee).
+const LISTED = `e.trashed_at is null and e.approval = 'approved' and coalesce(e.is_demo, 0) = 0 and e.space_id is null
+  and (exists (select 1 from community_modules cm where cm.id = 'challenges' and cm.enabled = 1)
+    or not exists (select 1 from challenges c where c.kickoff_event_id = e.id or c.screening_event_id = e.id))`;
+
+/** Whether the owner's member level for Events (Admin › Modules, module_access) keeps this member out of events. */
+async function eventsLocked(env, actor) {
+  const row = await env.DB.prepare("select rule from module_access where module_id = 'events'").first();
+  let rule = null;
+  try { rule = row?.rule ? JSON.parse(row.rule) : null; } catch { rule = null; }
+  return Boolean(rule) && (await levelAccess(env, actor, rule)) === 'locked';
+}
 
 const SELECT = `select e.id, e.title, e.summary, e.starts_at, e.ends_at, e.online, e.location, e.status,
     m.instructor_name, m.instructor_bio, m.recording_url, m.plus_only,
@@ -60,6 +71,7 @@ export const routes = [
     handler: async ({ env, actor }) => {
       const refused = await gate(env, actor);
       if (refused) return refused;
+      if (await eventsLocked(env, actor)) return json({ upcoming: [], past: [] });
       const now = nowIso();
       const plusAllowed = (await levelAccess(env, actor, PLUS_RULE)) === 'full';
       const { results } = await env.DB.prepare(`${SELECT} where ${LISTED} order by e.starts_at limit 200`).bind(actor.id).all();
@@ -75,6 +87,7 @@ export const routes = [
     handler: async ({ env, actor, params }) => {
       const refused = await gate(env, actor);
       if (refused) return refused;
+      if (await eventsLocked(env, actor)) return json({ error: 'not_found' }, 404);
       const r = await env.DB.prepare(`${SELECT} where e.id = ?2 and ${LISTED}`).bind(actor.id, params.id).first();
       if (!r) return json({ error: 'not_found' }, 404);
       const plusAllowed = (await levelAccess(env, actor, PLUS_RULE)) === 'full';

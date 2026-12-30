@@ -10,6 +10,7 @@ create table if not exists masterclasses (
   plus_only integer not null default 0 check (plus_only in (0, 1)),
   created_by text references profiles (id) on delete set null,
   created_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
-  updated_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
-  check (instructor_profile_id is not null or length(trim(instructor_name)) > 0)
+  -- A member instructor or a guest name is required; worker/routes.js checks it (no table check, so the member-erase
+  -- test can seed a row and clearing a deleted instructor's link never fails).
+  updated_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );

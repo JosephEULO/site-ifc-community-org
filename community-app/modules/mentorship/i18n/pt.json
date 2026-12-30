@@ -1,0 +1,117 @@
+{
+  "module": {
+    "label": "Mentoria",
+    "description": "Membros experientes oferecem mentoria e os mais novos pedem. A equipe aprova os mentores; as duplas aceitas têm uma conversa compartilhada e encontros de acompanhamento. Para Collective+ Emerging e acima."
+  },
+  "mentors": {
+    "eyebrow": "Level-Up",
+    "title": "Mentores",
+    "intro": "Membros que já passaram por isso oferecem seu tempo. Encontre alguém que conheça o que você está fazendo e peça.",
+    "mine": "Minha mentoria",
+    "manage": "Gerenciar mentoria",
+    "topic": "Tema",
+    "search": "Buscar",
+    "sent": "Seu pedido foi enviado para {{name}}.",
+    "failed": "Não foi possível carregar. Tente de novo em instantes.",
+    "empty": "Nenhum mentor com vaga agora",
+    "emptyBody": "Volte em breve, ou ofereça-se como mentor.",
+    "become": "Ser mentor",
+    "topics": "Temas",
+    "open": "Vagas: {{count}}",
+    "note": "Um recado curto: no que você está trabalhando e com o que gostaria de ajuda",
+    "send": "Enviar pedido",
+    "cancel": "Cancelar",
+    "ask": "Pedir mentoria"
+  },
+  "me": {
+    "answered": {
+      "accepted": "Aceito. A conversa de vocês está aberta.",
+      "declined": "Recusado.",
+      "withdrawn": "Pedido retirado."
+    },
+    "away": "Um membro ausente",
+    "mentoring": "Mentorando {{name}}",
+    "mentoredBy": "Mentoria de {{name}}",
+    "back": "Mentores",
+    "title": "Minha mentoria",
+    "intro": "Suas duplas, seus pedidos e seu perfil de mentor.",
+    "pairs": "Duplas",
+    "noPairs": "Ainda não há duplas",
+    "since": "Desde {{date}}",
+    "ended": "Encerrada",
+    "open": "Abrir",
+    "received": "Pedidos para você",
+    "accept": "Aceitar",
+    "decline": "Recusar",
+    "sent": "Pedidos que você enviou",
+    "noSent": "Você ainda não pediu a ninguém.",
+    "status": {
+      "pending": "Aguardando",
+      "accepted": "Aceito",
+      "declined": "Recusado",
+      "withdrawn": "Retirado"
+    },
+    "withdraw": "Retirar",
+    "saved": {
+      "pending": "Obrigado. A equipe vai ver seu perfil de mentor em breve.",
+      "approved": "Salvo. Você aparece como mentor.",
+      "paused": "Pausado. Você não receberá novos pedidos até voltar."
+    },
+    "be": "Ser mentor",
+    "removed": "A equipe tirou você da lista de mentores. Escreva para eles se quiser conversar.",
+    "beIntro": "Compartilhe o que você sabe. A equipe aprova cada novo mentor antes de exibi-lo.",
+    "mentorStatus": {
+      "pending": "Aguardando a equipe",
+      "approved": "Visível",
+      "paused": "Pausado",
+      "removed": "Removido"
+    },
+    "topics": "Temas, separados por vírgulas (por exemplo: direção, produção)",
+    "roles": "Suas funções, separadas por vírgulas",
+    "bio": "Sobre você como mentor",
+    "capacity": "Quantas pessoas você acompanha ao mesmo tempo",
+    "update": "Salvar",
+    "offer": "Oferecer mentoria",
+    "pause": "Pausar novos pedidos",
+    "resume": "Voltar a receber pedidos"
+  },
+  "pair": {
+    "notFound": "Esta dupla não está aqui",
+    "back": "Voltar",
+    "next": "Próximo acompanhamento: {{date}}",
+    "endedOn": "Encerrada em {{date}}",
+    "thread": "Mensagens",
+    "by": {
+      "you": "Você",
+      "mentor": "Mentor",
+      "mentee": "Mentorado",
+      "team": "Equipe"
+    },
+    "write": "Escreva uma mensagem",
+    "send": "Enviar",
+    "checkIn": "Fizemos o acompanhamento",
+    "checkedIn": "Anotado. A data do próximo acompanhamento avançou.",
+    "endWhy": "Por que você está encerrando? (opcional)",
+    "reportWhy": "O que aconteceu? Os moderadores vão ver.",
+    "end": "Encerrar dupla",
+    "report": "Denunciar",
+    "endedNote": "A dupla foi encerrada.",
+    "reported": "Obrigado. Os moderadores vão analisar."
+  },
+  "manage": {
+    "title": "Gerenciar mentoria",
+    "teamOnly": "Só moderadores e o Super Admin podem gerenciar a mentoria.",
+    "intro": "Aprove novos mentores, veja e encerre duplas e cuide das denúncias.",
+    "reports": "Denúncias abertas",
+    "noReports": "Nenhuma denúncia aberta.",
+    "openPair": "Abrir a dupla",
+    "closeReport": "Fechar denúncia",
+    "mentors": "Mentores",
+    "noMentors": "Ninguém se ofereceu como mentor ainda.",
+    "capacity": "Aceita {{count}}",
+    "approve": "Aprovar",
+    "pause": "Pausar",
+    "remove": "Remover",
+    "pairs": "Duplas"
+  }
+}

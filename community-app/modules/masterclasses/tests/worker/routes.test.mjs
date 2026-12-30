@@ -100,3 +100,22 @@ test('a hidden or blocking instructor is not shown as a member; Room events and 
   assert.equal((await w.call(`${B}/item/${ev}`, { token: viewer.token })).status, 404);
   assert.equal((await w.call(`${B}/manage/${ev}`, { method: 'DELETE', token: admin.token })).status, 200, 'staff can still clear it');
 });
+
+test('a Challenge’s kickoff event is listed only while Challenges is on; the owner’s Events level is respected', async () => {
+  await setSwitch('masterclasses', true);
+  const admin = await session('super_admin');
+  const m = await session('member', 'community');
+  const kick = await event('Challenge kickoff', 2);
+  await w.call(`${B}/manage/${kick}`, { method: 'PUT', token: admin.token, body: { instructorName: 'Guest' } });
+  const at = new Date().toISOString();
+  await w.db.prepare(`insert into challenges (id, slug, title, kind, summary, kickoff_at, production_starts_at, production_ends_at, deadline_at, kickoff_event_id)
+    values ('ch-1', 'ch-1', 'Micro-short', 'short', 'x', ?1, ?1, ?1, ?1, ?2)`).bind(at, kick).run();
+  await setSwitch('challenges', false);
+  assert.equal((await w.call(`${B}/item/${kick}`, { token: m.token })).status, 404);
+  await setSwitch('challenges', true);
+  assert.equal((await w.call(`${B}/item/${kick}`, { token: m.token })).status, 200);
+  await w.db.prepare("insert into module_access (module_id, rule) values ('events', ?1) on conflict (module_id) do update set rule = excluded.rule")
+    .bind(JSON.stringify({ kind: 'min', tier: 'studio', below: 'locked' })).run();
+  assert.deepEqual((await w.call(`${B}/list`, { token: m.token })).body, { upcoming: [], past: [] });
+  await w.db.prepare("delete from module_access where module_id = 'events'").run();
+});

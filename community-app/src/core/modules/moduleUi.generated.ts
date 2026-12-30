@@ -2,6 +2,12 @@
 // src/core/modules/kit.sync.test.ts fails when this file and the manifests differ. Samples are never listed.
 // Each module's ui/index.ts lists its pages; the screens themselves load only when a page is opened.
 import type { ModuleUi } from './kitTypes';
+import { ui as ui0 } from '../../../modules/learning_paths/ui';
+import { ui as ui1 } from '../../../modules/masterclasses/ui';
+import { ui as ui2 } from '../../../modules/mentorship/ui';
 
 export const MODULE_UI: readonly { id: string; ui: ModuleUi }[] = [
+  { id: "learning_paths", ui: ui0 },
+  { id: "masterclasses", ui: ui1 },
+  { id: "mentorship", ui: ui2 },
 ];
