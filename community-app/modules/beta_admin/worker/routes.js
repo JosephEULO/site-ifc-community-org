@@ -65,8 +65,12 @@ async function nameTester({ env, actor, request }) {
   if (no) return no;
   const b = (await readJson(request)) ?? {};
   if (!PHASE_IDS.includes(b.phase_id)) return refused('Choose a phase.');
-  const p = isId(b.profile_id) ? await env.DB.prepare('select id, display_name, is_ai from profiles where id = ?1').bind(b.profile_id).first() : null;
-  if (!p || p.is_ai === 1) return refused('Choose a member.');
+  // A real, active member only: not an AI or demo profile, not deleted or in the trash, not hibernated.
+  const p = isId(b.profile_id) ? await env.DB.prepare(`select id, display_name, is_ai, is_demo, deleted_at, trashed_at,
+    exists (select 1 from member_activity a where a.profile_id = profiles.id and a.hibernated_at is not null) as hibernated
+    from profiles where id = ?1`).bind(b.profile_id).first() : null;
+  if (!p || p.is_ai === 1 || p.is_demo === 1 || p.deleted_at || p.trashed_at) return refused('Choose a member.');
+  if (p.hibernated) return refused('This member’s account is hibernated. Wake it first.');
   const note = cleanNote(b.note);
   const at = nowIso();
   const claim = await env.DB.prepare('insert or ignore into beta_testers_of_phase (phase_id, profile_id, note, named_by, named_at) values (?1, ?2, ?3, ?4, ?5)')

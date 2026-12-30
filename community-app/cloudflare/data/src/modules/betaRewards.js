@@ -143,24 +143,33 @@ export async function stepView(env, profileId, total) {
 
 // Tester of the Phase (docs/beta/BETA-PROGRAM.md "Effort bonus": +1 month, named by the team in any phase) -------------
 
+/** The decision note on a Tester of the Phase month declined because its name was taken back. */
+const TAKEN_BACK = 'Tester of the Phase name taken back';
+
 /**
  * The Tester of the Phase month for a member the team named (the Pilot desk, modules/beta_admin): one pending month,
  * given once however many phases name them, inside the cap, and waiting for the Super Admin's approval like every
  * other month. Nothing is written while beta_rewards is off: { given: 0, waiting: 'rewards_off' }, and the Pilot desk
- * offers it again once rewards are on. { given: 0, had: true } when the member already has it (any status).
+ * offers it again once rewards are on. { given: 0, had: true } when the member already has it, except a month declined
+ * only because the name was taken back, which goes back to pending when they are named again.
  */
 export async function giveTesterOfPhase(env, profileId, actorId, at = nowIso()) {
   if (!(await betaRewardsOn(env))) return { given: 0, waiting: 'rewards_off' };
-  const had = await env.DB.prepare("select status from builder_rewards where profile_id = ?1 and kind = 'free_time' and level = 'tester_of_phase'").bind(profileId).first();
-  if (had) return { given: 0, had: true, status: had.status };
+  const had = await env.DB.prepare("select id, status, decision_note from builder_rewards where profile_id = ?1 and kind = 'free_time' and level = 'tester_of_phase'").bind(profileId).first();
+  // A month declined only because the name was taken back can be given again when the member is named again.
+  const again = had && had.status === 'declined' && had.decision_note === TAKEN_BACK;
+  if (had && !again) return { given: 0, had: true, status: had.status };
   const track = await trackOf(env, profileId);
   const months = Math.min(1, Math.max(0, REWARD_CAPS[track] - (await monthsHeld(env, profileId))));
   if (months <= 0) return { given: 0, waiting: 'cap' };
   const path = (await env.DB.prepare('select reward_path from builder_prefs where profile_id = ?1').bind(profileId).first())?.reward_path ?? null;
-  const id = crypto.randomUUID();
+  const id = again ? had.id : crypto.randomUUID();
   await env.DB.batch([
-    env.DB.prepare(`insert or ignore into builder_rewards (id, profile_id, level, kind, detail, path, months, status, created_at, track)
-      values (?1, ?2, 'tester_of_phase', 'free_time', '', ?3, ?4, 'pending', ?5, ?6)`).bind(id, profileId, path, months, at, track),
+    again
+      ? env.DB.prepare(`update builder_rewards set status = 'pending', path = ?2, months = ?3, track = ?4, decided_by = null, decided_at = null,
+          decision_note = null, created_at = ?5 where id = ?1 and status = 'declined'`).bind(id, path, months, track, at)
+      : env.DB.prepare(`insert or ignore into builder_rewards (id, profile_id, level, kind, detail, path, months, status, created_at, track)
+          values (?1, ?2, 'tester_of_phase', 'free_time', '', ?3, ?4, 'pending', ?5, ?6)`).bind(id, profileId, path, months, at, track),
     ...notifyStatements(env, profileId, 'builder_reward', actorId, { detail: 'step', link: '/settings#builder' }),
   ]);
   return { given: months, id };
@@ -176,18 +185,19 @@ export async function withdrawTesterOfPhase(env, profileId, actorId, at = nowIso
   if (!r) return null;
   if (r.status !== 'pending') return r.status;
   await env.DB.prepare("update builder_rewards set status = 'declined', decided_by = ?2, decided_at = ?3, decision_note = ?4 where id = ?1 and status = 'pending'")
-    .bind(r.id, actorId, at, 'Tester of the Phase name taken back').run();
+    .bind(r.id, actorId, at, TAKEN_BACK).run();
   return 'declined';
 }
 
 /**
  * The members with the most confirmed Pilot points in one phase (live testing entries only: bugs, To test and checked
- * fixes), for the Pilot desk to pick a Tester of the Phase from. AI members are left out.
+ * fixes), for the Pilot desk to pick a Tester of the Phase from. AI, demo, deleted and hibernated members are left out.
  */
 export async function phaseTesters(env, phaseId, limit = 20) {
   const { results } = await env.DB.prepare(`select b.profile_id, p.display_name, p.handle, sum(b.points) as points from builder_points b
     join profiles p on p.id = b.profile_id where b.phase_id = ?1 and b.reversed_at is null and b.source_kind in ('bug', 'to_test', 'fix')
-    and coalesce(p.is_ai, 0) = 0 group by b.profile_id order by points desc, p.display_name limit ?2`).bind(phaseId, limit).all();
+    and coalesce(p.is_ai, 0) = 0 and coalesce(p.is_demo, 0) = 0 and p.deleted_at is null and p.trashed_at is null
+    and not exists (select 1 from member_activity a where a.profile_id = p.id and a.hibernated_at is not null) group by b.profile_id order by points desc, p.display_name limit ?2`).bind(phaseId, limit).all();
   return results.map((r) => ({ profile_id: r.profile_id, name: r.display_name, handle: r.handle, points: r.points }));
 }
 

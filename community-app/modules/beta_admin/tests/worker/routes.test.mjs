@@ -123,6 +123,12 @@ test('taking a name back: a waiting month is declined unless another phase names
   assert.equal(c.body.month, 'declined');
   assert.equal((await monthOf(ann)).status, 'declined');
   assert.equal(await audits('beta_tester_of_phase_clear'), 3);
+  // Named again (any phase): the month taken back goes back to waiting, still one row.
+  const again = await name(boss, 'tablet', ann.id);
+  assert.equal(again.body.month.given, 1);
+  assert.equal((await monthOf(ann)).status, 'pending');
+  assert.equal((await w.db.prepare("select count(*) as n from builder_rewards where profile_id = ?1 and level = 'tester_of_phase'").bind(ann.id).first()).n, 1);
+  assert.equal((await post(boss, '/m/beta-admin/testers/tablet/clear')).body.month, 'declined');
 });
 
 test('the cap holds: a member with every month already gets no Tester of the Phase month', async () => {
@@ -144,4 +150,21 @@ test('bad input is refused', async () => {
   assert.equal((await name(boss, 'release_candidate', crypto.randomUUID())).status, 400, 'nobody by that id');
   assert.equal((await name(boss, 'release_candidate', ai.id)).status, 400, 'not an AI member');
   assert.equal((await post(boss, '/m/beta-admin/testers/summer/clear')).status, 404);
+});
+
+test('only real, active members: demo, deleted, trashed and hibernated accounts are refused and left off the list', async () => {
+  const demo = await person(); const gone = await person(); const binned = await person(); const asleep = await person();
+  await w.db.batch([
+    w.db.prepare('update profiles set is_demo = 1 where id = ?1').bind(demo.id),
+    w.db.prepare("update profiles set deleted_at = '2026-12-01T00:00:00Z' where id = ?1").bind(gone.id),
+    w.db.prepare("update profiles set trashed_at = '2026-12-01T00:00:00Z' where id = ?1").bind(binned.id),
+    w.db.prepare("insert into member_activity (profile_id, last_active_at, hibernated_at, updated_at) values (?1, '2026-09-01T00:00:00Z', '2026-11-01T00:00:00Z', '2026-11-01T00:00:00Z')").bind(asleep.id),
+  ]);
+  for (const who of [demo, gone, binned, asleep]) await points(who, 'release_candidate', 99);
+  const list = (await get(boss, '/m/beta-admin/desk')).body.phases.find((p) => p.id === 'release_candidate').candidates.map((c) => c.profile_id);
+  for (const who of [demo, gone, binned, asleep]) assert.ok(!list.includes(who.id));
+  for (const who of [demo, gone, binned]) assert.equal((await name(boss, 'release_candidate', who.id)).status, 400);
+  const r = await name(boss, 'release_candidate', asleep.id);
+  assert.equal(r.status, 400);
+  assert.match(r.body.errors[0], /hibernated/);
 });
