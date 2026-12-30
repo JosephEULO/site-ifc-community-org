@@ -27,3 +27,7 @@ export { pilotStageOf, FOUNDING_CUTOFF } from './modules/foundingMember.js';
 export { COMMUNITY_REASONS } from './modules/betaRules.js';
 export { hideHibernatedSql } from './modules/hibernation.js';
 export { fileBugFromText } from './modules/feedback.js';
+// Pilot emails as drafts (module beta_emails, docs/beta/BETA-PROGRAM.md build step 9): its drafts are drawn in the same
+// branded layout, signature and footer as every other email. Drawing only: nothing here sends.
+export { brandedEmail, emailSignature, trimSlash, DEFAULT_SIGNATURE } from './emailLayout.js';
+export { httpsUrl, signatureAreaOptions } from './emailSignatureArea.js';
