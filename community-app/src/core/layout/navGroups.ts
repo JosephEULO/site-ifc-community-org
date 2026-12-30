@@ -8,7 +8,7 @@ import type { FeatureModule } from '@/core/modules/registry';
 export interface NavGroupDef { id: string; label: string | null; moduleIds: string[] }
 
 export const NAV_GROUPS: NavGroupDef[] = [
-  { id: 'main', label: null, moduleIds: ['feed', 'discover', 'messages', 'saved'] },
+  { id: 'main', label: null, moduleIds: ['feed', 'discover', 'near-me', 'messages', 'saved'] },
   { id: 'community', label: 'Community', moduleIds: ['spaces', 'lounge', 'members', 'crews', 'connections', 'talent', 'events', 'chapters', 'perks'] },
   { id: 'create', label: 'Make and gigs', moduleIds: ['projects', 'challenges', 'casting', 'jobs', 'screening', 'rough-cuts', 'fiscal'] },
   { id: 'learn', label: 'Level-Up', moduleIds: ['lab', 'resources', 'help', 'report-bug', 'ideas'] },

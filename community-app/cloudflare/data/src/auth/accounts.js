@@ -1,12 +1,15 @@
 // Accounts, sessions, hand-offs, request limits and the code email.
+import { signInGate } from '../modules/memberActions.js';
 import { isAllowedOrigin } from '../origins.js';
 import { sha256Hex } from '../actor.js';
 import { randomToken, keyedHash } from './crypto.js';
 import { moduleOn } from '../modules.js';
 import { HttpError } from '../http.js';
 import { handleFromName, nextFreeHandle } from '../rules/profile.js';
+import { quietOnlineDotOn } from '../modules.js';
 import { sendTransactionalEmail } from '../email.js';
 import { brandedEmail, emailTemplateV2On } from '../emailLayout.js';
+import { signatureAreaBlock, signatureAreaOptions } from '../emailSignatureArea.js';
 import { rehearsalCodeDomain } from '../outbound.js';
 import { auditStatement } from '../audit.js';
 import { inviteOnlyJoinOn, hasLiveInvite } from '../modules/inviteOnlyJoin.js';
@@ -62,9 +65,13 @@ export async function newAccountStatements(env, profileId, email, name) {
   const first = words.split(' ')[0];
   const last = words.slice(first.length + 1);
   const handle = await nextFreeHandle(env, handleFromName(first, last));
+  const quiet = await quietOnlineDotOn(env);
   return [
     env.DB.prepare('insert into profiles (id, email, display_name, handle) values (?1, ?2, ?3, ?4)').bind(profileId, email, displayName, handle),
-    env.DB.prepare('insert into account_settings (profile_id) values (?1)').bind(profileId),
+    // Their dot starts off while quiet_online_dot is on (FOUNDER-001); members who are already here keep what they have.
+    quiet
+      ? env.DB.prepare('insert into account_settings (profile_id, show_online) values (?1, 0)').bind(profileId)
+      : env.DB.prepare('insert into account_settings (profile_id) values (?1)').bind(profileId),
     // Everyone is in the Lounge (Joey, 2026-11-11), in the same step as the account itself.
     env.DB.prepare("insert or ignore into space_members (space_id, profile_id) select id, ?1 from spaces where kind = 'lounge'").bind(profileId),
   ];
@@ -100,6 +107,8 @@ export async function signInProven(env, { provider, subject, email, name, matchB
     await env.DB.prepare('insert or ignore into auth_identities (provider, subject, profile_id, email) values (?1, ?2, ?3, ?4)')
       .bind(provider, subject, profileId, email).run();
   }
+  // member_actions: a suspended member gets the suspension notice; one it hibernated wakes (memberActions.js).
+  await signInGate(env, profileId);
   // A member the Super Admin put in the trash can't sign in until they're restored.
   const state = await env.DB.prepare('select trashed_at, is_ai, is_demo from profiles where id = ?1').bind(profileId).first();
   if (state?.trashed_at || state?.is_ai === 1 || state?.is_demo === 1) throw new HttpError(403, 'account_paused');
@@ -160,6 +169,7 @@ export function allowedRedirect(env, value) {
   } catch { return null; }
 }
 
+const CODE_REASON = 'You’re getting this because someone asked to sign in with this address.';
 export async function sendCodeEmail(env, email, code) {
   // Rehearsal only (OUTBOUND off and REHEARSAL_SIGNIN_CODE_DOMAIN set, src/outbound.js): a synthetic tester's code is
   // written to the Worker log instead of emailed. Any other address gets nothing (no sender: "email_not_set_up").
@@ -175,15 +185,17 @@ export async function sendCodeEmail(env, email, code) {
     ? brandedEmail({ lang: 'en', siteUrl: String(env.APP_ORIGIN || '').split(',')[0].trim() || undefined, subject, heading: 'Your *sign-in* code',
       preheader: `Your code is ${code}. It works for 10 minutes.`,
       blocks: [{ p: 'Enter this code to sign in to the Indie Film Collective:' }, { code }, { small: 'It works for 10 minutes. If you didn’t ask for it, you can ignore this email: nobody can sign in without the code.' }],
-      footer: { note: 'You’re getting this because someone asked to sign in with this address.' }, noLinks: true })
+      footer: { note: CODE_REASON }, noLinks: true, area: signatureAreaOptions(env) })
     : null;
+  // Without the branded layout: the plain words, then the sign-up email's signature area with no links (EM-SIG-001).
+  const area = branded ? null : signatureAreaBlock({ ...signatureAreaOptions(env), lang: 'en', reason: CODE_REASON, noLinks: true });
   const r = await sendTransactionalEmail(env, {
     kind: 'sign-in-code',
     to: { email },
     subject,
-    text: branded?.text ?? `Your sign-in code is ${code}\n\nIt works for 10 minutes. If you didn't ask for it, you can ignore this email.`,
+    text: branded?.text ?? `Your sign-in code is ${code}\n\nIt works for 10 minutes. If you didn't ask for it, you can ignore this email.\n\n${area.text}`,
     html: branded?.html ?? (`<p>Your sign-in code is</p><p style="font-size:28px;font-weight:bold;letter-spacing:4px">${code}</p>` +
-      `<p>It works for 10 minutes. If you didn't ask for it, you can ignore this email.</p>`),
+      `<p>It works for 10 minutes. If you didn't ask for it, you can ignore this email.</p>${area.html}`),
     tags: ['sign-in-code'],
   });
   if (r.outcome === 'not_configured') throw new HttpError(503, 'email_not_set_up');

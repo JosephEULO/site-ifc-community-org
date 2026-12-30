@@ -20,15 +20,6 @@
     "light": { "label": "Clair", "hint": "Blanc cassé avec un or plus foncé" },
     "system": { "label": "Comme mon appareil", "hint": "Suit le réglage de votre appareil" }
   },
-  "Layouts": {
-    "studio": { "label": "Studio", "hint": "Anthracite et or, en-têtes photo, la nouvelle barre du haut" },
-    "calm": { "label": "Calme", "hint": "Menu regroupé, moins de lignes, une page d’accueil plus légère" },
-    "classic": { "label": "Classique", "hint": "Tous les éléments du menu affichés, cartes encadrées, la grande bannière d’accueil" }
-  },
-  "LayoutPicker": {
-    "legend": "Mise en page",
-    "default": "Par défaut"
-  },
   "AccentPicker": {
     "legend": "Couleur d’accent",
     "hint": "Change les boutons, les liens et les surlignages pour vous seul. Le logo et les couleurs de rôle restent les mêmes.",
@@ -55,6 +46,7 @@
     "description_other": "Votre @nom pour les mentions et l’adresse de votre profil. Vous pouvez le changer une fois tous les {{count}} jours.",
     "label": "Identifiant",
     "change": "Changer d’identifiant",
+    "earlyFix": "Vous pouvez encore le changer une fois maintenant, pour le corriger. Ensuite, vous pourrez le changer à nouveau 30 jours plus tard.",
     "locked": "Vous avez changé d’identifiant récemment. Vous pourrez le changer à nouveau le {{date}}.",
     "saved": "Votre identifiant est maintenant @{{handle}}."
   },
@@ -83,7 +75,17 @@
     "digest": "Résumé par e-mail",
     "daily": "Quotidien",
     "weekly": "Hebdomadaire",
-    "digestOff": "Désactivé"
+    "digestOff": "Désactivé",
+    "reachedOut": "M’écrire quand quelqu’un me fait signe",
+    "reachedOutHint": "Seulement pendant votre absence, et jamais plus d’un e-mail toutes les quelques heures. Les mots de vos messages ne vont jamais dans un e-mail.",
+    "reachedOutAll": "Messages, demandes, commentaires et mentions J’aime",
+    "reachedOutNoLikes": "Tout sauf les mentions J’aime"
+  },
+  "ChatButtonSection": {
+    "title": "Bouton de discussion",
+    "description": "Le bouton rond dans le coin qui ouvre vos discussions.",
+    "onlyInMessages": "L’afficher seulement dans Messages",
+    "onlyInMessagesHint": "Désactivé : il est sur toutes les pages. Vos messages et notifications ne changent pas."
   },
   "PrivacySection": {
     "title": "Confidentialité",
@@ -208,5 +210,56 @@
     },
     "typeLabel": "Saisissez votre identifiant (@{{handle}}) pour confirmer",
     "deleting": "Suppression…"
+  },
+  "ThemePicker": {
+    "legend": "Thème de couleurs",
+    "hint": "Des couleurs assorties pour tout le site, y compris le clap du logo. Vous seul voyez votre choix.",
+    "dark": "Sombres",
+    "light": "Clairs",
+    "default": "Par défaut",
+    "description": "Heure dorée est le thème par défaut. Votre choix est mémorisé pour ce compte.",
+    "didntSave": "Votre thème n’a pas été enregistré sur votre compte. Réessayez."
+  },
+  "ColorThemes": {
+    "golden_hour": {
+      "label": "Heure dorée",
+      "hint": "L’apparence actuelle : doré sur presque noir"
+    },
+    "noir": {
+      "label": "Film noir",
+      "hint": "Noir et blanc avec argent"
+    },
+    "technicolor": {
+      "label": "Couleurs Technicolor",
+      "hint": "Prune avec corail et safran"
+    },
+    "blue_hour": {
+      "label": "Heure bleue",
+      "hint": "Bleu marine profond avec cyan"
+    },
+    "darkroom": {
+      "label": "Chambre noire",
+      "hint": "Anthracite chaud avec rouge inactinique"
+    },
+    "neon_night": {
+      "label": "Nuit néon",
+      "hint": "Violet encre avec rose vif et bleu ciel"
+    },
+    "script_paper": {
+      "label": "Papier de scénario",
+      "hint": "Papier crème avec laiton"
+    },
+    "daylight": {
+      "label": "Lumière du jour",
+      "hint": "Blanc pur avec bleu canard"
+    },
+    "matinee": {
+      "label": "Séance de l’après-midi",
+      "hint": "Rose poudré avec rouge rideau de velours"
+    },
+    "location_scout": {
+      "label": "Repérage",
+      "hint": "Sauge avec terre cuite"
+    }
   }
 }

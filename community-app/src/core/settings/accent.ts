@@ -14,6 +14,7 @@ import { useSession } from '../auth/session';
 import { useViewer } from '../auth/useViewer';
 import { settingsFor, settingsKey, useSettingsStore } from './settingsStore';
 import { DEFAULT_ACCENT, isAccent, type AccentChoice } from './accentColors';
+import { DEFAULT_THEME, useActiveTheme } from '../themes';
 
 export { ACCENTS, ACCENT_IDS, DEFAULT_ACCENT, isAccent, type AccentChoice } from './accentColors';
 
@@ -23,12 +24,23 @@ export function useAccentModuleOn(): boolean {
   return adminStore.isModuleOn('member_accent');
 }
 
-/** The accent to show for the current person: their pick while the module is on, gold otherwise. */
+/**
+ * Whether the accent picker applies now: the member_accent switch is on and no colour theme other than Golden Hour is
+ * chosen (member_themes, THEMES-001: a theme brings its own matched accent, so the picker steps aside while one is chosen;
+ * the member's pick is kept and comes back with Golden Hour).
+ */
+export function useAccentPickerShown(): boolean {
+  const on = useAccentModuleOn();
+  const palette = useActiveTheme();
+  return on && (palette === null || palette === DEFAULT_THEME);
+}
+
+/** The accent to show for the current person: their pick while the picker applies, gold otherwise. */
 export function useAccent(): AccentChoice {
   const { viewer } = useViewer();
-  const on = useAccentModuleOn();
+  const shown = useAccentPickerShown();
   const choice = useSettingsStore((s) => settingsFor(s.byMember, settingsKey(viewer.member?.id)).accent);
-  return on && isAccent(choice) ? choice : DEFAULT_ACCENT;
+  return shown && isAccent(choice) ? choice : DEFAULT_ACCENT;
 }
 
 /** Puts the accent on <html> (data-accent), so the accent tokens in styles.css switch everywhere at once. */

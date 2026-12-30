@@ -47,7 +47,7 @@
     "waitlisted": "It’s full, so you’re on the waitlist.",
     "registered": "You’re registered for {{title}}.",
     "cancelled": "Registration cancelled.",
-    "join": "Join to register",
+    "join": "Request an invite to register",
     "onWaitlist": "On the waitlist",
     "signedUp": "You’re signed up",
     "going": "You’re going",
@@ -109,7 +109,7 @@
     "decline": "Decline"
   },
   "Host": {
-    "none": "Hosting events comes with the Filmmaker membership and up.",
+    "none": "Hosting events comes with Collective+ Creator and up.",
     "memberships": "See memberships",
     "submit": "Submit an Event",
     "create": "Create an Event",

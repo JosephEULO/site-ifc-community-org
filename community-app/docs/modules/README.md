@@ -34,6 +34,127 @@ Switches are stored in the D1 table `community_modules (id, enabled)`. `GET /mod
 
 A code is the level letter plus the id, for example `M-ROUGH-CUTS`, `F-CHAT-PHOTOS`, `C-TURNSTILE`.
 
+## Collective+ levels and prices (PLUS-001; owner's pricing decision, Dec 19, 2026)
+
+The levels are Community and the Collective+ levels below, plus Studio. The stored ids stay as before (`storyteller` is
+Emerging, `filmmaker` is Creator). Each module's level is set in Admin › Modules, in "Who can use it". The
+`collective_plus` switch decides only whether Talent and Creator are separate options (on) or a ladder (off).
+
+| Level | List price per month |
+|---|---|
+| Community | Free |
+| Collective+ Emerging | $9.99 |
+| Collective+ Talent | $19.99 |
+| Collective+ Creator | $29.99 |
+| Collective+ Talent & Creator | $39.99 (a bundle: Talent plus Creator would be $49.98) |
+| Studio | $49.99 (not available yet) |
+
+**Choose a path (PLUS-002, owner, Dec 22, 2026).** Settings › Membership lists the paths under "Choose a path".
+- **Collective+ Talent & Creator** is now a path a member can pay for, at $39.99, while `collective_plus` is on (no
+  new switch). It is a plan, not a stored level: `tier_plans.tier` and the new `subscriptions.plan` hold
+  `talent_creator`, and the subscription's level (`subscriptions.tier`, then `profiles.tier`) is `filmmaker` (Creator).
+  Talent is added to it while the subscription gives access and no hand-set level is in force
+  (`collectivePlus.js` `planExtras`). With `collective_plus` off the card is hidden and checkout refuses it; on the
+  ladder Creator already includes Talent. Migration `0094_plus_paths_pricing.sql`.
+- **Studio is not available yet.** Its card says "Coming soon" with no pay button, checkout refuses it
+  (`billing.js` `NOT_AVAILABLE_PLANS`, and the preview), and the demo billing portal no longer offers it. Members who
+  already have Studio keep it: the Super Admin can still set it by hand, and an existing Studio subscription still renews.
+- **Stripe:** nothing is created by the code. The owner creates a monthly $39.99 USD price for Collective+ Talent &
+  Creator and pastes its `price_...` id in Admin › Billing; in the Stripe customer portal, plan switching should offer
+  the same paths (no Studio; Talent & Creator added).
+
+The owner decided two more rules (Dec 19, 2026, "Yes, this plan"). **Neither is built yet**: `plus_dual_checkout` will
+build them, together with checkout.
+- **Founding Members and early joiners get 50% off, locked for life.** Who counts as an "early joiner" is **still to be
+  defined** (a date, a member count or an invite wave) and needs the owner's decision before checkout is built.
+- **Annual billing gives 2 months free**, i.e. 10 times the monthly price for 12 months.
+
+Nothing is charged anywhere until billing is switched on (Stripe keys and each plan's Stripe price). The built-in prices are on
+the Member levels card and the Membership settings page (src/core/membership/tiers.ts, with `TALENT_CREATOR_DOLLARS`),
+and in the stored plans (cloudflare/data/src/modules/billing.js `START_PLANS`, which includes `talent_creator` since
+PLUS-002).
+
+### Editing the levels (MOD-001; owner, Dec 23, 2026)
+
+Switch `member_levels_editor`: a feature of Admin, **off to start**; a missing row reads off. Migration
+`0087_member_levels_editor.sql` (additive: the switch row, three new tables, one nullable column). While it is off, the
+Member levels card, every name and every price are the built-in ones, exactly as before.
+
+While it is on, the card folds (the section and each level, remembered in the browser like the module groups) and a Super
+Admin can edit each level. Every edit is a Super Admin only route and one Audit log line.
+
+- **Modules it opens.** Saved with the same `setModuleAccess` as "Who can use it". `src/core/membership/levelModules.ts`
+  works out which of the five stored levels a rule opens under the way in force (ladder or separate options), flips the
+  edited one and saves exactly that set, so no other level changes. Collective+ Talent & Creator holds two levels, so it has no
+  ticks of its own; a Talent or Creator change that also changes it is listed and needs its own yes. A module can't lose its
+  last level (switch it off instead), except Live, which goes back to admins only. A set that isn't the same both ways is
+  saved as named levels, so flipping `collective_plus` later keeps it for the single levels.
+- **Shown name and Unlocks list.** Stored in `member_level_words`; the ids never change; empty is the built-in wording. A
+  name shows in `tierName` and inside sentences (`core/membership/levelWords.ts` `withLevelNames`, applied where sentences are
+  read). Edited words show as typed in every language; the built-in ones stay translated. Kept built-in: "Community" and
+  "Studio" inside a sentence (everyday words), old Audit log lines, and Stripe's product names.
+- **Monthly price, new sign-ups only.** Stored in `member_level_prices` (cents, $0.50 to $500.00). `billing.js` `planRows`
+  is the one reader: the plans, checkout and the card all use it. `subscriptions.price_cents` records what each subscription
+  was sold at; a price edit never touches a subscription. Checkout refuses (409) when the price the member was shown isn't
+  the price now, and when the plan's Stripe price isn't active, monthly, US dollars and exactly the saved amount.
+- **Switched off again:** names, lists and prices go back to the built-in ones together, for showing and for charging. The
+  edits are kept and come back with the switch. Members who joined at an edited price keep it. Module rules stay as saved.
+- **When Stripe is connected** (the owner's decision, not done): create a monthly USD price for each saved amount and paste its
+  id in Admin › Billing. After each price edit, create a new Stripe price (an amount can't be changed) and paste that id; leave
+  the old price active for the members on it. `plan_stripe_prices` remembers replaced ids, so their renewals still count.
+
+## Building a new module with the kit (KIT-001, Dec 18, 2026)
+
+Every module in the ecosystem plan is built in its own folder, `community-app/modules/<id>/`, with its own build files, by
+its own engineer, and plugs in without editing the shared files above. The kit does the registering for it.
+
+```
+pnpm new:module <id> --label "Name" [--kind feature --parent <switch>] [--group production|learning|...]
+pnpm gen:modules        # adds it to both Super Admin areas, mounts its routes and pages, copies its migrations
+pnpm check:modules      # the kit's checker (also the first step of pnpm build)
+```
+
+| In `modules/<id>/` | What it is |
+|---|---|
+| `module.json` | The manifest: id, kind (module or feature), parent, group, label, description, `defaultOn: false`, `level` (who can use it), `migrations.block`, `tables`. Schema: `src/core/modules/manifest.schema.json`. |
+| `MODULE.md` | What it is, its switch and level, how it is built, what happens while it is off. |
+| `ui/` | Its pages. `ui/index.ts` lists them; the app mounts each behind the switch (ModuleGate) and the level (KitScreen). |
+| `client/` | Its calls to the data service. |
+| `worker/routes.js` | Its data-service routes, mounted automatically. Each still names its module and policy. Paths start `/m/<id-with-dashes>/`. |
+| `migrations/` | Its own tables only, numbered inside its block in `modules/MIGRATION-BLOCKS.md` (append-only; new modules start at 0100). |
+| `i18n/{en,es,fr,pt}.json` | Its words (namespace `mod_<id>`); `module.label` and `module.description` are its switch's words in Admin › Modules. |
+| `tests/unit`, `tests/ui` | Vitest, run as the project `<id>` (found automatically: `pnpm test --project <id>`). |
+| `tests/worker`, `tests/e2e` | The real Worker (Miniflare), run by the data Worker's `npm test`. Add each file to `cloudflare/data/package.json` `scripts.test` (an explicit list); `pnpm check:modules` fails while one is missing. |
+| `package.json`, `tsconfig.json`, `vitest.config.ts` | The module's own build files. |
+
+**What the kit enforces** (`pnpm check:modules`, so `pnpm build` fails):
+
+- the switch starts off (`defaultOn: false`; on the data service a kit switch with **no row reads off**, and with no row the module answers 404 to everyone, the Super Admin and moderators too, since its tables may not exist yet; the team gets through once the row exists) and has a level rule;
+- the parent exists (a module, a core area or another kit module, never a feature);
+- it is in both Super Admin areas: Admin › Modules (`src/core/modules/manifests.generated.ts`) and the Super Admin site's catalog (`cloudflare/data/src/moduleCatalog.js`), with its words in all four languages;
+- its migrations are inside its reserved block, no number is used twice anywhere, and no migration touches a table outside the module's own `tables`;
+- no deep imports: a module uses the app only through `src/core/public.ts` (`@/core/public`) and the data service only through `cloudflare/data/src/public.js`. Outside `modules/`, only the generated wiring may import a module.
+
+**Member levels.** `level` uses the Collective+ names: `community`, `emerging`, `talent`, `creator`, `studio` (stored as
+`community`, `storyteller`, `talent`, `filmmaker`, `studio`), as `{ "min": "talent" }` or `{ "pick": ["talent", "creator"] }`,
+with `"below": "locked"` (default) or `"view"`. On the data service, `requireLevel(env, actor, '<id>')` checks the switch
+and then the level in force (the owner's setting in `module_access`, else `module.json`'s), through the same rule as every
+existing module (`collectivePlus.js` `ruleAllows`: the ladder while `collective_plus` is off, separate options while it is
+on). In the app, `useLevel(rule)` gives the same answer for the screen.
+
+**Menu groups.** Production and Learning are the groups for the new modules (both empty). Unlike the older group switches,
+`group_production` and `group_learning` start **off** (R-001): migration `0065_group_switches_off.sql` seeds their rows off,
+and they are in `MODULES_OFF_BY_DEFAULT` and the Worker's `SEEDED_OFF`. Both keep a toggle in Admin › Modules and in the Super
+Admin catalog. While Grouped menu is on, a module counts as off while its group's switch is off, so turning on a Production or
+Learning module while Grouped menu is on also needs its group switched on.
+
+**Samples.** `modules/_example_hello/` is a test-only sample made with the kit: one route, one page, one migration in the
+test-only block 9900–9909 and all four kinds of test. A sample (`"sample": true`, folder starting with `_`) is a switch only
+while the tests run, is never in the shipped catalog, its page is never mounted, and its routes answer only when the Worker
+has `KIT_SAMPLES = "on"` (only the tests set it).
+
+The steps below are for switches added to the existing site code; new modules use the kit.
+
 ## Adding a module
 
 1. **Pick the id, level and parent.** The parent is a module or a core area (`core_*`).
@@ -397,8 +518,9 @@ While it is off, every email is exactly as before, and the weekly summary queues
     - Fresh from the community: one featured Rough Cut with "Watch and cheer them on", then posts with "Read and reply".
     - "See everything on Discover", and a thank-you line before the sign-off.
     - The new members (joined in the last 7 days) and the featured Rough Cut (listed to all members in the last 14 days) are only gathered while the switch is on.
-  - **Sign-off:** the founder's, "See you on set," with a name and title. These are a **setting**, not written in the template: table `email_settings`, migration `0045`, changed with `GET`/`PUT /admin/email-settings` by the Super Admin, and each change is in the audit log. A guide email still signs as its guide.
-  - **Footer:** a darker band with a small logo, a line about the community, and why the email came. It has **Change how often · Unsubscribe** in gold on emails you can turn off, and **Email settings** on required ones. The site's address is at the bottom.
+  - **Sign-off:** the closing words ("See you on set,"; a guide email still signs as its guide), then the **signature area of the website's sign-up email** (EM-SIG-001, owner Dec 22, 2026; `src/emailSignatureArea.js`): Lights. Camera. Community., the photo, the handwritten signature, Joseph A. Eulo, Founder & Community Director, the email and website rows and the "Follow my work" icons. The phone row, WhatsApp and "Save my contact" show only when the data service has `SENDER_PHONE`, `WHATSAPP_FOUNDING_URL` and `CONTACT_CARD_URL` set (none are today). Pictures are the website's files (`https://www.theindiefilmcollective.org/assets/email/`). The `email_settings` name and title (migration `0045`, `GET`/`PUT /admin/email-settings`, audit logged) are still kept but no longer shown.
+  - **Footer:** the sign-up email's dark footer: Follow the collective (Facebook group), indie film collective inc., the nonprofit line, the street address, then why the email came, followed by **Change how often · Unsubscribe** on emails you can turn off and **Email settings** on required ones (the same addresses as before).
+- **Off or on, every email ends with that same signature area** (EM-SIG-001): while the switch is off, the plain emails end with it as a dark card, carrying their own unsubscribe link in its footer. Tests: `cloudflare/data/test/email-signature-area.test.mjs`.
   - **Mail apps:** `color-scheme: dark`, so mail apps leave the email as it is rather than inverting it. Plain text alongside, inline styles, 600px wide, a phone layout, and alt text on every picture.
   - **Subjects** are unchanged.
 - **The sign-in code keeps no links at all**, not even on the logo, as before.
@@ -462,6 +584,44 @@ A module in the **Sign-in & safety** group (no gate). It starts **off**: it is i
 - **Not enforced on the server yet.** The gate is in the app: a member who hasn't agreed could still call the data service directly. Server-side refusal of writes is a follow-up.
 - **Supabase** has no agreements: nobody is asked there.
 - **Tests:** `cloudflare/data/test/code-of-conduct.test.mjs`; `src/core/modules/welcomeModules.test.ts` (registration in both Super Admin areas, migration seeds off); `src/features/conduct/conduct.ui.test.tsx` (off, on, the tick, back to the page asked for, open pages, a stale version, the Welcome flow tab).
+
+## Kindness Code version 2 (`kindness_code_v2`)
+
+A feature under **Collective Kindness Code agreement** (`code_of_conduct`), in the **Sign-in & safety** group (KC-002, owner decision Dec 20, 2026: "V2, members re-accept"). It starts **off**: in `MODULES_OFF_BY_DEFAULT`, catalog `defaultOn: false`, in `moduleGate.js` `SEEDED_OFF`, seeded off by migration `0081_kindness_code_v2.sql`, and a missing row reads as off (no 500 before the migration). It shows in Admin and Super Admin, Modules, folded under the Kindness Code switch.
+
+- **The texts.** Version 2 is `src/legal/code-of-conduct.md` (DRAFT until the owner approves it); Version 1 is kept word for word in `src/legal/code-of-conduct-v1.md`. Their `Version:` lines equal `CONDUCT_VERSION_V2` and `CONDUCT_VERSION_V1` in `cloudflare/data/src/modules/conduct.js` (a worker test checks). The website keeps identical copies (`legal/code-of-conduct.md`, `legal/versions/code-of-conduct-v1.md`) behind its own setting `KINDNESS_VERSION` ("1" by default).
+- **Off.** The current version is 1: the card, the agree page and `/code-of-conduct` show Version 1, exactly as before. Nothing changes.
+- **On** (needs `code_of_conduct` on too). The current version is 2. A member whose newest agreement is an older version sees the same Kindness Code card once at sign-in, with "We’ve updated the Kindness Code." and a short line saying what's new, and must tick and agree to go on. `GET /conduct/status` returns `previous_version` for them. Members who never agreed see the normal card, at version 2.
+- **Stored.** A new `conduct_agreements` row for version 2 with the server's time (the version 1 row is kept). The first agreement to version 2 writes one audit line (area `members`, action `conduct_v2_agreed`, detail `{ version, previous_version }`).
+- **Switch back off.** Version 1 is current again; members who agreed to version 1 aren't asked.
+- **Teens and others.** No special case.
+- **Tests:** `cloudflare/data/test/kindness-code-v2.test.mjs`; `cloudflare/data/test/code-of-conduct.test.mjs`; `src/core/modules/welcomeModules.test.ts`; `src/features/conduct/conduct.ui.test.tsx`; `e2e/kindness-code-v2.spec.ts` (off, on, the re-accept at 1280 and 390).
+
+## Kindness Code in four cards (`kindness_cards_split`)
+
+A feature under **Collective Kindness Code agreement** (`code_of_conduct`), in the **Sign-in & safety** group (KC-004, owner Dec 20, 2026: "break that into separate cards so people can get a little bit at a time", four cards chosen). It starts **off**: in `MODULES_OFF_BY_DEFAULT`, catalog `defaultOn: false`, in `moduleGate.js` `SEEDED_OFF`, seeded off by migration `0086_kindness_cards_split.sql` (which stores nothing else). A missing row reads as off. Listed in both Super Admin areas (Admin, Modules and the Super Admin site's catalog).
+
+- **Off.** The single Kindness Code card shows exactly as today, in the sign-in pop-up and on `/welcome/code-of-conduct`.
+- **On** (needs `code_of_conduct` on too). The same screen as four short cards (`src/features/conduct/KindnessSteps.tsx`): 1. the welcome (or "We’ve updated the Kindness Code." for the Version 2 re-accept), eyebrow, title, subtitle and where it applies; 2. What we stand for; 3. We do and We don’t (side by side on a computer, stacked on a phone); 4. the report box, the membership note, the ONE tick box, Agree, errors and the version line. Each card fits a 390x844 phone screen without scrolling. Four dots and "Step X of 4" (a polite live region), Back and Next buttons, focus on each card's heading, "Read the full Code" on every card, and the slide-in is skipped under reduced motion.
+- **Words.** Every word is the single card's (the `conduct` namespace in en, es, fr, pt); only `Steps.progress`, `Steps.next` and `Steps.back` are new (flagged in `src/locales/review/conduct.md`).
+- **Stored.** Nothing new: the agreement is the same `/conduct/agree` call with the same version (Version 1, or Version 2 while `kindness_code_v2` is on).
+- **Tests:** `cloudflare/data/test/kindness-cards-split.test.mjs`; `src/features/conduct/kindnessSteps.ui.test.tsx`; `src/core/modules/welcomeModules.test.ts`; `e2e/kindness-cards-split.spec.ts` (off, on, on with Version 2, at 1280 and 390).
+
+## Messenger chat heads and one-to-one calls (`messenger_chat_heads`)
+
+A feature under **Messages** (`messages`), in the **Everyday** group (MSG-001, owner Dec 17, 2026: the docked chats should work like Facebook Messenger chat heads). It starts **off**: in `MODULES_OFF_BY_DEFAULT`, catalog `defaultOn: false`, in `moduleGate.js` `SEEDED_OFF`, seeded off by migration `0097_messenger_chat_heads.sql`. A missing row reads as off. Listed in both Super Admin areas (Admin, Modules and the Super Admin site's catalog). It also needs **Docked chat on desktop** (`docked_desktop_chat`) on; calls need **Cloudflare video** (`realtime_video` with its keys).
+
+- **Off.** Docked chat, the tabbed chat window and the Messages page are exactly as before (the Messages page's call buttons still post a meeting link).
+- **On.** Each docked chat window's top shows the person's photo, name and "Active now" or "Active 3h ago", with Call, Video call, Minimise and Close (`src/features/support/DockedChats.tsx`, `ChatHeads`). Minimise folds the chat into a round photo bubble on the right edge; the window stays mounted, so a click reopens it as it was left. Close removes the window and its bubble; the conversation stays in Messages and a new message from them brings a bubble back. Several minimised chats are several bubbles. Phones get the same, one chat window at a time.
+- **Calls.** Call and Video call ring the other member (`src/features/messenger/CallLayer.tsx`): the caller's window shows their photo, name and "Calling…", with camera, microphone and a red hang-up; the other member's screen shows an incoming-call window with Accept and Decline. Once answered, both join the call's Cloudflare Realtime room (the same `RealtimeRoom` as Meetings, through `POST /calls/realtime`): their video fills the window, your camera is small in the corner. A ring lasts 45 seconds, then reads missed. One call at a time per person.
+- **Ringing.** No push path reaches one member (the presence room only broadcasts who is online), so the app asks `GET /calls/incoming` every 4 seconds while it is open and the switch is on (8 seconds while the tab is hidden: 450 requests an hour for each tab left open in the background, 240 when it was 15 seconds).
+- **Ring sound** (MSG-004). The person called hears the Indie Film Collective ringtone (`public/audio/calls/ifc-ring-slate-v1.mp3`, made by `scripts/audio/ifc-ring-slate.py`), the caller a softer tone (`ringTones.ts`, made in code, which also has the fallback for when the file can't load; `ringSound.ts` plays them), at most 45 seconds, stopped by any answer, Silence (which doesn't decline), hang-up or leaving. One tab rings when several are open; answering or silencing in one quiets the others. The tab title takes turns with the caller's name; phones that can, vibrate. Browsers allow sound only after the member has clicked or tapped the page once since opening it; before that a call shows silently. On an iPhone the ring uses the "ambient" audio session, so the silent switch mutes it. The app has to be open.
+- **The video window** (MSG-004). 16:9 and up to 800 px wide on a computer; upright on phones and tablets in any orientation (told apart by `(hover: none) and (pointer: coarse)`, the `handheld:` variant in `styles.css`). It opens in the middle and can be moved by its top with a mouse, a finger or the handle's arrow keys (Enter or a double click puts it back); it stays fully on screen and is remembered for that call only (`useMovableWindow.ts`). A picture from an upright phone is shown whole in a wide window (`CallVideo.tsx`). The slate logo sits bottom right on a computer and top left on phones and tablets. Voice windows stay at the bottom and don't move.
+- **Rules.** Only members who may message each other can call (blocks either way, who-can-message, AI accounts). R-003: a call is readable and joinable by its two people only, the Super Admin included; nothing is recorded (`messenger_calls` keeps who, voice or video, and the times). "Active ... ago" (`messenger_last_active`, written at most once a minute by the ringing check) shows only to someone you already have a conversation with, never across a block, and never when "Show when I'm online" is off. Video counts toward the monthly Realtime cap.
+- **Group calls** (MSG-003, switch `messenger_group_calls`, off, seeded by `0098_messenger_group_calls.sql`; needs this switch too). **Add people** sits in the call window's row of controls, voice and video. It opens a search over the window (`AddPeople.tsx`); the people picked ring like any call (`POST /calls/:id/invite`), and their incoming card says who is calling and how many others are in it. From then on everyone is shown together (`CallGroup.tsx`): a grid that fits the window, or photos and names on a voice call, with name, muted and "Calling…". The call goes on when someone declines, misses it or leaves, and ends when fewer than two people are in it and nobody is being rung. Limits: `live_settings.meeting_participant_cap` people, the caller included; someone can be rung into one call three times, two minutes apart, plus hourly limits per pair, per person rung and per inviter. Whoever can't be added is only named ("can't be added right now"), never why, so a block can't be read from it. Only people in the call or being rung for it can read or join it. Off: calls are one to one, as before.
+- **Call notifications** (MSG-008, switch `messenger_call_push`, off, seeded by `0099_messenger_call_push.sql`; needs this switch, **Push notifications** and both OneSignal keys). When a call or group invite rings, `cloudflare/data/src/callPush.js` sends "X is calling you" through OneSignal at once (not the outbox), after the route has answered, high priority, for 45 seconds. Unanswered, "Missed call from X" takes its place: at once when the caller hangs up or their screen sees the ring end, otherwise by the minute job `settle-call-pushes`. Only to members with phone and browser notifications on; **Calls** in Settings turns these off (`messenger_call_push_off`). An app opened in the last 90 seconds gets 9 seconds to ring by itself first, and then no notification is sent. At most three per caller and member in ten minutes. Shows the caller's name in the member's language and opens their conversation; never message text. A shown notification can't be taken back when the call is answered on another device. iPhone allows web notifications only from the Home Screen: `public/manifest.webmanifest` makes that possible, and Settings says how. No service worker of our own; `OneSignalSDKWorker.js` is unchanged.
+- **Preview.** Calls ring and connect in this browser as a picture (no video service); a call ringing for the signed-in member can be placed in `localStorage` `ifc-demo-messenger-v1`.
+- **Tests:** `cloudflare/data/test/messenger-chat-heads.test.mjs`, `messenger-group-calls.test.mjs`, `messenger-call-push.test.mjs`; `src/features/outreach/outreach.ui.test.tsx`; `src/features/messenger/chatHeads.ui.test.tsx`, `useMovableWindow.test.tsx`, `ringSound.test.tsx`, `callGroup.test.tsx`; `src/core/modules/welcomeModules.test.ts`; `e2e/messenger-chat-heads.spec.ts`, `messenger-group-calls.spec.ts`, `messenger-call-push.spec.ts`.
 
 ## Required profile (`profile_required`)
 
@@ -557,6 +717,35 @@ A module in the **Staff & site** group. It starts **off**: in `MODULES_OFF_BY_DE
 - **Super Admin:** Admin, Hibernation (shown while the switch is on): counts of hibernated, warned and exempt members, each list with Wake (`hibernation_wake`) and Exempt / Stop exempting with a required reason (`hibernation_exempt`, `hibernation_unexempt`). All audited.
 - **Worker:** `cloudflare/data/src/modules/hibernation.js`; routes `GET /admin/hibernation`, `POST /admin/hibernation/:id/wake`, `POST /admin/hibernation/:id/exempt`. Table `member_activity`; column `sessions.seen_on`. **App:** `src/core/hibernation/`, `src/features/hibernation/`. **Tests:** `cloudflare/data/test/account-hibernation.test.mjs`, `src/core/hibernation/hibernationRules.test.ts`, `src/core/modules/welcomeModules.test.ts`, `src/features/hibernation/hibernation.ui.test.tsx`.
 
+## Member actions (`member_actions`)
+
+A module in the **Staff & site** group (MEM-001, owner decisions 2026-12-19). It starts **off**: in `MODULES_OFF_BY_DEFAULT`, catalog `defaultOn: false`, seeded off by migration `0069_member_actions.sql` (site range 0001–0099: member_actions extends the existing site, like 0080 for auditions). A missing row reads as off, and it is in `moduleGate.js` `SEEDED_OFF`, so before the migration every route answers 404 `module_off`. While off nothing changes, visibility included.
+
+- **Super Admin, Admin › Members:** a ⋯ menu on each card (not your own): Hibernate or Wake, Suspend… or Lift suspension, Delete member…. Each asks first; Delete has a second step where the member's name (any case) or `DELETE` must be typed.
+- **Hidden members** use the one shared rule, `profiles.trashed_at`, that every listing already reads. `member_status.hid_profile` records that member_actions set it, so Wake and Lift clear only what it set. Sessions end at once.
+- **Levels:** L1 reminder (not a sanction), L2 formal warning (logged, stays visible), L3 timed suspension (7 days, 30 on a repeat, lifts by itself: sign-in check and the `member-actions` job on `*/10 * * * *`), L4 immediate hold pending review (threats, sexual misconduct, unsafe-work pressure, hate speech, under review), L5 removal (Delete). Every sanction needs a reason (`kindness_code`, `under_review`, `threats`, `sexual_misconduct`, `unsafe_work_pressure`, `hate_speech`, `other` with a note).
+- **Sign-in:** a suspended member gets 403 `account_suspended` with the reason and end date (redirect sign-ins: `#ifc_error=account_suspended&ifc_reason=…&ifc_until=…`); the app shows the notice at `/account-suspended`. A member member_actions hibernated wakes on sign-in.
+- **AI Moderator:** `POST /moderation/ai/actions` with header `X-AI-Moderator-Key` (secret `AI_MODERATOR_KEY`; 404 while unset). It applies L1, L2 and a 7-day L4 by itself; anything else, and any sanction on staff, is a proposal a Super Admin confirms or rejects. Logged with actor "AI Moderator".
+- **Super Admin targets:** never yourself; a Super Admin can't be hibernated or deleted (change their role first); suspending one waits for a second Super Admin (`POST /admin/sanctions/:id/confirm`).
+- **Staff notices:** every sanction, proposal, pending confirm and appeal notifies everyone on staff in the app, once each: every moderator, admin and Super Admin (owner, 2026-12-19; the data service has no separate admin platform role yet, so `admin` matches nobody until one exists) (`member_sanctioned`, `sanction_proposed`, `sanction_needs_confirm`, `sanction_appeal`).
+- **Appeals:** within 14 days: `POST /me/sanctions/:id/appeal` (signed in), `POST /sanctions/:id/appeal-by-link` (the emailed link, for suspended members), `POST /admin/sanctions/:id/appeal` (staff, on a member's behalf). `POST /admin/appeals/:id/decide` by a moderator or Super Admin who did not apply it; overturning lifts at once.
+- **Delete** reuses `operations.js` `eraseStatements` and also removes DMs sent, comment and message reactions, poll votes, follows, connections, Rough Cuts entries, badges, owned projects, queued emails, the sign-up card (by profile or email) and its photo (FRONT_PHOTOS), and R2 uploads under `pictures/profile/<id>/`, `post-images/<id>/`, `portfolio/<id>/`, `project-files/<id>/`, `feedback-files/<id>/`, `pictures/project/<owned project>/` and each `originals/` copy. Credits on other people's projects keep the **name only** (`project_former_credits`; `films.film_people` `member_id` set to null). Kept: the "Deleted member" tombstone row, `account_deletions`, the 90-day handle hold, audit lines (ids, actions and counts; on the lines linked to the member by id, as actor, subject or a JSON value, her email, @handle and full name are replaced by "Deleted member" in the summary and in JSON string values, never in keys or on other people's lines; a name under four characters or a single common word is not looked for), credit names, backups until rotation.
+- **Every member-linked table** (review of PR #116): `src/memberLinks.js` lists every column that holds a profile id (all foreign keys to `profiles`, plus the by-columns without one) as delete, null or keep, and `eraseStatements` clears them all; `test/member-erase.test.mjs` fails when a migration adds one without a decision. The Super Admin Delete, the trash purge and the self-service delete share this erase. Kept: `audit_log` lines (ids, actions and counts; the deleted member's name, handle and email are scrubbed from their text, replaced by "Deleted member", in the same batch), `account_deletions`, the 90-day handle hold, `policy_acceptances` (append-only legal record) and the credits on other people's projects as the name only. A deleted profile keeps `trashed_at` set, so it is hidden wherever a trashed one is.
+- **Emails:** `member_hibernated`, `member_suspended` (the owner's text; L3 with end date, L4 under review), `member_deleted`. Each waits for approval in `member_action_emails` (seeded 0); `POST /admin/member-action-emails/:template/test` sends a sample only to the Super Admin who asks.
+- **Pages:** public `/community-standards` (linked from the Kindness Code page and the suspension email); staff guide in Admin › Moderation; `/appeal` for the emailed link.
+- **Activity record:** `audit_log` with `area = 'member_activity'`, `target_kind = 'member'`, `target_id` the member, and `action` one of `member_reminder`, `member_warning`, `member_suspended`, `member_hold`, `member_suspension_pending_confirm`, `member_sanction_proposed`, `member_proposal_confirmed`, `member_proposal_rejected`, `member_suspension_lifted`, `member_suspension_expired`, `member_hibernated`, `member_woken`, `member_removed`, `member_appeal_filed`, `member_appeal_upheld`, `member_appeal_overturned` (plus `member_email_approval`, `member_email_test` on the email template).
+- **Worker:** `cloudflare/data/src/modules/memberActions.js` (and changes in `auth/accounts.js`, `auth.js`, `signinMore.js`, `stats.js`, `projects.js`, `senders.js`, `operations.js`, `index.js`, `moduleGate.js`). **App:** `src/core/memberActions/`, `src/features/admin/members/`, `src/features/account/SuspensionNotice.tsx`, `AppealPage.tsx`, `src/features/conduct/CommunityStandardsPage.tsx`. **Tests:** `cloudflare/data/test/member-actions.test.mjs`, `test/pre-migration-switches.test.mjs`, `src/features/admin/members/memberActions.ui.test.tsx`, `src/core/modules/welcomeModules.test.ts`, `e2e/member-actions.spec.ts`.
+
+## Member activity page (`member_activity_page`)
+
+A module in the **Staff & site** group (ACT-001). It starts **off**: in `MODULES_OFF_BY_DEFAULT`, catalog `defaultOn: false`, seeded off by migration `0068_member_activity_page.sql` (site range 0001–0099: member_activity_page extends the existing site, like 0069 for member_actions). A missing row reads as off, and it is in `moduleGate.js` `SEEDED_OFF`, so before the migration the route answers 404 `module_off`, never 500. The switch shows in Admin › Modules and in the Super Admin site's Modules (both read the catalog).
+
+- **Where:** the **Activity** link on a member's card in Admin › Members (Super Admin), and next to a reported member in the Moderation queue (moderators), opens `/admin/members/:id/activity`. Data: `GET /admin/members/:id/activity?filter=&cursor=&limit=` (`cloudflare/data/src/modules/memberActivityPage.js`).
+- **What it shows:** what is already on record, newest first, nothing newly tracked: audit-log lines whose subject is the member (MEM-001's `member_activity` lines included), sign-ins still on record, joining and handle changes, hibernation notices, posts and comments, projects started and joined, invites, sign-up cards, referrals, the Kindness Code, policies, the tour, and reports (filed, about them with the reporter never named, resolved). Each entry: time in the viewer's time zone, who did it (AI Moderator, a staff member by name, or Member), a plain description and the reason where there is one.
+- **Filters:** All, Moderation, Account, Profile, Posts & comments, Projects, Invites & onboarding, Staff actions. A button shows only when it has entries; the choice is kept in the address (`?filter=`). Pages of 25 with Load more.
+- **Who:** the Super Admin sees everything. Moderators see the Moderation filter only (they decide appeals under MEM-001, so they need that history, and nothing else), and never for a moderator's or the Super Admin's account (owner decision on PR #117: 403, and no Activity link next to staff accounts in the Moderation queue). Nobody sees their own page; View as sees nothing.
+- **Privacy (R-003):** no ballot choices (only audit lines whose subject is the member are read, and ballots are not), no direct-message text, no blocks, no audit before/after values. Every page request ("Load more" included) is audited with an `access` line (`member_activity_view`, ids and the filter only), at most one line per viewer, per member, per filter, per 10 minutes; those lines are not shown on the page. The "Load more" cursor is signed (HMAC-SHA-256 with `AUTH_SECRET`) for that viewer, member and filter; an unsigned, edited or borrowed cursor is refused with 400.
+
 ## Collective+ levels (`collective_plus`)
 
 A module in the **You** group, with no parent. It starts **off**: in `MODULES_OFF_BY_DEFAULT`, catalog `defaultOn: false`, seeded off by migration `0060_collective_plus.sql`. Plan: `docs/collective-plus/modules/01-collective-plus-levels/` on the docs branch. The owner chose separate options on Dec 18, 2026.
@@ -587,15 +776,17 @@ This switch is a feature of **Onboarding**, in the **Outreach** group, and it ne
 
 This switch is a feature of **Onboarding**, in the **Outreach** group, and it needs Onboarding on. It starts **off**: it is in `MODULES_OFF_BY_DEFAULT`, the catalog has `defaultOn: false`, and migration `0062_front_door_v2.sql` seeds it off (the same migration adds the nullable columns `photo_key`, `bio` and `pronouns` to `onboarding_signups`). The owner's plan (Dec 18, 2026, "One front door", part 2) is that the website card fills the new member's profile.
 
-- **The copy from the website.** While it's on, the 10-minute copy (`frontSiteSync.js`) also reads the website card's `photo_key`, `bio` and `pronouns`, each only once that column exists on the website side. A photo key must look like `signup/<uuid>.jpg`, the bio can be up to 160 characters and pronouns up to 40; anything else is dropped (stored as null).
+- **The copy from the website.** The 10-minute copy (`frontSiteSync.js`) also reads the website card's `photo_key`, `bio` and `pronouns`, each only once that column exists on the website side, and stores them on the community card whatever the switch, once migration 0062 has added the columns here (PHOTO-001, Dec 19, 2026: photos taken while the switch is off must not be lost). Only showing them and using them on the claim wait for the switch: turn it on and every earlier photo appears. The invite's answer to the browser never carries them. A photo key must look like `signup/<uuid>.jpg`, the bio can be up to 160 characters and pronouns up to 40; anything else is dropped (stored as null).
 - **What the Super Admin sees.** Admin › Members › Onboarding shows the card's photo in the community's avatar shape (a rounded square, the design-system `Avatar`), the pronouns next to the name, and the bio as a quote. The photo is private. It's fetched with the Super Admin's sign-in from `GET /admin/onboarding/:id/photo` (Super Admin only, `Cache-Control: private, no-store`, 404 when there's no photo). The photo's storage key never leaves the data service; the list only says `has_photo`.
 - **When the invited person joins.** The claim (`POST /onboarding/claim`) does the following only for the call that claimed the card. The photo is copied into the community's media bucket as the member's avatar, at the path their own upload would use (`pictures/profile/<id>/avatar/800/<file>.jpg`, with the original under `originals/`), and only if they have no picture yet. The bio and pronouns fill only empty ones; pronouns longer than the profile's 30-character limit aren't carried. The first-run setup steps that are now answered are marked done (`photo` when a photo was copied, `basics` when the name and place are set, `roles` when they have a role, `bio` when they have a bio), so setup doesn't ask again.
-- **Removing a card** also deletes its photo from the website's bucket.
+- **Removing a card** also deletes its photo, whatever the switch.
+- **The photo moves, it isn't kept twice.** Once the claim has copied the photo into the member's avatar, the sign-up original is deleted and the card's `photo_key` cleared. If the member already has a picture, the original is deleted without copying. If the copy fails (missing object, not a JPEG, too big, a storage error), nothing is deleted: the original waits for the backstop below.
+- **The daily backstop.** While the switch is on, a daily job (`signup-photos`, on the existing `0 9 * * *` cron) lists only `signup/` in the media bucket and deletes (a) photos no community card points to and no website card names for someone who isn't yet a member of more than 30 days, once they are more than 2 days old, and (b) photos of cards joined more than 30 days ago. At most 200 a run (the rest wait for the next day); claimed cards' keys are cleared in batches; only counts are logged. Off, it does nothing (R-001). Photos saved while the switch is off are stored and carried onto their cards, so they show once it's on; the job doesn't run while it's off. The check against the website's cards stays as a safety net for cards the copy hasn't brought over yet.
 - **What the website stored (agreement, policies read, place, roles).** While it's on, the Super Admin's list (`GET /admin/onboarding`, `websiteCard.js`) also reads, live and read only from `FRONT_DB`, what the website holds for the cards on screen: the agreement (`consent` `launch-v1` or `launch-v2`, with `consent_at`, the website's server time), the policy events in its `signup_events` (`policy_opened`, `policy_listen_started`, `policy_listened`, `policy_reached_end`, `policy_confirmed`, detail `<doc> v<version> at <iso>`), `country_name`, `region_code`, `place_label`, `role_2` and `role_3` (as role labels) and the pronouns (used when the community's copy has none). It's read live, not copied, because the 10-minute copy takes each card once while a new card can be saved again on the website (a newer agreement, more policies read). The card shows "Agreed to Terms, Privacy and The Collective Kindness Code · date and time" for `launch-v2`, "Agreed to get an invite at launch" for the older `launch-v1` (which covered only the launch invite), and "No agreement recorded" when none is stored. When `FRONT_DB` isn't bound or can't be read, `website` is `null` and the card says it couldn't check, never that nothing was agreed. The place shows the picked city's label when it agrees with the card's city and country, otherwise the city, the region by name (never a bare code like `05`) and the country's name. Only counts are logged. Emails are asked 90 at a time (D1 takes 100 values a statement).
 - **The card's avatar.** Every card on the Super Admin's list has an avatar in the member shape (the design-system `Avatar`, a rounded square). In order: once the person has joined (`status` `joined` with a `profile_id`), the list carries their public profile card (`member`: id, handle, name, avatar; `null` when the account is gone) and the card shows their own community picture; else the website card's photo, fetched as above; else their initials. The storage key is never sent. The website photo is asked for only when its card scrolls into view, and kept as an object URL while the section is open (`cardPhotoCache.ts`), so re-renders don't ask again; leaving the section revokes them. The whole avatar is part of this switch (R-001): off, cards look as before.
-- **The website's bucket.** Photos live in the private R2 bucket `ifc-front-signup-photos` (JPEG, 512 × 512, up to 300 KB), bound as `FRONT_PHOTOS` in the data Worker's production environment only. The bucket must be created before a deploy that carries the binding. Without it (staging, rehearsal, dev) there's no photo, and everything else still works.
-- **When it's off:** the copy, the Admin list and the claim work as before.
-- **Tests:** `cloudflare/data/test/front-door-v2.test.mjs`, `cloudflare/data/test/website-card.test.mjs`, `src/features/admin/onboarding.ui.test.tsx`, plus the switch registration in `src/core/modules/welcomeModules.test.ts`.
+- **Where the photos live.** In the community's main media bucket (`ifc-media-prod`, the `MEDIA` binding) under the private folder `signup/` (`signup/<uuid>.jpg`, JPEG, 512 × 512, up to 300 KB; owner decision 2026-12-19, replacing the separate bucket `ifc-front-signup-photos`). The public media Worker never serves `signup/` (it serves only `pictures/`, and signs links only for its private folders), and `cloudflare/media/test/worker.test.ts` guards that. The media backup (`mediaBackup.js`) leaves `signup/` out, so no sign-up photo outlives its card there. Staging, rehearsal and dev have no website photos: the photo route answers 404 and the card shows initials; everything else still works.
+- **When it's off:** the Admin list, the photo route and the claim work as before; the copy still stores the three fields on the card (hidden).
+- **Tests:** `cloudflare/data/test/front-door-v2.test.mjs`, `cloudflare/data/test/website-card.test.mjs`, `cloudflare/data/test/media-backup.test.mjs` (signup/ not backed up), `cloudflare/media/test/worker.test.ts` (signup/ never served), `src/features/admin/onboarding.ui.test.tsx`, plus the switch registration in `src/core/modules/welcomeModules.test.ts`.
 
 ## Email tracking (`email_tracking`)
 
@@ -608,6 +799,25 @@ This switch is a feature of **Onboarding**, in the **Outreach** group, and it ne
 - **When it's off:** no row, no tag on the invite, and the webhook answers 404.
 - **Setting it up (owner):** `wrangler secret put BREVO_WEBHOOK_TOKEN` with a long random value; apply migration 0063; create the webhook with Brevo's API (`POST https://api.brevo.com/v3/webhooks`, with the account's API key) and the body `{"type": "transactional", "url": "https://<data worker>/hooks/brevo", "description": "IFC sign-up email tracking", "events": ["request", "delivered", "opened", "uniqueOpened", "click", "hardBounce", "softBounce", "blocked", "invalid", "error", "spam", "unsubscribed"], "auth": {"type": "bearer", "token": "<the same value>"}}` (or the dashboard's Transactional › Settings › Webhooks form, choosing bearer token authentication where it offers it); the address carries no secret. Then turn the switch on. The privacy policy should say that sign-up emails count opens and clicks.
 - **Tests:** `cloudflare/data/test/email-tracking.test.mjs`, `src/features/admin/onboarding.ui.test.tsx`, plus the switch registration in `src/core/modules/welcomeModules.test.ts`.
+
+## Teen membership (`teen_membership`)
+
+A module in the **Sign-in & safety** group, with no parent. It starts **off**: in `MODULES_OFF_BY_DEFAULT`, catalog `defaultOn: false`, seeded off by migration `0070_teen_membership.sql`, and in the data service's `SEEDED_OFF` list so a missing row closes its routes for everyone. Plan: `docs/teen-membership/` (TEEN-001, module 01). **The beta stays 18+.** A youth-safety lawyer must review before launch (`docs/teen-membership/LEGAL-REVIEW.md`).
+
+- **What it holds:** each account's age band in `member_age` (no row means an ordinary adult; birth dates are never returned), and the one shared teen rule, `teenRule` in `cloudflare/data/src/rules/teen.js`, with an app twin in `src/core/teen/teenRules.ts` checked by a parity test. Unknown bands are treated as teens (fail closed).
+- **Interlock:** Admin › Modules refuses to turn `teen_membership` on until every teen safety switch is on, a lawyer has marked a place rule Reviewed and the safeguarding launch checklist is done (those come in later teen modules, so for now it cannot be turned on). While any teen account exists, it and its safety switches cannot be turned off. Every request to turn it on is checked, even when the switch row is missing (before migration 0070) or already on. In Admin › Modules a missing row for any switch in `SEEDED_OFF` reads as off, so turning one on from no row is a real change and writes its "Turned on" audit line.
+- **Routes:** `GET /teen/me` (member; 404 while off) and `GET /admin/teen/overview` (Super Admin; counts and launch blockers only, open while off for setup).
+
+## Teen place rules (`teen_jurisdiction_rules`)
+
+A feature of **Teen membership**, in the **Sign-in & safety** group, and it needs Teen membership on. It starts **off**: in `MODULES_OFF_BY_DEFAULT`, catalog `defaultOn: false`, seeded off by migration `0071_teen_place_rules.sql`, and in the data service's `SEEDED_OFF` list so a missing row closes its routes for everyone. Plan: `docs/teen-membership/modules/04-jurisdiction-rules/` (TEEN-001, module 04). **The code decides no law.**
+
+- **What it holds:** `teen_place_rules`, one row per country (`GB`) or country and US state (`US-NJ`): whether teens may join (allow, allow with steps, block), the minimum age, until what age a guardian must agree, the age of majority, the lawyer's extra steps, and the review status (needs legal review or reviewed, with who reviewed it, when, and a review-by date). The migration seeds a few placeholder rows, all blocked and needs legal review, with no legal conclusion in them.
+- **Fail closed:** a place with no row, a row not marked reviewed, a blocked place or a missing age all mean teens can't join from there. The most specific row wins; a country row speaks for its states only when the lawyer ticks "covers regions". Editing a reviewed rule puts it back to needs legal review unless the same save marks it reviewed again. Teen age numbers live only in `cloudflare/data/src/rules/teenPlaces.js` (a test checks the rest of the Worker).
+- **Routes:** `GET /admin/teen/places` and `PUT /admin/teen/places/:code` (Super Admin only; every save audited with before and after; open to the Super Admin while off so the rules can be set up before launch; a passed review-by date is flagged). `placeRuleFor()` is the read modules 02 and 03 use; it says no while this switch is off.
+- **Launch interlock:** Teen membership's launch check now needs a reviewed rule that lets teens join (a reviewed block doesn't count).
+- **Not yet built:** the Admin › Teen membership › Place rules screen (a follow-up pull request); until then the rules are set through the API.
+- **Tests:** `cloudflare/data/test/teen-place-rules.test.mjs`, plus the switch registration in `src/core/modules/welcomeModules.test.ts`.
 
 ## Invitation Management Card (`admin_card_v2`)
 
@@ -622,3 +832,56 @@ This switch is a feature of **Onboarding**, in the **Outreach** group, and it ne
 - **Reads.** D1 statements for one list load (60 cards, sign-in read excluded): switches off 3 (before 3); front_door_v2 and email_tracking on, this switch off 8 (before 8, on the stack-002 base); all on 9 (before 8), the extra one being the referral lookup, skipped when no card has a code. The switch itself is read inside the main query. Opening a card makes no request.
 - **When it's off:** today's card exactly, no new requests, and the three routes answer 404.
 - **Tests:** `cloudflare/data/test/invitation-card.test.mjs` (including a database without migration 0064), `cloudflare/data/test/senders.test.mjs`, `src/core/onboardingSignups/invitationRules.test.ts`, `src/features/admin/invitations/invitationCard.ui.test.tsx`, browser tests `e2e/invitation-card.spec.ts`, part of `pnpm test` where Chromium is installed (see `e2e/README.md`), plus the switch registration in `src/core/modules/welcomeModules.test.ts`.
+
+## Auditions under Casting calls (`casting_open_window`, `casting_rules_sides`, `casting_fair_play`, `casting_self_tapes`, `casting_review_room`) and My auditions (`audition_tracker`)
+
+Six switches, all features of **Casting calls**, in the **Work** group, each needing Casting calls on. All start **off**: they are in `MODULES_OFF_BY_DEFAULT`, the catalog has `defaultOn: false`, and migration `0080_casting_auditions.sql` seeds their rows off and adds the tables `casting_call_extras`, `application_tapes` and `audition_reviews`. The first five came from the ifc-auditions branch (Joey, Dec 13, 2026); AUD-001 (Dec 18, 2026) brought them up to date and added My auditions. The migration was numbered 0052 on its old branch; it is 0080 now because 0052 is taken.
+
+- **Self-tapes are links, not uploads** (owner, Dec 18, 2026: "Links first, uploads later"). An actor applying to a self-tape call gives a link to a private video on YouTube (including unlisted and youtu.be), Vimeo, Google Drive or Dropbox. The link must be http(s), on that exact host, with a path, no username, password or port, no spaces, and at most 500 characters (`isTapeLink`, the same rules in `auditions.js` and `src/core/auditions/types.ts`). Anything else is refused with "Add a link to your self-tape on YouTube, Vimeo, Google Drive or Dropbox." Tapes are always shown as a plain link that opens in a new tab (`rel="noopener noreferrer nofollow"`), never played or embedded on the page. Real uploads are a later module (`self_tape_upload`).
+- **My auditions** (`audition_tracker`): the actor's own page at `/casting/auditions`, with a link on Casting calls and Studio › Casting while the switch is on. It lists every casting call they applied to: the role, the tape link they sent, where it stands (sent, shortlisted, callback, booked, passed, withdrawn), and when it was sent, last updated and closes. A callback time shows only while the review room is on. It comes from `GET /auditions/me`, which answers an empty list when signed out or switched off and never returns the poster's stars or notes.
+- **Before the migration runs:** the switches read off (no row means off), the routes make no queries against the new tables, and every audition route answers normally or with a kind refusal ("Auditions need their database update first (migration 0080)."), never a 500.
+- **When they're off:** nothing shows, apply works as before, and `/auditions/me` answers an empty list.
+- **Tests:** `cloudflare/data/test/casting-auditions.test.mjs`, `src/features/auditions/auditions.ui.test.tsx`, `src/features/auditions/myAuditions.ui.test.tsx`.
+
+## Member colour themes (`member_themes`)
+
+A feature under Profiles, in the **You** group (THEMES-001, owner Dec 2026: "I want to create a set of appearance choices with colors that complement each other for users to choose from", "Give me two more light options", "Can we make the clapperboard in the logo change color too depending on what the user chooses?", "We will use the slate logo for both light and dark options"). It starts **off**: in `MODULES_OFF_BY_DEFAULT`, catalog `defaultOn: false`, seeded off by migration `0085_member_themes.sql` and in `moduleGate.js` `SEEDED_OFF`, so a missing switch row reads off and the routes answer 404 before the migration.
+
+- **Themes:** `src/core/themes/themes.ts`, one line per theme: dark Golden Hour (default, today's look, sets nothing), Noir, Technicolor, Blue Hour, Darkroom, Neon Night; light Script Paper, Daylight, Matinee, Location Scout. To drop one, delete its line and run `pnpm gen:modules` (regenerates `cloudflare/data/src/themeIds.generated.js`) and `python3 scripts/themes/recolor-logo.py` if a theme's colours change.
+- **Switch on:** Settings › Appearance shows swatch cards (grouped Dark and Light, one radio group) instead of Dark / Light / Match my device. Choosing applies at once: the tokens are set inline on `<html>` (they win over the layout and accent rules), `data-theme` follows the theme's mode, `data-palette` names it. The accent picker is hidden while a theme other than Golden Hour is chosen; the member's accent pick is kept and returns with Golden Hour. Badges, passes, role colours, scores and LIVE labels keep their usual colours.
+- **Saved:** in this browser (`ifc-member-themes-v1`, plus `ifc-theme-v1`, the copy index.html's first-paint script reads so the theme never flashes gold) and on the account: `account_settings.palette` (null = not chosen, so the old dark / light choice still applies; no CHECK, so dropping a theme stays one line). Routes `GET /me/theme` and `PUT /me/theme` (member; 404 `module_off` while off; View as refused).
+- **Logo:** `scripts/themes/recolor-logo.py` writes `src/assets/brand/themes/ifc-logo-{hero,body,arm}-<theme>.webp`: gold (the clapper and COLLECTIVE) becomes the theme accent at the same lightness; on light themes the white "indie film" becomes the theme's text colour; the red dot, edges and alpha are kept. Light themes show this clapper logo instead of the light wordmark. Only the active theme's file is downloaded. Golden Hour uses the original files unchanged.
+- **Switch off:** everything exactly as before, including the dark / light choice and `member_accent`; saved themes come back when it is switched on.
+- **Contrast:** `src/test/themes.contrast.test.ts` checks every theme at WCAG AA.
+
+## Email tracking details, sent copies and daily digest (`email_insights`)
+
+A feature under Onboarding, in the **Outreach** group (EMAILSEND-003, owner Dec 20, 2026). It also needs **Email tracking** (`email_tracking`) on; its route, job and screens check that. It starts **off**: in `MODULES_OFF_BY_DEFAULT`, catalog `defaultOn: false`, seeded off by migration `0074_email_insights.sql` and in `moduleGate.js` `SEEDED_OFF`, so a missing switch row reads off and the route answers 404 before the migration.
+
+- **Tiles and details:** each onboarding email shows Delivered · Opened · Clicked (filled when it happened), and a bounce or spam report in red. The details list the times and note that Apple Mail can count opens the person never made (clicks are reliable). All from Brevo's webhook events (`email_events`, migration 0063), which already drop repeats and match the website's sign-up confirmation (tag `front-site-confirmation`) to email 1 on the card by recipient.
+- **View sent copy:** `GET /admin/onboarding/email/sent-copy?signupId=&email=` (Super Admin). Each invite sent while on keeps a row in `email_sent_copies`: card, email, address, wording version id and number, first name, layout, Brevo message id, time. Never a token or a link. The copy is drawn again with a placeholder join link and every link turned off. Rows go with the card, the account, and after 12 months.
+- **Daily digest:** job `email-digest` in the `0 9 * * *` cron (`src/modules/emailDigest.js`). Every Super Admin (read from `profiles`) gets one email of their own, never BCC: per email, how many people it went to in the last 24 hours and how many were delivered, opened, clicked, bounced or marked as spam. Counts only. Skipped when nothing was sent; once a day (`email_digest_runs`).
+- **Switch off:** cards exactly as before, no copies kept, no digest.
+- **Tests:** `cloudflare/data/test/email-insights.test.mjs`, `src/features/admin/emailActivity/emailInsights.ui.test.tsx`, `e2e/email-insights.spec.ts`.
+
+## More role categories (`role_categories_v2`)
+
+A feature of **Profiles** (`core_profiles`), in the **You** group. Starts **off**: it is in `MODULES_OFF_BY_DEFAULT` and the data service's `SEEDED_OFF`, the catalog has `defaultOn: false`, and migration `0067_role_categories_v2.sql` seeds its row off. The migration adds no role rows, so a fresh database stays fresh for `tools/seed-reference` and the data move: the five categories and their 20 roles are added to `role_categories` and `roles` when the Super Admin turns the switch on (`insert or ignore`, so a hand-made role with the same id is left as it is; turning it off keeps them).
+
+- **The categories and roles** (ids as in `src/core/taxonomy/config.ts` `categoriesV2`, `rolesV2`): Film Lover (`film-fan`, `festival-goer`, `critic`, `podcaster`, `film-club-host`), Sponsor (`sponsor`, `brand-partner`, `investor`), Supporter (`donor`, `venue-owner`, `volunteer`), Industry (`agent-manager`, `distributor`, `festival-programmer`, `publicist`, `sales-agent`, plus the existing `casting-director`, linked through `categoryLinks`, so it stays one role under Filmmaker › Directing), Learning (`student`, `film-teacher`, `mentor`, `aspiring-filmmaker`).
+- **On:** the role picker (profile editor, onboarding) shows the five categories after Actor, Artist and Filmmaker; the Members directory filters by them (Industry's role list includes Casting Director; filtering by the Industry category itself matches only its own roles); the website sign-up card's new role ids, and its older `emerging`, carry over as the community's role names (`src/roleCategoriesV2.js` `bridgeRoleLabels`, `WEBSITE_ROLE_LINKS`).
+- **When it's off:** the role lists, directory filters and the website bridge are exactly as before. The new roles can't be newly chosen (profile save, onboarding, Super Admin add member), no role is added to or moved into a new category, and a member who already holds one keeps it (its name still shows).
+- **Before the migration runs:** the switch reads off (no row), nothing reads a new row, and nothing answers 500.
+- **Website:** site-ifc-landing-org module `role-categories-v2` (off by default) adds the same groups to the sign-up card. Turn this switch on first, or together.
+- **Tests:** `cloudflare/data/test/role-categories-v2.test.mjs`, `src/features/profiles/roles/roleCategoriesV2.ui.test.tsx`, browser tests `e2e/role-categories-v2.spec.ts`.
+
+## Live from the camera over Cloudflare Realtime (LIVE-004)
+
+Not a module of its own: a camera provider, `cloudflare_realtime`, next to Cloudflare Stream Live, Agora and Zoom in Admin, Live. Not picked by default. It needs `realtime_video` on with `CLOUDFLARE_REALTIME_APP_ID` and `CLOUDFLARE_REALTIME_APP_SECRET`, and camera Live switched on. Who may host and who may watch are the rules Live already had.
+
+- **How it runs.** `cloudflare/data/src/modules/liveRealtime.js` (`POST /live/realtime`) and `src/core/live/liveStream.ts`. The host's browser sends the camera and sound once; each viewer has a connection that only receives. Who may watch is asked again at every step (viewers every 30 seconds, the host every 15), and losing the Room or the tier ends the picture. Both sides connect again by themselves when the network changes.
+- **Limits.** `live_settings.live_viewer_limit` (100; 1 to 500), taken in one statement so the last seat goes to one person. `live_settings.live_monthly_gb_cap` (400), a part of the shared `realtime_monthly_gb_cap`. At 80 percent the host sees it and the Super Admin gets one notice a month. At Live's limit no new Live starts and nobody new joins, but people watching can stay; at the shared cap everything stops.
+- **The count.** Each viewer's video, at 0.6 GB an hour, from connecting to 75 seconds after their last sign of life at most. The host's picture is held to 1.2 Mbit/s so the estimate holds. `realtime_usage.live_stream_minutes` is Live's part of `stream_minutes`.
+- **Load.** Measured in the test: a viewer's check reads about 18 rows and writes 1. A hundred viewers are about 12,000 requests, 216,000 rows read and 12,000 written an hour.
+- **Replays.** As with the other providers, the host's browser records and uploads to Cloudflare Stream. Without Stream's keys nothing is recorded and the page says so.
+- **Tests.** `cloudflare/data/test/live-realtime.test.mjs`, `src/core/live/liveStream.test.ts`, `src/features/live/realtimeStage.ui.test.tsx`, `e2e/live-realtime.spec.ts` (real WebRTC in the test browser, through a relay in the page).

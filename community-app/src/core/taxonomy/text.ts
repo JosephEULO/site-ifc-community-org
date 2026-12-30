@@ -5,11 +5,11 @@
  * stay as chosen unless they are one of the built-in titles (Actor / Actress).
  */
 import { t } from '@/core/i18n';
-import { categories as configCategories, departments as configDepartments, portfolioSections as configSections, roles as configRoles, type FieldDef } from './config';
+import { categories as configCategories, categoriesV2 as configCategoriesV2, departments as configDepartments, portfolioSections as configSections, roles as configRoles, rolesV2 as configRolesV2, type FieldDef } from './config';
 import type { MemberGroup, MemberGroupPart } from './groups';
 
-const builtInRole = (id: string) => configRoles.find((r) => r.id === id);
-const builtInCategory = (id: string) => configCategories.find((c) => c.id === id);
+const builtInRole = (id: string) => configRoles.find((r) => r.id === id) ?? configRolesV2.find((r) => r.id === id);
+const builtInCategory = (id: string) => configCategories.find((c) => c.id === id) ?? configCategoriesV2.find((c) => c.id === id);
 const builtInDepartment = (id: string) => configDepartments.find((d) => d.id === id);
 const builtInSection = (id: string) => configSections.find((s) => s.id === id);
 

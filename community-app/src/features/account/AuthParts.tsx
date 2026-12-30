@@ -1,6 +1,6 @@
 /**
  * Pieces shared by the sign-in, join and password screens: the page frame, the password field with
- * its rules, the Google and Facebook buttons, and how the preview's demo answers are shown.
+ * its rules, the official Google, Facebook and Apple buttons and the passkey button, and how the preview's demo answers are shown.
  */
 import clsx from 'clsx';
 import { useQuery } from '@tanstack/react-query';
@@ -11,6 +11,10 @@ import { getSignInOptions, passkeysSupported, signInWithPasskey } from '@/core/a
 import { markFacebookSignInStarted } from '@/core/auth/facebookEmail';
 import { t as translate, useT } from '@/core/i18n';
 import { Card, Field, inputClass } from '@/design-system';
+import { AppleMark, FacebookMark, GoogleMark, PasskeyMark } from './BrandMarks';
+
+/** Each provider's own mark, beside its words on the official button. */
+const BRAND_MARK: Record<OAuthProvider, (props: { className?: string }) => React.ReactElement> = { google: GoogleMark, facebook: FacebookMark, apple: AppleMark };
 
 /** True when the only answer is the preview's "this uses demo accounts" note, not a real problem. */
 export const isDemoAnswer = (errors: string[]) => errors.length === 1 && errors[0] === demoAuthMessage();
@@ -121,19 +125,23 @@ export function OAuthButtons({ verb, join, beforeStart, onStarted }: { verb?: st
 
   return (
     <div className="flex flex-col gap-3">
-      <div className={clsx('grid gap-3', providers.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2')}>
+      {/* One under the other, full width, so each company's button keeps its own shape and words on a phone. */}
+      <div className="flex flex-col gap-3">
         {providers.map((p) => {
           const on = enabled.includes(p.id);
+          const Mark = BRAND_MARK[p.id];
           return (
             <button
               key={p.id}
               type="button"
+              data-provider={p.id}
               onClick={() => void go(p.id, p.label)}
               disabled={busy !== null}
-              className="flex flex-wrap items-center justify-center gap-2 border border-line bg-surface-2 px-4 py-3 text-sm transition hover:border-tungsten disabled:opacity-60"
+              className={clsx('signin-brand', `signin-brand-${p.id}`)}
             >
+              <Mark className="signin-brand-mark" />
               <span>{t('OAuthButtons.withProvider', { verb: verb ?? t('OAuthButtons.continue'), provider: p.label })}</span>
-              {!on && <span className="border border-line px-1.5 py-px text-[9px] font-semibold uppercase tracking-[0.14em] text-muted">{t('OAuthButtons.comingSoon')}</span>}
+              {!on && <span className="signin-brand-soon">{t('OAuthButtons.comingSoon')}</span>}
             </button>
           );
         })}
@@ -163,9 +171,10 @@ export function PasskeySignInButton({ onSignedIn }: { onSignedIn: () => void | P
   }
   return (
     <div className="flex flex-col gap-2">
-      <button type="button" onClick={() => void go()} disabled={busy}
-        className="flex items-center justify-center gap-2 border border-line bg-surface-2 px-4 py-3 text-sm transition hover:border-tungsten disabled:opacity-60">
-        {busy ? t('PasskeySignIn.waiting') : t('PasskeySignIn.button')}
+      <button type="button" onClick={() => void go()} disabled={busy} data-provider="passkey"
+        className="signin-brand signin-brand-passkey">
+        <PasskeyMark className="signin-brand-mark" />
+        <span>{busy ? t('PasskeySignIn.waiting') : t('PasskeySignIn.button')}</span>
       </button>
       {message && <p role="status" className="text-sm text-muted">{message}</p>}
     </div>

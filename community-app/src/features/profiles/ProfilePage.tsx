@@ -1,10 +1,8 @@
 import { ConnectButton } from '@/features/connections/ConnectButton';
 import { useQuery } from '@tanstack/react-query';
-import { MyBadgesCard } from '../badges/MyBadgesCard';
 import { PinnedBadges } from '../badges/PinnedBadges';
 import { ProfileChapterInvite } from '../chapters/ChapterAccess';
 import { ProfileChapters } from '../chapters/ProfileChapters';
-import { MemberScoreCard } from '../memberScore/MemberScoreCard';
 import { EngagementCard } from '@/features/engagement/EngagementCard';
 import clsx from 'clsx';
 import { Navigate, useParams, useSearchParams } from 'react-router';
@@ -13,6 +11,7 @@ import { canEditMemberImages, canEditMemberProfile } from '@/core/permissions';
 import { HeroBanner } from '../hero/HeroBanner';
 import { isSuperAdmin } from '@/core/permissions';
 import { useRefreshAfterPicture } from '../media/usePictureSaver';
+import { useCurrentAddress } from './currentAddress';
 import { useViewer } from '@/core/auth/useViewer';
 import { categoryText, profileCategory } from '@/core/taxonomy';
 import { useT } from '@/core/i18n';
@@ -36,10 +35,13 @@ export function ProfilePage() {
   // Shaped for whoever is asking: a signed-out visitor gets only the card of a members-only profile.
   const { data: page, isLoading } = useQuery({ queryKey: ['member', handle, account.id], queryFn: () => getProfilePage(viewer, handle) });
   const member = page?.member;
+  const movedTo = useCurrentAddress(member);
   const { data: feed } = useQuery({ queryKey: ['feed', account.id], queryFn: () => getFeed(viewer), enabled: Boolean(page?.full) });
 
   if (isLoading) return <Skeleton className="h-96" />;
   if (!member) return <EmptyState page title={t('memberNotFound')} action={<ButtonLink to="/members" variant="secondary">{t('browseMembers')}</ButtonLink>} />;
+  // An old handle's link moves on to the member's current one (FOUNDER-001).
+  if (movedTo) return <Navigate to={movedTo} replace state={{ moved: true }} />;
   // An AI guide has its own page, for members only (custom guides, 2026-11-13).
   if (member.isAi && !member.isDemo) return <Navigate to={`/guides/${member.handle}`} replace />;
   if (!page.full) return <ProfileCardView member={member} />;
@@ -102,13 +104,10 @@ export function ProfilePage() {
       </Card>
       )}
 
-      {/* The member's own private score (Joey, Nov 17); never on anyone else's profile. */}
-      {isOwner && <MemberScoreCard />}
       {/* The Engagement Card (Joey, Nov 30): numbers only; the data service decides who sees it. */}
-      <EngagementCard memberId={member.id} />
-      {/* Badges (Nov 17): pinned ones for everyone; the member's own full set, private, only to them. */}
+      {!isOwner && <EngagementCard memberId={member.id} />}
+      {/* The badges the member pinned, for everyone. Their full set is on their Home (BADGE-001). */}
       <PinnedBadges memberId={member.id} />
-      {isOwner && <MyBadgesCard />}
       {/* Chapters (Nov 18): the chapters they joined; on their own profile, choosing them. */}
       <ProfileChapters memberId={member.id} isOwner={isOwner} />
       {/* Invites (Nov 20: "Unless invited"): the Super Admin and a chapter's coordinators invite a member from elsewhere. */}

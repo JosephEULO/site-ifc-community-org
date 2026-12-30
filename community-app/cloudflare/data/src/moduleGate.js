@@ -6,6 +6,7 @@
 // viewing the site as a member level is a member here. A missing switch row means on (moduleOn), so defaults don't change.
 import { moduleOn, gateOf, gateOpen } from './modules.js';
 import { json } from './http.js';
+import { isKitModule, kitModuleOn, switchRowExists } from './entitlements.js';
 
 /** One literal read per switch, so the module-catalog test can see each one is read. */
 const SWITCHES = {
@@ -48,25 +49,16 @@ const SHARED_WORDS = 'Casting calls and the job board are switched off right now
 
 const isTeam = (actor) => actor.signedIn && (actor.role === 'moderator' || actor.role === 'super_admin');
 
-/**
- * Whether a switch row exists, for SEEDED_OFF. A row that exists is remembered in this isolate for ROW_TTL_MS, so these
- * modules' requests don't each read it; a missing row is never remembered, so the first request after the migration
- * runs sees the new row at once. (Rows are not deleted; if one were, this isolate would notice within ROW_TTL_MS.)
- */
-const ROW_TTL_MS = 60_000;
-const rowsSeen = new WeakMap(); // env.DB -> Map(id -> time seen)
-async function switchRowExists(env, id) {
-  let seen = rowsSeen.get(env.DB);
-  if (!seen) { seen = new Map(); rowsSeen.set(env.DB, seen); }
-  const at = seen.get(id);
-  if (at !== undefined && Date.now() - at < ROW_TTL_MS) return true;
-  const exists = Boolean(await env.DB.prepare('select 1 from community_modules where id = ?1').bind(id).first());
-  if (exists) seen.set(id, Date.now()); else seen.delete(id);
-  return exists;
-}
-
 /** The 404 to send when the route's module is switched off for this person, or null to carry on. */
 export async function moduleOffResponse(env, route, actor) {
+  // Kit modules (modules/<id>/, KIT-001): a missing switch row reads OFF, and the parent must be on too. Only their own
+  // routes come here, so the existing routes make no extra query. With no row at all the module is closed for everyone,
+  // the team too, as for SEEDED_OFF: its tables may not exist yet, so no handler may run. The team passes once the row exists.
+  if (isKitModule(route.module)) {
+    if (!(await switchRowExists(env, route.module))) return json({ error: 'module_off', errors: [GATE_WORDS] }, 404);
+    if (isTeam(actor) || (await kitModuleOn(env, route.module))) return null;
+    return json({ error: 'module_off', errors: [GATE_WORDS] }, 404);
+  }
   const check = SWITCHES[route.module];
   const key = `${route.method} ${route.path}`;
   // A module seeded off by a migration numbered 0053 or later, with no switch row at all: the Worker is newer than the database
@@ -90,9 +82,13 @@ export async function moduleOffResponse(env, route, actor) {
   return json({ error: 'module_off', errors: [words] }, 404);
 }
 
-/** Off-to-start modules whose migration (numbered 0053 or later) seeds the switch row and adds their tables or columns. */
+/** Off-to-start modules whose migration (numbered 0053 or later; 0080 for the casting_* auditions switches and audition_tracker; 0069 for member_actions; 0068 for member_activity_page; 0066 for feedback_card; 0081 for kindness_code_v2; 0086 for kindness_cards_split; 0087 for member_levels_editor; 0092 for newsletter_subscribers_view; 0097 for messenger_chat_heads; 0098 for messenger_group_calls; 0099 for messenger_call_push; 0084 for near_me) seeds the switch row and adds their tables or columns. */
 export const SEEDED_OFF = new Set(['code_of_conduct', 'profile_required', 'bug_report_v2', 'feature_suggestions', 'beta_builder_scorecard',
-  'guided_tour', 'link_hints', 'account_hibernation', 'beta_points', 'collective_plus', 'invite_only_join', 'front_door_v2', 'email_tracking', 'admin_card_v2',
+  'guided_tour', 'link_hints', 'account_hibernation', 'beta_points', 'collective_plus', 'invite_only_join', 'front_door_v2', 'email_tracking', 'admin_card_v2', 'teen_membership', 'teen_jurisdiction_rules',
+  'group_production', 'group_learning', 'role_categories_v2',
+  'casting_self_tapes', 'casting_open_window', 'casting_rules_sides', 'casting_fair_play', 'casting_review_room', 'audition_tracker',
+  'member_actions', 'member_themes', 'member_activity_page', 'email_send_controls', 'email_insights', 'feedback_card', 'signup_card_edit', 'kindness_code_v2', 'kindness_cards_split',
+  'newsletter_subscribers_view', 'messenger_chat_heads', 'messenger_group_calls', 'messenger_call_push', 'member_levels_editor', 'near_me', 'quiet_online_dot', 'chat_icon_setting', 'handle_choice', 'member_notice_emails',
   'beta_rewards']);
 
 /** The modules this file gates (for tests). */

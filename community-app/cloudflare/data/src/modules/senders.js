@@ -49,7 +49,12 @@ import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { moduleOn } from '../modules.js';
 import { runEmailRetention, emailTrackingOn } from './emailTracking.js';
+import { fillWording, liveWording, LINK_DAYS, linksInHtml, linksInText, linkWordsOnly, missingLinks, wordingLinks, LINK_NOT_SET } from './emailWording.js';
+import { emailInsightsOn, recordSentCopy, runSentCopyRetention } from './emailInsights.js';
+import { runEmailDigest } from './emailDigest.js';
 import { demoOn } from '../profiles.js';
+import { ONESIGNAL_ENDPOINT, oneSignalConfig, pushUrl, DEFAULT_SITE } from '../oneSignal.js';
+import { settleCallPushes } from '../callPush.js';
 import { btrim, chars } from '../rules/profile.js';
 import { serviceModuleReady } from './services.js';
 import { runUpkeep, issueMemberInviteToken } from './operations.js';
@@ -62,12 +67,17 @@ import { recordPendingInviteRequests } from './inviteRequestCredit.js';
 import { runGreenRoomsBackfill } from './greenRooms.js';
 import { runParticipationSync } from './builder.js';
 import { runHibernation } from './hibernation.js';
+import { runMemberActions, issueAppealLink } from './memberActions.js';
 import { runMediaBackup, checkMediaBackup } from './mediaBackup.js';
+import { runSignupPhotoCleanup } from './frontDoorV2.js';
 import { runListingArchive } from './listings.js';
 import { runChapterRoles } from './chapterRoles.js';
 import { runChapterMeetups } from './chapterMeetups.js';
+import { NOTICE_TEMPLATE, dropNoticeEmail, noticeEmailRoutes, prepareNoticeEmail, renderNoticeEmail, runNoticeEmails } from './noticeEmails.js';
 import { moduleAccessFor } from './projects.js';
+import { editedLevelName } from '../levelEdits.js';
 import { brandedEmail, emailTemplateV2On, emailSignature, layoutWords, emailButton, DEFAULT_SIGNATURE } from '../emailLayout.js';
+import { signatureAreaBlock, signatureAreaOptions } from '../emailSignatureArea.js';
 import { sendTransactionalEmail, fallbackReady, senderOrder, primaryOf, providerReady, brevoKey, senderOf, updatesSenderOf, ACCOUNT_SENDER_NAME, storedMessageId, RESEND_ID_PREFIX, CLOUDFLARE_ID_PREFIX } from '../email.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
@@ -81,7 +91,6 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const isSuperAdmin = (actor) => actor.signedIn && actor.role === 'super_admin';
 
 /** The community's address for links: APP_ORIGIN's first entry, as the Edge Functions read it. */
-const DEFAULT_SITE = 'https://community.theindiefilmcollective.org';
 export const siteUrl = (env) => String(env.APP_ORIGIN || DEFAULT_SITE).split(',')[0].trim().replace(/\/+$/, '');
 /** This data service's own public address (for the newsletter's one-click unsubscribe), or null when it isn't known. */
 function publicUrl(env) {
@@ -120,6 +129,18 @@ export async function brevoRoom(env) {
     and (provider_message_id is null or (provider_message_id not like ?2 and provider_message_id not like ?3))`)
     .bind(nyDayStart(), `${RESEND_ID_PREFIX}%`, `${CLOUDFLARE_ID_PREFIX}%`).first();
   return 300 - ((d?.sent ?? 0) + (d?.confirms ?? 0) + (d?.invites ?? 0)) - (outbox?.n ?? 0);
+}
+
+/**
+ * What the emails about who reached out may use (noticeEmails.js): the lower of the count above and Brevo's allowance less
+ * every email it took today (email_send_counts, sign-in codes too, and the newsletter's, which that table leaves out), less
+ * the emails already waiting.
+ */
+export async function noticeRoom(env) {
+  const all = await env.DB.prepare("select n from email_send_counts where day = ?1 and provider = 'brevo' and outcome = 'sent'").bind(nyToday()).first();
+  const letters = await env.DB.prepare('select sent + confirms as n from newsletter_daily where day = ?1').bind(nyToday()).first();
+  const waiting = await env.DB.prepare("select count(*) as n from email_outbox where status = 'queued'").first();
+  return Math.min(await brevoRoom(env), 300 - (all?.n ?? 0) - (letters?.n ?? 0)) - (waiting?.n ?? 0);
 }
 
 // Brevo and OneSignal ----------------------------------------------------------------------------------------------
@@ -186,20 +207,6 @@ async function brevoSendUpdate(env, cfg, to, email, opts) {
   if (updates === cfg || !r.senderRejected) return r;
   console.log(`email-send ${JSON.stringify({ kind: opts?.tags?.[0] ?? 'email', provider: 'brevo', outcome: 'sender_refused', detail: 'updates_sender' })}`);
   return brevoSend({ ...cfg, replyTo: updates.replyTo }, to, email, opts);
-}
-
-export const ONESIGNAL_ENDPOINT = 'https://api.onesignal.com/notifications';
-
-function oneSignalConfig(env) {
-  const appId = typeof env.ONESIGNAL_APP_ID === 'string' ? env.ONESIGNAL_APP_ID.trim() : '';
-  const apiKey = typeof env.ONESIGNAL_API_KEY === 'string' ? env.ONESIGNAL_API_KEY.trim() : '';
-  return appId && apiKey ? { appId, apiKey } : null;
-}
-
-/** _shared/onesignal.ts pushUrl: only addresses inside the site; a link that isn't a plain path falls back to Notifications. */
-export function pushUrl(site, link) {
-  const base = site.split(',')[0].trim().replace(/\/+$/, '');
-  return base + (/^\/[A-Za-z0-9/_?=&-]*$/.test(link) && !link.startsWith('//') ? link : '/notifications');
 }
 
 /** _shared/onesignal.ts sendPush */
@@ -275,7 +282,7 @@ function emailLang(lang) {
 const en = {
   locale: 'en-US',
   hi: (name) => `Hi ${name || 'there'},`,
-  tierNames: { storyteller: 'Emerging Storyteller', talent: 'Talent', filmmaker: 'Filmmaker', studio: 'Studio' },
+  tierNames: { storyteller: 'Collective+ Emerging', talent: 'Collective+ Talent', filmmaker: 'Collective+ Creator', talent_creator: 'Collective+ Talent & Creator', studio: 'Studio' },
   membershipWord: 'membership',
   signOff: 'Joseph Eulo\nIndie Film Lab',
   footer: 'You’re getting this because you applied to Indie Film Lab. Emails about your application are always sent; they can’t be switched off.',
@@ -334,6 +341,25 @@ const en = {
     change: (url) => `To change tier or cancel before then, open Manage billing: ${url}`,
     thanks: 'Thanks for trying it. I hope it’s been useful.',
   },
+  memberAction: {
+    reasons: { kindness_code: 'Kindness Code violation', under_review: 'Under review', threats: 'Threats', sexual_misconduct: 'Sexual misconduct', unsafe_work_pressure: 'Unsafe-work pressure', hate_speech: 'Hate speech', other: 'A breach of the community rules' },
+    hibernatedSubject: 'Your account is hibernated',
+    hibernated: 'The team has hibernated your Indie Film Collective account. It is hidden from the community for now, and nothing has been deleted.',
+    hibernatedBack: (url) => `Sign in at ${url} any time to bring it back.`,
+    deletedSubject: 'Your account has been removed',
+    deleted: 'The team has removed your Indie Film Collective account, with the posts, comments and files it held. This can’t be undone.',
+    deletedHelp: 'If you think this is a mistake, reply to this email.',
+    suspendedSubject: 'Your Indie Film Collective account is suspended',
+    suspendedUntil: (when) => `Your account in the Indie Film Collective community is suspended until ${when}.`,
+    suspendedReview: 'Your account in the Indie Film Collective community is suspended while we review what happened.',
+    why: (reason) => `Why: ${reason}, under our Kindness Code.`,
+    standards: (url) => `Read our Community Standards: ${url}`,
+    meanwhile: "While you're suspended, you can't post or send messages, and your profile won't appear in the community. Your work, credits and profile are kept safe.",
+    appealLink: (days, url) => `If you think this is a mistake, you can appeal within ${days} days here: ${url}. A person on our team will review it, and it won't be the person who made this decision.`,
+    endsAuto: 'When the suspension ends, your account comes back automatically.',
+    decision: "We'll let you know our decision within 7 days.",
+    signOff: 'With care,\nThe IFC Community Team',
+  },
   hibernation: {
     subject: 'Your account will be hidden in 7 days',
     soon: (days, when) => `You haven’t used the community in a while. In ${days} days${when ? `, on ${when},` : ''} your account will be hibernated: hidden from the directory, search and profile pages. Nothing is deleted.`,
@@ -343,7 +369,7 @@ const en = {
     subject: 'Your membership payment didn’t go through',
     didnt: 'Your latest membership payment didn’t go through. Stripe will try the card again on its own.',
     keep: (until, url) => `You keep everything${until ? ` until ${until}` : ' for now'}. To update your card, open Manage billing: ${url}`,
-    after: 'If it isn’t sorted by then, your account moves to the free Community Member tier. Nothing is deleted, and you can upgrade again any time.',
+    after: 'If it isn’t sorted by then, your account moves to the free Community level. Nothing is deleted, and you can upgrade again any time.',
   },
   lab: {
     receivedAgainSubject: 'Your updated Indie Film Lab application is in',
@@ -372,7 +398,7 @@ const en = {
 const es = {
   locale: 'es',
   hi: (name) => (name ? `Hola, ${name}:` : 'Hola:'),
-  tierNames: { storyteller: 'Emerging Storyteller', talent: 'Talento', filmmaker: 'Cineasta', studio: 'Estudio' },
+  tierNames: { storyteller: 'Collective+ Emerging', talent: 'Collective+ Talent', filmmaker: 'Collective+ Creator', talent_creator: 'Collective+ Talent & Creator', studio: 'Studio' },
   membershipWord: 'membresía',
   signOff: 'Joseph Eulo\nIndie Film Lab',
   footer: 'Recibes este correo porque solicitaste unirte a Indie Film Lab. Los correos sobre tu solicitud siempre se envían; no se pueden desactivar.',
@@ -431,6 +457,25 @@ const es = {
     change: (url) => `Para cambiar de nivel o cancelar antes, abre Administrar facturación: ${url}`,
     thanks: 'Gracias por probarlo. Espero que te haya sido útil.',
   },
+  memberAction: {
+    reasons: { kindness_code: 'Infracción del Código de Amabilidad', under_review: 'En revisión', threats: 'Amenazas', sexual_misconduct: 'Conducta sexual inapropiada', unsafe_work_pressure: 'Presión para trabajar sin seguridad', hate_speech: 'Discurso de odio', other: 'Un incumplimiento de las normas de la comunidad' },
+    hibernatedSubject: 'Tu cuenta está en reposo',
+    hibernated: 'El equipo ha puesto en reposo tu cuenta de Indie Film Collective. Por ahora está oculta para la comunidad y no se ha borrado nada.',
+    hibernatedBack: (url) => `Inicia sesión en ${url} cuando quieras para recuperarla.`,
+    deletedSubject: 'Tu cuenta ha sido eliminada',
+    deleted: 'El equipo ha eliminado tu cuenta de Indie Film Collective, con las publicaciones, comentarios y archivos que tenía. No se puede deshacer.',
+    deletedHelp: 'Si crees que es un error, responde a este correo.',
+    suspendedSubject: 'Tu cuenta de Indie Film Collective está suspendida',
+    suspendedUntil: (when) => `Tu cuenta en la comunidad de Indie Film Collective está suspendida hasta el ${when}.`,
+    suspendedReview: 'Tu cuenta en la comunidad de Indie Film Collective está suspendida mientras revisamos lo que pasó.',
+    why: (reason) => `Motivo: ${reason}, según nuestro Código de Amabilidad.`,
+    standards: (url) => `Lee nuestras Normas de la Comunidad: ${url}`,
+    meanwhile: 'Mientras estés suspendido, no puedes publicar ni enviar mensajes, y tu perfil no aparecerá en la comunidad. Tu trabajo, tus créditos y tu perfil se conservan.',
+    appealLink: (days, url) => `Si crees que es un error, puedes apelar en un plazo de ${days} días aquí: ${url}. Lo revisará una persona de nuestro equipo, y no será quien tomó esta decisión.`,
+    endsAuto: 'Cuando termine la suspensión, tu cuenta volverá automáticamente.',
+    decision: 'Te comunicaremos nuestra decisión en un plazo de 7 días.',
+    signOff: 'Con cariño,\nEl equipo de la comunidad IFC',
+  },
   hibernation: {
     subject: 'Tu cuenta se ocultará en 7 días',
     soon: (days, when) => `Hace tiempo que no usas la comunidad. En ${days} días${when ? `, el ${when},` : ''} tu cuenta pasará a estar en reposo: oculta del directorio, de la búsqueda y de los perfiles. No se borra nada.`,
@@ -440,7 +485,7 @@ const es = {
     subject: 'El pago de tu membresía no se completó',
     didnt: 'El último pago de tu membresía no se completó. Stripe volverá a intentar el cobro a la tarjeta por su cuenta.',
     keep: (until, url) => `Conservas todo${until ? ` hasta el ${until}` : ' por ahora'}. Para actualizar tu tarjeta, abre Administrar facturación: ${url}`,
-    after: 'Si no se resuelve para entonces, tu cuenta pasará al nivel gratuito de Miembro de la comunidad. No se borra nada y puedes volver a mejorar tu plan cuando quieras.',
+    after: 'Si no se resuelve para entonces, tu cuenta pasará al nivel gratuito Comunidad. No se borra nada y puedes volver a mejorar tu plan cuando quieras.',
   },
   lab: {
     receivedAgainSubject: 'Recibimos tu solicitud actualizada a Indie Film Lab',
@@ -469,7 +514,7 @@ const es = {
 const fr = {
   locale: 'fr-FR',
   hi: (name) => (name ? `Bonjour ${name},` : 'Bonjour,'),
-  tierNames: { storyteller: 'Emerging Storyteller', talent: 'Talent', filmmaker: 'Cinéaste', studio: 'Studio' },
+  tierNames: { storyteller: 'Collective+ Emerging', talent: 'Collective+ Talent', filmmaker: 'Collective+ Creator', talent_creator: 'Collective+ Talent & Creator', studio: 'Studio' },
   membershipWord: 'abonnement',
   signOff: 'Joseph Eulo\nIndie Film Lab',
   footer: 'Vous recevez ce message parce que vous avez postulé à Indie Film Lab. Les e-mails concernant votre candidature sont toujours envoyés ; ils ne peuvent pas être désactivés.',
@@ -528,6 +573,25 @@ const fr = {
     change: (url) => `Pour changer de formule ou annuler d’ici là, ouvrez Gérer la facturation : ${url}`,
     thanks: 'Merci de l’avoir essayé. J’espère qu’il vous a été utile.',
   },
+  memberAction: {
+    reasons: { kindness_code: 'Infraction au Code de bienveillance', under_review: 'En cours d’examen', threats: 'Menaces', sexual_misconduct: 'Inconduite sexuelle', unsafe_work_pressure: 'Pressions pour travailler dangereusement', hate_speech: 'Propos haineux', other: 'Un manquement aux règles de la communauté' },
+    hibernatedSubject: 'Votre compte est en veille',
+    hibernated: 'L’équipe a mis votre compte Indie Film Collective en veille. Il est masqué de la communauté pour l’instant, et rien n’a été supprimé.',
+    hibernatedBack: (url) => `Connectez-vous sur ${url} à tout moment pour le réactiver.`,
+    deletedSubject: 'Votre compte a été supprimé',
+    deleted: 'L’équipe a supprimé votre compte Indie Film Collective, avec les publications, commentaires et fichiers qu’il contenait. C’est irréversible.',
+    deletedHelp: 'Si vous pensez qu’il s’agit d’une erreur, répondez à cet e-mail.',
+    suspendedSubject: 'Votre compte Indie Film Collective est suspendu',
+    suspendedUntil: (when) => `Votre compte dans la communauté Indie Film Collective est suspendu jusqu’au ${when}.`,
+    suspendedReview: 'Votre compte dans la communauté Indie Film Collective est suspendu le temps que nous examinions ce qui s’est passé.',
+    why: (reason) => `Motif : ${reason}, au titre de notre Code de bienveillance.`,
+    standards: (url) => `Lisez nos Règles de la communauté : ${url}`,
+    meanwhile: 'Pendant la suspension, vous ne pouvez ni publier ni envoyer de messages, et votre profil n’apparaît pas dans la communauté. Votre travail, vos crédits et votre profil sont conservés.',
+    appealLink: (days, url) => `Si vous pensez qu’il s’agit d’une erreur, vous pouvez faire appel dans les ${days} jours ici : ${url}. Une personne de notre équipe l’examinera, et ce ne sera pas celle qui a pris cette décision.`,
+    endsAuto: 'À la fin de la suspension, votre compte revient automatiquement.',
+    decision: 'Nous vous ferons connaître notre décision sous 7 jours.',
+    signOff: 'Avec bienveillance,\nL’équipe de la communauté IFC',
+  },
   hibernation: {
     subject: 'Votre compte sera masqué dans 7 jours',
     soon: (days, when) => `Vous n’avez pas utilisé la communauté depuis un moment. Dans ${days} jours${when ? `, le ${when},` : ''} votre compte sera mis en veille : masqué de l’annuaire, de la recherche et des pages de profil. Rien n’est supprimé.`,
@@ -537,7 +601,7 @@ const fr = {
     subject: 'Le paiement de votre abonnement n’a pas abouti',
     didnt: 'Le dernier paiement de votre abonnement n’a pas abouti. Stripe réessaiera automatiquement la carte.',
     keep: (until, url) => `Vous conservez tout${until ? ` jusqu’au ${until}` : ' pour le moment'}. Pour mettre à jour votre carte, ouvrez Gérer la facturation : ${url}`,
-    after: 'Si ce n’est pas réglé d’ici là, votre compte passera à la formule gratuite Membre de la communauté. Rien n’est supprimé, et vous pourrez reprendre une formule supérieure à tout moment.',
+    after: 'Si ce n’est pas réglé d’ici là, votre compte passera à la formule gratuite Communauté. Rien n’est supprimé, et vous pourrez reprendre une formule supérieure à tout moment.',
   },
   lab: {
     receivedAgainSubject: 'Votre candidature mise à jour à Indie Film Lab est bien arrivée',
@@ -566,7 +630,7 @@ const fr = {
 const pt = {
   locale: 'pt-BR',
   hi: (name) => (name ? `Olá, ${name},` : 'Olá,'),
-  tierNames: { storyteller: 'Emerging Storyteller', talent: 'Talento', filmmaker: 'Cineasta', studio: 'Estúdio' },
+  tierNames: { storyteller: 'Collective+ Emerging', talent: 'Collective+ Talent', filmmaker: 'Collective+ Creator', talent_creator: 'Collective+ Talent & Creator', studio: 'Studio' },
   membershipWord: 'assinatura',
   signOff: 'Joseph Eulo\nIndie Film Lab',
   footer: 'Você está recebendo este e-mail porque se candidatou ao Indie Film Lab. Os e-mails sobre a sua candidatura são sempre enviados; não é possível desativá-los.',
@@ -625,6 +689,25 @@ const pt = {
     change: (url) => `Para mudar de plano ou cancelar antes disso, abra Gerenciar cobrança: ${url}`,
     thanks: 'Obrigado por experimentar. Espero que tenha sido útil.',
   },
+  memberAction: {
+    reasons: { kindness_code: 'Violação do Código de Gentileza', under_review: 'Em análise', threats: 'Ameaças', sexual_misconduct: 'Má conduta sexual', unsafe_work_pressure: 'Pressão para trabalhar sem segurança', hate_speech: 'Discurso de ódio', other: 'Uma violação das regras da comunidade' },
+    hibernatedSubject: 'Sua conta está em hibernação',
+    hibernated: 'A equipe colocou sua conta do Indie Film Collective em hibernação. Por enquanto ela está oculta da comunidade, e nada foi apagado.',
+    hibernatedBack: (url) => `Entre em ${url} quando quiser para trazê-la de volta.`,
+    deletedSubject: 'Sua conta foi removida',
+    deleted: 'A equipe removeu sua conta do Indie Film Collective, com as publicações, comentários e arquivos que ela tinha. Isso não pode ser desfeito.',
+    deletedHelp: 'Se você acha que é um engano, responda a este e-mail.',
+    suspendedSubject: 'Sua conta do Indie Film Collective está suspensa',
+    suspendedUntil: (when) => `Sua conta na comunidade do Indie Film Collective está suspensa até ${when}.`,
+    suspendedReview: 'Sua conta na comunidade do Indie Film Collective está suspensa enquanto analisamos o que aconteceu.',
+    why: (reason) => `Motivo: ${reason}, conforme o nosso Código de Gentileza.`,
+    standards: (url) => `Leia nossas Normas da Comunidade: ${url}`,
+    meanwhile: 'Enquanto estiver suspenso, você não pode publicar nem enviar mensagens, e seu perfil não aparece na comunidade. Seu trabalho, seus créditos e seu perfil ficam guardados.',
+    appealLink: (days, url) => `Se você acha que é um engano, pode recorrer em até ${days} dias aqui: ${url}. Uma pessoa da nossa equipe vai analisar, e não será quem tomou esta decisão.`,
+    endsAuto: 'Quando a suspensão terminar, sua conta volta automaticamente.',
+    decision: 'Vamos informar nossa decisão em até 7 dias.',
+    signOff: 'Com carinho,\nA equipe da comunidade IFC',
+  },
   hibernation: {
     subject: 'Sua conta será ocultada em 7 dias',
     soon: (days, when) => `Faz tempo que você não usa a comunidade. Em ${days} dias${when ? `, em ${when},` : ''} sua conta entrará em hibernação: oculta do diretório, da busca e das páginas de perfil. Nada é apagado.`,
@@ -634,7 +717,7 @@ const pt = {
     subject: 'O pagamento da sua assinatura não foi concluído',
     didnt: 'O último pagamento da sua assinatura não foi concluído. A Stripe vai tentar cobrar o cartão de novo automaticamente.',
     keep: (until, url) => `Você mantém tudo${until ? ` até ${until}` : ' por enquanto'}. Para atualizar seu cartão, abra Gerenciar cobrança: ${url}`,
-    after: 'Se não for resolvido até lá, sua conta passa para o plano gratuito de Membro da comunidade. Nada é apagado, e você pode fazer upgrade de novo quando quiser.',
+    after: 'Se não for resolvido até lá, sua conta passa para o plano gratuito Comunidade. Nada é apagado, e você pode fazer upgrade de novo quando quiser.',
   },
   lab: {
     receivedAgainSubject: 'Recebemos sua candidatura atualizada ao Indie Film Lab',
@@ -668,9 +751,9 @@ function emailWords(lang) {
 
 // ---- The site's emails: supabase/functions/_shared/email.ts (the templates and renderEmail), copied as it is ----
 const EMAIL_TEMPLATES = ['lab_received', 'lab_info_requested', 'lab_approved', 'lab_declined'];
-const MEMBERSHIP_EMAIL_TEMPLATES = ['trial_ending', 'payment_failed', 'hibernation_warning'];
+const MEMBERSHIP_EMAIL_TEMPLATES = ['trial_ending', 'payment_failed', 'hibernation_warning', 'member_hibernated', 'member_suspended', 'member_deleted'];
 const OPERATIONS_EMAIL_TEMPLATES = ['member_invite', 'bug_report', 'support_person', 'health_alert'];
-const COMMUNITY_EMAIL_TEMPLATES = ['weekly_digest'];
+const COMMUNITY_EMAIL_TEMPLATES = ['weekly_digest', NOTICE_TEMPLATE];
 const GUIDE_EMAIL_TEMPLATES = ['guide_welcome', 'guide_checkin', 'guide_note'];
 const TEMPLATE_NAMES = {
   lab_received: 'Application received',
@@ -680,11 +763,15 @@ const TEMPLATE_NAMES = {
   trial_ending: 'Trial ending',
   payment_failed: 'Payment failed',
   hibernation_warning: 'Account hibernation warning',
+  member_hibernated: 'Member hibernated',
+  member_suspended: 'Member suspended',
+  member_deleted: 'Member removed',
   member_invite: 'Member invite',
   bug_report: 'Bug report',
   support_person: 'Support: a member wants a person',
   health_alert: 'Site health alert',
   weekly_digest: 'Weekly summary',
+  member_notices: 'Someone reached out',
   guide_welcome: 'Guide: welcome',
   guide_checkin: 'Guide: check-in',
   guide_note: 'Guide: a note',
@@ -703,6 +790,10 @@ function isGuide(template) {
 }
 function isOperations(template) {
   return OPERATIONS_EMAIL_TEMPLATES.includes(template);
+}
+/** member_actions' three emails sign as the community team (the owner's text). */
+function isMemberAction(template) {
+  return template === 'member_hibernated' || template === 'member_suspended' || template === 'member_deleted';
 }
 function isMembership(template) {
   return MEMBERSHIP_EMAIL_TEMPLATES.includes(template);
@@ -735,7 +826,7 @@ function paragraphs(template, data, siteUrl, w) {
   const lab = `${trimSlash(siteUrl)}/lab`;
   const quote = message ? [{ text: message, quote: true }] : [];
   const billing = `${trimSlash(siteUrl)}/settings#membership`;
-  const tierName = w.tierNames[String(data.tier ?? '')] ?? w.membershipWord;
+  const tierName = data.levelName ?? w.tierNames[String(data.tier ?? '')] ?? w.membershipWord;
   const who = (s) => (s ?? '').trim() || null;
   if (isGuide(template)) {
     const words = plainMessage(data.message);
@@ -812,6 +903,22 @@ function paragraphs(template, data, siteUrl, w) {
         subject: w.payment.subject,
         body: [hi, { text: w.payment.didnt }, { text: w.payment.keep(longDate(data.graceUntil, w.locale), billing) }, { text: w.payment.after }],
       };
+    case 'member_hibernated':
+      return { subject: w.memberAction.hibernatedSubject, body: [hi, { text: w.memberAction.hibernated }, { text: w.memberAction.hibernatedBack(`${trimSlash(siteUrl)}/sign-in`) }] };
+    case 'member_suspended': {
+      // The owner's text (2026-12-19): a timed suspension (L3) names its end date; an immediate hold (L4) is under review.
+      const m = w.memberAction;
+      const held = !data.until;
+      return {
+        subject: m.suspendedSubject,
+        body: [hi, { text: held ? m.suspendedReview : m.suspendedUntil(longDate(data.until, w.locale)) },
+          { text: m.why(m.reasons[data.reason] ?? m.reasons.other) }, { text: m.standards(`${trimSlash(siteUrl)}/community-standards`) },
+          { text: m.meanwhile }, { text: m.appealLink(14, data.appealUrl || `${trimSlash(siteUrl)}/account-suspended`) },
+          { text: held ? m.decision : m.endsAuto }],
+      };
+    }
+    case 'member_deleted':
+      return { subject: w.memberAction.deletedSubject, body: [hi, { text: w.memberAction.deleted }, { text: w.memberAction.deletedHelp }] };
     case 'hibernation_warning':
       return {
         subject: w.hibernation.subject,
@@ -858,7 +965,7 @@ function renderEmailV2(template, data, opts) {
   const { subject, body } = paragraphs(template, data, opts.siteUrl, w);
   const guideName = (data.guideName ?? '').trim() || w.guide.defaultName;
   const tag = data.guideAiTag !== false;
-  const signOff = isGuide(template) ? `${guideName}${tag ? w.guide.aiTag : ''}\n${w.guide.signOffLine}` : template === 'weekly_digest' ? w.teamSignOff : template === 'member_invite' ? w.membershipSignOff : isOperations(template) ? w.teamSignOff : isMembership(template) ? w.membershipSignOff : w.signOff;
+  const signOff = isMemberAction(template) ? w.memberAction.signOff : isGuide(template) ? `${guideName}${tag ? w.guide.aiTag : ''}\n${w.guide.signOffLine}` : template === 'weekly_digest' ? w.teamSignOff : template === 'member_invite' ? w.membershipSignOff : isOperations(template) ? w.teamSignOff : isMembership(template) ? w.membershipSignOff : w.signOff;
   const note = isGuide(template) ? (tag ? w.guideFooter : w.guideFooterNoTag) : template === 'weekly_digest' ? w.digestFooter : template === 'member_invite' ? w.inviteFooter : isOperations(template) ? w.teamFooter : isMembership(template) ? w.membershipFooter : w.footer;
   // Emails you can turn off carry an unsubscribe link: the guide's one-click link; the summary is turned off in Settings.
   const unsubscribeUrl = isGuide(template) ? (data.unsubscribeUrl ?? `${site}/settings#community-guide`) : template === 'weekly_digest' ? `${site}/settings#notifications` : null;
@@ -887,22 +994,27 @@ function renderEmailV2(template, data, opts) {
     blocks = body.flatMap((p) => (p.quote ? [{ quote: p.text }] : linkToButton(p.text, L.view)));
   }
   // A guide signs as itself; everything else carries the founder's sign-off (a setting: email_settings).
-  const sign = isGuide(template) ? { signOff } : { signature: template === 'weekly_digest' ? { ...signature, thanks: L.thanks } : signature };
+  const sign = isGuide(template) || isMemberAction(template) ? { signOff } : { signature: template === 'weekly_digest' ? { ...signature, thanks: L.thanks } : signature };
   const email = brandedEmail({ lang: emailLang(data.lang), siteUrl: site, subject, heading, kicker, preheader: template === 'weekly_digest' ? L.belong : body[1]?.text ?? '',
-    blocks, ...sign, footer: { note, unsubscribeUrl, settingsUrl } });
+    blocks, ...sign, footer: { note, unsubscribeUrl, settingsUrl }, area: opts.area });
   return { ...email, ...(isGuide(template) && data.unsubscribeUrl ? { listUnsubscribe: data.unsubscribeUrl } : isGuide(template) ? { listUnsubscribe: unsubscribeUrl } : {}) };
 }
 /** One email, as plain text and simple HTML, in the recipient's language (data.lang; English when unknown). */
 function renderEmail(template, data, opts) {
+  // member_notice_emails has its own words and both looks (noticeEmails.js).
+  if (template === NOTICE_TEMPLATE) return renderNoticeEmail(data, opts);
   if (opts.v2) return renderEmailV2(template, data, opts);
   const w = emailWords(data.lang);
   const { subject, body } = paragraphs(template, data, opts.siteUrl, w);
   const guideName = (data.guideName ?? '').trim() || w.guide.defaultName;
   const tag = data.guideAiTag !== false;
-  const signOff = isGuide(template) ? `${guideName}${tag ? w.guide.aiTag : ''}\n${w.guide.signOffLine}` : template === 'weekly_digest' ? w.teamSignOff : template === 'member_invite' ? w.membershipSignOff : isOperations(template) ? w.teamSignOff : isMembership(template) ? w.membershipSignOff : w.signOff;
+  const signOff = isMemberAction(template) ? w.memberAction.signOff : isGuide(template) ? `${guideName}${tag ? w.guide.aiTag : ''}\n${w.guide.signOffLine}` : template === 'weekly_digest' ? w.teamSignOff : template === 'member_invite' ? w.membershipSignOff : isOperations(template) ? w.teamSignOff : isMembership(template) ? w.membershipSignOff : w.signOff;
   const unsubscribe = isGuide(template) ? (data.unsubscribeUrl ?? `${trimSlash(opts.siteUrl)}/settings#community-guide`) : null;
-  const footer = isGuide(template) ? `${tag ? w.guideFooter : w.guideFooterNoTag} ${w.unsubscribeInOneClick(unsubscribe)}` : template === 'weekly_digest' ? w.digestFooter : template === 'member_invite' ? w.inviteFooter : isOperations(template) ? w.teamFooter : isMembership(template) ? w.membershipFooter : w.footer;
-  const text = [...body.map((p) => p.text), signOff, `--\n${footer}`].join('\n\n');
+  const note = isGuide(template) ? (tag ? w.guideFooter : w.guideFooterNoTag) : template === 'weekly_digest' ? w.digestFooter : template === 'member_invite' ? w.inviteFooter : isOperations(template) ? w.teamFooter : isMembership(template) ? w.membershipFooter : w.footer;
+  // The sign-up email's signature area ends this email too (EM-SIG-001); the guide's unsubscribe link moves into its footer.
+  const area = signatureAreaBlock({ ...(opts.area ?? {}), lang: emailLang(data.lang), reason: note,
+    links: unsubscribe ? [{ href: unsubscribe, label: w.unsubscribeInOneClick('').replace(/[\s:]+$/, '') }] : [] });
+  const text = [...body.map((p) => p.text), signOff, area.text].join('\n\n');
   const linkify = (s) => escapeHtml(s).replace(/https?:\/\/[^\s<]+/g, (url) => `<a href="${url}">${url}</a>`);
   const html = [
     '<div style="font-family:Georgia,serif;font-size:16px;line-height:1.5;color:#1a1a1a;max-width:560px">',
@@ -910,8 +1022,8 @@ function renderEmail(template, data, opts) {
       ? `<blockquote style="margin:0 0 16px;padding-left:12px;border-left:3px solid #c8963e">${linkify(p.text).replace(/\n/g, '<br>')}</blockquote>`
       : `<p style="margin:0 0 16px">${linkify(p.text)}</p>`),
     `<p style="margin:0 0 16px">${escapeHtml(signOff).replace(/\n/g, '<br>')}</p>`,
-    `<p style="margin:24px 0 0;font-size:12px;color:#666">${linkify(footer)}</p>`,
     '</div>',
+    area.html,
   ].join('\n');
   return { subject, text, html, ...(unsubscribe ? { listUnsubscribe: unsubscribe } : {}) };
 }
@@ -1053,7 +1165,7 @@ function renderNewsletter(input) {
       isTest: input.isTest, testNote: t.testCopy,
       blocks: [...intro, ...newsletterParagraphs(input.body).map((p) => ({ p })),
         { cards: { heading: t.posts, items: cards.filter((c) => c.kind === 'post') } }, { cards: { heading: t.events, items: cards.filter((c) => c.kind === 'event') } }],
-      signature: input.signature ?? DEFAULT_SIGNATURE,
+      signature: input.signature ?? DEFAULT_SIGNATURE, area: input.area,
       footer: { note: visitor ? t.visitorFooter : t.memberFooter, unsubscribeUrl: input.unsubscribeUrl, settingsUrl: visitor ? `${site}/newsletter` : `${site}/settings#notifications` } });
     return email;
   }
@@ -1065,6 +1177,8 @@ function renderNewsletter(input) {
   const posts = cards.filter((c) => c.kind === 'post');
   const events = cards.filter((c) => c.kind === 'event');
   const unsubscribe = escapeAll(input.unsubscribeUrl);
+  const area = signatureAreaBlock({ ...(input.area ?? {}), lang: /^[a-z]{2,3}$/.test(input.lang ?? '') ? input.lang : 'en', reason: visitor ? t.visitorFooter : t.memberFooter,
+    links: [...(visitor ? [] : [{ href: `${site}/settings#notifications`, label: layoutWords(input.lang).howOften }]), { href: input.unsubscribeUrl, label: t.unsubscribe }] });
   const subject = (input.isTest ? '[Test] ' : '') + input.subject.replace(/[\r\n]+/g, ' ').trim();
   const heading = escapeAll(subject.replace(/^\[Test\] /, ''));
   const html = [
@@ -1086,18 +1200,16 @@ function renderNewsletter(input) {
     '</td></tr>',
     cardSection(posts, t.posts, site, locale, t),
     cardSection(events, t.events, site, locale, t),
-    `<tr><td class="px" style="padding:16px 32px 28px"><p style="margin:0;padding-top:16px;border-top:1px solid ${LINE};font-family:${SANS};font-size:12px;line-height:1.5;color:${MUTED}">`,
-    visitor
-      ? `${escapeAll(t.visitorFooter)} <a href="${unsubscribe}" style="color:${MUTED}">${escapeAll(t.unsubscribe)}</a> ${escapeAll(t.inOneClick)}</p>`
-      : `${escapeAll(t.memberFooter)} <a href="${unsubscribe}" style="color:${MUTED}">${escapeAll(t.unsubscribe)}</a> ${escapeAll(t.settingsTail)}</p>`,
-    '</td></tr></table></td></tr></table></body></html>',
+    // The sign-up email's signature area (EM-SIG-001), with this email's unsubscribe link in its footer, as before.
+    '<tr><td style="padding:0 0 8px"></td></tr></table>',
+    area.html,
+    '</td></tr></table></body></html>',
   ].join('');
   const cardBlock = (list, heading) => (list.length ? `\n\n${heading}\n${list.map((c) => cardText(c, site, locale, t)).join('\n\n')}` : '');
   const text = [input.isTest ? `${t.testCopy}\n` : '',
     intro ? `${t.memberIntro} ${t.textUnsubscribe} ${input.unsubscribeUrl}\n\n` : '',
-    paras.join('\n\n'), cardBlock(posts, t.posts), cardBlock(events, t.events), '\n\n--\n',
-    visitor ? `${t.visitorFooter} ${t.textUnsubscribe}\n` : `${t.memberFooter} ${t.textSettings}\n`,
-    `${t.textUnsubscribeLabel} ${input.unsubscribeUrl}`].join('');
+    paras.join('\n\n'), cardBlock(posts, t.posts), cardBlock(events, t.events), '\n\n',
+    area.text].join('');
   return { subject, html, text };
 }
 /**
@@ -1188,7 +1300,7 @@ function newsletterWords(lang) {
 const ALL_TEMPLATES = [...EMAIL_TEMPLATES, ...MEMBERSHIP_EMAIL_TEMPLATES, ...OPERATIONS_EMAIL_TEMPLATES, ...COMMUNITY_EMAIL_TEMPLATES, ...GUIDE_EMAIL_TEMPLATES];
 /**
  * Which sender each email comes from (src/email.js). Member updates come from UPDATES_SENDER_EMAIL (hello@), with
- * Reply-To to it: the weekly summary, the Community Guide's emails, and the newsletter (runNewsletter). Everything else
+ * Reply-To to it: the weekly summary, the emails about who reached out, the Community Guide's emails, and the newsletter (runNewsletter). Everything else
  * is account email from BREVO_SENDER_EMAIL (support@): the Lab's application notices, trial and payment notices,
  * invites, support and bug-report mail to the team, the health alert, onboarding invites and sign-in codes.
  */
@@ -1211,10 +1323,21 @@ async function withMemberLanguage(env, profileId, data) {
 
 /** send-emails prepare: what's made at send time. Null cancels the email. */
 async function prepareEmail(env, row, data, site) {
+  if (row.template === NOTICE_TEMPLATE) return prepareNoticeEmail(env, row, data, { site, api: publicUrl(env) });
   // A guide email's one-click unsubscribe link is made now; opening it only turns guide emails off.
   if (row.template.startsWith('guide_')) {
     const token = await issueGuideUnsubscribe(env, row.profile_id);
     return token ? { ...data, unsubscribeUrl: `${site}/unsubscribe?token=${encodeURIComponent(String(token))}` } : null;
+  }
+  // member_actions: the suspension email's appeal link, a one-time token made now; only its hash is stored (memberActions.js).
+  if (row.template === 'member_suspended' && data.sanctionId) {
+    const appealUrl = await issueAppealLink(env, data.sanctionId, site);
+    return appealUrl ? { ...data, appealUrl } : data;
+  }
+  // The level's name as the Super Admin words it (member_levels_editor); the built-in one while that is off or empty.
+  if (row.template === 'trial_ending') {
+    const levelName = await editedLevelName(env, String(data.tier ?? ''));
+    return levelName ? { ...data, levelName } : data;
   }
   if (row.template !== 'member_invite') return data;
   // Added by the Super Admin on Cloudflare: they sign in with a code emailed to this address. No link to make.
@@ -1224,12 +1347,30 @@ async function prepareEmail(env, row, data, site) {
   return code ? { ...data, inviteUrl: `${site}/accept-invite?code=${encodeURIComponent(String(code))}` } : null;
 }
 
+/** How long a run that never finished keeps an email from the next run (the newsletter's 15 minutes). */
+export const OUTBOX_HELD_MS = 15 * 60e3;
+/** Whether this run may send this email: true for one run only. */
+const takeEmail = async (env, id) => (await env.DB.prepare("update email_outbox set sent_at = ?2 where id = ?1 and status = 'queued' and (sent_at is null or sent_at < ?3)")
+  .bind(id, nowIso(), ago(OUTBOX_HELD_MS)).run()).meta.changes === 1;
+/** What an email that could not be made says in last_error, and how old one must be before it is given up as failed. */
+const NOT_MADE = 'This email could not be made.';
+export const OUTBOX_NOT_MADE_MS = 12 * 3600e3;
+
 /**
  * The send-emails function: up to 50 waiting emails, oldest first. Each is rendered in the member's language and sent
  * through Brevo; sent ones are marked sent, an email to someone with no address (a deleted or AI account) or with nothing
  * left to send (an invite already used or cancelled) is cancelled, and an email Brevo refuses is marked failed. When
  * Brevo can't take emails right now (a wrong key, a full day, Brevo down) the run stops and the rest stay waiting, as
  * they do after five refusals in a row. Answers { status, body }; the body is send-emails' { sent, results }.
+ *
+ * Two runs can overlap (a slow minute, or the Super Admin's "send now"), so each email is taken before anything is made for
+ * it: takeEmail writes the time in sent_at, which a waiting email doesn't use, and only one run can. The other passes it by.
+ * An email put back to wait is let go at once; one whose run died is free again after OUTBOX_HELD_MS, as in the newsletter.
+ *
+ * One email that can't be made (its data is broken, or the database didn't answer while it was prepared) never stops the
+ * ones behind it. It stays taken, so it is tried again after OUTBOX_HELD_MS and is not in the way until then. When it is
+ * older than OUTBOX_NOT_MADE_MS and could not be made the last time either, it is marked failed, which site health counts.
+ * So a mistake of ours that breaks many emails for an hour loses none of them.
  */
 export async function runEmailOutbox(env) {
   const cfg = brevoConfig(env);
@@ -1238,7 +1379,7 @@ export async function runEmailOutbox(env) {
     return { status: 503, body: { error: BREVO_NOT_CONNECTED, connected: false, waiting } };
   }
   const site = siteUrl(env);
-  const rows = (await env.DB.prepare("select id, template, profile_id, data, status from email_outbox where status = 'queued' order by id limit 50").all()).results;
+  const rows = (await env.DB.prepare("select id, template, profile_id, data, status, created_at, last_error from email_outbox where status = 'queued' and (sent_at is null or sent_at < ?1) order by id limit 50").bind(ago(OUTBOX_HELD_MS)).all()).results;
   const results = [];
   const v2 = await emailTemplateV2On(env); // the branded layout (email_template_v2), read once per run
   const signature = v2 ? await emailSignature(env) : null;
@@ -1250,30 +1391,50 @@ export async function runEmailOutbox(env) {
     if (stopped) break;
     // Brevo's day is full: with a fallback ready, the rest go through it; otherwise they wait for tomorrow.
     if (room <= 0 && !fallbackReady(env)) { stopped = 'Today’s 300 emails through Brevo are used up, so the rest wait for tomorrow.'; break; }
+    if (!(await takeEmail(env, row.id))) continue;
     if (!ALL_TEMPLATES.includes(row.template)) {
-      await mark("update email_outbox set status = 'failed', last_error = ?2 where id = ?1 and status = 'queued'", row.id, 'Unknown email template.');
+      await mark("update email_outbox set status = 'failed', sent_at = null, last_error = ?2 where id = ?1 and status = 'queued'", row.id, 'Unknown email template.');
       results.push({ id: row.id, outcome: 'failed', error: 'Unknown email template.' });
       continue;
     }
-    const to = await addressFor(env, row.profile_id);
+    const stored = parse(row.data);
+    let to; let data; let email;
+    try {
+      // The address is a database read too: if it fails, this email waits like one that can't be made (NOTICE-003).
+      to = await addressFor(env, row.profile_id);
+      if (to) data = await prepareEmail(env, row, await withMemberLanguage(env, row.profile_id, stored && typeof stored === 'object' ? stored : {}), site);
+      if (data) email = renderEmail(row.template, data, { siteUrl: site, v2, signature, area: signatureAreaOptions(env) });
+    }
+    catch (e) {
+      // It never holds up the others. One about who reached out is dropped at once, and its news waits four hours.
+      const notice = row.template === NOTICE_TEMPLATE;
+      console.error('email not made', row.id, row.template, e?.message);
+      if (!notice && !(row.last_error === NOT_MADE && row.created_at < ago(OUTBOX_NOT_MADE_MS))) {
+        // sent_at stays: this run still holds it, so it is out of the way until OUTBOX_HELD_MS has passed.
+        await mark("update email_outbox set last_error = ?2, attempts = attempts + 1 where id = ?1 and status = 'queued'", row.id, NOT_MADE);
+        results.push({ id: row.id, outcome: 'waiting', error: NOT_MADE });
+        continue;
+      }
+      if (notice) await dropNoticeEmail(env, stored);
+      await mark("update email_outbox set status = 'failed', sent_at = null, last_error = ?2, attempts = attempts + 1 where id = ?1 and status = 'queued'", row.id, NOT_MADE);
+      results.push({ id: row.id, outcome: 'failed', error: NOT_MADE });
+      continue;
+    }
     if (!to) {
-      await mark("update email_outbox set status = 'cancelled', last_error = ?2 where id = ?1 and status = 'queued'", row.id, 'No address for this member.');
+      await mark("update email_outbox set status = 'cancelled', sent_at = null, last_error = ?2 where id = ?1 and status = 'queued'", row.id, 'No address for this member.');
       results.push({ id: row.id, outcome: 'cancelled', error: 'No address for this member.' });
       continue;
     }
-    const stored = parse(row.data);
-    const data = await prepareEmail(env, row, await withMemberLanguage(env, row.profile_id, stored && typeof stored === 'object' ? stored : {}), site);
     if (!data) {
       const why = 'Nothing to send any more (the invite was used or cancelled).';
-      await mark("update email_outbox set status = 'cancelled', last_error = ?2 where id = ?1 and status = 'queued'", row.id, why);
+      await mark("update email_outbox set status = 'cancelled', sent_at = null, last_error = ?2 where id = ?1 and status = 'queued'", row.id, why);
       results.push({ id: row.id, outcome: 'cancelled', error: why });
       continue;
     }
-    const email = renderEmail(row.template, data, { siteUrl: site, v2, signature });
     // Brevo first, then the fallbacks in EMAIL_FALLBACK (src/email.js). The provider is kept in
     // provider_message_id: Resend's ids start with "resend:", Cloudflare's with "cloudflare:".
     const r = await sendTransactionalEmail(env, { kind: row.template, stream: streamOf(row.template), to: { email: to }, subject: email.subject, html: email.html, text: email.text,
-      headers: email.listUnsubscribe ? { 'List-Unsubscribe': `<${email.listUnsubscribe}>` } : null, tags: [row.template] }, { skipBrevo: !cfg || room <= 0 });
+      headers: email.headers ?? (email.listUnsubscribe ? { 'List-Unsubscribe': `<${email.listUnsubscribe}>` } : null), tags: [row.template] }, { skipBrevo: !cfg || room <= 0 });
     if (r.outcome === 'not_configured') r.outcome = 'retry';
     if (r.outcome === 'sent') {
       await mark("update email_outbox set status = 'sent', sent_at = ?2, provider_message_id = ?3, attempts = attempts + 1, last_error = null where id = ?1 and status = 'queued'",
@@ -1282,18 +1443,33 @@ export async function runEmailOutbox(env) {
       if (r.provider === 'brevo') room -= 1;
       inARow = 0;
     } else if (r.outcome === 'failed') {
-      await mark("update email_outbox set status = 'failed', last_error = ?2, attempts = attempts + 1 where id = ?1 and status = 'queued'", row.id, r.error.slice(0, 500));
+      await mark("update email_outbox set status = 'failed', sent_at = null, last_error = ?2, attempts = attempts + 1 where id = ?1 and status = 'queued'", row.id, r.error.slice(0, 500));
       results.push({ id: row.id, outcome: 'failed', error: r.error.slice(0, 500) });
       inARow += 1;
       if (inARow >= MAX_FAILURES_IN_A_ROW) stopped = `${inARow} emails in a row were refused, so the rest wait. Last answer: ${r.error}`.slice(0, 300);
     } else {
       // Brevo can't take emails right now: this one waits for the next run, and so do the rest.
-      await mark("update email_outbox set last_error = ?2, attempts = attempts + 1 where id = ?1 and status = 'queued'", row.id, r.error.slice(0, 500));
+      await mark("update email_outbox set sent_at = null, last_error = ?2, attempts = attempts + 1 where id = ?1 and status = 'queued'", row.id, r.error.slice(0, 500));
       results.push({ id: row.id, outcome: 'waiting', error: r.error });
       stopped = r.error;
     }
   }
   return { status: 200, body: { sent: results.filter((r) => r.outcome === 'sent').length, results, stopped } };
+}
+
+/**
+ * member_actions' goodbye email (member_deleted), sent at once rather than queued: the account's address is erased right
+ * after, and send-emails cancels email to deleted accounts. Only called once the owner approved its text. Never throws.
+ */
+export async function sendMemberActionEmailNow(env, template, profileId, data = {}) {
+  const p = await env.DB.prepare('select email, display_name, deleted_at, is_ai from profiles where id = ?1').bind(profileId).first();
+  if (!p || p.deleted_at || p.is_ai === 1 || !p.email || !MEMBERSHIP_EMAIL_TEMPLATES.includes(template)) return { outcome: 'skipped' };
+  const site = siteUrl(env);
+  const v2 = await emailTemplateV2On(env);
+  const firstName = String(p.display_name ?? '').trim().split(/\s+/)[0] || 'there';
+  const full = await withMemberLanguage(env, profileId, { firstName, ...data });
+  const email = renderEmail(template, full, { siteUrl: site, v2, signature: v2 ? await emailSignature(env) : null, area: signatureAreaOptions(env) });
+  return sendTransactionalEmail(env, { kind: template, stream: streamOf(template), to: { email: p.email }, subject: email.subject, html: email.html, text: email.text, tags: [template] });
 }
 
 // send-newsletter -------------------------------------------------------------------------------------------------------
@@ -1509,7 +1685,7 @@ export async function runNewsletter(env, { unsubscribeEndpoint } = {}) {
     if (!email) { await markNewsletterDelivery(env, row.id, 'failed', { error: 'No email address on the account' }); failed++; continue; }
     const unsubscribeUrl = `${site}/newsletter/unsubscribe?token=${encodeURIComponent(row.unsubscribeToken)}`;
     const words = newsletterWords(row.kind === 'visitor' ? langOf.get(`v:${email.toLowerCase()}`) : langOf.get(`m:${row.profileId}`));
-    const message = renderNewsletter({ v2, signature, subject: row.subject, body: row.body, name: row.name, unsubscribeUrl, isTest: row.isTest, kind: row.kind === 'visitor' ? 'visitor' : 'member',
+    const message = renderNewsletter({ v2, signature, area: signatureAreaOptions(env), subject: row.subject, body: row.body, name: row.name, unsubscribeUrl, isTest: row.isTest, kind: row.kind === 'visitor' ? 'visitor' : 'member',
       intro: Boolean(row.intro), cards: cardsOf[row.issueId] ?? [], siteUrl: site, text: words.text, locale: words.locale, lang: words.lang });
     const oneClickUrl = oneClick ? `${oneClick}?token=${encodeURIComponent(row.unsubscribeToken)}` : null;
     const r = await brevoSendUpdate(env, cfg, { email, name: row.kind === 'visitor' ? null : row.name }, message,
@@ -1789,42 +1965,95 @@ export function inviteLink(appOrigin, token) {
 }
 
 /**
+ * The approved message as the email's blocks: a line on its own between stars is a gold section title, lines that start with
+ * "1." are the sign-up email's gold numbers, lines that start with a bullet get gold bullets, and *words* between stars
+ * inside a paragraph are gold. The rest stays paragraphs, exactly as written.
+ */
+const TITLE = /^\*[^*\n]+\*$/, STEP = /^\d{1,2}\.\s+/, BULLET = /^[•-]\s+/;
+export function bodyBlocks(body) {
+  const kind = (l) => (TITLE.test(l) ? 'h2' : STEP.test(l) ? 'steps' : BULLET.test(l) ? 'bullets' : 'p');
+  const out = [];
+  for (const raw of body.split('\n')) {
+    const l = raw.trim(), k = l ? kind(l) : 'gap', last = out.at(-1);
+    if (k === 'steps' || k === 'bullets') { const t = l.replace(k === 'steps' ? STEP : BULLET, ''); if (last?.k === k) last.v.push(t); else out.push({ k, v: [t] }); }
+    else if (k === 'p' && last?.k === 'p') last.v += `\n${l}`;
+    else out.push({ k, v: k === 'h2' ? l.slice(1, -1) : l });
+  }
+  return out.filter((b) => b.k !== 'gap').map((b) => (b.k === 'p' ? (/\*[^*\n]+\*/.test(b.v) ? { gold: b.v } : { p: b.v }) : { [b.k]: b.v }));
+}
+const plainWords = (t) => t.replace(/\*([^*\n]+)\*/g, '$1');
+/** A first name typed all in small letters or all in capitals, tidied for a greeting: maria and MARIA become Maria. */
+export const tidyName = (n) => (n.length > 1 && (n === n.toLowerCase() || (n.length > 2 && n === n.toUpperCase()))
+  ? n.toLowerCase().replace(/(^|[\s'’-])(\p{L})/gu, (_, a, b) => a + b.toUpperCase()) : n);
+
+/**
+ * The invitation's holiday picture (XMAS-001, owner Dec 23, 2026: the logo tied with a bow and a gift tag, for the
+ * invitations that go out on Christmas Day). By date alone, through Three Kings Day (January 6) Pacific; then the usual logo.
+ */
+export const GIFT_UNTIL = '2027-01-07T08:00:00Z';
+export const isGiftSeason = (at) => { const t = Date.parse(at ?? new Date().toISOString()); return t >= Date.parse('2026-12-23T00:00:00Z') && t < Date.parse(GIFT_UNTIL); };
+
+/**
  * _shared/onboardingInvite.ts renderInviteEmail. Changed on Cloudflare: the small print said "you choose your own
  * password or sign in with Google"; there are no passwords, so it says they sign in with a code we email them or with Google.
  */
+const INVITE_REASON = 'You’re getting this because you signed up on the indie film collective’s site.';
 export function renderInviteEmail(firstName, link, opts = {}) {
-  const name = left(String(firstName ?? '').trim(), 60);
-  const hi = name ? `Hi ${name},` : 'Hi,';
-  const body = 'Thanks for signing up. Your spot in the Indie Film Collective is ready: actors, artists and filmmakers sharing work, crewing up and making films together.';
-  const small = 'The link works for 30 days. It fills in the join form with what you told us; you sign in with a code we email you, or with Google. If this wasn’t you, ignore this email.';
+  // No braces in a name: someone who signs up as "{{whatsapp_link}}" must not turn their greeting into a link (INVITE-010).
+  const name = tidyName(left(String(firstName ?? '').replace(/[{}]/g, '').trim(), 60));
+  // email_send_controls' wording editor (EMAILSEND-002): the latest APPROVED words, placeholders filled, when there are any
+  // (emailWording.js liveWording); otherwise the built-in words below, exactly as before. Either way the words are plain
+  // text: the layout escapes them, and the join link, signature and footer are never part of them.
+  const wd = opts.wording ? fillWording(opts.wording, { firstName: name, linkDays: LINK_DAYS }) : null;
+  const hi = wd ? wd.blocks.greeting : (name ? `Hi ${name},` : 'Hi,');
+  const body = wd ? wd.blocks.body : 'Thanks for signing up. Your spot in the Indie Film Collective is ready: actors, artists and filmmakers sharing work, crewing up and making films together.';
+  const small = wd ? wd.blocks.small : 'The link works for 30 days. It fills in the join form with what you told us; you sign in with a code we email you, or with Google. If this wasn’t you, ignore this email.';
+  const subject = wd ? wd.subject : 'You’re invited to the Indie Film Collective';
+  // The body's {{whatsapp_link}} and {{kindness_code_link}} (INVITE-010), drawn last, once every word is escaped.
+  const withLinks = (e, style) => ({ ...e, html: linksInHtml(e.html, opts.links, (href, words) => `<a href="${escapeAll(href)}" target="_blank" rel="noopener" style="${style}">${escapeAll(words)}</a>`),
+    text: linksInText(e.text, opts.links) });
   // The branded layout (email_template_v2): the same words, with the logo band, a heading and the footer.
   if (opts.v2) {
-    const subject = 'You’re invited to the Indie Film Collective';
-    return brandedEmail({ lang: 'en', siteUrl: opts.siteUrl, subject, heading: 'Your spot is *ready*', preheader: body,
-      blocks: [{ p: hi }, { p: body }, { button: { href: link, label: 'Come join us' } }, { small }],
-      signature: opts.signature ?? DEFAULT_SIGNATURE, footer: { note: 'You’re getting this because you signed up on the Indie Film Collective’s site.', settingsUrl: `${trimSlash(opts.siteUrl ?? '')}/settings` } });
+    return withLinks(brandedEmail({ lang: 'en', siteUrl: opts.siteUrl, subject, heading: wd ? wd.blocks.heading : 'Your spot is *ready*', preheader: linkWordsOnly(plainWords(body)),
+      blocks: [{ p: hi }, ...bodyBlocks(body), { button: { href: link, label: wd ? wd.blocks.button : 'Come join us' } }, { small }],
+      hero: isGiftSeason(opts.at) ? { url: `${trimSlash(opts.siteUrl ?? '')}/email/gift-logo-v1.jpg`, alt: 'The indie film collective logo tied with a red bow and a gift tag: To you, love, IFC' } : undefined,
+      signature: opts.signature ?? DEFAULT_SIGNATURE, area: opts.area, footer: { note: INVITE_REASON, settingsUrl: `${trimSlash(opts.siteUrl ?? '')}/settings` } }),
+    'color:#fcc01a;text-decoration:underline');
   }
+  const area = signatureAreaBlock({ ...(opts.area ?? {}), lang: 'en', reason: INVITE_REASON });
   const url = escapeAll(link);
+  const lines = (t) => escapeAll(t).replace(/\n/g, '<br>');
   const html = [
     '<!doctype html><html lang="en"><body style="margin:0;padding:24px;background:#f6f4ef;font-family:Georgia,serif;color:#1d1b18">',
     '<div style="max-width:600px;margin:0 auto;background:#ffffff;padding:32px;border-radius:8px">',
-    `<p style="font-size:16px;line-height:1.6;margin:0 0 12px">${escapeAll(hi)}</p>`,
-    `<p style="font-size:16px;line-height:1.6;margin:0 0 20px">${escapeAll(body)}</p>`,
-    `<p style="margin:0 0 24px"><a href="${url}" style="display:inline-block;background:#1d1b18;color:#ffffff;font-family:Arial,sans-serif;font-size:15px;text-decoration:none;padding:12px 20px;border-radius:6px">Join the Collective</a></p>`,
-    `<p style="font-family:Arial,sans-serif;font-size:12px;line-height:1.5;color:#6b665c">${escapeAll(small)}</p>`,
-    '</div></body></html>',
+    `<p style="font-size:16px;line-height:1.6;margin:0 0 12px">${lines(hi)}</p>`,
+    `<p style="font-size:16px;line-height:1.6;margin:0 0 20px">${lines(plainWords(body))}</p>`,
+    `<p style="margin:0 0 24px"><a href="${url}" style="display:inline-block;background:#1d1b18;color:#ffffff;font-family:Arial,sans-serif;font-size:15px;text-decoration:none;padding:12px 20px;border-radius:6px">${escapeAll(wd ? wd.blocks.button : 'Join the Collective')}</a></p>`,
+    `<p style="font-family:Arial,sans-serif;font-size:12px;line-height:1.5;color:#6b665c">${lines(small)}</p>`,
+    '</div>',
+    // The sign-up email's signature area (EM-SIG-001): its footer carries the company, the nonprofit line and the address.
+    area.html,
+    '</body></html>',
   ].join('');
-  const text = `${hi}\n\n${body}\n\nJoin here: ${link}\n\n${small}`;
-  return { subject: 'You’re invited to the Indie Film Collective', html, text };
+  const text = `${hi}\n\n${plainWords(body)}\n\nJoin here: ${link}\n\n${small}\n\n${area.text}`;
+  return withLinks({ subject, html, text }, 'color:#1d1b18');
 }
 
-class Refusal extends Error {}
+class Refusal extends Error { constructor(message, status = 400) { super(message); this.status = status; } }
 const signupRow = (r) => (r ? { ...r, why_joining: parse(r.why_joining) ?? [] } : r);
 
 /** public.onboarding_invite_link: the card's join link token, made again when asked or when it's nearly expired. */
 async function onboardingLinkFor(env, signup, fresh) {
-  let c = await env.DB.prepare('select * from onboarding_signups where id = ?1').bind(signup).first();
+  // member_actions: the same read says whether the address belongs to a suspended member (one statement per card, review
+  // M1). Before migration 0069 the tables aren't there, so the plain read answers instead.
+  let c;
+  try {
+    c = await env.DB.prepare(`select o.*, exists (select 1 from community_modules m, profiles p join member_status s on s.profile_id = p.id
+      where m.id = 'member_actions' and m.enabled = 1 and lower(p.email) = lower(o.email) and s.state = 'suspended') as suspended_member
+      from onboarding_signups o where o.id = ?1`).bind(signup).first();
+  } catch { c = await env.DB.prepare('select * from onboarding_signups where id = ?1').bind(signup).first(); }
   if (!c) throw new Refusal('That sign-up isn\'t there any more.');
+  if (c.suspended_member === 1) throw new Refusal('This person’s account is suspended, so they can’t be invited until the suspension is lifted.', 409);
   if (c.status === 'joined') throw new Refusal('They have already joined.');
   if (fresh || c.invite_token === null || c.invite_expires_at === null || c.invite_expires_at < later(DAY)) {
     const token = crypto.randomUUID().replace(/-/g, '') + crypto.randomUUID().replace(/-/g, '');
@@ -1860,7 +2089,10 @@ async function onboardingInviteLinkRoute({ env, actor, request }) {
 /** The invite's card answer: B1's public columns, and admin_card_v2's own columns only while it (and Onboarding) is on. */
 function cardForScreens(row) {
   if (!row) return null;
-  const { admin_card_v2_, archived_at, signup_source, signup_campaign, send_claimed_at, ...rest } = row;
+  // photo_key, bio and pronouns are copied whatever front_door_v2 (PHOTO-001); only the Admin list shows them, while it is
+  // on, and the photo's storage key never leaves the data service.
+  const { admin_card_v2_, archived_at, signup_source, signup_campaign, send_claimed_at, photo_key, bio, pronouns,
+    role_2, role_3, place_label, website_email, edited_at, ...rest } = row;
   const out = publicCard(signupRow(rest));
   return admin_card_v2_ === 1 ? { ...out, archived_at: archived_at ?? null } : out;
 }
@@ -1869,7 +2101,9 @@ function cardForScreens(row) {
 export async function inviteSettings(env) {
   const room = await brevoRoom(env);
   const v2 = await emailTemplateV2On(env);
-  return { room, v2, signature: v2 ? await emailSignature(env) : null, tracking: await emailTrackingOn(env) };
+  // wording: the invite's latest approved words (email_send_controls' wording editor), or null for the built-in ones.
+  // insights: email_insights (EMAILSEND-003) keeps a copy of each invite sent (emailInsights.js recordSentCopy).
+  return { room, v2, signature: v2 ? await emailSignature(env) : null, tracking: await emailTrackingOn(env), wording: await liveWording(env, '1'), links: wordingLinks(env), insights: await emailInsightsOn(env) };
 }
 
 /** Review M2: one card's send slot, every SEND_SLOT_MS at most, claimed before an email goes out. */
@@ -1911,6 +2145,7 @@ async function releaseSendSlot(env, signupId, claim) {
 export async function inviteCard(env, actor, signupId, fresh, { audit = 'invite', detail = {}, settings = null, requireInvited = false, answerCard = true } = {}) {
   // Bulk invite reads the shared settings once and passes them in (review M1); one invite reads them here, as before.
   const s = settings ?? await inviteSettings(env);
+  if (missingLinks(s.wording, s.links).length) return { status: 409, body: { ...LINK_NOT_SET } };
   const brevoFull = s.room <= 0;
   if (brevoFull && !fallbackReady(env)) return { status: 429, body: { error: 'Today’s 300 emails through Brevo are used up. Try again tomorrow.' } };
   const slot = await claimSendSlot(env, signupId, { requireInvited });
@@ -1923,7 +2158,7 @@ export async function inviteCard(env, actor, signupId, fresh, { audit = 'invite'
 async function sendInvite(env, actor, signupId, fresh, { audit, detail, s, brevoFull, answerCard }) {
   let l;
   try { l = await onboardingLinkFor(env, signupId, fresh); } catch (e) {
-    if (e instanceof Refusal) return { status: 400, body: { error: e.message || 'That invite couldn’t be made.' } };
+    if (e instanceof Refusal) return { status: e.status ?? 400, body: { error: e.message || 'That invite couldn’t be made.' } };
     throw e;
   }
   const url = inviteLink(env.APP_ORIGIN, String(l.token ?? ''));
@@ -1931,7 +2166,7 @@ async function sendInvite(env, actor, signupId, fresh, { audit, detail, s, brevo
   const cfg = brevoConfig(env);
   if (!cfg && !fallbackReady(env)) return { status: 503, body: { error: 'Brevo isn’t connected yet (its keys go in the data service’s settings in the Cloudflare dashboard). Copy the invite link and send it yourself for now.' } };
   // An invite the person asked for: transactional, so a fallback may take it when Brevo can't (src/email.js).
-  const invite = renderInviteEmail(String(l.firstName ?? ''), url, { v2: s.v2, siteUrl: siteUrl(env), signature: s.signature });
+  const invite = renderInviteEmail(String(l.firstName ?? ''), url, { v2: s.v2, siteUrl: siteUrl(env), signature: s.signature, wording: s.wording, links: s.links, area: signatureAreaOptions(env) });
   const sent = await sendTransactionalEmail(env, { kind: 'onboarding-invite', to: { email: l.email, name: String(l.firstName ?? '') || null },
     // email_tracking: the invite is email 1 of the onboarding series; its tag lets Brevo's webhook say what happened to it.
     subject: invite.subject, html: invite.html, text: invite.text, tags: ['newsletter-confirm', ...(s.tracking ? ['series-1'] : [])] }, { skipBrevo: !cfg || brevoFull });
@@ -1950,11 +2185,15 @@ async function sendInvite(env, actor, signupId, fresh, { audit, detail, s, brevo
   ]);
   if (!marked.meta.changes) return { status: 500, body: { error: 'The email went out, but the card couldn’t be marked invited.' } };
   if (sent.provider === 'brevo') s.room -= 1;
+  // email_insights: what this invite said (the wording version and the first name; never the link or a token), best effort.
+  if (s.insights) await recordSentCopy(env, { signupId, series: '1', email: l.email, wording: s.wording, firstName: l.firstName, v2: s.v2, messageId: sent.messageId, sentAt: now });
   if (!answerCard) return { status: 200, body: { ok: true } };
   // B1: the card as the screens may see it, never its token (L1: nor admin_card_v2's columns while it is off).
   const row = await env.DB.prepare(`select *, ((select enabled from community_modules where id = 'admin_card_v2')
     * (select enabled from community_modules where id = 'onboarding')) as admin_card_v2_ from onboarding_signups where id = ?1`).bind(signupId).first();
-  return { status: 200, body: { ok: true, signup: cardForScreens(row) } };
+  // admin_card_v2: the invite just went out and was recorded, so the card can say so (onboardingShared.js inviteSendsFor).
+  const card = cardForScreens(row);
+  return { status: 200, body: { ok: true, signup: row?.admin_card_v2_ === 1 ? { ...card, invite_sent_at: now } : card } };
 }
 
 /**
@@ -2112,15 +2351,19 @@ export async function checkBackups(env, at = new Date()) {
 }
 
 export const JOBS = {
-  '* * * * *': ['send-emails', 'send-push'],
+  '* * * * *': ['send-emails', 'send-push', 'settle-call-pushes'],
   // media-backup: the nightly incremental copy of ifc-media-prod into ifc-media-backup (starts 07:40 UTC, continues on
   // later ticks if one call does not finish it); media-backup-check: one email when it is more than 26 hours old.
   // green-rooms: greenRooms.js runGreenRoomsBackfill, the referrals not yet in their inviter's Green Room (switch green_rooms).
-  '*/10 * * * *': ['send-newsletter', 'community-guide', 'front-site-signups', 'backup-check', 'media-backup', 'media-backup-check', 'green-rooms'],
+  // member-actions: memberActions.js runMemberActions, timed suspensions lift when their time is up (switch member_actions).
+  // notice-emails: noticeEmails.js runNoticeEmails, members who are away when someone reaches out (switch member_notice_emails).
+  '*/10 * * * *': ['notice-emails', 'send-newsletter', 'community-guide', 'front-site-signups', 'backup-check', 'media-backup', 'media-backup-check', 'green-rooms', 'member-actions'],
   // builder-participation: builder.js runParticipationSync, Beta Builder participation points (switch beta_builder_scorecard).
   // account-hibernation: hibernation.js runHibernation, warn then hibernate inactive accounts (switch account_hibernation).
   // email-retention: emailTracking.js runEmailRetention, email events older than 12 months go (switch email_tracking).
-  '0 9 * * *': ['daily-upkeep', 'listing-archive', 'chapter-roles', 'chapter-meetups', 'builder-participation', 'account-hibernation', 'email-retention'],
+  // signup-photos: frontDoorV2.js runSignupPhotoCleanup, the website sign-up photos left in MEDIA's signup/ folder (no card,
+  // or claimed over 30 days ago) go (switch front_door_v2; does nothing while it is off).
+  '0 9 * * *': ['daily-upkeep', 'listing-archive', 'chapter-roles', 'chapter-meetups', 'builder-participation', 'account-hibernation', 'email-retention', 'signup-photos', 'email-digest'],
   '37 7 * * *': ['backup-dispatch'],
 };
 /** DAILY_UPKEEP: 'on' (or 'cloudflare', the scheduler's word) runs the daily job from its cron; anything else is off. */
@@ -2129,10 +2372,22 @@ export const dailyUpkeepOn = (env) => env.DAILY_UPKEEP === 'on' || env.DAILY_UPK
 const RUNNERS = {
   'send-emails': (env) => runEmailOutbox(env),
   'send-push': (env) => runPush(env),
+  // Unanswered calls' notifications become "Missed call" (messenger_call_push); does nothing while its switch is off.
+  'settle-call-pushes': async (env) => json({ missed: await settleCallPushes(env) }),
   'send-newsletter': (env) => runNewsletter(env),
+  // Does nothing while the switch is off; answers counts only.
+  'notice-emails': async (env, at) => runNoticeEmails(env, at, { room: await noticeRoom(env) }),
   'community-guide': (env) => runGuideJobs(env),
   'daily-upkeep': (env, at) => runDaily(env, at),
-  'email-retention': (env, at) => runEmailRetention(env, at),
+  // email_insights' sent copies also go after 12 months, whatever the switches (counts only in the log).
+  'email-retention': async (env, at) => {
+    const r = await runEmailRetention(env, at);
+    const copies = await runSentCopyRetention(env, at);
+    if (copies) console.log(`email-sent-copy-retention ${JSON.stringify({ deleted: copies })}`);
+    return r;
+  },
+  // email_insights: the Super Admins' daily digest (EMAILSEND-003); skips while off or when nothing was sent.
+  'email-digest': (env, at) => runEmailDigest(env, at, { siteUrl: siteUrl(env) }),
   // The front-site copies, then any card with an invite code not yet counted for its inviter (invite_request_credit).
   'front-site-signups': async (env) => { const r = await syncFrontSiteSignups(env); await recordPendingInviteRequests(env).catch((e) => console.error('invite requests:', e?.message ?? e)); return r; },
   'listing-archive': (env, at) => runListingArchive(env, at),
@@ -2148,6 +2403,10 @@ const RUNNERS = {
   'builder-participation': async (env, at) => { const r = await runParticipationSync(env, at); return json(r.body, r.status); },
   // Does nothing while the switch is off; answers counts only.
   'account-hibernation': async (env, at) => { const r = await runHibernation(env, at); return json(r.body, r.status); },
+  // Does nothing while the switch is off; timed suspensions whose time is up lift (memberActions.js).
+  'member-actions': async (env, at) => { const r = await runMemberActions(env, at); return json(r.body, r.status); },
+  // Does nothing while the switch is off; answers counts only.
+  'signup-photos': (env, at) => runSignupPhotoCleanup(env, at),
 };
 
 /**
@@ -2281,6 +2540,7 @@ async function emailSettings({ env, actor, request }) {
 }
 
 export const senderRoutes = [
+  ...noticeEmailRoutes(siteUrl),
   { method: 'POST', path: '/senders/emails/run', module: 'senders', allow: superAdmin, handler: async ({ env }) => answer(await runEmailOutbox(env)) },
   { method: 'POST', path: '/senders/newsletter/run', module: 'senders', allow: superAdmin, handler: async ({ env }) => answer(await runNewsletter(env)) },
   { method: 'POST', path: '/senders/push/run', module: 'senders', allow: superAdmin, handler: async ({ env }) => answer(await runPush(env)) },

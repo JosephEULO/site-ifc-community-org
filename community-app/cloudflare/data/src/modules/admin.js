@@ -4,6 +4,8 @@
 // migrations it relies on), with the same refusal words. Everything here but reading the switches is Super Admin only.
 // There are no passwords on Cloudflare: members sign in with an emailed code, Google or Facebook, so an invited member
 // simply signs in with the address the Super Admin gave, and "send a reset link" is refused plainly.
+import { teenSwitchRefusal } from './teen.js';
+import { SEEDED_OFF } from '../moduleGate.js';
 import { MODULE_CATALOG } from '../moduleCatalog.js';
 import { anyone, superAdmin } from '../policies.js';
 import { serviceModuleReady } from './services.js';
@@ -18,6 +20,8 @@ import { cleanRichText, richTextProblems } from '../rules/content.js';
 import { spaceRows, byIds } from '../posts.js';
 import { ROOM_FEATURE_IDS } from './roomFeatures.js';
 import { VIEW_AS_LEVELS, VIEW_AS_PLUS } from '../actor.js';
+import { KIT_MODULES } from '../kitModules.generated.js';
+import { isV2Category, roleCategoriesV2On, roleRowsStatements, ROLE_CATEGORIES_V2_SWITCH, v2RoleProblems } from '../roleCategoriesV2.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -127,6 +131,10 @@ const SERVICE_MODULE_NEEDS = {
   realtime_video: 'Save the Cloudflare Realtime app ID and app secret in Admin, API keys first.',
 };
 
+// Switches that read columns their own migration adds (0091, FOUNDER-001; 0079, NOTICE-001). Turned on before it, settings saves and handle
+// changes would fail, so they wait for their row, which the same migration makes. Off is refused too: it would make the row.
+const NEEDS_MIGRATION_FIRST = new Set(['quiet_online_dot', 'chat_icon_setting', 'handle_choice', 'member_notice_emails']);
+
 /** setCommunityModule: "super-admin switches modules", with the triggers on community_modules: guard_service_module
  *  (a free service needs its keys saved first), audit_settings ("Turned on/off <id>") and demo_guides_follow_module. */
 async function setCommunityModule({ env, actor, params, request }) {
@@ -135,12 +143,22 @@ async function setCommunityModule({ env, actor, params, request }) {
     const id = params.id;
     if (!/^[a-z][a-z0-9_]{1,59}$/.test(id)) refuse('Unknown module.');
     const row = await env.DB.prepare('select enabled from community_modules where id = ?1').bind(id).first();
-    // A missing row reads as on (private.module_on), except Demo content, which reads as off (private.demo_on).
-    const was = row ? row.enabled === 1 : id !== 'demo_content';
+    // A missing row reads as on (private.module_on), except Demo content, which reads as off (private.demo_on), and a
+    // switch seeded off by a migration (moduleGate.js SEEDED_OFF), whose routes stay closed until its row exists. So
+    // turning one of those on with no row is a real change: it is audited, and the teen interlock below sees it.
+    const was = row ? row.enabled === 1 : !(id === 'demo_content' || SEEDED_OFF.has(id));
     const next = Boolean(on);
+    if (!row && NEEDS_MIGRATION_FIRST.has(id)) refuse('This switch needs its database update first.');
     // guard_service_module: a free service is switched on only with its keys saved (a missing row counts as off here).
     // On Cloudflare the keys are the data service's own secrets, set in the Cloudflare dashboard (services.js).
     if (next && row?.enabled !== 1 && SERVICE_MODULE_KEYS[id] && !serviceModuleReady(env, id)) refuse(SERVICE_MODULE_NEEDS[id]);
+    // Teen membership interlock (modules/teen.js): teen_membership stays off until its safety modules and checks exist,
+    // and none of them may be turned off while teen accounts exist. Every request to turn teen_membership on is checked,
+    // even when it reads as no change (a row already on, or no row), so a save can never skip the check.
+    if (next !== was || (next && id === 'teen_membership')) {
+      const teenNo = await teenSwitchRefusal(env, id, next);
+      if (teenNo) refuse(teenNo);
+    }
     // updated_at changes only when the switch actually flips: Account hibernation reads it as the latest turn-on time,
     // so an on→on save (a stale page, an Undo) must not restart its grace and make earlier warnings stop counting.
     const out = [
@@ -149,6 +167,8 @@ async function setCommunityModule({ env, actor, params, request }) {
           updated_at = case when community_modules.enabled = excluded.enabled then community_modules.updated_at else excluded.updated_at end`)
         .bind(id, next ? 1 : 0, nowIso()),
     ];
+    // ROLES-002: turning role_categories_v2 on adds its categories and roles (insert or ignore; turning it off keeps them).
+    if (id === ROLE_CATEGORIES_V2_SWITCH && next) out.push(...roleRowsStatements(env));
     if (next !== was) {
       out.push(auditStatement(env, actor.id, 'module', `${next ? 'Turned on ' : 'Turned off '}${id}`, { before: { module: id, on: was }, after: { module: id, on: next } }));
       if (id === 'demo_content') {
@@ -185,7 +205,9 @@ async function setSpaceModule({ env, params, request }) {
 
 /** The modules with a tier rule (moduleAccess.ts TIERED_MODULES, plus the Resource library's row). */
 const TIERED_MODULE_IDS = ['members', 'events', 'projects', 'talent', 'messages', 'jobs', 'rough_cuts', 'screening', 'live', 'resources'];
-const TIER_WORDS = { community: 'Everyone', storyteller: 'Emerging Storyteller', talent: 'Talent', filmmaker: 'Filmmaker', studio: 'Studio' };
+/** Kit modules (KIT-001) take a level too (PLUS-001); a test-only sample only while KIT_SAMPLES is on. */
+const kitAccessModule = (env, id) => KIT_MODULES.some((m) => m.id === id && (!m.sample || env?.KIT_SAMPLES === 'on'));
+const TIER_WORDS = { community: 'Everyone', storyteller: 'Collective+ Emerging', talent: 'Collective+ Talent', filmmaker: 'Collective+ Creator', studio: 'Studio' };
 
 /** moduleAccess.ts validRule: a "min" rule names one tier, a "pick" rule lists tiers (none means admins only). */
 function cleanRule(rule) {
@@ -216,15 +238,17 @@ async function setModuleAccess({ env, actor, params, request }) {
   return run(async () => {
     const id = params.id;
     if (id === 'lab_applications') refuse('Indie Film Lab is approval-only, so it has no tier setting.');
-    if (!TIERED_MODULE_IDS.includes(id)) refuse('Unknown module.');
+    const kit = kitAccessModule(env, id);
+    if (!TIERED_MODULE_IDS.includes(id) && !kit) refuse('Unknown module.');
     const rule = cleanRule((await readJson(request))?.rule);
     // "Admins only" (a pick of no tiers) is offered for Live alone (moduleAccess.ts ADMINS_ONLY_MODULES).
     if (!rule || (rule.kind === 'pick' && !rule.tiers.length && id !== 'live')) refuse('Choose which tiers can use it.');
     const old = parse((await env.DB.prepare('select rule from module_access where module_id = ?1').bind(id).first())?.rule);
     if (old && JSON.stringify(cleanRule(old)) === JSON.stringify(rule)) return json(rule);
-    // module_access.module_id needs its community_modules row; a missing one reads as on, so it is made switched on.
+    // module_access.module_id needs its community_modules row. A missing older switch reads as on, so it is made switched
+    // on; a missing kit switch reads as off (R-001), so it is made switched off: setting a level never turns a module on.
     await env.DB.batch([
-      env.DB.prepare(`insert into community_modules (id, enabled, updated_at) values (?1, 1, ?2) on conflict (id) do nothing`).bind(id, nowIso()),
+      env.DB.prepare(`insert into community_modules (id, enabled, updated_at) values (?1, ?3, ?2) on conflict (id) do nothing`).bind(id, nowIso(), kit ? 0 : 1),
       env.DB.prepare(`insert into module_access (module_id, rule) values (?1, ?2)
         on conflict (module_id) do update set rule = excluded.rule`).bind(id, JSON.stringify(rule)),
       auditStatement(env, actor.id, 'module', `Changed who can use ${id}`, {
@@ -426,6 +450,7 @@ async function addRole({ env, actor, request }) {
     const id = roleId(label);
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id)) refuse('Use letters or numbers in the role name.');
     if (!(await categoryExists(env, d.categoryId))) refuse('Choose a category from the list.');
+    if (isV2Category(d.categoryId) && !(await roleCategoriesV2On(env))) refuse('Choose a category from the list.');
     const department = d.department ? String(d.department) : null;
     if (department && !(await departmentExists(env, department))) refuse('Choose a department from the list, or none.');
     if (await env.DB.prepare('select 1 from roles where id = ?1').bind(id).first()) refuse('There’s already a role with that name.');
@@ -471,6 +496,8 @@ async function editRole({ env, actor, params, request }) {
     const label = String(d.label ?? '').trim();
     if (label.length < 2 || label.length > 60) refuse('Role names need 2 to 60 characters.');
     if (!(await categoryExists(env, d.categoryId))) refuse('Choose a category from the list.');
+    // ROLES-002: while role_categories_v2 is off no role moves into one of its categories (staying in one is fine).
+    if (d.categoryId !== r.category_id && isV2Category(d.categoryId) && !(await roleCategoriesV2On(env))) refuse('Choose a category from the list.');
     const department = d.department ? String(d.department) : null;
     if (department && !(await departmentExists(env, department))) refuse('Choose a department from the list, or none.');
     if (r.active === 1 && d.categoryId !== r.category_id && (await lastInCategory(env, r))) refuse('Each category needs at least one role on offer.');
@@ -532,6 +559,8 @@ async function newMemberProblems(env, { displayName, handle, roleIds, tier, spac
   }
   if (roleIds.length < 1 || roleIds.length > 3) problems.push('Choose a primary role, and up to two more.');
   else if ((await byIds(env, 'select id from roles where active = 1 and id in ({ids})', roleIds)).length !== new Set(roleIds).size) problems.push('One of those roles isn\'t on offer.');
+  // ROLES-002: roles in the role_categories_v2 categories aren't on offer while that switch is off.
+  else if ((await v2RoleProblems(env, await byIds(env, 'select id, label, category_id from roles where id in ({ids})', roleIds))).length) problems.push('One of those roles isn\'t on offer.');
   else if (new Set(roleIds).size !== roleIds.length) problems.push('Each role can be chosen once.');
   const spaces = await byIds(env, 'select id, kind, trashed_at from spaces where id in ({ids})', spaceIds);
   if (spaces.some((s) => s.kind === 'lab')) problems.push('Indie Film Lab can\'t be chosen here. Lab access only comes from an approved application.');
@@ -645,8 +674,9 @@ async function changeMemberSignIn({ env, actor, params, request }) {
 // append-only: the end is its own line that points at the start line.
 
 // The level names the site shows (core.json Tiers).
-const VIEW_AS_LABELS = { visitor: 'Visitor', community: 'Community Member', storyteller: 'Emerging Storyteller', talent: 'Talent',
-  filmmaker: 'Filmmaker', studio: 'Studio', talent_creator: 'Collective+ Talent & Creator' };
+const VIEW_AS_LABELS = { visitor: 'Visitor', community: 'Community', storyteller: 'Collective+ Emerging', talent: 'Collective+ Talent',
+  filmmaker: 'Collective+ Creator', studio: 'Studio', talent_creator: 'Collective+ Talent & Creator',
+  moderator: 'Moderator', sponsor: 'Sponsor', space_admin: 'Space Admin' };
 // Talent & Creator can be viewed as only while collective_plus is on (actor.js applyViewAs).
 const viewAsLevelOk = async (env, level) => VIEW_AS_LEVELS.includes(level)
   || (level === VIEW_AS_PLUS && (await env.DB.prepare("select enabled from community_modules where id = 'collective_plus'").first())?.enabled === 1);

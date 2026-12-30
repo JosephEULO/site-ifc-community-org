@@ -310,6 +310,10 @@ export type NotificationKind = 'mention' | 'reply' | 'reaction' | 'report_outcom
   | 'builder_points' | 'builder_level' | 'builder_reward'
   // Account hibernation (owner, Dec 2026): your account will be hidden in N days (detail) unless you sign in.
   | 'hibernation_warning'
+  // Member actions (MEM-001): to staff, a member was sanctioned (detail L<level>:<reason>), the AI Moderator proposed a
+  // sanction, a Super Admin's suspension waits for a second Super Admin, an appeal was filed; to the member, a reminder or
+  // a formal warning (detail: the reason).
+  | 'member_sanctioned' | 'sanction_proposed' | 'sanction_needs_confirm' | 'sanction_appeal' | 'moderation_reminder' | 'moderation_warning'
   // To the Super Admin: Cloudflare Realtime video reached the warning point of the monthly cap (2026-11-16).
   | 'usage_alert'
   // Independent Crews (Dec 2, 2026): detail is approved, declined, invite, request, request_accepted, request_declined,

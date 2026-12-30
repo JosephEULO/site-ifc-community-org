@@ -14,9 +14,23 @@
     "engagement": "Audience Engagement",
     "technical": "Technical Issues"
   },
-  "Sentiment": { "positive": "Works", "concern": "Concern", "mixed": "Mixed" },
-  "Cell": { "positive": "Works", "concern": "Concern", "mixed": "Mixed", "split": "Split", "none": "No note" },
-  "Audience": { "members": "All members", "filmmakers": "Filmmaker tier and up", "team": "Only me and the moderators" },
+  "Sentiment": {
+    "positive": "Works",
+    "concern": "Concern",
+    "mixed": "Mixed"
+  },
+  "Cell": {
+    "positive": "Works",
+    "concern": "Concern",
+    "mixed": "Mixed",
+    "split": "Split",
+    "none": "No note"
+  },
+  "Audience": {
+    "members": "All members",
+    "filmmakers": "Collective+ Creator and up",
+    "team": "Only me and the moderators"
+  },
   "FilmStage": {
     "Assembly": "Assembly",
     "Rough cut": "Rough cut",
@@ -198,7 +212,12 @@
   },
   "InsightReport": {
     "label": "Report on {{version}}",
-    "tabs": { "Summary": "Summary", "Grid": "Grid", "Heatmap": "Heatmap", "Notes": "Notes" },
+    "tabs": {
+      "Summary": "Summary",
+      "Grid": "Grid",
+      "Heatmap": "Heatmap",
+      "Notes": "Notes"
+    },
     "noneHere": "No notes here."
   },
   "SummaryView": {
@@ -253,7 +272,13 @@
   },
   "NotesView": {
     "searchPlaceholder": "Words in a note, a viewer’s name",
-    "sorts": { "time": "Time in the film", "newest": "Newest first", "category": "Category", "viewer": "Viewer", "rating": "Rating, highest first" },
+    "sorts": {
+      "time": "Time in the film",
+      "newest": "Newest first",
+      "category": "Category",
+      "viewer": "Viewer",
+      "rating": "Rating, highest first"
+    },
     "allViewers": "All viewers",
     "from": "From (time)",
     "to": "To (time)",

@@ -7,7 +7,7 @@
       "spaceBody": "Writers, sound, producers and more.",
       "event": "Come to an event",
       "eventBody": "Workshops, screenings and meetups.",
-      "join": "Join free",
+      "join": "Request an invite",
       "joinBody": "Community membership is free forever.",
       "look": "Look around the Rooms",
       "lookBody": "See what members talk about.",
@@ -68,9 +68,9 @@
     "tierAndUp": "{{tier}} and up",
     "paidMembers": "Paid members",
     "upgrade": "Upgrade",
-    "joinCollective": "Join the Collective",
+    "joinCollective": "Request an invite",
     "members": " members",
-    "joinRsvp": "Join to RSVP",
+    "joinRsvp": "Request an invite to RSVP",
     "onWaitlist": "On the waitlist",
     "going": "You’re going",
     "leaveWaitlist": "Leave the waitlist",
@@ -98,11 +98,13 @@
     "tabs": {
       "all": "All",
       "people": "People",
+      "near": "Near Me",
       "projects": "Projects",
       "spaces": "Rooms",
       "events": "Events",
       "opportunities": "Opportunities",
-      "resources": "Resources"
+      "resources": "Resources",
+      "nearPeople": "People Near Me"
     },
     "seekingOne": "Seeking {{role}}",
     "titles": {
@@ -168,7 +170,7 @@
     "photoLabel": "Discover header",
     "title": "Discover",
     "change": "Change sections",
-    "joinFree": "Join free",
+    "joinFree": "Request an invite",
     "intro": "Find people, projects, opportunities, and what’s happening across the Collective.",
     "show": "Show on Discover",
     "nothing": "Nothing to discover yet",
@@ -203,5 +205,33 @@
       "paid": "Paid",
       "unpaid": "Unpaid"
     }
+  },
+  "Near": {
+    "noPlace": "Add your city to see what’s near you",
+    "noPlaceBody": "Your city comes from your profile, never from your device.",
+    "addPlace": "Add my city",
+    "none": "Nothing nearby yet",
+    "noneBody": "Nothing around {{place}} is showing yet.",
+    "browse": "Browse by location",
+    "title": "Near Me",
+    "intro": "People, projects, events, gigs and opportunities around {{place}}.",
+    "introEmpty": "People, projects, events, gigs and opportunities around you.",
+    "people": "People",
+    "projects": "Projects",
+    "events": "Events",
+    "gigs": "Gigs",
+    "opportunities": "Opportunities",
+    "nothingYet": "Nothing near you yet: {{list}}.",
+    "photoLabel": "Near Me header",
+    "chapter": "Your local chapter",
+    "openToWork": "Open to work",
+    "newMembers": "New members",
+    "crews": "Indie crews",
+    "screenings": "Screenings",
+    "online": "Online with the Collective",
+    "onlineBody": "Open to every member, wherever you are.",
+    "onlinePlaces": "Always open online",
+    "remoteGig": "Remote gig",
+    "remoteCall": "Remote casting call"
   }
 }

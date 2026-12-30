@@ -48,7 +48,7 @@ describe('Live rules (demo, as the database)', () => {
   it('camera Live waits until it is switched on; replays default to kept; the ceiling refuses settings out of range', async () => {
     const admin = buildViewer('m-joseph');
     const cam = await startSession(admin, { spaceId: 'space-crew', kind: 'camera', link: '', title: 'From my camera', description: '' });
-    expect(cam).toEqual({ ok: false, errors: ['Live from the camera isn’t connected yet.'] });
+    expect(cam).toEqual({ ok: false, errors: ['Live from the camera isn’t connected yet. Go live with a stream or meeting link instead.'] });
     expect(await liveAccess(admin, 'space-crew')).toMatchObject({ cameraConnected: false, cameraProvider: 'cloudflare_stream' });
     expect((await saveLiveSettings(admin, { warnAtPercent: 0 })).ok).toBe(false);
     expect((await saveLiveSettings(buildViewer('m-sam'), { monthlyMinuteCeiling: 5 })).ok).toBe(false);

@@ -58,6 +58,25 @@ test('the switch starts off: nothing filled in may be saved, and the list keeps 
   assert.equal(await canUpload(fil, 'project-files', pdf(fil)), false, 'no lookbook uploads while off');
 });
 
+test('a second project straight after the first keeps its own details (a founding member’s report, FOUNDER-001)', async () => {
+  await setModule('project_details', true);
+  const ids = [];
+  for (const title of ['First Reel', 'Second Reel']) {
+    const d = full(fil2, { logline: `${title}: a projectionist finds a missing reel.`, synopsis: `${title} synopsis.` });
+    // The app saves the logline as the summary too, so the two are the same text.
+    ids.push([(await post(fil2, '/project-create', { d: input({ title, summary: d.logline, details: d }) })).body, d]);
+  }
+  const list = await previews(ana);
+  for (const [id, d] of ids) {
+    const row = list.find((p) => p.id === id);
+    assert.equal(row.summary, d.logline);
+    assert.equal(row.details.logline, d.logline);
+    assert.equal(row.details.synopsis, d.synopsis);
+    assert.equal(row.details.image, d.image);
+  }
+  await setModule('project_details', false);
+});
+
 test('with the switch on: create with every field, read it back on the list, edit and clear', async () => {
   await setModule('project_details', true);
   const d = full(fil);

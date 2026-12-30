@@ -151,7 +151,7 @@ export const saveMyListing: typeof Mock.saveMyListing = async (claimed, listing)
   const errors = listingProblems(listing);
   if (errors.length) return { ok: false, errors };
   const { data, error } = await db().from('talent_listings').upsert({ profile_id: me, ...fromListing(listing) }, { onConflict: 'profile_id' }).select('*').single();
-  if (error) return fail(/row-level security/.test(error.message) ? 'An Actors & Crew listing needs the Talent tier or above.' : error);
+  if (error) return fail(/row-level security/.test(error.message) ? 'An Actors & Crew listing needs Collective+ Talent or above.' : error);
   return { ok: true, value: toListing(data as ListingRow) };
 };
 

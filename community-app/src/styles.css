@@ -1,5 +1,10 @@
 @import 'tailwindcss';
 
+/* A phone or a tablet, by its main input (a finger), not its width: a touchscreen laptop with a trackpad is a computer. */
+@custom-variant handheld (@media (hover: none) and (pointer: coarse));
+/* A short screen, such as a phone held sideways. */
+@custom-variant short (@media (max-height: 26rem));
+
 /*
   Design tokens. Change the visual identity here; components only use these names.
   Matched to indiefilmlab.org (sampled 2026-11-11): near-black ground, gold accent,
@@ -190,7 +195,18 @@ body {
   min-height: 100dvh;
   background: var(--color-ink);
   color: var(--color-text);
+  /* The page reaches the screen's edges (viewport-fit=cover in index.html), so keep it clear of a phone's notch held sideways. */
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
 }
+
+/*
+ * The phone tab bar (MOBILE-TABBAR-001, Tony Dec 29: "a little too tight on the bottom of the screen ... hard to touch").
+ * Its own height, without the iPhone's home bar gap, which each rule adds with env(safe-area-inset-bottom). That gap is
+ * only reported because index.html asks for viewport-fit=cover; before, it read as 0 and the tabs sat on the home bar.
+ * Anything that floats above the bar (chat button, sticky save bars) and the page's bottom padding use this number.
+ */
+:root { --ifc-tabbar-h: 60px; }
 
 @layer base {
   html {
@@ -328,6 +344,12 @@ body {
 @keyframes sheet-in {
   from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: translateY(0); }
+}
+/* The phone side menu (SIDEMENU-001): slides in from the right; no motion when reduced motion is asked for. */
+@keyframes side-menu-in { from { transform: translateX(100%); } to { transform: translateX(0); } }
+@media (prefers-reduced-motion: no-preference) {
+  .ifc-side-menu[data-state='open'] { animation: side-menu-in 220ms ease-out both; }
+  .ifc-side-menu-backdrop[data-state='open'] { animation: fade-in 200ms ease-out both; }
 }
 /* Hero slider: the slow zoom ("Ken Burns") on the slide that's showing. Never under reduced motion. */
 @keyframes hero-kenburns {
@@ -498,10 +520,18 @@ body {
 .ifc-logo-clap > .ifc-logo-arm { position: absolute; inset: 0; width: 100%; height: 100%; transform-origin: 17% 30.6%; }
 .ifc-logo-clap::before { content: ""; position: absolute; inset: -12% -18%; z-index: -1; border-radius: 50%;
   background: radial-gradient(closest-side, rgba(255, 212, 92, .3), rgba(252, 193, 26, 0)); opacity: 0; pointer-events: none; }
+/* Member themes (THEMES-001): the glow takes the theme's accent, like the recoloured clapper. Golden Hour keeps the gold above. */
+:root[data-palette] .ifc-logo-clap::before {
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--color-tungsten) 30%, transparent), transparent); }
 /* A real mouse only, so a tap never leaves it mid-clap, and never when the device asks for less motion. */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .ifc-logo-clap.is-clapping > .ifc-logo-arm { animation: ifc-arm-clap .7s cubic-bezier(.5, 0, .2, 1) both; }
   .ifc-logo-clap.is-clapping::before { animation: ifc-glow-flash .7s ease-out both; }
+}
+/* The phone menu button's logo (SIDEMENU-001) claps on arrival and on a tap, so no mouse is needed; still never under reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .ifc-logo-clap.is-tap-clap.is-clapping > .ifc-logo-arm { animation: ifc-arm-clap .7s cubic-bezier(.5, 0, .2, 1) both; }
+  .ifc-logo-clap.is-tap-clap.is-clapping::before { animation: ifc-glow-flash .7s ease-out both; }
 }
 @keyframes ifc-arm-clap {
   0% { transform: rotate(0); }
@@ -586,7 +616,7 @@ body {
  * Theme and accent tokens are untouched: only sizes, spacing and overflow change.
  */
 [data-m2] {
-  --m2-bar-h: 54px;                 /* the bottom tab bar on phones and tablets */
+  --m2-bar-h: var(--ifc-tabbar-h);  /* the bottom tab bar on phones and tablets */
   --m2-fab: 56px;                   /* the round chat button */
   --m2-hero-max: 220px;
 }
@@ -647,8 +677,14 @@ body {
      switches. Left alone: controls that already draw an ::after (their classes say after:), hidden skip links, links
      inside running text, and anything marked data-no-hit. Positioned controls keep their position (they already hold
      the hit area). Text fields and menus are simply 44px tall. */
-  [data-m2] :is(#main, header, nav, [data-chat-dock], [role='dialog']) :is(a[href], button, [role='button'], [role='switch'], [role='tab'], summary):not([class*='after:']):not(.sr-only):not(p a):not([data-no-hit]):not([class*='absolute']):not([class*='fixed']):not([class*='sticky']) { position: relative; }
-  [data-m2] :is(#main, header, nav, [data-chat-dock], [role='dialog']) :is(a[href], button, [role='button'], [role='switch'], [role='tab'], summary):not([class*='after:']):not(.sr-only):not(p a):not([data-no-hit])::after {
+  [data-m2] :is(#main, header, nav, [data-chat-dock], [role='dialog']) :is(a[href], button, [role='button'], [role='switch'], [role='tab'], summary):not([class*='after:']):not(.sr-only):not(p a):not([data-no-hit]):not(.contents):not([class*='absolute']):not([class*='fixed']):not([class*='sticky']) { position: relative; }
+  [data-m2] :is(#main, header, nav, [data-chat-dock], [role='dialog']) :is(a[href], button, [role='button'], [role='switch'], [role='tab'], summary):not([class*='after:']):not(.sr-only):not(p a):not([data-no-hit]):not(.contents)::after {
+    content: ''; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: max(100%, 44px); height: max(100%, 44px);
+  }
+  /* A member photo's link (PhotoLink) is display: contents, so it has no box to hold a tap area: an ::after there grew to
+     the whole card or window and took every tap (DOCK-001). The photo inside it, which is positioned, holds it instead. */
+  [data-m2] :is(#main, header, nav, [data-chat-dock], [role='dialog']) a.contents:not([data-no-hit]) > .relative:first-child::after {
     content: ''; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
     width: max(100%, 44px); height: max(100%, 44px);
   }
@@ -678,4 +714,107 @@ body {
 /* Card grids that only split at 768px (md:) split from 640px, so an upright iPad mini (744px) gets two columns too. */
 @media (min-width: 40rem) and (max-width: 47.999rem) {
   [data-m2] #main .grid:is(.md\:grid-cols-2, .md\:grid-cols-3, .md\:grid-cols-4) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* The Kindness Code in four cards (KC-004): each card slides in gently; never under reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .kc-step-in { animation: sheet-in 220ms ease-out both; }
+}
+
+/* The SparkScore card's film countdown (SPARK-001). --leader is how far round the hand is, 0 to 1; the ring, the sweep
+   and the hand all read it, so they stay together. While counting it runs once a number (750ms, as in the component);
+   then it glides to the score. */
+@property --leader { syntax: '<number>'; inherits: true; initial-value: 0; }
+/* Everything in it is a share of the ring, and the ring is a share of the card, so it keeps its proportions on any screen. */
+.score-leader-box { container-type: inline-size; }
+.score-leader { --ring: clamp(7.5rem, 46cqi, 13rem); gap: calc(var(--ring) * 0.17); padding-block: calc(var(--ring) * 0.17) calc(var(--ring) * 0.14); transition: --leader 1s ease-out; }
+/* Beside the breakdown it has a tall panel to itself, so the ring takes more of it. */
+@container score (min-width: 42rem) { .score-leader { --ring: clamp(7.5rem, 62cqi, 15rem); } }
+.score-leader-ring { width: var(--ring); height: var(--ring); }
+.score-leader.is-counting { transition: none; animation: score-leader-sweep 750ms linear infinite; }
+@keyframes score-leader-sweep { from { --leader: 0; } to { --leader: 1; } }
+.score-leader-plate, .score-leader-cross { position: absolute; z-index: -1; top: 50%; left: 50%; width: 90rem; height: 90rem; translate: -50% -50%; pointer-events: none; }
+.score-leader-plate {
+  background:
+    conic-gradient(color-mix(in srgb, var(--color-tungsten) 17%, transparent) calc(var(--leader) * 360deg), transparent 0),
+    radial-gradient(circle, #5a4312 0, #35280f 12rem, #211a0d 26rem, #1a150c 44rem);
+}
+/* The cross stops under the ring, so no line runs through the title. */
+.score-leader-cross {
+  color: color-mix(in srgb, var(--color-tungsten) 45%, transparent);
+  background:
+    linear-gradient(currentColor, currentColor) 0 50% / 100% 1px no-repeat,
+    linear-gradient(currentColor, currentColor) 50% 0 / 1px calc(50% + var(--ring) * 0.597) no-repeat;
+}
+.score-leader-marks { position: absolute; z-index: -1; top: 50%; left: 50%; width: calc(var(--ring) * 1.389); height: calc(var(--ring) * 1.389); max-width: none; translate: -50% -50%; color: color-mix(in srgb, var(--color-tungsten) 48%, transparent); }
+@media (prefers-reduced-motion: no-preference) {
+  .score-leader-count { animation: score-leader-count 160ms ease-out; }
+  /* The small wobble of film in the gate, while it runs. */
+  .is-counting .score-leader-marks, .is-counting .score-leader-cross { animation: score-leader-weave 600ms steps(1) infinite; }
+}
+@media (prefers-reduced-motion: reduce) { .score-leader { transition: none; } }
+@keyframes score-leader-count { from { opacity: 0.2; transform: scale(1.06); } }
+@keyframes score-leader-weave { 0% { transform: translate(0, 0); } 25% { transform: translate(0.6px, -0.8px); } 50% { transform: translate(-0.5px, 0.5px); } 75% { transform: translate(0.3px, 0.9px); } }
+
+/*
+ * Official sign-in buttons (SIGNIN-BRAND-001, Tony, Dec 29, 2026), drawn to each company's button rules:
+ * Google (Sign in with Google branding): dark #131314 / #8E918F / #E3E3E3, light #FFFFFF / #747775 / #1F1F1F, Roboto
+ *   Medium, the four-colour G never recoloured.
+ * Apple (Human Interface Guidelines, Sign in with Apple): the white button on a dark page, the black one on a light page,
+ *   the system font, the logo in the title's colour.
+ * Facebook (Facebook Login button): Facebook blue #1877F2 with the white "f".
+ * Every button is the full width and at least 48px tall, over the 44pt tap size Apple asks for.
+ */
+@layer components {
+  .signin-brand {
+    position: relative;
+    display: flex;
+    width: 100%;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 0 16px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 20px;
+    letter-spacing: 0.1px;
+    text-align: center;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 120ms ease, box-shadow 120ms ease, opacity 120ms ease;
+  }
+  .signin-brand:focus-visible { outline: 2px solid var(--color-tungsten); outline-offset: 2px; }
+  .signin-brand:disabled { cursor: default; opacity: 0.6; }
+  .signin-brand-mark { width: 20px; height: 20px; flex: none; }
+
+  .signin-brand-google {
+    font-family: Roboto, 'Google Sans', arial, sans-serif;
+    background: #131314; border-color: #8e918f; color: #e3e3e3;
+  }
+  .signin-brand-google:hover:not(:disabled) { box-shadow: 0 1px 2px 0 rgb(60 64 67 / 0.3), 0 1px 3px 1px rgb(60 64 67 / 0.15); background: #1f1f20; }
+  [data-theme='light'] .signin-brand-google { background: #ffffff; border-color: #747775; color: #1f1f1f; }
+  [data-theme='light'] .signin-brand-google:hover:not(:disabled) { background: #f8f9fa; }
+
+  .signin-brand-apple {
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    background: #ffffff; border-color: #ffffff; color: #000000;
+  }
+  .signin-brand-apple .signin-brand-mark { width: 17px; height: 20px; margin-top: -2px; }
+  .signin-brand-apple:hover:not(:disabled) { background: #f2f2f2; }
+  [data-theme='light'] .signin-brand-apple { background: #000000; border-color: #000000; color: #ffffff; }
+  [data-theme='light'] .signin-brand-apple:hover:not(:disabled) { background: #1c1c1e; }
+
+  .signin-brand-facebook {
+    font-family: Helvetica, Arial, sans-serif;
+    background: #1877f2; border-color: #1877f2; color: #ffffff;
+  }
+  .signin-brand-facebook:hover:not(:disabled) { background: #166fe5; border-color: #166fe5; }
+
+  .signin-brand-passkey { background: var(--color-surface-2); border-color: var(--color-line); color: var(--color-text); }
+  .signin-brand-passkey:hover:not(:disabled) { border-color: var(--color-tungsten); }
+
+  /* "Coming soon" on a provider that's still off: a small tag after the words, in the button's own colour. */
+  .signin-brand-soon { border: 1px solid currentColor; padding: 1px 6px; font-size: 9px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.75; }
 }

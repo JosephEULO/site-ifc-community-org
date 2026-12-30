@@ -56,7 +56,7 @@ describe('Live sessions', () => {
     script['GET /live/sessions/nope'] = { body: null };
     expect(await cf.getSession(me, 'nope')).toBeNull();
     script['GET /live/access'] = { body: { watch: true, goLive: true, goLiveCamera: false, cameraConnected: false, cameraProvider: 'agora', cameraMinutesLeft: 9000 } };
-    expect(await cf.liveAccess(me, 'sp1')).toEqual({ watch: true, goLive: true, goLiveCamera: false, cameraConnected: false, cameraProvider: 'agora', cameraMinutesLeft: 9000 });
+    expect(await cf.liveAccess(me, 'sp1')).toEqual({ watch: true, goLive: true, goLiveCamera: false, cameraConnected: false, cameraAtCap: false, cameraProvider: 'agora', cameraMinutesLeft: 9000 });
     expect(calls.at(-1)!.url).toBe('/live/access?space=sp1');
     script['GET /live/access'] = { status: 500, body: { error: 'server_error' } };
     expect((await cf.liveAccess(me)).watch).toBe(false);

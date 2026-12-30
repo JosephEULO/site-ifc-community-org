@@ -7,7 +7,7 @@
 import { call } from '../api/cloudflareClient';
 import type { WriteResult } from '../profile/schema';
 import type * as Mock from './mockOutreach';
-import { MAX_NEWSLETTER_CARDS, SIGNUP_DONE, type MyNewsletter, type NewsletterCard, type NewsletterCardChoices, type NewsletterSignupConfig, type NewsletterStatus, type NewsletterVisitor, type PushAdminStatus, type PushConfig, type ServiceSettings } from './types';
+import { MAX_NEWSLETTER_CARDS, SIGNUP_DONE, type MyNewsletter, type NewsletterCard, type NewsletterCardChoices, type NewsletterSignupConfig, type NewsletterStatus, type NewsletterVisitor, type NewsletterSubscriberPage, type PushAdminStatus, type PushConfig, type ServiceSettings } from './types';
 import { takeHumanToken } from '../services/turnstile';
 import { currentLanguage, i18next, t } from '@/core/i18n';
 
@@ -49,6 +49,11 @@ export const unsubscribeNewsletter: typeof Mock.unsubscribeNewsletter = async (t
   const r = await call<boolean>('/newsletter/unsubscribe', { body: { token } });
   return r.ok && r.value === true;
 };
+/** The link in the emails about who reached out (NOTICE-001): stops only those. */
+export const unsubscribeNoticeEmails: typeof Mock.unsubscribeNoticeEmails = async (token) => {
+  const r = await call<boolean>('/notices/unsubscribe', { body: { token } });
+  return r.ok && r.value === true;
+};
 
 // Visitors' sign-up (the data service does what the newsletter-signup function did: Turnstile, then the confirm email).
 export const newsletterSignupConfig: typeof Mock.newsletterSignupConfig = () =>
@@ -70,6 +75,18 @@ export const newsletterVisitors: typeof Mock.newsletterVisitors = async (_c, sea
   return r.ok ? r.value ?? [] : null;
 };
 export const removeNewsletterVisitor: typeof Mock.removeNewsletterVisitor = (_c, id) => write('/newsletter/visitors/remove', { visitor: id });
+// NEWS-002: the website's newsletter list (and the community's own), Super Admin only, behind newsletter_subscribers_view.
+export const newsletterSubscribers: typeof Mock.newsletterSubscribers = async (_c, search = '', page = 1) => {
+  const q = new URLSearchParams();
+  if (search.trim()) q.set('search', search.trim());
+  if (page > 1) q.set('page', String(page));
+  const r = await call<NewsletterSubscriberPage>(`/admin/newsletter/subscribers${q.size ? `?${q}` : ''}`);
+  return r.ok ? r.value : null;
+};
+export const removeNewsletterSubscriber: typeof Mock.removeNewsletterSubscriber = async (_c, source, id) => {
+  const r = await write<{ removed?: { website: number; community: number } }>('/admin/newsletter/subscribers/remove', { source, id });
+  return r.ok ? { ok: true, value: r.value?.removed ?? { website: 0, community: 0 } } : r;
+};
 
 // Post and event cards.
 export const newsletterCardChoices: typeof Mock.newsletterCardChoices = () => quiet<NewsletterCardChoices, null>('/newsletter/cards/choices', null);
@@ -84,6 +101,7 @@ export const saveServiceSettings: typeof Mock.saveServiceSettings = (_c, patch) 
 
 export const pushConfig: typeof Mock.pushConfig = () => quiet<PushConfig, PushConfig>('/push/config', { available: false, appId: null, optIn: false });
 export const setPushOptIn: typeof Mock.setPushOptIn = (_c, optIn) => write('/push/opt-in', { optIn });
+export const setPushCalls: typeof Mock.setPushCalls = (_c, on) => write('/push/calls', { on });
 export const pushAdminStatus: typeof Mock.pushAdminStatus = () => quiet<PushAdminStatus, null>('/push/admin', null);
 
 export const resetDemoOutreach: typeof Mock.resetDemoOutreach = () => {};

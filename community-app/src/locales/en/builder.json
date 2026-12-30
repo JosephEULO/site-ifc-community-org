@@ -1,7 +1,7 @@
 {
   "levels": {
-    "beta_tester": "Beta Tester",
-    "beta_builder": "Beta Builder",
+    "beta_tester": "Pilot Tester",
+    "beta_builder": "Pilot Builder",
     "founding_builder": "Founding Builder"
   },
   "perks": {
@@ -35,7 +35,7 @@
     "upvote": "{{count}} point for each upvote from other members once the team has reviewed your idea, up to {{cap}} per idea.",
     "zero": "Duplicates, spam, and reports or ideas that aren’t taken up earn nothing.",
     "daily": "Up to {{count}} points a day.",
-    "levels": "Beta Tester at {{a}} points, Beta Builder at {{b}}, Founding Builder at {{c}}.",
+    "levels": "Pilot Tester at {{a}} points, Pilot Builder at {{b}}, Founding Builder at {{c}}.",
     "post_one": "{{count}} point for a post of your own, up to {{cap}} a day.",
     "post_other": "{{count}} points for a post of your own, up to {{cap}} a day.",
     "helping_one": "{{count}} point for each comment on another member’s post, up to {{cap}} a day.",
@@ -52,7 +52,7 @@
     "earned_other": "Paid membership is earned here, not given: up to {{count}} months in all."
   },
   "Card": {
-    "title": "Beta Builder points",
+    "title": "Pilot Builder points",
     "description": "Points for bug reports and ideas the team has reviewed, and for taking part in the community. Taking part is expected of every member.",
     "points_one": "{{count}} point",
     "points_other": "{{count}} points",
@@ -149,7 +149,7 @@
     "heading": "Collective+ months for testing",
     "track": {
       "founding": "Founding Member: {{steps}} steps, up to {{cap}} months",
-      "beta": "Beta Tester: {{steps}} steps, up to {{cap}} months"
+      "beta": "Pilot Tester: {{steps}} steps, up to {{cap}} months"
     },
     "none": "No step yet",
     "atStep": "Step {{n}} of {{total}}",
@@ -167,7 +167,7 @@
     "everyPhaseDone": "You tested in every phase: one more month.",
     "everyPhaseHint": "Test in all four phases for one more month.",
     "howApproved": "Each step is one free month of the Collective+ option you chose. The team approves each month, and it starts right away. It never shortens membership you already have; it adds on after it.",
-    "howSteps": "Beta points reach {{steps}} steps, each one free month of Collective+, up to {{cap}} months in all.",
+    "howSteps": "Pilot points reach {{steps}} steps, each one free month of Collective+, up to {{cap}} months in all.",
     "howBonus": "After the last step, a bonus step every 100 points (up to 4), and one more month for testing in every phase.",
     "stepName": "Step {{n}}",
     "bonusName": "Bonus step {{n}}",

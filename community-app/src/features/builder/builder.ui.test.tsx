@@ -1,4 +1,4 @@
-/** Beta Builder points (switch beta_builder_scorecard) in the preview: the member's scorecard, Top Builders, and the Super Admin's panel. */
+/** Pilot Builder points (switch beta_builder_scorecard) in the preview: the member's scorecard, Top Builders, and the Super Admin's panel. */
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -78,10 +78,10 @@ describe('the rules', () => {
 });
 
 describe('the scorecard in Settings', () => {
-  it('off: no Beta Builder section', { timeout: 20000 }, async () => {
+  it('off: no Pilot Builder section', { timeout: 20000 }, async () => {
     renderAt('/settings', 'member');
     expect(await screen.findByRole('heading', { level: 1 }, W)).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Beta Builder points' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Pilot Builder points' })).not.toBeInTheDocument();
   });
 
   it('on: points, level, progress and counts; leaving Top Builders hides the member there', { timeout: 25000 }, async () => {
@@ -89,13 +89,13 @@ describe('the scorecard in Settings', () => {
     await confirmedBug();
     const user = userEvent.setup();
     renderAt('/settings', 'member');
-    const heading = await screen.findByRole('heading', { name: 'Beta Builder points' }, W);
+    const heading = await screen.findByRole('heading', { name: 'Pilot Builder points' }, W);
     const card = heading.closest('section')!;
     expect(await within(card).findByText('33 points', undefined, W)).toBeInTheDocument();
-    expect(within(card).getByText('Beta Tester')).toBeInTheDocument();
-    expect(within(card).getByRole('progressbar', { name: 'Progress to Beta Builder' })).toHaveAttribute('aria-valuenow', '11');
-    expect(within(card).getByText('67 points to Beta Builder')).toBeInTheDocument();
-    expect(within(card).getByText('Beta Tester badge')).toBeInTheDocument();
+    expect(within(card).getByText('Pilot Tester')).toBeInTheDocument();
+    expect(within(card).getByRole('progressbar', { name: 'Progress to Pilot Builder' })).toHaveAttribute('aria-valuenow', '11');
+    expect(within(card).getByText('67 points to Pilot Builder')).toBeInTheDocument();
+    expect(within(card).getByText('Pilot Tester badge')).toBeInTheDocument();
     expect((await getTopBuilders(maya())).some((t) => t.profileId === MAYA)).toBe(true);
     await user.click(within(card).getByRole('switch', { name: 'Show me on Top Builders' }));
     await waitFor(async () => expect((await getTopBuilders(maya())).some((t) => t.profileId === MAYA)).toBe(false));
@@ -123,7 +123,7 @@ describe('taking part', () => {
     builderParticipated(MAYA, 'post', 'p-1');
     const user = userEvent.setup();
     renderAt('/settings', 'member');
-    const heading = await screen.findByRole('heading', { name: 'Beta Builder points' }, W);
+    const heading = await screen.findByRole('heading', { name: 'Pilot Builder points' }, W);
     const card = heading.closest('section')!;
     expect(await within(card).findByRole('heading', { name: 'Taking part' }, W)).toBeInTheDocument();
     expect(within(card).getByText('0 of 12 months of free membership earned so far.')).toBeInTheDocument();
@@ -153,7 +153,7 @@ describe('the Super Admin panel', () => {
     expect((await setRewardPath(maya(), 'talent_creator')).ok).toBe(true);
     const user = userEvent.setup();
     renderAt('/admin', 'admin');
-    await user.click(await screen.findByRole('button', { name: 'Beta Builders' }, W));
+    await user.click(await screen.findByRole('button', { name: 'Pilot Builders' }, W));
     const form = await screen.findByRole('form', { name: 'Adjust points for Maya Okafor' }, W);
     await user.type(within(form).getByLabelText('Points (+/−)'), '70');
     await user.type(within(form).getByLabelText('Reason (required)'), 'Found the sign-in bug at the meetup');

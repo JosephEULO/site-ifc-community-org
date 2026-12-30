@@ -10,6 +10,8 @@ import { useAdminMutation } from '@/features/admin/useAdminMutation';
 import { useChatDock } from './ChatDock';
 import { conductOn } from '@/core/conduct';
 import { bugReportV2On, suggestionsOn } from '@/core/feedback';
+import { feedbackCardOn } from '@/core/feedback/card';
+import { OpenFeedbackCardButton } from '@/features/feedback/FeedbackCard';
 import { tourOn } from '@/core/tour';
 import { ReplayTourButton } from '@/features/tour/TourSettingsSection';
 import { Link } from 'react-router';
@@ -20,6 +22,7 @@ const BUG_STATUSES = ['new', 'looking', 'fixed', 'closed'] as const;
 /** The Help page: Joey's help text, the Support chat with the AI helper (or a person), and Report a bug. */
 export function HelpPage() {
   const { t } = useT('support');
+  const { t: tf } = useT('feedback');
   const { viewer } = useViewer();
   const version = useSession((s) => s.storeVersion);
   const { data: help, isLoading } = useQuery({ queryKey: ['help-page', version], queryFn: getHelpPage });
@@ -30,7 +33,14 @@ export function HelpPage() {
       <PageHeader eyebrow={t('HelpPage.eyebrow')} title={t('HelpPage.title')}>
         {t('HelpPage.intro')}
       </PageHeader>
-      {viewer.member && (bugReportV2On() || suggestionsOn()) && (
+      {viewer.member && feedbackCardOn() ? (
+        // Send Feedback card on (FEEDBACK-001): the same buttons open the one card, on Bug, Idea or Question.
+        <div className="-mt-4 flex flex-wrap gap-2" data-tour="feedback-buttons">
+          <OpenFeedbackCardButton type="bug">{tf('Card.reportBug')}</OpenFeedbackCardButton>
+          <OpenFeedbackCardButton type="idea">{tf('Card.shareIdea')}</OpenFeedbackCardButton>
+          <OpenFeedbackCardButton type="question">{tf('Card.askQuestion')}</OpenFeedbackCardButton>
+        </div>
+      ) : viewer.member && (bugReportV2On() || suggestionsOn()) && (
         // Report a bug / Suggest a feature (owner, Dec 2026): always one tap away from Help, only while bug_report_v2 or
         // feature_suggestions is on. With both off Help looks as it did before them, even with report_bug on.
         <div className="-mt-4 flex flex-wrap gap-2" data-tour="feedback-buttons">
@@ -57,7 +67,7 @@ export function HelpPage() {
           }) : <p className="text-sm text-muted">{t('HelpPage.beingWritten')}</p>}
         </section>
         <aside className="flex flex-col gap-8">
-          {viewer.member ? <><SupportChats helperName={help?.helperName} helperOn={help?.helperOn ?? false} /><BugForm /><MyBugReports key={version} /></> : (
+          {viewer.member ? <><SupportChats helperName={help?.helperName} helperOn={help?.helperOn ?? false} />{feedbackCardOn() ? <BugCardLauncher /> : <BugForm />}<MyBugReports key={version} /></> : (
             <Card className="flex flex-col gap-3 p-5">
               <h2 className="font-display text-2xl">{t('SupportChats.heading')}</h2>
               <p className="text-sm text-muted">{t('HelpPage.signInToChat')}</p>
@@ -106,6 +116,19 @@ function SupportChats({ helperName, helperOn }: { helperName?: string; helperOn:
 }
 
 const EMPTY_BUG: BugInput = { whatHappened: '', whereSeen: '', device: '', steps: '' };
+
+/** The Report a bug box on Help while the Send Feedback card is on: one button that opens the card on Bug. */
+function BugCardLauncher() {
+  const { t } = useT('support');
+  const { t: tf } = useT('feedback');
+  return (
+    <section aria-label={t('BugForm.heading')} className="flex flex-col gap-3">
+      <h2 className="font-display text-2xl">{t('BugForm.heading')}</h2>
+      <p className="text-sm text-muted">{tf('Card.bugIntro')}</p>
+      <OpenFeedbackCardButton type="bug" variant="primary" className="self-start">{tf('Card.reportBug')}</OpenFeedbackCardButton>
+    </section>
+  );
+}
 
 function BugForm() {
   const { t } = useT('support');

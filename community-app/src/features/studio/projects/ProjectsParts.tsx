@@ -1,11 +1,11 @@
 import { useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
-import { useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { useViewer } from '@/core/auth/useViewer';
 import { canModerate } from '@/core/permissions';
 import {
-  createProjectFull, FEATURED_PROJECT_LIMIT, FORMATS, NEEDS, projectDetailProblems, projectLimitMessage, projectProblems, saveFeaturedProjects, saveProjectDetails, STAGES,
+  createProjectFull, FEATURED_PROJECT_LIMIT, FORMATS, LOGLINE_MIN, NEEDS, PROJECT_DETAIL_LIMITS, projectDetailProblems, projectLimitMessage, projectProblems, saveFeaturedProjects, saveProjectDetails, STAGES,
   toggleProjectBookmark, toggleProjectInterest, type NeedKey, type ProjectAllowance, type ProjectDirEntry, type ProjectFormInput, type StageKey,
 } from '@/core/projectsDir';
 import type { ProjectPreview } from '@/core/types';
@@ -14,7 +14,7 @@ import { AdminDialog, Errors, inputClass, labelClass } from '@/features/admin/Ad
 import { goldButton, Pill, SectionTitle, smallOutline, StudioCard, type PillTone } from '../kit';
 import { formatText, needText, stageKeyText } from '../terms';
 import { fmtList, fmtNumber, useT } from '@/core/i18n';
-import { ProjectCardImage, ProjectDetailsFields, projectDetailsOn, startingDetails } from '@/features/projects/ProjectDetails';
+import { aboutLeftOver, projectBlurb, ProjectCardImage, ProjectDetailsFields, projectDetailsOn, startingDetails, withoutNewLogline } from '@/features/projects/ProjectDetails';
 
 export interface DirProject extends ProjectPreview { dir: ProjectDirEntry }
 
@@ -115,7 +115,7 @@ export function FeaturedProjects({ projects }: { projects: DirProject[] }) {
               <BookmarkButton project={p} className="absolute end-2 top-2 bg-ink/70" />
               <div className="flex flex-1 flex-col gap-2 p-3">
                 <h3 className="font-display text-lg leading-tight"><Link to={projectPath(p)} className="hover:text-tungsten">{p.title}</Link></h3>
-                <p className="line-clamp-2 text-sm text-text/85">{p.summary}</p>
+                <p className="line-clamp-2 text-sm text-text/85">{projectBlurb(p)}</p>
                 <div className="flex flex-wrap gap-1.5">
                   {p.dir.format && <Pill tone="violet">{formatText(p.dir.format)}</Pill>}
                   <Pill tone={STAGE_TONE[p.dir.stageKey]}>{stageKeyText(p.dir.stageKey)}</Pill>
@@ -161,20 +161,23 @@ export function ProjectItem({ project: p, layout, featuredIds, onEdit }: { proje
   }
   return (
     <li>
-      {/* Wraps instead of squeezing: the title and "Seeking" columns keep a minimum width (a fixed grid used to
-          leave "Seeking" about 65px wide, three lines for "Writers, Producers"). */}
-      <StudioCard as="article" className="flex flex-wrap items-center gap-x-4 gap-y-3 p-2">
-        <ProjectCardImage project={p} className="aspect-[16/9] w-full shrink-0 rounded-md sm:w-32" decorative />
-        <div className="min-w-[12rem] flex-1 basis-56">
-          <h3 className="break-words font-display text-lg leading-tight">{p.title}</h3>
-          {projectLine(p) && <p className="break-words text-xs text-text/85">{projectLine(p)}</p>}
+      {/* The same columns in every row, by the room the list has (LOOK-001; owner, Dec 23, 2026: "this looks off"): picture,
+          title with its stage, Seeking, then the buttons. With less room the buttons take their own line in every row, and
+          on a phone the parts stack. It used to wrap row by row, so one long line moved everything. */}
+      <StudioCard as="article" className="@container">
+        <div className="grid gap-x-5 gap-y-3 p-3 @xl:grid-cols-[8rem_minmax(0,1fr)_minmax(0,1fr)] @xl:items-center @4xl:grid-cols-[8rem_minmax(0,1.2fr)_minmax(0,1fr)_20.5rem]">
+          <ProjectCardImage project={p} className="aspect-[16/9] w-full rounded-md" decorative />
+          <div className="min-w-0">
+            <h3 className="break-words font-display text-lg leading-tight">{p.title}</h3>
+            {projectLine(p) && <p className="mt-0.5 break-words text-xs text-text/85">{projectLine(p)}</p>}
+            <div className="mt-2"><Pill tone={STAGE_TONE[p.dir.stageKey]}>{stageKeyText(p.dir.stageKey)}</Pill></div>
+          </div>
+          <div className="min-w-0 text-sm">
+            {seeking ? <><p className="text-xs text-text/85">{t('Parts.seeking')}</p><p className="break-words">{seeking}</p></> : <p className="text-text/85">{t('Parts.notSeeking')}</p>}
+            <div className="mt-1 -ms-2"><InterestedButton project={p} /></div>
+          </div>
+          <div className="@xl:col-span-3 @xl:justify-self-end @4xl:col-span-1 @4xl:[&>div]:justify-end">{actions}</div>
         </div>
-        <div className="shrink-0"><Pill tone={STAGE_TONE[p.dir.stageKey]}>{stageKeyText(p.dir.stageKey)}</Pill></div>
-        <div className="min-w-[9rem] flex-1 basis-40 text-sm">
-          {seeking ? <><p className="text-text/85">{t('Parts.seeking')}</p><p className="break-words">{seeking}</p></> : <p className="text-text/85">{t('Parts.notSeeking')}</p>}
-          <InterestedButton project={p} />
-        </div>
-        <div className="ms-auto">{actions}</div>
       </StudioCard>
     </li>
   );
@@ -182,7 +185,7 @@ export function ProjectItem({ project: p, layout, featuredIds, onEdit }: { proje
 
 /**
  * Create a Project (Joey, Nov 16): every member while Member projects is on, up to 3 a day; the team has no limit.
- * At the limit it says when the next one frees up. With the switch off, it's the Filmmaker membership and up.
+ * At the limit it says when the next one frees up. With the switch off, it's Collective+ Creator and up.
  */
 export function CreateProjectButton({ allowance, onCreate }: { allowance: ProjectAllowance | undefined; onCreate: () => void }) {
   const { viewer } = useViewer();
@@ -275,7 +278,7 @@ export function ProjectSpotlight({ project }: { project: DirProject | undefined 
         <ProjectCardImage project={project} className="aspect-[3/4] w-28 shrink-0 rounded-md" decorative />
         <div className="flex min-w-0 flex-col gap-2">
           <h3 className="font-display text-lg leading-tight">{project.title}</h3>
-          <p className="line-clamp-4 text-sm text-text/85">{project.summary}</p>
+          <p className="line-clamp-4 text-sm text-text/85">{projectBlurb(project)}</p>
           {project.dir.needs.includes('cast') && <div><Pill tone="violet">{t('Parts.castingNow')}</Pill></div>}
         </div>
       </div>
@@ -286,7 +289,7 @@ export function ProjectSpotlight({ project }: { project: DirProject | undefined 
 
 const emptyInput = (): ProjectFormInput => ({ title: '', summary: '', stageKey: 'development', genre: '', format: '', location: '', lookingFor: [], needs: [] });
 
-/** Create a Project (Filmmaker tier and up, and staff), or edit one (its owner and staff). */
+/** Create a Project (Collective+ Creator and up, and staff), or edit one (its owner and staff). */
 export function ProjectDialog({ project, onClose, onSaved }: { project?: DirProject; onClose: () => void; onSaved?: (id: string) => void }) {
   const { viewer } = useViewer();
   const qc = useQueryClient();
@@ -299,16 +302,31 @@ export function ProjectDialog({ project, onClose, onSaved }: { project?: DirProj
   const [busy, setBusy] = useState(false);
   // Image, banner, video and the rest (project_details, Joey 2026-11-28): only while the switch is on.
   const detailsOn = projectDetailsOn();
-  const [details, setDetails] = useState(() => startingDetails(project));
+  const [starting] = useState(() => startingDetails(project));
+  const [details, setDetails] = useState(starting);
+  // The logline takes the place of "What it's about" while the details are on (FOUNDER-001). The project list, search,
+  // saved projects and the reports queue read the summary, so the logline is saved as the summary too. The old box only
+  // stays for an older project whose About text fits nowhere else.
+  const [keepAbout] = useState(() => !detailsOn || aboutLeftOver(project, starting));
   const [uploading, setUploading] = useState(false);
+  const loglineHint = useId();
   const { t } = useT('studioProjects');
   const set = <K extends keyof ProjectFormInput>(k: K, v: ProjectFormInput[K]) => setInput((i) => ({ ...i, [k]: v }));
   return (
-    <AdminDialog title={project ? t('Dialog.edit', { title: project.title }) : t('Parts.create')} description={project ? t('Dialog.editNote') : t('Dialog.createNote')} onClose={onClose}>
+    <AdminDialog title={project ? t('Dialog.edit', { title: project.title }) : t('Parts.create')} description={detailsOn ? (project ? t('Dialog.editNote') : t('Dialog.createNote')) : t('Dialog.createNoteShort')} onClose={onClose}>
       <form className="mt-5 flex flex-col gap-4" onSubmit={async (e) => {
         e.preventDefault();
-        const data = { ...input, lookingFor: roles.split(',').map((x) => x.trim()).filter(Boolean), ...(detailsOn ? { details } : {}) };
-        const problems = [...projectProblems(data), ...(detailsOn ? projectDetailProblems(details) : [])];
+        const logline = details.logline.trim();
+        // Another change to an older project doesn't wait for a logline: with none written, its About text stays where it was.
+        const asBefore = project && !keepAbout && [...logline].length < LOGLINE_MIN ? withoutNewLogline(project, starting, details) : null;
+        const data = { ...input, summary: keepAbout || asBefore ? input.summary : logline, lookingFor: roles.split(',').map((x) => x.trim()).filter(Boolean), ...(detailsOn ? { details: asBefore ?? details } : {}) };
+        const shortLogline = !keepAbout && !asBefore && [...logline].length < LOGLINE_MIN;
+        const problems = [
+          ...(shortLogline ? [t('Details.errors.loglineShort', { min: LOGLINE_MIN, max: PROJECT_DETAIL_LIMITS.logline })] : []),
+          // The logline's own message above says what to fix; the summary's would name a box that isn't there.
+          ...projectProblems(shortLogline ? { ...data, summary: '-'.repeat(LOGLINE_MIN) } : data),
+          ...(detailsOn ? projectDetailProblems(details) : []),
+        ];
         if (problems.length) return setErrors(problems);
         setBusy(true);
         const r = project ? await saveProjectDetails(viewer, project.id, data) : await createProjectFull(viewer, data);
@@ -319,7 +337,14 @@ export function ProjectDialog({ project, onClose, onSaved }: { project?: DirProj
         onClose();
       }}>
         <label className={labelClass}>{t('Dialog.title')}<input value={input.title} maxLength={100} onChange={(e) => set('title', e.target.value)} className={inputClass} required /></label>
-        <label className={labelClass}>{t('Dialog.about')}<textarea value={input.summary} rows={3} maxLength={300} onChange={(e) => set('summary', e.target.value)} className={inputClass} required /></label>
+        {detailsOn && (
+          <label className={labelClass}>{t('Details.logline')}
+            <textarea value={details.logline} rows={2} maxLength={PROJECT_DETAIL_LIMITS.logline} onChange={(e) => setDetails((d) => ({ ...d, logline: e.target.value.replace(/\n/g, ' ') }))}
+              className={inputClass} placeholder={t('Details.loglinePlaceholder')} required={!keepAbout && !project} onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) e.preventDefault(); }} aria-describedby={loglineHint} />
+            <span id={loglineHint} className="text-xs font-normal normal-case tracking-normal text-muted">{t('Details.loglineHint')}</span>
+          </label>
+        )}
+        {keepAbout && <label className={labelClass}>{t('Dialog.about')}<textarea value={input.summary} rows={3} maxLength={300} onChange={(e) => set('summary', e.target.value)} className={inputClass} required /></label>}
         <div className="grid gap-4 sm:grid-cols-2">
           <label className={labelClass}>{t('Dialog.stage')}
             <select value={input.stageKey} onChange={(e) => set('stageKey', e.target.value as StageKey)} className={inputClass}>

@@ -1,0 +1,10 @@
+{
+  "module": {
+    "label": "Template module",
+    "description": "What this module does, for the Super Admin."
+  },
+  "screen": {
+    "title": "Template module",
+    "intro": "Replace this page with the module’s own."
+  }
+}

@@ -2,9 +2,10 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AnimatePresence, m } from 'motion/react';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { getOnboarding, saveOnboardingStep } from '@/core/api';
+import { getHandleRules, getOnboarding, saveOnboardingStep } from '@/core/api';
 import { ONBOARDING_STEPS, isOnboardingStep, type OnboardingData, type OnboardingProgress, type OnboardingStep } from '@/core/auth/account';
 import { useViewer } from '@/core/auth/useViewer';
+import { handleFormatError } from '@/core/profile/handles';
 import { BIO_MAX, basicsSchema } from '@/core/profile/schema';
 import { roleSelectionSchemaFor } from '@/core/taxonomy';
 import type { Member, RoleSelection } from '@/core/types';
@@ -170,6 +171,11 @@ function BasicsStep({ member, run, pending }: { member: Member; run: Run<Onboard
   const [placeError, setPlaceError] = useState<string | null>(null);
   const { t } = useT('onboarding');
   const [value, setValue] = useState({ displayName: member.displayName, location: member.location, pronouns: member.pronouns ?? '' });
+  // Choosing a handle (handle_choice, FOUNDER-001): the one made from their name is filled in, and it can be changed here once.
+  const { data: rules } = useQuery({ queryKey: ['handle-rules', member.id, member.handleChangedAt], queryFn: () => getHandleRules(viewer), enabled: isModuleOn('handle_choice') });
+  const [handle, setHandle] = useState(member.handle);
+  const handleError = rules?.choose && handle.trim() !== member.handle ? handleFormatError(handle) : null;
+  const send = (data: typeof value) => run(rules?.choose && handle.trim() !== member.handle ? { ...data, handle: handle.trim() } : data);
   const [shown, setShown] = useState(false);
   const parsed = basicsSchema.pick({ displayName: true, location: true, pronouns: true }).safeParse(usePicker ? { ...value, location: 'set below' } : value);
   const errors: Partial<Record<keyof typeof value, string>> = {};
@@ -183,11 +189,11 @@ function BasicsStep({ member, run, pending }: { member: Member; run: Run<Onboard
         e.preventDefault();
         const placeIssue = usePicker ? placeProblems(place?.place)[0] : undefined;
         setPlaceError(placeIssue ?? null);
-        if (!parsed.success || placeIssue) return setShown(true);
-        if (!usePicker || !place) return void run(value);
+        if (!parsed.success || placeIssue || handleError) return setShown(true);
+        if (!usePicker || !place) return void send(value);
         const where = await saveMemberPlace(viewer, member.id, place.place, place.fromList);
         if (!where.ok) return setPlaceError(where.errors[0] ?? t('BasicsStep.locationNotSaved'));
-        void run({ ...value, location: where.value });
+        void send({ ...value, location: where.value });
       }}
     >
       <TextField label={t('BasicsStep.name')} autoComplete="name" value={value.displayName} onChange={(e) => setValue({ ...value, displayName: e.target.value })} error={show.displayName} />
@@ -195,6 +201,13 @@ function BasicsStep({ member, run, pending }: { member: Member; run: Run<Onboard
         ? <div className="sm:col-span-2">{!placeLoading && <LocationPicker value={place} onChange={(p) => { setPicked(p); setPlaceError(null); }} error={shown ? placeError ?? undefined : undefined} />}</div>
         : <TextField label={t('BasicsStep.location')} placeholder={t('BasicsStep.locationPlaceholder')} value={value.location} onChange={(e) => setValue({ ...value, location: e.target.value })} error={show.location} hint={t('BasicsStep.locationHint')} />}
       <TextField label={t('BasicsStep.pronouns')} placeholder={t('BasicsStep.pronounsPlaceholder')} value={value.pronouns} onChange={(e) => setValue({ ...value, pronouns: e.target.value })} error={show.pronouns} />
+      {rules?.choose && (
+        <div className="sm:col-span-2">
+          <TextField label={t('BasicsStep.handle')} autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={30} value={handle}
+            onChange={(e) => setHandle(e.target.value.toLowerCase().replace(/^@/, ''))}
+            error={shown ? handleError ?? undefined : undefined} hint={t('BasicsStep.handleHint', { handle: handle.trim() || member.handle })} />
+        </div>
+      )}
       <div className="flex items-end justify-end sm:col-span-2"><Button type="submit" disabled={pending}>{pending ? t('common:saving') : t('StepView.saveContinue')}</Button></div>
     </form>
   );

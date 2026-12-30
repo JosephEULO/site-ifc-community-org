@@ -12,6 +12,8 @@ import { useAdminMutation } from '@/features/admin/useAdminMutation';
 import { ModuleGate } from '@/features/misc/ModuleGate';
 import { AttachmentList, AttachmentPicker, uploadAll } from './AttachmentPicker';
 import { TopBuilders } from '@/features/builder/TopBuilders';
+import { feedbackCardOn } from '@/core/feedback/card';
+import { OpenFeedbackCardButton } from './FeedbackCard';
 
 /**
  * Suggest a Feature (switch feature_suggestions, owner, Dec 2026): post an idea, see everyone's, and upvote other
@@ -35,10 +37,22 @@ export function IdeasPage() {
         </div>
       )}
       <PageHeader eyebrow={t('Ideas.eyebrow')} title={t('Ideas.title')}>{t('Ideas.intro')}</PageHeader>
-      <IdeaForm />
+      {feedbackCardOn() ? <IdeaCardLauncher /> : <IdeaForm />}
       <IdeaBoard />
       <TopBuilders />
     </div>
+  );
+}
+
+/** Send Feedback card on (FEEDBACK-001): sharing an idea opens the card on Idea; the board below stays as it is. */
+function IdeaCardLauncher() {
+  const { t } = useT('feedback');
+  return (
+    <Card className="flex flex-col gap-3 p-5">
+      <h2 className="font-display text-2xl">{t('Ideas.formHeading')}</h2>
+      <p className="text-sm text-muted">{t('Card.ideaIntro')}</p>
+      <OpenFeedbackCardButton type="idea" variant="primary" className="self-start">{t('Card.shareIdea')}</OpenFeedbackCardButton>
+    </Card>
   );
 }
 

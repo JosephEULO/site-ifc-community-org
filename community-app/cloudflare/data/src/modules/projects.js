@@ -6,7 +6,7 @@
 // rules here (effectiveTier, moduleAccessFor, moduleOpen) are shared with ./listings.js.
 import { anyone } from '../policies.js';
 import { json, readJson, nowIso } from '../http.js';
-import { auditStatement } from '../audit.js';
+import { auditStatement, othersContentAudit } from '../audit.js';
 import { notifyStatements } from '../notify.js';
 import { Problems, btrim, chars, raiseProblems } from '../rules/profile.js';
 import { cleanRichText, richTextProblems, detectLang, REASON_LABELS } from '../rules/content.js';
@@ -230,7 +230,7 @@ async function createProject({ env, actor, request }) {
   const v = await viewerOf(env, actor);
   const { d = {} } = await readJson(request);
   if (!v.signedIn) refuse('Sign in to create a project.');
-  if (!(await canCreateProject(env, v))) refuse('Creating projects comes with the Filmmaker membership and up.');
+  if (!(await canCreateProject(env, v))) refuse('Creating projects comes with Collective+ Creator and up.');
   const cap = dailyLimit(v);
   if (cap !== null) {
     const { made, nextAt } = await madeToday(env, v, cap);
@@ -273,7 +273,15 @@ async function saveProject({ env, actor, params, request }) {
     .bind(p.id, f.title, f.summary, f.stage_key, p.kind === 'project' ? f.stage : p.stage, f.looking_for, f.genre, f.format, f.location, f.needs, f.lang, nowIso())];
   if (f.summary !== p.summary || f.lang !== p.lang) out.push(env.DB.prepare("delete from content_translations where kind = 'project' and item_id = ?1").bind(p.id));
   if (details) out.push(detailsStatement(env, p.id, details));
-  await env.DB.batch(out);
+  // SA-001: the team (the Super Admin included) editing someone else's project leaves an audit line.
+  const fields = ['title', 'summary', 'stage_key', 'looking_for', 'genre', 'format', 'location', 'needs', 'lang'];
+  const changed = fields.filter((k) => JSON.stringify(f[k] ?? null) !== JSON.stringify(p[k] ?? null));
+  if (changed.length || details) {
+    out.push(othersContentAudit(env, v.id, p.owner_id, 'project', `Edited ${await nameOf(env, p.owner_id)}'s project ${left(f.title ?? p.title, 60)}`,
+      { kind: 'project', target: p.id, before: Object.fromEntries(changed.map((k) => [k, p[k] ?? null])), after: Object.fromEntries(changed.map((k) => [k, f[k] ?? null])),
+        detail: changed.length ? `Changed the ${changed.join(', ')}` : 'Changed the details' }));
+  }
+  await env.DB.batch(out.filter(Boolean));
   return json(true);
 }
 
@@ -435,6 +443,13 @@ async function reviewState({ env, actor, params }) {
 const ownsProject = async (env, v, id) => v.superAdmin
   || Boolean(v.signedIn && isId(id) && (await env.DB.prepare('select 1 from projects where id = ?1 and owner_id = ?2 and trashed_at is null').bind(id, v.id).first()));
 
+/** Credits kept by name for deleted members (migration 0069; none before it). */
+async function formerCredits(env, projectId) {
+  try {
+    return (await env.DB.prepare('select name, role, joined_at from project_former_credits where project_id = ?1 order by joined_at').bind(projectId).all()).results;
+  } catch { return []; }
+}
+
 /**
  * getProjectDetail's three reads, with the row rules supabaseCollab.ts relied on: the project (projects rules), its team
  * ("the team shows with its project") and its join requests ("requesters and owners see join requests"), each with the
@@ -456,9 +471,12 @@ async function projectTeam({ env, actor, params }) {
         and (requester_id = ?1 or ${v.superAdmin ? 1 : 0} = 1 or ${project && project.owner_id === v.id ? 1 : 0} = 1) order by created_at desc`).bind(v.id, params.id).all()).results
     : [];
   const people = await cards(env, v, [...team.map((t) => t.profile_id), ...requests.map((r) => r.requester_id)]);
+  const former = project ? await formerCredits(env, params.id) : [];
   return json({
     project: project ? { owner_id: project.owner_id, status: project.status } : null,
-    team: team.filter((t) => people.has(t.profile_id)).map((t) => ({ role: t.role, joined_at: t.joined_at, member: people.get(t.profile_id) })),
+    team: [...team.filter((t) => people.has(t.profile_id)).map((t) => ({ role: t.role, joined_at: t.joined_at, member: people.get(t.profile_id) })),
+      // A deleted member's credit (member_actions Delete): the name only, as plain text; no card, no link, no id.
+      ...former.map((f) => ({ role: f.role, joined_at: f.joined_at, member: null, name: f.name }))],
     requests: requests.filter((r) => people.has(r.requester_id))
       .map((r) => ({ id: r.id, role: r.role, message: r.message, status: r.status, created_at: r.created_at, requester: people.get(r.requester_id) })),
   });
@@ -469,7 +487,7 @@ async function requestToJoin({ env, actor, params, request }) {
   const v = await viewerOf(env, actor);
   const { role = '', message = '' } = await readJson(request);
   if (!v.signedIn) refuse('Sign in to ask to join.');
-  if ((await moduleAccessFor(env, v, 'projects')) !== 'full') refuse('Joining projects starts at the Aspiring Storyteller tier.');
+  if ((await moduleAccessFor(env, v, 'projects')) !== 'full') refuse('Joining projects starts at Collective+ Emerging.');
   const p = isId(params.id) ? await env.DB.prepare('select id, kind, status, owner_id from projects where id = ?1 and trashed_at is null').bind(params.id).first() : null;
   if (!p) refuse("That project isn't here.");
   if (p.status !== 'open') refuse("This project isn't taking people right now.");
@@ -508,7 +526,10 @@ async function answerJoinRequest({ env, actor, params, request }) {
     out.push(env.DB.prepare('insert or ignore into project_members (project_id, profile_id, role, joined_at) values (?1, ?2, ?3, ?4)').bind(r.project_id, r.requester_id, r.role, now));
   }
   out.push(...notifyStatements(env, r.requester_id, 'join_answer', v.id, { link: `/projects/${r.project_id}`, detail: accept ? 'accepted' : 'declined' }));
-  await env.DB.batch(out);
+  const owner = (await env.DB.prepare('select owner_id from projects where id = ?1').bind(r.project_id).first())?.owner_id;
+  out.push(othersContentAudit(env, v.id, owner, 'project', `${accept ? 'Accepted' : 'Declined'} a join request on a member's project`,
+    { kind: 'project', target: r.project_id, after: { requester: r.requester_id, accepted: Boolean(accept) } }));
+  await env.DB.batch(out.filter(Boolean));
   return json(true);
 }
 
@@ -531,6 +552,11 @@ async function leaveProject({ env, actor, params, request }) {
     ? await env.DB.prepare('delete from project_members where project_id = ?1 and profile_id = ?2').bind(params.id, who).run()
     : null;
   if (!res || res.meta.changes === 0) refuse("That person isn't on the team.");
+  if (who !== v.id) {
+    const owner = (await env.DB.prepare('select owner_id from projects where id = ?1').bind(params.id).first())?.owner_id;
+    const line = othersContentAudit(env, v.id, owner, 'project', "Took a member off a member's project team", { kind: 'project', target: params.id, before: { member: who } });
+    if (line) await line.run();
+  }
   return json(true);
 }
 

@@ -6,18 +6,28 @@ import type { Tier } from '../membership/tiers';
 
 export type TierId = Tier['id'];
 export type PaidTierId = Exclude<TierId, 'community'>;
+/**
+ * A path a member can pay for (PLUS-002, owner, Dec 22, 2026: "Choose a path"): a paid level, or Collective+ Talent &
+ * Creator, which is a plan and not a level (its level is Creator, with Talent added: membership/tiers.ts levelOfPlan).
+ */
+export type PlanId = PaidTierId | 'talent_creator';
 export type TrialDays = 0 | 7 | 14 | 30;
 export const TRIAL_CHOICES: readonly TrialDays[] = [0, 7, 14, 30];
 
 export type SubscriptionStatus = 'trialing' | 'active' | 'past_due' | 'canceled' | 'unpaid' | 'incomplete' | 'incomplete_expired' | 'paused';
 
 export interface SubscriptionInfo {
+  /** The member level the subscription gives (Creator for Talent & Creator). */
   tier: PaidTierId;
+  /** The plan paid for; missing on older rows, where it is the same as tier. */
+  plan?: PlanId;
   status: SubscriptionStatus;
   trialEnd: string | null;
   currentPeriodEnd: string | null;
   cancelAtPeriodEnd: boolean;
   graceUntil: string | null;
+  /** What it was sold at, in cents a month before any discount; missing when it isn't known. A later price change never changes it. */
+  priceCents?: number | null;
 }
 
 /** Where the member's tier comes from right now. */
@@ -35,7 +45,7 @@ export interface BillingSummary {
 }
 
 export interface TierPlan {
-  tier: PaidTierId;
+  tier: PlanId;
   priceCents: number;
   trialDays: TrialDays;
   stripePriceId: string | null;
@@ -98,7 +108,7 @@ export type CodeCheck =
   | { valid: false; problem: string };
 
 export interface CheckoutPlan {
-  tier: PaidTierId;
+  tier: PlanId;
   priceCents: number;
   trialDays: number;
   code: CodeCheck | null;

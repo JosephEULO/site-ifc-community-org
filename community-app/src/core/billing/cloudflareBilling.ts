@@ -14,7 +14,7 @@ import type * as Mock from './mockBilling';
 import { call, type DataError } from '../api/cloudflareClient';
 import { pictureSrc } from '../api/supabaseApi';
 import type {
-  AmbassadorDashboard, AmbassadorRow, InviteCountRow, BillingSettings, BillingSummary, CheckoutPlan, CodeCheck, DiscountCode, PaidTierId, ReferralClick, ReferralLink,
+  AmbassadorDashboard, AmbassadorRow, InviteCountRow, BillingSettings, BillingSummary, CheckoutPlan, CodeCheck, DiscountCode, PlanId, ReferralClick, ReferralLink,
   StripeStatus, TierId, TierPlan, TrialDays,
 } from './types';
 import { isInviteCodeShape, type InviteLinkCheck } from './types';
@@ -29,7 +29,7 @@ const member = (viewer: { member: { id: string } | null } | null | undefined) =>
 
 // The same row mappings supabaseBilling.ts uses -------------------------------------------------------------------------
 
-interface PlanRow { tier: PaidTierId; price_cents: number; trial_days: TrialDays; stripe_price_id: string | null }
+interface PlanRow { tier: PlanId; price_cents: number; trial_days: TrialDays; stripe_price_id: string | null }
 const toPlan = (p: PlanRow): TierPlan => ({ tier: p.tier, priceCents: p.price_cents, trialDays: p.trial_days, stripePriceId: p.stripe_price_id });
 
 interface SettingsRow { grace_days: number; referral_links_for: BillingSettings['referralLinksFor']; referral_reward_kind: BillingSettings['referralRewardKind']; referral_reward_cents: number; referral_window_days: number }
@@ -122,10 +122,11 @@ export const getCheckoutPlan: typeof Mock.getCheckoutPlan = async (_viewer, tier
   return r.ok ? { ok: true, value: { tier: r.value.tier, priceCents: r.value.priceCents, trialDays: r.value.trialDays, code: r.value.code, ready: r.value.ready } } : refused(r);
 };
 
-export const startCheckout: typeof Mock.startCheckout = async (viewer, tier, code) => {
+export const startCheckout: typeof Mock.startCheckout = async (viewer, tier, code, shownCents) => {
   const plan = await getCheckoutPlan(viewer, tier, code);
   if (!plan.ok) return plan;
-  const r = await call<{ url: string }>('/billing/checkout', { body: { tier, code: code?.trim() || null } });
+  // The data service opens checkout only if the price the member was shown is the price now.
+  const r = await call<{ url: string }>('/billing/checkout', { body: { tier, code: code?.trim() || null, price_cents: shownCents ?? plan.value.priceCents } });
   return r.ok ? { ok: true, value: { kind: 'redirect', url: r.value.url } } : refused(r);
 };
 

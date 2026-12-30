@@ -9,14 +9,16 @@ const allMenuIds = [...featureModules.map((m) => m.id), ...GROUP_ITEMS.map((m) =
 
 afterEach(() => {
   adminStore.setModule('grouped_menu', false);
-  for (const id of GROUP_SWITCH_IDS) adminStore.setModule(id, true);
+  for (const id of GROUP_SWITCH_IDS) adminStore.setModule(id, !MODULES_OFF_BY_DEFAULT.has(id));
   adminStore.setModule('challenges', true);
 });
 
 describe('module groups', () => {
-  it('Grouped menu starts off; the group switches start on', () => {
+  it('Grouped menu starts off; the older group switches start on, the new Production and Learning ones off (R-001)', () => {
     expect(MODULES_OFF_BY_DEFAULT.has('grouped_menu')).toBe(true);
-    for (const id of GROUP_SWITCH_IDS) expect(MODULES_OFF_BY_DEFAULT.has(id)).toBe(false);
+    const NEW_OFF = ['group_production', 'group_learning'];
+    for (const id of NEW_OFF) expect(GROUP_SWITCH_IDS).toContain(id);
+    for (const id of GROUP_SWITCH_IDS) expect(MODULES_OFF_BY_DEFAULT.has(id), id).toBe(NEW_OFF.includes(id));
   });
 
   it('puts every switch in exactly one group, except Grouped menu and the group switches', () => {

@@ -29,6 +29,7 @@ const ALREADY_ADDED = 'This device already has a passkey for your account.';
 const SAY: Record<string, string> = {
   refused: 'That passkey didn’t work here. Try again, or sign in with an emailed code.',
   account_paused: 'This account is paused. Contact support if you think that’s a mistake.',
+  account_suspended: 'This account is suspended. You can’t sign in while it is. Write to support to ask why or to appeal.',
   sign_in_again: 'For your safety, sign in again (with a code or a passkey) and then try this.',
   too_many: 'You have the most passkeys allowed. Remove one first.',
   already_added: ALREADY_ADDED,

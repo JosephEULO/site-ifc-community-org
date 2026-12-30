@@ -1,14 +1,16 @@
-/** The Code of Conduct's text, word for word from src/legal/code-of-conduct.md (its title is left to the page). */
+/** The Code of Conduct's text, word for word from the current version's file (its title is left to the page). Version 1 is
+ * src/legal/code-of-conduct-v1.md, Version 2 src/legal/code-of-conduct.md (switch kindness_code_v2, KC-002). */
 import { useMemo } from 'react';
-import { CONDUCT } from '@/core/conduct';
+import { currentConduct } from '@/core/conduct';
 import { splitTitle } from '@/core/legal';
 import { MarkdownBlocks, parseMarkdown } from '@/core/legal/markdown';
 
 export function useConductText() {
+  const { source } = currentConduct();
   return useMemo(() => {
-    const parts = splitTitle(CONDUCT.source);
+    const parts = splitTitle(source);
     return { title: parts.title, blocks: parseMarkdown(parts.body) };
-  }, []);
+  }, [source]);
 }
 
 export function ConductBody() {

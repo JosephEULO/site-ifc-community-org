@@ -107,10 +107,10 @@
     "feedbackBugFixed": "Votre signalement de bug a été marqué comme corrigé. Merci !",
     "feedbackIdeaPlanned": "Votre idée est prévue.",
     "feedbackIdeaDone": "Votre idée est disponible. Merci !",
-    "builderPoints": "Vous avez gagné des points Beta Builder. Merci !",
+    "builderPoints": "Vous avez gagné des points Pilot Builder. Merci !",
     "builderLevel": {
-      "beta_tester": "Vous êtes maintenant Beta Tester !",
-      "beta_builder": "Vous êtes maintenant Beta Builder !",
+      "beta_tester": "Vous êtes maintenant Pilot Tester !",
+      "beta_builder": "Vous êtes maintenant Pilot Builder !",
       "founding_builder": "Vous êtes maintenant Founding Builder !"
     },
     "builderRewardApproved": "Votre temps d’adhésion gratuite a été approuvé.",
@@ -120,6 +120,12 @@
     "builderRewardReversed": "Un mois gratuit de Collective+ a été retiré. Voir les détails dans Paramètres.",
     "hibernationWarning_one": "Votre compte sera masqué dans {{count}} jour si vous ne vous connectez pas. Rien n’est supprimé.",
     "hibernationWarning_other": "Votre compte sera masqué dans {{count}} jours si vous ne vous connectez pas. Rien n’est supprimé.",
-    "hibernationWarning_many": "Votre compte sera masqué dans {{count}} jours si vous ne vous connectez pas. Rien n’est supprimé."
+    "hibernationWarning_many": "Votre compte sera masqué dans {{count}} jours si vous ne vous connectez pas. Rien n’est supprimé.",
+    "memberSanctioned": "Un membre a été sanctionné (niveau {{level}}). Ouvrez sa carte pour l’examiner.",
+    "sanctionProposed": "Le Modérateur IA a proposé une sanction de niveau {{level}}. Une personne doit la confirmer ou la rejeter.",
+    "sanctionNeedsConfirm": "La suspension d’une Super Admin attend la confirmation d’une seconde Super Admin.",
+    "sanctionAppeal": "Un membre a fait appel d’une sanction. Une personne autre que celle qui l’a appliquée décide.",
+    "moderationReminder": "Un rappel de l’équipe : merci de respecter le Code de bienveillance.",
+    "moderationWarning": "Vous avez reçu un avertissement formel de l’équipe. Vous pouvez faire appel dans les 14 jours."
   }
 }

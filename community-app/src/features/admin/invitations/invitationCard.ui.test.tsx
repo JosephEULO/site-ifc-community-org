@@ -124,15 +124,16 @@ describe('Invitation Management Card (admin_card_v2)', () => {
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });
 
-  it('an invite (and the sign-up confirmation) sent before tracking reads "Sent <date>, no tracking"; an unrecognised code and no code say so', { timeout: 20000 }, async () => {
+  it('an invite RECORDED as sent before tracking reads "Sent <date>, no tracking"; nothing reads Sent without a record (Dec 20, 2026)', { timeout: 20000 }, async () => {
     adminStore.replaceModules(ALL);
     useSession.setState({ accountId: 'admin' });
     renderAt('/admin?tab=members&card=ob-5');
     const card = await screen.findByRole('article', { name: 'Jordan Mbeki' }, W);
     expect(within(card).getByRole('button', { name: /^Email 1, Welcome home: Sent .+, no tracking$/ })).toBeInTheDocument();
-    // L3: the website's confirmation (email 0) went out at sign-up; without tracking it reads the same way, not "Not sent".
-    expect(within(card).getByRole('button', { name: /^Email 0, .+: Sent .+, no tracking$/ })).toBeInTheDocument();
-    expect(within(card).getAllByText('2 of 8').length).toBeGreaterThan(0);
+    // The website's confirmation (email 0) is never assumed from the sign-up date: no Brevo record, so Not sent.
+    expect(within(card).getByRole('button', { name: /^Email 0, .+: Not sent$/ })).toBeInTheDocument();
+    expect(within(card).getAllByText('1 of 8').length).toBeGreaterThan(0);
+
     useSession.setState({ accountId: 'admin' });
   });
 

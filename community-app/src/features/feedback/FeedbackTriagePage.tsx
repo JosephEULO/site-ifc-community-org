@@ -10,6 +10,8 @@ import { Button, Card, EmptyState, PageHeader, Skeleton } from '@/design-system'
 import { Errors, inputClass } from '@/features/admin/AdminDialog';
 import { useAdminMutation } from '@/features/admin/useAdminMutation';
 import { AttachmentList } from './AttachmentPicker';
+import { FeedbackSentWith } from './FeedbackSentWith';
+import { feedbackCardOn } from '@/core/feedback/card';
 import { scorecardOn } from '@/core/builder';
 
 const BUG_STATUSES = ['new', 'looking', 'fixed', 'closed'] as const;
@@ -24,8 +26,10 @@ export function FeedbackTriagePage() {
   const { t } = useT('feedback');
   const { viewer } = useViewer();
   if (!canModerate(viewer)) return <EmptyState page title={t('Triage.notStaffTitle')}>{t('Triage.notStaffBody')}</EmptyState>;
-  const bugsOn = bugReportV2On();
-  const ideasOn = suggestionsOn();
+  // With the Send Feedback card on, bugs and ideas from the card are listed here too (FEEDBACK-001).
+  const cardOn = feedbackCardOn();
+  const bugsOn = bugReportV2On() || cardOn;
+  const ideasOn = suggestionsOn() || cardOn;
   return (
     <div className="flex flex-col gap-10">
       <PageHeader eyebrow={t('Triage.eyebrow')} title={t('Triage.title')}>{t('Triage.intro')}</PageHeader>
@@ -73,6 +77,7 @@ function BugRow({ bug, all }: { bug: FeedbackBug; all: FeedbackBug[] }) {
         {bug.steps && <p className="text-xs whitespace-pre-line break-words text-muted">{bug.steps}</p>}
         {(bug.whereSeen || bug.device) && <p className="text-xs break-words text-muted">{[bug.whereSeen, bug.device].filter(Boolean).join(' · ')}</p>}
         <AttachmentList items={bug.attachments} />
+        <FeedbackSentWith kind="bug" id={bug.id} />
         <div className="flex flex-wrap items-end gap-3">
           <label className="flex flex-col gap-1 text-xs">{t('Triage.status')}
             <select className={inputClass} value={bug.status} disabled={status.pending} onChange={(e) => status.run(e.target.value as FeedbackBug['status'])}>
@@ -139,6 +144,7 @@ function IdeaTriageRow({ idea, all }: { idea: Idea; all: Idea[] }) {
         <h3 className="font-display text-lg break-words">{idea.title}</h3>
         <p className="text-sm whitespace-pre-line break-words text-muted">{idea.body}</p>
         <AttachmentList items={idea.attachments} />
+        <FeedbackSentWith kind="idea" id={idea.id} />
         <div className="flex flex-wrap items-end gap-3">
           <label className="flex flex-col gap-1 text-xs">{t('Triage.status')}
             <select className={inputClass} value={idea.status} disabled={status.pending} onChange={(e) => status.run(e.target.value as IdeaStatus)}>

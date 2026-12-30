@@ -60,12 +60,25 @@ export function optionOf(held) {
   return held.includes('storyteller') ? 'emerging' : 'community';
 }
 
-/** The member's active extras (levels added to their main one). */
+/**
+ * Talent, when the member pays for Collective+ Talent & Creator (PLUS-002, Dec 22, 2026): their subscription's plan is
+ * talent_creator (its level is Creator) and it is what decides their level right now (no hand-set level in force, and the
+ * subscription gives access: billing.js subscriptionGivesAccess, written out here).
+ */
+async function planExtras(env, profileId, at) {
+  const paid = await env.DB.prepare(`select 1 from subscriptions s where s.profile_id = ?1 and s.plan = 'talent_creator'
+    and not exists (select 1 from tier_grants g where g.profile_id = s.profile_id and (g.ends_at is null or g.ends_at > ?2))
+    and (s.status in ('trialing', 'active') or (s.status = 'past_due' and s.grace_until > ?2)
+      or (s.status = 'canceled' and s.current_period_end > ?2))`).bind(profileId, at).first();
+  return paid ? ['talent'] : [];
+}
+
+/** The member's active extras (levels added to their main one): given by the Super Admin, or paid for (Talent & Creator). */
 export async function activeExtras(env, profileId, at = nowIso()) {
   if (!profileId) return [];
   const { results } = await env.DB.prepare(`select tier from collective_plus_extras where profile_id = ?1 and revoked_at is null
     and starts_at <= ?2 and (ends_at is null or ends_at > ?2)`).bind(profileId, at).all();
-  return [...new Set(results.map((r) => r.tier))];
+  return [...new Set([...results.map((r) => r.tier), ...(await planExtras(env, profileId, at))])];
 }
 
 /**
@@ -112,7 +125,7 @@ async function mine({ env, actor }) {
   const main = await mainTier(env, actor.id);
   const { results } = await env.DB.prepare(`select tier, ends_at from collective_plus_extras where profile_id = ?1 and revoked_at is null
     and starts_at <= ?2 and (ends_at is null or ends_at > ?2) order by tier`).bind(actor.id, nowIso()).all();
-  const held = [...new Set([main.tier, ...results.map((r) => r.tier)])];
+  const held = [...new Set([main.tier, ...results.map((r) => r.tier), ...(await planExtras(env, actor.id, nowIso()))])];
   return json({ option: optionOf(held), main: main.tier, main_ends_at: main.ends_at, extras: results });
 }
 

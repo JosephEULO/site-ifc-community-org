@@ -4,7 +4,7 @@ import { Link } from 'react-router';
 import { isModuleOn } from '@/core/api';
 import { useViewer } from '@/core/auth/useViewer';
 import { useSession } from '@/core/auth/session';
-import { cardPlace, listOnboardingSignups, ONBOARDING_IS_DEMO, onboardingInviteLink, POLICY_DOCS, removeOnboardingSignup, sendOnboardingInvite, type OnboardingSignup, type PolicyRead, type WebsiteCard } from '@/core/onboardingSignups';
+import { cardPlace, editedRoles, listOnboardingSignups, ONBOARDING_IS_DEMO, onboardingInviteLink, POLICY_DOCS, removeOnboardingSignup, sendOnboardingInvite, type OnboardingSignup, type PolicyRead, type WebsiteCard } from '@/core/onboardingSignups';
 import { Button, Card, MockBadge, Pill } from '@/design-system';
 import { fmtDate, useT } from '@/core/i18n';
 import { Errors, inputClass } from './AdminDialog';
@@ -12,6 +12,7 @@ import { EmailTrack } from './EmailTrack';
 import { clearCardPhotos } from './cardPhotoCache';
 import { CardAvatar } from './invitations/CardAvatar';
 import { InvitationManagementList } from './invitations/InvitationManagementList';
+import { SignupCardEditDialog } from './cardEdit/SignupCardEditDialog';
 
 const dateText = (iso: string) => fmtDate(iso, { day: 'numeric', month: 'short', year: 'numeric' });
 const dateTimeText = (iso: string) => fmtDate(iso, { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
@@ -77,6 +78,9 @@ function SignupCard({ card: c }: { card: OnboardingSignup }) {
   const [busy, setBusy] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
   const [confirmRemove, setConfirmRemove] = useState(false);
+  const [editing, setEditing] = useState(false);
+  // signup_card_edit: the Super Admin's Edit button, only for a card that hasn't joined (the server refuses those too).
+  const canEdit = isModuleOn('signup_card_edit') && c.status !== 'joined';
   const name = `${c.firstName} ${c.lastName}`;
   // Front door v2: the photo, pronouns and short bio from the website's card, and what the website holds beyond the copy
   // (the agreement, the policies read, the place as picked, the other roles), only while the switch is on.
@@ -86,7 +90,8 @@ function SignupCard({ card: c }: { card: OnboardingSignup }) {
   const tracking = isModuleOn('email_tracking');
   const place = cardPlace({ ...c, website: site });
   const role = c.role === 'other' ? t('Onboarding.somethingElse', { role: c.roleOther ?? '' }) : c.role;
-  const roles = [role, ...(site?.roles ?? [])];
+  // signup_card_edit: once the Super Admin edited the card, its own second and third roles replace the website's.
+  const roles = [role, ...(editedRoles(c) ?? site?.roles ?? [])];
 
   const copy = async () => {
     setErrors([]);
@@ -133,8 +138,12 @@ function SignupCard({ card: c }: { card: OnboardingSignup }) {
         <dt className="text-muted">{t(roles.length > 1 ? 'Onboarding.roles' : 'Onboarding.role')}</dt><dd className="break-words">{roles.join(' · ')}</dd>
         <dt className="text-muted">{t('Onboarding.place')}</dt><dd className="break-words">{place}</dd>
         {c.workLink && (<><dt className="text-muted">{t('Onboarding.work')}</dt><dd className="break-all"><a href={c.workLink} target="_blank" rel="noopener noreferrer nofollow" className="text-tungsten hover:underline">{c.workLink}</a></dd></>)}
-        {c.whyJoining.length > 0 && (<><dt className="text-muted">{t('Onboarding.why')}</dt>
-          <dd><ul className="flex flex-wrap gap-1.5">{c.whyJoining.map((w) => <li key={w} className="rounded-full border border-line bg-surface-2 px-2.5 py-0.5 text-xs">{t(`Onboarding.reasons.${w}`)}</li>)}</ul></dd></>)}
+        {c.social && (<><dt className="text-muted">{t('Onboarding.social')}</dt><dd className="break-all">
+          {t(`CardEdit.platforms.${c.social.platform}`)}: <a href={c.social.url} target="_blank" rel="noopener noreferrer nofollow" className="text-tungsten hover:underline">{c.social.url}</a></dd></>)}
+        {(c.whyJoining.length > 0 || c.whyOther) && (<><dt className="text-muted">{t('Onboarding.why')}</dt>
+          <dd><ul className="flex flex-wrap gap-1.5">{c.whyJoining.map((w) => <li key={w} className="rounded-full border border-line bg-surface-2 px-2.5 py-0.5 text-xs">{t(`Onboarding.reasons.${w}`)}</li>)}
+            {/* KC-008: the Other answer (an older card's own words are kept here too). */}
+            {c.whyOther && <li className="break-words rounded-full border border-line bg-surface-2 px-2.5 py-0.5 text-xs" data-testid="why-other">{t('Onboarding.whyOther', { text: c.whyOther })}</li>}</ul></dd></>)}
         {site !== undefined && (<>
           <dt className="text-muted">{t('Onboarding.agreement')}</dt><dd className="break-words"><Agreement site={site} /></dd>
           {site && (<><dt className="text-muted">{t('Onboarding.policies')}</dt><dd><Policies reads={site.policies} /></dd></>)}
@@ -146,6 +155,7 @@ function SignupCard({ card: c }: { card: OnboardingSignup }) {
         {t('Onboarding.signedUp', { date: dateText(c.createdAt) })}
         {c.invitedAt && <> · {t('Onboarding.invitedOn', { date: dateText(c.invitedAt), count: c.inviteCount })}</>}
         {c.joinedAt && <> · {t('Onboarding.joinedOn', { date: dateText(c.joinedAt) })}</>}
+        {c.edited?.editedAt && <> · {t('CardEdit.edited', { date: dateText(c.edited.editedAt) })}</>}
       </p>
       {link && (
         <label className="flex flex-col gap-1 text-xs text-muted">
@@ -170,9 +180,11 @@ function SignupCard({ card: c }: { card: OnboardingSignup }) {
             </Button>
             <Button type="button" variant="secondary" className="px-4 py-2" onClick={copy} aria-label={t('Onboarding.copyLabel', { name })}>{t('Onboarding.copy')}</Button>
           </>)}
+          {canEdit && <Button type="button" variant="secondary" className="px-4 py-2" onClick={() => setEditing(true)} aria-label={t('CardEdit.editLabel', { name })}>{t('CardEdit.edit')}</Button>}
           <Button type="button" variant="ghost" className="px-3 py-2" onClick={() => { setErrors([]); setConfirmRemove(true); }} aria-label={t('Onboarding.removeLabel', { name })}>{t('Onboarding.remove')}</Button>
         </div>
       )}
+      {editing && <SignupCardEditDialog card={c} onClose={() => setEditing(false)} />}
     </Card>
   );
 }

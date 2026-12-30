@@ -9,7 +9,7 @@ import { DESKTOP_MENU_GROUPS, PHONE_MENU_GROUPS } from '@/core/modules/groups';
  */
 export const STUDIO_MENU: { id: string; moduleIds: string[] }[] = [
   // Joey's Discover mockup (2026-11-16): Connections sits under Members.
-  { id: 'main', moduleIds: ['feed', 'lounge', 'discover', 'members', 'crews', 'connections'] },
+  { id: 'main', moduleIds: ['feed', 'lounge', 'discover', 'near-me', 'members', 'crews', 'connections'] },
   { id: 'browse', moduleIds: ['actors', 'above-the-line', 'below-the-line', 'spaces', 'projects', 'events', 'chapters', 'rough-cuts', 'lab'] },
   { id: 'work', moduleIds: ['challenges', 'casting', 'jobs', 'screening', 'resources', 'talent', 'fiscal'] },
   { id: 'you', moduleIds: ['saved', 'perks', 'help', 'report-bug', 'ideas'] },
@@ -86,4 +86,16 @@ export function groupedStudioMenu(modules: FeatureModule[], signedIn: boolean, v
   const extra = all.filter((m) => !listed.has(m.id));
   if (extra.length) groups.push({ id: 'more', label: 'More', items: extra });
   return groups.filter((g) => g.items.length > 0);
+}
+
+/**
+ * The phone's More sheet (MOBILE-TABBAR-001, Tony Dec 29: "the mobile menu needs to be updated with the menu options
+ * that's in the regular desktop site"). The same menu as the computer's, built from the full list, minus what is already
+ * a tab. Built from what was left after the tabs, it lost Actors, Above-the-Line and Below-the-Line, which only appear
+ * while Members is in the list, and Members is a tab.
+ */
+export function withoutTabs<G extends { items: FeatureModule[] }>(groups: G[], tabIds: readonly string[]): G[] {
+  if (!tabIds.length) return groups;
+  const tabs = new Set(tabIds);
+  return groups.map((g) => ({ ...g, items: g.items.filter((m) => !tabs.has(m.id)) })).filter((g) => g.items.length > 0);
 }

@@ -206,6 +206,9 @@ test('visitors’ sign-up: closed until its switches are on, Turnstile checked, 
   assert.deepEqual(sent.tags, ['newsletter-confirm']);
   const token = /https:\/\/community\.example\.test\/newsletter\/confirm\?token=([0-9a-f]{64})/.exec(sent.textContent)[1];
   assert.ok(sent.htmlContent.includes('<html lang="es">'));
+  // EM-SIG-001: the sign-up email's signature area, its words in the reader's language.
+  assert.ok(sent.htmlContent.includes('class="sig-name">Joseph A. Eulo</p>') && sent.htmlContent.includes('Sigue mi trabajo') && sent.htmlContent.includes('668 N. Broad St, Studio A-7, Elizabeth, NJ 07208'));
+  assert.ok(sent.textContent.includes('Lights. Camera. Community.'));
   const sub = await first("select lang, confirmed_at from newsletter_subscribers where email = 'new.fan@example.org'");
   assert.deepEqual(sub, { lang: 'es', confirmed_at: null });
   assert.equal((await get(admin, '/newsletter/admin')).body.confirmsToday, 1);

@@ -24,8 +24,9 @@
       "networking": "Event Networking",
       "engagement": "Participation",
       "welcome": "Parcours d’accueil",
-      "builders": "Beta Builders",
-      "hibernation": "Veille"
+      "builders": "Pilot Builders",
+      "hibernation": "Veille",
+      "moderation": "Modération"
     },
     "adminsOnly": "Réservé aux administrateurs",
     "adminsOnlyBody": "Cet espace est réservé au super-administrateur de la communauté.",
@@ -200,11 +201,12 @@
   },
   "tierAndUp": "{{tier}} et plus",
   "tiers": {
-    "community": "Membre de la communauté",
-    "storyteller": "Emerging Storyteller",
-    "talent": "Talent",
-    "filmmaker": "Filmmaker",
-    "studio": "Studio"
+    "community": "Communauté",
+    "storyteller": "Collective+ Emerging",
+    "talent": "Collective+ Talent",
+    "filmmaker": "Collective+ Creator",
+    "studio": "Studio",
+    "talent_creator": "Collective+ Talent & Creator"
   },
   "ModulesViews": {
     "viewBy": "Afficher par",
@@ -333,6 +335,8 @@
       "staff": "Équipe et site",
       "signin": "Connexion et sécurité",
       "outreach": "Diffusion et statistiques",
+      "production": "Production",
+      "learning": "Apprentissage",
       "more": "Plus"
     },
     "perRoomGroups": "Interrupteurs à afficher",
@@ -405,7 +409,7 @@
     },
     "talent": {
       "label": "Comédiens et équipe",
-      "description": "Fiches de comédiens et de techniciens, avec les onglets Comédiens et Équipe. À partir du niveau Talent, on peut y figurer ; à partir de Cinéaste, on peut chercher et prendre contact."
+      "description": "Fiches de comédiens et de techniciens, avec les onglets Comédiens et Équipe. À partir du niveau Collective+ Talent, on peut y figurer ; à partir de Collective+ Creator, on peut chercher et prendre contact."
     },
     "discovery": {
       "label": "Découvrir",
@@ -429,15 +433,15 @@
     },
     "casting": {
       "label": "Castings",
-      "description": "Castings sur leur propre page et sur les projets. Le niveau Filmmaker et plus les publie ; on postule à partir du niveau Talent."
+      "description": "Castings sur leur propre page et sur les projets. Le niveau Collective+ Creator et plus les publie ; on postule à partir du niveau Collective+ Talent."
     },
     "jobs": {
       "label": "Offres d’emploi",
-      "description": "Missions rémunérées et recherches de techniciens. Chaque offre indique son tarif ; le niveau Filmmaker et plus les publie."
+      "description": "Missions rémunérées et recherches de techniciens. Chaque offre indique son tarif ; le niveau Collective+ Creator et plus les publie."
     },
     "rough_cuts": {
       "label": "Rough Cuts",
-      "description": "Œuvres en cours partagées par lien intégré pour recevoir des retours. Le niveau Filmmaker et plus les partage."
+      "description": "Œuvres en cours partagées par lien intégré pour recevoir des retours. Le niveau Collective+ Creator et plus les partage."
     },
     "rough_cut_events": {
       "label": "Événements Rough Cuts",
@@ -489,7 +493,7 @@
     },
     "member_score": {
       "label": "Score d’activité {{name}}",
-      "description": "Un score d’activité privé pour chaque membre, sur son propre profil et sa page d’accueil, avec le détail et des conseils pour l’augmenter. Seul le membre voit le sien : personne d’autre, et aucun classement. Les personnes de démonstration et les comptes IA ne comptent jamais. Désactivé au départ."
+      "description": "Un score d’activité privé pour chaque membre, sur sa page d’accueil, avec le détail et des conseils pour l’augmenter. Seul le membre voit le sien : personne d’autre, et aucun classement. Les personnes de démonstration et les comptes IA ne comptent jamais. Désactivé au départ."
     },
     "turnstile": {
       "label": "Cloudflare Turnstile",
@@ -583,6 +587,10 @@
       "label": "Couleurs d’accent des membres",
       "description": "Les membres choisissent leur couleur d’accent dans Paramètres, Apparence, parmi huit couleurs vérifiées pour rester lisibles en mode sombre et clair. Seul leur propre affichage change : boutons, liens, surlignages et élément de menu sélectionné. Votre logo, les badges, les passes et les couleurs de rôle restent dorés. Désactivé : tout le monde voit le doré et le sélecteur est masqué ; les choix enregistrés reviennent à la réactivation. Désactivé au départ."
     },
+    "member_themes": {
+      "label": "Thèmes de couleur des membres",
+      "description": "Les membres choisissent un thème de couleurs assorties dans Paramètres, Apparence : six sombres (Golden Hour, l’apparence actuelle, plus Noir, Technicolor, Blue Hour, Darkroom et Neon Night) et quatre clairs (Script Paper, Daylight, Matinee et Location Scout), tous vérifiés pour rester lisibles. Le clap du logo et COLLECTIVE prennent la couleur du thème, et les thèmes clairs affichent aussi le logo avec le clap. Seul leur propre affichage change ; les badges, les passes et les couleurs de rôle ne changent pas. Tant qu’un thème autre que Golden Hour est choisi, le sélecteur d’accent est masqué. Désactivé : tout s’affiche comme aujourd’hui, avec le choix sombre ou clair et le sélecteur d’accent ; les thèmes enregistrés reviennent à la réactivation. Désactivé au départ."
+    },
     "lab_page_look": {
       "label": "Page Indie Film Lab : nouveau look",
       "description": "La page cinématographique d’Indie Film Lab de ta maquette : une grande bannière photo, des cartes illustrées pour les aperçus, des citations de membres sur photo et un bandeau de discussions verrouillé, toujours en sombre. Même candidature, mêmes liens d’invitation et discussions réservées aux membres. Désactivé : la mise en page actuelle. Désactivé au départ ; tu peux l’essayer d’abord sur /lab?look=new."
@@ -653,7 +661,11 @@
     },
     "view_as": {
       "label": "Voir en tant que niveau de membre",
-      "description": "Ajoute « Voir en tant que » au menu sous votre photo, pour les Super Admins uniquement : choisissez Membre de la communauté, Emerging Storyteller, Talent, Filmmaker ou Studio et le site s’affiche exactement comme le voit un membre de ce niveau, sans liens ni boutons d’administration. Une barre dorée en haut de chaque page indique le niveau que vous consultez, avec un bouton Quitter. C’est en lecture seule : toute modification est refusée tant que vous n’avez pas quitté. Cela reste actif d’une page à l’autre et après un rechargement, jusqu’à ce que vous quittiez ou vous déconnectiez. Désactivé au départ."
+      "description": "Ajoute « Voir en tant que » au menu sous votre photo, pour les Super Admins uniquement : choisissez Communauté, Collective+ Emerging, Collective+ Talent, Collective+ Creator ou Studio (et Collective+ Talent & Creator quand les niveaux Collective+ sont activés) et le site s’affiche exactement comme le voit un membre de ce niveau, sans liens ni boutons d’administration. Une barre dorée en haut de chaque page indique le niveau que vous consultez, avec un bouton Quitter. C’est en lecture seule : toute modification est refusée tant que vous n’avez pas quitté. Cela reste actif d’une page à l’autre et après un rechargement, jusqu’à ce que vous quittiez ou vous déconnectiez. Désactivé au départ."
+    },
+    "member_levels_editor": {
+      "label": "Éditeur des niveaux de membres",
+      "description": "Permet de plier et déplier la carte Niveaux d’adhésion, en haut de Admin, Modules, et à un Super Admin de modifier chaque niveau : les modules qu’il ouvre, son nom affiché, sa liste de ce qu’il ouvre et son prix mensuel. Un changement de prix vaut seulement pour les nouvelles inscriptions ; les membres qui paient déjà gardent leur prix. Chaque modification figure dans le journal d’audit. Désactivé au départ ; tant qu’il l’est, la carte, les noms et les prix sont ceux d’origine, et les réglages des modules restent tels qu’enregistrés."
     },
     "signin_passkeys": {
       "label": "Clés d’accès",
@@ -683,6 +695,30 @@
       "label": "Tout ce qui est enregistré dans Enregistrés",
       "description": "Enregistrés (dans le menu) liste aussi les projets, castings et offres d’emploi qu’un membre a enregistrés, chacun dans son groupe avec un compte, à côté des membres et publications enregistrés. Chaque groupe n’apparaît que si sa page est activée. Désactivé : Enregistrés montre seulement les membres et les publications. Désactivé au départ."
     },
+    "casting_self_tapes": {
+      "label": "Self-tapes",
+      "description": "Un casting qui accepte les self-tapes demande un lien privé vers la vidéo (YouTube non répertoriée, Vimeo, Google Drive ou Dropbox ; affiché comme un lien, jamais lu sur la page), une présentation et la confirmation que l'acteur a 18 ans ou plus. Chaque rôle a une durée de vidéo (de 15 secondes à 2 minutes). Désactivé : les candidatures fonctionnent comme avant. Désactivé au départ."
+    },
+    "casting_open_window": {
+      "label": "Dates d'appel ouvert",
+      "description": "Un casting peut ouvrir à une date ultérieure. Avant ce jour, il affiche « Ouvre le » et ne reçoit ni vidéos ni candidatures. Désactivé : les castings ouvrent dès leur publication, comme avant. Désactivé au départ."
+    },
+    "casting_rules_sides": {
+      "label": "Règles et sides",
+      "description": "L'auteur ajoute des règles au casting et des sides (pages du scénario) à chaque rôle. Les acteurs acceptent les règles avant d'envoyer leur vidéo. Désactivé : ni règles ni sides ne s'affichent, et rien n'est supprimé. Désactivé au départ."
+    },
+    "casting_fair_play": {
+      "label": "Carte équité",
+      "description": "Chaque casting peut afficher une carte équité tirée de la Charte des droits de l'acteur : comment le rôle est payé, quand l'acteur reçoit une copie de son travail et comment il est crédité. Désactivé : la carte est masquée et conservée. Désactivé au départ."
+    },
+    "casting_review_room": {
+      "label": "Salle de visionnage",
+      "description": "L'auteur donne à chaque vidéo des étoiles et des notes privées, et peut fixer un horaire de callback que l'acteur voit dans ses candidatures. Désactivé : notes, étoiles et callbacks sont masqués et conservés. Désactivé au départ."
+    },
+    "audition_tracker": {
+      "label": "Mes auditions",
+      "description": "Les acteurs ont une page Mes auditions dans les castings : chaque rôle auquel ils ont postulé, le lien de la vidéo envoyée, où en est la candidature (envoyée, présélectionnée, callback, retenue ou pas cette fois) et les dates. Elle ne montre jamais les étoiles ni les notes de la personne qui publie. Désactivé : la page et son lien sont masqués ; rien n'est supprimé. Désactivé au départ."
+    },
     "listing_archive": {
       "label": "Archiver les annonces fermées",
       "description": "Chaque jour, les castings et offres d’emploi fermés ou pourvus depuis 90 jours ou plus, ou dont la date limite est passée depuis 90 jours ou plus, sont archivés : ils quittent la navigation, mais leur auteur, l’équipe et ceux qui les ont enregistrés les voient encore, marqués Archivé. Rien n’est supprimé tout seul. L’auteur ou le Super Admin peut supprimer un casting ou une offre après une étape de confirmation ; cela le retire aussi des Enregistrés de chacun et supprime ses candidatures. Désactivé : rien n’est archivé et il n’y a pas de bouton Supprimer. Désactivé au départ."
@@ -706,6 +742,18 @@
     "docked_desktop_chat": {
       "label": "Chat ancré sur ordinateur",
       "description": "Sur ordinateur, les conversations récentes forment une colonne de bulles photo sur le bord droit, avec les non-lus, un +N pour le reste, le bouton de la fenêtre de chat et Nouveau message. Un clic ouvre une petite fenêtre de chat ancrée en bas ; jusqu’à trois restent ouvertes côte à côte, chacune peut être réduite en bulle ou fermée, et elles restent en place quand les membres naviguent. Chaque fenêtre montre des séparateurs de date, des aperçus de liens, des emojis et un bouton cœur à côté de la case Aa. Sur téléphone, la fenêtre de chat à onglets reste. Désactivé au départ."
+    },
+    "messenger_chat_heads": {
+      "label": "Bulles de discussion et appels façon Messenger",
+      "description": "Transforme les fenêtres de discussion ancrées en bulles façon Messenger. En haut de chaque fenêtre : la photo, le nom et la dernière activité de la personne, avec Appeler, Appel vidéo, Réduire et Fermer. Réduire replie la discussion en une bulle ronde avec la photo sur le bord droit ; un clic la rouvre là où elle en était. Fermer retire la fenêtre et sa bulle ; la conversation reste dans Messages. Les appels sonnent chez l’autre membre (Accepter ou Refuser) et utilisent le même service vidéo Cloudflare que les Réunions ; ils ne sont jamais enregistrés, et un membre bloqué ne peut pas appeler. Sur téléphone, même chose, une discussion à la fois. Nécessite la discussion ancrée sur ordinateur, la vidéo Cloudflare et la mise à jour de la base de données des bulles. Désactivé au départ."
+    },
+    "messenger_group_calls": {
+      "label": "Appels de groupe",
+      "description": "Permet aux personnes en appel vocal ou vidéo d’y ajouter d’autres membres : un bouton Ajouter des personnes dans la fenêtre d’appel, une recherche de membres et l’appel d’une ou plusieurs personnes à la fois. Tout le monde s’entend et se voit, jusqu’au nombre de personnes fixé pour les Réunions (Admin, Direct), et les images comptent dans la même limite vidéo mensuelle. Seules les personnes en appel ou appelées peuvent le voir, et rien n’est enregistré. Nécessite les bulles de discussion et les appels. Désactivé au départ ; les appels restent alors à deux."
+    },
+    "messenger_call_push": {
+      "label": "Notifications d’appel",
+      "description": "Envoie une notification au téléphone ou au navigateur (« X vous appelle ») quand un membre est appelé sans avoir l’application ouverte, puis « Appel manqué de X » si personne ne répond. Seulement aux membres qui ont activé les notifications du téléphone et du navigateur ; ils peuvent couper celles des appels dans les Réglages. Elle montre le nom de la personne qui appelle et rien d’autre. Nécessite les bulles de discussion et appels, et les notifications du téléphone et du navigateur avec les clés OneSignal. Désactivé au départ."
     },
     "chat_photos": {
       "label": "Envoyer des photos dans les messages",
@@ -778,6 +826,14 @@
     "group_outreach": {
       "label": "Groupe : Diffusion et statistiques",
       "description": "Tout le groupe Diffusion et statistiques. Désactivé, il masque ses pages et fonctions dans l’app ; chaque interrupteur garde son propre réglage."
+    },
+    "group_production": {
+      "label": "Groupe : Production",
+      "description": "Tout le groupe Production : les outils de production faits comme modules du kit (lieux, matériel, disponibilités, réservations, lectures de scénario, etc.). Vide jusqu’à leur arrivée. Désactivé, il les masque dans l’app ; chaque interrupteur garde son réglage. Il est désactivé au départ, comme tout nouvel interrupteur, et ne compte que lorsque le menu groupé est activé ; ses modules sont aussi désactivés au départ."
+    },
+    "group_learning": {
+      "label": "Groupe : Apprentissage",
+      "description": "Tout le groupe Apprentissage : les fonctions d’apprentissage faites comme modules du kit (masterclasses, parcours d’apprentissage, mentorat). Vide jusqu’à leur arrivée. Désactivé, il les masque dans l’app ; chaque interrupteur garde son réglage. Il est désactivé au départ, comme tout nouvel interrupteur, et ne compte que lorsque le menu groupé est activé ; ses modules sont aussi désactivés au départ."
     },
     "project_details": {
       "label": "Détails et médias du projet",
@@ -867,9 +923,13 @@
       "label": "Proposer une fonctionnalité",
       "description": "Un bouton Proposer une fonctionnalité dans le menu et dans Aide ouvre le tableau des idées : les membres publient une idée (quelle partie de la communauté, quoi et pourquoi, jusqu’à cinq captures et fichiers), voient celles de tous et votent pour celles des autres (pas les leurs). L’équipe fixe le statut de chaque idée (Nouvelle, À l’étude, Prévue, En cours, Réalisée, Non prévue) ou la marque comme doublon ou spam sur la page Retours, chaque fois dans le journal d’audit ; l’auteur est prévenu quand elle est prévue et quand elle sort. Désactivé : le tableau et le bouton sont masqués. Désactivé au départ."
     },
+    "feedback_card": {
+      "label": "Carte Envoyer un retour",
+      "description": "Une seule carte Envoyer un retour pour un Bug, une Idée ou une Question, ouverte depuis Aide, Signaler un bug, Proposer une fonctionnalité et le menu, avec le type déjà choisi. Les membres écrivent ce qui s’est passé ou ce qui aiderait (jusqu’à 2 000 caractères) et peuvent joindre une capture (PNG, JPEG ou WebP, jusqu’à 3 Mo). Les bugs arrivent dans Rapports de bugs, les idées sur le tableau des idées et les questions dans la boîte Support comme une conversation qui demande une personne, donc l’équipe voit chacun là où elle le voit aujourd’hui. Envoyé avec, pour l’équipe seulement : la page, l’e-mail de connexion du membre et quelques erreurs récentes du navigateur (jetons et adresses masqués). Désactivé : les formulaires et boutons restent exactement comme ils sont. Désactivé au départ."
+    },
     "beta_builder_scorecard": {
-      "label": "Points Beta Builder",
-      "description": "Les membres gagnent des points Beta Builder uniquement pour des retours examinés par l’équipe : un bug confirmé (10 ; +15 s’il les bloque ; +5 pour le signalement d’origine, les doublons ne rapportent rien ; +3 quand l’équipe coche étapes ou capture utiles), une idée que l’équipe prévoit (10) et livre (+20), et +1 par vote d’un autre membre sur une idée examinée (10 au plus par idée). Au plus 50 points par jour. Chaque point est une entrée du registre qui peut être annulée ; changer un examen retire ses points. Niveaux : Beta Tester (25), Beta Builder (100), Founding Builder (250), chacun avec un badge et des avantages ; Beta Builder et Founding Builder gagnent aussi du temps d’adhésion gratuite, qui attend votre approbation dans Admin, Beta Builders, et ne modifie jamais la facturation seul. Les membres voient leur bilan dans Réglages et peuvent quitter la liste publique Top Builders. Vous voyez les points de tous, les ajustez avec un motif et approuvez ou refusez le temps gratuit ; tout est dans le journal d’audit. Désactivé au départ."
+      "label": "Points Pilot Builder",
+      "description": "Les membres gagnent des points Pilot Builder uniquement pour des retours examinés par l’équipe : un bug confirmé (10 ; +15 s’il les bloque ; +5 pour le signalement d’origine, les doublons ne rapportent rien ; +3 quand l’équipe coche étapes ou capture utiles), une idée que l’équipe prévoit (10) et livre (+20), et +1 par vote d’un autre membre sur une idée examinée (10 au plus par idée). Au plus 50 points par jour. Chaque point est une entrée du registre qui peut être annulée ; changer un examen retire ses points. Niveaux : Pilot Tester (25), Pilot Builder (100), Founding Builder (250), chacun avec un badge et des avantages ; Pilot Builder et Founding Builder gagnent aussi du temps d’adhésion gratuite, qui attend votre approbation dans Admin, Pilot Builders, et ne modifie jamais la facturation seul. Les membres voient leur bilan dans Réglages et peuvent quitter la liste publique Top Builders. Vous voyez les points de tous, les ajustez avec un motif et approuvez ou refusez le temps gratuit ; tout est dans le journal d’audit. Désactivé au départ."
     },
     "front_door_v2": {
       "label": "Porte d’entrée v2 (de la carte au profil)",
@@ -879,6 +939,14 @@
       "label": "Nouvelle carte d’invitation",
       "description": "Nécessite Onboarding activé. Activé, la liste des demandes dans Admin › Membres › Onboarding devient une liste compacte : une ligne par personne avec son statut et un compteur d’onboarding (x sur 8). Cliquez sur une ligne pour ouvrir la carte complète dans un panneau latéral (sur téléphone, elle s’ouvre sur place), avec les onglets Profil, Activité e-mail et Accords. Le menu à trois points ajoute Archiver, Renvoyer un e-mail et Inviter en lot ; chaque action est inscrite au journal d’audit, et Inviter en lot et Renvoyer demandent une confirmation. Chaque carte indique qui a parrainé la personne (ou qu’elle est venue directement) et le canal par lequel elle est arrivée, s’il est connu. Chaque carte a son propre lien (?card=) que seul le Super Admin peut ouvrir. Désactivé, la carte reste exactement comme avant. Désactivé au départ."
     },
+    "signup_card_edit": {
+      "label": "Modifier les fiches d’inscription",
+      "description": "Nécessite Onboarding activé. Activé, chaque fiche de demande dans Admin › Membres › Onboarding a un bouton Modifier (seul le Super Admin le voit). Vous pouvez changer les noms, les pronoms, jusqu’à trois rôles de la liste des rôles de la communauté, le lieu, le lien vers son travail, pourquoi la personne nous rejoint, la bio et la photo (JPEG, 300 Ko au maximum), et corriger l’e-mail. Modifier ne change jamais le statut de la fiche et n’envoie rien. Une fiche dont l’invitation a déjà été acceptée ne peut pas être modifiée : le profil appartient au membre. Un nouvel e-mail ne doit appartenir ni à une autre fiche ni à un membre ; si la fiche était déjà invitée, son ancien lien ne fonctionne plus et Inviter à nouveau en envoie un nouveau à la nouvelle adresse. Chaque modification est inscrite au journal d’audit, sans adresses ni noms. Désactivé, les fiches restent exactement comme avant. Désactivé au départ."
+    },
+    "email_send_controls": {
+      "label": "Envoyer des e-mails depuis la fiche d’inscription",
+      "description": "Nécessite la refonte de la fiche d’invitation. Activé, les e-mails d’accueil d’une fiche d’inscription sont numérotés de 1 à 8 et le Super Admin peut les envoyer depuis la fiche : en pointant un e-mail (ou en l’ouvrant) apparaissent Envoyer maintenant ou Renvoyer, avec un lien Aperçu qui ouvre l’e-mail exact dans un nouvel onglet, et un bouton Envoi groupé au-dessus de la liste pour envoyer un e-mail aux fiches choisies ou à toutes celles du filtre actuel qui ne l’ont pas encore reçu. Chaque envoi demande une confirmation, indique qui le reçoit et combien sont ignorés et pourquoi, et figure dans le journal d’audit. Seuls les e-mails prêts peuvent être envoyés (aujourd’hui, l’invitation) ; les personnes désabonnées sont toujours ignorées et un lot n’envoie jamais deux fois à la même personne. Désactivé, la fiche reste exactement comme avant. Désactivé au départ."
+    },
     "email_tracking": {
       "label": "Suivi des e-mails (cartes d’inscription)",
       "description": "Nécessite Onboarding activé. Activé, chaque carte de demande dans Admin › Membres › Onboarding affiche une rangée de petites enveloppes, une par e-mail de la série d’inscription (0 à 7, puis A, B et C), colorée selon ce qui lui est arrivé : envoyé, délivré, ouvert, cliqué ou rejeté. Cliquez ou touchez une enveloppe pour voir quand il a été envoyé, délivré et ouvert, et quels liens ont été cliqués. Brevo transmet ces informations au service de données par un webhook ; son jeton secret va dans l’en-tête Authorization, jamais dans l’adresse. Les membres ne voient rien. Apple Mail peut compter les ouvertures automatiquement, les clics sont donc le signal fiable. Désactivé, la rangée est masquée et le webhook répond 404. Désactivé au départ."
@@ -887,21 +955,29 @@
       "label": "Adhésion sur invitation",
       "description": "Nécessite Onboarding activé. Activé, la carte d’inscription du site est la seule entrée : vous approuvez une demande en appuyant sur Inviter dans Admin › Membres › Onboarding, et seule une personne avec une invitation valide pour son e-mail peut créer un compte sur la page Rejoindre (code par e-mail, Google, Facebook ou Apple). Les autres sont invités à demander une invitation sur theindiefilmcollective.org. Les membres actuels se connectent comme avant, et les comptes que vous créez dans Admin ne sont pas concernés. Chaque nouvelle demande apparaît aussi dans les notifications de chaque Super Admin. Désactivé, Adhésion ouverte décide, comme avant. Désactivé au départ."
     },
+    "teen_jurisdiction_rules": {
+      "label": "Règles par lieu pour les ados",
+      "description": "Adhésion ados, module 04 : une règle par pays ou par État américain, remplie par un avocat, qui dit si les ados peuvent s’inscrire depuis ce lieu, l’âge minimum et jusqu’à quel âge un parent ou tuteur doit donner son accord. Le code ne tranche aucune loi : un lieu sans règle, une règle non marquée Vérifiée ou un lieu bloqué signifie que les ados ne peuvent pas s’inscrire depuis ce lieu. Modifier une règle vérifiée la remet à vérification juridique nécessaire, sauf si le même enregistrement la marque à nouveau vérifiée. Chaque changement est journalisé avec l’avant et l’après. Le Super Admin peut préparer les règles pendant que c’est désactivé. Se range sous Adhésion ados. Désactivé au départ."
+    },
+    "teen_membership": {
+      "label": "Adhésion ados (13-17 ans)",
+      "description": "Adhésion pour les ados (13-17 ans), le Filmmaker Incubator. La bêta reste réservée aux plus de 18 ans. C’est l’interrupteur principal et la règle commune pour les ados : pas de messages privés entre adultes et ados, profils privés, ni travail rémunéré ni accords, uniquement des événements sûrs, aucun marketing. Il ne peut pas être activé tant que tous les modules de sécurité ados ne sont pas activés, qu’un avocat n’a pas marqué au moins une règle de lieu comme vérifiée et que la liste de protection n’est pas terminée ; tant qu’un compte ado existe, ni cet interrupteur ni ses modules de sécurité ne peuvent être désactivés. Les dates de naissance ne sont jamais affichées. Un avocat spécialisé dans la protection des mineurs doit relire avant le lancement. Désactivé au départ."
+    },
     "collective_plus": {
       "label": "Niveaux Collective+",
-      "description": "L’adhésion reste gratuite. Activé, les niveaux payants deviennent les options Collective+ : Emerging (ex-Emerging Storyteller), Talent, Creator (ex-Filmmaker) et Talent & Creator, et Talent et Creator deviennent séparés : aucun n’inclut l’autre. Emerging est la base des deux ; Studio inclut toujours tout. Talent & Creator, c’est un seul compte et un seul profil : le niveau du membre plus un extra Talent ou Creator, pour une durée fixe ou sans fin, que seul un Super Admin donne ou retire (chacun figure dans le journal d’audit). Désactivé, chaque vérification de niveau fonctionne comme avant (chaque niveau inclut ceux du dessous). Désactivé au départ."
+      "description": "L’adhésion reste gratuite ; les niveaux payants sont Collective+ Emerging, Collective+ Talent, Collective+ Creator, Collective+ Talent & Creator et Studio. Activé, Collective+ Talent et Collective+ Creator deviennent des options séparées : aucune n’inclut l’autre. Collective+ Emerging est la base des deux ; Studio inclut toujours tout. Collective+ Talent & Creator, c’est un seul compte et un seul profil : le niveau du membre plus un extra Collective+ Talent ou Collective+ Creator, pour une durée fixe ou sans fin, que seul un Super Admin donne ou retire (chacun figure dans le journal d’audit). Désactivé, chaque vérification de niveau fonctionne comme avant (chaque niveau inclut ceux du dessous). Désactivé au départ."
     },
     "beta_points": {
-      "label": "Points Beta (règles 2027)",
-      "description": "Nécessite les points Beta Builder activés. Passe le tableau de bord aux points Beta 2027 approuvés : on les gagne en testant, jamais par l’activité dans la communauté. Un bug confirmé rapporte 5, 10 ou 20 selon le niveau fixé par l’équipe (mineur, majeur, critique ou de sécurité), +3 pour des étapes claires, une capture ou une vidéo ; un doublon rapporte 1 ; une idée acceptée rapporte 5, et +5 quand elle sort. Les multiplicateurs augmentent les points de test, jamais les mois, et seul le plus fort compte : ×2 sur l’appareil de la phase, ×2 pendant un bug bash que vous annoncez, ×2 pendant la version candidate, ×1,5 pour avoir testé chaque semaine de la phase. Publications, commentaires, événements et votes deviennent des points de communauté (reconnaissance seulement). Le Super Admin fixe les dates des phases et les bug bashes par le service de données, le tout dans le journal d’audit ; leur page Admin arrive avec les outils du Super Admin. Tant qu’il est activé, les anciens niveaux et mois gratuits ne sont pas donnés ; les récompenses 2027 arrivent ensuite. Désactivé au départ."
+      "label": "Points Pilote (règles 2027)",
+      "description": "Nécessite les points Pilot Builder activés. Passe le tableau de bord aux points Pilote 2027 approuvés : on les gagne en testant, jamais par l’activité dans la communauté. Un bug confirmé rapporte 5, 10 ou 20 selon le niveau fixé par l’équipe (mineur, majeur, critique ou de sécurité), +3 pour des étapes claires, une capture ou une vidéo ; un doublon rapporte 1 ; une idée acceptée rapporte 5, et +5 quand elle sort. Les multiplicateurs augmentent les points de test, jamais les mois, et seul le plus fort compte : ×2 sur l’appareil de la phase, ×2 pendant un bug bash que vous annoncez, ×2 pendant la version candidate, ×1,5 pour avoir testé chaque semaine de la phase. Publications, commentaires, événements et votes deviennent des points de communauté (reconnaissance seulement). Le Super Admin fixe les dates des phases et les bug bashes par le service de données, le tout dans le journal d’audit ; leur page Admin arrive avec les outils du Super Admin. Tant qu’il est activé, les anciens niveaux et mois gratuits ne sont pas donnés ; les récompenses 2027 arrivent ensuite. Désactivé au départ."
     },
     "beta_rewards": {
       "label": "Récompenses Collective+ pour les tests",
-      "description": "Nécessite les points Bêta (règles 2027) activés. Le moteur de récompenses : les points Bêta atteignent des paliers (25, 60, 100, 150, 200, 260, 320, 390, 460, 540, 620 et 700 points), chacun valant un mois gratuit de l’option Collective+ choisie par le membre (Emerging, Talent, Creator ou Talent & Creator). Les membres fondateurs ont 12 paliers, les Bêta-testeurs 6, puis jusqu’à 4 paliers bonus tous les 100 points et un mois de plus pour avoir testé à chaque phase ; jamais plus de 18 mois au total pour les membres fondateurs ni 12 pour les Bêta-testeurs. Vous approuvez ou refusez chaque mois dans Admin, Beta Builders. Dès que vous en approuvez un, il commence tout de suite : Talent ou Creator comme extra Collective+, Emerging sur l’attribution de niveau du membre. Il ne raccourcit jamais une attribution plus longue que le membre a déjà (de fondateur ou autre) ; il s’ajoute après. Vous pouvez annuler un mois approuvé en donnant une raison. Chaque décision figure dans le journal d’audit. Désactivé au départ."
+      "description": "Nécessite les points Pilote (règles 2027) activés. Le moteur de récompenses : les points Pilote atteignent des paliers (25, 60, 100, 150, 200, 260, 320, 390, 460, 540, 620 et 700 points), chacun valant un mois gratuit de l’option Collective+ choisie par le membre (Emerging, Talent, Creator ou Talent & Creator). Les membres fondateurs ont 12 paliers, les Pilot Testers 6, puis jusqu’à 4 paliers bonus tous les 100 points et un mois de plus pour avoir testé à chaque phase ; jamais plus de 18 mois au total pour les membres fondateurs ni 12 pour les Pilot Testers. Vous approuvez ou refusez chaque mois dans Admin, Beta Builders. Dès que vous en approuvez un, il commence tout de suite : Talent ou Creator comme extra Collective+, Emerging sur l’attribution de niveau du membre. Il ne raccourcit jamais une attribution plus longue que le membre a déjà (de fondateur ou autre) ; il s’ajoute après. Vous pouvez annuler un mois approuvé en donnant une raison. Chaque décision figure dans le journal d’audit. Désactivé au départ."
     },
     "guided_tour": {
       "label": "Visite guidée",
-      "description": "Après les étapes d’accueil, une courte visite à l’écran guide chaque nouveau membre dans la communauté, étape par étape : le fil, les membres, Espaces et événements, les messages, les boutons Signaler un bug et Proposer une fonctionnalité, les points Beta Builder (s’ils sont activés), et Aide et Réglages. Chaque étape met en évidence la partie de la page concernée, avec Suivant, Retour, Passer et des points de progression. Elle démarre seule une fois, peut être passée, reprend là où le membre s’était arrêté et peut être revue depuis Aide. Les membres peuvent la désactiver dans Réglages (Afficher la visite guidée). Admin, Parcours d’accueil compte ceux qui l’ont terminée. Désactivé au départ."
+      "description": "Après les étapes d’accueil, une courte visite à l’écran guide chaque nouveau membre dans la communauté, étape par étape : le fil, les membres, Espaces et événements, les messages, les boutons Signaler un bug et Proposer une fonctionnalité, les points Pilot Builder (s’ils sont activés), et Aide et Réglages. Chaque étape met en évidence la partie de la page concernée, avec Suivant, Retour, Passer et des points de progression. Elle démarre seule une fois, peut être passée, reprend là où le membre s’était arrêté et peut être revue depuis Aide. Les membres peuvent la désactiver dans Réglages (Afficher la visite guidée). Admin, Parcours d’accueil compte ceux qui l’ont terminée. Désactivé au départ."
     },
     "link_hints": {
       "label": "Descriptions de liens",
@@ -910,6 +986,42 @@
     "account_hibernation": {
       "label": "Mettre en veille les comptes inactifs",
       "description": "Les membres sans activité depuis 60 jours sont mis en veille : masqués de l’annuaire, de la recherche de personnes, des pages de profil et de Top Builders pour tous sauf l’équipe. Rien n’est supprimé. Chaque membre est prévenu par une notification et un e-mail 7 jours avant, et personne n’est mis en veille sans cet avertissement. Se reconnecter réactive le compte aussitôt. Les modérateurs et le Super Admin ne sont jamais mis en veille. Admin, Veille affiche les totaux et permet au Super Admin d’exempter ou de réactiver un membre (journal d’audit). Désactivé au départ."
+    },
+    "role_categories_v2": {
+      "label": "Plus de catégories de rôles",
+      "description": "Ajoute cinq catégories de rôles à côté d’Acteur, Artiste et Cinéaste : Cinéphile (Fan de cinéma, Festivalier, Critique ou chroniqueur, Podcasteur, Animateur de ciné-club), Sponsor (Sponsor, Marque partenaire, Investisseur), Soutien (Donateur ou mécène, Propriétaire de salle ou de lieu, Bénévole), Industrie (Agent ou manager, Directeur de casting, Distributeur, Programmateur de festival, Attaché de presse, Vendeur international) et Apprentissage (Étudiant, Enseignant ou formateur en cinéma, Mentor, Cinéaste en devenir). Les membres peuvent les choisir comme n’importe lequel de leurs trois rôles, l’annuaire des membres peut filtrer par elles et les rôles de la carte d’inscription du site web sont repris. Directeur de casting est le même rôle que sous Cinéaste, pas un second. Désactivé : les listes de rôles sont exactement comme avant et les nouveaux rôles ne peuvent plus être choisis ; les membres qui en ont déjà choisi un le gardent. Désactivé au départ."
+    },
+    "member_actions": {
+      "label": "Actions sur les membres",
+      "description": "Actions de la Super Admin sur un membre, depuis Admin, Membres : mettre en veille, suspendre (un rappel, un avertissement formel, une suspension de 7 jours, 30 en cas de récidive, ou une mise en attente immédiate le temps d’un examen) et supprimer. Les membres en veille ou suspendus sont masqués de tout le site de la communauté et les membres suspendus ne peuvent pas se connecter ; Réveiller ou Lever rétablit tout. Supprimer efface le membre et tout ce qu’il a créé, en gardant seulement son nom dans les crédits des projets d’autres personnes. Le Modérateur IA toujours actif peut donner des rappels, des avertissements et une mise en attente de 7 jours, et propose le reste à une personne pour confirmation. Chaque sanction prévient l’équipe dans l’app et est inscrite au dossier du membre. Désactivé au départ."
+    },
+    "email_insights": {
+      "label": "Détails du suivi, copies envoyées et résumé quotidien",
+      "description": "Nécessite le suivi des e-mails activé. Activé, chaque e-mail d’accueil d’une fiche d’inscription indique s’il a été délivré, ouvert et cliqué, avec les heures, et un rebond ou un signalement de spam en rouge ; les détails préviennent qu’Apple Mail peut compter des ouvertures que la personne n’a jamais faites, donc les clics sont le signal fiable. Chaque e-mail parti propose Voir la copie envoyée : ce qu’il disait à l’envoi, redessiné à partir de sa version de texte et du prénom, avec tous les liens désactivés (aucun lien pour rejoindre ni lien de désinscription n’est conservé). Chaque matin, chaque Super Admin reçoit un court résumé des dernières 24 heures (combien ont été envoyés, délivrés, ouverts, cliqués, ont rebondi ou ont été signalés comme spam), envoyé à lui seul ; rien ne part un jour où rien n’a été envoyé. Désactivé, les fiches sont exactement comme avant et aucun résumé ne part. Désactivé au départ."
+    },
+    "newsletter_subscribers_view": {
+      "label": "Liste des abonnés à la newsletter",
+      "description": "Activé, Admin › Newsletter et notifications push affiche une section Abonnés (seul le Super Admin la voit) : toutes les personnes inscrites à la newsletter sur le site web, lues en direct dans la liste du site, plus celles de la liste des visiteurs de la communauté. Chaque personne porte l’étiquette Inscription complète (elle a aussi rempli la carte d’inscription, avec un lien pour l’ouvrir) ou Newsletter seule, avec sa date d’inscription et son statut. Les totaux montrent tout le monde, les inscriptions complètes, newsletter seule, les 7 derniers jours et les désabonnés ; vous pouvez chercher par e-mail. Retirer supprime une adresse de la liste pour de bon, après confirmation. Chaque consultation de la liste et chaque retrait sont consignés dans le journal d’audit, sans l’adresse complète. Rien n’est copié dans la communauté. Désactivé, le panneau Newsletter reste exactement comme avant. Désactivé au départ."
+    },
+    "near_me": {
+      "label": "Près de moi",
+      "description": "Une option Près de moi dans le menu et dans Découvrir. Elle ouvre une page avec les personnes, projets, événements, missions (offres d’emploi) et opportunités (castings) près du membre : sa ville d’abord, puis le reste de son État américain. Les lieux viennent de ce que chaque membre a mis sur son profil et choisi d’afficher, et de ce qui est écrit sur chaque annonce ; un projet compte comme proche quand la personne qui le mène l’est. Elle montre aussi son chapitre local, les équipes indé, les projections, les nouveaux membres et les personnes disponibles, et ce que le Collective fait en ligne. N’utilise jamais la position de l’appareil. Chaque partie suit son propre interrupteur. Désactivé au départ."
+    },
+    "quiet_online_dot": {
+      "label": "Point en ligne désactivé pour les nouveaux membres",
+      "description": "Les nouveaux membres commencent avec « Montrer quand je suis en ligne » désactivé : personne ne voit de point vert sur leur photo tant qu’ils ne l’activent pas dans les Paramètres. Les membres déjà présents gardent leur choix actuel. Désactivé au départ."
+    },
+    "chat_icon_setting": {
+      "label": "Réglage du bouton de discussion",
+      "description": "Un réglage pour les membres : n’afficher le bouton rond de discussion que dans Messages, et non sur toutes les pages. Il commence comme aujourd’hui, sur toutes les pages, et chaque membre décide. Une fenêtre de discussion déjà ouverte reste jusqu’à sa fermeture. Nécessite Messages. Désactivé au départ."
+    },
+    "handle_choice": {
+      "label": "Choisir son identifiant à l’inscription",
+      "description": "Les nouveaux membres voient l’identifiant créé à partir de leur nom pendant qu’ils complètent leur profil, et peuvent en choisir un autre. Ce choix compte comme un changement : les 30 jours commencent. Chaque membre a aussi un changement anticipé pendant les 30 jours, une seule fois, pour corriger un identifiant qui ne convient pas. Ensuite, une fois tous les 30 jours, comme avant. Les anciens liens de profil fonctionnent pendant 90 jours. Désactivé au départ."
+    },
+    "member_notice_emails": {
+      "label": "E-mails quand quelqu’un vous fait signe",
+      "description": "Écrit à un membre absent quand quelqu’un lui envoie un message, demande à se connecter, commente une publication ou y répond, le mentionne, laisse un retour sur un film ou aime quelque chose de lui. Un seul e-mail rassemble tout, au plus toutes les quatre heures et trois par jour ; les mentions J’aime seules partent une fois par jour. Il ne part jamais tant que le site est ouvert, ne traverse jamais un blocage et ne parle jamais d’un guide IA. Il dit qui et quoi, jamais les mots d’un message. Chaque membre choisit tout, tout sauf les mentions J’aime ou rien dans les Paramètres, et chaque e-mail a un lien de désabonnement. Désactivé au départ."
     }
   },
   "spaceModules": {
@@ -1388,12 +1500,14 @@
     "cameraOnNotice": "Le direct caméra est activé, avec {{provider}}.",
     "providerNames": {
       "cloudflare_stream": "Cloudflare Stream Live",
+      "cloudflare_realtime": "Cloudflare Realtime",
       "agora": "Agora",
       "zoom": "Zoom (Video SDK)",
       "other": "Autre : les hôtes collent n’importe quel lien https"
     },
     "cameraOff": {
       "cloudflare_stream": "Le direct caméra est désactivé. Activez-le une fois les clés Cloudflare Stream enregistrées dans Administration, Clés API (ou définies comme secrets serveur) ; d’ici là, il affiche « Pas encore connecté ».",
+      "cloudflare_realtime": "Le direct caméra est désactivé. Cloudflare Realtime a besoin de son module activé dans Administration, Modules, et de ses deux clés enregistrées comme secrets serveur. Activez ensuite le direct caméra.",
       "agora": "Le direct caméra est désactivé. Activez-le une fois les clés Agora enregistrées dans Administration, Clés API (ou définies comme secrets serveur) ; d’ici là, il affiche « Pas encore connecté ».",
       "zoom": "Le direct caméra est désactivé. Activez-le une fois les clés du Video SDK de Zoom enregistrées dans Administration, Clés API (ou définies comme secrets serveur) ; d’ici là, il affiche « Pas encore connecté ».",
       "other": "Le direct caméra est désactivé. Activez-le quand vous êtes prêt (Autre ne demande aucune clé)."
@@ -1406,18 +1520,21 @@
     "provider": "Fournisseur pour la caméra",
     "providers": {
       "cloudflare_stream": "Cloudflare Stream Live (par défaut)",
+      "cloudflare_realtime": "Cloudflare Realtime (gratuit jusqu’au plafond mensuel)",
       "agora": "Agora",
       "zoom": "Zoom (Video SDK)",
       "other": "Autre : les hôtes collent n’importe quel lien https"
     },
     "providerNote": {
       "cloudflare_stream": "Se lit dans la page via WebRTC.",
+      "cloudflare_realtime": "Se lit dans la page. Utilise la même vidéo gratuite que les appels et les Réunions, et s’arrête à votre plafond mensuel.",
       "agora": "Se lit dans la page avec le lecteur d’Agora.",
       "zoom": "Se lit dans la page avec le Video SDK de Zoom.",
       "other": "Les hôtes collent n’importe quel lien https au lieu d’utiliser la caméra. Les flux HLS et les fichiers vidéo se lisent dans la page ; les autres sites ont un bouton « Rejoindre le direct », car la page n’intègre jamais un site qu’elle ne connaît pas."
     },
     "keepProvider": "Les sessions déjà en direct gardent le fournisseur avec lequel elles ont commencé.",
     "replaysTo": "Les rediffusions vont sur Cloudflare Stream.",
+    "replaysNeedStream": "Sans les clés Cloudflare Stream, il n’y a pas de rediffusion, et la page le dit.",
     "cameraOn": "Direct caméra activé",
     "hosts": "Qui peut passer en direct depuis la caméra",
     "hostOptions": {
@@ -1457,6 +1574,18 @@
     "capHint": "Au maximum les {{n}} Go gratuits par mois, pour que la vidéo ne coûte jamais rien. Cloudflare facture au-delà, donc le site s’arrête avant.",
     "warn": "M’avertir à (pourcentage du plafond)",
     "warnHint": "Vous recevez un avis par mois quand la vidéo atteint ce seuil."
+  },
+  "LiveVideo": {
+    "moduleOff": "Le module Cloudflare Realtime est désactivé : le direct caméra ne peut pas encore démarrer. Activez-le dans Administration, Modules.",
+    "title": "Vidéo en direct ce mois-ci (estimation)",
+    "used": "Vidéo en direct utilisée ce mois-ci",
+    "others": "Les appels et les Réunions ont utilisé {{n}} Go. Ensemble, ils partagent {{cap}} Go par mois.",
+    "atCap": "Le plafond est atteint : aucun nouveau direct ne peut démarrer et personne d’autre ne peut regarder avant le mois prochain, sauf si vous le relevez.",
+    "nearCap": "Presque au plafond.",
+    "cap": "Plafond mensuel des directs (Go)",
+    "capHint": "Une part des {{n}} Go partagés, pour que les directs n’épuisent pas ce dont les appels et les Réunions ont besoin.",
+    "viewers": "Nombre maximal de personnes par direct",
+    "viewersHint": "De 1 à 500. Un direct complet utilise environ {{gb}} Go par heure."
   },
   "PictureToggle": {
     "shown": "Image affichée sur la bannière.",
@@ -2342,9 +2471,9 @@
       "find_collaborators": "Trouver des collaborateurs",
       "cast_or_crew": "Trouver acteurs ou équipe",
       "learn_and_grow": "Apprendre et progresser",
-      "get_work_seen": "Faire voir mon travail",
+      "get_work_seen": "Partager mon travail",
       "find_paid_work": "Trouver du travail payé",
-      "come_to_events": "Venir aux événements"
+      "come_to_events": "Assister aux événements"
     },
     "signedUp": "Inscrit le {{date}}",
     "invitedOn_one": "Invité le {{date}}",
@@ -2440,7 +2569,9 @@
       "link": "un lien",
       "nothing": "Rien n’a encore été signalé pour cet e-mail.",
       "note": "Apple Mail peut compter les ouvertures automatiquement ; les clics sont le signal fiable."
-    }
+    },
+    "social": "Profil social",
+    "whyOther": "Autre : {{text}}"
   },
   "FrontSite": {
     "title": "Sections du site public",
@@ -2599,6 +2730,134 @@
     "howCounted": "Comment ils sont comptés",
     "countingSince": "Comptage depuis le {{day}}."
   },
+  "LevelsCard": {
+    "title": "Niveaux d’adhésion",
+    "intro": "L’adhésion reste gratuite. Voici les niveaux et ce que chacun ouvre. Le niveau d’un module se choisit dans son encadré « Qui peut l’utiliser », plus bas ; cette liste suit ces réglages. Rien n’est facturé ici.",
+    "ladder": "Niveaux Collective+ est désactivé : chaque niveau inclut tous ceux qui le précèdent dans cette liste (une échelle), comme toujours.",
+    "separate": "Niveaux Collective+ est activé : Collective+ Talent et Collective+ Creator sont des options séparées, et aucune n’inclut l’autre. Collective+ Emerging est la base des deux, et Studio inclut tout.",
+    "unlocks": "Ouvre : {{list}}.",
+    "modulesEveryone": "Modules ouverts à tous : {{list}}.",
+    "modulesAdded": "Modules ouverts à ce niveau en plus de ceux de Communauté : {{list}}.",
+    "none": "aucun pour l’instant",
+    "offModule": "{{name}} (désactivé)",
+    "talentCreatorOn": "Un compte et un profil : le niveau Collective+ Creator avec Talent en plus. Les membres peuvent le choisir comme parcours dans Paramètres, Adhésion, ou un Super Admin donne le niveau d’un membre plus un extra {{talent}} ou {{creator}}.",
+    "talentCreatorOff": "Proposé tant que Niveaux Collective+ est activé.",
+    "studioSoon": "Pas encore disponible pour les membres : personne ne peut le choisir ni le payer. Ceux qui l’ont déjà le gardent.",
+    "howToChange": "Pour changer qui peut utiliser un module, ouvrez-le plus bas et choisissez son niveau dans « Qui peut l’utiliser »."
+  },
+  "LevelsEditor": {
+    "summary": "{{levels}} niveaux. {{count}} modules sur {{total}} ouverts à tous.",
+    "intro": "L’adhésion Communauté est gratuite. Ouvrez un niveau pour voir ce qu’il donne ou pour le modifier. Les cases des modules ici et les encadrés « Qui peut l’utiliser » plus bas sont le même réglage, donc ils concordent toujours.",
+    "alwaysOpen": "La connexion, le profil et les paramètres de chacun, le signalement et le blocage sont toujours ouverts à tous. Ils ne figurent pas dans ces listes, donc aucun niveau ne peut les perdre.",
+    "opens_one": "Ouvre {{count}} module",
+    "opens_other": "Ouvre {{count}} modules",
+    "adminsOnly": "Réservé aux admins pour le moment : {{list}}.",
+    "edit": "Modifier",
+    "editLevel": "Modifier {{name}}",
+    "formLabel": "Modification de {{name}}",
+    "name": "Nom affiché",
+    "nameHint": "Laissez vide pour garder le nom d’origine, {{name}}.",
+    "unlocksField": "Liste de ce qu’il ouvre, une ligne par point",
+    "unlocksHint": "Laissez vide pour garder la liste d’origine.",
+    "unlocksHintNone": "Laissez vide pour ne pas avoir de liste propre.",
+    "languages": "Vos propres mots s’affichent tels que vous les tapez dans toutes les langues. Ceux d’origine sont traduits.",
+    "price": "Prix mensuel des nouvelles inscriptions, en dollars américains",
+    "priceHint": "Actuellement {{price}}. Les membres qui paient déjà gardent leur prix d’inscription.",
+    "free": "Communauté est toujours gratuit, donc sans prix à modifier.",
+    "priceUnknown": "Le prix est illisible pour le moment, donc il ne peut pas être modifié.",
+    "modules": "Modules ouverts par ce niveau",
+    "modulesHint": "Cocher un module ici le change pour ce niveau seulement. Certaines actions dans un module, comme publier une offre, gardent leur propre niveau.",
+    "canLook": "les autres peuvent regarder",
+    "off": "désactivé",
+    "adminsTag": "admins seulement pour le moment",
+    "lastLevel": "Aucun autre niveau ne l’ouvre. Pour le fermer à tous, désactivez le module plus bas.",
+    "lastLive": "Aucun autre niveau n’ouvre Live. Sans cette coche, il est réservé aux admins.",
+    "both": "{{both}} réunit {{talent}} et {{creator}}, et ouvre ce que l’un ou l’autre ouvre. Pour changer ses modules, modifiez un de ces deux niveaux.",
+    "bothOff": "Quand Niveaux Collective+ est désactivé, {{both}} n’est pas proposé et n’a pas de modules propres.",
+    "alsoTitle": "Cela change aussi {{both}}",
+    "also": "{{both}} réunit {{talent}} et {{creator}}, donc ces modules changent aussi pour ce niveau : {{list}}.",
+    "alsoAgree": "Oui, changer aussi {{both}}",
+    "needAgree": "Cochez la case pour changer aussi {{both}}, ou annulez ces modules.",
+    "saved": "Enregistré.",
+    "partly": "Une partie des modifications est enregistrée. Le reste est encore dans le formulaire.",
+    "confirmTitle": "Changer le prix de {{name}} ?",
+    "confirm": "De {{old}} à {{next}} par mois, seulement pour les nouvelles inscriptions. Les membres qui paient déjà gardent leur prix d’inscription, y compris au renouvellement.",
+    "confirmStripe": "Les inscriptions payantes rouvrent au nouveau prix quand le prix Stripe correspondant est enregistré dans Admin, Facturation.",
+    "confirmYes": "Changer le prix",
+    "back": "Retour",
+    "refused": {
+      "nameLong": "Le nom peut avoir 40 caractères au plus.",
+      "nameTaken": "Un autre niveau porte déjà ce nom.",
+      "listLong": "La liste peut avoir 8 lignes au plus.",
+      "lineLong": "Chaque ligne de la liste peut avoir 80 caractères au plus.",
+      "price": "Tapez un prix mensuel de 0,50 $ à 500,00 $, par exemple 12,99.",
+      "priceMoved": "Le prix a changé pendant la modification. Vérifiez et réessayez."
+    }
+  },
+  "CardEdit": {
+    "edit": "Modifier",
+    "editCard": "Modifier la fiche",
+    "editLabel": "Modifier la fiche de {{name}}",
+    "title": "Modifier la fiche de {{name}}",
+    "description": "Les changements ne sont enregistrés que sur cette fiche. Son statut ne change pas et rien n’est envoyé.",
+    "firstName": "Prénom",
+    "lastName": "Nom",
+    "pronouns": "Pronoms (facultatif)",
+    "email": "E-mail",
+    "emailHint": "Cette fiche a déjà été invitée. Si vous changez l’e-mail, l’ancien lien d’invitation ne fonctionne plus ; utilisez Inviter à nouveau pour en envoyer un nouveau à la nouvelle adresse.",
+    "roles": "Rôles",
+    "rolePrimary": "Rôle principal",
+    "roleSecondary": "Deuxième rôle (facultatif)",
+    "roleThird": "Troisième rôle (facultatif)",
+    "chooseRole": "Choisissez un rôle",
+    "noRole": "Aucun",
+    "legacyRole": "La personne a écrit « {{role}} » sous Autre chose. Choisissez le rôle le plus proche dans la liste ; ses propres mots restent sur la fiche pour référence.",
+    "needPrimary": "Choisissez un rôle principal.",
+    "roleOrder": "Choisissez le deuxième rôle avant le troisième.",
+    "duplicateRole": "Chaque rôle ne peut être choisi qu’une fois.",
+    "place": "Lieu",
+    "country": "Pays",
+    "chooseCountry": "Choisissez un pays",
+    "state": "État ou région (facultatif)",
+    "city": "Ville",
+    "placeLabel": "Lieu tel qu’affiché (facultatif)",
+    "placeHint": "Affiché sur la fiche à la place de la ville, de la région et du pays.",
+    "workLink": "Lien vers son travail (facultatif)",
+    "why": "Pourquoi la personne nous rejoint",
+    "bio": "Courte bio (facultatif)",
+    "bioCount": "{{count}} sur {{max}} caractères",
+    "photo": "Photo",
+    "photoNone": "Pas encore de photo.",
+    "photoCurrent": "Cette fiche a une photo.",
+    "photoNew": "Nouvelle photo choisie : {{name}}",
+    "photoRemoved": "La photo sera retirée à l’enregistrement.",
+    "photoChoose": "Choisir une nouvelle photo",
+    "photoRemove": "Retirer la photo",
+    "photoKeep": "Garder la photo actuelle",
+    "photoHint": "JPEG uniquement, 300 Ko au maximum. La photo reste privée : seuls les Super Admins la voient.",
+    "photoNotJpeg": "Choisissez une photo JPEG.",
+    "photoTooBig": "Cette photo dépasse 300 Ko.",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "cancel": "Annuler",
+    "edited": "Modifiée le {{date}}",
+    "whyOther": "Autre (facultatif)",
+    "social": "Profil social",
+    "socialPlatform": "Plateforme",
+    "socialUrl": "Adresse du profil",
+    "socialNone": "Aucun",
+    "socialHint": "Les deux ou aucun. Utilisez l’adresse complète, qui commence par https://.",
+    "platforms": {
+      "instagram": "Instagram",
+      "tiktok": "TikTok",
+      "youtube": "YouTube",
+      "vimeo": "Vimeo",
+      "linkedin": "LinkedIn",
+      "x": "X",
+      "facebook": "Facebook",
+      "other": "Autre"
+    }
+  },
   "InvitationCard": {
     "status": {
       "not_sent": "Non envoyé",
@@ -2713,7 +2972,9 @@
       "removed": "Supprimée.",
       "archived": "Archivée.",
       "unarchived": "De retour dans la liste.",
-      "resent": "E-mail d’invitation renvoyé à {{name}}."
+      "resent": "E-mail d’invitation renvoyé à {{name}}.",
+      "emailSent": "E-mail envoyé à {{name}}.",
+      "emailResent": "E-mail renvoyé à {{name}}."
     },
     "filters": "Filtrer les demandes",
     "filter": {
@@ -2748,6 +3009,181 @@
     "empty": "Aucune demande ne correspond.",
     "panelLabel": "Carte de {{name}}",
     "showMore_one": "Afficher {{count}} de plus",
-    "showMore_other": "Afficher {{count}} de plus"
+    "showMore_other": "Afficher {{count}} de plus",
+    "send": {
+      "tileSend": "Envoyer l’e-mail {{number}}, {{email}}, à {{name}}",
+      "tileResend": "Renvoyer l’e-mail {{number}}, {{email}}, à {{name}}",
+      "sendNow": "Envoyer maintenant",
+      "resend": "Renvoyer",
+      "reason": {
+        "website": "Le site web envoie celui-ci quand quelqu’un s’inscrit.",
+        "not_set_up": "Cet e-mail n’est pas encore prêt à être envoyé.",
+        "joined": "Cette personne a déjà rejoint.",
+        "archived": "La carte est archivée. Désarchivez-la d’abord.",
+        "unsubscribed": "Cette personne s’est désabonnée, aucun e-mail ne lui est envoyé.",
+        "no_email": "Cette carte n’a pas d’adresse e-mail."
+      },
+      "preview": "Aperçu",
+      "previewLabel": "Aperçu de {{email}} tel que cette personne le reçoit (s’ouvre dans un nouvel onglet)",
+      "previewExact": "Voir l’e-mail exact (s’ouvre dans un nouvel onglet)",
+      "askSend": "Envoyer « {{email}} » à {{name}} ?",
+      "askResend": "Renvoyer « {{email}} » à {{name}} ?",
+      "whySend": "{{name}} ({{address}}) reçoit cet e-mail maintenant, depuis l’adresse du Collective.",
+      "whyResend": "{{name}} ({{address}}) a déjà reçu cet e-mail. Cette personne le reçoit de nouveau maintenant, avec le même lien d’inscription.",
+      "yesSend": "L’envoyer",
+      "yesResend": "Le renvoyer",
+      "previewKicker": "Aperçu de l’e-mail",
+      "previewNote": "Exactement tel qu’il part, avec son prénom. Tous les liens sont désactivés, y compris celui de désabonnement.",
+      "previewLoading": "Chargement de l’e-mail…",
+      "previewFailed": "L’aperçu n’a pas pu être chargé. Fermez cet onglet et réessayez depuis la carte.",
+      "subject": "Objet",
+      "previewFrame": "Aperçu de {{email}}",
+      "plainText": "La version texte brut"
+    },
+    "batch": {
+      "group": "Envoi groupé",
+      "which": "E-mail",
+      "byWebsite": "envoyé par le site web",
+      "notSetUp": "pas encore prêt",
+      "button": "Tout envoyer en lot",
+      "title": "Envoi groupé de « {{email}} »",
+      "chooseWhy": "Choisissez qui le reçoit. Vous verrez ensuite exactement combien et qui est ignoré ; rien n’est envoyé avant votre accord.",
+      "review": "Vérifier",
+      "who": "Qui le reçoit",
+      "whoFilter_one": "Toutes les personnes de la liste filtrée qui ne l’ont pas reçu ({{count}} carte)",
+      "whoFilter_other": "Toutes les personnes de la liste filtrée qui ne l’ont pas reçu ({{count}} cartes)",
+      "whoPicked_one": "Seulement la carte choisie ({{count}})",
+      "whoPicked_other": "Seulement les cartes choisies ({{count}})",
+      "includeSent": "Le renvoyer aussi aux personnes qui l’ont déjà reçu",
+      "askSend_one": "Envoyer « {{email}} » à {{count}} personne ?",
+      "askSend_other": "Envoyer « {{email}} » à {{count}} personnes ?",
+      "nobody": "Personne à qui l’envoyer",
+      "why_one": "{{count}} e-mail part, un par personne, quelques-uns à la fois dans la limite quotidienne de Brevo.",
+      "why_other": "{{count}} e-mails partent, un par personne, quelques-uns à la fois dans la limite quotidienne de Brevo.",
+      "whyResend_one": "{{count}} e-mail part, y compris à qui l’a déjà reçu.",
+      "whyResend_other": "{{count}} e-mails partent, y compris à celles et ceux qui l’ont déjà reçu.",
+      "yes_one": "Envoyer à {{count}}",
+      "yes_other": "Envoyer à {{count}}",
+      "count_one": "{{count}} sur {{asked}} le reçoit.",
+      "count_other": "{{count}} sur {{asked}} le reçoivent.",
+      "skip": {
+        "alreadySent_one": "{{count}} ignorée : l’a déjà reçu",
+        "alreadySent_other": "{{count}} ignorées : l’ont déjà reçu",
+        "unsubscribed_one": "{{count}} ignorée : désabonnée",
+        "unsubscribed_other": "{{count}} ignorées : désabonnées",
+        "noEmail_one": "{{count}} ignorée : pas d’adresse e-mail",
+        "noEmail_other": "{{count}} ignorées : pas d’adresse e-mail",
+        "notEligible_one": "{{count}} ignorée : déjà membre, archivée ou supprimée",
+        "notEligible_other": "{{count}} ignorées : déjà membres, archivées ou supprimées"
+      },
+      "preview": "Voir comment {{name}} le reçoit (s’ouvre dans un nouvel onglet)",
+      "sending": "Envoi de « {{email}} »…",
+      "finished": "« {{email}} » envoyé",
+      "progress": "{{sent}} sur {{total}} envoyés.",
+      "progressLabel": "Avancement du lot",
+      "close": "Fermer",
+      "stopped": {
+        "daily_limit": "Les e-mails Brevo du jour sont épuisés. Il en reste {{remaining}} : relancez le même lot demain (personne ne le reçoit deux fois).",
+        "email_service": "Le service d’e-mail ne répond pas. Il en reste {{remaining}} : réessayez le lot plus tard (personne ne le reçoit deux fois)."
+      },
+      "done": "Terminé. Envoyés : {{sent}}. Non envoyés : {{failed}}."
+    },
+    "wording": {
+      "edit": "Modifier le texte",
+      "title": "Modifier le texte",
+      "intro": "Changez l’objet et le texte. L’enregistrement crée un brouillon ; rien de ce qui est envoyé ne change tant que vous ne l’avez pas approuvé.",
+      "locked": "La mise en page, le lien du bouton pour rejoindre, la signature, le pied de page, le lien de désinscription et l’adresse restent tels quels et ne peuvent pas être modifiés ici.",
+      "close": "Fermer l’éditeur",
+      "loading": "Chargement du texte…",
+      "loadFailed": "Le texte n’a pas pu être chargé. Fermez cet onglet et réessayez depuis la fiche.",
+      "draftWaiting": "La version {{version}} est un brouillon en attente de votre approbation.",
+      "reviewDraft": "Vérifier et approuver",
+      "field": {
+        "subject": "Objet",
+        "heading": "Titre",
+        "greeting": "Salutation",
+        "body": "Message",
+        "button": "Texte du bouton",
+        "small": "Petits caractères"
+      },
+      "canUse": "Vous pouvez utiliser :",
+      "noPlaceholders": "Pas de variables ici.",
+      "mustKeep": "À garder :",
+      "count": "{{used}} / {{max}} caractères",
+      "problem": {
+        "missing": "Ce champ ne peut pas être vide.",
+        "too_long": "Ce texte dépasse {{max}} caractères.",
+        "new_line": "Ce texte doit tenir sur une ligne.",
+        "bad_characters": "Ce texte contient des caractères cachés qui ne peuvent pas être envoyés. Retapez-le.",
+        "link": "Les liens ne peuvent pas aller dans le texte. Le bouton porte déjà le lien pour rejoindre.",
+        "unknown_placeholder": "{{placeholder}} ne fonctionne pas ici.",
+        "broken_placeholder": "Une variable est cassée. Écrivez-la avec deux accolades de chaque côté.",
+        "required_placeholder": "Gardez {{placeholder}} ici.",
+        "not_editable": "Cette partie ne peut pas être modifiée."
+      },
+      "fixFirst": "Corrigez les parties signalées pour enregistrer.",
+      "noChanges": "Rien n’a encore changé.",
+      "saveNote": "L’enregistrement crée un brouillon. Les e-mails gardent le texte actuel tant que vous ne l’avez pas approuvé.",
+      "saveDraft": "Enregistrer le brouillon",
+      "reviewTitle": "Vérifiez la version {{version}} avant qu’elle soit utilisée",
+      "reviewNote": "Avant, c’est ce qui part maintenant ; Après, c’est le brouillon. Tous les liens sont désactivés des deux côtés.",
+      "before": "Avant : version {{version}} (utilisée maintenant)",
+      "beforeBuiltIn": "Avant : le texte d’origine (utilisé maintenant)",
+      "after": "Après : brouillon, version {{version}}",
+      "approve": "Approuver et utiliser",
+      "backToEdit": "Revenir à la modification",
+      "approveNote": "Dès lors, chaque e-mail d’invitation envoyé utilise ce texte.",
+      "approved": "La version {{version}} est approuvée. Chaque e-mail d’invitation envoyé à partir de maintenant l’utilise.",
+      "restored": "La version {{version}} revient comme nouveau brouillon (version {{draft}}). Vérifiez-le et approuvez-le pour l’utiliser.",
+      "restoredBuiltIn": "Le texte d’origine revient comme nouveau brouillon (version {{draft}}). Vérifiez-le et approuvez-le pour l’utiliser.",
+      "history": "Toutes les versions",
+      "version": "Version {{version}}",
+      "status": {
+        "live": "Utilisée",
+        "draft": "Brouillon",
+        "earlier": "Utilisée avant"
+      },
+      "fromBuiltIn": "copie du texte d’origine",
+      "fromVersion": "copie de la version {{version}}",
+      "savedBy": "Enregistrée par {{name}}, {{at}}",
+      "approvedBy": "Approuvée par {{name}}, {{at}}",
+      "someone": "un ancien membre",
+      "restore": "Restaurer",
+      "restoreLabel": "Restaurer la version {{version}} comme nouveau brouillon",
+      "builtIn": "Le texte d’origine",
+      "builtInNote": "Le texte de cet e-mail avant toute modification.",
+      "restoreBuiltInLabel": "Restaurer le texte d’origine comme nouveau brouillon",
+      "goldHint": "Mettez un mot entre astérisques, comme *ready*, pour l’afficher en doré."
+    },
+    "insights": {
+      "title": "Suivi",
+      "strip": "{{delivered}}, {{opened}}, {{clicked}}",
+      "yes": {
+        "delivered": "délivré",
+        "opened": "ouvert",
+        "clicked": "cliqué"
+      },
+      "no": {
+        "delivered": "pas encore délivré",
+        "opened": "pas encore ouvert",
+        "clicked": "pas encore cliqué"
+      },
+      "notYet": "Pas encore",
+      "lastOf_one": "Une fois, {{when}}",
+      "lastOf_other": "{{count}} fois, la dernière {{when}}",
+      "appleNote": "Apple Mail peut compter un e-mail comme ouvert alors que la personne ne l’a jamais ouvert, donc les ouvertures peuvent être trop hautes. Les clics sont le signal fiable.",
+      "websiteCopy": "C’est le site web qui envoie celui-ci, donc sa copie reste sur le site web.",
+      "viewCopy": "Voir la copie envoyée",
+      "viewCopyLabel": "Voir la copie envoyée de {{email}} (s’ouvre dans un nouvel onglet)",
+      "copyKicker": "Copie envoyée",
+      "copyNote": "Ce que disait cet e-mail à l’envoi, avec son prénom. Tous les liens sont désactivés, le lien de désinscription aussi.",
+      "copyLoading": "Chargement de la copie envoyée…",
+      "copyFailed": "La copie envoyée n’a pas pu être chargée. Fermez cet onglet et réessayez depuis la fiche.",
+      "noCopy": "Aucune copie de cet e-mail n’a été gardée. Il est parti avant l’activation des copies envoyées, ou il n’a pas encore été envoyé.",
+      "whichSend": "Quel envoi :",
+      "sentAt": "Envoyé",
+      "wording": "Texte",
+      "copyFrame": "Copie envoyée de {{email}}"
+    }
   }
 }

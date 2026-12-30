@@ -10,6 +10,10 @@
  * their rows lined up across the two columns (a CSS subgrid; one column on phones), the report box with a gold left border
  * and a centred "Read the full Code" link. No version label in the card. KindnessAgreement is the area below the card.
  *
+ * KC-002: the card shows the version that is current (Version 2 while kindness_code_v2 is on). A member asked again
+ * because the Code changed (updated) sees a different intro ("We’ve updated the Kindness Code") above the same card. The
+ * subtitle is the page's ("The Indie Film Collective Code of Conduct").
+ *
  * The owner's colours are scoped to this screen (the --kc-* variables below), not the app's global tokens: ground #0b0b0e,
  * card #16151a with a 3px gold top border and 16px corners, lines #2a2930, text #f1ede6, muted #a8a4ad, gold #f0b23c,
  * green #7fd4b0, red #f08a7a. Body font Inter (the app's). The words are in the conduct namespace in every language; the
@@ -19,24 +23,24 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { useViewer } from '@/core/auth/useViewer';
-import { agreeToConduct, CONDUCT, CONDUCT_PATH } from '@/core/conduct';
+import { agreeToConduct, CONDUCT_PATH, currentConduct } from '@/core/conduct';
 import { ErrorList } from '@/design-system';
 import { useT } from '@/core/i18n';
 
-const DO_KEYS = ['kindness', 'respect', 'feedback', 'credit', 'writing', 'safety'] as const;
-const DONT_KEYS = ['rudeness', 'harass', 'share', 'promise', 'scams', 'pressure'] as const;
-const VALUE_KEYS = ['kindness', 'collaboration', 'fairness', 'honesty'] as const;
+export const DO_KEYS = ['kindness', 'respect', 'feedback', 'credit', 'writing', 'safety'] as const;
+export const DONT_KEYS = ['rudeness', 'harass', 'share', 'promise', 'scams', 'pressure'] as const;
+export const VALUE_KEYS = ['kindness', 'collaboration', 'fairness', 'honesty'] as const;
 type ValueKey = (typeof VALUE_KEYS)[number];
 
 /** The owner's colours, scoped to the Kindness Code screen. */
-const KC_COLOURS = {
+export const KC_COLOURS = {
   '--kc-ground': '#0b0b0e', '--kc-card': '#16151a', '--kc-line': '#2a2930', '--kc-text': '#f1ede6', '--kc-muted': '#a8a4ad',
   '--kc-gold': '#f0b23c', '--kc-green': '#7fd4b0', '--kc-red': '#f08a7a',
 } as React.CSSProperties;
-const TITLE_FONT: React.CSSProperties = { fontFamily: "'Fraunces', Georgia, 'Times New Roman', serif", fontSize: '37px', fontWeight: 650, lineHeight: 1.1 };
+export const TITLE_FONT: React.CSSProperties = { fontFamily: "'Fraunces', Georgia, 'Times New Roman', serif", fontSize: '37px', fontWeight: 650, lineHeight: 1.1 };
 
 /** The values' small gold line icons: a heart, two linked rings, scales, a speech bubble with a heart inside. */
-function ValueIcon({ name }: { name: ValueKey }) {
+export function ValueIcon({ name, className = 'mt-0.5 size-5 shrink-0 text-[var(--kc-gold)]' }: { name: ValueKey; className?: string }) {
   const shape = {
     kindness: <path d="M12 19.5s-7-4.3-7-9.4A3.8 3.8 0 0 1 12 8a3.8 3.8 0 0 1 7 2.1c0 5.1-7 9.4-7 9.4z" />,
     collaboration: <><circle cx="9" cy="12" r="4.6" /><circle cx="15" cy="12" r="4.6" /></>,
@@ -44,22 +48,24 @@ function ValueIcon({ name }: { name: ValueKey }) {
     honesty: <><path d="M4.5 5h15v11h-9l-4 3.5V16h-2z" /><path d="M12 13.3s-2.6-1.6-2.6-3.4a1.3 1.3 0 0 1 2.6-.6 1.3 1.3 0 0 1 2.6.6c0 1.8-2.6 3.4-2.6 3.4z" /></>,
   }[name];
   return (
-    <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 size-5 shrink-0 text-[var(--kc-gold)]">
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" className={className}>
       {shape}
     </svg>
   );
 }
 
-type Level = 1 | 2;
-const HEADING = { 1: ['h1', 'h2', 'h3'], 2: ['h2', 'h3', 'h4'] } as const;
+export type Level = 1 | 2;
+export const HEADING = { 1: ['h1', 'h2', 'h3'], 2: ['h2', 'h3', 'h4'] } as const;
 
 /**
  * The intro, the card and (children) the agree area under it. level 1 on the page (intro h1, title h2), level 2 in the
  * pop-up (intro h2, title h3). introId names the intro line (the pop-up's description); the intro heading takes focus.
  */
-export function KindnessCard({ titleId, level = 2, children, onFullCode }: {
+export function KindnessCard({ titleId, level = 2, children, onFullCode, updated = false }: {
   titleId: string;
   level?: Level;
+  /** The member agreed to an older version: the intro says the Code was updated (KC-002). */
+  updated?: boolean;
   /** The agree area, shown under the card (KindnessAgreement). */
   children?: React.ReactNode;
   /** Called when "Read the full Code" is followed (the pop-up uses it to let the page through). */
@@ -70,8 +76,8 @@ export function KindnessCard({ titleId, level = 2, children, onFullCode }: {
   return (
     <div data-theme="dark" style={KC_COLOURS} className="kc-screen rounded-2xl bg-[var(--kc-ground)] px-3 pb-5 pt-6 text-[var(--kc-text)] sm:px-5">
       <div className="mb-5 px-1 text-center sm:px-4">
-        <Intro id={`${titleId}-intro`} tabIndex={-1} className="text-xl font-semibold text-[var(--kc-text)] outline-none sm:text-2xl">{t('Agree.heading')}</Intro>
-        <p id={`${titleId}-introline`} className="mt-2 text-[15px] leading-relaxed text-[var(--kc-muted)]">{t('Agree.intro')}</p>
+        <Intro id={`${titleId}-intro`} tabIndex={-1} className="text-xl font-semibold text-[var(--kc-text)] outline-none sm:text-2xl">{t(updated ? 'Agree.updatedHeading' : 'Agree.heading')}</Intro>
+        <p id={`${titleId}-introline`} className="mt-2 text-[15px] leading-relaxed text-[var(--kc-muted)]">{updated ? t('Agree.updatedIntro', { version: currentConduct().version }) : t('Agree.intro')}</p>
       </div>
       <section aria-labelledby={titleId} className="kc-card rounded-2xl border border-[var(--kc-line)] border-t-[3px] border-t-[var(--kc-gold)] bg-[var(--kc-card)] px-5 pb-6 pt-6 shadow-2xl sm:px-11 sm:pb-7 sm:pt-8">
         <p className="text-[0.8rem] font-bold uppercase tracking-[0.1em] text-[var(--kc-gold)]">{t('Card.eyebrow')}</p>
@@ -131,52 +137,68 @@ export function KindnessCard({ titleId, level = 2, children, onFullCode }: {
 }
 
 /** The agree box and button under the card. onAgreed runs once the agreement is saved. */
-export function KindnessAgreement({ onAgreed, boxRef }: { onAgreed: () => void; boxRef?: React.RefObject<HTMLInputElement | null> }) {
-  const { t } = useT('conduct');
+/**
+ * The agreement's state and its submit (KC-007): the tick, the "tick first" message, the save and its errors. Shared by
+ * KindnessAgreement (the single card) and the fourth of the four cards, which lays the same box out differently and puts
+ * Agree in its footer. Agree posts currentConduct().version, as before.
+ */
+export function useConductAgreement(onAgreed: () => void, boxRef?: React.RefObject<HTMLInputElement | null>) {
   const { viewer } = useViewer();
   const qc = useQueryClient();
-  const [ticked, setTicked] = useState(false);
+  const [ticked, setTickedState] = useState(false);
   const [missing, setMissing] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const ownBox = useRef<HTMLInputElement>(null);
   const box = boxRef ?? ownBox;
+  const setTicked = (on: boolean) => { setTickedState(on); if (on) setMissing(false); };
 
   async function agree(e: React.FormEvent) {
     e.preventDefault();
     if (!ticked) { setMissing(true); box.current?.focus(); return; }
     setBusy(true);
-    const r = await agreeToConduct(viewer, CONDUCT.version);
+    const r = await agreeToConduct(viewer, currentConduct().version);
     setBusy(false);
     if (!r.ok) { setErrors(r.errors); return; }
     await qc.invalidateQueries({ queryKey: ['conduct-status'] });
     onAgreed();
   }
+  return { ticked, setTicked, missing, errors, busy, box, agree };
+}
+
+export function KindnessAgreement({ onAgreed, boxRef, compact = false }: {
+  onAgreed: () => void;
+  boxRef?: React.RefObject<HTMLInputElement | null>;
+  /** Tighter spacing (no longer used by the four cards since KC-007; kept for the option). */
+  compact?: boolean;
+}) {
+  const { t } = useT('conduct');
+  const { ticked, setTicked, missing, errors, busy, box, agree } = useConductAgreement(onAgreed, boxRef);
 
   return (
-    <form onSubmit={agree} noValidate className="flex flex-col items-center gap-4 text-center">
-      <p className="w-full rounded-xl border border-[var(--kc-gold)] px-5 py-4 text-start text-base leading-relaxed">{t('Agree.note')}</p>
+    <form onSubmit={agree} noValidate className={compact ? 'flex flex-col items-center gap-3 text-center' : 'flex flex-col items-center gap-4 text-center'}>
+      <p className={compact ? 'w-full rounded-xl border border-[var(--kc-gold)] px-4 py-3 text-start text-[15px] leading-snug sm:text-base sm:leading-relaxed' : 'w-full rounded-xl border border-[var(--kc-gold)] px-5 py-4 text-start text-base leading-relaxed'}>{t('Agree.note')}</p>
       <div className="flex items-start gap-3 text-start">
         <input
           ref={box}
           id="conduct-agree"
           type="checkbox"
           checked={ticked}
-          onChange={(e) => { setTicked(e.target.checked); if (e.target.checked) setMissing(false); }}
+          onChange={(e) => setTicked(e.target.checked)}
           aria-invalid={missing || undefined}
           aria-describedby="conduct-agree-error"
           className="mt-0.5 size-5 shrink-0 accent-[var(--kc-gold)]"
         />
-        <label htmlFor="conduct-agree" className="text-base leading-snug">{t('Agree.checkbox')}</label>
+        <label htmlFor="conduct-agree" className={compact ? 'text-[15px] leading-snug sm:text-base' : 'text-base leading-snug'}>{t('Agree.checkbox')}</label>
       </div>
-      <button type="submit" disabled={busy} className="min-w-28 rounded-lg bg-[var(--kc-gold)] px-8 py-3 text-base font-bold text-[#141006] transition hover:brightness-110 active:brightness-95 disabled:cursor-progress disabled:opacity-70">
+      <button type="submit" disabled={busy} className={`min-w-28 rounded-lg bg-[var(--kc-gold)] px-8 ${compact ? 'py-2.5' : 'py-3'} text-base font-bold text-[#141006] transition hover:brightness-110 active:brightness-95 disabled:cursor-progress disabled:opacity-70`}>
         {busy ? t('Agree.saving') : t('Agree.agree')}
       </button>
       <div className="-mt-1 flex flex-col items-center gap-2">
         {/* Always in the page (empty until needed) so the alert is announced when its words appear. */}
         <p id="conduct-agree-error" role="alert" className="text-sm font-semibold text-[var(--kc-red)]">{missing ? t('Agree.tickFirst') : ''}</p>
         {errors.length > 0 && <ErrorList errors={errors} />}
-        <p className="text-xs text-[var(--kc-muted)]">{t('Agree.versionNote', { version: CONDUCT.version })}</p>
+        <p className="text-xs text-[var(--kc-muted)]">{t('Agree.versionNote', { version: currentConduct().version })}</p>
       </div>
     </form>
   );

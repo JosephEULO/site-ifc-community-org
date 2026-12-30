@@ -12,7 +12,7 @@ Strings I was unsure of, one per line: namespace.key | English | translation(s) 
 - insight.FilmStage.Assembly | Assembly | fr "Ours", es "Ensamblaje", pt "Montagem inicial" | "ours" is the French edit-room term; may puzzle non-editors.
 - insight.FilmStage.Picture lock | Picture lock | es "Montaje cerrado", fr "Montage image définitif", pt "Corte fechado" | no fixed equivalent; many crews just say "picture lock".
 - insight.SubmitInsightDialog.title (and "cut" everywhere) | Share a rough cut | es "Comparte un primer corte", fr "Partager un premier montage", pt "Compartilhe um primeiro corte" | in French a later "cut" is called "version" throughout (fr "montage" also means Editing).
-- insight.Audience.filmmakers | Filmmaker tier and up | es "Nivel Cineasta o superior", fr "Niveau Cinéaste et au-delà", pt "Nível Cineasta ou acima" | the README doesn't say whether the "Filmmaker" tier name stays in English like Emerging Storyteller.
+- insight.Audience.filmmakers | Collective+ Creator and up | es "Nivel Cineasta o superior", fr "Niveau Cinéaste et au-delà", pt "Nível Cineasta ou acima" | the README doesn't say whether the "Filmmaker" tier name stays in English like Collective+ Emerging.
 - insight.Count.viewers | {{count}} viewers | es/pt "espectador(es)", fr "spectateur(s)" | generic masculine; gender-neutral options are clumsy.
 - insight.ViewerView.private / filmmakerAsks | the filmmaker | es "la persona que hizo la película" / "Quien hizo la película", pt "quem fez o filme", fr "la personne qui a fait le film" | avoids gendered "el/la cineasta"; a little wordy.
 - insight.Timeline.label | Timeline, {{length}} long | fr "Frise, durée {{length}}" | "frise chronologique" shortened.

@@ -27,7 +27,14 @@
     "more": "Más",
     "moreDescription": "Otras secciones de la comunidad",
     "moreSections": "Más secciones",
-    "footer": "Pie de página del sitio"
+    "sideMenuClose": "Cerrar el menú",
+    "sideMenuOpen": "Abrir el menú",
+    "me": "Yo",
+    "meLinks": "Tus páginas",
+    "editProfile": "Editar perfil y enlaces",
+    "settings": "Configuración",
+    "footer": "Pie de página del sitio",
+    "legalStatus": "Organización sin fines de lucro constituida · Reconocimiento federal 501(c)(3) pendiente"
   },
   "AccountSwitcher": {
     "viewingAs": "Viendo como",
@@ -46,7 +53,11 @@
     "bannerHint": "Solo para mirar: los cambios están desactivados.",
     "exit": "Salir",
     "exitLabel": "Salir de Ver como",
-    "region": "Ver como"
+    "region": "Ver como",
+    "rolesLabel": "Roles",
+    "role_moderator": "Moderador",
+    "role_sponsor": "Patrocinador",
+    "role_space_admin": "Admin. del Espacio"
   },
   "Maintenance": {
     "banner": "Volvemos pronto",

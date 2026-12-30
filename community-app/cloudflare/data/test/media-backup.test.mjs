@@ -165,6 +165,18 @@ test('an object deleted between the listing and its copy is skipped, not an erro
   assert.equal(await MEDIA_BACKUP.get('current/vanish'), null);
 });
 
+test('the website sign-up photos (signup/) are never copied into the backup, which never deletes', async () => {
+  const MEDIA = memBucket(); const MEDIA_BACKUP = memBucket();
+  await MEDIA.put('pictures/profile/x/avatar/800/a.jpg', 'P');
+  await MEDIA.put('signup/0123abcd-0123-4567-89ab-0123456789ab.jpg', 'S');
+  await MEDIA.put('signupish/x.jpg', 'Q');
+  const r = await runMediaBackup({ MEDIA, MEDIA_BACKUP }, at('2026-12-14T07:40:00Z'));
+  assert.deepEqual([r.body.status, r.body.copied], ['done', 2]);
+  assert.ok(![...MEDIA_BACKUP.objs.keys()].some((k) => k.includes('signup/')), 'no sign-up photo in the backup');
+  assert.ok(!JSON.stringify(await json(MEDIA_BACKUP, 'state/index.json')).includes('signup/'));
+  assert.equal(await text(MEDIA_BACKUP, 'current/signupish/x.jpg'), 'Q', 'only the exact signup/ folder is left out');
+});
+
 test('without both buckets the job does nothing (503)', async () => {
   assert.equal((await runMediaBackup({}, new Date())).status, 503);
   assert.equal((await runMediaBackup({ MEDIA: memBucket() }, new Date())).status, 503);
@@ -181,8 +193,7 @@ test('config: only production binds the backup bucket, next to its own media buc
   assert.deepEqual(cfg.env.production.r2_buckets, [
     { binding: 'MEDIA', bucket_name: 'ifc-media-prod' },
     { binding: 'MEDIA_BACKUP', bucket_name: 'ifc-media-backup' },
-    // The website's sign-up photos (front_door_v2, test/front-door-v2.test.mjs), production only too.
-    { binding: 'FRONT_PHOTOS', bucket_name: 'ifc-front-signup-photos' },
+    // No separate sign-up photo bucket (owner, Dec 19, 2026): they are in MEDIA under signup/, and never backed up.
   ]);
   for (const [name, env] of Object.entries({ dev: cfg, ...cfg.env })) {
     if (name === 'production') continue;

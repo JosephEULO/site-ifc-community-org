@@ -17,12 +17,29 @@ import { createJSONStorage, persist, type StateStorage } from 'zustand/middlewar
 import type { Tier } from '../membership/tiers';
 import type { Viewer } from '../types';
 
-/** A level to view the site as: Visitor (signed out; Joey, Nov 29: "add a view as a visitor to the view as list"), or one
- *  of the five member tiers. */
-export type ViewAsTier = Tier['id'] | 'visitor';
+/**
+ * A role to view the site as (SA-001, owner, Dec 22, 2026: "In my Profile VIEW AS, I need a View as Moderator, and a View
+ * as Sponsor, and a View as Space Admin"). Read-only previews, like the levels; they never grant anything.
+ *   moderator   - a community Moderator (platform_role 'moderator'): the team's moderation rights, no Admin.
+ *   sponsor     - a member who picked the Sponsor role category (ROLES-002). That role carries no rights of its own, so
+ *                 the site treats a Sponsor as a plain free member; this view shows exactly that.
+ *   space_admin - a Space's own moderator (the owner's "Room Admin", space_moderators): previewed as the admin of every
+ *                 Space, so a Space's admin tools show on whichever Space is opened. No community-wide rights.
+ * Each is viewed at the free member tier (Community) for tier rules: roles and tiers are separate.
+ */
+export type ViewAsRole = 'moderator' | 'sponsor' | 'space_admin';
 
-/** Visitor, then the five tiers lowest first (the same order and ids as TIERS). */
-export const VIEW_AS_TIERS: readonly ViewAsTier[] = ['visitor', 'community', 'storyteller', 'talent', 'filmmaker', 'studio'];
+/** A level to view the site as: Visitor (signed out; Joey, Nov 29: "add a view as a visitor to the view as list"), one
+ *  of the five member tiers, or one of the roles. */
+export type ViewAsTier = Tier['id'] | 'visitor' | ViewAsRole;
+
+/** The roles, in the menu's order. */
+export const VIEW_AS_ROLES: readonly ViewAsRole[] = ['moderator', 'sponsor', 'space_admin'];
+
+/** Visitor, then the five tiers lowest first (the same order and ids as TIERS), then the roles. */
+export const VIEW_AS_TIERS: readonly ViewAsTier[] = ['visitor', 'community', 'storyteller', 'talent', 'filmmaker', 'studio', ...VIEW_AS_ROLES];
+
+export const isViewAsRole = (v: unknown): v is ViewAsRole => typeof v === 'string' && (VIEW_AS_ROLES as readonly string[]).includes(v);
 
 /** The paths that read who is really signed in. Viewing as a Visitor leaves them alone, so the session and the way back stay. */
 const REAL_SESSION_PATHS = new Set(['/viewer', '/me', '/auth/sign-out', '/auth/sign-out-everywhere']);
@@ -56,7 +73,7 @@ export const useViewAsStore = create<ViewAsState>()(
       name: 'ifc-view-as-v1',
       storage: createJSONStorage(() => safeSession),
       partialize: (s) => ({ tier: s.tier, memberId: s.memberId }),
-      // A stored value that isn't one of the five levels (or has no account) is dropped.
+      // A stored value that isn't one of the levels or roles (or has no account) is dropped.
       merge: (stored, current) => {
         const s = (stored ?? {}) as Partial<ViewAsState>;
         return isViewAsTier(s.tier) && typeof s.memberId === 'string' && s.memberId
@@ -92,7 +109,13 @@ export function viewAsLevelFor(memberId: string | null | undefined): ViewAsTier 
  *  site shows a Visitor no member at all (asViewedBy). */
 export function viewAsTierFor(memberId: string | null | undefined): Tier['id'] | null {
   const level = viewAsLevelFor(memberId);
-  return level === 'visitor' ? 'community' : level;
+  return level === 'visitor' || isViewAsRole(level) ? 'community' : level;
+}
+
+/** The role this member is being viewed as (Moderator, Sponsor, Space Admin), or null. Only the Super Admin who picked it. */
+export function viewAsRoleFor(memberId: string | null | undefined): ViewAsRole | null {
+  const level = viewAsLevelFor(memberId);
+  return isViewAsRole(level) ? level : null;
 }
 
 /** Ends View as. */
@@ -110,5 +133,8 @@ export function asViewedBy(viewer: Viewer): Viewer {
   if (!m || !level) return viewer;
   // Visitor: signed out, as the site shows someone who isn't signed in.
   if (level === 'visitor') return { member: null, spaceIds: [], labApplication: 'not_applied', moderatedSpaceIds: [] };
-  return { ...viewer, member: { ...m, platformRole: 'member', moderatesRoom: false }, moderatedSpaceIds: [] };
+  // Moderator: the team role, never Super Admin. Space Admin: a plain member who looks after Spaces (permissions treat
+  // them as the admin of every Space while viewing). Sponsor and the tiers: a plain member.
+  const platformRole = level === 'moderator' ? 'moderator' : 'member';
+  return { ...viewer, member: { ...m, platformRole, moderatesRoom: level === 'space_admin' }, moderatedSpaceIds: [] };
 }

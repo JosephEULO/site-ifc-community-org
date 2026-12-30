@@ -1,10 +1,9 @@
-import * as Dialog from '@radix-ui/react-dialog';
 import clsx from 'clsx';
 import { m } from 'motion/react';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router';
 import { useViewer } from '@/core/auth/useViewer';
-import { activeModuleId, menuModules, type FeatureModule } from '@/core/modules/registry';
+import { activeModuleId, menuModules, mobileTabs, type FeatureModule } from '@/core/modules/registry';
 import { ButtonAnchor, ButtonLink, Icon, IfcLogo, QuietBoundary, Skeleton } from '@/design-system';
 import { navIcon } from './navIcon';
 import { BACKEND } from '@/core/api/backend';
@@ -14,11 +13,15 @@ import { ThemeController, useTheme } from '@/core/settings/useTheme';
 import { LayoutController, useLayout } from '@/core/layout';
 import { MobileLayoutController } from '@/core/layout/mobileV2';
 import { AccentController } from '@/core/settings/accent';
+import { PaletteController, ThemeSync, useActiveTheme } from '@/core/themes';
 import { CalmNav } from './CalmNav';
 import { StudioNav } from './studio/StudioSidebar';
+import { SideMenu } from './SideMenu';
 import { StudioTopBar } from './studio/StudioTopBar';
 import { ChatDock } from '@/features/support/ChatDock';
+import { FeedbackCardHost } from '@/features/feedback/FeedbackCard';
 import { DockedChats } from '@/features/support/DockedChats';
+import { CallLayer } from '@/features/messenger/CallLayer';
 import { OnlinePresence } from '@/features/community/OnlinePresence';
 import { NotificationBell } from '@/features/notifications/NotificationBell';
 import { LiveNowBar } from '@/features/live/LiveParts';
@@ -101,11 +104,14 @@ function PageLoading() {
 function Wordmark({ size = 'sidebar', small = false, alwaysDark = false }: { size?: 'sidebar' | 'header'; small?: boolean; alwaysDark?: boolean }) {
   const { theme } = useTheme();
   const { t } = useT('app');
-  const onLight = theme === 'light' && !alwaysDark;
+  // With a colour theme chosen (member_themes), the clapper logo in that theme's colours, on light themes too.
+  const palette = useActiveTheme();
+  const onLight = theme === 'light' && !alwaysDark && !palette;
   return (
     <Link to="/" aria-label={t('Wordmark.home')} className="group block">
       <IfcLogo
         onLight={onLight}
+        palette={palette}
         hoverClap
         className={clsx(
           'block max-w-full transition-opacity duration-200 group-hover:opacity-90',
@@ -120,8 +126,26 @@ function Wordmark({ size = 'sidebar', small = false, alwaysDark = false }: { siz
   );
 }
 
-/** One mobile tab: icon over a short label (it wraps onto a second line in a longer language). Shared by the module tabs and More so they line up. */
-const TAB_CLASS = 'flex h-full min-w-0 flex-col items-center justify-start gap-1 px-1 py-2 text-center text-[10px] font-medium uppercase leading-tight tracking-[0.08em] break-words transition duration-200';
+/** One mobile tab: icon over a short label (it wraps onto a second line in a longer language). Shared by the module tabs and More so they line up.
+ *  At least 56px tall and a fifth of the screen wide, above Apple's 44pt and Android's 48dp (MOBILE-TABBAR-001). */
+const TAB_CLASS = 'flex h-full min-h-14 min-w-0 flex-col items-center justify-center gap-1 px-1 py-2.5 text-center text-[11px] font-medium uppercase leading-tight tracking-[0.08em] break-words transition duration-200';
+
+/**
+ * The logo in the phone's top bar (SIDEMENU-001, Tony Dec 29): it claps once when the page opens, and tapping it claps
+ * again and opens the side menu. Home is a tab, so the logo no longer needs to link home on phones.
+ */
+function LogoMenuButton({ onOpen }: { onOpen: () => void }) {
+  const { theme } = useTheme();
+  const { t } = useT('app');
+  const palette = useActiveTheme();
+  const onLight = theme === 'light' && !palette;
+  const [claps, setClaps] = useState(0);
+  return (
+    <button type="button" aria-label={t('AppShell.sideMenuOpen')} aria-haspopup="dialog" onClick={() => { setClaps((n) => n + 1); onOpen(); }} className="group block">
+      <IfcLogo onLight={onLight} palette={palette} clapKey={claps} className={onLight ? 'block h-auto w-[160px] sm:w-[176px]' : 'block h-12 w-auto'} />
+    </button>
+  );
+}
 
 function NavItem({ module, active, compact = false, dense = false, onNavigate }: { module: FeatureModule; active: boolean; compact?: boolean; dense?: boolean; onNavigate?: () => void }) {
   const hint = useNavHint(module.id);
@@ -151,6 +175,16 @@ function NavItem({ module, active, compact = false, dense = false, onNavigate }:
   );
 }
 
+/** A link at the top of the phone's Me sheet, set like the sheet's other entries. */
+function MeLink({ to, icon, label, onNavigate }: { to: string; icon: 'user' | 'link' | 'gear' | 'plus'; label: string; onNavigate: () => void }) {
+  return (
+    <Link to={to} onClick={onNavigate} className="flex min-h-11 items-center gap-3 px-3 py-2 text-start text-[12px] font-medium uppercase tracking-[0.14em] text-muted transition duration-200 hover:text-tungsten">
+      <Icon name={icon} className="size-5 shrink-0" />
+      <span className="min-w-0 break-words">{label}</span>
+    </Link>
+  );
+}
+
 function DemoBanner() {
   const { t } = useT('app');
   return (
@@ -173,13 +207,14 @@ export function AppShell() {
   // preview's account switcher outside Studio doesn't, so Admin stays in the main menu there. On a chapter's site the
   // chapter's own page switches count too.
   const modules = menuModules(viewer, studio || BACKEND !== 'mock', site.slug ? site.chapter : null);
-  // Four tabs plus More; if a tab module is switched off, the next module moves up.
-  const ordered = [...modules.filter((m) => m.mobileTab), ...modules.filter((m) => !m.mobileTab)];
-  const tabs = ordered.slice(0, 4);
-  const overflow = ordered.slice(4);
+  // Three tabs plus Me (Home, Lounge, Discover); if a tab module is switched off, the next module moves up.
+  const { tabs } = mobileTabs(modules);
+  const [sideMenuOpen, setSideMenuOpen] = useState(false);
+  const phoneLogo = <LogoMenuButton onOpen={() => setSideMenuOpen(true)} />;
   const location = useLocation();
   const activeId = activeModuleId(location.pathname, modules);
-  const [moreOpen, setMoreOpen] = useState(false);
+  // Me lights up on your own profile and its editor.
+  const meActive = Boolean(viewer.member) && (location.pathname === `/members/${viewer.member?.handle}` || location.pathname.startsWith('/me/'));
 
   const firstPage = useRef(true);
   useEffect(() => {
@@ -194,6 +229,8 @@ export function AppShell() {
       <ThemeController />
       <LayoutController />
       <AccentController />
+      <PaletteController />
+      <QuietBoundary name="ThemeSync"><ThemeSync /></QuietBoundary>
       <MobileLayoutController />
       <QuietBoundary name="SessionSync"><SessionSync /></QuietBoundary>
       <QuietBoundary name="LiveStatusSync"><LiveStatusSync /></QuietBoundary>
@@ -240,9 +277,9 @@ export function AppShell() {
         )}
 
         <div className="min-w-0 flex-1">
-          {studio ? <QuietBoundary name="StudioTopBar"><StudioTopBar logo={<Wordmark size="header" />} /></QuietBoundary> : (
+          {studio ? <QuietBoundary name="StudioTopBar"><StudioTopBar logo={phoneLogo} /></QuietBoundary> : (
           <header className={clsx('sticky top-[var(--view-as-h,0px)] z-40 flex items-center justify-between gap-4 bg-ink/85 px-4 backdrop-blur-md sm:px-6', calm ? 'border-b border-line/60 py-2' : 'border-b border-line py-3')}>
-            <div className="lg:hidden"><Wordmark size="header" /></div>
+            <div className="lg:hidden">{phoneLogo}</div>
             <div className="hidden lg:block" />
             <div className="flex items-center gap-3">
               {!viewer.member && <Link to="/sign-in" className="label-caps hidden text-muted hover:text-tungsten md:inline">{t('AppShell.signIn')}</Link>}
@@ -259,7 +296,7 @@ export function AppShell() {
           </header>
           )}
 
-          <main id="main" tabIndex={-1} className={clsx('px-4 pb-28 outline-none sm:px-6 lg:pb-16', studio ? 'pt-4 lg:px-5' : calm ? 'mx-auto max-w-[1080px] pt-10 lg:px-12' : 'pt-8 lg:px-10')}>
+          <main id="main" tabIndex={-1} className={clsx('px-4 pb-[calc(var(--ifc-tabbar-h)+env(safe-area-inset-bottom)+3.5rem)] outline-none sm:px-6 lg:pb-16', studio ? 'pt-4 lg:px-5' : calm ? 'mx-auto max-w-[1080px] pt-10 lg:px-12' : 'pt-8 lg:px-10')}>
             <m.div
               key={location.pathname}
               initial={{ opacity: 0 }}
@@ -278,48 +315,62 @@ export function AppShell() {
               <QuietBoundary name="LanguagePicker"><LanguagePicker variant="compact" /></QuietBoundary>
               <QuietBoundary name="FooterPolicyLinks"><FooterPolicyLinks /></QuietBoundary>
               <QuietBoundary name="FooterConductLink"><FooterConductLink /></QuietBoundary>
+              {/* The organisation's status, word for word as the website's footer says it (owner, Dec 20, 2026). */}
+              <p className="w-full text-xs text-muted" data-testid="legal-status">{t('AppShell.legalStatus')}</p>
             </footer>
           </main>
         </div>
       </div>
 
       <QuietBoundary name="ChatDock"><ChatDock /></QuietBoundary>
+      <QuietBoundary name="FeedbackCard"><FeedbackCardHost /></QuietBoundary>
       <QuietBoundary name="DockedChats"><DockedChats /></QuietBoundary>
+      <QuietBoundary name="CallLayer"><CallLayer /></QuietBoundary>
       <QuietBoundary name="OnlinePresence"><OnlinePresence /></QuietBoundary>
 
       {/* Mobile tab bar */}
-      <nav aria-label={t('AppShell.mainTabs')} className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-ink/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden">
-        <div className="grid grid-cols-5">
+      <nav aria-label={t('AppShell.mainTabs')} className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-ink/95 pb-[max(0.25rem,env(safe-area-inset-bottom))] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] backdrop-blur-md lg:hidden">
+        <div className="grid grid-cols-4">
           {tabs.map((m) => <NavItem key={m.id} module={m} active={m.id === activeId} compact />)}
-          <Dialog.Root open={moreOpen} onOpenChange={setMoreOpen}>
-            <Dialog.Trigger className={clsx(TAB_CLASS, 'text-muted hover:text-tungsten')}>
-              <Icon name="more" className="size-5" />
-              <span>{t('AppShell.more')}</span>
-            </Dialog.Trigger>
-            <Dialog.Portal>
-              <Dialog.Overlay className="fixed inset-0 z-50 bg-black/60" />
-              <Dialog.Content className="fixed inset-x-0 bottom-0 z-50 flex max-h-[85dvh] flex-col border-t border-line bg-surface px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
-                <div aria-hidden className="mx-auto mb-2 h-1 w-10 shrink-0 rounded-full bg-line" />
-                <Dialog.Title className="mb-1 shrink-0 px-3 font-display text-xl">{t('AppShell.more')}</Dialog.Title>
-                <Dialog.Description className="sr-only">{t('AppShell.moreDescription')}</Dialog.Description>
-                {studio ? (
-                  <div className="-mx-1 min-h-0 overflow-y-auto overscroll-contain px-1 pb-2">
-                    <StudioNav modules={overflow} activeId={activeId} label={t('AppShell.moreSections')} onNavigate={() => setMoreOpen(false)} variant="phone" />
-                  </div>
-                ) : calm ? (
-                  <div className="-mx-1 min-h-0 overflow-y-auto overscroll-contain px-1 pb-2">
-                    <CalmNav modules={overflow} activeId={activeId} label={t('AppShell.moreSections')} collapsible={false} onNavigate={() => setMoreOpen(false)} />
-                  </div>
-                ) : (
-                  <nav aria-label={t('AppShell.moreSections')} className="-mx-1 flex min-h-0 flex-col overflow-y-auto overscroll-contain px-1">
-                    {overflow.map((m) => <NavItem key={m.id} module={m} active={m.id === activeId} dense onNavigate={() => setMoreOpen(false)} />)}
-                  </nav>
-                )}
-              </Dialog.Content>
-            </Dialog.Portal>
-          </Dialog.Root>
+          {/* Me goes straight to your own profile, or to Sign in when signed out (SIDEMENU-001, Tony Dec 29). */}
+          <Link to={viewer.member ? `/members/${viewer.member.handle}` : '/sign-in'} aria-current={meActive ? 'page' : undefined} className={clsx(TAB_CLASS, meActive ? 'bg-surface text-text' : 'text-muted hover:text-tungsten')}>
+            <Icon name="user" className={clsx('size-5', meActive && 'text-tungsten')} />
+            <span>{t('AppShell.me')}</span>
+          </Link>
         </div>
       </nav>
+
+      {/* Phone side menu: the More tab on the right edge opens the full menu (SIDEMENU-001). */}
+      <SideMenu open={sideMenuOpen} onOpenChange={setSideMenuOpen}>
+        {(close) => (
+          <>
+            {/* Your own pages first, then the whole menu, as on a computer. */}
+            <nav aria-label={t('AppShell.meLinks')} className="-mx-1 mb-2 flex flex-col border-b border-line px-1 pb-2">
+              {viewer.member ? (
+                <>
+                  <MeLink to={`/members/${viewer.member.handle}`} icon="user" label={t('AppShell.myProfile')} onNavigate={close} />
+                  <MeLink to="/me/edit" icon="link" label={t('AppShell.editProfile')} onNavigate={close} />
+                  <MeLink to="/settings" icon="gear" label={t('AppShell.settings')} onNavigate={close} />
+                </>
+              ) : (
+                <>
+                  <MeLink to="/sign-in" icon="user" label={t('AppShell.signIn')} onNavigate={close} />
+                  {!site.slug && <MeLink to="/join" icon="plus" label={t('AppShell.joinFree')} onNavigate={close} />}
+                </>
+              )}
+            </nav>
+            {studio ? (
+              <StudioNav modules={modules} activeId={activeId} label={t('AppShell.moreSections')} onNavigate={close} variant="phone" />
+            ) : calm ? (
+              <CalmNav modules={modules} activeId={activeId} label={t('AppShell.moreSections')} collapsible={false} onNavigate={close} />
+            ) : (
+              <nav aria-label={t('AppShell.moreSections')} className="flex flex-col">
+                {modules.map((m) => <NavItem key={m.id} module={m} active={m.id === activeId} dense onNavigate={close} />)}
+              </nav>
+            )}
+          </>
+        )}
+      </SideMenu>
     </div>
   );
 }

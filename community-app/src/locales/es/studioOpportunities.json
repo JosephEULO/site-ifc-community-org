@@ -147,7 +147,7 @@
     "sample": "Convocatorias de ejemplo",
     "intro": "Audiciones y papeles en todo el Colectivo. Encuentra tu próximo papel o arma el elenco de tu proyecto.",
     "membersOnly": "Las convocatorias de casting son para miembros",
-    "membersOnlyBody": "Únete gratis para ver los papeles abiertos, y postúlate desde el nivel Talent en adelante.",
+    "membersOnlyBody": "Únete gratis para ver los papeles abiertos, y postúlate desde el nivel Collective+ Talent en adelante.",
     "kinds": "Tipos de papel",
     "search": "Buscar convocatorias de casting",
     "searchPlaceholder": "Busca por título, papel, ciudad o palabra clave…",
@@ -167,8 +167,8 @@
     "aside": "Tu casting",
     "post": "Publicar una convocatoria de casting",
     "postNote": "Las postulaciones solo te llegan a ti.",
-    "upgradePost": "Publicar convocatorias de casting está disponible desde el nivel Filmmaker.",
-    "upgradeApply": "Postularse a convocatorias de casting está disponible desde el nivel Talent.",
+    "upgradePost": "Publicar convocatorias de casting está disponible desde el nivel Collective+ Creator.",
+    "upgradeApply": "Postularse a convocatorias de casting está disponible desde el nivel Collective+ Talent.",
     "mine": "Mis convocatorias de casting",
     "about": "Sobre las convocatorias de casting",
     "aboutLine": "Cada postulación llega solo a la persona que publicó la convocatoria, con tu perfil y tu reel.",
@@ -230,7 +230,7 @@
     "aside": "Tus trabajos",
     "post": "Publicar un trabajo",
     "postNote": "Cada trabajo indica su pago. Las postulaciones solo te llegan a ti.",
-    "upgrade": "Publicar en la Bolsa de trabajo está disponible desde el nivel Filmmaker.",
+    "upgrade": "Publicar en la Bolsa de trabajo está disponible desde el nivel Collective+ Creator.",
     "myPosts": "Mis trabajos publicados"
   },
   "Job": {

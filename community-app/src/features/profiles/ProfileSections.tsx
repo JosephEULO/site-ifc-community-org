@@ -7,7 +7,7 @@ import { useT } from '@/core/i18n';
 import { DEFAULT_PROFILE_LAYOUT, moveAcross, moveWithin, normalizeLayout, sameLayout, sectionLabel, type ProfileColumn, type ProfileLayout, type ProfileSectionId } from '@/core/profile/layout';
 import type { Member } from '@/core/types';
 import type { FeedItem } from '@/core/api/mockApi';
-import { Button, Card, EmptyState, Reveal } from '@/design-system';
+import { Button, ButtonLink, Card, EmptyState, Reveal } from '@/design-system';
 import { Errors } from '../admin/AdminDialog';
 import { PortfolioView } from './portfolio/PortfolioView';
 import { PostCard } from '../feed/PostCard';
@@ -87,7 +87,19 @@ export function ProfileSections({ member, isOwner, posts, canArrange, onSaved, s
           </Card>
         );
       case 'links':
-        if (!member.links?.length) return arranging ? <Card as="section" className="p-5"><h2 className="font-display text-3xl">{sectionName('links')}</h2><p className="mt-2 text-sm text-muted">{t('ProfileSections.noLinks')}</p></Card> : null;
+        if (!member.links?.length) {
+          if (arranging) return <Card as="section" className="p-5"><h2 className="font-display text-3xl">{sectionName('links')}</h2><p className="mt-2 text-sm text-muted">{t('ProfileSections.noLinks')}</p></Card>;
+          // On their own profile, a member with no links sees where to add them (Jerry's feedback via Tony, 2026-12-29):
+          // the section is otherwise hidden, so the feature was easy to miss. Nobody else sees this prompt.
+          if (!isOwner) return null;
+          return (
+            <Card as="section" aria-labelledby="links" className="flex flex-col items-start gap-3 p-5">
+              <h2 id="links" className="font-display text-3xl">{sectionName('links')}</h2>
+              <p className="text-sm text-muted">{t('ProfileSections.addLinksPrompt')}</p>
+              <ButtonLink to="/me/edit#links-h" variant="secondary" size="sm">{t('ProfileSections.addLinks')}</ButtonLink>
+            </Card>
+          );
+        }
         return (
           <Card as="section" aria-labelledby="links" className="p-5">
             <h2 id="links" className="font-display text-3xl">{sectionName('links')}</h2>

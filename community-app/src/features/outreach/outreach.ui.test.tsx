@@ -1,15 +1,15 @@
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { routes } from '@/app/router';
 import { useSession } from '@/core/auth/session';
 import { resetDemoApiKeys, saveApiKey } from '@/core/apiKeys';
 import { buildViewer, setCommunityModule } from '@/core/api/mockApi';
 import { adminStore } from '@/core/api/adminStore';
 import { store } from '@/core/api/store';
-import { lastDemoConfirmToken, newsletterAdminStatus, resetDemoOutreach, setNewsletterOptIn } from '@/core/outreach';
+import { lastDemoConfirmToken, newsletterAdminStatus, resetDemoOutreach, setNewsletterOptIn, setPushOptIn } from '@/core/outreach';
 import { chooseLanguageNow as showLanguage } from '@/core/languages';
 import { NewsletterOnboardingCard } from './NewsletterOnboardingCard';
 
@@ -244,5 +244,47 @@ describe('newsletter and push modules', () => {
     } finally {
       await showLanguage('en');
     }
+  });
+});
+
+describe('call notifications (messenger_call_push, MSG-008)', () => {
+  const on = async () => {
+    await saveApiKey(admin(), 'ONESIGNAL_APP_ID', '01234567-89ab-4cde-8f01-23456789abcd');
+    await saveApiKey(admin(), 'ONESIGNAL_API_KEY', 'os_v2_app_' + 'ab12'.repeat(12));
+    expect((await setCommunityModule(admin(), 'push_notifications', true)).ok).toBe(true);
+    adminStore.setModule('messenger_chat_heads', true);
+  };
+  afterEach(() => {
+    for (const k of ['messenger_call_push', 'messenger_chat_heads', 'push_notifications'] as const) adminStore.setModule(k, false);
+    vi.restoreAllMocks();
+  });
+
+  it('starts off; the Calls choice shows only with its switch on and notifications turned on, and is kept', { timeout: 20000 }, async () => {
+    const user = userEvent.setup();
+    await on();
+    expect(adminStore.isModuleOn('messenger_call_push')).toBe(false);
+    await setPushOptIn(buildViewer('m-maya'), true);
+    renderAt('/settings', 'member');
+    expect(await screen.findByRole('switch', { name: 'Phone and browser notifications' }, W)).toBeChecked();
+    expect(screen.queryByRole('switch', { name: 'Calls' })).not.toBeInTheDocument();
+    cleanup();
+    adminStore.setModule('messenger_call_push', true);
+    renderAt('/settings', 'member');
+    const calls = await screen.findByRole('switch', { name: 'Calls' }, W);
+    expect(calls).toBeChecked();
+    await user.click(calls);
+    await waitFor(() => expect(screen.getByRole('switch', { name: 'Calls' })).not.toBeChecked());
+    cleanup();
+    renderAt('/settings', 'member');
+    expect(await screen.findByRole('switch', { name: 'Calls' }, W)).not.toBeChecked();
+    // No Home Screen words on a computer.
+    expect(screen.queryByText(/Add to Home Screen/)).not.toBeInTheDocument();
+  });
+
+  it('an iPhone in a browser tab is told to add the app to its Home Screen first', { timeout: 20000 }, async () => {
+    await on();
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X) AppleWebKit/605.1.15 Safari/604.1');
+    renderAt('/settings', 'member');
+    expect(await screen.findByText(/tap Share, then Add to Home Screen/, undefined, W)).toBeInTheDocument();
   });
 });

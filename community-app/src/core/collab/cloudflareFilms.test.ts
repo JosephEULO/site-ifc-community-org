@@ -72,8 +72,8 @@ describe('Rough Cuts and the Screening room', () => {
     const bad = await cf.submitFilm(me, { ...newFilm, videoUrl: 'https://example.com/a.mp4' });
     expect(bad.ok).toBe(false);
     expect(calls).toHaveLength(0);
-    script['POST /films'] = refusal('Sharing Rough Cuts starts at the Filmmaker tier.');
-    expect(await cf.submitFilm(me, newFilm)).toEqual({ ok: false, errors: ['Sharing Rough Cuts starts at the Filmmaker tier.'] });
+    script['POST /films'] = refusal('Sharing Rough Cuts starts at Collective+ Creator.');
+    expect(await cf.submitFilm(me, newFilm)).toEqual({ ok: false, errors: ['Sharing Rough Cuts starts at Collective+ Creator.'] });
     expect(calls.at(-1)!.body).toEqual(newFilm);
     script['POST /films'] = { body: 'f3' };
     expect(await cf.submitFilm(me, newFilm)).toEqual({ ok: true, value: 'f3' });

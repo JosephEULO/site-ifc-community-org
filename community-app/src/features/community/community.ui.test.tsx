@@ -38,7 +38,7 @@ describe('Actors & Crew', () => {
   it('a Talent member can edit their listing but not search', async () => {
     useSession.setState({ accountId: 'member' }); // Maya, Talent tier
     renderAt('/talent');
-    expect(await screen.findByRole('heading', { name: 'Searching Actors & Crew is part of Filmmaker' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Searching Actors & Crew is part of Collective+ Creator' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Edit my listing' })).toBeInTheDocument();
     expect(screen.queryByRole('tab', { name: 'Actors' })).not.toBeInTheDocument();
   });

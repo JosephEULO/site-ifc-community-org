@@ -37,7 +37,7 @@ const toSession = (r: SessionRow): LiveSession => {
 export const liveAccess: typeof Mock.liveAccess = async (_claimed, spaceId) => {
   const { data } = await db().rpc('live_access', { space: spaceId ?? null });
   const d = (data ?? {}) as Partial<Awaited<ReturnType<typeof Mock.liveAccess>>>;
-  return { watch: Boolean(d.watch), goLive: Boolean(d.goLive), goLiveCamera: Boolean(d.goLiveCamera), cameraConnected: Boolean(d.cameraConnected), cameraProvider: asCameraProvider(d.cameraProvider), cameraMinutesLeft: Number(d.cameraMinutesLeft ?? 0) };
+  return { watch: Boolean(d.watch), goLive: Boolean(d.goLive), goLiveCamera: Boolean(d.goLiveCamera), cameraConnected: Boolean(d.cameraConnected), cameraAtCap: false, cameraProvider: asCameraProvider(d.cameraProvider), cameraMinutesLeft: Number(d.cameraMinutesLeft ?? 0) };
 };
 
 export const liveNow: typeof Mock.liveNow = async (claimed) => {
@@ -95,6 +95,7 @@ const toLiveSettings = (s: Record<string, unknown>): LiveSettings => ({
   meetingsOn: Boolean(s.meetings_on), meetingParticipantCap: Number(s.meeting_participant_cap ?? 10),
   meetingProvider: s.meeting_provider === 'cloudflare_realtime' ? 'cloudflare_realtime' : 'zoom',
   realtimeMonthlyGbCap: Number(s.realtime_monthly_gb_cap ?? 800), realtimeWarnPercent: Number(s.realtime_warn_percent ?? 80),
+  liveMonthlyGbCap: 400, liveViewerLimit: 100,
 });
 export const liveUsage: typeof Mock.liveUsage = async () => {
   const { data, error } = await db().rpc('live_usage');
@@ -103,6 +104,8 @@ export const liveUsage: typeof Mock.liveUsage = async () => {
   return {
     settings: toLiveSettings(r.settings), minutesThisMonth: Number(r.minutesThisMonth), nearLimit: r.nearLimit, atLimit: r.atLimit,
     realtimeGbThisMonth: Number(r.realtimeGbThisMonth ?? 0), realtimeOn: Boolean(r.realtimeOn), realtimeNearCap: Boolean(r.realtimeNearCap), realtimeAtCap: Boolean(r.realtimeAtCap),
+    // Live over Cloudflare Realtime (LIVE-004) runs on the Cloudflare data service only.
+    liveGbThisMonth: 0, otherGbThisMonth: Number(r.realtimeGbThisMonth ?? 0), liveNearCap: false, liveAtCap: false,
   };
 };
 

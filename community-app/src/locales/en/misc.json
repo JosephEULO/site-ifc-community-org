@@ -26,7 +26,7 @@
     "lookAdminsOnly": "You can look around. {{label}} is for admins only right now.",
     "higherTier": "a higher tier",
     "upgrade": "Upgrade",
-    "join": "Join the Collective",
+    "join": "Request an invite",
     "partOf": "{{label}} is part of {{tier}}",
     "unlocks": "{{tier}} ({{price}}) unlocks it, with everything below it.",
     "higherUnlocks": "A higher tier unlocks it.",
@@ -48,10 +48,12 @@
       "legal_policies": "Legal policies",
       "report_bug": "Report a Bug",
       "feature_suggestions": "Suggest a Feature",
-      "beta_builder_scorecard": "Beta Builder points",
+      "beta_builder_scorecard": "Pilot Builder points",
       "guided_tour": "Guided tour",
       "link_hints": "Link descriptions",
-      "account_hibernation": "Account hibernation"
+      "account_hibernation": "Account hibernation",
+      "member_actions": "Member actions",
+      "audition_tracker": "My auditions"
     }
   }
 }

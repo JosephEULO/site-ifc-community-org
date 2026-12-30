@@ -10,6 +10,8 @@
   "Agree": {
     "heading": "Bienvenue dans la communauté. Avant de commencer.",
     "intro": "Voici comment nous prenons soin les uns des autres, sur le plateau et en ligne. Lisez-le, puis cochez la case et acceptez.",
+    "updatedHeading": "Nous avons mis à jour le Kindness Code.",
+    "updatedIntro": "Voici la version {{version}}. Elle explique désormais le Modérateur IA, les cinq niveaux, les recours, la mise en veille et ce que signifie la suppression d’un compte. Lisez-la, puis cochez la case et acceptez pour continuer à utiliser la communauté.",
     "note": "Accepter le Kindness Code est obligatoire pour devenir membre. Si ce n’est pas pour vous, ce n’est pas grave, et nous vous souhaitons beaucoup de réussite dans votre travail.",
     "checkbox": "J’ai lu The Collective Kindness Code et j’accepte de le respecter.",
     "tickFirst": "Cochez la case pour accepter le Kindness Code.",
@@ -19,7 +21,7 @@
   },
   "Card": {
     "eyebrow": "Comment nous prenons soin les uns des autres",
-    "subtitle": "Code de conduite des membres de l’Indie Film Collective",
+    "subtitle": "Le Code de conduite de l’Indie Film Collective",
     "where": "Partout où nous nous retrouvons en communauté : en ligne, dans les messages, aux événements et sur les tournages.",
     "valuesTitle": "Nos valeurs",
     "values": {
@@ -63,6 +65,47 @@
     "calloutLookOut": "nous veillons les uns sur les autres.",
     "calloutBody": "Si vous voyez quelqu’un se faire maltraiter, dites-le ou signalez-le, en privé si vous le souhaitez. Une vraie personne lit chaque signalement, et personne n’est jamais sanctionné pour un signalement fait de bonne foi.",
     "fullCode": "Lire le Code complet"
+  },
+  "Steps": {
+    "progress": "Étape {{step}} sur {{total}}",
+    "back": "Retour",
+    "continue": "Continuer",
+    "eyebrow": "Indie Film Collective",
+    "body1": "Notre code de conduite guide la façon dont nous nous traitons partout : sur le tournage, lors des événements, en ligne et dans les messages privés.",
+    "body2": "Le cinéma indépendant repose sur la confiance, la sécurité créative et la générosité. Chacun donne son temps, son talent et souvent son propre argent pour créer quelque chose ensemble. La bienveillance, ce n’est pas seulement de la politesse ; c’est ce qui rend possibles les idées audacieuses, transforme des collaborateurs en équipes pour la vie et garde les grands cinéastes dans le métier.",
+    "count": "{{step}} sur {{total}}",
+    "readTime": "1 min de lecture",
+    "valuesTitleTop": "Nos",
+    "valuesTitleBottom": "valeurs",
+    "dosTitleTop": "À faire et",
+    "dosTitleBottom": "à ne pas faire",
+    "doTitle": "À faire",
+    "dontTitle": "À ne pas faire",
+    "do": {
+      "respect": "Respecter chacun, quel que soit son rôle.",
+      "feedback": "Faire des retours bienveillants et précis sur le travail.",
+      "credit": "Créditer toutes les personnes qui ont contribué.",
+      "writing": "Mettre par écrit la rémunération, les crédits et les droits sur les images, et dire dès le départ si le travail est payé, différé ou bénévole.",
+      "safety": "Garder les tournages sûrs, et venir ou prévenir à l’avance."
+    },
+    "dont": {
+      "harass": "Harceler, menacer, rabaisser ou discriminer.",
+      "pressure": "Pousser quelqu’un à un travail dangereux ou intime.",
+      "share": "Partager un travail ou des informations personnelles sans consentement.",
+      "promise": "Faire de fausses promesses de rémunération ou de crédit.",
+      "scams": "Publier du spam, des arnaques, de faux comptes ou des castings payants."
+    },
+    "fullCode": "Lire le code complet",
+    "lookTitleTop": "Nous veillons",
+    "lookTitleBottom": "les uns sur les autres.",
+    "lookBody": "Si vous voyez quelqu’un être maltraité, prenez la parole ou signalez-le en privé. Une vraie personne lit chaque signalement, et personne n’est jamais sanctionné pour un signalement fait de bonne foi.",
+    "agreeNote": "Chaque membre doit accepter le Kindness Code. Si ce n’est pas pour vous, ce n’est pas grave. Nous vous souhaitons beaucoup de succès dans votre travail.",
+    "versionNote": "Version {{version}} · Si le Code change, nous vous demanderons d’accepter la nouvelle version.",
+    "agreeJoin": "Accepter et rejoindre"
+  },
+  "Listen": {
+    "listen": "Écouter",
+    "pause": "Pause"
   },
   "Page": {
     "eyebrow": "Communauté",

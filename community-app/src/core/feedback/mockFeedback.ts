@@ -108,6 +108,24 @@ export function listIdeas(claimed: Viewer): Promise<Idea[]> {
   return delay(ideas.filter((i) => team || i.triage !== 'spam').map((i) => ideaOut(i, v.member!.id, team)));
 }
 
+/**
+ * The Send Feedback card's bug or idea in the preview (FEEDBACK-001), as the data service files it: a bug report with no
+ * category, or an idea about "other" titled by its first line. The card checks the switch and the member.
+ */
+export function addCardItem(kind: 'bug' | 'idea', member: { id: string; displayName: string }, message: string, page: string, shot: Attachment | null): string {
+  const at = new Date().toISOString();
+  const newId = id();
+  if (kind === 'bug') {
+    bugs = [{ id: newId, reporterId: member.id, reporterName: member.displayName, whatHappened: message, whereSeen: page, device: '', steps: '', status: 'new',
+      category: null, severity: null, triage: null, duplicateOf: null, createdAt: at, attachments: shot ? [shot] : [] }, ...bugs];
+  } else {
+    const title = (message.split('\n').find((l) => l.trim()) ?? message).trim().slice(0, 120);
+    ideas = [{ id: newId, area: 'other', title, body: message, status: 'new', triage: null, duplicateOf: null, authorId: member.id, createdAt: at,
+      attachments: shot ? [shot] : [], voters: [] }, ...ideas];
+  }
+  return newId;
+}
+
 export function fileIdea(claimed: Viewer, input: IdeaInput): Promise<WriteResult<{ id: string }>> {
   const v = me(claimed);
   if (!v.member) return fail('Sign in to suggest a feature.');

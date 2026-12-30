@@ -4,14 +4,17 @@
  * In Phase 2 the same rules move to the server; this module is the reference.
  */
 import type { CommunityEvent, Member, Post, Space, Viewer } from '../types';
-import { viewAsTierFor } from '../viewAs';
+import { viewAsRoleFor, viewAsTierFor } from '../viewAs';
 
 /**
  * While a Super Admin views the site as a member level (core/viewAs), every role check below answers as it would for a
  * plain member of that tier, so admin and moderator links, buttons and menus go away. Ownership (your own posts, events
  * and profile) still counts. The View as switcher and banner use isRealSuperAdmin instead.
+ * Viewing as a role (SA-001): Moderator answers as a community Moderator (canModerate), Space Admin as the moderator of
+ * every Space (canManageSpace and friends), Sponsor as a plain member. Never as the Super Admin.
  */
 const viewingAs = (viewer: Viewer): boolean => viewAsTierFor(viewer.member?.id) !== null;
+const viewingAsRole = (viewer: Viewer, role: 'moderator' | 'space_admin'): boolean => viewAsRoleFor(viewer.member?.id) === role;
 
 export function isSignedIn(viewer: Viewer): boolean {
   return viewer.member !== null;
@@ -28,14 +31,14 @@ export function isSuperAdmin(viewer: Viewer): boolean {
 
 /** Community moderators (made by the super-admin) and the super-admin: hide, pin and edit posts, change pictures. */
 export function canModerate(viewer: Viewer): boolean {
-  if (viewingAs(viewer)) return false;
+  if (viewingAs(viewer)) return viewingAsRole(viewer, 'moderator');
   const role = viewer.member?.platformRole;
   return role === 'moderator' || role === 'super_admin';
 }
 
 /** @everyone notifies every member who can read the post: admins and moderators only (Joey, 2026-11-14). */
 export function canMentionEveryone(member: (Pick<Member, 'platformRole'> & { id?: string }) | null | undefined): boolean {
-  if (viewAsTierFor(member?.id)) return false;
+  if (viewAsTierFor(member?.id)) return viewAsRoleFor(member?.id) === 'moderator';
   return member?.platformRole === 'moderator' || member?.platformRole === 'super_admin';
 }
 
@@ -46,6 +49,7 @@ export function canMentionEveryone(member: (Pick<Member, 'platformRole'> & { id?
  */
 export function canModerateInSpace(viewer: Viewer, space: Pick<Space, 'moderatorIds'> | undefined): boolean {
   if (canModerate(viewer)) return true;
+  if (viewingAsRole(viewer, 'space_admin')) return true;
   const me = viewer.member?.id;
   return Boolean(me && !viewingAs(viewer) && space?.moderatorIds?.includes(me));
 }
@@ -110,6 +114,7 @@ export function canAccessAdmin(viewer: Viewer): boolean {
 /** Space moderators (listed on the Space) and the super-admin look after a Space. */
 export function canManageSpace(viewer: Viewer, space: Pick<Space, 'moderatorIds'>): boolean {
   if (isSuperAdmin(viewer)) return true;
+  if (viewingAsRole(viewer, 'space_admin')) return true;
   const me = viewer.member?.id;
   return Boolean(me && !viewingAs(viewer) && space.moderatorIds?.includes(me));
 }
@@ -122,15 +127,20 @@ export function isEditProtected(member: Pick<Member, 'platformRole' | 'moderates
   return (member.platformRole ?? 'member') !== 'member' || member.moderatesRoom === true;
 }
 
-/** Members change their own pictures; Moderators and the Super Admin change members' pictures, never other staff's (Joey, Nov 27). */
+/**
+ * Members change their own pictures; Moderators change members' pictures, never other staff's (Joey, Nov 27). The Super
+ * Admin changes everyone's, staff included (SA-001, owner, Dec 22, 2026: "Super Admin can edit everything on the site,
+ * members profiles, ..."). The server checks it again and logs it.
+ */
 export function canEditMemberImages(viewer: Viewer, member: Pick<Member, 'id' | 'platformRole' | 'moderatesRoom'>): boolean {
   if (viewer.member?.id === member.id) return true;
+  if (isSuperAdmin(viewer)) return true;
   return canModerate(viewer) && !isEditProtected(member);
 }
 
 /**
- * Editing a member's profile (basics, roles, portfolio): the member themselves, or Moderators and the Super Admin for
- * members who aren't staff themselves (Joey, Nov 27). AI guides are edited in Admin, Guides, and a deleted member's
+ * Editing a member's profile (basics, roles, portfolio): the member themselves, Moderators for members who aren't staff
+ * themselves (Joey, Nov 27), and the Super Admin for everyone (SA-001). AI guides are edited in Admin, Guides, and a deleted member's
  * profile stays as it is. Sign-in details are separate (Super Admin only).
  */
 export function canEditMemberProfile(viewer: Viewer, member: Pick<Member, 'id' | 'platformRole' | 'isAi' | 'deletedAt' | 'moderatesRoom'>): boolean {
@@ -138,6 +148,8 @@ export function canEditMemberProfile(viewer: Viewer, member: Pick<Member, 'id' |
   if (!me) return false;
   if (me.id === member.id) return true;
   if (member.isAi || member.deletedAt) return false;
+  // SA-001: the Super Admin edits every member's profile, staff (Moderators, Room Admins, Super Admins) included.
+  if (isSuperAdmin(viewer)) return true;
   return canModerate(viewer) && !isEditProtected(member);
 }
 
@@ -160,6 +172,7 @@ export function canManageEvent(viewer: Viewer, event: CommunityEvent, space?: Sp
   const me = viewer.member?.id;
   if (!me) return false;
   if (event.createdBy === me) return true;
+  if (space && viewingAsRole(viewer, 'space_admin')) return true;
   return Boolean(space && !viewingAs(viewer) && space.moderatorIds?.includes(me));
 }
 

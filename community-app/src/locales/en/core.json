@@ -3,7 +3,7 @@
     "free": "Free forever",
     "perMonth": "{{amount}}/mo",
     "community": {
-      "name": "Community Member",
+      "name": "Community",
       "unlocks": {
         "profile": "Profile",
         "lounge": "Lounge",
@@ -13,30 +13,27 @@
       }
     },
     "storyteller": {
-      "name": "Emerging Storyteller",
+      "name": "Collective+ Emerging",
       "unlocks": {
         "resources": "Member resources",
         "workshopDiscounts": "Workshop discounts",
         "challenges": "Monthly challenges"
-      },
-      "plusName": "Collective+ Emerging"
+      }
     },
     "talent": {
-      "name": "Talent",
+      "name": "Collective+ Talent",
       "unlocks": {
         "listing": "An Actors & Crew listing",
         "castingApply": "Applying to casting calls"
-      },
-      "plusName": "Collective+ Talent"
+      }
     },
     "filmmaker": {
-      "name": "Filmmaker",
+      "name": "Collective+ Creator",
       "unlocks": {
         "castingPost": "Posting casting calls and projects",
         "search": "Searching Actors & Crew",
         "roughCuts": "Rough Cuts submissions"
-      },
-      "plusName": "Collective+ Creator"
+      }
     },
     "studio": {
       "name": "Studio",
@@ -44,7 +41,8 @@
         "teamSeats": "Team seats",
         "featured": "Featured listings"
       }
-    }
+    },
+    "talentCreatorName": "Collective+ Talent & Creator"
   },
   "Billing": {
     "trial_one": "{{count}}-day free trial",
@@ -132,7 +130,7 @@
     }
   },
   "Operations": {
-    "draftHelpText": "About the Indie Film Collective\nThe Indie Film Collective is a community for independent filmmakers: actors, writers, crew and everyone who makes films. Membership starts free.\n\nMembership and tiers\nCommunity membership is free forever. Four paid tiers (Emerging Storyteller, Talent, Filmmaker and Studio) open more of the site, like Projects and Actors & Crew. Choose or change your tier in Settings, Membership.\n\nBilling\nTo change tier, update your card, see receipts or cancel, open Settings, Membership, then Manage billing. Payments are handled by Stripe; card details never reach the community site. If you cancel, you keep your tier until the end of the period you paid for. If a payment fails, you keep your tier for a short grace period while you update your card.\n\nIndie Film Lab\nIndie Film Lab is a private Room for filmmakers who apply and are accepted. Apply from the Lab page. Every application is read and decided by the community's founder; there is no automatic approval, and support can't speed it up or tell you a decision early. You'll get an email when there's news, and you can see your application's status on the Lab page.\n\nYour profile and settings\nEdit your profile from your profile page. Choose who can see your profile, tag you and message you in Settings. You can download your data or delete your account in Settings, Account.\n\nRooms\nRooms are groups for a craft, a place or a project. Join open Rooms from the Rooms page. Private Rooms need an invite link from a moderator.\n\nReporting a problem\nTo report a post or comment, use its menu and choose Report. To report a bug with the site, use Report a bug on the Help page, or tell the support helper what happened.",
+    "draftHelpText": "About the Indie Film Collective\nThe Indie Film Collective is a community for independent filmmakers: actors, writers, crew and everyone who makes films. Membership starts free.\n\nMembership and tiers\nCommunity membership is free forever. Four paid levels (Collective+ Emerging, Collective+ Talent, Collective+ Creator and Studio) open more of the site, like Projects and Actors & Crew. Choose or change your tier in Settings, Membership.\n\nBilling\nTo change tier, update your card, see receipts or cancel, open Settings, Membership, then Manage billing. Payments are handled by Stripe; card details never reach the community site. If you cancel, you keep your tier until the end of the period you paid for. If a payment fails, you keep your tier for a short grace period while you update your card.\n\nIndie Film Lab\nIndie Film Lab is a private Room for filmmakers who apply and are accepted. Apply from the Lab page. Every application is read and decided by the community's founder; there is no automatic approval, and support can't speed it up or tell you a decision early. You'll get an email when there's news, and you can see your application's status on the Lab page.\n\nYour profile and settings\nEdit your profile from your profile page. Choose who can see your profile, tag you and message you in Settings. You can download your data or delete your account in Settings, Account.\n\nRooms\nRooms are groups for a craft, a place or a project. Join open Rooms from the Rooms page. Private Rooms need an invite link from a moderator.\n\nReporting a problem\nTo report a post or comment, use its menu and choose Report. To report a bug with the site, use Report a bug on the Help page, or tell the support helper what happened.",
     "demoHelper": "Preview: a scripted demo of the AI helper that quotes the help text. On the live site Claude writes the answers.",
     "acceptInviteDemo": "This preview uses demo accounts, so invite links don’t sign anyone in. On the live site this link signs the new member in and asks them to choose a password."
   },
@@ -171,7 +169,7 @@
     },
     "audience": {
       "members": "All members",
-      "filmmakers": "Filmmaker tier and up",
+      "filmmakers": "Collective+ Creator and up",
       "team": "Only me and the moderators"
     },
     "sentiment": {

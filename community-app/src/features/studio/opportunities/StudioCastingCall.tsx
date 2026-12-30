@@ -12,6 +12,7 @@ import { canModerate, isSuperAdmin } from '@/core/permissions';
 import { EmptyState, Icon, Skeleton } from '@/design-system';
 import { ApplicationsPanel, ApplyDialog } from '@/features/collab/Applications';
 import { CastingCallForm } from '@/features/collab/CastingCallForm';
+import { AuditionPanel, notOpenYet, useAudition } from '@/features/auditions/Auditions';
 import { MemberChip, shortDate } from '@/features/collab/shared';
 import { goldButton, outlineButton, PhotoImg, photoOr, Pill, SectionTitle, smallOutline, StudioCard, useStudioPhoto } from '../kit';
 import { poolPhoto } from '../photos';
@@ -51,6 +52,7 @@ export function StudioCastingCall() {
   const saved = useSavedListings();
   const [applying, setApplying] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
+  const { data: audition } = useAudition(id);
   const fallback = useStudioPhoto(poolPhoto('casting', id));
   const { t } = useT('studioOpportunities');
   if (isLoading) return <Skeleton className="h-96" />;
@@ -62,7 +64,7 @@ export function StudioCastingCall() {
   const canEdit = isPoster || canModerate(viewer);
   const access = postingAccess(viewer);
   const closed = isClosed(call);
-  const canApply = !isPoster && !closed && access.canApplyCasting && Boolean(viewer.member);
+  const canApply = !isPoster && !closed && !notOpenYet(audition) && access.canApplyCasting && Boolean(viewer.member);
   const facts: [string, string][] = [
     [t('Call.production'), call.productionType ? productionText(call.productionType) : ''],
     [t('Common.union'), call.unionStatus ? unionText(call.unionStatus) : ''],
@@ -116,6 +118,8 @@ export function StudioCastingCall() {
               <p className="whitespace-pre-line text-sm">{call.auditionNotes}</p>
             </StudioCard>
           )}
+
+          <AuditionPanel callId={call.id} roles={roles} canEdit={canEdit} />
 
           <ApplicationsPanel target={{ castingCallId: call.id }} isPoster={isPoster} roles={roles} />
         </article>

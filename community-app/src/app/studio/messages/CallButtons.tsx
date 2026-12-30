@@ -9,6 +9,7 @@ import { siteUrl } from '@/core/email/labEmails';
 import { StudioIcon } from './icons';
 import { useAfterWrite } from '@/core/useAfterWrite';
 import { t as tr, useT } from '@/core/i18n';
+import { useChatHeadsOn, useStartCall } from '@/features/messenger/CallLayer';
 
 const roundButton = 'grid size-10 place-items-center rounded-full border border-line bg-surface-2 text-text transition hover:border-tungsten/70 hover:text-tungsten disabled:cursor-not-allowed';
 
@@ -29,6 +30,9 @@ export function CallButtons({ conversation, onStarted }: { conversation: Convers
   const { data: access } = useQuery({ queryKey: ['call-access', account.id, version], queryFn: () => callAccess(viewer), enabled: Boolean(viewer.member) });
   const [note, setNote] = useState<{ text: string; tier?: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
+  // Messenger chat heads (messenger_chat_heads): the buttons ring the other member instead of posting a meeting link.
+  const heads = useChatHeadsOn();
+  const ring = useStartCall();
   const them = conversation.member;
   // An AI guide can't take a call, and nobody can call someone they can't write to.
   if (them.isAi) return null;
@@ -36,6 +40,13 @@ export function CallButtons({ conversation, onStarted }: { conversation: Convers
   async function call(kind: CallKind) {
     setNote(null);
     if (!conversation.canReply) return;
+    if (heads) {
+      setBusy(true);
+      const error = await ring(them.id, kind);
+      setBusy(false);
+      if (error) setNote({ text: error });
+      return;
+    }
     const now = access ?? await callAccess(viewer);
     if (!now.on) { setNote({ text: callsOffNote() }); return; }
     if (!now.canCall) { setNote({ text: t('Calls.tier'), tier: true }); return; }

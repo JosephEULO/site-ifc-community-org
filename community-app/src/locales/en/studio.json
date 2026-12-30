@@ -4,7 +4,7 @@
     "searchPlaceholder": "Search the Collective…",
     "searchCommunity": "Search the community",
     "signIn": "Sign in",
-    "joinFree": "Join free"
+    "joinFree": "Request an invite"
   },
   "Sidebar": {
     "main": "Main",
@@ -46,14 +46,14 @@
     "chapters": "Chapters",
     "crews": "indie crews",
     "ideas": "Suggest a Feature",
-    "feedback": "Feedback"
+    "feedback": "Feedback",
+    "near-me": "Near Me"
   },
   "UserMenu": {
     "accountMenu": "Account menu",
     "viewMyProfile": "View My Profile",
     "myProfile": "My Profile",
     "editProfile": "Edit Profile",
-    "rolesSkills": "My Roles & Skills",
     "myProjects": "My Projects",
     "roughCuts": "Rough Cuts",
     "mySubmissions": "My Submissions",
@@ -121,7 +121,7 @@
   "Calls": {
     "invite": "{{name}} started a call. Join: {{url}}",
     "aMember": "A member",
-    "tier": "Calls are part of Emerging Storyteller and up.",
+    "tier": "Calls are part of Collective+ Emerging and up.",
     "couldntStart": "The call couldn’t start.",
     "inviteFailed": "The invite couldn’t be sent, so the call was closed.",
     "call": "Call {{name}}",
@@ -223,7 +223,7 @@
     "visitorLine": "Connect with actors, artists and filmmakers. Share your work, learn together, and find where you belong.",
     "share": "Share an Update",
     "findCollaborators": "Find Collaborators",
-    "join": "Join the Collective, free",
+    "join": "Request an invite",
     "meet": "Meet the community",
     "sections": "Sections"
   },

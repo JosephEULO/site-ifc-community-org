@@ -2,6 +2,7 @@
   "title": "Your {{name}}",
   "private": "Only you can see this. It isn’t shown to anyone else, and there are no rankings.",
   "meter": "Your {{name}}: {{score}} out of 100",
+  "replay": "Play the countdown",
   "breakdown": "How it adds up",
   "points": "{{points}} of {{max}}",
   "how": "Counts what you’ve done here lately and how complete your profile is. Each part has a limit, so posting more than a few times doesn’t add more; replies from other members do.",

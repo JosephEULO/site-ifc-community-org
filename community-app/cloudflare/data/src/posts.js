@@ -10,17 +10,21 @@ const staffRole = (role) => role === 'moderator' || role === 'super_admin';
 export async function viewerOf(env, actor) {
   const demo = await demoOn(env);
   if (!actor.signedIn) return { id: null, signedIn: false, role: 'visitor', staff: false, superAdmin: false, demo, moderates: new Set(), gone: false, isAi: false, tier: null };
+  // View as Space Admin (SA-001): the moderator of every Space, as a Room Admin is of theirs. Look-only (index.js).
+  const allRooms = actor.viewAsRole === 'space_admin';
   const [me, mods] = await Promise.all([
     env.DB.prepare('select deleted_at, trashed_at, is_ai, tier, display_name from profiles where id = ?1').bind(actor.id).first(),
-    env.DB.prepare('select space_id from space_moderators where profile_id = ?1').bind(actor.id).all(),
+    allRooms ? env.DB.prepare('select id as space_id from spaces where trashed_at is null').all()
+      : env.DB.prepare('select space_id from space_moderators where profile_id = ?1').bind(actor.id).all(),
   ]);
   return {
     id: actor.id, signedIn: true, role: actor.role, staff: staffRole(actor.role), superAdmin: actor.role === 'super_admin', demo,
-    // Viewing as a member level drops Room moderator rights too (Code check L1).
-    moderates: actor.viewAs ? new Set() : new Set(mods.results.map((r) => r.space_id)), gone: Boolean(me?.deleted_at || me?.trashed_at), isAi: me?.is_ai === 1,
+    // Viewing as a member level drops Room moderator rights too (Code check L1); viewing as Space Admin gives them for every Space.
+    moderates: actor.viewAs && !allRooms ? new Set() : new Set(mods.results.map((r) => r.space_id)), allRooms,
+    gone: Boolean(me?.deleted_at || me?.trashed_at), isAi: me?.is_ai === 1,
     tier: actor.viewAs ?? me?.tier ?? null, name: me?.display_name ?? 'a member',
     // A Super Admin viewing the site as a member level: a plain member of that tier for every read (Joey, Nov 28).
-    viewAs: actor.viewAs ?? null,
+    viewAs: actor.viewAs ?? null, viewAsRole: actor.viewAsRole ?? null,
   };
 }
 
@@ -37,7 +41,7 @@ export const looksAfterSpace = (v, spaceId) => Boolean(v.signedIn && (v.superAdm
 
 /** looksAfterSpace or a membership row, as SQL over the column holding the Room's id; ?1 is the reader's id. */
 export const insideSpaceSql = (v, col) => `(${col} in (select space_id from space_members where profile_id = ?1)
-        or ${v.signedIn && v.superAdmin ? 1 : 0} = 1${v.viewAs ? '' : ` or ${col} in (select space_id from space_moderators where profile_id = ?1)`})`;
+        or ${v.signedIn && (v.superAdmin || v.allRooms) ? 1 : 0} = 1${v.viewAs ? '' : ` or ${col} in (select space_id from space_moderators where profile_id = ?1)`})`;
 
 /**
  * The read rule for posts as SQL over posts p, profiles a (author) and spaces s (left join). ?1 is the reader's id
@@ -46,7 +50,8 @@ export const insideSpaceSql = (v, col) => `(${col} in (select space_id from spac
  */
 export function readablePostSql(v, { ownRooms = false } = {}) {
   const staff = v.staff ? 1 : 0;
-  const modSpace = `(${staff} = 1 or p.space_id in (select space_id from space_moderators where profile_id = ?1))`;
+  // View as Space Admin (SA-001): a moderator of every Space, so inside any Space, never outside one.
+  const modSpace = v.allRooms ? '(p.space_id is not null)' : `(${staff} = 1 or p.space_id in (select space_id from space_moderators where profile_id = ?1))`;
   return `p.trashed_at is null and a.trashed_at is null and (s.id is null or s.trashed_at is null)
     and (p.visibility = 'public' or (p.visibility = 'members' and ${v.signedIn ? 1 : 0} = 1)
       or (p.visibility = 'space' and ${ownRooms ? "p.space_id in (select space_id from space_members where profile_id = ?1)" : insideSpaceSql(v, 'p.space_id')}))

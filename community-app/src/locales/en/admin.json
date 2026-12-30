@@ -24,8 +24,9 @@
       "networking": "Event Networking",
       "engagement": "Engagement",
       "welcome": "Welcome flow",
-      "builders": "Beta Builders",
-      "hibernation": "Hibernation"
+      "builders": "Pilot Builders",
+      "hibernation": "Hibernation",
+      "moderation": "Moderation"
     },
     "adminsOnly": "Admins only",
     "adminsOnlyBody": "This area is for the community super-admin.",
@@ -200,11 +201,12 @@
   },
   "tierAndUp": "{{tier}} and up",
   "tiers": {
-    "community": "Community Member",
-    "storyteller": "Emerging Storyteller",
-    "talent": "Talent",
-    "filmmaker": "Filmmaker",
-    "studio": "Studio"
+    "community": "Community",
+    "storyteller": "Collective+ Emerging",
+    "talent": "Collective+ Talent",
+    "filmmaker": "Collective+ Creator",
+    "studio": "Studio",
+    "talent_creator": "Collective+ Talent & Creator"
   },
   "ModulesViews": {
     "viewBy": "View by",
@@ -333,6 +335,8 @@
       "staff": "Staff & site",
       "signin": "Sign-in & safety",
       "outreach": "Outreach & analytics",
+      "production": "Production",
+      "learning": "Learning",
       "more": "More"
     },
     "perRoomGroups": "Which switches to show",
@@ -405,7 +409,7 @@
     },
     "talent": {
       "label": "Actors & Crew",
-      "description": "Listings for actors and crew, with Actors and Crew tabs. Talent tier and up can be listed; Filmmaker and up can search and get in touch."
+      "description": "Listings for actors and crew, with Actors and Crew tabs. Collective+ Talent and up can be listed; Collective+ Creator and up can search and get in touch."
     },
     "discovery": {
       "label": "Discover",
@@ -429,15 +433,15 @@
     },
     "casting": {
       "label": "Casting calls",
-      "description": "Casting calls on their own page and on projects. Filmmaker tier and up post them; Talent tier and up apply."
+      "description": "Casting calls on their own page and on projects. Collective+ Creator and up post them; Collective+ Talent and up apply."
     },
     "jobs": {
       "label": "Job board",
-      "description": "Paid gigs and crew calls. Every job states its rate; Filmmaker tier and up post them."
+      "description": "Paid gigs and crew calls. Every job states its rate; Collective+ Creator and up post them."
     },
     "rough_cuts": {
       "label": "Rough Cuts",
-      "description": "Works in progress shared for feedback by embedded link. Filmmaker tier and up share them."
+      "description": "Works in progress shared for feedback by embedded link. Collective+ Creator and up share them."
     },
     "rough_cut_events": {
       "label": "Rough Cuts events",
@@ -489,7 +493,7 @@
     },
     "member_score": {
       "label": "{{name}} activity score",
-      "description": "A private activity score for each member, on their own profile and home page, with a breakdown and tips to raise it. Only the member sees their own: no one else, and no rankings. Demo people and AI accounts never count. Starts off."
+      "description": "A private activity score for each member, on their Home page, with a breakdown and tips to raise it. Only the member sees their own: no one else, and no rankings. Demo people and AI accounts never count. Starts off."
     },
     "turnstile": {
       "label": "Cloudflare Turnstile",
@@ -583,6 +587,10 @@
       "label": "Member accent colors",
       "description": "Members pick their own accent color in Settings, Appearance, from eight colors that are each checked for readability in dark and light. It changes only their own view: buttons, links, highlights and the selected menu item. Your logo, badges, passes and role colors stay gold. Off: everyone sees gold and the picker is hidden; saved picks come back when it is switched on. Starts off."
     },
+    "member_themes": {
+      "label": "Member colour themes",
+      "description": "Members choose a matched colour theme in Settings, Appearance: six dark (Golden Hour, today's look, plus Noir, Technicolor, Blue Hour, Darkroom and Neon Night) and four light (Script Paper, Daylight, Matinee and Location Scout), each checked for readability. The logo's clapperboard and COLLECTIVE take the theme's colour, and light themes show the clapperboard logo too. It changes only their own view; badges, passes and role colours stay as they are. While a theme other than Golden Hour is chosen the accent picker is hidden. Off: everything looks as it does today, with the dark and light choice and the accent picker; saved themes come back when it is switched on. Starts off."
+    },
     "lab_page_look": {
       "label": "Indie Film Lab page: new look",
       "description": "The cinematic Indie Film Lab page from your mockup: a big photo banner, picture cards for the previews, photo-backed member quotes and a locked discussions band, always dark. Same apply flow, invite links and members-only discussions. Off: the current layout. Starts off; you can try it first at /lab?look=new."
@@ -653,7 +661,11 @@
     },
     "view_as": {
       "label": "View as a member level",
-      "description": "Adds “View as” to the menu under your photo, for Super Admins only: pick Community Member, Emerging Storyteller, Talent, Filmmaker or Studio and the site shows itself exactly as a member of that level sees it, with no admin links or buttons. A gold bar at the top of every page says which level you’re viewing as, with an Exit button. It’s look-only: every change is refused until you exit. It lasts across pages and reloads until you exit or sign out. Starts off."
+      "description": "Adds “View as” to the menu under your photo, for Super Admins only: pick Community, Collective+ Emerging, Collective+ Talent, Collective+ Creator or Studio (and Collective+ Talent & Creator while Collective+ levels is on) and the site shows itself exactly as a member of that level sees it, with no admin links or buttons. A gold bar at the top of every page says which level you’re viewing as, with an Exit button. It’s look-only: every change is refused until you exit. It lasts across pages and reloads until you exit or sign out. Starts off."
+    },
+    "member_levels_editor": {
+      "label": "Member levels editor",
+      "description": "Makes the Member levels card at the top of Admin, Modules fold open and shut, and lets a Super Admin edit each level: which modules it opens, its shown name, its Unlocks list and its monthly price. A price change is for new sign ups only; members who already pay keep their price. Every edit is in the Audit log. Off to start; while off, the card, the names and the prices are the built in ones, and module settings stay as saved."
     },
     "signin_passkeys": {
       "label": "Passkeys",
@@ -683,6 +695,30 @@
       "label": "Everything saved on Saved",
       "description": "Saved (in the menu) also lists the projects, casting calls and jobs a member saved, each in its own group with a count, beside saved members and posts. Each group shows only while its page is switched on. Off: Saved shows members and posts only. Starts off."
     },
+    "casting_self_tapes": {
+      "label": "Self-tapes",
+      "description": "A casting call that takes self-tapes asks for a private link to the tape (YouTube unlisted, Vimeo, Google Drive or Dropbox; shown as a link, never played on the page), a slate and a yes that the actor is 18 or over. Each role gets a tape length (15 seconds to 2 minutes). Off: applications work as before. Starts off."
+    },
+    "casting_open_window": {
+      "label": "Open-call dates",
+      "description": "A casting call can open on a later day. Before that day it shows \"Opens on\" and takes no tapes or applications. Off: calls open when posted, as before. Starts off."
+    },
+    "casting_rules_sides": {
+      "label": "Call rules and sides",
+      "description": "The poster adds rules to a call and sides (script pages) to each role. Actors agree to the rules before they send a tape. Off: no rules or sides show, and nothing is deleted. Starts off."
+    },
+    "casting_fair_play": {
+      "label": "Fair-play card",
+      "description": "Each casting call can show a fair-play card from the Actor's Bill of Rights: how the role pays, when the actor gets a copy of their work, and how they are credited. Off: the card is hidden and kept. Starts off."
+    },
+    "casting_review_room": {
+      "label": "Review room",
+      "description": "The poster gives each tape private stars and notes and can set a callback time, which the actor sees on their applications. Off: ratings, notes and callbacks are hidden and kept. Starts off."
+    },
+    "audition_tracker": {
+      "label": "My auditions",
+      "description": "Actors get a My auditions page under Casting calls: every role they applied to, the tape link they sent, where it stands (sent, shortlisted, callback, booked or not this time) and the dates. It never shows the poster’s stars or notes. Off: the page and its link are hidden; nothing is deleted. Starts off."
+    },
     "listing_archive": {
       "label": "Archive closed listings",
       "description": "Every day, casting calls and jobs that closed or were filled 90 days ago or more, or whose apply-by date passed 90 days ago or more, are archived: they leave browsing, but their poster, the team and anyone who saved them still see them, marked Archived. Nothing is deleted on its own. The poster or the Super Admin can delete a casting call or job, after a confirm step; that also takes it out of everyone’s Saved and removes its applications. Off: nothing is archived and there is no Delete button. Starts off."
@@ -706,6 +742,18 @@
     "docked_desktop_chat": {
       "label": "Docked chat on desktop",
       "description": "On computers, recent conversations sit as a column of photo bubbles on the right edge, with unread counts, a +N for the rest, the chat window button and New message. A click opens a small chat window docked along the bottom; up to three stay open side by side, each can be minimised back to its bubble or closed, and they stay put as members move around the site. Each window shows date dividers, link previews, emoji and a heart button beside the Aa box. Phones keep the tabbed chat window. Starts off."
+    },
+    "messenger_chat_heads": {
+      "label": "Messenger chat heads and calls",
+      "description": "Turns the docked chat windows into Messenger-style chat heads. The top of each window shows the person's photo, name and when they were last active, with Call, Video call, Minimise and Close. Minimise folds the chat into a round photo bubble on the right edge; a click reopens it where it was left. Close removes the window and its bubble; the conversation stays in Messages. Calls ring the other member (Accept or Decline) and use the same Cloudflare video service as Meetings; they are never recorded, and a blocked member can't call. Phones get the same, one chat at a time. Needs Docked chat on desktop, Cloudflare video and the chat heads database update. Starts off."
+    },
+    "messenger_group_calls": {
+      "label": "Group calls",
+      "description": "Lets people in a voice or video call add more members to it: an Add people button in the call window, member search, and ringing one or several at once. Everyone hears and sees everyone, up to the number of people set for Meetings (Admin, Live), and pictures count toward the same monthly video limit. Only people in the call or being rung can see it, and nothing is recorded. Needs Messenger chat heads and calls on. Off to start; while off, calls stay one to one."
+    },
+    "messenger_call_push": {
+      "label": "Call notifications",
+      "description": "Sends a phone or browser notification (\"X is calling you\") when a member is called and doesn't have the app open, and \"Missed call from X\" if nobody answers. Only to members who turned on phone and browser notifications, who can turn call notifications off in Settings. It shows the caller's name and nothing else. Needs Messenger chat heads and calls, and phone and browser notifications with the OneSignal keys. Off to start."
     },
     "chat_photos": {
       "label": "Send photos in messages",
@@ -778,6 +826,14 @@
     "group_outreach": {
       "label": "Group: Outreach & analytics",
       "description": "The whole Outreach & analytics group. Off hides its pages and features in the app; each switch in it keeps its own setting."
+    },
+    "group_production": {
+      "label": "Group: Production",
+      "description": "The whole Production group: the production tools built as kit modules (locations, gear, availability, booking, table reads and the like). Empty until they arrive. Off hides them in the app; each keeps its own setting. It starts off, like every new switch, and only matters while Grouped menu is on; its modules start off too."
+    },
+    "group_learning": {
+      "label": "Group: Learning",
+      "description": "The whole Learning group: the learning features built as kit modules (masterclasses, learning paths, mentorship). Empty until they arrive. Off hides them in the app; each keeps its own setting. It starts off, like every new switch, and only matters while Grouped menu is on; its modules start off too."
     },
     "project_details": {
       "label": "Project details and media",
@@ -867,9 +923,13 @@
       "label": "Suggest a Feature",
       "description": "A Suggest a Feature button in the menu and on Help opens the ideas board: members post an idea (which part of the community, what and why, up to five screenshots and files), see everyone’s ideas and upvote other members’ ideas (not their own). The team sets each idea’s status (New, Under review, Planned, Building, Done, Not planned) or marks it a duplicate or spam on the Feedback page, each in the Audit log; the author hears when it’s planned and when it ships. Off: the board and the button are hidden. Starts off."
     },
+    "feedback_card": {
+      "label": "Send Feedback card",
+      "description": "One Send Feedback card for a Bug, an Idea or a Question, opened from Help, Report a Bug, Suggest a Feature and the menu, with the type already chosen. Members write what happened or what would help (up to 2,000 characters) and may attach one screenshot (PNG, JPEG or WebP, up to 3 MB). Bugs land in Bug reports, ideas on the ideas board and questions in the Support inbox as a chat that asks for a person, so the team sees each where it does today. Sent with it, for the team only: the page, the member’s sign-in email and a few recent browser errors (tokens and addresses hidden). Off: the forms and buttons stay exactly as they are. Starts off."
+    },
     "beta_builder_scorecard": {
-      "label": "Beta Builder points",
-      "description": "Members earn Beta Builder points only for feedback the team has reviewed: a confirmed bug report (10; +15 if it blocks them; +5 for the original report, duplicates earn nothing; +3 when the team ticks helpful steps or a screenshot), an idea the team plans (10) and ships (+20), and +1 for each upvote from other members on a reviewed idea (10 at most per idea). At most 50 points a day. Every point is a ledger entry that can be reversed; changing a review takes its points back. Levels: Beta Tester (25), Beta Builder (100), Founding Builder (250), each with a badge and perks; Beta Builder and Founding Builder also earn free membership time, which waits for your approval in Admin, Beta Builders, and never changes billing by itself. Members see their scorecard in Settings and can leave the public Top Builders list. You see everyone\\'s points, adjust them with a reason, and approve or decline free time; all of it is in the Audit log. Starts off."
+      "label": "Pilot Builder points",
+      "description": "Members earn Pilot Builder points only for feedback the team has reviewed: a confirmed bug report (10; +15 if it blocks them; +5 for the original report, duplicates earn nothing; +3 when the team ticks helpful steps or a screenshot), an idea the team plans (10) and ships (+20), and +1 for each upvote from other members on a reviewed idea (10 at most per idea). At most 50 points a day. Every point is a ledger entry that can be reversed; changing a review takes its points back. Levels: Pilot Tester (25), Pilot Builder (100), Founding Builder (250), each with a badge and perks; Pilot Builder and Founding Builder also earn free membership time, which waits for your approval in Admin, Pilot Builders, and never changes billing by itself. Members see their scorecard in Settings and can leave the public Top Builders list. You see everyone\\'s points, adjust them with a reason, and approve or decline free time; all of it is in the Audit log. Starts off."
     },
     "front_door_v2": {
       "label": "Front door v2 (card to profile)",
@@ -879,6 +939,14 @@
       "label": "Invitation card redesign",
       "description": "Needs Onboarding on. On, the request list in Admin › Members › Onboarding becomes a compact list: one row per person with their status and an onboarding counter (x of 8). Click a row to open the full card in a side panel (on a phone it opens in place), with Profile, Email activity and Agreements tabs. The three-dot menu adds Archive, Resend one email and Bulk invite; every action is recorded in the audit log, and Bulk invite and Resend ask you to confirm first. Each card shows who referred the person (or that they came directly) and the channel they came from, when known. Each card has its own link (?card=) that only the Super Admin can open. Off, the card is exactly as before. Starts off."
     },
+    "signup_card_edit": {
+      "label": "Edit sign-up cards",
+      "description": "Needs Onboarding on. On, each request card in Admin › Members › Onboarding has an Edit button (only the Super Admin sees it). You can change the names, pronouns, up to three roles from the community role list, the place, the work link, why they are joining, the bio and the photo (JPEG, at most 300 KB), and correct the email. Editing never changes the card’s status and sends nothing. A card whose invite was already accepted can’t be edited: the member’s profile is theirs to edit. A new email must not belong to another card or a member; if the card was already invited, its old link stops working and Invite again sends a fresh one to the new address. Every edit is recorded in the audit log, without addresses or names. Off, the cards are exactly as before. Starts off."
+    },
+    "email_send_controls": {
+      "label": "Send emails from the sign-up card",
+      "description": "Needs the Invitation card redesign on. On, the onboarding emails on a sign-up card are numbered 1 to 8, and the Super Admin can send them from the card: point at an email (or open it) for Send now or Resend, with a Preview link that opens the exact email in a new tab, and a Batch send button above the list to send one email to the picked cards or to everyone in the current filter who hasn't had it. Every send asks you to confirm first, names who gets it and how many are skipped and why, and is recorded in the audit log. Only emails that are set up can be sent (today the invite); anyone who unsubscribed is always skipped, and a batch never sends twice to the same person. Off, the card is exactly as before. Starts off."
+    },
     "email_tracking": {
       "label": "Email tracking (sign-up cards)",
       "description": "Needs Onboarding on. On, each request card in Admin › Members › Onboarding shows a row of small envelopes, one per email of the sign-up series (0 to 7, then A, B and C), coloured by what happened to it: sent, delivered, opened, clicked or bounced. Click or tap an envelope to see when it was sent, delivered and opened, and which links were clicked. Brevo reports this to the data service through a webhook; its secret token goes in the Authorization header, never in the address. Nothing is shown to members. Opens can be counted automatically by Apple Mail, so clicks are the reliable signal. Off, the row is hidden and the webhook answers 404. Starts off."
@@ -887,21 +955,29 @@
       "label": "Invite-only joining",
       "description": "Needs Onboarding on. On, the website’s sign-up card is the only way in: you approve a request by pressing Invite in Admin › Members › Onboarding, and only a person with a live invite for their email can make an account on the Join page (email code, Google, Facebook or Apple). Anyone else is told to request an invite at theindiefilmcollective.org. Existing members sign in as before, and accounts you make in Admin are not affected. Each new request also puts a line in every Super Admin’s notifications. Off, Open join decides, as before. Starts off."
     },
+    "teen_jurisdiction_rules": {
+      "label": "Teen place rules",
+      "description": "Teen membership, module 04: one rule per country or US state, filled in by a lawyer, saying whether teens may join from there, the minimum age, and until what age a guardian must agree. The code decides no law: a place with no rule, a rule not marked Reviewed, or a blocked place means teens can’t join from there. Editing a reviewed rule puts it back to needs legal review unless the same save marks it reviewed again. Every change is audited with before and after. The Super Admin can set the rules up while this is off. Folds under Teen membership. Starts off."
+    },
+    "teen_membership": {
+      "label": "Teen membership (13-17)",
+      "description": "Teen (13-17) membership, the Filmmaker Incubator. The pilot stays 18+. This is the main switch and the one shared teen rule: no private messages between adults and teens, private teen profiles, no paid work or agreements, safe events only, no marketing. It cannot be turned on until every teen safety module is on, a lawyer has marked at least one place rule Reviewed, and the safeguarding launch checklist is finished; while any teen account exists, it and its safety modules cannot be turned off. Birth dates are never shown. A youth-safety lawyer must review before launch. Starts off."
+    },
     "collective_plus": {
       "label": "Collective+ levels",
-      "description": "Membership stays free. On, the paid levels become the Collective+ options: Emerging (was Emerging Storyteller), Talent, Creator (was Filmmaker) and Talent & Creator, and Talent and Creator become separate: neither includes the other. Emerging is the base both build on; Studio still includes everything. Talent & Creator is one account and one profile: a member’s level plus a Talent or Creator extra, for a set time or with no end, which only a Super Admin gives or takes away (each one is in the Audit log). While it is off, every level check works as before (each level includes the ones below it). Starts off."
+      "description": "Membership stays free; the paid levels are Collective+ Emerging, Collective+ Talent, Collective+ Creator, Collective+ Talent & Creator and Studio. On, Collective+ Talent and Collective+ Creator become separate options: neither includes the other. Collective+ Emerging is the base both build on; Studio still includes everything. Collective+ Talent & Creator is one account and one profile: a member’s level plus a Collective+ Talent or Collective+ Creator extra, for a set time or with no end, which only a Super Admin gives or takes away (each one is in the Audit log). While it is off, every level check works as before (each level includes the ones below it). Starts off."
     },
     "beta_points": {
-      "label": "Beta points (2027 rules)",
-      "description": "Needs Beta Builder points on. Switches the scorecard to the approved 2027 Beta points: testing earns them, community activity never does. A confirmed bug earns 5, 10 or 20 by the level the team sets (minor, major, critical or security), +3 for clear steps, a screenshot or a video; a duplicate earns 1; an idea the team accepts earns 5 and +5 when it ships. Multipliers raise testing points, never months, and only the biggest one counts: ×2 on this phase's device, ×2 during a bug bash you announce, ×2 in the release candidate, ×1.5 for testing every week of the phase. Posts, comments, events and upvotes become community points (recognition only). Phase dates and bug bashes are set through the data service by the Super Admin, all in the Audit log; their Admin page comes with the Super Admin tools. While it is on, the earlier levels and free months are not given; the 2027 rewards come next. Starts off."
+      "label": "Pilot points (2027 rules)",
+      "description": "Needs Pilot Builder points on. Switches the scorecard to the approved 2027 Pilot points: testing earns them, community activity never does. A confirmed bug earns 5, 10 or 20 by the level the team sets (minor, major, critical or security), +3 for clear steps, a screenshot or a video; a duplicate earns 1; an idea the team accepts earns 5 and +5 when it ships. Multipliers raise testing points, never months, and only the biggest one counts: ×2 on this phase's device, ×2 during a bug bash you announce, ×2 in the release candidate, ×1.5 for testing every week of the phase. Posts, comments, events and upvotes become community points (recognition only). Phase dates and bug bashes are set through the data service by the Super Admin, all in the Audit log; their Admin page comes with the Super Admin tools. While it is on, the earlier levels and free months are not given; the 2027 rewards come next. Starts off."
     },
     "beta_rewards": {
       "label": "Collective+ rewards for testing",
-      "description": "Needs Beta points (2027 rules) on. The rewards engine: Beta points reach steps (25, 60, 100, 150, 200, 260, 320, 390, 460, 540, 620 and 700 points), each one free month of the Collective+ option the member chose (Emerging, Talent, Creator, or Talent & Creator). Founding Members have 12 steps, Beta Testers 6, then up to 4 bonus steps every 100 points and one more month for testing in every phase; never more than 18 months in all for Founding Members or 12 for Beta Testers. You approve or decline each month in Admin, Beta Builders. Once you approve one it starts right away: Talent or Creator as a Collective+ extra, Emerging on the member’s level grant. It never shortens a longer grant the member already has (a Founding grant or any other); it adds on after it. You can reverse an approved month with a reason. Every decision is in the Audit log. Starts off."
+      "description": "Needs Pilot points (2027 rules) on. The rewards engine: Pilot points reach steps (25, 60, 100, 150, 200, 260, 320, 390, 460, 540, 620 and 700 points), each one free month of the Collective+ option the member chose (Emerging, Talent, Creator, or Talent & Creator). Founding Members have 12 steps, Pilot Testers 6, then up to 4 bonus steps every 100 points and one more month for testing in every phase; never more than 18 months in all for Founding Members or 12 for Pilot Testers. You approve or decline each month in Admin, Pilot Builders. Once you approve one it starts right away: Talent or Creator as a Collective+ extra, Emerging on the member’s level grant. It never shortens a longer grant the member already has (a Founding grant or any other); it adds on after it. You can reverse an approved month with a reason. Every decision is in the Audit log. Starts off."
     },
     "guided_tour": {
       "label": "Guided tour",
-      "description": "After the welcome steps, a short on-screen tour walks each new member through the community stop by stop: the feed, members, Spaces and events, messages, the Report a bug and Suggest a feature buttons, Beta Builder points (when that is on), and Help and Settings. Each stop highlights the part of the page it is about, with Next, Back and Skip and progress dots. It starts by itself once, can be skipped, picks up where the member left off, and can be replayed from Help. Members can turn it off in Settings (Show the guided tour). Admin, Welcome flow counts members who finished it. Starts off."
+      "description": "After the welcome steps, a short on-screen tour walks each new member through the community stop by stop: the feed, members, Spaces and events, messages, the Report a bug and Suggest a feature buttons, Pilot Builder points (when that is on), and Help and Settings. Each stop highlights the part of the page it is about, with Next, Back and Skip and progress dots. It starts by itself once, can be skipped, picks up where the member left off, and can be replayed from Help. Members can turn it off in Settings (Show the guided tour). Admin, Welcome flow counts members who finished it. Starts off."
     },
     "link_hints": {
       "label": "Link descriptions",
@@ -910,6 +986,42 @@
     "account_hibernation": {
       "label": "Hibernate inactive accounts",
       "description": "Members with no activity for 60 days are hibernated: hidden from the directory, people search, profile pages and Top Builders for everyone but staff. Nothing is deleted. Each member is told by a notification and an email 7 days before, and nobody is hibernated without that warning. Signing in again wakes the account at once. Moderators and the Super Admin are never hibernated. Admin, Hibernation shows counts and lets the Super Admin exempt or wake a member (audited). Starts off."
+    },
+    "role_categories_v2": {
+      "label": "More role categories",
+      "description": "Adds five role categories next to Actor, Artist and Filmmaker: Film Lover (Film Fan, Festival-goer, Critic or Reviewer, Podcaster, Film Club Host), Sponsor (Sponsor, Brand Partner, Investor), Supporter (Donor or Patron, Venue or Location Owner, Volunteer), Industry (Agent or Manager, Casting Director, Distributor, Festival Programmer, Publicist, Sales Agent) and Learning (Student, Film Teacher or Educator, Mentor, Aspiring Filmmaker). Members can pick them as any of their three roles, the Members directory can filter by them, and the website sign-up card’s roles carry over. Casting Director is the same role as under Filmmaker, not a second one. Off: the role lists are exactly as before and the new roles can’t be newly chosen; members who already chose one keep it. Starts off."
+    },
+    "member_actions": {
+      "label": "Member actions",
+      "description": "Super Admin actions on a member, from Admin, Members: Hibernate, Suspend (a reminder, a formal warning, a timed suspension of 7 days, 30 on a repeat, or an immediate hold pending review) and Delete. Hibernated and suspended members are hidden from the whole community site and suspended members can’t sign in; Wake or Lift brings everything back. Delete removes the member and everything they made, keeping only their name on credits on other people’s projects. The always-on AI Moderator can give reminders, warnings and a 7-day hold, and proposes anything heavier for a person to confirm. Every sanction notifies staff in the app and is logged on the member’s record. Starts off."
+    },
+    "email_insights": {
+      "label": "Email tracking details, sent copies and daily digest",
+      "description": "Needs Email tracking on. On, each onboarding email on a sign-up card shows whether it was delivered, opened and clicked, with the times, and a bounce or a spam report in red; the details say that Apple Mail can count opens the person never made, so clicks are the reliable signal. Each email that went out has View sent copy: what it said when it was sent, drawn again from its wording version and the first name, with every link turned off (no join link or unsubscribe link is ever kept). Every morning, each Super Admin gets a short digest of the last 24 hours (how many were sent, delivered, opened, clicked, bounced or marked as spam), sent to them alone; nothing goes on a day nothing was sent. Off, the cards are exactly as before and no digest goes. Starts off."
+    },
+    "newsletter_subscribers_view": {
+      "label": "Newsletter subscribers list",
+      "description": "On, Admin › Newsletter & push shows a Subscribers section (only the Super Admin sees it): everyone who signed up for the newsletter on the website, read live from the website’s list, plus anyone on the community’s own visitors’ list. Each person is labelled Full sign-up (they also filled in the join card, with a link to open it) or Newsletter only, with the date they joined and their status. Totals show everyone, full sign-ups, newsletter only, the last 7 days and unsubscribed; you can search by email. Remove takes an address off the list for good, after you confirm. Every look at the list and every removal is recorded in the audit log, without the full address. Nothing is copied into the community. Off, the Newsletter panel is exactly as before. Starts off."
+    },
+    "near_me": {
+      "label": "Near Me",
+      "description": "A Near Me option in the menu and on Discover. It opens one page of the people, projects, events, gigs (Job Board) and opportunities (casting calls) near the member: their city first, then the rest of their US state. Places come from what members put on their profile and chose to show, and from what was typed on each listing; a project counts as near when the person leading it is. It also shows their local chapter, indie crews, screenings, new members and people open to work, and what the Collective does online. Never uses a device’s location. Each part follows its own switch. Starts off."
+    },
+    "quiet_online_dot": {
+      "label": "Online dot off for new members",
+      "description": "New members start with “Show when I’m online” off, so nobody sees a green dot on their photo until they turn it on in Settings. Members who are already here keep what they have now. Starts off."
+    },
+    "chat_icon_setting": {
+      "label": "Chat button setting",
+      "description": "A setting for members: show the round chat button only in Messages instead of on every page. It starts as it is now, on every page, and each member decides. A chat window that is already open stays until it’s closed. Needs Messages. Starts off."
+    },
+    "handle_choice": {
+      "label": "Choose a handle at sign-up",
+      "description": "New members see the handle made from their name while they set up their profile, and can choose another one there. Choosing one counts as their handle change, so the 30 days start. Every member also gets one early change inside the 30 days, once, to fix a handle that isn’t right. After that, once every 30 days, as before. Old profile links keep working for 90 days. Starts off."
+    },
+    "member_notice_emails": {
+      "label": "Emails when someone reaches out",
+      "description": "Emails a member who is away when someone messages them, asks to connect, comments on or answers a post, mentions them, leaves feedback on a film, or likes something of theirs. One email gathers everything, at most every four hours and three a day; likes alone go once a day. It never goes while they have the site open, never crosses a block, and is never about an AI guide. It says who and what, and never the words of a message. Members choose all, everything but likes, or none in Settings, and every email has an unsubscribe link. Starts off."
     }
   },
   "spaceModules": {
@@ -1388,12 +1500,14 @@
     "cameraOnNotice": "Camera Live is on, using {{provider}}.",
     "providerNames": {
       "cloudflare_stream": "Cloudflare Stream Live",
+      "cloudflare_realtime": "Cloudflare Realtime",
       "agora": "Agora",
       "zoom": "Zoom (Video SDK)",
       "other": "Other: hosts paste any https link"
     },
     "cameraOff": {
       "cloudflare_stream": "Camera Live is off. Switch it on once the Cloudflare Stream keys are saved in Admin, API keys (or set as server secrets); until then it says “Not connected yet”.",
+      "cloudflare_realtime": "Camera Live is off. Cloudflare Realtime needs its module on in Admin, Modules, and its two keys saved as server secrets. Then switch camera Live on.",
       "agora": "Camera Live is off. Switch it on once the Agora keys are saved in Admin, API keys (or set as server secrets); until then it says “Not connected yet”.",
       "zoom": "Camera Live is off. Switch it on once the Zoom Video SDK keys are saved in Admin, API keys (or set as server secrets); until then it says “Not connected yet”.",
       "other": "Camera Live is off. Switch it on once you’re ready (Other needs no keys)."
@@ -1406,18 +1520,21 @@
     "provider": "Camera provider",
     "providers": {
       "cloudflare_stream": "Cloudflare Stream Live (default)",
+      "cloudflare_realtime": "Cloudflare Realtime (free up to the monthly limit)",
       "agora": "Agora",
       "zoom": "Zoom (Video SDK)",
       "other": "Other: hosts paste any https link"
     },
     "providerNote": {
       "cloudflare_stream": "Plays inside the page on WebRTC.",
+      "cloudflare_realtime": "Plays inside the page. Uses the same free video as calls and Meetings, and stops at your monthly limit.",
       "agora": "Plays inside the page with Agora’s player.",
       "zoom": "Plays inside the page with Zoom’s Video SDK.",
       "other": "Hosts paste any https link instead of using the camera. HLS streams and video files play inside the page; other sites get a “Join live” button, because the page never frames a site it doesn’t know."
     },
     "keepProvider": "Sessions already live keep the provider they started on.",
     "replaysTo": "Replays go to Cloudflare Stream.",
+    "replaysNeedStream": "Without Cloudflare Stream’s keys there is no replay, and the page says so.",
     "cameraOn": "Camera Live is on",
     "hosts": "Who may go live from the camera",
     "hostOptions": {
@@ -1457,6 +1574,18 @@
     "capHint": "At most the free {{n}} GB a month, so video never costs money. Cloudflare charges past that, so the site stops first.",
     "warn": "Warn me at (percent of the cap)",
     "warnHint": "You get one notice a month when video reaches this point."
+  },
+  "LiveVideo": {
+    "moduleOff": "The Cloudflare Realtime module is off, so camera Live can’t start yet. Switch it on in Admin, Modules.",
+    "title": "Live video this month (estimate)",
+    "used": "Live video used this month",
+    "others": "Calls and Meetings used {{n}} GB. Together they share {{cap}} GB a month.",
+    "atCap": "The limit is reached: no new Live can start and nobody new can watch until next month, unless you raise it.",
+    "nearCap": "Nearly at the limit.",
+    "cap": "Live’s monthly limit (GB)",
+    "capHint": "A part of the shared {{n}} GB, so Live can’t use up what calls and Meetings need.",
+    "viewers": "Most people watching one Live",
+    "viewersHint": "From 1 to 500. A full Live uses about {{gb}} GB an hour."
   },
   "PictureToggle": {
     "shown": "Picture shown over the banner.",
@@ -2342,9 +2471,9 @@
       "find_collaborators": "Find collaborators",
       "cast_or_crew": "Cast or crew a project",
       "learn_and_grow": "Learn and grow",
-      "get_work_seen": "Get my work seen",
+      "get_work_seen": "Share my work",
       "find_paid_work": "Find paid work",
-      "come_to_events": "Come to events"
+      "come_to_events": "Attend events"
     },
     "signedUp": "Signed up {{date}}",
     "invitedOn_one": "Invited {{date}}",
@@ -2398,7 +2527,7 @@
         "4": "How to earn your year",
         "5": "Show us your work",
         "6": "A note from Joseph",
-        "7": "Beta testing begins",
+        "7": "Pilot testing begins",
         "A": "You earned points",
         "B": "You reached a new level",
         "C": "We miss you"
@@ -2440,7 +2569,9 @@
       "link": "a link",
       "nothing": "Nothing reported for this email yet.",
       "note": "Opens can be counted automatically by Apple Mail; clicks are the reliable signal."
-    }
+    },
+    "social": "Social profile",
+    "whyOther": "Other: {{text}}"
   },
   "FrontSite": {
     "title": "Front site sections",
@@ -2599,6 +2730,134 @@
     "howCounted": "How these are counted",
     "countingSince": "Counting since {{day}}."
   },
+  "LevelsCard": {
+    "title": "Member levels",
+    "intro": "Membership stays free. These are the levels and what each one opens. A module's level is set in its “Who can use it” box below; this list follows those settings. No prices are charged here.",
+    "ladder": "Collective+ levels is off: each level includes every level listed before it (a ladder), as it always has.",
+    "separate": "Collective+ levels is on: Collective+ Talent and Collective+ Creator are separate options and neither includes the other. Collective+ Emerging is the base both build on, and Studio includes everything.",
+    "unlocks": "Unlocks: {{list}}.",
+    "modulesEveryone": "Modules open to everyone: {{list}}.",
+    "modulesAdded": "Modules open at this level beyond Community: {{list}}.",
+    "none": "none yet",
+    "offModule": "{{name}} (switched off)",
+    "talentCreatorOn": "One account and one profile: level Collective+ Creator with Talent added. Members can choose it as a path in Settings, Membership, or a Super Admin gives a member's level plus a {{talent}} or {{creator}} extra.",
+    "talentCreatorOff": "Offered while Collective+ levels is on.",
+    "studioSoon": "Not available to members yet: no one can choose or pay for it. Members who already have it keep it.",
+    "howToChange": "To change who can use a module, open it below and choose its level in “Who can use it”."
+  },
+  "LevelsEditor": {
+    "summary": "{{levels}} levels. {{count}} of {{total}} modules open to everyone.",
+    "intro": "Community membership is free. Open a level to see what it gives, or to edit it. The module ticks here and the “Who can use it” boxes below are the same setting, so they always agree.",
+    "alwaysOpen": "Signing in, a member’s own profile and settings, and reporting and blocking are always open to everyone. They are not on these lists, so no level can lose them.",
+    "opens_one": "Opens {{count}} module",
+    "opens_other": "Opens {{count}} modules",
+    "adminsOnly": "Admins only for now: {{list}}.",
+    "edit": "Edit",
+    "editLevel": "Edit {{name}}",
+    "formLabel": "Editing {{name}}",
+    "name": "Shown name",
+    "nameHint": "Leave it empty for the built in name, {{name}}.",
+    "unlocksField": "Unlocks list, one line each",
+    "unlocksHint": "Leave it empty for the built in list.",
+    "unlocksHintNone": "Leave it empty for no list of its own.",
+    "languages": "Your own words show as you type them in every language. The built in ones are translated.",
+    "price": "Monthly price for new sign ups, in US dollars",
+    "priceHint": "Now {{price}}. Members who already pay keep the price they joined at.",
+    "free": "Community is always free, so it has no price to edit.",
+    "priceUnknown": "The price can’t be read right now, so it can’t be edited.",
+    "modules": "Modules this level opens",
+    "modulesHint": "Ticking a module here changes it for this level only. Some actions inside a module, such as posting a job, keep a level of their own.",
+    "canLook": "others can look",
+    "off": "switched off",
+    "adminsTag": "admins only now",
+    "lastLevel": "No other level opens this one. To close it to everyone, switch the module off below.",
+    "lastLive": "No other level opens Live. Without this tick it is for admins only.",
+    "both": "{{both}} holds {{talent}} and {{creator}}, and opens what either of them opens. To change its modules, edit one of those two.",
+    "bothOff": "With Collective+ levels off, {{both}} isn’t offered and has no modules of its own.",
+    "alsoTitle": "This also changes {{both}}",
+    "also": "{{both}} holds {{talent}} and {{creator}}, so these modules change for it too: {{list}}.",
+    "alsoAgree": "Yes, change {{both}} too",
+    "needAgree": "Tick the box to change {{both}} too, or undo those modules.",
+    "saved": "Saved.",
+    "partly": "Some of the changes were saved. The rest are still in the form.",
+    "confirmTitle": "Change the price of {{name}}?",
+    "confirm": "From {{old}} to {{next}} a month, for new sign ups only. Members who already pay keep the price they joined at, also when it renews.",
+    "confirmStripe": "Paid sign up opens again at the new price once the matching Stripe price is saved in Admin, Billing.",
+    "confirmYes": "Change the price",
+    "back": "Go back",
+    "refused": {
+      "nameLong": "Keep the name to 40 characters.",
+      "nameTaken": "Another level already has that name.",
+      "listLong": "Keep the Unlocks list to 8 lines.",
+      "lineLong": "Keep each Unlocks line to 80 characters.",
+      "price": "Type a monthly price from $0.50 to $500.00, like 12.99.",
+      "priceMoved": "The price changed while you were editing. Check it and try again."
+    }
+  },
+  "CardEdit": {
+    "edit": "Edit",
+    "editCard": "Edit card",
+    "editLabel": "Edit {{name}}’s card",
+    "title": "Edit {{name}}’s card",
+    "description": "Changes are saved to this card only. Its status stays the same and nothing is sent.",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "pronouns": "Pronouns (optional)",
+    "email": "Email",
+    "emailHint": "This card was already invited. If you change the email, the old invite link stops working; use Invite again to send a fresh one to the new address.",
+    "roles": "Roles",
+    "rolePrimary": "Primary role",
+    "roleSecondary": "Second role (optional)",
+    "roleThird": "Third role (optional)",
+    "chooseRole": "Choose a role",
+    "noRole": "None",
+    "legacyRole": "They wrote “{{role}}” under Something else. Choose the closest role from the list; their own words stay on the card for reference.",
+    "needPrimary": "Choose a primary role.",
+    "roleOrder": "Choose the second role before the third.",
+    "duplicateRole": "Each role can only be chosen once.",
+    "place": "Place",
+    "country": "Country",
+    "chooseCountry": "Choose a country",
+    "state": "State or region (optional)",
+    "city": "City",
+    "placeLabel": "Place as shown (optional)",
+    "placeHint": "Shown on the card in place of the city, region and country.",
+    "workLink": "Work link (optional)",
+    "why": "Why they are joining",
+    "bio": "Short bio (optional)",
+    "bioCount": "{{count}} of {{max}} characters",
+    "photo": "Photo",
+    "photoNone": "No photo yet.",
+    "photoCurrent": "This card has a photo.",
+    "photoNew": "New photo chosen: {{name}}",
+    "photoRemoved": "The photo will be removed when you save.",
+    "photoChoose": "Choose a new photo",
+    "photoRemove": "Remove photo",
+    "photoKeep": "Keep the current photo",
+    "photoHint": "JPEG only, at most 300 KB. The photo stays private: only Super Admins see it.",
+    "photoNotJpeg": "Choose a JPEG photo.",
+    "photoTooBig": "That photo is larger than 300 KB.",
+    "save": "Save changes",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "edited": "Edited {{date}}",
+    "whyOther": "Other (optional)",
+    "social": "Social profile",
+    "socialPlatform": "Platform",
+    "socialUrl": "Profile address",
+    "socialNone": "None",
+    "socialHint": "Both or neither. Use the full address, starting with https://.",
+    "platforms": {
+      "instagram": "Instagram",
+      "tiktok": "TikTok",
+      "youtube": "YouTube",
+      "vimeo": "Vimeo",
+      "linkedin": "LinkedIn",
+      "x": "X",
+      "facebook": "Facebook",
+      "other": "Other"
+    }
+  },
   "InvitationCard": {
     "status": {
       "not_sent": "Not sent",
@@ -2713,7 +2972,9 @@
       "removed": "Removed.",
       "archived": "Archived.",
       "unarchived": "Back in the list.",
-      "resent": "Invite email resent to {{name}}."
+      "resent": "Invite email resent to {{name}}.",
+      "emailSent": "Email sent to {{name}}.",
+      "emailResent": "Email sent again to {{name}}."
     },
     "filters": "Filter requests",
     "filter": {
@@ -2748,6 +3009,181 @@
     "empty": "No requests match.",
     "panelLabel": "Card for {{name}}",
     "showMore_one": "Show {{count}} more",
-    "showMore_other": "Show {{count}} more"
+    "showMore_other": "Show {{count}} more",
+    "send": {
+      "tileSend": "Send email {{number}}, {{email}}, to {{name}}",
+      "tileResend": "Resend email {{number}}, {{email}}, to {{name}}",
+      "sendNow": "Send now",
+      "resend": "Resend",
+      "reason": {
+        "website": "The website sends this one when someone signs up.",
+        "not_set_up": "This email isn’t set up to send yet.",
+        "joined": "They have already joined.",
+        "archived": "The card is archived. Unarchive it first.",
+        "unsubscribed": "They unsubscribed, so no email goes to them.",
+        "no_email": "This card has no email address."
+      },
+      "preview": "Preview",
+      "previewLabel": "Preview {{email}} as this person gets it (opens in a new tab)",
+      "previewExact": "Preview the exact email (opens in a new tab)",
+      "askSend": "Send “{{email}}” to {{name}}?",
+      "askResend": "Resend “{{email}}” to {{name}}?",
+      "whySend": "{{name}} ({{address}}) gets this email now, from the Collective’s address.",
+      "whyResend": "{{name}} ({{address}}) already had this email. They get it again now, with the same join link.",
+      "yesSend": "Send it",
+      "yesResend": "Resend it",
+      "previewKicker": "Email preview",
+      "previewNote": "Exactly as it goes out, with their first name. Every link here is turned off, the unsubscribe link too.",
+      "previewLoading": "Loading the email…",
+      "previewFailed": "The preview couldn’t be loaded. Close this tab and try again from the card.",
+      "subject": "Subject",
+      "previewFrame": "Preview of {{email}}",
+      "plainText": "The plain-text version"
+    },
+    "batch": {
+      "group": "Batch send",
+      "which": "Email",
+      "byWebsite": "sent by the website",
+      "notSetUp": "not set up yet",
+      "button": "Batch send all",
+      "title": "Batch send “{{email}}”",
+      "chooseWhy": "Choose who gets it. Next you’ll see exactly how many and who is skipped; nothing is sent until you say so.",
+      "review": "Review",
+      "who": "Who gets it",
+      "whoFilter_one": "Everyone in the list as filtered now who hasn’t had it ({{count}} card)",
+      "whoFilter_other": "Everyone in the list as filtered now who hasn’t had it ({{count}} cards)",
+      "whoPicked_one": "Only the card you picked ({{count}})",
+      "whoPicked_other": "Only the cards you picked ({{count}})",
+      "includeSent": "Also send it again to people who already had it",
+      "askSend_one": "Send “{{email}}” to {{count}} person?",
+      "askSend_other": "Send “{{email}}” to {{count}} people?",
+      "nobody": "Nobody to send this to",
+      "why_one": "{{count}} email goes out, one per person, a few at a time within Brevo’s daily limit.",
+      "why_other": "{{count}} emails go out, one per person, a few at a time within Brevo’s daily limit.",
+      "whyResend_one": "{{count}} email goes out, including to anyone who already had it.",
+      "whyResend_other": "{{count}} emails go out, including to anyone who already had it.",
+      "yes_one": "Send to {{count}}",
+      "yes_other": "Send to {{count}}",
+      "count_one": "{{count}} of {{asked}} gets it.",
+      "count_other": "{{count}} of {{asked}} get it.",
+      "skip": {
+        "alreadySent_one": "{{count}} skipped: already had it",
+        "alreadySent_other": "{{count}} skipped: already had it",
+        "unsubscribed_one": "{{count}} skipped: unsubscribed",
+        "unsubscribed_other": "{{count}} skipped: unsubscribed",
+        "noEmail_one": "{{count}} skipped: no email address",
+        "noEmail_other": "{{count}} skipped: no email address",
+        "notEligible_one": "{{count}} skipped: joined, archived or removed",
+        "notEligible_other": "{{count}} skipped: joined, archived or removed"
+      },
+      "preview": "Preview it as {{name}} gets it (opens in a new tab)",
+      "sending": "Sending “{{email}}”…",
+      "finished": "“{{email}}” sent",
+      "progress": "{{sent}} of {{total}} sent.",
+      "progressLabel": "Batch progress",
+      "close": "Close",
+      "stopped": {
+        "daily_limit": "Brevo’s emails for today are used up. {{remaining}} left: run the same batch again tomorrow (nobody gets it twice).",
+        "email_service": "The email service isn’t answering. {{remaining}} left: try the batch again later (nobody gets it twice)."
+      },
+      "done": "Done. Sent: {{sent}}. Not sent: {{failed}}."
+    },
+    "wording": {
+      "edit": "Edit wording",
+      "title": "Edit the wording",
+      "intro": "Change the subject line and the words. Saving makes a draft; nothing that is sent changes until you approve it.",
+      "locked": "The layout, the join button’s link, the signature, the footer, the unsubscribe link and the address stay as they are and can’t be changed here.",
+      "close": "Close the editor",
+      "loading": "Loading the wording…",
+      "loadFailed": "The wording couldn’t be loaded. Close this tab and try again from the card.",
+      "draftWaiting": "Version {{version}} is a draft waiting for your approval.",
+      "reviewDraft": "Review and approve",
+      "field": {
+        "subject": "Subject line",
+        "heading": "Heading",
+        "greeting": "Greeting",
+        "body": "Message",
+        "button": "Button words",
+        "small": "Small print"
+      },
+      "canUse": "You can use:",
+      "noPlaceholders": "No placeholders here.",
+      "mustKeep": "Must keep:",
+      "count": "{{used}} / {{max}} characters",
+      "problem": {
+        "missing": "This can’t be empty.",
+        "too_long": "This is longer than {{max}} characters.",
+        "new_line": "This has to fit on one line.",
+        "bad_characters": "This has hidden characters that can’t be sent. Type it again.",
+        "link": "Links can’t go in the words. The button already carries the join link.",
+        "unknown_placeholder": "{{placeholder}} doesn’t work here.",
+        "broken_placeholder": "A placeholder is broken. Write it with two curly braces on each side.",
+        "required_placeholder": "Keep {{placeholder}} here.",
+        "not_editable": "This part can’t be changed."
+      },
+      "fixFirst": "Fix the marked parts to save.",
+      "noChanges": "Nothing has changed yet.",
+      "saveNote": "Saving makes a draft. Emails keep the current words until you approve it.",
+      "saveDraft": "Save draft",
+      "reviewTitle": "Check version {{version}} before it’s used",
+      "reviewNote": "Before is what goes out now; After is the draft. Every link is turned off in both.",
+      "before": "Before: version {{version}} (in use now)",
+      "beforeBuiltIn": "Before: the original words (in use now)",
+      "after": "After: draft version {{version}}",
+      "approve": "Approve and use",
+      "backToEdit": "Back to editing",
+      "approveNote": "From then on, every invite email sent uses these words.",
+      "approved": "Version {{version}} is approved. Every invite email sent from now on uses it.",
+      "restored": "Version {{version}} is back as a new draft (version {{draft}}). Check it and approve it to use it.",
+      "restoredBuiltIn": "The original words are back as a new draft (version {{draft}}). Check them and approve them to use them.",
+      "history": "Every version",
+      "version": "Version {{version}}",
+      "status": {
+        "live": "In use",
+        "draft": "Draft",
+        "earlier": "Used before"
+      },
+      "fromBuiltIn": "copy of the original words",
+      "fromVersion": "copy of version {{version}}",
+      "savedBy": "Saved by {{name}}, {{at}}",
+      "approvedBy": "Approved by {{name}}, {{at}}",
+      "someone": "a former member",
+      "restore": "Restore",
+      "restoreLabel": "Restore version {{version}} as a new draft",
+      "builtIn": "The original words",
+      "builtInNote": "The words this email had before any edits.",
+      "restoreBuiltInLabel": "Restore the original words as a new draft",
+      "goldHint": "Put a word between asterisks, like *ready*, to show it in gold."
+    },
+    "insights": {
+      "title": "Tracking",
+      "strip": "{{delivered}}, {{opened}}, {{clicked}}",
+      "yes": {
+        "delivered": "delivered",
+        "opened": "opened",
+        "clicked": "clicked"
+      },
+      "no": {
+        "delivered": "not delivered yet",
+        "opened": "not opened yet",
+        "clicked": "not clicked yet"
+      },
+      "notYet": "Not yet",
+      "lastOf_one": "Once, {{when}}",
+      "lastOf_other": "{{count}} times, last {{when}}",
+      "appleNote": "Apple Mail can count an email as opened when the person never opened it, so opens can be too high. Clicks are the reliable signal.",
+      "websiteCopy": "The website sends this one, so its copy stays with the website.",
+      "viewCopy": "View sent copy",
+      "viewCopyLabel": "View the sent copy of {{email}} (opens in a new tab)",
+      "copyKicker": "Sent copy",
+      "copyNote": "What this email said when it went out, with their first name. Every link is turned off, the unsubscribe link too.",
+      "copyLoading": "Loading the sent copy…",
+      "copyFailed": "The sent copy couldn’t be loaded. Close this tab and try again from the card.",
+      "noCopy": "No copy was kept for this email. It went out before sent copies were switched on, or it hasn’t been sent yet.",
+      "whichSend": "Which send:",
+      "sentAt": "Sent",
+      "wording": "Words",
+      "copyFrame": "Sent copy of {{email}}"
+    }
   }
 }

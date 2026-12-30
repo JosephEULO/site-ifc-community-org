@@ -30,12 +30,15 @@ function CardPhoto({ card: c, name, size }: { card: OnboardingSignup; name: stri
     io.observe(box.current);
     return () => io.disconnect();
   }, [c.hasPhoto, seen]);
+  // signup_card_edit: a photo the Super Admin replaced or removed is asked for again (the key carries when the card was edited).
+  const edited = c.edited?.editedAt;
   useEffect(() => {
-    if (!c.hasPhoto || !seen) return undefined;
+    if (!c.hasPhoto) { setSrc(undefined); return undefined; }
+    if (!seen) return undefined;
     let gone = false;
-    void cardPhotoUrl(`${account.id}:${c.id}`, () => onboardingCardPhoto(viewer, c.id)).then((url) => { if (!gone && url) setSrc(url); });
+    void cardPhotoUrl(`${account.id}:${c.id}${edited ? `:${edited}` : ''}`, () => onboardingCardPhoto(viewer, c.id)).then((url) => { if (!gone && url) setSrc(url); });
     return () => { gone = true; };
-  }, [c.id, c.hasPhoto, seen, viewer, account.id]);
+  }, [c.id, c.hasPhoto, seen, viewer, account.id, edited]);
   return <span ref={box} data-avatar={src ? 'photo' : 'initials'} className="shrink-0"><Avatar member={{ displayName: name, avatar: { from: '#2a2118', to: '#0b0b0d', alt: name, src } }} size={size} liveAs={null} onlineDot={false} /></span>;
 }
 

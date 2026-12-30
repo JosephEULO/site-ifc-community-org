@@ -24,6 +24,7 @@
 // Not here: the senders (send-newsletter, send-push, newsletter_claim_batch, newsletter_mark, push_claim_batch, push_mark,
 // prune_push_outbox): the scheduler called them every few minutes, not the app. The deliveries and pushes queued here
 // wait in newsletter_deliveries and push_outbox for them, exactly as on Supabase.
+import { callPushChoice, setCallPushStatement } from '../callPush.js';
 import { anyone, member } from '../policies.js';
 import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
@@ -31,6 +32,7 @@ import { Problems, btrim, chars } from '../rules/profile.js';
 import { serviceModuleReady } from './services.js';
 import { gateOpen } from '../modules.js';
 import { ACCOUNT_SENDER_NAME } from '../email.js';
+import { signatureAreaBlock, signatureAreaOptions } from '../emailSignatureArea.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -381,7 +383,7 @@ async function setNewsletterOptIn({ env, actor, request }) {
 }
 
 /** private.newsletter_drop_visitor */
-async function dropVisitorStatements(env, visitor) {
+export async function dropVisitorStatements(env, visitor) {
   if (await env.DB.prepare("select 1 from newsletter_deliveries where subscriber_id = ?1 and status = 'sending'").bind(visitor).first()) {
     return [
       env.DB.prepare('update newsletter_subscribers set confirmed_at = null, confirm_token_hash = null, consented_at = min(consented_at, ?2) where id = ?1').bind(visitor, ago(8 * DAY)),
@@ -503,8 +505,10 @@ const emailLang = (lang) => {
 };
 const escapeHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 /** _shared/brevo.ts renderConfirmEmail */
-function renderConfirmEmail(confirmUrl, w, lang) {
+function renderConfirmEmail(confirmUrl, w, lang, areaOpts = {}) {
   const url = escapeHtml(confirmUrl);
+  // The sign-up email's signature area (EM-SIG-001): its footer has the company, the nonprofit line and the address.
+  const area = signatureAreaBlock({ ...areaOpts, lang: emailLang(lang), reason: w.small });
   const html = [
     `<!doctype html><html lang="${/^[a-z]{2,3}$/.test(lang) ? lang : 'en'}"><body style="margin:0;padding:24px;background:#f6f4ef;font-family:Georgia,serif;color:#1d1b18">`,
     '<div style="max-width:600px;margin:0 auto;background:#ffffff;padding:32px;border-radius:8px">',
@@ -512,9 +516,11 @@ function renderConfirmEmail(confirmUrl, w, lang) {
     `<p style="font-size:16px;line-height:1.6;margin:0 0 20px">${escapeHtml(w.body)}</p>`,
     `<p style="margin:0 0 24px"><a href="${url}" style="display:inline-block;background:#1d1b18;color:#ffffff;font-family:Arial,sans-serif;font-size:15px;text-decoration:none;padding:12px 20px;border-radius:6px">${escapeHtml(w.button)}</a></p>`,
     `<p style="font-family:Arial,sans-serif;font-size:12px;line-height:1.5;color:#6b665c">${escapeHtml(w.small)}</p>`,
-    '</div></body></html>',
+    '</div>',
+    area.html,
+    '</body></html>',
   ].join('');
-  return { subject: w.subject, html, text: `${w.textIntro}\n${confirmUrl}\n\n${w.small}` };
+  return { subject: w.subject, html, text: `${w.textIntro}\n${confirmUrl}\n\n${w.small}\n\n${area.text}` };
 }
 /** _shared/newsletterSignup.ts confirmLink */
 const confirmLink = (appOrigin, token) => {
@@ -625,7 +631,7 @@ async function signUpForNewsletter({ env, request }) {
     await env.DB.prepare('update newsletter_subscribers set lang = ?2 where email = ?1').bind(r.email, lang).run();
     const cfg = brevoConfig(env);
     if (cfg) {
-      const sent = await sendConfirmEmail(cfg, r.email, renderConfirmEmail(confirmLink(env.APP_ORIGIN, r.token), CONFIRM_WORDS[lang], lang));
+      const sent = await sendConfirmEmail(cfg, r.email, renderConfirmEmail(confirmLink(env.APP_ORIGIN, r.token), CONFIRM_WORDS[lang], lang, signatureAreaOptions(env)));
       // public.newsletter_count_sent
       if (sent.sent) {
         await env.DB.prepare('insert into newsletter_daily (day, confirms) values (?1, 1) on conflict (day) do update set confirms = newsletter_daily.confirms + 1').bind(nyToday()).run();
@@ -792,7 +798,9 @@ async function pushConfig({ env, actor }) {
   const on = await serviceModuleOn(env, 'push_notifications');
   const appId = actor.signedIn && on && typeof env.ONESIGNAL_APP_ID === 'string' && env.ONESIGNAL_APP_ID.trim() !== '' ? env.ONESIGNAL_APP_ID.trim() : null;
   const optIn = actor.signedIn ? ((await env.DB.prepare('select push_opt_in as v from account_settings where profile_id = ?1').bind(actor.id).first())?.v ?? 0) === 1 : false;
-  return json({ available: on && serviceModuleReady(env, 'push_notifications'), appId, optIn });
+  // calls: their choice about "X is calling you" (messenger_call_push); left out while that switch is off.
+  const calls = actor.signedIn && on ? await callPushChoice(env, actor.id) : undefined;
+  return json({ available: on && serviceModuleReady(env, 'push_notifications'), appId, optIn, ...(calls === undefined ? {} : { calls }) });
 }
 
 /** public.set_push_opt_in: turning it off also drops pushes still waiting. */
@@ -807,6 +815,18 @@ async function setPushOptIn({ env, actor, request }) {
     if (!want) out.push(env.DB.prepare("update push_outbox set status = 'skipped' where profile_id = ?1 and status = 'queued'").bind(actor.id));
     await env.DB.batch(out);
     return json(want);
+  });
+}
+
+/** POST /push/calls { on }: the Calls choice in Settings (messenger_call_push). Turning it off always works. */
+async function setPushCalls({ env, actor, request }) {
+  return run(async () => {
+    const d = await readJson(request);
+    if (!actor.signedIn) refuse('Sign in to change your notification settings.');
+    const on = d.on === true;
+    if (on && (await callPushChoice(env, actor.id)) === undefined) refuse("Call notifications aren't switched on yet.");
+    await setCallPushStatement(env, actor.id, on).run();
+    return json(on);
   });
 }
 
@@ -851,5 +871,6 @@ export const outreachRoutes = [
   { method: 'POST', path: '/service-settings', module: 'services', allow: anyone, handler: saveServiceSettings },
   { method: 'GET', path: '/push/config', module: 'push_notifications', allow: anyone, handler: pushConfig },
   { method: 'POST', path: '/push/opt-in', module: 'push_notifications', allow: anyone, handler: setPushOptIn },
+  { method: 'POST', path: '/push/calls', module: 'push_notifications', allow: anyone, handler: setPushCalls },
   { method: 'GET', path: '/push/admin', module: 'push_notifications', allow: member, handler: pushAdminStatus },
 ];

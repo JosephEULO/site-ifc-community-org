@@ -14,7 +14,7 @@
     "homeFor": "A home for <em>independent storytellers.</em>",
     "memberIntro": "See what the community is making, share your latest work, and find your next collaborator.",
     "visitorIntro": "Connect with actors, artists and filmmakers. Share your work, learn together, and find where you belong.",
-    "joinFree": "Join the Collective, free",
+    "joinFree": "Request an invite",
     "meet": "Meet the community"
   },
   "CalmWelcome": {
@@ -78,7 +78,7 @@
     "noComments": "No comments yet. Start the conversation.",
     "writeComment": "Write a comment",
     "commentPlaceholder": "Add respectful, useful feedback…",
-    "joinToComment": "<a>Join the Collective</a> to comment and react.",
+    "joinToComment": "<a>Request an invite</a> to comment and react.",
     "readOnly": "A preview. Join the chapter to read the replies and take part."
   },
   "PostMenu": {

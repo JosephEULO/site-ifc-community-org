@@ -65,7 +65,7 @@ test('video links are YouTube or Vimeo only (private.is_reel_link)', () => {
 
 test('sharing a film: the checks, the tier and five a day (submit_film)', async () => {
   assert.equal((await post(null, '/films', film())).status, 401);
-  assert.deepEqual((await post(ben, '/films', film())).body.errors, ['Sharing Rough Cuts starts at the Filmmaker tier.']);
+  assert.deepEqual((await post(ben, '/films', film())).body.errors, ['Sharing Rough Cuts starts at Collective+ Creator.']);
   assert.deepEqual((await post(ana, '/films', film({ kind: 'trailer' }))).body.errors, ['Choose Rough Cuts or the Screening room.']);
   const bad = await post(ana, '/films', film({ title: 'x', logline: 'short', videoUrl: 'https://example.com/a.mp4', runtimeMinutes: 900, consentRights: false, consentPeople: false, audience: 'everyone' }));
   assert.deepEqual(bad.body.errors, ['Give the film a title (2 to 100 characters).', 'Write a logline of 10 to 300 characters.',
@@ -87,7 +87,7 @@ test('sharing a film: the checks, the tier and five a day (submit_film)', async 
 
   // A tier grant counts; an ended one doesn't (private.effective_tier).
   await w.db.prepare("insert into tier_grants (profile_id, tier, ends_at) values (?1, 'filmmaker', ?2)").bind(dee.id, '2020-01-01T00:00:00.000Z').run();
-  assert.deepEqual((await post(dee, '/films', film())).body.errors, ['Sharing Rough Cuts starts at the Filmmaker tier.']);
+  assert.deepEqual((await post(dee, '/films', film())).body.errors, ['Sharing Rough Cuts starts at Collective+ Creator.']);
   await w.db.prepare('update tier_grants set ends_at = null where profile_id = ?1').bind(dee.id).run();
   for (let i = 0; i < 5; i++) assert.equal((await post(dee, '/films', film({ title: 'Take ' + i }))).status, 200);
   assert.deepEqual((await post(dee, '/films', film())).body.errors, ["You've shared 5 films today. Try again tomorrow."]);
@@ -282,7 +282,7 @@ test('the filmmaker’s categories and questions are checked (clean_insight_conf
 });
 
 test('Rough Cuts Insight: sharing, reading, private notes, versions, views and moderation', async () => {
-  assert.deepEqual((await post(ben, '/insight-films', insightFilm())).body.errors, ['Sharing Rough Cuts starts at the Filmmaker tier.']);
+  assert.deepEqual((await post(ben, '/insight-films', insightFilm())).body.errors, ['Sharing Rough Cuts starts at Collective+ Creator.']);
   assert.deepEqual((await post(ana, '/insight-films', insightFilm({ versionLabel: 'x'.repeat(31) }))).body.errors, ['Name the version in up to 30 characters, like V1.']);
   assert.deepEqual((await post(ana, '/insight-films', insightFilm({ opensAt: 'soon' }))).body.errors, ['Check the dates feedback opens and closes.']);
   assert.deepEqual((await post(ana, '/insight-films', insightFilm({ opensAt: '2030-01-02T00:00:00Z', closesAt: '2030-01-01T00:00:00Z' }))).body.errors, ['Feedback has to close after it opens.']);

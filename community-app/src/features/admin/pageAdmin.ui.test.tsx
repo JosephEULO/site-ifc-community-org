@@ -202,12 +202,16 @@ describe('a profile’s banner and picture, in Edit Profile (Joey, Nov 27)', () 
     cleanup();
   });
 
-  it('staff never get another member of staff’s banner and picture: the Super Admin on a Moderator’s profile', async () => {
+  it('SA-001: the Super Admin gets a Moderator’s Edit profile, banner and picture; a Moderator never gets the Super Admin’s', async () => {
     open('/members/sam-whitlock', 'admin');
     await screen.findByRole('heading', { level: 1, name: 'Sam Whitlock' });
-    expect(screen.queryByRole('link', { name: /Edit profile/i })).toBeNull();
+    expect(screen.getAllByRole('link', { name: /Edit profile/i }).length).toBeGreaterThan(0);
     cleanup();
     open('/members/sam-whitlock/edit', 'admin');
+    expect(await screen.findByRole('heading', { name: 'Banner and picture' })).toBeInTheDocument();
+    expect(screen.queryByText(/You can't edit this profile/)).toBeNull();
+    cleanup();
+    open('/members/joseph/edit', 'moderator');
     await screen.findByRole('heading', { level: 1 });
     expect(screen.queryByRole('heading', { name: 'Banner and picture' })).toBeNull();
   });

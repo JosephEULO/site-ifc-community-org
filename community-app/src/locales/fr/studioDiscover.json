@@ -98,11 +98,13 @@
     "tabs": {
       "all": "Tout",
       "people": "Personnes",
+      "near": "Près de moi",
       "projects": "Projets",
       "spaces": "Salons",
       "events": "Événements",
       "opportunities": "Opportunités",
-      "resources": "Ressources"
+      "resources": "Ressources",
+      "nearPeople": "Personnes près de moi"
     },
     "seekingOne": "Recherche {{role}}",
     "titles": {
@@ -203,5 +205,33 @@
       "paid": "Rémunéré",
       "unpaid": "Non rémunéré"
     }
+  },
+  "Near": {
+    "noPlace": "Ajoutez votre ville pour voir ce qui est près de vous",
+    "noPlaceBody": "Votre ville vient de votre profil, jamais de votre appareil.",
+    "addPlace": "Ajouter ma ville",
+    "none": "Rien à proximité pour l’instant",
+    "noneBody": "Rien ne s’affiche encore autour de {{place}}.",
+    "browse": "Parcourir par lieu",
+    "title": "Près de moi",
+    "intro": "Personnes, projets, événements, missions et opportunités autour de {{place}}.",
+    "introEmpty": "Personnes, projets, événements, missions et opportunités autour de vous.",
+    "people": "Personnes",
+    "projects": "Projets",
+    "events": "Événements",
+    "gigs": "Missions",
+    "opportunities": "Opportunités",
+    "nothingYet": "Rien près de vous pour l’instant : {{list}}.",
+    "photoLabel": "En-tête de Près de moi",
+    "chapter": "Votre chapitre local",
+    "openToWork": "Disponibles pour travailler",
+    "newMembers": "Nouveaux membres",
+    "crews": "Équipes indé",
+    "screenings": "Projections",
+    "online": "En ligne avec le Collective",
+    "onlineBody": "Ouvert à tous les membres, où que vous soyez.",
+    "onlinePlaces": "Toujours ouvert en ligne",
+    "remoteGig": "Mission à distance",
+    "remoteCall": "Casting à distance"
   }
 }

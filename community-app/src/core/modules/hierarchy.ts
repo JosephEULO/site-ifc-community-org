@@ -12,7 +12,8 @@
  * The `Record<CommunityModuleId, …>` type makes a new switch without a level a type error; catalog.sync.test.ts checks
  * that every parent exists.
  */
-import type { CommunityModuleId } from '../api/adminStore';
+import type { CommunityModuleId, KitModuleId } from '../api/adminStore';
+import { KIT_MANIFESTS } from './kit';
 
 export type ModuleLevel = 'core' | 'module' | 'feature' | 'connector' | 'app' | 'lab';
 export const LEVELS: readonly ModuleLevel[] = ['core', 'module', 'feature', 'connector', 'app', 'lab'];
@@ -44,10 +45,14 @@ export const HIERARCHY: Record<CommunityModuleId, Entry> = {
   distributor_report_card: m(), challenges: m(), connections: m(), languages: m(), member_perks: m(), member_score: m(),
   badges: m(), chapters: m(), independent_crews: m(), onboarding: m(), legal_policies: m(), member_card: m(), report_bug: m(),
   // Features
-  member_location: f('members'), role_colors: f('members'), member_accent: f('core_profiles'), profile_banner_v2: f('core_profiles'), online_dots: f('members'),
+  member_location: f('members'), role_colors: f('members'), role_categories_v2: f('core_profiles'), member_accent: f('core_profiles'), member_themes: f('core_profiles'), profile_banner_v2: f('core_profiles'), online_dots: f('members'),
   member_card_links: f('members'), search_member_cards: f('members'), short_referral_links: f('onboarding'), invite_page_welcome: f('core_profiles'), copy_invite_link: f('core_profiles'), founding_member_badge: f('core_profiles'),
   invite_to_front_signup: f('onboarding'), invite_request_credit: f('onboarding'),
   account_hibernation: m(),
+  member_actions: m(),
+  email_send_controls: f('onboarding'), // also needs admin_card_v2 (checked by its routes and screens)
+  email_insights: f('onboarding'), // also needs email_tracking (checked by its routes, job and screens)
+  member_activity_page: m(),
   link_hints: m(),
   guided_tour: m(),
   beta_builder_scorecard: m(),
@@ -57,20 +62,28 @@ export const HIERARCHY: Record<CommunityModuleId, Entry> = {
   front_door_v2: f('onboarding'),
   email_tracking: f('onboarding'),
   admin_card_v2: f('onboarding'),
+  signup_card_edit: f('onboarding'),
   collective_plus: m(),
+  teen_membership: m(), teen_jurisdiction_rules: f('teen_membership'),
   feature_suggestions: m(),
+  feedback_card: m(),
   bug_report_v2: f('report_bug'),
   profile_required: f('core_profiles'),
-  code_of_conduct: m(),
+  handle_choice: f('core_profiles'), quiet_online_dot: f('core_profiles'), chat_icon_setting: f('messages'), member_notice_emails: f('core_profiles'),
+  code_of_conduct: m(), kindness_code_v2: f('code_of_conduct'), kindness_cards_split: f('code_of_conduct'),
   member_projects: f('projects'), project_details: f('projects'), listing_archive: f('jobs'), job_images: f('jobs'),
+  casting_self_tapes: f('casting'), casting_open_window: f('casting'), casting_rules_sides: f('casting'), casting_fair_play: f('casting'), casting_review_room: f('casting'), audition_tracker: f('casting'),
   screening_film_details: f('screening'), rough_cut_events: f('rough_cuts'), luminary_badge: f('badges'), collective_fellow: f('badges'), green_rooms: f('core_spaces'),
   event_networking: f('events'), engagement_tracker: f('events'), newsletter_signup: f('newsletter'),
   comment_reactions: f('core_feed'), saved_everything: f('core_profiles'),
-  message_member_search: f('messages'), delete_notifications_messages: f('messages'), docked_desktop_chat: f('messages'),
+  message_member_search: f('messages'), delete_notifications_messages: f('messages'), docked_desktop_chat: f('messages'), messenger_chat_heads: f('messages'),
+  near_me: m(),
+  messenger_call_push: f('messages'), // also needs messenger_chat_heads and push_notifications (checked on the data service)
+  messenger_group_calls: f('messages'), // also needs messenger_chat_heads (checked by its routes and screens); a parent must be a module
   chat_photos: f('messages'), message_reactions: f('messages'), read_receipts: f('messages'),
   messenger_notifications_help: f('messages'), staff_message_anyone: f('messages'), bug_screenshots: f('report_bug'),
   signin_passkeys: f('core_signin'), signin_linking: f('core_signin'), facebook_email_fallback: f('core_signin'),
-  demo_content: f('core_admin'), admin_in_profile_menu: f('core_admin'), view_as: f('core_admin'),
+  demo_content: f('core_admin'), newsletter_subscribers_view: f('core_admin'), admin_in_profile_menu: f('core_admin'), view_as: f('core_admin'), member_levels_editor: f('core_admin'),
   guide_skills: f('core_guides'), guide_memory: f('core_guides'), chapter_directory: f('chapters'), chapter_gap_hints: f('chapters'), chapter_rooms: f('chapters'), chapter_auto_join: f('chapters'), chapter_roles: f('chapters'), chapter_leadership_calls: f('chapters'), chapter_elections: f('chapters'), chapter_production_guide: f('chapters'), chapter_venues: f('chapters'), chapter_challenges_vs: f('chapters'), chapter_meetup_rhythm: f('chapters'), chapter_archive_ui: f('chapters'), chapter_wall: f('chapters'),
   // The menu group switches only matter while Grouped menu is on.
   group_everyday: f('grouped_menu'), group_people: f('grouped_menu'), group_rooms_events: f('grouped_menu'),
@@ -84,6 +97,9 @@ export const HIERARCHY: Record<CommunityModuleId, Entry> = {
   // Lab: experiments and new looks
   grouped_menu: l(), lab_page_look: l(), admin_overview_look: l(), mobile_layout_v2: l(), email_template_v2: l(), film_icons: l(), logo_hover: l(),
   cinematic_event_page: l('events'), event_cards: l('events'), events_one_line_filters: l('events'), guest_preview: l(),
+  group_production: f('grouped_menu'), group_learning: f('grouped_menu'),
+  // Kit modules (modules/<id>/module.json): a module, or a feature under its parent.
+  ...(Object.fromEntries(KIT_MANIFESTS.map((k) => [k.id, k.kind === 'feature' ? f(k.parent as CommunityModuleId | CoreAreaId) : m()])) as Record<KitModuleId, Entry>),
 };
 
 /**

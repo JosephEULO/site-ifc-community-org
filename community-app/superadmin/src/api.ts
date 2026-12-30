@@ -45,6 +45,7 @@ const MESSAGES: Record<string, string> = {
   expired: 'That code has expired. Ask for a new one.',
   no_account: 'There’s no account for that address.',
   account_paused: 'This account is paused.',
+  account_suspended: 'This account is suspended.',
   forbidden: 'This is for the Super Admin only.',
   sign_in_needed: 'Sign in first.',
   read_only_maintenance: 'The Collective is read-only for maintenance. Try again later.',

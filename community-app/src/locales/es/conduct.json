@@ -10,6 +10,8 @@
   "Agree": {
     "heading": "Bienvenido a la comunidad. Antes de empezar.",
     "intro": "Así es como nos cuidamos unos a otros, en el set y en línea. Léelo, marca la casilla y acepta.",
+    "updatedHeading": "Actualizamos el Kindness Code.",
+    "updatedIntro": "Esta es la versión {{version}}. Ahora explica el Moderador IA, los cinco niveles, las apelaciones, la hibernación y qué significa eliminar una cuenta. Léelo, marca la casilla y acepta para seguir usando la comunidad.",
     "note": "Aceptar el Kindness Code es obligatorio para ser miembro. Si no es para ti, no pasa nada, y te deseamos mucho éxito con tu trabajo.",
     "checkbox": "He leído The Collective Kindness Code y acepto cumplirlo.",
     "tickFirst": "Marca la casilla para aceptar el Kindness Code.",
@@ -19,7 +21,7 @@
   },
   "Card": {
     "eyebrow": "Cómo nos cuidamos unos a otros",
-    "subtitle": "Código de Conducta para miembros del Indie Film Collective",
+    "subtitle": "El Código de Conducta del Indie Film Collective",
     "where": "Para todos los lugares donde nos reunimos como comunidad: en línea, en mensajes, en eventos y en el set.",
     "valuesTitle": "Lo que defendemos",
     "values": {
@@ -63,6 +65,47 @@
     "calloutLookOut": "nos cuidamos unos a otros.",
     "calloutBody": "Si ves que alguien recibe malos tratos, dilo o repórtalo, en privado si lo prefieres. Una persona real lee cada reporte, y nadie es castigado jamás por reportar de buena fe.",
     "fullCode": "Leer el Código completo"
+  },
+  "Steps": {
+    "progress": "Paso {{step}} de {{total}}",
+    "back": "Atrás",
+    "continue": "Continuar",
+    "eyebrow": "Indie Film Collective",
+    "body1": "Nuestro código de conducta guía cómo nos tratamos en todas partes: en el set, en los eventos, en línea y en los mensajes privados.",
+    "body2": "El cine independiente funciona gracias a la confianza, la seguridad creativa y la generosidad. La gente da su tiempo, su talento y a menudo su propio dinero para crear algo juntos. La amabilidad no es solo cuestión de buenos modales; es lo que hace posibles las ideas audaces, convierte a los colaboradores en equipos de toda la vida y mantiene a los grandes cineastas en el oficio.",
+    "count": "{{step}} de {{total}}",
+    "readTime": "1 min de lectura",
+    "valuesTitleTop": "Lo que",
+    "valuesTitleBottom": "defendemos",
+    "dosTitleTop": "Qué hacer y",
+    "dosTitleBottom": "qué no",
+    "doTitle": "Sí",
+    "dontTitle": "No",
+    "do": {
+      "respect": "Respeta a todos, sea cual sea su función.",
+      "feedback": "Da comentarios amables y concretos sobre el trabajo.",
+      "credit": "Da crédito a todos los que contribuyeron.",
+      "writing": "Pon por escrito el pago, los créditos y los derechos sobre el material, y di desde el principio si el trabajo es pagado, diferido o voluntario.",
+      "safety": "Mantén los sets seguros, y preséntate o avisa con antelación."
+    },
+    "dont": {
+      "harass": "Acosar, amenazar, menospreciar o discriminar.",
+      "pressure": "Presionar a alguien para hacer trabajos inseguros o íntimos.",
+      "share": "Compartir trabajos o datos personales sin consentimiento.",
+      "promise": "Hacer falsas promesas sobre pago o créditos.",
+      "scams": "Publicar spam, estafas, cuentas falsas o castings que piden pagar."
+    },
+    "fullCode": "Leer el código completo",
+    "lookTitleTop": "Nos cuidamos",
+    "lookTitleBottom": "unos a otros.",
+    "lookBody": "Si ves que alguien recibe malos tratos, alza la voz o repórtalo en privado. Una persona real lee cada reporte, y nadie recibe nunca una sanción por reportar de buena fe.",
+    "agreeNote": "Todos los miembros deben aceptar el Kindness Code. Si no es para ti, no pasa nada. Te deseamos mucho éxito con tu trabajo.",
+    "versionNote": "Versión {{version}} · Si el Código cambia, te pediremos que aceptes la nueva versión.",
+    "agreeJoin": "Aceptar y unirme"
+  },
+  "Listen": {
+    "listen": "Escuchar",
+    "pause": "Pausa"
   },
   "Page": {
     "eyebrow": "Comunidad",

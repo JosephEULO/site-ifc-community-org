@@ -46,14 +46,14 @@
     "chapters": "Capítulos",
     "crews": "indie crews",
     "ideas": "Sugerir um recurso",
-    "feedback": "Feedback"
+    "feedback": "Feedback",
+    "near-me": "Perto de mim"
   },
   "UserMenu": {
     "accountMenu": "Menu da conta",
     "viewMyProfile": "Ver meu perfil",
     "myProfile": "Meu perfil",
     "editProfile": "Editar perfil",
-    "rolesSkills": "Minhas funções e habilidades",
     "myProjects": "Meus projetos",
     "roughCuts": "Rough Cuts",
     "mySubmissions": "Meus envios",
@@ -121,7 +121,7 @@
   "Calls": {
     "invite": "{{name}} iniciou uma chamada. Entre: {{url}}",
     "aMember": "Um membro",
-    "tier": "As chamadas fazem parte do Emerging Storyteller em diante.",
+    "tier": "As chamadas fazem parte do Collective+ Emerging em diante.",
     "couldntStart": "Não foi possível iniciar a chamada.",
     "inviteFailed": "Não foi possível enviar o convite, então a chamada foi encerrada.",
     "call": "Ligar para {{name}}",

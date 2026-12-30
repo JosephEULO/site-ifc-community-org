@@ -38,7 +38,7 @@ before(async () => {
   ana = await person({ name: 'Ana Reyes', handle: 'anareyesva' });
   callId = (await post(fil, '/casting-calls/save', { call: null, d: call })).body;
   assert.equal(typeof callId, 'string');
-  // Casting calls live under Projects; lock Projects below Emerging Storyteller.
+  // Casting calls live under Projects; lock Projects below Collective+ Emerging.
   await setRule('projects', { kind: 'min', tier: 'storyteller', below: 'locked' });
 });
 after(() => w?.mf.dispose());
@@ -51,8 +51,8 @@ test('the switch starts off, and then the header changes nothing', async () => {
 
 test('on: the Super Admin reads as the chosen level, with no team rights', async () => {
   await setModule('view_as', true);
-  assert.deepEqual((await get(admin, '/casting-calls', 'community')).body, [], 'a Community Member is locked out of Projects');
-  assert.equal((await get(admin, '/casting-calls', 'storyteller')).body.length, 1, 'an Emerging Storyteller sees them');
+  assert.deepEqual((await get(admin, '/casting-calls', 'community')).body, [], 'a Community member is locked out of Projects');
+  assert.equal((await get(admin, '/casting-calls', 'storyteller')).body.length, 1, 'a Collective+ Emerging member sees them');
   assert.equal((await get(admin, '/casting-calls', 'studio')).body.length, 1);
   assert.equal((await get(admin, '/me', 'talent')).body.me.viewing_as, 'talent');
   assert.equal((await get(admin, '/casting-calls')).body.length, 1, 'no header: the Super Admin as always');
@@ -100,7 +100,7 @@ test('on: private files are checked as the viewed level, and uploads are refused
   const originals = (tier) => post(admin, '/media/can-read', { bucket: 'originals', path: `${fil.id}/x.jpg` }, tier);
   await setModule('view_as', true);
   assert.equal((await read()).body.allowed, true, 'no header: the Super Admin reads it');
-  assert.equal((await read('community')).body.allowed, false, 'a Community Member may not open a Studio file');
+  assert.equal((await read('community')).body.allowed, false, 'a Community member may not open a Studio file');
   assert.equal((await read('studio')).body.allowed, true, 'a Studio Member may');
   assert.equal((await originals()).body.allowed, true);
   assert.equal((await originals('studio')).body.allowed, false, 'originals are the Super Admin\'s alone');

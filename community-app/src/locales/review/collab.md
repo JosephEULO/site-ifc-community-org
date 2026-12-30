@@ -2,7 +2,7 @@
 
 Strings I was unsure of. Format: namespace.key | English | translation (es / fr / pt) | why.
 
-- collab.Labels.audience.filmmakers, collab.CastingPage.introTier, collab.FilmsPage.tier, collab.CastingCallPage.tier | "Filmmaker tier" / "Talent tier" | es nivel Cineasta / nivel Talento; fr niveau Cinéaste / niveau Talent; pt nível Cineasta / nível Talento | membership tier names: translated as words; check they match whatever the membership screens call the tiers.
+- collab.Labels.audience.filmmakers, collab.CastingPage.introTier, collab.FilmsPage.tier, collab.CastingCallPage.tier | "Collective+ Creator" / "Talent tier" | es nivel Cineasta / nivel Talento; fr niveau Cinéaste / niveau Talent; pt nível Cineasta / nível Talento | membership tier names: translated as words; check they match whatever the membership screens call the tiers.
 - collab.Labels.department.Producing / .Production | "Producing" / "Production" | es Producción / Equipo de producción; fr Production / Régie; pt Produção / Equipe de produção | two departments that are one word in Romance languages; "Production" read as the production office crew.
 - collab.Labels.roleKind.featured | "Featured" | es Personaje con frase; fr Silhouette parlante; pt Participação | no exact equivalent of a US "featured" part.
 - collab.Labels.roleKind.host | "Host" | es Presentador; fr Animation; pt Apresentação | es is masculine; a neutral form may be preferred.

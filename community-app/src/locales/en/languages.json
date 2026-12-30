@@ -13,7 +13,8 @@
     "title": "Choose your language",
     "intro": "Pick the language you’d like to use. You can change it any time in Settings or at the bottom of any page.",
     "useThis": "Use this language",
-    "notNow": "Not now"
+    "notNow": "Not now",
+    "close": "Close the language card"
   },
   "Bar": {
     "translating": "Translating…",

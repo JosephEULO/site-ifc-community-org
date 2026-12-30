@@ -74,6 +74,17 @@ test('community_stats for everyone: people (no deleted, trashed or AI accounts),
   await w.db.prepare("update community_modules set enabled = 0 where id = 'demo_content'").run();
 });
 
+test('community_stats counts people who signed up on the website once each, never those with an account or archived', async () => {
+  const was = (await w.call('/community/stats')).body;
+  const add = (email, country, state, extra = {}) => w.db.prepare(`insert into onboarding_signups (id, email, first_name, last_name, role, country, state, city, status, archived_at)
+    values (?1, ?2, 'A', 'B', 'actor', ?3, ?4, 'C', ?5, ?6)`).bind(crypto.randomUUID(), email, country, state, extra.status ?? 'new', extra.archived ?? null);
+  await w.db.batch([add('s1@example.test', 'US', 'New Jersey'), add('s2@example.test', 'US', 'Oregon'), add('s3@example.test', 'CA', null), add('s4@example.test', 'GB', null),
+    add('st1@example.test', 'FR', null), add('s5@example.test', 'JP', null, { archived: '2026-12-01' }), add('s6@example.test', 'IT', null, { status: 'joined' })]);
+  const now = (await w.call('/community/stats')).body;
+  assert.deepEqual(now, { ...was, members: was.members + 4, states: was.states + 1, countries: was.countries + 1 }, 'Oregon and the United Kingdom are new; New Jersey and Canada already counted');
+  await w.db.prepare('delete from onboarding_signups').run();
+});
+
 test('the Super Admin’s member list: everyone but trashed and hidden demo people, deleted accounts kept, A to Z, every location, roles', async () => {
   for (const who of [mod, ana]) assert.equal((await w.call('/admin/members', { token: who.token })).status, 403);
   assert.equal((await w.call('/admin/members')).status, 401);

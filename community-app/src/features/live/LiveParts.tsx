@@ -9,6 +9,7 @@ import { useViewer } from '@/core/auth/useViewer';
 import { fmtDateTime, t as tr, useT } from '@/core/i18n';
 import { Avatar, ButtonLink, memberHref } from '@/design-system';
 import { useMobileLayoutV2 } from '@/core/layout/mobileV2';
+import { useSetupQuiet } from '@/features/welcome/useSetupQuiet';
 
 /** Sessions live now in Spaces this member can see. Refreshes every half minute. */
 export function useLiveNow() {
@@ -33,8 +34,9 @@ export function LiveNowBar() {
   const ended = useLiveStatus((st) => st.ended);
   const { pathname } = useLocation();
   const v2 = useMobileLayoutV2();
+  const quiet = useSetupQuiet(); // hidden during the welcome gates and the tour (WELCOME-001)
   const shown = sessions.filter((x) => pathname !== `/live/${x.id}` && !ended[x.id]);
-  if (!shown.length) return null;
+  if (quiet || !shown.length) return null;
   const s = shown[0]!;
   const others = shown.slice(1);
   // Consistent phone and tablet layout: a slim 48px strip on every page but Home, which keeps the full card.

@@ -16,7 +16,13 @@ export const VISITOR = Object.freeze({ id: null, role: 'visitor', signedIn: fals
 export const VIEW_AS_TIERS = ['community', 'storyteller', 'talent', 'filmmaker', 'studio'];
 // "visitor" (Joey, Nov 29: "add a view as a visitor to the view as list"): the request is answered as a signed-out
 // visitor's would be. The session itself is untouched (no sign-out); every change is refused as for the levels.
-export const VIEW_AS_LEVELS = ['visitor', ...VIEW_AS_TIERS];
+// Roles (SA-001, owner, Dec 22, 2026: "In my Profile VIEW AS, I need a View as Moderator, and a View as Sponsor, and a View
+// as Space Admin"). Look-only, like the levels; each is answered at the free tier (community) for tier rules, with the role
+// put in place of the Super Admin's: moderator = a community Moderator (platform_role 'moderator'); sponsor = a member with
+// the Sponsor role category (ROLES-002), which carries no rights, so a plain member; space_admin = a Space's own moderator
+// (space_moderators, the owner's "Room Admin"), previewed as the moderator of every Space (posts.js viewerOf).
+export const VIEW_AS_ROLES = ['moderator', 'sponsor', 'space_admin'];
+export const VIEW_AS_LEVELS = ['visitor', ...VIEW_AS_TIERS, ...VIEW_AS_ROLES];
 // Collective+ Talent & Creator (src/modules/collectivePlus.js) can be viewed as only while collective_plus is on.
 export const VIEW_AS_PLUS = 'talent_creator';
 export async function applyViewAs(request, env, actor) {
@@ -26,6 +32,9 @@ export async function applyViewAs(request, env, actor) {
   if (!on) return actor;
   if (want === VIEW_AS_PLUS && (await env.DB.prepare("select enabled from community_modules where id = 'collective_plus'").first())?.enabled !== 1) return actor;
   if (want === 'visitor') return Object.freeze({ ...VISITOR, viewAs: 'visitor' });
+  if (VIEW_AS_ROLES.includes(want)) {
+    return Object.freeze({ id: actor.id, role: want === 'moderator' ? 'moderator' : 'member', signedIn: true, viewAs: 'community', viewAsRole: want });
+  }
   return Object.freeze({ id: actor.id, role: 'member', signedIn: true, viewAs: want });
 }
 

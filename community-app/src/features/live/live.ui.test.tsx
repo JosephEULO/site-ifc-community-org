@@ -118,9 +118,9 @@ describe('Live', () => {
     }
   });
 
-  it('is locked below Emerging Storyteller', async () => {
+  it('is locked below Collective+ Emerging', async () => {
     renderAt('/live/live-lounge', 'applicant'); // Theo, free tier
-    expect(await screen.findByRole('heading', { level: 1, name: /Live is part of Emerging Storyteller/ }, W)).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: /Live is part of Collective\+ Emerging/ }, W)).toBeInTheDocument();
   });
 
   it('the Super Admin goes live with a pasted link, then ends it and the replay goes into the library', { timeout: 20000 }, async () => {

@@ -35,7 +35,7 @@ function JobCard({ job: j }: { job: Job }) {
   );
 }
 
-/** Job board (milestone 9): Filmmaker tier and up post paid work; every member can apply. */
+/** Job board (milestone 9): Collective+ Creator and up post paid work; every member can apply. */
 export function JobsPage() {
   const { viewer } = useViewer();
   const L = useCollabLabels();

@@ -10,7 +10,7 @@ import { saveVisitorLanguage, setMyLanguage } from '@/core/languages';
 import { useViewer } from '@/core/auth/useViewer';
 import { useLanguageConfig, useRefreshLanguages } from './useLanguages';
 
-export function LanguagePicker({ variant = 'field', className, onChosen }: { variant?: 'field' | 'compact'; className?: string; onChosen?: (code: string) => void }) {
+export function LanguagePicker({ variant = 'field', className, onChosen }: { variant?: 'field' | 'compact' | 'card'; className?: string; onChosen?: (code: string) => void }) {
   const { t, i18n } = useT('languages');
   const { config } = useLanguageConfig();
   const { viewer } = useViewer();
@@ -32,6 +32,26 @@ export function LanguagePicker({ variant = 'field', className, onChosen }: { var
     void refresh();
     onChosen?.(code);
   };
+
+  // 'card' (KC-008, the owner's Kindness Code card mockups): a gold globe mark and a small dark select at the card's top
+  // right. The label stays for screen readers ("Language"); the globe is decorative.
+  if (variant === 'card') {
+    return (
+      <div className={clsx('flex items-center gap-2', className)}>
+        <label htmlFor={id} className="inline-flex text-[var(--kc-gold,#f0b23c)]">
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} className="size-5">
+            <circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z" />
+          </svg>
+          <span className="sr-only">{t('Picker.label')}</span>
+        </label>
+        <select id={id} value={value} onChange={(e) => void choose(e.target.value)}
+          className="min-w-0 max-w-full rounded-md border border-white/5 bg-[#151417]/85 py-1.5 ps-3 pe-8 text-sm font-semibold text-[var(--kc-text,#f1ede6)]">
+          {config.languages.map((code) => <option key={code} value={code} lang={code}>{languageMeta(code).native}</option>)}
+        </select>
+        {error && <p role="alert" className="text-xs text-red-400">{error}</p>}
+      </div>
+    );
+  }
 
   return (
     <div className={clsx(variant === 'compact' ? 'flex flex-wrap items-center gap-2 text-xs' : 'grid gap-1.5', className)}>

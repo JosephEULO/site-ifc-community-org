@@ -6,10 +6,17 @@
  * The data service serves it at GET /admin/modules/catalog for the separate Super Admin site. Its copy,
  * cloudflare/data/src/moduleCatalog.js, is generated from this by `pnpm gen:modules`, and catalog.sync.test.ts fails
  * whenever the two differ, so they can't drift.
+ *
+ * Kit modules (community-app/modules/<id>/module.json, KIT-001) are in COMMUNITY_MODULES, HIERARCHY and MODULE_GROUPS by
+ * the time this runs (manifests.generated.ts), so they appear here like any other switch.
  */
 import { COMMUNITY_MODULES, MODULES_OFF_BY_DEFAULT } from '../api/adminStore';
 import { GROUP_OF_MODULE, GROUP_SWITCH_IDS, MODULE_GROUPS } from './groups';
 import { CORE_AREAS, HIERARCHY, LEVELS, gateOf, moduleCode, type ModuleLevel } from './hierarchy';
+import { KIT_MANIFESTS } from './kit';
+
+/** Test-only sample kit modules: in the app's switches while the tests run, never in the data service's copy. */
+const SAMPLE_IDS: ReadonlySet<string> = new Set(KIT_MANIFESTS.filter((m) => m.sample).map((m) => m.id));
 
 export interface CatalogModule {
   id: string;
@@ -48,10 +55,11 @@ export function buildModuleCatalog(): ModuleCatalog {
 
 /** The generated file's text (data service copy). */
 export function catalogModuleSource(catalog: ModuleCatalog = buildModuleCatalog()): string {
+  const shipped = { ...catalog, modules: catalog.modules.filter((m) => !SAMPLE_IDS.has(m.id)) };
   return [
     '// GENERATED from community-app/src/core/modules/catalog.ts by `pnpm gen:modules`. Do not edit by hand:',
     '// src/core/modules/catalog.sync.test.ts fails when this file and the app\'s module definitions differ.',
-    `export const MODULE_CATALOG = Object.freeze(${JSON.stringify(catalog, null, 2)});`,
+    `export const MODULE_CATALOG = Object.freeze(${JSON.stringify(shipped, null, 2)});`,
     '',
   ].join('\n');
 }

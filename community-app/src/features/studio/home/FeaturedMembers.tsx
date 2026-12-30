@@ -25,6 +25,13 @@ export function useHomeMembers() {
   });
 }
 
+/** Small people cards say "Prod." for a leading "Production", so the role stays on one line (owner, Dec 23, 2026). The full
+ *  role is still the hover text and what a screen reader says. */
+export function ShortRole({ children }: { children: string }) {
+  const short = children.replace(/^Production (?=\S)/, 'Prod. ');
+  return short === children ? <>{children}</> : <span title={children}><span aria-hidden>{short}</span><span className="sr-only">{children}</span></span>;
+}
+
 /** The title shown under a member's name: their primary role. */
 export function primaryRole(m: Pick<Member, 'roles'>): string | undefined {
   const first = [...m.roles].sort((a, b) => a.rank - b.rank)[0];
@@ -60,7 +67,7 @@ export function FeaturedMembers() {
                 <Avatar member={m} size="lg" shape="square" />
                 <span className="w-full break-words text-sm font-medium group-hover:text-tungsten">{m.displayName}</span>
               </Link>
-              {primaryRole(m) && <span className="block break-words text-xs text-muted">{primaryRole(m)}</span>}
+              {primaryRole(m) && <span className="block break-words text-xs text-muted"><ShortRole>{primaryRole(m)!}</ShortRole></span>}
             </li>
           ))}
         </ul>

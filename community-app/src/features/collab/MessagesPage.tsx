@@ -22,6 +22,8 @@ import { ReportMessageDialog } from './shared';
 import { useCollabLabels } from './labels';
 import { fmtDateTime, Trans, useT } from '@/core/i18n';
 import { TranslatedRichText } from '@/features/languages/Translated';
+import { ChatHeadCallButtons } from '@/features/messenger/ChatHeadParts';
+import { useChatHeadsOn } from '@/features/messenger/CallLayer';
 
 const when = (iso: string) => fmtDateTime(iso, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 
@@ -70,6 +72,9 @@ export function ConversationView({ id, compact = false, onBack }: { id: string; 
   const [text, setText] = useState('');
   const [reporting, setReporting] = useState<string | null>(null);
   const [guideNote, setGuideNote] = useState('');
+  // Messenger chat heads (messenger_chat_heads): the same Call and Video call buttons as the docked windows (MSG-002).
+  const heads = useChatHeadsOn();
+  const [callNote, setCallNote] = useState('');
   const send = useAdminMutation((body: string) => sendMessage(viewer, data!.conversation.member.id, body), () => setText(''));
   // A chat with an AI guide goes through the guide's own path (member-initiated only), and the AI writes the answer.
   const ask = useAdminMutation((body: string) => chatWithGuide(viewer, data!.conversation.member.id, body), (r) => {
@@ -94,17 +99,20 @@ export function ConversationView({ id, compact = false, onBack }: { id: string; 
   const go = () => { if (text.trim() && !busy) (isGuide ? ask : send).run(text); };
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex items-center gap-3 border-b border-line px-4 py-3">
+      {/* With the call buttons, the text actions take their own line so the name and both icons always fit. */}
+      <div className={clsx('flex items-center border-b border-line px-4', heads && !isGuide ? 'flex-wrap gap-x-3 gap-y-1 py-2' : 'gap-3 py-3')}>
         {onBack && <button type="button" onClick={onBack} className="text-sm text-muted hover:text-tungsten" aria-label={t('ConversationView.back')}>←</button>}
         <Link to={`/${isGuide && !c.member.isDemo ? 'guides' : 'members'}/${c.member.handle}`} className="flex min-w-0 flex-1 items-center gap-2 hover:text-tungsten"><Avatar member={c.member} size="sm" /><span className="truncate font-medium">{c.member.displayName}</span>{showsAiTag(c.member) && <AiBadge />}</Link>
+        {heads && !isGuide && <div className="flex shrink-0 items-center"><ChatHeadCallButtons member={c.member} canCall={c.canReply} onNote={setCallNote} /></div>}
         {(!compact || canDelete) && (
-          <div className="flex shrink-0 flex-wrap justify-end gap-1">
+          <div className={clsx('flex shrink-0 flex-wrap justify-end gap-1', heads && !isGuide && 'w-full')}>
             {!compact && <Button type="button" variant="ghost" className="px-2 py-1 text-xs" onClick={() => archive.run(!c.archived)}>{c.archived ? t('ConversationView.unarchive') : t('ConversationView.archive')}</Button>}
             {!compact && <Button type="button" variant="ghost" className="px-2 py-1 text-xs" onClick={() => { if (window.confirm(t('ConversationView.confirmBlock', { name: c.member.displayName }))) block.run(undefined); }}>{t('ConversationView.block')}</Button>}
             {canDelete && <Button type="button" variant="ghost" className="px-2 py-1 text-xs" onClick={() => { if (window.confirm(t('ConversationView.deleteChatConfirm', { name: c.member.displayName }))) removeChat.run(undefined); }}>{t('ConversationView.deleteChat')}</Button>}
           </div>
         )}
       </div>
+      {heads && callNote && <p role="status" className="border-b border-line px-4 py-2 text-xs text-muted">{callNote}</p>}
       {/* Joey's standing rule: every chat with an AI account always shows "Replies are written by AI." The one-time
           guide explainer is extra, never a replacement (code check H3). */}
       {(c.member.isDemo || isGuide) && <DemoAiLine />}

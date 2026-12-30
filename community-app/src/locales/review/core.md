@@ -2,8 +2,8 @@
 
 Strings I was unsure of. Format: namespace.key | English | translation (es / fr / pt) | why.
 
-- core.Tiers.*.name | "Filmmaker", "Talent", "Studio", "Emerging Storyteller" | kept in English everywhere | lead decision: plan names; only "Community Member" is translated (Miembro de la comunidad / Membre de la communauté / Membro da comunidade).
-- core.Labels.audience.filmmakers | Filmmaker tier and up | Nivel Filmmaker en adelante / Niveau Filmmaker et plus / Nível Filmmaker em diante | follows the plan-name decision; collab.json still says "nivel Cineasta" etc. (collab group), so the two should be lined up.
+- core.Tiers.*.name | "Filmmaker", "Talent", "Studio", "Collective+ Emerging" | kept in English everywhere | lead decision: plan names; only "Community" is translated (Miembro de la comunidad / Membre de la communauté / Membro da comunidade).
+- core.Labels.audience.filmmakers | Collective+ Creator and up | Nivel Filmmaker en adelante / Niveau Filmmaker et plus / Nível Filmmaker em diante | follows the plan-name decision; collab.json still says "nivel Cineasta" etc. (collab group), so the two should be lined up.
 - core.Tiers.perMonth | {{amount}}/mo | {{amount}}/mes / {{amount}}/mois / {{amount}}/mês | amount comes from fmtMoney, so es shows "9,99 US$/mes".
 - core.Labels.stage.* | Assembly, Rough cut, Picture lock... | es Primer armado / Primer corte / Corte final de imagen; fr Ours / Premier montage / Montage image verrouillé; pt Primeira montagem / Primeiro corte / Imagem travada | post-production stage names vary by country; please check with an editor.
 - core.Labels.insight.cinematography | Cinematography | Dirección de fotografía / Image / Fotografia | fr "Image" is the usual critique word; "Direction de la photographie" is the alternative.

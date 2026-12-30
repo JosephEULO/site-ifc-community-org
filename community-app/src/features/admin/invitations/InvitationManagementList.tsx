@@ -3,7 +3,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useSearchParams } from 'react-router';
 import { useViewer } from '@/core/auth/useViewer';
-import { bulkInviteOnboarding, INVITATION_FILTERS, matchesFilter, matchesSearch, type InvitationFilter, type OnboardingSignup } from '@/core/onboardingSignups';
+import { bulkInviteOnboarding, INVITATION_FILTERS, matchesFilter, matchesSearch, sendControlsOn, type InvitationFilter, type OnboardingSignup } from '@/core/onboardingSignups';
+import { BatchSend } from './BatchSend';
 import { useT } from '@/core/i18n';
 import { Button } from '@/design-system';
 import { Errors, inputClass } from '../AdminDialog';
@@ -99,6 +100,8 @@ export function InvitationManagementList({ cards }: { cards: OnboardingSignup[] 
           ))}
         </div>
       </div>
+      {/* email_send_controls: Batch send all, with the email to send; off, nothing here. */}
+      {sendControlsOn() && <BatchSend list={list} picked={pickedCards} />}
       {picked.size > 0 && (
         <div role="region" aria-label={t('InvitationCard.bulkBar')} className="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-surface-2 px-4 py-2">
           <span className="text-sm">{t('InvitationCard.picked', { count: pickedCards.length })}</span>

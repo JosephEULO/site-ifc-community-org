@@ -1,6 +1,9 @@
 // Profile rules, ported one for one from the Supabase functions they replace (named on each), so the
 // app's own checks and the data service agree word for word. Messages are the same text members see today.
 
+import { v2RoleProblems } from '../roleCategoriesV2.js';
+import { handleChoiceOn } from '../modules.js';
+
 // Postgres btrim() trims spaces only; char_length() counts characters, not UTF-16 units.
 export const btrim = (s) => String(s ?? '').replace(/^ +| +$/g, '');
 export const chars = (s) => [...String(s ?? '')].length;
@@ -129,7 +132,7 @@ export async function roleSelectionProblems(env, sel, keep = []) {
   if (new Set(ids).size !== ids.length) problems.push('Each role can only be chosen once.');
   const found = new Map();
   for (const id of new Set(ids)) {
-    const r = await env.DB.prepare('select id, label, active, display_labels from roles where id = ?1').bind(id).first();
+    const r = await env.DB.prepare('select id, label, active, display_labels, category_id from roles where id = ?1').bind(id).first();
     if (r) found.set(id, { ...r, display_labels: JSON.parse(r.display_labels || '[]') });
   }
   for (const item of sel) {
@@ -144,6 +147,8 @@ export async function roleSelectionProblems(env, sel, keep = []) {
     if (!r) problems.push(`Unknown role: ${item.roleId}`);
     else if (!r.active && !keep.includes(r.id)) problems.push(`${r.label} is no longer offered as a new choice.`);
   }
+  // ROLES-002: a role in one of the role_categories_v2 categories while that switch is off (roleCategoriesV2.js).
+  problems.push(...(await v2RoleProblems(env, [...found.values()].filter((r) => r.active), keep)));
   return problems;
 }
 
@@ -190,7 +195,21 @@ export async function nextFreeHandle(env, base) {
   return 'member' + crypto.randomUUID().slice(0, 8);
 }
 
-/** private.handle_change_problems */
+/** When a member may next change their handle: 30 days after the last change (Joey, 2026-11-11), or null for now. */
+export function handleLockedUntil(changedAt) {
+  if (!changedAt) return null;
+  const again = new Date(Date.parse(changedAt) + 30 * 86400e3);
+  return again > new Date() ? again : null;
+}
+
+/** Whether a member still has their one early change inside the 30 days (handle_choice, FOUNDER-001). */
+export async function earlyHandleFixLeft(env, target) {
+  if (!(await handleChoiceOn(env))) return false;
+  const row = await env.DB.prepare('select handle_early_fix_at from profiles where id = ?1').bind(target).first();
+  return Boolean(row) && !row.handle_early_fix_at;
+}
+
+/** private.handle_change_problems, and the one early change (handle_choice). */
 export async function handleChangeProblems(env, actor, target, next) {
   const problems = [];
   if (chars(next) < 3) problems.push('Handles need at least 3 characters.');
@@ -198,9 +217,9 @@ export async function handleChangeProblems(env, actor, target, next) {
   else if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(next)) problems.push('Use lowercase letters, numbers and single hyphens.');
   else if (isReservedHandle(next)) problems.push('That handle is reserved. Try another.');
   const row = await env.DB.prepare('select handle_changed_at from profiles where id = ?1').bind(target).first();
-  if (actor.role !== 'super_admin' && target === actor.id && row?.handle_changed_at) {
-    const again = new Date(Date.parse(row.handle_changed_at) + 30 * 86400e3);
-    if (again > new Date()) problems.push(`You can change your handle again on ${again.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}.`);
+  if (actor.role !== 'super_admin' && target === actor.id) {
+    const again = handleLockedUntil(row?.handle_changed_at);
+    if (again && !(await earlyHandleFixLeft(env, target))) problems.push(`You can change your handle again on ${again.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}.`);
   }
   if (await handleTaken(env, next, target)) problems.push('That handle is taken.');
   return problems;

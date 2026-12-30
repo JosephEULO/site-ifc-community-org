@@ -10,7 +10,7 @@ browser (no backend: nothing is sent, no real emails, no real people).
 - First time on a machine: `pnpm exec playwright install chromium`.
 - Only the browser tests: `pnpm test:e2e` (a missing browser is a failure here). One width: `pnpm test:e2e --project=computer`
   or `--project=phone`.
-- They start the app themselves (`vite` on port 5197) and reuse one already running there.
+- They start the app themselves (`vite` on port 5197, or on `E2E_PORT` when set) and reuse one already running there.
 - In CI the `community-app` workflow installs Chromium and runs `pnpm test` with `E2E_REQUIRED=1` in the full run
   (about a minute more). The quick run (only the test files a PR changed) runs vitest files only.
 - vitest never picks these up (it only reads `src/**/*.test.*`).

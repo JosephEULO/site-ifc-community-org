@@ -135,7 +135,7 @@ test('staff edits: a moderator may edit a member (logged with what changed), nev
   assert.deepEqual(byMember.body.errors, ['You can only edit your own profile.']);
 });
 
-test('staff never edit other staff: Moderators, the Super Admin and Room moderators are protected (Joey, Nov 27)', async () => {
+test('Moderators never edit other staff (Joey, Nov 27); the Super Admin edits everyone (SA-001)', async () => {
   const mod2 = await person({ name: 'Second Mod', role: 'moderator' });
   const roomMod = await person({ name: 'Rita Room' });
   await w.db.prepare('insert into space_moderators (space_id, profile_id) values (?1, ?2)').bind('11111111-1111-4111-8111-000000000001', roomMod.id).run();
@@ -143,10 +143,10 @@ test('staff never edit other staff: Moderators, the Super Admin and Room moderat
   const save = async (by, target) => (await w.call('/profile/save', { method: 'POST', token: by, body: { member: target, profile: base() } })).status;
   const adminToken = await tokenOf(ADMIN);
   const modToken = await tokenOf(MOD);
-  assert.equal(await save(adminToken, MOD), 403, 'the Super Admin can’t edit a Moderator');
+  assert.equal(await save(adminToken, MOD), 200, 'the Super Admin edits a Moderator (SA-001)');
   assert.equal(await save(modToken, mod2.id), 403, 'a Moderator can’t edit another Moderator');
   assert.equal(await save(modToken, roomMod.id), 403, 'nor a Room moderator');
-  assert.equal(await save(adminToken, roomMod.id), 403, 'the Super Admin can’t either');
+  assert.equal(await save(adminToken, roomMod.id), 200, 'and a Room moderator (SA-001)');
   assert.equal(await save(roomMod.token, member.id), 403, 'Room moderators don’t edit other members');
   assert.equal(await save(adminToken, member.id), 200, 'the Super Admin edits a member');
   assert.equal(await save(mod2.token, mod2.id), 200, 'everyone edits their own');

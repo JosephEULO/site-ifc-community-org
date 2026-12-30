@@ -158,12 +158,11 @@
       // the media backup bucket (src/modules/mediaBackup.js; created by hand before the first deploy that carries it).
       "r2_buckets": [
         { "binding": "MEDIA", "bucket_name": "ifc-media-prod" },
-        { "binding": "MEDIA_BACKUP", "bucket_name": "ifc-media-backup" },
-        // The website's private sign-up photos (front_door_v2, src/modules/frontDoorV2.js): signup/<uuid>.jpg, read for the
-        // Super Admin's Onboarding list and copied into MEDIA as a new member's picture; deleted when a card is removed.
-        // The bucket ifc-front-signup-photos must be created (by the website side) before a deploy that carries this.
-        // Production only: staging, rehearsal and dev have no FRONT_PHOTOS, and the code works without it (no photo).
-        { "binding": "FRONT_PHOTOS", "bucket_name": "ifc-front-signup-photos" }
+        { "binding": "MEDIA_BACKUP", "bucket_name": "ifc-media-backup" }
+        // The website's sign-up photos (front_door_v2, src/modules/frontDoorV2.js) are in MEDIA too, under the private
+        // folder signup/ (owner, Dec 19, 2026; no separate bucket): read for the Super Admin's Onboarding list, moved into
+        // the member's picture on the claim, deleted when a card is removed, never served by the media Worker and never
+        // copied into the backup.
       ],
       // Its own PresenceRoom namespace: a new Worker name gives a new Durable Object namespace, starting empty (D5).
       "durable_objects": { "bindings": [{ "name": "PRESENCE", "class_name": "PresenceRoom" }] },

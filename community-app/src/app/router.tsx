@@ -10,6 +10,10 @@ import { ProfilePage } from '@/features/profiles/ProfilePage';
 import { NotFound } from '@/features/misc/NotFound';
 import { RouteError } from '@/features/misc/RouteError';
 import { ModuleGate } from '@/features/misc/ModuleGate';
+import { KitScreen } from '@/features/misc/KitScreen';
+import { kitManifest } from '@/core/modules/kit';
+import { MODULE_UI } from '@/core/modules/moduleUi.generated';
+import type { CommunityModuleId } from '@/core/api/adminStore';
 import { ByLayout } from './studio/ByLayout';
 import { ChapterJoinRedirect, ChapterSiteProvider, useChapterSite } from '@/features/chapters/ChapterSite';
 const StudioHome = lazy(() => import('@/features/studio/pages/StudioHome').then((m) => ({ default: m.StudioHome })));
@@ -17,6 +21,7 @@ const StudioLounge = lazy(() => import('@/features/studio/pages/StudioLounge').t
 const StudioMembers = lazy(() => import('@/features/studio/pages/StudioMembers').then((m) => ({ default: m.StudioMembers })));
 const StudioSpaces = lazy(() => import('@/features/studio/pages/StudioSpaces').then((m) => ({ default: m.StudioSpaces })));
 const StudioProjects = lazy(() => import('@/features/studio/pages/StudioProjects').then((m) => ({ default: m.StudioProjects })));
+const NearMePage = lazy(() => import('@/features/studio/pages/NearMePage').then((m) => ({ default: m.NearMePage })));
 const StudioDiscover = lazy(() => import('@/features/studio/pages/StudioDiscover').then((m) => ({ default: m.StudioDiscover })));
 const StudioProfile = lazy(() => import('@/features/studio/pages/StudioProfile').then((m) => ({ default: m.StudioProfile })));
 const StudioEvents = lazy(() => import('@/features/studio/pages/StudioEvents').then((m) => ({ default: m.StudioEvents })));
@@ -39,6 +44,9 @@ const SignInPage = lazy(() => import('@/features/account/SignInPage').then((m) =
 const ForgotPasswordPage = lazy(() => import('@/features/account/PasswordPages').then((m) => ({ default: m.ForgotPasswordPage })));
 const ResetPasswordPage = lazy(() => import('@/features/account/PasswordPages').then((m) => ({ default: m.ResetPasswordPage })));
 const AuthCallbackPage = lazy(() => import('@/features/account/PasswordPages').then((m) => ({ default: m.AuthCallbackPage })));
+const CommunityStandardsPage = lazy(() => import('@/features/conduct/CommunityStandardsPage').then((m) => ({ default: m.CommunityStandardsPage })));
+const AppealPage = lazy(() => import('@/features/account/AppealPage').then((m) => ({ default: m.AppealPage })));
+const SuspensionNoticePage = lazy(() => import('@/features/account/SuspensionNotice').then((m) => ({ default: m.SuspensionNoticePage })));
 const OnboardingPage = lazy(() => import('@/features/onboarding/OnboardingPage').then((m) => ({ default: m.OnboardingPage })));
 const EventsPage = lazy(() => import('@/features/events/EventsPage').then((m) => ({ default: m.EventsPage })));
 const EventPage = lazy(() => import('@/features/events/EventsPage').then((m) => ({ default: m.EventPage })));
@@ -66,6 +74,8 @@ const ChallengePage = lazy(() => import('@/features/challenges/ChallengePage').t
 const ProjectPage = lazy(() => import('@/features/collab/ProjectPage').then((m) => ({ default: m.ProjectPage })));
 const CastingPage = lazy(() => import('@/features/collab/CastingPage').then((m) => ({ default: m.CastingPage })));
 const CastingCallPage = lazy(() => import('@/features/collab/CastingPage').then((m) => ({ default: m.CastingCallPage })));
+// audition_tracker (AUD-001): the actor's own "My auditions" list.
+const MyAuditionsPage = lazy(() => import('@/features/auditions/MyAuditions').then((m) => ({ default: m.MyAuditionsPage })));
 const JobsPage = lazy(() => import('@/features/collab/JobsPage').then((m) => ({ default: m.JobsPage })));
 const JobPage = lazy(() => import('@/features/collab/JobsPage').then((m) => ({ default: m.JobPage })));
 const FilmsPage = lazy(() => import('@/features/collab/FilmsPage').then((m) => ({ default: m.FilmsPage })));
@@ -77,6 +87,7 @@ const MeetingPage = lazy(() => import('@/features/live/MeetingPage').then((m) =>
 const NewsletterUnsubscribePage = lazy(() => import('@/features/outreach/NewsletterUnsubscribePage').then((m) => ({ default: m.NewsletterUnsubscribePage })));
 const NewsletterPage = lazy(() => import('@/features/outreach/NewsletterPage').then((m) => ({ default: m.NewsletterPage })));
 const NewsletterConfirmPage = lazy(() => import('@/features/outreach/NewsletterConfirmPage').then((m) => ({ default: m.NewsletterConfirmPage })));
+const NoticeUnsubscribePage = lazy(() => import('@/features/outreach/NoticeUnsubscribePage').then((m) => ({ default: m.NoticeUnsubscribePage })));
 const UnsubscribePage = lazy(() => import('@/features/live/UnsubscribePage').then((m) => ({ default: m.UnsubscribePage })));
 const FiscalPage = lazy(() => import('@/features/fiscal/FiscalPage').then((m) => ({ default: m.FiscalPage })));
 const FiscalApplyPage = lazy(() => import('@/features/fiscal/FiscalApplyPage').then((m) => ({ default: m.FiscalApplyPage })));
@@ -101,6 +112,9 @@ const TermsOfServicePage = lazy(() => import('@/features/legal/LegalPage').then(
 const PrivacyPolicyPage = lazy(() => import('@/features/legal/LegalPage').then((m) => ({ default: m.PrivacyPolicyPage })));
 const AccountDeletionPage = lazy(() => import('@/features/legal/LegalPage').then((m) => ({ default: m.AccountDeletionPage })));
 const AdminPage = lazy(() => import('@/features/admin/AdminPage').then((m) => ({ default: m.AdminPage })));
+const EmailPreviewPage = lazy(() => import('@/features/admin/emailPreview/EmailPreviewPage').then((m) => ({ default: m.EmailPreviewPage })));
+const EmailSentCopyPage = lazy(() => import('@/features/admin/emailSent/EmailSentCopyPage').then((m) => ({ default: m.EmailSentCopyPage })));
+const MemberActivityPage = lazy(() => import('@/features/admin/members/MemberActivityPage').then((m) => ({ default: m.MemberActivityPage })));
 
 export const routes: RouteObject[] = [
   {
@@ -130,6 +144,10 @@ export const routes: RouteObject[] = [
       { path: 'forgot-password', element: <ForgotPasswordPage /> },
       { path: 'reset-password', element: <ResetPasswordPage /> },
       { path: 'auth/callback', element: <AuthCallbackPage /> },
+      { path: 'account-suspended', element: <SuspensionNoticePage /> },
+      // Member actions (MEM-001): the public Community Standards, and the appeal link from a suspension email.
+      { path: 'community-standards', element: <CommunityStandardsPage /> },
+      { path: 'appeal', element: <AppealPage /> },
       { path: 'welcome', element: <OnboardingPage /> },
       // Code of Conduct (code_of_conduct; owner, Dec 2026): read and agree once, and again when the Code changes.
       { path: 'welcome/code-of-conduct', element: <AgreePage /> },
@@ -143,6 +161,7 @@ export const routes: RouteObject[] = [
       { path: 'challenges', element: <ChallengesPage /> },
       { path: 'challenges/:id', element: <ChallengePage /> },
       { path: 'casting', element: <ModuleGate id="casting"><ByLayout studio={<StudioCasting />}><CastingPage /></ByLayout></ModuleGate> },
+      { path: 'casting/auditions', element: <ModuleGate id="casting"><ModuleGate id="audition_tracker"><MyAuditionsPage /></ModuleGate></ModuleGate> },
       { path: 'casting/:id', element: <ModuleGate id="casting"><ByLayout studio={<StudioCastingCall />}><CastingCallPage /></ByLayout></ModuleGate> },
       { path: 'jobs', element: <ModuleGate id="jobs"><ByLayout studio={<StudioJobs />}><JobsPage /></ByLayout></ModuleGate> },
       { path: 'jobs/:id', element: <ModuleGate id="jobs"><ByLayout studio={<StudioJob />}><JobPage /></ByLayout></ModuleGate> },
@@ -169,6 +188,7 @@ export const routes: RouteObject[] = [
       { path: 'connections/received', element: <ModuleGate id="connections"><ConnectionsPage view="received" /></ModuleGate> },
       { path: 'connections/sent', element: <ModuleGate id="connections"><ConnectionsPage view="sent" /></ModuleGate> },
       { path: 'resources/report-card/:slug', element: <ModuleGate id="resources"><ReportCardCompanyPage /></ModuleGate> },
+      { path: 'near-me', element: <ModuleGate id="near_me"><NearMePage /></ModuleGate> },
       { path: 'discover', element: <ModuleGate id="discovery"><ByLayout studio={<StudioDiscover />}><DiscoverPage /></ByLayout></ModuleGate> },
       { path: 'search', element: <SearchPage /> },
       { path: 'saved', element: <SavedPage /> },
@@ -186,6 +206,12 @@ export const routes: RouteObject[] = [
       { path: 'ambassador', element: <AmbassadorPage /> },
       { path: 'posts/:id', element: <PostPage /> },
       { path: 'admin', element: <AdminPage /> },
+      // A member's activity page (member_activity_page, off to start; ACT-001): Not found while off.
+      { path: 'admin/members/:id/activity', element: <MemberActivityPage /> },
+      // One person's onboarding email as it would go out (email_send_controls; Super Admin only, Not found otherwise).
+      { path: 'admin/email-preview', element: <EmailPreviewPage /> },
+      // What an onboarding email said when it went out (email_insights; Super Admin only, Not found otherwise).
+      { path: 'admin/email-sent', element: <EmailSentCopyPage /> },
       { path: 'admin/spaces', element: <Navigate to="/admin?tab=spaces" replace /> },
       { path: 'help', element: <HelpPage /> },
       // Report a Bug (Joey, 2026-11-28): gates itself, so the Super Admin can try it while it's off.
@@ -200,6 +226,7 @@ export const routes: RouteObject[] = [
       { path: 'live/:id', element: <ModuleGate id="live"><LivePage /></ModuleGate> },
       { path: 'meetings/:id', element: <ModuleGate id="live"><MeetingPage /></ModuleGate> },
       { path: 'unsubscribe', element: <UnsubscribePage /> },
+      { path: 'unsubscribe/notices', element: <NoticeUnsubscribePage /> },
       { path: 'newsletter/unsubscribe', element: <NewsletterUnsubscribePage /> },
       { path: 'newsletter/confirm', element: <NewsletterConfirmPage /> },
       { path: 'newsletter', element: <NewsletterPage /> },
@@ -207,6 +234,10 @@ export const routes: RouteObject[] = [
       { path: 'fiscal-sponsorship', element: <FiscalPage /> },
       { path: 'fiscal-sponsorship/apply', element: <FiscalApplyPage /> },
       { path: 'fiscal-sponsorship/:slug', element: <FiscalProjectPage /> },
+      // Kit modules' pages (modules/<id>/ui, KIT-001), each behind its switch and member level.
+      ...MODULE_UI.flatMap(({ id, ui }) => ui.routes.map((r) => ({
+        path: r.path, element: <ModuleGate id={id as CommunityModuleId} label={kitManifest(id)?.label}><KitScreen id={id} screen={r.screen} /></ModuleGate>,
+      }))),
       { path: '*', element: <NotFound /> },
     ] }],
   },

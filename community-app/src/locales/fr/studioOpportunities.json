@@ -147,7 +147,7 @@
     "sample": "Appels d’exemple",
     "intro": "Auditions et rôles dans tout le Collectif. Trouvez votre prochain rôle ou faites le casting de votre projet.",
     "membersOnly": "Les appels à casting sont réservés aux membres",
-    "membersOnlyBody": "Rejoignez gratuitement pour voir les rôles ouverts, et postulez à partir de la formule Talent.",
+    "membersOnlyBody": "Rejoignez gratuitement pour voir les rôles ouverts, et postulez à partir de la formule Collective+ Talent.",
     "kinds": "Types de rôle",
     "search": "Rechercher des appels à casting",
     "searchPlaceholder": "Rechercher par titre, rôle, ville ou mot-clé…",
@@ -167,8 +167,8 @@
     "aside": "Votre casting",
     "post": "Publier un appel à casting",
     "postNote": "Les candidatures ne parviennent qu’à vous.",
-    "upgradePost": "La publication d’appels à casting commence à la formule Filmmaker.",
-    "upgradeApply": "Postuler aux appels à casting commence à la formule Talent.",
+    "upgradePost": "La publication d’appels à casting commence à la formule Collective+ Creator.",
+    "upgradeApply": "Postuler aux appels à casting commence à la formule Collective+ Talent.",
     "mine": "Mes appels à casting",
     "about": "À propos des appels à casting",
     "aboutLine": "Chaque candidature va uniquement à la personne qui a publié l’appel, avec votre profil et votre bande démo.",
@@ -230,7 +230,7 @@
     "aside": "Vos offres",
     "post": "Publier une offre",
     "postNote": "Chaque offre indique sa rémunération. Les candidatures ne parviennent qu’à vous.",
-    "upgrade": "La publication d’offres commence à la formule Filmmaker.",
+    "upgrade": "La publication d’offres commence à la formule Collective+ Creator.",
     "myPosts": "Mes offres publiées"
   },
   "Job": {

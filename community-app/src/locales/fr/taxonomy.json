@@ -57,7 +57,27 @@
     "assistant-editor": "Assistant monteur",
     "colorist": "Étalonneur",
     "vfx-artist": "Artiste VFX",
-    "motion-graphics": "Motion design"
+    "motion-graphics": "Motion design",
+    "film-fan": "Fan de cinéma",
+    "festival-goer": "Festivalier",
+    "critic": "Critique ou chroniqueur",
+    "podcaster": "Podcasteur",
+    "film-club-host": "Animateur de ciné-club",
+    "sponsor": "Sponsor",
+    "brand-partner": "Marque partenaire",
+    "investor": "Investisseur",
+    "donor": "Donateur ou mécène",
+    "venue-owner": "Propriétaire de salle ou de lieu",
+    "volunteer": "Bénévole",
+    "agent-manager": "Agent ou manager",
+    "distributor": "Distributeur",
+    "festival-programmer": "Programmateur de festival",
+    "publicist": "Attaché de presse",
+    "sales-agent": "Vendeur international",
+    "student": "Étudiant",
+    "film-teacher": "Enseignant ou formateur en cinéma",
+    "mentor": "Mentor",
+    "aspiring-filmmaker": "Cinéaste en devenir"
   },
   "showAs": {
     "actor": {
@@ -76,6 +96,26 @@
     "filmmaker": {
       "label": "Cinéaste",
       "description": "Réalisateurs, producteurs et équipe de production."
+    },
+    "film-lover": {
+      "label": "Cinéphile",
+      "description": "Fans, festivaliers, critiques, podcasteurs et animateurs de ciné-clubs."
+    },
+    "sponsor": {
+      "label": "Sponsor",
+      "description": "Sponsors, marques partenaires et investisseurs qui soutiennent le cinéma indépendant."
+    },
+    "supporter": {
+      "label": "Soutien",
+      "description": "Donateurs, mécènes, propriétaires de salles et de lieux, et bénévoles."
+    },
+    "industry": {
+      "label": "Industrie",
+      "description": "Agents, managers, casting, distribution, festivals, relations presse et ventes."
+    },
+    "learning": {
+      "label": "Apprentissage",
+      "description": "Étudiants, enseignants, mentors et cinéastes en devenir."
     }
   },
   "departments": {
@@ -307,6 +347,7 @@
     "once": "Chaque rôle ne peut être choisi qu’une fois.",
     "cantShowAs": "{{role}} ne peut pas s’afficher comme « {{label}} ».",
     "unknown": "Rôle inconnu : {{id}}",
-    "retired": "{{role}} n’est plus proposé comme nouveau choix."
+    "retired": "{{role}} n’est plus proposé comme nouveau choix.",
+    "notOffered": "{{role}} n’est pas proposé comme nouveau choix pour le moment."
   }
 }

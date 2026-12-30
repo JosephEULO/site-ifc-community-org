@@ -22,5 +22,8 @@ export const hintsOn = () => adminStore.isModuleOn('link_hints');
 /** The stops shown right now: a stop about a switched-off feature is left out. */
 export const activeStops = () => TOUR_STOPS.filter((s) => !('needsAny' in s) || s.needsAny.some((id) => adminStore.isModuleOn(id as never)));
 
-/** Pages the tour never starts on by itself: the welcome steps, sign-in, and the policy pages. */
-export const pathSkipsTour = (path: string) => ['/welcome', '/sign-in', '/code-of-conduct', '/terms', '/privacy', '/invite', '/r/'].some((p) => path === p || path.startsWith(p.endsWith('/') ? p : `${p}/`) || path.startsWith(`${p}?`));
+/**
+ * Pages the tour never shows on: the welcome steps, joining and sign-in (a new member is signed in while still on the
+ * join page; WELCOME-001), and the policy pages.
+ */
+export const pathSkipsTour = (path: string) => ['/welcome', '/join', '/accept-invite', '/auth/callback', '/sign-in', '/forgot-password', '/reset-password', '/code-of-conduct', '/terms', '/privacy', '/invite', '/r/'].some((p) => path === p || path.startsWith(p.endsWith('/') ? p : `${p}/`) || path.startsWith(`${p}?`));

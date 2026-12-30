@@ -7,7 +7,7 @@ import { call, sessionToken, setSessionToken } from '../api/cloudflareClient';
 import { functionCall } from '../live/cloudflareLive';
 import { accessFor } from '../membership/moduleAccess';
 import { tierFor } from '../membership/tiers';
-import { canAccessAdmin, canMentionEveryone, canModerate, canModerateInSpace, isRealSuperAdmin, isSuperAdmin } from '../permissions';
+import { canAccessAdmin, canManageSpace, canMentionEveryone, canModerate, canModerateInSpace, isRealSuperAdmin, isSuperAdmin } from '../permissions';
 import type { Space, Viewer } from '../types';
 import { activeViewAs, asViewedBy, stopViewAs, useViewAsStore, viewAsTierFor } from '.';
 
@@ -167,5 +167,57 @@ describe('View as a Visitor', () => {
     expect(sessionToken()).toBe('A'.repeat(43));
     await call('/viewer');
     expect(sessionToken()).toBeNull();
+  });
+});
+
+// SA-001 (owner, Dec 22, 2026): View as Moderator, Sponsor and Space Admin. Each answers as that role, never as the
+// Super Admin, and only for the Super Admin who picked it.
+describe('View as a role', () => {
+  const space = { id: 's-1', moderatorIds: ['m-someone-else'] } as unknown as Space;
+
+  it('Moderator: moderates like a Moderator, no Admin, free tier', () => {
+    useViewAsStore.getState().start('m-joseph', 'moderator');
+    expect(activeViewAs()).toBe('moderator');
+    const seenAs = asViewedBy(admin);
+    expect(seenAs.member?.platformRole).toBe('moderator');
+    expect(canModerate(admin)).toBe(true);
+    expect(canMentionEveryone(admin.member)).toBe(true);
+    expect(isSuperAdmin(admin)).toBe(false);
+    expect(canAccessAdmin(admin)).toBe(false);
+    expect(isRealSuperAdmin(admin)).toBe(true);
+    expect(viewAsTierFor('m-joseph')).toBe('community');
+    expect(tierFor('m-joseph').id).toBe('community');
+  });
+
+  it('Sponsor: a plain member (the Sponsor role category carries no rights)', () => {
+    useViewAsStore.getState().start('m-joseph', 'sponsor');
+    const seenAs = asViewedBy(admin);
+    expect(seenAs.member?.platformRole).toBe('member');
+    expect(seenAs.member?.moderatesRoom).toBe(false);
+    expect(canModerate(admin)).toBe(false);
+    expect(canManageSpace(admin, space)).toBe(false);
+    expect(canModerateInSpace(admin, space)).toBe(false);
+    expect(isSuperAdmin(admin)).toBe(false);
+  });
+
+  it('Space Admin: looks after every Space, nothing community-wide', () => {
+    useViewAsStore.getState().start('m-joseph', 'space_admin');
+    const seenAs = asViewedBy(admin);
+    expect(seenAs.member?.platformRole).toBe('member');
+    expect(seenAs.member?.moderatesRoom).toBe(true);
+    expect(canManageSpace(admin, space)).toBe(true);
+    expect(canModerateInSpace(admin, space)).toBe(true);
+    expect(canModerate(admin)).toBe(false);
+    expect(canAccessAdmin(admin)).toBe(false);
+    expect(isSuperAdmin(admin)).toBe(false);
+  });
+
+  it('never applies to anyone but the Super Admin who picked it', () => {
+    useViewAsStore.getState().start('m-joseph', 'space_admin');
+    expect(asViewedBy(other)).toBe(other);
+    expect(canManageSpace(other, space)).toBe(false); // a real Moderator does not manage another's Space, as always
+    expect(canModerateInSpace(other, space)).toBe(true); // but moderates in it, as always
+    const member = { member: { id: 'm-maya', platformRole: 'member' }, spaceIds: [], labApplication: 'not_applied' } as unknown as Viewer;
+    expect(canManageSpace(member, space)).toBe(false);
   });
 });

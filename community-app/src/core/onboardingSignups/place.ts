@@ -11,7 +11,10 @@ const fold = (s: string) => s.trim().toLowerCase();
 /** A region that is only a code: digits ("05"), or the card's own region code ("NJ"). */
 const isCode = (region: string, code: string | null) => /^\d+$/.test(region) || (!!code && fold(region) === fold(code) && region.trim().length <= 3);
 
-export function cardPlace(c: Pick<OnboardingSignup, 'city' | 'state' | 'country' | 'website'>): string {
+export function cardPlace(c: Pick<OnboardingSignup, 'city' | 'state' | 'country' | 'website'> & Pick<Partial<OnboardingSignup>, 'edited'>): string {
+  // signup_card_edit: the place as the Super Admin wrote it wins once the card has been edited.
+  const edited = c.edited?.editedAt ? c.edited.placeLabel?.trim() : '';
+  if (edited) return edited;
   const site = c.website;
   if (!site) return [c.city, c.state, c.country].filter(Boolean).join(', ');
   const code = c.country.trim();

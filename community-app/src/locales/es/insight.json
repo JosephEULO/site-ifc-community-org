@@ -28,7 +28,7 @@
   },
   "Audience": {
     "members": "Todos los miembros",
-    "filmmakers": "Nivel Cineasta o superior",
+    "filmmakers": "Nivel Collective+ Creator o superior",
     "team": "Solo yo y el equipo de moderación"
   },
   "FilmStage": {

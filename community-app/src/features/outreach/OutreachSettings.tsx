@@ -1,8 +1,8 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useViewer } from '@/core/auth/useViewer';
-import { myNewsletter, pushConfig, setNewsletterOptIn, setPushOptIn } from '@/core/outreach';
-import { pushSupported, turnOffPush, turnOnPush } from '@/core/outreach/oneSignal';
+import { myNewsletter, pushConfig, setNewsletterOptIn, setPushCalls, setPushOptIn } from '@/core/outreach';
+import { needsHomeScreen, pushSupported, turnOffPush, turnOnPush } from '@/core/outreach/oneSignal';
 import { ErrorList, Switch } from '@/design-system';
 import { Row, Section } from '@/features/settings/SettingsParts';
 import { useT } from '@/core/i18n';
@@ -31,12 +31,19 @@ export function OutreachSettings() {
     await qc.invalidateQueries({ queryKey: ['my-newsletter'] });
   }
 
+  async function toggleCalls(next: boolean) {
+    setErrors([]);
+    const r = await setPushCalls(viewer, next);
+    if (!r.ok) setErrors(r.errors);
+    await qc.invalidateQueries({ queryKey: ['push-config'] });
+  }
+
   async function togglePush(next: boolean) {
     setErrors([]); setBusy(true);
     try {
       if (next) {
         if (!push?.appId) throw new Error(t('OutreachSettings.notReady'));
-        if (!pushSupported()) throw new Error(t('OutreachSettings.unsupported'));
+        if (!pushSupported()) throw new Error(needsHomeScreen() ? t('OutreachSettings.iphone') : t('OutreachSettings.unsupported'));
         const allowed = await turnOnPush(push.appId, member!.id);
         if (!allowed) throw new Error(t('OutreachSettings.denied'));
       } else if (push?.appId) {
@@ -65,6 +72,12 @@ export function OutreachSettings() {
       {push?.available && (
         <Row label={t('OutreachSettings.push')} hint={t('OutreachSettings.pushHint')}>
           <Switch label={t('OutreachSettings.push')} checked={push.optIn} disabled={busy} onChange={(v) => void togglePush(v)} />
+        </Row>
+      )}
+      {push?.available && needsHomeScreen() && <p className="text-sm text-muted">{t('OutreachSettings.iphone')}</p>}
+      {push?.available && push.optIn && push.calls !== undefined && (
+        <Row label={t('OutreachSettings.calls')} hint={t('OutreachSettings.callsHint')}>
+          <Switch label={t('OutreachSettings.calls')} checked={push.calls} onChange={(v) => void toggleCalls(v)} />
         </Row>
       )}
     </Section>

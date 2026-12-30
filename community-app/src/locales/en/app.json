@@ -20,14 +20,21 @@
     "main": "Main",
     "tagline": "Phase 1 prototype. A place where independent storytellers belong, collaborate, learn and share.",
     "signIn": "Sign in",
-    "joinFree": "Join free",
+    "joinFree": "Request an invite",
     "myProfile": "My profile",
     "search": "Search the community",
     "mainTabs": "Main tabs",
     "more": "More",
     "moreDescription": "Other sections of the community",
     "moreSections": "More sections",
-    "footer": "Site footer"
+    "sideMenuClose": "Close the menu",
+    "sideMenuOpen": "Open the menu",
+    "me": "Me",
+    "meLinks": "Your pages",
+    "editProfile": "Edit profile and links",
+    "settings": "Settings",
+    "footer": "Site footer",
+    "legalStatus": "Incorporated nonprofit · Federal 501(c)(3) recognition pending"
   },
   "AccountSwitcher": {
     "viewingAs": "Viewing as",
@@ -46,7 +53,11 @@
     "bannerHint": "Look only: changes are turned off.",
     "exit": "Exit",
     "exitLabel": "Exit View as",
-    "region": "View as"
+    "region": "View as",
+    "rolesLabel": "Roles",
+    "role_moderator": "Moderator",
+    "role_sponsor": "Sponsor",
+    "role_space_admin": "Space Admin"
   },
   "Maintenance": {
     "banner": "Back soon",

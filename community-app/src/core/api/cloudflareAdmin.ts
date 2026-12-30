@@ -10,7 +10,7 @@
 import type { WriteResult } from '../profile/schema';
 import type { Member } from '../types';
 import { adminStore, COMMUNITY_MODULES, MODULES_OFF_BY_DEFAULT, SPACE_MODULES, spaceModuleDefault, type CommunityModuleId } from './adminStore';
-import { isTieredModule, validRule, type AccessRule, type TieredModuleId } from '../membership/moduleAccess';
+import { isAccessModule, validRule, type AccessModuleId, type AccessRule } from '../membership/moduleAccess';
 import type * as Mock from './mockApi';
 import { call, type DataError } from './cloudflareClient';
 import { toMember, toSpace, type ProfileRow, type SpaceRow } from './supabaseApi';
@@ -41,10 +41,10 @@ export async function loadModuleSwitches(): Promise<Record<string, boolean> | nu
 // Who can use each module -------------------------------------------------------------------------------------------
 
 /** Every module's tier rule as the data service holds it (module_access), for ModuleSync on Cloudflare; null when unreadable. */
-export async function loadModuleAccess(): Promise<Partial<Record<TieredModuleId, AccessRule>> | null> {
+export async function loadModuleAccess(): Promise<Partial<Record<AccessModuleId, AccessRule>> | null> {
   const r = await call<{ id: string; rule: AccessRule }[]>('/module-access');
   if (!r.ok || !Array.isArray(r.value)) return null;
-  return Object.fromEntries(r.value.filter((m) => isTieredModule(m.id) && m.rule && validRule(m.rule)).map((m) => [m.id, m.rule]));
+  return Object.fromEntries(r.value.filter((m) => isAccessModule(m.id) && m.rule && validRule(m.rule)).map((m) => [m.id, m.rule]));
 }
 
 /** "Who can use it" in Admin, Modules: saved on the data service, where every module check reads it. Any Super Admin may

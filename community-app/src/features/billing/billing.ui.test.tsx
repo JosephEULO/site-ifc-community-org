@@ -24,7 +24,7 @@ describe('Membership in Settings', () => {
     renderAt('/settings');
     expect(await screen.findByText('Free forever. Upgrade any time.', undefined, W)).toBeInTheDocument();
     expect(screen.getByText('7-day free trial')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Choose Emerging Storyteller' }));
+    await user.click(screen.getByRole('button', { name: 'Choose Collective+ Emerging' }));
     const dialog = await screen.findByRole('dialog', {}, W);
     await user.click(within(dialog).getByRole('button', { name: 'Continue to payment' }));
     expect(await within(dialog).findByText(/nothing is charged/, undefined, W)).toBeInTheDocument();
@@ -35,7 +35,7 @@ describe('Membership in Settings', () => {
     const portal = await screen.findByRole('dialog', { name: 'Manage billing' }, W);
     await user.click(within(portal).getByRole('button', { name: 'Cancel at the end of the period' }));
     await user.click(within(portal).getByRole('button', { name: 'Done' }));
-    expect(await screen.findByText(/Cancelled. You keep Emerging Storyteller until/, undefined, W)).toBeInTheDocument();
+    expect(await screen.findByText(/Cancelled. You keep Collective\+ Emerging until/, undefined, W)).toBeInTheDocument();
   });
 
   it('checks a discount code before checkout and says it skips the trial', { timeout: 30000 }, async () => {
@@ -43,7 +43,7 @@ describe('Membership in Settings', () => {
     useSession.setState({ accountId: 'applicant' });
     const user = userEvent.setup();
     renderAt('/settings');
-    await user.click(await screen.findByRole('button', { name: 'Choose Talent' }, W));
+    await user.click(await screen.findByRole('button', { name: 'Choose Collective+ Talent' }, W));
     const dialog = await screen.findByRole('dialog', {}, W);
     await user.type(within(dialog).getByLabelText(/Discount code/), 'spring25');
     await user.click(within(dialog).getByRole('button', { name: 'Check' }));
@@ -95,7 +95,7 @@ describe('Admin, Billing', () => {
 
     const trials = screen.getAllByLabelText('Free trial');
     await user.selectOptions(trials[1]!, '14');
-    await user.click(screen.getByRole('button', { name: 'Save the Talent plan' }));
+    await user.click(screen.getByRole('button', { name: 'Save the Collective+ Talent plan' }));
     expect((await billing.getTierPlans()).find((p) => p.tier === 'talent')?.trialDays).toBe(14);
   });
 });

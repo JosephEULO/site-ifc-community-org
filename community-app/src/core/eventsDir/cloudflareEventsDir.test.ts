@@ -73,8 +73,8 @@ describe('the directory', () => {
 
 describe('hosting and editing', () => {
   it('creates an event with the trimmed payload, then shows it as the directory does', async () => {
-    script['POST /events'] = refusal('Hosting events comes with the Filmmaker membership and up.');
-    expect(await cf.createEvent(me, input)).toEqual({ ok: false, errors: ['Hosting events comes with the Filmmaker membership and up.'] });
+    script['POST /events'] = refusal('Hosting events comes with Collective+ Creator and up.');
+    expect(await cf.createEvent(me, input)).toEqual({ ok: false, errors: ['Hosting events comes with Collective+ Creator and up.'] });
     expect(calls.at(-1)!.body).toEqual({ title: 'Night shoot', kind: 'Rough Cuts', startsAt: '2026-12-01T19:00:00.000Z', endsAt: null, location: 'Brooklyn',
       online: false, spaceId: null, summary: 'Bring a camera and a friend.', description: 'Details', status: 'scheduled' });
     script['POST /events'] = { body: { id: 'e9', approval: 'pending' } };

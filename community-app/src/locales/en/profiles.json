@@ -65,7 +65,7 @@
   "ProfileCardView": {
     "signInTitle": "Sign in to see the full profile",
     "shares": "{{name}} shares their profile with Collective members: their bio, portfolio and posts. Membership is free.",
-    "joinFree": "Join the Collective, free"
+    "joinFree": "Request an invite"
   },
   "ProfileSections": {
     "names": {
@@ -82,6 +82,8 @@
     },
     "skills": "Skills",
     "noLinks": "No links yet. This section shows once there are some.",
+    "addLinksPrompt": "Add your website, link-in-bio and social media so members can find your work. Only you see this until you add some.",
+    "addLinks": "Add links",
     "nothingShared": "Nothing shared here yet",
     "aboutMember": "About this member",
     "moveLabel": "Move {{name}}",
@@ -181,7 +183,7 @@
   },
   "ProfileEditorPage": {
     "joinTitle": "Join to create your profile",
-    "joinCollective": "Join the Collective",
+    "joinCollective": "Request an invite",
     "joinBody": "Profiles are for Collective members. Membership is free.",
     "cantEdit": "You can't edit this profile",
     "backToProfile": "Back to the profile",
@@ -374,5 +376,18 @@
       "onlySuperAdmin": "Only the Super Admin can change the year a member has been a member since.",
       "range": "The year is a whole number from {{min}} to {{max}}."
     }
+  },
+  "Pronouns": {
+    "choose": "Choose",
+    "sheHer": "she/her",
+    "heHim": "he/him",
+    "theyThem": "they/them",
+    "sheThey": "she/they",
+    "heThey": "he/they",
+    "any": "Any pronouns",
+    "none": "Prefer not to say",
+    "own": "Let me type my own…",
+    "ownLabel": "Your pronouns",
+    "ownPlaceholder": "e.g. ze/zir"
   }
 }

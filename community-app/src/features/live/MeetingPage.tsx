@@ -6,9 +6,10 @@ import { loadZoomVideo } from '@/core/live/sdkLoaders';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { t as tr, useT } from '@/core/i18n';
-import { AiBadge, showsAiTag, Button, ButtonLink, Card, EmptyState, Icon, MockBadge, Notice, Skeleton, Avatar, memberHref } from '@/design-system';
+import { AiBadge, showsAiTag, Button, ButtonLink, Card, EmptyState, MockBadge, Notice, Skeleton, Avatar, memberHref } from '@/design-system';
 import { Errors } from '@/features/admin/AdminDialog';
 import { useAdminMutation } from '@/features/admin/useAdminMutation';
+import { DarkFrame } from './DarkFrame';
 import { LiveDot } from './LiveParts';
 import { RealtimeMeetingRoom } from './RealtimeMeetingRoom';
 import { meetingWhen } from './SpaceMeetings';
@@ -136,19 +137,13 @@ function Room({ meeting, canRun }: { meeting: Meeting; canRun: boolean }) {
     <section aria-label={t('Room.label')} className="flex flex-col gap-3">
       <div ref={tiles} className={inRoom ? 'min-h-64 w-full bg-black p-2' : 'hidden'} />
       {!inRoom && (
-        <Card className="grid aspect-video place-items-center bg-[linear-gradient(135deg,#2a2118,#0b0b0d)] p-6 text-center">
-          <span className="flex flex-col items-center gap-3">
-            <Icon name="film" className="size-8 text-muted" />
-            <span className="font-display text-xl">{state.phase === 'in' ? t('Room.youreIn') : state.phase === 'left' ? t('MeetingPage.meeting') : t('Room.joinOnVideo')}</span>
-            <span className="max-w-sm text-sm text-muted" role="status">
-              {state.phase === 'in' ? t('Room.previewOnly')
-                : state.phase === 'left' ? state.note
-                : state.phase === 'joining' ? t('Room.joining')
-                : t('Room.offUntil')}
-            </span>
-            {(state.phase === 'out' || state.phase === 'joining' || state.phase === 'left') && <Button type="button" onClick={() => void join()} disabled={state.phase === 'joining'}>{state.phase === 'left' ? t('Room.joinAgain') : t('Room.join')}</Button>}
-          </span>
-        </Card>
+        <DarkFrame title={state.phase === 'in' ? t('Room.youreIn') : state.phase === 'left' ? t('MeetingPage.meeting') : t('Room.joinOnVideo')}
+          note={state.phase === 'in' ? t('Room.previewOnly')
+            : state.phase === 'left' ? state.note
+            : state.phase === 'joining' ? t('Room.joining')
+            : t('Room.offUntil')}>
+          {(state.phase === 'out' || state.phase === 'joining' || state.phase === 'left') && <Button type="button" onClick={() => void join()} disabled={state.phase === 'joining'}>{state.phase === 'left' ? t('Room.joinAgain') : t('Room.join')}</Button>}
+        </DarkFrame>
       )}
       {state.phase === 'in' && (
         <div className="flex flex-wrap items-center gap-3">

@@ -20,15 +20,6 @@
     "light": { "label": "Claro", "hint": "Branco suave com dourado mais escuro" },
     "system": { "label": "Igual ao meu dispositivo", "hint": "Segue a configuração do seu dispositivo" }
   },
-  "Layouts": {
-    "studio": { "label": "Studio", "hint": "Carvão e dourado, cabeçalhos com foto, a nova barra superior" },
-    "calm": { "label": "Calmo", "hint": "Menu agrupado, menos linhas, uma página inicial mais leve" },
-    "classic": { "label": "Clássico", "hint": "Todos os itens do menu à mostra, cartões com moldura, o grande banner da página inicial" }
-  },
-  "LayoutPicker": {
-    "legend": "Layout",
-    "default": "Padrão"
-  },
   "AccentPicker": {
     "legend": "Cor de destaque",
     "hint": "Muda botões, links e destaques só para você. O logotipo e as cores de função continuam iguais.",
@@ -55,6 +46,7 @@
     "description_other": "Seu @nome para menções e o endereço do seu perfil. Você pode mudá-lo uma vez a cada {{count}} dias.",
     "label": "Nome de usuário",
     "change": "Mudar nome de usuário",
+    "earlyFix": "Você ainda pode mudá-lo mais uma vez agora, para corrigir. Depois disso, poderá mudá-lo de novo 30 dias mais tarde.",
     "locked": "Você mudou seu nome de usuário recentemente. Poderá mudá-lo de novo em {{date}}.",
     "saved": "Seu nome de usuário agora é @{{handle}}."
   },
@@ -83,7 +75,17 @@
     "digest": "Resumo por e-mail",
     "daily": "Diário",
     "weekly": "Semanal",
-    "digestOff": "Desativado"
+    "digestOff": "Desativado",
+    "reachedOut": "Avise-me por e-mail quando alguém me procurar",
+    "reachedOutHint": "Só enquanto você está fora, e nunca mais de um a cada poucas horas. Não colocamos as palavras das suas mensagens em um e-mail.",
+    "reachedOutAll": "Mensagens, pedidos, comentários e curtidas",
+    "reachedOutNoLikes": "Tudo menos curtidas"
+  },
+  "ChatButtonSection": {
+    "title": "Botão de chat",
+    "description": "O botão redondo no canto que abre seus chats.",
+    "onlyInMessages": "Mostrar só em Mensagens",
+    "onlyInMessagesHint": "Desligado: ele fica em todas as páginas. Suas mensagens e notificações não mudam."
   },
   "PrivacySection": {
     "title": "Privacidade",
@@ -208,5 +210,56 @@
     },
     "typeLabel": "Digite seu nome de usuário (@{{handle}}) para confirmar",
     "deleting": "Excluindo…"
+  },
+  "ThemePicker": {
+    "legend": "Tema de cores",
+    "hint": "Cores combinadas para todo o site, incluindo a claquete do logotipo. Só você vê sua escolha.",
+    "dark": "Escuros",
+    "light": "Claros",
+    "default": "Padrão",
+    "description": "Hora dourada é o padrão. Sua escolha fica salva nesta conta.",
+    "didntSave": "Seu tema não foi salvo na sua conta. Tente de novo."
+  },
+  "ColorThemes": {
+    "golden_hour": {
+      "label": "Hora dourada",
+      "hint": "O visual de hoje: dourado sobre quase preto"
+    },
+    "noir": {
+      "label": "Cinema noir",
+      "hint": "Preto e branco com prata"
+    },
+    "technicolor": {
+      "label": "Tecnicolor",
+      "hint": "Ameixa com coral e açafrão"
+    },
+    "blue_hour": {
+      "label": "Hora azul",
+      "hint": "Azul-marinho profundo com ciano"
+    },
+    "darkroom": {
+      "label": "Câmara escura",
+      "hint": "Carvão quente com vermelho de luz de segurança"
+    },
+    "neon_night": {
+      "label": "Noite neon",
+      "hint": "Roxo tinta com rosa vivo e azul-céu"
+    },
+    "script_paper": {
+      "label": "Papel de roteiro",
+      "hint": "Papel creme com latão"
+    },
+    "daylight": {
+      "label": "Luz do dia",
+      "hint": "Branco limpo com azul-petróleo"
+    },
+    "matinee": {
+      "label": "Matinê",
+      "hint": "Rosado com vermelho de cortina de veludo"
+    },
+    "location_scout": {
+      "label": "Locação",
+      "hint": "Sálvia com terracota"
+    }
   }
 }

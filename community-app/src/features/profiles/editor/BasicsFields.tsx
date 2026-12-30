@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { isModuleOn } from '@/core/api';
 import { LocationDialog } from '@/features/location/LocationDialog';
 import { useT } from '@/core/i18n';
+import { PronounSelect } from './PronounSelect';
 
 /**
  * The editor's basics. While Member location is on (Joey, Nov 16), the location is picked from the city list in its
@@ -28,7 +29,7 @@ export function BasicsFields({ value, onChange, errors = {}, member }: {
         {({ id, describedBy }) => <input id={id} aria-describedby={describedBy} aria-invalid={Boolean(errors.handle)} value={value.handle} onChange={(e) => set('handle', e.target.value.toLowerCase())} className={inputClass} />}
       </Field>
       <Field label={t('BasicsFields.pronouns')}>
-        {({ id }) => <input id={id} value={value.pronouns ?? ''} onChange={(e) => set('pronouns', e.target.value)} placeholder={t('BasicsFields.pronounsPlaceholder')} className={inputClass} />}
+        {({ id }) => <PronounSelect id={id} value={value.pronouns ?? ''} onChange={(v) => set('pronouns', v)} selectClassName={inputClass} inputClassName={inputClass} />}
       </Field>
       <Field label={t('BasicsFields.title')} hint={t('BasicsFields.titleHint')} error={errors.title}>
         {({ id, describedBy }) => <input id={id} aria-describedby={describedBy} aria-invalid={Boolean(errors.title)} maxLength={40} value={value.title ?? ''} onChange={(e) => set('title', e.target.value)} className={inputClass} />}

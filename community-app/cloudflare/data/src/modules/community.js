@@ -5,7 +5,7 @@
 import { hideHibernatedSql } from './hibernation.js';
 import { anyone, member, ownsOrSuperAdmin, superAdminPasses } from '../policies.js';
 import { json, readJson, nowIso } from '../http.js';
-import { auditStatement } from '../audit.js';
+import { auditStatement, othersContentAudit } from '../audit.js';
 import { notifyStatements } from '../notify.js';
 import { moduleOn } from '../modules.js';
 import { rolesOf } from '../profiles.js';
@@ -14,6 +14,7 @@ import { detectLang } from '../rules/content.js';
 import { viewerOf, canModerateSpace, looksAfterSpace, readablePostSql, readablePosts, seePost, hydratePosts, byIds } from '../posts.js';
 import { chapterWriteRefusal } from './chapters.js';
 import { tierMeets, ruleAllows } from './collectivePlus.js';
+import { placeText } from './overview.js';
 
 export const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 export const run = async (fn) => {
@@ -345,7 +346,7 @@ async function saveListing({ env, actor, request }) {
     if (!v.signedIn) refuse('Sign in first.');
     await guardModule(env, v, 'talent');
     const old = await env.DB.prepare('select * from talent_listings where profile_id = ?1').bind(v.id).first();
-    if (!old && !(await listable(env, await profileForListing(env, v.id)))) refuse('An Actors & Crew listing needs the Talent tier or above.');
+    if (!old && !(await listable(env, await profileForListing(env, v.id)))) refuse('An Actors & Crew listing needs Collective+ Talent or above.');
     const headline = String(d.headline ?? '');
     const availability = AVAILABILITY.includes(d.availability) ? d.availability : 'open';
     const from = d.available_from || null;
@@ -398,7 +399,7 @@ async function removeListing({ env, actor }) {
   });
 }
 
-/** public.find_talent: listed members on the Actors or Crew side, for the Filmmaker tier and up and the team. */
+/** public.find_talent: listed members on the Actors or Crew side, for Collective+ Creator and up and the team. */
 async function findTalent({ env, actor, request }) {
   return run(async () => {
     const d = await readJson(request);
@@ -406,7 +407,7 @@ async function findTalent({ env, actor, request }) {
     if (!(await moduleOpen(env, v, 'talent'))) refuse('Actors & Crew is switched off right now.');
     const side = d.side;
     if (side !== 'actors' && side !== 'crew') refuse('Choose Actors or Crew.');
-    if (!(await canSearchTalent(env, v))) refuse('Searching Actors & Crew needs the Filmmaker tier or above.');
+    if (!(await canSearchTalent(env, v))) refuse('Searching Actors & Crew needs Collective+ Creator or above.');
     const role = d.role || null;
     const skill = typeof d.skill === 'string' && btrim(d.skill) ? btrim(d.skill) : null;
     const place = typeof d.place === 'string' && btrim(d.place) ? btrim(d.place) : null;
@@ -444,7 +445,7 @@ async function contactListing({ env, actor, request }) {
   return run(async () => {
     const d = await readJson(request);
     const v = await viewerOf(env, actor);
-    if (!(await canSearchTalent(env, v))) refuse('Contacting Actors & Crew needs the Filmmaker tier or above.');
+    if (!(await canSearchTalent(env, v))) refuse('Contacting Actors & Crew needs Collective+ Creator or above.');
     const to = d.member;
     if (to === v.id) refuse("That's your own listing.");
     const listed = isId(to) && (await env.DB.prepare('select 1 from talent_listings where profile_id = ?1 and listed = 1').bind(to).first());
@@ -514,7 +515,8 @@ async function createPoll({ env, actor, params, request }) {
     await env.DB.batch([
       ...labels.map((label, i) => env.DB.prepare('insert into poll_options (post_id, idx, label) values (?1, ?2, ?3)').bind(p.id, i, label)),
       env.DB.prepare("update posts set kind = 'poll', closes_at = ?2 where id = ?1").bind(p.id, closesAt === null ? null : new Date(Date.parse(closesAt)).toISOString()),
-    ]);
+      othersContentAudit(env, v.id, p.author_id, 'content', 'Added a poll to a member\'s post', { kind: 'post', target: p.id, after: { options: labels }, action: 'edit' }),
+    ].filter(Boolean));
     return json(null);
   });
 }
@@ -571,6 +573,9 @@ async function askQuestion({ env, actor, params }) {
       ? await env.DB.prepare("update posts set kind = 'question' where id = ?1 and (author_id = ?2 or ?3 = 1) and kind = 'post'").bind(params.id, actor.id, superAdminPasses(actor) ? 1 : 0).run()
       : null;
     if (!res?.meta.changes) refuse("Only the post's author can make it a question.");
+    const author = (await env.DB.prepare('select author_id from posts where id = ?1').bind(params.id).first())?.author_id;
+    const line = othersContentAudit(env, actor.id, author, 'content', 'Made a member\'s post a question', { kind: 'post', target: params.id, after: { kind: 'question' } });
+    if (line) await line.run();
     return json(null);
   });
 }
@@ -732,7 +737,9 @@ async function saveDiscovery({ env, actor, request }) {
 }
 
 /** public.members_near: members in the reader's city who show their location, optionally with a role, with their
- *  roles for the cards. Demo people only while Demo content is on. */
+ *  roles for the cards. Demo people only while Demo content is on. With wide=1 (Discover's People Near Me), members
+ *  elsewhere in the reader's US state follow those in the city, each with what they set themselves as (availability, as on
+ *  their member card) and whether they joined in the last 30 days. */
 async function membersNear({ env, actor, url }) {
   const v = await viewerOf(env, actor);
   if (!v.signedIn) return json([]);
@@ -740,14 +747,19 @@ async function membersNear({ env, actor, url }) {
   if (chars(btrim(mine)) < 2) return json([]);
   const city = mine.split(',')[0].toLowerCase();
   const role = url.searchParams.get('role') || null;
-  const { results } = await env.DB.prepare(`select p.id, p.handle, p.display_name, p.avatar, p.location from profiles p join account_settings s on s.profile_id = p.id
+  const { results } = await env.DB.prepare(`select p.id, p.handle, p.display_name, p.avatar, p.location, p.availability, p.created_at from profiles p join account_settings s on s.profile_id = p.id
     where p.id <> ?1 and p.deleted_at is null and p.trashed_at is null and coalesce(p.is_ai, 0) = 0 and s.show_location = 1
       and (coalesce(p.is_demo, 0) = 0 or ?2 = 1)
       and (?3 is null or exists (select 1 from profile_roles pr where pr.profile_id = p.id and pr.role_id = ?3))
     order by p.display_name collate nocase`).bind(v.id, v.demo ? 1 : 0, role).all();
-  const near = results.filter((p) => String(p.location ?? '').split(',')[0].toLowerCase() === city).slice(0, 12);
+  const inCity = (p) => String(p.location ?? '').split(',')[0].toLowerCase() === city;
+  const wide = url.searchParams.get('wide') === '1';
+  const state = wide ? placeText(mine)?.region : '';
+  const monthAgo = Date.now() - 30 * 86_400_000;
+  const near = [...results.filter(inCity), ...(state ? results.filter((p) => !inCity(p) && placeText(p.location)?.region === state) : [])].slice(0, state ? 48 : 12);
   const roles = await rolesOf(env, near.map((p) => p.id));
-  return json(near.map((p) => ({ id: p.id, handle: p.handle, display_name: p.display_name, avatar: parse(p.avatar), location: p.location, roles: roles.get(p.id) ?? [] })));
+  return json(near.map((p) => ({ id: p.id, handle: p.handle, display_name: p.display_name, avatar: parse(p.avatar), location: p.location, roles: roles.get(p.id) ?? [],
+    ...(wide ? { availability: p.availability ?? null, is_new: Date.parse(p.created_at) > monthAgo } : {}) })));
 }
 
 // Routes ----------------------------------------------------------------------------------------------------------

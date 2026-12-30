@@ -1,6 +1,6 @@
 /**
  * admin_card_v2: one status per email, from what Brevo reported, with one map of words, colour and icon (the owner's
- * status table, Dec 18, 2026). Strength: bounced, spam, clicked, opened, delivered, sent; then the invite sent before
+ * status table, Dec 18, 2026). Strength: bounced, spam, clicked, opened, delivered, sent; then the invite recorded as sent before
  * tracking was on ("Sent <date>, no tracking"), then Not sent (has a sender) or Not set up (no sender yet). Nothing is
  * shown as Scheduled until a real schedule exists.
  */
@@ -32,22 +32,25 @@ export const TONE_TEXT: Record<StatusTone, string> = {
 /** Statuses that mean the email went out (count toward "x of 8"). */
 export const WENT_OUT: ReadonlySet<EmailStatus> = new Set(['bounced', 'complained', 'clicked', 'opened', 'delivered', 'sent', 'untracked']);
 
-export function emailStatus(email: SequenceEmail, events: SeriesEmailEvents | undefined, card: Pick<OnboardingSignup, 'invitedAt' | 'createdAt'>): EmailStatus {
+/**
+ * Only what was RECORDED counts as sent (owner, Dec 20, 2026: cards said "Sent Dec 19" for confirmations that never went
+ * out; the website's sign-up emails were switched off). Email 0 is never assumed from the sign-up date: it reads sent only
+ * from Brevo's events. Email 1 without events reads "Sent <date>, no tracking" only when the data service recorded the invite
+ * going out (card.inviteSentAt, from the audit log; onboardingShared.js inviteSendsFor), never from invitedAt alone.
+ */
+export function emailStatus(email: SequenceEmail, events: SeriesEmailEvents | undefined, card: Pick<OnboardingSignup, 'inviteSentAt'>): EmailStatus {
   if (events?.bounce) return 'bounced';
   if (events?.complained) return 'complained';
   if (events?.clicks.length) return 'clicked';
   if (events?.opened.length) return 'opened';
   if (events?.delivered.length) return 'delivered';
   if (events?.sent.length) return 'sent';
-  // The invite went out before Email tracking was on: the card's own invited date is real, but there is no delivery data.
-  if (email.id === '1' && card.invitedAt) return 'untracked';
-  // Email 0 is the website's own confirmation: it went out when they signed up, which made this card (review L3). Without
-  // Email tracking (or before it was on) there is no delivery data, so it reads "Sent <date>, no tracking".
-  if (email.id === '0' && card.createdAt) return 'untracked';
+  // The invite went out (recorded) before Email tracking was on, or while it is off: there is no delivery data.
+  if (email.id === '1' && card.inviteSentAt) return 'untracked';
   return email.sender ? 'not_sent' : 'not_set_up';
 }
 
-/** The date an untracked email went out: the sign-up for email 0, the card's invited date for email 1. */
-export function untrackedDate(emailId: string, card: Pick<OnboardingSignup, 'invitedAt' | 'createdAt'>): string | null {
-  return emailId === '0' ? card.createdAt ?? null : emailId === '1' ? card.invitedAt ?? null : null;
+/** The date an untracked email went out: the recorded invite send for email 1; no other email is ever untracked. */
+export function untrackedDate(emailId: string, card: Pick<OnboardingSignup, 'inviteSentAt'>): string | null {
+  return emailId === '1' ? card.inviteSentAt ?? null : null;
 }

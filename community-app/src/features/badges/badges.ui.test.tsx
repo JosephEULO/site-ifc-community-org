@@ -16,20 +16,26 @@ function renderAt(path: string, accountId: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] });
   return render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><RouterProvider router={router} /></QueryClientProvider>);
 }
-beforeEach(() => { adminStore.replaceModules({}); useLayoutStore.setState({ choice: 'studio', openGroups: {} }); });
+/** Your badges is on Home and starts shut. */
+async function openBadges() {
+  const card = await screen.findByRole('region', { name: 'Your badges' }, { timeout: 12000 });
+  await userEvent.click(within(card).getByRole('button', { name: /^Your badges/, expanded: false }));
+  return card;
+}
+beforeEach(() => { localStorage.removeItem('ifc-badges-open'); adminStore.replaceModules({}); useLayoutStore.setState({ choice: 'studio', openGroups: {} }); });
 
 describe('badges', () => {
   it('are off until the Super Admin switches them on', { timeout: 20000 }, async () => {
-    renderAt('/members/maya-okafor', 'member');
-    expect(await screen.findByRole('heading', { level: 1, name: 'Maya Okafor' }, W)).toBeInTheDocument();
+    renderAt('/', 'member');
+    expect(await screen.findByRole('heading', { level: 1 }, W)).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Your badges' })).not.toBeInTheDocument();
   });
 
   it('show the member all their badges, privately, and put the ones they pin on their profile for others', { timeout: 30000 }, async () => {
     adminStore.replaceModules({ badges: true });
     const user = userEvent.setup();
-    const view = renderAt('/members/maya-okafor', 'member');
-    const card = await screen.findByRole('region', { name: 'Your badges' }, W);
+    const view = renderAt('/', 'member');
+    const card = await openBadges();
     expect(within(card).getByText(/Only you see your badges/)).toBeInTheDocument();
     expect(within(card).getByText(/^\d+ of 8 earned$/)).toBeInTheDocument();
     // Badges still to earn say how.
@@ -38,9 +44,13 @@ describe('badges', () => {
     const badge = pin.getAttribute('aria-label')!.replace(/^Pin (.+) to your profile$/, '$1');
     await user.click(pin);
     expect(await within(card).findByRole('button', { name: `Take ${badge} off your profile` }, W)).toHaveAttribute('aria-pressed', 'true');
-    const pinned = await screen.findByRole('region', { name: 'Badges' }, W);
-    expect(within(pinned).getByText(badge)).toBeInTheDocument();
     view.unmount();
+
+    // On their own profile: the badge they pinned, without the private card (it lives on Home).
+    const own = renderAt('/members/maya-okafor', 'member');
+    expect(within(await screen.findByRole('region', { name: 'Badges' }, W)).getByText(badge)).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Your badges' })).not.toBeInTheDocument();
+    own.unmount();
 
     // Someone else sees the pinned badge, not the private card.
     renderAt('/members/maya-okafor', 'admin');
@@ -53,21 +63,33 @@ describe('badges', () => {
   it('can be unpinned', { timeout: 30000 }, async () => {
     adminStore.replaceModules({ badges: true });
     const user = userEvent.setup();
-    renderAt('/members/maya-okafor', 'member');
-    const card = await screen.findByRole('region', { name: 'Your badges' }, W);
+    renderAt('/', 'member');
+    const card = await openBadges();
     const pin = within(card).getAllByRole('button', { name: /^Pin .+ to your profile$/ })[0]!;
+    const badge = pin.getAttribute('aria-label')!.replace(/^Pin (.+) to your profile$/, '$1');
     await user.click(pin);
-    await screen.findByRole('region', { name: 'Badges' }, W);
-    await user.click(within(card).getByRole('button', { name: /^Take .+ off your profile$/ }));
-    await waitFor(() => expect(screen.queryByRole('region', { name: 'Badges' })).not.toBeInTheDocument(), W);
+    await user.click(await within(card).findByRole('button', { name: `Take ${badge} off your profile` }, W));
+    expect(await within(card).findByRole('button', { name: `Pin ${badge} to your profile` }, W)).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('fold shut and open, and remember it (owner, Dec 23, 2026)', { timeout: 30000 }, async () => {
+    adminStore.replaceModules({ badges: true });
+    const first = renderAt('/', 'member');
+    const card = await openBadges();
+    expect(within(card).getByRole('heading', { name: 'Still to earn' })).toBeInTheDocument();
+    first.unmount();
+    renderAt('/', 'member');
+    const again = await screen.findByRole('region', { name: 'Your badges' }, { timeout: 12000 });
+    await userEvent.click(within(again).getByRole('button', { name: /^Your badges/, expanded: true }));
+    expect(within(again).queryByRole('heading', { name: 'Still to earn' })).not.toBeInTheDocument();
   });
 });
 
 describe('the Luminary badge', () => {
   it('is off until its own switch is on, even with Badges and the SparkScore on', { timeout: 20000 }, async () => {
     adminStore.replaceModules({ badges: true, member_score: true });
-    renderAt('/members/maya-okafor', 'member');
-    const card = await screen.findByRole('region', { name: 'Your badges' }, W);
+    renderAt('/', 'member');
+    const card = await openBadges();
     expect(within(card).queryByText('Luminary')).not.toBeInTheDocument();
     expect(within(card).getByText(/^\d+ of 8 earned$/)).toBeInTheDocument();
   });
@@ -75,8 +97,8 @@ describe('the Luminary badge', () => {
   it('shows in grey with how to earn it, and opens its pop-up', { timeout: 30000 }, async () => {
     adminStore.replaceModules({ badges: true, member_score: true, luminary_badge: true });
     const user = userEvent.setup();
-    renderAt('/members/maya-okafor', 'member');
-    const card = await screen.findByRole('region', { name: 'Your badges' }, W);
+    renderAt('/', 'member');
+    const card = await openBadges();
     expect(within(card).getByText(/^\d+ of 9 earned$/)).toBeInTheDocument();
     expect(within(card).getByText('Reach a SparkScore of 100.')).toBeInTheDocument();
     await user.click(within(card).getByRole('button', { name: 'About the Luminary badge' }));
@@ -90,8 +112,8 @@ describe('the Luminary badge', () => {
 
   it('needs the SparkScore on to show', { timeout: 20000 }, async () => {
     adminStore.replaceModules({ badges: true, luminary_badge: true });
-    renderAt('/members/maya-okafor', 'member');
-    const card = await screen.findByRole('region', { name: 'Your badges' }, W);
+    renderAt('/', 'member');
+    const card = await openBadges();
     expect(within(card).queryByText('Luminary')).not.toBeInTheDocument();
   });
 });

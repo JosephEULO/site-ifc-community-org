@@ -21,7 +21,7 @@ This PR only adds configuration. Nothing in it deploys anything or touches Cloud
 - `DAILY_UPKEEP=on` since cutover (M5: tested on the rehearsal, where the one-time run removed 0). `SIGNIN_TEST_PAGE=off`.
 - **`MAINTENANCE_MODE=off` (the Phase 1 lock is lifted).** The write-pause was on through Phase 1 and the rehearsal, so the empty production database refused every write until the member data was imported. Cutover (G3) happened on 2026-12-12; production now takes writes. The setting is changed only by a reviewed PR, never in the dashboard.
 - **Staging after cutover (D9):** `env.staging` has `MAINTENANCE_MODE=on` and no crons, so it is paused for the rollback window.
-- `FRONT_SITE_ORIGIN`: `www.` and the apex. `EMAIL_CODES_PER_DAY=200`. `BREVO_SENDER_EMAIL=support@theindiefilmcollective.org`.
+- `FRONT_SITE_ORIGIN`: `www.` and the apex. `EMAIL_CODES_PER_DAY=200`. `BREVO_SENDER_EMAIL=support@theindiefilmcollective.org`. `INVITE_WHATSAPP_URL` (INVITE-010, optional, a secret): the WhatsApp group's invite link, only in the invitation email.
 - `GOOGLE_CLIENT_ID`, `FACEBOOK_APP_ID`, `BREVO_SENDER_NAME` and the Apple ids are set by the owner in the dashboard. The top-level `keep_vars` keeps them across deploys. Wrangler prints a warning that `GOOGLE_CLIENT_ID` and `FACEBOOK_APP_ID` are not listed in the file; that is intended.
 
 ## Secrets (names only)

@@ -49,6 +49,14 @@ export const MODULE_CATALOG = Object.freeze({
     {
       "id": "outreach",
       "label": "Outreach & analytics"
+    },
+    {
+      "id": "production",
+      "label": "Production"
+    },
+    {
+      "id": "learning",
+      "label": "Learning"
     }
   ],
   "core": [
@@ -159,7 +167,7 @@ export const MODULE_CATALOG = Object.freeze({
     {
       "id": "member_projects",
       "label": "Member projects",
-      "description": "Every member can start a project, up to 3 a day each; moderators and the Super Admin have no limit. Turn this off to keep creating projects to the Filmmaker membership and up, for when paid memberships begin. Either way, a reported project is hidden from everyone but its owner and moderators until a moderator looks at it.",
+      "description": "Every member can start a project, up to 3 a day each; moderators and the Super Admin have no limit. Turn this off to keep creating projects to Collective+ Creator and up, for when paid memberships begin. Either way, a reported project is hidden from everyone but its owner and moderators until a moderator looks at it.",
       "group": "work",
       "defaultOn": true,
       "optIn": false,
@@ -171,12 +179,24 @@ export const MODULE_CATALOG = Object.freeze({
     {
       "id": "talent",
       "label": "Actors & Crew",
-      "description": "Listings for actors and crew, with Actors and Crew tabs. Talent tier and up can be listed; Filmmaker and up can search and get in touch.",
+      "description": "Listings for actors and crew, with Actors and Crew tabs. Collective+ Talent and up can be listed; Collective+ Creator and up can search and get in touch.",
       "group": "people",
       "defaultOn": true,
       "optIn": false,
       "level": "module",
       "code": "M-TALENT",
+      "parent": null,
+      "gate": null
+    },
+    {
+      "id": "near_me",
+      "label": "Near Me",
+      "description": "A Near Me option in the menu and on Discover. It opens one page of the people, projects, events, gigs (Job Board) and opportunities (casting calls) near the member: their city first, then the rest of their US state. Places come from what members put on their profile and chose to show, and from what was typed on each listing; a project counts as near when the person leading it is. It also shows their local chapter, indie crews, screenings, new members and people open to work, and what the Collective does online. Never uses a device’s location. Each part follows its own switch. Starts off.",
+      "group": "everyday",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "module",
+      "code": "M-NEAR-ME",
       "parent": null,
       "gate": null
     },
@@ -243,7 +263,7 @@ export const MODULE_CATALOG = Object.freeze({
     {
       "id": "casting",
       "label": "Casting calls",
-      "description": "Casting calls on their own page and on projects. Filmmaker tier and up post them; Talent tier and up apply.",
+      "description": "Casting calls on their own page and on projects. Collective+ Creator and up post them; Collective+ Talent and up apply.",
       "group": "work",
       "defaultOn": true,
       "optIn": false,
@@ -255,7 +275,7 @@ export const MODULE_CATALOG = Object.freeze({
     {
       "id": "jobs",
       "label": "Job board",
-      "description": "Paid gigs and crew calls. Every job states its rate; Filmmaker tier and up post them.",
+      "description": "Paid gigs and crew calls. Every job states its rate; Collective+ Creator and up post them.",
       "group": "work",
       "defaultOn": true,
       "optIn": false,
@@ -267,7 +287,7 @@ export const MODULE_CATALOG = Object.freeze({
     {
       "id": "rough_cuts",
       "label": "Rough Cuts",
-      "description": "Works in progress shared for feedback by embedded link. Filmmaker tier and up share them.",
+      "description": "Works in progress shared for feedback by embedded link. Collective+ Creator and up share them.",
       "group": "showcase",
       "defaultOn": true,
       "optIn": false,
@@ -447,7 +467,7 @@ export const MODULE_CATALOG = Object.freeze({
     {
       "id": "member_score",
       "label": "SparkScore activity score",
-      "description": "A private activity score for each member, on their own profile and home page, with a breakdown and tips to raise it. Only the member sees their own: no one else, no rankings. Demo people and AI accounts never count. Starts off.",
+      "description": "A private activity score for each member, on their Home page, with a breakdown and tips to raise it. Only the member sees their own: no one else, no rankings. Demo people and AI accounts never count. Starts off.",
       "group": "people",
       "defaultOn": false,
       "optIn": true,
@@ -613,6 +633,18 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": null
     },
     {
+      "id": "member_themes",
+      "label": "Member colour themes",
+      "description": "Members choose a matched colour theme in Settings, Appearance: six dark (Golden Hour, today's look, plus Noir, Technicolor, Blue Hour, Darkroom and Neon Night) and four light (Script Paper, Daylight, Matinee and Location Scout), each checked for readability. The logo's clapperboard and COLLECTIVE take the theme's colour, and light themes show the clapperboard logo too. It changes only their own view; badges, passes and role colours stay as they are. While a theme other than Golden Hour is chosen the accent picker is hidden. Off: everything looks as it does today, with the dark and light choice and the accent picker; saved themes come back when it is switched on. Starts off.",
+      "group": "you",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-MEMBER-THEMES",
+      "parent": "core_profiles",
+      "gate": null
+    },
+    {
       "id": "comment_reactions",
       "label": "Reactions on comments",
       "description": "Applause, Insightful and Love under each comment, the same three reactions posts have, with the heart in red. Members react as themselves and a second press takes it back. Needs the Cloudflare data service (not on the old Supabase backend). Starts off.",
@@ -709,6 +741,30 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": null
     },
     {
+      "id": "kindness_code_v2",
+      "label": "Kindness Code version 2",
+      "description": "Switches the Collective Kindness Code from version 1 to version 2, which adds the AI Moderator, the five levels from the Community Standards page, appeals, hibernation and what deletion means. Every member who agreed to version 1 sees the Kindness Code card once more at their next sign-in, with a line saying the Code was updated, and agrees to version 2 to go on; each agreement is recorded with its version and time, and written to the audit log. Needs the Kindness Code agreement switch on. Off: the Code stays at version 1 and nothing changes. Starts off.",
+      "group": "signin",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-KINDNESS-CODE-V2",
+      "parent": "code_of_conduct",
+      "gate": "code_of_conduct"
+    },
+    {
+      "id": "kindness_cards_split",
+      "label": "Kindness Code in four cards",
+      "description": "Shows the Collective Kindness Code agree screen as four short cards, one idea per card, instead of one long card: the welcome and title, what we stand for, “We do” and “We don’t”, and “we look out for each other” with the one tick box and the Agree button on the last card. Back and Next buttons, four dots and “Step 1 of 4” show where you are; “Read the full Code” is on every card. The words, the tick box and the version agreed to are exactly the same as the single card. Applies to the sign-in pop-up and the /welcome/code-of-conduct page, including the Version 2 re-accept. Off, the single card shows as today.",
+      "group": "signin",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-KINDNESS-CARDS-SPLIT",
+      "parent": "code_of_conduct",
+      "gate": "code_of_conduct"
+    },
+    {
       "id": "profile_required",
       "label": "Required profile",
       "description": "Profile setup can’t be skipped for the parts that matter: a photo, name and where you’re based, your roles, and a short bio (the cover image stays optional). Members, new and existing, missing any of these are sent to finish them before using the community (after agreeing to the Kindness Code, when that’s on). Filling them in on the profile page counts too. Admin, Welcome flow counts members with a complete profile. Off: every setup step can be skipped, as before. Starts off.",
@@ -717,6 +773,18 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "feature",
       "code": "F-PROFILE-REQUIRED",
+      "parent": "core_profiles",
+      "gate": null
+    },
+    {
+      "id": "handle_choice",
+      "label": "Choose a handle at sign-up",
+      "description": "New members see the handle made from their name while they set up their profile, and can choose another one there. Choosing one counts as their handle change, so the 30 days start. Every member also gets one early change inside the 30 days, once, to fix a handle that isn’t right. After that, once every 30 days, as before. Old profile links keep working for 90 days. Starts off.",
+      "group": "you",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-HANDLE-CHOICE",
       "parent": "core_profiles",
       "gate": null
     },
@@ -745,9 +813,21 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": null
     },
     {
+      "id": "feedback_card",
+      "label": "Send Feedback card",
+      "description": "One Send Feedback card for a Bug, an Idea or a Question, opened from Help, Report a Bug, Suggest a Feature and the menu, with the type already chosen. Members write what happened or what would help (up to 2,000 characters) and may attach one screenshot (PNG, JPEG or WebP, up to 3 MB). Bugs land in Bug reports, ideas on the ideas board and questions in the Support inbox as a chat that asks for a person, so the team sees each where it does today. Sent with it, for the team only: the page, the member’s sign-in email and a few recent browser errors (tokens and addresses hidden). Off: the forms and buttons stay exactly as they are. Starts off.",
+      "group": "you",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "module",
+      "code": "M-FEEDBACK-CARD",
+      "parent": null,
+      "gate": null
+    },
+    {
       "id": "beta_builder_scorecard",
-      "label": "Beta Builder points",
-      "description": "Members earn Beta Builder points only for feedback the team has reviewed: a confirmed bug report (10; +15 if it blocks them; +5 for the original report, duplicates earn nothing; +3 when the team ticks helpful steps or a screenshot), an idea the team plans (10) and ships (+20), and +1 for each upvote from other members on a reviewed idea (10 at most per idea). At most 50 points a day. Every point is a ledger entry that can be reversed; changing a review takes its points back. Levels: Beta Tester (25), Beta Builder (100), Founding Builder (250), each with a badge and perks; Beta Builder and Founding Builder also earn free membership time, which waits for your approval in Admin, Beta Builders, and never changes billing by itself. Members see their scorecard in Settings and can leave the public Top Builders list. You see everyone's points, adjust them with a reason, and approve or decline free time; all of it is in the Audit log. Starts off.",
+      "label": "Pilot Builder points",
+      "description": "Members earn Pilot Builder points only for feedback the team has reviewed: a confirmed bug report (10; +15 if it blocks them; +5 for the original report, duplicates earn nothing; +3 when the team ticks helpful steps or a screenshot), an idea the team plans (10) and ships (+20), and +1 for each upvote from other members on a reviewed idea (10 at most per idea). At most 50 points a day. Every point is a ledger entry that can be reversed; changing a review takes its points back. Levels: Pilot Tester (25), Pilot Builder (100), Founding Builder (250), each with a badge and perks; Pilot Builder and Founding Builder also earn free membership time, which waits for your approval in Admin, Pilot Builders, and never changes billing by itself. Members see their scorecard in Settings and can leave the public Top Builders list. You see everyone's points, adjust them with a reason, and approve or decline free time; all of it is in the Audit log. Starts off.",
       "group": "you",
       "defaultOn": false,
       "optIn": true,
@@ -759,7 +839,7 @@ export const MODULE_CATALOG = Object.freeze({
     {
       "id": "collective_plus",
       "label": "Collective+ levels",
-      "description": "Membership stays free. On, the paid levels become the Collective+ options: Emerging (was Emerging Storyteller), Talent, Creator (was Filmmaker) and Talent & Creator, and Talent and Creator become separate: neither includes the other. Emerging is the base both build on; Studio still includes everything. Talent & Creator is one account and one profile: a member’s level plus a Talent or Creator extra, for a set time or with no end, which only a Super Admin gives or takes away (each one is in the Audit log). While it is off, every level check works as before (each level includes the ones below it). Starts off.",
+      "description": "Membership stays free; the paid levels are Collective+ Emerging, Collective+ Talent, Collective+ Creator, Collective+ Talent & Creator and Studio. On, Collective+ Talent and Collective+ Creator become separate options: neither includes the other. Collective+ Emerging is the base both build on; Studio still includes everything. Collective+ Talent & Creator is one account and one profile: a member’s level plus a Collective+ Talent or Collective+ Creator extra, for a set time or with no end, which only a Super Admin gives or takes away (each one is in the Audit log). While it is off, every level check works as before (each level includes the ones below it). Starts off.",
       "group": "you",
       "defaultOn": false,
       "optIn": true,
@@ -793,6 +873,54 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": "onboarding"
     },
     {
+      "id": "signup_card_edit",
+      "label": "Edit sign-up cards",
+      "description": "Needs Onboarding on. On, each request card in Admin › Members › Onboarding has an Edit button (only the Super Admin sees it). You can change the names, pronouns, up to three roles from the community role list, the place, the work link, why they are joining, the bio and the photo (JPEG, at most 300 KB), and correct the email. Editing never changes the card’s status and sends nothing. A card whose invite was already accepted can’t be edited: the member’s profile is theirs to edit. A new email must not belong to another card or a member; if the card was already invited, its old link stops working and Invite again sends a fresh one to the new address. Every edit is recorded in the audit log, without addresses or names. Off, the cards are exactly as before. Starts off.",
+      "group": "outreach",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-SIGNUP-CARD-EDIT",
+      "parent": "onboarding",
+      "gate": "onboarding"
+    },
+    {
+      "id": "newsletter_subscribers_view",
+      "label": "Newsletter subscribers list",
+      "description": "On, Admin › Newsletter & push shows a Subscribers section (only the Super Admin sees it): everyone who signed up for the newsletter on the website, read live from the website’s list, plus anyone on the community’s own visitors’ list. Each person is labelled Full sign-up (they also filled in the join card, with a link to open it) or Newsletter only, with the date they joined and their status. Totals show everyone, full sign-ups, newsletter only, the last 7 days and unsubscribed; you can search by email. Remove takes an address off the list for good, after you confirm. Every look at the list and every removal is recorded in the audit log, without the full address. Nothing is copied into the community. Off, the Newsletter panel is exactly as before. Starts off.",
+      "group": "outreach",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-NEWSLETTER-SUBSCRIBERS-VIEW",
+      "parent": "core_admin",
+      "gate": null
+    },
+    {
+      "id": "email_send_controls",
+      "label": "Send emails from the sign-up card",
+      "description": "Needs the Invitation card redesign on. On, the onboarding emails on a sign-up card are numbered 1 to 8, and the Super Admin can send them from the card: point at an email (or open it) for Send now or Resend, with a Preview link that opens the exact email in a new tab, and a Batch send button above the list to send one email to the picked cards or to everyone in the current filter who hasn't had it. Every send asks you to confirm first, names who gets it and how many are skipped and why, and is recorded in the audit log. Only emails that are set up can be sent (today the invite); anyone who unsubscribed is always skipped, and a batch never sends twice to the same person. Off, the card is exactly as before. Starts off.",
+      "group": "outreach",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-EMAIL-SEND-CONTROLS",
+      "parent": "onboarding",
+      "gate": "onboarding"
+    },
+    {
+      "id": "email_insights",
+      "label": "Email tracking details, sent copies and daily digest",
+      "description": "Needs Email tracking on. On, each onboarding email on a sign-up card shows whether it was delivered, opened and clicked, with the times, and a bounce or a spam report in red; the details say that Apple Mail can count opens the person never made, so clicks are the reliable signal. Each email that went out has View sent copy: what it said when it was sent, drawn again from its wording version and the first name, with every link turned off (no join link or unsubscribe link is ever kept). Every morning, each Super Admin gets a short digest of the last 24 hours (how many were sent, delivered, opened, clicked, bounced or marked as spam), sent to them alone; nothing goes on a day nothing was sent. Off, the cards are exactly as before and no digest goes. Starts off.",
+      "group": "outreach",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-EMAIL-INSIGHTS",
+      "parent": "onboarding",
+      "gate": "onboarding"
+    },
+    {
       "id": "email_tracking",
       "label": "Email tracking (sign-up cards)",
       "description": "Needs Onboarding on. On, each request card in Admin › Members › Onboarding shows a row of small envelopes, one per email of the sign-up series (0 to 7, then A, B and C), coloured by what happened to it: sent, delivered, opened, clicked or bounced. Click or tap an envelope to see when it was sent, delivered and opened, and which links were clicked. Brevo reports this to the data service through a webhook; its secret token goes in the Authorization header, never in the address. Nothing is shown to members. Opens can be counted automatically by Apple Mail, so clicks are the reliable signal. Off, the row is hidden and the webhook answers 404. Starts off.",
@@ -803,6 +931,30 @@ export const MODULE_CATALOG = Object.freeze({
       "code": "F-EMAIL-TRACKING",
       "parent": "onboarding",
       "gate": "onboarding"
+    },
+    {
+      "id": "teen_jurisdiction_rules",
+      "label": "Teen place rules",
+      "description": "Teen membership, module 04: one rule per country or US state, filled in by a lawyer, saying whether teens may join from there, the minimum age, and until what age a guardian must agree. The code decides no law: a place with no rule, a rule not marked Reviewed, or a blocked place means teens can’t join from there. Editing a reviewed rule puts it back to needs legal review unless the same save marks it reviewed again. Every change is audited with before and after. The Super Admin can set the rules up while this is off. Folds under Teen membership. Starts off.",
+      "group": "signin",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-TEEN-JURISDICTION-RULES",
+      "parent": "teen_membership",
+      "gate": "teen_membership"
+    },
+    {
+      "id": "teen_membership",
+      "label": "Teen membership (13-17)",
+      "description": "Teen (13-17) membership, the Filmmaker Incubator. The pilot stays 18+. This is the main switch and the one shared teen rule: no private messages between adults and teens, private teen profiles, no paid work or agreements, safe events only, no marketing. It cannot be turned on until every teen safety module is on, a lawyer has marked at least one place rule Reviewed, and the safeguarding launch checklist is finished; while any teen account exists, it and its safety modules cannot be turned off. Birth dates are never shown. A youth-safety lawyer must review before launch. Starts off.",
+      "group": "signin",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "module",
+      "code": "M-TEEN-MEMBERSHIP",
+      "parent": null,
+      "gate": null
     },
     {
       "id": "invite_only_join",
@@ -818,8 +970,8 @@ export const MODULE_CATALOG = Object.freeze({
     },
     {
       "id": "beta_points",
-      "label": "Beta points (2027 rules)",
-      "description": "Needs Beta Builder points on. Switches the scorecard to the approved 2027 Beta points: testing earns them, community activity never does. A confirmed bug earns 5, 10 or 20 by the level the team sets (minor, major, critical or security), +3 for clear steps, a screenshot or a video; a duplicate earns 1; an idea the team accepts earns 5 and +5 when it ships. Multipliers raise testing points, never months, and only the biggest one counts: ×2 on this phase's device, ×2 during a bug bash you announce, ×2 in the release candidate, ×1.5 for testing every week of the phase. Posts, comments, events and upvotes become community points (recognition only). Phase dates and bug bashes are set through the data service by the Super Admin, all in the Audit log; their Admin page comes with the Super Admin tools. While it is on, the earlier levels and free months are not given; the 2027 rewards come next. Starts off.",
+      "label": "Pilot points (2027 rules)",
+      "description": "Needs Pilot Builder points on. Switches the scorecard to the approved 2027 Pilot points: testing earns them, community activity never does. A confirmed bug earns 5, 10 or 20 by the level the team sets (minor, major, critical or security), +3 for clear steps, a screenshot or a video; a duplicate earns 1; an idea the team accepts earns 5 and +5 when it ships. Multipliers raise testing points, never months, and only the biggest one counts: ×2 on this phase's device, ×2 during a bug bash you announce, ×2 in the release candidate, ×1.5 for testing every week of the phase. Posts, comments, events and upvotes become community points (recognition only). Phase dates and bug bashes are set through the data service by the Super Admin, all in the Audit log; their Admin page comes with the Super Admin tools. While it is on, the earlier levels and free months are not given; the 2027 rewards come next. Starts off.",
       "group": "you",
       "defaultOn": false,
       "optIn": true,
@@ -843,7 +995,7 @@ export const MODULE_CATALOG = Object.freeze({
     {
       "id": "guided_tour",
       "label": "Guided tour",
-      "description": "After the welcome steps, a short on-screen tour walks each new member through the community stop by stop: the feed, members, Spaces and events, messages, the Report a bug and Suggest a feature buttons, Beta Builder points (when that is on), and Help and Settings. Each stop highlights the part of the page it is about, with Next, Back and Skip and progress dots. It starts by itself once, can be skipped, picks up where the member left off, and can be replayed from Help. Members can turn it off in Settings (Show the guided tour). Admin, Welcome flow counts members who finished it. Starts off.",
+      "description": "After the welcome steps, a short on-screen tour walks each new member through the community stop by stop: the feed, members, Spaces and events, messages, the Report a bug and Suggest a feature buttons, Pilot Builder points (when that is on), and Help and Settings. Each stop highlights the part of the page it is about, with Next, Back and Skip and progress dots. It starts by itself once, can be skipped, picks up where the member left off, and can be replayed from Help. Members can turn it off in Settings (Show the guided tour). Admin, Welcome flow counts members who finished it. Starts off.",
       "group": "you",
       "defaultOn": false,
       "optIn": true,
@@ -877,9 +1029,45 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": null
     },
     {
+      "id": "member_actions",
+      "label": "Member actions (hibernate, suspend, delete)",
+      "description": "Super Admin actions on a member, from Admin, Members: Hibernate, Suspend (a reminder, a formal warning, a timed suspension of 7 days, 30 on a repeat, or an immediate hold pending review) and Delete. Hibernated and suspended members are hidden from the whole community site and suspended members can't sign in; Wake or Lift brings everything back. Delete removes the member and everything they made, keeping only their name on credits on other people's projects. The always-on AI Moderator can give reminders, warnings and a 7-day hold, and proposes anything heavier for a person to confirm. Every sanction notifies staff in the app and is logged on the member's record. Starts off.",
+      "group": "staff",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "module",
+      "code": "M-MEMBER-ACTIONS",
+      "parent": null,
+      "gate": null
+    },
+    {
+      "id": "member_activity_page",
+      "label": "Member activity page",
+      "description": "A page for each member in Admin, Members (the Activity link on their card) with everything on their record, newest first: moderation, account, profile, posts and comments, projects, invites and onboarding, and staff actions, each a filter button that shows only when it has entries. The Super Admin sees all of it; moderators see the Moderation filter only. Uses what is already logged; it never shows secret ballot choices, direct-message text or blocks. Opening a member's page is written to the audit log. Starts off.",
+      "group": "staff",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "module",
+      "code": "M-MEMBER-ACTIVITY-PAGE",
+      "parent": null,
+      "gate": null
+    },
+    {
+      "id": "member_levels_editor",
+      "label": "Member levels editor",
+      "description": "Makes the Member levels card at the top of Admin, Modules fold open and shut, and lets a Super Admin edit each level: which modules it opens, its shown name, its Unlocks list and its monthly price. A price change is for new sign ups only; members who already pay keep their price. Every edit is in the Audit log. Off to start; while off, the card, the names and the prices are the built in ones, and module settings stay as saved.",
+      "group": "staff",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-MEMBER-LEVELS-EDITOR",
+      "parent": "core_admin",
+      "gate": null
+    },
+    {
       "id": "view_as",
       "label": "View as a member level",
-      "description": "Adds “View as” to the menu under your photo, for Super Admins only: pick Community Member, Emerging Storyteller, Talent, Filmmaker or Studio and the site shows itself exactly as a member of that level sees it, with no admin links or buttons. A gold bar at the top of every page says which level you’re viewing as, with an Exit button. It’s look-only: every change is refused until you exit. It lasts across pages and reloads until you exit or sign out. Starts off.",
+      "description": "Adds “View as” to the menu under your photo, for Super Admins only: pick Community, Collective+ Emerging, Collective+ Talent, Collective+ Creator or Studio (and Collective+ Talent & Creator while Collective+ levels is on) and the site shows itself exactly as a member of that level sees it, with no admin links or buttons. A gold bar at the top of every page says which level you’re viewing as, with an Exit button. It’s look-only: every change is refused until you exit. It lasts across pages and reloads until you exit or sign out. Starts off.",
       "group": "staff",
       "defaultOn": false,
       "optIn": true,
@@ -1009,6 +1197,18 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": "members"
     },
     {
+      "id": "quiet_online_dot",
+      "label": "Online dot off for new members",
+      "description": "New members start with “Show when I’m online” off, so nobody sees a green dot on their photo until they turn it on in Settings. Members who are already here keep what they have now. Starts off.",
+      "group": "people",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-QUIET-ONLINE-DOT",
+      "parent": "core_profiles",
+      "gate": null
+    },
+    {
       "id": "member_card_links",
       "label": "Role and city links on member cards",
       "description": "On the Members page and member cards in search, a member’s primary role and their city become links: the role shows everyone with that role, the city everyone from there. A short title like DoP still links to the full role. Off: plain text. Starts off.",
@@ -1043,6 +1243,78 @@ export const MODULE_CATALOG = Object.freeze({
       "code": "F-LISTING-ARCHIVE",
       "parent": "jobs",
       "gate": "jobs"
+    },
+    {
+      "id": "casting_self_tapes",
+      "label": "Self-tapes",
+      "description": "A casting call that takes self-tapes asks for a private link to the tape (YouTube unlisted, Vimeo, Google Drive or Dropbox; shown as a link, never played on the page), a slate and a yes that the actor is 18 or over. Each role gets a tape length (15 seconds to 2 minutes). Off: applications work as before. Starts off.",
+      "group": "work",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-CASTING-SELF-TAPES",
+      "parent": "casting",
+      "gate": "casting"
+    },
+    {
+      "id": "casting_open_window",
+      "label": "Open-call dates",
+      "description": "A casting call can open on a later day. Before that day it shows \"Opens on\" and takes no tapes or applications. Off: calls open when posted, as before. Starts off.",
+      "group": "work",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-CASTING-OPEN-WINDOW",
+      "parent": "casting",
+      "gate": "casting"
+    },
+    {
+      "id": "casting_rules_sides",
+      "label": "Call rules and sides",
+      "description": "The poster adds rules to a call and sides (script pages) to each role. Actors agree to the rules before they send a tape. Off: no rules or sides show, and nothing is deleted. Starts off.",
+      "group": "work",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-CASTING-RULES-SIDES",
+      "parent": "casting",
+      "gate": "casting"
+    },
+    {
+      "id": "casting_fair_play",
+      "label": "Fair-play card",
+      "description": "Each casting call can show a fair-play card from the Actor's Bill of Rights: how the role pays, when the actor gets a copy of their work, and how they are credited. Off: the card is hidden and kept. Starts off.",
+      "group": "work",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-CASTING-FAIR-PLAY",
+      "parent": "casting",
+      "gate": "casting"
+    },
+    {
+      "id": "casting_review_room",
+      "label": "Review room",
+      "description": "The poster gives each tape private stars and notes and can set a callback time, which the actor sees on their applications. Off: ratings, notes and callbacks are hidden and kept. Starts off.",
+      "group": "work",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-CASTING-REVIEW-ROOM",
+      "parent": "casting",
+      "gate": "casting"
+    },
+    {
+      "id": "audition_tracker",
+      "label": "My auditions",
+      "description": "Actors get a My auditions page under Casting calls: every role they applied to, the tape link they sent, where it stands (sent, shortlisted, callback, booked or not this time) and the dates. It never shows the poster’s stars or notes. Off: the page and its link are hidden; nothing is deleted. Starts off.",
+      "group": "work",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-AUDITION-TRACKER",
+      "parent": "casting",
+      "gate": "casting"
     },
     {
       "id": "project_details",
@@ -1115,6 +1387,66 @@ export const MODULE_CATALOG = Object.freeze({
       "code": "F-DOCKED-DESKTOP-CHAT",
       "parent": "messages",
       "gate": "messages"
+    },
+    {
+      "id": "messenger_chat_heads",
+      "label": "Messenger chat heads and calls",
+      "description": "Turns the docked chat windows into Messenger-style chat heads. The top of each window shows the person's photo, name and when they were last active, with Call, Video call, Minimise and Close. Minimise folds the chat into a round photo bubble on the right edge; a click reopens it where it was left. Close removes the window and its bubble; the conversation stays in Messages. Calls ring the other member (Accept or Decline) and use the same Cloudflare video service as Meetings; they are never recorded, and a blocked member can't call. Phones get the same, one chat at a time. Needs Docked chat on desktop, Cloudflare video and the chat heads database update. Starts off.",
+      "group": "everyday",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-MESSENGER-CHAT-HEADS",
+      "parent": "messages",
+      "gate": "messages"
+    },
+    {
+      "id": "messenger_group_calls",
+      "label": "Group calls",
+      "description": "Lets people in a voice or video call add more members to it: an Add people button in the call window, member search, and ringing one or several at once. Everyone hears and sees everyone, up to the number of people set for Meetings (Admin, Live), and pictures count toward the same monthly video limit. Only people in the call or being rung can see it, and nothing is recorded. Needs Messenger chat heads and calls on. Off to start; while off, calls stay one to one.",
+      "group": "everyday",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-MESSENGER-GROUP-CALLS",
+      "parent": "messages",
+      "gate": "messages"
+    },
+    {
+      "id": "messenger_call_push",
+      "label": "Call notifications",
+      "description": "Sends a phone or browser notification (\"X is calling you\") when a member is called and doesn't have the app open, and \"Missed call from X\" if nobody answers. Only to members who turned on phone and browser notifications, who can turn call notifications off in Settings. It shows the caller's name and nothing else. Needs Messenger chat heads and calls, and phone and browser notifications with the OneSignal keys. Off to start.",
+      "group": "everyday",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-MESSENGER-CALL-PUSH",
+      "parent": "messages",
+      "gate": "messages"
+    },
+    {
+      "id": "chat_icon_setting",
+      "label": "Chat button setting",
+      "description": "A setting for members: show the round chat button only in Messages instead of on every page. It starts as it is now, on every page, and each member decides. A chat window that is already open stays until it’s closed. Needs Messages. Starts off.",
+      "group": "everyday",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-CHAT-ICON-SETTING",
+      "parent": "messages",
+      "gate": "messages"
+    },
+    {
+      "id": "member_notice_emails",
+      "label": "Emails when someone reaches out",
+      "description": "Emails a member who is away when someone messages them, asks to connect, comments on or answers a post, mentions them, leaves feedback on a film, or likes something of theirs. One email gathers everything, at most every four hours and three a day; likes alone go once a day. It never goes while they have the site open, never crosses a block, and is never about an AI guide. It says who and what, and never the words of a message. Members choose all, everything but likes, or none in Settings, and every email has an unsubscribe link. Starts off.",
+      "group": "everyday",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-MEMBER-NOTICE-EMAILS",
+      "parent": "core_profiles",
+      "gate": null
     },
     {
       "id": "chat_photos",
@@ -1197,6 +1529,18 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": true,
       "level": "feature",
       "code": "F-PROFILE-BANNER-V2",
+      "parent": "core_profiles",
+      "gate": null
+    },
+    {
+      "id": "role_categories_v2",
+      "label": "More role categories",
+      "description": "Adds five role categories next to Actor, Artist and Filmmaker: Film Lover (Film Fan, Festival-goer, Critic or Reviewer, Podcaster, Film Club Host), Sponsor (Sponsor, Brand Partner, Investor), Supporter (Donor or Patron, Venue or Location Owner, Volunteer), Industry (Agent or Manager, Casting Director, Distributor, Festival Programmer, Publicist, Sales Agent) and Learning (Student, Film Teacher or Educator, Mentor, Aspiring Filmmaker). Members can pick them as any of their three roles, the Members directory can filter by them, and the website sign-up card’s roles carry over. Casting Director is the same role as under Filmmaker, not a second one. Off: the role lists are exactly as before and the new roles can’t be newly chosen; members who already chose one keep it. Starts off.",
+      "group": "you",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-ROLE-CATEGORIES-V2",
       "parent": "core_profiles",
       "gate": null
     },
@@ -1353,6 +1697,30 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": false,
       "level": "feature",
       "code": "F-GROUP-OUTREACH",
+      "parent": "grouped_menu",
+      "gate": null
+    },
+    {
+      "id": "group_production",
+      "label": "Group: Production",
+      "description": "The whole Production group: the production tools built as kit modules (locations, gear, availability, booking, table reads and the like). Empty until they arrive. Off hides them in the app; each keeps its own setting. It starts off, like every new switch, and only matters while Grouped menu is on; its modules start off too.",
+      "group": "group_switches",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-GROUP-PRODUCTION",
+      "parent": "grouped_menu",
+      "gate": null
+    },
+    {
+      "id": "group_learning",
+      "label": "Group: Learning",
+      "description": "The whole Learning group: the learning features built as kit modules (masterclasses, learning paths, mentorship). Empty until they arrive. Off hides them in the app; each keeps its own setting. It starts off, like every new switch, and only matters while Grouped menu is on; its modules start off too.",
+      "group": "group_switches",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-GROUP-LEARNING",
       "parent": "grouped_menu",
       "gate": null
     },

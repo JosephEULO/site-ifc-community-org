@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -65,12 +65,30 @@ describe('calm layout (Joey, 2026-11-15: "cluttered", "busy")', () => {
     expect(screen.getByRole('heading', { name: 'Community feed' })).toBeInTheDocument();
   });
 
-  it('switches back to classic from Settings, and the classic menu lists every page', async () => {
+  it('Settings › Appearance has no layout choice any more (UI-001); Theme and the rest stay', async () => {
     useSession.setState({ accountId: 'member' });
     renderAt('/settings');
-    fireEvent.click(await screen.findByRole('radio', { name: /Classic/ }, W));
-    expect(useLayoutStore.getState().choice).toBe('classic');
-    cleanup();
+    expect(await screen.findByRole('heading', { name: 'Appearance' }, W)).toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: /Calm/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: /Classic/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: /Studio/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'Layout' })).not.toBeInTheDocument();
+  });
+
+  it('a Calm or Classic pick saved in this browser before UI-001 is dropped; open menu groups are kept', async () => {
+    useLayoutStore.setState({ choice: null, openGroups: {} }); // this writes the store, so the old copy goes in after it
+    window.localStorage.setItem('ifc-layout-v1', JSON.stringify({ state: { choice: 'classic', openGroups: { create: true } }, version: 0 }));
+    await useLayoutStore.persist.rehydrate();
+    expect(useLayoutStore.getState().choice).toBeNull();
+    expect(useLayoutStore.getState().openGroups).toEqual({ create: true });
+    const saved = JSON.parse(window.localStorage.getItem('ifc-layout-v1') ?? '{}') as { state?: Record<string, unknown>; version?: number };
+    expect(saved.version).toBe(1);
+    expect(saved.state).not.toHaveProperty('choice');
+  });
+
+  it('the classic look still works when set directly, and its menu lists every page', async () => {
+    useLayoutStore.setState({ choice: 'classic' });
+    useSession.setState({ accountId: 'member' });
     renderAt('/');
     const menu = await screen.findByRole('navigation', { name: 'Main' }, W);
     expect(within(menu).getByRole('link', { name: 'Job board' })).toBeInTheDocument();
