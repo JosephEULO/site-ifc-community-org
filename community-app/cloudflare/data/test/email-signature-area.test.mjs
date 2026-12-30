@@ -76,7 +76,8 @@ test('every branded email (email_template_v2 on) ends with the area, in every la
 });
 
 test('every email the Worker builds carries the area: each template, on and off, the newsletter, the invite and the digest', () => {
-  assert.deepEqual([...UPDATE_TEMPLATES].sort(), ['guide_checkin', 'guide_note', 'guide_welcome', 'member_notices', 'weekly_digest'], 'the template list below is complete');
+  // module_email (src/moduleEmail.js) goes as its kit module drew it, with brandedEmail and the area (beta_emails' send.test.mjs).
+  assert.deepEqual([...UPDATE_TEMPLATES].sort(), ['guide_checkin', 'guide_note', 'guide_welcome', 'member_notices', 'module_email', 'weekly_digest'], 'the template list below is complete');
   for (const v2 of [true, false]) {
     for (const t of TEMPLATES) {
       for (const lang of v2 ? ['en', 'es', 'fr', 'pt'] : ['en', 'pt']) {

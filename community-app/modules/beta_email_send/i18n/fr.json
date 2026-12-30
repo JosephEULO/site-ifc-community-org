@@ -1,0 +1,6 @@
+{
+  "module": {
+    "label": "Envoyer les e-mails du pilote",
+    "description": "Permet au Super Admin d’envoyer l’e-mail 7 des Fondateurs, Le pilote commence, depuis Admin › E-mails du pilote : seulement avec les mots approuvés, seulement aux Membres fondateurs, une fois chacun, et seulement quand le Super Admin appuie sur Envoyer. L’éteindre arrête ceux qui attendent encore. Les membres ne voient que l’e-mail. Nécessite E-mails du pilote activé. Démarre éteint."
+  }
+}

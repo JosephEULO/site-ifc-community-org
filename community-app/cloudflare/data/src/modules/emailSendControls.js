@@ -17,7 +17,7 @@ import { anyone } from '../policies.js';
 import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { adminCardV2On, switchedOff, missingColumn, inviteSendsFor } from './onboardingShared.js';
-import { SERIES, emailEventsExist } from './emailTracking.js';
+import { SERIES, emailEventsExist, optedOutAddresses } from './emailTracking.js';
 import { RESENDABLE } from './invitationCard.js';
 import { inviteCard, inviteSettings, renderInviteEmail, siteUrl } from './senders.js';
 import { emailWordingRoutes, LINK_NOT_SET, missingLinks, wordingLinks, wordingVersion } from './emailWording.js';
@@ -56,19 +56,8 @@ async function guard(env, actor, request, { body = true } = {}) {
 const audit = (env, actorId, action, summary, kind, target, detail) =>
   auditStatement(env, actorId, 'onboarding', summary, { action: `onboarding.${action}`, kind, target, detail });
 
-/** Lower-cased addresses that unsubscribed or marked an email as spam (any email of the series). */
-async function optedOut(env, emails) {
-  const want = [...new Set(emails.map((e) => String(e ?? '').trim().toLowerCase()).filter(Boolean))];
-  const out = new Set();
-  if (!want.length || !(await emailEventsExist(env))) return out;
-  for (let i = 0; i < want.length; i += CHUNK) {
-    const part = want.slice(i, i + CHUNK);
-    const { results } = await env.DB.prepare(`select distinct email from email_events where event in ('unsubscribed', 'complained')
-      and email in (${part.map((_, j) => '?' + (j + 1)).join(', ')})`).bind(...part).all();
-    for (const r of results) out.add(r.email);
-  }
-  return out;
-}
+/** Lower-cased addresses that unsubscribed or marked an email as spam (emailTracking.js, shared with kit modules' emails). */
+const optedOut = optedOutAddresses;
 
 /** Lower-cased addresses Brevo reported this email as sent to. */
 async function sentTo(env, series, emails) {
