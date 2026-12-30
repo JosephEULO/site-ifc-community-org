@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { COMMUNITY_MODULES } from '../api/adminStore';
 import { buildModuleCatalog, catalogModuleSource } from './catalog';
+import { KIT_MANIFESTS } from './kit';
 
 // Tests run from community-app (vitest's root); jsdom gives import.meta.url an http address, so it can't be used here.
 const FILE = resolve(process.cwd(), 'cloudflare/data/src/moduleCatalog.js');
@@ -37,13 +38,16 @@ describe('module catalog', () => {
     const codes = [...core, ...modules].map((m) => m.code);
     expect(new Set(codes).size).toBe(codes.length);
     const ids = new Set([...core.map((c) => c.id), ...modules.map((m) => m.id)]);
+    const kitIds: ReadonlySet<string> = new Set(KIT_MANIFESTS.map((k) => k.id));
     for (const m of modules) {
       expect(['module', 'feature', 'connector', 'app', 'lab'], m.id).toContain(m.level);
       expect(m.code, m.id).toMatch(/^[MFCAL]-[A-Z0-9-]+$/);
       if (m.level === 'feature') expect(m.parent, `${m.id} is a feature without a parent`).not.toBeNull();
       if (m.parent) {
         expect(ids.has(m.parent), `${m.id}: unknown parent ${m.parent}`).toBe(true);
-        expect(modules.find((p) => p.id === m.parent)?.level ?? 'core', `${m.id}: a parent must be a module, a core area, Grouped menu or (for a kit module, SWITCH-CHAIN-001) a satellite app`).toMatch(/^(module|core|lab|connector|app)$/);
+        // Only a kit module may sit under a satellite app (SWITCH-CHAIN-001); a site switch may not.
+        const allowed = kitIds.has(m.id) ? /^(module|core|lab|connector|app)$/ : /^(module|core|lab|connector)$/;
+        expect(modules.find((p) => p.id === m.parent)?.level ?? 'core', `${m.id}: a parent must be a module, a core area, Grouped menu or (for a kit module only) a satellite app`).toMatch(allowed);
       }
       if (m.level === 'lab') expect(m.defaultOn, `${m.id}: lab entries start off`).toBe(false);
     }
