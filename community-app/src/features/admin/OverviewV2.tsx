@@ -14,7 +14,7 @@ import { PLACE_KINDS, totalOf, type PlaceKindCounts } from '@/core/api/placesOve
 import { adminStore, COMMUNITY_MODULES } from '@/core/api/adminStore';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
-import { useT } from '@/core/i18n';
+import { currentLocale, useT } from '@/core/i18n';
 import { countryName, getLocationStats, type PlaceCount } from '@/core/location';
 import { Card } from '@/design-system';
 import { AuditPanel } from './AuditPanel';
@@ -114,8 +114,8 @@ function ChartCard({ title, children, className }: { title: string; children: Re
 }
 
 export function OverviewV2() {
-  const { t, i18n } = useT('admin');
-  const locale = i18n.language;
+  const { t } = useT('admin');
+  const locale = currentLocale();
   const { viewer, account } = useViewer();
   const version = useSession((s) => s.storeVersion);
   const [, setParams] = useSearchParams();

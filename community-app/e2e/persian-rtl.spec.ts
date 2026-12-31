@@ -15,15 +15,15 @@ const sizes = () => (test.info().project.name === 'phone'
   : [{ width: 1280, height: 900 }, { width: 1512, height: 900 }]);
 
 /** Persian switched on for the preview and picked, by a member in Settings or by a visitor in this browser. */
-async function use(page: Page, lang: 'fa' | 'en', accountId = 'member', offered = true) {
-  await page.addInitScript(([code, account, on]) => {
+async function use(page: Page, lang: 'fa' | 'en', accountId = 'member', offered = true, modules: Record<string, boolean> = {}) {
+  await page.addInitScript(([code, account, on, more]) => {
     if (localStorage.getItem('e2e-ready') === code) return;
     localStorage.setItem('e2e-ready', code);
     localStorage.setItem('ifc-demo-session', JSON.stringify({ state: { accountId: account, joinedMemberId: null }, version: 0 }));
-    localStorage.setItem('ifc-demo-admin-v1', JSON.stringify({ modules: { languages: true } }));
+    localStorage.setItem('ifc-demo-admin-v1', JSON.stringify({ modules: { languages: true, ...more } }));
     localStorage.setItem('ifc-demo-languages-v1', JSON.stringify({ enabled: ['en', 'es', 'fr', 'pt', ...(on ? ['fa'] : [])], autoTranslate: false, byMember: { 'm-maya': { language: code, autoTranslate: false }, 'm-joseph': { language: code, autoTranslate: false } } }));
     localStorage.setItem('ifc-language', code);
-  }, [lang, accountId, offered] as const);
+  }, [lang, accountId, offered, modules] as const);
 }
 const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 const settled = async (page: Page) => { await page.waitForLoadState('networkidle').catch(() => {}); await page.waitForTimeout(500); };
@@ -109,4 +109,24 @@ test('the events calendar names the days without running them together, and Engl
   const title = page.locator('.as-written', { hasText: /^30-Day/ }).first();
   await expect(title).toHaveCSS('unicode-bidi', 'plaintext');
   await expect(title).toHaveCSS('text-align', 'right');
+});
+
+test('the English Terms read left to right on the Persian page, and Settings says what is still in English', async ({ page }) => {
+  await use(page, 'fa', 'member', true, { legal_policies: true });
+  await page.goto('/terms-of-service');
+  const text = page.locator('article div[lang="en"]');
+  await expect(text).toHaveCSS('direction', 'ltr');
+  await expect(text.locator('p').first()).toHaveCSS('direction', 'ltr');
+  await expect(page.locator('article nav')).toHaveCSS('direction', 'rtl');
+  for (const size of sizes()) {
+    await page.setViewportSize(size);
+    await settled(page);
+    expect(await sideways(page)).toBeLessThanOrEqual(1);
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/persian-terms-${size.width}.png` });
+  }
+  await page.goto('/settings');
+  const note = page.getByText('فعلاً به انگلیسی هستند');
+  await note.scrollIntoViewIfNeeded();
+  await expect(note).toBeVisible();
+  if (SHOTS) for (const size of sizes()) { await page.setViewportSize(size); await note.scrollIntoViewIfNeeded(); await settled(page); await page.screenshot({ path: `${SHOTS}/persian-still-english-${size.width}.png` }); }
 });

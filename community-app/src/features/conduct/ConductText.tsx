@@ -15,6 +15,6 @@ export function useConductText() {
 
 export function ConductBody() {
   const { blocks } = useConductText();
-  // The wording is English for now; the page around it follows the reader's language.
-  return <div lang="en"><MarkdownBlocks blocks={blocks} /></div>;
+  // The wording is English for now, so it reads left to right; the page around it follows the reader's language.
+  return <div lang="en" dir="ltr"><MarkdownBlocks blocks={blocks} /></div>;
 }

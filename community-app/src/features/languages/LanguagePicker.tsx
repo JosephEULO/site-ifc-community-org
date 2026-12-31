@@ -1,11 +1,12 @@
 /**
  * The language picker (Languages module): in Settings, the site footer and onboarding. Each language is listed by its
  * own name ("Español", "Français"), so anyone can find theirs. Members' choice is saved to their account; visitors'
- * in this browser. A native select: it never cuts a name off and works with every screen reader and phone.
+ * in this browser. In Settings and onboarding a line under it says what is still in English (LANG-016), once another
+ * language is showing. A native select: it never cuts a name off and works with every screen reader and phone.
  */
 import clsx from 'clsx';
 import { useId, useState } from 'react';
-import { currentLanguage, languageMeta, showLanguage, useT } from '@/core/i18n';
+import { currentLanguage, DEFAULT_LANGUAGE, languageMeta, showLanguage, useT } from '@/core/i18n';
 import { saveVisitorLanguage, setMyLanguage } from '@/core/languages';
 import { useViewer } from '@/core/auth/useViewer';
 import { useLanguageConfig, useRefreshLanguages } from './useLanguages';
@@ -62,6 +63,7 @@ export function LanguagePicker({ variant = 'field', className, onChosen }: { var
         id={id}
         value={value}
         onChange={(e) => void choose(e.target.value)}
+        aria-describedby={variant === 'field' && value !== DEFAULT_LANGUAGE ? `${id}-english` : undefined}
         className={clsx(
           'min-w-0 max-w-full border border-line bg-surface-2 text-text',
           variant === 'compact' ? 'px-2 py-1 text-xs' : 'w-full px-3 py-2 text-sm sm:w-72',
@@ -72,6 +74,7 @@ export function LanguagePicker({ variant = 'field', className, onChosen }: { var
           return <option key={code} value={code} lang={meta.tag ?? code}>{meta.native}</option>;
         })}
       </select>
+      {variant === 'field' && value !== DEFAULT_LANGUAGE && <p id={`${id}-english`} className="text-sm text-muted">{t('Picker.stillEnglish')}</p>}
       {error && <p role="alert" className="text-xs text-red-400">{error}</p>}
     </div>
   );
